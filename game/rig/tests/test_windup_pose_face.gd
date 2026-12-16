@@ -6,7 +6,8 @@ extends SceneTree
 ## From each, points through the forearm and fist meshes are taken; one "crosses the face" when it projects
 ## inside the front of the head (drawn in by a tenth) and lies nearer the lens than the face. Pass: no view sees
 ## it, neither in the held wind-up nor on any frame of the blend into it. The overhead fist must also be up:
-## above the shoulder, and beside the head rather than in front of the face.
+## above the shoulder (one-handed; at the shoulder two-handed), and beside the head rather than in front of the face.
+## Each fighter first settles in its family's guard, as in a fight, so the blend checked is guard -> wind-up.
 ## Headless: godot --headless --path game --script res://rig/tests/test_windup_pose_face.gd   (exit = failed checks)
 
 const YAWS_DEG: Array[float] = [-75.0, -60.0, -45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0, 60.0, 75.0]
@@ -20,7 +21,14 @@ var _failed := 0
 
 ## The wind-ups a valley bandit plays (valley_combat_encounters._attack_spec: "strike" alternates right and
 ## left, "combo_second" is the left backhand, "overhead_chop" the overhead); the hero shares them.
-const CASES: Array = [[&"blade", &"overhead"], [&"blade", &"right"], [&"blade", &"left"]]
+## The heavy family's overhead and backhand wind-ups too (polish-r4): two-handed, so both forearms and fists are
+## looked at there (ARM_BONES_2H).
+const CASES: Array = [[&"blade", &"overhead"], [&"blade", &"right"], [&"blade", &"left"],
+	[&"heavy", &"overhead"], [&"heavy", &"left"]]
+## The weapon arm's forearm and fist; on a two-handed haft (the heavy family) the left (forward) hand rides up with
+## the right, so both forearms and fists are looked at there.
+const ARM_BONES_1H: Array[StringName] = [&"lower_arm_r", &"hand_r"]
+const ARM_BONES_2H: Array[StringName] = [&"lower_arm_r", &"hand_r", &"lower_arm_l", &"hand_l"]
 
 ## `-- family=<blade|heavy> dir=<overhead|right|left|thrust>` looks at one other wind-up (a survey, not the gate).
 var _cases: Array = CASES
@@ -73,7 +81,7 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, family: StringName,
 	var a: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, glow, kit[1], &"blade")
 	await _frames(10)
 	a.set_family(family)
-	await _frames(3)
+	await _frames(40)   # settle in the family's guard (a heavy fighter stands in the heavy guard before it swings)
 	a.command(&"attack_press", {"dir": dir})   # held: the windup holds at full draw
 	# Through the blend from guard to full draw (the wind-up eases in over ~0.6 s of physics ticks), every
 	# frame is looked at, not only the held pose: the arm must not sweep across the face on its way up.
@@ -101,6 +109,10 @@ func _run_case(stage: Node3D, mat: Material, glow: Material, family: StringName,
 	_check_actor(a, String(kit[0]), dir == &"overhead")
 	a.queue_free()
 	await _frames(2)
+
+
+func _arm_bones(a: RigActor) -> Array[StringName]:
+	return ARM_BONES_2H if a.family == &"heavy" else ARM_BONES_1H
 
 
 ## World-space box of a bone's own meshes (not its children's).
@@ -173,7 +185,13 @@ func _check_actor(a: RigActor, kit: String, overhead: bool) -> void:
 	var reach := (fist - head_c).dot(fwd)
 	var half_depth := (face["centre"] as Vector3 - head_c).dot(fwd)
 	if overhead:
-		_ok(fist.y > shoulder.y + 0.1, "%s: the fist is up, %.2f m over the shoulder" % [kit, fist.y - shoulder.y])
+		# One-handed, the fist is up over the shoulder. Two-handed (heavy) the rear fist stays at the shoulder (the
+		# forward hand must reach the haft with these short arms) and the haft rises beside the head; the
+		# beside-the-head check below holds for both.
+		if a.family != &"heavy":
+			_ok(fist.y > shoulder.y + 0.1, "%s: the fist is up, %.2f m over the shoulder" % [kit, fist.y - shoulder.y])
+		else:
+			_ok(fist.y > shoulder.y - 0.1, "%s: the rear fist is at the shoulder (%.2f m), the haft upright beside the head" % [kit, fist.y - shoulder.y])
 		_ok(reach < half_depth + 1.0 / 16.0,
 			"%s: the fist is beside the head, not before the face (reach %.3f m, face at %.3f m)" % [kit, reach, half_depth])
 	var crossed := _views_crossing(a)
@@ -220,8 +238,10 @@ func _views_crossing(a: RigActor) -> Array:
 	var fwd := a.global_basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
-	var samples: Array[Vector3] = _bone_points(bones[&"lower_arm_r"] as Node3D)
-	samples.append_array(_bone_points(bones[&"hand_r"] as Node3D))
+	var per_bone: Dictionary = {}
+	for b: StringName in _arm_bones(a):
+		if bones.has(b):
+			per_bone[b] = _bone_points(bones[b] as Node3D)
 	var out: Array = []
 	var views := 0
 	for eye: float in EYES:
@@ -232,8 +252,14 @@ func _views_crossing(a: RigActor) -> Array:
 			if (face["normal"] as Vector3).dot((cam_pos - (face["centre"] as Vector3)).normalized()) < 0.17:
 				continue
 			views += 1
-			var hits := _samples_over_face(cam_pos, head_c, face, samples)
+			var hits := 0
+			var which: Array[String] = []
+			for b: StringName in per_bone:
+				var h := _samples_over_face(cam_pos, head_c, face, per_bone[b])
+				if h > 0:
+					hits += h
+					which.append("%s %d" % [String(b), h])
 			if hits > 0:
-				out.append("%+.0f deg at %.2f m (%d)" % [yaw, eye, hits])
+				out.append("%+.0f deg at %.2f m (%s)" % [yaw, eye, ", ".join(which)])
 	out.append(views)
 	return out
