@@ -30,6 +30,8 @@ const _HelpT = preload("res://ui/hud/controls_help.gd")
 
 const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
+## Stamina share under which the groove breathes (P3 combat feel: warn before an action is refused).
+const STAMINA_LOW := 0.25
 const CALM_WEAPONS_ALPHA := 0.45
 const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
@@ -72,6 +74,15 @@ var _holders: Dictionary = {}
 ## The controls help (F1): the valley's keys as key caps, in the layout's `help` region.
 var controls_help: _HelpT = null
 var _dialogue_open := false
+var _combat_stamina := -1.0
+## Reduced motion (the player's motion_reduction): HUD warnings hold steady instead of breathing.
+var steady_cues := false:
+	set(v):
+		steady_cues = v
+		if _stamina_bar != null:
+			_stamina_bar.steady = v
+		if _target_poise_bar != null:
+			_target_poise_bar.steady = v
 
 var _compass_ribbon: _CompassRibbon
 var _location_banner: PanelContainer
@@ -457,6 +468,8 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 	if clean_t == "":
 		clear_combat_target()
 		return
+	if clean_t != _target_name_lbl.text and _target_poise_bar != null:
+		_target_poise_bar.set_ratio(-1.0)   # a new target: no poise until it reports one
 	_target_name_lbl.text = clean_t
 	_target_sub_lbl.text = subtitle.strip_edges().capitalize() if subtitle == subtitle.to_upper() else subtitle.strip_edges()
 	_target_sub_lbl.visible = not subtitle.strip_edges().is_empty()
@@ -534,8 +547,10 @@ func is_lock_on_visible() -> bool:
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
 	if locked and target_name.strip_edges() != "":
+		var same := _target_name_lbl != null and _target_name_lbl.text == target_name.strip_edges()
 		show_combat_target(target_name, hp_ratio, subtitle, 0.6)
-		set_target_poise(poise_ratio)
+		if poise_ratio >= 0.0 or not same:
+			set_target_poise(poise_ratio)   # a word-only update (poise < 0) keeps the poise it had
 	_sync_ambient_visibility()
 
 
@@ -548,6 +563,25 @@ func refuse_stamina() -> void:
 	_vitals_alpha = ACTIVE_VITALS_ALPHA
 	if _vitals_box != null:
 		_vitals_box.modulate.a = _vitals_alpha
+
+
+## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
+## shows this rather than the needs' regen pace, so the low pulse means "you are about to be refused".
+func set_combat_stamina(ratio: float) -> void:
+	_combat_stamina = clampf(ratio, 0.0, 1.0)
+	_vitals_stamina = _combat_stamina
+	if _stamina_bar != null:
+		_stamina_bar.set_ratio(_combat_stamina)
+
+
+## True while the stamina groove is breathing (below STAMINA_LOW).
+func is_stamina_low() -> bool:
+	return _stamina_bar != null and _stamina_bar.is_low()
+
+
+## The poise the target bar shows, 0..1; -1 when it shows none.
+func target_poise() -> float:
+	return _target_poise_bar.ratio if _target_poise_bar != null else -1.0
 
 
 func set_target_poise(ratio: float) -> void:
@@ -712,6 +746,7 @@ func tick_hud_effects(dt: float) -> void:
 		_stamina_bar.tick(step)
 		_focus_bar.tick(step)
 		_target_hp_bar.tick(step)
+		_target_poise_bar.tick(step)
 
 
 func _process(dt: float) -> void:
@@ -1028,6 +1063,7 @@ func _build_hud() -> void:
 	bars.add_child(_health_bar)
 	_stamina_bar = _VitalBar.new(COL_STAMINA, "hud_iron/stud_chevron", 214.0, 16.0)
 	_stamina_bar.show_recover = true
+	_stamina_bar.low_below = STAMINA_LOW
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
@@ -1240,6 +1276,8 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	var nst: Dictionary = session.needs.state_of(active_slot)
 	var sst: Dictionary = session.swim.state_of(active_slot)
 	var stam_ratio := clampf(float(nst.get("stamina_regen_mult", 1.0)), 0.0, 1.0)
+	if _combat_stamina >= 0.0:
+		stam_ratio = _combat_stamina   # the hero's own stamina (what swings, guards and dodges spend)
 	var breath_ratio := clampf(float(sst.get("breath", 100.0)) / 100.0, 0.0, 1.0)
 	var in_water := bool(sst.get("in_water", false)) or bool(sst.get("swimming", false))
 	var cond_parts: PackedStringArray = []
@@ -1708,6 +1746,11 @@ class _VitalBar extends Control:
 	var _ghost_hold: float = 0.0
 	var _recover_t: float = 0.0
 	var _refuse_t: float = 0.0
+	## Below this share the groove breathes (P3: "you are running low"); < 0 never.
+	var low_below: float = -1.0
+	## Reduced motion: the low warning is a steady outline, no breathing.
+	var steady: bool = false
+	var _low_t: float = 0.0
 	var _base: Vector2
 	var _s: float = 1.0
 	var _track: StyleBox
@@ -1744,8 +1787,17 @@ class _VitalBar extends Control:
 		_refuse_t = 0.6
 		queue_redraw()
 
+	func is_low() -> bool:
+		return low_below > 0.0 and ratio < low_below
+
 	func tick(dt: float) -> void:
 		var dirty := false
+		if is_low():
+			_low_t += dt
+			dirty = true
+		elif _low_t > 0.0:
+			_low_t = 0.0
+			dirty = true
 		if _refuse_t > 0.0:
 			_refuse_t = maxf(0.0, _refuse_t - dt)
 			dirty = true
@@ -1785,6 +1837,12 @@ class _VitalBar extends Control:
 					false, Color(1.0, 0.92, 0.86, 0.8))
 		if ratio > 0.002:
 			draw_texture_rect(fill_tex, Rect2(fr.position, Vector2(fr.size.x * ratio, fr.size.y)), false, fill_color)
+		if is_low() and _refuse_t <= 0.0:
+			# Running low: the groove breathes in its own colour, brightened (0.9 s), so the player eases off
+			# before an action is refused. Steady outline under reduced motion.
+			var la := 0.55 if steady else 0.25 + 0.45 * (0.5 + 0.5 * sin(_low_t / 0.9 * TAU))
+			var lc := fill_color.lightened(0.45)
+			draw_rect(fr.grow(1.5 * _s), Color(lc.r, lc.g, lc.b, la), false, 2.0 * _s)
 		if _refuse_t > 0.0:
 			var a := absf(sin(_refuse_t / 0.6 * TAU)) * 0.85
 			draw_rect(fr.grow(1.5 * _s), Color(1.0, 0.93, 0.7, a), false, 2.0 * _s)
@@ -1801,8 +1859,10 @@ class _VitalBar extends Control:
 ## Poise under the target's health: a thin pale line that empties from the right. Hidden when ratio < 0.
 class _PoiseLine extends Control:
 	var ratio: float = -1.0
+	var steady: bool = false
 	var _w: float
 	var _s: float = 1.0
+	var _t: float = 0.0
 
 	func _init(w: float = 300.0) -> void:
 		_w = w
@@ -1811,7 +1871,7 @@ class _PoiseLine extends Control:
 
 	func set_bar_scale(s: float) -> void:
 		_s = s
-		custom_minimum_size = Vector2(_w, 4.0) * s
+		custom_minimum_size = Vector2(_w, 9.0) * s
 		size = custom_minimum_size
 		queue_redraw()
 
@@ -1819,12 +1879,30 @@ class _PoiseLine extends Control:
 		ratio = clampf(r, -1.0, 1.0)
 		queue_redraw()
 
+	func tick(dt: float) -> void:
+		if ratio == 0.0:
+			_t += dt
+			queue_redraw()
+
+	## P3 poise: a gilt groove under the health that empties as blows land; at empty (the target reels) the
+	## groove's frame glows gold, the moment to strike. Ticks mark quarters so the player reads "nearly broken".
 	func _draw() -> void:
 		if ratio < 0.0:
 			return
 		var fill := _Art.tex("hud_iron/bar_fill")
-		draw_texture_rect(fill, Rect2(Vector2.ZERO, size), false, Color(0.05, 0.05, 0.05, 0.75))
-		draw_texture_rect(fill, Rect2(Vector2(0.0, 1.0 * _s), Vector2(size.x * ratio, size.y - 2.0 * _s)), false, Color(0.92, 0.88, 0.74, 0.95))
+		var r := Rect2(Vector2.ZERO, size)
+		draw_texture_rect(fill, r, false, Color(0.04, 0.035, 0.03, 0.85))
+		draw_rect(r, Color(0.78, 0.66, 0.38, 0.7), false, 1.0 * _s)
+		var inner := r.grow(-1.5 * _s)
+		if ratio > 0.002:
+			draw_texture_rect(fill, Rect2(inner.position, Vector2(inner.size.x * ratio, inner.size.y)), false,
+					Color(0.93, 0.79, 0.42, 0.95) if ratio > 0.25 else Color(1.0, 0.62, 0.30, 0.98))
+		for q: float in [0.25, 0.5, 0.75]:
+			var x := inner.position.x + inner.size.x * q
+			draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(0.04, 0.035, 0.03, 0.8), 1.0 * _s)
+		if ratio == 0.0:
+			var a := 0.9 if steady else 0.45 + 0.45 * (0.5 + 0.5 * sin(_t / 0.5 * TAU))
+			draw_rect(r.grow(2.0 * _s), Color(1.0, 0.84, 0.4, a), false, 2.0 * _s)
 
 
 ## A small iron key cap with its key written on it.

@@ -12,6 +12,8 @@ extends SceneTree
 ##       and compass, which stay on screen beside it
 ##   L8  a floating 3D bark's screen box is reported as crossing a visible HUD card (help / onboarding / story),
 ##       and not once the card hides or the box moves clear (BarkLabel stands back while it crosses one)
+##   L9  P3 combat feel in the valley HUD: the locked target's bar shows its poise and stays inside the compass
+##       region; a word-only update keeps the poise, a new target clears it; stamina under 25% breathes, above not
 ## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
 ## Exit code = number of failures.
 
@@ -230,6 +232,31 @@ func _run() -> void:
 	ok(over and not clear and not hidden_over, "L8 a bark box over a visible HUD card is caught; clear or hidden card is not",
 		[over, clear, hidden_over])
 	host2.queue_free()
+	await _frames(2)
+
+	# L9: target poise and the low-stamina pulse (ValleyHUD, real build, 1600x900 root)
+	var vh: CanvasLayer = (load("res://scenes/valley/valley_hud.gd") as GDScript).new()
+	root.add_child(vh)
+	await _frames(2)
+	vh.call("set_lock_target", true, "Cleaver", 0.6, 0.3, "Locked")
+	await _frames(3)
+	var tp: Control = vh.get("_target_panel")
+	var creg := Layout.region(Layout.COMPASS, Metrics.canvas_size(root))
+	var tr: Rect2 = tp.get_global_rect()
+	ok(tp.visible and absf(float(vh.call("target_poise")) - 0.3) < 0.01 and creg.grow(0.5).encloses(tr),
+		"L9 locked target bar shows poise 0.3 inside the compass region", [tr, creg, vh.call("target_poise")])
+	vh.call("set_lock_target", true, "Cleaver", 0.55, -1.0, "Staggered")
+	var kept := absf(float(vh.call("target_poise")) - 0.3) < 0.01
+	vh.call("set_lock_target", true, "Skirmisher", 1.0, -1.0, "Locked")
+	ok(kept and float(vh.call("target_poise")) < 0.0, "L9 a word-only update keeps the poise; a new target clears it",
+		[kept, vh.call("target_poise")])
+	vh.call("set_vitals", 1.0, 0.15, 1.0)
+	await _frames(2)
+	var low := bool(vh.call("is_stamina_low"))
+	vh.call("set_vitals", 1.0, 0.8, 1.0)
+	await _frames(2)
+	ok(low and not bool(vh.call("is_stamina_low")), "L9 stamina at 15% breathes; at 80% it does not", low)
+	vh.queue_free()
 	await _frames(2)
 
 	print("test_hud_layout: %d checks, %d failed" % [checks, fails])

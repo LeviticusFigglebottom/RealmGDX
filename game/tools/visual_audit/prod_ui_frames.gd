@@ -230,6 +230,23 @@ func _valley_set(v: Node) -> void:
 			await _seconds(0.3)
 		else:
 			print("PROD_UI talk: could not open")
+		# P3 combat feel in the HUD: a locked target with its poise, and the hero's stamina running low.
+		var vh: Object = v.get("hud")
+		if vh != null:
+			vh.call("set_lock_target", true, "Bandit Cleaver", 0.62, 0.28, "Locked")
+			var pa: Object = v.get("player_actor")
+			var st0 := float(pa.get("vitals").get("stamina")) if pa != null else 0.0
+			if pa != null:
+				pa.get("vitals").set("stamina", float(pa.get("vitals").get("max_stamina")) * 0.08)
+			await _seconds(0.45)
+			await _save("valley", "07_combat_poise_low_stamina", true)
+			vh.call("set_lock_target", true, "Bandit Cleaver", 0.55, 0.0, "Reeling - strike!")
+			await _seconds(0.3)
+			await _save("valley", "08_combat_reeling", true)
+			vh.call("set_lock_target", false)
+			vh.call("clear_combat_target")
+			if pa != null:
+				pa.get("vitals").set("stamina", st0)
 
 
 func _audit_talk(v: Node) -> void:

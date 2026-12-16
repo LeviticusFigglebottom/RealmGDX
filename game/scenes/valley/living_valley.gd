@@ -3302,6 +3302,10 @@ func _tick_combat_feedback(dt: float) -> void:
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
+	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
+		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
+	if hud != null and player_actor != null and is_instance_valid(player_actor) and player_actor.vitals != null:
+		hud.set_combat_stamina(float(player_actor.vitals.stamina) / maxf(1.0, float(player_actor.vitals.max_stamina)))
 	# Target bar: the locked target's name and health stay up for as long as the lock holds.
 	if locked and hud != null:
 		_target_bar_t -= dt
