@@ -214,9 +214,19 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 			# Straw pallets on the floor, a hand's breadth of thatch: the goblins sleep on it, and it burns.
 			reactor.sim.set_op_blame(0)
 			var thatch := reactor.mid("thatch")
+			# The six pallet spots first; then (WS8b) a scan of the floor until three pallets lie, because many
+			# warrens' floors are too broken for the six spots (the valley's barrow fitted none).
+			var spots: Array[Vector2i] = []
 			for k in 6:
-				var bx := 14 + (k % 3) * 20
-				var bz := 20 if k < 3 else 52
+				spots.append(Vector2i(14 + (k % 3) * 20, 20 if k < 3 else 52))
+			for sz in range(4, 54, 5):
+				for sx in range(4, 52, 5):
+					spots.append(Vector2i(sx, sz))
+			for k in spots.size():
+				if k >= 6 and boxes.size() >= 3:
+					break
+				var bx := spots[k].x
+				var bz := spots[k].y
 				var b_lo := Vector3i(bx, 2, bz)
 				var b_hi := Vector3i(bx + 9, 2, bz + 6)
 				var fits := true
@@ -225,6 +235,13 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 					if st.x < 0 or st.y != a_origin.y + 2:
 						fits = false
 						break
+				if fits and k >= 6:
+					for ob: Array in boxes:
+						var o_lo: Vector3i = ob[0]
+						var o_hi: Vector3i = ob[1]
+						if b_lo.x <= o_hi.x + 2 and b_hi.x >= o_lo.x - 2 and b_lo.z <= o_hi.z + 2 and b_hi.z >= o_lo.z - 2:
+							fits = false
+							break
 				if not fits:
 					continue
 				reactor.sim.paint_box(b_lo, b_hi, thatch, true)
@@ -480,6 +497,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
 		ai.set_actor_slot(slot, ai.cell_pos, 100.0)
+	else:
+		# WS8b: a body that had not noticed the striker (an arrow from the dark, a blow from behind) keeps that
+		# slot as inactive; MonsterAI would refuse the damage. Whoever strikes it is plainly there.
+		var arow: Dictionary = ai.actors_by_slot[slot]
+		if not bool(arow.get("active", true)) or not bool(arow.get("alive", true)):
+			arow["active"] = true
+			arow["alive"] = true
+			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -1271,7 +1296,8 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
 const SAVE_SCHEMA := 1
-## Lair matter kept in a save. A fire does not survive the reload: its cells come back as ash.
+## Lair matter kept in a save. A fire does not survive the reload: its flame cells are not kept (what it had burned
+## is ash and char already; straw not yet caught stays straw).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
 const CLEAR_MATS := ["mon_web", "thatch", "fire", "ash", "char", "ember_motes", "smoke"]
 
@@ -1314,13 +1340,12 @@ func capture_state() -> Dictionary:
 			var m := reactor.mid(nm)
 			if m > 0:
 				by_id[m] = nm
-		var fire_id := reactor.mid("fire")
 		var cells := {}
 		for nm: String in SAVE_MATS:
 			cells[nm] = []
 		for c: Vector3i in _box_cells(a):
 			var m := reactor.sim.get_cell(c)
-			var nm2 := "ash" if m == fire_id and fire_id > 0 else String(by_id.get(m, ""))
+			var nm2 := String(by_id.get(m, ""))   # flame cells (fire in the air) are not kept
 			if nm2 != "":
 				(cells[nm2] as Array).append(c.x + ARENA_SIZE.x * (c.y + ARENA_SIZE.y * c.z))
 		for nm: String in SAVE_MATS:
