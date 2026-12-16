@@ -52,6 +52,9 @@ $godotSuites = @(
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
+    # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
+    # valley load/free (about 2 minutes); the long version is in the full profile.
+    @{ Name = "test_valley_load_stress"; Script = "res://tests/world/test_valley_load_stress.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
@@ -119,7 +122,9 @@ if ($Profile -eq "full") {
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
-        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" }
+        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
+        # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
+        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
     )
 }
 
