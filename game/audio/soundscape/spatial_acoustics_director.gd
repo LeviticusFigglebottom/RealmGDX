@@ -925,7 +925,6 @@ func _set_overlay_target(layer_id: StringName, target_gain: float) -> void:
 			p.play()
 
 
-## Deterministic smooth crossfade, occlusion LPF, and reverb interpolation step.
 ## The hour from `hour_source` (0..23), or -1 when there is no real clock.
 func _real_hour() -> int:
 	if not hour_source.is_valid():
@@ -936,6 +935,7 @@ func _real_hour() -> int:
 	return posmod(int(floor(float(h))), 24)
 
 
+## Deterministic smooth crossfade, occlusion LPF, and reverb interpolation step.
 func tick(delta: float) -> void:
 	if delta <= 0.0 or not is_finite(delta):
 		return

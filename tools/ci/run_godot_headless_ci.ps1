@@ -62,10 +62,12 @@ $godotSuites = @(
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
-    # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
+    # AI track (game/ai): the fast suites, and the round-three gate (boots the valley, ~4 min headless). Never list
+    # ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
-    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" }
+    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" }
 )
 
 if ($Profile -eq "full") {

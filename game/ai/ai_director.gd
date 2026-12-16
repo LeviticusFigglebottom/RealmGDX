@@ -35,6 +35,9 @@ var _sound_bound := false
 const PERF_NOTE_MS := 6.0
 var last_parts := {}
 var _perf := {}
+## Bench mode (headless tests): time the parts on a clock that stops while this thread waits for a core (see
+## thread_busy_usec), so a busy machine's preemption is not booked as AI cost. Off in play.
+var perf_cpu_clock := false
 
 
 func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
@@ -227,7 +230,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		return
 	if _perf.is_empty():
 		perf_reset()
-	var t0 := Time.get_ticks_usec()
+	var t0 := _now_us()
 	var tp := t0
 	var parts := {}
 	script_ticks += 1
@@ -284,14 +287,36 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 
 
 func _part(parts: Dictionary, k: String, since: int) -> int:
-	var now := Time.get_ticks_usec()
+	var now := _now_us()
 	parts[k] = now - since
 	return now
 
 
+func _now_us() -> int:
+	if perf_cpu_clock:
+		var c := thread_busy_usec()
+		if c >= 0:
+			return c
+	return Time.get_ticks_usec()
+
+
+## A usec clock for this thread that does not run while the thread is runnable but off its core: wall time minus
+## the run-queue wait the kernel has booked for it (Linux /proc/thread-self/schedstat, field 2, which is brought up
+## to date each time the thread gets a core back). -1 where the system does not give it. The on-CPU field 1 is not
+## used: for a running thread it only moves on the scheduler tick (4 ms steps).
+static func thread_busy_usec() -> int:
+	var f := FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
+	if f == null:
+		return -1
+	var line := f.get_line()
+	if line.get_slice_count(" ") < 2:
+		return -1
+	return Time.get_ticks_usec() - int(line.get_slice(" ", 1)) / 1000
+
+
 ## Forget the worst frames so far (route_perf.gd calls it at the start of each path).
 func perf_reset() -> void:
-	_perf = {"ticks": 0, "max_ms": 0.0, "max_at": 0, "max_parts": {}, "over_8ms": 0, "over_16ms": 0, "over_33ms": 0, "slow": []}
+	_perf = {"ticks": 0, "max_ms": 0.0, "max_at": 0, "max_parts": {}, "max_note": "", "over_8ms": 0, "over_16ms": 0, "over_33ms": 0, "slow": []}
 
 
 ## {ticks, max_ms, max_parts {part: ms}, over_8ms, over_16ms, over_33ms, slow: ["<ms> at tick <n>: part ms ..."]}.
@@ -316,6 +341,8 @@ func _perf_record(parts: Dictionary, total_us: int) -> void:
 		for k: String in parts.keys():
 			mp[k] = snappedf(float(parts[k]) / 1000.0, 0.01)
 		_perf["max_parts"] = mp
+		_perf["max_note"] = "residents{%s} traffic{%s}" % [residents.frame_note() if residents != null else "",
+			traffic.frame_note() if traffic != null else ""]
 	if ms >= PERF_NOTE_MS and (_perf["slow"] as Array).size() < 24:
 		var bits: Array[String] = []
 		for k: String in parts.keys():
