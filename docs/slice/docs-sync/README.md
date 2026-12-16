@@ -116,7 +116,7 @@ Dated corrections added under the stale bullets (the original text is kept):
 | Branch | What to re-sync |
 |---|---|
 | `claude/slice-ws3` (valley/hamlet talk) | Guide: add talking to villagers (E, the dialogue keys) in THE VILLAGE; put "and into what people say to you the next day" back in the deeds bullet; the OPENING tie can be met in the valley too (NEW JOURNEY line); E with nothing in reach no longer buys grain (`RELEASE_BUILD.md` §7 update note). Gates: S7 talk half, S9 dialogue half; GAPS §2.1 Dialogue row; ws11 table WS5 row |
-| `claude/cloud-ws5c` (one purse for WS5's money; granary lights) | Probably no guide text; re-read the stall theft / grain lines against the purse. GAPS §2.1 law row if the evidence numbers move |
+| `claude/cloud-ws5c` (one purse for WS5's money; granary lights; **merged in integration `b736beb` after this lane's gate run**) | Probably no guide text; re-read the stall theft / grain lines against the purse. GAPS §2.1 law row if the evidence numbers move |
 | `claude/cloud-ws7b` (journey purse and satchel through the door; background coin and kit; inn deeds reach Belorgard) | Guide NEW JOURNEY: the background sets your starting coin and kit; TRADE: "You set out with an arming sword" may change with the kit; THE VILLAGE Flagon bullet: what you do inside is remembered outside. ws11 table WS1 row ("recorded, not applied") |
 | `claude/cloud-polish-r4` (props solid, wind-up pose) | No guide text. Props README "no collision" gap closes; nothing in RELEASE_BUILD/GAPS states it |
 | `claude/cloud-ws9b` (WS9 round two) | S13 and GAPS §2.1 performance row: the new census numbers; the hamlet's "can run slowly" line goes only when the windowed `perf_probe` frame says the hamlet meets budget |
@@ -127,7 +127,28 @@ Dated corrections added under the stale bullets (the original text is kept):
 
 ## Gates (Linux headless, Godot 4.8-beta5, this branch)
 
-GATES_PLACEHOLDER
+Run on this branch after merging integration `f82d09c` (merge `git log --merges -1`); toolchain re-imported first.
+The branch differs from `f82d09c` only in docs, the guide and its pytest, and comment lines in five test/capture
+files (`git diff --name-only f82d09c HEAD`), so no runtime code is changed by this lane.
+
+| Gate | Command | Result |
+|---|---|---|
+| `--check-boot` | `godot --headless --path game res://scenes/launcher.tscn -- --check-boot --saves-root <tmp> --prefs-dir <tmp>` | exit 0, `REALM_LAUNCHER_BOOT_CHECK PASS ... input=124/124 prefs=40 menu=ok ... worlds={valley, hamlet, inn, dungeon: true}` (same on `5091478`) |
+| Guide pytest | `python3 -I -B -m pytest -q tools/release_pkg/tests` | **20 passed** (incl. `test_how_to_play_keys_match_default_bindings` with the F11/F8 rows and the new merged-slice tokens) |
+| Guide Godot gates | `godot --headless --path game --script res://tests/wave10_codex_guide/test_wave10_codex_and_guide.gd`; same for `res://tests/wave8_hud_wiring/test_wave8_hud_perf_l10n.gd` | wave10 **28/28**, wave8 **32/32** (the first wave10 run caught "Talk to them (E)" split over two lines: W10C-25; fixed, and the pytest now checks that token too) |
+| `test_release_readiness` | in the core list | **24/24** (`RELEASE_SMOKE_SUMMARY: passed=24 failed=0`) |
+| `test_release_flow_probe` | in the core list | **12/12**, walk `steps=8/8` |
+| Data tools | `bash tools/ci/data_tools_ci.sh` | **55/55** (FORK_DRIFT not stale on this head; on `5091478` it was 53/55, both failures the stale `ws2_flagon_frames` SAVES.md row, fixed here) |
+| Overhaul checks | `bash tools/ci/overhaul_checks_ci.sh` | exit 0, 67 pytest; rig_scale PASS, road_vignettes PASS (0/6, 52 m), 4 NEEDS_PC |
+| Core list | `bash tools/ci/run_godot_headless_ci.sh -q --timeout 1500` | **68/71** in one run. The 3 failures were exit 137 (killed by the shared box's OOM killer; 13 of 15 GB in use by other lanes): `test_flagon_door`, `test_first_ten_minutes`, `test_ws9_census_hamlet`. Re-run alone: `test_ws9_census_hamlet` **PASS**, `test_flagon_door` **12/12 PASS** (after one more 137), `test_first_ten_minutes` 137 twice, then **8/9**: TM09 (two-run state hash) A=`8f3eb2a1a0e7f91e`, B=`8d850909a87af198` (B = the WS2 README's value) |
+
+**Known failure, not this lane's:** `test_first_ten_minutes` TM09 under memory pressure. TM01-TM08 pass; run B matches
+WS2's recorded hash, run A differs. The WS2 README describes this class of failure (load wall time leaking into the
+director's timings) and its fix (`people_hold`); this run had the OOM killer active around it. This lane changes no
+runtime file, so the PC lead should rerun it on a quiet machine (`--only test_first_ten_minutes`) and treat a repeat as
+a WS2 determinism report, not as a golden to update.
+
+Integration moved on to `b736beb` (ws5c merged) after this run; not merged here (see the re-sync table: ws5c).
 
 ## Frames owed
 
