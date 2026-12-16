@@ -137,7 +137,9 @@ $godotSuites = @(
     @{ Name = "test_ws9_census_dungeon"; Script = "res://tests/ws9/test_ws9_census_dungeon.gd" },
     @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
     @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
-    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" }
+    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" },
+    # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
+    @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" }
 )
 
 if ($Profile -eq "full") {

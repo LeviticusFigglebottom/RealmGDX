@@ -16,12 +16,15 @@ const S := 1.0 / 16.0
 const CHUNK := 64
 ## Visual mesh tiles (voxels). WS9: 64-vox (4 m) tiles made ~570 meshes, each drawn once per pass and once per
 ## shadow split (~3,650 of the hamlet's ~5,800 draw calls); 256-vox (16 m) tiles are 16x fewer. Collision keeps CHUNK.
-## WS9b: 1024-vox (64 m) tiles, which no longer cast (world/shadow_proxy.gd): each one's sway twin is drawn once per
+## WS9b: 512-vox (32 m) tiles, which no longer cast (world/shadow_proxy.gd): each one's sway twin is drawn once per
 ## sun split, so fewer, larger tiles. The solid voxels cast through SHADOW_AREA soups made from the collision chunks.
-const VIS_CHUNK := 1024
+const VIS_CHUNK := 512
 ## Solid-voxel shadow casters (voxels a side): the collision chunks' greedy face soup merged per area (~550k
 ## position-only triangles for the whole hamlet against 11.7M visual ones), each drawn once per sun split.
 const SHADOW_AREA := 1024
+## Tiles meshed at once (WS9b): a 32 m tile's mesh is ~1/12 of the hamlet's 33M vertices and is held three times
+## while it commits, so at most two are in flight (peak memory; the census runs on shared 16 GB boxes).
+const BUILD_TASKS := 2
 const WALL_T := 1.0
 const KILL_BELOW := 4.0
 const UNDER_GROUND := 1.0
@@ -321,7 +324,7 @@ func build_visuals(mat: Material, glow: Material, rect := Rect2i()) -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		var cr := chunks[i]
 		meshes[i] = vol.build_mesh(cr.position, cr.end, S, off_v),
-		chunks.size(), -1, true, "hamlet visuals")
+		chunks.size(), BUILD_TASKS, true, "hamlet visuals")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	for i in meshes.size():
 		var m: ArrayMesh = meshes[i]
