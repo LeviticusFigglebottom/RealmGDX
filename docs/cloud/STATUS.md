@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 09:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 09:30 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Updated 2026-12-16 09:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
 | ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
-| integ-fix | `claude/cloud-integ-fix` | b520527 | merged into integration `3ed944b`; next: integration check on `3ed944b` | 633f181 check: core 39/41 (2 OOM kills, reruns alone running), data_tools 55/55; G35 PASS | none |
+| integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
@@ -466,3 +466,10 @@ README is `docs/slice/ws6b/README.md`.
 - **Also fixed:** heap corruption at exit from reference cycles in `ValleyMatterSite` (pre-existing);
   `dispose()` breaks them.
 - **Not yet run:** the full core list, and two new wiring checks added to `test_valley_deeds_live`.
+
+### 2026-12-16 09:30 UTC: integration check on `b285261` (last one from cloud A)
+- `game/ai/valley_residents.gd` parses OK.
+- **Core list: 48/48** in one batch, no OOM.
+- **`data_tools_ci`: 55/55.**
+- The integration checks for `2c4ec10` onward are cloud B's (b-integ), including the solo `test_playable_slice_release`
+  run and the grand e2e. `claude/cloud-integ-fix` holds nothing beyond integration.
