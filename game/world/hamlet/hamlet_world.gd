@@ -14,6 +14,9 @@ extends Node3D
 
 const S := 1.0 / 16.0
 const CHUNK := 64
+## Visual mesh tiles (voxels). WS9: 64-vox (4 m) tiles made ~570 meshes, each drawn once per pass and once per
+## shadow split (~3,650 of the hamlet's ~5,800 draw calls); 256-vox (16 m) tiles are 16x fewer. Collision keeps CHUNK.
+const VIS_CHUNK := 256
 const WALL_T := 1.0
 const KILL_BELOW := 4.0
 const UNDER_GROUND := 1.0
@@ -302,9 +305,9 @@ func build_visuals(mat: Material, glow: Material, rect := Rect2i()) -> void:
 	add_child(_vis_root)
 	var r := rect if rect.size != Vector2i.ZERO else Rect2i(0, 0, nx, nz)
 	var chunks: Array[Rect2i] = []
-	for z in range(r.position.y, r.end.y, CHUNK):
-		for x in range(r.position.x, r.end.x, CHUNK):
-			chunks.append(Rect2i(x, z, mini(CHUNK, r.end.x - x), mini(CHUNK, r.end.y - z)))
+	for z in range(r.position.y, r.end.y, VIS_CHUNK):
+		for x in range(r.position.x, r.end.x, VIS_CHUNK):
+			chunks.append(Rect2i(x, z, mini(VIS_CHUNK, r.end.x - x), mini(VIS_CHUNK, r.end.y - z)))
 	var meshes: Array = []
 	meshes.resize(chunks.size())
 	var vol := volume
