@@ -128,7 +128,10 @@ $godotSuites = @(
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # polish-r4: the five waystones on grounded standing stones in the default game (one draw call each), each
     # answering interact from its stone (notice, card, codex); the old kiosk spots answer nothing.
-    @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" }
+    @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" },
+    # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
+    # mechanic still opens from 1.5 m beyond its use point).
+    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" }
 )
 
 if ($Profile -eq "full") {

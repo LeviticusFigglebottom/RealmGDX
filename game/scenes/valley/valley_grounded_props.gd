@@ -102,8 +102,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		var fp: Rect2 = rec["footprint"]
 		var c := Vector3(rec["pos"]) + Basis(Vector3.UP, float(rec["yaw"])) * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
 		_keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
+		var pxf := Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"])
+		rec["body"] = _make_body("PropBody_" + String(spec["id"]), String(spec["id"]), pxf)   # polish-r4: one box each
 		if visuals:
-			rec["node"] = _make_node("Prop_" + String(spec["id"]), String(spec["id"]), Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"]))
+			rec["node"] = _make_node("Prop_" + String(spec["id"]), String(spec["id"]), pxf)
 
 
 func clear() -> void:
@@ -174,6 +176,49 @@ static func use_local(prop: String) -> Vector3:
 	var mk: Dictionary = AiVoxelModels.model(String(p["model"])).get("markers", {})
 	var u: Array = mk.get("use", [0, 0, 0])
 	return (p["xf"] as Transform3D) * (Vector3(float(u[0]), 0.0, float(u[2])) * S)
+
+
+## The prop's voxel bounds in its own frame (metres): the union of its parts' model boxes, height included.
+static func bounds_of(prop: String) -> AABB:
+	var r := AABB()
+	var first := true
+	for p: Dictionary in parts_of(prop):
+		var m := AiVoxelModels.model(String(p["model"]))
+		var sz: Array = m.get("size", [1, 1, 1])
+		var o: Array = m.get("origin", [0, 0, 0])
+		var xf: Transform3D = p["xf"]
+		for cx: float in [-float(o[0]), float(sz[0]) - float(o[0])]:
+			for cy: float in [-float(o[1]), float(sz[1]) - float(o[1])]:
+				for cz: float in [-float(o[2]), float(sz[2]) - float(o[2])]:
+					var w := xf * (Vector3(cx, cy, cz) * S)
+					if first:
+						r = AABB(w, Vector3.ZERO)
+						first = false
+					else:
+						r = r.expand(w)
+	return r
+
+
+## polish-r4 (PC lead): a prop is solid. One static box from its voxel bounds, on the world layer (1) the
+## actors collide with; built with or without visuals (headless too), so a player cannot walk through it.
+func _make_body(node_name: String, prop: String, xf: Transform3D) -> StaticBody3D:
+	var b := bounds_of(prop)
+	if b.size == Vector3.ZERO:
+		return null
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.transform = xf
+	var cs := CollisionShape3D.new()
+	cs.name = "Box"
+	var box := BoxShape3D.new()
+	box.size = b.size
+	cs.shape = box
+	cs.position = b.get_center()
+	body.add_child(cs)
+	add_child(body)
+	return body
 
 
 func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstance3D:
@@ -466,10 +511,11 @@ static func _same_note(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _drop_wreck(tid: int, traffic: RoadTraffic) -> void:
-	var n: Variant = (wrecks[tid] as Dictionary).get("node", null)
-	if n is Node and is_instance_valid(n):
-		remove_child(n as Node)
-		(n as Node).free()
+	for key: String in ["node", "body"]:
+		var n: Variant = (wrecks[tid] as Dictionary).get(key, null)
+		if n is Node and is_instance_valid(n):
+			remove_child(n as Node)
+			(n as Node).free()
 	wrecks.erase(tid)
 	if traffic != null:
 		traffic.parked.erase(tid)
@@ -533,6 +579,7 @@ func _add_wreck(tid: int, note: Dictionary) -> void:
 	var pos := Vector3(roundi(float(note.get("x_mm", 0))), roundi(float(note.get("y_mm", 0))), roundi(float(note.get("z_mm", 0)))) / 1000.0
 	var yaw := float(note.get("yaw_mrad", 0)) / 1000.0
 	var rec := {"pos": pos, "yaw": yaw, "use": pos + Basis(Vector3.UP, yaw) * use_local("cart_raided"), "node": null, "note": note.duplicate()}
+	rec["body"] = _make_body("RaidedCartBody_%d" % tid, "cart_raided", Transform3D(Basis(Vector3.UP, yaw), pos))
 	if visuals:
 		rec["node"] = _make_node("RaidedCart_%d" % tid, "cart_raided", Transform3D(Basis(Vector3.UP, yaw), pos))
 	wrecks[tid] = rec

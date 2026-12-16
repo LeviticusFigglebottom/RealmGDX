@@ -22,7 +22,7 @@ const INTERACT_RADIUS_M := ValleyEconomyBinding.REHOST_RADIUS_M
 ## Keep this far from a WS7 re-hosted mechanic's anchor, so the two interacts never overlap (2 x 2.6 m + room).
 const REHOST_KEEP_M := 6.0
 ## Keep clear of the valley's fixed interact spots (living_valley.action_context_interact: portal 6 m, tavern and
-## smithy 8 m), so a stone never takes the key from them.
+## smithy 8 m; the deeds presenter's notice board 3 m and granary 6.5 m), so a stone never takes the key from them.
 const ANCHOR_KEEP_M := 10.0
 
 ## One stone per pillar-hub waystone (mech = the hub's waystone id). want: by the road out of the village toward the
@@ -125,8 +125,10 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		var fp: Rect2 = rec["footprint"]
 		var c := Vector3(rec["pos"]) + Basis(Vector3.UP, float(rec["yaw"])) * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
 		_keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
+		var sxf := Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"])
+		rec["body"] = _make_body("WaystoneBody_" + String(spec["mech"]), String(spec["id"]), sxf)
 		if visuals:
-			rec["node"] = _make_node("Waystone_" + String(spec["mech"]), String(spec["id"]), Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"]))
+			rec["node"] = _make_node("Waystone_" + String(spec["mech"]), String(spec["id"]), sxf)
 		if hub != null and is_instance_valid(hub):
 			hub.set_waystone_ground(String(spec["mech"]), rec["pos"], rec["use"])
 
@@ -152,6 +154,12 @@ func _gather_stone_keepouts() -> void:
 			_keep.append(Vector3(at.x, at.z, REHOST_KEEP_M))
 		for c2: Vector3 in world.campfires:
 			_keep.append(Vector3(c2.x, c2.z, REHOST_KEEP_M))
+	# WS5 deeds: the notice board and the granary answer the key after the re-hosts; keep clear of their reach.
+	_keep.append(Vector3(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z, ANCHOR_KEEP_M))
+	_keep.append(Vector3(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z, ANCHOR_KEEP_M + 2.0))
+	var mc: Variant = world.landscape.landmarks.get("market_cross", null)   # the market's stalls answer the key too
+	if mc is Vector3:
+		_keep.append(Vector3((mc as Vector3).x, (mc as Vector3).z, ANCHOR_KEEP_M))
 	var anchors: Dictionary = world.anchors
 	for ak: String in ["tavern_door", "smithy_yard", "dungeon_portal"]:
 		if anchors.has(ak):
