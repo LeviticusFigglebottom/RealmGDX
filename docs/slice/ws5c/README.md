@@ -1,8 +1,8 @@
 # WS5c: follow-ups to WS5/WS5b (one purse for WS5's money; the burnt granary's lights)
 
 Lane `ws5c`, branch `claude/cloud-ws5c`. Base: ws5b (`d7fcea0`) + valley-crash (`4010b10`) + integration `de00776`,
-then integration `d654cf3` (ws5b, valley-crash, slice-ws2) merged at the cloud lead's request (`ef54d89`; all core
-rows kept, FORK_DRIFT not refreshed).
+then integration `d654cf3` (ws5b, valley-crash, slice-ws2; `ef54d89`) and `f82d09c` (`cb4dd9c`) merged at the
+cloud lead's request (all core rows kept, FORK_DRIFT not refreshed by this lane).
 
 ## What was built
 
@@ -136,7 +136,40 @@ Each test: `godot --headless --path game --script <res path>`.
 - **Load:** a new ValleyWorld on the scorched session has the lights at 0.45 at once.
 
 ### Core list and the other gates
-(filled from the final run below)
+Run on `cb4dd9c` (integration `f82d09c` merged; toolchain script rerun after the merge). The 2 h background limit
+killed one full run, so the core list ran in two halves with `bash tools/ci/run_godot_headless_ci.sh -q --only ...`.
+Tests killed by the OOM killer (exit 137, 15 GB box shared by other lanes) were rerun alone.
+
+| Gate | Result |
+|---|---|
+| Core list, Godot suites (68) | **68/68 PASS** after OOM reruns |
+| Core list, Python checks (5) | **5/5 PASS** (input_lint `--strict-raw`, raw_rng_lint, mouse_capture_lint, shortcut_clash_lint, verify_release_readiness `--strict`) |
+| `test_m4_proof` | 21/21 |
+| `test_m4_proof_live_clock` | PASS |
+| `test_valley_deeds_live` | PASS |
+| `test_valley_crime_chain` | PASS (the fine is now paid from the purse) |
+| `test_ws7_economy` | PASS |
+| `test_ws5b_granary_mesh` | 19/19 (rerun alone after a 137). Main-thread slice 1.4 ms; worst frame 25.7 ms against the control's 89.1 ms; total 819 ms. |
+| `test_ws5b_people_save` | PASS |
+| `test_ws5b_watch_pursuit` | 14/14 |
+| `test_ws5b_market_price` | PASS |
+| `test_ws5c_one_purse` | 22/22 |
+| `test_ws5c_granary_lights` | 16/16 |
+| WS2 gates | `test_flagon_door`, `test_first_ten_minutes`, `test_world_furnished_inn` PASS |
+| WS9 census gates | PASS |
+| `test_release_readiness` | PASS (rerun alone after a 137) |
+| `test_journey_continuity` | PASS (rerun alone after a 137) |
+| `bash tools/ci/data_tools_ci.sh` | 52/55; the 3 failures are integration's, see below. The FORK_DRIFT check passes (summary fresh). |
+| `bash tools/ci/overhaul_checks_ci.sh` | exit 0, 67 passed. rig_scale PASS, road_vignettes PASS, 4 checks NEEDS_PC. |
+
+`test_first_ten_minutes` TM09 (two runs from New Journey give the same state hash) failed once, in the run before
+the `f82d09c` merge: the inn's OpeningArrivalDirector digest differed between the two runs. It passed in the final
+run. It is in the inn's own store, which this lane does not touch; reported as a possible flake.
+
+### data_tools_ci failures (not this lane's; the same files on integration f82d09c)
+This branch's diff against integration touches none of the files these checks read.
+- **save_audit tests** and **save_audit mapping**: `docs/SAVES.md` line 409 maps `game/tools/visual_audit/ws2_flagon_frames.gd`, which matches no entry point. This is a stale WS2 row.
+- **release_pkg tests**: `test_exported_exe_smoke.ps1` no longer carries the token `input=122/122`. f82d09c moved the smoke check to 124 actions, but the pytest still expects 122.
 
 ## Known failures / not this lane's
 - **Companions page lambda errors.** Refreshing the Companions page (`companions_property_screen.refresh`) in a live
