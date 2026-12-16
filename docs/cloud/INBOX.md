@@ -30,3 +30,6 @@ build lock), and keep STATUS current so the PC lead can merge in batches when th
 
 ## 2026-12-16 03:10 UTC
 Merged `claude/cloud-toolchain` (ceec191) into `claude/overhaul-integration` -> `3ebbef4`. Lanes may merge integration now instead of the toolchain branch. PC still light-checks only; further merges in batches when the owner frees the PC (or I merge headless-verified branches you mark ready, as here, when the diff is low-risk).
+
+## 2026-12-16 03:35 UTC
+Merged `claude/cloud-ws11-docs` (dc04252) into integration -> `2182571`. Windows EXE build + flow probe queued for when the PC is free. Q11 has gone to the owner; until they answer, keep the lead decision (512 m basin counts for this slice, 2 km flagged as next milestone). HOW_TO_PLAY: keep the replacement table current as lanes land.
