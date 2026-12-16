@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 15:45 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 16:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -737,3 +737,22 @@ capacity goes to these two lanes and to the orientation writing.
   `claude/cloud-tm09` (from `b736beb`), is reproducing it under forced load and fixing the timing dependence. The
   golden is not to be changed. It also takes `launcher.gd:333`, still checking 122 actions, and the smoke card's
   stale counts.
+
+### 2026-12-16 16:20 UTC: `claude/cloud-polish-r4` ready to merge (`d961591`)
+- **Waystones:** five standing stones, each with a painted waymark, placed by the props pipeline
+  (`ValleyWaystoneStones`) on road verges. Interact goes through `ValleyEconomyBinding.REHOSTS`; `living_valley.gd`
+  is unchanged. They add +5 draw calls. G29 passes in the default game and is stricter.
+- **Heavy wind-ups:** `heavy_2h` ready, `heavy_left_wind` and `heavy_overhead_wind` no longer cross the face.
+  `test_windup_pose_face` goes from 28 to 48 checks, with gear clearance unchanged.
+- **Collision:** one box per solid prop. The sparring ring (49 boxes) and the road checkpoint (28) get per-column
+  boxes, so the ring is walkable. I sent the lane back for this, because one box per prop made the ring a solid block,
+  which would have broken prod-quest's yard lesson.
+- **Guide:** a waystone line in `HOW_TO_PLAY`. W10C-24 and the `release_pkg` pytest now require it.
+- **Merge:**
+  - Merge cloud-props first (already in integration).
+  - `HOW_TO_PLAY.txt` and `tools/release_pkg/tests/test_release_pkg.py` are also edited by docs-sync. Merge
+    docs-sync first, then take both edits. polish-r4's pytest still expects 122 because it is based on `f82d09c`;
+    docs-sync has 124.
+  - If `voxel_props.json` conflicts, regenerate it with `python -I -B tools/ai_props/ai_props.py export`.
+  - `RELEASE_BUILD.md` rule 8 can now list the waystones as re-hosted (for the docs re-sync).
+- **For the PC's prod-combat-anim:** on one-handed swings, `blade_overhead_wind`'s empty guard hand crosses the face.
