@@ -1,7 +1,7 @@
 # WS7b: one journey purse through the Flagon's door, the background's coin and kit, inn deeds in Belorgard
 
 Lane `ws7b` (started as "inn-purse"), branch `claude/cloud-ws7b`. Base: slice-ws2 `2debd9b` + integration `de00776`
-(`9c40f32`), then integration `d654cf3` merged in (`662bc62`). This is the WS7 extension that WS2's README left open,
+(`9c40f32`), then integration `d654cf3` (`662bc62`) and `f82d09c` (`169d41b`) merged in. This is the WS7 extension that WS2's README left open,
 plus the PC lead's added scope (inn deeds reach the valley's people).
 
 ## What was built
@@ -103,7 +103,19 @@ New Journey, old_empire, seed 11, the first settlement, `market_craft` backgroun
 | IP09 | Control trip through the door with no deed: 0 second-hand holders, no warrant a day later. The theft goes to Belorgard as a Deed (Tobble is unmatched, 3 matched witnesses). A day later 12 residents hold it; Mastersmith Orin Forge (hops 1, from Marta Quillfeather): "This very morning Marta came running to tell me you stole from some poor soul…"; the warrant is held by Sergeant Garren Pike |
 | IP08 | F7 into the inn: not an interior, no InnJourneyPurse, ledger 45, Person 18 crowns (sellsword preset), as before |
 
-CORE_RESULTS_PLACEHOLDER
+Other gates, run on `169d41b` (this lane plus integration `f82d09c`) after the toolchain script was run again:
+
+| Gate | Command | Result |
+|---|---|---|
+| Core list | `bash tools/ci/run_godot_headless_ci.sh --timeout 1800` | **69/72**. Two of the failures came from other agents writing to the same files: `test_journey_continuity` JC15 (the Chronicle hash after F7 back) and `test_flagon_door` FD07 (`coin 697->117`, which is another lane's purse). Both tests keep their snapshot and saves under the shared `user://` dir, and other agents ran the same tests at the same time. The third failure was `test_inn_purse`, killed by OOM (137) at IP08 after 8/8 gates had passed |
+| Rerun of those three, alone | `XDG_DATA_HOME=<worktree>/logs_inn_purse/xdg bash tools/ci/run_godot_headless_ci.sh --skip-python --only test_flagon_door --only test_journey_continuity --only test_inn_purse` | **3/3**: `test_flagon_door` 12/12, `test_journey_continuity` 18/18, `test_inn_purse` 9/9 |
+| Named regressions | from the core run | `test_ws7_economy` 54/54, `test_first_ten_minutes` 9/9 (two-run hash equal), `test_world_furnished_inn`, `test_opening`, `test_crime_chain`, `test_next_day`, every `test_ws5b_*`, `test_ws9_*` and `test_ws8b` row: PASS |
+| Data tools | `bash tools/ci/data_tools_ci.sh` | **51/55**. `fork_drift doc check` fails because FORK_DRIFT.md is stale (3 new scripts): expected, not committed. `save_audit tests`, `save_audit mapping` (a stale row for `ws2_flagon_frames.gd`) and `release_pkg tests` (the exe smoke expects `input=122/122`) also fail on the unmodified base `f82d09c` (52/55 there, with the same three failures), so they are pre-existing |
+| Overhaul checks | `bash tools/ci/overhaul_checks_ci.sh` | exit 0, pytest 67/67. `rig_scale` PASS, `road_vignettes` PASS (0/6), 4 NEEDS_PC |
+| Static lints | `input_lint.py --strict-raw`, `raw_rng_lint.py check` | 0 raw-key matches; 0 errors (`lint_player_singleton` passes in the core list) |
+
+PC lead note: the shared user-data folder for `test_flagon_door`, `test_journey_continuity` and
+`test_release_flow_probe` makes concurrent runs collide on Linux. Setting `XDG_DATA_HOME` per lane isolates them.
 
 ## Frames owed to the PC
 
@@ -125,7 +137,7 @@ background), at 1920x1080, High preset:
 
 ## Merge notes
 
-- `claude/cloud-ws7b` contains integration `d654cf3`.
+- `claude/cloud-ws7b` contains integration `f82d09c`. The core list conflicted twice; both times every integration row was kept and `test_inn_purse` was added last.
 - `docs/FORK_DRIFT.md` is not committed. New scanned scripts: `journey_purse.gd`, `inn_deeds_bridge.gd`,
   `inn_journey_purse.gd`.
 - slice-ws3 (valley talk): its branch had no diff against this base when it was checked. This lane does not touch
