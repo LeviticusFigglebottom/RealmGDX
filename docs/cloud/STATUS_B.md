@@ -1,17 +1,17 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 09:12 UTC. Integration head `900cf90` (INBOX_B 09:00). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
+Updated 2026-12-16 09:41 UTC. Integration head `900cf90` (INBOX_B 09:00). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
-| b-integ | `claude/cloud-b-integ-fix` | 57e3382 | running: integration check on `900cf90`; failures logged before 09:10 are suspect (shared user://) and being re-run | pending | none |
-| b-load | `claude/cloud-b-load` | 7418d21 | running: load-phase instrumentation | pending | tbd |
-| b-ws6b | `claude/cloud-ws6b` | e84eefe | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
+| b-integ | `claude/cloud-b-integ-fix` | e8624e1 | running: integration check on `900cf90`; failures logged before 09:10 are suspect (shared user://) and being re-run | pending | none |
+| b-load | `claude/cloud-b-load` | b51347c | running: load-phase instrumentation | pending | tbd |
+| b-ws6b | `claude/cloud-ws6b` | 49890c2 | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
 | b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684`; plus Companions-page "Lambda capture ... was freed" x16 (INBOX_B 08:30) | pending | none |
-| b-pad | `claude/cloud-b-pad` | ae46099 | running: pad/keyboard reachability of new pages | pending | tbd |
-| b-classes | `claude/cloud-b-classes` | - | running: creator data and effects layer (lifepath, discipline, appearance chunk) to `docs/slice/creator/SCHEMA.md` | pending | none |
-| b-combat-sys | `claude/cloud-b-combat-sys` | 1c3597d | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
+| b-pad | `claude/cloud-b-pad` | c4ef6eb | running: pad/keyboard reachability of new pages | pending | tbd |
+| b-classes | `claude/cloud-b-classes` | 79139d9 | running: creator data and effects layer (lifepath, discipline, appearance chunk) to `docs/slice/creator/SCHEMA.md` | pending | none |
+| b-combat-sys | `claude/cloud-b-combat-sys` | e0ee60e | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
 
 ## Log
 
