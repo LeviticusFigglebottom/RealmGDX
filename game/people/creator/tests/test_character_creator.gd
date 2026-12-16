@@ -264,7 +264,9 @@ func _integration() -> void:
 	_gate("CC27", int(ws.get_skill(0, "ranged").get("level", 0)) == int(want.derived.skills.get("ranged", 0)) and int(want.derived.skills.get("ranged", 0)) > 0,
 		"the ranged skill starts at the creator's level", ws.get_skill(0, "ranged").get("level", 0))
 	var bg: Dictionary = valley.session.journey.get("background", {})
-	_gate("CC28", String(bg.get("character_name", "")) == "Maud Fenwick", "the character's name replaces the generated one", bg.get("character_name", ""))
+	_gate("CC28", String(bg.get("character_name", "")) == "Maud Fenwick" and int(bg.get("starting_coin", -1)) * 10 == int(want.derived.coin_cp)
+		and bg.get("starting_gear") is Array and "snare_wire" in (bg.starting_gear as Array),
+		"the name replaces the generated one; purse (crowns) and kit ride the background", [bg.get("character_name", ""), bg.get("starting_coin", -1)])
 	var face_valley := _head_colours(pdesc)
 	launcher.realm_travel_signpost.travel_requested.emit(0, "inn", {"slot": 0, "theme_id": launcher.active_theme_id, "source": "test"})
 	await _frames(8)

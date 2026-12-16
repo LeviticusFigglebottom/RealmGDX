@@ -36,7 +36,7 @@ Schema: `docs/slice/creator/SCHEMA.md` (v1.1). Branch: `claude/prod-creator`.
   - the dress the player wears (man_at_arms, ranger, hedge_mage, spellblade);
   - the WeaponLoadoutController slots, with slot 1 active;
   - starting weapon-skill levels (`CreatorRules.apply_to_session`).
-- **Lifepath:** attributes, skills and kit, and the purse (`starting_coin` for `join_slot`).
+- **Lifepath:** attributes, skills and kit, and the purse. The purse and kit go through the background record, the same path ws7b's `JourneyPurse.apply_background_start` uses for background coin: `starting_coin` in crowns (coin_cp / 10, at 1 crown = 10 cp) and `starting_gear` = the kit. Until ws7b merges, the valley also passes the same coin to `join_slot`, so both paths give the same purse (CC25, CC28).
 - **Drive:**
   - the spawn-picker background family;
   - therefore the Opening preset and tie (debt → sellsword/debt_owed, kin → hedge_witch, vow → pilgrim, rival → smuggler, heirloom → nobody). Heirloom falls back to the history_forged family.
@@ -106,8 +106,11 @@ Every image was looked at. Notes on what was found and fixed:
 | `input_lint.py --strict-raw` | 0 errors, 0 raw-key matches |
 | `raw_rng_lint.py check` | 0 errors |
 | `fork_drift.py --check docs/FORK_DRIFT.md` | fresh |
-| `data_tools_ci.sh` / `overhaul_checks_ci.sh` / core headless CI | see the final report (run last) |
-| `test_release_pkg.py` | 19 passed, 1 failed. The failure (`test_exported_exe_smoke_script_exists_and_clean`) also fails on the base without these changes. |
+| `data_tools_ci.sh` (after merging integration 900cf90) | 55/55 passed (264 s) |
+| `overhaul_checks_ci.sh` | exit 0. rig_scale, road_vignettes and ui_layout (static) PASS; the other checks are NEEDS_PC (report only) |
+| `run_godot_headless_ci.ps1 -Profile core` | 77/77 passed (2261 s) |
+
+All Godot runs used `APPDATA=<worktree>/.userdata` (lead's rule). `.userdata/` is in `.git/info/exclude`.
 | Perf (creator pages) | 125–191 draw calls; valley 210–232; inn 716–1012 (the inn's own load) |
 
 ## Decisions (D-rows)
@@ -120,6 +123,7 @@ Every image was looked at. Notes on what was found and fixed:
 - D6: The discipline loadout and weapon skills apply to new journeys only. A loaded save keeps its own.
 - D7: A scar is drawn as a shade of the wearer's skin, not a fixed pink.
 - D8: A pale beard stops below the eyes and heavy brows jut only at their outer ends, so the eyes stay readable on deep skins.
+- D10: The creator's coin and kit replace the generated background's `starting_coin` and `starting_gear`. The character is who you are, and the background only supplies the family and the tie.
 - D9: The UI uses UiWindow and the theme variations directly. P4's shared components (`claude/prod-ui`) had not landed.
 
 ## Not done
