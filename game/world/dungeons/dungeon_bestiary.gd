@@ -44,6 +44,28 @@ const MATTER_COLORS := {
 const IMPACT_MATERIAL := {"skeleton": "bone", "giant_spider": "leather", "goblin_tribe": "flesh"}
 const RADIUS_M := {"skeleton": 0.36, "giant_spider": 0.55, "goblin_tribe": 0.32}
 
+# ---- WS8b: arrows and spells, the skeleton's reassembling, the spider's web-spit and drop (docs/slice/ws8b)
+## RangedArrowProjectile asks the nodes in this group for a swept hit each step and tells them of every impact.
+const PROJECTILE_GROUP := &"projectile_targets"
+## A staff tracer's colour key -> the damage type MonsterAI's weak/resist tables use.
+const ELEMENT_DTYPE := {"fire": "heat", "water": "water", "charge": "shock", "frost": "cold", "sanctity": "sanctity", "arcane": "arcane"}
+## A staff tracer's colour key -> the bolt it carries (ValleySpellCaster.SPELLS: Flame, Tide, Storm). Its MatterSim
+## ops come from data/magic/spells.json (MagicData), so a lair arena takes the same paint/add_heat/discharge as a
+## valley cottage does through MagicSystem.
+const ELEMENT_SPELL := {"fire": "ember_dart", "water": "water_jet", "charge": "lightning"}
+const PLAYER_BLAME_BASE := 1         # a player's matter ops in a lair arena are blamed on 1 + player_slot (monsters 10+)
+const RISE_ANIM_S := 1.2             # a reassembling skeleton takes this long to stand
+const RISE_HP_FRAC := 0.5            # and comes back with this share of its health
+const BURN_UNLESS := ["heat"]        # a skeleton whose bones were burned does not rise (besides the data's unless list)
+const BONES_REACH_M := 1.0           # Flame landing this near a fallen skeleton burns its bones
+const WEB_SHOT_MIN_M := 3.0          # nearer than this the spider bites instead of spitting
+const WEB_SHOT_COOL_S := 5.0
+const WEB_SHOT_SPAN := 3             # the silk a spit lays: a small sheet at the quarry's feet (MatterSim mon_web)
+const DROP_MIN_M := 2.0              # a lurking spider whose quarry is already this near simply comes down
+const LURK_UP_M := 1.7               # how high a lurking spider clings above its stand cell
+const BURN_EVERY_S := 0.5            # a body standing in a burning lair takes BURN_DMG this often
+const BURN_DMG := 6.0
+
 var world_seed: int = 1
 var world_base := Vector3.ZERO          # world position of the dungeon root (ValleyWorld.DUNGEON_WORLD_OFFSET)
 var local_off := Vector3.ZERO           # volume-local voxel -> root-local voxel offset (dungeon_built.local_off)
@@ -69,6 +91,11 @@ var _rig_height: Dictionary = {}        # species -> metres
 var _notice_cool: Dictionary = {}       # kind -> sim_time when it may show again
 var _mat: StandardMaterial3D = null
 var _glow: StandardMaterial3D = null
+var _slot_by_actor: Dictionary = {}     # RigActor.actor_id -> player slot (from the rows tick_combat is given)
+var _magic: MagicData = null            # loaded on the first spell that lands in the barrow
+var _bounds_lo := Vector3.ZERO          # the dungeon volume in world space (projectile hits outside it are not ours)
+var _bounds_hi := Vector3.ZERO
+var dungeon_seed: int = 0
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -90,6 +117,13 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 		ys.append(p.y)
 		_stand_cols[col] = ys
 	layout = DungeonOccupants.plan(built, reach, world_seed, monster_data)
+	dungeon_seed = p_seed
+	var vol_v: Variant = built.get("volume", null)
+	if vol_v is VoxelVolume:
+		var vsz := (vol_v as VoxelVolume).get_size()
+		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
+		_bounds_hi = cell_to_world(Vector3(vsz)) + Vector3.ONE
+	add_to_group(PROJECTILE_GROUP)
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
 	_spawn_occupants()
@@ -180,9 +214,19 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 			# Straw pallets on the floor, a hand's breadth of thatch: the goblins sleep on it, and it burns.
 			reactor.sim.set_op_blame(0)
 			var thatch := reactor.mid("thatch")
+			# The six pallet spots first; then (WS8b) a scan of the floor until three pallets lie, because many
+			# warrens' floors are too broken for the six spots (the valley's barrow fitted none).
+			var spots: Array[Vector2i] = []
 			for k in 6:
-				var bx := 14 + (k % 3) * 20
-				var bz := 20 if k < 3 else 52
+				spots.append(Vector2i(14 + (k % 3) * 20, 20 if k < 3 else 52))
+			for sz in range(4, 54, 5):
+				for sx in range(4, 52, 5):
+					spots.append(Vector2i(sx, sz))
+			for k in spots.size():
+				if k >= 6 and boxes.size() >= 3:
+					break
+				var bx := spots[k].x
+				var bz := spots[k].y
 				var b_lo := Vector3i(bx, 2, bz)
 				var b_hi := Vector3i(bx + 9, 2, bz + 6)
 				var fits := true
@@ -191,6 +235,13 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 					if st.x < 0 or st.y != a_origin.y + 2:
 						fits = false
 						break
+				if fits and k >= 6:
+					for ob: Array in boxes:
+						var o_lo: Vector3i = ob[0]
+						var o_hi: Vector3i = ob[1]
+						if b_lo.x <= o_hi.x + 2 and b_hi.x >= o_lo.x - 2 and b_lo.z <= o_hi.z + 2 and b_hi.z >= o_lo.z - 2:
+							fits = false
+							break
 				if not fits:
 					continue
 				reactor.sim.paint_box(b_lo, b_hi, thatch, true)
@@ -233,6 +284,18 @@ func _spawn_occupants() -> void:
 			ai_steps = 0,
 			loot_rolled = false,
 			mm_index = -1,
+			# WS8b
+			rise_s = _hook_seconds(resolved, "reassembles"),
+			rise_unless = _hook_unless(resolved, "reassembles"),
+			rise_at = -1.0,              # sim_time when the fallen bones stand again (-1: they will not)
+			risen = false,               # it rises once
+			bones_broken = false,
+			rise_anim_t = -1.0,
+			lurk = _attack(resolved, "drop").size() > 0,
+			special = "",                # "web_shot" | "drop" while its wind-up runs
+			special_slot = -1,
+			web_cool_t = 0.0,
+			burn_acc = 0.0,
 		}
 		occupants.append(rec)
 
@@ -339,7 +402,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 	var out: Array = []
 	for rec: Dictionary in occupants:
 		var ai: MonsterAI = rec.ai
-		var pos := cell_to_world(rec.cell)
+		var pos := _visual_pos(rec)
 		var h := float(_rig_height.get(rec.species, 1.2))
 		var winding := float(rec.hold_t) > 0.0
 		out.append({
@@ -355,8 +418,8 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"hp": ai.hp,
 			"max_hp": maxf(ai.max_hp, 1.0),
 			"state": "windup" if winding else String(ai.state),
-			"windup_frac": clampf(1.0 - float(rec.hold_t) / float(rec.windup_s), 0.0, 1.0) if winding else 0.0,
-			"windup_sec": float(rec.windup_s),
+			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
+			"windup_sec": _cur_windup(rec),
 			"heavy": false,
 			"hostile": true,
 			"aggro": bool(rec.awake),
@@ -421,6 +484,10 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 			best_d = dist
 			best = rec
 	if best.is_empty():
+		# WS8b: no one standing; a crushing blow on a fallen skeleton's bones scatters them, so it cannot rise.
+		var bones := _bones_in_reach(attacker_pos, fwd, reach, cone_cos, want_id)
+		if not bones.is_empty() and _dtype_of(moveset) == "crush":
+			return _break_bones(bones, "scattered", attacker_slot)
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 	var raw := float(moveset.get("base_damage", 18.0)) * float(moveset.get("dmg_mult", 1.0))
 	return _damage_occupant(best, raw, _dtype_of(moveset), attacker_slot, fwd, int(moveset.get("hit_stop_ms", 60)), "melee")
@@ -430,6 +497,14 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
 		ai.set_actor_slot(slot, ai.cell_pos, 100.0)
+	else:
+		# WS8b: a body that had not noticed the striker (an arrow from the dark, a blow from behind) keeps that
+		# slot as inactive; MonsterAI would refuse the damage. Whoever strikes it is plainly there.
+		var arow: Dictionary = ai.actors_by_slot[slot]
+		if not bool(arow.get("active", true)) or not bool(arow.get("alive", true)):
+			arow["active"] = true
+			arow["alive"] = true
+			arow["hp"] = maxf(1.0, float(arow.get("hp", 1.0)))
 	var dealt := ai.apply_damage_from_slot(slot, maxf(1.0, raw), dtype)
 	rec.awake = true
 	rec.hurt_by_slot = slot
@@ -443,6 +518,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		rec.corpse_t = 0.0
 		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
 		loot = _roll_loot(rec, slot)
+		_schedule_rise(rec, dtype)
 	_hit_seq += 1
 	var h := float(_rig_height.get(rec.species, 1.2))
 	var res := {
@@ -473,6 +549,8 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
 		loot_rolled.emit(loot)
 		notice.emit(_loot_text(rec, loot))
+	if defeated and float(rec.rise_at) >= 0.0:
+		_say("bones", "The bones twitch on the flagstones. Smash them or burn them, or they will rise.")
 	return res
 
 
@@ -541,7 +619,17 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 		_sync_visuals(0.0)
 		return out
 	sim_time += dt
+	for row: Dictionary in rows:
+		var ra := row.get("actor") as RigActor
+		if ra != null and is_instance_valid(ra):
+			_slot_by_actor[ra.actor_id] = int(row.get("slot", 0))
 	for rec: Dictionary in occupants:
+		if not bool(rec.alive) and float(rec.rise_at) >= 0.0 and sim_time >= float(rec.rise_at):
+			_rise(rec)
+		if float(rec.rise_anim_t) >= 0.0:
+			rec.rise_anim_t += dt
+			if float(rec.rise_anim_t) >= RISE_ANIM_S:
+				rec.rise_anim_t = -1.0
 		if float(rec.hold_t) > 0.0:
 			rec.hold_t = maxf(0.0, float(rec.hold_t) - dt)
 		if float(rec.attack_t) >= 0.0:
@@ -576,7 +664,10 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 	for rec: Dictionary in occupants:
 		if not bool(rec.alive):
 			continue
-		if float(rec.hold_t) > 0.0:
+		if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0:
+			continue
+		if String(rec.special) != "":
+			_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
 			continue
 		var ai: MonsterAI = rec.ai
 		var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
@@ -605,6 +696,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 			rec.awake = false
 			continue
 		rec.awake = true
+		if _begin_special(rec, rows):
+			continue
 		var before := Vector3(rec.cell)
 		ai.cell_pos = before - a_off
 		# The lair's matter is sensed at most once per AI step across the whole faction, and by each body at most
@@ -771,6 +864,655 @@ func _say(kind: String, text: String) -> void:
 	notice.emit(text)
 
 
+# ------------------------------------------------------------------ WS8b: M5 species hooks (reassembles, web_shot, drop)
+
+static func _attack(resolved: Dictionary, attack_id: String) -> Dictionary:
+	for a: Variant in resolved.get("attacks", []):
+		if a is Dictionary and String((a as Dictionary).get("id", "")) == attack_id:
+			return a
+	return {}
+
+
+static func _hook_seconds(resolved: Dictionary, kind: String) -> float:
+	for h: Variant in resolved.get("hooks", []):
+		if h is Dictionary and String((h as Dictionary).get("kind", "")) == kind:
+			return maxf(0.0, float((h as Dictionary).get("seconds", 0.0)))
+	return 0.0
+
+
+static func _hook_unless(resolved: Dictionary, kind: String) -> Array:
+	for h: Variant in resolved.get("hooks", []):
+		if h is Dictionary and String((h as Dictionary).get("kind", "")) == kind:
+			return ((h as Dictionary).get("unless", []) as Array).duplicate()
+	return []
+
+
+## The wind-up the body is holding now: its special's, or its first attack's.
+func _cur_windup(rec: Dictionary) -> float:
+	if String(rec.special) != "":
+		return maxf(0.05, float(_attack((rec.ai as MonsterAI).species_data, String(rec.special)).get("windup_s", 0.5)))
+	return float(rec.windup_s)
+
+
+## A body slain by anything but its `unless` damage (the skeleton: crush, sanctity; and burned bones) lies for its
+## hook's seconds, then stands again: once.
+func _schedule_rise(rec: Dictionary, dtype: String) -> void:
+	if float(rec.rise_s) <= 0.0 or bool(rec.risen) or bool(rec.bones_broken):
+		return
+	if (rec.rise_unless as Array).has(dtype) or BURN_UNLESS.has(dtype):
+		rec.bones_broken = true
+		return
+	rec.rise_at = sim_time + float(rec.rise_s)
+
+
+func _rise(rec: Dictionary) -> void:
+	var ai: MonsterAI = rec.ai
+	rec.alive = true
+	rec.risen = true
+	rec.rise_at = -1.0
+	rec.corpse_t = -1.0
+	rec.rise_anim_t = 0.0
+	rec.awake = false
+	rec.hold_t = 0.0
+	rec.hurt_t = -1.0
+	ai.hp = maxf(1.0, ai.max_hp * RISE_HP_FRAC)
+	ai.state = &"idle"
+	ai.telegraph_ticks_left = 0
+	_say("rise", "The bones knit together, and the %s rises again." % String(rec.display_name).to_lower())
+
+
+## A fallen body waiting to rise, in a melee blow's reach and arc (or the one named by `want_id`).
+func _bones_in_reach(attacker_pos: Vector3, fwd: Vector3, reach: float, cone_cos: float, want_id: String) -> Dictionary:
+	for rec: Dictionary in occupants:
+		if bool(rec.alive) or float(rec.rise_at) < 0.0:
+			continue
+		if want_id != "" and String(rec.id) != want_id:
+			continue
+		var tp := cell_to_world(rec.cell)
+		var to := Vector3(tp.x - attacker_pos.x, 0.0, tp.z - attacker_pos.z)
+		var dist := to.length()
+		if absf(tp.y - attacker_pos.y) > 1.8 or dist > reach + float(rec.radius) + 0.35:
+			continue
+		if want_id == "" and dist > 0.25 and (to / dist).dot(fwd) < cone_cos:
+			continue
+		return rec
+	return {}
+
+
+func _break_bones(rec: Dictionary, how: String, slot: int) -> Dictionary:
+	rec.bones_broken = true
+	rec.rise_at = -1.0
+	if how == "burned":
+		_say("bones_burn", "The bones blacken and crack in the flame. This one will not rise.")
+	else:
+		_say("bones_smash", "The bones scatter across the flagstones. This one will not rise.")
+	return {"hit": true, "target_id": String(rec.id), "target_name": String(rec.display_name), "damage": 0.0,
+		"hit_stop_ms": 40, "bones": how, "defeated": false, "slot": slot,
+		"impact_material": String(IMPACT_MATERIAL.get(rec.species, "bone"))}
+
+
+## The nearest player row this body can act on: {slot, actor, dist (metres)}, or {}.
+func _nearest_quarry(rec: Dictionary, rows: Array) -> Dictionary:
+	var my_w := cell_to_world(rec.cell)
+	var best: Dictionary = {}
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or bool(row.get("untouchable", false)) or actor.is_down():
+			continue
+		var d := actor.global_position.distance_to(my_w)
+		if best.is_empty() or d < float(best.dist):
+			best = {slot = int(row.get("slot", 0)), actor = actor, dist = d}
+	return best
+
+
+## Starts a ranged or ambush move instead of MonsterAI's step: a lurking spider waits on the ceiling and drops on a
+## quarry within its `drop` reach; an awake spider spits silk (`web_shot`) at a quarry beyond biting range.
+## Returns true when this AI step is spent on it.
+func _begin_special(rec: Dictionary, rows: Array) -> bool:
+	var ai: MonsterAI = rec.ai
+	var q := _nearest_quarry(rec, rows)
+	if bool(rec.lurk):
+		if q.is_empty():
+			return true
+		var drop := _attack(ai.species_data, "drop")
+		var d := float(q.dist)
+		if d <= DROP_MIN_M:
+			rec.lurk = false                    # already beneath it: it simply comes down
+			return false
+		if d <= float(drop.get("reach_m", 6.0)):
+			_face(rec, (q.actor as RigActor).global_position)
+			rec.special = "drop"
+			rec.special_slot = int(q.slot)
+			rec.hold_t = _cur_windup(rec)
+		return true
+	var spit := _attack(ai.species_data, "web_shot")
+	if spit.is_empty() or q.is_empty() or sim_time < float(rec.web_cool_t):
+		return false
+	var dist := float(q.dist)
+	if dist < WEB_SHOT_MIN_M or dist > float(spit.get("reach_m", 10.0)):
+		return false
+	_face(rec, (q.actor as RigActor).global_position)
+	rec.special = "web_shot"
+	rec.special_slot = int(q.slot)
+	rec.hold_t = _cur_windup(rec)
+	rec.web_cool_t = sim_time + WEB_SHOT_COOL_S
+	return true
+
+
+func _face(rec: Dictionary, world_p: Vector3) -> void:
+	var to := world_to_cell(world_p) - Vector3(rec.cell)
+	if Vector2(to.x, to.z).length() > 0.5:
+		rec.yaw = atan2(to.x, to.z)
+
+
+func _resolve_special(rec: Dictionary, rows: Array, out: Dictionary) -> void:
+	var kind := String(rec.special)
+	var slot := int(rec.special_slot)
+	var ai: MonsterAI = rec.ai
+	var atk := _attack(ai.species_data, kind)
+	rec.special = ""
+	rec.special_slot = -1
+	var row := _row_for(rows, slot)
+	var actor := row.get("actor") as RigActor if not row.is_empty() else null
+	if kind == "drop":
+		rec.lurk = false
+	if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
+		return
+	match kind:
+		"drop":
+			# It lets go of the ceiling and lands at the quarry's side, fangs first.
+			var pc := world_to_cell(actor.global_position)
+			var me := Vector3(rec.cell)
+			var flat := Vector3(me.x - pc.x, 0.0, me.z - pc.z)
+			var gap := (PLAYER_RADIUS_M + float(rec.radius)) / S + 1.0
+			var land := pc + (flat.normalized() * gap if flat.length() > 0.01 else Vector3(gap, 0.0, 0.0))
+			var st := _stand_at(land)
+			if st.x >= 0:
+				rec.cell = Vector3(land.x, float(st.y), land.z)
+			ai.cell_pos = Vector3(rec.cell)
+			_face(rec, actor.global_position)
+			rec.attack_t = 0.0
+			_say("drop", "Something heavy drops onto you from the dark above!")
+			var dmg := float((ai.species_data.get("stats", {}) as Dictionary).get("damage", 12.0)) * float(atk.get("damage_mult", 1.0))
+			var info := _blow(rec, actor, dmg)
+			info["attack"] = "drop"
+			(out.events as Array).append(info)
+			out.player_damage_applied = float(out.player_damage_applied) + float(info.get("hp_lost", 0.0))
+		"web_shot":
+			var d := actor.global_position.distance_to(cell_to_world(rec.cell))
+			if d > float(atk.get("reach_m", 10.0)) + 1.0:
+				return                           # the quarry got away before the silk flew
+			rec.attack_t = 0.0
+			if not ai.actors_by_slot.has(slot):
+				ai.set_actor_slot(slot, world_to_cell(actor.global_position), maxf(actor.hp, 0.0))
+			var deb: Dictionary = ai.debuffs_by_slot.get(slot, {})
+			if not deb.is_empty():
+				deb["snared"] = maxi(int(deb.get("snared", 0)), 3)   # MonsterAI: a snared quarry takes +35 %
+			var placed := 0
+			var arena: Dictionary = arenas.get(String(rec.arena), {}) if String(rec.arena) != "" else {}
+			if not arena.is_empty():
+				# The silk is live matter where the spider's lair has it: a small sheet at the quarry's feet.
+				var lc := world_to_cell(actor.global_position) - Vector3(arena.origin as Vector3i)
+				var c := Vector3i(roundi(lc.x), roundi(lc.y), roundi(lc.z))
+				if c.x >= 0 and c.y >= 0 and c.z >= 0 and c.x < ARENA_SIZE.x and c.y < ARENA_SIZE.y and c.z < ARENA_SIZE.z:
+					placed = (arena.reactor as SimReactor).spin_spider_web(c, WEB_SHOT_SPAN, 3, ai.blame_slot)
+					_add_lair_box(arena, [c - Vector3i(WEB_SHOT_SPAN, 0, 1), c + Vector3i(WEB_SHOT_SPAN, 3, 1)])
+			matter_events.append({"kind": "web_shot", "species": String(rec.species), "occupant_id": String(rec.id),
+				"slot": slot, "placed": placed, "blame_slot": ai.blame_slot, "room_id": String(rec.arena)})
+			_matter_dirty = true
+			_say("web_shot", "The spider spits a rope of silk. It clings to your legs.")
+
+
+func _add_lair_box(arena: Dictionary, box: Array) -> void:
+	var bx: Array = arena.boxes
+	if not bx.has(box):
+		bx.append(box)
+	while bx.size() > MAX_LAIR_BOXES + int(arena.get("fixed", 0)):
+		bx.remove_at(int(arena.get("fixed", 0)))
+
+
+# ------------------------------------------------------------------ WS8b: arrows and spell bolts
+
+## RangedArrowProjectile's swept test: the first occupant body the segment `from` -> `to` passes through.
+## Returns {t (0..1 along the segment), position, normal, target_id, impact_material, is_headshot}, or {}.
+func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dictionary:
+	if occupants.is_empty() or not _seg_near_bounds(from, to):
+		return {}
+	var seg := to - from
+	var seg_len := seg.length()
+	if seg_len < 1e-6:
+		return {}
+	var best: Dictionary = {}
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive):
+			continue
+		var h := float(_rig_height.get(rec.species, 1.2))
+		var r := float(rec.radius) + 0.05
+		var feet := _visual_pos(rec)
+		var a0 := feet + Vector3(0.0, minf(r, h * 0.5), 0.0)
+		var a1 := feet + Vector3(0.0, maxf(h - r, h * 0.5), 0.0)
+		var cp := Geometry3D.get_closest_points_between_segments(from, to, a0, a1)
+		var p_seg: Vector3 = cp[0]
+		var p_ax: Vector3 = cp[1]
+		var dd := p_seg.distance_to(p_ax)
+		if dd > r:
+			continue
+		# Back up from the closest point to where the segment enters the capsule.
+		var back := sqrt(maxf(0.0, r * r - dd * dd))
+		var t := clampf((from.distance_to(p_seg) - back) / seg_len, 0.0, 1.0)
+		if best.is_empty() or t < float(best.t):
+			var hit := from + seg * t
+			var n := hit - p_ax
+			best = {"t": t, "position": hit, "normal": n.normalized() if n.length_squared() > 1e-8 else -seg / seg_len,
+				"target_id": String(rec.id), "impact_material": String(IMPACT_MATERIAL.get(rec.species, "flesh")),
+				"is_headshot": hit.y >= feet.y + h * 0.8}
+	return best
+
+
+func _seg_near_bounds(a: Vector3, b: Vector3) -> bool:
+	if _bounds_hi == _bounds_lo:
+		return true
+	var lo := Vector3(minf(a.x, b.x), minf(a.y, b.y), minf(a.z, b.z))
+	var hi := Vector3(maxf(a.x, b.x), maxf(a.y, b.y), maxf(a.z, b.z))
+	return hi.x >= _bounds_lo.x and lo.x <= _bounds_hi.x and hi.y >= _bounds_lo.y and lo.y <= _bounds_hi.y \
+			and hi.z >= _bounds_lo.z and lo.z <= _bounds_hi.z
+
+
+## The player slot whose body fired `shooter_id` (the rows tick_combat was given); 0 when unknown.
+func slot_of_shooter(shooter_id: int, fallback := 0) -> int:
+	return int(_slot_by_actor.get(shooter_id, fallback))
+
+
+## A projectile's impact (RangedArrowProjectile tells PROJECTILE_GROUP of each one; the same `hit_info` the valley's
+## ValleyCombatEncounters.register_projectile_hit reads). An arrow or bolt that struck an occupant damages it through
+## the same path as a melee blow (_damage_occupant: MonsterAI's weaknesses, kill, loot, combat_hit) with the
+## shooter's player slot as the cause. A spell bolt's matter ops land on the lair arena it fell in (Flame on straw or
+## silk burns), and Flame on a fallen skeleton's bones burns them.
+func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
+	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
+	if _bounds_hi != _bounds_lo and not _seg_near_bounds(hit_pos, hit_pos):
+		return {"hit": false, "target_id": "", "damage": 0.0}
+	var slot := int(hit_info.get("attacker_slot", slot_of_shooter(int(hit_info.get("shooter_id", 0)))))
+	var variant := String(hit_info.get("variant", "arrow"))
+	var element := String(hit_info.get("element", "arcane"))
+	var dir := -(hit_info.get("normal", Vector3.FORWARD) as Vector3)
+	var vel_dir: Variant = hit_info.get("dir", null)
+	if vel_dir is Vector3 and (vel_dir as Vector3).length_squared() > 1e-6:
+		dir = (vel_dir as Vector3).normalized()
+	if dir.length_squared() < 1e-6:
+		dir = Vector3.FORWARD
+	var rec: Dictionary = find(String(hit_info.get("target_id", "")))
+	if rec.is_empty() or not bool(rec.alive):
+		rec = {}
+		var best_d := 0.45
+		for r: Dictionary in occupants:
+			if not bool(r.alive):
+				continue
+			var tp := _visual_pos(r)
+			var h := float(_rig_height.get(r.species, 1.2))
+			if hit_pos.y < tp.y - 0.2 or hit_pos.y > tp.y + h + 0.2:
+				continue
+			var dd := Vector2(hit_pos.x - tp.x, hit_pos.z - tp.z).length() - float(r.radius)
+			if dd < best_d:
+				best_d = dd
+				rec = r
+	var res := {"hit": false, "target_id": "", "damage": 0.0}
+	if not rec.is_empty():
+		var dtype := "pierce" if variant != "spell_bolt" else String(ELEMENT_DTYPE.get(element, "arcane"))
+		if bool(rec.lurk):
+			rec.lurk = false                     # a wounded spider lets go of the ceiling
+		res = _damage_occupant(rec, float(hit_info.get("damage", 22.0)), dtype, slot, Vector3(dir.x, 0.0, dir.z).normalized(),
+				50, variant)
+		res["is_headshot"] = bool(hit_info.get("is_headshot", false))
+	if variant == "spell_bolt":
+		var m := _spell_matter(hit_pos, dir, element, slot)
+		if not m.is_empty():
+			res["matter"] = m
+		if String(ELEMENT_DTYPE.get(element, "")) == "heat":
+			for b: Dictionary in occupants:
+				if not bool(b.alive) and float(b.rise_at) >= 0.0 and cell_to_world(b.cell).distance_to(hit_pos) <= BONES_REACH_M + 0.6:
+					res["bones"] = _break_bones(b, "burned", slot)
+	return res
+
+
+func _magic_data() -> MagicData:
+	if _magic == null:
+		_magic = MagicData.new().load_all()
+	return _magic
+
+
+## The bolt's spell ops (data/magic/spells.json) applied to the lair arena the point lies in, blamed on the caster's
+## slot. Returns {room_id, spell, blame_slot, ops} or {} when the point is in no arena.
+func _spell_matter(hit_pos: Vector3, dir: Vector3, element: String, slot: int) -> Dictionary:
+	var spell_id := String(ELEMENT_SPELL.get(element, ""))
+	if spell_id == "" or arenas.is_empty():
+		return {}
+	var row := _magic_data().spell(spell_id)
+	if row.is_empty():
+		return {}
+	var rids := arenas.keys()
+	rids.sort()
+	for rid: Variant in rids:
+		var a: Dictionary = arenas[rid]
+		var reactor: SimReactor = a.reactor
+		if reactor == null or reactor.sim == null:
+			continue
+		var lc := world_to_cell(hit_pos) - Vector3(a.origin as Vector3i)
+		if lc.x < -2.0 or lc.z < -2.0 or lc.y < -2.0 or lc.x > ARENA_SIZE.x + 2 or lc.z > ARENA_SIZE.z + 2 or lc.y > ARENA_SIZE.y + 2:
+			continue
+		var blame := clampi(PLAYER_BLAME_BASE + maxi(0, slot), 1, 9)
+		var ops: Array[String] = []
+		reactor.sim.set_op_blame(blame)
+		for op: Dictionary in row.get("ops", []):
+			match String(op.get("op", "")):
+				"paint":
+					var r := float(op.get("radius_cells", 1.0))
+					var mid := reactor.mid(String(op.get("material", "")))
+					if mid > 0:
+						reactor.sim.paint(lc - dir * (r + 1.0), r, mid, bool(op.get("replace_solids", false)), false)
+						ops.append("paint")
+				"add_heat":
+					reactor.sim.add_heat(lc + dir, float(op.get("radius_cells", 4.0)), float(op.get("degrees", 400.0)))
+					a["lit_by_slot"] = slot
+					ops.append("add_heat")
+				"discharge":
+					reactor.sim.discharge(lc, float(op.get("power", 100.0)), float(op.get("seconds", 0.3)))
+					ops.append("discharge")
+		reactor.sim.set_op_blame(0)
+		a["focus_pt"] = lc
+		heat_arena(String(rid))
+		var ev := {"kind": "spell_matter", "spell": spell_id, "slot": slot, "room_id": String(rid), "blame_slot": blame, "ops": ops}
+		matter_events.append(ev)
+		return ev
+	return {}
+
+
+## Fire in a lair burns the bodies standing in it. The damage is the slot's whose spell lit the lair (its kill and
+## loot), or no one's when a goblin's own torch did.
+func _burn_in_arena(rid: String, a: Dictionary, dt: float) -> void:
+	if not _arena_burning(a):
+		return
+	var reactor: SimReactor = a.reactor
+	var a_off := Vector3(a.origin as Vector3i)
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or String(rec.arena) != rid:
+			continue
+		rec.burn_acc = float(rec.burn_acc) + dt
+		if float(rec.burn_acc) < BURN_EVERY_S:
+			continue
+		rec.burn_acc = 0.0
+		var lc := Vector3(rec.cell) - a_off
+		var smp: Dictionary = reactor.sim.sample(lc + Vector3(0.0, 4.0, 0.0), 5.0)
+		if float(smp.get("fire", 0.0)) <= 0.0:
+			continue
+		var ai: MonsterAI = rec.ai
+		var slot := int(a.get("lit_by_slot", -1))
+		if slot >= 0:
+			if not ai.actors_by_slot.has(slot):
+				ai.set_actor_slot(slot, ai.cell_pos, 100.0)
+			var hp0 := ai.hp
+			ai.apply_damage_from_slot(slot, BURN_DMG, "heat")
+			if ai.hp >= hp0:
+				ai.hp = maxf(0.0, ai.hp - BURN_DMG * ai.damage_multiplier("heat"))
+		else:
+			ai.hp = maxf(0.0, ai.hp - BURN_DMG * ai.damage_multiplier("heat"))
+		rec.hurt_t = 0.0
+		if ai.hp <= 0.0:
+			_fall_to_fire(rec, slot)
+
+
+func _fall_to_fire(rec: Dictionary, slot: int) -> void:
+	rec.alive = false
+	rec.corpse_t = 0.0
+	rec.hold_t = 0.0
+	rec.special = ""
+	_schedule_rise(rec, "heat")
+	var loot: Dictionary = {}
+	if slot >= 0:
+		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
+		loot = _roll_loot(rec, slot)
+	_hit_seq += 1
+	var h := float(_rig_height.get(rec.species, 1.2))
+	combat_hit.emit({"hit": true, "hit_seq": _hit_seq, "target_id": String(rec.id), "target_name": String(rec.display_name),
+		"target_kind": String(rec.species), "damage": BURN_DMG, "damage_type": "heat", "hp": 0.0,
+		"max_hp": (rec.ai as MonsterAI).max_hp, "defeated": true, "hit_stop_ms": 0, "source": "fire",
+		"spark_pos": cell_to_world(rec.cell) + Vector3(0.0, h * 0.6, 0.0), "impact_material": "flesh",
+		"loot_drop": loot, "attacker_slot": slot, "blocked": false, "staggered": false, "is_headshot": false})
+	if bool(loot.get("ok", false)):
+		loot_rolled.emit(loot)
+		notice.emit(_loot_text(rec, loot))
+	else:
+		_say("burned", "The %s burns in its own bedding." % String(rec.display_name).to_lower())
+
+
+## Where the body is drawn (the cell, raised while a spider lurks on the ceiling).
+func _visual_pos(rec: Dictionary) -> Vector3:
+	var p := cell_to_world(rec.cell)
+	if bool(rec.get("lurk", false)) and bool(rec.alive):
+		p.y += LURK_UP_M
+	return p
+
+
+# ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
+
+const SAVE_SCHEMA := 1
+## Lair matter kept in a save. A fire does not survive the reload: its flame cells are not kept (what it had burned
+## is ash and char already; straw not yet caught stays straw).
+const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
+const CLEAR_MATS := ["mon_web", "thatch", "fire", "ash", "char", "ember_motes", "smoke"]
+
+
+## The shared (section 255) state: per occupant alive/dead, hp, a coarse position (whole voxels, 1/16 m) and facing,
+## loot taken, the skeleton's rise; per lair arena its boxes and the silk, straw, ash and char cells. Whole numbers
+## only, so the save reads back byte for byte.
+func capture_state() -> Dictionary:
+	var occ: Array = []
+	for rec: Dictionary in occupants:
+		var ai: MonsterAI = rec.ai
+		var c := Vector3(rec.cell)
+		occ.append({
+			"id": String(rec.id),
+			"alive": bool(rec.alive),
+			"hp_milli": roundi(maxf(0.0, ai.hp) * 1000.0),
+			"cell": [roundi(c.x), roundi(c.y), roundi(c.z)],
+			"yaw_mrad": roundi(wrapf(float(rec.yaw), -PI, PI) * 1000.0),
+			"loot_rolled": bool(rec.loot_rolled),
+			"rise_ms": roundi((float(rec.rise_at) - sim_time) * 1000.0) if float(rec.rise_at) >= 0.0 else -1,
+			"risen": bool(rec.risen),
+			"bones_broken": bool(rec.bones_broken),
+			"lurk": bool(rec.lurk),
+		})
+	var ar := {}
+	var rids := arenas.keys()
+	rids.sort()
+	for rid: Variant in rids:
+		var a: Dictionary = arenas[rid]
+		var reactor: SimReactor = a.reactor
+		if reactor == null or reactor.sim == null:
+			continue
+		var boxes: Array = []
+		for b: Array in a.boxes:
+			var lo: Vector3i = b[0]
+			var hi: Vector3i = b[1]
+			boxes.append([lo.x, lo.y, lo.z, hi.x, hi.y, hi.z])
+		var by_id := {}
+		for nm: String in SAVE_MATS:
+			var m := reactor.mid(nm)
+			if m > 0:
+				by_id[m] = nm
+		var cells := {}
+		for nm: String in SAVE_MATS:
+			cells[nm] = []
+		for c: Vector3i in _box_cells(a):
+			var m := reactor.sim.get_cell(c)
+			var nm2 := String(by_id.get(m, ""))   # flame cells (fire in the air) are not kept
+			if nm2 != "":
+				(cells[nm2] as Array).append(c.x + ARENA_SIZE.x * (c.y + ARENA_SIZE.y * c.z))
+		for nm: String in SAVE_MATS:
+			(cells[nm] as Array).sort()
+		ar[String(rid)] = {"boxes": boxes, "fixed": int(a.get("fixed", 0)), "cells": cells,
+			"lit_by_slot": int(a.get("lit_by_slot", -1))}
+	return {
+		"schema_version": SAVE_SCHEMA,
+		"dungeon_seed": dungeon_seed,
+		"layout_hash": String(layout.get("layout_hash", "")),
+		"occupants": occ,
+		"arenas": ar,
+	}
+
+
+## The per-slot state: what this slot killed and which hoards it took (the items themselves are in its ItemLedger).
+func capture_slot(slot: int) -> Dictionary:
+	var looted: Array = []
+	for e: Variant in loot_by_slot.get(slot, []):
+		if e is Dictionary:
+			var ed: Dictionary = e
+			looted.append({"occupant_id": String(ed.get("occupant_id", "")), "hoard_id": String(ed.get("hoard_id", "")),
+				"coin_cp": int(ed.get("coin_cp", 0)), "roll_count": int(ed.get("roll_count", 0))})
+	var k := int(kills_by_slot.get(slot, 0))
+	if looted.is_empty() and k == 0:
+		return {}
+	return {"schema_version": SAVE_SCHEMA, "kills": k, "looted": looted}
+
+
+## Checks a capture_state() dictionary against this faction; "" when it can be restored.
+func validate_state(d: Dictionary) -> String:
+	if int(d.get("schema_version", 0)) != SAVE_SCHEMA:
+		return "barrow state schema %s is not %d" % [str(d.get("schema_version", "?")), SAVE_SCHEMA]
+	if String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
+		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
+	var occ: Variant = d.get("occupants", null)
+	if not (occ is Array) or (occ as Array).size() != occupants.size():
+		return "barrow state has %s occupants, the barrow %d" % [str((occ as Array).size()) if occ is Array else "no", occupants.size()]
+	for i in occupants.size():
+		var o: Variant = (occ as Array)[i]
+		if not (o is Dictionary) or String((o as Dictionary).get("id", "")) != String(occupants[i].id):
+			return "barrow occupant %d does not match" % i
+		var cell: Variant = (o as Dictionary).get("cell", null)
+		if not (cell is Array) or (cell as Array).size() != 3:
+			return "barrow occupant %d has no cell" % i
+	if not (d.get("arenas", {}) is Dictionary):
+		return "barrow arenas is not a Dictionary"
+	return ""
+
+
+func restore_state(d: Dictionary) -> String:
+	var err := validate_state(d)
+	if err != "":
+		return err
+	var occ: Array = d.occupants
+	for i in occupants.size():
+		var rec: Dictionary = occupants[i]
+		var o: Dictionary = occ[i]
+		var ai: MonsterAI = rec.ai
+		var cl: Array = o.cell
+		rec.cell = Vector3(float(cl[0]), float(cl[1]), float(cl[2]))
+		ai.cell_pos = Vector3(rec.cell)
+		rec.yaw = float(o.get("yaw_mrad", 0)) / 1000.0
+		ai.hp = clampf(float(o.get("hp_milli", 0)) / 1000.0, 0.0, ai.max_hp)
+		rec.alive = bool(o.get("alive", true)) and ai.hp > 0.0
+		rec.loot_rolled = bool(o.get("loot_rolled", false))
+		rec.risen = bool(o.get("risen", false))
+		rec.bones_broken = bool(o.get("bones_broken", false))
+		rec.lurk = bool(o.get("lurk", false))
+		var rise_ms := int(o.get("rise_ms", -1))
+		rec.rise_at = sim_time + float(rise_ms) / 1000.0 if rise_ms >= 0 and not bool(rec.alive) else -1.0
+		rec.awake = false
+		rec.hold_t = 0.0
+		rec.attack_t = -1.0
+		rec.hurt_t = -1.0
+		rec.rise_anim_t = -1.0
+		rec.special = ""
+		rec.special_slot = -1
+		if not bool(rec.alive):
+			ai.hp = 0.0
+			rec.corpse_t = 0.45 if float(rec.rise_at) >= 0.0 else CORPSE_S + 1.0
+		else:
+			rec.corpse_t = -1.0
+		if ai.hp < ai.max_hp:
+			ai.state = &"idle"
+	var ar: Dictionary = d.get("arenas", {})
+	for rid: Variant in ar.keys():
+		var a: Dictionary = arenas.get(String(rid), {})
+		var sa: Variant = ar[rid]
+		if a.is_empty() or not (sa is Dictionary):
+			continue
+		_restore_arena(a, sa as Dictionary)
+	_matter_dirty = true
+	_refresh_matter_visual()
+	_sync_visuals(0.0)
+	return ""
+
+
+func _restore_arena(a: Dictionary, sa: Dictionary) -> void:
+	var reactor: SimReactor = a.reactor
+	if reactor == null or reactor.sim == null:
+		return
+	var old_cells := _box_cells(a).duplicate()
+	var boxes: Array = []
+	for b: Variant in sa.get("boxes", []):
+		if b is Array and (b as Array).size() == 6:
+			var bb: Array = b
+			boxes.append([Vector3i(int(bb[0]), int(bb[1]), int(bb[2])), Vector3i(int(bb[3]), int(bb[4]), int(bb[5]))])
+	a["boxes"] = boxes
+	a["lit_by_slot"] = int(sa.get("lit_by_slot", -1))
+	a["hot_t"] = 0.0
+	var clear_ids := {}
+	for nm: String in CLEAR_MATS:
+		var m := reactor.mid(nm)
+		if m > 0:
+			clear_ids[m] = true
+	for c: Vector3i in old_cells + _box_cells(a):
+		if clear_ids.has(reactor.sim.get_cell(c)):
+			reactor.sim.set_cell(c, 0, false)
+	var web_blame := 0
+	for rec: Dictionary in occupants:
+		if String(rec.arena) == String(a.get("room_id", "")) and String(rec.species) == "giant_spider":
+			web_blame = (rec.ai as MonsterAI).blame_slot
+			break
+	var cells: Dictionary = sa.get("cells", {})
+	for nm: String in SAVE_MATS:
+		var m := reactor.mid(nm)
+		if m <= 0:
+			continue
+		reactor.sim.set_op_blame(web_blame if nm == "mon_web" else 0)
+		for idx_v: Variant in cells.get(nm, []):
+			var idx := int(idx_v)
+			var c := Vector3i(idx % ARENA_SIZE.x, (idx / ARENA_SIZE.x) % ARENA_SIZE.y, idx / (ARENA_SIZE.x * ARENA_SIZE.y))
+			reactor.sim.set_cell(c, m, true)
+	reactor.sim.set_op_blame(0)
+
+
+func restore_slot(slot: int, d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	kills_by_slot[slot] = maxi(0, int(d.get("kills", 0)))
+	var lst: Array = []
+	for e: Variant in d.get("looted", []):
+		if e is Dictionary:
+			var ed: Dictionary = e
+			var occ := find(String(ed.get("occupant_id", "")))
+			lst.append({"ok": true, "slot": slot, "occupant_id": String(ed.get("occupant_id", "")),
+				"species": String(occ.get("species", "")), "hoard_id": String(ed.get("hoard_id", "")),
+				"roll_count": int(ed.get("roll_count", 0)), "coin_cp": int(ed.get("coin_cp", 0)),
+				"commodities": [], "items": [], "error": "", "restored": true})
+	loot_by_slot[slot] = lst
+
+
+## Every slot with barrow history (kills or loot), sorted.
+func history_slots() -> Array[int]:
+	var seen := {}
+	for k: Variant in loot_by_slot.keys():
+		seen[int(k)] = true
+	for k2: Variant in kills_by_slot.keys():
+		seen[int(k2)] = true
+	var out: Array[int] = []
+	for k3: Variant in seen.keys():
+		out.append(int(k3))
+	out.sort()
+	return out
+
+
 # ------------------------------------------------------------------ MatterSim arenas
 
 ## A lair's matter only changes by itself while it is hot (a torch, a breath, a fire): silk and straw lie still.
@@ -792,8 +1534,11 @@ func _step_arenas(dt: float, rows: Array) -> void:
 			if actor == null or not is_instance_valid(actor):
 				continue
 			focus[int(row.get("slot", 0))] = world_to_cell(actor.global_position) - Vector3(a.origin as Vector3i)
+		if a.get("focus_pt") is Vector3:
+			focus[1000] = a.focus_pt              # WS8b: where a spell set it alight burns on, cast from afar or not
 		reactor.set_focus_slots(focus, 40.0)
 		reactor.sim.step(dt)
+		_burn_in_arena(String(rid), a, dt)
 
 
 ## Marks `room_id`'s arena hot (stepped) for the next HOT_HOLD_S seconds.
@@ -903,8 +1648,24 @@ func _sync_visuals(_dt: float) -> void:
 			continue
 		var pos := (Vector3(rec.cell) + local_off) * S
 		var basis := Basis(Vector3.UP, float(rec.yaw))
+		if bool(rec.alive) and bool(rec.lurk):
+			# Clinging to the ceiling, belly up, until it drops.
+			pos.y += LURK_UP_M
+			basis = basis * Basis(Vector3.FORWARD, PI)
+			mmi.multimesh.set_instance_transform(int(rec.mm_index), Transform3D(basis, pos))
+			continue
+		if bool(rec.alive) and float(rec.rise_anim_t) >= 0.0:
+			# Reassembling: the bones lift from the flagstones back to standing.
+			var up := clampf(float(rec.rise_anim_t) / RISE_ANIM_S, 0.0, 1.0)
+			basis = basis * Basis(Vector3.RIGHT, -(1.0 - up) * PI * 0.5)
+			pos.y += sin(up * PI) * 0.04
+			mmi.multimesh.set_instance_transform(int(rec.mm_index), Transform3D(basis, pos))
+			continue
 		if not bool(rec.alive):
 			var t := float(rec.corpse_t)
+			if float(rec.rise_at) >= 0.0:
+				t = minf(t, 0.45)               # bones that will rise lie where they fell (and twitch)
+				basis = basis * Basis(Vector3.UP, sin(sim_time * 7.0 + float(rec.uid)) * 0.02 if float(rec.rise_at) - sim_time < 5.0 else 0.0)
 			if t > CORPSE_S:
 				mmi.multimesh.set_instance_transform(int(rec.mm_index), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), pos))
 				continue
@@ -916,7 +1677,7 @@ func _sync_visuals(_dt: float) -> void:
 			pos.y += absf(sin(phase)) * 0.025 if bool(rec.awake) else sin(phase * 0.4) * 0.008
 			var fwd := Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw)))
 			if float(rec.hold_t) > 0.0:
-				var k := 1.0 - float(rec.hold_t) / float(rec.windup_s)
+				var k := clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0)
 				basis = basis * Basis(Vector3.RIGHT, -0.28 * k)       # rears back: the tell
 				pos -= fwd * 0.08 * k
 			elif float(rec.attack_t) >= 0.0:
