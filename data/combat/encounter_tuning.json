@@ -8,25 +8,25 @@
       "doc": "The first real fight on the road: the Crag camp. A skirmisher who attacks in pairs and blocks, a cleaver whose overhead breaks guards (dodge it or eat it), a marksman who keeps his distance.",
       "fighters": {
         "bandit_skirmisher": {
-          "hp": 70.0,
+          "hp": 85.0,
           "poise": 40.0,
-          "attack_damage": 17.0,
+          "attack_damage": 15.0,
           "attack_poise": 14.0,
           "armor_dr": 0.14,
           "move_speed": 3.25
         },
         "bandit_cleaver": {
-          "hp": 110.0,
+          "hp": 130.0,
           "poise": 70.0,
-          "attack_damage": 33.0,
+          "attack_damage": 27.0,
           "attack_poise": 34.0,
           "armor_dr": 0.25,
           "move_speed": 2.45
         },
         "bandit_marksman": {
-          "hp": 55.0,
+          "hp": 60.0,
           "poise": 24.0,
-          "attack_damage": 13.0,
+          "attack_damage": 12.0,
           "attack_poise": 12.0,
           "armor_dr": 0.1,
           "move_speed": 2.75

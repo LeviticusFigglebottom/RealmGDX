@@ -342,6 +342,13 @@ func _fight(policy: String, run: int) -> Dictionary:
 		elif alive.is_empty() and not _pending_rise():
 			outcome = "win"
 			break
+		elif not _pending_rise() and _t - _last_contact_t() > 15.0 and alive.all(func(r: Dictionary) -> bool:
+				return float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
+			# Whoever is left never joined the fight (an occupant of the next chamber, beyond a wall the hero cannot
+			# see or strike through): the fight in front of him is won.
+			outcome = "win"
+			_event("unengaged_left", {"ids": alive.map(func(r: Dictionary) -> String: return String(r.get("id", "")))})
+			break
 		if alive.is_empty():
 			a.call("command", &"move", {"dir": Vector3.ZERO})
 			continue
@@ -369,6 +376,10 @@ func _fight(policy: String, run: int) -> Dictionary:
 				_event("left_standing", {"id": String(r.get("id", "")), "state": String(r.get("state", "")),
 					"hp": snappedf(float(r.get("hp", 0.0)), 0.1), "dist_m": snappedf(fp.distance_to(hp_pos), 0.1),
 					"dy_m": snappedf(fp.y - hp_pos.y, 0.1)})
+		var lk2: Variant = pc.get("lock")
+		var lms: Dictionary = _lv.get("last_melee_swing")
+		_event("lock_at_end", {"lock": String(lk2.get("target_id")) if lk2 != null else "", "locked": bool(pc.call("is_locked")),
+			"last_swing": JSON.stringify({"hit": lms.get("hit"), "target_id": lms.get("target_id"), "reach_m": lms.get("reach_m"), "reason": lms.get("reason", "")})})
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	a.call("command", &"block", {"on": false})
 	if pc.call("is_locked"):
@@ -399,6 +410,14 @@ func _fight(policy: String, run: int) -> Dictionary:
 
 
 var _relock_at := 0.0
+
+
+func _last_contact_t() -> float:
+	for i in range(_events.size() - 1, -1, -1):
+		var k := String(_events[i].kind)
+		if k == "hit" or k == "blow":
+			return float(_events[i].t)
+	return 0.0
 
 
 func _nearest_id(a: Object, alive: Array) -> String:
@@ -566,7 +585,9 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 		"skilled":
 			# Openings first; a foe that is not about to swing (an archer caught up with) is pressed too.
 			var calm := threat.is_empty() and not (st in ["windup", "active"])
-			go = (opening or (calm and _rand(run, 6) < 0.06) or (calm and bool(tgt.get("ranged_foe", false)))) and stam > 25.0
+			# ...but never a swing that would still be recovering when a blow already wound up lands.
+			var safe := threat.is_empty() or float(threat.get("windup_sec", 0.5)) * (1.0 - float(threat.get("windup_frac", 0.0))) > 0.6
+			go = safe and (opening or (calm and _rand(run, 6) < 0.06) or (calm and bool(tgt.get("ranged_foe", false)))) and stam > 25.0
 			heavy = st == "staggered" or (opening and stam > 60.0 and _rand(run, 7) < 0.3)
 	if not go:
 		return
