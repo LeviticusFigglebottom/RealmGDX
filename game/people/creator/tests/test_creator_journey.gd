@@ -89,7 +89,7 @@ func _run() -> void:
 	var before_j := RealmRng.canonical_json(s.journey)
 	var before_n := led.list_items(0).size()
 	var again := CreatorRules.apply_to_session(s, 0, a)
-	u.check(bool(again["ok"]) and led.list_items(0).size() == before_n and s.surfaces.coin_of(0) == 115
+	u.check(bool(again["ok"]) and led.list_items(0).size() == before_n and s.surfaces.coin_of(0) == 130
 		and RealmRng.canonical_json(s.journey) == before_j, "CJ05 applying again changes nothing", again.get("applied"))
 	var bad := CreatorRules.apply_to_session(s, 0, {"name": "", "lifepath": {}, "discipline": "axe"})
 	u.check(not bool(bad["ok"]) and RealmRng.canonical_json(s.journey) == before_j, "CJ05 an invalid creator is refused untouched", bad.get("error", ""))
@@ -122,7 +122,7 @@ func _run() -> void:
 	u.check(RealmRng.canonical_json(CreatorRules.creator_for(s2, 0)) == RealmRng.canonical_json(a)
 		and RealmRng.canonical_json(CreatorRules.creator_for(s2, 1)) == RealmRng.canonical_json(b), "CJ07 both slots' creators load back exactly")
 	u.check(j1.contains("\"appearance\":{\"beard\"") and j1.contains("\"skin\":\"umber\""), "CJ07 the appearance is in the save")
-	u.check(s2.surfaces.coin_of(0) == 115 and s2.surfaces.coin_of(1) == 120, "CJ07 purses come back")
+	u.check(s2.surfaces.coin_of(0) == 130 and s2.surfaces.coin_of(1) == 120, "CJ07 purses come back")
 	u.check(int(s2.progression.weapon_skills.get_skill(0, "blade")["level"]) == 25, "CJ07 seeded blade level comes back")
 	u.check(str(_kit_ids(s2.m9_world.item_ledger, 1)) == str(RulesT.DERIVED_B["kit"]), "CJ07 slot 1 kit comes back")
 	_finish(u, [s, s2])

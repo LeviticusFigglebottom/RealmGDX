@@ -15,7 +15,7 @@
           "attributes": {"vigor": 5},
           "skills": {"athletics": 10, "craft": 5},
           "kit": ["bread"],
-          "coin_cp": 10,
+          "coin_cp": 0,
           "opening": {},
           "look": "farm-broad"
         },
@@ -28,7 +28,7 @@
           "attributes": {"presence": 5},
           "skills": {"trade": 10, "speech": 5},
           "kit": ["tally_tablet"],
-          "coin_cp": 30,
+          "coin_cp": 40,
           "opening": {},
           "look": "town-sharp"
         },
@@ -73,7 +73,7 @@
           "attributes": {"vigor": 5},
           "skills": {"riding": 10, "athletics": 5},
           "kit": ["waterskin"],
-          "coin_cp": 5,
+          "coin_cp": 10,
           "opening": {},
           "look": ""
         },
@@ -86,7 +86,7 @@
           "attributes": {"grace": 5},
           "skills": {"stealth": 10, "ranged": 5},
           "kit": ["snare_wire"],
-          "coin_cp": 5,
+          "coin_cp": 0,
           "opening": {},
           "look": ""
         },
@@ -189,7 +189,7 @@
           "attributes": {"presence": 5},
           "skills": {"speech": 5},
           "kit": ["debt_note"],
-          "coin_cp": -40,
+          "coin_cp": -20,
           "opening": {"preset": "sellsword", "tie_kind": "debt_owed", "background_archetype": "market_craft"},
           "look": ""
         },

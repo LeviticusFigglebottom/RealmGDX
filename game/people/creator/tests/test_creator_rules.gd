@@ -50,7 +50,7 @@ const DERIVED_A := {
 	"attributes": {"might": 60, "grace": 50, "wits": 50, "presence": 55, "vigor": 60},
 	"skills": {"blade": 25, "unarmed": 5, "athletics": 20, "speech": 5, "craft": 5, "riding": 10},
 	"kit": ["bread", "waterskin", "bedroll", "debt_note", "gambeson"],
-	"coin_cp": 115,
+	"coin_cp": 130,
 	"loadout": [["arming_sword", "steel", "heater_shield"], ["rondel_dagger", "iron", ""],
 		["great_dane_axe", "iron", ""], ["recurve_bow", "iron", ""]],
 	"spells": [],
