@@ -96,13 +96,13 @@ Status counts what a player reaches through the live flow (plan §(b) preamble).
 
 ## HOW_TO_PLAY.txt: lines that depend on other lanes
 
-**2026-12-16, lane docs-sync: every lane in this table is merged into integration (`5091478`).** The table below is
+**2026-12-16, lane docs-sync: every lane in this table is merged into integration (`f82d09c`).** The table below is
 the merged state; each row was checked against the code on that head and the guide was rewritten where the merged code
 differs from what this lane assumed. The table as first written (the "if the lane is not merged" fallbacks) is in this
 file's history (`git log -p docs/slice/ws11-docs/README.md`). What changed in the guide since, and what must be
 re-synced after the still-open branches merge, is in `docs/slice/docs-sync/README.md`.
 
-| Lane | Guide text (section) | State on `5091478` | Evidence |
+| Lane | Guide text (section) | State on `f82d09c` | Evidence |
 |---|---|---|---|
 | WS1 journey | "as evening falls", now "two days before a holiday" (2, ARRIVAL) | **Merged, true** | `journey_start.gd` + WS4 `LivingClock.begin_journey`: tick 2875320, 18:00, 2 days before Harvest Home (`test_journey_continuity` JC08-JC10, 18/18) |
 | WS1 journey | "choose your settlement and your background ... you are written into it" (2, NEW JOURNEY) | **Merged, true** | spawn in the chosen settlement, OPENING tie from the background (`test_journey_continuity` JC01-JC07). Background coin and kit are recorded, not applied (WS1 README "Known limits"; cloud-ws7b applies them), so the guide does not promise them |
@@ -114,7 +114,7 @@ re-synced after the still-open branches merge, is in `docs/slice/docs-sync/READM
 | WS6 magic | the MAGIC paragraph (3) and the `H` key line (4) | **Merged, partly true**: G casts the chosen Flame / Tide / Storm bolt with a staff (5/6/7 choose); H (`cast_touch`) is **not** bound in the valley (`living_valley.gd` handles `debug_toggle_hints` on H), only in the Sunken Flagon. A note paragraph after MAGIC and one after the magic key lines say so; the paragraph and key lines themselves are left as they are because cloud-ws6b rewrites them (Caps Lock) | WS6 README "Decisions"; `living_valley.gd` `_unhandled_input` |
 | WS7 economy | TRADE, GEAR AND CRAFT (3), caravans (3, THE ROADS AND THE WILD), saves (5) | **Merged, true** | `test_ws7_economy` 54/54 (HUB 10/10 pages, PURSE, SKILL, LOOT, CARAV, Q5 12/12, SAVE byte-exact) |
 | WS7 + props | AROUND THE VALLEY (3): 4 re-hosted mechanics + 8 new grounded props | **Merged, true** | `REHOSTS` in `valley_economy_binding.gd` (12 rows); `test_grounded_props` 54/54 (OPEN 8/8) |
-| WS8 dungeon | "Things live down there in the dark. Go armed." and the occupants bullets (3, HOLLOWBONE BARROW) | **Merged, true**; arrows and spells do not hurt them and they are not saved (both said in the guide; cloud-ws8b fixes both) | `test_ws8_dungeon_occupants` 11/11, `test_ws8_valley_dungeon_combat` 6/6 |
+| WS8 + ws8b dungeon | "Things live down there in the dark. Go armed." and the occupants bullets (3, HOLLOWBONE BARROW), "The barrow remembers too" (5) | **Merged, true** (ws8b merged in `91ffe98`: arrows and spells hit them, the barrow is saved, skeletons rise unless smashed or burnt, the spider drops and spits silk) | `test_ws8_dungeon_occupants` 11/11, `test_ws8_valley_dungeon_combat` 6/6, `test_ws8b_ranged_spells` 8/8, `test_ws8b_barrow_save` 11/11, `test_ws8b_species_hooks` 10/10 |
 | WS9 performance | "It is still being finished and can run slowly." (3, Belorgard Hamlet) | **Kept**: WS9 round one is a headless census proxy (hamlet start view 6998 -> 881 estimated, still over 350 when scaled); only the windowed `perf_budget` frame can retire the line | `docs/slice/ws9/README.md` census table |
 
 ## The flow probe on the PC

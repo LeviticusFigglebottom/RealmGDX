@@ -130,13 +130,16 @@ Settings > Controls, and a gamepad works too.
     down, and E again to climb back out. Things live down there in the dark.
     Go armed.
     - The restless dead hold the crypt. Old bones break best under a mace
-      or a hammer.
-    - A great spider keeps a web hollow. Its silk holds you fast where you
-      stand, and its bite goes deeper while you struggle.
+      or a hammer. Cut one down with a blade and it will not stay down:
+      smash the bones or burn them before they knit together and rise.
+    - A great spider keeps a web hollow. It waits overhead and drops on
+      whoever passes beneath, and it spits silk from across the room. Its
+      silk holds you fast, and its bite goes deeper while you struggle.
     - Goblins camp on straw bedding and are free with their torches. Do not
-      stand in the straw when one is lit.
-    - Every lair keeps a hoard for whoever clears it.
-    Bring steel: arrows and spells do not find them in the dark.
+      stand in the straw when one is lit. A Flame of your own works on
+      straw and silk as well as theirs does.
+    - Every lair keeps a hoard for whoever clears it. Arrows and spells
+      find them as surely as steel.
 
   A VALLEY THAT REMEMBERS
     - Time passes while you play. Days turn, the weather changes, and prices
@@ -259,8 +262,8 @@ Settings > Controls, and a gamepad works too.
   - A save keeps where you stood and which way you faced, the weapons in
     your slots, your pack and purse, your quests, and what the village
     remembers of you: its gossip, the watch's warrants, the notice board.
-  - The barrow's dwellers are not so easily kept down. Load a save and they
-    are back in their lairs, at full strength.
+  - The barrow remembers too: the dead you put down, the wounds you dealt
+    and the hoards you took are all still so when you load.
 
   Your saves and settings live in:
     Saves:     %APPDATA%\Godot\app_userdata\Realm\saves\   (.rlmsav files)

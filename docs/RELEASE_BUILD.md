@@ -11,7 +11,7 @@ This guide covers playing RealmGDX directly from the editor, auditing release pa
 > definition of the vertical slice that later work gates against. Evidence for every correction:
 > `docs/slice/ws11-docs/README.md` and `VERTICAL_SLICE_PLAN.md` table (b) (the cloud lead's planning pass, 2026-12-15).
 >
-> **Update (2026-12-16, lane docs-sync, integration `5091478`).** WS1, WS2, WS4, WS5 (+ws5b), WS6, WS7, WS8, WS10, the
+> **Update (2026-12-16, lane docs-sync, integration `f82d09c`).** WS1, WS2, WS4, WS5 (+ws5b), WS6, WS7, WS8 (+ws8b), WS10, the
 > props lane, the valley-crash fix and WS9 round one are merged. Section 0.4's gate statuses, the section 1 and 4 counts
 > and the section 7 correction now describe that head: `--check-boot` prints `input=124/124 prefs=40` (WS4 added
 > `open_chronicle_book` and `open_worldline`). Evidence per line: `docs/slice/docs-sync/README.md`.
@@ -63,7 +63,7 @@ Out of this release: human translations, storefront and signing, WAN multiplayer
    until it is redone with the windowed perf probe.
 8. **The hidden valley landmarks** (waystones, stations, road encounters, wilderness sites) are not advertised until
    they are re-hosted on grounded voxel props. *(2026-12-16, docs-sync: 12 of the 18 are re-hosted and reachable on
-   `5091478`: WS7 put 4 on props that already stood (forge, campfire, shrine, quarry) and the props lane built 8 new
+   `f82d09c`: WS7 put 4 on props that already stood (forge, campfire, shrine, quarry) and the props lane built 8 new
    grounded props, `test_grounded_props` 54/54, `test_ws7_economy` Q5 12/12; the salt caravan is replaced by WS7's live
    caravan Parties. The 5 waystones are still hidden. `show_legacy_kiosk_props` stays `false`.)*
 
@@ -71,24 +71,24 @@ Out of this release: human translations, storefront and signing, WAN multiplayer
 
 Each gate is a rendered frame through `launcher.tscn`, a headless test, or both (both for anything on screen).
 **Rule (plan, `BRIEF:144`): a gate whose evidence is headless only is not done until its frame is taken.** "Headless
-met; frames owed" therefore still means open. Status on integration `5091478` (2026-12-16, lane docs-sync; test
+met; frames owed" therefore still means open. Status on integration `f82d09c` (2026-12-16, lane docs-sync; test
 names and numbers from the merged lane READMEs under `docs/slice/*/README.md` and `docs/visual-audit/slice-ws1|2/`).
 The first status column is the 2026-12-16 WS11 reading on `528b684`, kept as the record.
 
-| # | Gate | Evidence it needs | Status on `528b684` | Status on `5091478` (evidence) |
+| # | Gate | Evidence it needs | Status on `528b684` | Status on `f82d09c` (evidence) |
 |---|---|---|---|---|
-| S1 | Exported EXE built with `-Mode release -StrictReleaseDll` from the merged head | `dist/windows` rebuilt; release DLLs in `game/bin` | open (DLLs exist; package from 2026-12-13 is stale) | **open, PC owed.** DLLs present (`91ebd51`); no package from this head yet |
-| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **open, PC owed.** The same walk passes headless in the editor build (`test_release_flow_probe` 12/12 with WS1's 18:00 start, slice-ws1 core run); the EXE run is owed. The smoke's boot check now expects `input=124/124` (docs-sync; it said 122 and would have failed this head) |
+| S1 | Exported EXE built with `-Mode release -StrictReleaseDll` from the merged head | `dist/windows` rebuilt; release DLLs in `game/bin` | open (DLLs exist; package from 2026-12-13 is stale) | **met (PC, 2026-12-16).** The PC lead built the Windows release from integration `f82d09c` with the release DLLs (§5, verified record) |
+| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **met (PC, 2026-12-16).** Exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows, release build from `f82d09c` (§5). Headless twin in the editor build: `test_release_flow_probe` 12/12. The smoke's boot check expects `input=124/124` (`f82d09c`) |
 | S3 | 12/12 shots pass by eye on one commit | `docs/visual-audit/OVERHAUL_REPORT.md` | open (baseline 0/12) | **open, frames owed** (no after-sheet at one commit yet) |
 | S4 | 6/6 overhaul checks PASS (`run_probes.sh --strict --require-probes`) | probe summary | open | **open: 2/6 static PASS, 4 NEEDS_PC.** `bash tools/ci/overhaul_checks_ci.sh` on this head: rig_scale PASS, road_vignettes PASS (0/6 roads fail, longest bare 52 m, 28 vignettes); gear_clearance, ground_confetti, perf_budget, ui_layout runtime need the PC probes |
-| S5 | `verify_release_readiness.py --strict`; headless core list green | CI output | open on the merged head | see `docs/slice/docs-sync/README.md` "Gates" for the core-list run on this lane's head (docs/test-only changes on `5091478`) |
+| S5 | `verify_release_readiness.py --strict`; headless core list green | CI output | open on the merged head | see `docs/slice/docs-sync/README.md` "Gates" for the core-list run on this lane's head (docs/test-only changes on `f82d09c`) |
 | S6 | New Journey uses the wizard's settlement, background and world; starts at 18:00 | WS1 tests + first frame | open | **headless met; frames owed.** `test_journey_continuity` 18/18 (JC01-JC07 settlement, background, OPENING tie; JC08-JC10 18:00, 2 days before the holiday; JC11-JC16 valley → inn → valley keeps seed and Chronicle hash). Frames: shot 01 and the first frame after New Journey (slice-ws1 README "Frames owed") |
 | S7 | Talk in the valley and the hamlet; the OPENING first 10 minutes from New Journey | WS2/WS3 tests + frames | open | **open.** First 10 minutes: headless met, frames owed (`test_first_ten_minutes` 9/9 from New Journey through the Flagon door, two-run hash equal; `test_flagon_door` 12/12; 5 frames in slice-ws2 README). Talk in the valley and the hamlet: **not merged** (WS3, `claude/slice-ws3`); valley residents have no talk path on this head |
 | S8 | Living clock: the Chronicle advances with the sky clock | WS4 test | open | **headless met; frames owed.** `test_living_clock` 21/21 (+2880 ticks over 2 walked days, 8/8 prices moved, determinism), `test_living_clock_valley` 11/11. Owed: route_perf day-rollover row (no frame over 33 ms), F11 Chronicle book, F8 Worldline, first frame at 18:00 (ws4 README) |
 | S9 | The M4 proof: one deed's consequence in prices, dialogue, map and voxels | WS5 test + frames | open | **headless met through the live session API; partial for a player; frames owed.** `test_m4_proof` 21/21, `test_m4_proof_live_clock` 6/6, `test_valley_deeds_live` 16/16, `test_valley_crime_chain` 28/28, `test_valley_quest_board` 24/24; the burnt granary is drawn in the live town mesh (ws5b `CraftCellPatch`). The **dialogue** consequence is in `ValleyDeeds.opener` but a player cannot talk to valley residents until WS3 merges. Frames: granary before/after, journal, proclamation, next day (ws5 README) |
 | S10 | Flame, Tide and Storm on MatterSim in the valley, with attribution | WS6 test + frames | open | **headless met for cottages; partial; frames owed.** `test_valley_spell_matter` 24/24, `test_valley_spell_deed` 10/10 (Chronicle `DEED_BURN_BUILDING` with the player as cause), `test_valley_fire_crew` 5/5. Open on this head: the touch spell is not bound in the valley; the spell → witness sink (`ValleySpellCaster.deed_sink`) is not bound; the cottage is drawn twice while a site is live (all three on `claude/cloud-ws6b`). Frames: fire spread, bucket response, perf during a cast |
 | S11 | Market, inventory, crafting bound; save restores position, loadout, ledger | WS7 tests + frames | open | **headless met; frames owed.** `test_ws7_economy` 54/54 (10/10 hub pages with data, one purse, skills and loot, caravans meet/escort/raid, Q5 12/12, save → Continue byte-exact), `test_grounded_props` 54/54. Frames: hub x10, market, caravan, 4 + 8 props (ws7 and props READMEs) |
-| S12 | A dungeon with monsters (spawn count > 0, reachability) | WS8 test + frame | open | **headless met; frames owed.** `test_ws8_dungeon_occupants` 11/11 (W1 0 reachability violations; 6 occupants of 3 species; 6 draws), `test_ws8_valley_dungeon_combat` 6/6 (8 occupants in the live valley, lock-on, blows through `receive_hit`, loot). Open on this head: arrows and spells do not hit them, the faction is not saved (`claude/cloud-ws8b`). Frames: shot-11-style barrow combat, each species, barrow draw calls |
+| S12 | A dungeon with monsters (spawn count > 0, reachability) | WS8 test + frame | open | **headless met; frames owed.** `test_ws8_dungeon_occupants` 11/11 (W1 0 reachability violations; 6 occupants of 3 species; 6 draws), `test_ws8_valley_dungeon_combat` 6/6 (8 occupants in the live valley, lock-on, blows through `receive_hit`, loot); ws8b: `test_ws8b_ranged_spells` 8/8 (arrows and bolts hit occupants), `test_ws8b_barrow_save` 11/11 (the faction in the save), `test_ws8b_species_hooks` 10/10 (skeleton rises unless smashed or burnt; spider drop and silk spit), `test_ws8b_valley_barrow` 5/5 (full profile). Frames: shot-11-style barrow combat, each species, barrow draw calls (ws8 and ws8b READMEs) |
 | S13 | ≤ 350 draw calls and ≥ 60 FPS 1% low at 1080p High in valley, hamlet, inn, dungeon; cold load ≤ 30 s | `perf_probe.gd` PASS | open (hamlet 5 FPS, BASELINE:116) | **open; only the windowed probe can close it.** WS9 round one is a headless census proxy: start-view estimate hamlet 6998 → 881, inn 3007 → 1233, dungeon 3172 → 859 (calibrated against BASELINE, still roughly 640-1200 windowed, over 350). The valley-load segfault is fixed (valley-crash lane). `perf_probe.gd` per scene owed |
 | S14 | Release build exposes no Realm Tools node and no console | WS1 test on a release export | open | **headless met; release-export check owed.** `test_release_dev_gate` 10/10 (`DevGate` forced off: 0 Realm Tools nodes, `` ` `` opens nothing). Owed: shot 01 and `` ` `` in the valley on a `--export-release` build |
 
@@ -109,10 +109,10 @@ Not claimed: GAME_PLAN M4's 2 × 2 km with 3-5 hamlets (Q11, §0.3 item 5) stays
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
   # Headless startup health check (DataRoot, Chronicle, realm_voxel, 124 actions, 40 prefs, MainMenu).
-  # 2026-12-16 (docs-sync, integration 5091478): PASS needs exactly 124 InputMap actions and 40 prefs
+  # 2026-12-16 (docs-sync, integration f82d09c): PASS needs exactly 124 InputMap actions and 40 prefs
   # (game/scenes/launcher.gd:438, :441), and data/input/actions.json has 124 actions (122 before WS4 added
   # open_chronicle_book and open_worldline) and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
-  # Confirmed on 5091478 (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=124/124 prefs=40 menu=ok ...".
+  # Confirmed on f82d09c (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=124/124 prefs=40 menu=ok ...".
   # Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4), and re-sync every count
   # after any branch that adds actions (cloud B's b-pad) merges.
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
@@ -293,13 +293,31 @@ Quick manual boot-check command:
 
 ---
 
-## 5. Verified Wave 1–10 Standalone Windows Release Build (`e59f8cf`)
+## 5. Verified standalone Windows release build
+
+### 5.0 Verified record: integration `f82d09c`, release build (2026-12-16)
+
+The PC lead built the Windows release from integration `f82d09c` (the slice lanes WS1, WS2, WS4, WS5/5b, WS6, WS7,
+WS8/8b, WS10, props, valley-crash and WS9 round one, plus the mouse-capture fix) as a **release** build
+with the release-template DLLs (section 4's release build), and ran the exported-EXE smoke with the flow probe on it
+on Windows (reported by the PC lead through the cloud lead, 2026-12-16):
+
+| Check | Result |
+|---|---|
+| Exported-EXE smoke (`test_exported_exe_smoke.ps1 -FlowProbe`) | **8/8 PASS** (the 7 checks of section 4, with `--check-boot` at `input=124/124 prefs=40`, plus `flow_probe`) |
+| Flow probe (title → New Journey → valley → Save Journey → Return to Title → Continue → valley → title) | **8/8 steps PASS** |
+
+This replaces the "owed" state of the flow probe (gates S1 and S2 in section 0.4). The record below (`e59f8cf`) is
+kept as history. Still owed for the release sign-off: the 12-shot after-sheet (S3), the PC overhaul probes (S4) and
+the windowed perf probe (S13).
+
+### 5.1 Historical record: Wave 1–10 build (`e59f8cf`)
 
 > **Historical record (corrected 2026-12-16).** This build is from `main` `e59f8cf`, before the overhaul, and from the
 > same code on which `docs/visual-audit/BASELINE.md` found 0 of 12 shots passing (`BASELINE.md:55`). `dist/windows` and
 > the zip from it are stale and must be rebuilt from the merged head with `-Mode release -StrictReleaseDll` (gate S1).
 > It staged the `template_debug` DLLs. The `79/79` actions and `35` prefs it printed are what that older code had; the
-> current `--check-boot` requires and prints `124` and `40` (section 1; confirmed headless on `5091478`, 2026-12-16). The 7/7 smoke booted
+> current `--check-boot` requires and prints `124` and `40` (section 1; confirmed headless on `f82d09c`, 2026-12-16). The 7/7 smoke booted
 > each scene with `--scene` and never walked title → New Journey → valley (see the flow probe in section 4).
 
 The standalone Windows (`x86_64`) package has been built, hashed, zipped, and live smoke-verified end-to-end on `main` commit `e59f8cf`:
@@ -308,7 +326,7 @@ The standalone Windows (`x86_64`) package has been built, hashed, zipped, and li
 powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Zip -SmokeTest
 ```
 
-### Verified Package & Artifact Specifications
+#### Verified Package & Artifact Specifications
 
 | Artifact / Check | Verified Result (`e59f8cf`) |
 |---|---|
@@ -319,7 +337,7 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release
 | **Player Kit & Launchers** | `HOW_TO_PLAY.txt` (updated through Waves 5–10), `PLAY_REALMGDX.bat` one-click launcher, `CREDITS.md`, sibling `data/` |
 | **Data/Tooling CI Suite** | `tools/ci/data_tools_ci.sh` — **`27/27` PASS** (including `release_pkg` pytest & `verify_release_readiness.py --strict`) |
 
-### Exported-EXE Smoke Matrix (`7/7` PASS)
+#### Exported-EXE Smoke Matrix (`7/7` PASS)
 
 All `7` live checks in `tools/release_pkg/test_exported_exe_smoke.ps1` passed directly against the exported `RealmGDX.exe` + `RealmGDX.pck` with **`0` fatal errors across all 4 realms**:
 
@@ -373,8 +391,8 @@ Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequ
 
 ## 7. Playable Content Matrix (Waves 1–10 Standalone Release)
 
-> **Update 2026-12-16 (lane docs-sync), integration `5091478`.** The first correction below described `528b684`. On
-> `5091478`, after the slice lanes merged:
+> **Update 2026-12-16 (lane docs-sync), integration `f82d09c`.** The first correction below described `528b684`. On
+> `f82d09c`, after the slice lanes merged:
 >
 > - **Living Valley landmarks:** 12 of the 18 are reachable again on grounded voxel props (WS7 + the props lane; §0.3
 >   item 8): the 6 stations, the 4 wilderness sites, the road patrol and the minstrel. The salt-merchant caravan is

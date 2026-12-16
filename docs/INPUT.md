@@ -6,7 +6,7 @@
 **Files:**
 
 - `data/input/actions.json` — single canonical action table (124 actions across 4 contexts and 9 groups; 122 until
-  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16. `--check-boot` on integration `5091478` prints
+  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16. `--check-boot` on integration `f82d09c` prints
   `input=124/124 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).

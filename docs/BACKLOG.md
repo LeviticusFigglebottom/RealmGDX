@@ -10,7 +10,7 @@
 > prefs, not `79` and `35` (`game/scenes/launcher.gd:425`, `:428`); and the release-template DLLs are built (`91ebd51`).
 > What the release must still pass is the vertical slice definition and its gates in `docs/RELEASE_BUILD.md` §0.
 >
-> **Update (2026-12-16, lane docs-sync, integration `5091478`).** The counts are now `124` actions and `40` prefs
+> **Update (2026-12-16, lane docs-sync, integration `f82d09c`).** The counts are now `124` actions and `40` prefs
 > (`--check-boot` prints `input=124/124 prefs=40`; WS4 added `open_chronicle_book` and `open_worldline`;
 > `game/scenes/launcher.gd:438`, `:441`). 12 of the 18 hidden valley landmarks are reachable again on grounded props
 > (WS7 + props lane); the 5 waystones stay hidden. Gate status per slice gate: `docs/RELEASE_BUILD.md` §0.4; what a
