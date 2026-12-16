@@ -25,6 +25,7 @@ Updated 2026-12-16 11:05 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **ready to merge** (contains integration 633f181 + overhaul-world 3d7fea2) | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
 | PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
+| inn-purse | `claude/cloud-inn-purse` | 9c40f32 | running: the Flagon uses the journey purse and ledger through the door; apply the background's starting coin/kit | pending | tbd |
 | ws5c | `claude/cloud-ws5c` | (base: ws5b + valley-crash + de00776) | running: pay the fine through the one purse; burnt granary lights | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
@@ -563,3 +564,8 @@ README is `docs/slice/ws6b/README.md`.
   - **ws5c** on `claude/cloud-ws5c`: ws5b + valley-crash + `de00776`. It takes the fine through the one purse and the
     burnt granary's lights.
   - Both bases had only core-list row conflicts; I kept every row.
+
+### 2026-12-16 11:15 UTC
+Started inn-purse on `claude/cloud-inn-purse`, from `9c40f32` (slice-ws2 + integration):
+- The inn uses the valley purse and ledger on a door entry and hands changes back in `leave_interior`.
+- The background's starting coin and kit, recorded by WS1 but never applied, are applied at journey start.
