@@ -114,6 +114,12 @@ clean, `raw_rng_lint` clean. CI results and what is not green are under "What fa
   the rows are requested from the lead.
 - Enemy blows still resolve inside `valley_combat_encounters.gd`, not through `RigActor.receive_hit`; the valley
   applies i-frames, block stamina and hit-stop around them.
+  - **Correction (2026-12-16, lane docs-sync; PC lead decision on plan Q10): stale.** This described the code before
+    AI round two. overhaul-ai settled Q10 on the merged head: every valley enemy blow on the hero lands through
+    `RigActor.receive_hit` (21 of 21 non-dodged blows in 40 s at the bandit camp arrive as the hero's own
+    `RigActor.hit_taken`, his guard answers, and `living_valley.gd` never calls the old `try_player_block_or_parry`),
+    `game/ai/tests/test_ai_round_three.gd` R3-Q10-02 (suite 9/9, core list; `docs/visual-audit/ai/README.md` round
+    three, row 9). WS8's barrow occupants use the same path (`test_ws8_dungeon_occupants` W4).
 
 **Failing tests that fail the same way without this branch's changes** (checked by putting the six changed
 controller/combat scripts back to `4dcd033` and re-running)

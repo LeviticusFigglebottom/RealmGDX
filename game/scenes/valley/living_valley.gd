@@ -1538,7 +1538,8 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		or photo_open or codex_open or notice_open or atlas_open
 		or hud_orchestrator.is_interaction_card_open()
 	)
-	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open
+	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
+	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open
 
 	if hud != null:
 		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open)
@@ -1580,6 +1581,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		mo.set_reason(&"atlas", self, atlas_open)
 		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
 		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
+		mo.set_reason(&"dialogue", self, talk_open)
 
 
 func _close_activity_station_if_open() -> void:
@@ -2289,6 +2291,8 @@ func action_context_interact() -> void:
 				return
 	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
 		return
+	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
@@ -2305,13 +2309,8 @@ func action_context_interact() -> void:
 			hud_orchestrator.play_ui_foley(&"coin_clink")
 		if hud != null:
 			hud.show_toast("Worked a Smithy Shift (+24 cp, tools_weapons supplied to market)")
-	else:
-		session.surfaces.submit(local_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
-		session.surfaces.flush()
-		if hud_orchestrator != null:
-			hud_orchestrator.play_ui_foley(&"coin_clink")
-		if hud != null:
-			hud.show_toast("Bought 1 Grain at live Chronicle price (%d cp)" % session.surfaces.buy_price(&"grain"))
+	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
+	# card sells grain now).
 
 
 func quick_save_path() -> String:
@@ -3561,7 +3560,7 @@ func _run_test_sweep() -> void:
 
 ## Screens the layout probe may open by name besides the hub pages.
 func overhaul_probe_screens() -> PackedStringArray:
-	return PackedStringArray(["codex", "atlas", "notice_board", "station", "road_encounter", "wilderness_site", "waystone"])
+	return PackedStringArray(["codex", "atlas", "notice_board", "station", "road_encounter", "wilderness_site", "waystone", "talk"])
 
 
 func overhaul_probe_open(screen_id: String) -> bool:
@@ -3586,6 +3585,8 @@ func overhaul_probe_open(screen_id: String) -> bool:
 		"waystone":
 			var wl := pillar_hub.list_waystones() if pillar_hub != null else []
 			return not wl.is_empty() and bool(action_interact_waystone(String(wl[0].get("id", "")), false).get("ok", false))
+		"talk":
+			return not ValleyTalk.of(self).talk_to(session.deeds.person_by_key("marta_quillfeather")).is_empty()
 	return false
 
 
@@ -3608,4 +3609,6 @@ func overhaul_probe_close(screen_id: String) -> void:
 		"waystone":
 			if pillar_hub != null:
 				pillar_hub.close_card()
+		"talk":
+			ValleyTalk.of(self).close()
 	sync_modal_input_state(true)
