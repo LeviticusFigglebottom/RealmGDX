@@ -26,6 +26,7 @@ var _openings: Dictionary = {}        # target id -> {t0, total}
 var _knocks: Array[Dictionary] = []   # {id, dir, left, speed}
 var _prev_state: Dictionary = {}      # target id -> last state seen (wind-up and strike edges)
 var _riposte_until := 0.0             # clock time the hero's parry riposte window closes
+var _riposte_on := ""                 # whom the parry opened (the window is for that attacker only)
 
 
 func bind(p_host: Node, p_slot: int) -> CombatFeelHooks:
@@ -76,7 +77,7 @@ func on_swing_start(archetype: String, heavy: bool, at: Vector3) -> Array:
 func riposte_context(row: Dictionary) -> Dictionary:
 	var rule := CombatImpactFeel.riposte_rule()
 	var reeling := String(row.get("state", "")) == "staggered" and bool(rule.get("on_staggered_target", true))
-	var parry_window := clock < _riposte_until
+	var parry_window := clock < _riposte_until and String(row.get("id", "")) == _riposte_on
 	var on := not row.is_empty() and (reeling or parry_window)
 	return {
 		"riposte": on,
@@ -196,6 +197,7 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 	if kind == "parry":
 		var rule := CombatImpactFeel.riposte_rule()
 		_riposte_until = clock + float(rule.get("riposte_window_s", 1.25))
+		_riposte_on = attacker
 		_open(attacker, float(rule.get("opening_s", 1.25)))
 		if vfx_ok:
 			var vd: Dictionary = CombatImpactFeel.doc().get("vfx", {})

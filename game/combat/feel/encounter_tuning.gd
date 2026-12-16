@@ -42,6 +42,11 @@ static func fighter(spec: Dictionary) -> Dictionary:
 	return out
 
 
+## A whole encounter's block ({} when unknown): e.g. barrow.gap_between_attackers_s.
+static func encounter(id: String) -> Dictionary:
+	return (doc().get("encounters", {}) as Dictionary).get(id, {})
+
+
 static func species(species_id: String) -> Dictionary:
 	var b: Dictionary = (doc().get("encounters", {}) as Dictionary).get("barrow", {})
 	return (b.get("species", {}) as Dictionary).get(species_id, {})

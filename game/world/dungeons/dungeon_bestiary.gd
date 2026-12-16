@@ -96,6 +96,7 @@ var _magic: MagicData = null            # loaded on the first spell that lands i
 var _bounds_lo := Vector3.ZERO          # the dungeon volume in world space (projectile hits outside it are not ours)
 var _bounds_hi := Vector3.ZERO
 var dungeon_seed: int = 0
+var _token_free_at := 0.0               # P3: when the next occupant may begin a wind-up (one blow at a time)
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -751,6 +752,10 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		rec.awake = true
 		if _begin_special(rec, rows):
 			continue
+		# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
+		# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
+		if _token_held_by_other(rec, rows):
+			continue
 		var before := Vector3(rec.cell)
 		ai.cell_pos = before - a_off
 		# The lair's matter is sensed at most once per AI step across the whole faction, and by each body at most
@@ -811,6 +816,7 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 		match kind:
 			"attack_hit":
 				rec.attack_t = 0.0
+				_token_free_at = sim_time + float(EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.0))
 				if actor != null and is_instance_valid(actor):
 					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)))
 					(out.events as Array).append(info)
@@ -915,6 +921,24 @@ func nudge_target(id: String, delta: Vector3) -> void:
 		return
 	var from := Vector3(rec.cell)
 	rec.cell = _move_clamped(rec, from, from + Vector3(delta.x, 0.0, delta.z) / S)
+
+
+## P3: true while another occupant holds the attack token and `rec` is already near enough to strike.
+func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
+	var busy := sim_time < _token_free_at
+	if not busy:
+		for o: Dictionary in occupants:
+			if o != rec and bool(o.alive) and (float(o.hold_t) > 0.0 or float(o.attack_t) >= 0.0):
+				busy = true
+				break
+	if not busy:
+		return false
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor != null and is_instance_valid(actor) and actor.global_position.distance_to(me) <= 2.2:
+			return true
+	return false
 
 
 ## P3: a riposte ends the opening it punished.

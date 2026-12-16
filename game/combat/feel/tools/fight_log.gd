@@ -60,13 +60,27 @@ func _initialize() -> void:
 		match kv[0]:
 			"enc": _enc = kv[1]
 			"policy":
-				_policies = ["careless", "new", "skilled"] if kv[1] == "all" else [kv[1]]
+				_policies.assign(["careless", "new", "skilled"] if kv[1] == "all" else [kv[1]])
 			"runs": _runs = int(kv[1])
 			"seed": _seed = int(kv[1])
 			"out": _out = kv[1]
 			"frames": _frames = kv[1] == "1"
 			"timeout": _timeout_s = float(kv[1])
+			"wall": _wall_s = float(kv[1])
 	_main.call_deferred()
+
+
+var _wall_s := 1800.0
+var _wall_t0 := Time.get_ticks_msec()
+
+
+## A runtime error would leave the script without quit(): the wall clock ends the run anyway.
+func _process(_d: float) -> bool:
+	if Time.get_ticks_msec() - _wall_t0 > int(_wall_s * 1000.0):
+		push_error("fight_log: wall clock limit")
+		_write()
+		quit(3)
+	return false
 
 
 func _note(s: String) -> void:
@@ -307,6 +321,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 	var hp0 := float(a.get("vitals").get("max_hp"))
 	var outcome := ""
 	var locked := false
+	_relock_at = 0.0
 	while _t < _timeout_s:
 		await process_frame
 		_t += DT
@@ -333,11 +348,27 @@ func _fight(policy: String, run: int) -> Dictionary:
 		if not locked and _t > 1.0:
 			locked = true
 			pc.call("press_lock_on")
+		elif locked and _t > _relock_at:
+			# A player re-locks when the lock sits on someone other than the foe in front of him.
+			var lk: Variant = pc.get("lock")
+			var near_id := _nearest_id(a, alive)
+			if lk != null and near_id != "" and String(lk.get("target_id")) != near_id:
+				if pc.call("is_locked"):
+					pc.call("press_lock_on")
+				pc.call("press_lock_on")
+				_relock_at = _t + 0.5
 		_drive(policy, run, a, alive)
 		if _frames:
 			await _capture_tick()
 	if outcome == "":
 		outcome = "timeout"
+		var hp_pos: Vector3 = a.get("global_position")
+		for r: Dictionary in _foes():
+			if bool(r.get("valid", false)):
+				var fp: Vector3 = r.get("pos", Vector3.ZERO)
+				_event("left_standing", {"id": String(r.get("id", "")), "state": String(r.get("state", "")),
+					"hp": snappedf(float(r.get("hp", 0.0)), 0.1), "dist_m": snappedf(fp.distance_to(hp_pos), 0.1),
+					"dy_m": snappedf(fp.y - hp_pos.y, 0.1)})
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	a.call("command", &"block", {"on": false})
 	if pc.call("is_locked"):
@@ -365,6 +396,22 @@ func _fight(policy: String, run: int) -> Dictionary:
 		"events": _events.duplicate(true),
 	}
 	return res
+
+
+var _relock_at := 0.0
+
+
+func _nearest_id(a: Object, alive: Array) -> String:
+	var hero: Vector3 = a.get("global_position")
+	var best := ""
+	var bd := INF
+	for r: Dictionary in alive:
+		var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+		var d := Vector2(p.x - hero.x, p.z - hero.z).length()
+		if d < bd:
+			bd = d
+			best = String(r.get("id", ""))
+	return best
 
 
 func _pending_rise() -> bool:
@@ -444,7 +491,8 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 		if d < td:
 			td = d
 			tgt = r
-		if String(r.get("state", "")) == "windup" and d < 4.0 and d < th_d:
+		var reach_d := 25.0 if bool(r.get("ranged_foe", false)) else 4.0
+		if String(r.get("state", "")) == "windup" and d < reach_d and d < th_d:
 			th_d = d
 			threat = r
 	var fsm: Object = a.get("fsm")
@@ -473,7 +521,8 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	var want_block := _plan_block_at >= 0.0 and _t >= _plan_block_at and _t <= _plan_block_until
 	if want_block and not blocking:
 		a.call("command", &"block", {"on": true})
-		_event("guard_up", {"lead_s": snappedf(_plan_block_until - 0.25 - _t, 0.001)})
+		if int(fsm.get("state")) == ActionFSM.State.BLOCK:
+			_event("guard_up", {})
 	elif not want_block and blocking:
 		a.call("command", &"block", {"on": false})
 	if _t > _plan_block_until:
@@ -490,7 +539,7 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	# Close the distance.
 	var reach := 1.9
 	if td > reach:
-		a.call("command", &"move", {"dir": to.normalized()})
+		a.call("command", &"move", {"dir": to.normalized(), "sprint": td > 5.0})
 		return
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	if td < 0.9:
@@ -515,7 +564,9 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 				go = true
 				heavy = st == "staggered" and _rand(run, 5) < 0.5
 		"skilled":
-			go = (opening or (threat.is_empty() and _rand(run, 6) < 0.04)) and stam > 25.0
+			# Openings first; a foe that is not about to swing (an archer caught up with) is pressed too.
+			var calm := threat.is_empty() and not (st in ["windup", "active"])
+			go = (opening or (calm and _rand(run, 6) < 0.06) or (calm and bool(tgt.get("ranged_foe", false)))) and stam > 25.0
 			heavy = st == "staggered" or (opening and stam > 60.0 and _rand(run, 7) < 0.3)
 	if not go:
 		return
@@ -643,16 +694,16 @@ func _write() -> void:
 		json_rows.append(row)
 		lines.append("SUMMARY " + JSON.stringify(row))
 	lines.append("")
-	lines.append("## timeline of the first fight of each policy (t in s; hitstop in ms; kick in degrees; shake is trauma)")
-	var shown: Dictionary = {}
+	lines.append("## timeline of every fight (t in s; hitstop in ms; kick in degrees; shake is trauma; held-guard frames folded)")
 	for r: Dictionary in _summary:
-		if shown.has(r.policy):
-			continue
-		shown[r.policy] = true
 		lines.append("### %s run %d: %s in %.1f s" % [r.policy, int(r.run), r.outcome, float(r.time_s)])
+		var prev_k := ""
 		for e: Dictionary in r.events:
 			var k := String(e.kind)
-			if k in ["guard_up", "react", "dodge_cmd", "swing"] and lines.size() > 4000:
+			if k == "guard_up" and prev_k == "guard_up":
+				continue
+			prev_k = k
+			if k in ["react", "dodge_cmd", "swing"] and lines.size() > 12000:
 				continue
 			var rest := e.duplicate()
 			rest.erase("t")

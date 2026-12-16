@@ -1127,6 +1127,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			blocked = true
 			raw_dmg *= 0.28
 			poise_dmg *= 0.55
+			if kind == "duelist":
+				# P3: Ser Aldric answers a blow on his shield at once: spam into a guard is punished, as he teaches.
+				target["cooldown_t"] = minf(float(target.get("cooldown_t", 0.0)), 0.15)
 
 	# Effective damage after armor DR mitigated by weapon armor_pierce
 	var eff_dr := clampf(armor_dr * (1.0 - ap), 0.0, 0.85)
@@ -2142,8 +2145,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if dist > reach + 0.1:
 						pos += dir_p * speed * (0.7 if pushes else 1.0) * dt
 						move_speed_actual = speed * (0.7 if pushes else 1.0)
-					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
-						f["blocking"] = true
+					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > (0.0 if kind == "duelist" else 0.25):
+						f["blocking"] = true        # P3: the teacher keeps his shield up for the whole of his wait
 				else:
 					# Between attacks: back to strafing range, circle, shield up.
 					var lo := float(strafe[0])
