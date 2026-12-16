@@ -7,7 +7,8 @@ items from `docs/slice/ws8b/README.md`'s known limits:
 2. the lair's fire and the occupants' awareness, which were not saved;
 3. a quick-load of a save made before WS8b, which kept the running barrow.
 
-`living_valley.gd`, `valley_world.gd`, `valley_session.gd` and `game_session.gd` are not edited.
+`valley_world.gd`, `valley_session.gd` and `game_session.gd` are not edited. `living_valley.gd` has one line
+changed, in `_tick_combat_feedback` (the telegraph ring), for item 1's follow-up.
 
 ## What was built
 
@@ -17,8 +18,17 @@ items from `docs/slice/ws8b/README.md`'s known limits:
   `valid = false` and a new `lurking = true` field. Every consumer already skips invalid rows:
   - `LockOnTargeter.pick`, `acquire`, `switch_target` and `soft_lock`;
   - the retarget rule in `update`, so a lock that is somehow on it drops at once;
-  - LivingValley's melee pick and telegraph pass.
+  - LivingValley's melee pick.
   So no target is taken, and the AimHud's lock marker (drawn at `lock.target_point()`) never lands on the ceiling.
+- **The drop wind-up is still telegraphed** (follow-up from the cloud lead: "enemy telegraphs that the player
+  learns").
+  - Each row has a new `telegraph_valid` field, true while a live body winds up.
+  - A lurking row's `feet` are on the ground under the spider (its stand cell). Its `point` and `pos` stay on the
+    ceiling.
+  - The ring pass in `LivingValley._tick_combat_feedback` now asks `DungeonBestiary.telegraph_shown(row)`: the
+    row winds up, and it is valid or `telegraph_valid`. So the drop's 0.4 s wind-up draws its ring on the floor
+    under the spider, while lock-on and the marker still skip it.
+  - Valley encounter rows have no `telegraph_valid` field, so their rule is unchanged.
 - **When it drops**, `lurk` turns false. Its row becomes valid, with `point` and `feet` at its drawn position
   (`_visual_pos`, which is now the landing cell). Lock-on can take it, and the marker follows its body as it moves.
 
@@ -69,8 +79,8 @@ The save schema goes from 1 to 2. **Schema 1 (WS8b) saves still load**, calm and
 
 ## Decisions (one line each)
 
-- While it lurks, the spider's 0.4 s drop wind-up is not telegraphed by the ring either (its row is invalid). The
-  tell is the body rearing on the ceiling, and the drop itself.
+- The drop wind-up's ring is drawn on the ground directly under the lurking spider (its stand cell). It is not
+  drawn at the landing spot at the hero's side, because that spot is only chosen when the spider lets go.
 - Melee still measures a lurking spider's floor cell when a swing has no target id (unchanged WS8b behaviour). Only
   target picking skips it.
 - "Burning cells" means MatterSim's flame cells plus its fuel cells alight. Smoke is not saved.
@@ -87,7 +97,7 @@ The save schema goes from 1 to 2. **Schema 1 (WS8b) saves still load**, calm and
 
 | File | Function | Edit and why |
 |---|---|---|
-| `game/world/dungeons/dungeon_bestiary.gd` (WS8/WS8b lane file) | `get_lock_on_candidates` | `valid` is false and `lurking` is true while a live spider lurks (item 1). |
+| `game/world/dungeons/dungeon_bestiary.gd` (WS8/WS8b lane file) | `get_lock_on_candidates` | `valid` is false and `lurking` is true while a live spider lurks (item 1). New `telegraph_valid` field; a lurking row's `feet` are on the floor under it. |
 | same | consts in the save section | `SAVE_SCHEMA` 2, `SAVE_SCHEMA_MIN`, `FLAME_MATS`, `TEMP_EPS_C`, `SAVE_AI_STATES`. |
 | same | `capture_state` | Merges `_capture_awareness(rec)` into each occupant and `_capture_fire(a)` into each arena. |
 | same | `validate_state` | Accepts schema 1 to 2. |
@@ -95,6 +105,8 @@ The save schema goes from 1 to 2. **Schema 1 (WS8b) saves still load**, calm and
 | same | `_restore_arena` | Calls `_restore_fire(a, sa)` last. |
 | same | `_step_arenas` | Drops `burn_pending` after a step. Steps around `burn_focus` when there is no spell focus. |
 | same | new `_cell_idx`, `_idx_cell`, `_capture_fire`, `_restore_fire`, `_capture_awareness`, `_restore_awareness` | Placed before `restore_slot`. |
+| same | new static `telegraph_shown(row)` | The ring rule (valid or `telegraph_valid`, and winding up). |
+| `game/scenes/valley/living_valley.gd` | `_tick_combat_feedback` | One line: the ring pass's `if not bool(row.get("valid", false)) or state != "windup": continue` becomes `if not DungeonBestiary.telegraph_shown(row): continue`. Collision check: no listed branch edits this function beyond what is already in HEAD. cloud-b-ws6b's two hunks there (the `node` argument and the colour-blind mode) come from its older merge base and are already in `91ffe98`. |
 | `game/world/dungeons/dungeon_barrow_save.gd` (WS8b lane file) | header, consts, `register`, `attach`, `_on_barrow_leaving`, `load_shared_dict`; new `_load_mark`, `loaded_since_bind` | Schema 2 (1 still loads), and the load-without-barrow reset (item 3). |
 | `docs/SAVES.md` | mapping table | The `dungeon_barrow_save.gd` row now lists the fire, heat and awareness fields and the reset. |
 | `tools/ci/run_godot_headless_ci.ps1` | core list | Two rows after `test_ws8b_species_hooks`, away from the list ends that other lanes edit. |
@@ -116,14 +128,19 @@ earlier branch list (cloud-ws4-clock ... slice-ws9).
 | `world/dungeons/tests/test_ws8b_ranged_spells.gd` | core | **8/8 PASS** |
 | `world/dungeons/tests/test_ws8b_barrow_save.gd` | core | **11/11 PASS**. Continue is still byte-exact; the faction is now 14,222 chars, because it carries the fire's heat. |
 | `world/dungeons/tests/test_ws8b_species_hooks.gd` | core | **10/10 PASS** |
-| `world/dungeons/tests/test_ws8c_lurk_lock.gd` (new) | core | **5/5 PASS** (details below) |
+| `world/dungeons/tests/test_ws8c_lurk_lock.gd` (new) | core | **6/6 PASS** (details below) |
 | `world/dungeons/tests/test_ws8c_barrow_fire_save.gd` (new) | core | **11/11 PASS**, about 60 s (details below) |
 
-`test_ws8c_lurk_lock` (5/5):
+`test_ws8c_lurk_lock` (6/6):
 - **K1**: the spider is on the ceiling, 1.70 m up, and its row has `valid=false` and `lurking=true`.
   - Acquire, with the camera aimed straight at it, takes nothing. The soft-lock takes nothing, and the melee pick
     skips it.
   - A lock forced onto it is dropped on the next update.
+- **K1b**: during the drop wind-up, while the spider is still on the ceiling, the row has `valid=false`,
+  `telegraph_valid=true` and `state=windup`.
+  - Fed through `telegraph_shown` into a `CombatFeedbackVfx`, the ring shows at (-0.31, 1.5, -6.56), exactly the
+    floor under the spider.
+  - Acquire with the camera on the spider still takes no lock and draws no marker on it.
 - **K2**: after the drop (hero 100.0 -> 78.4), lock-on takes it. The marker is at (-3.3, 1.86, -5.79): 0.00 m off
   its centre line, 0.36 m above its feet (1.5), and below the ceiling (3.20).
 - **K3**: as it moves, the lock and the marker stay on its body every frame. 6 draws; 0 orphans.
@@ -177,6 +194,8 @@ All frames are in the Hollowbone Barrow: F6 `debug_toggle_dungeon`, or the Sunke
 2. **The drop, with the marker on it.**
    - Setup: from frame 1, step to within 3-4 m so it drops. Press lock-on right after it lands.
    - Camera: as frame 1, level.
+   - Frame (a): during the 0.4 s before it lets go, the **telegraph ring on the floor under the spider**, with still
+     no lock marker on it.
    - Frames: the spider landing beside the hero, then the marker **on the spider's body**, at about chest height on
      the body and not on the ceiling, with its target bar showing. Back off 3 m: the marker follows the body.
 3. **Continue mid-fire.**
@@ -193,8 +212,12 @@ All frames are in the Hollowbone Barrow: F6 `debug_toggle_dungeon`, or the Sunke
 
 ## PC-lead actions
 
-- Merge: lane files only (`dungeon_bestiary.gd`, `dungeon_barrow_save.gd`), two core rows, one SAVES.md row. No
-  edits to `living_valley.gd`, `valley_world.gd` or `valley_session.gd`.
+- Merge: lane files (`dungeon_bestiary.gd`, `dungeon_barrow_save.gd`), two core rows, one SAVES.md row, and one
+  line in `living_valley.gd` `_tick_combat_feedback` (the ring rule). No edits to `valley_world.gd` or
+  `valley_session.gd`.
+- Follow-up gate rerun (after the telegraph change): `test_ws8c_lurk_lock` 6/6, `test_ws8_dungeon_occupants` 11/11
+  (`WS8_DIGEST` unchanged), `test_ws8b_species_hooks` 10/10. The rest of the core list was not rerun after this
+  change, as asked.
 - `release_pkg tests` fails on integration `f82d09c` itself: the smoke script expects 124 input actions, but the
   pytest still looks for `input=122/122`. Update `tools/release_pkg/tests/test_release_pkg.py`.
 - The pre-existing stale SAVES.md row `game/tools/visual_audit/ws2_flagon_frames.gd` fails `save_audit --check` on

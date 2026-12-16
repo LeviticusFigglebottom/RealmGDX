@@ -3,6 +3,9 @@ extends SceneTree
 ##   K1  While the giant spider lurks on the ceiling, its lock-on row is not valid: lock-on (acquire, the
 ##       camera aimed straight at it), the soft-lock and the melee pick never take it, so no lock marker is drawn
 ##       on the ceiling. A lock forced onto it is dropped on the next update.
+##   K1b During its drop wind-up (still on the ceiling) the telegraph ring shows, on the ground under it
+##       (DungeonBestiary.telegraph_shown, the rule LivingValley's ring pass uses, into a CombatFeedbackVfx), while
+##       lock-on still takes no lock and draws no marker on it.
 ##   K2  When it drops, lock-on takes it, and the lock marker (the lock's target point, which the valley's AimHud
 ##       draws) is on the spider's body: within its radius of its cell, between its feet and its height, not up
 ##       on the ceiling.
@@ -101,12 +104,43 @@ func _run() -> void:
 	# ---------------------------------------------------------------- K2 the drop: the marker on its body
 	var hp0 := hero.hp
 	var dropped := false
+	var vfx := CombatFeedbackVfx.new()
+	holder.add_child(vfx)
+	var wind_row: Dictionary = {}
+	var ring_on := false
+	var ring_at := Vector3.INF
+	var lock_in_windup := "?"
 	for _i in 40:
 		best.tick_combat(0.1, Rig.rows(hero))
 		hero.fsm.hitstop = 0.0
+		if wind_row.is_empty() and bool(sp.lurk) and String(sp.special) == "drop" and float(sp.hold_t) > 0.0:
+			wind_row = _row(best, sid)
+			# LivingValley._tick_combat_feedback's ring pass, on the same rule.
+			for r: Dictionary in best.get_lock_on_candidates(SLOT, false):
+				if DungeonBestiary.telegraph_shown(r):
+					vfx.set_telegraph(String(r.id), r.get("feet", r.point) as Vector3, float(r.get("windup_frac", 0.0)),
+						bool(r.get("heavy", false)), float(r.get("height", 1.7)), null)
+			ring_on = vfx.has_telegraph(sid)
+			ring_at = (vfx._telegraphs.get(sid, {}) as Dictionary).get("at", Vector3.INF)
+			var camw := _cam(hero.global_position, best._visual_pos(sp))
+			lock.clear()
+			lock.acquire(null, hero.global_position, camw.pos, camw.fwd, null, [])
+			lock_in_windup = lock.target_id
+			lock.clear()
 		if not bool(sp.lurk) and String(sp.special) == "":
 			dropped = true
 			break
+	_ok("K1b", not wind_row.is_empty() and not bool(wind_row.valid) and bool(wind_row.get("telegraph_valid", false))
+			and String(wind_row.state) == "windup" and ring_on and ring_at.is_finite() and absf(ring_at.y - floor_p.y) < 0.01
+			and Vector2(ring_at.x - floor_p.x, ring_at.z - floor_p.z).length() < 0.05 and lock_in_windup != sid,
+		"During the drop wind-up the telegraph ring shows on the ground under the spider, and no lock or marker takes it",
+		"row valid=%s telegraph_valid=%s state=%s; ring=%s at %s (floor under it %s); lock during wind-up: '%s'" % [
+			str(wind_row.get("valid", "?")), str(wind_row.get("telegraph_valid", "?")), String(wind_row.get("state", "?")),
+			str(ring_on), str(ring_at.snapped(Vector3.ONE * 0.01)) if ring_at.is_finite() else "none",
+			str(floor_p.snapped(Vector3.ONE * 0.01)), lock_in_windup])
+	vfx.clear_all()
+	holder.remove_child(vfx)
+	vfx.free()
 	var body_p := best._visual_pos(sp)
 	cam = _cam(hero.global_position, body_p + Vector3(0.0, 0.5, 0.0))
 	var got2 := lock.acquire(null, hero.global_position, cam.pos, cam.fwd, null, [])

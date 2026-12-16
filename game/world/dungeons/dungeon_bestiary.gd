@@ -400,6 +400,8 @@ func _merged_rig_mesh(rig: Dictionary) -> ArrayMesh:
 
 ## WS8c: a spider lurking on the ceiling is hidden: its row is not valid (so lock-on, soft-lock and melee picking
 ## skip it and no lock marker is drawn on it) until it drops; then the row, and the marker, follow its body.
+## Its drop wind-up is still telegraphed: `telegraph_valid` is true while any live body winds up (see
+## telegraph_shown), and a lurking row's `feet` are on the ground under it, where the ring is drawn.
 func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 	var out: Array = []
 	for rec: Dictionary in occupants:
@@ -408,15 +410,17 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 		var h := float(_rig_height.get(rec.species, 1.2))
 		var winding := float(rec.hold_t) > 0.0
 		var lurking := bool(rec.alive) and bool(rec.get("lurk", false))
+		var feet := cell_to_world(rec.cell) if lurking else pos
 		out.append({
 			"id": String(rec.id),
 			"encounter_id": String(rec.id),
 			"pos": pos,
-			"feet": pos,
+			"feet": feet,
 			"point": pos + Vector3(0.0, h * 0.6, 0.0),
 			"height": h,
 			"valid": bool(rec.alive) and not lurking,
 			"lurking": lurking,
+			"telegraph_valid": bool(rec.alive) and winding,
 			"kind": String(rec.species),
 			"name": String(rec.display_name),
 			"hp": ai.hp,
@@ -434,6 +438,12 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"target_slot": ai.target_slot,
 		})
 	return out
+
+
+## WS8c: whether the telegraph ring is drawn for a lock-on row (LivingValley._tick_combat_feedback): a valid row
+## winding up, or one that may not be locked but whose wind-up must still be read (a lurking spider's drop).
+static func telegraph_shown(row: Dictionary) -> bool:
+	return (bool(row.get("valid", false)) or bool(row.get("telegraph_valid", false))) and String(row.get("state", "")) == "windup"
 
 
 func is_player_in_combat(slot: int = 0) -> bool:
