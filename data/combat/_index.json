@@ -32,7 +32,8 @@
     "feedback.json": "hit-stop, knockback, sound and camera tags; the P3 visibility ledger for combat variables",
     "perks.json": "32 perks (8 families x 25/50/75/100), each changes a verb",
     "loadouts.json": "who carries what: role x wealth x arms level (planner-side)",
-    "profiles.json": "third-person and first-person timing profiles: profile -> family -> parameter, plus the 12 archetype multipliers (COMBAT_CONTROLS_AUDIT_SPEC section 4; not read by game code yet)"
+    "profiles.json": "third-person and first-person timing profiles: profile -> family -> parameter, plus the 12 archetype multipliers (COMBAT_CONTROLS_AUDIT_SPEC section 4; not read by game code yet)",
+    "combat_systems.json": "combat systems logic in 60 Hz ticks: parry windows, poise/stagger, stamina and rhythm, combo chains, enemy telegraphs, AI reactions to block and dodge (game/combat/systems, lane b-combat-sys)"
   },
   "theme_files": {
     "data/themes/fantasy/combat/weapons.json": "weapon, ammo, shield and improvised nouns, cultural variants",

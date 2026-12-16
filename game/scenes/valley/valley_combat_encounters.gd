@@ -1509,7 +1509,12 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		ev["source"] = source
 	if res == "blocked" or res == "guard_broken":
 		src["player_blocks"] = int(src.get("player_blocks", 0)) + 1
+		src["player_dodges"] = 0
 	elif res == "hit":
+		src["player_blocks"] = 0
+		src["player_dodges"] = 0
+	elif res == "dodged":       # b-combat-sys: rolls in a row draw a delayed strike (combat_systems.json ai_reactions)
+		src["player_dodges"] = int(src.get("player_dodges", 0)) + 1
 		src["player_blocks"] = 0
 	src["attack_connected"] = true
 	if res == "parry":
@@ -1831,6 +1836,38 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
 	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
+	if forced_id == "":
+		_brain_react(f)
+
+
+## b-combat-sys: the answer to what the player keeps doing (data/combat/combat_systems.json ai_reactions). The
+## skirmisher's buckler bash stays CombatBrain's; this adds the other enemies' guard-breakers after two blocks and a
+## wind-up held delay_f ticks longer after two rolls. Draws: RealmRng STREAM_MON_RESPONSE keyed by the enemy and its
+## swing count. The answer is in f["reaction"] ({} = none).
+func _brain_react(f: Dictionary) -> void:
+	f["reaction"] = {}
+	var id := String(f["id"])
+	if not CombatSysData.has_enemy(id) or String(f["attack_id"]) == "buckler_bash":
+		return
+	var c := {"blocks": int(f.get("player_blocks", 0)), "dodges": int(f.get("player_dodges", 0)), "parries": 0}
+	var tk := int(sim_time * float(CombatSysData.tick_hz()))
+	var cds: Dictionary = f.get("reaction_cd", {})
+	var rx := CombatSysReactions.decide_from(id, c, String(f["attack_id"]), {}, world_seed, CombatSysReactions.entity_key(id), int(f.get("swings", 0)) * 1000 + tk % 1000, cds)
+	if String(rx["rule"]) == "":
+		return
+	cds[String(rx["rule"])] = tk + int(rx["cooldown_f"])
+	f["reaction_cd"] = cds
+	f["reaction"] = rx
+	match String(rx["do"]):
+		"guard_break":
+			f["player_blocks"] = 0
+			if String(rx["attack_id"]) != String(f["attack_id"]) and _brain.has_attack(id, String(rx["attack_id"])):
+				_brain_select_attack(f, String(rx["attack_id"]))
+			f["guard_break"] = true
+			f["attack_heavy"] = true
+		"delay":
+			f["player_dodges"] = 0
+			f["windup_sec"] = float(f["windup_sec"]) + float(rx["delay_f"]) / float(CombatSysData.tick_hz())
 
 
 ## The attack row as the body plays it: which clip direction, which limb strikes, and what the blow carries.

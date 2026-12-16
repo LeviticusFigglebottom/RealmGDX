@@ -690,6 +690,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 			var flat := Vector3(pc.x - float(rec.cell.x), 0.0, pc.z - float(rec.cell.z))
 			var surf := pc - flat.normalized() * minf(gap, flat.length()) if flat.length() > 0.01 else pc
 			ai.set_actor_slot(slot, surf - a_off, maxf(actor.hp, 0.0), false, active)
+			if actor.vitals != null:    # b-combat-sys: a winded hero is pressed (ai_reactions press_the_winded)
+				(ai.actors_by_slot[slot] as Dictionary)["stamina_frac"] = actor.vitals.stamina / maxf(actor.vitals.max_stamina, 1.0)
 			if active:
 				any = true
 		if not any:
@@ -717,6 +719,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		var st := String(res.get("state", "idle"))
 		if st == "telegraph":
 			rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+			# b-combat-sys: a monster that saw the player roll early holds its wind-up longer (ai_reactions delay).
+			rec.hold_t = float(rec.hold_t) + float(ai.pending_reaction.get("delay_f", 0)) / float(CombatSysData.tick_hz())
 		# Face the quarry.
 		if ai.target_slot >= 0 and ai.actors_by_slot.has(ai.target_slot):
 			var tp: Vector3 = (ai.actors_by_slot[ai.target_slot] as Dictionary).pos
@@ -759,7 +763,7 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 			"attack_hit":
 				rec.attack_t = 0.0
 				if actor != null and is_instance_valid(actor):
-					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)))
+					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)), bool(ev.get("guard_break", false)))
 					(out.events as Array).append(info)
 					out.player_damage_applied = float(out.player_damage_applied) + float(info.get("hp_lost", 0.0))
 			"exploit_matter_web", "exploit_matter_torch_throw", "exploit_matter_fire_breath":
@@ -814,7 +818,7 @@ func _apply_venom(ai: MonsterAI, rows: Array) -> void:
 			actor.vitals.hp = maxf(1.0, actor.vitals.hp - 2.0)
 
 
-func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
+func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) -> Dictionary:
 	var at := cell_to_world(rec.cell)
 	var tp := target.global_position
 	var push := Vector3(tp.x - at.x, 0.0, tp.z - at.z)
@@ -836,7 +840,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = false, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
-		knock = 0.9, guard_break = false, poise = 12.0, riposte = false, clip_t = 0.0,
+		knock = 0.9, guard_break = guard_break, poise = 12.0, riposte = false, clip_t = 0.0,
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
 	var hp_before := target.hp
@@ -844,6 +848,8 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 	base["result"] = String(result)
 	base["hp_lost"] = maxf(0.0, hp_before - target.hp)
 	base["damage"] = dmg
+	base["guard_break"] = guard_break
+	(rec.ai as MonsterAI).note_player_defence(int(_slot_by_actor.get(target.actor_id, 0)), String(result))
 	if result == &"parried":
 		rec.hold_t = 0.9                       # a parried monster reels
 	enemy_attack_resolved.emit(base)
