@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 18:40 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 19:25 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -25,7 +25,8 @@ Updated 2026-12-16 18:40 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | tm09 | `claude/cloud-tm09` | b736beb | running: TM09 two-run hash differs under load (first ten minutes); launcher 122-action check | pending | none |
 | ws8c | `claude/cloud-ws8c` | b62c9e2 | **ready to merge** (contains integration f82d09c) | ws8c_lurk_lock 6/6, ws8c_barrow_fire_save 11/11, ws8_dungeon_occupants 11/11 (digest unchanged), ws8b suites green, combat_feedback_vfx PASS (re-verified by the cloud lead after the ring change); core 73/73 before the ring change (4 OOM retries); data_tools 52/55 (integration seams); overhaul_checks exit 0 | lurking spider, no marker; drop wind-up ring under it; marker on the dropped spider; Continue mid-fire |
 | prod-quest | `claude/cloud-prod-quest` | f82d09c | running: orientation questline (dusk arrival -> Marta -> rest -> market/board errand -> Ser Aldric's yard -> road fight -> stable and horse -> ride to the barrow), skip, save, discipline flavour | pending | tbd |
-| prod-mount | `claude/cloud-prod-mount` | f82d09c | running: voxel horse, gaits + stamina, riding camera, stable + stablemaster, calling, saved with the journey | pending | tbd |
+| prod-mount | `claude/cloud-prod-mount` | 8dc6915 | **ready to merge** (contains integration 190c29a) | test_horse_ride 27/27 (re-verified by the cloud lead), test_valley_mounts 58/58, ai_props 313, release_readiness, launcher, m6, input_and_prefs 28/28 on the 190c29a merge; core 73/75 on b736beb (2 pass alone); data_tools 52/55 (stale SAVES row on base + FORK_DRIFT); overhaul_checks exit 0 | 13 rows: turnaround, mounting, 4 gait strips, gallop turn, 1P saddle, stable 09:00/20:00 + card, calling, dismount, people + deer reacting |
+| prod-mount-b | `claude/cloud-prod-mount-b` | 8dc6915 | running: stable + horse collision, hoof sounds + dust, stable hours, no seat claims mounted, Maud through WS3 talk | pending | tbd |
 | ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
@@ -837,3 +838,33 @@ INBOX 10:05 acted on (slice-ws3 and ws7b merged into `190c29a`):
   - The guide's villager-talk lines, plus the S7/S9 status from WS3.
 - **Stopped:** my own full core run on ws7b, because the lane was already merged.
 - **Next:** everything else goes onto prod-quest and prod-mount.
+
+### 2026-12-16 19:25 UTC: `claude/cloud-prod-mount` ready to merge (`8dc6915`)
+- **The horse:** Bramble, a saddled bay mare, 10 gait frames (`aip_mounts.py`, new aip kind `mount`).
+  - `game/mounts/horse_body.gd`, tuned in `data/ai/mounts.json`.
+  - Measured speeds: trot 3.9, canter 6.4, gallop 9.6 m/s.
+  - Stamina: gallop drains 7.93/s; walk recovers 7/s, rest 12/s.
+  - Turn rate falls from 1.50 rad/s at the walk to 0.72 at the gallop.
+  - She refuses slopes over 36 degrees, drops and deep water; wades shallow water; 15% faster on roads.
+  - Called from 60 m around a cliff, she arrives in 12 s.
+- **Harrow's Stable** on the south road at (17.0, 2.25, 43.1) for seed 1, with **Maud Harrow** on her own schedule.
+  Buy with the one purse: 200 cp leaves 50 on all six readings and the Person. There is also the quest's earn path,
+  stabling and saddling.
+- **In the valley:**
+  - The camera is pulled back per gait; first person rides from the rider's head.
+  - Residents step aside and remark; deer flee.
+  - No fighting in the saddle: actions are refused with "dismount first" rather than auto-dismounting.
+- **Saves:** subsystem `valley_mounts` in the TRVL chunk, byte-exact.
+- **Cost:** a ridden tick is 44 us; the horse is 1 mesh.
+- **Input:** new action `call_horse` (Backslash / pad Touchpad), so **125 actions**, and **127** after cloud B's
+  b-pad. Docs and smoke counts need a re-sync after the merges. **The lead may want another default for
+  `call_horse`.**
+- **Merge:**
+  - `voxel_props.json` is generated: regenerate it on conflict. It grows from 1.05 to 1.84 MB.
+  - `rig_actor.gd`: a `carrier` var plus hooks in `_move` and `_animate`.
+  - One line each in `valley_session` and `valley_economy_binding`. `living_valley.gd` is not touched.
+  - prod-quest deletes its `OrientationMountStub` once this lands.
+- **For PC prod-combat-anim:** the riding pose is minimal. Owed: a real ride pose, hands on the reins, posting trot,
+  two-point gallop, mount and dismount clips, and a whistle gesture.
+- **Gaps:** taken by a new lane, **prod-mount-b**: no collision on the stable or horse, no hoof sounds or dust, the
+  stable trades at night, seat claims while mounted, Maud only on a card.
