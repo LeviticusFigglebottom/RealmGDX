@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 10:40 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 11:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -23,8 +23,9 @@ Updated 2026-12-16 10:40 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **ready to merge** (base 799aa17; merges clean onto integration de00776) | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **ready to merge** (contains integration 633f181; **merge valley-crash first**) | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
-| PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
-| WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
+| PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **ready to merge** (contains integration 633f181 + overhaul-world 3d7fea2) | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
+| PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
+| ws5c | `claude/cloud-ws5c` | (base: ws5b + valley-crash + de00776) | running: pay the fine through the one purse; burnt granary lights | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
 ## Log
@@ -530,3 +531,35 @@ README is `docs/slice/ws6b/README.md`.
     purse.
   - The burnt granary keeps its interior lights.
 - **Note:** the visual granary gate peaks at about 3.3 GB of memory.
+
+### 2026-12-16 11:05 UTC: `claude/slice-ws2` ready to merge (`2debd9b`); WS3 and ws5c started
+- **The Flagon door:** interact at the door, or walk through it, to enter the inn scene through
+  `RealmLauncher.enter_interior`. Leaving goes back to the forecourt facing out. It uses World's `tavern_entry`. F7
+  stays fast travel.
+  - **What crosses the door:** seed, Chronicle, journey, ws7 purse and ledger, and time. The valley clock advances by
+    the minutes spent inside.
+- **`Opening.apply` in the valley:** `ValleyOpening`, from the wizard's background. Arrival mode works through New
+  Journey -> 18:00 -> door.
+  - **Behaviour change:** on a door entry, the inn's people, barks and director wait until the room has streamed
+    (`InnBubble.people_hold`). This keeps the two-run hash stable. `--scene inn` and F7 are unchanged.
+- **World hand-offs done:** "Rest at the Tavern" is on the door, and AI furniture is gone from world-furnished zones
+  (`test_world_furnished_inn`: 1/4 before the fix, 4/4 after).
+- **Q3 design:** the world hall is the Flagon's exterior and the residents' taproom; the player's Flagon is the inn
+  scene, swapped at the doorway.
+- **Gates:**
+  - `test_first_ten_minutes`: 9/9, from New Journey. Counts: 9 barks from 8 speakers; gibbet in view at 10.4 m;
+    MatterSim props at 3-25 m; Marta, Harl, the purse, Mags and Rusk; 4 runs with the same hash.
+  - `test_flagon_door`: 12/12. I re-ran it and it passed.
+- **Merge:**
+  - Carries overhaul-world, already merged.
+  - `valley_residents.gd`: keep both `external_hold` and `_fs`.
+  - `slice-ws9` vs world conflict in `route_perf.gd`.
+  - The diff shows `docs/FORK_DRIFT.md`, from earlier integration merges: take integration's and regenerate.
+- **Open for a WS7 follow-up:** the inn keeps its own coin store, so an inn purchase or theft never reaches the valley
+  purse. Fix: seed it from `session.purse.coin(slot)` and hand back the difference in `leave_interior`.
+- **Known seam:** inn deeds stay in the inn's people store.
+- **Started:**
+  - **slice-ws3** on `claude/slice-ws3`: slice-ws2 + integration `de00776`.
+  - **ws5c** on `claude/cloud-ws5c`: ws5b + valley-crash + `de00776`. It takes the fine through the one purse and the
+    burnt granary's lights.
+  - Both bases had only core-list row conflicts; I kept every row.
