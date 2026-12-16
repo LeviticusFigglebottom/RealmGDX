@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 11:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 12:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -19,7 +19,8 @@ Updated 2026-12-16 11:35 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-world | `claude/overhaul-world` | 3d7fea2 | **merged** into integration `b285261` (INBOX 08:20) | core 30/30 (world_grammar 49/49 golden plan unchanged, valley_ground 16/16, tavern_interior 60/60, landmarks_dry 55/55); road_vignettes static + live PASS (0/6, max gap 52.4 m, 28 vignettes); ground_confetti 0/0/0 in 4 windows; data_tools 54/55 (FORK_DRIFT only); overhaul_checks pytest 67/67 | falls x3 poses @12:00/17:30 + x40; x50 highroad 130/175 m + shot 10; shots 07/12, x60, 3 fringe poses vs x77; shot 08 + tavern poses @20:00; windowed load_phases/route_perf; test_valley_ground digest on Windows |
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **merged** into integration `3ed944b` (INBOX 07:30) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
-| PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
+| PC slice-ws9 | `claude/slice-ws9` | 1271294 | **ready to merge** (contains integration de00776) | core 60/60 incl. test_ws9_prop_baker 18 + census hamlet/inn/dungeon/valley; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0; 3 dungeon tests fail identically on base (amb_fx headless) | perf_probe per scene + run_checks --strict --require-probes; route_perf scenes_only; valley square with/without waypost; shots 07, 08, x77 hamlet/inn/dungeon look-unchanged; test_wave9_realm_travel to completion |
+| ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
@@ -580,3 +581,33 @@ INBOX 05:40-06:20 acted on. Integration is at `d654cf3`.
 - **Bases:** WS3, ws5c and ws7b were told to merge integration `d654cf3`. Their bases already held the same commits
   except valley-crash, ws5b and ws2, which they now take in.
 - **Q3 design accepted:** noted.
+
+### 2026-12-16 12:05 UTC: `claude/slice-ws9` ready to merge (`1271294`); ws9b started
+- **The WIP, reviewed and fixed:**
+  - Colour space: vertex colours are now sRGB, converted in the shader.
+  - Mirrored parts drew inside out (a test now checks this).
+  - Merges no longer cross render layers or GI modes, and specular is kept.
+  - Scripted nodes are skipped.
+  - The 70-120 m fade popped visibly, because fog is only about 15% at 90 m: removed.
+- **Round one:** `game/world/prop_baker.gd` `bake_owned()` merges static prop boxes while keeping referenced pivots
+  moving. It is used on hamlet stations and fair, inn stations, dungeon alcove/warden/reliquary and the waypost.
+  Dungeon and inn voxels are meshed in 16 m tiles; collision is unchanged.
+- **Census** (a headless stand-in; the windowed count is owed):
+
+  | Scene | Start-view estimate | Materials |
+  |---|---|---|
+  | Hamlet | 6998 -> 881 | 111 -> 6 |
+  | Inn | 3007 -> 1233 | 81 -> 13 |
+  | Dungeon | 3172 -> 859 | 128 -> 59 |
+  | Waypost | its share of the square should drop from 395 to about 15 | - |
+
+  Scaled by each scene's estimate error, windowed is likely about 1200 / 1030 / 640: **still over 350**. ws9b takes
+  round two.
+- **Pre-existing:** 3 dungeon wave tests fail the same way on base (headless Ambience-bus `amb_fx=2/0`). ws9b is
+  looking into it.
+- **Owed windowed:** `perf_probe.gd scene=hamlet|inn|dungeon|valley`, then
+  `run_checks.py --probe-dir <dir> --strict --require-probes`; `route_perf.gd scenes_only=1 breakdown=1
+  experiments=1`; the valley square with and without the waypost; look-unchanged frames for 07, 08 and the x77
+  hamlet, inn and dungeon scenes, including moving parts; `test_wave9_realm_travel` to completion (OOM-killed here at
+  3.7 GB). Exact commands are in `docs/slice/ws9/README.md`.
+- **Started ws9b** on `claude/cloud-ws9b` (slice-ws9 + integration `d654cf3`).
