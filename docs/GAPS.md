@@ -13,6 +13,10 @@
 > with 9,438 draw calls, `BASELINE.md:116`); the `79` actions and `35` prefs (the code now requires `122` and `40`,
 > `game/scenes/launcher.gd:425`, `:428`); and "release-template C++ DLL builds" as remaining work (they were committed
 > in `91ebd51`, see §7.3). §2.1 lists what a player reaches today.
+>
+> **Update (2026-12-16, lane docs-sync, integration `5091478`).** After WS1, WS2, WS4, WS5, WS6, WS7, WS8, WS10, the
+> props lane and WS9 round one merged, `--check-boot` prints `input=124/124 prefs=40` (WS4 added two actions; the code
+> checks `game/scenes/launcher.gd:438`, `:441`), so the count above is `124`, not `122`. §2.1 now reads this head.
 
 *Original audit scope (preserved for design rationale): audit of every doc in `docs/` (GAME_PLAN, SIM_CONTRACT, CONFIG_SCHEMA, STYLE_RULES, BIOMES, CONTENT_LIFT, SPEC, CULTURES, DIALOGUE, QUESTS, MAGIC, COMBAT, MONSTERS, RIG, M0/M1 reports, BACKLOG) and `data/**`.*
 
@@ -98,28 +102,35 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 | LandPlan, staged construction, signage, day labour, gambling, performing, siege, fairs, crafts, enchanting & >2 storeys | **CLOSED** (`03828a8`, `a804367`, `2064cdd`, `9affb7f`, `244c89c`, `026db8a`, `c0a05fb`, `e2e381c`, `bfcd71c` / `f688ba6`, `6af5cf2`, `9d16882` / `1f666ab`) | G-62–G-78 |
 | Runtime config override validator (`275` knobs + `35` prefs, Rule 10) & Standalone Windows Release (`e59f8cf`) | **CLOSED** (`51605ea` `28/28`, `abda4aa` `24/24` + `14/14`, `1836636` `36/36`, `7e81f48`, `e59f8cf` `257/257` SHA-256 & `7/7` EXE smoke, CI gates 26–27) | Gap #10 / Release |
 
-### 2.1 What a player reaches (added 2026-12-16)
+### 2.1 What a player reaches (added 2026-12-16; re-read on `5091478` the same day)
 
 The table above records which headless suites exist. This one records what a player reaches through launcher → title →
-New Journey → the Living Valley on `claude/overhaul-integration` `528b684`, from the slice plan's table (b), re-checked
-against the code. "Valley" is the 512 m basin plus the linked scenes (lead decision, `RELEASE_BUILD.md` §0.3 item 5).
+New Journey → the Living Valley. "Valley" is the 512 m basin plus the linked scenes (lead decision,
+`RELEASE_BUILD.md` §0.3 item 5). **Rule:** a row whose evidence is headless only is not done until its frame is taken
+("frames owed"); the frames are listed in each lane README and gathered in `RELEASE_BUILD.md` §0.4.
 
-| Area (rows above) | A player can … | Evidence |
+The middle column is the first reading, on `claude/overhaul-integration` `528b684` (from the slice plan's table (b),
+re-checked against the code), kept as the record. The right column is integration `5091478`, after the slice lanes
+merged (lane docs-sync; test names and numbers from `docs/slice/*/README.md` and `docs/visual-audit/slice-ws1|2/`).
+
+| Area (rows above) | On `528b684` a player can … | On `5091478` a player can … (evidence; frames owed) |
 |---|---|---|
-| Fast travel, wayposts & road encounters (G-10) | travel by the F7 waypost; **cannot** meet the road encounters, which are hidden | `game/scenes/valley/living_valley.gd:56`, `:416`, `:2091` |
-| Mining, hunting, foraging (G-2, G-3); rest & camping (G-6); mounts (G-7) | **not** through the valley stations or wilderness sites, which are hidden; rest by renting a room at the tavern door | `living_valley.gd:410`, `:422`, `:1935-1944` |
-| Law, crime, witness chain (G-18, G-19); onboarding / first 10 minutes (G-32) | in the Sunken Flagon scene only; valley deeds need `--dev-shortcuts` or the console | `scenes/inn/inn_bubble.gd:277`; `living_valley.gd:2293-2301` |
-| Dialogue (G-28 kit) | talk in the Sunken Flagon scene only | plan R13; `scenes/inn/inn_evening.gd` |
-| UI screens: inventory, crafting, market, character (G-28, G-30, G-55) | open the screens; in the valley they have no item ledger, so they are empty and buy/sell is disabled | `living_valley.gd:1141` (market bound with a null ledger); `ui/screens/player_screens_host.gd:387`, `:390` |
-| Controls & remapping (G-34) | remap all **122** actions (not 79) | `data/input/actions.json`; `launcher.gd:425` |
-| Runtime config (Gap #10) | **40** prefs (34 per player, 6 host), not 35 | `data/config/client_prefs.json`; `launcher.gd:428` |
-| Performance tiers & min-spec (G-37) | **not met**: hamlet 5 FPS / 9,438 draw calls, inn 37.8 FPS 1% low / 2,503, dungeon 2,376, valley square 678 at the median, against ≤ 350 and ≥ 60 FPS | `BASELINE.md:111-118` |
-| Debug & dev tools (G-39) | reach the developer console in live play (to be gated on `OS.is_debug_build()`) | `game/ui/world_hud_orchestrator.gd:79` |
-| Lore codex (G-47) | **not** from the title: the codex is on the developer-only Realm Tools panel | `game/scenes/menu/main_menu.gd:1624-1632` |
-| Dungeons, traps, puzzles (G-52, G-53) | play the Sunken Vault's mechanisms in its own scene; Hollowbone Barrow under the valley has no monsters and combat does not tick there | plan R25; `living_valley.gd:2972` (combat ticks only when not in the dungeon) |
-| Time, calendar, weather (G-48–G-50) | see the sky clock run; the Chronicle does **not** advance with it, and a new journey starts at hour 0 | plan R9; `BASELINE.md:26-29` |
-| QA automation (G-41) | — the 7/7 EXE smoke boots scenes with `--scene` and never walks the journey; the flow probe added 2026-12-16 does (`RELEASE_BUILD.md` §4) | `tools/release_pkg/test_exported_exe_smoke.ps1` |
-| World scale (M4: 2 × 2 km, 3–5 hamlets) | walk the 512 m basin with one town (Belorgard) and the linked scenes. 2 km and 3–5 hamlets is the **next milestone, not done**. ⚠ Owner call | `VOXEL_WORLD_OVERHAUL_SPEC.md:754-765`; `GAME_PLAN.md:755` |
+| Fast travel, wayposts & road encounters (G-10) | travel by the F7 waypost; **cannot** meet the road encounters, which are hidden (`living_valley.gd:56`, `:416`, `:2091`) | travel by F7; meet, trade with, escort or raid the road's caravans (WS7 `ValleyCaravanParties`, `test_ws7_economy` CARAV); open the road watch's checkpoint and the minstrel's stop on grounded props (`test_grounded_props` OPEN 8/8). Frames owed: caravan encounter, P7, P8, P10, P11 |
+| Mining, hunting, foraging (G-2, G-3); rest & camping (G-6); mounts (G-7) | **not** through the valley stations or wilderness sites, which are hidden; rest by renting a room at the tavern door (`living_valley.gd:410`, `:422`, `:1935-1944`) | open all 6 stations and 4 wilderness sites from grounded props (the forge's anvil, a campfire, the shrine, the quarry, the drill ring, the strongbox, the map table, the spoor post, the herbalist's beds, the hunter's blind; `test_ws7_economy` Q5 12/12, `test_grounded_props` 54/54); rest at the Flagon's forecourt or inside it (`test_flagon_door` FD11). Frames owed: ws7 frame 4, props P1-P6, P9 |
+| Law, crime, witness chain (G-18, G-19); onboarding / first 10 minutes (G-32) | in the Sunken Flagon scene only; valley deeds need `--dev-shortcuts` or the console (`inn_bubble.gd:277`; `living_valley.gd:2293-2301`) | commit deeds in the valley from the live UI (granary, stall theft, bandit and captain kills): witnesses, rumours, the watch walks to you, arrest card (`test_valley_deeds_live` 16/16, `test_valley_crime_chain` 28/28, ws5b pursuit); the OPENING first 10 minutes from New Journey through the Flagon's door (`test_first_ten_minutes` 9/9, `test_flagon_door` 12/12). Frames owed: ws5 frames 1-6, slice-ws2 frames 1-5 |
+| Dialogue (G-28 kit) | talk in the Sunken Flagon scene only (plan R13) | **unchanged**: talk in the Sunken Flagon (now also reached through its door). Valley and hamlet talk is WS3 (`claude/slice-ws3`), **not merged** |
+| UI screens: inventory, crafting, market, character (G-28, G-30, G-55) | open the screens; in the valley they have no item ledger (`living_valley.gd:1141`; `player_screens_host.gd:387`, `:390`) | use all 10 hub pages with this journey's data: inventory with the starting sword, market buy/sell with one purse, crafting, character skills from use, companions, council, standing (`test_ws7_economy` 54/54). Frames owed: hub x10, market buy/sell |
+| Controls & remapping (G-34) | remap all **122** actions (not 79) (`launcher.gd:425`) | remap all **124** actions (`--check-boot` `input=124/124`; `launcher.gd:438`): F11 Chronicle book and F8 Worldline added by WS4 |
+| Runtime config (Gap #10) | **40** prefs (34 per player, 6 host), not 35 (`launcher.gd:428`) | **40** prefs, unchanged (`--check-boot` `prefs=40`; `launcher.gd:441`) |
+| Performance tiers & min-spec (G-37) | **not met**: hamlet 5 FPS / 9,438 draw calls, inn 37.8 FPS 1% low / 2,503, dungeon 2,376, valley square 678 at the median, against ≤ 350 and ≥ 60 FPS (`BASELINE.md:111-118`) | **not shown met.** WS9 round one (prop baking, tiled meshing) cut the headless census estimate (hamlet 6998 → 881, inn 3007 → 1233, dungeon 3172 → 859), still over 350 when calibrated; the valley-load segfault is fixed (valley-crash). Only the windowed `perf_probe.gd` closes it (owed) |
+| Debug & dev tools (G-39) | reach the developer console in live play (`world_hud_orchestrator.gd:79`) | **not** in a release build: Realm Tools is not built, the console and `--dev-shortcuts` are refused (WS1 `DevGate`; `test_release_dev_gate` 10/10). Release-export check owed |
+| Lore codex (G-47) | **not** from the title: the codex is on the developer-only Realm Tools panel (`main_menu.gd:1624-1632`) | **unchanged**: still on Realm Tools, which a release build no longer builds |
+| Dungeons, traps, puzzles (G-52, G-53) | play the Sunken Vault's mechanisms in its own scene; Hollowbone Barrow has no monsters and combat does not tick there (plan R25; `living_valley.gd:2972`) | fight the barrow's restless dead, a giant spider and a goblin band, with MatterSim webs and straw fires and lair hoards (`test_ws8_dungeon_occupants` 11/11, `test_ws8_valley_dungeon_combat` 6/6); the Sunken Vault has the shared hub (`test_ws8_vault_hud` 3/3). Not yet: arrows and spells against occupants, the faction in the save (`claude/cloud-ws8b`). Frames owed: ws8 frames 1-4 |
+| Time, calendar, weather (G-48–G-50) | see the sky clock run; the Chronicle does **not** advance with it, and a new journey starts at hour 0 (plan R9) | live with a Chronicle that follows the sky clock (prices, quests, rumours and weather refresh on the day) and start at 18:00 two days before a holiday (`test_living_clock` 21/21, `test_living_clock_valley` 11/11, `test_journey_continuity` JC08-JC10). Frames owed: rollover frame time, first frame at 18:00 |
+| Magic (M2 Flame/Tide/Storm; not a row above) | the valley's G is a generic bolt; elemental magic in the Flagon only (plan R15) | cast Flame, Tide or Storm bolts on MatterSim at the valley's cottages with a staff (G; 5/6/7 choose); a fire is a Chronicle deed with the player as cause; residents fight it with buckets (`test_valley_spell_matter` 24/24, `test_valley_spell_deed` 10/10, `test_valley_fire_crew` 5/5). The touch spell (H) works in the Flagon only. Frames owed: fire spread, bucket response |
+| Quests (M4/M5; not a row above) | journal stays empty in the valley (plan R17) | take notices at the notice board into the journal and map, see clocks, moot proclamations (`test_valley_quest_board` 24/24); the M4 proof runs on the live session (`test_m4_proof` 21/21) |
+| QA automation (G-41) | — the 7/7 EXE smoke boots scenes with `--scene` and never walks the journey; the flow probe added 2026-12-16 does (`RELEASE_BUILD.md` §4) | same; the editor-build walk passes (`test_release_flow_probe` 12/12), and the smoke's boot check now expects `124/124`. EXE run owed (gate S2) |
+| World scale (M4: 2 × 2 km, 3–5 hamlets) | walk the 512 m basin with one town (Belorgard) and the linked scenes. 2 km and 3–5 hamlets is the **next milestone, not done**. ⚠ Owner call (`VOXEL_WORLD_OVERHAUL_SPEC.md:754-765`; `GAME_PLAN.md:755`) | **unchanged, not claimed.** The 512 m basin and the linked scenes; 2 × 2 km and 3–5 hamlets is the next milestone. ⚠ Owner call (Q11) |
 
 ---
 

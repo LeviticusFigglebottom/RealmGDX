@@ -721,6 +721,8 @@ All new actions go into `data/input/actions.json` with the full schema (id, labe
 
 Net count as built: 122 (79 + `lock_on` + 2 lock-on switch + 4 weapon slots + 5 screen hotkeys + `open_travel` + `map_select_site` + 11 render feature toggles + 12 slice showcase rows + 6 valley debug rows); the proposal counted 93 because it did not know the other scenes' hidden registrations. Update `docs/INPUT.md` (lines 8 and 40) and `game/actors/player/tests/test_input_and_prefs_wiring.gd` (lines 5, 93, 116-117).
 
+*(2026-12-16, lane docs-sync: WS4 then added `open_chronicle_book` (F11; the player's Chronicle Book, back on its own key) and `open_worldline` (F8; the player's Worldline page, while `debug_worldline` keeps F8 in debug builds with `--dev-shortcuts`), so `--check-boot` on integration `5091478` prints `input=124/124`.)*
+
 `input_binder.gd` already turns `MOUSE_BUTTON_XBUTTON1/2` tokens into events and `input_lint.py` accepts them (both checked).
 
 ### 7.2 Lint addition (request to the tools owner)
