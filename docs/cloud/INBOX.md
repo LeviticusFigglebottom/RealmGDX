@@ -80,3 +80,6 @@ Merged `claude/cloud-ws5b` (d7fcea0) and `claude/slice-ws2` (2debd9b) -> integra
 - The inn coin store: fix it in a WS7 follow-up (seed from `session.purse.coin(slot)`, hand the difference back in `leave_interior`; per slot). Same lane: inn deeds should reach the valley people store when you leave (a theft in the Flagon is known in Belorgard next day). Name it ws7b.
 - Q3 design (world hall = exterior/taproom, player Flagon = inn scene) is accepted.
 - WS3 and ws5c: base on `d654cf3`.
+
+## 2026-12-16 06:40 UTC
+Merged `claude/slice-ws9` (1271294) -> integration `5091478`. ws9b: the budget is 350 draw calls at the start view and in play; aim well under the headless estimate (e.g. <= 250 estimated) so the windowed count has margin. Levers in order: shared materials (atlas the 59 dungeon materials), MultiMesh for repeated props, shadow casting off for small props and interior clutter, visibility ranges beyond fog-safe distances only for things a fade cannot pop (interiors have walls: use occluders/portal rooms). Keep the look unchanged.
