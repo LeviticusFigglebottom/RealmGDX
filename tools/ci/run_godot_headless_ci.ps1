@@ -159,7 +159,6 @@ $godotSuites = @(
     # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
-    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
     # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.
