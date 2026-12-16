@@ -14,6 +14,8 @@ extends SceneTree
 ##         kit and the background kit are in the valley's ledger
 ##   IP09  the theft reaches Belorgard's people: a day after the walk out a resident has a second-hand line about it
 ##         naming its source; a control trip through the door with no deed leaves none
+##   IP10  through the door, buy a second flint kit, then leave by F7 (realm travel): the valley purse on all six
+##         readings (and Belorgard's Person) equals the inn's, and the ledger holds both kits
 ##   IP08  F7 into the inn (not the door) keeps the standalone purse: the inn's own 45 and the background's crowns
 ##
 ##   godot --headless --path game --script res://tests/inn_purse/test_inn_purse.gd
@@ -347,6 +349,46 @@ func _run() -> void:
 			ctrl_holders.size(), str(not ctrl_goal.is_empty()), String(theft_rec.get("inn_victim", "")), int(theft_rec.get("victim", 0)),
 			str(theft_rec.get("witnesses", [])), holders.size(), String(line.get("speaker_name", "")), int(line.get("hops", 0)),
 			String(line.get("source_name", "")), String(line.get("deed_line", "")), String(goal.get("guard_name", "none"))])
+
+	# ---- IP10: through the door, buy, then F7 (realm travel) out instead of the door: the same hand-back.
+	var v3 := v2
+	if v3.atmosphere_rig != null:
+		v3.atmosphere_rig.set_hour(v3.atmosphere_rig.get_hour(), true)
+	var e3 := FlagonDoor.of(v3).entry()
+	var od3: Vector3 = e3.get("out_dir", Vector3.ZERO)
+	v3.player_actor.global_position = (e3["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
+	v3.player_actor.velocity = Vector3.ZERO
+	v3.player_actor.face_yaw = atan2(-od3.x, -od3.z)
+	await _physics(2)
+	v3.action_context_interact()
+	var inn3: Node = await _wait_inn(launcher)
+	var f7_ok := false
+	var inn_purse3 := -1
+	var r6: Dictionary = {}
+	var flint3 := -1
+	var buy3: Dictionary = {}
+	if inn3 != null and bool(inn3.call(&"is_interior")):
+		buy3 = (inn3.get("patron_tales_gear") as Node).call(&"perform_action", "inn_peddler_pack", "buy_flint_tinder", slot)
+		await _frames(2)
+		inn_purse3 = InnJourneyPurse.find(inn3).reconcile()
+		var tr3: Dictionary = launcher.travel_to_realm("valley", {"slot": slot})
+		var w3 := 0
+		while launcher.active_scene_id != "valley" and w3 < 600:
+			await _frames(1)
+			w3 += 1
+		var v4 := launcher.active_world as LivingValley
+		if bool(tr3.get("ok", false)) and v4 != null and v4.session != null:
+			await _frames(3)
+			r6 = valley_readings(v4, slot)
+			v4.session.deeds.reconcile_purse(slot)
+			r6["person"] = int(v4.session.deeds.store.persons[v4.session.deeds.person_of(slot)].wealth) / PeopleE.FX_ONE
+			flint3 = stack_count(v4.session.m9_world.item_ledger, slot, flint_key)
+			f7_ok = String(tr3.get("via", "")) == "road" and launcher.active_interior.is_empty()
+	_gate("IP10", bool(buy3.get("ok", false)) and f7_ok and inn_purse3 == after_theft - int(buy3.get("cost_silver", 0))
+		and all_equal(r6, inn_purse3, 7) and flint3 == 2,
+		"F7 out of a door-entered inn hands the purse and satchel back like the door (all six readings = the inn's purse)",
+		"bought %d, inn purse %d; F7 out (%s): readings %s; %s x%d" % [int(buy3.get("cost_silver", 0)), inn_purse3, str(f7_ok),
+			JSON.stringify(r6), flint_key, flint3])
 
 	# ---- IP08: F7 (realm travel, not the door) keeps the inn's standalone purse.
 	var tr: Dictionary = launcher.travel_to_realm("inn", {"slot": slot})

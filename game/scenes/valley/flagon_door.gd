@@ -259,12 +259,12 @@ func enter() -> Dictionary:
 func after_world_ready() -> Dictionary:
 	ValleyOpening.of(host).apply_all()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
-	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
-		return {}
-	if cfg.get("journey_purse") is Dictionary:   # inn-purse: what was bought, lifted, fined or earned inside
+	if cfg.get("journey_purse") is Dictionary:   # what was bought, lifted, fined or earned inside (door or F7 out)
 		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
 		last_purse_return["deeds"] = InnDeedsBridge.apply_to_valley(host.get("session") as Object, int(host.get("local_slot")),
 			(cfg["journey_purse"] as Dictionary).get("deeds", []) as Array)   # ws7b: the inn's deeds reach Belorgard
+	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
+		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
 
 
