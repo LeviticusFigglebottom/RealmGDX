@@ -127,6 +127,10 @@ var _equipped_world_shield: Node3D = null
 var _equipped_vm_weapon: Node3D = null
 var _parry_window_t := 0.0
 var _was_blocking := false
+## b-combat-sys: the combat systems logic and its hooks (parry_success, stagger_*, telegraph_*, combo_step, ...)
+## for the feel and animation lanes; fed each frame by CombatSysLiveBridge (docs/slice/b-combat-sys/README.md).
+var combat_sys: CombatSys = null
+var _combat_sys_accum := 0.0
 var _hitstop_t := 0.0
 var _last_swing_id_resolved := -1
 var _bow_draw_t := 0.0
@@ -695,6 +699,7 @@ func prepare_for_teardown() -> void:
 			combat_encounters.get_parent().remove_child(combat_encounters)
 		combat_encounters.free()
 	combat_encounters = null
+	combat_sys = null
 	weapon_loadout = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
@@ -2559,6 +2564,7 @@ func _mount_combat_stack() -> void:
 	if weapon_trail_vfx.get_sparks_multimesh() != null:
 		weapon_trail_vfx.get_sparks_multimesh().visible = false
 
+	combat_sys = CombatSys.new(valley_seed)
 	combat_encounters = _ValleyCombatEncounters.new()
 	combat_encounters.name = "ValleyCombatEncounters"
 	add_child(combat_encounters)
@@ -2926,6 +2932,7 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 		return {"hit": false}
 	var mv := weapon_loadout.get_active_moveset()
 	var step := weapon_loadout.advance_combo()
+	CombatSysLiveBridge.swing(combat_sys, local_slot, heavy, step)
 	var swing_mv := mv.duplicate(true)
 	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
 	var swing_dir := StringName(String(step.get("direction", "right")))
@@ -3234,13 +3241,10 @@ func _tick_live_combat(dt: float) -> void:
 		CombatProfiles.bind(fsm, active_arch, view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
-	if is_blocking and not _was_blocking:
-		_parry_window_t = CombatProfiles.parry_window_sec(active_arch, prof, player_actor.stance)
+	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	_was_blocking = is_blocking
-	if _parry_window_t > 0.0:
-		_parry_window_t = maxf(0.0, _parry_window_t - dt)
-	if not is_blocking:
-		_parry_window_t = 0.0
 
 	if player_actor.anim != null:
 		player_actor.anim.shield_raised = is_blocking and has_shield
@@ -3354,6 +3358,7 @@ func _tick_combat_feedback(dt: float) -> void:
 				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
+				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)
 				_telegraph_cued[id] = true
 				if combat_feel == null and audio_bridge != null and is_instance_valid(audio_bridge):
 					audio_bridge.on_weapon_swing(&"blade", feet, bool(row.get("heavy", false)), local_slot, 0)
@@ -3490,6 +3495,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 
 func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	last_enemy_attack_event = event_info.duplicate(true)
+	CombatSysLiveBridge.report(combat_sys, local_slot, event_info)
 	var res := String(event_info.get("result", ""))
 	var at: Vector3 = event_info.get("spark_pos", event_info.get("hit_pos", Vector3.ZERO))
 	if at == Vector3.ZERO and player_actor != null:

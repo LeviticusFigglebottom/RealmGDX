@@ -51,6 +51,13 @@ var damage_dealt_by_slot: Dictionary = {}    # int slot -> float
 var damage_taken_from_slot: Dictionary = {}  # int slot -> float
 var events_log: Array[Dictionary] = []
 
+# Lane b-combat-sys: answers to the player's block, dodge and parry (data/combat/combat_systems.json ai_reactions).
+# Combat memory only: it is not saved (a fight does not survive Continue) and not part of state_hash().
+var reactions: CombatSysReactions = null
+var ticks_per_step := 6                      # 60 Hz combat ticks per AI step (the barrow steps the AI at 10 Hz)
+var pending_reaction: Dictionary = {}        # the answer loaded into the current telegraph ({} = none)
+var back_off_steps := 0                      # AI steps left keeping its distance after a parry
+
 
 func _init(p_world_seed: int = 1, p_monster_id: int = 1, p_resolved_species: Dictionary = {}, p_monster_data: MonsterData = null) -> void:
 	world_seed = p_world_seed
@@ -288,6 +295,11 @@ func step_tick(reactor: SimReactor = null, active_sim_responses: Array[String] =
 					reactor.emit_fire_deed(species_id, provoked_by_slot, blame_slot, 1.5, monster_id)
 
 	var reach_cells := _primary_reach_cells()
+	if back_off_steps > 0 and state != &"telegraph":
+		back_off_steps -= 1
+		_transition(&"stalk")
+		_step_away_from_target(1.2)
+		return _tick_summary()
 	if state == &"telegraph":
 		telegraph_ticks_left -= 1
 		if telegraph_ticks_left <= 0:
@@ -296,6 +308,13 @@ func step_tick(reactor: SimReactor = null, active_sim_responses: Array[String] =
 		return _tick_summary()
 
 	if dist_cells <= reach_cells:
+		pending_reaction = _react(target_slot)
+		if String(pending_reaction.get("do", "")) == "back_off":
+			back_off_steps = maxi(1, ceili(float(pending_reaction.get("back_off_f", 0)) / float(maxi(ticks_per_step, 1))))
+			pending_reaction = {}
+			_transition(&"stalk")
+			_step_away_from_target(1.2)
+			return _tick_summary()
 		_transition(&"telegraph")
 		telegraph_ticks_left = 1
 		return _tick_summary()
@@ -447,7 +466,42 @@ func _execute_attack(slot: int) -> void:
 	if species_id == "restless_ghost":
 		deb["chilled"] = maxi(int(deb["chilled"]), 3)
 
-	events_log.append({"tick": tick_index, "kind": "attack_hit", "slot": slot, "dmg": snappedf(dmg, 0.01)})
+	var hit_ev := {"tick": tick_index, "kind": "attack_hit", "slot": slot, "dmg": snappedf(dmg, 0.01)}
+	if bool(pending_reaction.get("guard_break", false)):
+		hit_ev["guard_break"] = true
+		hit_ev["attack_id"] = String(pending_reaction.get("attack_id", ""))
+	pending_reaction = {}
+	events_log.append(hit_ev)
+
+
+## Lane b-combat-sys: how the player in `slot` answered this monster's blow (hit, blocked, guard_broken, parried,
+## dodged). The next telegraph may answer it (CombatSysReactions).
+func note_player_defence(slot: int, result: String) -> void:
+	if reactions == null:
+		reactions = CombatSysReactions.new(world_seed)
+	reactions.note(_reaction_id(), slot, result, tick_index * ticks_per_step)
+
+
+func _reaction_id() -> String:
+	return "mon_%d" % monster_id
+
+
+## The answer for the telegraph about to start on `slot` ({} when the player has given it nothing to answer).
+func _react(slot: int) -> Dictionary:
+	if reactions == null or slot < 0:
+		return {}
+	var attacks: Array = species_data.get("attacks", [])
+	var first := String((attacks[0] as Dictionary).get("id", "")) if not attacks.is_empty() else ""
+	var ctx := {}
+	if actors_by_slot.has(slot):
+		var a: Dictionary = actors_by_slot[slot]
+		ctx["target_stamina_frac"] = clampf(float(a.get("stamina_frac", 1.0)), 0.0, 1.0)
+	var rx := reactions.decide(_reaction_id(), species_id, slot, first, tick_index * ticks_per_step, ctx)
+	if String(rx.get("rule", "")) == "":
+		return {}
+	events_log.append({"tick": tick_index, "kind": "ai_reaction", "slot": slot, "rule": String(rx["rule"]), "do": String(rx["do"]),
+		"attack_id": String(rx["attack_id"]), "delay_f": int(rx["delay_f"]), "back_off_f": int(rx["back_off_f"])})
+	return rx
 
 
 func _step_toward_target(t_pos: Vector3, step_len: float, flank_rad: float) -> void:

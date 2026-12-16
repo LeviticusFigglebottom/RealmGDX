@@ -349,6 +349,7 @@ folders) to a chunk.
 | `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
 | `game/combat/m9_armour_materials.gd` | `BUBL/ACTR` | world | M9 material-derived armour wear, denting & conductivity state |
 | `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
+| `game/combat/systems/*` | `none:derived` | - | b-combat-sys tick state and reaction memory: snapshots feed tests and `CombatSys.digest()`, never a save (a fight does not survive Continue) |
 | `game/magic/m9_alchemy_forge.gd` | `LDGR` | slot | M9 alchemy & exotic forge session/item state |
 | `game/magic/m9_caster_law_morph.gd` | `BUBL/MATR` | world | M9 regional magic law, NPC caster policy & deed morphology state |
 | `game/magic/m9_spell_composer.gd` | `BUBL/MATR` | world | M9 systemic spell runes, wards & MatterSim arena state |
