@@ -44,7 +44,13 @@ because RULES puts new logic gates there.
 
 ### Gates, round three
 
-Linux headless, branch head (cloud, 2026-12-16):
+Linux headless (cloud, 2026-12-16), before and after merging integration `799aa17` (WS4 clock, WS8 dungeon, WS11).
+After the merge: core 28 tests, 26 passed in the full run; `test_release_readiness` was OOM-killed (exit 137, the
+runner's memory cgroup, other agents' Godots) and `test_release_flow_probe` crashed once (exit 139); both passed
+when rerun alone (299.6 s and 89.2 s): 28/28. `test_ai_round_three` 9/9 (steady p50 1.59, p95 2.18, p99 2.47 ms;
+with a build p95 7.65 ms), `test_valley_life` 17/17, `test_valley_soak` x5 9/9 (SOAK-09 counted: worst 32.4 ms),
+`data_tools_ci` 54/55 (only `fork_drift doc check`: the lead regenerates FORK_DRIFT.md at merge, not committed
+here), `overhaul_checks_ci` OK (report-only, `road_vignettes` FAIL as before). Before the merge:
 
 | Gate | Number | Result |
 |---|---|---|
