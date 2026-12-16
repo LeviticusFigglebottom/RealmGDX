@@ -39,15 +39,19 @@ const RAMPS := {
 	F.Mat.MUD: ["#564a38", "#4a4030", "#443a2c", "#3e3628"],
 	F.Mat.YARD: ["#96774f", "#8c6e48", "#836440", "#7a5c3a"],
 	F.Mat.MOSS: ["#567a2e", "#4a6a28", "#44622a", "#3c5a22"],
+	# Wet rock by the falls: slate darkened by spray, a dark moss, and the black-green of the water's edge.
+	F.Mat.WET: ["#46443f", "#3a3935", "#33402a", "#232724"],
 }
 const STRATA: Array[String] = ["#94826a", "#8c7a64", "#7c6a54", "#857460", "#807870", "#746452"]
 const EARTH: Array[String] = ["#7a5533", "#6b4a2b", "#5c3f24"]
+const WET_STRATA: Array[String] = ["#3c3a35", "#32302c", "#393731", "#2b2a26", "#2f3428"]
 
 static var _top := PackedColorArray()
 static var _strata := PackedColorArray()
 static var _earth := PackedColorArray()
 static var _kind := PackedFloat32Array()
-static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock
+static var _class := PackedByteArray()      # 0 turf, 1 earth, 2 rock, 3 wet rock
+static var _wet := PackedColorArray()
 
 
 static func ensure_tables() -> void:
@@ -75,6 +79,9 @@ static func ensure_tables() -> void:
 			F.Mat.COBBLE, F.Mat.COBBLE_Z, F.Mat.KERB, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
 				k = KIND_STONE
 				c = 2
+			F.Mat.WET:
+				k = KIND_STONE
+				c = 3
 		kind[m] = k
 		cls[m] = c
 	var st := PackedColorArray()
@@ -83,6 +90,10 @@ static func ensure_tables() -> void:
 	var ea := PackedColorArray()
 	for hx in EARTH:
 		ea.append(Color(hx).srgb_to_linear() * Color(0.8, 0.8, 0.8, 1.0))
+	var wt := PackedColorArray()
+	for hx in WET_STRATA:
+		wt.append(Color(hx).srgb_to_linear() * Color(0.8, 0.8, 0.8, 1.0))
+	_wet = wt
 	_strata = st
 	_earth = ea
 	_kind = kind
@@ -175,6 +186,11 @@ static func build_tile(field: F, t: int) -> Array:
 	var x_org := float(gi0) * F.CELL - F.HALF
 	var z_org := float(gj0) * F.CELL - F.HALF
 	var cs := F.CELL
+	# Road grade: cells on a road bed whose window holds a 0.25 m step get their own sloped top (corner heights
+	# averaged over the road cells round each corner), so a road climbs as a ramp instead of a stair.
+	var grade := _road_grade(field, gi0, gj0, hh)
+	var sm: PackedByteArray = grade[0]
+	var ch: PackedFloat32Array = grade[1]
 
 	# ---- top faces: key = height, material byte, corner AO.
 	var keys := PackedInt64Array()
@@ -202,6 +218,11 @@ static func build_tile(field: F, t: int) -> Array:
 			keys[j * T + i] = ((c + 4096) << 16) | (int(own_m[j * T + i]) << 8) | ao
 	var done := PackedByteArray()
 	done.resize(T * T)
+	for j in T:
+		for i in T:
+			if sm[(j + 1) * W + i + 1] != 0:
+				done[j * T + i] = 1
+				_emit_graded(buf, i, j, ch, hh[(j + 1) * W + i + 1], int(own_m[j * T + i]), hh, sm, x_org, z_org)
 	var up := Vector3.UP
 	for j in T:
 		for i in T:
@@ -271,7 +292,7 @@ static func build_tile(field: F, t: int) -> Array:
 					var p := (j + 1) * W + (i + 1)
 					c = hh[p]
 					nh = hh[p + nb]
-					if nh < c:
+					if nh < c and sm[p] == 0 and sm[p + nb] == 0:
 						has = true
 						mb = int(own_m[j * T + i])
 						cls = _class[mb >> 2]
@@ -301,6 +322,12 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 			y_lo = maxi(nh, c - 1)
 			col = Color(top_col.r * 0.74, top_col.g * 0.74, top_col.b * 0.74, 1.0)
 			kind = KIND_GRASS
+		elif cls == 3:
+			# Wet rock: dark courses on the same absolute 0.5 m bands.
+			var band3 := int(floor(float(y_hi - 1) / 2.0))
+			y_lo = maxi(nh, band3 * 2)
+			col = _wet[posmod(band3 * 3 + (band3 >> 1), _wet.size())]
+			kind = KIND_STONE
 		elif cls == 2 or c - nh >= 4:
 			# Rock strata: 0.5 m bands on absolute levels, so the lines run true across a whole face.
 			var band := int(floor(float(y_hi - 1) / 2.0))
@@ -339,3 +366,155 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 				var xb2 := x_org + float(b1) * cs
 				buf.quad(Vector3(xa2, yt, z2), Vector3(xb2, yt, z2), Vector3(xb2, yb, z2), Vector3(xa2, yb, z2), Vector3.BACK, col, col, lo_col, lo_col, kind, false)
 		y_hi = y_lo
+
+
+const GRADE_R := 6                # half window (cells) of the road grade: a 0.25 m step spreads over 3 m
+
+
+## [smooth flags on the padded W x W cell grid, corner heights (units) on the (W + 1)^2 corner grid]. Corner k
+## of the padded grid is the low corner of padded cell k. A cell is smooth when it is road, every corner is within
+## one step of its own height and at least one corner differs from it (flat road stays in the greedy mesh).
+static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> Array:
+	const T := F.TILE
+	const W := T + 2
+	const R := GRADE_R
+	var sm := PackedByteArray()
+	sm.resize(W * W)
+	var ch := PackedFloat32Array()
+	var tr: PackedByteArray = field.tiles_r[(gj0 >> 8) * F.TILES + (gi0 >> 8)] if not field.tiles_r.is_empty() else PackedByteArray()
+	if tr.is_empty():
+		return [sm, ch]
+	# Cheap exit: no road cell within reach of this tile.
+	var any := false
+	for k in tr.size():
+		if tr[k] != 0:
+			any = true
+			break
+	if not any:
+		# The one-cell ring round the tile (its cells' flags decide which risers this tile skips).
+		for k in range(-1, T + 1):
+			if field.cell_r(gi0 + k, gj0 - 1) != 0 or field.cell_r(gi0 + k, gj0 + T) != 0 or field.cell_r(gi0 - 1, gj0 + k) != 0 or field.cell_r(gi0 + T, gj0 + k) != 0:
+				any = true
+				break
+		if not any:
+			return [sm, ch]
+	# Padded heights and flags: cells gi0 - R - 1 .. gi0 + T + R.
+	var P := T + 2 * R + 2
+	var o_i := gi0 - R - 1
+	var o_j := gj0 - R - 1
+	var sh := PackedFloat32Array()
+	var sf := PackedInt32Array()
+	sh.resize((P + 1) * (P + 1))
+	sf.resize((P + 1) * (P + 1))
+	for j in P:
+		var rs := 0.0
+		var rf := 0
+		for i in P:
+			var gi := o_i + i
+			var gj := o_j + j
+			if gi >= gi0 and gi < gi0 + T and gj >= gj0 and gj < gj0 + T:
+				if tr[(gj - gj0) * T + (gi - gi0)] != 0:
+					rs += float(field.cell_h(gi, gj))
+					rf += 1
+			elif field.cell_r(gi, gj) != 0:
+				rs += float(field.cell_h(gi, gj))
+				rf += 1
+			sh[(j + 1) * (P + 1) + i + 1] = sh[j * (P + 1) + i + 1] + rs
+			sf[(j + 1) * (P + 1) + i + 1] = sf[j * (P + 1) + i + 1] + rf
+	# Corner heights on the padded W grid: corner k (0..W) sits at global gi0 - 1 + k; its window is the cells
+	# gi0 - 1 + k - R .. gi0 - 1 + k + R - 1, which are padded indices k .. k + 2R - 1.
+	ch.resize((W + 1) * (W + 1))
+	var cw := W + 1
+	for cj in cw:
+		for ci in cw:
+			var a0 := cj * (P + 1) + ci
+			var a1 := cj * (P + 1) + ci + 2 * R
+			var b0 := (cj + 2 * R) * (P + 1) + ci
+			var b1 := (cj + 2 * R) * (P + 1) + ci + 2 * R
+			var n := sf[b1] - sf[a1] - sf[b0] + sf[a0]
+			ch[cj * cw + ci] = (sh[b1] - sh[a1] - sh[b0] + sh[a0]) / float(n) if n > 0 else NAN
+	for j in W:
+		for i in W:
+			var gi := gi0 - 1 + i
+			var gj := gj0 - 1 + j
+			if field.cell_r(gi, gj) == 0:
+				continue
+			var c := float(hh[j * W + i])
+			var ok := true
+			var differs := false
+			for q: int in [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]:
+				var v := ch[q]
+				if is_nan(v) or absf(v - c) > 1.0:
+					ok = false
+					break
+				if absf(v - c) > 0.02:
+					differs = true
+			if ok and differs:
+				sm[j * W + i] = 1
+	return [sm, ch]
+
+
+## A graded road cell: one sloped top from its corner heights, and a seam down (or up) to every neighbour that
+## is not graded, so no crack opens between the ramp and the stepped ground beside it.
+static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: int, mb: int, hh: PackedInt32Array, sm: PackedByteArray, x_org: float, z_org: float) -> void:
+	const W := F.TILE + 2
+	const cw := W + 1
+	var cs := F.CELL
+	var pi := i + 1
+	var pj := j + 1
+	var y00 := ch[pj * cw + pi] * cs
+	var y10 := ch[pj * cw + pi + 1] * cs
+	var y01 := ch[(pj + 1) * cw + pi] * cs
+	var y11 := ch[(pj + 1) * cw + pi + 1] * cs
+	var x0 := x_org + float(i) * cs
+	var x1 := x0 + cs
+	var z0 := z_org + float(j) * cs
+	var z1 := z0 + cs
+	var col := _top[mb]
+	var kd := _kind[mb >> 2]
+	var nrm := Vector3(-((y10 + y11) - (y00 + y01)) * 0.5 / cs, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / cs).normalized()
+	buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), nrm, col, col, col, col, kd, absf(y00 - y11) > absf(y10 - y01), mb)
+	var seam := Color(col.r * 0.82, col.g * 0.82, col.b * 0.82, 1.0)
+	# [neighbour offset, edge end A, edge end B, outward normal]
+	var p := pj * W + pi
+	var edges := [
+		[-1, Vector3(x0, y00, z0), Vector3(x0, y01, z1), Vector3.LEFT],
+		[1, Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3.RIGHT],
+		[-W, Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3.FORWARD],
+		[W, Vector3(x0, y01, z1), Vector3(x1, y11, z1), Vector3.BACK],
+	]
+	for e: Array in edges:
+		var nb: int = e[0]
+		if sm[p + nb] != 0:
+			continue
+		var ny := float(hh[p + nb]) * cs
+		var a: Vector3 = e[1]
+		var b: Vector3 = e[2]
+		var da := a.y - ny
+		var db := b.y - ny
+		if absf(da) < 0.001 and absf(db) < 0.001:
+			continue
+		var out: Vector3 = e[3]
+		var q0 := a
+		var q1 := b
+		var q2 := Vector3(b.x, ny, b.z)
+		var q3 := Vector3(a.x, ny, a.z)
+		if da >= -0.001 and db >= -0.001:
+			_quad_facing(buf, q0, q1, q2, q3, out, seam)
+		elif da <= 0.001 and db <= 0.001:
+			_quad_facing(buf, q0, q1, q2, q3, -out, seam)
+		else:
+			_quad_facing(buf, q0, q1, q2, q3, out, seam)
+			_quad_facing(buf, q0, q1, q2, q3, -out, seam)
+
+
+## A quad whose front face looks along `nrm` (front faces wind opposite to (p1 - p0) x (p2 - p0) here, as the
+## risers above do).
+static func _quad_facing(buf: _Buf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, col: Color) -> void:
+	var cr := (p1 - p0).cross(p2 - p0)
+	if cr.length_squared() < 1e-10:
+		cr = (p2 - p0).cross(p3 - p0)
+	if cr.dot(nrm) > 0.0:
+		buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, KIND_SOIL, false)
+	else:
+		buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, KIND_SOIL, false)

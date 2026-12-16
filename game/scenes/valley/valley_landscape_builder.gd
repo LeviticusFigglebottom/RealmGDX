@@ -473,11 +473,13 @@ func sample_height(x: float, z: float) -> float:
 			var up_t := 1.0 - _smoothstep(-2.0, 8.0, r_edge)
 			h = lerpf(h, 10.2 + n_fine * 0.2, up_t * 0.85)
 		elif z < -162.0:
-			# Steep rocky waterfall cascade drop from +10.2 m down into plunge pool (-3.6 m)!
-			var drop_frac := _smoothstep(-176.0, -163.0, z)
-			var target_y := lerpf(10.2, -3.6, drop_frac)
+			# The falls: the river drops off the lip in three steps (two rock ledges, then the plunge pool), and two
+			# rock ribs stand out of the water and split it into three chutes.
+			var target_y := falls_bed(z, x)
 			var chan_t := 1.0 - _smoothstep(-1.5, 9.0, r_edge)
 			h = lerpf(h, target_y, chan_t)
+			if r_edge < 0.5:
+				h = maxf(h, falls_rib_top(x, z))
 		else:
 			# Main valley river channel & deep millpond basin!
 			var mp_d := Vector2(x - MILLPOND_CENTER.x, z - MILLPOND_CENTER.y).length()
@@ -503,6 +505,52 @@ func sample_height(x: float, z: float) -> float:
 		h += rim_t * (1.0 - pass_cut) * (6.5 + n_macro * 4.5)
 
 	return h
+
+
+## Bed height (m) of the falls channel at `z`: the upper river, two ledges, the plunge pool. Each step is a sheer
+## drop at a fixed z, so the water pours over it as a face and lands on the ledge below.
+const FALLS_LIP_Z := -175.0
+const FALLS_LEDGE2_Z := -171.0
+const FALLS_POOL_Z := -167.0
+const FALLS_LEDGE1_Y := 6.0
+const FALLS_LEDGE2_Y := 2.0
+
+
+static func falls_bed(z: float, x := WATERFALL_CENTER.x) -> float:
+	# Each lip wanders half a metre back or forward per metre of its length, and each chute (split by the ribs)
+	# has its own ledge heights, so the falls read as water over broken rock, not a weir.
+	var dx := x - WATERFALL_CENTER.x
+	var col := floorf(dx)
+	var chute := 0 if dx < -4.0 else (2 if dx > 4.5 else 1)
+	var j1 := (floorf(_fhash(col, 1.0) * 3.0) - 1.0) * 0.5
+	var j2 := (floorf(_fhash(col, 2.0) * 3.0) - 1.0) * 0.5
+	var j3 := (floorf(_fhash(col, 3.0) * 3.0) - 1.0) * 0.5
+	if z < FALLS_LIP_Z + j1 * 0.5:
+		return 10.2
+	if z < FALLS_LEDGE2_Z + j2:
+		return [6.5, 6.0, 5.25][chute]
+	if z < FALLS_POOL_Z + j3:
+		return [2.25, 1.75, 2.5][chute]
+	return -3.6
+
+
+static func _fhash(a: float, b: float) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233) * 43758.5453, 1.0)
+
+
+## Top (m) of the rock ribs that split the falls, or -1000 off them. Two ribs, 1.5 to 2.5 m wide with ragged
+## sides, each a stair one step behind the water so it stands a metre and more proud of every tier.
+static func falls_rib_top(x: float, z: float) -> float:
+	if z < FALLS_LIP_Z - 1.5 or z >= FALLS_POOL_Z + 1.0:
+		return -1000.0
+	var dx := x - WATERFALL_CENTER.x
+	var row := floorf(z)
+	var w1 := floorf(_fhash(row, 5.0) * 2.0) * 0.5
+	var w2 := floorf(_fhash(row, 6.0) * 2.0) * 0.5
+	var on_rib := (dx > -4.75 - w1 and dx < -3.0) or (dx > 3.25 and dx < 5.5 + w2)
+	if not on_rib:
+		return -1000.0
+	return falls_bed(z - 1.25, x) + 1.25 + floorf(_fhash(row, 7.0 + floorf(dx)) * 3.0) * 0.25
 
 
 ## Returns analytical height extended seamlessly out to the 2 km ([-1024, +1024]^2) ringed mountain horizon!
@@ -794,7 +842,7 @@ func _populate_landmarks_and_anchors() -> void:
 		"village_center": g.call(0.0, 0.0),
 		"belorgard_crossroads": g.call(0.0, 0.0),
 		"market_cross": g.call(-6.0, -22.0),
-		"tavern": g.call(-28.0, -24.0),
+		"tavern": g.call(-23.0, -23.25),
 		"tavern_door": g.call(-14.5, -14.5),
 		"smithy": g.call(22.0, 16.0),
 		"training_yard": g.call(34.0, 16.0),
@@ -952,6 +1000,7 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 ## other systems need a record of. The geometry itself is voxel craft (VoxelCraft, placed by ValleySitePlan).
 const SITE_RECORDS := {
 	"tavern": [3.1, 2.1, 9.5, "Belorgard Village"],
+	"tavern_hall": [6.0, 4.5, 10.6, "Belorgard Village"],
 	"smithy": [2.6, 1.6, 6.5, "Belorgard Village"],
 	"granary": [2.6, 1.6, 8.0, "Belorgard Village"],
 	"market_cross": [0.9, 0.9, 3.9, "Belorgard Village"],
@@ -976,9 +1025,18 @@ const SITE_NAMES := {
 	"farmstead_barn": "farmstead_barn", "watchtower": "ruined_watchtower", "watermill": "undershot_watermill",
 	"standing_stones": "elder_standing_stones", "barrow_arch": "sunken_barrow_archway",
 }
+## The walkable tavern's obstacles for town navigation (local centre, half extents; m): back wall, the two halves of
+## the front wall either side of the door, side walls, the hearth, the bar and its return, the stair.
+const TAVERN_NAV: Array = [
+	[Vector2(0.0, -4.375), Vector2(6.0, 0.25)], [Vector2(-3.4, 4.375), Vector2(2.6, 0.25)],
+	[Vector2(3.4, 4.375), Vector2(2.6, 0.25)], [Vector2(-5.875, 0.0), Vector2(0.25, 4.5)],
+	[Vector2(5.875, 0.0), Vector2(0.25, 4.5)], [Vector2(0.0, -3.9), Vector2(1.6, 0.35)],
+	[Vector2(3.35, 0.125), Vector2(0.25, 2.1)], [Vector2(4.6, 2.0), Vector2(1.1, 0.25)],
+	[Vector2(-5.3, 0.25), Vector2(0.5, 2.8)],
+]
 ## Local position of the door (m, from the site's centre; +Z is the front).
 const SITE_DOORS := {
-	"tavern": Vector2(-0.45, 2.3), "smithy": Vector2(-1.05, 1.8), "granary": Vector2(-1.0, 1.6),
+	"tavern": Vector2(-0.45, 2.3), "tavern_hall": Vector2(0.0, 4.85), "smithy": Vector2(-1.05, 1.8), "granary": Vector2(-1.0, 1.6),
 	"cottage": Vector2(0.0, 3.2), "farmstead": Vector2(0.0, 3.8), "watermill": Vector2(-2.05, 1.6),
 	"barrow_arch": Vector2(0.0, 1.5),
 }
@@ -1021,7 +1079,15 @@ func _register_site_records() -> void:
 			# Sites placed by height (the mill on its quay) are footed by design.
 			"grounded": st.has("y") or gy - (0.75 if String(st["kind"]) == "structure" else 0.5) <= lo + 0.001,
 		})
-		if type != "standing_stones_or_fairy_ring":
+		if type == "tavern_hall":
+			# The Flagon is walked into: its walls, hearth, bar and stair are the obstacles, the door a gap.
+			for wb: Array in TAVERN_NAV:
+				var wc := pos + _SitePlanT.turn(rot, wb[0] as Vector2)
+				var wh: Vector2 = wb[1]
+				if (rot & 1) == 1:
+					wh = Vector2(wh.y, wh.x)
+				nav_boxes.append({"pos": Vector3(wc.x, gy + 1.5, wc.y), "size": Vector3(wh.x * 2.0, 3.0, wh.y * 2.0)})
+		elif type != "standing_stones_or_fairy_ring":
 			nav_boxes.append({"pos": Vector3(pos.x, gy + float(rec[2]) * 0.5, pos.y), "size": Vector3(bh.x * 2.0, float(rec[2]), bh.y * 2.0)})
 		match type:
 			"forge_yard":
