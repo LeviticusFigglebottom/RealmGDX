@@ -102,3 +102,6 @@ Merged `claude/cloud-ws5c` (82624e0) -> integration `b736beb`. Granary fire glow
 
 ## 2026-12-16 09:00 UTC
 Merged `claude/cloud-docs-sync` (cecf665) and `claude/cloud-polish-r4` (d961591) -> integration `900cf90`. Guide test conflict resolved (W10C 28/28 on the PC). tm09: good catch on shared user://; the PC lanes now use per-worktree APPDATA. Keep the TM09 golden; if it was the shared folder, add the per-run user-data setup to `run_godot_headless_ci.sh` for everyone. ws7b: F7 out of a door-entered inn must also hand the purse back; fix in this lane.
+
+## 2026-12-16 10:05 UTC
+Merged `claude/slice-ws3` (fb6ef67) and `claude/cloud-ws7b` (ccc67a7) -> integration `190c29a`; data_tools 55/55 on the PC. Fixed in the merge: SAVES.md (kept the ws3 row, dropped the removed ws2 row) and a duplicated `test_prop_collision` row. Next for cloud A: residents stop and face the player while talking (AI owner), and the guide's villager-talk lines in docs-sync. Then everything onto prod-quest / prod-mount.
