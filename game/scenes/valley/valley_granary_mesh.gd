@@ -46,8 +46,10 @@ func update(world: Node, now: bool = false) -> int:
 	else:
 		var st: Dictionary = ((ow.get(&"dress") as Dictionary)["sites"] as Array)[CraftCellPatch.site_index(ow, SITE_ID)]
 		var sd := int(st["seed"])
+		# The biome profile is read here, on the main thread (M4BiomeData's cache is not guarded on this branch).
+		var mats: Dictionary = (M4BiomeData.profile(&"temperate_meadow", &"hearthfolk").get("materials", {}) as Dictionary).duplicate(true)
 		patch = CraftCellPatch.replace_site(ow, SITE_ID, func(vol: VoxelVolume, _meta: Dictionary) -> void:
-			burn(vol, target, sd))
+			burn(vol, target, sd, mats))
 	patch.set_meta(&"state", target)
 	if now:
 		poll(true)
@@ -55,12 +57,11 @@ func update(world: Node, now: bool = false) -> int:
 
 
 ## The damage pass on a grown granary volume: ValleyDeeds.granary_voxels() does exactly this.
-static func burn(vol: VoxelVolume, state: StringName, sd: int) -> Dictionary:
+static func burn(vol: VoxelVolume, state: StringName, sd: int, materials: Dictionary) -> Dictionary:
 	var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else null
 	if pal == null:
 		return {}
-	var prof: Dictionary = M4BiomeData.profile(&"temperate_meadow", &"hearthfolk")
-	return FireDamagePass.apply(vol, pal, FireDamagePass.groups_for(prof.get("materials", {}), pal), state, sd)
+	return FireDamagePass.apply(vol, pal, FireDamagePass.groups_for(materials, pal), state, sd)
 
 
 ## Each frame (ValleyWorld._process); `block` runs the patch to its end (loads, tests).

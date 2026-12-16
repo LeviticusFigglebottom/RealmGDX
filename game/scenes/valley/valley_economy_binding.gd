@@ -137,6 +137,8 @@ func market_state() -> Dictionary:
 			"label": String(r.get("label", gid.capitalize())),
 			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
 			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			# WS5b: the stall's payout itself, so the Market page shows exactly what a sale pays (no 1 cp rounding gap).
+			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
 			"cause": String(r.get("band", "fair")),
