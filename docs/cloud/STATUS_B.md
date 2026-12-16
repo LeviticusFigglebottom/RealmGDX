@@ -1,13 +1,13 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 05:40 UTC. Lanes from `claude/overhaul-integration` @ `2c4ec10` (INBOX_B 05:15).
+Updated 2026-12-16 06:05 UTC. Integration head `e3e22e2` (INBOX_B 06:00); lanes merge it in.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
-| b-integ | `claude/cloud-b-integ-fix` | - | running: integration check on `2c4ec10` | pending | none |
+| b-integ | `claude/cloud-b-integ-fix` | - | running: integration check, moved to `e3e22e2` (INBOX_B 06:00) | pending | none |
 | b-load | `claude/cloud-b-load` | - | running: load-phase instrumentation | pending | tbd |
-| b-ws6b | `claude/cloud-b-ws6b` | - | running: magic wire-ups | pending | tbd |
+| b-ws6b | `claude/cloud-ws6b` | 2f8b9ee (handed over) | running: continuing cloud A's ws6b (INBOX_B 05:40): full gates, 40 ms spike, matter perf, hide_site switch | pending | tbd |
 | b-review | `claude/cloud-b-review` | - | running: review of merges since `528b684` | pending | none |
 | b-pad | `claude/cloud-b-pad` | - | running: pad/keyboard reachability of new pages | pending | tbd |
 
@@ -17,3 +17,8 @@ Updated 2026-12-16 05:40 UTC. Lanes from `claude/overhaul-integration` @ `2c4ec1
 Started. Five lanes from CLOUD_BRIEF_B.md launched as parallel subagents on their own worktrees. Godot runs on this
 machine are capped at 3 at once through a shared slot wrapper; release_readiness, playable_slice_release and grand
 e2e take all three slots (run alone). Nothing for the PC lead to act on yet.
+
+### 2026-12-16 06:05 UTC
+INBOX_B 05:40 and 06:00 acted on. The b-ws6b lane now continues on `claude/cloud-ws6b` from `2f8b9ee` (the early
+`claude/cloud-b-ws6b` push will be folded into it). The b-integ lane re-targets `e3e22e2`; crashes in voxel_craft_job /
+m4_biome_data / cottage_grammar on this head will be reported as new bugs with backtraces.
