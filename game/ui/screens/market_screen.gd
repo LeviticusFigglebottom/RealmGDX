@@ -487,6 +487,9 @@ func _rebuild_goods_rows() -> void:
 			"band_symbol": String(band_info["symbol"]),
 			"band_label": String(band_info["label"]),
 			"cause": cause_txt,
+			# The stall's own payout when the host gives it (the valley: ValleySurfaces.sell_price), so the price
+			# shown is the price paid; otherwise the page's 75% of the slate price.
+			"sell_cp": int(rg.get("sell_cp", 0)),
 		})
 
 	var sel_ok := false
@@ -538,9 +541,7 @@ func _rebuild_sell_entries() -> void:
 		if cnt <= 0:
 			continue
 		var cid: String = String(c.get("id", ck))
-		var buy_p: int = _buy_price_for_good(cid)
-		@warning_ignore("integer_division")
-		var sell_p: int = maxi(1, (buy_p * SELL_RATIO_BP) / 10000)
+		var sell_p: int = _sell_price_for_good(cid)
 		_sell_entries.append({
 			"key": "comm:%s" % String(ck),
 			"stack_key": String(ck),
@@ -590,6 +591,16 @@ func _buy_price_for_good(gid: String) -> int:
 	if not g.is_empty():
 		return maxi(1, int(g.get("price_cp", 10)))
 	return 10
+
+
+## What the stall pays for one `gid`: the host's own sell price when the goods row carries one, else 75% of the
+## slate price (rounded down).
+func _sell_price_for_good(gid: String) -> int:
+	var g := _find_good_row(gid)
+	if int(g.get("sell_cp", 0)) > 0:
+		return int(g["sell_cp"])
+	@warning_ignore("integer_division")
+	return maxi(1, (_buy_price_for_good(gid) * SELL_RATIO_BP) / 10000)
 
 
 func _apply_local_buy(gid: String, qty: int, total_cp: int) -> void:
