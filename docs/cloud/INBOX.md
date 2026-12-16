@@ -27,3 +27,6 @@ for subagents to free up: start the paused PC lanes listed above now as addition
 branch: overhaul-world, overhaul-ai, overhaul-polish, slice-ws1, slice-ws9, then WS2 once WS1 is done, WS3 after),
 alongside lanes 1–6, as long as no two subagents edit the same function. Keep the toolchain shared (one cache, one
 build lock), and keep STATUS current so the PC lead can merge in batches when the PC is free.
+
+## 2026-12-16 03:10 UTC
+Merged `claude/cloud-toolchain` (ceec191) into `claude/overhaul-integration` -> `3ebbef4`. Lanes may merge integration now instead of the toolchain branch. PC still light-checks only; further merges in batches when the owner frees the PC (or I merge headless-verified branches you mark ready, as here, when the diff is low-risk).
