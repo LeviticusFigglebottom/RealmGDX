@@ -139,9 +139,10 @@ const ATTACKS := {
 		r = {fist = Vector3(-4.5, 5.2, 6.0), fwd = Vector3(0.0, 0.0, 1.0), up = Vector3(1.0, 0.0, 0.0)}},
 	&"blade_left_end": {torso = Vector3(0, -35, 0), head = Vector3(0, 25, 0),
 		r = {fist = Vector3(-8.4, 4.6, 3.0), fwd = Vector3(-0.75, -0.10, 0.65), up = Vector3(0.65, 0.0, 0.75)}},
-	&"blade_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(10, 10, 0),
-		# The fist is lifted a little ahead of the shoulder, so the pommel hangs in front of the upper arm.
-		r = {fist = Vector3(-7.2, 10.2, 2.2), fwd = Vector3(-0.30, 0.75, -0.59), up = Vector3(0.0, -0.6, -0.8)}},
+	# Raised beside the head, a voxel further out and back than the cut's own line, the face turned away from
+	# the fist: from the front three-quarter the arm frames the face instead of lying across it (AI round 3).
+	&"blade_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 18, 0),
+		r = {fist = Vector3(-8.2, 10.4, 1.6), fwd = Vector3(-0.3, 0.6, -0.74), up = Vector3(-0.23, -0.8, -0.56)}},
 	&"blade_overhead_mid": {torso = Vector3(0, 10, 0),
 		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)}},
 	&"blade_overhead_end": {torso = Vector3(22, 12, 0), head = Vector3(-15, -10, 0),
