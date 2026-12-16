@@ -4,14 +4,14 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 05:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 06:15 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
 | 0 toolchain | `claude/cloud-toolchain` | ceec191 | **merged** into integration `3ebbef4` (INBOX 03:10) | core 23/23, data_tools 55/55, chronicle goldens 6/6 + long 18/18 | none |
 | 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **merged** into integration `799aa17` (INBOX 04:45) | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
 | 2 ws6-magic | `claude/cloud-ws6-magic` | 6646aad | **ready to merge** (contains integration 799aa17) | test_valley_spell_matter 24/24, test_valley_spell_deed 10/10 (re-verified by the cloud lead), test_valley_fire_crew 5/5; core 29/30 in one pass (release_readiness OOM, passes alone); data_tools 54/55 (FORK_DRIFT stale only, by rule); overhaul_checks exit 0; lints clean | F1 tracers + toast; F2 fire spread +3/+12/+30 s; F3 bucket response; F4 soak-then-shock arc; F5 cast frame time |
-| 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
+| 3 ws7-economy | `claude/cloud-ws7-economy` | 3b066f2 | **ready to merge** (contains integration 799aa17) | test_ws7_economy 54/54; core 27/28 (release_flow_probe fails only when two agents run it at once: shared temp dir; 12/12 alone); crafting 43/43, m4_surfaces 61/61, valley_polish 21/21; overhaul_checks exit 0; data_tools 53/55 before the SAVES.md row (save_audit now passes; FORK_DRIFT stale by rule) | 10 hub tabs on a fresh journey; Market buy -> Inventory; caravan encounter x4; 4 re-hosted props; Continue at the saved spot |
 | 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **merged** into integration `fece980` (INBOX 04:15) | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
 | 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **merged** into integration `92344e6` | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
@@ -21,6 +21,7 @@ Updated 2026-12-16 05:50 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-polish | `claude/overhaul-polish` | 99dbcca | running: WIP review + headless parts | pending | tbd |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
+| ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
 | WS2 | `claude/slice-ws2 (tbd)` | - | queued: after WS1 | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | ceec191 | running (test_rig, test_swing_contact, test_village, probe-dir leak, lens sweep, bow, sparks, NPC kits) | pending | tbd |
@@ -250,3 +251,44 @@ Every running lane was asked to merge integration `799aa17` before its final gat
 - **Left for WS2 / WS7:** `Opening.apply` in the valley (WS2, starting now); the background's coin, kit and skills
   (WS7: the wizard counts crowns, the ledger copper pennies).
 - The lane README is at `docs/visual-audit/slice-ws1/README.md`.
+
+### 2026-12-16 06:15 UTC: `claude/cloud-ws7-economy` ready to merge (`3b066f2`)
+- **What it adds:**
+  - Hub pages bind real per-journey data: Inventory, Crafting, Market, Character, Companions, Council and Crime.
+  - **One purse:** all six coin readings agree.
+  - Market buy and sell go through the command bus.
+  - Skills train from hits.
+  - Bandit drops and ws8 barrow kills roll through LootRoller into the ledger.
+  - The starting arming sword is a real item.
+  - The 3 AI carts are Chronicle caravan Parties you can hail, trade with, escort (30 cp and guild standing) or raid
+    (a seeded skill draw and a 60 cp bounty).
+  - **Q5:** the forge, a campfire, the wayside shrine and the old quarry now host the hidden stations' mechanics.
+  - **Saves** carry position, facing, loadout, ledger, progression, and road, wilderness, station and caravan state.
+    Continue restores the player at the saved spot.
+- **Gates:**
+  - `test_ws7_economy`: 54/54. Purse 120 -> 114 -> 116 -> 144, identical on all six readings; save -> Continue
+    byte-exact; 0 orphans.
+  - `test_living_valley_integrated`: 28/29. The V5 walkability failure is identical on the base.
+- **Merge:**
+  - `living_valley.gd` has 5 one-line hooks (README).
+  - Most of the logic is in `valley_session.gd` and new files.
+  - `docs/SAVES.md` gets one row.
+  - The core-list rows conflict with the WS5 rows (keep both). It is already resolved that way on
+    `claude/cloud-ws5b` (`8e196fa`).
+- **Decision for the lead:** Council banking and the Crime page state are not saved yet; ws5b takes them if cheap.
+- **UI review:** the Market sell price can read 1 cp off the actual payment (display rounding), and the caravan card
+  text needs a look.
+- **Props and art owed:** the sparring ring, guild strongbox, war-council table, hunter's trailhead, herbalist glade,
+  hunter's blind, road patrol rigs, minstrel, raided-cart look and escort marker.
+- **Test infrastructure bug:** `test_release_flow_probe` (merged from ws11) uses a fixed temp folder, so concurrent
+  runs collide. Fix queued on `claude/cloud-integ-fix`.
+
+### 2026-12-16 06:15 UTC: integration check on `92344e6` (INBOX 05:2x)
+- **Core list: 34/35.** The one failure is `test_valley_deeds_live`, exit 134: the known world-grammar worker race,
+  not a WS5 bug.
+  - Log: `ERROR: /root: The caller thread can't call ... propagate_notification()`.
+  - Backtrace: `m4_biome_data.gd:229 profile` <- `voxel_craft_job.gd:139 _cache_read` <- `:52 _grow`, then signal 11.
+  - The evidence went to the valley-crash lane.
+- **Every other suite passed,** including `test_release_readiness`, all WS4/WS5/WS8 suites and the flow probe.
+- **`data_tools_ci`:** still running; logged next.
+- Started **ws5b** on `claude/cloud-ws5b` (integration + ws7).
