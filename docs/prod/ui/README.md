@@ -61,12 +61,28 @@ Who sits where:
 | Load Journey with no saves: a blank window and a dead Load button | An empty-state page: a heading, a line naming the quick-save key from the map, and "Begin a New Journey". |
 | Credits showed repository paths ("(docs/GAPS.md G-42)", "(game/shaders/)") | Repository references in parentheses are dropped from the typeset credits. |
 | Help and onboarding card unreadable over bright signs or sky | `HudLayout.deepen()` adds a deeper fill under the help, the onboarding card and the story card. |
+| 3D barks drawn across the story card and the help (owner view: "Truly, truly... worth a penny" over the story card) | `HudLayout.covers_card()`: a bark whose screen box crosses a visible deepened card (help, onboarding, story) stands back to nothing in 0.2 s while it does; its words stay in the caption log. test_hud_layout L8. |
 | WS3 S09 talk panel (integration 190c29a) placed itself with its own maths, over the help and the onboarding card | `HudLayout.DIALOGUE`: a modal region, centred, up to 1100 x 360 du, its bottom 12 du above the spell slot. Vitals, weapons, spell bar, compass and subtitles stay beside it; in the valley the prompt, feedback line, crosshair, lock marker and help stand aside (`ValleyHUD.set_dialogue_open`). test_hud_layout L7 checks it at 6 canvases. |
 | P3 request: stamina refused | `ValleyHUD.refuse_stamina()` flashes the stamina groove on the hero's `winded` noise. |
 
 ## Evidence
 
-FRAMES_PLACEHOLDER
+Real-game frames from `game/tools/visual_audit/prod_ui_frames.gd` (windowed, Vulkan, AMD RX 9070 XT), reduced to
+256 colours. `before/` is the branch base; `after/` is this branch.
+
+- **Owner view** (the inn at dusk, onboarding card open, F1 help open): `after/inn_01_owner_view_help_card_{2000x840,
+  1920x1080,2560x1080,1600x900}.png`; before: `before/` of the same name.
+- **Inn:** pause arch `after/inn_04_pause_2000x840.png`; station prompts in player words
+  `after/inn_03_prompt_taproom_hearth_2000x840.png`, `after/inn_03_prompt_inn_bounty_post_1920x1080.png`.
+- **Valley:** HUD `after/valley_01_hud_2000x840.png`, F1 help `after/valley_02_help_open_2000x840.png`, the S09 talk
+  panel in its region `after/valley_06_talk_{2000x840,1600x900}.png`, pause `after/valley_03_pause_2000x840.png`,
+  settings `after/valley_04_settings_display_2000x840.png`, hub map `after/valley_05_hub_map_2000x840.png`.
+- **Title:** `after/title_01_title_2000x840.png`, load empty state `after/title_02_load_2000x840.png`, credits
+  `after/title_04_credits_2000x840.png`.
+
+The full set (124 frames: title, valley and inn screens at all four sizes, settings tabs, all hub pages, the New
+Journey first page) was looked at frame by frame. The layout audit printed `overlaps=0` for all 32 HUD frames, and
+`visible_conflicts=[]` for the talk panel at all four sizes.
 
 ## Gates
 
@@ -75,7 +91,7 @@ FRAMES_PLACEHOLDER
 | `tools/ci/run_godot_headless_ci.ps1 -Profile core` | 78/78 PASS (2282 s, before the 190c29a merge) |
 | `tools/ci/data_tools_ci.sh` | 55/55 (after the 190c29a merge) |
 | `tools/ci/overhaul_checks_ci.sh` | rc 0 |
-| `ui/tests/test_hud_layout.gd` (L1-L7, 6 canvases) | 63/63 |
+| `ui/tests/test_hud_layout.gd` (L1-L8, 6 canvases) | 64/64 |
 | test_wave8_inn_activities 36/36, test_wave10_inn_tales 38/38, test_inn_purse 10/10 | PASS |
 | test_m2_ux_and_knobs, test_ui_reskin, test_valley_polish, test_followups, test_opening_g32_scene_gate | rc 0 |
 | test_ws3_dialogue_s09, test_ws3_talk, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live | rc 0 |
