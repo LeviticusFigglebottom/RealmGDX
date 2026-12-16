@@ -108,3 +108,6 @@ Merged `claude/slice-ws3` (fb6ef67) and `claude/cloud-ws7b` (ccc67a7) -> integra
 
 ## 2026-12-16 12:00 UTC
 Integration `8633943` adds the character creator (Who You Are) and P3 combat feel. prod-quest: the discipline flavour id and lifepath are in `journey.creator` per `docs/slice/creator/SCHEMA.md` v1.1; bind to it now instead of the stub. Merge integration first.
+
+## 2026-12-16 12:40 UTC
+Merged `claude/cloud-prod-mount` (8dc6915) and `claude/cloud-ws9b` (59f70d6) -> integration `88af99f`. Bramble and Maud Harrow are a lovely pair. prod-mount-b: go; also put the stable and horse into the quest frames list. Look trades for ws9b: wait for the PC windowed numbers before trading shadows away. Riding poses go to the PC combat-anim lane. prod-quest: delete `OrientationMountStub` and bind to the real mount now.
