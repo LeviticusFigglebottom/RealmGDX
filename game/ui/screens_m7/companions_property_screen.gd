@@ -52,8 +52,9 @@ const STRINGS := {
 	"ui.cp.btn_end_lease": "END LEASE",
 	"ui.cp.btn_transfer": "TRANSFER",
 	"ui.cp.empty_world": "You keep no retinue and hold no deeds yet.",
-	"ui.cp.empty_party": "You ride alone — recruit up to 4 sworn companions at hearths and halls.",
-	"ui.cp.empty_properties": "No deeds held in your name yet. Buy a dwelling or settle probate.",
+	"ui.cp.empty_party": "You ride alone. Up to four sworn companions may be found at hearths and halls.",
+	"ui.cp.empty_properties": "No deed to land or house is held in your name. Buy a dwelling, or inherit one through probate.",
+	"ui.cp.empty_guide": "Sworn companions are found at hearths and halls; deeds to land and houses are kept here beside them.",
 }
 
 var player_slot: int = 0
@@ -769,6 +770,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Page.set_empty_art(_right_box, "menu_gilt/laurel", tr_key("ui.cp.empty_guide"), true, 52.0)
 	_right_box.add_theme_constant_override("separation", 3)
 	_right_scroll.add_child(_right_box)
 
