@@ -1,7 +1,7 @@
 # WS7b: one journey purse through the Flagon's door, the background's coin and kit, inn deeds in Belorgard
 
 Lane `ws7b` (started as "inn-purse"), branch `claude/cloud-ws7b`. Base: slice-ws2 `2debd9b` + integration `de00776`
-(`9c40f32`), then integration `d654cf3` (`662bc62`) and `f82d09c` (`169d41b`) merged in. This is the WS7 extension that WS2's README left open,
+(`9c40f32`), then integration `d654cf3` (`662bc62`), `f82d09c` (`169d41b`), `b736beb` (ws5c, `cbe2b57`) and `900cf90` (`feeddcb`) merged in. This is the WS7 extension that WS2's README left open,
 plus the PC lead's added scope (inn deeds reach the valley's people).
 
 ## What was built
@@ -56,7 +56,7 @@ plus the PC lead's added scope (inn deeds reach the valley's people).
 - Person wealth keeps fractions of a crown (117 cp = 11.7 crowns). Deltas come back to pennies by rounding to the nearest penny; every inn coin move is in whole crowns, so the result is exact.
 - The deeds ride in the `journey_purse` dict (`deeds` key) so the launcher needs one pass-through key, not two.
 - The valley's copy of an inn theft has no victim when the inn victim does not live in Belorgard. It is still a crime (`Judge.is_crime`), so witnesses, rumours and the warrant work.
-- F7 from a door-entered inn (instead of walking out) does not hand the purse back. The door is the way out of an interior, and F7 is fast travel, which is left as it was (known limit).
+- F7 (realm travel) out of a door-entered inn hands the purse, satchel and deeds back like the door: `RealmLauncher._carry_interior_purse` holds them until the next valley arrival, even after more hops (PC lead decision).
 
 ## Edits to shared files (function + why)
 
@@ -64,6 +64,8 @@ plus the PC lead's added scope (inn deeds reach the valley's people).
   - `travel_to_realm`: `"journey_purse"` added to the pass-through key list (one token).
   - `leave_interior` (WS2's function): +5 lines that pull `active_world.journey_purse_out()` into the opts, the same
     pattern as `interior_elapsed_min`.
+  - `travel_to_realm`: +1 line after `_apply_journey_to_travel_cfg`, which calls the new `_carry_interior_purse` (F7
+    out of a door-entered interior); new var `_pending_interior_purse`, which `_begin_journey` clears.
 - `game/scenes/valley/valley_session.gd`, `boot`: +1 line after `journey["opening"] = ...`:
   `journey["background_start"] = JourneyPurse.apply_background_start(self, lead_slot, bg_in)`. ws5c, ws8b and b-ws6b
   edit other functions of this file (`_register_session_subsystems`, `ensure_hub_models`, `load_valley`,
@@ -71,7 +73,8 @@ plus the PC lead's added scope (inn deeds reach the valley's people).
 - `game/scenes/valley/flagon_door.gd` (WS2's file):
   - var `last_purse_return`;
   - `enter`: the `journey_purse` opt;
-  - `after_world_ready`: +4 lines (`apply_return`, then `InnDeedsBridge.apply_to_valley`).
+  - `after_world_ready`: +4 lines (`apply_return`, then `InnDeedsBridge.apply_to_valley`). They run whenever the
+    valley's config carries `journey_purse`, whether the player left by the door or by F7.
 - `game/scenes/inn/inn_evening.gd`:
   - var `interior_purse`;
   - `apply_session_config`: the `journey_purse` key on door entries;
@@ -88,12 +91,12 @@ plus the PC lead's added scope (inn deeds reach the valley's people).
 
 ## Gates (Linux headless, Godot 4.8-beta5, cloud toolchain)
 
-`godot --headless --path game --script res://tests/inn_purse/test_inn_purse.gd` gives **9/9 PASS**. The journey is
+`godot --headless --path game --script res://tests/inn_purse/test_inn_purse.gd` gives **10/10 PASS** on the final head (with `XDG_DATA_HOME` set to a folder in the worktree). The journey is
 New Journey, old_empire, seed 11, the first settlement, `market_craft` background (70 crowns):
 
 | # | Result |
 |---|---|
-| IP01 | First frame: purse 700 cp (70 crowns × 10) on authority, ledger, deeds, Market, Inventory and Companions; kit `merchant_s_balance, short_dirk, oilcloth_pack, sample_of_grain` x1 each |
+| IP01 | First frame: purse 700 cp (70 crowns × 10) on authority, ledger, deeds, Market, Inventory and Companions; Belorgard's Person wealth is 700 too (WS5c's `adopt_purse` takes the OPENING's coin write as setup, so the coin goes in once); kit `merchant_s_balance, short_dirk, oilcloth_pack, sample_of_grain` x1 each |
 | IP02 | Valley 117 cp on all six readings |
 | IP03 | Inside on entry: 117 on authority, ledger, Person (11.70 crowns), hearth, peddler, Inventory and Market; the background kit is in the inn's satchel |
 | IP04 | An ale X=3 and a flint kit Y=4 give 110 on all seven readings; `peddler_flint_tinder_kit` x1 in the satchel |
@@ -101,6 +104,7 @@ New Journey, old_empire, seed 11, the first settlement, `market_craft` backgroun
 | IP06 | Quicksave at 160, a stew takes it to 154, quickload brings back 160 and the flint kit |
 | IP07 | Outside: 117 − 3 − 4 + 50 = 160 on all six valley readings; flint kit and background kit in the valley ledger |
 | IP09 | Control trip through the door with no deed: 0 second-hand holders, no warrant a day later. The theft goes to Belorgard as a Deed (Tobble is unmatched, 3 matched witnesses). A day later 12 residents hold it; Mastersmith Orin Forge (hops 1, from Marta Quillfeather): "This very morning Marta came running to tell me you stole from some poor soul…"; the warrant is held by Sergeant Garren Pike |
+| IP10 | Door in, a second flint kit (4), then F7 out: inn purse 156 = valley 156 on all six readings and on Belorgard's Person; `peddler_flint_tinder_kit` x2 in the valley ledger |
 | IP08 | F7 into the inn: not an interior, no InnJourneyPurse, ledger 45, Person 18 crowns (sellsword preset), as before |
 
 Other gates, run on `169d41b` (this lane plus integration `f82d09c`) after the toolchain script was run again:
@@ -113,6 +117,11 @@ Other gates, run on `169d41b` (this lane plus integration `f82d09c`) after the t
 | Data tools | `bash tools/ci/data_tools_ci.sh` | **51/55**. `fork_drift doc check` fails because FORK_DRIFT.md is stale (3 new scripts): expected, not committed. `save_audit tests`, `save_audit mapping` (a stale row for `ws2_flagon_frames.gd`) and `release_pkg tests` (the exe smoke expects `input=122/122`) also fail on the unmodified base `f82d09c` (52/55 there, with the same three failures), so they are pre-existing |
 | Overhaul checks | `bash tools/ci/overhaul_checks_ci.sh` | exit 0, pytest 67/67. `rig_scale` PASS, `road_vignettes` PASS (0/6), 4 NEEDS_PC |
 | Static lints | `input_lint.py --strict-raw`, `raw_rng_lint.py check` | 0 raw-key matches; 0 errors (`lint_player_singleton` passes in the core list) |
+
+Final head, after the ws5c, polish-r4 and docs-sync merges and the F7 fix. Each test was run alone with
+`XDG_DATA_HOME` set to a folder in the worktree: `test_inn_purse` **10/10**, `test_ws5c_one_purse` **22/22**,
+`test_ws7_economy` **54/54**, `test_flagon_door` **12/12**, `test_journey_continuity` **18/18**. `test_inn_purse` was
+OOM-killed (137) once while other agents loaded the box, and its retry passed.
 
 PC lead note: the shared user-data folder for `test_flagon_door`, `test_journey_continuity` and
 `test_release_flow_probe` makes concurrent runs collide on Linux. Setting `XDG_DATA_HOME` per lane isolates them.
@@ -137,7 +146,8 @@ background), at 1920x1080, High preset:
 
 ## Merge notes
 
-- `claude/cloud-ws7b` contains integration `f82d09c`. The core list conflicted twice; both times every integration row was kept and `test_inn_purse` was added last.
+- `claude/cloud-ws7b` contains integration `900cf90`.
+- WS5c's one purse and this lane agree on units. Belorgard's Person wealth counts copper pennies (WS5c); the inn's people count crowns (1 crown = 10 cp). The background coin goes into the purse once (`apply_background_start` at boot), and ValleyOpening's `adopt_purse` then mirrors it into Belorgard's Person without a delta. Inn deeds go to Belorgard with no coin. The core list conflicted twice; both times every integration row was kept and `test_inn_purse` was added last.
 - `docs/FORK_DRIFT.md` is not committed. New scanned scripts: `journey_purse.gd`, `inn_deeds_bridge.gd`,
   `inn_journey_purse.gd`.
 - slice-ws3 (valley talk): its branch had no diff against this base when it was checked. This lane does not touch
