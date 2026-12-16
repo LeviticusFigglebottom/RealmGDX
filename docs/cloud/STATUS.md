@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 14:25 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 14:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -22,6 +22,8 @@ Updated 2026-12-16 14:25 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws9 | `claude/slice-ws9` | 1271294 | **merged** into integration `5091478` | core 60/60 incl. test_ws9_prop_baker 18 + census hamlet/inn/dungeon/valley; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0; 3 dungeon tests fail identically on base (amb_fx headless) | perf_probe per scene + run_checks --strict --require-probes; route_perf scenes_only; valley square with/without waypost; shots 07, 08, x77 hamlet/inn/dungeon look-unchanged; test_wave9_realm_travel to completion |
 | docs-sync | `claude/cloud-docs-sync` | 5091478 | running: HOW_TO_PLAY to merged code, action counts, stale camera/feel/gear READMEs, slice gates S1-S14 status | pending | none |
 | ws8c | `claude/cloud-ws8c` | 91ffe98 | running: lurking-spider lock marker, save lair fire + awareness, reset barrow on loading a pre-ws8b save | pending | tbd |
+| prod-quest | `claude/cloud-prod-quest` | f82d09c | running: orientation questline (dusk arrival -> Marta -> rest -> market/board errand -> Ser Aldric's yard -> road fight -> stable and horse -> ride to the barrow), skip, save, discipline flavour | pending | tbd |
+| prod-mount | `claude/cloud-prod-mount` | f82d09c | running: voxel horse, gaits + stamina, riding camera, stable + stablemaster, calling, saved with the journey | pending | tbd |
 | ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
@@ -685,3 +687,15 @@ records the Windows result in `RELEASE_BUILD.md` §5.
   passed afterwards.
 - **Merge note:** the fire glow over the granary ash stays while `granary_burned` is true. Fading it after a night is
   a lead call.
+
+### 2026-12-16 14:50 UTC: production phase (INBOX 08:10, PRODUCTION_PLAN.md)
+Started both cloud-A lanes from integration `f82d09c`:
+- **prod-quest** on `claude/cloud-prod-quest`: the orientation questline. It uses the existing quest systems (no
+  parallel engine) and is saved and skippable. Discipline flavour comes from `docs/slice/creator/SCHEMA.md` on
+  `claude/prod-creator`, stubbed until that lands. Dialogue is written as data for the WS3 panel. The step card reads
+  the questline; HUD layout is prod-ui's.
+- **prod-mount** on `claude/cloud-prod-mount`: the horse, gaits, stamina, riding camera, the Belorgard stable and
+  stablemaster, calling, saves, and NPC and wildlife reactions. For this release it is "dismount to fight".
+- The two lanes agree hooks through `docs/slice/prod-quest/MOUNT_HOOKS.md` and `docs/slice/prod-mount/QUEST_HOOKS.md`.
+Running lanes finish first, as the INBOX says: WS3, ws7b, ws9b, polish-r4, docs-sync and ws8c (ws5c is done). Freed
+capacity goes to these two lanes and to the orientation writing.
