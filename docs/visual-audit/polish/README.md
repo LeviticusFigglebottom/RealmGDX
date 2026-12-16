@@ -10,6 +10,116 @@ Sources: `game/tools/visual_audit/capture_contact_sheet.gd -- only=01,02,03,06,1
 `game/tools/visual_audit/ui_owed_shots.gd` (the `walk_*` images; new), `game/tools/visual_audit/fp_combat_frames.gd`
 (the `fp_combat_*` images; new), `game/scenes/menu/tools/capture_title_screens.gd` (title draw calls).
 
+## Round three, cloud finish (2026-12-16; merged integration `799aa17`)
+
+The PC lead handed the headless half of round three to a cloud lane (Linux, Godot 4.8-beta5 headless, a 4-core
+machine shared with six other agents). Nothing below was rendered; frames are listed under "Owed to the PC".
+
+### Review of the paused work (commits `c6216f5`..`99dbcca`)
+
+The WIP commit itself held only this README and the r3 images; the code was in the five commits before it. Kept
+as built: the telegraph marker, quick sparks, banner yielding in a fight, the overhead wind-up, the pad labels,
+the G29/G30 test changes. Found and fixed:
+
+1. **Hub crest over real data.** `HubPage.empty_state` showed the page's art and guidance on the *first empty
+   line* of a pane, so a Character overview with perks but no faction would have put the crest and "Fight live
+   foes..." between the perks and the honours. Once ws7 binds real ledgers that is the common case. Now the art
+   and guidance show only while the pane is bare (section headings, rules and empty lines only:
+   `HubPage.pane_is_bare`), and the pane is looked at again once the page has finished filling (deferred
+   re-settle), so a crest put up for a heading-plus-empty-line goes when a real line follows.
+   `set_empty_art` had been inserted between `page_ground`'s doc comment and `page_ground`; moved.
+2. **Empty lines in player words.** Bullet glyphs and form-speak gone from the four pages: e.g. "● Roads & gates
+   open — no active embargoes or sieges." is now "The roads and gates stand open; no town lies under siege or
+   embargo."; "✓ Clean writ — ..." is "Your writ is clean: no bounty stands against you in any jurisdiction.";
+   the Crime docket's "Past Trials Settled: 0" is "No trial of yours has yet been settled." (the count stays
+   when there are past trials). The bounty and disguise tabs' empty lists are designed empty states.
+   `game/ui/strings/en_ui.json` `empty.*` kept in step.
+3. **The bandit wind-up across the face was the backhand, not the overhead.** A headless survey of every
+   wind-up a valley bandit plays (`valley_combat_encounters._attack_spec`: "strike" alternates right and left,
+   "combo_second" is the left backhand, "overhead_chop" is the overhead) found the overhead clean both before
+   and after the WIP change, and `blade_left_wind` laying the forearm across the lower face from the front and
+   both front three-quarters (held pose and 45 of 50 blend frames). Its fist is lowered 6.0 -> 4.2 voxels
+   (cocked under the chin): 0 views and 0 blend frames now. Gated gear clearance is unchanged (right and
+   overhead scenarios); a one-off probe of the left swing per kit shows no pair newly past 1 voxel (the
+   gripping forearm 0.63 -> 0.78, kite shield on the hand 0.11 -> 0.18).
+   Also found, not changed (not a bandit pose; the heavy family): `heavy_overhead_wind` crosses the face from
+   the fighter's left three-quarter; `heavy_left_wind` holds the fists before the face. For the AI/feel track.
+4. **SR-07 / SR-36** (`tests/slice_release/test_playable_slice_release.gd`). SR-07 asked for the retired pause
+   menu (a 2-column `PauseActionGrid`, an "850+" Codex button, an "O Codex · T Almanac · Esc Pause" footer).
+   The UI overhaul built spec S05 (one gilt column; the codex is reached from the journal, S17) and the detox
+   test now forbids "850+ Entries" on the pause menu. SR-07 now checks S05: one column and no grid, all six
+   canonical actions by name in order (Resume first and primary), the place and date over them, and a foot
+   line that names the bound pause key. SR-08..10 (fit at 900/720/720 x1.5) unchanged. SR-36 failed only
+   because `_failed != 0`; its digest key `pause_grid_columns` became `pause_column_actions` (no golden value
+   is compared).
+5. **G29/G30** (already changed in the WIP; reviewed): G29 runs with `show_legacy_kiosk_props: true`, as the
+   wave 7-9 station tests do since `77ace92`. This is a configuration of the launch, not a weaker assertion,
+   but it means **in the default game the waystones cannot be used**: the lead must decide whether waystones
+   come back into the world (world track, `living_valley.action_context_interact`). G30 forces the ambient
+   season card on for its checks and tests "clear of the vitals cluster" in place of the old `x > 500` slot.
+6. **`OVERHAUL_PROBE_DIR` leak** (WS10): `tools/overhaul_checks/tests/test_run_checks.py` unsets it with an
+   autouse fixture; with it exported the suite was 64/65, now 65/65.
+
+### New headless gates (all three in the core list, `run_godot_headless_ci.ps1`)
+
+- `ui/tests/test_hub_empty_states.gd` (36): the four pages unbound at 1920x1080 in the hub: art with a texture,
+  guidance >= 40 characters, player words (no glyphs, no "slot"/"bound"/"null"/underscores), contrast of the
+  guidance and the line on the pane's real ground (nine-slice ground sampled): Character 7.12, Companions 5.87,
+  Council 7.59, Crime 7.59 : 1; guidance at the 14 du floor; art inside the detail pane; one crest per pane. Then
+  the rule on built panes (no crest under a real line; crest goes when a real line follows) and a Character page
+  with a proven blade: 4 tabs hold data, 0 crests over data.
+- `rig/tests/test_windup_pose_face.gd` (28): blade overhead, right and left wind-ups, villager body and the
+  soldier kit, 22 cameras (11 yaws x standing eye and third-person boom, those that see the face): no point of
+  the forearm or fist meshes projects inside the face and in front of it, held or on any blend frame; the
+  overhead fist is over the shoulder and beside the head. With the old backhand it fails (held: 6 views; blend:
+  45/50 frames).
+- `combat/vfx/tests/test_combat_feedback_vfx.gd` (+3, 27): the telegraph is not a disc from 0, 45 and 90 degrees:
+  every arc segment on a band at the arc's radius (+-0.75 voxel), open below by 187 degrees centred straight
+  down, the middle (inside 0.6 r) 5 % filled (the chevron), and every part flat to the lens (+-0.5 voxel).
+
+### Gates (cloud, after merging `799aa17`)
+
+| Gate | Result |
+|---|---|
+| `test_hub_empty_states.gd` | PASS 36/36 |
+| `test_windup_pose_face.gd` | PASS 28/28 |
+| `test_combat_feedback_vfx.gd` | PASS 27/27 |
+| `test_hub_window_rule.gd` | PASS 32/32 |
+| `ui/screens_m7/tests/test_m7_screens.gd` | PASS 28/28 |
+| `rig/tests/test_swing_contact.gd` | 6 failed, the same 6 as before this track (heavy right/overhead contact and negative controls); no blade-left check fails |
+| Gear clearance, gated scenarios, 4 kits | PASS: deepest bare 0.9, soldier 0.9, knight 1.0, traveller 0.9 |
+| `bash tools/ci/overhaul_checks_ci.sh` | exit 0; 65/65 tool tests (also 65/65 with `OVERHAUL_PROBE_DIR` set, gear_clearance PASS); `ui_layout` static 0/0/0 over 59 files, runtime part NEEDS_PC |
+| `bash tools/ci/data_tools_ci.sh` | 54/55; the one failure is `fork_drift doc check`, expected (the lead regenerates FORK_DRIFT.md at merge) |
+| `input_lint.py --strict-raw` | 0 raw-key matches |
+| `test_playable_slice_release.gd` | SR-01..SR-31 PASS, 0 FAIL (SR-07..SR-10 pass on the new contract); the run never reached SR-32..36: OOM-killed at 2.5-3.2 GB RSS on all 4 attempts (shared 16 GB, no swap, 6-8 other Godot processes). Owed in full on the PC |
+| `test_grand_full_game_e2e.gd` | 43/44, orphan delta 0. G24, G29, G30 PASS. G35 FAIL: it pins 122 input actions and integration `799aa17` (ws4 Chronicle Book and Worldline keys) has 124 in `data/input/actions.json`; not this lane's change, for the ws4 owner or the lead |
+
+### Collisions and merge notes
+
+- `living_valley._tick_combat_feedback` is edited here (WIP: `set_telegraph` gets the body; colour-vision mode
+  line) and by ws8-dungeon (its first line, `_melee_foes()`); disjoint hunks, `799aa17` merged cleanly.
+- `valley_hud.gd`: `_sync_ambient_visibility` and `tick_hud_effects` (banner yields in combat); ws4's hunks are
+  other functions; merged cleanly.
+- Character/Companions/Council/Crime screens: only `STRINGS`, one `set_empty_art` line in `_ensure_ui` and the
+  Crime render functions' empty branches. ws7 had pushed nothing to these files when checked; its data binding
+  should not touch these lines. The empty states are the fallback: the crest and guidance step aside on any pane
+  that holds data.
+- `run_godot_headless_ci.ps1`: three rows added after `test_hub_window_rule`.
+- No change to FORK_DRIFT.md (taken from integration at the merge, per the lead).
+
+### Owed to the PC
+
+- **Shots 04-06 and 11** (contact sheet: `capture_contact_sheet.gd -- only=04,05,06,11`), by eye.
+- **Hub pages, new journey** (1920x1080, `ui_owed_shots.gd` hub walk): Character, Companions, Council, Crime;
+  expect the page's art over the flourish, the empty line, and the guidance line under it; and one page with a
+  bound ledger (e.g. Character after a fight) showing no crest.
+- **Bandit backhand**: `rig_capture.gd -- poses` with a `blade_left_windup` setup (`windup = [&"blade", &"left"]`)
+  from the front three-quarter: the forearm under the chin, the face clear. And a bandit camp fight
+  (`ai/tools/capture_ai.gd only=combat`) at a strike/combo_second wind-up.
+- The earlier round-three owed list stands (20 clean first-person frames with the new marker; `ui_layout` probe
+  at four sizes after the empty-state change; overhead pose re-shoot; strike frame with the upright glint; a
+  colour-vision-mode frame).
+
 ## Round three (integration `528b684`)
 
 Partway through, the owner took the PC: from then on no windowed Godot (the lead holds the render lock).
