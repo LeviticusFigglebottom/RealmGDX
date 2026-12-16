@@ -1905,7 +1905,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_meta_lbl = Label.new()
 	_feed_meta_lbl.name = "HearthOutcomeMeta"
-	_feed_meta_lbl.text = "Hearthfolk UiSkin · DeterministicRng · SoundBank & NoticeFeed Live"
+	_feed_meta_lbl.text = ""
 	_feed_meta_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_meta_lbl.add_theme_color_override(&"font_color", Color("#c7d8a8"))
 	_feed_meta_lbl.rotation = 0.0
@@ -2103,15 +2103,14 @@ func _refresh_modal() -> void:
 
 	var last_b := String((st["last_badge"] as Dictionary).get(_active_station_id, ""))
 	var last_d := String((st["last_detail"] as Dictionary).get(_active_station_id, ""))
-	var last_c := String((st["last_cue"] as Dictionary).get(_active_station_id, ""))
 	if last_b != "":
 		_feed_badge_lbl.text = last_b
 		_feed_detail_lbl.text = last_d
-		_feed_meta_lbl.text = "SFX: %s · Purse: %d coppers · Slot %d Isolated" % [last_c, int(st["silver"]), _active_slot_id]
+		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
 	else:
-		_feed_badge_lbl.text = "STATION READY · SLOT %d" % _active_slot_id
+		_feed_badge_lbl.text = "Ready when you are"
 		_feed_detail_lbl.text = String(spec["motto"])
-		_feed_meta_lbl.text = "Hearthfolk UiSkin · DeterministicRng · Purse: %d coppers" % int(st["silver"])
+		_feed_meta_lbl.text = "Purse: %d coppers" % int(st["silver"])
 
 	_apply_modal_layout()
 
