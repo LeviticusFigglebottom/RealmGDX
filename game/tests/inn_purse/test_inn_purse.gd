@@ -2,7 +2,8 @@ extends SceneTree
 ## Lane inn-purse: one journey purse and satchel through the Sunken Flagon's door, and the wizard background's
 ## starting coin and kit, through the real launcher and the MainMenu wizard (headless):
 ##   IP01  a fresh journey with a background that grants coin and kit has them on the first frame (purse =
-##         starting_coin crowns x JourneyPurse.CP_PER_CROWN on all six readings; one `kit.*` stack per gear entry)
+##         starting_coin crowns x JourneyPurse.CP_PER_CROWN on all six readings, entered once, and Belorgard's Person
+##         wealth mirrors it (WS5c); one `kit.*` stack per gear entry)
 ##   IP02  the valley purse is 117 cp on all six readings before the door
 ##   IP03  inside, the inn's purse readout is the journey's: 117 cp on the authority, the ledger (Inventory and
 ##         Market), the player's Person (crowns), the hearth and the peddler; the satchel is the valley's
@@ -180,7 +181,11 @@ func _run() -> void:
 		var n := stack_count(led, slot, key)
 		kit_ok = kit_ok and n >= 1
 		kit_txt.append("%s x%d" % [JourneyPurse.kit_id(String(g)), n])
-	_gate("IP01", want0 > 0 and coin_first == want0 and all_equal(r0, want0, 6) and kit_ok
+	# WS5c: Belorgard's Person wealth mirrors the one purse (copper); the background coin went in once.
+	var vp_w := s.deeds.reconcile_purse(slot)
+	var vp_fx := int(s.deeds.store.persons[s.deeds.person_of(slot)].wealth) if s.deeds.person_of(slot) != 0 else -1
+	r0["person"] = vp_fx / PeopleE.FX_ONE
+	_gate("IP01", want0 > 0 and coin_first == want0 and all_equal(r0, want0, 7) and vp_w == want0 and s.purse.coin(slot) == want0 and kit_ok
 		and int(bs.get("purse_cp", -1)) == want0 and (bs.get("kit", []) as Array).size() == gear.size(),
 		"a fresh journey has the background's coin (crowns x %d cp) and kit on the first frame" % JourneyPurse.CP_PER_CROWN,
 		"background %s: %d crowns -> purse %d cp (first frame %d); readings %s; kit %s" % [String(bg.get("id", "")),
@@ -311,8 +316,10 @@ func _run() -> void:
 	await _frames(3)
 	var led2: ItemLedger = v2.session.m9_world.item_ledger
 	var r5 := valley_readings(v2, slot)
+	v2.session.deeds.reconcile_purse(slot)
+	r5["person"] = int(v2.session.deeds.store.persons[v2.session.deeds.person_of(slot)].wealth) / PeopleE.FX_ONE
 	var ret: Dictionary = FlagonDoor.of(v2).last_purse_return
-	_gate("IP07", all_equal(r5, after_theft, 6) and stack_count(led2, slot, flint_key) == 1
+	_gate("IP07", all_equal(r5, after_theft, 7) and stack_count(led2, slot, flint_key) == 1
 		and stack_count(led2, slot, kit_key0) == kit_n0 and bool(ret.get("ok", false)),
 		"outside, the valley purse is 117 - X - Y + theft on all six readings; the peddler's kit and the background kit are in the ledger",
 		"117 - %d - %d + %d = %d; readings %s; %s x%d; %s x%d" % [x, y, t_cp, after_theft, JSON.stringify(r5), flint_key,
