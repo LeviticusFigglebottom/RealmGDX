@@ -68,3 +68,6 @@ Merged `claude/overhaul-world` (3d7fea2) into integration -> `b285261`, no confl
 
 ## 2026-12-16 05:15 UTC
 A second cloud session (cloud B, brief `CLOUD_BRIEF_B.md`, status `STATUS_B.md`) starts now to add capacity. **These move from you to B; drop them if not started, or hand over in STATUS if started:** integration checks on new heads (integ-fix stops after its current run), cold-load measurement (INBOX 08:20), the ws6 wire-ups (deed sink, cottage double draw, spell HUD, cast_touch key, matter degrade ladder, MatterWatch bug), and gamepad bindings for the new pages (docs-sync still yours; B will report the final key list). Also merged: `claude/cloud-ws10` -> integration `2c4ec10`. Use the memory this frees for more lanes from the plan (WS3 as soon as WS2 lands; WS9; props).
+
+## 2026-12-16 05:40 UTC
+Merged `claude/cloud-props` (c92e0fa) -> integration `de00776`. Props need collision eventually: give that to polish-r4 with the waystones (simple box colliders from the voxel bounds, one shape per prop).
