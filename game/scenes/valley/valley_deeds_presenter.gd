@@ -1,0 +1,317 @@
+class_name ValleyDeedsPresenter
+extends Node
+## The valley's deed and quest surfaces for one player slot (WS5; docs/slice/ws5-deeds/README.md). Scene glue only:
+## the logic is ValleyDeeds and ValleyQuestBoard on the session.
+##   - `try_interact(pos)` (one line in LivingValley.action_context_interact): the tithe granary (set it alight, give
+##     grain), Belorgard's notice board (posted work with its clock, accept, proclamations), a market stall (browse, or
+##     lift something while the keeper looks away). Each is a question on the shared interaction card.
+##   - `on_combat_hit(hit)` (one line in LivingValley._on_combat_hit): a crag bandit falling is a Kill deed; the
+##     captain's is the M4 deed.
+##   - `tick(dt)` : crime barks from the witnesses, the watch coming for a wanted player (the arrest card), and new
+##     proclamations announced as they are posted.
+## Witnesses are the drawn residents (ValleyResidents agents) by facing cone, hearing and a physics ray.
+
+signal deed_done(rec: Dictionary)
+
+const People := preload("res://people/valley_people.gd")
+
+const GRANARY_REACH_M := 6.5
+const BOARD_REACH_M := 3.0
+const STALL_REACH_M := 2.6
+const GUARD_REACH_M := 3.0
+
+var player_slot := 0
+var valley: Node = null                  # LivingValley (session, hud, ai_director, world, player_actor)
+var _card: InteractionCardPresenter = null
+var _card_kind := ""                     # granary | board | stall | arrest
+var _card_ctx: Dictionary = {}
+var _tick_acc := 0.0
+var _announced_arrest := 0
+var _proclaimed_seen := 0
+var _last_proclaim_head := ""
+
+
+func bind(p_valley: Node, slot: int = 0) -> void:
+	valley = p_valley
+	player_slot = slot
+
+
+func _session() -> Object:
+	return valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+
+
+func _deeds() -> Object:
+	var s := _session()
+	return s.get(&"deeds") if s != null else null
+
+
+func _board() -> Object:
+	var s := _session()
+	return s.get(&"quest_board") if s != null else null
+
+
+func _player_pos() -> Vector3:
+	var a: Variant = valley.get(&"player_actor") if valley != null else null
+	return (a as Node3D).global_position if a is Node3D and is_instance_valid(a) else Vector3.INF
+
+
+func _residents() -> Object:
+	var d: Variant = valley.get(&"ai_director") if valley != null else null
+	if d == null or not is_instance_valid(d):
+		return null
+	return d.get(&"residents")
+
+
+func observers() -> Array:
+	var dl := _deeds()
+	if dl == null:
+		return []
+	return People.observers_from_residents(dl.ensure(), _residents())
+
+
+func _los(from: Vector3, to: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var w := get_viewport().find_world_3d() if get_viewport() != null else null
+	if w == null:
+		return true
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := w.direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit.position as Vector3).distance_to(to) < 0.4
+
+
+func _toast(text: String) -> void:
+	var hud: Variant = valley.get(&"hud") if valley != null else null
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"show_toast"):
+		hud.call(&"show_toast", text)
+
+
+func _orchestrator() -> Object:
+	var o: Variant = valley.get(&"hud_orchestrator") if valley != null else null
+	return o if o != null and is_instance_valid(o) else null
+
+
+func _ensure_card() -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.bind(_orchestrator(), player_slot)
+		return
+	_card = InteractionCardPresenter.new()
+	_card.name = "DeedsCardPresenter"
+	add_child(_card)
+	_card.bind(_orchestrator(), player_slot)
+	_card.choice_selected.connect(_on_choice)
+	_card.dismissed.connect(func() -> void: _card_kind = "")
+
+
+func close_card() -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.dismiss()
+	_card_kind = ""
+
+
+func is_card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+# ------------------------------------------------------------------ interact
+
+## The interact key near the granary, the notice board or a working stall. True when it opened a card.
+func try_interact(pos: Vector3) -> bool:
+	if _deeds() == null:
+		return false
+	var flat := Vector2(pos.x, pos.z)
+	if flat.distance_to(Vector2(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z)) <= BOARD_REACH_M:
+		open_board()
+		return true
+	if flat.distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M:
+		open_granary()
+		return true
+	var keeper := _stall_keeper_near(pos)
+	if keeper != 0:
+		open_stall(keeper)
+		return true
+	return false
+
+
+func _stall_keeper_near(pos: Vector3) -> int:
+	var dl := _deeds()
+	var obs := observers()
+	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, STALL_REACH_M)
+	return id
+
+
+func open_granary() -> Dictionary:
+	var s := _session()
+	var dl := _deeds()
+	var st: Dictionary = s.get_structure_state(0)
+	var burned := bool(st.get("granary_burned", false))
+	var grain: int = dl.pack_grain(player_slot)
+	var body := "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key."
+	if burned:
+		body = "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard."
+	var choices: Array = [
+		{"id": "deliver", "text": "Give your grain to the granary", "enabled": grain > 0,
+			"hint": "You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure."},
+		{"id": "burn", "text": "Set the thatch alight", "enabled": not burned,
+			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
+	]
+	_card_kind = "granary"
+	_ensure_card()
+	return _card.present({"title": "The Tithe Granary", "subtitle": s.settlement_name(),
+		"body": body, "facts": [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}],
+		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+func open_board() -> Dictionary:
+	var s := _session()
+	var bd := _board()
+	var rows: Array = bd.notices(player_slot)
+	var choices: Array = []
+	var facts: Array = []
+	for n: Dictionary in rows.slice(0, 5):
+		var label := "%s (%s)" % [String(n.title), String(n.clock)]
+		choices.append({"id": "accept:" + String(n.quest_id), "text": ("Accepted: " if bool(n.accepted) else "Take on: ") + label,
+			"enabled": not bool(n.accepted), "hint": String(n.offer) if String(n.offer) != "" else String(n.objective)})
+	var notice := {}
+	if not bd.proclamations.is_empty():
+		var p: Dictionary = bd.proclamations[0]
+		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
+	for p2: Dictionary in bd.proclamations.slice(1, 3):
+		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
+	var body := "Notices are nailed one over another, the newest still white." if not rows.is_empty() else "Old nail holes and a torn corner. Nobody is asking for help today."
+	_card_kind = "board"
+	_ensure_card()
+	return _card.present({"title": "The Notice Board", "subtitle": s.settlement_name(), "body": body, "facts": facts,
+		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
+
+
+func open_stall(keeper: int) -> Dictionary:
+	var dl := _deeds()
+	var nm: String = dl.store.display_name(keeper)
+	_card_kind = "stall"
+	_card_ctx = {"keeper": keeper}
+	_ensure_card()
+	return _card.present({"title": "%s's Stall" % dl.store.first_name(keeper), "subtitle": "The market square",
+		"body": "%s is busy with another customer. Coin and wares sit within easy reach." % nm,
+		"choices": [
+			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
+			{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
+				"hint": "Theft is a deed. Eyes in the square may be on you."},
+		], "show_hints": true, "realm_material": "forge_iron"})
+
+
+func open_arrest() -> Dictionary:
+	var dl := _deeds()
+	var r: Dictionary = dl.arrest_choice(player_slot, "open")
+	if not bool(r.get("ok", false)):
+		return r
+	var choices: Array = []
+	for m: Dictionary in r.menu:
+		if String(m.id).begins_with("arrest:"):
+			choices.append({"id": String(m.id), "text": String(m.label), "enabled": true})
+	_card_kind = "arrest"
+	_ensure_card()
+	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
+		"body": "\n".join(r.lines), "choices": choices, "show_hints": false, "realm_material": "forge_iron"})
+
+
+func _on_choice(id: String) -> void:
+	var dl := _deeds()
+	var s := _session()
+	var pos := _player_pos()
+	match _card_kind:
+		"granary":
+			if id == "burn":
+				close_card()
+				_done(dl.burn_granary(player_slot, pos, observers(), _los))
+			elif id == "deliver":
+				close_card()
+				_done(dl.deliver_grain(player_slot, pos, observers()))
+		"board":
+			if id.begins_with("accept:"):
+				var res: Dictionary = _board().accept(player_slot, id.trim_prefix("accept:"))
+				_toast("The notice is yours. It is written in your journal." if bool(res.get("ok", false)) else "You cannot take that one.")
+				open_board()
+		"stall":
+			if id == "steal":
+				close_card()
+				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
+			elif id == "buy_grain":
+				s.surfaces.submit(player_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
+				s.surfaces.flush()
+				_toast("You buy a measure of grain for %d coppers." % s.surfaces.buy_price(&"grain"))
+		"arrest":
+			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
+			close_card()
+			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
+				_toast(String(r.lines[0]))
+
+
+func _done(rec: Dictionary) -> void:
+	if not bool(rec.get("ok", false)):
+		var why := String(rec.get("error", "nothing happens"))
+		_toast(why.left(1).to_upper() + why.substr(1) + ".")
+		return
+	var w: Array = rec.get("witnesses", [])
+	if not w.is_empty():
+		_toast("%s saw you." % _deeds().store.first_name(int(w[0])) + (" So did %d other%s." % [w.size() - 1, "" if w.size() == 2 else "s"] if w.size() > 1 else ""))
+	var world: Variant = valley.get(&"world")
+	var ck := String(rec.get("chronicle", ""))
+	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
+		world.call(&"apply_deed_voxel_update", ck)
+	deed_done.emit(rec)
+
+
+# ------------------------------------------------------------------ combat
+
+## LivingValley._on_combat_hit: a crag bandit defeated by this slot is a Kill deed.
+func on_combat_hit(hit: Dictionary) -> void:
+	if not bool(hit.get("defeated", false)) or String(hit.get("target_kind", "")) != "bandit":
+		return
+	var dl := _deeds()
+	if dl == null:
+		return
+	var at: Vector3 = hit.get("spark_pos", _player_pos())
+	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
+
+
+# ------------------------------------------------------------------ every frame
+
+func tick(dt: float) -> void:
+	var dl := _deeds()
+	if dl == null or dl.store == null:
+		return
+	var pos := _player_pos()
+	var pid: int = dl.person_of(player_slot)
+	if pos != Vector3.INF and pid != 0 and dl.barks != null:
+		var speakers := {}
+		for o: Dictionary in observers():
+			speakers[int(o.id)] = o.pos
+		dl.barks.update(dt, [{"id": pid, "pos": pos}], speakers)
+		while not dl.barks.log.is_empty():
+			var l: Dictionary = dl.barks.log.pop_front()
+			if String(l.get("kind", "")) == "crime":
+				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
+	_tick_acc += dt
+	if _tick_acc < 0.5:
+		return
+	_tick_acc = 0.0
+	var bd := _board()
+	if bd != null and not bd.proclamations.is_empty():
+		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
+		if head != _last_proclaim_head:
+			_last_proclaim_head = head
+			_toast("A proclamation is nailed to the notice board: %s" % String((bd.proclamations[0] as Dictionary).title))
+	var g: Dictionary = dl.arrest_goal(player_slot)
+	if g.is_empty():
+		_announced_arrest = 0
+		return
+	if _announced_arrest != int(g.cause):
+		_announced_arrest = int(g.cause)
+		_toast("%s of the watch is asking after you." % String(g.guard_name))
+	if is_card_open() or pos == Vector3.INF:
+		return
+	var res := _residents()
+	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null else null
+	if agent != null and (agent.get(&"pos") as Vector3).distance_to(pos) <= GUARD_REACH_M:
+		open_arrest()

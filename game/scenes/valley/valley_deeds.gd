@@ -1,0 +1,412 @@
+class_name ValleyDeeds
+extends RefCounted
+## Deeds in the valley (WS5; docs/slice/ws5-deeds/README.md): the inn's deed path (scenes/inn/inn_bubble.gd `_deed`)
+## ported to Belorgard. One act of the player becomes
+##   1. a Deed in Belorgard's PersonStore (ValleyPeople): witnesses by sight line (CrimeWitness), memories, the
+##      canonical judgement (DeedJudge), rumours at the Flagon and the nightly mingling, the watch's arrest goal;
+##   2. for the M4 signature deeds, the Chronicle deed (ValleySession.perform_deed with no time skip): prices, the
+##      map, the granary's condition and the Situations behind the quests.
+## Time is the Chronicle's: `sync()` brings the people up to the Chronicle tick (called from ValleySession.sync_all,
+## so sleeping, travel and the live clock all carry it). Per player slot; no player singletons.
+##
+## The scene glue (interaction cards, combat hooks, observers from the drawn residents) is ValleyDeedsPresenter.
+
+signal deed_recorded(rec: Dictionary)
+signal caption(text: String, kind: String)
+
+const People := preload("res://people/valley_people.gd")
+const Witness := preload("res://people/crime_witness.gd")
+const Judge := preload("res://people/deed_judge.gd")
+const E := preload("res://people/people_enums.gd")
+const Svc := preload("res://dialogue/dialogue_service.gd")
+const Barks := preload("res://dialogue/bark_director.gd")
+const Damage := preload("res://world/structures/fire_damage_pass.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
+
+## The crag camp's leader (valley_combat_encounters.gd `bandit_cleaver`, "Ironhand Cleaver"): killing him is the M4
+## "kill the bandit captain" deed.
+const CAPTAIN_KEY := "bandit_cleaver"
+const BANDIT_KEYS := ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
+const WATCH_CAPTAIN_KEY := "torwald_reed"
+## world/grammar/valley_site_plan.gd: _structure("granary", "granary", Vector2(24.25, -19.75), 3, 13, ...)
+const GRANARY_SEED := 13
+const GRANARY_POS := Vector3(24.25, 0.0, -19.75)
+const NOTICE_BOARD_POS := Vector3(6.5, 0.0, -22.5)
+## How far back the people catch up when the Chronicle jumped far ahead (a long travel): older days are skipped.
+const MAX_CATCHUP_DAYS := 10
+const THEFT_COIN := 4
+
+## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
+var session: Object:
+	get:
+		return _session_ref.get_ref() if _session_ref != null else null
+	set(v):
+		_session_ref = weakref(v) if v != null else null
+var _session_ref: WeakRef = null
+var store: Object = null                # PersonStore (ValleyPeople)
+var dialogue: Object = null             # DialogueService on `store`
+var barks: Object = null                # BarkDirector on `store`
+var slots: Dictionary = {}              # player_slot -> Person id in `store`
+var log: Array = []                     # every deed recorded here (tests, captions, the journal)
+var store_seed := 0
+var _granary_cache: Dictionary = {}     # damage state -> result
+
+
+func _init(p_session: Object = null) -> void:
+	session = p_session
+
+
+func chronicle_tick() -> int:
+	if session == null or session.get(&"chronicle") == null:
+		return 0
+	return int(session.chronicle.call(&"get_tick"))
+
+
+## Builds the people on first use, at the Chronicle's tick.
+func ensure() -> Object:
+	if store != null:
+		return store
+	store_seed = int(session.get(&"world_seed")) if session != null else 1
+	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick())
+	dialogue = Svc.new(store)
+	barks = Barks.new(store)
+	return store
+
+
+## The player's Person in Belorgard's store for `slot` (joined on first use).
+func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -> int:
+	ensure()
+	if slots.has(slot):
+		return int(slots[slot])
+	var nm := display_name if display_name != "" else "the stranger"
+	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else "a dusty traveller"})
+	store.advance_ticks(0)
+	slots[slot] = pid
+	return pid
+
+
+func person_of(slot: int) -> int:
+	return int(slots.get(slot, 0))
+
+
+func person_by_key(key: String) -> int:
+	ensure()
+	return int(store.person_by_key(StringName(key)))
+
+
+## Brings the people up to the Chronicle tick (hourly passes, the 03:00 reports and mingling).
+func sync() -> void:
+	if store == null:
+		return
+	var target := chronicle_tick()
+	if target + 60 < int(store.tick):
+		# The Chronicle went back (a save was loaded): Belorgard's people start again from that day.
+		store = null
+		slots.clear()
+		_granary_cache.clear()
+		ensure()
+		return
+	if target <= int(store.tick):
+		return
+	var floor_tick := target - MAX_CATCHUP_DAYS * 1440
+	if int(store.tick) < floor_tick:
+		store.advance_ticks(0)
+		store.set_tick(floor_tick)
+	store.advance_to(target)
+
+
+## Advances the Chronicle `days` days and syncs every surface (prices, quests, map, the people). The headless stand-in
+## for sleeping until ws4's live clock drives Chronicle ticks.
+func advance_days(days: int) -> void:
+	if session == null or days <= 0:
+		return
+	session.chronicle.call(&"advance_days", days)
+	session.sync_all()
+	sync()
+
+
+## Runs the Chronicle forward `minutes` (to a time of day) and syncs every surface.
+func advance_minutes(minutes: int) -> void:
+	if session == null or minutes <= 0:
+		return
+	session.chronicle.call(&"run_to_tick", chronicle_tick() + minutes)
+	session.sync_all()
+	sync()
+
+
+## Runs to the next `hour`:00 (today if it is still ahead, else tomorrow).
+func advance_to_hour(hour: int) -> void:
+	var now := chronicle_tick()
+	var target := (now / 1440) * 1440 + hour * 60
+	if target <= now:
+		target += 1440
+	advance_minutes(target - now)
+
+
+# ------------------------------------------------------------------ the deed path
+
+## Records one deed of `slot`'s player. opts:
+##   victim (Person id) or victim_key; pos (Vector3, where it happened); observers (CrimeWitness rows, see
+##   ValleyPeople.observers_*); los (Callable, optional); mode (witness mode, default the knob); magnitude (float);
+##   coin (payload[0]); flags (payload[1] deed flags); subkind; place_key (a valley_cast place); chronicle (one of
+##   ValleySession.perform_deed's kinds: burn_granary | deliver_grain | kill_bandit_captain | ...); settlement_id;
+##   report_to (a Person key told about it by the player at once: the watch hears of a slain outlaw).
+## Returns {ok, deed, witnesses, event, chronicle}.
+func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
+	ensure()
+	sync()
+	var agent := join_slot(slot)
+	var victim := int(opts.get("victim", 0))
+	if opts.has("victim_key"):
+		victim = int(store.person_by_key(StringName(String(opts["victim_key"]))))
+	if victim != 0 and not store.persons.has(victim):
+		victim = 0
+	var pos: Vector3 = opts.get("pos", Vector3.ZERO)
+	var observers: Array = opts.get("observers", [])
+	var los: Callable = opts.get("los", Callable())
+	var wit: Array = Witness.witnesses(store, agent, victim, pos, observers, los, String(opts.get("mode", "")))
+	var place := int(store.place_by_key(StringName(String(opts.get("place_key", "")))))
+	if place == 0:
+		place = int(store.venue)
+	var targets: Array = [victim] if victim != 0 else []
+	var payload: Array = [int(opts.get("coin", 0)), int(opts.get("flags", 0))]
+	var d: Dictionary = Witness.deed(String(kind), agent, targets, place, float(opts.get("magnitude", 1.0)), wit,
+		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), log.size() + 1)
+	store.submit_deed(d)
+	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
+	var ev_id := _last_deed_event(agent, E.deed_kind(kind))
+	barks.on_deed(d)
+	var told := String(opts.get("report_to", ""))
+	if told != "" and ev_id != 0:
+		var to_id := int(store.person_by_key(StringName(told)))
+		if to_id != 0 and store.info_row(to_id, ev_id).is_empty():
+			store.learn_fact(to_id, ev_id, agent, 220, 0)
+			store.advance_ticks(0)
+	var ch_res := {}
+	var ch_kind := String(opts.get("chronicle", ""))
+	if ch_kind != "" and session != null:
+		var popts := {"advance_days": 0}
+		if opts.has("settlement_id"):
+			popts["settlement_id"] = int(opts["settlement_id"])
+		if opts.has("amount"):
+			popts["amount"] = int(opts["amount"])
+		if opts.has("pct"):
+			popts["pct"] = int(opts["pct"])
+		ch_res = session.perform_deed(slot, ch_kind, popts)
+		_granary_cache.clear()
+	var rec := {
+		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,
+		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
+		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
+		"chronicle_result": ch_res,
+	}
+	log.append(rec)
+	deed_recorded.emit(rec)
+	return rec
+
+
+func _last_deed_event(agent: int, deed_kind: int) -> int:
+	var best := 0
+	for id in store.events_since(0, {"kind": "Deed"}, 4096):
+		var ev: Dictionary = store.event(int(id))
+		if int(ev.get("deed_kind", -1)) == deed_kind and not (ev.actors as Array).is_empty() and int(ev.actors[0][0]) == agent:
+			best = maxi(best, int(id))
+	return best
+
+
+## Lifting goods from a market stall: Theft from its keeper (the nearest stall-keeper in `observers`).
+func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable = Callable(), coin: int = THEFT_COIN) -> Dictionary:
+	ensure()
+	var keeper := People.stall_keeper_near(store, observers, pos)
+	if keeper == 0:
+		return {"ok": false, "error": "no stall-keeper within reach"}
+	var take := mini(coin, int(store.persons[keeper].wealth / E.FX_ONE))
+	if take <= 0:
+		return {"ok": false, "error": "nothing worth lifting"}
+	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
+		"magnitude": 0.6, "coin": take, "subkind": "stall", "place_key": "market"})
+	_pack_adjust(slot, take, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
+	rec["coin"] = take
+	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)], "deed")
+	return rec
+
+
+## Setting the tithe granary alight: Arson against its keeper (Old Wendel, whose harvest fills it) + the Chronicle's
+## DEED_BURN_BUILDING (prices, a shortage Situation, the granary's condition).
+func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Callable()) -> Dictionary:
+	var st: Dictionary = session.get_structure_state(0) if session != null else {}
+	if bool(st.get("granary_burned", false)):
+		return {"ok": false, "error": "the granary is already ash"}
+	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
+		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
+	caption.emit("Flame takes the thatch of the tithe granary.", "deed")
+	return rec
+
+
+## Giving grain to the granary: a Gift to the town (Wendel keeps the tithe barn) + the Chronicle's DEED_DELIVER_GOODS.
+## Needs grain in the player's pack (bought at the market) unless `free` (tools).
+func deliver_grain(slot: int, pos: Vector3, observers: Array, measures: int = -1, free: bool = false) -> Dictionary:
+	var have := pack_grain(slot)
+	var n := have if measures < 0 else mini(measures, have)
+	if free:
+		n = maxi(measures, 1)
+	if n <= 0:
+		return {"ok": false, "error": "you carry no grain"}
+	if not free:
+		_pack_adjust(slot, 0, -n, "Grain given to the granary", "You gave %d measures of grain to the tithe granary." % n)
+	var rec := record(slot, &"Gift", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers,
+		"magnitude": 1.2, "subkind": "grain", "place_key": "granary", "chronicle": "deliver_grain", "amount": maxi(400, n * 400)})
+	rec["measures"] = n
+	caption.emit("You stack %d measures of grain inside the tithe granary." % n, "deed")
+	return rec
+
+
+## A crag bandit falls to the player (valley_combat_encounters `combat_hit` with defeated): Kill of an outlaw. The
+## captain's death is the M4 deed: the watch captain hears it from the player, and the Chronicle's
+## DEED_KILL_BANDIT_CAPTAIN clears the road.
+func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array = []) -> Dictionary:
+	if not (combat_id in BANDIT_KEYS):
+		return {"ok": false, "error": "not one of the crag bandits"}
+	ensure()
+	var victim := int(store.person_by_key(StringName(combat_id)))
+	if victim != 0 and (int(store.persons[victim].flags) & E.P_ALIVE) == 0:
+		return {"ok": false, "error": "already dead"}
+	var captain := combat_id == CAPTAIN_KEY
+	var opts := {"victim": victim, "pos": pos, "observers": observers, "magnitude": 1.4 if captain else 0.8,
+		"subkind": "bandit_captain" if captain else "bandit", "place_key": "crag", "flags": E.DF_SELF_DEFENCE}
+	if captain:
+		opts["chronicle"] = "kill_bandit_captain"
+		opts["report_to"] = WATCH_CAPTAIN_KEY
+	var rec := record(slot, &"Kill", opts)
+	if victim != 0:
+		store.persons[victim].flags = int(store.persons[victim].flags) & ~E.P_ALIVE
+		store.persons[victim].death_tick = int(store.tick)
+		store._touch("persons", victim)
+	if captain:
+		caption.emit("Gorm Ironhand, captain of the crag, is dead.", "deed")
+	return rec
+
+
+# ------------------------------------------------------------------ what the town says and does
+
+## What `speaker_key` says on opening a conversation with `slot`'s player: {lines, deed_line, hops, source,
+## source_name}. A conversation is a real one (it marks the fact as mentioned), so call it once per check.
+func opener(slot: int, speaker_key: String) -> Dictionary:
+	ensure()
+	var pid := join_slot(slot)
+	var npc := int(store.person_by_key(StringName(speaker_key)))
+	if npc == 0:
+		return {}
+	var r: Dictionary = dialogue.choose(pid, npc, "open")
+	dialogue.choose(pid, npc, "farewell")
+	var lines: Array = []
+	var deed_line := ""
+	for l: Dictionary in r.get("lines", []):
+		lines.append(String(l.text))
+		if String(l.kind) == "deed" and deed_line == "":
+			deed_line = String(l.text)
+	var fact := fact_about_player(slot, npc)
+	return {"speaker": speaker_key, "speaker_name": store.display_name(npc), "lines": lines, "deed_line": deed_line,
+		"hops": int(fact.get("hops", -1)), "source": int(fact.get("source", 0)),
+		"source_name": store.display_name(int(fact.source)) if int(fact.get("source", 0)) != 0 else "",
+		"menu": (r.get("menu", []) as Array).map(func(m): return String(m.id))}
+
+
+## The newest memory `npc` holds of a deed by `slot`'s player: the Info row plus its event.
+func fact_about_player(slot: int, npc: int) -> Dictionary:
+	var pid := person_of(slot)
+	var best := {}
+	for row: Dictionary in store.info_of(npc):
+		var ev: Dictionary = store.event(int(row.event))
+		if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
+			continue
+		if (ev.actors as Array).is_empty() or int(ev.actors[0][0]) != pid:
+			continue
+		if best.is_empty() or int(row.event) > int(best.event):
+			best = row.duplicate()
+	return best
+
+
+## Everyone who has heard of the player's deeds second-hand (hops >= 1, a named source), in id order.
+func second_hand_holders(slot: int) -> Array:
+	var out: Array = []
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	for id: int in ids:
+		if store.is_player(id):
+			continue
+		var f := fact_about_player(slot, id)
+		if not f.is_empty() and int(f.hops) >= 1 and int(f.source) != 0:
+			out.append({"id": id, "key": String(store.extra[id].get("key", "")), "hops": int(f.hops),
+				"source": int(f.source), "source_name": store.display_name(int(f.source)),
+				"guard": store.token(int(store.persons[id].role)) == &"role.guard"})
+	return out
+
+
+## The watch member holding an arrest goal on `slot`'s player: {guard, guard_key, guard_name, cause} or {}.
+func arrest_goal(slot: int) -> Dictionary:
+	if store == null:
+		return {}
+	var pid := person_of(slot)
+	var ids: Array = store.goals.keys()
+	ids.sort()
+	for g: int in ids:
+		var gl: Dictionary = store.goals[g]
+		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("target", 0)) == pid:
+			return {"guard": g, "guard_key": String(store.extra[g].get("key", "")), "guard_name": store.display_name(g),
+				"cause": int(gl.get("cause", 0))}
+	return {}
+
+
+## The arrest conversation: "open" (the guard's challenge and menu), then "pay" | "jail" | "resist".
+func arrest_choice(slot: int, choice: String) -> Dictionary:
+	var g := arrest_goal(slot)
+	if g.is_empty():
+		return {"ok": false, "error": "nobody is after you"}
+	var pid := person_of(slot)
+	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
+	store.advance_ticks(0)
+	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
+		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
+		"outcome": String(r.get("outcome", ""))}
+
+
+# ------------------------------------------------------------------ the granary, as voxels
+
+## The tithe granary's voxels in the condition the session's structure state gives (FireDamagePass over the same
+## M4StructureBuilder granary the town draws): {state, hash, counts}. Cached per state.
+func granary_voxels(settlement_id: int = 0) -> Dictionary:
+	var st: Dictionary = session.get_structure_state(settlement_id) if session != null else {}
+	var state := Damage.state_for(bool(st.get("granary_burned", false)), int(st.get("granary_condition", 100)))
+	if _granary_cache.has(state):
+		return _granary_cache[state]
+	var craft := Craft.new()
+	var grown: Dictionary = craft.grow_structure("granary", GRANARY_SEED, {"biome": "temperate_meadow", "culture": "hearthfolk"})
+	var vol: VoxelVolume = grown["vol"]
+	var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else craft.pal
+	var prof: Dictionary = M4BiomeData.profile(&"temperate_meadow", &"hearthfolk")
+	var counts := Damage.apply(vol, pal, Damage.groups_for(prof.get("materials", {}), pal), state, GRANARY_SEED)
+	var out := {"state": String(state), "hash": Damage.voxel_hash(vol), "counts": counts, "condition": int(st.get("granary_condition", 100))}
+	_granary_cache[state] = out
+	return out
+
+
+# ------------------------------------------------------------------ the player's pack
+
+func pack_grain(slot: int) -> int:
+	if session == null or not session.surfaces.has_player(slot):
+		return 0
+	return int((session.surfaces.player_state(slot).inventory as Dictionary).get(&"grain", 0))
+
+
+## Coin and grain moved by a deed (no CommandOps op carries "give to the granary" or "lift from a stall" yet), and a
+## journal line through the journaled `add_journal` op.
+func _pack_adjust(slot: int, coin_delta: int, grain_delta: int, title: String, body: String) -> void:
+	if session == null or not session.surfaces.has_player(slot):
+		return
+	var p: Dictionary = session.surfaces._players[slot]
+	p.coin = maxi(0, int(p.coin) + coin_delta)
+	var inv: Dictionary = p.inventory
+	inv[&"grain"] = maxi(0, int(inv.get(&"grain", 0)) + grain_delta)
+	session.surfaces.submit(slot, &"add_journal", {kind = &"deed", title = title, body = body})
+	session.surfaces.flush()

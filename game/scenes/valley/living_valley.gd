@@ -100,6 +100,8 @@ var weather_sim: WeatherClimateSim = null
 var atmosphere_rig: AtmosphereRig = null
 ## AI track: residents on their daily schedule, road traffic, wildlife and the one-caption bark gate (game/ai/).
 var ai_director: AiDirector = null
+## WS5: deeds, crime and the notice board in the valley (docs/slice/ws5-deeds/README.md). See _deeds_presenter().
+var deeds_presenter: ValleyDeedsPresenter = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
@@ -1338,6 +1340,8 @@ func _process(dt: float) -> void:
 	_tick_live_combat(dt)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	if not _in_dungeon:
+		_deeds_presenter().tick(dt)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -2132,6 +2136,8 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and _deeds_presenter().try_interact(pos):
+		return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
@@ -2370,6 +2376,16 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
+
+
+## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).
+func _deeds_presenter() -> ValleyDeedsPresenter:
+	if deeds_presenter == null or not is_instance_valid(deeds_presenter):
+		deeds_presenter = ValleyDeedsPresenter.new()
+		deeds_presenter.name = "ValleyDeeds"
+		add_child(deeds_presenter)
+		deeds_presenter.bind(self, local_slot)
+	return deeds_presenter
 
 
 func _unmount_ai_stack() -> void:
@@ -3051,6 +3067,7 @@ func _tick_combat_feedback(dt: float) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
 		var h_at: Vector3 = hit_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
 		var h_src := "player:" + String(hit_info.get("target_id", ""))

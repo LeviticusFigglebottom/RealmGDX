@@ -1,0 +1,238 @@
+class_name ValleyQuestBoard
+extends RefCounted
+## Belorgard's notice board and the valley's quest loop (WS5; docs/slice/ws5-deeds/README.md).
+##   - Lists the work posted in the valley: Chronicle Situations materialised by QuestDirector (shortage, threat, ...)
+##     and the M5 beat quests of SituationDensityDirector / M5BeatEngine, each with its visible clock.
+##   - Accepts one from live UI: Chronicle quests through ValleySession.accept_quest_via_bus (the canonical
+##     `accept_quest` command), M5 quests through SituationDensityDirector.accept_quest. Either way the quest lands in
+##     the player's journal (PlayerQuestLog, the journal screen's source).
+##   - Watches QuestDirector.sync results: a quest that resolves by its predicate or goes moot posts a proclamation on
+##     the board and a pin on the player's map, with the day it happened.
+## `accept_from_hook(slot, giver_id)` is the one call a dialogue `request.hook` needs (WS3).
+## Per player slot; no player singletons.
+
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _DensityDirector = preload("res://quests/density_director.gd")
+
+const TICKS_PER_DAY := 1440
+const MAX_PROCLAMATIONS := 12
+
+## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
+var session: Object:
+	get:
+		return _session_ref.get_ref() if _session_ref != null else null
+	set(v):
+		_session_ref = weakref(v) if v != null else null
+var _session_ref: WeakRef = null
+var density: Object = null                 # SituationDensityDirector (owns its M5BeatEngine)
+var proclamations: Array = []              # newest first: {quest_id, kind, title, text, tick, date, clock, settlement_id}
+var _seen_closed: Dictionary = {}          # quest_id -> true once proclaimed
+var _density_joined: Dictionary = {}       # slot -> true
+
+
+func _init(p_session: Object = null) -> void:
+	session = p_session
+
+
+## Wires the M5 director to the live Chronicle (settlements, notables, stress) at the current tick.
+func ensure_density() -> Object:
+	if density != null or session == null or session.get(&"chronicle") == null:
+		return density
+	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
+	density.sync_valley_from_chronicle(session.chronicle, 5)
+	if session.get(&"notice_feed") != null:
+		density.attach_notice_feed(session.notice_feed)
+	return density
+
+
+func _ensure_density_slot(slot: int) -> void:
+	ensure_density()
+	if density == null or _density_joined.has(slot):
+		return
+	var sid := int(session.active_settlement_id)
+	var res: Dictionary = density.join_player(slot, sid, "")
+	if not bool(res.get("ok", false)):
+		var ids: Array = density._sorted_settlement_ids()
+		if not ids.is_empty():
+			density.join_player(slot, int(ids[0]), "")
+	_density_joined[slot] = true
+
+
+## Called from ValleySession.sync_all with QuestDirector.sync's summary: steps the M5 director one day per Chronicle
+## day passed, and posts proclamations for quests that closed.
+func on_sync(q_sync: Dictionary) -> void:
+	if session == null or session.get(&"chronicle") == null:
+		return
+	var now := int(session.chronicle.call(&"get_tick"))
+	if density != null and int(density.current_tick) > now + TICKS_PER_DAY:
+		density = null                          # the Chronicle went back (a save was loaded)
+		_density_joined.clear()
+	ensure_density()
+	if density != null:
+		for slot: int in session.quest_log.slot_ids():
+			_ensure_density_slot(slot)
+		var guard := 0
+		while int(density.current_tick) + TICKS_PER_DAY <= now and guard < 30:
+			var before: Dictionary = {}
+			for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
+				before[String(q["quest_id"])] = true
+			density.step_day()
+			guard += 1
+			for qid: String in before:
+				var q2: Dictionary = density.beat_engine.get_quest(qid)
+				var st := String(q2.get("state", "active"))
+				if st != "active":
+					_proclaim(q2, st, "m5")
+		if int(density.current_tick) + TICKS_PER_DAY <= now:
+			density.current_tick = now          # a long jump (travel): the M5 clock rejoins the Chronicle's
+	for kind: String in ["newly_moot", "newly_resolved", "newly_failed"]:
+		for qid_v: Variant in q_sync.get(kind, []):
+			var q: Dictionary = session.quest_director.get_quest(String(qid_v))
+			if not q.is_empty():
+				_proclaim(q, String(q.get("state", kind.trim_prefix("newly_"))), "chronicle")
+
+
+func _proclaim(q: Dictionary, state: String, source: String) -> void:
+	var qid := String(q.get("quest_id", ""))
+	if qid == "" or _seen_closed.has(qid):
+		return
+	_seen_closed[qid] = true
+	var s: Dictionary = q.get("surfaces", {})
+	var title := String(s.get("title", "A matter of the valley"))
+	var where := String(q.get("settlement_name", session.settlement_name(int(q.get("settlement_id", 0))) if session != null else ""))
+	var cause := String(q.get("moot_cause", "")) if state == "moot" else String(q.get("close_cause", ""))
+	var text := ""
+	match state:
+		"moot":
+			text = "Let it be known in %s: the matter of %s is closed, and no hand of yours was in it. %s" % [where, title.to_lower(), cause if cause != "" else String(s.get("giver_moot", ""))]
+		"resolved", "completed":
+			text = "Let it be known in %s: the matter of %s is settled. %s" % [where, title.to_lower(), cause if cause != "" else String(s.get("giver_thanks", ""))]
+		_:
+			text = "Let it be known in %s: the time for %s has run out. %s" % [where, title.to_lower(), cause]
+	var tick := int(q.get("closed_tick", -1))
+	if tick < 0:
+		tick = int(session.chronicle.call(&"get_tick")) if session != null else 0
+	var p := {"quest_id": qid, "kind": state, "source": source, "title": title, "text": text.strip_edges(), "tick": tick,
+		"date": _ChronicleFormat.format_calendar_tick(tick),
+		"settlement_id": int(q.get("settlement_id", 0))}
+	proclamations.push_front(p)
+	if proclamations.size() > MAX_PROCLAMATIONS:
+		proclamations.resize(MAX_PROCLAMATIONS)
+	if session != null and source == "chronicle":
+		for slot: int in session.quest_log.slot_ids():
+			var ent: Dictionary = session.quest_log.get_entry(slot, qid)
+			if not ent.is_empty():
+				_pin(slot, ("Settled: %s" % title) if state != "failed" else ("Too late: %s" % title), int(q.get("settlement_id", 0)))
+	elif session != null and density != null:
+		for slot: int in density.slot_ids():
+			var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary)
+			if acc.has(qid):
+				_pin(slot, ("Settled: %s" % title), int(q.get("settlement_id", 0)))
+
+
+## The visible clock of a quest, in words: "4 days left; the trouble is coming to the boil".
+static func clock_text(q: Dictionary) -> String:
+	var c: Dictionary = q.get("clock", {})
+	var state := String(q.get("state", "active"))
+	if state != "active":
+		return {"moot": "settled by others", "resolved": "settled", "failed": "too late"}.get(state, state)
+	var days := int(c.get("days_remaining", 0))
+	var stage := String(c.get("stage", "simmer"))
+	var stage_words := {"simmer": "it simmers", "boil": "it is coming to the boil", "crisis": "it is at crisis",
+		"due": "it falls due", "strike": "it has struck"}
+	var left := "less than a day left" if days <= 0 else ("1 day left" if days == 1 else "%d days left" % days)
+	return "%s; %s" % [left, String(stage_words.get(stage, stage))]
+
+
+## What the notice board shows `slot`'s player: open work first (most urgent first), then the proclamations.
+## Each notice: {quest_id, source ("chronicle" | "m5"), title, offer, objective, clock, days_remaining, stage,
+## settlement_id, accepted}.
+func notices(slot: int, settlement_id: int = 0) -> Array:
+	var out: Array = []
+	if session == null:
+		return out
+	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
+	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
+		out.append(_notice(q, "chronicle", not session.quest_log.get_entry(slot, String(q.quest_id)).is_empty(), sid))
+	if density != null:
+		var acc: Dictionary = (density.get_slot_state(slot).get("accepted_quests", {}) as Dictionary) if _density_joined.has(slot) else {}
+		for q: Dictionary in density.beat_engine.get_quests_by_state("active"):
+			out.append(_notice(q, "m5", acc.has(String(q.quest_id)), sid))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if bool(a.local) != bool(b.local):
+			return bool(a.local)
+		if int(a.days_remaining) != int(b.days_remaining):
+			return int(a.days_remaining) < int(b.days_remaining)
+		return String(a.quest_id) < String(b.quest_id))
+	return out
+
+
+func _notice(q: Dictionary, source: String, accepted: bool, sid: int) -> Dictionary:
+	var s: Dictionary = q.get("surfaces", {})
+	var c: Dictionary = q.get("clock", {})
+	return {"quest_id": String(q.get("quest_id", "")), "source": source, "title": String(s.get("title", "Work posted")),
+		"offer": String(s.get("notice", s.get("giver_offer", ""))), "objective": String(s.get("objective", "")),
+		"clock": clock_text(q), "days_remaining": int(c.get("days_remaining", 0)), "stage": String(c.get("stage", "simmer")),
+		"settlement_id": int(q.get("settlement_id", 0)), "settlement_name": String(q.get("settlement_name", "")),
+		"local": int(q.get("settlement_id", 0)) == sid, "accepted": accepted}
+
+
+## Accepts a posted quest for `slot` from the notice board. Returns {ok, quest_id, source, error?}.
+func accept(slot: int, quest_id: String) -> Dictionary:
+	if session == null:
+		return {"ok": false, "error": "no session"}
+	if quest_id.begins_with("q_") and not session.quest_director.get_quest(quest_id).is_empty():
+		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
+		if bool(res.get("ok", false)):
+			var q: Dictionary = session.quest_director.get_quest(quest_id)
+			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)))
+		res["source"] = "chronicle"
+		return res
+	_ensure_density_slot(slot)
+	if density != null and not density.beat_engine.get_quest(quest_id).is_empty():
+		var r2: Dictionary = density.accept_quest(slot, quest_id)
+		if bool(r2.get("ok", false)):
+			var q2: Dictionary = density.beat_engine.get_quest(quest_id)
+			# The journal is the player's quest log: an M5 quest is written there as well, with its clock.
+			session.quest_log.accept_quest(slot, q2, int(session.chronicle.call(&"get_tick")))
+			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)))
+		r2["source"] = "m5"
+		return r2
+	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
+
+
+## The dialogue `request.hook` path (WS3): accept the open quest `giver_id` (a Chronicle Person id, or a PersonStore
+## id mapped by name) is asking help with, at `settlement_id`. One line for the dialogue lane:
+##     session.quest_board.accept_from_hook(slot, giver_person_id)
+func accept_from_hook(slot: int, giver_id: int, giver_name: String = "", settlement_id: int = 0) -> Dictionary:
+	if session == null:
+		return {"ok": false, "error": "no session"}
+	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
+	var best := ""
+	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
+		var gid := int(q.get("giver_id", q.get("giver", 0)))
+		var gname := String(q.get("giver_name", ""))
+		if (giver_id != 0 and gid == giver_id) or (giver_name != "" and gname == giver_name):
+			best = String(q.quest_id)
+			break
+		if best == "" and int(q.get("settlement_id", 0)) == sid:
+			best = String(q.quest_id)
+	if best == "":
+		return {"ok": false, "error": "%s has nothing to ask of you" % (giver_name if giver_name != "" else "nobody here")}
+	return accept(slot, best)
+
+
+## The player's journal rows for the board's quests (PlayerQuestLog entries).
+func journal(slot: int, status := "") -> Array:
+	if session == null:
+		return []
+	return session.quest_log.get_entries(slot, status)
+
+
+func _pin(slot: int, label: String, settlement_id: int) -> void:
+	if session == null or not session.surfaces.has_player(slot):
+		return
+	var h: Dictionary = session.valley_map.hamlet_by_settlement(settlement_id if settlement_id != 0 else int(session.active_settlement_id))
+	session.surfaces.submit(slot, &"add_map_pin", {pos = Vector2i(int(h.get("index", 0)), 100 + proclamations.size()),
+		label = label, confidence = 100})
+	session.surfaces.flush()

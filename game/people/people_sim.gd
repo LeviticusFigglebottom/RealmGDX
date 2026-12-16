@@ -73,7 +73,7 @@ static func nightly(s: Object) -> void:
 		var t: Array = s.persons[id].traits
 		for r: Dictionary in s.info.get(id, []):
 			var ev: Dictionary = s.events.get(int(r.event), {})
-			if not _is_crime_event(ev):
+			if not _is_crime_event(ev, s):
 				continue
 			var agent := _actor(ev, E.R_AGENT)
 			if agent == id:
@@ -130,7 +130,8 @@ static func _sort_apply(s: Object, cmds: Array) -> void:
 static func _npc_active(s: Object, id: int) -> bool:
 	var p: Dictionary = s.persons[id]
 	var f := int(p.flags)
-	return (f & E.P_ALIVE) != 0 and (f & E.P_PLAYER) == 0 and (f & E.P_CAPTIVE) == 0
+	# Outlaws keep their own camp: they take no part in the town's evening, its gossip or its watch.
+	return (f & E.P_ALIVE) != 0 and (f & E.P_PLAYER) == 0 and (f & E.P_CAPTIVE) == 0 and (f & E.P_OUTLAW) == 0
 
 
 static func _is_guard(s: Object, id: int) -> bool:
@@ -144,10 +145,17 @@ static func _actor(ev: Dictionary, role: int) -> int:
 	return 0
 
 
-static func _is_crime_event(ev: Dictionary) -> bool:
+static func _is_crime_event(ev: Dictionary, s: Object = null) -> bool:
 	if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
 		return false
-	return Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)])
+	if not Judge.is_crime(E.DEED_KINDS[int(ev.deed_kind)]):
+		return false
+	# A blow against an outlaw is no crime: nobody reports it and the watch does not act on it.
+	if s != null:
+		var victim := _actor(ev, E.R_VICTIM)
+		if victim != 0 and s.persons.has(victim) and (int(s.persons[victim].flags) & E.P_OUTLAW) != 0:
+			return false
+	return true
 
 
 # ------------------------------------------------------------------ schedules
@@ -331,7 +339,7 @@ static func _tell_intent(s: Object, sp: int, members: Array, base_pm: int) -> Di
 		var v := int(r.salience) * int(r.confidence)
 		if int(ev.flags) & E.E_PLAYER_INVOLVED:
 			v = v * 3 / 2                              # a stranger's doings are the best gossip
-		if guard_listener and _is_crime_event(ev):
+		if guard_listener and _is_crime_event(ev, s):
 			v *= 4
 		if v > bv or (v == bv and int(r.event) < int(best.get("event", 0))):
 			bv = v
@@ -373,7 +381,7 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		if int(r.confidence) < ARREST_CONFIDENCE:
 			continue
 		var ev: Dictionary = s.events.get(int(r.event), {})
-		if not _is_crime_event(ev):
+		if not _is_crime_event(ev, s):
 			continue
 		if s.handled.has("%d:%d" % [g, int(r.event)]):
 			continue
