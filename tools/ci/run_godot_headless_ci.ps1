@@ -65,6 +65,9 @@ $godotSuites = @(
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
+    # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
+    @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+    @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
     @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
     # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
@@ -81,7 +84,14 @@ $godotSuites = @(
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
-    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" }
+    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
+    # spell fire -> deed with the player as cause; the bucket response vs a control.
+    @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
+    @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
+    @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" },
+    # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" }
 )
 
 if ($Profile -eq "full") {
