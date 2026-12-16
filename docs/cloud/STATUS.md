@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 08:10 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 08:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Updated 2026-12-16 08:10 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | integ-fix | `claude/cloud-integ-fix` | b520527 | merged into integration `3ed944b`; next: integration check on `3ed944b` | 633f181 check: core 39/41 (2 OOM kills, reruns alone running), data_tools 55/55; G35 PASS | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
-| WS10 headless | `claude/cloud-ws10` | ceec191 | running (test_rig, test_swing_contact, test_village, probe-dir leak, lens sweep, bow, sparks, NPC kits) | pending | tbd |
+| WS10 headless | `claude/cloud-ws10` | 6276d12 | **ready to merge** (contains integration 633f181); lens-in-mesh count **blocked** (see Log) | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
 ## Log
 
@@ -381,3 +381,28 @@ Every running lane was asked to merge integration `799aa17` before its final gat
   - The Q10 README fixes go in the docs-sync pass.
   - The next integration check runs on `3ed944b`. It includes a parse check of `valley_residents.gd` and
     `test_playable_slice_release` run alone.
+
+### 2026-12-16 08:35 UTC: `claude/cloud-ws10` ready to merge (`6276d12`)
+- **`test_rig`:** 174/0. Headless Godot reports a 0x0 window, which zeroes simulated mouse motion. The fix is in the
+  test harness only.
+- **`test_swing_contact`:** 30/0. **Real combat fix:** `RigActor._blade_contact` lands the hit where the blade itself
+  touches. A heavy right cut no longer registers on a hanging forearm 6.4 cm off. The gate is stricter: it is checked
+  at 7 distances, and the negative control is rescaled to the 1.625 m hero.
+- **`test_village`:** 10/0 (the test walks its documented line).
+- **`OVERHAUL_PROBE_DIR` leak:** a new `conftest.py` unsets the probe, strict and require-probes variables. It
+  overlaps polish's probe-dir fix (merged) in a different file. Keep both: this one also fixes 62/65 -> 65/65 with
+  strict and require-probes.
+- **Bow:** it already draws; gear/README:102 is stale. A new gate, `test_bow_draw_pose`, checks it (8/0). The sparks
+  were left to polish.
+- **NPC and patron kits:** 5 working-dress kits that repaint voxels only, so 0 added meshes and materials. All 19
+  residents and 12 patrons are dressed (`test_npc_kits` 8/0). No golden changed.
+- **Blocked: lens-in-mesh count.**
+  - `camera_sweep.gd` is repaired; it called a function the AI track deleted. It also has a lighter inside-mesh test
+    and a self-check.
+  - Phase one: 0 lens-in-mesh frames in 5,989.
+  - The full phase two was OOM-killed 6 times on this shared box. Its voxel hash also differed from phase one, because
+    the sweep builds without the journey session. It fails loudly rather than report a count.
+  - **Owed on the PC:** `godot --path game --script res://actors/player/tests/camera_sweep.gd -- out=<json>`, then
+    colliders for the meshes it names (World or a WS10 follow-up).
+- **Merge:** `rig_actor.gd` (`_blade_contact`, `_sweep_substeps`), `rig_parts.gd` `patron()`,
+  `npc_assembler.gd` `build_rig_desc()`, and 6 core rows.
