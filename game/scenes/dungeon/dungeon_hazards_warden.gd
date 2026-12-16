@@ -34,6 +34,7 @@ extends Node3D
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
 const DeterministicRng := preload("res://core/rng.gd")
+const PropBakerT := preload("res://world/prop_baker.gd")
 
 signal panel_opened(mode: String, target_id: String, slot_id: int)
 signal panel_closed(slot_id: int)
@@ -1827,6 +1828,7 @@ func _build_3d_world_props() -> void:
 		_build_single_trap(tid, _trap_positions[tid] as Vector3)
 
 	_build_vault_warden(_warden_position)
+	PropBakerT.bake_owned(_world_root, self)   # WS9: one mesh per moving part; held parts stay as they are
 
 
 func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:

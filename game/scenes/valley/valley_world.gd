@@ -163,6 +163,8 @@ func _exit_tree() -> void:
 		terrain_streamer.clear()
 	if stream_col != null and stream_col.has_method(&"finish"):
 		stream_col.call(&"finish")
+	if granary_mesh != null:
+		granary_mesh.cancel()           # WS5b: a patch still in flight leaves no off-tree body behind
 
 
 func _init_materials() -> void:

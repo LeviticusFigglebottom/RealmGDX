@@ -84,6 +84,13 @@ func poll(block: bool = false) -> void:
 var _world_ref: WeakRef = null
 
 
+## Drops a patch still in flight (the world is leaving the tree): its worker finishes, nothing is swapped in.
+func cancel() -> void:
+	if patch != null:
+		patch.cancel()
+		patch = null
+
+
 func bind(world: Node) -> ValleyGranaryMesh:
 	_world_ref = weakref(world)
 	return self

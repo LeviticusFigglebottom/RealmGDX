@@ -274,6 +274,16 @@ func finish() -> CraftCellPatch:
 	return self
 
 
+## Abandons the patch (its overworld is going away): waits for its worker, frees what it built, applies nothing.
+func cancel() -> void:
+	if stage >= 4:
+		return
+	error = "cancelled"
+	_wait_task()
+	_drop()
+	_finish_stage()
+
+
 func _wait_task() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
