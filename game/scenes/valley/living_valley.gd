@@ -1254,6 +1254,7 @@ func _bind_hud_orchestrator() -> void:
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
 	hud_orchestrator.bind_world(ctx)
+	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1278,6 +1279,28 @@ func _bind_hud_orchestrator() -> void:
 			if hud != null:
 				hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		)
+
+
+## Lane b-pad: the hub's header buttons and its X / Y (R / F) keys open this slot's Chronicle Book and Worldline,
+## the gamepad's way to the pages F11 and F8 open.
+func _bind_pad_pages() -> void:
+	var host: PlayerScreensHost = hud_orchestrator.screens_host if hud_orchestrator != null else null
+	if host == null:
+		return
+	if not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
+		host.chronicle_book_requested.connect(_on_hub_book_requested)
+	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
+		host.worldline_requested.connect(_on_hub_worldline_requested)
+
+
+func _on_hub_book_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_book()
+
+
+func _on_hub_worldline_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_worldline_ledger()
 
 
 func _refresh_orchestrator_context() -> void:

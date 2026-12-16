@@ -473,7 +473,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 125 and mapped_n == 125
+	var input_ok := actions_n == 127 and mapped_n == 127
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_ok := prefs_store != null and prefs_n == 40 and prefs_store.per_player_count() == 34 and prefs_store.host_count() == 6

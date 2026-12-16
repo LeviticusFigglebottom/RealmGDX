@@ -73,6 +73,10 @@ $godotSuites = @(
     @{ Name = "test_hud_layout"; Script = "res://ui/tests/test_hud_layout.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
+    # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
+    # P5 character creator's pages.
+    @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
+    @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
     # Lane b-combat-sys: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers to block/dodge.

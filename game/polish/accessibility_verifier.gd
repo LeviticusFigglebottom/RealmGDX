@@ -99,6 +99,24 @@ const GAMEPAD_ROUTE_MAP := {
 }
 
 
+## Lane b-pad: every player page of the slice week and the actions that open, move, take, switch and close it.
+## audit_gamepad_coverage checks each named action exists and has a gamepad binding (the pad path) and a key (the
+## keyboard path); "ui_*" are Godot's built-in focus actions (InputBinder mirrors menu_confirm / menu_back onto them).
+const PAD_PAGE_PATHS := {
+	"hub": {"open": ["open_inventory"], "tabs": ["menu_tab_prev", "menu_tab_next"], "close": ["menu_back"]},
+	"chronicle_book": {"open": ["open_inventory", "menu_secondary"], "tabs": ["menu_tab_prev", "menu_tab_next"],
+		"scroll": ["menu_scroll_up", "menu_scroll_down"], "close": ["menu_back"]},
+	"worldline": {"open": ["open_inventory", "menu_tertiary"], "scroll": ["menu_scroll_up", "menu_scroll_down"], "close": ["menu_back"]},
+	"deed_and_arrest_cards": {"open": ["interact"], "close": ["menu_back"]},
+	"stall_and_granary_cards": {"open": ["interact"], "close": ["menu_back"]},
+	"notice_board": {"open": ["interact"], "scroll": ["menu_scroll_up", "menu_scroll_down"], "close": ["menu_back"]},
+	"spell_select": {"open": ["spell_radial"]},
+	"talk": {"open": ["interact"], "move": ["dialogue_prev", "dialogue_next"], "take": ["dialogue_confirm"], "close": ["dialogue_close"]},
+	"character_creator": {"tabs": ["menu_tab_prev", "menu_tab_next"], "close": ["menu_back"]},
+}
+const PAD_FOCUS_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept", &"ui_cancel"]
+
+
 # ==============================================================================
 # Colour-Vision Deficiency (Machado 2009) Linear-RGB Simulation & Colour Metrics
 # ==============================================================================
@@ -709,6 +727,27 @@ static func audit_gamepad_coverage() -> Dictionary:
 	if menu_total == 0 or menu_direct != menu_total:
 		errors.append("menu context gamepad direct coverage incomplete (%d/%d)" % [menu_direct, menu_total])
 
+	# Lane b-pad: each slice page has a pad path and a keyboard path, and focus answers the pad.
+	var pad_pages_ok := 0
+	for page: String in PAD_PAGE_PATHS.keys():
+		var spec: Dictionary = PAD_PAGE_PATHS[page]
+		var page_ok := true
+		for role: String in spec.keys():
+			for aid_v: Variant in spec[role]:
+				var def := binder.get_action_def(String(aid_v))
+				if def.is_empty() or def.get("gamepad", null) == null or (def.get("default_keys", []) as Array).is_empty():
+					page_ok = false
+					errors.append("pad page '%s': %s action '%s' lacks a gamepad or keyboard binding" % [page, role, String(aid_v)])
+		if page_ok:
+			pad_pages_ok += 1
+	for ui_act: StringName in PAD_FOCUS_ACTIONS:
+		var has_pad := false
+		if InputMap.has_action(ui_act):
+			for ev: InputEvent in InputMap.action_get_events(ui_act):
+				has_pad = has_pad or ev is InputEventJoypadButton or ev is InputEventJoypadMotion
+		if not has_pad:
+			errors.append("focus action '%s' has no gamepad event (pad A / B / d-pad cannot drive focused controls)" % ui_act)
+
 	# Verify hold-to-toggle accessibility actions sync cleanly from ClientPrefsStore
 	var toggle_actions := binder.get_toggleable_hold_actions()
 	for ta: String in toggle_actions:
@@ -734,6 +773,7 @@ static func audit_gamepad_coverage() -> Dictionary:
 		"toggleable_hold_count": toggle_actions.size(),
 		"conflict_count": conflicts.size(),
 		"uncovered_actions": uncovered,
+		"pad_pages": "%d/%d" % [pad_pages_ok, PAD_PAGE_PATHS.size()],
 		"errors": errors,
 	}
 

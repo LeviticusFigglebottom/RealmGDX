@@ -5,9 +5,9 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (125 actions across 4 contexts and 9 groups; 122 until
-  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16, then prod-mount added `call_horse`. `--check-boot`
-  on integration `f82d09c` printed `input=124/124 prefs=40`; with prod-mount it is `input=125/125`).
+- `data/input/actions.json` — single canonical action table (127 actions across 4 contexts and 9 groups; 122 until
+  WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
+  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16. `--check-boot` prints `input=127/127 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -36,10 +36,10 @@
 |---|---|---:|
 | `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 63 |
 | `dialogue` | `DialoguePanel` has focus; supersedes `world` so `1`–`9` pick replies and `Esc`/`Tab` bids farewell | 13 |
-| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 11 |
+| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 13 |
 | `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 39 |
 
-*(125 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
+*(127 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
 
 ### Schema fields (`data/input/actions.json`)
 
@@ -166,7 +166,7 @@ Every action entry in `actions[]` declares:
 
 ---
 
-### 2.3 Context: `menu` (10 actions)
+### 2.3 Context: `menu` (12 actions, plus `map_select_site`)
 
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
@@ -180,6 +180,8 @@ Every action entry in `actions[]` declares:
 | `menu_tab_next` | Next Menu Tab | `KEY_E`, `KEY_BRACKETRIGHT` | `JOY_BUTTON_RIGHT_SHOULDER` | `press` | no | yes | Next screen tab (`UI_STYLE.md`) |
 | `menu_secondary` | Menu Secondary Action | `KEY_R` | `JOY_BUTTON_X` | `press` | no | yes | Inspect / drop / sort / reset |
 | `menu_tertiary` | Menu Tertiary Action | `KEY_F` | `JOY_BUTTON_Y` | `press` | no | yes | Equip / filter / pin |
+| `menu_scroll_up` | Menu Scroll Up / Previous Folio | `KEY_PAGEUP` | `JOY_AXIS_RIGHT_Y_NEG` | `press` | no | yes | Scroll a text page up; the Chronicle Book turns back a folio (b-pad, `ui/kit/pad_nav.gd`) |
+| `menu_scroll_down` | Menu Scroll Down / Next Folio | `KEY_PAGEDOWN` | `JOY_AXIS_RIGHT_Y_POS` | `press` | no | yes | Scroll a text page down; the Chronicle Book turns on a folio (b-pad) |
 
 ---
 

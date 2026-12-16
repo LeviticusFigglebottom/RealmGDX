@@ -22,6 +22,7 @@ const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
 const _WorldlineLedger = preload("res://ui/worldline_ledger.gd")
+const _PadNav = preload("res://ui/kit/pad_nav.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
@@ -1348,6 +1349,14 @@ func _ensure_windows() -> void:
 	_book_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	book.content().add_child(_book_ctrl)
 	_book_modal = book
+	# Lane b-pad: focus on the open chapter, shoulders step chapters, the right stick / Page keys turn folios, back closes.
+	_PadNav.attach(book, {
+		focus_root = _book_ctrl,
+		preferred = _book_ctrl.focus_target,
+		on_close = _close_windows_from_ui,
+		on_tab = func(d: int) -> void: _book_ctrl.step_chapter(d, active_slot),
+		on_scroll = func(d: int) -> void: _book_ctrl.step_page(d, active_slot),
+	})
 
 	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
 	var lg := _UiWindow.new()
@@ -1368,6 +1377,8 @@ func _ensure_windows() -> void:
 	_ledger_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lg_scroll.add_child(_ledger_ctrl)
 	_ledger_modal = lg
+	# Lane b-pad: a page of text: focus on the scroll, up / down and the right stick read on, back closes.
+	_PadNav.attach(lg, {focus_root = lg_scroll, scroll = lg_scroll, on_close = _close_windows_from_ui})
 
 	# Worldline divergence viewer (developer tool, debug builds with --dev-shortcuts)
 	var wl := _UiWindow.new()
@@ -1389,6 +1400,7 @@ func _ensure_windows() -> void:
 	_wl_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	wl_scroll.add_child(_wl_ctrl)
 	_wl_modal = wl
+	_PadNav.attach(wl, {focus_root = wl_scroll, scroll = wl_scroll, on_close = _close_windows_from_ui})
 
 	# Local valley sketch with rumours, prices and journal lines
 	var mp := _UiWindow.new()
@@ -1419,6 +1431,7 @@ func _ensure_windows() -> void:
 	_map_market_lbl = _map_section(rv, "Market prices here")
 	_map_journal_lbl = _map_section(rv, "Traveller's journal")
 	_map_modal = mp
+	_PadNav.attach(mp, {focus_root = scroll, scroll = scroll, on_close = _close_windows_from_ui})
 
 
 func _map_section(parent: Control, title: String) -> Label:

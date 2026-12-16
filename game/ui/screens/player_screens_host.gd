@@ -19,12 +19,17 @@ extends Control
 signal screen_opened(player_slot: int, screen_id: StringName)
 signal screen_closed(player_slot: int, prev_screen_id: StringName)
 signal skin_updated(player_slot: int, screen_id: StringName, skin_id: String)
+## The hub's way to the Chronicle Book and the Worldline (lane b-pad): the header buttons, menu_secondary (X / R)
+## and menu_tertiary (Y / F). The buttons show only while a scene listens (the valley does).
+signal chronicle_book_requested(player_slot: int)
+signal worldline_requested(player_slot: int)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
 const JournalScreenT := preload("res://ui/screens/journal_screen.gd")
 const InventoryScreenT := preload("res://ui/screens/inventory_screen.gd")
 const MapScreenT := preload("res://ui/screens/map_screen.gd")
@@ -78,6 +83,8 @@ const TAB_SPECS: Array[Dictionary] = [
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
 const PREV_TAB_ACTIONS: Array[StringName] = [&"menu_tab_prev", &"ui_tab_prev"]
 const NEXT_TAB_ACTIONS: Array[StringName] = [&"menu_tab_next", &"ui_tab_next"]
+const BOOK_ACTIONS: Array[StringName] = [&"menu_secondary"]
+const WORLDLINE_ACTIONS: Array[StringName] = [&"menu_tertiary"]
 
 const _M7_CTX_KEYS: PackedStringArray = [
 	"progression_world",
@@ -147,6 +154,8 @@ var _content_stack: Control
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
 var _group_btn: Button
+var _book_btn: Button
+var _worldline_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
 var _page_themes: Dictionary = {}        # StringName -> Theme
@@ -227,6 +236,21 @@ func _ensure_ui() -> void:
 	_hint_lbl.theme_type_variation = &"SectionLabel"
 	_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_win.header_extra.add_child(_hint_lbl)
+	# The Chronicle Book and the Worldline live outside the hub; these reach them without a mouse or an F key.
+	_book_btn = Button.new()
+	_book_btn.name = "HubBookButton"
+	_book_btn.text = "Chronicle Book"
+	_book_btn.focus_mode = Control.FOCUS_ALL
+	_book_btn.visible = false
+	_book_btn.pressed.connect(request_chronicle_book)
+	_win.header_extra.add_child(_book_btn)
+	_worldline_btn = Button.new()
+	_worldline_btn.name = "HubWorldlineButton"
+	_worldline_btn.text = "Worldline"
+	_worldline_btn.focus_mode = Control.FOCUS_ALL
+	_worldline_btn.visible = false
+	_worldline_btn.pressed.connect(request_worldline)
+	_win.header_extra.add_child(_worldline_btn)
 
 	# Page stack: a plain Control, so a page's minimum size can never push the window past its maximum.
 	_content_stack = Control.new()
@@ -561,7 +585,45 @@ func open_screen(screen_id: StringName) -> bool:
 	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
 		MouseCaptureOwner.hold(self, &"screen", true, player_slot)
 
+	focus_active_page.call_deferred()
 	screen_opened.emit(player_slot, screen_id)
+	return true
+
+
+## Puts keyboard / gamepad focus on the open page: its first enabled control (never a text field), else the page's
+## own tab. Returns the control that took focus.
+func focus_active_page() -> Control:
+	if not _open or not is_inside_tree() or not is_visible_in_tree():
+		return null
+	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	var target: Control = PadNav.first_focusable(scr) if scr != null else null
+	if target == null:
+		target = _tab_buttons.get(_active_screen_id, null) as Control
+		if target != null and not target.is_visible_in_tree():
+			target = null
+	if target != null:
+		target.grab_focus()
+	return target
+
+
+func has_focus_inside() -> bool:
+	if not _open or not is_inside_tree():
+		return false
+	var fo := get_viewport().gui_get_focus_owner()
+	return fo != null and _win != null and _win.is_ancestor_of(fo)
+
+
+func request_chronicle_book() -> bool:
+	if chronicle_book_requested.get_connections().is_empty():
+		return false
+	chronicle_book_requested.emit(player_slot)
+	return true
+
+
+func request_worldline() -> bool:
+	if worldline_requested.get_connections().is_empty():
+		return false
+	worldline_requested.emit(player_slot)
 	return true
 
 
@@ -729,6 +791,17 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		if _any_action_pressed(event, NEXT_TAB_ACTIONS):
 			cycle_tab(1)
 			return true
+		if _any_action_pressed(event, BOOK_ACTIONS) and request_chronicle_book():
+			return true
+		if _any_action_pressed(event, WORLDLINE_ACTIONS) and request_worldline():
+			return true
+		if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) or _any_action_pressed(event, PadNav.SCROLL_DOWN_ACTIONS):
+			var dir := -1 if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) else 1
+			PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir)
+			return true
+		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
+		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
+			return focus_active_page() != null
 
 	for spec: Dictionary in TAB_SPECS:
 		var act: StringName = spec["action"]
@@ -999,6 +1072,14 @@ func _sync_tab_bar() -> void:
 	if _hint_lbl != null:
 		_hint_lbl.text = "%s / %s  Pages" % [_resolved_action_label(&"menu_tab_prev", "["), _resolved_action_label(&"menu_tab_next", "]")]
 		_hint_lbl.tooltip_text = "Previous page / next page"
+	if _book_btn != null:
+		_book_btn.visible = not chronicle_book_requested.get_connections().is_empty()
+		_book_btn.tooltip_text = "Open the Chronicle Book [%s]" % _resolved_action_label(&"menu_secondary", "R")
+		_book_btn.add_theme_font_size_override(&"font_size", tab_px)
+	if _worldline_btn != null:
+		_worldline_btn.visible = not worldline_requested.get_connections().is_empty()
+		_worldline_btn.tooltip_text = "What has followed from your deeds [%s]" % _resolved_action_label(&"menu_tertiary", "F")
+		_worldline_btn.add_theme_font_size_override(&"font_size", tab_px)
 
 
 func _on_window_tab_selected(id: String) -> void:

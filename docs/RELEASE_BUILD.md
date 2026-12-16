@@ -78,7 +78,7 @@ The first status column is the 2026-12-16 WS11 reading on `528b684`, kept as the
 | # | Gate | Evidence it needs | Status on `528b684` | Status on `f82d09c` (evidence) |
 |---|---|---|---|---|
 | S1 | Exported EXE built with `-Mode release -StrictReleaseDll` from the merged head | `dist/windows` rebuilt; release DLLs in `game/bin` | open (DLLs exist; package from 2026-12-13 is stale) | **met (PC, 2026-12-16).** The PC lead built the Windows release from integration `f82d09c` with the release DLLs (§5, verified record) |
-| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **met (PC, 2026-12-16).** Exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows, release build from `f82d09c` (§5). Headless twin in the editor build: `test_release_flow_probe` 12/12. The smoke's boot check expects `input=124/124` (`f82d09c`) |
+| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **met (PC, 2026-12-16).** Exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows, release build from `f82d09c` (§5). Headless twin in the editor build: `test_release_flow_probe` 12/12. The smoke's boot check expects `input=124/124` on `f82d09c`, `input=126/126` after b-pad |
 | S3 | 12/12 shots pass by eye on one commit | `docs/visual-audit/OVERHAUL_REPORT.md` | open (baseline 0/12) | **open, frames owed** (no after-sheet at one commit yet) |
 | S4 | 6/6 overhaul checks PASS (`run_probes.sh --strict --require-probes`) | probe summary | open | **open: 2/6 static PASS, 4 NEEDS_PC.** `bash tools/ci/overhaul_checks_ci.sh` on this head: rig_scale PASS, road_vignettes PASS (0/6 roads fail, longest bare 52 m, 28 vignettes); gear_clearance, ground_confetti, perf_budget, ui_layout runtime need the PC probes |
 | S5 | `verify_release_readiness.py --strict`; headless core list green | CI output | open on the merged head | see `docs/slice/docs-sync/README.md` "Gates" for the core-list run on this lane's head (docs/test-only changes on `f82d09c`) |
@@ -108,13 +108,12 @@ Not claimed: GAME_PLAN M4's 2 × 2 km with 3-5 hamlets (Q11, §0.3 item 5) stays
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 124 actions, 40 prefs, MainMenu).
-  # 2026-12-16 (docs-sync, integration f82d09c): PASS needs exactly 124 InputMap actions and 40 prefs
-  # (game/scenes/launcher.gd:438, :441), and data/input/actions.json has 124 actions (122 before WS4 added
-  # open_chronicle_book and open_worldline) and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
-  # Confirmed on f82d09c (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=124/124 prefs=40 menu=ok ...".
-  # Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4), and re-sync every count
-  # after any branch that adds actions (cloud B's b-pad) merges.
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 126 actions, 40 prefs, MainMenu).
+  # 2026-12-16 (docs-sync f82d09c, then b-pad): PASS needs exactly 126 InputMap actions and 40 prefs
+  # (game/scenes/launcher.gd `_check_boot`), and data/input/actions.json has 126 actions (122 before WS4 added
+  # open_chronicle_book and open_worldline, 124 before b-pad added menu_scroll_up / menu_scroll_down) and
+  # data/config/client_prefs.json 40 prefs (34 per player, 6 host). Expected line: "REALM_LAUNCHER_BOOT_CHECK PASS ...
+  # input=126/126 prefs=40 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)
@@ -250,7 +249,7 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smo
 What `test_exported_exe_smoke.ps1` verifies directly against the exported `RealmGDX.exe` + `RealmGDX.pck` (prints a structured PASS/FAIL summary table and exits `0` only on full PASS):
 1. **Staged artifacts & PE headers:** `RealmGDX.exe`, `RealmGDX.pck`, `chronicle*.dll`, `realm_voxel*.dll`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `MANIFEST.sha256`, and sibling `data/` (including `data/l10n/ui_en.json`).
 2. **Full SHA-256 manifest audit:** verifies every single entry in `MANIFEST.sha256` on disk (including `HOW_TO_PLAY.txt` and `PLAY_REALMGDX.bat`).
-3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `124/124` InputMap actions, `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
+3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `126/126` InputMap actions (124 before b-pad), `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
 4. **4-Scene headless `.pck` smoke probes:** launches `RealmGDX.exe --headless --quit-after 120 -- --scene <valley|inn|hamlet|dungeon>` with timeout protection and verifies clean exit `0` and **zero fatal GDScript / engine errors**.
 
 #### Flow probe (`-FlowProbe`, added 2026-12-16)

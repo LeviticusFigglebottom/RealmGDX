@@ -15,6 +15,7 @@ signal command_requested(op_name: StringName, args: Dictionary, player_slot: int
 const _Skin = preload("res://ui/ui_skin.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
+const _PadNav = preload("res://ui/kit/pad_nav.gd")
 
 const LIST_WIDTH := 320.0
 const MIN_SIZE := Vector2(940.0, 540.0)
@@ -558,6 +559,35 @@ func _ensure_ui() -> void:
 	_action_row.name = "Actions"
 	_action_row.add_theme_constant_override("separation", 10)
 	right.add_child(_action_row)
+	# Lane b-pad: focus lands on the writ being read when the board opens; the right stick / Page keys scroll.
+	# The back keys stay with the window's owner (WorldHudOrchestrator).
+	_PadNav.attach(self, {preferred = focus_target})
+
+
+## The writ being read: its title button (the board sorts it first). Null before the board has writs.
+func focus_target() -> Control:
+	if _contract_list_box == null:
+		return null
+	var card := _contract_list_box.get_node_or_null("Writ_%d" % selected_contract_id)
+	var b: Control = card.find_child("Read", true, false) as Control if card != null else null
+	return b if b != null and b.is_visible_in_tree() else null
+
+
+func _focus_inside() -> bool:
+	if not is_inside_tree():
+		return false
+	var fo := get_viewport().gui_get_focus_owner()
+	return fo != null and is_ancestor_of(fo)
+
+
+func _refocus_after_rebuild() -> void:
+	if not is_visible_in_tree() or _focus_inside():
+		return
+	var t := focus_target()
+	if t == null:
+		t = _PadNav.first_focusable(self)
+	if t != null:
+		t.grab_focus()
 
 
 func refresh() -> void:
@@ -565,6 +595,7 @@ func refresh() -> void:
 		return
 	var all_contracts := engine.list_contracts()
 	_board_count_lbl.text = "%d in all" % all_contracts.size()
+	var had_focus := _focus_inside()
 
 	if selected_contract_id == 0 or engine.get_contract(selected_contract_id).is_empty():
 		if showcase_highlight_contract_id != 0 and not engine.get_contract(showcase_highlight_contract_id).is_empty():
@@ -575,6 +606,8 @@ func refresh() -> void:
 	_rebuild_contract_cards(all_contracts)
 	_rebuild_clue_web_panel()
 	_rebuild_outcome()
+	if had_focus:
+		_refocus_after_rebuild.call_deferred()
 
 
 func _clear_children(node: Node) -> void:

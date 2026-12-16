@@ -540,6 +540,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var orch: Variant = scene.get("hud_orchestrator")
+	# Lane b-pad: Esc on the interaction card (granary, notice board, stall, arrest, a station) belongs to the card's
+	# owner (LivingValley / the orchestrator close it); it never opens the pause menu over the card.
+	if not visible and orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_interaction_card_open():
+		return
 	if orch is WorldHudOrchestrator and (
 		(orch as WorldHudOrchestrator).is_screens_open()
 		or (orch as WorldHudOrchestrator).is_dev_console_open()
