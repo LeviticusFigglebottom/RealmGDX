@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 16:40 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 17:30 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ Updated 2026-12-16 16:40 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **merged** into integration `d654cf3` | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
-| PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
+| PC slice-ws3 | `claude/slice-ws3` | fb6ef67 | **ready to merge** (contains integration f82d09c) | test_ws3_talk 19/19 (re-verified by the cloud lead), ws3_dialogue_s09 8/8 (4 resolutions x 2 text sizes, contrast >= 5.13:1, ui_layout runtime 0), ws3_valley_talk_live 11/11, ws3_hamlet_talk_live 5/5; core 75/75 (5 reruns: shared user:// / OOM); overhaul_checks exit 0; data_tools 52/55 (stale SAVES row fixed in docs-sync; FORK_DRIFT) | one command `tools/visual_audit/ws3_talk_frames.gd`: valley talk 1080p + 2560x1080, Marta's tie, Rowan's quest + journal, hamlet talk, second-hand deed line |
 | ws7b (was inn-purse) | `claude/cloud-ws7b` | dd48356 | finishing: merging b736beb to reconcile background coin with ws5c's adopt_purse | test_inn_purse 9/9; flagon_door 12/12, journey_continuity 18/18 alone (isolated user://); ws7_economy 54/54; first_ten_minutes 9/9; core 69/72 (shared user:// + OOM; pass alone); data_tools 51/55 (integration seams + FORK_DRIFT) | inn purse on entry; a purchase; the valley purse after leaving; the inn's "silver" labels |
 | ws5c | `claude/cloud-ws5c` | 82624e0 | **merged** into integration `b736beb` | test_ws5c_one_purse 22/22, test_ws5c_granary_lights 16/16; core 68/68 Godot + 5/5 Python (OOM reruns alone); ws5b/m4/ws7 suites green; data_tools 52/55 (3 integration-seam failures, not this lane: see Log); overhaul_checks exit 0 | arrest card fine affordable / unaffordable; granary at night before / after arson / next night / scorched |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
@@ -780,3 +780,29 @@ INBOX acted on (docs-sync and polish-r4 merged into `900cf90`):
   `900cf90`.
 - **tm09:** the TM09 golden is kept. If the cause is the shared `user://`, the lane also adds per-run user-data
   isolation to `tools/ci/run_godot_headless_ci.sh` for everyone.
+
+### 2026-12-16 17:30 UTC: `claude/slice-ws3` ready to merge (`fb6ef67`)
+- **Valley talk:** `valley_talk.gd` on top of a shared per-slot `resident_talk.gd`. E within 2.8 m opens the
+  DialoguePanel through the orchestrator's existing `connect_dialogue_panel`; the orchestrator file is unedited.
+  - Conversations run on ws5's people.
+  - The WS2 tie line comes first.
+  - Quest givers' hooks accept into the journal. Givers are matched by **name**, because Belorgard person ids collide
+    with Chronicle ids.
+- **Hamlet talk:** the hamlet binds its own named people (`hamlet_people.gd`); 50/50 residents are named.
+- **Telling residents apart:** the first quirk line is each speaker's own, via an opt-in option in `text_grammar`. The
+  inn's lines and seeds are unchanged.
+- **S09 panel:** portrait cell, name plaque, vertical numbered choices. It works by keys and pad through actions.
+- **Other changes:**
+  - The silent "E buys grain" is gone.
+  - Barks use real names.
+- **Shared edits:**
+  - `living_valley.gd`: the talk hook and grain-branch removal in `action_context_interact`; dialogue is now a modal
+    in `sync_modal_input_state`; "talk" is added to the `overhaul_probe_*` screens.
+  - `hamlet_demo.gd`: 2 hooks.
+  - `text_grammar.gd` `expand`.
+  - `valley_quest_board.gd`: `hook_quest`.
+- **Not done** (AI owner): residents don't stop and face the player while talking.
+- **Re-sync:** docs-sync owes the guide's villager-talk lines.
+- **Process incident:** all worktrees share one `git stash`. WS3's `stash pop` applied ws5c's WIP; nothing foreign was
+  committed, and ws5c's work had already landed. The shared rules now forbid `git stash`. **Same risk for cloud B and
+  any PC lanes using worktrees.**
