@@ -113,7 +113,8 @@ def test_held_tools_have_the_fist_on_the_handle():
 # ---------------------------------------------------------------- grounded props (aip_stations.py)
 
 PLACED = ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade", "hunters_blind",
-          "road_patrol", "wandering_minstrel", "cart_raided"]
+          "road_patrol", "wandering_minstrel", "cart_raided",
+          "belorgard_stable"]     # lane prod-mount: Harrow's Stable (aip_mounts.py)
 # The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
 WAYSTONES = ["waystone_guild", "waystone_cathedral", "waystone_wayfarer", "waystone_assize", "waystone_physick"]
 

@@ -22,9 +22,9 @@ check(doc) returns a list of (model, rule, message). Rules:
 from aip_sculpt import FACES, components
 
 SURFACES = ("MATTE", "LEAF", "STONE", "WOOD", "METAL", "GLASS", "SOIL", "CLOTH", "SKIN")
-KINDS = ("animal", "vehicle", "part", "furniture", "goods", "held", "station")
+KINDS = ("animal", "mount", "vehicle", "part", "furniture", "goods", "held", "station")
 STANCES = ("ground", "feet", "stride", "air", "held", "part")
-MAX_SIZE = {"animal": (20, 48, 48), "vehicle": (32, 48, 96), "part": (8, 20, 20), "furniture": (40, 20, 40),
+MAX_SIZE = {"animal": (20, 48, 48), "mount": (20, 48, 60), "vehicle": (32, 48, 96), "part": (8, 20, 20), "furniture": (40, 20, 40),
             "goods": (16, 16, 16), "held": (9, 16, 40),
             "station": (96, 64, 96)}
 MAX_MATERIALS = 16
@@ -45,6 +45,8 @@ ANIMALS = {
     "rabbit": ("sit", ("hop", "hop_b"), ("alert",)),
     "bird": ("perch", ("fly_a", "fly_b"), ("peck",)),
     "crow": ("perch", ("walk_a", "walk_b"), ("fly_a", "fly_b", "peck")),
+    # lane prod-mount: the rider's horse (kind "mount": a saddled horse at full gallop is longer than any wild animal)
+    "horse": ("stand", ("walk_a", "walk_b"), ("trot_a", "trot_b", "canter_a", "canter_b", "run_a", "run_b", "graze")),
 }
 REQUIRED = ("cart_body", "cart_wheel", "wagon_body", "wagon_wheel_front", "bench", "table", "stool", "crate",
             "basket_goods", "barrel", "hammer", "ladle", "broom", "basket", "lantern", "hoe", "scythe",

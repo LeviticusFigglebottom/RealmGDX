@@ -392,6 +392,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("progression", _progress_adapter)
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
+	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 
 
 func _current_chronicle_tick() -> int:
@@ -1375,6 +1376,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	_valley_adapter.begin_staged_load()
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
+	ValleyMountSave.begin_load(self)  # prod-mount
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
