@@ -95,7 +95,7 @@ Every image was looked at. Notes on what was found and fixed:
   - the scar was a flat pink that read as paint on olive skin. It is now a shade of the wearer's own skin.
 - Heavy eyes lost their whites on deep skins. They keep the whites now, and the lid hoods the outer corners.
 - The Elder face (ebony skin, white heavy brows and full beard) read as a white mask. Two changes: the beard no longer covers the cheek row under the eyes, and the heavy brow juts only at its outer ends.
-- The valley and inn frames above were taken **before** these two fixes, so b_valley still shows the mask. `frames/heroes_after/` has the re-render from HeroPreview.
+- The valley and inn frames above were taken **before** these two fixes, so b_valley still shows the mask. `frames/heroes_after/` has the HeroPreview re-render after the fixes (faces_elder, faces_wayfarer, faces_fenwitch, lineup). The Elder's brows, eye whites and beard are now separate, though at lineup distance the face still reads weaker than on light skins.
 
 ## Gates
 
@@ -106,9 +106,9 @@ Every image was looked at. Notes on what was found and fixed:
 | `input_lint.py --strict-raw` | 0 errors, 0 raw-key matches |
 | `raw_rng_lint.py check` | 0 errors |
 | `fork_drift.py --check docs/FORK_DRIFT.md` | fresh |
-| `data_tools_ci.sh` (after merging integration 900cf90) | 55/55 passed (264 s) |
+| `data_tools_ci.sh` (after merging integration 190c29a) | 55/55 passed (240 s) |
 | `overhaul_checks_ci.sh` | exit 0. rig_scale, road_vignettes and ui_layout (static) PASS; the other checks are NEEDS_PC (report only) |
-| `run_godot_headless_ci.ps1 -Profile core` | 77/77 passed (2261 s) |
+| `run_godot_headless_ci.ps1 -Profile core` | 82/82 passed (2376 s), including ws7b inn purse 10/10 |
 
 All Godot runs used `APPDATA=<worktree>/.userdata` (lead's rule). `.userdata/` is in `.git/info/exclude`.
 | Perf (creator pages) | 125–191 draw calls; valley 210–232; inn 716–1012 (the inn's own load) |
