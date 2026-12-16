@@ -157,7 +157,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	sync()
 	var agent := join_slot(slot)
 	var victim := int(opts.get("victim", 0))
-	if opts.has("victim_key"):
+	if String(opts.get("victim_key", "")) != "":
 		victim = int(store.person_by_key(StringName(String(opts["victim_key"]))))
 	if victim != 0 and not store.persons.has(victim):
 		victim = 0

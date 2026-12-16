@@ -275,6 +275,33 @@ func on_combat_hit(hit: Dictionary) -> void:
 	_done(dl.bandit_slain(player_slot, String(hit.get("target_id", "")), at, observers()))
 
 
+# ------------------------------------------------------------------ matter and magic (WS6's deeds, downstream)
+
+## A MatterDeeds record (SIM_CONTRACT 10.1 shape: kind int, agent, targets, place: Vector3, magnitude, slot) from
+## the valley's MatterSim or spells. WS6 binds `matter_deeds.sink = deeds_presenter.on_matter_deed`. Witnesses are
+## re-resolved here by sight line, as the inn does. Fire at the tithe granary is the granary's arson deed.
+func on_matter_deed(d: Dictionary) -> Dictionary:
+	var dl := _deeds()
+	if dl == null or int(d.get("slot", player_slot)) != player_slot or int(d.get("agent", 0)) == 0:
+		return {"ok": false, "error": "not this player's deed"}
+	var kind_name := String(d.get("kind_name", ""))
+	if kind_name == "" and int(d.get("kind", 0)) < ValleyDeeds.E.DEED_KINDS.size():
+		kind_name = String(ValleyDeeds.E.DEED_KINDS[int(d.get("kind", 0))])
+	var at: Vector3 = d.get("place", _player_pos()) if d.get("place") is Vector3 else _player_pos()
+	var near_granary := Vector2(at.x, at.z).distance_to(Vector2(ValleyDeeds.GRANARY_POS.x, ValleyDeeds.GRANARY_POS.z)) <= GRANARY_REACH_M
+	var rec: Dictionary
+	if kind_name == "Arson" and near_granary:
+		rec = dl.burn_granary(player_slot, at, observers(), _los)
+	elif kind_name in ["Arson", "Vandalism", "Extinguish", "Assault", "Wound", "IllegalCasting"]:
+		rec = dl.record(player_slot, StringName(kind_name), {"pos": at, "observers": observers(), "los": _los,
+			"magnitude": clampf(float(d.get("magnitude", 1.0)), 0.1, 2.0), "subkind": String(d.get("subkind", "")),
+			"victim_key": "wendel_marsh" if near_granary else "", "place_key": "granary" if near_granary else "market"})
+	else:
+		return {"ok": false, "error": "no valley deed for %s" % kind_name}
+	_done(rec)
+	return rec
+
+
 # ------------------------------------------------------------------ every frame
 
 func tick(dt: float) -> void:

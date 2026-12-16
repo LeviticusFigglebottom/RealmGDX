@@ -102,6 +102,11 @@ func _run() -> void:
 	var kills: Array = s.deeds.log.filter(func(r): return String(r.kind) == "Kill")
 	u.check(kills.size() == 1 and bool(kills[0].chronicle_ok), "the captain's fall is a Kill deed and DEED_KILL_BANDIT_CAPTAIN")
 	u.check(bool(s.get_structure_state(0).get("bandits_cleared", false)), "the road is marked clear")
+	# ---- a MatterDeeds record (WS6's spell fire), downstream ----
+	var md: Dictionary = lv.deeds_presenter.on_matter_deed({"kind": 5, "kind_name": "Arson", "subkind": &"flame_bolt", "agent": 1,
+		"targets": [], "place": Vector3(-2.0, 3.5, -24.0), "magnitude": 0.8, "slot": 0})
+	u.check(bool(md.get("ok", false)) and String(md.get("kind", "")) == "Arson" and int(md.get("event", 0)) != 0,
+		"a spell's fire in the square (MatterDeeds shape) becomes an Arson deed with witnesses by sight line", (md.get("witnesses", []) as Array).size())
 	for _i in 20:
 		lv._process(0.1)
 	u.check(true, "the presenter ticks (barks, the watch, proclamations) without error")
