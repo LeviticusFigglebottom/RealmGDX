@@ -1127,8 +1127,9 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			blocked = true
 			raw_dmg *= 0.28
 			poise_dmg *= 0.55
-			if kind == "duelist":
-				# P3: Ser Aldric answers a blow on his shield at once: spam into a guard is punished, as he teaches.
+			if kind == "duelist" or kind == "bandit":
+				# P3: a blow on a raised shield is answered at once: swinging into a guard is punished (Ser Aldric
+				# teaches it; the road's bandits enforce it).
 				target["cooldown_t"] = minf(float(target.get("cooldown_t", 0.0)), 0.15)
 
 	# Effective damage after armor DR mitigated by weapon armor_pierce

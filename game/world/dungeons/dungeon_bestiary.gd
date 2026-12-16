@@ -562,7 +562,10 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	rec.awake = true
 	rec.hurt_by_slot = slot
 	rec.hurt_t = 0.0
-	rec.hold_t = 0.0                        # a solid blow interrupts the wind-up
+	# P3: a blow that does not break poise does not stop a wind-up (it used to end the hold, so the blow fell at
+	# once: unreadable). Breaking poise does: the occupant reels and its attack is called off.
+	if float(rec.max_poise) <= 0.0:
+		rec.hold_t = 0.0
 	var defeated := false
 	var loot: Dictionary = {}
 	# P3: poise. A body that runs out reels (a riposte opening); a reeling body is not broken again.
@@ -575,6 +578,9 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 			rec.reel_kind = "staggered"
 			rec.special = ""
 			staggered = true
+			rec.hold_t = 0.0
+			if String(ai.state) == "telegraph":
+				ai.call("_transition", &"stalk")
 	if ai.hp <= 0.0 and bool(rec.alive):
 		defeated = true
 		rec.alive = false
@@ -937,21 +943,22 @@ func nudge_target(id: String, delta: Vector3) -> void:
 	rec.cell = _move_clamped(rec, from, from + Vector3(delta.x, 0.0, delta.z) / S)
 
 
-## P3: true while another occupant holds the attack token and `rec` is already near enough to strike.
+## P3: true while another occupant holds the attack token on the same player and `rec` is already near enough to
+## strike that player. The token is held by an occupant winding up or striking within reach of that player, and for
+## the gap after a blow lands.
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
-	var busy := sim_time < _token_free_at
-	if not busy:
-		for o: Dictionary in occupants:
-			if o != rec and bool(o.alive) and (float(o.hold_t) > 0.0 or float(o.attack_t) >= 0.0):
-				busy = true
-				break
-	if not busy:
-		return false
 	var me := cell_to_world(rec.cell)
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
-		if actor != null and is_instance_valid(actor) and actor.global_position.distance_to(me) <= 2.2:
+		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > 2.2:
+			continue
+		if sim_time < _token_free_at:
 			return true
+		for o: Dictionary in occupants:
+			# (a hold longer than any wind-up is a body parked by a script, not one winding up)
+			if o != rec and bool(o.alive) and ((float(o.hold_t) > 0.0 and float(o.hold_t) <= _cur_windup(o) + 0.05) or float(o.attack_t) >= 0.0) \
+					and actor.global_position.distance_to(cell_to_world(o.cell)) <= 2.6:
+				return true
 	return false
 
 

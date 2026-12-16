@@ -10,7 +10,7 @@
         "bandit_skirmisher": {
           "hp": 85.0,
           "poise": 40.0,
-          "attack_damage": 15.0,
+          "attack_damage": 13.0,
           "attack_poise": 14.0,
           "armor_dr": 0.14,
           "move_speed": 3.25
@@ -18,7 +18,7 @@
         "bandit_cleaver": {
           "hp": 130.0,
           "poise": 70.0,
-          "attack_damage": 27.0,
+          "attack_damage": 22.0,
           "attack_poise": 34.0,
           "armor_dr": 0.25,
           "move_speed": 2.45
@@ -38,7 +38,7 @@
       "fighters": {
         "duelist_ser_aldric": {
           "hp": 240.0,
-          "poise": 70.0,
+          "poise": 90.0,
           "attack_damage": 24.0,
           "attack_poise": 16.0,
           "armor_dr": 0.3,
@@ -52,9 +52,9 @@
       "gap_doc": "One occupant winds up at a time; after a blow the next may begin this long after (the road's attack-token beat).",
       "doc": "The Hollowbone Barrow's occupants. windup_s is the read the player gets (hold before the blow, floor 0.40); recover_s the opening after each blow; reel_s how long a parried or poise-broken occupant reels (a riposte opening); poise how much it takes to break.",
       "species": {
-        "skeleton": {"hp": 60.0, "damage": 18.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
-        "giant_spider": {"hp": 90.0, "damage": 20.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
-        "goblin_tribe": {"hp": 45.0, "damage": 14.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0}
+        "skeleton": {"hp": 80.0, "damage": 32.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
+        "giant_spider": {"hp": 90.0, "damage": 34.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
+        "goblin_tribe": {"hp": 45.0, "damage": 24.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0}
       }
     }
   }
