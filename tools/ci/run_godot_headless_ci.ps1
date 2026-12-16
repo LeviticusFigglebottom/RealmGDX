@@ -52,6 +52,9 @@ $godotSuites = @(
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
+    # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
+    # valley load/free (about 2 minutes); the long version is in the full profile.
+    @{ Name = "test_valley_load_stress"; Script = "res://tests/world/test_valley_load_stress.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
@@ -118,7 +121,18 @@ $godotSuites = @(
     @{ Name = "test_ws9_census_dungeon"; Script = "res://tests/ws9/test_ws9_census_dungeon.gd" },
     @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
     @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
-    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" }
+    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" },
+    # WS5b: the burnt granary in the live town chunk (CraftCellPatch); people, board, director, Council and Crime in
+    # the save; the watch walking to a wanted player; the Market's shown sell price is the price paid.
+    @{ Name = "test_ws5b_granary_mesh"; Script = "res://scenes/valley/tests/test_ws5b_granary_mesh.gd" },
+    @{ Name = "test_ws5b_people_save"; Script = "res://scenes/valley/tests/test_ws5b_people_save.gd" },
+    @{ Name = "test_ws5b_watch_pursuit"; Script = "res://scenes/valley/tests/test_ws5b_watch_pursuit.gd" },
+    @{ Name = "test_ws5b_market_price"; Script = "res://scenes/valley/tests/test_ws5b_market_price.gd" },
+    # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
+    # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
+    @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
+    @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
+    @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -140,7 +154,9 @@ if ($Profile -eq "full") {
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
-        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" }
+        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
+        # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
+        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
     )
 }
 

@@ -194,13 +194,23 @@ func _exit_tree() -> void:
 	teardown()
 
 
+## True when the world's craft furnishes `zone` (belorgard_places.json `"furniture": "world"`, e.g. the Flagon's
+## inn_bar and inn_tables inside the walkable hall): no AI seats, tables, serving board or casks there.
+func _world_furnished(zone: String) -> bool:
+	return places != null and places.zones.has(zone) and String((places.zones[zone] as Dictionary).get("furniture", "")) == "world"
+
+
 func _build_furniture() -> void:
 	var seat_list: Array = []
 	for sid: String in places.seats.keys():
 		var s: Dictionary = places.seats[sid]
+		if _world_furnished(String(s.get("zone", ""))):
+			continue
 		seat_list.append({"pos": places.ground(s["pos"] as Vector2), "yaw": float(s["yaw"]), "kind": String(s["kind"])})
 	var table_list: Array = []
 	for zk: String in places.zones.keys():
+		if _world_furnished(zk):
+			continue        # the world's hall has the benches, tables, bar and kegs (and the serving board's place)
 		for t_v: Variant in ((places.zones[zk] as Dictionary).get("tables", []) as Array):
 			var t := t_v as Dictionary
 			table_list.append({"pos": places.ground(t["pos"] as Vector2), "yaw": float(t["yaw"]), "size": t["size"]})
@@ -232,6 +242,8 @@ func _goods_list() -> Array:
 		var bar := places.anchor("inn_bar", "bar")
 		var yaw_b := float((places.zones["inn_bar"] as Dictionary)["yaw"])
 		for k: Array in [["barrel", Vector2(1.5, -0.9), 0.0], ["barrel", Vector2(2.15, -0.75), 0.9], ["crate", Vector2(-1.5, -0.85), 0.25]]:
+			if _world_furnished("inn_bar"):
+				break       # the hall's own kegs stand there
 			out.append({"model": String(k[0]), "pos": places.ground(bar + BelorgardPlaces._to_world(Vector2.ZERO, yaw_b, k[1] as Vector2)), "yaw": yaw_b + float(k[2])})
 	if places.zones.has("granary") and places.has_anchor("granary", "tally"):
 		var tally := places.anchor("granary", "tally")
