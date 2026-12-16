@@ -5,7 +5,7 @@ extends SceneTree
 ##   RS01..RS05: Project/export preset integrity, DataRoot JSON resolution, live C++ Chronicle
 ##               world creation + stepping, live C++ realm_voxel volume round-trip, and UiSkin
 ##               Theme builds across neutral, dark, and all 11 cultural skins (13/13 WCAG AA).
-##   RS06..RS09: ClientPrefsStore (40 prefs) + InputBinder (122 actions), SaveGame Format-3 .rlmsav
+##   RS06..RS09: ClientPrefsStore (40 prefs) + InputBinder (124 actions), SaveGame Format-3 .rlmsav
 ##               round-trip (lossless $i64), Format-3 tamper rejection negative control, and all 7
 ##               playable PackedScene resources.
 ##   RS10..RS21: RealmLauncher boot check + route/CLI resolution + MainMenu (3 themes, Co-op,
@@ -322,7 +322,7 @@ func _run_section_1_packaging_and_natives() -> void:
 func _run_section_2_core_save_and_scene_resources() -> void:
 	print("\n=== SECTION 2: ClientPrefs/InputBinder, SaveGame Format-3 & Scene Resources (RS06..RS09) ===")
 
-	# RS06: ClientPrefsStore (40) + InputBinder(122) for slot=0
+	# RS06: ClientPrefsStore (40) + InputBinder(124) for slot=0
 	var tmp_prefs := _make_temp_dir("core_prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp_prefs)
 	ps.load_slot(0)
