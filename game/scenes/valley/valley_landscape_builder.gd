@@ -97,6 +97,14 @@ var nav_boxes: Array[Dictionary] = []      # one box per building body, for buil
 var tavern_entry: Dictionary = {}
 
 
+## A landscape freed (or its scene torn down) before a VoxelOverworld collected its craft job waits for the job's
+## worker tasks first: they run on the job, which goes with this object (lane valley-crash).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and craft_job != null:
+		craft_job.wait()
+		craft_job = null
+
+
 # ===================================================================== Preparation & Determinism
 
 ## Prepares deterministic splines, spatial buckets, height/normal grids, landmarks, and combat anchors.
