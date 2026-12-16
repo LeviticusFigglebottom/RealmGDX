@@ -93,15 +93,19 @@ func cast(actor_id: int, args: Dictionary) -> String:
 		return why
 	var f := data.form(s.form)
 	var windup := float(f.get("windup_s", 0.4))
-	# Will: spend now; overcast into debt up to 50 %, backlash chance on the overspend
+	# Will: spend now; overcast into debt up to 50 %, backlash chance on the overspend. A host that charges Will itself
+	# (ValleySpellCaster: every cast costs Will, on a matter site or not) passes the overspend as args.will_over.
 	var w := will_of(actor_id)
 	var cost := float(s.will_cost) * float(knobs["magic.cost_scale"])
 	var over := maxf(0.0, cost - float(w.cur))
-	if float(w.cur) - cost < -0.5 * float(w.max):
-		cast_refused.emit(actor_id, id, "not enough will")
-		return "not enough will"
-	w.cur = float(w.cur) - cost
-	w.last_cast = _time
+	if args.has("will_over"):
+		over = float(args.will_over)
+	else:
+		if float(w.cur) - cost < -0.5 * float(w.max):
+			cast_refused.emit(actor_id, id, "not enough will")
+			return "not enough will"
+		w.cur = float(w.cur) - cost
+		w.last_cast = _time
 	var c := {actor = actor_id, spell = id, row = s, form = f, t = windup, args = args,
 		backlash = over > 0.0 and _rng.randf() < over / float(w.max) * 2.0 * float(knobs["magic.backlash"])}
 	# per-second Bubble budget: over budget -> the windup stretches (visible), never a silent fail

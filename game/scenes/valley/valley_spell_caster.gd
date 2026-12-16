@@ -107,6 +107,8 @@ var _job := {}                      # the step in flight: {task, sites, results,
 var _lod := {}                      # site id -> ticks since its last step (sites with no player in focus)
 var _fluid_pending := {}            # site id -> {chunk: true} fluid chunks still to mesh (worker-owned during a job)
 var _time := 0.0
+var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
+var _in_tick := false
 var _frame_us := 0
 
 
@@ -275,6 +277,7 @@ func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatt
 	var magic := MagicSystem.new(data, site.region, site.actors, site.deeds)
 	magic.apply_knobs(knobs)
 	magic.will = will
+	magic.knobs["magic.will_regen"] = 0.0     # Will is the caster's (charge_will / _regen_will), with or without a site
 	magic.cast_refused.connect(func(actor: int, spell: String, why: String) -> void:
 		cast_refused.emit(_slot_of_actor(actor), spell, why))
 	site.fire.mode = StringName(String(knobs["sim.fire_response"]))
@@ -420,6 +423,19 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		out.why = "slot %d has no body" % player_slot
 		return out
 	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
+	# Will is spent on every cast, whether or not it lands on a matter site (a bolt in the barrow costs the same as one
+	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
+	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
+	if pre == "":
+		var charged := charge_will(int(p.actor), spell)
+		pre = String(charged.why)
+		out["will_over"] = float(charged.get("over", 0.0))
+	out["will"] = float(will_of(int(p.actor)).cur)
+	if pre != "":
+		out.why = pre
+		cast_refused.emit(player_slot, spell, pre)
+		cast_submitted.emit(player_slot, out)
+		return out
 	if site == null:
 		out.ok = true
 		out.why = "still waking" if not _pending.is_empty() else "no matter here"
@@ -427,7 +443,8 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
 	_seq[player_slot] = n
-	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id}
+	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id,
+		will_over = float(out.will_over)}
 	var why := bus.submit(GameCommand.make(int(p.actor), &"cast", args, player_slot, n))
 	if why == "":
 		bus.flush()
@@ -445,6 +462,53 @@ func _execute(cmd: GameCommand) -> void:
 	if magic == null:
 		return
 	magic.execute(cmd)                  # a refusal comes back through magic.cast_refused (connected in add_site)
+
+
+# ------------------------------------------------------------------ Will (every cast, with or without a matter site)
+
+## The actor's Will pool (shared with every site's MagicSystem: same dictionary).
+func will_of(actor_id: int) -> Dictionary:
+	if not will.has(actor_id):
+		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
+	return will[actor_id]
+
+
+## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
+## below). Returns {why ("" or "not enough will"), cost, over (the overspend: MagicSystem's backlash chance)}.
+func charge_will(actor_id: int, spell_id: String) -> Dictionary:
+	var row := data.spell(spell_id)
+	var w := will_of(actor_id)
+	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	if float(w.cur) - cost < -0.5 * float(w.max):
+		return {why = "not enough will", cost = cost, over = 0.0}
+	var over := maxf(0.0, cost - float(w.cur))
+	w.cur = float(w.cur) - cost
+	w.last_cast = _will_t
+	return {why = "", cost = cost, over = over}
+
+
+## A cast with no matter site under it: the checks MagicSystem makes that do not need a site (known spell, school, rank
+## and cell caps; the default rank 5).
+func _validate_free(spell_id: String) -> String:
+	var row := data.spell(spell_id)
+	if row.is_empty():
+		return "unknown spell"
+	var schools: Array = knobs.get("magic.schools", ["heat", "cold", "charge", "water", "earth", "sanctity"])
+	if not schools.has(row.substance):
+		return "school disabled"
+	var cap := mini(int(knobs["magic.cell_cap"]), data.rank_cap(5))
+	if int(row.get("cells_touched", 0)) > cap:
+		return "too many cells (%d > %d)" % [int(row.get("cells_touched", 0)), cap]
+	return ""
+
+
+## Will comes back 3 s after the last cast at 1.5 % of the pool per second (MagicSystem's rule), wherever the caster is.
+func _regen_will(dt: float) -> void:
+	_will_t += dt
+	for id: int in will:
+		var w: Dictionary = will[id]
+		if _will_t - float(w.last_cast) >= 3.0 and float(w.cur) < float(w.max):
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
 
 
 # ------------------------------------------------------------------ stepping
@@ -504,6 +568,8 @@ func update_views(eye: Vector3, delta: float) -> void:
 func tick(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	_time += delta
+	_regen_will(delta)
+	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()
 	if prewarm and not plan_sites.is_empty():
@@ -516,6 +582,7 @@ func tick(delta: float) -> void:
 					break
 	if async_step:
 		_tick_async(delta)
+		_in_tick = false
 		_frame_us += Time.get_ticks_usec() - t0
 		return
 	_acc += delta
@@ -526,12 +593,15 @@ func tick(delta: float) -> void:
 		n += 1
 	if n >= MAX_STEPS_PER_FRAME:
 		_acc = 0.0
+	_in_tick = false
 	_frame_us += Time.get_ticks_usec() - t0
 
 
 ## Synchronous step of every live site (tests and the fallback when async_step is off): the same pre / sim / post
 ## order the async path splits across the worker.
 func step_once() -> void:
+	if not _in_tick:
+		_regen_will(STEP_DT)            # a host (a test) stepping directly: Will's clock runs with the steps
 	join_step()
 	var t0 := Time.get_ticks_usec()
 	var stepping := _pre_step()
@@ -618,6 +688,7 @@ func join_step() -> void:
 
 ## One step through the worker path, waited for (tests and hosts that want a fixed step schedule on the worker).
 func step_async_once() -> void:
+	_regen_will(STEP_DT)
 	join_step()
 	_kick()
 	join_step()

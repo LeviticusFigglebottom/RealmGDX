@@ -121,6 +121,8 @@ $godotSuites = @(
     @{ Name = "test_valley_spell_hud"; Script = "res://scenes/valley/tests/test_valley_spell_hud.gd" },
     # ws6b: MatterWatch moves a fire to where it burns now (the bucket crew throws at it).
     @{ Name = "test_matter_watch_moves"; Script = "res://matter/tests/test_matter_watch_moves.gd" },
+    # ws6b: a cast costs Will with or without a matter site (a bolt in the barrow is not free).
+    @{ Name = "test_valley_spell_barrow"; Script = "res://scenes/valley/tests/test_valley_spell_barrow.gd" },
     # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
