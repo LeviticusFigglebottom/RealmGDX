@@ -485,6 +485,7 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     for token in (
         "as evening falls",
         "or simply walk in",
+        "Talk to them (E)",
         "notice board",
         "proclamation",
         "tithe granary",

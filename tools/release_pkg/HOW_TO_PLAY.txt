@@ -87,11 +87,11 @@ Settings > Controls, and a gamepad works too.
     - The tithe granary (E): give it grain bought at a stall, or set its
       thatch alight. Either way, the valley will remember.
     - The Sunken Flagon: press E at the tavern door, or simply walk in, to
-      step inside. Its regulars have names, habits and long memories. Talk
-      to them (E); some will remember you tomorrow. When the night is old,
-      rest (N). To leave, turn back to the door you came in by and press E;
-      the evening outside has gone on without you. From the forecourt, E
-      rents a room for the night instead.
+      step inside. Its regulars have names, habits and long memories.
+      Talk to them (E); some will remember you tomorrow. When the night is
+      old, rest (N). To leave, turn back to the door you came in by and
+      press E; the evening outside has gone on without you. From the
+      forecourt, E rents a room for the night instead.
 
   AROUND THE VALLEY
     Those who keep the valley's crafts leave their work where you can find
