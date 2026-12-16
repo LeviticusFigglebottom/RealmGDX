@@ -62,6 +62,11 @@ var _hip_h := SEAT_FALLBACK
 var _bob := 0.0
 var _pitch := 0.0
 var _detour_side := 1.0
+var _last_grade := 0.0
+var _last_front := 0.0
+var _fan_t := 0.0
+var _settled := false
+var _fan_dir := Vector3.ZERO
 var _detour_t := 0.0
 var _detour_clear := 0.0
 
@@ -96,6 +101,7 @@ func place(p: Vector3, yaw: float) -> void:
 	heading = wrapf(yaw, -PI, PI)
 	speed = 0.0
 	yaw_rate = 0.0
+	_settled = true
 	travel = forward()
 	var y := terrain.ground_y(p.x, p.z) if terrain != null else p.y
 	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
@@ -137,7 +143,13 @@ func tick(dt: float) -> void:
 		&"called":
 			_step(_call_intent(dt), false, false, dt, false)
 		_:
-			_step(Vector3.ZERO, false, false, dt, false)
+			if absf(speed) < 0.001 and absf(yaw_rate) < 0.001 and _settled:
+				gait = &"halt"
+				_stamina(dt)
+				idle_t += dt
+				_apply_frame(dt)
+			else:
+				_step(Vector3.ZERO, false, false, dt, false)
 	if mode == &"ridden" and rider != null:
 		_place_rider()
 	tick_usec += Time.get_ticks_usec() - t0
@@ -156,6 +168,8 @@ func _rest(dt: float) -> void:
 func call_to(target: Vector3) -> void:
 	call_target = target
 	call_t = 0.0
+	_fan_t = 0.0
+	_settled = false
 	mode = &"called"
 
 
@@ -169,10 +183,19 @@ func _call_intent(dt: float) -> Vector3:
 		arrived.emit()
 		return Vector3.ZERO
 	var dir := to / d
+	_fan_t -= dt
+	if _fan_t > 0.0 and _fan_dir != Vector3.ZERO:
+		return _fan_dir
+	_fan_t = 0.1
+	_fan_dir = _fan(dir, dt)
+	return _fan_dir
+
+
+func _fan(dir: Vector3, dt: float) -> Vector3:
 	# Around what she refuses: the first of a fan of headings whose ground she would take, keeping to the side she
 	# chose until the way to the caller has been clear for a moment (so she rounds a corner instead of dithering).
 	if _blocked_along(dir, 2.5) == &"":
-		_detour_clear += dt
+		_detour_clear += maxf(dt, 0.1)
 		if _detour_clear > 0.8:
 			_detour_t = 0.0
 		if _detour_t <= 0.0:
@@ -257,7 +280,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 			if signf(speed) == s:
 				speed = 0.0                 # she balks at the edge
 		else:
-			var grade := _grade(fwd * s)
+			var grade := _last_grade
 			if grade > 0.0:
 				want *= 1.0 - 0.45 * clampf(grade / tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))), 0.0, 1.0)
 	# Speed with momentum.
@@ -282,6 +305,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var y := pos.y
 	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
 	global_position = Vector3(np.x, y, np.z)
+	_settled = absf(speed) < 0.001 and absf(y - ny) < 0.002 and absf(yaw_rate) < 0.001
 	gait = MountData.band_of(speed)
 	_stamina(dt)
 	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
@@ -319,7 +343,9 @@ func _blocked_along(d: Vector3, reach: float) -> StringName:
 	var limit := tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0)))
 	# Here to the chest, and the chest to a stride beyond it: either rise refuses, either fall too deep refuses.
 	var far := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0) - near
-	if (gb - ga) / far > limit or (ga - g0) / near > limit:
+	_last_grade = (gb - ga) / far
+	_last_front = ga
+	if _last_grade > limit or (ga - g0) / near > limit:
 		return &"slope"
 	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
 		return &"drop"
@@ -339,6 +365,16 @@ func _blocked_along(d: Vector3, reach: float) -> StringName:
 
 # ------------------------------------------------------------------ drawing
 
+func _apply_frame(dt: float) -> void:
+	var gd := MountData.gait(gait)
+	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
+	var fr := String(gd.get("frame", "stand"))
+	if fr == "stand":
+		_set_frame("graze" if (idle_t > 6.0 and fmod(idle_t, 14.0) > 6.0 and mode == &"idle") else "stand")
+	else:
+		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
+
+
 func _apply_visual(dt := 0.0) -> void:
 	var p := global_position if is_inside_tree() else position
 	if terrain != null:
@@ -351,15 +387,7 @@ func _apply_visual(dt := 0.0) -> void:
 		global_basis = b
 	else:
 		basis = b
-	if not visuals:
-		return
-	var gd := MountData.gait(gait)
-	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
-	var fr := String(gd.get("frame", "stand"))
-	if fr == "stand":
-		_set_frame("graze" if idle_t > 6.0 and fmod(idle_t, 14.0) > 6.0 else "stand")
-	else:
-		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
+	_apply_frame(dt)
 
 
 func _set_frame(f: String) -> void:

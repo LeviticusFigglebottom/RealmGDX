@@ -1,7 +1,7 @@
 class_name ValleyMountSave
 extends RefCounted
 ## The horses saved with the journey (lane prod-mount): a GameSession subsystem adapter, `valley_mounts`, in the TRVL
-## chunk (docs/SAVES.md: TRVL carries a slot's mounts), slot scope. Per player slot: the horses owned, each one's
+## chunk (docs/SAVES.md: TRVL carries a slot's mounts), mixed scope like TRVL's other adapters. Per player slot: the horses owned, each one's
 ## state (stabled / at_large / ridden), where she stands (coarse: whole centimetres, facing in milliradians) and her
 ## stamina (tenths). JSON keeps whole numbers exact, so Continue gives back the same bytes.
 ## The live capture is ValleyMounts.capture_slot (set while the valley runs); a load stages what it read until the
@@ -21,7 +21,15 @@ class Adapter extends RefCounted:
 		return "TRVL"
 
 	func save_chunk_scope() -> String:
-		return "slot"
+		return "mixed"          # TRVL's registry scope; the shared section only carries the schema version
+
+	func save_shared_dict() -> Dictionary:
+		return {"schema_version": SCHEMA_VERSION}
+
+	func load_shared_dict(d: Variant) -> Dictionary:
+		if not (d is Dictionary):
+			return {"ok": false, "error": "valley_mounts shared section is not a Dictionary"}
+		return {"ok": true, "error": ""}
 
 	func begin_staged_load() -> void:
 		restored.clear()
