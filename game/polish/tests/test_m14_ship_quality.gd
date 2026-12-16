@@ -437,7 +437,7 @@ func _test_accessibility_verifier() -> void:
 	_check(int(gp["conflict_count"]) == 0, "a11y.gamepad_zero_conflicts")
 	_check(String(gp["menu_direct_coverage"]) == "13/13", "a11y.gamepad_menu_13_of_13")   # the twelve menu actions (b-pad scroll pair included) and map_select_site (R3)
 	_check(int(gp["direct_gamepad_bound"]) >= 38, "a11y.gamepad_direct_38_plus")
-	_check(String(gp.get("pad_pages", "")) == "7/7", "a11y.gamepad_pad_pages_7_of_7")   # lane b-pad: slice pages by pad and keyboard
+	_check(String(gp.get("pad_pages", "")) == "9/9", "a11y.gamepad_pad_pages_9_of_9")   # lane b-pad: slice pages by pad and keyboard
 	_check((gp["uncovered_actions"] as Array).is_empty(), "a11y.gamepad_zero_uncovered_gameplay_actions")
 
 	# Negative control 1: synthetic low-contrast skin MUST be rejected by WCAG + CVD audit

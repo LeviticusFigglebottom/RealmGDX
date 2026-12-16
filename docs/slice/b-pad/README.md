@@ -1,6 +1,6 @@
 # Lane b-pad: gamepad and keyboard reach for the slice pages
 
-Branch `claude/cloud-b-pad`, based on `claude/overhaul-integration` (merged at `e3e22e2`).
+Branch `claude/cloud-b-pad`, based on `claude/overhaul-integration` (merged up to `8633943`).
 
 Every player page added in the slice week now opens, takes focus, moves, takes a choice and closes with a gamepad
 alone and with the keyboard alone. A mouse is never needed.
@@ -18,6 +18,11 @@ Pad names are Xbox layout (Back = View, Start = Menu). Keyboard keys are default
 | Arrest card | opens when the watch reaches you | same | Up / Down / d-pad | Enter / A (pay, go quietly, resist) | | | Esc / B |
 | Notice board window (writs) | opens from its board | same | Arrow keys / d-pad (writs, then the case's actions) | Enter / A | | Page Up / Down / right stick | Esc / B |
 | Spell select | `5` Flame, `6` Tide, `7` Storm | d-pad right cycles (wraps) | | | | | |
+| Talk (WS3 panel) | `E` in front of a resident | X in front of a resident | Up / Down / d-pad (also `W` / `S`) | Enter, Space / A; `1`-`9` pick a line | | | Esc or Tab / B (farewell) |
+| Who You Are (P5 creator) | New Journey step 3 | same (A on "Next: Who You Are") | Arrow keys / d-pad | Enter, Space / A | `Q` `E` or `[` `]` / LB RB step Appearance, Lifepath, Discipline, Summary | | Esc / B: one page (or lifepath stage) back |
+
+Name entry on the creator's Summary needs a keyboard; a pad player uses "Suggest a name" (focus never lands in the
+name field on its own).
 
 Focus rules: a page focuses its first useful control when it opens (the open chapter's ribbon, the selected writ,
 the first choice that can be taken, else the card's Close). After a page rebuilds its rows (a choice taken, a writ
@@ -46,9 +51,10 @@ Counts moved in step: `launcher.gd` `--check-boot` (126), `test_launcher`, `test
 
 ## Gates
 
-- `test_pad_pages` (new, core list): 68/68, live valley, pushed InputEvents (keys, pad buttons, right stick), zero
-  script errors, zero orphans.
-- Accessibility verifier (`test_m14_ship_quality`): 235/235; gamepad audit adds `pad_pages` 7/7 and checks that
+- `test_pad_pages` (new, core list): 73/73, live valley, pushed InputEvents (keys, pad buttons, right stick), talk
+  included, zero script errors, zero orphans.
+- `test_pad_creator` (new, core list): 11/11, the P5 creator by pad and keys.
+- Accessibility verifier (`test_m14_ship_quality`): 235/235; gamepad audit adds `pad_pages` 9/9 and checks that
   ui_up/down/left/right/accept/cancel carry a gamepad event.
 - `input_lint --strict-raw`: 126 actions, 0 schema errors, 0 raw-key matches.
 - `test_input_and_prefs_wiring` 28/28, `test_m6_integrated` 17460/0.
@@ -73,9 +79,11 @@ Counts moved in step: `launcher.gd` `--check-boot` (126), `test_launcher`, `test
 - `game/ui/chronicle_book.gd`: new `step_chapter`, `step_page`, `focus_target`.
 - `game/quests/emergent/notice_board_view.gd`: `_ensure_ui`, `refresh`; new `focus_target`, `_focus_inside`,
   `_refocus_after_rebuild`.
+- `game/scenes/menu/creator/character_creator.gd`: `_build` (calls new `_attach_pad_nav`), `_rebuild_page` (refocus).
 - `game/polish/accessibility_verifier.gd`: `PAD_PAGE_PATHS`, `PAD_FOCUS_ACTIONS`, `audit_gamepad_coverage`.
 - `data/input/actions.json`, `docs/INPUT.md`, `docs/RELEASE_BUILD.md`, `tools/ci/run_godot_headless_ci.ps1`.
-- New: `game/ui/kit/pad_nav.gd`, `game/scenes/valley/tests/test_pad_pages.gd`.
+- `tools/release_pkg/test_exported_exe_smoke.ps1` and `tools/release_pkg/tests/test_release_pkg.py`: input=126/126.
+- New: `game/ui/kit/pad_nav.gd`, `game/scenes/valley/tests/test_pad_pages.gd`, `game/scenes/menu/tests/test_pad_creator.gd`.
 
 ## Frames owed (PC lead)
 

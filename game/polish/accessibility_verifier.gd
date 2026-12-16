@@ -111,6 +111,8 @@ const PAD_PAGE_PATHS := {
 	"stall_and_granary_cards": {"open": ["interact"], "close": ["menu_back"]},
 	"notice_board": {"open": ["interact"], "scroll": ["menu_scroll_up", "menu_scroll_down"], "close": ["menu_back"]},
 	"spell_select": {"open": ["spell_radial"]},
+	"talk": {"open": ["interact"], "move": ["dialogue_prev", "dialogue_next"], "take": ["dialogue_confirm"], "close": ["dialogue_close"]},
+	"character_creator": {"tabs": ["menu_tab_prev", "menu_tab_next"], "close": ["menu_back"]},
 }
 const PAD_FOCUS_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept", &"ui_cancel"]
 
