@@ -363,16 +363,22 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	# Valley InputMap shortcut routing (ZERO raw keys!), as decided in docs/COMBAT_CONTROLS_AUDIT_SPEC.md 7.2 and
 	# docs/UI_GODOT_AUDIT_SPEC.md section 7:
 	# - W, Shift+W and B open nothing (the old chords are gone: they fired while sprinting forward);
-	# - the worldline is a developer view on `debug_worldline` (F8): nothing for a player, a window with --dev-shortcuts;
+	# - F8 is `open_worldline` for a player (WS4: the live Worldline page, opened and closed by the same key), and the
+	#   `debug_worldline` divergence viewer only with --dev-shortcuts in a debug build;
 	# - the chronicle book opens through the scene's action and the pause key closes it;
 	# - H toggles hints; F1 is Help, so the burn deed is `debug_deed_burn` (F2) and only with --dev-shortcuts; E interacts.
 	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("W", false, false))
 	var plain_w_ignored := not sc.hud.is_any_overlay_open()
 	sc._unhandled_input(_make_key_event("W", true, false))
-	sc._unhandled_input(_make_key_event("F8", false, false))
 	sc._unhandled_input(_make_key_event("B", false, false))
 	plain_w_ignored = plain_w_ignored and not sc.hud.is_any_overlay_open()
+	sc._unhandled_input(_make_key_event("F8", false, false))
+	var player_f8_ledger: bool = sc.hud._ledger_modal != null and sc.hud._ledger_modal.visible \
+		and (sc.hud._wl_modal == null or not sc.hud._wl_modal.visible)
+	sc._unhandled_input(_make_key_event("F8", false, false))
+	player_f8_ledger = player_f8_ledger and not sc.hud.is_any_overlay_open()
+	plain_w_ignored = plain_w_ignored and player_f8_ledger
 	sc._dev_shortcuts = true
 	sc._unhandled_input(_make_key_event("W", true, false))
 	plain_w_ignored = plain_w_ignored and not sc.hud.is_any_overlay_open()

@@ -191,15 +191,16 @@ func _run() -> void:
 	else:
 		_note("almanac opens", false, "no calendar_season_hud")
 
-	# The worldline key: only with --dev-shortcuts.
+	# The worldline key: the player's Worldline page (WS4 `open_worldline`, F8) for everyone; with --dev-shortcuts in a
+	# debug build the same key opens the developer divergence viewer instead.
 	var ev := InputEventAction.new()
-	ev.action = &"debug_worldline"
+	ev.action = &"debug_worldline" if dev else &"open_worldline"
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	await _seconds(0.8)
 	var hud: Variant = _lv.get("hud")
 	var wl_open := bool(hud.call("is_any_overlay_open"))
-	_note("worldline key (%s)" % tag, wl_open == dev, "action debug_worldline exists=%s, a window opened=%s, expected %s" % [str(InputMap.has_action(&"debug_worldline")), str(wl_open), str(dev)])
+	_note("worldline key (%s)" % tag, wl_open, "action %s exists=%s, a window opened=%s" % [String(ev.action), str(InputMap.has_action(ev.action)), str(wl_open)])
 	await _save("s03_worldline_" + tag)
 	await _close_all()
 
