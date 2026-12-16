@@ -1,11 +1,18 @@
 class_name DialoguePanel
 extends CanvasLayer
 ## A framed, culture-skinned conversation panel for one local player (per-player UI state; one panel per local slot).
-## Screen-space, so it reads the same in the first-person and the top-down camera. Follows docs/UI_STYLE.md §2–§4:
-##   - Skin follows the speaker's culture (`speaker_culture`), falling back to place culture / default_culture / neutral,
-##     with dark-place override (`is_dark_place` / `place_kind`) via UiSkin.resolve_skin_id().
-##   - Hard rules enforced: upright text only, >= 26 px frame clearance from live JSON skin, EB Garamond body,
-##     Cinzel labels, culture display font for speaker header & choices, WCAG >= 4.5:1 contrast, scrollable body.
+## Screen-space, so it reads the same in the first-person and the top-down camera. Follows docs/UI_STYLE.md §2–§4 and
+## the S09 target of docs/UI_GODOT_AUDIT_SPEC.md (plate `dialogue.html`):
+##   - a bottom panel at most 1100 × 360 du, centred inside the safe frame, clear of the HUD bars below it;
+##   - the portrait oval (140 × 170 du) in its own left cell, so it never covers text;
+##   - a name plaque above the speech column; the speech column scrolls, it never clips;
+##   - the choices as ONE vertical list, numbered 1-9 (the `dialogue_choice_N` bindings), in their own column with
+##     its own scroll; reachable by keys and pad through actions: `dialogue_prev` / `dialogue_next` (and the GUI's
+##     `ui_up` / `ui_down` focus moves), `dialogue_confirm` / `ui_accept` say the highlighted one;
+##   - skin follows the speaker's culture (`speaker_culture`), falling back to place culture / default_culture /
+##     neutral, with dark-place override (`is_dark_place` / `place_kind`) via UiSkin.resolve_skin_id();
+##   - hard rules: upright text only, >= 26 px frame clearance from live JSON skin, EB Garamond body, culture display
+##     font for the speaker plaque and the choices, WCAG >= 4.5:1 contrast.
 ##
 ##   panel.player_id = <player Person id>
 ##   panel.show_response(resp)          # DialogueService.response(player_id, resp) for this player
@@ -17,10 +24,15 @@ signal choice_selected(npc: int, choice: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const PortraitT := preload("res://dialogue/ui/dialogue_portrait.gd")
 const MAX_LINES := 4
-## Lower-third panel (docs/UI_GODOT_AUDIT_SPEC.md S24): never wider than this, never taller than this share of the canvas.
-const MAX_PANEL_W := 900.0
+## S09 (docs/UI_GODOT_AUDIT_SPEC.md §1.3 and §4): bottom panel at most 1100 × 360 du. At a larger text size the
+## height may grow with the text scale, never past MAX_PANEL_H_FRAC of the canvas; both columns scroll inside it.
+const MAX_PANEL_W := 1100.0
+const MAX_PANEL_H := 360.0
 const MAX_PANEL_H_FRAC := 0.42
+const CHOICE_COL_W := 330.0
+const CELL_GAP := 22.0
 const BODY_FONT_DU := 18.0
 const BODY_FONT_FLOOR := 17
 const CHOICE_ACTIONS: Array[StringName] = [
@@ -39,6 +51,11 @@ const CLOSE_ACTIONS: Array[StringName] = [
 	&"menu_back",
 	&"pause",
 ]
+## Moving the highlight and saying it (pad d-pad / A, arrow keys / Enter). The GUI's own ui_up / ui_down / ui_accept
+## also work while a choice has focus.
+const PREV_ACTIONS: Array[StringName] = [&"dialogue_prev", &"ui_up"]
+const NEXT_ACTIONS: Array[StringName] = [&"dialogue_next", &"ui_down"]
+const CONFIRM_ACTIONS: Array[StringName] = [&"dialogue_confirm", &"ui_accept"]
 
 var player_id := 0
 var player_slot := 0
@@ -54,16 +71,23 @@ var active_skin_id := "hearthfolk"
 var active_rot_ground := false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Index of the highlighted choice (keys / pad); -1 when the menu is empty.
+var selected := -1
 
 var _root: PanelContainer
+var _row: HBoxContainer
+var _portrait: DialoguePortrait
+var _text_col: VBoxContainer
+var _choice_col: VBoxContainer
 var _eyebrow: Label
 var _hint_label: Label
+var _plaque: PanelContainer
 var _name: Label
 var _text_scroll: ScrollContainer
 var _text: RichTextLabel
-var _choices_sep: HSeparator
 var _choices_label: Label
-var _choices: GridContainer
+var _choice_scroll: ScrollContainer
+var _choices: VBoxContainer
 var _history: Array = []             # [{kind: "line"|"emote"|"player", text: String}]
 var _menu: Array = []
 var _emote_re: RegEx
@@ -93,16 +117,15 @@ func bind_input(p_binder: InputBinder, p_slot: int = 0) -> void:
 ## Ensures canonical dialogue & menu_back actions exist in Godot's InputMap without clobbering
 ## existing custom remaps registered by InputBinder, MainMenu, RealmLauncher, or tests.
 func _ensure_input_actions() -> void:
+	var need: Array[StringName] = []
+	need.append_array(CHOICE_ACTIONS)
+	need.append_array(CLOSE_ACTIONS)
+	need.append_array([&"dialogue_prev", &"dialogue_next", &"dialogue_confirm"])
 	var missing_any := false
-	for act: StringName in CHOICE_ACTIONS:
+	for act: StringName in need:
 		if not InputMap.has_action(act):
 			missing_any = true
 			break
-	if not missing_any:
-		for act: StringName in CLOSE_ACTIONS:
-			if not InputMap.has_action(act):
-				missing_any = true
-				break
 	if not missing_any:
 		return
 
@@ -148,15 +171,27 @@ func _build() -> void:
 	_root.rotation = 0.0
 	add_child(_root)
 
-	var v := VBoxContainer.new()
-	v.name = "DialogueColumn"
-	v.add_theme_constant_override("separation", 3)
-	_root.add_child(v)
+	# One row of three cells: the portrait, the speech column, the choices (S09).
+	_row = HBoxContainer.new()
+	_row.name = "DialogueRow"
+	_row.add_theme_constant_override("separation", int(CELL_GAP))
+	_root.add_child(_row)
 
-	# Reserved header eyebrow row (culture register / voice label + quiet key hint)
+	_portrait = PortraitT.new()
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_row.add_child(_portrait)
+
+	_text_col = VBoxContainer.new()
+	_text_col.name = "DialogueColumn"
+	_text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text_col.add_theme_constant_override("separation", 4)
+	_row.add_child(_text_col)
+
+	# Eyebrow row: a place of dread is named here; the quiet key hint sits on the right.
 	var top_row := HBoxContainer.new()
+	top_row.name = "EyebrowRow"
 	top_row.add_theme_constant_override("separation", 12)
-	v.add_child(top_row)
+	_text_col.add_child(top_row)
 
 	_eyebrow = Label.new()
 	_eyebrow.name = "CultureEyebrow"
@@ -172,17 +207,20 @@ func _build() -> void:
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top_row.add_child(_hint_label)
 
-	# Speaker name in the speaker culture's display font (UI_STYLE.md §4)
+	# The name plaque above the speech column, in the speaker culture's display font (UI_STYLE.md §4).
+	_plaque = PanelContainer.new()
+	_plaque.name = "NamePlaque"
+	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_text_col.add_child(_plaque)
 	_name = Label.new()
 	_name.name = "SpeakerName"
 	_name.theme_type_variation = "TitleLabel"
-	_name.clip_text = true
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	v.add_child(_name)
+	_plaque.add_child(_name)
 
 	var top_sep := HSeparator.new()
 	top_sep.add_theme_constant_override("separation", 6)
-	v.add_child(top_sep)
+	_text_col.add_child(top_sep)
 
 	# Scrollable speech column (EB Garamond body; grows cleanly and scrolls at large text_scale without clipping)
 	_text_scroll = ScrollContainer.new()
@@ -190,7 +228,8 @@ func _build() -> void:
 	_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_text_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_text_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(_text_scroll)
+	_text_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_text_col.add_child(_text_scroll)
 
 	_text = RichTextLabel.new()
 	_text.name = "SpeechText"
@@ -199,25 +238,34 @@ func _build() -> void:
 	_text.scroll_active = false
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text.custom_minimum_size = Vector2(240.0, 0.0)
 	_text_scroll.add_child(_text)
 
-	_choices_sep = HSeparator.new()
-	_choices_sep.add_theme_constant_override("separation", 6)
-	v.add_child(_choices_sep)
+	# The choices: one vertical, numbered list in its own column.
+	_choice_col = VBoxContainer.new()
+	_choice_col.name = "ChoiceColumn"
+	_choice_col.add_theme_constant_override("separation", 4)
+	_row.add_child(_choice_col)
 
 	_choices_label = Label.new()
 	_choices_label.name = "ChoicesHeading"
 	_choices_label.theme_type_variation = "SectionLabel"
 	_choices_label.text = "Ask about"
-	v.add_child(_choices_label)
+	_choice_col.add_child(_choices_label)
 
-	_choices = GridContainer.new()
-	_choices.name = "ChoicesGrid"
-	_choices.columns = 3
+	_choice_scroll = ScrollContainer.new()
+	_choice_scroll.name = "ChoiceScroll"
+	_choice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_choice_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_choice_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_choice_scroll.follow_focus = true
+	_choice_col.add_child(_choice_scroll)
+
+	_choices = VBoxContainer.new()
+	_choices.name = "ChoicesList"
 	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_choices.add_theme_constant_override("h_separation", 18)
-	_choices.add_theme_constant_override("v_separation", 0)
-	v.add_child(_choices)
+	_choices.add_theme_constant_override("separation", 2)
+	_choice_scroll.add_child(_choices)
 
 
 ## Resolves the skin_id and dark/rot override for a dialogue response per UI_STYLE.md §2 & PR #25.
@@ -288,7 +336,15 @@ func apply_skin(skin_id: String, dark_override: bool = false, rot_override: bool
 			_eyebrow.text = "A dark place"
 		else:
 			_eyebrow.text = ""
+	_skin_portrait()
 	_render_history()
+
+
+func _skin_portrait() -> void:
+	if _portrait == null or active_theme == null:
+		return
+	var f: Font = active_theme.get_font("font", "TitleLabel") if active_theme.has_font("font", "TitleLabel") else null
+	_portrait.set_skin(active_spec, f)
 
 
 ## Scale with the window height so the text stays readable from 720p to 4K, in either camera.
@@ -305,8 +361,10 @@ func _fit() -> void:
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 	_root.theme = active_theme
 	_root.rotation = 0.0
+	_skin_portrait()
 
 	var margin_px: int = int(active_theme.get_meta("content_margin", SkinLib.MIN_CONTENT_MARGIN_1080P))
+	var ts := Metrics.text_scale(text_scale)
 	var body_fs: int = Metrics.font(BODY_FONT_DU, text_scale, BODY_FONT_FLOOR)
 	var name_fs: int = Metrics.font(26.0, text_scale, 20)
 	var choice_fs: int = Metrics.font(17.0, text_scale, Metrics.FLOOR_BODY)
@@ -316,35 +374,53 @@ func _fit() -> void:
 		lbl.add_theme_font_size_override("font_size", label_fs)
 	for fs_name: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
 		_text.add_theme_font_size_override(fs_name, body_fs)
+	_portrait.set_scale_k(minf(ts, 1.25))
 
-	# Lower third, inside the safe frame: at most 900 du wide, centred, clear of the HUD bars below it.
+	# Bottom of the canvas, inside the safe frame: at most 1100 du wide, centred, clear of the HUD bars below it.
 	var safe: Rect2 = Metrics.safe_rect(vs)
 	var w: float = minf(MAX_PANEL_W, safe.size.x)
 	var sb: StyleBox = _root.get_theme_stylebox("panel")
 	var pad_x: float = (sb.content_margin_left + sb.content_margin_right) if sb != null else float(margin_px * 2)
-	var inner_w: float = maxf(240.0, w - pad_x)
-	var col_w: float = maxf(120.0, floorf((inner_w - 36.0) / 3.0))
+	var pad_y: float = (sb.content_margin_top + sb.content_margin_bottom) if sb != null else float(margin_px * 2)
+	var inner_w: float = maxf(480.0, w - pad_x)
+	var choice_w: float = minf(CHOICE_COL_W * minf(ts, 1.3), floorf(inner_w * 0.38))
+	var text_w: float = maxf(200.0, inner_w - _portrait.custom_minimum_size.x - choice_w - CELL_GAP * 2.0)
+	_choice_col.custom_minimum_size = Vector2(choice_w, 0.0)
+	_text_col.custom_minimum_size = Vector2(text_w, 0.0)
+	# The plaque hugs the name; a name longer than the column takes the column and ends in an ellipsis.
+	_plaque.size_flags_horizontal = Control.SIZE_FILL if _name.get_minimum_size().x > text_w - 40.0 else Control.SIZE_SHRINK_BEGIN
 
 	for b in _choices.get_children():
 		if b is Button:
 			var btn := b as Button
 			btn.add_theme_font_size_override("font_size", choice_fs)
-			btn.custom_minimum_size = Vector2(col_w, 0.0)
+			btn.custom_minimum_size = Vector2(choice_w - 14.0, 0.0)
 
-	_text.custom_minimum_size = Vector2(inner_w - 8.0, 0.0)
-	_text.size.x = inner_w - 8.0
+	_text.custom_minimum_size = Vector2(text_w - 8.0, 0.0)
+	_text.size.x = text_w - 8.0
 	var bottom_gap: float = maxf(Metrics.SAFE, bottom_px)
-	var max_h: float = minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE)
+	var max_h: float = minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
+	max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad_y)
 	var min_scroll_h: float = float(body_fs) * 1.3
+	_text_scroll.custom_minimum_size = Vector2(text_w, min_scroll_h)
+	_choice_scroll.custom_minimum_size = Vector2(choice_w, min_scroll_h)
+	_root.custom_minimum_size = Vector2(w, 0.0)
+	# The text column's chrome (eyebrow, plaque, rule) and the choice heading, with one line in each scroll.
+	var text_chrome: float = _text_col.get_combined_minimum_size().y - min_scroll_h
+	var choice_chrome: float = _choice_col.get_combined_minimum_size().y - min_scroll_h
 	var content_h: float = float(_text.get_content_height())
 	if content_h <= 1.0:
 		content_h = min_scroll_h * float(maxi(1, _history.size()))
-	# What the panel needs with a one-line speech column; the speech column takes what is left under the cap.
-	_text_scroll.custom_minimum_size = Vector2(inner_w, min_scroll_h)
-	_root.custom_minimum_size = Vector2(w, 0.0)
-	var chrome_h: float = _root.get_combined_minimum_size().y - min_scroll_h
-	var max_scroll_h: float = maxf(min_scroll_h, max_h - chrome_h)
-	_text_scroll.custom_minimum_size = Vector2(inner_w, clampf(content_h + 2.0, min_scroll_h, max_scroll_h))
+	var list_h: float = _choices.get_combined_minimum_size().y if _choice_col.visible else 0.0
+	var avail: float = max_h - pad_y
+	var want_text: float = clampf(content_h + 2.0, min_scroll_h, maxf(min_scroll_h, avail - text_chrome))
+	var want_list: float = clampf(list_h, min_scroll_h, maxf(min_scroll_h, avail - choice_chrome))
+	var row_h: float = maxf(_portrait.custom_minimum_size.y, text_chrome + want_text)
+	if _choice_col.visible:
+		row_h = maxf(row_h, choice_chrome + want_list)
+	row_h = minf(row_h, avail)
+	_text_scroll.custom_minimum_size = Vector2(text_w, maxf(min_scroll_h, row_h - text_chrome))
+	_choice_scroll.custom_minimum_size = Vector2(choice_w, maxf(min_scroll_h, row_h - choice_chrome))
 
 	_root.reset_size()
 	_root.size.x = w
@@ -387,6 +463,7 @@ func show_response(resp: Dictionary) -> void:
 
 	# A person's name, never a role id ("merchant" reads "Merchant"); same rule as the caption strip.
 	_name.text = CaptionStrip.display_speaker(String(resp.speaker))
+	_portrait.set_speaker(_name.text)
 	for l in resp.lines:
 		var t := String(l.text)
 		var safe := t.replace("[", "(")
@@ -399,32 +476,38 @@ func show_response(resp: Dictionary) -> void:
 
 	_menu = resp.get("menu", [])
 	for c in _choices.get_children():
-		c.queue_free()
 		_choices.remove_child(c)
+		c.queue_free()
 	var i := 0
 	for m in _menu:
 		i += 1
 		var b := Button.new()
-		b.text = "%d. %s" % [i, String(m.label)]
-		b.tooltip_text = b.text
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.name = "Choice%d" % i
+		b.text = ("%d. %s" % [i, String(m.label)]) if i <= CHOICE_ACTIONS.size() else String(m.label)
+		b.tooltip_text = String(m.label)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.theme_type_variation = "FlatChoiceButton"
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.focus_mode = Control.FOCUS_NONE
+		b.focus_mode = Control.FOCUS_ALL
+		b.set_meta(&"choice_id", String(m.id))
 		var id := String(m.id)
 		var lbl := String(m.label)
+		var idx := i - 1
 		b.pressed.connect(func() -> void: _pick(id, lbl))
+		b.focus_entered.connect(func() -> void: selected = idx)
 		_choices.add_child(b)
+	_link_focus()
 
 	var has_menu: bool = not _menu.is_empty()
-	_choices_sep.visible = has_menu
 	_choices_label.visible = has_menu
-	_choices.visible = has_menu
+	_choice_scroll.visible = has_menu
+	_choice_col.visible = has_menu
+	selected = 0 if has_menu else -1
 
 	visible = true
 	_fit()
+	_focus_selected()
 	if bool(resp.get("closed", false)):
 		get_tree().create_timer(2.0).timeout.connect(func() -> void:
 			if _menu.is_empty():
@@ -432,10 +515,36 @@ func show_response(resp: Dictionary) -> void:
 	_fit.call_deferred()
 
 
+## Up and down wrap round the list (pad and keys); left and right stay on the choice.
+func _link_focus() -> void:
+	var btns := choice_buttons()
+	var n := btns.size()
+	for k in n:
+		var b: Button = btns[k]
+		b.focus_neighbor_top = b.get_path_to(btns[(k - 1 + n) % n])
+		b.focus_neighbor_bottom = b.get_path_to(btns[(k + 1) % n])
+		b.focus_neighbor_left = NodePath(".")
+		b.focus_neighbor_right = NodePath(".")
+
+
+func _focus_selected() -> void:
+	var btns := choice_buttons()
+	if selected < 0 or selected >= btns.size():
+		return
+	var b: Button = btns[selected]
+	if b.is_inside_tree() and b.is_visible_in_tree():
+		b.grab_focus()
+
+
 func close() -> void:
+	if _root != null and _root.is_inside_tree():
+		var f: Control = _root.get_viewport().gui_get_focus_owner()
+		if f != null and _root.is_ancestor_of(f):
+			f.release_focus()
 	visible = false
 	_history.clear()
 	npc = 0
+	selected = -1
 
 
 func _pick(id: String, label: String) -> void:
@@ -443,6 +552,102 @@ func _pick(id: String, label: String) -> void:
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
 	_render_history()
 	choice_selected.emit(npc, id)
+
+
+# ------------------------------------------------------------------ queries (tests, the S09 measure, captures)
+
+## The choice buttons in list order.
+func choice_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	if _choices == null:
+		return out
+	for c in _choices.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			out.append(c as Button)
+	return out
+
+
+func portrait_cell() -> DialoguePortrait:
+	return _portrait
+
+
+func speech_text() -> String:
+	return _text.get_parsed_text() if _text != null else ""
+
+
+## Moves the highlight by `step` (wrapping) and focuses it.
+func move_selection(step: int) -> void:
+	var n := choice_buttons().size()
+	if n == 0:
+		return
+	selected = posmod((selected if selected >= 0 else 0) + step, n)
+	_focus_selected()
+
+
+## Says the highlighted choice.
+func confirm_selection() -> bool:
+	var btns := choice_buttons()
+	if selected < 0 or selected >= btns.size():
+		return false
+	btns[selected].pressed.emit()
+	return true
+
+
+func _rect_of(c: Control, k: float) -> Rect2:
+	return Rect2(c.global_position * k, c.size * k)
+
+
+## The S09 measures for the current canvas; rects in screen pixels of a window `res` pixels tall (canvas du when
+## `res` is zero): {canvas, panel, portrait, text_col, choice_col, choices, choices_vertical, portrait_left_of_text,
+## portrait_du, panel_du, fits_safe, panel_max_ok, text_fits, upright, contrast: {body, label, choice, name, portrait}}.
+func measure(res: Vector2i = Vector2i.ZERO) -> Dictionary:
+	var vs := get_viewport().get_visible_rect().size
+	var k := float(res.y) / vs.y if res.y > 0 else 1.0
+	var btn_rects: Array = []
+	var vertical := true
+	var text_fits := true
+	for b: Button in choice_buttons():
+		var br := _rect_of(b, k)
+		if not btn_rects.is_empty():
+			var prev: Rect2 = btn_rects[btn_rects.size() - 1]
+			vertical = vertical and absf(br.position.x - prev.position.x) < 1.0 and br.position.y >= prev.end.y - 0.5
+		btn_rects.append(br)
+		# The label fits its button: no clipping, the wrapped text's height is inside the button.
+		var font: Font = b.get_theme_font("font")
+		var fs := b.get_theme_font_size("font_size")
+		var sb: StyleBox = b.get_theme_stylebox("normal")
+		var inner_w := b.size.x - ((sb.content_margin_left + sb.content_margin_right) if sb != null else 0.0)
+		var hgt := font.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, fs).y
+		text_fits = text_fits and not b.clip_text and hgt <= b.size.y + 1.0 and b.size.x <= _choice_col.size.x + 0.5
+	var safe := Metrics.safe_rect(vs)
+	var panel_r := Rect2(_root.global_position, _root.size)
+	var ground: Color = active_spec.get("ground_color", Color.WHITE)
+	var ink: Color = active_spec.get("ink_color", Color.BLACK)
+	var choice_ink: Color = active_theme.get_color("font_color", "FlatChoiceButton") if active_theme != null else ink
+	var label_ink: Color = active_theme.get_color("font_color", "SectionLabel") if active_theme != null else ink
+	var name_ink: Color = active_theme.get_color("font_color", "TitleLabel") if active_theme != null else ink
+	var upright := true
+	var stack: Array[Node] = [_root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			stack.append(ch)
+		if n is Control and absf((n as Control).get_global_transform().get_rotation()) > 1e-4:
+			upright = false
+	var h_cap := maxf(MAX_PANEL_H * maxf(1.0, Metrics.text_scale(text_scale)), _portrait.custom_minimum_size.y + 120.0)
+	return {
+		"canvas": vs, "panel": _rect_of(_root, k), "portrait": _rect_of(_portrait, k), "text_col": _rect_of(_text_col, k),
+		"choice_col": _rect_of(_choice_col, k), "choices": btn_rects, "choices_vertical": vertical and btn_rects.size() >= 2,
+		"portrait_left_of_text": _portrait.global_position.x + _portrait.size.x <= _text_col.global_position.x + 0.5,
+		"portrait_du": _portrait.size, "panel_du": _root.size,
+		"fits_safe": safe.encloses(panel_r.grow(-0.5)),
+		"panel_max_ok": _root.size.x <= MAX_PANEL_W + 0.5 and _root.size.y <= h_cap + 0.5,
+		"text_fits": text_fits and _text.size.x <= _text_scroll.size.x + 0.5 and _name.size.x <= _text_col.size.x + 0.5,
+		"upright": upright,
+		"contrast": {"body": SkinLib.contrast_ratio(ink, ground), "label": SkinLib.contrast_ratio(label_ink, ground),
+			"choice": SkinLib.contrast_ratio(choice_ink, ground), "name": SkinLib.contrast_ratio(name_ink, ground),
+			"portrait": _portrait.text_contrast()},
+	}
 
 
 static func _event_matches_action_pressed(e: InputEvent, action: StringName) -> bool:
@@ -478,6 +683,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	for i in CHOICE_ACTIONS.size():
 		if _event_matches_action_pressed(e, CHOICE_ACTIONS[i]):
 			if i < _menu.size():
+				selected = i
 				_pick(String(_menu[i].id), String(_menu[i].label))
 				get_viewport().set_input_as_handled()
 			return
@@ -489,4 +695,20 @@ func _unhandled_input(e: InputEvent) -> void:
 				_pick("farewell", "Farewell.")
 			get_viewport().set_input_as_handled()
 			return
-
+	if _menu.is_empty():
+		return
+	for act: StringName in PREV_ACTIONS:
+		if _event_matches_action_pressed(e, act):
+			move_selection(-1)
+			get_viewport().set_input_as_handled()
+			return
+	for act: StringName in NEXT_ACTIONS:
+		if _event_matches_action_pressed(e, act):
+			move_selection(1)
+			get_viewport().set_input_as_handled()
+			return
+	for act: StringName in CONFIRM_ACTIONS:
+		if _event_matches_action_pressed(e, act):
+			confirm_selection()
+			get_viewport().set_input_as_handled()
+			return
