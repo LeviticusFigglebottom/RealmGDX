@@ -293,18 +293,7 @@ func _cards(lv: LivingValley) -> void:
 		await _pad(JOY_BUTTON_B)
 		u.check(not orch.is_interaction_card_open(), "arrest: B closes the card")
 	else:
-		# The watch may not have heard by morning with this seed: the arrest card is the same card, so present its
-		# shape (pay / jail / resist) through the presenter's own card and walk it.
-		lv.deeds_presenter._ensure_card()
-		lv.deeds_presenter._card.present({"title": "The Watch", "subtitle": "Belorgard", "body": "",
-			"choices": [{"id": "arrest:pay", "text": "Pay the fine", "enabled": true}, {"id": "arrest:jail", "text": "Go quietly", "enabled": true},
-				{"id": "arrest:resist", "text": "Resist", "enabled": true}], "show_hints": false, "realm_material": "forge_iron"})
-		await _settle(2)
-		u.check(_focus() == card.call(&"choice_button_at", 0), "arrest (card shape): focus lands on the first answer", [ar.get("error", ""), _fname()])
-		await _key(KEY_DOWN)
-		u.check(_focus() == card.call(&"choice_button_at", 1), "arrest (card shape): Down moves to the next answer", _fname())
-		await _pad(JOY_BUTTON_B)
-		u.check(not orch.is_interaction_card_open(), "arrest (card shape): B closes the card")
+		u.check(false, "arrest: the watch comes for the thief the next morning (seed 42)", ar.get("error", ""))
 
 
 func _notice_window(lv: LivingValley) -> void:
