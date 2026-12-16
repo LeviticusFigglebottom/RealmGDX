@@ -167,9 +167,9 @@ Settings > Controls, and a gamepad works too.
     all. A great fire can outrun the realm itself: it burns slower, and new
     flames gutter out until it dies down.
 
-    The touch spell answers only in the Sunken Flagon for now: there, H
-    casts it, and no staff is needed. In the valley, choose your substance
-    with 5, 6 or 7 and cast it with G.
+    The touch spell reaches only an arm's length: kindle a wick, douse a
+    flame, spark a wet hinge. In the Sunken Flagon, Caps Lock casts it with
+    no staff in hand.
 
   TRADE, GEAR AND CRAFT
     You set out with an arming sword in your satchel. Your Inventory (I),
@@ -226,9 +226,6 @@ Settings > Controls, and a gamepad works too.
     5 6 7               Flame, Tide, Storm
     Tab (hold)          Spell and belt wheel (in the Sunken Flagon);
                         in the valley a tap picks the next substance
-
-    In the valley the touch spell does not answer yet; H casts it in the
-    Sunken Flagon.
 
   THE WORLD
     E                   Use, talk, open, take

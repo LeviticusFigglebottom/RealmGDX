@@ -1,10 +1,21 @@
-# WS6b: follow-ups to WS6 magic (hand-over to cloud B)
+# WS6b: follow-ups to WS6 magic
 
-Branch `claude/cloud-ws6b` (from integration `633f181`). **Status: WIP, handed to cloud B** on the cloud lead's
-stop order. All five items have code and a headless test. The full core list was **not** run. The four new tests and
-the three ws6 tests were each run alone and pass (numbers below). Every edit to a shared file is listed.
+Branch `claude/cloud-ws6b`. Cloud A built items 1-5 (up to `2f8b9ee`, hand-over notes kept below). Cloud B (lane
+b-ws6b) continued it: merged integration up to `f82d09c` (which carries ws5b), switched the double-draw fix to ws5b's
+`CraftCellPatch`, chased the main-thread spike, added a MatterWatch test, and made every cast cost Will (the barrow).
+The earlier push to `claude/cloud-b-ws6b` is stale; `claude/cloud-ws6b` is the branch.
 
-## Per item
+## Cloud B continuation (what changed after 2f8b9ee)
+
+| Item | Change | Test |
+|---|---|---|
+| 3 Double draw | `ValleySiteDraw` calls `CraftCellPatch.hide_site(ow, id, true, true)` on `site_added` and `CraftCellPatch.restore_site(ow, id)` on `site_removed` (ws5b README, "For ws6b"), referenced directly (no `load()`). The mesh cut stays only for an overworld without a `dress` index or a building outside a kept chunk. Each landed patch is logged with its `main_max_ms`. | `test_valley_site_draw` 13/13: the stand-in part (mesh cut) plus a REAL part on the built valley (seed 1): while `cottage_nw` is live the town chunk leaves it out (0 -> 771,252 degenerate indices, `site_state` "hidden", collision hash unchanged), the longest main-thread patch slice is 1.18 ms, and after the site goes the chunk digest equals the one before. |
+| 2 Spike | The 40 ms main-thread spike was the post-step `MatterWatch` footprint check: a GDScript `count_box` lattice over the whole house (probe: max 16.0 ms, mean 6 ms per check). `MatterWatch.prefetch()` now reads that count on the matter worker right after the step (same tick, same cells: nothing between the step and `watch.step` changes cell materials), and `_check_footprint` uses it when tick and footprint match. `ValleySpellCaster.post_parts` times each post-step part. | `test_valley_matter_perf` 12/12; footprint part max 16.0 -> 0.04 ms; sync == async burn hash unchanged (`48941a58...`). |
+| 5 MatterWatch | Cloud A's fix (a fire's `pos` follows its strongest spot) now has its own deterministic test. | `test_matter_watch_moves` 10/10 (4/10 on the old `matter_watch.gd`). |
+| New: Will | Every cast costs Will, with or without a matter site. `ValleySpellCaster.charge_will` (MagicSystem's rule: debt down to -50 % of the pool, then "not enough will") and `_regen_will` (3 s after the last cast, 1.5 %/s) on the caster's own clock. A site cast is checked by the site's `MagicSystem._validate` first (a refused cast costs nothing), then submitted with `args.will_over`; `MagicSystem.cast` uses that as the overspend (backlash) and does not charge again. Site MagicSystems have `magic.will_regen` 0. | `test_valley_spell_barrow` 6/6: Flame/Tide/Storm at a goblin in the Hollowbone Barrow cost 3/2/9 Will with no site; overcasting ends at -30 of 74 and the next Storm is refused; Will comes back (-30.0 -> -18.9 in 13 s); a cottage Flame costs 3 once and lands. |
+| 4 cast_touch | Unchanged: Caps Lock, **124 actions** (no action added; f82d09c's exported-EXE smoke expects 124). It was in cloud A's combined commit `0de739a`, not a separate commit. | input_lint strict: 124 actions, 0 errors. |
+
+## Per item (cloud A hand-over, 2f8b9ee; see the table above for what changed)
 
 | # | Item | State | What's left |
 |---|---|---|---|
