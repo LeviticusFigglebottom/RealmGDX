@@ -10,6 +10,94 @@ Sources: `game/tools/visual_audit/capture_contact_sheet.gd -- only=01,02,03,06,1
 `game/tools/visual_audit/ui_owed_shots.gd` (the `walk_*` images; new), `game/tools/visual_audit/fp_combat_frames.gd`
 (the `fp_combat_*` images; new), `game/scenes/menu/tools/capture_title_screens.gd` (title draw calls).
 
+## Round three (integration `528b684`)
+
+Partway through, the owner took the PC: from then on no windowed Godot (the lead holds the render lock).
+Everything below that needs a window is listed under "Owed (windowed)". Headless runs were made at
+BelowNormal priority, one at a time.
+
+### What changed
+
+1. **Wind-up telegraph redesigned** (`game/combat/vfx/combat_feedback_vfx.gd`, call site in
+   `living_valley._tick_combat_feedback`). The ember ring round the shoulder and the over-head plaque are gone.
+   One marker, the same in first and third person, every part a camera-facing bar on a soot backing:
+   - a thin arc of 9 notched segments over the head, cold iron at first, lighting in pairs from both ends to
+     its crown as the windup runs (5 steps), so the time left is the dark gap;
+   - a chevron under the crown pointing at the striker; a heavy blow has two chevrons and a thicker arc
+     (shape, not only colour, tells light from heavy);
+   - a glint at the weapon (a beast's jaws): a small pip from the start, a four-point upright glint on the last
+     15 % of the windup, when the whole marker turns white ("now"). Hidden inside 0.95 m of the lens.
+   - colours: amber / red; with `accessibility.colour_blind_cues` set to anything but off, Okabe-Ito sky blue
+     / vermillion. The cream strike colour no longer forms a disc: there is no ring.
+   Decision: the marker is over the head, not at the feet or the chest, in both views; in first person the
+   glint at the blade carries the tell when the head is out of frame.
+2. **Hit sparks** no longer hang: 3 cubes thrown at 3.4 m/s with no hang time, gone in 0.16 s (was 0.28 s
+   with a 0.05 s hang). **Region banner** stays down while the hero is in combat, so it never sits over a
+   first-person wind-up marker (`valley_hud.gd`).
+3. **Overhead wind-up pose** (`rig_stances.gd`, `blade_overhead_wind`): the fist is a voxel further out and
+   back (-8.2, 10.4, 1.6 from -7.2, 10.2, 2.2), the blade points up and back, the head turns 18 degrees away
+   from the fist (was 10). Bandits and the hero share it. Clearance stays inside 1 voxel for every kit.
+   Variants that raised the fist behind the head put the pommel through the spaulder on the blend from guard
+   (1.2 to 1.4 voxels); this one is the highest that passes.
+4. **Hub empty states**: `HubPage.set_empty_art(pane, art, guide)`; the first empty state in a pane so marked
+   shows the page's art over its flourish and a line of guidance under its line. Character: the hearth crest;
+   Companions: a laurel pair; Council: the medallion; Crime: the wax seal. The Crime docket's
+   "● No pending summons..." is now a designed empty state in player words.
+5. **Grand audit G29/G30** (cause found, test updated; see below): 44/44.
+6. **Requests closed**: input binder labels for Share, Home, paddles 1-4 and touchpad (polish request 2,
+   now used by the defaults); `lock_on_encounter_adapter.gd` deleted (camera request 1; the deletion landed in
+   the telegraph commit `c6216f5`).
+
+### G29 and G30: causes
+
+- **G29** (waystone `interact` false): `77ace92` (live-play fix, "kiosk poles") put the waystone, station,
+  road-encounter and wilderness-site interact inside `if show_legacy_kiosk_props:` (default false) in
+  `living_valley.action_context_interact`. The wave 7-9 station tests were given `show_legacy_kiosk_props: true`
+  at the time; the grand audit was not. The audit launch now passes the switch. **For the lead:** in the default
+  game the five waystones are invisible and cannot be used; their lore is reachable only from the codex. If
+  waystones should be in the world, the world track needs a visible form for them and the interact moved out
+  of the legacy switch.
+- **G30** (season card overlap and pause/photo hiding): the HUD detox (`92365f3`) hides the ambient season card
+  while walking (`force_ambient_season_hud`, default false), so it never re-showed after pause or photo mode;
+  and the UI overhaul (`7e526b8`) moved it to the centre column, failing the old `x > 500` check. G30 now turns
+  the switch on for its checks (and back off) and tests "clear of the vitals cluster" instead.
+
+### Gates at the final commit (round three)
+
+| Gate | Result | Number |
+|---|---|---|
+| `test_grand_full_game_e2e.gd` | PASS | 44/44, orphan delta 0 (was 42/44: G29, G30) |
+| `test_combat_feedback_vfx.gd` | PASS | 24/24 (new: arc lights 6 of 9 at half, heavy adds a chevron, colour-vision palette, hit cubes gone in 0.16 s) |
+| Gear clearance per kit (headless probe + `gear_clearance.py`) | PASS | 0 pairs past 1 voxel; deepest bare 0.9, soldier 0.9, knight 1.0, traveller 0.9 |
+| `test_ui_skin.gd` / `test_ui_safe_zone.gd` | PASS | 362/362, 382/382 |
+| `test_m14_ship_quality.gd` | PASS | 234/234 |
+| `test_live_play_fixes_a.gd` | PASS | 5/5 |
+| `test_hub_window_rule.gd` | PASS | 32/32 |
+| `rig/tests/test_swing_contact.gd` | 6 failed (unchanged) | same 6 as on `c147d69` before this track |
+| `data_tools_ci.sh`, `overhaul_checks_ci.sh`, core headless CI | see below | |
+
+### Owed (windowed; the owner has the PC)
+
+- 20 clean first-person combat frames with the new marker (`fp_combat_frames.gd`, bandit camp). The round-two
+  run (89/96 clean, longest clean run 47) was with the old plaque; the new marker has no part nearer the eye
+  than 0.95 m (glint hidden inside it, arc over the head), so the audit's telegraph rule should hold, unmeasured.
+- `ui_layout` probe at four resolutions (round two: 0 findings) after the hub empty-state change.
+- Re-shoots: hub Character/Companions/Council/Crime empty states; the overhead wind-up pose
+  (`rig_capture.gd poses`, before is `before/r3_pose_blade_overhead_windup.png`); third-person strike frame with
+  the upright glint (the after image `r3_combat_bandit_camp_midfight_2` still shows the first version's X
+  glint, changed to an upright four-point glint after it was taken); a colour-vision-mode frame.
+
+### Images (round three)
+
+`before/` is the AI track's capture of `528b684`; `after/` is `ai/tools/capture_ai.gd only=combat` on this
+branch, taken before the windowed stop: `r3_combat_bandit_windup_light_slash` (light wind-up: one amber arc
+and chevron over the head, nothing on the body), `r3_combat_wolves_flank_and_lunge_windup` (the same over a
+wolf, glint pip at the jaws), `r3_combat_bandit_camp_midfight_2` (the strike frame: white arc, glint at the
+blade). Before only: `r3_combat_bandit_camp_midfight_1` (the forearm across the face) and
+`r3_pose_blade_overhead_windup` (empty-yard pose).
+
+# Round two
+
 ## What changed
 
 1. **One hub window** (`hub_page.gd`, `player_screens_host.gd`, the ten pages). One forge-iron frame, one rect,
