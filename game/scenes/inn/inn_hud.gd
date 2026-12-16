@@ -11,7 +11,7 @@ const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
 const HELP := """[b]Controls[/b]
 WASD move · Shift sprint · Space jump · C crouch · mouse look · V first/third person
 LMB attack (tap light, hold heavy) · RMB block · Alt dodge · F shove · Q blade / axe · R or 1 2 3 stance
-E talk / open · T lift a purse (or the strongbox) · G cast bolt · H cast touch · 4 Flame · 5 Tide · 6 Storm
+E talk / open · T lift a purse (or the strongbox) · G cast bolt · Caps Lock cast touch · 4 Flame · 5 Tide · 6 Storm
 Y (hold) yield · X sit · N rest until tomorrow evening · Esc menu (settings) · F1 this help"""
 
 const PIN_S := 45.0

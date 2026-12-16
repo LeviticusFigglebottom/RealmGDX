@@ -105,10 +105,14 @@ Settings > Controls, and a gamepad works too.
       tells its longer story; its key is listed in Settings > Controls.
 
   MAGIC
-    Spells need a staff in hand. With a staff, G casts a bolt and H a touch
-    spell; 5, 6 and 7 choose Flame, Tide or Storm. Fire spreads through dry
-    wood and thatch, water puts it out, and a storm finds whatever is wet.
-    The valley knows who started a fire.
+    Spells need a staff in hand. With a staff, G casts a bolt and Caps Lock a
+    touch spell; 5, 6 and 7 choose Flame, Tide or Storm. While the staff is in
+    hand, the lower right corner shows the three substances, the one you have
+    chosen marked with a diamond, and your keys for casting. Fire spreads
+    through dry wood and thatch, water puts it out, and a storm finds whatever
+    is wet. The valley knows who started a fire, the tithe granary's most of
+    all. A great fire can outrun the realm itself: it burns slower, and new
+    flames gutter out until it dies down.
 
   TRADE, GEAR AND CRAFT
     Your Inventory (I), the Market (;) and Crafting (') hold your own goods
@@ -157,9 +161,10 @@ Settings > Controls, and a gamepad works too.
 
   MAGIC
     G                   Cast a bolt (staff in hand)
-    H                   Cast a touch spell (staff in hand)
+    Caps Lock           Cast a touch spell (staff in hand)
     5 6 7               Flame, Tide, Storm
-    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
+    Tab (hold)          Spell and belt wheel (in the Sunken Flagon);
+                        in the valley a tap picks the next substance
 
   THE WORLD
     E                   Use, talk, open, take

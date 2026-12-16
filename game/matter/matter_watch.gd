@@ -206,9 +206,15 @@ func _scan_fires() -> void:
 		var f: Dictionary = fires[fid]
 		if not seen.has(fid):
 			f.w = 0.0
-		seen[fid] = true
+			seen[fid] = s
+		elif float(s.w) > float((seen[fid] as Dictionary).w):
+			seen[fid] = s
 		f.w += s.w
 		f.out_ticks = 0
+	# A fire is where it burns now (its strongest spot this scan), not where it was first seen: it moves as it
+	# spreads, and the bucket crew (FireResponse) throws at `pos`.
+	for id: int in seen:
+		fires[id].pos = (seen[id] as Dictionary).pos
 	for id: int in fires.keys():
 		if not seen.has(id):
 			fires[id].out_ticks += 1

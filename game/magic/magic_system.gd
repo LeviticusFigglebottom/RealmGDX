@@ -47,6 +47,9 @@ var will: Dictionary = {}        # actor_id -> {cur, max, last_cast}
 var casts: Array[Dictionary] = []   # in windup
 var bolts: Array[Dictionary] = []   # in flight
 var log: Array[Dictionary] = []     # impacts (tests, debug)
+## Degrade ladder (budgets.json degrade_ladder, rung 1: "radius x0.8 on new casts"): scales the radius of paint and
+## heat ops at impact. The host sets it from its matter cost (ValleyMatterLadder); 1.0 = as written.
+var radius_scale := 1.0
 var _window := {t = 0.0, cells = 0, discharges = 0, ignitions = 0}
 var _bolt_seq := 0
 var _time := 0.0
@@ -262,7 +265,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 		var count := maxi(1, int(op.get("count", 1)))
 		match op.op:
 			"paint":
-				var r := float(op.radius_cells)
+				var r := float(op.radius_cells) * radius_scale
 				var mat := String(op.material)
 				for k in count:
 					var at := point - dir * (r + 1.0) * region.voxel_m     # in the open, in front of the surface
@@ -273,7 +276,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 				if hard_cap:
 					tell.emit(&"fizzle", point, s.substance)
 					continue
-				var r := float(op.radius_cells) * heat_scale
+				var r := float(op.radius_cells) * heat_scale * radius_scale
 				for k in count:
 					cells += region.add_heat(slot, point + dir * region.voxel_m, r, float(op.degrees))
 				_window.ignitions += 1

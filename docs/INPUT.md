@@ -110,7 +110,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell (Bolt / Ranged) | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | Replaces raw `KEY_G` in `inn_evening.gd` |
-| `cast_touch` | Cast Spell (Touch / Close) | `KEY_H` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd` |
+| `cast_touch` | Cast Spell (Touch / Close) | `KEY_CAPSLOCK` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd`; default moved from `KEY_H` to `KEY_CAPSLOCK` (ws6b) so H is `debug_toggle_hints` alone |
 | `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
 | `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
 | `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
@@ -302,7 +302,7 @@ non-input-layer `.gd` files (skipping `tests/`, `.godot/`, `bin/`, `results/`, a
    `camera_zoom_out`, and `pause`.
 2. **M2 Inn vs M3 Hamlet showcase key clashes (resolved via `debug` context):** `spikes/hamlet/scenes/hamlet_demo.gd`
    binds `KEY_T` (cycle time-of-day), `KEY_F5` (toggle Year-20 Fire history), and `KEY_H` (toggle HUD hints), whereas
-   live `world` play uses `KEY_T` (`steal`), `KEY_F5` (`quick_save`), and `KEY_H` (`cast_touch`). Keeping the Hamlet
+   live `world` play uses `KEY_T` (`steal`), `KEY_F5` (`quick_save`), and, until ws6b, `KEY_H` (`cast_touch`, now `KEY_CAPSLOCK`). Keeping the Hamlet
    demo showcase bindings in the `debug` context avoids colliding with live gameplay keys when Hamlet folds into `game/`.
 3. **Legacy `data/combat/input_modes.json` note:** Early combat design prose listed `"E: thrust"` for simple mode,
    which conflicts with `inn_evening.gd`'s `KEY_E` (`interact`). In the live controller, simple mode chains into thrust
