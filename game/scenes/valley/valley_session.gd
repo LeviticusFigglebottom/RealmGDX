@@ -115,6 +115,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 
 	_wire_live_hooks()
 	_register_session_subsystems()
+	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 
 
 func _wire_live_hooks() -> void:

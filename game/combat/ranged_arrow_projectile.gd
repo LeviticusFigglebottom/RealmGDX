@@ -31,6 +31,11 @@ const LODGE_DURATION_SEC := 18.0
 const MAX_LODGED_POOL := 24
 const MAX_FLIGHT_SEC := 10.0
 const DEFAULT_COLLISION_MASK := 1 | (1 << 4)  # world voxels (layer 1) + combat hurtboxes (layer 5)
+## WS8b: nodes in this group are bodies without colliders (the barrow's MultiMesh occupants, DungeonBestiary). Each
+## step asks them `projectile_sweep(from, to, self) -> {t, position, normal, target_id, impact_material, is_headshot}`,
+## and every impact is passed to their `register_projectile_hit(hit_info)`, which keeps only its own.
+const TARGET_GROUP := &"projectile_targets"
+const BODY_LODGE_SEC := 0.25          # an arrow in a collider-less body vanishes into it at once
 
 const SPELL_COLORS := {
 	"arcane": Color(1.0, 0.76, 0.28),
@@ -215,6 +220,7 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 		_expect_pos = pos_to
 		_expect_vel = velocity
 
+	var sweep := _sweep_targets(pos_from, pos_to)    # WS8b: collider-less bodies on the path
 	# Swept anti-tunneling raycast from pos_from -> pos_to
 	if space != null and pos_from.distance_squared_to(pos_to) > 1e-10:
 		var q := PhysicsRayQueryParameters3D.create(pos_from, pos_to, collision_mask, exclude_rids)
@@ -225,10 +231,15 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 			var hit_pos: Vector3 = hit.get("position", pos_to)
 			var hit_norm: Vector3 = hit.get("normal", Vector3.UP)
 			var hit_col: Object = hit.get("collider", null)
+			if not sweep.is_empty() and pos_from.distance_squared_to(sweep["position"] as Vector3) < pos_from.distance_squared_to(hit_pos):
+				return _lodge_on_target(sweep)
 			var hit_mat := _resolve_impact_material(hit_col)
 			var headshot := _detect_headshot(hit_col)
 			lodge_at(hit_pos, hit_norm, hit_col, hit_mat, headshot)
+			_notify_targets()
 			return true
+	if not sweep.is_empty():
+		return _lodge_on_target(sweep)
 
 	if is_inside_tree():
 		global_position = pos_to
@@ -248,7 +259,8 @@ func lodge_at(
 	hit_normal: Vector3,
 	collider: Object = null,
 	impact_material: String = "",
-	is_headshot: bool = false
+	is_headshot: bool = false,
+	target_id: String = ""
 ) -> Dictionary:
 	var flight_dir := velocity.normalized() if velocity.length_squared() > 1e-8 else (global_basis.z if is_inside_tree() else basis.z)
 	var impact_speed := velocity.length()
@@ -292,9 +304,49 @@ func lodge_at(
 		"variant": variant,
 		"speed_mps": impact_speed,
 		"shooter_id": shooter_id,
+		"element": spell_element,
+		"dir": flight_dir,
 	}
+	if target_id != "":
+		last_hit_info["target_id"] = target_id
 	impacted.emit(last_hit_info)
 	return last_hit_info
+
+
+## WS8b: the nearest TARGET_GROUP body the segment passes through (with "node" added), or {}.
+func _sweep_targets(from: Vector3, to: Vector3) -> Dictionary:
+	if not is_inside_tree() or from.distance_squared_to(to) <= 1e-10:
+		return {}
+	var best: Dictionary = {}
+	for n: Node in get_tree().get_nodes_in_group(TARGET_GROUP):
+		if not n.has_method(&"projectile_sweep"):
+			continue
+		var r: Variant = n.call(&"projectile_sweep", from, to, self)
+		if r is Dictionary and not (r as Dictionary).is_empty() and (best.is_empty() or float((r as Dictionary).get("t", 1.0)) < float(best.get("t", 1.0))):
+			best = (r as Dictionary).duplicate()
+			best["node"] = n
+	return best
+
+
+func _lodge_on_target(sw: Dictionary) -> bool:
+	lodge_at(sw["position"] as Vector3, sw.get("normal", Vector3.UP) as Vector3, sw.get("node") as Object,
+		String(sw.get("impact_material", "flesh")), bool(sw.get("is_headshot", false)), String(sw.get("target_id", "")))
+	lodge_timer = BODY_LODGE_SEC
+	_notify_targets()
+	return true
+
+
+## WS8b: every impact goes to the TARGET_GROUP bodies too (each keeps only those in its own space); the result of
+## the one that took the hit is kept in last_hit_info["target_result"].
+func _notify_targets() -> void:
+	if not is_inside_tree():
+		return
+	for n: Node in get_tree().get_nodes_in_group(TARGET_GROUP):
+		if not n.has_method(&"register_projectile_hit"):
+			continue
+		var r: Variant = n.call(&"register_projectile_hit", last_hit_info)
+		if r is Dictionary and bool((r as Dictionary).get("hit", false)):
+			last_hit_info["target_result"] = r
 
 
 static func _is_players_body(collider: Object) -> bool:

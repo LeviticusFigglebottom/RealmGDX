@@ -866,6 +866,7 @@ func _build_embedded_dungeon() -> void:
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
+	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 
 	var d_col_body := StaticBody3D.new()
 	d_col_body.name = "DungeonCollision"
