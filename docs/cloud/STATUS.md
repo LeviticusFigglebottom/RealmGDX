@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 06:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 07:00 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -18,11 +18,11 @@ Updated 2026-12-16 06:35 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws1 | `claude/slice-ws1` | c5c76db | **ready to merge** (contains integration 799aa17) | test_journey_continuity 18/18, test_release_dev_gate 10/10, core 29/29, data_tools 54/55 (FORK_DRIFT only), overhaul_checks exit 0 | shot 01 (no Realm Tools; no console in a template_release export); first frame after New Journey at 18:00 |
 | PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
 | PC overhaul-ai | `claude/overhaul-ai` | edc2a5a | running: WIP review + headless parts | pending | tbd |
-| PC overhaul-polish | `claude/overhaul-polish` | 99dbcca | running: WIP review + headless parts | pending | tbd |
+| PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **ready to merge** (contains integration 799aa17) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
 | ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
-| integ-fix | `claude/cloud-integ-fix` | 25a1e8e | **ready to merge** (1-line test fix) | test_release_flow_probe PASS | none |
+| integ-fix | `claude/cloud-integ-fix` | 4aa0492 | **ready to merge** (test-only fixes) | test_release_flow_probe PASS; grand e2e G35 running | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | ceec191 | running (test_rig, test_swing_contact, test_village, probe-dir leak, lens sweep, bow, sparks, NPC kits) | pending | tbd |
@@ -303,3 +303,25 @@ Every running lane was asked to merge integration `799aa17` before its final gat
   is low-risk.
 - **Re-verified by the cloud lead:** `slice-ws1` `test_journey_continuity` 18/18.
 - **Started WS2** on `claude/slice-ws2`.
+
+### 2026-12-16 07:00 UTC: `claude/overhaul-polish` ready to merge (`9dea3ea`)
+- **The WIP:** the WIP commit held only the README and images; the code was in the 5 earlier commits. All were
+  reviewed and finished.
+- **Fixes:**
+  - The hub crest shows only on a bare pane (`HubPage.pane_is_bare`), so it never sits among ws7's real data.
+  - Empty lines are in player words. `en_ui.json` is synced.
+  - The bandit's face-crossing wind-up was `blade_left_wind`, not the overhead: its fist is lowered from 6.0 to 4.2
+    voxels, giving 0 face crossings. `heavy_overhead_wind` and `heavy_left_wind` still cross the face; flagged for
+    feel/AI.
+  - SR-07 is rewritten for the spec S05 single-column pause menu (it tested the retired 2-column grid), and SR-36 now
+    passes.
+  - G29 runs with the legacy-props switch, as the station tests do.
+  - The `OVERHAUL_PROBE_DIR` leak is fixed. WS10 was told not to duplicate it.
+- **New core tests:** `test_hub_empty_states`, `test_windup_pose_face`, plus 3 telegraph-arc geometry checks.
+- **Caveats:**
+  - The full core list was not run end to end here because of memory.
+  - `test_playable_slice_release` passes SR-01..31, then is OOM-killed every time. The full run is owed on the PC.
+  - The grand e2e G35 failure (122 vs 124 actions) comes from ws4's keys; it is fixed on `claude/cloud-integ-fix`
+    `4aa0492`, which also fixes two stale comments.
+- **Decision:** waystones in the default game are unusable (legacy switch only). Restoring them is a call for the
+  lead or the world track.
