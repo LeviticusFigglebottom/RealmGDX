@@ -41,6 +41,10 @@ var cell_key := -1
 var op := ""                        # replace | hide | restore
 var volume_fn := Callable()
 var keep_collision := false         # hide: keep the building's collision (something else draws it, nothing else collides)
+## replace: the building's own lights (its windows and hearth, from the prefab) at this fraction of their built energy
+## when the new mesh is swapped in; 0 puts them out (a burnt shell), < 0 leaves them as they are. restore relights
+## them at full energy; hide leaves them (WS5c).
+var light_scale := -1.0
 var stage := 0                      # 0 queued, 1 site build, 2 collision, 3 swap, 4 done
 var timings := {}                   # stage -> ms; "main_max_ms": the longest main-thread slice
 var result := {}                    # what changed (tests): voxel_hash, col_tris, col_hash, site_verts
@@ -108,7 +112,50 @@ static func index(root: Node3D, sites: Array, xf_of: Array, by_cell: Dictionary,
 				if gi > g0:
 					granges[s3] = [g0, gi - g0, gv0]
 	return {"root": root, "sites": sites, "xf": xf_of, "cells": cells, "cell_of": cell_of, "prefabs": prefabs,
-		"ranges": ranges, "granges": granges, "overrides": {}}
+		"ranges": ranges, "granges": granges, "overrides": {}, "lights": _site_lights_of(root, cells, cell_of)}
+
+
+## The prefab lights of the kept cells' sites, by site: {site: [[Light3D, built energy], ...]}. VoxelOverworld tags
+## each prefab light with the site it belongs to (meta "craft_site"); one pass over the dressing root at build.
+static func _site_lights_of(root: Node3D, cells: Dictionary, cell_of: Dictionary) -> Dictionary:
+	var out := {}
+	if root == null:
+		return out
+	for ch: Node in root.get_children():
+		if not (ch is Light3D) or not ch.has_meta(&"craft_site"):
+			continue
+		var s := int(ch.get_meta(&"craft_site"))
+		if not cells.has(int(cell_of.get(s, -1))):
+			continue
+		if not out.has(s):
+			out[s] = []
+		(out[s] as Array).append([ch, (ch as Light3D).light_energy])
+	return out
+
+
+## The lights of site `p_site_id` (its windows and hearth), in a kept cell; [] when it has none or is not kept.
+static func site_lights(p_ow: Node, p_site_id: String) -> Array:
+	var i := site_index(p_ow, p_site_id)
+	if i < 0:
+		return []
+	var out: Array = []
+	for e: Array in ((p_ow.get(&"dress") as Dictionary).get("lights", {}) as Dictionary).get(i, []):
+		if is_instance_valid(e[0]):
+			out.append(e[0])
+	return out
+
+
+## Sets site `si`'s lights to `scale` of their built energy (0 = out: not drawn, not lit). Main thread.
+static func set_lights(d: Dictionary, p_si: int, scale: float) -> int:
+	var n := 0
+	for e: Array in (d.get("lights", {}) as Dictionary).get(p_si, []):
+		if not is_instance_valid(e[0]):
+			continue
+		var l := e[0] as Light3D
+		l.light_energy = float(e[1]) * maxf(scale, 0.0)
+		l.visible = scale > 0.0
+		n += 1
+	return n
 
 
 static func _pkey(st: Dictionary) -> String:
@@ -408,6 +455,10 @@ func _swap() -> void:
 		(nb as StaticBody3D).name = bn
 		root.add_child(nb)
 	timings["swap_col_us"] = Time.get_ticks_usec() - t2
+	if op == "replace" and light_scale >= 0.0:
+		result["lights"] = set_lights(_d, si, light_scale)
+	elif op == "restore":
+		result["lights"] = set_lights(_d, si, 1.0)
 	result["col_tris"] = int(_col["faces"])
 	_col = {}
 	_site = {}
