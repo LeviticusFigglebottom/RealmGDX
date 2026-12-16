@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 07:00 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 07:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Updated 2026-12-16 07:00 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | c5c76db | **ready to merge** (contains integration 799aa17) | test_journey_continuity 18/18, test_release_dev_gate 10/10, core 29/29, data_tools 54/55 (FORK_DRIFT only), overhaul_checks exit 0 | shot 01 (no Realm Tools; no console in a template_release export); first frame after New Journey at 18:00 |
 | PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
-| PC overhaul-ai | `claude/overhaul-ai` | edc2a5a | running: WIP review + headless parts | pending | tbd |
+| PC overhaul-ai | `claude/overhaul-ai` | 841585b | **ready to merge** (contains integration 799aa17) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **ready to merge** (contains integration 799aa17) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
@@ -325,3 +325,25 @@ Every running lane was asked to merge integration `799aa17` before its final gat
     `4aa0492`, which also fixes two stale comments.
 - **Decision:** waystones in the default game are unusable (legacy switch only). Restoring them is a call for the
   lead or the world track.
+
+### 2026-12-16 07:20 UTC: `claude/overhaul-ai` ready to merge (`841585b`)
+- **Code review:** the round-three commits were sound.
+  - `CrowdRigFactory` builds rig descriptions on a worker and at most 1 rig a tick on the main thread.
+  - `AiDirector` reports per-part timings.
+  - Wildlife reacts to arrows and carts.
+  - The soundscape hour follows the sky clock.
+  - LIFE-04 is now 15/15.
+  - Market anchors move to World's stalls; LIFE-14's goods floor goes 9 -> 7 because those crates were removed on
+    purpose.
+- **New fix:** `TownNav.find_path` cost 5-10 ms a route with several residents leaving on the same minute. It now
+  caches corner pairs, and 132/132 routes are identical to a cold search.
+- **Q10 settled:** the AI README was right. The valley bandits wear the outlaw kit, and 21/21 enemy blows land through
+  the hero's `receive_hit`. The Camera (:115) and Feel (:98) READMEs are stale.
+- **Tick costs** (headless, CPU time):
+  - Whole tick p95 2.18 ms. Residents p95 ~1.2 ms, traffic 0.75 ms, wildlife 0.51 ms.
+  - Rig-build ticks p95 7.7-10 ms, never 2 in a tick.
+  - The worst tick (7.9-36 ms) stays a windowed gate.
+- **Merge:** `valley_residents.gd` conflicts textually with ws6's `external_hold` (now in integration); keep both.
+  `road_traffic.gd`: ws7 did not touch it, so merge by function.
+- **Watch:** `test_release_flow_probe` crashed once with exit 139 in a full run. It is likely the world-grammar race
+  (valley-crash lane) or the shared temp folder (fixed on integ-fix).
