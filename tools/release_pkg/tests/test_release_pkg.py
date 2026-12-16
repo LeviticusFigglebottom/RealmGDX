@@ -390,7 +390,7 @@ GUIDE_KEY_LINES = {
     "stance_guard": ("KEY_8", "8, 9 and 0 pick Guard, Flow or Press"),
     "yield": ("KEY_Y", "Y (hold)            Yield"),
     "cast_bolt": ("KEY_G", "G                   Cast a bolt (staff in hand)"),
-    "cast_touch": ("KEY_H", "H                   Cast a touch spell (staff in hand)"),
+    "cast_touch": ("KEY_CAPSLOCK", "Caps Lock           Cast a touch spell (staff in hand)"),
     "spell_slot_1": ("KEY_5", "5 6 7               Flame, Tide, Storm"),
     "spell_radial": ("KEY_TAB", "Tab (hold)          Spell and belt wheel"),
     "interact": ("KEY_E", "E                   Use, talk, open, take"),

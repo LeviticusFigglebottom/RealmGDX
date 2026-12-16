@@ -948,6 +948,7 @@ func _mount_hud_and_pause() -> void:
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
 	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
+	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
@@ -2511,6 +2512,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
 		elif player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+	elif _action_pressed(event, &"cast_touch"):
+		action_cast_spell_touch()        # ws6b: the touch form, on its own key (no longer H, which toggles the hints)
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3102,12 +3105,13 @@ func _drop_valley_spells() -> void:
 func _valley_spells() -> ValleySpellCaster:
 	if _spells != null and is_instance_valid(_spells):
 		return _spells
-	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless"})
+	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless", async_step = true})
 	_spells.name = "ValleySpells"
 	for ps_v: Variant in _spells_selection:
 		_spells.selection[ps_v] = _spells_selection[ps_v]
 	add_child(_spells)
 	_spells.bind_session(session)
+	_bind_spells_ws6b(_spells)
 	if world != null and world.landscape != null and world.landscape.site_plan != null:
 		_spells.plan_sites = world.landscape.site_plan.sites
 		_spells.view_parent = world
@@ -3128,6 +3132,59 @@ func _valley_spells() -> ValleySpellCaster:
 		if hud != null:
 			hud.show_toast(ValleySpellCaster.refusal_line(why)))
 	return _spells
+
+
+## ws6b: the caster's live wiring (docs/slice/ws6b/README.md). ws5's deed presenter hears every matter deed (a fire at
+## the tithe granary is the granary's arson), the town chunk stops drawing a building while its MatterSim site is live,
+## the matter steps on a worker thread with the budgets.json degrade ladder, and the spell HUD goes on this slot's
+## WorldHudOrchestrator.
+func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
+	sp.deed_sink = _deeds_presenter().on_matter_deed
+	sp.eye_fn = func() -> Vector3:
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		return cam.global_position if cam != null else (player_actor.global_position if player_actor != null else Vector3.ZERO)
+	if world != null and world.overworld != null:
+		var draw := ValleySiteDraw.new()
+		draw.name = "ValleySiteDraw"
+		sp.add_child(draw)
+		draw.bind(world.overworld, sp)
+	sp.ladder_changed.connect(func(rung_id: String, _info: Dictionary) -> void:
+		if hud != null and rung_id == "overload":
+			hud.show_toast("The air is thick with fire: new flames gutter out."))
+	_mount_spell_hud(sp)
+
+
+## ws6b: the spell HUD for this slot (selected substance, cast keys from the input map), on the HUD orchestrator.
+var spell_hud: ValleySpellHud = null
+
+
+func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
+	if hud_orchestrator == null or not is_instance_valid(hud_orchestrator):
+		return null
+	if spell_hud == null or not is_instance_valid(spell_hud):
+		spell_hud = ValleySpellHud.new()
+	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
+		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
+	spell_hud.mount_on(hud_orchestrator)
+	return spell_hud
+
+
+## Casts the slot's touch spell (kindle, douse, spark) at arm's reach toward the crosshair, staff in hand.
+func action_cast_spell_touch() -> Dictionary:
+	if player_actor == null or weapon_loadout == null:
+		return {"ok": false}
+	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+		if player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+		return {"ok": false, "why": "no staff in hand"}
+	var shot := _solve_shot(34.0, 0.0, 0.4)
+	var from: Vector3 = shot["muzzle"]
+	var to: Vector3 = shot["aim_point"]
+	var reach := minf(from.distance_to(to), 1.5)
+	var res := _valley_spells().cast(local_slot, from, from + (to - from).normalized() * reach, true)
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
+	return res
 
 
 ## Selects the slot's spell: 0 Flame, 1 Tide, 2 Storm; -1 cycles to the next.
