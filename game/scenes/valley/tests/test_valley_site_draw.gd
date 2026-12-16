@@ -6,8 +6,11 @@ extends SceneTree
 ## glow mesh. ValleySiteDraw is bound to the caster (as LivingValley._bind_spells_ws6b binds it to the real overworld).
 ## Checks: the cottage wakes as a site -> the town chunk and the glow draw no triangle inside the cottage's box and the
 ## site's ValleyMatterView draws it (one owner); the neighbour is untouched; the site goes -> the town draws the
-## cottage again as built and the site's view is gone (one owner). With ws5b's CraftCellPatch merged and a real
-## overworld, the same calls re-merge the chunk instead (see the README's merge note).
+## cottage again as built and the site's view is gone (one owner).
+## Part 2, the real town: the valley built with its visuals (ValleyWorld, seed 1; the town chunk keeps ws5b's `dress`
+## index). The same ValleySiteDraw calls go through CraftCellPatch: while cottage_nw is a live site the town chunk
+## leaves it out (site_state "hidden", its index range degenerate, collision kept), no main-thread slice of the patch
+## is over 33 ms, and when the site goes the chunk draws exactly what it drew before (same digest).
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_valley_site_draw.gd  (exit = failures)
 
 const Rig := preload("res://scenes/valley/tests/valley_magic_rig.gd")
@@ -74,6 +77,62 @@ func _initialize() -> void:
 	probe.dispose()
 	root.remove_child(ow)
 	ow.free()
+	_real_town.call_deferred()
+
+
+func _real_town() -> void:
+	var sess := ValleySession.new()
+	var boot := sess.boot({"seed": 1, "player_slots": [0]})
+	_ok(bool(boot.get("ok", false)), "REAL: the valley session boots %s" % [boot.get("error", "")])
+	var w := ValleyWorld.new()
+	root.add_child(w)
+	var t0 := Time.get_ticks_msec()
+	w.build_valley(sess, 0, {build_visuals = true, enable_streamer = false, build_dungeon = false})
+	print("built the valley with visuals in %d ms" % (Time.get_ticks_msec() - t0))
+	var town := ValleyWorld._VoxelOverworldT.TOWN_KEY
+	var caster := ValleySpellCaster.new().setup({visuals = true, async_step = true})
+	root.add_child(caster)
+	var draw := ValleySiteDraw.new()
+	caster.add_child(draw)
+	draw.bind(w.overworld, caster)
+	var d0 := CraftCellPatch.cell_digest(w.overworld, town)
+	var col0 := CraftCellPatch.cell_collision(w.overworld, town)
+	_ok(CraftCellPatch.site_index(w.overworld, Rig.SITE.id) >= 0 and String(d0.hash) != "",
+		"REAL: cottage_nw is a building of the town chunk (%d degenerate indices as built)" % int(d0.degenerate))
+	var site := caster.add_site({id = Rig.SITE.id, kind = Rig.SITE.type, seed = Rig.SITE.seed, xf = caster.site_xf(Rig.SITE)})
+	var slices := []
+	while draw.busy():
+		var t := Time.get_ticks_usec()
+		draw.poll()
+		slices.append((Time.get_ticks_usec() - t) / 1000.0)
+		await process_frame
+	var d1 := CraftCellPatch.cell_digest(w.overworld, town)
+	var col1 := CraftCellPatch.cell_collision(w.overworld, town)
+	var view := caster.view_of(site.site_id) as ValleyMatterView
+	_ok(String(draw.backend.get(site.site_id, "")) == "craft_cell_patch" and CraftCellPatch.site_state(w.overworld, Rig.SITE.id) == "hidden"
+		and int(d1.degenerate) > int(d0.degenerate) and d1.hash != d0.hash and view != null and view.drawn_chunks() > 0,
+		"REAL: while the site is live the town chunk leaves cottage_nw out (CraftCellPatch, %d -> %d degenerate indices) and the site's view draws it (%d chunks)" % [int(d0.degenerate), int(d1.degenerate), view.drawn_chunks() if view else 0])
+	_ok(col1.hash == col0.hash, "REAL: the town still collides with the cottage while MatterSim draws it (collision kept)")
+	var worst := 0.0
+	for ms: float in slices:
+		worst = maxf(worst, ms)
+	var applied: Array = draw.log.filter(func(e: Dictionary) -> bool: return String(e.op) == "applied")
+	var slice_ms := float(applied[-1].main_max_ms) if not applied.is_empty() else 999.0
+	print("REAL hide: %s; frames %d, worst poll %.2f ms" % [applied, slices.size(), worst])
+	_ok(not applied.is_empty() and String(applied[-1].error) == "" and slice_ms < 33.3 and worst < 33.3,
+		"REAL: the hide never held the main thread a whole frame (longest patch slice %.2f ms, worst poll %.2f ms over %d frames)" % [slice_ms, worst, slices.size()])
+	caster.remove_site(site)
+	while draw.busy():
+		draw.poll()
+		await process_frame
+	var d2 := CraftCellPatch.cell_digest(w.overworld, town)
+	_ok(CraftCellPatch.site_state(w.overworld, Rig.SITE.id) == "prefab" and d2.hash == d0.hash and caster.view_of(site.site_id) == null,
+		"REAL: the site went: the town chunk draws cottage_nw exactly as built again (digest %s) and is its only drawable" % String(d2.hash).left(12))
+	root.remove_child(caster)
+	caster.free()
+	w.queue_free()
+	await process_frame
+	await process_frame
 	print("SUMMARY %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)
 

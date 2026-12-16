@@ -33,6 +33,7 @@ var _op_i := 0
 var _fp_i := 0
 var _fire_t := 0
 var _arson_seen := {}
+var _ahead := {}                  # prefetch(): the next footprint check's count, read ahead {tick, name, count}
 
 
 func _init(p_region: MatterRegion, p_deeds: MatterDeeds) -> void:
@@ -62,6 +63,18 @@ func watch_opening(name: StringName, from_cell: Vector3i, to_cell: Vector3i, own
 	openings[name].open = has_window(openings[name])
 
 
+## What the next step() does: "fires", "opening", "footprint" or "idle" (perf reports).
+func next_work() -> String:
+	var ft := _fire_t + 1
+	if ft % 15 == 0:
+		return "fires"
+	if ft % 5 == 0 and not openings.is_empty():
+		return "opening"
+	if ft % 30 == 7 and not footprints.is_empty():
+		return "footprint"
+	return "idle"
+
+
 ## Bounded work per tick: fires every 15 ticks, one opening every 5, one footprint every 30.
 func step() -> void:
 	_fire_t += 1
@@ -77,6 +90,20 @@ func step() -> void:
 		var keys := footprints.keys()
 		_fp_i = (_fp_i + 1) % keys.size()
 		_check_footprint(footprints[keys[_fp_i]])
+
+
+## Reads ahead, from the sim as it stands now, what the next step() will read for a footprint check (the one costly
+## read: a lattice count over the whole building). A host that steps the sim on a worker thread calls this on that
+## worker right after the sim's step, while nothing else touches the sim; step() then uses the count when it is for the
+## same tick and footprint, so the result is exactly what step() would have counted itself. Optional.
+func prefetch() -> void:
+	_ahead = {}
+	if next_work() != "footprint":
+		return
+	var keys := footprints.keys()
+	var f: Dictionary = footprints[keys[(_fp_i + 1) % keys.size()]]
+	if int(f.base_solid) > 0:
+		_ahead = {tick = region.tick, name = f.name, count = region.count_box(f.from, f.to, f.stride)}
 
 
 func _attribution(from_cell: Vector3i, to_cell: Vector3i) -> Dictionary:
@@ -101,7 +128,9 @@ func _attribution(from_cell: Vector3i, to_cell: Vector3i) -> Dictionary:
 func _check_footprint(f: Dictionary) -> void:
 	if f.base_solid <= 0:
 		return
-	var c := region.count_box(f.from, f.to, f.stride)
+	var c: Dictionary = _ahead.count if (not _ahead.is_empty() and int(_ahead.tick) == region.tick and _ahead.name == f.name) \
+		else region.count_box(f.from, f.to, f.stride)
+	_ahead = {}
 	var lost := 1.0 - float(c.solid) / float(f.base_solid)
 	var bucket := int(floor(lost / BUCKET + 1e-6))
 	if bucket > int(f.bucket):

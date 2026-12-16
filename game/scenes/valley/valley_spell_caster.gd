@@ -586,6 +586,7 @@ func _worker_step(job: Dictionary) -> void:
 		var ts := Time.get_ticks_usec()
 		s.region.step_once()
 		sim_us += Time.get_ticks_usec() - ts
+		s.watch.prefetch()              # the building's lattice count for the next watch step, read here, not on the main thread
 		if bool(job.meshes):
 			job.results[s.site_id] = ValleyMatterView.build_after_step(s.region, job.eyes[s.site_id], float(job.mesh_ms),
 				(job.fluid as Dictionary)[s.site_id])
@@ -666,17 +667,44 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 	for s: ValleyMatterSite in stepped:
 		if not sites.has(s):
 			continue
+		var t := Time.get_ticks_usec()
 		s.actors.step(STEP_DT)
+		t = _part("actors", t)
+		var wk := s.watch.next_work()
 		s.watch.step()
+		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
+		t = _part("fire", t)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)
 			if v != null and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
 				(v.get_child(0) as ValleyMatterView).queue_built(results[s.site_id])
+		_part("meshes_queued", t)
 	if crew_sync.is_valid():
-		crew_sync.call(self)
+		_part("crew", Time.get_ticks_usec(), crew_sync)
 	steps += 1
+
+
+## Post-step cost by part (perf report): part -> {max ms, at step, total ms, n}. With `fn`, calls it and times it.
+var post_parts := {}
+
+
+func _part(part: String, t0: int, fn: Callable = Callable()) -> int:
+	if fn.is_valid():
+		fn.call(self)
+	var now := Time.get_ticks_usec()
+	var ms := (now - t0) / 1000.0
+	var e: Dictionary = post_parts.get(part, {})
+	if e.is_empty():
+		e = {max = 0.0, at = 0, total = 0.0, n = 0}
+		post_parts[part] = e
+	if ms > float(e.max):
+		e.max = ms
+		e.at = steps
+	e.total = float(e.total) + ms
+	e.n = int(e.n) + 1
+	return now
 
 
 func _trim() -> void:

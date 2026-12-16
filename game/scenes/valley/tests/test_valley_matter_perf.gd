@@ -137,12 +137,18 @@ func _full_fire(reg: MatterRegistry, data: MagicData) -> void:
 	var all_main := PackedFloat32Array()     # every frame of the fire (the caster keeps a rolling window)
 	var all_join := []
 	var all_before := PackedFloat32Array()   # every step's sync-equivalent cost
+	var tick_max := 0.0                      # the worst frame's tick (joins, post-step, kick) and view swaps, apart
+	var views_max := 0.0
 	c.ladder_changed.connect(func(id: String, info: Dictionary) -> void: ladder_log.append("%s@%.0fs(p95 %.0f ms)" % [id, float(info.t), float(info.p95)]))
 	while c.steps < FIRE_STEPS and Time.get_ticks_msec() - t_start < WALL_CAP_MS:
 		var f0 := Time.get_ticks_usec()
 		var joins := c.steps
+		var tt := Time.get_ticks_usec()
 		c.tick(1.0 / 60.0)
+		var tv := Time.get_ticks_usec()
 		c.update_views(eye, 1.0 / 60.0)
+		tick_max = maxf(tick_max, (tv - tt) / 1000.0)
+		views_max = maxf(views_max, (Time.get_ticks_usec() - tv) / 1000.0)
 		all_main.append(c.main_ms[c.main_ms.size() - 1])
 		all_join.append(c.steps != joins)
 		all_before.append_array(c.step_ms.slice(c.step_ms.size() - (c.steps - joins)) if c.steps > joins else PackedFloat32Array())
@@ -180,6 +186,11 @@ func _full_fire(reg: MatterRegistry, data: MagicData) -> void:
 	print("FIRE_PERF sync-equivalent per step (before: what the main thread paid stepping in place): median %.2f p95 %.2f max %.2f ms" % [before.median, before.p95, before.max])
 	print("FIRE_PERF main frames that took a step in: median %.3f p95 %.3f max %.2f (n %d) | other frames: median %.3f p95 %.3f max %.2f (n %d) | post-step p95 %.2f max %.2f | 5 worst frames %s" % [jf.median, jf.p95, jf.max, jf.n, qf.median, qf.p95, qf.max, qf.n, post.p95, post.max, top.slice(0, 5)])
 	print("FIRE_PERF worker per step: median %.2f p95 %.2f max %.2f ms | ladder %s | final rung %s" % [worker.median, worker.p95, worker.max, ladder_log, c.ladder.id()])
+	var parts := PackedStringArray()
+	for k: String in c.post_parts:
+		var e: Dictionary = c.post_parts[k]
+		parts.append("%s max %.2f@step%d mean %.3f" % [k, float(e.max), int(e.at), float(e.total) / maxf(1.0, float(e.n))])
+	print("FIRE_PERF post-step by part: %s | worst tick %.2f ms, worst view swaps %.2f ms" % [", ".join(parts), tick_max, views_max])
 	_ok(c.steps >= 300 and burn_peak > 3000.0, "the house fire ran (%d steps, %.0f burning cells at peak, %d%% lost)" % [c.steps, burn_peak, lost])
 	_ok(int(main.n) > 600 and float(main.p95) <= 4.0,
 		"main-thread matter cost per frame through the fire: p95 %.3f ms <= 4 ms (median %.3f, max %.2f; sync-equivalent p95 was %.1f ms)" % [main.p95, main.median, main.max, before.p95])

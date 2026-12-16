@@ -6,24 +6,24 @@ extends Node
 ## it), and draw it again when the site goes. Exactly one drawable owns the building at any time.
 ##
 ## Two ways, picked per call:
-##   1. ws5b's CraftCellPatch (res://world/grammar/craft_cell_patch.gd, when that lane is merged and the overworld
-##      keeps its `dress` index): hide_site(ow, id, true, true) re-merges the chunk without the building on worker
-##      threads (collision kept: MatterSim draws, the town still collides), restore_site(ow, id) puts it back.
-##   2. Otherwise a cut of the drawn chunk: the triangles of the chunk (and of the valley-wide glow mesh) whose centre
-##      lies inside the building's box are left out of a copy of the mesh, built on a worker thread; the original mesh
-##      is kept and put back on restore. The chunk's arrays are read back once per chunk on the main thread (a one-off
-##      cost when the first site of that chunk wakes).
+##   1. ws5b's CraftCellPatch (the town chunk, which VoxelOverworld keeps a `dress` index for): hide_site(ow, id, true,
+##      true) leaves the building's triangles out of the chunk and the glow mesh (an index-buffer region made degenerate
+##      in place; worker threads, a short main-thread swap) with its collision kept (MatterSim draws it, the town still
+##      collides), and hide_site(ow, id, false, true) writes the original indices back.
+##   2. A building outside a kept chunk (or a stand-in overworld with no `dress`): a cut of the drawn chunk. The
+##      triangles of the chunk (and of the valley-wide glow mesh) whose centre lies inside the building's box are left
+##      out of a copy of the mesh, built on a worker thread; the original mesh is kept and put back on restore. The
+##      chunk's arrays are read back once per chunk on the main thread (a one-off cost when the first site of that
+##      chunk wakes).
 ## Bound to a ValleySpellCaster: site_added hides, site_removed restores. `poll()` runs each frame (_process).
 
-const PATCH_PATH := "res://world/grammar/craft_cell_patch.gd"
 const MARGIN_M := 0.15
 
 var ow: Node = null                 # VoxelOverworld (or anything with _cell_key(x, z) and Craft_%02d mesh children)
 var owner_of := {}                  # site id -> "matter" | "town"
 var backend := {}                   # site id -> "craft_cell_patch" | "mesh_cut" | "none"
 var log: Array[Dictionary] = []     # {site, op, backend, ms}
-var _patch_script: Script = null
-var _patches: Array = []            # in-flight CraftCellPatch objects (ws5b)
+var _patches: Array[CraftCellPatch] = []   # in-flight hides and restores (ws5b)
 var _cuts := {}                     # site id -> {box (Transform3D world->box unit space), cell, state}
 var _orig := {}                     # MeshInstance3D instance id -> {mi, mesh, arrays: [surfaces]} (the town as built)
 var _jobs: Array = []               # {task, mi, out, sites}
@@ -31,8 +31,6 @@ var _jobs: Array = []               # {task, mi, out, sites}
 
 func bind(p_ow: Node, caster: ValleySpellCaster) -> ValleySiteDraw:
 	ow = p_ow
-	if ResourceLoader.exists(PATCH_PATH):
-		_patch_script = load(PATCH_PATH)
 	if caster != null:
 		caster.site_added.connect(on_site_added)
 		caster.site_removed.connect(on_site_removed)
@@ -67,10 +65,9 @@ func set_draw_owner(site_id: String, xf: Transform3D, box_local: AABB, matter: b
 	owner_of[site_id] = "matter" if matter else "town"
 	var how := "none"
 	if ow != null and is_instance_valid(ow):
-		if _patch_script != null and int(_patch_script.call(&"site_index", ow, site_id)) >= 0:
+		if ow.get(&"dress") is Dictionary and CraftCellPatch.site_index(ow, site_id) >= 0:
 			how = "craft_cell_patch"
-			var p: Object = _patch_script.call(&"hide_site", ow, site_id, matter, true)
-			_patches.append(p)
+			_patches.append(CraftCellPatch.hide_site(ow, site_id, matter, true))
 		else:
 			how = "mesh_cut" if _cut(site_id, xf, box_local, matter) else "none"
 	backend[site_id] = how
@@ -80,7 +77,8 @@ func set_draw_owner(site_id: String, xf: Transform3D, box_local: AABB, matter: b
 ## Each frame: advances ws5b patches and swaps finished cuts in.
 func poll() -> void:
 	for i in range(_patches.size() - 1, -1, -1):
-		if bool((_patches[i] as Object).call(&"poll")):
+		if _patches[i].poll():
+			_done(_patches[i])
 			_patches.remove_at(i)
 	for i in range(_jobs.size() - 1, -1, -1):
 		var j: Dictionary = _jobs[i]
@@ -92,13 +90,20 @@ func poll() -> void:
 
 ## Blocks until every hide / restore in flight is drawn (loads, tests).
 func finish() -> void:
-	for p: Object in _patches:
-		p.call(&"finish")
+	for p in _patches:
+		p.finish()
+		_done(p)
 	_patches.clear()
 	for j: Dictionary in _jobs:
 		WorkerThreadPool.wait_for_task_completion(int(j.task))
 		_apply_job(j)
 	_jobs.clear()
+
+
+## A CraftCellPatch landed: its main-thread cost goes in the log ({site, op "applied", main_max_ms, total_ms, error}).
+func _done(p: CraftCellPatch) -> void:
+	log.append({site = p.site_id, op = "applied", backend = "craft_cell_patch", ms = float(p.timings.get("main_max_ms", 0.0)),
+		main_max_ms = float(p.timings.get("main_max_ms", 0.0)), total_ms = float(p.timings.get("total_ms", 0.0)), error = p.error})
 
 
 func busy() -> bool:
