@@ -362,6 +362,82 @@ func _build_geometry() -> void:
 	var label_font := UiSkin.load_font(UiSkin.FONT_TITLE_CINZEL)
 	for arm_spec: Dictionary in WAYPOST_ARMS:
 		_build_fingerpost_arm(arm_spec, mat_oak_plank, mat_oak_dark, mat_iron, mat_brass, label_font)
+	_bake_boxes(_prop_root)
+
+
+## The post is authored as ~80 boxes, each its own material. As separate MeshInstance3Ds that is one draw per
+## box per pass, plus one per shadow cascade it falls in: about 395 draw calls at the Belorgard crossroads
+## (docs/visual-audit/BASELINE.md section 5). Bake every box into one mesh with two surfaces (solid, glowing),
+## carrying each box's colour as a vertex colour, so the whole post costs a handful of draws.
+func _bake_boxes(root: Node3D) -> void:
+	var solid := SurfaceTool.new()
+	var glow := SurfaceTool.new()
+	solid.begin(Mesh.PRIMITIVE_TRIANGLES)
+	glow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n_solid := 0
+	var n_glow := 0
+	var inv_root := root.global_transform.affine_inverse() if root.is_inside_tree() else Transform3D.IDENTITY
+	var boxes: Array[MeshInstance3D] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh is BoxMesh:
+			boxes.append(n as MeshInstance3D)
+	for mi: MeshInstance3D in boxes:
+		var xf := _local_to(root, mi) if not root.is_inside_tree() else inv_root * mi.global_transform
+		var mat := mi.material_override as StandardMaterial3D
+		var col := mat.albedo_color if mat != null else Color.WHITE
+		var is_glow := mat != null and mat.emission_enabled
+		var st := glow if is_glow else solid
+		var arrays := mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var nb := xf.basis.inverse().transposed()
+		for i in idx:
+			st.set_color(col)
+			st.set_normal((nb * norms[i]).normalized())
+			st.add_vertex(xf * verts[i])
+		if is_glow:
+			n_glow += 1
+		else:
+			n_solid += 1
+		mi.get_parent().remove_child(mi)
+		mi.free()
+	var mesh := ArrayMesh.new()
+	if n_solid > 0:
+		var m_solid := StandardMaterial3D.new()
+		m_solid.vertex_color_use_as_albedo = true
+		m_solid.roughness = 0.82
+		m_solid.metallic = 0.15
+		solid.set_material(m_solid)
+		solid.commit(mesh)
+	if n_glow > 0:
+		var m_glow := StandardMaterial3D.new()
+		m_glow.vertex_color_use_as_albedo = true
+		m_glow.roughness = 0.25
+		m_glow.emission_enabled = true
+		m_glow.emission = Color("#ffb454") if not dark_register else Color("#f28b3c")
+		m_glow.emission_energy_multiplier = 2.6
+		glow.set_material(m_glow)
+		glow.commit(mesh)
+	var baked := MeshInstance3D.new()
+	baked.name = "WaypostBaked"
+	baked.mesh = mesh
+	root.add_child(baked)
+	for lbl: Label3D in _world_labels:
+		lbl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _local_to(root: Node3D, node: Node3D) -> Transform3D:
+	var xf := node.transform
+	var p := node.get_parent()
+	while p != null and p != root:
+		xf = (p as Node3D).transform * xf
+		p = p.get_parent()
+	return xf
 
 
 func _build_fingerpost_arm(
