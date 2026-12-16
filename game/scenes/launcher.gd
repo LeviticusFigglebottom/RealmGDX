@@ -41,6 +41,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
 	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
@@ -438,7 +439,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 124 and mapped_n == 124
+	var input_ok := actions_n == 125 and mapped_n == 125
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_ok := prefs_store != null and prefs_n == 40 and prefs_store.per_player_count() == 34 and prefs_store.host_count() == 6
@@ -1045,6 +1046,8 @@ func _begin_journey(cfg: Dictionary) -> void:
 		var op := JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 		if op != "":
 			active_journey["opening_preset"] = op
+	# P5: the slot plays this character until the next journey begins (quick launches clear it).
+	HeroLook.set_creator_for_slot(int(cfg.get("slot", slot)), active_journey.get("creator", {}) if active_journey.get("creator") is Dictionary else {})
 
 
 func travel_snapshot_path(slot_id: int = -1) -> String:

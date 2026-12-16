@@ -118,14 +118,14 @@ static func census(root: Node) -> Dictionary:
 			continue
 		if n is GeometryInstance3D:
 			var g := n as GeometryInstance3D
-			var surf := _surface_count(g)
-			if surf == 0:
+			var ps := pass_surfaces(g)
+			if ps.x == 0 and ps.y == 0:
 				continue
 			geo += 1
-			surfaces += surf
-			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			surfaces += ps.x
+			if ps.y > 0:
 				casters += 1
-				shadow_surfaces += surf
+				shadow_surfaces += ps.y
 			for m: Material in _materials_of(g):
 				mats[m] = true
 			if n is MultiMeshInstance3D:
@@ -153,6 +153,26 @@ static func census(root: Node) -> Dictionary:
 		"materials": mats.size(), "multimesh": mm, "multimesh_instances": mm_inst, "omni": omni, "omni_shadowed": omni_shadow,
 		"spot_shadowed": spot_shadow, "directional_shadowed": dir_shadow, "baked_meshes": baked, "baked_parts": baked_parts,
 		"unmerged_box_leaves": unmerged}
+
+
+## Surfaces `g` hands the renderer per pass, as Forward+ sorts them: x = the camera's passes (none for a
+## SHADOWS_ONLY caster), y = each shadow pass it falls in (none with cast_shadow off; an alpha-blended surface
+## never casts, so a shadow-only twin with alpha on some surfaces casts only the others - ws9b's sway casters).
+static func pass_surfaces(g: GeometryInstance3D) -> Vector2i:
+	var surf := _surface_count(g)
+	if surf == 0:
+		return Vector2i.ZERO
+	var main := 0 if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else surf
+	if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return Vector2i(main, 0)
+	var shadow := surf
+	if g is MeshInstance3D:
+		var mi := g as MeshInstance3D
+		for i in surf:
+			var m := mi.get_active_material(i)
+			if m is BaseMaterial3D and (m as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				shadow -= 1
+	return Vector2i(main, shadow)
 
 
 ## Surfaces `g` hands the renderer for one pass (0 = draws nothing).

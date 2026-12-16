@@ -28,6 +28,7 @@ const WorldHudT := preload("res://ui/world_hud_orchestrator.gd")
 const SoundBankT := preload("res://audio/sound_bank.gd")
 const AudioBridgeT := preload("res://audio/world_audio_bridge.gd")
 const CaptionStripT := preload("res://audio/caption_strip.gd")
+const HamletShadowCastersT := preload("res://world/hamlet/hamlet_shadow_casters.gd")
 const ActivityStationsT := preload("res://scenes/hamlet/hamlet_activity_stations.gd")
 const LivingEventsT := preload("res://scenes/hamlet/hamlet_living_events.gd")
 const HAMLET_REQUIRED_DATA := [
@@ -588,7 +589,7 @@ func load_history(p_ignite_year: int) -> bool:
 	var gc: Vector3i = hamlet.anchors.green_centre
 	var spawn_w := world.world_pos(Vector3(float(sp.x) + 0.5, float(sp.y) + 0.3, float(sp.z) + 0.5))
 	var yaw := atan2(float(gc.x - sp.x), float(gc.z - sp.z))
-	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, RigParts.villager(), &"", 1001)
+	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, CreatorJourney.slot_desc_or(local_slot, RigParts.villager()), &"", 1001)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 
@@ -633,6 +634,7 @@ func load_history(p_ignite_year: int) -> bool:
 			continue
 		var npc := HamletResidents.spawn_physical_resident(world, r, pl, _npc_root, _style, _npc_mat, _npc_glow, _day_t, rate)
 		npc_actors.append(npc)
+	_npc_root.add_child(HamletShadowCastersT.new().setup(world, npc_actors))   # WS9b: nearest residents cast
 
 	_bind_world_hud_to_hamlet(site)
 	_mount_hamlet_stations(site)
