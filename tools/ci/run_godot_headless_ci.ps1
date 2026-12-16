@@ -116,7 +116,25 @@ $godotSuites = @(
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
-    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" }
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
+    # WS5b: the burnt granary in the live town chunk (CraftCellPatch); people, board, director, Council and Crime in
+    # the save; the watch walking to a wanted player; the Market's shown sell price is the price paid.
+    @{ Name = "test_ws5b_granary_mesh"; Script = "res://scenes/valley/tests/test_ws5b_granary_mesh.gd" },
+    @{ Name = "test_ws5b_people_save"; Script = "res://scenes/valley/tests/test_ws5b_people_save.gd" },
+    @{ Name = "test_ws5b_watch_pursuit"; Script = "res://scenes/valley/tests/test_ws5b_watch_pursuit.gd" },
+    @{ Name = "test_ws5b_market_price"; Script = "res://scenes/valley/tests/test_ws5b_market_price.gd" },
+    # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
+    # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
+    @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
+    @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
+    @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
+    # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
+    # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
+    @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
+    @{ Name = "test_ws9_census_dungeon"; Script = "res://tests/ws9/test_ws9_census_dungeon.gd" },
+    @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
+    @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
+    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" }
 )
 
 if ($Profile -eq "full") {

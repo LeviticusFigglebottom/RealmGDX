@@ -109,7 +109,8 @@ static func _subtree_upright(node: Node) -> bool:
 static func _count_mesh_instances(node: Node) -> int:
 	if node == null:
 		return 0
-	var cnt := 1 if (node is MeshInstance3D) else 0
+	# A mesh baked by world/prop_baker.gd (WS9) counts as the parts it merged (meta "baked_parts").
+	var cnt := int(node.get_meta(&"baked_parts", 1)) if (node is MeshInstance3D) else 0
 	for ch: Node in node.get_children():
 		cnt += _count_mesh_instances(ch)
 	return cnt

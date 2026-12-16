@@ -27,6 +27,7 @@ signal panel_closed(slot_id: int)
 signal mechanism_updated(mechanism_id: String, result: Dictionary)
 signal vault_unsealed(chronicle_record: Dictionary)
 
+const PropBakerT := preload("res://world/prop_baker.gd")
 const SCHEMA_FORMAT := "realm_dungeon_reliquary_bridge/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 7731773177317731
@@ -1069,6 +1070,7 @@ func _build_3d_altar() -> void:
 	_beacon_light.omni_range = 6.2
 	_beacon_light.shadow_enabled = false
 	_altar_root.add_child(_beacon_light)
+	PropBakerT.bake_owned(_altar_root, self)   # WS9: one mesh per moving part; held parts stay as they are
 
 
 func _sync_3d_altar_from_engine() -> void:

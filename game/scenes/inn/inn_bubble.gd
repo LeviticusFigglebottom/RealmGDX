@@ -76,6 +76,9 @@ var perf := {}                         # smoothed ms per matter tick by stage (d
 var damage_log: Array = []             # matter harm as applied (tests)
 var headless := false
 var run_clock := true                   # the game clock advances with real time (tests drive it by hand)
+## WS2: true while a door entry waits for the room's collision to finish streaming: the people, their barks and the
+## arrival director wait too, so the first ten minutes start when the room is there (and replay frame for frame).
+var people_hold := false
 var spawn_at := Vector3.ZERO            # the inn door (world)
 var door_at := Vector3.ZERO             # where arrivals come in
 var strongbox_at := Vector3.ZERO
@@ -737,6 +740,11 @@ func _route(n: RigActor, it: Dictionary) -> Dictionary:
 
 
 func _people_tick(delta: float) -> void:
+	if people_hold:
+		var st: CollisionStreamT = _stream()
+		if st != null and not st.complete():
+			return
+		people_hold = false
 	if resting:
 		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
 		_clock_acc += delta * rest_compression
