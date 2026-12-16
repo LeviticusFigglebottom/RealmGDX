@@ -98,7 +98,8 @@ Status on `claude/overhaul-integration` `528b684`, from the plan's table (b); "o
   # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 40 prefs, MainMenu).
   # 2026-12-16: PASS needs exactly 122 InputMap actions and 40 prefs (game/scenes/launcher.gd:425, :428), and
   # data/input/actions.json has 122 actions and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
-  # To be confirmed by the line --check-boot prints on the merged head (`input=122/122 prefs=40`).
+  # Confirmed 2026-12-16 on claude/cloud-ws11-docs (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=122/122
+  # prefs=40 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)
@@ -283,7 +284,7 @@ Quick manual boot-check command:
 > same code on which `docs/visual-audit/BASELINE.md` found 0 of 12 shots passing (`BASELINE.md:55`). `dist/windows` and
 > the zip from it are stale and must be rebuilt from the merged head with `-Mode release -StrictReleaseDll` (gate S1).
 > It staged the `template_debug` DLLs. The `79/79` actions and `35` prefs it printed are what that older code had; the
-> current `--check-boot` requires `122` and `40` (section 1; to be confirmed on the merged head). The 7/7 smoke booted
+> current `--check-boot` requires and prints `122` and `40` (section 1; confirmed headless on 2026-12-16). The 7/7 smoke booted
 > each scene with `--scene` and never walked title → New Journey → valley (see the flow probe in section 4).
 
 The standalone Windows (`x86_64`) package has been built, hashed, zipped, and live smoke-verified end-to-end on `main` commit `e59f8cf`:
