@@ -123,20 +123,37 @@ const CACHE_INPUTS: Array[String] = [
 	"res://world/grammar/valley_site_plan.gd", "res://world/grammar/world_grammar.gd",
 ]
 
-## "" when the cache cannot be trusted: a script's source is not readable (an export without sources), or the
-## environment sets REALM_NO_FIELD_CACHE.
+## "" when the cache cannot be trusted: neither a script's source nor its compiled tokens are readable, or the
+## environment sets REALM_NO_FIELD_CACHE. The key also holds the engine version (b-load).
 func _cache_path(pad_list: Array) -> String:
 	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("engine %s|v%d\n" % [Engine.get_version_info().get("string", ""), VERSION]).to_utf8_buffer())
 	for p: String in CACHE_INPUTS:
-		var sc := load(p) as GDScript
-		if sc == null or sc.source_code.length() < 64:
+		var bytes := script_key_bytes(p)
+		if bytes.size() < 64:
 			return ""
-		ctx.update(sc.source_code.to_utf8_buffer())
+		ctx.update(bytes)
 	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+## What a cache key hashes for a script: its source, or in an exported build (scripts kept as binary tokens, no
+## source) the compiled `.gdc` file, which changes exactly when the script does. Empty when neither is readable.
+static func script_key_bytes(path: String) -> PackedByteArray:
+	var sc := load(path) as GDScript
+	if sc != null and sc.source_code.length() >= 64:
+		return sc.source_code.to_utf8_buffer()
+	for alt: String in [path.get_basename() + ".gdc", path + "c"]:
+		if FileAccess.file_exists(alt):
+			var raw := FileAccess.get_file_as_bytes(alt)
+			if raw.size() >= 64:
+				var out := ("gdc|%s\n" % path.get_file()).to_utf8_buffer()
+				out.append_array(raw)
+				return out
+	return PackedByteArray()
 
 
 func _cache_floats() -> Array:
