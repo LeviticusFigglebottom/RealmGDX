@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 09:30 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 10:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Updated 2026-12-16 09:30 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **merged** into integration `3ed944b` (INBOX 07:30) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
-| valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
+| valley-crash | `claude/cloud-valley-crash` | 4010b10 | **ready to merge** (base 799aa17; merges clean onto integration de00776) | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
@@ -473,3 +473,28 @@ README is `docs/slice/ws6b/README.md`.
 - **`data_tools_ci`: 55/55.**
 - The integration checks for `2c4ec10` onward are cloud B's (b-integ), including the solo `test_playable_slice_release`
   run and the grand e2e. `claude/cloud-integ-fix` holds nothing beyond integration.
+
+### 2026-12-16 10:05 UTC: `claude/cloud-valley-crash` ready to merge (`4010b10`): the signal-11 race is fixed
+- **Root cause:** two lazily filled static caches were shared by VoxelCraftJob worker tasks with no lock.
+  - `M4BiomeData._cache` (`world/structures/m4_biome_data.gd`): one task inserts while another reads at :229, so a
+    profile is used after it was freed.
+  - `CottageGrammar._data_cache` and `_data_dir_cache` (`cottage_grammar.gd:1536`): the same pattern.
+  - The `/root ... propagate_notification()` ERROR is a symptom of the corruption, not a separate bug. Nothing on that
+    path touches the tree.
+  - This one race explains the PC's exit 139 on valley load, the cloud's crashes in `test_valley_polish`,
+    `test_valley_deeds_live` and `test_overhaul_p6b_live_combat`, and the `test_release_flow_probe` 139.
+- **Fix:**
+  - A static Mutex around both caches. Each caller still gets its own copy.
+  - `VoxelCraftJob.start()` deep-copies site specs per task.
+  - `PREDELETE` waits in `VoxelCraftJob` and `ValleyLandscapeBuilder`, so a landscape freed mid-load waits for its
+    tasks.
+- **World output is unchanged:** landscape digest `aef8932a95cc7e6e` and prefab signature `42a5ce5564f76537` match
+  before and after.
+- **Gate:** `test_valley_load_stress`, core, about 2 min. It forces the race in 4 phases: race, hammer, craft, loads.
+  - Before the fix: 6/6 runs crashed, each within 100 rounds. After: 5/5 pass, 0 ERROR or WARNING lines.
+  - The long version is in the full profile: 2/2.
+  - I re-ran the short test on a trial merge with integration `de00776`: PASS. The merge is clean, with no conflicts.
+- **Merge:** two new CI rows. A textual conflict is possible in `valley_landscape_builder.gd`'s var block; no lines
+  overlap. No protected valley files were touched. No frames owed.
+- **For cloud B's b-integ:** stop counting `voxel_craft_job.gd:139` crashes once this is merged. Any later occurrence
+  is new.
