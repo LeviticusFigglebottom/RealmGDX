@@ -1,0 +1,61 @@
+{
+  "schema": "realm-combat/1",
+  "id": "encounter_tuning",
+  "version": 1,
+  "doc": "P3 fight design (docs/prod/combat-feel/FIGHT_DESIGN.md): the three first fights tuned as data so each is winnable by a new player, losable by a careless one and fun to repeat. Read by game/combat/feel/encounter_tuning.gd: ValleyCombatEncounters overlays `fighters` rows on its fighter specs when it spawns them; DungeonBestiary overlays `species` rows on the barrow's occupants. Attack timings (wind-up, active, recover per attack) stay in data/ai/combat_enemies.json, the brains' one source. Evidence for every number: tools fight_log (docs/prod/combat-feel/fight_log_*.txt).",
+  "encounters": {
+    "road_bandits": {
+      "doc": "The first real fight on the road: the Crag camp. A skirmisher who attacks in pairs and blocks, a cleaver whose overhead breaks guards (dodge it or eat it), a marksman who keeps his distance.",
+      "fighters": {
+        "bandit_skirmisher": {
+          "hp": 85.0,
+          "poise": 40.0,
+          "attack_damage": 13.0,
+          "attack_poise": 14.0,
+          "armor_dr": 0.14,
+          "move_speed": 3.25
+        },
+        "bandit_cleaver": {
+          "hp": 130.0,
+          "poise": 70.0,
+          "attack_damage": 22.0,
+          "attack_poise": 34.0,
+          "armor_dr": 0.25,
+          "move_speed": 2.45
+        },
+        "bandit_marksman": {
+          "hp": 60.0,
+          "poise": 24.0,
+          "attack_damage": 12.0,
+          "attack_poise": 12.0,
+          "armor_dr": 0.1,
+          "move_speed": 2.75
+        }
+      }
+    },
+    "aldric_spar": {
+      "doc": "Ser Aldric's yard: the teacher. One opponent with a shield; he yields at yield_hp_frac. He is there to teach block, parry and riposte, so his strikes are readable and his recoveries are honest.",
+      "fighters": {
+        "duelist_ser_aldric": {
+          "hp": 240.0,
+          "poise": 90.0,
+          "attack_damage": 24.0,
+          "attack_poise": 16.0,
+          "armor_dr": 0.3,
+          "move_speed": 2.8,
+          "cooldown_s": 1.0
+        }
+      }
+    },
+    "barrow": {
+      "gap_between_attackers_s": 0.7,
+      "gap_doc": "One occupant winds up at a time; after a blow the next may begin this long after (the road's attack-token beat).",
+      "doc": "The Hollowbone Barrow's occupants. windup_s is the read the player gets (hold before the blow, floor 0.40); recover_s the opening after each blow; reel_s how long a parried or poise-broken occupant reels (a riposte opening); poise how much it takes to break.",
+      "species": {
+        "skeleton": {"hp": 80.0, "damage": 26.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
+        "giant_spider": {"hp": 90.0, "damage": 24.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
+        "goblin_tribe": {"hp": 45.0, "damage": 24.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0}
+      }
+    }
+  }
+}

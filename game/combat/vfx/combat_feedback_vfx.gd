@@ -28,13 +28,22 @@ extends Node3D
 ##   - Hit: 3 cubes of the target's material colour, thrown fast and gone in 0.16 s, plus a 0.09 s white
 ##     overlay on the target's meshes.
 ##   - Guard break: 8 cubes in a ring.
+##   - P3 combat-feel (data/combat/impact_feel.json through CombatImpactFeel):
+##       spawn_impact: a burst by the material the blow lands on (sparks off metal, chips off wood, shards off
+##       bone, a scuff of dust off leather and cloth, grit off stone, and on flesh a white-hot flash with ash and
+##       ember motes: dark fantasy, never blood), scaled by the blow's weight, plus a short bright streak along
+##       the swing. At most MAX_IMPACT_CUBES an impact.
+##       spawn_ring: a flat ring of cubes thrown out from the body (a stagger, a riposte).
+##       set_opening: over a reeling enemy that can be riposted, a gold wedge that shrinks as the opening
+##       closes (drawn with the telegraphs).
 ##
 ## Budget: at most 8 cubes per event, at most 48 live burst cubes, at most 3 spark events per source per
 ## second (extra events are dropped here; their sound still plays). No GPUParticles and no RNG: burst
 ## directions come from a fixed golden-angle fan, so a replay draws the same sparks.
 
 const VOXEL := 1.0 / 16.0
-const MAX_BURST_CUBES := 48
+const MAX_BURST_CUBES := 64
+const MAX_IMPACT_CUBES := 12              # one spawn_impact: the material burst and the streak
 const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
@@ -70,8 +79,9 @@ const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
 const COLOR_PARRY := Color(1.0, 0.95, 0.70)
 const COLOR_FLASH := Color(1.0, 1.0, 0.94)
 const COLOR_GUARD_BREAK := Color(1.0, 0.42, 0.16)
+const COLOR_OPENING := Color(1.0, 0.86, 0.45)             # P3: a riposte opening over a reeling enemy
 const MATERIAL_COLORS := {
-	"flesh": Color(0.62, 0.12, 0.10),
+	"flesh": Color(0.95, 0.86, 0.70),        # a white-hot hit flash, not blood (dark fantasy, no gore)
 	"cloth": Color(0.72, 0.66, 0.52),
 	"leather": Color(0.50, 0.33, 0.18),
 	"plate": Color(0.78, 0.80, 0.84),
@@ -86,6 +96,8 @@ var _burst_mmi: MultiMeshInstance3D
 var _tele_mmi: MultiMeshInstance3D
 var _cubes: Array[Dictionary] = []          # {pos, vel, life, max_life, size, color, hang}
 var _telegraphs: Dictionary = {}            # id -> {at, progress, heavy, seen}
+var _openings: Dictionary = {}              # id -> {at, height, frac, seen} (P3: riposte openings)
+var impacts_spawned := 0                    # P3: spawn_impact calls that drew something
 var _event_times: Dictionary = {}           # source id -> Array[float] of recent event clock times
 var _flashes: Array[Dictionary] = []        # {nodes: Array, t: float}
 var _clock := 0.0
@@ -319,12 +331,130 @@ static func glint_point(body: Node3D, at: Vector3, height: float) -> Vector3:
 	return at + Vector3(0.0, height + ARC_LIFT_M + ARC_RADIUS_VOX * VOXEL, 0.0)
 
 
+## P3: a burst for a blow landing on `material_class` (CombatImpactFeel.material_class: sparks, chips, shards,
+## dust, grit, flash, runes). `spec` is that class's row of impact_feel.json vfx.classes; `scale` the blow's
+## weight scale; `streak_dir` the swing's travel (zero for none). Returns the cubes spawned.
+func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Dictionary, scale := 1.0,
+		streak_dir := Vector3.ZERO, streak: Dictionary = {}, source := "player") -> int:
+	if not _event_allowed(source):
+		return 0
+	impacts_spawned += 1
+	var made := 0
+	_flash_cube(at)
+	made += 1
+	var cols: Array = spec.get("colors", ["#ffffff"])
+	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - 1 - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
+	var cone := float(spec.get("cone_deg", 110.0))
+	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, scale, 0.6)
+	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, scale, 0.4)
+	var size := float(spec.get("size_vox", 1.5)) * (1.0 if scale <= 1.0 else 1.34)
+	var grav := float(spec.get("gravity", 9.8))
+	var start := _cubes.size()
+	# Split the count over the class's colours, in order: the first colour is the hottest / brightest.
+	var per := maxi(1, ceili(float(count) / float(maxi(cols.size(), 1))))
+	var left := count
+	for ci in cols.size():
+		if left <= 0:
+			break
+		var k := mini(per, left)
+		made += _burst(at, normal.rotated(Vector3.UP, 0.4 * float(ci)) if ci > 0 else normal, Color.html(String(cols[ci])),
+			k, cone, speed * (1.0 - 0.15 * float(ci)), life, size, 0.0)
+		left -= k
+	for i in range(start, _cubes.size()):
+		var c: Dictionary = _cubes[i]
+		c["grav"] = grav
+		if material_class == "dust":
+			c["drag"] = 4.0
+			c["cool"] = Color(0.36, 0.32, 0.28)
+		elif material_class == "chips" or material_class == "shards" or material_class == "grit":
+			c["cool"] = (c["color"] as Color).darkened(0.45)
+		elif material_class == "runes":
+			c["cool"] = Color(0.30, 0.50, 0.70)
+		elif material_class == "flash":
+			c["cool"] = Color(0.22, 0.18, 0.18)          # ash, not blood
+	if streak_dir.length_squared() > 0.0001 and not streak.is_empty():
+		made += _streak(at, streak_dir.normalized(), streak)
+	return made
+
+
+## A short bright line of cubes through `at` along `dir`: the cut, read in one frame.
+func _streak(at: Vector3, dir: Vector3, streak: Dictionary) -> int:
+	var n := int(streak.get("cubes", 5))
+	var length := float(streak.get("length_m", 0.5))
+	var life := float(streak.get("life_s", 0.09))
+	var col := Color.html(String(streak.get("color", "#fff8e8")))
+	var made := 0
+	for i in n:
+		if _cubes.size() >= MAX_BURST_CUBES:
+			break
+		var t := (float(i) / maxf(float(n - 1), 1.0) - 0.5) * length
+		# The middle of the streak is the thickest.
+		var sz := 2.0 if absi(i * 2 - (n - 1)) <= 1 else 1.0
+		_cubes.append({"pos": at + dir * t, "vel": dir * 1.5, "life": life, "max_life": life, "size": sz * VOXEL,
+			"color": col, "hang": 1.0, "grav": 0.0})
+		made += 1
+	return made
+
+
+## P3: a flat ring of `cubes` thrown out from `at` (a stagger at the body, a riposte).
+func spawn_ring(at: Vector3, radius: float, color: Color, cubes := 8, life := 0.35, source := "player") -> int:
+	if not _event_allowed(source + ":ring"):
+		return 0
+	var made := 0
+	for i in mini(cubes, MAX_IMPACT_CUBES):
+		if _cubes.size() >= MAX_BURST_CUBES:
+			break
+		var a := TAU * float(i) / float(cubes)
+		var d := Vector3(cos(a), 0.0, sin(a))
+		_cubes.append({"pos": at + d * radius * 0.35, "vel": d * (radius / maxf(life, 0.05)) * 1.6, "life": life,
+			"max_life": life, "size": 2.0 * VOXEL, "color": color, "hang": 1.0, "grav": 0.0, "drag": 5.0})
+		made += 1
+	return made
+
+
+## P3: call every frame an enemy is open to a riposte. `frac` 1 at the start of the opening, 0 as it closes.
+func set_opening(id: String, at: Vector3, height: float, frac: float) -> void:
+	_openings[id] = {"at": at, "height": height, "frac": clampf(frac, 0.0, 1.0), "seen": true}
+
+
+func opening_count() -> int:
+	return _openings.size()
+
+
+func _draw_openings(tm: MultiMesh, n: int) -> int:
+	var stale: Array = []
+	var right := _view_right()
+	var facing := Basis(right, Vector3.UP, right.cross(Vector3.UP))
+	for id: Variant in _openings.keys():
+		var o: Dictionary = _openings[id]
+		if not bool(o["seen"]):
+			stale.append(id)
+			continue
+		o["seen"] = false
+		if n + 8 > MAX_TELEGRAPH_CUBES:
+			continue
+		var frac := float(o["frac"])
+		# A solid downward wedge over the head, pointing at the body to strike: four level bars, each narrower than
+		# the one above (no slanted strokes, so it reads as one shape at any size). Its width runs from 8 voxels
+		# down to 4 as the opening closes.
+		var half := lerpf(2.0, 4.0, frac)
+		var c := (o["at"] as Vector3) + Vector3(0.0, float(o["height"]) + ARC_LIFT_M + 0.12, 0.0)
+		var col := Color(1.0, 1.0, 1.0) if colour_blind else COLOR_OPENING
+		for q in 4:
+			var w := half * 2.0 * (1.0 - float(q) * 0.25)
+			n = _bar(tm, n, facing, c - facing.y * (float(q) * VOXEL), 0.0, w, 1.0, col)
+	for id: Variant in stale:
+		_openings.erase(id)
+	return n
+
+
 func clear_telegraph(id: String) -> void:
 	_telegraphs.erase(id)
 
 
 func clear_all() -> void:
 	_telegraphs.clear()
+	_openings.clear()
 	_cubes.clear()
 	for f: Dictionary in _flashes:
 		_end_flash(f)
@@ -371,7 +501,8 @@ func step(dt: float) -> void:
 		var age := float(c["max_life"]) - float(c["life"])
 		var vel: Vector3 = c["vel"]
 		if age > float(c["hang"]):
-			vel.y -= 9.8 * dt
+			vel.y -= float(c.get("grav", 9.8)) * dt
+			vel *= 1.0 - minf(1.0, float(c.get("drag", 0.0)) * dt)
 			c["vel"] = vel
 		c["pos"] = (c["pos"] as Vector3) + vel * dt
 		kept.append(c)
@@ -397,7 +528,7 @@ func step(dt: float) -> void:
 			edge_vox = 1.0
 		if cam != null:
 			edge_vox = minf(edge_vox, maxf(1.0, floorf(cam.global_position.distance_to(c["pos"] as Vector3) / NEAR_VOXEL_STEP_M)))
-		var col: Color = (c["color"] as Color).lerp(COLOR_EMBER, float(3 - stage) * 0.5)
+		var col: Color = (c["color"] as Color).lerp(c.get("cool", COLOR_EMBER) as Color, float(3 - stage) * 0.5)
 		_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * (edge_vox * VOXEL), snap(c["pos"] as Vector3), Color(col.r, col.g, col.b, 1.0))
 	mm.visible_instance_count = _cubes.size()
 	_burst_mmi.visible = not _cubes.is_empty()
@@ -456,6 +587,7 @@ func step(dt: float) -> void:
 		n = _bar(tm, n, facing, g, 0.0, 3.0 if strike else 1.0, 1.0, col)
 	for id: Variant in stale:
 		_telegraphs.erase(id)
+	n = _draw_openings(tm, n)
 	tm.visible_instance_count = n
 	_tele_mmi.visible = n > 0
 

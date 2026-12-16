@@ -135,6 +135,8 @@ var _slot_swap_frame := -100
 var _dev_shortcuts := false
 var aim_hud: AimHudAdapter = null
 var combat_feedback_vfx: CombatFeedbackVfx = null
+## P3 combat-feel: hit-stop, camera kick and shake, impact VFX and layered audio for every blow (combat_feel_hooks.gd).
+var combat_feel: CombatFeelHooks = null
 var last_melee_swing: Dictionary = {}
 var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
@@ -216,6 +218,11 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
 	if session_config.has("history_years"):
 		opts["history_years"] = maxi(0, int(session_config["history_years"]))
+	# P5 creator: the character rides into the session's journey. Its purse and kit ride the background record
+	# (starting_coin crowns, starting_gear) into JourneyPurse.apply_background_start, the one start-coin path.
+	var creator := CreatorJourney.creator_from(session_config)
+	if not creator.is_empty():
+		opts["creator"] = creator.duplicate(true)
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
@@ -254,6 +261,8 @@ func journey_state() -> Dictionary:
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset
+		if session.journey.get("creator") is Dictionary:
+			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
 	return out
 
 
@@ -1313,7 +1322,8 @@ func _spawn_local_player() -> void:
 	glow.vertex_color_use_as_albedo = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
-	var hero_desc: Dictionary = GearLayers.hero_desc(GearLayers.kit_for_slot(local_slot))
+	# P5: the character the player made (journey.creator; today's soldier hero without one).
+	var hero_desc: Dictionary = CreatorJourney.hero_desc(session_config, local_slot, session)
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
@@ -1425,6 +1435,8 @@ func _bind_lock_on_and_aim_hud() -> void:
 	if combat_feedback_vfx == null or not is_instance_valid(combat_feedback_vfx):
 		combat_feedback_vfx = CombatFeedbackVfx.new()
 		add_child(combat_feedback_vfx)
+	if combat_feel == null:
+		combat_feel = CombatFeelHooks.new().bind(self, local_slot)
 
 
 func _process(dt: float) -> void:
@@ -2491,6 +2503,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _mount_combat_stack() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
+		# P5 creator: a new journey starts with the discipline's weapons (a loaded save keeps its own loadout).
+		if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
+			var cr := CreatorJourney.creator_from(session_config, session)
+			if not cr.is_empty():
+				CreatorJourney.apply_loadout(weapon_loadout, cr)
+				CreatorRules.apply_to_session(session, local_slot, cr)
 
 	player_projectiles_root = Node3D.new()
 	player_projectiles_root.name = "PlayerProjectiles"
@@ -2871,11 +2889,12 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 		weapon_trail_vfx.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
-	if audio_bridge != null and is_instance_valid(audio_bridge):
-		audio_bridge.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), player_actor.global_position, heavy, local_slot, player_actor.actor_id)
-
 	var prof := _active_combat_profile()
 	var arch := _active_archetype()
+	if combat_feel != null:
+		combat_feel.on_swing_start(arch, heavy, player_actor.global_position + Vector3(0.0, 1.2, 0.0))
+	elif audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), player_actor.global_position, heavy, local_slot, player_actor.actor_id)
 	var tuned := CombatProfiles.resolve(arch, prof)
 	var rules := CombatProfiles.view_rules(prof)
 	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
@@ -2922,6 +2941,12 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
 	if tuned.has("poise"):
 		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
+	# P3: a blow on a reeling enemy (parried, guard broken, poise broken) or inside the parry's riposte window is a
+	# riposte: it hits harder and breaks more poise (data/combat/impact_feel.json riposte).
+	var feel_ctx := combat_feel.riposte_context(row) if combat_feel != null else {}
+	if bool(feel_ctx.get("riposte", false)):
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(feel_ctx.get("damage_mult", 1.0))
+		swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(feel_ctx.get("poise_mult", 1.0))
 	swing_mv["hit_stop_ms"] = hit_stop_ms
 	# The reach, arc and wall test above already chose: the encounter is told which target, and the same resolved
 	# reach and arc, so the two can never disagree.
@@ -2930,12 +2955,20 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
-		var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
-		_hitstop_t = hs
-		if player_actor.fsm != null:
-			player_actor.fsm.hitstop = hs            # the attacker freezes too (spec 4.4 item 4)
-		if heavy and player_ctrl != null:
-			player_ctrl.add_shake(0.22)
+		if combat_feel != null:
+			# Hit-stop (both sides hold the frame, spec 4.4 item 4), kick, shake, impact VFX, layered audio, knockback
+			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
+			var side := {"right": -1.0, "left": 1.0}.get(String(swing_dir), 0.0) as float
+			var face := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+			var feel := combat_feel.on_player_hit(res, {"archetype": arch, "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
+				"dir": dir, "swing_side": side, "swing_dir": face.cross(Vector3.UP) * side if side != 0.0 else Vector3.UP})
+			last_melee_swing["feel"] = feel
+			last_melee_swing["riposte"] = bool(feel_ctx.get("riposte", false))
+		else:
+			var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
+			_hitstop_t = hs
+			if player_actor.fsm != null:
+				player_actor.fsm.hitstop = hs            # the attacker freezes too (spec 4.4 item 4)
 	last_melee_swing["hit"] = bool(res.get("hit", false))
 	last_melee_swing["target_id"] = String(res.get("target_id", ""))
 	last_melee_swing["hit_stop_ms"] = hit_stop_ms
@@ -3247,16 +3280,18 @@ func _tick_combat_feedback(dt: float) -> void:
 			winding[id] = true
 			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
 				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
-			# One audio tell at the start of each windup.
+			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
 				_telegraph_cued[id] = true
-				if audio_bridge != null and is_instance_valid(audio_bridge):
+				if combat_feel == null and audio_bridge != null and is_instance_valid(audio_bridge):
 					audio_bridge.on_weapon_swing(&"blade", feet, bool(row.get("heavy", false)), local_slot, 0)
 		for id_v: Variant in _telegraph_cued.keys():
 			if not winding.has(id_v):
 				_telegraph_cued.erase(id_v)
 		if prefs_store != null:
 			combat_feedback_vfx.set_colour_blind_mode(String(prefs_store.get_pref(local_slot, "accessibility.colour_blind_cues")))
+		if combat_feel != null:
+			combat_feel.tick(dt, rows, _hitstop_t > 0.0)
 		combat_feedback_vfx.step(dt)
 
 	if player_ctrl == null or not is_instance_valid(player_ctrl):
@@ -3278,7 +3313,13 @@ func _tick_combat_feedback(dt: float) -> void:
 			if not cur.is_empty():
 				var sub := "Winding up" if String(cur.get("state", "")) == "windup" else "Locked"
 				var hp_r := float(cur.get("hp", 0.0)) / maxf(float(cur.get("max_hp", 1.0)), 1.0)
-				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, -1.0, sub):
+				# P3: the poise bar (how near the target is to breaking) next to its health.
+				var mp := float(cur.get("max_poise", 0.0))
+				var po_r := clampf(float(cur.get("poise", 0.0)) / mp, 0.0, 1.0) if mp > 0.0 else -1.0
+				if String(cur.get("state", "")) == "staggered":
+					sub = "Reeling - strike!"
+					po_r = 0.0 if mp > 0.0 else -1.0
+				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, po_r, sub):
 					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
@@ -3288,6 +3329,14 @@ func _tick_combat_feedback(dt: float) -> void:
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
 	_deeds_presenter().on_combat_hit(hit_info)
+	if combat_feel != null:
+		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a
+		# bolt's here. Either way the HUD line is the hooks' word, not a number.
+		if String(hit_info.get("source", "melee")) != "melee":
+			combat_feel.on_player_hit(hit_info, {"archetype": "spell_staff" if String(hit_info.get("source", "")) == "spell_bolt" else "recurve_bow",
+				"dir": hit_info.get("hit_dir", Vector3.FORWARD)})
+		_hud_last_sig = ""
+		return
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
 		var h_at: Vector3 = hit_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
 		var h_src := "player:" + String(hit_info.get("target_id", ""))
@@ -3321,14 +3370,22 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 
 func _on_parry_triggered(parry_info: Dictionary) -> void:
 	last_parry_event = parry_info.duplicate(true)
-	_hitstop_t = clampf(float(parry_info.get("hit_stop_ms", 85)) / 1000.0, 0.045, 0.130)
-	if player_actor != null and player_actor.fsm != null:
-		player_actor.fsm.hitstop = _hitstop_t          # both sides freeze (spec 4.4 item 4)
+	var p_at: Vector3 = parry_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0)) if player_actor != null else Vector3.ZERO
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
-		var p_at: Vector3 = parry_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
 		combat_feedback_vfx.spawn_parry_spark(p_at, _toward_camera(p_at), String(parry_info.get("attacker_id", "enemy")))
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_block_impact(1.4)
+	if combat_feel != null:
+		# P3: the perfect block. The longest freeze, a crisp kick and FOV punch, a ring, steel ringing, the
+		# attacker's riposte opening and the word "Parried - strike now!".
+		var pi := parry_info.duplicate()
+		pi["result"] = "parry"
+		combat_feel.on_enemy_blow(pi, p_at, "metal")
+		_hud_last_sig = ""
+		return
+	_hitstop_t = clampf(float(parry_info.get("hit_stop_ms", 85)) / 1000.0, 0.045, 0.130)
+	if player_actor != null and player_actor.fsm != null:
+		player_actor.fsm.hitstop = _hitstop_t          # both sides freeze (spec 4.4 item 4)
 	if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
 		var was_m := AudioServer.is_bus_mute(0)
 		audio_bridge.on_combat_parry(player_actor.family, player_actor.global_position, local_slot, player_actor.actor_id)
@@ -3377,12 +3434,25 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
 				break
 	var vfx_ok := combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx)
+	if (res == "parried" or res == "parry") and _in_dungeon:
+		# The barrow reports a parry only here (the valley also sends parry_triggered).
+		var pinfo := event_info.duplicate()
+		pinfo["spark_pos"] = at
+		_on_parry_triggered(pinfo)
+		return
+	var feel_on := combat_feel != null
+	if feel_on and res in ["blocked", "guard_broken", "hit"]:
+		var dodged0 := res == "hit" and player_actor != null and player_actor.fsm != null and player_actor.fsm.invulnerable()
+		if not dodged0 and _downed_t < 0.0 and _revive_grace_t <= 0.0:
+			var sh := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+			combat_feel.on_enemy_blow(event_info, at, "wood" if sh else "metal")
 	if res == "blocked" or res == "guard_broken":
 		var has_shield := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
 		# receive_hit has already charged the guard its stamina and staggered a broken one.
-		_hitstop_t = clampf(float(event_info.get("hit_stop_ms", 45)) / 1000.0, 0.02, 0.10)
-		if player_actor != null and player_actor.fsm != null:
-			player_actor.fsm.hitstop = _hitstop_t
+		if not feel_on:
+			_hitstop_t = clampf(float(event_info.get("hit_stop_ms", 45)) / 1000.0, 0.02, 0.10)
+			if player_actor != null and player_actor.fsm != null:
+				player_actor.fsm.hitstop = _hitstop_t
 		if vfx_ok:
 			if res == "guard_broken":
 				combat_feedback_vfx.spawn_guard_break(at, src)
@@ -3391,10 +3461,11 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp") else 0.6)
 				combat_feedback_vfx.spawn_block_spark(at, (spark_n + Vector3.UP).normalized(), has_shield, src)
 		if player_ctrl != null and is_instance_valid(player_ctrl):
-			player_ctrl.add_shake(0.30 if res == "guard_broken" else 0.12)
+			if not feel_on:
+				player_ctrl.add_shake(0.30 if res == "guard_broken" else 0.12)
 			if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 				player_ctrl.vm.trigger_block_impact(1.6 if res == "guard_broken" else 0.9)
-		if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
+		if not feel_on and audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
 			var was_m := AudioServer.is_bus_mute(0)
 			audio_bridge.on_combat_block("timber" if has_shield else "metal", player_actor.global_position, res == "guard_broken", local_slot, player_actor.actor_id)
 			if was_m or DisplayServer.get_name() == "headless":
@@ -3402,6 +3473,10 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	elif res == "hit":
 		var dodged := player_actor != null and player_actor.fsm != null and player_actor.fsm.invulnerable()
 		if not dodged and _downed_t < 0.0 and _revive_grace_t <= 0.0:
+			if feel_on:
+				if vfx_ok and player_actor != null:
+					combat_feedback_vfx.flash_target(player_actor.rig)
+				return
 			if player_ctrl != null and is_instance_valid(player_ctrl):
 				player_ctrl.add_shake(clampf(float(event_info.get("damage_applied", 0.0)) / 40.0, 0.12, 0.45))
 			if vfx_ok:
