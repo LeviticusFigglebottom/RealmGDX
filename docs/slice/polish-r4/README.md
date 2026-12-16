@@ -74,9 +74,14 @@ Each prop has exactly one `StaticBody3D` holding one `BoxShape3D`, sized to the 
 `ValleyGroundedProps._make_body`, called from `build`, `_add_wreck` and `ValleyWaystoneStones.build`, and freed in
 `_drop_wreck` and `clear`.
 
-One box per prop means a prop with an open interior is solid to its bounds: the sparring ring (4.0 x 1.75 x 3.9 m)
-cannot be walked into. Its pell is still used from behind the ring (the REACH gate). If the lead wants the ring
-open, it needs a compound of post shapes, which is more than one shape per prop.
+Props with an open interior or spread-out pieces get **compound collision** (`ValleyGroundedProps.COMPOUND_PROPS`):
+- `sparring_ring`: 49 boxes;
+- `road_patrol` (barrier, lantern pole, banner): 28 boxes.
+
+The boxes come from `boxes_of`. It takes the prop's standing voxels (everything above the one-voxel ground layer the
+prop lays on the terrain, which stays walkable) in columns of 6 x 6 voxels, and puts one box over each column, down
+to the ground. That gives a post, a run of rope or rail, or the pell. Every other prop keeps its single box. Ser
+Aldric's yard (lane prod-quest) can now walk into the ring through its opening.
 
 
 
@@ -189,7 +194,7 @@ guard hand, not the sword arm. It is for the feel track.
 | overhaul_checks_ci | `bash tools/ci/overhaul_checks_ci.sh` | exit 0; 65/65 tool tests (67/67 on the final head). With probe data (terrain dump plus the gear probe above), see the note below this table |
 | input lint | `input_lint.py --strict-raw` | 124 actions, 0 raw-key matches |
 | raw RNG lint | `raw_rng_lint.py check` | 0 errors |
-| Prop collision (new, core list) | `res://scenes/valley/tests/test_prop_collision.gd` | **32/32**. SHAPE 15: 14 props, each one box matching its voxel bounds (0.000 m off). WALK 2: walking at the guild stone the player closes 2.28 m and stops 0.28 m from its box; with the box off, the same walk goes 2.7 m past it. REACH 14: all 13 mechanics open from 1.5 m beyond their use points, 0.55 to 1.69 m clear of every box. ORPHANS 1 |
+| Prop collision (new, core list) | `res://scenes/valley/tests/test_prop_collision.gd` | **35/35**. SHAPE 15: the 12 solid props have one box each, matching their voxel bounds (0.000 m off). The 2 compound props have every box inside their bounds, all standing voxels covered (1507 and 1333) and the ring's middle clear. RING 3: the player walks in through the ring's opening to 0.27 m from its middle; walking from the middle at a post, the player is stopped 0.35 m short of it (1.53 m from the middle); with the ring's boxes off, the same walk leaves the ring. WALK 2: walking at the guild stone the player closes 2.28 m and stops 0.28 m from its box; with the box off, the same walk goes 2.7 m past it. REACH 14: all 13 mechanics open from 1.5 m beyond their use points, 0.55 to 1.69 m clear of every box. ORPHANS 1 |
 | Core headless list | `bash tools/ci/run_godot_headless_ci.sh` | see "Core list" below |
 
 overhaul_checks_ci with probe data:
@@ -242,6 +247,14 @@ torso on the heavy overhead wind-up (-0.95 voxels at worst, inside the 1-voxel g
   after merging. The file is generated, so do not resolve it by hand.
 - `ValleyWaystoneStones` subclasses `ValleyGroundedProps` and calls its private placement helpers. A props-lane
   rename of `_place`, `_fit`, `_blocked`, `_gather_keepouts`, `_make_node` or `_keep` must be applied here too.
-- The `HOW_TO_PLAY` guide still says nothing about waystones. W10C-24 asserts "Waystones" is absent from it, so the
-  guide was left alone. The lead may now update both.
+- Guide: `tools/release_pkg/HOW_TO_PLAY.txt` gains three lines on the waystones, under "The roads and the wild":
+  what they are, press E to read the record, and what it tells you goes into your Codex.
+  - W10C-24 now **requires** "Waystones" and "standing stones" in the guide; it used to require their absence. The
+    other hidden landmarks are still forbidden.
+  - `test_release_pkg.py` drops "Waystones" from `GUIDE_FORBIDDEN` and requires "Waystones", "standing stones"
+    and "Codex".
+  - wave10 suite 28/28. release_pkg pytest 19/20; the one failure (`test_exported_exe_smoke_script_exists_and_clean`,
+    `input=122/122`) is pre-existing on integration f82d09c.
+  - `docs/RELEASE_BUILD.md` rule 8 ("not advertised until re-hosted") is now met for the waystones. The doc was
+    not edited; it is ws11's.
 - The FORK_DRIFT staleness in data_tools_ci is expected.

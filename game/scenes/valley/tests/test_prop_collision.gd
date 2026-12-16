@@ -1,10 +1,14 @@
 extends SceneTree
 ## polish-r4 (PC lead, added scope): the valley's grounded props are solid. On the real Living Valley scene, headless:
 ##   SHAPE  each of the 14 grounded props (the props lane's 8 placed props and its raided cart, and the 5 waystone
-##          stones) has exactly ONE collision shape, a box on the world layer, matching its voxel bounds (the merged
-##          mesh's box) within one voxel on every face;
+##          stones) is solid on the world layer. A solid prop has exactly ONE box matching its voxel bounds (the merged
+##          mesh's box) within one voxel on every face. A prop with an open interior (ValleyGroundedProps.COMPOUND_PROPS:
+##          the drill ring, the road watch's checkpoint) has one box per post or rail segment: every box inside its voxel
+##          bounds, every standing voxel (above its one-voxel ground layer) inside a box, and the ring's middle clear;
 ##   WALK   the player, walking at a waystone (move_forward held), stops at it and never enters its box; with the
-##          box switched off (control), the same walk carries the player into it;
+##          box switched off (control), the same walk carries the player into it. RING: the player walks through the
+##          drill ring's opening into its middle, and walking on at a post of the ring is stopped by it (control: with
+##          the ring's boxes off, the same walk leaves the ring);
 ##   REACH  every mechanic still opens from 1.5 m out beyond its use point, and that spot is clear of every prop box
 ##          by more than the player's capsule radius.
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/tests/test_prop_collision.gd
@@ -95,6 +99,7 @@ func _run() -> void:
 	_gate_shape(props)
 	var boxes := _boxes(props)
 	await _gate_walk(sc, st)
+	await _gate_ring(sc, gp)
 	await _gate_reach(sc, gp, st, boxes)
 	sc.prepare_for_teardown()
 	sc.queue_free()
@@ -115,28 +120,68 @@ func _gate_shape(props: Array) -> void:
 	_ok("SHAPE", "14 grounded props to check (8 placed, the raided cart, 5 waystone stones)", props.size() == 14, "found %d" % props.size())
 	for p: Array in props:
 		var rec: Dictionary = p[2]
+		var model := String(p[1])
 		var body: Variant = rec.get("body", null)
-		var shapes := 0
-		var box: BoxShape3D = null
-		var cs: CollisionShape3D = null
+		var shapes: Array[CollisionShape3D] = []
 		if body is StaticBody3D:
 			for c in (body as StaticBody3D).get_children():
-				if c is CollisionShape3D:
-					shapes += 1
-					cs = c as CollisionShape3D
-					box = cs.shape as BoxShape3D
-		var me := AiVoxelModels.merged(ValleyGroundedProps.parts_of(String(p[1])))
+				if c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D:
+					shapes.append(c as CollisionShape3D)
+		var me := AiVoxelModels.merged(ValleyGroundedProps.parts_of(model))
 		var want := me.get_aabb() if me != null else AABB()
-		var err := INF
-		if box != null:
-			var got := AABB(cs.position - box.size * 0.5, box.size)
-			err = maxf((got.position - want.position).abs()[(got.position - want.position).abs().max_axis_index()],
-				(got.end - want.end).abs()[(got.end - want.end).abs().max_axis_index()])
 		var layer_ok := body is StaticBody3D and ((body as StaticBody3D).collision_layer & 1) != 0
 		var placed_ok := body is StaticBody3D and ((body as StaticBody3D).global_position as Vector3).is_equal_approx(rec["pos"])
-		_ok("SHAPE", "%s: one box on the world layer, at the prop, matching its voxel bounds %s" % [String(p[0]), str(want.size)],
-			shapes == 1 and box != null and layer_ok and placed_ok and err <= VOX + 0.001,
-			"shapes=%d worst face off by %.3f m" % [shapes, err])
+		if not (model in ValleyGroundedProps.COMPOUND_PROPS):
+			var err := INF
+			if shapes.size() == 1:
+				var box := shapes[0].shape as BoxShape3D
+				var got := AABB(shapes[0].position - box.size * 0.5, box.size)
+				err = maxf(_max_abs(got.position - want.position), _max_abs(got.end - want.end))
+			_ok("SHAPE", "%s: one box on the world layer, at the prop, matching its voxel bounds %s" % [String(p[0]), str(want.size)],
+				shapes.size() == 1 and layer_ok and placed_ok and err <= VOX + 0.001,
+				"shapes=%d worst face off by %.3f m" % [shapes.size(), err])
+			continue
+		# Compound: one box per post or rail segment.
+		var inside := true
+		var local_boxes: Array[AABB] = []
+		for cs: CollisionShape3D in shapes:
+			var bx := cs.shape as BoxShape3D
+			var a := AABB(cs.position - bx.size * 0.5, bx.size)
+			local_boxes.append(a)
+			if not want.grow(VOX + 0.001).encloses(a):
+				inside = false
+		var standing := 0
+		var uncovered := 0
+		for part: Dictionary in ValleyGroundedProps.parts_of(model):
+			var m := AiVoxelModels.model(String(part["model"]))
+			var o: Array = m.get("origin", [0, 0, 0])
+			var pxf: Transform3D = part["xf"]
+			for v_v: Variant in (m.get("voxels", []) as Array):
+				var v: Array = v_v
+				var c := pxf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(v[1]) - float(o[1]) + 0.5, float(v[2]) - float(o[2]) + 0.5) * VOX)
+				if c.y < VOX:
+					continue
+				standing += 1
+				var hit := false
+				for a2: AABB in local_boxes:
+					if a2.grow(0.001).has_point(c):
+						hit = true
+						break
+				if not hit:
+					uncovered += 1
+		var middle_clear := true
+		if model == "sparring_ring":
+			for a3: AABB in local_boxes:
+				if a3.grow(0.3).has_point(Vector3(0.0, 0.5, 0.0)):
+					middle_clear = false
+		_ok("SHAPE", "%s: %d boxes (one per post or rail segment) on the world layer, inside its voxel bounds, covering all %d standing voxels%s" % [
+			String(p[0]), shapes.size(), standing, ", its middle clear" if model == "sparring_ring" else ""],
+			shapes.size() > 1 and layer_ok and placed_ok and inside and uncovered == 0 and middle_clear,
+			"inside=%s uncovered=%d middle_clear=%s" % [str(inside), uncovered, str(middle_clear)])
+
+
+static func _max_abs(v: Vector3) -> float:
+	return maxf(absf(v.x), maxf(absf(v.y), absf(v.z)))
 
 
 func _boxes(props: Array) -> Array:
@@ -203,6 +248,76 @@ func _gate_walk(sc: LivingValley, st: ValleyWaystoneStones) -> void:
 	_ok("WALK", "control: with the box switched off the same walk goes into or through the stone", passed_through,
 		"%.2f m from the box, end=%s" % [d_off, str(end_off)])
 	cs.disabled = false
+	await _physics(2)
+
+
+func _gate_ring(sc: LivingValley, gp: ValleyGroundedProps) -> void:
+	var rec: Dictionary = gp.placed.get("sparring_ring", {})
+	if rec.is_empty():
+		_ok("RING", "the drill ring stands", false)
+		return
+	var body := rec["body"] as StaticBody3D
+	var bxf := body.global_transform
+	var centre := Vector3(rec["pos"])
+	var front := (bxf.basis * Vector3(0, 0, 1)).normalized()      # the opening faces the ring's own +z
+	var start := centre + front * 3.2
+	start.y = sc.world.ground_y_at(start.x, start.z) + 0.05
+	sc.world.teleport_player(sc.player_actor, start)
+	sc.player_actor.global_position = start
+	await _physics(10)
+	# Walk in through the opening until the middle is reached (or 4 s pass).
+	var pc := sc.player_ctrl
+	var d := centre - start
+	pc.cam_pitch = -0.09
+	pc.cam_yaw = atan2(-d.x, -d.z)
+	pc.update_camera(0.016)
+	Input.action_press(&"move_forward")
+	var best := INF
+	for _f in 240:
+		await physics_frame
+		var here := sc.player_actor.global_position
+		best = minf(best, Vector2(here.x - centre.x, here.z - centre.z).length())
+		if best < 0.3:
+			break
+	Input.action_release(&"move_forward")
+	await _physics(4)
+	_ok("RING", "the player walks in through the ring's opening to its middle (closest %.2f m)" % best, best < 0.45)
+	# From the middle, walk at the post nearest the ring's left (-x): it stops the player.
+	var post: CollisionShape3D = null
+	var best_dot := -INF
+	var left := (bxf.basis * Vector3(-1, 0, 0)).normalized()
+	for c in body.get_children():
+		var cs := c as CollisionShape3D
+		var off := cs.global_position - centre
+		off.y = 0.0
+		if off.length() < 1.4:
+			continue
+		var dd := off.normalized().dot(left)
+		if dd > best_dot:
+			best_dot = dd
+			post = cs
+	if post == null:
+		_ok("RING", "the ring has posts", false)
+		return
+	var mid := centre
+	mid.y = sc.world.ground_y_at(mid.x, mid.z) + 0.05
+	var target := post.global_position
+	var half := (post.shape as BoxShape3D).size * 0.5
+	var end_on := await _walk_at(sc, target, mid)
+	var d_on := _flat_dist(end_on, post.global_transform, half)
+	var r_on := Vector2(end_on.x - centre.x, end_on.z - centre.z).length()
+	_ok("RING", "walking from the middle at a post of the ring, the player is stopped by it (%.2f m from its box, %.2f m from the middle)" % [d_on, r_on],
+		d_on > -0.01 and d_on < 0.6 and r_on < 2.1)
+	# Control: with the ring's boxes off (the post's neighbours, the rope runs either side of it, would stop the
+	# player too), the same walk leaves the ring.
+	for c2 in body.get_children():
+		(c2 as CollisionShape3D).disabled = true
+	await _physics(2)
+	var end_off := await _walk_at(sc, target, mid)
+	var r_off := Vector2(end_off.x - centre.x, end_off.z - centre.z).length()
+	_ok("RING", "control: with the ring's boxes off, the same walk leaves the ring (%.2f m from the middle)" % r_off, r_off > 2.2)
+	for c3 in body.get_children():
+		(c3 as CollisionShape3D).disabled = false
 	await _physics(2)
 
 

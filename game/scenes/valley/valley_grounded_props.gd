@@ -18,6 +18,11 @@ const S := 1.0 / 16.0
 const STEP_M := 0.25                 # VoxelTerrainField cell: ground heights come in 0.25 m steps
 const SAMPLE_M := 0.5                # footprint sampling
 const TICK_S := 0.25
+## Props with an open interior or spread pieces get one box per post or rail segment (boxes_of), not one box
+## over their bounds: the drill ring (walked into through its opening; WS lesson in the yard) and the road watch's
+## checkpoint (barrier, lantern pole and banner apart along the verge). Every other prop is one solid box.
+const COMPOUND_PROPS: Array[String] = ["sparring_ring", "road_patrol"]
+const SEGMENT_VOX := 6                # compound collision: the prop's standing voxels in columns of 6 x 6 voxels
 const VERGE_M := 0.9                 # the raided cart stands this far past the road's edge (its body half width)
 const PENNANT_CART := Vector3(10.0, 14.0, 17.0)    # voxels: outside the cart's front right stave (cart_escorted)
 const PENNANT_WAGON := Vector3(12.0, 14.0, 18.0)   # voxels: by the wagon's seat
@@ -202,23 +207,55 @@ static func bounds_of(prop: String) -> AABB:
 ## polish-r4 (PC lead): a prop is solid. One static box from its voxel bounds, on the world layer (1) the
 ## actors collide with; built with or without visuals (headless too), so a player cannot walk through it.
 func _make_body(node_name: String, prop: String, xf: Transform3D) -> StaticBody3D:
-	var b := bounds_of(prop)
-	if b.size == Vector3.ZERO:
+	var boxes: Array[AABB] = []
+	if prop in COMPOUND_PROPS:
+		boxes = boxes_of(prop)
+	else:
+		boxes.append(bounds_of(prop))
+	if boxes.is_empty() or boxes[0].size == Vector3.ZERO:
 		return null
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.transform = xf
-	var cs := CollisionShape3D.new()
-	cs.name = "Box"
-	var box := BoxShape3D.new()
-	box.size = b.size
-	cs.shape = box
-	cs.position = b.get_center()
-	body.add_child(cs)
+	for i in boxes.size():
+		var cs := CollisionShape3D.new()
+		cs.name = "Box%d" % i
+		var box := BoxShape3D.new()
+		box.size = boxes[i].size
+		cs.shape = box
+		cs.position = boxes[i].get_center()
+		body.add_child(cs)
 	add_child(body)
 	return body
+
+
+## Compound collision for a prop with an open interior: its standing voxels (everything above the one-voxel ground
+## layer it lays on the terrain, which stays walkable) grouped in columns of SEGMENT_VOX x SEGMENT_VOX voxels, one box
+## over each column's voxels: a post, a run of rope or rail, the pell. Prop frame, metres; sorted for determinism.
+static func boxes_of(prop: String) -> Array[AABB]:
+	var by_cell: Dictionary = {}
+	var half := Vector3.ONE * (S * 0.5)
+	for p: Dictionary in parts_of(prop):
+		var m := AiVoxelModels.model(String(p["model"]))
+		var o: Array = m.get("origin", [0, 0, 0])
+		var xf: Transform3D = p["xf"]
+		for v_v: Variant in (m.get("voxels", []) as Array):
+			var v: Array = v_v
+			var c := xf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(v[1]) - float(o[1]) + 0.5, float(v[2]) - float(o[2]) + 0.5) * S)
+			if c.y < S:
+				continue
+			var key := Vector2i(floori(c.x / (S * SEGMENT_VOX)), floori(c.z / (S * SEGMENT_VOX)))
+			var cube := AABB(c - half, half * 2.0)
+			by_cell[key] = (by_cell[key] as AABB).merge(cube) if by_cell.has(key) else cube
+	var keys := by_cell.keys()
+	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var out: Array[AABB] = []
+	for k: Vector2i in keys:
+		var a: AABB = by_cell[k]
+		out.append(AABB(Vector3(a.position.x, 0.0, a.position.z), Vector3(a.size.x, a.end.y, a.size.z)))   # down to the ground
+	return out
 
 
 func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstance3D:

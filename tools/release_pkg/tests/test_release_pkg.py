@@ -421,7 +421,6 @@ GUIDE_KEY_LINES = {
 # developer tools, and stale numbers from the 2026-12-13 guide.
 GUIDE_FORBIDDEN = (
     "18 Grounded Landmarks",
-    "Waystones",
     "Interactive RPG Stations",
     "Roadside Encounters",
     "Wilderness Exploration Sites",
@@ -477,6 +476,10 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     # Saves
     for token in ("%APPDATA%\\Godot\\app_userdata\\Realm\\saves\\", ".rlmsav", "F5", "F9", "Esc"):
         assert token in content, f"HOW_TO_PLAY.txt missing save token: {token}"
+
+    # The waystones stand on grounded standing stones in the default game (polish-r4, Q5): the guide says so.
+    for token in ("Waystones", "standing stones", "Codex"):
+        assert token in content, f"HOW_TO_PLAY.txt missing the waystones: {token}"
 
     for bad in GUIDE_FORBIDDEN:
         assert bad not in content, f"HOW_TO_PLAY.txt promises something the release does not have: {bad}"
