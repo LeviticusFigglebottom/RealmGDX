@@ -2075,6 +2075,7 @@ func action_cycle_hamlet() -> void:
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
+	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
 	world.build_valley(session, _hamlet_idx, {
@@ -3073,6 +3074,22 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 ## WS6 (R15): the valley's Flame, Tide and Storm on MatterSim. Built on first use; see valley_spell_caster.gd.
 var _spells: ValleySpellCaster = null
 var _fire_crew: ValleyFireCrew = null
+var _spells_selection: Dictionary = {}   # player_slot -> spell index, kept across a world rebuild
+
+
+## Frees the spell caster (its matter sites, views and fire crew belong to the world being replaced); the next
+## _valley_spells() builds a fresh one for the new world. Each slot keeps its chosen spell.
+func _drop_valley_spells() -> void:
+	if _spells != null and is_instance_valid(_spells):
+		_spells_selection = _spells.selection.duplicate()
+		for v: Variant in _spells.views.values():
+			if v is Node and is_instance_valid(v):
+				(v as Node).queue_free()   # the sites' views hang under the world, not the caster
+		_spells.views.clear()
+		remove_child(_spells)
+		_spells.queue_free()
+	_spells = null
+	_fire_crew = null
 
 
 func _valley_spells() -> ValleySpellCaster:
@@ -3080,6 +3097,8 @@ func _valley_spells() -> ValleySpellCaster:
 		return _spells
 	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless"})
 	_spells.name = "ValleySpells"
+	for ps_v: Variant in _spells_selection:
+		_spells.selection[ps_v] = _spells_selection[ps_v]
 	add_child(_spells)
 	_spells.bind_session(session)
 	if world != null and world.landscape != null and world.landscape.site_plan != null:
@@ -3100,7 +3119,7 @@ func _valley_spells() -> ValleySpellCaster:
 			hud.show_toast("Spell: %s" % spell_name))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
-			hud.show_toast("The spell fizzles: %s." % why))
+			hud.show_toast(ValleySpellCaster.refusal_line(why)))
 	return _spells
 
 

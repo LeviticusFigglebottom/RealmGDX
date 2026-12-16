@@ -279,7 +279,7 @@ static func _spawn_regional_heirloom(
 		"holder_id": looter_id,
 	})
 	it.record_event("looted", tick, year, looter_id, looter_name, found_place,
-			"Recovered from %s (%d yrs old; original owner=%d)" % [found_place, age_yrs, orig_owner])
+			"Recovered from %s, forged some %d years before." % [found_place, age_yrs])
 	if age_yrs > 30:
 		it.promote("heirloom_over_30_years", tick, year, looter_id, looter_name, found_place)
 	return it
@@ -331,5 +331,5 @@ static func _spawn_ritual_dagger(
 		"owner_of_record": 0,
 		"holder_id": looter_id,
 	})
-	it.record_event("looted", tick, year, looter_id, looter_name, found_place, "Seized from %s altar" % found_place)
+	it.record_event("looted", tick, year, looter_id, looter_name, found_place, "Seized from the altar in %s." % found_place)
 	return it

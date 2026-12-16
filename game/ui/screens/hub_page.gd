@@ -282,52 +282,72 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 	box.add_child(guide)
 	# The rule takes the metal that reads on the ground it lies on: gilt under pale ink, iron under dark.
 	box.set_meta(&"hub_empty_state", true)
-	var settle := func() -> void:
-		if not is_instance_valid(box) or not is_instance_valid(lbl) or not is_instance_valid(left):
-			return
-		# One flourish to a pane: a second quiet line under the first is a line, not another ornament.
-		var first := true
-		var holder := box.get_parent()
-		if holder != null:
-			for sib in holder.get_children():
-				if sib == box:
-					break
-				if sib.has_meta(&"hub_empty_state"):
-					first = false
-					break
-		air.visible = first
-		rule.visible = first
-		var art_name := String(holder.get_meta(&"hub_empty_art", "")) if holder != null else ""
-		var with_art := first and art_name != "" and pane_is_bare(holder, box)
-		art_row.visible = with_art
-		guide.visible = with_art and String(holder.get_meta(&"hub_empty_guide", "")) != ""
-		air.custom_minimum_size.y = 56.0 if with_art else 28.0
-		if with_art:
-			if art_row.get_child_count() == 0:
-				var mirror := bool(holder.get_meta(&"hub_empty_art_mirror", false))
-				for k in (2 if mirror else 1):
-					var pic := TextureRect.new()
-					pic.texture = Art.tex(art_name)
-					pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-					pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-					var ts: Vector2 = pic.texture.get_size() if pic.texture != null else Vector2(96, 96)
-					var tall := float(holder.get_meta(&"hub_empty_art_px", 96.0))
-					pic.custom_minimum_size = Vector2(ts.x * tall / maxf(ts.y, 1.0), tall)
-					pic.flip_h = mirror and k == 0
-					pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					art_row.add_child(pic)
-			guide.text = String(holder.get_meta(&"hub_empty_guide", ""))
-			guide.add_theme_font_size_override(&"font_size", maxi(lbl.get_theme_font_size(&"font_size") - 2, 14))
-		var ink: Color = lbl.get_theme_color(&"font_color")
-		var art := "hud_iron/flourish_gilt" if ink.get_luminance() > 0.5 else "hud_iron/flourish"
-		left.texture = Art.tex(art)
-		right.texture = Art.tex(art)
+	box.set_meta(&"hub_empty_label", lbl)
+	# The settle holds the box by WeakRef only: a deferred settle that runs after a refresh freed the pane finds
+	# nothing to do (it captured the nodes themselves before, and logged a "Lambda capture ... was freed" each).
+	var box_ref: WeakRef = weakref(box)
+	var settle := func() -> void: _settle_empty(box_ref)
 	lbl.ready.connect(settle)
 	lbl.theme_changed.connect(settle)
 	# A page fills a pane line by line: look again once the page has finished, so a crest put up for the
 	# first empty line does not stay over the lines that came after it.
 	lbl.ready.connect(func() -> void: settle.call_deferred())
 	return box
+
+
+## Lays out one empty state (see empty_state): the flourish and air on the first in its pane, the page art and
+## guidance while the pane is bare, the metal of the rule for the ink it sits under.
+static func _settle_empty(box_ref: WeakRef) -> void:
+	var box := box_ref.get_ref() as Control
+	if box == null or not is_instance_valid(box) or box.is_queued_for_deletion():
+		return
+	var air := box.get_node_or_null(^"Air") as Control
+	var rule := box.get_node_or_null(^"Flourish") as Control
+	var art_row := box.get_node_or_null(^"PageArt") as Control
+	var guide := box.get_node_or_null(^"Guidance") as Label
+	var lbl_v: Variant = box.get_meta(&"hub_empty_label", null)
+	var lbl: Label = lbl_v as Label if (lbl_v is Object and is_instance_valid(lbl_v)) else null
+	if air == null or rule == null or art_row == null or guide == null or lbl == null or rule.get_child_count() < 2:
+		return
+	var left := rule.get_child(0) as TextureRect
+	var right := rule.get_child(1) as TextureRect
+	# One flourish to a pane: a second quiet line under the first is a line, not another ornament.
+	var first := true
+	var holder := box.get_parent()
+	if holder != null:
+		for sib in holder.get_children():
+			if sib == box:
+				break
+			if sib.has_meta(&"hub_empty_state"):
+				first = false
+				break
+	air.visible = first
+	rule.visible = first
+	var art_name := String(holder.get_meta(&"hub_empty_art", "")) if holder != null else ""
+	var with_art := first and art_name != "" and pane_is_bare(holder, box)
+	art_row.visible = with_art
+	guide.visible = with_art and String(holder.get_meta(&"hub_empty_guide", "")) != ""
+	air.custom_minimum_size.y = 56.0 if with_art else 28.0
+	if with_art:
+		if art_row.get_child_count() == 0:
+			var mirror := bool(holder.get_meta(&"hub_empty_art_mirror", false))
+			for k in (2 if mirror else 1):
+				var pic := TextureRect.new()
+				pic.texture = Art.tex(art_name)
+				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				var ts: Vector2 = pic.texture.get_size() if pic.texture != null else Vector2(96, 96)
+				var tall := float(holder.get_meta(&"hub_empty_art_px", 96.0))
+				pic.custom_minimum_size = Vector2(ts.x * tall / maxf(ts.y, 1.0), tall)
+				pic.flip_h = mirror and k == 0
+				pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				art_row.add_child(pic)
+		guide.text = String(holder.get_meta(&"hub_empty_guide", ""))
+		guide.add_theme_font_size_override(&"font_size", maxi(lbl.get_theme_font_size(&"font_size") - 2, 14))
+	var ink: Color = lbl.get_theme_color(&"font_color")
+	var art := "hud_iron/flourish_gilt" if ink.get_luminance() > 0.5 else "hud_iron/flourish"
+	left.texture = Art.tex(art)
+	right.texture = Art.tex(art)
 
 
 ## Marks a pane (the box its empty states are added to) with the page's art and a line of guidance.

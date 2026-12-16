@@ -279,7 +279,7 @@ static func create_loot_unique(
 	}
 	it.record_event("looted", it.crafted_tick, it.crafted_year, it.holder_id, String(meta.get("looter_name", "finder")),
 			String(meta.get("found_place", it.origin_settlement)),
-			"Recovered %s (owner_of_record=%d)" % [it.display_name, it.owner_of_record])
+			"Recovered from %s." % String(meta.get("found_place", it.origin_settlement)))
 	return it
 
 
