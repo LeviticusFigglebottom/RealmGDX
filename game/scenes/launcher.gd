@@ -41,6 +41,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
 	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
@@ -1045,6 +1046,8 @@ func _begin_journey(cfg: Dictionary) -> void:
 		var op := JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 		if op != "":
 			active_journey["opening_preset"] = op
+	# P5: the slot plays this character until the next journey begins (quick launches clear it).
+	HeroLook.set_creator_for_slot(int(cfg.get("slot", slot)), active_journey.get("creator", {}) if active_journey.get("creator") is Dictionary else {})
 
 
 func travel_snapshot_path(slot_id: int = -1) -> String:
