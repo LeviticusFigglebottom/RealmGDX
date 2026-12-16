@@ -54,9 +54,9 @@ const STRINGS := {
 	"ui.char.btn_invoke": "INVOKE VERB",
 	"ui.char.dummy_cap_hint": "Live combat builds mastery (training dummy capped at Lv 15).",
 	"ui.char.empty_world": "Nothing is written of your arms yet.",
-	"ui.char.empty_skills": "Unproven hand — fight live foes to build weapon mastery and unlock perks.",
+	"ui.char.empty_skills": "An unproven hand. Fight living foes, and your mastery of each weapon will grow.",
 	"ui.char.empty_factions": "No guild, court or company counts you among its own yet.",
-	"ui.char.empty_honours": "No personal honours yet — earn weapon mastery, faction rank, or deeds of note.",
+	"ui.char.empty_honours": "No honour stands beside your name yet. Mastery, rank and deeds of note will earn them.",
 	"ui.char.empty_guide": "Fight live foes, drill in the yard and keep faith with a guild or court: every mark you earn is entered here.",
 }
 

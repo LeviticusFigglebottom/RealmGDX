@@ -142,6 +142,53 @@ func _run() -> void:
 	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, true)
 	vfx.step(1.0 / 60.0)
 	check(vfx.debug_drawn_cubes().size() == CombatFeedbackVfx.TELEGRAPH_CUBES_HEAVY, "a heavy blow adds a second chevron (%d boxes)" % vfx.debug_drawn_cubes().size())
+	# It never reads as a disc: seen face on, the arc is a thin band at its radius, open below by a wide gap,
+	# and its middle is empty but for the chevron. Seen from any side it is the same flat glyph turned to the
+	# lens, never a ring lying on the ground or a plate seen edge-on.
+	for view: Array in [[0.0, Vector3(0, -1.7, -3.0)], [PI * 0.5, Vector3(-3.0, -1.7, 0)], [PI * 0.25, Vector3(-2.12, -1.7, -2.12)]]:
+		vfx.clear_all()
+		cam.rotation = Vector3(0.0, float(view[0]), 0.0)
+		var feet_at: Vector3 = view[1]
+		vfx.set_telegraph("disc", feet_at, 0.9, false)
+		vfx.step(1.0 / 60.0)
+		var marker := vfx.debug_drawn_cubes()
+		var to_lens := (-feet_at * Vector3(1, 0, 1)).normalized()
+		var lens_right := Vector3.UP.cross(to_lens).normalized()
+		var arc_centre := feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M, 0.0)
+		var rad := CombatFeedbackVfx.ARC_RADIUS_VOX * CombatFeedbackVfx.VOXEL
+		var vx := CombatFeedbackVfx.VOXEL
+		var angles: Array[float] = []
+		var band_ok := true
+		for i in CombatFeedbackVfx.ARC_SEGMENTS:
+			var rel: Vector3 = (marker[i * 2]["pos"] as Vector3) - arc_centre
+			var flat := Vector2(rel.dot(lens_right), rel.y)
+			angles.append(rad_to_deg(atan2(flat.y, flat.x)))
+			band_ok = band_ok and absf(flat.length() - rad) <= 0.75 * vx
+		angles.sort()
+		var widest := 0.0
+		var gap_mid := 0.0
+		for i in angles.size():
+			var nxt := angles[(i + 1) % angles.size()] + (360.0 if i == angles.size() - 1 else 0.0)
+			if nxt - angles[i] > widest:
+				widest = nxt - angles[i]
+				gap_mid = wrapf(angles[i] + widest * 0.5, -180.0, 180.0)
+		var inner_area := 0.0
+		var flat_ok := true
+		for k in marker.size():
+			var row: Dictionary = marker[k]
+			var rel2: Vector3 = (row["pos"] as Vector3) - arc_centre
+			flat_ok = flat_ok and absf(rel2.dot(to_lens)) <= 0.5 * vx
+			if k % 2 == 0 and Vector2(rel2.dot(lens_right), rel2.y).length() < 0.6 * rad:
+				var sc: Vector3 = row["scale"]
+				inner_area += sc.x * sc.y
+		var fill := inner_area / (PI * rad * rad)
+		check(band_ok and widest >= 120.0 and absf(gap_mid + 90.0) <= 15.0 and fill < 0.15 and flat_ok,
+			"seen from %.0f deg: an arc, not a disc (band %s, open %.0f deg below at %.0f, middle %.0f%% filled, flat to the lens %s)" % [
+			rad_to_deg(float(view[0])), str(band_ok), widest, gap_mid, fill * 100.0, str(flat_ok)])
+	cam.rotation = Vector3.ZERO
+	vfx.clear_all()
+	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, true)
+	vfx.step(1.0 / 60.0)
 	check(vfx.telegraph_color(true, 0.5) != vfx.telegraph_color(false, 0.5) and vfx.telegraph_color(false, 0.9) == CombatFeedbackVfx.COLOR_TELEGRAPH_STRIKE,
 		"light and heavy differ; the last frames are white")
 	vfx.set_colour_blind_mode("deuteranopia")

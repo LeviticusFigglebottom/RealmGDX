@@ -49,9 +49,9 @@ const STRINGS := {
 	"ui.bc.btn_nay": "VOTE NAY",
 	"ui.bc.btn_abstain": "ABSTAIN",
 	"ui.bc.btn_back": "BACK AMBITION",
-	"ui.bc.empty_bank": "No accounts, loans, or Letters of Credit held at any Counting House.",
-	"ui.bc.empty_sieges": "● Roads & gates open — no active embargoes or sieges.",
-	"ui.bc.empty_motions": "Council docket is clear — no motions open for ballot.",
+	"ui.bc.empty_bank": "No counting-house keeps an account, a loan or a letter of credit in your name.",
+	"ui.bc.empty_sieges": "The roads and gates stand open; no town lies under siege or embargo.",
+	"ui.bc.empty_motions": "The council's docket is clear; no motion waits on a vote.",
 	"ui.bc.empty_succession": "The succession is settled, and no one of note is reaching for more.",
 	"ui.bc.empty_guide": "Hold coin in a counting-house or land in a town, and its council will bring its ledgers and motions to you.",
 }

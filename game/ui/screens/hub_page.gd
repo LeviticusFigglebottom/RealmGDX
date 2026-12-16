@@ -283,7 +283,7 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 	# The rule takes the metal that reads on the ground it lies on: gilt under pale ink, iron under dark.
 	box.set_meta(&"hub_empty_state", true)
 	var settle := func() -> void:
-		if not is_instance_valid(lbl) or not is_instance_valid(left):
+		if not is_instance_valid(box) or not is_instance_valid(lbl) or not is_instance_valid(left):
 			return
 		# One flourish to a pane: a second quiet line under the first is a line, not another ornament.
 		var first := true
@@ -298,11 +298,11 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 		air.visible = first
 		rule.visible = first
 		var art_name := String(holder.get_meta(&"hub_empty_art", "")) if holder != null else ""
-		var with_art := first and art_name != ""
+		var with_art := first and art_name != "" and pane_is_bare(holder, box)
 		art_row.visible = with_art
 		guide.visible = with_art and String(holder.get_meta(&"hub_empty_guide", "")) != ""
+		air.custom_minimum_size.y = 56.0 if with_art else 28.0
 		if with_art:
-			air.custom_minimum_size.y = 56.0
 			if art_row.get_child_count() == 0:
 				var mirror := bool(holder.get_meta(&"hub_empty_art_mirror", false))
 				for k in (2 if mirror else 1):
@@ -324,15 +324,15 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 		right.texture = Art.tex(art)
 	lbl.ready.connect(settle)
 	lbl.theme_changed.connect(settle)
+	# A page fills a pane line by line: look again once the page has finished, so a crest put up for the
+	# first empty line does not stay over the lines that came after it.
+	lbl.ready.connect(func() -> void: settle.call_deferred())
 	return box
 
 
-## The stylebox of the page area inside the hub window, by what the page is:
-##   a culture-skinned page (or any page in a dark place) lies on its people's own panel;
-##   a written page lies on the illuminated vellum leaf;
-##   a page of worked goods lies on the window's own iron.
-## Whatever it is, its outer rectangle is the same: the window, its header and its tab row never move.
 ## Marks a pane (the box its empty states are added to) with the page's art and a line of guidance.
+## They show only while the pane is bare: nothing in it but section headings, rules and empty states. A pane
+## with one real line in it (a perk, a rank, a deed) keeps its quiet empty lines and no crest.
 static func set_empty_art(pane: Control, art: String, guide: String, mirror := false, px := 96.0) -> void:
 	pane.set_meta(&"hub_empty_art", art)
 	pane.set_meta(&"hub_empty_guide", guide)
@@ -340,6 +340,28 @@ static func set_empty_art(pane: Control, art: String, guide: String, mirror := f
 	pane.set_meta(&"hub_empty_art_px", px)
 
 
+## True when nothing in `pane` but `except` is content: only empty states, section headings and rules.
+static func pane_is_bare(pane: Node, except: Node = null) -> bool:
+	if pane == null:
+		return false
+	for sib in pane.get_children():
+		if sib == except or sib.has_meta(&"hub_empty_state") or sib.is_queued_for_deletion():
+			continue
+		if sib is Control and not (sib as Control).visible:
+			continue
+		if sib is Separator:
+			continue
+		if sib is Label and String((sib as Label).theme_type_variation) in ["SectionLabel", "HeaderLabel"]:
+			continue
+		return false
+	return true
+
+
+## The stylebox of the page area inside the hub window, by what the page is:
+##   a culture-skinned page (or any page in a dark place) lies on its people's own panel;
+##   a written page lies on the illuminated vellum leaf;
+##   a page of worked goods lies on the window's own iron.
+## Whatever it is, its outer rectangle is the same: the window, its header and its tab row never move.
 static func page_ground(material: String, use_culture: bool, page_theme: Theme) -> StyleBox:
 	if use_culture and page_theme != null and page_theme.has_stylebox("panel", "PanelContainer"):
 		return page_theme.get_stylebox("panel", "PanelContainer")

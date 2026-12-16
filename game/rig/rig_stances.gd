@@ -133,8 +133,10 @@ const ATTACKS := {
 	# the right shoulder instead of folding back through the upper arm (gear clearance, per hero kit).
 	&"blade_right_end": {torso = Vector3(0, 38, 0), head = Vector3(0, -28, 0),
 		r = {fist = Vector3(-3.6, 4.6, 5.6), fwd = Vector3(0.55, -0.55, 0.62), up = Vector3(-0.75, 0.0, 0.66)}},
+	# The backhand is cocked low across the body, the fist under the chin: at shoulder height (6.0) the forearm
+	# lay across the lower face from the front and both front three-quarters (rig/tests/test_windup_pose_face.gd).
 	&"blade_left_wind": {torso = Vector3(4, 38, 0), head = Vector3(0, -28, 0),
-		r = {fist = Vector3(-1.5, 6.0, 5.8), fwd = Vector3(0.90, 0.42, 0.10), up = Vector3(-0.1, 0.0, -1.0)}},
+		r = {fist = Vector3(-1.5, 4.2, 5.8), fwd = Vector3(0.90, 0.42, 0.10), up = Vector3(-0.1, 0.0, -1.0)}},
 	&"blade_left_mid": {torso = Vector3(10, 4, 0), head = Vector3(-8, 0, 0),
 		r = {fist = Vector3(-4.5, 5.2, 6.0), fwd = Vector3(0.0, 0.0, 1.0), up = Vector3(1.0, 0.0, 0.0)}},
 	&"blade_left_end": {torso = Vector3(0, -35, 0), head = Vector3(0, 25, 0),

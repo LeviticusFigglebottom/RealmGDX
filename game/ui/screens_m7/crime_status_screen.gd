@@ -44,10 +44,12 @@ const STRINGS := {
 	"ui.crime.btn_drop_cover": "DROP COVER",
 	"ui.crime.btn_resolve": "RESOLVE TRIAL",
 	"ui.crime.empty_session": "No court has your name on its rolls.",
-	"ui.crime.clean_writ": "✓ Clean writ — no active bounties in any jurisdiction.",
+	"ui.crime.clean_writ": "Your writ is clean: no bounty stands against you in any jurisdiction.",
 	"ui.crime.no_trial": "No court has summoned you; no trial waits on your name.",
-	"ui.crime.no_disguise": "◇ Undisguised — walking under your own face.",
-	"ui.crime.no_fences": "No underworld fence contacts recorded.",
+	"ui.crime.no_disguise": "You go undisguised, under your own face.",
+	"ui.crime.no_fences": "No fence in any town's underworld knows your face yet.",
+	"ui.crime.no_history": "No trial of yours has yet been settled.",
+	"ui.crime.past_trials": "Past trials settled: %d",
 	"ui.crime.empty_guide": "Break the law where you are seen and the courts will write it here: bounties, summons and the docket of your trial.",
 }
 
@@ -1002,7 +1004,7 @@ func _render_overview_tab() -> void:
 func _render_bounties_tab() -> void:
 	_left_sec_lbl.text = "ACTIVE BOUNTIES BY JURISDICTION"
 	if _cached_bounties.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.clean_writ"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.clean_writ"), "SubtitleLabel")))
 	else:
 		for b: Dictionary in _cached_bounties:
 			_left_list.add_child(_make_small_label(
@@ -1034,7 +1036,7 @@ func _render_disguise_tab() -> void:
 	_left_sec_lbl.text = "DISGUISE COVER & RECOGNITION"
 	var d_act := bool(_cached_disguise.get("active", false))
 	if not d_act:
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.no_disguise"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_disguise"), "SubtitleLabel")))
 	else:
 		_left_list.add_child(_make_small_label(
 			"Garb: %s (%s · %s)" % [
@@ -1095,7 +1097,10 @@ func _render_docket_tab() -> void:
 	_left_sec_lbl.text = "COURT TRIAL DOCKET & WITNESSES"
 	if _cached_active_trial.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel")))
-		_right_box.add_child(Page.empty_state(_make_small_label("Past trials settled: %d" % _cached_trial_history.size(), "SubtitleLabel")))
+		if _cached_trial_history.is_empty():
+			_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_history"), "SubtitleLabel")))
+		else:
+			_right_box.add_child(_make_small_label(tr_key("ui.crime.past_trials") % _cached_trial_history.size(), "SubtitleLabel"))
 		return
 	var j: Dictionary = _cached_active_trial.get("judge", {})
 	_left_list.add_child(_make_small_label(
