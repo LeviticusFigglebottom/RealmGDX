@@ -1277,9 +1277,52 @@ func _starting_view() -> StringName:
 
 
 func _lock_on_candidates(p_slot: int = 0) -> Array:
-	if _in_dungeon or combat_encounters == null or not is_instance_valid(combat_encounters):
+	if _in_dungeon:
+		var df := _dungeon_foes()
+		return df.get_lock_on_candidates(p_slot) if df != null else []
+	if combat_encounters == null or not is_instance_valid(combat_encounters):
 		return []
 	return combat_encounters.get_lock_on_candidates(p_slot)
+
+
+## WS8: the barrow's occupants while the player is inside the dungeon, else null.
+func _dungeon_foes() -> DungeonBestiary:
+	if not _in_dungeon or world == null or world.dungeon_bestiary == null or not is_instance_valid(world.dungeon_bestiary):
+		return null
+	return world.dungeon_bestiary
+
+
+## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's
+## encounters outside. Both answer get_lock_on_candidates and apply_player_melee_hit the same way.
+func _melee_foes() -> Variant:
+	if _in_dungeon:
+		return _dungeon_foes()
+	return combat_encounters if (combat_encounters != null and is_instance_valid(combat_encounters)) else null
+
+
+## WS8: one combat frame inside the dungeon (the valley's frame is in _tick_live_combat). The occupants' blows land
+## through RigActor.receive_hit, as the bandits' do; their hits and the hero's report to the same HUD handlers.
+func _tick_dungeon_foes(dt: float, frozen: bool) -> void:
+	var df := _dungeon_foes()
+	if df == null:
+		return
+	if not df.combat_hit.is_connected(_on_combat_hit):
+		df.combat_hit.connect(_on_combat_hit)
+		df.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+		df.notice.connect(func(t: String) -> void:
+			if hud != null:
+				hud.show_toast(t))
+	var res := df.tick_combat(dt, [{
+		"slot": local_slot, "actor": player_actor,
+		"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+	}], frozen)
+	if float(res.get("player_damage_applied", 0.0)) > 0.0:
+		_hud_last_sig = ""
+	if _downed_t < 0.0 and player_actor.is_down():
+		_downed_t = 0.0
+		if player_ctrl != null and player_ctrl.lock != null:
+			player_ctrl.lock.clear()
+		_hud_last_sig = ""
 
 
 func _bind_lock_on_and_aim_hud() -> void:
@@ -2631,7 +2674,8 @@ func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictio
 ## target's radius), inside the swing arc in front of the hero, and with no wall between (HitSweeper).
 ## The locked target wins when it qualifies; otherwise the nearest. {} = the swing hits air.
 func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
-	if player_actor == null or combat_encounters == null or not is_instance_valid(combat_encounters):
+	var foes: Variant = _melee_foes()
+	if player_actor == null or foes == null:
 		return {}
 	var hero := player_actor.global_position
 	var chest := hero + Vector3(0.0, 1.10, 0.0)
@@ -2647,7 +2691,7 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	var sight_excl := _player_shot_exclude()
 	var best: Dictionary = {}
 	var best_d := INF
-	for row_v: Variant in combat_encounters.get_lock_on_candidates(local_slot, false):
+	for row_v: Variant in foes.get_lock_on_candidates(local_slot, false):
 		var row: Dictionary = row_v
 		if not bool(row.get("valid", false)):
 			continue
@@ -2675,7 +2719,7 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 ## walls block it. Reach and cone are what the voxel weapon's tip was measured to cover (profiles.json
 ## reach_doc), so a swing that visibly connects hits and one that visibly falls short does not.
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
-	if player_actor == null or weapon_loadout == null or combat_encounters == null:
+	if player_actor == null or weapon_loadout == null or _melee_foes() == null:
 		return {"hit": false}
 	var mv := weapon_loadout.get_active_moveset()
 	var step := weapon_loadout.advance_combo()
@@ -2744,7 +2788,7 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["target_id"] = String(row["id"])
 	swing_mv["reach_total_m"] = reach
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
-	var res := combat_encounters.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
+	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
 		var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
 		_hitstop_t = hs
@@ -2995,11 +3039,14 @@ func _tick_live_combat(dt: float) -> void:
 					player_ctrl.lock.clear()
 				_hud_last_sig = ""
 		_tick_combat_feedback(dt)
+	elif _in_dungeon and _dungeon_foes() != null:
+		_tick_dungeon_foes(dt, frozen)
+		_tick_combat_feedback(dt)
 
 
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
 func _tick_combat_feedback(dt: float) -> void:
-	var rows: Array = combat_encounters.get_lock_on_candidates(local_slot, false)
+	var rows: Array = _melee_foes().get_lock_on_candidates(local_slot, false)
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}
