@@ -38,9 +38,9 @@ const DISC := {
 	"bow": {"loadout": [["recurve_bow", "steel", ""], ["rondel_dagger", "iron", ""]],
 		"skills": {"ranged": 15, "stealth": 5}, "spells": [], "dress": "ranger"},
 	"staff": {"loadout": [["spell_staff", "steel", ""], ["rondel_dagger", "iron", ""]],
-		"skills": {"magic.heat": 10, "magic.water": 10, "lore": 5}, "spells": ["Flame", "Tide"], "dress": "hedge_mage"},
+		"skills": {"skill.magic.heat": 10, "skill.magic.water": 10, "lore": 5}, "spells": ["Flame", "Tide"], "dress": "hedge_mage"},
 	"hybrid": {"loadout": [["arming_sword", "steel", ""], ["spell_staff", "iron", ""]],
-		"skills": {"blade": 10, "magic.heat": 8}, "spells": ["Flame"], "dress": "spellblade"},
+		"skills": {"blade": 10, "skill.magic.heat": 8}, "spells": ["Flame"], "dress": "spellblade"},
 }
 
 ## Set A: farmstead, drover, sellsword, debt, blade (default look). Hand-computed from the data tables.
@@ -62,10 +62,10 @@ const SET_B := {"name": "  Isolde Marrow  ", "lifepath": {"raised": "raised.cloi
 	"became": "became.hedge_witch", "drive": "drive.heirloom"}, "discipline": "staff"}
 const DERIVED_B := {
 	"attributes": {"might": 50, "grace": 50, "wits": 75, "presence": 50, "vigor": 50},
-	"skills": {"magic.heat": 10, "magic.water": 20, "magic.earth": 5, "magic.sanctity": 5, "trade": 5, "lore": 30},
+	"skills": {"skill.magic.heat": 10, "skill.magic.water": 20, "skill.magic.earth": 5, "skill.magic.sanctity": 5, "trade": 5, "lore": 30},
 	"kit": ["prayer_beads", "quill_and_ink", "herb_satchel", "compass_case", "chalk_and_salt"],
 	"coin_cp": 120,
-	"loadout": [["spell_staff", "steel", ""], ["rondel_dagger", "iron", ""], ["arming_sword", "iron", ""],
+	"loadout": [["spell_staff", "steel", ""], ["rondel_dagger", "iron", ""], ["arming_sword", "iron", "heater_shield"],
 		["great_dane_axe", "iron", ""]],
 	"spells": ["Flame", "Tide"],
 	"opening_preset": "nobody", "tie_kind": "heirloom", "background_archetype": "adopt_notable",

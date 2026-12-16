@@ -18,9 +18,9 @@ const FORMAT := "realm-creator/1"
 const STAGES: Array[String] = ["raised", "youth", "became", "drive"]
 const ATTRIBUTES: Array[String] = ["might", "grace", "wits", "presence", "vigor"]
 ## SIM_CONTRACT skill ids in index order (lead decision 1).
-const SKILLS: Array[String] = ["blade", "short", "heavy", "polearm", "ranged", "unarmed", "magic.heat", "magic.cold",
-	"magic.charge", "magic.water", "magic.earth", "magic.sanctity", "athletics", "stealth", "speech", "trade", "craft",
-	"lore", "riding"]
+const SKILLS: Array[String] = ["blade", "short", "heavy", "polearm", "ranged", "unarmed", "skill.magic.heat",
+	"skill.magic.cold", "skill.magic.charge", "skill.magic.water", "skill.magic.earth", "skill.magic.sanctity",
+	"athletics", "stealth", "speech", "trade", "craft", "lore", "riding"]
 ## The six skills WeaponSkills keeps (its CANONICAL_FAMILIES); the creator seeds their levels.
 const WEAPON_SKILLS: Array[String] = ["blade", "short", "heavy", "polearm", "ranged", "unarmed"]
 const ATTR_BASE := 50
@@ -34,7 +34,8 @@ const COIN_MAX := 600
 const NAME_MAX := 32
 const DEFAULT_DISCIPLINE := "blade"
 ## WeaponLoadoutController.reset_default_loadout order; empty discipline slots are filled from it in iron.
-const DEFAULT_LOADOUT_ORDER: Array[String] = ["arming_sword", "great_dane_axe", "recurve_bow", "spell_staff"]
+## Rows are [archetype, shield]; the arming sword keeps its heater shield.
+const DEFAULT_LOADOUT: Array = [["arming_sword", "heater_shield"], ["great_dane_axe", ""], ["recurve_bow", ""], ["spell_staff", ""]]
 const FILL_TIER := "iron"
 const LOADOUT_SLOTS := 4
 ## RealmRng entity for the creator's Randomise draws (GEN_Background stream; key = stage index, 4 = discipline).
@@ -127,6 +128,10 @@ static func discipline(id: String) -> Dictionary:
 		if String(d.get("id", "")) == id:
 			return d
 	return {}
+
+
+static func disciplines() -> Array:
+	return (data()["disciplines"] as Array).duplicate(true)
 
 
 static func discipline_ids() -> Array[String]:
@@ -269,7 +274,8 @@ static func resolve(creator: Dictionary, offered_archetypes: Array = []) -> Dict
 			if ps.has(s):
 				sk[s] = int(sk.get(s, 0)) + int(ps[s])
 		for k: Variant in p.get("kit", []):
-			kit.append(String(k))
+			if not (String(k) in kit):
+				kit.append(String(k))
 		coin += int(p.get("coin_cp", 0))
 	for a: String in ATTRIBUTES:
 		attrs[a] = clampi(int(attrs[a]), ATTR_MIN, ATTR_MAX)
@@ -310,14 +316,16 @@ static func loadout_rows(disc: Dictionary) -> Array:
 		if r_v is Array and (r_v as Array).size() >= 1 and rows.size() < LOADOUT_SLOTS:
 			var r: Array = r_v
 			var arch := String(r[0])
+			if arch in placed:
+				continue
 			rows.append([arch, String(r[1]) if r.size() > 1 else FILL_TIER, String(r[2]) if r.size() > 2 else ""])
 			placed.append(arch)
-	for arch: String in DEFAULT_LOADOUT_ORDER:
+	for d: Array in DEFAULT_LOADOUT:
 		if rows.size() >= LOADOUT_SLOTS:
 			break
-		if not (arch in placed):
-			rows.append([arch, FILL_TIER, ""])
-			placed.append(arch)
+		if not (String(d[0]) in placed):
+			rows.append([String(d[0]), FILL_TIER, String(d[1])])
+			placed.append(String(d[0]))
 	return rows
 
 

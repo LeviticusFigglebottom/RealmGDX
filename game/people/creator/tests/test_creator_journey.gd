@@ -54,7 +54,7 @@ func _run() -> void:
 		and RealmRng.canonical_json(CreatorRules.attributes_for(s, 1)) == RealmRng.canonical_json(RulesT.DERIVED_B["attributes"]),
 		"CJ02 attributes read back per slot", [CreatorRules.attributes_for(s, 0), CreatorRules.attributes_for(s, 1)])
 	var sk1 := CreatorRules.skills_for(s, 1)
-	u.check(sk1.size() == 19 and int(sk1["lore"]) == 30 and int(sk1["magic.water"]) == 20 and int(sk1["blade"]) == 0,
+	u.check(sk1.size() == 19 and int(sk1["lore"]) == 30 and int(sk1["skill.magic.water"]) == 20 and int(sk1["blade"]) == 0,
 		"CJ02 all 19 skills read back for slot 1", sk1)
 	u.check(CreatorRules.attributes_for(s, 3)["might"] == 50, "CJ02 a slot without a creator reads base attributes")
 

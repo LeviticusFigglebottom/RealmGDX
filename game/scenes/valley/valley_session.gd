@@ -560,20 +560,13 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["background"] = _journey_background_record(bg_in)
 		if not bg_in.is_empty():
 			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, active_settlement_id, lead_pid, bg_in)
-		var creator_order := creators.keys()
-		creator_order.sort()
-		for sl: int in creator_order:
-			if sl == lead_slot:
-				journey["creator_slot"] = lead_slot
-			var cres := CreatorRules.apply_to_session(self, sl, creators[sl])
-			if not bool(cres.get("ok", false)):
-				push_warning("ValleySession: creator for slot %d not applied: %s" % [sl, String(cres.get("error", ""))])
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
 
+	_apply_boot_creators(creators, int(join_slots[0]) if not join_slots.is_empty() else 0)
 	sync_all()
 	return {
 		"ok": true,
@@ -610,6 +603,20 @@ static func _creators_from_opts(opts: Dictionary, join_slots: Array) -> Dictiona
 		else:
 			push_warning("ValleySession: creator for slot %d is invalid: %s" % [sl, "; ".join(errs)])
 	return out
+
+
+## b-classes: puts each boot creator's effects on its slot (CreatorRules.apply_to_session), lead slot first.
+func _apply_boot_creators(creators: Dictionary, lead_slot: int) -> void:
+	if creators.is_empty():
+		return
+	if creators.has(lead_slot):
+		journey["creator_slot"] = lead_slot
+	var order := creators.keys()
+	order.sort()
+	for sl: int in order:
+		var cres := CreatorRules.apply_to_session(self, sl, creators[sl])
+		if not bool(cres.get("ok", false)):
+			push_warning("ValleySession: creator for slot %d not applied: %s" % [sl, String(cres.get("error", ""))])
 
 
 ## The part of a wizard background the session keeps (and saves): ids, names, the story, kit and skills.
