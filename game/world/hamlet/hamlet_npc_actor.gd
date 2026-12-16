@@ -49,6 +49,8 @@ func configure_resident(p_world: HamletWorld, p_resident: Dictionary, p_plan: Di
 		mi.mesh = hv.build_mesh(Vector2i.ZERO, Vector2i(hs.x, hs.z), S, held_d.offset)
 		for i in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(i, p_glow if mi.mesh.surface_get_name(i) == "glow" else p_mat)
+		# WS9b: a hand-sized prop; its shadow is inside the hand's and was a draw call in every sun split.
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rig.hold(&"weapon_r", mi)
 
 	# Initial placement from schedule sample.

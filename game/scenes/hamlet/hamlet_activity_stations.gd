@@ -807,7 +807,7 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 		if build_visuals:
 			var mesh_root := _build_station_visual(rec)
 			# WS9: the ~40 boxes of a station draw as one mesh (was ~150-210 draw calls each, with shadows).
-			PropBakerT.bake_owned(mesh_root, self)
+			PropBakerT.bake_owned(mesh_root, self, true, true)   # WS9b: + per held material
 			add_child(mesh_root)
 			_visual_nodes.append(mesh_root)
 
