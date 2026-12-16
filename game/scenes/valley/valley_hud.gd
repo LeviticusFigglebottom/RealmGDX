@@ -25,9 +25,13 @@ const _WorldlineLedger = preload("res://ui/worldline_ledger.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
+const _Layout = preload("res://ui/kit/hud_layout.gd")
+const _HelpT = preload("res://ui/hud/controls_help.gd")
 
 const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
+## Stamina share under which the groove breathes (P3 combat feel: warn before an action is refused).
+const STAMINA_LOW := 0.25
 const CALM_WEAPONS_ALPHA := 0.45
 const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
@@ -65,6 +69,20 @@ var _external_suppressed: bool = false
 
 var _root: Control
 var _frame: Control
+## HudLayout region holders inside the frame: each cluster is pinned inside its own region (game/ui/kit/hud_layout.gd).
+var _holders: Dictionary = {}
+## The controls help (F1): the valley's keys as key caps, in the layout's `help` region.
+var controls_help: _HelpT = null
+var _dialogue_open := false
+var _combat_stamina := -1.0
+## Reduced motion (the player's motion_reduction): HUD warnings hold steady instead of breathing.
+var steady_cues := false:
+	set(v):
+		steady_cues = v
+		if _stamina_bar != null:
+			_stamina_bar.steady = v
+		if _target_poise_bar != null:
+			_target_poise_bar.steady = v
 
 var _compass_ribbon: _CompassRibbon
 var _location_banner: PanelContainer
@@ -221,6 +239,15 @@ func set_external_orchestrator_active(active: bool) -> void:
 	_sync_ambient_visibility()
 
 
+## A conversation (the S09 dialogue panel) is open: the prompt, feedback line, crosshair, lock marker and the help
+## stand aside (the panel takes the layout's dialogue region); vitals, weapons and the compass stay.
+func set_dialogue_open(on: bool) -> void:
+	if _dialogue_open == on:
+		return
+	_dialogue_open = on
+	_sync_ambient_visibility()
+
+
 func set_suppressed(on: bool) -> void:
 	_external_suppressed = on
 	_sync_ambient_visibility()
@@ -264,6 +291,7 @@ func _is_vitals_calm() -> bool:
 
 func _sync_ambient_visibility() -> void:
 	var hide_ambient := _external_suppressed or is_any_overlay_open()
+	var hide_talk := hide_ambient or _dialogue_open
 	if _compass_ribbon != null:
 		_compass_ribbon.visible = not hide_ambient
 	if _vitals_box != null:
@@ -271,7 +299,7 @@ func _sync_ambient_visibility() -> void:
 	if _weapon_box != null:
 		_weapon_box.visible = not hide_ambient
 	if _prompt_panel != null:
-		_prompt_panel.visible = (not hide_ambient) and (_prompt_text.strip_edges() != "")
+		_prompt_panel.visible = (not hide_talk) and (_prompt_text.strip_edges() != "")
 	var target_on := _target_timer > 0.0 or _target_locked
 	if _target_panel != null:
 		_target_panel.visible = (not hide_ambient) and target_on
@@ -280,13 +308,15 @@ func _sync_ambient_visibility() -> void:
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
 		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
-		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
+		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
-		_crosshair.visible = (not hide_ambient) and _crosshair_style != CROSSHAIR_NONE
+		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _lock_marker != null:
-		_lock_marker.visible = (not hide_ambient) and _lock_active
+		_lock_marker.visible = (not hide_talk) and _lock_active
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
+	if controls_help != null:
+		controls_help.set_blocked(hide_talk)
 
 
 static func _canvas_rect(c: Control) -> Rect2:
@@ -438,6 +468,8 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 	if clean_t == "":
 		clear_combat_target()
 		return
+	if clean_t != _target_name_lbl.text and _target_poise_bar != null:
+		_target_poise_bar.set_ratio(-1.0)   # a new target: no poise until it reports one
 	_target_name_lbl.text = clean_t
 	_target_sub_lbl.text = subtitle.strip_edges().capitalize() if subtitle == subtitle.to_upper() else subtitle.strip_edges()
 	_target_sub_lbl.visible = not subtitle.strip_edges().is_empty()
@@ -515,12 +547,43 @@ func is_lock_on_visible() -> bool:
 func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
 	_target_locked = locked
 	if locked and target_name.strip_edges() != "":
+		var same := _target_name_lbl != null and _target_name_lbl.text == target_name.strip_edges()
 		show_combat_target(target_name, hp_ratio, subtitle, 0.6)
-		set_target_poise(poise_ratio)
+		if poise_ratio >= 0.0 or not same:
+			set_target_poise(poise_ratio)   # a word-only update (poise < 0) keeps the poise it had
 	_sync_ambient_visibility()
 
 
 ## Poise under the target's health, 0..1; a negative value hides the line.
+## An attack, dodge or guard was refused for stamina (RigActor noise `winded`): the stamina groove flashes and the
+## vitals come up to full strength for a moment, so the player sees why nothing happened.
+func refuse_stamina() -> void:
+	if _stamina_bar != null:
+		_stamina_bar.refuse()
+	_vitals_alpha = ACTIVE_VITALS_ALPHA
+	if _vitals_box != null:
+		_vitals_box.modulate.a = _vitals_alpha
+
+
+## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
+## shows this rather than the needs' regen pace, so the low pulse means "you are about to be refused".
+func set_combat_stamina(ratio: float) -> void:
+	_combat_stamina = clampf(ratio, 0.0, 1.0)
+	_vitals_stamina = _combat_stamina
+	if _stamina_bar != null:
+		_stamina_bar.set_ratio(_combat_stamina)
+
+
+## True while the stamina groove is breathing (below STAMINA_LOW).
+func is_stamina_low() -> bool:
+	return _stamina_bar != null and _stamina_bar.is_low()
+
+
+## The poise the target bar shows, 0..1; -1 when it shows none.
+func target_poise() -> float:
+	return _target_poise_bar.ratio if _target_poise_bar != null else -1.0
+
+
 func set_target_poise(ratio: float) -> void:
 	if _target_poise_bar != null:
 		_target_poise_bar.set_ratio(ratio)
@@ -683,6 +746,7 @@ func tick_hud_effects(dt: float) -> void:
 		_stamina_bar.tick(step)
 		_focus_bar.tick(step)
 		_target_hp_bar.tick(step)
+		_target_poise_bar.tick(step)
 
 
 func _process(dt: float) -> void:
@@ -904,7 +968,7 @@ func _build_hud() -> void:
 	# 1. Compass blade, top centre
 	_compass_ribbon = _CompassRibbon.new()
 	_compass_ribbon.name = "CompassRibbon"
-	_frame.add_child(_compass_ribbon)
+	_holder(_Layout.COMPASS).add_child(_compass_ribbon)
 	_pin(_compass_ribbon, 0.5, 0.0, Vector2.ZERO)
 
 	# 2. Place name on arrival: gilt letters between two flourishes on a wash (shares the target bar's slot)
@@ -912,7 +976,7 @@ func _build_hud() -> void:
 	_location_banner.name = "LocationArrivalBanner"
 	_location_banner.visible = false
 	_location_banner.modulate.a = 0.0
-	_frame.add_child(_location_banner)
+	_holder(_Layout.COMPASS).add_child(_location_banner)
 	_pin(_location_banner, 0.5, 0.0, Vector2(0, 50))
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override(&"separation", -2)
@@ -943,7 +1007,7 @@ func _build_hud() -> void:
 	_target_panel.name = "CombatTargetBar"
 	_target_panel.visible = false
 	_target_panel.modulate.a = 0.0
-	_frame.add_child(_target_panel)
+	_holder(_Layout.COMPASS).add_child(_target_panel)
 	_pin(_target_panel, 0.5, 0.0, Vector2(0, 48))
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override(&"separation", 2)
@@ -980,7 +1044,7 @@ func _build_hud() -> void:
 	_vitals_box.name = "VitalsCluster"
 	_vitals_box.add_theme_constant_override(&"separation", 6)
 	_vitals_box.modulate.a = _vitals_alpha
-	_frame.add_child(_vitals_box)
+	_holder(_Layout.VITALS).add_child(_vitals_box)
 	_pin(_vitals_box, 0.0, 1.0, Vector2.ZERO)
 	_crest = _ArtPiece.new("hud_iron/crest", 0.9, false)
 	_crest.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -999,6 +1063,7 @@ func _build_hud() -> void:
 	bars.add_child(_health_bar)
 	_stamina_bar = _VitalBar.new(COL_STAMINA, "hud_iron/stud_chevron", 214.0, 16.0)
 	_stamina_bar.show_recover = true
+	_stamina_bar.low_below = STAMINA_LOW
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
@@ -1008,7 +1073,7 @@ func _build_hud() -> void:
 	_weapon_box.name = "WeaponStrip"
 	_weapon_box.add_theme_constant_override(&"separation", 0)
 	_weapon_box.modulate.a = _weapons_alpha
-	_frame.add_child(_weapon_box)
+	_holder(_Layout.WEAPONS).add_child(_weapon_box)
 	_pin(_weapon_box, 1.0, 1.0, Vector2.ZERO)
 	_weapon_slots_row = HBoxContainer.new()
 	_weapon_slots_row.alignment = BoxContainer.ALIGNMENT_END
@@ -1034,8 +1099,8 @@ func _build_hud() -> void:
 	_prompt_panel = PanelContainer.new()
 	_prompt_panel.name = "ProximityPrompt"
 	_prompt_panel.visible = false
-	_frame.add_child(_prompt_panel)
-	_pin(_prompt_panel, 0.5, 1.0, Vector2(0, -8))
+	_holder(_Layout.PROMPT).add_child(_prompt_panel)
+	_pin(_prompt_panel, 0.5, 1.0, Vector2.ZERO)
 	var prow := HBoxContainer.new()
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override(&"separation", 10)
@@ -1059,8 +1124,8 @@ func _build_hud() -> void:
 	_status_toast_panel = PanelContainer.new()
 	_status_toast_panel.name = "ActionFeedbackBanner"
 	_status_toast_panel.visible = false
-	_frame.add_child(_status_toast_panel)
-	_pin(_status_toast_panel, 0.5, 1.0, Vector2(0, -116))
+	_holder(_Layout.FEEDBACK).add_child(_status_toast_panel)
+	_pin(_status_toast_panel, 0.5, 1.0, Vector2.ZERO)
 	var srow := HBoxContainer.new()
 	srow.alignment = BoxContainer.ALIGNMENT_CENTER
 	srow.add_theme_constant_override(&"separation", 10)
@@ -1087,6 +1152,20 @@ func _build_hud() -> void:
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
 	_root.add_child(_lock_marker)
+
+	# 10. Controls help (F1), in its own region of the layout
+	controls_help = _HelpT.new()
+	_root.add_child(controls_help)
+	controls_help.bind_scene(&"valley", get_parent(), active_slot)
+
+	# Region tags: the layout audit (HudLayout.audit_canvas) reads them.
+	_Layout.tag(_compass_ribbon, _Layout.COMPASS)
+	_Layout.tag(_location_banner, _Layout.COMPASS)
+	_Layout.tag(_target_panel, _Layout.COMPASS)
+	_Layout.tag(_vitals_box, _Layout.VITALS)
+	_Layout.tag(_weapon_box, _Layout.WEAPONS)
+	_Layout.tag(_prompt_panel, _Layout.PROMPT)
+	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 
 
 func _apply_skins() -> void:
@@ -1135,6 +1214,39 @@ func _layout() -> void:
 	var r := _Metrics.hud_frame(canvas, hud_frame_mode == "full")
 	_frame.position = r.position
 	_frame.size = r.size
+	for id: StringName in _holders.keys():
+		var h: Control = _holders[id]
+		var rr := _Layout.region_local(id, r.size)
+		h.position = rr.position
+		h.size = rr.size
+	if controls_help != null:
+		controls_help.layout_in(canvas)
+
+
+## The frame-local holder for a HudLayout region (created on first use); clusters pin inside it.
+func _holder(id: StringName) -> Control:
+	if not _holders.has(id):
+		var h := Control.new()
+		h.name = "Region_%s" % String(id)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_frame.add_child(h)
+		_holders[id] = h
+	return _holders[id]
+
+
+## F1: the controls help on or off (it stands aside while a window, card or modal is up).
+func toggle_help() -> bool:
+	if controls_help == null:
+		return false
+	var on: bool = controls_help.toggle()
+	_sync_ambient_visibility()
+	if controls_help.visible:
+		controls_help.layout_in(_viewport_size())
+	return on
+
+
+func is_help_visible() -> bool:
+	return controls_help != null and controls_help.visible
 
 
 func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in_dungeon: bool) -> void:
@@ -1164,6 +1276,8 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	var nst: Dictionary = session.needs.state_of(active_slot)
 	var sst: Dictionary = session.swim.state_of(active_slot)
 	var stam_ratio := clampf(float(nst.get("stamina_regen_mult", 1.0)), 0.0, 1.0)
+	if _combat_stamina >= 0.0:
+		stam_ratio = _combat_stamina   # the hero's own stamina (what swings, guards and dodges spend)
 	var breath_ratio := clampf(float(sst.get("breath", 100.0)) / 100.0, 0.0, 1.0)
 	var in_water := bool(sst.get("in_water", false)) or bool(sst.get("swimming", false))
 	var cond_parts: PackedStringArray = []
@@ -1631,6 +1745,12 @@ class _VitalBar extends Control:
 	var _ghost: float = 1.0
 	var _ghost_hold: float = 0.0
 	var _recover_t: float = 0.0
+	var _refuse_t: float = 0.0
+	## Below this share the groove breathes (P3: "you are running low"); < 0 never.
+	var low_below: float = -1.0
+	## Reduced motion: the low warning is a steady outline, no breathing.
+	var steady: bool = false
+	var _low_t: float = 0.0
 	var _base: Vector2
 	var _s: float = 1.0
 	var _track: StyleBox
@@ -1662,8 +1782,25 @@ class _VitalBar extends Control:
 		ratio = nr
 		queue_redraw()
 
+	## An action was refused for want of this resource: the groove flashes twice (0.6 s).
+	func refuse() -> void:
+		_refuse_t = 0.6
+		queue_redraw()
+
+	func is_low() -> bool:
+		return low_below > 0.0 and ratio < low_below
+
 	func tick(dt: float) -> void:
 		var dirty := false
+		if is_low():
+			_low_t += dt
+			dirty = true
+		elif _low_t > 0.0:
+			_low_t = 0.0
+			dirty = true
+		if _refuse_t > 0.0:
+			_refuse_t = maxf(0.0, _refuse_t - dt)
+			dirty = true
 		if _ghost > ratio:
 			if _ghost_hold > 0.0:
 				_ghost_hold -= dt
@@ -1700,6 +1837,16 @@ class _VitalBar extends Control:
 					false, Color(1.0, 0.92, 0.86, 0.8))
 		if ratio > 0.002:
 			draw_texture_rect(fill_tex, Rect2(fr.position, Vector2(fr.size.x * ratio, fr.size.y)), false, fill_color)
+		if is_low() and _refuse_t <= 0.0:
+			# Running low: the groove breathes in its own colour, brightened (0.9 s), so the player eases off
+			# before an action is refused. Steady outline under reduced motion.
+			var la := 0.55 if steady else 0.25 + 0.45 * (0.5 + 0.5 * sin(_low_t / 0.9 * TAU))
+			var lc := fill_color.lightened(0.45)
+			draw_rect(fr.grow(1.5 * _s), Color(lc.r, lc.g, lc.b, la), false, 2.0 * _s)
+		if _refuse_t > 0.0:
+			var a := absf(sin(_refuse_t / 0.6 * TAU)) * 0.85
+			draw_rect(fr.grow(1.5 * _s), Color(1.0, 0.93, 0.7, a), false, 2.0 * _s)
+			draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y)), Color(1.0, 0.85, 0.55, a * 0.25))
 		if show_recover and _recover_t > 0.0 and ratio < 0.995:
 			var lead := minf(1.0 - ratio, 0.10)
 			var hatch := _Art.tex("hud_iron/bar_hatch")
@@ -1712,8 +1859,10 @@ class _VitalBar extends Control:
 ## Poise under the target's health: a thin pale line that empties from the right. Hidden when ratio < 0.
 class _PoiseLine extends Control:
 	var ratio: float = -1.0
+	var steady: bool = false
 	var _w: float
 	var _s: float = 1.0
+	var _t: float = 0.0
 
 	func _init(w: float = 300.0) -> void:
 		_w = w
@@ -1722,7 +1871,7 @@ class _PoiseLine extends Control:
 
 	func set_bar_scale(s: float) -> void:
 		_s = s
-		custom_minimum_size = Vector2(_w, 4.0) * s
+		custom_minimum_size = Vector2(_w, 9.0) * s
 		size = custom_minimum_size
 		queue_redraw()
 
@@ -1730,12 +1879,30 @@ class _PoiseLine extends Control:
 		ratio = clampf(r, -1.0, 1.0)
 		queue_redraw()
 
+	func tick(dt: float) -> void:
+		if ratio == 0.0:
+			_t += dt
+			queue_redraw()
+
+	## P3 poise: a gilt groove under the health that empties as blows land; at empty (the target reels) the
+	## groove's frame glows gold, the moment to strike. Ticks mark quarters so the player reads "nearly broken".
 	func _draw() -> void:
 		if ratio < 0.0:
 			return
 		var fill := _Art.tex("hud_iron/bar_fill")
-		draw_texture_rect(fill, Rect2(Vector2.ZERO, size), false, Color(0.05, 0.05, 0.05, 0.75))
-		draw_texture_rect(fill, Rect2(Vector2(0.0, 1.0 * _s), Vector2(size.x * ratio, size.y - 2.0 * _s)), false, Color(0.92, 0.88, 0.74, 0.95))
+		var r := Rect2(Vector2.ZERO, size)
+		draw_texture_rect(fill, r, false, Color(0.04, 0.035, 0.03, 0.85))
+		draw_rect(r, Color(0.78, 0.66, 0.38, 0.7), false, 1.0 * _s)
+		var inner := r.grow(-1.5 * _s)
+		if ratio > 0.002:
+			draw_texture_rect(fill, Rect2(inner.position, Vector2(inner.size.x * ratio, inner.size.y)), false,
+					Color(0.93, 0.79, 0.42, 0.95) if ratio > 0.25 else Color(1.0, 0.62, 0.30, 0.98))
+		for q: float in [0.25, 0.5, 0.75]:
+			var x := inner.position.x + inner.size.x * q
+			draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(0.04, 0.035, 0.03, 0.8), 1.0 * _s)
+		if ratio == 0.0:
+			var a := 0.9 if steady else 0.45 + 0.45 * (0.5 + 0.5 * sin(_t / 0.5 * TAU))
+			draw_rect(r.grow(2.0 * _s), Color(1.0, 0.84, 0.4, a), false, 2.0 * _s)
 
 
 ## A small iron key cap with its key written on it.

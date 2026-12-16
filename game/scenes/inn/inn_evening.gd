@@ -1330,9 +1330,10 @@ func _build_local_player() -> void:
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		var speaker_name: String = bubble.store.first_name(sid)
 		var plain_t := BarkLabel.plain(t)
-		hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark")
-		if sound_bank != null:
-			sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE))
+		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
+		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE)
+		if not pill:
+			hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark"))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and is_inn_activity_open():
 			action_close_inn_activity()
@@ -2089,16 +2090,7 @@ func _process(delta: float) -> void:
 			_enforce_world_modal_hud_suppression()
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
-		elif not talking and not pause_open and not a.is_down():
-			var it_act := interaction()
-			var it_kind := String(it_act.get("kind", ""))
-			if it_kind == "inn_activity" or it_kind == "inn_tales_gear":
-				var pr_lbl: Variant = hud.get("_prompt")
-				if pr_lbl is Label:
-					(pr_lbl as Label).text = "E  %s" % String(it_act.get("prompt_label", it_act.get("name", "")))
-					(pr_lbl as Label).visible = true
-					if hud.has_method(&"_sync_prompt_style"):
-						hud.call(&"_sync_prompt_style")
+		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
@@ -2539,8 +2531,13 @@ func interaction() -> Dictionary:
 	var a := pc.actor
 	if a.is_down():
 		return {}
-	var eye := pc.cam.global_position
+	# Reach is measured from the hero's head along the lens's look (P4 ui): in third person the lens rides a
+	# boom up to 4 m back, so measured from the lens nothing within arm's reach of the hero was ever in reach.
 	var fwd := -pc.cam.global_basis.z
+	var eye := pc.cam.global_position
+	var head := a.global_position + Vector3(0.0, 1.55, 0.0)
+	if eye.distance_to(head) > 0.6:
+		eye = head
 	var out := {}
 	var best := 0.0
 	for id: int in bubble.npcs:
@@ -2593,6 +2590,7 @@ func interaction() -> Dictionary:
 				station_id = String(st_hit.get("id", "")),
 				name = String(st_hit.get("short_label", "")),
 				prompt_label = String(st_hit.get("prompt_label", "")),
+				verb = String(st_hit.get("verb", st_hit.get("prompt_label", ""))),
 				dist = float(st_hit.get("distance_m", 0.0)),
 			}
 	if out.is_empty() and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
@@ -2603,6 +2601,7 @@ func interaction() -> Dictionary:
 				station_id = String(tg_hit.get("id", "")),
 				name = String(tg_hit.get("short_label", "")),
 				prompt_label = String(tg_hit.get("prompt_label", "")),
+				verb = String(tg_hit.get("verb", tg_hit.get("prompt_label", ""))),
 				dist = float(tg_hit.get("distance_m", 0.0)),
 			}
 	if out.is_empty() and is_interior() and at_interior_exit(a.global_position, fwd):

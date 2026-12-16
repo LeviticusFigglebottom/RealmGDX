@@ -1374,6 +1374,8 @@ func _spawn_local_player() -> void:
 		player_ctrl.cam.make_current()
 	if not player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.connect(_on_player_actor_executed)
+	if not player_actor.noise.is_connected(_on_player_actor_noise):
+		player_actor.noise.connect(_on_player_actor_noise)
 	_apply_active_weapon_loadout_to_player(false)
 	call_deferred(&"_ensure_live_mouse_captured")
 
@@ -1583,6 +1585,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if hud != null:
 		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open)
+		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
@@ -2477,6 +2480,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
+	elif _action_pressed(event, &"toggle_help"):
+		if hud != null:
+			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
@@ -2632,6 +2638,12 @@ func _apply_initial_graphics_quality() -> void:
 		else:
 			target_preset = _GraphicsQuality.HIGH
 	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
+
+
+## The hero's own noises the HUD answers: `winded` (an action refused for stamina) flashes the stamina groove.
+func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
+	if kind == &"winded" and hud != null:
+		hud.refuse_stamina()
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:
@@ -3342,6 +3354,10 @@ func _tick_combat_feedback(dt: float) -> void:
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
+	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
+		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
+	if hud != null and player_actor != null and is_instance_valid(player_actor) and player_actor.vitals != null:
+		hud.set_combat_stamina(float(player_actor.vitals.stamina) / maxf(1.0, float(player_actor.vitals.max_stamina)))
 	# Target bar: the locked target's name and health stay up for as long as the lock holds.
 	if locked and hud != null:
 		_target_bar_t -= dt
