@@ -348,6 +348,10 @@ func bind_context(ctx: Dictionary) -> void:
 		if sk != "":
 			_modal_skin_id = sk
 
+	# The default slot's stations are laid before sound and captions join: setup receipts ("Pitched Drystone
+	# Windbreak & Hearth Ring (net warmth ..)") are not captions for the player (P4 ui).
+	ensure_slot_initialized(default_slot)
+
 	# Wire SoundBank & CaptionStrip into simulators that support direct binding.
 	if _sound_bank != null and is_instance_valid(_sound_bank):
 		combat_sim.attach_sound_bank(_sound_bank)
@@ -360,8 +364,6 @@ func bind_context(ctx: Dictionary) -> void:
 		stealth_sim.attach_caption_strip(default_slot, _caption_strip)
 		horsemanship_sim.attach_caption_strip(default_slot, _caption_strip)
 		retinue_sim.attach_caption_strip(default_slot, _caption_strip)
-
-	ensure_slot_initialized(default_slot)
 
 
 func _clear_visual_nodes() -> void:
