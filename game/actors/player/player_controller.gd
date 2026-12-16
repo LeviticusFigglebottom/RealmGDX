@@ -164,6 +164,16 @@ var _recentre_yaw := 0.0
 var _mouse_bound := false
 var _shake := 0.0
 var _shake_seq := 0
+## P3 combat-feel (CombatFeelHooks): a rotational kick of the lens on a spring that settles in about
+## KICK_SETTLE_S, a rotational shake from the same trauma as _shake, and a short FOV punch. All zero under
+## motion_reduction. shake_rot_max_deg / shake_pos_max_m come from data/combat/impact_feel.json camera.
+const KICK_OMEGA := 28.0                  # critically damped: the kick peaks ~36 ms after the blow, settles ~110 ms
+var _kick := Vector2.ZERO                 # (pitch, yaw) radians now
+var _kick_vel := Vector2.ZERO
+var _fov_punch := 0.0                     # degrees narrowed now; decays
+var shake_rot_max_deg := 1.6
+var shake_pos_max_m := 0.035
+var last_kick_deg := Vector2.ZERO         # the last kick asked for (tools and tests read it)
 var _tp_probe_shape: SphereShape3D
 var _tp_probe_query: PhysicsShapeQueryParameters3D
 var _last_swing_id_seen := 0
@@ -297,7 +307,7 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 124 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 125 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
@@ -441,6 +451,51 @@ func add_shake(strength: float) -> void:
 	if motion_reduction:
 		return
 	_shake = clampf(maxf(_shake, strength), 0.0, 1.0)
+
+
+## P3: a rotational kick of the lens, `pitch_deg` up (negative rocks it back) and `yaw_deg` to the right. Its
+## peak is about the angle asked for; it springs back by itself. Nothing under motion reduction.
+func add_kick(pitch_deg: float, yaw_deg := 0.0) -> void:
+	last_kick_deg = Vector2(pitch_deg, yaw_deg)
+	if motion_reduction:
+		return
+	# A critically damped spring given velocity v peaks at v / (omega * e).
+	_kick_vel += Vector2(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg)) * KICK_OMEGA * 2.71828
+	_kick_vel = _kick_vel.limit_length(deg_to_rad(6.0) * KICK_OMEGA * 2.71828)
+
+
+## P3: narrows the field of view by `deg` for a moment (a parry, a riposte).
+func add_fov_punch(deg: float) -> void:
+	if motion_reduction:
+		return
+	_fov_punch = maxf(_fov_punch, deg)
+
+
+func kick_now_deg() -> Vector2:
+	return Vector2(rad_to_deg(_kick.x), rad_to_deg(_kick.y))
+
+
+## The lens's rotation offset this frame: the kick's spring plus the rotational part of the shake.
+func _kick_rot(eff_dt: float, trauma: float) -> Vector3:
+	if motion_reduction:
+		_kick = Vector2.ZERO
+		_kick_vel = Vector2.ZERO
+		_fov_punch = 0.0
+		return Vector3.ZERO
+	if eff_dt > 0.0:
+		var steps := maxi(1, ceili(eff_dt / 0.004))
+		var h := eff_dt / float(steps)
+		for _i in steps:
+			var acc := -KICK_OMEGA * KICK_OMEGA * _kick - 2.0 * KICK_OMEGA * _kick_vel
+			_kick_vel += acc * h
+			_kick += _kick_vel * h
+		_fov_punch = maxf(0.0, _fov_punch - eff_dt * 18.0)
+	var rot := Vector3(_kick.x, _kick.y, 0.0)
+	if trauma > 0.0005:
+		var ph := float(_shake_seq)
+		var amp := deg_to_rad(shake_rot_max_deg) * trauma * trauma
+		rot += Vector3(sin(ph * 2.9) * amp, cos(ph * 2.1) * amp, sin(ph * 1.3) * amp * 0.5)
+	return rot
 
 
 func _bind_mouse_owner() -> void:
@@ -887,7 +942,7 @@ func _shake_offset(eff_dt: float) -> Vector3:
 	# Two sines that never line up: the kick is presentation, not simulation, and uses no RNG.
 	_shake_seq += 1
 	var ph := float(_shake_seq)
-	var off := Vector3(sin(ph * 1.7), cos(ph * 2.3), 0.0) * 0.035 * _shake
+	var off := Vector3(sin(ph * 1.7), cos(ph * 2.3), 0.0) * shake_pos_max_m * _shake
 	_shake = maxf(0.0, _shake - eff_dt * 3.5)
 	return off
 
@@ -931,7 +986,9 @@ func update_camera(dt: float = -1.0) -> void:
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
 	var body := actor.get_global_transform_interpolated() if Engine.is_in_physics_frame() == false else actor.global_transform
+	var trauma := _shake
 	var shake_off := _shake_offset(eff_dt)
+	var kick_rot := _kick_rot(eff_dt, trauma)
 	if view == &"fp":
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
@@ -946,8 +1003,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_fp_aim_zoom_cur = lerpf(_fp_aim_zoom_cur, want_zoom, 1.0 - exp(-eff_dt / 0.05)) if eff_dt > 0.0 else want_zoom
 		_cam_root.global_transform = Transform3D(cb_fp, eye)
 		cam.position = shake_off
-		cam.rotation = Vector3.ZERO
-		cam.fov = _effective_cam_fov()
+		cam.rotation = kick_rot
+		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = 0.0
 		return
 
@@ -1100,5 +1157,5 @@ func update_camera(dt: float = -1.0) -> void:
 	_cam_root.global_transform = Transform3D(cb, pivot)
 	cam.position = Vector3(0.0, 0.0, boom) + shake_off
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
-	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0)
-	cam.fov = _effective_cam_fov()
+	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
+	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)

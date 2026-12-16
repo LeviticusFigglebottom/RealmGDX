@@ -429,6 +429,18 @@
       "doc": "Contextual world verb: talk to the focused NPC, open or close doors, inspect boards, or use containers and stations (replaces raw KEY_E in inn_evening.gd)."
     },
     {
+      "id": "call_horse",
+      "label": "Call Horse",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_BACKSLASH"],
+      "gamepad": "JOY_BUTTON_TOUCHPAD",
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Whistle for your horse: she comes to you over the ground from up to 160 m away, unless she is stabled (lane prod-mount, scenes/valley/valley_mounts.gd). Mounting and dismounting are interact; galloping is sprint."
+    },
+    {
       "id": "steal",
       "label": "Pickpocket / Take Owned Item",
       "group": "world",

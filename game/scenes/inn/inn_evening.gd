@@ -879,6 +879,8 @@ func _build_matter_view() -> void:
 	mview.mat_voxel.set_shader_parameter(&"conditions", 0.0)
 	mview.mat_voxel.set_shader_parameter(&"sky_floor", 0.5)
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
+	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
+	mview.caster_sets = light_caster_sets
 	mview.bind(region)
 	mview.no_rebuild = control_norebuild
 	mview.make_stream(builder.pal)

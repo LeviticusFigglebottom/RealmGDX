@@ -344,6 +344,7 @@ folders) to a chunk.
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`) |
 | `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state) |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
+| `game/scenes/valley/valley_mount_save.gd` | `TRVL` | mixed | prod-mount valley adapter `valley_mounts` (typed canonical JSON, no `var_to_bytes`): per slot the horses owned, each one's state (`stabled` / `at_large` / `ridden`), position (whole cm) and facing (mrad), stamina (tenths); live capture `ValleyMounts.capture_slot`, applied after the world is ready |
 | `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
 | `game/combat/m9_armour_materials.gd` | `BUBL/ACTR` | world | M9 material-derived armour wear, denting & conductivity state |
 | `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
@@ -393,6 +394,8 @@ folders) to a chunk.
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
 | `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |
 | `game/scenes/inn/player_prefs.gd` | `none:client-prefs` | - | MULTIPLAYER_READY rule 10 |
+| `game/combat/feel/tools/fight_log.gd` | `none:tooling` | - | P3 fight log text and JSON summary under the out folder; temp saves and prefs, never the player's |
+| `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |

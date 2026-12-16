@@ -1828,7 +1828,7 @@ func _build_3d_world_props() -> void:
 		_build_single_trap(tid, _trap_positions[tid] as Vector3)
 
 	_build_vault_warden(_warden_position)
-	PropBakerT.bake_owned(_world_root, self)   # WS9: one mesh per moving part; held parts stay as they are
+	PropBakerT.bake_owned(_world_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
 
 
 func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
@@ -1862,10 +1862,12 @@ func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
 
 	# Cold charcoal -> glowing molten ember bed
 	var ember_mat := _mat_pbr(Color("#1d1e22"), 0.92, 0.04)
-	_add_cyl(root_n, "EmberBed", 0.27, 0.24, 0.06, 10, Vector3(0.0, 1.015, 0.0), ember_mat)
+	# WS9b: the bed and coals lie in the bowl under their own fire: they cast no shadow (each was a draw call in
+	# every face of the brazier's light).
+	_add_cyl(root_n, "EmberBed", 0.27, 0.24, 0.06, 10, Vector3(0.0, 1.015, 0.0), ember_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for ci in 6:
 		var a := float(ci) * (TAU / 6.0)
-		_add_box(root_n, "Coal_%d" % ci, Vector3(0.09, 0.05, 0.08), Vector3(cos(a) * 0.12, 1.05, sin(a) * 0.12), ember_mat)
+		_add_box(root_n, "Coal_%d" % ci, Vector3(0.09, 0.05, 0.08), Vector3(cos(a) * 0.12, 1.05, sin(a) * 0.12), ember_mat).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	# Stylized sculpted multi-tongue flames (hidden while unlit!)
 	var flames: Array[MeshInstance3D] = []

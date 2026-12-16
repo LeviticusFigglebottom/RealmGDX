@@ -50,6 +50,27 @@ func _ambience_bus_fx_count() -> int:
 		return 0
 	return AudioServer.get_bus_effect_count(idx)
 
+## The Ambience bus effects that belong to a live SpatialAcousticsDirector (its low-pass and reverb, which the world
+## HUD's director keeps on the bus while a world is up, on every platform; it removes them on teardown). An in-world
+## check expects baseline + exactly these, so any other effect still fails it; after return_to_menu the bus must be
+## back at baseline (6A-style checks are unchanged).
+func _director_bus_fx() -> int:
+	var idx := AudioServer.get_bus_index(SoundBank.BUS_AMBIENCE)
+	if idx < 0:
+		return 0
+	var owned := {}
+	for d: Node in root.find_children("*", "Node", true, false):
+		if not (d is SpatialAcousticsDirector):
+			continue
+		for fx: Variant in [d.get("_lpf_fx"), d.get("_reverb_fx")]:
+			if fx != null:
+				owned[fx] = true
+	var n := 0
+	for i in AudioServer.get_bus_effect_count(idx):
+		if owned.has(AudioServer.get_bus_effect(idx, i)):
+			n += 1
+	return n
+
 
 func _make_temp_dir(tag: String) -> String:
 	var base := ProjectSettings.globalize_path("user://wave7_dungeon_tmp")
@@ -175,9 +196,9 @@ func _run() -> void:
 	)
 
 	_check(
-		AudioServer.is_bus_mute(0) and _ambience_bus_fx_count() == base_amb_fx,
+		AudioServer.is_bus_mute(0) and _ambience_bus_fx_count() == base_amb_fx + _director_bus_fx(),
 		"1D. Headless Master bus mute & baseline Ambience bus effects preserved",
-		"muted=%s amb_fx=%d/%d" % [str(AudioServer.is_bus_mute(0)), _ambience_bus_fx_count(), base_amb_fx]
+		"muted=%s amb_fx=%d/%d+%d director" % [str(AudioServer.is_bus_mute(0)), _ambience_bus_fx_count(), base_amb_fx, _director_bus_fx()]
 	)
 
 	var near_yes := bridge.is_position_near_altar(altar_pos + Vector3(1.5, 0.0, 1.2))

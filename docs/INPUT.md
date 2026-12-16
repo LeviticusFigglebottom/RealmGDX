@@ -5,9 +5,9 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (124 actions across 4 contexts and 9 groups; 122 until
-  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16. `--check-boot` on integration `f82d09c` prints
-  `input=124/124 prefs=40`).
+- `data/input/actions.json` — single canonical action table (125 actions across 4 contexts and 9 groups; 122 until
+  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16, then prod-mount added `call_horse`. `--check-boot`
+  on integration `f82d09c` printed `input=124/124 prefs=40`; with prod-mount it is `input=125/125`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -39,7 +39,7 @@
 | `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 11 |
 | `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 39 |
 
-*(124 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
+*(125 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
 
 ### Schema fields (`data/input/actions.json`)
 
@@ -123,6 +123,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `interact` | Interact / Talk | `KEY_E` | `JOY_BUTTON_X` | `press` | no | yes | Talk to NPC, open door, use object (`inn_evening.gd`) |
+| `call_horse` | Call Horse | `KEY_BACKSLASH` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |

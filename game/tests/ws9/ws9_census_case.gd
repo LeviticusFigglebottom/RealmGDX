@@ -42,6 +42,13 @@ func _focus(_scene: Node) -> void:
 	pass
 
 
+## WS9b: a second, "in play" eye ([position, yaw], or [] for none): the middle of where the scene is played
+## (the hamlet's green, the taproom, a dungeon hall), measured like the start view: estimate_in_play (its first
+## heading) and estimate_in_play_worst (worst of 8 headings).
+func _in_play_eye(_scene: Node) -> Array:
+	return []
+
+
 func _initialize() -> void:
 	AudioServer.set_bus_mute(0, true)
 	_case()
@@ -76,6 +83,7 @@ func _run() -> void:
 		_mount_waypost(s)
 	await _focus(s)
 	await process_frame
+	_flush_async()
 	var c: Dictionary = _BreakdownT.census(s)
 	var eye := _eye()
 	var cam := Camera3D.new()
@@ -90,14 +98,38 @@ func _run() -> void:
 	var bg: Dictionary = est["by_group"]
 	var groups: Array = bg.keys()
 	groups.sort_custom(func(a: String, b: String) -> bool: return int(bg[a]) > int(bg[b]))
+	var bp: Dictionary = est["by_pass"]
+	print("WS9_PASSES %s main %d sun %d omni %d spot %d" % [scene_id, est["main"], est["sun"], est["omni"], est["spot"]])
 	for g: String in groups.slice(0, 15):
-		print("WS9_GROUP %s %6d  %s" % [scene_id, int(bg[g]), g])
+		print("WS9_GROUP %s %6d  %s  (main/sun/omni/spot %s)" % [scene_id, int(bg[g]), g, str(bp.get(g, []))])
+	var by_main: Array = bp.keys()
+	by_main.sort_custom(func(a: String, b: String) -> bool: return int(bp[a][0]) > int(bp[b][0]))
+	for g: String in by_main.slice(0, 10):
+		print("WS9_MAIN %s %4d  %s" % [scene_id, int(bp[g][0]), g])
 	var worst := 0
 	for k in 8:
 		var y := yaw + TAU * float(k) / 8.0
 		cam.look_at(cam.global_position + Vector3(sin(y), -0.08, cos(y)), Vector3.UP)
 		worst = maxi(worst, int((_CensusT.estimate(s, cam) as Dictionary)["total"]))
 	c["estimate_worst_heading"] = worst
+	var ip := _in_play_eye(s)
+	if ip.size() == 2:
+		cam.global_position = ip[0]
+		var ipw := 0
+		for k in 8:
+			var y := float(ip[1]) + TAU * float(k) / 8.0
+			cam.look_at(cam.global_position + Vector3(sin(y), -0.08, cos(y)), Vector3.UP)
+			var e: Dictionary = _CensusT.estimate(s, cam)
+			if k == 0:
+				c["estimate_in_play"] = int(e["total"])
+				print("WS9_PASSES %s in play main %d sun %d omni %d spot %d at %s" % [scene_id, e["main"], e["sun"], e["omni"], e["spot"], str(ip[0])])
+				var ibg: Dictionary = e["by_group"]
+				var ig: Array = ibg.keys()
+				ig.sort_custom(func(a: String, b: String) -> bool: return int(ibg[a]) > int(ibg[b]))
+				for g: String in ig.slice(0, 8):
+					print("WS9_GROUP_IN_PLAY %s %6d  %s  %s" % [scene_id, int(ibg[g]), g, str((e["by_pass"] as Dictionary).get(g, []))])
+			ipw = maxi(ipw, int(e["total"]))
+		c["estimate_in_play_worst"] = ipw
 	cam.queue_free()
 	var foci: Array[String] = []
 	if focus_path != "":
@@ -129,6 +161,13 @@ func _run() -> void:
 	for _i in 3:
 		await process_frame
 	_finish()
+
+
+## Shadow casters built on workers (world/light_caster_sets.gd) finish before the census measures, so it counts
+## the steady state rather than a frame where a light still falls back to the area casters.
+func _flush_async() -> void:
+	for n: Node in get_nodes_in_group(&"ws9b_async_casters"):
+		n.call(&"flush_pending")
 
 
 ## The launcher's _mount_realm_travel_for_world: the route_perf rows travel through the launcher, so they draw it.
