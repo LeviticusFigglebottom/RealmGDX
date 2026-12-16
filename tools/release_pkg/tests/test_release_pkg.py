@@ -368,6 +368,75 @@ def test_build_windows_release_script_exists_and_clean() -> None:
     _assert_release_kit_hygiene(ps1, content)
 
 
+# The player guide's key table, checked against the default bindings in data/input/actions.json:
+# action id -> (default key the guide names, the exact line the guide must carry).
+GUIDE_KEY_LINES = {
+    "move_forward": ("KEY_W", "W A S D             Walk"),
+    "sprint": ("KEY_SHIFT", "Shift               Sprint"),
+    "crouch": ("KEY_C", "C or Ctrl           Crouch, sneak"),
+    "jump": ("KEY_SPACE", "Space               Jump, climb over a ledge"),
+    "sit": ("KEY_X", "X                   Sit down, stand up"),
+    "toggle_view": ("KEY_V", "V                   First or third person"),
+    "lock_on": ("MOUSE_BUTTON_MIDDLE", "Middle mouse        Lock on to a foe, or let go"),
+    "attack": ("MOUSE_BUTTON_LEFT", "Left mouse          Attack: tap for a quick blow, hold for a heavy one"),
+    "heavy_attack": ("MOUSE_BUTTON_XBUTTON2", "Mouse button 5      Heavy attack"),
+    "block": ("MOUSE_BUTTON_RIGHT", "Right mouse         Block; block just as a blow lands to parry it"),
+    "dodge": ("KEY_ALT", "Alt or Mouse btn 4  Dodge"),
+    "shove": ("KEY_F", "F                   Shove, bash with a shield"),
+    "swap_weapon": ("KEY_Q", "Q                   Next weapon"),
+    "weapon_slot_1": ("KEY_1", "1 2 3 4             Weapon slots"),
+    "toggle_style": ("KEY_B", "B                   Change fighting style"),
+    "stance_cycle": ("KEY_R", "R                   Next stance; 8, 9 and 0 pick Guard, Flow or Press"),
+    "stance_guard": ("KEY_8", "8, 9 and 0 pick Guard, Flow or Press"),
+    "yield": ("KEY_Y", "Y (hold)            Yield"),
+    "cast_bolt": ("KEY_G", "G                   Cast a bolt (staff in hand)"),
+    "cast_touch": ("KEY_H", "H                   Cast a touch spell (staff in hand)"),
+    "spell_slot_1": ("KEY_5", "5 6 7               Flame, Tide, Storm"),
+    "spell_radial": ("KEY_TAB", "Tab (hold)          Spell and belt wheel"),
+    "interact": ("KEY_E", "E                   Use, talk, open, take"),
+    "steal": ("KEY_T", "T                   Take what is not yours"),
+    "rest_wait": ("KEY_N", "N                   Rest and let time pass"),
+    "open_journal": ("KEY_J", "J  Journal"),
+    "open_inventory": ("KEY_I", "I  Inventory"),
+    "open_map": ("KEY_M", "M  Map"),
+    "open_market": ("KEY_SEMICOLON", ";  Market"),
+    "open_crafting": ("KEY_APOSTROPHE", "'  Crafting"),
+    "open_chronicle": ("KEY_L", "L  Chronicle"),
+    "open_character": ("KEY_K", "K  Character"),
+    "open_companions": ("KEY_P", "P  Companions"),
+    "open_council": ("KEY_O", "O  Council"),
+    "open_crime": ("KEY_U", "U  Standing"),
+    "open_travel": ("KEY_F7", "F7                  The waypost: travel to another place"),
+    "quick_save": ("KEY_F5", "F5                  Quick save"),
+    "quick_load": ("KEY_F9", "F9                  Load your quick save"),
+    "toggle_help": ("KEY_F1", "Press F1 there for a reminder of the keys"),
+    "pause": ("KEY_ESCAPE", "Esc                 Pause: Resume, Journal & Map, Settings,"),
+    "debug_freecam_toggle": ("KEY_TAB", "Tab                 Photo mode in the valley; Esc to leave it"),
+    "dialogue_choice_1": ("KEY_1", "1 to 9              Choose what to say"),
+    "dialogue_close": ("KEY_ESCAPE", "Esc or Tab          Say farewell"),
+    "menu_tab_prev": ("KEY_Q", "[  ]  or  Q  E      Previous or next page while a book is open"),
+}
+
+# Things the guide must not promise: surfaces hidden from the release (docs/RELEASE_BUILD.md section 0),
+# developer tools, and stale numbers from the 2026-12-13 guide.
+GUIDE_FORBIDDEN = (
+    "18 Grounded Landmarks",
+    "Waystones",
+    "Interactive RPG Stations",
+    "Roadside Encounters",
+    "Wilderness Exploration Sites",
+    "Developer Console",
+    "DevConsole",
+    "Perf Telemetry",
+    "PSEUDO",
+    "pillar <id>",
+    "GOLD_60FPS",
+    "79 remappable",
+    "35 live preferences",
+    "Quick Deeds",
+)
+
+
 def test_how_to_play_guide_exists_complete_and_clean() -> None:
     guide = TOOLS_DIR / "HOW_TO_PLAY.txt"
     assert guide.is_file()
@@ -387,43 +456,43 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     ):
         assert token in content, f"HOW_TO_PLAY.txt missing launch token: {token}"
 
-    # All 4 playable realms + Main Menu features
+    # The journey flow and the places a player reaches
     for token in (
-        "LIVING VALLEY",
-        "BELORGARD HAMLET",
-        "SUNKEN FLAGON",
-        "SUNKEN VAULT",
-        "Watch History First",
-        "World Codex",
-        "Co-op Lobby",
+        "Continue",
+        "New Journey",
+        "Load Journey",
         "Settings",
+        "Begin Journey",
+        "LIVING VALLEY",
+        "Belorgard Hamlet",
+        "Sunken Flagon",
+        "Sunken Vault",
+        "HOLLOWBONE BARROW",
+        "Co-op",
+        "Save Journey",
+        "Return to Title",
     ):
-        assert token in content, f"HOW_TO_PLAY.txt missing realm/menu section: {token}"
+        assert token in content, f"HOW_TO_PLAY.txt missing journey/place token: {token}"
 
-    # Controls & DevConsole showcase commands
-    for token in (
-        "Waystones",
-        "10-Screen Realm Hub",
-        "4-Season Lunar Almanac",
-        "Chronicle Book",
-        "Photo Mode",
-        "F6",
-        "F9",
-        "Esc",
-        "pillars",
-        "pillar <id>",
-        "codex status",
-        "calendar status",
-        "audio_audit verify",
-        "config_audit",
-        "heraldry",
-        "festivals",
-        "%APPDATA%\\Godot\\app_userdata\\Realm\\saves\\",
-        ".rlmsav",
-    ):
-        assert token in content, f"HOW_TO_PLAY.txt missing control/command/save token: {token}"
+    # Saves
+    for token in ("%APPDATA%\\Godot\\app_userdata\\Realm\\saves\\", ".rlmsav", "F5", "F9", "Esc"):
+        assert token in content, f"HOW_TO_PLAY.txt missing save token: {token}"
+
+    for bad in GUIDE_FORBIDDEN:
+        assert bad not in content, f"HOW_TO_PLAY.txt promises something the release does not have: {bad}"
 
     _assert_release_kit_hygiene(guide, content)
+
+
+def test_how_to_play_keys_match_default_bindings() -> None:
+    """Every key the guide names is the default binding in data/input/actions.json."""
+    content = (TOOLS_DIR / "HOW_TO_PLAY.txt").read_text(encoding="utf-8")
+    actions = json.loads((REPO_ROOT / "data" / "input" / "actions.json").read_text(encoding="utf-8"))["actions"]
+    defaults = {a["id"]: list(a.get("default_keys", [])) for a in actions}
+    for action_id, (key, line) in GUIDE_KEY_LINES.items():
+        assert action_id in defaults, f"guide names a key for unknown action {action_id}"
+        assert key in defaults[action_id], f"{action_id}: guide says {key}, actions.json has {defaults[action_id]}"
+        assert line in content, f"HOW_TO_PLAY.txt missing key line for {action_id}: {line!r}"
 
 
 def test_play_realmgdx_batch_launcher_exists_and_clean() -> None:
@@ -465,6 +534,42 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
     ):
         assert token in content, f"test_exported_exe_smoke.ps1 missing expected check token: {token}"
     _assert_release_kit_hygiene(smoke, content)
+
+
+def test_exported_exe_smoke_flow_probe_option() -> None:
+    """-FlowProbe walks title -> New Journey -> valley -> save -> Continue in the exported game and gates on its log."""
+    smoke = (TOOLS_DIR / "test_exported_exe_smoke.ps1").read_text(encoding="utf-8")
+    for token in (
+        "[switch]$FlowProbe",
+        "[switch]$FlowProbeWindowed",
+        "[int]$FlowProbeMaxErrors = 0",
+        "--flow-probe",
+        "REALM_FLOW_PROBE_RESULT PASS",
+        "Measure-FlowProbeLog",
+        '"flow_probe"',
+        "SCRIPT ERROR",
+        "RawLines",
+    ):
+        assert token in smoke, f"test_exported_exe_smoke.ps1 missing flow-probe token: {token}"
+    # The seven existing checks keep their names.
+    for check in ("staged_files", "manifest_sha256", "exe_check_boot", "scene_$sceneId"):
+        assert check in smoke
+    build = (TOOLS_DIR / "build_windows_release.ps1").read_text(encoding="utf-8")
+    assert "[switch]$FlowProbe" in build
+    assert "-FlowProbe" in build
+
+    probe = REPO_ROOT / "game" / "scenes" / "release_flow_probe.gd"
+    assert probe.is_file()
+    probe_src = probe.read_text(encoding="utf-8")
+    assert 'const ARG_ENABLE := "--flow-probe"' in probe_src
+    assert "REALM_FLOW_PROBE_RESULT" in probe_src
+    # Shipped (scenes/ is not excluded by the export filter) and inert unless the user argument is given.
+    launcher = (REPO_ROOT / "game" / "scenes" / "launcher.gd").read_text(encoding="utf-8")
+    assert 'preload("res://scenes/release_flow_probe.gd")' in launcher
+    assert "attach_if_requested(self, OS.get_cmdline_user_args())" in launcher
+    presets = (REPO_ROOT / "game" / "export_presets.cfg").read_text(encoding="utf-8")
+    assert "scenes/*" not in presets.split("exclude_filter=", 1)[1].splitlines()[0].replace("scenes/test/*", "")
+    _assert_release_kit_hygiene(probe, probe_src)
 
 
 def test_negative_missing_ai_table_or_combat_profile_fails_strict(tmp_path: Path) -> None:

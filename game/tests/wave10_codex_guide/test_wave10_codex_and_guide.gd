@@ -615,21 +615,15 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	var guide_exists := FileAccess.file_exists(guide_path)
 	var guide_txt := FileAccess.get_file_as_string(guide_path) if guide_exists else ""
 
-	# W10C-22: Preserve 100% of existing Wave 5-8 tokens (W8D-28, W8D-29 & release_pkg tests)
+	# W10C-22: Launch, title, journey and save tokens shared with W8D-28/W8D-29 and the release_pkg pytest.
+	# (2026-12-16, WS11: the guide was rewritten for players; it documents the live flow and the default keys from
+	# data/input/actions.json and no longer advertises hidden or developer surfaces. See docs/slice/ws11-docs/README.md.)
 	var legacy_tokens: Array[String] = [
 		"RealmGDX.exe", "PLAY_REALMGDX.bat", "--scene valley", "--scene hamlet", "--scene inn", "--scene dungeon",
-		"--continue", "--check-boot", "Watch History First", "World Codex", "Co-op Lobby", "Settings",
-		"LIVING VALLEY", "5 Grounded Guild & Civic Waystones", "6 Grounded Interactive RPG Stations",
-		"3 Roadside Encounters", "Sparring Ring", "Traveller's Campfire", "Guild Practice Strongbox",
-		"BELORGARD HAMLET", "4 Grounded Interactive Village Stations", "Smithy Anvil", "Canopied Market Stall",
-		"SUNKEN FLAGON", "Taproom Hearth", "Knucklebones", "Bounty Post",
-		"SUNKEN VAULT", "Reliquary 5-Chamber Puzzle Altar", "4 Interactive Dungeon Braziers",
-		"3 Disarmable Dungeon Traps", "Vault Warden Duel",
-		"Perf Telemetry HUD", "debug_render_overlay", "F3", "perf [on|off|toggle|status]",
-		"PSEUDO +35%", "L10nRuntimeBridge", "l10n [status|en|pseudo|toggle]",
-		"Developer Console", "Photo Mode", "F10", "F11", "F6", "F9", ".rlmsav",
-		"10-Screen Realm Hub", "4-Season Lunar Almanac", "Chronicle Book",
-		"pillars", "pillar <id>", "codex status", "calendar status", "audio_audit verify", "config_audit",
+		"--continue", "--check-boot", "Continue", "New Journey", "Load Journey", "Settings", "Begin Journey", "Co-op",
+		"LIVING VALLEY", "Belorgard Hamlet", "Sunken Flagon", "Sunken Vault",
+		"Photo mode", "F5", "F9", ".rlmsav", "Save Journey", "Return to Title",
+		"J  Journal", "I  Inventory", "M  Map", "L  Chronicle", "Chronicle book",
 	]
 	var miss_legacy: Array[String] = []
 	for tok: String in legacy_tokens:
@@ -638,14 +632,13 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	_gate(
 		"W10C-22",
 		guide_exists and miss_legacy.is_empty(),
-		"HOW_TO_PLAY.txt preserves 100% of existing Wave 5-8 release-kit & W8D-28/W8D-29 tokens",
+		"HOW_TO_PLAY.txt carries the launch, title, journey, key and save tokens shared with W8D-28/W8D-29 & release_pkg",
 		"missing=%s" % (str(miss_legacy) if not miss_legacy.is_empty() else "0")
 	)
 
-	# W10C-23: Wave 9B F7 Cross-Realm Fast-Travel Waypost & 916-entry Codex coverage
+	# W10C-23: Wave 9B F7 waypost travel (the codex is a developer surface in this release, so it is not listed).
 	var travel_tokens: Array[String] = [
-		"F7", "open_travel", "4-Arm", "Waypost & Carriage Route", "Journey Itinerary Log",
-		"916", "10 chapters", "WAVES 5–10",
+		"F7", "waypost", "OTHER PLACES: THE WAYPOST (F7)", "come back to the valley",
 	]
 	var miss_travel: Array[String] = []
 	for tok: String in travel_tokens:
@@ -654,33 +647,39 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	_gate(
 		"W10C-23",
 		miss_travel.is_empty(),
-		"HOW_TO_PLAY.txt documents F7 Cross-Realm Waypost, 4-Arm Signposts & 916-entry 10-chapter Codex",
+		"HOW_TO_PLAY.txt documents F7 waypost travel and the way back to the valley",
 		"missing=%s" % (str(miss_travel) if not miss_travel.is_empty() else "0")
 	)
 
-	# W10C-24: Living Valley 18 Grounded Landmarks (5 Waystones + 6 Stations + 3 Encounters + 4 Wilderness Sites)
+	# W10C-24: The Living Valley as a player reaches it, and none of the hidden landmarks (show_legacy_kiosk_props
+	# is false in living_valley.gd, so the waystones, stations, road encounters and wilderness sites are not reachable).
 	var valley_tokens: Array[String] = [
+		"smithy yard", "Ser Aldric", "weapon rack", "stone bridge", "watermill", "wayside shrine", "Deepwood",
+		"watchtower crag", "HOLLOWBONE BARROW",
+	]
+	var hidden_tokens: Array[String] = [
 		"18 Grounded Landmarks", "Salt-Merchant Caravan", "Hearthguard Road Patrol", "Wandering Ballad Minstrel",
-		"4 Wilderness Exploration Sites", "Moonwort Herbalist Glade", "Elder Moss Standing-Stone Wayshrine",
-		"Stag-Hollow G-33 Spoor Blind", "Old Quarry Ore Outcrop",
+		"Moonwort Herbalist Glade", "Elder Moss Standing-Stone Wayshrine", "Stag-Hollow G-33 Spoor Blind",
+		"Old Quarry Ore Outcrop", "Waystones",
 	]
 	var miss_valley: Array[String] = []
 	for tok: String in valley_tokens:
 		if guide_txt.find(tok) == -1:
 			miss_valley.append(tok)
+	for tok: String in hidden_tokens:
+		if guide_txt.find(tok) != -1:
+			miss_valley.append("unexpected:" + tok)
 	_gate(
 		"W10C-24",
 		miss_valley.is_empty(),
-		"HOW_TO_PLAY.txt documents Living Valley's 18 Grounded Landmarks including all 4 Wave 9C Wilderness Sites",
+		"HOW_TO_PLAY.txt documents the Living Valley a player reaches and none of its hidden landmarks",
 		"missing=%s" % (str(miss_valley) if not miss_valley.is_empty() else "0")
 	)
 
-	# W10C-25: Belorgard Hamlet's 6 Activities & Sunken Flagon Inn's 6 Hearthside Activities
+	# W10C-25: Belorgard Hamlet and the Sunken Flagon as the player meets them.
 	var ham_inn_tokens: Array[String] = [
-		"Belorgard Town Crier & Proclamation Bell", "Belorgard Archery Butts & Fairground Shoot",
-		"Courtyard Goose & Village Hound", "Harvest Charity Box", "Marksman Ribbons",
-		"Taproom Kettle & Mead Cask", "Travelling Peddler's Pack",
-		"Hearth Skald's Harp", "Flagon Guest-Book & Wayfarer Chest",
+		"Belorgard Hamlet, a second settlement", "can run slowly",
+		"Sunken Flagon on its own", "Talk to them (E)", "Press F1 there",
 	]
 	var miss_ham_inn: Array[String] = []
 	for tok: String in ham_inn_tokens:
@@ -689,15 +688,13 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	_gate(
 		"W10C-25",
 		miss_ham_inn.is_empty(),
-		"HOW_TO_PLAY.txt documents Belorgard's 6 Activities (Fair Crier, Archery Butts, Fauna) & Flagon's 6 Hearthside Arts",
+		"HOW_TO_PLAY.txt documents Belorgard Hamlet and the Sunken Flagon as the player meets them",
 		"missing=%s" % (str(miss_ham_inn) if not miss_ham_inn.is_empty() else "0")
 	)
 
-	# W10C-26: Sunken Vault Dungeon full crawl + zero personal paths or secrets
+	# W10C-26: Sunken Vault and Hollowbone Barrow + zero personal paths or secrets
 	var dun_guide_tokens: Array[String] = [
-		"Ignitable Sunken Braziers", "Pressure-Plate Vault Traps", "Crypt Sentinel",
-		"Alchemist's Alembic Bench", "Sanctified Restorative Font",
-		"Carved Crypt Lore Lectern", "4 Carved Crypt Lore Tablets",
+		"The Sunken Vault, a deep crypt", "Vault Warden", "Press E at its portal to go", "Things live down there",
 	]
 	var miss_dun: Array[String] = []
 	for tok: String in dun_guide_tokens:
@@ -707,7 +704,7 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	_gate(
 		"W10C-26",
 		miss_dun.is_empty() and clean_paths,
-		"HOW_TO_PLAY.txt documents Sunken Vault Dungeon's full Wave 7-10A crawl with zero leaked personal paths",
+		"HOW_TO_PLAY.txt documents the Sunken Vault and Hollowbone Barrow with zero leaked personal paths",
 		"missing=%s clean_paths=%s" % [(str(miss_dun) if not miss_dun.is_empty() else "0"), str(clean_paths)]
 	)
 

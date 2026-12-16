@@ -218,7 +218,7 @@ if [ "$DO_IMPORT" = 1 ]; then
   # script errors of individual files are reported by the tests themselves, not here.
   if [ $rc -eq 124 ]; then die "import timed out (see $IMPORT_LOG)"; fi
   if [ $rc -ge 128 ]; then tail -30 "$IMPORT_LOG" >&2; die "import crashed with signal $((rc - 128))"; fi
-  if grep -nE "GDExtension dynamic library not found|Can't open dynamic library|Failed to load GDExtension|No GDExtension library found|Error loading extension" "$IMPORT_LOG" >&2; then
+  if grep -nE "GDExtension dynamic library not found|Can't open dynamic library|Can't open GDExtension dynamic library|Failed to load GDExtension|No GDExtension library found|Error loading extension" "$IMPORT_LOG" >&2; then
     die "a GDExtension failed to load during import (see $IMPORT_LOG)"
   fi
   if [ $rc -ne 0 ]; then
@@ -227,7 +227,41 @@ if [ "$DO_IMPORT" = 1 ]; then
     log "WARNING: import exited $rc without an extension-load error; last lines:"
     tail -8 "$IMPORT_LOG" >&2
   fi
+  # The import writes *.import / *.uid files the repo does not track (Godot regenerates them).
+  # List them so nobody commits them by accident; nothing is deleted.
+  GEN_LIST="$GAME/.godot/cloud_generated_untracked.txt"
+  if git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$REPO" ls-files --others --exclude-standard -- game | grep -E '\.(import|uid)$' > "$GEN_LIST" || true
+    log "$(wc -l < "$GEN_LIST") untracked generated *.import/*.uid files under game/ (list: $GEN_LIST); do not commit them"
+  fi
 fi
+
+# Native smoke: both extensions must register their classes in the engine.
+SMOKE="$CACHE/native_smoke.gd"
+cat > "$SMOKE.tmp.$$" <<'GD'
+extends SceneTree
+func _init() -> void:
+	var missing: Array[String] = []
+	for c in ["VoxelWorld", "VoxelVolume", "TerrainStreamer", "VoxelNav", "MatterSim", "Chronicle", "ChronicleView"]:
+		if not ClassDB.class_exists(c):
+			missing.append(c)
+	if missing.is_empty():
+		print("NATIVE_SMOKE: OK")
+		quit(0)
+	else:
+		print("NATIVE_SMOKE: MISSING ", ", ".join(missing))
+		quit(1)
+GD
+mv -f "$SMOKE.tmp.$$" "$SMOKE"
+set +e
+SMOKE_OUT="$(timeout 300 "$GODOT" --headless --path "$GAME" --script "$SMOKE" 2>&1)"
+rc=$?
+set -e
+if [ $rc -ne 0 ] || ! grep -q "NATIVE_SMOKE: OK" <<< "$SMOKE_OUT"; then
+  echo "$SMOKE_OUT" | tail -20 >&2
+  die "native classes are not registered (exit $rc)"
+fi
+log "native smoke OK (realm_voxel + chronicle classes registered)"
 
 if [ -z "${REALMGDX_NO_READY:-}" ]; then touch "$CACHE/READY"; fi
 echo "$GODOT"
