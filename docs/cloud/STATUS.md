@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 09:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 09:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -444,3 +444,25 @@ INBOX acted on: cloud B takes over integration checks, cold load, the ws6 wire-u
 - **Freed capacity:** a new lane, ws8b on `claude/cloud-ws8b` from `2c4ec10`. Arrows and spells hit barrow occupants,
   occupants are saved, plus the skeleton rising and the spider's web-spit. WS3 starts when WS2 lands. slice-ws9 is
   still running.
+
+### 2026-12-16 09:20 UTC: `claude/cloud-ws6b` handed to cloud B at `2f8b9ee`
+All five items are built. What is left for B's b-ws6b: run the full gates, and finish the points below. The hand-over
+README is `docs/slice/ws6b/README.md`.
+1. **Deed sink:** done. `_bind_spells_ws6b`; the granary is a MatterSim site; one Chronicle burn deed only.
+   `test_valley_spell_granary` 11/11.
+2. **Degrade ladder:** `ValleyMatterLadder` with 4 rungs (full, ease, strain, overload). The sim steps on a worker
+   with double-buffered results. The MatterWatch fire position now tracks the strongest spot.
+   - Main-thread matter per frame over a full house fire: median 0.055 ms, p95 0.685 ms (before: 68.9 / 177.7 ms).
+   - The same schedule gives the same voxel hash on both paths.
+   - **Open:** a 40 ms max spike, likely the MatterWatch `count_box`, and a re-run of `test_valley_matter_perf` after
+     its last edit.
+3. **Double draw:** `ValleySiteDraw` hides the cottage while its site is live (`test_valley_site_draw` 7/7). It
+   falls back to cutting triangles out of the chunk mesh, because ws5b's `CraftCellPatch.hide_site` was not pushed
+   yet. **Merge point with ws5b.**
+4. **Spell HUD:** `ValleySpellHud` per slot, keys taken from the bindings, contrast 7.65:1. `test_valley_spell_hud`
+   13/13.
+5. **`cast_touch`:** H -> Caps Lock (no action added; lints clean). HOW_TO_PLAY, `docs/INPUT.md` and the inn's F1 line
+   are updated.
+- **Also fixed:** heap corruption at exit from reference cycles in `ValleyMatterSite` (pre-existing);
+  `dispose()` breaks them.
+- **Not yet run:** the full core list, and two new wiring checks added to `test_valley_deeds_live`.
