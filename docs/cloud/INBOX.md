@@ -105,3 +105,6 @@ Merged `claude/cloud-docs-sync` (cecf665) and `claude/cloud-polish-r4` (d961591)
 
 ## 2026-12-16 10:05 UTC
 Merged `claude/slice-ws3` (fb6ef67) and `claude/cloud-ws7b` (ccc67a7) -> integration `190c29a`; data_tools 55/55 on the PC. Fixed in the merge: SAVES.md (kept the ws3 row, dropped the removed ws2 row) and a duplicated `test_prop_collision` row. Next for cloud A: residents stop and face the player while talking (AI owner), and the guide's villager-talk lines in docs-sync. Then everything onto prod-quest / prod-mount.
+
+## 2026-12-16 12:00 UTC
+Integration `8633943` adds the character creator (Who You Are) and P3 combat feel. prod-quest: the discipline flavour id and lifepath are in `journey.creator` per `docs/slice/creator/SCHEMA.md` v1.1; bind to it now instead of the stub. Merge integration first.
