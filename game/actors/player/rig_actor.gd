@@ -20,6 +20,11 @@ signal downed(info: Dictionary)          # 0 hp without dying; info.preview = De
 signal noise(kind: StringName, at: Vector3)
 signal executed(cmd: GameCommand)
 signal landed(impact: float, fall_speed: float)
+## Animation timing hooks (docs/prod/combat-anim/README.md "Hooks"): one signal for every beat of an action that
+## feel, VFX and audio hang off. `kind` is one of RigCombatMotion.EVENTS; `info` always carries actor, actor_id,
+## slot, family, stance (the weapon stance), dir, heavy, swing_id, clock and tip (the weapon tip, world), plus the
+## kind's own fields. Emitted only on real ticks (never from the swing sub-steps), in the FSM's own order.
+signal anim_event(kind: StringName, info: Dictionary)
 
 const S := 1.0 / 16.0
 const ACTOR_LAYER := 1 << 1
@@ -145,6 +150,7 @@ var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
 var _landing_absorb_k := 0.0
+var _beat_idle_clock := -1.0     # clock of the last RECOVER -> IDLE (a chained windup starts on the same tick)
 
 
 func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, weapon_family := &"blade", id := 0) -> void:
@@ -181,6 +187,10 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
+	fsm.state_changed.connect(_on_fsm_state)
+	anim.event.connect(_on_anim_beat)
+	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),
+		point = i.get("point", Vector3.ZERO), zone = i.get("zone", &""), target_id = i.get("target_id", 0)}))
 	_build_hurtboxes()
 	set_family(weapon_family)
 	_set_stance(stance, true)
@@ -390,21 +400,23 @@ func dodge(dir: Vector3) -> bool:
 		dodge_cost = float(fsm.tuning_shared.get("dodge_stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
 		if not vitals.can_start(dodge_cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
 			return false
-	if not fsm.dodge():
-		return false
-	vitals.spend(dodge_cost)
 	if dir.length() < 0.1:
 		dir = -global_transform.basis.z
+	var local := global_transform.basis.inverse() * dir
+	var was_dir := anim.dodge_dir
+	anim.dodge_dir = Vector3(local.x, 0.0, local.z).normalized()   # before the FSM's dodge_start beat reads it
+	if not fsm.dodge():
+		anim.dodge_dir = was_dir
+		return false
+	vitals.spend(dodge_cost)
 	# The hop covers 4.2 x 1.6 x 0.42 / 2 = 1.41 m; a table scales it to its roll or step distance.
 	var dodge_speed := 4.2
 	if fsm.tuned_dodge_distance() > 0.0:
 		dodge_speed = fsm.tuned_dodge_distance() / 0.336
 	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * dodge_speed
-	var local := global_transform.basis.inverse() * dir
-	anim.hit = Vector3.ZERO
 	noise.emit(&"dodge", global_position)
-	# Lean into the dodge: reuse the hit-react spring as a body sway the other way.
-	anim.hit_react(-local, 0.5)
+	# The dodge's body (RigCombatMotion): a roll toward the dodge in third person, a sidestep or hop-back in first.
+	anim.begin_dodge(Vector3(local.x, 0.0, local.z))
 	return true
 
 
@@ -767,6 +779,62 @@ func _crouch(want: bool) -> void:
 		crouched = false
 		_capsule.height = HEIGHT
 		_shape.position.y = HEIGHT * 0.5
+
+
+# ---------- animation timing hooks ----------
+
+## Emits one anim_event with the common fields filled in (see the signal). Hosts that resolve a blow outside
+## the rig (the valley's player melee against encounter fighters) call notify_contact() instead.
+func emit_anim_event(kind: StringName, extra := {}) -> void:
+	var info := {actor = self, actor_id = actor_id, slot = slot, family = family,
+		stance = anim.get_effective_weapon_stance() if anim else &"", dir = fsm.dir if fsm else &"",
+		heavy = fsm.heavy if fsm else false, swing_id = fsm.swing_id if fsm else 0, clock = _clock,
+		tip = _segment()[1] if rig != null else global_position}
+	info.merge(extra, true)
+	anim_event.emit(kind, info)
+
+
+## A host resolved this actor's blow itself (valley melee vs encounter fighters): the contact beat.
+func notify_contact(result: StringName, point: Vector3, target_id: Variant = 0) -> void:
+	emit_anim_event(&"contact", {result = result, point = point, target_id = target_id})
+
+
+func _on_fsm_state(from: ActionFSM.State, to: ActionFSM.State) -> void:
+	var S_ := ActionFSM.State
+	var ranged := anim != null and anim.get_effective_weapon_stance() in [&"bow_draw", &"staff_channel"]
+	if to == S_.WINDUP:
+		emit_anim_event(&"windup_start", {chained = from == S_.RECOVER or (from == S_.IDLE and _beat_idle_clock == _clock),
+			windup_s = fsm.windup_sec(), ranged = ranged})
+	elif from == S_.WINDUP and to == S_.ACTIVE:
+		if ranged:
+			emit_anim_event(&"release", {draw = anim.bow_draw_weight, charge = anim.cast_charge, spell = anim.spell_gesture})
+		emit_anim_event(&"strike", {ranged = ranged})
+	elif from == S_.ACTIVE and to == S_.RECOVER:
+		emit_anim_event(&"follow_through", {})
+	elif from == S_.RECOVER and to == S_.IDLE:
+		_beat_idle_clock = _clock
+		emit_anim_event(&"recover_end", {})
+	elif from == S_.WINDUP and to == S_.BLOCK:
+		emit_anim_event(&"feint", {})
+	if to == S_.BLOCK and from != S_.BLOCK:
+		emit_anim_event(&"block_raise", {})
+	elif from == S_.BLOCK and to != S_.BLOCK:
+		emit_anim_event(&"block_lower", {})
+	if to == S_.DODGE:
+		emit_anim_event(&"dodge_start", {local_dir = anim.dodge_dir, kind = anim.dodge_kind()})
+	elif from == S_.DODGE:
+		emit_anim_event(&"dodge_end", {})
+	if to == S_.HITSTUN:
+		emit_anim_event(&"hitstun", {})
+	elif to == S_.STAGGER:
+		emit_anim_event(&"knockdown" if fsm.stagger_len >= RigCombatMotion.KNOCKDOWN_T else &"stagger", {length = fsm.stagger_len})
+	elif to in [S_.DEAD, S_.DOWNED] and not (from in [S_.DEAD, S_.DOWNED]):
+		emit_anim_event(&"death_start", {downed = to == S_.DOWNED, weight = anim.death_weight})
+
+
+## Beats only the animator knows (the coil reached, full draw, full charge, the body hitting the ground).
+func _on_anim_beat(kind: StringName, extra: Dictionary) -> void:
+	emit_anim_event(kind, extra)
 
 
 # ---------- animation ----------
@@ -1169,6 +1237,8 @@ func receive_hit(info: Dictionary) -> StringName:
 			if _block_t <= pw and not info.get("guard_break", false):
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))
 				noise.emit(&"parry", global_position)
+				anim.block_impact(1.2)
+				emit_anim_event(&"block_impact", {result = &"parried", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"parried"
 			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode)
@@ -1177,6 +1247,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))
 				_pending_knock += push * float(info.knock) * 0.8
 				noise.emit(&"guard_break", global_position)
+				emit_anim_event(&"block_impact", {result = &"guard_break", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"guard_break"
 			vitals.spend(float(bc.cost))
@@ -1187,6 +1258,8 @@ func receive_hit(info: Dictionary) -> StringName:
 				fsm.next_windup = 0.6             # Guard: after a block the next windup is x0.6 (counter)
 			_pending_knock += push * float(info.knock) * 0.35
 			_pending_react = [global_transform.basis.inverse() * push, 0.35]
+			anim.block_impact(1.4 if info.heavy else 0.8)
+			emit_anim_event(&"block_impact", {result = &"blocked", point = info.get("point", global_position), heavy = info.heavy})
 			noise.emit(&"block", global_position)
 			hit_taken.emit(info)
 			if vitals.hp <= 0.0:
@@ -1374,8 +1447,12 @@ func die(push := Vector3.ZERO) -> void:
 
 func _topple(push: Vector3) -> void:
 	var local := global_transform.basis.inverse() * push
-	anim.topple_dir = Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1)
-	anim.topple_v = 1.6                         # the falling blow starts the fall
+	# The weight of the blow that felled the body picks the fall (RigCombatMotion: a light blow crumples it at
+	# the knees, a heavy one throws it back off its feet).
+	var w := anim.last_hit_strength
+	if not last_hit.is_empty() and bool(last_hit.get("heavy", false)):
+		w = maxf(w, 1.2)
+	anim.begin_death(Vector3(local.x, 0, local.z).normalized() if local.length() > 0.01 else Vector3(0, 0, -1), w)
 	collision_layer = 0                         # the body no longer blocks; the world still holds it up
 	for hb in _hurt_areas():
 		hb.monitorable = false

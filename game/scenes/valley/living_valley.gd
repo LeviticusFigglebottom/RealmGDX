@@ -2931,6 +2931,7 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
+		player_actor.notify_contact(&"hit", feet + Vector3(0.0, 1.1, 0.0), String(res.get("target_id", "")))   # combat-anim beat
 		var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
 		_hitstop_t = hs
 		if player_actor.fsm != null:
@@ -3099,10 +3100,18 @@ func _set_bow_rig_draw(amount: float) -> void:
 			w.call(&"set_draw_amount", amount)
 
 
+const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
+
+
 func _set_staff_rig_charge(amount: float) -> void:
 	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
 		if w != null and is_instance_valid(w) and w.has_method(&"set_charge_amount"):
 			w.call(&"set_charge_amount", amount)
+	# combat-anim: the body's charge and the selected spell's gesture (Flame thrust, Tide sweep, Storm raise).
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.anim != null:
+		player_actor.anim.cast_charge = amount
+		if amount > 0.0:
+			player_actor.anim.spell_gesture = SPELL_GESTURES.get(_valley_spells().element_of(local_slot), &"flame")
 
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:

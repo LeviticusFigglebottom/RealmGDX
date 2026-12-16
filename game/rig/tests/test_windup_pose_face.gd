@@ -6,7 +6,9 @@ extends SceneTree
 ## From each, points through the forearm and fist meshes are taken; one "crosses the face" when it projects
 ## inside the front of the head (drawn in by a tenth) and lies nearer the lens than the face. Pass: no view sees
 ## it, neither in the held wind-up nor on any frame of the blend into it. The overhead fist must also be up:
-## above the shoulder, and beside the head rather than in front of the face.
+## above the shoulder, and beside the head rather than in front of the face. combat-anim (docs/prod/combat-anim):
+## the heavy family, the staff's gestures and the bow's nock and loose are gated too, with both arms looked at
+## where both hands work (the off hand in the held coil; on its way up it is where the stance put it).
 ## Headless: godot --headless --path game --script res://rig/tests/test_windup_pose_face.gd   (exit = failed checks)
 
 const YAWS_DEG: Array[float] = [-75.0, -60.0, -45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0, 60.0, 75.0]
@@ -19,23 +21,41 @@ var _failed := 0
 
 
 ## The wind-ups a valley bandit plays (valley_combat_encounters._attack_spec: "strike" alternates right and
-## left, "combo_second" is the left backhand, "overhead_chop" the overhead); the hero shares them.
-const CASES: Array = [[&"blade", &"overhead"], [&"blade", &"right"], [&"blade", &"left"]]
+## left, "combo_second" is the left backhand, "overhead_chop" the overhead); the hero shares them. combat-anim
+## added the two-handed family (both fists are looked at: the left hand rides the haft) and the staff's three
+## spell gestures (both hands work), and runs every case through the whole held coil, charge and tremble
+## included, not only to the first still frame. [family, dir, stance, gesture]
+const CASES: Array = [[&"blade", &"overhead"], [&"blade", &"right"], [&"blade", &"left"], [&"blade", &"thrust"],
+	[&"heavy", &"overhead"], [&"heavy", &"right"], [&"heavy", &"left"], [&"heavy", &"thrust"],
+	[&"heavy", &"right", &"staff_channel", &"flame"], [&"heavy", &"right", &"staff_channel", &"tide"],
+	[&"heavy", &"right", &"staff_channel", &"storm"]]
+const HOLD_S := 0.85          # held this long the charge is full (ActionFSM.charge) and the coil at its deepest
 
-## `-- family=<blade|heavy> dir=<overhead|right|left|thrust>` looks at one other wind-up (a survey, not the gate).
+## `-- family=<blade|heavy> dir=<overhead|right|left|thrust> [gesture=<flame|tide|storm>]` looks at one wind-up.
 var _cases: Array = CASES
+var _bow := true
+var _arms := ""               # survey: "r" or "l" looks at one arm only
 
 
 func _initialize() -> void:
 	var fam := &""
 	var dir := &""
+	var gesture := &""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("family="):
 			fam = StringName(arg.substr(7))
 		elif arg.begins_with("dir="):
 			dir = StringName(arg.substr(4))
-	if fam != &"" or dir != &"":
-		_cases = [[fam if fam != &"" else &"blade", dir if dir != &"" else &"overhead"]]
+		elif arg.begins_with("gesture="):
+			gesture = StringName(arg.substr(8))
+		elif arg.begins_with("arms="):
+			_arms = arg.substr(5)
+	if fam != &"" or dir != &"" or gesture != &"":
+		_bow = false
+		var one := [fam if fam != &"" else &"blade", dir if dir != &"" else &"overhead"]
+		if gesture != &"":
+			one = [&"heavy", &"right", &"staff_channel", gesture]
+		_cases = [one]
 	_run.call_deferred()
 
 
@@ -61,46 +81,121 @@ func _run() -> void:
 	var glow := StandardMaterial3D.new()
 	for case: Array in _cases:
 		for kit: Array in [["villager", RigParts.villager()], ["soldier", GearLayers.hero_desc(&"soldier")]]:
-			await _run_case(stage, mat, glow, case[0], case[1], String(kit[0]), kit[1])
+			await _run_case(stage, mat, glow, case, String(kit[0]), kit[1])
+	if _bow:
+		await _run_bow(stage, mat, glow)
 	stage.queue_free()
 	await process_frame
 	print("WINDUP_POSE_FACE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
 
 
-func _run_case(stage: Node3D, mat: Material, glow: Material, family: StringName, dir: StringName, kit_name: String, desc: Dictionary) -> void:
-	var kit := [kit_name + " " + String(family) + " " + String(dir), desc]
-	var a: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, glow, kit[1], &"blade")
+func _run_case(stage: Node3D, mat: Material, glow: Material, case: Array, kit_name: String, desc: Dictionary) -> void:
+	var family: StringName = case[0]
+	var dir: StringName = case[1]
+	var ws: StringName = case[2] if case.size() > 2 else &""
+	var gesture: StringName = case[3] if case.size() > 3 else &""
+	var label := "%s %s %s" % [kit_name, family, dir] if gesture == &"" else "%s staff %s" % [kit_name, gesture]
+	var both := family == &"heavy" or gesture != &""
+	var a: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, glow, desc, &"blade")
 	await _frames(10)
 	a.set_family(family)
+	if ws != &"":
+		a.set_weapon_stance(ws)
+		a.anim.spell_gesture = gesture
+		var staff := WeaponKit.make_archetype("spell_staff")
+		if staff != null:
+			a.rig.hold(&"weapon_r", staff)
+			a.weapon = staff
 	await _frames(3)
 	a.command(&"attack_press", {"dir": dir})   # held: the windup holds at full draw
-	# Through the blend from guard to full draw (the wind-up eases in over ~0.6 s of physics ticks), every
-	# frame is looked at, not only the held pose: the arm must not sweep across the face on its way up.
-	var last := -INF
-	var still := 0
+	# One 60 Hz tick per frame, stepped here, so a slow frame cannot swallow the blend (the old count of moving
+	# frames depended on how many physics ticks a frame happened to run).
+	a.standalone = false
+	# Every frame of the wind-up is looked at, the blend into the coil and then the held coil as the charge
+	# deepens it (and the strain trembles it), until it is full: no arm may sweep or sit across the face.
 	var blend_frames := 0
-	var blend_crossed: Array[String] = []
-	for f in 120:
+	var held_frames := 0
+	var crossed: Array[String] = []
+	var t0 := a._clock
+	for f in 150:
+		a.tick(1.0 / 60.0)
 		await process_frame
-		var wy := (a.rig.bones[&"hand_r"] as Node3D).global_position.y
-		still = still + 1 if absf(wy - last) < 0.001 else 0
-		last = wy
-		if still >= 6:
+		if a.fsm.state != ActionFSM.State.WINDUP:
 			break
-		if still == 0:
+		var c := a.style.clip(a.fsm.clip)
+		var held := a.fsm.clip_t >= float(c.get("windup", 0.0)) - 0.0005
+		if not held:
 			blend_frames += 1
-			var seen := _views_crossing(a)
-			seen.pop_back()
-			if not seen.is_empty():
-				blend_crossed.append("frame %d: %s" % [f, seen[0]])
-	_ok(blend_frames >= 8 and blend_crossed.is_empty(),
-		"%s: through %d frames of the blend to full draw the arm never crosses the face%s" % [String(kit[0]), blend_frames,
-		"" if blend_crossed.is_empty() else " (%d frames: %s)" % [blend_crossed.size(), "; ".join(blend_crossed.slice(0, 4))]])
-	_ok(a.fsm.state == ActionFSM.State.WINDUP, "%s: holding the wind-up at full draw" % String(kit[0]))
-	_check_actor(a, String(kit[0]), dir == &"overhead")
+		else:
+			held_frames += 1
+		# The off hand is looked at in the coil itself: on the way up from the guard it is where the stance holds it
+		# (a two-handed haft at port arms, the staff's raised hand), which is the stance's business, not the swing's.
+		var seen := _views_crossing(a, both and held)
+		seen.pop_back()
+		if not seen.is_empty():
+			crossed.append("frame %d: %s" % [f, seen[0]])
+		if a._clock - t0 >= HOLD_S:
+			break
+	_ok(blend_frames >= 8 and crossed.is_empty(),
+		"%s: through %d frames of the blend to full draw and %d held, no arm crosses the face%s" % [label, blend_frames, held_frames,
+		"" if crossed.is_empty() else " (%d frames: %s)" % [crossed.size(), "; ".join(crossed.slice(0, 4))]])
+	_ok(a.fsm.state == ActionFSM.State.WINDUP and a.fsm.charge() >= 0.99, "%s: holding the wind-up at full charge (%.2f)" % [label, a.fsm.charge()])
+	_check_actor(a, label, dir == &"overhead" and gesture == &"", both)
 	a.queue_free()
 	await _frames(2)
+
+
+## The bow: the nock (string hand back to the quiver; both arms) and the loose (the string hand flung back past
+## the ear) must keep the arms off the face. Full draw itself anchors the string at the chin by design (test_bow_draw_pose).
+func _run_bow(stage: Node3D, mat: Material, glow: Material) -> void:
+	for kit: Array in [["villager", RigParts.villager()], ["soldier", GearLayers.hero_desc(&"soldier")]]:
+		var label := "%s bow" % kit[0]
+		var a: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, glow, kit[1], &"blade")
+		await _frames(10)
+		a.set_family(&"heavy")
+		var bow := WeaponKit.make_archetype("recurve_bow")
+		a.rig.hold(&"weapon_r", bow)
+		a.weapon = bow
+		a.set_weapon_stance(&"bow_draw")
+		await _frames(10)
+		a.command(&"attack_press", {"dir": &"right"})
+		a.standalone = false
+		var nock_frames := 0
+		var loose_frames := 0
+		var crossed: Array[String] = []
+		var t0 := a._clock
+		var loosed := -1.0
+		for f in 120:
+			var el := a._clock - t0
+			if loosed < 0.0:
+				a.anim.bow_draw_weight = clampf((el - 0.2) / 0.5, 0.0, 1.0)
+				if el >= 1.0:
+					a.command(&"attack_release", {})
+			if loosed < 0.0 and a.fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER]:
+				loosed = a._clock
+				a.anim.bow_draw_weight = 0.0
+			a.tick(1.0 / 60.0)
+			await process_frame
+			var nocking := a.anim._bow_nock_w() > 0.05
+			var loosing := loosed >= 0.0 and a._clock - loosed >= 0.06 and a.anim._bow_rel_t >= 0.0
+			if not (nocking or loosing):
+				if loosed >= 0.0 and a._clock - loosed > 0.25 and a.anim._bow_rel_t < 0.0:
+					break
+				continue
+			nock_frames += 1 if nocking else 0
+			loose_frames += 1 if loosing else 0
+			# The nock moves both hands; in the loose the bow arm is still the drawn bow arm, levelled at the mark
+			# with the eye along it (the aim, test_bow_draw_pose), so only the flung string hand is looked at.
+			var seen := _views_crossing(a, nocking)
+			seen.pop_back()
+			if not seen.is_empty():
+				crossed.append("%s frame %d: %s" % ["nock" if nocking else "loose", f, seen[0]])
+		_ok(nock_frames >= 4 and loose_frames >= 8 and crossed.is_empty(),
+			"%s: through %d nock and %d loose frames no arm crosses the face%s" % [label, nock_frames, loose_frames,
+			"" if crossed.is_empty() else " (%d frames: %s)" % [crossed.size(), "; ".join(crossed.slice(0, 4))]])
+		a.queue_free()
+		await _frames(2)
 
 
 ## World-space box of a bone's own meshes (not its children's).
@@ -154,7 +249,7 @@ func _face(head: Node3D, eye_local: Vector3) -> Dictionary:
 	return {}
 
 
-func _check_actor(a: RigActor, kit: String, overhead: bool) -> void:
+func _check_actor(a: RigActor, kit: String, overhead: bool, both := false) -> void:
 	var rig = a.rig
 	var bones: Dictionary = rig.bones
 	var head: Node3D = bones[&"head"]
@@ -176,7 +271,7 @@ func _check_actor(a: RigActor, kit: String, overhead: bool) -> void:
 		_ok(fist.y > shoulder.y + 0.1, "%s: the fist is up, %.2f m over the shoulder" % [kit, fist.y - shoulder.y])
 		_ok(reach < half_depth + 1.0 / 16.0,
 			"%s: the fist is beside the head, not before the face (reach %.3f m, face at %.3f m)" % [kit, reach, half_depth])
-	var crossed := _views_crossing(a)
+	var crossed := _views_crossing(a, both)
 	var views := int(crossed.pop_back())
 	_ok(views >= 12 and crossed.is_empty(), "%s: no view of %d that sees the face sees the forearm or fist across it%s" % [
 		kit, views, "" if crossed.is_empty() else ": " + ", ".join(crossed)])
@@ -212,7 +307,7 @@ func _samples_over_face(cam_pos: Vector3, look_at: Vector3, face: Dictionary, sa
 
 ## The views (of YAWS_DEG x EYES that see the face) from which the forearm or fist lies across it; the
 ## number of such views is the last element.
-func _views_crossing(a: RigActor) -> Array:
+func _views_crossing(a: RigActor, both := false) -> Array:
 	var bones: Dictionary = a.rig.bones
 	var head: Node3D = bones[&"head"]
 	var face := _face(head, a.rig.eye_local)
@@ -220,8 +315,13 @@ func _views_crossing(a: RigActor) -> Array:
 	var fwd := a.global_basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
-	var samples: Array[Vector3] = _bone_points(bones[&"lower_arm_r"] as Node3D)
-	samples.append_array(_bone_points(bones[&"hand_r"] as Node3D))
+	var samples: Array[Vector3] = []
+	if _arms != "l":
+		samples.append_array(_bone_points(bones[&"lower_arm_r"] as Node3D))
+		samples.append_array(_bone_points(bones[&"hand_r"] as Node3D))
+	if (both and _arms == "") or _arms == "l":
+		samples.append_array(_bone_points(bones[&"lower_arm_l"] as Node3D))
+		samples.append_array(_bone_points(bones[&"hand_l"] as Node3D))
 	var out: Array = []
 	var views := 0
 	for eye: float in EYES:

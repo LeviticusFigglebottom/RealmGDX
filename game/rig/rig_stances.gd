@@ -120,6 +120,17 @@ const BOW_DRAWN := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head 
 	l = {fist = Vector3(8.6, 7.2, 4.6), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.985, 0.0, 0.17), out = Vector3(1.0, 0.0, 0.0)},
 	r = {fist = Vector3(-7.2, 7.4, 2.4), fwd = Vector3(-0.25, 0.93, -0.28), up = Vector3(-0.5, 0.0, -0.87)}}
 
+## The nock (bow wind-up, before the draw): the string hand goes back to the quiver at the right hip, the body
+## still in its ready turn (combat-anim; RigAnimator._bow_spec).
+const BOW_NOCK := {hips = Vector3(0, -30, 0), torso = Vector3(0, -26, 0), head = Vector3(0, 50, 0),
+	r = {wrist = Vector3(-6.6, 3.0, -0.8), out = Vector3(-1.0, 0.0, 0.0), pole = Vector3(-0.6, -0.4, 0.6)}}
+
+## The loose: the string hand flies back past the right ear, open; the bow hand punches through and sags; the
+## body stays side-on (the follow-through).
+const BOW_LOOSED := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 66, 0),
+	l = {fist = Vector3(8.4, 6.5, 4.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.985, 0.0, 0.17), out = Vector3(1.0, 0.0, 0.0)},
+	r = {wrist = Vector3(-7.8, 7.6, 1.4), out = Vector3(0.0, 0.0, 1.0), pole = Vector3(-0.8, -0.3, -0.5)}}
+
 ## Swing keys. blade = one hand; the left arm is left out, so it stays where the stance holds it (a shield
 ## stays up through a cut). heavy = two hands: the right is the rear hand and the left follows the haft
 ## (gear_ik); with arms this short a two-handed weapon cannot point across to the fighter's right or
@@ -168,6 +179,41 @@ const ATTACKS := {
 		r = {fist = Vector3(-6.8, 5.2, 5.6), fwd = Vector3(0.08, 0.80, 0.60), up = Vector3(0.0, 0.6, -0.8)}},
 	&"staff_hit": {torso = Vector3(6, 14, 0), head = Vector3(-4, -10, 0),
 		r = {fist = Vector3(-6.8, 5.2, 5.6), fwd = Vector3(0.08, 0.80, 0.60), up = Vector3(0.0, 0.6, -0.8)}},
+	# Spell gestures (combat-anim): the staff's cast per spell, both hands. RigAnimator picks
+	# staff_<spell_gesture>_<wind|mid|end>; the wind-up is held while the charge fills.
+	# Flame: a thrust. Drawn back at the hip with the free palm out to kindle it, then driven at the foe while the
+	# palm pulls back to the chest.
+	&"staff_flame_wind": {torso = Vector3(-2, -18, 0), head = Vector3(0, 14, 0),
+		r = {fist = Vector3(-7.0, 3.0, -0.4), fwd = Vector3(0.05, 0.55, 0.83), up = Vector3(0.0, 0.83, -0.55)},
+		l = {wrist = Vector3(7.0, 2.4, 3.4), out = Vector3(0.2, 0.0, 1.0)}},
+	&"staff_flame_mid": {torso = Vector3(6, 4, 0), head = Vector3(-4, -2, 0),
+		r = {fist = Vector3(-5.8, 4.6, 5.6), fwd = Vector3(0.12, 0.25, 0.96), up = Vector3(0.0, 0.96, -0.25)},
+		l = {wrist = Vector3(6.2, 4.4, 2.8), out = Vector3(1.0, 0.0, 0.2)}},
+	&"staff_flame_end": {torso = Vector3(10, 10, 0), head = Vector3(-6, -8, 0),
+		r = {fist = Vector3(-5.2, 4.8, 6.6), fwd = Vector3(0.15, 0.18, 0.97), up = Vector3(0.0, 0.98, -0.2)},
+		l = {wrist = Vector3(6.4, 3.8, 1.8), out = Vector3(1.0, 0.0, 0.0)}},
+	# Tide: a sweep. Swung out low to the right with the body wound, then carried across at the waist to the left,
+	# the free hand sweeping out with it.
+	&"staff_tide_wind": {torso = Vector3(2, -30, 0), head = Vector3(0, 24, 0),
+		r = {fist = Vector3(-8.4, 2.6, 2.0), fwd = Vector3(-0.5, 0.35, 0.79), up = Vector3(0.0, 0.9, -0.4)},
+		l = {wrist = Vector3(5.0, 3.6, 4.4), out = Vector3(0.0, -1.0, 0.2)}},
+	&"staff_tide_mid": {torso = Vector3(4, 0, 0), head = Vector3(-2, 0, 0),
+		r = {fist = Vector3(-4.5, 3.4, 6.2), fwd = Vector3(0.25, 0.2, 0.95), up = Vector3(0.0, 1.0, -0.2)},
+		l = {wrist = Vector3(6.6, 3.8, 3.2), out = Vector3(1.0, 0.0, 0.2)}},
+	&"staff_tide_end": {torso = Vector3(4, 30, 0), head = Vector3(0, -22, 0),
+		r = {fist = Vector3(-1.0, 3.6, 6.4), fwd = Vector3(0.8, 0.25, 0.55), up = Vector3(-0.2, 0.95, 0.1)},
+		l = {wrist = Vector3(7.6, 4.2, 0.8), out = Vector3(1.0, 0.0, -0.2)}},
+	# Storm: the staff raised. Lifted high beside the head with the free hand up and the chest arched to the sky,
+	# then brought down to point at the foe.
+	&"staff_storm_wind": {torso = Vector3(-12, -8, 0), head = Vector3(-8, 6, 0),
+		r = {fist = Vector3(-8.2, 10.4, -0.4), fwd = Vector3(0.1, 0.75, 0.65), up = Vector3(0.0, -0.65, 0.75)},
+		l = {wrist = Vector3(8.0, 3.0, -0.4), out = Vector3(0.0, -0.3, 1.0)}},
+	&"staff_storm_mid": {torso = Vector3(0, 4, 0),
+		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)},
+		l = {wrist = Vector3(6.8, 6.2, 4.0), out = Vector3(1.0, 0.0, 0.2)}},
+	&"staff_storm_end": {torso = Vector3(16, 8, 0), head = Vector3(-10, -6, 0),
+		r = {fist = Vector3(-5.6, 4.5, 6.2), fwd = Vector3(0.1, 0.2, 0.97), up = Vector3(0.0, 0.97, -0.2)},
+		l = {wrist = Vector3(6.6, 4.0, 2.4), out = Vector3(1.0, 0.0, 0.0)}},
 
 	&"heavy_right_wind": {hips = Vector3(0, -24, 0), torso = Vector3(0, -52, 0), head = Vector3(0, 44, 0),
 		r = {fist = Vector3(-0.6, 3.4, 4.9), fwd = Vector3(0.05, 0.90, 0.43), up = Vector3(-0.7, 0.0, -0.7)}},
@@ -175,14 +221,21 @@ const ATTACKS := {
 		r = {fist = Vector3(-1.8, 3.6, 5.2), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.86, -0.25, 0.45), up = Vector3(-0.3, 0.0, -0.95)}},
-	&"heavy_left_wind": {torso = Vector3(4, 40, 0), head = Vector3(0, -30, 0),
-		r = {fist = Vector3(-3.2, 4.4, 5.4), fwd = Vector3(0.80, 0.60, 0.05), up = Vector3(0.0, 0.0, -1.0)}},
+	# The backhand is cocked over the LEFT shoulder, the hands low before the belly and the haft back past the
+	# shoulder (combat-anim: the old key held both fists up before the face, polish README).
+	&"heavy_left_wind": {torso = Vector3(4, 44, 0), head = Vector3(0, -34, 0),
+		r = {fist = Vector3(0.6, 3.0, 5.4), fwd = Vector3(0.85, 0.50, -0.15), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_mid": {torso = Vector3(10, 0, 0), head = Vector3(-8, 0, 0),
 		r = {fist = Vector3(-3.0, 4.2, 5.4), fwd = Vector3(0.90, 0.15, 0.40), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_end": {hips = Vector3(0, -12, 0), torso = Vector3(8, -40, 0), head = Vector3(-6, 36, 0),
 		r = {fist = Vector3(-2.8, 3.4, 5.4), fwd = Vector3(0.88, -0.20, 0.43), up = Vector3(-0.3, 0.0, -0.95)}},
-	&"heavy_overhead_wind": {hips = Vector3(0, -6, 0), torso = Vector3(-10, -30, 0), head = Vector3(8, 30, 0),
-		r = {fist = Vector3(-0.6, 3.6, 5.0), fwd = Vector3(0.22, 0.90, 0.38), up = Vector3(-0.7, 0.0, -0.7)}},
+	# A two-handed overhead is hoisted over the right shoulder in the rear hand, the axe behind the head, the off
+	# hand off the haft and out for balance (free_l: no gear IK); it takes the haft again as the blow comes down.
+	# With arms this short no two-handed grip can be raised clear of the face (combat-anim; the old key held the
+	# fists before the chin and crossed the face from the left three-quarter).
+	&"heavy_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
+		r = {fist = Vector3(-8.0, 10.2, 1.0), fwd = Vector3(-0.3, 0.6, -0.74), up = Vector3(-0.23, -0.8, -0.56)},
+		l = {wrist = Vector3(7.6, 0.8, 0.6), out = Vector3(1.0, 0.0, 0.3)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-1.8, 4.6, 5.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.5, 0.0, -0.87)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.5, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(18, -34, 0), head = Vector3(-12, 34, 0),
@@ -223,6 +276,10 @@ static func stance_spec(stance: StringName, kind: StringName) -> Dictionary:
 		var st: Dictionary = STANCES.get(stance, {})
 		if kind == &"drawn":
 			_cache[key] = RigPoseKit.canon(BOW_DRAWN)
+		elif kind == &"nock":
+			_cache[key] = RigPoseKit.canon(BOW_NOCK)
+		elif kind == &"loosed":
+			_cache[key] = RigPoseKit.canon(BOW_LOOSED)
 		else:
 			_cache[key] = RigPoseKit.canon(st[kind]) if st.has(kind) else {}
 	return _cache[key]
