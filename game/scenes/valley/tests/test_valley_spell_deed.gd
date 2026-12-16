@@ -55,6 +55,12 @@ func _initialize() -> void:
 			"the Arson's agent is player slot 0's actor (agent %d, slot %d, person %d)" % [d.agent, d.player_slot, d.person])
 		_ok(int(d.cause.player_slot) == 0 and String(d.cause.act) == "spell.ember_dart" and int(d.cause.blame_slot) == cast_slot and cast_slot > 0,
 			"the deed's cause is the cast: %s (cast blame slot %d)" % [d.cause, cast_slot])
+		var sunk := []
+		r.caster.deed_sink = func(x: Dictionary) -> void: sunk.append(x)
+		var door_w: Vector3 = r.door_world()
+		_ok(int(d.slot) == 0 and int(d.kind) == MatterDeeds.Kind.ARSON and String(d.kind_name) == "Arson" and d.place is Vector3
+			and (d.place as Vector3).distance_to(door_w) < 4.0 and d.has("magnitude") and d.has("subkind"),
+			"the record has the fields ValleyDeedsPresenter.on_matter_deed reads (slot %d, kind_name %s, world place %s near the door %s)" % [d.slot, d.kind_name, d.place, door_w])
 		var ch: Dictionary = d.chronicle
 		_ok(bool(ch.get("ok", false)) and String(ch.get("action", "")) == "DEED_BURN_BUILDING",
 			"the Chronicle accepted DEED_BURN_BUILDING through QuestDirector.submit_deed_for_slot %s" % [ch])

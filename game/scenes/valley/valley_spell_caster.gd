@@ -70,6 +70,7 @@ var will := {}                      # actor -> Will pool, shared by every site's
 var deed_log: Array[Dictionary] = []
 var chronicle_log: Array[Dictionary] = []
 var deed_submit: Callable           # (player_slot, action, params) -> Dictionary
+var deed_sink: Callable             # (deed record) -> Variant: every record, e.g. ValleyDeedsPresenter.on_matter_deed
 var settlement_id := 0
 var plan_sites: Array = []          # the valley site plan's structures (live): {id, kind, type, pos, y, rot, seed}
 var ground_fn: Callable             # (x, z) -> ground height (live)
@@ -529,6 +530,12 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 	var rec := d.duplicate()
 	var agent := int(d.agent)
 	var ps := _slot_of_actor(agent)
+	# ValleyDeedsPresenter.on_matter_deed (ws5) reads slot (the acting player's slot), agent, kind_name, place (world
+	# metres), magnitude and subkind. MatterDeeds' own `slot` is the Bubble's owner and `place` is site-local.
+	rec["bubble_slot"] = int(d.get("slot", 0))
+	rec["slot"] = ps
+	rec["place_local"] = d.place
+	rec["place"] = site.to_world(d.place as Vector3)
 	rec["site"] = site.site_id
 	rec["player_slot"] = ps
 	rec["person"] = int(players[ps].person) if ps >= 0 else 0
@@ -540,6 +547,8 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 		_reported[key] = true
 		rec["chronicle"] = _submit_burn(ps, site, rec)
 	deed_log.append(rec)
+	if deed_sink.is_valid():
+		deed_sink.call(rec)
 	deed_recorded.emit(rec)
 
 
