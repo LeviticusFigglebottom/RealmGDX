@@ -17,6 +17,8 @@ var gate: AmbientBarkGate = null
 var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
+## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
+var rigs: CrowdRigFactory = null
 
 var valley: Node = null
 var world: Node3D = null
@@ -27,6 +29,12 @@ var local_slot := 0
 var script_ticks := 0
 var _torn_down := false
 var _in_combat_last := false
+var _sound_bound := false
+## Frame cost of tick() by part (route_perf.gd and the AI tests read it): per-part usec of the last tick, the worst
+## tick seen since perf_reset(), and the slowest ticks with what each part did.
+const PERF_NOTE_MS := 6.0
+var last_parts := {}
+var _perf := {}
 
 
 func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
@@ -61,7 +69,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	table = ResidentScheduleTable.new(world_seed, true)
 
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
+	if visuals:
+		rigs = CrowdRigFactory.new(bool(opts.get("threaded_rigs", true)), StringName(culture))
 	var common := {
+		"rigs": rigs,
 		"world_seed": world_seed, "visuals": visuals, "culture": culture,
 		"npc_mat": world.get(&"_npc_mat") if world != null else null,
 		"npc_glow": world.get(&"_npc_glow") if world != null else null,
@@ -83,7 +94,37 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wildlife.name = "WildlifeHerds"
 		add_child(wildlife)
 		wildlife.setup(world, common)
+		if combat != null and combat.has_signal(&"projectile_landed"):
+			combat.connect(&"projectile_landed", wildlife.notify_arrow_impact)
 	_sync_duelist()
+	_bind_sound_clock(true)
+
+
+## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
+## sky, instead of the weather sim's snapshot hour (round three, item 5).
+func _bind_sound_clock(on: bool) -> void:
+	var ac := _acoustics()
+	if ac == null:
+		return
+	if on:
+		ac.set(&"hour_source", _sound_hour)
+		_sound_bound = true
+	elif (ac.get(&"hour_source") as Callable) == Callable(_sound_hour):
+		ac.set(&"hour_source", Callable())
+
+
+func _acoustics() -> Object:
+	if valley == null or not is_instance_valid(valley):
+		return null
+	var hud: Variant = valley.get(&"hud_orchestrator")
+	if not (hud is Object and is_instance_valid(hud)):
+		return null
+	var ac: Variant = (hud as Object).get(&"acoustics_director")
+	return ac as Object if ac is Object and is_instance_valid(ac) and &"hour_source" in (ac as Object) else null
+
+
+func _sound_hour() -> float:
+	return clock.hour_f() if clock != null else -1.0
 
 
 func _add_furniture_obstacles() -> void:
@@ -138,8 +179,13 @@ func teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	_bind_sound_clock(false)
 	if gate != null:
 		gate.unbind()
+	if wildlife != null and combat != null and is_instance_valid(combat) and combat.is_connected(&"projectile_landed", wildlife.notify_arrow_impact):
+		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
+	if rigs != null:
+		rigs.close()
 	for n: Node in [residents, traffic, wildlife]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
@@ -153,6 +199,7 @@ func teardown() -> void:
 	nav = null
 	table = null
 	gate = null
+	rigs = null
 	clock = null
 	valley = null
 	world = null
@@ -178,7 +225,16 @@ func _players() -> Array:
 func tick(dt: float, in_dungeon: bool = false) -> void:
 	if _torn_down or clock == null:
 		return
+	if _perf.is_empty():
+		perf_reset()
+	var t0 := Time.get_ticks_usec()
+	var tp := t0
+	var parts := {}
 	script_ticks += 1
+	if not _sound_bound and script_ticks % 30 == 1:
+		_bind_sound_clock(true)        # the HUD builds its soundscape lazily
+	if rigs != null:
+		rigs.begin_frame()
 	clock.advance(dt)
 	gate.tick(dt)
 	if in_dungeon:
@@ -203,15 +259,19 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)
+	tp = _part(parts, "traffic", tp)
 	if wildlife != null:
 		var fighting := combat != null and is_instance_valid(combat) and combat.has_method(&"is_player_in_combat") \
 			and bool(combat.call(&"is_player_in_combat"))
 		if fighting and not _in_combat_last and not pts.is_empty():
 			wildlife.notify_combat(pts[0] as Vector3)
 		_in_combat_last = fighting
+		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.tick(dt, threats)
+	tp = _part(parts, "wildlife", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
 	var listener := _listener()
 	if not listener.is_empty():
@@ -219,6 +279,53 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			residents.tick_barks(dt, listener["pos"] as Vector3, listener["fwd"] as Vector3)
 		if traffic != null:
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
+	tp = _part(parts, "barks", tp)
+	_perf_record(parts, tp - t0)
+
+
+func _part(parts: Dictionary, k: String, since: int) -> int:
+	var now := Time.get_ticks_usec()
+	parts[k] = now - since
+	return now
+
+
+## Forget the worst frames so far (route_perf.gd calls it at the start of each path).
+func perf_reset() -> void:
+	_perf = {"ticks": 0, "max_ms": 0.0, "max_at": 0, "max_parts": {}, "over_8ms": 0, "over_16ms": 0, "over_33ms": 0, "slow": []}
+
+
+## {ticks, max_ms, max_parts {part: ms}, over_8ms, over_16ms, over_33ms, slow: ["<ms> at tick <n>: part ms ..."]}.
+func perf_summary() -> Dictionary:
+	return _perf.duplicate(true)
+
+
+func _perf_record(parts: Dictionary, total_us: int) -> void:
+	last_parts = parts
+	var ms := float(total_us) / 1000.0
+	_perf["ticks"] = int(_perf["ticks"]) + 1
+	if ms > 8.0:
+		_perf["over_8ms"] = int(_perf["over_8ms"]) + 1
+	if ms > 16.0:
+		_perf["over_16ms"] = int(_perf["over_16ms"]) + 1
+	if ms > 33.0:
+		_perf["over_33ms"] = int(_perf["over_33ms"]) + 1
+	if ms > float(_perf["max_ms"]):
+		_perf["max_ms"] = snappedf(ms, 0.01)
+		_perf["max_at"] = int(_perf["ticks"])
+		var mp := {}
+		for k: String in parts.keys():
+			mp[k] = snappedf(float(parts[k]) / 1000.0, 0.01)
+		_perf["max_parts"] = mp
+	if ms >= PERF_NOTE_MS and (_perf["slow"] as Array).size() < 24:
+		var bits: Array[String] = []
+		for k: String in parts.keys():
+			bits.append("%s %.1f" % [k, float(parts[k]) / 1000.0])
+		var what := ""
+		if residents != null:
+			what += " residents{%s}" % residents.frame_note()
+		if traffic != null:
+			what += " traffic{%s}" % traffic.frame_note()
+		(_perf["slow"] as Array).append("%.1f ms at tick %d: %s;%s" % [ms, int(_perf["ticks"]), ", ".join(bits), what])
 
 
 func _listener() -> Dictionary:
