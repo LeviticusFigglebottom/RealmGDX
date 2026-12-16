@@ -2,7 +2,7 @@ extends SceneTree
 ## Step 4c Verification Suite: InputBinder + InputMap + ClientPrefsStore live wiring (JOB-031, JOB-032).
 ##
 ## Covers:
-##   1. Live InputMap 122-action registration, custom key rebinding moving RigActor without raw KEY_*,
+##   1. Live InputMap 124-action registration, custom key rebinding moving RigActor without raw KEY_*,
 ##      camera zoom actions, and zero raw-key call sites across all wired production scripts.
 ##   2. Per-slot Hold-vs-Toggle isolation: slot 0 (hold) vs slot 1 (toggle) for sprint & crouch simultaneously.
 ##   3. Live ClientPrefsStore propagation: FOV (fp + tp offset), mouse sensitivity scaling, invert_y (mouse +
@@ -90,7 +90,7 @@ func _run() -> void:
 # ------------------------------------------------------------------ 1. InputMap dispatch & live rebinding
 
 func _test_inputmap_and_rebinding() -> void:
-	print("== 1. InputMap 122-action registration, custom key rebinding & camera zoom actions")
+	print("== 1. InputMap 124-action registration, custom key rebinding & camera zoom actions")
 	var arena := RigArena.new()
 	root.add_child(arena)
 	var host := ActorHost.new()

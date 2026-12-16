@@ -57,55 +57,108 @@ Settings > Controls, and a gamepad works too.
       from one of the ready faces or Randomise), the road that brought you
       here in four choices, and how you fight: blade, bow, staff, or blade
       and spell. Each says what it gives you. Name yourself on the last page.
-    Begin Journey: the realm is written, and you are written into it.
+    Begin Journey: the realm is written, and you are written into it. You
+      begin in the settlement you chose, and somebody there already knows
+      your face. At the Sunken Flagon you will learn who, and why.
 
   ARRIVAL
-    You arrive at the crossroads of Belorgard, in the Living Valley, as
-    evening falls. Take a moment. Listen to the square. Then walk.
+    You arrive in the Living Valley as evening falls, two days before a
+    holiday, at the crossroads of the village you chose. Take a moment.
+    Listen to the square. Then walk.
 
 --------------------------------------------------------------------------------
 3. THE LIVING VALLEY: WHAT THERE IS TO DO
 --------------------------------------------------------------------------------
 
-  BELORGARD
+  THE VILLAGE
     The village keeps its own hours: smiths at the forge, keepers at their
-    stalls, folk walking home at dusk. Watch long enough and you will learn
-    who goes where, and when.
+    stalls, the watch on its rounds, folk walking home at dusk. Watch long
+    enough and you will learn who goes where, and when.
 
     - The smithy yard: press E near it to take a day's work at the forge
-      for a few coppers.
+      for a few coppers. At the anvil itself, E opens the farrier's trade.
     - The training yard: Ser Aldric of Belorgard will spar with you (E).
       He fights fair and yields before he falls. The weapon rack by the
       smithy (E) arms you from its blades, axes, hammers, spears, bows and
       staves; your four weapon slots hold what you carry.
-    - The Sunken Flagon: press E at the tavern door to step inside. Its
-      regulars have names, habits and long memories. Talk to them (E); some
-      will remember you tomorrow. When the night is old, rest (N).
+    - The market: at a working stall (E) the keeper sells grain by the
+      measure. A quick hand can lift something while the keeper looks away.
+    - The notice board on the square (E): take on a notice and it goes into
+      your Journal (J) and onto your Map (M), with the time it has left.
+      Some will not wait for you. When a matter is settled, by your hand or
+      another's, a proclamation is nailed to the board.
+    - The tithe granary (E): give it grain bought at a stall, or set its
+      thatch alight. Either way, the valley will remember.
+    - The Sunken Flagon: press E at the tavern door, or simply walk in, to
+      step inside. Its regulars have names, habits and long memories.
+      Talk to them (E); some will remember you tomorrow. When the night is
+      old, rest (N). To leave, turn back to the door you came in by and
+      press E; the evening outside has gone on without you. From the
+      forecourt, E rents a room for the night instead.
+
+  AROUND THE VALLEY
+    Those who keep the valley's crafts leave their work where you can find
+    it. Press E beside any of these:
+    - the cauldron at a roadside campfire, where travellers warm themselves
+      and see to their blades;
+    - the drill ring and its tilting pell beside the training yard, where a
+      master-at-arms drills guard and parry;
+    - the guild's practice strongbox behind the granary, with its lock and
+      its tripwire;
+    - the retinue's banner and map table beside the Sunken Flagon;
+    - the standing stone at the wayside shrine, and the old quarry face;
+    - on the Deepwood trail, the hunter's spoor post; in a glade beyond it,
+      the herbalist's beds; on the stags' grazing ground, a hunter's blind;
+    - on the east highroad, the road watch's checkpoint; by the west road,
+      a minstrel's stool and open lute case.
 
   THE ROADS AND THE WILD
     - The highroad runs east from the crossroads past the wayside shrine, and
       west over the stone bridge to the watermill.
+    - Waystones stand by the roads out of Belorgard: old standing stones,
+      each with a mark cut in its face. Press E at one to read its record;
+      what it tells you goes into your Codex.
     - The Deepwood trail climbs into the old forest, toward the ruined
       watchtower on its crag.
     - Wolves hunt the Deepwood. Stags graze along the woodland edge.
     - Bandits hold the watchtower crag. They fight back, and their archers
-      shoot. What they drop, you may take (E).
+      shoot. What they drop, you may take (E). Bring down their captain and
+      the watch will want to hear of it.
+    - Carts and caravans roll along the roads. Press E beside one to hail
+      the carters for their news and the price of things where they are
+      bound, to trade for salt, to walk beside them for a stretch of road
+      (they pay for the company), or to fall on the cart and take what it
+      carries. The guards fight back, a plundered cart is left stripped by
+      the verge, and the road puts a price on your head.
 
   HOLLOWBONE BARROW
     The barrow's mouth lies outside the village. Press E at its portal to go
     down, and E again to climb back out. Things live down there in the dark.
     Go armed.
+    - The restless dead hold the crypt. Old bones break best under a mace
+      or a hammer. Cut one down with a blade and it will not stay down:
+      smash the bones or burn them before they knit together and rise.
+    - A great spider keeps a web hollow. It waits overhead and drops on
+      whoever passes beneath, and it spits silk from across the room. Its
+      silk holds you fast, and its bite goes deeper while you struggle.
+    - Goblins camp on straw bedding and are free with their torches. Do not
+      stand in the straw when one is lit. A Flame of your own works on
+      straw and silk as well as theirs does.
+    - Every lair keeps a hoard for whoever clears it. Arrows and spells
+      find them as surely as steel.
 
   A VALLEY THAT REMEMBERS
     - Time passes while you play. Days turn, the weather changes, and prices
-      and rumours move with them.
+      and rumours move with them. News that reaches the village comes to
+      you as a notice.
     - What you do becomes a deed. If someone sees you kill, steal or set a
-      fire, word spreads: to the watch, to the market, and into what people
-      say to you the next day. Kindness travels too.
-    - Look for work on notice boards and from people who need help. A quest
-      you accept goes in your Journal (J). Some will not wait for you.
+      fire, they cry out, and word spreads through the village and the
+      market. One of the watch takes up your warrant and comes to find you:
+      pay the fine, go quietly to the cells, or resist. Kindness travels
+      too.
     - The Chronicle (L) shows what the valley remembers. The Chronicle book
-      tells its longer story; its key is listed in Settings > Controls.
+      (F11) tells its longer story, and Your Worldline (F8) traces what
+      followed from your deeds, and why.
 
   MAGIC
     Spells need a staff in hand. With a staff, G casts a bolt and H a touch
@@ -113,9 +166,17 @@ Settings > Controls, and a gamepad works too.
     wood and thatch, water puts it out, and a storm finds whatever is wet.
     The valley knows who started a fire.
 
+    The touch spell answers only in the Sunken Flagon for now: there, H
+    casts it, and no staff is needed. In the valley, choose your substance
+    with 5, 6 or 7 and cast it with G.
+
   TRADE, GEAR AND CRAFT
-    Your Inventory (I), the Market (;) and Crafting (') hold your own goods
-    and coin. Buy and sell at the prices the valley sets that day.
+    You set out with an arming sword in your satchel. Your Inventory (I),
+    the Market (;) and Crafting (') hold your own goods and coin. Buy and
+    sell at the prices the valley sets that day. What you take from fallen
+    outlaws and from the barrow's hoards goes into your pack, and your
+    skill with each weapon grows as you use it. Character (K), Companions
+    (P), Council (O) and Standing (U) show your journey as it stands.
 
   OTHER PLACES: THE WAYPOST (F7)
     Press F7 to open the waypost and take the road to another place. Open it
@@ -164,16 +225,21 @@ Settings > Controls, and a gamepad works too.
     5 6 7               Flame, Tide, Storm
     Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
 
+    In the valley the touch spell does not answer yet; H casts it in the
+    Sunken Flagon.
+
   THE WORLD
     E                   Use, talk, open, take
     T                   Take what is not yours
-    N                   Rest and let time pass
+    N                   Rest and let time pass (in the Sunken Flagon;
+                        in the valley, rent a room at its door)
 
   BOOKS AND MAPS
     J  Journal          I  Inventory        M  Map
     ;  Market           '  Crafting         L  Chronicle
     K  Character        P  Companions       O  Council
     U  Standing
+    F11 Chronicle book  F8  Your Worldline   (in the valley)
     [  ]  or  Q  E      Previous or next page while a book is open
     Esc                 Close the open book or window
 
@@ -196,9 +262,14 @@ Settings > Controls, and a gamepad works too.
 
   - Save Journey (in the pause menu) or F5 records your journey at any time.
   - The game also saves on its own at milestones, such as when you go down
-    into the barrow.
+    into the barrow or rest the night at the Sunken Flagon.
   - Continue on the title screen picks up your latest save; Load Journey
     lists them all, newest first.
+  - A save keeps where you stood and which way you faced, the weapons in
+    your slots, your pack and purse, your quests, and what the village
+    remembers of you: its gossip, the watch's warrants, the notice board.
+  - The barrow remembers too: the dead you put down, the wounds you dealt
+    and the hoards you took are all still so when you load.
 
   Your saves and settings live in:
     Saves:     %APPDATA%\Godot\app_userdata\Realm\saves\   (.rlmsav files)

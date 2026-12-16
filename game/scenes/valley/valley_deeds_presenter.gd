@@ -213,11 +213,28 @@ func open_arrest() -> Dictionary:
 	var choices: Array = []
 	for m: Dictionary in r.menu:
 		if String(m.id).begins_with("arrest:"):
-			choices.append({"id": String(m.id), "text": String(m.label), "enabled": true})
+			choices.append(_arrest_row(String(m.id), String(m.label), r))
 	_card_kind = "arrest"
 	_ensure_card()
 	return _card.present({"title": String(r.guard.guard_name), "subtitle": "The watch of Belorgard",
-		"body": "\n".join(r.lines), "choices": choices, "show_hints": false, "realm_material": "forge_iron"})
+		"body": "\n".join(r.lines), "facts": [{"k": "Your purse", "v": "%d %s" % [int(r.get("purse", 0)), ValleyDeeds.COIN_WORD]}],
+		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+
+
+## One choice of the arrest card. "Pay the fine" is offered only when the one purse holds the fine (WS5c).
+static func _arrest_row(id: String, label: String, r: Dictionary) -> Dictionary:
+	var fine := int(r.get("fine", 0))
+	var purse := int(r.get("purse", 0))
+	match id:
+		"arrest:pay":
+			if bool(r.get("affordable", true)):
+				return {"id": id, "text": label, "enabled": true, "hint": "The watch takes %d %s from your purse, and the matter is closed." % [fine, ValleyDeeds.COIN_WORD]}
+			return {"id": id, "text": label, "enabled": false,
+				"hint": "Your purse holds %d %s, %d short of the fine. The watch does not take promises." % [purse, ValleyDeeds.COIN_WORD, fine - purse]}
+		"arrest:jail":
+			return {"id": id, "text": label, "enabled": true, "hint": "A night in the cells, and the crime is answered."}
+		_:
+			return {"id": id, "text": label, "enabled": true, "hint": "Steel against the watch. Belorgard will not forget it."}
 
 
 func _on_choice(id: String) -> void:
@@ -242,14 +259,32 @@ func _on_choice(id: String) -> void:
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
 			elif id == "buy_grain":
-				s.surfaces.submit(player_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
-				s.surfaces.flush()
-				_toast("You buy a measure of grain for %d coppers." % s.surfaces.buy_price(&"grain"))
+				_toast(buy_grain())
 		"arrest":
 			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
 			close_card()
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
+			if bool(r.get("paid", false)):
+				_toast("You count %d %s into the guard's hand. Your purse holds %d." % [int(r.fine), ValleyDeeds.COIN_WORD, int(r.purse)])
+
+
+## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
+## brought in step. Returns what the player is told.
+func buy_grain() -> String:
+	var s := _session()
+	var price: int = s.surfaces.buy_price(&"grain")
+	var c0: int = s.surfaces.coin_of(player_slot)
+	if c0 < price:
+		return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
+	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
+	s.surfaces.flush()
+	if s.get(&"purse") != null:
+		s.purse.reconcile(player_slot)
+	_deeds().reconcile_purse(player_slot)
+	if s.surfaces.coin_of(player_slot) == c0:
+		return "The stall has no grain to spare today."
+	return "You buy a measure of grain for %d coppers." % (c0 - s.surfaces.coin_of(player_slot))
 
 
 func _done(rec: Dictionary) -> void:

@@ -35,6 +35,8 @@ const NOTICE_BOARD_POS := Vector3(6.5, 0.0, -22.5)
 ## How far back the people catch up when the Chronicle jumped far ahead (a long travel): older days are skipped.
 const MAX_CATCHUP_DAYS := 10
 const THEFT_COIN := 4
+## What the valley's people call the player's coin: their ledger counts the one purse's copper pennies (WS5c).
+const COIN_WORD := "coppers"
 
 ## The ValleySession, held weakly (the session owns this object; a strong ref back would be a leaked cycle).
 var session: Object:
@@ -50,6 +52,8 @@ var slots: Dictionary = {}              # player_slot -> Person id in `store`
 var log: Array = []                     # every deed recorded here (tests, captions, the journal)
 var store_seed := 0
 var _granary_cache: Dictionary = {}     # damage state -> result
+var _purse_base: Dictionary = {}        # player_slot -> the purse (cp) last written into the player's Person wealth
+var _purse_store := 0                   # instance id of the store `_purse_base` belongs to (a load or a rebuild resets it)
 
 
 func _init(p_session: Object = null) -> void:
@@ -69,6 +73,7 @@ func ensure() -> Object:
 	store_seed = int(session.get(&"world_seed")) if session != null else 1
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick())
 	dialogue = Svc.new(store)
+	dialogue.coin_word = COIN_WORD
 	barks = Barks.new(store)
 	return store
 
@@ -82,6 +87,7 @@ func join_slot(slot: int, display_name: String = "", look_phrase: String = "") -
 	var pid: int = store.player_join(slot, nm, {"location": store.venue, "look_phrase": look_phrase if look_phrase != "" else "a dusty traveller"})
 	store.advance_ticks(0)
 	slots[slot] = pid
+	reconcile_purse(slot)
 	return pid
 
 
@@ -113,6 +119,8 @@ func sync() -> void:
 		store.advance_ticks(0)
 		store.set_tick(floor_tick)
 	store.advance_to(target)
+	for sl: int in slots:
+		reconcile_purse(sl)
 
 
 ## Advances the Chronicle `days` days and syncs every surface (prices, quests, map, the people). The headless stand-in
@@ -178,6 +186,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	ensure()
 	sync()
 	var agent := join_slot(slot)
+	reconcile_purse(slot)
 	var victim := int(opts.get("victim", 0))
 	if String(opts.get("victim_key", "")) != "":
 		victim = int(store.person_by_key(StringName(String(opts["victim_key"]))))
@@ -196,6 +205,7 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		2 if not wit.is_empty() else 1, payload, slot, String(opts.get("subkind", "")), log.size() + 1)
 	store.submit_deed(d)
 	store.advance_ticks(0)                      # applied now, on the Chronicle's minute
+	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
 	var ev_id := _last_deed_event(agent, E.deed_kind(kind))
 	barks.on_deed(d)
 	var told := String(opts.get("report_to", ""))
@@ -264,7 +274,8 @@ func steal_from_stall(slot: int, pos: Vector3, observers: Array, los: Callable =
 		return {"ok": false, "error": "nothing worth lifting"}
 	var rec := record(slot, &"Theft", {"victim": keeper, "pos": pos, "observers": observers, "los": los,
 		"magnitude": 0.6, "coin": take, "subkind": "stall", "place_key": "market"})
-	_pack_adjust(slot, take, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
+	# The Theft deed moved the coin in Belorgard's ledger (keeper -> player); record() carried it into the purse.
+	_pack_adjust(slot, 0, 0, "Lifted from a stall", "You took %d coppers' worth from %s's stall." % [take, store.first_name(keeper)])
 	rec["coin"] = take
 	caption.emit("You lift %d coppers' worth from %s's stall." % [take, store.first_name(keeper)], "deed")
 	return rec
@@ -398,16 +409,72 @@ func arrest_goal(slot: int) -> Dictionary:
 
 
 ## The arrest conversation: "open" (the guard's challenge and menu), then "pay" | "jail" | "resist".
+## The fine is paid from the one purse (ValleySurfaces, ws7): the player's Person wealth is set to the purse first, so
+## the guard asks only what the purse can pay, and the coin the people's ledger hands to the watch is taken from the
+## purse (and every mirror of it) after. Also returns {fine, purse, affordable, paid}.
 func arrest_choice(slot: int, choice: String) -> Dictionary:
 	var g := arrest_goal(slot)
 	if g.is_empty():
 		return {"ok": false, "error": "nobody is after you"}
 	var pid := person_of(slot)
+	var before := reconcile_purse(slot)
+	var fine: int = dialogue.arrest_fine(int(g.cause))
 	var r: Dictionary = dialogue.choose(pid, int(g.guard), "open" if choice == "open" else "arrest:" + choice)
 	store.advance_ticks(0)
+	var after := reconcile_purse(slot)
+	var paid := choice == "pay" and String(r.get("outcome", "")) == "fined"
+	if paid:
+		_pack_adjust(slot, 0, 0, "Paid the watch's fine", "You paid %d %s to %s of the watch, and the matter is closed." % [fine, COIN_WORD, String(g.guard_name)])
+	var have := after if after >= 0 else int(store.persons[pid].wealth) / E.FX_ONE
 	return {"ok": true, "guard": g, "lines": (r.get("lines", []) as Array).map(func(l): return String(l.text)),
 		"menu": (r.get("menu", []) as Array).map(func(m): return {"id": String(m.id), "label": String(m.get("label", m.id))}),
-		"outcome": String(r.get("outcome", ""))}
+		"outcome": String(r.get("outcome", "")), "fine": fine, "purse_before": before, "purse": have,
+		"affordable": have >= fine, "paid": paid}
+
+
+# ------------------------------------------------------------------ the one purse (WS5c)
+
+## The slot's purse in copper (ValleySurfaces, the valley's one purse), or -1 without a session.
+func purse_coin(slot: int) -> int:
+	var s := session
+	if s == null or s.get(&"surfaces") == null or not s.surfaces.has_player(slot):
+		return -1
+	return int(s.surfaces.coin_of(slot))
+
+
+## Makes the player's Person wealth the purse again without carrying anything: for writes to it that are not money
+## changing hands (WS2's OPENING seeds it with the background's coin, which in the valley is the purse).
+func adopt_purse(slot: int) -> int:
+	_purse_base.erase(slot)
+	return reconcile_purse(slot)
+
+
+## Keeps the player's Person wealth in Belorgard's store in step with the one purse. Coin the people's ledger moved
+## since the last call (a theft, a gift, a bribe, a fine handed to the watch) is carried into the purse once, as a
+## delta; then the Person's wealth is set to the purse again. Returns the purse (cp), or -1 without one.
+func reconcile_purse(slot: int) -> int:
+	if store == null or not slots.has(slot):
+		return -1
+	var c := purse_coin(slot)
+	var pid := int(slots[slot])
+	if c < 0 or not store.persons.has(pid):
+		return -1
+	if _purse_store != store.get_instance_id():
+		_purse_base.clear()
+		_purse_store = store.get_instance_id()
+	var w := int(store.persons[pid].wealth)
+	if _purse_base.has(slot):
+		var delta := (w - posmod(w, E.FX_ONE)) / E.FX_ONE - int(_purse_base[slot])
+		if delta != 0:
+			session.surfaces.credit_coin(slot, delta)
+			if session.get(&"purse") != null:
+				session.purse.reconcile(slot)
+			c = purse_coin(slot)
+	if w != c * E.FX_ONE:
+		store.persons[pid].wealth = c * E.FX_ONE
+		store._touch("persons", pid)
+	_purse_base[slot] = c
+	return c
 
 
 # ------------------------------------------------------------------ the granary, as voxels
@@ -449,3 +516,5 @@ func _pack_adjust(slot: int, coin_delta: int, grain_delta: int, title: String, b
 	inv[&"grain"] = maxi(0, int(inv.get(&"grain", 0)) + grain_delta)
 	session.surfaces.submit(slot, &"add_journal", {kind = &"deed", title = title, body = body})
 	session.surfaces.flush()
+	if session.get(&"purse") != null:
+		session.purse.reconcile(slot)          # the ledger's coin and grain stacks follow the purse (ws7)
