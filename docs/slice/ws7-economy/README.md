@@ -41,7 +41,7 @@ Other edits:
 - `surfaces/valley_surfaces.gd`: added `coin_of`, `credit_coin`, `goods_of`, `credit_goods`. No change to existing behaviour.
 - `crafting/item_ledger.gd`: added `add_item`.
 - `docs/SAVES.md`: one mapping row plus the valley envelope note.
-- `docs/FORK_DRIFT.md`: regenerated.
+- `docs/FORK_DRIFT.md`: left as on integration (the lead regenerates it). data_tools_ci's FORK_DRIFT staleness check is expected to flag the 4 new scripts until then.
 - `tools/ci/run_godot_headless_ci.ps1`: added the `test_ws7_economy` core row.
 
 ## Gates
@@ -65,10 +65,10 @@ All of these run on the Linux headless toolchain (Godot 4.8-beta5).
   - Q5: 4/4 props found and opened.
   - SAVE: the save carries `LDGR`, `PROG` and `TRVL`. The autosave carries road, wilderness, station and caravan state. After Continue, position, facing, loadout, ledger (22202 chars) and quest log are byte-exact, and the purse and its mirrors agree.
   - Orphans: 0.
-- Core list: `bash tools/ci/run_godot_headless_ci.sh`
-  - Before the ws8 merge: 23/24. `test_release_readiness` exited 137 (killed under memory pressure from concurrent agents); re-run alone it passes (`--only test_release_readiness`: 1/1, 448 s).
-  - After the merge: see `CORE_AFTER_MERGE` below.
-- `bash tools/ci/data_tools_ci.sh`: 53/55 before the `docs/SAVES.md` row. The 2 failures were save_audit, which saw my new adapters unmapped. After the row: `save_audit --check` OK (370 entry points mapped) and pytest 47 passed, 1 skipped.
+- Core list on the merged head (integration 799aa17 + this lane): `bash tools/ci/run_godot_headless_ci.sh` gives **27/28** (872 s).
+  - The failure is `test_release_flow_probe` FP10: `Couldn't open directory .../app_userdata/Realm/flow_probe_test_tmp/live_saves`. That folder is shared under one user-data dir by every agent running the same test at the same time. Re-run alone (`--only test_release_flow_probe`) it passes **12/12**.
+  - Before the merges, `test_release_readiness` was once killed (137) under memory pressure; alone it passes (1/1, 448 s). In the final run it passed.
+- `bash tools/ci/data_tools_ci.sh` (run before the integration merges): 53/55 before the `docs/SAVES.md` row. The 2 failures were save_audit, which saw my new adapters unmapped. After the row: `save_audit --check` OK (370 entry points mapped) and pytest 47 passed, 1 skipped.
 - `bash tools/ci/overhaul_checks_ci.sh`: exit 0, 65 tests passed. `road_vignettes` FAIL is report-only and pre-existing (static road layout, untouched).
 - Extra regressions:
   - `test_valley_polish`: 21/21.
