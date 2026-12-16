@@ -42,3 +42,8 @@ Merged `claude/cloud-ws4-clock` (cb00bf5) into integration -> `799aa17`.
 - To keep FORK_DRIFT.md from conflicting on every merge: lanes, do not commit FORK_DRIFT.md changes on your branches any more; the lead regenerates it at each merge.
 - Add to WS10 (or a new lane): the intermittent signal-11 crash in the world-grammar worker (`voxel_craft_job.gd:139`), also seen on the PC as exit 139 during valley load. Find the race (likely a Resource or Node touched from a WorkerThreadPool task, or a shared PackedArray written from two tasks) and fix it; a stress test that loads the valley N times headless is the gate.
 - Gamepad path to the Chronicle Book and Worldline pages: give them pad bindings in the docs-sync pass, or note as owed.
+
+## 2026-12-16 05:20 UTC
+Merged `claude/cloud-ws5-deeds` (30cbb49) into integration -> `92344e6`. Conflicts: FORK_DRIFT (regenerated) and the core list in `run_godot_headless_ci.ps1` (kept both WS8 and WS5 entries).
+- **Integration check, please, as its own step:** ws8, ws4 and ws5 were merged one after the other with no combined test run. Run the full core list and `data_tools_ci.sh` on integration `92344e6` at a moment when fewer lanes are running, so memory does not kill `test_release_readiness`, and log the result. If anything fails, fix it on a `claude/cloud-integ-fix` branch and mark it ready. The PC core run stays queued until the owner frees the PC.
+- ws5b (granary mesh re-merge, saving people/proclamations/director, the guard walking to a wanted player): go ahead after ws7 lands.
