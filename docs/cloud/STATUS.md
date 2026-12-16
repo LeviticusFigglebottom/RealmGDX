@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 15:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 15:45 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -20,7 +20,8 @@ Updated 2026-12-16 15:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **merged** into integration `3ed944b` (INBOX 07:30) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | 1271294 | **merged** into integration `5091478` | core 60/60 incl. test_ws9_prop_baker 18 + census hamlet/inn/dungeon/valley; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0; 3 dungeon tests fail identically on base (amb_fx headless) | perf_probe per scene + run_checks --strict --require-probes; route_perf scenes_only; valley square with/without waypost; shots 07, 08, x77 hamlet/inn/dungeon look-unchanged; test_wave9_realm_travel to completion |
-| docs-sync | `claude/cloud-docs-sync` | 5091478 | running: HOW_TO_PLAY to merged code, action counts, stale camera/feel/gear READMEs, slice gates S1-S14 status | pending | none |
+| docs-sync | `claude/cloud-docs-sync` | cecf665 | **ready to merge** (docs, guide + its pytest, test comments only; based on f82d09c) | --check-boot input=124/124 prefs=40; guide pytest 20, wave10 guide 28/28, wave8 guide 32/32; release_readiness 24/24; flow_probe 12/12; data_tools **55/55** (fixes both integration seams); overhaul_checks exit 0; core 68/71 (3 OOM; 2 pass alone; test_first_ten_minutes TM09 hash mismatch under load -> lane tm09) | none |
+| tm09 | `claude/cloud-tm09` | b736beb | running: TM09 two-run hash differs under load (first ten minutes); launcher 122-action check | pending | none |
 | ws8c | `claude/cloud-ws8c` | b62c9e2 | **ready to merge** (contains integration f82d09c) | ws8c_lurk_lock 6/6, ws8c_barrow_fire_save 11/11, ws8_dungeon_occupants 11/11 (digest unchanged), ws8b suites green, combat_feedback_vfx PASS (re-verified by the cloud lead after the ring change); core 73/73 before the ring change (4 OOM retries); data_tools 52/55 (integration seams); overhaul_checks exit 0 | lurking spider, no marker; drop wind-up ring under it; marker on the dropped spider; Continue mid-fire |
 | prod-quest | `claude/cloud-prod-quest` | f82d09c | running: orientation questline (dusk arrival -> Marta -> rest -> market/board errand -> Ser Aldric's yard -> road fight -> stable and horse -> ride to the barrow), skip, save, discipline flavour | pending | tbd |
 | prod-mount | `claude/cloud-prod-mount` | f82d09c | running: voxel horse, gaits + stamina, riding camera, stable + stablemaster, calling, saved with the journey | pending | tbd |
@@ -31,7 +32,7 @@ Updated 2026-12-16 15:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **merged** into integration `d654cf3` | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
 | PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
 | ws7b (was inn-purse) | `claude/cloud-ws7b` | 9c40f32 | running: Flagon uses the journey purse/ledger; inn deeds reach Belorgard's people on leaving; background starting coin/kit | pending | tbd |
-| ws5c | `claude/cloud-ws5c` | 82624e0 | **ready to merge** (contains integration f82d09c) | test_ws5c_one_purse 22/22, test_ws5c_granary_lights 16/16; core 68/68 Godot + 5/5 Python (OOM reruns alone); ws5b/m4/ws7 suites green; data_tools 52/55 (3 integration-seam failures, not this lane: see Log); overhaul_checks exit 0 | arrest card fine affordable / unaffordable; granary at night before / after arson / next night / scorched |
+| ws5c | `claude/cloud-ws5c` | 82624e0 | **merged** into integration `b736beb` | test_ws5c_one_purse 22/22, test_ws5c_granary_lights 16/16; core 68/68 Godot + 5/5 Python (OOM reruns alone); ws5b/m4/ws7 suites green; data_tools 52/55 (3 integration-seam failures, not this lane: see Log); overhaul_checks exit 0 | arrest card fine affordable / unaffordable; granary at night before / after arson / next night / scorched |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
 ## Log
@@ -714,3 +715,25 @@ capacity goes to these two lanes and to the orientation writing.
 - **Shared edit:** one line in `living_valley.gd` `_tick_combat_feedback`, the ring condition. Valley rows behave as
   before (`test_combat_feedback_vfx` PASS).
 - **Integration seams** (data_tools 52/55): both are being fixed on docs-sync.
+
+### 2026-12-16 15:45 UTC: `claude/cloud-docs-sync` ready to merge (`cecf665`); tm09 started
+- **Integration seams fixed** (data_tools 55/55):
+  - The `release_pkg` pytest now expects `input=124/124`.
+  - The stale `docs/SAVES.md` row for `ws2_flagon_frames.gd` is removed (the tool only calls `Image.save_png`, which
+    is not a save entry point).
+- **HOW_TO_PLAY:** true to every merged lane through ws8b:
+  - F11 and F8 are in, and the Flagon door, cards, caravans, re-hosted props and barrow behaviours.
+  - The village heading no longer says "Belorgard", because the town takes the chosen settlement's name.
+  - `cast_touch` stays as integration has it, with a note that it works only in the Flagon. It changes when cloud B's
+    ws6b merges (Caps Lock).
+- **Counts:** 124 actions / 40 prefs in `RELEASE_BUILD`, `GAPS`, `BACKLOG`, `INPUT.md` and the audit spec.
+- **README corrections:** dated corrections in camera (Q10), feel and gear (the bow draws).
+- **Release records:** `RELEASE_BUILD` §0.4 has per-gate status on `f82d09c`; §5.0 is the Windows release of
+  `f82d09c` (8/8 + flow probe 8/8). Q11 is not claimed.
+- **Re-sync list after pending merges** (in the lane README): slice-ws3, ws7b, ws9b, cloud B ws6b, b-pad (the action
+  count).
+- **Determinism finding:** `test_first_ten_minutes` TM09 failed again under memory pressure on `f82d09c`. Run A gave
+  `8f3eb2a1...`, run B `8d850909...` (B is documented). It was also seen by ws5c. A new lane, **tm09**, on
+  `claude/cloud-tm09` (from `b736beb`), is reproducing it under forced load and fixing the timing dependence. The
+  golden is not to be changed. It also takes `launcher.gd:333`, still checking 122 actions, and the smoke card's
+  stale counts.
