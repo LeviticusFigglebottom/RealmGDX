@@ -114,11 +114,13 @@ def test_held_tools_have_the_fist_on_the_handle():
 
 PLACED = ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade", "hunters_blind",
           "road_patrol", "wandering_minstrel", "cart_raided"]
+# The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
+WAYSTONES = ["waystone_guild", "waystone_cathedral", "waystone_wayfarer", "waystone_assize", "waystone_physick"]
 
 
 def test_every_grounded_prop_is_placed_from_known_models():
-    assert set(DOC["placed"]) == set(PLACED)
-    for name in PLACED:
+    assert set(DOC["placed"]) == set(PLACED) | set(WAYSTONES)
+    for name in PLACED + WAYSTONES:
         for p in DOC["placed"][name]:
             m = p["model"]
             assert (m[1:] in DOC["assemblies"]) if m.startswith("@") else (MODELS[m]["stance"] == "ground"), (name, m)
@@ -169,6 +171,34 @@ def test_placed_rule_catches_bad_entries():
     doc = copy.deepcopy(DOC)
     doc["placed"]["wandering_minstrel"][0]["model"] = "lantern"                     # a held tool is not a ground prop
     assert rules(doc) == ["placed"]
+
+
+@pytest.mark.parametrize("name", WAYSTONES)
+def test_waystone_is_a_standing_stone_placed_whole(name):
+    m = MODELS[name]
+    assert m["kind"] == "station" and m["stance"] == "ground"
+    assert DOC["placed"][name] == [{"model": name, "at": [0, 0, 0], "turn": 0}]     # one model: one merged mesh
+    assert 28 <= m["size"][1] <= 36                             # a little taller than a 26-voxel person, never a tower
+    assert m["size"][0] <= 20 and m["size"][2] <= 20            # a slab on its own trodden patch, not a monument
+    u = m["markers"]["use"]
+    assert u[1] == 0 and u[2] > 4 and abs(u[0]) <= 2            # on the ground in front of the road face
+
+
+@pytest.mark.parametrize("name", WAYSTONES)
+def test_waystone_mark_is_cut_into_the_road_face(name):
+    import aip_waystones
+    m = MODELS[name]
+    paint = aip_waystones.WAYSTONES[name][3]
+    idx = [i for i, mat in enumerate(m["materials"]) if mat["name"] == paint]
+    assert idx, name
+    o = m["origin"]
+    cells = {(v[0], v[1], v[2]) for v in m["voxels"]}
+    painted = [v for v in m["voxels"] if v[3] == idx[0]]
+    assert len(painted) >= 9
+    for v in painted:
+        assert v[2] - o[2] >= 0                                 # on the +z (road) half
+        assert (v[0], v[1], v[2] + 1) not in cells             # open to the air in front: cut in, visible
+        assert v[1] >= m["size"][1] // 2                        # at eye height or above, not at the foot
 
 
 def test_station_kind_has_its_own_bounds():
