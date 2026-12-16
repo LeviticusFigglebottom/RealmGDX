@@ -3,7 +3,8 @@ extends SceneTree
 ## with two player slots, each with its own creator (per player_slot, no singletons):
 ##   CJ01  boot(opts.creator, opts.creator_slots) gives each slot its purse (all three purse readings agree)
 ##   CJ02  weapon skill levels are seeded in WeaponSkills; attributes and all 19 skills read back per slot
-##   CJ03  the kit is in each slot's ItemLedger (kit.<id> items with provenance), once
+##   CJ03  the kit is in each slot's ItemLedger (kit.<id> items with provenance), once, even when ws7b's
+##         JourneyPurse already put the same kit in as background stacks
 ##   CJ04  the Opening: the lead's journey.opening uses the creator's preset and tie kind, the second slot keeps its
 ##         own; the name replaces the background's character name
 ##   CJ05  apply_to_session again changes nothing (purse, kit count, journey bytes)
@@ -30,7 +31,10 @@ func _run() -> void:
 	var b := CreatorRules.finalize(RulesT.set_b())
 	var s := ValleySession.new()
 	var boot := s.boot({"seed": 7, "jump_in_year": 1, "threads": 2, "player_slots": [0, 1], "opening_start": true,
-		"creator": a, "creator_slots": {"1": b}})
+		"creator": a, "creator_slots": {"1": b},
+		# P5 also hands the creator's purse and kit through the background (ws7b JourneyPurse); 12 crowns on purpose.
+		"background": {"id": "creator_bg", "archetype": "market_craft", "character_name": "Someone Else",
+			"starting_coin": 12, "starting_gear": RulesT.DERIVED_A["kit"]}})
 	u.check(bool(boot.get("ok", false)), "CJ00 the session boots with two creators", boot.get("error", ""))
 	if not bool(boot.get("ok", false)):
 		_finish(u, [s])
@@ -64,6 +68,12 @@ func _run() -> void:
 		var want: Array = RulesT.DERIVED_A["kit"] if sl == 0 else RulesT.DERIVED_B["kit"]
 		var got := _kit_ids(led, sl)
 		u.check(str(got) == str(want), "CJ03 slot %d pack carries its creator kit" % sl, got)
+	var stacks: Array = []
+	for key: Variant in (led.slot_state(0).get("commodities", {}) as Dictionary):
+		if String(key).begins_with("kit."):
+			stacks.append(String(key))
+	u.check(stacks.is_empty() and String(s.journey.get("background_start", {}).get("kit", [])) != "[]",
+		"CJ03 the background's kit stacks became the creator's items (no double kit)", stacks)
 	var gam: ItemModel = null
 	for it: ItemModel in led.list_items(0):
 		if it.base_id == "kit.gambeson":

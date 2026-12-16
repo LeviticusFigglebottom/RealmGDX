@@ -635,6 +635,20 @@ static func grant_kit(session: Object, player_slot: int, kit: Array) -> Dictiona
 			if row_v is Dictionary and int((row_v as Dictionary).get("slot", -1)) == player_slot:
 				pid = int((row_v as Dictionary).get("person", 0))
 	var seed_val := int(session.get("world_seed"))
+	# ws7b's JourneyPurse.apply_background_start may already have put the same kit in as `kit.<id>` commodity
+	# stacks (P5 hands the creator's kit through the background's `starting_gear`): each one becomes the item below,
+	# so the pack never holds both.
+	var comms: Dictionary = led.slot_state(player_slot).get("commodities", {})
+	var converted: Array = []
+	for k: Variant in kit:
+		var key := JourneyPurse.kit_stack_key(JourneyPurse.kit_id(String(k)))
+		if comms.get(key) is Dictionary:
+			var n := int((comms[key] as Dictionary).get("count", 0)) - 1
+			if n <= 0:
+				comms.erase(key)
+			else:
+				(comms[key] as Dictionary)["count"] = n
+			converted.append(String(k))
 	var added: Array = []
 	for i in kit.size():
 		var row := kit_item(String(kit[i]))
@@ -644,7 +658,7 @@ static func grant_kit(session: Object, player_slot: int, kit: Array) -> Dictiona
 		var r := led.add_item(player_slot, it)
 		if bool(r.get("ok", false)):
 			added.append(int(r["item_id"]))
-	return {"ok": true, "added": added, "skipped": false}
+	return {"ok": true, "added": added, "skipped": false, "converted": converted}
 
 
 ## One creator kit item as an ItemModel the ledger saves like any other.
