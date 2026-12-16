@@ -46,8 +46,8 @@ Around it:
   realm-travel snapshot carry it. Canonical JSON, whole numbers and strings only.
 - **Talk**: lines for Marta, Ser Aldric, Captain Torwald and Maud Harrow per step and discipline are data
   (`orientation.json` `talk`); when WS3's ValleyTalk is in the valley, ValleyOrientation listens to its `responded`
-  signal, counts Marta's welcome and shows the step's line in the same panel (`panel.show_response`). WS3's functions
-  are not edited.
+  signal, counts Marta's welcome and shows the step's line in the same panel (`panel.show_response`), tested live
+  against WS3's real ValleyTalk (OQ14). WS3's functions are not edited.
 
 ### New files
 - `game/quests/data/orientation.json`: the line's text and rules (steps, lessons, items, places, talk).
@@ -92,7 +92,7 @@ Around it:
 ## Merge notes
 - **prod-mount** (`claude/cloud-prod-mount`): when it merges, delete `game/quests/orientation/orientation_mount_stub.gd` (+ `.uid`); ValleyOrientation finds `res://scenes/valley/valley_mounts.gd` by path and calls `ValleyMounts.of(valley)`; nothing else changes. Re-run `test_orientation_live` (OQ10/OQ11 use only the QUEST_HOOKS API; the "earn"/"saddle" choice ids on the stable card must match prod-mount's card, else adjust the two `_press_card` ids in the test).
 - **prod-creator**: the flavour is read from `session.journey.creator.orientation_flavour`; no code change needed when P5/B's journey carries `creator`.
-- **slice-ws3**: no edit needed; to put the lines in its own conversation flow instead of the re-show, ValleyTalk `_decorate` may append `ValleyOrientation.of(host).talk_lines(talking_key, npc)` (then the `responded` re-show is skipped by the `orientation_lines` flag).
+- **slice-ws3** (merged into integration `c3082da`, merged here): no WS3 function is edited. ValleyOrientation mounts `ValleyTalk.of(valley)` itself while the line runs (WS3 mounts it on the first interact and talks in the same call, which would miss Marta's first conversation), listens to `responded`, and re-shows the response with the step's line (`panel.show_response`). If WS3 prefers its own flow, ValleyTalk `_decorate` may append `ValleyOrientation.of(host).talk_lines(talking_key, npc)` instead; the re-show is then skipped by the `orientation_lines` flag.
 - **prod-ui**: the orientation card is now shown in the valley while the line runs (it was suppressed by `live_clean_start`): its region must hold eyebrow, title, about 3 lines of text, one checklist line and the hint. The inn card shows the line's step instead of the five arrival beats.
 - FORK_DRIFT.md not committed (lead regenerates).
 

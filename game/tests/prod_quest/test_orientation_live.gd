@@ -426,23 +426,22 @@ func _skip_run(full_end_json: String) -> void:
 	await _physics(2)
 	await _frames(2)
 	var at_welcome := l.current_step_id(sl) == "welcome"
-	# OQ14: WS3's ValleyTalk (slice-ws3) is not on this branch; a stand-in with its signal and fields shows the hook:
-	# a conversation with Marta during the welcome counts it and carries the orientation's lines (data) for her.
-	var talk := FakeTalk.new()
-	talk.name = "ValleyTalk"
-	lv.add_child(talk)
-	await _frames(2)
+	# OQ14: WS3's ValleyTalk: a conversation with Marta during the welcome counts it, and her orientation line (data,
+	# by discipline) is in the same panel.
+	var talk := ValleyTalk.of(lv)
+	var marta := lv.session.deeds.person_by_key("marta_quillfeather")
 	talk.talking_key = "marta_quillfeather"
-	talk.responded.emit({"npc": 7, "lines": [{"who": 7, "text": "Evening.", "kind": "greet"}], "menu": []})
+	var opened := talk.talk_to(marta)
 	await _frames(2)
 	var tl: Array = talk.last_response.get("lines", [])
-	var tl_ok: bool = tl.size() == 2 and String((tl[1] as Dictionary).get("kind", "")) == "orientation" \
-		and String((tl[1] as Dictionary).get("text", "")).contains("staff-bearer")
-	_gate("OQ14", tl_ok and l.current_step_id(sl) == "rest" and "welcome" in (l.state(sl).get("done", []) as Array),
-		"talking with Marta (ValleyTalk's responded signal) counts her welcome and adds her orientation line for a staff-bearer",
-		[tl, l.current_step_id(sl)])
-	talk.queue_free()
-	await _frames(1)
+	var has_line := false
+	for ln: Variant in tl:
+		has_line = has_line or (String((ln as Dictionary).get("kind", "")) == "orientation" and String((ln as Dictionary).get("text", "")).contains("staff-bearer"))
+	_gate("OQ14", not opened.is_empty() and has_line and talk.is_open() and l.current_step_id(sl) == "rest" and "welcome" in (l.state(sl).get("done", []) as Array),
+		"talking with Marta (WS3's ValleyTalk) counts her welcome, and her line for a staff-bearer is in the same panel",
+		[tl.map(func(x): return String((x as Dictionary).get("kind", ""))), l.current_step_id(sl)])
+	talk.close()
+	await _frames(2)
 	lv.action_open_realm_hub(&"journal")
 	await _frames(2)
 	var js: JournalScreen = lv.hud_orchestrator.screens_host.journal_screen
@@ -482,9 +481,3 @@ func _finish(launcher: RealmLauncher, base_orphans: int) -> void:
 	print("PROD_QUEST_LIVE: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
-
-class FakeTalk extends Node:
-	signal responded(resp: Dictionary)
-	var talking_key := ""
-	var panel: Node = null
-	var last_response: Dictionary = {}

@@ -410,6 +410,11 @@ func _wire_signals() -> void:
 		if l != null:
 			l.places = _places()
 	var talk := host.get_node_or_null("ValleyTalk")
+	var lt := line()
+	if talk == null and lt != null and lt.is_active(slot) and host.get(&"hud_orchestrator") != null:
+		# WS3 mounts its talk on the first interact and talks in the same call: mount it first so the very first
+		# conversation (Marta's welcome) is heard.
+		talk = ValleyTalk.of(host)
 	if talk != null and (_talk_ref == null or _talk_ref.get_ref() != talk) and talk.has_signal(&"responded"):
 		_talk_ref = weakref(talk)
 		talk.connect(&"responded", _on_talk_responded)
