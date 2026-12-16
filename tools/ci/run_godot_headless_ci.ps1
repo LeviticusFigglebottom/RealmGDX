@@ -111,7 +111,9 @@ $godotSuites = @(
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
-    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" }
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
+    # b-review regressions (docs/slice/b-review/README.md).
+    @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" }
 )
 
 if ($Profile -eq "full") {

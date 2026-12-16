@@ -344,7 +344,11 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 # ------------------------------------------------------------------ loot through LootRoller
 
 func _on_loot_dropped(info: Dictionary) -> void:
-	_loot_seen[String(info.get("id", ""))] = info.duplicate(true)
+	var did := String(info.get("id", ""))
+	# Drop ids restart at 1 whenever the encounters are built again (quick load, hamlet travel): a drop that comes
+	# in under an id already awarded is a new drop, not the old one.
+	_loot_awarded.erase(did)
+	_loot_seen[did] = info.duplicate(true)
 
 
 func _poll_loot() -> void:
