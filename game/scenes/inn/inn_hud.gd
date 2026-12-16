@@ -260,6 +260,7 @@ func _build_arrival_horizon_panel() -> void:
 	_horizon_panel.focus_mode = Control.FOCUS_NONE
 	_horizon_panel.rotation = 0.0
 	_horizon_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(26.0, 14.0, 26.0, 16.0)}))
+	Layout.deepen(_horizon_panel)
 	_horizon_panel.visible = false
 	_root.add_child(_horizon_panel)
 	Layout.tag(_horizon_panel, Layout.STORY_CARD)

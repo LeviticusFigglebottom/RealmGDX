@@ -804,6 +804,7 @@ func _refresh_theme() -> void:
 	if _card != null:
 		_card.theme = active_theme
 		_card.add_theme_stylebox_override(&"panel", card_sb)
+		Layout.deepen(_card)
 		_card.rotation = 0.0
 
 	var hs := Metrics.hud_text_scale(text_scale)
@@ -886,7 +887,7 @@ func _layout() -> void:
 	var vs := _effective_viewport_size()
 	var card_w: float = Layout.region(Layout.ONBOARDING, vs).size.x
 	var inner_w: float = maxf(240.0, card_w - 48.0)
-	var hint_w: float = maxf(160.0, inner_w - 190.0)
+	var hint_w: float = maxf(160.0, inner_w - 165.0)
 
 	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
 	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).

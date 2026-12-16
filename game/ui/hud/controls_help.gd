@@ -48,17 +48,6 @@ var _cols: HBoxContainer
 var _row_count: int = 0
 
 
-## A deeper fill under the wash so the key list reads on a bright sky or a snowfield (the wash alone is tuned
-## for small clusters). Drawn after the panel's style box and before the rows.
-func _draw() -> void:
-	var r := Rect2(Vector2(6.0, 6.0), size - Vector2(12.0, 12.0))
-	if r.size.x > 0.0 and r.size.y > 0.0:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.035, 0.028, 0.022, 0.5)
-		sb.set_corner_radius_all(6)
-		draw_style_box(sb, r)
-
-
 var _syncing := false
 
 
@@ -70,6 +59,7 @@ func _init() -> void:
 	visible = false
 	visibility_changed.connect(_on_visibility_changed)
 	_Layout.tag(self, _Layout.HELP)
+	_Layout.deepen(self)
 	var v := VBoxContainer.new()
 	v.name = "HelpColumn"
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE

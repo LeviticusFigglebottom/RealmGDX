@@ -31,7 +31,7 @@ extends RefCounted
 
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
-const COLUMN_W := 440.0
+const COLUMN_W := 460.0
 ## The controls help is wider than the right column: it reaches into the centre column's empty middle band
 ## (y 312..644, where the centre holds only world), so its two key-cap columns fit without crowding.
 const HELP_W := 640.0
@@ -96,7 +96,7 @@ static func region(id: StringName, canvas: Vector2) -> Rect2:
 ## A region's rect inside a frame of `frame_size` (frame-local du), for HUDs that lay out inside their own frame node.
 static func region_local(id: StringName, frame_size: Vector2) -> Rect2:
 	var k := frame_size.y / 836.0 if frame_size.y > 0.0 else 1.0
-	var col := minf(COLUMN_W, maxf(240.0, (frame_size.x - 2.0 * GAP) * 0.30))
+	var col := floorf(minf(COLUMN_W, maxf(240.0, (frame_size.x - 2.0 * GAP) * 0.30)))
 	if _LEFT.has(id):
 		var row: Array = _LEFT[id]
 		return Rect2(0.0, float(row[0]) * k, col, float(row[1]) * k)
@@ -196,3 +196,21 @@ static func _collect(n: Node, out: Array) -> void:
 				out.append({"region": StringName(c.get_meta(&"hud_region")), "rect": r, "path": String(c.name)})
 	for ch in n.get_children():
 		_collect(ch, out)
+
+
+## A deeper fill drawn under a HUD card's words (after its wash, before its children), so a card in the left
+## or right column reads over a bright sign, a sky or snow. Used by the controls help and the onboarding card.
+const DEEPEN_COLOR := Color(0.035, 0.028, 0.022, 0.5)
+
+
+static func deepen(c: Control, inset: float = 6.0) -> void:
+	if c == null or c.has_meta(&"hud_deepened"):
+		return
+	c.set_meta(&"hud_deepened", true)
+	c.draw.connect(func() -> void:
+		var r := Rect2(Vector2(inset, inset), c.size - Vector2(inset, inset) * 2.0)
+		if r.size.x > 0.0 and r.size.y > 0.0:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = DEEPEN_COLOR
+			sb.set_corner_radius_all(6)
+			c.draw_style_box(sb, r))

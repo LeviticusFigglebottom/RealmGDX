@@ -271,13 +271,6 @@ func _inn_set(v: Node) -> void:
 		elif hud.get("_help") != null:
 			(hud.get("_help") as Control).visible = false
 		await _save("inn", "02_hud", true)
-		# Face the bounty post: the interact prompt in player words.
-		var ha: Object = sc.get("hearth_activities")
-		if ha != null:
-			for st: Dictionary in ha.call("list_stations"):
-				if String(st.get("id", "")) == "inn_bounty_post" or String(st.get("id", "")) == "taproom_hearth":
-					await _face_station(sc, st)
-					await _save("inn", "03_prompt_" + String(st.get("id", "")), true)
 		var menu: Object = sc.get("menu")
 		if menu != null:
 			menu.call("open")
@@ -285,6 +278,15 @@ func _inn_set(v: Node) -> void:
 			await _save("inn", "04_pause")
 			menu.call("close")
 			await _frames(6)
+	# The interact prompts last: the hero is moved to each station (a refused spot leaves a line in the log).
+	for res: Vector2i in _res_list:
+		await _set_res(res)
+		var ha: Object = sc.get("hearth_activities")
+		if ha != null:
+			for st: Dictionary in ha.call("list_stations"):
+				if String(st.get("id", "")) in ["inn_bounty_post", "taproom_hearth", "knucklebones_table"]:
+					await _face_station(sc, st)
+					await _save("inn", "03_prompt_" + String(st.get("id", "")), true)
 
 
 func _face_station(sc: Node, st: Dictionary) -> void:
@@ -292,22 +294,28 @@ func _face_station(sc: Node, st: Dictionary) -> void:
 	var pos: Vector3 = st.get("world_pos", Vector3.ZERO)
 	if pos == Vector3.ZERO:
 		return
-	var actor: Node3D = pc.get("actor")
+	var actor: CharacterBody3D = pc.get("actor")
 	var spawn: Vector3 = sc.call("vpos", InnEveningT.SPAWN_V)
-	var away := Vector3(spawn.x - pos.x, 0.0, spawn.z - pos.z)
-	away = away.normalized() if away.length() > 0.01 else Vector3(0, 0, 1)
-	var from := pos + away * 1.5
-	from.y = pos.y + 0.15
-	actor.global_position = from
-	if actor is CharacterBody3D:
-		(actor as CharacterBody3D).velocity = Vector3.ZERO
-	sc.bubble.teleported(actor)
-	await _seconds(0.3)
-	print("prod_ui_frames: station %s at %s, hero now %s" % [String(st.get("id", "")), str(pos), str(actor.global_position)])
-	var eye: Vector3 = actor.global_position + Vector3(0.0, 1.55, 0.0)
-	var to: Vector3 = pos + Vector3(0.0, 1.05, 0.0) - eye
-	pc.set("cam_yaw", atan2(-to.x, -to.z))
-	pc.set("cam_pitch", atan2(to.y, Vector2(to.x, to.z).length()))
+	var base := atan2(spawn.x - pos.x, spawn.z - pos.z)
+	# Eight spots round the station, the room side first; the first one the hero can stand on and that gives
+	# the station's prompt wins (a spot inside the bar or a wall is refused by the safety net).
+	for k in 8:
+		var ang := base + (float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0)) * TAU / 8.0
+		var from := pos + Vector3(sin(ang), 0.0, cos(ang)) * 1.45
+		from.y = pos.y + 0.08
+		actor.global_position = from
+		actor.velocity = Vector3.ZERO
+		actor.reset_physics_interpolation()
+		sc.bubble.teleported(actor)
+		var eye: Vector3 = actor.global_position + Vector3(0.0, 1.55, 0.0)
+		var to: Vector3 = pos + Vector3(0.0, 1.05, 0.0) - eye
+		pc.set("cam_yaw", atan2(-to.x, -to.z))
+		pc.set("cam_pitch", atan2(to.y, Vector2(to.x, to.z).length()))
+		await _frames(6)
+		var held := Vector2(actor.global_position.x - from.x, actor.global_position.z - from.z).length() < 0.3
+		var it: Dictionary = sc.call("interaction")
+		if held and String(it.get("station_id", "")) == String(st.get("id", "")):
+			break
 	await _seconds(0.8)
 	print("prod_ui_frames: facing %s -> interaction %s" % [String(st.get("id", "")), str(sc.call("interaction")).left(200)])
 

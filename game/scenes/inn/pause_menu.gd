@@ -773,6 +773,9 @@ func open() -> void:
 		scene.hud.world_prompts(false)
 	if not keep_barks:
 		BarkLabel.set_all_visible(false)
+	# The HUD rests under the pause, as in the valley: the arch and the room, nothing between.
+	if scene != null and scene.get("hud") is CanvasLayer and not keep_prompts:
+		(scene.hud as CanvasLayer).visible = false
 	get_tree().paused = true
 	if not _arch_buttons.is_empty() and _arch_buttons[0].is_inside_tree():
 		_arch_buttons[0].grab_focus()
@@ -784,6 +787,8 @@ func close() -> void:
 	get_tree().paused = false
 	if scene != null and scene.get("hud") != null:
 		scene.hud.world_prompts(true)
+		if scene.hud is CanvasLayer:
+			(scene.hud as CanvasLayer).visible = true
 	BarkLabel.set_all_visible(true)
 	MouseCaptureOwner.hold(self, &"pause", false)
 
