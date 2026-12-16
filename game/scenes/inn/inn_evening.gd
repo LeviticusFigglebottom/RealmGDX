@@ -137,6 +137,9 @@ var _torn_down := false
 ## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
 var interior_entry: Dictionary = {}
 var _interior_start_tick := -1
+## inn-purse: on a door entry, the journey's purse and satchel (JourneyPurse.capture: {slot, coin_cp, ledger}); the
+## scene's ledger slot and the player's Person take them in (InnJourneyPurse). Empty for `--scene inn` and F7.
+var interior_purse: Dictionary = {}
 ## The way back out: the threshold the player arrived on (SPAWN_V), turned toward the tunnel (-Z), within this reach.
 const INTERIOR_EXIT_REACH_M := 2.0
 
@@ -346,6 +349,8 @@ func apply_session_config(cfg: Dictionary) -> void:
 			"minute": int(cfg.get("interior_minute", -1)),
 			"place": String(cfg.get("local_place", "")),
 		}
+		if cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
+			interior_purse = (cfg["journey_purse"] as Dictionary).duplicate(true)   # inn-purse: the journey's purse
 
 
 func _is_automated_test_run() -> bool:
@@ -1488,6 +1493,8 @@ func _mount_world_hud(p: Dictionary) -> void:
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
 	item_ledger.join_player(local_slot, int(p.person), local_name, "The Sunken Flagon", "hearthfolk", 45)
+	if is_interior() and not interior_purse.is_empty():   # inn-purse: the journey's purse and satchel, not the inn's
+		InnJourneyPurse.of(self).seed_from(interior_purse, item_ledger, bubble.store, int(p.person), local_slot)
 
 	world_hud = WorldHudT.new()
 	world_hud.name = "WorldHudOrchestrator"
@@ -1934,7 +1941,7 @@ func _serialize_inn_state() -> Dictionary:
 		var wd: Dictionary = bubble.magic.will_of(a.actor_id)
 		will_cur = float(wd.get("cur", 100.0))
 	var takings: Dictionary = bubble.props.get("takings", {}) if bubble != null else {}
-	return {
+	var out := {
 		"schema_version": 1,
 		"tick": int(bubble.store.tick) if (bubble != null and bubble.store != null) else 0,
 		"spell": int(spell),
@@ -1952,6 +1959,10 @@ func _serialize_inn_state() -> Dictionary:
 		"hearth_activities": hearth_activities.export_state_dict() if (hearth_activities != null and is_instance_valid(hearth_activities)) else {},
 		"patron_tales_gear": patron_tales_gear.export_state_dict() if (patron_tales_gear != null and is_instance_valid(patron_tales_gear)) else {},
 	}
+	var jp := InnJourneyPurse.find(self)   # inn-purse: a save made inside keeps the journey's purse and satchel
+	if jp != null and jp.is_active():
+		out["journey_purse"] = jp.to_save_dict()
+	return out
 
 
 func _restore_inn_state(d: Dictionary) -> Dictionary:
@@ -2011,6 +2022,8 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 		hearth_activities.import_state_dict(d["hearth_activities"] as Dictionary)
 	if patron_tales_gear != null and is_instance_valid(patron_tales_gear) and d.has("patron_tales_gear") and d["patron_tales_gear"] is Dictionary and not (d["patron_tales_gear"] as Dictionary).is_empty():
 		patron_tales_gear.import_state_dict(d["patron_tales_gear"] as Dictionary)
+	if d.get("journey_purse") is Dictionary and InnJourneyPurse.find(self) != null:   # inn-purse
+		InnJourneyPurse.find(self).from_save_dict(d["journey_purse"] as Dictionary)
 	if world_hud != null and bubble != null and bubble.store != null:
 		_last_calendar_tick = int(bubble.store.tick)
 		world_hud.update_calendar_from_tick(_last_calendar_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
@@ -2628,6 +2641,13 @@ func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
 	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
 		return false
 	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3
+
+
+## inn-purse: the journey's purse and satchel as they leave through the door (RealmLauncher.leave_interior hands
+## them to the valley): {slot, coin_in, coin_out, ledger_in, ledger_out}; {} for `--scene inn` and F7.
+func journey_purse_out() -> Dictionary:
+	var jp := InnJourneyPurse.find(self)
+	return jp.export_out() if jp != null else {}
 
 
 ## Walks back out through the door into the valley (deferred: the launcher frees this scene).
