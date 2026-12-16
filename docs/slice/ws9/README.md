@@ -104,7 +104,23 @@ still over 350. What is left (start view, after):
 
 ## Gates
 
-GATES_PLACEHOLDER
+All on this branch after merging integration `de00776`, Linux headless (`tools/ci/cloud_linux_toolchain.sh`),
+4 shared cores and a 13.7 GB memory cgroup shared by every agent's processes.
+
+| Gate | Command | Result |
+|---|---|---|
+| Core headless list | `bash tools/ci/run_godot_headless_ci.sh -q --timeout 1800` | **60/60 passed** (incl. the 5 WS9 rows; hamlet census 145 s) |
+| Data tools | `bash tools/ci/data_tools_ci.sh` | 54/55: the one failure is `fork_drift doc check` (FORK_DRIFT.md stale, by decision: the PC lead regenerates it at merge; `dungeon.gd` has spike copies) |
+| Overhaul checks | `bash tools/ci/overhaul_checks_ci.sh` | exit 0 (report-only; `perf_budget` NEEDS_PC, static `road_vignettes` FAIL as before) |
+| save_audit | `python3 -I -B tools/save_audit/save_audit.py --check docs/SAVES.md` | OK, 369 entry points mapped |
+| Prop baker | `godot --headless --path game --script res://tests/ws9/test_ws9_prop_baker.gd` | 18/18 |
+| Census (4 scenes) | `godot --headless --path game --script res://tests/ws9/test_ws9_census_<hamlet,inn,dungeon,valley>.gd` | all budgets pass (hamlet 14/14, inn 14/14, dungeon 14/14, valley 17/17) |
+| Affected scene tests | `test_wave7_hamlet_stations` / `test_wave9_hamlet_events` / `test_hamlet_integration` / `test_dungeon_polish_integrated` / `test_ws8_vault_hud` | 30/30 (W7H-06 visual_parts=133) / pass / 61/61 / pass / pass |
+| Same, pre-existing failures | `test_wave10_dungeon_alcove` 36/38, `test_wave8_dungeon_hazards` 36/38, `test_wave7_dungeon_reliquary` 30/32 | identical failures on unmodified integration 799aa17: the headless Ambience-bus check (`amb_fx=2/0`) and the digest that depends on it. Not caused by WS9 |
+| Not completed here | `test_wave9_realm_travel` | OOM-killed twice at ~3.7 GB by the shared cgroup after 17/17 checks passed (all four hops, waypost overlays, 0 orphans); run it on the PC |
+| Not completed here | `scenes/inn/tests/test_fall.gd` | hit the 30 min hang guard on the contended box after phases 0-6 all reported 0 falls (collision intact with the tiled visuals); its MatterSim settle timing (p99 29 ms) is CPU contention. Not in any CI list |
+
+Determinism: no golden digest changed; the census numbers were identical between the 799aa17 and de00776 runs.
 
 ## Owed to the PC (windowed, 1920x1080, High preset, vsync off, nothing else running)
 

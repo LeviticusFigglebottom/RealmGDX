@@ -704,7 +704,7 @@ func _build_meshes() -> void:
 		root.add_child(mi)
 
 
-## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same two materials)
+## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same materials)
 ## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
 ## shape count). Both run on worker threads in the engine.
 func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
