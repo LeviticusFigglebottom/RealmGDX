@@ -165,6 +165,10 @@ $godotSuites = @(
     # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
+    # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
+    # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
+    @{ Name = "test_talk_face_valley"; Script = "res://tests/talk_face/test_talk_face_valley.gd" },
+    @{ Name = "test_talk_face_hamlet"; Script = "res://tests/talk_face/test_talk_face_hamlet.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },

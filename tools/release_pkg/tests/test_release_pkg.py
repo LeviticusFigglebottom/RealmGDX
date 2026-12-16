@@ -515,6 +515,24 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     for bad in GUIDE_FORBIDDEN:
         assert bad not in content, f"HOW_TO_PLAY.txt promises something the release does not have: {bad}"
 
+    # Talking to the valley's and the hamlet's people (WS3, merged in e4388e9; talk-face: they stop and turn to you):
+    # E to talk, topics, ties, rumours with their source, quest givers, the dialogue keys, and the deeds' next day.
+    for token in (
+        "The people themselves",
+        "press E",
+        "turn to you",
+        "go back about their day",
+        "Belorgard Hamlet will talk with you",
+        "rumours",
+        "who told them",
+        "I'll take it on.",
+        "number (1 to 9)",
+        "the d-pad moves and A chooses",
+        "into what people say to you the next day",
+        "hear it from their own lips",
+    ):
+        assert token in content, f"HOW_TO_PLAY.txt missing villager-talk token: {token}"
+
     _assert_release_kit_hygiene(guide, content)
 
 
