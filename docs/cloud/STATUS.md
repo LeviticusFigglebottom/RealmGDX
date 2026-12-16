@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 08:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 08:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -406,3 +406,28 @@ Every running lane was asked to merge integration `799aa17` before its final gat
     colliders for the meshes it names (World or a WS10 follow-up).
 - **Merge:** `rig_actor.gd` (`_blade_contact`, `_sweep_substeps`), `rig_parts.gd` `patron()`,
   `npc_assembler.gd` `build_rig_desc()`, and 6 core rows.
+
+### 2026-12-16 08:50 UTC: `claude/cloud-props` ready to merge (`c92e0fa`)
+- **Models:** 14 new voxel models in `tools/ai_props/aip_stations.py`, exported to the tracked
+  `data/ai/voxel_props.json`. They cover:
+  - the drill ring, guild strongbox, map table and spoor post;
+  - the herbalist's beds and hunter's blind;
+  - the road-watch checkpoint and the minstrel's stop;
+  - a raided cart and an escort pennant on the cart, with no floating icon.
+- **Previews:** 7 small preview sheets in `docs/visual-audit/ai/props/`.
+- **Placement:** `game/scenes/valley/valley_grounded_props.gd` places each prop deterministically on level ground,
+  clear of roads, sites, seats and trees, within 0.5-3 m of its wanted spot. All 8 orphaned WS7 mechanics now open from
+  them.
+- **Caravans:** a plundered cart is left as a wreck on the verge and saved with the caravan state.
+- **Draw calls:** +1 per prop; +1 per wreck; +1 for the pennant while escorting.
+- **Merge:**
+  - No protected files touched.
+  - `valley_economy_binding.gd`: 8 `REHOSTS` rows and 3 one-line hooks.
+  - `road_traffic.gd`: a `parked` var plus 2 lines in `_place()`, disjoint from overhaul-ai's functions.
+  - One core row.
+- **Know:**
+  - The props have no collision.
+  - The checkpoint lantern casts no light (the light pool is WS9's).
+  - Headless placement cannot see thickets and rocks, so check frames P5/P6 for clipping.
+  - The patrol pair and the minstrel himself are AI-track rigs.
+- polish-r4 is reusing this pipeline for the waystones.
