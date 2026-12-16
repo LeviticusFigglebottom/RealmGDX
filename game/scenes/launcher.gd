@@ -142,6 +142,9 @@ var prewarm_inn_on_start: bool = true
 var last_prewarm_ms: int = 0
 var _veil: CanvasLayer = null
 var _veiled_busy: bool = false
+## ws7b: the purse, satchel and deeds of a door-entered interior left by realm travel (F7) instead of its door, held
+## until the next valley arrival (JourneyPurse / InnDeedsBridge apply it there).
+var _pending_interior_purse: Dictionary = {}
 
 
 func _ready() -> void:
@@ -672,6 +675,8 @@ func prewarm_inn() -> int:
 	var s: Variant = v.get("session")
 	if s != null and (s as Object).has_method(&"settlement_name"):
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
+	if s != null:   # inn-purse: built as a door entry (its InnJourneyPurse); the door's own purse reseeds it at entry
+		opts["journey_purse"] = JourneyPurse.capture(s as Object, slot)
 	_capture_journey_from_world(v, slot, false)
 	var cfg := {"mode": "realm_travel", "scene": SCENE_INN, "from_scene": SCENE_VALLEY, "theme_id": active_theme_id, "slot": slot,
 		"force": false, "prewarmed": true}
@@ -997,12 +1002,13 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"force": force,
 	}
 	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player",
-			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place"]:
+			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
 		if opts.has(pass_key):
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):
 			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
 	_apply_journey_to_travel_cfg(next_cfg, opts, norm, eff_theme)
+	_carry_interior_purse(next_cfg, opts, norm)   # ws7b: F7 out of a door-entered inn hands the purse back too
 
 	_park_next = parking
 	if unparking:
@@ -1097,6 +1103,11 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	if not o.has("interior_elapsed_min") and active_world != null and is_instance_valid(active_world) \
 			and active_world.has_method(&"interior_elapsed_minutes"):
 		o["interior_elapsed_min"] = int(active_world.call(&"interior_elapsed_minutes"))
+	if not o.has("journey_purse") and active_world != null and is_instance_valid(active_world) \
+			and active_world.has_method(&"journey_purse_out"):
+		var jp: Variant = active_world.call(&"journey_purse_out")   # inn-purse: hand the inn's purse back
+		if jp is Dictionary and not (jp as Dictionary).is_empty():
+			o["journey_purse"] = jp
 	if not o.has("slot"):
 		o["slot"] = slot
 	var back := String(active_interior.get("from_scene", SCENE_VALLEY))
@@ -1104,6 +1115,22 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	if bool(r.get("ok", false)):
 		active_interior = {}
 	return r
+
+
+## ws7b: leaving a door-entered interior by realm travel (F7) carries its journey purse (`journey_purse_out()`: coin,
+## satchel and deeds) like `leave_interior` does; it reaches the valley on the next valley arrival, however many hops
+## later. The door's own way out already passes it in `opts`.
+func _carry_interior_purse(next_cfg: Dictionary, opts: Dictionary, norm: String) -> void:
+	if not active_interior.is_empty() and not opts.has("journey_purse") and active_world != null \
+			and is_instance_valid(active_world) and active_world.has_method(&"journey_purse_out"):
+		var jp: Variant = active_world.call(&"journey_purse_out")
+		if jp is Dictionary and not (jp as Dictionary).is_empty():
+			_pending_interior_purse = (jp as Dictionary).duplicate(true)
+	if norm != SCENE_VALLEY:
+		return
+	if not next_cfg.has("journey_purse") and not _pending_interior_purse.is_empty():
+		next_cfg["journey_purse"] = _pending_interior_purse
+	_pending_interior_purse = {}
 
 
 ## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.
@@ -1162,6 +1189,7 @@ func _begin_journey(cfg: Dictionary) -> void:
 	_clear_travel_snapshot()
 	active_journey = {}
 	active_interior = {}
+	_pending_interior_purse = {}
 	for k: String in JOURNEY_KEYS:
 		if cfg.has(k):
 			var v: Variant = cfg[k]
@@ -1711,6 +1739,9 @@ func _start_parked_valley(cfg: Dictionary, route: Dictionary, target_path: Strin
 	cfg["unparked"] = true
 	active_session_config = cfg
 	var t2 := Time.get_ticks_usec()
+	FlagonDoorT.of(w).apply_purse_return(cfg)   # ws7b: the purse, satchel and deeds from inside
+	if w.get("session_config") is Dictionary:
+		w.set("session_config", cfg)
 	var arrival: Dictionary = FlagonDoorT.of(w).arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
 	var t3 := Time.get_ticks_usec()
 	_mount_realm_travel_for_world(w, SCENE_VALLEY, eff_slot, cfg)

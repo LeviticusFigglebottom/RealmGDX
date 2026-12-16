@@ -40,6 +40,8 @@ var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).
 var last_enter: Dictionary = {}
 var last_arrival: Dictionary = {}
+## inn-purse: JourneyPurse.apply_return's result for the last walk back out ({} when none).
+var last_purse_return: Dictionary = {}
 var _entry_cache: Dictionary = {}
 var _entering := false
 
@@ -244,6 +246,7 @@ func enter() -> Dictionary:
 		"via": "door",
 		"interior_minute": int(last_enter["minute_of_day"]),
 		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
+		"journey_purse": JourneyPurse.capture(s as Object, slot),   # inn-purse: the inn uses this purse and ledger
 	}
 	# P1 perf: behind the launcher's loading card when it has one (never a frozen frame at the door).
 	launcher.call_deferred(&"enter_interior_veiled" if launcher.has_method(&"enter_interior_veiled") else &"enter_interior", INTERIOR_ID, opts)
@@ -254,9 +257,21 @@ func enter() -> Dictionary:
 
 ## Called once from LivingValley._ready after the world, the player and WS7's restore are in place: the valley's
 ## OPENING, then (for a valley entered back through the door) the clock and the player's place on the forecourt.
+## What was bought, lifted, fined or earned inside (door or F7 out), and the inn's deeds, into the valley: on a
+## fresh valley (after_world_ready) and on a parked one walked back into (RealmLauncher._start_parked_valley).
+func apply_purse_return(cfg: Dictionary) -> Dictionary:
+	last_purse_return = {}
+	if cfg.get("journey_purse") is Dictionary:
+		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
+		last_purse_return["deeds"] = InnDeedsBridge.apply_to_valley(host.get("session") as Object, int(host.get("local_slot")),
+			(cfg["journey_purse"] as Dictionary).get("deeds", []) as Array)   # ws7b: the inn's deeds reach Belorgard
+	return last_purse_return
+
+
 func after_world_ready() -> Dictionary:
 	ValleyOpening.of(host).apply_all()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
+	apply_purse_return(cfg)
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
