@@ -81,7 +81,9 @@ $godotSuites = @(
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
-    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" }
+    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" }
 )
 
 if ($Profile -eq "full") {

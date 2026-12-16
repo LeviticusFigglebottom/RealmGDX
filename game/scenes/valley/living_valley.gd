@@ -449,6 +449,7 @@ func _ready() -> void:
 		var init_wild_st: Dictionary = session.last_voxel_state_summary["wilderness_sites_state"] as Dictionary
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
+	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
@@ -1099,6 +1100,7 @@ func _bind_hud_orchestrator() -> void:
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
 	}
+	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1147,7 +1149,7 @@ func _refresh_orchestrator_context() -> void:
 		if hud_orchestrator.screens_host.market_screen != null:
 			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, null, _build_orchestrator_market_state(),
+				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
 				session.chronicle, session.notice_feed,
 				session.game_session.bus if session.game_session != null else null,
 				actor_id, cult, _in_dungeon, false
@@ -2157,6 +2159,8 @@ func action_context_interact() -> void:
 					_hud_last_sig = ""
 					_refresh_hud_if_dirty()
 				return
+		if ValleyEconomyBinding.of(self).try_interact(pos):  # WS7/Q5: caravan carts and re-hosted props
+			return
 
 		if show_legacy_kiosk_props:
 			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
@@ -2281,6 +2285,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			road_encounters.import_state_dict(loaded_enc_state as Dictionary)
 		if loaded_wild_state is Dictionary and not (loaded_wild_state as Dictionary).is_empty() and wilderness_sites != null and is_instance_valid(wilderness_sites):
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
+		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
