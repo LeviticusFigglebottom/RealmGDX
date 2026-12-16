@@ -4,17 +4,17 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 04:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 04:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
 | 0 toolchain | `claude/cloud-toolchain` | ceec191 | **merged** into integration `3ebbef4` (INBOX 03:10) | core 23/23, data_tools 55/55, chronicle goldens 6/6 + long 18/18 | none |
-| 1 ws4-clock | `claude/cloud-ws4-clock` | 2abaac4 | running | pending | tbd |
+| 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **ready to merge** | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
 | 2 ws6-magic | `claude/cloud-ws6-magic` |  | running | pending | tbd |
 | 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
 | 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **ready to merge** | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
 | 5 ws5-deeds | `claude/cloud-ws5-deeds` | 374b8ae | running (WS4-independent parts first) | pending | tbd |
-| 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **ready to merge** | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
+| 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | 3b66532 | running: verifying and finishing headless | pending | tbd |
 | PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
 | PC overhaul-ai | `claude/overhaul-ai` | edc2a5a | running: WIP review + headless parts | pending | tbd |
@@ -116,3 +116,30 @@ Every lane branch merges this branch, so merge it first. Started lane WS10 (head
   - Arrows and spells don't hit occupants yet.
   - Loot is not yet in the ItemLedger (WS7).
   - Occupants are not saved.
+
+### 2026-12-16 04:35 UTC: `claude/cloud-ws4-clock` ready to merge (`cb00bf5`)
+- **Living clock** (`game/world/clock/living_clock.gd`):
+  - Every game hour the sky clock runs advances the Chronicle one hour.
+  - The refresh is spread one job per frame: news, prices, quests, map, then weather and sky.
+  - Events become notices where the player stands and arrival-digest items for other places.
+  - A fresh journey starts at 18:00 (`session_config["start_hour"]`); a loaded save keeps its saved time.
+  - `time.day_length_min` is now applied to the valley sky; it was ignored before.
+- **Keys:** F11 `open_chronicle_book` (ValleyHUD Chronicle Book). F8 `open_worldline`, a new player Worldline
+  ledger. The developer divergence viewer now needs `--dev-shortcuts` and a debug build. Both keys are remappable.
+- **Gates:**
+  - Two in-game days of walking move the tick exactly +2880.
+  - All 8 prices move.
+  - The 60 fps and 30 fps walks give the same `state_hash`, equal to a direct `run_to_tick`.
+- **Rollover cost** (headless, shared CPU): the Chronicle step is 0.04-0.09 ms; the worst clock frame in the valley
+  is 11.7-17.9 ms (it was 250-335 ms before two fixes):
+  - `QuestDirector.sync` gets an opt-in `skip_settled_closed` flag, off by default.
+  - The weather soundscape loops are now built on worker threads.
+- **Act on:**
+  - **Input count:** it is now **124**. The `launcher.gd` `run_boot_check()` and 4 tests are updated. The docs merged
+    from ws11 say 122, so a docs-sync pass will fix that and the HOW_TO_PLAY keys after the lanes land.
+  - **Shared-file edits** (list in the README): `living_valley.gd`, `launcher.gd`, `valley_hud.gd`,
+    `quest_director.gd`, `accessibility_verifier.gd`, `route_perf.gd`, `ui_owed_shots.gd`, `test_valley_polish.gd`.
+  - **Gamepad gap:** there is no direct pad path to either new page yet.
+  - **Seen once:** `test_valley_polish` crashed once (signal 11) in the world-grammar worker
+    (`voxel_craft_job.gd:139`) before any clock code ran; the rerun passed. This looks like the known valley segfault.
+- **Handed on:** the API to ws5-deeds (merging it now); the start-hour hook to slice-ws1.
