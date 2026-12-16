@@ -164,7 +164,18 @@ func _run() -> void:
 	# 2. All 4 Combat Anchors Populated + Strict Draw-Call & Light Budgets
 	# ------------------------------------------------------------------
 	var combat_dc := lv.combat_encounters.get_draw_call_estimate()
-	var total_dc := lv.get_total_draw_call_estimate()
+	var tree_dc := lv.get_total_draw_call_estimate()
+	# The voxel overworld (world.terrain_mode = voxel) is some 450 range-culled terrain tiles and flora
+	# batches over the whole 512 m valley. This walk counts nodes in the tree, not what a frame draws,
+	# so the terrain share is taken out here; the renderer's count on the route_perf paths gates it.
+	var terrain_node := lv.world.get_node_or_null(^"ValleyTerrain/VoxelOverworld") as Node3D
+	var terrain_dc := 0
+	if terrain_node != null:
+		var was_visible := terrain_node.visible
+		terrain_node.visible = false
+		terrain_dc = tree_dc - lv.get_total_draw_call_estimate()
+		terrain_node.visible = was_visible
+	var total_dc := tree_dc - terrain_dc
 	var light_audit := _audit_lights(lv)
 	var pop_ok := (
 		int(ce_summary.get("dummies", 0)) == 3
@@ -178,8 +189,8 @@ func _run() -> void:
 	)
 	_gate("P6B-02", pop_ok,
 		"All 4 combat anchors populated (3 dummies, 1 duelist, 3 bandits, 3 wolves, 3 stags); draw calls <= 280 & 0 unculled OmniLights",
-		"combat_dc=%d (<85) total_valley_dc=%d (<=280) omnis=%d (unculled=%d)" % [
-			combat_dc, total_dc, int(light_audit["total"]), int(light_audit["unculled"]),
+		"combat_dc=%d (<85) total_valley_dc=%d (<=280, voxel terrain nodes %d not counted) omnis=%d (unculled=%d)" % [
+			combat_dc, total_dc, terrain_dc, int(light_audit["total"]), int(light_audit["unculled"]),
 		],
 		"cdc=%d|tdc=%d|om=%d" % [combat_dc, total_dc, int(light_audit["total"])])
 
@@ -297,7 +308,11 @@ func _run() -> void:
 		if parry_fired:
 			break
 	var aldric_staggered := String(lv.combat_encounters.get_target_status("duelist_ser_aldric").get("state", "")) == "staggered"
+	# The parry spark is the shared feedback VFX's (CombatFeedbackVfx.spawn_parry_spark, 6 cubes, spec 6.3): the
+	# encounter no longer throws a second burst of its own beside it (camera request 16).
 	var parry_sparks := int(lv.last_parry_event.get("sparks_spawned", 0))
+	if lv.combat_feedback_vfx != null and is_instance_valid(lv.combat_feedback_vfx):
+		parry_sparks += lv.combat_feedback_vfx.live_cube_count()
 
 	# Finish friendly spar -> Ser Aldric yields non-lethally at <= 15% HP & restores both fighters!
 	var yielded := false

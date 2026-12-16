@@ -34,7 +34,9 @@ const AI_TICK_RADIUS_M := 95.0
 const BANDIT_AGGRO_RADIUS_M := 22.0
 const WOLF_AGGRO_RADIUS_M := 18.0
 const SPAR_YIELD_HP_RATIO := 0.15
-const HIT_COLLIDER_LAYER := 1 | (1 << 4)
+## What the hero's arrows and bolts strike: physics layer 5 only (HitSweeper.HURT_LAYER). Bodies that block a walker
+## are separate (a fighter is a RigActor on the actor layer; a dummy has its own post).
+const HIT_COLLIDER_LAYER := 1 << 4
 const MAX_ACTIVE_ENEMY_ARROWS := 12
 
 const ARMORY_MATERIAL_TIERS: Array[String] = ["steel", "silvered", "masterwork_gilt"]
@@ -52,16 +54,11 @@ var sim_time: float = 0.0
 
 var _world: ValleyWorld = null
 var _style: RigStyle = null
-var _npc_mat: ShaderMaterial = null
-var _npc_glow: ShaderMaterial = null
-var _wildlife_mat: ShaderMaterial = null
 
 var _encounters_root: Node3D = null
 var _projectiles_root: Node3D = null
 var _loot_root: Node3D = null
 var _vfx_root: Node3D = null
-
-var _shared_spark_vfx: WeaponTrailVfx = null
 
 ## Entity registries (ordered Arrays + O(1) id lookup).
 var _dummies: Array[Dictionary] = []
@@ -72,13 +69,12 @@ var _loot_drops: Array[Dictionary] = []
 var _enemy_arrows: Array[Dictionary] = []
 var _targets_by_id: Dictionary = {}
 
-## MultiMesh wildlife articulation batches (6 draw calls total for ALL 6 sculpted wolves & stags!).
-var _wolf_bodies_mmi: MultiMeshInstance3D = null
-var _wolf_legs_mmi: MultiMeshInstance3D = null
-var _wolf_tails_mmi: MultiMeshInstance3D = null
-var _stag_bodies_mmi: MultiMeshInstance3D = null
-var _stag_heads_mmi: MultiMeshInstance3D = null
-var _stag_legs_mmi: MultiMeshInstance3D = null
+## Wolves and stags are frame-swapped voxel models (data/ai/voxel_props.json): one MultiMesh per pose frame in use.
+var _beast_mm: Dictionary = {}      # model frame -> MultiMeshInstance3D
+var _beast_n: Dictionary = {}
+var _beast_root: Node3D = null
+## Ser Aldric's recruits (scenery).
+var _recruits: Array[Dictionary] = []
 
 ## Training Yard Smithy Armory Rack state.
 var _armory_rack_node: Node3D = null
@@ -98,7 +94,8 @@ var _torn_down: bool = false
 
 ## AI track: enemy rules from data/ai/combat_enemies.json (game/ai/combat_brain.gd).
 var _brain: CombatBrain = null
-var _tokens: CombatBrain.TokenPool = null        # the bandits' and Ser Aldric's pool for the local target
+var _tokens: CombatBrain.TokenPool = null        # slot 0's pool (kept by name for the tests)
+var _tokens_by_slot: Dictionary = {}             # player slot -> TokenPool: attack tokens are per target (spec 5.6)
 var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the pack
 var _bandit_home := Vector3.ZERO
 var _wolf_home := Vector3.ZERO
@@ -109,6 +106,15 @@ var _stag_flee_m: Dictionary = {"sneak": 6.0, "walk": 11.0, "run": 14.0, "sprint
 ## Shortest wind-up any enemy has actually played, and the most enemies seen in wind-up or active at once (tests).
 var min_windup_played_s := INF
 var peak_simultaneous_swings := 0
+## Enemy blows that touched a body, by how the body answered: hit, blocked, guard_broken, parry, dodged.
+var swept_blows := 0
+var swing_results: Dictionary = {}
+var _player_targets: Array = []
+var _rows: Array = []
+var _proxy: RigActor = null
+var _events: Array = []
+var _damage_applied := 0.0
+var _proxy_damage := 0.0
 
 
 func _exit_tree() -> void:
@@ -138,10 +144,14 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	for an_v: Variant in (AiData.load_doc("wildlife").get("animals", []) as Array):
 		if String((an_v as Dictionary).get("id", "")) == "red_deer":
 			_stag_flee_m = (an_v as Dictionary)["flee_m"] as Dictionary
-	_tokens = _brain.new_token_pool("normal")
+	_tokens_by_slot = {}
 	_wolf_tokens = _brain.new_token_pool("normal")
 	min_windup_played_s = INF
 	peak_simultaneous_swings = 0
+	swept_blows = 0
+	swing_results = {}
+	_player_targets = []
+	_rows = []
 
 	_init_shared_resources()
 
@@ -161,11 +171,10 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_vfx_root.name = "CombatVfx"
 	add_child(_vfx_root)
 
-	_shared_spark_vfx = WeaponTrailVfx.new()
-	_shared_spark_vfx.name = "SharedClashSparks"
-	_vfx_root.add_child(_shared_spark_vfx)
-	if _shared_spark_vfx.get_sparks_multimesh() != null:
-		_shared_spark_vfx.get_sparks_multimesh().visible = false
+	_beast_root = Node3D.new()
+	_beast_root.name = "Beasts"
+	_encounters_root.add_child(_beast_root)
+	_tokens = _pool_for(0)
 
 	var anchors := _resolve_anchors(world)
 	_build_training_yard(anchors["village_training_yard"] as Dictionary)
@@ -203,14 +212,15 @@ func prepare_for_teardown() -> void:
 	_projectiles_root = null
 	_loot_root = null
 	_vfx_root = null
-	_shared_spark_vfx = null
 	_armory_rack_node = null
-	_wolf_bodies_mmi = null
-	_wolf_legs_mmi = null
-	_wolf_tails_mmi = null
-	_stag_bodies_mmi = null
-	_stag_heads_mmi = null
-	_stag_legs_mmi = null
+	_beast_mm.clear()
+	_beast_n.clear()
+	_beast_root = null
+	_proxy = null
+	_recruits.clear()
+	_player_targets = []
+	_rows = []
+	_events = []
 
 	_dummies.clear()
 	_fighters.clear()
@@ -221,25 +231,13 @@ func prepare_for_teardown() -> void:
 	_world = null
 	_brain = null
 	_tokens = null
+	_tokens_by_slot = {}
 	_wolf_tokens = null
-	_npc_mat = null
-	_npc_glow = null
-	_wildlife_mat = null
 	_style = null
 
 
 func _init_shared_resources() -> void:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
-	if _npc_mat == null:
-		_npc_mat = ShaderMaterial.new()
-		_npc_mat.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
-		_npc_mat.set_shader_parameter(&"conditions", 0.0)
-		_npc_mat.set_shader_parameter(&"sky_occlusion", 0.0)
-	if _npc_glow == null:
-		_npc_glow = ShaderMaterial.new()
-		_npc_glow.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
-	if _wildlife_mat == null:
-		_wildlife_mat = _PropMats.create_vertex_tinted_material(_PropMats.KIND_CLOTH, 0.84, 0.0)
 
 
 func _ground_y(x: float, z: float, fallback_y: float = 0.0) -> float:
@@ -365,6 +363,19 @@ func _build_training_yard(anchor: Dictionary) -> void:
 			Vector3(0.0, 0.86, 0.0)
 		)
 		pivot.add_child(body)
+		# The post a walker cannot pass through (actor layer; the hit body above is layer 5 only).
+		var post := StaticBody3D.new()
+		post.name = "Post_" + String(dspec["id"])
+		post.collision_layer = RigActor.ACTOR_LAYER
+		post.collision_mask = 0
+		var post_cs := CollisionShape3D.new()
+		var post_cap := CapsuleShape3D.new()
+		post_cap.radius = 0.30
+		post_cap.height = 1.72
+		post_cs.shape = post_cap
+		post_cs.position = Vector3(0.0, 0.86, 0.0)
+		post.add_child(post_cs)
+		d_node.add_child(post)
 
 		var rec := {
 			"id": String(dspec["id"]),
@@ -436,7 +447,6 @@ func _build_training_yard(anchor: Dictionary) -> void:
 		"windup_sec": 0.55,
 		"active_sec": 0.16,
 		"recover_sec": 0.52,
-		"reach_m": 2.35,
 		"guard_break": false,
 		"move_speed": 2.8,
 		"hostile": false,
@@ -448,6 +458,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 	})
 	_fighters.append(duelist)
 	_targets_by_id[String(duelist["id"])] = duelist
+	_build_recruits(ty_root, center, dpos)
 
 
 # ==============================================================================
@@ -475,7 +486,8 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"display_name": "Crag Skirmisher",
 			"kind": "bandit",
 			"faction": "crag_bandits",
-			"role": &"guard",
+			"role": &"bandit",
+			"gear_kit": &"outlaw",
 			"archetype": "falchion",
 			"material_tier": "iron",
 			"shield_kind": "buckler",
@@ -489,7 +501,6 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"windup_sec": 0.44,
 			"active_sec": 0.15,
 			"recover_sec": 0.48,
-			"reach_m": 2.25,
 			"guard_break": false,
 			"move_speed": 3.25,
 			"hostile": true,
@@ -504,7 +515,8 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"display_name": "Ironhand Cleaver",
 			"kind": "bandit",
 			"faction": "crag_bandits",
-			"role": &"artisan",
+			"role": &"bandit",
+			"gear_kit": &"outlaw",
 			"archetype": "great_dane_axe",
 			"material_tier": "iron",
 			"shield_kind": "",
@@ -518,7 +530,6 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"windup_sec": 0.72,
 			"active_sec": 0.18,
 			"recover_sec": 0.95,
-			"reach_m": 2.75,
 			"guard_break": true,
 			"move_speed": 2.45,
 			"hostile": true,
@@ -533,7 +544,8 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 			"display_name": "Watchtower Marksman",
 			"kind": "bandit",
 			"faction": "crag_bandits",
-			"role": &"farmer",
+			"role": &"bandit",
+			"gear_kit": &"outlaw",
 			"archetype": "recurve_bow",
 			"material_tier": "steel",
 			"shield_kind": "",
@@ -567,77 +579,54 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 
 
 func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
-	var f_root := Node3D.new()
-	f_root.name = "Fighter_" + String(spec["id"])
 	var pos: Vector3 = spec["pos"] as Vector3
-	f_root.position = pos
-	parent.add_child(f_root)
-
-	var rig: Node3D = null        # a CrowdRig: one skinned mesh, one draw call (plus one per shadow cascade)
-	var anim: RigAnimator = null
-	var w_node: Node3D = null
-	var s_node: Node3D = null
-	var trail: WeaponTrailVfx = null
-
 	var arch := String(spec.get("archetype", "arming_sword"))
 	var tier := String(spec.get("material_tier", "steel"))
 	var sh_kind := String(spec.get("shield_kind", ""))
-	var is_2h := int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)) >= 2
+	var kind := String(spec["kind"])
 
-	if visuals_built:
-		var look: NpcLook = NpcAssembler.look_for({
-			person_seed = int(spec.get("person_seed", 701)),
-			lineage_seed = int(spec.get("person_seed", 701)) / 3,
-			culture = &"hearthfolk",
-			role = spec.get("role", &"guard"),
-			wealth = &"wealthy" if String(spec["kind"]) == "duelist" else &"common",
-			sex = &"m",
-			age_band = &"adult",
-		}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
-		var desc := NpcAssembler.build_rig_desc(look)
-		rig = CrowdRig.from_desc(desc, _npc_mat, _npc_glow)
-		if rig == null:
-			var vr := VoxelRig.new()
-			vr.build(desc, _npc_mat, _npc_glow)
-			_compact_voxel_rig_meshes(vr)
-			rig = vr
-		rig.name = "Rig"
-		f_root.add_child(rig)
+	# The body: a RigActor in its kit (bandits in the outlaw kit: hide jack, rag sleeves, one rusted spaulder,
+	# kerchief), built headless too, because its weapon segment and hurtboxes are what a blow is resolved with.
+	var look: NpcLook = NpcAssembler.look_for({
+		person_seed = int(spec.get("person_seed", 701)),
+		lineage_seed = int(spec.get("person_seed", 701)) / 3,
+		culture = &"hearthfolk",
+		role = spec.get("role", &"guard"),
+		gear_kit = spec.get("gear_kit", &""),
+		wealth = &"wealthy" if kind == "duelist" else &"common",
+		sex = &"m",
+		age_band = &"adult",
+	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var actor := EncounterActor.new()
+	actor.name = "Fighter_" + String(spec["id"])
+	actor.encounter_id = String(spec["id"])
+	parent.add_child(actor)
+	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, arch, tier, sh_kind, AiData.key_id(String(spec["id"])))
+	actor.place(pos, 0.0)
+	actor.vitals.max_hp = float(spec.get("hp", 80.0))
+	actor.vitals.hp = float(spec.get("hp", 80.0))
 
-		w_node = WeaponKit.make_archetype(arch, tier)
-		if w_node != null:
-			rig.call(&"hold", &"weapon_r", w_node)
-		if not sh_kind.is_empty():
-			s_node = WeaponKit.make_shield(sh_kind, tier)
-			if s_node != null:
-				rig.call(&"hold", &"weapon_l", s_node)
+	var trail: WeaponTrailVfx = null
+	if visuals_built and bool(spec.get("with_trail", false)) and actor.weapon != null:
+		trail = WeaponTrailVfx.new()
+		trail.name = "Trail_" + String(spec["id"])
+		_vfx_root.add_child(trail)
+		trail.attach_to_weapon(actor.weapon)
+		trail.set_trail_preset("steel" if kind == "duelist" else "blood_iron")
+		if trail.get_sparks_multimesh() != null:
+			trail.get_sparks_multimesh().visible = false
 
-		if bool(spec.get("with_trail", false)) and w_node != null:
-			trail = WeaponTrailVfx.new()
-			trail.name = "Trail_" + String(spec["id"])
-			_vfx_root.add_child(trail)
-			trail.attach_to_weapon(w_node)
-			trail.set_trail_preset("steel" if String(spec["kind"]) == "duelist" else "blood_iron")
-			if trail.get_sparks_multimesh() != null:
-				trail.get_sparks_multimesh().visible = false
-
-		if _style != null:
-			anim = RigAnimator.new(_style)
-			anim.family = &"heavy" if is_2h else &"blade"
-			var mv := WeaponLoadoutController.get_moveset_profile(arch, "", not sh_kind.is_empty(), tier)
-			anim.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-			anim.on_floor = true
-			rig.call(&"set_pose", anim.evaluate(0.016))
-
+	# What the hero's arrows and bolts strike (layer 5 only).
+	var h := actor.figure_height
 	var body := _create_hit_collider(
 		String(spec["id"]),
 		String(spec.get("impact_material", "flesh")),
 		String(spec.get("armor_type", "leather")),
-		0.40,
-		1.68,
-		Vector3(0.0, 0.84, 0.0)
+		0.36,
+		h,
+		Vector3(0.0, h * 0.5, 0.0)
 	)
-	f_root.add_child(body)
+	actor.add_child(body)
 
 	var patrol_arr: Array[Vector3] = []
 	for p_v: Variant in (spec.get("patrol_points", [pos]) as Array):
@@ -646,10 +635,10 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 	if patrol_arr.is_empty():
 		patrol_arr.append(pos)
 
-	return {
+	var f := {
 		"id": String(spec["id"]),
 		"display_name": String(spec["display_name"]),
-		"kind": String(spec["kind"]),
+		"kind": kind,
 		"faction": String(spec["faction"]),
 		"archetype": arch,
 		"material_tier": tier,
@@ -663,10 +652,12 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 		"max_poise": float(spec.get("poise", 35.0)),
 		"attack_damage": float(spec.get("attack_damage", 15.0)),
 		"attack_poise": float(spec.get("attack_poise", 16.0)),
-		"windup_sec": float(spec.get("windup_sec", 0.55)),
+		"windup_sec": maxf(float(spec.get("windup_sec", 0.55)), CombatProfiles.telegraph_min_sec()),
 		"active_sec": float(spec.get("active_sec", 0.16)),
 		"recover_sec": float(spec.get("recover_sec", 0.55)),
-		"reach_m": float(spec.get("reach_m", 2.35)),
+		# Reach is the weapon's own (profiles.json, capsule centre to tip). The swing is swept, so this only says
+		# from how far the fighter starts one.
+		"reach_m": float(spec.get("reach_m", actor.reach_m())),
 		"ranged": bool(spec.get("ranged", false)),
 		"guard_break": bool(spec.get("guard_break", false)),
 		"move_speed": float(spec.get("move_speed", 2.8)),
@@ -674,7 +665,7 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 		"spar_active": bool(spec.get("spar_active", false)),
 		"aggro": false,
 		"alive": true,
-		"state": "idle",        # idle | patrol | chase | windup | active | recover | block | staggered | yielded | defeated
+		"state": "idle",        # idle | patrol | chase | alert | windup | active | recover | staggered | return | flee | yielded | defeated
 		"state_t": 0.0,
 		"cooldown_t": 0.65,
 		"stagger_t": 0.0,
@@ -686,61 +677,99 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 		"patrol_points": patrol_arr,
 		"patrol_idx": 0,
 		"radius": 0.45,
-		"height": 1.68,
-		"head_y": 1.38,
+		"height": h,
+		"head_y": h * 0.82,
 		"loot_index": int(spec.get("loot_index", 0)),
 		"loot_dropped": false,
-		"node": f_root,
-		"rig": rig,
-		"anim": anim,
-		"weapon_node": w_node,
-		"shield_node": s_node,
+		"node": actor,
+		"actor": actor,
+		"rig": actor.rig,
+		"anim": actor.anim,
+		"weapon_node": actor.weapon,
+		"shield_node": actor.shield,
 		"trail": trail,
 		"collider": body,
 		"hits_taken": 0,
+		"target_slot": -1,
+		"hurt_by_slot": -1,
+		"hurt_at": -100.0,
+		"corpse_t": -1.0,
+		"swings": 0,
 	}
+	actor.hit_dealt.connect(_on_fighter_blow.bind(f))
+	return f
 
 
-## Compacts distal static bone meshes on combat NPC VoxelRigs (hands -> forearms, off-hand forearm ->
-## upper arm, feet -> shins -> thighs, torso -> hips) so each articulated humanoid uses 7 draw calls
-## instead of 15 while keeping full right-arm swing elbow bends, head/torso animation, and all sockets!
-static func _compact_voxel_rig_meshes(rig: VoxelRig) -> void:
-	if rig == null:
+## Ser Aldric's recruits: three townsfolk in the watch's kit with wooden wasters, drilling cuts in a line while he is
+## in the yard. They are scenery (no hurtboxes, no brain): they stop and watch when a duel starts.
+func _build_recruits(parent: Node3D, center: Vector3, face_at: Vector3) -> void:
+	if not visuals_built:
 		return
-	var merge_pairs: Array[Array] = [
-		[&"hand_r", &"lower_arm_r"],
-		[&"hand_l", &"lower_arm_l"],
-		[&"lower_arm_l", &"upper_arm_l"],
-		[&"foot_r", &"lower_leg_r"],
-		[&"lower_leg_r", &"upper_leg_r"],
-		[&"foot_l", &"lower_leg_l"],
-		[&"lower_leg_l", &"upper_leg_l"],
-		[&"torso", &"hips"],
-	]
-	for pair: Array in merge_pairs:
-		var child_bone: StringName = pair[0]
-		var parent_bone: StringName = pair[1]
-		if not rig.meshes.has(child_bone) or not rig.meshes.has(parent_bone):
+	var spots: Array[Vector3] = [Vector3(4.6, 0.0, -1.6), Vector3(5.4, 0.0, 0.4), Vector3(4.6, 0.0, 2.4)]
+	for i in spots.size():
+		var p := center + spots[i]
+		p.y = _ground_y(p.x, p.z, center.y)
+		var look: NpcLook = NpcAssembler.look_for({
+			person_seed = world_seed * 389 + 911 + i * 17,
+			lineage_seed = world_seed * 7 + 31 + i,
+			culture = &"hearthfolk",
+			role = &"guard",
+			wealth = &"poor",
+			sex = &"f" if i == 1 else &"m",
+			age_band = &"youth" if i == 2 else &"adult",
+		}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
+		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
+		rig.name = "Recruit_%d" % i
+		parent.add_child(rig)
+		rig.position = p
+		var yaw := atan2(face_at.x - p.x, face_at.z - p.z)
+		rig.rotation.y = yaw
+		rig.set_casts_shadow(i == 0)
+		rig.hold(&"weapon_r", AiProps.make_prop(&"waster"))
+		var anim := RigAnimator.new(_style)
+		anim.on_floor = true
+		_recruits.append({"rig": rig, "anim": anim, "look": look, "pos": p, "yaw": yaw, "t": float(i) * 0.7, "accum": 0.0})
+
+
+func _tick_recruits(dt: float, rows: Array) -> void:
+	if _recruits.is_empty():
+		return
+	var aldric: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	var present := bool(aldric.get("present", true))
+	var duel := bool(aldric.get("spar_active", false))
+	for r: Dictionary in _recruits:
+		var rig := r["rig"] as CrowdRig
+		if rig == null or not is_instance_valid(rig):
 			continue
-		var c_mi: MeshInstance3D = rig.meshes[child_bone] as MeshInstance3D
-		var p_mi: MeshInstance3D = rig.meshes[parent_bone] as MeshInstance3D
-		var c_node: Node3D = rig.bones[child_bone] as Node3D
-		if c_mi == null or p_mi == null or c_mi.mesh == null or p_mi.mesh == null or c_node == null:
+		rig.visible = present
+		if not present:
 			continue
-		var p_mat := p_mi.get_surface_override_material(0)
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.append_from(p_mi.mesh, 0, Transform3D.IDENTITY)
-		var rel_xf := Transform3D(c_node.basis, c_node.position)
-		st.append_from(c_mi.mesh, 0, rel_xf)
-		var merged := st.commit()
-		p_mi.mesh = merged
-		if p_mat != null and merged.get_surface_count() > 0:
-			p_mi.set_surface_override_material(0, p_mat)
-		if c_mi.get_parent() != null:
-			c_mi.get_parent().remove_child(c_mi)
-		c_mi.free()
-		rig.meshes.erase(child_bone)
+		var rp: Vector3 = r["pos"]
+		var near_m := INF
+		for row: Dictionary in rows:
+			near_m = minf(near_m, _flat_dist(rp, row["pos"] as Vector3))
+		# Nobody near: not drawn at all past 90 m, and only the first casts a shadow, only within 25 m (each caster
+		# is one more draw per shadow cascade).
+		rig.visible = near_m <= 90.0
+		rig.set_casts_shadow(rig.name == &"Recruit_0" and near_m <= 25.0)
+		if near_m > 70.0:
+			continue
+		r["t"] = float(r["t"]) + dt
+		r["accum"] = float(r["accum"]) + dt
+		if near_m > 30.0 and float(r["accum"]) < 0.1:
+			continue
+		var anim := r["anim"] as RigAnimator
+		anim.speed = 0.0
+		var pose := anim.evaluate(float(r["accum"]))
+		r["accum"] = 0.0
+		pose = NpcAssembler.apply_posture(pose, r["look"], false, 7.0)
+		ResidentPoses.apply(pose, &"idle_look" if duel else &"drill", float(r["t"]))
+		var want_yaw := float(r["yaw"])
+		if duel:
+			var ap: Vector3 = aldric["pos"]
+			want_yaw = atan2(ap.x - rp.x, ap.z - rp.z)
+		rig.rotation.y = lerp_angle(rig.rotation.y, want_yaw, clampf(dt * 3.0, 0.0, 1.0))
+		rig.set_pose(pose)
 
 
 # ==============================================================================
@@ -757,7 +786,6 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 	var pts: Array = anchor.get("patrol_points", []) as Array
 	var names: Array[String] = ["Timber Wolf Alpha", "Deepwood Stalker", "Timber Pack-Runner"]
 	var ids: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
-	var wolf_body_mesh: ArrayMesh = _build_wolf_body_mesh() if visuals_built else null
 
 	for i in 3:
 		var base_p: Vector3
@@ -796,7 +824,7 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 			"windup_sec": 0.48,
 			"active_sec": 0.16,
 			"recover_sec": 0.62,
-			"reach_m": 2.1,
+			"reach_m": 0.92,
 			"move_speed": 4.2,
 			"hostile": true,
 			"aggro": false,
@@ -819,43 +847,16 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 			"node": w_node,
 			"collider": body,
 			"hits_taken": 0,
+			"striker": BeastStriker.new(),
+			"frame": "stand",
+			"scale": 1.12 if i == 0 else 1.0,
+			"target_slot": -1,
+			"hurt_by_slot": -1,
+			"hurt_at": -100.0,
+			"corpse_t": -1.0,
 		}
 		_wolves.append(rec)
 		_targets_by_id[ids[i]] = rec
-
-	if visuals_built:
-		var wb_mm := MultiMesh.new()
-		wb_mm.transform_format = MultiMesh.TRANSFORM_3D
-		wb_mm.mesh = wolf_body_mesh
-		wb_mm.instance_count = 3
-		_wolf_bodies_mmi = MultiMeshInstance3D.new()
-		_wolf_bodies_mmi.name = "WolfBodiesBatch"
-		_wolf_bodies_mmi.multimesh = wb_mm
-		_wolf_bodies_mmi.material_override = _wildlife_mat
-		_wolf_bodies_mmi.extra_cull_margin = 48.0
-		pack_root.add_child(_wolf_bodies_mmi)
-
-		var leg_mm := MultiMesh.new()
-		leg_mm.transform_format = MultiMesh.TRANSFORM_3D
-		leg_mm.mesh = _build_animal_leg_mesh(0.068, 0.042, 0.48, Color(0.32, 0.30, 0.29))
-		leg_mm.instance_count = 12
-		_wolf_legs_mmi = MultiMeshInstance3D.new()
-		_wolf_legs_mmi.name = "WolfLegsBatch"
-		_wolf_legs_mmi.multimesh = leg_mm
-		_wolf_legs_mmi.material_override = _wildlife_mat
-		_wolf_legs_mmi.extra_cull_margin = 48.0
-		pack_root.add_child(_wolf_legs_mmi)
-
-		var tail_mm := MultiMesh.new()
-		tail_mm.transform_format = MultiMesh.TRANSFORM_3D
-		tail_mm.mesh = _build_wolf_tail_mesh()
-		tail_mm.instance_count = 3
-		_wolf_tails_mmi = MultiMeshInstance3D.new()
-		_wolf_tails_mmi.name = "WolfTailsBatch"
-		_wolf_tails_mmi.multimesh = tail_mm
-		_wolf_tails_mmi.material_override = _wildlife_mat
-		_wolf_tails_mmi.extra_cull_margin = 48.0
-		pack_root.add_child(_wolf_tails_mmi)
 
 
 # ==============================================================================
@@ -871,7 +872,6 @@ func _build_woodland_stags(anchor: Dictionary) -> void:
 	var pts: Array = anchor.get("patrol_points", []) as Array
 	var names: Array[String] = ["Great Red Hart", "Woodland Stag", "Glade Buck"]
 	var ids: Array[String] = ["stag_hart", "stag_buck", "stag_yearling"]
-	var stag_body_mesh: ArrayMesh = _build_stag_body_mesh() if visuals_built else null
 
 	for i in 3:
 		var base_p: Vector3
@@ -920,43 +920,12 @@ func _build_woodland_stags(anchor: Dictionary) -> void:
 			"node": s_node,
 			"collider": body,
 			"hits_taken": 0,
+			"frame": "stand",
+			"scale": 1.0 if i == 0 else (0.94 if i == 1 else 0.86),
+			"corpse_t": -1.0,
 		}
 		_stags.append(rec)
 		_targets_by_id[ids[i]] = rec
-
-	if visuals_built:
-		var sb_mm := MultiMesh.new()
-		sb_mm.transform_format = MultiMesh.TRANSFORM_3D
-		sb_mm.mesh = stag_body_mesh
-		sb_mm.instance_count = 3
-		_stag_bodies_mmi = MultiMeshInstance3D.new()
-		_stag_bodies_mmi.name = "StagBodiesBatch"
-		_stag_bodies_mmi.multimesh = sb_mm
-		_stag_bodies_mmi.material_override = _wildlife_mat
-		_stag_bodies_mmi.extra_cull_margin = 48.0
-		herd_root.add_child(_stag_bodies_mmi)
-
-		var head_mm := MultiMesh.new()
-		head_mm.transform_format = MultiMesh.TRANSFORM_3D
-		head_mm.mesh = _build_stag_neck_antlers_mesh()
-		head_mm.instance_count = 3
-		_stag_heads_mmi = MultiMeshInstance3D.new()
-		_stag_heads_mmi.name = "StagAntlerHeadsBatch"
-		_stag_heads_mmi.multimesh = head_mm
-		_stag_heads_mmi.material_override = _wildlife_mat
-		_stag_heads_mmi.extra_cull_margin = 48.0
-		herd_root.add_child(_stag_heads_mmi)
-
-		var leg_mm := MultiMesh.new()
-		leg_mm.transform_format = MultiMesh.TRANSFORM_3D
-		leg_mm.mesh = _build_animal_leg_mesh(0.058, 0.032, 0.82, Color(0.50, 0.31, 0.19))
-		leg_mm.instance_count = 12
-		_stag_legs_mmi = MultiMeshInstance3D.new()
-		_stag_legs_mmi.name = "StagLegsBatch"
-		_stag_legs_mmi.multimesh = leg_mm
-		_stag_legs_mmi.material_override = _wildlife_mat
-		_stag_legs_mmi.extra_cull_margin = 48.0
-		herd_root.add_child(_stag_legs_mmi)
 
 
 static func _create_hit_collider(
@@ -988,19 +957,32 @@ static func _create_hit_collider(
 # Core Deterministic Combat API
 # ==============================================================================
 
-## Resolves a player melee sweep against all nearby combat targets (dummies, Ser Aldric, bandits, wolves, stags).
-## Computes armor DR vs `armor_pierce`, headshot/crit, stagger, poise break, hit-stop ms, clash sparks,
-## and emits `combat_hit` & `loot_dropped` signals cleanly!
+## Resolves one of the hero's melee swings against the encounter targets (dummies, Ser Aldric, bandits, wolves,
+## stags). Reach and arc are the weapon's own from data/combat/profiles.json (reach_m capsule centre to tip, arc_deg),
+## the same numbers an enemy's swing is started from; the caller may pass what it already resolved:
+##   moveset.reach_total_m  reach in metres before the target's radius (lunge and forgiveness included)
+##   moveset.arc_deg        full swing arc in degrees
+##   moveset.target_id      the target the caller's own reach, arc and wall test chose
+## `attacker_slot` is the player slot that swung (the enemy remembers who hurt it).
 func apply_player_melee_hit(
 	origin: Vector3,
 	forward: Vector3,
 	moveset: Dictionary,
-	attacker_pos: Vector3
+	attacker_pos: Vector3,
+	attacker_slot: int = -1
 ) -> Dictionary:
 	var fwd := Vector3(forward.x, 0.0, forward.z)
 	fwd = fwd.normalized() if fwd.length_squared() > 1e-6 else Vector3(0.0, 0.0, -1.0)
 
-	var reach := maxf(float(moveset.get("reach_m", 1.0)), 0.55) + 1.15
+	var arch := String(moveset.get("archetype", "arming_sword"))
+	var tuned: Dictionary = CombatProfiles.resolve(arch, "tp") if CombatProfiles.has_archetype(arch) else {}
+	var reach := float(moveset.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
+	if tuned.get("reach_m", null) != null:
+		reach = float(tuned["reach_m"]) + float(tuned.get("lunge_m", 0.0)) * 0.5
+	if moveset.has("reach_total_m"):
+		reach = float(moveset["reach_total_m"])
+	var arc_deg := float(moveset.get("arc_deg", tuned.get("arc_deg", 120.0)))
+	var cone_cos := cos(deg_to_rad(arc_deg * 0.5))
 	var raw_dmg := float(moveset.get("base_damage", 18.0))
 	var dmg_mult := float(moveset.get("dmg_mult", 1.0))
 	raw_dmg *= dmg_mult
@@ -1008,25 +990,28 @@ func apply_player_melee_hit(
 	var poise_dmg := float(moveset.get("poise_damage", 1.0)) * 18.0
 	var guard_break := bool(moveset.get("guard_break", false))
 	var hit_stop_ms := int(moveset.get("hit_stop_ms", 60))
-	var cone_cos := 0.32 if reach >= 2.2 else 0.25
+	var want_id := String(moveset.get("target_id", ""))
 
 	var best_target: Dictionary = {}
 	var best_dist := 9999.0
 
 	for tgt_v: Variant in _all_targets():
 		var tgt: Dictionary = tgt_v as Dictionary
-		if not bool(tgt.get("alive", false)):
+		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
 			continue
 		var tpos: Vector3 = tgt["pos"] as Vector3
 		var to := Vector3(tpos.x - attacker_pos.x, 0.0, tpos.z - attacker_pos.z)
 		var dist := to.length()
-		var eff_reach := reach + float(tgt.get("radius", 0.45))
-		if dist > eff_reach:
+		if want_id != "":
+			# The caller chose: only that one, with a little slack for the frame between its test and this call.
+			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + 0.35:
+				best_target = tgt
+				break
 			continue
-		if dist > 0.18:
-			var dir := to / dist
-			if dir.dot(fwd) < cone_cos:
-				continue
+		if dist > reach + float(tgt.get("radius", 0.45)):
+			continue
+		if dist > 0.25 and (to / dist).dot(fwd) < cone_cos:
+			continue
 		if dist < best_dist:
 			best_dist = dist
 			best_target = tgt
@@ -1046,7 +1031,9 @@ func apply_player_melee_hit(
 		"hit_dir": fwd,
 		"is_headshot": is_crit,
 		"source": "melee",
-		"archetype": String(moveset.get("archetype", "arming_sword")),
+		"archetype": arch,
+		"attacker_slot": attacker_slot,
+		"attacker_pos": attacker_pos,
 	})
 
 
@@ -1121,11 +1108,15 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	# Check enemy shield block
 	var blocked := false
 	var guard_broken := false
+	var body := target.get("actor", null) as EncounterActor
+	if body != null and not is_instance_valid(body):
+		body = null
+	# A heavy swing in its active frames is not stopped by a light blow (hyper-armour, as for the hero).
+	if body != null and body.fsm.hyper_armour():
+		poise_dmg *= 0.3
 	if bool(target.get("blocking", false)) and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
-			target["blocking"] = false
-			target["state"] = "staggered"
-			target["stagger_t"] = 1.0
+			_stagger_target(target, 1.0)
 			guard_broken = true
 		else:
 			blocked = true
@@ -1141,13 +1132,11 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	target["hits_taken"] = int(target.get("hits_taken", 0)) + 1
 	target["last_damage"] = final_dmg
 
-	# Spawn metallic or elemental sparks on armor / shield / spell impact!
+	# Where the blow landed. The sparks themselves are the shared feedback VFX's (CombatFeedbackVfx, at most 8 cubes
+	# an event): whoever listens to combat_hit draws them, so this file throws none of its own.
 	var spark_pos := hit_pos
 	var imp_mat := String(target.get("impact_material", "flesh"))
 	var sparks_spawned := 0
-	if blocked or guard_broken or imp_mat == "metal" or String(params.get("source", "")) == "spell_bolt":
-		var sp_col := Color(1.0, 0.72, 0.24, 1.0) if String(params.get("source", "")) == "spell_bolt" else Color(1.0, 0.88, 0.52, 1.0)
-		sparks_spawned = _emit_clash_sparks(spark_pos, -hit_dir, sp_col, 14 if (blocked or guard_broken) else 10)
 
 	# Physical wobble impulse for Training Yard Armor Test Dummies!
 	if kind == "dummy":
@@ -1166,6 +1155,15 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	if kind != "dummy":
 		target["hp"] = maxf(0.0, float(target["hp"]) - final_dmg)
 		target["poise"] = float(target["poise"]) - poise_dmg
+		# Who did it: the enemy turns on the slot that hurt it (spec 5.2).
+		var by_slot := int(params.get("attacker_slot", -1))
+		if by_slot < 0 and not _rows.is_empty():
+			var from_p: Vector3 = params.get("attacker_pos", hit_pos) as Vector3
+			by_slot = int(_nearest_row(from_p, _rows).get("slot", -1))
+		target["hurt_by_slot"] = by_slot
+		target["hurt_at"] = sim_time
+		if body != null and not blocked:
+			body.react_hit(Vector3(hit_dir.x, 0.0, hit_dir.z), 0.6 if final_dmg < 20.0 else 1.1)
 		if bool(target.get("hostile", false)):
 			target["aggro"] = true
 			if kind == "bandit":
@@ -1179,18 +1177,20 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
-			target["state"] = "staggered"
-			target["stagger_t"] = maxf(0.95, _brain.stagger_min_s()) if _brain != null else 0.95
-			target["blocking"] = false
+			_stagger_target(target, maxf(0.95, _brain.stagger_min_s()) if _brain != null else 0.95)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
 		if kind == "duelist" and float(target["hp"]) <= float(target["max_hp"]) * SPAR_YIELD_HP_RATIO:
 			spar_yielded = true
 			target["spar_active"] = false
+			_release_tokens(tid)
 			target["state"] = "yielded"
 			target["state_t"] = 0.0
 			target["blocking"] = false
+			if body != null:
+				body.fsm.revive()
+				body.spec = {}
 			target["hp"] = float(target["max_hp"])
 			target["poise"] = float(target["max_poise"])
 			_spar_victories += 1
@@ -1213,9 +1213,13 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			var col: StaticBody3D = target.get("collider", null) as StaticBody3D
 			if col != null and is_instance_valid(col):
 				col.collision_layer = 0
-			var n3: Node3D = target.get("node", null) as Node3D
-			if n3 != null and is_instance_valid(n3):
-				n3.visible = false
+			_release_tokens(tid)
+			if _wolf_tokens != null:
+				_wolf_tokens.release(tid, sim_time)
+			target["corpse_t"] = _CORPSE_S
+			if body != null:
+				# The body topples where it stood and lies a while before it is taken off the field.
+				body.fall(Vector3(hit_dir.x, 0.0, hit_dir.z))
 			if kind == "bandit" and not bool(target.get("loot_dropped", false)):
 				target["loot_dropped"] = true
 				drop_info = _spawn_loot_drop(target)
@@ -1254,7 +1258,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	return result
 
 
-## Resolves player block or timed parry against an incoming strike (from Ser Aldric, bandits, wolves, or enemy arrows!).
+## Resolves player block or timed parry against an incoming strike by rule, without a body (a helper kept for tools
+## and old tests; live blows go through RigActor.receive_hit, see _report_blow).
 func try_player_block_or_parry(
 	incoming_damage: float,
 	incoming_poise: float,
@@ -1269,14 +1274,9 @@ func try_player_block_or_parry(
 
 	if is_timed_parry:
 		_parry_seq += 1
-		var sparks := _emit_clash_sparks(spark_at, Vector3.UP, Color(1.0, 0.92, 0.56, 1.0), 18)
 		if not attacker.is_empty() and bool(attacker.get("alive", false)):
-			attacker["state"] = "staggered"
-			attacker["stagger_t"] = 1.20
-			attacker["blocking"] = false
+			_stagger_target(attacker, 1.20)
 			attacker["attack_connected"] = true
-			if attacker.get("trail") is WeaponTrailVfx:
-				(attacker["trail"] as WeaponTrailVfx).end_swing()
 		var pinfo := {
 			"result": "parry",
 			"parry_seq": _parry_seq,
@@ -1287,14 +1287,12 @@ func try_player_block_or_parry(
 			"attacker_staggered": not attacker.is_empty(),
 			"hit_stop_ms": 85,
 			"spark_pos": spark_at,
-			"sparks_spawned": sparks,
+			"sparks_spawned": 0,
 		}
 		parry_triggered.emit(pinfo)
 		return pinfo
 
-	# Standard shield / weapon guard block
 	var guard_broken := bool(attacker.get("guard_break", false)) and incoming_poise >= 30.0
-	var sparks_b := _emit_clash_sparks(spark_at, Vector3.UP, Color(1.0, 0.80, 0.42, 1.0), 10)
 	var chip_dmg := snappedf(incoming_damage * (0.45 if guard_broken else 0.12), 0.1)
 	return {
 		"result": "guard_broken" if guard_broken else "blocked",
@@ -1306,11 +1304,293 @@ func try_player_block_or_parry(
 		"guard_broken": guard_broken,
 		"hit_stop_ms": 65 if guard_broken else 45,
 		"spark_pos": spark_at,
-		"sparks_spawned": sparks_b,
+		"sparks_spawned": 0,
 	}
 
 
-## Deterministic tick for ALL 4 combat encounters with strict 95 m distance culling!
+# ==============================================================================
+# Targets: every local player slot, never a singleton
+# ==============================================================================
+
+## Who the enemies may fight: one row per player slot, {slot, actor: RigActor, sprinting, gait, untouchable}. Call it
+## before EVERY tick_encounters: the rows are good for that one tick and then dropped, so a caller that stops
+## registering (a tool or a test that drives tick_encounters with a position) gets the stand-in body again, never a
+## stale actor. `untouchable` marks a body that is getting up: blows pass through.
+func set_player_targets(rows: Array) -> void:
+	_player_targets = rows
+
+
+## This tick's target rows. With no registered actor (tools and tests that drive tick_encounters with a position and
+## two booleans) one stand-in body is put at `player_pos`, so there is still exactly one way a blow is resolved.
+func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprinting: bool) -> Array:
+	var out: Array = []
+	for r_v: Variant in _player_targets:
+		if not (r_v is Dictionary):
+			continue
+		var r := r_v as Dictionary
+		var a_v: Variant = r.get("actor", null)
+		if typeof(a_v) != TYPE_OBJECT or not is_instance_valid(a_v) or not (a_v is RigActor):
+			continue
+		var a := a_v as RigActor
+		if not a.is_inside_tree():
+			continue
+		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
+			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
+			"untouchable": bool(r.get("untouchable", false)), "down": a.is_down(), "proxy": false})
+	if not out.is_empty():
+		return out
+	_ensure_proxy()
+	if _proxy == null:
+		return out
+	# The stand-in faces whoever is nearest and hostile, holds its guard as the booleans say, and never tires.
+	var yaw := _proxy.rotation.y
+	var best_d := 30.0
+	for t_v: Variant in _all_targets():
+		var t := t_v as Dictionary
+		if not bool(t.get("alive", false)) or not (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))):
+			continue
+		var tp: Vector3 = t["pos"]
+		var d := _flat_dist(tp, player_pos)
+		if d < best_d and d > 0.05:
+			best_d = d
+			yaw = atan2(tp.x - player_pos.x, tp.z - player_pos.z)
+	if _proxy.is_down():
+		_proxy.revive(player_pos, yaw)
+		_proxy.collision_layer = 0
+		for hb_v: Variant in _proxy._hurt_areas():
+			(hb_v as Hurtbox).collision_layer = 0
+	_proxy.global_position = player_pos
+	_proxy.rotation.y = yaw
+	_proxy.face_yaw = yaw
+	_proxy.vitals.reset()
+	_proxy.fsm.hitstop = 0.0
+	_proxy.fsm.revive()
+	if blocking or parry_window:
+		_proxy.fsm.set_block(true)
+		_proxy._block_t = 0.0 if parry_window else 99.0
+	out.append({"slot": 0, "actor": _proxy, "pos": player_pos, "sprinting": sprinting, "gait": "", "untouchable": false, "down": false, "proxy": true})
+	return out
+
+
+func _ensure_proxy() -> void:
+	if _proxy != null and is_instance_valid(_proxy):
+		return
+	_proxy = null
+	if not is_inside_tree() or _encounters_root == null or _style == null:
+		return
+	var look: NpcLook = NpcAssembler.look_for({person_seed = 4242, lineage_seed = 17, culture = &"hearthfolk", role = &"commoner",
+		wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = &"hearthfolk", wealth = &"common", variety = 0.0, gore = "off"})
+	var a := RigActor.new()
+	a.name = "TargetStandIn"
+	a.standalone = false
+	a.slot = 0
+	_encounters_root.add_child(a)
+	a.setup(NpcAssembler.build_rig_desc(look), _style, RigBake.material(), null, &"", 990001)
+	a.collision_layer = 0
+	a.collision_mask = 0
+	for hb_v: Variant in a._hurt_areas():
+		(hb_v as Hurtbox).collision_layer = 0
+	a.rig.set_pose(a.anim.evaluate(0.016))
+	a.visible = false
+	_proxy = a
+
+
+func _row_actors(rows: Array) -> Array:
+	var out: Array = []
+	for r: Dictionary in rows:
+		out.append(r["actor"])
+	return out
+
+
+func _untouchables(rows: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for r: Dictionary in rows:
+		if bool(r["untouchable"]):
+			out[r["actor"]] = true
+	return out
+
+
+func _nearest_row(pos: Vector3, rows: Array) -> Dictionary:
+	var best: Dictionary = {}
+	var bd := INF
+	for r: Dictionary in rows:
+		var d := _flat_dist(pos, r["pos"] as Vector3)
+		if d < bd:
+			bd = d
+			best = r
+	return best
+
+
+## The target of one enemy (spec 5.2): the slot that hurt it in the last few seconds, otherwise the nearest one on its
+## feet, with a little stickiness so two players side by side do not make it dither.
+func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
+	if rows.is_empty():
+		return {}
+	var pos: Vector3 = f["pos"]
+	var cur := int(f.get("target_slot", -1))
+	var recent := float((_brain.doc.get("states", {}) as Dictionary).get("recent_damage_s", 5.0)) if _brain != null else 5.0
+	var best: Dictionary = {}
+	var best_score := INF
+	for r: Dictionary in rows:
+		var score := _flat_dist(pos, r["pos"] as Vector3)
+		if bool(r["down"]):
+			score += 500.0
+		if int(r["slot"]) == cur:
+			score -= 2.0
+		if int(r["slot"]) == int(f.get("hurt_by_slot", -1)) and sim_time - float(f.get("hurt_at", -100.0)) <= recent:
+			score -= 100.0
+		if score < best_score:
+			best_score = score
+			best = r
+	if int(best["slot"]) != cur:
+		_release_tokens(String(f["id"]))
+		f["target_slot"] = int(best["slot"])
+	return best
+
+
+## One token pool per target slot (spec 5.6).
+func _pool_for(slot: int) -> CombatBrain.TokenPool:
+	if not _tokens_by_slot.has(slot):
+		_tokens_by_slot[slot] = _brain.new_token_pool("normal")
+	return _tokens_by_slot[slot] as CombatBrain.TokenPool
+
+
+func _release_tokens(id: String) -> void:
+	for slot: Variant in _tokens_by_slot.keys():
+		(_tokens_by_slot[slot] as CombatBrain.TokenPool).release(id, sim_time)
+
+
+## An enemy blow that touched a body: RigActor.receive_hit has already resolved it (info.result). This reports it.
+func _on_fighter_blow(info: Dictionary, f: Dictionary) -> void:
+	_report_blow(info, f, "")
+
+
+func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
+	var result := String(info.get("result", "hit"))
+	if result == "dead":
+		return
+	var target := info.get("target") as RigActor
+	var lost := float(info.get("hp_lost", 0.0))
+	var is_proxy := _proxy != null and target == _proxy
+	var res := result
+	match result:
+		"guard_break": res = "guard_broken"
+		"parried": res = "parry"
+		"downed", "killed": res = "hit"
+	swept_blows += 1
+	swing_results[res] = int(swing_results.get(res, 0)) + 1
+	if is_proxy:
+		_proxy_damage += lost
+	else:
+		_damage_applied += lost
+	var at: Vector3 = info.get("point", (src.get("pos", Vector3.ZERO) as Vector3) + Vector3(0.0, 1.2, 0.0))
+	var ev := {
+		"result": res,
+		"attacker_id": String(src.get("id", "")),
+		"attacker_name": String(src.get("display_name", "")),
+		"attack_id": String(info.get("attack_id", "")),
+		"player_damage": snappedf(lost, 0.1) if is_proxy else 0.0,      # a registered actor has already lost it
+		"damage_applied": lost,
+		"target_slot": target.slot if target != null else -1,
+		"stamina_cost": 0.0,                                           # receive_hit charged the guard
+		"hit_pos": at,
+		"spark_pos": at,
+		"hit_stop_ms": 65 if res == "guard_broken" else 45,
+		"guard_broken": res == "guard_broken",
+		"downed": result == "downed" or result == "killed",
+		"zone": String(info.get("zone", "")),
+		"swept": true,
+		"sparks_spawned": 0,
+	}
+	if source != "":
+		ev["source"] = source
+	if res == "blocked" or res == "guard_broken":
+		src["player_blocks"] = int(src.get("player_blocks", 0)) + 1
+	elif res == "hit":
+		src["player_blocks"] = 0
+	src["attack_connected"] = true
+	if res == "parry":
+		_parry_seq += 1
+		if not src.is_empty() and bool(src.get("alive", false)) and source == "":
+			_stagger_target(src, maxf(1.2, _brain.stagger_min_s()) if _brain != null else 1.2)
+		ev["parry_seq"] = _parry_seq
+		ev["attacker_staggered"] = source == ""
+		ev["hit_stop_ms"] = 85
+		parry_triggered.emit(ev)
+	_events.append(ev)
+	enemy_attack_resolved.emit(ev)
+
+
+## Staggers an encounter enemy for `t` seconds: the record's clock, and its FSM so the body shows it and the swing in
+## progress ends.
+func _stagger_target(target: Dictionary, t: float) -> void:
+	var id := String(target.get("id", ""))
+	_release_tokens(id)
+	if _wolf_tokens != null:
+		_wolf_tokens.release(id, sim_time)
+	target["state"] = "staggered"
+	target["stagger_t"] = t
+	target["blocking"] = false
+	target["swing_done"] = false
+	target["committed"] = false
+	target["darting"] = ""
+	if target.get("trail") is WeaponTrailVfx:
+		(target["trail"] as WeaponTrailVfx).end_swing()
+	var actor := target.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.fsm.hitstop = 0.0
+		actor.stagger_for(t)
+	var striker := target.get("striker", null) as BeastStriker
+	if striker != null:
+		striker.fsm.hitstop = 0.0
+		striker.stagger(t)
+
+
+## Candidate rows for the camera's lock-on, the melee reach test and the telegraph marks (camera request 12):
+## {id, encounter_id, point, feet, pos, height, valid, kind, name, hp, max_hp, state, windup_frac, windup_sec, heavy,
+## node, radius, yaw, hostile, aggro, impact_material, target_slot}. `lockable_only` leaves the deer out (they flee;
+## nobody locks on to one). `slot` is the asking player's slot: rows are the same for every slot today.
+func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
+	var out: Array = []
+	for t_v: Variant in _all_targets():
+		var t := t_v as Dictionary
+		var kind := String(t.get("kind", ""))
+		if lockable_only and kind == "stag":
+			continue
+		var present := bool(t.get("present", true))
+		var h := float(t.get("height", 1.6))
+		var pos: Vector3 = t["pos"]
+		var state := String(t.get("state", "idle"))
+		var windup := maxf(float(t.get("windup_sec", 0.0)), 0.0001)
+		out.append({
+			"id": String(t["id"]),
+			"encounter_id": String(t["id"]),
+			"pos": pos,
+			"feet": pos,
+			"point": pos + Vector3(0.0, h * 0.68, 0.0),
+			"height": h,
+			"valid": bool(t.get("alive", false)) and present and state != "yielded",
+			"kind": kind,
+			"name": String(t.get("display_name", kind.capitalize())),
+			"hp": float(t.get("hp", 0.0)),
+			"max_hp": maxf(float(t.get("max_hp", 1.0)), 1.0),
+			"state": state,
+			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
+			"windup_sec": windup,
+			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
+			"hostile": bool(t.get("aggro", false)) or bool(t.get("spar_active", false)),
+			"aggro": bool(t.get("aggro", false)),
+			"node": t.get("node", null),
+			"impact_material": String(t.get("impact_material", "flesh")),
+			"radius": float(t.get("radius", 0.45)),
+			"yaw": float(t.get("yaw", 0.0)),
+			"target_slot": int(t.get("target_slot", -1)),
+		})
+	return out
+
+
+## Deterministic tick for all four encounters with 95 m distance culling. `player_pos` and the two guard booleans
+## describe the stand-in target and are ignored when set_player_targets() has given real actors.
 func tick_encounters(
 	dt: float,
 	player_pos: Vector3,
@@ -1323,8 +1603,12 @@ func tick_encounters(
 
 	var active_ai_count := 0
 	var culled_ai_count := 0
-	var player_damage_taken := 0.0
-	var events: Array[Dictionary] = []
+	_events = []
+	_damage_applied = 0.0
+	_proxy_damage = 0.0
+	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
+	_player_targets = []
+	_rows = rows
 
 	# 1. Step Armor Test Dummy spring wobble oscillations
 	for d: Dictionary in _dummies:
@@ -1345,47 +1629,51 @@ func tick_encounters(
 	# 2. Step Humanoid Fighters (Ser Aldric + 3 Watchtower Bandits) with <= 95 m culling
 	for f: Dictionary in _fighters:
 		if not bool(f["alive"]):
+			_tick_corpse(f, safe_dt)
 			continue
-		var dist := _flat_dist(f["pos"] as Vector3, player_pos)
+		var near := _nearest_row(f["pos"] as Vector3, rows)
+		var dist := _flat_dist(f["pos"] as Vector3, near["pos"] as Vector3) if not near.is_empty() else INF
 		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(f):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
-		var ev := _tick_humanoid_fighter(f, safe_dt, player_pos, player_blocking, player_parry_window)
-		if not ev.is_empty():
-			player_damage_taken += float(ev.get("player_damage", 0.0))
-			events.append(ev)
+		_tick_humanoid_fighter(f, safe_dt, rows)
 
 	# 3. Step Deepwood Wolves with <= 95 m culling
-	var wolves_moved := false
+	var beasts_moved := false
 	for w: Dictionary in _wolves:
 		if not bool(w["alive"]):
+			if float(w.get("corpse_t", -1.0)) > 0.0:
+				w["corpse_t"] = float(w["corpse_t"]) - safe_dt
+				beasts_moved = true
 			continue
-		var dist := _flat_dist(w["pos"] as Vector3, player_pos)
+		var near := _nearest_row(w["pos"] as Vector3, rows)
+		var dist := _flat_dist(w["pos"] as Vector3, near["pos"] as Vector3) if not near.is_empty() else INF
 		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(w):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
-		wolves_moved = true
-		var wev := _tick_wolf(w, safe_dt, player_pos, player_blocking, player_parry_window)
-		if not wev.is_empty():
-			player_damage_taken += float(wev.get("player_damage", 0.0))
-			events.append(wev)
+		beasts_moved = true
+		_tick_wolf(w, safe_dt, rows)
 
 	# 4. Step Woodland Red Stags with <= 95 m culling
-	var stags_moved := false
 	for s: Dictionary in _stags:
 		if not bool(s["alive"]):
+			if float(s.get("corpse_t", -1.0)) > 0.0:
+				s["corpse_t"] = float(s["corpse_t"]) - safe_dt
+				beasts_moved = true
 			continue
-		var dist := _flat_dist(s["pos"] as Vector3, player_pos)
+		var near := _nearest_row(s["pos"] as Vector3, rows)
+		var dist := _flat_dist(s["pos"] as Vector3, near["pos"] as Vector3) if not near.is_empty() else INF
 		if dist > AI_TICK_RADIUS_M:
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
-		stags_moved = true
-		_tick_stag(s, safe_dt, player_pos, player_sprinting)
+		beasts_moved = true
+		_tick_stag(s, safe_dt, near)
 
-	if visuals_built and (wolves_moved or stags_moved):
+	_tick_recruits(safe_dt, rows)
+	if visuals_built and beasts_moved:
 		_sync_wildlife_multimeshes()
 
 	# 5. Step active enemy arrows fired by Watchtower Marksman
@@ -1399,27 +1687,17 @@ func tick_encounters(
 			if proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
 				var ppos := proj.global_position if proj.is_inside_tree() else proj.position
-				var player_chest := player_pos + Vector3(0.0, 1.10, 0.0)
-				if ppos.distance_to(player_chest) <= 0.72:
-					var ev_a: Dictionary
-					if player_blocking or player_parry_window:
-						ev_a = try_player_block_or_parry(proj.base_damage, 12.0, player_parry_window, String(arec.get("attacker_id", "bandit_marksman")), ppos)
-					else:
-						ev_a = {
-							"result": "hit",
-							"attacker_id": String(arec.get("attacker_id", "bandit_marksman")),
-							"player_damage": proj.base_damage,
-							"source": "enemy_arrow",
-							"hit_pos": ppos,
-						}
-					player_damage_taken += float(ev_a.get("player_damage", 0.0))
-					events.append(ev_a)
-					enemy_attack_resolved.emit(ev_a)
+				for row: Dictionary in rows:
+					if bool(row["down"]) or ppos.distance_to((row["pos"] as Vector3) + Vector3(0.0, 1.10, 0.0)) > 0.72:
+						continue
+					if not bool(row["untouchable"]):
+						_arrow_strikes(arec, proj, row, ppos)
 					proj.lodge_at(ppos, Vector3.UP, null, "wood", false)
+					break
 			keep_arrows.append(arec)
 		_enemy_arrows = keep_arrows
 
-	# 6. Gently rotate & hover unclaimed Lootable Weapon Drops + step shared clash sparks
+	# 6. Gently rotate & hover unclaimed Lootable Weapon Drops
 	for d_rec: Dictionary in _loot_drops:
 		if bool(d_rec.get("picked_up", false)):
 			continue
@@ -1429,19 +1707,57 @@ func tick_encounters(
 			ln.position = base_p + Vector3(0.0, 0.36 + sin(sim_time * 2.4 + float(d_rec["drop_id"])) * 0.06, 0.0)
 			ln.rotation.y = fmod(sim_time * 1.1 + float(d_rec["drop_id"]), TAU)
 
-	if _shared_spark_vfx != null and is_instance_valid(_shared_spark_vfx):
-		_shared_spark_vfx.step_trail(safe_dt)
-		var sm := _shared_spark_vfx.get_sparks_multimesh()
-		if sm != null:
-			sm.visible = _shared_spark_vfx.get_active_spark_count() > 0
-
 	return {
 		"active_ai": active_ai_count,
 		"culled_ai": culled_ai_count,
-		"player_damage": snappedf(player_damage_taken, 0.1),
-		"events": events,
+		"player_damage": snappedf(_proxy_damage, 0.1),
+		"player_damage_applied": snappedf(_damage_applied, 0.1),
+		"events": _events,
 		"in_combat": is_player_in_combat(),
 	}
+
+
+## An arrow reached a body: the body answers it (block in the front arc, parry, dodge i-frames) like any blow.
+func _arrow_strikes(arec: Dictionary, proj: RangedArrowProjectile, row: Dictionary, at: Vector3) -> void:
+	var target := row["actor"] as RigActor
+	if target == null or not is_instance_valid(target):
+		return
+	var src: Dictionary = _targets_by_id.get(String(arec.get("attacker_id", "bandit_marksman")), {}) as Dictionary
+	var from: Vector3 = src.get("pos", at - Vector3(0.0, 0.0, 1.0)) as Vector3
+	var push := Vector3(target.global_position.x - from.x, 0.0, target.global_position.z - from.z)
+	var hp_before := target.hp
+	var shooter := src.get("actor", null) as RigActor
+	var info := {
+		attacker = shooter if (shooter != null and is_instance_valid(shooter) and not shooter.is_down()) else null,
+		attacker_id = shooter.actor_id if (shooter != null and is_instance_valid(shooter)) else 0,
+		target = target, target_id = target.actor_id, zone = &"torso", bone = &"", point = at,
+		local_point = target.global_transform.affine_inverse() * at, zone_gap = 0.0, from = from,
+		dir = push.normalized() if push.length() > 0.01 else Vector3.FORWARD, push = push,
+		swing = &"thrust", heavy = false, family = &"ranged", kind = &"arrow", style = &"simple", stance = &"guard",
+		from_back = false, damage = proj.base_damage, dtype = "pierce", knock = 0.9, guard_break = false, poise = 12.0,
+		riposte = false, clip_t = 0.0, attack_id = "bow_loose",
+	}
+	var result := target.receive_hit(info)
+	info.result = result
+	info.hp_lost = maxf(0.0, hp_before - target.hp)
+	_report_blow(info, src, "enemy_arrow")
+
+
+## A fallen fighter topples, lies a moment, and is taken off the field.
+func _tick_corpse(f: Dictionary, dt: float) -> void:
+	var t := float(f.get("corpse_t", -1.0))
+	if t <= 0.0:
+		return
+	t -= dt
+	f["corpse_t"] = t
+	var actor := f.get("actor", null) as EncounterActor
+	if actor == null or not is_instance_valid(actor):
+		return
+	actor.targets = []
+	actor.move_speed_now = 0.0
+	actor.encounter_tick(dt)
+	if t <= 0.0:
+		actor.visible = false
 
 
 # ==============================================================================
@@ -1452,8 +1768,11 @@ const _ATTACK_DAMAGE_MULT := {
 	"light_slash": 1.0, "combo_second": 1.15, "buckler_bash": 0.4, "overhead_chop": 1.0, "sweep": 0.8,
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
 }
-const _ATTACK_HALF_ARC_DEG := 55.0
-const _ATTACK_WIDE_HALF_ARC_DEG := 85.0
+## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
+const _MIN_GAP_M := 0.85
+## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
+const _NIP_HOP_M := 0.7
+const _CORPSE_S := 7.0
 
 
 ## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
@@ -1481,7 +1800,6 @@ func _brain_init(f: Dictionary) -> void:
 	f["rallied"] = false
 	f["far_t"] = 0.0
 	f["strafe_t"] = 0.0
-	f["hit_arc_deg"] = _ATTACK_HALF_ARC_DEG
 	if not f.has("strafe_sign"):
 		f["strafe_sign"] = 1.0 if (int(f["eid"]) & 1) == 0 else -1.0
 	if not f.has("present"):
@@ -1509,17 +1827,70 @@ func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
 	f["attack_poise"] = float(f["base_poise"]) * (2.0 if bool(a.get("poise_damage", false)) else 1.0)
 	if String(f["kind"]) != "wolf":
 		f["guard_break"] = bool(a.get("guard_break", false))
-		f["hit_arc_deg"] = _ATTACK_WIDE_HALF_ARC_DEG if String(a.get("arc", "")) == "wide" else _ATTACK_HALF_ARC_DEG
+	f["attack_heavy"] = bool(a.get("guard_break", false)) or aid == "overhead_chop"
+
+
+## The attack row as the body plays it: which clip direction, which limb strikes, and what the blow carries.
+func _attack_spec(f: Dictionary) -> Dictionary:
+	var aid := String(f["attack_id"])
+	var spec := {
+		"id": aid,
+		"windup_s": float(f["windup_sec"]), "active_s": float(f["active_sec"]), "recover_s": float(f["recover_sec"]),
+		"damage": float(f["attack_damage"]), "poise": float(f["attack_poise"]),
+		"guard_break": bool(f.get("guard_break", false)),
+		"dir": "right", "heavy": false, "kind": &"swing", "seg": &"", "ranged": false,
+	}
+	match aid:
+		"combo_second":
+			spec["dir"] = "left"                    # the backhand
+		"strike":
+			spec["dir"] = "right" if (int(f.get("swings", 0)) & 1) == 0 else "left"
+		"overhead_chop":
+			spec["dir"] = "overhead"
+			spec["heavy"] = true
+		"buckler_bash":
+			spec["dir"] = "thrust"
+			spec["seg"] = EncounterActor.SEG_SHIELD
+		"kick":
+			spec["dir"] = "thrust"
+			spec["seg"] = EncounterActor.SEG_FOOT
+			spec["kind"] = &"shove"
+		"bow_loose":
+			spec["ranged"] = true
+	return spec
+
+
+## From how far the loaded attack is started: the weapon's own reach (capsule centre to tip) for a cut, an arm's
+## length for the shield, a leg's length for the boot.
+func _attack_start_m(f: Dictionary) -> float:
+	match String(f["attack_id"]):
+		"buckler_bash":
+			return 1.0
+		"kick":
+			return 1.15
+	return float(f["reach_m"]) + 0.15
 
 
 func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
+	var actor := f.get("actor", null) as EncounterActor
+	var striker := f.get("striker", null) as BeastStriker
+	if actor != null and not (actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]):
+		return false
+	if striker != null and striker.fsm.state != ActionFSM.State.IDLE:
+		return false
 	if not pool.request(String(f["id"]), String(f.get("attack_token", "melee")), sim_time):
+		return false
+	var spec := _attack_spec(f)
+	var began := actor.begin(spec) if actor != null else (striker.begin(spec) if striker != null else false)
+	if not began:
+		pool.release(String(f["id"]), sim_time)
 		return false
 	f["state"] = "windup"
 	f["state_t"] = 0.0
+	f["windup_clock"] = 0.0
 	f["blocking"] = false
 	f["attack_connected"] = false
-	min_windup_played_s = minf(min_windup_played_s, float(f["windup_sec"]))
+	f["swings"] = int(f.get("swings", 0)) + 1
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
 
@@ -1537,20 +1908,6 @@ func _brain_separate(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> 
 	return pos
 
 
-## True when the target stands inside the attacker's swing: within reach and inside the arc it is facing. The facing
-## is fixed for the active frames, so stepping round the blow avoids it.
-func _brain_in_swing(f: Dictionary, pos: Vector3, target: Vector3, reach: float) -> bool:
-	var to := Vector3(target.x - pos.x, 0.0, target.z - pos.z)
-	var dist := to.length()
-	if dist > reach:
-		return false
-	if dist < 0.35:
-		return true
-	var yaw := float(f["yaw"])
-	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
-	return rad_to_deg(acos(clampf(fwd.dot(to / dist), -1.0, 1.0))) <= float(f.get("hit_arc_deg", _ATTACK_HALF_ARC_DEG))
-
-
 ## Ser Aldric is one man. The AiDirector calls this from his schedule: he stands on the yard post only while he is
 ## drilling there. A duel in progress is never interrupted. Returns true while this encounter is showing him.
 func set_duelist_present(on: bool) -> bool:
@@ -1560,36 +1917,39 @@ func set_duelist_present(on: bool) -> bool:
 	var want := on or bool(f.get("spar_active", false)) or String(f.get("state", "")) == "yielded"
 	if bool(f.get("present", true)) != want:
 		f["present"] = want
-		var n3: Node3D = f.get("node", null) as Node3D
-		if n3 != null and is_instance_valid(n3):
-			n3.visible = want
+		var actor := f.get("actor", null) as EncounterActor
+		if actor != null and is_instance_valid(actor):
+			actor.visible = want
+			actor.collision_layer = RigActor.ACTOR_LAYER if want else 0
 		var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 		if col != null and is_instance_valid(col):
 			col.collision_layer = HIT_COLLIDER_LAYER if want else 0
 		if want:
 			f["pos"] = f["home_pos"]
 			f["state"] = "idle"
+			if actor != null and is_instance_valid(actor):
+				actor.place(f["pos"] as Vector3, float(f["yaw"]))
 	return want and visuals_built
 
 
-func _tick_humanoid_fighter(
-	f: Dictionary,
-	dt: float,
-	player_pos: Vector3,
-	player_blocking: bool,
-	player_parry_window: bool
-) -> Dictionary:
+func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	if _brain == null:
-		return {}
+		return
 	_brain_init(f)
 	if not bool(f.get("present", true)):
-		return {}
+		return
+	var actor := f.get("actor", null) as EncounterActor
+	if actor == null or not is_instance_valid(actor):
+		return
 	var id := String(f["id"])
 	var pos: Vector3 = f["pos"] as Vector3
+	var row := _pick_target(f, rows)
+	var has_target := not row.is_empty()
+	var player_pos: Vector3 = (row["pos"] as Vector3) if has_target else pos + Vector3(0.0, 0.0, 4000.0)
+	var pool := _pool_for(int(row["slot"]) if has_target else 0)
 	var dist := _flat_dist(pos, player_pos)
 	var state := String(f["state"])
 	var kind := String(f["kind"])
-	var event_out: Dictionary = {}
 	var is_bandit := kind == "bandit"
 	var home: Vector3 = _bandit_home if is_bandit else (f["home_pos"] as Vector3)
 
@@ -1606,17 +1966,20 @@ func _tick_humanoid_fighter(
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
 	var speed := float(f["move_speed"])
+	var closing := false
 
 	if state == "staggered":
-		_tokens.release(id, sim_time)
+		_release_tokens(id)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
 		f["blocking"] = false
 		if float(f["stagger_t"]) <= 0.0:
 			f["state"] = "chase" if engaged else "idle"
 			f["state_t"] = 0.0
 			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
+			if actor.fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
+				actor.fsm.revive()
 	elif state == "yielded":
-		_tokens.release(id, sim_time)
+		_release_tokens(id)
 		f["blocking"] = false
 		if float(f["state_t"]) >= 3.5:
 			f["state"] = "idle"
@@ -1660,68 +2023,14 @@ func _tick_humanoid_fighter(
 		var beh: Dictionary = _brain.behaviour(id)
 
 		if state == "windup":
+			# The body turns with its target until the commit point, then the line of the blow is fixed. When the
+			# wind-up ends is the FSM's business (_sync_fighter).
 			f["blocking"] = false
-			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, _brain.turn_rate("windup", float(f["state_t"]), float(f["windup_sec"])) * dt)
-			if float(f["state_t"]) >= float(f["windup_sec"]):
-				f["state"] = "active"
-				f["state_t"] = 0.0
-				f["attack_connected"] = false
-				if String(f.get("attack_token", "melee")) == "ranged":
-					_fire_marksman_arrow(f, player_pos)
-					f["attack_connected"] = true
-					f["shots"] = int(f["shots"]) + 1
-				elif f.get("trail") is WeaponTrailVfx:
-					(f["trail"] as WeaponTrailVfx).begin_swing()
-		elif state == "active":
-			# The facing is fixed while the blow lands.
-			var melee := String(f.get("attack_token", "melee")) != "ranged"
-			var swing_reach := (1.6 if String(f["attack_id"]) == "kick" else reach) + 0.45
-			if not bool(f["attack_connected"]) and melee and _brain_in_swing(f, pos, player_pos, swing_reach):
-				f["attack_connected"] = true
-				if player_blocking or player_parry_window:
-					event_out = try_player_block_or_parry(
-						float(f["attack_damage"]),
-						float(f["attack_poise"]),
-						player_parry_window,
-						id,
-						player_pos + Vector3(0.0, 1.25, 0.0)
-					)
-					f["player_blocks"] = int(f["player_blocks"]) + 1
-				else:
-					f["player_blocks"] = 0
-					event_out = {
-						"result": "hit",
-						"attacker_id": id,
-						"attacker_name": String(f["display_name"]),
-						"attack_id": String(f["attack_id"]),
-						"player_damage": float(f["attack_damage"]),
-						"hit_pos": player_pos + Vector3(0.0, 1.15, 0.0),
-					}
-				enemy_attack_resolved.emit(event_out)
-			if float(f["state_t"]) >= float(f["active_sec"]):
-				if String(f["state"]) == "active":
-					f["state"] = "recover"
-					f["state_t"] = 0.0
-				_tokens.swing_ended(id, sim_time)
-				if f.get("trail") is WeaponTrailVfx:
-					(f["trail"] as WeaponTrailVfx).end_swing()
-		elif state == "recover":
-			if float(f["state_t"]) >= float(f["recover_sec"]):
-				var done := String(f["attack_id"])
-				f["last_attack"] = done
-				var chained := false
-				if _brain.chains_into_next(id, done) and dist <= reach + 1.4:
-					# The second blow of a pair follows without the token going back.
-					_brain_select_attack(f, "")
-					chained = _brain_begin_windup(f, _tokens)
-				if not chained:
-					_tokens.release(id, sim_time)
-					f["state"] = "chase"
-					f["state_t"] = 0.0
-					f["cooldown_t"] = 0.65 if kind == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.1)
-					if done == "kick":
-						f["relocate_t"] = 1.6      # back off after the kick
-					_brain_select_attack(f, "")
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, _brain.turn_rate("windup", actor.windup_clock, float(f["windup_sec"])) * dt)
+			if String(f.get("attack_token", "melee")) == "ranged" and actor.windup_clock >= float(f["windup_sec"]) - dt * 0.5:
+				actor.loose()
+		elif state == "active" or state == "recover":
+			pass                                     # the facing is fixed while the blow lands and while it is recovered
 		else:
 			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
 			var left := false
@@ -1731,14 +2040,14 @@ func _tick_humanoid_fighter(
 				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
 				if _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
 						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
-					_tokens.release(id, sim_time)
+					_release_tokens(id)
 					f["state"] = "return"
 					f["state_t"] = 0.0
 					f["aggro"] = false
 					f["far_t"] = 0.0
 					left = true
 				elif not bool(f["rallied"]) and _brain_morale_broken(f, pos):
-					_tokens.release(id, sim_time)
+					_release_tokens(id)
 					f["state"] = "flee"
 					f["state_t"] = 0.0
 					left = true
@@ -1758,9 +2067,14 @@ func _tick_humanoid_fighter(
 						f["shots"] = 0
 						f["strafe_sign"] = -float(f["strafe_sign"])
 				elif dist <= kick_m and float(f["cooldown_t"]) <= 0.0 and _brain.has_attack(id, "kick"):
+					# Too close to draw: he steps in and boots the player away.
 					_brain_select_attack(f, "kick")
-					if not _brain_begin_windup(f, _tokens):
-						_brain_select_attack(f, "bow_loose")
+					if dist > _attack_start_m(f):
+						pos += dir_p * speed * dt
+						move_speed_actual = speed
+						closing = true
+					elif not _brain_begin_windup(f, pool):
+						f["cooldown_t"] = 0.25
 				elif dist < float(keep[0]):
 					pos -= dir_p * speed * 0.72 * dt
 					move_speed_actual = speed * 0.72
@@ -1771,7 +2085,7 @@ func _tick_humanoid_fighter(
 					f["relocate_t"] = 2.4
 				elif float(f["cooldown_t"]) <= 0.0:
 					_brain_select_attack(f, "bow_loose")
-					_brain_begin_windup(f, _tokens)
+					_brain_begin_windup(f, pool)
 			else:
 				var ring: Array = _brain.ring_wait_m()
 				var strafe: Array = beh.get("strafe_m", ring) as Array
@@ -1782,16 +2096,17 @@ func _tick_humanoid_fighter(
 					f["strafe_t"] = RealmRng.draw_float_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 5, int(sim_time * 10.0) & 0xFFFF, 2.0, 4.0)
 					f["strafe_sign"] = -float(f["strafe_sign"])
 				var ready := float(f["cooldown_t"]) <= 0.0
-				if ready and dist <= reach:
-					if not _brain_begin_windup(f, _tokens):
+				if ready and dist <= _attack_start_m(f):
+					if not _brain_begin_windup(f, pool):
 						# No token: hold the ring and wait, never attack.
 						f["cooldown_t"] = 0.25
 				elif ready:
 					pos += dir_p * speed * dt
 					move_speed_actual = speed
+					closing = true
 				elif pushes or kind == "duelist":
 					# The cleaver keeps the pressure on: he closes and stands in the player's face.
-					if dist > reach * 0.82:
+					if dist > reach + 0.1:
 						pos += dir_p * speed * (0.7 if pushes else 1.0) * dt
 						move_speed_actual = speed * (0.7 if pushes else 1.0)
 					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
@@ -1801,18 +2116,27 @@ func _tick_humanoid_fighter(
 					var lo := float(strafe[0])
 					var hi := float(strafe[1])
 					var radial := 0.0
+					var pace := 0.6
 					if dist < lo:
-						radial = -0.6
+						# Out of the pocket first (a swing is started from the weapon's own reach, well inside the
+						# ring), then the circling.
+						radial = -1.6
+						pace = 0.9
 					elif dist > hi:
 						radial = 0.9
-					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * 0.6 * dt
-					move_speed_actual = speed * 0.6
+					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
+					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
 						f["blocking"] = true
 		pos = _brain_separate(f, pos, _fighters)
+		# Never into the body it is fighting.
+		if has_target and (closing or move_speed_actual > 0.0):
+			var gap := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
+			if gap.length() < _MIN_GAP_M and gap.length() > 0.01:
+				pos = Vector3(player_pos.x, pos.y, player_pos.z) + gap.normalized() * _MIN_GAP_M
 	else:
 		# Unengaged patrol for bandits or calm ready posture for Ser Aldric
-		_tokens.release(id, sim_time)
+		_release_tokens(id)
 		f["blocking"] = false
 		var ppts: Array = f["patrol_points"] as Array
 		if is_bandit and ppts.size() >= 2:
@@ -1827,18 +2151,113 @@ func _tick_humanoid_fighter(
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(d_wp.x, d_wp.z), 5.5 * dt)
 				move_speed_actual = speed * 0.52
 		elif kind == "duelist":
-			if to_p.length() <= 10.0 and to_p.length() > 0.1:
+			if has_target and to_p.length() <= 10.0 and to_p.length() > 0.1:
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
-	var n3: Node3D = f.get("node", null) as Node3D
-	if n3 != null and is_instance_valid(n3):
-		n3.position = pos
-		n3.rotation.y = float(f["yaw"])
 
-	_animate_humanoid_fighter(f, dt, move_speed_actual)
-	return event_out
+	# The body: placed where the brain says, then one step of its FSM, its pose and its swept blow.
+	actor.place(pos, float(f["yaw"]))
+	actor.targets = _row_actors(rows)
+	actor.untouchable = _untouchables(rows)
+	actor.move_speed_now = move_speed_actual
+	actor.anim.shield_raised = bool(f.get("blocking", false))
+	actor.overlay = _fighter_overlay(f)
+	var step := actor.encounter_tick(dt)
+	if step != Vector3.ZERO:
+		pos += step
+		pos.y = _ground_y(pos.x, pos.z, pos.y)
+		f["pos"] = pos
+		actor.global_position = pos
+	_sync_fighter(f, actor, pool, dist, engaged)
+
+	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
+	if trail != null and is_instance_valid(trail):
+		trail.step_trail(dt)
+
+
+## The record's attack state follows the body's ActionFSM: wind-up, active and recovery last what the FSM plays
+## (the attack row's seconds, the telegraph floor under the wind-up, hit-stop included).
+func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.TokenPool, dist: float, engaged: bool) -> void:
+	var id := String(f["id"])
+	var st := String(f["state"])
+	var fs := actor.fsm.state
+	var ranged := String(f.get("attack_token", "melee")) == "ranged"
+	if st == "windup":
+		f["windup_clock"] = actor.windup_clock
+		if fs == ActionFSM.State.ACTIVE:
+			f["state"] = "active"
+			f["state_t"] = 0.0
+			min_windup_played_s = minf(min_windup_played_s, actor.last_windup_s)
+			if ranged:
+				var row := _row_for_slot(int(f.get("target_slot", -1)))
+				if not row.is_empty():
+					_fire_marksman_arrow(f, row["pos"] as Vector3)
+				f["attack_connected"] = true
+				f["shots"] = int(f["shots"]) + 1
+			elif f.get("trail") is WeaponTrailVfx:
+				(f["trail"] as WeaponTrailVfx).begin_swing()
+		elif fs != ActionFSM.State.WINDUP:
+			# Knocked out of it before the blow.
+			_release_tokens(id)
+			f["state"] = "chase" if engaged else "idle"
+			f["state_t"] = 0.0
+			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
+	elif st == "active":
+		if fs != ActionFSM.State.ACTIVE:
+			f["state"] = "recover"
+			f["state_t"] = 0.0
+			pool.swing_ended(id, sim_time)
+			_swing_over(id)
+			if f.get("trail") is WeaponTrailVfx:
+				(f["trail"] as WeaponTrailVfx).end_swing()
+	elif st == "recover":
+		if not actor.fsm.is_attack() and (not ranged or float(f["state_t"]) >= float(f["recover_sec"])):
+			var done := String(f["attack_id"])
+			f["last_attack"] = done
+			var chained := false
+			if actor.fsm.state == ActionFSM.State.IDLE and _brain.chains_into_next(id, done) and dist <= float(f["reach_m"]) + 0.9:
+				# The second blow of a pair follows without the token going back.
+				_brain_select_attack(f, "")
+				chained = _brain_begin_windup(f, pool)
+			if not chained:
+				_release_tokens(id)
+				f["state"] = "chase" if engaged else "idle"
+				f["state_t"] = 0.0
+				var beh: Dictionary = _brain.behaviour(id)
+				f["cooldown_t"] = 0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)
+				if done == "kick":
+					f["relocate_t"] = 1.6      # back off after the kick
+				_brain_select_attack(f, "")
+
+
+func _swing_over(id: String) -> void:
+	for slot: Variant in _tokens_by_slot.keys():
+		(_tokens_by_slot[slot] as CombatBrain.TokenPool).swing_ended(id, sim_time)
+
+
+func _row_for_slot(slot: int) -> Dictionary:
+	for r: Dictionary in _rows:
+		if int(r["slot"]) == slot:
+			return r
+	return _rows[0] as Dictionary if not _rows.is_empty() else {}
+
+
+## What the record's state adds to the body's pose when no attack clip is playing (the clips are the telegraphs).
+func _fighter_overlay(f: Dictionary) -> Dictionary:
+	var D := PI / 180.0
+	match String(f["state"]):
+		"alert":
+			# Weapon levelled at the intruder, head up: seen, not yet attacking.
+			var k := clampf(float(f["state_t"]) / 0.25, 0.0, 1.0)
+			return {&"upper_arm_r": Vector3(-78.0 * k, -10.0 * k, 0.0) * D, &"lower_arm_r": Vector3(-12.0 * k, 0.0, 0.0) * D,
+				&"head": Vector3(-10.0 * k, 0.0, 0.0) * D}
+		"flee":
+			return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
+		"yielded":
+			return {&"torso": Vector3(24.0, 0.0, 0.0) * D, &"head": Vector3(18.0, 0.0, 0.0) * D}
+	return {}
 
 
 ## Bandit morale (spec 5.4): half the camp down, or badly hurt with nobody near.
@@ -1860,20 +2279,19 @@ func _brain_morale_broken(f: Dictionary, pos: Vector3) -> bool:
 	return float(f["hp"]) < float(f["max_hp"]) * float(mr.get("flee_when_hp_frac_below", 0.2)) and not ally_near
 
 
-func _tick_wolf(
-	w: Dictionary,
-	dt: float,
-	player_pos: Vector3,
-	player_blocking: bool,
-	player_parry_window: bool
-) -> Dictionary:
+func _tick_wolf(w: Dictionary, dt: float, rows: Array) -> void:
 	if _brain == null:
-		return {}
+		return
 	_brain_init(w)
+	var striker := w.get("striker", null) as BeastStriker
+	if striker == null:
+		return
 	var id := String(w["id"])
 	var pos: Vector3 = w["pos"] as Vector3
+	var row := _pick_target(w, rows)
+	var has_target := not row.is_empty()
+	var player_pos: Vector3 = (row["pos"] as Vector3) if has_target else pos + Vector3(0.0, 0.0, 4000.0)
 	var dist := _flat_dist(pos, player_pos)
-	var event_out: Dictionary = {}
 	var pk: Dictionary = _brain.pack("deepwood")
 	var role := String(w["role"])
 	var state := String(w["state"])
@@ -1888,21 +2306,22 @@ func _tick_wolf(
 	var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
 	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
 	var yaw_to_p := atan2(dir_p.x, dir_p.z)
-	var pitch := 0.0
-	var crouch := 0.0
+	var frame := "stand"
 
 	if state == "staggered":
 		_wolf_tokens.release(id, sim_time)
+		frame = "crouch"
 		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
 		if float(w["stagger_t"]) <= 0.0:
 			w["state"] = "circle" if bool(w["aggro"]) else "patrol"
 			w["state_t"] = 0.0
 			w["darting"] = ""
+			striker.reset()
 	elif state == "howl":
 		# The alpha stands and howls; the pack turns to the player. Nobody attacks during the howl.
 		w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 5.0 * dt)
 		if role == "alpha" and float(w["state_t"]) <= float(pk.get("howl_s", 1.2)):
-			pitch = -0.5
+			frame = "howl"
 		if float(w["state_t"]) >= float(w["alert_t"]):
 			w["state"] = "circle"
 			w["state_t"] = 0.0
@@ -1925,66 +2344,29 @@ func _tick_wolf(
 		if state == "windup":
 			# Crouch, hackles, snarl. The line of the lunge is fixed at the commit point.
 			var wu := float(w["windup_sec"])
-			w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, _brain.turn_rate("windup", float(w["state_t"]), wu) * dt)
-			var k := _brain.pose_weight(float(w["state_t"]), wu)
-			crouch = -0.12 * k
-			pitch = -0.2 * k
-			if not bool(w.get("committed", false)) and float(w["state_t"]) >= wu * _brain.commit_frac():
+			var clock := striker.windup_clock
+			frame = "crouch"
+			w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, _brain.turn_rate("windup", clock, wu) * dt)
+			if not bool(w.get("committed", false)) and clock >= wu * _brain.commit_frac():
 				w["committed"] = true
 				w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
-			if float(w["state_t"]) >= wu:
-				if not bool(w.get("committed", false)):
-					w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
-				w["state"] = "active"
-				w["state_t"] = 0.0
-				w["attack_connected"] = false
-				w["lunge_left"] = float(_brain.attack(id, String(w["attack_id"])).get("fixed_path_m", 0.0))
 		elif state == "active":
-			var a: Dictionary = _brain.attack(id, String(w["attack_id"]))
-			var path := float(a.get("fixed_path_m", 0.0))
+			# A straight, fixed path: no homing. A sidestep after the commit point is a clean dodge, and the jaw is
+			# swept through whatever it crosses, so a raised guard or a roll answers it.
 			var ldir: Vector3 = w["lunge_dir"] as Vector3
-			if path > 0.0:
-				# A straight, fixed 2.5 m: no homing. A sidestep after the commit point is a clean dodge.
+			frame = "lunge"
+			if striker.fsm.hitstop <= 0.0:
+				var path := float(w.get("lunge_path", 0.0))
 				move_spd = path / maxf(0.05, float(w["active_sec"]))
 				var step_m := minf(move_spd * dt, float(w.get("lunge_left", 0.0)))
 				w["lunge_left"] = float(w.get("lunge_left", 0.0)) - step_m
 				pos += ldir * step_m
 				w["yaw"] = atan2(ldir.x, ldir.z)
-			var bite_reach := 1.15 if path > 0.0 else 1.6
-			var tp := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-			if not bool(w["attack_connected"]) and tp.length() <= bite_reach and (tp.length() < 0.4 or ldir.dot(tp.normalized()) > 0.35):
-				w["attack_connected"] = true
-				if player_blocking or player_parry_window:
-					event_out = try_player_block_or_parry(
-						float(w["attack_damage"]),
-						float(w["attack_poise"]),
-						player_parry_window,
-						id,
-						player_pos + Vector3(0.0, 0.9, 0.0)
-					)
-				else:
-					event_out = {
-						"result": "hit",
-						"attacker_id": id,
-						"attacker_name": String(w["display_name"]),
-						"attack_id": String(w["attack_id"]),
-						"player_damage": float(w["attack_damage"]),
-						"hit_pos": player_pos + Vector3(0.0, 0.85, 0.0),
-					}
-				enemy_attack_resolved.emit(event_out)
-			if float(w["state_t"]) >= float(w["active_sec"]):
-				if String(w["state"]) == "active":
-					w["state"] = "recover"
-					w["state_t"] = 0.0
-				_wolf_tokens.swing_ended(id, sim_time)
+			var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
+			for info: Dictionary in striker.sweep(pos, float(w["yaw"]), _row_actors(rows), _untouchables(rows), String(w["display_name"]), space):
+				_report_blow(info, w, "")
 		elif state == "recover":
-			if float(w["state_t"]) >= float(w["recover_sec"]):
-				_wolf_tokens.release(id, sim_time)
-				w["last_attack"] = String(w["attack_id"])
-				w["state"] = "circle"
-				w["state_t"] = 0.0
-				w["committed"] = false
-				w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
+			frame = "stand"
 		else:
 			# Circling. The alpha holds the player's front, the stalker and the runner take the flanks at 70 degrees.
 			var lz: Dictionary = _brain.leash("wolf")
@@ -1992,7 +2374,7 @@ func _tick_wolf(
 			for o: Dictionary in _wolves:
 				if not bool(o["alive"]) or float(o["hp"]) < float(o["max_hp"]) * float(pk.get("break_off_hp_frac", 0.4)):
 					wounded += 1
-			if _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) \
+			if not has_target or _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) \
 					or wounded >= int(pk.get("break_off_wounded_count", 2)):
 				_wolf_pack_break_off()
 			else:
@@ -2030,7 +2412,8 @@ func _tick_wolf(
 				if my_turn:
 					w["darting"] = "1"
 					var want := "nip" if (role == "stalker" and dist <= 1.9) else "lunge"
-					if dist > lunge_from and want == "lunge":
+					var from_m := 1.5 if want == "nip" else lunge_from
+					if dist > from_m:
 						pos += dir_p * float(pk.get("chase_speed_mps", 5.4)) * 0.8 * dt
 						move_spd = float(pk.get("chase_speed_mps", 5.4)) * 0.8
 					elif _brain.has_attack(id, want):
@@ -2062,15 +2445,55 @@ func _tick_wolf(
 				w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(d_wp.x, d_wp.z), 5.0 * dt)
 				move_spd = 1.95
 
+	# The attack clock is the striker's FSM (the attack row's seconds with the telegraph floor, hit-stop included).
+	striker.tick(dt)
+	state = String(w["state"])
+	var fs := striker.fsm.state
+	if state == "windup":
+		w["windup_clock"] = striker.windup_clock
+		if fs == ActionFSM.State.ACTIVE:
+			if not bool(w.get("committed", false)):
+				w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+			w["state"] = "active"
+			w["state_t"] = 0.0
+			w["attack_connected"] = false
+			var fixed := float(_brain.attack(id, String(w["attack_id"])).get("fixed_path_m", 0.0))
+			w["lunge_path"] = fixed if fixed > 0.0 else _NIP_HOP_M
+			w["lunge_left"] = float(w["lunge_path"])
+			min_windup_played_s = minf(min_windup_played_s, striker.last_windup_s)
+		elif fs != ActionFSM.State.WINDUP:
+			_wolf_tokens.release(id, sim_time)
+			w["state"] = "circle" if bool(w["aggro"]) else "patrol"
+			w["state_t"] = 0.0
+	elif state == "active":
+		if fs != ActionFSM.State.ACTIVE:
+			# The spring is over: the last few millimetres of the fixed path, then the landing.
+			var ldir2: Vector3 = w["lunge_dir"] as Vector3
+			pos += ldir2 * maxf(0.0, float(w.get("lunge_left", 0.0)))
+			w["lunge_left"] = 0.0
+			w["state"] = "recover"
+			w["state_t"] = 0.0
+			_wolf_tokens.swing_ended(id, sim_time)
+	elif state == "recover":
+		if fs == ActionFSM.State.IDLE:
+			_wolf_tokens.release(id, sim_time)
+			w["last_attack"] = String(w["attack_id"])
+			w["state"] = "circle" if bool(w["aggro"]) else "patrol"
+			w["state_t"] = 0.0
+			w["committed"] = false
+			w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
+
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	w["pos"] = pos
 	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
+	if frame == "stand" and move_spd > 0.3:
+		var a_frame := fmod(float(w["gait_phase"]) / TAU * (1.0 if move_spd > 3.2 else 0.8), 1.0) < 0.5
+		frame = ("run_a" if a_frame else "run_b") if move_spd > 3.2 else ("walk_a" if a_frame else "walk_b")
+	w["frame"] = frame
 	var wn: Node3D = w.get("node", null) as Node3D
 	if wn != null and is_instance_valid(wn):
-		var bob := 0.06 * absf(sin(float(w["gait_phase"]))) if (move_spd > 0.3 and crouch == 0.0) else 0.0
-		wn.position = pos + Vector3(0.0, crouch + bob, 0.0)
-		wn.rotation = Vector3(pitch, float(w["yaw"]), 0.0)
-	return event_out
+		wn.position = pos
+		wn.rotation = Vector3(0.0, float(w["yaw"]), 0.0)
 
 
 ## The id of the wolf already running in for its lunge ("" when the ring is whole).
@@ -2087,124 +2510,11 @@ func _wolf_pack_break_off() -> void:
 			continue
 		_wolf_tokens.release(String(o["id"]), sim_time)
 		o["aggro"] = false
-		if String(o["state"]) != "staggered":
+		if not (String(o["state"]) in ["staggered", "windup", "active", "recover"]):
 			o["state"] = "return"
 			o["state_t"] = 0.0
 		o["committed"] = false
 		o["darting"] = ""
-
-
-func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> void:
-	var rig: Node3D = f.get("rig", null) as Node3D
-	var anim: RigAnimator = f.get("anim", null) as RigAnimator
-	if rig == null or anim == null or not is_instance_valid(rig):
-		return
-	anim.speed = move_spd
-	anim.on_floor = true
-	anim.shield_raised = bool(f.get("blocking", false))
-	var st := String(f["state"])
-	var st_t := float(f["state_t"])
-	var aid := String(f.get("attack_id", ""))
-	var ranged_now := bool(f.get("ranged", false)) and aid != "kick"
-	if bool(f.get("ranged", false)):
-		var draw_w := clampf(st_t / maxf(0.1, float(f["windup_sec"])), 0.0, 1.0) if (st == "windup" and ranged_now) else 0.0
-		anim.bow_draw_weight = draw_w
-		var wnode: Node3D = f.get("weapon_node", null) as Node3D
-		if wnode != null and wnode.has_method(&"set_draw_amount"):
-			wnode.call(&"set_draw_amount", draw_w)
-
-	var pose := anim.evaluate(dt)
-	var D := PI / 180.0
-	# Readable telegraphs: the pose is half way up by 0.2 s (ease-out), then holds until the blow (spec 5.3). Each
-	# attack has its own silhouette so the player can tell which one is coming.
-	if st == "windup" and not ranged_now:
-		var windup := maxf(0.1, float(f["windup_sec"]))
-		var u0 := clampf(st_t / windup, 0.0, 1.0)
-		var k := _brain.pose_weight(st_t, windup) if _brain != null else u0
-		match aid:
-			"sweep":
-				# Axe drawn far back to the right, body coiled: a wide flat cut is coming.
-				pose[&"upper_arm_r"] = Vector3(-70.0 * k, -75.0 * k, -40.0 * k) * D
-				pose[&"lower_arm_r"] = Vector3(-30.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(6.0 * k, -42.0 * k, 0.0) * D
-			"buckler_bash":
-				# Shield arm cocked back at the shoulder, body turned behind it.
-				pose[&"upper_arm_l"] = Vector3(-50.0 * k, 40.0 * k, 30.0 * k) * D
-				pose[&"lower_arm_l"] = Vector3(-95.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(-6.0 * k, 28.0 * k, 0.0) * D
-			"kick":
-				pose[&"upper_leg_r"] = Vector3(-70.0 * k, 0.0, 0.0) * D
-				pose[&"lower_leg_r"] = Vector3(95.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(-12.0 * k, 0.0, 0.0) * D
-			"combo_second":
-				# The backhand: sword across the body to the left shoulder.
-				pose[&"upper_arm_r"] = Vector3(-95.0 * k, 55.0 * k, 0.0) * D
-				pose[&"lower_arm_r"] = Vector3(-80.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(0.0, 30.0 * k, 0.0) * D
-			"overhead_chop":
-				# Both hands high over the head, back arched.
-				pose[&"upper_arm_r"] = Vector3(-165.0 * k, 0.0, -8.0 * k) * D
-				pose[&"lower_arm_r"] = Vector3(-35.0 * k, 0.0, 0.0) * D
-				pose[&"upper_arm_l"] = Vector3(-150.0 * k, 0.0, 12.0 * k) * D
-				pose[&"lower_arm_l"] = Vector3(-50.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(-16.0 * k, 0.0, 0.0) * D
-				pose[&"head"] = Vector3(-8.0 * k, 0.0, 0.0) * D
-			_:
-				pose[&"upper_arm_r"] = Vector3(-135.0 * k, -22.0 * k, -18.0 * k) * D
-				pose[&"lower_arm_r"] = Vector3(-42.0 * k, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(-10.0 * k, -20.0 * k, 0.0) * D
-	elif st == "active" and not ranged_now:
-		var u := clampf(st_t / maxf(0.05, float(f["active_sec"])), 0.0, 1.0)
-		match aid:
-			"sweep":
-				pose[&"upper_arm_r"] = Vector3(-70.0, lerpf(-75.0, 70.0, u), lerpf(-40.0, 0.0, u)) * D
-				pose[&"lower_arm_r"] = Vector3(-14.0, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(8.0, lerpf(-42.0, 40.0, u), 0.0) * D
-			"buckler_bash":
-				pose[&"upper_arm_l"] = Vector3(lerpf(-50.0, -85.0, u), lerpf(40.0, -10.0, u), 0.0) * D
-				pose[&"lower_arm_l"] = Vector3(lerpf(-95.0, -20.0, u), 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(10.0 * u, lerpf(28.0, -18.0, u), 0.0) * D
-			"kick":
-				pose[&"upper_leg_r"] = Vector3(lerpf(-70.0, -88.0, u), 0.0, 0.0) * D
-				pose[&"lower_leg_r"] = Vector3(lerpf(95.0, 6.0, u), 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(-16.0, 0.0, 0.0) * D
-			"combo_second":
-				pose[&"upper_arm_r"] = Vector3(lerpf(-95.0, -60.0, u), lerpf(55.0, -50.0, u), 0.0) * D
-				pose[&"lower_arm_r"] = Vector3(lerpf(-80.0, -12.0, u), 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(8.0 * u, lerpf(30.0, -28.0, u), 0.0) * D
-			"overhead_chop":
-				pose[&"upper_arm_r"] = Vector3(lerpf(-165.0, -30.0, u), 0.0, 0.0) * D
-				pose[&"lower_arm_r"] = Vector3(-14.0, 0.0, 0.0) * D
-				pose[&"upper_arm_l"] = Vector3(lerpf(-150.0, -34.0, u), 0.0, 8.0) * D
-				pose[&"lower_arm_l"] = Vector3(-30.0, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(lerpf(-16.0, 32.0, u), 0.0, 0.0) * D
-			_:
-				pose[&"upper_arm_r"] = Vector3(lerpf(-135.0, 35.0, u), lerpf(-22.0, 34.0, u), 0.0) * D
-				pose[&"lower_arm_r"] = Vector3(-18.0, 0.0, 0.0) * D
-				pose[&"torso"] = Vector3(14.0 * u, lerpf(-20.0, 26.0, u), 0.0) * D
-	elif st == "alert":
-		# Weapon levelled at the intruder, head up: seen, not yet attacking.
-		var k2 := clampf(st_t / 0.25, 0.0, 1.0)
-		pose[&"upper_arm_r"] = Vector3(-78.0 * k2, -10.0 * k2, 0.0) * D
-		pose[&"lower_arm_r"] = Vector3(-12.0 * k2, 0.0, 0.0) * D
-		pose[&"head"] = Vector3(-10.0 * k2, 0.0, 0.0) * D
-		pose[&"torso"] = Vector3(-4.0 * k2, 0.0, 0.0) * D
-	elif st == "flee":
-		pose[&"torso"] = Vector3(18.0, 0.0, 0.0) * D
-		pose[&"head"] = Vector3(8.0, 0.0, 0.0) * D
-	elif st == "staggered":
-		pose[&"torso"] = Vector3(deg_to_rad(-22.0), deg_to_rad(14.0), deg_to_rad(10.0))
-		pose[&"head"] = Vector3(deg_to_rad(-16.0), 0.0, 0.0)
-		pose[&"upper_arm_r"] = Vector3(deg_to_rad(-15.0), 0.0, deg_to_rad(-45.0))
-		pose[&"upper_arm_l"] = Vector3(deg_to_rad(-10.0), 0.0, deg_to_rad(42.0))
-	elif st == "yielded":
-		pose[&"torso"] = Vector3(deg_to_rad(24.0), 0.0, 0.0)
-		pose[&"head"] = Vector3(deg_to_rad(18.0), 0.0, 0.0)
-	rig.call(&"set_pose", pose)
-
-	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
-	if trail != null and is_instance_valid(trail):
-		trail.step_trail(dt)
 
 
 ## The arrow node of an enemy-arrow record, or null when it is gone. An arrow frees itself when
@@ -2245,6 +2555,9 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	var col: StaticBody3D = f.get("collider", null) as StaticBody3D
 	if col != null and is_instance_valid(col):
 		proj.exclude_rids.append(col.get_rid())
+	var actor := f.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		proj.exclude_rids.append(actor.get_rid())
 	_projectiles_root.add_child(proj)
 	_enemy_arrows.append({"node": proj, "attacker_id": String(f["id"])})
 	while _enemy_arrows.size() > MAX_ACTIVE_ENEMY_ARROWS:
@@ -2256,12 +2569,16 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 			op.free()
 
 
-func _tick_stag(s: Dictionary, dt: float, player_pos: Vector3, player_sprinting: bool) -> void:
+## `near` is the nearest target row ({} when nobody is about).
+func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 	var pos: Vector3 = s["pos"] as Vector3
+	var player_pos: Vector3 = (near["pos"] as Vector3) if not near.is_empty() else pos + Vector3(0.0, 0.0, 4000.0)
 	var dist := _flat_dist(pos, player_pos)
 	# Flee radius by the player's gait (data/ai/wildlife.json red_deer: sneak 6, walk 11, run 14, sprint 22 m).
-	var gait := player_gait if player_gait != "" else "walk"
-	if player_sprinting:
+	var gait := String(near.get("gait", ""))
+	if gait == "":
+		gait = player_gait if player_gait != "" else "walk"
+	if bool(near.get("sprinting", false)):
 		gait = "sprint"
 	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
 
@@ -2275,7 +2592,9 @@ func _tick_stag(s: Dictionary, dt: float, player_pos: Vector3, player_sprinting:
 		s["state"] = "fleeing"
 
 	var move_spd := 0.0
+	var walking := bool(s.get("walking", false))
 	if bool(s["fleeing"]):
+		walking = false
 		s["flee_timer"] = maxf(0.0, float(s["flee_timer"]) - dt)
 		var fdir: Vector3 = s["flee_dir"] as Vector3
 		var next_p := pos + fdir * float(s["move_speed"]) * dt
@@ -2292,121 +2611,88 @@ func _tick_stag(s: Dictionary, dt: float, player_pos: Vector3, player_sprinting:
 			s["fleeing"] = false
 			s["state"] = "grazing"
 	else:
-		s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 		s["state"] = "grazing"
+		# Calm again: a stag that bolted walks back to the herd's ground (on its walk frames) before it grazes.
+		var home: Vector3 = s["home_pos"] as Vector3
+		var back := Vector3(home.x - pos.x, 0.0, home.z - pos.z)
+		if back.length() > (2.0 if walking else 7.0) and dist > flee_thresh * 1.6:
+			walking = true
+			var bdir := back.normalized()
+			pos += bdir * 1.15 * dt
+			s["yaw"] = _lerp_angle_step(float(s["yaw"]), atan2(bdir.x, bdir.z), 4.0 * dt)
+			s["walk_m"] = float(s.get("walk_m", 0.0)) + 1.15 * dt
+		else:
+			walking = false
+			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
+	s["walking"] = walking
 
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
+	if move_spd > 0.5:
+		s["frame"] = "run_a" if fmod(float(s["gait_phase"]) / TAU, 1.0) < 0.5 else "run_b"
+	elif walking:
+		s["frame"] = "walk_a" if fmod(float(s["walk_m"]) / 1.1, 1.0) < 0.5 else "walk_b"
+	else:
+		s["frame"] = "graze" if sin(float(s["graze_phase"]) * 0.5) > 0.1 else "stand"
 	var sn: Node3D = s.get("node", null) as Node3D
 	if sn != null and is_instance_valid(sn):
-		var bound_y := absf(sin(float(s["gait_phase"]))) * 0.16 if move_spd > 0.5 else 0.0
-		sn.position = pos + Vector3(0.0, bound_y, 0.0)
-		sn.rotation = Vector3(sin(float(s["gait_phase"])) * 0.09 if move_spd > 0.5 else 0.0, float(s["yaw"]), 0.0)
+		sn.position = pos
+		sn.rotation = Vector3(0.0, float(s["yaw"]), 0.0)
+
+
+## One MultiMesh per pose frame in use ("wolf_crouch", "stag_run_a"): the frame swaps are the animation.
+func _beast_frame(model: String) -> MultiMeshInstance3D:
+	if _beast_mm.has(model):
+		return _beast_mm[model] as MultiMeshInstance3D
+	if _beast_root == null or not is_instance_valid(_beast_root) or not AiVoxelModels.has_model(model):
+		return null
+	var mi := AiVoxelModels.make_multimesh("Beast_" + model, model, 3, true)
+	mi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 140, 600))
+	_beast_root.add_child(mi)
+	_beast_mm[model] = mi
+	_beast_n[model] = 0
+	return mi
 
 
 func _sync_wildlife_multimeshes() -> void:
-	var hidden_xf := Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO)
-
-	if _wolf_bodies_mmi != null and _wolf_bodies_mmi.multimesh != null:
-		var wb_mm := _wolf_bodies_mmi.multimesh
-		for wi in _wolves.size():
-			var w: Dictionary = _wolves[wi]
-			if not bool(w["alive"]):
-				wb_mm.set_instance_transform(wi, hidden_xf)
+	if not visuals_built:
+		return
+	for key: String in _beast_n.keys():
+		_beast_n[key] = 0
+	for group: Array in [["wolf", _wolves], ["stag", _stags]]:
+		var prefix := String(group[0])
+		for b: Dictionary in (group[1] as Array):
+			var alive := bool(b["alive"])
+			if not alive and float(b.get("corpse_t", -1.0)) <= 0.0:
 				continue
-			var wn: Node3D = w.get("node", null) as Node3D
-			var w_pos: Vector3 = wn.position if (wn != null and is_instance_valid(wn)) else (w["pos"] as Vector3)
-			var w_rot: Vector3 = wn.rotation if (wn != null and is_instance_valid(wn)) else Vector3(0.0, float(w["yaw"]), 0.0)
-			wb_mm.set_instance_transform(wi, Transform3D(Basis.from_euler(w_rot), w_pos))
-
-	if _wolf_legs_mmi != null and _wolf_legs_mmi.multimesh != null:
-		var mm := _wolf_legs_mmi.multimesh
-		var leg_offsets: Array[Vector3] = [
-			Vector3(-0.15, 0.44, 0.34),
-			Vector3(0.15, 0.44, 0.34),
-			Vector3(-0.16, 0.44, -0.34),
-			Vector3(0.16, 0.44, -0.34),
-		]
-		for wi in _wolves.size():
-			var w: Dictionary = _wolves[wi]
-			var alive := bool(w["alive"])
-			var pos: Vector3 = w["pos"] as Vector3
-			var bas := Basis(Vector3.UP, float(w["yaw"]))
-			var gp := float(w["gait_phase"])
-			for li in 4:
-				var idx := wi * 4 + li
-				if not alive:
-					mm.set_instance_transform(idx, hidden_xf)
-					continue
-				var swing := sin(gp + (0.0 if (li == 0 or li == 3) else PI)) * 0.48
-				var l_bas := bas * Basis(Vector3.RIGHT, swing)
-				mm.set_instance_transform(idx, Transform3D(l_bas, pos + bas * leg_offsets[li]))
-
-	if _wolf_tails_mmi != null and _wolf_tails_mmi.multimesh != null:
-		var tmm := _wolf_tails_mmi.multimesh
-		for wi in _wolves.size():
-			var w: Dictionary = _wolves[wi]
-			if not bool(w["alive"]):
-				tmm.set_instance_transform(wi, hidden_xf)
+			var frame := String(b.get("frame", "stand"))
+			var pos: Vector3 = b["pos"] as Vector3
+			var k := float(b.get("scale", 1.0))
+			var bas := Basis(Vector3.UP, float(b["yaw"])).scaled(Vector3(k, k, k))
+			var lift := 0.0
+			if not alive:
+				# Fallen: on its side where it dropped.
+				frame = "stand"
+				bas = bas * Basis(Vector3.BACK, PI * 0.5)
+				lift = AiVoxelModels.size_m(prefix + "_stand").x * 0.5 * k
+			elif frame.begins_with("run") and prefix == "stag":
+				lift = absf(sin(float(b["gait_phase"]) * 0.5)) * 0.18       # a bounding gait leaves the ground
+			var mi := _beast_frame(prefix + "_" + frame)
+			if mi == null:
+				mi = _beast_frame(prefix + "_stand")
+			if mi == null:
 				continue
-			var pos: Vector3 = w["pos"] as Vector3
-			var bas := Basis(Vector3.UP, float(w["yaw"]))
-			var wag := sin(float(w["gait_phase"]) * 1.3 + float(wi)) * 0.25
-			var t_bas := bas * Basis.from_euler(Vector3(0.28, wag, 0.0))
-			tmm.set_instance_transform(wi, Transform3D(t_bas, pos + bas * Vector3(0.0, 0.54, -0.48)))
-
-	if _stag_bodies_mmi != null and _stag_bodies_mmi.multimesh != null:
-		var sb_mm := _stag_bodies_mmi.multimesh
-		for si in _stags.size():
-			var s: Dictionary = _stags[si]
-			if not bool(s["alive"]):
-				sb_mm.set_instance_transform(si, hidden_xf)
+			var key := String(mi.name).trim_prefix("Beast_")
+			var i := int(_beast_n[key])
+			if i >= mi.multimesh.instance_count:
 				continue
-			var sn: Node3D = s.get("node", null) as Node3D
-			var s_pos: Vector3 = sn.position if (sn != null and is_instance_valid(sn)) else (s["pos"] as Vector3)
-			var s_rot: Vector3 = sn.rotation if (sn != null and is_instance_valid(sn)) else Vector3(0.0, float(s["yaw"]), 0.0)
-			sb_mm.set_instance_transform(si, Transform3D(Basis.from_euler(s_rot), s_pos))
-
-	if _stag_heads_mmi != null and _stag_heads_mmi.multimesh != null:
-		var hmm := _stag_heads_mmi.multimesh
-		for si in _stags.size():
-			var s: Dictionary = _stags[si]
-			if not bool(s["alive"]):
-				hmm.set_instance_transform(si, hidden_xf)
-				continue
-			var pos: Vector3 = s["pos"] as Vector3
-			var bas := Basis(Vector3.UP, float(s["yaw"]))
-			var grazing := String(s["state"]) == "grazing"
-			var graze_dip := (0.5 + 0.5 * sin(float(s["graze_phase"]))) * 0.68 if grazing else -0.10
-			var h_bas := bas * Basis(Vector3.RIGHT, graze_dip)
-			hmm.set_instance_transform(si, Transform3D(h_bas, pos + bas * Vector3(0.0, 1.02, 0.44)))
-
-	if _stag_legs_mmi != null and _stag_legs_mmi.multimesh != null:
-		var lmm := _stag_legs_mmi.multimesh
-		var stag_leg_offsets: Array[Vector3] = [
-			Vector3(-0.18, 0.78, 0.42),
-			Vector3(0.18, 0.78, 0.42),
-			Vector3(-0.19, 0.78, -0.44),
-			Vector3(0.19, 0.78, -0.44),
-		]
-		for si in _stags.size():
-			var s: Dictionary = _stags[si]
-			var alive := bool(s["alive"])
-			var pos: Vector3 = s["pos"] as Vector3
-			var bas := Basis(Vector3.UP, float(s["yaw"]))
-			var gp := float(s["gait_phase"])
-			var fleeing := bool(s["fleeing"])
-			for li in 4:
-				var idx := si * 4 + li
-				if not alive:
-					lmm.set_instance_transform(idx, hidden_xf)
-					continue
-				var amp := 0.62 if fleeing else 0.05
-				var phase_off := 0.0 if li < 2 else PI * 0.85
-				var swing := sin(gp + phase_off) * amp
-				var l_bas := bas * Basis(Vector3.RIGHT, swing)
-				lmm.set_instance_transform(idx, Transform3D(l_bas, pos + bas * stag_leg_offsets[li]))
+			mi.multimesh.set_instance_transform(i, Transform3D(bas, pos + Vector3(0.0, lift, 0.0)))
+			_beast_n[key] = i + 1
+	for key: String in _beast_mm.keys():
+		var mi := _beast_mm[key] as MultiMeshInstance3D
+		mi.multimesh.visible_instance_count = int(_beast_n[key])
+		mi.visible = int(_beast_n[key]) > 0
 
 
 # ==============================================================================
@@ -2634,15 +2920,18 @@ func _spawn_loot_drop(bandit: Dictionary) -> Dictionary:
 # Queries, Draw-Call Audit & Deterministic SHA-256 Digest
 # ==============================================================================
 
-func is_player_in_combat() -> bool:
+## True while an enemy is fighting `slot` (any slot when -1).
+func is_player_in_combat(slot: int = -1) -> bool:
 	for f: Dictionary in _fighters:
 		if not bool(f["alive"]):
 			continue
 		if bool(f.get("spar_active", false)) or bool(f.get("aggro", false)):
-			return true
+			if slot < 0 or int(f.get("target_slot", -1)) < 0 or int(f.get("target_slot", -1)) == slot:
+				return true
 	for w: Dictionary in _wolves:
 		if bool(w["alive"]) and bool(w.get("aggro", false)):
-			return true
+			if slot < 0 or int(w.get("target_slot", -1)) < 0 or int(w.get("target_slot", -1)) == slot:
+				return true
 	return false
 
 
@@ -2670,6 +2959,9 @@ func get_target_status(target_id: String) -> Dictionary:
 		"hits_taken": int(t.get("hits_taken", 0)),
 		"last_damage": float(t.get("last_damage", 0.0)),
 		"spar_active": bool(t.get("spar_active", false)),
+		"height": float(t.get("height", 1.6)),
+		"target_slot": int(t.get("target_slot", -1)),
+		"present": bool(t.get("present", true)),
 	}
 
 
@@ -2819,15 +3111,6 @@ func _alert_wolf_pack(spotter_id: String = "") -> void:
 			w["state"] = "howl"
 			w["state_t"] = 0.0
 			w["alert_t"] = howl + (0.0 if String(w["role"]) == "alpha" else _brain.wake_delay(int(w["eid"]), n))
-
-
-func _emit_clash_sparks(world_pos: Vector3, normal: Vector3, col: Color, count: int) -> int:
-	if _shared_spark_vfx == null or not is_instance_valid(_shared_spark_vfx):
-		return 0
-	var sm := _shared_spark_vfx.get_sparks_multimesh()
-	if sm != null:
-		sm.visible = true
-	return _shared_spark_vfx.spawn_clash_sparks(world_pos, normal, col, count, world_seed + _hit_seq * 17 + _parry_seq * 31)
 
 
 static func _flat_dist(a: Vector3, b: Vector3) -> float:
@@ -3041,129 +3324,3 @@ static func _build_armory_rack_mesh() -> ArrayMesh:
 
 
 ## Smooth procedural sculpted Timber Wolf torso, neck, head, snout & pointed ears (1 surface!).
-static func _build_wolf_body_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var coat_dark := Color(0.30, 0.29, 0.28)
-	var coat_mid := Color(0.42, 0.40, 0.37)
-	var coat_ruff := Color(0.56, 0.53, 0.48)
-	var snout_col := Color(0.24, 0.22, 0.21)
-
-	# Continuous lofted wolf spine from rump -> lean waist -> deep chest -> ruffed neck -> skull -> tapered snout
-	var body_rings := [
-		_make_ring(Vector3(0.0, 0.50, -0.52), Vector3.RIGHT, Vector3.UP, 0.08, 0.08, 10, coat_dark),
-		_make_ring(Vector3(0.0, 0.54, -0.34), Vector3.RIGHT, Vector3.UP, 0.19, 0.17, 10, coat_mid),
-		_make_ring(Vector3(0.0, 0.51, -0.05), Vector3.RIGHT, Vector3.UP, 0.16, 0.15, 10, coat_mid),
-		_make_ring(Vector3(0.0, 0.56, 0.28), Vector3.RIGHT, Vector3.UP, 0.22, 0.21, 10, coat_ruff),
-		_make_ring(Vector3(0.0, 0.65, 0.48), Vector3.RIGHT, Vector3.UP, 0.16, 0.15, 10, coat_ruff),
-		_make_ring(Vector3(0.0, 0.70, 0.64), Vector3.RIGHT, Vector3.UP, 0.13, 0.12, 10, coat_mid),
-		_make_ring(Vector3(0.0, 0.66, 0.80), Vector3.RIGHT, Vector3.UP, 0.068, 0.062, 10, snout_col),
-		_make_ring(Vector3(0.0, 0.64, 0.90), Vector3.RIGHT, Vector3.UP, 0.025, 0.022, 10, snout_col),
-	]
-	_add_loft_rings(st, body_rings, true, true)
-
-	# Two pointed wolf ears
-	for sx: float in [-0.085, 0.085]:
-		_add_tube(st, Vector3(sx, 0.78, 0.58), Vector3(sx * 1.25, 0.93, 0.60), 0.042, 0.008, 6, coat_dark, coat_ruff)
-
-	st.generate_normals()
-	st.index()
-	return st.commit()
-
-
-static func _build_wolf_tail_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rings := [
-		_make_ring(Vector3(0, 0, 0.0), Vector3.RIGHT, Vector3.UP, 0.052, 0.052, 8, Color(0.36, 0.34, 0.32)),
-		_make_ring(Vector3(0, -0.04, -0.22), Vector3.RIGHT, Vector3.UP, 0.075, 0.075, 8, Color(0.46, 0.43, 0.39)),
-		_make_ring(Vector3(0, -0.10, -0.46), Vector3.RIGHT, Vector3.UP, 0.055, 0.055, 8, Color(0.28, 0.27, 0.26)),
-		_make_ring(Vector3(0, -0.14, -0.56), Vector3.RIGHT, Vector3.UP, 0.014, 0.014, 8, Color(0.22, 0.21, 0.20)),
-	]
-	_add_loft_rings(st, rings, true, true)
-	st.generate_normals()
-	st.index()
-	return st.commit()
-
-
-## Smooth procedural sculpted Red Stag body (1 surface, paired with articulated antlered head + legs MultiMeshes!).
-static func _build_stag_body_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var russet := Color(0.58, 0.35, 0.20)
-	var russet_hi := Color(0.68, 0.43, 0.25)
-	var rump_cream := Color(0.84, 0.78, 0.66)
-
-	var rings := [
-		_make_ring(Vector3(0.0, 0.92, -0.68), Vector3.RIGHT, Vector3.UP, 0.11, 0.12, 10, rump_cream),
-		_make_ring(Vector3(0.0, 0.96, -0.44), Vector3.RIGHT, Vector3.UP, 0.24, 0.25, 10, russet),
-		_make_ring(Vector3(0.0, 0.93, 0.0), Vector3.RIGHT, Vector3.UP, 0.22, 0.24, 10, russet_hi),
-		_make_ring(Vector3(0.0, 0.99, 0.40), Vector3.RIGHT, Vector3.UP, 0.25, 0.27, 10, russet),
-		_make_ring(Vector3(0.0, 1.02, 0.56), Vector3.RIGHT, Vector3.UP, 0.14, 0.16, 10, russet),
-	]
-	_add_loft_rings(st, rings, true, true)
-	# Short cream tail tuft
-	_add_tube(st, Vector3(0.0, 0.96, -0.64), Vector3(0.0, 0.84, -0.78), 0.048, 0.022, 6, rump_cream, rump_cream)
-	st.generate_normals()
-	st.index()
-	return st.commit()
-
-
-## Sculpted arched Red Stag neck, refined head, ears & branched multi-tined antlers!
-static func _build_stag_neck_antlers_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var neck_col := Color(0.55, 0.34, 0.20)
-	var head_col := Color(0.62, 0.39, 0.23)
-	var antler_base := Color(0.76, 0.70, 0.58)
-	var antler_tip := Color(0.92, 0.88, 0.78)
-
-	# Arched neck rising cleanly from local origin -> sculpted head -> muzzle
-	var neck_rings := [
-		_make_ring(Vector3(0.0, 0.0, 0.0), Vector3.RIGHT, Vector3.BACK, 0.15, 0.17, 10, neck_col),
-		_make_ring(Vector3(0.0, 0.28, 0.12), Vector3.RIGHT, Vector3.BACK, 0.12, 0.14, 10, neck_col),
-		_make_ring(Vector3(0.0, 0.52, 0.20), Vector3.RIGHT, Vector3.BACK, 0.10, 0.11, 10, head_col),
-	]
-	_add_loft_rings(st, neck_rings, true, true)
-
-	var head_rings := [
-		_make_ring(Vector3(0.0, 0.54, 0.16), Vector3.RIGHT, Vector3.UP, 0.095, 0.095, 8, head_col),
-		_make_ring(Vector3(0.0, 0.56, 0.30), Vector3.RIGHT, Vector3.UP, 0.075, 0.070, 8, head_col),
-		_make_ring(Vector3(0.0, 0.50, 0.48), Vector3.RIGHT, Vector3.UP, 0.036, 0.036, 8, Color(0.32, 0.24, 0.18)),
-	]
-	_add_loft_rings(st, head_rings, true, true)
-
-	# Alert stag ears + sweeping branched antlers (main beam + brow tine + trez tine + crown fork)
-	for sx: float in [-1.0, 1.0]:
-		_add_tube(st, Vector3(sx * 0.08, 0.60, 0.17), Vector3(sx * 0.19, 0.69, 0.13), 0.030, 0.008, 6, neck_col, head_col)
-		var b0 := Vector3(sx * 0.06, 0.63, 0.22)
-		var b1 := Vector3(sx * 0.20, 0.84, 0.16)
-		var b2 := Vector3(sx * 0.34, 1.08, 0.10)
-		var b3 := Vector3(sx * 0.40, 1.28, 0.16)
-		_add_tube(st, b0, b1, 0.022, 0.017, 6, antler_base, antler_base)
-		_add_tube(st, b1, b2, 0.017, 0.013, 6, antler_base, antler_tip)
-		_add_tube(st, b2, b3, 0.013, 0.005, 6, antler_tip, antler_tip)
-		# Brow tine forward
-		_add_tube(st, b1, b1 + Vector3(sx * 0.04, 0.10, 0.16), 0.012, 0.004, 5, antler_base, antler_tip)
-		# Upper crown tine inward/upward
-		_add_tube(st, b2, b2 + Vector3(-sx * 0.05, 0.18, 0.12), 0.011, 0.004, 5, antler_tip, antler_tip)
-
-	st.generate_normals()
-	st.index()
-	return st.commit()
-
-
-static func _build_animal_leg_mesh(r_top: float, r_bot: float, length: float, col: Color) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var hoof_col := col * 0.55
-	var rings := [
-		_make_ring(Vector3(0, 0.0, 0), Vector3.RIGHT, Vector3.BACK, r_top, r_top, 7, col),
-		_make_ring(Vector3(0, -length * 0.52, -0.02), Vector3.RIGHT, Vector3.BACK, lerpf(r_top, r_bot, 0.55), lerpf(r_top, r_bot, 0.55), 7, col * 0.92),
-		_make_ring(Vector3(0, -length * 0.90, 0.0), Vector3.RIGHT, Vector3.BACK, r_bot, r_bot, 7, hoof_col),
-		_make_ring(Vector3(0, -length, 0.02), Vector3.RIGHT, Vector3.BACK, r_bot * 1.05, r_bot * 1.15, 7, hoof_col),
-	]
-	_add_loft_rings(st, rings, true, true)
-	st.generate_normals()
-	st.index()
-	return st.commit()

@@ -61,7 +61,11 @@ $godotSuites = @(
     @{ Name = "test_ui_safe_zone"; Script = "res://ui/tests/test_ui_safe_zone.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
-    @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" }
+    @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
+    # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
+    @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
+    @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
+    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -75,7 +79,11 @@ if ($Profile -eq "full") {
         @{ Name = "test_overhaul_p2_perf_and_viewmodel"; Script = "res://polish/tests/test_overhaul_p2_perf_and_viewmodel.gd" },
         @{ Name = "test_live_play_fixes_a"; Script = "res://tests/test_live_play_fixes_a.gd" },
         @{ Name = "test_live_play_fixes_b"; Script = "res://tests/test_live_play_fixes_b.gd" },
-        @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" }
+        @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
+        # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
+        @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
+        @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
+        @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" }
     )
 }
 

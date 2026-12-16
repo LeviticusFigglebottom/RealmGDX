@@ -21,6 +21,13 @@ var caption_radius_m := 12.0
 var behind_radius_m := 6.0
 var merchant_transaction_s := 20.0
 var caption_life_s := 4.5
+## Over-head labels (decision D-34): an ambient line from somebody within `label_radius_m` of the listener is written
+## over the speaker's head (BarkLabel, upright, outlined) INSTEAD of on the strip, so the line shows once and the
+## strip stays free. Off: every line goes to the strip.
+var overhead_labels := true
+var label_radius_m := 6.0
+var labels_shown := 0
+var _label: Label3D = null      # the over-head line that is up now (at most one; a strip caption takes it down)
 
 var world_seed := 1
 var now_s := 0.0
@@ -52,6 +59,7 @@ func _init(p_world_seed: int = 1) -> void:
 	caption_radius_m = float(rules.get("caption_radius_m", 12.0))
 	behind_radius_m = float(rules.get("behind_camera_radius_m", 6.0))
 	merchant_transaction_s = float(rules.get("merchant_transaction_s", 20.0))
+	label_radius_m = float(rules.get("overhead_label_radius_m", 6.0))
 	for r_v: Variant in (_doc.get("role_ids", []) as Array):
 		_role_ids[String(r_v)] = true
 
@@ -83,7 +91,20 @@ func unbind() -> void:
 	_strip = null
 
 
+## True while an over-head line is up.
+func label_visible() -> bool:
+	return _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion()
+
+
+## One line on screen: whatever goes to the strip takes the over-head line down.
+func _drop_label() -> void:
+	if _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion():
+		_label.queue_free()
+	_label = null
+
+
 func _on_any_caption(_record: Dictionary) -> void:
+	_drop_label()
 	# A caption from anywhere (a shop, the combat feel line) starts the ambient gap too.
 	_last_caption_end_s = maxf(_last_caption_end_s, now_s + caption_life_s)
 
@@ -112,8 +133,9 @@ func is_real_name(speaker: String) -> bool:
 
 
 ## Asks to show `text` under `speaker`. opts: priority (PRIORITY_*), speaker_pos + listener_pos + listener_forward
-## (Vector3, the distance rule), line_id (cooldown key; defaults to the text), cue (StringName), is_dialogue.
-## Returns true when the caption went up.
+## (Vector3, the distance rule), line_id (cooldown key; defaults to the text), cue (StringName), is_dialogue,
+## head_node (Node3D the speaker is drawn by) + head_height (metres): where an over-head label hangs.
+## Returns true when the line was shown (on the strip, or over the speaker's head).
 func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	var sp := speaker.strip_edges()
 	var line := text.strip_edges()
@@ -134,6 +156,9 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 		if dist > caption_radius_m or (not in_front and dist > behind_radius_m):
 			dropped += 1
 			return false
+	var near_m := INF
+	if opts.has("speaker_pos") and opts.has("listener_pos"):
+		near_m = (opts["speaker_pos"] as Vector3).distance_to(opts["listener_pos"] as Vector3)
 	var busy := visible_count() > 0 or now_s < _current_until_s
 	if priority <= PRIORITY_BARK:
 		# Ambient lines never interrupt, and wait their gap after the last caption has left.
@@ -157,10 +182,20 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	_current_until_s = now_s + caption_life_s
 	_last_caption_end_s = _current_until_s
 	shown += 1
-	last_record = {"speaker": sp, "text": line, "priority": priority, "t": now_s}
+	var head_v: Variant = opts.get("head_node", null)
+	var overhead := overhead_labels and priority <= PRIORITY_BARK and near_m <= label_radius_m \
+		and typeof(head_v) == TYPE_OBJECT and is_instance_valid(head_v) and head_v is Node3D and (head_v as Node3D).is_inside_tree()
+	last_record = {"speaker": sp, "text": line, "priority": priority, "t": now_s, "overhead": overhead}
 	log.append(last_record)
 	if log.size() > 64:
 		log.pop_front()
+	if overhead:
+		# Parented to the speaker's own rig, so it walks with them and leaves with them.
+		labels_shown += 1
+		_drop_label()
+		_label = BarkLabel.spawn(head_v as Node3D, Vector3(0.0, float(opts.get("head_height", 1.7)), 0.0), line, caption_life_s, 20, sp.hash())
+		return true
+	_drop_label()
 	if _strip != null and is_instance_valid(_strip) and _strip.has_method(&"push_caption"):
 		var cue: StringName = opts.get("cue", &"bark_ambient")
 		if priority > PRIORITY_BARK and _strip.has_method(&"clear_captions"):

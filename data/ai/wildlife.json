@@ -33,6 +33,7 @@
     {"id": "boar", "spook_dist": 11, "flee_m": {"sneak": 5, "walk": 9, "run": 11, "sprint": 18}, "stand_and_face_chance": 0.25, "stand_stream": "STREAM_MON_BESTIARY"},
     {"id": "fox", "spook_dist": 15, "flee_m": {"sneak": 7, "walk": 12, "run": 15, "sprint": 24}},
     {"id": "birds", "spook_dist": null, "flee_m": {"sneak": 3, "walk": 5, "run": 7, "sprint": 11}, "doc": "set by hand in the spec; ForageHunt has no spook_dist for birds"},
+    {"id": "crow", "spook_dist": null, "flee_m": {"sneak": 4, "walk": 7, "run": 9, "sprint": 14}, "doc": "set by hand (AI track round two): warier than a songbird; walks and pecks the open ground in twos to fours"},
     {"id": "rabbit", "spook_dist": null, "flee_m": {"sneak": 2.5, "walk": 4, "run": 6, "sprint": 9}, "doc": "set by hand in the spec; ForageHunt has no spook_dist for rabbits"}
   ],
   "triggers": {

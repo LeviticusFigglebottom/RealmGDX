@@ -26,6 +26,8 @@
 #  (19) overhaul data/lint prep tools   visual_audit, gear_grids, world_grammar, combat_profiles, ai_schedules,
 #                                       ai_combat, ai_traffic, mouse_capture_lint, shortcut_clash_lint,
 #                                       camera_framing, raw_rng_lint, and ai_budget (tests + check gates)
+#  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
+#                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
@@ -264,6 +266,9 @@ gate "ai_combat tests"                                            pytest_suite t
 gate "ai_combat check"                                            $PY -I -B tools/ai_combat/enemies.py check
 gate "ai_traffic tests"                                           pytest_suite tools/ai_traffic/tests
 gate "ai_traffic check"                                           $PY -I -B tools/ai_traffic/traffic.py check
+gate "ai_props tests"                                             pytest_suite tools/ai_props/tests
+gate "ai_props check"                                             $PY -I -B tools/ai_props/ai_props.py check
+gate "ai_props export --check"                                    $PY -I -B tools/ai_props/ai_props.py export --check
 gate "mouse_capture_lint check"                                   $PY -I -B tools/input_lint/mouse_capture_lint.py check
 gate "shortcut_clash_lint check"                                  $PY -I -B tools/input_lint/shortcut_clash_lint.py check
 gate "camera_framing tests"                                       pytest_suite tools/camera_framing/tests

@@ -108,6 +108,9 @@ var _tier_t := 0.0
 var _last_minute := -1
 var _plan_t := 0.0
 var _torn_down := false
+## Seats a player is sitting on: "player:<slot>" holds the seat in BelorgardPlaces like anybody else (spec 2.6).
+var player_seats: Dictionary = {}     # slot -> seat id
+var reseats := 0                      # residents sent to another seat because a player took theirs
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
@@ -184,7 +187,7 @@ func _build_furniture() -> void:
 			var yaw := float((places.zones[zk] as Dictionary)["yaw"])
 			var back := BelorgardPlaces._to_world(Vector2.ZERO, yaw, Vector2(0.0, -0.75))
 			table_list.append({"pos": places.ground(bar + back), "yaw": yaw, "size": Vector2(1.5, 0.5)})
-	var mesh := AiProps.build_furniture(seat_list, table_list)
+	var mesh := AiProps.build_furniture(seat_list, table_list, _goods_list())
 	if mesh == null:
 		return
 	_furniture = MeshInstance3D.new()
@@ -192,6 +195,38 @@ func _build_furniture() -> void:
 	_furniture.mesh = mesh
 	_furniture.material_override = AiProps.material()
 	add_child(_furniture)
+
+
+## Standing goods where people work: a crate, a barrel and a basket beside each stall keeper, casks by Marta's
+## serving board, crates and a barrel at the granary bay. Each is set to one side of the worker (never between the
+## keeper and the customer) and is in the same merged mesh as the seats, so they cost no draw call.
+func _goods_list() -> Array:
+	var out: Array = []
+	if places.zones.has("market"):
+		var n := places.anchor_count("market", "stall_vendor")
+		for i in n:
+			var v := places.anchor("market", "stall_vendor", i)
+			var f := places.anchor("market", "stall_front", i) if places.has_anchor("market", "stall_front") else v + Vector2(0, 1)
+			var fwd := (f - v).normalized() if f.distance_to(v) > 0.05 else Vector2(0, 1)
+			var side := Vector2(-fwd.y, fwd.x)
+			var yaw := atan2(fwd.x, fwd.y)
+			var kit: Array = [["crate", side * 0.95 - fwd * 0.35, 0.2], ["barrel", side * -1.0 - fwd * 0.45, 0.0], ["basket_goods", side * 1.05 + fwd * 0.45, -0.3]]
+			if i == 1:
+				kit = [["barrel", side * 0.95 - fwd * 0.4, 0.0], ["barrel", side * 1.55 - fwd * 0.75, 0.7], ["crate", side * -1.0 - fwd * 0.3, -0.15]]
+			elif i == 2:
+				kit = [["basket_goods", side * 0.9 + fwd * 0.3, 0.4], ["crate", side * -0.95 - fwd * 0.4, 0.1], ["crate", side * -1.0 - fwd * 1.0, 0.5]]
+			for k: Array in kit:
+				out.append({"model": String(k[0]), "pos": places.ground(v + (k[1] as Vector2)), "yaw": yaw + float(k[2])})
+	if places.zones.has("inn_bar"):
+		var bar := places.anchor("inn_bar", "bar")
+		var yaw_b := float((places.zones["inn_bar"] as Dictionary)["yaw"])
+		for k: Array in [["barrel", Vector2(1.5, -0.9), 0.0], ["barrel", Vector2(2.15, -0.75), 0.9], ["crate", Vector2(-1.5, -0.85), 0.25]]:
+			out.append({"model": String(k[0]), "pos": places.ground(bar + BelorgardPlaces._to_world(Vector2.ZERO, yaw_b, k[1] as Vector2)), "yaw": yaw_b + float(k[2])})
+	if places.zones.has("granary") and places.has_anchor("granary", "tally"):
+		var tally := places.anchor("granary", "tally")
+		for k: Array in [["crate", Vector2(1.3, 0.2), 0.3], ["crate", Vector2(1.5, 0.95), -0.2], ["barrel", Vector2(-1.3, 0.4), 0.0], ["basket_goods", Vector2(-1.1, 1.3), 0.6]]:
+			out.append({"model": String(k[0]), "pos": places.ground(tally + (k[1] as Vector2)), "yaw": float(k[2])})
+	return out
 
 
 # ------------------------------------------------------------------ schedule -> plan
@@ -249,6 +284,10 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 	a.row = []
 	a.pose_kind = StringName(String(a.act.get("pose", "")))
 	a.prop = StringName(String(a.act.get("prop", "")))
+	if a.prop == &"hoe" and (a.eid & 1) == 1:
+		# Every second hand in the rows mows instead of hoeing.
+		a.prop = &"scythe"
+		a.pose_kind = &"mow"
 	a.prop_l = &""
 	a.final_phase = PH_AT
 	_slot_release(a)
@@ -325,6 +364,10 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 			if fp.distance_to(target) > 0.05:
 				a.target_yaw = atan2(fp.x - target.x, fp.y - target.y)
 				a.face_yaw_set = true
+		if a.slot_key == "" and cnt2 > 1:
+			# Every spot is taken (four stall keepers, three stalls): work beside the one claimed, not inside them.
+			var fw := Vector2(sin(a.target_yaw), cos(a.target_yaw)) if a.face_yaw_set else Vector2(0.0, 1.0)
+			target += Vector2(fw.y, -fw.x) * 0.9
 	a.target = target
 	if snap:
 		a.pos = places.ground(target)
@@ -356,6 +399,72 @@ func _dwell(a: Agent) -> float:
 		return RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), int(a.t * 10.0) & 0xFFFF,
 			float(d[0]), float(d[1]))
 	return 12.0
+
+
+# ------------------------------------------------------------------ a player takes a seat
+
+## `sitters`: [{slot: int, pos: Vector3}] for every player who is sitting down now. A player within reach of a seat
+## holds it: the resident who had it (seated, or on the way) takes another free seat in the same zone, or stands by
+## when there is none. The seat is free again when the player gets up.
+func set_player_sitters(sitters: Array) -> void:
+	var now: Dictionary = {}
+	for s_v: Variant in sitters:
+		var s := s_v as Dictionary
+		var p: Vector3 = s["pos"]
+		var p2 := Vector2(p.x, p.z)
+		var best := ""
+		var best_d := 0.8
+		for sid: String in places.seats.keys():
+			var d := ((places.seats[sid] as Dictionary)["pos"] as Vector2).distance_to(p2)
+			if d < best_d:
+				best_d = d
+				best = sid
+		if best != "":
+			now[int(s["slot"])] = best
+	for slot: Variant in player_seats.keys():
+		if String(now.get(slot, "")) != String(player_seats[slot]):
+			places.release_seat("player:%d" % int(slot))
+	for slot: Variant in now.keys():
+		var sid := String(now[slot])
+		if String(player_seats.get(slot, "")) == sid:
+			continue
+		var who := "player:%d" % int(slot)
+		var seat: Dictionary = places.seats[sid]
+		var holder := String(seat["holder"])
+		if holder != "" and holder != who:
+			var a := agent(holder)
+			places.release_seat(holder)
+			places.take_seat(sid, who)
+			if a != null:
+				_reseat(a)
+		elif holder == "":
+			places.take_seat(sid, who)
+	player_seats = now
+
+
+## Sends a resident whose seat was taken to the nearest free one in the zone, or to stand by.
+func _reseat(a: Agent) -> void:
+	reseats += 1
+	a.seat_id = ""
+	a.seated = false
+	var here := Vector2(a.pos.x, a.pos.z)
+	var seat_zone := a.zone
+	if String(a.act.get("anchor", "")) == "home_seat":
+		seat_zone = "homes:" + String(a.person.get("home", ""))
+	var seat := places.claim_seat(seat_zone, a.key, here)
+	a.face_yaw_set = false
+	if not seat.is_empty():
+		a.seat_id = String(seat["id"])
+		a.target_yaw = float(seat["yaw"])
+		a.face_yaw_set = true
+		a.pose_kind = StringName(String(a.act.get("pose", "")))
+		_route(a, seat["pos"] as Vector2)
+		return
+	var sa := String(a.act.get("stand_anchor", "stand"))
+	var cnt := maxi(1, places.anchor_count(a.zone, sa))
+	var target := places.anchor(a.zone, sa, _slot_claim(a, a.zone, sa, cnt)) if places.has_anchor(a.zone, sa) else here + Vector2(1.2, 0.6)
+	a.pose_kind = StringName(String(a.act.get("stand_pose", "idle_look")))
+	_route(a, target)
 
 
 # ------------------------------------------------------------------ tick
@@ -656,7 +765,7 @@ func _sync_props(a: Agent, night: bool) -> void:
 	var want_l := a.prop_l
 	if bool(a.act.get("patrol", false)) and night:
 		want_l = StringName(String(a.act.get("night_prop", "lantern")))
-	if a.phase == PH_WALK and not (a.prop in [&"spear", &"sack", &"tankard", &"hoe", &"ledger"]):
+	if a.phase == PH_WALK and not (a.prop in [&"spear", &"sack", &"tankard", &"hoe", &"scythe", &"ledger"]):
 		want_r = &""         # tools are for the work spot; a hammer is not carried through the square
 	if a.prop == &"ledger":
 		want_l = &"ledger"
@@ -787,6 +896,8 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 				gate.say(a.speaker, line, {
 					"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
 					"priority": AmbientBarkGate.PRIORITY_BARK,
+					"head_node": a.rig if (a.drawn and a.rig != null) else null,
+					"head_height": (a.rig.height if a.rig != null else 1.7) * (0.74 if a.seated else 1.0),
 				})
 
 

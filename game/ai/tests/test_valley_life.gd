@@ -186,13 +186,16 @@ func _run() -> void:
 	for a: ValleyResidents.Agent in d.residents.agents:
 		if a.rig != null:
 			rigs += 1
-			var meshes := a.rig.find_children("*", "MeshInstance3D", true, false).size()
-			var props := (1 if a.held_r != &"" else 0) + (1 if a.held_l != &"" else 0)
-			if meshes - props != 1 or a.rig.body_mesh.mesh.get_surface_count() < 1 or a.rig.body_mesh.mesh.get_surface_count() > 2:
+			# The rig keeps hidden per-bone source meshes for its bake; what is DRAWN is its skin list.
+			var drawn_n := 0
+			for sk: MeshInstance3D in a.rig.skins:
+				if sk.visible:
+					drawn_n += 1
+			if drawn_n != 1 or a.rig.body_mesh.mesh.get_surface_count() != 1 or not a.rig.is_in_group(VoxelRig.GROUP):
 				multi += 1
 	var shadow_n := int(d.residents.counts.get("shadow", 0))
 	_gate("LIFE-07", rigs >= 10 and multi == 0 and shadow_n <= ValleyResidents.SHADOW_CASTERS,
-		"A drawn resident is one skinned mesh; at most %d cast shadows" % ValleyResidents.SHADOW_CASTERS,
+		"A drawn resident is one skinned draw in the VoxelRig group; at most %d cast shadows" % ValleyResidents.SHADOW_CASTERS,
 		"rigs=%d not_single=%d shadow_casters=%d drawn_meshes=%d counts=%s" % [rigs, multi, shadow_n, d.drawn_mesh_count(), str(d.residents.counts)])
 
 	# ---- captions: never two at once, never a role id ----
@@ -289,6 +292,112 @@ func _run() -> void:
 		"Wildlife is placed outside town, camp and den; a deer ignores a sneaking hunter at 12 m and the herd bolts from a sprinting one",
 		"deer=%d rabbits=%d birds=%d bad_place=%d sneak_calm=%s sprint_flees=%s herd_follows=%s draw_meshes=%d" % [
 			int(w.counts["deer"]), int(w.counts["rabbit"]), int(w.counts["birds"]), bad_place, str(sneak_ok), str(sprint_ok), str(herd_ok), w.drawn_mesh_count()])
+
+	# ---- round two: walk frames, crows, the wagon, unstretched tables, a taken seat, over-head lines ----
+	var frames_seen: Dictionary = {}
+	for _i in 600:
+		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+		for a: WildlifeHerds.Animal in w.animals:
+			frames_seen[String(WildlifeHerds.MODEL[a.species]) + "_" + WildlifeHerds.frame_of(a)] = true
+	var rabbit := w.nearest("rabbit", Vector3(200, 0, 200))
+	var alert_seen := false
+	if rabbit != null:
+		var r_at := Vector3(rabbit.pos.x + w.flee_radius("rabbit", "walk") * 1.3, 0.0, rabbit.pos.y)
+		for _i in 12:
+			w.tick(0.1, [{"pos": r_at, "gait": "walk"}])
+			alert_seen = alert_seen or WildlifeHerds.frame_of(rabbit) == "alert"
+	var want_frames := ["deer_walk_a", "deer_walk_b", "boar_walk_a", "fox_walk_a", "crow_walk_a", "crow_peck", "bird_peck", "rabbit_hop_b"]
+	var missing_frames: PackedStringArray = []
+	for fr: String in want_frames:
+		if not frames_seen.has(fr) or not AiVoxelModels.has_model(fr):
+			missing_frames.append(fr)
+	_gate("LIFE-13", missing_frames.is_empty() and alert_seen and int(w.counts["crow"]) >= 2,
+		"Animals amble on their walk frames between mouthfuls, birds peck, a wary rabbit sits up, and there are crows",
+		"crows=%d ambling_now=%d frames_seen=%d missing=%s rabbit_alert=%s" % [int(w.counts["crow"]), int(w.counts["ambling"]), frames_seen.size(), ", ".join(missing_frames), str(alert_seen)])
+
+	var wagons := 0
+	for g: RoadTraffic.Group in d.traffic.groups:
+		if g.wagon:
+			wagons += 1
+	var asm: Dictionary = d.traffic.get(&"_assemblies")
+	var hub_off := 0.0
+	var wheel_n := {"cart": 0, "wagon": 0}
+	for an: String in asm.keys():
+		var parts: Array = asm[an]
+		var body := String((parts[0] as Dictionary)["model"])
+		var markers: Dictionary = ((AiVoxelModels.doc()["models"] as Dictionary)[body] as Dictionary).get("markers", {})
+		for i in range(1, parts.size()):
+			wheel_n[an] = int(wheel_n[an]) + 1
+			var at: Vector3 = (parts[i] as Dictionary)["at"]
+			var best := INF
+			for mk: String in markers.keys():
+				if mk.begins_with("hub"):
+					var m: Array = markers[mk]
+					best = minf(best, at.distance_to(Vector3(float(m[0]), float(m[1]), float(m[2])) * AiVoxelModels.S))
+			hub_off = maxf(hub_off, best)
+	var table_mesh := AiProps.build_furniture([], [{"pos": Vector3.ZERO, "yaw": 0.0, "size": Vector2(3.0, 0.8)}])
+	var one_table := AiVoxelModels.size_m("table")
+	var tb := table_mesh.get_aabb().size if table_mesh != null else Vector3.ZERO
+	var table_ok := absf(tb.z - one_table.z) < 0.01 and absf(tb.y - one_table.y) < 0.01 and absf(tb.x - 2.0 * one_table.x) < 0.01
+	var goods_n := (d.residents.call(&"_goods_list") as Array).size()
+	_gate("LIFE-14", wagons == 1 and int(wheel_n["cart"]) == 2 and int(wheel_n["wagon"]) == 4 and hub_off < 0.001 and table_ok and goods_n >= 9,
+		"One arterial cart is a four-wheel wagon, every wheel sits on its hub marker, a 3 m table is two models end to end, goods stand at the stalls",
+		"wagons=%d cart_wheels=%d wagon_wheels=%d worst_hub_offset=%.4f m table=%s (model %s) goods=%d" % [wagons, int(wheel_n["cart"]), int(wheel_n["wagon"]), hub_off, str(tb), str(one_table), goods_n])
+
+	# A player sits down on a bench somebody holds: the resident goes to another seat or stands by.
+	d.set_hour(20.0, 0)
+	_sim(d, 60.0)
+	var sitter: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in d.residents.agents:
+		if a.seated and a.seat_id != "":
+			sitter = a
+			break
+	var took := false
+	var moved := false
+	var freed := false
+	var taken_id := ""
+	if sitter != null:
+		taken_id = sitter.seat_id
+		var sp2: Vector2 = (d.places.seats[taken_id] as Dictionary)["pos"]
+		actor.global_position = Vector3(sp2.x, lv.world.ground_y_at(sp2.x, sp2.y) + 0.05, sp2.y)
+		actor.set(&"sitting", &"sit")
+		d.tick(0.1)
+		took = String((d.places.seats[taken_id] as Dictionary)["holder"]) == "player:%d" % int(actor.get(&"slot"))
+		moved = sitter.seat_id != taken_id and not sitter.seated
+		_sim(d, 20.0)
+		var doubled_seat := sitter.seat_id == taken_id
+		actor.set(&"sitting", &"")
+		d.tick(0.1)
+		freed = String((d.places.seats[taken_id] as Dictionary)["holder"]) == "" and not doubled_seat
+	_gate("LIFE-15", sitter != null and took and moved and freed and d.residents.reseats >= 1,
+		"The player sitting on a held bench takes the seat; the resident re-routes; the seat is free again when the player stands",
+		"seat=%s player_holds=%s resident_moved=%s to=%s freed_after=%s reseats=%d" % [taken_id, str(took), str(moved), (sitter.seat_id if sitter != null and sitter.seat_id != "" else "standing"), str(freed), d.residents.reseats])
+
+	# An ambient line from within 6 m goes over the speaker's head, not on the strip; from 9 m it goes on the strip.
+	var speaker_a: ValleyResidents.Agent = null
+	for a: ValleyResidents.Agent in d.residents.agents:
+		if a.drawn and a.rig != null and a.rig.is_inside_tree() and (sitter == null or a != sitter):
+			speaker_a = a
+			break
+	var near_ok := false
+	var far_ok := false
+	var strip_during_label := -1
+	var label_cleared := false
+	if speaker_a != null:
+		strip.clear_captions()
+		d.gate.now_s += 200.0
+		var before_l := d.gate.labels_shown
+		near_ok = d.gate.say(speaker_a.speaker, "Mind the step there.", {"speaker_pos": speaker_a.pos, "listener_pos": speaker_a.pos + Vector3(3.0, 0.0, 0.0),
+			"head_node": speaker_a.rig, "head_height": speaker_a.rig.height}) and d.gate.labels_shown == before_l + 1 and d.gate.label_visible()
+		strip_during_label = strip.visible_caption_count()
+		d.gate.now_s += 200.0
+		far_ok = d.gate.say(speaker_a.speaker, "Fine weather for it.", {"speaker_pos": speaker_a.pos, "listener_pos": speaker_a.pos + Vector3(9.0, 0.0, 0.0),
+			"head_node": speaker_a.rig, "head_height": speaker_a.rig.height}) and d.gate.labels_shown == before_l + 1 and strip.visible_caption_count() == 1
+		label_cleared = not d.gate.label_visible()
+		await _settle(2)
+	_gate("LIFE-16", speaker_a != null and near_ok and strip_during_label == 0 and far_ok and label_cleared,
+		"A line spoken within 6 m hangs over the speaker's head and the strip stays empty; from 9 m it goes on the strip and the label comes down",
+		"near_overhead=%s strip_while_label=%d far_on_strip=%s label_cleared=%s radius=%.0f m" % [str(near_ok), strip_during_label, str(far_ok), str(label_cleared), d.gate.label_radius_m])
 
 	# ---- Ser Aldric is one man: on the yard post by day, not at midnight ----
 	var ce: Node = lv.combat_encounters
