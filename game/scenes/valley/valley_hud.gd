@@ -21,6 +21,7 @@ const _SkinLib = preload("res://ui/ui_skin.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
+const _WorldlineLedger = preload("res://ui/worldline_ledger.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
@@ -128,6 +129,9 @@ var _book_modal: Control
 var _book_ctrl: _ChronicleBook
 var _wl_modal: Control
 var _wl_ctrl: _WorldlineView
+# The player's Worldline (WS4): a live page over the journey's Chronicle. `_wl_modal` stays the developer viewer.
+var _ledger_modal: Control
+var _ledger_ctrl: _WorldlineLedger
 var _map_modal: Control
 var _map_canvas: Control
 var _map_quests_lbl: Label
@@ -191,6 +195,7 @@ func set_hud_frame_mode(mode: String) -> void:
 func is_any_overlay_open() -> bool:
 	return (_book_modal != null and _book_modal.visible) \
 		or (_wl_modal != null and _wl_modal.visible) \
+		or (_ledger_modal != null and _ledger_modal.visible) \
 		or (_map_modal != null and _map_modal.visible)
 
 
@@ -199,6 +204,8 @@ func close_all_overlays() -> void:
 		_book_modal.visible = false
 	if _wl_modal != null:
 		_wl_modal.visible = false
+	if _ledger_modal != null:
+		_ledger_modal.visible = false
 	if _map_modal != null:
 		_map_modal.visible = false
 	_sync_ambient_visibility()
@@ -1223,7 +1230,27 @@ func _ensure_windows() -> void:
 	book.content().add_child(_book_ctrl)
 	_book_modal = book
 
-	# Worldline (developer tool)
+	# The player's Worldline: a parchment page in the book's material, scrolling inside the frame
+	var lg := _UiWindow.new()
+	lg.name = "WorldlineLedgerModal"
+	lg.configure({realm_material = "manuscript", max_size = Vector2(1100, 760), scrim_alpha = 0.5})
+	lg.visible = false
+	win_layer.add_child(lg)
+	lg.set_title("Your Worldline", "What has followed from your deeds")
+	lg.close_requested.connect(_close_windows_from_ui)
+	var lg_scroll := ScrollContainer.new()
+	lg_scroll.name = "WorldlineLedgerScroll"
+	lg_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lg_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	lg.content().add_child(lg_scroll)
+	_ledger_ctrl = _WorldlineLedger.new()
+	_ledger_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ledger_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	lg_scroll.add_child(_ledger_ctrl)
+	_ledger_modal = lg
+
+	# Worldline divergence viewer (developer tool, debug builds with --dev-shortcuts)
 	var wl := _UiWindow.new()
 	wl.name = "WorldlineModal"
 	wl.configure({realm_material = "forge_iron", max_size = Vector2(1180, 760), scrim_alpha = 0.5})
@@ -1325,6 +1352,18 @@ func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bo
 		_wl_modal.visible = true
 		_sync_ambient_visibility()
 	return _wl_modal.visible
+
+
+## The player's Worldline over the live Chronicle (WS4). Opening it scans the newest Chronicle events once.
+func toggle_worldline_ledger(session: ValleySession) -> bool:
+	_ensure_windows()
+	var next_vis := not _ledger_modal.visible
+	close_all_overlays()
+	if next_vis and session != null:
+		_ledger_ctrl.display_report(_WorldlineLedger.build_live_report(session, active_slot))
+		_ledger_modal.visible = true
+		_sync_ambient_visibility()
+	return _ledger_modal.visible
 
 
 func toggle_local_map(session: ValleySession) -> bool:

@@ -133,6 +133,10 @@ const FALLBACK_BEAT_PROSE := {
 var data: _QuestData
 var world_seed: int = 1
 var moot_sync_enabled: bool = true      # Set false ONLY for Gate Q2 negative control!
+## WS4 living clock: true skips re-materializing a CLOSED Situation whose quest is already recorded in that same
+## closed state (its why chain, closed tick and resolver never change again; only its clock's progress fields
+## would be recomputed). Cuts sync() from ~250 ms to ~10 ms on a 2-year world. Default false: unchanged behaviour.
+var skip_settled_closed: bool = false
 var shared_party_credit: bool = false   # Default false: actor-attributed resolution (non-acting subscribers become moot).
 var notice_feed: _NoticeFeed = null     # Optional per-slot NoticeFeed sink
 
@@ -410,6 +414,8 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 			var qid := "q_%d" % sid
 			var existing_q: Dictionary = _quests.get(qid, {})
 			var prev_state := String(existing_q.get("state", "")) if not existing_q.is_empty() else ""
+			if skip_settled_closed and prev_state != "" and prev_state != "active" and prev_state == state_tok:
+				continue
 			var q := materialize_situation(sit, ctx, tick)
 			if q.is_empty():
 				continue
