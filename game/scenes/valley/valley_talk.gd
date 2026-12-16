@@ -15,8 +15,8 @@ const NODE_NAME := "ValleyTalk"
 ## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
 ## Aldric the lord's. Each asks the player about the first work on the board.
 const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
-## Quirks a generated resident may carry (visible ones, so the first meeting shows it).
-const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "collects_buttons", "fears_dark"]
+## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
+const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
 const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
 const ACCEPT_LABEL := "I'll take it on."
 

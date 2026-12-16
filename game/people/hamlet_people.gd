@@ -18,8 +18,8 @@ const ROLE_ALIAS := {"smith": "artisan", "carpenter": "artisan", "weaver": "arti
 	"miller": "artisan", "innkeeper": "merchant", "trader": "merchant", "hunter": "herder", "woodcutter": "laborer",
 	"commoner": "laborer", "elder": "farmer", "healer": "priest", "soldier": "guard", "drover": "herder"}
 const QUIRKS := ["hums_while_working", "counts_everything", "whittles", "speaks_in_rhyme", "gambler", "drinker",
-	"fears_water", "fears_dark", "collects_buttons", "loves_cheese", "vain", "curious", "whistles"]
-const CHILD_QUIRKS := ["hums_while_working", "whistles", "curious", "collects_buttons", "fears_dark"]
+	"fears_water", "fears_dark", "vain", "curious", "whistles"]
+const CHILD_QUIRKS := ["hums_while_working", "whistles", "curious", "whittles", "fears_dark"]
 
 
 

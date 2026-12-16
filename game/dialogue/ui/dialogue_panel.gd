@@ -354,9 +354,8 @@ func _fit() -> void:
 	var vp := get_viewport()
 	if vp == null:
 		return
-	var vs := vp.get_visible_rect().size
-	if vs.x <= 0.0 or vs.y <= 0.0:
-		return
+	# Canvas du (a headless root reports 0 x 0: Metrics falls back to the 1600 x 900 design canvas).
+	var vs := Metrics.canvas_size(vp)
 	var vh := int(round(vs.y))
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 	_root.theme = active_theme
@@ -601,7 +600,7 @@ func _rect_of(c: Control, k: float) -> Rect2:
 ## `res` is zero): {canvas, panel, portrait, text_col, choice_col, choices, choices_vertical, portrait_left_of_text,
 ## portrait_du, panel_du, fits_safe, panel_max_ok, text_fits, upright, contrast: {body, label, choice, name, portrait}}.
 func measure(res: Vector2i = Vector2i.ZERO) -> Dictionary:
-	var vs := get_viewport().get_visible_rect().size
+	var vs := Metrics.canvas_size(get_viewport())
 	var k := float(res.y) / vs.y if res.y > 0 else 1.0
 	var btn_rects: Array = []
 	var vertical := true
@@ -640,7 +639,7 @@ func measure(res: Vector2i = Vector2i.ZERO) -> Dictionary:
 		"choice_col": _rect_of(_choice_col, k), "choices": btn_rects, "choices_vertical": vertical and btn_rects.size() >= 2,
 		"portrait_left_of_text": _portrait.global_position.x + _portrait.size.x <= _text_col.global_position.x + 0.5,
 		"portrait_du": _portrait.size, "panel_du": _root.size,
-		"fits_safe": safe.encloses(panel_r.grow(-0.5)),
+		"fits_safe": _root.size.x > 1.0 and safe.encloses(panel_r.grow(-0.5)),
 		"panel_max_ok": _root.size.x <= MAX_PANEL_W + 0.5 and _root.size.y <= h_cap + 0.5,
 		"text_fits": text_fits and _text.size.x <= _text_scroll.size.x + 0.5 and _name.size.x <= _text_col.size.x + 0.5,
 		"upright": upright,
