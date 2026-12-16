@@ -101,6 +101,11 @@ sheet; patrons do not live there.
 - **The third-person camera is still set for the 2.2 m hero.** He is small in shot 04. Camera track.
 - **Shot 06 shows the bow held, not drawn.** The draw (string hand to the jaw, arrow nocked) is in the probe's
   `bow_draw` scenario and works in play; the capture script's shot 06 does not hold the attack button.
+  - **Correction (2026-12-16, lane docs-sync): stale.** The bow draws. The feel pass added shots `06f` (draw 1.00)
+    and `06g` (in play), and WS10 locked the pose with a headless gate, `game/rig/tests/test_bow_draw_pose.gd`
+    (8/0, core list): at full draw the nock sits 0.417 m from the bow hand (gate >= 0.30), the string hand is
+    +0.038 m above its shoulder, the shot line follows the hero's facing (dot 0.78), and the rest pose fails as the
+    negative control (`docs/slice/ws10/README.md` §4). Shot 06f/06g must still show the draw in the next sheet.
 - **Not measured:** first-person view-model coverage (spec line G-9), and figure palette counts (G-7).
 - **Not built:** distance tiers for crowds, and the data-driven NPC armour layers of spec §3.2 to §3.4.
 - Villagers walk through the edges of several 05 and 06 shots (large at the right edge of 06b); that is the live

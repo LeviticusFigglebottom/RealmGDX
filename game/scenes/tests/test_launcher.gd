@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ## Verifies:
 ##   1. `launcher.tscn -- --check-boot` (both in-process & real subprocess) boots cleanly with
-##      DataRoot, Chronicle, realm_voxel, InputBinder (122 actions), ClientPrefsStore (40 prefs),
+##      DataRoot, Chronicle, realm_voxel, InputBinder (124 actions), ClientPrefsStore (40 prefs),
 ##      and live MainMenu — 0 warnings, 0 errors, 0 leaks.
 ##   2. `MainMenu` -> `start_world({"scene": "inn"})` -> live `InnEvening` -> `return_to_menu()`
 ##      -> `MainMenu` with refreshed `.rlmsav` discovery and 0 orphan nodes / 0 leaks.
