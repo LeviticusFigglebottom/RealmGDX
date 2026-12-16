@@ -2075,16 +2075,7 @@ func _process(delta: float) -> void:
 			_enforce_world_modal_hud_suppression()
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
-		elif not talking and not pause_open and not a.is_down():
-			var it_act := interaction()
-			var it_kind := String(it_act.get("kind", ""))
-			if it_kind == "inn_activity" or it_kind == "inn_tales_gear":
-				var pr_lbl: Variant = hud.get("_prompt")
-				if pr_lbl is Label:
-					(pr_lbl as Label).text = "E  %s" % String(it_act.get("prompt_label", it_act.get("name", "")))
-					(pr_lbl as Label).visible = true
-					if hud.has_method(&"_sync_prompt_style"):
-						hud.call(&"_sync_prompt_style")
+		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:

@@ -502,7 +502,21 @@ func _set_prompt(pairs: Array) -> void:
 			var wl := _hud_label(String(p[1]), float(Metrics.PROMPT_FONT + 2), Art.FONT_BODY_SEMI, ink, Metrics.FLOOR_BODY)
 			wl.name = "PromptWords%d" % i
 			_prompt_row.add_child(wl)
+	if _prompt.get_parent() == null:
+		_prompt_row.add_child(_prompt)   # no action: the (empty) label stays in the tree, never an orphan
 	_sync_prompt_style()
+
+
+## Every action the prompt offers, in its words ("Talk to Marta · Lift Marta's purse"); "" when none shows.
+## (`_prompt` itself carries the first action's words; each later action has its own key cap and words.)
+func prompt_text() -> String:
+	if _prompt == null or not _prompt.visible or _prompt.text.strip_edges() == "":
+		return ""
+	var words: PackedStringArray = []
+	for c in _prompt_row.get_children():
+		if c is Label and (c as Label).text.strip_edges() != "":
+			words.append((c as Label).text)
+	return " · ".join(words)
 
 
 func _sync_prompt_style() -> void:

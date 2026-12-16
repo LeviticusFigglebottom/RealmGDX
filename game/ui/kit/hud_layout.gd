@@ -96,7 +96,7 @@ static func region(id: StringName, canvas: Vector2) -> Rect2:
 ## A region's rect inside a frame of `frame_size` (frame-local du), for HUDs that lay out inside their own frame node.
 static func region_local(id: StringName, frame_size: Vector2) -> Rect2:
 	var k := frame_size.y / 836.0 if frame_size.y > 0.0 else 1.0
-	var col := floorf(minf(COLUMN_W, maxf(240.0, (frame_size.x - 2.0 * GAP) * 0.30)))
+	var col := floorf(minf(COLUMN_W, maxf(240.0, (frame_size.x - 2.0 * GAP) * 0.31)))
 	if _LEFT.has(id):
 		var row: Array = _LEFT[id]
 		return Rect2(0.0, float(row[0]) * k, col, float(row[1]) * k)
