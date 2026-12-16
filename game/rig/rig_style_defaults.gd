@@ -70,12 +70,28 @@ static func _default() -> RigStyle:
 		upper_leg_r = _v(-55, 0, -8), lower_leg_r = _v(85), foot_r = _v(-30),
 		upper_leg_l = _v(-30, 0, 8), lower_leg_l = _v(60), foot_l = _v(-30),
 		upper_arm_r = _v(-40, 0, -25), lower_arm_r = _v(-30), upper_arm_l = _v(-40, 0, 25), lower_arm_l = _v(-30)}
-	p[&"stagger_a"] = {hips_offset = _v(0, -0.6, -1.5), torso = _v(-24, 10, 8), head = _v(-18, -8, 0),
-		upper_arm_r = _v(-45, 0, -55), lower_arm_r = _v(-20), upper_arm_l = _v(-30, 0, 55), lower_arm_l = _v(-25),
-		upper_leg_r = _v(-28), lower_leg_r = _v(22), upper_leg_l = _v(15), lower_leg_l = _v(32), foot_l = _v(-12)}
-	p[&"stagger_b"] = {hips_offset = _v(0, -1.6, -0.5), torso = _v(12, -6, -5), head = _v(10),
-		upper_arm_r = _v(-25, 0, -28), lower_arm_r = _v(-25), upper_arm_l = _v(-25, 0, 28), lower_arm_l = _v(-25),
-		upper_leg_r = _v(-40), lower_leg_r = _v(60), foot_r = _v(-20), upper_leg_l = _v(-15), lower_leg_l = _v(35), foot_l = _v(-20)}
+	# Stagger (combat-anim): rocked back off the front foot with the arms thrown wide and the head snapped back,
+	# a stumbling step back onto the rear foot that catches the weight bent over, then up again.
+	p[&"stagger_a"] = {hips_offset = _v(0, -0.8, -2.2), hips = _v(-6, 6, 0), torso = _v(-26, 12, 8), head = _v(-22, -10, 0),
+		upper_arm_r = _v(-60, 0, -70), lower_arm_r = _v(-25), upper_arm_l = _v(-40, 0, 65), lower_arm_l = _v(-30),
+		upper_leg_r = _v(24, 0, -4), lower_leg_r = _v(18), foot_r = _v(-34), upper_leg_l = _v(-22), lower_leg_l = _v(30), foot_l = _v(-8)}
+	p[&"stagger_b"] = {hips_offset = _v(0, -2.2, -1.0), hips = _v(4, -4, 0), torso = _v(18, -8, -6), head = _v(8),
+		upper_arm_r = _v(-35, 0, -45), lower_arm_r = _v(-30), upper_arm_l = _v(-30, 0, 40), lower_arm_l = _v(-30),
+		upper_leg_r = _v(14, 0, -6), lower_leg_r = _v(55), foot_r = _v(-46), upper_leg_l = _v(-48), lower_leg_l = _v(62), foot_l = _v(-14)}
+	p[&"stagger_c"] = {hips_offset = _v(0, -0.8, -0.3), torso = _v(6), head = _v(2),
+		upper_arm_r = _v(-22, 0, -18), lower_arm_r = _v(-35), upper_arm_l = _v(-20, 0, 18), lower_arm_l = _v(-35),
+		upper_leg_r = _v(-8), lower_leg_r = _v(14), foot_r = _v(-6), upper_leg_l = _v(-10), lower_leg_l = _v(16), foot_l = _v(-6)}
+	# Knockdown: off the feet onto the backside, propped on the hands, a beat down, up through a kneel.
+	p[&"kd_fall"] = {hips_offset = _v(0, -9.4, -3.0), torso = _v(-42), head = _v(28),
+		upper_arm_r = _v(42, 0, -32), lower_arm_r = _v(-8), upper_arm_l = _v(42, 0, 32), lower_arm_l = _v(-8),
+		upper_leg_r = _v(-82, 0, -10), lower_leg_r = _v(22), foot_r = _v(-6), upper_leg_l = _v(-74, 0, 12), lower_leg_l = _v(34), foot_l = _v(-10)}
+	p[&"kd_down"] = {hips_offset = _v(0, -9.4, -3.0), torso = _v(-30), head = _v(20),
+		upper_arm_r = _v(38, 0, -28), lower_arm_r = _v(-10), upper_arm_l = _v(38, 0, 28), lower_arm_l = _v(-10),
+		upper_leg_r = _v(-84, 0, -8), lower_leg_r = _v(40), foot_r = _v(-12), upper_leg_l = _v(-60, 0, 10), lower_leg_l = _v(80), foot_l = _v(-20)}
+	p[&"kd_kneel"] = {hips_offset = _v(0, -5.0, -1.0), torso = _v(24), head = _v(-6),
+		upper_leg_r = _v(-90, 0, -4), lower_leg_r = _v(90), foot_r = _v(0),
+		upper_leg_l = _v(-20, 0, 4), lower_leg_l = _v(120), foot_l = _v(-30),
+		upper_arm_r = _v(-30, 0, -14), lower_arm_r = _v(-30), upper_arm_l = _v(-55, 0, 18), lower_arm_l = _v(-40)}
 	p[&"death_a"] = {hips_offset = _v(0, -1.5, 0), torso = _v(28, 0, 12), head = _v(32, 18),
 		upper_arm_r = _v(18, 0, -18), lower_arm_r = _v(-12), upper_arm_l = _v(10, 0, 22), lower_arm_l = _v(-15),
 		upper_leg_r = _v(-35), lower_leg_r = _v(55), foot_r = _v(-20), upper_leg_l = _v(-20), lower_leg_l = _v(35)}
@@ -134,7 +150,9 @@ static func _default() -> RigStyle:
 			keys = [[0.0, StringName("%s_ready" % f)], [0.16, StringName("%s_shove_wind" % f)],
 				[0.28, StringName("%s_shove_hit" % f)], [0.55, StringName("%s_ready" % f)]]}
 	c[&"stagger"] = {mask = &"full", loop = false, length = 0.85, fade = 0.12,
-		keys = [[0.0, &"stagger_a"], [0.3, &"stagger_a"], [0.55, &"stagger_b"], [0.85, &"stagger_b"]]}
+		keys = [[0.0, &"stagger_a"], [0.2, &"stagger_a"], [0.48, &"stagger_b"], [0.66, &"stagger_b"], [0.85, &"stagger_c"]]}
+	c[&"knockdown"] = {mask = &"full", loop = false, length = 1.4, fade = 0.12,
+		keys = [[0.0, &"stagger_a"], [0.12, &"stagger_a"], [0.42, &"kd_fall"], [0.78, &"kd_down"], [1.12, &"kd_kneel"], [1.4, &"stagger_c"]]}
 	c[&"dodge"] = {mask = &"full", loop = false, length = 0.42, fade = 0.08,
 		keys = [[0.0, &"dodge"], [0.42, &"dodge"]]}
 	c[&"death"] = {mask = &"full", loop = false, length = 0.9, fade = 0.06,

@@ -101,6 +101,9 @@ func _measure_swing(fam: StringName, dir: StringName, heavy: bool, dist: float, 
 	}
 
 
+const NEG_CONTROL_M := 0.06
+
+
 func _count_above_floor(v: VoxelVolume, floor_y: int) -> int:
 	var sz := v.get_size()
 	var count := 0
@@ -163,8 +166,11 @@ func _run() -> void:
 			"%s (substep=on): contact distance <= 0.05 m at all %d distances %.2f-%.2f m (worst %.4f m at %.2f m)" % [label, BAND_STEPS, BAND_NEAR, BAND_NEAR + BAND_STEP * (BAND_STEPS - 1), worst_on, worst_on_d])
 		check(all_frozen and max_drift < 0.005,
 			"%s (substep=on): hitstop freezes contact pose at every distance (max tip drift=%.4f m)" % [label, max_drift])
-		check(off_all_hit and worst_off >= 0.10,
-			"%s (NEGATIVE CONTROL substep=off): misses contact by >= 0.10 m at its worst distance (%.4f m at %.2f m)" % [label, worst_off, worst_off_d])
+		# The legacy one-tick sweep must fail the bar the sub-stepped one meets (0.05 m) with a centimetre to spare.
+		# (It was 0.10 m before combat-anim: the strike now eases out of its arc, so the blade is slower where
+		# some cuts land and a tick's sweep misses by less; the light overhead's legacy miss is 0.08 m.)
+		check(off_all_hit and worst_off >= NEG_CONTROL_M,
+			"%s (NEGATIVE CONTROL substep=off): misses contact by >= %.2f m at its worst distance (%.4f m at %.2f m)" % [label, NEG_CONTROL_M, worst_off, worst_off_d])
 
 	# ---------- Rig item 2: empty-yard pose-sheet capture (no village NPCs or obstacles) ----------
 	print("== Rig item 2: empty-yard pose-sheet capture ==")
