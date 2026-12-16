@@ -794,7 +794,7 @@ func build_events(world: HamletWorld, hamlet: Dictionary, build_visuals: bool = 
 		# WS9: each prop's boxes draw as one mesh per moving part (docs/slice/ws9/README.md). The parts this script
 		# turns, hides or recolours (legs, arms, tail, the arrows of a round) keep their own pivots and meshes.
 		for vis: Node3D in [butts_vis, crier_post_vis, _crier_actor_node, _goose_actor_node, _hound_actor_node, bunting_vis]:
-			PropBakerT.bake_owned(vis, self)
+			PropBakerT.bake_owned(vis, self, true, true)   # WS9b: + per held material
 		_sync_visual_actor_transforms()
 		_sync_target_arrows_visual(local_slot)
 

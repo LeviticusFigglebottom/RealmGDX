@@ -443,7 +443,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 
 		if build_visuals:
 			var st_node := _build_station_visual(rec)
-			PropBakerT.bake_owned(st_node, self)   # WS9: the station's boxes draw as one mesh
+			PropBakerT.bake_owned(st_node, self, true, true, 0.15)   # WS9: the station's boxes draw as one mesh (WS9b: + per held material; tiny parts cast none)
 			add_child(st_node)
 			_visual_nodes.append(st_node)
 

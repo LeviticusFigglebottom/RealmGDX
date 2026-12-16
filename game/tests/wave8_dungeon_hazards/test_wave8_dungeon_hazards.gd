@@ -51,6 +51,27 @@ func _ambience_bus_fx_count() -> int:
 		return 0
 	return AudioServer.get_bus_effect_count(idx)
 
+## The Ambience bus effects that belong to a live SpatialAcousticsDirector (its low-pass and reverb, which the world
+## HUD's director keeps on the bus while a world is up, on every platform; it removes them on teardown). An in-world
+## check expects baseline + exactly these, so any other effect still fails it; after return_to_menu the bus must be
+## back at baseline (6A-style checks are unchanged).
+func _director_bus_fx() -> int:
+	var idx := AudioServer.get_bus_index(SoundBank.BUS_AMBIENCE)
+	if idx < 0:
+		return 0
+	var owned := {}
+	for d: Node in root.find_children("*", "Node", true, false):
+		if not (d is SpatialAcousticsDirector):
+			continue
+		for fx: Variant in [d.get("_lpf_fx"), d.get("_reverb_fx")]:
+			if fx != null:
+				owned[fx] = true
+	var n := 0
+	for i in AudioServer.get_bus_effect_count(idx):
+		if owned.has(AudioServer.get_bus_effect(idx, i)):
+			n += 1
+	return n
+
 
 func _make_temp_dir(tag: String) -> String:
 	var base := ProjectSettings.globalize_path("user://wave8_dungeon_hazards_tmp")
@@ -223,7 +244,7 @@ func _run() -> void:
 	var warden_beside: Dictionary = dung.call(&"dungeon_safe_spawn", warden_pos + Vector3(-0.4, 0.5, -1.3)) as Dictionary
 	_check(
 		bool(std_spawn.get("ok", false)) and bool(warden_beside.get("ok", false))
-		and AudioServer.is_bus_mute(0) and _ambience_bus_fx_count() == base_amb_fx,
+		and AudioServer.is_bus_mute(0) and _ambience_bus_fx_count() == base_amb_fx + _director_bus_fx(),
 		"1F. Hall & beside-Warden safe-spawn clear; headless mute & Ambience bus untouched"
 	)
 
