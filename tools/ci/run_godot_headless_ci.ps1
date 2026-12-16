@@ -69,7 +69,11 @@ $godotSuites = @(
     # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
     @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
     @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
-    @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" }
+    @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
+    # Bow draw pose and NPC / inn-patron kits (WS10).
+    @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
+    @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
+    @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" }
 )
 
 if ($Profile -eq "full") {
