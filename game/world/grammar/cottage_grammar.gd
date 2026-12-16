@@ -97,6 +97,9 @@ const COLOUR := {
 
 static var _data_cache := {}
 static var _data_dir_cache := ""
+## Guards the two caches above: plan_for() runs on WorkerThreadPool tasks (VoxelCraftJob grows the valley's
+## cottages in parallel), and two threads filling _data_cache at once corrupted it (docs/slice/valley-crash/README.md).
+static var _data_lock := Mutex.new()
 
 
 # =====================================================================================  plan metadata helpers
@@ -1514,13 +1517,22 @@ static func _world_anchors(a: Dictionary, L: Callable, facing: StringName) -> Di
 # =====================================================================================  data
 
 static func reset_cache() -> void:
+	_data_lock.lock()
 	_data_dir_cache = ""
 	_data_cache.clear()
+	_data_lock.unlock()
 
 
 static func data_dir() -> String:
 	if DataRoot.has_override():
 		return DataRoot.dir()
+	_data_lock.lock()
+	var out := _data_dir_locked()
+	_data_lock.unlock()
+	return out
+
+
+static func _data_dir_locked() -> String:
 	if _data_dir_cache != "" and DirAccess.dir_exists_absolute(_data_dir_cache.path_join("cultures")):
 		return _data_dir_cache
 	var resolved := DataRoot.dir()
@@ -1531,7 +1543,15 @@ static func data_dir() -> String:
 	return resolved
 
 
+## The parsed file is shared by every caller (read it, never write it). Thread-safe.
 static func _load(rel: String) -> Dictionary:
+	_data_lock.lock()
+	var out := _load_locked(rel)
+	_data_lock.unlock()
+	return out
+
+
+static func _load_locked(rel: String) -> Dictionary:
 	if _data_cache.has(rel):
 		return _data_cache[rel]
 	var path := data_dir().path_join(rel)
