@@ -45,6 +45,7 @@ const JOURNEY_KEYS: Array[String] = [
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
+const WorldParkingT := preload("res://scenes/world_parking.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -121,6 +122,14 @@ var _travel_journal_state: Dictionary = {}
 var active_journey: Dictionary = {}
 ## WS2: the interior the player is in, entered by a door ({id, from_scene, minute}); empty outside.
 var active_interior: Dictionary = {}
+## P1 perf: the last world swap's phases in ms (teardown, resource load, instantiate, configure, add_child = the
+## world's _ready, waypost mount), read by tools/visual_audit/door_perf.gd.
+var last_swap_timings: Dictionary = {}
+## P1 perf: the valley is parked (kept whole, inert: WorldParking) while the player is in the Sunken Flagon, and
+## comes back as it was through the inn's door instead of being rebuilt (17-19 s). Off = the old rebuild.
+var park_valley_at_door: bool = true
+var _parked_valley: Node = null
+var _park_next: bool = false
 
 
 func _ready() -> void:
@@ -738,7 +747,12 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 			"deduplicated": true,
 		}
 
+	if bool(cfg.get("_unpark_valley", false)) and target_scene == SCENE_VALLEY and _parked_valley_ok():
+		return _start_parked_valley(cfg, route, target_path)
+
+	var _sw_t0 := Time.get_ticks_usec()
 	var packed: PackedScene = ResourceLoader.load(target_path)
+	var _sw_t1 := Time.get_ticks_usec()
 	if packed == null:
 		var msg := "cannot load world scene resource '%s'" % target_path
 		push_error("RealmLauncher: %s" % msg)
@@ -747,6 +761,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	_transitioning = true
 	_teardown_active_world()
+	var _sw_t2 := Time.get_ticks_usec()
 	_set_menu_active(false)
 	if get_tree() != null:
 		get_tree().paused = false
@@ -759,8 +774,11 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	input_binder.sync_from_client_prefs(slot, prefs_store)
 	input_binder.apply_slot_to_input_map(slot)
 
+	var _sw_t3 := Time.get_ticks_usec()
 	var world_inst: Node = packed.instantiate()
+	var _sw_t4 := Time.get_ticks_usec()
 	_configure_world_before_tree(world_inst, target_scene, cfg, eff_slot)
+	var _sw_t5 := Time.get_ticks_usec()
 
 	active_world = world_inst
 	active_scene_id = target_scene
@@ -770,9 +788,15 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	active_session_config = cfg
 
 	_world_host.add_child(world_inst)
+	var _sw_t6 := Time.get_ticks_usec()
 	_attach_world_return_hook(world_inst)
 	_mount_realm_travel_for_world(world_inst, target_scene, eff_slot, cfg)
 	_last_world_start_frame = Engine.get_process_frames()
+	var _sw_t7 := Time.get_ticks_usec()
+	last_swap_timings = {"scene": target_scene, "load_ms": (_sw_t1 - _sw_t0) / 1000, "teardown_ms": (_sw_t2 - _sw_t1) / 1000,
+		"pre_instantiate_ms": (_sw_t3 - _sw_t2) / 1000, "instantiate_ms": (_sw_t4 - _sw_t3) / 1000,
+		"configure_ms": (_sw_t5 - _sw_t4) / 1000, "ready_ms": (_sw_t6 - _sw_t5) / 1000, "mount_travel_ms": (_sw_t7 - _sw_t6) / 1000,
+		"total_ms": (_sw_t7 - _sw_t0) / 1000, "frame": Engine.get_process_frames()}
 	_transitioning = false
 
 	world_started.emit(target_scene, world_inst, active_session_config)
@@ -842,7 +866,18 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		_travel_journal_state = realm_travel_signpost.export_state_dict()
 
 	# WS1: the world we leave tells the journey what it is now, and the valley leaves a snapshot to come back to.
-	_capture_journey_from_world(active_world, eff_slot)
+	var _cap_t0 := Time.get_ticks_usec()
+	var door_hop := String(opts.get("via", "")) == "door"
+	# P1 perf: through the Flagon's door the valley is parked, not rebuilt: its travel snapshot is written only if the
+	# parked valley is ever dropped (below, on any other hop). Back out through the door it is unparked.
+	var parking := park_valley_at_door and door_hop and norm == SCENE_INN and from_scene == SCENE_VALLEY \
+			and active_world != null and is_instance_valid(active_world) and active_world.has_method(&"export_travel_snapshot")
+	var unparking := door_hop and norm == SCENE_VALLEY and String(opts.get("arrive_at", "")) == FlagonDoorT.ARRIVE_FLAGON \
+			and _parked_valley_ok()
+	if not unparking and _parked_valley_ok():
+		_capture_journey_from_world(_parked_valley, eff_slot)   # the dropped valley's snapshot, as before parking
+	_capture_journey_from_world(active_world, eff_slot, not parking)
+	var capture_ms := (Time.get_ticks_usec() - _cap_t0) / 1000
 
 	var next_cfg := {
 		"mode": "realm_travel",
@@ -860,7 +895,12 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
 	_apply_journey_to_travel_cfg(next_cfg, opts, norm, eff_theme)
 
+	_park_next = parking
+	if unparking:
+		next_cfg["_unpark_valley"] = true
 	var start_res := start_world_from_config(next_cfg)
+	_park_next = false
+	last_swap_timings["capture_journey_ms"] = capture_ms
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 
@@ -1038,7 +1078,7 @@ func _clear_travel_snapshot() -> void:
 
 
 ## Reads the journey back from the world being left (`journey_state()`), and writes the valley's travel snapshot.
-func _capture_journey_from_world(world_inst: Node, eff_slot: int) -> void:
+func _capture_journey_from_world(world_inst: Node, eff_slot: int, write_snapshot: bool = true) -> void:
 	if world_inst == null or not is_instance_valid(world_inst):
 		return
 	if world_inst.has_method(&"journey_state"):
@@ -1048,7 +1088,7 @@ func _capture_journey_from_world(world_inst: Node, eff_slot: int) -> void:
 				if (js as Dictionary).has(k):
 					var v: Variant = (js as Dictionary)[k]
 					active_journey[k] = (v as Dictionary).duplicate(true) if v is Dictionary else v
-	if world_inst.has_method(&"export_travel_snapshot"):
+	if write_snapshot and world_inst.has_method(&"export_travel_snapshot"):
 		var path := travel_snapshot_path(eff_slot)
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()) if path.begins_with("user://") else path.get_base_dir())
 		var res: Variant = world_inst.call(&"export_travel_snapshot", path)
@@ -1427,15 +1467,84 @@ func _stop_active_world_workers() -> void:
 			stream_v.call(&"finish")
 
 
-func _teardown_active_world() -> void:
+func _teardown_active_world(keep_parked: bool = false) -> void:
 	_teardown_realm_travel_ui(true)
 	_teardown_realm_travel_waypost()
+	if not keep_parked and not _park_next:
+		_drop_parked_valley()
 	if active_world == null:
 		return
 	var w: Node = active_world
 	active_world = null
 	if not is_instance_valid(w):
 		return
+	if _park_next and w.has_method(&"export_travel_snapshot"):
+		_drop_parked_valley()
+		WorldParkingT.park(w)
+		_parked_valley = w
+		return
+	_dispose_world(w)
+
+
+## A parked valley that can come back (see park_valley_at_door).
+func _parked_valley_ok() -> bool:
+	return _parked_valley != null and is_instance_valid(_parked_valley) and _parked_valley.is_inside_tree() \
+			and WorldParkingT.is_parked(_parked_valley)
+
+
+func _drop_parked_valley() -> void:
+	var w := _parked_valley
+	_parked_valley = null
+	if w != null and is_instance_valid(w):
+		_dispose_world(w)
+
+
+## P1 perf: back out through the Flagon's door into the parked valley (no rebuild). The inn is torn down; the
+## valley is unparked and FlagonDoor moves its clock on by the minutes inside and stands the player on the forecourt,
+## as its _ready does for a rebuilt valley (after_world_ready).
+func _start_parked_valley(cfg: Dictionary, route: Dictionary, target_path: String) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	_transitioning = true
+	_teardown_active_world(true)
+	var t1 := Time.get_ticks_usec()
+	_set_menu_active(false)
+	if get_tree() != null:
+		get_tree().paused = false
+	BarkLabel.set_all_visible(true)
+	var eff_slot := int(cfg.get("slot", slot))
+	if not InputBinder.is_valid_slot(eff_slot):
+		eff_slot = slot
+	slot = eff_slot
+	input_binder.sync_from_client_prefs(slot, prefs_store)
+	input_binder.apply_slot_to_input_map(slot)
+	var w := _parked_valley
+	_parked_valley = null
+	var unpark_ms := WorldParkingT.unpark(w)
+	active_world = w
+	active_scene_id = SCENE_VALLEY
+	cfg.erase("_unpark_valley")
+	cfg["resolved_scene"] = SCENE_VALLEY
+	cfg["resolved_path"] = target_path
+	cfg["fallback"] = bool(route.get("fallback", false))
+	cfg["unparked"] = true
+	active_session_config = cfg
+	var t2 := Time.get_ticks_usec()
+	var arrival: Dictionary = FlagonDoorT.of(w).arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
+	var t3 := Time.get_ticks_usec()
+	_mount_realm_travel_for_world(w, SCENE_VALLEY, eff_slot, cfg)
+	if DisplayServer.get_name() != "headless":
+		MouseCaptureOwner.gameplay(w, true, eff_slot)
+	_last_world_start_frame = Engine.get_process_frames()
+	_transitioning = false
+	var t4 := Time.get_ticks_usec()
+	last_swap_timings = {"scene": SCENE_VALLEY, "unparked": true, "teardown_ms": (t1 - t0) / 1000, "unpark_ms": unpark_ms,
+		"arrive_ms": (t3 - t2) / 1000, "mount_travel_ms": (t4 - t3) / 1000, "total_ms": (t4 - t0) / 1000, "frame": Engine.get_process_frames()}
+	world_started.emit(SCENE_VALLEY, w, active_session_config)
+	return {"ok": bool(arrival.get("ok", false)), "scene": SCENE_VALLEY, "path": target_path, "fallback": bool(route.get("fallback", false)),
+		"world": w, "route": route, "unparked": true}
+
+
+func _dispose_world(w: Node) -> void:
 
 	var mview_v: Variant = w.get("mview")
 	if mview_v != null and is_instance_valid(mview_v):

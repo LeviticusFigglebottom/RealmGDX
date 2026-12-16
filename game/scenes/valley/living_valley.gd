@@ -420,7 +420,20 @@ func _effective_saves_root() -> String:
 	return AutosaveManager.DEFAULT_SAVES_ROOT
 
 
+## P1 perf: the wall time of each _ready phase (ms), read by tools/visual_audit/door_perf.gd and load_phases.gd.
+var ready_timings: Dictionary = {}
+var _rt_last_us := 0
+
+
+func _rt_mark(phase: StringName) -> void:
+	var now := Time.get_ticks_usec()
+	if phase != &"":
+		ready_timings[phase] = (now - _rt_last_us) / 1000
+	_rt_last_us = now
+
+
 func _ready() -> void:
+	_rt_mark(&"")  # P1 perf: _ready phases
 	var launched_from_menu := return_to_menu_callback.is_valid() or not session_config.is_empty()
 	var args := OS.get_cmdline_user_args()
 	if not launched_from_menu:
@@ -443,6 +456,7 @@ func _ready() -> void:
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
 
+	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
 	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
@@ -465,6 +479,7 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
@@ -481,6 +496,7 @@ func _ready() -> void:
 		build_dungeon = true,
 	})
 
+	_rt_mark(&"world_build")  # P1 perf: _ready phases
 	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 
 	pillar_hub = _ValleyPillarHub.new()
@@ -507,17 +523,26 @@ func _ready() -> void:
 	add_child(wilderness_sites)
 	wilderness_sites.build_sites(world, build_legacy_vis)
 
+	_rt_mark(&"legacy_stations")  # P1 perf: _ready phases
 	_mount_combat_stack()
+	_rt_mark(&"combat_stack")  # P1 perf: _ready phases
 	_mount_atmosphere_rig()
 	_ValleyClockHooks.bind_rig(self, living_clock)  # WS4: Chronicle ticks follow the sky clock
+	_rt_mark(&"atmosphere")  # P1 perf: _ready phases
 	_mount_audio_stack()
+	_rt_mark(&"audio")  # P1 perf: _ready phases
 	_spawn_local_player()
+	_rt_mark(&"player")  # P1 perf: _ready phases
 	_mount_autosave()
+	_rt_mark(&"autosave")  # P1 perf: _ready phases
 	_mount_hud_and_pause()
+	_rt_mark(&"hud_and_pause")  # P1 perf: _ready phases
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	_rt_mark(&"binds")  # P1 perf: _ready phases
 	_mount_ai_stack()
+	_rt_mark(&"ai_stack")  # P1 perf: _ready phases
 	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
 		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
 		if not init_enc_st.is_empty():
@@ -526,8 +551,11 @@ func _ready() -> void:
 		var init_wild_st: Dictionary = session.last_voxel_state_summary["wilderness_sites_state"] as Dictionary
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
+	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
+	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
@@ -536,6 +564,7 @@ func _ready() -> void:
 	if _sweep_mode:
 		AudioServer.set_bus_mute(0, true)
 
+	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()

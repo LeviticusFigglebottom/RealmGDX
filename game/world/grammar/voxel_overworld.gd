@@ -519,6 +519,25 @@ func _build_flora() -> void:
 	set_process(true)
 
 
+## P1 perf: a flora body holds thousands of box shapes; the physics server frees a body by removing its shape 0
+## until none is left (each removal shifts the rest), which took 2.4 s on the valley's teardown at every Flagon door.
+## Removing them from the last one first is linear. Only the server's shapes go; the nodes are being freed anyway.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		release_flora_collision()
+
+
+func release_flora_collision() -> void:
+	var croot := get_node_or_null(^"FloraCollision")
+	if croot == null:
+		return
+	for b: Node in croot.get_children():
+		if b is CollisionObject3D:
+			var rid := (b as CollisionObject3D).get_rid()
+			for i in range(PhysicsServer3D.body_get_shape_count(rid) - 1, -1, -1):
+				PhysicsServer3D.body_remove_shape(rid, i)
+
+
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
 ## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
 func _build_flora_collision(buckets: Dictionary) -> void:

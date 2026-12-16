@@ -264,6 +264,7 @@ func after_world_ready() -> Dictionary:
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes
 ## spent inside so the sky shows `entry_minute + elapsed`; the player on the forecourt, facing out of the door.
 func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
+	_entering = false   # P1 perf: a parked valley (RealmLauncher.park_valley_at_door) comes back with this same door
 	var s: Object = host.get("session") as Object
 	var res := {"ok": false}
 	if s == null or s.get("chronicle") == null:
