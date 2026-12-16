@@ -65,7 +65,9 @@ $godotSuites = @(
     # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
-    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" }
+    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" }
 )
 
 if ($Profile -eq "full") {
