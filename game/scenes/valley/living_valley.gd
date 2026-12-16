@@ -114,6 +114,8 @@ var _dark_dread_override := false
 var _last_near_hearth := false
 var _last_deed := "burn_granary"
 var _ready_done := false
+var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
+var _load_t := 0
 var _torn_down := false
 var _hud_accum := 0.0
 var _hud_last_sig := ""
@@ -436,6 +438,7 @@ func _ready() -> void:
 		return
 
 	_ProcessPriority.raise(args)
+	_load_t = Time.get_ticks_msec()
 	_init_input_and_prefs()
 
 	var raw_world_ov: Dictionary = session_config.get("overrides", {}) as Dictionary if session_config.get("overrides") is Dictionary else {}
@@ -466,12 +469,14 @@ func _ready() -> void:
 			active_theme_id = session.theme_id
 
 	weather_sim = session.weather_sim
+	_load_mark("input_prefs_session_boot")
 
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
+	_load_mark("living_clock")
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
@@ -480,6 +485,7 @@ func _ready() -> void:
 		legacy_no_collision = _control_legacy,
 		build_dungeon = true,
 	})
+	_load_mark("world_build")
 
 	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 
@@ -506,18 +512,25 @@ func _ready() -> void:
 	wilderness_sites.visible = show_legacy_kiosk_props
 	add_child(wilderness_sites)
 	wilderness_sites.build_sites(world, build_legacy_vis)
+	_load_mark("hub_stations_encounters_sites")
 
 	_mount_combat_stack()
+	_load_mark("combat_stack")
 	_mount_atmosphere_rig()
 	_ValleyClockHooks.bind_rig(self, living_clock)  # WS4: Chronicle ticks follow the sky clock
+	_load_mark("atmosphere_rig")
 	_mount_audio_stack()
+	_load_mark("audio_stack")
 	_spawn_local_player()
+	_load_mark("player")
 	_mount_autosave()
 	_mount_hud_and_pause()
+	_load_mark("autosave_hud_pause")
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
 	_mount_ai_stack()
+	_load_mark("binds_ai_stack")
 	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
 		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
 		if not init_enc_st.is_empty():
@@ -532,6 +545,7 @@ func _ready() -> void:
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
 	_sync_hud_weapon_bar()
+	_load_mark("economy_weather_quality")
 
 	if _sweep_mode:
 		AudioServer.set_bus_mute(0, true)
@@ -542,6 +556,18 @@ func _ready() -> void:
 	else:
 		MouseCaptureOwner.gameplay(self, true, local_slot)
 		call_deferred(&"_ensure_live_mouse_captured")
+
+
+## b-load: closes one part of _ready (milliseconds since the last mark).
+func _load_mark(tag: String) -> void:
+	var now := Time.get_ticks_msec()
+	_load_timings[tag] = now - _load_t
+	_load_t = now
+
+
+## Milliseconds per part of _ready (input/session boot, clock, world build, mounts...), for load_phases.gd.
+func get_load_timings() -> Dictionary:
+	return _load_timings.duplicate()
 
 
 func _ensure_live_mouse_captured() -> void:

@@ -82,14 +82,21 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	world_seed = int(opts.get("seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
+	# b-load: the flora bank's variants grow on workers while the dressing (and, with visuals, the far ring and
+	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
+	bank = Bank.new()
 	if not visuals:
+		bank.start()
 		_build_dressing()
 		_build_flora()
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		return stats
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
+	bank.start()
+	var lt := Time.get_ticks_usec()
 	_build_far_ring()
+	LoadTrace.add("overworld.far_ring", lt)
 	t0 = Time.get_ticks_msec()
 	_build_water()
 	stats["water_ms"] = Time.get_ticks_msec() - t0
@@ -114,7 +121,9 @@ func _build_terrain() -> void:
 	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
 		out[t] = M.build_tile(fld, t),
 		n, -1, true, "voxel terrain mesh")
+	var lt := Time.get_ticks_usec()
 	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.add("overworld.terrain_mesh_wait", lt)
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
@@ -311,8 +320,12 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 
 
 func _build_flora() -> void:
-	bank = Bank.new()
-	bank.build(material())
+	var lt := Time.get_ticks_usec()
+	if bank == null:
+		bank = Bank.new()
+	bank.start()
+	bank.finish(material())
+	LoadTrace.add("overworld.flora_bank", lt)
 	var root := Node3D.new()
 	root.name = "VoxelFlora"
 	add_child(root)

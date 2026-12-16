@@ -126,24 +126,38 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	npc_spawns.clear()
 	light_specs.clear()
 
+	var lt := Time.get_ticks_usec()
 	_build_splines_and_buckets()
+	LoadTrace.add("prepare.splines", lt)
+	lt = Time.get_ticks_usec()
 	_precompute_terrain_grid()
+	LoadTrace.add("prepare.terrain_grid", lt)
+	lt = Time.get_ticks_usec()
 	# Landmarks first (on the design ground), then the site plan, then the voxel ground with the plan's pads cut
 	# in one pass; every ground query answers from the voxel field from here on.
 	voxel_field = null
 	_populate_landmarks_and_anchors()
+	LoadTrace.add("prepare.landmarks_design", lt)
+	lt = Time.get_ticks_usec()
 	site_plan = _SitePlanT.new()
 	site_plan.compute(self, seed_val)
+	LoadTrace.add("prepare.site_plan", lt)
+	lt = Time.get_ticks_usec()
 	craft_job = null
 	if grow_craft:
 		craft_job = _CraftJobT.new()
 		craft_job.start(site_plan.sites)
+	LoadTrace.add("prepare.craft_job_start", lt)
+	lt = Time.get_ticks_usec()
 	voxel_field = _VoxelFieldT.new()
 	voxel_field.build(self, seed_val, site_plan.pads())
+	LoadTrace.add("prepare.voxel_field", lt)
+	lt = Time.get_ticks_usec()
 	min_height = minf(min_height, voxel_field.min_h)
 	max_height = maxf(max_height, voxel_field.max_h)
 	_populate_landmarks_and_anchors()
 	_register_site_records()
+	LoadTrace.add("prepare.landmarks_voxel", lt)
 
 static func _hash2(ix: int, iz: int, s: int) -> float:
 	var n: int = ix * 374761393 + iz * 668265263 + s * 1442695041
@@ -152,6 +166,9 @@ static func _hash2(ix: int, iz: int, s: int) -> float:
 	return float(n & 0x7FFFFFFF) / 2147483647.0
 
 
+## Value noise. _hash2 is written out four times here (same integer and float operations in the same order, so
+## the result is bit-identical): the field computes this ~12 million times per cold load and a GDScript call
+## costs more than the hash itself (b-load).
 static func _vnoise(x: float, z: float, s: int) -> float:
 	var ix := int(floor(x))
 	var iz := int(floor(z))
@@ -159,10 +176,26 @@ static func _vnoise(x: float, z: float, s: int) -> float:
 	var fz := z - float(iz)
 	var ux := fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0)
 	var uz := fz * fz * fz * (fz * (fz * 6.0 - 15.0) + 10.0)
-	var a := _hash2(ix, iz, s)
-	var b := _hash2(ix + 1, iz, s)
-	var c := _hash2(ix, iz + 1, s)
-	var d := _hash2(ix + 1, iz + 1, s)
+	var hx0: int = ix * 374761393
+	var hx1: int = (ix + 1) * 374761393
+	var hz0: int = iz * 668265263 + s * 1442695041
+	var hz1: int = (iz + 1) * 668265263 + s * 1442695041
+	var n: int = hx0 + hz0
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	var a := float(n & 0x7FFFFFFF) / 2147483647.0
+	n = hx1 + hz0
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	var b := float(n & 0x7FFFFFFF) / 2147483647.0
+	n = hx0 + hz1
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	var c := float(n & 0x7FFFFFFF) / 2147483647.0
+	n = hx1 + hz1
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	var d := float(n & 0x7FFFFFFF) / 2147483647.0
 	return lerpf(lerpf(a, b, ux), lerpf(c, d, ux), uz)
 
 
@@ -694,23 +727,31 @@ func _precompute_terrain_grid() -> void:
 	min_height = 1e9
 	max_height = -1e9
 
+	# Rows on worker threads (b-load). Each task fills arrays of its own (shared packed arrays are copy-on-write, so
+	# workers never write into them); the main thread copies the rows in and takes min/max in the serial loop's
+	# order from the same double values it compared. sample_height and the river and road queries only read the
+	# splines and buckets built before this.
+	var rows: Array = []
+	rows.resize(GRID_VERTS)
+	var grp := WorkerThreadPool.add_group_task(_terrain_grid_row.bind(rows), GRID_VERTS, -1, true, "valley terrain grid")
+	WorkerThreadPool.wait_for_group_task_completion(grp)
 	for iz in GRID_VERTS:
-		var wz := -PLAYABLE_HALF_EXTENT + float(iz) * CELL_SIZE
+		var r: Array = rows[iz]
+		var rh: PackedFloat64Array = r[0]
+		var rv: PackedFloat32Array = r[1]
+		var rd: PackedFloat32Array = r[2]
+		var rk: PackedByteArray = r[3]
 		var row := iz * GRID_VERTS
 		for ix in GRID_VERTS:
-			var wx := -PLAYABLE_HALF_EXTENT + float(ix) * CELL_SIZE
-			var h := sample_height(wx, wz)
-			var idx := row + ix
-			height_grid[idx] = h
+			var h := rh[ix]
+			height_grid[row + ix] = h
 			if h < min_height:
 				min_height = h
 			if h > max_height:
 				max_height = h
-			var rinfo := _query_river_info(wx, wz)
-			river_dist_grid[idx] = rinfo.x
-			var rdinfo := _query_road_info(wx, wz)
-			road_dist_grid[idx] = rdinfo.x
-			road_kind_grid[idx] = int(rdinfo.y)
+			river_dist_grid[row + ix] = rv[ix]
+			road_dist_grid[row + ix] = rd[ix]
+			road_kind_grid[row + ix] = rk[ix]
 
 	# Compute smooth central-difference normals ONCE on the shared grid -> ZERO chunk seams!
 	for iz in GRID_VERTS:
@@ -727,6 +768,26 @@ func _precompute_terrain_grid() -> void:
 			var hd := height_grid[iz_m * GRID_VERTS + ix]
 			var hu := height_grid[iz_p * GRID_VERTS + ix]
 			normal_grid[row + ix] = Vector3((hl - hr) / dx_span, 1.0, (hd - hu) / dz_span).normalized()
+
+
+func _terrain_grid_row(iz: int, rows: Array) -> void:
+	var rh := PackedFloat64Array()
+	var rv := PackedFloat32Array()
+	var rd := PackedFloat32Array()
+	var rk := PackedByteArray()
+	rh.resize(GRID_VERTS)
+	rv.resize(GRID_VERTS)
+	rd.resize(GRID_VERTS)
+	rk.resize(GRID_VERTS)
+	var wz := -PLAYABLE_HALF_EXTENT + float(iz) * CELL_SIZE
+	for ix in GRID_VERTS:
+		var wx := -PLAYABLE_HALF_EXTENT + float(ix) * CELL_SIZE
+		rh[ix] = sample_height(wx, wz)
+		rv[ix] = _query_river_info(wx, wz).x
+		var rdinfo := _query_road_info(wx, wz)
+		rd[ix] = rdinfo.x
+		rk[ix] = int(rdinfo.y)
+	rows[iz] = [rh, rv, rd, rk]
 
 
 ## Biome query callback for `OrganicFoliageScatter.populate_region(...)`.

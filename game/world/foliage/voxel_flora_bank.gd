@@ -49,26 +49,51 @@ var build_ms := 0
 
 
 func build(mat: Material) -> void:
-	var t0 := Time.get_ticks_msec()
+	start()
+	finish(mat)
+
+
+## b-load: dispatches the variants to the worker pool and returns; finish() waits and makes the meshes on the
+## calling (main) thread. VoxelOverworld starts the bank before the terrain so the two share the cores.
+var _grp := -1
+var _out: Array = []
+var _names: Array = []
+var _t0 := 0
+
+
+func start() -> void:
+	if _grp >= 0:
+		return
+	_t0 = Time.get_ticks_msec()
 	pal = VoxelPalette.new()
 	var names: Array = SPECS.keys()
 	for tn in TREES:
 		names.append(tn + FAR_SUFFIX)
 	var out: Array = []
 	out.resize(names.size())
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+	_names = names
+	_out = out
+	_grp = WorkerThreadPool.add_group_task(func(i: int) -> void:
 		out[i] = _build_variant(String(names[i])),
 		names.size(), -1, true, "voxel flora bank")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
-	for i in names.size():
-		var res: Array = out[i]
-		arrays[names[i]] = res[0]
-		if String(names[i]) in SOLID:
-			boxes[names[i]] = boxes_of(res[0], 5)
-		meshes[names[i]] = Kit.to_mesh(res[0], mat)
+
+
+func finish(mat: Material) -> void:
+	if _grp < 0:
+		return
+	WorkerThreadPool.wait_for_group_task_completion(_grp)
+	_grp = -1
+	for i in _names.size():
+		var res: Array = _out[i]
+		arrays[_names[i]] = res[0]
+		if String(_names[i]) in SOLID:
+			boxes[_names[i]] = boxes_of(res[0], 5)
+		meshes[_names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
-			voxels[names[i]] = res[1]
-	build_ms = Time.get_ticks_msec() - t0
+			voxels[_names[i]] = res[1]
+	_out = []
+	_names = []
+	build_ms = Time.get_ticks_msec() - _t0
 
 
 func ids(group: StringName) -> Array:

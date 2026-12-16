@@ -58,6 +58,7 @@ $godotSuites = @(
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
+    @{ Name = "test_load_paths"; Script = "res://tests/world/test_load_paths.gd" },
     @{ Name = "test_tavern_interior"; Script = "res://tests/world/test_tavern_interior.gd" },
     @{ Name = "test_landmarks_dry"; Script = "res://tests/world/test_landmarks_dry.gd" },
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
