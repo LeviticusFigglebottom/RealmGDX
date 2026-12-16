@@ -580,7 +580,9 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 		_targets_by_id[String(fighter["id"])] = fighter
 
 
-func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
+func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
+	# P3: the first fights' numbers come from data/combat/encounter_tuning.json (hp, poise, damage, ...).
+	var spec := EncounterTuning.fighter(p_spec)
 	var pos: Vector3 = spec["pos"] as Vector3
 	var arch := String(spec.get("archetype", "arming_sword"))
 	var tier := String(spec.get("material_tier", "steel"))
@@ -1119,12 +1121,16 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		poise_dmg *= 0.3
 	if bool(target.get("blocking", false)) and String(target.get("state", "")) != "staggered":
 		if guard_break or poise_dmg >= 28.0:
-			_stagger_target(target, 1.0)
+			_stagger_target(target, float(CombatImpactFeel.stagger_rule().get("guard_break_s", 1.0)))
 			guard_broken = true
 		else:
 			blocked = true
 			raw_dmg *= 0.28
 			poise_dmg *= 0.55
+			if kind == "duelist" or kind == "bandit":
+				# P3: a blow on a raised shield is answered at once: swinging into a guard is punished (Ser Aldric
+				# teaches it; the road's bandits enforce it).
+				target["cooldown_t"] = minf(float(target.get("cooldown_t", 0.0)), 0.15)
 
 	# Effective damage after armor DR mitigated by weapon armor_pierce
 	var eff_dr := clampf(armor_dr * (1.0 - ap), 0.0, 0.85)
@@ -1180,7 +1186,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
-			_stagger_target(target, maxf(0.95, _brain.stagger_min_s()) if _brain != null else 0.95)
+			var pb_s := float(CombatImpactFeel.stagger_rule().get("poise_break_s", 0.95))
+			_stagger_target(target, maxf(pb_s, _brain.stagger_min_s()) if _brain != null else pb_s)
 			staggered = true
 
 		# Ser Aldric friendly spar yield at <= 15% HP (NEVER fatal!)
@@ -1515,7 +1522,8 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	if res == "parry":
 		_parry_seq += 1
 		if not src.is_empty() and bool(src.get("alive", false)) and source == "":
-			_stagger_target(src, maxf(1.2, _brain.stagger_min_s()) if _brain != null else 1.2)
+			var pr_s := float(CombatImpactFeel.stagger_rule().get("parry_s", 1.2))
+			_stagger_target(src, maxf(pr_s, _brain.stagger_min_s()) if _brain != null else pr_s)
 		ev["parry_seq"] = _parry_seq
 		ev["attacker_staggered"] = source == ""
 		ev["hit_stop_ms"] = 85
@@ -1588,8 +1596,34 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"radius": float(t.get("radius", 0.45)),
 			"yaw": float(t.get("yaw", 0.0)),
 			"target_slot": int(t.get("target_slot", -1)),
+			"stagger_t": float(t.get("stagger_t", 0.0)) if state == "staggered" else 0.0,
+			"poise": float(t.get("poise", 0.0)),
+			"max_poise": float(t.get("max_poise", 0.0)),
 		})
 	return out
+
+
+## P3 combat-feel: a knockback slide (CombatFeelHooks), on the record only: the next tick grounds it and places
+## the body there. Nothing moves a target that is down or away.
+func nudge_target(id: String, delta: Vector3) -> void:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if t.is_empty() or not bool(t.get("alive", false)) or String(t.get("kind", "")) == "dummy":
+		return
+	var p: Vector3 = t["pos"]
+	p += Vector3(delta.x, 0.0, delta.z)
+	p.y = _ground_y(p.x, p.z, p.y)
+	t["pos"] = p
+	var actor := t.get("actor", null) as EncounterActor
+	if actor != null and is_instance_valid(actor):
+		actor.global_position = p
+
+
+## P3: a riposte ends the opening it punished: the target stops reeling within `left` seconds.
+func cut_stagger(id: String, left: float) -> void:
+	var t: Dictionary = _targets_by_id.get(id, {})
+	if not t.is_empty() and String(t.get("state", "")) == "staggered":
+		t["stagger_t"] = minf(float(t.get("stagger_t", 0.0)), left)
+		t["poise"] = float(t.get("max_poise", t.get("poise", 0.0)))
 
 
 ## Deterministic tick for all four encounters with 95 m distance culling. `player_pos` and the two guard booleans
@@ -2112,8 +2146,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					if dist > reach + 0.1:
 						pos += dir_p * speed * (0.7 if pushes else 1.0) * dt
 						move_speed_actual = speed * (0.7 if pushes else 1.0)
-					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
-						f["blocking"] = true
+					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > (0.0 if kind == "duelist" else 0.25):
+						f["blocking"] = true        # P3: the teacher keeps his shield up for the whole of his wait
 				else:
 					# Between attacks: back to strafing range, circle, shield up.
 					var lo := float(strafe[0])
@@ -2229,7 +2263,8 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				f["state"] = "chase" if engaged else "idle"
 				f["state_t"] = 0.0
 				var beh: Dictionary = _brain.behaviour(id)
-				f["cooldown_t"] = 0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)
+				f["cooldown_t"] = float(EncounterTuning.fighter_row(id).get("cooldown_s",
+					0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)))
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")
