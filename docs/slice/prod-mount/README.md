@@ -1,7 +1,7 @@
 # prod-mount: Bramble, Harrow's Stable and riding in the valley
 
-Lane `prod-mount`, branch `claude/cloud-prod-mount`, cut from integration `f82d09c`, integration `b736beb` (ws5c, the
-one purse) merged in. Production plan section "Cloud A ... Mounts". Headless logic and gates; frames owed to the PC.
+Lane `prod-mount`, branch `claude/cloud-prod-mount`, cut from integration `f82d09c`; integration `b736beb` (ws5c, the
+one purse) and then `190c29a` (ws7b, WS3 talk, polish-r4 waystones, docs-sync) merged in. Production plan section "Cloud A ... Mounts". Headless logic and gates; frames owed to the PC.
 
 ## What was built
 
@@ -84,7 +84,12 @@ one purse) merged in. Production plan section "Cloud A ... Mounts". Headless log
   `tools/release_pkg/tests/test_release_pkg.py` (its token was a stale `122/122` on base; now `125/125`).
   **Merge point with cloud B's b-pad** (+2 actions, `menu_scroll_up/down`): the merged count is **127**; update the
   same places (b-pad also fixes `ensure_core_initialized`'s stale 122, which this lane left alone).
-- `data/input/actions.json` (+1 row after `interact`), `docs/INPUT.md` (+1 table row).
+- `data/input/actions.json` (+1 row after `interact`), `docs/INPUT.md` (+1 table row, counts 124 -> 125).
+- `game/actors/player/tests/test_input_and_prefs_wiring.gd`: its rebinding check moved `move_forward` to Backslash
+  because it was free; Backslash is now `call_horse`, so the check rebinds to Slash (`KEY_SLASH`, still unbound).
+  Same assertions. Comments/labels with the count in `capture_main_menu.gd`, `test_m6_integrated.gd`,
+  `test_launcher.gd`, `test_release_readiness.gd` now say 125. docs-sync's verified records in `RELEASE_BUILD.md` and
+  `GAPS.md` (which say `input=124/124` for `f82d09c`) are left for the docs lane.
 - `tools/ai_props/ai_props.py`: imports `aip_mounts`, adds its models, `all_placed()` (stations + mounts), two
   SHEETS rows. `aip_check.py`: kind `mount`, its bounds, the `horse` family. `tests/test_ai_props.py`: the placed
   list names `belorgard_stable`. **`data/ai/voxel_props.json` is generated:** on a merge conflict (polish-r4 also
@@ -130,7 +135,15 @@ All on the Linux headless toolchain (Godot 4.8-beta5), `XDG_DATA_HOME=<worktree>
 - `bash tools/ci/overhaul_checks_ci.sh`: exit 0, 67 passed; `ground_confetti` NEEDS_PC (no terrain dumps, as base);
   `road_vignettes` PASS (0/6 roads fail, longest 52 m, 28 vignettes) - not worse.
 
-### Core list and CI
+### After merging integration `190c29a`
+- `ai_props.py`/`test_ai_props.py` conflicts with polish-r4's waystones resolved by keeping both (`all_placed()` =
+  stations + waystones + mounts); `voxel_props.json` regenerated (109 models, 0 errors); pytest ai_props +
+  release_pkg **353 passed**; input_lint 125 actions clean.
+- Re-run on the merged head: `test_horse_ride`, `test_valley_mounts`, `test_grounded_props`,
+  `test_release_readiness` **4/4** (core runner `--only`); `test_launcher` exit 0; `test_m6_integrated`
+  PASSED=17408 FAILED=0; `test_input_and_prefs_wiring` **28/28** (after the Slash change above; 25/28 before it).
+
+### Core list and CI (on the `b736beb` merge)
 - Core list `bash tools/ci/run_godot_headless_ci.sh -q` (75 rows: Godot core suites + Python hygiene, including the
   two new rows): **73/75** in one full run (about 75 min). The two failures, each **passed alone** right after
   (`--only test_ws5c_granary_lights --only test_valley_mounts`: **2/2**):

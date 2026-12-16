@@ -118,8 +118,8 @@ func _test_inputmap_and_rebinding() -> void:
 		"registered=%d/%d" % [registered_count, ib.action_count()])
 
 	# Rebind move_forward from W -> U on slot 0 and verify live key events via Input.parse_input_event!
-	var reb := ib.rebind_keys(s0, "move_forward", ["KEY_BACKSLASH"])
-	ok(bool(reb.get("ok", false)), "InputBinder.rebind_keys(0, move_forward -> KEY_BACKSLASH) succeeds", reb)
+	var reb := ib.rebind_keys(s0, "move_forward", ["KEY_SLASH"])
+	ok(bool(reb.get("ok", false)), "InputBinder.rebind_keys(0, move_forward -> KEY_SLASH) succeeds", reb)
 
 	var pos0 := a.global_position
 	# Old default KEY_W must no longer move the actor forward.
@@ -129,18 +129,18 @@ func _test_inputmap_and_rebinding() -> void:
 		await frames(1)
 	Input.parse_input_event(_key_ev(KEY_W, false))
 	var dist_old_key := Vector2(a.global_position.x - pos0.x, a.global_position.z - pos0.z).length()
-	ok(dist_old_key < 0.05, "Old default KEY_W no longer moves actor after rebinding to KEY_BACKSLASH", "dist=%.4fm" % dist_old_key)
+	ok(dist_old_key < 0.05, "Old default KEY_W no longer moves actor after rebinding to KEY_SLASH", "dist=%.4fm" % dist_old_key)
 
-	# New custom KEY_BACKSLASH MUST drive move_forward and physically walk RigActor forward!
+	# New custom KEY_SLASH MUST drive move_forward and physically walk RigActor forward!
 	var pos1 := a.global_position
-	Input.parse_input_event(_key_ev(KEY_BACKSLASH, true))
+	Input.parse_input_event(_key_ev(KEY_SLASH, true))
 	for _f in 40:
 		host.step(1.0 / 60.0)
 		await frames(1)
-	Input.parse_input_event(_key_ev(KEY_BACKSLASH, false))
+	Input.parse_input_event(_key_ev(KEY_SLASH, false))
 	host.step(1.0 / 60.0)
 	var dist_rebound := Vector2(a.global_position.x - pos1.x, a.global_position.z - pos1.z).length()
-	ok(dist_rebound > 0.8, "Rebound KEY_BACKSLASH dispatches move_forward through InputMap and walks RigActor", "dist=%.2fm" % dist_rebound)
+	ok(dist_rebound > 0.8, "Rebound KEY_SLASH dispatches move_forward through InputMap and walks RigActor", "dist=%.2fm" % dist_rebound)
 
 	# Camera zoom actions work through InputMap (both default wheel and remapped key!)
 	var d0 := pc.tp_distance
