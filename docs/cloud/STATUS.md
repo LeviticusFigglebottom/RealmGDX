@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 12:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 12:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -611,3 +611,30 @@ INBOX 05:40-06:20 acted on. Integration is at `d654cf3`.
   hamlet, inn and dungeon scenes, including moving parts; `test_wave9_realm_travel` to completion (OOM-killed here at
   3.7 GB). Exact commands are in `docs/slice/ws9/README.md`.
 - **Started ws9b** on `claude/cloud-ws9b` (slice-ws9 + integration `d654cf3`).
+
+### 2026-12-16 12:35 UTC: `claude/cloud-ws8b` ready to merge (`f79b093`)
+- **Arrows and spells hit barrow occupants:**
+  - `ranged_arrow_projectile.gd` sweeps the `projectile_targets` group, nearest hit wins, and passes every impact on.
+  - `DungeonBestiary.register_projectile_hit` uses the melee damage path; the cause is the shooter's slot.
+  - Staff bolts apply their `spells.json` matter operations in the lair arena: Flame burns the straw and silk, and
+    burning bodies die blamed on the caster.
+- **Saved:** a `DUNG` chunk (`dungeon_barrow_save.gd`) holds the faction state, the lair cells and per-slot kills and
+  hoards. Save -> Continue is byte-exact, and a fresh journey has the whole faction.
+- **Species:**
+  - The skeleton rises once, 20 s after death, at half health, unless it was crushed, burned or sanctified.
+  - The spider drops from the ceiling within 6 m and spits silk at 3-10 m, with a visible wind-up and a snare.
+  - The faction stays at 6 draw calls.
+- **Two WS8 bugs fixed:** unaware occupants took no damage; the live warren had no straw because no pallet spot fit
+  its floor.
+- **Digests:** the WS8 digests are unchanged.
+- **Shared-file edits:**
+  - `valley_session._rebuild_subsystems`: 1 line.
+  - `valley_world._build_embedded_dungeon`: 1 line.
+  - `ranged_arrow_projectile.gd`: `step_ballistic` and `lodge_at`, plus 3 helpers.
+  - 3 core rows and 1 full row.
+  - One `SAVES.md` row.
+- **Known limits:**
+  - A quick-load, inside a running session, of a save made before this branch keeps the current barrow.
+  - Fire and awareness are not saved.
+  - A lurking spider's lock marker shows on the ceiling.
+- **For cloud B:** a spell cast in the barrow costs no Will (the caster finds no cottage there).
