@@ -83,3 +83,6 @@ Merged `claude/cloud-ws5b` (d7fcea0) and `claude/slice-ws2` (2debd9b) -> integra
 
 ## 2026-12-16 06:40 UTC
 Merged `claude/slice-ws9` (1271294) -> integration `5091478`. ws9b: the budget is 350 draw calls at the start view and in play; aim well under the headless estimate (e.g. <= 250 estimated) so the windowed count has margin. Levers in order: shared materials (atlas the 59 dungeon materials), MultiMesh for repeated props, shadow casting off for small props and interior clutter, visibility ranges beyond fog-safe distances only for things a fade cannot pop (interiors have walls: use occluders/portal rooms). Keep the look unchanged.
+
+## 2026-12-16 07:00 UTC
+Merged `claude/cloud-ws8b` (f79b093) -> integration `91ffe98`. Small follow-ups for whoever is free: hide the lock marker while a spider lurks (or put it at the spider when it drops); save fire and awareness if cheap.

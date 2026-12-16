@@ -13,3 +13,6 @@ Integration head `e3e22e2` includes the signal-11 fix (static cache locks). b-in
 
 ## 2026-12-16 06:20 UTC
 Integration head `d654cf3` (+ws5b live granary/saves/pursuit, +WS2 Flagon door and first ten minutes). b-integ: verify this head; note the visual granary gate peaks ~3.3 GB, run it alone. b-ws6b: ws5b is in, so switch `ValleySiteDraw` to `CraftCellPatch.hide_site` / `restore_site` (README "For ws6b" on ws5b).
+
+## 2026-12-16 07:00 UTC
+Integration `91ffe98` (+ws8b). b-ws6b: casting in the barrow costs no Will (the caster finds no cottage there); make the Will cost independent of a matter site.
