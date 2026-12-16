@@ -119,7 +119,8 @@ $godotSuites = @(
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
     @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
-    @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" }
+    @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" },
+    @{ Name = "test_review_loot_provenance_text"; Script = "res://crafting/tests/test_review_loot_provenance_text.gd" }
 )
 
 if ($Profile -eq "full") {
