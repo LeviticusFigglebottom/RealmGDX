@@ -16,6 +16,7 @@ one commit and has its own regression test in the core list (`tools/ci/run_godot
 | F3 | `game/scenes/valley/valley_grounded_props.gd` `build` / `_process` | Travel (and a quick load) rebuilds the same `ValleyWorld` with a new landscape, because each hamlet has its own terrain. `build` returned early for the same world, so the 8 props stayed on the old terrain: up to 0.75 m off the ground after a trip to hamlet 1, and their re-hosted mechanics opened from the old spots. The props now record the landscape they were placed on and are placed again when it changes. Test: `test_review_props_travel`. | `9ae44bf` |
 | F4 | `game/scenes/valley/living_valley.gd` `_rebuild_world_for_hamlet`, new `_drop_valley_spells` | After a trip, `ValleySpellCaster` still held the old player body: its focus getter returned `Vector3.ZERO`, so matter near the player stopped stepping. Its fire crew held freed residents, its plan sites were the old hamlet's, and a cottage it had lit kept burning after a load. The rebuild now drops the caster and frees its views under the world; the next use builds a new one, and each slot keeps its chosen spell. Test: `test_review_spells_rebuild` (3 of 8 checks failed before the fix). | `70694a7` |
 | F5 | `game/crafting/loot_roller.gd` `_heirloom_weapon` / altar item, `game/crafting/item_model.gd` `create_loot_unique` | The Inventory page's PROVENANCE line read "Recovered from the Hollowbone Barrow (31 yrs old; original owner=8814)" and "Recovered Victim Belongings (owner_of_record=8814)". The code is older than this review range, but WS7/WS8 now put that loot in the valley ledger, so players see it. It is now prose. `WS8_DIGEST` and the 43/43 crafting gates are unchanged. Test: `test_review_loot_provenance_text`. | `756130d` |
+| F6 | `game/ui/screens/hub_page.gd` `empty_state` / new `_settle_empty` (lead INBOX_B 08:30) | Each empty state deferred a settle lambda that captured 8 of its nodes. A refresh followed by the page being freed in the same frame ran that lambda on freed captures: 16 "Lambda capture at index N was freed" errors from the Companions page's 2 empty states, the same 16 ws5c counted in the live valley. The settle now holds the box by WeakRef and finds its parts by name. In `test_review_empty_state_refresh` the old code logged 16 of these errors; it now logs 0. `test_hub_empty_states` passes 36/36. | see git log ("Review F6") |
 
 Shared-file edits:
 - `living_valley.gd`: one line in `_rebuild_world_for_hamlet`, new `_drop_valley_spells()`, two lines in
@@ -23,7 +24,8 @@ Shared-file edits:
 - `valley_spell_caster.gd`: new static `refusal_line()`.
 - `valley_economy_binding.gd`: `_on_loot_dropped`.
 - `valley_grounded_props.gd`: `build`, `_process`, new var `_landscape_id`.
-- `run_godot_headless_ci.ps1`: 5 core rows.
+- `hub_page.gd`: `empty_state` (the settle moved into the static `_settle_empty`).
+- `run_godot_headless_ci.ps1`: 6 core rows.
 - No changes to `valley_world.gd` or `launcher.gd`.
 
 ## Not fixed (and why)
