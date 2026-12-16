@@ -416,6 +416,10 @@ func _release_rider(slot: int) -> void:
 		hb.exclude = []
 	if a == null:
 		return
+	var cb: Variant = _exec_cb.get(a.get_instance_id())
+	_exec_cb.erase(a.get_instance_id())
+	if cb is Callable and a.executed.is_connected(cb):
+		a.executed.disconnect(cb)
 	a.carrier = null
 	a.velocity = Vector3.ZERO
 	a.command(&"sit", {"pose": &""})
@@ -424,10 +428,6 @@ func _release_rider(slot: int) -> void:
 		a.collision_layer = int((saved as Array)[0])
 		a.collision_mask = int((saved as Array)[1])
 		_saved_layers.erase(a.get_instance_id())
-	var cb: Variant = _exec_cb.get(a.get_instance_id())
-	_exec_cb.erase(a.get_instance_id())
-	if cb is Callable and a.executed.is_connected(cb):
-		a.executed.disconnect(cb)
 
 
 ## In the saddle the player cannot fight (this release): the swing, guard, dodge or shove is undone and he is told.
@@ -438,6 +438,10 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 	if a == null:
 		return
 	var op := cmd.op
+	if op == &"sit":
+		if a.sitting == &"":
+			a.sitting = &"sit"            # X does not stand you up out of the saddle; interact dismounts
+		return
 	var refused := false
 	match op:
 		&"attack_press", &"shove":

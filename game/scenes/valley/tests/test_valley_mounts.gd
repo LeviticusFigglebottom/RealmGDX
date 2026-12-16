@@ -377,6 +377,9 @@ func _gate_combat(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	_ok("COMBAT", "a guard in the saddle is refused", a.fsm.state != ActionFSM.State.BLOCK and vm.is_mounted(slot))
 	a.command(&"dodge", {"dir": Vector3(1, 0, 0)})
 	await _frames(2)
+	a.command(&"sit", {"pose": &""})
+	await _frames(2)
+	_ok("COMBAT", "standing up (X) in the saddle keeps the rider seated", a.sitting != &"" and vm.is_mounted(slot))
 	_ok("COMBAT", "a dodge in the saddle is refused", a.fsm.state != ActionFSM.State.DODGE and vm.is_mounted(slot) and vm.combat_refusals >= n0 + 3)
 
 
