@@ -2631,6 +2631,30 @@ func _sync_interior_clock() -> void:
 	_interior_start_tick = int(bubble.store.tick)
 
 
+## P1 perf: the Flagon kept warm (RealmLauncher parks it while the player is back in the valley) is walked into
+## again: the new door config (the valley's minute, the place), the inn's clock run on to that minute, and the player
+## on the threshold facing in, as a fresh build would put them.
+func reenter_interior(cfg: Dictionary) -> Dictionary:
+	apply_session_config(cfg)
+	_sync_interior_clock()
+	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
+	var jp := InnJourneyPurse.find(self)
+	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
+		jp.seed_from(cfg["journey_purse"] as Dictionary, item_ledger, bubble.store, jp.person, local_slot)
+	var a: RigActor = pc.actor if pc != null else null
+	if a != null and is_instance_valid(a):
+		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(SPAWN_V) + Vector3(0, 0.05, 0)
+		a.global_position = at
+		a.velocity = Vector3.ZERO
+		a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
+		a.face_yaw = a.rotation.y
+		pc.cam_yaw = a.rotation.y + PI
+		a.reset_physics_interpolation()
+		if pc.cam != null:
+			pc.cam.make_current()
+	return {"ok": true, "minute": int(interior_entry.get("minute", -1)), "start_tick": _interior_start_tick}
+
+
 ## Game minutes since the player came in (the valley's clock moves on by this much when they walk out).
 func interior_elapsed_minutes() -> int:
 	if bubble == null or bubble.store == null or _interior_start_tick < 0:
@@ -2662,7 +2686,8 @@ func action_leave_interior() -> Dictionary:
 		return {"ok": false, "reason": "no_launcher"}
 	if panel != null and panel.visible:
 		panel.close()
-	launcher.call_deferred(&"leave_interior", {"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})
+	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 

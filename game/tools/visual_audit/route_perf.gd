@@ -19,6 +19,9 @@ var _scenes_only := false
 var _experiments := false
 var _only_scenes: Array[String] = []
 var _do_rollover := true
+## P1 perf (long=<seconds>): the square walked for that long at 1920x1080 and the valley (highroad then Deepwood)
+## for as long again, no 2560 row and no combat row: the worst frames over minutes, not 30 s.
+var _long_s := 0.0
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
@@ -65,6 +68,8 @@ func _initialize() -> void:
 		elif a.begins_with("only="):  # scenes_only: a subset, e.g. only=hamlet,inn
 			for nm in a.substr(5).split(",", false):
 				_only_scenes.append(nm)
+		elif a.begins_with("long="):
+			_long_s = float(a.substr(5))
 		elif a == "rollover=0":     # skip the WS4 day-rollover row
 			_do_rollover = false
 	call_deferred("_run")
@@ -504,17 +509,21 @@ func _valley_perf(lv: Node) -> void:
 		actor.set("face_yaw", atan2(d.x, d.y))
 		pc.set("cam_yaw", atan2(-d.x, -d.y))
 	# 1. Belorgard square: walk a 7 m circle while the camera orbits once.
+	var laps := maxf(1.0, roundf(_long_s / PATH_SECONDS))
 	var square := func(u: float, _t: float) -> void:
-		var a := u * TAU
+		var a := u * TAU * laps
 		put.call(sin(a) * 7.0, -3.0 + cos(a) * 7.0, Vector2(cos(a * 2.0), sin(a * 2.0)))
 	put.call(0.0, 4.0, Vector2(0, -1))
 	await _seconds(2.0)
 	relight.call()
 	await _set_res(Vector2i(1920, 1080))
-	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", PATH_SECONDS, square)
-	await _set_res(Vector2i(2560, 1080))
-	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", PATH_SECONDS, square)
-	await _set_res(Vector2i(1920, 1080))
+	var path_s := _long_s if _long_s > 0.0 else PATH_SECONDS
+	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", path_s, square)
+	if _long_s <= 0.0:
+		await _set_res(Vector2i(2560, 1080))
+		await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", PATH_SECONDS, square)
+		await _set_res(Vector2i(1920, 1080))
+	var leg_s := _long_s * 0.5 if _long_s > 0.0 else PATH_SECONDS
 	# 2. East highroad at speed: 8 m/s from the crossroads to x = 240.
 	var roads: Dictionary = world.call("get_road_splines")
 	var hr: PackedVector2Array = roads.get("east_caravan_highroad", PackedVector2Array())
@@ -526,7 +535,7 @@ func _valley_perf(lv: Node) -> void:
 	put.call(hr[0].x, hr[0].y, hr[1] - hr[0])
 	await _seconds(1.5)
 	relight.call()
-	await _sample("Valley, east highroad at speed (crossroads to the east edge, 8 m/s)", PATH_SECONDS, func(u: float, _t: float) -> void:
+	await _sample("Valley, east highroad at speed (crossroads to the east edge, 8 m/s)", leg_s, func(u: float, _t: float) -> void:
 		var r: Array = along.call(hr, u)
 		put.call((r[0] as Vector2).x, (r[0] as Vector2).y, r[1]))
 	# 3. Deepwood trail.
@@ -534,9 +543,11 @@ func _valley_perf(lv: Node) -> void:
 	put.call(dw[0].x, dw[0].y, dw[1] - dw[0])
 	await _seconds(1.5)
 	relight.call()
-	await _sample("Valley, Deepwood trail end to end", PATH_SECONDS, func(u: float, _t: float) -> void:
+	await _sample("Valley, Deepwood trail end to end", leg_s, func(u: float, _t: float) -> void:
 		var r: Array = along.call(dw, u)
 		put.call((r[0] as Vector2).x, (r[0] as Vector2).y, r[1]))
+	if _long_s > 0.0:
+		return
 	# 4. Combat: stand in the bandit camp with the shield up, camera orbiting.
 	var camp: Vector3 = (world.call("get_combat_anchors") as Dictionary).get("watchtower_bandit_camp", {}).get("center", Vector3(-42, 20.6, 172))
 	put.call(camp.x + 5.0, camp.z - 5.0, Vector2(-1, 1))

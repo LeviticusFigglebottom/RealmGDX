@@ -403,6 +403,7 @@ folders) to a chunk.
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/fp_combat_frames.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/route_perf.gd` | `none:tooling` | - | |
