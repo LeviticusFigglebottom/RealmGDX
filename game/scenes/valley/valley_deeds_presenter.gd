@@ -29,6 +29,7 @@ var _tick_acc := 0.0
 var _announced_arrest := 0
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
+var _board_day := -1
 
 
 func bind(p_valley: Node, slot: int = 0) -> void:
@@ -323,7 +324,15 @@ func tick(dt: float) -> void:
 	if _tick_acc < 0.5:
 		return
 	_tick_acc = 0.0
+	# The Chronicle may have been moved by something that does not call sync_all (ws4's living clock steps it hourly):
+	# the people follow it, and on a new day the board settles its proclamations and the M5 director its day.
+	var now: int = dl.chronicle_tick()
+	if now > int(dl.store.tick):
+		dl.sync()
 	var bd := _board()
+	if bd != null and now / 1440 != _board_day:
+		_board_day = now / 1440
+		bd.on_sync({})
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:

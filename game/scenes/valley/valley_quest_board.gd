@@ -28,6 +28,7 @@ var density: Object = null                 # SituationDensityDirector (owns its 
 var proclamations: Array = []              # newest first: {quest_id, kind, title, text, tick, date, clock, settlement_id}
 var _seen_closed: Dictionary = {}          # quest_id -> true once proclaimed
 var _density_joined: Dictionary = {}       # slot -> true
+var _open_seen: Dictionary = {}            # Chronicle quest ids open at the last on_sync
 
 
 func _init(p_session: Object = null) -> void:
@@ -90,6 +91,17 @@ func on_sync(q_sync: Dictionary) -> void:
 			var q: Dictionary = session.quest_director.get_quest(String(qid_v))
 			if not q.is_empty():
 				_proclaim(q, String(q.get("state", kind.trim_prefix("newly_"))), "chronicle")
+	# Whoever ran QuestDirector.sync (sync_all, or ws4's clock jobs that pass no summary): a quest seen open before and
+	# closed now is proclaimed too.
+	var still: Dictionary = {}
+	for q: Dictionary in session.quest_director.get_all_quests():
+		var qid := String(q.get("quest_id", ""))
+		var st := String(q.get("state", "active"))
+		if st == "active":
+			still[qid] = true
+		elif _open_seen.has(qid):
+			_proclaim(q, st, "chronicle")
+	_open_seen = still
 
 
 func _proclaim(q: Dictionary, state: String, source: String) -> void:
