@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 06:15 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 06:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -22,7 +22,8 @@ Updated 2026-12-16 06:15 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
 | ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
-| WS2 | `claude/slice-ws2 (tbd)` | - | queued: after WS1 | pending | tbd |
+| integ-fix | `claude/cloud-integ-fix` | 25a1e8e | **ready to merge** (1-line test fix) | test_release_flow_probe PASS | none |
+| PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | ceec191 | running (test_rig, test_swing_contact, test_village, probe-dir leak, lens sweep, bow, sparks, NPC kits) | pending | tbd |
 
@@ -292,3 +293,13 @@ Every running lane was asked to merge integration `799aa17` before its final gat
 - **Every other suite passed,** including `test_release_readiness`, all WS4/WS5/WS8 suites and the flow probe.
 - **`data_tools_ci`:** still running; logged next.
 - Started **ws5b** on `claude/cloud-ws5b` (integration + ws7).
+
+### 2026-12-16 06:35 UTC: integration `92344e6` check complete; `claude/cloud-integ-fix` ready (`25a1e8e`)
+- **Core list:** 34/35. The only failure is the world-grammar worker race in `test_valley_deeds_live`; the
+  valley-crash lane is fixing it.
+- **`data_tools_ci`:** 55/55.
+- **`claude/cloud-integ-fix`:** `test_release_flow_probe` now uses a temp folder per process. `user://` is shared by
+  every checkout, so two concurrent runs deleted each other's saves. The test passes. It is a test-only change, so it
+  is low-risk.
+- **Re-verified by the cloud lead:** `slice-ws1` `test_journey_continuity` 18/18.
+- **Started WS2** on `claude/slice-ws2`.
