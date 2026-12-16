@@ -279,6 +279,20 @@ func _gate_caravans(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 		cv2.import_state_dict(JSON.parse_string(JSON.stringify(st)) as Dictionary)
 		var n2: Dictionary = cv2.noted(tid).get("wreck", {})
 		_ok("CARAV", "the wreck's place rides in the caravans' saved state", int(n2.get("x_mm", 0)) == roundi(pos.x * 1000.0) and int(n2.get("z_mm", 0)) == roundi(pos.z * 1000.0))
+		# A load from before the raid: the wreck goes and the cart rolls again; loading the raid back restores it.
+		var before := st.duplicate(true)
+		(before["parties"] as Dictionary).erase(str(tid))
+		econ.caravans.import_state_dict(before)
+		gp.sync_caravans()
+		_ok("CARAV", "loading a save from before the raid clears the wreck and unparks the cart",
+			not gp.wrecks.has(tid) and traffic != null and not traffic.parked.has(tid))
+		econ.caravans.import_state_dict(JSON.parse_string(JSON.stringify(st)) as Dictionary)   # as a save file has it
+		gp.sync_caravans()
+		var rec_w: Variant = gp.wrecks.get(tid, null)
+		gp.sync_caravans()
+		_ok("CARAV", "loading the raid back puts the wreck where it was, and it stays put",
+			gp.wrecks.has(tid) and ((gp.wrecks[tid] as Dictionary)["pos"] as Vector3).is_equal_approx(pos) and is_same(rec_w, gp.wrecks[tid])
+			and traffic.parked.has(tid))
 	var tid2 := int(live[1]["traffic_id"])
 	var esc := econ.caravans.begin_escort(slot, tid2)
 	gp.sync_caravans()

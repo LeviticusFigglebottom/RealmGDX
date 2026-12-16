@@ -434,19 +434,45 @@ func sync_caravans() -> void:
 	var cv := econ.caravans
 	var traffic := _traffic()
 	var raw: Array = traffic.roster() if traffic != null else []
+	var raided := {}
 	for p: Dictionary in cv.parties():
 		var tid := int(p["traffic_id"])
 		if String(p["status"]) != "raided":
 			continue
+		raided[tid] = true
+		var note: Dictionary = cv.noted(tid).get("wreck", {})
+		if note.is_empty():
+			note = _wreck_spot(p, raw)
+			cv.note(tid, "wreck", note)
+		if wrecks.has(tid) and not _same_note((wrecks[tid] as Dictionary).get("note", {}), note):
+			_drop_wreck(tid, traffic)             # a load put it somewhere else
 		if not wrecks.has(tid):
-			var note: Dictionary = cv.noted(tid).get("wreck", {})
-			if note.is_empty():
-				note = _wreck_spot(p, raw)
-				cv.note(tid, "wreck", note)
 			_add_wreck(tid, note)
 		if traffic != null:
 			traffic.parked[tid] = true
+	# A load can bring back a cart that was not yet raided: its wreck goes and it rolls again.
+	for tid2: int in wrecks.keys():
+		if not raided.has(tid2):
+			_drop_wreck(tid2, traffic)
 	_sync_pennant(econ, raw)
+
+
+## Two wreck notes name the same place (a save's JSON turns the whole millimetres into floats).
+static func _same_note(a: Dictionary, b: Dictionary) -> bool:
+	for k: String in ["x_mm", "y_mm", "z_mm", "yaw_mrad"]:
+		if roundi(float(a.get(k, 0))) != roundi(float(b.get(k, 0))):
+			return false
+	return true
+
+
+func _drop_wreck(tid: int, traffic: RoadTraffic) -> void:
+	var n: Variant = (wrecks[tid] as Dictionary).get("node", null)
+	if n is Node and is_instance_valid(n):
+		remove_child(n as Node)
+		(n as Node).free()
+	wrecks.erase(tid)
+	if traffic != null:
+		traffic.parked.erase(tid)
 
 
 func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
@@ -504,9 +530,9 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 
 
 func _add_wreck(tid: int, note: Dictionary) -> void:
-	var pos := Vector3(float(note.get("x_mm", 0)), float(note.get("y_mm", 0)), float(note.get("z_mm", 0))) / 1000.0
+	var pos := Vector3(roundi(float(note.get("x_mm", 0))), roundi(float(note.get("y_mm", 0))), roundi(float(note.get("z_mm", 0)))) / 1000.0
 	var yaw := float(note.get("yaw_mrad", 0)) / 1000.0
-	var rec := {"pos": pos, "yaw": yaw, "use": pos + Basis(Vector3.UP, yaw) * use_local("cart_raided"), "node": null}
+	var rec := {"pos": pos, "yaw": yaw, "use": pos + Basis(Vector3.UP, yaw) * use_local("cart_raided"), "node": null, "note": note.duplicate()}
 	if visuals:
 		rec["node"] = _make_node("RaidedCart_%d" % tid, "cart_raided", Transform3D(Basis(Vector3.UP, yaw), pos))
 	wrecks[tid] = rec
