@@ -7,7 +7,7 @@ extends RefCounted
 ##   - nodes in group `lock_on_target` that expose `lock_on_point() -> Vector3` and
 ##     `is_lock_on_valid(slot: int) -> bool` (and optionally `lock_on_id() -> String`);
 ##   - `providers`: Callables returning Array[Dictionary] for things that are not nodes (the valley's
-##     encounter enemies are dictionaries today; see LockOnEncounterAdapter).
+##     encounter enemies are rows from `combat_encounters.get_lock_on_candidates(slot)`).
 ## A candidate is {id: String, point: Vector3, valid: bool} plus anything the provider adds
 ## (name, hp, max_hp, state, windup_frac ...), which the HUD and the telegraph VFX read.
 ##
