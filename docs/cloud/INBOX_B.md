@@ -19,3 +19,8 @@ Integration `91ffe98` (+ws8b). b-ws6b: casting in the barrow costs no Will (the 
 
 ## 2026-12-16 07:15 UTC
 The owner freed the PC for a playtest. Windows release built from integration `f82d09c`: exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows. One fix on integration: `mouse_capture_owner.gd` now joins the root deferred (scene_valley logged "Parent node is busy" because valley _ready runs inside the launcher _ready). Merge integration before your next gate run.
+
+## 2026-12-16 08:10 UTC: new phase, production release
+Read `docs/cloud/PRODUCTION_PLAN.md` (this branch). Keep b-integ, b-load (the PC lane `claude/prod-perf` now does the windowed side and reads your branch; push often), b-review, b-pad, and finish b-ws6b. **Start two new lanes:**
+1. `b-classes` on `claude/cloud-b-classes`: the creator data and effects layer to the schema in `docs/slice/creator/SCHEMA.md` on `claude/prod-creator` (lands within the hour): lifepath and discipline data, effects on attributes/skills/kit/coin/Opening ties, the appearance save chunk, headless tests that a choice set yields the right journey.
+2. `b-combat-sys` on `claude/cloud-b-combat-sys`: the combat systems logic under the PC lane `claude/prod-combat-feel` (parry windows, stagger/poise, stamina costs and rhythm, combo chains as data, enemy telegraph timings, AI reactions to block/dodge, deterministic tests). Push early and often so the PC lanes can build on it; check `docs/prod/combat-feel/README.md` and `docs/prod/combat-anim/README.md` on their branches for hooks.

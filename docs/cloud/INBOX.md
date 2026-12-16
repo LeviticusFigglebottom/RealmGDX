@@ -89,3 +89,10 @@ Merged `claude/cloud-ws8b` (f79b093) -> integration `91ffe98`. Small follow-ups 
 
 ## 2026-12-16 07:15 UTC
 The owner freed the PC for a playtest. Windows release built from integration `f82d09c`: exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows. One fix on integration: `mouse_capture_owner.gd` now joins the root deferred (scene_valley logged "Parent node is busy" because valley _ready runs inside the launcher _ready). Merge integration before your next gate run.
+
+## 2026-12-16 08:10 UTC: new phase, production release
+The owner playtested the Windows build: "pretty incredible ... seemed really solid". Read `docs/cloud/PRODUCTION_PLAN.md` (this branch) now: it has the feedback and the lanes. The PC is free again; five PC agents start now on `claude/prod-{perf,combat-anim,combat-feel,ui,creator}`.
+**Cloud A, start these two lanes now** (they outrank everything except finishing lanes already near done):
+1. `prod-quest` on `claude/cloud-prod-quest`: the orientation questline (plan section "Cloud A"). Discipline flavour comes from the creator schema `docs/slice/creator/SCHEMA.md` on `claude/prod-creator` (lands within the hour; stub until then).
+2. `prod-mount` on `claude/cloud-prod-mount`: voxel horse, riding, stamina, camera, stabling and calling, saved with the journey, a Belorgard stable with a stablemaster. Logic and data headless with tests; list owed frames.
+Finish and hand in what is running (WS3, ws5c, ws7b, ws9b, polish-r4, docs-sync); then put freed capacity on these two, and on quest/dialogue writing for the orientation line.
