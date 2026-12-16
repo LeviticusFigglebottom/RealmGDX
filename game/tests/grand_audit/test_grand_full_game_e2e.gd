@@ -1987,6 +1987,9 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 			"seed": 4242,
 			"jump_in_year": 50,
 			"enable_autosave": false,
+			# The waystone kiosks are a switch since the live-play fix (77ace92 hid the kiosk poles and their
+			# interact); G29 exercises them under that switch, as the wave 7-9 station tests do.
+			"show_legacy_kiosk_props": true,
 			"overrides": {
 				"world.rainfall": 99.0,
 				"bogus_grand_audit_knob": 77,
@@ -2154,17 +2157,28 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 		var csh_sync_ok := false
 		var csh_modal_ok := false
 		if valley != null and orch != null and csh != null and dc != null:
+			# The ambient season card is hidden while walking since the HUD detox (92365f3); it is a switch
+			# (`force_ambient_season_hud`). G30 checks the card under that switch and puts it back after.
+			var csh_was_forced := orch.show_season_calendar_hud
+			orch.show_season_calendar_hud = true
+			orch.sync_season_calendar_hud(true)
+			orch._sync_suppression()
+			await _settle_render(2)
 			var csh_rect := orch.get_season_calendar_screen_rect()
 			var pill_rect := orch.atlas_status_pill.get_global_rect()
 			var cal_rect := orch.calendar_hud.get_global_rect()
 			var status_rect: Rect2 = valley.hud.ambient_panel_rects().get("status_card", Rect2()) as Rect2
+			# The ribbon sits in the centre column under the compass and the sky line (UI overhaul, 7e526b8); it
+			# must keep clear of the vitals cluster (the old check was "x > 500", the card's old right-hand slot).
+			var vitals_rect: Rect2 = valley.hud.ambient_panel_rects().get("vitals_cluster", Rect2()) as Rect2
 			csh_no_overlap = (
 				csh.visible and orch.show_season_calendar_hud and is_zero_approx(csh.rotation)
 				and orch.is_all_upright()
 				and not csh_rect.intersects(pill_rect)
 				and not csh_rect.intersects(cal_rect)
 				and (status_rect.size == Vector2.ZERO or not csh_rect.intersects(status_rect))
-				and csh_rect.position.x > 500.0 and csh_rect.position.y >= pill_rect.end.y
+				and (vitals_rect.size == Vector2.ZERO or not csh_rect.intersects(vitals_rect))
+				and csh_rect.position.y >= pill_rect.end.y
 			)
 			for s_cmd: String in ["spring", "summer", "autumn", "winter"]:
 				var rs := dc.run_command("calendar " + s_cmd)
@@ -2200,6 +2214,8 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 			await _settle_render(2)
 			var rest_pm := csh.visible
 			csh_modal_ok = alm_was_on and alm_was_off and hid_p and rest_p and hid_pm and rest_pm
+			orch.show_season_calendar_hud = csh_was_forced
+			orch._sync_suppression()
 
 		var g30_ok := csh_no_overlap and csh_sync_ok and csh_modal_ok
 		_gate("G30", "Pillar 5", g30_ok,
