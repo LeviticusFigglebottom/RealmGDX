@@ -302,7 +302,8 @@ func tick(dt: float, threats: Array) -> void:
 				near = 0.0              # a startle: bolts whatever the radius
 				radius = float(nz[1])
 				near_p = Vector2(np.x, np.z)
-				arrow_scares += 1
+				arrow_scares += 1       # once an animal, however many arrows landed by it this tick
+				break
 		var cart_near := Vector2.INF
 		if a.species in cart_species and a.state != FLEE:
 			for cp_v: Variant in _carts:
