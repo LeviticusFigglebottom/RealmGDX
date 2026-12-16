@@ -19,7 +19,9 @@ const MIN_DOOR_W := 12
 const MIN_DOOR_H := 32
 
 
-static func lint(built: Dictionary) -> Dictionary:
+## `opts.keep_reach = true` adds `reach` (the flood: Dictionary of volume-local Vector3i stand cells -> true) to
+## the result, so occupant placement (DungeonOccupants) can stand monsters only where the player can walk.
+static func lint(built: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var vol: VoxelVolume = built.volume
 	var pal: VoxelPalette = built.pal
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
@@ -150,7 +152,7 @@ static func lint(built: Dictionary) -> Dictionary:
 	for p: Vector3i in path_rev_local:
 		path_rev.append(p + origin)
 
-	return {
+	var out := {
 		ok = violations.is_empty(),
 		violations = violations,
 		reached_cells = reach.size(),
@@ -159,6 +161,9 @@ static func lint(built: Dictionary) -> Dictionary:
 		path_to_hero = path_fwd,
 		path_from_hero = path_rev,
 	}
+	if bool(opts.get("keep_reach", false)):
+		out["reach"] = reach
+	return out
 
 
 ## Directly measures stair clear width & headroom in the actual voxel volume along the full flight.

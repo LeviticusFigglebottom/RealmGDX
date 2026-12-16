@@ -36,6 +36,7 @@ signal route_error(code: String, message: String)
 
 const RealmTravelSignpostT := preload("res://ui/realm_travel_signpost.gd")
 const RealmTravelWaypost3DT := preload("res://ui/realm_travel_waypost_3d.gd")
+const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -117,6 +118,9 @@ func _ready() -> void:
 	else:
 		cli_options = parse_cli_args(PackedStringArray())
 	start_launcher(cli_options)
+	# Release flow probe (tools/release_pkg/test_exported_exe_smoke.ps1 -FlowProbe): inert unless `--flow-probe` is passed.
+	if parse_cli_on_ready and not bool(cli_options.get("check_boot", false)):
+		ReleaseFlowProbeT.attach_if_requested(self, OS.get_cmdline_user_args())
 
 
 func _exit_tree() -> void:

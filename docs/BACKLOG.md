@@ -2,6 +2,14 @@
 
 > **Audit status (2026-12-13, `HEAD` `e59f8cf` + 27-gate CI; prior closure pass `4bb75ba`):** All M2–M14 engineering, integration, audio, localisation-readiness, onboarding, release-packaging, core gameplay pillars, and **Waves 6–10 playable 4-realm integration & certification** items are **DONE / CLOSED** with deterministic verification suites (`7/7` exported-EXE smoke PASS on `e59f8cf`, `GOLD_60FPS` 4-realm Forward+ Vulkan certification, `916`-entry World Codex, `79`-subsystem DevConsole). Only explicitly marked minor legacy spike/capture nits and post-M14 shipping/distribution items remain open (summarized at the bottom under **Genuinely Remaining Future Work**).
 
+> **2026-12-16 correction (WS11 docs lane; evidence in `docs/slice/ws11-docs/README.md`).** "DONE / CLOSED" here
+> means **a headless suite exists**, not **a player can do it**: the live 12-shot audit on the same code passed 0 of 12
+> (`docs/visual-audit/BASELINE.md:55`). The `GOLD_60FPS` certification is superseded by the windowed numbers (hamlet
+> 5 FPS and 9,438 draw calls, `BASELINE.md:116`); the valley's stations, road encounters and wilderness sites are
+> hidden and not playable (`game/scenes/valley/living_valley.gd:56`, `:2091`); the counts are `122` actions and `40`
+> prefs, not `79` and `35` (`game/scenes/launcher.gd:425`, `:428`); and the release-template DLLs are built (`91ebd51`).
+> What the release must still pass is the vertical slice definition and its gates in `docs/RELEASE_BUILD.md` §0.
+
 ## Rig (merged into `game/` at M2)
 - **DONE (`a510a4a`, expanded `5a78e4b`):** Overhead and axe-heavy swing arcs sub-stepped and hitstop frozen at actual contact pose (`a510a4a`), later expanded into the Tactile Combat Feel & 146-SFX Choreography pillar (`5a78e4b`, `49/49` PASS).
 - *Open (minor legacy spike nit):* The `spikes/rig` pose sheet still has village NPCs in frame. Capture the poses in an empty yard if `spikes/rig` sheets are regenerated.
@@ -61,7 +69,11 @@ All five biome POI builders are implemented in `game/` and verified (`37/37` PAS
 ## Game grammar fixes (`game/dialogue/text_grammar.gd` — DONE `a510a4a`, `3610a17`)
 **DONE (`a510a4a`, `7b6b1a8`, `3610a17`):** All 9 game grammar & deed-retelling fixes (ellipsis/exclaim tidy, `_lower_first` name/sentence-end preservation, `slur` double-hit fix, `_sentence_case` leading-dot pin, `quirk_interject` casing, neutral `deeds.what._generic` fallback, and helpful-deed `target_id == npc` first-person rewrite) landed with **`248/248` textgen parity** (`a510a4a`) plus `JOB-022` fragment-selection parity (`3610a17`).
 
-## Rebuild the Chronicle DLL into `game/` (debug DLL DONE `990574a`; release-template DLL open)
+## Rebuild the Chronicle DLL into `game/` (debug DLL DONE `990574a`; release-template DLLs DONE `91ebd51`)
+
+**2026-12-16:** the release-template DLLs for both extensions are in `game/bin/` (`91ebd51`, 2026-12-13) and current with
+`gdx/` and `chronicle/src`. The "open" in the original heading below no longer holds.
+
 **DONE for debug/editor DLL (`990574a` / `d42a602`):** Live v0.4 `chronicle.windows.template_debug.x86_64.dll` is integrated in `game/bin/` and verified by `verify_release_readiness.py --strict` and `test_release_readiness.gd` (`24/24` PASS). Building pure `target=template_release` C++ DLLs for `realm_voxel` (and `chronicle`) via `scons` remains under **Genuinely Remaining Future Work** below.
 
 ## Integration & platform gaps (slated 2026-12-13 — CLOSED in `game/` 2026-12-13)
@@ -116,6 +128,10 @@ Tracked from the PR #25–#29 audit and completed across Integration Steps 0–6
 
 ## Waves 7–10 Playable Integration & Polish Log (2026-12-13, `88a64c1`..`e59f8cf` — DONE)
 
+> **2026-12-16:** the Living Valley stations, road encounters and wilderness sites in this log are hidden since the
+> overhaul (`living_valley.gd:56`, `:404-422`); their suites pass but a player cannot reach them. The 4-realm
+> `GOLD_60FPS` row is superseded by `BASELINE.md` §5.
+
 All 4 linked playable realms (**Living Valley**, **Belorgard Hamlet**, **The Sunken Flagon Inn**, **Sunken Vault Dungeon**) plus live localisation, performance telemetry, cross-realm fast travel, `916`-entry World Codex, and the standalone Windows release (`e59f8cf`) are integrated and verified with `0` leaked orphan nodes and bit-identical digests:
 
 | Wave / Deliverable | Verified Commit SHA(s) | Deterministic Verification Gates & Digests |
@@ -134,7 +150,12 @@ All 4 linked playable realms (**Living Valley**, **Belorgard Hamlet**, **The Sun
 | **Wave 10C — `916`-Entry World Codex, Wave 5–10 `HOW_TO_PLAY.txt` & Verified Windows Release** | `e59f8cf` (`240029b`) | `WorldCodexModel` expanded to **`916` entries / `10` chapters** (`0` duplicates) + Wave 5–10 `HOW_TO_PLAY.txt` — `test_wave10_codex_and_guide.gd` **`28/28` PASS** bit-identical `WAVE10_CODEX_GUIDE_DIGEST`, `0` orphans; Standalone Windows Release (`build_windows_release.ps1 -Zip -SmokeTest`) verified: `257/257` SHA-256, `RealmGDX.exe` (`93.2 MB`) + `RealmGDX.pck` (`37.5 MB`) + `RealmGDX-windows-x86_64.zip` (`71.11 MB`), **`7/7` exported-EXE smoke PASS** (`0` fatal errors across all 4 realms), `27/27` CI PASS |
 
 ## Genuinely Remaining Future Work (Post-M14 Shipping & Distribution)
-- **Release-template C++ GDExtension DLL builds (`scons`):** Compile `target=template_release` Windows `x86_64` DLLs for `realm_voxel` (and `chronicle`) so `tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll` exports pure release binaries instead of falling back to the checked-in `template_debug` DLLs.
+
+> **2026-12-16:** the first item is done (`91ebd51`; kept struck as the record). Open work also includes the vertical
+> slice gates S1–S14 (`docs/RELEASE_BUILD.md` §0.4) and the M4 world scale (2 × 2 km, 3–5 hamlets), which is the next
+> milestone, not done, and an owner call (`RELEASE_BUILD.md` §0.3 item 5).
+
+- ~~**Release-template C++ GDExtension DLL builds (`scons`):**~~ *(done in `91ebd51`)* Compile `target=template_release` Windows `x86_64` DLLs for `realm_voxel` (and `chronicle`) so `tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll` exports pure release binaries instead of falling back to the checked-in `template_debug` DLLs.
 - **Post-M14 multi-language human translations (`G-35` shipping phase):** Translate the `375`-key `data/l10n/ui_en.json` table and build target-language inflected dialogue lexicons beyond English + `+35%` pseudo-locale verification.
 - **Storefront packaging & publishing (Steam / itch.io):** Depot/manifest configuration, Windows Authenticode code signing, store-page assets, and optional Steamworks achievements/cloud-save SDK bindings.
 - **WAN / Steamworks live multiplayer networking:** Real internet transport, relay/NAT traversal, and lobby matchmaking built atop the deterministic local lockstep/delta-sync layer in `game/net/` (`fae4454`).
