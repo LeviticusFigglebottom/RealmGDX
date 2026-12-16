@@ -657,3 +657,8 @@ INBOX 06:40 and 07:00 acted on:
   fades.
 - **New lane ws8c** on `claude/cloud-ws8c` (from `91ffe98`): no lock marker on a lurking spider; lair fire and
   monster awareness saved; a pre-ws8b save resets the barrow on load.
+
+### 2026-12-16 13:35 UTC
+INBOX 07:15 noted: the Windows release from `f82d09c` passes exported-EXE smoke 8/8 and flow probe 8/8. Every running
+lane was told to merge `f82d09c` (the `mouse_capture_owner.gd` deferred-join fix) before its final gates. docs-sync
+records the Windows result in `RELEASE_BUILD.md` §5.
