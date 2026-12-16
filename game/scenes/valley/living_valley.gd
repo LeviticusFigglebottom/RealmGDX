@@ -211,6 +211,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["background"] = (session_config["background"] as Dictionary).duplicate(true)
 	if int(session_config.get("adopt_person", 0)) > 0:
 		opts["adopt_person"] = int(session_config["adopt_person"])
+	if session_config.get("creator") is Dictionary and not (session_config["creator"] as Dictionary).is_empty():
+		opts["creator"] = (session_config["creator"] as Dictionary).duplicate(true)  # b-classes (CreatorRules)
 	if session_config.get("chronicle") is Object:
 		opts["chronicle"] = session_config["chronicle"]
 		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
@@ -251,6 +253,8 @@ func journey_state() -> Dictionary:
 			out["background"] = (bg as Dictionary).duplicate(true)
 		if int(session.journey.get("adopt_person", 0)) > 0:
 			out["adopt_person"] = int(session.journey["adopt_person"])
+		if session.journey.get("creator") is Dictionary:
+			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)  # b-classes
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset

@@ -110,6 +110,10 @@ $godotSuites = @(
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
     @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # b-classes: character creator data and effects (lifepath, discipline, purse, skills, kit, Opening tie,
+    # creator chunk saved byte-exact in TRVL), per player_slot.
+    @{ Name = "test_creator_rules"; Script = "res://people/creator/tests/test_creator_rules.gd" },
+    @{ Name = "test_creator_journey"; Script = "res://people/creator/tests/test_creator_journey.gd" },
     # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
     # spell fire -> deed with the player as cause; the bucket response vs a control.
     @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },

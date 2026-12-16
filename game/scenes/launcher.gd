@@ -41,6 +41,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 ## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
 const JOURNEY_KEYS: Array[String] = [
 	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+	"creator",
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")

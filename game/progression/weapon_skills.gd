@@ -558,6 +558,26 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 	}
 
 
+## Character creator start (b-classes): raises `weapon_or_family` to at least `level` by setting its XP to that
+## level's total. Never lowers an earned level; no notices (nothing was learned in play).
+func seed_level(player_slot: int, weapon_or_family: String, level: int) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unknown player_slot"}
+	var fam := resolve_skill_family(weapon_or_family)
+	if fam.is_empty():
+		return {"ok": false, "error": "unknown weapon skill '%s'" % weapon_or_family}
+	var fstate: Dictionary = ((_slots[player_slot] as Dictionary)["skills"] as Dictionary)[fam]
+	var lvl := clampi(level, 0, MAX_SKILL_LEVEL)
+	if lvl > int(fstate["level"]):
+		fstate["xp"] = total_xp_for_level(lvl)
+		fstate["level"] = lvl
+		fstate["xp_in_level"] = 0
+		fstate["xp_to_next"] = xp_for_level_step(lvl)
+		fstate["rank_tier"] = rank_tier_for_level(lvl)
+		_sync_family_perks(fstate, fam)
+	return {"ok": true, "family": fam, "level": int(fstate["level"])}
+
+
 func _sync_family_perks(fstate: Dictionary, fam: String) -> Array[String]:
 	var lvl := int(fstate["level"])
 	var unlocked: Array[String] = []
