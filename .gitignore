@@ -34,3 +34,4 @@ game/tools/golden/out/
 chronicle/tests/out/
 **/tests/out/
 *.log
+game/bin/*.so

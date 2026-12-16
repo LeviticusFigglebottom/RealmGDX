@@ -6,6 +6,8 @@
 #include <atomic>
 #ifdef _WIN32
 #include <windows.h>
+#else
+#define __cdecl
 #endif
 
 // The reference links Microsoft's UCRT; its atan2f can differ from other libms in the last bit.
