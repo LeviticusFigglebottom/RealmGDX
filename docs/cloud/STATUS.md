@@ -4,12 +4,12 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 05:00 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 05:10 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
 | 0 toolchain | `claude/cloud-toolchain` | ceec191 | **merged** into integration `3ebbef4` (INBOX 03:10) | core 23/23, data_tools 55/55, chronicle goldens 6/6 + long 18/18 | none |
-| 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **ready to merge** | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
+| 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **merged** into integration `799aa17` (INBOX 04:45) | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
 | 2 ws6-magic | `claude/cloud-ws6-magic` |  | running | pending | tbd |
 | 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
 | 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **merged** into integration `fece980` (INBOX 04:15) | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
@@ -20,6 +20,7 @@ Updated 2026-12-16 05:00 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-ai | `claude/overhaul-ai` | edc2a5a | running: WIP review + headless parts | pending | tbd |
 | PC overhaul-polish | `claude/overhaul-polish` | 99dbcca | running: WIP review + headless parts | pending | tbd |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
+| valley-crash | `claude/cloud-valley-crash` | 799aa17 | running: signal-11 race in voxel_craft_job.gd:139 + valley-load stress test | pending | none |
 | WS2 | `claude/slice-ws2 (tbd)` | - | queued: after WS1 | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | ceec191 | running (test_rig, test_swing_contact, test_village, probe-dir leak, lens sweep, bow, sparks, NPC kits) | pending | tbd |
@@ -188,3 +189,13 @@ regenerated.
   - **WS6:** `matter_deeds.sink = deeds_presenter.on_matter_deed`.
 - **Decisions:** the captain is `bandit_cleaver`; the arson victim is Old Wendel; grain relief needs grain bought at a
   stall.
+
+### 2026-12-16 05:10 UTC
+INBOX 04:45 acted on:
+- **FORK_DRIFT.md:** every running lane has been told to stop committing `FORK_DRIFT.md` changes. The shared rules now
+  say so. Branches that already hold a FORK_DRIFT commit keep it, because history is not rewritten.
+- **Signal-11 crash:** a new lane on `claude/cloud-valley-crash` is hunting the crash at `voxel_craft_job.gd:139`.
+  Its gate is a headless stress test that loads and frees the valley N times. It is coordinated with overhaul-world,
+  which also touches `world/grammar`.
+- **Gamepad bindings:** the Chronicle Book and Worldline pad bindings are queued for the docs-sync pass.
+Every running lane was asked to merge integration `799aa17` before its final gate run.
