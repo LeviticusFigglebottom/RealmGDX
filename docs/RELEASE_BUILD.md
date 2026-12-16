@@ -2,6 +2,85 @@
 
 This guide covers playing RealmGDX directly from the editor, auditing release packaging readiness, running the deterministic headless smoke suite, and building a standalone Windows (`x86_64`) distribution package.
 
+> **Correction note (2026-12-16, WS11 docs lane, branch `claude/cloud-ws11-docs` off `claude/overhaul-integration` `528b684`).**
+> Sections 5, 6 and 7 below are kept as history and now carry dated corrections. In short: the release-template
+> GDExtension DLLs exist (section 4 note); the valley's waystones, stations, road encounters and wilderness sites
+> are hidden and not playable (section 7); the `GOLD_60FPS` certification in section 6 is superseded by the windowed
+> measurements in `docs/visual-audit/BASELINE.md` section 5; and the `79` actions / `35` prefs printed by the
+> `e59f8cf` build (section 5) are not what the current code requires (`122` / `40`, section 1). Section 0 is the one
+> definition of the vertical slice that later work gates against. Evidence for every correction:
+> `docs/slice/ws11-docs/README.md` and `VERTICAL_SLICE_PLAN.md` table (b) (the cloud lead's planning pass, 2026-12-15).
+
+---
+
+## 0. Vertical slice definition (adopted 2026-12-15; written down 2026-12-16)
+
+No earlier doc defined "vertical slice". This section is the definition; gate against it, not against the "CLOSED"
+ledgers in `docs/GAPS.md` and `docs/BACKLOG.md` (those mean *a headless suite exists*, not *a player can do it*).
+
+### 0.1 Working definition
+
+An exported release EXE, built with release DLLs, that passes the 7/7 exported-EXE smoke, the flow probe
+(section 4) and the 12-shot live contact sheet. In it, a player goes launcher → title → New Journey with a preset
+and background → the Living Valley. There they get the OPENING first 10 minutes, can talk, fight, cast, commit and
+witness a deed, take and resolve a quest, trade, and reach the inn, the hamlet and a dungeon that holds monsters.
+Within 1–3 sessions they see the consequence of a deed in prices, dialogue, the map and the voxels. All of it runs
+within budget, and Continue restores it.
+
+**Status counts only what a player reaches through the live flow.** A showcase script, a headless test, the developer
+console, a `--dev-shortcuts` key or a hidden node is *partial* at best.
+
+### 0.2 The three layers (all binding)
+
+| Layer | What it is | Source |
+|---|---|---|
+| **A1 Production build** | Windows x86_64 standalone, Forward+ (Vulkan), preset "Windows Desktop" (`game/export_presets.cfg` `[preset.0]`), entry `res://scenes/launcher.tscn`. Steps: `verify_release_readiness.py --strict` → headless smoke twice with a bit-identical digest (section 3) → `build_windows_release.ps1 -Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip` (section 4) → exported-EXE smoke 7/7 plus the flow probe. Last gate of the overhaul: the 12-shot live Forward+ sheet, then packaging and the EXE smoke sign-off (`docs/CLAUDE_VISUAL_AUDIT_BRIEF.md:171`). No UI, rig, weapon, shader, lighting or world change is merged or packaged on headless tests alone (`BRIEF:144`). | this file; `BRIEF:144`, `:171` |
+| **A2 Content** | The valley is the spine (decision below). Linked places: Belorgard Hamlet, the Sunken Flagon, the Sunken Vault, plus Hollowbone Barrow under the valley. Unified shell: title, New Journey, Continue and Load, the hub, settings with remappable input, credits. The premise proof is GAME_PLAN M4 "The Living Valley / The Village Remembers" (`docs/GAME_PLAN.md:754-763`): one deed (kill the bandit captain, deliver grain, burn the granary) and its consequence in prices, dialogue, the map and the voxels within 1–3 sessions. Inherited M2 gates: topic dialogue, Flame/Tide/Storm on MatterSim with cause attribution, crime → witness → rumour → guard (`GAME_PLAN.md:726-740`). The first 10 minutes (`docs/OPENING.md:5-11`, `:46-59`, scene half `:76-86`). | `GAME_PLAN.md`, `OPENING.md` |
+| **A3 Quality bars** | The 12-shot sheet (`BRIEF:146-159`, baseline `docs/visual-audit/BASELINE.md:55-70`). Invariants (`BRIEF:42-47`): no player singletons, no raw keys, no raw RNG, **≤ 350 draw calls and 60–120 FPS at 1080p**, text contrast ≥ 4.5:1, 0 orphan nodes. The six overhaul checks (`tools/overhaul_checks/README.md`): rig_scale, gear_clearance, ground_confetti, road_vignettes, perf_budget, ui_layout. World gates W1–W13 (`docs/VOXEL_WORLD_OVERHAUL_SPEC.md:778-797`). | `BRIEF`, `BASELINE.md` |
+
+Out of this release: human translations, storefront and signing, WAN multiplayer, co-op play (`docs/GAPS.md` §7.3,
+`docs/BACKLOG.md` last section, `GAME_PLAN.md:925`).
+
+### 0.3 Lead decisions (2026-12-15; the owner delegated these calls to the lead)
+
+1. **The valley is the spine.** The Sunken Flagon (inn scene) is an interior entered through the Belorgard tavern
+   door; the dungeon is entered through its portal; both share the valley's session state.
+2. **The F7 waypost stays, as fast travel.** The hamlet stays a second-settlement destination until valley hamlets exist.
+3. **A new journey starts at 18:00** on the OPENING start date, and Chronicle ticks follow the sky clock.
+4. **Debug tools are gated on `OS.is_debug_build()`** (Realm Tools on the title, the developer console, deed and
+   time-skip shortcuts). A release player cannot reach deeds or time skips through a console.
+5. **The 512 m basin plus the linked scenes is this slice's valley.** GAME_PLAN M4's 2 × 2 km with 3–5 hamlets
+   (`GAME_PLAN.md:755`) is the **next milestone and is never claimed done**. ⚠ **Owner call:** this narrows M4's
+   stated scope; the owner has not yet confirmed it.
+6. **Counts come from `--check-boot`.** Docs quote the action and preference counts that `--check-boot` prints on the
+   merged head (section 1), never older numbers.
+7. **The windowed BASELINE numbers are authoritative** for performance; the wave-7 certification (section 6) is retired
+   until it is redone with the windowed perf probe.
+8. **The hidden valley landmarks** (waystones, stations, road encounters, wilderness sites) are not advertised until
+   they are re-hosted on grounded voxel props.
+
+### 0.4 Slice gates
+
+Each gate is a rendered frame through `launcher.tscn`, a headless test, or both (both for anything on screen).
+Status on `claude/overhaul-integration` `528b684`, from the plan's table (b); "open" means not yet met.
+
+| # | Gate | Evidence it needs | Status 2026-12-16 |
+|---|---|---|---|
+| S1 | Exported EXE built with `-Mode release -StrictReleaseDll` from the merged head | `dist/windows` rebuilt; release DLLs in `game/bin` | open (DLLs exist; package from 2026-12-13 is stale) |
+| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) |
+| S3 | 12/12 shots pass by eye on one commit | `docs/visual-audit/OVERHAUL_REPORT.md` | open (baseline 0/12) |
+| S4 | 6/6 overhaul checks PASS (`run_probes.sh --strict --require-probes`) | probe summary | open |
+| S5 | `verify_release_readiness.py --strict`; headless core list green | CI output | open on the merged head |
+| S6 | New Journey uses the wizard's settlement, background and world; starts at 18:00 | WS1 tests + first frame | open |
+| S7 | Talk in the valley and the hamlet; the OPENING first 10 minutes from New Journey | WS2/WS3 tests + frames | open |
+| S8 | Living clock: the Chronicle advances with the sky clock | WS4 test | open |
+| S9 | The M4 proof: one deed's consequence in prices, dialogue, map and voxels | WS5 test + frames | open |
+| S10 | Flame, Tide and Storm on MatterSim in the valley, with attribution | WS6 test + frames | open |
+| S11 | Market, inventory, crafting bound; save restores position, loadout, ledger | WS7 tests + frames | open |
+| S12 | A dungeon with monsters (spawn count > 0, reachability) | WS8 test + frame | open |
+| S13 | ≤ 350 draw calls and ≥ 60 FPS 1% low at 1080p High in valley, hamlet, inn, dungeon; cold load ≤ 30 s | `perf_probe.gd` PASS | open (hamlet 5 FPS, BASELINE:116) |
+| S14 | Release build exposes no Realm Tools node and no console | WS1 test on a release export | open |
+
 ---
 
 ## 1. Quick Play (`F5`) & CLI Launch
@@ -16,7 +95,10 @@ This guide covers playing RealmGDX directly from the editor, auditing release pa
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 40 prefs, MainMenu)
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 40 prefs, MainMenu).
+  # 2026-12-16: PASS needs exactly 122 InputMap actions and 40 prefs (game/scenes/launcher.gd:425, :428), and
+  # data/input/actions.json has 122 actions and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
+  # To be confirmed by the line --check-boot prints on the merged head (`input=122/122 prefs=40`).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)
@@ -103,11 +185,13 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release
 ```text
 dist/windows/
 ├── PLAY_REALMGDX.bat                              (one-click launcher; passes optional CLI args cleanly)
-├── HOW_TO_PLAY.txt                                (player-facing Waves 5–10 quick-start, controls & console guide)
+├── HOW_TO_PLAY.txt                                (player guide: journey, places, default keys, saving; rewritten 2026-12-16)
 ├── RealmGDX.exe
 ├── RealmGDX.pck
 ├── chronicle.windows.template_debug.x86_64.dll
-├── realm_voxel.windows.template_debug.x86_64.dll  (or template_release when compiled)
+├── chronicle.windows.template_release.x86_64.dll
+├── realm_voxel.windows.template_debug.x86_64.dll
+├── realm_voxel.windows.template_release.x86_64.dll  (every *.dll in game/bin is staged; the export mode picks which loads)
 ├── CREDITS.md
 ├── MANIFEST.sha256                                (SHA-256 checksums for every staged file)
 └── data/
@@ -130,6 +214,13 @@ Players can double-click `PLAY_REALMGDX.bat` (or `RealmGDX.exe` directly), or la
 .\dist\windows\PLAY_REALMGDX.bat --continue
 ```
 
+> **Correction (2026-12-16): the release DLLs exist.** `game/bin/chronicle.windows.template_release.x86_64.dll` and
+> `game/bin/realm_voxel.windows.template_release.x86_64.dll` were compiled and committed in `91ebd51` (2026-12-13), and
+> no file under `gdx/`, `chronicle/src` or `game/bin` has changed since, so they match the source.
+> `game/realm_voxel.gdextension:8` and `game/chronicle.gdextension:8` map `windows.release.x86_64` to them. Build the
+> release with `-Mode release -StrictReleaseDll`; the `--export-debug` fallback below only applies to a checkout
+> without them. The note below is kept as written on 2026-12-13.
+>
 > **Note on `realm_voxel` release DLL:** `game/realm_voxel.gdextension` maps `windows.release.x86_64` to `res://bin/realm_voxel.windows.template_release.x86_64.dll`, whereas `game/bin/` ships `template_debug` DLLs out of the box. When `template_release` is not yet built on disk, `build_windows_release.ps1` warns and automatically stages using `--export-debug` so both checked-in native DLLs load cleanly at runtime. To force a pure release export once `gdx/` is compiled with `target=template_release`, pass `-Mode release -StrictReleaseDll`.
 
 ### Verifying a Staged Package (Post-Export Smoke Suite)
@@ -146,6 +237,37 @@ What `test_exported_exe_smoke.ps1` verifies directly against the exported `Realm
 3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `122/122` InputMap actions, `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
 4. **4-Scene headless `.pck` smoke probes:** launches `RealmGDX.exe --headless --quit-after 120 -- --scene <valley|inn|hamlet|dungeon>` with timeout protection and verifies clean exit `0` and **zero fatal GDScript / engine errors**.
 
+#### Flow probe (`-FlowProbe`, added 2026-12-16)
+
+The seven checks above boot each scene directly with `--scene` and never walk the player's path (plan R4). The
+optional flow probe does: it runs the exported EXE with the user argument `--flow-probe`, and the shipped script
+`game/scenes/release_flow_probe.gd` (attached by `RealmLauncher._ready` only when that argument is present; it builds
+no UI and reads no input) calls what the buttons call:
+
+title → New Journey (`MainMenu.launch_new_world`) → the Living Valley is ready → Save Journey
+(`LivingValley.action_quick_save`) → Return to Title → Continue (`MainMenu.trigger_continue`) → the valley is ready
+again → Return to Title → quit.
+
+It prints one `REALM_FLOW_PROBE step=<id> status=PASS|FAIL ...` line per step and a final
+`REALM_FLOW_PROBE_RESULT PASS|FAIL steps=<n>/8 failed_step=<id|none>`. The smoke script then counts the whole log,
+every line and every repeat:
+
+- **fatal lines** (`SCRIPT ERROR`, `Parse Error`, `FATAL`, `CRASH`, `Assertion failed`, `Failed to load resource`,
+  `Cannot load`): must be **0**;
+- **ERROR lines** (`ERROR:`, `SCRIPT ERROR:`, `USER ERROR:`, `USER SCRIPT ERROR:` headers): must be
+  **≤ `-FlowProbeMaxErrors`, default 0**. Raise it only with a written reason in the release notes;
+- the check is `flow_probe`, the 8th row of the summary. Saves and prefs go to fresh scratch folders.
+
+```powershell
+# Headless (default) and in a real Forward+ window; run both on the PC
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smoke.ps1 -StageDir dist\windows -FlowProbe
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smoke.ps1 -StageDir dist\windows -FlowProbe -FlowProbeWindowed
+# Or as part of the build
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip
+```
+
+The same walk runs headless in the editor build as `game/tests/release_smoke/test_release_flow_probe.gd` (core list).
+
 Quick manual boot-check command:
 
 ```powershell
@@ -156,6 +278,13 @@ Quick manual boot-check command:
 ---
 
 ## 5. Verified Wave 1–10 Standalone Windows Release Build (`e59f8cf`)
+
+> **Historical record (corrected 2026-12-16).** This build is from `main` `e59f8cf`, before the overhaul, and from the
+> same code on which `docs/visual-audit/BASELINE.md` found 0 of 12 shots passing (`BASELINE.md:55`). `dist/windows` and
+> the zip from it are stale and must be rebuilt from the merged head with `-Mode release -StrictReleaseDll` (gate S1).
+> It staged the `template_debug` DLLs. The `79/79` actions and `35` prefs it printed are what that older code had; the
+> current `--check-boot` requires `122` and `40` (section 1; to be confirmed on the merged head). The 7/7 smoke booted
+> each scene with `--scene` and never walked title → New Journey → valley (see the flow probe in section 4).
 
 The standalone Windows (`x86_64`) package has been built, hashed, zipped, and live smoke-verified end-to-end on `main` commit `e59f8cf`:
 
@@ -190,6 +319,21 @@ All `7` live checks in `tools/release_pkg/test_exported_exe_smoke.ps1` passed di
 
 ## 6. Wave 7 4-Realm 60 FPS Min-Spec Forward+ Vulkan Certification (`c4e5aec`)
 
+> **Superseded (2026-12-16).** The `GOLD_60FPS` grades below do not hold in a real window. The windowed
+> measurements in `docs/visual-audit/BASELINE.md` §5 (1920×1080, High, vsync off, 30 s per row, commit `6fac1e0`) are
+> authoritative (lead decision 7):
+>
+> | Scene | FPS min / 1% low / avg | Draw calls p50 / max | Source |
+> |---|---|---|---|
+> | Belorgard Hamlet (start) | 4.3 / 4.3 / 5.1 | 9,438 / 9,504 | `BASELINE.md:116` |
+> | Sunken Flagon (start) | 33.7 / 37.8 / 69.4 | 2,503 / 2,535 | `BASELINE.md:117` |
+> | Sunken Vault (start) | 28.8 / 61.7 / 80.6 | 2,376 / 2,402 | `BASELINE.md:118` |
+> | Valley, Belorgard square (3rd person) | 75.0 / 90.7 / 132.4 | 678 / 1,315 | `BASELINE.md:111` |
+>
+> Every row is over the 350 draw-call budget, and the hamlet is a twelfth of the 60 FPS floor. The certification is
+> retired until WS9 redoes it with the windowed perf probe (`tests/overhaul_checks/perf_probe.gd`, gate S13). The
+> table below is kept as the 2026-12-13 record.
+
 Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequential headless 4-realm round-trip teardown verification (`game/tests/wave7_perf/test_wave7_perf_certification.gd` **`32/32` PASS**, bit-identical `PERF_CERT_DIGEST`; certification card at `game/tests/wave7_perf/results/wave7_perf_certification_card.png`):
 
 | Playable Realm | CLI Flag | Forward+ Vulkan MSAA 4× | Median Frame Time (`p50`) | Min-Spec Grade | Orphan Node Delta |
@@ -212,6 +356,32 @@ Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequ
 ---
 
 ## 7. Playable Content Matrix (Waves 1–10 Standalone Release)
+
+> **Corrected 2026-12-16: this matrix over-states what a player can reach.** What is true on
+> `claude/overhaul-integration` `528b684`:
+>
+> - **Living Valley: the 18 landmarks are hidden.** `show_legacy_kiosk_props` defaults to `false`
+>   (`game/scenes/valley/living_valley.gd:56`); the waystones, the 6 stations, the 3 road encounters and the 4
+>   wilderness sites are built but invisible (`:404`, `:410`, `:416`, `:422`) and `E` only reaches them when that flag
+>   is on (`:2091`). They are **not playable** (lead decision 8). What `E` does reach: the training yard (Ser Aldric's
+>   spar, the weapon rack), bandit loot, the dungeon portal, the tavern door (rent a room and rest), the smithy yard
+>   (day labour), and otherwise buys one grain (`:2066-2155`).
+> - **Valley keys:** quick save is `F5` and quick load `F9` (`data/input/actions.json`; `living_valley.gd:2303-2306`).
+>   `B` is now "Toggle Combat Style", not the Chronicle Book (ValleyHUD's ChronicleBook has no caller, plan R19). The
+>   Worldline (`F8`), deed keys (`F2`–`F4`), dungeon toggle (`F6`) and hamlet cycle (`F10`) work only with
+>   `--dev-shortcuts` (`living_valley.gd:42`, `:2262`, `:2293-2301`); the dungeon portal is entered with `E`.
+> - **Talk, Flame/Tide/Storm magic and the crime and witness chain are in the inn scene only**; the valley's `G` is a
+>   generic bolt with a staff in hand (plan R13, R15, R16).
+> - **Market, Inventory and Crafting** open in the valley with no item ledger bound (plan R20, R21).
+> - **Sunken Vault Dungeon:** combat does not tick in Hollowbone Barrow and no monsters live there (plan R25).
+> - **Shell:** the World Codex, the `EN`/`PSEUDO` locale toggle and Watch History First are on the developer-only
+>   Realm Tools panel (`game/scenes/menu/main_menu.gd:1624-1632`, `:1707`, `:1719`), not on the player's title. The
+>   developer console is on in live play (`game/ui/world_hud_orchestrator.gd:79`) until WS1 gates it. The action and
+>   preference counts are `122` and `40` (section 1), not `79` and `35`.
+> - **Performance:** see the section 6 correction.
+>
+> The player guide (`tools/release_pkg/HOW_TO_PLAY.txt`) was rewritten on 2026-12-16 to list only what is reachable.
+> The table below is the 2026-12-13 record.
 
 ### Cross-Realm Systems & Unified Shell
 - **`F7` Seamless Cross-Realm Fast-Travel Waypost (`open_travel`):** Grounded 4-arm 3D `RealmTravelWaypost3D` signpost in every realm plus top-center `WAYPOST [F7]` pill opening the Carriage Route Overlay (2–7 league distances, per-slot Journey Itinerary Log, automatic Hearthfolk parchment vs Dark-Stone crypt `UiSkin` switching).
