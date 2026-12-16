@@ -7,11 +7,10 @@ extends "res://tests/ws9/ws9_census_case.gd"
 func _case() -> void:
 	scene_id = "inn"
 	scene_path = "res://scenes/inn/inn_evening.tscn"
-	waypost_scene_id = "inn"
-	focus_path = "RealmTravelWaypost3D"
+	# P1 declutter (owner playtest 12-16): the launcher mounts no waypost in the inn (travel from it is by its door).
+	waypost_scene_id = ""
 	budgets = {
 		# before WS9 (799aa17): estimate 3007, surfaces 861, shadow surfaces 707, geometry 727, materials 81
 		"estimate_start_view": 1360, "estimate_worst_heading": 1360, "mesh_surfaces": 520, "shadow_surfaces": 352,
-		"geometry": 470, "materials": 15, "unmerged_box_leaves": 10, "min_baked_parts": 275,
-		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
+		"geometry": 470, "materials": 15, "unmerged_box_leaves": 10, "min_baked_parts": 200,
 	}

@@ -13,12 +13,12 @@ var _doors := 2
 var _do_continue := true
 var _shots := true
 var _free_probe := false
+var _square := false
 var _launcher: Node
 var _rows: Array = []
 var _res := Vector2i(1920, 1080)
 var _post_us: Array[int] = []
 var _pre_us: Array[int] = []
-var _loading_seen := {}
 
 
 func _initialize() -> void:
@@ -33,6 +33,8 @@ func _initialize() -> void:
 			_do_continue = false
 		elif a == "shots=0":
 			_shots = false
+		elif a == "square=1":      # after New Journey: noon frames of Belorgard's square and the waypost; quit
+			_square = true
 		elif a == "freeprobe=1":   # after New Journey: time the valley's teardown, exit from the tree and free; quit
 			_free_probe = true
 	call_deferred("_run")
@@ -65,12 +67,15 @@ func _menu() -> Node:
 	return _find(func(n: Node) -> bool: return n.has_method("launch_new_world") and n.has_method("show_screen") and n.is_visible_in_tree())
 
 
+## The active world (parked worlds stay in the tree: ask the launcher).
 func _valley() -> Node:
-	return _find(func(n: Node) -> bool: return n.has_method("action_open_realm_hub") and n.has_method("action_quick_save"))
+	var w: Variant = _launcher.get("active_world") if _launcher != null else null
+	return w as Node if w is Node and is_instance_valid(w) and (w as Node).has_method("action_quick_save") else null
 
 
 func _inn() -> Node:
-	return _find(func(n: Node) -> bool: return String(n.scene_file_path).ends_with("inn_evening.tscn"))
+	var w: Variant = _launcher.get("active_world") if _launcher != null else null
+	return w as Node if w is Node and is_instance_valid(w) and String((w as Node).scene_file_path).ends_with("inn_evening.tscn") else null
 
 
 func _on_post() -> void:
@@ -117,6 +122,10 @@ func _run() -> void:
 	await _seconds(1.0)
 	await _step("New Journey -> first valley frame", func() -> void: menu.call("launch_new_world"), func() -> bool: return _valley() != null, "new_journey")
 	await _after_load("valley")
+	if _square:
+		await _square_frames()
+		_finish("square")
+		return
 	if _free_probe:
 		await _probe_free()
 		_finish("freeprobe")
@@ -172,7 +181,19 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 	var t0 := Time.get_ticks_usec()
 	var f0 := Engine.get_process_frames()
 	trigger.call()
+	var veil: Object = _launcher.call(&"loading_veil") if _launcher.has_method(&"loading_veil") else null
+	var raised0 := int(veil.get(&"raised")) if veil != null else 0
+	var seen := false
+	if _shots and veil != null:
+		for i in 30:
+			await process_frame
+			seen = seen or bool(veil.call(&"is_up"))
+			if bool(veil.call(&"is_up")) and float((veil.get_child(0) as Control).modulate.a) > 0.99:
+				break
+		if not ready_pred.call():
+			await _save("veil_" + shot)
 	var r := await _until_drawn(t0, ready_pred)
+	var t_first := Time.get_ticks_usec()
 	# The frozen time: the longest gap between two drawn frames from the trigger to the first new frame.
 	var longest := 0
 	var gaps: Array[int] = []
@@ -190,7 +211,14 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 			pre_first = pu
 	var row := {"step": label, "to_draw_start_ms": (pre_first - t0) / 1000, "render_first_ms": (_post_us[_post_us.size() - 1] - pre_first) / 1000, "first_frame_ms": r["first_frame_ms"], "ok": r["ok"], "longest_frozen_ms": longest / 1000,
 		"frames_drawn_until_first": gaps.size(), "process_frames": Engine.get_process_frames() - f0,
-		"loading_screen_seen": bool(_loading_seen.get("seen", false))}
+		"loading_screen_seen": seen or (veil != null and int(veil.get(&"raised")) > raised0)}
+	row["prewarm_inn_ms"] = int(_launcher.get("last_prewarm_ms"))
+	if veil != null:
+		var end := Time.get_ticks_msec() + 5000
+		while bool(veil.call(&"is_up")) and Time.get_ticks_msec() < end:
+			await process_frame
+		row["veil_down_ms"] = (Time.get_ticks_usec() - t0) / 1000
+		row["veil_after_first_ms"] = (Time.get_ticks_usec() - t_first) / 1000
 	var sw: Variant = _launcher.get("last_swap_timings")
 	if sw is Dictionary:
 		row["swap"] = (sw as Dictionary).duplicate()
@@ -269,6 +297,40 @@ func _after_load(kind: String) -> void:
 		"frames_over_100ms": over_100.size(), "over_100ms": over_100.slice(0, 16),
 		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
 	print("door_perf: AFTER ", JSON.stringify(row["after"]))
+
+
+## Third-person noon frames of the square: [name, hero x, z, look dir x, z].
+const SQUARE_VIEWS := [
+	["sq_from_flagon", -14.0, -14.0, 1.0, 0.6],
+	["sq_from_south", 0.0, 6.0, 0.0, -1.0],
+	["sq_east_waypost", 14.0, -5.0, 1.0, -0.2],
+	["sq_waypost_close", 19.5, -3.5, 1.0, -0.8],
+	["sq_from_east", 20.0, -12.0, -1.0, 0.2],
+]
+
+
+func _square_frames() -> void:
+	var lv := _valley()
+	var world: Object = lv.get("world")
+	var actor := lv.get("player_actor") as Node3D
+	var pc: Object = lv.get("player_ctrl")
+	pc.set("input_enabled", false)
+	lv.call("set_live_weather", "clear")
+	var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.get("biome_id")), -1, true) as Dictionary).duplicate(true)
+	snap["hour"] = 12
+	snap["minute"] = 0
+	for v: Array in SQUARE_VIEWS:
+		var x := float(v[1])
+		var z := float(v[2])
+		world.call("teleport_player", actor, Vector3(x, float(world.call("ground_y_at", x, z)) + 0.3, z))
+		var d := Vector2(float(v[3]), float(v[4])).normalized()
+		actor.set("face_yaw", atan2(d.x, d.y))
+		pc.set("cam_yaw", atan2(-d.x, -d.y))
+		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": actor.global_position, "volume_radius": 18.0,
+			"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+		await _seconds(2.5)
+		await _save(String(v[0]))
+		_rows.append({"step": "square frame " + String(v[0]), "draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
 
 
 func _probe_free() -> void:

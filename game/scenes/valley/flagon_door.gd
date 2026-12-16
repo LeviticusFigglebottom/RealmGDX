@@ -245,7 +245,8 @@ func enter() -> Dictionary:
 		"interior_minute": int(last_enter["minute_of_day"]),
 		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
 	}
-	launcher.call_deferred(&"enter_interior", INTERIOR_ID, opts)
+	# P1 perf: behind the launcher's loading card when it has one (never a frozen frame at the door).
+	launcher.call_deferred(&"enter_interior_veiled" if launcher.has_method(&"enter_interior_veiled") else &"enter_interior", INTERIOR_ID, opts)
 	return {"ok": true, "deferred": true, "minute_of_day": int(last_enter["minute_of_day"])}
 
 

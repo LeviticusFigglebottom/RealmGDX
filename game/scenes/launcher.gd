@@ -46,6 +46,7 @@ const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 const WorldParkingT := preload("res://scenes/world_parking.gd")
+const LoadingVeilT := preload("res://ui/loading_veil.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -129,7 +130,18 @@ var last_swap_timings: Dictionary = {}
 ## comes back as it was through the inn's door instead of being rebuilt (17-19 s). Off = the old rebuild.
 var park_valley_at_door: bool = true
 var _parked_valley: Node = null
+## The Sunken Flagon after the first visit: parked while the player is back in the valley, walked into again
+## (InnEvening.reenter_interior) instead of rebuilt (4.7-6 s).
+var _parked_inn: Node = null
 var _park_next: bool = false
+## P1 perf: the loading card (LoadingVeil) over every player-facing world swap (windowed only; headless runs and
+## direct calls of start_world_from_config / travel_to_realm / enter_interior stay synchronous and unveiled).
+var use_loading_veil: bool = true
+## P1 perf: build the Sunken Flagon behind the loading card of a New Journey / Continue (prewarm_inn).
+var prewarm_inn_on_start: bool = true
+var last_prewarm_ms: int = 0
+var _veil: CanvasLayer = null
+var _veiled_busy: bool = false
 
 
 func _ready() -> void:
@@ -617,19 +629,114 @@ func return_to_menu() -> Dictionary:
 # ------------------------------------------------------------------------------
 
 func _on_menu_start_world(session_config: Dictionary) -> void:
-	if _transitioning:
+	if _transitioning or _veiled_busy:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
-	start_world_from_config(session_config)
+	var where := String(session_config.get("settlement_name", ""))
+	_veiled(where if where != "" else "The Living Valley", "The road ends at dusk, at a village with its lamps already lit.",
+		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 
 
 func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
-	if _transitioning:
+	if _transitioning or _veiled_busy:
 		return
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
-	load_world_from_save(save_path, header)
+	var where := String(header.get("settlement_name", header.get("label", "")))
+	_veiled("The Living Valley", "", where if where != "" else "The journey goes on",
+		_start_and_prewarm.bind(load_world_from_save.bind(save_path, header)))
+
+
+## A valley start behind the card, then the Sunken Flagon built behind the same card (prewarm_inn).
+func _start_and_prewarm(job: Callable) -> void:
+	job.call()
+	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
+		if _veil != null and is_instance_valid(_veil):
+			_veil.call(&"set_progress", 0.75)
+		prewarm_inn()
+
+
+## P1 perf: builds the Sunken Flagon now and parks it (kept warm), so the first walk through the Flagon's door is
+## as quick as the later ones. Called behind the loading card after a New Journey or a Continue; the inn's config is
+## the door's (via door, the valley's minute, the journey), and reenter_interior brings it up to date at the door.
+## Returns the build time in ms (0 when nothing was built).
+func prewarm_inn() -> int:
+	if not park_valley_at_door or _parked_inn_ok() or active_scene_id != SCENE_VALLEY or active_world == null \
+			or not is_instance_valid(active_world) or not scene_exists(PATH_INN):
+		return 0
+	var t0 := Time.get_ticks_usec()
+	var v := active_world
+	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+	var s: Variant = v.get("session")
+	if s != null and (s as Object).has_method(&"settlement_name"):
+		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
+	_capture_journey_from_world(v, slot, false)
+	var cfg := {"mode": "realm_travel", "scene": SCENE_INN, "from_scene": SCENE_VALLEY, "theme_id": active_theme_id, "slot": slot,
+		"force": false, "prewarmed": true}
+	for k: String in opts:
+		cfg[k] = opts[k]
+	_apply_journey_to_travel_cfg(cfg, opts, SCENE_INN, active_theme_id)
+	var packed := ResourceLoader.load(PATH_INN) as PackedScene
+	if packed == null:
+		return 0
+	var cam := get_viewport().get_camera_3d() if get_viewport() != null else null
+	var inn := packed.instantiate()
+	_configure_world_before_tree(inn, SCENE_INN, cfg, slot)
+	_world_host.add_child(inn)
+	_attach_world_return_hook(inn)
+	WorldParkingT.park(inn)
+	_parked_inn = inn
+	if cam != null and is_instance_valid(cam):
+		cam.make_current()
+	if DisplayServer.get_name() != "headless":
+		MouseCaptureOwner.gameplay(v, true, slot)
+	last_prewarm_ms = (Time.get_ticks_usec() - t0) / 1000
+	return last_prewarm_ms
+
+
+## The loading card (created on first use, kept above every world and menu layer).
+func loading_veil() -> CanvasLayer:
+	if _veil == null or not is_instance_valid(_veil):
+		_veil = LoadingVeilT.new()
+		add_child(_veil)
+	return _veil
+
+
+## Runs `job` (a world swap that blocks) behind the loading card: the card is drawn first, so the player never sees
+## a frozen game frame, and it swallows input until the new place has drawn a few frames.
+func _veiled(title: String, line: String, place: String, job: Callable) -> void:
+	if not use_loading_veil or DisplayServer.get_name() == "headless" or not is_inside_tree():
+		job.call()
+		return
+	if _veiled_busy:
+		return
+	_veiled_busy = true
+	var v := loading_veil()
+	move_child(v, get_child_count() - 1)
+	v.call(&"raise", title, line, place)
+	await v.call(&"drawn")
+	job.call()
+	_veiled_busy = false
+	await v.call(&"lower")
+
+
+## FlagonDoor's hand-off (deferred): through the door behind the card.
+func enter_interior_veiled(interior_id: String, opts: Dictionary = {}) -> void:
+	if _veiled_busy or _transitioning:
+		return
+	_veiled("The Sunken Flagon", "Warmth, noise and woodsmoke close round you as the door swings shut.",
+		String(opts.get("local_place", "")), enter_interior.bind(interior_id, opts))
+
+
+## The inn's door back out (deferred): into the valley behind the card.
+func leave_interior_veiled(opts: Dictionary = {}) -> void:
+	if _veiled_busy or _transitioning or active_interior.is_empty():
+		return
+	var place := String(active_journey.get("settlement_name", ""))
+	_veiled(place if place != "" else "The Living Valley", "The night air is cold after the warmth of the Flagon.", "",
+		leave_interior.bind(opts))
 
 
 func _on_menu_theme_selected(theme_id: String, _pack: Dictionary) -> void:
@@ -749,6 +856,8 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	if bool(cfg.get("_unpark_valley", false)) and target_scene == SCENE_VALLEY and _parked_valley_ok():
 		return _start_parked_valley(cfg, route, target_path)
+	if bool(cfg.get("_unpark_inn", false)) and target_scene == SCENE_INN and _parked_inn_ok() and _park_next:
+		return _start_parked_inn(cfg, route, target_path)
 
 	var _sw_t0 := Time.get_ticks_usec()
 	var packed: PackedScene = ResourceLoader.load(target_path)
@@ -898,6 +1007,8 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 	_park_next = parking
 	if unparking:
 		next_cfg["_unpark_valley"] = true
+	if parking and _parked_inn_ok():
+		next_cfg["_unpark_inn"] = true
 	var start_res := start_world_from_config(next_cfg)
 	_park_next = false
 	last_swap_timings["capture_journey_ms"] = capture_ms
@@ -1155,7 +1266,14 @@ func _on_realm_travel_requested(req_slot: int, target_scene: String, opts: Dicti
 	var merged := opts.duplicate(true)
 	if not merged.has("slot"):
 		merged["slot"] = req_slot
-	travel_to_realm(target_scene, merged)
+	var norm := normalize_scene_id(target_scene)
+	var title := target_scene.capitalize()
+	var line := ""
+	for rc: Dictionary in RealmTravelSignpostT.REALM_CATALOG:
+		if String(rc.get("id", "")) == norm:
+			title = String(rc.get("title", title))
+			line = String(rc.get("atmosphere", ""))
+	_veiled(title, line, "By the carriage road", travel_to_realm.bind(target_scene, merged))
 
 
 func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot: int, cfg: Dictionary) -> void:
@@ -1472,6 +1590,7 @@ func _teardown_active_world(keep_parked: bool = false) -> void:
 	_teardown_realm_travel_waypost()
 	if not keep_parked and not _park_next:
 		_drop_parked_valley()
+		_drop_parked_inn()
 	if active_world == null:
 		return
 	var w: Node = active_world
@@ -1483,7 +1602,70 @@ func _teardown_active_world(keep_parked: bool = false) -> void:
 		WorldParkingT.park(w)
 		_parked_valley = w
 		return
+	if keep_parked and park_valley_at_door and w.has_method(&"reenter_interior") and bool(w.call(&"is_interior")):
+		_drop_parked_inn()
+		WorldParkingT.park(w)
+		_parked_inn = w
+		return
 	_dispose_world(w)
+
+
+func _parked_inn_ok() -> bool:
+	return _parked_inn != null and is_instance_valid(_parked_inn) and _parked_inn.is_inside_tree() \
+			and WorldParkingT.is_parked(_parked_inn)
+
+
+func _drop_parked_inn() -> void:
+	var w := _parked_inn
+	_parked_inn = null
+	if w != null and is_instance_valid(w):
+		_dispose_world(w)
+
+
+## P1 perf: in through the Flagon's door to the inn kept from the last visit. The valley is parked as for a fresh
+## inn; the inn is unparked and walked into again (the valley's minute, the threshold).
+func _start_parked_inn(cfg: Dictionary, route: Dictionary, target_path: String) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	_transitioning = true
+	_teardown_active_world()
+	var t1 := Time.get_ticks_usec()
+	_set_menu_active(false)
+	if get_tree() != null:
+		get_tree().paused = false
+	BarkLabel.set_all_visible(true)
+	var eff_slot := int(cfg.get("slot", slot))
+	if not InputBinder.is_valid_slot(eff_slot):
+		eff_slot = slot
+	slot = eff_slot
+	input_binder.sync_from_client_prefs(slot, prefs_store)
+	input_binder.apply_slot_to_input_map(slot)
+	var w := _parked_inn
+	_parked_inn = null
+	var unpark_ms := WorldParkingT.unpark(w)
+	cfg.erase("_unpark_inn")
+	if _has_property(w, "session_config"):
+		w.set("session_config", cfg.duplicate(true))
+	var t2 := Time.get_ticks_usec()
+	var re: Dictionary = w.call(&"reenter_interior", cfg)
+	var t3 := Time.get_ticks_usec()
+	active_world = w
+	active_scene_id = SCENE_INN
+	cfg["resolved_scene"] = SCENE_INN
+	cfg["resolved_path"] = target_path
+	cfg["fallback"] = bool(route.get("fallback", false))
+	cfg["unparked"] = true
+	active_session_config = cfg
+	_mount_realm_travel_for_world(w, SCENE_INN, eff_slot, cfg)
+	if DisplayServer.get_name() != "headless":
+		MouseCaptureOwner.gameplay(w, true, eff_slot)
+	_last_world_start_frame = Engine.get_process_frames()
+	_transitioning = false
+	var t4 := Time.get_ticks_usec()
+	last_swap_timings = {"scene": SCENE_INN, "unparked": true, "teardown_ms": (t1 - t0) / 1000, "unpark_ms": unpark_ms,
+		"reenter_ms": (t3 - t2) / 1000, "mount_travel_ms": (t4 - t3) / 1000, "total_ms": (t4 - t0) / 1000, "frame": Engine.get_process_frames()}
+	world_started.emit(SCENE_INN, w, active_session_config)
+	return {"ok": bool(re.get("ok", false)), "scene": SCENE_INN, "path": target_path, "fallback": bool(route.get("fallback", false)),
+		"world": w, "route": route, "unparked": true}
 
 
 ## A parked valley that can come back (see park_valley_at_door).
@@ -1545,6 +1727,7 @@ func _start_parked_valley(cfg: Dictionary, route: Dictionary, target_path: Strin
 
 
 func _dispose_world(w: Node) -> void:
+	WorldParkingT.discard(w)
 
 	var mview_v: Variant = w.get("mview")
 	if mview_v != null and is_instance_valid(mview_v):

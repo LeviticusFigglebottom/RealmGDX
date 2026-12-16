@@ -107,3 +107,19 @@ static func unpark(w: Node) -> int:
 		if is_instance_valid(l):
 			l.make_current()
 	return (Time.get_ticks_usec() - t0) / 1000
+
+
+## A parked world about to be freed: its detached WorldEnvironment nodes go back under their parents so they are
+## freed with it (no orphan nodes). Nothing else is restored.
+static func discard(w: Node) -> void:
+	if not is_parked(w):
+		return
+	var st: Dictionary = w.get_meta(STATE_META)
+	w.remove_meta(STATE_META)
+	for e: Array in st["envs"]:
+		if not is_instance_valid(e[0]):
+			continue
+		if is_instance_valid(e[1]) and not (e[1] as Node).is_queued_for_deletion():
+			(e[1] as Node).add_child(e[0])
+		else:
+			(e[0] as Node).free()
