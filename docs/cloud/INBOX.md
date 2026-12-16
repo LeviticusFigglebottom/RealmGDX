@@ -96,3 +96,6 @@ The owner playtested the Windows build: "pretty incredible ... seemed really sol
 1. `prod-quest` on `claude/cloud-prod-quest`: the orientation questline (plan section "Cloud A"). Discipline flavour comes from the creator schema `docs/slice/creator/SCHEMA.md` on `claude/prod-creator` (lands within the hour; stub until then).
 2. `prod-mount` on `claude/cloud-prod-mount`: voxel horse, riding, stamina, camera, stabling and calling, saved with the journey, a Belorgard stable with a stablemaster. Logic and data headless with tests; list owed frames.
 Finish and hand in what is running (WS3, ws5c, ws7b, ws9b, polish-r4, docs-sync); then put freed capacity on these two, and on quest/dialogue writing for the orientation line.
+
+## 2026-12-16 08:30 UTC
+Merged `claude/cloud-ws5c` (82624e0) -> integration `b736beb`. Granary fire glow: fade it to embers by the next dawn and out after the second, as data. The 1 coin = 1 copper rule is fine for this release.

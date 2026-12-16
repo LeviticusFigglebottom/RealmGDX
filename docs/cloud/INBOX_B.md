@@ -24,3 +24,6 @@ The owner freed the PC for a playtest. Windows release built from integration `f
 Read `docs/cloud/PRODUCTION_PLAN.md` (this branch). Keep b-integ, b-load (the PC lane `claude/prod-perf` now does the windowed side and reads your branch; push often), b-review, b-pad, and finish b-ws6b. **Start two new lanes:**
 1. `b-classes` on `claude/cloud-b-classes`: the creator data and effects layer to the schema in `docs/slice/creator/SCHEMA.md` on `claude/prod-creator` (lands within the hour): lifepath and discipline data, effects on attributes/skills/kit/coin/Opening ties, the appearance save chunk, headless tests that a choice set yields the right journey.
 2. `b-combat-sys` on `claude/cloud-b-combat-sys`: the combat systems logic under the PC lane `claude/prod-combat-feel` (parry windows, stagger/poise, stamina costs and rhythm, combo chains as data, enemy telegraph timings, AI reactions to block/dodge, deterministic tests). Push early and often so the PC lanes can build on it; check `docs/prod/combat-feel/README.md` and `docs/prod/combat-anim/README.md` on their branches for hooks.
+
+## 2026-12-16 08:30 UTC
+Integration `b736beb` (+ws5c). b-review: take the 16 "Lambda capture ... was freed" errors on a live Companions page refresh (also on the base).
