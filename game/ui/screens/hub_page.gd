@@ -233,6 +233,9 @@ static func list_row(btn: Button, th: Theme, text_scale: float, selected: bool) 
 ## flourish rule, and the line itself centred under it (the rule is drawn once per pane). `lbl` is the page's own label, already worded and
 ## named; it is kept as it is apart from its alignment, so a page (or a test) still finds it by name.
 ## One empty pane then looks like every other, and none looks like a page that failed to load.
+## A pane may carry the page's art and a line of guidance (set_empty_art on the pane's box): the first empty
+## state in that pane then shows the art over its rule and the guidance under its line, so a page that is
+## empty in a new journey is a designed page that says how it fills, not two blank panes.
 static func empty_state(lbl: Label) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.name = "EmptyState"
@@ -261,6 +264,22 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 	if lbl.custom_minimum_size.x < 80.0:
 		lbl.custom_minimum_size.x = 80.0
 	box.add_child(lbl)
+	var art_row := HBoxContainer.new()
+	art_row.name = "PageArt"
+	art_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	art_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_row.visible = false
+	box.add_child(art_row)
+	box.move_child(art_row, 1)
+	var guide := Label.new()
+	guide.name = "Guidance"
+	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guide.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guide.custom_minimum_size.x = 80.0
+	guide.theme_type_variation = lbl.theme_type_variation
+	guide.visible = false
+	box.add_child(guide)
 	# The rule takes the metal that reads on the ground it lies on: gilt under pale ink, iron under dark.
 	box.set_meta(&"hub_empty_state", true)
 	var settle := func() -> void:
@@ -278,6 +297,27 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 					break
 		air.visible = first
 		rule.visible = first
+		var art_name := String(holder.get_meta(&"hub_empty_art", "")) if holder != null else ""
+		var with_art := first and art_name != ""
+		art_row.visible = with_art
+		guide.visible = with_art and String(holder.get_meta(&"hub_empty_guide", "")) != ""
+		if with_art:
+			air.custom_minimum_size.y = 56.0
+			if art_row.get_child_count() == 0:
+				var mirror := bool(holder.get_meta(&"hub_empty_art_mirror", false))
+				for k in (2 if mirror else 1):
+					var pic := TextureRect.new()
+					pic.texture = Art.tex(art_name)
+					pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+					var ts: Vector2 = pic.texture.get_size() if pic.texture != null else Vector2(96, 96)
+					var tall := float(holder.get_meta(&"hub_empty_art_px", 96.0))
+					pic.custom_minimum_size = Vector2(ts.x * tall / maxf(ts.y, 1.0), tall)
+					pic.flip_h = mirror and k == 0
+					pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					art_row.add_child(pic)
+			guide.text = String(holder.get_meta(&"hub_empty_guide", ""))
+			guide.add_theme_font_size_override(&"font_size", maxi(lbl.get_theme_font_size(&"font_size") - 2, 14))
 		var ink: Color = lbl.get_theme_color(&"font_color")
 		var art := "hud_iron/flourish_gilt" if ink.get_luminance() > 0.5 else "hud_iron/flourish"
 		left.texture = Art.tex(art)
@@ -292,6 +332,14 @@ static func empty_state(lbl: Label) -> VBoxContainer:
 ##   a written page lies on the illuminated vellum leaf;
 ##   a page of worked goods lies on the window's own iron.
 ## Whatever it is, its outer rectangle is the same: the window, its header and its tab row never move.
+## Marks a pane (the box its empty states are added to) with the page's art and a line of guidance.
+static func set_empty_art(pane: Control, art: String, guide: String, mirror := false, px := 96.0) -> void:
+	pane.set_meta(&"hub_empty_art", art)
+	pane.set_meta(&"hub_empty_guide", guide)
+	pane.set_meta(&"hub_empty_art_mirror", mirror)
+	pane.set_meta(&"hub_empty_art_px", px)
+
+
 static func page_ground(material: String, use_culture: bool, page_theme: Theme) -> StyleBox:
 	if use_culture and page_theme != null and page_theme.has_stylebox("panel", "PanelContainer"):
 		return page_theme.get_stylebox("panel", "PanelContainer")

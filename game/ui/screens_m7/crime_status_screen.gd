@@ -45,9 +45,10 @@ const STRINGS := {
 	"ui.crime.btn_resolve": "RESOLVE TRIAL",
 	"ui.crime.empty_session": "No court has your name on its rolls.",
 	"ui.crime.clean_writ": "✓ Clean writ — no active bounties in any jurisdiction.",
-	"ui.crime.no_trial": "● No pending summons or active court trial.",
+	"ui.crime.no_trial": "No court has summoned you; no trial waits on your name.",
 	"ui.crime.no_disguise": "◇ Undisguised — walking under your own face.",
 	"ui.crime.no_fences": "No underworld fence contacts recorded.",
+	"ui.crime.empty_guide": "Break the law where you are seen and the courts will write it here: bounties, summons and the docket of your trial.",
 }
 
 var player_slot: int = 0
@@ -784,6 +785,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Page.set_empty_art(_right_box, "menu_gilt/wax_seal", tr_key("ui.crime.empty_guide"), false, 88.0)
 	_right_box.add_theme_constant_override("separation", 2)
 	_right_scroll.add_child(_right_box)
 
@@ -847,7 +849,7 @@ func _render_current_view() -> void:
 	if _session == null or not _session.is_slot_active(player_slot):
 		_left_sec_lbl.text = tr_key("ui.crime.sec_left")
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.empty_session"), "SubtitleLabel")))
-		_right_box.add_child(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel")))
 		return
 
 	match _active_tab:
@@ -935,7 +937,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(r_hdr)
 
 	if _cached_active_trial.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel", -2))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel", -2)))
 	else:
 		var j: Dictionary = _cached_active_trial.get("judge", {})
 		var sc: Dictionary = _cached_active_trial.get("scores", {})
@@ -1092,8 +1094,8 @@ func _render_underworld_tab() -> void:
 func _render_docket_tab() -> void:
 	_left_sec_lbl.text = "COURT TRIAL DOCKET & WITNESSES"
 	if _cached_active_trial.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label("Past Trials Settled: %d" % _cached_trial_history.size(), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label("Past trials settled: %d" % _cached_trial_history.size(), "SubtitleLabel")))
 		return
 	var j: Dictionary = _cached_active_trial.get("judge", {})
 	_left_list.add_child(_make_small_label(

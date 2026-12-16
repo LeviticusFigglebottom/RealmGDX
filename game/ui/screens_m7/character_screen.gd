@@ -57,6 +57,7 @@ const STRINGS := {
 	"ui.char.empty_skills": "Unproven hand — fight live foes to build weapon mastery and unlock perks.",
 	"ui.char.empty_factions": "No guild, court or company counts you among its own yet.",
 	"ui.char.empty_honours": "No personal honours yet — earn weapon mastery, faction rank, or deeds of note.",
+	"ui.char.empty_guide": "Fight live foes, drill in the yard and keep faith with a guild or court: every mark you earn is entered here.",
 }
 
 var player_slot: int = 0
@@ -732,6 +733,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Page.set_empty_art(_right_box, "hud_iron/crest", tr_key("ui.char.empty_guide"), false, 104.0)
 	_right_box.add_theme_constant_override("separation", 2)
 	_right_scroll.add_child(_right_box)
 
