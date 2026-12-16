@@ -1987,9 +1987,8 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 			"seed": 4242,
 			"jump_in_year": 50,
 			"enable_autosave": false,
-			# The waystone kiosks are a switch since the live-play fix (77ace92 hid the kiosk poles and their
-			# interact); G29 exercises them under that switch, as the wave 7-9 station tests do.
-			"show_legacy_kiosk_props": true,
+			# The default game (no legacy kiosk switch): the waystones stand on grounded standing stones (Q5,
+			# ValleyWaystoneStones), and G29 uses them there.
 			"overrides": {
 				"world.rainfall": 99.0,
 				"bogus_grand_audit_knob": 77,
@@ -2103,6 +2102,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 			for ws: Dictionary in ws_list:
 				if not bool(ws.get("grounded", false)) or not (ws.get("world_pos") is Vector3) or not (ws["world_pos"] as Vector3).is_finite():
 					ws_all_grounded = false
+				# Each on its standing stone in the default game (no kiosk pole), the stone on the terrain.
+				if not bool(ws.get("on_stone", false)) or valley.show_legacy_kiosk_props:
+					ws_all_grounded = false
+				elif absf((ws["world_pos"] as Vector3).y - valley.world.ground_y_at((ws["world_pos"] as Vector3).x, (ws["world_pos"] as Vector3).z)) > 0.1:
+					ws_all_grounded = false
 			var waystone_specs: Array[Array] = [
 				["grand_guild_post", WorldCodexModel.CHAPTER_CRAFTWORKS, ""],
 				["civic_cathedral_board", WorldCodexModel.CHAPTER_LIVELIHOODS, ""],
@@ -2146,7 +2150,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 		var g29_ok := ws_count == 5 and ws_all_grounded and ws_interact_ok and ws_s1_clean
 		_gate("G29", "Pillar 5", g29_ok,
-			"Wave 5 ValleyPillarHub: 5 grounded Waystones in LivingValley dispatch canonical `interact` -> NoticeFeed + Codex",
+			"Wave 5 ValleyPillarHub: 5 Waystones on grounded standing stones in the default LivingValley dispatch canonical `interact` -> NoticeFeed + Codex",
 			"waystones=%d grounded=%s interact=%s s1_clean=%s" % [ws_count, str(ws_all_grounded), str(ws_interact_ok), str(ws_s1_clean)])
 		_metrics["wave5_waystones"] = ws_count
 		_digest_records["g29_wave5_waystones"] = {"count": ws_count, "receipts": ws_receipts}
