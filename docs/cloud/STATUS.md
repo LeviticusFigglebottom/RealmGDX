@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 16:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 16:40 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -31,7 +31,7 @@ Updated 2026-12-16 16:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **merged** into integration `d654cf3` | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
 | PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
-| ws7b (was inn-purse) | `claude/cloud-ws7b` | 9c40f32 | running: Flagon uses the journey purse/ledger; inn deeds reach Belorgard's people on leaving; background starting coin/kit | pending | tbd |
+| ws7b (was inn-purse) | `claude/cloud-ws7b` | dd48356 | finishing: merging b736beb to reconcile background coin with ws5c's adopt_purse | test_inn_purse 9/9; flagon_door 12/12, journey_continuity 18/18 alone (isolated user://); ws7_economy 54/54; first_ten_minutes 9/9; core 69/72 (shared user:// + OOM; pass alone); data_tools 51/55 (integration seams + FORK_DRIFT) | inn purse on entry; a purchase; the valley purse after leaving; the inn's "silver" labels |
 | ws5c | `claude/cloud-ws5c` | 82624e0 | **merged** into integration `b736beb` | test_ws5c_one_purse 22/22, test_ws5c_granary_lights 16/16; core 68/68 Godot + 5/5 Python (OOM reruns alone); ws5b/m4/ws7 suites green; data_tools 52/55 (3 integration-seam failures, not this lane: see Log); overhaul_checks exit 0 | arrest card fine affordable / unaffordable; granary at night before / after arson / next night / scorched |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
@@ -756,3 +756,20 @@ capacity goes to these two lanes and to the orientation writing.
   - If `voxel_props.json` conflicts, regenerate it with `python -I -B tools/ai_props/ai_props.py export`.
   - `RELEASE_BUILD.md` rule 8 can now list the waystones as re-hosted (for the docs re-sync).
 - **For the PC's prod-combat-anim:** on one-handed swings, `blade_overhead_wind`'s empty guard hand crosses the face.
+
+### 2026-12-16 16:40 UTC: ws7b nearly done; a test-isolation finding
+- **ws7b:**
+  - One journey purse through the Flagon door: `InnJourneyPurse` on entry, `JourneyPurse.apply_return` on leaving.
+    All six valley readings equal the inn's, and saving inside the inn works.
+  - The background's coin and kit apply at journey start (1 crown = 10 cp; `kit.<name>` stacks).
+  - Inn deeds reach Belorgard (`InnDeedsBridge`): a theft in the Flagon becomes a named-source rumour and a warrant
+    the next day.
+  - `test_inn_purse` 9/9.
+  - Its base predates ws5c, so I sent it back to merge `b736beb` and reconcile the background coin with ws5c's
+    `adopt_purse`. Log entry when done.
+  - **Known limit:** leaving a door-entered inn by F7 doesn't hand the purse back.
+  - **UI:** the inn's hearth and peddler cards say "silver" for coppers.
+- **Finding:** the Godot `user://` folder is shared by every checkout on a machine. Concurrent runs of
+  `test_flagon_door`, `test_journey_continuity` and `test_release_flow_probe` collide (FD07 saw another lane's
+  purse). Every cloud-A lane now sets `XDG_DATA_HOME` per worktree. tm09 is checking whether the TM09 hash mismatch is
+  this, rather than timing. **For cloud B and the PC:** concurrent runs on one machine need per-run user data too.
