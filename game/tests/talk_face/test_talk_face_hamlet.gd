@@ -37,10 +37,15 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## `s` seconds of game time: the residents tick on physics frames, so count those (a loaded machine runs fewer of them
+## per wall-clock second).
 func _seconds(s: float) -> void:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
+	for _i in _ticks(s):
 		await physics_frame
+
+
+static func _ticks(s: float) -> int:
+	return int(ceil(s * float(Engine.physics_ticks_per_second)))
 
 
 static func _flat_speed(n: HamletNpcActor) -> float:
@@ -130,8 +135,7 @@ func _run() -> void:
 	var yaw_prev := n.rotation.y
 	var first_step := -1.0
 	var max_step := 0.0
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(FACE_S * 1000.0):
+	for _i in _ticks(FACE_S):
 		await physics_frame
 		var step := absf(angle_difference(yaw_prev, n.rotation.y))
 		if first_step < 0.0:
@@ -148,8 +152,7 @@ func _run() -> void:
 	var held_at := n.global_position
 	var max_off := 0.0
 	var max_err := 0.0
-	var t1 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t1 < int(HOLD_S * 1000.0):
+	for _i in _ticks(HOLD_S):
 		await physics_frame
 		max_off = maxf(max_off, Vector2(n.global_position.x - held_at.x, n.global_position.z - held_at.z).length())
 		max_err = maxf(max_err, _face_err_deg(n, pa.global_position))
