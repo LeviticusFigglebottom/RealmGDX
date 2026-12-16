@@ -4,6 +4,9 @@ extends SceneTree
 ## 1. every inn seat of data/ai/belorgard_places.json is over a bench board (0.35 to 0.65 m above the taproom floor)
 ##    and every inn anchor has standing room for the hero's capsule (0.28 m by 1.625 m);
 ## 2. the hero walks in: standing room at the threshold, in the doorway, inside, and along the aisle to the bar;
+## 2b. the door contract for the interior transition (ValleyLandscapeBuilder.tavern_entry, at_tavern_door,
+##    in_tavern): door on the hall's own door hook, stand points outside and inside with room for the hero, a clear
+##    straight walk between them, out_dir and yaw_out pointing out of the door;
 ## 3. the stair: standing room up its ramp, and the loft floor holds a standing hero under the roof;
 ## 4. the hearth, the bar and the lanterns are lights the hall carries.
 
@@ -95,6 +98,48 @@ func _run() -> void:
 		var p: Vector2 = at.call(wp.x, wp.y)
 		var gy2 := _ray_y(vw, p.x, p.y, floor_y + 1.8)
 		_ok(_fits(vw, p.x, gy2, p.y), "walk-in point local (%.1f, %.1f): floor %.2f, the hero stands" % [wp.x, wp.y, gy2])
+	# 2b. the door contract WS2 enters the Sunken Flagon by (ValleyLandscapeBuilder.tavern_entry)
+	var te: Dictionary = vw.landscape.tavern_entry
+	_ok(not te.is_empty() and String(te.get("interior", "")) == "sunken_flagon" and String(te.get("site_id", "")) == "tavern",
+		"tavern_entry names the interior (%s) and the site (%s)" % [String(te.get("interior", "")), String(te.get("site_id", ""))])
+	if not te.is_empty():
+		var door: Vector3 = te["door"]
+		var out_p: Vector3 = te["outside"]
+		var in_p: Vector3 = te["inside"]
+		var od: Vector3 = te["out_dir"]
+		_ok(absf(float(te["floor_y"]) - floor_y) < 0.01 and absf(door.y - floor_y) < 0.01, "door and floor at the taproom floor (%.3f)" % float(te["floor_y"]))
+		var hook_door := Vector2.INF
+		for hk: Dictionary in (_hall(int(site["seed"]))["hooks"] as Array):
+			if String(hk.get("kind", "")) == "tavern_door":
+				var hp: Vector3 = hk["pos"]
+				hook_door = c + Vector2(hp.x, hp.z)
+		_ok(Vector2(door.x, door.z).distance_to(hook_door) < 0.3, "door %s matches the hall's own door hook %s" % [str(door), str(hook_door)])
+		var rec_door := Vector3.INF
+		for d: Dictionary in vw.landscape.doors:
+			if String(d["name"]) == String(te["name"]):
+				rec_door = d["pos"]
+		_ok(Vector2(rec_door.x, rec_door.z).distance_to(Vector2(door.x, door.z)) < 0.5, "the doors list's %s is the same doorway" % String(te["name"]))
+		_ok(od.is_normalized() and absf(od.y) < 1e-6 and Vector2(out_p.x - door.x, out_p.z - door.z).dot(Vector2(od.x, od.z)) > 1.0,
+			"out_dir %s points out to the forecourt" % str(od))
+		var fwd := Basis(Vector3.UP, float(te["yaw_out"])) * Vector3.FORWARD
+		_ok(fwd.distance_to(od) < 1e-4, "yaw_out turns a node's forward out of the door")
+		var gy_out := _ray_y(vw, out_p.x, out_p.z, out_p.y + 1.5)
+		_ok(absf(gy_out - out_p.y) < 0.2 and _fits(vw, out_p.x, gy_out, out_p.z), "outside point on the forecourt (%.2f, ground %.2f), the hero stands" % [out_p.y, gy_out])
+		_ok(_fits(vw, in_p.x, in_p.y, in_p.z), "inside point on the taproom floor, the hero stands")
+		# The straight line from outside to inside is open all the way (the doorway is not blocked by its leaf).
+		var clear_line := true
+		for k4 in 9:
+			var q := out_p.lerp(in_p, float(k4) / 8.0)
+			var gq := _ray_y(vw, q.x, q.z, maxf(out_p.y, in_p.y) + 1.5)
+			if not _fits(vw, q.x, gq, q.z):
+				clear_line = false
+		_ok(clear_line, "a hero walks straight from outside to inside through the doorway")
+		_ok(vw.landscape.at_tavern_door(door) and vw.landscape.at_tavern_door(in_p) and vw.landscape.at_tavern_door(out_p),
+			"at_tavern_door: true on the threshold and both stand points")
+		_ok(not vw.landscape.at_tavern_door(out_p + od * 2.5) and not vw.landscape.at_tavern_door(door + Vector3(od.z, 0.0, -od.x) * 2.0),
+			"at_tavern_door: false 2.5 m out on the forecourt and 2 m along the wall")
+		_ok(vw.landscape.in_tavern(in_p) and vw.landscape.in_tavern(Vector3(c.x, floor_y, c.y)) and not vw.landscape.in_tavern(out_p),
+			"in_tavern: the taproom is in, the forecourt is out")
 	# 3. the stair and the loft
 	for k2 in 6:
 		var lz := 3.0 - float(k2) * 1.0
@@ -108,14 +153,20 @@ func _run() -> void:
 	_ok(absf(gy4 - floor_y - 3.69) < 0.1, "loft floor %.2f m over the taproom" % (gy4 - floor_y))
 	_ok(_fits(vw, loft.x, gy4, loft.y), "a hero stands in the loft under the roof")
 	# 4. lights
-	var craft := VoxelCraftT.new()
-	var pf: Dictionary = craft.build_prop("tavern_hall", int(site["seed"]))
+	var pf: Dictionary = _hall(int(site["seed"]))
 	_ok((pf["lights"] as Array).size() >= 5, "the hall carries %d lights (hearth, bar, three lanterns, loft)" % (pf["lights"] as Array).size())
 	_ok((pf["top"] as Vector3).is_finite(), "its chimney smokes from %s" % str(pf["top"]))
 	_finish(vw)
 
 
 const VoxelCraftT := preload("res://world/grammar/voxel_craft.gd")
+var _hall_pf: Dictionary = {}
+
+
+func _hall(sd: int) -> Dictionary:
+	if _hall_pf.is_empty():
+		_hall_pf = VoxelCraftT.new().build_prop("tavern_hall", sd)
+	return _hall_pf
 
 
 func _finish(vw: Node) -> void:

@@ -53,6 +53,10 @@ $godotSuites = @(
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
+    # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
+    @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
+    @{ Name = "test_tavern_interior"; Script = "res://tests/world/test_tavern_interior.gd" },
+    @{ Name = "test_landmarks_dry"; Script = "res://tests/world/test_landmarks_dry.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },

@@ -158,19 +158,15 @@ class _Buf:
 		return a
 
 
-## Mesh arrays for tile `t` (index tj * TILES + ti) in world space. Call ensure_tables() on the main thread first.
-static func build_tile(field: F, t: int) -> Array:
+## Heights (units) of tile `t` with a 1-cell apron from the neighbour tiles, (TILE + 2)^2 row-major.
+static func _padded_heights(field: F, t: int) -> PackedInt32Array:
 	const T := F.TILE
 	const W := T + 2
-	var ti := t % F.TILES
-	var tj := t / F.TILES
-	var gi0 := ti * T
-	var gj0 := tj * T
-	# Padded copies (1-cell apron from the neighbour tiles).
+	var gi0 := (t % F.TILES) * T
+	var gj0 := (t / F.TILES) * T
 	var hh := PackedInt32Array()
 	hh.resize(W * W)
 	var own_h: PackedInt32Array = field.tiles_h[t]
-	var own_m: PackedByteArray = field.tiles_m[t]
 	for j in W:
 		var row := j * W
 		if j >= 1 and j <= T:
@@ -182,6 +178,33 @@ static func build_tile(field: F, t: int) -> Array:
 		else:
 			for i in W:
 				hh[row + i] = field.cell_h(gi0 + i - 1, gj0 + j - 1)
+	return hh
+
+
+## TILE x TILE flags of tile `t`: 1 where build_tile draws the cell as a sloped road grade (no riser to a graded
+## neighbour), 0 where it is a stepped top. For tests and probes; build_tile computes the same in place.
+static func road_grade_flags(field: F, t: int) -> PackedByteArray:
+	const T := F.TILE
+	const W := T + 2
+	var sm: PackedByteArray = _road_grade(field, (t % F.TILES) * T, (t / F.TILES) * T, _padded_heights(field, t))[0]
+	var out := PackedByteArray()
+	out.resize(T * T)
+	for j in T:
+		for i in T:
+			out[j * T + i] = sm[(j + 1) * W + i + 1]
+	return out
+
+
+## Mesh arrays for tile `t` (index tj * TILES + ti) in world space. Call ensure_tables() on the main thread first.
+static func build_tile(field: F, t: int) -> Array:
+	const T := F.TILE
+	const W := T + 2
+	var ti := t % F.TILES
+	var tj := t / F.TILES
+	var gi0 := ti * T
+	var gj0 := tj * T
+	var hh := _padded_heights(field, t)
+	var own_m: PackedByteArray = field.tiles_m[t]
 	var buf := _Buf.new()
 	var x_org := float(gi0) * F.CELL - F.HALF
 	var z_org := float(gj0) * F.CELL - F.HALF

@@ -80,6 +80,21 @@ var shrines: Array[Vector3] = []
 var npc_spawns: Array[Vector3] = []
 var light_specs: Array[Dictionary] = []
 var nav_boxes: Array[Dictionary] = []      # one box per building body, for build_nav_footprints()
+## The Sunken Flagon's real doorway and taproom (filled by _register_tavern_entry; empty when the plan has no
+## walkable hall). This is World's half of the interior hand-off: WS2 reads it to enter the inn scene through the
+## door. Keys (metres, world space):
+##   site_id, name          the site plan id ("tavern") and the record name ("sunken_flagon_tavern")
+##   interior               the interior's id for the transition: "sunken_flagon" (scenes/inn/inn_evening.tscn)
+##   door                   centre of the doorway on its threshold (mid-wall, at the taproom floor)
+##   outside                where to stand a hero who leaves: on the forecourt 1.15 m out from the door
+##   inside                 a standing point just inside: on the taproom floor 1.05 m in from the door
+##   out_dir                unit vector out of the door (horizontal); yaw_out = atan2(-out_dir.x, -out_dir.z), the
+##                          rotation.y that turns a node's forward (-Z) out of the door (face it when you come out)
+##   door_width, door_height  the clear opening (1.25 m by 2.375 m)
+##   floor_y, loft_y        taproom floor and loft floor heights
+##   room_center, room_half the taproom inside its walls (centre at floor level; half extents x, height, z)
+##   rot                    the hall's quarter turn
+var tavern_entry: Dictionary = {}
 
 
 # ===================================================================== Preparation & Determinism
@@ -96,6 +111,7 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_cr
 	clearance_rects.clear()
 	clearance_circles.clear()
 	doors.clear()
+	tavern_entry = {}
 	fire_sources.clear()
 	campfires.clear()
 	shrines.clear()
@@ -534,8 +550,13 @@ static func falls_bed(z: float, x := WATERFALL_CENTER.x) -> float:
 	return -3.6
 
 
+## Integer hash of two whole numbers to [0, 1). Integer only: a sin()-based hash rounds differently between
+## C libraries, and the falls' ledges feed the field cache key and the terrain digests.
 static func _fhash(a: float, b: float) -> float:
-	return fposmod(sin(a * 12.9898 + b * 78.233) * 43758.5453, 1.0)
+	var n: int = int(a) * 374761393 + int(b) * 668265263 + 1013904223
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	return float(n & 0xFFFFFF) / 16777216.0
 
 
 ## Top (m) of the rock ribs that split the falls, or -1000 off them. Two ribs, 1.5 to 2.5 m wide with ragged
@@ -1080,6 +1101,7 @@ func _register_site_records() -> void:
 			"grounded": st.has("y") or gy - (0.75 if String(st["kind"]) == "structure" else 0.5) <= lo + 0.001,
 		})
 		if type == "tavern_hall":
+			_register_tavern_entry(st, gy)
 			# The Flagon is walked into: its walls, hearth, bar and stair are the obstacles, the door a gap.
 			for wb: Array in TAVERN_NAV:
 				var wc := pos + _SitePlanT.turn(rot, wb[0] as Vector2)
@@ -1113,6 +1135,65 @@ func _register_site_records() -> void:
 		"terrain_min_y": -3.8, "terrain_max_y": BRIDGE_END_Y,
 		"size": Vector3(BRIDGE_HALF_LEN * 2.0, 8.5, BRIDGE_HALF_W * 2.0), "grounded": true,
 	})
+
+
+## Local geometry of the walkable hall (VoxelCraft._tavern_hall; 1/16 m voxels from the site's centre, +Z out
+## of the front door): the doorway is cut through the front wall at voxel z 68..71 (its plane mid-wall at 4.44 m),
+## x -10..9 wide and 38 voxels tall over the plank floor; the ground walls' inner faces are at x +-5.75 m and
+## z +-4.25 m; the joists start 3.25 m up and the loft floor is 3.75 m up.
+const TAVERN_DOOR_Z := 4.4375
+const TAVERN_DOOR_W := 1.25
+const TAVERN_DOOR_H := 2.375
+const TAVERN_ROOM_HALF := Vector3(5.75, 3.25, 4.25)
+const TAVERN_LOFT_Y := 3.75
+const TAVERN_FLOOR_T := 1.0 / 16.0           # the plank floor stands one voxel over the pad
+
+
+## Fills `tavern_entry` from the hall's site (see the var's doc). `gy` is the ground height at its centre.
+func _register_tavern_entry(st: Dictionary, gy: float) -> void:
+	var pos: Vector2 = st["pos"]
+	var rot := int(st["rot"])
+	var od := _SitePlanT.turn(rot, Vector2(0.0, 1.0))
+	var floor_y := gy + TAVERN_FLOOR_T
+	var dw := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z))
+	var ow := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z + 1.15))
+	var iw := pos + _SitePlanT.turn(rot, Vector2(0.0, TAVERN_DOOR_Z - 1.05))
+	var half := TAVERN_ROOM_HALF
+	if (rot & 1) == 1:
+		half = Vector3(half.z, half.y, half.x)
+	var id := String(st["id"])
+	tavern_entry = {
+		"site_id": id, "name": String(SITE_NAMES.get(id, id)), "interior": "sunken_flagon",
+		"door": Vector3(dw.x, floor_y, dw.y),
+		"outside": Vector3(ow.x, ground_y_at(ow.x, ow.y), ow.y),
+		"inside": Vector3(iw.x, floor_y, iw.y),
+		"out_dir": Vector3(od.x, 0.0, od.y), "yaw_out": atan2(-od.x, -od.y),
+		"door_width": TAVERN_DOOR_W, "door_height": TAVERN_DOOR_H,
+		"floor_y": floor_y, "loft_y": gy + TAVERN_LOFT_Y,
+		"room_center": Vector3(pos.x, floor_y, pos.y), "room_half": half, "rot": rot,
+	}
+
+
+## True when `p` (a hero's feet) is inside the Flagon's taproom walls, either floor.
+func in_tavern(p: Vector3) -> bool:
+	if tavern_entry.is_empty():
+		return false
+	var c: Vector3 = tavern_entry["room_center"]
+	var h: Vector3 = tavern_entry["room_half"]
+	return absf(p.x - c.x) <= h.x and absf(p.z - c.z) <= h.z and p.y >= c.y - 0.3 and p.y <= float(tavern_entry["loft_y"]) + 3.0
+
+
+## True when `p` (a hero's feet) stands in or just before the Flagon's doorway: within `reach` m of the door's
+## plane on either side and within the opening's width. WS2's door interact and the transition trigger use it.
+func at_tavern_door(p: Vector3, reach := 1.25) -> bool:
+	if tavern_entry.is_empty():
+		return false
+	var d: Vector3 = tavern_entry["door"]
+	var od: Vector3 = tavern_entry["out_dir"]
+	var rel := Vector2(p.x - d.x, p.z - d.z)
+	var along := rel.dot(Vector2(od.x, od.z))
+	var across := absf(rel.dot(Vector2(-od.z, od.x)))
+	return absf(along) <= reach and across <= float(tavern_entry["door_width"]) * 0.5 + 0.35 and absf(p.y - d.y) < 1.0
 
 
 ## A body with one box per building, on no physics layer: the AI track's TownNav reads its boxes to route people

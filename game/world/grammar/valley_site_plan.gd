@@ -225,6 +225,46 @@ func _town_life() -> void:
 		_prop("garden_" + String(g[0]), "garden", gp, int(g[2]), 150 + sites.size(), 0.0)
 		var gh := Vector2(3.0, 2.5) if (int(g[2]) & 1) == 0 else Vector2(2.5, 3.0)
 		extra_pads.append([gp, 0.0, F.Mat.SOIL, NAN, gh])
+	_town_fringe()
+
+
+## The town's outer ring (round three, test_valley_ground (b)): Belorgard thinned out to meadow 35 m from the
+## crossroads, where the hamlet reference keeps going. Four more cottages on back lots facing the town, each with
+## its garden and a working corner, an orchard of hand-planted trees, and a fold, a hay rick and bee skeps where the
+## lanes run out. Two of the cottages reuse grown volumes already in the craft cache (seeds 22, 23), so the cold
+## load grows two new buildings, not four. All of it merges into the town's chunks: vertices, not draw calls.
+func _town_fringe() -> void:
+	for c: Array in [["cottage_back_nw", Vector2(-27.0, -40.0), 0, 24], ["cottage_back_ne", Vector2(33.0, -37.0), 0, 25],
+			["cottage_back_se", Vector2(37.0, 32.0), 2, 23], ["cottage_back_sw", Vector2(-30.0, 38.0), 2, 22]]:
+		_structure(String(c[0]), "cottage", c[1], int(c[2]), int(c[3]), Vector2(3.5, 3.1))
+		smoke.append(String(c[0]))
+	var rows: Array = [
+		# id, type, pos, rot, seed: the cottages' gardens and yards, then the fringe
+		["garden_back_nw", "garden", Vector2(-19.5, -38.5), 1, 160],
+		["woodpile_back_nw", "woodpile", Vector2(-33.5, -36.0), 1, 161],
+		["garden_back_ne", "garden", Vector2(40.0, -36.0), 1, 162],
+		["washing_back_ne", "washing_line", Vector2(31.0, -44.5), 0, 163],
+		["garden_back_se", "garden", Vector2(29.5, 34.0), 1, 164],
+		["woodpile_back_se", "woodpile", Vector2(43.5, 30.0), 1, 165],
+		["garden_back_sw", "garden", Vector2(-22.5, 36.5), 1, 166],
+		["coop_back_sw", "chicken_coop", Vector2(-37.5, 33.5), 1, 167],
+		["fold_nw", "shepherd_fold", Vector2(-44.0, -28.0), 0, 168],
+		["rick_se", "hay_rick_and_wain", Vector2(28.0, 44.5), 0, 169],
+		["skeps_e", "beehive_garden", Vector2(44.0, 21.5), 3, 170],
+		["woodpile_ne", "woodpile", Vector2(44.0, -28.0), 0, 171],
+		["crates_n", "crates", Vector2(-12.0, -50.0), 0, 172],
+		["garden_s", "garden", Vector2(-14.0, 46.5), 0, 173],
+	]
+	for r: Array in rows:
+		_prop(String(r[0]), String(r[1]), r[2] as Vector2, int(r[3]), int(r[4]), 0.0)
+		if String(r[1]) == "garden":
+			var gh := Vector2(3.0, 2.5) if (int(r[3]) & 1) == 0 else Vector2(2.5, 3.0)
+			extra_pads.append([(r[2] as Vector2).snapped(Vector2(0.25, 0.25)), 0.0, F.Mat.SOIL, NAN, gh])
+	# The orchard south-west of the Flagon's lane and a few trees between the back lots.
+	for t: Array in [[Vector2(-22.0, 45.0), "oak_b"], [Vector2(-28.5, 46.5), "oak_a"], [Vector2(-15.5, 53.0), "birch_a"],
+			[Vector2(-20.0, -46.5), "oak_a"], [Vector2(36.5, 39.5), "birch_a"], [Vector2(24.5, -46.0), "oak_b"],
+			[Vector2(44.5, 37.0), "oak_a"], [Vector2(-36.5, -42.5), "birch_a"]]:
+		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
 
 
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].
