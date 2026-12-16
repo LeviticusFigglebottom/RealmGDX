@@ -1514,6 +1514,7 @@ func _process(dt: float) -> void:
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -2131,9 +2132,11 @@ func hamlet_index_for(settlement_id: int) -> int:
 func action_rest_tavern() -> Dictionary:
 	if session == null:
 		return {"ok": false}
+	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
+	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")

@@ -156,6 +156,11 @@ $godotSuites = @(
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
+    # prod-quest: the orientation questline "The Road In" (docs/slice/prod-quest/README.md): the line's rules, journal,
+    # pins, rewards, flavour, skip, save byte-exact and determinism; then played through from New Journey to the barrow
+    # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
+    @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
+    @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },

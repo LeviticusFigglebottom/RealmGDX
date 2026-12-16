@@ -2069,6 +2069,7 @@ func _apply_prefs() -> void:
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)

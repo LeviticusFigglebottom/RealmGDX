@@ -25,6 +25,8 @@ signal action_recorded(slot: int, action_id: String, advanced: bool)
 signal onboarding_completed(slot: int)
 signal onboarding_dismissed(slot: int)
 signal contextual_hint_shown(slot: int, hint_id: String)
+## The card's buttons while it shows a questline step (`set_quest_beat`): the beat's `next_action` / `dismiss_action`.
+signal quest_beat_action(slot: int, action_id: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
@@ -142,6 +144,9 @@ var _connected_host: Control = null
 var _slots: Dictionary = {}
 # Suppression reasons active on this overlay instance: reason (StringName) -> true
 var _suppressions: Dictionary = {}
+# prod-quest: a questline that owns the card for a slot (slot -> beat Dictionary; {} = owned, nothing to show). While
+# a slot has an entry the five arrival beats stay off the card; contextual hints still show.
+var _quest_beats: Dictionary = {}
 
 var _ui_built: bool = false
 var _snapping_card: bool = false
@@ -294,7 +299,46 @@ func is_effectively_visible(slot: int = -1) -> bool:
 		return false
 	if String(st["active_contextual_hint"]) != "":
 		return true
+	if _quest_beats.has(sl):
+		return not (_quest_beats[sl] as Dictionary).is_empty()
 	return not bool(st["completed"])
+
+
+## prod-quest: the questline's current step on the card for `slot` (eyebrow, title, body, checklist, hint_resolved,
+## step_index, step_count, next_label/next_action, dismiss_label/dismiss_action). {} keeps the card for the line
+## with nothing on it (the player hid it, or the line has ended). The arrival beats stay off while a line owns it.
+func set_quest_beat(slot: int, beat: Dictionary) -> void:
+	if not is_valid_slot(slot):
+		return
+	_quest_beats[slot] = beat.duplicate(true)
+	if slot == player_slot:
+		_render_slot()
+
+
+func clear_quest_beat(slot: int) -> void:
+	_quest_beats.erase(slot)
+	if slot == player_slot:
+		_render_slot()
+
+
+func has_quest_beat(slot: int) -> bool:
+	return _quest_beats.has(slot) and not (_quest_beats[slot] as Dictionary).is_empty()
+
+
+func _on_next_pressed() -> void:
+	var b := get_current_beat(player_slot)
+	if bool(b.get("is_quest", false)):
+		quest_beat_action.emit(player_slot, String(b.get("next_action", "hide")))
+		return
+	advance_step(player_slot)
+
+
+func _on_dismiss_pressed() -> void:
+	var b := get_current_beat(player_slot)
+	if bool(b.get("is_quest", false)):
+		quest_beat_action.emit(player_slot, String(b.get("dismiss_action", "hide")))
+		return
+	dismiss_all(player_slot)
 
 
 # ------------------------------------------------------------------------------
@@ -443,6 +487,12 @@ func get_current_beat(slot: int) -> Dictionary:
 		hcopy["is_contextual"] = true
 		hcopy["hint_resolved"] = _resolve_key_tokens(slot, String(hcopy.get("hint", "")))
 		return hcopy
+	if _quest_beats.has(slot):
+		var qb: Dictionary = (_quest_beats[slot] as Dictionary).duplicate(true)
+		if not qb.is_empty():
+			qb["is_contextual"] = false
+			qb["is_quest"] = true
+		return qb
 	if bool(st["completed"]):
 		return {}
 	var idx: int = clampi(int(st["step_index"]), 0, ARRIVAL_BEATS.size() - 1)
@@ -772,7 +822,7 @@ func _ensure_ui() -> void:
 	_next_btn.text = "Next"
 	_next_btn.focus_mode = Control.FOCUS_NONE
 	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
-	_next_btn.pressed.connect(func() -> void: advance_step(player_slot))
+	_next_btn.pressed.connect(_on_next_pressed)
 	foot.add_child(_next_btn)
 
 	_dismiss_btn = Button.new()
@@ -780,7 +830,7 @@ func _ensure_ui() -> void:
 	_dismiss_btn.text = "Dismiss"
 	_dismiss_btn.focus_mode = Control.FOCUS_NONE
 	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
-	_dismiss_btn.pressed.connect(func() -> void: dismiss_all(player_slot))
+	_dismiss_btn.pressed.connect(_on_dismiss_pressed)
 	foot.add_child(_dismiss_btn)
 
 
@@ -917,6 +967,20 @@ func _render_slot() -> void:
 
 	var is_ctx := bool(beat.get("is_contextual", false))
 	_eyebrow_lbl.text = String(beat.get("eyebrow", "ARRIVAL"))
+	_dismiss_btn.text = "Dismiss"
+	if bool(beat.get("is_quest", false)):
+		var qi: int = int(beat.get("step_index", 0))
+		var qn: int = maxi(1, int(beat.get("step_count", 1)))
+		_progress_lbl.text = "%d of %d" % [qi + 1, qn]
+		_next_btn.text = String(beat.get("next_label", "Journal"))
+		_dismiss_btn.text = String(beat.get("dismiss_label", "Hide"))
+		_title_lbl.text = String(beat.get("title", ""))
+		var cl := String(beat.get("checklist", "")).strip_edges()
+		_body_lbl.text = String(beat.get("body", "")) + ("\n" + cl if cl != "" else "")
+		_hint_lbl.text = String(beat.get("hint_resolved", ""))
+		_layout()
+		_sync_visibility()
+		return
 	if is_ctx:
 		_progress_lbl.text = "✦ Note"
 		_next_btn.text = "Got it"
