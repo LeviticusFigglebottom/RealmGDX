@@ -8,8 +8,8 @@ extends Node
 ## Two ways, picked per call:
 ##   1. ws5b's CraftCellPatch (the town chunk, which VoxelOverworld keeps a `dress` index for): hide_site(ow, id, true,
 ##      true) leaves the building's triangles out of the chunk and the glow mesh (an index-buffer region made degenerate
-##      in place; worker threads, a short main-thread swap) with its collision kept (MatterSim draws it, the town still
-##      collides), and hide_site(ow, id, false, true) writes the original indices back.
+##      in place; no re-merge, a short main-thread swap) with its collision kept (MatterSim draws it, the town still
+##      collides), and restore_site(ow, id) writes the original indices back.
 ##   2. A building outside a kept chunk (or a stand-in overworld with no `dress`): a cut of the drawn chunk. The
 ##      triangles of the chunk (and of the valley-wide glow mesh) whose centre lies inside the building's box are left
 ##      out of a copy of the mesh, built on a worker thread; the original mesh is kept and put back on restore. The
@@ -67,7 +67,8 @@ func set_draw_owner(site_id: String, xf: Transform3D, box_local: AABB, matter: b
 	if ow != null and is_instance_valid(ow):
 		if ow.get(&"dress") is Dictionary and CraftCellPatch.site_index(ow, site_id) >= 0:
 			how = "craft_cell_patch"
-			_patches.append(CraftCellPatch.hide_site(ow, site_id, matter, true))
+			# ws5b README "For ws6b": hide keeping the building's collision; restore_site draws the prefab again.
+			_patches.append(CraftCellPatch.hide_site(ow, site_id, true, true) if matter else CraftCellPatch.restore_site(ow, site_id))
 		else:
 			how = "mesh_cut" if _cut(site_id, xf, box_local, matter) else "none"
 	backend[site_id] = how
