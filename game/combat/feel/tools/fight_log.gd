@@ -1,0 +1,668 @@
+extends SceneTree
+## P3 fight log: the real Living Valley, the real encounters and the hero's real body, driven by a scripted player
+## through a fight, with a timed log of every telegraph, blow, block, parry, stagger and riposte and what each felt
+## like (hit-stop, kick, shake, VFX class, sound layers). Headless it runs many fights per policy and writes the
+## tuning gates; with a window (frames=1, hold the render lock) it also saves frame strips of hits, parries,
+## staggers and ripostes.
+##
+##   godot --headless --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=bandits policy=all runs=6 out=<dir>
+##   godot --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=aldric policy=skilled runs=1 frames=1 out=<dir>
+##
+## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | all
+## Policies (deterministic: RealmRng on STREAM_SYS_DIAG keyed by seed, run and frame):
+##   careless  walks in, swings whenever it can, never guards or dodges.
+##   new       a first-time player: reacts to a wind-up 60% of the time after 0.30-0.60 s (often early, so mostly
+##             plain blocks; a parry when the timing happens to land), attacks when nothing is winding up at him,
+##             two or three swings then guard, rolls away from a heavy one 30% of the time.
+##   skilled   reacts 90% of the time, times the guard for the last 0.12 s (parries), rolls the heavies, strikes
+##             openings (recover, reeling) and ripostes every parry.
+## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
+
+const DT := 1.0 / 60.0
+const STRIP_FRAMES := 12          # frames per strip (3 before the event, 9 from it), every STRIP_STEP rendered frames
+const STRIP_STEP := 2
+const RES := Vector2i(1280, 720)
+
+var _enc := "bandits"
+var _policies: Array[String] = ["careless", "new", "skilled"]
+var _runs := 4
+var _seed := 7
+var _out := "user://fight_log"
+var _frames := false
+var _timeout_s := 150.0
+var _lv: Node = null
+var _log: PackedStringArray = []
+var _summary: Array[Dictionary] = []
+var _tmp_root := ""
+
+# per run
+var _t := 0.0
+var _events: Array[Dictionary] = []
+var _prev_state: Dictionary = {}
+var _windup_start: Dictionary = {}      # id -> t
+var _plan_block_at := -1.0
+var _plan_block_until := -1.0
+var _plan_dodge_at := -1.0
+var _swings_left := 0
+var _heavy_hold := -1.0
+var _rest_until := 0.0
+var _hook_seen := 0
+var _ring: Array = []                   # last few captured images (frames mode)
+var _strip_wants: Array[Dictionary] = []
+var _strips_saved: Dictionary = {}       # kind -> count
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		if kv.size() < 2:
+			continue
+		match kv[0]:
+			"enc": _enc = kv[1]
+			"policy":
+				_policies = ["careless", "new", "skilled"] if kv[1] == "all" else [kv[1]]
+			"runs": _runs = int(kv[1])
+			"seed": _seed = int(kv[1])
+			"out": _out = kv[1]
+			"frames": _frames = kv[1] == "1"
+			"timeout": _timeout_s = float(kv[1])
+	_main.call_deferred()
+
+
+func _note(s: String) -> void:
+	print("fight_log: ", s)
+	_log.append(s)
+
+
+func _settle(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _main() -> void:
+	AudioServer.set_bus_mute(0, true)
+	DirAccess.make_dir_recursive_absolute(_out)
+	_tmp_root = OS.get_user_data_dir().path_join("fight_log_tmp_%d" % Time.get_ticks_msec())
+	DirAccess.make_dir_recursive_absolute(_tmp_root)
+	var ps: PackedScene = load("res://scenes/valley/living_valley.tscn")
+	_lv = ps.instantiate()
+	_lv.set("valley_seed", 42)
+	_lv.set("autosave_root", _tmp_root.path_join("saves"))
+	_lv.set("prefs_dir", _tmp_root.path_join("prefs"))
+	_lv.set("enable_autosave", false)
+	root.add_child(_lv)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 240000 and (_lv.get("player_actor") == null or _lv.get("combat_encounters") == null or not bool(_lv.get("_ready_done"))):
+		await process_frame
+	await _settle(30)
+	_note("boot %d ms, enc=%s policies=%s runs=%d seed=%d frames=%s" % [Time.get_ticks_msec() - t0, _enc, ",".join(_policies), _runs, _seed, str(_frames)])
+	var pc: Variant = _lv.get("player_ctrl")
+	pc.set("input_enabled", false)
+	_lv.call("set_live_weather", "clear")
+	var rig: Variant = _lv.get("atmosphere_rig")
+	if rig != null:
+		rig.call("set_hour", 12.5, true)
+	if _frames:
+		load("res://polish/graphics_quality.gd").call("apply_preset", "High", _lv, root)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		DisplayServer.window_set_size(RES)
+		MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
+	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
+	_lv.call("action_select_weapon_slot", 1)
+	if _enc in ["crypt", "goblins", "spider"]:
+		_lv.call("action_toggle_dungeon")
+		await _settle(60)
+	var ce: Variant = _lv.get("combat_encounters")
+	if ce != null:
+		ce.connect("spar_completed", func(_i: Dictionary) -> void: _event("spar_yield", {}))
+	for policy: String in _policies:
+		for run in _runs:
+			var res := await _fight(policy, run)
+			_summary.append(res)
+			_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d, blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
+				policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.blocks, res.parries,
+				res.guard_breaks, res.staggers, res.enemy_swings])
+	_write()
+	quit(0)
+
+
+# ------------------------------------------------------------------------------------------------ one fight
+
+func _foes() -> Array:
+	var mf: Variant = _lv.call("_melee_foes")
+	if mf == null:
+		return []
+	var out: Array = []
+	for r: Dictionary in mf.call("get_lock_on_candidates", int(_lv.get("local_slot")), false):
+		if _in_encounter(r):
+			out.append(r)
+	return out
+
+
+func _in_encounter(r: Dictionary) -> bool:
+	var id := String(r.get("id", ""))
+	match _enc:
+		"bandits":
+			return id.begins_with("bandit_")
+		"aldric":
+			return id == "duelist_ser_aldric"
+		"crypt":
+			return String(r.get("kind", "")) == "skeleton"
+		"goblins":
+			return String(r.get("kind", "")) == "goblin_tribe"
+		"spider":
+			return String(r.get("kind", "")) == "giant_spider"
+	return false
+
+
+func _reset(run: int) -> Vector3:
+	var a: Variant = _lv.get("player_actor")
+	if a.call("is_down"):
+		a.call("get_up", 1.0)
+	_lv.set("_downed_t", -1.0)
+	_lv.set("_revive_grace_t", 0.0)
+	_lv.set("_hitstop_t", 0.0)
+	var vit: Variant = a.get("vitals")
+	vit.call("reset")
+	a.get("fsm").call("revive")
+	a.call("command", &"block", {"on": false})
+	a.call("command", &"move", {"dir": Vector3.ZERO})
+	var world: Variant = _lv.get("world")
+	var stand := Vector3.ZERO
+	if _enc == "bandits" or _enc == "aldric":
+		var ce: Variant = _lv.get("combat_encounters")
+		var by_id: Dictionary = ce.get("_targets_by_id")
+		for f: Dictionary in ce.get("_fighters"):
+			var id := String(f["id"])
+			if (_enc == "bandits" and id.begins_with("bandit_")) or (_enc == "aldric" and id == "duelist_ser_aldric"):
+				_reset_fighter(ce, f)
+		if _enc == "bandits":
+			var c: Vector3 = ce.get("_bandit_home")
+			stand = Vector3(c.x + 14.0, 0.0, c.z - 10.0)
+		else:
+			ce.call("set_duelist_present", true)
+			var al: Dictionary = by_id["duelist_ser_aldric"]
+			var ap: Vector3 = al["pos"]
+			stand = Vector3(ap.x, 0.0, ap.z + 3.2)
+		stand.y = float(world.call("ground_y_at", stand.x, stand.z)) + 0.3
+	else:
+		var best: Variant = world.get("dungeon_bestiary")
+		var group: Array = []
+		for rec: Dictionary in best.get("occupants"):
+			var mine := _in_encounter({"id": String(rec.id), "kind": String(rec.species)})
+			_reset_occupant(best, rec, mine)
+			if mine:
+				group.append(rec)
+		var c2 := Vector3.ZERO
+		for rec: Dictionary in group:
+			c2 += Vector3(rec.home)
+		c2 /= maxf(1.0, float(group.size()))
+		# Stand a few metres from the group, on a walkable cell.
+		var cell := Vector3i(roundi(c2.x), roundi(c2.y), roundi(c2.z))
+		var st := _stand_near(best, cell, 70)
+		stand = best.call("cell_to_world", Vector3(st)) + Vector3(0.0, 0.05, 0.0)
+	world.call("teleport_player", a, stand)
+	return stand
+
+
+func _reset_fighter(ce: Object, f: Dictionary) -> void:
+	f["alive"] = true
+	f["hp"] = float(f["max_hp"])
+	f["poise"] = float(f["max_poise"])
+	f["state"] = "idle"
+	f["state_t"] = 0.0
+	f["aggro"] = false
+	f["blocking"] = false
+	f["spar_active"] = false
+	f["stagger_t"] = 0.0
+	f["cooldown_t"] = 0.0
+	f["corpse_t"] = -1.0
+	f["rallied"] = false
+	f["player_blocks"] = 0
+	f["hurt_by_slot"] = -1
+	f["last_attack"] = ""
+	f["loot_dropped"] = true          # no loot piles from test fights
+	var home: Vector3 = f.get("home_pos", f["pos"])
+	f["pos"] = home
+	var actor: Variant = f.get("actor", null)
+	if actor != null and is_instance_valid(actor):
+		actor.call("stand_up", home, float(f.get("yaw", 0.0)))
+		actor.set("visible", true)
+		actor.set("collision_layer", RigActor.ACTOR_LAYER)
+	var col: Variant = f.get("collider", null)
+	if col != null and is_instance_valid(col):
+		col.set("collision_layer", 1 << 4)
+	ce.call("_release_tokens", String(f["id"]))
+
+
+func _reset_occupant(best: Object, rec: Dictionary, mine: bool) -> void:
+	var ai: MonsterAI = rec.ai
+	rec.cell = rec.home
+	ai.cell_pos = Vector3(rec.home)
+	ai.hp = ai.max_hp
+	ai.state = &"idle"
+	rec.alive = mine
+	rec.awake = false
+	rec.hold_t = 0.0 if mine else 1e9
+	rec.reel_t = 0.0
+	rec.reel_kind = ""
+	rec.poise = rec.max_poise
+	rec.corpse_t = -1.0 if mine else 0.0
+	rec.rise_at = -1.0
+	rec.risen = false
+	rec.bones_broken = false
+	rec.rise_anim_t = -1.0
+	rec.special = ""
+	rec.hurt_by_slot = -1
+	rec.events_seen = ai.events_log.size()
+
+
+static func _stand_near(best: Object, c: Vector3i, dist: int) -> Vector3i:
+	for r in range(dist, 4, -4):
+		for k in 16:
+			var ang := TAU * float(k) / 16.0
+			var p := Vector3(c) + Vector3(cos(ang), 0.0, sin(ang)) * float(r)
+			var s: Vector3i = best.call("_stand_at", p)
+			if s.x >= 0:
+				return s
+	return c
+
+
+func _rand(run: int, k: int) -> float:
+	return RealmRng.draw_f01(_seed, run, RealmRng.STREAM_SYS_DIAG, int(_t * 60.0), k)
+
+
+func _event(kind: String, d: Dictionary) -> void:
+	var e := d.duplicate()
+	e["kind"] = kind
+	e["t"] = snappedf(_t, 0.001)
+	_events.append(e)
+
+
+func _fight(policy: String, run: int) -> Dictionary:
+	_t = 0.0
+	_events.clear()
+	_prev_state.clear()
+	_windup_start.clear()
+	_plan_block_at = -1.0
+	_plan_block_until = -1.0
+	_plan_dodge_at = -1.0
+	_swings_left = 0
+	_heavy_hold = -1.0
+	_rest_until = 0.0
+	_strip_wants.clear()
+	_ring.clear()
+	var hooks: CombatFeelHooks = _lv.get("combat_feel")
+	hooks.log.clear()
+	_hook_seen = 0
+	var stand := _reset(run)
+	await _settle(20)
+	var a: Variant = _lv.get("player_actor")
+	var pc: Variant = _lv.get("player_ctrl")
+	pc.call("set_view", &"tp")
+	if _enc == "aldric":
+		var ce: Variant = _lv.get("combat_encounters")
+		var r: Dictionary = ce.call("start_sparring_duel")
+		_event("spar_start", {"ok": bool(r.get("ok", false))})
+	var hp0 := float(a.get("vitals").get("max_hp"))
+	var outcome := ""
+	var locked := false
+	while _t < _timeout_s:
+		await process_frame
+		_t += DT
+		var foes := _foes()
+		var alive: Array = []
+		for r: Dictionary in foes:
+			if bool(r.get("valid", false)):
+				alive.append(r)
+		_watch(foes, a)
+		_pull_hooks(hooks)
+		if a.call("is_down"):
+			outcome = "loss"
+			break
+		if _enc == "aldric":
+			if _events.any(func(e: Dictionary) -> bool: return String(e.kind) == "spar_yield"):
+				outcome = "win"
+				break
+		elif alive.is_empty() and not _pending_rise():
+			outcome = "win"
+			break
+		if alive.is_empty():
+			a.call("command", &"move", {"dir": Vector3.ZERO})
+			continue
+		if not locked and _t > 1.0:
+			locked = true
+			pc.call("press_lock_on")
+		_drive(policy, run, a, alive)
+		if _frames:
+			await _capture_tick()
+	if outcome == "":
+		outcome = "timeout"
+	a.call("command", &"move", {"dir": Vector3.ZERO})
+	a.call("command", &"block", {"on": false})
+	if pc.call("is_locked"):
+		pc.call("press_lock_on")
+	_pull_hooks(hooks)
+	var cnt := func(k: String, f := {}) -> int:
+		var n := 0
+		for e: Dictionary in _events:
+			if String(e.kind) != k:
+				continue
+			var ok := true
+			for fk: String in f.keys():
+				if e.get(fk) != f[fk]:
+					ok = false
+			if ok:
+				n += 1
+		return n
+	var res := {
+		"enc": _enc, "policy": policy, "run": run, "outcome": outcome, "time_s": snappedf(_t, 0.1),
+		"hero_hp": snappedf(float(a.get("vitals").get("hp")), 0.1), "hero_hp_frac": snappedf(float(a.get("vitals").get("hp")) / hp0, 0.01),
+		"hits": cnt.call("hit"), "ripostes": cnt.call("hit", {"riposte": true}), "taken": cnt.call("blow", {"result": "hit"}),
+		"blocks": cnt.call("blow", {"result": "blocked"}), "parries": cnt.call("blow", {"result": "parry"}),
+		"guard_breaks": cnt.call("blow", {"result": "guard_broken"}), "staggers": cnt.call("hit", {"staggered": true}),
+		"enemy_swings": cnt.call("windup"), "dodged": cnt.call("blow", {"result": "dodged"}),
+		"events": _events.duplicate(true),
+	}
+	return res
+
+
+func _pending_rise() -> bool:
+	if not (_enc in ["crypt", "goblins", "spider"]):
+		return false
+	var best: Variant = _lv.get("world").get("dungeon_bestiary")
+	for rec: Dictionary in best.get("occupants"):
+		if _in_encounter({"id": String(rec.id), "kind": String(rec.species)}) and not bool(rec.alive) and float(rec.rise_at) >= 0.0:
+			return true
+	return false
+
+
+## Enemy state edges -> events.
+func _watch(foes: Array, a: Object) -> void:
+	for r: Dictionary in foes:
+		var id := String(r.get("id", ""))
+		var st := String(r.get("state", ""))
+		var was := String(_prev_state.get(id, ""))
+		if st != was:
+			if st == "windup":
+				_windup_start[id] = _t
+				_event("windup", {"id": id, "heavy": bool(r.get("heavy", false)), "windup_s": snappedf(float(r.get("windup_sec", 0.0)), 0.01)})
+			elif st == "staggered":
+				_event("reel", {"id": id})
+		_prev_state[id] = st
+
+
+## The hooks' log (what each blow felt like) -> events.
+func _pull_hooks(hooks: CombatFeelHooks) -> void:
+	var lg := hooks.log
+	for i in range(_hook_seen, lg.size()):
+		var h: Dictionary = lg[i]
+		match String(h.get("ev", "")):
+			"player_hit":
+				_event("hit", {"target": h.target, "riposte": bool(h.riposte), "staggered": bool(h.staggered), "kill": bool(h.kill),
+					"heavy": bool(h.heavy), "damage": snappedf(float(h.damage), 0.1), "hp": snappedf(float(h.hp), 0.1),
+					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
+					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind})
+				if _frames:
+					var k := "riposte" if bool(h.riposte) else ("stagger" if bool(h.staggered) else ("heavy_hit" if bool(h.heavy) else "hit"))
+					_want_strip(k)
+			"enemy_blow":
+				var res := String(h.result)
+				if res == "parried":
+					res = "parry"
+				if res == "guard_break":
+					res = "guard_broken"
+				if res in ["downed", "killed"]:
+					res = "hit"
+				_event("blow", {"attacker": h.attacker, "result": res, "damage": snappedf(float(h.damage), 0.1),
+					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
+					"audio": h.audio})
+				if _frames and res == "parry":
+					_want_strip("parry")
+				elif _frames and res == "hit":
+					_want_strip("hit_taken")
+			"swing":
+				_event("swing", {"heavy": bool(h.heavy), "audio": h.audio})
+	_hook_seen = lg.size()
+	if lg.size() > 400:
+		lg.clear()
+		_hook_seen = 0
+
+
+# ------------------------------------------------------------------------------------------------ the scripted player
+
+func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
+	var hero: Vector3 = a.get("global_position")
+	# The target: the nearest; the threat: the nearest one winding up at him.
+	var tgt: Dictionary = {}
+	var td := INF
+	var threat: Dictionary = {}
+	var th_d := INF
+	for r: Dictionary in alive:
+		var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+		var d := Vector2(p.x - hero.x, p.z - hero.z).length()
+		if d < td:
+			td = d
+			tgt = r
+		if String(r.get("state", "")) == "windup" and d < 4.0 and d < th_d:
+			th_d = d
+			threat = r
+	var fsm: Object = a.get("fsm")
+	var vit: Object = a.get("vitals")
+	var tp: Vector3 = tgt.get("feet", tgt.get("pos", hero))
+	var to := Vector3(tp.x - hero.x, 0.0, tp.z - hero.z)
+	a.call("command", &"look", {"yaw": atan2(to.x, to.z)})
+
+	# React to a wind-up as it starts (once per wind-up).
+	if not threat.is_empty():
+		var tid := String(threat.id)
+		var started := float(_windup_start.get(tid, _t))
+		if is_equal_approx(started, _t - DT) or (absf(started - (_t - DT)) < 0.5 * DT):
+			_react(policy, run, threat)
+	var blocking := int(fsm.get("state")) == ActionFSM.State.BLOCK
+	# Dodge.
+	if _plan_dodge_at >= 0.0 and _t >= _plan_dodge_at:
+		_plan_dodge_at = -1.0
+		var away := -to.normalized() if to.length() > 0.01 else Vector3.BACK
+		var side := Vector3(-away.z, 0.0, away.x)
+		a.call("command", &"block", {"on": false})
+		a.call("dodge", (side + away * 0.3).normalized())
+		_event("dodge_cmd", {})
+		return
+	# Guard.
+	var want_block := _plan_block_at >= 0.0 and _t >= _plan_block_at and _t <= _plan_block_until
+	if want_block and not blocking:
+		a.call("command", &"block", {"on": true})
+		_event("guard_up", {"lead_s": snappedf(_plan_block_until - 0.25 - _t, 0.001)})
+	elif not want_block and blocking:
+		a.call("command", &"block", {"on": false})
+	if _t > _plan_block_until:
+		_plan_block_at = -1.0
+	if want_block:
+		a.call("command", &"move", {"dir": Vector3.ZERO})
+		return
+	# Heavy: release after the hold.
+	if _heavy_hold >= 0.0:
+		if _t >= _heavy_hold:
+			a.call("command", &"attack_release", {})
+			_heavy_hold = -1.0
+		return
+	# Close the distance.
+	var reach := 1.9
+	if td > reach:
+		a.call("command", &"move", {"dir": to.normalized()})
+		return
+	a.call("command", &"move", {"dir": Vector3.ZERO})
+	if td < 0.9:
+		a.call("command", &"move", {"dir": -to.normalized() * 0.5})
+	# Attack?
+	var st := String(tgt.get("state", ""))
+	var idle := int(fsm.get("state")) in [ActionFSM.State.IDLE, ActionFSM.State.RECOVER]
+	if not idle or _t < _rest_until:
+		return
+	var opening := st in ["recover", "staggered"] or (_lv.get("combat_feel") as CombatFeelHooks).riposte_window_open()
+	var stam := float(vit.get("stamina"))
+	var go := false
+	var heavy := false
+	match policy:
+		"careless":
+			go = stam > 10.0
+			heavy = _rand(run, 3) < 0.25
+		"new":
+			if threat.is_empty() and stam > 30.0:
+				if _swings_left <= 0:
+					_swings_left = 2 + int(_rand(run, 4) * 2.0)
+				go = true
+				heavy = st == "staggered" and _rand(run, 5) < 0.5
+		"skilled":
+			go = (opening or (threat.is_empty() and _rand(run, 6) < 0.04)) and stam > 25.0
+			heavy = st == "staggered" or (opening and stam > 60.0 and _rand(run, 7) < 0.3)
+	if not go:
+		return
+	a.call("command", &"attack_press", {"dir": &"auto"})
+	if heavy:
+		_heavy_hold = _t + 0.45
+	else:
+		a.call("command", &"attack_release", {})
+	if policy == "new":
+		_swings_left -= 1
+		if _swings_left <= 0:
+			_rest_until = _t + 0.6 + _rand(run, 8) * 0.6
+
+
+## A wind-up started at the hero: plan the answer by policy.
+func _react(policy: String, run: int, threat: Dictionary) -> void:
+	var w := float(threat.get("windup_sec", 0.5))
+	var heavy := bool(threat.get("heavy", false))
+	var contact := _t + w * (1.0 - float(threat.get("windup_frac", 0.0)))
+	match policy:
+		"careless":
+			return
+		"new":
+			if _rand(run, 11) > 0.6:
+				return
+			if heavy and _rand(run, 12) < 0.3:
+				_plan_dodge_at = contact - 0.2
+				return
+			_plan_block_at = _t + 0.30 + _rand(run, 13) * 0.30
+			_plan_block_until = contact + 0.35
+		"skilled":
+			if _rand(run, 21) > 0.9:
+				return
+			if heavy:
+				_plan_dodge_at = contact - 0.15
+				return
+			_plan_block_at = contact - 0.12 + (_rand(run, 22) - 0.5) * 0.06
+			_plan_block_until = contact + 0.3
+	_event("react", {"to": String(threat.id), "contact_in": snappedf(contact - _t, 0.01), "guard_at": snappedf(_plan_block_at - _t, 0.01)})
+
+
+# ------------------------------------------------------------------------------------------------ frames
+
+func _want_strip(kind: String) -> void:
+	if int(_strips_saved.get(kind, 0)) >= 2:
+		return
+	for s: Dictionary in _strip_wants:
+		if String(s.kind) == kind:
+			return
+	_strip_wants.append({"kind": kind, "imgs": _ring.duplicate(), "n": 0, "t": _t})
+
+
+var _cap_i := 0
+
+
+func _capture_tick() -> void:
+	_cap_i += 1
+	if _cap_i % STRIP_STEP != 0:
+		return
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	_ring.append(img)
+	if _ring.size() > 3:
+		_ring.remove_at(0)
+	var done: Array[Dictionary] = []
+	for s: Dictionary in _strip_wants:
+		(s.imgs as Array).append(img)
+		if (s.imgs as Array).size() >= STRIP_FRAMES:
+			done.append(s)
+	for s: Dictionary in done:
+		_strip_wants.erase(s)
+		_save_strip(s)
+
+
+func _save_strip(s: Dictionary) -> void:
+	var imgs: Array = s.imgs
+	var cols := 4
+	var tw := 480
+	var th := 270
+	var sheet := Image.create(cols * tw, ceili(float(imgs.size()) / float(cols)) * th, false, Image.FORMAT_RGB8)
+	for i in imgs.size():
+		var im: Image = (imgs[i] as Image).duplicate()
+		im.convert(Image.FORMAT_RGB8)
+		im.resize(tw, th, Image.INTERPOLATE_BILINEAR)
+		sheet.blit_rect(im, Rect2i(0, 0, tw, th), Vector2i((i % cols) * tw, (i / cols) * th))
+	var n := int(_strips_saved.get(String(s.kind), 0))
+	_strips_saved[String(s.kind)] = n + 1
+	var path := "%s/strip_%s_%s_%d.png" % [_out, _enc, String(s.kind), n]
+	sheet.save_png(path)
+	_note("strip %s at t=%.2f s -> %s (%d frames, %d ms apart)" % [String(s.kind), float(s.t), path, imgs.size(), roundi(STRIP_STEP * DT * 1000.0)])
+
+
+# ------------------------------------------------------------------------------------------------ output
+
+func _write() -> void:
+	var lines := PackedStringArray()
+	lines.append("# fight log: %s  (seed %d, %d runs per policy, real game, 60 Hz fixed step)" % [_enc, _seed, _runs])
+	for l: String in _log:
+		lines.append(l)
+	lines.append("")
+	lines.append("## per policy")
+	var by: Dictionary = {}
+	for r: Dictionary in _summary:
+		var p := String(r.policy)
+		if not by.has(p):
+			by[p] = {"n": 0, "win": 0, "time": 0.0, "hp": 0.0, "parries": 0, "ripostes": 0, "staggers": 0, "taken": 0, "guard_breaks": 0, "hits": 0, "swings": 0}
+		var b: Dictionary = by[p]
+		b.n += 1
+		b.win += 1 if String(r.outcome) == "win" else 0
+		b.time += float(r.time_s)
+		b.hp += float(r.hero_hp_frac)
+		for k: String in ["parries", "ripostes", "staggers", "taken", "guard_breaks", "hits"]:
+			b[k] = int(b[k]) + int(r[k])
+		b.swings += int(r.enemy_swings)
+	var json_rows: Array = []
+	for p: String in by.keys():
+		var b: Dictionary = by[p]
+		var n := maxf(1.0, float(b.n))
+		var row := {"enc": _enc, "policy": p, "runs": int(b.n), "win_rate": snappedf(float(b.win) / n, 0.01),
+			"mean_time_s": snappedf(float(b.time) / n, 0.1), "mean_hp_left": snappedf(float(b.hp) / n, 0.01),
+			"parries_per_fight": snappedf(float(b.parries) / n, 0.1), "ripostes_per_fight": snappedf(float(b.ripostes) / n, 0.1),
+			"staggers_per_fight": snappedf(float(b.staggers) / n, 0.1), "hits_taken_per_fight": snappedf(float(b.taken) / n, 0.1),
+			"guard_breaks_per_fight": snappedf(float(b.guard_breaks) / n, 0.1), "hits_per_fight": snappedf(float(b.hits) / n, 0.1),
+			"enemy_swings_per_fight": snappedf(float(b.swings) / n, 0.1)}
+		json_rows.append(row)
+		lines.append("SUMMARY " + JSON.stringify(row))
+	lines.append("")
+	lines.append("## timeline of the first fight of each policy (t in s; hitstop in ms; kick in degrees; shake is trauma)")
+	var shown: Dictionary = {}
+	for r: Dictionary in _summary:
+		if shown.has(r.policy):
+			continue
+		shown[r.policy] = true
+		lines.append("### %s run %d: %s in %.1f s" % [r.policy, int(r.run), r.outcome, float(r.time_s)])
+		for e: Dictionary in r.events:
+			var k := String(e.kind)
+			if k in ["guard_up", "react", "dodge_cmd", "swing"] and lines.size() > 4000:
+				continue
+			var rest := e.duplicate()
+			rest.erase("t")
+			rest.erase("kind")
+			lines.append("%7.3f  %-9s %s" % [float(e.t), k, JSON.stringify(rest)])
+	var f := FileAccess.open("%s/fight_log_%s.txt" % [_out, _enc], FileAccess.WRITE)
+	if f != null:
+		f.store_string("\n".join(lines) + "\n")
+		f.close()
+	var j := FileAccess.open("%s/fight_summary_%s.json" % [_out, _enc], FileAccess.WRITE)
+	if j != null:
+		j.store_string(JSON.stringify(json_rows, "  ") + "\n")
+		j.close()

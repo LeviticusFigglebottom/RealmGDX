@@ -30,6 +30,8 @@
     "defeat.json": "non-lethal outcomes: downed, yield, spare; victor-kind outcome tables -> Situations",
     "gore.json": "content.gore off/low/full for every combat event",
     "feedback.json": "hit-stop, knockback, sound and camera tags; the P3 visibility ledger for combat variables",
+    "impact_feel.json": "P3 combat-feel: hit-stop by weight, camera kick/shake/FOV punch, knockback, riposte and stagger, impact VFX by material, layered audio, target-bar words (CombatImpactFeel)",
+    "encounter_tuning.json": "P3 fight design: the first bandit fight, Ser Aldric's sparring and the barrow occupants tuned as data (EncounterTuning)",
     "perks.json": "32 perks (8 families x 25/50/75/100), each changes a verb",
     "loadouts.json": "who carries what: role x wealth x arms level (planner-side)",
     "profiles.json": "third-person and first-person timing profiles: profile -> family -> parameter, plus the 12 archetype multipliers (COMBAT_CONTROLS_AUDIT_SPEC section 4; not read by game code yet)"

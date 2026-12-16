@@ -296,8 +296,38 @@ func _spawn_occupants() -> void:
 			special_slot = -1,
 			web_cool_t = 0.0,
 			burn_acc = 0.0,
+			# P3 combat-feel / fight design (data/combat/encounter_tuning.json barrow.species)
+			recover_s = 0.0,             # after each blow it holds this long: the opening the player punishes
+			reel_s = 0.9,                # a parried or poise-broken occupant reels this long (a riposte opening)
+			reel_t = 0.0,
+			reel_kind = "",              # "recover" | "staggered"
+			poise = 0.0,
+			max_poise = 0.0,             # 0: never poise-broken
 		}
+		_apply_tuning(rec, ai)
 		occupants.append(rec)
+
+
+## P3: the barrow's numbers from data/combat/encounter_tuning.json (windup, recover, reel, poise, hp, damage).
+func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
+	var t := EncounterTuning.species(String(rec.species))
+	if t.is_empty():
+		return
+	if t.has("windup_s"):
+		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
+	rec.recover_s = float(t.get("recover_s", rec.recover_s))
+	rec.reel_s = float(t.get("reel_s", rec.reel_s))
+	rec.max_poise = float(t.get("poise", 0.0))
+	rec.poise = rec.max_poise
+	if t.has("hp"):
+		ai.max_hp = float(t.hp)
+		ai.hp = ai.max_hp
+	if t.has("damage"):
+		var sd: Dictionary = ai.species_data.duplicate()
+		var st: Dictionary = (sd.get("stats", {}) as Dictionary).duplicate()
+		st["damage"] = float(t.damage)
+		sd["stats"] = st
+		ai.species_data = sd
 
 
 func _build_visuals(pal: MonsterPalette) -> void:
@@ -405,6 +435,10 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 		var pos := _visual_pos(rec)
 		var h := float(_rig_height.get(rec.species, 1.2))
 		var winding := float(rec.hold_t) > 0.0
+		var reeling := float(rec.reel_t) > 0.0
+		var st := "windup" if winding else String(ai.state)
+		if reeling:
+			st = "staggered" if String(rec.reel_kind) == "staggered" else "recover"
 		out.append({
 			"id": String(rec.id),
 			"encounter_id": String(rec.id),
@@ -417,7 +451,10 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"name": String(rec.display_name),
 			"hp": ai.hp,
 			"max_hp": maxf(ai.max_hp, 1.0),
-			"state": "windup" if winding else String(ai.state),
+			"state": st,
+			"stagger_t": float(rec.reel_t) if st == "staggered" else 0.0,
+			"poise": float(rec.poise),
+			"max_poise": float(rec.max_poise),
 			"windup_frac": clampf(1.0 - float(rec.hold_t) / _cur_windup(rec), 0.0, 1.0) if winding else 0.0,
 			"windup_sec": _cur_windup(rec),
 			"heavy": false,
@@ -490,10 +527,11 @@ func apply_player_melee_hit(_origin: Vector3, forward: Vector3, moveset: Diction
 			return _break_bones(bones, "scattered", attacker_slot)
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 	var raw := float(moveset.get("base_damage", 18.0)) * float(moveset.get("dmg_mult", 1.0))
-	return _damage_occupant(best, raw, _dtype_of(moveset), attacker_slot, fwd, int(moveset.get("hit_stop_ms", 60)), "melee")
+	return _damage_occupant(best, raw, _dtype_of(moveset), attacker_slot, fwd, int(moveset.get("hit_stop_ms", 60)), "melee",
+		float(moveset.get("poise_damage", 1.0)) * 18.0)
 
 
-func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String) -> Dictionary:
+func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir: Vector3, hit_stop_ms: int, source: String, poise_dmg := 0.0) -> Dictionary:
 	var ai: MonsterAI = rec.ai
 	if not ai.actors_by_slot.has(slot):
 		ai.set_actor_slot(slot, ai.cell_pos, 100.0)
@@ -512,6 +550,16 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 	rec.hold_t = 0.0                        # a solid blow interrupts the wind-up
 	var defeated := false
 	var loot: Dictionary = {}
+	# P3: poise. A body that runs out reels (a riposte opening); a reeling body is not broken again.
+	var staggered := false
+	if float(rec.max_poise) > 0.0 and poise_dmg > 0.0 and String(rec.reel_kind) != "staggered":
+		rec.poise = float(rec.poise) - poise_dmg
+		if float(rec.poise) <= 0.0:
+			rec.poise = rec.max_poise
+			rec.reel_t = float(rec.reel_s)
+			rec.reel_kind = "staggered"
+			rec.special = ""
+			staggered = true
 	if ai.hp <= 0.0 and bool(rec.alive):
 		defeated = true
 		rec.alive = false
@@ -535,7 +583,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"max_hp": ai.max_hp,
 		"blocked": false,
 		"guard_broken": false,
-		"staggered": false,
+		"staggered": staggered,
 		"is_headshot": false,
 		"defeated": defeated,
 		"hit_stop_ms": hit_stop_ms,
@@ -632,6 +680,11 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 				rec.rise_anim_t = -1.0
 		if float(rec.hold_t) > 0.0:
 			rec.hold_t = maxf(0.0, float(rec.hold_t) - dt)
+		if float(rec.reel_t) > 0.0:
+			rec.reel_t = maxf(0.0, float(rec.reel_t) - dt)
+			if float(rec.reel_t) <= 0.0:
+				rec.reel_kind = ""
+				rec.poise = rec.max_poise
 		if float(rec.attack_t) >= 0.0:
 			rec.attack_t += dt
 			if float(rec.attack_t) > 0.35:
@@ -664,7 +717,7 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 	for rec: Dictionary in occupants:
 		if not bool(rec.alive):
 			continue
-		if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0:
+		if float(rec.hold_t) > 0.0 or float(rec.rise_anim_t) >= 0.0 or float(rec.reel_t) > 0.0:
 			continue
 		if String(rec.special) != "":
 			_resolve_special(rec, rows, out)    # its wind-up has run: the spit flies, or it drops
@@ -845,9 +898,30 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 	base["hp_lost"] = maxf(0.0, hp_before - target.hp)
 	base["damage"] = dmg
 	if result == &"parried":
-		rec.hold_t = 0.9                       # a parried monster reels
+		rec.hold_t = 0.0
+		rec.reel_t = float(rec.reel_s)          # a parried monster reels: a riposte opening
+		rec.reel_kind = "staggered"
+	elif result != &"dodged" and result != &"dead" and float(rec.recover_s) > 0.0:
+		rec.reel_t = float(rec.recover_s)       # P3: it recovers from its blow (the punish window)
+		rec.reel_kind = "recover"
 	enemy_attack_resolved.emit(base)
 	return base
+
+
+## P3 combat-feel: a knockback slide (CombatFeelHooks), kept on the walkable flood.
+func nudge_target(id: String, delta: Vector3) -> void:
+	var rec := find(id)
+	if rec.is_empty() or not bool(rec.alive):
+		return
+	var from := Vector3(rec.cell)
+	rec.cell = _move_clamped(rec, from, from + Vector3(delta.x, 0.0, delta.z) / S)
+
+
+## P3: a riposte ends the opening it punished.
+func cut_stagger(id: String, left: float) -> void:
+	var rec := find(id)
+	if not rec.is_empty() and String(rec.reel_kind) == "staggered":
+		rec.reel_t = minf(float(rec.reel_t), left)
 
 
 static func _row_for(rows: Array, slot: int) -> Dictionary:
