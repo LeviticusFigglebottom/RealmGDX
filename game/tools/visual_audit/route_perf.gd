@@ -13,6 +13,9 @@ var _do_perf := true
 var _do_route := true
 var _do_scenes := true
 var _do_breakdown := false
+var _scenes_only := false
+var _experiments := false
+var _only_scenes: Array[String] = []
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
@@ -51,6 +54,13 @@ func _initialize() -> void:
 				_pause.append(nm)
 		elif a == "scenes=0":       # skip the hamlet, inn and dungeon rows (the World track's valley-only runs)
 			_do_scenes = false
+		elif a == "experiments=1":  # scenes_only: also draw calls with shadows off and physics time by node group
+			_experiments = true
+		elif a == "scenes_only=1":  # title -> hamlet, inn, dungeon straight from the launcher; no valley (WS9 runs)
+			_scenes_only = true
+		elif a.begins_with("only="):  # scenes_only: a subset, e.g. only=hamlet,inn
+			for nm in a.substr(5).split(",", false):
+				_only_scenes.append(nm)
 	call_deferred("_run")
 
 
@@ -133,6 +143,10 @@ func _run() -> void:
 	var menu := _menu()
 	_step("Launcher shows the title screen", menu != null and menu.is_inside_tree(), "launcher.tscn mounts MainMenu" if menu != null else "no MainMenu found")
 	if menu == null:
+		_finish()
+		return
+	if _scenes_only:
+		await _other_scenes()
 		_finish()
 		return
 	if _do_perf:
@@ -225,14 +239,90 @@ func _valley_route(lv: Node) -> void:
 
 func _other_scenes() -> void:
 	for sc: Array in [["hamlet", "hamlet_demo.tscn"], ["inn", "inn_evening.tscn"], ["dungeon", "dungeon.tscn"]]:
+		if not _only_scenes.is_empty() and not (String(sc[0]) in _only_scenes):
+			continue
 		var r: Dictionary = _launcher.call("travel_to_realm", String(sc[0]), {})
 		await _seconds(10.0)
 		var w := _world_named(String(sc[1]))
 		_step("Travel -> %s scene" % sc[0], w != null, str(r).left(180))
-		if w != null and _do_route:
+		if w != null and (_do_route or _scenes_only):
+			await _set_res(Vector2i(1920, 1080))
+			await _seconds(1.0)
 			await _save("x77_scene_" + String(sc[0]))
 			if _do_perf:
-				await _perf_static("%s scene, standing where it starts" % String(sc[0]).capitalize(), 1920, 1080)
+				var label := "%s scene, standing where it starts" % String(sc[0]).capitalize()
+				await _perf_static(label, 1920, 1080)
+				if _do_breakdown:
+					var bd: Dictionary = await _BreakdownT.measure(self, w, w, 2)
+					(_perf[_perf.size() - 1] as Dictionary)["breakdown"] = bd["layers"]
+					print("route_perf: BREAKDOWN %s | %s" % [label.left(40), bd["text"]])
+					print("route_perf: CENSUS %s | %s" % [label.left(40), JSON.stringify(_BreakdownT.census(w))])
+				if _experiments:
+					await _scene_experiments(w, String(sc[0]))
+				if _scenes_only:
+					await _orbit(String(sc[0]))
+
+
+func _calls_now() -> int:
+	await _frames(4)
+	return int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+
+
+func _scene_experiments(w: Node, scene_id: String) -> void:
+	var base := await _calls_now()
+	var lights: Array = []
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		if (l as Light3D).shadow_enabled and (l as Light3D).is_visible_in_tree():
+			lights.append(l)
+	var by_kind := {}
+	for l: Light3D in lights:
+		var k := l.get_class()
+		l.shadow_enabled = false
+		var c := await _calls_now()
+		by_kind[k] = int(by_kind.get(k, 0)) + 0
+		print("route_perf: EXP %s shadow off %s %s -> %d (saves %d)" % [scene_id, k, l.get_path(), c, base - c])
+		l.shadow_enabled = true
+	for l: Light3D in lights:
+		l.shadow_enabled = false
+	var none := await _calls_now()
+	for l: Light3D in lights:
+		l.shadow_enabled = true
+	print("route_perf: EXP %s calls %d, all shadows off %d" % [scene_id, base, none])
+	var tg: Dictionary = await _BreakdownT.time_groups(self, w)
+	print("route_perf: EXP %s times %s" % [scene_id, JSON.stringify(tg)])
+	for sub: Node in w.get_children():
+		if sub.get_child_count() > 3 and sub is Node3D:
+			var tg2: Dictionary = await _BreakdownT.time_groups(self, sub, 20)
+			print("route_perf: EXP %s times under %s %s" % [scene_id, sub.name, JSON.stringify(tg2)])
+
+
+## A second row per scene: a camera at the start view turns a full circle in place over 30 s (the start view alone
+## can hide a costly side of the room).
+func _orbit(scene_id: String) -> void:
+	var start := root.get_viewport().get_camera_3d()
+	if start == null:
+		return
+	var cam := Camera3D.new()
+	cam.name = "RoutePerfOrbitCamera"
+	cam.fov = start.fov
+	cam.near = start.near
+	cam.far = start.far
+	cam.cull_mask = start.cull_mask
+	cam.environment = start.environment
+	cam.attributes = start.attributes
+	root.add_child(cam)
+	cam.global_transform = start.global_transform
+	var pos := start.global_position
+	var fwd := -start.global_basis.z
+	var yaw0 := atan2(fwd.x, fwd.z)
+	cam.make_current()
+	await _sample("%s scene, camera turns a full circle at the start" % scene_id.capitalize(), PATH_SECONDS, func(u: float, _t: float) -> void:
+		var yaw := yaw0 + u * TAU
+		cam.global_position = pos
+		cam.look_at(pos + Vector3(sin(yaw), -0.15, cos(yaw)), Vector3.UP))
+	if is_instance_valid(start):
+		start.make_current()
+	cam.queue_free()
 
 
 # ---------------------------------------------------------------- performance

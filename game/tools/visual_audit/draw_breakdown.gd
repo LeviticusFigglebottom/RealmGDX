@@ -32,9 +32,19 @@ static func _layer_of(n: Node, ow: Node) -> String:
 	return "ow_other"
 
 
+## A node's name with engine counters dropped ("@MultiMeshInstance3D@4088" -> "MultiMeshInstance3D"), so
+## auto-named siblings group together.
+static func _tidy(n: Node) -> String:
+	var nm := String(n.name)
+	if nm.begins_with("@"):
+		return n.get_class()
+	return nm
+
+
 ## Returns {total, world_only, layers: {name: [calls, nodes]}} and a one-line text. `tree`: the SceneTree,
 ## `lv`: the valley scene root, `world`: its ValleyWorld.
-static func measure(tree: SceneTree, lv: Node, world: Node) -> Dictionary:
+## `depth` > 1 groups non-overworld nodes by their first `depth` ancestors under `lv` ("x:A/B"), for the scenes.
+static func measure(tree: SceneTree, lv: Node, world: Node, depth: int = 1) -> Dictionary:
 	var ow := world.find_child("VoxelOverworld", true, false)
 	var layers := {}
 	for n: Node in tree.root.find_children("*", "GeometryInstance3D", true, false):
@@ -45,9 +55,11 @@ static func measure(tree: SceneTree, lv: Node, world: Node) -> Dictionary:
 			key = _layer_of(n, ow)
 		else:
 			var top: Node = n
+			var chain: Array[String] = [_tidy(n)]
 			while top.get_parent() != null and top.get_parent() != lv and top.get_parent() != world and top.get_parent() != tree.root:
 				top = top.get_parent()
-			key = "x:" + String(top.name)
+				chain.push_front(_tidy(top))
+			key = "x:" + "/".join(chain.slice(0, maxi(1, mini(depth, chain.size() - 1))))
 		if not layers.has(key):
 			layers[key] = []
 		(layers[key] as Array).append(n)
@@ -75,3 +87,75 @@ static func measure(tree: SceneTree, lv: Node, world: Node) -> Dictionary:
 		await tree.process_frame
 	out["text"] = "world_only=%d %s" % [int(out["world_only"]), line]
 	return out
+
+
+## What the renderer is given under `root`: visible geometry nodes, shadow casters, MultiMesh instances, lights.
+static func census(root: Node) -> Dictionary:
+	var geo := 0
+	var casters := 0
+	var mm := 0
+	var mm_inst := 0
+	var surfaces := 0
+	var omni := 0
+	var omni_shadow := 0
+	var spot_shadow := 0
+	var dir_shadow := 0
+	for n: Node in root.find_children("*", "Node3D", true, false):
+		var n3 := n as Node3D
+		if not n3.is_visible_in_tree():
+			continue
+		if n is GeometryInstance3D:
+			geo += 1
+			if (n as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				casters += 1
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+				surfaces += (n as MeshInstance3D).mesh.get_surface_count()
+			if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+				mm += 1
+				mm_inst += (n as MultiMeshInstance3D).multimesh.instance_count
+		elif n is OmniLight3D:
+			omni += 1
+			if (n as Light3D).shadow_enabled:
+				omni_shadow += 1
+		elif n is SpotLight3D and (n as Light3D).shadow_enabled:
+			spot_shadow += 1
+		elif n is DirectionalLight3D and (n as Light3D).shadow_enabled:
+			dir_shadow += 1
+	return {"geometry": geo, "shadow_casters": casters, "mesh_surfaces": surfaces, "multimesh": mm, "multimesh_instances": mm_inst,
+		"omni": omni, "omni_shadowed": omni_shadow, "spot_shadowed": spot_shadow, "directional_shadowed": dir_shadow}
+
+
+## Physics and process time (ms, mean over `frames`) with each group of nodes paused in turn. Groups are the
+## children of `root` (tidied names). Returns {base_phys, base_proc, groups: {name: [phys_saved, proc_saved]}}.
+static func time_groups(tree: SceneTree, root: Node, frames := 40) -> Dictionary:
+	var groups := {}
+	for c: Node in root.get_children():
+		var k := _tidy(c)
+		if not groups.has(k):
+			groups[k] = []
+		(groups[k] as Array).append(c)
+	var base: Array = await _mean_times(tree, frames)
+	var out := {"base_phys": base[0], "base_proc": base[1], "groups": {}}
+	for k: String in groups:
+		var keep := {}
+		for c: Node in groups[k]:
+			keep[c] = c.process_mode
+			c.process_mode = Node.PROCESS_MODE_DISABLED
+		var t: Array = await _mean_times(tree, frames)
+		for c: Node in groups[k]:
+			if is_instance_valid(c):
+				c.process_mode = keep[c]
+		(out["groups"] as Dictionary)[k] = [snappedf(base[0] - t[0], 0.01), snappedf(base[1] - t[1], 0.01)]
+	return out
+
+
+static func _mean_times(tree: SceneTree, frames: int) -> Array:
+	for _i in 5:
+		await tree.process_frame
+	var ph := 0.0
+	var pr := 0.0
+	for _i in frames:
+		await tree.process_frame
+		ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		pr += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	return [snappedf(ph / frames, 0.01), snappedf(pr / frames, 0.01)]

@@ -29,6 +29,7 @@ extends Node3D
 signal station_modal_toggled(is_open: bool, station_id: String, slot_id: int)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const PropBakerT := preload("res://world/hamlet/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const CampcraftSimT := preload("res://travel/campcraft/campcraft_hearth_sim.gd")
 const HorsemanshipSimT := preload("res://travel/horsemanship/horsemanship_stables_sim.gd")
@@ -805,6 +806,8 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 
 		if build_visuals:
 			var mesh_root := _build_station_visual(rec)
+			# WS9: the ~40 boxes of a station draw as one mesh (was ~150-210 draw calls each, with shadows).
+			PropBakerT.bake(mesh_root, [], true, 0.0, 90.0)
 			add_child(mesh_root)
 			_visual_nodes.append(mesh_root)
 
