@@ -671,6 +671,8 @@ func update_from(a: RigActor, delta: float) -> void:
 			txt = "E  Draw water from %s" % it.name
 		"thatch":
 			txt = "E  Inspect %s" % it.name
+		"flagon_exit":
+			txt = "E  Step back out into %s" % (it.name if String(it.name) != "" else "the night")
 	if a.is_down():
 		txt = "You are down."
 	# World prompts, reticle, Arrival Horizon card, and notice toasts are for the world: never while paused or in a modal.
