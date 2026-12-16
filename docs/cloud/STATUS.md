@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 04:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 05:00 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -12,8 +12,8 @@ Updated 2026-12-16 04:35 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **ready to merge** | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
 | 2 ws6-magic | `claude/cloud-ws6-magic` |  | running | pending | tbd |
 | 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
-| 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **ready to merge** | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
-| 5 ws5-deeds | `claude/cloud-ws5-deeds` | 374b8ae | running (WS4-independent parts first) | pending | tbd |
+| 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **merged** into integration `fece980` (INBOX 04:15) | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
+| 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **ready to merge** (includes ws4-clock) | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | 3b66532 | running: verifying and finishing headless | pending | tbd |
 | PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
@@ -143,3 +143,48 @@ Every lane branch merges this branch, so merge it first. Started lane WS10 (head
   - **Seen once:** `test_valley_polish` crashed once (signal 11) in the world-grammar worker
     (`voxel_craft_job.gd:139`) before any clock code ran; the rerun passed. This looks like the known valley segfault.
 - **Handed on:** the API to ws5-deeds (merging it now); the start-hour hook to slice-ws1.
+
+### 2026-12-16 05:00 UTC: `claude/cloud-ws5-deeds` ready to merge (`30cbb49`, contains ws4-clock `cb00bf5`)
+Merge ws4 first or together; ws5 already contains it. The only conflict in that merge was `FORK_DRIFT.md`, which was
+regenerated.
+- **What a player can now do** without dev tools:
+  - The granary card: set it alight or give grain.
+  - The market stall card: buy grain or steal coin.
+  - Killing bandits is a Kill deed. The captain (`bandit_cleaver`) is the M4 deed and clears the road.
+  - The notice board: accept a quest through `accept_quest_via_bus`; it goes into the journal with a map pin.
+  - Moot and resolved quests post a dated proclamation, a toast and a pin.
+  - An arrest card opens near the guard.
+- **How it works:**
+  - Belorgard gets the inn's people model (`game/people/valley_cast.json`): witnesses, then judgement, rumours with
+    named sources, then the watch.
+  - `FireDamagePass` burns the granary's voxels.
+  - The M5 beat engine and density director are stepped on the Chronicle's days.
+  - The clock is bound (`deeds.bind_clock`).
+  - The deed path sets `skip_settled_closed` while it syncs and restores it afterwards (tested).
+- **M4 proof:** price, a second-hand line with a named source, a map marker and the granary's voxels all differ from a
+  same-seed control. This holds for granary arson plus the captain kill, and for grain relief. It also holds after two
+  days on the live sky clock.
+- **Gate caveat:** the full core list was 30/30 before the ws4 merge. After the merge only the affected suites were
+  re-run (all green). `test_release_readiness` is regularly killed for lack of memory here with 10+ lanes running.
+  **Please run the core list once on the PC after merging.**
+- **Shared-file edits** (README):
+  - `living_valley.gd`: a presenter var and builder, plus one line each in `_process`, `action_context_interact`,
+    `_on_combat_hit` and `_ready`.
+  - `valley_session.gd`: `deeds` and `quest_board` created in `boot()`, and 2 calls in `sync_all`.
+  - `people_sim.gd`:
+    - Outlaws are no crime victims.
+    - One guard per warrant.
+    - A fine closes the warrant for the whole watch.
+    - The inn has one guard, so it is unaffected.
+- **Open items** (cloud follow-up lane "ws5b" after ws7 lands):
+  - **(a)** The live granary mesh doesn't change yet, only its fire light. The prefab inside the merged 64 m town cell
+    must be re-merged from `ValleyWorld.apply_deed_voxel_update`; the recipe is `ValleyDeeds.granary_voxels()`.
+  - **(b)** Belorgard's people, the proclamations and the M5 director are not saved.
+  - **(c)** The guard doesn't walk to a wanted player.
+- **Hooks for others:**
+  - **WS3:** use `session.deeds.dialogue`. The request.hook accept is
+    `session.quest_board.accept_from_hook(slot, giver_person_id, giver_name)`. The silent "E buys grain" fallback can
+    go, because the stall card sells grain now.
+  - **WS6:** `matter_deeds.sink = deeds_presenter.on_matter_deed`.
+- **Decisions:** the captain is `bandit_cleaver`; the arson victim is Old Wendel; grain relief needs grain bought at a
+  stall.
