@@ -23,7 +23,8 @@ intermediate heads). Partial passes are recorded as they stood.
 | `e3e22e2` | 35/35 so far (stopped, 21 not run) | not run | not run | not run | not run | superseded |
 | `91ffe98` | 6/6 so far (stopped) | 53/55 | OK (report-only) | not run | 3/3 so far | 1st core attempt: test_step0_core timeout 124 while queued behind another lane's alone-run (not a test failure) |
 | `f82d09c` | 38/39 run (stopped at 40/72) | 52/55 | OK | not run | 12/15 run (stopped at 16/17) | failures below are SUSPECT (shared user://, see below) |
-| `900cf90` | running | **55/55** | OK (report-only) | pending | running | |
+| `900cf90` | 62/62 run so far (10 left, running) | **55/55** | OK (report-only) | not run (done on 190c29a) | 14/17 -> **15/17** with `3ca34ed` (2 pre-existing, see below) | own XDG per run |
+| `190c29a` | pending (after 900cf90 core) | **55/55** | OK (report-only) | slice_release **36/36** exit 0 (462 s, digest `6a435aaf...`); grand_e2e **44/44** exit 0, orphan_delta 0 | running (3/3 so far) | worktree 2, `3ca34ed` applied |
 
 ### Failures on f82d09c / 91ffe98 (all SUSPECT until re-run on 900cf90)
 
@@ -39,6 +40,19 @@ Until INBOX_B 09:00 `user://` was shared by every checkout, and core + full extr
 - `test_step0_core` exit 1 (f82d09c, concurrent with another worktree's step0 run):
   `save.autosave_rotation_3`, `save.bridge_v2_load` (cannot open `.../app_userdata/Realm/step0_test_tmp/chron_bridge_v2.rlmsav`),
   `save.bridge_v2_hash_match`. Re-run alone: **508/0 PASS**, same digest `84736c47...`. Cleared: shared user:// collision.
+Re-run on 900cf90 with isolated user data (and the three tests on base 2c4ec10 for comparison):
+
+- `test_valley_life`: **SEAM, fixed** (`3ca34ed`). 15/17 on 900cf90 (LIFE-17 colliders=16 < 20, LIFE-14 goods=4 < 7),
+  17/17 on 2c4ec10. Cause: WS2 `51854692` stops the AI furnishing the world-furnished Flagon zones; the AI test kept
+  the old counts. Now 17/17 on 900cf90.
+- `test_live_play_fixes_b` `[ARCH] ... <= 180 draw calls (dc=568)`: **pre-existing** (2c4ec10: dc=567, same gate). Lane area
+  (World/architecture draw calls), not a seam. Also 16 `Lambda capture at index N was freed` errors (non-fatal).
+- `test_overhaul_p6b_live_combat` P6B-08 and P6B-09: **pre-existing** (identical on 2c4ec10). P6B-08 also listed in
+  `docs/slice/ws6-magic/README.md`. P6B-09: `banner_vis=false` after three `_sync_district_banner(false)` teleports
+  (`valley_hud.is_location_banner_visible`); lane area (UI/HUD), not a seam.
+
+Earlier SUSPECT lines (f82d09c):
+
 - `test_live_play_fixes_b` exit 1: `[ARCH] Enriched Belorgard architecture stays <= 180 draw calls (dc=568, structures=36 ...)`, plus
   many `Lambda capture at index N was freed` errors. SUSPECT, re-run on 900cf90.
 - `test_valley_life` exit 1, 15/17: `[LIFE-17]` (arrow_bolts=true cart_wary=true calm_after=true colliders=16) and
@@ -55,11 +69,13 @@ log of every head so far (de00776, e3e22e2, 91ffe98, f82d09c). OOM / exit 137: 0
 ## Seam fixes (branch `claude/cloud-b-integ-fix`)
 
 - `57e3382` release_pkg test: exported-EXE smoke token is `input=124/124` (superseded by docs-sync on 900cf90).
+- `3ca34ed` test_valley_life: LIFE-14/17 counts follow WS2's world-furnished inn (`game/ai/tests/test_valley_life.gd`).
 
 ## Shared-file edits
 
-None outside this README and `tools/release_pkg/tests/test_release_pkg.py` (token tuple in
-`test_exported_exe_smoke_script_exists_and_clean`).
+Tests only: `tools/release_pkg/tests/test_release_pkg.py` (token tuple in
+`test_exported_exe_smoke_script_exists_and_clean`), `game/ai/tests/test_valley_life.gd` (LIFE-17 / LIFE-14 gates in the
+furniture section).
 
 ## Frames owed
 
