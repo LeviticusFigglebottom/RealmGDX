@@ -1,0 +1,208 @@
+extends SceneTree
+## WS8b gates, item 3: the M5 bestiary hooks the WS8 faction lacked (data/monsters/species.json, archetypes.json).
+##   S1  A skeleton cut down rises again after its `reassembles` seconds (20 s), once, at half health; not before.
+##   S2  Slain by a crushing blow it does not rise (its bones are smashed).
+##   S3  Its fallen bones smashed with a mace, or burned by Flame, before the 20 s are up: it does not rise.
+##   S4  A giant spider lurks on the ceiling and drops on a quarry within its `drop` reach (6 m): it lands at the
+##       hero's side and its blow lands through RigActor.receive_hit.
+##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
+##       +35 %), after the spit's readable wind-up.
+##   S6  The faction still draws in 6 calls; no orphans.
+## Run: godot --headless --path game --script res://world/dungeons/tests/test_ws8b_species_hooks.gd
+
+const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
+const SLOT := 0
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(gid: String, cond: bool, title: String, detail := "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] [%s] %s%s" % [gid, title, ("" if detail == "" else " -- " + detail)])
+	else:
+		_failed += 1
+		printerr("  [FAIL] [%s] %s%s" % [gid, title, ("" if detail == "" else " -- " + detail)])
+
+
+static func _swing(best: DungeonBestiary, hero: RigActor, rec: Dictionary, family: String, dmg: float) -> Dictionary:
+	return best.apply_player_melee_hit(hero.global_position + Vector3(0, 1.1, 0), best.cell_to_world(rec.cell) - hero.global_position, {
+		"base_damage": dmg, "dmg_mult": 1.0, "audio_family": family, "target_id": String(rec.id),
+		"reach_total_m": 60.0, "arc_deg": 360.0, "hit_stop_ms": 60,
+	}, hero.global_position, SLOT)
+
+
+static func _kill(best: DungeonBestiary, hero: RigActor, rec: Dictionary, family: String) -> bool:
+	for _i in 30:
+		if bool(_swing(best, hero, rec, family, 30.0).get("defeated", false)):
+			return true
+	return false
+
+
+static func _wait(best: DungeonBestiary, seconds: float) -> void:
+	var n := roundi(seconds / 0.1)
+	for _i in n:
+		best.tick_combat(0.1, [])
+
+
+func _run() -> void:
+	var t0 := Time.get_ticks_msec()
+	print("=== WS8b SPECIES HOOKS ===")
+	var base_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var main := Rig.build()
+	var holder := Node3D.new()
+	holder.name = "WS8bHooks"
+	root.add_child(holder)
+	var hero := Rig.hero(holder, SLOT, 2301)
+	var notices: Array[String] = []
+	var draws: Array[int] = []
+
+	# ---------------------------------------------------------------- S1 reassembling
+	var b1 := Rig.bestiary(holder, main)
+	b1.notice.connect(func(t: String) -> void: notices.append(t))
+	var sk: Dictionary = Rig.first(b1, "skeleton")
+	Rig.freeze_others(b1, [String(sk.id)])
+	hero.global_position = b1.cell_to_world(sk.cell) + Vector3(1.0, 0.0, 0.0)
+	var killed := _kill(b1, hero, sk, "blade")
+	var rise_s := float(sk.rise_s)
+	var pending := float(sk.rise_at) >= 0.0
+	_wait(b1, rise_s - 0.5)
+	var early := bool(sk.alive)
+	_wait(b1, 1.0)
+	var rose := bool(sk.alive) and bool(sk.risen)
+	var hp_r := (sk.ai as MonsterAI).hp
+	_wait(b1, 2.0)
+	var stood := float(sk.rise_anim_t) < 0.0
+	var re_killed := _kill(b1, hero, sk, "blade")
+	_wait(b1, rise_s + 5.0)
+	_ok("S1", killed and pending and rise_s == 20.0 and not early and rose and absf(hp_r - (sk.ai as MonsterAI).max_hp * 0.5) < 0.01 and stood,
+		"A skeleton cut down rises again after its 20 s, at half health; not before",
+		"rise_s=%.0f alive at %.1f s: %s, at %.1f s: %s, hp %.1f" % [rise_s, rise_s - 0.5, str(early), rise_s + 0.5, str(rose), hp_r])
+	_ok("S1", re_killed and not bool(sk.alive) and float(sk.rise_at) < 0.0,
+		"It rises once: cut down again, it stays down", "alive=%s rise_at=%.1f" % [str(sk.alive), float(sk.rise_at)])
+	_ok("S1", notices.any(func(t: String) -> bool: return t.contains("rises again")),
+		"The player is told the bones knit and it rises", str(notices.filter(func(t: String) -> bool: return t.contains("bones"))))
+	draws.append(b1.get_draw_call_estimate())
+	b1.prepare_for_teardown()
+	holder.remove_child(b1)
+	b1.free()
+
+	# ---------------------------------------------------------------- S2 crushed
+	var b2 := Rig.bestiary(holder, main)
+	var sk2: Dictionary = Rig.first(b2, "skeleton")
+	Rig.freeze_others(b2, [String(sk2.id)])
+	hero.global_position = b2.cell_to_world(sk2.cell) + Vector3(1.0, 0.0, 0.0)
+	var k2 := _kill(b2, hero, sk2, "blunt")
+	_wait(b2, 25.0)
+	_ok("S2", k2 and not bool(sk2.alive) and bool(sk2.bones_broken),
+		"Slain by a crushing blow, a skeleton does not rise", "alive after 25 s: %s" % str(sk2.alive))
+
+	# ---------------------------------------------------------------- S3 bones smashed / burned
+	var sk3: Dictionary = Rig.first(b2, "skeleton", 1)
+	var smashed := {}
+	var burned := {}
+	if not sk3.is_empty():
+		Rig.freeze_others(b2, [String(sk3.id)])
+		hero.global_position = b2.cell_to_world(sk3.cell) + Vector3(1.0, 0.0, 0.0)
+		_kill(b2, hero, sk3, "blade")
+		_wait(b2, 5.0)
+		smashed = _swing(b2, hero, sk3, "blunt", 20.0)
+		_wait(b2, 20.0)
+	_ok("S3", not sk3.is_empty() and String(smashed.get("bones", "")) == "scattered" and not bool(sk3.alive),
+		"A mace on the fallen bones scatters them: it does not rise", "result=%s alive after 25 s: %s" % [str(smashed.get("bones", "")), str(sk3.get("alive", "?"))])
+	var b3 := Rig.bestiary(holder, main)
+	var sk4: Dictionary = Rig.first(b3, "skeleton")
+	Rig.freeze_others(b3, [String(sk4.id)])
+	hero.global_position = b3.cell_to_world(sk4.cell) + Vector3(1.0, 0.0, 0.0)
+	b3.tick_combat(0.05, Rig.rows(hero))
+	_kill(b3, hero, sk4, "blade")
+	_wait(b3, 3.0)
+	burned = b3.register_projectile_hit({"position": b3.cell_to_world(sk4.cell) + Vector3(0.2, 0.1, 0.0), "normal": Vector3.UP,
+		"variant": "spell_bolt", "element": "fire", "damage": 24.0, "shooter_id": hero.actor_id})
+	_wait(b3, 22.0)
+	_ok("S3", String((burned.get("bones", {}) as Dictionary).get("bones", "")) == "burned" and not bool(sk4.alive),
+		"Flame on the fallen bones burns them: it does not rise", "alive after 25 s: %s" % str(sk4.alive))
+	draws.append(b2.get_draw_call_estimate())
+	draws.append(b3.get_draw_call_estimate())
+	for b: DungeonBestiary in [b2, b3]:
+		b.prepare_for_teardown()
+		holder.remove_child(b)
+		b.free()
+
+	# ---------------------------------------------------------------- S4 the spider's drop
+	var b4 := Rig.bestiary(holder, main)
+	var sp: Dictionary = Rig.first(b4, "giant_spider")
+	Rig.freeze_others(b4, [String(sp.id)])
+	var lurk0 := bool(sp.lurk)
+	# (Headless MultiMesh keeps no instance transforms: the drawn position is read from the bestiary.)
+	var on_ceiling := b4._visual_pos(sp).y > b4.cell_to_world(sp.cell).y + 1.5
+	var spot := Rig.stand_at_range(main.reach, Vector3i(sp.cell), 3.0, 5.5, 4.0)
+	hero.global_position = b4.cell_to_world(Vector3(spot))
+	hero.hp = hero.vitals.max_hp if hero.vitals != null else hero.hp
+	var hp0 := hero.hp
+	var d0 := hero.global_position.distance_to(b4.cell_to_world(sp.cell))
+	var saw_windup := false
+	var ticks := 0
+	for _i in 30:
+		ticks += 1
+		b4.tick_combat(0.1, Rig.rows(hero))
+		hero.fsm.hitstop = 0.0
+		if String(sp.special) == "drop":
+			saw_windup = true
+		if hero.hp < hp0:
+			break
+	var d1 := hero.global_position.distance_to(b4.cell_to_world(sp.cell))
+	var atk := String(hero.last_hit.get("attack_id", "")) if hero.last_hit is Dictionary else ""
+	_ok("S4", lurk0 and on_ceiling and saw_windup and not bool(sp.lurk) and hero.hp < hp0 and atk == "giant_spider_strike" and d1 < 1.4,
+		"The spider drops from the ceiling onto a quarry within 6 m, and its blow lands through receive_hit",
+		"lurking=%s on_ceiling=%s %.1f m -> %.1f m, hero hp %.1f -> %.1f via %s in %d ticks" % [str(lurk0), str(on_ceiling), d0, d1, hp0, hero.hp, atk, ticks])
+	draws.append(b4.get_draw_call_estimate())
+	b4.prepare_for_teardown()
+	holder.remove_child(b4)
+	b4.free()
+
+	# ---------------------------------------------------------------- S5 the spider's web-spit
+	var b5 := Rig.bestiary(holder, main)
+	var sp5: Dictionary = Rig.first(b5, "giant_spider")
+	Rig.freeze_others(b5, [String(sp5.id)])
+	sp5.lurk = false
+	var spot5 := Rig.stand_at_range(main.reach, Vector3i(sp5.cell), 4.0, 8.0, 5.0)
+	hero.global_position = b5.cell_to_world(Vector3(spot5))
+	var shot: Dictionary = {}
+	var snared := 0
+	var windup_seen := false
+	for _i in 40:
+		b5.tick_combat(0.1, Rig.rows(hero))
+		hero.fsm.hitstop = 0.0
+		for c: Dictionary in b5.get_lock_on_candidates(SLOT):
+			if String(c.id) == String(sp5.id) and String(c.state) == "windup":
+				windup_seen = true
+		for me: Dictionary in b5.matter_events:
+			if String(me.kind) == "web_shot":
+				shot = me
+		if not shot.is_empty():
+			snared = int(((sp5.ai as MonsterAI).debuffs_by_slot.get(SLOT, {}) as Dictionary).get("snared", 0))
+			break
+	var d5 := hero.global_position.distance_to(b5.cell_to_world(sp5.cell))
+	_ok("S5", not shot.is_empty() and int(shot.slot) == SLOT and snared > 0 and windup_seen,
+		"An awake spider spits silk at a quarry beyond biting range, after a readable wind-up: the quarry is snared",
+		"%.1f m, event=%s snared=%d silk cells=%d" % [d5, str(not shot.is_empty()), snared, int(shot.get("placed", 0))])
+	draws.append(b5.get_draw_call_estimate())
+	b5.prepare_for_teardown()
+
+	# ---------------------------------------------------------------- S6
+	_ok("S6", draws.all(func(n: int) -> bool: return n == 6), "The faction still draws in 6 calls", str(draws))
+	holder.get_parent().remove_child(holder)
+	holder.free()
+	await process_frame
+	await process_frame
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
+	_ok("S6", orphans <= 0, "Teardown leaves no orphan nodes", "orphans=%d" % orphans)
+	print("SUMMARY: %d/%d PASS, %d FAIL (%d ms)" % [_passed, _passed + _failed, _failed, Time.get_ticks_msec() - t0])
+	quit(0 if _failed == 0 else 1)
