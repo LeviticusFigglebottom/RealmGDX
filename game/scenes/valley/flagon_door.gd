@@ -40,6 +40,8 @@ var host: Node = null
 ## The last door step this node made or received (tests and the README's numbers read it).
 var last_enter: Dictionary = {}
 var last_arrival: Dictionary = {}
+## inn-purse: JourneyPurse.apply_return's result for the last walk back out ({} when none).
+var last_purse_return: Dictionary = {}
 var _entry_cache: Dictionary = {}
 var _entering := false
 
@@ -244,6 +246,7 @@ func enter() -> Dictionary:
 		"via": "door",
 		"interior_minute": int(last_enter["minute_of_day"]),
 		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
+		"journey_purse": JourneyPurse.capture(s as Object, slot),   # inn-purse: the inn uses this purse and ledger
 	}
 	launcher.call_deferred(&"enter_interior", INTERIOR_ID, opts)
 	return {"ok": true, "deferred": true, "minute_of_day": int(last_enter["minute_of_day"])}
@@ -258,6 +261,10 @@ func after_world_ready() -> Dictionary:
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
+	if cfg.get("journey_purse") is Dictionary:   # inn-purse: what was bought, lifted, fined or earned inside
+		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
+		last_purse_return["deeds"] = InnDeedsBridge.apply_to_valley(host.get("session") as Object, int(host.get("local_slot")),
+			(cfg["journey_purse"] as Dictionary).get("deeds", []) as Array)   # ws7b: the inn's deeds reach Belorgard
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
 
 

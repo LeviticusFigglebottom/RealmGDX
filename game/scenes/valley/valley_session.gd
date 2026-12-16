@@ -553,6 +553,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["background"] = _journey_background_record(bg_in)
 		if not bg_in.is_empty():
 			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, active_settlement_id, lead_pid, bg_in)
+			journey["background_start"] = JourneyPurse.apply_background_start(self, lead_slot, bg_in)  # inn-purse: coin + kit once
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()

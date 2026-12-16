@@ -853,7 +853,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"force": force,
 	}
 	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player",
-			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place"]:
+			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
 		if opts.has(pass_key):
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):
@@ -946,6 +946,11 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	if not o.has("interior_elapsed_min") and active_world != null and is_instance_valid(active_world) \
 			and active_world.has_method(&"interior_elapsed_minutes"):
 		o["interior_elapsed_min"] = int(active_world.call(&"interior_elapsed_minutes"))
+	if not o.has("journey_purse") and active_world != null and is_instance_valid(active_world) \
+			and active_world.has_method(&"journey_purse_out"):
+		var jp: Variant = active_world.call(&"journey_purse_out")   # inn-purse: hand the inn's purse back
+		if jp is Dictionary and not (jp as Dictionary).is_empty():
+			o["journey_purse"] = jp
 	if not o.has("slot"):
 		o["slot"] = slot
 	var back := String(active_interior.get("from_scene", SCENE_VALLEY))
