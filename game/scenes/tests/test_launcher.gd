@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ## Verifies:
 ##   1. `launcher.tscn -- --check-boot` (both in-process & real subprocess) boots cleanly with
-##      DataRoot, Chronicle, realm_voxel, InputBinder (122 actions), ClientPrefsStore (40 prefs),
+##      DataRoot, Chronicle, realm_voxel, InputBinder (126 actions), ClientPrefsStore (40 prefs),
 ##      and live MainMenu — 0 warnings, 0 errors, 0 leaks.
 ##   2. `MainMenu` -> `start_world({"scene": "inn"})` -> live `InnEvening` -> `return_to_menu()`
 ##      -> `MainMenu` with refreshed `.rlmsav` discovery and 0 orphan nodes / 0 leaks.
@@ -181,12 +181,12 @@ func _test_check_boot_subprocess_and_inproc() -> void:
 		and bool(report.get("chronicle_ok", false))
 		and bool(report.get("realm_voxel_ok", false))
 		and bool(report.get("input_binder_ok", false))
-		and int(report.get("input_action_count", 0)) == 124
-		and int(report.get("input_map_registered", 0)) == 124
+		and int(report.get("input_action_count", 0)) == 126
+		and int(report.get("input_map_registered", 0)) == 126
 		and bool(report.get("client_prefs_ok", false))
 		and int(report.get("client_prefs_count", 0)) == 40
 		and bool(report.get("main_menu_ok", false)),
-		"In-process check-boot verifies DataRoot, Chronicle, realm_voxel, InputBinder(124), ClientPrefsStore(40), MainMenu",
+		"In-process check-boot verifies DataRoot, Chronicle, realm_voxel, InputBinder(126), ClientPrefsStore(40), MainMenu",
 		"input=%s/%s prefs=%s menu=%s" % [
 			str(report.get("input_map_registered", 0)),
 			str(report.get("input_action_count", 0)),

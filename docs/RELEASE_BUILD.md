@@ -95,9 +95,9 @@ Status on `claude/overhaul-integration` `528b684`, from the plan's table (b); "o
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 40 prefs, MainMenu).
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 126 actions, 40 prefs, MainMenu).
   # 2026-12-16: PASS needs exactly 122 InputMap actions and 40 prefs (game/scenes/launcher.gd:425, :428), and
-  # data/input/actions.json has 122 actions and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
+  # data/input/actions.json has 126 actions and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
   # Confirmed 2026-12-16 on claude/cloud-ws11-docs (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=122/122
   # prefs=40 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot

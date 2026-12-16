@@ -206,6 +206,8 @@ func _apply_spec() -> void:
 	notice_panel.visible = notice_title.visible or notice_text.visible
 	_rebuild_choices(_spec.get("choices", []) as Array)
 	_queue_fit_body()
+	if visible and is_inside_tree():
+		_refocus_if_lost.call_deferred()
 
 
 func _queue_fit_body() -> void:
@@ -359,10 +361,36 @@ func choice_ids() -> PackedStringArray:
 func open() -> void:
 	_ensure_built()
 	visible = true
+	if is_inside_tree():
+		focus_first_choice.call_deferred()
+
+
+## Keyboard / gamepad focus on the first choice that can be taken, else the close button (lane b-pad: a card whose
+## choices are all closed off still answers ui_accept with "Close"). Returns the control that took focus.
+func focus_first_choice() -> Control:
+	if not visible or not is_inside_tree() or not is_visible_in_tree():
+		return null
 	for b: Button in _choice_buttons:
-		if is_instance_valid(b) and not b.disabled and is_inside_tree():
-			b.grab_focus.call_deferred()
-			break
+		if is_instance_valid(b) and not b.disabled and b.is_visible_in_tree():
+			b.grab_focus()
+			return b
+	if window != null and window.close_button != null and window.close_button.is_visible_in_tree():
+		window.close_button.grab_focus()
+		return window.close_button
+	return null
+
+
+func has_focus_inside() -> bool:
+	if not visible or not is_inside_tree():
+		return false
+	var fo := get_viewport().gui_get_focus_owner()
+	return fo != null and is_ancestor_of(fo)
+
+
+## The choices were rebuilt under the focus (a new step of the same card): put focus back on the card.
+func _refocus_if_lost() -> void:
+	if visible and not has_focus_inside():
+		focus_first_choice()
 
 
 func close() -> void:
@@ -387,7 +415,16 @@ func _on_close_requested() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not handle_cancel_action:
+	if not visible:
+		return
+	# A direction or accept with nothing on the card focused puts focus back on it (also when the orchestrator owns
+	# the back keys).
+	if not has_focus_inside():
+		for act: StringName in [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept"]:
+			if InputMap.has_action(act) and event.is_action_pressed(act) and focus_first_choice() != null:
+				get_viewport().set_input_as_handled()
+				return
+	if not handle_cancel_action:
 		return
 	for act: StringName in CLOSE_ACTIONS:
 		if InputMap.has_action(act) and event.is_action_pressed(act):

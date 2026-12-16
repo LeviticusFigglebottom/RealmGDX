@@ -306,7 +306,7 @@ func _ensure_hosts() -> void:
 		add_child(_menu_canvas)
 
 
-## Idempotently initializes per-slot ClientPrefsStore (40 prefs) and InputBinder (122 actions -> InputMap).
+## Idempotently initializes per-slot ClientPrefsStore (40 prefs) and InputBinder (126 actions -> InputMap).
 func ensure_core_initialized() -> Dictionary:
 	if not InputBinder.is_valid_slot(slot):
 		slot = 0
@@ -432,7 +432,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 124 and mapped_n == 124
+	var input_ok := actions_n == 126 and mapped_n == 126
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_ok := prefs_store != null and prefs_n == 40 and prefs_store.per_player_count() == 34 and prefs_store.host_count() == 6
