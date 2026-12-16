@@ -50,7 +50,7 @@ happened."), a toast, and a map pin.
 
 ## Decisions (one line each)
 - The valley's people are a PersonStore (the inn's model), not the Chronicle's notables: dialogue, rumours, the watch and CrimeWitness all run on it; the Chronicle carries prices, map, buildings and Situations.
-- The store starts on the Chronicle's tick and `ValleySession.sync_all` brings it up to date, so sleep, travel and ws4's clock all carry it; a jump back (a load) rebuilds it from that day; a jump of more than 10 days skips the older days.
+- The store starts on the Chronicle's tick. `ValleySession.sync_all` brings it up to date, and so do `ValleyDeeds.bind_clock(clock)` (ws4's `chronicle_advanced` / `day_rolled`) and the presenter's own poll of the Chronicle tick. A jump back (a load) rebuilds the store from that day; a jump of more than 10 days skips the older days.
 - The bandit captain is `bandit_cleaver` ("Ironhand Cleaver", Gorm Ironhand in the cast): his death is the M4 deed; the other two crag bandits are plain Kill deeds.
 - Outlaws are no crime victims (`PeopleSim`): nobody reports a blow against one and the watch does not act; they keep no town schedule.
 - With three guards in town, one guard takes the warrant for a crime and a fine or an arrest closes it for the whole watch (the inn's single guard behaves as before).
@@ -62,7 +62,7 @@ happened."), a toast, and a map pin.
 - Proclamations use the quest's own giver lines (`giver_moot`, `giver_thanks`), not QuestDirector's cause summary, which can read like a developer note ("without player intervention").
 - The granary's voxel condition is proved on the same `M4StructureBuilder` granary the town crafts (`VoxelCraft.grow_structure("granary", 13)`) with the damage pass; swapping it into the live town mesh is left to the world owner (below).
 - The arrest card opens when the player comes within 3 m of the wanted guard; residents do not walk up to the player yet.
-- ws4's clock is not merged: its branch did not exist on origin during this run. The proof advances days with `run_to_tick` / `advance_days` and `sync_all`, the same calls a live clock makes.
+- ws4's clock is **not merged**. Its branch appeared late in this run without its README, and the lead had not said it had landed. A local trial merge of `origin/claude/cloud-ws4-clock` at `f90132d` was clean except for `docs/FORK_DRIFT.md` (regenerate it). On that trial these passed: the live-clock proof `docs/slice/ws5-deeds/post_ws4/test_m4_proof_live_clock.gd` 6/6 (two days carried by the sky clock's frames; price, a second-hand line "Wendel came running to tell me...", map and voxels all differ from the control), `test_valley_deeds_live` 16/16, `test_valley_quest_board` 23/23, and ws4's `test_living_clock_valley` 11/11.
 
 ## Edits to shared files (for the PC lead's merge)
 - `game/scenes/valley/living_valley.gd`
@@ -140,8 +140,11 @@ not this lane. Rerun `--only test_release_readiness` on a quiet machine to confi
   The market stall card already offers "Buy a measure of grain", so the silent E fallback can go.
 - **WS6 (magic).** Bind `matter_deeds.sink = deeds_presenter.on_matter_deed` (via `LivingValley._deeds_presenter()`);
   fire at the granary becomes the granary's arson deed, other fire an Arson deed with witnesses by sight line.
-- **ws4 (clock).** Nothing to wire: `sync_all` carries the people and the board. If ws4 advances the Chronicle without
-  calling `sync_all`, call `session.deeds.sync()` and `session.quest_board.on_sync({})` on its tick.
+- **ws4 (clock), after merging `claude/cloud-ws4-clock`.** In `LivingValley._ready`, right after
+  `living_clock = _ValleyClockHooks.mount(self)`, add `session.deeds.bind_clock(living_clock)`. The presenter's poll
+  already follows the clock without this line, but the line makes the people move on the same frame as the clock step.
+  Then move `docs/slice/ws5-deeds/post_ws4/test_m4_proof_live_clock.gd` to `game/scenes/valley/tests/` and add it to
+  the core list. It passed 6/6 on a trial merge.
 - **AI.** A wanted player is approached only by walking up to the guard; a "walk to the wanted player" goal in
   `ValleyResidents` would let the watch come to them (`session.deeds.arrest_goal(slot)` names the guard key).
 - **Saves.** Belorgard's PersonStore, the board's proclamations and the M5 director are not in the save envelope yet;
