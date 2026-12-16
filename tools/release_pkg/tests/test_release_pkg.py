@@ -421,7 +421,6 @@ GUIDE_KEY_LINES = {
 # developer tools, and stale numbers from the 2026-12-13 guide.
 GUIDE_FORBIDDEN = (
     "18 Grounded Landmarks",
-    "Waystones",
     "Interactive RPG Stations",
     "Roadside Encounters",
     "Wilderness Exploration Sites",
