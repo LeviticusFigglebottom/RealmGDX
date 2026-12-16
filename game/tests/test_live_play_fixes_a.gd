@@ -316,7 +316,9 @@ func _run() -> void:
 	)
 	var spawn_prompt := lv.hud._resolve_parent_proximity_prompt(lv, lv.world.world_pos(Vector3(lv.world.anchors.spawn_road)))
 	var ws_guild := lv.pillar_hub.get_waystone("grand_guild_post")
-	var ws_pos: Vector3 = ws_guild["world_pos"] as Vector3
+	# Where the hidden kiosk pole stood (polish-r4: the waystone itself now stands on a standing stone by the road,
+	# ValleyWaystoneStones, and answers [E] there; the pole's old spot must stay dead).
+	var ws_pos: Vector3 = ws_guild.get("kiosk_pos", ws_guild["world_pos"]) as Vector3
 	var ws_prompt := lv.hud._resolve_parent_proximity_prompt(lv, ws_pos + Vector3(0.0, 0.1, 0.8))
 
 	# Standing directly beside the hidden Guild Hall Post and pressing [E] must NOT open hidden Waystone Codex!

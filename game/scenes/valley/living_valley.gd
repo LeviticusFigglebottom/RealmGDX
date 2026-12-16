@@ -3248,7 +3248,7 @@ func _tick_combat_feedback(dt: float) -> void:
 		var winding: Dictionary = {}
 		for row_v: Variant in rows:
 			var row: Dictionary = row_v
-			if not bool(row.get("valid", false)) or String(row.get("state", "")) != "windup":
+			if not DungeonBestiary.telegraph_shown(row):   # WS8c: valid and winding up, or a lurking spider's drop
 				continue
 			var feet: Vector3 = row.get("feet", row["point"])
 			if feet.distance_squared_to(hero) > 30.0 * 30.0:

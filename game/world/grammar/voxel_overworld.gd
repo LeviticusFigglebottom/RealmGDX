@@ -981,6 +981,7 @@ func _build_dressing() -> void:
 				ol.distance_fade_begin = LIGHT_FADE_M
 				ol.distance_fade_length = 10.0
 				ol.position = xf * (l["pos"] as Vector3)
+				ol.set_meta(&"craft_site", i)          # CraftCellPatch: a changed building's lights change with it
 				root.add_child(ol)
 				light_n += 1
 		var node := Node3D.new()

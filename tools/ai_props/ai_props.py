@@ -30,6 +30,7 @@ if HERE not in sys.path:
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_stations  # noqa: E402
+import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -71,6 +72,8 @@ SHEETS = [
     ("cart_raided", "Raided cart by the verge, and the escorted cart's pennant", [
         ("raided cart (cart_body_raided + cart_wheel + cart_wheel_broken)", "cart_raided"),
         ("escorted cart (cart + cart_pennant on the front right stave)", "cart_escorted"), "cart_pennant"]),
+    # The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
+    ("waystones", "Waystones: guild, cathedral, wayfarers, assize, physick (ValleyWaystoneStones)", sorted(aip_waystones.WAYSTONES)),
 ]
 LINEUP = ["songbird:bird_perch", "crow:crow_perch", "rabbit:rabbit_sit", "fox:fox_stand", "wolf:wolf_stand", "boar:boar_stand",
           "hind:deer_stand", "stag:stag_stand", "mule:mule_stand", "pack mule:mule_pack_stand", "stool:stool", "bench:bench",
@@ -82,12 +85,20 @@ def build_all():
     models.update(aip_animals.build())
     models.update(aip_things.build())
     models.update(aip_stations.build())
+    models.update(aip_waystones.build())
     return models
 
 
 def all_assemblies():
     out = dict(aip_things.ASSEMBLIES)
     out.update(aip_stations.ASSEMBLIES)
+    out.update(aip_waystones.ASSEMBLIES)
+    return out
+
+
+def all_placed():
+    out = dict(aip_stations.PLACED)
+    out.update(aip_waystones.PLACED)
     return out
 
 
@@ -101,7 +112,7 @@ def export_doc():
         "voxel_m": 0.0625,
         "surfaces": list(SURFACES),
         "assemblies": {name: [{"model": m, "at": list(at)} for (m, at) in parts] for name, parts in sorted(all_assemblies().items())},
-        "placed": {name: [{"model": m, "at": list(at), "turn": q} for (m, at, q) in parts] for name, parts in sorted(aip_stations.PLACED.items())},
+        "placed": {name: [{"model": m, "at": list(at), "turn": q} for (m, at, q) in parts] for name, parts in sorted(all_placed().items())},
         "models": {k: models[k].export() for k in sorted(models)},
     }
 

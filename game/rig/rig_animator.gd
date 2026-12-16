@@ -530,8 +530,10 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 			else:
 				var cp := _sample(c, fsm.clip_t)
 				if cp.has(&"free_l"):
+					var keep := 1.0 - clampf((cp[&"free_l"] as Vector3).x, 0.0, 1.0)
 					cp.erase(&"free_l")
-					p[&"gear_ik"] = (p.get(&"gear_ik", Vector3.ZERO) as Vector3) * Vector3(0, 1, 1)
+					var g := p.get(&"gear_ik", Vector3.ZERO) as Vector3
+					p[&"gear_ik"] = Vector3(g.x * keep, g.y, g.z)
 				# A held (charged) swing winds deeper.
 				if fsm.is_attack() and fsm.charge() > 0.0 and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.001:
 					cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()))
@@ -655,8 +657,8 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	sp = _aim_low(sp)
 	var out := RigPoseKit.pose(sp)
 	out.erase(&"gear_ik")
-	if free_l >= 0.5:
-		out[&"free_l"] = Vector3.ONE                   # read and removed by _clip_layer: the off hand lets go
+	if free_l > 0.001:
+		out[&"free_l"] = Vector3.ONE * free_l          # read and removed by _clip_layer: the off hand lets go
 	elif sp.has("l") and _last_weapon_stance in TWO_HAND_STANCES:
 		for b: StringName in [&"upper_arm_l", &"lower_arm_l", &"hand_l", &"shoulder_l"]:
 			out.erase(b)                               # still on the haft: the gear IK places that hand
