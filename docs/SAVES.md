@@ -405,7 +405,6 @@ folders) to a chunk.
 | `game/tools/visual_audit/scene_census.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/ui_owed_shots.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/town_map_dump.gd` | `none:tooling` | - | |
-| `game/tools/visual_audit/ws2_flagon_frames.gd` | `none:tooling` | - | |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
