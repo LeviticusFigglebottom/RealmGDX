@@ -265,33 +265,41 @@
     }
   ],
   "measured": {
-    "where": "Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').",
+    "where": "Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 on a market day (day 727; 15 residents drawn, 12 road people, 2 carts), no other Godot running. RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden, then the combat NPCs hidden too (game/ai/tools/capture_ai.gd only=perf, commit 210588c).",
     "rows": [
       [
         "Square (baseline camera), whole frame",
-        278
+        305
       ],
       [
         "Square, AI characters hidden",
-        246
+        258
       ],
       [
         "Square, AI characters (difference)",
-        32
+        47
+      ],
+      [
+        "Square, combat NPCs (difference)",
+        10
       ],
       [
         "Standing in the market stalls, whole frame",
-        408
+        280
       ],
       [
         "Market stalls, AI characters hidden",
-        356
+        225
       ],
       [
         "Market stalls, AI characters (difference)",
-        52
+        55
+      ],
+      [
+        "Market stalls, combat NPCs (difference)",
+        10
       ]
     ],
-    "summary": "AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden."
+    "summary": "AI characters cost 47 draw calls from the square and 55 from inside the stalls at market peak: inside the 60-call character reserve. The whole frame is 305 and 280, under 350. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled."
   }
 }

@@ -90,18 +90,20 @@ The table below shows pure humanoid capacity (`fixed_main_calls = 0`, before sub
 
 ### Measured in the Real Game
 
-Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').
+Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 on a market day (day 727; 15 residents drawn, 12 road people, 2 carts), no other Godot running. RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden, then the combat NPCs hidden too (game/ai/tools/capture_ai.gd only=perf, commit 210588c).
 
 | Measurement | Draw calls |
 |---|---:|
-| Square (baseline camera), whole frame | 278 |
-| Square, AI characters hidden | 246 |
-| Square, AI characters (difference) | 32 |
-| Standing in the market stalls, whole frame | 408 |
-| Market stalls, AI characters hidden | 356 |
-| Market stalls, AI characters (difference) | 52 |
+| Square (baseline camera), whole frame | 305 |
+| Square, AI characters hidden | 258 |
+| Square, AI characters (difference) | 47 |
+| Square, combat NPCs (difference) | 10 |
+| Standing in the market stalls, whole frame | 280 |
+| Market stalls, AI characters hidden | 225 |
+| Market stalls, AI characters (difference) | 55 |
+| Market stalls, combat NPCs (difference) | 10 |
 
-AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden.
+AI characters cost 47 draw calls from the square and 55 from inside the stalls at market peak: inside the 60-call character reserve. The whole frame is 305 and 280, under 350. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled.
 
 ## 4. Belorgard Schedule Population Cross-Check (`docs/ai-schedules/golden.json`)
 
@@ -125,7 +127,7 @@ AI characters cost 32 draw calls from the square and 52 from inside the stalls: 
 - **WARNING W06:** Shadow cost is per cascade: at 1 call/person the saturated caps cost 50 main + 180 shadow = 230 if every mesh casts through 4 passes (the flat 1.5x model said 75); the 60-call reserve only holds with a caster cap (6 humanoids + hero + 1 cart: 36 shadow calls, total 86)
 - **WARNING W07:** As built (CrowdRig people, 15-call hero rig), saturated caps cost 151 (main 59 + shadow 92): over the 60-call reserve by 91; the hero's own rig is 75 of it
 - **INFO I03:** As built, Belorgard market peak (12:00): main 41 + shadow 92 = 133 AI+hero calls (23 casting meshes x 4 passes); worst case with 5 passes: 156. The hero's rig alone is 75 of that; AI characters alone: 58
-- **INFO I04:** Measured in the real valley (Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').): AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden.
+- **INFO I04:** Measured in the real valley (Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 on a market day (day 727; 15 residents drawn, 12 road people, 2 carts), no other Godot running. RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden, then the combat NPCs hidden too (game/ai/tools/capture_ai.gd only=perf, commit 210588c).): AI characters cost 47 draw calls from the square and 55 from inside the stalls at market peak: inside the 60-call character reserve. The whole frame is 305 and 280, under 350. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled.
 
 ### Live-Play Counter Calibration (`OVERHAUL_PREWORK.md`)
 1. Measure `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in F3 with 0 NPCs vs 10 NPCs to confirm the actual per-rig delta and whether Forward+ depth prepass doubles opaque counts (`--depth-prepass-mult 2.0`).

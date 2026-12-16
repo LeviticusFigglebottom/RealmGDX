@@ -136,27 +136,29 @@ One line each. D-1 to D-8 are in section 8 with their outcome.
 | D-44 | Crows are 8% of wildlife cells (2 to 4 birds), with a flee row set by hand (4 / 7 / 9 / 14 m). Deer, boar, fox, crow and rabbit amble 2 to 6 of the data's steps on their walk frames between mouthfuls; a wary rabbit shows `rabbit_alert`; songbirds and crows peck on the peck frame. |
 | D-45 | `test_overhaul_p6b_live_combat.gd` P6B-02 leaves the voxel terrain's nodes out of its tree-walk draw estimate (World's terrain is 450 nodes; the 280 limit was written for the old terrain). P6B-06 counts the feedback VFX's spark cubes. |
 | D-46 | `test_valley_soak.gd` SOAK-08 (blocked, parried, dodged at least once each) is judged at real speed only (`-- x1` or `-- real`); at time x5 the counts are printed. |
+| D-47 | A fox cell is 10% of wildlife cells (was 7%) and holds one fox or a pair; seed 1 had a single fox in the whole valley. Boar cells are 4% (was 7%). |
+| D-48 | Captures choose their view by measuring the subject in the frame (drawn, then hidden for one frame, only for the measurement), because voxel trunks and canopies have no collision; a view where the subject fills more than its share (an animal at the lens) is refused. |
+| D-49 | "Market peak" for the draw-call gate is 12:00 on a market day (D-9), the AI clock pinned there, measured with no other Godot process running. |
+| D-50 | Stall keepers work the three timber stalls of World's site plan (`valley_site_plan.gd`): 0.7 m behind the stall centre, the customer 1.4 m in front; a keeper who finds every stall taken works 0.9 m to the side of the one he is given. `belorgard_places.json` follows World's positions; a moved stall needs the three anchor pairs moved with it. |
 
 ### 0a.4 Gates, measured
 
-Windowed, 1920x1080, High, Radeon RX 9070 XT. Tests are under `game/ai/tests/`.
+Round two, at the AI track's final commit. Windowed, 1920x1080, High, Radeon RX 9070 XT. Tests are under
+`game/ai/tests/`; the numbers and images are in `docs/visual-audit/ai/README.md`.
 
 | Gate | Result |
 |---|---|
-| Zero script errors in a five-minute valley run with a fight | 0 errors, 0 orphan nodes: `test_valley_soak.gd` 7/7 (155 s in combat, 32 enemy wind-ups, 8 blows landed on the hero) |
-| Schedules at 06:00, 12:00, 18:00, 00:00 | 76 of 76 cells match `docs/ai-schedules/golden.json`; four different scenes; captures in `docs/visual-audit/ai/after/` (`test_valley_life.gd` 12/12, `test_resident_schedules.gd` 13/13) |
-| Every enemy telegraph at least 0.40 s | 14 attacks in the data, shortest 0.40 s; shortest played in a 70 s fight 0.417 s (`test_combat_brains.gd` 17/17) |
-| At most one caption at any time | Peak 1 over four minutes of town life and over the five-minute soak |
-| Character draw calls at market peak | AI characters: 32 from the square, 52 from inside the stalls (budget 60). Whole frame 278 and 408; the 408 is 356 without any AI character |
+| Zero script errors and orphans in a five-minute windowed run with a fight; the hero blocks, parries and dodges | `test_valley_soak.gd -- real` 8/8: blocked 5, parried 2, dodged 5, hit 24; 0 errors, 0 orphans |
+| Schedules at 06:00, 12:00, 18:00, 00:00 | 76 of 76 cells match `docs/ai-schedules/golden.json` (`test_resident_schedules.gd` 13/13, `test_valley_life.gd` 16/16) |
+| Every enemy telegraph at least 0.40 s | 14 attacks in the data and every archetype wind-up at least 0.40 s; shortest played 0.42 s (`test_combat_brains.gd` 17/17) |
+| At most one caption at any time | Peak 1 over the five-minute soak; a line over a head keeps the strip empty (LIFE-16) |
+| Character draw calls at market peak | AI characters 47 (square) and 55 (stalls), combat NPCs 10, whole frame 305 and 280, at 12:00 on a market day (D-49) |
 
 ### 0a.5 Not built
 
-- AI-5 (RigActor, ActionFSM, HitSweeper port; per-slot targets). `tick_encounters` still takes one player position.
-- Swept hits, dodge i-frames and block facing (AI-2, second half). Hits are reach plus a facing arc.
-- Vignette hooks on the roads (3.4) and seat re-routing when the player takes a seat (2.6).
-- Boar and fox; arrow-impact and cart-pass reactions (4.2, 4.3).
-- Over-head bark labels (D-7).
-- Recruits for Ser Aldric to drill: at 12:00 he drills alone.
+- Arrow-impact and cart-pass wildlife reactions (4.3).
+- A cover-height query for small animals (World request).
+- A tavern interior: the evening stays on the forecourt (D-11).
 
 ---
 
