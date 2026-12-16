@@ -112,6 +112,9 @@ Settings > Controls, and a gamepad works too.
   THE ROADS AND THE WILD
     - The highroad runs east from the crossroads past the wayside shrine, and
       west over the stone bridge to the watermill.
+    - Waystones stand by the roads out of Belorgard: old standing stones,
+      each with a mark cut in its face. Press E at one to read its record;
+      what it tells you goes into your Codex.
     - The Deepwood trail climbs into the old forest, toward the ruined
       watchtower on its crag.
     - Wolves hunt the Deepwood. Stags graze along the woodland edge.
