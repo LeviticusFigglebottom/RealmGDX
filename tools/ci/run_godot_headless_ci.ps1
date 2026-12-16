@@ -139,6 +139,13 @@ $godotSuites = @(
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
+    # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
+    # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
+    # line with its source, the hamlet's own people; E with nothing in reach does nothing; the S09 measures.
+    @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
+    @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
+    @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
+    @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
@@ -151,7 +158,11 @@ $godotSuites = @(
     @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" },
     # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
-    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" }
+    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
+    # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save
+    # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
+    # and the inn's deeds reaching Belorgard's people.
+    @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" }
 )
 
 if ($Profile -eq "full") {

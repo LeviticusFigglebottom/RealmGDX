@@ -1,0 +1,239 @@
+class_name ValleyTalk
+extends ResidentTalk
+## WS3: talk in the valley. The interact key in front of a Belorgard resident opens the S09 DialoguePanel on WS5's
+## people (`session.deeds.dialogue`, a DialogueService on Belorgard's PersonStore), so what the town says carries the
+## deeds (first- and second-hand lines with their source), rumours, prices and the watch's arrest flow:
+##   - WS2's OPENING tie first: every response goes through `ValleyOpening.enrich` (Marta's twelve crowns);
+##   - a quest giver (someone with a Situation of their own, or one of the people who post the town's work) adds a
+##     request hook naming the work, and "I'll take it on" accepts it through
+##     `session.quest_board.accept_from_hook(slot, giver, giver_name)`, into the journal;
+##   - a drawn resident who is not in valley_cast.json (the baker, the night watch, the children: generated names)
+##     joins Belorgard's people on first talk, with the name the bark caption shows and a quirk of their own.
+## Mounted per local slot: `ValleyTalk.of(valley)`; the valley's interact key calls `try_interact` (one-line hook).
+
+const NODE_NAME := "ValleyTalk"
+## The people who post Belorgard's work: the clerk keeps the notice board, the captain the watch's errands, Ser
+## Aldric the lord's. Each asks the player about the first work on the board.
+const GIVER_KEYS := ["rowan_ash", "torwald_reed", "ser_aldric"]
+## Quirks a generated resident may carry: visible ones with a tic line of their own, so the first meeting shows it.
+const GEN_QUIRKS := ["whistles", "hums_while_working", "curious", "whittles", "counts_everything", "fears_dark"]
+const GEN_ROLES := {"guard": "role.guard", "baker": "role.artisan", "commoner": "role.laborer", "merchant": "role.merchant"}
+const ACCEPT_LABEL := "I'll take it on."
+
+var host: Node = null
+var _offer: Dictionary = {}          # Person id -> the notice row they asked about this conversation
+
+
+static func of(valley: Node) -> ValleyTalk:
+	var n := valley.get_node_or_null(NODE_NAME)
+	if n is ValleyTalk:
+		return n as ValleyTalk
+	var t := ValleyTalk.new()
+	t.name = NODE_NAME
+	t.host = valley
+	valley.add_child(t)
+	t.mount(int(valley.get(&"local_slot")), valley.get(&"input_binder") as InputBinder, valley.get(&"hud_orchestrator") as Node, "hearthfolk")
+	return t
+
+
+func _session() -> Object:
+	return host.get(&"session") as Object if host != null else null
+
+
+func _deeds() -> ValleyDeeds:
+	var s := _session()
+	return s.get(&"deeds") as ValleyDeeds if s != null else null
+
+
+func _store() -> Object:
+	var d := _deeds()
+	return d.ensure() if d != null else null
+
+
+func _service() -> Object:
+	var d := _deeds()
+	if d == null:
+		return null
+	d.ensure()
+	return d.dialogue
+
+
+## The player's Person in Belorgard's people: the one WS2's OPENING tied to the town (joined with the background's
+## character name), so the tie and the deeds are about the same person.
+func _player_person() -> int:
+	var d := _deeds()
+	if d == null:
+		return 0
+	var op := ValleyOpening.of(host).apply_slot(player_slot)
+	var pid := int(op.get("person", 0))
+	return pid if pid != 0 else d.join_slot(player_slot)
+
+
+func _residents() -> ValleyResidents:
+	var ai: Variant = host.get(&"ai_director") if host != null else null
+	if ai == null or not is_instance_valid(ai):
+		return null
+	return (ai as Object).get(&"residents") as ValleyResidents
+
+
+## Residents out and about (indoor and away ones cannot be walked up to).
+func _candidates() -> Array:
+	var out: Array = []
+	var r := _residents()
+	if r == null:
+		return out
+	for a: ValleyResidents.Agent in r.agents:
+		if a.phase != ValleyResidents.PH_AT and a.phase != ValleyResidents.PH_WALK:
+			continue
+		# A keeper at their stall deals through the stall's card (WS5: buy, and the grain the granary needs).
+		if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT:
+			continue
+		out.append({"key": a.key, "name": a.speaker, "pos": a.pos, "role": String(a.person.get("role", "")),
+			"age": a.age, "activity": a.activity})
+	return out
+
+
+func _person_for(cand: Dictionary) -> int:
+	var d := _deeds()
+	if d == null:
+		return 0
+	var id := d.person_by_key(String(cand.key))
+	if id != 0:
+		return id
+	return _add_generated(cand)
+
+
+## A drawn resident with no row in valley_cast.json joins Belorgard's people under the name their bark caption
+## shows. Deterministic per world seed and resident key (RealmRng), so the same baker has the same quirk every run.
+func _add_generated(cand: Dictionary) -> int:
+	var st: Object = _store()
+	var key := String(cand.key)
+	var nm := String(cand.get("name", "")).strip_edges()
+	var r := _residents()
+	if st == null or nm == "" or (r != null and r.gate != null and not r.gate.is_real_name(nm)):
+		return 0
+	var seed := int(_session().get(&"world_seed")) if _session() != null else 1
+	var eid := AiData.key_id(key)
+	var words := nm.split(" ", false)
+	var first := words[1] if words.size() >= 3 and words[0] in ["Watchman", "Goodwife"] else words[0]
+	var traits: Array = []
+	for i in 8:
+		traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -40, 60))
+	var q: String = GEN_QUIRKS[RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_QUIRKS, 0, 0, 0, GEN_QUIRKS.size() - 1)]
+	var role := String(GEN_ROLES.get(String(cand.get("role", "")), "role.laborer"))
+	var age := String(cand.get("age", "adult"))
+	var id: int = st.call(&"add_person", {"key": key, "name": nm, "first": first, "role": role, "traits": traits,
+		"quirks": [q], "age_band": age, "sex": "x", "wealth": 20, "job": String(cand.get("role", "")),
+		"home": st.get(&"venue"), "location": st.get(&"venue")})
+	st.call(&"advance_ticks", 0)
+	return id
+
+
+func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
+	var out := ValleyOpening.of(host).enrich(player_slot, resp)
+	var npc := int(out.get("npc", 0))
+	if npc == 0 or bool(out.get("closed", false)):
+		return out
+	if opening:
+		_offer.erase(npc)
+		if _is_giver(npc):
+			var n := _hook_quest(npc)
+			if not n.is_empty():
+				_offer[npc] = n
+				_hook_lines(out, npc, n)
+	if _offer.has(npc):
+		var menu: Array = (out.get("menu", []) as Array).duplicate()
+		var at := menu.size()
+		for i in menu.size():
+			if String((menu[i] as Dictionary).get("id", "")) == "farewell" or String((menu[i] as Dictionary).get("id", "")).begins_with("attitude:"):
+				at = i
+				break
+		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
+		out["menu"] = menu
+	return out
+
+
+func _is_giver(npc: int) -> bool:
+	var st := _store()
+	var key := String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
+	if key in GIVER_KEYS:
+		return true
+	var svc := _service()
+	return svc != null and not (svc.call(&"_wanted_situation", npc) as Dictionary).is_empty()
+
+
+func _giver_name(npc: int) -> String:
+	return String(_store().call(&"display_name", npc))
+
+
+func _hook_quest(npc: int) -> Dictionary:
+	var s := _session()
+	if s == null or s.get(&"quest_board") == null:
+		return {}
+	return (s.get(&"quest_board") as ValleyQuestBoard).hook_quest(player_slot, 0, _giver_name(npc))
+
+
+## The giver's request hook (the grammar's `request.hook`, in their voice) and the work itself, by its board title
+## and clock. One hook line per conversation, as DialogueService allows.
+func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
+	var lines: Array = resp.get("lines", [])
+	var has_hook := false
+	for l: Dictionary in lines:
+		has_hook = has_hook or String(l.get("kind", "")) == "hook"
+	var svc := _service()
+	var pid := _player_person()
+	if not has_hook:
+		var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+		c.listener.address = svc.call(&"_address", c, npc)
+		var t: String = svc.get(&"grammar").call(&"realise", "request.hook", c, svc.call(&"_seed", npc, "hook", 0), {"quirk_tics": false})
+		if t.strip_edges() != "":
+			lines.append({"who": npc, "text": t, "kind": "hook"})
+	var where := String(n.get("settlement_name", ""))
+	var clock := String(n.get("clock", ""))
+	var work := "It's on the board as \"%s\"%s." % [String(n.title), (" in " + where) if where != "" and not bool(n.get("local", false)) else ""]
+	if clock != "":
+		work += " " + clock.substr(0, 1).to_upper() + clock.substr(1) + ("" if clock.ends_with(".") else ".")
+	lines.append({"who": npc, "text": work, "kind": "request"})
+	resp["lines"] = lines
+
+
+func _scene_choice(choice: String) -> Dictionary:
+	if choice != "hook:accept":
+		return {}
+	var npc := talking
+	var s := _session()
+	var svc := _service()
+	var pid := _player_person()
+	var lines: Array = []
+	var res: Dictionary = (s.get(&"quest_board") as ValleyQuestBoard).accept_from_hook(player_slot, 0, _giver_name(npc)) if s != null else {}
+	var hud: Variant = host.get(&"hud")
+	if bool(res.get("ok", false)):
+		_offer.erase(npc)
+		var clock := String(res.get("clock", ""))
+		lines.append({"who": npc, "text": "Then it's yours. Mind the clock: %s." % clock.trim_suffix(".") if clock != "" else "Then it's yours.", "kind": "request"})
+		if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+			hud.call(&"show_toast", "Written in your journal: %s" % String(res.get("title", "")))
+	else:
+		_offer.erase(npc)
+		lines.append({"who": npc, "text": "Ah. Someone's already seen to it, it seems.", "kind": "request"})
+	# The rest of the conversation stays open: the speaker's topics, without the offer.
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
+		"outcome": "accepted" if bool(res.get("ok", false)) else "", "accept": res}
+
+
+func _modal_changed(_open: bool) -> void:
+	if host != null and is_instance_valid(host) and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+## The interact key's hook in LivingValley.action_context_interact: the player's position and facing.
+func interact_from_player() -> bool:
+	var pa: Variant = host.get(&"player_actor")
+	if pa == null or not is_instance_valid(pa):
+		return false
+	var p: Node3D = pa
+	var yaw := float(p.get(&"face_yaw"))
+	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))

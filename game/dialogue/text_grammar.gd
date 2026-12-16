@@ -136,6 +136,10 @@ func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, dept
 		var f: Dictionary = frags[i]
 		if not _all_when(f.when, ctx):
 			continue
+		# `conditioned_only` (top symbol only): skip the catch-all fragments, so a quirk tic is the speaker's own
+		# ("*whistles a few bars*") and not the generic "*fidgets*" anyone could say (M2 "tell apart in 30 s").
+		if depth == 0 and bool(opts.get("conditioned_only", false)) and (f.when as Array).is_empty():
+			continue
 		var w := fragment_weight(f, ctx, symbol, i, opts)
 		if w <= 0.0:
 			continue

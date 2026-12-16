@@ -36,7 +36,7 @@ Schema: `docs/slice/creator/SCHEMA.md` (v1.1). Branch: `claude/prod-creator`.
   - the dress the player wears (man_at_arms, ranger, hedge_mage, spellblade);
   - the WeaponLoadoutController slots, with slot 1 active;
   - starting weapon-skill levels (`CreatorRules.apply_to_session`).
-- **Lifepath:** attributes, skills and kit, and the purse. The purse and kit go through the background record, the same path ws7b's `JourneyPurse.apply_background_start` uses for background coin: `starting_coin` in crowns (coin_cp / 10, at 1 crown = 10 cp) and `starting_gear` = the kit. Until ws7b merges, the valley also passes the same coin to `join_slot`, so both paths give the same purse (CC25, CC28).
+- **Lifepath:** attributes, skills and kit, and the purse. The purse and kit go through the background record, the same path ws7b's `JourneyPurse.apply_background_start` uses for background coin: `starting_coin` in crowns (coin_cp / 10, at 1 crown = 10 cp) and `starting_gear` = the kit. After integration 190c29a this is the only path: the creator does not pass its own `starting_coin` to `join_slot`. WS5c's `adopt_purse` then makes the Person's wealth match (CC25, CC28).
 - **Drive:**
   - the spawn-picker background family;
   - therefore the Opening preset and tie (debt → sellsword/debt_owed, kin → hedge_witch, vow → pilgrim, rival → smuggler, heirloom → nobody). Heirloom falls back to the history_forged family.
