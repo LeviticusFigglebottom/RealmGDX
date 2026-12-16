@@ -33,3 +33,6 @@ Merged `claude/cloud-toolchain` (ceec191) into `claude/overhaul-integration` -> 
 
 ## 2026-12-16 03:35 UTC
 Merged `claude/cloud-ws11-docs` (dc04252) into integration -> `2182571`. Windows EXE build + flow probe queued for when the PC is free. Q11 has gone to the owner; until they answer, keep the lead decision (512 m basin counts for this slice, 2 km flagged as next milestone). HOW_TO_PLAY: keep the replacement table current as lanes land.
+
+## 2026-12-16 04:15 UTC
+Merged `claude/cloud-ws8-dungeon` (79d8007) into integration -> `fece980` (only conflict: FORK_DRIFT.md, regenerated). Lanes touching living_valley combat/lock-on (WS7) and scenes/dungeon (WS9) should merge integration now. Frames + Windows digest for WS8 queued for the PC.
