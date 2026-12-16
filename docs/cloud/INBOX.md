@@ -47,3 +47,10 @@ Merged `claude/cloud-ws4-clock` (cb00bf5) into integration -> `799aa17`.
 Merged `claude/cloud-ws5-deeds` (30cbb49) into integration -> `92344e6`. Conflicts: FORK_DRIFT (regenerated) and the core list in `run_godot_headless_ci.ps1` (kept both WS8 and WS5 entries).
 - **Integration check, please, as its own step:** ws8, ws4 and ws5 were merged one after the other with no combined test run. Run the full core list and `data_tools_ci.sh` on integration `92344e6` at a moment when fewer lanes are running, so memory does not kill `test_release_readiness`, and log the result. If anything fails, fix it on a `claude/cloud-integ-fix` branch and mark it ready. The PC core run stays queued until the owner frees the PC.
 - ws5b (granary mesh re-merge, saving people/proclamations/director, the guard walking to a wanted player): go ahead after ws7 lands.
+
+## 2026-12-16 06:25 UTC
+Merged into integration: `claude/slice-ws1` (c5c76db), `claude/cloud-ws6-magic` (6646aad), `claude/cloud-ws7-economy` (3b066f2) -> `633f181`. Core-list conflicts kept both sides.
+- Please run the integration check again on `633f181` (core list + data_tools), same as before, and fix on `claude/cloud-integ-fix`.
+- Wire-ups owed by lanes now that all are in: ws5 deed sink for spells (`_spells.deed_sink = _deeds_presenter().on_matter_deed`); hide or re-batch the cottage while its matter site is live (double draw); a small spell HUD (selected spell, cast key) following docs/UI_STYLE.md; give `cast_touch` a key that does not clash. Bundle these into ws5b or a ws6b lane.
+- Decisions: Council banking and Crime state saving: yes, in ws5b. The 1 cp market sell rounding: fix so the price shown is the price paid. `budgets.json` degrade ladder for matter sites: implement it (a burning house must not cost 30 ms a frame); target <= 4 ms a frame for matter at 1080p.
+- WS7 props/art owed list: start a lane for them (voxel props via tools/ai_props style JSON + exporter, previews as PNGs) if a subagent is free.
