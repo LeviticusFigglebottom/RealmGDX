@@ -50,10 +50,25 @@ func update(world: Node, now: bool = false) -> int:
 		var mats: Dictionary = (M4BiomeData.profile(&"temperate_meadow", &"hearthfolk").get("materials", {}) as Dictionary).duplicate(true)
 		patch = CraftCellPatch.replace_site(ow, SITE_ID, func(vol: VoxelVolume, _meta: Dictionary) -> void:
 			burn(vol, target, sd, mats))
+		patch.light_scale = light_scale_for(target)
 	patch.set_meta(&"state", target)
 	if now:
 		poll(true)
 	return 1
+
+
+## How brightly the granary's own window and hearth lights burn in a damage state (WS5c): out in a burnt shell,
+## dimmed (a lamp or two in a sooted barn) once the relief grain has it patched up, full when intact.
+const SCORCHED_LIGHT := 0.3
+
+
+static func light_scale_for(state: StringName) -> float:
+	match state:
+		&"burnt":
+			return 0.0
+		&"scorched":
+			return SCORCHED_LIGHT
+	return 1.0
 
 
 ## The damage pass on a grown granary volume: ValleyDeeds.granary_voxels() does exactly this.

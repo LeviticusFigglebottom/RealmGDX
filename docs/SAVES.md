@@ -367,7 +367,7 @@ folders) to a chunk.
 | `game/world/dungeons/dungeon_grammar.gd` | `none:plan-cache` | - | §15.4 deterministic dungeon plan cache |
 | `game/world/dungeons/mission_graph.gd` | `none:plan-cache` | - | §15.4 deterministic M5 MissionGraph plan cache |
 | `game/world/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | shared dungeon mechanism states (255) + per-slot keyrings/discoveries |
-| `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow |
+| `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow. WS8c (schema 2; 1 still loads): + per lair its flame cells, fuel cells alight, whole-degree temperatures of non-ambient cells and the spell's focus; + per occupant its awareness (awake, quarry slot, hurt-by slot, AI state, aggro x1000, last sight in whole cells); a load whose save has no barrow resets it to the fresh faction |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
@@ -407,7 +407,6 @@ folders) to a chunk.
 | `game/tools/visual_audit/scene_census.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/ui_owed_shots.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/town_map_dump.gd` | `none:tooling` | - | |
-| `game/tools/visual_audit/ws2_flagon_frames.gd` | `none:tooling` | - | |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |

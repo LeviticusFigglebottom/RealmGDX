@@ -65,10 +65,13 @@ const STANCES := {
 			r = {fist = Vector3(-2.0, 5.6, 6.0), fwd = Vector3(0.95, 0.30, 0.10), up = Vector3(-0.3, 0.95, 0.0)}},
 	},
 	&"heavy_2h": {
-		# Port arms: haft across the body below the chin, head high off the left shoulder.
+		# Port arms: haft across the body below the chin, head high off the left shoulder. The guard is held low
+		# (rear fist at the belt, haft at a shallow slope): with the fist at 2.8 and the haft steeper the forward
+		# (left) hand sat before the chin and crossed the lower face from the front at a standing eye, and every
+		# heavy wind-up began from there (rig/tests/test_windup_pose_face.gd, polish-r4).
 		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-3.8, 1.8, 5.2), fwd = Vector3(0.92, 0.38, 0.08), up = Vector3(0.0, 0.0, -1.0)}},
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0),
-			r = {fist = Vector3(-3.6, 2.8, 5.4), fwd = Vector3(0.80, 0.58, 0.15), up = Vector3(0.0, 0.0, -1.0)}},
+			r = {fist = Vector3(-3.6, 1.2, 5.4), fwd = Vector3(0.93, 0.33, 0.155), up = Vector3(0.0, 0.0, -1.0)}},
 		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),
 			r = {fist = Vector3(-3.4, 5.8, 6.2), fwd = Vector3(0.98, 0.18, 0.08), up = Vector3(0.0, 0.0, -1.0)}},
 	},
@@ -175,14 +178,21 @@ const ATTACKS := {
 		r = {fist = Vector3(-1.8, 3.6, 5.2), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.86, -0.25, 0.45), up = Vector3(-0.3, 0.0, -0.95)}},
+	# The heavy backhand is cocked low, like the blade's: rear fist under the chin and the haft flatter, so the
+	# forward hand stays below the face (at 4.4 with the haft at 37 degrees it sat before the chin from the
+	# front and the fighter's left; rig/tests/test_windup_pose_face.gd, both hands looked at on a haft).
 	&"heavy_left_wind": {torso = Vector3(4, 40, 0), head = Vector3(0, -30, 0),
-		r = {fist = Vector3(-3.2, 4.4, 5.4), fwd = Vector3(0.80, 0.60, 0.05), up = Vector3(0.0, 0.0, -1.0)}},
+		r = {fist = Vector3(-2.2, 3.0, 5.4), fwd = Vector3(0.968, 0.242, 0.06), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_mid": {torso = Vector3(10, 0, 0), head = Vector3(-8, 0, 0),
 		r = {fist = Vector3(-3.0, 4.2, 5.4), fwd = Vector3(0.90, 0.15, 0.40), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_end": {hips = Vector3(0, -12, 0), torso = Vector3(8, -40, 0), head = Vector3(-6, 36, 0),
 		r = {fist = Vector3(-2.8, 3.4, 5.4), fwd = Vector3(0.88, -0.20, 0.43), up = Vector3(-0.3, 0.0, -0.95)}},
+	# The heavy overhead winds up beside the head, not before it: the rear fist out at the right shoulder and the
+	# haft upright beside the head (PR2). With the fist before the chest at mid-line and the haft rising in
+	# front, both forearms and the forward hand lay across the face from the front and the fighter's right
+	# (rig/tests/test_windup_pose_face.gd, polish-r4).
 	&"heavy_overhead_wind": {hips = Vector3(0, -6, 0), torso = Vector3(-10, -30, 0), head = Vector3(8, 30, 0),
-		r = {fist = Vector3(-0.6, 3.6, 5.0), fwd = Vector3(0.22, 0.90, 0.38), up = Vector3(-0.7, 0.0, -0.7)}},
+		r = {fist = Vector3(-7.4, 4.0, 2.6), fwd = Vector3(0.0, 0.976, 0.217), up = Vector3(-0.7, 0.0, -0.7)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-1.8, 4.6, 5.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.5, 0.0, -0.87)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.5, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(18, -34, 0), head = Vector3(-12, 34, 0),
