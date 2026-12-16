@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 07:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 07:55 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Updated 2026-12-16 07:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **merged** into integration `92344e6` | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | c5c76db | **ready to merge** (contains integration 799aa17) | test_journey_continuity 18/18, test_release_dev_gate 10/10, core 29/29, data_tools 54/55 (FORK_DRIFT only), overhaul_checks exit 0 | shot 01 (no Realm Tools; no console in a template_release export); first frame after New Journey at 18:00 |
-| PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
+| PC overhaul-world | `claude/overhaul-world` | 3d7fea2 | **ready to merge** (contains integration 799aa17) | core 30/30 (world_grammar 49/49 golden plan unchanged, valley_ground 16/16, tavern_interior 60/60, landmarks_dry 55/55); road_vignettes static + live PASS (0/6, max gap 52.4 m, 28 vignettes); ground_confetti 0/0/0 in 4 windows; data_tools 54/55 (FORK_DRIFT only); overhaul_checks pytest 67/67 | falls x3 poses @12:00/17:30 + x40; x50 highroad 130/175 m + shot 10; shots 07/12, x60, 3 fringe poses vs x77; shot 08 + tavern poses @20:00; windowed load_phases/route_perf; test_valley_ground digest on Windows |
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **ready to merge** (contains integration 799aa17) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **ready to merge** (contains integration 799aa17) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
@@ -347,3 +347,24 @@ Every running lane was asked to merge integration `799aa17` before its final gat
   `road_traffic.gd`: ws7 did not touch it, so merge by function.
 - **Watch:** `test_release_flow_probe` crashed once with exit 139 in a full run. It is likely the world-grammar race
   (valley-crash lane) or the shared temp folder (fixed on integ-fix).
+
+### 2026-12-16 07:55 UTC: `claude/overhaul-world` ready to merge (`3d7fea2`)
+- **What it adds:**
+  - **Falls:** 3 tiers, 2 rock ribs, wet-rock material (id 21), landing foam, one spray system. The WIP's
+    `sin()`-hashed jitter is now an integer hash, for cross-platform determinism.
+  - **Roads:** a road-bed flag per cell (cache magic VFL3). A 0.25 m step on a road is drawn as a ramp; heights and
+    collision are unchanged.
+  - **Belorgard:** 32 more pieces plus an outer ring (4 back-lot cottages, gardens, an orchard). 114 pieces within
+    62 m (round two had 66); bare 8 m cells 4/86 (was 53/93).
+  - **Tavern:** a walkable 12 x 9 m hall, and the door contract `ValleyLandscapeBuilder.tavern_entry` for WS2.
+  - **`road_vignettes` static check:** now reads the committed plan JSON and PASSes. Spec decisions 49-56 are added.
+- **Golden values:** none changed. The PC should run `test_valley_ground` on Windows and compare
+  `field_digest=95312ac758b19e26`.
+- **Cold load** (headless, 4x oversubscribed, diagnostic only): 146 s cold, 57 s warm. The windowed 30 s gate is still
+  owed.
+- **Hand-offs:**
+  - The tavern door contract goes to slice-ws2. It is merging this branch and moving "Rest at the Tavern" onto it.
+  - The doubled inn furniture (`ValleyResidents._build_furniture` must skip `"furniture": "world"` zones) also goes to
+    slice-ws2, written to apply on top of overhaul-ai.
+- **Merge:** `data/ai/belorgard_places.json` is also edited by overhaul-ai (market zone vs inn zones), so merge by hand
+  if it conflicts. The craft-job worker dispatch is unchanged, so valley-crash's file is untouched.
