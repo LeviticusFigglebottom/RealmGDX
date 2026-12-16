@@ -5,7 +5,7 @@ extends SceneTree
 ## zero raw keys/RNG/player singletons, zero orphan leaks, and exact Ambience bus cleanup:
 ##   1. RealmLauncher boot -> MainMenu tooltips (all 4 realms + core nav), optional SoundBank foley,
 ##      Settings, and default 6-chapter World Codex (507 entries)
-##   2. LivingValley launch -> Compact 2-column ValleyPauseMenu fits BOTH 1600x900 & 1280x720
+##   2. LivingValley launch -> the one-column gilt ValleyPauseMenu (spec S05) fits BOTH 1600x900 & 1280x720
 ##      (including text_scale=1.50!) with 0 clipping/overflow and all canonical button names intact
 ##   3. Wave 6 Interactive RPG Pillars wired into DevConsole (>= 76 live subsystems across >= 7 domains)
 ##      and extended 10-chapter WorldCodexModel (>= 850 entries, 0 duplicates, 2P slot isolation)
@@ -206,9 +206,9 @@ func _run() -> void:
 	)
 
 	# ==========================================================================
-	# 2. Living Valley: Compact 2-Column Pause Menu (1600x900 & 1280x720 + text_scale=1.50)
+	# 2. Living Valley: the pause column (1600x900 & 1280x720 + text_scale=1.50)
 	# ==========================================================================
-	print("\n== 2. Living Valley Compact 2-Column Pause Menu & Non-Overflow Layout Verification")
+	print("\n== 2. Living Valley Pause Column & Non-Overflow Layout Verification")
 	var v_res := launcher.start_world_from_config({
 		"scene": RealmLauncher.SCENE_VALLEY,
 		"seed": 4242,
@@ -230,22 +230,47 @@ func _run() -> void:
 		"settlement=%s" % (valley.session.settlement_name() if valley != null and valley.session != null else "none")
 	)
 
-	var p_grid := pm.find_child("PauseActionGrid", true, false) as GridContainer
-	var pm_codex := pm.find_child("CodexMenuButton", true, false) as Button
-	var pm_alm := pm.find_child("AlmanacMenuButton", true, false) as Button
-	var pm_photo := pm.find_child("PhotoModeButton", true, false) as Button
-	var pm_menu := pm.find_child("MainMenuButton", true, false) as Button
+	# The pause menu is the one gilt column of UI_GODOT_AUDIT_SPEC S05 (it replaced the 2-column grid): every
+	# canonical action by name, in order, Resume first and primary; one column, no grid; the place and the date
+	# over it; the foot line names the key that goes back to the world. (The codex is reached from the journal,
+	# spec S17; its 850+ entries are gated in section 3. Its old "850+" button label is dev jargon on the pause
+	# menu now, test_overhaul_p1_ui_detox.)
+	var p_column := pm.find_child("PauseColumn", true, false) as VBoxContainer
+	var p_grids := p_column.find_children("*", "GridContainer", true, false) if p_column != null else []
 	var pm_resume := pm.find_child("ResumeButton", true, false) as Button
-	var pm_footer := pm.find_child("PauseControlsFooter", true, false) as Label
-
+	var pm_journal := pm.find_child("JournalMapButton", true, false) as Button
+	var pm_settings := pm.find_child("SettingsMenuButton", true, false) as Button
+	var pm_save := pm.find_child("QuickSaveMenuButton", true, false) as Button
+	var pm_menu := pm.find_child("MainMenuButton", true, false) as Button
+	var pm_quit := pm.find_child("QuitDesktopButton", true, false) as Button
+	var pm_title := pm.find_child("PauseTitle", true, false) as Label
+	var pm_status := pm.find_child("PauseSubtitle", true, false) as Label
+	var pm_foot := pm.find_child("PauseFeedbackLabel", true, false) as Label
+	pm.refresh()
+	var pm_actions: Array[Button] = [pm_resume, pm_journal, pm_settings, pm_save, pm_menu, pm_quit]
+	var actions_ok := true
+	var last_index := -1
+	for b: Button in pm_actions:
+		actions_ok = actions_ok and b != null and b.text.strip_edges() != "" and is_zero_approx(b.rotation) \
+			and p_column != null and p_column.is_ancestor_of(b) and b.get_index() > last_index
+		if b != null:
+			last_index = b.get_index()
+	var pause_key := ""
+	if valley != null and valley.input_binder != null:
+		var pk: Array = valley.input_binder.get_effective_binding(0, "pause").get("keys", [])
+		pause_key = InputBinder.human_label(pk[0]) if not pk.is_empty() else ""
+	var pause_action_count := 0
+	for b: Button in pm_actions:
+		pause_action_count += 1 if b != null else 0
 	_ok(
-		p_grid != null and p_grid.columns == 2
-		and pm_resume != null and pm_codex != null and pm_alm != null and pm_photo != null and pm_menu != null
-		and pm_codex.text.find("850+") >= 0
-		and pm_footer != null and pm_footer.text.find("O Codex") >= 0 and pm_footer.text.find("T Almanac") >= 0
-		and pm_footer.text.find("Esc Pause") >= 0,
-		"SR-07 ValleyPauseMenu uses crisp 2-column GridContainer preserving all canonical button names & 850+ Codex label",
-		"cols=%d codex_txt='%s'" % [p_grid.columns if p_grid != null else -1, pm_codex.text if pm_codex != null else ""]
+		p_column != null and p_grids.is_empty() and actions_ok
+		and pm_resume.theme_type_variation == &"PrimaryButton"
+		and pm_title != null and pm_title.text.strip_edges() != "" and pm_status != null and pm_status.text.strip_edges() != ""
+		and pm_foot != null and pause_key != "" and pm_foot.text.begins_with(pause_key) and pm_foot.text.find("back to the world") >= 0,
+		"SR-07 ValleyPauseMenu is one gilt column (spec S05) with every canonical action named in order, Resume first, and a foot line naming the pause key",
+		"column=%s grids=%d actions=%d/6 title='%s' status='%s' foot='%s'" % [
+			str(p_column != null), p_grids.size(), pause_action_count,
+			pm_title.text if pm_title != null else "", pm_status.text if pm_status != null else "", pm_foot.text if pm_foot != null else ""]
 	)
 
 	# Test fit inside 1600x900 @ 1.0, 1280x720 @ 1.0, AND 1280x720 @ text_scale=1.50!
@@ -260,7 +285,7 @@ func _run() -> void:
 	var fits_900 := pm.fits_viewport(Vector2(1600.0, 900.0)) and rect_900.size.x <= 1600.0 and rect_900.size.y <= 900.0
 	_ok(
 		fits_900 and _subtree_upright(pm),
-		"SR-08 Compact 2-column ValleyPauseMenu fits strictly inside 1600x900 with 0 overflow & 100% upright",
+		"SR-08 The ValleyPauseMenu column fits strictly inside 1600x900 with 0 overflow & 100% upright",
 		"rect=%s" % str(rect_900)
 	)
 
@@ -271,7 +296,7 @@ func _run() -> void:
 	var fits_720 := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720.end.x <= 1600.0 and rect_720.end.y <= 900.0  # canvas du: a 1280x720 window is a 1600x900 du canvas (keep_height)
 	_ok(
 		fits_720,
-		"SR-09 Compact 2-column ValleyPauseMenu fits strictly inside 1280x720 at text_scale=1.00 with 0 clipping",
+		"SR-09 The ValleyPauseMenu column fits strictly inside 1280x720 at text_scale=1.00 with 0 clipping",
 		"rect=%s" % str(rect_720)
 	)
 
@@ -281,7 +306,7 @@ func _run() -> void:
 	var fits_720_big := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720_big.end.x <= 1600.0 and rect_720_big.end.y <= 900.0  # canvas du: a 1280x720 window is a 1600x900 du canvas (keep_height)
 	_ok(
 		fits_720_big,
-		"SR-10 Compact 2-column ValleyPauseMenu fits strictly inside 1280x720 even at text_scale=1.50 with 0 overflow",
+		"SR-10 The ValleyPauseMenu column fits strictly inside 1280x720 even at text_scale=1.50 with 0 overflow",
 		"rect=%s" % str(rect_720_big)
 	)
 
@@ -667,7 +692,7 @@ func _run() -> void:
 		"subsystems_total": sub_total,
 		"gameplay_pillars": gp_ids,
 		"wave6_pillar_hashes": w6_hashes,
-		"pause_grid_columns": p_grid.columns if p_grid != null else 0,
+		"pause_column_actions": pause_action_count,
 		"pause_fits_900": fits_900,
 		"pause_fits_720": fits_720,
 		"pause_fits_720_150": fits_720_big,

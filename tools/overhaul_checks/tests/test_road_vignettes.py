@@ -125,6 +125,24 @@ def test_static_extraction_fixture(tmp_path):
     assert {(v["id"], v["x"], v["z"]) for v in lay["vignettes"]} == {("mill", 100.0, 0.0), ("shrine", 150.0, 4.0)}
 
 
+def test_static_extraction_reads_the_grammar_plan(tmp_path):
+    c = config()
+    write(tmp_path, c["road_vignettes"]["static_source"],
+          "var road_defs := [\n\t{\"id\": \"a\", \"pts\": [Vector2(0, 0), Vector2(100, 0), Vector2(200, 0)]},\n]\n"
+          "var landmarks = {\n\t\"shrine\": g.call(150, 4),\n}\n")
+    write(tmp_path, c["road_vignettes"]["static_plan"],
+          json.dumps({"placed": [{"id": "a#0", "type": "roadside_campfire", "x": 60.0, "z": 3.0}]}))
+    lay = rv.extract_static(str(tmp_path), c)
+    assert {(v["id"], v["type"], v["from"]) for v in lay["vignettes"]} == {
+        ("shrine", "shrine", "landmarks"), ("a#0", "roadside_campfire", "plan")}
+    assert lay["source"].endswith(c["road_vignettes"]["static_plan"])
+
+
+def test_static_repo_counts_the_plan():
+    lay = rv.extract_static(REPO, config())
+    assert any(v["from"] == "plan" for v in lay["vignettes"])
+
+
 def test_cli_exit_codes(tmp_path):
     p = tmp_path / "l.json"
     p.write_text(json.dumps({**layout([30, 250]), "exclude_circles": []}))

@@ -38,6 +38,11 @@ static func make_prop(kind: StringName) -> Node3D:
 ## high (SCALE.md bench, NpcAssembler.apply_posture). Nothing is stretched: a table longer than the model is two or
 ## three of them end to end, so the boards keep their width.
 static func build_furniture(seats: Array, tables: Array, goods: Array = []) -> ArrayMesh:
+	return AiVoxelModels.merged(furniture_placements(seats, tables, goods))
+
+
+## The same seats, tables and goods as [{model, xf: Transform3D}] (one entry per model drawn).
+static func furniture_placements(seats: Array, tables: Array, goods: Array = []) -> Array:
 	var placements: Array = []
 	for s_v: Variant in seats:
 		var s := s_v as Dictionary
@@ -56,4 +61,36 @@ static func build_furniture(seats: Array, tables: Array, goods: Array = []) -> A
 	for g_v: Variant in goods:
 		var g := g_v as Dictionary
 		placements.append({"model": String(g["model"]), "xf": Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["pos"] as Vector3)})
-	return AiVoxelModels.merged(placements)
+	return placements
+
+
+## A static body with one box per placement, the model's own bounds, on collision layer 1 (world): the third-person
+## camera's probe sees layer 1 only, so the boom shortens in front of a table or a bench instead of putting the lens
+## inside it (round three, item 4), and nobody walks through the furniture. Mask 0: it never looks for anything.
+static func build_colliders(placements: Array, body_name := "FurnitureColliders") -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = body_name
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shapes: Dictionary = {}       # model -> [BoxShape3D, centre]
+	var n := 0
+	for p_v: Variant in placements:
+		var p := p_v as Dictionary
+		var model := String(p.get("model", ""))
+		if not shapes.has(model):
+			var me := AiVoxelModels.mesh(model)
+			if me == null:
+				continue
+			var bb := me.get_aabb()
+			var box := BoxShape3D.new()
+			box.size = Vector3(maxf(bb.size.x, 0.05), maxf(bb.size.y, 0.05), maxf(bb.size.z, 0.05))
+			shapes[model] = [box, bb.get_center()]
+		var sh: Array = shapes[model]
+		var xf: Transform3D = p["xf"]
+		var cs := CollisionShape3D.new()
+		cs.name = "Box%d_%s" % [n, model]
+		cs.shape = sh[0] as BoxShape3D
+		cs.transform = Transform3D(xf.basis, xf * (sh[1] as Vector3))
+		body.add_child(cs)
+		n += 1
+	return body

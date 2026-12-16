@@ -935,6 +935,66 @@ func _refine_contact_pose(hb: Hurtbox, ct_prev: float, t_init: float, tb: float,
 	return best_t
 
 
+## Of the target's boxes the sweep overlapped, the one the blade's own segment reaches first (refined
+## contact distance <= 5 mm, earliest clip time); if the blade only grazes them all with its radius
+## shell, the box it passes closest to. Returns [hurtbox, clip time of the contact pose].
+func _blade_contact(boxes: Array, ct_prev: float, t_init: float, tb: float, a1: float, sub_dt: float) -> Array:
+	var touch_hb: Hurtbox = null
+	var touch_t := INF
+	var graze_hb: Hurtbox = null
+	var graze_t := t_init
+	var graze_d := INF
+	for hb: Hurtbox in boxes:
+		var t := _refine_contact_pose(hb, ct_prev, t_init, tb, a1)
+		_pose_at(t)
+		var d := float(_seg_hb_dist(_segment(), hb)[0])
+		if d <= 0.005:
+			if t < touch_t:
+				touch_t = t
+				touch_hb = hb
+		elif d < graze_d:
+			graze_d = d
+			graze_hb = hb
+			graze_t = t
+	if touch_hb != null:
+		return [touch_hb, touch_t]
+	# Only the shell grazed: follow the arc on (sub-step sized steps) while the shell stays on the body;
+	# if the blade meets one of the target's boxes in that span, that is where the blow lands.
+	var tgt := graze_hb.actor as RigActor if graze_hb != null else null
+	if tgt != null and a1 > graze_t:
+		var radius := float(_fam_geom().radius)
+		var step := maxf(sub_dt * 0.5, 0.0005)
+		var all_boxes := tgt._hurt_areas()
+		var t_prev := graze_t
+		var t := graze_t
+		while t < a1:
+			t = minf(t + step, a1)
+			_pose_at(t)
+			var seg := _segment()
+			var near := INF
+			var hit_hb: Hurtbox = null
+			for hb: Hurtbox in all_boxes:
+				var d := float(_seg_hb_dist(seg, hb)[0])
+				near = minf(near, d)
+				if d <= 0.0 and hit_hb == null:
+					hit_hb = hb
+			if hit_hb != null:
+				var lo := t_prev
+				var hi := t
+				for _k in 8:
+					var mid := (lo + hi) * 0.5
+					_pose_at(mid)
+					if float(_seg_hb_dist(_segment(), hit_hb)[0]) > 0.0:
+						lo = mid
+					else:
+						hi = mid
+				return [hit_hb, hi]
+			if near > radius:
+				break
+			t_prev = t
+	return [graze_hb, graze_t]
+
+
 ## Sweeps the swing from clip time ta to tb in sub-steps small enough that the blade's tip moves at most
 ## ~4 cm per step (a one-tick overhead can sweep > 1 m), so the swept volume follows the real arc. On
 ## contact the body is refined and re-posed to the actual hurtbox contact time and hit-stop freezes it there.
@@ -968,7 +1028,8 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 		if not by_actor.is_empty():
 			# The earliest contact among the actors overlapped in this sub-step decides the freeze pose.
 			var best_t := 2.0
-			var primary_hb: Hurtbox = null
+			var primary_cc: Dictionary = {}
+			var primary_tgt: RigActor = null
 			var hits := []
 			for tgt in by_actor:
 				var cc := HitSweeper.contact(by_actor[tgt], prev[0], prev[1], seg[0], seg[1], radius)
@@ -978,10 +1039,15 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1:
 				hits.append(cc)
 				if float(cc.t) < best_t:
 					best_t = float(cc.t)
-					primary_hb = cc.hurtbox
+					primary_cc = cc
+					primary_tgt = tgt
 			var tc := lerpf(ct_prev, ct, clampf(best_t, 0.0, 1.0))
-			if primary_hb != null:
-				tc = _refine_contact_pose(primary_hb, ct_prev, tc, tb, act_end)
+			if primary_tgt != null:
+				# The swept radius shell can touch one box (a hanging forearm) a moment before the blade itself
+				# meets another (the hips): the blow is where the blade lands, not where its shell first grazed.
+				var pick := _blade_contact(by_actor[primary_tgt], ct_prev, tc, tb, act_end, ct - ct_prev)
+				primary_cc.hurtbox = pick[0]
+				tc = float(pick[1])
 			_pose_at(tc)
 			var cseg := _segment()
 			for cc: Dictionary in hits:

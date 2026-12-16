@@ -315,6 +315,40 @@ func _run() -> void:
 		"Animals amble on their walk frames between mouthfuls, birds peck, a wary rabbit sits up, and there are crows",
 		"crows=%d ambling_now=%d frames_seen=%d missing=%s rabbit_alert=%s" % [int(w.counts["crow"]), int(w.counts["ambling"]), frames_seen.size(), ", ".join(missing_frames), str(alert_seen)])
 
+	# ---- round three: an arrow landing near a herd scatters it; a passing cart makes deer look up ----
+	var deer2 := w.nearest("deer", Vector3(-200, 0, -200))
+	var arrow_ok := false
+	var cart_ok := false
+	var cart_calm := false
+	if deer2 != null:
+		for _i in 80:
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+		var calm_before := deer2.state != WildlifeHerds.FLEE
+		var scares := w.arrow_scares
+		w.notify_arrow_impact(Vector3(deer2.pos.x + 3.0, 0.0, deer2.pos.y))
+		w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "sneak"}])
+		arrow_ok = calm_before and deer2.state == WildlifeHerds.FLEE and w.arrow_scares > scares
+	var deer3: WildlifeHerds.Animal = null
+	for a: WildlifeHerds.Animal in w.animals:
+		if a.species == "deer" and a.state == WildlifeHerds.GRAZE and (deer2 == null or a.herd != deer2.herd):
+			deer3 = a
+			break
+	if deer3 != null:
+		var cart_at := Vector3(deer3.pos.x + 7.0, 0.0, deer3.pos.y)
+		w.set_carts([cart_at])
+		for _i in 5:
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+		cart_ok = deer3.state == WildlifeHerds.WARY and w.cart_wary >= 1
+		w.set_carts([])
+		for _i in 120:
+			w.tick(0.1, [{"pos": Vector3(900, 0, 900), "gait": "walk"}])
+		cart_calm = deer3.state == WildlifeHerds.GRAZE
+	var col_body := d.residents.find_child("SeatsAndTablesColliders", false, false) as StaticBody3D
+	var col_n := col_body.get_child_count() if col_body != null else 0
+	_gate("LIFE-17", arrow_ok and cart_ok and cart_calm and col_body != null and col_body.collision_layer == 1 and col_n >= 20,
+		"An arrow landing 3 m from a grazing deer sends it running; a cart passing 7 m off makes a deer look up, and it grazes again once the cart is gone; seats and tables carry world colliders",
+		"arrow_bolts=%s cart_wary=%s calm_after=%s colliders=%d" % [str(arrow_ok), str(cart_ok), str(cart_calm), col_n])
+
 	var wagons := 0
 	for g: RoadTraffic.Group in d.traffic.groups:
 		if g.wagon:
@@ -340,8 +374,8 @@ func _run() -> void:
 	var tb := table_mesh.get_aabb().size if table_mesh != null else Vector3.ZERO
 	var table_ok := absf(tb.z - one_table.z) < 0.01 and absf(tb.y - one_table.y) < 0.01 and absf(tb.x - 2.0 * one_table.x) < 0.01
 	var goods_n := (d.residents.call(&"_goods_list") as Array).size()
-	_gate("LIFE-14", wagons == 1 and int(wheel_n["cart"]) == 2 and int(wheel_n["wagon"]) == 4 and hub_off < 0.001 and table_ok and goods_n >= 9,
-		"One arterial cart is a four-wheel wagon, every wheel sits on its hub marker, a 3 m table is two models end to end, goods stand at the stalls",
+	_gate("LIFE-14", wagons == 1 and int(wheel_n["cart"]) == 2 and int(wheel_n["wagon"]) == 4 and hub_off < 0.001 and table_ok and goods_n >= 7,
+		"One arterial cart is a four-wheel wagon, every wheel sits on its hub marker, a 3 m table is two models end to end, goods stand by the serving board and the granary bay",
 		"wagons=%d cart_wheels=%d wagon_wheels=%d worst_hub_offset=%.4f m table=%s (model %s) goods=%d" % [wagons, int(wheel_n["cart"]), int(wheel_n["wagon"]), hub_off, str(tb), str(one_table), goods_n])
 
 	# A player sits down on a bench somebody holds: the resident goes to another seat or stands by.

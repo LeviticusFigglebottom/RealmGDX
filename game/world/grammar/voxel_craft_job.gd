@@ -45,7 +45,7 @@ func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
 	var pf: Dictionary
-	if String(st["kind"]) == "structure":
+	if String(st["kind"]) == "structure" and String(st["type"]) not in Craft.PEN_STRUCTURES:
 		var kind := String(st["type"])
 		var sd := int(st["seed"])
 		var path := _cache_path(kind, sd)

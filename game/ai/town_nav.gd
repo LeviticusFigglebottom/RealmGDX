@@ -12,12 +12,25 @@ const MAX_NODES_EXPANDED := 400
 
 var boxes: Array[Dictionary] = []     # {c: Vector2, hx, hz, ax: Vector2 (local +x in world), az: Vector2}
 var _corners: PackedVector2Array = PackedVector2Array()
+## The route corners that stand in the open (the A* nodes after start and goal), and whether each pair of them sees
+## the other (0 not asked yet, 1 clear, 2 blocked). Boxes do not move, so a pair is tested once for the whole run
+## instead of once per route: a walk-to-work route used to cost a few ms of segment tests, enough for a frame
+## spike when several people set out on the same minute (round three). Any new box clears both.
+var _open: PackedVector2Array = PackedVector2Array()
+var _open_ok := false
+## Per box, its world-space bounds at INFLATE_M (min x, min z, max x, max z) with a millimetre to spare: is_clear
+## skips a box whose bounds a segment's bounds do not touch, before the exact oriented test (same answers, fewer tests).
+var _bb: PackedFloat32Array = PackedFloat32Array()
+const BB_SPARE_M := 0.001
+var _vis: PackedByteArray = PackedByteArray()
 
 
 ## Reads every box collision shape under `body` (the town's static architecture body).
 func build_from_body(body: Node) -> int:
 	boxes.clear()
 	_corners.clear()
+	_bb.clear()
+	_open_ok = false
 	if body == null or not is_instance_valid(body):
 		return 0
 	for c: Node in body.get_children():
@@ -37,6 +50,10 @@ func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vec
 	var ax := axis_x.normalized() if axis_x.length_squared() > 1e-6 else Vector2(1, 0)
 	var az := axis_z.normalized() if axis_z.length_squared() > 1e-6 else Vector2(0, 1)
 	boxes.append({"c": center, "hx": hx, "hz": hz, "ax": ax, "az": az})
+	_open_ok = false
+	var ex := absf(ax.x) * (hx + INFLATE_M) + absf(az.x) * (hz + INFLATE_M) + BB_SPARE_M
+	var ez := absf(ax.y) * (hx + INFLATE_M) + absf(az.y) * (hz + INFLATE_M) + BB_SPARE_M
+	_bb.append_array(PackedFloat32Array([center.x - ex, center.y - ez, center.x + ex, center.y + ez]))
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			_corners.append(center + ax * sx * (hx + CORNER_M) + az * sz * (hz + CORNER_M))
@@ -105,8 +122,15 @@ static func _seg_hits_box(b: Dictionary, a: Vector2, c: Vector2, inflate: float)
 
 
 func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) -> bool:
+	var x0 := minf(a.x, c.x)
+	var x1 := maxf(a.x, c.x)
+	var z0 := minf(a.y, c.y)
+	var z1 := maxf(a.y, c.y)
 	for i in boxes.size():
 		if i == ignore_a or i == ignore_b:
+			continue
+		var k := i * 4
+		if _bb[k] > x1 or _bb[k + 2] < x0 or _bb[k + 1] > z1 or _bb[k + 3] < z0:
 			continue
 		if _seg_hits_box(boxes[i], a, c, INFLATE_M):
 			return false
@@ -136,10 +160,17 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 		return _dedupe(out)
 
 	# A* over the box corners that are themselves in the open.
+	if not _open_ok:
+		_open = PackedVector2Array()
+		for c: Vector2 in _corners:
+			if box_index_at(c) < 0:
+				_open.append(c)
+		_vis = PackedByteArray()
+		_vis.resize(_open.size() * _open.size())
+		_open_ok = true
+	var m := _open.size()
 	var nodes := PackedVector2Array([start, goal])
-	for c: Vector2 in _corners:
-		if box_index_at(c) < 0:
-			nodes.append(c)
+	nodes.append_array(_open)
 	var n := nodes.size()
 	var g := PackedFloat32Array()
 	g.resize(n)
@@ -178,7 +209,13 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 			var ng := g[cur] + step
 			if ng >= g[j]:
 				continue
-			if not is_clear(nodes[cur], nodes[j]):
+			if cur >= 2 and j >= 2:
+				var vi := (cur - 2) * m + (j - 2)
+				if _vis[vi] == 0:
+					_vis[vi] = 1 if is_clear(nodes[cur], nodes[j]) else 2      # one way: the same test as before, bit for bit
+				if _vis[vi] == 2:
+					continue
+			elif not is_clear(nodes[cur], nodes[j]):
 				continue
 			g[j] = ng
 			came[j] = cur

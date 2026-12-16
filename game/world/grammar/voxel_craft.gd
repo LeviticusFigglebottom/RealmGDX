@@ -8,6 +8,8 @@ extends RefCounted
 ## hooks: Array}. Its origin is the footprint centre at ground level; +Z is its front.
 
 const S := 1.0 / 16.0
+## Buildings drawn by a Pen here (not grown by a grammar): CraftJob builds them like props.
+const PEN_STRUCTURES: Array[String] = ["tavern_hall"]
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 
 var pal: VoxelPalette
@@ -406,6 +408,12 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
+		"tavern_hall": out = _tavern_hall(seed_v)
+		"washing_line": out = _washing_line(seed_v)
+		"hay_wagon": out = _hay_wagon(seed_v)
+		"smith_stock": out = _smith_stock(seed_v)
+		"water_trough": out = _water_trough(seed_v)
+		"chicken_coop": out = _chicken_coop(seed_v)
 		_: out = _campfire(seed_v)
 	return out
 
@@ -1058,7 +1066,8 @@ func _bunting(sd: int) -> Dictionary:
 	return _finish(p, false)
 
 
-## A hanging sign on a post. sd 0: the Sunken Flagon's tankard; 1: the smith's hammer.
+## A hanging sign on a post. sd % 5: 0 the Sunken Flagon's tankard, 1 the smith's hammer, 2 the granary's sheaf,
+## 3 the cobbler's boot, 4 the baker's loaf.
 func _sign(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 48, 64, 24, sd)
 	p.drum(&"cobble", -12, 0, 0, 1, 3.0)
@@ -1072,13 +1081,26 @@ func _sign(sd: int) -> Dictionary:
 	p.fill(p.one(&"oak", 0), -8, 44, -1, 11, 44, 0)
 	p.fill(p.one(&"oak", 0), -8, 29, -1, 11, 29, 0)
 	for face: int in [-2, 1]:
-		if sd % 2 == 0:
-			p.fill(p.one(&"hay", 2), -2, 32, face, 5, 40, face)
-			p.fill(p.one(&"canvas", 2), -2, 40, face, 5, 41, face)
-			p.fill(p.one(&"hay", 2), 6, 34, face, 7, 38, face)
-		else:
-			p.fill(p.one(&"iron", 1), -4, 37, face, 7, 41, face)
-			p.fill(p.one(&"plank", 0), 1, 31, face, 2, 36, face)
+		match sd % 5:
+			0:      # the Flagon's tankard
+				p.fill(p.one(&"hay", 2), -2, 32, face, 5, 40, face)
+				p.fill(p.one(&"canvas", 2), -2, 40, face, 5, 41, face)
+				p.fill(p.one(&"hay", 2), 6, 34, face, 7, 38, face)
+			1:      # the smith's hammer
+				p.fill(p.one(&"iron", 1), -4, 37, face, 7, 41, face)
+				p.fill(p.one(&"plank", 0), 1, 31, face, 2, 36, face)
+			2:      # the granary's sheaf
+				for k in 5:
+					p.fill(p.one(&"wheat", k), -3 + k * 2, 31, face, -3 + k * 2, 42 - absi(k - 2), face)
+				p.fill(p.one(&"rope", 0), -4, 35, face, 6, 36, face)
+			3:      # the cobbler's boot
+				p.fill(p.one(&"boot", 0), -2, 33, face, 2, 42, face)
+				p.fill(p.one(&"boot", 1), -2, 31, face, 7, 33, face)
+			_:      # the baker's loaf and sheaf of wheat
+				p.fill(p.one(&"hay", 3), -4, 32, face, 7, 36, face)
+				p.fill(p.one(&"hay", 1), -3, 37, face, 6, 38, face)
+				p.fill(p.one(&"hay", 0), -1, 34, face, -1, 37, face)
+				p.fill(p.one(&"hay", 0), 3, 34, face, 3, 37, face)
 	return _finish(p, false)
 
 
@@ -1726,3 +1748,427 @@ func mill_wheel(spec: Dictionary) -> ArrayMesh:
 				p.vol.fill_box(Vector3i(0, c + dy, c + dz), Vector3i(wid + 3, c + dy, c + dz), iron if d > 1.5 else oak)
 	var off := Vector3(-float(wid + 4) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
 	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+
+
+# ------------------------------------------------------------------ the Sunken Flagon (walkable)
+
+## Seats of the taproom (local metres, +Z out of the front door; yaw 0 faces +Z). ValleySitePlan and the AI's
+## belorgard_places.json read the same numbers: three trestle tables, two benches each, two places a bench.
+const TAVERN_TABLES: Array[Vector2] = [Vector2(-2.75, -1.25), Vector2(-2.75, 1.625), Vector2(0.625, -0.875)]
+const TAVERN_HALF := Vector2(6.0, 4.5)
+
+
+## The Sunken Flagon: a 12 x 9 m two-storey timber hall on a stone plinth, jettied upper floor, steep thatch and a
+## stone stack at the back. Inside, a taproom you walk into: an inglenook hearth with a fire, the bar along the east
+## wall with its kegs and shelves, three trestle tables with benches, lanterns from the joists, and a stair along the
+## west wall up to the sleeping loft (two beds, a chest, a rug). Front is +Z; the door is in the middle of it.
+func _tavern_hall(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 208, 192, 176, sd)
+	# Pen z runs -88..87; the hall's ground walls are x -96..95, z -72..71, the upper front wall jetties to 77.
+	var pl := p.one(&"plank", 0)
+	# ---- plinth and floor
+	p.slab(&"ashlar", -96, 0, -72, 95, 10, -69, 3)
+	p.slab(&"ashlar", -96, 0, 68, 95, 10, 71, 3)
+	p.slab(&"ashlar", -96, 0, -68, -93, 10, 67, 3)
+	p.slab(&"ashlar", 92, 0, -68, 95, 10, 67, 3)
+	p.slab(&"plank", -92, 0, -68, 91, 0, 67, 1)
+	# ---- ground-floor walls: plaster between oak posts, rails and a wall plate
+	p.fill(p.one(&"plast", 0), -96, 11, -72, 95, 51, -69)
+	p.fill(p.one(&"plast", 1), -96, 11, 68, 95, 51, 71)
+	p.fill(p.one(&"plast", 2), -96, 11, -68, -93, 51, 67)
+	p.fill(p.one(&"plast", 0), 92, 11, -68, 95, 51, 67)
+	_tavern_frame(p, 11, 51)
+	# Door (1.25 m x 2.4 m) with a stone threshold, the leaf swung in against the wall.
+	p.clear(-10, 1, 68, 9, 38, 71)
+	p.box(&"oak", -12, 0, 67, -11, 40, 72)
+	p.box(&"oak", 10, 0, 67, 11, 40, 72)
+	p.box(&"oak", -12, 39, 67, 11, 41, 72)
+	p.slab(&"stone", -12, 0, 72, 11, 0, 76, 1)
+	p.slab(&"plank", 12, 1, 50, 13, 37, 66, 2)
+	p.fill(p.one(&"iron", 0), 12, 18, 51, 13, 19, 53)
+	# Ground windows: two front, two each side, one back (lattice panes, glowing warm).
+	for w: Array in [[0, -64], [0, -40], [0, 28], [0, 52], [1, -44], [1, 20], [2, -44], [2, 20], [3, 40]]:
+		_tavern_window(p, int(w[0]), int(w[1]), 18, 40)
+	# ---- ceiling joists and the upper floor (jettied 6 voxels over the front)
+	for x in range(-88, 92, 16):
+		p.box(&"oak", x, 52, -68, x + 2, 55, 77)
+	p.slab(&"plank", -96, 56, -72, 95, 59, 77, 2)
+	# Stairwell through the upper floor along the west wall.
+	p.clear(-92, 52, -40, -77, 59, 30)
+	# ---- upper walls (front on the jetty), frame, windows
+	p.fill(p.one(&"plast", 1), -96, 60, -72, 95, 103, -69)
+	p.fill(p.one(&"plast", 2), -96, 60, 74, 95, 103, 77)
+	p.fill(p.one(&"plast", 0), -96, 60, -68, -93, 103, 73)
+	p.fill(p.one(&"plast", 1), 92, 60, -68, 95, 103, 73)
+	_tavern_frame(p, 60, 103, true)
+	for w2: Array in [[0, -70], [0, -26], [0, 18], [0, 62], [1, -20], [2, -20], [3, -60], [3, 72]]:
+		_tavern_window(p, int(w2[0]), int(w2[1]), 70, 92, true)
+	p.box(&"oak", -96, 104, -72, 95, 107, -69)
+	p.box(&"oak", -96, 104, 74, 95, 107, 77)
+	# ---- roof: a steep thatch from front eave (z 83) to back eave (z -78), ridge along x, gables plastered
+	var rz0 := -78
+	var rz1 := 83
+	var mid := 0.5 * float(rz0 + rz1)
+	var half := 0.5 * float(rz1 - rz0)
+	for z in range(rz0, rz1 + 1):
+		var ry := 104 + int((half - absf(float(z) - mid)) * 0.8)
+		p.slab(&"thatch", -101, ry - 4, z, 100, ry, z, 2)
+		if absf(float(z) - mid) < 2.0:
+			p.slab(&"ridge", -101, ry + 1, z, 100, ry + 2, z, 1)
+	for y in range(108, 104 + int(half * 0.8)):
+		var reach := half - float(y - 104) / 0.8 - 6.0
+		if reach <= 0.0:
+			break
+		var za := int(ceil(mid - reach))
+		var zb := int(floor(mid + reach))
+		p.fill(p.one(&"plast", y), -96, y, za, -93, y, zb)
+		p.fill(p.one(&"plast", y + 1), 92, y, za, 95, y, zb)
+	for gx: int in [-96, 93]:
+		p.box(&"oak", gx, 104, int(mid) - 1, gx + 2, 104 + int(half * 0.8) - 6, int(mid) + 1)
+		p.beam(&"oak", Vector3(gx, 108, int(mid) - 50), Vector3(gx, 150, int(mid)), 2)
+		p.beam(&"oak", Vector3(gx, 108, int(mid) + 50), Vector3(gx, 150, int(mid)), 2)
+	# ---- inglenook hearth on the back wall, the stack through both floors and the roof
+	p.slab(&"ashlar", -26, 0, -68, 25, 51, -58, 4)
+	p.clear(-16, 1, -68, 15, 28, -58)
+	p.fill(p.one(&"dark", 0), -16, 1, -68, 15, 28, -67)
+	p.slab(&"stone", -26, 0, -57, 25, 0, -50, 1)
+	p.box(&"oak", -28, 29, -59, 27, 31, -56)
+	p.slab(&"trunk", -10, 1, -64, 9, 3, -61, 9)
+	p.slab(&"trunk", -6, 4, -63, 5, 5, -61, 9)
+	for k in 7:
+		var fx := -9 + k * 3
+		var fh := 3 + int(p.r(k) * 5.0)
+		p.fill(p.one(&"lamp", 0), fx, 3, -63, fx + 1, 3 + fh, -62)
+	p.light(p.cx, 8 + p.gy, p.cz - 60, Color(1.0, 0.56, 0.28), 2.6, 11.0)
+	p.fill(p.one(&"iron", 0), -4, 20, -63, 3, 21, -62)
+	p.fill(p.one(&"iron", 1), -1, 12, -63, 0, 19, -62)
+	p.drum(&"iron", 0, -61, 9, 13, 3.0)
+	# Over the mantel: a painted shield and a pair of crossed boar spears.
+	p.fill(p.one(&"paint", 0), -6, 36, -58, 5, 46, -58)
+	p.fill(p.one(&"paint", 1), -2, 36, -58, 1, 46, -58)
+	p.fill(p.one(&"iron", 1), -6, 46, -58, 5, 46, -58)
+	p.beam(&"oak", Vector3(-22, 34, -57), Vector3(-8, 48, -57), 1)
+	p.beam(&"oak", Vector3(21, 34, -57), Vector3(7, 48, -57), 1)
+	p.slab(&"ashlar", -18, 56, -72, 17, 103, -62, 4)
+	p.slab(&"ashlar", -10, 104, -72, 9, 180, -63, 4)
+	p.slab(&"stone", -6, 181, -70, 5, 182, -64, 1)
+	# ---- the bar along the east side, open at its back end; kegs on two racks against the east wall
+	p.slab(&"plank", 50, 1, -30, 56, 16, 34, 3)
+	p.slab(&"oak", 48, 17, -32, 57, 18, 36, 1)
+	p.slab(&"plank", 57, 1, 30, 91, 16, 34, 3)
+	p.slab(&"oak", 57, 17, 29, 91, 18, 36, 1)
+	for k2 in 4:
+		p.fill(p.one(&"ale", 0) if pal.groups.has(&"ale") else p.one(&"dark", 0), 49, 19, -22 + k2 * 14, 51, 22, -20 + k2 * 14)
+	p.slab(&"plank", 76, 1, -62, 91, 2, 26, 1)
+	p.slab(&"plank", 76, 20, -62, 91, 21, 26, 1)
+	for kz in range(-56, 26, 12):
+		_barrel(p, 84, kz, 3)
+		_barrel(p, 84, kz, 22)
+	p.slab(&"plank", 86, 40, -62, 91, 41, 26, 1)
+	for kz2 in range(-60, 24, 5):
+		var kind := posmod(kz2 * 7 + sd, 3)
+		if kind == 0:
+			p.fill(p.one(&"stone", kz2), 87, 42, kz2, 89, 46, kz2 + 2)
+		elif kind == 1:
+			p.fill(p.one(&"glass", 0), 88, 42, kz2, 88, 47, kz2)
+		else:
+			p.fill(p.one(&"plank", kz2), 87, 42, kz2, 89, 44, kz2 + 2)
+	_crate(p, 60, 0, 18, 10, sd)
+	_sack(p, 66, 8, 0)
+	p.light(p.cx + 70, 40 + p.gy, p.cz + 0, Color(1.0, 0.7, 0.4), 1.2, 6.0)
+	_tavern_lantern(p, 70, 0)
+	# ---- three trestle tables with a bench each side
+	for t in TAVERN_TABLES.size():
+		var tc := TAVERN_TABLES[t] * 16.0
+		var tx := int(tc.x)
+		var tz := int(tc.y)
+		p.slab(&"plank", tx - 20, 12, tz - 6, tx + 19, 13, tz + 6, 1)
+		for lx: int in [tx - 16, tx + 14]:
+			p.slab(&"oak", lx, 0, tz - 4, lx + 2, 11, tz + 4, 4)
+		p.box(&"oak", tx - 15, 4, tz - 1, tx + 15, 5, tz + 1)
+		for bz: int in [tz - 13, tz + 13]:
+			p.slab(&"plank", tx - 20, 7, bz - 2, tx + 19, 8, bz + 2, 1)
+			for blx: int in [tx - 18, tx + 16]:
+				p.box(&"oak", blx, 0, bz - 2, blx + 2, 6, bz + 2)
+		# Jugs, cups and a trencher on the boards.
+		p.fill(p.one(&"stone", t), tx - 8, 14, tz - 2, tx - 6, 17, tz)
+		p.fill(p.one(&"plank", t + 1), tx + 2, 14, tz - 1, tx + 3, 15, tz)
+		p.fill(p.one(&"plank", t + 2), tx + 8, 14, tz + 1, tx + 9, 15, tz + 2)
+		p.fill(p.one(&"hay", t), tx - 2, 14, tz + 2, tx + 1, 14, tz + 4)
+		_tavern_lantern(p, tx, tz)
+		p.light(p.cx + tx, 38 + p.gy, p.cz + tz, Color(1.0, 0.72, 0.42), 1.1, 6.0)
+		for sx: int in [-10, 10]:
+			p.hook("sit", tx + sx, tz - 13)
+			p.hook("sit", tx + sx, tz + 13)
+	# A settle and two stools by the fire.
+	p.slab(&"plank", -50, 7, -52, -34, 8, -48, 1)
+	p.slab(&"plank", -50, 9, -53, -34, 24, -53, 3)
+	for sl: int in [-50, -36]:
+		p.box(&"oak", sl, 0, -52, sl + 1, 6, -48)
+	for st2: Array in [[30, -48], [38, -40]]:
+		p.drum(&"trunk", int(st2[0]), int(st2[1]), 0, 7, 3.0)
+	# ---- the stair along the west wall: 15 steps of 4 up and 6 along, solid underneath, a rail on its open side
+	for k3 in 15:
+		var z0 := 44 - k3 * 6
+		p.slab(&"plank", -92, 0, z0, -77, k3 * 4 + 3, z0 + 5, 4)
+	p.box(&"oak", -76, 0, -40, -75, 75, -39)
+	p.beam(&"oak", Vector3(-76, 14, 46), Vector3(-76, 74, -40), 1)
+	p.box(&"oak", -76, 0, 46, -75, 18, 47)
+	# Guard rail round the stairwell upstairs.
+	p.box(&"oak", -76, 60, -40, -75, 75, 30)
+	p.box(&"oak", -92, 60, 30, -75, 75, 31)
+	for rx in range(-90, -76, 4):
+		p.box(&"oak", rx, 60, 30, rx, 74, 30)
+	# ---- the loft: two beds, a chest, a rug, a candle
+	for bx: int in [24, 58]:
+		p.slab(&"oak", bx, 60, -66, bx + 26, 65, -38, 6)
+		p.slab(&"canvas", bx + 1, 66, -65, bx + 25, 68, -39, 3)
+		p.fill(p.one(&"paint", bx / 24), bx + 1, 69, -52, bx + 25, 69, -39)
+		p.fill(p.one(&"canvas", 2), bx + 6, 69, -64, bx + 20, 71, -59)
+		p.box(&"oak", bx, 60, -68, bx + 26, 76, -67)
+	p.slab(&"plank", -60, 60, -66, -42, 69, -58, 3)
+	p.fill(p.one(&"iron", 0), -60, 66, -66, -42, 66, -58)
+	p.fill(p.one(&"paint", 1), -24, 60, -10, 20, 60, 30)
+	p.fill(p.one(&"paint", 0), -20, 60, -6, 16, 60, 26)
+	p.slab(&"plank", 0, 60, -66, 10, 72, -58, 4)
+	p.fill(p.one(&"lamp", 0), 4, 73, -63, 5, 75, -62)
+	p.light(p.cx + 5, 76 + p.gy, p.cz - 60, Color(1.0, 0.74, 0.44), 1.0, 7.0)
+	p.hook("tavern_door", 0, 74)
+	var out := _finish(p)
+	out["top"] = _chimney_top(p.vol, Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S)
+	# The stair is a ramp for the capsule and the camera (its voxel steps are 0.25 m, a wall to a capsule): two
+	# triangles from the floor in front of the first step to the loft floor, lying on the step nosings.
+	var col: PackedVector3Array = out["col"]
+	var ra := Vector3(-92.5, 0.0, 54.5) * S
+	var rb := Vector3(-76.5, 0.0, 54.5) * S
+	var rc := Vector3(-76.5, 60.0, -35.5) * S
+	var rd := Vector3(-92.5, 60.0, -35.5) * S
+	col.append(ra); col.append(rb); col.append(rc)
+	col.append(ra); col.append(rc); col.append(rd)
+	out["col"] = col
+	return out
+
+
+## Oak posts every 24 voxels, a sill and a mid rail, and a brace in every other panel, on all four walls between
+## heights y0 and y1. `upper` puts the front wall on the jetty (z 74..77).
+func _tavern_frame(p: Pen, y0: int, y1: int, upper := false) -> void:
+	var fz1 := 77 if upper else 71
+	var fz0 := 74 if upper else 68
+	var side_z1 := 73 if upper else 67
+	for x in range(-96, 96, 24):
+		p.box(&"oak", x, y0, -72, x + 2, y1, -72)
+		p.box(&"oak", x, y0, fz1, x + 2, y1, fz1)
+	p.box(&"oak", 93, y0, -72, 95, y1, -72)
+	p.box(&"oak", 93, y0, fz1, 95, y1, fz1)
+	for z in range(-72, side_z1 + 1, 24):
+		p.box(&"oak", -96, y0, z, -96, y1, z + 2)
+		p.box(&"oak", 95, y0, z, 95, y1, z + 2)
+	var mid := (y0 + y1) / 2
+	for ry: int in [y0, mid]:
+		p.box(&"oak", -96, ry, -72, 95, ry + 1, -72)
+		p.box(&"oak", -96, ry, fz1, 95, ry + 1, fz1)
+		p.box(&"oak", -96, ry, -72, -96, ry + 1, fz1)
+		p.box(&"oak", 95, ry, -72, 95, ry + 1, fz1)
+	for x2 in range(-96, 72, 48):
+		p.beam(&"oak", Vector3(x2 + 3, mid + 2, fz1), Vector3(x2 + 22, y1, fz1), 2)
+		p.beam(&"oak", Vector3(x2 + 3, mid + 2, -72), Vector3(x2 + 22, y1, -72), 2)
+	if upper:
+		# Jetty: joist ends and a bressumer under the overhang.
+		p.box(&"oak", -96, 56, 72, 95, 59, 77)
+	p.vol.fill_box(Vector3i(p.cx - 96, p.gy + y1, p.cz + fz0), Vector3i(p.cx + 95, p.gy + y1, p.cz + fz1), p.one(&"oak", 1))
+
+
+## A lattice window in wall `side` (0 front, 1 west, 2 east, 3 back), centred at `at` along it, sill y0 to head y1.
+func _tavern_window(p: Pen, side: int, at: int, y0: int, y1: int, upper := false) -> void:
+	var fz0 := 74 if upper else 68
+	var fz1 := 77 if upper else 71
+	var a0 := at - 7
+	var a1 := at + 7
+	match side:
+		0:
+			p.clear(a0, y0, fz0, a1, y1, fz1)
+			p.fill(p.one(&"pane", 0), a0, y0, fz0 + 1, a1, y1, fz0 + 2)
+			p.box(&"oak", a0 - 1, y0 - 1, fz0, a1 + 1, y0 - 1, fz1 + 1)
+			p.box(&"oak", a0 - 1, y1 + 1, fz0, a1 + 1, y1 + 1, fz1)
+			p.box(&"oak", at, y0, fz0 + 1, at, y1, fz0 + 2)
+			p.box(&"oak", a0, (y0 + y1) / 2, fz0 + 1, a1, (y0 + y1) / 2, fz0 + 2)
+		3:
+			p.clear(a0, y0, -72, a1, y1, -69)
+			p.fill(p.one(&"pane", 1), a0, y0, -71, a1, y1, -70)
+			p.box(&"oak", a0 - 1, y0 - 1, -73, a1 + 1, y0 - 1, -69)
+			p.box(&"oak", at, y0, -71, at, y1, -70)
+		_:
+			var x0 := -96 if side == 1 else 92
+			p.clear(x0, y0, a0, x0 + 3, y1, a1)
+			p.fill(p.one(&"pane", 0), x0 + 1, y0, a0, x0 + 2, y1, a1)
+			p.box(&"oak", x0 - (1 if side == 1 else 0), y0 - 1, a0 - 1, x0 + 3 + (1 if side == 2 else 0), y0 - 1, a1 + 1)
+			p.box(&"oak", x0 + 1, y0, at, x0 + 2, y1, at)
+			p.box(&"oak", x0 + 1, (y0 + y1) / 2, a0, x0 + 2, (y0 + y1) / 2, a1)
+
+
+## An iron lantern hung on a chain from the joists over (x, z).
+func _tavern_lantern(p: Pen, x: int, z: int) -> void:
+	p.fill(p.one(&"iron", 0), x, 42, z, x, 51, z)
+	p.fill(p.one(&"iron", 1), x - 2, 41, z - 2, x + 2, 41, z + 2)
+	p.fill(p.one(&"lamp", 0), x - 1, 36, z - 1, x + 1, 40, z + 1)
+	p.fill(p.one(&"iron", 0), x - 2, 35, z - 2, x + 2, 35, z + 2)
+
+
+# ------------------------------------------------------------------ town life (round three)
+
+## A washing line between two forked props: shirts, a sheet, breeches and a shift pegged out, a basket below.
+func _washing_line(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 112, 48, 24, sd)
+	for px: int in [-50, 49]:
+		p.box(&"oak", px, 0, 0, px + 1, 30, 1)
+		p.fill(p.one(&"oak", 1), px - 2, 31, 0, px + 3, 31, 1)
+		p.fill(p.one(&"oak", 1), px - 2, 32, 0, px - 2, 33, 1)
+		p.fill(p.one(&"oak", 1), px + 3, 32, 0, px + 3, 33, 1)
+	var rope := p.one(&"rope", 0)
+	var sag := func(x: int) -> int:
+		var u := float(x) / 50.0
+		return 31 - int(round(4.0 * (1.0 - u * u)))
+	for x in range(-49, 49):
+		p.fill(rope, x, sag.call(x), 0, x, sag.call(x), 0)
+	# [x0, width, drop, group, shade, shape]: 0 sheet, 1 shirt (sleeves), 2 breeches (two legs)
+	var things: Array = [[-44, 14, 16, &"canvas", 0, 0], [-27, 9, 10, &"paint", 1, 1], [-15, 7, 11, &"trous", 0, 2],
+		[-5, 9, 10, &"tunic", sd % 3, 1], [7, 16, 18, &"canvas", 2, 0], [26, 8, 13, &"canvas", 1, 1], [37, 7, 11, &"paint", 0, 2]]
+	for t: Array in things:
+		var x0 := int(t[0])
+		var w := int(t[1])
+		var dr := int(t[2])
+		var c := p.one(t[3], int(t[4]))
+		for x in range(x0, x0 + w):
+			var top: int = sag.call(x) - 1
+			match int(t[5]):
+				0:
+					p.fill(c, x, top - dr + ((x * 7 + sd) % 2), 0, x, top, 0)
+				1:
+					var sleeve := x < x0 + 2 or x >= x0 + w - 2
+					p.fill(c, x, top - (4 if sleeve else dr), 0, x, top, 0)
+				_:
+					var gap := x == x0 + w / 2
+					p.fill(c, x, top - (3 if gap else dr), 0, x, top, 0)
+			if x == x0 or x == x0 + w - 1:
+				p.fill(p.one(&"plank", 0), x, top + 1, 0, x, top + 2, 0)
+	p.drum(&"hay", 20, 8, 0, 5, 5.0, 3.6)
+	p.fill(p.one(&"canvas", 0), 17, 4, 6, 23, 6, 10)
+	return _finish(p)
+
+
+## A hay wain: a four-wheeled farm cart heaped with hay, shafts down, a fork stuck in the load.
+func _hay_wagon(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 112, 64, 64, sd)
+	var wx := -30
+	p.slab(&"plank", wx, 12, -14, wx + 52, 13, 14, 1)
+	for z: int in [-14, 14]:
+		for x in range(wx, wx + 53, 6):
+			p.box(&"oak", x, 14, z, x, 24, z)
+		p.box(&"oak", wx, 24, z, wx + 52, 25, z)
+	for wxo: int in [wx + 9, wx + 43]:
+		_wheel(p, wxo, 9, -16, 9)
+		_wheel(p, wxo, 9, 16, 9)
+		p.box(&"oak", wxo, 9, -15, wxo, 9, 15)
+	for k in 7:
+		var r := 14.0 - float(k) * 1.6
+		var y := 14 + k * 4
+		for x in range(wx + 2 + k * 2, wx + 51 - k * 2):
+			var zr := int(r + p.r(x + k * 61) * 2.0)
+			p.fill(p.one(&"hay", (x / 3 + k) % 4), x, y, -mini(zr, 13), x, y + 3, mini(zr, 13))
+	p.beam(&"oak", Vector3(wx + 52, 12, -5), Vector3(wx + 76, 1, -5), 1)
+	p.beam(&"oak", Vector3(wx + 52, 12, 5), Vector3(wx + 76, 1, 5), 1)
+	p.beam(&"oak", Vector3(wx + 20, 40, 2), Vector3(wx + 8, 58, 6), 1)
+	p.fill(p.one(&"iron", 0), wx + 6, 58, 5, wx + 9, 61, 7)
+	return _finish(p)
+
+
+## The smith's stock outside his yard: a grindstone in its frame, a rack of iron bars, a board of horseshoes on a
+## post, a brazier of glowing coals and a water butt.
+func _smith_stock(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 96, 64, 64, sd)
+	# Grindstone: a stone wheel on an axle between two posts, a treadle and a drip trough.
+	for zz: int in [-22, -12]:
+		p.box(&"oak", -30, 0, zz, -28, 16, zz + 1)
+	for dy in range(-7, 8):
+		for dx in range(-7, 8):
+			if dx * dx + dy * dy <= 49:
+				p.fill(p.one(&"stone", (dx + dy) & 1), -29 + dx, 15 + dy, -20, -29 + dx, 15 + dy, -14)
+	p.box(&"iron", -29, 15, -23, -29, 15, -11)
+	p.slab(&"plank", -36, 0, -21, -22, 4, -13, 2)
+	p.box(&"lead", -35, 3, -20, -23, 4, -14)
+	# Bar rack.
+	for px: int in [-6, 12]:
+		p.box(&"oak", px, 0, -24, px + 1, 26, -23)
+	p.box(&"oak", -6, 12, -24, 13, 13, -23)
+	p.box(&"oak", -6, 24, -24, 13, 25, -23)
+	for k in 8:
+		p.fill(p.one(&"iron", k), -4 + k * 2, 1, -22, -4 + k * 2, 30, -22)
+	# Horseshoe board.
+	p.box(&"oak", 26, 0, -24, 27, 34, -23)
+	p.slab(&"plank", 20, 18, -22, 34, 32, -22, 3)
+	for k2 in 6:
+		var hx := 22 + (k2 % 3) * 4
+		var hy := 20 + (k2 / 3) * 6
+		p.fill(p.one(&"iron", 0), hx, hy, -21, hx + 2, hy, -21)
+		p.fill(p.one(&"iron", 0), hx, hy + 1, -21, hx, hy + 3, -21)
+		p.fill(p.one(&"iron", 0), hx + 2, hy + 1, -21, hx + 2, hy + 3, -21)
+	# Brazier: an iron bowl on three legs, coals glowing in it.
+	for lg: Array in [[-1, -1], [1, -1], [0, 1]]:
+		p.box(&"iron", 2 + int(lg[0]) * 4, 0, 12 + int(lg[1]) * 4, 2 + int(lg[0]) * 4, 9, 12 + int(lg[1]) * 4)
+	p.drum(&"iron", 2, 12, 10, 13, 6.0, 4.8)
+	p.drum(&"iron", 2, 12, 10, 10, 5.0)
+	p.drum(&"lamp", 2, 12, 11, 12, 4.6)
+	p.fill(p.one(&"dark", 0), -1, 13, 10, 0, 13, 12)
+	p.fill(p.one(&"dark", 0), 3, 13, 13, 4, 13, 14)
+	p.light(p.cx + 2, 16 + p.gy, p.cz + 12, Color(1.0, 0.5, 0.2), 1.4, 5.0)
+	_barrel(p, 30, 14)
+	_barrel(p, 38, 4)
+	return _finish(p)
+
+
+## A stone water trough by the hitching rail, a bucket beside it.
+func _water_trough(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 64, 24, 32, sd)
+	p.slab(&"ashlar", -24, 0, -7, 23, 9, 6, 3)
+	p.clear(-22, 3, -5, 21, 9, 4)
+	p.fill(p.one(&"lead", 0), -22, 3, -5, 21, 7, 4)
+	p.fill(p.one(&"tunic", 2), -21, 7, -4, 20, 7, 3)
+	p.drum(&"plank", 28, 0, 0, 6, 3.2, 2.2)
+	p.fill(p.one(&"iron", 0), 25, 7, 0, 31, 7, 0)
+	return _finish(p)
+
+
+## A hen house on legs with a ramp, a run fenced with wattle, five hens.
+func _chicken_coop(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 96, 48, 80, sd)
+	for lg: Array in [[-20, -16], [4, -16], [-20, -2], [4, -2]]:
+		p.box(&"oak", int(lg[0]), 0, int(lg[1]), int(lg[0]) + 1, 8, int(lg[1]) + 1)
+	p.slab(&"plank", -21, 9, -17, 6, 24, -1, 3)
+	for z in range(-20, 3):
+		var y := 25 + (z + 20) / 3
+		if z > -9:
+			y = 25 + (2 - z) / 3 + 4
+		p.slab(&"thatch", -23, mini(y, 32), z, 8, mini(y, 32) + 1, z, 1)
+	p.clear(-6, 10, -1, -2, 16, -1)
+	p.beam(&"plank", Vector3(-4, 9, 0), Vector3(-4, 0, 12), 2)
+	# Wattle run.
+	for x in range(-36, 37, 8):
+		for z2: int in [-30, 30]:
+			p.box(&"oak", x, 0, z2, x, 10, z2)
+	for z3 in range(-30, 31, 8):
+		for x2: int in [-36, 36]:
+			p.box(&"oak", x2, 0, z3, x2, 10, z3)
+	for y2: int in [3, 7]:
+		p.fill(p.one(&"plank", y2), -36, y2, -30, 36, y2, -30)
+		p.fill(p.one(&"plank", y2), -36, y2, 30, 36, y2, 30)
+		p.fill(p.one(&"plank", y2 + 1), -36, y2, -30, -36, y2, 30)
+		p.fill(p.one(&"plank", y2 + 1), 36, y2, -30, 36, y2, 10)
+	for k in 5:
+		var hx := -24 + k * 11 + int(p.r(k) * 4.0)
+		var hz := 8 + int(p.r(k + 9) * 16.0)
+		var c := p.one(&"canvas", k) if (k % 3) != 1 else p.one(&"hair", 0)
+		p.fill(c, hx, 1, hz, hx + 3, 3, hz + 2)
+		p.fill(c, hx + 3, 3, hz, hx + 4, 5, hz + 1)
+		p.fill(p.one(&"paint", 0), hx + 4, 6, hz, hx + 4, 6, hz + 1)
+		p.fill(p.one(&"hay", 3), hx + 5, 4, hz, hx + 5, 4, hz)
+	return _finish(p)

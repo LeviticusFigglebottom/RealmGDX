@@ -88,7 +88,9 @@ func _run() -> void:
 	print("==========================================================================")
 	print("REALMGDX -- EXPORTED-EXE FLOW PROBE (headless)")
 	print("==========================================================================")
-	_temp_root = ProjectSettings.globalize_path("user://flow_probe_test_tmp")
+	# One folder per process: user:// is shared by every checkout of the project, so two runs at once must not
+	# delete each other's saves.
+	_temp_root = ProjectSettings.globalize_path("user://flow_probe_test_tmp_%d" % OS.get_process_id())
 	_rm_tree(_temp_root)
 	DirAccess.make_dir_recursive_absolute(_temp_root)
 	await _frames(2)

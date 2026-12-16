@@ -3300,7 +3300,8 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)), float(row.get("height", 1.7)))
+			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup.
 			if not _telegraph_cued.has(id):
 				_telegraph_cued[id] = true
@@ -3309,6 +3310,8 @@ func _tick_combat_feedback(dt: float) -> void:
 		for id_v: Variant in _telegraph_cued.keys():
 			if not winding.has(id_v):
 				_telegraph_cued.erase(id_v)
+		if prefs_store != null:
+			combat_feedback_vfx.set_colour_blind_mode(String(prefs_store.get_pref(local_slot, "accessibility.colour_blind_cues")))
 		combat_feedback_vfx.step(dt)
 
 	if player_ctrl == null or not is_instance_valid(player_ctrl):

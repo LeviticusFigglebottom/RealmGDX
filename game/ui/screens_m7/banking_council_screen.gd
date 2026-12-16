@@ -49,10 +49,11 @@ const STRINGS := {
 	"ui.bc.btn_nay": "VOTE NAY",
 	"ui.bc.btn_abstain": "ABSTAIN",
 	"ui.bc.btn_back": "BACK AMBITION",
-	"ui.bc.empty_bank": "No accounts, loans, or Letters of Credit held at any Counting House.",
-	"ui.bc.empty_sieges": "● Roads & gates open — no active embargoes or sieges.",
-	"ui.bc.empty_motions": "Council docket is clear — no motions open for ballot.",
+	"ui.bc.empty_bank": "No counting-house keeps an account, a loan or a letter of credit in your name.",
+	"ui.bc.empty_sieges": "The roads and gates stand open; no town lies under siege or embargo.",
+	"ui.bc.empty_motions": "The council's docket is clear; no motion waits on a vote.",
 	"ui.bc.empty_succession": "The succession is settled, and no one of note is reaching for more.",
+	"ui.bc.empty_guide": "Hold coin in a counting-house or land in a town, and its council will bring its ledgers and motions to you.",
 }
 
 var player_slot: int = 0
@@ -859,6 +860,7 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightBox"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Page.set_empty_art(_right_box, "menu_gilt/medallion", tr_key("ui.bc.empty_guide"), false, 112.0)
 	_right_box.add_theme_constant_override("separation", 2)
 	_right_scroll.add_child(_right_box)
 

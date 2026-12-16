@@ -10,6 +10,8 @@ var _lv: Node
 var _res := Vector2i(1920, 1080)
 var _log: Array[String] = []
 var _cam: Camera3D = null
+var _last_lum := 0.0             # mean brightness (0..1) of the subject's pixels in the last _subject_share
+var _min_lum := 0.0              # _clear_cam skips views where the subject reads darker than this
 
 
 func _initialize() -> void:
@@ -198,6 +200,9 @@ func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref:
 			var share := await _subject_share(hide)
 			tried += 1
 			var score := share if share <= max_share else max_share - (share - max_share)
+			if _last_lum < _min_lum:
+				score *= 0.25            # the subject is in deep shade from here
+				share = 0.0
 			if score > best_share:
 				best_share = score
 				best_eye = eye
@@ -237,12 +242,15 @@ func _subject_share(hide: Variant) -> float:
 	a.resize(192, 108, Image.INTERPOLATE_BILINEAR)
 	b.resize(192, 108, Image.INTERPOLATE_BILINEAR)
 	var changed := 0
+	var lum := 0.0
 	for y in 108:
 		for x in 192:
 			var ca := a.get_pixel(x, y)
 			var cb := b.get_pixel(x, y)
 			if absf(ca.r - cb.r) + absf(ca.g - cb.g) + absf(ca.b - cb.b) > 0.08:
 				changed += 1
+				lum += ca.get_luminance()
+	_last_lum = lum / float(changed) if changed > 0 else 0.0
 	return float(changed) / float(192 * 108)
 
 
@@ -307,11 +315,10 @@ func _run() -> void:
 		await _shoot_activity("smith_hammering", 4.2, 1.6, "forge_0930_smith_at_the_anvil", 0.9)
 
 	if _want("market"):
-		# World's three stalls round the market cross; a keeper behind each counter.
-		var mc := P.zone_origin("market")
-		await _place(mc.x + 16.0, mc.y + 12.0, mc)
+		# World's five stalls round the square (round two layout); a keeper behind each counter at work.
+		await _place(square.x + 14.0, square.y + 16.0, square)
 		await _set_hour(10.0)
-		await _free_cam(_g(mc.x + 15.0, mc.y + 11.0, 4.2), _g(mc.x + 1.0, mc.y - 1.0, 0.8), 60.0)
+		await _free_cam(_g(square.x + 13.0, square.y + 17.0, 6.5), _g(square.x - 1.0, square.y - 2.0, 0.8), 62.0)
 		await _seconds(1.0)
 		await _save("market_1000_stalls_open")
 		# One keeper from the customer's side of the counter.
@@ -336,7 +343,8 @@ func _run() -> void:
 		await _seconds(1.5)
 		var drinking := ["inn_tables", "inn_bar"]
 		await _shoot_activity(drinking, 9.5, 3.4, "tavern_1900_benches", 0.25, false)
-		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", 1.1, false)
+		# Close, but measured: two or three drinkers fill the frame, nobody's shoulder at the lens.
+		await _shoot_activity(drinking, 6.5, 1.9, "tavern_1900_close", 0.9, true)
 
 	if _want("yard"):
 		var y := P.zone_origin("yard")
@@ -505,8 +513,11 @@ func _run() -> void:
 		await _seconds(4.0)
 		at = Vector3(an.pos.x, an.y, an.pos.y)
 		face = Vector3(sin(an.yaw), 0.0, cos(an.yaw)).rotated(Vector3.UP, -0.7)
+		_min_lum = 0.16 if big else 0.0       # not the one in the canopy's shade (round three: the dark boar)
 		await _clear_cam(at, sub_h, 6.5 if big else 3.6, 1.6 if big else 0.8, face, 48.0, d.wildlife, 0.015 if big else 0.008)
+		_min_lum = 0.0
 		await _save("wildlife_1200_%s_b" % sp_name)
+		_note("%s_b: subject brightness %.2f" % [sp_name, _last_lum])
 
 	if _want("deer"):
 		await _set_hour(8.0)
@@ -668,24 +679,49 @@ func _combat_shots() -> void:
 			swing_cd = 2.2
 	hero._set_block(false, &"")
 	_note("combat: midfight_shots=%d swing_results=%s" % [shots, str(ce.get("swing_results"))])
-	# The wolves: circle and lunge.
-	var den := Vector2(108.0, 136.0)
-	await _place(den.x - 12.0, den.y - 10.0, den)
-	end = Time.get_ticks_msec() + 20000
+	# The wolves: circle and lunge. The hero comes up the Deepwood trail (open sky over the path, no fences) at
+	# midday; the camera is chosen while the pack circles him, measured in the frame so trunks and canopies are not in
+	# front, and kept for the lunge.
+	await _set_hour(12.5)
+	var den3: Vector3 = ((ce.get("_wolf_home") as Vector3) if ce.get("_wolf_home") is Vector3 else Vector3(105.0, 0.0, 133.3))
+	var den := Vector2(den3.x, den3.z)
+	var trail: PackedVector2Array = (_world().call("get_road_splines") as Dictionary).get("deepwood_glade_trail", PackedVector2Array())
+	var stand := den + Vector2(-10.0, -8.0)
+	var best_d := INF
+	for i in trail.size():
+		var dd := absf(trail[i].distance_to(den) - 11.0)
+		if dd < best_d:
+			best_d = dd
+			stand = trail[i]
+	await _place(stand.x, stand.y, den)
+	var cam_set := false
+	end = Time.get_ticks_msec() + 25000
 	var wolf_saved := false
 	while Time.get_ticks_msec() < end and not wolf_saved:
 		await process_frame
 		var circling := 0
+		var pack := Vector3.ZERO
+		var nodes: Array = [_actor()]
 		for w: Dictionary in (ce.get("_wolves") as Array):
-			if String(w["state"]) in ["circle", "windup"]:
+			if String(w["state"]) in ["circle", "windup", "active", "recover"]:
 				circling += 1
+				pack += w["pos"] as Vector3
+				if w.get("node", null) is Node3D:
+					nodes.append(w["node"])
+		if not cam_set and circling >= 2:
+			cam_set = true
+			var ap := _actor().global_position
+			var mid := (ap + pack / float(circling)) * 0.5
+			var to_pack := pack / float(circling) - ap
+			var side := Vector3(to_pack.z, 0.0, -to_pack.x).normalized()
+			await _clear_cam(mid, 1.0, 6.5, 2.4, side, 58.0, nodes, 0.05, 0.4)
+			_note("wolves: camera chosen with %d circling, hero at %s" % [circling, str(ap.snappedf(0.1))])
+			continue
+		if not cam_set:
+			continue
 		for w: Dictionary in (ce.get("_wolves") as Array):
-			if String(w["state"]) == "windup" and float(w["state_t"]) >= 0.25 and circling >= 2:
+			if String(w["state"]) == "windup" and float(w["state_t"]) >= 0.2:
 				wolf_saved = true
-				var ap := _actor().global_position
-				var wp: Vector3 = w["pos"]
-				var back := Vector3(ap.x - wp.x, 0.0, ap.z - wp.z).normalized().rotated(Vector3.UP, 0.7)
-				await _free_cam((ap + wp) * 0.5 + back.rotated(Vector3.UP, 0.9) * 3.4 + Vector3(0.0, 2.9, 0.0), (ap + wp) * 0.5 + Vector3(0, 0.5, 0), 58.0)
 				await _save("combat_wolves_flank_and_lunge_windup")
 				break
 	_note("combat: wolves_seen=%s" % str(wolf_saved))
