@@ -653,6 +653,9 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 
 	# W10C-24: The Living Valley as a player reaches it, and none of the hidden landmarks (show_legacy_kiosk_props
 	# is false in living_valley.gd, so the waystones, stations, road encounters and wilderness sites are not reachable).
+	# (2026-12-16, docs-sync: WS7 and the props lane re-hosted 12 of those mechanics on grounded voxel props, and the
+	# guide now describes them in its own words under AROUND THE VALLEY; the legacy kiosk card names below stay out
+	# of it, and the waystones are still hidden. See docs/slice/docs-sync/README.md.)
 	var valley_tokens: Array[String] = [
 		"smithy yard", "Ser Aldric", "weapon rack", "stone bridge", "watermill", "wayside shrine", "Deepwood",
 		"watchtower crag", "HOLLOWBONE BARROW",
