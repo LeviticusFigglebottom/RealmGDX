@@ -208,8 +208,9 @@ func _face(h0: int) -> void:
 		"heavy":
 			for x in [4, 5, 6, 7, 8]:
 				v.set_voxel(x, h0 + 4, 6, hair[2])
-			for x in [4, 5, 7, 8]:
-				v.set_voxel(x, h0 + 4, 7, hair[2])                         # the brow juts
+			for x in [4, 8]:
+				v.set_voxel(x, h0 + 4, 7, hair[2])                         # the brow juts at the outer ends (a full
+				                                                           # ledge shadowed the eyes on deep skins)
 		"arched":
 			for x in [4, 8]:
 				v.set_voxel(x, h0 + 4, 6, hair[1])
@@ -225,10 +226,13 @@ func _face(h0: int) -> void:
 		"narrow":
 			outer = _skin(2)
 		"heavy":
-			outer = _skin(3)
+			# the whites stay (a deep skin otherwise loses the eye); the lid comes down over them
 			for x in [4, 5, 7, 8]:
 				if v.get_voxel(x, h0 + 4, 6) == _skin(2) or brows == "soft":
 					v.set_voxel(x, h0 + 4, 6, _skin(3))                      # the heavy lid
+			for x in [4, 8]:
+				if v.get_voxel(x, h0 + 4, 7) == 0:
+					v.set_voxel(x, h0 + 4, 7, _skin(2))                      # hooded at the outer corners
 		"deep":
 			outer = _skin(3)
 			for x in [4, 5, 7, 8]:
@@ -292,8 +296,8 @@ func _face(h0: int) -> void:
 		if beard != "short":
 			for x in range(5, 8):
 				v.set_voxel(x, h0, 7, bh[2])
-			v.set_voxel(4, h0 + 2, 6, bh[1])
-			v.set_voxel(8, h0 + 2, 6, bh[1])
+			# the cheeks under the eyes stay skin: a pale beard there joined the eye whites and the brows into
+			# one bar on dark skins (D-row: faces read at voxel scale)
 			for z in range(3, 6):
 				v.set_voxel(3, h0 + 1, z, bh[2])
 				v.set_voxel(9, h0 + 1, z, bh[2])

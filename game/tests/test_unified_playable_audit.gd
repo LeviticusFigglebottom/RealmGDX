@@ -306,8 +306,13 @@ func _test_3_full_three_world_roundtrip_and_saves() -> void:
 		wiz_next.pressed.emit()
 		await _render_frames(1)
 	var on_spawn_step := menu.current_screen == MainMenu.SCREEN_NEW_GAME and menu.current_wizard_step == 4
-	# Click "Enter World" on Spawn Picker!
+	# Spawn Picker's Next opens Who You Are (P5 creator); its Begin Journey enters the world.
 	wiz_next.pressed.emit()
+	await _render_frames(1)
+	if menu.current_screen == MainMenu.SCREEN_CREATOR:
+		var creator_begin := menu.find_child("CharacterCreatorView", true, false)
+		if creator_begin != null:
+			creator_begin.call(&"begin")
 	await _frames(5)
 	await _render_frames(3)
 

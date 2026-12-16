@@ -198,7 +198,11 @@ static func register_ramps(appearance: Dictionary, pal: VoxelPalette) -> void:
 	var iris := String(entry("eye_colour", String(a.face.eye_colour)).get("iris", "#4a2e1a"))
 	pal.register_group(&"eye_hero", [iris, String(options().get("eye_white", "#efe8da"))])
 	var mc: Dictionary = options().get("mark_colours", {})
-	pal.register_group(&"skin_scar", [String(mc.get("scar", "#e0b4a4"))], 0.0, false, VoxelPalette.Surface.SKIN)
+	# A scar is the wearer's own skin, healed rough: a shade of it pulled toward the mark colour (a fixed pink read
+	# as paint on olive and dark skins).
+	var sk: Array = _ramp("skin", String(a.skin))
+	var scar := Color(String(sk[1] if sk.size() > 1 else sk[0])).lerp(Color(String(mc.get("scar", "#e0b4a4"))), 0.45)
+	pal.register_group(&"skin_scar", [scar.to_html(false)], 0.0, false, VoxelPalette.Surface.SKIN)
 	pal.register_group(&"skin_woad", [String(mc.get("woad", "#34507e"))], 0.0, false, VoxelPalette.Surface.SKIN)
 	pal.register_group(&"skin_kohl", [String(mc.get("kohl", "#1a1614"))], 0.0, false, VoxelPalette.Surface.SKIN)
 

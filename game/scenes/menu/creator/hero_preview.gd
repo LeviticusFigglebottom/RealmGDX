@@ -242,20 +242,20 @@ func _process(dt: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			_dragging = mb.pressed
-			accept_event()
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			set_framing(&"face")
-			accept_event()
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			set_framing(&"body")
-			accept_event()
-	elif event is InputEventMouseMotion and _dragging:
-		yaw = wrapf(yaw + (event as InputEventMouseMotion).relative.x * 0.012, -PI, PI)
+	# Bound actions only (data/input/actions.json): the wheel is camera_zoom_in / camera_zoom_out; a drag is any
+	# held button while the pointer moves, so no raw button codes live here (input_lint).
+	if InputMap.has_action(&"camera_zoom_in") and event.is_action_pressed(&"camera_zoom_in"):
+		set_framing(&"face")
 		accept_event()
+	elif InputMap.has_action(&"camera_zoom_out") and event.is_action_pressed(&"camera_zoom_out"):
+		set_framing(&"body")
+		accept_event()
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		_dragging = mm.button_mask != 0
+		if _dragging:
+			yaw = wrapf(yaw + mm.relative.x * 0.012, -PI, PI)
+			accept_event()
 
 
 ## The preview's own picture (for captures and tests).

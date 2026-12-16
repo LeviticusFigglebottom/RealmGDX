@@ -4,6 +4,8 @@ extends RefCounted
 ## Pure helpers the menu, the launcher and the scenes call, so each of those keeps a one-line hook.
 
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
+## Copper pennies per crown (JourneyPurse.CP_PER_CROWN on ws7b; the valley purse counts cp, backgrounds crowns).
+const CP_PER_CROWN := 10
 const ARCHETYPE_FALLBACK := {"adopt_notable": "history_forged"}
 
 
@@ -76,8 +78,12 @@ static func background_with_creator(bg: Dictionary, creator: Dictionary) -> Dict
 	var arch := String(der.get("background_archetype", ""))
 	if arch != "" and JourneyStartT.FAMILY_TO_PRESET.has(arch):
 		out["archetype"] = arch
+	# The purse and kit go through the background, the one path a journey's start coin and kit take (ws7b
+	# JourneyPurse.apply_background_start: `starting_coin` in crowns, 1 crown = CP_PER_CROWN cp; `starting_gear`).
 	if der.has("coin_cp"):
-		out["starting_coin_cp"] = int(der.coin_cp)
+		out["starting_coin"] = int(round(float(der.coin_cp) / float(CP_PER_CROWN)))
+	if der.get("kit") is Array and not (der.kit as Array).is_empty():
+		out["starting_gear"] = (der.kit as Array).duplicate()
 	return out
 
 
