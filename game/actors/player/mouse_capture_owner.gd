@@ -42,6 +42,13 @@ static func of(ctx: Node, p_slot := 0) -> MouseCaptureOwner:
 	return of_tree(ctx.get_tree(), p_slot)
 
 
+## Owners created this frame whose add_child was deferred, keyed "<tree id>:<slot>".
+static var _pending := {}
+
+
+## The owner joins the root at the end of the frame: a caller may run inside a subtree the root is still
+## setting up (a scene's _ready during the launcher's), where root.add_child() fails. It keeps its state
+## meanwhile, and lookups this frame return the same pending owner.
 static func of_tree(tree: SceneTree, p_slot := 0) -> MouseCaptureOwner:
 	if tree == null or tree.root == null:
 		return null
@@ -49,13 +56,18 @@ static func of_tree(tree: SceneTree, p_slot := 0) -> MouseCaptureOwner:
 	var found := tree.root.get_node_or_null(NodePath(node_name)) as MouseCaptureOwner
 	if found != null:
 		return found
+	var key := "%d:%d" % [tree.get_instance_id(), p_slot]
+	var waiting: Variant = _pending.get(key, null)
+	if waiting != null and is_instance_valid(waiting):
+		return waiting as MouseCaptureOwner
 	var made := MouseCaptureOwner.new()
 	made.name = node_name
 	made.slot = p_slot
 	made.writes_os_cursor = p_slot == 0
 	made.process_mode = Node.PROCESS_MODE_ALWAYS
 	made.add_to_group(GROUP)
-	tree.root.add_child(made)
+	_pending[key] = made
+	tree.root.add_child.call_deferred(made)
 	return made
 
 
@@ -192,6 +204,7 @@ func _drop_holder(holder_id: int) -> void:
 
 
 func _ready() -> void:
+	_pending.erase("%d:%d" % [get_tree().get_instance_id(), slot])
 	_apply()
 
 
