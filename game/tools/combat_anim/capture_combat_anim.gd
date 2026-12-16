@@ -92,7 +92,10 @@ func _main() -> void:
 		rig.call("set_hour", 10.5, true)
 	var world: Variant = _lv.get("world")
 	_camp = ((world.call("get_combat_anchors") as Dictionary).get("watchtower_bandit_camp", {}) as Dictionary).get("center", Vector3(-42, 20.6, 172))
-	_home = _actor().global_position
+	# The hero's own actions are shot at the edge of the village training yard (open ground, nobody walking
+	# through the shot); the bandits' reactions at their camp.
+	var yard: Dictionary = (world.call("get_combat_anchors") as Dictionary).get("village_training_yard", {})
+	_home = (yard.get("center", _actor().global_position) as Vector3) + Vector3(-6.0, 0.0, -7.0)
 	_cam = Camera3D.new()
 	_cam.fov = 40.0
 	_cam.far = 400.0
@@ -129,7 +132,7 @@ func _heal() -> void:
 func _aim_tp(subject: Node3D, yaw: float) -> void:
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	var side := fwd.rotated(Vector3.UP, deg_to_rad(-62.0))
-	_cam.global_position = subject.global_position + side * 4.2 + Vector3(0, 1.35, 0)
+	_cam.global_position = subject.global_position + side * 5.6 + Vector3(0, 1.4, 0)
 	_cam.look_at(subject.global_position + Vector3(0, 0.95, 0) + fwd * 0.4)
 	_cam.make_current()
 	_lv.get("player_ctrl").set("camera_override", true)
@@ -146,7 +149,8 @@ func _action(row: Array) -> void:
 	var subject: Node3D = a
 	var yaw := 0.0
 	if npc:
-		_place_hero(_camp + Vector3(9.0, 0, -9.0), atan2(-1.0, 1.0))
+		# Far enough that the camp has not seen the hero: the bandit stands its post or walks its patrol.
+		_place_hero(_camp + Vector3(30.0, 0, -30.0), atan2(-1.0, 1.0))
 		await _frames(30)
 		var b := _bandit()
 		if b == null:
@@ -155,7 +159,7 @@ func _action(row: Array) -> void:
 		subject = b
 		yaw = float(b.get("face_yaw"))
 	else:
-		_place_hero(_home + Vector3(2.0, 0, 2.0), 0.0)
+		_place_hero(_home, PI)
 		if weapon != "":
 			_lv.call("action_equip_weapon_in_slot", 1, weapon, "steel", "heater_shield" if weapon == "arming_sword" else "")
 			_lv.call("action_select_weapon_slot", 1)
@@ -178,15 +182,49 @@ func _action(row: Array) -> void:
 		await _frames(4)
 	var shots: Array[Image] = []
 	var centres: Array[Vector2] = []
+	# The hooks P3 drives feel from, as the real game emits them on this action (frame: kind).
+	var beats: Array[String] = []
+	var beat_frame := [0]
+	var on_beat := func(kind: StringName, _info: Dictionary) -> void: beats.append("%d:%s" % [beat_frame[0], kind])
+	if subject.has_signal(&"anim_event"):
+		subject.connect(&"anim_event", on_beat)
+	var cam_off := _cam.global_position - subject.global_position
+	var track0 := subject.global_position
 	for f in n:
+		beat_frame[0] = f
 		_drive(name, f, a, subject)
+		if npc and is_instance_valid(subject):
+			# A bandit may walk its patrol: the camera keeps its offset from the walking body (a hit or a stagger
+			# plays on the move). A death is shot from where the blow landed, so the fall travels in the frame.
+			var walk := Vector3(subject.global_position.x - track0.x, 0.0, subject.global_position.z - track0.z)
+			if f < 4 or not name.begins_with("npc_death"):
+				_cam.global_position = track0 + walk + cam_off
 		await process_frame
 		await RenderingServer.frame_post_draw
 		shots.append(root.get_texture().get_image())
+		if f == 0:
+			_note("%s: frame %s" % [name, shots[0].get_size()])
+		if OS.get_environment("CA_DEBUG") != "" and f in [0, 20]:
+			shots[-1].save_png("%s/full_%s_f%d.png" % [_out, name, f])
+			_note("cam %s at %s looking %s; actor %s; centre %s" % [root.get_camera_3d().name, root.get_camera_3d().global_position, -root.get_camera_3d().global_basis.z, subject.global_position, centres])
 		if OS.get_environment("CA_DEBUG") != "":
 			var vc := root.get_camera_3d()
 			_note("f%d cam=%s d=%.2f yaw=%.2f pos=%s st=%s" % [f, vc.name, vc.global_position.distance_to(subject.global_position), float(subject.get("face_yaw")), subject.global_position, str(a.get("fsm").get("state"))])
-		centres.append(_cam.unproject_position(subject.global_position + Vector3(0, 0.9, 0)) if (_view == &"tp" or npc) else Vector2(RES) * 0.5)
+		if f == 0:
+			# The strip's frame: from above the head to below the feet on the first frame, padded so a lunge,
+			# a roll or a fall stays in it.
+			var feet := subject.global_position
+			var w := world_feet(feet)
+			var top := _cam.unproject_position(w + Vector3(0, 2.3, 0))
+			var bot := _cam.unproject_position(w + Vector3(0, -0.25, 0))
+			# unproject_position is in the viewport's own (stretch base) pixels; the image is the window's.
+			var k := Vector2(shots[0].get_size()) / root.get_visible_rect().size
+			_note("%s: viewport %s, image %s" % [name, root.get_visible_rect().size, shots[0].get_size()])
+			centres.append(Vector2(top.x, (top.y + bot.y) * 0.5) * k)
+			centres.append(Vector2(0, absf(bot.y - top.y) * k.y))
+	if subject.has_signal(&"anim_event") and subject.is_connected(&"anim_event", on_beat):
+		subject.disconnect(&"anim_event", on_beat)
+	_note("%s beats: %s" % [name, " ".join(beats)])
 	a.call("command", &"block", {"on": false})
 	a.call("command", &"attack_release", {})
 	_save_sheet(name, shots, centres, _view == &"tp" or npc)
@@ -196,6 +234,12 @@ func _action(row: Array) -> void:
 		a.call("get_up", 1.0)
 	await _frames(30)
 	_heal()
+
+
+## The ground under an actor (its origin may sit above it in the capsule).
+func world_feet(p: Vector3) -> Vector3:
+	var world: Variant = _lv.get("world")
+	return Vector3(p.x, float(world.call("ground_y_at", p.x, p.z)), p.z)
 
 
 func _bandit() -> Node3D:
@@ -296,17 +340,21 @@ func _save_sheet(name: String, shots: Array[Image], centres: Array[Vector2], tp:
 	var rows := int(ceil(float(shots.size()) / cols))
 	var sheet := Image.create(cell.x * cols, cell.y * rows, false, Image.FORMAT_RGB8)
 	sheet.fill(Color(0.1, 0.1, 0.1))
-	# One crop for the whole strip (centred on the actor's first frame), so motion shows as motion.
+	# One crop for the whole strip (around the actor's first frame), so motion shows as motion.
 	var c0: Vector2 = centres[0] if not centres.is_empty() else Vector2(RES) * 0.5
+	var span: float = centres[1].y if centres.size() > 1 else 600.0
 	for i in shots.size():
 		var img := shots[i]
-		if img.get_size() != RES:
-			img.resize(RES.x, RES.y, Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_RGB8)
+		var size := img.get_size()
 		var part: Image
 		if tp:
-			var r := Rect2i(Vector2i(c0) - Vector2i(240, 330), Vector2i(480, 600))
-			r.position = r.position.clamp(Vector2i.ZERO, RES - r.size)
+			# The crop is 0.56 of the frame high, 4:5, around where the actor stood on the first frame
+			# (unproject_position is in the root viewport's own pixels, the image's size).
+			var ch := mini(int(span * 1.15), size.y)
+			var cw := int(ch * 0.8)
+			var r := Rect2i(Vector2i(c0) - Vector2i(cw / 2, ch / 2), Vector2i(cw, ch))
+			r.position = r.position.clamp(Vector2i.ZERO, size - r.size)
 			part = img.get_region(r)
 		else:
 			part = img.duplicate()

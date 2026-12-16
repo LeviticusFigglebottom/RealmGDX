@@ -93,6 +93,8 @@ $godotSuites = @(
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
+    # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
+    @{ Name = "test_anim_events"; Script = "res://rig/tests/test_anim_events.gd" },
     @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },

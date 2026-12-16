@@ -114,6 +114,7 @@ Inputs the host can set on `actor.anim`:
 | test | result |
 |---|---|
 | test_windup_pose_face | 98/98, merged with polish-r4's version. It now covers every frame from the family's guard through the blend and the 0.85 s held charge. Both arms are checked on every swing, including the one-handed swing's empty guard hand. It also covers the heavy family's four wind-ups, the staff's three gestures, and the bow's nock and loose |
+| test_anim_events (new, in core CI) | 11/11. Checks the beat order for a tapped and a held swing, the common fields, the hit-stop freeze (the hand moves 0.0000 m on the body in 4 frozen ticks), reaction by weight (the head swings 0.149 m on a heavy blow vs 0.082 m on a light one), a 1.2 s reel that stays a stagger and lasts 1.20 s, 1.4 s being a knockdown, notify_contact, death_start then body_fall, and a valley bandit (EncounterActor) emitting the same beats |
 | test_swing_contact | 30/30 (negative-control bar 0.10 to 0.06 m; see the comment) |
 | test_rig | 174/174 |
 | test_figures | 95/95 |
