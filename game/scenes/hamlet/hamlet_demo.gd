@@ -588,7 +588,7 @@ func load_history(p_ignite_year: int) -> bool:
 	var gc: Vector3i = hamlet.anchors.green_centre
 	var spawn_w := world.world_pos(Vector3(float(sp.x) + 0.5, float(sp.y) + 0.3, float(sp.z) + 0.5))
 	var yaw := atan2(float(gc.x - sp.x), float(gc.z - sp.z))
-	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, RigParts.villager(), &"", 1001)
+	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, CreatorJourney.slot_desc_or(local_slot, RigParts.villager()), &"", 1001)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 

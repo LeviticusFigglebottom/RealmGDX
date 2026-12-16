@@ -43,6 +43,8 @@ const SCREEN_COOP := "coop"
 const SCREEN_CODEX := "codex"
 const SCREEN_SETTINGS := "settings"
 const SCREEN_CREDITS := "credits"
+## P5 creator: New Journey's third step, who you are (scenes/menu/creator/character_creator.gd).
+const SCREEN_CREATOR := "creator"
 
 ## The flow's step ids, kept at their old indices so callers of `set_wizard_step(i)` still land somewhere sane:
 ## 0 and 1 are the first page ("Your realm"), 4 is the second ("Where you begin"); 2 and 3 open the Advanced
@@ -198,6 +200,11 @@ var _realm_tools_backdrop: Control = null
 var _realm_tools_panel: PanelContainer = null
 
 var _new_game_view: Control = null
+## P5 creator: the character creator (its window) and the chunk it last made (kept while the menu lives, so Back
+## and forth through New Journey keeps the character). `creator_enabled` false restores the old two-step wizard.
+var creator_enabled: bool = true
+var _creator_view: CharacterCreator = null
+var journey_creator: Dictionary = {}
 var _advanced_view: Control = null
 var _advanced_body: VBoxContainer = null
 var _wizard_advanced_toggle_btn: Button = null
@@ -619,6 +626,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				show_screen(SCREEN_TITLE)
 			get_viewport().set_input_as_handled()
+		elif current_screen == SCREEN_CREATOR and _creator_view != null:
+			_creator_view.call(&"_go", -1)          # one page back; from the first page, back to Where you begin
+			get_viewport().set_input_as_handled()
 		elif current_screen != SCREEN_TITLE:
 			show_screen(SCREEN_TITLE)
 			get_viewport().set_input_as_handled()
@@ -665,6 +675,8 @@ func show_screen(screen_name: String) -> void:
 		_title_view.visible = (screen_name == SCREEN_TITLE)
 	if _new_game_view != null:
 		_new_game_view.visible = (screen_name == SCREEN_NEW_GAME)
+	if _creator_view != null:
+		_creator_view.visible = (screen_name == SCREEN_CREATOR)
 	if _load_view != null:
 		_load_view.visible = (screen_name == SCREEN_LOAD_GAME)
 	if _coop_view != null:
@@ -775,7 +787,8 @@ func _sync_wizard_chrome() -> void:
 	if _new_game_view == null:
 		return
 	var origin := _on_origin_page()
-	_new_game_view.call(&"set_title", "New Journey", "Step 2 of 2 · Where you begin" if origin else "Step 1 of 2 · Your realm")
+	var of_n := 3 if creator_enabled else 2
+	_new_game_view.call(&"set_title", "New Journey", ("Step 2 of %d · Where you begin" % of_n) if origin else ("Step 1 of %d · Your realm" % of_n))
 	if _wizard_advanced_toggle_btn != null and is_instance_valid(_wizard_advanced_toggle_btn):
 		_wizard_advanced_toggle_btn.visible = not origin
 	if _wizard_quick_begin_btn != null:
@@ -783,7 +796,7 @@ func _sync_wizard_chrome() -> void:
 	if _wizard_back_btn != null:
 		_wizard_back_btn.text = "Back"
 	if _wizard_next_btn != null:
-		_wizard_next_btn.text = "Begin Journey" if origin else "Choose Where You Begin"
+		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled else "Begin Journey") if origin else "Choose Where You Begin"
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
 
 
@@ -867,6 +880,13 @@ func launch_new_world() -> Dictionary:
 			return prep
 		st = spawn_picker.get_slot_state(player_slot)
 		sid = int(st.get("settlement_id", 0))
+	# P5 creator: the drive picks the background family (and so the OPENING tie); the creator's name replaces the
+	# generated one. Without a made character (tests, quick launches) the journey still gets a valid default one.
+	var creator := current_journey_creator()
+	var want_bg := CreatorJourney.pick_background(st.get("backgrounds", []) if st.get("backgrounds") is Array else [], creator, String(st.get("selected_bg_id", "")))
+	if want_bg != "" and want_bg != String(st.get("selected_bg_id", "")):
+		spawn_picker.select_background(player_slot, want_bg)
+		st = spawn_picker.get_slot_state(player_slot)
 	var bg_id := String(st.get("selected_bg_id", ""))
 
 	var val_sess := schema_config.validate_overrides_with_session()
@@ -895,7 +915,8 @@ func launch_new_world() -> Dictionary:
 		"slot": player_slot,
 		"settlement_id": sid,
 		"settlement_name": String(join_res.get("settlement_name", "")),
-		"background": (join_res.get("background", {}) as Dictionary).duplicate(true),
+		"background": CreatorJourney.background_with_creator(join_res.get("background", {}) as Dictionary, creator),
+		"creator": creator.duplicate(true),
 		"adopt_person": int(join_res.get("adopt_person", 0)),
 		"person_id": int(join_res.get("person_id", 0)),
 		"chronicle": watch_mode.ch,
@@ -903,6 +924,7 @@ func launch_new_world() -> Dictionary:
 		"rule_report": String(watch_mode.ch.get_rule_report()),
 		"join_receipt": join_res,
 	}
+	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
 	return session_config
 
@@ -1318,6 +1340,7 @@ func _build_root_layout() -> void:
 
 	_build_title_view()
 	_build_new_game_view()
+	_build_creator_view()
 	_build_advanced_view()
 	_build_load_view()
 	_build_coop_view()
@@ -1844,7 +1867,10 @@ func _build_new_game_view() -> void:
 	_wizard_next_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
 		if _on_origin_page():
-			_begin_journey()
+			if creator_enabled:
+				start_character_creator()
+			else:
+				_begin_journey()
 		else:
 			set_wizard_step(STEP_ORIGIN))
 	foot.add_child(_wizard_next_btn)
@@ -1864,6 +1890,58 @@ func _begin_journey() -> void:
 	var res := launch_new_world()
 	if not bool(res.get("ok", false)) and _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
 		_wizard_status_lbl.text = "Could not begin the journey: %s" % String(res.get("error", ""))
+
+
+# --- P5 creator: New Journey step 3, who you are ---------------------------------
+
+func _build_creator_view() -> void:
+	_creator_view = CharacterCreator.new()
+	_creator_view.name = "CharacterCreatorView"
+	_creator_view.player_slot = player_slot
+	_creator_view.text_scale = _effective_text_scale()
+	_creator_view.visible = false
+	_window_root.add_child(_creator_view)
+	_creator_view.back_requested.connect(func() -> void:
+		_play_menu_foley(&"panel_close")
+		journey_creator = _creator_view.result()
+		current_wizard_step = STEP_ORIGIN
+		show_screen(SCREEN_NEW_GAME))
+	_creator_view.begin_requested.connect(func(c: Dictionary) -> void:
+		_play_menu_foley(&"button_click")
+		journey_creator = c
+		_begin_journey())
+
+
+## Opens the character creator over the chosen realm and settlement. The character made so far is kept.
+func start_character_creator() -> void:
+	ensure_initialized()
+	var names: Array = []
+	var st := spawn_picker.get_slot_state(player_slot)
+	for bg_v: Variant in st.get("backgrounds", []):
+		if bg_v is Dictionary:
+			names.append(String((bg_v as Dictionary).get("character_name", "")))
+	_creator_view.open(schema_config.active_seed * 977 + int(st.get("settlement_id", 0)) % 9973, names, journey_creator)
+	show_screen(SCREEN_CREATOR)
+
+
+## The character this journey begins with: the one the creator made, else a default (finalized) one whose face is
+## drawn from the world seed, so every journey has a creator chunk.
+func current_journey_creator() -> Dictionary:
+	if _creator_view != null and is_instance_valid(_creator_view) and current_screen == SCREEN_CREATOR:
+		journey_creator = _creator_view.result()
+	if journey_creator.get("appearance") is Dictionary:
+		return CreatorRules.finalize(journey_creator)
+	var c := CreatorRules.default_creator()
+	c.appearance = HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5)
+	var bg := spawn_picker.get_selected_background(player_slot)
+	var nm := String(bg.get("character_name", "")).strip_edges()
+	if nm != "":
+		c.name = nm
+	# Nobody made a character: the road that brought them follows the background the wizard picked.
+	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
+	if drive != "":
+		(c.lifepath as Dictionary)["drive"] = drive
+	return CreatorRules.finalize(c)
 
 
 func _rebuild_wizard_step_body() -> void:
@@ -2178,6 +2256,12 @@ func _build_origin_page() -> void:
 		if not lines.is_empty():
 			hv.add_child(_label(" · ".join(lines), &"SubtitleLabel", true))
 
+	if creator_enabled:
+		detail.add_child(_label("Who you are", &"SectionLabel"))
+		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(dossier.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
+			_wizard_status_lbl.text = "Beginning in %s" % String(dossier.get("name", "Belorgard"))
+		return
 	detail.add_child(_label("Who you are", &"SectionLabel"))
 	var bgs: Array = st.get("backgrounds", [])
 	var n_bg := 0

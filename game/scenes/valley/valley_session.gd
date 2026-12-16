@@ -554,6 +554,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		journey["background"] = _journey_background_record(bg_in)
 		if not bg_in.is_empty():
 			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, active_settlement_id, lead_pid, bg_in)
+	# P5 creator: the character (appearance, lifepath, discipline, derived effects) is saved with the journey.
+	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
+		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()

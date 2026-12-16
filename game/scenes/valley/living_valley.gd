@@ -216,6 +216,12 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
 	if session_config.has("history_years"):
 		opts["history_years"] = maxi(0, int(session_config["history_years"]))
+	# P5 creator: the character rides into the session's journey; its purse is the starting coin.
+	var creator := CreatorJourney.creator_from(session_config)
+	if not creator.is_empty():
+		opts["creator"] = creator.duplicate(true)
+		if creator.get("derived") is Dictionary and (creator.derived as Dictionary).has("coin_cp"):
+			opts["starting_coin"] = int(creator.derived.coin_cp)
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
@@ -254,6 +260,8 @@ func journey_state() -> Dictionary:
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset
+		if session.journey.get("creator") is Dictionary:
+			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
 	return out
 
 
@@ -1313,7 +1321,8 @@ func _spawn_local_player() -> void:
 	glow.vertex_color_use_as_albedo = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
-	var hero_desc: Dictionary = GearLayers.hero_desc(GearLayers.kit_for_slot(local_slot))
+	# P5: the character the player made (journey.creator; today's soldier hero without one).
+	var hero_desc: Dictionary = CreatorJourney.hero_desc(session_config, local_slot, session)
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
@@ -2492,6 +2501,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _mount_combat_stack() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
+		# P5 creator: a new journey starts with the discipline's weapons (a loaded save keeps its own loadout).
+		if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
+			var cr := CreatorJourney.creator_from(session_config, session)
+			if not cr.is_empty():
+				CreatorJourney.apply_loadout(weapon_loadout, cr)
+				CreatorRules.apply_to_session(session, local_slot, cr)
 
 	player_projectiles_root = Node3D.new()
 	player_projectiles_root.name = "PlayerProjectiles"

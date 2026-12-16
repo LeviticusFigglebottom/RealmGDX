@@ -91,8 +91,9 @@ Each option in `lifepaths.json`:
 
 - **Attributes** (SIM_CONTRACT row `attributes u8[5]`, this order): `might`, `grace`, `wits`, `presence`, `vigor`.
   Base 50 each; the sum of all stages' and the discipline's deltas is clamped to 20..80.
-- **Skills**: the 19 ids of SIM_CONTRACT (lead decision 1), in index order: `blade`, `short`, `heavy`, `polearm`,
-  `ranged`, `unarmed`, `magic.heat`, `magic.cold`, `magic.charge`, `magic.water`, `magic.earth`, `magic.sanctity`,
+- **Skills**: the 19 ids of SIM_CONTRACT (lead decision 1), in index order, spelled as `game/people/data/backgrounds.json`
+  and `test_opening.gd` spell them: `blade`, `short`, `heavy`, `polearm`, `ranged`, `unarmed`, `skill.magic.heat`,
+  `skill.magic.cold`, `skill.magic.charge`, `skill.magic.water`, `skill.magic.earth`, `skill.magic.sanctity`,
   `athletics`, `stealth`, `speech`, `trade`, `craft`, `lore`, `riding`. Base 0; sums clamped to 0..40 (a start is
   never a master).
 - **Coin**: the valley purse is copper pennies; the base is 120 cp (`ValleySession.join_slot` default). Sum clamped to
@@ -135,8 +136,8 @@ One of `blade`, `bow`, `staff`, `hybrid`. Each in `disciplines.json`:
 |---|---|---|---|---|---|
 | `blade` | Blade and shield | arming sword + heater (steel), rondel dagger | blade 15, athletics 5 | none | `man_at_arms` |
 | `bow` | The hunter's bow | recurve bow (steel), rondel dagger | ranged 15, stealth 5 | none | `ranger` |
-| `staff` | The hedge-staff | spell staff (steel), rondel dagger | magic.heat 10, magic.water 10, lore 5 | Flame, Tide | `hedge_mage` |
-| `hybrid` | Sword and spark | arming sword (steel), spell staff (iron) | blade 10, magic.heat 8 | Flame | `spellblade` |
+| `staff` | The hedge-staff | spell staff (steel), rondel dagger | skill.magic.heat 10, skill.magic.water 10, lore 5 | Flame, Tide | `hedge_mage` |
+| `hybrid` | Sword and spark | arming sword (steel), spell staff (iron) | blade 10, skill.magic.heat 8 | Flame | `spellblade` |
 
 - `loadout` rows are `[archetype, material_tier, shield]` for `WeaponLoadoutController.equip_slot` (12 archetypes,
   `docs` in that file). Slots the discipline does not list are filled from the game's default set
@@ -232,3 +233,4 @@ through `RealmRng` with a seed argument:
 ## Change log
 
 - v1 (2026-12-16): first version.
+- v1.1 (2026-12-16): magic skill ids spelled `skill.magic.<school>` (as backgrounds.json and test_opening do).
