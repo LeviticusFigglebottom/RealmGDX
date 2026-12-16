@@ -8,7 +8,8 @@ extends RefCounted
 ## `mount` starts a NEW journey at its start hour (decision Q4): `session_config["start_hour"]` when the launcher
 ## or wizard gives one (WS1 hook: pass the OPENING start hour there), else 18:00. A journey loaded from a save keeps
 ## its saved minute. `bind_rig` applies `time.day_length_min` from the validated world overrides to the sky clock,
-## couples the Chronicle to it and hands the clock the scene's weather/sky refresh and toast poll.
+## couples the Chronicle to it and hands the clock the scene's weather/sky refresh, toast poll and acoustics director
+## (for the off-thread weather soundscape prewarm).
 
 const _LivingClock = preload("res://world/clock/living_clock.gd")
 
@@ -48,3 +49,8 @@ static func bind_rig(valley: Node, clock: Node) -> void:
 		clock.set(&"scene_refresh", Callable(valley, &"apply_live_weather_to_scene"))
 	if valley.has_method(&"_poll_active_notice_bar"):
 		clock.set(&"notice_poll", Callable(valley, &"_poll_active_notice_bar"))
+	var wv: WeakRef = weakref(valley)
+	clock.set(&"soundscape_director_getter", func() -> Object:
+		var v: Object = wv.get_ref()
+		var orch: Variant = v.get("hud_orchestrator") if v != null else null
+		return orch.get("acoustics_director") if orch is Object and is_instance_valid(orch) else null)

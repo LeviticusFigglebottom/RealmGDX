@@ -42,6 +42,7 @@ extends Node
 
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _PeopleEnums = preload("res://people/people_enums.gd")
+const _SoundscapePrewarm = preload("res://world/clock/soundscape_prewarm.gd")
 
 signal chronicle_advanced(from_tick: int, to_tick: int, days_crossed: int)
 signal day_rolled(day_start_tick: int, days_crossed: int)
@@ -72,6 +73,10 @@ var min_notice_importance: float = DEFAULT_MIN_NOTICE_IMPORTANCE
 var scene_refresh: Callable = Callable()
 ## Called with `now_ms` after notices were ingested: the owner's toast bar poll.
 var notice_poll: Callable = Callable()
+## Returns the scene's SpatialAcousticsDirector (or null until it exists). When set, the clock builds the weather
+## soundscape loops on worker threads once (soundscape_prewarm.gd), so the first rain it brings does not hitch.
+var soundscape_director_getter: Callable = Callable()
+var _prewarm: RefCounted = null
 
 var _last_run_minutes: float = 0.0
 var _pending_minutes: float = 0.0
@@ -105,6 +110,24 @@ func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void
 
 func _process(_delta: float) -> void:
 	pump()
+
+
+func _exit_tree() -> void:
+	if _prewarm != null:
+		_prewarm.call(&"finish")
+
+
+func _poll_prewarm() -> void:
+	if _prewarm == null:
+		if not soundscape_director_getter.is_valid():
+			return
+		var d: Variant = soundscape_director_getter.call()
+		if d == null or not (d is Object) or not is_instance_valid(d):
+			return
+		_prewarm = _SoundscapePrewarm.new()
+		_prewarm.call(&"start", d)
+	elif not bool(_prewarm.call(&"is_done")):
+		_prewarm.call(&"poll")
 
 
 # ------------------------------------------------------------------------------ binding
@@ -164,6 +187,7 @@ func pump() -> StringName:
 		return &""
 	var us0 := Time.get_ticks_usec()
 	var did: StringName = &""
+	_poll_prewarm()
 	if rig != null and is_instance_valid(rig):
 		var m := rig.get_run_minutes()
 		var d := m - _last_run_minutes
@@ -393,6 +417,10 @@ func perf_report() -> Dictionary:
 		"rumours_recorded": _rumours_recorded,
 		"pending_jobs": _jobs.size(),
 		"pending_minutes": snappedf(_pending_minutes, 0.001),
+		"soundscape_prewarm": {} if _prewarm == null else {
+			"layers": int(_prewarm.call(&"layer_count")), "installed": int(_prewarm.get("installed")),
+			"done": bool(_prewarm.call(&"is_done")),
+			"worker_ms": snappedf(float(int(_prewarm.get("finished_usec")) - int(_prewarm.get("started_usec"))) / 1000.0, 0.1)},
 		"tick": _tick(),
 	}
 

@@ -126,7 +126,16 @@ func _run() -> void:
 	_ok("V2", rb_book and rb_wl and String(binder.get_action_def("open_worldline").get("group", "")) == "ui",
 		"both actions are remappable ui actions, so Settings lists them with the other screens", "remap")
 
-	# V3: a day rollover inside the scene.
+	# V3: a day rollover inside the scene. First let the weather soundscape prewarm finish on its worker threads (a
+	# player meets the first midnight 7.5 real minutes after a dusk start; the prewarm takes about a second).
+	for _w in 600:
+		var pw: Dictionary = (clock.call(&"perf_report") as Dictionary).get("soundscape_prewarm", {})
+		if bool(pw.get("done", false)):
+			break
+		await process_frame
+	var pw_rep: Dictionary = (clock.call(&"perf_report") as Dictionary).get("soundscape_prewarm", {})
+	print("  [INFO] weather soundscape prewarm: %s" % str(pw_rep))
+	_ok("V3", bool(pw_rep.get("done", false)), "the weather soundscape loops were built off the main thread (%d layers)" % int(pw_rep.get("layers", 0)), "prewarm")
 	var to_23 := posmod(23 * 60 - posmod(t, 1440), 1440)
 	clock.call(&"advance_minutes", to_23)
 	clock.call(&"flush_jobs")
