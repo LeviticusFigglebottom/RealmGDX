@@ -11,11 +11,17 @@ extends RefCounted
 ## ValleyWorld mounts the barrow (`bind`). A world rebuilt without a load (travel between hamlets) keeps the faction
 ## as it stood: the outgoing barrow's state is staged as it leaves the tree. Whole numbers only (JSON keeps them
 ## exact); no var_to_bytes.
+## WS8c (docs/slice/ws8c/README.md): schema 2 adds each lair's fire and heat and each occupant's awareness (schema 1
+## saves still load, calm and cold). A load whose save has no barrow state (a save from before WS8b) resets the
+## barrow to the fresh journey's faction instead of carrying the running one over.
 
 const SUB_NAME := "barrow"
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
+const SCHEMA_MIN := 1
 
 var _live: WeakRef = null
+var _gs: WeakRef = null                  # the GameSession this adapter is registered on
+var _mark_at_attach := 0                 # _load_mark() when the live barrow was bound
 var staged_shared: Dictionary = {}
 var staged_slots: Dictionary = {}       # player_slot -> Dictionary
 var staged_from_load := false
@@ -31,6 +37,7 @@ static func register(session: Object) -> DungeonBarrowSave:
 	if cur is DungeonBarrowSave:
 		return cur as DungeonBarrowSave
 	var a := DungeonBarrowSave.new()
+	a._gs = weakref(gs)
 	gs.register_subsystem(SUB_NAME, a)
 	return a
 
@@ -56,11 +63,31 @@ func live() -> DungeonBestiary:
 	return o as DungeonBestiary if o is DungeonBestiary and is_instance_valid(o) else null
 
 
+## WS8c: which load the session is on. GameSession.load_from_file commits a new PlayerSlots on every load that
+## succeeds (and only then), so a change of it since the barrow was bound means a load happened in between.
+func _load_mark() -> int:
+	var gs: Object = _gs.get_ref() if _gs != null else null
+	var ps: Variant = gs.get("slots") if gs != null else null
+	return (ps as Object).get_instance_id() if ps is Object else 0
+
+
+## True when a load has been committed since the live barrow was bound.
+func loaded_since_bind() -> bool:
+	return _mark_at_attach != 0 and _load_mark() != _mark_at_attach
+
+
 func attach(best: DungeonBestiary) -> String:
 	var old := live()
-	if old != null and old != best and staged_shared.is_empty() and not old.occupants.is_empty():
+	var reloaded := loaded_since_bind()
+	if old != null and old != best and staged_shared.is_empty() and not old.occupants.is_empty() and not reloaded:
 		_stash(old)
+	if reloaded and not staged_from_load:
+		# WS8c: a load whose save held no barrow (a save from before WS8b): the barrow is the fresh journey's,
+		# not the one that was running (nor one carried over by travel before the load).
+		staged_shared = {}
+		staged_slots = {}
 	_live = weakref(best)
+	_mark_at_attach = _load_mark()
 	if not best.has_meta(&"barrow_save_watched"):
 		best.set_meta(&"barrow_save_watched", true)
 		best.tree_exiting.connect(_on_barrow_leaving.bind(best))
@@ -93,8 +120,8 @@ func _stash(best: DungeonBestiary) -> void:
 func _on_barrow_leaving(best: DungeonBestiary) -> void:
 	if live() != best:
 		return
-	if not staged_from_load and not best.occupants.is_empty():
-		_stash(best)
+	if not staged_from_load and not best.occupants.is_empty() and not loaded_since_bind():
+		_stash(best)                            # travel: the faction as it stood (not after a load: see attach)
 	_live = null
 
 
@@ -120,7 +147,8 @@ func load_shared_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "DUNG[255].barrow is not a Dictionary"}
 	var dd: Dictionary = d
 	if not dd.is_empty():
-		if int(dd.get("schema_version", 0)) != SCHEMA_VERSION:
+		var ver := int(dd.get("schema_version", 0))
+		if ver < SCHEMA_MIN or ver > SCHEMA_VERSION:
 			return {"ok": false, "error": "DUNG[255].barrow schema_version %s" % str(dd.get("schema_version", "?"))}
 		if not (dd.get("occupants", null) is Array) or not (dd.get("arenas", {}) is Dictionary):
 			return {"ok": false, "error": "DUNG[255].barrow needs occupants (Array) and arenas (Dictionary)"}
