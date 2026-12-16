@@ -393,7 +393,8 @@ static func _settlement_exists(ch: Object, sid: int) -> bool:
 ## matches `chronicle_state_hash`), `settlement_id` (the chosen start settlement), `adopt_person`, `background`
 ## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 18:00) on the
 ## OPENING start date and draw the background's personal tie), `history_years` (years to replay when the wizard
-## world cannot be adopted).
+## world cannot be adopted), `start_hour_by_clock` (true: run only to minute 0 of the OPENING day and let WS4's
+## LivingClock.begin_journey set `start_hour`; the Living Valley sets it).
 func boot(opts: Dictionary = {}) -> Dictionary:
 	var err := _DataRoot.missing_error()
 	if err != "":
@@ -485,9 +486,17 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		var near_days := int(overrides.get(_JourneyStart.NEAR_HOLIDAY_KNOB, _JourneyStart.DEFAULT_NEAR_HOLIDAY_DAYS))
 		var start_h := _JourneyStart.start_hour_from_config(opts)
 		var start := _JourneyStart.opening_start(_current_chronicle_tick(), settlement_culture(active_settlement_id), near_days, start_h)
-		if int(start["tick"]) > _current_chronicle_tick():
-			chronicle.call(&"run_to_tick", int(start["tick"]))
+		# `start_hour_by_clock` (the Living Valley sets it): WS1 sets the DATE only, by running to minute 0 of the
+		# OPENING day; WS4's LivingClock.begin_journey (ValleyClockHooks.mount) then moves that fresh day to
+		# session_config["start_hour"], so exactly one of the two sets the hour. When the OPENING day is today and
+		# minute 0 is already past, the clock would leave the Chronicle alone, so the session runs to the hour itself.
+		var day_start := int(start["tick"]) - posmod(int(start["tick"]), _JourneyStart.TICKS_PER_DAY)
+		var by_clock := bool(opts.get("start_hour_by_clock", false)) and day_start >= _current_chronicle_tick()
+		var run_to := day_start if by_clock else int(start["tick"])
+		if run_to > _current_chronicle_tick():
+			chronicle.call(&"run_to_tick", run_to)
 		start["date"] = String(chronicle.call(&"get_date"))
+		start["hour_set_by"] = "living_clock" if by_clock else "journey_start"
 		journey["start"] = start
 	elif bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)

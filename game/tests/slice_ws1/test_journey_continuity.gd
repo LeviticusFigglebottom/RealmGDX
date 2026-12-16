@@ -4,6 +4,7 @@ extends SceneTree
 ##              their own start settlement, on the wizard's own Chronicle, with different OPENING ties.
 ##   JC08-JC10  a new journey starts at 18:00 on the OPENING start date (N days before a core holiday), and the
 ##              sky clock shows it.
+##   JC18       the journey sets the OPENING date, WS4's living clock sets the hour (no double move).
 ##   JC17       the start hour travels as the session-config key `start_hour` (wizard -> valley; WS4's clock reads it).
 ##   JC11-JC16  valley -> F7 inn -> F7 valley keeps the seed, the Chronicle hash, the start settlement and the
 ##              background; the inn gets the background's OPENING preset, not the world preset.
@@ -230,6 +231,11 @@ func _section_start_time(j: Dictionary) -> void:
 	var rig_hour := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	_gate("JC10", absf(rig_hour - 18.0) < 0.25,
 		"the sky clock opens at dusk with the Chronicle", "rig_hour=%.3f" % rig_hour)
+	# WS1 sets the OPENING date, WS4's living clock sets the hour: exactly one of them moves the hour.
+	var clock: Node = v.get("living_clock") as Node
+	_gate("JC18", String(start.get("hour_set_by", "")) == "living_clock" and clock != null and posmod(tick, 1440) == 18 * 60,
+		"the OPENING date comes from the journey, the 18:00 hour from the WS4 living clock (session_config start_hour)",
+		"hour_set_by=%s clock=%s" % [String(start.get("hour_set_by", "")), str(clock != null)])
 	# The start hour is a session-config key (`start_hour`) that the wizard sets and WS4's living clock also reads.
 	var cfg: Dictionary = j.get("cfg", {}) as Dictionary
 	var cfg_h := JourneyStartT.start_hour_from_config(cfg)
