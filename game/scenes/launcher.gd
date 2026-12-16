@@ -44,6 +44,7 @@ const JOURNEY_KEYS: Array[String] = [
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
+const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -118,6 +119,8 @@ var _travel_journal_state: Dictionary = {}
 ## The current journey (WS1): JOURNEY_KEYS plus `valley_snapshot` {path, seed, theme_id, chronicle_state_hash},
 ## the live valley session written when the player travels out of it, so coming back resumes the same world.
 var active_journey: Dictionary = {}
+## WS2: the interior the player is in, entered by a door ({id, from_scene, minute}); empty outside.
+var active_interior: Dictionary = {}
 
 
 func _ready() -> void:
@@ -849,7 +852,8 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"slot": eff_slot,
 		"force": force,
 	}
-	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player"]:
+	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player",
+			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place"]:
 		if opts.has(pass_key):
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):
@@ -871,7 +875,10 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 
 	var hop_rec: Dictionary = {}
 	var skin_after := RealmTravelSignpostT.resolve_skin_for_scene(norm)
-	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost):
+	var by_door := String(opts.get("via", "")) == "door"   # WS2: a step through a door is not a carriage journey
+	if not by_door:
+		active_interior = {}
+	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost) and not by_door:
 		hop_rec = realm_travel_signpost.record_journey(eff_slot, from_scene, norm, active_theme_id)
 		_travel_journal_state = realm_travel_signpost.export_state_dict()
 		skin_after = realm_travel_signpost.active_skin_id()
@@ -895,9 +902,57 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"hop_id_i64": int(hop_rec.get("hop_id_i64", 0)),
 		"world": active_world,
 		"waypost_mounted": realm_travel_waypost != null and is_instance_valid(realm_travel_waypost),
+		"via": "door" if by_door else "road",
 	}
+	if by_door:
+		receipt["leagues"] = 0
+		receipt["travel_time"] = ""
 	realm_travel_completed.emit(eff_slot, from_scene, norm, receipt)
 	return receipt
+
+
+# ------------------------------------------------------------------------------
+# WS2 - interiors: the Sunken Flagon is entered through Belorgard's tavern door (slice plan Q3)
+# ------------------------------------------------------------------------------
+
+## Steps from the valley through a door into an interior scene (`sunken_flagon` = the inn scene). The valley is the
+## spine: the swap is realm travel's (travel snapshot, journey keys, one slot) without a carriage hop, and the
+## interior knows it was entered by the door (`via = "door"`, `interior_minute` = the valley's minute of the day).
+## The F7 waypost stays as fast travel. Called deferred by FlagonDoor.enter().
+func enter_interior(interior_id: String, opts: Dictionary = {}) -> Dictionary:
+	if interior_id != FlagonDoorT.INTERIOR_ID:
+		return {"ok": false, "reason": "unknown_interior", "interior": interior_id}
+	var o := opts.duplicate(true)
+	o["via"] = "door"
+	o["interior"] = interior_id
+	if not o.has("slot"):
+		o["slot"] = slot
+	active_interior = {"id": interior_id, "from_scene": active_scene_id, "minute": int(o.get("interior_minute", -1))}
+	var r := travel_to_realm(SCENE_INN, o)
+	if not bool(r.get("ok", false)):
+		active_interior = {}
+	return r
+
+
+## Walks back out of the interior's door into the valley, onto the forecourt of the door it came in by. The time
+## spent inside (`interior_elapsed_minutes()` of the interior scene) moves the valley's clock on.
+func leave_interior(opts: Dictionary = {}) -> Dictionary:
+	if active_interior.is_empty():
+		return {"ok": false, "reason": "not_in_interior"}
+	var o := opts.duplicate(true)
+	o["via"] = "door"
+	o["arrive_at"] = FlagonDoorT.ARRIVE_FLAGON
+	o["interior_minute"] = int(active_interior.get("minute", -1))
+	if not o.has("interior_elapsed_min") and active_world != null and is_instance_valid(active_world) \
+			and active_world.has_method(&"interior_elapsed_minutes"):
+		o["interior_elapsed_min"] = int(active_world.call(&"interior_elapsed_minutes"))
+	if not o.has("slot"):
+		o["slot"] = slot
+	var back := String(active_interior.get("from_scene", SCENE_VALLEY))
+	var r := travel_to_realm(back if back != "" else SCENE_VALLEY, o)
+	if bool(r.get("ok", false)):
+		active_interior = {}
+	return r
 
 
 ## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.
@@ -955,6 +1010,7 @@ func import_travel_journal_state(state: Dictionary) -> bool:
 func _begin_journey(cfg: Dictionary) -> void:
 	_clear_travel_snapshot()
 	active_journey = {}
+	active_interior = {}
 	for k: String in JOURNEY_KEYS:
 		if cfg.has(k):
 			var v: Variant = cfg[k]
