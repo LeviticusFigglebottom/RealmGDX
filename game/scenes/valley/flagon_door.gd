@@ -1,0 +1,288 @@
+class_name FlagonDoor
+extends Node
+## WS2: Belorgard's tavern door enters the Sunken Flagon (slice plan Q3, lead decision (e): the valley is the spine,
+## the inn scene is an interior of it, the F7 waypost stays fast travel).
+##
+## One node under LivingValley (`FlagonDoor.of(valley)`, built on first use). It owns:
+##   - the door contract: `entry()` is World's `ValleyLandscapeBuilder.tavern_entry` when the world lane provides it
+##     (branch overhaul-world, the walkable hall), else a minimal anchor with the same keys built from the tavern site's
+##     own door (`SITE_DOORS["tavern"]`). `at_door(p)` asks World's `at_tavern_door` when present, else the same test;
+##   - the interact hook (`try_interact`, one line in LivingValley.action_context_interact) and the HUD prompt
+##     (`prompt_for`, one line in ValleyHud._resolve_parent_proximity_prompt);
+##   - the hand-off to RealmLauncher.enter_interior (deferred: the valley is torn down by the swap);
+##   - the arrival back through the door (`after_world_ready`, one line in LivingValley._ready): the time spent inside
+##     moves the valley clock on, and the player stands on the forecourt facing out of the door;
+##   - the OPENING in the valley's people (ValleyOpening), applied on every boot.
+##
+## Session state across the door is the realm-travel journey (WS1): the launcher's travel snapshot carries the
+## Chronicle, purse, ledger, quests and position; the launcher carries seed, preset, background and OPENING preset.
+## Per player slot; no singletons; no RNG.
+
+const NODE_NAME := "FlagonDoor"
+const INTERIOR_ID := "sunken_flagon"
+## `session_config["arrive_at"]` for a valley entered back through the Flagon's door.
+const ARRIVE_FLAGON := "flagon_door"
+## The interact key works this far either side of the door's plane (m); World's own `at_tavern_door` uses 1.25.
+const INTERACT_REACH_M := 1.6
+## The minimal anchor's numbers, matched to World's contract (overhaul-world `_register_tavern_entry`).
+const DOOR_W := 1.25
+const DOOR_H := 2.375
+const OUT_STEP_M := 1.15
+const IN_STEP_M := 1.05
+const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
+const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
+
+var host: Node = null
+## The last door step this node made or received (tests and the README's numbers read it).
+var last_enter: Dictionary = {}
+var last_arrival: Dictionary = {}
+var _entry_cache: Dictionary = {}
+var _entering := false
+
+
+## The door node under `valley` (a LivingValley), created on first use.
+static func of(valley: Node) -> FlagonDoor:
+	var n := valley.get_node_or_null(NODE_NAME)
+	if n is FlagonDoor:
+		return n as FlagonDoor
+	var d := FlagonDoor.new()
+	d.name = NODE_NAME
+	d.host = valley
+	valley.add_child(d)
+	return d
+
+
+## The RealmLauncher above `node` (worlds live under its world host), or null when the scene runs on its own.
+static func launcher_of(node: Node) -> Node:
+	var p := node.get_parent() if node != null else null
+	while p != null:
+		if p.has_method(&"enter_interior") and p.has_method(&"leave_interior"):
+			return p
+		p = p.get_parent()
+	return null
+
+
+## Minute of the day (0..1439) the valley is at: the sky clock the player sees, else the Chronicle's.
+static func valley_minute_of_day(valley: Node) -> int:
+	var rig: Variant = valley.get("atmosphere_rig") if valley != null else null
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		return clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
+	var s: Variant = valley.get("session") if valley != null else null
+	if s != null and (s as Object).get("chronicle") != null:
+		return posmod(int((s as Object).get("chronicle").call(&"get_tick")), 1440)
+	return 18 * 60
+
+
+# ------------------------------------------------------------------ the door contract
+
+func _world() -> Node:
+	return host.get("world") as Node if host != null else null
+
+
+func _landscape() -> Object:
+	var w := _world()
+	if w == null or not is_instance_valid(w):
+		return null
+	return w.get("landscape") as Object
+
+
+## The Flagon's doorway (see the class notes for the keys): {site_id, name, interior, door, outside, inside, out_dir,
+## yaw_out, door_width, door_height, floor_y, source = "world" | "minimal"}; empty before the world is built.
+func entry() -> Dictionary:
+	var ls := _landscape()
+	if ls == null:
+		return {}
+	var te: Variant = ls.get("tavern_entry")
+	if te is Dictionary and not (te as Dictionary).is_empty():
+		var d := (te as Dictionary).duplicate()
+		d["source"] = "world"
+		return d
+	if not _entry_cache.is_empty():
+		return _entry_cache
+	_entry_cache = minimal_entry(ls)
+	return _entry_cache
+
+
+## The minimal anchor: the tavern site's door hook (`SITE_DOORS["tavern"]`) on its own quarter turn. Merge point:
+## once overhaul-world lands, `tavern_entry` is non-empty and this is never used.
+static func minimal_entry(ls: Object) -> Dictionary:
+	var plan: Variant = ls.get("site_plan")
+	if plan == null:
+		return {}
+	for st: Dictionary in (plan as Object).get("sites"):
+		if String(st.get("id", "")) != "tavern":
+			continue
+		var pos: Vector2 = st["pos"]
+		var rot := int(st["rot"])
+		var local_door: Vector2 = _LandscapeT.SITE_DOORS.get(String(st["type"]), _LandscapeT.SITE_DOORS["tavern"])
+		var od := _SitePlanT.turn(rot, Vector2(0.0, 1.0))
+		var dw := pos + _SitePlanT.turn(rot, local_door)
+		var ow := dw + od * OUT_STEP_M
+		var iw := dw - od * IN_STEP_M
+		var gy: float = ls.call(&"ground_y_at", dw.x, dw.y)
+		return {
+			"site_id": "tavern", "name": "sunken_flagon_tavern", "interior": INTERIOR_ID,
+			"door": Vector3(dw.x, gy, dw.y),
+			"outside": Vector3(ow.x, float(ls.call(&"ground_y_at", ow.x, ow.y)), ow.y),
+			"inside": Vector3(iw.x, gy, iw.y),
+			"out_dir": Vector3(od.x, 0.0, od.y), "yaw_out": atan2(-od.x, -od.y),
+			"door_width": DOOR_W, "door_height": DOOR_H, "floor_y": gy, "rot": rot,
+			"source": "minimal",
+		}
+	return {}
+
+
+## True when `p` (a hero's feet) stands in or just before the Flagon's doorway, within `reach` m of its plane.
+func at_door(p: Vector3, reach: float = INTERACT_REACH_M) -> bool:
+	var e := entry()
+	if e.is_empty():
+		return false
+	var ls := _landscape()
+	if String(e.get("source", "")) == "world" and ls != null and ls.has_method(&"at_tavern_door"):
+		return bool(ls.call(&"at_tavern_door", p, reach))
+	return door_test(e, p, reach)
+
+
+static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
+	var d: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var rel := Vector2(p.x - d.x, p.z - d.z)
+	var along := rel.dot(Vector2(od.x, od.z))
+	var across := absf(rel.dot(Vector2(-od.z, od.x)))
+	return absf(along) <= reach and across <= float(e["door_width"]) * 0.5 + 0.35 and absf(p.y - d.y) < 1.5
+
+
+## The HUD's prompt at the door (ValleyHud), "" elsewhere.
+static func prompt_for(valley: Node, player_pos: Vector3) -> String:
+	if not (valley is LivingValley) or bool(valley.get("_in_dungeon")):
+		return ""
+	var n := valley.get_node_or_null(NODE_NAME)
+	var door: FlagonDoor = n as FlagonDoor if n is FlagonDoor else null
+	if door == null:
+		if valley.get("world") == null:
+			return ""
+		door = of(valley)
+	return "[E] Enter the Sunken Flagon" if door.at_door(player_pos) else ""
+
+
+# ------------------------------------------------------------------ in through the door
+
+## The interact key at the door: step into the Flagon. False when `pos` is not at the door.
+func try_interact(pos: Vector3) -> bool:
+	if not at_door(pos):
+		return false
+	return bool(enter().get("ok", false))
+
+
+## Leaves the valley through the door. The swap is deferred one frame (it frees this scene).
+func enter() -> Dictionary:
+	if _entering:
+		return {"ok": false, "reason": "already_entering"}
+	var launcher := launcher_of(host)
+	if launcher == null:
+		if host != null and host.get("hud") != null:
+			host.get("hud").call(&"show_toast", "The Flagon's door is barred for the night.")
+		return {"ok": false, "reason": "no_launcher"}
+	_entering = true
+	var slot := int(host.get("local_slot"))
+	var actor: Variant = host.get("player_actor")
+	var pos: Vector3 = (actor as Node3D).global_position if actor is Node3D else Vector3.ZERO
+	var s: Variant = host.get("session")
+	last_enter = {
+		"slot": slot,
+		"minute_of_day": valley_minute_of_day(host),
+		"chronicle_tick": int((s as Object).get("chronicle").call(&"get_tick")) if s != null else 0,
+		"pos": pos,
+		"entry_source": String(entry().get("source", "")),
+	}
+	var opts := {
+		"slot": slot,
+		"interior": INTERIOR_ID,
+		"via": "door",
+		"interior_minute": int(last_enter["minute_of_day"]),
+		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
+	}
+	launcher.call_deferred(&"enter_interior", INTERIOR_ID, opts)
+	return {"ok": true, "deferred": true, "minute_of_day": int(last_enter["minute_of_day"])}
+
+
+# ------------------------------------------------------------------ back out through the door
+
+## Called once from LivingValley._ready after the world, the player and WS7's restore are in place: the valley's
+## OPENING, then (for a valley entered back through the door) the clock and the player's place on the forecourt.
+func after_world_ready() -> Dictionary:
+	ValleyOpening.of(host).apply_all()
+	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
+	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
+		return {}
+	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
+
+
+## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes
+## spent inside so the sky shows `entry_minute + elapsed`; the player on the forecourt, facing out of the door.
+func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
+	var s: Object = host.get("session") as Object
+	var res := {"ok": false}
+	if s == null or s.get("chronicle") == null:
+		return res
+	var ch: Object = s.get("chronicle")
+	var t_restored := int(ch.call(&"get_tick"))
+	res["restored_tick"] = t_restored
+	res["restored_hash"] = String(ch.call(&"state_hash"))
+	res["elapsed_min"] = maxi(0, elapsed_min)
+	# The target moment: the minute the player went in (the sky's, which runs ahead of the Chronicle's whole-hour
+	# steps) plus the time inside. The Chronicle never runs backwards.
+	var day_start := int(floor(float(t_restored) / 1440.0)) * 1440
+	var target := t_restored + maxi(0, elapsed_min)
+	if entry_minute >= 0:
+		var sky := day_start + entry_minute
+		if sky < t_restored:
+			sky += 1440            # the sky passed midnight before the Chronicle's next hourly step
+		target = maxi(target, sky + maxi(0, elapsed_min))
+	var clock: Variant = host.get("living_clock")
+	var lc: LivingClock = clock as LivingClock if clock is LivingClock and is_instance_valid(clock) else null
+	if target > t_restored:
+		if lc != null:
+			lc.advance_minutes(target - t_restored)
+			lc.flush_jobs()
+		else:
+			ch.call(&"run_to_tick", target)
+			s.call(&"sync_all")
+	# The Chronicle steps hour by hour (it reports the last hour it ran), the sky shows the minute: the sky goes to
+	# `target`, and the living clock carries the minutes past that hour, as it does between its own hourly steps.
+	var t_now := int(ch.call(&"get_tick"))
+	res["advanced_min"] = target - t_restored
+	res["tick"] = t_now
+	res["target_tick"] = target
+	var rig: Variant = host.get("atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var r := rig as AtmosphereRig
+		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		r.acknowledge_tick(t_now)
+	if lc != null:
+		lc.set(&"_pending_minutes", float(clampi(target - t_now, 0, maxi(lc.step_minutes - 1, 0))))
+	res["minute_of_day"] = posmod(target, 1440)
+	res["placed"] = _stand_outside()
+	res["ok"] = true
+	last_arrival = res
+	return res
+
+
+func _stand_outside() -> bool:
+	var e := entry()
+	var actor: Variant = host.get("player_actor")
+	if e.is_empty() or not (actor is CharacterBody3D) or not is_instance_valid(actor):
+		return false
+	var a := actor as CharacterBody3D
+	a.global_position = (e["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
+	a.velocity = Vector3.ZERO
+	var yaw_out := float(e["yaw_out"])
+	# RigActor.face_yaw is the body's heading; the controller's camera yaw looks the same way out of the door.
+	if a.get("face_yaw") != null:
+		a.set("face_yaw", atan2(float((e["out_dir"] as Vector3).x), float((e["out_dir"] as Vector3).z)))
+	var ctrl: Variant = host.get("player_ctrl")
+	if ctrl != null and is_instance_valid(ctrl) and (ctrl as Object).get("cam_yaw") != null:
+		(ctrl as Object).set("cam_yaw", yaw_out)
+	if a.has_method(&"reset_physics_interpolation"):
+		a.reset_physics_interpolation()
+	return true

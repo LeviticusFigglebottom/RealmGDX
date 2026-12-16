@@ -527,6 +527,7 @@ func _ready() -> void:
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
+	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
@@ -2283,6 +2284,8 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
+		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))

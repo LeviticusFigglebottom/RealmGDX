@@ -733,6 +733,9 @@ func _sync_compass_and_prompt_from_parent() -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
+	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
+	if flagon_txt != "":
+		return flagon_txt
 	var best_d := PROXIMITY_PROMPT_RADIUS_M
 	var best_txt := ""
 

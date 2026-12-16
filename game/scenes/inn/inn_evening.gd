@@ -133,6 +133,12 @@ var patron_tales_gear: InnPatronTalesAndGear = null
 var _tales_modal_suppressed := false
 var _help_before_tales_modal := false
 var _torn_down := false
+## WS2: set when the Flagon was entered through Belorgard's tavern door (RealmLauncher.enter_interior):
+## {interior, minute (the valley's minute of the day), place (the settlement's name)}. Empty for `--scene inn` and F7.
+var interior_entry: Dictionary = {}
+var _interior_start_tick := -1
+## The way back out: the threshold the player arrived on (SPAWN_V), turned toward the tunnel (-Z), within this reach.
+const INTERIOR_EXIT_REACH_M := 2.0
 
 
 class _InnSaveAdapter extends RefCounted:
@@ -243,6 +249,7 @@ func _ready() -> void:
 	var t4 := Time.get_ticks_msec()
 	_build_bubble()
 	bubble.settle_legacy = control_oldsettle
+	_sync_interior_clock()
 	_build_audio_bridge()
 	_start_collision()
 	_edge_walls()
@@ -332,6 +339,12 @@ func apply_session_config(cfg: Dictionary) -> void:
 		var clean_wid := AutosaveManager.sanitize_world_id(String(cfg["world_id"]))
 		if clean_wid != "":
 			world_id = clean_wid
+	if String(cfg.get("via", "")) == "door":
+		interior_entry = {
+			"interior": String(cfg.get("interior", "sunken_flagon")),
+			"minute": int(cfg.get("interior_minute", -1)),
+			"place": String(cfg.get("local_place", "")),
+		}
 
 
 func _is_automated_test_run() -> bool:
@@ -2576,7 +2589,58 @@ func interaction() -> Dictionary:
 				prompt_label = String(tg_hit.get("prompt_label", "")),
 				dist = float(tg_hit.get("distance_m", 0.0)),
 			}
+	if out.is_empty() and is_interior() and at_interior_exit(a.global_position, fwd):
+		out = {kind = "flagon_exit", name = String(interior_entry.get("place", "")), dist = 0.0}
 	return out
+
+
+# ------------------------------------------------------------------ WS2: the door back to the valley
+
+## True when the Flagon was entered through the valley's tavern door (so its door leads back out).
+func is_interior() -> bool:
+	return not interior_entry.is_empty()
+
+
+## The valley's minute of the day becomes the inn's: the evening store starts at 18:00 and runs on to it (a day
+## visit opens the next morning's room). Runs before the first player joins, so arrival stamps count from here.
+func _sync_interior_clock() -> void:
+	if bubble == null or bubble.store == null:
+		return
+	if is_interior():
+		var want := int(interior_entry.get("minute", -1))
+		if want >= 0:
+			var delta := posmod(want - posmod(int(bubble.store.tick), 1440), 1440)
+			if delta > 0:
+				bubble.advance_minutes(delta)
+	_interior_start_tick = int(bubble.store.tick)
+
+
+## Game minutes since the player came in (the valley's clock moves on by this much when they walk out).
+func interior_elapsed_minutes() -> int:
+	if bubble == null or bubble.store == null or _interior_start_tick < 0:
+		return 0
+	return maxi(0, int(bubble.store.tick) - _interior_start_tick)
+
+
+## At the threshold the player arrived on, turned toward the way out.
+func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
+	var ex := vpos(SPAWN_V)
+	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
+		return false
+	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3
+
+
+## Walks back out through the door into the valley (deferred: the launcher frees this scene).
+func action_leave_interior() -> Dictionary:
+	if not is_interior():
+		return {"ok": false, "reason": "not_an_interior"}
+	var launcher := FlagonDoor.launcher_of(self)
+	if launcher == null:
+		return {"ok": false, "reason": "no_launcher"}
+	if panel != null and panel.visible:
+		panel.close()
+	launcher.call_deferred(&"leave_interior", {"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})
+	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -2649,6 +2713,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				action_open_inn_activity(String(it.get("station_id", "")), local_slot)
 			"inn_tales_gear":
 				action_open_inn_tales_gear(String(it.get("station_id", "")), local_slot)
+			"flagon_exit":
+				action_leave_interior()
 			_:
 				var opened_near := false
 				if hearth_activities != null and is_instance_valid(hearth_activities):
