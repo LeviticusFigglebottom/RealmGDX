@@ -33,6 +33,7 @@ extends Node3D
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
 const DeterministicRng := preload("res://core/rng.gd")
+const PropBakerT := preload("res://world/prop_baker.gd")
 
 signal panel_opened(station_id: String, slot_id: int)
 signal panel_closed(slot_id: int)
@@ -1530,6 +1531,7 @@ func _build_3d_sanctuary_props() -> void:
 	_build_alchemy_bench(_station_positions["alchemy_bench"] as Vector3)
 	_build_sanctified_font(_station_positions["sanctified_font"] as Vector3)
 	_build_crypt_lectern(_station_positions["crypt_lectern"] as Vector3)
+	PropBakerT.bake_owned(_world_root, self)   # WS9: one mesh per moving part; held parts stay as they are
 
 
 func _build_alchemy_bench(world_pos: Vector3) -> void:
