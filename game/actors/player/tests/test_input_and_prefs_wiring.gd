@@ -113,8 +113,8 @@ func _test_inputmap_and_rebinding() -> void:
 	for rec: Dictionary in ib.actions_ordered:
 		if InputMap.has_action(StringName(String(rec["id"]))):
 			registered_count += 1
-	ok(ib.action_count() == 122 and registered_count == 122,
-		"PlayerController/InputBinder registers all 122 canonical actions into InputMap",
+	ok(ib.action_count() == 124 and registered_count == 124,
+		"PlayerController/InputBinder registers all 124 canonical actions into InputMap",
 		"registered=%d/%d" % [registered_count, ib.action_count()])
 
 	# Rebind move_forward from W -> U on slot 0 and verify live key events via Input.parse_input_event!

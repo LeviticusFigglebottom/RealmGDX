@@ -53,6 +53,9 @@ $godotSuites = @(
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
+    # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
+    @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
+    @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
@@ -71,6 +74,7 @@ $godotSuites = @(
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
     @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
     @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
     @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" }

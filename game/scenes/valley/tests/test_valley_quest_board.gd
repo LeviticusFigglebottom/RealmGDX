@@ -64,7 +64,17 @@ func _initialize() -> void:
 	u.check(shortage != "", "a shortage quest for Belorgard is on the board", shortage)
 	var acc2 := bd.accept(0, shortage)
 	u.check(bool(acc2.get("ok", false)), "the shortage quest is accepted from the board", acc2)
+	var settled_before := {}
+	for q: Dictionary in s.quest_director.get_all_quests():
+		if String(q.get("state", "")) != "active":
+			settled_before[String(q.quest_id)] = String(q.state)
+	var t_del := Time.get_ticks_usec()
 	var del := dl.deliver_grain(0, ValleyDeeds.GRANARY_POS, [], 12, true)
+	t_del = Time.get_ticks_usec() - t_del
+	var kept := true
+	for qid: String in settled_before:
+		kept = kept and String(s.quest_director.get_quest(qid).get("state", "")) == String(settled_before[qid])
+	u.check(kept and not s.quest_director.skip_settled_closed, "the deed path syncs with skip_settled_closed (ws4) on and restores it; %d settled quests keep their state (deed %.0f ms)" % [settled_before.size(), t_del / 1000.0], settled_before.size())
 	u.check(bool(del.get("ok", false)) and bool(del.get("chronicle_ok", false)), "grain is given to the granary")
 	var q2 := s.quest_director.get_quest(shortage)
 	var e2 := s.quest_log.get_entry(0, shortage)

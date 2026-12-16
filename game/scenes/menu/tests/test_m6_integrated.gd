@@ -81,7 +81,7 @@ func _initialize() -> void:
 func _test_input_binder() -> void:
 	var tmp := _make_temp_dir("input")
 	var ib := InputBinder.new(true, "", tmp)
-	_check(ib.action_count() == 122, "input_122_actions", "got %d" % ib.action_count())
+	_check(ib.action_count() == 124, "input_122_actions", "got %d" % ib.action_count())
 
 	var toggles := ib.get_toggleable_hold_actions()
 	_check(toggles.size() == 6, "input_6_toggleable_hold", "got %s" % str(toggles))
@@ -89,7 +89,7 @@ func _test_input_binder() -> void:
 		_check(expected in toggles, "input_toggleable_%s" % expected)
 
 	var reg := ib.apply_slot_to_input_map(0)
-	_check(bool(reg["ok"]) and int(reg["registered"]) == 122, "input_register_all_122", str(reg))
+	_check(bool(reg["ok"]) and int(reg["registered"]) == 124, "input_register_all_122", str(reg))
 	for rec: Dictionary in ib.actions_ordered:
 		var aid := String(rec["id"])
 		_check(InputMap.has_action(StringName(aid)), "inputmap_has_%s" % aid)

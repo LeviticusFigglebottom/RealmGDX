@@ -80,6 +80,8 @@ const GAMEPAD_ROUTE_MAP := {
 	"open_market": "open_inventory",
 	"open_crafting": "open_inventory",
 	"open_travel": "interact",
+	"open_chronicle_book": "open_inventory",
+	"open_worldline": "open_inventory",
 	"lock_on_switch_left": "lock_on",
 	"lock_on_switch_right": "lock_on",
 	"toggle_help": "pause",

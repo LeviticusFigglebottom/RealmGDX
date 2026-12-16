@@ -1,7 +1,7 @@
 extends SceneTree
 ## WS5 x WS4: the M4 proof with time carried by ws4's LivingClock (the sky clock's frames), not advance_days.
-## Lives in docs/slice/ws5-deeds/post_ws4/ until claude/cloud-ws4-clock is merged (it preloads ws4's files); then
-## move it to game/scenes/valley/tests/ and add it to the core list. Passed 6/6 on a local trial merge.
+## Control and deed run on the same seed; the deed is the granary card's (ValleyDeeds.burn_granary) at 11:00 of the
+## first day after the dusk arrival; Belorgard's people follow the clock through ValleyDeeds.bind_clock.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_m4_proof_live_clock.gd
 const U := preload("res://people/tests/t_util.gd")
 const _LivingClockT := preload("res://world/clock/living_clock.gd")

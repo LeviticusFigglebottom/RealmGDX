@@ -62,7 +62,8 @@ happened."), a toast, and a map pin.
 - Proclamations use the quest's own giver lines (`giver_moot`, `giver_thanks`), not QuestDirector's cause summary, which can read like a developer note ("without player intervention").
 - The granary's voxel condition is proved on the same `M4StructureBuilder` granary the town crafts (`VoxelCraft.grow_structure("granary", 13)`) with the damage pass; swapping it into the live town mesh is left to the world owner (below).
 - The arrest card opens when the player comes within 3 m of the wanted guard; residents do not walk up to the player yet.
-- ws4's clock is **not merged**. Its branch appeared late in this run without its README, and the lead had not said it had landed. A local trial merge of `origin/claude/cloud-ws4-clock` at `f90132d` was clean except for `docs/FORK_DRIFT.md` (regenerate it). On that trial these passed: the live-clock proof `docs/slice/ws5-deeds/post_ws4/test_m4_proof_live_clock.gd` 6/6 (two days carried by the sky clock's frames; price, a second-hand line "Wendel came running to tell me...", map and voxels all differ from the control), `test_valley_deeds_live` 16/16, `test_valley_quest_board` 23/23, and ws4's `test_living_clock_valley` 11/11.
+- ws4's clock is **merged** (`origin/claude/cloud-ws4-clock` at `cb00bf5`, after the lead said it had landed). The only conflict was `docs/FORK_DRIFT.md`, which was regenerated. The M4 proof also runs on the live clock: `test_m4_proof_live_clock` carries two days with the sky clock's own frames. `LivingValley._ready` binds the clock with `session.deeds.bind_clock(living_clock)`.
+- The deed path turns on ws4's `QuestDirector.skip_settled_closed` for its two syncs and restores it afterwards. Quests closed on earlier syncs are not rebuilt, and transitions out of active are still seen. `test_valley_quest_board` checks that 937 settled quests keep their state and that the flag comes back off; the whole relief deed takes about 400 ms.
 
 ## Edits to shared files (for the PC lead's merge)
 - `game/scenes/valley/living_valley.gd`
@@ -70,11 +71,12 @@ happened."), a toast, and a map pin.
   - `_process`: `_deeds_presenter().tick(dt)` when not in the dungeon (barks, the watch, proclamations).
   - `action_context_interact`: one line before the tavern / smithy / "buy grain" fallback: `if not _in_dungeon and _deeds_presenter().try_interact(pos): return`.
   - `_on_combat_hit`: first line `_deeds_presenter().on_combat_hit(hit_info)` (bandit kills become deeds).
+  - `_ready`: `session.deeds.bind_clock(living_clock)` right after ws4's `_ValleyClockHooks.mount(self)`.
 - `game/scenes/valley/valley_session.gd`
   - new `var deeds: ValleyDeeds` and `var quest_board: ValleyQuestBoard`, created in `boot()`.
   - `sync_all()`: after `QuestDirector.sync`, `quest_board.on_sync(q_sync)` (proclamations, M5 director days) and `deeds.sync()` (the people to the Chronicle tick).
 - `game/people/people_sim.gd`: outlaws out of `_npc_active`; `_is_crime_event(ev, s)` false for an outlaw victim; `_warrant_holder` / `_close_warrant` (one warrant per crime). This file has a copy in `spikes/hamlet`, so `docs/FORK_DRIFT.md` was refreshed.
-- `tools/ci/run_godot_headless_ci.ps1`: core list gains `test_m4_proof`, `test_valley_crime_chain`, `test_valley_quest_board`, `test_valley_deeds_live`, and the people gates `test_crime_chain`, `test_next_day`, `test_opening`.
+- `tools/ci/run_godot_headless_ci.ps1`: core list gains `test_m4_proof`, `test_valley_crime_chain`, `test_valley_quest_board`, `test_valley_deeds_live`, `test_m4_proof_live_clock`, and the people gates `test_crime_chain`, `test_next_day`, `test_opening`.
 - Not edited: `world_hud_orchestrator.gd` (the cards go through its existing `open_interaction_card`), `crime_witness.gd`, `deed_judge.gd` (used as they are).
 
 ## Gates (Linux headless, Godot 4.8-beta5, cloud toolchain .so)
@@ -84,8 +86,10 @@ Each test: `godot --headless --path game --script <res path>`.
 |---|---|
 | `res://scenes/valley/tests/test_m4_proof.gd`: price, second-hand line with a named source, map marker, granary voxels all differ from a same-seed control; two deeds (granary + captain) and the relief run; determinism | PASS 21/21 |
 | `res://scenes/valley/tests/test_valley_crime_chain.gd`: crime, witness, rumour, guard, fine; outlaw kill brings no arrest; determinism | PASS 28/28 |
-| `res://scenes/valley/tests/test_valley_quest_board.gd`: board with clocks, accept via `accept_quest_via_bus` into the journal, predicate resolution, moot with a dated proclamation and a pin, M5 director | PASS 23/23 |
+| `res://scenes/valley/tests/test_valley_quest_board.gd`: board with clocks, accept via `accept_quest_via_bus` into the journal, predicate resolution, moot with a dated proclamation and a pin, M5 director | PASS 24/24 (after the ws4 merge; 23/23 before) |
 | `res://scenes/valley/tests/test_valley_deeds_live.gd`: the real LivingValley, the interact key at the granary and the board, the combat hook, a MatterDeeds record; 0 errors, 0 orphans | PASS 16/16 |
+| `res://scenes/valley/tests/test_m4_proof_live_clock.gd` (after the ws4 merge): two days on the sky clock's frames; price, second-hand line, map, voxels differ from control | PASS 6/6 |
+| ws4's `res://tests/world/test_living_clock.gd` / `test_living_clock_valley.gd` on the merged branch | PASS 21/21, 11/11 |
 | `res://people/tests/test_crime_chain.gd` | PASS 50/50 |
 | `res://dialogue/tests/test_next_day.gd` | PASS 9/9 |
 | `res://people/tests/test_opening.gd` | PASS 55/55 |
@@ -120,7 +124,7 @@ not this lane. Rerun `--only test_release_readiness` on a quiet machine to confi
 4. **The journal with an accepted quest.** Walk to the notice board (stand at (6.5, ground, -20.5) facing -Z, board
    at (6.5, -22.5)), interact, take the first notice; open the journal screen: the quest's title, objective and clock.
    Also a frame of the board card itself with "Accepted: ..." and the clock words.
-5. **A moot proclamation.** With several notices taken, pass days (sleep at the Flagon until ws4's clock runs) until a
+5. **A moot proclamation.** With several notices taken, let days pass (the living clock, or sleep at the Flagon) until a
    toast "A proclamation is nailed to the notice board: ..." appears (seed 1, year 8: about 3 days). Interact at the
    board: the card's notice panel "Proclamation, Day N of <month>, Year Y" with the giver's words, and the map screen
    with the "Settled: ..." pin.
@@ -140,11 +144,8 @@ not this lane. Rerun `--only test_release_readiness` on a quiet machine to confi
   The market stall card already offers "Buy a measure of grain", so the silent E fallback can go.
 - **WS6 (magic).** Bind `matter_deeds.sink = deeds_presenter.on_matter_deed` (via `LivingValley._deeds_presenter()`);
   fire at the granary becomes the granary's arson deed, other fire an Arson deed with witnesses by sight line.
-- **ws4 (clock), after merging `claude/cloud-ws4-clock`.** In `LivingValley._ready`, right after
-  `living_clock = _ValleyClockHooks.mount(self)`, add `session.deeds.bind_clock(living_clock)`. The presenter's poll
-  already follows the clock without this line, but the line makes the people move on the same frame as the clock step.
-  Then move `docs/slice/ws5-deeds/post_ws4/test_m4_proof_live_clock.gd` to `game/scenes/valley/tests/` and add it to
-  the core list. It passed 6/6 on a trial merge.
+- **ws4 (clock).** Merged and wired (`bind_clock` in `LivingValley._ready`). Sleeping and waiting should go through
+  `living_clock.advance_minutes()` so the people and the board follow on the same frame.
 - **AI.** A wanted player is approached only by walking up to the guard; a "walk to the wanted player" goal in
   `ValleyResidents` would let the watch come to them (`session.deeds.arrest_goal(slot)` names the guard key).
 - **Saves.** Belorgard's PersonStore, the board's proclamations and the M5 director are not in the save envelope yet;

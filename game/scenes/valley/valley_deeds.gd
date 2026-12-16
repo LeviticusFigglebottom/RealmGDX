@@ -218,12 +218,20 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 			popts["amount"] = int(opts["amount"])
 		if opts.has("pct"):
 			popts["pct"] = int(opts["pct"])
+		# ws4's QuestDirector.skip_settled_closed: quests closed on earlier syncs are not rebuilt on the deed's two syncs
+		# (they cost 250-350 ms each otherwise). Transitions from active are still seen, so proclamations hold.
+		var qd: Object = session.quest_director
+		var prev_skip: bool = bool(qd.get(&"skip_settled_closed")) if qd != null and (&"skip_settled_closed" in qd) else false
+		if qd != null and (&"skip_settled_closed" in qd):
+			qd.set(&"skip_settled_closed", true)
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
 			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
 			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
 			session.sync_all()
 			sync()
+		if qd != null and (&"skip_settled_closed" in qd):
+			qd.set(&"skip_settled_closed", prev_skip)
 		_granary_cache.clear()
 	var rec := {
 		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,
