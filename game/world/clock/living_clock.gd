@@ -1,0 +1,440 @@
+class_name LivingClock
+extends Node
+## WS4 "a living clock": the Chronicle follows the sky clock while you play (GAME_PLAN 4.2 game-time scale,
+## VERTICAL_SLICE_PLAN R9 / WS4, lead decision Q4).
+##
+## WHAT IT DOES
+##   - Reads `AtmosphereRig.get_run_minutes()` (game minutes the sky clock has RUN, never snapshot jumps) and moves
+##     the Chronicle by the same number of ticks (1 tick = 1 game minute), in whole steps of `step_minutes`
+##     (default 60: one Chronicle hour, the sim's own step, so the Chronicle and the sky stay on the same minute).
+##   - Every step then queues refresh jobs that run ONE PER FRAME, so no frame carries the step and the refresh:
+##       &"ingest"  new Chronicle events -> NoticeFeed (on-screen notices here, arrival digests elsewhere) and
+##                  rumours in the player's quest log;
+##       &"prices"  (day rollover) the market's buy/sell multipliers and stock from the Chronicle's price board;
+##       &"quests"  (day rollover) QuestDirector.sync (situations -> quests, clocks, moot/resolved), with
+##                  `skip_settled_closed` so quests closed on earlier days are not rebuilt (the 250 ms part);
+##       &"map"     (day rollover) the local map from the Chronicle and the structure states;
+##                  together these are ValleySession.sync_all(), split so each lands in its own frame;
+##       &"scene"   (day rollover, or every `scene_refresh_minutes`) the scene's weather/sky/calendar refresh.
+##   - A new journey starts at `DEFAULT_JOURNEY_START_HOUR` (18:00, dusk) of its start day (decision Q4):
+##     `begin_journey()` moves a fresh Chronicle (minute 0 of a day) to that hour BEFORE the AtmosphereRig takes its
+##     first snapshot, and the rig then starts its clock at the snapshot's own time of day.
+##
+## API FOR OTHER SYSTEMS (WS5 deeds and later lanes)
+##   signal chronicle_advanced(from_tick, to_tick, days_crossed)
+##       After every Chronicle move made by this clock (a step, or `advance_minutes()`), on the frame of the move.
+##   signal day_rolled(day_start_tick, days_crossed)
+##       Once per move that crossed at least one Chronicle midnight, after `chronicle_advanced`. The refresh jobs
+##       (prices, quests, rumours, weather) are already queued; `flush_jobs()` runs them now when you need them done.
+##   advance_minutes(minutes)  -> Dictionary
+##       Moves the Chronicle through this clock (sleep, waiting, a deed's "days later") so the same refresh runs and
+##       the same signals fire. Returns {from_tick, to_tick, days_crossed, usec}.
+##   perf_report() -> Dictionary
+##       Main-thread cost of the steps and jobs (max/last/total in microseconds), for route_perf and the gate test.
+##
+## Moves of the Chronicle made by anyone else (deeds' `advance_days`, the dev console) are noticed and left alone:
+## the clock never runs the Chronicle backwards or catches up on them, and their events are not re-surfaced here
+## (the code that moved the Chronicle surfaces its own news).
+##
+## Strictly MULTIPLAYER_READY: no player singletons (notices go to every slot registered in the NoticeFeed, keyed
+## by `player_slot`), no raw RNG, no raw keys. Deterministic: the Chronicle is only ever stepped by whole ticks, so
+## the same seed and the same tick give the same `state_hash` however the minutes were reached.
+
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _PeopleEnums = preload("res://people/people_enums.gd")
+const _SoundscapePrewarm = preload("res://world/clock/soundscape_prewarm.gd")
+
+signal chronicle_advanced(from_tick: int, to_tick: int, days_crossed: int)
+signal day_rolled(day_start_tick: int, days_crossed: int)
+
+const TICKS_PER_DAY := 1440
+const DEFAULT_STEP_MINUTES := 60
+## Decision Q4: a new journey arrives at dusk.
+const DEFAULT_JOURNEY_START_HOUR := 18.0
+## Weather and sky are refreshed at most this often (game minutes) between day rollovers.
+const DEFAULT_SCENE_REFRESH_MINUTES := 180
+## Chronicle events below this importance are left to the world (prices, books, talk): no notice item.
+const DEFAULT_MIN_NOTICE_IMPORTANCE := 0.3
+## At most this many events are turned into notices per step (the rest stay in the Chronicle and its book).
+const MAX_EVENTS_PER_STEP := 24
+## Rumours recorded per step for the place the player stands in.
+const MAX_RUMOURS_PER_STEP := 2
+## Settlement entity ids carry their type in the top byte (chronicle/src/ids.h: T_SETTLEMENT = 3).
+const T_SETTLEMENT := 3
+
+var session: ValleySession = null
+var rig: AtmosphereRig = null
+## False stops the clock moving the Chronicle (the sky keeps running).
+var enabled: bool = true
+var step_minutes: int = DEFAULT_STEP_MINUTES
+var scene_refresh_minutes: int = DEFAULT_SCENE_REFRESH_MINUTES
+var min_notice_importance: float = DEFAULT_MIN_NOTICE_IMPORTANCE
+## Called (no arguments) by the &"scene" job: the owner's weather/sky/calendar refresh.
+var scene_refresh: Callable = Callable()
+## Called with `now_ms` after notices were ingested: the owner's toast bar poll.
+var notice_poll: Callable = Callable()
+## Returns the scene's SpatialAcousticsDirector (or null until it exists). When set, the clock builds the weather
+## soundscape loops on worker threads once (soundscape_prewarm.gd), so the first rain it brings does not hitch.
+var soundscape_director_getter: Callable = Callable()
+var _prewarm: RefCounted = null
+
+var _last_run_minutes: float = 0.0
+var _pending_minutes: float = 0.0
+var _known_tick: int = -1
+var _event_cursor: int = 0
+var _minutes_since_scene: int = 0
+var _jobs: Array[StringName] = []
+
+# Perf (main thread, microseconds).
+var _steps: int = 0
+var _days: int = 0
+var _external_jumps: int = 0
+var _last_step_usec: int = 0
+var _max_step_usec: int = 0
+var _max_rollover_step_usec: int = 0
+var _total_step_usec: int = 0
+var _job_max_usec: Dictionary = {}
+var _job_total_usec: Dictionary = {}
+var _max_pump_usec: int = 0
+var _notices_pushed: int = 0
+var _rumours_recorded: int = 0
+
+
+func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void:
+	name = "LivingClock"
+	if p_session != null:
+		bind_session(p_session)
+	if p_rig != null:
+		bind_rig(p_rig)
+
+
+func _process(_delta: float) -> void:
+	pump()
+
+
+func _exit_tree() -> void:
+	if _prewarm != null:
+		_prewarm.call(&"finish")
+
+
+func _poll_prewarm() -> void:
+	if _prewarm == null:
+		if not soundscape_director_getter.is_valid():
+			return
+		var d: Variant = soundscape_director_getter.call()
+		if d == null or not (d is Object) or not is_instance_valid(d):
+			return
+		_prewarm = _SoundscapePrewarm.new()
+		_prewarm.call(&"start", d)
+	elif not bool(_prewarm.call(&"is_done")):
+		_prewarm.call(&"poll")
+
+
+# ------------------------------------------------------------------------------ binding
+
+func bind_session(p_session: ValleySession) -> void:
+	session = p_session
+	_known_tick = _tick()
+	_event_cursor = _event_count()
+	_jobs.clear()
+
+
+## Binds the sky clock. With `sync_hour` the rig's hour is set to the Chronicle's time of day (unless the rig holds
+## an authored hour), so a loaded journey's sky shows the saved minute and the two clocks share one time.
+func bind_rig(p_rig: AtmosphereRig, sync_hour: bool = true) -> void:
+	rig = p_rig
+	if rig == null:
+		return
+	_last_run_minutes = rig.get_run_minutes()
+	_pending_minutes = 0.0
+	if sync_hour and _chronicle() != null and not rig.is_clock_held():
+		var t := _tick()
+		var rig_min := int(floor(rig.get_hour() * 60.0 + 0.0001))
+		if rig_min != posmod(t, TICKS_PER_DAY):
+			rig.set_hour(float(posmod(t, TICKS_PER_DAY)) / 60.0, false)
+		rig.acknowledge_tick(t)
+
+
+## Decision Q4: a fresh journey (Chronicle on minute 0 of a day) moves to `start_hour` of that same day. Call it
+## after `ValleySession.boot()` and before the AtmosphereRig's first snapshot. A loaded save (or any Chronicle
+## already past minute 0) is left alone. Returns {ok, moved, tick, from_tick, usec}.
+func begin_journey(start_hour: float = DEFAULT_JOURNEY_START_HOUR) -> Dictionary:
+	var ch := _chronicle()
+	if ch == null:
+		return {"ok": false, "moved": false, "error": "no chronicle"}
+	var t0 := _tick()
+	var target_min := clampi(int(round(start_hour * 60.0)), 0, TICKS_PER_DAY - 1)
+	if posmod(t0, TICKS_PER_DAY) != 0 or target_min == 0:
+		_known_tick = t0
+		return {"ok": true, "moved": false, "tick": t0, "from_tick": t0, "usec": 0}
+	var us0 := Time.get_ticks_usec()
+	ch.call(&"run_to_tick", t0 + target_min)
+	var usec := Time.get_ticks_usec() - us0
+	_known_tick = _tick()
+	_event_cursor = _event_count()
+	if session != null:
+		session.sync_all()
+	if rig != null:
+		rig.acknowledge_tick(_known_tick)
+	return {"ok": true, "moved": true, "tick": _known_tick, "from_tick": t0, "usec": usec}
+
+
+# ------------------------------------------------------------------------------ the clock
+
+## One frame of the clock: at most ONE of (a queued refresh job, a Chronicle step). Returns what it did.
+func pump() -> StringName:
+	if session == null or _chronicle() == null:
+		return &""
+	var us0 := Time.get_ticks_usec()
+	var did: StringName = &""
+	_poll_prewarm()
+	if rig != null and is_instance_valid(rig):
+		var m := rig.get_run_minutes()
+		var d := m - _last_run_minutes
+		_last_run_minutes = m
+		if d > 0.0 and enabled:
+			_pending_minutes += d
+	var now_t := _tick()
+	if _known_tick >= 0 and now_t != _known_tick:
+		# Someone else moved the Chronicle (a deed's days, the console). Their news is theirs to surface.
+		_external_jumps += 1
+		_known_tick = now_t
+		_event_cursor = _event_count()
+	if not _jobs.is_empty():
+		did = _jobs.pop_front()
+		_run_job(did)
+	elif enabled and _pending_minutes >= float(step_minutes):
+		_pending_minutes -= float(step_minutes)
+		_advance(step_minutes)
+		did = &"step"
+	var us := Time.get_ticks_usec() - us0
+	_max_pump_usec = maxi(_max_pump_usec, us)
+	return did
+
+
+## Moves the Chronicle `minutes` ticks through this clock (signals, refresh jobs). See the class notes.
+func advance_minutes(minutes: int) -> Dictionary:
+	if minutes <= 0 or _chronicle() == null:
+		return {"from_tick": _tick(), "to_tick": _tick(), "days_crossed": 0, "usec": 0}
+	return _advance(minutes)
+
+
+## Runs every queued refresh job now (tests, saves, or a system that needs prices current this frame).
+func flush_jobs() -> int:
+	var n := 0
+	while not _jobs.is_empty():
+		_run_job(_jobs.pop_front())
+		n += 1
+	return n
+
+
+func pending_jobs() -> Array[StringName]:
+	return _jobs.duplicate()
+
+
+func pending_minutes() -> float:
+	return _pending_minutes
+
+
+func _advance(minutes: int) -> Dictionary:
+	var ch := _chronicle()
+	var from_t := _tick()
+	var us0 := Time.get_ticks_usec()
+	ch.call(&"run_to_tick", from_t + minutes)
+	var usec := Time.get_ticks_usec() - us0
+	var to_t := _tick()
+	_known_tick = to_t
+	var days := int(floor(float(to_t) / TICKS_PER_DAY)) - int(floor(float(from_t) / TICKS_PER_DAY))
+	_steps += 1
+	_last_step_usec = usec
+	_max_step_usec = maxi(_max_step_usec, usec)
+	_total_step_usec += usec
+	if days > 0:
+		_days += days
+		_max_rollover_step_usec = maxi(_max_rollover_step_usec, usec)
+	if rig != null and is_instance_valid(rig):
+		rig.acknowledge_tick(to_t)
+	_minutes_since_scene += minutes
+	_queue(&"ingest")
+	if days > 0:
+		_queue(&"prices")
+		_queue(&"quests")
+		_queue(&"map")
+	if days > 0 or _minutes_since_scene >= scene_refresh_minutes:
+		_queue(&"scene")
+	chronicle_advanced.emit(from_t, to_t, days)
+	if days > 0:
+		day_rolled.emit(int(floor(float(to_t) / TICKS_PER_DAY)) * TICKS_PER_DAY, days)
+	return {"from_tick": from_t, "to_tick": to_t, "days_crossed": days, "usec": usec}
+
+
+func _queue(job: StringName) -> void:
+	if not (job in _jobs):
+		_jobs.append(job)
+
+
+func _run_job(job: StringName) -> void:
+	var us0 := Time.get_ticks_usec()
+	match job:
+		&"ingest":
+			_ingest_events()
+		&"prices":
+			if session != null:
+				session._sync_market_prices_from_chronicle(session.active_settlement_id)
+		&"quests":
+			if session != null and session.quest_director != null:
+				var qd := session.quest_director
+				var was := qd.skip_settled_closed
+				qd.skip_settled_closed = true
+				qd.sync(session.chronicle, session.quest_log, 0)
+				qd.skip_settled_closed = was
+		&"map":
+			if session != null and session.valley_map != null:
+				session.valley_map.sync_from_chronicle(session.chronicle, session.structure_states)
+		&"scene":
+			_minutes_since_scene = 0
+			if scene_refresh.is_valid():
+				scene_refresh.call()
+	var us := Time.get_ticks_usec() - us0
+	_job_max_usec[job] = maxi(int(_job_max_usec.get(job, 0)), us)
+	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
+
+
+# ------------------------------------------------------------------------------ news
+
+## New Chronicle events since the last step -> NoticeFeed for every registered slot (the place's arrival digest
+## when the player is elsewhere, an on-screen notice when they stand in it) and a rumour or two where they stand.
+func _ingest_events() -> void:
+	var ch := _chronicle()
+	var feed := session.notice_feed if session != null else null
+	var total := _event_count()
+	if ch == null or total <= _event_cursor:
+		_event_cursor = total
+		return
+	var evs: Array = ch.call(&"events_since", _event_cursor, min_notice_importance, false)
+	_event_cursor = total
+	if evs.is_empty() or feed == null:
+		return
+	# Most important first, then oldest, then id: a stable order whatever the Chronicle's insertion order.
+	evs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ia := float(a.get("importance", 0.0))
+		var ib := float(b.get("importance", 0.0))
+		if absf(ia - ib) > 1e-9:
+			return ia > ib
+		if int(a.get("tick", 0)) != int(b.get("tick", 0)):
+			return int(a.get("tick", 0)) < int(b.get("tick", 0))
+		return int(a.get("id", 0)) < int(b.get("id", 0)))
+	var slots: Array[int] = feed.slot_ids()
+	var rumours := 0
+	var pushed := 0
+	for ev_v in evs:
+		if pushed >= MAX_EVENTS_PER_STEP:
+			break
+		if not (ev_v is Dictionary):
+			continue
+		var ev: Dictionary = ev_v
+		var place := int(ev.get("place", 0))
+		if not is_settlement_id(place):
+			continue
+		var kind_i := int(ev.get("kind", 0))
+		if kind_i <= 0 or kind_i >= _PeopleEnums.EVENT_KINDS.size():
+			continue
+		var kind := String(_PeopleEnums.EVENT_KINDS[kind_i])
+		if kind == "Deed":
+			continue  # deeds surface through their own path (perform_deed / DeedJudge)
+		var tick := int(ev.get("tick", 0))
+		var body := String(_ChronicleFormat.parse_event_line(String(ev.get("text", "")), tick).get("body", String(ev.get("text", ""))))
+		var any_routed := false
+		for slot in slots:
+			var here := int(session.slot_locations.get(slot, session.active_settlement_id))
+			var res := feed.push_event(slot, kind, {
+				"event_id": int(ev.get("id", 0)),
+				"settlement_id": place,
+				"player_settlement_id": here,
+				"in_settlement": here == place,
+				"tick": tick,
+				"now_ms": tick * 1000,
+				"importance": float(ev.get("importance", 0.5)),
+				"player_caused": false,
+				"text": body,
+			})
+			var routed := String(res.get("routed", ""))
+			if routed != "" and routed != "unknown" and routed != "not_surfaced" and routed != "background":
+				any_routed = true
+			if here == place and rumours < MAX_RUMOURS_PER_STEP and session.quest_log != null and body != "":
+				if session.quest_log.record_rumor(slot, {
+					"rumor_id": "chron_%d" % int(ev.get("id", 0)),
+					"settlement_id": place,
+					"tick": tick,
+					"text": body,
+				}):
+					rumours += 1
+					_rumours_recorded += 1
+		if any_routed:
+			pushed += 1
+	_notices_pushed += pushed
+	if pushed > 0 and notice_poll.is_valid():
+		notice_poll.call(_tick() * 1000)
+
+
+static func is_settlement_id(entity_id: int) -> bool:
+	return entity_id != 0 and ((entity_id >> 56) & 0xFF) == T_SETTLEMENT
+
+
+# ------------------------------------------------------------------------------ helpers & telemetry
+
+func _chronicle() -> Object:
+	if session == null or session.chronicle == null:
+		return null
+	return session.chronicle
+
+
+func _tick() -> int:
+	var ch := _chronicle()
+	return int(ch.call(&"get_tick")) if ch != null else 0
+
+
+func _event_count() -> int:
+	var ch := _chronicle()
+	return int(ch.call(&"event_count")) if ch != null else 0
+
+
+## Main-thread cost of the clock. `max_frame_usec` is the worst single `pump()` (one step OR one job).
+func perf_report() -> Dictionary:
+	return {
+		"steps": _steps,
+		"days_crossed": _days,
+		"external_jumps": _external_jumps,
+		"step_minutes": step_minutes,
+		"last_step_usec": _last_step_usec,
+		"max_step_usec": _max_step_usec,
+		"max_rollover_step_usec": _max_rollover_step_usec,
+		"mean_step_usec": (_total_step_usec / _steps) if _steps > 0 else 0,
+		"job_max_usec": _job_max_usec.duplicate(),
+		"job_total_usec": _job_total_usec.duplicate(),
+		"max_frame_usec": _max_pump_usec,
+		"notices_pushed": _notices_pushed,
+		"rumours_recorded": _rumours_recorded,
+		"pending_jobs": _jobs.size(),
+		"pending_minutes": snappedf(_pending_minutes, 0.001),
+		"soundscape_prewarm": {} if _prewarm == null else {
+			"layers": int(_prewarm.call(&"layer_count")), "installed": int(_prewarm.get("installed")),
+			"done": bool(_prewarm.call(&"is_done")),
+			"worker_ms": snappedf(float(int(_prewarm.get("finished_usec")) - int(_prewarm.get("started_usec"))) / 1000.0, 0.1)},
+		"tick": _tick(),
+	}
+
+
+func reset_perf() -> void:
+	_steps = 0
+	_days = 0
+	_external_jumps = 0
+	_last_step_usec = 0
+	_max_step_usec = 0
+	_max_rollover_step_usec = 0
+	_total_step_usec = 0
+	_job_max_usec.clear()
+	_job_total_usec.clear()
+	_max_pump_usec = 0
+	_notices_pushed = 0
+	_rumours_recorded = 0
