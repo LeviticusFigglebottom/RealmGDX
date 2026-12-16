@@ -16,3 +16,6 @@ Integration head `d654cf3` (+ws5b live granary/saves/pursuit, +WS2 Flagon door a
 
 ## 2026-12-16 07:00 UTC
 Integration `91ffe98` (+ws8b). b-ws6b: casting in the barrow costs no Will (the caster finds no cottage there); make the Will cost independent of a matter site.
+
+## 2026-12-16 07:15 UTC
+The owner freed the PC for a playtest. Windows release built from integration `f82d09c`: exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows. One fix on integration: `mouse_capture_owner.gd` now joins the root deferred (scene_valley logged "Parent node is busy" because valley _ready runs inside the launcher _ready). Merge integration before your next gate run.

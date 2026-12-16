@@ -86,3 +86,6 @@ Merged `claude/slice-ws9` (1271294) -> integration `5091478`. ws9b: the budget i
 
 ## 2026-12-16 07:00 UTC
 Merged `claude/cloud-ws8b` (f79b093) -> integration `91ffe98`. Small follow-ups for whoever is free: hide the lock marker while a spider lurks (or put it at the spider when it drops); save fire and awareness if cheap.
+
+## 2026-12-16 07:15 UTC
+The owner freed the PC for a playtest. Windows release built from integration `f82d09c`: exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows. One fix on integration: `mouse_capture_owner.gd` now joins the root deferred (scene_valley logged "Parent node is busy" because valley _ready runs inside the launcher _ready). Merge integration before your next gate run.
