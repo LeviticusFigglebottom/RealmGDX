@@ -96,6 +96,11 @@ $godotSuites = @(
     @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
+    # WS8b: arrows and spells hit the occupants (Flame burns the straw and silk); the faction in the save (Continue
+    # byte-exact); the skeleton's reassembling and the spider's drop and web-spit.
+    @{ Name = "test_ws8b_ranged_spells"; Script = "res://world/dungeons/tests/test_ws8b_ranged_spells.gd" },
+    @{ Name = "test_ws8b_barrow_save"; Script = "res://world/dungeons/tests/test_ws8b_barrow_save.gd" },
+    @{ Name = "test_ws8b_species_hooks"; Script = "res://world/dungeons/tests/test_ws8b_species_hooks.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
     @{ Name = "test_m4_proof"; Script = "res://scenes/valley/tests/test_m4_proof.gd" },
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
@@ -153,6 +158,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },
         # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
         @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
+        # WS8b: a live arrow in the crypt and Continue after a fight, on the live valley (two boots, about a minute).
+        @{ Name = "test_ws8b_valley_barrow"; Script = "res://scenes/valley/tests/test_ws8b_valley_barrow.gd" },
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
         @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
