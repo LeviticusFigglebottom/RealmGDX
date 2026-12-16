@@ -111,6 +111,9 @@ var _torn_down := false
 ## Seats a player is sitting on: "player:<slot>" holds the seat in BelorgardPlaces like anybody else (spec 2.6).
 var player_seats: Dictionary = {}     # slot -> seat id
 var reseats := 0                      # residents sent to another seat because a player took theirs
+## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
+## (scenes/valley/valley_fire_crew.gd). Their schedule waits; the holder writes pos / yaw / speed_now.
+var external_hold: Dictionary = {}
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
@@ -523,6 +526,8 @@ func tick(dt: float, players: Array = []) -> void:
 
 func _tick_agent(a: Agent, dt: float, pts: Array) -> void:
 	a.t += dt
+	if external_hold.has(a.eid):
+		return
 	a.speed_now = 0.0
 	a.hidden_as_duelist = false
 	if a.phase == PH_INDOORS or a.phase == PH_AWAY:

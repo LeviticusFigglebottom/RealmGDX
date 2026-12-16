@@ -65,7 +65,12 @@ $godotSuites = @(
     # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
-    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" }
+    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
+    # spell fire -> deed with the player as cause; the bucket response vs a control.
+    @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
+    @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
+    @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" }
 )
 
 if ($Profile -eq "full") {
