@@ -113,7 +113,8 @@ $godotSuites = @(
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
     @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
-    @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" }
+    @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
+    @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" }
 )
 
 if ($Profile -eq "full") {

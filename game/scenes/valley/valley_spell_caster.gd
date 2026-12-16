@@ -152,6 +152,23 @@ func element_of(player_slot: int) -> String:
 	return String(spell_of(player_slot).element)
 
 
+## The line a player reads when MagicSystem refuses a cast. Its reasons are for logs and tests ("too many cells
+## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
+static func refusal_line(why: String) -> String:
+	var w := why.strip_edges().to_lower()
+	if w.begins_with("not enough will"):
+		return "The spell fizzles: your will is spent."
+	if w.begins_with("too many cells"):
+		return "The spell fizzles: the working is too great for you to hold."
+	if w.begins_with("rank too low"):
+		return "The spell fizzles: that working is beyond your craft as yet."
+	if w.begins_with("caster is down"):
+		return "No spell answers while you are down."
+	if w.begins_with("school disabled") or w.begins_with("op ") or w.begins_with("unknown spell"):
+		return "The spell fizzles: that art does not answer here."
+	return "The spell fizzles."
+
+
 # ------------------------------------------------------------------ sites
 
 ## Adds a matter site for one valley building. opts as ValleyMatterSite.build (id, seed, xf, owner, ...).

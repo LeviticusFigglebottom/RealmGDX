@@ -3020,7 +3020,7 @@ func _valley_spells() -> ValleySpellCaster:
 			hud.show_toast("Spell: %s" % spell_name))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
-			hud.show_toast("The spell fizzles: %s." % why))
+			hud.show_toast(ValleySpellCaster.refusal_line(why)))
 	return _spells
 
 
