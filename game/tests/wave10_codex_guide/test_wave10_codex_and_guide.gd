@@ -652,15 +652,17 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	)
 
 	# W10C-24: The Living Valley as a player reaches it, and none of the hidden landmarks (show_legacy_kiosk_props
-	# is false in living_valley.gd, so the waystones, stations, road encounters and wilderness sites are not reachable).
+	# is false in living_valley.gd, so the legacy kiosks are not reachable). WS7 and the props lane re-hosted those
+	# mechanics on grounded voxel props (docs-sync), and the waystones stand on grounded standing stones in the
+	# default game (polish-r4, Q5); the guide must say so.
 	var valley_tokens: Array[String] = [
 		"smithy yard", "Ser Aldric", "weapon rack", "stone bridge", "watermill", "wayside shrine", "Deepwood",
-		"watchtower crag", "HOLLOWBONE BARROW",
+		"watchtower crag", "HOLLOWBONE BARROW", "Waystones", "standing stones",
 	]
 	var hidden_tokens: Array[String] = [
 		"18 Grounded Landmarks", "Salt-Merchant Caravan", "Hearthguard Road Patrol", "Wandering Ballad Minstrel",
 		"Moonwort Herbalist Glade", "Elder Moss Standing-Stone Wayshrine", "Stag-Hollow G-33 Spoor Blind",
-		"Old Quarry Ore Outcrop", "Waystones",
+		"Old Quarry Ore Outcrop",
 	]
 	var miss_valley: Array[String] = []
 	for tok: String in valley_tokens:
@@ -672,7 +674,7 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	_gate(
 		"W10C-24",
 		miss_valley.is_empty(),
-		"HOW_TO_PLAY.txt documents the Living Valley a player reaches and none of its hidden landmarks",
+		"HOW_TO_PLAY.txt documents the Living Valley a player reaches (its waystones too) and none of its hidden landmarks",
 		"missing=%s" % (str(miss_valley) if not miss_valley.is_empty() else "0")
 	)
 

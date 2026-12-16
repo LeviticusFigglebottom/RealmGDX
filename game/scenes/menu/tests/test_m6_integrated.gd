@@ -1,6 +1,6 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
-##   - InputBinder (122 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
+##   - InputBinder (124 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
 ##   - ClientPrefsStore (40 prefs: 34 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (275 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
@@ -75,7 +75,7 @@ func _initialize() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T1: InputBinder (122 actions, 6 toggleable hold, rebinding, 2-slot isolation)
+# T1: InputBinder (124 actions, 6 toggleable hold, rebinding, 2-slot isolation)
 # ------------------------------------------------------------------------------
 
 func _test_input_binder() -> void:
