@@ -34,7 +34,7 @@ extends Node3D
 ##       ember motes: dark fantasy, never blood), scaled by the blow's weight, plus a short bright streak along
 ##       the swing. At most MAX_IMPACT_CUBES an impact.
 ##       spawn_ring: a flat ring of cubes thrown out from the body (a stagger, a riposte).
-##       set_opening: over a reeling enemy that can be riposted, a gold diamond that shrinks as the opening
+##       set_opening: over a reeling enemy that can be riposted, a gold wedge that shrinks as the opening
 ##       closes (drawn with the telegraphs).
 ##
 ## Budget: at most 8 cubes per event, at most 48 live burst cubes, at most 3 spark events per source per
@@ -434,14 +434,15 @@ func _draw_openings(tm: MultiMesh, n: int) -> int:
 		if n + 8 > MAX_TELEGRAPH_CUBES:
 			continue
 		var frac := float(o["frac"])
-		# A diamond (four bars at 45 degrees) over the head; its half-size runs from 4 voxels down to 2.
+		# A solid downward wedge over the head, pointing at the body to strike: four level bars, each narrower than
+		# the one above (no slanted strokes, so it reads as one shape at any size). Its width runs from 8 voxels
+		# down to 4 as the opening closes.
 		var half := lerpf(2.0, 4.0, frac)
 		var c := (o["at"] as Vector3) + Vector3(0.0, float(o["height"]) + ARC_LIFT_M + 0.12, 0.0)
 		var col := Color(1.0, 1.0, 1.0) if colour_blind else COLOR_OPENING
 		for q in 4:
-			var ang := PI * 0.25 + PI * 0.5 * float(q)
-			var mid := c + (facing.x * cos(ang + PI * 0.25) + facing.y * sin(ang + PI * 0.25)) * (half * 0.5 * VOXEL * 1.41)
-			n = _bar(tm, n, facing, mid, ang + PI * 0.5, half * 1.41, 1.0, col)
+			var w := half * 2.0 * (1.0 - float(q) * 0.25)
+			n = _bar(tm, n, facing, c - facing.y * (float(q) * VOXEL), 0.0, w, 1.0, col)
 	for id: Variant in stale:
 		_openings.erase(id)
 	return n

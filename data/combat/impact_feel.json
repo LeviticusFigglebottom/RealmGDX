@@ -104,18 +104,18 @@
     },
     "weight_scale": {"light": 0.75, "medium": 1.0, "heavy": 1.25, "colossal": 1.5},
     "classes": {
-      "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 1.5, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
-      "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.0, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
-      "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 1.5, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
-      "dust":   {"count": 4, "cone_deg": 150, "speed": 1.1, "life_s": 0.42, "size_vox": 2.5, "gravity": -0.6, "colors": ["#9c8c74", "#7c6c58", "#b8a88c"]},
-      "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 1.5, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
-      "flash":  {"count": 4, "cone_deg": 100, "speed": 2.2, "life_s": 0.26, "size_vox": 1.5, "gravity": -1.0, "colors": ["#fff4dc", "#ffb060", "#3a3030"]},
-      "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 1.5, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
+      "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
+      "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
+      "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
+      "dust":   {"count": 4, "cone_deg": 150, "speed": 1.1, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#9c8c74", "#7c6c58", "#b8a88c"]},
+      "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
+      "flash":  {"count": 4, "cone_deg": 100, "speed": 2.2, "life_s": 0.26, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffb060", "#3a3030"]},
+      "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 2.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
     },
     "streak": {"cubes": 5, "length_m": 0.55, "life_s": 0.09, "color": "#fff8e8"},
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
     "stagger_ring": {"cubes": 8, "radius_m": 0.55, "life_s": 0.4, "color": "#ff9a3c"},
-    "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold diamond that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
+    "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold wedge that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
   },
   "audio": {
     "doc": "Layers per event. whoosh: by weapon family at swing start (heavy pitched down). impact: material cue + a weight layer + an optional voice. Cues must exist in game/audio/sounds.json (checked by the test). pitch and vol_db per layer.",

@@ -9,7 +9,7 @@ A fight in REALM is a conversation of three beats, repeated until someone stops 
    full stop, a ring of light, "Parried - strike now!"), or dodge (the only real answer to the cleaver's
    overhead, which breaks a held guard).
 3. **Punish.** Every enemy attack ends in an honest recovery. That is your turn. A parried, guard-broken or
-   poise-broken enemy *reels* (1.1-1.25 s, gold diamond over its head, "Reeling - strike!"). The first blow
+   poise-broken enemy *reels* (1.1-1.25 s, gold wedge over its head, "Reeling - strike!"). The first blow
    into a reeling enemy is a **riposte**: x1.75 damage, x2 poise, the biggest hit-stop and kick in the game,
    a layered crash, and it ends the reel. One riposte per opening.
 

@@ -16,7 +16,7 @@ The rhythm this lane builds to is in [FIGHT_DESIGN.md](FIGHT_DESIGN.md).
 | hooks adapter | `game/combat/feel/combat_feel_hooks.gd` (`CombatFeelHooks`) | one per player slot; applies the feel at the moments a blow is decided (table below) |
 | encounter tuning | `data/combat/encounter_tuning.json` + `game/combat/feel/encounter_tuning.gd` | the bandits, Ser Aldric and the barrow as data |
 | camera kick | `player_controller.gd` `add_kick`, `add_fov_punch`, `_kick_rot` | critically damped spring (omega 28), rotational shake; zero under reduced motion |
-| impact VFX | `combat_feedback_vfx.gd` `spawn_impact`, `spawn_ring`, `set_opening` | sparks (metal), chips (wood), shards (bone), dust (leather/cloth/fur), grit (stone), pale flash (flesh, no blood), runes (ward); riposte/stagger rings; gold opening diamond over a reeling enemy |
+| impact VFX | `combat_feedback_vfx.gd` `spawn_impact`, `spawn_ring`, `set_opening` | sparks (metal), chips (wood), shards (bone), dust (leather/cloth/fur), grit (stone), pale flash (flesh, no blood), runes (ward); riposte/stagger rings; gold opening wedge over a reeling enemy |
 | layered audio | `world_audio_bridge.gd` `play_layer` | whoosh by weight + impact by material + weight layer + riposte/kill/parry layers |
 | riposte | `living_valley.gd` swing path + hooks | a blow into a reeling enemy or inside the parry window: x1.75 damage, x2 poise, ends the reel |
 | barrow rhythm | `dungeon_bestiary.gd` | poise, a recovery after each blow, parry reel, one attack token at a time (0.7 s gap) |
@@ -52,6 +52,19 @@ bandits. B should take over the headless rules and deterministic tests for these
 real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `riposte` and `stagger`, and
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
+
+## Evidence: real-game frame strips (`frames/`)
+One windowed run of the real game (`fight_log.gd enc=bandits policy=skilled frames=1`, 1280x720, render lock held):
+12 frames per strip, 33 ms apart, starting about 70 ms before the moment, 256-colour palette PNG.
+- `strip_bandits_hit_*`: the hero's blow on the cleaver (plate: sparks, the hit-stop hold, the camera kick);
+- `strip_bandits_hit_taken_0`: the skirmisher's blow on the hero (pale flash, kick down);
+- `strip_bandits_parry_*`: a parry: the hit-stop, the pale burst on the guard, the reel and the gold wedge;
+- `strip_bandits_stagger_*`: a poise break: the target reels under the wedge;
+- `strip_bandits_riposte_*`: the riposte into the reeling body and the wedge going away when it lands.
+Defect found in the first strips and fixed: the opening marker was drawn from four slanted bars that read as a
+hooked cross. It is now four level bars, each narrower than the one above, a plain downward wedge (frames above
+are after the fix). Still small at this distance: the impact cubes (raised to 2-3 voxels) read as a few orange or
+pale flecks at 3rd-person range; the hit-stop and camera kick carry most of the weight there.
 
 ## Gates
 ### Encounter tuning (fight_log, real game, headless, 60 Hz fixed step, seed 7)

@@ -202,7 +202,7 @@ func _run() -> void:
 	var op_cubes := vfx.telegraph_cube_count()
 	vfx.step(1.0 / 60.0)
 	_gate("FEEL-09", cap_ok and r_n == 8 and op_cubes == 8 and vfx.opening_count() == 0,
-		"spawn_impact draws every material class within %d cubes; a ring; an opening diamond that drops when not refreshed" % CombatFeedbackVfx.MAX_IMPACT_CUBES,
+		"spawn_impact draws every material class within %d cubes; a ring; an opening wedge that drops when not refreshed" % CombatFeedbackVfx.MAX_IMPACT_CUBES,
 		"cubes %s, ring %d, opening boxes %d" % [str(counts), r_n, op_cubes])
 	var steps := 0
 	while vfx.live_cube_count() > 0 and steps < 120:
