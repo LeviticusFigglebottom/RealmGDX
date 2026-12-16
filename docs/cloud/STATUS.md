@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 03:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 04:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Updated 2026-12-16 03:20 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | 1 ws4-clock | `claude/cloud-ws4-clock` | 2abaac4 | running | pending | tbd |
 | 2 ws6-magic | `claude/cloud-ws6-magic` |  | running | pending | tbd |
 | 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
-| 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | cfcce9d | running | pending | tbd |
+| 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **ready to merge** | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
 | 5 ws5-deeds | `claude/cloud-ws5-deeds` | 374b8ae | running (WS4-independent parts first) | pending | tbd |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **ready to merge** | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | 3b66532 | running: verifying and finishing headless | pending | tbd |
@@ -79,3 +79,40 @@ Every lane branch merges this branch, so merge it first. Started lane WS10 (head
   - `HOW_TO_PLAY.txt` describes the WS1/2/4/5/6/7/8 features as merged. The lane README has a table with replacement
     text for any lane that does not merge.
   - **Q11 is an owner call:** is the 512 m basin this slice's valley?
+
+### 2026-12-16 04:05 UTC: `claude/cloud-ws8-dungeon` ready to merge (`79d8007`)
+- **What it adds:** the Hollowbone Barrow gets an occupant faction from the M5 bestiary:
+  - 3 species: skeletons, a giant spider, goblins.
+  - They run on MonsterAI and strike through `receive_hit`.
+  - The spider webs MatterSim cells; a goblin's torch ignites straw and web.
+  - A kill rolls loot through `LootRoller.roll_hoard`.
+  - The faction costs 6 draw calls.
+  - Combat ticks inside the dungeon.
+  - The Sunken Vault mounts the shared HUD orchestrator.
+- **Gates (Linux):**
+  - Core list: 24/24.
+  - `test_ws8_dungeon_occupants`: 11/11; I re-ran it and it passed.
+  - Reachability: 0 violations on 3 seeds.
+  - Spawn: 6 bodies, 3 species.
+  - MatterSim: web cells 0 -> 81, all blamed on the spider.
+  - Combat works both ways.
+  - Layout digest `c214efca...1342`, identical over 3 runs.
+  - Full profile: `test_ws8_valley_dungeon_combat` 6/6, `test_ws8_vault_hud` 3/3.
+  - `data_tools` 55/55. No golden value changed.
+- **Shared-file edits** (function list in `docs/slice/ws8-dungeon/README.md`):
+  - `living_valley.gd`: lock-on, melee targeting and swing, combat tick and feedback.
+  - `valley_world.gd`: one var, a reset line and the dungeon build.
+  - `dungeon.gd`: the vault HUD.
+  - `dungeon_walkability.gd`: an opt-in flag.
+  - Likely conflicts: WS7 (lock-on and melee) and WS9 (`scenes/dungeon`).
+- **Frames owed:**
+  - Barrow combat, shot-11 style: a skeleton winding up, with the telegraph and lock marker.
+  - Each species, including a torch lighting the straw. Check the rigs face the hero; if not, the fix is 180 degrees
+    in `_sync_visuals`.
+  - Barrow draw calls (<= 350) and the vault through `perf_probe scene=dungeon`.
+  - The vault with the HUD and journal open.
+- **Windows check:** compare the occupant digest above with a Windows run.
+- **Known gaps:**
+  - Arrows and spells don't hit occupants yet.
+  - Loot is not yet in the ItemLedger (WS7).
+  - Occupants are not saved.
