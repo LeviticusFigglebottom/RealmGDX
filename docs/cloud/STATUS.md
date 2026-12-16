@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 14:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 15:20 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Updated 2026-12-16 14:50 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | 1271294 | **merged** into integration `5091478` | core 60/60 incl. test_ws9_prop_baker 18 + census hamlet/inn/dungeon/valley; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0; 3 dungeon tests fail identically on base (amb_fx headless) | perf_probe per scene + run_checks --strict --require-probes; route_perf scenes_only; valley square with/without waypost; shots 07, 08, x77 hamlet/inn/dungeon look-unchanged; test_wave9_realm_travel to completion |
 | docs-sync | `claude/cloud-docs-sync` | 5091478 | running: HOW_TO_PLAY to merged code, action counts, stale camera/feel/gear READMEs, slice gates S1-S14 status | pending | none |
-| ws8c | `claude/cloud-ws8c` | 91ffe98 | running: lurking-spider lock marker, save lair fire + awareness, reset barrow on loading a pre-ws8b save | pending | tbd |
+| ws8c | `claude/cloud-ws8c` | b62c9e2 | **ready to merge** (contains integration f82d09c) | ws8c_lurk_lock 6/6, ws8c_barrow_fire_save 11/11, ws8_dungeon_occupants 11/11 (digest unchanged), ws8b suites green, combat_feedback_vfx PASS (re-verified by the cloud lead after the ring change); core 73/73 before the ring change (4 OOM retries); data_tools 52/55 (integration seams); overhaul_checks exit 0 | lurking spider, no marker; drop wind-up ring under it; marker on the dropped spider; Continue mid-fire |
 | prod-quest | `claude/cloud-prod-quest` | f82d09c | running: orientation questline (dusk arrival -> Marta -> rest -> market/board errand -> Ser Aldric's yard -> road fight -> stable and horse -> ride to the barrow), skip, save, discipline flavour | pending | tbd |
 | prod-mount | `claude/cloud-prod-mount` | f82d09c | running: voxel horse, gaits + stamina, riding camera, stable + stablemaster, calling, saved with the journey | pending | tbd |
 | ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
@@ -699,3 +699,18 @@ Started both cloud-A lanes from integration `f82d09c`:
 - The two lanes agree hooks through `docs/slice/prod-quest/MOUNT_HOOKS.md` and `docs/slice/prod-mount/QUEST_HOOKS.md`.
 Running lanes finish first, as the INBOX says: WS3, ws7b, ws9b, polish-r4, docs-sync and ws8c (ws5c is done). Freed
 capacity goes to these two lanes and to the orientation writing.
+
+### 2026-12-16 15:20 UTC: `claude/cloud-ws8c` ready to merge (`b62c9e2`)
+- **Lurking spider:**
+  - It is excluded from lock-on, soft-lock, the melee pick and the marker. After the drop, the marker sits on its body.
+  - Its drop wind-up still shows the telegraph ring, on the floor under it, through a new `telegraph_valid` row flag
+    and `DungeonBestiary.telegraph_shown(row)`. I sent the lane back for this: the first version lost the ring.
+- **Barrow save schema 2:**
+  - Lair flame, burning and temperature cells, and each occupant's awareness (target slot, AI state, last seen) are
+    saved. Schema-1 saves still load.
+  - Continue mid-fire is byte-exact.
+  - Saving costs about 7 ms.
+- **Reset on load:** a load without barrow data resets the barrow to the fresh faction; travel still carries it.
+- **Shared edit:** one line in `living_valley.gd` `_tick_combat_feedback`, the ring condition. Valley rows behave as
+  before (`test_combat_feedback_vfx` PASS).
+- **Integration seams** (data_tools 52/55): both are being fixed on docs-sync.
