@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 19:25 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 19:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Updated 2026-12-16 19:25 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | prod-quest | `claude/cloud-prod-quest` | f82d09c | running: orientation questline (dusk arrival -> Marta -> rest -> market/board errand -> Ser Aldric's yard -> road fight -> stable and horse -> ride to the barrow), skip, save, discipline flavour | pending | tbd |
 | prod-mount | `claude/cloud-prod-mount` | 8dc6915 | **ready to merge** (contains integration 190c29a) | test_horse_ride 27/27 (re-verified by the cloud lead), test_valley_mounts 58/58, ai_props 313, release_readiness, launcher, m6, input_and_prefs 28/28 on the 190c29a merge; core 73/75 on b736beb (2 pass alone); data_tools 52/55 (stale SAVES row on base + FORK_DRIFT); overhaul_checks exit 0 | 13 rows: turnaround, mounting, 4 gait strips, gallop turn, 1P saddle, stable 09:00/20:00 + card, calling, dismount, people + deer reacting |
 | prod-mount-b | `claude/cloud-prod-mount-b` | 8dc6915 | running: stable + horse collision, hoof sounds + dust, stable hours, no seat claims mounted, Maud through WS3 talk | pending | tbd |
-| ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
+| ws9b | `claude/cloud-ws9b` | 59f70d6 | **ready to merge** (contains integration f82d09c; one CI-row conflict with c2da58a) | test_ws9b_casters 27/27, prop baker 18/18, census budgets (start + in play) pass; dungeon wave tests now 32/32, 38/38, 38/38; core 72/72 (isolated user://); data_tools 51/55 (seams already fixed on integration + FORK_DRIFT); overhaul_checks exit 0 | perf_probe hamlet/inn/dungeon + run_checks strict; route_perf scenes_only; in-play spots; shadows look-unchanged (double-sided soup), resident shadow edge, burning door, dungeon torches/rats/flames |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
@@ -868,3 +868,45 @@ INBOX 10:05 acted on (slice-ws3 and ws7b merged into `190c29a`):
   two-point gallop, mount and dismount clips, and a whistle gesture.
 - **Gaps:** taken by a new lane, **prod-mount-b**: no collision on the stable or horse, no hoof sounds or dust, the
   stable trades at night, seat claims while mounted, Maud only on a card.
+
+### 2026-12-16 19:50 UTC: `claude/cloud-ws9b` ready to merge (`59f70d6`)
+**Census estimates, round one -> round two** (headless; the windowed run decides):
+
+| Scene | Start view | In play | In play, worst heading | Scaled windowed estimate |
+|---|---|---|---|---|
+| Hamlet | 883 -> 251 | 787 -> 205 | 902 -> 270 | ~339 (worst heading ~395): close to 350 |
+| Inn | 1233 -> 256 | 797 -> 154 | 1261 -> 286 | ~213 |
+| Dungeon | 858 -> 272 | 925 -> 246 | 925 -> 246 | ~204 |
+
+The <= 250 headless target is just missed at the start views (251 / 256 / 272).
+
+- **Shadows:**
+  - Visual tiles no longer cast shadows. Solid voxels cast through the collision chunks' greedy-face soups,
+    shadows-only and double-sided: ~550k triangles in the hamlet instead of 11.7M.
+  - Swaying foliage keeps shadow twins.
+  - Each shadowed light gets its own caster set on a private layer (`shadow_caster_mask`).
+  - Hamlet residents: only the 5 nearest a player cast shadows.
+  - Small parts (< 25 cm) cast no shadow.
+- **Inn:** the burnable region draws as 8 m tiles, rebuilt on workers from a snapshot. It is verified at load, with a
+  fallback to the old path.
+- **Dungeon:** rats are 1 skinned draw each (was 14); all flames are one MultiMesh.
+- **Props:** parts with script-held materials merge per material.
+- **Tiles:** 32 m everywhere.
+- **The dungeon Ambience-bus failures were stale checks, not a leak.** The world HUD's `SpatialAcousticsDirector`
+  keeps its own low-pass and reverb while a world is loaded on every platform, and removes them on teardown. The
+  in-world checks now expect the baseline plus the director's effects. The wave tests pass 32/32, 38/38 and 38/38.
+  No digests changed.
+- **PC check, most important:** the double-sided soup shadows rely on Godot behaviour that cannot be checked headless.
+- **Optional look trades for the lead:**
+  - hamlet sun with 2 splits or a shorter shadow distance;
+  - dungeon `light_pool_shadow_slots` 4 -> 2;
+  - resident shadow casters 5 -> 3.
+- **Merge:** one CI-row conflict with `c2da58a`; keep integration's rows and add `test_ws9b_casters`. Shared edits:
+  - `dungeon.gd`: `_build_meshes_tiled`, new `_build_shadow_soups`, `_flame`;
+  - `inn_evening._build_matter_view`: 2 lines;
+  - `hamlet_demo.load_history`: 1 line;
+  - bake-call lines in the prop scripts.
+- **Pre-existing, unchanged by this lane:** inn `test_m2_fixes`, `test_followups` and `test_settle_arson` fail the same
+  way on `190c29a` (millisecond timing limits).
+
+INBOX 12:00 acted on: prod-quest merges `8633943` and binds its discipline flavour to `journey.creator` (SCHEMA v1.1).
