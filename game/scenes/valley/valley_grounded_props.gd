@@ -1,0 +1,564 @@
+class_name ValleyGroundedProps
+extends Node3D
+## Grounded voxel props for the mechanics WS7 left without one (docs/slice/props/README.md): the sparring ring, the
+## guild strongbox, the war-council map table and the hunter's trailhead (activity stations), the herbalist's
+## glade and the hunter's blind (wilderness sites), the road watch's checkpoint and the wandering minstrel's stop
+## (road encounters), and the caravan looks: a raided cart left by the verge and the pennant an escorted cart flies.
+##
+## Every prop is voxel data from data/ai/voxel_props.json (tools/ai_props/aip_stations.py, the `placed` table)
+## drawn as ONE merged mesh with the rig material (AiVoxelModels.merged): one draw call each, no shadow.
+## Each stands on the ground at a spot found deterministically near its wanted spot: clear of roads (by its role),
+## the river and water, the site plan's buildings and vignettes, the residents' places and patrol legs, combat
+## grounds, trees and the other props; on ground that is level under the prop, set at the lowest ground under its
+## footprint so no part of it floats. ValleyEconomyBinding.REHOSTS opens each mechanic from its prop's use point.
+## Per player slot where it matters (the escort pennant follows the local slot's escort); no singletons.
+
+const NODE_NAME := "ValleyGroundedProps"
+const S := 1.0 / 16.0
+const STEP_M := 0.25                 # VoxelTerrainField cell: ground heights come in 0.25 m steps
+const SAMPLE_M := 0.5                # footprint sampling
+const TICK_S := 0.25
+const VERGE_M := 0.9                 # the raided cart stands this far past the road's edge (its body half width)
+const PENNANT_CART := Vector3(10.0, 14.0, 17.0)    # voxels: outside the cart's front right stave (cart_escorted)
+const PENNANT_WAGON := Vector3(12.0, 14.0, 18.0)   # voxels: by the wagon's seat
+
+## The props. want: the spot asked for (m); search: how far it may move (m); face: what local +z turns toward
+## ("point" at face_at, "road" the nearest road, "anchor" a combat anchor's centre); road_min / road_max: the
+## distance from the road's edge every footprint sample keeps (road_max only for props that belong on the verge).
+## mech: the mechanic it opens (kind station | site | encounter, id as the legacy systems name it).
+const SPECS: Array[Dictionary] = [
+	{"id": "sparring_ring", "kind": "station", "mech": "sparring_ring", "prop": "the drill ring's tilting pell",
+		"want": Vector2(46.0, 18.0), "search": 14.0, "face": "point", "face_at": Vector2(34.75, 16.5), "road_min": 3.0},
+	{"id": "guild_strongbox", "kind": "station", "mech": "guild_strongbox", "prop": "the guild's practice strongbox",
+		"want": Vector2(29.5, -24.0), "search": 10.0, "face": "point", "face_at": Vector2(0.5, -7.0), "road_min": 1.5},
+	{"id": "war_council_table", "kind": "station", "mech": "war_council_table", "prop": "the retinue's map table",
+		"want": Vector2(-33.5, -24.0), "search": 10.0, "face": "point", "face_at": Vector2(-14.5, -14.5), "road_min": 1.5},
+	{"id": "hunters_trailhead", "kind": "station", "mech": "hunters_trailhead", "prop": "the hunter's spoor post",
+		"want": Vector2(38.0, 88.0), "search": 12.0, "face": "road", "road_min": 0.6, "road_max": 3.5},
+	{"id": "herbalist_glade", "kind": "site", "mech": "herbalist_glade", "prop": "the herbalist's beds",
+		"want": Vector2(72.0, 116.0), "search": 18.0, "face": "road", "road_min": 3.0},
+	{"id": "hunters_blind", "kind": "site", "mech": "wildlife_tracking_blind", "prop": "the hunter's blind",
+		"want": Vector2(182.0, 100.0), "search": 18.0, "face": "anchor", "anchor": "woodland_stags", "road_min": 3.0},
+	{"id": "road_patrol", "kind": "encounter", "mech": "road_patrol", "prop": "the road watch's checkpoint",
+		"want": Vector2(56.0, -10.0), "search": 14.0, "face": "road", "road_min": 0.3, "road_max": 2.0},
+	{"id": "wandering_minstrel", "kind": "encounter", "mech": "wandering_minstrel", "prop": "the minstrel's stool",
+		"want": Vector2(-36.0, 9.5), "search": 12.0, "face": "road", "road_min": 0.6, "road_max": 3.0},
+]
+
+var host: Node = null
+var world: ValleyWorld = null
+var visuals := true
+## id -> {id, kind, mech, prop, pos: Vector3 (ground origin), yaw, use: Vector3, footprint: Rect2 (local m),
+##        samples: Array[Vector3] (world, at each sample's own ground), moved_m, flat: bool, node}
+var placed: Dictionary = {}
+var wrecks: Dictionary = {}          # traffic id -> {pos: Vector3, yaw: float, node}
+var pennant: MeshInstance3D = null
+var pennant_tid := 0
+var _accum := 0.0
+var _keep: Array = []                # [Vector3(x, z, r)] circles props keep out of
+var _keep_rects: Array = []          # [Rect2] (world) lots and yards
+var _legs: Array = []                # [[Vector2, Vector2]] resident patrol legs
+
+
+## The node under `p_host` (a LivingValley), created on first use.
+static func of(p_host: Node) -> ValleyGroundedProps:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is ValleyGroundedProps:
+		return n as ValleyGroundedProps
+	var nb := ValleyGroundedProps.new()
+	nb.name = NODE_NAME
+	nb.host = p_host
+	p_host.add_child(nb)
+	return nb
+
+
+## Where a mechanic's prop is used from (on the ground), or null when it is not placed.
+static func use_point_of(p_host: Node, prop_id: String) -> Variant:
+	var n := p_host.get_node_or_null(NODE_NAME) if p_host != null else null
+	if not (n is ValleyGroundedProps):
+		return null
+	var rec: Dictionary = (n as ValleyGroundedProps).placed.get(prop_id, {})
+	return rec.get("use", null)
+
+
+# ------------------------------------------------------------------ building
+
+## Places every prop on `p_world` (idempotent: the same world keeps its props).
+func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
+	if p_world == null or p_world.landscape == null or p_world.landscape.voxel_field == null:
+		return
+	if p_world == world and not placed.is_empty():
+		return
+	clear()
+	world = p_world
+	visuals = p_visuals
+	_gather_keepouts()
+	for spec: Dictionary in SPECS:
+		var rec := _place(spec)
+		if rec.is_empty():
+			push_warning("ValleyGroundedProps: no clear ground for %s near %s" % [spec["id"], spec["want"]])
+			continue
+		placed[String(spec["id"])] = rec
+		var fp: Rect2 = rec["footprint"]
+		var c := Vector3(rec["pos"]) + Basis(Vector3.UP, float(rec["yaw"])) * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
+		_keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
+		if visuals:
+			rec["node"] = _make_node("Prop_" + String(spec["id"]), String(spec["id"]), Transform3D(Basis(Vector3.UP, float(rec["yaw"])), rec["pos"]))
+
+
+func clear() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.free()
+	placed.clear()
+	wrecks.clear()
+	pennant = null
+	pennant_tid = 0
+	_keep.clear()
+	_keep_rects.clear()
+	_legs.clear()
+
+
+func _exit_tree() -> void:
+	clear()
+	world = null
+	host = null
+
+
+## The prop's models (the `placed` table) as [{model, xf}] in the prop's own frame.
+static func parts_of(prop: String) -> Array:
+	var doc := AiVoxelModels.doc()
+	var out: Array = []
+	for p_v: Variant in ((doc.get("placed", {}) as Dictionary).get(prop, []) as Array):
+		var p := p_v as Dictionary
+		var at: Array = p["at"]
+		var xf := Transform3D(Basis(Vector3.UP, float(int(p.get("turn", 0))) * PI * 0.5), Vector3(float(at[0]), float(at[1]), float(at[2])) * S)
+		var m := String(p["model"])
+		if m.begins_with("@"):
+			for a_v: Variant in ((doc.get("assemblies", {}) as Dictionary).get(m.substr(1), []) as Array):
+				var a := a_v as Dictionary
+				var aat: Array = a["at"]
+				out.append({"model": String(a["model"]), "xf": xf * Transform3D(Basis.IDENTITY, Vector3(float(aat[0]), float(aat[1]), float(aat[2])) * S)})
+		else:
+			out.append({"model": m, "xf": xf})
+	return out
+
+
+## The prop's footprint on the ground plane, in its own frame (metres): the union of its parts' boxes.
+static func footprint_of(prop: String) -> Rect2:
+	var r := Rect2()
+	var first := true
+	for p: Dictionary in parts_of(prop):
+		var m := AiVoxelModels.model(String(p["model"]))
+		var sz: Array = m.get("size", [1, 1, 1])
+		var o: Array = m.get("origin", [0, 0, 0])
+		var xf: Transform3D = p["xf"]
+		for cx: float in [-float(o[0]), float(sz[0]) - float(o[0])]:
+			for cz: float in [-float(o[2]), float(sz[2]) - float(o[2])]:
+				var w := xf * (Vector3(cx, 0.0, cz) * S)
+				var pt := Vector2(w.x, w.z)
+				if first:
+					r = Rect2(pt, Vector2.ZERO)
+					first = false
+				else:
+					r = r.expand(pt)
+	return r
+
+
+## The model's `use` marker (or its origin) through the prop's first part, in the prop's frame (metres).
+static func use_local(prop: String) -> Vector3:
+	var parts := parts_of(prop)
+	if parts.is_empty():
+		return Vector3.ZERO
+	var p: Dictionary = parts[0]
+	var mk: Dictionary = AiVoxelModels.model(String(p["model"])).get("markers", {})
+	var u: Array = mk.get("use", [0, 0, 0])
+	return (p["xf"] as Transform3D) * (Vector3(float(u[0]), 0.0, float(u[2])) * S)
+
+
+func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstance3D:
+	var me := AiVoxelModels.merged(parts_of(prop))
+	if me == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = me
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = xf
+	add_child(mi)
+	return mi
+
+
+# ------------------------------------------------------------------ where things may stand
+
+func _gather_keepouts() -> void:
+	var ls := world.landscape
+	if ls.site_plan != null:
+		for st: Dictionary in ls.site_plan.sites:
+			var p: Vector2 = st["pos"]
+			var half: Vector2 = st.get("half", Vector2.ZERO)
+			if half != Vector2.ZERO:
+				_keep_rects.append(Rect2(p - half, half * 2.0))
+			else:
+				_keep.append(Vector3(p.x, p.y, maxf(float(st.get("radius", 0.0)), 1.5) + 0.5))
+		for ep: Array in ls.site_plan.extra_pads:
+			var c: Vector2 = ep[0]
+			var h: Vector2 = ep[4] if ep.size() > 4 else Vector2.ZERO
+			if h != Vector2.ZERO:
+				_keep_rects.append(Rect2(c - h, h * 2.0))
+			elif float(ep[1]) > 0.0:
+				_keep.append(Vector3(c.x, c.y, float(ep[1])))
+	for k: String in ls.combat_anchors:
+		var a: Dictionary = ls.combat_anchors[k]
+		var c3: Vector3 = a["center"]
+		_keep.append(Vector3(c3.x, c3.z, minf(float(a.get("radius", 8.0)), 12.0)))
+	for k2: String in ls.landmarks:
+		var l3: Vector3 = ls.landmarks[k2]
+		_keep.append(Vector3(l3.x, l3.z, 2.5))
+	# The residents' places (seats, tables, work spots) and the watch's patrol legs (data/ai/belorgard_places.json).
+	var places := AiData.load_doc("belorgard_places")
+	var zones: Dictionary = places.get("zones", {})
+	for zk: String in zones:
+		var z: Dictionary = zones[zk]
+		for d_v: Variant in (z.get("fallback_doors", {}) as Dictionary).values():
+			if d_v is Array and (d_v as Array).size() == 2:
+				_keep.append(Vector3(float((d_v as Array)[0]), float((d_v as Array)[1]), 2.0))     # doors and doorstep seats
+		if not (z.get("pos") is Array):
+			continue
+		var zp: Array = z["pos"]
+		var origin := Vector2(float(zp[0]), float(zp[1]))
+		var yaw := float(z.get("frame_yaw_rad", 0.0))
+		var spots: Array = []
+		for an_v: Variant in (z.get("anchors", {}) as Dictionary).values():
+			if an_v is Array:
+				for pt_v: Variant in (an_v as Array):
+					if pt_v is Array and (pt_v as Array).size() == 2 and (pt_v as Array)[0] is Array:
+						spots.append_array(pt_v as Array)        # a row: its two ends
+					else:
+						spots.append(pt_v)
+		for s_v: Variant in (z.get("seats", []) as Array):
+			spots.append((s_v as Dictionary).get("offset", [0, 0]))
+		for t_v: Variant in (z.get("tables", []) as Array):
+			spots.append((t_v as Dictionary).get("offset", [0, 0]))
+		_keep.append(Vector3(origin.x, origin.y, 2.0))
+		for o_v: Variant in spots:
+			if not (o_v is Array) or (o_v as Array).size() != 2 or not ((o_v as Array)[0] is float or (o_v as Array)[0] is int):
+				continue
+			var o: Array = o_v
+			var w := Basis(Vector3.UP, yaw) * Vector3(float(o[0]), 0.0, float(o[1]))
+			_keep.append(Vector3(origin.x + w.x, origin.y + w.z, 1.6))
+	for lp_v: Variant in (places.get("patrol_loops", {}) as Dictionary).values():
+		var posts: Array = (lp_v as Dictionary).get("posts", [])
+		for i in posts.size():
+			var a2: Array = posts[i]
+			var b2: Array = posts[(i + 1) % posts.size()]
+			_legs.append([Vector2(float(a2[0]), float(a2[1])), Vector2(float(b2[0]), float(b2[1]))])
+
+
+func _tree_near(x: float, z: float) -> bool:
+	var ow: Variant = world.overworld
+	if ow == null:
+		return false
+	var cells: Dictionary = (ow as Object).get("_tree_cells")
+	var c := Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))
+	return cells.has(c)
+
+
+## Why a world point cannot be under a prop ("" when it can).
+func _blocked(p: Vector2, spec: Dictionary) -> String:
+	var f := world.landscape.voxel_field
+	if not world.world_bounds.grow(-6.0).has_point(p):
+		return "edge"
+	var road := f.road_edge_at(p.x, p.y)
+	if road < float(spec.get("road_min", 2.0)):
+		return "road"
+	if f.river_edge_at(p.x, p.y) < 2.0 or f.height_at(p.x, p.y) < f.water_level + 0.4:
+		return "water"
+	for k: Vector3 in _keep:
+		if (p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < k.z * k.z:
+			return "site"
+	for r: Rect2 in _keep_rects:
+		if r.grow(0.5).has_point(p):
+			return "lot"
+	for leg: Array in _legs:
+		if Geometry2D.get_closest_point_to_segment(p, leg[0], leg[1]).distance_to(p) < 1.4:
+			return "patrol"
+	if _tree_near(p.x, p.y):
+		return "tree"
+	return ""
+
+
+func _yaw_for(spec: Dictionary, at: Vector2) -> float:
+	var target := at + Vector2(0.0, 1.0)
+	match String(spec["face"]):
+		"point":
+			target = spec["face_at"]
+		"anchor":
+			var a: Dictionary = world.landscape.combat_anchors.get(String(spec["anchor"]), {})
+			var c: Vector3 = a.get("center", Vector3(at.x, 0.0, at.y + 1.0))
+			target = Vector2(c.x, c.z)
+		"road":
+			target = at + _toward_road(at)
+	var d := target - at
+	return atan2(d.x, d.y) if d.length() > 0.01 else 0.0
+
+
+## The direction (unit) toward the nearest road from `at`, by the road-edge field's slope.
+func _toward_road(at: Vector2) -> Vector2:
+	var f := world.landscape.voxel_field
+	var e := 0.75
+	var g := Vector2(f.road_edge_at(at.x + e, at.y) - f.road_edge_at(at.x - e, at.y), f.road_edge_at(at.x, at.y + e) - f.road_edge_at(at.x, at.y - e))
+	return -g.normalized() if g.length() > 1e-4 else Vector2(0.0, 1.0)
+
+
+## World sample points of a footprint (local Rect2, m) at `at`, turned by `yaw`.
+static func _samples(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var nx := maxi(1, int(ceil(fp.size.x / SAMPLE_M)))
+	var nz := maxi(1, int(ceil(fp.size.y / SAMPLE_M)))
+	var b := Basis(Vector3.UP, yaw)
+	for i in nx + 1:
+		for j in nz + 1:
+			var lx := fp.position.x + fp.size.x * float(i) / float(nx)
+			var lz := fp.position.y + fp.size.y * float(j) / float(nz)
+			var w := b * Vector3(lx, 0.0, lz)
+			out.append(at + Vector2(w.x, w.z))
+	return out
+
+
+## Tries `at`: {} when the prop cannot stand there, else {y, flat, low_share}.
+func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
+	var f := world.landscape.voxel_field
+	var pts := _samples(fp, at, yaw)
+	var lo := INF
+	var hi := -INF
+	for p in pts:
+		if _blocked(p, spec) != "":
+			return {}
+		var h := f.height_at(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	if spec.has("road_max"):
+		var u := at + Vector2((Basis(Vector3.UP, yaw) * use_l).x, (Basis(Vector3.UP, yaw) * use_l).z)
+		if f.road_edge_at(u.x, u.y) > float(spec["road_max"]):
+			return {}
+	if hi - lo > STEP_M + 0.001:
+		return {}
+	var low := 0
+	for p in pts:
+		if f.height_at(p.x, p.y) <= lo + 0.001:
+			low += 1
+	var u2 := Basis(Vector3.UP, yaw) * use_l
+	# The ground under the prop's origin and its use point is the lowest: it rests there, nothing floats.
+	if f.height_at(at.x, at.y) > lo + 0.001 or f.height_at(at.x + u2.x, at.y + u2.z) > lo + 0.001:
+		return {}
+	return {"y": lo, "flat": hi - lo < 0.001, "low_share": float(low) / float(pts.size())}
+
+
+func _place(spec: Dictionary) -> Dictionary:
+	var prop := String(spec["id"])
+	var fp := footprint_of(prop)
+	if fp.size == Vector2.ZERO:
+		return {}
+	var use_l := use_local(prop)
+	var want: Vector2 = spec["want"]
+	var reach := float(spec.get("search", 10.0))
+	var best: Dictionary = {}
+	# Rings of candidates outward from the wanted spot; the first fully level spot wins, else the nearest spot
+	# that is level under most of the prop (one 0.25 m step at most, under its edge).
+	var n := int(ceil(reach / SAMPLE_M))
+	for ring in n + 1:
+		var cands: Array[Vector2] = []
+		if ring == 0:
+			cands.append(want)
+		else:
+			var steps := ring * 8
+			for k in steps:
+				var a := TAU * float(k) / float(steps)
+				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * SAMPLE_M)
+		for at: Vector2 in cands:
+			var yaw := _yaw_for(spec, at)
+			var fit := _fit(spec, fp, at, yaw, use_l)
+			if fit.is_empty():
+				continue
+			if bool(fit["flat"]):
+				return _record(spec, fp, at, yaw, fit, use_l)
+			if best.is_empty() and float(fit["low_share"]) >= 0.8:
+				best = {"at": at, "yaw": yaw, "fit": fit}
+		if not best.is_empty() and ring * SAMPLE_M >= 2.0 + (best["at"] as Vector2).distance_to(want):
+			break
+	if best.is_empty():
+		return {}
+	return _record(spec, fp, best["at"], float(best["yaw"]), best["fit"], use_l)
+
+
+func _record(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, fit: Dictionary, use_l: Vector3) -> Dictionary:
+	var pos := Vector3(at.x, float(fit["y"]), at.y)
+	var b := Basis(Vector3.UP, yaw)
+	var f := world.landscape.voxel_field
+	var samples: Array[Vector3] = []
+	for p in _samples(fp, at, yaw):
+		samples.append(Vector3(p.x, f.height_at(p.x, p.y), p.y))
+	return {"id": String(spec["id"]), "kind": String(spec["kind"]), "mech": String(spec["mech"]), "prop": String(spec["prop"]),
+		"pos": pos, "yaw": yaw, "use": pos + b * use_l, "footprint": fp, "samples": samples,
+		"moved_m": at.distance_to(spec["want"] as Vector2), "flat": bool(fit["flat"])}
+
+
+# ------------------------------------------------------------------ caravans: the raided cart and the pennant
+
+func _econ() -> ValleyEconomyBinding:
+	var n := host.get_node_or_null(ValleyEconomyBinding.NODE_NAME) if host != null else null
+	return n as ValleyEconomyBinding
+
+
+func _traffic() -> RoadTraffic:
+	var ai: Variant = host.get("ai_director") if host != null else null
+	if ai is AiDirector and (ai as AiDirector).traffic != null and is_instance_valid((ai as AiDirector).traffic):
+		return (ai as AiDirector).traffic
+	return null
+
+
+func _process(dt: float) -> void:
+	_accum += dt
+	if _accum < TICK_S or world == null:
+		return
+	_accum = 0.0
+	sync_caravans()
+
+
+## Parks every raided cart as a wreck by the verge and flies the pennant on the cart the local slot escorts.
+func sync_caravans() -> void:
+	var econ := _econ()
+	if econ == null or econ.caravans == null:
+		return
+	var cv := econ.caravans
+	var traffic := _traffic()
+	var raw: Array = traffic.roster() if traffic != null else []
+	for p: Dictionary in cv.parties():
+		var tid := int(p["traffic_id"])
+		if String(p["status"]) != "raided":
+			continue
+		if not wrecks.has(tid):
+			var note: Dictionary = cv.noted(tid).get("wreck", {})
+			if note.is_empty():
+				note = _wreck_spot(p, raw)
+				cv.note(tid, "wreck", note)
+			_add_wreck(tid, note)
+		if traffic != null:
+			traffic.parked[tid] = true
+	_sync_pennant(econ, raw)
+
+
+func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
+	var at: Vector3 = p["pos"]
+	var yaw := 0.0
+	for r: Dictionary in raw:
+		if int(r["id"]) == int(p["traffic_id"]):
+			at = r["pos"]
+			yaw = float(r.get("yaw", 0.0))
+	var f := world.landscape.voxel_field
+	var a2 := Vector2(at.x, at.z)
+	var out := _toward_road(a2) * -1.0                   # away from the road's middle, toward its nearer verge
+	var e := f.road_edge_at(a2.x, a2.y)
+	var spot := a2 + out * maxf(0.0, -e + VERGE_M)
+	# The cart lies along the road with its spill (local -x) on the side away from the road.
+	var fwd := Vector2(sin(yaw), cos(yaw))
+	var right := Vector2(cos(yaw), -sin(yaw))         # Basis(UP, yaw) * +x
+	if right.dot(out) < 0.0:
+		yaw += PI
+		fwd = -fwd
+	# Along the verge (up to 8 m either way, a little further out) the nearest spot whose ground is level under
+	# the wreck, else one where the axle stands on the lowest ground under it (nothing floats either way).
+	var fp := footprint_of("cart_raided")
+	var best := spot
+	var best_lo := INF
+	var found := false
+	for k in 33:
+		var along := float((k + 1) / 2) * 0.5 * (1.0 if k % 2 == 0 else -1.0)
+		for o: float in [0.0, 0.5, 1.0]:
+			var c := spot + fwd * along + out * o
+			if f.road_edge_at(c.x, c.y) < VERGE_M - 0.3:
+				continue
+			var lo := INF
+			var hi := -INF
+			for sp in _samples(fp, c, yaw):
+				var h := f.height_at(sp.x, sp.y)
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+			var at_low := f.height_at(c.x, c.y) <= lo + 0.001
+			if at_low and hi - lo < 0.001:
+				best = c
+				best_lo = lo
+				found = true
+				break
+			if at_low and not is_finite(best_lo):
+				best = c
+				best_lo = lo
+		if found:
+			break
+	if not is_finite(best_lo):
+		best_lo = INF
+		for sp2 in _samples(fp, spot, yaw):
+			best_lo = minf(best_lo, f.height_at(sp2.x, sp2.y))
+	return {"x_mm": roundi(best.x * 1000.0), "y_mm": roundi(best_lo * 1000.0), "z_mm": roundi(best.y * 1000.0), "yaw_mrad": roundi(fposmod(yaw, TAU) * 1000.0)}
+
+
+func _add_wreck(tid: int, note: Dictionary) -> void:
+	var pos := Vector3(float(note.get("x_mm", 0)), float(note.get("y_mm", 0)), float(note.get("z_mm", 0))) / 1000.0
+	var yaw := float(note.get("yaw_mrad", 0)) / 1000.0
+	var rec := {"pos": pos, "yaw": yaw, "use": pos + Basis(Vector3.UP, yaw) * use_local("cart_raided"), "node": null}
+	if visuals:
+		rec["node"] = _make_node("RaidedCart_%d" % tid, "cart_raided", Transform3D(Basis(Vector3.UP, yaw), pos))
+	wrecks[tid] = rec
+
+
+## The caravans' roster with each wrecked cart where its wreck stands (ValleyEconomyBinding._traffic_roster).
+func fix_roster(roster: Array) -> Array:
+	if wrecks.is_empty():
+		return roster
+	var out: Array = []
+	for r_v: Variant in roster:
+		var r := r_v as Dictionary
+		if wrecks.has(int(r.get("id", 0))):
+			r = r.duplicate()
+			r["pos"] = (wrecks[int(r["id"])] as Dictionary)["pos"]
+			r["moving"] = false
+		out.append(r)
+	return out
+
+
+func _sync_pennant(econ: ValleyEconomyBinding, raw: Array) -> void:
+	var slot := int(host.get("local_slot")) if host != null and host.get("local_slot") != null else 0
+	var esc := econ.caravans.escort_of(slot)
+	var tid := int(esc.get("traffic_id", 0)) if not esc.is_empty() else 0
+	var entry: Dictionary = {}
+	for r: Dictionary in raw:
+		if int(r["id"]) == tid:
+			entry = r
+	pennant_tid = tid if not entry.is_empty() else 0
+	if pennant_tid == 0 or not visuals or not bool(entry.get("drawn", false)):
+		if pennant != null:
+			pennant.visible = false
+		return
+	if pennant == null:
+		pennant = AiVoxelModels.make("cart_pennant")
+		if pennant == null:
+			return
+		pennant.name = "EscortPennant"
+		add_child(pennant)
+	pennant.visible = true
+	pennant.transform = pennant_xf(entry)
+
+
+## Where the pennant stands on a roster cart: the cart's transform as RoadTraffic draws it, then the mount.
+func pennant_xf(entry: Dictionary) -> Transform3D:
+	var wagon := bool(entry.get("wagon", false))
+	var yaw := float(entry.get("yaw", 0.0))
+	var gp: Vector3 = entry["pos"]
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var behind := RoadTraffic.WAGON_BEHIND_M if wagon else RoadTraffic.CART_BEHIND_M
+	var cp := gp - fwd * behind
+	cp.y = world.ground_y_at(cp.x, cp.z)
+	var tilt := -atan2(gp.y - cp.y, behind)
+	var cb := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, clampf(tilt, -0.3, 0.3))
+	return Transform3D(cb, cp + cb * ((PENNANT_WAGON if wagon else PENNANT_CART) * S))

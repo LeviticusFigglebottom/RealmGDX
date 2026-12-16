@@ -64,6 +64,27 @@ def place(parts):
             "voxels": [[k[0] - x0, k[1] - y0, k[2] - z0, m] for k, m in sorted(cells.items())]}
 
 
+def turn(model, quarters):
+    """The model turned about y by quarter turns, the way Basis(UP, q * 90 deg) turns it in the game (+z to +x):
+    the cell at (i, j) from the origin goes to (j, -i - 1)."""
+    q = quarters & 3
+    if q == 0:
+        return model
+    o = model["origin"]
+    cells = {}
+    for x, y, z, m in model["voxels"]:
+        i, j = x - o[0], z - o[2]
+        for _ in range(q):
+            i, j = j, -i - 1
+        cells[(i, y - o[1], j)] = m
+    x0 = min(k[0] for k in cells)
+    y0 = min(k[1] for k in cells)
+    z0 = min(k[2] for k in cells)
+    size = [max(k[i] for k in cells) - (x0, y0, z0)[i] + 1 for i in range(3)]
+    return dict(model, size=size, origin=[-x0, -y0, -z0],
+                voxels=[[k[0] - x0, k[1] - y0, k[2] - z0, m] for k, m in sorted(cells.items())])
+
+
 def ortho(model, view, scale, ground=True, silhouette=None):
     """view 'side' looks along -x (the head, +z, on the right); 'front' looks along -z. Returns (image, baseline y
     in pixels of the model's y = 0, x in pixels of the model's origin)."""

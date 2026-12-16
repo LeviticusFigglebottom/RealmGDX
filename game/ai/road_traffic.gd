@@ -90,6 +90,7 @@ var counts := {"groups": 0, "moving": 0, "drawn_groups": 0, "drawn_people": 0, "
 var stops: Dictionary = {}      # road id -> [{kind, s, pos: Vector3, yaw, spots: [{pos, yaw}], busy: group id or 0, id}]
 var stops_made := 0
 var keep_out: Array = []        # [{c: Vector2, r: float, road: String}] for tests
+var parked: Dictionary = {}     # group id -> true: never drawn (a raided cart stands wrecked by the verge, ValleyGroundedProps)
 
 var _doc: Dictionary = {}
 var _types: Dictionary = {}
@@ -648,6 +649,8 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	g.dist = nearest
 	g.yaw = lerp_angle(g.yaw, atan2(d.x, d.y), clampf(dt * 4.0, 0.0, 1.0)) if dt > 0.0 else atan2(d.x, d.y)
 	g.pos = Vector3(p2.x, _ground(p2.x, p2.y), p2.y)
+	if parked.has(g.id):
+		g.dist = INF                 # out of every draw ring: its wreck is drawn where it was raided
 
 
 func _slots_on(g: Group) -> int:

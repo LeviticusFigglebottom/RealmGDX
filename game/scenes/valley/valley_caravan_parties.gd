@@ -381,6 +381,15 @@ func _journal(slot: int, title: String, body: String) -> void:
 	session.surfaces.flush()
 
 
+## A note kept with a cart's state and saved with it (ValleyGroundedProps keeps where a raided cart's wreck stands).
+func note(traffic_id: int, key: String, value: Variant) -> void:
+	_st(traffic_id)[key] = value
+
+
+func noted(traffic_id: int) -> Dictionary:
+	return (_state.get(traffic_id, {}) as Dictionary).duplicate(true)
+
+
 func export_state_dict() -> Dictionary:
 	var parts := {}
 	var keys := _state.keys()
