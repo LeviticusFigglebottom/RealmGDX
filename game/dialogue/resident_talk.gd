@@ -14,6 +14,11 @@ extends Node
 ##   _decorate(resp, opening)       scene lines on top (the OPENING tie first, a quest giver's hook)
 ##   _scene_choice(choice)          a choice the scene answers itself ("hook:accept"); {} when not
 ##   _modal_changed(open)           the scene's input / cursor bookkeeping
+##   _hold_begin() / _hold_tick(dt) / _hold_end()
+##                                  talk-face: the resident stops, turns to face this slot's player while the panel
+##                                  is open, and goes back to their schedule from where they stand once it shuts
+##                                  (the valley through ValleyResidents.external_hold, the hamlet through
+##                                  HamletNpcActor.external_hold; the controller writes the held body's facing)
 ## The panel never calls the sim; the controller does, for this slot only.
 
 signal responded(resp: Dictionary)
@@ -26,6 +31,8 @@ const PanelT := preload("res://dialogue/ui/dialogue_panel.gd")
 const TALK_REACH_M := 2.8
 const CLOSE_REACH_M := 1.3
 const FRONT_DOT := 0.34
+## talk-face: how fast a held resident turns to face the player (rad/s): a smooth turn, half a circle in about 0.7 s.
+const FACE_TURN_RAD_S := 4.5
 
 var player_slot := 0
 var panel: DialoguePanel = null
@@ -36,6 +43,8 @@ var talking_key := ""
 var last_response: Dictionary = {}
 ## Every response shown this session, newest last (tests and captures read it); capped.
 var history: Array = []
+## talk-face: the resident key this slot holds still while the panel is open ("" when none).
+var held_key := ""
 
 
 ## Builds this slot's panel and mounts it on the slot's HUD orchestrator.
@@ -94,6 +103,36 @@ func _modal_changed(_open: bool) -> void:
 	pass
 
 
+## The resident key for Person `npc` (a conversation opened by id, not by the interact key); "" when unknown.
+func _resident_key(_npc: int) -> String:
+	return ""
+
+
+## Holds the resident `held_key` still (their schedule waits); false when the scene cannot (someone else walks them).
+func _hold_begin() -> bool:
+	return false
+
+
+## One frame of the hold: turn the held resident toward this slot's player.
+func _hold_tick(_dt: float) -> void:
+	pass
+
+
+## Lets the held resident go back to their schedule from where they stand.
+func _hold_end() -> void:
+	pass
+
+
+## This slot's player body: the world's player of this slot, else the scene's own player actor.
+func _player_body() -> Node3D:
+	return null
+
+
+## The yaw that faces `to` from `from` (forward = +z rotated by yaw, as RigActor and ValleyResidents use).
+static func yaw_toward(from: Vector3, to: Vector3) -> float:
+	return atan2(to.x - from.x, to.z - from.z)
+
+
 # ------------------------------------------------------------------ who is in reach
 
 ## The candidate the interact key would talk to from `pos` facing `fwd` (flat), {} when nobody is in reach.
@@ -144,8 +183,12 @@ func talk_to(npc: int) -> Dictionary:
 	if svc == null or pid == 0 or npc == 0:
 		return {}
 	talking = npc
+	if talking_key == "":
+		talking_key = _resident_key(npc)
 	var resp: Dictionary = svc.call(&"choose", pid, npc, "open")
-	return _show(resp, true)
+	var out := _show(resp, true)
+	_start_hold()
+	return out
 
 
 ## Runs one choice (the panel's signal, or a test). Farewell ends the conversation once its line is read.
@@ -165,6 +208,33 @@ func close() -> void:
 		panel.close()
 	talking = 0
 	talking_key = ""
+	_stop_hold()
+
+
+func _start_hold() -> void:
+	if held_key != "" and held_key != talking_key:
+		_stop_hold()
+	if held_key != "" or talking_key == "" or not is_open():
+		return
+	held_key = talking_key
+	if not _hold_begin():
+		held_key = ""
+
+
+func _stop_hold() -> void:
+	if held_key == "":
+		return
+	_hold_end()
+	held_key = ""
+
+
+func _process(dt: float) -> void:
+	if held_key == "":
+		return
+	if not is_open():
+		_stop_hold()
+		return
+	_hold_tick(dt)
 
 
 func _on_choice(npc: int, choice: String) -> void:
@@ -215,9 +285,11 @@ func _on_panel_visibility() -> void:
 	if panel != null and not panel.visible:
 		talking = 0
 		talking_key = ""
+		_stop_hold()
 		closed.emit()
 	_modal_changed(panel != null and panel.visible)
 
 
 func _exit_tree() -> void:
+	_stop_hold()
 	talking = 0

@@ -146,6 +146,10 @@ $godotSuites = @(
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
+    # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
+    # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
+    @{ Name = "test_talk_face_valley"; Script = "res://tests/talk_face/test_talk_face_valley.gd" },
+    @{ Name = "test_talk_face_hamlet"; Script = "res://tests/talk_face/test_talk_face_hamlet.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
