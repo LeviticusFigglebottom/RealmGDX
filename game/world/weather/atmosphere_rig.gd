@@ -40,6 +40,7 @@ const MINUTES_PER_DAY := 1440
 ## Current time of day, 0..24. Read it with `get_hour()`; write it with `set_hour()`.
 var hour_of_day: float = DEFAULT_START_HOUR
 var start_hour: float = DEFAULT_START_HOUR
+var day_index: int = 0
 var day_length_min: float = DEFAULT_DAY_LENGTH_MIN
 ## False stops the rig advancing the clock on its own (for an owner that drives `set_hour(h, false)` itself).
 var clock_running: bool = true
@@ -107,6 +108,17 @@ func get_hour() -> float:
 	return hour_of_day
 
 
+## Days gone by since this rig's clock started: 0 on the first day, +1 each time the hour passes midnight while the
+## clock runs (advance_clock, or a snapshot tick that carries it over). An authored hour (`set_hour`, a snapshot
+## with its own hour) never changes the day. `set_day()` restores it from a save.
+func get_day() -> int:
+	return day_index
+
+
+func set_day(day: int) -> void:
+	day_index = maxi(day, 0)
+
+
 ## The banner wording `ValleyHud` already uses, by the rig's hour.
 func get_time_of_day_label() -> String:
 	return time_of_day_label_for_hour(hour_of_day)
@@ -167,7 +179,9 @@ static func sun_altitude_deg_for(hour_f: float, season: String = "Spring") -> fl
 func advance_clock(delta_s: float) -> bool:
 	if not clock_running or clock_paused or not _clock_started or delta_s <= 0.0:
 		return false
-	hour_of_day = fposmod(hour_of_day + delta_s * 24.0 / (maxf(day_length_min, 0.01) * 60.0), 24.0)
+	var next_hour := hour_of_day + delta_s * 24.0 / (maxf(day_length_min, 0.01) * 60.0)
+	day_index += int(floor(next_hour / 24.0))
+	hour_of_day = fposmod(next_hour, 24.0)
 	_relight_accum += delta_s
 	if _relight_accum < RELIGHT_INTERVAL_S:
 		return false
@@ -224,7 +238,9 @@ func _resolve_clock(snapshot: Dictionary) -> void:
 	elif has_tick and _last_snap_tick >= 0 and not clock_paused:
 		var moved := posmod(tick - _last_snap_tick, MINUTES_PER_DAY)
 		if moved != 0:
-			hour_of_day = fposmod(hour_of_day + float(moved) / 60.0, 24.0)
+			var moved_to := hour_of_day + float(moved) / 60.0
+			day_index += int(floor(moved_to / 24.0))
+			hour_of_day = fposmod(moved_to, 24.0)
 	if has_tick:
 		_last_snap_tick = tick
 

@@ -45,7 +45,7 @@
     "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
   },
   "hooks": [
-    {"contract_type": "shrine", "world_key": "wayside_shrine", "pos_xz": [88.0, -6.0], "landmark": "wayside_shrine", "users": ["pilgrim", "Odile Vane"], "behaviour": "kneel, then continue", "dwell_s": [20, 40], "hours": "any; most at dawn and dusk"},
+    {"contract_type": "shrine", "world_key": "wayside_shrine", "pos_xz": [88.0, -16.0], "landmark": "wayside_shrine", "users": ["pilgrim", "Odile Vane"], "behaviour": "kneel, then continue", "dwell_s": [20, 40], "hours": "any; most at dawn and dusk"},
     {"contract_type": "cart_rest", "world_key": "cart_rest", "users": ["cart"], "behaviour": "cart parks in the bay, mule grazes, carter sits, then rejoins its slot", "dwell_game_min": [2, 5], "hours": "any"},
     {"contract_type": "hunter_leanto", "world_key": "hunters_leanto", "users": ["hunter"], "behaviour": "hunter sits or skins; hound lies down", "hours": ["05:00-09:00", "16:00-20:00"]},
     {"contract_type": "charcoal", "world_key": "charcoal_clearing", "users": ["collier (generated)"], "behaviour": "rakes the clamp, carries wood; smoke from World", "hours": ["06:00-18:00"]},

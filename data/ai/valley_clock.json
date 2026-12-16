@@ -1,10 +1,10 @@
 {
   "schema": "realm-ai/1",
   "id": "valley_clock",
-  "version": 2,
+  "version": 3,
   "doc": "The valley's in-game clock as the AI reads it (AI spec 2.1). game/ai/valley_clock.gd reads this; every schedule reads minute_of_day().",
-  "time_scale": 20,
-  "time_scale_doc": "1 real second = 20 in-game seconds, so one in-game day lasts 72 real minutes. VERIFY IN LIVE PLAY (spec).",
+  "time_scale": 48,
+  "time_scale_doc": "1 real second = 48 in-game seconds, so one in-game day lasts 30 real minutes: the AtmosphereRig's day (time.day_length_min, default 30), which the valley clock follows. Decided by the World track, round two (VOXEL_WORLD_OVERHAUL_SPEC 8).",
   "minutes_per_day": 1440,
   "start_minute": 480,
   "start_minute_doc": "inferred: 08:00 on a new journey; the spec does not give a start time.",

@@ -884,3 +884,39 @@ New input actions (`world_draw_breakdown`, `world_tile_overlay`) go in `data/inp
 13. The Deepwood wolf-pack anchor moved 4 m back along the trail, (108, 136) to (105, 133.3), so it is 26 m from both the fallen-tree detour and the standing stones (the `road_vignettes` minimum is 25 m).
 14. Water in voxel mode is one stepped mesh on the 0.5 m lattice with its own shader (`game/world/grammar/voxel_water.gdshader`); the falls are a sheet over the terraced cliff with voxel streaks dropping down each riser.
 15. The valley's ground-confetti dump is a 64 m window at 1/16 m (`game/tests/world/valley_confetti_probe.gd`), because the whole basin does not fit one volume.
+
+Round two (the smooth path is gone; decision 4 is void):
+
+16. The heightfield terrain, the PBR town, the organic foliage scatter in the valley and the switches `world.terrain_mode` / `world.town_mode` are deleted; the voxel build is the only valley.
+17. Belorgard is one planned hamlet (`valley_site_plan.gd`): eleven buildings on rectangular lots round a paved square 41 m by 35 m, each prefab placed by hand; nothing in the town is scattered.
+18. Town roads, the square and the highroad are terrain cells with a 2-bit state (plain, wheel line, mossy, soot) drawn by `voxel_terrain.gdshader` at 1/16 m: setts with joints in concentric courses, flag courses, kerbs, puddles; no extra geometry.
+19. The whole town is one craft chunk (one opaque mesh, one glow mesh without shadows); other craft stays one chunk per 64 m tile.
+20. Seats and tables at the AI anchors stay the AI track's own merged furniture mesh (`AiProps.build_furniture`), which is already voxel-scale; World builds the stalls, forge yard, training yard, well and paving under them and does not draw a second set (it would z-fight).
+21. The tavern is the M4 prefab with its own interior and an open door (a 0.28 m by 1.625 m capsule passes it; floor 0.44 m above the forecourt); World adds no furniture inside and the AI evening crowd stays on the forecourt until AI moves its seats.
+22. The watermill stands on a stone quay with a race under its wheel and a dam upstream, the falls have a rock spit, the jetty and bridge are craft with deck collision: every landmark approach point is dry.
+23. The wayside shrine landmark moved 10 m north of the east highroad, to (88, -16).
+24. The east highroad crosses the millpond inlet on a causeway (road bed never below water level + 0.7 m).
+25. Day length is 30 real minutes (the rig's `time.day_length_min`); `data/ai/valley_clock.json` `time_scale` is 48 to match. `AtmosphereRig.get_day()` counts midnights.
+26. Trees are instanced at 1.36 (the valley hero's stretch), with no leaf under 2.55 m; every tree, rock, thicket and deadfall has box colliders (`VoxelFloraBank.boxes_of`) on shape owners of one body per 128 m region.
+27. Grass is five forms and two flower forms, tinted per patch nine tenths of the way to the ground colour under it; a 64 m tile draws three forms and one flower form.
+28. Craft collision shapes take `backface_collision`; prefab meshes and collision are centred on their site (the offset `VoxelVolume.build_mesh` takes is in voxels: round one passed metres and every prefab stood half its size off its lot).
+29. AI town navigation reads one box per building from `ValleyLandscapeBuilder.build_nav_footprints` (a body on no layer), not the craft trimesh.
+30. The valley's rvxd dump is shared code (`game/tests/world/valley_confetti_dump.gd`) used by both the World probe and `terrain_dump_probe.gd::_valley()`; its header carries the 50 m bare-cell census.
+31. P4-06 is the voxel scene budget (mesh surfaces, ranged MultiMeshes, lamps, flora, bare cells); per-frame draw calls are gated by `route_perf.gd` only.
+32. Terrain tiles with under 10 m of relief are merged four to a 128 m block and cast no shadow; tiles with real relief (crag, quarry, falls) stay single and cast only within 48 m of a local camera.
+33. Tree shadows come from five shadow-only MultiMeshes (one per species) refilled with the trees within 44 m of a local camera whenever a camera has moved 6 m; the per-region tree MultiMeshes never cast.
+34. Undergrowth and field boundaries are one merged mesh per 128 m block; every lamp pane, ember and lit window in the valley is one glow mesh outside all shadow passes.
+35. The near tree mesh is drawn to 150 m (was 200 m); craft cells cast shadows within 60 m (was 90 m).
+36. The voxel field is cached in `user://cache/voxel_field_<key>.bin` (zstd), the key being a hash of the four scripts that shape it, the seed, the biome and the pads; `REALM_NO_FIELD_CACHE=1` turns it off; four files are kept.
+37. The fall's face is dark river water with white ropes that crowd towards a foam band at the foot, not a pale wall; the plunge pool is darker than the river.
+38. Meadow and lush ground are muted two steps towards olive; pale-barked trunks (birch) carry dark dashes; puddles on dirt are rarer and duller.
+39. Belorgard's square holds five stalls, three bunting runs, a notice board, a hitching rail, flower tubs at three doors and three ringed trees (hand-planted, outside the flora scatter); plot fences are site-plan boundary runs.
+40. `test_landmarks_dry.gd` is the dry-landmark gate: anchors, approach points 14 m towards the square, doors and jetty decks must be on solid ground above water with room for the capsule; the two water bodies themselves are exempt as anchors.
+41. `ValleyWorld.build_timings` records the milliseconds of each build stage; the load budget is read from it.
+42. The square's middle holds a stepped ashlar fountain (`market_fountain`, 4.4 m basin, lantern on the finial) on a flagged surround, with one nav box; its water is the tunic group's teals because the overworld palette kit has no water group.
+43. The square is one floor at 3.25 m out to its flagged rim: its pad is the whole paved ellipse, every pad on the paving takes that height, and the square pad alone is laid over road beds (roads keep their own bed everywhere else).
+44. Hedges are 2 x 2 x 2 leaf clumps in the bush shades with clumps knocked out of the faces and a ragged fern top.
+45. Flora keeps off the 14 m approach to every landmark more than 20 m from the crossroads (circles of 2 m every 2 m along the line to the crossroads).
+46. On the fall's face one band in three carries a white rope; the others are dark sheet with a sparse thin thread; plunge-pool foam rafts are about 2 m across and gather at the foot.
+47. Grown building volumes (cottage grammar and M4 builders; M5 is not cached) are kept in `user://cache/craft_<key>.bin`, the key hashing every script under res://world plus the biome, culture and structure data; a hit is byte-identical to a fresh grow (checked for all seven cached town types). Scene ready falls from 36.4 s to 26.5 s on a warm cache.
+48. The tree shadow set is written as one MultiMesh buffer per species per refresh instead of one server call per tree.

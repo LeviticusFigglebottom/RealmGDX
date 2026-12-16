@@ -1,7 +1,7 @@
 class_name VoxelTerrainMesher
 extends RefCounted
 ## Greedy mesher for the macro-voxel ground (VoxelTerrainField). One mesh per 64 m tile, in the vertex layout of
-## the native voxel mesher (COLOR.rgb = shade with baked AO, COLOR.a = sky openness, UV.y = surface kind), so
+## the native voxel mesher (COLOR.rgb = shade with baked AO, UV.x = material byte on tops, UV.y = surface kind; voxel_terrain.gdshader), so
 ## `voxel.gdshader` draws it unchanged.
 ##
 ## Top faces merge into rectangles of equal height, shade and corner AO; risers merge along straight runs and are
@@ -17,15 +17,18 @@ const KIND_GRASS := 10.0
 
 ## sRGB hex ramps, light to dark (STYLE_RULES J1: jitter goes darker only). Greens follow VoxelPalette "grass".
 const RAMPS := {
-	F.Mat.MEADOW: ["#66882f", "#5f812d", "#587a2b", "#517228"],
-	F.Mat.LUSH: ["#5a8a30", "#53822d", "#4c7a2a", "#467227"],
+	F.Mat.MEADOW: ["#5f7c31", "#59752f", "#536e2c", "#4d672a"],
+	F.Mat.LUSH: ["#527a30", "#4c722d", "#466a2a", "#406227"],
 	F.Mat.DRY: ["#7c8a38", "#748235", "#6c7a32", "#64722f"],
 	F.Mat.FOREST: ["#4c5626", "#465022", "#40481f", "#3a421c"],
 	F.Mat.DIRT: ["#8a6a44", "#836440", "#7d5f3c", "#775a38"],
 	F.Mat.RUT: ["#6b4a2b", "#644526", "#5c3f24", "#553a20"],
 	F.Mat.VERGE: ["#6e7c36", "#687632", "#62702f", "#5c6a2c"],
-	F.Mat.COBBLE: ["#b39a7c", "#9c8a74", "#8a7c6c", "#a4826a"],
-	F.Mat.FLAG: ["#8e8a82", "#86827a", "#7e7a72", "#7a7670"],
+	# Setts, flags and kerb: one tone each; the shade slot is a state the terrain shader draws (wheel line, moss, soot).
+	F.Mat.COBBLE: ["#9a8a76", "#9a8a76", "#9a8a76", "#9a8a76"],
+	F.Mat.COBBLE_Z: ["#9a8a76", "#9a8a76", "#9a8a76", "#9a8a76"],
+	F.Mat.KERB: ["#8c877c", "#8c877c", "#8c877c", "#8c877c"],
+	F.Mat.FLAG: ["#8a867c", "#8a867c", "#8a867c", "#8a867c"],
 	F.Mat.GRAVEL: ["#96918a", "#8e8a82", "#7a7670", "#68645e"],
 	F.Mat.SAND: ["#c2a86c", "#b8a066", "#b39a60", "#a89058"],
 	F.Mat.SILT: ["#5a5440", "#524c3a", "#4a4434", "#423c2e"],
@@ -69,7 +72,7 @@ static func ensure_tables() -> void:
 			F.Mat.MUD:
 				k = KIND_MUD
 				c = 1
-			F.Mat.COBBLE, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
+			F.Mat.COBBLE, F.Mat.COBBLE_Z, F.Mat.KERB, F.Mat.FLAG, F.Mat.GRAVEL, F.Mat.ROCK, F.Mat.SCREE:
 				k = KIND_STONE
 				c = 2
 		kind[m] = k
@@ -99,7 +102,7 @@ class _Buf:
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
 
-	func quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, c0: Color, c1: Color, c2: Color, c3: Color, kind: float, flip: bool) -> void:
+	func quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, c0: Color, c1: Color, c2: Color, c3: Color, kind: float, flip: bool, mat_byte := 0) -> void:
 		var b := v.size()
 		v.push_back(p0)
 		v.push_back(p1)
@@ -113,7 +116,7 @@ class _Buf:
 		c.push_back(c1)
 		c.push_back(c2)
 		c.push_back(c3)
-		var t := Vector2(0.0, kind)
+		var t := Vector2(float(mat_byte), kind)
 		uv.push_back(t)
 		uv.push_back(t)
 		uv.push_back(t)
@@ -234,7 +237,7 @@ static func build_tile(field: F, t: int) -> Array:
 			var z1 := z0 + float(dp) * cs
 			var kd := _kind[mb >> 2]
 			if ao2 == 255:
-				buf.quad(Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), up, col, col, col, col, kd, false)
+				buf.quad(Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), up, col, col, col, col, kd, false, mb)
 			else:
 				var l0 := AO_LEVEL[ao2 & 3]
 				var l1 := AO_LEVEL[(ao2 >> 2) & 3]
@@ -243,7 +246,7 @@ static func build_tile(field: F, t: int) -> Array:
 				buf.quad(Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), up,
 					Color(col.r * l0, col.g * l0, col.b * l0, 1.0), Color(col.r * l1, col.g * l1, col.b * l1, 1.0),
 					Color(col.r * l3, col.g * l3, col.b * l3, 1.0), Color(col.r * l2, col.g * l2, col.b * l2, 1.0),
-					kd, l0 + l3 < l1 + l2)
+					kd, l0 + l3 < l1 + l2, mb)
 
 	# ---- risers, four directions, merged along straight runs.
 	# dir: 0 west (-x), 1 east (+x), 2 north (-z), 3 south (+z)

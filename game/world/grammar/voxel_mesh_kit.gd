@@ -78,7 +78,9 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 						n_wood += 1
 	if n_leaf + n_wood == 0:
 		return []
-	# ---- keys: 0 empty, else colour key (canonical: 1..4 wood shades, 5..8 leaf shades; else 16 + id)
+	# ---- keys: 0 empty, else colour key (canonical: 1..3 wood shades, 4 a pale bark's dark mark, 5..8 leaf shades;
+	# else the palette id)
+	var pale_bark := n_wood > 0 and (sum_wood.x + sum_wood.y + sum_wood.z) / float(n_wood) > 1.05
 	var key := PackedByteArray()
 	key.resize(g.size())
 	for y in gy:
@@ -91,6 +93,8 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 				if canonical:
 					if is_sway[id] != 0:
 						key[i] = 5 + clampi(int(_h3(x / 3, y / 2, z / 3) * 4.0), 0, 3)
+					elif pale_bark and _h3(x / 2, y, z / 2 + 17) < 0.17:
+						key[i] = 4          # a birch's dark bark mark: a dash two cells wide, one high
 					else:
 						key[i] = 1 + clampi(int(_h3(x / 2, y / 4, z / 2) * 3.0), 0, 2)
 				else:
@@ -180,6 +184,8 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 								col = leaf_c * SHADE[k - 5]
 								sway = leaf_sway
 								kind = 1.0
+							elif k == 4:
+								col = wood_c * 0.16
 							else:
 								col = wood_c * SHADE[k - 1]
 						else:
@@ -298,6 +304,60 @@ class Batch:
 
 	func is_empty() -> bool:
 		return v.is_empty() and gv.is_empty()
+
+	## Hands this batch's glow faces to another batch (one glow mesh for many chunks). Empties the glow bucket.
+	func move_glow_to(other: Batch) -> void:
+		if gv.is_empty():
+			return
+		var base := other.gv.size()
+		var idx := gix.duplicate()
+		if base != 0:
+			for i in idx.size():
+				idx[i] += base
+		other.gv.append_array(gv)
+		other.gn.append_array(gn)
+		other.gc.append_array(gc)
+		other.guv.append_array(guv)
+		other.guv2.append_array(guv2)
+		other.gix.append_array(idx)
+		gv = PackedVector3Array()
+		gn = PackedVector3Array()
+		gc = PackedColorArray()
+		guv = PackedVector2Array()
+		guv2 = PackedVector2Array()
+		gix = PackedInt32Array()
+
+	## Moves every vertex (to re-centre a batch on the node that will carry it). UV2 (the sway anchor) moves too.
+	func shift(d: Vector3) -> void:
+		var xf := Transform3D(Basis.IDENTITY, d)
+		var x2 := Transform2D(0.0, Vector2(d.x, d.z))
+		v = xf * v
+		gv = xf * gv
+		uv2 = x2 * uv2
+		guv2 = x2 * guv2
+
+	## The glow faces as a mesh of their own (so they can skip the shadow passes), or null. Empties the glow bucket.
+	func take_glow(glow_mat: Material) -> ArrayMesh:
+		if gv.is_empty():
+			return null
+		var a2: Array = []
+		a2.resize(Mesh.ARRAY_MAX)
+		a2[Mesh.ARRAY_VERTEX] = gv
+		a2[Mesh.ARRAY_NORMAL] = gn
+		a2[Mesh.ARRAY_COLOR] = gc
+		a2[Mesh.ARRAY_TEX_UV] = guv
+		a2[Mesh.ARRAY_TEX_UV2] = guv2
+		a2[Mesh.ARRAY_INDEX] = gix
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+		mesh.surface_set_material(0, glow_mat)
+		gv = PackedVector3Array()
+		gn = PackedVector3Array()
+		gc = PackedColorArray()
+		guv = PackedVector2Array()
+		guv2 = PackedVector2Array()
+		gix = PackedInt32Array()
+		return mesh
 
 	func commit(mat: Material, glow_mat: Material) -> ArrayMesh:
 		var mesh := ArrayMesh.new()

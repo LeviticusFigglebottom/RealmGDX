@@ -1,29 +1,22 @@
 class_name ValleyLandscapeBuilder
 extends RefCounted
-## Sweeping 512 m x 512 m Sculpted Organic Medieval Valley & 2 km Ringed Mountain Horizon Builder.
+## The Belorgard valley's design: a deterministic 512 m x 512 m heightfield with north-to-south hydrology,
+## six Catmull-Rom roads, landmarks, districts and combat anchors, and the 2 km mountain ring's heights.
 ##
-## Replaces the legacy 48 m flat voxel square with a cohesive, logical medieval shire featuring:
-##   1. Continuous deterministic heightfield (512 m x 512 m playable basin, ~27 m relief) with
-##      logical North-to-South hydrology, Catmull-Rom roads, terraced farmlands, pine uplands,
-##      deepwood clearing, and southern granite watchtower crag.
-##   2. Seam-free 4x4 chunked terrain (16 draw calls) using `terrain_splat_organic.gdshader`
-##      plus a continuous 2,048 m x 2,048 m ringed mountain vista skirt (1 draw call) and exact
-##      `HeightMapShape3D` physics collision.
-##   3. Curved river & waterfall cascade ribbon using `river_water_organic.gdshader` (1 draw call).
-##   4. Grounded, multi-material PBR medieval architecture across all 6 districts, aggressively
-##      batched by `OrganicPropMaterials` preset (<= 16 draw calls for all static structures),
-##      with foundations anchored -2.5 m below grade (0 floating buildings).
-##   5. Dynamic deed-responsive Tithe Granary, animated undershot watermill paddlewheel,
-##      batched golden wheat MultiMesh, and `OrganicFoliageScatter` integration.
+## The ground the player sees and stands on is the voxel field built from this design
+## (`VoxelTerrainField`, 0.25 m terraces) and drawn by `VoxelOverworld`; the town and every landmark are voxel
+## craft placed by `ValleySitePlan`. This class answers the ground queries (`sample_grid_height`, `ground_y_at`),
+## builds the terrain collision, and keeps the records other systems read: `landmarks`, `doors`,
+## `building_records`, `fire_sources`, `campfires`, clearances. The smooth PBR heightfield, river ribbon and box
+## architecture that used to live here were deleted in the World track's second round.
 ##
 ## Strictly MULTIPLAYER_READY & hygiene-compliant:
 ##   - ZERO raw RNG / RandomNumberGenerator calls (pure deterministic math & hashes only).
 ##   - ZERO player singletons, ZERO raw input keys, ZERO var_to_bytes/store_var.
 
-const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
-const _FoliageScatter := preload("res://world/foliage/organic_foliage_scatter.gd")
 const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const _VoxelFieldT := preload("res://world/grammar/voxel_terrain_field.gd")
+const _CraftJobT := preload("res://world/grammar/voxel_craft_job.gd")
 
 const PLAYABLE_HALF_EXTENT := 256.0
 const PLAYABLE_SIZE := 512.0
@@ -59,14 +52,10 @@ var road_kind_grid := PackedByteArray()  # 0=none, 1=cobble highroad, 2=dirt lan
 var min_height: float = 0.0
 var max_height: float = 0.0
 
-## world.terrain_mode: "voxel" builds `voxel_field` (0.25 m terraces) and every ground query answers from it,
-## so props, NPCs and collision all stand on the voxel ground. "organic" is the old smooth heightfield.
-var terrain_mode := "organic"
+## The voxel ground: every ground query answers from it once prepare() has run.
 var voxel_field: _VoxelFieldT
-## world.town_mode: "voxel" builds Belorgard and the landmarks as voxel craft (VoxelOverworld); "pbr" keeps the
-## batched box architecture. Voxel town needs voxel terrain.
-var town_mode := "voxel"
 var site_plan: _SitePlanT = null
+var craft_job: _CraftJobT = null       # prefabs growing on worker threads since prepare() (VoxelOverworld takes them)
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
 var river_spline := PackedVector2Array()
@@ -90,277 +79,15 @@ var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
 var npc_spawns: Array[Vector3] = []
 var light_specs: Array[Dictionary] = []
-
-
-## Lightweight indexed mesh accumulator keyed by OrganicPropMaterials preset name.
-class _MaterialBatcher:
-	var buckets: Dictionary = {}  # key -> _Buf
-	var key_order: Array[String] = []
-	var mat_overrides: Dictionary = {}  # optional custom Material per key
-
-	class _Buf:
-		var verts := PackedVector3Array()
-		var normals := PackedVector3Array()
-		var uvs := PackedVector2Array()
-		var colors := PackedColorArray()
-		var indices := PackedInt32Array()
-
-	func _buf(key: String) -> _Buf:
-		if not buckets.has(key):
-			buckets[key] = _Buf.new()
-			key_order.append(key)
-		return buckets[key] as _Buf
-
-	func add_quad(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col_lo: Color = Color.WHITE, col_hi: Color = Color.WHITE, uv_scale: float = 0.5) -> void:
-		var buf := _buf(key)
-		var e1 := b - a
-		var e2 := d - a
-		var n := e2.cross(e1)
-		n = n.normalized() if n.length_squared() > 1e-10 else Vector3.UP
-		var u_len := e1.length() * uv_scale
-		var v_len := e2.length() * uv_scale
-		var i0 := buf.verts.size()
-		buf.verts.append(a)
-		buf.verts.append(b)
-		buf.verts.append(c)
-		buf.verts.append(d)
-		for _k in 4:
-			buf.normals.append(n)
-		buf.uvs.append(Vector2(0.0, 0.0))
-		buf.uvs.append(Vector2(u_len, 0.0))
-		buf.uvs.append(Vector2(u_len, v_len))
-		buf.uvs.append(Vector2(0.0, v_len))
-		buf.colors.append(col_lo)
-		buf.colors.append(col_lo)
-		buf.colors.append(col_hi)
-		buf.colors.append(col_hi)
-		buf.indices.append(i0)
-		buf.indices.append(i0 + 1)
-		buf.indices.append(i0 + 2)
-		buf.indices.append(i0)
-		buf.indices.append(i0 + 2)
-		buf.indices.append(i0 + 3)
-
-	func add_tri(key: String, a: Vector3, b: Vector3, c: Vector3, col: Color = Color.WHITE, uv_scale: float = 0.5) -> void:
-		var buf := _buf(key)
-		var e1 := b - a
-		var e2 := c - a
-		var n := e2.cross(e1)
-		n = n.normalized() if n.length_squared() > 1e-10 else Vector3.UP
-		var i0 := buf.verts.size()
-		buf.verts.append(a)
-		buf.verts.append(b)
-		buf.verts.append(c)
-		buf.normals.append(n)
-		buf.normals.append(n)
-		buf.normals.append(n)
-		buf.uvs.append(Vector2(0.0, 0.0))
-		buf.uvs.append(Vector2(e1.length() * uv_scale, 0.0))
-		buf.uvs.append(Vector2(e2.length() * 0.5 * uv_scale, e2.length() * uv_scale))
-		buf.colors.append(col)
-		buf.colors.append(col)
-		buf.colors.append(col)
-		buf.indices.append(i0)
-		buf.indices.append(i0 + 1)
-		buf.indices.append(i0 + 2)
-
-	## Adds an oriented box centered at `center` with half-extents `half` and Y-rotation `yaw`.
-	func add_box(key: String, center: Vector3, size: Vector3, yaw: float = 0.0, tint: Color = Color.WHITE, ground_ao: float = 0.68) -> void:
-		var basis := Basis(Vector3.UP, yaw)
-		add_box_xf(key, Transform3D(basis, center), size, tint, ground_ao)
-
-	func add_box_xf(key: String, xf: Transform3D, size: Vector3, tint: Color = Color.WHITE, ground_ao: float = 0.68) -> void:
-		var hx := size.x * 0.5
-		var hy := size.y * 0.5
-		var hz := size.z * 0.5
-		var p000 := xf * Vector3(-hx, -hy, -hz)
-		var p100 := xf * Vector3(hx, -hy, -hz)
-		var p101 := xf * Vector3(hx, -hy, hz)
-		var p001 := xf * Vector3(-hx, -hy, hz)
-		var p010 := xf * Vector3(-hx, hy, -hz)
-		var p110 := xf * Vector3(hx, hy, -hz)
-		var p111 := xf * Vector3(hx, hy, hz)
-		var p011 := xf * Vector3(-hx, hy, hz)
-		var c_lo := Color(tint.r, tint.g, tint.b, ground_ao)
-		var c_hi := Color(tint.r, tint.g, tint.b, 1.0)
-		# +Z front, -Z back, +X right, -X left, +Y top, -Y bottom (clockwise outward winding: (d-a)x(b-a) = outward normal!)
-		add_quad(key, p001, p011, p111, p101, c_lo, c_hi)
-		add_quad(key, p100, p110, p010, p000, c_lo, c_hi)
-		add_quad(key, p101, p111, p110, p100, c_lo, c_hi)
-		add_quad(key, p000, p010, p011, p001, c_lo, c_hi)
-		add_quad(key, p010, p110, p111, p011, c_hi, c_hi)
-		add_quad(key, p001, p101, p100, p000, c_lo, c_lo)
-
-	## Adds a beam aligned between two points `p0` and `p1` in local space of `xf`.
-	func add_strut_xf(key: String, xf: Transform3D, p0: Vector3, p1: Vector3, thickness: float = 0.18, depth: float = 0.18, tint: Color = Color.WHITE, ground_ao: float = 0.78) -> void:
-		var delta := p1 - p0
-		var seg_len := delta.length()
-		if seg_len < 0.05:
-			return
-		var mid := (p0 + p1) * 0.5
-		var y_ax := delta / seg_len
-		var ref := Vector3.FORWARD if absf(y_ax.dot(Vector3.FORWARD)) < 0.90 else Vector3.RIGHT
-		var x_ax := y_ax.cross(ref).normalized()
-		var z_ax := x_ax.cross(y_ax).normalized()
-		var local_xf := Transform3D(Basis(x_ax, y_ax, z_ax), mid)
-		add_box_xf(key, xf * local_xf, Vector3(thickness, seg_len, depth), tint, ground_ao)
-
-	## Adds a pitched gable roof prism (ridge along local Z) with deep eaves, exposed dark-oak
-	## bargeboards, projecting rafter tails, ridge beam, and half-timbered gable infill trusses.
-	func add_gable_roof(
-		roof_key: String,
-		gable_key: String,
-		base_center: Vector3,
-		width_x: float,
-		length_z: float,
-		ridge_h: float,
-		overhang: float,
-		yaw: float = 0.0,
-		roof_tint: Color = Color.WHITE,
-		gable_tint: Color = Color.WHITE,
-		add_timber_trim: bool = true
-	) -> void:
-		var xf := Transform3D(Basis(Vector3.UP, yaw), base_center)
-		var hw := width_x * 0.5 + overhang
-		var hl := length_z * 0.5 + overhang
-		var gh := width_x * 0.5
-		var gl := length_z * 0.5
-		var thick := 0.24
-		var c_eave := Color(roof_tint.r, roof_tint.g, roof_tint.b, 0.78)
-		var c_ridge := Color(roof_tint.r, roof_tint.g, roof_tint.b, 1.0)
-
-		# Roof slopes (top faces + soffit undersides + thick gable edges)
-		var fl := xf * Vector3(-hw, 0.0, hl)
-		var fr := xf * Vector3(hw, 0.0, hl)
-		var bl := xf * Vector3(-hw, 0.0, -hl)
-		var br := xf * Vector3(hw, 0.0, -hl)
-		var rf := xf * Vector3(0.0, ridge_h, hl)
-		var rb := xf * Vector3(0.0, ridge_h, -hl)
-		# Left slope (-X,+Y outward) & right slope (+X,+Y outward)
-		add_quad(roof_key, bl, rb, rf, fl, c_eave, c_ridge)
-		add_quad(roof_key, fr, rf, rb, br, c_eave, c_ridge)
-		# Underside eaves soffits
-		var ufl := xf * Vector3(-hw, -thick, hl)
-		var ufr := xf * Vector3(hw, -thick, hl)
-		var ubl := xf * Vector3(-hw, -thick, -hl)
-		var ubr := xf * Vector3(hw, -thick, -hl)
-		var urf := xf * Vector3(0.0, ridge_h - thick, hl)
-		var urb := xf * Vector3(0.0, ridge_h - thick, -hl)
-		add_quad(roof_key, ufl, urf, urb, ubl, c_eave, c_eave)
-		add_quad(roof_key, ubr, urb, urf, ufr, c_eave, c_eave)
-		# Fascia bargeboard rims front/back & eave drip edges
-		add_quad(roof_key, ufl, fl, rf, urf, c_eave, c_ridge)
-		add_quad(roof_key, urf, rf, fr, ufr, c_eave, c_ridge)
-		add_quad(roof_key, ubr, br, rb, urb, c_eave, c_ridge)
-		add_quad(roof_key, urb, rb, bl, ubl, c_eave, c_ridge)
-		add_quad(roof_key, ubl, bl, fl, ufl, c_eave, c_eave)
-		add_quad(roof_key, ufr, fr, br, ubr, c_eave, c_eave)
-
-		# Solid triangular gable infill walls at front (+Z) & back (-Z)
-		var g_col := Color(gable_tint.r, gable_tint.g, gable_tint.b, 0.90)
-		var gfl := xf * Vector3(-gh, 0.0, gl)
-		var gfr := xf * Vector3(gh, 0.0, gl)
-		var grf := xf * Vector3(0.0, ridge_h - 0.14, gl)
-		var gbl := xf * Vector3(-gh, 0.0, -gl)
-		var gbr := xf * Vector3(gh, 0.0, -gl)
-		var grb := xf * Vector3(0.0, ridge_h - 0.14, -gl)
-		add_tri(gable_key, gfl, grf, gfr, g_col)
-		add_tri(gable_key, gbr, grb, gbl, g_col)
-
-		if add_timber_trim:
-			# Exposed dark-oak bargeboards along front & back gable slopes
-			for sz: float in [-1.0, 1.0]:
-				var gz := sz * (hl + 0.04)
-				add_strut_xf("dark_beam", xf, Vector3(-hw, -0.06, gz), Vector3(0.0, ridge_h + 0.04, gz), 0.18, 0.16, Color.WHITE, 0.88)
-				add_strut_xf("dark_beam", xf, Vector3(hw, -0.06, gz), Vector3(0.0, ridge_h + 0.04, gz), 0.18, 0.16, Color.WHITE, 0.88)
-			# Proud dark-oak ridge beam crowning the roofline
-			add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, ridge_h + 0.08, 0.0)), Vector3(0.24, 0.24, length_z + overhang * 2.0 + 0.36), Color.WHITE, 0.95)
-			# Projecting eave rafter tails under both side eaves (spaced every ~1.4 m)
-			if length_z >= 3.2 and overhang >= 0.40:
-				var tail_count := clampi(int(round(length_z / 1.45)), 3, 10)
-				for ti in tail_count:
-					var frac := float(ti) / float(maxi(1, tail_count - 1)) - 0.5
-					var tz := frac * (length_z - 0.5)
-					for sx: float in [-1.0, 1.0]:
-						add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (gh + overhang * 0.52), -0.18, tz)), Vector3(overhang + 0.18, 0.14, 0.13), Color.WHITE, 0.72)
-			# Authentic half-timbered gable truss framing (king post, collar beam & diagonal knee-struts)
-			if width_x >= 4.2 and ridge_h >= 1.6:
-				var collar_y := ridge_h * 0.46
-				var collar_half_x := gh * (1.0 - collar_y / maxf(ridge_h, 0.5)) * 0.92
-				for sz: float in [-1.0, 1.0]:
-					var tz_g := sz * (gl + 0.05)
-					# Vertical king post
-					add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, (ridge_h - 0.20) * 0.5, tz_g)), Vector3(0.20, ridge_h - 0.24, 0.14), Color.WHITE, 0.86)
-					# Horizontal collar beam
-					add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, collar_y, tz_g)), Vector3(collar_half_x * 2.0, 0.18, 0.14), Color.WHITE, 0.86)
-					# Twin diagonal gable knee-struts
-					add_strut_xf("dark_beam", xf, Vector3(-gh * 0.58, 0.06, tz_g), Vector3(0.0, collar_y, tz_g), 0.15, 0.13, Color.WHITE, 0.84)
-					add_strut_xf("dark_beam", xf, Vector3(gh * 0.58, 0.06, tz_g), Vector3(0.0, collar_y, tz_g), 0.15, 0.13, Color.WHITE, 0.84)
-
-	## Adds a tapered vertical cylinder/prism (for wells, haystacks, standing stones, chimneys, pilings).
-	func add_cylinder(
-		key: String,
-		base_center: Vector3,
-		rad_bottom: float,
-		rad_top: float,
-		height: float,
-		sides: int = 8,
-		yaw: float = 0.0,
-		tilt_x: float = 0.0,
-		tilt_z: float = 0.0,
-		tint: Color = Color.WHITE
-	) -> void:
-		var xf := Transform3D(Basis.from_euler(Vector3(tilt_x, yaw, tilt_z)), base_center)
-		var c_lo := Color(tint.r, tint.g, tint.b, 0.65)
-		var c_hi := Color(tint.r, tint.g, tint.b, 1.0)
-		var top_c := xf * Vector3(0.0, height, 0.0)
-		var bot_c := xf * Vector3(0.0, 0.0, 0.0)
-		for i in sides:
-			var a0 := (float(i) / float(sides)) * TAU
-			var a1 := (float(i + 1) / float(sides)) * TAU
-			var p0 := xf * Vector3(cos(a0) * rad_bottom, 0.0, sin(a0) * rad_bottom)
-			var p1 := xf * Vector3(cos(a1) * rad_bottom, 0.0, sin(a1) * rad_bottom)
-			var q0 := xf * Vector3(cos(a0) * rad_top, height, sin(a0) * rad_top)
-			var q1 := xf * Vector3(cos(a1) * rad_top, height, sin(a1) * rad_top)
-			add_quad(key, p1, q1, q0, p0, c_lo, c_hi)
-			if rad_top > 0.02:
-				add_tri(key, top_c, q0, q1, c_hi)
-			if rad_bottom > 0.02:
-				add_tri(key, bot_c, p1, p0, c_lo)
-
-	## Commits all material buckets into `parent` as 1 MeshInstance3D per material preset!
-	func commit_to(parent: Node3D, prefix: String = "Arch", shadow_mode: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> int:
-		var created := 0
-		for key: String in key_order:
-			var buf := buckets[key] as _Buf
-			if buf.verts.is_empty() or buf.indices.is_empty():
-				continue
-			var arrays: Array = []
-			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = buf.verts
-			arrays[Mesh.ARRAY_NORMAL] = buf.normals
-			arrays[Mesh.ARRAY_TEX_UV] = buf.uvs
-			arrays[Mesh.ARRAY_COLOR] = buf.colors
-			arrays[Mesh.ARRAY_INDEX] = buf.indices
-			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			var mat: Material = mat_overrides.get(key, null) as Material
-			if mat == null:
-				mat = _PropMats.get_material(key)
-			mesh.surface_set_material(0, mat)
-			var mi := MeshInstance3D.new()
-			mi.name = "%s_%s" % [prefix, key]
-			mi.mesh = mesh
-			mi.cast_shadow = shadow_mode
-			parent.add_child(mi)
-			created += 1
-		return created
+var nav_boxes: Array[Dictionary] = []      # one box per building body, for build_nav_footprints()
 
 
 # ===================================================================== Preparation & Determinism
 
 ## Prepares deterministic splines, spatial buckets, height/normal grids, landmarks, and combat anchors.
-func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow") -> void:
+## `grow_craft`: start growing the site plan's voxel prefabs on worker threads now, alongside the terrain (the
+## overworld collects them); pass it when a VoxelOverworld will be built from this landscape.
+func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow", grow_craft := false) -> void:
 	seed_val = p_seed
 	biome_id = p_biome
 	landmarks.clear()
@@ -377,32 +104,22 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow") -> void
 
 	_build_splines_and_buckets()
 	_precompute_terrain_grid()
+	# Landmarks first (on the design ground), then the site plan, then the voxel ground with the plan's pads cut
+	# in one pass; every ground query answers from the voxel field from here on.
 	voxel_field = null
-	if terrain_mode == "voxel":
-		voxel_field = _VoxelFieldT.new()
-		voxel_field.build(self, seed_val)
-		min_height = minf(min_height, voxel_field.min_h)
-		max_height = maxf(max_height, voxel_field.max_h)
 	_populate_landmarks_and_anchors()
-	site_plan = null
-	if voxel_field != null:
-		site_plan = _SitePlanT.new()
-		site_plan.compute(self, seed_val, town_mode == "voxel")
-		voxel_field.add_pads(site_plan.pads())
-		# The pads moved some ground: snap the landmarks and anchors again (nothing else has filled these yet).
-		landmarks.clear()
-		combat_anchors.clear()
-		campfires.clear()
-		shrines.clear()
-		npc_spawns.clear()
-		fire_sources.clear()
-		light_specs.clear()
-		doors.clear()
-		clearance_rects.clear()
-		clearance_circles.clear()
-		building_records.clear()
-		_populate_landmarks_and_anchors()
-
+	site_plan = _SitePlanT.new()
+	site_plan.compute(self, seed_val)
+	craft_job = null
+	if grow_craft:
+		craft_job = _CraftJobT.new()
+		craft_job.start(site_plan.sites)
+	voxel_field = _VoxelFieldT.new()
+	voxel_field.build(self, seed_val, site_plan.pads())
+	min_height = minf(min_height, voxel_field.min_h)
+	max_height = maxf(max_height, voxel_field.max_h)
+	_populate_landmarks_and_anchors()
+	_register_site_records()
 
 static func _hash2(ix: int, iz: int, s: int) -> float:
 	var n: int = ix * 374761393 + iz * 668265263 + s * 1442695041
@@ -859,6 +576,10 @@ func ground_y_at(x: float, z: float) -> float:
 	var terr_y := sample_grid_height(x, z)
 	if is_finite(br_y):
 		return maxf(br_y, terr_y)
+	if site_plan != null:
+		for d: Dictionary in site_plan.decks:
+			if (d["rect"] as Rect2).has_point(Vector2(x, z)):
+				return maxf(float(d["y"]), terr_y)
 	return terr_y
 
 
@@ -929,68 +650,6 @@ func _precompute_terrain_grid() -> void:
 			var hd := height_grid[iz_m * GRID_VERTS + ix]
 			var hu := height_grid[iz_p * GRID_VERTS + ix]
 			normal_grid[row + ix] = Vector3((hl - hr) / dx_span, 1.0, (hd - hu) / dz_span).normalized()
-
-
-## Computes 6-layer `terrain_splat_organic.gdshader` vertex COLOR weights:
-##   r=cobble highroad, g=worn dirt/soil, b=river gravel/sand, a=clover/forest moss/wheat, rem=meadow grass.
-func sample_splat_color(x: float, z: float, h: float, r_edge: float, road_edge: float, road_kind: int) -> Color:
-	var w_cobble := 0.0
-	var w_dirt := 0.0
-	var w_gravel := 0.0
-	var w_clover := 0.0
-
-	# 1. Riverbed gravel, wet pebbles & sandy banks (+ quarry floor gravel).
-	if r_edge < 4.5 or (h < WATER_LEVEL + 1.15 and r_edge < 12.0):
-		w_gravel = maxf(w_gravel, 1.0 - _smoothstep(-0.8, 4.2, r_edge))
-	var q_d := Vector2(x - 12.0, z - (-148.0)).length()
-	if q_d < 20.0:
-		w_gravel = maxf(w_gravel, (1.0 - _smoothstep(10.0, 20.0, q_d)) * 0.85)
-
-	# 2. Cobbled highroads, Belorgard Village Crossroads plaza & worn dirt lanes/switchbacks.
-	var in_water := r_edge < -0.5 and z > -170.0
-	if not in_water:
-		if road_edge < 2.2:
-			var rt := 1.0 - _smoothstep(-0.6, 1.8, road_edge)
-			if road_kind == 1:
-				w_cobble = maxf(w_cobble, rt * 0.96)
-				# Subtle worn dirt shoulder verge along cobbled highroads!
-				w_dirt = maxf(w_dirt, (1.0 - _smoothstep(0.0, 2.8, absf(road_edge - 0.8))) * 0.35)
-			elif road_kind == 2:
-				w_dirt = maxf(w_dirt, rt * 0.90)
-
-		# Belorgard Crossroads circular cobbled plaza around (0, 0) & village green walking paths.
-		var vr := Vector2(x, z).length()
-		if vr < 13.5:
-			w_cobble = maxf(w_cobble, (1.0 - _smoothstep(6.0, 13.0, vr)) * 0.82)
-		# Training Yard packed-dirt sparring ring at (+34, +16).
-		var ty_d := Vector2(x - 34.0, z - 16.0).length()
-		if ty_d < 8.5:
-			w_dirt = maxf(w_dirt, (1.0 - _smoothstep(5.5, 8.5, ty_d)) * 0.88)
-
-	# 3. Forest moss (Deepwood + Northern Pine Uplands + West Woods) and golden wheat terraces (East Farmlands).
-	var moss_dw := _smoothstep(58.0, 108.0, x) * _smoothstep(74.0, 122.0, z)
-	var moss_n := _smoothstep(-85.0, -140.0, z)
-	var moss_w := _smoothstep(-115.0, -165.0, x)
-	var farm_strip := 0.0
-	if x > 74.0 and x < 176.0 and z > 10.0 and z < 84.0:
-		farm_strip = 0.72
-		w_dirt = maxf(w_dirt, 0.22 * (1.0 - _smoothstep(0.0, 3.0, absf(fposmod(x, 34.0) - 17.0))))
-	w_clover = clampf(maxf(maxf(moss_dw * 0.82, moss_n * 0.68), maxf(moss_w * 0.60, farm_strip)), 0.0, 0.92)
-
-	# Normalize so explicit sum never exceeds 1.0 (leaving sunlit meadow grass as remainder!).
-	var prio := w_cobble + w_gravel
-	if prio > 0.01:
-		var att := clampf(1.0 - prio, 0.0, 1.0)
-		w_dirt *= att
-		w_clover *= att
-	var total := w_cobble + w_dirt + w_gravel + w_clover
-	if total > 1.0:
-		var inv := 1.0 / total
-		w_cobble *= inv
-		w_dirt *= inv
-		w_gravel *= inv
-		w_clover *= inv
-	return Color(w_cobble, w_dirt, w_gravel, w_clover)
 
 
 ## Biome query callback for `OrganicFoliageScatter.populate_region(...)`.
@@ -1129,6 +788,8 @@ func _populate_landmarks_and_anchors() -> void:
 	var g := func(x: float, z: float) -> Vector3:
 		return Vector3(x, ground_y_at(x, z), z)
 
+	# The world-grammar and AI tools parse this table as text: one `"name": g.call(x, z),` per line, no trailing
+	# comments. wayside_shrine equals ValleySitePlan.SHRINE_POS.
 	landmarks = {
 		"village_center": g.call(0.0, 0.0),
 		"belorgard_crossroads": g.call(0.0, 0.0),
@@ -1146,7 +807,8 @@ func _populate_landmarks_and_anchors() -> void:
 		"waterfall_cascade": g.call(WATERFALL_CENTER.x, WATERFALL_CENTER.y),
 		"old_quarry": g.call(12.0, -148.0),
 		"farmland_barn": g.call(112.0, 18.0),
-		"wayside_shrine": g.call(88.0, -6.0),
+		# North of the east highroad, clear of the carriageway (it used to stand on the centre line).
+		"wayside_shrine": g.call(88.0, -16.0),
 		"wheat_terraces": g.call(136.0, 48.0),
 		"standing_stones": g.call(136.0, 152.0),
 		"watchtower_crag": g.call(-42.0, 172.0),
@@ -1234,92 +896,6 @@ func get_district_at(pos: Vector3) -> String:
 
 # ===================================================================== Chunked Smooth Terrain & Collision
 
-## Builds 4x4 = 16 seamless PBR terrain chunks (16 draw calls total!) bound to `terrain_splat_organic.gdshader`.
-func build_terrain_chunks(parent: Node3D) -> Dictionary:
-	var terrain_mat := _PropMats.create_terrain_material(WATER_LEVEL)
-	var chunk_count := 0
-	var tri_count := 0
-
-	for cz in CHUNK_GRID:
-		for cx in CHUNK_GRID:
-			var x0 := cx * CELLS_PER_CHUNK
-			var z0 := cz * CELLS_PER_CHUNK
-			var side := CELLS_PER_CHUNK + 1  # 65
-			var vcount := side * side
-
-			var verts := PackedVector3Array()
-			var normals := PackedVector3Array()
-			var uvs := PackedVector2Array()
-			var colors := PackedColorArray()
-			verts.resize(vcount)
-			normals.resize(vcount)
-			uvs.resize(vcount)
-			colors.resize(vcount)
-
-			for lz in side:
-				var gz := z0 + lz
-				var wz := -PLAYABLE_HALF_EXTENT + float(gz) * CELL_SIZE
-				var grow := gz * GRID_VERTS
-				var lrow := lz * side
-				for lx in side:
-					var gx := x0 + lx
-					var wx := -PLAYABLE_HALF_EXTENT + float(gx) * CELL_SIZE
-					var gidx := grow + gx
-					var lidx := lrow + lx
-					var h := height_grid[gidx]
-					verts[lidx] = Vector3(wx, h, wz)
-					normals[lidx] = normal_grid[gidx]
-					uvs[lidx] = Vector2(float(gx) / float(GRID_CELLS), float(gz) / float(GRID_CELLS))
-					colors[lidx] = sample_splat_color(
-						wx, wz, h,
-						river_dist_grid[gidx],
-						road_dist_grid[gidx],
-						int(road_kind_grid[gidx])
-					)
-
-			var indices := PackedInt32Array()
-			indices.resize(CELLS_PER_CHUNK * CELLS_PER_CHUNK * 6)
-			var k := 0
-			for lz in CELLS_PER_CHUNK:
-				var r0 := lz * side
-				var r1 := (lz + 1) * side
-				for lx in CELLS_PER_CHUNK:
-					var a := r0 + lx
-					var b := r0 + lx + 1
-					var c := r1 + lx
-					var d := r1 + lx + 1
-					# Clockwise upward-facing winding matching sample_grid_height diagonal!
-					indices[k] = a
-					indices[k + 1] = b
-					indices[k + 2] = c
-					indices[k + 3] = b
-					indices[k + 4] = d
-					indices[k + 5] = c
-					k += 6
-
-			var arrays: Array = []
-			arrays.resize(Mesh.ARRAY_MAX)
-			arrays[Mesh.ARRAY_VERTEX] = verts
-			arrays[Mesh.ARRAY_NORMAL] = normals
-			arrays[Mesh.ARRAY_TEX_UV] = uvs
-			arrays[Mesh.ARRAY_COLOR] = colors
-			arrays[Mesh.ARRAY_INDEX] = indices
-			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			mesh.surface_set_material(0, terrain_mat)
-
-			var mi := MeshInstance3D.new()
-			mi.name = "TerrainChunk_%d_%d" % [cx, cz]
-			mi.mesh = mesh
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-			parent.add_child(mi)
-			chunk_count += 1
-			tri_count += CELLS_PER_CHUNK * CELLS_PER_CHUNK * 2
-
-	return {"chunks": chunk_count, "triangles": tri_count, "material": terrain_mat}
-
-
-## Builds rock-solid continuous HeightMapShape3D physics collision covering the entire 512 m x 512 m basin.
 func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "ValleyTerrainCollision"
@@ -1327,14 +903,10 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	body.collision_mask = 0
 
 	var shape := HeightMapShape3D.new()
-	var col_cell := CELL_SIZE
-	var src := height_grid
-	var side := GRID_VERTS
-	if voxel_field != null:
-		# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall.
-		col_cell = 0.5
-		side = 1025
-		src = voxel_field.collision_heights()
+	# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall.
+	var col_cell := 0.5
+	var side := 1025
+	var src := voxel_field.collision_heights()
 	shape.map_width = side
 	shape.map_depth = side
 	# Use uniform scale (col_cell, col_cell, col_cell) with heights / col_cell so GodotPhysics & Jolt
@@ -1374,1348 +946,133 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	return body
 
 
-# ===================================================================== 2 km Ringed Mountain Horizon Vista Skirt
+# ===================================================================== Records of the built valley
 
-## Builds a sweeping 2,048 m x 2,048 m ringed mountain vista skirt in 1 batched draw call!
-## Ring 0 seats seamlessly on the exact +-256 m playable border with zero gaps.
-func build_mountain_vista_skirt(parent: Node3D, shared_terrain_mat: Material = null) -> MeshInstance3D:
-	var rings: Array[float] = [256.0, 292.0, 352.0, 444.0, 576.0, 740.0, 900.0, VISTA_HALF_EXTENT]
-	var segs_per_side := 48
-	var ring_pts := segs_per_side * 4
-
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-
-	for ri in rings.size():
-		var half := rings[ri]
-		var out_frac := float(ri) / float(rings.size() - 1)
-		for si in ring_pts:
-			var side := si / segs_per_side
-			var step := si % segs_per_side
-			var t := float(step) / float(segs_per_side)
-			var wx := 0.0
-			var wz := 0.0
-			match side:
-				0: # North edge (-Z, West -> East)
-					wx = lerpf(-half, half, t)
-					wz = -half
-				1: # East edge (+X, North -> South)
-					wx = half
-					wz = lerpf(-half, half, t)
-				2: # South edge (+Z, East -> West)
-					wx = lerpf(half, -half, t)
-					wz = half
-				_: # West edge (-X, South -> North)
-					wx = -half
-					wz = lerpf(half, -half, t)
-
-			var h := sample_vista_height(wx, wz)
-			var n: Vector3
-			if ri == 0:
-				n = sample_normal(wx, wz)
-			else:
-				const VEPS := 6.0
-				var hl := sample_vista_height(wx - VEPS, wz)
-				var hr := sample_vista_height(wx + VEPS, wz)
-				var hd := sample_vista_height(wx, wz - VEPS)
-				var hu := sample_vista_height(wx, wz + VEPS)
-				n = Vector3(hl - hr, 2.0 * VEPS, hd - hu).normalized()
-
-			# Forest moss foothills transitioning into misty rocky alpine peaks.
-			var moss_w := clampf(0.35 + out_frac * 0.55, 0.0, 0.90)
-			verts.append(Vector3(wx, h, wz))
-			normals.append(n)
-			uvs.append(Vector2((wx + VISTA_HALF_EXTENT) / (2.0 * VISTA_HALF_EXTENT), (wz + VISTA_HALF_EXTENT) / (2.0 * VISTA_HALF_EXTENT)))
-			colors.append(Color(0.0, 0.0, 0.0, moss_w))
-
-	for ri in range(rings.size() - 1):
-		var base0 := ri * ring_pts
-		var base1 := (ri + 1) * ring_pts
-		for si in ring_pts:
-			var si_next := (si + 1) % ring_pts
-			var a := base0 + si
-			var b := base0 + si_next
-			var c := base1 + si
-			var d := base1 + si_next
-			# Upward-facing winding around clockwise perimeter loop.
-			indices.append(a)
-			indices.append(c)
-			indices.append(b)
-			indices.append(b)
-			indices.append(c)
-			indices.append(d)
-
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var mat := shared_terrain_mat if shared_terrain_mat != null else _PropMats.create_terrain_material(WATER_LEVEL)
-	mesh.surface_set_material(0, mat)
-
-	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	return mi
+## Body footprints (half extents along local x and z, m), wall height (m) and district of each craft type that
+## other systems need a record of. The geometry itself is voxel craft (VoxelCraft, placed by ValleySitePlan).
+const SITE_RECORDS := {
+	"tavern": [3.1, 2.1, 9.5, "Belorgard Village"],
+	"smithy": [2.6, 1.6, 6.5, "Belorgard Village"],
+	"granary": [2.6, 1.6, 8.0, "Belorgard Village"],
+	"market_cross": [0.9, 0.9, 3.9, "Belorgard Village"],
+	"cottage": [3.0, 2.6, 7.8, "Belorgard Village"],
+	"farmstead": [3.4, 3.2, 7.5, "East Terraced Farmlands"],
+	"watchtower": [2.2, 2.2, 8.5, "Watchtower Crag & Sunken Barrow"],
+	"watermill": [2.6, 1.6, 8.5, "West River Bend & Watermill"],
+	"market_stall": [1.75, 0.35, 2.9, "Belorgard Village"],
+	"forge_yard": [0.7, 0.8, 5.5, "Belorgard Village"],
+	"standing_stones_or_fairy_ring": [4.4, 4.4, 3.2, "Deepwood Glade & Standing Stones"],
+	"barrow_arch": [4.0, 2.2, 6.5, "Watchtower Crag & Sunken Barrow"],
+	"waygate": [2.7, 0.6, 3.4, "Belorgard Village"],
+	"quarry_crane": [3.8, 3.8, 9.4, "Northern Pine Uplands & Quarry"],
+	"village_well": [0.9, 0.9, 2.9, "Belorgard Village"],
+	"market_fountain": [2.2, 2.2, 1.0, "Belorgard Village"],
+	"tree_ring": [1.3, 1.3, 3.0, "Belorgard Village"],
+	"notice_board": [1.2, 0.3, 2.7, "Belorgard Village"],
+}
+## Record names other tracks look up (AI homes, the P4 gates, the dungeon door).
+const SITE_NAMES := {
+	"tavern": "sunken_flagon_tavern", "smithy": "village_smithy", "granary": "tithe_granary",
+	"farmstead_barn": "farmstead_barn", "watchtower": "ruined_watchtower", "watermill": "undershot_watermill",
+	"standing_stones": "elder_standing_stones", "barrow_arch": "sunken_barrow_archway",
+}
+## Local position of the door (m, from the site's centre; +Z is the front).
+const SITE_DOORS := {
+	"tavern": Vector2(-0.45, 2.3), "smithy": Vector2(-1.05, 1.8), "granary": Vector2(-1.0, 1.6),
+	"cottage": Vector2(0.0, 3.2), "farmstead": Vector2(0.0, 3.8), "watermill": Vector2(-2.05, 1.6),
+	"barrow_arch": Vector2(0.0, 1.5),
+}
 
 
-# ===================================================================== Curved River & Waterfall Cascade Ribbon
-
-## Builds the continuous curved river ribbon + Northern Waterfall Cascade in 1 draw call
-## bound to `river_water_organic.gdshader` with COLOR.r bank-foam and COLOR.g rapids/waterfall churn!
-func build_river_water_mesh(parent: Node3D) -> MeshInstance3D:
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var colors := PackedColorArray()
-	var indices := PackedInt32Array()
-
-	const CROSS_SEGS := 6
-	var dist_accum := 0.0
-	var n_pts := river_spline.size()
-
-	for i in n_pts:
-		var p := river_spline[i]
-		if i > 0:
-			dist_accum += p.distance_to(river_spline[i - 1])
-		var p_prev := river_spline[maxi(0, i - 1)]
-		var p_next := river_spline[mini(n_pts - 1, i + 1)]
-		var tang := (p_next - p_prev).normalized()
-		var side := Vector2(-tang.y, tang.x)
-		var hw := river_widths[i] + 1.8  # Extend cleanly into carved banks (zero water edge gaps!)
-
-		# Compute surface elevation & whitewater churn along river + Northern Waterfall Cascade!
-		var wy := WATER_LEVEL
-		var churn := 0.0
-		var n_dir := Vector3.UP
-		if p.y < -176.0:
-			wy = 10.95
-			churn = 0.25
-		elif p.y < -162.0:
-			var drop_t := _smoothstep(-176.0, -162.5, p.y)
-			wy = lerpf(10.95, WATER_LEVEL, drop_t)
-			churn = 1.0
-			n_dir = Vector3(0.0, 0.55, 0.835).normalized()
-		elif p.y < -148.0:
-			# Foaming plunge pool below waterfall!
-			churn = (1.0 - _smoothstep(-162.0, -148.0, p.y)) * 0.88
-		elif p.distance_to(BRIDGE_CENTER) < 18.0:
-			churn = 0.20
-
-		for j in range(CROSS_SEGS + 1):
-			var u := float(j) / float(CROSS_SEGS)  # 0..1 bank-to-bank
-			var lat := (u * 2.0 - 1.0) * hw
-			var wp := p + side * lat
-			var bank_prox := clampf(pow(absf(u * 2.0 - 1.0), 1.65), 0.0, 1.0)
-			verts.append(Vector3(wp.x, wy, wp.y))
-			normals.append(n_dir)
-			uvs.append(Vector2(u, dist_accum * 0.08))
-			colors.append(Color(bank_prox, churn, 0.0, 1.0))
-
-	var stride := CROSS_SEGS + 1
-	for i in range(n_pts - 1):
-		var r0 := i * stride
-		var r1 := (i + 1) * stride
-		for j in CROSS_SEGS:
-			var a := r0 + j
-			var b := r0 + j + 1
-			var c := r1 + j
-			var d := r1 + j + 1
-			indices.append(a)
-			indices.append(c)
-			indices.append(b)
-			indices.append(b)
-			indices.append(c)
-			indices.append(d)
-
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-
-	var base_mat := _PropMats.get_material("river_water") as ShaderMaterial
-	var river_mat := base_mat.duplicate() as ShaderMaterial
-	river_mat.set_shader_parameter(&"use_vertex_churn_channel", 1.0)
-	mesh.surface_set_material(0, river_mat)
-
-	var mi := MeshInstance3D.new()
-	mi.name = "ValleyRiverWaterRibbon"
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	return mi
+## Fills doors, building_records, clearances, fire sources and the nav footprints from the site plan. Runs at the
+## end of prepare(), before anything scatters flora, so trees keep off every lot.
+func _register_site_records() -> void:
+	nav_boxes.clear()
+	for st: Dictionary in site_plan.sites:
+		var type := String(st["type"])
+		var pos: Vector2 = st["pos"]
+		var rot := int(st["rot"])
+		var id := String(st["id"])
+		var half: Vector2 = st.get("half", Vector2.ZERO)
+		if half != Vector2.ZERO:
+			_register_clearance_rect(pos.x, pos.y, half.x + 1.0, half.y + 1.0)
+		elif float(st["radius"]) > 0.0:
+			_register_clearance_circle(pos.x, pos.y, float(st["radius"]) + 0.5)
+		if SITE_DOORS.has(type):
+			var dw := pos + _SitePlanT.turn(rot, SITE_DOORS[type] as Vector2)
+			doors.append({"name": String(SITE_NAMES.get(id, id)), "district": String((SITE_RECORDS[type] as Array)[3]),
+				"pos": Vector3(dw.x, ground_y_at(dw.x, dw.y), dw.y)})
+		if not SITE_RECORDS.has(type):
+			continue
+		var rec: Array = SITE_RECORDS[type]
+		var bh := Vector2(float(rec[0]), float(rec[1]))
+		if (rot & 1) == 1:
+			bh = Vector2(bh.y, bh.x)
+		var gy := float(st["y"]) if st.has("y") else sample_grid_height(pos.x, pos.y)
+		var lo := _min_corner_y(pos.x, pos.y, bh.x, bh.y)
+		if st.has("y"):
+			lo = gy      # placed by height on pads made for it (the mill on its quay; the race under its wheel is not footing)
+		var hi := maxf(_max_corner_y(pos.x, pos.y, bh.x, bh.y), gy)
+		building_records.append({
+			"name": String(SITE_NAMES.get(id, id)), "district": String(rec[3]), "pos": Vector3(pos.x, gy, pos.y),
+			# Craft footings run 0.75 m (structures) or 0.5 m (props) below their origin.
+			"footprint_min_y": gy - (0.75 if String(st["kind"]) == "structure" else 0.5),
+			"terrain_min_y": lo, "terrain_max_y": hi, "size": Vector3(bh.x * 2.0, float(rec[2]), bh.y * 2.0),
+			# Sites placed by height (the mill on its quay) are footed by design.
+			"grounded": st.has("y") or gy - (0.75 if String(st["kind"]) == "structure" else 0.5) <= lo + 0.001,
+		})
+		if type != "standing_stones_or_fairy_ring":
+			nav_boxes.append({"pos": Vector3(pos.x, gy + float(rec[2]) * 0.5, pos.y), "size": Vector3(bh.x * 2.0, float(rec[2]), bh.y * 2.0)})
+		match type:
+			"forge_yard":
+				var hw := pos + _SitePlanT.turn(rot, Vector2(2.9, -0.95))
+				fire_sources.append(Vector3(hw.x, gy + 0.9, hw.y))
+			"watchtower":
+				var bf := Vector3(pos.x + 4.5, ground_y_at(pos.x + 4.5, pos.y - 6.0), pos.y - 6.0)
+				campfires.append(bf)
+				fire_sources.append(bf)
+			"watermill":
+				var cf := Vector3(pos.x - 3.0, ground_y_at(pos.x - 3.0, pos.y + 6.5), pos.y + 6.5)
+				campfires.append(cf)
+				fire_sources.append(cf)
+			"barrow_arch":
+				for sx: float in [-3.75, 3.75]:
+					var bw := pos + _SitePlanT.turn(rot, Vector2(sx, 6.0))
+					fire_sources.append(Vector3(bw.x, gy + 1.1, bw.y))
+	# The bridge is a record too (its deck is craft collision; ground_y_at answers for it).
+	_register_clearance_rect(BRIDGE_CENTER.x, BRIDGE_CENTER.y, BRIDGE_HALF_LEN + 3.0, BRIDGE_HALF_W + 3.0)
+	building_records.append({
+		"name": "three_arch_stone_bridge", "district": "West River Bend & Watermill",
+		"pos": Vector3(BRIDGE_CENTER.x, BRIDGE_CROWN_Y, BRIDGE_CENTER.y), "footprint_min_y": -5.0,
+		"terrain_min_y": -3.8, "terrain_max_y": BRIDGE_END_Y,
+		"size": Vector3(BRIDGE_HALF_LEN * 2.0, 8.5, BRIDGE_HALF_W * 2.0), "grounded": true,
+	})
 
 
-# ===================================================================== Handcrafted Batched Medieval Architecture
+## A body with one box per building, on no physics layer: the AI track's TownNav reads its boxes to route people
+## round the houses (the voxel craft's own collision is triangle soup, which it cannot read).
+func build_nav_footprints(col_root: Node3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "ArchitectureCollision"
+	body.collision_layer = 0
+	body.collision_mask = 0
+	for nb: Dictionary in nav_boxes:
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = nb["size"]
+		cs.shape = box
+		cs.position = nb["pos"]
+		body.add_child(cs)
+	col_root.add_child(body)
+	return body
+
 
 func _min_corner_y(cx: float, cz: float, hx: float, hz: float) -> float:
-	var m := ground_y_at(cx, cz)
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			m = minf(m, sample_grid_height(cx + sx * hx, cz + sz * hz))
-	return m
+	return voxel_field.height_range(cx, cz, hx, hz).x
 
 
 func _max_corner_y(cx: float, cz: float, hx: float, hz: float) -> float:
-	var m := ground_y_at(cx, cz)
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			m = maxf(m, sample_grid_height(cx + sx * hx, cz + sz * hz))
-	return m
-
-
-func _add_col_box(col_body: StaticBody3D, pos: Vector3, size: Vector3, yaw: float = 0.0) -> void:
-	if col_body == null:
-		return
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = size
-	cs.shape = sh
-	cs.transform = Transform3D(Basis(Vector3.UP, yaw), pos)
-	col_body.add_child(cs)
-
-
-## Adds a recessed mullioned medieval casement window with proud oak casing, projecting sill,
-## cross-mullion bars, and optional hinged wooden shutters — ZERO flat glowing yellow stickers!
-func _add_mullioned_window(
-	b: _MaterialBatcher,
-	glow_b: _MaterialBatcher,
-	xf: Transform3D,
-	local_pos: Vector3,
-	wall_yaw: float,
-	win_w: float = 0.96,
-	win_h: float = 1.08,
-	add_shutters: bool = true
-) -> void:
-	var wxf := xf * Transform3D(Basis(Vector3.UP, wall_yaw), local_pos)
-	var hw := win_w * 0.5
-	var hh := win_h * 0.5
-
-	# 1. Recessed soft-amber leaded glass pane seated snugly behind the proud timber surround.
-	glow_b.add_box_xf("window_glow", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.025)), Vector3(win_w - 0.14, win_h - 0.14, 0.05), Color(0.92, 0.74, 0.44), 1.0)
-
-	# 2. Proud dark-oak outer window surround (top lintel, projecting sill, left & right jambs).
-	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, hh + 0.06, 0.085)), Vector3(win_w + 0.28, 0.15, 0.19), Color.WHITE, 0.88)
-	b.add_box_xf("dressed_ashlar", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, -hh - 0.06, 0.105)), Vector3(win_w + 0.24, 0.13, 0.23), Color(0.95, 0.92, 0.86), 0.78)
-	for sx: float in [-1.0, 1.0]:
-		b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(sx * hw, 0.0, 0.075)), Vector3(0.13, win_h + 0.04, 0.16), Color.WHITE, 0.84)
-
-	# 3. Cross-mullion bars (vertical center mullion + horizontal transom) proud of the glass.
-	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.068)), Vector3(0.07, win_h - 0.08, 0.09), Color.WHITE, 0.90)
-	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.04, 0.068)), Vector3(win_w - 0.08, 0.07, 0.09), Color.WHITE, 0.90)
-
-	# 4. Open hinged timber side shutters with forged-iron strap hinges.
-	if add_shutters:
-		var sh_w := win_w * 0.44
-		var sh_h := win_h - 0.04
-		for sx: float in [-1.0, 1.0]:
-			var sh_xf := wxf * Transform3D(Basis(Vector3.UP, -sx * 0.16), Vector3(sx * (hw + sh_w * 0.5 + 0.07), 0.0, 0.085))
-			b.add_box_xf("oak_timber", sh_xf, Vector3(sh_w, sh_h, 0.08), Color(0.84, 0.76, 0.66), 0.76)
-			for hy: float in [-sh_h * 0.28, sh_h * 0.28]:
-				b.add_box_xf("forged_iron", sh_xf * Transform3D(Basis.IDENTITY, Vector3(-sx * sh_w * 0.15, hy, 0.045)), Vector3(sh_w * 0.62, 0.055, 0.025), Color.WHITE, 0.92)
-
-
-func _add_timber_house(
-	b: _MaterialBatcher,
-	col_body: StaticBody3D,
-	glow_b: _MaterialBatcher,
-	rec_name: String,
-	district: String,
-	cx: float,
-	cz: float,
-	w: float,
-	d: float,
-	wall_h: float,
-	roof_h: float,
-	yaw: float,
-	plaster_preset: String,
-	roof_preset: String,
-	two_storey: bool = false,
-	has_chimney: bool = true,
-	has_porch: bool = false
-) -> Dictionary:
-	var min_y := _min_corner_y(cx, cz, w * 0.55, d * 0.55)
-	var max_y := _max_corner_y(cx, cz, w * 0.55, d * 0.55)
-	var base_y := max_y + 0.18
-	var found_bottom := min_y - 2.6
-	var found_h := base_y - found_bottom
-	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, base_y, cz))
-	var is_plaster_house := plaster_preset.begins_with("plaster_")
-
-	# 1. Deep anchored stone plinth foundation (-2.6 m below lowest corner -> ZERO floating!).
-	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -found_h * 0.5, 0.0)), Vector3(w + 0.52, found_h, d + 0.52), Color(0.94, 0.93, 0.90), 0.50)
-
-	# 2. Ground storey: 1.0 m dressed-ashlar stone lower plinth band transitioning into warm plaster/timber walls!
-	var g_h := wall_h * (0.54 if two_storey else 1.0)
-	var plinth_h := minf(1.02, g_h * 0.34)
-	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, plinth_h * 0.5, 0.0)), Vector3(w + 0.18, plinth_h, d + 0.18), Color(0.97, 0.95, 0.90), 0.66)
-	var upper_g_h := maxf(0.5, g_h - plinth_h)
-	b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, plinth_h + upper_g_h * 0.5, 0.0)), Vector3(w, upper_g_h, d), Color.WHITE, 0.78)
-
-	# Authentic Half-Timber Medieval Framing: proud corner posts, intermediate studs, sill/mid/eave girts & diagonal braces!
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 - 0.02), g_h * 0.5, sz * (d * 0.5 - 0.02))), Vector3(0.32, g_h + 0.08, 0.32), Color.WHITE, 0.64)
-	# Sill plate atop dressed-stone plinth, mid-wall girt & top eave plate on ALL 4 sides
-	var girt_ys: Array[float] = [plinth_h + 0.06, g_h - 0.10]
-	if g_h >= 3.0:
-		girt_ys.append(plinth_h + upper_g_h * 0.52)
-	for gy: float in girt_ys:
-		for sz: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, gy, sz * (d * 0.5 + 0.03))), Vector3(w + 0.24, 0.22, 0.18), Color.WHITE, 0.78)
-		for sx: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.03), gy, 0.0)), Vector3(0.18, 0.22, d + 0.24), Color.WHITE, 0.78)
-	# Intermediate vertical studs & diagonal corner knee-braces along front/back & side walls
-	var x_bays := clampi(int(round(w / 2.6)), 3, 6)
-	for bi in range(1, x_bays):
-		var bx := -w * 0.5 + (float(bi) / float(x_bays)) * w
-		for sz: float in [-1.0, 1.0]:
-			# Keep center front door opening clear of studs
-			if sz > 0.0 and absf(bx) < 1.15:
-				continue
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(bx, plinth_h + upper_g_h * 0.5, sz * (d * 0.5 + 0.03))), Vector3(0.20, upper_g_h + 0.04, 0.15), Color.WHITE, 0.76)
-	var z_bays := clampi(int(round(d / 2.6)), 2, 4)
-	for zi in range(1, z_bays):
-		var bz := -d * 0.5 + (float(zi) / float(z_bays)) * d
-		for sx: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.03), plinth_h + upper_g_h * 0.5, bz)), Vector3(0.15, upper_g_h + 0.04, 0.20), Color.WHITE, 0.76)
-	# Diagonal timber knee-braces at corner bays on front, back & side walls
-	var brace_span := minf(1.25, upper_g_h * 0.55)
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.5 - 0.04), g_h - brace_span, sz * (d * 0.5 + 0.04)), Vector3(sx * (w * 0.5 - brace_span), g_h - 0.12, sz * (d * 0.5 + 0.04)), 0.15, 0.13)
-			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.5 + 0.04), g_h - brace_span, sz * (d * 0.5 - 0.04)), Vector3(sx * (w * 0.5 + 0.04), g_h - 0.12, sz * (d * 0.5 - brace_span)), 0.15, 0.13)
-
-	# Grounded recessed oak entrance door (+Z face), stone doorstep, iron hinges & roofed entry hood
-	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, d * 0.5 + 0.45)), Vector3(2.05, 0.92, 1.05), Color(0.95, 0.92, 0.87), 0.60)
-	b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.18, d * 0.5 + 0.04)), Vector3(1.32, 2.26, 0.14), Color(0.84, 0.76, 0.66), 0.72)
-	for dx_j: float in [-0.74, 0.74]:
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(dx_j, 1.20, d * 0.5 + 0.09)), Vector3(0.18, 2.36, 0.20), Color.WHITE, 0.76)
-	b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.42, d * 0.5 + 0.11)), Vector3(1.88, 0.24, 0.26), Color.WHITE, 0.86)
-	# Forged-iron door strap hinges & ring handle
-	for hy: float in [0.68, 1.68]:
-		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(-0.34, hy, d * 0.5 + 0.12)), Vector3(0.58, 0.07, 0.03), Color.WHITE, 0.92)
-	b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(0.42, 1.14, d * 0.5 + 0.13)), Vector3(0.12, 0.16, 0.06), Color.WHITE, 0.95)
-	if not has_porch and is_plaster_house:
-		# Charming pitched timber doorway hood/awning over cottage entrance!
-		b.add_box_xf(roof_preset, xf * Transform3D(Basis.from_euler(Vector3(0.32, 0.0, 0.0)), Vector3(0.0, 2.74, d * 0.5 + 0.64)), Vector3(2.25, 0.18, 1.38), Color.WHITE, 0.86)
-		for sx: float in [-0.88, 0.88]:
-			b.add_strut_xf("oak_timber", xf, Vector3(sx, 1.98, d * 0.5 + 0.08), Vector3(sx, 2.60, d * 0.5 + 1.05), 0.14, 0.14)
-
-	# Recessed Mullioned & Shuttered Windows on front, back, AND side walls!
-	var win_y := plinth_h + maxf(0.75, upper_g_h * 0.46)
-	for wx_s: float in [-1.0, 1.0]:
-		var wx_off := wx_s * (w * 0.29)
-		_add_mullioned_window(b, glow_b, xf, Vector3(wx_off, win_y, d * 0.5), 0.0, 0.96, 1.06, is_plaster_house)
-		_add_mullioned_window(b, glow_b, xf, Vector3(wx_off, win_y, -d * 0.5), PI, 0.96, 1.06, is_plaster_house)
-	if d >= 5.2 and is_plaster_house:
-		_add_mullioned_window(b, glow_b, xf, Vector3(w * 0.5, win_y, 0.0), PI * 0.5, 0.94, 1.04, true)
-		_add_mullioned_window(b, glow_b, xf, Vector3(-w * 0.5, win_y, 0.0), -PI * 0.5, 0.94, 1.04, true)
-
-	# 3. Optional jettied 2nd storey overhang (classic medieval tavern/inn silhouette!).
-	var roof_base_y := g_h
-	var roof_w := w
-	var roof_d := d
-	if two_storey:
-		var u_h := wall_h - g_h
-		var jw := w + 0.72
-		var jd := d + 0.72
-		# Jetty corbel brackets supporting the overhanging upper floor
-		for ji in range(-2, 3):
-			var jx := float(ji) * (w * 0.21)
-			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(jx, g_h - 0.12, sz * (d * 0.5 + 0.18))), Vector3(0.18, 0.22, 0.52), Color.WHITE, 0.72)
-		b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h + u_h * 0.5, 0.0)), Vector3(jw, u_h, jd), Color(1.02, 1.0, 0.98), 0.80)
-		# Upper half-timber corner posts, studs, girts & diagonal corner braces
-		for sx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.49), g_h + u_h * 0.5, sz * (jd * 0.5 + 0.02))), Vector3(0.22, u_h + 0.06, 0.18), Color.WHITE, 0.82)
-		for sz_i: float in [-1.0, 0.0, 1.0]:
-			for sx: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.5 + 0.02), g_h + u_h * 0.5, sz_i * (jd * 0.49))), Vector3(0.18, u_h + 0.06, 0.22), Color.WHITE, 0.82)
-		for uy: float in [g_h + 0.10, g_h + u_h - 0.10]:
-			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, uy, sz * (jd * 0.5 + 0.03))), Vector3(jw + 0.18, 0.22, 0.20), Color.WHITE, 0.86)
-			for sx: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.5 + 0.03), uy, 0.0)), Vector3(0.20, 0.22, jd + 0.18), Color.WHITE, 0.86)
-		for sx: float in [-1.0, 1.0]:
-			for sz: float in [-1.0, 1.0]:
-				b.add_strut_xf("dark_beam", xf, Vector3(sx * (jw * 0.48), g_h + u_h - 1.15, sz * (jd * 0.5 + 0.04)), Vector3(sx * (jw * 0.48 - 1.15), g_h + u_h - 0.12, sz * (jd * 0.5 + 0.04)), 0.15, 0.13)
-		# Upper storey recessed mullioned shuttered windows on front, back & sides
-		var u_win_y := g_h + u_h * 0.52
-		for wx_s: float in [-1.0, 0.0, 1.0]:
-			_add_mullioned_window(b, glow_b, xf, Vector3(wx_s * jw * 0.28, u_win_y, jd * 0.5), 0.0, 0.92, 1.02, true)
-			_add_mullioned_window(b, glow_b, xf, Vector3(wx_s * jw * 0.28, u_win_y, -jd * 0.5), PI, 0.92, 1.02, true)
-		_add_mullioned_window(b, glow_b, xf, Vector3(jw * 0.5, u_win_y, 0.0), PI * 0.5, 0.92, 1.02, true)
-		_add_mullioned_window(b, glow_b, xf, Vector3(-jw * 0.5, u_win_y, 0.0), -PI * 0.5, 0.92, 1.02, true)
-		roof_base_y = wall_h
-		roof_w = jw
-		roof_d = jd
-
-	# 4. Deep overhanging gable roof (+0.72 m eaves!) with exposed bargeboards, rafter tails & gable trusses.
-	b.add_gable_roof(roof_preset, plaster_preset, Vector3(cx, base_y + roof_base_y, cz), roof_w, roof_d, roof_h, 0.72, yaw)
-
-	# 5. Stepped stone hearth chimney stack with weathered shoulder collar & iron rain hood.
-	if has_chimney:
-		var ch_h := roof_base_y + roof_h + 1.65
-		var ch_x := w * 0.34
-		var ch_z := -d * 0.30
-		var low_h := minf(3.2, ch_h * 0.48)
-		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h * 0.5 - 0.8, ch_z)), Vector3(1.48, low_h + 1.6, 1.42), Color(0.92, 0.90, 0.86), 0.66)
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h + 0.08, ch_z)), Vector3(1.56, 0.22, 1.50), Color.WHITE, 0.82)
-		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h + (ch_h - low_h) * 0.5, ch_z)), Vector3(1.10, ch_h - low_h, 1.10), Color(0.90, 0.88, 0.86), 0.76)
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.08, ch_z)), Vector3(1.36, 0.24, 1.36), Color.WHITE, 0.92)
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.30, ch_z)), Vector3(1.20, 0.20, 1.20), Color(0.95, 0.93, 0.90), 0.95)
-		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.58, ch_z)), Vector3(0.96, 0.08, 0.96), Color.WHITE, 0.95)
-
-	# 6. Grounded medieval life details beside plaster dwellings: firewood stack & water barrel!
-	if is_plaster_house:
-		# Stacked split firewood neatly tucked under the -X side eave on a stone curb
-		var fw_x := -w * 0.5 - 0.42
-		var fw_z := d * 0.18
-		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(fw_x, -0.35, fw_z)), Vector3(0.84, 0.90, 2.05), Color(0.92, 0.90, 0.86), 0.58)
-		for row_i in 3:
-			for log_i in 4:
-				var ly_w := 0.22 + float(row_i) * 0.20
-				var lz_w := fw_z - 0.64 + float(log_i) * 0.42 + (0.08 if row_i % 2 == 1 else 0.0)
-				b.add_box_xf("oak_timber" if (row_i + log_i) % 2 == 0 else "dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(fw_x, ly_w, lz_w)), Vector3(0.68, 0.17, 0.22), Color(0.86, 0.78, 0.68), 0.74)
-		# Oak rainwater cask with forged-iron hoops beside the front doorway
-		var cask_p := Vector3(1.42, -0.15, d * 0.5 + 0.55)
-		b.add_cylinder("oak_timber", xf * cask_p, 0.34, 0.31, 0.96, 8, 0.0, 0.0, 0.0, Color(0.88, 0.80, 0.70))
-		b.add_cylinder("forged_iron", xf * (cask_p + Vector3(0.0, 0.20, 0.0)), 0.355, 0.355, 0.06, 8)
-		b.add_cylinder("forged_iron", xf * (cask_p + Vector3(0.0, 0.72, 0.0)), 0.34, 0.34, 0.06, 8)
-
-	# 7. Optional covered timber porch with stone steps, hanging iron bracket & brass sign.
-	if has_porch:
-		var pd := 2.4
-		var pz := d * 0.5 + pd * 0.5
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.55, pz)), Vector3(w * 0.58, 1.10, pd + 0.3), Color.WHITE, 0.60)
-		for sx: float in [-1.0, 1.0]:
-			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.25), 1.45, d * 0.5 + pd - 0.2)), Vector3(0.24, 2.9, 0.24), Color.WHITE, 0.72)
-			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.25), 2.15, d * 0.5 + pd - 0.2), Vector3(sx * (w * 0.25 - 0.65), 2.75, d * 0.5 + pd - 0.2), 0.14, 0.14)
-		b.add_box_xf(roof_preset, xf * Transform3D(Basis.from_euler(Vector3(0.24, 0.0, 0.0)), Vector3(0.0, 2.88, pz + 0.1)), Vector3(w * 0.64, 0.22, pd + 0.8), Color.WHITE, 0.88)
-		# Hanging tavern sign arm & brass sign plaque
-		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(w * 0.25 + 0.55, 2.55, d * 0.5 + pd - 0.2)), Vector3(1.1, 0.08, 0.08), Color.WHITE, 1.0)
-		b.add_box_xf("polished_brass", xf * Transform3D(Basis.IDENTITY, Vector3(w * 0.25 + 0.72, 2.12, d * 0.5 + pd - 0.2)), Vector3(0.74, 0.58, 0.08), Color.WHITE, 1.0)
-		light_specs.append({
-			"pos": xf * Vector3(0.0, 2.55, d * 0.5 + pd - 0.3),
-			"color": Color(1.0, 0.78, 0.42),
-			"energy": 2.4,
-			"range": 9.5,
-			"shadow": true,
-		})
-
-	# Register solid collision & clearance footprint.
-	_add_col_box(col_body, Vector3(cx, base_y + wall_h * 0.5, cz), Vector3(w + 0.2, wall_h + 1.0, d + 0.2), yaw)
-	var span := maxf(w, d) * 0.5 + 3.2
-	_register_clearance_rect(cx, cz, span, span)
-
-	var door_w := xf * Vector3(0.0, 0.0, d * 0.5 + (2.6 if has_porch else 0.8))
-	doors.append({"name": rec_name, "district": district, "pos": door_w})
-
-	var rec := {
-		"name": rec_name,
-		"district": district,
-		"pos": Vector3(cx, base_y, cz),
-		"footprint_min_y": found_bottom,
-		"terrain_min_y": min_y,
-		"terrain_max_y": max_y,
-		"size": Vector3(w, wall_h + roof_h, d),
-		"grounded": found_bottom <= min_y - 1.0,
-	}
-	building_records.append(rec)
-	return rec
-
-
-## Builds ALL handcrafted static medieval structures across all 6 valley districts in <= 16 draw calls,
-## plus returns the animated `mill_wheel` Node3D, `DynamicGranaryRoot`, and `WheatFields` MultiMesh!
-func build_all_architecture(
-	arch_root: Node3D,
-	col_root: Node3D,
-	build_visuals: bool = true,
-	granary_state: Dictionary = {}
-) -> Dictionary:
-	var b := _MaterialBatcher.new()
-	var glow_b := _MaterialBatcher.new()
-	# Soft warm leaded-glass window material (PBR-lit amber glass with gentle interior hearthlight,
-	# NOT a flat unshaded neon-yellow sticker!)
-	var window_mat := StandardMaterial3D.new()
-	window_mat.vertex_color_use_as_albedo = true
-	window_mat.albedo_color = Color(0.28, 0.22, 0.15)
-	window_mat.roughness = 0.20
-	window_mat.metallic = 0.08
-	window_mat.emission_enabled = true
-	window_mat.emission = Color(0.92, 0.64, 0.28)
-	window_mat.emission_energy_multiplier = 0.62
-	var ember_mat := StandardMaterial3D.new()
-	ember_mat.vertex_color_use_as_albedo = true
-	ember_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ember_mat.emission_enabled = true
-	ember_mat.emission = Color(1.0, 0.64, 0.22)
-	ember_mat.emission_energy_multiplier = 2.2
-	glow_b.mat_overrides["window_glow"] = window_mat
-	glow_b.mat_overrides["ember_glow"] = ember_mat
-
-	var col_body: StaticBody3D = null
-	if col_root != null:
-		col_body = StaticBody3D.new()
-		col_body.name = "ArchitectureCollision"
-		col_body.collision_layer = 1
-		col_body.collision_mask = 0
-		col_root.add_child(col_body)
-
-	# world.town_mode == "voxel": VoxelOverworld builds these as voxel craft (ValleySitePlan). The calls still run
-	# for their records (doors, building_records, clearances, fire sources); their boxes, collision and lights
-	# go nowhere. `vb` / `vglow` / `vcol` are the real batchers in "pbr" mode.
-	var voxel_town := town_mode == "voxel" and voxel_field != null
-	var vb := b
-	var vglow := glow_b
-	var vcol := col_body
-	if voxel_town:
-		vb = _MaterialBatcher.new()
-		vglow = _MaterialBatcher.new()
-		vcol = null
-	var lights_before := light_specs.size()
-
-	# ------------------------------------------------------------------
-	# DISTRICT 1: Belorgard Village Core (spaced naturally across ~90 m!)
-	# ------------------------------------------------------------------
-	# 1A. The Sunken Flagon Tavern & Inn (-28, -24) facing SE toward Crossroads
-	_add_timber_house(vb, vcol, vglow, "sunken_flagon_tavern", "Belorgard Village", -28.0, -24.0, 12.6, 8.8, 6.2, 3.8, 0.68, "plaster_cream", "roof_slate", true, true, true)
-
-	# 1B. Village Smithy & Forge (+22, +16) — open heavy-timber forge awning + glowing hearth + anvil!
-	_build_smithy(vb, vcol, vglow, 22.0, 16.0, -2.35)
-
-	# 1C. Village Training Yard (+34, +16) — Phase 6B sparring ring & pells!
-	_build_training_yard(vb, vcol, 34.0, 16.0)
-
-	# 1D. Market Cross Monument (-2.5, -13.5) + 3 spaced Canopy Market Stalls + Stone Village Well (-8.5, +6.5)
-	_build_market_cross_and_stalls(vb, vcol, vglow)
-	_build_village_well(vb, vcol, -8.5, 6.5)
-
-	# 1E. 4 Timber-and-Plaster Cottages spaced comfortably around the village perimeter!
-	_add_timber_house(vb, vcol, vglow, "cottage_nw", "Belorgard Village", -36.0, 8.0, 8.6, 6.4, 3.4, 2.7, 1.32, "plaster_ochre", "roof_thatch", false, true, false)
-	_add_timber_house(vb, vcol, vglow, "cottage_n", "Belorgard Village", -6.0, -36.0, 9.2, 6.6, 3.5, 2.9, 0.12, "plaster_cream", "roof_slate", false, true, false)
-	_add_timber_house(vb, vcol, vglow, "cottage_ne", "Belorgard Village", 38.0, -10.0, 8.4, 6.2, 3.4, 2.7, -1.78, "plaster_ochre", "roof_thatch", false, true, false)
-	_add_timber_house(vb, vcol, vglow, "cottage_s", "Belorgard Village", -20.0, 32.0, 8.8, 6.4, 3.4, 2.8, 2.72, "plaster_cream", "roof_thatch", false, true, false)
-
-	if voxel_town:
-		light_specs.resize(lights_before)
-
-	# 1F. Barrow Trailhead Stone Waygate (+14.0, +22.0) marking south trail to Sunken Barrow
-	_build_trailhead_waygate(b, glow_b, 14.0, 22.0)
-
-	# ------------------------------------------------------------------
-	# DISTRICT 2: West River Bend, 3-Arch Stone Bridge & Undershot Watermill
-	# ------------------------------------------------------------------
-	_build_stone_arch_bridge(b, col_body, glow_b)
-	var mill_wheel := _build_watermill_and_jetty(b, col_body, glow_b, arch_root, build_visuals)
-
-	# ------------------------------------------------------------------
-	# DISTRICT 3: Northern Pine Uplands — Old Quarry Terrace (+12, -148)
-	# ------------------------------------------------------------------
-	_build_quarry_terrace(b, col_body, glow_b, 12.0, -148.0)
-
-	# ------------------------------------------------------------------
-	# DISTRICT 4: East Terraced Farmlands — Barn, Stone Walls, Haystacks & Wayside Shrine
-	# ------------------------------------------------------------------
-	lights_before = light_specs.size()
-	_build_farmlands_district(vb, vcol, vglow)
-
-	# ------------------------------------------------------------------
-	# DISTRICT 5: Deepwood Glade — 7 Elder Standing Stones & Altar (+136, +152)
-	# ------------------------------------------------------------------
-	_build_standing_stones(vb, vcol, vglow, 136.0, 152.0)
-
-	# ------------------------------------------------------------------
-	# DISTRICT 6: Watchtower Crag — Ruined Watchtower (-42, +172) & Sunken Barrow Arch (-14, +136)
-	# ------------------------------------------------------------------
-	_build_watchtower_outpost(vb, vcol, vglow, -42.0, 172.0)
-	if voxel_town:
-		light_specs.resize(lights_before)
-	_build_sunken_barrow_archway(b, col_body, glow_b, -14.0, 136.0)
-
-	# Register Dynamic Tithe Granary footprint clearance (+28, -26)
-	_register_clearance_rect(28.0, -26.0, 9.0, 9.0)
-
-	var arch_draw_calls := 0
-	var granary_root: Node3D = null
-	var wheat_mmi: MultiMeshInstance3D = null
-	if build_visuals and arch_root != null:
-		arch_draw_calls += b.commit_to(arch_root, "ValleyArch", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-		arch_draw_calls += glow_b.commit_to(arch_root, "ValleyEmissive", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		if not voxel_town:
-			granary_root = Node3D.new()
-			granary_root.name = "DynamicTitheGranary"
-			arch_root.add_child(granary_root)
-			arch_draw_calls += rebuild_dynamic_granary(granary_root, col_body, granary_state)
-			wheat_mmi = build_wheat_fields_multimesh(arch_root)
-			if wheat_mmi != null:
-				arch_draw_calls += 1
-	if voxel_town or not (build_visuals and arch_root != null):
-		# Still register Granary collision & building record in headless mode!
-		var gy := _min_corner_y(28.0, -26.0, 5.5, 4.2)
-		var gtop := _max_corner_y(28.0, -26.0, 5.5, 4.2) + 0.25
-		_add_col_box(vcol, Vector3(28.0, gtop + 2.2, -26.0), Vector3(10.6, 5.0, 7.8), -0.65)
-		building_records.append({
-			"name": "tithe_granary",
-			"district": "Belorgard Village",
-			"pos": Vector3(28.0, gtop, -26.0),
-			"footprint_min_y": gy - 2.6,
-			"terrain_min_y": gy,
-			"terrain_max_y": gtop,
-			"size": Vector3(10.6, 7.6, 7.8),
-			"grounded": true,
-		})
-
-	return {
-		"draw_calls": arch_draw_calls,
-		"mill_wheel": mill_wheel,
-		"granary_root": granary_root,
-		"wheat_mmi": wheat_mmi,
-		"buildings": building_records.size(),
-	}
-
-
-func _build_smithy(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher, cx: float, cz: float, yaw: float) -> void:
-	var min_y := _min_corner_y(cx, cz, 5.2, 4.0)
-	var base_y := _max_corner_y(cx, cz, 5.2, 4.0) + 0.16
-	var found_bot := min_y - 2.6
-	var fh := base_y - found_bot
-	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, base_y, cz))
-
-	# Stone forge apron anchored -2.6 m deep.
-	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -fh * 0.5, 0.0)), Vector3(10.2, fh, 7.4), Color.WHITE, 0.54)
-	# Back stone furnace wall & tall stepped dressed-ashlar chimney!
-	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 1.9, -2.4)), Vector3(4.2, 3.8, 1.9), Color.WHITE, 0.65)
-	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 4.6, -2.5)), Vector3(2.2, 3.4, 1.7), Color.WHITE, 0.78)
-	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 6.42, -2.5)), Vector3(2.55, 0.26, 2.02), Color.WHITE, 0.90)
-	# Glowing forge hearth bed + ember light
-	glow_b.add_box_xf("ember_glow", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 1.15, -1.45)), Vector3(1.5, 0.45, 0.85), Color(1.0, 0.44, 0.12), 1.0)
-	var hearth_w := xf * Vector3(-2.6, 1.55, -1.1)
-	fire_sources.append(hearth_w)
-	light_specs.append({"pos": hearth_w, "color": Color(1.0, 0.52, 0.18), "energy": 2.8, "range": 9.0, "shadow": true})
-
-	# Heavy oak timber shed posts with diagonal knee-braces & pitched slate forge canopy
-	for sx: float in [-4.5, 0.0, 4.5]:
-		for sz: float in [-3.1, 3.1]:
-			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(sx, 1.9, sz)), Vector3(0.32, 3.8, 0.32), Color.WHITE, 0.68)
-			if absf(sx) > 1.0:
-				b.add_strut_xf("dark_beam", xf, Vector3(sx, 2.75, sz), Vector3(sx - signf(sx) * 0.95, 3.55, sz), 0.16, 0.16)
-	b.add_gable_roof("roof_slate", "oak_timber", Vector3(cx, base_y + 3.6, cz), 7.6, 10.2, 2.5, 0.68, yaw + PI * 0.5)
-
-	# Forged-iron anvil on cylindrical oak stump + stone quenching trough + weapon rack
-	b.add_cylinder("oak_timber", xf * Vector3(1.2, 0.0, 0.6), 0.42, 0.38, 0.72, 8)
-	b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(1.2, 0.96, 0.6)), Vector3(0.95, 0.46, 0.42), Color.WHITE, 0.85)
-	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(3.1, 0.45, -1.2)), Vector3(1.7, 0.90, 0.85), Color.WHITE, 0.70)
-	b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(3.6, 1.1, 1.8)), Vector3(1.8, 1.8, 0.28), Color.WHITE, 0.78)
-
-	_add_col_box(col_body, xf * Vector3(-2.6, 2.2, -2.4), Vector3(4.3, 4.4, 2.0), yaw)
-	_register_clearance_rect(cx, cz, 7.6, 7.0)
-	building_records.append({
-		"name": "village_smithy",
-		"district": "Belorgard Village",
-		"pos": Vector3(cx, base_y, cz),
-		"footprint_min_y": found_bot,
-		"terrain_min_y": min_y,
-		"terrain_max_y": base_y,
-		"size": Vector3(10.2, 6.2, 7.4),
-		"grounded": found_bot <= min_y - 1.0,
-	})
-
-
-func _build_training_yard(b: _MaterialBatcher, col_body: StaticBody3D, cx: float, cz: float) -> void:
-	var half := 6.8
-	# Perimeter split-rail fence leaving wide west entrance facing Smithy.
-	var posts: Array[Vector2] = [
-		Vector2(cx - half, cz - half), Vector2(cx, cz - half), Vector2(cx + half, cz - half),
-		Vector2(cx + half, cz), Vector2(cx + half, cz + half), Vector2(cx, cz + half),
-		Vector2(cx - half, cz + half),
-	]
-	for i in posts.size():
-		var p := posts[i]
-		var py := ground_y_at(p.x, p.y)
-		b.add_box("oak_timber", Vector3(p.x, py + 0.55, p.y), Vector3(0.24, 1.9, 0.24), 0.0, Color.WHITE, 0.62)
-		if i < posts.size() - 1:
-			var q := posts[i + 1]
-			var mid := (p + q) * 0.5
-			var my := ground_y_at(mid.x, mid.y)
-			var seg_len := p.distance_to(q)
-			var ang := atan2(q.x - p.x, q.y - p.y)
-			b.add_box("oak_timber", Vector3(mid.x, my + 0.95, mid.y), Vector3(0.12, 0.14, seg_len), ang)
-			b.add_box("oak_timber", Vector3(mid.x, my + 0.50, mid.y), Vector3(0.12, 0.14, seg_len), ang)
-
-	# Twin tilting pell posts + crimson guild banner pennant
-	for px_off: Array in [[cx + 3.2, cz - 2.4], [cx + 3.2, cz + 2.4]]:
-		var py := ground_y_at(float(px_off[0]), float(px_off[1]))
-		b.add_cylinder("oak_timber", Vector3(float(px_off[0]), py - 0.5, float(px_off[1])), 0.22, 0.20, 2.35, 8)
-		b.add_box("oak_timber", Vector3(float(px_off[0]), py + 1.32, float(px_off[1])), Vector3(1.15, 0.18, 0.18))
-		b.add_cylinder("forged_iron", Vector3(float(px_off[0]), py + 1.82, float(px_off[1])), 0.24, 0.16, 0.34, 8)
-	var by := ground_y_at(cx + half, cz - half)
-	b.add_cylinder("dark_beam", Vector3(cx + half, by - 0.4, cz - half), 0.10, 0.07, 4.6, 6)
-	b.add_box("banner_crimson", Vector3(cx + half - 0.55, by + 3.4, cz - half), Vector3(1.0, 1.4, 0.08))
-	_add_col_box(col_body, Vector3(cx + half, by + 0.6, cz), Vector3(0.4, 1.4, half * 2.0), 0.0)
-	_register_clearance_circle(cx, cz, 10.0)
-
-
-func _build_market_cross_and_stalls(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher) -> void:
-	# Stepped Dressed-Ashlar Market Cross Monument at (-6.0, -22.0) overlooking the open Market Green
-	var mx := -6.0
-	var mz := -22.0
-	var my := ground_y_at(mx, mz)
-	b.add_cylinder("dressed_ashlar", Vector3(mx, my - 1.2, mz), 2.45, 2.35, 1.50, 8)
-	b.add_cylinder("dressed_ashlar", Vector3(mx, my + 0.30, mz), 1.80, 1.72, 0.36, 8)
-	b.add_cylinder("dressed_ashlar", Vector3(mx, my + 0.66, mz), 1.15, 1.05, 0.42, 8)
-	b.add_cylinder("dressed_ashlar", Vector3(mx, my + 1.08, mz), 0.34, 0.24, 3.80, 8)
-	b.add_box("dressed_ashlar", Vector3(mx, my + 4.45, mz), Vector3(1.45, 0.34, 0.34))
-	b.add_box("polished_brass", Vector3(mx, my + 5.10, mz), Vector3(0.42, 0.52, 0.42))
-	glow_b.add_box("window_glow", Vector3(mx, my + 5.10, mz), Vector3(0.30, 0.34, 0.30), 0.0, Color(1.0, 0.86, 0.50), 1.0)
-	light_specs.append({"pos": Vector3(mx, my + 5.15, mz), "color": Color(1.0, 0.84, 0.52), "energy": 2.2, "range": 11.0, "shadow": false})
-	_add_col_box(col_body, Vector3(mx, my + 1.5, mz), Vector3(2.8, 3.2, 2.8))
-	_register_clearance_circle(mx, mz, 3.6)
-
-	# 3 spaced Timber Canopy Market Stalls (well clear of inner walkways, waystones & stations!)
-	var stalls: Array[Dictionary] = [
-		{"x": -15.5, "z": -6.0, "yaw": 0.65, "cloth": "banner_crimson"},
-		{"x": 18.5, "z": -9.0, "yaw": -0.65, "cloth": "banner_royal_blue"},
-		{"x": 18.5, "z": 2.5, "yaw": -1.45, "cloth": "banner_forest_green"},
-	]
-	for st: Dictionary in stalls:
-		var sx := float(st["x"])
-		var sz := float(st["z"])
-		var syaw := float(st["yaw"])
-		var smin := _min_corner_y(sx, sz, 2.0, 1.3)
-		var sy := _max_corner_y(sx, sz, 2.0, 1.3) + 0.08
-		var xf := Transform3D(Basis(Vector3.UP, syaw), Vector3(sx, sy, sz))
-		# Stone floor slab anchored -2.0 m deep + oak counter + corner posts + pitched cloth canopy
-		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -1.0, 0.0)), Vector3(3.8, 2.0, 2.4), Color.WHITE, 0.60)
-		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.52, 0.45)), Vector3(3.4, 1.04, 0.88), Color.WHITE, 0.72)
-		for px_s: float in [-1.6, 1.6]:
-			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(px_s, 1.25, 0.85)), Vector3(0.16, 2.5, 0.16))
-			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(px_s, 1.45, -0.85)), Vector3(0.16, 2.9, 0.16))
-		b.add_box_xf(String(st["cloth"]), xf * Transform3D(Basis.from_euler(Vector3(0.22, 0.0, 0.0)), Vector3(0.0, 2.74, 0.0)), Vector3(3.75, 0.14, 2.35))
-		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(-1.05, 1.22, 0.42)), Vector3(0.58, 0.40, 0.48))
-		b.add_cylinder("oak_timber", xf * Vector3(1.1, 0.0, -0.2), 0.32, 0.30, 0.82, 8)
-		_add_col_box(col_body, Vector3(sx, sy + 1.0, sz), Vector3(3.6, 2.2, 2.2), syaw)
-		_register_clearance_rect(sx, sz, 3.2, 2.6)
-		building_records.append({
-			"name": "market_stall_" + String(st["cloth"]),
-			"district": "Belorgard Village",
-			"pos": Vector3(sx, sy, sz),
-			"footprint_min_y": sy - 2.0,
-			"terrain_min_y": smin,
-			"terrain_max_y": sy,
-			"size": Vector3(3.8, 2.9, 2.4),
-			"grounded": true,
-		})
-
-
-func _build_village_well(b: _MaterialBatcher, col_body: StaticBody3D, cx: float, cz: float) -> void:
-	var wy := ground_y_at(cx, cz)
-	b.add_cylinder("cobble_stone", Vector3(cx, wy - 1.4, cz), 1.35, 1.28, 2.30, 8)
-	b.add_cylinder("dressed_ashlar", Vector3(cx, wy + 0.90, cz), 1.42, 1.38, 0.18, 8)
-	b.add_box("oak_timber", Vector3(cx - 1.10, wy + 1.75, cz), Vector3(0.18, 1.85, 0.18))
-	b.add_box("oak_timber", Vector3(cx + 1.10, wy + 1.75, cz), Vector3(0.18, 1.85, 0.18))
-	b.add_gable_roof("roof_slate", "oak_timber", Vector3(cx, wy + 2.55, cz), 2.5, 2.3, 1.05, 0.25, PI * 0.5)
-	_add_col_box(col_body, Vector3(cx, wy + 0.7, cz), Vector3(2.4, 1.6, 2.4))
-	_register_clearance_circle(cx, cz, 2.8)
-
-
-func _build_trailhead_waygate(b: _MaterialBatcher, glow_b: _MaterialBatcher, cx: float, cz: float) -> void:
-	var wy := ground_y_at(cx, cz)
-	for sx: float in [-1.6, 1.6]:
-		b.add_box("weathered_ruin_stone", Vector3(cx + sx, wy + 0.4, cz), Vector3(0.95, 3.6, 0.95), 0.0, Color.WHITE, 0.60)
-		b.add_box("forged_iron", Vector3(cx + sx, wy + 2.35, cz), Vector3(0.62, 0.26, 0.62))
-		glow_b.add_box("ember_glow", Vector3(cx + sx, wy + 2.52, cz), Vector3(0.42, 0.22, 0.42), 0.0, Color(1.0, 0.54, 0.16), 1.0)
-	b.add_box("dressed_ashlar", Vector3(cx, wy + 2.9, cz), Vector3(4.4, 0.58, 1.05))
-	_register_clearance_circle(cx, cz, 3.0)
-
-
-## Builds the walkable 3-Arch Dressed-Stone Bridge at (-66, +6) cleanly spanning the river!
-func _build_stone_arch_bridge(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher) -> void:
-	var bx := BRIDGE_CENTER.x
-	var bz := BRIDGE_CENTER.y
-	var segs := 14
-	var total_len := BRIDGE_HALF_LEN * 2.0
-	var seg_len := total_len / float(segs)
-	var deck_w := BRIDGE_HALF_W * 2.0
-
-	# 1. Cambered cobbled bridge road deck + solid dressed-stone parapets + walkable collision!
-	for i in segs:
-		var u0 := -1.0 + (float(i) / float(segs)) * 2.0
-		var u1 := -1.0 + (float(i + 1) / float(segs)) * 2.0
-		var um := (u0 + u1) * 0.5
-		var x0 := bx + u0 * BRIDGE_HALF_LEN
-		var x1 := bx + u1 * BRIDGE_HALF_LEN
-		var xm := bx + um * BRIDGE_HALF_LEN
-		var y0 := sample_bridge_deck_y(x0, bz)
-		var y1 := sample_bridge_deck_y(x1, bz)
-		var ym := (y0 + y1) * 0.5
-		var pitch := atan2(y1 - y0, x1 - x0)
-		var slope_len := sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) + 0.08
-		var seg_xf := Transform3D(Basis(Vector3.BACK, pitch), Vector3(xm, ym, bz))
-
-		# Deck roadbed (top surface sits right at ym!)
-		b.add_box_xf("cobble_stone", seg_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, 0.0)), Vector3(slope_len, 0.70, deck_w), Color.WHITE, 0.76)
-		# Low dressed-stone parapets with ashlar coping caps on north & south edges
-		for sz: float in [-1.0, 1.0]:
-			var pz := sz * (BRIDGE_HALF_W - 0.26)
-			b.add_box_xf("dressed_ashlar", seg_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.48, pz)), Vector3(slope_len, 0.96, 0.48), Color.WHITE, 0.78)
-			b.add_box_xf("dressed_ashlar", seg_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.00, pz)), Vector3(slope_len + 0.04, 0.14, 0.58), Color(1.04, 1.03, 1.0), 0.95)
-
-		# Walkable bridge deck BoxShape3D + side parapet colliders
-		if col_body != null:
-			var dcs := CollisionShape3D.new()
-			var dsh := BoxShape3D.new()
-			dsh.size = Vector3(slope_len, 0.70, deck_w)
-			dcs.shape = dsh
-			dcs.transform = seg_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, 0.0))
-			col_body.add_child(dcs)
-			for sz: float in [-1.0, 1.0]:
-				var pcs := CollisionShape3D.new()
-				var psh := BoxShape3D.new()
-				psh.size = Vector3(slope_len, 1.05, 0.52)
-				pcs.shape = psh
-				pcs.transform = seg_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.50, sz * (BRIDGE_HALF_W - 0.26)))
-				col_body.add_child(pcs)
-
-	# 2. Four deep cutwater masonry piers plunging all the way down to y = -6.2 m (deep into riverbed!)
-	var pier_xs: Array[float] = [bx - 12.8, bx - 4.4, bx + 4.4, bx + 12.8]
-	for px in pier_xs:
-		var top_y := sample_bridge_deck_y(px, bz) - 0.2
-		var bot_y := -6.2
-		var ph := top_y - bot_y
-		b.add_box("cobble_stone", Vector3(px, (top_y + bot_y) * 0.5, bz), Vector3(1.85, ph, deck_w + 0.65), 0.0, Color(0.90, 0.90, 0.88), 0.52)
-		# Pointed upstream/downstream cutwater nosebuttresses
-		b.add_box("dressed_ashlar", Vector3(px, (top_y + bot_y) * 0.5, bz), Vector3(1.45, ph - 0.4, deck_w + 1.55), PI * 0.25, Color.WHITE, 0.60)
-
-	# 3. Three graceful segmented masonry arch vaults spanning between the 4 piers!
-	for ai in 3:
-		var x_l := pier_xs[ai] + 0.7
-		var x_r := pier_xs[ai + 1] - 0.7
-		var arch_cx := (x_l + x_r) * 0.5
-		var span_r := (x_r - x_l) * 0.5
-		var spring_y := -0.45
-		var arch_segs := 8
-		for s in arch_segs:
-			var a0 := (float(s) / float(arch_segs)) * PI
-			var a1 := (float(s + 1) / float(arch_segs)) * PI
-			var am := (a0 + a1) * 0.5
-			var ax := arch_cx - cos(am) * span_r
-			var ay := spring_y + sin(am) * (span_r * 0.58)
-			var tangent_ang := atan2(cos(am) * 0.58, sin(am))
-			var v_len := (PI * span_r / float(arch_segs)) * 0.92
-			var vxf := Transform3D(Basis(Vector3.BACK, tangent_ang), Vector3(ax, ay, bz))
-			b.add_box_xf("dressed_ashlar", vxf, Vector3(v_len, 0.55, deck_w + 0.16), Color(0.95, 0.93, 0.90), 0.76)
-
-	# 4. Bridge approach lantern posts on east & west abutments.
-	for sx: float in [-1.0, 1.0]:
-		var lx := bx + sx * (BRIDGE_HALF_LEN - 0.6)
-		var ly := sample_bridge_deck_y(lx, bz)
-		for sz: float in [-1.0, 1.0]:
-			var lz := bz + sz * (BRIDGE_HALF_W - 0.26)
-			b.add_box("dressed_ashlar", Vector3(lx, ly + 1.35, lz), Vector3(0.68, 0.90, 0.68))
-			b.add_box("forged_iron", Vector3(lx, ly + 2.02, lz), Vector3(0.36, 0.44, 0.36))
-			glow_b.add_box("window_glow", Vector3(lx, ly + 2.02, lz), Vector3(0.24, 0.28, 0.24), 0.0, Color(1.0, 0.82, 0.44), 1.0)
-		light_specs.append({"pos": Vector3(lx, ly + 2.25, bz), "color": Color(1.0, 0.80, 0.44), "energy": 2.1, "range": 10.0, "shadow": false})
-
-	_register_clearance_rect(bx, bz, BRIDGE_HALF_LEN + 3.0, BRIDGE_HALF_W + 3.0)
-	building_records.append({
-		"name": "three_arch_stone_bridge",
-		"district": "West River Bend & Watermill",
-		"pos": Vector3(bx, BRIDGE_CROWN_Y, bz),
-		"footprint_min_y": -6.2,
-		"terrain_min_y": -3.8,
-		"terrain_max_y": BRIDGE_END_Y,
-		"size": Vector3(total_len, 8.5, deck_w),
-		"grounded": true,
-	})
-
-
-## Builds the Undershot Watermill on the west bank (-98, +26), rotating paddlewheel `mill_wheel`,
-## plus east-bank Wooden Fishing Jetty (-66, +29), moored rowboat, and riverside campfire!
-func _build_watermill_and_jetty(
-	b: _MaterialBatcher,
-	col_body: StaticBody3D,
-	glow_b: _MaterialBatcher,
-	arch_root: Node3D,
-	build_visuals: bool
-) -> Node3D:
-	var mx := -102.0
-	var mz := 26.0
-	var min_y := _min_corner_y(mx, mz, 5.2, 4.5)
-	var base_y := maxf(_max_corner_y(mx, mz, 5.2, 4.5) + 0.25, WATER_LEVEL + 1.65)
-	var found_bot := minf(min_y - 3.0, -4.5)
-	var fh := base_y - found_bot
-
-	# 1. Mill-house grounded deep into riverbank (-3.0 m below grade) with half-timber upper storey & shuttered windows.
-	var mill_xf := Transform3D(Basis.IDENTITY, Vector3(mx, base_y, mz))
-	b.add_box("cobble_stone", Vector3(mx, (base_y + found_bot) * 0.5, mz), Vector3(9.6, fh, 8.2), 0.0, Color.WHITE, 0.55)
-	b.add_box("dressed_ashlar", Vector3(mx, base_y + 1.4, mz), Vector3(9.4, 2.8, 8.0), 0.0, Color.WHITE, 0.72)
-	b.add_box("plaster_cream", Vector3(mx, base_y + 4.15, mz), Vector3(9.8, 2.7, 8.4), 0.0, Color.WHITE, 0.80)
-	for sx: float in [-4.8, -2.4, 0.0, 2.4, 4.8]:
-		for sz: float in [-4.22, 4.22]:
-			b.add_box("dark_beam", Vector3(mx + sx, base_y + 4.15, mz + sz), Vector3(0.24, 2.75, 0.18))
-	for my_g: float in [base_y + 2.88, base_y + 5.38]:
-		for sz: float in [-4.24, 4.24]:
-			b.add_box("dark_beam", Vector3(mx, my_g, mz + sz), Vector3(10.0, 0.22, 0.20))
-		for sx: float in [-4.94, 4.94]:
-			b.add_box("dark_beam", Vector3(mx + sx, my_g, mz), Vector3(0.20, 0.22, 8.6))
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			b.add_strut_xf("dark_beam", mill_xf, Vector3(sx * 4.78, 4.15, sz * 4.24), Vector3(sx * 3.72, 5.36, sz * 4.24), 0.15, 0.14)
-	b.add_gable_roof("roof_slate", "plaster_cream", Vector3(mx, base_y + 5.5, mz), 9.8, 8.4, 3.3, 0.72, 0.0)
-	_add_mullioned_window(b, glow_b, mill_xf, Vector3(4.9, 4.15, 0.0), PI * 0.5, 0.96, 1.06, true)
-	_add_mullioned_window(b, glow_b, mill_xf, Vector3(0.0, 4.15, 4.2), 0.0, 0.96, 1.06, true)
-	_add_mullioned_window(b, glow_b, mill_xf, Vector3(0.0, 4.15, -4.2), PI, 0.96, 1.06, true)
-	# Oak mill doorway on north-east shore approach
-	b.add_box_xf("oak_timber", mill_xf * Transform3D(Basis.IDENTITY, Vector3(-1.8, 1.2, 4.06)), Vector3(1.36, 2.30, 0.16), Color(0.84, 0.76, 0.66), 0.74)
-	b.add_box_xf("dark_beam", mill_xf * Transform3D(Basis.IDENTITY, Vector3(-1.8, 2.42, 4.10)), Vector3(1.74, 0.22, 0.24), Color.WHITE, 0.85)
-	# Timber flume chute projecting east toward the paddlewheel
-	b.add_box("oak_timber", Vector3(mx + 5.6, WATER_LEVEL + 1.85, mz), Vector3(2.8, 0.55, 1.35))
-
-	_add_col_box(col_body, Vector3(mx, base_y + 3.0, mz), Vector3(9.8, 6.2, 8.4))
-	_register_clearance_rect(mx, mz, 9.0, 7.5)
-	building_records.append({
-		"name": "undershot_watermill",
-		"district": "West River Bend & Watermill",
-		"pos": Vector3(mx, base_y, mz),
-		"footprint_min_y": found_bot,
-		"terrain_min_y": min_y,
-		"terrain_max_y": base_y,
-		"size": Vector3(9.8, 8.8, 8.4),
-		"grounded": found_bot <= min_y - 1.0,
-	})
-
-	# 2. Animated Rotating Wooden Waterwheel (`mill_wheel` Node3D, dipped cleanly into river current!)
-	var mill_wheel: Node3D = null
-	if build_visuals and arch_root != null:
-		mill_wheel = Node3D.new()
-		mill_wheel.name = "mill_wheel"
-		mill_wheel.position = Vector3(mx + 5.35, WATER_LEVEL + 1.55, mz)
-		var wb := _MaterialBatcher.new()
-		# Horizontal oak axle shaft & iron hub collar
-		wb.add_cylinder("oak_timber", Vector3(-0.9, 0.0, 0.0), 0.26, 0.26, 1.8, 8, 0.0, 0.0, -PI * 0.5)
-		wb.add_cylinder("forged_iron", Vector3(-0.35, 0.0, 0.0), 0.38, 0.38, 0.72, 8, 0.0, 0.0, -PI * 0.5)
-		# 12 radial spokes, dual rim segments & broad wooden paddle blades dipping into current!
-		var wheel_r := 2.35
-		var paddles := 12
-		for p in paddles:
-			var ang := (float(p) / float(paddles)) * TAU
-			var sp_xf := Transform3D(Basis(Vector3.RIGHT, ang), Vector3.ZERO)
-			# Twin rim spokes
-			for lx: float in [-0.36, 0.36]:
-				wb.add_box_xf("oak_timber", sp_xf * Transform3D(Basis.IDENTITY, Vector3(lx, wheel_r * 0.5, 0.0)), Vector3(0.14, wheel_r, 0.14))
-				wb.add_box_xf("oak_timber", sp_xf * Transform3D(Basis.IDENTITY, Vector3(lx, wheel_r - 0.14, 0.0)), Vector3(0.16, 0.24, 1.28))
-			# Broad paddle blade & iron rim strap
-			wb.add_box_xf("oak_timber", sp_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, wheel_r + 0.08, 0.0)), Vector3(1.12, 0.42, 0.10))
-			wb.add_box_xf("forged_iron", sp_xf * Transform3D(Basis.IDENTITY, Vector3(0.0, wheel_r - 0.12, 0.0)), Vector3(0.92, 0.08, 0.16))
-		wb.commit_to(mill_wheel, "MillWheel", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-		arch_root.add_child(mill_wheel)
-
-	# 3. East-Bank Wooden Fishing Jetty (-66, +29) + Moored Rowboat + Campfire Hearth!
-	var jx := -66.0
-	var jz := 29.0
-	var deck_y := WATER_LEVEL + 0.78
-	b.add_box("oak_timber", Vector3(jx - 3.6, deck_y, jz), Vector3(8.4, 0.22, 2.8), 0.0, Color.WHITE, 0.85)
-	for px_p: float in [jx - 7.2, jx - 4.4, jx - 1.6, jx + 0.4]:
-		for pz_p: float in [jz - 1.15, jz + 1.15]:
-			b.add_cylinder("dark_beam", Vector3(px_p, -4.6, pz_p), 0.16, 0.14, deck_y + 4.6 + 0.65, 6)
-	_add_col_box(col_body, Vector3(jx - 3.6, deck_y - 0.1, jz), Vector3(8.4, 0.30, 2.8))
-
-	# Moored wooden rowboat floating gently beside the jetty
-	var rbx := jx - 6.2
-	var rbz := jz + 2.8
-	b.add_box("oak_timber", Vector3(rbx, WATER_LEVEL + 0.08, rbz), Vector3(3.1, 0.34, 1.35), 0.28, Color(0.92, 0.84, 0.74))
-	b.add_box("dark_beam", Vector3(rbx, WATER_LEVEL + 0.32, rbz), Vector3(2.8, 0.12, 1.25), 0.28)
-
-	# Lakeside campfire ring just east of the jetty (-60.5, +29.5)
-	var cfx := -60.5
-	var cfz := 29.5
-	var cfy := ground_y_at(cfx, cfz)
-	b.add_cylinder("cobble_stone", Vector3(cfx, cfy - 0.2, cfz), 0.92, 0.86, 0.42, 8)
-	glow_b.add_cylinder("ember_glow", Vector3(cfx, cfy + 0.04, cfz), 0.52, 0.30, 0.28, 6, 0.0, 0.0, 0.0, Color(1.0, 0.50, 0.12))
-	var cf_pos := Vector3(cfx, cfy + 0.35, cfz)
-	campfires.append(cf_pos)
-	fire_sources.append(cf_pos)
-	light_specs.append({"pos": cf_pos + Vector3(0.0, 0.45, 0.0), "color": Color(1.0, 0.62, 0.24), "energy": 2.4, "range": 8.5, "shadow": false})
-
-	return mill_wheel
-
-
-func _build_quarry_terrace(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher, cx: float, cz: float) -> void:
-	var qy := ground_y_at(cx, cz)
-	# Timber jib crane derrick
-	b.add_cylinder("dark_beam", Vector3(cx - 2.0, qy - 1.5, cz - 2.0), 0.30, 0.24, 9.2, 8)
-	b.add_box_xf("oak_timber", Transform3D(Basis.from_euler(Vector3(0.0, 0.45, -0.48)), Vector3(cx + 0.6, qy + 6.4, cz - 0.8)), Vector3(6.8, 0.28, 0.28))
-	b.add_box("forged_iron", Vector3(cx + 3.0, qy + 5.0, cz + 0.4), Vector3(0.14, 3.2, 0.14))
-	# Stacked quarried ashlar blocks
-	for bi in 4:
-		var bx := cx + 3.2 + float(bi % 2) * 1.65
-		var bz := cz + 1.8 + float(bi / 2) * 1.45
-		var by := ground_y_at(bx, bz)
-		b.add_box("dressed_ashlar", Vector3(bx, by + 0.35, bz), Vector3(1.45, 1.35, 1.25), float(bi) * 0.12)
-	# Prospector lean-to shelter
-	_add_timber_house(b, col_body, glow_b, "quarry_shed", "Northern Pine Uplands & Quarry", cx - 9.5, cz + 4.5, 5.8, 4.4, 2.8, 1.9, 0.52, "oak_timber", "roof_slate", false, false, false)
-	_register_clearance_circle(cx, cz, 12.0)
-
-
-func _build_farmlands_district(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher) -> void:
-	# 1. Farmstead Barn (+112, +18)
-	_add_timber_house(b, col_body, glow_b, "farmstead_barn", "East Terraced Farmlands", 112.0, 18.0, 13.6, 8.8, 4.8, 3.6, -1.35, "oak_timber", "roof_thatch", false, false, false)
-
-	# 2. Four sculptural golden Haystacks near the barn & terraces!
-	for hs: Array in [[96.0, 28.0, 2.1], [101.5, 31.0, 1.85], [128.0, 12.0, 2.2], [154.0, 42.0, 2.0]]:
-		var hx := float(hs[0])
-		var hz := float(hs[1])
-		var hr := float(hs[2])
-		var hy := ground_y_at(hx, hz)
-		b.add_cylinder("wheat_gold", Vector3(hx, hy - 0.5, hz), hr, hr * 0.92, 1.9, 10)
-		b.add_cylinder("wheat_gold", Vector3(hx, hy + 1.4, hz), hr * 0.95, 0.18, 1.6, 10)
-		_register_clearance_circle(hx, hz, hr + 1.2)
-
-	# 3. Terraced Dry-Stone Field Walls stepping along farmland contours!
-	var wall_runs: Array[Array] = [
-		[Vector2(76.0, 22.0), Vector2(76.0, 78.0)],
-		[Vector2(114.0, 32.0), Vector2(114.0, 82.0)],
-		[Vector2(150.0, 24.0), Vector2(150.0, 80.0)],
-		[Vector2(76.0, 82.0), Vector2(168.0, 82.0)],
-	]
-	for run: Array in wall_runs:
-		var a := run[0] as Vector2
-		var c := run[1] as Vector2
-		var seg_n := maxi(3, int(round(a.distance_to(c) / 6.0)))
-		for s in seg_n:
-			var p0 := a.lerp(c, float(s) / float(seg_n))
-			var p1 := a.lerp(c, float(s + 1) / float(seg_n))
-			var mid := (p0 + p1) * 0.5
-			var my := ground_y_at(mid.x, mid.y)
-			var ang := atan2(p1.x - p0.x, p1.y - p0.y)
-			b.add_box("cobble_stone", Vector3(mid.x, my + 0.18, mid.y), Vector3(0.68, 1.45, p0.distance_to(p1) + 0.18), ang, Color(0.95, 0.94, 0.91), 0.62)
-
-	# 4. Roadside Waypost Signpost & Timber Wayside Shrine (+88, -6) along East Caravan Highroad!
-	var sx := 88.0
-	var sz := -6.0
-	var sy := ground_y_at(sx, sz)
-	b.add_box("dressed_ashlar", Vector3(sx, sy - 0.6, sz), Vector3(2.2, 1.9, 2.2))
-	b.add_box("oak_timber", Vector3(sx, sy + 1.65, sz), Vector3(0.32, 2.6, 0.32))
-	b.add_gable_roof("roof_thatch", "oak_timber", Vector3(sx, sy + 2.8, sz), 1.9, 1.9, 0.95, 0.25, 0.0)
-	glow_b.add_box("window_glow", Vector3(sx, sy + 2.15, sz), Vector3(0.34, 0.42, 0.34), 0.0, Color(1.0, 0.84, 0.48), 1.0)
-	light_specs.append({"pos": Vector3(sx, sy + 2.25, sz), "color": Color(1.0, 0.80, 0.44), "energy": 1.8, "range": 8.0, "shadow": false})
-	# Directional fingerpost beside the shrine
-	var pxy := ground_y_at(sx - 4.2, sz + 3.2)
-	b.add_cylinder("dark_beam", Vector3(sx - 4.2, pxy - 0.6, sz + 3.2), 0.14, 0.11, 3.6, 6)
-	b.add_box("oak_timber", Vector3(sx - 3.6, pxy + 2.55, sz + 3.2), Vector3(1.4, 0.28, 0.08), -0.15)
-	b.add_box("oak_timber", Vector3(sx - 4.8, pxy + 2.15, sz + 3.2), Vector3(1.3, 0.28, 0.08), 0.20)
-	_register_clearance_circle(sx, sz, 4.5)
-
-
-func _build_standing_stones(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher, cx: float, cz: float) -> void:
-	var ring_r := 12.2
-	var stone_count := 7
-	for i in stone_count:
-		var ang := (float(i) / float(stone_count)) * TAU + 0.28
-		var sx := cx + cos(ang) * ring_r
-		var sz := cz + sin(ang) * ring_r
-		var sy := ground_y_at(sx, sz)
-		var h := 4.4 + _hash2(i, 17, seed_val) * 1.9
-		var tx := (_hash2(i, 31, seed_val) - 0.5) * 0.22
-		var tz := (_hash2(i, 47, seed_val) - 0.5) * 0.22
-		b.add_cylinder("weathered_ruin_stone", Vector3(sx, sy - 1.6, sz), 0.92, 0.54, h + 1.6, 6, ang, tx, tz)
-		glow_b.add_box("window_glow", Vector3(sx - cos(ang) * 0.52, sy + h * 0.45, sz - sin(ang) * 0.52), Vector3(0.24, 0.72, 0.14), -ang, Color(0.58, 0.88, 0.96), 1.0)
-		_add_col_box(col_body, Vector3(sx, sy + h * 0.45, sz), Vector3(1.6, h, 1.6), ang)
-
-	# Stepped mossy Altar Stone at the center of the circle
-	var cy := ground_y_at(cx, cz)
-	b.add_cylinder("weathered_ruin_stone", Vector3(cx, cy - 1.2, cz), 2.5, 2.3, 1.65, 8)
-	b.add_box("dressed_ashlar", Vector3(cx, cy + 0.92, cz), Vector3(2.4, 0.95, 1.35), 0.35)
-	light_specs.append({"pos": Vector3(cx, cy + 2.2, cz), "color": Color(0.64, 0.90, 1.0), "energy": 1.9, "range": 10.5, "shadow": false})
-	_register_clearance_circle(cx, cz, ring_r + 3.5)
-	building_records.append({
-		"name": "elder_standing_stones",
-		"district": "Deepwood Glade & Standing Stones",
-		"pos": Vector3(cx, cy, cz),
-		"footprint_min_y": cy - 1.6,
-		"terrain_min_y": cy,
-		"terrain_max_y": cy,
-		"size": Vector3(ring_r * 2.0, 6.0, ring_r * 2.0),
-		"grounded": true,
-	})
-
-
-func _build_watchtower_outpost(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher, cx: float, cz: float) -> void:
-	var min_y := _min_corner_y(cx, cz, 4.5, 4.5)
-	var base_y := _max_corner_y(cx, cz, 4.5, 4.5) + 0.15
-	var found_bot := min_y - 3.2
-	var fh := base_y - found_bot
-	var tw := 7.2
-
-	# 1. Deep rocky foundation + crumbling 2-storey square ruined keep!
-	b.add_box("weathered_ruin_stone", Vector3(cx, (base_y + found_bot) * 0.5, cz), Vector3(tw + 0.8, fh, tw + 0.8), 0.0, Color.WHITE, 0.52)
-	# Four thick perimeter stone walls with crumbled jagged heights & north doorway
-	b.add_box("weathered_ruin_stone", Vector3(cx, base_y + 4.2, cz + tw * 0.5 - 0.55), Vector3(tw, 8.4, 1.1))
-	b.add_box("weathered_ruin_stone", Vector3(cx - tw * 0.5 + 0.55, base_y + 3.8, cz), Vector3(1.1, 7.6, tw))
-	b.add_box("weathered_ruin_stone", Vector3(cx + tw * 0.5 - 0.55, base_y + 3.4, cz), Vector3(1.1, 6.8, tw))
-	# North wall split for doorway
-	b.add_box("weathered_ruin_stone", Vector3(cx - 2.35, base_y + 3.6, cz - tw * 0.5 + 0.55), Vector3(2.5, 7.2, 1.1))
-	b.add_box("weathered_ruin_stone", Vector3(cx + 2.35, base_y + 3.2, cz - tw * 0.5 + 0.55), Vector3(2.5, 6.4, 1.1))
-	b.add_box("dressed_ashlar", Vector3(cx, base_y + 3.2, cz - tw * 0.5 + 0.55), Vector3(2.4, 0.65, 1.15))
-
-	# Broken toothed battlements & wooden upper watch deck
-	for bi in 4:
-		var bx := cx - 3.0 + float(bi) * 2.0
-		b.add_box("dressed_ashlar", Vector3(bx, base_y + 8.85, cz + tw * 0.5 - 0.55), Vector3(1.05, 1.15, 0.95))
-	b.add_box("oak_timber", Vector3(cx, base_y + 5.1, cz), Vector3(tw - 1.4, 0.34, tw - 1.4))
-	# Crimson bandit watch pennant flying above the ruin
-	b.add_cylinder("dark_beam", Vector3(cx - 2.8, base_y + 7.2, cz + 2.8), 0.12, 0.08, 4.4, 6)
-	b.add_box("banner_crimson", Vector3(cx - 1.9, base_y + 10.6, cz + 2.8), Vector3(1.75, 1.15, 0.08))
-
-	# Sharpened palisade stakes arcing around north-west bandit camp approach
-	for pi in 11:
-		var ang := -2.35 + float(pi) * 0.24
-		var px := cx + cos(ang) * 11.2
-		var pz := cz + sin(ang) * 11.2
-		var py := ground_y_at(px, pz)
-		b.add_cylinder("oak_timber", Vector3(px, py - 0.8, pz), 0.20, 0.05, 3.1, 6, ang, 0.18, 0.0)
-
-	# Bandit campfire ring & supply crates in courtyard north of tower
-	var cfx := cx + 2.4
-	var cfz := cz - 7.8
-	var cfy := ground_y_at(cfx, cfz)
-	b.add_cylinder("cobble_stone", Vector3(cfx, cfy - 0.2, cfz), 1.05, 0.95, 0.45, 8)
-	glow_b.add_cylinder("ember_glow", Vector3(cfx, cfy + 0.06, cfz), 0.58, 0.30, 0.30, 6, 0.0, 0.0, 0.0, Color(1.0, 0.46, 0.12))
-	b.add_box("oak_timber", Vector3(cfx + 2.4, cfy + 0.42, cfz + 0.8), Vector3(0.95, 0.85, 0.95), 0.25)
-	b.add_box("oak_timber", Vector3(cfx + 3.2, cfy + 0.35, cfz - 0.2), Vector3(0.75, 0.70, 0.75), -0.4)
-	var bfire := Vector3(cfx, cfy + 0.45, cfz)
-	campfires.append(bfire)
-	fire_sources.append(bfire)
-	light_specs.append({"pos": bfire + Vector3(0.0, 0.65, 0.0), "color": Color(1.0, 0.54, 0.18), "energy": 3.0, "range": 12.0, "shadow": false})
-
-	_add_col_box(col_body, Vector3(cx, base_y + 4.0, cz + tw * 0.5 - 0.55), Vector3(tw, 8.2, 1.15))
-	_add_col_box(col_body, Vector3(cx - tw * 0.5 + 0.55, base_y + 3.8, cz), Vector3(1.15, 7.6, tw))
-	_add_col_box(col_body, Vector3(cx + tw * 0.5 - 0.55, base_y + 3.4, cz), Vector3(1.15, 6.8, tw))
-	_register_clearance_circle(cx, cz, 13.5)
-	building_records.append({
-		"name": "ruined_watchtower",
-		"district": "Watchtower Crag & Sunken Barrow",
-		"pos": Vector3(cx, base_y, cz),
-		"footprint_min_y": found_bot,
-		"terrain_min_y": min_y,
-		"terrain_max_y": base_y,
-		"size": Vector3(tw, 9.5, tw),
-		"grounded": found_bot <= min_y - 1.0,
-	})
-
-
-func _build_sunken_barrow_archway(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _MaterialBatcher, cx: float, cz: float) -> void:
-	var min_y := _min_corner_y(cx, cz, 4.2, 3.2)
-	var base_y := ground_y_at(cx, cz)
-	var found_bot := min_y - 2.8
-
-	# Massive mossy stone burial portal recessed into the cliff face of Watchtower Crag!
-	for sx: float in [-2.6, 2.6]:
-		b.add_box("weathered_ruin_stone", Vector3(cx + sx, (base_y + 5.2 + found_bot) * 0.5, cz + 1.2), Vector3(1.9, base_y + 5.2 - found_bot, 3.8), 0.0, Color.WHITE, 0.55)
-	b.add_box("dressed_ashlar", Vector3(cx, base_y + 5.4, cz + 1.2), Vector3(7.6, 1.45, 4.0), 0.0, Color(0.88, 0.89, 0.86), 0.72)
-	b.add_box("weathered_ruin_stone", Vector3(cx, base_y + 6.45, cz + 1.6), Vector3(6.2, 1.10, 3.2))
-	# Recessed shadowed stone threshold & dark dungeon backplate
-	b.add_box("dark_beam", Vector3(cx, base_y + 2.35, cz + 2.6), Vector3(3.4, 4.7, 0.45), 0.0, Color(0.18, 0.16, 0.16), 0.25)
-	b.add_box("cobble_stone", Vector3(cx, base_y - 0.6, cz - 0.8), Vector3(6.8, 1.5, 4.2))
-
-	# Twin carved stone-and-iron brazier pillars flanking the barrow mouth!
-	for sx: float in [-3.4, 3.4]:
-		var by := ground_y_at(cx + sx, cz - 2.4)
-		b.add_cylinder("weathered_ruin_stone", Vector3(cx + sx, by - 1.2, cz - 2.4), 0.65, 0.52, 2.95, 8)
-		b.add_cylinder("forged_iron", Vector3(cx + sx, by + 1.75, cz - 2.4), 0.56, 0.68, 0.45, 8)
-		glow_b.add_cylinder("ember_glow", Vector3(cx + sx, by + 2.08, cz - 2.4), 0.46, 0.22, 0.36, 6, 0.0, 0.0, 0.0, Color(1.0, 0.52, 0.14))
-		var bp := Vector3(cx + sx, by + 2.35, cz - 2.4)
-		fire_sources.append(bp)
-		light_specs.append({"pos": bp, "color": Color(1.0, 0.58, 0.22), "energy": 2.4, "range": 9.5, "shadow": false})
-
-	_add_col_box(col_body, Vector3(cx - 2.6, base_y + 2.6, cz + 1.2), Vector3(1.9, 5.4, 3.8))
-	_add_col_box(col_body, Vector3(cx + 2.6, base_y + 2.6, cz + 1.2), Vector3(1.9, 5.4, 3.8))
-	_register_clearance_rect(cx, cz, 5.8, 5.2)
-	doors.append({"name": "sunken_barrow_archway", "district": "Watchtower Crag & Sunken Barrow", "pos": Vector3(cx, base_y, cz - 1.5)})
-	building_records.append({
-		"name": "sunken_barrow_archway",
-		"district": "Watchtower Crag & Sunken Barrow",
-		"pos": Vector3(cx, base_y, cz),
-		"footprint_min_y": found_bot,
-		"terrain_min_y": min_y,
-		"terrain_max_y": base_y,
-		"size": Vector3(7.6, 7.0, 4.2),
-		"grounded": found_bot <= min_y - 1.0,
-	})
-
-
-# ===================================================================== Dynamic Deed-Responsive Tithe Granary
-
-## Rebuilds ONLY the Tithe Granary mesh cleanly on live deeds (intact / arson ruin / grain relief!).
-func rebuild_dynamic_granary(granary_root: Node3D, col_body: StaticBody3D, state: Dictionary = {}) -> int:
-	for i in range(granary_root.get_child_count() - 1, -1, -1):
-		var ch := granary_root.get_child(i)
-		granary_root.remove_child(ch)
-		ch.free()
-
-	var burned := bool(state.get("granary_burned", false))
-	var resupplied := bool(state.get("granary_resupplied", false))
-
-	var cx := 28.0
-	var cz := -26.0
-	var yaw := -0.65
-	var w := 10.6
-	var d := 7.6
-	var min_y := _min_corner_y(cx, cz, w * 0.55, d * 0.55)
-	var base_y := _max_corner_y(cx, cz, w * 0.55, d * 0.55) + 0.25
-	var found_bot := min_y - 2.6
-	var fh := base_y - found_bot
-	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, base_y, cz))
-
-	var b := _MaterialBatcher.new()
-	# Anchored stone staddle foundation
-	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -fh * 0.5, 0.0)), Vector3(w + 0.5, fh, d + 0.5), Color(0.75, 0.72, 0.70) if burned else Color.WHITE, 0.52)
-
-	if burned:
-		# Blackened collapsed arson shell with jagged charred rafters & ash rubble mound!
-		var char_tint := Color(0.24, 0.21, 0.19)
-		b.add_box_xf("weathered_ruin_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.75, -d * 0.45)), Vector3(w, 1.5, 0.55), char_tint)
-		b.add_box_xf("weathered_ruin_stone", xf * Transform3D(Basis.IDENTITY, Vector3(-w * 0.46, 0.95, 0.0)), Vector3(0.55, 1.9, d), char_tint)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.from_euler(Vector3(0.18, 0.0, 0.42)), Vector3(-1.0, 1.45, 0.4)), Vector3(6.5, 0.34, 0.34), char_tint)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.from_euler(Vector3(-0.24, 0.15, -0.36)), Vector3(1.6, 1.25, -0.6)), Vector3(5.8, 0.32, 0.32), char_tint)
-		b.add_cylinder("weathered_ruin_stone", Vector3(cx, base_y - 0.1, cz), 3.6, 0.8, 1.25, 8, 0.0, 0.0, 0.0, Color(0.32, 0.30, 0.28))
-		var glow_mat := StandardMaterial3D.new()
-		glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow_mat.albedo_color = Color(1.0, 0.42, 0.12)
-		glow_mat.emission_enabled = true
-		glow_mat.emission = Color(1.0, 0.38, 0.08)
-		glow_mat.emission_energy_multiplier = 2.6
-		b.mat_overrides["ember_bed"] = glow_mat
-		b.add_cylinder("ember_bed", Vector3(cx, base_y + 0.55, cz), 1.85, 0.45, 0.42, 8)
-	else:
-		# Intact raised Tithe Granary with dressed-stone lower plinth, half-timber framing, overhanging thatch gable & hoist beam
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.52, 0.0)), Vector3(w + 0.18, 1.04, d + 0.18), Color(0.96, 0.94, 0.89), 0.68)
-		b.add_box_xf("plaster_ochre", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.52, 0.0)), Vector3(w, 2.96, d))
-		for sx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
-			for sz: float in [-1.0, 1.0]:
-				if sz > 0.0 and absf(sx) < 0.1:
-					continue
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.49), 2.52, sz * (d * 0.5 + 0.03))), Vector3(0.24, 3.04, 0.18))
-		for gy_g: float in [1.08, 3.90]:
-			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, gy_g, sz * (d * 0.5 + 0.04))), Vector3(w + 0.22, 0.22, 0.20))
-			for sx: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.04), gy_g, 0.0)), Vector3(0.20, 0.22, d + 0.22))
-		for sx: float in [-1.0, 1.0]:
-			for sz: float in [-1.0, 1.0]:
-				b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.48), 2.75, sz * (d * 0.5 + 0.04)), Vector3(sx * (w * 0.48 - 1.1), 3.88, sz * (d * 0.5 + 0.04)), 0.16, 0.14)
-		b.add_gable_roof("roof_thatch", "plaster_ochre", Vector3(cx, base_y + 4.0, cz), w, d, 3.2, 0.74, yaw)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 5.4, d * 0.5 + 0.95)), Vector3(0.24, 0.24, 2.2))
-		# Heavy oak double barn doors + stone doorstep + loft hatch shutters
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, d * 0.5 + 0.45)), Vector3(2.45, 0.92, 1.05))
-		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.25, d * 0.5 + 0.06)), Vector3(1.85, 2.5, 0.16))
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.58, d * 0.5 + 0.10)), Vector3(2.25, 0.24, 0.24))
-		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 4.75, d * 0.5 + 0.08)), Vector3(1.15, 1.15, 0.14))
-		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.25, d * 0.5 + 0.15)), Vector3(1.75, 0.08, 0.04))
-		if resupplied:
-			# Golden grain sacks & crimson harvest relief banners outside granary yard!
-			for s_i in 5:
-				b.add_cylinder("wheat_gold", xf * Vector3(-2.6 + float(s_i) * 1.15, 0.0, d * 0.5 + 1.45), 0.48, 0.38, 0.95, 7)
-			for b_s: float in [-3.4, 3.4]:
-				b.add_cylinder("dark_beam", xf * Vector3(b_s, 0.0, d * 0.5 + 2.2), 0.10, 0.08, 3.8, 6)
-				b.add_box_xf("banner_crimson", xf * Transform3D(Basis.IDENTITY, Vector3(b_s + 0.45, 3.0, d * 0.5 + 2.2)), Vector3(0.85, 1.2, 0.08))
-
-	if col_body != null:
-		_add_col_box(col_body, Vector3(cx, base_y + 2.2, cz), Vector3(w + 0.2, 4.8, d + 0.2), yaw)
-
-	building_records.append({
-		"name": "tithe_granary",
-		"district": "Belorgard Village",
-		"pos": Vector3(cx, base_y, cz),
-		"footprint_min_y": found_bot,
-		"terrain_min_y": min_y,
-		"terrain_max_y": base_y,
-		"size": Vector3(w, 7.2, d),
-		"grounded": found_bot <= min_y - 1.0,
-	})
-	return b.commit_to(granary_root, "Granary", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-
-
-# ===================================================================== Swaying Golden Wheat Fields (1 Draw Call!)
-
-## Spawns ~1,600 golden swaying wheat-stalk tufts across the 3 East Terraced Farmland strips in 1 draw call!
-func build_wheat_fields_multimesh(parent: Node3D) -> MultiMeshInstance3D:
-	var strips: Array[Rect2] = [
-		Rect2(80.0, 26.0, 28.0, 48.0),
-		Rect2(118.0, 34.0, 28.0, 44.0),
-		Rect2(154.0, 28.0, 22.0, 46.0),
-	]
-	var xforms: Array[Transform3D] = []
-	var customs: Array[Color] = []
-
-	var step := 1.75
-	for r_i in strips.size():
-		var rect := strips[r_i]
-		var cols := int(floor(rect.size.x / step))
-		var rows := int(floor(rect.size.y / step))
-		for rz in rows:
-			for cx in cols:
-				var jx := _hash2(cx + r_i * 199, rz, seed_val + 401)
-				var jz := _hash2(cx, rz + r_i * 211, seed_val + 409)
-				var wx := rect.position.x + (float(cx) + 0.15 + jx * 0.70) * step
-				var wz := rect.position.y + (float(rz) + 0.15 + jz * 0.70) * step
-				if not _is_building_clear(wx, wz):
-					continue
-				var wy := sample_grid_height(wx, wz)
-				var yaw := _hash2(cx * 3, rz * 5, seed_val + 421) * TAU
-				var sc_xz := 1.15 + jx * 0.45
-				var sc_y := 1.55 + jz * 0.45
-				var basis := Basis(Vector3.UP, yaw).scaled(Vector3(sc_xz, sc_y, sc_xz))
-				xforms.append(Transform3D(basis, Vector3(wx, wy - 0.04, wz)))
-				customs.append(Color(0.85 + jx * 0.15, jz, 1.15 + jx * 0.35, 0.75))
-
-	if xforms.is_empty():
-		return null
-
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true
-	mm.mesh = _FoliageScatter.build_grass_tuft_mesh()
-	mm.instance_count = xforms.size()
-	for i in xforms.size():
-		mm.set_instance_transform(i, xforms[i])
-		mm.set_instance_custom_data(i, customs[i])
-
-	var mat := (_PropMats.get_foliage_material("meadow_grass")).duplicate() as ShaderMaterial
-	mat.set_shader_parameter(&"root_color", Color(0.46, 0.39, 0.14))
-	mat.set_shader_parameter(&"tip_color", Color(0.86, 0.72, 0.26))
-	mat.set_shader_parameter(&"warm_tint", Color(0.94, 0.78, 0.30))
-	mat.set_shader_parameter(&"cool_tint", Color(0.72, 0.62, 0.24))
-	mat.set_shader_parameter(&"sway_amplitude", 0.22)
-	mat.set_shader_parameter(&"fade_start", 85.0)
-	mat.set_shader_parameter(&"fade_end", 125.0)
-
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "FarmlandWheatFields"
-	mmi.multimesh = mm
-	mmi.material_override = mat
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = 130.0
-	parent.add_child(mmi)
-	return mmi
-
+	return voxel_field.height_range(cx, cz, hx, hz).y
 
 ## Computes a deterministic SHA-256 digest of the sculpted valley landscape, landmarks & architecture.
 func compute_digest(foliage_digest: String = "") -> String:

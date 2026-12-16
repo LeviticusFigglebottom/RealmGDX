@@ -18,19 +18,32 @@ const SPECS := {
 	"thicket": {kind = "thicket", down = 1, canon = false, seed = 31},
 	"rocks": {kind = "rocks", down = 1, canon = false, seed = 37},
 	"deadfall": {kind = "deadfall", down = 1, canon = false, seed = 41},
-	"grass": {kind = "grass", down = 1, canon = false, seed = 51},
-	"flowers": {kind = "flowers", down = 1, canon = false, seed = 53},
+	# Grass: five forms, from a low sward to a tall bunch, and two with a few flower heads. A patch is a clump of
+	# connected tufts; VoxelOverworld tints each patch to the ground it stands on.
+	"grass_a": {kind = "grass_a", down = 1, canon = false, seed = 51},
+	"grass_b": {kind = "grass_b", down = 1, canon = false, seed = 61},
+	"grass_c": {kind = "grass_c", down = 1, canon = false, seed = 67},
+	"grass_d": {kind = "grass_d", down = 1, canon = false, seed = 71},
+	"grass_e": {kind = "grass_e", down = 1, canon = false, seed = 73},
+	"flowers_a": {kind = "flowers_a", down = 1, canon = false, seed = 53},
+	"flowers_b": {kind = "flowers_b", down = 1, canon = false, seed = 79},
 	"ferns": {kind = "ferns", down = 1, canon = false, seed = 54},
 	"reeds": {kind = "reeds", down = 1, canon = false, seed = 55},
 	"wheat": {kind = "wheat", down = 1, canon = false, seed = 56},
 	"crop": {kind = "crop", down = 1, canon = false, seed = 57},
 }
 const TREES: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b"]
+const GRASS: Array[String] = ["grass_a", "grass_b", "grass_c", "grass_d", "grass_e", "flowers_a", "flowers_b"]
 const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far from every camera
+## Trees are instanced at the valley hero's stretch (the rig is 1.36 tall there), so the Flora kit's head
+## clearance (30 voxels) is a real 2.55 m and the hero walks under every bough.
+const TREE_SCALE := 1.36
+const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "thicket", "rocks", "deadfall"]
 
 var arrays := {}        # name -> mesh arrays
 var voxels := {}        # name -> PackedInt32Array [dx, dy, dz, id, ...] from the pivot, for 1/16 m variants (gate dumps)
 var meshes := {}        # name -> ArrayMesh
+var boxes := {}         # SOLID name -> Array of [centre: Vector3, size: Vector3] (mesh space): what it collides with
 var pal: VoxelPalette
 var build_ms := 0
 
@@ -50,6 +63,8 @@ func build(mat: Material) -> void:
 	for i in names.size():
 		var res: Array = out[i]
 		arrays[names[i]] = res[0]
+		if String(names[i]) in SOLID:
+			boxes[names[i]] = boxes_of(res[0], 5)
 		meshes[names[i]] = Kit.to_mesh(res[0], mat)
 		if res.size() > 1:
 			voxels[names[i]] = res[1]
@@ -95,18 +110,47 @@ func _build_variant(vname: String) -> Array:
 			fl.stump(c + 9, gy, c + 7, sd + 1)
 			fl.mushrooms(c + 6, gy, c + 10, sd + 2)
 			fl.fern(c - 8, gy, c + 9, sd + 3)
-		"grass": _tufts(vol, sd, 8, 2, 6, &"tuft", &"")
-		"grass_tall": _tufts(vol, sd, 6, 3, 8, &"tuft", &"")
-		"flowers": _tufts(vol, sd, 6, 2, 6, &"tuft", &"flower")
+		"grass_a":      # a low sward: many small tufts close together
+			_tufts(vol, sd, 11, 2, 3, &"tuft", &"", 26)
+		"grass_b":      # a mixed clump with one taller bunch
+			_tufts(vol, sd, 6, 2, 5, &"tuft", &"", 20)
+			_tufts(vol, sd + 1, 1, 3, 8, &"tuft", &"", 8)
+		"grass_c":      # tall bunches leaning together, a skirt of short blades
+			_tufts(vol, sd, 3, 3, 9, &"tuft", &"", 12)
+			_tufts(vol, sd + 1, 4, 2, 3, &"tuft", &"", 22)
+		"grass_d":      # thin: three small tufts to one side
+			_tufts(vol, sd, 3, 2, 4, &"tuft", &"", 14, -5, 4)
+		"grass_e":      # one broad tussock and its seedlings
+			_tufts(vol, sd, 1, 4, 6, &"tuft", &"", 4)
+			_tufts(vol, sd + 1, 3, 1, 3, &"tuft", &"", 24)
+		"flowers_a":    # grass with two or three flower heads
+			_tufts(vol, sd, 6, 2, 5, &"tuft", &"flower", 20, 0, 0, 3)
+		"flowers_b":    # a little drift of one flower
+			_tufts(vol, sd, 4, 2, 4, &"tuft", &"", 22)
+			_tufts(vol, sd + 2, 3, 1, 4, &"tuft", &"flower", 9, 3, -2, 1)
 		"ferns": _tufts(vol, sd, 5, 4, 5, &"fern", &"")
 		"reeds": _tufts(vol, sd, 5, 3, 12, &"reed", &"")
 		"wheat": _tufts(vol, sd, 9, 3, 13, &"wheat", &"")
 		"crop": _tufts(vol, sd, 6, 2, 5, &"crop", &"")
 	if int(spec.down) == 1:
 		_drop_specks(vol, size, gy + 1)
+	else:
+		# No leaf below the head clearance (drooping tiers and blob undersides reach under it).
+		var leaves := {}
+		for g: StringName in [&"pine", &"oakleaf", &"birchleaf"]:
+			for id0: int in ids(g):
+				leaves[id0] = true
+		var d0 := vol.get_data()
+		for y0 in range(0, gy + 1 + int(Flora.CLEAR)):
+			for z0 in size.z:
+				var row0 := size.x * (z0 + size.z * y0)
+				for x0 in size.x:
+					if leaves.has(d0[row0 + x0]):
+						vol.set_voxel(x0, y0, z0, 0)
 	var arr: Array = Kit.greedy(vol.get_data(), size, pal._entries, 4 if far else int(spec.down), Vector3(float(c) + 0.5, float(gy + 1), float(c) + 0.5), bool(spec.canon))
 	if int(spec.down) != 1:
 		return [arr]
+	_strip_bottoms(arr)
 	var list := PackedInt32Array()
 	var data := vol.get_data()
 	for y in range(gy + 1, size.y):
@@ -122,16 +166,92 @@ func _build_variant(vname: String) -> Array:
 	return [arr, list]
 
 
-## A 2 m patch (32 x 32 voxels centred in the 48 volume) of `count` tufts. Each tuft is a solid mound of columns
-## (radius r, up to `tall` voxels), so it is one connected component well over 12 voxels. Flower heads are 2 x 2
-## caps on the tallest columns, attached to the tuft.
-func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: StringName, cap: StringName) -> void:
+## Collision boxes of a mesh: its triangles are binned into quarter-metre slices, each slice's footprint is one
+## rectangle, and runs of like slices (trunk or crown) become one box, at most `run` slices tall. The boxes cover
+## the whole drawn mesh, so a camera kept out of them is never inside it.
+static func boxes_of(arr: Array, run: int) -> Array:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	const H := 0.25
+	var lo := {}
+	var hi := {}
+	for t in range(0, ix.size(), 3):
+		var a := v[ix[t]]
+		var b := v[ix[t + 1]]
+		var c := v[ix[t + 2]]
+		var mn := Vector3(minf(a.x, minf(b.x, c.x)), minf(a.y, minf(b.y, c.y)), minf(a.z, minf(b.z, c.z)))
+		var mx := Vector3(maxf(a.x, maxf(b.x, c.x)), maxf(a.y, maxf(b.y, c.y)), maxf(a.z, maxf(b.z, c.z)))
+		var k0 := int(floor(mn.y / H + 0.001))
+		var k1 := maxi(int(ceil(mx.y / H - 0.001)) - 1, k0)
+		for k in range(k0, k1 + 1):
+			if not lo.has(k):
+				lo[k] = Vector2(mn.x, mn.z)
+				hi[k] = Vector2(mx.x, mx.z)
+			else:
+				lo[k] = Vector2(minf((lo[k] as Vector2).x, mn.x), minf((lo[k] as Vector2).y, mn.z))
+				hi[k] = Vector2(maxf((hi[k] as Vector2).x, mx.x), maxf((hi[k] as Vector2).y, mx.z))
+	var keys: Array = lo.keys()
+	keys.sort()
+	var out: Array = []
+	var i := 0
+	while i < keys.size():
+		var k: int = keys[i]
+		var l: Vector2 = lo[k]
+		var h: Vector2 = hi[k]
+		var wide := maxf(h.x - l.x, h.y - l.y) > 1.5
+		var j := i + 1
+		while j < keys.size() and int(keys[j]) == int(keys[j - 1]) + 1 and j - i < (run if wide else 64):
+			var l2: Vector2 = lo[keys[j]]
+			var h2: Vector2 = hi[keys[j]]
+			if (maxf(h2.x - l2.x, h2.y - l2.y) > 1.5) != wide:
+				break
+			l = Vector2(minf(l.x, l2.x), minf(l.y, l2.y))
+			h = Vector2(maxf(h.x, h2.x), maxf(h.y, h2.y))
+			j += 1
+		var y0 := float(k) * H
+		var y1 := float(int(keys[j - 1]) + 1) * H
+		out.append([Vector3((l.x + h.x) * 0.5, (y0 + y1) * 0.5, (l.y + h.y) * 0.5), Vector3(h.x - l.x, y1 - y0, h.y - l.y)])
+		i = j
+	return out
+
+
+## Ground cover sits on the ground: faces that look down are never seen, so they are dropped (fewer triangles,
+## and an open mesh the camera sweep does not count as a solid).
+static func _strip_bottoms(arr: Array) -> void:
+	var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var keep := PackedInt32Array()
+	for t in range(0, ix.size(), 3):
+		if nr[ix[t]].y > -0.5:
+			keep.append(ix[t])
+			keep.append(ix[t + 1])
+			keep.append(ix[t + 2])
+	arr[Mesh.ARRAY_INDEX] = keep
+
+
+## Mean colour (linear) of a palette group.
+func group_mean(group: StringName) -> Color:
+	var acc := Color(0, 0, 0, 1)
+	var list: Array = ids(group)
+	for id: int in list:
+		var c: Color = pal._entries[id][0]
+		acc.r += c.r
+		acc.g += c.g
+		acc.b += c.b
+	var n := float(maxi(list.size(), 1))
+	return Color(acc.r / n, acc.g / n, acc.b / n, 1.0)
+
+
+## `count` tufts scattered over `spread` voxels about the patch centre (+ ox, oz) in the 48-voxel volume. Each tuft
+## is a solid mound of columns (radius r, up to `tall` voxels), so it is one connected piece well over 12 voxels.
+## Flower heads are 1 x 2 caps on the tallest column of every `cap_every`-th tuft, attached to it.
+func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: StringName, cap: StringName, spread := 28, ox := 0, oz := 0, cap_every := 2) -> void:
 	var blade: Array = ids(group)
 	var caps: Array = ids(cap) if cap != &"" else []
 	for t in count:
-		var cx := 10 + int(Flora.rnd(sd, t * 3 + 1) * 28.0)
-		var cz := 10 + int(Flora.rnd(sd, t * 3 + 2) * 28.0)
-		var rr := r - (t % 2)
+		var cx := clampi(24 + ox + int((Flora.rnd(sd, t * 3 + 1) - 0.5) * float(spread)), 9, 38)
+		var cz := clampi(24 + oz + int((Flora.rnd(sd, t * 3 + 2) - 0.5) * float(spread)), 9, 38)
+		var rr := maxi(r - (t % 2), 1)
 		var shade: int = blade[t % blade.size()]
 		for dz in range(-rr, rr + 1):
 			for dx in range(-rr, rr + 1):
@@ -144,10 +264,11 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 				var h := 1 + int(float(tall - 1) * fall * jit * jit)
 				if d < 0.5:
 					h = maxi(h, tall - 1)
-				vol.fill_column(cx + dx, cz + dz, 3, 2 + h, shade)
-		if not caps.is_empty() and (t % 2) == 0:
+				if vol.get_column_top(cx + dx, cz + dz) < 2 + h:
+					vol.fill_column(cx + dx, cz + dz, 3, 2 + h, shade)
+		if not caps.is_empty() and (t % cap_every) == 0:
 			var top := vol.get_column_top(cx, cz)
-			var cid: int = caps[(sd + t) % caps.size()]
+			var cid: int = caps[(sd + t / cap_every) % caps.size()]
 			vol.fill_box(Vector3i(cx, top + 1, cz), Vector3i(cx, top + 2, cz), cid)
 
 

@@ -20,7 +20,22 @@ const VIGNETTE_PAD := {
 
 var sites: Array[Dictionary] = []
 var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fence, pts: PackedVector2Array (1 m steps)}
+var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
+var decks: Array[Dictionary] = []       # walkable craft above the ground: {rect: Rect2, y} (the jetty)
+var smoke: Array[String] = []           # site ids whose chimney smokes
+var town_trees: Array[Dictionary] = []  # {pos: Vector2, variant}: trees planted by hand (VoxelOverworld instances them)
 var grammar: Grammar
+
+## Where the hero's landmark shots stand (tools/visual_audit: landmark + 14 m toward the crossroads). These spots and
+## the banks beside them are kept dry.
+const FALLS_SPIT := Vector2(-75.5, -157.5)
+const MILL_POS := Vector2(-96.0, 24.5)
+const MILL_DAM := Vector2(-89.25, 20.5)
+const JETTY_POS := Vector2(-63.25, 30.25)
+const SHRINE_POS := Vector2(88.0, -16.0)
+const TAVERN_POS := Vector2(-23.0, -22.25)
+## The square's floor (m): every pad on the paving takes it.
+const SQUARE_Y := 3.25
 
 
 static func quarter(dir: Vector2) -> int:
@@ -30,55 +45,127 @@ static func quarter(dir: Vector2) -> int:
 	return 0 if dir.y > 0.0 else 2
 
 
-func compute(landscape: ValleyLandscapeBuilder, world_seed: int, town: bool) -> void:
+## Local (x, z) of a site with quarter turn `rot`, in world axes.
+static func turn(rot: int, v: Vector2) -> Vector2:
+	match rot & 3:
+		1: return Vector2(v.y, -v.x)
+		2: return Vector2(-v.x, -v.y)
+		3: return Vector2(-v.y, v.x)
+	return v
+
+
+func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	grammar = Grammar.plan_for(landscape, world_seed)
-	var lm := landscape.landmarks
-	var at := func(key: String, fallback: Vector2) -> Vector2:
-		if lm.has(key):
-			var v: Vector3 = lm[key]
-			return Vector2(v.x, v.z)
-		return fallback
-	if town:
-		var tav: Vector2 = at.call("tavern", Vector2(-28, -24))
-		_structure("tavern", "tavern", tav, 1, 11, 6.5)
-		_structure("smithy", "smithy", at.call("smithy", Vector2(22, 16)), 3, 12, 6.0)
-		_structure("granary", "granary", at.call("granary", Vector2(28, -26)), 3, 13, 6.0)
-		_structure("market_cross", "market_cross", at.call("market_cross", Vector2(-6, -22)), 0, 14, 4.5, F.Mat.COBBLE)
-		_structure("cottage_nw", "cottage", Vector2(-36, 8), 1, 21, 5.0)
-		_structure("cottage_n", "cottage", Vector2(-6, -36), 0, 22, 5.0)
-		_structure("cottage_ne", "cottage", Vector2(38, -10), 3, 23, 5.0)
-		_structure("cottage_s", "cottage", Vector2(-20, 32), 2, 23, 5.0)
-		# The cottage beside the Sunken Flagon (shot 08).
-		_structure("cottage_flagon", "cottage", tav + Vector2(1.0, 12.5), 1, 22, 4.5)
-		_structure("farmstead_barn", "farmstead", at.call("farmland_barn", Vector2(112, 18)), 2, 26, 6.5)
-		_structure("watchtower", "watchtower", at.call("watchtower_crag", Vector2(-42, 172)), 0, 31, 5.5, F.Mat.ROCK)
-		_prop("village_well", "village_well", at.call("village_well", Vector2(-8.5, 6.5)), 0, 41, 2.75, F.Mat.COBBLE)
-		_prop("training_yard", "training_yard", at.call("training_yard", Vector2(34, 16)) + Vector2(2.5, 0.0), 0, 42, 7.0, F.Mat.YARD)
-		_prop("stall_a", "market_stall", Vector2(5.0, -27.0), 3, 43, 2.5, F.Mat.COBBLE)
-		_prop("stall_b", "market_stall", Vector2(1.5, -17.0), 0, 44, 2.5, F.Mat.COBBLE)
-		_prop("stall_c", "market_stall", Vector2(-14.0, -27.5), 1, 45, 2.5, F.Mat.COBBLE)
-		_prop("barrels_tavern", "barrels", tav + Vector2(5.5, -5.0), 1, 46, 1.75)
-		_prop("bench_square", "bench", Vector2(-5.0, 9.5), 2, 47, 1.25)
-		_prop("barrels_smithy", "barrels", Vector2(17.0, 21.5), 0, 49, 1.75)
-		_prop("barrels_granary", "barrels", Vector2(22.5, -21.0), 2, 50, 1.75)
-		_prop("cart_square", "hay_rick_and_wain", Vector2(9.5, 10.5), 3, 55, 3.5, F.Mat.COBBLE)
-		_prop("bench_well", "bench", Vector2(-12.5, 4.0), 1, 56, 1.25)
-		_prop("bench_cross", "bench", Vector2(-9.5, -19.0), 1, 48, 1.25)
-		_prop("hay_a", "hay_rick_and_wain", Vector2(97.0, 29.0), 0, 51, 4.0)
-		_prop("hay_b", "hay_rick_and_wain", Vector2(128.0, 12.0), 1, 52, 4.0)
-		var shrine: Vector2 = at.call("wayside_shrine", Vector2(88, -6))
-		var near := grammar.sample("east_caravan_highroad", 88.0)
-		var sp: Vector2 = near.get("pos", shrine)
-		var off := shrine - sp
-		if off.length() < 5.0:
-			# The landmark point is on the carriageway: the shrine stands on the verge beside it, facing the road.
-			var tg: Vector2 = near.get("tangent", Vector2.RIGHT)
-			var nrm := Vector2(-tg.y, tg.x)
-			shrine = sp + nrm * 6.0
-			off = shrine - sp
-		_prop("wayside_shrine", "wayside_shrine", shrine, quarter(-off), 53, 2.0, -1, true)
-		_prop("standing_stones", "standing_stones_or_fairy_ring", at.call("standing_stones", Vector2(136, 152)), 0, 54, 6.0, -1, true)
-		_lamps()
+	var wl := ValleyLandscapeBuilder.WATER_LEVEL
+	# ---- Belorgard: a hamlet drawn in round its paved square (VoxelTerrainField.SQUARE_C / SQUARE_R). Seats, stalls
+	# and work spots stand where data/ai/belorgard_places.json puts the residents.
+	_structure("tavern", "tavern", TAVERN_POS, 0, 11, Vector2(4.5, 4.0))
+	extra_pads.append([Vector2(-22.0, -14.4), 0.0, F.Mat.FLAG, NAN, Vector2(5.5, 3.9)])        # the Flagon's forecourt
+	_structure("market_cross", "market_cross", Vector2(-6.0, -22.0), 0, 14, Vector2(2.75, 2.75), F.Mat.FLAG)
+	_structure("granary", "granary", Vector2(24.25, -19.75), 3, 13, Vector2(3.75, 3.9))
+	_structure("smithy", "smithy", Vector2(24.5, 6.75), 2, 12, Vector2(4.0, 3.75))
+	_structure("cottage_flagon", "cottage", Vector2(-32.0, -11.5), 1, 22, Vector2(3.1, 3.5))
+	_structure("cottage_nw", "cottage", Vector2(-27.0, 11.5), 1, 21, Vector2(3.1, 3.5))
+	_structure("cottage_n", "cottage", Vector2(-10.5, -33.0), 0, 22, Vector2(3.5, 3.1))
+	_structure("cottage_ne", "cottage", Vector2(10.5, -31.5), 0, 23, Vector2(3.5, 3.1))
+	_structure("cottage_e", "cottage", Vector2(32.75, -11.75), 3, 26, Vector2(3.1, 3.5))
+	_structure("cottage_s", "cottage", Vector2(-17.0, 21.5), 2, 23, Vector2(3.5, 3.1))
+	_structure("cottage_sw", "cottage", Vector2(-4.5, 25.5), 1, 21, Vector2(3.1, 3.5))
+	smoke = ["tavern", "smithy", "cottage_flagon", "cottage_nw", "cottage_n", "cottage_ne", "cottage_e", "cottage_s", "cottage_sw", "farmstead_barn"]
+	_prop("village_well", "village_well", Vector2(-8.5, 6.5), 0, 41, 2.75, F.Mat.FLAG)
+	_prop("forge_yard", "forge_yard", Vector2(21.75, 15.0), 0, 42, 0.0)
+	extra_pads.append([Vector2(22.0, 15.0), 0.0, F.Mat.YARD, NAN, Vector2(4.25, 4.75)])
+	_prop("training_yard", "training_yard", Vector2(34.75, 16.5), 0, 42, 0.0)
+	extra_pads.append([Vector2(34.75, 16.5), 0.0, F.Mat.YARD, NAN, Vector2(5.75, 5.5)])
+	# Stalls: vendor behind the counter, customer in front (the market zone's vendor_* and stall_front_* anchors).
+	_prop("stall_a", "market_stall", Vector2(-15.25, -5.5), 0, 43, 2.5, F.Mat.FLAG)
+	_prop("stall_b", "market_stall", Vector2(18.25, -8.5), 0, 44, 2.5, F.Mat.FLAG)
+	_prop("stall_c", "market_stall", Vector2(18.0, 2.5), 3, 45, 2.5, F.Mat.FLAG)
+	for k in 3:
+		sites[-1 - k]["over_road"] = true          # they stand on the square's paving, at the road's edge
+	for b: Array in [[Vector2(0.5, -15.5), 0, 61], [Vector2(10.5, -3.25), 1, 62], [Vector2(-9.5, -1.5), 1, 63]]:
+		_prop("bunting_%d" % int(b[2]), "bunting", b[0], int(b[1]), int(b[2]), 0.0)
+		sites[-1]["over_road"] = true
+	# The market fills the square: two more stalls inside the bunting, a second line of flags, the notice board by
+	# the north road, tubs and benches against the walls, a hitching rail at the west entry.
+	_prop("stall_d", "market_stall", Vector2(10.5, -16.0), 0, 46, 0.0)
+	_prop("stall_e", "market_stall", Vector2(-5.5, -10.0), 0, 47, 0.0)
+	for k in 2:
+		sites[-1 - k]["over_road"] = true
+	for b2: Array in [[Vector2(-9.5, -13.5), 1, 64], [Vector2(1.5, -25.5), 0, 65]]:
+		_prop("bunting_%d" % int(b2[2]), "bunting", b2[0], int(b2[1]), int(b2[2]), 0.0)
+		sites[-1]["over_road"] = true
+	_prop("notice_board", "notice_board", Vector2(6.5, -22.5), 0, 66, 0.0)
+	sites[-1]["over_road"] = true
+	_prop("hitching_rail", "hitching_rail", Vector2(-21.0, -4.5), 1, 67, 0.0)
+	_prop("tubs_tavern", "flower_tubs", Vector2(-19.5, -17.25), 0, 68, 0.0)
+	_prop("tubs_granary", "flower_tubs", Vector2(19.0, -22.75), 3, 69, 0.0)
+	_prop("tubs_smithy", "flower_tubs", Vector2(19.5, 4.5), 3, 70, 0.0)
+	_prop("crates_stall_e", "crates", Vector2(-9.0, -11.5), 2, 52, 0.0)
+	_prop("barrels_stall_d", "barrels", Vector2(14.25, -17.25), 0, 47, 0.0)
+	for k in 2:
+		sites[-1 - k]["over_road"] = true
+	_prop("handcart_n", "handcart", Vector2(4.5, -14.5), 3, 56, 0.0)
+	sites[-1]["over_road"] = true
+	# Three trees on the square's rim, each in a kerbed bed with a seat (flora instances, see town_trees).
+	for tr: Array in [["nw", Vector2(-14.5, -19.5), "oak_a", 71], ["ne", Vector2(15.5, -20.0), "oak_b", 72], ["sw", Vector2(-15.5, 8.25), "birch_a", 73]]:
+		_prop("tree_ring_" + String(tr[0]), "tree_ring", tr[1], 0, int(tr[3]), 1.5)
+		sites[-1]["over_road"] = true
+		town_trees.append({"pos": (tr[1] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(tr[2])})
+	# The middle of the square: a fountain with a lantern, ringed by flagstones (it was 30 m of bare setts).
+	_prop("market_fountain", "market_fountain", F.SQUARE_C, 0, 74, 2.75, F.Mat.FLAG)
+	sites[-1]["over_road"] = true
+	_prop("sign_tavern", "sign", Vector2(-26.75, -18.0), 0, 0, 0.0)
+	_prop("sign_smithy", "sign", Vector2(20.25, 9.75), 0, 1, 0.0)
+	_prop("barrels_tavern", "barrels", Vector2(-17.5, -20.75), 1, 46, 0.0)
+	_prop("crates_granary", "crates", Vector2(21.0, -15.25), 0, 50, 0.0)
+	_prop("crates_square", "crates", Vector2(-13.5, -14.5), 1, 51, 0.0)
+	_prop("handcart", "handcart", Vector2(11.5, 7.0), 1, 55, 0.0)
+	_prop("woodpile_flagon", "woodpile", Vector2(-32.5, -16.75), 0, 81, 0.0)
+	_prop("woodpile_nw", "woodpile", Vector2(-27.5, 16.5), 0, 82, 0.0)
+	_prop("woodpile_n", "woodpile", Vector2(-15.5, -33.5), 1, 83, 0.0)
+	_prop("woodpile_e", "woodpile", Vector2(33.0, -17.0), 0, 84, 0.0)
+	_prop("woodpile_s", "woodpile", Vector2(-22.0, 22.0), 1, 85, 0.0)
+	for g: Array in [["n", Vector2(-10.0, -39.75), 2], ["ne", Vector2(11.0, -38.25), 2], ["nw", Vector2(-33.75, 11.25), 3],
+			["s", Vector2(-17.0, 28.0), 0], ["e", Vector2(39.25, -11.75), 1], ["sw", Vector2(-11.0, 26.0), 3]]:
+		var gp: Vector2 = g[1]
+		_prop("garden_" + String(g[0]), "garden", gp, int(g[2]), 90 + sites.size(), 0.0)
+		var gh := Vector2(3.0, 2.5) if (int(g[2]) & 1) == 0 else Vector2(2.5, 3.0)
+		extra_pads.append([gp, 0.0, F.Mat.SOIL, NAN, gh])
+	_lamps()
+	# ---- the farm, the tower and the valley's landmarks
+	_structure("farmstead_barn", "farmstead", Vector2(112.0, 18.0), 2, 26, Vector2(4.5, 4.5))
+	_structure("watchtower", "watchtower", Vector2(-42.0, 172.0), 0, 31, Vector2(4.0, 4.0), F.Mat.ROCK)
+	_prop("hay_a", "hay_rick_and_wain", Vector2(97.0, 29.0), 0, 51, 4.0)
+	_prop("hay_b", "hay_rick_and_wain", Vector2(128.0, 12.0), 1, 52, 4.0)
+	_prop("wayside_shrine", "wayside_shrine", SHRINE_POS, 0, 53, 2.0, -1, true)
+	_prop("standing_stones", "standing_stones_or_fairy_ring", Vector2(136.0, 152.0), 0, 54, 6.0, -1, true)
+	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
+	_prop("quarry_crane", "quarry_crane", Vector2(3.0, -150.0), 1, 58, 5.5, F.Mat.SCREE)
+	_prop("barrow_arch", "barrow_arch", Vector2(-14.0, 136.0), 2, 59, 0.0)
+	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, NAN, Vector2(5.5, 6.5)])
+	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
+	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
+	sites[-1]["y"] = 0.0
+	sites[-1]["over_road"] = true
+	_prop("fishing_jetty", "jetty", JETTY_POS, 0, 64, 0.0)
+	sites[-1]["y"] = wl + 0.6
+	sites[-1]["over_road"] = true
+	decks.append({"rect": Rect2(-69.5, 27.5, 5.25, 5.5), "y": wl + 0.6})
+	decks.append({"rect": Rect2(-64.5, 29.375, 8.5, 1.75), "y": wl + 0.6})
+	# The watermill stands on a stone quay at the pond's west shore, its wheel in a race between the quay and the dam.
+	var mill_y := snappedf(maxf(landscape.sample_height(MILL_POS.x, MILL_POS.y), wl + 1.0), 0.25)
+	_structure("watermill", "watermill", MILL_POS, 0, 15, Vector2.ZERO)
+	sites[-1]["y"] = mill_y
+	extra_pads.append([MILL_POS + Vector2(-1.15, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(4.6, 4.25), 2.0])
+	# East of the race the mill's far wall stands on its own pier, so the race is a channel under the wheel.
+	extra_pads.append([MILL_POS + Vector2(3.875, 0.0), 0.0, F.Mat.FLAG, mill_y, Vector2(1.125, 4.25), 0.5])
+	extra_pads.append([MILL_POS + Vector2(2.125, 0.0), 0.0, F.Mat.GRAVEL, wl - 1.0, Vector2(0.625, 3.75), 0.5])
+	extra_pads.append([MILL_DAM, 0.0, F.Mat.ROCK, wl + 0.65, Vector2(2.5, 5.5), 2.0])
+	_prop("mill_sacks", "crates", MILL_POS + Vector2(-2.5, 4.75), 2, 52, 0.0)
+	# A rock spit at the foot of the falls, so the traveller stands dry before them.
+	extra_pads.append([FALLS_SPIT, 4.25, F.Mat.ROCK, wl + 0.65, Vector2.ZERO, 2.5])
+	extra_pads.append([FALLS_SPIT + Vector2(5.0, 1.5), 3.0, F.Mat.GRAVEL, wl + 0.65, Vector2.ZERO, 2.5])
 	# Roadside vignettes: exactly the planner's placements (yaw snapped to the voxel grid's quarter turns).
 	for pl: Dictionary in grammar.placements:
 		var t := String(pl["type"])
@@ -86,29 +173,47 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int, town: bool) -> 
 		var yaw := float(pl["yaw"])
 		sites.append({"id": String(pl["id"]), "kind": "prop", "type": t, "pos": pl["pos"] as Vector2,
 			"rot": quarter(Vector2(sin(yaw), cos(yaw))), "seed": int(pl.get("number", 1)) + 100, "radius": float(pad[0]),
-			"pad_mat": int(pad[1]), "vignette": true, "placement": pl})
+			"pad_mat": int(pad[1]), "vignette": true, "placement": pl, "half": Vector2.ZERO})
 	_boundaries()
 
 
+## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].
 func pads() -> Array:
 	var out: Array = []
+	# The square is one level floor out to its flagged rim; lots and stalls on the paving keep that level (a pad at
+	# the ground's own height left 0.25 m ledges across the setts), the rest set their own pads after.
+	out.append([F.SQUARE_C, 0.0, -1, SQUARE_Y, F.SQUARE_R, 4.0])
 	for s: Dictionary in sites:
-		if float(s["radius"]) > 0.0:
-			out.append([s["pos"], float(s["radius"]), int(s["pad_mat"])])
+		var half: Vector2 = s.get("half", Vector2.ZERO)
+		var p: Vector2 = s["pos"]
+		var hgt := SQUARE_Y if F.square_weight(p.x, p.y) > 0.0 else NAN
+		if half != Vector2.ZERO:
+			out.append([p, 0.0, int(s["pad_mat"]), hgt, half])
+		elif float(s["radius"]) > 0.0:
+			out.append([p, float(s["radius"]), int(s["pad_mat"]), hgt, Vector2.ZERO])
+	out.append_array(extra_pads)
 	return out
 
 
-func _structure(id: String, type: String, pos: Vector2, rot: int, sd: int, radius: float, mat := int(F.Mat.YARD)) -> void:
-	sites.append({"id": id, "kind": "structure", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd, "radius": radius, "pad_mat": mat, "vignette": false})
+## Buildings: `half` is the levelled lot (half extents in world axes, m).
+func _structure(id: String, type: String, pos: Vector2, rot: int, sd: int, half: Vector2, mat := int(F.Mat.YARD)) -> void:
+	sites.append({"id": id, "kind": "structure", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd,
+		"radius": maxf(half.x, half.y), "half": half, "pad_mat": mat, "vignette": false})
 
 
 func _prop(id: String, type: String, pos: Vector2, rot: int, sd: int, radius: float, mat := -1, vignette := false) -> void:
-	sites.append({"id": id, "kind": "prop", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd, "radius": radius, "pad_mat": mat, "vignette": vignette})
+	sites.append({"id": id, "kind": "prop", "type": type, "pos": pos.snapped(Vector2(0.25, 0.25)), "rot": rot, "seed": sd,
+		"radius": radius, "half": Vector2.ZERO, "pad_mat": mat, "vignette": vignette})
 
 
 func _clear_of_sites(p: Vector2, pad: float) -> bool:
 	for s: Dictionary in sites:
-		if (s["pos"] as Vector2).distance_to(p) < float(s["radius"]) + pad:
+		var half: Vector2 = s.get("half", Vector2.ZERO)
+		var sp: Vector2 = s["pos"]
+		if half != Vector2.ZERO:
+			if absf(p.x - sp.x) < half.x + pad and absf(p.y - sp.y) < half.y + pad:
+				return false
+		elif sp.distance_to(p) < maxf(float(s["radius"]), 0.75) + pad:
 			return false
 	return true
 
@@ -128,7 +233,7 @@ func _lamps() -> void:
 			var tg: Vector2 = smp["tangent"]
 			var nrm := Vector2(-tg.y, tg.x) * (1.0 if (k % 2) == 0 else -1.0)
 			var lp := p + nrm * (hw + 1.0)
-			if _clear_of_sites(lp, 1.0):
+			if _clear_of_sites(lp, 1.0) and F.square_weight(lp.x, lp.y) < 0.35:
 				_prop("lamp_%d" % k, "lamp_post", lp, quarter(-nrm), 70 + k, 0.0)
 			k += 1
 			s += 17.0
@@ -173,3 +278,14 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
+	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open
+	# where the roads pass).
+	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
+			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
+		var fa: Vector2 = fr[0]
+		var fb: Vector2 = fr[1]
+		var fp := PackedVector2Array()
+		var fn := int(ceil(fa.distance_to(fb)))
+		for k in fn + 1:
+			fp.append(fa.lerp(fb, float(k) / float(fn)))
+		runs.append({"type": "fence", "pts": fp, "road": "town"})

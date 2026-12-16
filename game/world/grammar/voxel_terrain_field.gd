@@ -20,11 +20,17 @@ const TILES := 8
 const TILE_M := 64.0
 const DG := 513                 # design nodes per axis (1 m spacing)
 const MARGIN := 4
-const VERSION := 4
-const SETT_SHADE: Array[int] = [1, 1, 2, 2, 1, 2, 0, 3]
+const VERSION := 5
+## The paved square of Belorgard: an ellipse (centre, radii in m) with a ragged rim. Roads into it are cobbled out
+## to TOWN_R. Both are read by the site plan and the flora scatter too.
+const SQUARE_C := Vector2(0.5, -7.0)
+const SQUARE_R := Vector2(20.5, 17.5)
+const TOWN_R := 62.0
 
 # Material ids (cell byte = id * 4 + shade).
-enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SAND, SILT, ROCK, SCREE, SOIL, STUBBLE, MUD, YARD, MOSS }
+## COBBLE / COBBLE_Z are setts with the long side along x / z; their shade is a state (0 plain, 1 wheel line,
+## 2 mossy, 3 sooty) that voxel_terrain.gdshader draws. FLAG and KERB use state 2 for moss.
+enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SAND, SILT, ROCK, SCREE, SOIL, STUBBLE, MUD, YARD, MOSS, COBBLE_Z, KERB }
 
 var landscape: ValleyLandscapeBuilder
 var seed_val := 1
@@ -36,13 +42,17 @@ var d_bed := PackedFloat32Array()       # road bed height at the nearest centrel
 var d_kind := PackedByteArray()         # road kind at the nearest road (1 highroad, 2 trail)
 var d_river := PackedFloat32Array()     # river edge distance (m)
 var d_slope := PackedFloat32Array()
+var d_hw := PackedFloat32Array()        # half width of the nearest road (m)
+var d_dir := PackedByteArray()          # 1 when the nearest road runs more along z than along x
 
 var tiles_h: Array = []                 # TILES*TILES PackedInt32Array (TILE*TILE)
 var tiles_m: Array = []                 # TILES*TILES PackedByteArray
 var min_h := 0.0
 var max_h := 0.0
 var build_ms := 0
-## Level pads under buildings and vignettes: [x, z, radius, height (m), material or -1]. Set with add_pads().
+var build_steps := {}              # design_ms, tiles_ms, bumps_ms of the last build
+## Level pads under buildings and vignettes: [x, z, radius, height (m), material or -1, half x, half z]. A pad with
+## half extents is a rectangle (radius is then unused). Given to build().
 var pads: Array = []
 var _tile_pads: Array = []
 
@@ -54,18 +64,36 @@ var _seg_ha := PackedFloat32Array()
 var _seg_hb := PackedFloat32Array()
 
 
-func build(p_landscape: ValleyLandscapeBuilder, p_seed: int) -> void:
+func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = []) -> void:
 	var t0 := Time.get_ticks_msec()
 	landscape = p_landscape
 	seed_val = p_seed
 	water_level = ValleyLandscapeBuilder.WATER_LEVEL
 	_prepare_road_beds()
-	_build_design_grids()
-	tiles_h.resize(TILES * TILES)
-	tiles_m.resize(TILES * TILES)
-	var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
-	_fix_bumps()
+	_set_pads(pad_list)
+	# The field is a pure function of the seed, the pads and four scripts. It takes 8 to 10 s to compute and a
+	# quarter of a second to read back, so it is kept on disk under a key made of exactly those inputs.
+	var cache_path := _cache_path(pad_list)
+	build_steps = {"cached": false}
+	if cache_path == "" or not _cache_read(cache_path):
+		var t1 := Time.get_ticks_msec()
+		_build_design_grids()
+		build_steps["design_ms"] = Time.get_ticks_msec() - t1
+		tiles_h.clear()
+		tiles_m.clear()
+		tiles_h.resize(TILES * TILES)
+		tiles_m.resize(TILES * TILES)
+		t1 = Time.get_ticks_msec()
+		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
+		build_steps["tiles_ms"] = Time.get_ticks_msec() - t1
+		t1 = Time.get_ticks_msec()
+		_fix_bumps()
+		build_steps["bumps_ms"] = Time.get_ticks_msec() - t1
+		if cache_path != "":
+			_cache_write(cache_path)
+	else:
+		build_steps["cached"] = true
 	var lo := 1 << 30
 	var hi := -(1 << 30)
 	for t in TILES * TILES:
@@ -78,31 +106,146 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int) -> void:
 	build_ms = Time.get_ticks_msec() - t0
 
 
-## Levels the ground under each pad (a 3 m stepped apron outside the radius) and rebuilds only the tiles touched.
-## Pad height is the ground at its centre as first built. p: [Vector2 centre, radius, material or -1].
-func add_pads(list: Array) -> void:
-	var touched := {}
-	if _tile_pads.is_empty():
-		_tile_pads.resize(TILES * TILES)
-		for t in TILES * TILES:
-			_tile_pads[t] = []
+# ------------------------------------------------------------------ disk cache
+
+const CACHE_DIR := "user://cache"
+const CACHE_PREFIX := "voxel_field_"
+const CACHE_MAGIC := 0x56464C32         # "VFL2"
+const CACHE_KEEP := 4                   # files kept (other worktrees and seeds share the folder)
+const CACHE_INPUTS: Array[String] = [
+	"res://world/grammar/voxel_terrain_field.gd", "res://scenes/valley/valley_landscape_builder.gd",
+	"res://world/grammar/valley_site_plan.gd", "res://world/grammar/world_grammar.gd",
+]
+
+## "" when the cache cannot be trusted: a script's source is not readable (an export without sources), or the
+## environment sets REALM_NO_FIELD_CACHE.
+func _cache_path(pad_list: Array) -> String:
+	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for p: String in CACHE_INPUTS:
+		var sc := load(p) as GDScript
+		if sc == null or sc.source_code.length() < 64:
+			return ""
+		ctx.update(sc.source_code.to_utf8_buffer())
+	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())
+	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+func _cache_floats() -> Array:
+	return [d_h, d_road, d_bed, d_river, d_slope, d_hw]
+
+
+func _cache_read(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != CACHE_MAGIC:
+		return false
+	var want := DG * DG
+	var fl: Array = []
+	for k in 6:
+		var a := f.get_buffer(want * 4).to_float32_array()
+		if a.size() != want:
+			return false
+		fl.append(a)
+	var kind := f.get_buffer(want)
+	var dir := f.get_buffer(want)
+	if kind.size() != want or dir.size() != want:
+		return false
+	var th: Array = []
+	var tm: Array = []
+	for t in TILES * TILES:
+		var h := f.get_buffer(TILE * TILE * 4).to_int32_array()
+		var m := f.get_buffer(TILE * TILE)
+		if h.size() != TILE * TILE or m.size() != TILE * TILE:
+			return false
+		th.append(h)
+		tm.append(m)
+	if f.get_32() != CACHE_MAGIC:
+		return false
+	d_h = fl[0]
+	d_road = fl[1]
+	d_bed = fl[2]
+	d_river = fl[3]
+	d_slope = fl[4]
+	d_hw = fl[5]
+	d_kind = kind
+	d_dir = dir
+	tiles_h = th
+	tiles_m = tm
+	return true
+
+
+## Written beside the final name and renamed, so two processes building the same field cannot tear the file.
+func _cache_write(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_32(CACHE_MAGIC)
+	for a: PackedFloat32Array in _cache_floats():
+		f.store_buffer(a.to_byte_array())
+	f.store_buffer(d_kind)
+	f.store_buffer(d_dir)
+	for t in TILES * TILES:
+		f.store_buffer((tiles_h[t] as PackedInt32Array).to_byte_array())
+		f.store_buffer(tiles_m[t] as PackedByteArray)
+	f.store_32(CACHE_MAGIC)
+	f.close()
+	var dir := DirAccess.open(CACHE_DIR)
+	if dir == null:
+		return
+	if dir.rename(tmp.get_file(), path.get_file()) != OK:
+		dir.remove(tmp.get_file())
+	# Keep the newest few.
+	var olds: Array = []
+	for fname in dir.get_files():
+		if fname.begins_with(CACHE_PREFIX) and fname.ends_with(".bin"):
+			olds.append([FileAccess.get_modified_time(CACHE_DIR + "/" + fname), fname])
+	olds.sort()
+	for k in maxi(olds.size() - CACHE_KEEP, 0):
+		dir.remove(String(olds[k][1]))
+
+
+## Pads are levelled while the tiles are built (one pass). p: [Vector2 centre, radius, material or -1,
+## height (m) or NAN for the design ground at the centre, Vector2 half extents or ZERO for a circle, apron (m)].
+func _set_pads(list: Array) -> void:
+	pads.clear()
+	_tile_pads.clear()
+	_tile_pads.resize(TILES * TILES)
+	for t in TILES * TILES:
+		_tile_pads[t] = []
 	for p: Array in list:
 		var c: Vector2 = p[0]
 		var r := float(p[1])
-		var rec := [c.x, c.y, r, roundf(height_at(c.x, c.y) * 4.0) / 4.0, int(p[2])]
+		var hgt := NAN
+		if p.size() > 3:
+			hgt = float(p[3])
+		if is_nan(hgt):
+			hgt = roundf(landscape.sample_height(c.x, c.y) * 4.0) / 4.0
+		var half := Vector2.ZERO
+		if p.size() > 4:
+			half = p[4]
+		var apron := 3.0
+		if p.size() > 5:
+			apron = float(p[5])
+		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron]
 		pads.append(rec)
-		var reach := r + 3.0 + float(MARGIN) * CELL
+		var reach := maxf(r, maxf(half.x, half.y) * 1.42) + apron + float(MARGIN) * CELL
 		for tj in range(int(floor((c.y - reach + HALF) / TILE_M)), int(floor((c.y + reach + HALF) / TILE_M)) + 1):
 			for ti in range(int(floor((c.x - reach + HALF) / TILE_M)), int(floor((c.x + reach + HALF) / TILE_M)) + 1):
 				if ti >= 0 and tj >= 0 and ti < TILES and tj < TILES:
 					(_tile_pads[tj * TILES + ti] as Array).append(rec)
-					touched[tj * TILES + ti] = true
-	var ids: Array = touched.keys()
-	if ids.is_empty():
-		return
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void: _tile_task(int(ids[i])), ids.size(), -1, true, "voxel terrain pads")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
-	_fix_bumps()
+
+
+## 0..1 inside the paved square (1 at the centre, 0 at the rim and beyond).
+static func square_weight(x: float, z: float) -> float:
+	var dx := (x - SQUARE_C.x) / SQUARE_R.x
+	var dz := (z - SQUARE_C.y) / SQUARE_R.y
+	return clampf(1.0 - (dx * dx + dz * dz), 0.0, 1.0)
 
 
 # ------------------------------------------------------------------ queries (main thread or workers)
@@ -193,10 +336,23 @@ func collision_heights() -> PackedFloat32Array:
 	var grp := WorkerThreadPool.add_group_task(func(nj: int) -> void:
 		var row := PackedFloat32Array()
 		row.resize(NODES)
-		var cj := nj * 2
+		var cj1 := mini(nj * 2, N - 1)
+		var cj0 := maxi(nj * 2 - 1, 0)
+		var prev_t := -1
+		var a0 := PackedInt32Array()
+		var a1 := PackedInt32Array()
 		for ni in NODES:
-			var ci := ni * 2
-			row[ni] = float(cell_h(ci - 1, cj - 1) + cell_h(ci, cj - 1) + cell_h(ci - 1, cj) + cell_h(ci, cj)) * (CELL * 0.25)
+			var ci1 := mini(ni * 2, N - 1)
+			var ci0 := maxi(ni * 2 - 1, 0)
+			var sum := 0
+			for ci: int in [ci0, ci1]:
+				var tcol := ci >> 8
+				if tcol != prev_t:
+					prev_t = tcol
+					a0 = tiles_h[(cj0 >> 8) * TILES + tcol]
+					a1 = tiles_h[(cj1 >> 8) * TILES + tcol]
+				sum += a0[(cj0 & 255) * TILE + (ci & 255)] + a1[(cj1 & 255) * TILE + (ci & 255)]
+			row[ni] = float(sum) * (CELL * 0.25)
 		rows[nj] = row,
 		NODES, -1, true, "voxel terrain collision")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
@@ -214,50 +370,81 @@ func count_bumps() -> int:
 
 
 ## Cells standing above, or sunk below, all four neighbours: [Vector3i(ci, cj, replacement height)].
-func _find_bumps() -> Array:
+## `only`: tile ids to scan (empty = all).
+func _find_bumps(only: Array = []) -> Array:
+	var ids: Array = only
+	if ids.is_empty():
+		ids = range(TILES * TILES)
 	var found: Array = []
-	found.resize(TILES * TILES)
-	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
+	found.resize(ids.size())
+	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		var t := int(ids[k])
 		var ti := t % TILES
 		var tj := t / TILES
+		var arr: PackedInt32Array = tiles_h[t]
 		var out: Array = []
 		for j in TILE:
 			var cj := tj * TILE + j
 			if cj == 0 or cj == N - 1:
 				continue
+			var row := j * TILE
+			var inner_j := j > 0 and j < TILE - 1
 			for i in TILE:
-				var ci := ti * TILE + i
-				if ci == 0 or ci == N - 1:
-					continue
-				var h := cell_h(ci, cj)
-				var a := cell_h(ci - 1, cj)
-				var b := cell_h(ci + 1, cj)
-				var d := cell_h(ci, cj - 1)
-				var e := cell_h(ci, cj + 1)
+				var h := arr[row + i]
+				var a: int
+				var b: int
+				var d: int
+				var e: int
+				if inner_j and i > 0 and i < TILE - 1:
+					a = arr[row + i - 1]
+					b = arr[row + i + 1]
+					if (h > a) != (h > b) or h == a or h == b:
+						continue
+					d = arr[row + i - TILE]
+					e = arr[row + i + TILE]
+				else:
+					var ci := ti * TILE + i
+					if ci == 0 or ci == N - 1:
+						continue
+					a = cell_h(ci - 1, cj)
+					b = cell_h(ci + 1, cj)
+					d = cell_h(ci, cj - 1)
+					e = cell_h(ci, cj + 1)
 				if h > a and h > b and h > d and h > e:
-					out.append(Vector3i(ci, cj, maxi(maxi(a, b), maxi(d, e))))
+					out.append(Vector3i(ti * TILE + i, cj, maxi(maxi(a, b), maxi(d, e))))
 				elif h < a and h < b and h < d and h < e:
-					out.append(Vector3i(ci, cj, mini(mini(a, b), mini(d, e))))
-		found[t] = out,
-		TILES * TILES, -1, true, "voxel terrain bumps")
+					out.append(Vector3i(ti * TILE + i, cj, mini(mini(a, b), mini(d, e))))
+		found[k] = out,
+		ids.size(), -1, true, "voxel terrain bumps")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var all: Array = []
-	for t in TILES * TILES:
-		all.append_array(found[t] as Array)
+	for k in ids.size():
+		all.append_array(found[k] as Array)
 	return all
 
 
 ## The tile passes leave a handful of single-cell bumps where two rules meet; level them (in a fixed order).
+## After the first round only the tiles that changed, and their neighbours, are scanned again.
 func _fix_bumps() -> void:
+	var scan: Array = []
 	for _round in 6:
-		var list := _find_bumps()
+		var list := _find_bumps(scan)
 		if list.is_empty():
 			return
+		var touched := {}
 		for b: Vector3i in list:
 			var t := (b.y / TILE) * TILES + (b.x / TILE)
 			var arr: PackedInt32Array = tiles_h[t]
 			arr[(b.y % TILE) * TILE + (b.x % TILE)] = b.z
 			tiles_h[t] = arr
+			for dj in range(-1, 2):
+				for di in range(-1, 2):
+					var ti := b.x / TILE + di
+					var tj := b.y / TILE + dj
+					if ti >= 0 and tj >= 0 and ti < TILES and tj < TILES:
+						touched[tj * TILES + ti] = true
+		scan = touched.keys()
+		scan.sort()
 
 
 func digest() -> String:
@@ -288,7 +475,8 @@ func _prepare_road_beds() -> void:
 		for k in poly.size():
 			var p := poly[k]
 			var redge := landscape._query_river_info(p.x, p.y).x
-			hs[k] = ValleyLandscapeBuilder.BRIDGE_END_Y if redge < 6.0 else landscape.sample_height(p.x, p.y)
+			# A road never runs under water: where it skirts the millpond it is a causeway.
+			hs[k] = ValleyLandscapeBuilder.BRIDGE_END_Y if redge < 6.0 else maxf(landscape.sample_height(p.x, p.y), water_level + 0.7)
 		for _pass in 3:
 			var prev := hs.duplicate()
 			for k in range(1, poly.size() - 1):
@@ -315,6 +503,8 @@ func _build_design_grids() -> void:
 	d_kind.resize(DG * DG)
 	d_river.resize(DG * DG)
 	d_slope.resize(DG * DG)
+	d_hw.resize(DG * DG)
+	d_dir.resize(DG * DG)
 	for j in DG:
 		var r: Array = rows[j]
 		var rh: PackedFloat32Array = r[0]
@@ -322,8 +512,12 @@ func _build_design_grids() -> void:
 		var rb: PackedFloat32Array = r[2]
 		var rk: PackedByteArray = r[3]
 		var rv: PackedFloat32Array = r[4]
+		var rw: PackedFloat32Array = r[5]
+		var rd: PackedByteArray = r[6]
 		var base := j * DG
 		for i in DG:
+			d_hw[base + i] = rw[i]
+			d_dir[base + i] = rd[i]
 			d_h[base + i] = rh[i]
 			d_road[base + i] = rr[i]
 			d_bed[base + i] = rb[i]
@@ -347,6 +541,10 @@ func _design_row_task(j: int, rows: Array) -> void:
 	var rb := PackedFloat32Array()
 	var rk := PackedByteArray()
 	var rv := PackedFloat32Array()
+	var rw := PackedFloat32Array()
+	var rd := PackedByteArray()
+	rw.resize(DG)
+	rd.resize(DG)
 	rh.resize(DG)
 	rr.resize(DG)
 	rb.resize(DG)
@@ -361,6 +559,8 @@ func _design_row_task(j: int, rows: Array) -> void:
 		var best := 99.0
 		var bed := 0.0
 		var kind := 0
+		var hw := 3.0
+		var along_z := 0
 		var key := ValleyLandscapeBuilder._bucket_coord(z) * 16 + ValleyLandscapeBuilder._bucket_coord(x)
 		if buckets.has(key):
 			var p := Vector2(x, z)
@@ -374,10 +574,14 @@ func _design_row_task(j: int, rows: Array) -> void:
 					best = edge
 					bed = lerpf(_seg_ha[si], _seg_hb[si], t)
 					kind = _seg_kind[si]
+					hw = _seg_hw[si]
+					along_z = 1 if absf(ab.y) > absf(ab.x) else 0
 		rr[i] = minf(best, 99.0)
 		rb[i] = bed
 		rk[i] = kind
-	rows[j] = [rh, rr, rb, rk, rv]
+		rw[i] = hw
+		rd[i] = along_z
+	rows[j] = [rh, rr, rb, rk, rv, rw, rd]
 
 
 # ------------------------------------------------------------------ tiles
@@ -442,21 +646,36 @@ func _tile_task(t: int) -> void:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
 				var pdz := (floorf(z * 2.0) + 0.5) * 0.5 - float(pd[1])
+				var dd := 0.0
 				var pr := float(pd[2])
-				var d2 := pdx * pdx + pdz * pdz
-				if d2 < (pr + 3.0) * (pr + 3.0) and not on_road:
-					var dd := sqrt(d2)
-					h = lerpf(float(pd[3]), h, _sstep(pr, pr + 3.0, dd))
+				if float(pd[5]) > 0.0:
+					# Rectangle: distance outside the box (0 inside); the apron starts at its edge.
+					var ox := maxf(absf(pdx) - float(pd[5]), 0.0)
+					var oz := maxf(absf(pdz) - float(pd[6]), 0.0)
+					dd = sqrt(ox * ox + oz * oz)
+					pr = 0.0
+				else:
+					dd = sqrt(pdx * pdx + pdz * pdz)
+				var ap := float(pd[7])
+				# Roads keep their own bed, except where they cross the square: its floor is laid over them (a road
+				# bed left a 0.25 m hump across the setts at the crossroads).
+				var square_pad := float(pd[5]) == SQUARE_R.x and float(pd[6]) == SQUARE_R.y
+				if dd < pr + ap and (not on_road or square_pad):
+					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
 						unit = 1
-						if dd <= pr - 0.5:
+						if dd <= pr - 0.5 or pr == 0.0:
 							pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + TILE:
-				mm[(lj - MARGIN) * TILE + (li - MARGIN)] = _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[r + (DG if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)])
+				var nr := r + (DG if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
+				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
 				if pad_mat >= 0 and road > 0.4:
-					mm[(lj - MARGIN) * TILE + (li - MARGIN)] = pad_mat * 4 + (mm[(lj - MARGIN) * TILE + (li - MARGIN)] & 3)
+					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
+					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
+						mb = pad_mat * 4 + (0 if paved else (mb & 3))
+				mm[(lj - MARGIN) * TILE + (li - MARGIN)] = mb
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
@@ -496,12 +715,11 @@ func _tile_task(t: int) -> void:
 	tiles_m[t] = mm
 
 
-func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int) -> int:
-	# Shade: one value per 2 m patch, drifting over ~30 m so meadows have light and dark fields.
+func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
+	# Shade: soft 5-9 m fields drifting over ~30 m, with cell-stepped edges (never a per-patch checkerboard).
 	var pi := ci >> 3
 	var pj := cj >> 3
 	var drift := ValleyLandscapeBuilder._vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401)
-	# Shade fields: soft 5-9 m blobs with cell-stepped edges (never a per-patch checkerboard).
 	var blob := ValleyLandscapeBuilder._vnoise(float(pi) * 0.31 + 3.0, float(pj) * 0.31 - 7.0, s + 77)
 	var pr := blob * 0.7 + drift * 0.3
 	var shade := clampi(int((pr - 0.2) * 6.6), 0, 3)
@@ -509,43 +727,67 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 	var vr := sqrt(x * x + z * z)
 	var wet := river > 0.5 and h < water_level + 0.1
 	if river <= 0.5 and h < water_level + 0.05:
-		mat = Mat.SILT if h < water_level - 1.4 else Mat.GRAVEL
-	elif road < 0.0 and river > 0.5:
-		var lat := road + (3.4 if kind == 1 else 2.4)      # distance from the centre line (about)
-		if kind == 1:
-			if vr < 66.0:
-				# Setts in 0.5 m stones; the shade comes from the stone, not the 2 m patch.
-				mat = Mat.COBBLE
-				shade = SETT_SHADE[int(_h2(ci >> 1, (cj + ((ci >> 1) & 1)) >> 1, s + 5) * 7.99)]
+		# The bed: silt in the deep channel, gravel on the shelves, in broad fields (it shows through the water).
+		mat = Mat.SILT if h < water_level - 1.1 else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
+	elif road < 0.0 and river > 0.5 and square_weight(x, z) <= 0.03:
+		var lat := road + hw                              # distance from the centre line
+		var edge := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
+		var town := vr < TOWN_R + 9.0 * (ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 31) - 0.5)
+		if town:
+			if road > -0.25:
+				mat = Mat.KERB
+				shade = 2 if edge > 0.62 else 0
 			else:
-				var rut := absf(lat - 1.0) < 0.3
-				var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
-				if rut:
-					mat = Mat.RUT
-				elif lat < 0.42 and worn > 0.38:
-					mat = Mat.VERGE
-				else:
-					mat = Mat.DIRT
-		else:
-			mat = Mat.DIRT if road < -0.7 else Mat.VERGE
-			if mat == Mat.DIRT and _h2(ci >> 2, cj >> 2, s + 37) > 0.9:
+				mat = Mat.COBBLE_Z if along_z == 0 else Mat.COBBLE
+				shade = 0
+				if absf(lat - hw * 0.36) < 0.13:
+					shade = 1                                 # wheel lines
+				elif road > -1.0 and edge > 0.56:
+					shade = 2                                 # moss creeping in from the kerb
+		elif kind == 1:
+			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
+			if road > -0.25 - 0.7 * edge * edge:
+				mat = Mat.VERGE                               # ragged grass shoulder
+			elif absf(lat - 1.0) < 0.26:
 				mat = Mat.RUT
-	elif vr < 13.5:
-		mat = Mat.COBBLE
-		shade = SETT_SHADE[int(_h2(ci >> 1, (cj + ((ci >> 1) & 1)) >> 1, s + 5) * 7.99)]
+			elif lat < 0.5 and worn > 0.40:
+				mat = Mat.VERGE                               # grassy crown between the ruts
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+		else:
+			if road > -0.5 - 0.6 * edge:
+				mat = Mat.VERGE
+			elif lat < 0.75 and edge < 0.34:
+				mat = Mat.RUT                                 # damp hollows along the worn middle
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+	elif square_weight(x, z) > 0.0:
+		# The square: setts laid in concentric courses round the middle, a flagstone course every 3.5 m and a
+		# flagged rim with moss in it.
+		var ax := absf(x - SQUARE_C.x)
+		var az := absf(z - SQUARE_C.y)
+		var ring := int(maxf(ax, az) * 4.0)
+		var sw := square_weight(x, z)
+		if sw < 0.10 or (ring % 14) == 13:
+			mat = Mat.FLAG
+			shade = 2 if (sw < 0.10 and blob > 0.52) else 0
+		else:
+			mat = Mat.COBBLE if az > ax else Mat.COBBLE_Z
+			shade = 2 if (sw < 0.2 and blob > 0.6) else 0
 	elif wet or (river < 2.5 and h < water_level + 0.6):
-		mat = Mat.SAND if _h2(pi, pj, s + 3) > 0.45 else Mat.GRAVEL
+		mat = Mat.SAND if (h > water_level + 0.3 or blob > 0.5) else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
 	elif unit >= 4 or slope > 0.95:
 		mat = Mat.ROCK if (unit >= 6 or _h2(pi >> 1, pj >> 1, s + 9) > 0.35) else Mat.MOSS
 	elif road < 0.9 and river > 0.5:
 		mat = Mat.VERGE
 	else:
 		var q_d := Vector2(x - 12.0, z + 148.0).length()
-		var ty_d := Vector2(x - 34.0, z - 16.0).length()
 		if q_d < 19.0:
 			mat = Mat.SCREE if _h2(pi, pj, s + 13) > 0.3 else Mat.ROCK
-		elif ty_d < 7.5:
-			mat = Mat.YARD
 		elif x > 74.0 and x < 176.0 and z > 22.0 and z < 84.0 and slope < 0.2:
 			# Strip fields: 6 m lands running east-west, alternating crop and fallow, with a grass balk between.
 			var land := int(floor((z - 22.0) / 6.0))
@@ -554,10 +796,10 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 				mat = Mat.VERGE
 			elif (land & 1) == 0:
 				mat = Mat.STUBBLE
-				shade = (cj >> 1) & 1
+				shade = 1
 			else:
 				mat = Mat.SOIL
-				shade = ((cj >> 1) & 1) * 2
+				shade = 1
 		else:
 			var moss_dw := _sstep(58.0, 108.0, x) * _sstep(74.0, 122.0, z)
 			var moss_n := _sstep(-85.0, -140.0, z)

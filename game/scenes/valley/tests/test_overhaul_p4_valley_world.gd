@@ -46,6 +46,8 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 	var omni_unculled := 0
 	var omni_shadowed := 0
 	var confetti_cubes := 0
+	var unranged_multimeshes := 0
+	var shadow_sets := 0
 	var stack: Array[Node] = [root_node]
 	while not stack.is_empty():
 		var cur := stack.pop_back() as Node
@@ -63,6 +65,12 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 			if mmi.visible and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
 				multimesh_nodes += 1
 				draw_calls += mmi.multimesh.mesh.get_surface_count()
+				# The tree shadow sets (one per species, shadows only, a few hundred trees near the cameras) have
+				# no range by design; everything drawn has one.
+				if mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+					shadow_sets += 1
+				elif mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
+					unranged_multimeshes += 1
 		elif cur is OmniLight3D:
 			var ol := cur as OmniLight3D
 			omni_total += 1
@@ -80,6 +88,8 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 		"omni_unculled": omni_unculled,
 		"omni_shadowed": omni_shadowed,
 		"confetti_cubes": confetti_cubes,
+		"unranged_multimeshes": unranged_multimeshes,
+		"shadow_sets": shadow_sets,
 	}
 
 
@@ -179,7 +189,8 @@ func _run() -> void:
 	var bridge_bed_y := vw.landscape.sample_grid_height(p_br.x, p_br.z)
 	var space := vw.get_world_3d().direct_space_state
 	var br_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
-		Vector3(p_br.x, bridge_y + 8.0, p_br.z), Vector3(p_br.x, vw.water_level - 4.0, p_br.z), 1
+		# 3 cm off the voxel lattice: a ray run exactly along the faces' shared edges can slip between two triangles.
+		Vector3(p_br.x + 0.03, bridge_y + 8.0, p_br.z + 0.03), Vector3(p_br.x + 0.03, vw.water_level - 4.0, p_br.z + 0.03), 1
 	))
 	var br_ray_y := (br_hit["position"] as Vector3).y if not br_hit.is_empty() else -999.0
 	var mill_rot_before := vw.mill_wheel.rotation.x if vw.mill_wheel != null else 0.0
@@ -218,6 +229,7 @@ func _run() -> void:
 	var ray_hits := 0
 	var ray_matched := 0
 	var max_err := 0.0
+	var ray_misses := ""
 	for iz in 8:
 		for ix in 8:
 			var sx := -210.0 + float(ix) * 60.0
@@ -233,6 +245,12 @@ func _run() -> void:
 				1
 			)
 			var hit := space.intersect_ray(q)
+			# Trees, rocks, thickets and field walls collide now (camera gate); look through them to the ground.
+			var skip: Array[RID] = []
+			while not hit.is_empty() and (String((hit["collider"] as Node).name).begins_with("Flora_") or String((hit["collider"] as Node).name).begins_with("BoundaryCollision_")) and skip.size() < 8:
+				skip.append(hit["rid"] as RID)
+				q.exclude = skip
+				hit = space.intersect_ray(q)
 			ray_samples += 1
 			if not hit.is_empty():
 				ray_hits += 1
@@ -252,43 +270,40 @@ func _run() -> void:
 					max_err = err
 				if err <= 0.35:
 					ray_matched += 1
+				else:
+					ray_misses += " (%.0f,%.0f: ray %.2f on %s, ground %.2f)" % [sx, sz, hy, (hit["collider"] as Node).name, expected_y]
 	_gate("P4-05", ray_samples == 64 and ray_hits == 64 and ray_matched >= 62,
 		"ground_y_at(x, z) matches live physics raycast height across 64 sampled valley coordinates",
-		"hits=%d/64 matched=%d/64 max_err=%.3fm" % [ray_hits, ray_matched, max_err],
+		"hits=%d/64 matched=%d/64 max_err=%.3fm%s" % [ray_hits, ray_matched, max_err, ray_misses],
 		"%d|%d" % [ray_hits, ray_matched])
 
-	# P4-06: Strict Draw-Call Budget (<= 180!), 0 Unculled OmniLight3Ds, 0 Confetti Cubes, >= 4,000 Organic Flora!
+	# P4-06: the voxel build's scene budget. What a frame draws is gated in the real game by route_perf.gd (350 draw
+	# calls at the worst frame); this gate holds the scene graph that makes that possible: few mesh nodes (terrain
+	# in 128 m blocks plus the tiles with real relief, the far ring, the water, one craft chunk per 64 m and one
+	# for the whole town, one glow mesh, undergrowth and boundaries merged per 128 m), every drawn MultiMesh
+	# behind a visibility range, at most five shadow-only tree sets, every lamp distance-faded and shadowless, no
+	# single-voxel cubes, a living amount of flora, and no bare 50 m cell anywhere in the basin.
 	var metrics := _count_tree_metrics(vw)
 	var dc := int(metrics["draw_calls"])
 	var dc_est := vw.get_draw_call_estimate()
 	var fs := vw.foliage_stats
-	var wheat_cnt := 0
-	var wheat_node := vw.find_child("FarmlandWheatFields", true, false) as MultiMeshInstance3D
-	if wheat_node != null and wheat_node.multimesh != null:
-		wheat_cnt = wheat_node.multimesh.instance_count
-	var total_flora := (
-		int(fs.get("grass_count", 0))
-		+ int(fs.get("flower_count", 0))
-		+ int(fs.get("fern_count", 0))
-		+ int(fs.get("reed_count", 0))
-		+ int(fs.get("boulder_count", 0))
-		+ int(fs.get("total_trees", 0))
-		+ wheat_cnt
-	)
+	var mesh_surfaces := dc - int(metrics["multimesh_nodes"])
+	var bare: Dictionary = vw.overworld.bare_cells() if vw.overworld != null else {"cells": 0, "bare": -1, "least": 0}
 	_gate("P4-06",
-		dc <= 180 and dc == dc_est and int(metrics["omni_unculled"]) == 0
-		and int(metrics["omni_total"]) >= 4 and int(metrics["omni_shadowed"]) <= 2
-		and int(metrics["confetti_cubes"]) == 0 and total_flora >= 4000,
-		"Strict budget: draw_calls <= 180, 0 unculled OmniLights, 0 voxel confetti, >= 4,000 organic flora",
-		"draw_calls=%d (mesh=%d mmi=%d) omnis=%d (unculled=%d shadowed=%d) confetti=%d flora=%d (grass=%d flw=%d fern=%d reed=%d rock=%d trees=%d wheat=%d)" % [
-			dc, int(metrics["mesh_nodes"]), int(metrics["multimesh_nodes"]),
+		mesh_surfaces <= 120 and int(metrics["multimesh_nodes"]) <= 560 and dc == dc_est
+		and int(metrics["unranged_multimeshes"]) == 0 and int(metrics["shadow_sets"]) <= 5 and int(metrics["omni_unculled"]) == 0
+		and int(metrics["omni_total"]) >= 4 and int(metrics["omni_shadowed"]) == 0
+		and int(metrics["confetti_cubes"]) == 0
+		and int(fs.get("trees", 0)) >= 8000 and int(fs.get("cover_patches", 0)) >= 6000 and int(fs.get("undergrowth", 0)) >= 300
+		and int(bare["cells"]) >= 90 and int(bare["bare"]) == 0,
+		"Voxel scene budget: <= 120 mesh surfaces, <= 560 MultiMeshes (all ranged but <= 5 shadow sets), 0 unculled or shadowed lamps, 0 confetti, flora, 0 bare 50 m cells",
+		"mesh_surfaces=%d multimeshes=%d (unranged=%d shadow_sets=%d) omnis=%d (unculled=%d shadowed=%d) confetti=%d trees=%d cover=%d undergrowth=%d cells50=%d bare=%d least=%d" % [
+			mesh_surfaces, int(metrics["multimesh_nodes"]), int(metrics["unranged_multimeshes"]), int(metrics["shadow_sets"]),
 			int(metrics["omni_total"]), int(metrics["omni_unculled"]), int(metrics["omni_shadowed"]),
-			int(metrics["confetti_cubes"]), total_flora,
-			int(fs.get("grass_count", 0)), int(fs.get("flower_count", 0)),
-			int(fs.get("fern_count", 0)), int(fs.get("reed_count", 0)),
-			int(fs.get("boulder_count", 0)), int(fs.get("total_trees", 0)), wheat_cnt,
+			int(metrics["confetti_cubes"]), int(fs.get("trees", 0)), int(fs.get("cover_patches", 0)), int(fs.get("undergrowth", 0)),
+			int(bare["cells"]), int(bare["bare"]), int(bare["least"]),
 		],
-		"dc=%d|omni=%d|flora=%d" % [dc, int(metrics["omni_total"]), total_flora])
+		"ms=%d|omni=%d|trees=%d|bare=%d" % [mesh_surfaces, int(metrics["omni_total"]), int(fs.get("trees", 0)), int(bare["bare"])])
 
 	# P4-07: 2 km Ringed Mountain Vista Extends >= 900 m on ALL 4 Cardinal Directions!
 	var vista_mi := vw.find_child("MountainHorizonVista2km", true, false) as MeshInstance3D

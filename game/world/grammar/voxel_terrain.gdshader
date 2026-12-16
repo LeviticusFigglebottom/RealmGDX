@@ -1,0 +1,222 @@
+shader_type spatial;
+// The valley's voxel ground (VoxelTerrainMesher). The mesh is 0.25 m cells; this shader lays the 1/16 m voxel craft
+// on top of them: setts in running bond with dark joints, flagstones, kerb blocks, pebbles pressed into the road
+// earth, a low mottling on turf and rock. Everything is snapped to the voxel grid and built from pieces of two
+// voxels or more, never single specks, and fades to the flat tone with distance so it cannot shimmer.
+// COLOR.rgb = cell colour with baked corner AO, UV.x = material id * 4 + state, UV.y = surface kind.
+render_mode diffuse_lambert, specular_schlick_ggx;
+
+#include "res://shaders/include/clouds.gdshaderinc"
+
+uniform float albedo_gain = 0.5;
+uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
+uniform float detail_far = 70.0;      // flat tone beyond this
+
+varying vec3 world_pos;
+varying vec3 world_nrm;
+varying float mat_state;
+varying float v_spec;
+varying float v_rough;
+
+// Material ids: VoxelTerrainField.Mat.
+const int M_DIRT = 4;
+const int M_RUT = 5;
+const int M_COBBLE = 7;
+const int M_FLAG = 8;
+const int M_GRAVEL = 9;
+const int M_SAND = 10;
+const int M_SILT = 11;
+const int M_ROCK = 12;
+const int M_SCREE = 13;
+const int M_SOIL = 14;
+const int M_STUBBLE = 15;
+const int M_MUD = 16;
+const int M_YARD = 17;
+const int M_COBBLE_Z = 19;
+const int M_KERB = 20;
+
+float h1(float n) {
+	return fract(sin(n * 91.3458) * 47453.5453);
+}
+
+float h2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Setts: stones 4 x 2 voxels with a one-voxel joint, rows offset; one stone in five is a double.
+// Returns (joint 0/1, stone tone -1..1, stone hash).
+vec3 setts(vec2 v) {
+	float row = floor(v.y / 3.0);
+	float jz = v.y - row * 3.0;
+	float x = v.x + floor(h1(row) * 5.0);
+	float col = floor(x / 5.0);
+	float jx = x - col * 5.0;
+	float id = h2(vec2(col, row));
+	float joint = jz < 1.0 ? 1.0 : 0.0;
+	if (jx < 1.0 && h2(vec2(col - 1.0, row) + 7.0) < 0.8) {
+		joint = 1.0;
+	}
+	float tone = floor(id * 4.0) / 3.0 * 2.0 - 1.0;
+	return vec3(joint, tone, id);
+}
+
+// Slabs of (sx, sz) voxels with a one-voxel joint, rows offset by half.
+vec3 slabs(vec2 v, vec2 s) {
+	float row = floor(v.y / s.y);
+	float jz = v.y - row * s.y;
+	float x = v.x + floor(h1(row + 3.0) * s.x);
+	float col = floor(x / s.x);
+	float jx = x - col * s.x;
+	float id = h2(vec2(col, row) + 19.0);
+	return vec3((jz < 1.0 || jx < 1.0) ? 1.0 : 0.0, floor(id * 3.0) - 1.0, id);
+}
+
+// A sparse scatter of small pieces (w x d voxels) on a lattice of `cell` voxels; 0 or 1.
+float pieces(vec2 v, float cell, vec2 size, float chance, float seed) {
+	vec2 c = floor(v / cell);
+	float r = h2(c + seed);
+	if (r > chance) {
+		return 0.0;
+	}
+	vec2 o = floor(vec2(h2(c + seed + 3.1), h2(c + seed + 5.7)) * (cell - size + 1.0));
+	vec2 l = v - c * cell - o;
+	return (l.x >= 0.0 && l.y >= 0.0 && l.x < size.x && l.y < size.y) ? 1.0 : 0.0;
+}
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_nrm = NORMAL;
+	mat_state = UV.x;
+}
+
+void fragment() {
+	vec3 alb = COLOR.rgb;
+	float rough = 0.94;
+	float spec = 0.22;
+	int ms = int(mat_state + 0.5);
+	int mat = ms / 4;
+	int state = ms - mat * 4;
+	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
+	if (world_nrm.y > 0.5) {
+		vec2 v = floor(world_pos.xz * 16.0 + 0.002);
+		if (mat == M_COBBLE || mat == M_COBBLE_Z) {
+			vec3 s = setts(mat == M_COBBLE ? v : v.yx);
+			float tone = 1.0 + s.y * 0.085;
+			vec3 tint = mix(vec3(1.03, 1.0, 0.95), vec3(0.96, 0.99, 1.04), step(0.5, fract(s.z * 7.0)));
+			float joint_mul = 0.58;
+			vec3 stone = alb * tone * tint;
+			vec3 joint = alb * joint_mul;
+			if (state == 1) {            // wheel line: stones worn smooth and pale, joints packed with dust
+				stone = alb * (1.07 + s.y * 0.03);
+				joint = alb * 0.80;
+				rough = 0.80;
+			} else if (state == 2) {     // mossy edge: green in the joints and over some stones
+				joint = mix(alb * 0.5, vec3(0.105, 0.19, 0.045), 0.85);
+				if (fract(s.z * 13.0) > 0.62) {
+					stone = mix(stone, vec3(0.13, 0.22, 0.06), 0.5);
+				}
+			} else if (state == 3) {     // soot and trodden dirt by the forge and stalls
+				stone *= 0.80;
+			}
+			vec3 detail = mix(stone, joint, s.x);
+			// Puddled low spots: blobs of several stones, a damp rim then standing water.
+			float p = vnoise(floor(v / 2.0) * 0.045 + 11.0) * 0.7 + vnoise(floor(v / 2.0) * 0.16 + 3.0) * 0.3;
+			if (p > 0.765) {
+				detail *= 0.74;
+				rough = 0.62;
+				if (p > 0.815) {
+					// Standing water: dark, the setts still showing through, a dull sheen (not a mirror of the sky).
+					detail = mix(detail, vec3(0.045, 0.055, 0.055), 0.66);
+					rough = 0.46;
+					spec = 0.30;
+				}
+			}
+			alb = mix(alb * 0.93, detail, fade);
+		} else if (mat == M_FLAG) {
+			vec3 s = slabs(v, vec2(10.0, 7.0));
+			vec3 stone = alb * (1.0 + s.y * 0.06);
+			vec3 joint = state == 2 ? mix(alb * 0.5, vec3(0.105, 0.19, 0.045), 0.8) : alb * 0.56;
+			alb = mix(alb * 0.95, mix(stone, joint, s.x), fade);
+		} else if (mat == M_KERB) {
+			// Kerb blocks: one cell wide (the mesher's cell is the block), a joint every half metre.
+			vec2 l = v - floor(v / 8.0) * 8.0;
+			float joint = (l.x < 1.0 || l.y < 1.0) ? 1.0 : 0.0;
+			float id = h2(floor(v / 8.0) + 41.0);
+			alb = mix(alb, mix(alb * (0.96 + 0.1 * id), alb * 0.6, joint), fade);
+		} else if (mat == M_DIRT || mat == M_YARD || mat == M_RUT || mat == M_SOIL || mat == M_MUD) {
+			// Road earth: pressed-in stones (2 x 2 and 3 x 2), darker hoof pocks, long soft streaks.
+			float streak = vnoise(vec2(v.x * 0.04, v.y * 0.35) + 5.0);
+			vec3 d = alb * (0.95 + 0.10 * floor(streak * 3.0) / 2.0);
+			if (mat != M_SOIL) {
+				float stone = max(pieces(v, 9.0, vec2(2.0, 2.0), 0.20, 1.0), pieces(v + 4.0, 13.0, vec2(3.0, 2.0), 0.16, 9.0));
+				float pock = pieces(v + 2.0, 7.0, vec2(2.0, 2.0), 0.12, 23.0);
+				d = mix(d, vec3(dot(alb, vec3(0.34)) * 1.5) * vec3(1.0, 0.98, 0.93), stone * (mat == M_RUT ? 0.35 : 0.75));
+				d = mix(d, alb * 0.74, pock * (1.0 - stone));
+			} else {
+				// Tilled soil: ridges two voxels wide along x, every other one darker.
+				d = alb * (mod(floor(v.y / 2.0), 2.0) < 1.0 ? 1.06 : 0.86);
+			}
+			if (mat == M_RUT) {
+				rough = 0.84;
+			}
+			alb = mix(alb, d, fade);
+		} else if (mat == M_GRAVEL || mat == M_SCREE) {
+			float a = pieces(v, 5.0, vec2(2.0, 2.0), 0.45, 2.0);
+			float b = pieces(v + 3.0, 7.0, vec2(3.0, 2.0), 0.35, 6.0);
+			vec3 d = mix(alb * 0.92, alb * 1.14, a);
+			d = mix(d, alb * 0.76, b * (1.0 - a));
+			alb = mix(alb, d, fade);
+		} else if (mat == M_ROCK) {
+			// Bedding: slabs with fine cracks.
+			vec3 s = slabs(v, vec2(14.0, 9.0));
+			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
+		} else if (mat == M_SAND || mat == M_SILT) {
+			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0);
+			alb = mix(alb, alb * (0.96 + 0.07 * ripple), fade);
+		} else if (mat == M_STUBBLE) {
+			float rowz = mod(floor(v.y / 2.0), 3.0);
+			alb = mix(alb, alb * (rowz < 1.0 ? 0.80 : 1.04), fade);
+		} else {
+			// Turf: blocks of 2 x 2 voxels in three close tones, gathered into soft drifts, and a few darker
+			// clover mats of 3 x 2.
+			vec2 b = floor(v / 2.0);
+			float drift = vnoise(b * 0.11 + 31.0);
+			float t = floor((h2(b) * 0.55 + drift * 0.45) * 3.0);
+			vec3 d = alb * (0.93 + 0.07 * t);
+			d = mix(d, alb * vec3(0.80, 0.90, 0.78), pieces(v, 11.0, vec2(3.0, 2.0), 0.16, 77.0));
+			alb = mix(alb, d, fade);
+		}
+	} else if (abs(world_nrm.y) < 0.5 && UV.y > 1.5 && UV.y < 2.5) {
+		// Rock faces: course blocks, joints every 8 voxels along the face and 4 up.
+		vec2 f = floor(vec2(world_pos.x + world_pos.z, world_pos.y) * 16.0 + 0.002);
+		float row = floor(f.y / 8.0);
+		float x = f.x + floor(h1(row) * 12.0);
+		float joint = (mod(f.y, 8.0) < 1.0 || mod(x, 12.0) < 1.0) ? 1.0 : 0.0;
+		float id = h2(vec2(floor(x / 12.0), row));
+		alb = mix(alb, mix(alb * (0.95 + 0.1 * id), alb * 0.72, joint), fade);
+	}
+	ALBEDO = alb * albedo_gain;
+	ROUGHNESS = rough;
+	SPECULAR = spec;
+	v_spec = spec;
+	v_rough = rough;
+}
+
+void light() {
+	float shade = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+	}
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	vec3 h = normalize(VIEW + LIGHT);
+	float sp = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 96.0, 1.0 - v_rough)) * v_spec * 0.35;
+	SPECULAR_LIGHT += sp * ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+}

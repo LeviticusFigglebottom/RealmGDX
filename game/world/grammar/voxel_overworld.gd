@@ -1,6 +1,6 @@
 class_name VoxelOverworld
 extends Node3D
-## The voxel overworld of the Living Valley (world.terrain_mode = voxel): macro-voxel terrain tiles, the far ring,
+## The voxel overworld of the Living Valley : macro-voxel terrain tiles, the far ring,
 ## voxel flora, ground cover, field boundaries, roadside vignettes and the town, all as few large meshes.
 ## Built once by ValleyWorld; nothing streams, so there is no streaming hitch. Per frame it only switches level of
 ## detail and shadow casting by distance to the local players' cameras (no player singleton: `focus_fn`).
@@ -10,6 +10,7 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const CELL_M := 64.0
 const ALBEDO_GAIN := 0.5
 
@@ -21,15 +22,28 @@ var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of 
 
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
+var _terrain_mat: ShaderMaterial
 var _terrain_root: Node3D
 var _lod_timer := 0.0
 var bank: Bank
 var craft: Craft
 var vignette_root: Node3D
 var ground_layer: Array = []        # [variant name, Transform3D] of every undergrowth and cover instance (gate dumps)
+var _relief_tiles: Array = []       # [{mi, centre, half}] terrain tiles with real relief; shadows by distance
 var _craft_cells: Array = []        # [{mi, centre}] craft meshes per 64 m tile; shadows by distance
-var _tree_mmis: Array = []          # [{mmi, centre: Vector3}] tree instances per 128 m region; shadows by distance
+var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transform3D]} of every tree, world space
+var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
+var _shadow_focus: Array[Vector3] = []
+var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
+var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
+var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
+var chimneys: Array[Vector3] = []   # where smoke rises
+var visuals := true
+var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
+var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
+var _tuft_inv := Color(1, 1, 1, 1)
+var census := {}                    # Vector2i (50 m cell) -> {kind: count}; see bare_cells()
 
 
 func material() -> ShaderMaterial:
@@ -42,6 +56,15 @@ func material() -> ShaderMaterial:
 	return _mat
 
 
+## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
+func terrain_material() -> ShaderMaterial:
+	if _terrain_mat == null:
+		_terrain_mat = ShaderMaterial.new()
+		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
+		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
+	return _terrain_mat
+
+
 func glow_material() -> ShaderMaterial:
 	if _glow == null:
 		_glow = ShaderMaterial.new()
@@ -49,12 +72,18 @@ func glow_material() -> ShaderMaterial:
 	return _glow
 
 
-## Builds every visual layer. `opts`: seed, town (bool), detail (bool).
+## Builds every layer. `opts`: seed, visuals (false = only the craft's collision, for headless runs).
 func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {}) -> Dictionary:
 	landscape = p_landscape
 	field = p_field
 	world_seed = int(opts.get("seed", 1))
+	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
+	if not visuals:
+		_build_dressing()
+		_build_flora()
+		stats["dressing_ms"] = Time.get_ticks_msec() - t0
+		return stats
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
 	_build_far_ring()
@@ -84,22 +113,46 @@ func _build_terrain() -> void:
 		n, -1, true, "voxel terrain mesh")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var verts := 0
+	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
+	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
+	var blocks := {}                    # Vector2i (128 m block) -> Kit.Batch
+	var block_n := 0
 	for t in n:
 		var arrays: Array = out[t]
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if v.is_empty():
 			continue
 		verts += v.size()
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(0, material())
-		var mi := MeshInstance3D.new()
-		mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
-		mi.mesh = mesh
-		# Terraces are too low to need a cast shadow; only tiles with real relief (crag, quarry, falls) cast.
-		var aabb := mesh.get_aabb()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if aabb.size.y > 10.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_terrain_root.add_child(mi)
+		var lo := INF
+		var hi := -INF
+		for k in range(0, v.size(), 7):
+			lo = minf(lo, v[k].y)
+			hi = maxf(hi, v[k].y)
+		if hi - lo > 10.0:
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			mesh.surface_set_material(0, terrain_material())
+			var mi := MeshInstance3D.new()
+			mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
+			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_terrain_root.add_child(mi)
+			# A cliff's shadow matters where the player is near it; _process turns it on within RELIEF_SHADOW_M.
+			_relief_tiles.append({"mi": mi, "centre": Vector3((float(t % F.TILES) + 0.5) * F.TILE_M - 256.0, 0.0, (float(t / F.TILES) + 0.5) * F.TILE_M - 256.0), "half": F.TILE_M * 0.5})
+			block_n += 1
+		else:
+			var bk := Vector2i((t % F.TILES) / 2, (t / F.TILES) / 2)
+			if not blocks.has(bk):
+				blocks[bk] = Kit.Batch.new()
+			(blocks[bk] as Kit.Batch).add_arrays(arrays, Transform3D.IDENTITY)
+	for bk2: Vector2i in blocks:
+		var mi2 := MeshInstance3D.new()
+		mi2.name = "Block_%d_%d" % [bk2.x, bk2.y]
+		mi2.mesh = (blocks[bk2] as Kit.Batch).commit(terrain_material(), terrain_material())
+		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_terrain_root.add_child(mi2)
+		block_n += 1
+	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
 
@@ -147,11 +200,13 @@ func _build_far_ring() -> void:
 		ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
 	var colour := func(h: int, i: int, j: int, side: bool) -> Color:
 		var y := float(h) * RING_STEP
-		var band := clampi(int((y + _h2(i >> 1, j >> 1, 5) * 9.0) / 30.0), 0, RING_COLS.size() - 1)
+		# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).
+		var drift := ValleyLandscapeBuilder._vnoise(float(i) * 0.045 + 3.0, float(j) * 0.045 - 7.0, 905)
+		var band := clampi(int((y + drift * 22.0) / 30.0), 0, RING_COLS.size() - 1)
 		var c: Color = cols[band]
 		var d := maxf(absf((float(i) + 0.5) * RING_CELL - 1024.0), absf((float(j) + 0.5) * RING_CELL - 1024.0))
 		c = c.lerp(haze, clampf((d - 256.0) / 1100.0, 0.0, 0.62))
-		return c * (0.78 if side else 1.0)
+		return c * (0.9 if side else 1.0)
 	for j in RING_N:
 		var row: PackedInt32Array = rows[j]
 		var z0 := float(j) * RING_CELL - 1024.0
@@ -215,9 +270,13 @@ func _build_far_ring() -> void:
 # ------------------------------------------------------------------ flora and ground cover
 
 const REGION_M := 128.0
-const TREE_SHADOW_M := 56.0
-const CRAFT_SHADOW_M := 90.0
-const TREE_NEAR_M := 200.0
+const TREE_SHADOW_M := 44.0          # trees this near a local camera cast a shadow
+const SHADOW_CELL_M := 32.0
+const SHADOW_CAP := 640              # trees per species in the shadow set
+const SHADOW_REFRESH_M := 6.0        # the set is rebuilt when a camera has moved this far
+const CRAFT_SHADOW_M := 60.0
+const RELIEF_SHADOW_M := 48.0
+const TREE_NEAR_M := 150.0
 const COVER_RANGE_M := 66.0
 const UNDER_RANGE_M := 150.0
 
@@ -230,6 +289,9 @@ static func _h2(ix: int, iz: int, s: int) -> float:
 
 
 func _clear_of_keepouts(x: float, z: float, pad: float) -> bool:
+	for rc: Rect2 in keep_rects:
+		if x > rc.position.x - pad and z > rc.position.y - pad and x < rc.end.x + pad and z < rc.end.y + pad:
+			return false
 	for k: Vector3 in keep_clear:
 		var dx := x - k.x
 		var dz := z - k.y
@@ -284,12 +346,12 @@ func _build_flora() -> void:
 				p_tree = 0.42 if copse > 0.74 else (0.10 if (road > 5.0 and road < 9.0 and copse > 0.5) else 0.004)
 			var roll := _h2(gi, gj, s + 3)
 			var mat := field.mat_at(x, z)
-			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE:
+			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB:
 				continue
 			var vname := ""
 			var is_tree := false
 			if roll < p_tree:
-				if not _clear_of_keepouts(x, z, 2.5):
+				if not _clear_of_keepouts(x, z, 3.5):
 					continue
 				is_tree = true
 				var pick := _h2(gi, gj, s + 4)
@@ -316,43 +378,118 @@ func _build_flora() -> void:
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
 			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06)
+			if is_tree:
+				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / REGION_M), int((z + 256.0) / REGION_M), vname]
 			if not buckets.has(key):
 				buckets[key] = []
 			(buckets[key] as Array).append(xf)
 			if is_tree:
 				tree_n += 1
+				_tree_cells[Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))] = true
+				_count(x, z, "tree")
 			else:
 				under_n += 1
+				_count(x, z, "undergrowth")
+	# Trees planted by hand (the square's three, each in its kerbed bed).
+	var plan_t: RefCounted = landscape.site_plan
+	if plan_t != null:
+		for tt: Dictionary in plan_t.get("town_trees"):
+			var tp: Vector2 = tt["pos"]
+			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
+			txf.origin.y += 0.2          # the bed's earth
+			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
+			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), String(tt["variant"])]
+			if not buckets.has(tkey):
+				buckets[tkey] = []
+			(buckets[tkey] as Array).append(txf)
+			tree_n += 1
+			_tree_cells[Vector2i(int(floor(tp.x / 4.0)), int(floor(tp.y / 4.0)))] = true
+			_count(tp.x, tp.y, "tree")
+	_build_flora_collision(buckets)
+	if not visuals:
+		stats["trees"] = tree_n
+		stats["undergrowth"] = under_n
+		return
+	var under := {}                     # "rx|rz" -> Kit.Batch: a region's thickets, rocks and deadfall as one mesh
+	var tri_near := 0
 	for key: String in buckets:
 		var parts := key.split("|")
-		if not (parts[2] in Bank.TREES):
-			for tx0: Transform3D in buckets[key]:
-				ground_layer.append([parts[2], tx0])
 		var vname2 := parts[2]
 		var is_tree2 := vname2 in Bank.TREES
-		var centre := Vector3((float(int(parts[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(parts[1])) + 0.5) * REGION_M - 256.0)
 		var list2: Array = buckets[key]
-		if is_tree2:
-			# Instances are stored relative to the region centre, so the visibility ranges measure from there.
-			for i in list2.size():
-				var tx: Transform3D = list2[i]
-				tx.origin -= centre
-				list2[i] = tx
+		if not is_tree2:
+			var rk := "%s|%s" % [parts[0], parts[1]]
+			if not under.has(rk):
+				under[rk] = Kit.Batch.new()
+			for tx0: Transform3D in list2:
+				ground_layer.append([vname2, tx0])
+				(under[rk] as Kit.Batch).add_arrays(bank.arrays[vname2] as Array, tx0)
+			continue
+		var centre := Vector3((float(int(parts[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(parts[1])) + 0.5) * REGION_M - 256.0)
+		# The shadow set (see _refresh_tree_shadows) reads world transforms from a 32 m hash.
+		if not _tree_hash.has(vname2):
+			_tree_hash[vname2] = {}
+		var hash: Dictionary = _tree_hash[vname2]
+		tri_near += list2.size() * ((bank.arrays[vname2] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		# Instances are stored relative to the region centre, so the visibility ranges measure from there.
+		for i in list2.size():
+			var tx: Transform3D = list2[i]
+			var hk := Vector2i(int(floor(tx.origin.x / SHADOW_CELL_M)), int(floor(tx.origin.z / SHADOW_CELL_M)))
+			if not hash.has(hk):
+				hash[hk] = []
+			(hash[hk] as Array).append(tx)
+			tx.origin -= centre
+			list2[i] = tx
 		var mmi := _mmi(root, "%s_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2] as Mesh, list2)
-		if is_tree2:
-			_tree_mmis.append({"mmi": mmi, "centre": centre})
-			mmi.position = centre
-			mmi.visibility_range_end = TREE_NEAR_M
-			var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
-			far.position = centre
-			far.visibility_range_begin = TREE_NEAR_M
-		else:
-			mmi.visibility_range_end = UNDER_RANGE_M + REGION_M * 0.71
-			mmi.visibility_range_end_margin = 12.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mmi.position = centre
+		mmi.visibility_range_end = TREE_NEAR_M
+		var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
+		far.position = centre
+		far.visibility_range_begin = TREE_NEAR_M
+	for rk2: String in under:
+		var rp := rk2.split("|")
+		var ucentre := Vector3((float(int(rp[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(rp[1])) + 0.5) * REGION_M - 256.0)
+		var ub: Kit.Batch = under[rk2]
+		if ub.is_empty():
+			continue
+		# Vertices are in world space; the node sits at the region centre so its range measures from there.
+		var umi := MeshInstance3D.new()
+		umi.name = "under_%s_%s" % [rp[0], rp[1]]
+		ub.shift(-ucentre)
+		umi.mesh = ub.commit(material(), glow_material())
+		umi.position = ucentre
+		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		umi.visibility_range_end = UNDER_RANGE_M + REGION_M * 0.71
+		umi.visibility_range_end_margin = 12.0
+		umi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		root.add_child(umi)
+	# Tree shadows: one shadow-only MultiMesh per species, holding the trees near the local players' cameras.
+	for tn: String in Bank.TREES:
+		if not _tree_hash.has(tn):
+			continue
+		var smm := MultiMesh.new()
+		smm.transform_format = MultiMesh.TRANSFORM_3D
+		smm.mesh = bank.meshes[tn] as Mesh
+		smm.instance_count = SHADOW_CAP
+		smm.visible_instance_count = 0
+		var smi := MultiMeshInstance3D.new()
+		smi.name = "%s_shadow" % tn
+		smi.multimesh = smm
+		smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		root.add_child(smi)
+		_tree_shadow[tn] = smi
+	stats["tree_tris_if_all_near"] = tri_near
 	stats["trees"] = tree_n
 	stats["undergrowth"] = under_n
+	# Walls, hedges and fences gather grass along their feet.
+	var plan0: RefCounted = landscape.site_plan
+	if plan0 != null:
+		for run: Dictionary in plan0.get("runs"):
+			for bp: Vector2 in (run["pts"] as PackedVector2Array):
+				_edge_cells[Vector2i(int(floor(bp.x / 4.0)), int(floor(bp.y / 4.0)))] = true
+	var tuft_mean := bank.group_mean(&"tuft")
+	_tuft_inv = Color(1.0 / maxf(tuft_mean.r, 0.001), 1.0 / maxf(tuft_mean.g, 0.001), 1.0 / maxf(tuft_mean.b, 0.001), 1.0)
 	# ---- ground cover: 2 m patches per 64 m cell and family, worker threads do the plateau checks
 	var cells := F.TILES * F.TILES
 	var out: Array = []
@@ -361,7 +498,8 @@ func _build_flora() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var cover_n := 0
 	for t in cells:
-		var fam: Dictionary = out[t]
+		var fam: Dictionary = (out[t] as Array)[0]
+		var tints: Dictionary = (out[t] as Array)[1]
 		for vname3: String in fam:
 			var list: Array = fam[vname3]
 			if list.is_empty():
@@ -369,7 +507,8 @@ func _build_flora() -> void:
 			cover_n += list.size()
 			for tx1: Transform3D in list:
 				ground_layer.append([vname3, tx1])
-			var mmi2 := _mmi(root, "%s_c%d" % [vname3, t], bank.meshes[vname3] as Mesh, list)
+				_count(tx1.origin.x, tx1.origin.z, "cover")
+			var mmi2 := _mmi(root, "%s_c%d" % [vname3, t], bank.meshes[vname3] as Mesh, list, tints.get(vname3, []) as Array)
 			mmi2.visibility_range_end = COVER_RANGE_M
 			mmi2.visibility_range_end_margin = 10.0
 			mmi2.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -377,38 +516,91 @@ func _build_flora() -> void:
 	set_process(true)
 
 
+## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
+## between every instance of a variant. No child nodes: the shapes hang on the body's shape owners.
+func _build_flora_collision(buckets: Dictionary) -> void:
+	var shapes := {}                    # "name|k" -> BoxShape3D
+	var bodies := {}                    # "rx|rz" -> StaticBody3D
+	var croot := Node3D.new()
+	croot.name = "FloraCollision"
+	add_child(croot)
+	var n := 0
+	for key: String in buckets:
+		var parts := key.split("|")
+		var vname := parts[2]
+		if not bank.boxes.has(vname):
+			continue
+		var sc := Bank.TREE_SCALE if vname in Bank.TREES else 1.0
+		var bkey := parts[0] + "|" + parts[1]
+		if not bodies.has(bkey):
+			var body := StaticBody3D.new()
+			body.name = "Flora_%s_%s" % [parts[0], parts[1]]
+			body.collision_layer = 1
+			body.collision_mask = 0
+			croot.add_child(body)
+			bodies[bkey] = body
+		var b: StaticBody3D = bodies[bkey]
+		var bl: Array = bank.boxes[vname]
+		for xf: Transform3D in buckets[key]:
+			var rot := xf.basis.orthonormalized()
+			for k in bl.size():
+				var skey := "%s|%d" % [vname, k]
+				if not shapes.has(skey):
+					var bs := BoxShape3D.new()
+					bs.size = (bl[k][1] as Vector3) * sc
+					shapes[skey] = bs
+				var o := b.create_shape_owner(b)
+				b.shape_owner_add_shape(o, shapes[skey] as BoxShape3D)
+				b.shape_owner_set_transform(o, Transform3D(rot, xf * (bl[k][0] as Vector3)))
+				n += 1
+	stats["flora_col_boxes"] = n
+
+
+## Ground cover for one 64 m tile. Grass is not sown evenly: a slow noise field opens bare lawns and gathers
+## clumps, and it thickens along road verges, banks, walls and under trees. Each patch is jittered off the lattice
+## and tinted to the ground it stands on, so the sward reads as part of the turf.
 func _cover_task(t: int, out: Array) -> void:
 	var s := world_seed
 	var ti := t % F.TILES
 	var tj := t / F.TILES
-	var fam := {"grass": [], "flowers": [], "ferns": [], "reeds": [], "wheat": [], "crop": []}
+	var fam := {"ferns": [], "reeds": [], "wheat": [], "crop": []}
+	var tints := {}
+	for g in Bank.GRASS:
+		fam[g] = []
+		tints[g] = []
+	var tall_set: Array = [["grass_c", "grass_b", "grass_c"], ["grass_c", "grass_e", "grass_b"], ["grass_b", "grass_e", "grass_b"]][(ti + tj * 2) % 3]
+	var low_set: Array = [["grass_a", "grass_d", "grass_a"], ["grass_a", "grass_b", "grass_d"], ["grass_d", "grass_e", "grass_a"]][(ti + tj) % 3]
 	for pj in 32:
 		for pi in 32:
 			var gi := ti * 32 + pi
 			var gj := tj * 32 + pj
-			var x := -256.0 + float(gi) * 2.0 + 1.0
-			var z := -256.0 + float(gj) * 2.0 + 1.0
+			var x := snappedf(-256.0 + (float(gi) + 0.2 + 0.6 * _h2(gi, gj, s + 34)) * 2.0, 1.0 / 16.0)
+			var z := snappedf(-256.0 + (float(gj) + 0.2 + 0.6 * _h2(gi, gj, s + 35)) * 2.0, 1.0 / 16.0)
+			if absf(x) > 254.5 or absf(z) > 254.5:
+				continue
 			var mat := field.mat_at(x, z)
 			var p := 0.0
-			var vname := "grass"
+			var vname := ""
 			var roll := _h2(gi, gj, s + 31)
 			var pick := _h2(gi, gj, s + 32)
+			var grassy := false
 			match mat:
 				F.Mat.MEADOW:
-					p = 0.78
-					vname = "flowers" if pick < 0.22 else "grass"
+					p = 0.30
+					grassy = true
 				F.Mat.LUSH:
-					p = 0.9
-					vname = "flowers" if pick < 0.38 else "grass"
+					p = 0.46
+					grassy = true
 				F.Mat.DRY:
-					p = 0.55
-					vname = "grass"
+					p = 0.15
+					grassy = true
 				F.Mat.VERGE:
-					p = 0.7
-					vname = "flowers" if pick < 0.3 else "grass"
-				F.Mat.FOREST, F.Mat.MOSS:
 					p = 0.5
-					vname = "ferns" if pick < 0.7 else "grass"
+					grassy = true
+				F.Mat.FOREST, F.Mat.MOSS:
+					p = 0.42
+					vname = "ferns" if pick < 0.7 else ""
+					grassy = vname == ""
 				F.Mat.STUBBLE:
 					p = 0.93
 					vname = "wheat"
@@ -418,32 +610,113 @@ func _cover_task(t: int, out: Array) -> void:
 				F.Mat.SAND, F.Mat.GRAVEL:
 					p = 0.55 if field.river_edge_at(x, z) < 2.5 else 0.0
 					vname = "reeds"
+			if p <= 0.0:
+				continue
+			var road := field.road_edge_at(x, z)
+			var edge := 0.0
+			if grassy:
+				# Clumps and lawns, then the edges.
+				var clump := ValleyLandscapeBuilder._vnoise(x * 0.055 + 4.0, z * 0.055 - 9.0, s + 611) * 0.65 + ValleyLandscapeBuilder._vnoise(x * 0.19 - 2.0, z * 0.19 + 5.0, s + 617) * 0.35
+				p *= 0.25 + 1.5 * F._sstep(0.38, 0.62, clump)
+				if road > 0.9 and road < 3.6:
+					edge = maxf(edge, 0.45)
+				var river := field.river_edge_at(x, z)
+				if river > 0.3 and river < 4.5:
+					edge = maxf(edge, 0.4)
+				var cc := Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))
+				if _tree_cells.has(cc):
+					edge = maxf(edge, 0.5)
+				if _edge_cells.has(cc):
+					edge = maxf(edge, 0.55)
+				p = minf(p + edge, 0.92)
 			if roll >= p:
 				continue
 			if not field.is_flat(x, z, 1.0, 1.0):
 				continue
-			if field.road_edge_at(x, z) < 1.1 and mat != F.Mat.VERGE:
+			if road < 1.1 and mat != F.Mat.VERGE:
 				continue
 			if not _clear_of_keepouts(x, z, 0.5):
 				continue
 			var rot := int(_h2(gi, gj, s + 33) * 4.0)
-			(fam[vname] as Array).append(Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(x, field.height_at(x, z), z)))
-	out[t] = fam
+			var xf := Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(x, field.height_at(x, z), z))
+			if grassy:
+				# Tall forms at the edges and in lush ground, thin ones in dry and open ground, flowers sparse.
+				var flower_p := 0.05 + (0.09 if mat == F.Mat.LUSH else 0.0) + (0.05 if edge > 0.0 else 0.0)
+				# A tile draws three forms and one flower (each form is a draw call per tile in range); which three
+				# changes from tile to tile, so all five show across any view.
+				var pk := int(pick * 97.0)
+				if pick < flower_p:
+					vname = "flowers_a" if (t % 2) == 0 else "flowers_b"
+				elif edge > 0.0 or mat == F.Mat.LUSH:
+					vname = String(tall_set[pk % 3])
+				elif mat == F.Mat.DRY:
+					vname = String(low_set[pk % 3])
+				else:
+					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][pk % 6])
+				var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
+				# Nine tenths of the way to the ground's own colour, a touch brighter so blades still catch light.
+				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
+				(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
+			(fam[vname] as Array).append(xf)
+	out[t] = [fam, tints]
 
 
-func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array) -> MultiMeshInstance3D:
+func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = []) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not colours.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = xforms.size()
 	for i in xforms.size():
 		mm.set_instance_transform(i, xforms[i] as Transform3D)
+		if mm.use_colors:
+			mm.set_instance_color(i, colours[i] as Color)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mmi)
 	return mmi
+
+
+func _count(x: float, z: float, kind: String) -> void:
+	var k := Vector2i(int(floor((x + 256.0) / 50.0)), int(floor((z + 256.0) / 50.0)))
+	if not census.has(k):
+		census[k] = {}
+	(census[k] as Dictionary)[kind] = int((census[k] as Dictionary).get(kind, 0)) + 1
+
+
+## The "no bare 50 m cell" measurement. The basin is cut into 50 m cells; a cell counts when at least a quarter of
+## it is dry land. It is bare when it holds no tree, no undergrowth, no building, prop, vignette or boundary and
+## fewer than 12 patches of ground cover. Returns {cells, bare, bare_list, least} (least = the poorest cell's
+## total count of things).
+func bare_cells() -> Dictionary:
+	var cells := 0
+	var bare: Array = []
+	var least := 1 << 30
+	for cj in 11:
+		for ci in 11:
+			var dry := 0
+			var all := 0
+			for sj in 10:
+				for si in 10:
+					var x := -256.0 + float(ci) * 50.0 + (float(si) + 0.5) * 5.0
+					var z := -256.0 + float(cj) * 50.0 + (float(sj) + 0.5) * 5.0
+					if absf(x) > 254.0 or absf(z) > 254.0:
+						continue
+					all += 1
+					if field.height_at(x, z) > field.water_level + 0.1:
+						dry += 1
+			if all < 25 or dry * 4 < all:
+				continue
+			cells += 1
+			var c: Dictionary = census.get(Vector2i(ci, cj), {})
+			var solid := int(c.get("tree", 0)) + int(c.get("undergrowth", 0)) + int(c.get("site", 0)) + int(c.get("boundary", 0))
+			var total := solid + int(c.get("cover", 0))
+			least = mini(least, total)
+			if solid == 0 and int(c.get("cover", 0)) < 12:
+				bare.append([ci, cj, total])
+	return {"cells": cells, "bare": bare.size(), "bare_list": bare, "least": least}
 
 
 func _process(dt: float) -> void:
@@ -456,26 +729,21 @@ func _process(dt: float) -> void:
 		focus = focus_fn.call()
 	if focus.is_empty():
 		return
-	for rec: Dictionary in _tree_mmis:
-		var c: Vector3 = rec["centre"]
-		var near := false
-		for f in focus:
-			var dx := maxf(absf(f.x - c.x) - REGION_M * 0.5, 0.0)
-			var dz := maxf(absf(f.z - c.z) - REGION_M * 0.5, 0.0)
-			if dx * dx + dz * dz < TREE_SHADOW_M * TREE_SHADOW_M:
-				near = true
-				break
-		var mmi: MultiMeshInstance3D = rec["mmi"]
-		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mmi.cast_shadow != want:
-			mmi.cast_shadow = want
-	for rec2: Dictionary in _craft_cells:
+	_refresh_tree_shadows(focus)
+	_shadows_by_distance(_craft_cells, focus, CRAFT_SHADOW_M)
+	_shadows_by_distance(_relief_tiles, focus, RELIEF_SHADOW_M)
+
+
+## Turns a mesh's shadow on while a local camera is within `reach` metres of its box (centre, half), off beyond.
+func _shadows_by_distance(list: Array, focus: Array[Vector3], reach: float) -> void:
+	for rec2: Dictionary in list:
 		var c2: Vector3 = rec2["centre"]
 		var near2 := false
 		for f2 in focus:
-			var dx2 := maxf(absf(f2.x - c2.x) - CELL_M * 0.5, 0.0)
-			var dz2 := maxf(absf(f2.z - c2.z) - CELL_M * 0.5, 0.0)
-			if dx2 * dx2 + dz2 * dz2 < CRAFT_SHADOW_M * CRAFT_SHADOW_M:
+			var half2 := float(rec2["half"])
+			var dx2 := maxf(absf(f2.x - c2.x) - half2, 0.0)
+			var dz2 := maxf(absf(f2.z - c2.z) - half2, 0.0)
+			if dx2 * dx2 + dz2 * dz2 < reach * reach:
 				near2 = true
 				break
 		var mi3: MeshInstance3D = rec2["mi"]
@@ -484,21 +752,100 @@ func _process(dt: float) -> void:
 			mi3.cast_shadow = want2
 
 
+## Fills the shadow-only tree MultiMeshes with the trees within TREE_SHADOW_M of a local camera. The region
+## MultiMeshes never cast: a region is 128 m and would put every tree of five species into every cascade. This set
+## is at most five draw calls per cascade wherever the players stand.
+func _refresh_tree_shadows(focus: Array[Vector3]) -> void:
+	if _tree_shadow.is_empty():
+		return
+	var moved := focus.size() != _shadow_focus.size()
+	if not moved:
+		for i in focus.size():
+			var d := focus[i] - _shadow_focus[i]
+			if d.x * d.x + d.z * d.z > SHADOW_REFRESH_M * SHADOW_REFRESH_M:
+				moved = true
+				break
+	if not moved:
+		return
+	_shadow_focus = focus.duplicate()
+	var reach := TREE_SHADOW_M + SHADOW_REFRESH_M
+	var r2 := reach * reach
+	for tn: String in _tree_shadow:
+		var smi: MultiMeshInstance3D = _tree_shadow[tn]
+		var mm := smi.multimesh
+		var hash: Dictionary = _tree_hash[tn]
+		# One buffer write per species (12 floats a tree, rows of the 3 x 4 transform) instead of a server call per
+		# tree: a refill on the highroad at 8 m/s comes about every 0.75 s.
+		var buf := PackedFloat32Array()
+		buf.resize(SHADOW_CAP * 12)
+		var n := 0
+		var seen := {}
+		for f in focus:
+			var c0 := Vector2i(int(floor((f.x - reach) / SHADOW_CELL_M)), int(floor((f.z - reach) / SHADOW_CELL_M)))
+			var c1 := Vector2i(int(floor((f.x + reach) / SHADOW_CELL_M)), int(floor((f.z + reach) / SHADOW_CELL_M)))
+			for cj in range(c0.y, c1.y + 1):
+				for ci in range(c0.x, c1.x + 1):
+					var ck := Vector2i(ci, cj)
+					if not hash.has(ck):
+						continue
+					var list: Array = hash[ck]
+					for k in list.size():
+						if n >= SHADOW_CAP:
+							break
+						var tx: Transform3D = list[k]
+						var dx := tx.origin.x - f.x
+						var dz := tx.origin.z - f.z
+						if dx * dx + dz * dz > r2:
+							continue
+						if focus.size() > 1:
+							var sk := Vector3i(ci, cj, k)
+							if seen.has(sk):
+								continue
+							seen[sk] = true
+						var o := n * 12
+						var b := tx.basis
+						buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = tx.origin.x
+						buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = tx.origin.y
+						buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = tx.origin.z
+						n += 1
+		# Slots past the count are not drawn but still widen the MultiMesh's box: park them on a camera.
+		var park := focus[0]
+		for k2 in range(n, SHADOW_CAP):
+			var o2 := k2 * 12
+			buf[o2] = 1.0; buf[o2 + 5] = 1.0; buf[o2 + 10] = 1.0
+			buf[o2 + 3] = park.x; buf[o2 + 7] = park.y; buf[o2 + 11] = park.z
+		mm.buffer = buf
+		_shadow_used[tn] = n
+		mm.visible_instance_count = n
+
+
 # ------------------------------------------------------------------ buildings, vignettes, boundaries
 
 const LIGHT_FADE_M := 46.0
-const BOUNDARY_RANGE_M := 170.0
+const BOUNDARY_RANGE_M := 230.0       # from the centre of a 128 m block
 
 
+const TOWN_KEY := 64
+const TOWN_R := 58.0
+
+
+## Craft is merged per 64 m cell; Belorgard is one chunk of its own (four cells meet at the crossroads).
 func _cell_key(x: float, z: float) -> int:
+	if x * x + z * z < TOWN_R * TOWN_R:
+		return TOWN_KEY
 	return clampi(int((z + 256.0) / CELL_M), 0, 7) * 8 + clampi(int((x + 256.0) / CELL_M), 0, 7)
+
+
+func _cell_centre(key: int) -> Vector3:
+	if key == TOWN_KEY:
+		return Vector3.ZERO
+	return Vector3((float(key % 8) + 0.5) * CELL_M - 256.0, 0.0, (float(key / 8) + 0.5) * CELL_M - 256.0)
 
 
 func _build_dressing() -> void:
 	var plan: RefCounted = landscape.site_plan
 	if plan == null:
 		return
-	craft = Craft.new()
 	var _t_dress := Time.get_ticks_msec()
 	var root := Node3D.new()
 	root.name = "VoxelDressing"
@@ -512,49 +859,51 @@ func _build_dressing() -> void:
 	for s0: Dictionary in plan.get("sites"):
 		# Town dressing never stands on a carriageway (a planned spot can land on one when a road is re-routed).
 		var p0: Vector2 = s0["pos"]
-		if String(s0["kind"]) == "prop" and not bool(s0["vignette"]) and field.road_edge_at(p0.x, p0.y) < 0.6:
+		if String(s0["kind"]) == "prop" and not bool(s0["vignette"]) and not bool(s0.get("over_road", false)) and field.road_edge_at(p0.x, p0.y) < 0.6:
 			skipped += 1
 			continue
 		sites.append(s0)
 	stats["sites_skipped_on_road"] = skipped
-	# 1. Unique prefabs are grown on worker threads (each owns its volume); the cache is only written here.
-	var uniq := {}
-	for st0: Dictionary in sites:
-		uniq["%s|%s|%d" % [st0["kind"], st0["type"], int(st0["seed"])]] = st0
-	var ukeys: Array = uniq.keys()
-	var built: Array = []
-	built.resize(ukeys.size())
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		var st1: Dictionary = uniq[ukeys[i]]
-		if String(st1["kind"]) == "structure":
-			built[i] = craft.build_structure(String(st1["type"]), int(st1["seed"]))
-		else:
-			built[i] = craft.build_prop(String(st1["type"]), int(st1["seed"])),
-		ukeys.size(), -1, true, "voxel craft")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	# 1. Unique prefabs are grown on worker threads (each owns its volume). ValleyLandscapeBuilder.prepare() may
+	#    have started the job already, so it ran alongside the terrain build.
+	var job: CraftJob = landscape.craft_job
+	if job == null:
+		job = CraftJob.new()
+		job.start(plan.get("sites"))
+	job.wait()
+	landscape.craft_job = null
+	craft = job.craft
+	var ukeys: Array = job.keys
+	var built: Array = job.built
 	var prefab_of := {}
 	var tt := Time.get_ticks_msec()
 	stats["t_grow"] = tt - _t_dress
+	var slow := {}
 	for i in ukeys.size():
+		if int((built[i] as Dictionary).get("grow_ms", 0)) > 1500:
+			slow[ukeys[i]] = int((built[i] as Dictionary)["grow_ms"])
 		prefab_of[ukeys[i]] = built[i]
 		# Reading a mesh back goes through the rendering server: do it here, not on the merge threads.
 		var pm: Dictionary = built[i]
 		if pm.is_empty():
 			continue
 		var surfs: Array = []
-		var msh: ArrayMesh = pm["mesh"]
-		for si in msh.get_surface_count():
-			surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+		if visuals:
+			var msh: ArrayMesh = pm["mesh"]
+			for si in msh.get_surface_count():
+				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
 		pm["surfaces"] = surfs
 	stats["t_read"] = Time.get_ticks_msec() - tt
+	stats["slow_prefabs"] = slow
 	tt = Time.get_ticks_msec()
-	# 2. Sites are grouped per 64 m cell; each cell's meshes are merged on a worker thread.
+	# 2. Sites are grouped per chunk; each chunk's meshes are merged on a worker thread.
 	var by_cell := {}
 	var xf_of: Array = []
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
-		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(pos.x, field.height_at(pos.x, pos.y), pos.y))
+		var y := float(st["y"]) if st.has("y") else field.height_at(pos.x, pos.y)
+		var xf := Transform3D(Basis(Vector3.UP, float(int(st["rot"])) * PI * 0.5), Vector3(pos.x, y, pos.y))
 		xf_of.append(xf)
 		var key := _cell_key(pos.x, pos.y)
 		if not by_cell.has(key):
@@ -589,6 +938,7 @@ func _build_dressing() -> void:
 	for ci in cell_keys.size():
 		batches[cell_keys[ci]] = cell_batches[ci]
 		cols[cell_keys[ci]] = cell_cols[ci]
+	var smokers: Array = plan.get("smoke")
 	for i in sites.size():
 		var st: Dictionary = sites[i]
 		var pos: Vector2 = st["pos"]
@@ -596,19 +946,40 @@ func _build_dressing() -> void:
 		if pf.is_empty():
 			continue
 		var xf: Transform3D = xf_of[i]
-		keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), 0.6)))
-		for l: Dictionary in pf["lights"]:
-			var ol := OmniLight3D.new()
-			ol.light_color = l["color"]
-			ol.light_energy = float(l["energy"])
-			ol.omni_range = float(l["range"])
-			ol.shadow_enabled = false
-			ol.distance_fade_enabled = true
-			ol.distance_fade_begin = LIGHT_FADE_M
-			ol.distance_fade_length = 10.0
-			ol.position = xf * (l["pos"] as Vector3)
-			root.add_child(ol)
-			light_n += 1
+		_count(pos.x, pos.y, "site")
+		var half: Vector2 = st.get("half", Vector2.ZERO)
+		if half != Vector2.ZERO:
+			keep_rects.append(Rect2(pos - half, half * 2.0))
+		elif not bool(st.get("over_road", false)):
+			var fp: Vector3 = pf["size"]
+			keep_clear.append(Vector3(pos.x, pos.y, maxf(float(st["radius"]), minf(maxf(fp.x, fp.z) * 0.4, 6.0))))
+		if pf.has("top") and (pf["top"] as Vector3).is_finite() and String(st["id"]) in smokers:
+			chimneys.append(xf * (pf["top"] as Vector3))
+		if visuals and pf.has("wheel") and mill_wheel == null:
+			var wh: Dictionary = pf["wheel"]
+			var wmi := MeshInstance3D.new()
+			wmi.name = "MillWheel"
+			wmi.mesh = craft.mill_wheel(wh)
+			for si2 in wmi.mesh.get_surface_count():
+				wmi.mesh.surface_set_material(si2, material())
+			wmi.position = xf * (wh["axle"] as Vector3)
+			wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			wmi.visibility_range_end = 160.0
+			root.add_child(wmi)
+			mill_wheel = wmi
+		if visuals:
+			for l: Dictionary in pf["lights"]:
+				var ol := OmniLight3D.new()
+				ol.light_color = l["color"]
+				ol.light_energy = float(l["energy"])
+				ol.omni_range = float(l["range"])
+				ol.shadow_enabled = false
+				ol.distance_fade_enabled = true
+				ol.distance_fade_begin = LIGHT_FADE_M
+				ol.distance_fade_length = 10.0
+				ol.position = xf * (l["pos"] as Vector3)
+				root.add_child(ol)
+				light_n += 1
 		var node := Node3D.new()
 		node.name = String(st["id"])
 		node.position = xf.origin
@@ -624,10 +995,48 @@ func _build_dressing() -> void:
 			mk.position = h["pos"]
 			mk.set_meta(&"hook_kind", String(h["kind"]))
 			node.add_child(mk, true)
+	for ep: Array in plan.get("extra_pads"):
+		var ec: Vector2 = ep[0]
+		var eh: Vector2 = ep[4]
+		if eh != Vector2.ZERO:
+			keep_rects.append(Rect2(ec - eh, eh * 2.0))
+		else:
+			keep_clear.append(Vector3(ec.x, ec.y, float(ep[1])))
+	# The walk up to each landmark (14 m towards the crossroads, where the traveller and the x40 shots stand) is
+	# kept clear of trees and thickets, so the landmark is seen and the approach is ground, not a trunk.
+	for lk: String in landscape.landmarks:
+		var lv: Vector3 = landscape.landmarks[lk]
+		var l2 := Vector2(lv.x, lv.z)
+		if l2.length() < 20.0:
+			continue
+		var toward := -l2.normalized()
+		for k in range(1, 8):
+			var cp := l2 + toward * (2.0 * float(k))
+			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
-	# ---- field boundaries: pieces on the 0.5 m lattice, one batch per cell with a visibility range
+	# Collision for every craft chunk (also in headless runs: the bridge deck, the jetty, walls to walk round).
+	var col_tris := 0
+	for key0: int in cols:
+		var faces0: PackedVector3Array = cols[key0]
+		if faces0.is_empty():
+			continue
+		col_tris += faces0.size() / 3
+		var body := StaticBody3D.new()
+		body.name = "CraftCollision_%02d" % key0
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var sh := ConcavePolygonShape3D.new()
+		sh.backface_collision = true
+		sh.set_faces(faces0)
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		body.add_child(cs)
+		root.add_child(body)
+	stats["craft_col_tris"] = col_tris
+	# ---- field boundaries: pieces on the 0.5 m lattice, one batch per 128 m block with a visibility range
 	var b_batches := {}
+	var b_cols := {}
 	var seen := {}
 	var piece_n := 0
 	for run: Dictionary in plan.get("runs"):
@@ -662,6 +1071,7 @@ func _build_dressing() -> void:
 			var hsh := int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0)
 			var arr: Array
 			var rot := 0
+			var solid_h := 0.9
 			match type:
 				"wall":
 					arr = craft.boundary_piece("wall_cap" if hsh % 5 == 0 else "wall", hsh % 6)
@@ -669,6 +1079,7 @@ func _build_dressing() -> void:
 					if hsh % 23 == 0:
 						continue
 					arr = craft.boundary_piece("hedge", hsh % 4)
+					solid_h = 0.8
 				_:
 					var along_x := true
 					if k + 1 < chain.size():
@@ -681,49 +1092,114 @@ func _build_dressing() -> void:
 					else:
 						arr = craft.boundary_piece("fence_rail_x", hsh % 2)
 						rot = 0 if along_x else 1
-			var key2 := _cell_key(wx, wz)
+			var key2 := clampi(int((wz + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((wx + 256.0) / REGION_M), 0, 3)
 			if not b_batches.has(key2):
 				b_batches[key2] = Kit.Batch.new()
-			(b_batches[key2] as Kit.Batch).add_arrays(arr, Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(wx, hr.x, wz)))
+				b_cols[key2] = PackedVector3Array()
+			if visuals:
+				(b_batches[key2] as Kit.Batch).add_arrays(arr, Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(wx, hr.x, wz)))
+			_count(wx, wz, "boundary")
+			# A 0.5 m box per piece: walls, hedges and fences stop the hero and the camera.
+			var bf: PackedVector3Array = b_cols[key2]
+			_box_faces(bf, Vector3(wx - 0.25, hr.x - 0.25, wz - 0.25), Vector3(wx + 0.25, hr.x + solid_h, wz + 0.25))
+			b_cols[key2] = bf
 			piece_n += 1
 	stats["boundary_pieces"] = piece_n
 	stats["t_bound"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
+	var all_glow := Kit.Batch.new()
 	for key: int in batches:
 		var bt: Kit.Batch = batches[key]
-		if bt.is_empty():
+		if bt.is_empty() or not visuals:
 			continue
-		var mi := MeshInstance3D.new()
-		mi.name = "Craft_%02d" % key
-		mi.mesh = bt.commit(material(), glow_material())
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		root.add_child(mi)
-		_craft_cells.append({"mi": mi, "centre": Vector3((float(key % 8) + 0.5) * CELL_M - 256.0, 0.0, (float(key / 8) + 0.5) * CELL_M - 256.0)})
-		var faces: PackedVector3Array = cols[key]
-		if not faces.is_empty():
-			var body := StaticBody3D.new()
-			body.name = "CraftCollision_%02d" % key
-			body.collision_layer = 1
-			body.collision_mask = 0
-			var sh := ConcavePolygonShape3D.new()
-			sh.set_faces(faces)
-			var cs := CollisionShape3D.new()
-			cs.shape = sh
-			body.add_child(cs)
-			root.add_child(body)
+		bt.move_glow_to(all_glow)
+		var centre := _cell_centre(key)
+		if not bt.is_empty():
+			var mi := MeshInstance3D.new()
+			mi.name = "Craft_%02d" % key
+			mi.mesh = bt.commit(material(), glow_material())
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			root.add_child(mi)
+			_craft_cells.append({"mi": mi, "centre": centre, "half": TOWN_R if key == TOWN_KEY else CELL_M * 0.5})
+	# Lamp panes, embers and lit windows of the whole valley: one mesh, out of every shadow pass.
+	var glow_mesh := all_glow.take_glow(glow_material())
+	if glow_mesh != null and visuals:
+		var gmi := MeshInstance3D.new()
+		gmi.name = "CraftGlow_all"
+		gmi.mesh = glow_mesh
+		gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(gmi)
 	for key3: int in b_batches:
 		var bb: Kit.Batch = b_batches[key3]
-		if bb.is_empty():
-			continue
-		var mi2 := MeshInstance3D.new()
-		mi2.name = "Boundary_%02d" % key3
-		mi2.mesh = bb.commit(material(), glow_material())
-		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi2.visibility_range_end = BOUNDARY_RANGE_M
-		mi2.visibility_range_end_margin = 10.0
-		root.add_child(mi2)
+		if not bb.is_empty():
+			var mi2 := MeshInstance3D.new()
+			mi2.name = "Boundary_%02d" % key3
+			mi2.mesh = bb.commit(material(), glow_material())
+			mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi2.visibility_range_end = BOUNDARY_RANGE_M
+			mi2.visibility_range_end_margin = 10.0
+			root.add_child(mi2)
+		var bfaces: PackedVector3Array = b_cols[key3]
+		if not bfaces.is_empty():
+			var bbody := StaticBody3D.new()
+			bbody.name = "BoundaryCollision_%02d" % key3
+			bbody.collision_layer = 1
+			bbody.collision_mask = 0
+			var bsh := ConcavePolygonShape3D.new()
+			bsh.backface_collision = true
+			bsh.set_faces(bfaces)
+			var bcs := CollisionShape3D.new()
+			bcs.shape = bsh
+			bbody.add_child(bcs)
+			root.add_child(bbody)
+	if visuals:
+		_build_smoke(root)
 	stats["t_commit"] = Time.get_ticks_msec() - tt
 
+
+## Four walls and a lid (no floor), as collision triangles.
+static func _box_faces(out: PackedVector3Array, lo: Vector3, hi: Vector3) -> void:
+	var c := [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z),
+		Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]
+	for q: Array in [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]:
+		out.append(c[q[0]]); out.append(c[q[1]]); out.append(c[q[2]])
+		out.append(c[q[0]]); out.append(c[q[2]]); out.append(c[q[3]])
+
+
+## Chimney smoke: every chimney's puffs are one MultiMesh of voxel cubes that voxel_smoke.gdshader lifts, drifts
+## with the wind and shrinks away (1 draw call, no shadows, no transparency).
+func _build_smoke(root: Node3D) -> void:
+	if chimneys.is_empty():
+		return
+	const PUFFS := 7
+	var box := BoxMesh.new()
+	box.size = Vector3(0.25, 0.25, 0.25)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
+	box.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = box
+	mm.instance_count = chimneys.size() * PUFFS
+	var centre := Vector3.ZERO
+	for c: Vector3 in chimneys:
+		centre += c
+	centre /= float(chimneys.size())
+	for ci in chimneys.size():
+		for k in PUFFS:
+			var i := ci * PUFFS + k
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, chimneys[ci] - centre))
+			mm.set_instance_custom_data(i, Color(float(k) / float(PUFFS) + _h2(ci, k, 5) * 0.1, 0.8 + 0.4 * _h2(ci, k, 9), _h2(ci, k, 13), _h2(k, ci, 17)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "ChimneySmoke"
+	mmi.visibility_range_end = 260.0
+	mmi.multimesh = mm
+	mmi.position = centre
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
+	root.add_child(mmi)
+	stats["chimneys"] = chimneys.size()
 
 # ------------------------------------------------------------------ water
 
@@ -750,12 +1226,19 @@ func _build_water() -> void:
 		return
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://world/grammar/voxel_water.gdshader")
+	wm.set_shader_parameter(&"pool_y", field.water_level)
+	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
+
+
+## Water surface height (m) at a world point, or -1000 where the water mesh has no cell.
+func water_top_at(x: float, z: float) -> float:
+	return _water_top(int(floor((x + 256.0) * 2.0)), int(floor((z + 256.0) * 2.0)))
 
 
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
