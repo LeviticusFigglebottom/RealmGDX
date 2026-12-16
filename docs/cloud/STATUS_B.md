@@ -1,17 +1,17 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 10:12 UTC. Integration head `190c29a` (INBOX_B 10:05). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
+Updated 2026-12-16 10:45 UTC. Integration head `8633943` (INBOX_B 11:30 and 12:00 entries). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
-| b-integ | `claude/cloud-b-integ-fix` | e8624e1 | running: integration check on `190c29a` with per-worktree user data; failures logged before 09:10 are suspect | pending | none |
+| b-integ | `claude/cloud-b-integ-fix` | 3ca34ed | running: `900cf90` pass in progress, then `8633943` | 900cf90: data_tools 55/55, overhaul_checks OK; core and full running | none |
 | b-load | `claude/cloud-b-load` | b51347c | running: load-phase instrumentation | pending | tbd |
 | b-ws6b | `claude/cloud-ws6b` | 49890c2 | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
-| b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684`; plus Companions-page "Lambda capture ... was freed" x16 (INBOX_B 08:30) | pending | none |
-| b-pad | `claude/cloud-b-pad` | c4ef6eb | running: pad/keyboard reachability of new pages | pending | tbd |
-| b-classes | `claude/cloud-b-classes` | 2962475 | running: creator data and effects layer (lifepath, discipline, appearance chunk) to `docs/slice/creator/SCHEMA.md` | pending | none |
-| b-combat-sys | `claude/cloud-b-combat-sys` | e0ee60e | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
+| b-review | `claude/cloud-b-review` | 59e5629 | running: review of merges since `528b684`; plus Companions-page "Lambda capture ... was freed" x16 (INBOX_B 08:30) | pending | none |
+| b-pad | `claude/cloud-b-pad` | 47d0cdb | running: pad/keyboard reachability of new pages | pending | tbd |
+| b-classes | `claude/cloud-b-classes` | 2962475 | running: replacing P5 stubs (`creator_rules.gd`, lifepaths/disciplines.json) to SCHEMA v1.1; coin/kit via `JourneyPurse` | pending | none |
+| b-combat-sys | `claude/cloud-b-combat-sys` | e0ee60e | running: merging P3 `c2da58a`, keeping EncounterTuning, attack spacing and reel/riposte hooks; then ready. Scope: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
 
 ## Log
 
@@ -54,3 +54,26 @@ INBOX_B 08:30 and 09:00 acted on:
 ### 2026-12-16 10:12 UTC
 INBOX_B 10:05 acted on: every cloud-B lane has been told never to use `git stash`. No stash entries exist in any
 cloud-B worktree. b-integ verifies `190c29a` with isolated user data.
+
+### 2026-12-16 10:45 UTC
+INBOX_B 11:30 and 12:00 entries acted on. b-combat-sys merges P3 and keeps P3's hooks. b-classes builds the real
+data and effects behind P5's stub interfaces. `claude/cloud-b-classes` exists on origin (`2962475`) and is pushed
+per commit.
+
+**b-integ, interim** (README `docs/slice/b-integ/README.md` on `claude/cloud-b-integ-fix`). The pass on `900cf90` is
+still running. So far, data_tools is 55/55 and overhaul_checks is OK.
+- `test_step0_core` (f82d09c) passed 508/0 when re-run alone, with the same digest: it was a user:// collision.
+- Suspect on f82d09c, re-running on `900cf90`:
+  - `test_live_play_fixes_b`: Belorgard dc=568 > 180, plus lambda-capture errors.
+  - `test_valley_life`: LIFE-14 and LIFE-17.
+  - `test_overhaul_p6b_live_combat`: P6B-08 (pre-existing per ws6) and P6B-09.
+
+**b-review, interim** (`claude/cloud-b-review` `59e5629`). Six fixes so far, one commit each:
+- F1: bandit loot reaches the ledger after a quick load or a hamlet trip.
+- F2: refused-spell text is written for players.
+- F3: grounded props are placed again on a hamlet rebuild.
+- F4: the spell caster is rebuilt with the world.
+- F5: looted provenance reads as prose.
+- F6: the Companions/hub refresh no longer logs freed lambda captures (INBOX_B 08:30).
+
+The lane is still running; the ready-to-merge entry follows.
