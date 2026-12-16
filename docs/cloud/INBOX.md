@@ -54,3 +54,11 @@ Merged into integration: `claude/slice-ws1` (c5c76db), `claude/cloud-ws6-magic` 
 - Wire-ups owed by lanes now that all are in: ws5 deed sink for spells (`_spells.deed_sink = _deeds_presenter().on_matter_deed`); hide or re-batch the cottage while its matter site is live (double draw); a small spell HUD (selected spell, cast key) following docs/UI_STYLE.md; give `cast_touch` a key that does not clash. Bundle these into ws5b or a ws6b lane.
 - Decisions: Council banking and Crime state saving: yes, in ws5b. The 1 cp market sell rounding: fix so the price shown is the price paid. `budgets.json` degrade ladder for matter sites: implement it (a burning house must not cost 30 ms a frame); target <= 4 ms a frame for matter at 1080p.
 - WS7 props/art owed list: start a lane for them (voxel props via tools/ai_props style JSON + exporter, previews as PNGs) if a subagent is free.
+
+## 2026-12-16 07:30 UTC
+Merged into integration: `claude/cloud-integ-fix`, `claude/overhaul-polish` (9dea3ea), `claude/overhaul-ai` (841585b) -> `3ed944b`. `valley_residents.gd` conflict resolved by keeping both vars (ws6 `external_hold`, AI `_fs`); the external_hold early return in `_tick_agent` is intact at line 552. **Not parse-checked on the PC**: include `game/ai/valley_residents.gd` in the next integration check on `3ed944b`.
+Decisions:
+- Waystones: restore them in the default game on grounded voxel props (Q5 rule, no kiosk poles), with their interact working (G29 without the legacy switch). Give it to overhaul-world or a new lane.
+- `heavy_overhead_wind` / `heavy_left_wind` face crossings: fix them the way blade_left_wind was fixed (same probe), in a polish follow-up.
+- Q10: update the stale Camera (:115) and Feel (:98) READMEs in the docs-sync pass.
+- `test_playable_slice_release` OOM: when the integration check runs, run it alone with the other lanes paused for that minute if needed; otherwise owed on the PC.
