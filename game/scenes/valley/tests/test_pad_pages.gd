@@ -11,7 +11,8 @@ extends SceneTree
 ##   - the Worldline: F8, or Back then Y; focus on the page; Down / right stick read on; Esc / B closes;
 ##   - the granary, notice board, stall and arrest cards: X / E opens; focus on the first choice; d-pad / arrows move;
 ##     A / Enter takes a choice; B / Esc closes;
-##   - the notice board window (the writs): focus on the writ being read; d-pad moves; B closes.
+##   - the notice board window (the writs): focus on the writ being read; d-pad moves; B closes;
+##   - talk (WS3, the S09 DialoguePanel): X in front of a resident opens it; d-pad moves; A answers; B says farewell.
 ## Zero script errors, zero orphan nodes.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_pad_pages.gd
 
@@ -317,6 +318,49 @@ func _notice_window(lv: LivingValley) -> void:
 	u.check(not orch.is_notice_board_open(), "writs: B closes the board")
 
 
+func _talk(lv: LivingValley) -> void:
+	var talk := ValleyTalk.of(lv)
+	var orch := lv.hud_orchestrator
+	var res := talk._residents()
+	var opened := false
+	for a: ValleyResidents.Agent in res.agents:
+		if a.phase != ValleyResidents.PH_AT or a.activity == "stall_front" or lv.session.deeds.person_by_key(a.key) == 0:
+			continue
+		var at := a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5
+		var y := float(lv.world.landscape.ground_y_at(at.x, at.z)) + 0.1
+		lv.world.teleport_player(lv.player_actor, Vector3(at.x, y, at.z))
+		lv.player_actor.face_yaw = atan2(a.pos.x - at.x, a.pos.z - at.z)
+		await _settle(1)
+		await _pad(JOY_BUTTON_X)
+		if talk.is_open():
+			opened = true
+			break
+		if orch.is_any_modal_open():   # something else was in reach: put it away and try the next resident
+			orch.close_interaction_card()
+			orch.close_screens()
+			await _settle(1)
+	u.check(opened and orch.is_dialogue_open(), "talk: X in front of a resident opens the talk panel")
+	if not opened:
+		return
+	var btns: Array = talk.panel.choice_buttons()
+	u.check(not btns.is_empty() and _inside(talk.panel), "talk: focus lands on the panel's choices", _fname())
+	var before := _focus()
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	u.check(_inside(talk.panel) and (btns.size() < 2 or _focus() != before), "talk: the d-pad moves down the choices", _fname())
+	var lines_before := (talk.last_response.get("lines", []) as Array).duplicate()
+	await _pad(JOY_BUTTON_A)
+	await _settle(2)
+	u.check(talk.last_response.get("lines", []) != lines_before or not talk.is_open(), "talk: A says the focused choice")
+	if talk.is_open():
+		await _pad(JOY_BUTTON_B)
+		for _i in 30:
+			await create_timer(0.1).timeout
+			if not talk.is_open():
+				break
+		await _settle(2)
+	u.check(not talk.is_open() and not orch.is_dialogue_open(), "talk: B says farewell and the panel shuts")
+
+
 func _run() -> void:
 	u = U.new("pad_pages")
 	_log = _Log.new()
@@ -340,6 +384,7 @@ func _run() -> void:
 	await _cards(lv)
 	await _worldline(lv)
 	await _notice_window(lv)
+	await _talk(lv)
 	u.check(not lv.pause_menu.visible and not lv.hud.is_any_overlay_open() and not lv.hud_orchestrator.is_any_modal_open(),
 		"every page closed again; nothing left open")
 	# ---- teardown ----
