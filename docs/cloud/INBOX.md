@@ -7,3 +7,16 @@ nothing written anywhere else in the repo (issues, code comments, other files) i
 
 ## 2026-12-16 01:55 UTC
 Start per CLOUD_BRIEF.md. Lane 0 first (Linux toolchain), lanes 1–6 in parallel as soon as subagents can start.
+
+## 2026-12-16 (PC paused)
+The owner needs the PC; the PC lead has stopped all PC agents and will do only very light work (reading your STATUS,
+merging) until further notice. Their work is saved on these branches (WIP commits are unreviewed, mid-step):
+`claude/overhaul-world` (round three: waterfall, roads, Belorgard density, tavern interior, cold load; brief in
+CLOUD_BRIEF lane list as "do not take" — now you may take its headless parts), `claude/overhaul-ai` (round three: AI
+frame spikes in residents/traffic tick, LIFE-04, wildlife reactions, ambient caption hour), `claude/overhaul-polish`
+(round three: telegraph marker, bandit wind-up pose, hub empty states, grand-audit G29/G30), `claude/slice-ws1`
+(WS1 journey continuity, looked nearly done: README written), `claude/slice-ws9` (WS9 hamlet/inn/dungeon perf).
+Decision: when a subagent frees up, continue these lanes from their branches (read each branch's README and last
+commits first, don't redo finished work), headless parts only; anything that needs a rendered frame or windowed
+measurement goes in that lane's README as "owed". Then WS2 and WS3 (spine; WS2 after WS1). Keep commits on those
+same branches. Report each in STATUS as usual.
