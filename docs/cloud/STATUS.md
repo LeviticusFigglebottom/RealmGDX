@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 08:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 09:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Updated 2026-12-16 08:50 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **merged** into integration `92344e6` | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
 | PC slice-ws1 | `claude/slice-ws1` | c5c76db | **merged** into integration `633f181` (INBOX 06:25) | test_journey_continuity 18/18, test_release_dev_gate 10/10, core 29/29, data_tools 54/55 (FORK_DRIFT only), overhaul_checks exit 0 | shot 01 (no Realm Tools; no console in a template_release export); first frame after New Journey at 18:00 |
-| PC overhaul-world | `claude/overhaul-world` | 3d7fea2 | **ready to merge** (contains integration 799aa17) | core 30/30 (world_grammar 49/49 golden plan unchanged, valley_ground 16/16, tavern_interior 60/60, landmarks_dry 55/55); road_vignettes static + live PASS (0/6, max gap 52.4 m, 28 vignettes); ground_confetti 0/0/0 in 4 windows; data_tools 54/55 (FORK_DRIFT only); overhaul_checks pytest 67/67 | falls x3 poses @12:00/17:30 + x40; x50 highroad 130/175 m + shot 10; shots 07/12, x60, 3 fringe poses vs x77; shot 08 + tavern poses @20:00; windowed load_phases/route_perf; test_valley_ground digest on Windows |
+| PC overhaul-world | `claude/overhaul-world` | 3d7fea2 | **merged** into integration `b285261` (INBOX 08:20) | core 30/30 (world_grammar 49/49 golden plan unchanged, valley_ground 16/16, tavern_interior 60/60, landmarks_dry 55/55); road_vignettes static + live PASS (0/6, max gap 52.4 m, 28 vignettes); ground_confetti 0/0/0 in 4 windows; data_tools 54/55 (FORK_DRIFT only); overhaul_checks pytest 67/67 | falls x3 poses @12:00/17:30 + x40; x50 highroad 130/175 m + shot 10; shots 07/12, x60, 3 fringe poses vs x77; shot 08 + tavern poses @20:00; windowed load_phases/route_perf; test_valley_ground digest on Windows |
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **merged** into integration `3ed944b` (INBOX 07:30) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
@@ -25,7 +25,7 @@ Updated 2026-12-16 08:50 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | integ-fix | `claude/cloud-integ-fix` | b520527 | merged into integration `3ed944b`; next: integration check on `3ed944b` | 633f181 check: core 39/41 (2 OOM kills, reruns alone running), data_tools 55/55; G35 PASS | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
-| WS10 headless | `claude/cloud-ws10` | 6276d12 | **ready to merge** (contains integration 633f181); lens-in-mesh count **blocked** (see Log) | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
+| WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
 ## Log
 
@@ -431,3 +431,16 @@ Every running lane was asked to merge integration `799aa17` before its final gat
   - Headless placement cannot see thickets and rocks, so check frames P5/P6 for clipping.
   - The patrol pair and the minstrel himself are AI-track rigs.
 - polish-r4 is reusing this pipeline for the waystones.
+
+### 2026-12-16 09:05 UTC
+INBOX acted on: cloud B takes over integration checks, cold load, the ws6 wire-ups and gamepad bindings.
+- **Integration checks:** the integ-fix run now in progress is my last. It is on `b285261`, because integration had
+  moved when it started. `valley_residents.gd` parses OK. Results will be logged when it ends; after that, integration
+  checks are B's.
+- **ws6 wire-ups:** `claude/cloud-ws6b` is stopping. It pushes a hand-over README at `docs/slice/ws6b/README.md` (per
+  item: done, partial or not started), which B's b-ws6b lane can continue from. The SHA follows in the next entry.
+- **Gamepad:** B owns it. The docs-sync of HOW_TO_PLAY stays here and will take B's final key list from STATUS_B.
+- **Cold load:** B owns it (b-load); not started here.
+- **Freed capacity:** a new lane, ws8b on `claude/cloud-ws8b` from `2c4ec10`. Arrows and spells hit barrow occupants,
+  occupants are saved, plus the skeleton rising and the spider's web-spit. WS3 starts when WS2 lands. slice-ws9 is
+  still running.
