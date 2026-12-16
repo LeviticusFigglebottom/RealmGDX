@@ -65,6 +65,10 @@ var _mm: Dictionary = {}       # model frame ("deer_run_a") -> MultiMeshInstance
 var _mm_n: Dictionary = {}     # model frame -> instances written this frame
 var _torn_down := false
 var _combat_at := Vector3.INF
+var _noises: Array = []          # [[Vector3 where, float radius]] since the last tick: arrow impacts
+var _carts: Array = []           # Vector3 of every cart and wagon on the roads (RoadTraffic.vehicle_points)
+var arrow_scares := 0            # animals sent running by an arrow landing near them (telemetry, tests)
+var cart_wary := 0               # animals that looked up at a passing cart (telemetry, tests)
 var _slice := 0
 
 
@@ -245,6 +249,18 @@ func notify_combat(at: Vector3) -> void:
 	_combat_at = at
 
 
+## An arrow (or bolt) landed at `at`: everything within wildlife.json triggers.arrow_impact_flee_m bolts away from it
+## on the next tick (spec 4.3), however quietly the archer stands.
+func notify_arrow_impact(at: Vector3) -> void:
+	var r := float((_doc.get("triggers", {}) as Dictionary).get("arrow_impact_flee_m", 8.0))
+	_noises.append([at, r])
+
+
+## Where the road carts are now (Vector3 each): deer within triggers.cart_wary_m lift their heads and watch one pass.
+func set_carts(points: Array) -> void:
+	_carts = points
+
+
 ## `threats`: [{pos: Vector3, gait: String}] one per player slot.
 func tick(dt: float, threats: Array) -> void:
 	if _torn_down:
@@ -253,6 +269,8 @@ func tick(dt: float, threats: Array) -> void:
 	var re: Dictionary = _doc.get("reactions", {}) as Dictionary
 	var calm_after := float((re.get("wary", {}) as Dictionary).get("calm_after_s", 6.0))
 	var combat_r := float(tr.get("combat_flee_m", 30.0))
+	var cart_r := float(tr.get("cart_wary_m", 10.0))
+	var cart_species: Array = tr.get("cart_wary_animals", ["deer"]) as Array
 	var fleeing := 0
 	var wary := 0
 	var ambling := 0
@@ -277,6 +295,21 @@ func tick(dt: float, threats: Array) -> void:
 				near = dc
 				radius = combat_r
 				near_p = Vector2(_combat_at.x, _combat_at.z)
+		for nz: Array in _noises:
+			var np: Vector3 = nz[0]
+			var dn := a.pos.distance_to(Vector2(np.x, np.z))
+			if dn < float(nz[1]) and a.state != FLEE:
+				near = 0.0              # a startle: bolts whatever the radius
+				radius = float(nz[1])
+				near_p = Vector2(np.x, np.z)
+				arrow_scares += 1
+		var cart_near := Vector2.INF
+		if a.species in cart_species and a.state != FLEE:
+			for cp_v: Variant in _carts:
+				var cp := cp_v as Vector3
+				if a.pos.distance_to(Vector2(cp.x, cp.z)) < cart_r:
+					cart_near = Vector2(cp.x, cp.z)
+					break
 		match a.state:
 			GRAZE:
 				if a.walk_to != Vector2.INF and near > radius * _wary_mult:
@@ -294,15 +327,22 @@ func tick(dt: float, threats: Array) -> void:
 				elif near <= radius:
 					_bolt(a, near_p, 0.0, re)
 					bolted[a.herd] = near_p
-				elif near <= radius * _wary_mult:
+				elif near <= radius * _wary_mult or cart_near != Vector2.INF:
 					a.state = WARY
 					a.t = 0.0
 					a.calm = 0.0
 					a.head_down = false
+					if near > radius * _wary_mult:
+						cart_wary += 1
 				else:
 					_graze(a, dt, re)
 			WARY:
 				wary += 1
+				if cart_near != Vector2.INF and near > radius * _wary_mult:
+					# Watching the cart go by: head up, turned to it, and calm again once it has passed.
+					a.yaw = lerp_angle(a.yaw, atan2(cart_near.x - a.pos.x, cart_near.y - a.pos.y), clampf(dt * 3.0, 0.0, 1.0))
+					a.calm = 0.0
+					continue
 				a.yaw = lerp_angle(a.yaw, atan2(near_p.x - a.pos.x, near_p.y - a.pos.y), clampf(dt * 5.0, 0.0, 1.0)) if near < INF else a.yaw
 				if near <= radius * (0.5 if a.stood else 1.0) and not (a.stood and a.t < 1.5):
 					_bolt(a, near_p, 0.0, re)
@@ -345,6 +385,7 @@ func tick(dt: float, threats: Array) -> void:
 			if a.state != FLEE and bolted.has(a.herd):
 				_bolt(a, bolted[a.herd] as Vector2, follow, re)
 	_combat_at = Vector3.INF
+	_noises.clear()
 	counts["fleeing"] = fleeing
 	counts["wary"] = wary
 	counts["ambling"] = ambling

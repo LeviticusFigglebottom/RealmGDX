@@ -27,6 +27,8 @@ signal parry_triggered(parry_info: Dictionary)
 signal loot_dropped(drop_info: Dictionary)
 signal spar_completed(spar_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
+## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
+signal projectile_landed(at: Vector3)
 
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 
@@ -1040,6 +1042,7 @@ func apply_player_melee_hit(
 ## Handles `RangedArrowProjectile.impacted(hit_info)` cleanly for both bow arrows and elemental spell bolts!
 func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	var hit_pos: Vector3 = hit_info.get("position", Vector3.ZERO) as Vector3
+	projectile_landed.emit(hit_pos)
 	var collider: Variant = hit_info.get("collider", null)
 	var target: Dictionary = {}
 
