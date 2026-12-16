@@ -24,25 +24,34 @@ The rhythm this lane builds to is in [FIGHT_DESIGN.md](FIGHT_DESIGN.md).
 | fight log | `game/combat/feel/tools/fight_log.gd` | the real game driven by scripted players (careless / new / skilled); timings of every blow and what it felt like; frame strips |
 | tests | `game/combat/feel/tests/test_combat_impact_feel.gd` | FEEL-01..14 |
 
-## Hook table (for P2 `combat-anim` to repoint)
-P2's `claude/prod-combat-anim` did not exist when this was written (checked 2026-12-16, several times). The hooks are
-called today from the current contact paths in `living_valley.gd`. When P2's hooks land, call these instead:
+## Hook table (P2 `combat-anim`)
+P2's hooks landed on `origin/claude/prod-combat-anim` (`bdf614d`, read 2026-12-16): every `RigActor` emits
+`anim_event(kind, info)` with `windup_start`, `windup_full`, `heavy_commit`, `strike`, `release`, `contact`,
+`follow_through` (recovery start), `recover_end`, `feint`. P2 is not merged into integration yet, so this branch
+binds to it when it is there and falls back to the candidate state edges when it is not
+(`CombatFeelHooks._bind_anim`, gate FEEL-15).
 
-| P2 hook | CombatFeelHooks entry | called today from |
+| P2 `anim_event` | CombatFeelHooks entry | today, before P2 merges |
 |---|---|---|
-| wind-up start (enemy) | `on_enemy_windup(row)` | `tick()` state edge (candidate row state -> `windup`) |
-| strike frame (hero) | `on_swing_start(archetype, heavy, at)` | `action_perform_melee_swing` |
-| strike frame (enemy) | `on_enemy_strike(row)` | `tick()` edge `windup` -> `active` |
-| contact (hero blow) | `on_player_hit(hit_info, ctx)` | `action_perform_melee_swing` (melee), `_on_combat_hit` (bow/staff) |
-| contact (enemy blow) | `on_enemy_blow(event, at)` | `_on_enemy_attack_resolved`, `_on_parry_triggered` |
-| release (bow/staff) | `on_swing_start(...)` | the swing path |
-| recovery start | none yet | the opening marker uses the candidate state `recover` / `staggered` |
+| `windup_start` (enemy body) | `on_enemy_windup(row)`: the tell | candidate state edge -> `windup` |
+| `strike` (enemy body) | `on_enemy_strike(row)`: the whoosh | edge `windup` -> `active` |
+| `strike` / `release` (hero) | `on_swing_start(archetype, heavy, at)` | `action_perform_melee_swing` |
+| `contact` (hero blow) | `on_player_hit(hit_info, ctx)` | `action_perform_melee_swing`, `_on_combat_hit` (bow/staff) |
+| contact on the hero | `on_enemy_blow(event, at)` | `_on_enemy_attack_resolved`, `_on_parry_triggered` |
+| `follow_through` | (opening marker, future) | candidate state `recover` / `staggered` |
 
-## What Cloud B (`b-combat-sys`) should take over
-B's branch and `STATUS_B.md` did not exist (checked 2026-12-16). P3 built: the riposte rule, barrow poise /
-recovery / parry reel / attack token, enemy stagger times, and the Aldric / bandit shield answer. B should own the
-headless rules and deterministic tests for these (P3 proves them only through the real game in `fight_log.gd`), and
-keep the data shapes in `impact_feel.json` (`riposte`, `stagger`) and `encounter_tuning.json`.
+The hero's own contact stays on the swing path: the valley resolves the blow itself, and P2's README asks such hosts
+to call `actor.notify_contact(...)`; after P2 merges, that call belongs next to `combat_feel.on_player_hit` in
+`action_perform_melee_swing`.
+
+## Cloud B (`b-combat-sys`)
+B's branch appeared late (`origin/claude/cloud-b-combat-sys` `e0ee60e`: tick-based parry, poise, stamina rhythm,
+combos, telegraphs, AI answers, with hooks). P3 had already built, for the live game: the riposte rule, barrow
+poise / recovery / parry reel / attack token, stagger times from data, and the shield answer for Aldric and the
+bandits. B should take over the headless rules and deterministic tests for these (P3 proves them only through the
+real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `riposte` and `stagger`, and
+`encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
+`valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
 ## Gates
 ### Encounter tuning (fight_log, real game, headless, 60 Hz fixed step, seed 7)

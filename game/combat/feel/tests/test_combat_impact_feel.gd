@@ -50,6 +50,12 @@ class FakeHost:
 		return Vector3.UP
 
 
+## A body with P2's rig timing signal (combat-anim `RigActor.anim_event`).
+class FakeRig:
+	extends Node
+	signal anim_event(kind: StringName, info: Dictionary)
+
+
 class FakeCtrl:
 	extends Node
 	var motion_reduction := false
@@ -256,6 +262,22 @@ func _run() -> void:
 	var n_k := ctrl.kicks.size()
 	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_cleaver", "attack_id": "overhead_chop"}, Vector3(0, 1, -1))
 	_gate("FEEL-14", ctrl.kicks.size() == n_k, "Hooks: under motion reduction a blow taken moves no camera")
+	# P2 hooks: a body with `anim_event` times the tell and whoosh; state edges then do not fire them twice.
+	var rig := FakeRig.new()
+	var rrow := {"id": "bandit_cleaver", "valid": true, "hostile": true, "state": "chase", "node": rig, "feet": Vector3(0, 0, -2)}
+	hooks.tick(1.0 / 60.0, [rrow], false)
+	var n0 := hooks.log.size()
+	rig.anim_event.emit(&"windup_start", {"windup_s": 0.85})
+	var after_sig := hooks.log.size()
+	rrow["state"] = "windup"
+	hooks.tick(1.0 / 60.0, [rrow], false)
+	var after_edge := hooks.log.size()
+	rig.anim_event.emit(&"strike", {})
+	_gate("FEEL-15", after_sig == n0 + 1 and after_edge == after_sig and hooks.log.size() == after_edge + 1
+			and String(hooks.log[n0].ev) == "enemy_windup" and String(hooks.log[-1].ev) == "enemy_strike",
+		"Hooks: P2's anim_event (windup_start, strike) drives the tell and whoosh; the state edge does not repeat them",
+		"log %d -> %d -> %d -> %d" % [n0, after_sig, after_edge, hooks.log.size()])
+	rig.free()
 	host.queue_free()
 	ctrl.queue_free()
 	vfx.queue_free()

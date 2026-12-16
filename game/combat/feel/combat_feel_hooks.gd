@@ -27,6 +27,8 @@ var _knocks: Array[Dictionary] = []   # {id, dir, left, speed}
 var _prev_state: Dictionary = {}      # target id -> last state seen (wind-up and strike edges)
 var _riposte_until := 0.0             # clock time the hero's parry riposte window closes
 var _riposte_on := ""                 # whom the parry opened (the window is for that attacker only)
+var _anim_ids: Dictionary = {}        # target id -> true once its body's P2 `anim_event` drives the tell and whoosh
+var _rows_by_id: Dictionary = {}      # target id -> the last candidate row (for anim_event lookups)
 
 
 func bind(p_host: Node, p_slot: int) -> CombatFeelHooks:
@@ -235,12 +237,16 @@ func tick(dt: float, rows: Array, frozen := false) -> void:
 		if id == "" or not bool(r.get("valid", false)):
 			continue
 		seen[id] = true
+		_rows_by_id[id] = r
+		if not _anim_ids.has(id):
+			_bind_anim(r, id)
 		var st := String(r.get("state", ""))
 		var was := String(_prev_state.get(id, ""))
 		if st != was and bool(r.get("hostile", true)):
-			if st == "windup":
+			# The tell and the whoosh come from P2's rig timing hooks when the body has them; the state edges stand in.
+			if st == "windup" and not _anim_ids.has(id):
 				on_enemy_windup(r)
-			elif st == "active" and was == "windup":
+			elif st == "active" and was == "windup" and not _anim_ids.has(id):
 				on_enemy_strike(r)
 			elif st == "staggered" and not _openings.has(id):
 				_open(id, maxf(float(r.get("stagger_t", 0.0)), 0.6))
@@ -260,6 +266,30 @@ func tick(dt: float, rows: Array, frozen := false) -> void:
 			_openings.erase(id_v)
 	if not frozen:
 		_step_knocks(dt)
+
+
+## P2 combat-anim: a RigActor emits `anim_event(kind, info)` (windup_start, strike, follow_through, ...;
+## docs/prod/combat-anim/README.md). When an enemy's body has it, its wind-up tell and strike whoosh are timed by the
+## rig instead of by the candidate state edges.
+func _bind_anim(r: Dictionary, id: String) -> void:
+	var n: Variant = r.get("node", null)
+	if not (n is Object) or not is_instance_valid(n) or not (n as Object).has_signal(&"anim_event"):
+		return
+	var cb := _on_anim_event.bind(id)
+	if not (n as Object).is_connected(&"anim_event", cb):
+		(n as Object).connect(&"anim_event", cb)
+	_anim_ids[id] = true
+
+
+func _on_anim_event(kind: StringName, _info: Dictionary, id: String) -> void:
+	var r: Dictionary = _rows_by_id.get(id, {})
+	if r.is_empty() or not bool(r.get("hostile", true)):
+		return
+	match kind:
+		&"windup_start":
+			on_enemy_windup(r)
+		&"strike":
+			on_enemy_strike(r)
 
 
 func has_opening(id: String) -> bool:
