@@ -8,6 +8,8 @@ extends SceneTree
 ##       shows the key the map holds (never text written in code), valley-only rows absent in the inn
 ##   L5  the help hides while blocked (a card, window, dialogue or pause) and returns when unblocked
 ##   L6  the layout audit catches an overlap and a stray when one is planted (negative control)
+##   L7  the dialogue region (S09 talk panel) sits inside the safe rect and clear of the vitals, weapons, spell bar
+##       and compass, which stay on screen beside it
 ## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
 ## Exit code = number of failures.
 
@@ -72,6 +74,15 @@ func _run() -> void:
 		var help_r: Rect2 = regs[Layout.HELP]
 		var cross := c * 0.5
 		ok(not help_r.grow(12.0).has_point(cross), "L1 %dx%d: the help region keeps clear of the crosshair" % [win.x, win.y], help_r)
+		# L7: the talk panel's modal region
+		var dlg := Layout.region(Layout.DIALOGUE, c)
+		var dlg_hits: Array = []
+		for keep: StringName in [Layout.VITALS, Layout.WEAPONS, Layout.SPELL, Layout.COMPASS]:
+			if dlg.intersects(regs[keep]):
+				dlg_hits.append(keep)
+		ok(safe.encloses(dlg) and dlg.size.x >= 1000.0 and dlg.size.y >= 300.0 and dlg_hits.is_empty(),
+			"L7 %dx%d: dialogue region %s inside the safe rect, clear of vitals/weapons/spell/compass" % [win.x, win.y, dlg],
+			dlg_hits)
 
 	# L2, L3, L5 in a viewport of each canvas size
 	for win: Vector2i in [Vector2i(1920, 1080), Vector2i(2000, 840), Vector2i(2560, 1080)]:

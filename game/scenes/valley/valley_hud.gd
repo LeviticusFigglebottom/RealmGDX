@@ -71,6 +71,7 @@ var _frame: Control
 var _holders: Dictionary = {}
 ## The controls help (F1): the valley's keys as key caps, in the layout's `help` region.
 var controls_help: _HelpT = null
+var _dialogue_open := false
 
 var _compass_ribbon: _CompassRibbon
 var _location_banner: PanelContainer
@@ -227,6 +228,15 @@ func set_external_orchestrator_active(active: bool) -> void:
 	_sync_ambient_visibility()
 
 
+## A conversation (the S09 dialogue panel) is open: the prompt, feedback line, crosshair, lock marker and the help
+## stand aside (the panel takes the layout's dialogue region); vitals, weapons and the compass stay.
+func set_dialogue_open(on: bool) -> void:
+	if _dialogue_open == on:
+		return
+	_dialogue_open = on
+	_sync_ambient_visibility()
+
+
 func set_suppressed(on: bool) -> void:
 	_external_suppressed = on
 	_sync_ambient_visibility()
@@ -270,6 +280,7 @@ func _is_vitals_calm() -> bool:
 
 func _sync_ambient_visibility() -> void:
 	var hide_ambient := _external_suppressed or is_any_overlay_open()
+	var hide_talk := hide_ambient or _dialogue_open
 	if _compass_ribbon != null:
 		_compass_ribbon.visible = not hide_ambient
 	if _vitals_box != null:
@@ -277,7 +288,7 @@ func _sync_ambient_visibility() -> void:
 	if _weapon_box != null:
 		_weapon_box.visible = not hide_ambient
 	if _prompt_panel != null:
-		_prompt_panel.visible = (not hide_ambient) and (_prompt_text.strip_edges() != "")
+		_prompt_panel.visible = (not hide_talk) and (_prompt_text.strip_edges() != "")
 	var target_on := _target_timer > 0.0 or _target_locked
 	if _target_panel != null:
 		_target_panel.visible = (not hide_ambient) and target_on
@@ -286,15 +297,15 @@ func _sync_ambient_visibility() -> void:
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
 		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
-		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
+		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
-		_crosshair.visible = (not hide_ambient) and _crosshair_style != CROSSHAIR_NONE
+		_crosshair.visible = (not hide_talk) and _crosshair_style != CROSSHAIR_NONE
 	if _lock_marker != null:
-		_lock_marker.visible = (not hide_ambient) and _lock_active
+		_lock_marker.visible = (not hide_talk) and _lock_active
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
 	if controls_help != null:
-		controls_help.set_blocked(hide_ambient)
+		controls_help.set_blocked(hide_talk)
 
 
 static func _canvas_rect(c: Control) -> Rect2:

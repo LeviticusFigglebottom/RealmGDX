@@ -221,6 +221,28 @@ func _valley_set(v: Node) -> void:
 			await _seconds(0.5)
 			await _save("valley", "05_hub_" + scr)
 		await _close_valley(v)
+		# WS3 S09 talk panel: takes the layout's dialogue region; help, prompt and onboarding stand aside.
+		if v.has_method("overhaul_probe_open") and bool(v.call("overhaul_probe_open", "talk")):
+			await _seconds(0.6)
+			await _save("valley", "06_talk", true)
+			_audit_talk(v)
+			v.call("overhaul_probe_close", "talk")
+			await _seconds(0.3)
+		else:
+			print("PROD_UI talk: could not open")
+
+
+func _audit_talk(v: Node) -> void:
+	var canvas: Vector2 = (load("res://ui/kit/ui_metrics.gd") as GDScript).call("canvas_size", v.get_viewport())
+	var reg: Rect2 = HudLayoutT.region(HudLayoutT.DIALOGUE, canvas)
+	var hits: Array = []
+	for n in v.get_tree().root.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c.is_visible_in_tree() and c.has_meta(&"hud_region"):
+			var rid := StringName(c.get_meta(&"hud_region"))
+			if rid in [HudLayoutT.HELP, HudLayoutT.ONBOARDING, HudLayoutT.PROMPT, HudLayoutT.FEEDBACK, HudLayoutT.STORY_CARD]:
+				hits.append(String(rid))
+	print("PROD_UI talk audit: region=%s visible_conflicts=%s" % [str(reg), str(hits)])
 
 
 func _inn_set(v: Node) -> void:

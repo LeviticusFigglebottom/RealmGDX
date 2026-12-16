@@ -1544,6 +1544,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if hud != null:
 		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open)
+		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:

@@ -52,6 +52,10 @@ const TOASTS := &"toasts"
 const HELP := &"help"
 const SPELL := &"spell"
 const WEAPONS := &"weapons"
+## A modal region: the conversation panel (S09). It covers the story side, the help and the onboarding card, so all of
+## them stand aside while it is open; the vitals, weapons, spell bar and compass stay beside it. Not in ALL (modal).
+const DIALOGUE := &"dialogue"
+const DIALOGUE_MAX := Vector2(1100.0, 360.0)
 
 const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPASS, DIGEST, FEEDBACK, SUBTITLE, PROMPT,
 	CLOCK, TOASTS, HELP, SPELL, WEAPONS]
@@ -106,6 +110,12 @@ static func region_local(id: StringName, frame_size: Vector2) -> Rect2:
 		if id == HELP:
 			w = minf(HELP_W, maxf(col, frame_size.x * 0.42))
 		return Rect2(frame_size.x - w, float(row2[0]) * k, w, float(row2[1]) * k)
+	if id == DIALOGUE:
+		# Centred, up to 1100 x 360 du, its bottom 12 du above the spell slot (the vitals row stays clear).
+		var bottom := (float(_RIGHT[SPELL][0]) - GAP) * k
+		var dw := minf(DIALOGUE_MAX.x, frame_size.x)
+		var dh := minf(DIALOGUE_MAX.y * k, bottom)
+		return Rect2((frame_size.x - dw) * 0.5, bottom - dh, dw, dh)
 	if _CENTRE.has(id):
 		var row3: Array = _CENTRE[id]
 		var x0 := col + GAP
