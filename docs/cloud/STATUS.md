@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 13:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 14:25 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Updated 2026-12-16 13:05 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **merged** into integration `d654cf3` | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
 | PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
 | ws7b (was inn-purse) | `claude/cloud-ws7b` | 9c40f32 | running: Flagon uses the journey purse/ledger; inn deeds reach Belorgard's people on leaving; background starting coin/kit | pending | tbd |
-| ws5c | `claude/cloud-ws5c` | (base: ws5b + valley-crash + de00776) | running: pay the fine through the one purse; burnt granary lights | pending | tbd |
+| ws5c | `claude/cloud-ws5c` | 82624e0 | **ready to merge** (contains integration f82d09c) | test_ws5c_one_purse 22/22, test_ws5c_granary_lights 16/16; core 68/68 Godot + 5/5 Python (OOM reruns alone); ws5b/m4/ws7 suites green; data_tools 52/55 (3 integration-seam failures, not this lane: see Log); overhaul_checks exit 0 | arrest card fine affordable / unaffordable; granary at night before / after arson / next night / scorched |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
 ## Log
@@ -662,3 +662,26 @@ INBOX 06:40 and 07:00 acted on:
 INBOX 07:15 noted: the Windows release from `f82d09c` passes exported-EXE smoke 8/8 and flow probe 8/8. Every running
 lane was told to merge `f82d09c` (the `mouse_capture_owner.gd` deferred-join fix) before its final gates. docs-sync
 records the Windows result in `RELEASE_BUILD.md` §5.
+
+### 2026-12-16 14:25 UTC: `claude/cloud-ws5c` ready to merge (`82624e0`)
+- **One purse:** `ValleySurfaces` is the single source of truth. The player's Person wealth in Belorgard mirrors it
+  (`ValleyDeeds.reconcile_purse`), and people-model coin moves reach the purse exactly once.
+  - **Fines:** the arrest card shows "Your purse: N coppers". Pay is greyed out with a player-facing hint when the
+    player is short. Paying F drops all six readings by F and closes the warrant for the whole watch.
+  - **Bugs fixed:**
+    - Stall theft was credited twice.
+    - "You buy..." showed even when the buy was refused.
+  - **Coin naming:** valley guards say "coppers" (`DialogueService.coin_word`). With no crown/copper rate in the
+    repo, 1 people-model coin = 1 copper.
+- **Burnt granary lights:** `_build_dressing` tags each building light with its site, and `CraftCellPatch` switches
+  them with the mesh: out when burnt, 30% when scorched, full on restore. The granary goes from 3 lit to 0; the
+  tavern is byte-identical.
+- **Integration seams on `f82d09c`** (data_tools 52/55; sent to docs-sync to fix):
+  - `release_pkg` pytest still expects 122 actions.
+  - The `save_audit` mapping and its tests: a stale `docs/SAVES.md` row for `ws2_flagon_frames.gd`.
+- **For cloud B (b-review/UI):** refreshing the Companions page in a live valley logs 16 "Lambda capture ... was
+  freed" errors, also on the unmodified base.
+- **Possible flake:** `test_first_ten_minutes` TM09 (inn arrival digest) failed once before the `f82d09c` merge and
+  passed afterwards.
+- **Merge note:** the fire glow over the granary ash stays while `granary_burned` is true. Fading it after a night is
+  a lead call.
