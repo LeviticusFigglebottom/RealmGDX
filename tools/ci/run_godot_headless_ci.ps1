@@ -115,7 +115,13 @@ $godotSuites = @(
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
-    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" }
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
+    # WS5b: the burnt granary in the live town chunk (CraftCellPatch); people, board, director, Council and Crime in
+    # the save; the watch walking to a wanted player; the Market's shown sell price is the price paid.
+    @{ Name = "test_ws5b_granary_mesh"; Script = "res://scenes/valley/tests/test_ws5b_granary_mesh.gd" },
+    @{ Name = "test_ws5b_people_save"; Script = "res://scenes/valley/tests/test_ws5b_people_save.gd" },
+    @{ Name = "test_ws5b_watch_pursuit"; Script = "res://scenes/valley/tests/test_ws5b_watch_pursuit.gd" },
+    @{ Name = "test_ws5b_market_price"; Script = "res://scenes/valley/tests/test_ws5b_market_price.gd" }
 )
 
 if ($Profile -eq "full") {

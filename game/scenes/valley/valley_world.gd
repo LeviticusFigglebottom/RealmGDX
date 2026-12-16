@@ -129,6 +129,8 @@ var hamlet_voxel_hash: String = ""
 var villager_schedule_hash: String = ""
 var matter_last_report: Dictionary = {}
 var landscape_digest: String = ""
+## WS5b: the granary as the town chunk draws it (burnt / scorched after the arson deed); see valley_granary_mesh.gd.
+var granary_mesh: ValleyGranaryMesh = null
 
 var _mat: StandardMaterial3D
 var _glow: StandardMaterial3D
@@ -267,6 +269,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
 	if want_col and _col_root != null:
 		_arch_col_body = landscape.build_nav_footprints(_col_root)
+	granary_mesh = null                       # a new overworld draws the prefab as grown
+	if overworld != null:
+		_granary_mesh().update(self, true)   # WS5b: a load of a valley whose granary burned draws it burnt at once
 
 	_stage("overworld_and_nav_boxes")
 	# Copy populated doors, campfires, fire_sources, shrines & npc_spawns from landscape.
@@ -599,8 +604,9 @@ func apply_deed_voxel_update(deed_kind: String) -> Dictionary:
 	if deed_kind == "burn_granary":
 		matter_last_report = run_granary_arson_matter_sim()
 
-	# The granary is voxel craft in the town chunk; its burnt state shows as the fire light (_build_lighting).
-	var chunks_rebuilt := 0
+	# The granary is voxel craft in the town chunk: the damage pass and a re-merge of that chunk (WS5b), and the fire
+	# light (_build_lighting).
+	var chunks_rebuilt := _granary_mesh().update(self)
 
 	granary_voxel_hash = _compute_granary_hash()
 	hamlet_voxel_hash = _compute_hamlet_hash()
@@ -790,10 +796,18 @@ func sync_caravans_from_session() -> void:
 
 func _process(dt: float) -> void:
 	_sim_time += dt
+	if granary_mesh != null:
+		granary_mesh.poll()
 
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
+
+
+func _granary_mesh() -> ValleyGranaryMesh:
+	if granary_mesh == null:
+		granary_mesh = ValleyGranaryMesh.new().bind(self)
+	return granary_mesh
 
 
 # ===================================================================== Native MatterSim Arson Proof (Pillar P1)
