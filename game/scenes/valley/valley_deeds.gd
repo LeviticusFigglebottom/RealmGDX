@@ -197,6 +197,11 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		if opts.has("pct"):
 			popts["pct"] = int(opts["pct"])
 		ch_res = session.perform_deed(slot, ch_kind, popts)
+		if bool(ch_res.get("ok", false)):
+			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
+			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
+			session.sync_all()
+			sync()
 		_granary_cache.clear()
 	var rec := {
 		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,

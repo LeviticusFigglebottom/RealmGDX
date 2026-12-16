@@ -101,14 +101,15 @@ func _proclaim(q: Dictionary, state: String, source: String) -> void:
 	var title := String(s.get("title", "A matter of the valley"))
 	var where := String(q.get("settlement_name", session.settlement_name(int(q.get("settlement_id", 0))) if session != null else ""))
 	var cause := String(q.get("moot_cause", "")) if state == "moot" else String(q.get("close_cause", ""))
+	var said := String(s.get("giver_moot", "")) if state == "moot" else String(s.get("giver_thanks", ""))
 	var text := ""
 	match state:
 		"moot":
-			text = "Let it be known in %s: the matter of %s is closed, and no hand of yours was in it. %s" % [where, title.to_lower(), cause if cause != "" else String(s.get("giver_moot", ""))]
+			text = "Let it be known in %s: \"%s\" is answered, and by other hands than yours. %s" % [where, title, said if said != "" else cause]
 		"resolved", "completed":
-			text = "Let it be known in %s: the matter of %s is settled. %s" % [where, title.to_lower(), cause if cause != "" else String(s.get("giver_thanks", ""))]
+			text = "Let it be known in %s: \"%s\" is answered. %s" % [where, title, said if said != "" else cause]
 		_:
-			text = "Let it be known in %s: the time for %s has run out. %s" % [where, title.to_lower(), cause]
+			text = "Let it be known in %s: the time for \"%s\" has run out." % [where, title]
 	var tick := int(q.get("closed_tick", -1))
 	if tick < 0:
 		tick = int(session.chronicle.call(&"get_tick")) if session != null else 0
