@@ -33,7 +33,8 @@ const MILL_POS := Vector2(-96.0, 24.5)
 const MILL_DAM := Vector2(-89.25, 20.5)
 const JETTY_POS := Vector2(-63.25, 30.25)
 const SHRINE_POS := Vector2(88.0, -16.0)
-const TAVERN_POS := Vector2(-23.0, -22.25)
+const TAVERN_POS := Vector2(-23.0, -23.25)
+const TAVERN_FLOOR_Y := 3.0
 ## The square's floor (m): every pad on the paving takes it.
 const SQUARE_Y := 3.25
 
@@ -59,8 +60,11 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	var wl := ValleyLandscapeBuilder.WATER_LEVEL
 	# ---- Belorgard: a hamlet drawn in round its paved square (VoxelTerrainField.SQUARE_C / SQUARE_R). Seats, stalls
 	# and work spots stand where data/ai/belorgard_places.json puts the residents.
-	_structure("tavern", "tavern", TAVERN_POS, 0, 11, Vector2(4.5, 4.0))
-	extra_pads.append([Vector2(-22.0, -14.4), 0.0, F.Mat.FLAG, NAN, Vector2(5.5, 3.9)])        # the Flagon's forecourt
+	# The Sunken Flagon is a walkable hall (VoxelCraft._tavern_hall): taproom, bar, hearth, stair and loft.
+	_structure("tavern", "tavern_hall", TAVERN_POS, 0, 11, Vector2(6.0, 4.5))
+	# Lot and forecourt share one level, so the taproom floor runs straight out of the door onto the flags.
+	sites[-1]["pad_y"] = TAVERN_FLOOR_Y
+	extra_pads.append([Vector2(-22.0, -14.4), 0.0, F.Mat.FLAG, TAVERN_FLOOR_Y, Vector2(5.5, 3.9)])        # the Flagon's forecourt
 	_structure("market_cross", "market_cross", Vector2(-6.0, -22.0), 0, 14, Vector2(2.75, 2.75), F.Mat.FLAG)
 	_structure("granary", "granary", Vector2(24.25, -19.75), 3, 13, Vector2(3.75, 3.9))
 	_structure("smithy", "smithy", Vector2(24.5, 6.75), 2, 12, Vector2(4.0, 3.75))
@@ -117,7 +121,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	sites[-1]["over_road"] = true
 	_prop("sign_tavern", "sign", Vector2(-26.75, -18.0), 0, 0, 0.0)
 	_prop("sign_smithy", "sign", Vector2(20.25, 9.75), 0, 1, 0.0)
-	_prop("barrels_tavern", "barrels", Vector2(-17.5, -20.75), 1, 46, 0.0)
+	_prop("barrels_tavern", "barrels", Vector2(-15.25, -19.5), 1, 46, 0.0)
 	_prop("crates_granary", "crates", Vector2(21.0, -15.25), 0, 50, 0.0)
 	_prop("crates_square", "crates", Vector2(-13.5, -14.5), 1, 51, 0.0)
 	_prop("handcart", "handcart", Vector2(11.5, 7.0), 1, 55, 0.0)
@@ -132,6 +136,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		_prop("garden_" + String(g[0]), "garden", gp, int(g[2]), 90 + sites.size(), 0.0)
 		var gh := Vector2(3.0, 2.5) if (int(g[2]) & 1) == 0 else Vector2(2.5, 3.0)
 		extra_pads.append([gp, 0.0, F.Mat.SOIL, NAN, gh])
+	_town_life()
 	_lamps()
 	# ---- the farm, the tower and the valley's landmarks
 	_structure("farmstead_barn", "farmstead", Vector2(112.0, 18.0), 2, 26, Vector2(4.5, 4.5))
@@ -177,6 +182,91 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_boundaries()
 
 
+## Life at the square's edges and along the four lanes out of town (round three: the hamlet reference is denser):
+## washing lines behind the cottages, wains, the smith's stock and brazier, a trough, a hen run, trade signs,
+## benches, stacked goods, and on each lane woodpiles, gardens and a cart. All of it is voxel craft merged into the
+## town's chunks, so it adds vertices, not draw calls.
+func _town_life() -> void:
+	var rows: Array = [
+		# id, type, pos, rot, seed
+		["smith_stock", "smith_stock", Vector2(13.75, 15.5), 1, 120],
+		["washing_nw", "washing_line", Vector2(-33.5, 18.5), 0, 121],
+		["washing_s", "washing_line", Vector2(-10.5, 33.0), 0, 122],
+		["washing_ne", "washing_line", Vector2(17.5, -37.5), 1, 123],
+		["washing_e", "washing_line", Vector2(42.5, -18.0), 0, 124],
+		["washing_n_lane", "washing_line", Vector2(14.0, -52.0), 1, 125],
+		["wain_n", "hay_wagon", Vector2(-3.5, -46.0), 2, 126],
+		["wain_granary", "hay_wagon", Vector2(32.5, -26.0), 0, 127],
+		["trough_rail", "water_trough", Vector2(-24.5, -5.5), 0, 128],
+		["coop_s", "chicken_coop", Vector2(-28.0, 27.0), 0, 129],
+		["sign_granary", "sign", Vector2(19.75, -16.5), 0, 2],
+		["sign_cobbler", "sign", Vector2(5.5, -27.0), 0, 3],
+		["sign_baker", "sign", Vector2(-5.5, -28.25), 0, 4],
+		["bench_s", "bench", Vector2(-1.5, 12.5), 2, 130],
+		["bench_se", "bench", Vector2(13.0, 10.5), 3, 131],
+		["crates_notice", "crates", Vector2(12.5, -23.5), 0, 132],
+		["barrels_flagon_w", "barrels", Vector2(-27.5, -16.25), 0, 133],
+		["crates_cottage_n", "crates", Vector2(-12.0, -27.0), 1, 134],
+		["woodpile_lane_e", "woodpile", Vector2(46.0, -11.0), 0, 135],
+		["wain_lane_e", "hay_wagon", Vector2(56.0, -12.5), 0, 136],
+		["washing_lane_e", "washing_line", Vector2(60.0, 9.5), 0, 137],
+		["woodpile_lane_n", "woodpile", Vector2(-4.0, -56.0), 1, 138],
+		["barrels_lane_w", "barrels", Vector2(-44.0, -6.0), 0, 139],
+		["coop_lane_w", "chicken_coop", Vector2(-48.0, 10.5), 0, 140],
+		["bench_lane_w", "bench", Vector2(-40.0, 9.25), 0, 141],
+		["woodpile_lane_s", "woodpile", Vector2(-3.0, 45.0), 1, 142],
+		["wain_lane_s", "hay_wagon", Vector2(13.5, 46.0), 1, 143],
+	]
+	for r: Array in rows:
+		_prop(String(r[0]), String(r[1]), r[2] as Vector2, int(r[3]), int(r[4]), 0.0)
+	for g: Array in [["s_lane", Vector2(14.5, 34.5), 0], ["w_flagon", Vector2(-36.5, -22.0), 3], ["e_lane", Vector2(48.0, 9.5), 0],
+			["n_lane", Vector2(14.5, -60.5), 1], ["s_lane2", Vector2(-4.0, 56.0), 0]]:
+		var gp: Vector2 = g[1]
+		_prop("garden_" + String(g[0]), "garden", gp, int(g[2]), 150 + sites.size(), 0.0)
+		var gh := Vector2(3.0, 2.5) if (int(g[2]) & 1) == 0 else Vector2(2.5, 3.0)
+		extra_pads.append([gp, 0.0, F.Mat.SOIL, NAN, gh])
+	_town_fringe()
+
+
+## The town's outer ring (round three, test_valley_ground (b)): Belorgard thinned out to meadow 35 m from the
+## crossroads, where the hamlet reference keeps going. Four more cottages on back lots facing the town, each with
+## its garden and a working corner, an orchard of hand-planted trees, and a fold, a hay rick and bee skeps where the
+## lanes run out. Two of the cottages reuse grown volumes already in the craft cache (seeds 22, 23), so the cold
+## load grows two new buildings, not four. All of it merges into the town's chunks: vertices, not draw calls.
+func _town_fringe() -> void:
+	for c: Array in [["cottage_back_nw", Vector2(-27.0, -40.0), 0, 24], ["cottage_back_ne", Vector2(33.0, -37.0), 0, 25],
+			["cottage_back_se", Vector2(37.0, 32.0), 2, 23], ["cottage_back_sw", Vector2(-30.0, 38.0), 2, 22]]:
+		_structure(String(c[0]), "cottage", c[1], int(c[2]), int(c[3]), Vector2(3.5, 3.1))
+		smoke.append(String(c[0]))
+	var rows: Array = [
+		# id, type, pos, rot, seed: the cottages' gardens and yards, then the fringe
+		["garden_back_nw", "garden", Vector2(-19.5, -38.5), 1, 160],
+		["woodpile_back_nw", "woodpile", Vector2(-33.5, -36.0), 1, 161],
+		["garden_back_ne", "garden", Vector2(40.0, -36.0), 1, 162],
+		["washing_back_ne", "washing_line", Vector2(31.0, -44.5), 0, 163],
+		["garden_back_se", "garden", Vector2(29.5, 34.0), 1, 164],
+		["woodpile_back_se", "woodpile", Vector2(43.5, 30.0), 1, 165],
+		["garden_back_sw", "garden", Vector2(-22.5, 36.5), 1, 166],
+		["coop_back_sw", "chicken_coop", Vector2(-37.5, 33.5), 1, 167],
+		["fold_nw", "shepherd_fold", Vector2(-44.0, -28.0), 0, 168],
+		["rick_se", "hay_rick_and_wain", Vector2(28.0, 44.5), 0, 169],
+		["skeps_e", "beehive_garden", Vector2(44.0, 21.5), 3, 170],
+		["woodpile_ne", "woodpile", Vector2(44.0, -28.0), 0, 171],
+		["crates_n", "crates", Vector2(-12.0, -50.0), 0, 172],
+		["garden_s", "garden", Vector2(-14.0, 46.5), 0, 173],
+	]
+	for r: Array in rows:
+		_prop(String(r[0]), String(r[1]), r[2] as Vector2, int(r[3]), int(r[4]), 0.0)
+		if String(r[1]) == "garden":
+			var gh := Vector2(3.0, 2.5) if (int(r[3]) & 1) == 0 else Vector2(2.5, 3.0)
+			extra_pads.append([(r[2] as Vector2).snapped(Vector2(0.25, 0.25)), 0.0, F.Mat.SOIL, NAN, gh])
+	# The orchard south-west of the Flagon's lane and a few trees between the back lots.
+	for t: Array in [[Vector2(-22.0, 45.0), "oak_b"], [Vector2(-28.5, 46.5), "oak_a"], [Vector2(-15.5, 53.0), "birch_a"],
+			[Vector2(-20.0, -46.5), "oak_a"], [Vector2(36.5, 39.5), "birch_a"], [Vector2(24.5, -46.0), "oak_b"],
+			[Vector2(44.5, 37.0), "oak_a"], [Vector2(-36.5, -42.5), "birch_a"]]:
+		town_trees.append({"pos": (t[0] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(t[1])})
+
+
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].
 func pads() -> Array:
 	var out: Array = []
@@ -186,7 +276,7 @@ func pads() -> Array:
 	for s: Dictionary in sites:
 		var half: Vector2 = s.get("half", Vector2.ZERO)
 		var p: Vector2 = s["pos"]
-		var hgt := SQUARE_Y if F.square_weight(p.x, p.y) > 0.0 else NAN
+		var hgt := SQUARE_Y if F.square_weight(p.x, p.y) > 0.0 else float(s.get("pad_y", NAN))
 		if half != Vector2.ZERO:
 			out.append([p, 0.0, int(s["pad_mat"]), hgt, half])
 		elif float(s["radius"]) > 0.0:

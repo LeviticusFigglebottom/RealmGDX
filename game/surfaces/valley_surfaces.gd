@@ -200,6 +200,37 @@ func set_hp(player_slot: int, value: int) -> void:
 		_players[player_slot].hp = clampi(value, 0, int(_players[player_slot].max_hp))
 
 
+## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
+func coin_of(player_slot: int) -> int:
+	return int(_players[player_slot].coin) if _players.has(player_slot) else -1
+
+
+## Credits (or with a negative delta, debits) the slot's purse by a change that happened in another ledger the
+## purse mirrors (loot, a caravan fee, a crafted sale). Clamped to 0..MAX_COIN. Returns the new purse.
+func credit_coin(player_slot: int, delta_cp: int) -> int:
+	if not _players.has(player_slot):
+		return -1
+	var p: Dictionary = _players[player_slot]
+	p.coin = clampi(int(p.coin) + delta_cp, 0, MAX_COIN)
+	return int(p.coin)
+
+
+## Count of one market good the slot carries (0 for unknown goods or slots).
+func goods_of(player_slot: int, good: StringName) -> int:
+	if not _players.has(player_slot):
+		return 0
+	return int((_players[player_slot].inventory as Dictionary).get(good, 0))
+
+
+## Adds (or removes) market goods mirrored from the item ledger. Clamped at 0. Returns the new count.
+func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
+	if not _players.has(player_slot) or not BASE_PRICES.has(good):
+		return 0
+	var inv: Dictionary = _players[player_slot].inventory
+	inv[good] = clampi(int(inv.get(good, 0)) + delta, 0, MAX_QTY)
+	return int(inv[good])
+
+
 func buy_price(good: StringName) -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
 	var mult: int = int(market.price_mult_bp.get(good, BP))

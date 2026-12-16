@@ -13,7 +13,16 @@ extends SceneTree
 ##   B. inside a mesh: the lens is inside a closed visual mesh (ray parity up and sideways against the mesh's
 ##      triangles), collider or not. This is what catches a trunk or a palisade log that has no collider.
 ##
-## Run: godot --headless --path game --script res://actors/player/tests/camera_sweep.gd -- [out=<file.json>] [quick=1]
+##   Headless the valley builds collision and no meshes, so B runs in a second process: phase one records
+##   every frame's lens (and whether a collider touches it) to <out>.lenses.json; phase two builds the same
+##   world (seed, settlement, biome, culture; checked by the voxel hash) with its meshes and no collision and
+##   tests each recorded lens against them. Two processes, not two worlds in one: a valley is about 2 GB and
+##   a freed one does not give its memory back.
+##
+## Run (window): godot --path game --script res://actors/player/tests/camera_sweep.gd -- [out=<file.json>] [quick=1]
+## Run (headless): godot --headless --path game --script res://actors/player/tests/camera_sweep.gd -- out=<a.json> [quick=1]
+##                 godot --headless --path game --script res://actors/player/tests/camera_sweep.gd -- phase2=<a.json>.lenses.json out=<b.json>
+##   (phase one alone, `meshes=0`, is the old collision-only sweep and writes no lens file)
 ## Exit code = number of bad frames (capped at 100).
 
 const DT := 1.0 / 60.0
@@ -32,7 +41,12 @@ var _actor: RigActor
 var _space: PhysicsDirectSpaceState3D
 var _capsule: CapsuleShape3D
 var _meshes: Array[Dictionary] = []       # {aabb: AABB (world), xf: Transform3D, mesh: Mesh, name: String}
-var _tri_cache: Dictionary = {}
+var _tri_cache: Dictionary = {}              # mesh id (whole) or entry name (cut for _station_c) -> [TriangleMesh, faces]
+var _station_c := Vector3.ZERO
+var _cam_info: Dictionary = {}
+var _self_check_found := 0
+var _self_check_total := 0
+var _station_centres: Dictionary = {}       # station -> centre (phase two cuts the big meshes round it)
 var _fighters: Array[RID] = []
 var _frames_total := 0
 var _bad_collision := 0
@@ -45,6 +59,11 @@ var _examples: Array[String] = []
 var _seen_kinds: Dictionary = {}
 var _by_station: Dictionary = {}
 var _mesh_names: Dictionary = {}
+var _vis_world: Node3D                      # headless only: the valley's meshes, built for test B
+var _headless_meshes := false
+var _deferred: Array = []                    # headless phase one: [station, lens, hero, yaw, pitch, boom, collider at lens]
+var _phase2_in := ""                        # phase2=<lens file>: the headless mesh pass
+var _no_headless_meshes := false             # meshes=0: collision only (test A), as before
 
 
 func _initialize() -> void:
@@ -53,7 +72,14 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a == "quick=1":
 			_quick = true
-	_run.call_deferred()
+		elif a == "meshes=0":
+			_no_headless_meshes = true
+		elif a.begins_with("phase2="):
+			_phase2_in = a.substr(7)
+	if _phase2_in != "":
+		_run_phase_two.call_deferred()
+	else:
+		_run.call_deferred()
 
 
 func _wait(n: int) -> void:
@@ -86,42 +112,89 @@ func _collect_meshes(n: Node) -> void:
 		_collect_meshes(c)
 
 
-func _tri(mesh: Mesh) -> TriangleMesh:
-	var id := mesh.get_instance_id()
-	if not _tri_cache.has(id):
-		_tri_cache[id] = mesh.generate_triangle_mesh()
-	return _tri_cache[id]
+## Big merged meshes (a whole town's craft, a terrain block: one of them is over 500 MB as a TriangleMesh) are
+## cut to the faces near the current station; small ones (a trunk, a cart) are used whole and kept.
+const CROP_OVER_M := 24.0                    # a mesh whose bounds are longer than this is cut per station
+const STATION_R := 16.0                      # around a station: the 13 m grid, the 14 m walks and the boom
+const RAY_M := 4.0                           # the inside test looks this far from the lens
 
 
-static func _crossings(tm: TriangleMesh, from: Vector3, dir: Vector3) -> int:
-	var n := 0
-	var at := from
-	for i in 48:
-		var hit := tm.intersect_ray(at, dir)
-		if hit.is_empty():
-			break
-		n += 1
-		at = (hit["position"] as Vector3) + dir * 0.002
-	return n
+func _begin_station(c: Vector3) -> void:
+	_station_c = c
+	for k: Variant in _tri_cache.keys():
+		if k is String:                       # cut meshes belong to the station they were cut for
+			_tri_cache.erase(k)
 
 
-## Name of a closed visual mesh the point is inside of, or "".
+## [TriangleMesh, faces] for a mesh entry, in the mesh's own space, or [] when it has no faces near.
+func _tri(m: Dictionary) -> Array:
+	var mesh: Mesh = m["mesh"]
+	var big := (m["aabb"] as AABB).size.length() > CROP_OVER_M
+	var key: Variant = String(m["name"]) if big else mesh.get_instance_id()
+	if _tri_cache.has(key):
+		return _tri_cache[key]
+	var faces := mesh.get_faces()
+	if big:
+		var r := STATION_R + RAY_M
+		var box := (m["xf"] as Transform3D).affine_inverse() * AABB(_station_c - Vector3(r, r, r), Vector3(r, r, r) * 2.0)
+		var lo := box.position
+		var hi := box.end
+		var keep := PackedVector3Array()
+		for i in range(0, faces.size(), 3):
+			var a := faces[i]
+			var b := faces[i + 1]
+			var c := faces[i + 2]
+			if maxf(a.x, maxf(b.x, c.x)) < lo.x or minf(a.x, minf(b.x, c.x)) > hi.x:
+				continue
+			if maxf(a.y, maxf(b.y, c.y)) < lo.y or minf(a.y, minf(b.y, c.y)) > hi.y:
+				continue
+			if maxf(a.z, maxf(b.z, c.z)) < lo.z or minf(a.z, minf(b.z, c.z)) > hi.z:
+				continue
+			keep.append(a)
+			keep.append(b)
+			keep.append(c)
+		faces = keep
+	var out: Array = []
+	if not faces.is_empty():
+		var tm := TriangleMesh.new()
+		if tm.create_from_faces(faces):
+			out = [tm, faces]
+	_tri_cache[key] = out
+	return out
+
+
+## True when the first face a ray from `lp` meets within RAY_M is seen from its back: the point is inside a
+## closed mesh. Godot's front faces wind clockwise, so (b - a) x (c - a) points into the solid.
+static func _ray_inside(tf: Array, lp: Vector3, dir: Vector3, max_d: float) -> bool:
+	var hit := (tf[0] as TriangleMesh).intersect_ray(lp, dir)
+	if hit.is_empty() or ((hit["position"] as Vector3) - lp).length() > max_d:
+		return false
+	var faces: PackedVector3Array = tf[1]
+	var i := int(hit["face_index"]) * 3
+	if i < 0 or i + 2 >= faces.size():
+		return false
+	var a := faces[i]
+	return (faces[i + 1] - a).cross(faces[i + 2] - a).dot(dir) < 0.0
+
+
+## Name of a closed visual mesh the point is inside of, or "". Three rays (up, sideways, down) must all
+## leave through a back face.
 func _inside_mesh(p: Vector3) -> String:
 	for m: Dictionary in _meshes:
 		if not (m["aabb"] as AABB).has_point(p):
 			continue
-		var tm := _tri(m["mesh"] as Mesh)
-		if tm == null:
+		var tf := _tri(m)
+		if tf.is_empty():
 			continue
 		var xf: Transform3D = m["xf"]
 		var inv := xf.affine_inverse()
 		var lp := inv * p
-		var up := (inv.basis * Vector3.UP).normalized()
-		if _crossings(tm, lp, up) % 2 == 0:
+		var max_d := RAY_M * inv.basis.get_scale().x
+		if not _ray_inside(tf, lp, (inv.basis * Vector3.UP).normalized(), max_d):
 			continue
 		var side := (inv.basis * Vector3(0.83, 0.07, 0.55)).normalized()
 		var down := (inv.basis * Vector3(0.11, -0.97, 0.21)).normalized()
-		if _crossings(tm, lp, side) % 2 == 1 and _crossings(tm, lp, down) % 2 == 1:
+		if _ray_inside(tf, lp, side, max_d) and _ray_inside(tf, lp, down, max_d):
 			return String(m["name"])
 	return ""
 
@@ -140,7 +213,7 @@ func _blocked(from: Vector3, to: Vector3) -> String:
 
 
 ## "" when the frame is clean, else what is wrong with it.
-func _test_frame() -> String:
+func _test_frame(station: String) -> String:
 	var cam := _pc.cam
 	var head := _actor.global_position + HEAD * _pc.body_scale      # a stretched hero's head is higher
 	var cp := cam.global_position
@@ -157,40 +230,53 @@ func _test_frame() -> String:
 		var what := _blocked(head, p)
 		if what != "":
 			return "behind collision (%s)" % what
+	if _headless_meshes:
+		_deferred.append([station, cp, _actor.global_position, _pc.cam_yaw, _pc.cam_pitch, _pc.cam_hit_distance, _collider_at(cp)])
+		return ""
 	var inside := _inside_mesh(cp)
 	if inside != "":
 		return "inside mesh " + inside
 	return ""
 
 
+## Whether any world collider touches the lens (a 5 cm ball).
+func _collider_at(p: Vector3) -> bool:
+	var sq := PhysicsShapeQueryParameters3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = 0.05
+	sq.shape = sph
+	sq.transform = Transform3D(Basis.IDENTITY, p)
+	sq.collision_mask = 1
+	sq.exclude = _fighters
+	return not _space.intersect_shape(sq, 1).is_empty()
+
+
 func _note_bad(station: String, what: String) -> void:
+	var cp := _pc.cam.global_position
+	_note_bad_at(station, what, cp, _actor.global_position, _pc.cam_yaw, _pc.cam_pitch, _pc.cam_hit_distance,
+		_collider_at(cp) if what.begins_with("inside mesh") else true)
+
+
+func _note_bad_at(station: String, what: String, cp: Vector3, hero: Vector3, yaw: float, pitch: float, boom: float, collider_at_lens: bool) -> void:
 	var row: Dictionary = _by_station.get(station, {"frames": 0, "bad": 0})
 	row["bad"] = int(row["bad"]) + 1
 	_by_station[station] = row
 	if what.begins_with("inside mesh"):
 		_bad_mesh += 1
-		# Is any collider at the lens? If not, the mesh is drawn solid here with no collision for a camera to find.
-		var sq := PhysicsShapeQueryParameters3D.new()
-		var sph := SphereShape3D.new()
-		sph.radius = 0.05
-		sq.shape = sph
-		sq.transform = Transform3D(Basis.IDENTITY, _pc.cam.global_position)
-		sq.collision_mask = 1
-		sq.exclude = _fighters
-		if _space.intersect_shape(sq, 1).is_empty():
+		# No collider at the lens: the mesh is drawn solid here with no collision for a camera to find.
+		if not collider_at_lens:
 			_bad_mesh_no_collider += 1
 		var nm := what.substr(12).get_slice("#", 0)
 		_mesh_names[nm] = int(_mesh_names.get(nm, 0)) + 1
 	else:
 		_bad_collision += 1
 	var seen_key := what.get_slice("#", 0)
+	var line := "%s: %s | hero %s cam %s yaw %.2f pitch %.2f boom %.2f" % [station, what, hero.snappedf(0.01), cp.snappedf(0.01), yaw, pitch, boom]
 	if not _seen_kinds.has(seen_key) or (_examples.size() < 60 and not what.begins_with("inside mesh")):
 		_seen_kinds[seen_key] = true
-		_examples.append("%s: %s | hero %s cam %s yaw %.2f pitch %.2f boom %.2f" % [station, what, _actor.global_position.snappedf(0.01),
-			_pc.cam.global_position.snappedf(0.01), _pc.cam_yaw, _pc.cam_pitch, _pc.cam_hit_distance])
+		_examples.append(line)
 	elif _examples.size() < 24:
-		_examples.append("%s: %s | hero %s cam %s yaw %.2f pitch %.2f boom %.2f" % [station, what, _actor.global_position.snappedf(0.01),
-			_pc.cam.global_position.snappedf(0.01), _pc.cam_yaw, _pc.cam_pitch, _pc.cam_hit_distance])
+		_examples.append(line)
 
 
 func _count(station: String) -> void:
@@ -224,6 +310,8 @@ func _put(pos: Vector3) -> void:
 
 func _station(name: String, cx: float, cz: float) -> void:
 	var gy := float(_world.call("ground_y_at", cx, cz))
+	_begin_station(Vector3(cx, gy, cz))
+	_station_centres[name] = Vector3(cx, gy, cz)
 	_world.call("teleport_player", _actor, Vector3(cx, gy + 0.5, cz))
 	await _wait(6)
 	_space = _actor.get_world_3d().direct_space_state
@@ -248,7 +336,7 @@ func _station(name: String, cx: float, cz: float) -> void:
 				_pc.cam_pitch = lerpf(-0.95, 0.55, 0.5 + 0.5 * sin(TAU * float(f) / float(SPIN_FRAMES) * 3.0))
 				_pc.update_camera(DT)
 				_count(name)
-				var bad := _test_frame()
+				var bad := _test_frame(name)
 				if bad != "":
 					_note_bad(name, bad)
 		x += GRID_STEP * (2.0 if _quick else 1.0)
@@ -281,12 +369,112 @@ func _station(name: String, cx: float, cz: float) -> void:
 					fresh = false
 				_pc.update_camera(DT)
 				_count(name)
-				var bad2 := _test_frame()
+				var bad2 := _test_frame(name)
 				if bad2 != "":
 					_note_bad(name, bad2)
 			await process_frame
 	var row: Dictionary = _by_station.get(name, {"frames": 0, "bad": 0})
 	print("  %-22s %6d frames, %d bad" % [name, row["frames"], row["bad"]])
+
+
+## Headless test B: free the valley, build its meshes alone, test every recorded lens against them.
+func _camera_info() -> Dictionary:
+	return {"distance_m": _pc.tp_distance, "pivot_m": _pc.tp_height, "vfov_deg": _pc.tp_fov_deg, "probe_radius_m": PlayerController.TP_PROBE_RADIUS}
+
+
+## The inside test must bite: a point a third of the way up a tree trunk's bounds, on its axis, is inside the
+## trunk. Up to 40 trunks; at least half must be found (a trunk can lean off its bounds' axis).
+func _self_check() -> void:
+	for m: Dictionary in _meshes:
+		if _self_check_total >= 40:
+			break
+		if not String(m["name"]).contains("TreeTrunks"):
+			continue
+		var bb: AABB = m["aabb"]
+		var p := bb.get_center()
+		p.y = bb.position.y + bb.size.y * 0.33
+		_begin_station(p)
+		_self_check_total += 1
+		if _inside_mesh(p) != "":
+			_self_check_found += 1
+
+
+## Headless phase one's hand-over: everything phase two needs to finish the report.
+func _write_lenses(stations_n: int) -> String:
+	var path := (_out if _out != "" else OS.get_user_data_dir() + "/camera_sweep.json") + ".lenses.json"
+	var rows: Array = []
+	for r: Array in _deferred:
+		var c: Vector3 = r[1]
+		var h: Vector3 = r[2]
+		rows.append([r[0], [c.x, c.y, c.z], [h.x, h.y, h.z], r[3], r[4], r[5], r[6]])
+	var cen := {}
+	for k: String in _station_centres:
+		var v: Vector3 = _station_centres[k]
+		cen[k] = [v.x, v.y, v.z]
+	var w: Object = _world
+	var doc := {"world": {"seed": int(_lv.get("session").get("world_seed")) + int(_lv.get("_hamlet_idx")) * 97,
+			"settlement_id": w.get("settlement_id"), "settlement_name": w.get("settlement_name"),
+			"biome": String(w.get("biome_id")), "culture": String(w.get("culture_id")), "voxel_hash": w.get("hamlet_voxel_hash")},
+		"stations_n": stations_n, "station_centres": cen, "by_station": _by_station, "hero_spots": _spots,
+		"blocked_spots_skipped": _skipped_spots, "frames": _frames_total, "frames_behind_collision": _bad_collision,
+		"shortest_boom_m": _min_boom, "examples": _examples, "camera": _camera_info(), "lenses": rows}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string(JSON.stringify(doc))
+	f.close()
+	return path
+
+
+## Headless phase two: build the valley's meshes alone and test every lens phase one recorded.
+func _run_phase_two() -> void:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(_phase2_in))
+	if not (doc is Dictionary):
+		print("CAMERA SWEEP: cannot read %s" % _phase2_in)
+		quit(98)
+		return
+	var d: Dictionary = doc
+	var wd: Dictionary = d["world"]
+	_vis_world = ValleyWorld.new()
+	_vis_world.name = "SweepVisualWorld"
+	root.add_child(_vis_world)
+	_vis_world.build_valley(null, 0, {build_visuals = true, build_collision = false, build_nav = false,
+		build_dungeon = false, enable_streamer = false, seed = int(wd["seed"]), settlement_id = int(wd["settlement_id"]),
+		settlement_name = String(wd["settlement_name"]), biome = String(wd["biome"]), culture = String(wd["culture"])})
+	for i in 2:
+		await process_frame
+	var same := String(_vis_world.get("hamlet_voxel_hash")) == String(wd["voxel_hash"])
+	print("CAMERA SWEEP: phase two, the same voxel world as phase one: %s (%s)" % [same, String(wd["voxel_hash"]).left(16)])
+	_collect_meshes(_vis_world)
+	_self_check()
+	_by_station = d["by_station"]
+	_spots = int(d["hero_spots"])
+	_skipped_spots = int(d["blocked_spots_skipped"])
+	_frames_total = int(d["frames"])
+	_bad_collision = int(d["frames_behind_collision"])
+	_min_boom = float(d["shortest_boom_m"])
+	for e: Variant in d["examples"]:
+		_examples.append(String(e))
+	_cam_info = d["camera"]
+	for k: String in (d["station_centres"] as Dictionary):
+		var a: Array = d["station_centres"][k]
+		_station_centres[k] = Vector3(a[0], a[1], a[2])
+	var lenses: Array = d["lenses"]
+	print("CAMERA SWEEP: phase two, %d visual meshes indexed, %d recorded lens positions" % [_meshes.size(), lenses.size()])
+	var cur := ""
+	for r: Array in lenses:
+		if String(r[0]) != cur:
+			cur = String(r[0])
+			_begin_station(_station_centres[cur] as Vector3)
+		var cp := Vector3(r[1][0], r[1][1], r[1][2])
+		var inside := _inside_mesh(cp)
+		if inside != "":
+			_note_bad_at(cur, "inside mesh " + inside, cp, Vector3(r[2][0], r[2][1], r[2][2]), float(r[3]), float(r[4]), float(r[5]), bool(r[6]))
+	for st: String in _by_station:
+		print("  %-22s %6d frames, %d bad" % [st, int(_by_station[st]["frames"]), int(_by_station[st]["bad"])])
+	if not same:
+		_bad_collision += 1                  # not the world phase one swept: the result would mean nothing
+	await _finish(int(d["stations_n"]))
 
 
 func _run() -> void:
@@ -313,10 +501,14 @@ func _run() -> void:
 	_capsule.radius = 0.30
 	_capsule.height = 1.50
 	_collect_meshes(_lv)
-	_lv.call("_refresh_camera_probe_exclude")
+	_headless_meshes = _meshes.size() < 100 and DisplayServer.get_name() == "headless" and not _no_headless_meshes
+	if _lv.has_method("_refresh_camera_probe_exclude"):     # gone since AI round two: hit bodies are on layer 5 only
+		_lv.call("_refresh_camera_probe_exclude")
 	_fighters = _pc.probe_exclude.duplicate()
-	print("CAMERA SWEEP: %d visual meshes indexed, %d fighter bodies ignored; view %s, boom %.2f m, pivot %.2f m, FOV %.0f" % [_meshes.size(), _fighters.size(), _pc.view, _pc.tp_distance, _pc.tp_height, _pc.tp_fov_deg])
+	print("CAMERA SWEEP: %d visual meshes indexed%s, %d fighter bodies ignored; view %s, boom %.2f m, pivot %.2f m, FOV %.0f" % [_meshes.size(), " (headless: the meshes are built in phase two)" if _headless_meshes else "", _fighters.size(), _pc.view, _pc.tp_distance, _pc.tp_height, _pc.tp_fov_deg])
 
+	if not _headless_meshes and not _meshes.is_empty():
+		_self_check()
 	var lm: Dictionary = _world.call("get_landmarks")
 	var ca: Dictionary = _world.call("get_combat_anchors")
 	var stations: Array = []
@@ -342,23 +534,42 @@ func _run() -> void:
 		stations = stations.slice(0, 3)
 	for st: Array in stations:
 		await _station(String(st[0]), float(st[1]), float(st[2]))
+	if _headless_meshes:
+		var lens_path := _write_lenses(stations.size())
+		print("CAMERA SWEEP: phase one done, %d frames behind collision; %d lens positions written to %s" % [_bad_collision, _deferred.size(), lens_path])
+		print("CAMERA SWEEP: phase two (lens inside a drawn mesh): godot --headless --path game --script res://actors/player/tests/camera_sweep.gd -- phase2=%s out=<file.json>" % lens_path)
+		_lv.queue_free()
+		await process_frame
+		quit(mini(_bad_collision, 100) if lens_path != "" else 97)
+		return
+	await _finish(stations.size())
 
+
+func _finish(stations_n: int) -> void:
 	var bad_total := _bad_collision + _bad_mesh
-	print("CAMERA SWEEP: %d stations, %d hero spots (%d blocked spots skipped), %d frames" % [stations.size(), _spots, _skipped_spots, _frames_total])
+	if _self_check_total > 0 and _self_check_found * 2 < _self_check_total:
+		bad_total += 1                       # the inside test did not bite: the run proves nothing about meshes
+	print("CAMERA SWEEP: inside-mesh self-check, %d of %d points in the lower trunk of a tree found inside it" % [_self_check_found, _self_check_total])
+	print("CAMERA SWEEP: %d stations, %d hero spots (%d blocked spots skipped), %d frames" % [stations_n, _spots, _skipped_spots, _frames_total])
 	print("CAMERA SWEEP: %d frames behind collision, %d frames inside a visual mesh (%d of them with no collider at the lens), shortest boom %.2f m" % [_bad_collision, _bad_mesh, _bad_mesh_no_collider, _min_boom])
 	for e: String in _examples:
 		print("    ", e)
 	for k: Variant in _mesh_names.keys():
 		print("    mesh entered: %s (%d frames)" % [k, _mesh_names[k]])
 	if _out != "":
+		var cam_info := _cam_info if not _cam_info.is_empty() else _camera_info()
 		var f := FileAccess.open(_out, FileAccess.WRITE)
 		if f != null:
 			f.store_string(JSON.stringify({"stations": _by_station, "hero_spots": _spots, "blocked_spots_skipped": _skipped_spots, "frames": _frames_total,
 				"frames_behind_collision": _bad_collision, "frames_inside_visual_mesh": _bad_mesh, "inside_mesh_with_no_collider_at_lens": _bad_mesh_no_collider, "shortest_boom_m": snappedf(_min_boom, 0.01),
 				"visual_meshes_indexed": _meshes.size(), "meshes_entered": _mesh_names, "examples": _examples,
-				"camera": {"distance_m": _pc.tp_distance, "pivot_m": _pc.tp_height, "vfov_deg": _pc.tp_fov_deg, "probe_radius_m": PlayerController.TP_PROBE_RADIUS}}, "  ") + "\n")
+				"inside_mesh_self_check": {"found": _self_check_found, "of": _self_check_total},
+				"camera": cam_info}, "  ") + "\n")
 			f.close()
 	print("CAMERA SWEEP %s" % ("PASS" if bad_total == 0 else "FAIL"))
-	_lv.queue_free()
+	if is_instance_valid(_lv):
+		_lv.queue_free()
+	if _vis_world != null:
+		_vis_world.queue_free()
 	await process_frame
 	quit(mini(bad_total, 100))

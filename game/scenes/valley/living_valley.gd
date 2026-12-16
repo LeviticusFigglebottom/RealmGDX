@@ -33,6 +33,8 @@ const _ValleyWildernessSites = preload("res://scenes/valley/valley_wilderness_si
 const _ValleyCombatEncounters = preload("res://scenes/valley/valley_combat_encounters.gd")
 const _GraphicsQuality = preload("res://polish/graphics_quality.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
+const _DevGate = preload("res://core/dev_gate.gd")
+const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _ValleyClockHooks = preload("res://world/clock/valley_clock_hooks.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 const PARRY_WINDOW_SEC := 0.22      # legacy: the live window comes from CombatProfiles.parry_window_sec
@@ -103,6 +105,8 @@ var atmosphere_rig: AtmosphereRig = null
 var living_clock: Node = null
 ## AI track: residents on their daily schedule, road traffic, wildlife and the one-caption bark gate (game/ai/).
 var ai_director: AiDirector = null
+## WS5: deeds, crime and the notice board in the valley (docs/slice/ws5-deeds/README.md). See _deeds_presenter().
+var deeds_presenter: ValleyDeedsPresenter = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
@@ -190,6 +194,81 @@ func apply_session_config(cfg: Dictionary) -> void:
 		theme_registry = cfg["theme_registry"] as ThemeRegistry
 
 
+## Adds what a New Journey or a realm-travel return hands the valley (WS1) to the session boot options:
+## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
+func _journey_boot_opts(base: Dictionary) -> Dictionary:
+	var opts := base.duplicate(true)
+	var mode := String(session_config.get("mode", ""))
+	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
+	if travel_back:
+		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
+		opts["jump_in_year"] = 0
+		opts["advance_join_day"] = false
+		return opts
+	if int(session_config.get("settlement_id", 0)) != 0:
+		opts["settlement_id"] = int(session_config["settlement_id"])
+	if session_config.get("background") is Dictionary and not (session_config["background"] as Dictionary).is_empty():
+		opts["background"] = (session_config["background"] as Dictionary).duplicate(true)
+	if int(session_config.get("adopt_person", 0)) > 0:
+		opts["adopt_person"] = int(session_config["adopt_person"])
+	if session_config.get("chronicle") is Object:
+		opts["chronicle"] = session_config["chronicle"]
+		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
+	if session_config.has("history_years"):
+		opts["history_years"] = maxi(0, int(session_config["history_years"]))
+	if mode == "new_game":
+		opts["opening_start"] = true
+		opts["journey_mode"] = mode
+		# WS1 sets the OPENING date; WS4's living clock (ValleyClockHooks.mount, below in _ready) sets the hour from
+		# the same session_config["start_hour"]. The key is passed so the session can fall back to it.
+		opts[_JourneyStart.START_HOUR_KEY] = _JourneyStart.start_hour_from_config(session_config)
+		opts["start_hour_by_clock"] = true
+	return opts
+
+
+## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
+## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
+func journey_state() -> Dictionary:
+	var out := {
+		"seed": valley_seed,
+		"preset": String(session_config.get("preset", "old_empire")),
+		"theme_id": active_theme_id,
+	}
+	if session_config.get("overrides") is Dictionary:
+		out["overrides"] = (session_config["overrides"] as Dictionary).duplicate(true)
+	if session != null:
+		out["seed"] = session.world_seed
+		out["preset"] = session.preset_name
+		out["theme_id"] = session.theme_id
+		out["settlement_id"] = session.active_settlement_id
+		out["settlement_name"] = session.settlement_name(session.active_settlement_id)
+		if session.game_session != null and not session.game_session.config_overrides.is_empty():
+			out["overrides"] = session.game_session.config_overrides.duplicate(true)
+		if session.chronicle != null:
+			out["chronicle_state_hash"] = String(session.chronicle.call(&"state_hash"))
+		var bg: Variant = session.journey.get("background", {})
+		if bg is Dictionary and not (bg as Dictionary).is_empty():
+			out["background"] = (bg as Dictionary).duplicate(true)
+		if int(session.journey.get("adopt_person", 0)) > 0:
+			out["adopt_person"] = int(session.journey["adopt_person"])
+		var op_preset := session.opening_preset_id()
+		if op_preset != "":
+			out["opening_preset"] = op_preset
+	return out
+
+
+## Writes the whole live session (Chronicle included) to `path` so a realm-travel return resumes it exactly.
+func export_travel_snapshot(path: String) -> Dictionary:
+	if session == null or session.chronicle == null:
+		return {"ok": false, "error": "session not booted"}
+	var summary := session.last_voxel_state_summary.duplicate(true)
+	if road_encounters != null and is_instance_valid(road_encounters):
+		summary["road_encounters_state"] = road_encounters.export_state_dict()
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
+	return session.save_valley(path, summary, {save_kind = SaveGame.SAVE_KIND_AUTO, keep_backup = false, label = "Realm travel"})
+
+
 func current_camera_label() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
 		return "3rd Person"
@@ -240,7 +319,7 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 func _ensure_valley_actions() -> void:
 	# Every action, the valley's included, comes from data/input/actions.json.
 	PlayerController._ensure_actions(input_binder, local_slot)
-	_dev_shortcuts = OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG)
+	_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 
 
 func _init_input_and_prefs() -> void:
@@ -365,14 +444,14 @@ func _ready() -> void:
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
 
 	session = ValleySession.new()
-	var boot_res := session.boot({
+	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
 		jump_in_year = jump_in_year,
 		theme_id = active_theme_id,
 		config_overrides = safe_world_ov,
 		player_slots = [local_slot],
-	})
+	}))
 	if not bool(boot_res.get("ok", false)):
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return
@@ -392,6 +471,7 @@ func _ready() -> void:
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
+	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
@@ -446,6 +526,7 @@ func _ready() -> void:
 		var init_wild_st: Dictionary = session.last_voxel_state_summary["wilderness_sites_state"] as Dictionary
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
+	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
@@ -1096,6 +1177,7 @@ func _bind_hud_orchestrator() -> void:
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
 	}
+	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1144,7 +1226,7 @@ func _refresh_orchestrator_context() -> void:
 		if hud_orchestrator.screens_host.market_screen != null:
 			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, null, _build_orchestrator_market_state(),
+				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
 				session.chronicle, session.notice_feed,
 				session.game_session.bus if session.game_session != null else null,
 				actor_id, cult, _in_dungeon, false
@@ -1386,6 +1468,8 @@ func _process(dt: float) -> void:
 	_tick_live_combat(dt)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
+	if not _in_dungeon:
+		_deeds_presenter().tick(dt)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -2152,6 +2236,8 @@ func action_context_interact() -> void:
 					_hud_last_sig = ""
 					_refresh_hud_if_dirty()
 				return
+		if ValleyEconomyBinding.of(self).try_interact(pos):  # WS7/Q5: caravan carts and re-hosted props
+			return
 
 		if show_legacy_kiosk_props:
 			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
@@ -2197,6 +2283,8 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and _deeds_presenter().try_interact(pos):
+		return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
@@ -2274,6 +2362,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			road_encounters.import_state_dict(loaded_enc_state as Dictionary)
 		if loaded_wild_state is Dictionary and not (loaded_wild_state as Dictionary).is_empty() and wilderness_sites != null and is_instance_valid(wilderness_sites):
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
+		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
@@ -2359,10 +2448,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
 		# G casts only with the staff in hand (spec 4.3 F); otherwise a short "no focus" shake.
+		# WS6: the bolt is the slot's Flame / Tide / Storm on MatterSim (ValleySpellCaster), not a generic arcane bolt.
 		if weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
-			action_cast_spell_bolt(1.0, "arcane")
+			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
 		elif player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+	elif _action_pressed(event, &"spell_slot_1"):
+		action_select_spell(0)
+	elif _action_pressed(event, &"spell_slot_2"):
+		action_select_spell(1)
+	elif _action_pressed(event, &"spell_slot_3"):
+		action_select_spell(2)
+	elif _action_pressed(event, &"spell_radial"):
+		action_select_spell(-1)
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_burn"):
 		action_perform_deed("burn_granary")
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_grain"):
@@ -2443,6 +2541,16 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
+
+
+## WS5: the valley's deeds and notice board for this slot, built on first use (a child: it goes with the scene).
+func _deeds_presenter() -> ValleyDeedsPresenter:
+	if deeds_presenter == null or not is_instance_valid(deeds_presenter):
+		deeds_presenter = ValleyDeedsPresenter.new()
+		deeds_presenter.name = "ValleyDeeds"
+		add_child(deeds_presenter)
+		deeds_presenter.bind(self, local_slot)
+	return deeds_presenter
 
 
 func _unmount_ai_stack() -> void:
@@ -2882,10 +2990,53 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	return last_projectile_fired
 
 
+## WS6 (R15): the valley's Flame, Tide and Storm on MatterSim. Built on first use; see valley_spell_caster.gd.
+var _spells: ValleySpellCaster = null
+var _fire_crew: ValleyFireCrew = null
+
+
+func _valley_spells() -> ValleySpellCaster:
+	if _spells != null and is_instance_valid(_spells):
+		return _spells
+	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless"})
+	_spells.name = "ValleySpells"
+	add_child(_spells)
+	_spells.bind_session(session)
+	if world != null and world.landscape != null and world.landscape.site_plan != null:
+		_spells.plan_sites = world.landscape.site_plan.sites
+		_spells.view_parent = world
+	if world != null and world.overworld != null and world.overworld.field != null:
+		var fld: Variant = world.overworld.field
+		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.height_at(x, z))
+	if player_actor != null:
+		var person := int(session.game_session.slots.person_of(local_slot)) if (session != null and session.game_session != null) else 0
+		var pa := player_actor
+		_spells.register_player(local_slot, player_actor.actor_id, person, func() -> Vector3: return pa.global_position if is_instance_valid(pa) else Vector3.ZERO)
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
+		_fire_crew = ValleyFireCrew.new()
+		_fire_crew.bind(_spells, ai_director.residents)
+	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
+		if hud != null:
+			hud.show_toast("Spell: %s" % spell_name))
+	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
+		if hud != null:
+			hud.show_toast("The spell fizzles: %s." % why))
+	return _spells
+
+
+## Selects the slot's spell: 0 Flame, 1 Tide, 2 Storm; -1 cycles to the next.
+func action_select_spell(index: int) -> Dictionary:
+	if index < 0:
+		return _valley_spells().cycle_spell(local_slot, 1)
+	return _valley_spells().select_spell(local_slot, index)
+
+
 ## Casts a staff bolt that lands under the crosshair.
 func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
+	if element == "arcane":
+		element = _valley_spells().element_of(local_slot)
 	var clamped_c := clampf(charge_amount, 0.3, 1.0)
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()
@@ -2912,6 +3063,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	# The spell itself: a cast command for this slot onto the MatterSim site the bolt lands on (if any).
+	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
@@ -2919,7 +3072,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		var was_m := AudioServer.is_bus_mute(0)
-		audio_bridge.on_spell_event(element, "cast", player_actor.global_position, local_slot, "spell_bolt", player_actor.actor_id)
+		audio_bridge.on_spell_event(String(spell_res.get("school", element)), "cast", player_actor.global_position, local_slot, String(spell_res.get("spell", "spell_bolt")), player_actor.actor_id)
 		if was_m or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 
@@ -2927,6 +3080,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"ok": true,
 		"variant": "spell_bolt",
 		"element": element,
+		"spell": spell_res,
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
@@ -3089,7 +3243,8 @@ func _tick_combat_feedback(dt: float) -> void:
 				continue
 			var id := String(row["id"])
 			winding[id] = true
-			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)), float(row.get("height", 1.7)))
+			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)),
+				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup.
 			if not _telegraph_cued.has(id):
 				_telegraph_cued[id] = true
@@ -3098,6 +3253,8 @@ func _tick_combat_feedback(dt: float) -> void:
 		for id_v: Variant in _telegraph_cued.keys():
 			if not winding.has(id_v):
 				_telegraph_cued.erase(id_v)
+		if prefs_store != null:
+			combat_feedback_vfx.set_colour_blind_mode(String(prefs_store.get_pref(local_slot, "accessibility.colour_blind_cues")))
 		combat_feedback_vfx.step(dt)
 
 	if player_ctrl == null or not is_instance_valid(player_ctrl):
@@ -3128,6 +3285,7 @@ func _tick_combat_feedback(dt: float) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
 		var h_at: Vector3 = hit_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
 		var h_src := "player:" + String(hit_info.get("target_id", ""))

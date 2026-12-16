@@ -35,8 +35,11 @@ func _initialize() -> void:
 		var rd := RigParts.figure(arch, null, variant)
 		var src := _source_hist(arch, variant)
 		var got := {}
-		for b: StringName in rd.parts:
-			_hist(rd.parts[b].volume, got)
+		# The split is compared with the builder's own palette ids, so a patron is counted before the working
+		# kit repaints its shoes and belt (RigParts.patron(look, false); the kit has its own test_npc_kits).
+		var split_rd := RigParts.patron(NpcLook.from_reference_patron(variant), false) if arch == &"patron" else rd
+		for b: StringName in split_rd.parts:
+			_hist(split_rd.parts[b].volume, got)
 		# A voxel may only go missing where two builder parts (body / head / hands) put a voxel in the very
 		# same cell of the same bone: those duplicates are coincident and invisible in the inn as well.
 		var diff := []

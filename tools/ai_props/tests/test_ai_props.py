@@ -100,7 +100,7 @@ def test_cart_keeps_the_hubs_road_traffic_uses():
     mk = MODELS["cart_body"]["markers"]
     assert mk["hub_r"] == [13, 8, 0] and mk["hub_l"] == [-13, 8, 0]
     assert MODELS["cart_wheel"]["size"][1:] == [16, 16]                              # radius 8 = 0.5 m
-    assert set(DOC["assemblies"]) == {"cart", "wagon"}
+    assert set(DOC["assemblies"]) == {"cart", "wagon", "cart_raided", "cart_escorted"}   # the last two: aip_stations
 
 
 def test_held_tools_have_the_fist_on_the_handle():
@@ -108,6 +108,82 @@ def test_held_tools_have_the_fist_on_the_handle():
         m = MODELS[name]
         o = m["origin"]
         assert [o[0], o[1], o[2]] in [v[:3] for v in m["voxels"]], name
+
+
+# ---------------------------------------------------------------- grounded props (aip_stations.py)
+
+PLACED = ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade", "hunters_blind",
+          "road_patrol", "wandering_minstrel", "cart_raided"]
+
+
+def test_every_grounded_prop_is_placed_from_known_models():
+    assert set(DOC["placed"]) == set(PLACED)
+    for name in PLACED:
+        for p in DOC["placed"][name]:
+            m = p["model"]
+            assert (m[1:] in DOC["assemblies"]) if m.startswith("@") else (MODELS[m]["stance"] == "ground"), (name, m)
+
+
+@pytest.mark.parametrize("name", ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
+                                  "hunters_blind", "patrol_barrier"])
+def test_station_use_points_are_on_the_ground_inside_reach(name):
+    m = MODELS[name]
+    u = m["markers"]["use"]
+    assert u[1] == 0
+    # The mechanic opens within 2.6 m (ValleyEconomyBinding.REHOST_RADIUS_M) of the use point: it must lie within
+    # the prop's own footprint or just outside it, so a player beside the prop is in reach.
+    o = m["origin"]
+    sx, sz = m["size"][0], m["size"][2]
+    assert -o[0] - 8 <= u[0] <= sx - o[0] + 8 and -o[2] - 8 <= u[2] <= sz - o[2] + 8
+
+
+def test_stations_keep_human_scale():
+    tall = {n: MODELS[n]["size"][1] for n in MODELS}
+    assert 12 <= tall["guild_strongbox"] <= 16                  # a chest about knee to thigh height
+    assert MODELS["war_council_table"]["size"][1] >= 44         # the banner stands above a person
+    assert tall["patrol_lantern_pole"] > 26 and tall["patrol_banner"] > 26
+    assert tall["minstrel_hat"] <= 6 and tall["lute_case"] <= 6     # things on the ground stay low
+    ring = MODELS["sparring_ring"]["size"]
+    assert ring[0] >= 56 and ring[2] >= 56                      # about 4 m across: room for two to spar
+
+
+def test_raided_cart_keeps_the_live_carts_hubs():
+    assert MODELS["cart_body_raided"]["markers"]["hub_r"] == MODELS["cart_body"]["markers"]["hub_r"]
+    raided = {tuple(p["at"]) for p in DOC["assemblies"]["cart_raided"] if p["model"] == "cart_wheel"}
+    assert raided == {(13, 8, 0)}                               # one wheel left on; the other lies broken
+
+
+def test_escort_pennant_stands_on_the_cart():
+    parts = {p["model"]: tuple(p["at"]) for p in DOC["assemblies"]["cart_escorted"]}
+    assert parts["cart_pennant"] == (10, 14, 17)                # valley_grounded_props.gd PENNANT_CART
+    assert MODELS["cart_pennant"]["size"][1] >= 32              # it shows above the load
+
+
+def test_placed_rule_catches_bad_entries():
+    doc = copy.deepcopy(DOC)
+    doc["placed"]["road_patrol"][0]["model"] = "no_such_model"
+    assert rules(doc) == ["placed"]
+    doc = copy.deepcopy(DOC)
+    doc["placed"]["road_patrol"][1]["at"] = [0, 3, 0]                                 # hovering
+    assert rules(doc) == ["placed"]
+    doc = copy.deepcopy(DOC)
+    doc["placed"]["wandering_minstrel"][0]["model"] = "lantern"                     # a held tool is not a ground prop
+    assert rules(doc) == ["placed"]
+
+
+def test_station_kind_has_its_own_bounds():
+    big = tiny(kind="station", size=[97, 2, 2], voxels=[[x, y, z, 0] for x in range(97) for y in range(2) for z in range(2)], origin=[48, 0, 1])
+    assert check_one(big) == ["bounds"]
+    ok = tiny(kind="station", size=[60, 2, 2], voxels=[[x, y, z, 0] for x in range(60) for y in range(2) for z in range(2)], origin=[30, 0, 1])
+    assert check_one(ok) == []
+
+
+def test_turn_matches_the_game_basis():
+    import aip_render
+    m = tiny(size=[3, 1, 1], origin=[0, 0, 0], voxels=[[0, 0, 0, 0], [1, 0, 0, 0], [2, 0, 0, 0]])
+    t = aip_render.turn(m, 1)                  # Basis(UP, 90 deg): +x goes to -z
+    cells = {(v[0] - t["origin"][0], v[2] - t["origin"][2]) for v in t["voxels"]}
+    assert cells == {(0, -1), (0, -2), (0, -3)}
 
 
 # ---------------------------------------------------------------- the checker catches what it should

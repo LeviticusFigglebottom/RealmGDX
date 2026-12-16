@@ -22,6 +22,7 @@ var _do_rollover := true
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
+var _ai_since_load := {}
 var _launcher: Node
 var _route: Array = []
 var _perf: Array = []
@@ -192,7 +193,8 @@ func _run() -> void:
 func _finish() -> void:
 	_write("route.json", _route)
 	_write("perf.json", {"gpu": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
-		"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")), "vsync": "off", "preset": "High", "rows": _perf})
+		"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")), "vsync": "off", "preset": "High", "rows": _perf,
+		"ai_since_load": _ai_since_load})
 	quit()
 
 
@@ -356,6 +358,9 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 		tail.process_priority = 1 << 30
 		tail.set(&"cb", _stamp.bind(&"pend"))
 		get_root().add_child(tail)
+	var ai: Object = _ai_director()
+	if ai != null:
+		ai.call(&"perf_reset")
 	var t0 := Time.get_ticks_usec()
 	var last := t0
 	await process_frame
@@ -400,6 +405,12 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 			why += "; since last proc: proc_end %.1f pre %.1f post %.1f phys %.1f proc %.1f" % [
 				(_st[&"pend"] - _prev_proc_us) / 1000.0, (_st[&"pre"] - _prev_proc_us) / 1000.0, (_st[&"post"] - _prev_proc_us) / 1000.0,
 				(_st[&"phys"] - _prev_proc_us) / 1000.0, (_st[&"proc"] - _prev_proc_us) / 1000.0]
+			if ai != null and is_instance_valid(ai):
+				var lp: Dictionary = ai.get(&"last_parts")
+				var ai_us := 0
+				for k: String in lp.keys():
+					ai_us += int(lp[k])
+				why += "; ai %.1f ms" % (ai_us / 1000.0)
 			over_33.append("%.1f ms at u=%.3f%s [%s]" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else "", why])
 		_last_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		_prev_proc_us = _st[&"proc"]
@@ -428,6 +439,9 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	row["slowest_frame_at_u"] = snappedf(slow_u, 0.001)
 	row["frames_over_33ms"] = over_33.size()
 	row["frames_over_33ms_where"] = over_33.slice(0, 12)
+	if ai != null and is_instance_valid(ai):
+		# The AI director's own share (AiDirector.tick by part): its worst tick and the ticks over 6 ms.
+		row["ai_director"] = ai.call(&"perf_summary")
 	if _do_breakdown and per_frame.is_valid() and _lv_for_breakdown != null:
 		per_frame.call(worst_u, worst_t)
 		await _frames(30)
@@ -440,6 +454,13 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	print("route_perf: PERF ", JSON.stringify(row))
 
 
+func _ai_director() -> Object:
+	if _lv_for_breakdown == null or not is_instance_valid(_lv_for_breakdown):
+		return null
+	var ai: Variant = _lv_for_breakdown.get("ai_director")
+	return ai as Object if ai is Object and is_instance_valid(ai) and (ai as Object).has_method(&"perf_summary") else null
+
+
 func _perf_static(label: String, w: int, h: int) -> void:
 	await _set_res(Vector2i(w, h))
 	await _sample(label, PATH_SECONDS, Callable())
@@ -447,6 +468,10 @@ func _perf_static(label: String, w: int, h: int) -> void:
 
 func _valley_perf(lv: Node) -> void:
 	_lv_for_breakdown = lv
+	var ai0 := _ai_director()
+	if ai0 != null:
+		_ai_since_load = ai0.call(&"perf_summary") as Dictionary
+		print("route_perf: AI director since the valley loaded ", JSON.stringify(_ai_since_load))
 	for nm: String in _hide:
 		for hn: Node in root.find_children(nm, "Node3D", true, false):
 			(hn as Node3D).visible = false

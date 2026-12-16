@@ -37,6 +37,8 @@ const SPELL_COLORS := {
 	"fire": Color(1.0, 0.42, 0.12),
 	"frost": Color(0.42, 0.84, 1.0),
 	"sanctity": Color(1.0, 0.94, 0.62),
+	"water": Color(0.35, 0.65, 1.0),      # Tide (the inn's SPELLS colours; scenes/valley/valley_spell_caster.gd)
+	"charge": Color(0.75, 0.8, 1.0),      # Storm
 }
 
 static var _lodged_pool: Array[RangedArrowProjectile] = []
@@ -45,7 +47,7 @@ static var _next_projectile_id: int = 1
 var projectile_id: int = 0
 var variant: String = "arrow"          # "arrow" | "bodkin" | "fire_arrow" | "spell_bolt"
 var material_tier: String = "steel"
-var spell_element: String = "arcane"   # "arcane" | "fire" | "frost" | "sanctity"
+var spell_element: String = "arcane"   # "arcane" | "fire" | "frost" | "sanctity" | "water" | "charge"
 
 var state: int = State.READY
 var velocity: Vector3 = Vector3.ZERO

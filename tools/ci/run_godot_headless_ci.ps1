@@ -53,6 +53,10 @@ $godotSuites = @(
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
+    # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
+    @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
+    @{ Name = "test_tavern_interior"; Script = "res://tests/world/test_tavern_interior.gd" },
+    @{ Name = "test_landmarks_dry"; Script = "res://tests/world/test_landmarks_dry.gd" },
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
@@ -63,16 +67,51 @@ $godotSuites = @(
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
     @{ Name = "test_ui_safe_zone"; Script = "res://ui/tests/test_ui_safe_zone.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
+    @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
+    @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
+    @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
+    # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
+    @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+    @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
     @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
-    # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
+    # AI track (game/ai): the fast suites, and the round-three gate (boots the valley, ~4 min headless). Never list
+    # ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
     @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
+    # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
+    @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
+    @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
+    # Bow draw pose and NPC / inn-patron kits (WS10).
+    @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
+    @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
+    @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
+    # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
+    @{ Name = "test_m4_proof"; Script = "res://scenes/valley/tests/test_m4_proof.gd" },
+    @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
+    @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
+    @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
+    @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
+    @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
+    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
+    # spell fire -> deed with the player as cause; the bucket response vs a control.
+    @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
+    @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
+    @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" },
+    # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
+    # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
+    # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },

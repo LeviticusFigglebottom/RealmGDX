@@ -26,6 +26,16 @@ extends RefCounted
 
 const KITS: Array[StringName] = [&"traveller", &"soldier", &"knight"]
 const NPC_KITS: Array[StringName] = [&"watch", &"sergeant", &"outlaw"]
+## Working dress for everyone else (WS10): no armour, only what a working life puts over the culture's own
+## clothes: boots and a belt, a smith's leather apron and bracers, a cook's or a trader's linen apron, a
+## cleric's cord. Repaints only (nothing added, so nothing can clip); the culture's colours stay.
+const CIVIL_KITS: Array[StringName] = [&"working", &"aproned", &"smith", &"robed", &"child"]
+const CIVIL_ROLE_KIT := {
+	&"smith": &"smith",
+	&"baker": &"aproned", &"innkeeper": &"aproned", &"merchant": &"aproned", &"healer": &"aproned",
+	&"artisan": &"aproned",
+	&"priest": &"robed", &"scholar": &"robed", &"official": &"robed", &"bard": &"robed", &"noble": &"robed",
+}
 const DEFAULT_KIT := &"soldier"
 const METAL := 4
 const CLOTH := 7
@@ -74,6 +84,7 @@ var pal: VoxelPalette
 var body: VoxelVolume
 var layer := VoxelVolume.new()
 var tags := {}                 # Vector3i (grid coords) -> bone, for added voxels
+var painted := 0               # body voxels the kit repainted
 var _classify: Callable        # (grid x, y, z) -> bone
 var _o := Vector3i.ZERO        # figure frame -> grid
 var _tw := 11                  # torso width (figure frame: torso x 1.._tw)
@@ -136,14 +147,16 @@ static func hero_desc(kit: StringName = DEFAULT_KIT, look: NpcLook = null) -> Di
 	return rd
 
 
-## The armour layer a person's role asks for: &"" for most people (their culture's dress is their whole
-## costume), a kit from NPC_KITS for those who carry arms for a living. NpcAssembler.look_for's person may
-## name one outright (`gear_kit = &"outlaw"`); otherwise the role decides.
+## The kit a person's role asks for: an armour layer from NPC_KITS for those who carry arms for a living,
+## otherwise working dress from CIVIL_KITS over their culture's clothes (children: &"child", never armour).
+## NpcAssembler.look_for's person may name one outright (`gear_kit = &"outlaw"`); otherwise the role decides.
 static func npc_kit_for(look: NpcLook) -> StringName:
-	if look == null or look.recipe.get(&"age_band", &"adult") == &"child":
+	if look == null:
 		return &""
+	if look.recipe.get(&"age_band", &"adult") == &"child":
+		return &"child"
 	var asked: StringName = look.recipe.get(&"gear_kit", &"")
-	if asked in NPC_KITS:
+	if asked in NPC_KITS or asked in CIVIL_KITS:
 		return asked
 	var role: StringName = look.recipe.get(&"role", &"")
 	match role:
@@ -151,14 +164,15 @@ static func npc_kit_for(look: NpcLook) -> StringName:
 			return &"sergeant" if look.recipe.get(&"wealth", &"common") in [&"wealthy", &"noble"] else &"watch"
 		&"bandit", &"outlaw", &"brigand":
 			return &"outlaw"
-	return &""
+	return CIVIL_ROLE_KIT.get(role, &"working")
 
 
 ## Dresses a VillagerBodyBuilder figure in place (its volume's voxels are repainted) and returns the added
-## layer: {volume, offset: Vector3i, tags: {grid Vector3i: bone}} or {} when the kit adds nothing.
-## `classify` maps grid coords to a bone, as NpcAssembler.build_rig_desc does.
+## layer: {volume, offset: Vector3i, tags: {grid Vector3i: bone}, painted: repainted body voxels}, or {} for
+## an unknown kit. `tags` is empty when the kit only repaints. `classify` maps grid coords to a bone, as
+## NpcAssembler.build_rig_desc does.
 static func dress_npc(kit: StringName, b: VillagerBodyBuilder, vol: VoxelVolume, p: VoxelPalette, classify: Callable) -> Dictionary:
-	if not kit in NPC_KITS:
+	if not (kit in NPC_KITS or kit in CIVIL_KITS):
 		return {}
 	register_groups(p, NPC_GROUPS)
 	p.apply_to(vol)
@@ -173,9 +187,73 @@ static func dress_npc(kit: StringName, b: VillagerBodyBuilder, vol: VoxelVolume,
 	g._classify = classify
 	g._begin()
 	g._dress(kit, b.look.slot(&"hat") if b.look != null else &"")
-	if g.tags.is_empty():
-		return {}
-	return {volume = g.layer, offset = -PAD, tags = g.tags}
+	return {volume = g.layer, offset = -PAD, tags = g.tags, painted = g.painted}
+
+
+## Working dress on a figure that is not a VillagerBodyBuilder body (an inn patron: RigParts.patron), painted
+## on the rig description's own part volumes after the split: leather shoes (the feet and the bottom two rows
+## of the shins) and a belt (the top row of the hips). Repaints only, so it cannot clip and the figure stays
+## one mesh. Returns the voxels repainted (0 when the figure has no feet and no hips to paint).
+static func dress_parts(rd: Dictionary, kit: StringName = &"working") -> int:
+	var p: VoxelPalette = rd.get("palette")
+	var parts: Dictionary = rd.get("parts", {})
+	if p == null or parts.is_empty() or not kit in CIVIL_KITS:
+		return 0
+	var shoe := &"gear_hide" if kit in [&"working", &"child"] else &"gear_leather"
+	var belt := &"gear_undyed" if kit in [&"robed", &"child"] else &"gear_leather"
+	for g: StringName in [shoe, belt]:
+		p.register_group(g, GROUPS[g][0], 0.0, false, GROUPS[g][1])
+		if not p.groups.has(g) or (p.groups[g] as Array).is_empty():
+			return 0
+	var ramp_of := {}
+	for gname: StringName in p.groups:
+		var ids: Array = p.groups[gname]
+		for i in ids.size():
+			ramp_of[int(ids[i])] = [i, ids.size()]
+	var n := 0
+	for bone: StringName in parts:
+		var rows := Vector2i(-1, -1)
+		var group := &""
+		if bone in [&"foot_r", &"foot_l"]:
+			group = shoe
+			rows = Vector2i(0, 1 << 20)
+		elif bone in [&"lower_leg_r", &"lower_leg_l"]:
+			group = shoe
+		elif bone == &"hips":
+			group = belt
+		else:
+			continue
+		var v: VoxelVolume = (parts[bone] as Dictionary).volume
+		var sz := v.get_size()
+		var lo := sz.y
+		var hi := -1
+		for y in sz.y:
+			for z in sz.z:
+				for x in sz.x:
+					if v.get_voxel(x, y, z) != 0:
+						lo = mini(lo, y)
+						hi = maxi(hi, y)
+		if hi < 0:
+			continue
+		if bone in [&"lower_leg_r", &"lower_leg_l"]:
+			rows = Vector2i(lo, lo + 1)
+		elif bone == &"hips":
+			rows = Vector2i(hi, hi)
+		var ids: Array = p.groups[group]
+		for y in range(maxi(rows.x, lo), mini(rows.y, hi) + 1):
+			for z in sz.z:
+				for x in sz.x:
+					var id := v.get_voxel(x, y, z)
+					if id == 0:
+						continue
+					var r: Array = ramp_of.get(id, [1, 3])
+					var shade := float(r[0]) / maxf(float(r[1]) - 1.0, 1.0)
+					v.set_voxel(x, y, z, int(ids[clampi(int(round(shade * float(ids.size() - 1))), 0, ids.size() - 1)]))
+					n += 1
+		p.apply_to(v)
+	rd.gear_kit = kit
+	rd.gear_painted = n
+	return n
 
 
 # ---------- setup ----------
@@ -230,6 +308,7 @@ func _id(group: StringName, level: int) -> int:
 func _px(p: Vector3i, group: StringName, level: int) -> void:
 	var q := p + _o
 	body.set_voxel(q.x, q.y, q.z, _id(group, level))
+	painted += 1
 
 
 ## Repaints the voxels of `bones` (figure rows y0..y1 inclusive) in `group`. Without `rule` each voxel keeps
@@ -424,6 +503,29 @@ func _dress(kit: StringName, hat := &"") -> void:
 			_paint([&"hips"], &"gear_rag", ty, ty, 1)
 			_spaulder(1, &"gear_rust", 1)
 			_kerchief(&"gear_rag")
+		&"working":
+			# Field, wood and river folk: hide boots to the ankle, a leather belt with an iron buckle.
+			_boots(2, &"gear_hide")
+			_belt(&"gear_leather", &"gear_iron")
+		&"aproned":
+			# Bakers, alewives, traders, healers, craftsfolk: a linen apron tied over the clothes, leather shoes.
+			_boots(1, &"gear_leather")
+			_apron(&"gear_undyed", ty, tt - 3)
+			_belt(&"gear_leather", &"gear_latten")
+		&"smith":
+			# The forge: a heavy leather apron from chest to knee, leather bracers, stout boots.
+			_boots(3, &"gear_leather")
+			_apron(&"gear_leather", ty - 2, tt - 1)
+			_paint(LOWER_ARMS, &"gear_leather", -99, 999, 1)
+			_belt(&"gear_hide", &"gear_iron")
+		&"robed":
+			# Clerics, scribes, officials, singers: soft shoes and a plain cord at the waist.
+			_boots(1, &"gear_leather")
+			_belt(&"gear_undyed", &"gear_latten")
+		&"child":
+			# Children: scuffed shoes and a belt of cord.
+			_boots(1, &"gear_hide")
+			_belt(&"gear_undyed", &"gear_undyed")
 
 
 static func _is_skin(src: StringName) -> bool:
@@ -450,6 +552,15 @@ func _belt(strap: StringName, buckle: StringName) -> void:
 	var y := _ty + 2
 	_paint([&"hips", &"torso"], strap, y, y, 1)
 	_px(Vector3i(_cx, y, _front_z(_cx, y)), buckle, 0)
+
+
+## An apron: the front face of the trunk (and the thighs below the hem) from row y0 to y1, five voxels
+## wide, in the group's shade; the outermost front voxel of each column only.
+func _apron(group: StringName, y0: int, y1: int) -> void:
+	_paint(TRUNK + UPPER_LEGS, group, y0, y1, 0, func(p: Vector3i, shade: float, src: StringName) -> int:
+		if absi(p.x - _cx) > 2 or _is_skin(src) or p.z < _front_z(p.x, p.y):
+			return -1
+		return mini(3, int(round(shade * 2.0)) + (1 if p.y == y0 else 0)))
 
 
 ## The badge on the left breast: three voxels, a chevron. All the heraldry a working soldier carries.

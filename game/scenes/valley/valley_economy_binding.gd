@@ -1,0 +1,720 @@
+class_name ValleyEconomyBinding
+extends Node
+## WS7: binds the valley's per-slot economy, items and progression into the Living Valley, the way the hamlet
+## and the inn already bind theirs, with one-line hooks from living_valley.gd:
+##   - hub_ctx(): ItemLedger, CraftingData, ProgressionWorld, the Council's counting houses and the Crime page's
+##     session for WorldHudOrchestrator.bind_world, so Inventory, Crafting, Market, Character, Companions,
+##     Council and Crime show this journey's own data.
+##   - One purse: Market trades go through the CommandBus to ValleySurfaces (the authority), and ValleyPurse
+##     mirrors the result into every other ledger before the page redraws.
+##   - Skills from use: each hit the player lands is a WeaponSkills use of the weapon in hand.
+##   - Loot through LootRoller: a picked-up bandit drop becomes a real ItemModel (roll_npc_weapon) plus the
+##     outlaw's pack (the "camp_loot" hoard) in the item ledger.
+##   - Caravans: the AI carts are the Chronicle's caravan Parties (ValleyCaravanParties): meet, escort, raid.
+##   - Q5 re-hosting: the hidden stations' and wild sites' mechanics open from grounded props that exist in the
+##     valley (REHOSTS); the rest are listed as props owed in docs/slice/ws7-economy/README.md.
+##   - Saves: the player's position, facing and loadout, and the roadside systems' state, ride in every save
+##     (ValleyEconomySave.PlayerAdapter) and are put back after Continue or a quick load.
+## Per player slot (the host's local_slot); no singletons.
+
+const NODE_NAME := "ValleyEconomyBinding"
+const TICK_S := 0.25
+const REHOST_RADIUS_M := 2.6
+const BANDIT_HOARD := "camp_loot"
+
+## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
+## anchor: "smithy" = the forge (ValleyWorld.smithy_pos), "campfire" = the nearest roadside campfire,
+## "shrine" = the wayside shrine vignette (shrine_pos), "quarry" = the old quarry (quarry_pos).
+const REHOSTS: Array[Dictionary] = [
+	{"kind": "station", "id": "royal_stables", "anchor": "smithy", "prop": "the forge's farrier anvil"},
+	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire"},
+	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine"},
+	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face"},
+	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
+	# "prop:<id>" = that prop's use point).
+	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell"},
+	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox"},
+	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table"},
+	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post"},
+	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds"},
+	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind"},
+	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint"},
+	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool"},
+]
+
+var host: Node = null
+var session: ValleySession = null
+var caravans: ValleyCaravanParties = null
+var last_skill_use: Dictionary = {}
+var last_loot_award: Dictionary = {}
+var last_trade: Dictionary = {}
+
+var _market_state: Dictionary = {}
+var _accum := 0.0
+var _loot_seen: Dictionary = {}       # drop id -> drop info (from loot_dropped)
+var _loot_awarded: Dictionary = {}    # drop id -> true
+var _card: InteractionCardPresenter = null
+var _card_tid := 0
+var _wired_market: Object = null
+
+
+## The binding under `p_host` (a LivingValley), created on first use.
+static func of(p_host: Node) -> ValleyEconomyBinding:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is ValleyEconomyBinding:
+		var b := n as ValleyEconomyBinding
+		b._sync_session()
+		return b
+	var nb := ValleyEconomyBinding.new()
+	nb.name = NODE_NAME
+	nb.host = p_host
+	p_host.add_child(nb)
+	nb._sync_session()
+	return nb
+
+
+func _slot() -> int:
+	return int(host.get("local_slot")) if host != null else 0
+
+
+func _sync_session() -> void:
+	var s: Variant = host.get("session") if host != null else null
+	if s is ValleySession and s != session:
+		session = s as ValleySession
+		caravans = ValleyCaravanParties.new(session, Callable(self, &"_traffic_roster"))
+	if session != null and session.player_save != null:
+		session.player_save.capture_slot = Callable(self, &"capture_player_slot")
+		session.player_save.capture_shared = Callable(self, &"capture_shared")
+	if session != null and session.surfaces != null and not session.surfaces.command_applied.is_connected(_on_surface_command):
+		session.surfaces.command_applied.connect(_on_surface_command)
+
+
+func _exit_tree() -> void:
+	if session != null and session.player_save != null:
+		session.player_save.capture_slot = Callable()
+		session.player_save.capture_shared = Callable()
+	if session != null and session.surfaces != null and session.surfaces.command_applied.is_connected(_on_surface_command):
+		session.surfaces.command_applied.disconnect(_on_surface_command)
+	if _card != null and is_instance_valid(_card):
+		_card.dismiss()
+
+
+# ------------------------------------------------------------------ hub binding
+
+func ledger() -> ItemLedger:
+	return session.m9_world.item_ledger if (session != null and session.m9_world != null) else null
+
+
+func crafting_data() -> CraftingData:
+	return session.m9_world.craft_data if (session != null and session.m9_world != null) else null
+
+
+## The keys WorldHudOrchestrator.bind_world needs to bind the hub's pages to this journey (merged into its ctx).
+func hub_ctx() -> Dictionary:
+	if session == null:
+		return {}
+	var slot := _slot()
+	session.ensure_hub_models(slot)
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	return {
+		"ledger": ledger(),
+		"crafting_data": crafting_data(),
+		"craft_station": "st.guild_forge",
+		"require_materials": true,
+		"progression_world": session.progression,
+		"m8_econ": session.hub_m8,
+		"cc_session": session.hub_cc,
+		"market_state": market_state(),
+		"enable_m7_tabs": true,
+	}
+
+
+## The Market's state, kept as one Dictionary the Market page holds by reference and updated in place from
+## ValleySurfaces (merchant purse, stock) after every trade.
+func market_state() -> Dictionary:
+	if session == null:
+		return _market_state
+	var sid := session.active_settlement_id
+	var pb := session.price_board(sid)
+	var goods: Array = []
+	var sm: Dictionary = session.surfaces.market if session.surfaces != null else {}
+	for r: Dictionary in pb.get("goods", []):
+		var gid := String(r.get("theme_id", "grain"))
+		var gsn := StringName(gid)
+		goods.append({
+			"id": gid,
+			"label": String(r.get("label", gid.capitalize())),
+			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
+			"price_cp": session.surfaces.buy_price(gsn) if session.surfaces != null else int(r.get("shop_buy_cp", 12)),
+			"index_ratio": float(r.get("index_ratio", 1.0)),
+			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
+			"cause": String(r.get("band", "fair")),
+		})
+	var sname := session.settlement_name(sid)
+	_market_state.clear()
+	_market_state.merge({
+		"settlement_id": sid,
+		"merchant_id": 3001 + int(host.get("_hamlet_idx")) if host != null else 3001,
+		"market_name": "%s Market Slate" % sname,
+		"merchant_name": "%s Factor" % sname,
+		"culture": session.settlement_culture(sid),
+		"licence": "Valley Charter · %s" % sname,
+		"is_market_day": true,
+		"is_fence": false,
+		"closed": false,
+		"merchant_coin": int(sm.get("merchant_coin", 0)),
+		"goods": goods,
+	}, true)
+	_wire_market()
+	return _market_state
+
+
+func _screens_host() -> PlayerScreensHost:
+	var orch: Variant = host.get("hud_orchestrator") if host != null else null
+	if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).screens_host != null:
+		return (orch as WorldHudOrchestrator).screens_host
+	return null
+
+
+func _wire_market() -> void:
+	var sh := _screens_host()
+	if sh == null or sh.market_screen == null:
+		return
+	var ms := sh.market_screen
+	# The bus executes the trade on ValleySurfaces (the one purse); the page must not also change the ledger.
+	ms.apply_local_trade = false
+	if _wired_market != ms:
+		_wired_market = ms
+		if not ms.trade_command_emitted.is_connected(_on_trade_command):
+			ms.trade_command_emitted.connect(_on_trade_command)
+
+
+## Runs before the Market page redraws: executes the queued trade now and mirrors the purse.
+func _on_trade_command(slot: int, cmd: GameCommand) -> void:
+	if session == null or session.game_session == null:
+		return
+	var args: Dictionary = cmd.args
+	var before := session.surfaces.coin_of(slot)
+	session.game_session.bus.flush()
+	var total := int(args.get("total_cp", 0))
+	var kind := String(args.get("item_kind", "commodity"))
+	var is_market_good := ValleySurfaces.BASE_PRICES.has(StringName(str(args.get("item", ""))))
+	if cmd.op == &"sell" and (kind == "item" or not is_market_good):
+		_sell_outside_market_goods(slot, args, total)
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	market_state()
+	last_trade = {"op": String(cmd.op), "item": args.get("item"), "total_cp": total, "purse_before": before,
+		"purse_after": session.surfaces.coin_of(slot)}
+
+
+## A crafted or looted ItemModel (or a commodity that is not one of the eight market goods) sold at the stall:
+## ValleySurfaces does not trade those, so the item leaves the ledger here and the stall pays from its purse.
+func _sell_outside_market_goods(slot: int, args: Dictionary, total: int) -> void:
+	var led := ledger()
+	if led == null or not led.is_slot_active(slot):
+		return
+	var sm: Dictionary = session.surfaces.market
+	if int(sm.get("merchant_coin", 0)) < total:
+		return
+	var st: Dictionary = led.slot_state(slot)
+	if String(args.get("item_kind", "")) == "item":
+		var iid := int(args.get("item", 0))
+		if not (st["items"] as Dictionary).has(iid):
+			return
+		(st["items"] as Dictionary).erase(iid)
+		var eq: Dictionary = st.get("equipment", {})
+		for ek: Variant in eq.keys():
+			if int(eq[ek]) == iid:
+				eq[ek] = 0
+		var conts: Dictionary = st.get("containers", {})
+		for ck: Variant in conts.keys():
+			((conts[ck] as Dictionary).get("item_ids", []) as Array).erase(iid)
+	else:
+		var key := "%s|fresh|common" % String(args.get("item", ""))
+		var comms: Dictionary = st.get("commodities", {})
+		if not comms.has(key):
+			return
+		var rem := int((comms[key] as Dictionary).get("count", 0)) - int(args.get("qty", 1))
+		if rem <= 0:
+			comms.erase(key)
+		else:
+			(comms[key] as Dictionary)["count"] = rem
+	st["coin"] = int(st.get("coin", 0)) + total
+	sm["merchant_coin"] = int(sm.get("merchant_coin", 0)) - total
+
+
+func _on_surface_command(_rec: Dictionary) -> void:
+	if session != null and session.purse != null:
+		session.purse.reconcile(_slot())
+
+
+# ------------------------------------------------------------------ world wiring
+
+## Called once the world, the player and the roadside systems exist (after boot, Continue and quick load):
+## wires combat and puts back what the last load restored.
+func after_world_ready() -> void:
+	_sync_session()
+	var ce: Variant = host.get("combat_encounters")
+	if ce is ValleyCombatEncounters:
+		var enc := ce as ValleyCombatEncounters
+		if not enc.combat_hit.is_connected(_on_combat_hit):
+			enc.combat_hit.connect(_on_combat_hit)
+		if not enc.loot_dropped.is_connected(_on_loot_dropped):
+			enc.loot_dropped.connect(_on_loot_dropped)
+	apply_restored()
+	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
+	if session != null and session.purse != null:
+		session.purse.reconcile(_slot())
+
+
+func _traffic_roster() -> Array:
+	var ai: Variant = host.get("ai_director") if host != null else null
+	if ai is AiDirector and (ai as AiDirector).traffic != null and is_instance_valid((ai as AiDirector).traffic):
+		return ValleyGroundedProps.of(host).fix_roster((ai as AiDirector).traffic.roster())  # wrecks by the verge
+	return []
+
+
+func _process(dt: float) -> void:
+	if session == null:
+		return
+	_accum += dt
+	if _accum < TICK_S:
+		return
+	_accum = 0.0
+	var slot := _slot()
+	_wire_market()
+	_wire_barrow()
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	_poll_loot()
+	var actor: Variant = host.get("player_actor")
+	if caravans != null and actor is Node3D and is_instance_valid(actor):
+		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
+			_toast(_outcome_line(out))
+
+
+# ------------------------------------------------------------------ skills from use
+
+func _on_combat_hit(hit: Dictionary) -> void:
+	if session == null or session.progression == null:
+		return
+	var slot := _slot()
+	if not session.progression.has_slot(slot):
+		return
+	var lo: Variant = host.get("weapon_loadout")
+	var weapon_id := "wpn.blade.arming"
+	if lo is WeaponLoadoutController:
+		weapon_id = String((lo as WeaponLoadoutController).get_active_loadout().get("weapon_id", weapon_id))
+	var action := "light_hit"
+	var src := String(hit.get("source", "melee"))
+	if bool(hit.get("defeated", false)):
+		action = "kill"
+	elif bool(hit.get("guard_broken", false)):
+		action = "guard_break"
+	elif bool(hit.get("staggered", false)):
+		action = "stagger"
+	elif src != "melee":
+		action = "headshot" if bool(hit.get("is_headshot", false)) else "range_shot"
+	else:
+		var sw: Variant = host.get("last_melee_swing")
+		if sw is Dictionary and bool((sw as Dictionary).get("heavy", false)):
+			action = "heavy_hit"
+	var tk := String(hit.get("target_kind", ""))
+	var target_kind := "training_dummy" if tk == "dummy" else ("sparring_partner" if (tk == "duelist" or bool(hit.get("spar_yielded", false))) else "live_foe")
+	last_skill_use = record_use(slot, weapon_id, action, target_kind)
+
+
+## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
+func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe") -> Dictionary:
+	if session == null or session.progression == null:
+		return {"ok": false, "error": "no progression"}
+	var ws := session.progression.weapon_skills
+	var key := weapon_id
+	if ws.resolve_skill_family(key) == "":
+		var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(weapon_id, {})
+		key = String(fb.get("family", "blade"))
+	var res := ws.record_combat_use(slot, key, action, {"target_kind": target_kind})
+	res["weapon"] = weapon_id
+	res["action_kind"] = action
+	return res
+
+
+# ------------------------------------------------------------------ loot through LootRoller
+
+func _on_loot_dropped(info: Dictionary) -> void:
+	_loot_seen[String(info.get("id", ""))] = info.duplicate(true)
+
+
+func _poll_loot() -> void:
+	if _loot_seen.is_empty():
+		return
+	var ce: Variant = host.get("combat_encounters")
+	if not (ce is ValleyCombatEncounters):
+		return
+	for d: Dictionary in (ce as ValleyCombatEncounters).list_loot_drops():
+		var did := String(d["id"])
+		if bool(d.get("picked_up", false)) and _loot_seen.has(did) and not _loot_awarded.has(did):
+			_loot_awarded[did] = true
+			var award := award_bandit_loot(_slot(), _loot_seen[did] as Dictionary)
+			if bool(award.get("ok", false)):
+				_toast(String(award.get("line", "")))
+
+
+## Rolls a picked-up bandit drop through LootRoller into `slot`'s ledger: the weapon itself as an ItemModel with
+## provenance (roll_npc_weapon), and the outlaw's pack (the camp_loot hoard: coin and goods).
+func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
+	var led := ledger()
+	if led == null or not led.is_slot_active(slot):
+		return {"ok": false, "error": "no ledger"}
+	var src := String(drop.get("source_id", drop.get("id", "bandit")))
+	var npc_id := RealmRng.hash_string(src) & 0x7FFFFFFFFFFF
+	var biome := session.active_hamlet_biome()
+	if not led.data.biome_profiles.has(biome):
+		biome = "temperate_meadow"
+	var arch := String(drop.get("archetype", "arming_sword"))
+	var base_id := String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(arch, "wpn.blade.arming"))
+	var year := int(session.chronicle.call(&"get_year")) if session.chronicle != null else 100
+	var tick := int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0
+	var out := {"ok": true, "source_id": src, "weapon_item_id": 0}
+	var wpn := LootRoller.roll_npc_weapon(led.data, biome, "the watchtower camp", npc_id, "Outlaw", "poor",
+		session.world_seed, year, tick, base_id)
+	if bool(wpn.get("ok", false)):
+		var it: ItemModel = wpn["item"]
+		var add := led.add_item(slot, it)
+		out["weapon_item_id"] = int(add.get("item_id", 0))
+		out["weapon_name"] = it.display_name
+	var hoard := led.submit_command(slot, "add_loot_hoard", {
+		"hoard_id": BANDIT_HOARD,
+		"lair_id": npc_id & 0x7FFFFFFF,
+		"biome": biome,
+		"found_place": "an outlaw's pack",
+	})
+	out["hoard"] = hoard
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	var coin_cp := int(hoard.get("coin_cp", 0))
+	out["line"] = "Searched the outlaw's pack: %d copper and %d bundles of spoil." % [coin_cp, int(hoard.get("commodities_count", 0)) + (hoard.get("item_ids", []) as Array).size()]
+	last_loot_award = out.duplicate(true)
+	return out
+
+
+## WS8 keeps the barrow's kill loot (rolled through LootRoller) per slot on the bestiary; this puts each roll
+## into that slot's item ledger as it happens. The bestiary is rebuilt with the world, so this re-wires lazily.
+func _wire_barrow() -> void:
+	var w: Variant = host.get("world") if host != null else null
+	if not (w is ValleyWorld):
+		return
+	var b: Variant = (w as ValleyWorld).dungeon_bestiary
+	if b is DungeonBestiary and is_instance_valid(b) and not (b as DungeonBestiary).loot_rolled.is_connected(_on_barrow_loot):
+		(b as DungeonBestiary).loot_rolled.connect(_on_barrow_loot)
+
+
+func _on_barrow_loot(loot: Dictionary) -> void:
+	var r := award_hoard_result(int(loot.get("slot", _slot())), loot)
+	last_loot_award = r
+
+
+## Puts one LootRoller.roll_hoard result ({ok, coin_cp, commodities, items}) into `slot`'s ledger and the purse.
+func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
+	var led := ledger()
+	if led == null or not led.is_slot_active(slot) or not bool(loot.get("ok", false)):
+		return {"ok": false, "error": "no ledger or no loot"}
+	var st: Dictionary = led.slot_state(slot)
+	var ids: Array = []
+	for it: Variant in loot.get("items", []):
+		if it is ItemModel:
+			var add := led.add_item(slot, it as ItemModel)
+			if bool(add.get("ok", false)):
+				ids.append(int(add["item_id"]))
+	var comms: Dictionary = st["commodities"]
+	for c: Variant in loot.get("commodities", []):
+		if not (c is Dictionary):
+			continue
+		var key := "%s|fresh|common" % String((c as Dictionary).get("id", ""))
+		var n := int((c as Dictionary).get("count", 1))
+		if comms.get(key) is Dictionary:
+			(comms[key] as Dictionary)["count"] = int((comms[key] as Dictionary).get("count", 0)) + n
+		else:
+			comms[key] = {"id": String((c as Dictionary).get("id", "")), "count": n, "freshness_state": "fresh",
+				"quality_band": "common", "unit_kg": 0.25}
+	st["coin"] = int(st.get("coin", 0)) + int(loot.get("coin_cp", 0))
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	return {"ok": true, "slot": slot, "item_ids": ids, "coin_cp": int(loot.get("coin_cp", 0)),
+		"source": String(loot.get("occupant_id", ""))}
+
+
+# ------------------------------------------------------------------ interaction (carts and re-hosted props)
+
+## The interact key's hook: a cart on the road or a re-hosted prop within reach. True when it handled the key.
+func try_interact(pos: Vector3) -> bool:
+	if session == null:
+		return false
+	if caravans != null:
+		var p := caravans.nearest(pos)
+		if not p.is_empty():
+			open_caravan_card(int(p["traffic_id"]))
+			return true
+	var rh := nearest_rehost(pos)
+	if not rh.is_empty():
+		return open_rehost(rh)
+	return false
+
+
+func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
+	var w: Variant = host.get("world")
+	if not (w is ValleyWorld):
+		return null
+	var world := w as ValleyWorld
+	if anchor.begins_with("prop:"):
+		return ValleyGroundedProps.use_point_of(host, anchor.substr(5))
+	match anchor:
+		"smithy":
+			return world.smithy_pos
+		"shrine":
+			return world.shrine_pos
+		"quarry":
+			return world.quarry_pos
+		"campfire":
+			var best: Variant = null
+			var bd := INF
+			for c: Vector3 in world.campfires:
+				var d := c.distance_to(near)
+				if d < bd:
+					bd = d
+					best = c
+			return best
+	return null
+
+
+## Where each re-hosted mechanic stands now ({kind, id, prop, pos}).
+func rehost_points(near: Vector3 = Vector3.ZERO) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in REHOSTS:
+		var at: Variant = _rehost_anchor(String(r["anchor"]), near)
+		if at is Vector3:
+			var rec := r.duplicate(true)
+			rec["pos"] = at
+			out.append(rec)
+	return out
+
+
+func nearest_rehost(pos: Vector3, radius_m: float = REHOST_RADIUS_M) -> Dictionary:
+	var best: Dictionary = {}
+	var bd := radius_m
+	for r: Dictionary in rehost_points(pos):
+		var at: Vector3 = r["pos"]
+		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
+		if d <= bd:
+			bd = d
+			best = r
+	return best
+
+
+func open_rehost(rh: Dictionary) -> bool:
+	var id := String(rh["id"])
+	match String(rh["kind"]):
+		"station":
+			var r1: Variant = host.call(&"action_open_activity_station", id)
+			return r1 is Dictionary and bool((r1 as Dictionary).get("ok", false))
+		"site":
+			var r2: Variant = host.call(&"action_open_wilderness_site", id)
+			return r2 is Dictionary and bool((r2 as Dictionary).get("ok", false))
+		"encounter":
+			var r3: Variant = host.call(&"action_open_road_encounter", id)
+			return r3 is Dictionary and bool((r3 as Dictionary).get("ok", false))
+	return false
+
+
+func open_caravan_card(traffic_id: int) -> void:
+	_card_tid = traffic_id
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "CaravanCard"
+		add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(host.get("hud_orchestrator"), _slot())
+	_present_card({})
+	if host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+func _present_card(notice: Dictionary) -> void:
+	var p := caravans.get_party(_card_tid)
+	if p.is_empty():
+		_card.dismiss()
+		return
+	var dest := int(p["destination"])
+	var carters: Array = p["carters"]
+	var facts: Array[Dictionary] = [
+		{"k": "Bound for", "v": session.settlement_name(dest) if dest != 0 else "the next market"},
+		{"k": "Guards", "v": str(int(p["troops"]))},
+		{"k": "Carter", "v": String(carters[0]) if not carters.is_empty() else "a weathered carter"},
+	]
+	var escorting := not caravans.escort_of(_slot()).is_empty()
+	var raided := String(p["status"]) == "raided"
+	_card.present({
+		"title": "A Caravan on the Road" if not bool(p["wagon"]) else "A Tilt Wagon on the Road",
+		"subtitle": "%s road" % String(p["road"]).replace("_", " ").capitalize(),
+		"body": "Mules lean into the traces and the axle creaks. The carters watch you come, hands near their cudgels." if not raided
+			else "The cart stands stripped by the verge. The carters will not meet your eye.",
+		"facts": facts,
+		"notice": notice,
+		"choices": [
+			{"id": "meet", "text": "Hail the carters", "hint": "Hear their news, their cargo and the price of things where they are going", "enabled": not raided},
+			{"id": "trade", "text": "Trade for salt and news", "hint": "The salt factor's barter and road rumours", "enabled": not raided},
+			{"id": "escort", "text": "Walk with them", "hint": "Keep beside the cart for a stretch of road; the carters pay for the company", "enabled": not raided and not escorting},
+			{"id": "raid", "text": "Fall on the cart", "hint": "Take what it carries. The guards will fight, and the road will remember", "enabled": not raided},
+			{"id": "leave", "text": "Let them pass", "hint": "", "enabled": true},
+		],
+		"show_hints": true,
+		"realm_material": "forge_iron",
+	})
+
+
+func _on_card_choice(choice_id: String) -> void:
+	var slot := _slot()
+	var out: Dictionary = {}
+	match choice_id:
+		"meet":
+			out = caravans.meet(slot, _card_tid)
+		"trade":
+			_card.dismiss()
+			host.call(&"action_open_road_encounter", "salt_caravan")
+			return
+		"escort":
+			out = caravans.begin_escort(slot, _card_tid)
+		"raid":
+			out = caravans.raid(slot, _card_tid)
+		_:
+			_card.dismiss()
+			return
+	_present_card({"title": _outcome_title(out), "text": _outcome_line(out)})
+
+
+func _on_card_dismissed() -> void:
+	if host != null and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+static func _outcome_title(out: Dictionary) -> String:
+	match String(out.get("outcome", "")):
+		"met": return "News from the Road"
+		"escort_started": return "On the Road Together"
+		"escort_completed": return "Safely Delivered"
+		"escort_abandoned": return "Left Behind"
+		"raid_plundered": return "The Cart is Yours"
+		"raid_repelled": return "Driven Off"
+	return "The Carters Shake Their Heads"
+
+
+func _outcome_line(out: Dictionary) -> String:
+	if not bool(out.get("ok", false)):
+		return String(out.get("error", "Nothing comes of it."))
+	match String(out.get("outcome", "")):
+		"met":
+			return " ".join(PackedStringArray(out.get("news", [])))
+		"escort_started":
+			return "Stay beside the cart. They will pay when the road is safe."
+		"escort_completed":
+			return "The carters press %d copper into your hand and wish you dry boots." % int(out.get("fee_cp", 0))
+		"escort_abandoned":
+			return "You fell too far behind. The caravan goes on without you."
+		"raid_plundered":
+			var loot: Dictionary = out.get("loot", {})
+			return "You took %d copper and what the cart carried. The guards fled to raise the hue and cry." % int(loot.get("coin_cp", 0))
+		"raid_repelled":
+			return "The guards closed ranks and beat you back. You are bleeding, and they know your face."
+	return ""
+
+
+func _toast(line: String) -> void:
+	if line == "":
+		return
+	var h: Variant = host.get("hud")
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", line)
+
+
+# ------------------------------------------------------------------ saves
+
+## PlayerAdapter capture: the local slot's position, facing, place and loadout, read when a save is collected.
+func capture_player_slot(slot: int) -> Dictionary:
+	if host == null or slot != _slot():
+		return {}
+	var actor: Variant = host.get("player_actor")
+	if not (actor is Node3D) or not is_instance_valid(actor):
+		return {}
+	var a := actor as Node3D
+	var yaw := float(a.get("face_yaw")) if a.get("face_yaw") != null else a.rotation.y
+	var lo: Variant = host.get("weapon_loadout")
+	var lo_d: Dictionary = (lo as WeaponLoadoutController).export_state_dict() if lo is WeaponLoadoutController else {}
+	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
+		bool(host.get("_in_dungeon")), lo_d)
+
+
+func capture_shared() -> Dictionary:
+	var out := {}
+	var re: Variant = host.get("road_encounters")
+	if re is ValleyRoadEncounters and is_instance_valid(re):
+		out["road_encounters_state"] = (re as ValleyRoadEncounters).export_state_dict()
+	var ws: Variant = host.get("wilderness_sites")
+	if ws is ValleyWildernessSites and is_instance_valid(ws):
+		out["wilderness_sites_state"] = (ws as ValleyWildernessSites).export_state_dict()
+	var st: Variant = host.get("activity_stations")
+	if st is ValleyActivityStations and is_instance_valid(st):
+		out["activity_stations_state"] = (st as ValleyActivityStations).export_state_dict()
+	if caravans != null:
+		out["caravans_state"] = caravans.export_state_dict()
+	return out
+
+
+## Puts back what the last load restored: roadside state, loadout, then the player's place (only on the surface
+## of the hamlet the save was made in; otherwise the player keeps the arrival spawn).
+func apply_restored() -> Dictionary:
+	var res := {"shared": false, "loadout": false, "position": false}
+	if session == null or session.player_save == null:
+		return res
+	var sh := session.player_save.take_restored_shared()
+	if not sh.is_empty():
+		var re: Variant = host.get("road_encounters")
+		if sh.get("road_encounters_state") is Dictionary and not (sh["road_encounters_state"] as Dictionary).is_empty() and re is ValleyRoadEncounters:
+			(re as ValleyRoadEncounters).import_state_dict(sh["road_encounters_state"])
+		var ws: Variant = host.get("wilderness_sites")
+		if sh.get("wilderness_sites_state") is Dictionary and not (sh["wilderness_sites_state"] as Dictionary).is_empty() and ws is ValleyWildernessSites:
+			(ws as ValleyWildernessSites).import_state_dict(sh["wilderness_sites_state"])
+		var st: Variant = host.get("activity_stations")
+		if sh.get("activity_stations_state") is Dictionary and not (sh["activity_stations_state"] as Dictionary).is_empty() and st is ValleyActivityStations:
+			(st as ValleyActivityStations).import_state_dict(sh["activity_stations_state"])
+		if sh.get("caravans_state") is Dictionary and caravans != null:
+			caravans.import_state_dict(sh["caravans_state"])
+		res["shared"] = true
+	var d := session.player_save.take_restored_slot(_slot())
+	if d.is_empty():
+		return res
+	var lo: Variant = host.get("weapon_loadout")
+	if lo is WeaponLoadoutController and d.get("loadout") is Dictionary and not (d["loadout"] as Dictionary).is_empty():
+		(lo as WeaponLoadoutController).import_state_dict(d["loadout"])
+		if host.has_method(&"_apply_active_weapon_loadout_to_player"):
+			host.call(&"_apply_active_weapon_loadout_to_player", false)
+		if host.has_method(&"_sync_hud_weapon_bar"):
+			host.call(&"_sync_hud_weapon_bar")
+		res["loadout"] = true
+	var actor: Variant = host.get("player_actor")
+	var same_place := int(d.get("hamlet_idx", -1)) == int(host.get("_hamlet_idx")) and not bool(d.get("in_dungeon", false)) \
+		and not bool(host.get("_in_dungeon"))
+	if same_place and actor is CharacterBody3D and is_instance_valid(actor):
+		var a := actor as CharacterBody3D
+		a.global_position = ValleyEconomySave.player_pos(d)
+		a.velocity = Vector3.ZERO
+		var yaw := ValleyEconomySave.player_yaw(d)
+		if a.get("face_yaw") != null:
+			a.set("face_yaw", yaw)
+		var ctrl: Variant = host.get("player_ctrl")
+		if ctrl != null and is_instance_valid(ctrl) and (ctrl as Object).get("cam_yaw") != null:
+			(ctrl as Object).set("cam_yaw", wrapf(yaw + PI, -PI, PI))
+		res["position"] = true
+	return res

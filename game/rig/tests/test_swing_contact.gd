@@ -3,14 +3,24 @@ extends SceneTree
 ##   1. Swing-arc sub-stepping + hitstop freeze at actual contact pose:
 ##      - Overhead (blade & axe) and axe-heavy swings freeze within <= 0.05 m of the struck hurtbox
 ##        (both |signed_distance| <= 0.05 m and blade-to-contact <= 0.05 m) and stay frozen through hitstop.
-##      - Negative control: disabling sub-stepping (`substep_swing = false`, legacy 1-tick sweep) fails at
-##        >= 0.20 m from contact on overhead & axe-heavy swings.
+##      - Checked at every distance of the reach band (0.95 to 1.25 m in 5 cm steps), not one lucky spot;
+##        the zone is checked at each case's nominal distance.
+##      - Negative control: disabling sub-stepping (`substep_swing = false`, legacy 1-tick sweep) misses
+##        contact by >= 0.10 m (twice the gate) at its worst distance in the band, on every case.
+##        (It was >= 0.20 m at one distance when the hero stood 2.2 m with 1.9 m smooth weapons; at rig
+##        scale 1.0 with the voxel weapons, docs/visual-audit/gear/README.md, a tick moves the tip about
+##        two thirds as far and the one-tick overshoot depends on where in the tick contact falls.
+##        See docs/slice/ws10/README.md.)
 ##   2. Empty-yard pose-sheet capture:
 ##      - `RigArena` with `empty = true` builds a flat floor with 0 obstacle voxels above `FLOOR - 1`
 ##        (negative control: `empty = false` builds > 10,000 obstacle voxels).
 ##      - `rig_capture.gd` compiles cleanly, runs in `arena.empty = true`, and every pose setup leaves only
 ##        the single posed subject in the empty yard (0 NpcDummy / village NPCs photobombing frame).
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_swing_contact.gd
+
+const BAND_NEAR := 0.95
+const BAND_STEP := 0.05
+const BAND_STEPS := 7
 
 var arena: RigArena
 var fails := 0
@@ -126,15 +136,35 @@ func _run() -> void:
 		var want_zone: StringName = c[4]
 		var label := "%s %s%s" % [fam, dir, " heavy" if heavy else " light"]
 		var r := await _measure_swing(fam, dir, heavy, dist, true)
-		check(r.hit and r.zone == want_zone, "%s (substep=on): hits %s (got %s)" % [label, want_zone, r.zone])
-		check(absf(float(r.seg_sd)) <= 0.05 and float(r.seg_to_contact) <= 0.05,
-			"%s (substep=on): contact distance <= 0.05 m (seg_sd=%.4f m, to_contact=%.4f m)" % [label, r.seg_sd, r.seg_to_contact])
-		check(r.frozen and float(r.drift) >= 0.0 and float(r.drift) < 0.005,
-			"%s (substep=on): hitstop freezes contact pose (tip drift=%.4f m)" % [label, r.drift])
+		check(r.hit and r.zone == want_zone, "%s (substep=on): hits %s at %.2f m (got %s)" % [label, want_zone, dist, r.zone])
 		check(int(r.max_sub) >= 2, "%s (substep=on): arc sub-stepped (max %d sub-steps)" % [label, r.max_sub])
-		var neg := await _measure_swing(fam, dir, heavy, dist, false)
-		check(neg.hit and float(neg.err) >= 0.20,
-			"%s (NEGATIVE CONTROL substep=off): fails at >= 0.20 m (seg_sd=%.4f m, to_contact=%.4f m, max_err=%.4f m)" % [label, neg.seg_sd, neg.seg_to_contact, neg.err])
+		var worst_on := 0.0
+		var worst_on_d := 0.0
+		var all_frozen := true
+		var max_drift := 0.0
+		var worst_off := 0.0
+		var worst_off_d := 0.0
+		var off_all_hit := true
+		for k in BAND_STEPS:
+			var bd := BAND_NEAR + BAND_STEP * k
+			var on := await _measure_swing(fam, dir, heavy, bd, true)
+			var e_on := float(on.err) if on.hit else 9.0
+			if e_on > worst_on:
+				worst_on = e_on
+				worst_on_d = bd
+			all_frozen = all_frozen and on.hit and on.frozen and float(on.drift) >= 0.0
+			max_drift = maxf(max_drift, absf(float(on.drift)))
+			var off := await _measure_swing(fam, dir, heavy, bd, false)
+			off_all_hit = off_all_hit and off.hit
+			if off.hit and float(off.err) > worst_off:
+				worst_off = float(off.err)
+				worst_off_d = bd
+		check(worst_on <= 0.05,
+			"%s (substep=on): contact distance <= 0.05 m at all %d distances %.2f-%.2f m (worst %.4f m at %.2f m)" % [label, BAND_STEPS, BAND_NEAR, BAND_NEAR + BAND_STEP * (BAND_STEPS - 1), worst_on, worst_on_d])
+		check(all_frozen and max_drift < 0.005,
+			"%s (substep=on): hitstop freezes contact pose at every distance (max tip drift=%.4f m)" % [label, max_drift])
+		check(off_all_hit and worst_off >= 0.10,
+			"%s (NEGATIVE CONTROL substep=off): misses contact by >= 0.10 m at its worst distance (%.4f m at %.2f m)" % [label, worst_off, worst_off_d])
 
 	# ---------- Rig item 2: empty-yard pose-sheet capture (no village NPCs or obstacles) ----------
 	print("== Rig item 2: empty-yard pose-sheet capture ==")
