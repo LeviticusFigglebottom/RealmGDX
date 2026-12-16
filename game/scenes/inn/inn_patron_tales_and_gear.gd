@@ -77,25 +77,25 @@ const STATION_SPECS: Array[Dictionary] = [
 		"actions": [
 			{
 				"id": "buy_flint_tinder",
-				"label": "1. Buy Flint-and-Tinder Kit (4 silver)",
+				"label": "1. Buy Flint-and-Tinder Kit (4 coppers)",
 				"hint": "Dry waxed tinderbox & steel striker added to your ItemLedger pack",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_cloak_patch",
-				"label": "2. Buy Waxed Travel Cloak Patch (7 silver)",
+				"label": "2. Buy Waxed Travel Cloak Patch (7 coppers)",
 				"hint": "Beeswaxed heavy wool repair kit (+warmth & road resilience)",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "buy_torch_oil",
-				"label": "3. Buy Vault Torch-Oil Vial (6 silver)",
+				"label": "3. Buy Vault Torch-Oil Vial (6 coppers)",
 				"hint": "Clarified pitch-and-tallow flask for dark vaults & delve braziers",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "sell_road_curio",
-				"label": "4. Sell Found Road Curio (+9 silver)",
+				"label": "4. Sell Found Road Curio (+9 coppers)",
 				"hint": "Trade a salvaged roadside keepsake for +9s into purse & ItemLedger",
 				"cue": "ui_coin_clink",
 			},
@@ -182,7 +182,7 @@ const HARVEST_AIR_VERSES: Array[String] = [
 
 const GUESTBOOK_INSCRIPTIONS: Array[String] = [
 	"Arrived dry-cloaked at dusk; hearth warm, rafters sound, road ahead clear.",
-	"Shared spiced ale beside the great chimney; left silver on the slate and goodwill in the hall.",
+	"Shared spiced ale beside the great chimney; left coppers on the slate and goodwill in the hall.",
 	"Rested by the stair-foot lantern before the Belorgard ridge march at first light.",
 	"Marked safe passage from Tunnel C; the Sunken Flagon stands steadfast against the chill.",
 ]
@@ -1047,13 +1047,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 	match act_id:
 		"buy_flint_tinder":
 			if not _adjust_silver(sid, -PRICE_FLINT_TINDER):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d silver for Flint-and-Tinder Kit (have %d)." % [PRICE_FLINT_TINDER, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Flint-and-Tinder Kit (have %d)." % [PRICE_FLINT_TINDER, int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["flint_tinder"] = int(kit["flint_tinder"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_flint_tinder_kit", 1, 0.35)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "tools", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Flint-and-Tinder Kit (-%d silver): stowed in pack (qty %d) via Belorgard peddler train." % [PRICE_FLINT_TINDER, int(kit["flint_tinder"])]
+			var line := "Bought Flint-and-Tinder Kit (-%d coppers): stowed in pack (qty %d) via Belorgard peddler train." % [PRICE_FLINT_TINDER, int(kit["flint_tinder"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1063,7 +1063,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "FLINT-AND-TINDER KIT (-%d SILVER)" % PRICE_FLINT_TINDER,
+				"badge": "FLINT-AND-TINDER KIT (-%d COPPERS)" % PRICE_FLINT_TINDER,
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1071,7 +1071,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_cloak_patch":
 			if not _adjust_silver(sid, -PRICE_CLOAK_PATCH):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d silver for Waxed Travel Cloak Patch (have %d)." % [PRICE_CLOAK_PATCH, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Waxed Travel Cloak Patch (have %d)." % [PRICE_CLOAK_PATCH, int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["cloak_patch"] = int(kit["cloak_patch"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var gb: Dictionary = st["guestbook"] as Dictionary
@@ -1079,7 +1079,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_waxed_cloak_patch", 1, 0.45)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "cloth", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Waxed Travel Cloak Patch (-%d silver): sealed seams (+8%% warmth, qty %d)." % [PRICE_CLOAK_PATCH, int(kit["cloak_patch"])]
+			var line := "Bought Waxed Travel Cloak Patch (-%d coppers): sealed seams (+8%% warmth, qty %d)." % [PRICE_CLOAK_PATCH, int(kit["cloak_patch"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1090,7 +1090,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"warmth_pct": int(gb["warmth_pct"]),
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "WAXED CLOAK PATCH (-%d SILVER)" % PRICE_CLOAK_PATCH,
+				"badge": "WAXED CLOAK PATCH (-%d COPPERS)" % PRICE_CLOAK_PATCH,
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1098,13 +1098,13 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 
 		"buy_torch_oil":
 			if not _adjust_silver(sid, -PRICE_TORCH_OIL):
-				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d silver for Vault Torch-Oil Vial (have %d)." % [PRICE_TORCH_OIL, int(st["silver"])], "cues": ["ui_coin_clink"]}
+				return {"ok": false, "error": "insufficient_silver", "badge": "PURSE TOO LIGHT", "detail": "Need %d coppers for Vault Torch-Oil Vial (have %d)." % [PRICE_TORCH_OIL, int(st["silver"])], "cues": ["ui_coin_clink"]}
 			kit["torch_oil"] = int(kit["torch_oil"]) + 1
 			st["peddler_purchases"] = int(st["peddler_purchases"]) + 1
 			var ledger_qty := _sync_ledger_commodity(sid, "peddler_vault_torch_oil", 1, 0.30)
 			var car_trade := caravan_sim.trade_enroute(sid, _peddler_caravan_id, "spices", 1, null)
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Bought Vault Torch-Oil Vial (-%d silver): amber oil flask stowed (qty %d)." % [PRICE_TORCH_OIL, int(kit["torch_oil"])]
+			var line := "Bought Vault Torch-Oil Vial (-%d coppers): amber oil flask stowed (qty %d)." % [PRICE_TORCH_OIL, int(kit["torch_oil"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
@@ -1114,7 +1114,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				"ledger_qty": ledger_qty,
 				"caravan_id": _peddler_caravan_id,
 				"caravan_trade_ok": bool(car_trade.get("ok", false)),
-				"badge": "VAULT TORCH-OIL VIAL (-%d SILVER)" % PRICE_TORCH_OIL,
+				"badge": "VAULT TORCH-OIL VIAL (-%d COPPERS)" % PRICE_TORCH_OIL,
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1138,14 +1138,14 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 				var s1: Dictionary = caravan_sim.settlements[1] as Dictionary
 				s1["merchant_wealth_cp"] = int(s1["merchant_wealth_cp"]) + SELL_CURIO_SILVER * 10
 			var cues := [_play_sfx(sid, &"ui_coin_clink"), _play_sfx(sid, &"page_turn")]
-			var line := "Sold Found Road Curio (+%d silver): purse now %d silver (%d curios remaining)." % [SELL_CURIO_SILVER, int(st["silver"]), int(st["road_curios"])]
+			var line := "Sold Found Road Curio (+%d coppers): purse now %d coppers (%d curios remaining)." % [SELL_CURIO_SILVER, int(st["silver"]), int(st["road_curios"])]
 			var notice := _post_notice(sid, "inn_peddler_pack", line)
 			return {
 				"ok": true,
 				"payout_silver": SELL_CURIO_SILVER,
 				"curios_remaining": int(st["road_curios"]),
 				"curios_sold": int(st["curios_sold"]),
-				"badge": "CURIO SOLD (+%d SILVER)" % SELL_CURIO_SILVER,
+				"badge": "CURIO SOLD (+%d COPPERS)" % SELL_CURIO_SILVER,
 				"detail": line,
 				"cues": cues,
 				"notice": notice,
@@ -1358,7 +1358,7 @@ func _exec_guestbook_action(sid: int, st: Dictionary, act_id: String, extra: Dic
 				enc_kg = float(lst.get("encumbrance_kg", 0.0))
 				comm_types = (lst.get("commodities", {}) as Dictionary).size()
 			var cues := [_play_sfx(sid, &"page_turn")]
-			var line := "Wayfarer Stash: %d silver · %d Flint-Tinder · %d Cloak Patch · %d Torch-Oil · %d Curios · %.2f kg (%d packs)." % [
+			var line := "Wayfarer Stash: %d coppers · %d Flint-Tinder · %d Cloak Patch · %d Torch-Oil · %d Curios · %.2f kg (%d packs)." % [
 				int(st["silver"]),
 				int(kit["flint_tinder"]),
 				int(kit["cloak_patch"]),
@@ -1987,7 +1987,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			if caravan_sim != null and caravan_sim.is_slot_active(slot_id):
 				car_trades = int(caravan_sim.get_slot_state(slot_id).get("enroute_trades", 0))
 			return [
-				{"k": "PURSE & CURIOS", "v": "%d Silver · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
+				{"k": "PURSE & CURIOS", "v": "%d Coppers · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
 				{"k": "ROAD KIT OWNED", "v": "%d Flint · %d Cloak Patch · %d Torch-Oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
 				{"k": "CARAVAN ROUTE", "v": "Belorgard Mule Train · %d Trades" % car_trades},
 				{"k": "PEDDLER LEDGER", "v": "%d Purchases · ItemLedger Synced" % int(st["peddler_purchases"])},
@@ -2014,7 +2014,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "GUEST-BOOK SEALS", "v": "%d Signed · Latest %s" % [entries.size(), latest_seal]},
 				{"k": "HEARTH WARMTH", "v": "%d%% Warmth · %d%% Stamina" % [int(gb["warmth_pct"]), int(gb["stamina_pct"])]},
 				{"k": "WAYFARER RESTS", "v": "%d First-Light Rests · %d Audits" % [int(gb["hearth_rests"]), int(gb["stash_inspections"])]},
-				{"k": "STASH SUMMARY", "v": "%d Silver · %d Gear · %d Curios" % [silver, int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
+				{"k": "STASH SUMMARY", "v": "%d Coppers · %d Gear · %d Curios" % [silver, int(kit["flint_tinder"]) + int(kit["cloak_patch"]) + int(kit["torch_oil"]), int(st["road_curios"])]},
 			]
 
 
@@ -2055,7 +2055,7 @@ func _refresh_modal() -> void:
 			_action_buttons[i].visible = true
 			var lbl_txt := String(ad["label"])
 			if _active_station_id == "inn_peddler_pack" and String(ad["id"]) == "sell_road_curio":
-				lbl_txt = "4. Sell Found Road Curio (+9 silver · %d in pack)" % int(st["road_curios"])
+				lbl_txt = "4. Sell Found Road Curio (+9 coppers · %d in pack)" % int(st["road_curios"])
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
 			_action_hints[i].text = "  %s" % String(ad["hint"])
@@ -2069,11 +2069,11 @@ func _refresh_modal() -> void:
 	if last_b != "":
 		_feed_badge_lbl.text = last_b
 		_feed_detail_lbl.text = last_d
-		_feed_meta_lbl.text = "SFX: %s · Purse: %d silver · Slot %d Isolated" % [last_c, int(st["silver"]), _active_slot_id]
+		_feed_meta_lbl.text = "SFX: %s · Purse: %d coppers · Slot %d Isolated" % [last_c, int(st["silver"]), _active_slot_id]
 	else:
 		_feed_badge_lbl.text = "LANDMARK READY · SLOT %d" % _active_slot_id
 		_feed_detail_lbl.text = String(spec["motto"])
-		_feed_meta_lbl.text = "Hearthfolk UiSkin · RealmRng · Purse: %d silver" % int(st["silver"])
+		_feed_meta_lbl.text = "Hearthfolk UiSkin · RealmRng · Purse: %d coppers" % int(st["silver"])
 
 	_apply_modal_layout()
 
