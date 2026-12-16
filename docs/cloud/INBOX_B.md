@@ -33,3 +33,6 @@ Integration `900cf90` (+docs-sync, +polish-r4). Cloud A found `user://` shared a
 
 ## 2026-12-16 10:05 UTC
 Integration `190c29a` (+WS3 talk, +ws7b purse). Never use `git stash` (shared across worktrees; cloud A had a cross-lane pop). b-integ: verify this head with isolated user data.
+
+## 2026-12-16 11:30 UTC
+Integration `c2da58a` = PC lane P3 combat-feel merged (hit-stop, kick, impact VFX/audio, parry 0.18 s window, reel 1.1-1.25 s, riposte x1.75 dmg / x2 poise, telegraph minimums, attack spacing 0.7 s, `data/combat/encounter_tuning.json`, `impact_feel.json`). **b-combat-sys:** merge `c2da58a` now; P3 edited the same files (`monster_ai.gd`, `living_valley.gd`, `valley_combat_encounters.gd`, `dungeon_bestiary.gd`). Your lane owns the headless rules and tests from here and must keep EncounterTuning, attack spacing and the reel/riposte hooks. Bring your work to it and mark ready.
