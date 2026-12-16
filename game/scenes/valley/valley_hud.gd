@@ -269,8 +269,9 @@ func _sync_ambient_visibility() -> void:
 	if _target_panel != null:
 		_target_panel.visible = (not hide_ambient) and target_on
 	if _location_banner != null:
-		# The place name and the target bar share one slot; the target wins.
-		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on
+		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
+		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
+		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
@@ -645,7 +646,7 @@ func tick_hud_effects(dt: float) -> void:
 			elif _location_timer < LOCATION_FADE_OUT_S:
 				a = clampf(_location_timer / LOCATION_FADE_OUT_S, 0.0, 1.0)
 			_location_banner.modulate.a = a
-			_location_banner.visible = not is_ambient_suppressed() and not target_on
+			_location_banner.visible = not is_ambient_suppressed() and not target_on and not _vitals_in_combat
 
 	if _target_panel != null and not _target_locked and _target_timer > 0.0:
 		_target_timer = maxf(0.0, _target_timer - step)

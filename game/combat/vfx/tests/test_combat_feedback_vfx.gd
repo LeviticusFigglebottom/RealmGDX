@@ -40,7 +40,7 @@ func _run() -> void:
 	for i in 5:
 		vfx.set_telegraph("e%d" % i, Vector3(float(i), 0, 0), 0.5, i % 2 == 0)
 	vfx.step(1.0 / 60.0)
-	check(vfx.telegraph_cube_count() == 5 * CombatFeedbackVfx.TELEGRAPH_CUBES and vfx.telegraph_cube_count() <= CombatFeedbackVfx.MAX_TELEGRAPH_CUBES and vfx.telegraph_count() == 5, "five enemies winding up at once: %d cubes, cap %d" % [vfx.telegraph_cube_count(), CombatFeedbackVfx.MAX_TELEGRAPH_CUBES])
+	check(vfx.telegraph_cube_count() == 3 * CombatFeedbackVfx.TELEGRAPH_CUBES_HEAVY + 2 * CombatFeedbackVfx.TELEGRAPH_CUBES and vfx.telegraph_cube_count() <= CombatFeedbackVfx.MAX_TELEGRAPH_CUBES and vfx.telegraph_count() == 5, "five enemies winding up at once (three heavy): %d boxes, cap %d" % [vfx.telegraph_cube_count(), CombatFeedbackVfx.MAX_TELEGRAPH_CUBES])
 	vfx.clear_all()
 	# Bursts.
 	var n_block := vfx.spawn_block_spark(Vector3(0, 1, 0), Vector3.UP, false, "a")
@@ -123,16 +123,39 @@ func _run() -> void:
 		for row: Dictionary in vfx.debug_drawn_cubes():
 			min_red = minf(min_red, (row["color"] as Color).r)
 	check(min_red >= 0.75, "a spark's red channel never falls under 0.75 as it dies (%.2f)" % min_red)
-	# The tell is one plaque: four boxes over the head, the fill never wider than its track.
+	# The tell is one marker over the head: a 9-segment arc that lights from both ends to its crown, a chevron
+	# (two for a heavy blow) and the glint; nothing of it between the lens and the body.
 	vfx.clear_all()
-	vfx.set_telegraph("plaque", Vector3(0, 0, -3.0), 0.5, false)
+	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, false)
 	vfx.step(1.0 / 60.0)
 	var parts := vfx.debug_drawn_cubes()
-	var base := CombatFeedbackVfx.RING_CUBES * 2
-	var slab: Vector3 = parts[base]["scale"]
-	var fill: Vector3 = parts[base + 2]["scale"]
-	check(is_equal_approx(slab.x, 10.0 * CombatFeedbackVfx.VOXEL) and is_equal_approx(fill.x, 4.0 * CombatFeedbackVfx.VOXEL),
-		"half way through a windup the plaque is 10 voxels wide and its fill 4 of 8")
+	var lit := 0
+	var lowest := 99.0
+	for i in CombatFeedbackVfx.ARC_SEGMENTS:
+		var seg: Dictionary = parts[i * 2]
+		lowest = minf(lowest, (seg["pos"] as Vector3).y)
+		if (seg["color"] as Color).is_equal_approx(CombatFeedbackVfx.COLOR_TELEGRAPH_LIGHT):
+			lit += 1
+	check(parts.size() == CombatFeedbackVfx.TELEGRAPH_CUBES and lit == 6,
+		"half way through a light windup: %d boxes, 6 of 9 arc segments lit (%d)" % [parts.size(), lit])
+	check(lowest > 0.1, "the arc is above the head (lowest segment %.2f m over the head top)" % lowest)
+	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, true)
+	vfx.step(1.0 / 60.0)
+	check(vfx.debug_drawn_cubes().size() == CombatFeedbackVfx.TELEGRAPH_CUBES_HEAVY, "a heavy blow adds a second chevron (%d boxes)" % vfx.debug_drawn_cubes().size())
+	check(vfx.telegraph_color(true, 0.5) != vfx.telegraph_color(false, 0.5) and vfx.telegraph_color(false, 0.9) == CombatFeedbackVfx.COLOR_TELEGRAPH_STRIKE,
+		"light and heavy differ; the last frames are white")
+	vfx.set_colour_blind_mode("deuteranopia")
+	check(vfx.telegraph_color(false, 0.5) == CombatFeedbackVfx.COLOR_TELEGRAPH_LIGHT_CB and vfx.telegraph_color(true, 0.5) == CombatFeedbackVfx.COLOR_TELEGRAPH_HEAVY_CB,
+		"the colour-vision cue pref swaps to sky blue and vermillion")
+	vfx.set_colour_blind_mode("off")
+	# A hit's cubes are gone in HIT_LIFE_S.
+	vfx.clear_all()
+	vfx.spawn_hit(Vector3(0, 0, -4.0), Vector3.UP, "flesh", "hitlife")
+	var steps := 0
+	while vfx.live_cube_count() > 0 and steps < 60:
+		vfx.step(1.0 / 60.0)
+		steps += 1
+	check(float(steps) / 60.0 <= CombatFeedbackVfx.HIT_LIFE_S + 0.02, "a hit's cubes are gone after %.2f s (limit %.2f)" % [float(steps) / 60.0, CombatFeedbackVfx.HIT_LIFE_S])
 	cam.free()
 	vfx.free()
 	await process_frame
