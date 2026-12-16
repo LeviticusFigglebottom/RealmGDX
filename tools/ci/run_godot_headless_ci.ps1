@@ -101,6 +101,10 @@ $godotSuites = @(
     @{ Name = "test_ws8b_ranged_spells"; Script = "res://world/dungeons/tests/test_ws8b_ranged_spells.gd" },
     @{ Name = "test_ws8b_barrow_save"; Script = "res://world/dungeons/tests/test_ws8b_barrow_save.gd" },
     @{ Name = "test_ws8b_species_hooks"; Script = "res://world/dungeons/tests/test_ws8b_species_hooks.gd" },
+    # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
+    # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
+    @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
+    @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
     @{ Name = "test_m4_proof"; Script = "res://scenes/valley/tests/test_m4_proof.gd" },
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
@@ -126,6 +130,10 @@ $godotSuites = @(
     @{ Name = "test_ws5b_people_save"; Script = "res://scenes/valley/tests/test_ws5b_people_save.gd" },
     @{ Name = "test_ws5b_watch_pursuit"; Script = "res://scenes/valley/tests/test_ws5b_watch_pursuit.gd" },
     @{ Name = "test_ws5b_market_price"; Script = "res://scenes/valley/tests/test_ws5b_market_price.gd" },
+    # WS5c: WS5's money through the one purse (the arrest card's fine on all six readings, theft, grain); the burnt
+    # granary's own lights go out with its mesh (dim when scorched), a control building's unchanged.
+    @{ Name = "test_ws5c_one_purse"; Script = "res://scenes/valley/tests/test_ws5c_one_purse.gd" },
+    @{ Name = "test_ws5c_granary_lights"; Script = "res://scenes/valley/tests/test_ws5c_granary_lights.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
@@ -138,6 +146,12 @@ $godotSuites = @(
     @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
     @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
     @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" },
+    # polish-r4: the five waystones on grounded standing stones in the default game (one draw call each), each
+    # answering interact from its stone (notice, card, codex); the old kiosk spots answer nothing.
+    @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" },
+    # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
+    # mechanic still opens from 1.5 m beyond its use point).
+    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
     @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },
