@@ -309,6 +309,28 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 	return res
 
 
+## Takes an ItemModel made outside the ledger (a starting kit, an heirloom rolled by LootRoller.roll_npc_weapon)
+## into `player_slot`'s satchel under a freshly minted per-slot id, optionally equipping it. The item's own id is
+## replaced, so ids stay collision-free per slot. Returns {ok, item_id, equip_slot}.
+func add_item(player_slot: int, item: ItemModel, equip_slot: String = "") -> Dictionary:
+	if not is_slot_active(player_slot):
+		return {"ok": false, "error": "player_slot %d is not active" % player_slot}
+	if item == null:
+		return {"ok": false, "error": "null item"}
+	if equip_slot != "" and not (equip_slot in EQUIP_SLOTS):
+		return {"ok": false, "error": "unknown equip slot '%s'" % equip_slot}
+	var st: Dictionary = _slots[player_slot]
+	var uid := _alloc_item_id(player_slot)
+	item.item_id = uid
+	(st["items"] as Dictionary)[uid] = item
+	if item.promoted:
+		_track_promotion(st, uid)
+	if equip_slot != "":
+		(st["equipment"] as Dictionary)[equip_slot] = uid
+	_recompute_encumbrance(st)
+	return {"ok": true, "item_id": uid, "equip_slot": equip_slot}
+
+
 ## Collision-free per-slot (slot, seq) 64-bit item ID minting via canonical RealmRng.
 ## Layout: bit62 = domain tag (1 -> value > 2^53-1), bits42..61 = slot (20b), bits22..41 = seq (20b), bits0..21 = salt (22b).
 func _alloc_item_id(player_slot: int) -> int:

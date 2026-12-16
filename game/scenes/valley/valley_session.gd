@@ -71,6 +71,17 @@ var quest_board: ValleyQuestBoard = null
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
 
+## WS7: the valley's per-slot economy and progression, bound into the hub and saved with the session.
+var progression: ProgressionWorld = null
+var purse: ValleyPurse = null
+var player_save: ValleyEconomySave.PlayerAdapter = null
+var _ledger_adapter: ValleyEconomySave.LedgerAdapter = null
+var _progress_adapter: ValleyEconomySave.ProgressAdapter = null
+var _progression_chronicle_bound := false
+## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
+var hub_m8: M8Session = null
+var hub_cc: CcSession = null
+
 
 func _init() -> void:
 	valley_map = _ValleyMap.new()
@@ -93,6 +104,14 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	weather_override_state = ""
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
+	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
+	_progress_adapter = ValleyEconomySave.ProgressAdapter.new(self)
+	if player_save == null:
+		player_save = ValleyEconomySave.PlayerAdapter.new()
+	player_save.pre_save = Callable(self, &"reconcile_purses")
+	if purse == null:
+		purse = ValleyPurse.new()
+	purse.bind(surfaces, m9_world.item_ledger if m9_world != null else null, progression)
 
 	_wire_live_hooks()
 	_register_session_subsystems()
@@ -141,6 +160,14 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 		"notice_feed": notice_feed,
 		"law_morph": m9_world.caster_law_morph,
 	})
+	progression = ProgressionWorld.new(seed_val)
+	progression.attach_notice_feed(notice_feed)
+	_progression_chronicle_bound = false
+	hub_m8 = null
+	hub_cc = null
+	if purse == null:
+		purse = ValleyPurse.new()
+	purse.bind(surfaces, m9_world.item_ledger, progression)
 	_post_m14_seeded = false
 	_post_m14_epoch_captured = false
 
@@ -360,6 +387,9 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("quest_director", quest_director)
 	game_session.register_subsystem("valley_state", _valley_adapter)
 	game_session.register_subsystem("valley_surfaces", _econ_adapter)
+	game_session.register_subsystem("item_ledger", _ledger_adapter)
+	game_session.register_subsystem("progression", _progress_adapter)
+	game_session.register_subsystem("valley_player", player_save)
 
 
 func _current_chronicle_tick() -> int:
@@ -609,8 +639,85 @@ func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 12
 		m13_session.on_join_slot(player_slot, eff_pid, now_t)
 	if post_m14 != null and not (player_slot in post_m14.active_slots()):
 		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
+	_join_progression(player_slot, eff_pid, now_t)
 	slot_locations[player_slot] = sid
 	return {"ok": pid != 0, "player_slot": player_slot, "person_id": pid, "settlement_id": sid}
+
+
+## WS7: carries every purse mirror's pending change into ValleySurfaces for every joined slot.
+func reconcile_purses() -> void:
+	if purse == null or surfaces == null:
+		return
+	var ks := surfaces._players.keys()
+	ks.sort()
+	for k: Variant in ks:
+		purse.reconcile(int(k))
+
+
+## WS7: joins `player_slot` to the valley's ProgressionWorld (bound once to the live Chronicle's factions,
+## companions and houses), gives a fresh slot its starting kit, and makes every purse mirror equal the
+## ValleySurfaces purse.
+func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
+	if progression == null:
+		return
+	if not _progression_chronicle_bound and chronicle != null:
+		progression.bind_chronicle(chronicle)
+		_progression_chronicle_bound = true
+	var fresh := not progression.has_slot(player_slot)
+	if fresh:
+		progression.on_join_slot(player_slot, person_id, tick)
+	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	if led != null and led.is_slot_active(player_slot) and led.list_items(player_slot).is_empty():
+		_grant_starting_kit(player_slot, person_id, tick)
+	if purse != null:
+		purse.bind(surfaces, led, progression)
+		purse.adopt(player_slot)
+
+
+## The sword on the traveller's hip (loadout slot 1, the arming sword) as a real ItemModel with provenance:
+## forged by a smith of the hub hamlet, rolled through LootRoller from the seed, so every journey's is the same.
+func _grant_starting_kit(player_slot: int, person_id: int, tick: int) -> Dictionary:
+	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	if led == null:
+		return {"ok": false, "error": "no ledger"}
+	var biome := active_hamlet_biome()
+	if not led.data.biome_profiles.has(biome):
+		var keys := led.data.biome_profiles.keys()
+		keys.sort()
+		if keys.is_empty():
+			return {"ok": false, "error": "no biome profiles"}
+		biome = String(keys[0])
+	var year := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+	var rolled := LootRoller.roll_npc_weapon(led.data, biome, settlement_name(active_settlement_id), person_id,
+		"Wayfarer", "middling", world_seed, year, tick, "wpn.blade.arming")
+	if not bool(rolled.get("ok", false)):
+		return rolled
+	var it: ItemModel = rolled["item"]
+	it.holder_id = person_id
+	it.owner_of_record = person_id
+	return led.add_item(player_slot, it, "main_hand")
+
+
+## WS7: builds the Council's counting houses (M8Session seeded from the Chronicle) and the Crime page's
+## session on first use, and joins `player_slot` to both. They are not saved with the valley yet (README).
+func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> void:
+	if chronicle == null:
+		return
+	var home := int(slot_locations.get(player_slot, active_settlement_id))
+	if hub_m8 == null:
+		hub_m8 = M8Session.new(world_seed)
+		hub_m8.seed_from_chronicle(chronicle, 8)
+	if hub_m8 != null and not hub_m8.travel.slots.has(player_slot):
+		var setl_ids: Array = hub_m8.world.settlements.keys()
+		setl_ids.sort()
+		var m8_home := home if hub_m8.world.settlements.has(home) else (int(setl_ids[0]) if not setl_ids.is_empty() else home)
+		hub_m8.join_slot(player_slot, display_name, m8_home, maxi(0, purse.coin(player_slot)) if purse != null else 120)
+	if hub_cc == null:
+		hub_cc = CcSession.new(CcData.new(), world_seed)
+	if hub_cc != null and not hub_cc.is_slot_active(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
+			settlement_culture(active_settlement_id), pid)
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
@@ -1257,6 +1364,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	_econ_adapter.begin_staged_load()
 	_valley_adapter.begin_staged_load()
+	player_save.begin_staged_load()
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1345,6 +1453,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			_econ_adapter.from_dict(p_s, pre_econ_slots[p_s])
 		_econ_adapter.clear_staged_load()
 		_valley_adapter.clear_staged_load()
+		player_save.begin_staged_load()
+		_ledger_adapter.staged.clear()
+		_progress_adapter.staged.clear()
+		_progress_adapter.staged_shared = null
 		_wire_live_hooks()
 		return res
 
@@ -1407,6 +1519,24 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			m13_session.on_join_slot(sl_i, pid_i, now_t_ld)
 		if post_m14 != null and not (sl_i in post_m14.active_slots()):
 			post_m14.join_player(sl_i, "Slot_%d" % sl_i, {"person_id": pid_i})
+
+	# WS7: ledger and progression read before their models existed (a fresh session) are applied now; a save
+	# without them (older format) keeps the joined defaults. Then every purse mirror adopts the loaded purse.
+	var led_err := _ledger_adapter.apply_staged()
+	var prog_err := _progress_adapter.apply_staged()
+	if led_err != "" or prog_err != "":
+		push_warning("ValleySession.load_valley: %s" % (led_err if led_err != "" else prog_err))
+	for sl_k in valid_slots.keys():
+		var sl_j := int(sl_k)
+		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)
+		if progression != null and not progression.has_slot(sl_j):
+			_join_progression(sl_j, pid_j, now_t_ld)
+		if purse != null:
+			purse.bind(surfaces, m9_world.item_ledger if m9_world != null else null, progression)
+			purse.forget(sl_j)
+			purse.adopt(sl_j)
+	hub_m8 = null
+	hub_cc = null
 
 	_wire_live_hooks()
 
