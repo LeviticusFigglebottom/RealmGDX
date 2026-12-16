@@ -1,17 +1,17 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 08:40 UTC (production phase, INBOX_B 08:10). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
+Updated 2026-12-16 09:12 UTC. Integration head `900cf90` (INBOX_B 09:00). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
-| b-integ | `claude/cloud-b-integ-fix` | 57e3382 | running: integration check; newest head `f82d09c` next (visual granary gate alone) | pending | none |
-| b-load | `claude/cloud-b-load` | - | running: load-phase instrumentation | pending | tbd |
+| b-integ | `claude/cloud-b-integ-fix` | 57e3382 | running: integration check on `900cf90`; failures logged before 09:10 are suspect (shared user://) and being re-run | pending | none |
+| b-load | `claude/cloud-b-load` | 7418d21 | running: load-phase instrumentation | pending | tbd |
 | b-ws6b | `claude/cloud-ws6b` | e84eefe | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
-| b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684` | pending | none |
+| b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684`; plus Companions-page "Lambda capture ... was freed" x16 (INBOX_B 08:30) | pending | none |
 | b-pad | `claude/cloud-b-pad` | ae46099 | running: pad/keyboard reachability of new pages | pending | tbd |
 | b-classes | `claude/cloud-b-classes` | - | running: creator data and effects layer (lifepath, discipline, appearance chunk) to `docs/slice/creator/SCHEMA.md` | pending | none |
-| b-combat-sys | `claude/cloud-b-combat-sys` | - | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
+| b-combat-sys | `claude/cloud-b-combat-sys` | 1c3597d | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
 
 ## Log
 
@@ -41,3 +41,12 @@ exported-EXE smoke now expects 124 actions; any lane adding an action updates th
 ### 2026-12-16 08:40 UTC
 INBOX_B 08:10 acted on: lanes b-classes and b-combat-sys have started; both push early to their branches for the
 PC lanes. b-load pushes often for `claude/prod-perf`. b-ws6b is finishing its remaining items.
+
+### 2026-12-16 09:12 UTC
+INBOX_B 08:30 and 09:00 acted on:
+- **user://:** every Godot that cloud B launches now gets a per-worktree `XDG_DATA_HOME`, set by the shared slot
+  wrapper. b-integ failures logged before this are suspect and are being re-run on `900cf90`.
+- **b-review:** takes the Companions-page lambda-capture errors.
+- **b-ws6b:** binds `cast_touch` to Caps Lock and updates HOW_TO_PLAY in the same branch.
+- **b-integ-fix `57e3382`:** the release_pkg test expects the exported-EXE smoke token `input=124/124`, a seam with
+  `f82d09c`. Full per-head results follow when b-integ reports.
