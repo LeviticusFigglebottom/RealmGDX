@@ -131,8 +131,19 @@ func _heal() -> void:
 ## The camera for a third-person strip: 3/4 front-right of the subject, at chest height, fixed for the strip.
 func _aim_tp(subject: Node3D, yaw: float) -> void:
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
-	var side := fwd.rotated(Vector3.UP, deg_to_rad(-62.0))
-	_cam.global_position = subject.global_position + side * 5.6 + Vector3(0, 1.4, 0)
+	# The 3/4 front-right view, or the first of the other sides with a clear line from the chest to the lens
+	# (a bandit at its camp can stand against a hut).
+	var chest := subject.global_position + Vector3(0, 1.2, 0)
+	var space := subject.get_world_3d().direct_space_state
+	var pick := fwd.rotated(Vector3.UP, deg_to_rad(-62.0))
+	for deg: float in [-62.0, 62.0, -100.0, 100.0, -30.0, 30.0]:
+		var side := fwd.rotated(Vector3.UP, deg_to_rad(deg))
+		var q := PhysicsRayQueryParameters3D.create(chest, subject.global_position + side * 5.9 + Vector3(0, 1.4, 0))
+		q.exclude = [subject.get_rid()] if subject is CollisionObject3D else []
+		if space.intersect_ray(q).is_empty():
+			pick = side
+			break
+	_cam.global_position = subject.global_position + pick * 5.6 + Vector3(0, 1.4, 0)
 	_cam.look_at(subject.global_position + Vector3(0, 0.95, 0) + fwd * 0.4)
 	_cam.make_current()
 	_lv.get("player_ctrl").set("camera_override", true)
@@ -329,7 +340,7 @@ func _drive(name: String, f: int, a: Node3D, subject: Node3D) -> void:
 ## A blow from in front (the guard faces it): the receive_hit info the encounter's fighters send.
 func _blow(a: Node3D, heavy: bool, dmg: float) -> Dictionary:
 	var fwd := a.global_transform.basis.z
-	return {"push": -fwd, "dir": -fwd, "kind": &"swing", "swing": &"right", "damage": dmg, "heavy": heavy,
+	return {"push": -fwd, "dir": -fwd, "kind": &"swing", "dtype": &"slash", "swing": &"right", "damage": dmg, "heavy": heavy,
 		"zone": &"torso", "knock": 1.5 if heavy else 0.6, "poise": 30.0 if heavy else 6.0,
 		"point": a.global_position + Vector3(0, 1.2, 0) + fwd * 0.3, "attacker": null, "style": &"simple"}
 
