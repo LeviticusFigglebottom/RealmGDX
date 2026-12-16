@@ -41,7 +41,7 @@ Every `info` carries these common fields:
 | `strike` | the strike starts (the WINDUP to ACTIVE edge): whoosh, hit-stop anchor | `ranged` |
 | `release` | a bow or staff lets go (same frame as `strike`, before it) | `draw`, `charge`, `spell` |
 | `contact` | the blow lands | `result` (`hit`, `parried`, ...), `point`, `zone`, `target_id` |
-| `follow_through` | ACTIVE ends; the weapon carries on | |
+| `follow_through` | ACTIVE ends, the weapon carries on: **the recovery starts** (P3's "opening" marker) | |
 | `recover_end` | back to ready | |
 | `feint` | the wind-up is cancelled into a block | |
 | `block_raise` / `block_lower` | the guard goes up or down | |
@@ -49,9 +49,24 @@ Every `info` carries these common fields:
 | `dodge_start` / `dodge_end` | a dodge | `local_dir`, `kind` (`roll`, `step`, `hop`) |
 | `flinch` | any hit reaction kick | `strength`, `local_dir` |
 | `hitstun` | the actor enters hit-stun | |
-| `stagger` / `knockdown` | a stagger (knockdown when it lasts at least `RigCombatMotion.KNOCKDOWN_T` = 1.2 s) | `length` |
+| `stagger` / `knockdown` | a stagger, or a knockdown when it lasts at least `RigCombatMotion.KNOCKDOWN_T` = 1.35 s (the vitals knockdown is 1.4 s; the encounters' 1.2 s parry or guard-break reel stays on its feet) | `length` |
 | `death_start` | death or downed | `downed`, `weight` (blow weight; 1.2 or more is a heavy, thrown death) |
 | `body_fall` | the body hits the ground | `weight`, `local_dir` |
+
+### Answers to P3's requests (requests/prod-combat-feel.md)
+
+- **Enemy wind-up start and strike**: valley bandits are `EncounterActor`, which extends `RigActor`. They emit the
+  same `windup_start` and `strike` from their own FSM. Connect to each fighter's `actor` (the encounter rows carry it).
+- **Recovery start**: `follow_through` (the ACTIVE to RECOVER edge).
+- **Hit-stop freezes the pose**: the swing's keys and the body envelopes are sampled on `fsm.clip_t`, which does
+  not advance while `fsm.hitstop > 0`. The held contact frame shows the blade in the target. The hit-reaction
+  spring keeps running, so the victim's flinch still lands during the freeze.
+- **Hit-react strength**: `anim.hit_react(local_dir, strength)`, which was already there, and
+  `EncounterActor.react_hit(push, strength)`. Its kick and amplitude scale with strength: 0.6 light, 1.1 heavy,
+  1.6 riposte all read differently.
+- **Reeling pose**: `stagger_for(t)` plays the stagger clip stretched over `t`: rocked back with the arms thrown
+  wide, a stumble, then up. A stagger shorter than 1.35 s never becomes a knockdown, so the riposte opening is a
+  standing reel.
 
 `contact` comes from the rig's own hit sweep (`hit_dealt`). Hosts that resolve a blow themselves (the valley's
 `action_perform_melee_swing` / `apply_player_melee_hit`) should call
@@ -84,15 +99,21 @@ Inputs the host can set on `actor.anim`:
   2.5 s, and a loose (the string hand flung back past the ear) with the bow arm kicking.
 - **Staff gestures**: Flame is a two-handed thrust, Tide a sweep, Storm a raised staff, each with its own key
   set and the body's envelopes.
-- **Face clearance**: `heavy_overhead_wind` now hoists the haft over the right shoulder with the off hand let go
-  (`free_l`). `heavy_left_wind` is cocked low over the left shoulder. Neither crosses the face from any of the 20
-  test views.
+- **Face clearance**: none of these cross the face from any test view, in the blend or in the held charge:
+  - `heavy_overhead_wind` hoists the haft over the right shoulder in the rear hand. The off hand lets go
+    (`free_l`) and takes the haft again smoothly. `voxel_rig` `gear_ik.x` is now a 0..1 weight, not a switch at
+    0.5.
+  - `heavy_left_wind` is cocked low over the left shoulder.
+  - `heavy_right_wind` is re-cocked over the right shoulder, with the head counter-turning less (44 to 34 degrees).
+  - `blade_overhead_wind` drops the empty guard hand out and down (the lead's 12-16 report).
+  - `blade_left_wind` is 0.6 voxel lower.
+  - The staff's raised casting hand is lower and wider.
 
 ## Gates (rig suite, headless)
 
 | test | result |
 |---|---|
-| test_windup_pose_face | 98/98 (now covers the heavy family, the staff gestures and the bow nock and loose, every frame of the blend and the 0.85 s hold, both arms) |
+| test_windup_pose_face | 98/98, merged with polish-r4's version. It now covers every frame from the family's guard through the blend and the 0.85 s held charge. Both arms are checked on every swing, including the one-handed swing's empty guard hand. It also covers the heavy family's four wind-ups, the staff's three gestures, and the bow's nock and loose |
 | test_swing_contact | 30/30 (negative-control bar 0.10 to 0.06 m; see the comment) |
 | test_rig | 174/174 |
 | test_figures | 95/95 |
