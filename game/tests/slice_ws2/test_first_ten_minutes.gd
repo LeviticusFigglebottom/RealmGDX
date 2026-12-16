@@ -131,8 +131,8 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 		_gate("TM02", false, "the Flagon's door takes the player in", "scene=%s" % launcher.active_scene_id)
 		return await _end_run(launcher, state)
 	await _physics(20)
-	while not sc.mview.stream.complete():
-		await _physics(5)
+	while not sc.mview.stream.complete() or bool(sc.bubble.people_hold):
+		await _physics(1)
 	var b = sc.bubble
 	var pc: PlayerController = sc.pc
 	var a: RigActor = pc.actor
@@ -185,7 +185,6 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	pc.cam_yaw = atan2(-to.x, -to.z)
 	pc.cam_pitch = atan2(to.y, Vector2(to.x, to.z).length())
 	await _physics(3)
-	await _frames(2)
 	var cam: Camera3D = pc.cam
 	var in_frustum := cam.is_position_in_frustum(cage)
 	var hill_in := cam.is_position_in_frustum(sc.gallows_hill_vista.global_position) if sc.gallows_hill_vista != null else false

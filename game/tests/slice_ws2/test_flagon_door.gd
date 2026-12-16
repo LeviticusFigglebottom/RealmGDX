@@ -215,6 +215,10 @@ func _run() -> void:
 		return
 	await _physics(20)
 	var b: Object = inn.get("bubble")
+	var held_frames := 0
+	while bool(b.get("people_hold")) and held_frames < 6000:
+		await _physics(1)          # the room streams in; the people wait for it (and so does the clock)
+		held_frames += 1
 	var inn_minute := posmod(int(b.get("store").get("tick")), 1440)
 	var inn_op: Dictionary = (b.get("players") as Dictionary)[slot].opening if (b.get("players") as Dictionary).has(slot) else {}
 	_gate("FD04", String(inn.get("local_preset")) == preset and int(launcher.active_session_config.get("seed", 0)) == seed0

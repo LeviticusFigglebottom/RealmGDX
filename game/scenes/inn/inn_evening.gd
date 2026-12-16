@@ -250,6 +250,7 @@ func _ready() -> void:
 	_build_bubble()
 	bubble.settle_legacy = control_oldsettle
 	_sync_interior_clock()
+	bubble.people_hold = is_interior()
 	_build_audio_bridge()
 	_start_collision()
 	_edge_walls()
