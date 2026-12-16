@@ -214,25 +214,43 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
 
 
-## The dialogue `request.hook` path (WS3): accept the open quest `giver_id` (a Chronicle Person id, or a PersonStore
-## id mapped by name) is asking help with, at `settlement_id`. One line for the dialogue lane:
-##     session.quest_board.accept_from_hook(slot, giver_person_id)
+## The dialogue `request.hook` path (WS3): accept the work `giver_id` / `giver_name` is asking help with (see
+## `hook_quest`), at `settlement_id`. One line for the dialogue lane:
+##     session.quest_board.accept_from_hook(slot, giver_person_id, giver_name)
+## Returns accept()'s result plus the notice's {title, clock}.
 func accept_from_hook(slot: int, giver_id: int, giver_name: String = "", settlement_id: int = 0) -> Dictionary:
 	if session == null:
 		return {"ok": false, "error": "no session"}
-	var sid := settlement_id if settlement_id != 0 else int(session.active_settlement_id)
-	var best := ""
+	var n := hook_quest(slot, giver_id, giver_name, settlement_id)
+	if n.is_empty():
+		return {"ok": false, "error": "%s has nothing to ask of you" % (giver_name if giver_name != "" else "nobody here")}
+	var res := accept(slot, String(n.quest_id))
+	res["title"] = String(n.title)
+	res["clock"] = String(n.clock)
+	return res
+
+
+## WS3: the work a giver asks `slot`'s player to take on, as a notice row (see `notices`), {} when none: the first
+## open quest that names them as its giver (Chronicle id or name), else the first notice on the board the player has
+## not taken (local work first, then the nearest clock). A talk shows this and `accept_from_hook` takes the same one.
+## PersonStore ids are not Chronicle ids (the two counters can meet), so a resident is matched by name.
+func hook_quest(slot: int, giver_id: int, giver_name: String = "", settlement_id: int = 0) -> Dictionary:
+	if session == null:
+		return {}
+	var rows := notices(slot, settlement_id)
+	var mine := {}
 	for q: Dictionary in session.quest_director.get_quests_by_state("active"):
 		var gid := int(q.get("giver_id", q.get("giver", 0)))
 		var gname := String(q.get("giver_name", ""))
 		if (giver_id != 0 and gid == giver_id) or (giver_name != "" and gname == giver_name):
-			best = String(q.quest_id)
-			break
-		if best == "" and int(q.get("settlement_id", 0)) == sid:
-			best = String(q.quest_id)
-	if best == "":
-		return {"ok": false, "error": "%s has nothing to ask of you" % (giver_name if giver_name != "" else "nobody here")}
-	return accept(slot, best)
+			mine[String(q.quest_id)] = true
+	for n: Dictionary in rows:
+		if mine.has(String(n.quest_id)) and not bool(n.accepted):
+			return n
+	for n: Dictionary in rows:
+		if not bool(n.accepted):
+			return n
+	return {}
 
 
 ## The player's journal rows for the board's quests (PlayerQuestLog entries).
