@@ -33,6 +33,9 @@ var witness_fn: Callable
 var deed_surfacing: Dictionary = {}
 var attitudes: Dictionary = {}
 var topics: Dictionary = {}
+## The coin the people count in, as the player reads it in a guard's fine ("crowns" at the inn; the valley, whose
+## people keep the player's purse in copper, sets "coppers": ValleyDeeds.ensure).
+var coin_word := "crowns"
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -115,7 +118,7 @@ func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
 	c.listener.address = _address(c, npc)
 	var arrest: Dictionary = sess.get("arrest", {})
 	if not arrest.is_empty():
-		c.listener.bounty = "%d crowns" % int(arrest.fine)
+		c.listener.bounty = "%d %s" % [int(arrest.fine), coin_word]
 	return c
 
 
@@ -770,8 +773,7 @@ func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dict
 # ---------------------------------------------------------------- arrest (crime chain: guard response)
 
 func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) -> Dictionary:
-	var ev: Dictionary = store.events.get(int(goal.cause), {})
-	var fine := 10 + int(float(ev.get("magnitude", 65536)) / 65536.0 * 20.0)
+	var fine := arrest_fine(int(goal.cause))
 	sess.arrest = {"cause": int(goal.cause), "fine": fine}
 	var c := _ctx(player_id, npc, sess)
 	var row: Dictionary = store.info_row(npc, int(goal.cause))
@@ -779,11 +781,17 @@ func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) 
 	var lines: Array = []
 	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat")
 	var menu: Array = []
-	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d crowns)" % fine})
+	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d %s)" % [fine, coin_word]})
 	menu.append({"id": "arrest:jail", "label": "Go quietly"})
 	menu.append({"id": "arrest:resist", "label": "Resist"})
 	sess.turn = 1
 	return _resp(player_id, npc, lines, menu)
+
+
+## The fine the watch asks for crime event `cause` (10 coin, and up to 20 more for a grave deed).
+func arrest_fine(cause: int) -> int:
+	var ev: Dictionary = store.events.get(cause, {})
+	return 10 + int(float(ev.get("magnitude", 65536)) / 65536.0 * 20.0)
 
 
 func _arrest_choice(player_id: int, npc: int, arg: String, c: Dictionary, sess: Dictionary, lines: Array) -> Dictionary:
