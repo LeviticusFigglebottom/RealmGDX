@@ -125,6 +125,28 @@ func advance_days(days: int) -> void:
 	sync()
 
 
+## Follows a clock that moves the Chronicle without sync_all (ws4's LivingClock): its `chronicle_advanced(from, to,
+## days)` brings the people up to the tick, its `day_rolled(start, days)` settles the notice board. Duck-typed: any
+## node with those signals.
+func bind_clock(clock: Object) -> void:
+	if clock == null:
+		return
+	if clock.has_signal(&"chronicle_advanced") and not clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+		clock.connect(&"chronicle_advanced", _on_clock_advanced)
+	if clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_clock_day):
+		clock.connect(&"day_rolled", _on_clock_day)
+
+
+func _on_clock_advanced(_from_tick: int, _to_tick: int, _days: int) -> void:
+	sync()
+
+
+func _on_clock_day(_day_start: int, _days: int) -> void:
+	var s := session
+	if s != null and s.get(&"quest_board") != null:
+		s.quest_board.on_sync({})
+
+
 ## Runs the Chronicle forward `minutes` (to a time of day) and syncs every surface.
 func advance_minutes(minutes: int) -> void:
 	if session == null or minutes <= 0:
