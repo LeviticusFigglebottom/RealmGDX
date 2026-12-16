@@ -123,7 +123,7 @@ All on the Linux headless toolchain (Godot 4.8-beta5), `XDG_DATA_HOME=<worktree>
   standing where left, and a quick save with her stabled loads back stabled; PERF ridden gallop tick 44 us, standing
   3 us (live average over the test's mix of riding and calling 116 us: the call's obstacle fan with wall rays),
   one MeshInstance3D of one surface per frame (1 draw call + its shadow casters), the stable 1 more; ORPHANS 0.
-- `python3 -I -B -m pytest -q tools/ai_props/tests`: **313 passed** (including 23 in `test_mounts.py`).
+- `python3 -I -B -m pytest -q tools/ai_props/tests`: **313 passed** (including 26 in `test_mounts.py`).
   `ai_props.py check`: 104 models, 4 assemblies, 0 errors; `export --check` up to date.
 - `python3 -I -B tools/input_lint/input_lint.py --strict-raw`: 125 actions, 0 schema errors, 0 raw-key matches.
 - `bash tools/ci/data_tools_ci.sh`: see "Core list and CI" below.

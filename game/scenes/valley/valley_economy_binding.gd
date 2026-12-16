@@ -40,6 +40,13 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind"},
 	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint"},
 	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool"},
+	# polish-r4: the five waystones (ValleyPillarHub) on their standing stones (ValleyWaystoneStones, anchor
+	# "waystone:<id>" = the stone; only in the default game, the legacy kiosks keep their own interact).
+	{"kind": "waystone", "id": "grand_guild_post", "anchor": "waystone:grand_guild_post", "prop": "the guild waystone"},
+	{"kind": "waystone", "id": "civic_cathedral_board", "anchor": "waystone:civic_cathedral_board", "prop": "the abbey waystone"},
+	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "the wayfarers' waystone"},
+	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "the assize waystone"},
+	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "the physick waystone"},
 ]
 
 var host: Node = null
@@ -473,6 +480,8 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	var world := w as ValleyWorld
 	if anchor.begins_with("prop:"):
 		return ValleyGroundedProps.use_point_of(host, anchor.substr(5))
+	if anchor.begins_with("waystone:"):
+		return ValleyWaystoneStones.stone_of(host, anchor.substr(9))  # polish-r4
 	match anchor:
 		"smithy":
 			return world.smithy_pos
@@ -528,6 +537,9 @@ func open_rehost(rh: Dictionary) -> bool:
 		"encounter":
 			var r3: Variant = host.call(&"action_open_road_encounter", id)
 			return r3 is Dictionary and bool((r3 as Dictionary).get("ok", false))
+		"waystone":  # polish-r4: the waystone speaks on the interaction card (ValleyPillarHub)
+			var r4: Variant = host.call(&"action_interact_waystone", id, false)
+			return r4 is Dictionary and bool((r4 as Dictionary).get("ok", false))
 	return false
 
 

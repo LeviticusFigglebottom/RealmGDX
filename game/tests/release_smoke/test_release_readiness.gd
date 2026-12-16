@@ -322,7 +322,7 @@ func _run_section_1_packaging_and_natives() -> void:
 func _run_section_2_core_save_and_scene_resources() -> void:
 	print("\n=== SECTION 2: ClientPrefs/InputBinder, SaveGame Format-3 & Scene Resources (RS06..RS09) ===")
 
-	# RS06: ClientPrefsStore (40) + InputBinder(124) for slot=0
+	# RS06: ClientPrefsStore (40) + InputBinder(125) for slot=0
 	var tmp_prefs := _make_temp_dir("core_prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp_prefs)
 	ps.load_slot(0)

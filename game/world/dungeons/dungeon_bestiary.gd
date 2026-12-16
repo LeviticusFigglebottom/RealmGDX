@@ -398,6 +398,10 @@ func _merged_rig_mesh(rig: Dictionary) -> ArrayMesh:
 
 # ------------------------------------------------------------------ combat API (mirrors ValleyCombatEncounters)
 
+## WS8c: a spider lurking on the ceiling is hidden: its row is not valid (so lock-on, soft-lock and melee picking
+## skip it and no lock marker is drawn on it) until it drops; then the row, and the marker, follow its body.
+## Its drop wind-up is still telegraphed: `telegraph_valid` is true while any live body winds up (see
+## telegraph_shown), and a lurking row's `feet` are on the ground under it, where the ring is drawn.
 func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 	var out: Array = []
 	for rec: Dictionary in occupants:
@@ -405,14 +409,18 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 		var pos := _visual_pos(rec)
 		var h := float(_rig_height.get(rec.species, 1.2))
 		var winding := float(rec.hold_t) > 0.0
+		var lurking := bool(rec.alive) and bool(rec.get("lurk", false))
+		var feet := cell_to_world(rec.cell) if lurking else pos
 		out.append({
 			"id": String(rec.id),
 			"encounter_id": String(rec.id),
 			"pos": pos,
-			"feet": pos,
+			"feet": feet,
 			"point": pos + Vector3(0.0, h * 0.6, 0.0),
 			"height": h,
-			"valid": bool(rec.alive),
+			"valid": bool(rec.alive) and not lurking,
+			"lurking": lurking,
+			"telegraph_valid": bool(rec.alive) and winding,
 			"kind": String(rec.species),
 			"name": String(rec.display_name),
 			"hp": ai.hp,
@@ -430,6 +438,12 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"target_slot": ai.target_slot,
 		})
 	return out
+
+
+## WS8c: whether the telegraph ring is drawn for a lock-on row (LivingValley._tick_combat_feedback): a valid row
+## winding up, or one that may not be locked but whose wind-up must still be read (a lurking spider's drop).
+static func telegraph_shown(row: Dictionary) -> bool:
+	return (bool(row.get("valid", false)) or bool(row.get("telegraph_valid", false))) and String(row.get("state", "")) == "windup"
 
 
 func is_player_in_combat(slot: int = 0) -> bool:
@@ -1295,11 +1309,17 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
-const SAVE_SCHEMA := 1
-## Lair matter kept in a save. A fire does not survive the reload: its flame cells are not kept (what it had burned
-## is ash and char already; straw not yet caught stays straw).
+const SAVE_SCHEMA := 2                # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
+const SAVE_SCHEMA_MIN := 1            # a WS8b save (no fire, no awareness) still loads: calm and cold
+## Lair matter kept in a save (cells by material).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
+## WS8c: a fire in progress is kept too: its flame cells, the fuel cells alight, and every cell of the lair boxes
+## that is not at the arena's ambient temperature (whole degrees). Smoke is not kept.
+const FLAME_MATS := ["fire", "ember_motes"]
 const CLEAR_MATS := ["mon_web", "thatch", "fire", "ash", "char", "ember_motes", "smoke"]
+const TEMP_EPS_C := 2                 # a cell within this many whole degrees of ambient counts as ambient
+## MonsterAI states kept as they are; a blow in progress (telegraph, attack) or a matter trick comes back as a stalk.
+const SAVE_AI_STATES := ["idle", "stalk", "flank", "flee", "enrage"]
 
 
 ## The shared (section 255) state: per occupant alive/dead, hp, a coarse position (whole voxels, 1/16 m) and facing,
@@ -1321,7 +1341,7 @@ func capture_state() -> Dictionary:
 			"risen": bool(rec.risen),
 			"bones_broken": bool(rec.bones_broken),
 			"lurk": bool(rec.lurk),
-		})
+		}.merged(_capture_awareness(rec)))
 	var ar := {}
 	var rids := arenas.keys()
 	rids.sort()
@@ -1351,7 +1371,7 @@ func capture_state() -> Dictionary:
 		for nm: String in SAVE_MATS:
 			(cells[nm] as Array).sort()
 		ar[String(rid)] = {"boxes": boxes, "fixed": int(a.get("fixed", 0)), "cells": cells,
-			"lit_by_slot": int(a.get("lit_by_slot", -1))}
+			"lit_by_slot": int(a.get("lit_by_slot", -1))}.merged(_capture_fire(a))
 	return {
 		"schema_version": SAVE_SCHEMA,
 		"dungeon_seed": dungeon_seed,
@@ -1377,8 +1397,9 @@ func capture_slot(slot: int) -> Dictionary:
 
 ## Checks a capture_state() dictionary against this faction; "" when it can be restored.
 func validate_state(d: Dictionary) -> String:
-	if int(d.get("schema_version", 0)) != SAVE_SCHEMA:
-		return "barrow state schema %s is not %d" % [str(d.get("schema_version", "?")), SAVE_SCHEMA]
+	var ver := int(d.get("schema_version", 0))
+	if ver < SAVE_SCHEMA_MIN or ver > SAVE_SCHEMA:
+		return "barrow state schema %s is not %d..%d" % [str(d.get("schema_version", "?")), SAVE_SCHEMA_MIN, SAVE_SCHEMA]
 	if String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
@@ -1418,6 +1439,7 @@ func restore_state(d: Dictionary) -> String:
 		var rise_ms := int(o.get("rise_ms", -1))
 		rec.rise_at = sim_time + float(rise_ms) / 1000.0 if rise_ms >= 0 and not bool(rec.alive) else -1.0
 		rec.awake = false
+		rec.hurt_by_slot = -1
 		rec.hold_t = 0.0
 		rec.attack_t = -1.0
 		rec.hurt_t = -1.0
@@ -1431,6 +1453,7 @@ func restore_state(d: Dictionary) -> String:
 			rec.corpse_t = -1.0
 		if ai.hp < ai.max_hp:
 			ai.state = &"idle"
+		_restore_awareness(rec, o)
 	var ar: Dictionary = d.get("arenas", {})
 	for rid: Variant in ar.keys():
 		var a: Dictionary = arenas.get(String(rid), {})
@@ -1481,6 +1504,177 @@ func _restore_arena(a: Dictionary, sa: Dictionary) -> void:
 			var c := Vector3i(idx % ARENA_SIZE.x, (idx / ARENA_SIZE.x) % ARENA_SIZE.y, idx / (ARENA_SIZE.x * ARENA_SIZE.y))
 			reactor.sim.set_cell(c, m, true)
 	reactor.sim.set_op_blame(0)
+	_restore_fire(a, sa)
+
+
+# ------------------------------------------------------------------ WS8c: fire, heat and awareness in the save
+
+static func _cell_idx(c: Vector3i) -> int:
+	return c.x + ARENA_SIZE.x * (c.y + ARENA_SIZE.y * c.z)
+
+
+static func _idx_cell(idx: int) -> Vector3i:
+	return Vector3i(idx % ARENA_SIZE.x, (idx / ARENA_SIZE.x) % ARENA_SIZE.y, idx / (ARENA_SIZE.x * ARENA_SIZE.y))
+
+
+## An arena's fire and heat, coarse and in whole numbers: the flame cells by material, the fuel cells alight
+## ("burning"), [cell, degrees] pairs (flattened, by cell) for every lair cell off the ambient temperature, and the
+## point a spell set it alight at. A calm arena gives empty lists.
+func _capture_fire(a: Dictionary) -> Dictionary:
+	var reactor: SimReactor = a.reactor
+	var amb := roundi(reactor.sim.get_ambient())
+	var flame_ids := {}
+	var flame := {}
+	for nm: String in FLAME_MATS:
+		flame[nm] = []
+		var m := reactor.mid(nm)
+		if m > 0:
+			flame_ids[m] = nm
+	var fuel_ids := {}
+	for nm2: Variant in reactor.mat_ids.keys():
+		if float((reactor.mat_defs.get(nm2, {}) as Dictionary).get("fuel", 0.0)) > 0.0:
+			fuel_ids[int(reactor.mat_ids[nm2])] = true
+	var pending: Variant = a.get("burn_pending", null)
+	var burning: Array = []
+	var temp_at := {}
+	for c: Vector3i in _box_cells(a):
+		var m := reactor.sim.get_cell(c)
+		var idx := _cell_idx(c)
+		if flame_ids.has(m):
+			(flame[flame_ids[m]] as Array).append(idx)
+		elif pending == null and fuel_ids.has(m) and bool(reactor.sim.probe(c).get("burning", false)):
+			burning.append(idx)
+		var t := roundi(reactor.sim.get_temperature(c))
+		if absi(t - amb) >= TEMP_EPS_C:
+			temp_at[idx] = t
+	if pending is Array:
+		burning = (pending as Array).duplicate()     # restored, not yet stepped: alight again on its first step
+	for nm: String in FLAME_MATS:
+		(flame[nm] as Array).sort()
+	burning.sort()
+	var keys := temp_at.keys()
+	keys.sort()
+	var temps: Array = []
+	for k: Variant in keys:
+		temps.append(int(k))
+		temps.append(int(temp_at[k]))
+	var focus: Array = []
+	if a.get("focus_pt") is Vector3:
+		var f: Vector3 = a.focus_pt
+		focus = [roundi(f.x), roundi(f.y), roundi(f.z)]
+	return {"flame": flame, "burning": burning, "temps": temps, "focus": focus}
+
+
+## Puts a saved fire back: flame cells, temperatures (every other lair cell back to ambient), and the fuel cells that
+## were alight. MatterSim sets its burning flag itself, so those cells keep their saved heat (above their ignition
+## point) and catch again on the arena's first step; until then the save reports them as they were saved.
+func _restore_fire(a: Dictionary, sa: Dictionary) -> void:
+	var reactor: SimReactor = a.reactor
+	a.erase("burn_pending")
+	a.erase("focus_pt")
+	a.erase("burn_focus")
+	var flame: Dictionary = sa.get("flame", {}) if sa.get("flame", {}) is Dictionary else {}
+	var lit: Array[Vector3i] = []
+	for nm: String in FLAME_MATS:
+		var m := reactor.mid(nm)
+		if m <= 0:
+			continue
+		for idx_v: Variant in flame.get(nm, []):
+			var c := _idx_cell(int(idx_v))
+			reactor.sim.set_cell(c, m, false)
+			lit.append(c)
+	var saved := {}
+	var temps: Array = sa.get("temps", []) if sa.get("temps", []) is Array else []
+	for i in range(0, temps.size() - 1, 2):
+		saved[int(temps[i])] = int(temps[i + 1])
+	var amb := reactor.sim.get_ambient()
+	for c: Vector3i in _box_cells(a):
+		if not saved.has(_cell_idx(c)) and absi(roundi(reactor.sim.get_temperature(c)) - roundi(amb)) >= TEMP_EPS_C:
+			reactor.sim.set_temperature(c, amb)
+	for k: Variant in saved.keys():
+		reactor.sim.set_temperature(_idx_cell(int(k)), float(saved[k]))
+	var burning: Array = []
+	for idx_v: Variant in sa.get("burning", []):
+		burning.append(int(idx_v))
+		lit.append(_idx_cell(int(idx_v)))
+	burning.sort()
+	if not burning.is_empty():
+		a["burn_pending"] = burning
+	var focus: Variant = sa.get("focus", [])
+	if focus is Array and (focus as Array).size() == 3:
+		a["focus_pt"] = Vector3(float(focus[0]), float(focus[1]), float(focus[2]))
+	if not lit.is_empty():
+		a["hot_t"] = HOT_HOLD_S
+		if not a.has("focus_pt"):
+			var sum := Vector3.ZERO
+			for c: Vector3i in lit:
+				sum += Vector3(c)
+			a["burn_focus"] = sum / float(lit.size())   # a fire no spell lit (a goblin's torch) burns on too
+
+
+## An occupant's awareness, coarse: awake, its quarry's slot, who last hurt it, its MonsterAI state, its grudges
+## ([slot, aggro x 1000] flattened) and where it last saw each player it was watching ([slot, x, y, z] cells).
+## A calm (or dead) body gives awake false, slots -1, "idle" and empty lists.
+func _capture_awareness(rec: Dictionary) -> Dictionary:
+	var ai: MonsterAI = rec.ai
+	var alive := bool(rec.alive)
+	var aware := alive and bool(rec.awake)
+	var st := String(ai.state)
+	if not SAVE_AI_STATES.has(st):
+		st = "stalk"
+	var aggro: Array = []
+	var seen: Array = []
+	if alive:
+		var ks := ai.aggro_by_slot.keys()
+		ks.sort()
+		for k: Variant in ks:
+			var milli := roundi(float(ai.aggro_by_slot[k]) * 1000.0)
+			if milli > 0:
+				aggro.append(int(k))
+				aggro.append(milli)
+	if aware:
+		var ks2 := ai.actors_by_slot.keys()
+		ks2.sort()
+		for k2: Variant in ks2:
+			var act: Dictionary = ai.actors_by_slot[k2]
+			if bool(act.get("active", false)):
+				var p: Vector3 = act.get("pos", Vector3.ZERO)
+				seen.append_array([int(k2), roundi(p.x), roundi(p.y), roundi(p.z)])
+	return {
+		"awake": aware,
+		"target_slot": ai.target_slot if aware else -1,
+		"hurt_by_slot": int(rec.hurt_by_slot) if alive else -1,
+		"ai_state": st if aware else "idle",
+		"aggro_milli": aggro,
+		"seen": seen,
+	}
+
+
+func _restore_awareness(rec: Dictionary, o: Dictionary) -> void:
+	if not o.has("awake") or not bool(rec.alive):
+		return                                   # a WS8b save, or a dead body: it comes back unaware
+	var ai: MonsterAI = rec.ai
+	rec.hurt_by_slot = int(o.get("hurt_by_slot", -1))
+	ai.actors_by_slot.clear()
+	ai.aggro_by_slot.clear()
+	var seen: Array = o.get("seen", []) if o.get("seen", []) is Array else []
+	for i in range(0, seen.size() - 3, 4):
+		ai.set_actor_slot(int(seen[i]), Vector3(float(seen[i + 1]), float(seen[i + 2]), float(seen[i + 3])), 100.0, false, true)
+	var ag: Array = o.get("aggro_milli", []) if o.get("aggro_milli", []) is Array else []
+	for j in range(0, ag.size() - 1, 2):
+		var slot := int(ag[j])
+		if slot < 0:
+			continue
+		if not ai.actors_by_slot.has(slot):
+			ai.set_actor_slot(slot, ai.cell_pos, 100.0, false, false)
+		ai.aggro_by_slot[slot] = float(ag[j + 1]) / 1000.0
+	rec.awake = bool(o.get("awake", false))
+	if bool(rec.awake):
+		ai.target_slot = int(o.get("target_slot", -1))
+		var st := String(o.get("ai_state", "stalk"))
+		ai.state = StringName(st) if SAVE_AI_STATES.has(st) else &"stalk"
+	else:
+		ai.target_slot = -1
 
 
 func restore_slot(slot: int, d: Dictionary) -> void:
@@ -1536,8 +1730,11 @@ func _step_arenas(dt: float, rows: Array) -> void:
 			focus[int(row.get("slot", 0))] = world_to_cell(actor.global_position) - Vector3(a.origin as Vector3i)
 		if a.get("focus_pt") is Vector3:
 			focus[1000] = a.focus_pt              # WS8b: where a spell set it alight burns on, cast from afar or not
+		elif a.get("burn_focus") is Vector3:
+			focus[1001] = a.burn_focus            # WS8c: a fire restored from a save burns on where it was
 		reactor.set_focus_slots(focus, 40.0)
 		reactor.sim.step(dt)
+		a.erase("burn_pending")                  # WS8c: the restored fuel has caught again (its own burning flag)
 		_burn_in_arena(String(rid), a, dt)
 
 

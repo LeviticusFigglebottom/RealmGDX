@@ -101,6 +101,10 @@ $godotSuites = @(
     @{ Name = "test_ws8b_ranged_spells"; Script = "res://world/dungeons/tests/test_ws8b_ranged_spells.gd" },
     @{ Name = "test_ws8b_barrow_save"; Script = "res://world/dungeons/tests/test_ws8b_barrow_save.gd" },
     @{ Name = "test_ws8b_species_hooks"; Script = "res://world/dungeons/tests/test_ws8b_species_hooks.gd" },
+    # WS8c: no lock-on or marker on a lurking spider (the marker on its body once it drops); the lair's fire and the
+    # occupants' awareness in the save (Continue mid-fire byte-exact); a load without the barrow resets it.
+    @{ Name = "test_ws8c_lurk_lock"; Script = "res://world/dungeons/tests/test_ws8c_lurk_lock.gd" },
+    @{ Name = "test_ws8c_barrow_fire_save"; Script = "res://world/dungeons/tests/test_ws8c_barrow_fire_save.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
     @{ Name = "test_m4_proof"; Script = "res://scenes/valley/tests/test_m4_proof.gd" },
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
@@ -140,13 +144,30 @@ $godotSuites = @(
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
+    # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
+    # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
+    # line with its source, the hamlet's own people; E with nothing in reach does nothing; the S09 measures.
+    @{ Name = "test_ws3_talk"; Script = "res://tests/slice_ws3/test_ws3_talk.gd" },
+    @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
+    @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
+    @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
     @{ Name = "test_ws9_census_dungeon"; Script = "res://tests/ws9/test_ws9_census_dungeon.gd" },
     @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
     @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
-    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" }
+    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" },
+    # polish-r4: the five waystones on grounded standing stones in the default game (one draw call each), each
+    # answering interact from its stone (notice, card, codex); the old kiosk spots answer nothing.
+    @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" },
+    # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
+    # mechanic still opens from 1.5 m beyond its use point).
+    @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
+    # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save
+    # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
+    # and the inn's deeds reaching Belorgard's people.
+    @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" }
 )
 
 if ($Profile -eq "full") {
