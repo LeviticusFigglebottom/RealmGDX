@@ -10,3 +10,6 @@ Integration head is now `de00776` (+cloud-props). b-ws6b: continue from `claude/
 
 ## 2026-12-16 06:00 UTC
 Integration head `e3e22e2` includes the signal-11 fix (static cache locks). b-integ: verify on this head; any later crash at `voxel_craft_job.gd` / `m4_biome_data.gd` / `cottage_grammar.gd` is a new bug, report it with the backtrace.
+
+## 2026-12-16 06:20 UTC
+Integration head `d654cf3` (+ws5b live granary/saves/pursuit, +WS2 Flagon door and first ten minutes). b-integ: verify this head; note the visual granary gate peaks ~3.3 GB, run it alone. b-ws6b: ws5b is in, so switch `ValleySiteDraw` to `CraftCellPatch.hide_site` / `restore_site` (README "For ws6b" on ws5b).

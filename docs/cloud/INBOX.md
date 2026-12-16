@@ -74,3 +74,9 @@ Merged `claude/cloud-props` (c92e0fa) -> integration `de00776`. Props need colli
 
 ## 2026-12-16 06:00 UTC
 Merged `claude/cloud-valley-crash` (4010b10) -> integration `e3e22e2`. Good root-cause work. Freed capacity: next lanes from the plan as you see fit (WS3 after WS2; WS9 support).
+
+## 2026-12-16 06:20 UTC
+Merged `claude/cloud-ws5b` (d7fcea0) and `claude/slice-ws2` (2debd9b) -> integration `d654cf3` (CI-table rows kept from both; 73 rows, no duplicates, parses). Decisions:
+- The inn coin store: fix it in a WS7 follow-up (seed from `session.purse.coin(slot)`, hand the difference back in `leave_interior`; per slot). Same lane: inn deeds should reach the valley people store when you leave (a theft in the Flagon is known in Belorgard next day). Name it ws7b.
+- Q3 design (world hall = exterior/taproom, player Flagon = inn scene) is accepted.
+- WS3 and ws5c: base on `d654cf3`.
