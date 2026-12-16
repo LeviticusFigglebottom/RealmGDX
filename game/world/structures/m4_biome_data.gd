@@ -53,10 +53,16 @@ const BIOME_SIGNATURES := {
 }
 
 static var _cache := {}
+## Guards _cache: profile() runs on WorkerThreadPool tasks (VoxelCraftJob grows the valley's buildings in parallel,
+## and the main thread may ask at the same time). Two threads filling the Dictionary at once freed a profile another
+## thread was cloning: the intermittent signal 11 during valley load (docs/slice/valley-crash/README.md).
+static var _cache_lock := Mutex.new()
 
 
 static func clear_cache() -> void:
+	_cache_lock.lock()
 	_cache.clear()
+	_cache_lock.unlock()
 
 
 static func _default_data_dir() -> String:
@@ -219,8 +225,16 @@ static func bind_palette_to_volume(world: VoxelVolume, prof: Dictionary) -> Dict
 
 
 ## Loads and caches a biome + culture architectural profile and its tailored VoxelPalette.
-## Always returns an isolated copy so mutations cannot leak across calls.
+## Always returns an isolated copy so mutations cannot leak across calls. Thread-safe (one profile is built at a
+## time; the copy handed back is the caller's own).
 static func profile(biome_id: StringName, culture_override: Variant = &"", data_dir := "") -> Dictionary:
+	_cache_lock.lock()
+	var out := _profile_locked(biome_id, culture_override, data_dir)
+	_cache_lock.unlock()
+	return out
+
+
+static func _profile_locked(biome_id: StringName, culture_override: Variant, data_dir: String) -> Dictionary:
 	var bid := biome_id if biome_id in M4_BIOMES else &"temperate_meadow"
 	var cid := resolve_culture_id(culture_override, bid)
 	var ddir := data_dir if data_dir != "" else _default_data_dir()

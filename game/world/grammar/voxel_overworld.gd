@@ -44,6 +44,9 @@ var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass ga
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
 var _tuft_inv := Color(1, 1, 1, 1)
 var census := {}                    # Vector2i (50 m cell) -> {kind: count}; see bare_cells()
+## How the town's craft chunk was merged (CraftCellPatch.index): CraftCellPatch re-merges that chunk when one of its
+## buildings changes (the burnt granary, a building handed to MatterSim).
+var dress := {}
 
 
 func material() -> ShaderMaterial:
@@ -346,7 +349,7 @@ func _build_flora() -> void:
 				p_tree = 0.42 if copse > 0.74 else (0.10 if (road > 5.0 and road < 9.0 and copse > 0.5) else 0.004)
 			var roll := _h2(gi, gj, s + 3)
 			var mat := field.mat_at(x, z)
-			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB:
+			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB or mat == F.Mat.WET:
 				continue
 			var vname := ""
 			var is_tree := false
@@ -1015,6 +1018,7 @@ func _build_dressing() -> void:
 			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
+	dress = CraftCellPatch.index(root, sites, xf_of, by_cell, prefab_of, [TOWN_KEY])
 	# Collision for every craft chunk (also in headless runs: the bridge deck, the jetty, walls to walk round).
 	var col_tris := 0
 	for key0: int in cols:
@@ -1022,6 +1026,8 @@ func _build_dressing() -> void:
 		if faces0.is_empty():
 			continue
 		col_tris += faces0.size() / 3
+		if CraftCellPatch.add_site_bodies(dress, key0):
+			continue                  # the town: one body per building, so one can change alone (CraftCellPatch)
 		var body := StaticBody3D.new()
 		body.name = "CraftCollision_%02d" % key0
 		body.collision_layer = 1
@@ -1203,14 +1209,17 @@ func _build_smoke(root: Node3D) -> void:
 
 # ------------------------------------------------------------------ water
 
-const FALLS_TOP_Z := -176.0
-const FALLS_FOOT_Z := -162.5
+const FALLS_TOP_Z := ValleyLandscapeBuilder.FALLS_LIP_Z
+const FALLS_FOOT_Z := ValleyLandscapeBuilder.FALLS_POOL_Z
 const UPPER_WATER_Y := 10.95
+const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge (m)
 
 
 ## River, millpond and the northern falls as one stepped mesh on the 0.5 m lattice (1 draw call, no shadows).
-## Still water is flat at the water level; the falls are a quarter-metre sheet over the terraced cliff, so the water
-## really steps down it, and voxel_water.gdshader drops white streaks down every riser.
+## Still water is flat at the water level. The falls are three sheer faces: off the lip onto a ledge, onto a second
+## ledge, into the plunge pool; two rock ribs split them into chutes. A face carries its foot and top heights in UV
+## (UV.x foot, UV.y top) so voxel_water.gdshader whitens it only where it lands; a ledge top carries how far along
+## the ledge it lies in COLOR.b (0 where the water lands, 1 at the next lip).
 func _build_water() -> void:
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
@@ -1234,6 +1243,50 @@ func _build_water() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
+	_build_falls_spray()
+
+
+## Spray at the plunge pool: white voxels thrown up where the falls land, one particle system (one draw call),
+## drawn only within 140 m.
+func _build_falls_spray() -> void:
+	var cx := ValleyLandscapeBuilder.WATERFALL_CENTER.x
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(7.5, 0.2, 1.0)
+	pm.direction = Vector3(0.0, 1.0, 0.45)
+	pm.spread = 28.0
+	pm.initial_velocity_min = 1.6
+	pm.initial_velocity_max = 3.8
+	pm.gravity = Vector3(0.0, -5.5, 0.0)
+	pm.damping_min = 0.4
+	pm.damping_max = 1.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.4
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.95, 0.97, 0.97, 0.95))
+	ramp.set_color(1, Color(0.9, 0.94, 0.95, 0.0))
+	var rt := GradientTexture1D.new()
+	rt.gradient = ramp
+	pm.color_ramp = rt
+	var box := BoxMesh.new()
+	box.size = Vector3(0.125, 0.125, 0.125)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.vertex_color_use_as_albedo = true
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	box.material = sm
+	var gp := GPUParticles3D.new()
+	gp.name = "FallsSpray"
+	gp.amount = 220
+	gp.lifetime = 1.1
+	gp.preprocess = 1.0
+	gp.process_material = pm
+	gp.draw_pass_1 = box
+	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gp.visibility_aabb = AABB(Vector3(-10.0, -1.0, -3.0), Vector3(20.0, 6.0, 8.0))
+	gp.visibility_range_end = 140.0
+	gp.position = Vector3(cx, field.water_level + 0.15, FALLS_FOOT_Z + 0.9)
+	add_child(gp)
 
 
 ## Water surface height (m) at a world point, or -1000 where the water mesh has no cell.
@@ -1257,8 +1310,10 @@ func _water_top(li: int, lj: int) -> float:
 		var re := field.river_edge_at(x, z)
 		if z < FALLS_TOP_Z:
 			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
-		if re < 0.6:
-			return maxf(float(hi) * 0.25 + 0.25, field.water_level)
+		var tier := ValleyLandscapeBuilder.falls_bed(z, x) + LEDGE_WATER
+		if re < 0.6 and float(hi) * 0.25 < tier - 0.05:
+			return tier
+		return -1000.0
 	return field.water_level if ground_lo < field.water_level - 0.1 else -1000.0
 
 
@@ -1298,13 +1353,13 @@ func _water_task(t: int, out: Array) -> void:
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
-	var quad := func(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nr: Vector3, col: Color) -> void:
+	var quad := func(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nr: Vector3, col: Color, tuv: Vector2) -> void:
 		var b := v.size()
 		v.append(p0); v.append(p1); v.append(p2); v.append(p3)
 		for _k in 4:
 			n.append(nr)
 			c.append(col)
-			uv.append(Vector2.ZERO)
+			uv.append(tuv)
 		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
 	var wl := field.water_level
 	for j in L:
@@ -1319,15 +1374,19 @@ func _water_task(t: int, out: Array) -> void:
 			var zc := z0 + 0.25
 			var falls := w > wl + 0.01 and w < UPPER_WATER_Y - 0.01 or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
 			var churn := 0.0
+			var along := 0.0
 			if falls:
 				churn = 1.0
-			elif zc < -148.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
-				churn = (1.0 - smoothstep(-162.0, -148.0, zc)) * 0.88
+				var back := FALLS_TOP_Z if zc < ValleyLandscapeBuilder.FALLS_LEDGE2_Z else ValleyLandscapeBuilder.FALLS_LEDGE2_Z
+				var front := ValleyLandscapeBuilder.FALLS_LEDGE2_Z if zc < ValleyLandscapeBuilder.FALLS_LEDGE2_Z else FALLS_FOOT_Z
+				along = clampf((zc - back) / (front - back), 0.0, 1.0)
+			elif zc < FALLS_FOOT_Z + 14.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+				churn = (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, zc)) * 0.88
 			elif zc < FALLS_TOP_Z:
 				churn = 0.25
 			var bed := float(field.cell_h((ti * L + i) * 2, (tj * L + j) * 2)) * 0.25
 			var depth := clampf((w - bed) / 1.6, 0.0, 1.0)
-			var col := Color(snappedf(depth, 0.25), snappedf(churn, 0.125), 0.0, 1.0)
+			var col := Color(snappedf(depth, 0.25), snappedf(churn, 0.125), along, 1.0)
 			# Run of equal cells along x (flat water only; cascade cells stay single so each can drop).
 			var run := 1
 			if not falls:
@@ -1340,23 +1399,23 @@ func _water_task(t: int, out: Array) -> void:
 						break
 					run += 1
 			var x1 := x0 + 0.5 * float(run)
-			quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3.UP, col)
+			quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3.UP, col, Vector2.ZERO)
 			if falls or w > wl + 0.01:
 				# Risers down to lower neighbours (to their water top, or to the water level when they are dry).
-				var fc := Color(col.r, 1.0, 0.0, 1.0)
+				var fc := Color(col.r, 1.0, along, 1.0)
 				for d: Array in [[0, 1, Vector3(0, 0, 1)], [0, -1, Vector3(0, 0, -1)], [1, 0, Vector3(1, 0, 0)], [-1, 0, Vector3(-1, 0, 0)]]:
 					var nw: float = tops[(j + 1 + int(d[1])) * (L + 2) + i + 1 + int(d[0])]
 					if nw < -999.0 or nw >= w - 0.001:
 						continue
 					var nr: Vector3 = d[2]
 					if int(d[1]) == 1:
-						quad.call(Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3(x0, nw, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), nr, fc)
+						quad.call(Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3(x0, nw, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), nr, fc, Vector2(nw, w))
 					elif int(d[1]) == -1:
-						quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, nw, z0), Vector3(x0, nw, z0), nr, fc)
+						quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, nw, z0), Vector3(x0, nw, z0), nr, fc, Vector2(nw, w))
 					elif int(d[0]) == 1:
-						quad.call(Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), Vector3(x1, nw, z0), nr, fc)
+						quad.call(Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), Vector3(x1, nw, z0), nr, fc, Vector2(nw, w))
 					else:
-						quad.call(Vector3(x0, w, z0 + 0.5), Vector3(x0, w, z0), Vector3(x0, nw, z0), Vector3(x0, nw, z0 + 0.5), nr, fc)
+						quad.call(Vector3(x0, w, z0 + 0.5), Vector3(x0, w, z0), Vector3(x0, nw, z0), Vector3(x0, nw, z0 + 0.5), nr, fc, Vector2(nw, w))
 			i += run
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)

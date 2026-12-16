@@ -30,7 +30,8 @@ const TOWN_R := 62.0
 # Material ids (cell byte = id * 4 + shade).
 ## COBBLE / COBBLE_Z are setts with the long side along x / z; their shade is a state (0 plain, 1 wheel line,
 ## 2 mossy, 3 sooty) that voxel_terrain.gdshader draws. FLAG and KERB use state 2 for moss.
-enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SAND, SILT, ROCK, SCREE, SOIL, STUBBLE, MUD, YARD, MOSS, COBBLE_Z, KERB }
+## WET is the dark spray-soaked rock beside the falls.
+enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SAND, SILT, ROCK, SCREE, SOIL, STUBBLE, MUD, YARD, MOSS, COBBLE_Z, KERB, WET }
 
 var landscape: ValleyLandscapeBuilder
 var seed_val := 1
@@ -47,6 +48,9 @@ var d_dir := PackedByteArray()          # 1 when the nearest road runs more alon
 
 var tiles_h: Array = []                 # TILES*TILES PackedInt32Array (TILE*TILE)
 var tiles_m: Array = []                 # TILES*TILES PackedByteArray
+## TILES*TILES PackedByteArray: 1 where the cell is road bed (or its 1.5 m shoulder) that the mesher draws as a
+## smooth grade instead of 0.25 m stairs. Heights and collision are unchanged.
+var tiles_r: Array = []
 var min_h := 0.0
 var max_h := 0.0
 var build_ms := 0
@@ -81,8 +85,10 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 		build_steps["design_ms"] = Time.get_ticks_msec() - t1
 		tiles_h.clear()
 		tiles_m.clear()
+		tiles_r.clear()
 		tiles_h.resize(TILES * TILES)
 		tiles_m.resize(TILES * TILES)
+		tiles_r.resize(TILES * TILES)
 		t1 = Time.get_ticks_msec()
 		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
 		WorkerThreadPool.wait_for_group_task_completion(grp)
@@ -110,7 +116,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "voxel_field_"
-const CACHE_MAGIC := 0x56464C32         # "VFL2"
+const CACHE_MAGIC := 0x56464C33         # "VFL3"
 const CACHE_KEEP := 4                   # files kept (other worktrees and seeds share the folder)
 const CACHE_INPUTS: Array[String] = [
 	"res://world/grammar/voxel_terrain_field.gd", "res://scenes/valley/valley_landscape_builder.gd",
@@ -156,13 +162,16 @@ func _cache_read(path: String) -> bool:
 		return false
 	var th: Array = []
 	var tm: Array = []
+	var tr: Array = []
 	for t in TILES * TILES:
 		var h := f.get_buffer(TILE * TILE * 4).to_int32_array()
 		var m := f.get_buffer(TILE * TILE)
-		if h.size() != TILE * TILE or m.size() != TILE * TILE:
+		var rf := f.get_buffer(TILE * TILE)
+		if h.size() != TILE * TILE or m.size() != TILE * TILE or rf.size() != TILE * TILE:
 			return false
 		th.append(h)
 		tm.append(m)
+		tr.append(rf)
 	if f.get_32() != CACHE_MAGIC:
 		return false
 	d_h = fl[0]
@@ -175,6 +184,7 @@ func _cache_read(path: String) -> bool:
 	d_dir = dir
 	tiles_h = th
 	tiles_m = tm
+	tiles_r = tr
 	return true
 
 
@@ -193,6 +203,7 @@ func _cache_write(path: String) -> void:
 	for t in TILES * TILES:
 		f.store_buffer((tiles_h[t] as PackedInt32Array).to_byte_array())
 		f.store_buffer(tiles_m[t] as PackedByteArray)
+		f.store_buffer(tiles_r[t] as PackedByteArray)
 	f.store_32(CACHE_MAGIC)
 	f.close()
 	var dir := DirAccess.open(CACHE_DIR)
@@ -266,6 +277,13 @@ func cell_m(ci: int, cj: int) -> int:
 ## Top of the ground voxel at a world position (m).
 func height_at(x: float, z: float) -> float:
 	return float(cell_h(int(floor((x + HALF) * INV_CELL)), int(floor((z + HALF) * INV_CELL)))) * CELL
+
+
+## 1 when the cell is drawn as part of a road's smooth grade.
+func cell_r(ci: int, cj: int) -> int:
+	ci = clampi(ci, 0, N - 1)
+	cj = clampi(cj, 0, N - 1)
+	return (tiles_r[(cj >> 8) * TILES + (ci >> 8)] as PackedByteArray)[(cj & 255) * TILE + (ci & 255)]
 
 
 func mat_at(x: float, z: float) -> int:
@@ -586,6 +604,11 @@ func _design_row_task(j: int, rows: Array) -> void:
 
 # ------------------------------------------------------------------ tiles
 
+## The waterfall's rock bowl: the ledges, ribs and the wet cliff either side.
+static func _in_falls(x: float, z: float) -> bool:
+	return absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 24.0 and z > -181.0 and z < -160.0
+
+
 static func _h2(ix: int, iz: int, s: int) -> float:
 	var n: int = ix * 374761393 + iz * 668265263 + s * 1442695041
 	n = (n ^ (n >> 13)) * 1274126177
@@ -606,6 +629,8 @@ func _tile_task(t: int) -> void:
 	hq.resize(w * w)
 	var mm := PackedByteArray()
 	mm.resize(TILE * TILE)
+	var rr := PackedByteArray()
+	rr.resize(TILE * TILE)
 	var s := seed_val
 	var my_pads: Array = _tile_pads[t] if not _tile_pads.is_empty() else []
 	for lj in w:
@@ -641,7 +666,10 @@ func _tile_task(t: int) -> void:
 					unit = 4
 				elif slope > 0.11:
 					unit = 2
+				if river < 1.0 and _in_falls(x, z):
+					unit = 1                                  # the falls' ledges and ribs keep their exact heights
 			var pad_mat := -1
+			var padded := false
 			for pd: Array in my_pads:
 				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
 				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - float(pd[0])
@@ -661,6 +689,7 @@ func _tile_task(t: int) -> void:
 				# bed left a 0.25 m hump across the setts at the crossroads).
 				var square_pad := float(pd[5]) == SQUARE_R.x and float(pd[6]) == SQUARE_R.y
 				if dd < pr + ap and (not on_road or square_pad):
+					padded = true
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
 						unit = 1
@@ -676,6 +705,9 @@ func _tile_task(t: int) -> void:
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
 				mm[(lj - MARGIN) * TILE + (li - MARGIN)] = mb
+				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade.
+				if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
+					rr[(lj - MARGIN) * TILE + (li - MARGIN)] = 1
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
@@ -713,6 +745,7 @@ func _tile_task(t: int) -> void:
 			out[drow + i] = hq[srow + i]
 	tiles_h[t] = out
 	tiles_m[t] = mm
+	tiles_r[t] = rr
 
 
 func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
@@ -726,7 +759,11 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 	var mat := Mat.MEADOW
 	var vr := sqrt(x * x + z * z)
 	var wet := river > 0.5 and h < water_level + 0.1
-	if river <= 0.5 and h < water_level + 0.05:
+	if _in_falls(x, z) and h > water_level - 0.3 and river < 11.0 and z < ValleyLandscapeBuilder.FALLS_POOL_Z + 4.0:
+		# Spray-soaked rock round the falls: dark, with moss in broad patches away from the water.
+		mat = Mat.WET
+		shade = 3 if river < 0.5 else (2 if blob > 0.55 else (1 if drift > 0.5 else 0))
+	elif river <= 0.5 and h < water_level + 0.05:
 		# The bed: silt in the deep channel, gravel on the shelves, in broad fields (it shows through the water).
 		mat = Mat.SILT if h < water_level - 1.1 else Mat.GRAVEL
 		shade = 1 + (shade >> 1)

@@ -36,7 +36,11 @@ func start(sites: Array) -> void:
 	for st: Dictionary in sites:
 		uniq[key_of(st)] = st
 	keys = uniq.keys()
-	_specs = uniq.values()
+	# Copy on dispatch: the tasks read their own copy of each site, never the site plan's Dictionaries, which the
+	# main thread keeps using (and may write) while the prefabs grow.
+	_specs = []
+	for st: Dictionary in uniq.values():
+		_specs.append(st.duplicate(true))
 	built.resize(keys.size())
 	_grp = WorkerThreadPool.add_group_task(_grow, keys.size(), -1, true, "voxel craft")
 
@@ -45,7 +49,7 @@ func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
 	var pf: Dictionary
-	if String(st["kind"]) == "structure":
+	if String(st["kind"]) == "structure" and String(st["type"]) not in Craft.PEN_STRUCTURES:
 		var kind := String(st["type"])
 		var sd := int(st["seed"])
 		var path := _cache_path(kind, sd)
@@ -70,6 +74,16 @@ func wait() -> void:
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 		_prune()
+
+
+## Last resort for a job dropped before wait(): its owner must wait (ValleyLandscapeBuilder does, in its own
+## PREDELETE). Here the tasks not yet started find no instance and do nothing, but those already inside _grow are
+## running on this object: wait for them before its memory goes, and reclaim the pool's group.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _grp >= 0:
+		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
+		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		_grp = -1
 
 
 # ------------------------------------------------------------------ cache
