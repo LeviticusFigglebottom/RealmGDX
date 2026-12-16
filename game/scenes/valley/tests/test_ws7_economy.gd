@@ -254,6 +254,20 @@ func _gate_skill_and_loot(sc: LivingValley, econ: ValleyEconomyBinding, sess: Va
 	var it: ItemModel = led.get_item(slot, int(aw.get("weapon_item_id", 0)))
 	_ok("LOOT", "the looted weapon carries its maker and origin", it != null and it.display_name != "" and String(it.get("maker_name")) != "",
 		it.display_name if it != null else "missing")
+	# WS8 barrow kills roll LootRoller hoards per slot; the binding puts them in the slot's ledger.
+	var roll := LootRoller.roll_hoard(led.data, "crypt_hoard", sess.world_seed, 0x3B07, "underdeep", "Hollowbone Barrow", 300, 10, {})
+	var n1 := led.list_items(slot).size()
+	var c2 := sess.purse.coin(slot)
+	var bl := econ.award_hoard_result(slot, {"ok": bool(roll.get("ok", false)), "slot": slot, "occupant_id": "barrow_wight_1",
+		"coin_cp": int(roll.get("coin_cp", 0)), "items": roll.get("items", []), "commodities": roll.get("commodities", [])})
+	_ok("LOOT", "a barrow kill's LootRoller hoard lands in the slot's ledger and purse",
+		bool(roll.get("ok", false)) and bool(bl.get("ok", false)) and led.list_items(slot).size() == n1 + (roll.get("items", []) as Array).size()
+		and sess.purse.coin(slot) == c2 + int(roll.get("coin_cp", 0)) and _all_equal(sess.purse.readings(slot)),
+		"items %d -> %d, coin +%d" % [n1, led.list_items(slot).size(), int(roll.get("coin_cp", 0))])
+	var w := sc.world
+	if w != null and w.dungeon_bestiary != null:
+		econ._wire_barrow()
+		_ok("LOOT", "the live barrow bestiary's loot_rolled is wired to the ledger", w.dungeon_bestiary.loot_rolled.is_connected(econ._on_barrow_loot))
 	var _u := sc
 
 

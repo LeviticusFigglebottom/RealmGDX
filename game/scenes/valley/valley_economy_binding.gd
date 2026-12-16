@@ -274,6 +274,7 @@ func _process(dt: float) -> void:
 	_accum = 0.0
 	var slot := _slot()
 	_wire_market()
+	_wire_barrow()
 	if session.purse != null:
 		session.purse.reconcile(slot)
 	_poll_loot()
@@ -386,6 +387,52 @@ func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
 	out["line"] = "Searched the outlaw's pack: %d copper and %d bundles of spoil." % [coin_cp, int(hoard.get("commodities_count", 0)) + (hoard.get("item_ids", []) as Array).size()]
 	last_loot_award = out.duplicate(true)
 	return out
+
+
+## WS8 keeps the barrow's kill loot (rolled through LootRoller) per slot on the bestiary; this puts each roll
+## into that slot's item ledger as it happens. The bestiary is rebuilt with the world, so this re-wires lazily.
+func _wire_barrow() -> void:
+	var w: Variant = host.get("world") if host != null else null
+	if not (w is ValleyWorld):
+		return
+	var b: Variant = (w as ValleyWorld).dungeon_bestiary
+	if b is DungeonBestiary and is_instance_valid(b) and not (b as DungeonBestiary).loot_rolled.is_connected(_on_barrow_loot):
+		(b as DungeonBestiary).loot_rolled.connect(_on_barrow_loot)
+
+
+func _on_barrow_loot(loot: Dictionary) -> void:
+	var r := award_hoard_result(int(loot.get("slot", _slot())), loot)
+	last_loot_award = r
+
+
+## Puts one LootRoller.roll_hoard result ({ok, coin_cp, commodities, items}) into `slot`'s ledger and the purse.
+func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
+	var led := ledger()
+	if led == null or not led.is_slot_active(slot) or not bool(loot.get("ok", false)):
+		return {"ok": false, "error": "no ledger or no loot"}
+	var st: Dictionary = led.slot_state(slot)
+	var ids: Array = []
+	for it: Variant in loot.get("items", []):
+		if it is ItemModel:
+			var add := led.add_item(slot, it as ItemModel)
+			if bool(add.get("ok", false)):
+				ids.append(int(add["item_id"]))
+	var comms: Dictionary = st["commodities"]
+	for c: Variant in loot.get("commodities", []):
+		if not (c is Dictionary):
+			continue
+		var key := "%s|fresh|common" % String((c as Dictionary).get("id", ""))
+		var n := int((c as Dictionary).get("count", 1))
+		if comms.get(key) is Dictionary:
+			(comms[key] as Dictionary)["count"] = int((comms[key] as Dictionary).get("count", 0)) + n
+		else:
+			comms[key] = {"id": String((c as Dictionary).get("id", "")), "count": n, "freshness_state": "fresh",
+				"quality_band": "common", "unit_kg": 0.25}
+	st["coin"] = int(st.get("coin", 0)) + int(loot.get("coin_cp", 0))
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	return {"ok": true, "slot": slot, "item_ids": ids, "coin_cp": int(loot.get("coin_cp", 0)),
+		"source": String(loot.get("occupant_id", ""))}
 
 
 # ------------------------------------------------------------------ interaction (carts and re-hosted props)
