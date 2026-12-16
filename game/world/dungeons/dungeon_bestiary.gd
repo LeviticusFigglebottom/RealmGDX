@@ -26,12 +26,13 @@ const AI_HZ := 10.0
 const WAKE_M := 9.0                  # a player this close (or one who struck it) is noticed
 const LEASH_M := 22.0                # beyond this the occupant forgets and the AI idles
 const PLAYER_RADIUS_M := 0.3         # the hero's capsule (RigActor.RADIUS is about this)
-const ARENA_SIZE := Vector3i(80, 32, 80)      # 5 m x 2 m x 5 m of live matter around a lair's centre
+const ARENA_SIZE := Vector3i(64, 24, 64)      # 4 m x 1.5 m x 4 m of live matter around a lair's centre
 const CORPSE_S := 6.0
 const MATTER_REFRESH_S := 0.25
 const REACTOR_EVERY := 4             # AI steps per matter-sensing step (10 Hz AI -> 2.5 Hz sensing)
 const FIRE_TICK_SCALE := 0.25        # MonsterAI's per-step fire hazard (6 hp) scaled to the 10 Hz step: 15 hp/s
 const MAX_LAIR_BOXES := 16
+const HOT_HOLD_S := 6.0              # an arena is stepped this long after a heat event (then while it burns)
 
 const MATTER_COLORS := {
 	"mon_web": Color(0.93, 0.92, 0.86),
@@ -170,7 +171,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 			center.y = c_stand.y
 		# Arena y = 2 is the room's first air cell (the reactor lays a 2-cell stone floor under it).
 		var a_origin := Vector3i(center.x - ARENA_SIZE.x / 2, center.y - 2, center.z - ARENA_SIZE.z / 2)
-		var reactor := SimReactor.new(pal)
+		var reactor := DungeonLairReactor.new(pal)
 		var res := reactor.create_arena(ARENA_SIZE, S, 9.0)
 		if not bool(res.get("ok", false)):
 			continue
@@ -571,6 +572,7 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 
 
 func _ai_step(rows: Array, out: Dictionary) -> void:
+	var sensed_this_step := false
 	for rec: Dictionary in occupants:
 		if not bool(rec.alive):
 			continue
@@ -605,12 +607,15 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		rec.awake = true
 		var before := Vector3(rec.cell)
 		ai.cell_pos = before - a_off
-		# The lair's matter is sensed every REACTOR_EVERY-th step (staggered per body): MonsterAI reads a 17-cell
-		# cube around itself each time it is given the reactor, so a step without it stays cheap.
+		# The lair's matter is sensed at most once per AI step across the whole faction, and by each body at most
+		# every REACTOR_EVERY-th of its steps: MonsterAI reads a 17-cell cube around itself each time it is given
+		# the reactor (about 2 ms), so a step without it stays cheap and no frame carries two.
 		var reactor: SimReactor = null
 		rec.ai_steps = int(rec.ai_steps) + 1
-		if not arena.is_empty() and (int(rec.ai_steps) + int(rec.uid)) % REACTOR_EVERY == 0:
+		if not arena.is_empty() and not sensed_this_step and int(rec.ai_steps) >= REACTOR_EVERY:
 			reactor = arena.get("reactor", null)
+			rec.ai_steps = 0
+			sensed_this_step = true
 		var res := ai.step_tick(reactor)
 		var wanted := ai.cell_pos + a_off
 		rec.cell = _move_clamped(rec, before, wanted)
@@ -683,6 +688,8 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 						while bx.size() > MAX_LAIR_BOXES + int(arena.get("fixed", 0)):
 							bx.remove_at(int(arena.get("fixed", 0)))
 				matter_events.append(me)
+				if kind != "exploit_matter_web":
+					heat_arena(String(rec.arena))
 				if kind == "exploit_matter_web":
 					_say("web", "Silk lashes about your legs. The spider is weaving you in.")
 				elif kind == "exploit_matter_torch_throw":
@@ -766,26 +773,35 @@ func _say(kind: String, text: String) -> void:
 
 # ------------------------------------------------------------------ MatterSim arenas
 
+## A lair's matter only changes by itself while it is hot (a torch, a breath, a fire): silk and straw lie still.
+## So an arena is stepped for HOT_HOLD_S after a heat event, and for as long as anything in it burns; the rest
+## of the time it costs nothing.
 func _step_arenas(dt: float, rows: Array) -> void:
 	for rid: Variant in arenas.keys():
 		var a: Dictionary = arenas[rid]
 		var reactor: SimReactor = a.reactor
 		if reactor == null or reactor.sim == null:
 			continue
+		var hot_t := float(a.get("hot_t", 0.0))
+		if hot_t <= 0.0 and not _arena_burning(a):
+			continue
+		a["hot_t"] = maxf(0.0, hot_t - dt)
 		var focus := {}
-		var near := false
 		for row: Dictionary in rows:
 			var actor := row.get("actor") as RigActor
 			if actor == null or not is_instance_valid(actor):
 				continue
-			var c := world_to_cell(actor.global_position) - Vector3(a.origin as Vector3i)
-			focus[int(row.get("slot", 0))] = c
-			if c.distance_to(Vector3(ARENA_SIZE) * 0.5) < 320.0:
-				near = true
-		if not near and not _arena_burning(a):
-			continue
-		reactor.set_focus_slots(focus, 48.0)
+			focus[int(row.get("slot", 0))] = world_to_cell(actor.global_position) - Vector3(a.origin as Vector3i)
+		reactor.set_focus_slots(focus, 40.0)
 		reactor.sim.step(dt)
+
+
+## Marks `room_id`'s arena hot (stepped) for the next HOT_HOLD_S seconds.
+func heat_arena(room_id: String) -> void:
+	var a: Dictionary = arenas.get(room_id, {})
+	if not a.is_empty():
+		a["hot_t"] = HOT_HOLD_S
+		_matter_dirty = true
 
 
 ## Cells of `mat_name` inside the lair boxes of `room_id` (the gate counts these; cheap, no full-arena scan).
@@ -811,6 +827,9 @@ func blame_cells(room_id: String, blame_slot: int) -> int:
 
 
 func _box_cells(a: Dictionary) -> Array[Vector3i]:
+	var key := str(a.boxes)
+	if String(a.get("cells_key", "")) == key:
+		return a.cells_cache
 	var seen := {}
 	var out: Array[Vector3i] = []
 	for b: Array in a.boxes:
@@ -823,6 +842,8 @@ func _box_cells(a: Dictionary) -> Array[Vector3i]:
 					if not seen.has(c):
 						seen[c] = true
 						out.append(c)
+	a["cells_key"] = key
+	a["cells_cache"] = out
 	return out
 
 

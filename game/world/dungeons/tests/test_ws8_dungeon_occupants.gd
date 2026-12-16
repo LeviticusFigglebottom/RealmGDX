@@ -13,7 +13,8 @@ extends SceneTree
 ## Run headless:
 ##   godot --headless --path game --script res://world/dungeons/tests/test_ws8_dungeon_occupants.gd
 
-const VALLEY_DUNGEON_SEED := 4001      # ValleyMap.dungeon_zone() default (valley_world.gd _build_embedded_dungeon)
+const VALLEY_DUNGEON_SEED := 4001      # valley_world.gd _build_embedded_dungeon fallback seed (the live seed comes from
+                                       # ValleyMap.dungeon_zone(); test_ws8_valley_dungeon_combat covers that one)
 const EXTRA_SEEDS: Array[int] = [4002, 4017]
 
 var _passed := 0
@@ -82,7 +83,9 @@ func _run() -> void:
 	var vol: VoxelVolume = (main.built as Dictionary).volume
 	var dsz := vol.get_size()
 	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
+	var t_setup := Time.get_ticks_msec()
 	var summ := best.setup(main.built, reach, VALLEY_DUNGEON_SEED, Vector3.ZERO, d_off, true)
+	t_setup = Time.get_ticks_msec() - t_setup
 	var species: PackedStringArray = summ.species
 	var unreachable := 0
 	for rec: Dictionary in best.occupants:
@@ -90,7 +93,7 @@ func _run() -> void:
 			unreachable += 1
 	_gate("W2", int(summ.occupants) > 0 and species.size() >= 3 and unreachable == 0,
 		"The barrow's occupant faction spawns on reachable cells (>= 3 M5 species)",
-		"occupants=%d species=%s unreachable=%d arenas=%d errors=%s" % [int(summ.occupants), ",".join(species), unreachable, int(summ.arenas), str(summ.errors)],
+		"occupants=%d species=%s unreachable=%d arenas=%d errors=%s setup=%d ms" % [int(summ.occupants), ",".join(species), unreachable, int(summ.arenas), str(summ.errors), t_setup],
 		"%d|%s" % [int(summ.occupants), ",".join(species)])
 
 	# A player body (the valley's hero is the same RigActor).
@@ -110,6 +113,8 @@ func _run() -> void:
 	var web_after := 0
 	var blamed := 0
 	var web_events := 0
+	var ticks_run := 0
+	var tick_us := 0.0
 	if not spider.is_empty():
 		_freeze_others(best, String(spider.id))
 		var ar: Dictionary = best.arenas.get(String(spider.room_id), {})
@@ -117,7 +122,9 @@ func _run() -> void:
 		var spot := _stand_near(best, reach, Vector3i(spider.cell), 22, centre)
 		hero.global_position = best.cell_to_world(Vector3(spot))
 		web_before = best.count_matter(String(spider.room_id), "mon_web")
+		var t_tick := Time.get_ticks_usec()
 		for _i in 40:
+			ticks_run += 1
 			best.tick_combat(0.1, [{"slot": 0, "actor": hero, "untouchable": false}])
 			hero.fsm.hitstop = 0.0
 			for me: Dictionary in best.matter_events:
@@ -125,12 +132,13 @@ func _run() -> void:
 					web_events += 1
 			if web_events > 0:
 				break
+		tick_us = float(Time.get_ticks_usec() - t_tick) / float(maxi(1, ticks_run))
 		web_after = best.count_matter(String(spider.room_id), "mon_web")
 		blamed = best.blame_cells(String(spider.room_id), (spider.ai as MonsterAI).blame_slot)
 	_gate("W3", not spider.is_empty() and web_events > 0 and web_after > web_before and blamed > 0,
 		"The giant spider spins live MatterSim mon_web at its quarry (cells blamed on it)",
-		"web %d -> %d, blame_slot=%d cells=%d, events=%d" % [web_before, web_after,
-			(spider.ai as MonsterAI).blame_slot if not spider.is_empty() else -1, blamed, web_events],
+		"web %d -> %d, blame_slot=%d cells=%d, events=%d, tick %.2f ms over %d frames" % [web_before, web_after,
+			(spider.ai as MonsterAI).blame_slot if not spider.is_empty() else -1, blamed, web_events, tick_us / 1000.0, ticks_run],
 		"%d|%d" % [web_after - web_before, blamed])
 
 	# ---------------------------------------------------------------- W4 combat both ways
