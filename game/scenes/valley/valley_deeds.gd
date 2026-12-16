@@ -182,6 +182,10 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		if to_id != 0 and store.info_row(to_id, ev_id).is_empty():
 			store.learn_fact(to_id, ev_id, agent, 220, 0)
 			store.advance_ticks(0)
+			# Told openly to the watch, it is no secret any more: the town may talk of it.
+			var ev: Dictionary = store.events[ev_id]
+			ev.flags = (int(ev.flags) & ~E.E_SECRET) | E.E_WITNESSED
+			store._touch("events", ev_id)
 	var ch_res := {}
 	var ch_kind := String(opts.get("chronicle", ""))
 	if ch_kind != "" and session != null:

@@ -383,8 +383,8 @@ static func _guard_intent(s: Object, g: int) -> Dictionary:
 		var ev: Dictionary = s.events.get(int(r.event), {})
 		if not _is_crime_event(ev, s):
 			continue
-		if s.handled.has("%d:%d" % [g, int(r.event)]):
-			continue
+		if s.handled.has("%d:%d" % [g, int(r.event)]) or _warrant_holder(s, int(r.event)) != 0:
+			continue                                   # one warrant per crime, however many guards heard of it
 		var agent := _actor(ev, E.R_AGENT)
 		if agent == 0 or agent == g or not s.persons.has(agent):
 			continue
@@ -477,6 +477,31 @@ static func _move_coin(s: Object, from: int, to: int, coin: int) -> void:
 		s._touch("persons", to)
 
 
+## The guard already holding an arrest goal for crime `ev_id`, or 0.
+static func _warrant_holder(s: Object, ev_id: int) -> int:
+	var keys: Array = s.goals.keys()
+	keys.sort()
+	for g: int in keys:
+		var gl: Dictionary = s.goals[g]
+		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id:
+			return g
+	return 0
+
+
+## A crime answered (a fine paid, an arrest made): every guard of the watch counts it as dealt with.
+static func _close_warrant(s: Object, ev_id: int) -> void:
+	var ids: Array = s.persons.keys()
+	ids.sort()
+	for g: int in ids:
+		if not _is_guard(s, g):
+			continue
+		s.handled["%d:%d" % [g, ev_id]] = true
+		var gl: Dictionary = s.goals.get(g, {})
+		if StringName(gl.get("goal", "")) == &"arrest" and int(gl.get("cause", 0)) == ev_id:
+			s.goals.erase(g)
+			s._touch("goals", g)
+
+
 ## The guard holding an arrest goal on `who`, or 0.
 static func _arrester_of(s: Object, who: int) -> int:
 	var keys: Array = s.goals.keys()
@@ -524,6 +549,7 @@ static func _law_outcome(s: Object, ev_id: int, guard: int, who: int, yielded: b
 	_defeat_outcome(s, ev_id, guard, who, vk, cause, yielded)
 	s.goals.erase(guard)
 	s._touch("goals", guard)
+	_close_warrant(s, cause)
 
 
 static func _defeat_outcome(s: Object, ev_id: int, victor: int, loser: int, victor_kind: StringName, crime: int = 0, yielded: bool = false) -> void:
@@ -629,6 +655,7 @@ static func apply_command(s: Object, e: Dictionary) -> void:
 					s.emit_event(&"Judgement", [[g, E.R_AGENT], [actor, E.R_TARGET]], int(s.venue), amount * E.FX_ONE, &"fine", [cause, 0], [amount, 0], 0, E.O_PLAYER_COMMAND)
 					s.goals.erase(g)
 					s._touch("goals", g)
+					_close_warrant(s, cause)
 		&"give_item":
 			# A gift is a Deed (Direct attribution), witnessed by whoever the Bubble says saw it.
 			apply_deed(s, {"kind": E.deed_kind(&"Gift"), "agent": actor, "targets": [int(a.get("to", 0))], "place": int(s.persons[actor].location),

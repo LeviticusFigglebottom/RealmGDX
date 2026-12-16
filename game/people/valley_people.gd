@@ -92,6 +92,7 @@ static func observers_from_residents(store: Object, residents: Object) -> Array:
 static func observers_from_schedule(store: Object, table: Object, places: Object, minute: int,
 		market_day: bool = false) -> Array:
 	var out: Array = []
+	var taken: Dictionary = {}          # "zone:anchor" -> how many already stand there (the next takes the next point)
 	for p: Dictionary in table.get(&"people"):
 		var id: int = store.person_by_key(StringName(String(p["key"])))
 		if id == 0:
@@ -106,11 +107,16 @@ static func observers_from_schedule(store: Object, table: Object, places: Object
 			var posts: PackedVector2Array = places.call(&"loop_posts", String(plan.get("loop", p.get("patrol_loop", "A"))))
 			if not posts.is_empty():
 				at2 = posts[0]
-		elif act.has("anchor"):
-			at2 = places.call(&"anchor", zone, String(act["anchor"]), 0)
+		var idx := 0
+		if act.has("anchor"):
+			var tk := "%s:%s" % [zone, String(act["anchor"])]
+			idx = int(taken.get(tk, 0))
+			taken[tk] = idx + 1
+			if not bool(act.get("patrol", false)):
+				at2 = places.call(&"anchor", zone, String(act["anchor"]), idx)
 		var look2: Vector2 = places.call(&"zone_origin", zone)
 		if act.has("face"):
-			look2 = places.call(&"anchor", zone, String(act["face"]), 0)
+			look2 = places.call(&"anchor", zone, String(act["face"]), idx)
 		var fdir := Vector3(look2.x - at2.x, 0.0, look2.y - at2.y)
 		var seated := bool(act.get("seated", false))
 		out.append({"id": id, "key": String(p["key"]), "pos": Vector3(at2.x, SEATED_EYE_M if seated else EYE_M, at2.y),
