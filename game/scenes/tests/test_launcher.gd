@@ -181,12 +181,12 @@ func _test_check_boot_subprocess_and_inproc() -> void:
 		and bool(report.get("chronicle_ok", false))
 		and bool(report.get("realm_voxel_ok", false))
 		and bool(report.get("input_binder_ok", false))
-		and int(report.get("input_action_count", 0)) == 122
-		and int(report.get("input_map_registered", 0)) == 122
+		and int(report.get("input_action_count", 0)) == 124
+		and int(report.get("input_map_registered", 0)) == 124
 		and bool(report.get("client_prefs_ok", false))
 		and int(report.get("client_prefs_count", 0)) == 40
 		and bool(report.get("main_menu_ok", false)),
-		"In-process check-boot verifies DataRoot, Chronicle, realm_voxel, InputBinder(122), ClientPrefsStore(40), MainMenu",
+		"In-process check-boot verifies DataRoot, Chronicle, realm_voxel, InputBinder(124), ClientPrefsStore(40), MainMenu",
 		"input=%s/%s prefs=%s menu=%s" % [
 			str(report.get("input_map_registered", 0)),
 			str(report.get("input_action_count", 0)),

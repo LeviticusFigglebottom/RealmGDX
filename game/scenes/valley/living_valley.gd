@@ -33,6 +33,7 @@ const _ValleyWildernessSites = preload("res://scenes/valley/valley_wilderness_si
 const _ValleyCombatEncounters = preload("res://scenes/valley/valley_combat_encounters.gd")
 const _GraphicsQuality = preload("res://polish/graphics_quality.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
+const _ValleyClockHooks = preload("res://world/clock/valley_clock_hooks.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 const PARRY_WINDOW_SEC := 0.22      # legacy: the live window comes from CombatProfiles.parry_window_sec
 
@@ -98,6 +99,8 @@ var autosave_manager: AutosaveManager
 var last_autosave_result: Dictionary = {}
 var weather_sim: WeatherClimateSim = null
 var atmosphere_rig: AtmosphereRig = null
+## WS4 LivingClock (world/clock/living_clock.gd): the Chronicle follows the sky clock. Hook its signals here.
+var living_clock: Node = null
 ## AI track: residents on their daily schedule, road traffic, wildlife and the one-caption bark gate (game/ai/).
 var ai_director: AiDirector = null
 
@@ -388,6 +391,7 @@ func _ready() -> void:
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
+	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
@@ -425,6 +429,7 @@ func _ready() -> void:
 
 	_mount_combat_stack()
 	_mount_atmosphere_rig()
+	_ValleyClockHooks.bind_rig(self, living_clock)  # WS4: Chronicle ticks follow the sky clock
 	_mount_audio_stack()
 	_spawn_local_player()
 	_mount_autosave()
@@ -1779,6 +1784,23 @@ func action_toggle_worldline() -> void:
 	sync_modal_input_state(true)
 
 
+## The player's Worldline (WS4): deeds and what the live Chronicle traced back to them.
+func action_toggle_worldline_ledger() -> void:
+	if hud == null:
+		return
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
+	hud.toggle_worldline_ledger(session)
+	sync_modal_input_state(true)
+
+
 func action_toggle_map() -> void:
 	if hud == null:
 		return
@@ -2307,8 +2329,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		return
 
-	if _dev_shortcuts and _action_pressed(event, &"debug_worldline"):
+	if _dev_shortcuts and OS.is_debug_build() and _action_pressed(event, &"debug_worldline"):
 		action_toggle_worldline()
+		get_viewport().set_input_as_handled()
+		return
+	if _action_pressed(event, &"open_worldline"):
+		action_toggle_worldline_ledger()
+		get_viewport().set_input_as_handled()
+		return
+	if _action_pressed(event, &"open_chronicle_book"):
+		action_toggle_book()
 		get_viewport().set_input_as_handled()
 		return
 
