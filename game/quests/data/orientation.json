@@ -269,9 +269,7 @@
       "done": {
         "default": "Marta has decided you will do. For tonight."
       },
-      "reward": {
-        "item": "orient.flagon_token"
-      }
+      "reward": {}
     },
     {
       "id": "rest",
@@ -299,9 +297,11 @@
         "morning": "First light"
       },
       "done": {
-        "default": "You wake to the smell of bread and a rooster with no sense of proportion."
+        "default": "You wake to the smell of bread and a rooster with no sense of proportion. Downstairs, Marta slides a brass token across the bar: \"For guests I mean to see again.\""
       },
-      "reward": {}
+      "reward": {
+        "item": "orient.flagon_token"
+      }
     },
     {
       "id": "errand",
@@ -595,5 +595,12 @@
         ]
       }
     }
+  },
+  "drive_lines": {
+    "drive.debt": "The debt came with you, as debts do; somebody in this valley knows the sum to the penny.",
+    "drive.kin": "Somewhere here is kin you barely know, and the letter in your pack says they need you.",
+    "drive.vow": "You made a vow at a graveside. It has brought you this far, and it will want more of you yet.",
+    "drive.rival": "An old rival's name has been heard in the wrong mouths here. You came to learn whose.",
+    "drive.heirloom": "Your grandfather's brass compass is somewhere in this valley, in a stranger's pocket. You mean to have it back."
   }
 }

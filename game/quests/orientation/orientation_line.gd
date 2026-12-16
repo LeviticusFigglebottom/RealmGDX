@@ -270,6 +270,7 @@ func _new_state(flavour: String) -> Dictionary:
 		"pinned": [],             # step ids pinned on the map
 		"card_hidden": false,
 		"offer_pending": true,    # the start choice is still on the card (Show me the valley / I know these roads)
+		"drive": "",              # the creator's lifepath drive (why you came), for the arrival's line
 	}
 
 
@@ -330,10 +331,11 @@ func _tick() -> int:
 
 ## Starts the line for `slot` (a New Journey) with the start choice on the card: the first step is already live, so
 ## walking to the Flagon is the same as "Show me the valley". Returns false when the slot already has a line.
-func offer(slot: int, p_flavour: String) -> bool:
+func offer(slot: int, p_flavour: String, drive: String = "") -> bool:
 	if slot < 0 or _slots.has(slot):
 		return false
 	var st := _new_state(p_flavour)
+	st["drive"] = drive if (data().get("drive_lines", {}) as Dictionary).has(drive) else ""
 	st["offered_tick"] = _tick()
 	st["status"] = ST_ACTIVE
 	st["started_tick"] = st["offered_tick"]
@@ -515,12 +517,22 @@ func _complete_step(slot: int, sid: String) -> void:
 
 # ------------------------------------------------------------------ journal, pins, rewards (the existing systems)
 
+## A step's text for `slot`: its flavour's body, and on the arrival the line for why the player came (the creator's
+## lifepath drive).
+func step_body(slot: int, sid: String) -> String:
+	var body := step_text(sid, "body", flavour(slot))
+	var drive := String((_slots.get(slot, {}) as Dictionary).get("drive", ""))
+	if sid == "arrival" and drive != "":
+		body += " " + String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
+	return body.strip_edges()
+
+
 func quest_dict(slot: int, sid: String) -> Dictionary:
 	var s := session
 	var fl := flavour(slot)
 	var sett := int(s.get(&"active_settlement_id")) if s != null else 0
 	var sname := String(s.call(&"settlement_name", sett)) if s != null and s.has_method(&"settlement_name") else "Belorgard"
-	var body := step_text(sid, "body", fl)
+	var body := step_body(slot, sid)
 	return {
 		"quest_id": QUEST_PREFIX + sid,
 		"quest_kind": QUEST_KIND,
@@ -683,7 +695,7 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 			"step_index": 0, "step_count": step_count(),
 		}
 	var hint := step_text(sid, "hint", fl)
-	var body := step_text(sid, "body", fl)
+	var body := step_body(slot, sid)
 	var lessons := bool(step_def(sid).get("lessons", false))
 	var parts: Array[String] = []
 	var next_teach := ""

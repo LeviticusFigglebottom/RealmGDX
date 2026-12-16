@@ -12,12 +12,12 @@ Eight steps, from dusk on the meadow road to the barrow mouth. Every step comple
 | # | Step (journal title) | Completes when (real event) | Reward |
 |---|---|---|---|
 | 1 | Dusk on the Meadow Road | the player stands within 4.5 m of the Sunken Flagon's door (FlagonDoor's `entry()`), or goes through it | — |
-| 2 | A Cup at the Sunken Flagon | back out through the Flagon's door after being inside (the door's `arrive_at = flagon_door`), or a conversation with Marta (WS3's `ValleyTalk.responded`, `talking_key = marta_quillfeather`) | Flagon latch-token (item) |
-| 3 | A Night Under the Flagon's Roof | a rest at the Flagon's door (`action_rest_tavern`, the surfaces' rest count grows; the living clock runs to 07:00), or 6 h slept inside the Flagon; **and** the clock past 05:00 of the next day | — |
+| 2 | A Cup at the Sunken Flagon | back out through the Flagon's door after being inside (the door's `arrive_at = flagon_door`), or a conversation with Marta (WS3's `ValleyTalk.responded`, `talking_key = marta_quillfeather`) | — |
+| 3 | A Night Under the Flagon's Roof | a rest at the Flagon's door (`action_rest_tavern`, the surfaces' rest count grows; the living clock runs to 07:00), or 6 h slept inside the Flagon; **and** the clock past 05:00 of the next day | Flagon latch-token (item; Marta, in the morning) |
 | 4 | Bread, Nails and Notices | a purchase on the one purse (a "Bought" row in ValleySurfaces' journal: the stall card, the Market page) **and** the notice board read (its card, or the hub's notice board) | 10 cp |
 | 5 | Ser Aldric's Yard | the lessons, each from the combat stack's own signals: **guard** = `enemy_attack_resolved` "blocked" from `duelist_ser_aldric`; **parry** = `parry_triggered` from him; **light / heavy** = a melee `combat_hit` on a straw man or Aldric, heavy by the swing (`last_melee_swing.heavy`); **bow** = an arrow's `combat_hit`; **spell** = a `spell_bolt` `combat_hit`. Counts by discipline (below) | the yard's gift, by discipline (item) |
 | 6 | Smoke over the Watchtower Crag | the three Watchtower Crag outlaws (`bandit_skirmisher`, `bandit_marksman`, `bandit_cleaver`) all down | 40 cp |
-| 7 | A Horse Called Bramble | prod-mount's `mount_acquired(slot, horse_id, how)`: bought at Harrow's Stable, or earned (Maud's quest choice, `quest_offer_taken` -> `grant_horse(..., "earned")`) | Bramble |
+| 7 | A Horse Called Bramble | prod-mount's `mount_acquired(slot, horse_id, how)` (ValleyMounts, merged here): bought at Harrow's Stable, or earned (Maud's card offers the quest's choice; `quest_offer_taken` -> `grant_horse(..., "earned")`) | Bramble |
 | 8 | The Barrow Mouth | within 12 m of the Sunken Barrow's archway (`ValleyWorld.barrow_pos`) **while mounted**, or into the Hollowbone Barrow by its portal | 25 cp + door-stone rubbing (item) |
 
 Around it:
@@ -38,9 +38,11 @@ Around it:
   beats; in the yard the card teaches the next lesson in Aldric's words. Buttons: "Journal" / "Hide". In the valley the
   card was always suppressed (`live_clean_start`); while the line runs it is shown, after it ends it is quiet again.
   Inside the Sunken Flagon (the inn scene) the card shows the step read from the realm-travel snapshot.
-- **Discipline flavour**: `creator.orientation_flavour` (P5's SCHEMA.md §4) from `session.journey.creator`, else the
-  launch config, else the OPENING preset (sellsword -> blade, smuggler/nobody -> bow, hedge-witch/pilgrim -> staff),
-  else blade. Fixed in the save when the line starts. Every step's text differs for blade, bow and staff; the yard's
+- **Discipline flavour and lifepath**: `creator.orientation_flavour` (SCHEMA.md v1.1 §4) from the journey's creator
+  chunk (`CreatorJourney.creator_from`: `session.journey.creator`, else the launch config), else the OPENING preset
+  (only for journeys without a creator chunk), else blade; and `creator.lifepath.drive` adds one line to the arrival
+  (why you came: the debt, the kin's letter, the graveside vow, the rival's name, the grandfather's compass). Both are
+  fixed in the save when the line starts. Every step's text differs for blade, bow and staff; the yard's
   lesson counts, order and gift, Marta's and the others' talk lines differ too.
 - **Save**: the session subsystem `orientation` (chunk PLYR, per slot), so quick save, autosave, Continue and the
   realm-travel snapshot carry it. Canonical JSON, whole numbers and strings only.
@@ -56,7 +58,6 @@ Around it:
 - `game/scenes/valley/valley_orientation.gd` (`ValleyOrientation`): the valley glue (events, card, journal action,
   toasts, the rest's clock move, prod-mount hooks).
 - `game/quests/orientation/orientation_interior_card.gd` (`OrientationInteriorCard`): the card inside the Flagon.
-- `game/quests/orientation/orientation_mount_stub.gd` (`OrientationMountStub`): stand-in stable until prod-mount lands.
 - `docs/slice/prod-quest/MOUNT_HOOKS.md`: the contract with prod-mount (adopts its QUEST_HOOKS.md).
 - Tests: `game/quests/tests/test_orientation_line.gd`, `game/tests/prod_quest/test_orientation_live.gd`.
 
@@ -74,7 +75,9 @@ Around it:
 - The first fight is the existing Watchtower Crag outlaws (no new encounter); the step completes when all three are down, whether or not the line was active when they fell.
 - Bramble is earned (free) through Maud's quest choice because the crag came first; buying for 150 cp also completes the step.
 - The barrow mouth is the Sunken Barrow archway landmark (-14, 136); the existing "Descend" portal stands in the village at (13.5, 17.5), so entering by that portal also counts.
-- Names are prod-mount's (Bramble, Maud Harrow, Harrow's Stable); the stub uses them too.
+- Names are prod-mount's (Bramble, Maud Harrow, Harrow's Stable); prod-mount is merged into this branch (`8dc6915`), the stand-in stable was deleted at the merge point.
+- Marta's latch-token is given in the morning (end of the rest), not on the way out of the Flagon, so the door's round trip leaves the ledger as it was (test_flagon_door FD07).
+- The pronoun (`derived.pronoun`) is not needed: the line speaks to the player in the second person.
 - The card's checklist is one compact line (✓/◇ per item) so the card stays inside the HUD region.
 
 ## Edits to shared files (by function, for the merge)
@@ -90,8 +93,8 @@ Around it:
 - Not edited: `world_hud_orchestrator.gd`, `launcher.gd`, `main_menu.gd`, `valley_world.gd`, WS3's files.
 
 ## Merge notes
-- **prod-mount** (`claude/cloud-prod-mount`): when it merges, delete `game/quests/orientation/orientation_mount_stub.gd` (+ `.uid`); ValleyOrientation finds `res://scenes/valley/valley_mounts.gd` by path and calls `ValleyMounts.of(valley)`; nothing else changes. Re-run `test_orientation_live` (OQ10/OQ11 use only the QUEST_HOOKS API; the "earn"/"saddle" choice ids on the stable card must match prod-mount's card, else adjust the two `_press_card` ids in the test).
-- **prod-creator**: the flavour is read from `session.journey.creator.orientation_flavour`; no code change needed when P5/B's journey carries `creator`.
+- **prod-mount** (`claude/cloud-prod-mount` @ `8dc6915`) is merged into this branch; the stand-in stable is deleted. Merging prod-quest after prod-mount needs nothing more; `test_orientation_live` runs the stable step for real (Maud's card, earn, saddle, mount, ride to the archway).
+- **prod-creator** (in integration `8633943`): bound; the live test makes its characters with `CreatorRules` (blade through the wizard's `journey_creator`, bow and staff in bare valleys through `session_config.creator`).
 - **slice-ws3** (merged into integration `c3082da`, merged here): no WS3 function is edited. ValleyOrientation mounts `ValleyTalk.of(valley)` itself while the line runs (WS3 mounts it on the first interact and talks in the same call, which would miss Marta's first conversation), listens to `responded`, and re-shows the response with the step's line (`panel.show_response`). If WS3 prefers its own flow, ValleyTalk `_decorate` may append `ValleyOrientation.of(host).talk_lines(talking_key, npc)` instead; the re-show is then skipped by the `orientation_lines` flag.
 - **prod-ui**: the orientation card is now shown in the valley while the line runs (it was suppressed by `live_clean_start`): its region must hold eyebrow, title, about 3 lines of text, one checklist line and the hint. The inn card shows the line's step instead of the five arrival beats.
 - FORK_DRIFT.md not committed (lead regenerates).

@@ -99,6 +99,9 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 	var launcher := DoorTest.make_launcher(self, _tmp_root, "oq")
 	await _frames(3)
+	# The character creator's chunk (P5 / Cloud B data, SCHEMA.md v1.1): the default lifepath (its drive is the debt,
+	# so the sellsword's OPENING), the blade discipline.
+	launcher.menu_node.journey_creator = _creator("blade")
 	var j: Dictionary = DoorTest.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
 	await _frames(4)
 	var v := launcher.active_world as LivingValley
@@ -115,10 +118,13 @@ func _run() -> void:
 	var b0 := ov.get_current_beat(slot)
 
 	# ---- OQ01 the offer
-	_gate("OQ01", l.has_slot(slot) and l.offer_pending(slot) and l.flavour(slot) == "blade" and bool(b0.get("is_quest", false))
+	var arr_entry := v.session.quest_log.get_entry(slot, "orient_arrival")
+	var creator_ok := String((v.session.journey.get("creator", {}) as Dictionary).get("orientation_flavour", "")) == "blade" \
+		and String(arr_entry.get("notes", [""])[0]).contains("debt came with you")
+	_gate("OQ01", creator_ok and l.has_slot(slot) and l.offer_pending(slot) and l.flavour(slot) == "blade" and bool(b0.get("is_quest", false))
 		and String(b0.get("title", "")) == "The Road In" and ov.is_effectively_visible(slot) and not ov.is_suppressed() and ov._next_btn.text == "Show me the valley"
 		and ov._dismiss_btn.text == "I know these roads",
-		"New Journey offers The Road In on the orientation card (blade, from the sellsword's OPENING), with the start choice",
+		"New Journey offers The Road In on the orientation card: blade from the creator's discipline, the arrival's line from its drive (debt), the start choice",
 		[l.flavour(slot), b0.get("title", ""), ov._next_btn.text, ov._dismiss_btn.text, FlagonDoor.valley_minute_of_day(v),
 			l.offer_pending(slot), ov.is_effectively_visible(slot), ov._suppressions.keys()])
 
@@ -337,34 +343,39 @@ func _run() -> void:
 	_gate("OQ09", downs.values().all(func(x): return x) and _step(v) == "stable",
 		"the three Watchtower Crag outlaws fall to the player's swings: the road step is done", [downs, _step(v)])
 
-	# ---- OQ10 Harrow's Stable
+	# ---- OQ10 Harrow's Stable (prod-mount's ValleyMounts: the interact key at the stable's rail)
 	var vo := ValleyOrientation.of(v)
-	var mounts: Object = vo.mounts()
-	var anchor: Vector3 = mounts.call(&"stable_anchor")
-	_stand(v, anchor + Vector3(0.0, 0.0, 10.0))
-	await _frames(2)
-	_stand(v, anchor + Vector3(0.5, 0.0, 0.5))
-	await _frames(3)
-	var card_ok := v.hud_orchestrator.is_interaction_card_open()
+	var mounts := vo.mounts() as ValleyMounts
+	var anchor: Vector3 = mounts.stable_anchor()
+	_stand(v, anchor + Vector3(0.3, 0.0, 0.3))
+	await _physics(2)
+	var card_ok := mounts.try_interact(slot) and v.hud_orchestrator.is_interaction_card_open()
 	var earned := _press_card(v, "earn")
 	await _frames(3)
 	_note_card(v)
-	_gate("OQ10", card_ok and earned and bool(mounts.call(&"owns_horse", slot)) and _step(v) == "barrow",
-		"Harrow's Stable: Maud's earn choice gives Bramble (the crag is cleared), and the stable step is done",
-		[card_ok, earned, mounts.get_script().resource_path, _step(v)])
+	_gate("OQ10", card_ok and earned and mounts.owns_horse(slot) and _step(v) == "barrow",
+		"Harrow's Stable: Maud's card offers the quest's way to earn Bramble (the crag is cleared); she is yours and the step is done",
+		[card_ok, earned, mounts.horse_state(slot), _step(v)])
 
 	# ---- OQ11 ride to the barrow mouth
-	_stand(v, anchor + Vector3(0.0, 0.0, 10.0))
-	await _frames(2)
 	var bp2: Vector3 = v.world.barrow_pos
 	_stand(v, bp2 + Vector3(0.0, 0.0, 8.0), bp2)        # on foot at the mouth: not yet
 	await _frames(3)
 	var on_foot_no := _step(v) == "barrow"
-	_stand(v, anchor + Vector3(0.5, 0.0, 0.5))
-	await _frames(3)
+	_stand(v, anchor + Vector3(0.3, 0.0, 0.3))
+	await _physics(2)
+	mounts.try_interact(slot)
 	var saddled := _press_card(v, "saddle")
-	await _frames(2)
-	_stand(v, bp2 + Vector3(0.0, 0.0, 8.0), bp2)
+	await _physics(3)
+	var hb: HorseBody = mounts.body(slot)
+	var beside := hb.global_position + Vector3(1.0, 0.0, 0.0)
+	_stand(v, beside)
+	await _physics(2)
+	var rode := mounts.try_interact(slot) and mounts.is_mounted(slot)
+	var mouth := bp2 + Vector3(0.0, 0.0, 8.0)
+	mouth.y = float(v.world.landscape.ground_y_at(mouth.x, mouth.z))
+	hb.place(mouth, PI)
+	await _physics(4)
 	await _frames(3)
 	var end_st := l.state(slot)
 	var journal_ok := true
@@ -378,10 +389,10 @@ func _run() -> void:
 	for it: ItemModel in s.m9_world.item_ledger.list_items(slot):
 		if it.base_id.begins_with("orient."):
 			items.append(it.base_id)
-	_gate("OQ11", on_foot_no and saddled and l.status(slot) == LineT.ST_COMPLETE and journal_ok and int(end_st.coin_cp) == 75
+	_gate("OQ11", on_foot_no and saddled and rode and l.status(slot) == LineT.ST_COMPLETE and journal_ok and int(end_st.coin_cp) == 75
 		and items == ["orient.flagon_token", "orient.yard_whetstone", "orient.barrow_rubbing"] and (end_st.get("set_aside", []) as Array).is_empty(),
 		"saddled, Bramble to the Sunken Barrow's archway: the line ends; every step closed in the journal and pinned; 75 cp and three gifts",
-		[on_foot_no, saddled, l.status(slot), int(end_st.coin_cp), items])
+		[on_foot_no, saddled, rode, v.player_actor.global_position.distance_to(bp2), l.status(slot), int(end_st.coin_cp), items])
 
 	# ---- OQ12 the card, events, orphans
 	await _frames(2)
@@ -399,6 +410,7 @@ func _run() -> void:
 		launcher.free()
 		await _frames(3)
 	launcher = null
+	await _bow_run()
 	await _skip_run(full_end)
 	print("  wall: %d s" % ((Time.get_ticks_msec() - t0) / 1000))
 	await _finish(launcher, base_orphans)
@@ -409,7 +421,7 @@ func _run() -> void:
 ## horse waits, and the card steps aside.
 func _skip_run(full_end_json: String) -> void:
 	var lv: LivingValley = (ResourceLoader.load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
-	lv.apply_session_config({"orientation": "offer", "orientation_flavour": "staff", "seed": 11})
+	lv.apply_session_config({"orientation": "offer", "creator": _creator("staff", "drive.vow"), "seed": 11})
 	lv.autosave_root = _tmp_root
 	lv.prefs_dir = _tmp_root
 	lv.enable_autosave = false
@@ -417,7 +429,8 @@ func _skip_run(full_end_json: String) -> void:
 	await _frames(6)
 	var sl := lv.local_slot
 	var l := LineT.of(lv.session)
-	var offered := l.has_slot(sl) and l.flavour(sl) == "staff" and l.offer_pending(sl)
+	var offered := l.has_slot(sl) and l.flavour(sl) == "staff" and l.offer_pending(sl) \
+		and String(s_notes(lv, sl)).contains("vow at a graveside")
 	var b := lv.hud_orchestrator.onboarding_overlay.get_current_beat(sl)
 	lv.hud_orchestrator.onboarding_overlay._next_btn.pressed.emit()     # Show me the valley
 	await _frames(2)
@@ -481,3 +494,45 @@ func _finish(launcher: RealmLauncher, base_orphans: int) -> void:
 	print("PROD_QUEST_LIVE: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
+
+
+static func s_notes(lv: LivingValley, sl: int) -> String:
+	return String((lv.session.quest_log.get_entry(sl, "orient_arrival").get("notes", [""]) as Array)[0])
+
+
+## A finalized creator chunk from the real creator data (CreatorRules), with `discipline` and an optional drive.
+static func _creator(discipline: String, drive: String = "") -> Dictionary:
+	var c := CreatorRules.default_creator()
+	c["discipline"] = discipline
+	if drive != "":
+		(c["lifepath"] as Dictionary)["drive"] = drive
+	return CreatorRules.finalize(c)
+
+
+## OQ15: a bow character (creator data, the kin drive): the card and the yard read as an archer's; "I know these
+## roads" on the card sets the line aside at once and Bramble waits at Harrow's Stable.
+func _bow_run() -> void:
+	var lv: LivingValley = (ResourceLoader.load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate() as LivingValley
+	lv.apply_session_config({"orientation": "offer", "creator": _creator("bow", "drive.kin"), "seed": 11})
+	lv.autosave_root = _tmp_root
+	lv.prefs_dir = _tmp_root
+	lv.enable_autosave = false
+	root.add_child(lv)
+	await _frames(6)
+	var sl := lv.local_slot
+	var l := LineT.of(lv.session)
+	var ov := lv.hud_orchestrator.onboarding_overlay
+	var body := s_notes(lv, sl)          # the arrival's journal text (the card shows the start choice now)
+	var bow_ok := l.flavour(sl) == "bow" and body.contains("three hares and a fox") and body.contains("kin you barely know") \
+		and int(LineT.requirements("yard", l.flavour(sl)).get("bow", 0)) == 3 and ov._dismiss_btn.text == "I know these roads"
+	ov._dismiss_btn.pressed.emit()       # I know these roads
+	await _frames(3)
+	var mounts := ValleyOrientation.of(lv).mounts() as ValleyMounts
+	_gate("OQ15", bow_ok and l.status(sl) == LineT.ST_SKIPPED and mounts != null and mounts.owns_horse(sl)
+		and not ov.has_quest_beat(sl),
+		"a bow character from creator data: an archer's arrival and yard; the skip sets the line aside and Bramble waits at the stable",
+		[l.flavour(sl), body.substr(0, 120), l.status(sl), mounts.horse_state(sl) if mounts != null else {}])
+	lv.prepare_for_teardown()
+	root.remove_child(lv)
+	lv.free()
+	await _frames(4)

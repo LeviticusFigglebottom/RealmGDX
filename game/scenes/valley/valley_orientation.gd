@@ -12,7 +12,7 @@ extends Node
 ##   yard     Ser Aldric's yard: combat_hit on a straw man or Aldric (light / heavy melee by the swing, arrows, spell
 ##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
 ##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
-##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`); a stand-in until it lands
+##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
 ##   barrow   mounted within BARROW_REACH_M of the Sunken Barrow's archway, or into the barrow by its portal
 ## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
 ## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
@@ -20,9 +20,6 @@ extends Node
 
 const NODE_NAME := "ValleyOrientation"
 const LineT := preload("res://quests/orientation/orientation_line.gd")
-const MOUNTS_PATH := "res://scenes/valley/valley_mounts.gd"
-## The stand-in stable until prod-mount merges (loaded by path, so deleting it at the merge needs no other edit).
-const MOUNT_STUB_PATH := "res://quests/orientation/orientation_mount_stub.gd"
 const AT_FLAGON_M := 4.5
 const BARROW_REACH_M := 12.0
 const CRAG_OUTLAWS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
@@ -168,9 +165,9 @@ func _boot() -> void:
 		l.line_finished.connect(_on_line_finished)
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not l.has_slot(slot) and _should_offer(cfg):
-		l.offer(slot, resolve_flavour())
+		l.offer(slot, resolve_flavour(), resolve_drive())
 	_bought_seen = _bought_count()
-	# A horse the line has given is Bramble's again after a load (the stand-in saves nothing; prod-mount saves its own).
+	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
 	var st := l.state(slot)
 	if "stable" in (st.get("done", []) as Array) or "stable" in (st.get("set_aside", []) as Array):
 		var m := mounts()
@@ -197,22 +194,27 @@ func _should_offer(cfg: Dictionary) -> bool:
 	return String(j.get("mode", "")) == "new_game"
 
 
-## The creator's starter discipline (docs/slice/creator/SCHEMA.md section 4, `creator.orientation_flavour`), from the
-## journey (prod-creator saves it there), else the launch config, else the OPENING preset, else blade.
+## The creator's starter discipline (docs/slice/creator/SCHEMA.md v1.1 section 4, `creator.orientation_flavour`) from
+## the journey's creator chunk (CreatorJourney.creator_from: the session's journey, else the launch config), else
+## the OPENING preset, else blade.
 func resolve_flavour() -> String:
 	var s := _session()
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
-	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
-	for src: Variant in [j.get("creator", {}), cfg.get("creator", {})]:
-		if src is Dictionary:
-			var f := String((src as Dictionary).get("orientation_flavour", (src as Dictionary).get("discipline", "")))
-			if f in LineT.FLAVOURS:
-				return f
-	var direct := String(cfg.get("orientation_flavour", ""))
-	if direct in LineT.FLAVOURS:
-		return direct
+	var c := CreatorJourney.creator_from(cfg, s)
+	for key: String in ["orientation_flavour", "discipline"]:
+		var f := String(c.get(key, ""))
+		if f in LineT.FLAVOURS:
+			return f
 	var preset := String(s.call(&"opening_preset_id")) if s != null and s.has_method(&"opening_preset_id") else ""
 	return String({"sellsword": "blade", "smuggler": "bow", "nobody": "bow", "hedge_witch": "staff", "pilgrim": "staff"}.get(preset, "blade"))
+
+
+## The creator's lifepath drive (why the character came), "" without a creator.
+func resolve_drive() -> String:
+	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
+	var c := CreatorJourney.creator_from(cfg, _session())
+	var lp: Dictionary = c.get("lifepath", {}) if c.get("lifepath") is Dictionary else {}
+	return String(lp.get("drive", ""))
 
 
 func _places() -> Dictionary:
@@ -238,18 +240,15 @@ func _places() -> Dictionary:
 	return out
 
 
-# ------------------------------------------------------------------ prod-mount (or its stand-in)
+# ------------------------------------------------------------------ prod-mount
 
 func mounts() -> Object:
 	if _mounts != null and is_instance_valid(_mounts):
 		return _mounts
 	_mounts = null
-	if ResourceLoader.exists(MOUNTS_PATH):
-		var sc: Script = load(MOUNTS_PATH)
-		if sc != null and sc.has_method(&"of"):
-			_mounts = sc.call(&"of", host)
-	if _mounts == null and ResourceLoader.exists(MOUNT_STUB_PATH):
-		_mounts = (load(MOUNT_STUB_PATH) as Script).call(&"of", host)
+	if host == null or host.get(&"world") == null:
+		return null
+	_mounts = ValleyMounts.of(host)   # prod-mount (docs/slice/prod-mount/QUEST_HOOKS.md)
 	if _mounts == null:
 		return null
 	for pair: Array in [[&"mount_acquired", _on_mount_acquired], [&"quest_offer_taken", _on_quest_offer_taken], [&"mounted", _on_mounted]]:

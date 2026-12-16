@@ -10,11 +10,8 @@ files disagree, prod-mount's file describes what the mount code does and this fi
 The quest finds the mount node at run time, so it works before and after prod-mount merges:
 
 ```gdscript
-# game/scenes/valley/valley_orientation.gd  ValleyOrientation._mounts()
-if ResourceLoader.exists("res://scenes/valley/valley_mounts.gd"):
-    mounts = load("res://scenes/valley/valley_mounts.gd").of(valley)     # prod-mount's ValleyMounts
-else:
-    mounts = OrientationMountStub.of(valley)                              # this lane's stand-in (below)
+# game/scenes/valley/valley_orientation.gd  ValleyOrientation.mounts()
+mounts = ValleyMounts.of(valley)     # prod-mount's node (merged into this branch)
 ```
 
 | prod-mount API (QUEST_HOOKS.md) | used by the quest for |
@@ -46,16 +43,9 @@ player enters the Hollowbone Barrow by its portal (`LivingValley._in_dungeon`), 
 | `stable_terms(slot) -> Dictionary` | `{earned: bool, reason: String}`: `earned` is true once this slot cleared the Watchtower Crag (step 6), with Maud's reason line ("The crag-rats had two of my colts off the south paddock. You put them in the dirt.") |
 | signal `step_started(slot, step_id)` / `step_completed(slot, step_id)` / `line_finished(slot, how)` | for any lane that wants to react |
 
-## The stand-in until prod-mount lands (`OrientationMountStub`)
+## The stand-in (removed)
 
-`game/quests/orientation/orientation_mount_stub.gd`, one node under LivingValley named `OrientationMountStub`,
-created only when `res://scenes/valley/valley_mounts.gd` does not exist. Same signals and calls as above, so the
-quest code has one path. It has no horse model and no riding: the interact key within 3 m of its stand-in anchor
-(world (44, 10), the paddock behind Ser Aldric's yard) opens the shared interaction card "Harrow's Stable" with
-"Buy Bramble (150 cp)" (through the one purse), the quest's earn choice, and "Saddle Bramble" once owned (sets the
-stub's mounted flag, emits `mounted`). It saves nothing: when prod-mount merges, its TRVL `valley_mounts` subsystem
-is the horse's save and the stub file can be deleted (nothing else references it).
-
-**Merge point:** when `claude/cloud-prod-mount` merges, delete `orientation_mount_stub.gd` (+ `.uid`); no other edit
-is needed. The orientation test `test_orientation_line_live.gd` then runs against the real stable (its gate on the
-stable uses only the API above).
+Until prod-mount landed, `OrientationMountStub` stood in with the same API. prod-mount (`8dc6915`) is merged into
+`claude/cloud-prod-quest`; the stub was deleted at the merge point and ValleyOrientation calls `ValleyMounts.of(valley)`
+directly. `test_orientation_live` OQ10/OQ11 run the real stable: the interact key at the rail (`try_interact`), Maud's
+card "earn" choice, "saddle", mount beside Bramble, and the ride to the archway (OQ15: the skip's `grant_horse`).
