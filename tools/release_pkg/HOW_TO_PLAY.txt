@@ -52,8 +52,11 @@ Settings > Controls, and a gamepad works too.
       keep the seed you are offered or roll another. "Advanced" opens the
       world rules and lets you watch the realm's history unfold before you
       enter it. "Begin Journey" on this page starts at once.
-    Step 2, Where you begin: choose your settlement and your background, the
-      life you led before the road brought you here.
+    Step 2, Where you begin: choose your settlement.
+    Step 3, Who you are: your face and figure (turn the figure, or begin
+      from one of the ready faces or Randomise), the road that brought you
+      here in four choices, and how you fight: blade, bow, staff, or blade
+      and spell. Each says what it gives you. Name yourself on the last page.
     Begin Journey: the realm is written, and you are written into it. You
       begin in the settlement you chose, and somebody there already knows
       your face. At the Sunken Flagon you will learn who, and why.

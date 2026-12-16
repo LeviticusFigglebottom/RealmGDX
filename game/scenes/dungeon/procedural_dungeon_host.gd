@@ -945,7 +945,7 @@ func join_player(slot: int, opts: Dictionary = {}) -> Dictionary:
 		float(opts.get("yaw", 0.0)),
 		_mat_voxel,
 		_mat_glow,
-		RigParts.villager(RigWorld.look(slot)),
+		CreatorJourney.slot_desc_or(slot, RigParts.villager(RigWorld.look(slot))),
 		StringName(opts.get("weapon", &"blade")),
 		actor_id
 	)
