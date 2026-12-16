@@ -7,9 +7,11 @@ extends Label3D
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const HudLayout := preload("res://ui/kit/hud_layout.gd")
 
 var _t := 0.0
 var _dur := 3.5
+var _card_k := 1.0
 static var _by_speaker: Dictionary = {}   # speaker id -> the label currently over their head
 static var _active: Array = []            # live BarkLabels (so modals can hide floating 3D barks)
 static var _all_hidden := false
@@ -81,7 +83,10 @@ func _process(dt: float) -> void:
 	# (fades in 0.25 s). The words stay in the caption log; the room only shows one voice at a spot.
 	if _t < _dur - 0.25 and _covered_by_newer():
 		_dur = _t + 0.25
-	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0)
+	# Never over a HUD card (help, onboarding, story card): stand back to nothing while it would cross one (P4 ui).
+	var over_card := HudLayout.covers_card(_screen_box())
+	_card_k = move_toward(_card_k, 0.0 if over_card else 1.0, dt / 0.2)
+	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0) * _card_k
 	modulate.a = a
 	if _t >= _dur:
 		queue_free()

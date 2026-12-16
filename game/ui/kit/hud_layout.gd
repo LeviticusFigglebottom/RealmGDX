@@ -213,10 +213,15 @@ static func _collect(n: Node, out: Array) -> void:
 const DEEPEN_COLOR := Color(0.035, 0.028, 0.022, 0.5)
 
 
+## HUD cards that floating world text (3D barks) must not cross: every deepened card (help, onboarding, story).
+static var _cards: Array = []
+
+
 static func deepen(c: Control, inset: float = 6.0) -> void:
 	if c == null or c.has_meta(&"hud_deepened"):
 		return
 	c.set_meta(&"hud_deepened", true)
+	_cards.append(weakref(c))
 	c.draw.connect(func() -> void:
 		var r := Rect2(Vector2(inset, inset), c.size - Vector2(inset, inset) * 2.0)
 		if r.size.x > 0.0 and r.size.y > 0.0:
@@ -224,3 +229,21 @@ static func deepen(c: Control, inset: float = 6.0) -> void:
 			sb.bg_color = DEEPEN_COLOR
 			sb.set_corner_radius_all(6)
 			c.draw_style_box(sb, r))
+
+
+## True when a screen box (viewport 2D units) crosses a visible HUD card. A 3D bark that would be drawn over the
+## help, the onboarding card or the story card stands back while it does (its words are in the caption log).
+static func covers_card(box: Rect2) -> bool:
+	if box.size == Vector2.ZERO:
+		return false
+	var keep: Array = []
+	var hit := false
+	for w: WeakRef in _cards:
+		var c := w.get_ref() as Control
+		if c == null:
+			continue
+		keep.append(w)
+		if not hit and c.is_inside_tree() and c.is_visible_in_tree() and c.get_global_rect().intersects(box):
+			hit = true
+	_cards = keep
+	return hit

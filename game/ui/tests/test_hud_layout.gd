@@ -10,6 +10,8 @@ extends SceneTree
 ##   L6  the layout audit catches an overlap and a stray when one is planted (negative control)
 ##   L7  the dialogue region (S09 talk panel) sits inside the safe rect and clear of the vitals, weapons, spell bar
 ##       and compass, which stay on screen beside it
+##   L8  a floating 3D bark's screen box is reported as crossing a visible HUD card (help / onboarding / story),
+##       and not once the card hides or the box moves clear (BarkLabel stands back while it crosses one)
 ## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
 ## Exit code = number of failures.
 
@@ -213,6 +215,20 @@ func _run() -> void:
 	await _frames(1)
 	var au2: Dictionary = Layout.audit_canvas(host2, c2)
 	ok(int(au2.overlaps) == 0 and int(au2.outside) == 0, "L6 the same two pieces in their own regions audit clean", au2.pairs)
+	# L8: barks never over a HUD card
+	var card := Panel.new()
+	host2.add_child(card)
+	Layout.place(card, Layout.STORY_CARD, c2)
+	card.size = Vector2(300, 120)
+	Layout.deepen(card)
+	await _frames(1)
+	var cr := card.get_global_rect()
+	var over := Layout.covers_card(Rect2(cr.position + Vector2(40, 20), Vector2(200, 40)))
+	var clear := Layout.covers_card(Rect2(c2 * 0.5, Vector2(200, 40)))
+	card.visible = false
+	var hidden_over := Layout.covers_card(Rect2(cr.position + Vector2(40, 20), Vector2(200, 40)))
+	ok(over and not clear and not hidden_over, "L8 a bark box over a visible HUD card is caught; clear or hidden card is not",
+		[over, clear, hidden_over])
 	host2.queue_free()
 	await _frames(2)
 
