@@ -84,7 +84,12 @@ $godotSuites = @(
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
-    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" }
+    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
+    # spell fire -> deed with the player as cause; the bucket response vs a control.
+    @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
+    @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
+    @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" }
 )
 
 if ($Profile -eq "full") {
