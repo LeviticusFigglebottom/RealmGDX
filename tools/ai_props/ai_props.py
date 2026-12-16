@@ -29,6 +29,7 @@ if HERE not in sys.path:
 
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
+import aip_mounts  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_things  # noqa: E402
 
@@ -71,6 +72,10 @@ SHEETS = [
     ("cart_raided", "Raided cart by the verge, and the escorted cart's pennant", [
         ("raided cart (cart_body_raided + cart_wheel + cart_wheel_broken)", "cart_raided"),
         ("escorted cart (cart + cart_pennant on the front right stave)", "cart_escorted"), "cart_pennant"]),
+    # The rider's horse and Harrow's Stable (aip_mounts.py, docs/slice/prod-mount/README.md).
+    ("horse", "Bramble, the bay riding mare (horse_*)", ["horse_stand", "horse_walk_a", "horse_walk_b", "horse_trot_a", "horse_trot_b",
+                                                       "horse_canter_a", "horse_canter_b", "horse_run_a", "horse_run_b", "horse_graze"]),
+    ("st_stable", "Harrow's Stable: two stalls, trough, hitching rail (belorgard_stable)", ["stable"]),
 ]
 LINEUP = ["songbird:bird_perch", "crow:crow_perch", "rabbit:rabbit_sit", "fox:fox_stand", "wolf:wolf_stand", "boar:boar_stand",
           "hind:deer_stand", "stag:stag_stand", "mule:mule_stand", "pack mule:mule_pack_stand", "stool:stool", "bench:bench",
@@ -82,12 +87,19 @@ def build_all():
     models.update(aip_animals.build())
     models.update(aip_things.build())
     models.update(aip_stations.build())
+    models.update(aip_mounts.build())
     return models
 
 
 def all_assemblies():
     out = dict(aip_things.ASSEMBLIES)
     out.update(aip_stations.ASSEMBLIES)
+    return out
+
+
+def all_placed():
+    out = dict(aip_stations.PLACED)
+    out.update(aip_mounts.PLACED)
     return out
 
 
@@ -101,7 +113,7 @@ def export_doc():
         "voxel_m": 0.0625,
         "surfaces": list(SURFACES),
         "assemblies": {name: [{"model": m, "at": list(at)} for (m, at) in parts] for name, parts in sorted(all_assemblies().items())},
-        "placed": {name: [{"model": m, "at": list(at), "turn": q} for (m, at, q) in parts] for name, parts in sorted(aip_stations.PLACED.items())},
+        "placed": {name: [{"model": m, "at": list(at), "turn": q} for (m, at, q) in parts] for name, parts in sorted(all_placed().items())},
         "models": {k: models[k].export() for k in sorted(models)},
     }
 

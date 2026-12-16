@@ -81,7 +81,7 @@ func _initialize() -> void:
 func _test_input_binder() -> void:
 	var tmp := _make_temp_dir("input")
 	var ib := InputBinder.new(true, "", tmp)
-	_check(ib.action_count() == 124, "input_122_actions", "got %d" % ib.action_count())
+	_check(ib.action_count() == 125, "input_122_actions", "got %d" % ib.action_count())
 
 	var toggles := ib.get_toggleable_hold_actions()
 	_check(toggles.size() == 6, "input_6_toggleable_hold", "got %s" % str(toggles))

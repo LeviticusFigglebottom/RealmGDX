@@ -121,6 +121,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `interact` | Interact / Talk | `KEY_E` | `JOY_BUTTON_X` | `press` | no | yes | Talk to NPC, open door, use object (`inn_evening.gd`) |
+| `call_horse` | Call Horse | `KEY_BACKSLASH` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |

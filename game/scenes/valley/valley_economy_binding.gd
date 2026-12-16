@@ -267,6 +267,7 @@ func after_world_ready() -> void:
 			enc.loot_dropped.connect(_on_loot_dropped)
 	apply_restored()
 	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
+	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
 

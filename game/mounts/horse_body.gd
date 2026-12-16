@@ -1,0 +1,421 @@
+class_name HorseBody
+extends Node3D
+## A rideable horse (lane prod-mount, docs/slice/prod-mount/README.md): one voxel model in gait frames
+## (data/ai/voxel_props.json horse_*), moved over the valley's ground by its own little simulation.
+##
+## Riding: the rider's commands (RigActor.move_dir / sprint / want_crouch, which the PlayerController sends as it
+## always does) are the reins. Forward asks for a trot, sprint for a canter that breaks into a gallop when held,
+## crouch collects her to a walk, back reins her in and then backs her. The heading turns toward the asked
+## direction no faster than the gait allows (MountData.turn_rate_at: the faster, the wider the turn), the turn
+## itself has weight (turn_accel), and the travel direction catches up the heading a little late (slide), so she
+## carries her momentum through a bend. Stamina drains at the canter and gallop and comes back at the walk and at
+## rest; at 0 she is blown and keeps to a trot until it is back to `blown_until`.
+## Ground: she follows the terrain (bridge decks included), refuses ground steeper than `max_climb_deg`, drops
+## deeper than `max_drop_m`, water deeper than `deep_m` and walls (a ray on world collision when it is there),
+## wades slowly through shallow water and goes a little faster on a road bed.
+## A called horse steers herself toward the caller the same way (around what she refuses). Per player slot: the
+## owner slot is a field; there is no singleton. The rider is carried through RigActor.carrier (one hook in
+## RigActor._move) and posed seated astride (RigActor._animate -> rider_pose).
+
+signal refused(reason: StringName)
+signal arrived
+
+const S := 1.0 / 16.0
+const MODEL := "horse"
+const BODY_HALF := 1.1               # m from the middle of the body to the chest
+const PROBE_NEAR := 0.6
+const PROBE_FAR := 1.5
+const WALL_RAY_Y := 0.9
+const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated hips, until it is measured
+
+var horse_id := "bramble"
+var horse_name := "Bramble"
+var owner_slot := -1
+var terrain: HorseTerrain = null
+var visuals := true
+var mode := &"idle"                  # idle | ridden | called | stabled
+var heading := 0.0                   # yaw: forward = (sin, 0, cos)
+var speed := 0.0                     # m/s along the heading (negative backs her)
+var yaw_rate := 0.0
+var travel := Vector3(0.0, 0.0, 1.0)
+var stamina := 100.0
+var blown := false
+var gait := &"halt"
+var sprint_t := 0.0
+var on_road := false
+var water_depth := 0.0
+var refusal := &""                   # what she refused this tick (&"" none)
+var refusals := {}                   # reason -> count
+var rider: RigActor = null
+var call_target := Vector3.INF
+var call_t := 0.0
+var exclude: Array[RID] = []
+var ticks := 0
+var tick_usec := 0                   # total, for the perf gate
+var idle_t := 0.0
+
+var _mesh: MeshInstance3D = null
+var _frame := ""
+var _phase := 0.0
+var _seat := Vector3(0.5, 28.0, -0.5) * S
+var _hip_h := SEAT_FALLBACK
+var _bob := 0.0
+var _pitch := 0.0
+var _detour_side := 1.0
+var _detour_t := 0.0
+var _detour_clear := 0.0
+
+
+func _init() -> void:
+	process_physics_priority = 20        # after the actors (RigActor ticks at 0): the rider is placed last
+
+
+func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
+	horse_id = p_id
+	horse_name = String(MountData.horse(p_id).get("name", p_id.capitalize()))
+	terrain = p_terrain
+	visuals = p_visuals
+	var mk: Dictionary = AiVoxelModels.model(MODEL + "_stand").get("markers", {})
+	var sd: Array = mk.get("saddle", [0, 28, -1])
+	_seat = Vector3(float(sd[0]) + 0.5, float(sd[1]), float(sd[2]) + 0.5) * S
+	stamina = MountData.rf("stamina_max", 100.0)
+	if visuals:
+		_mesh = MeshInstance3D.new()
+		_mesh.name = "HorseMesh"
+		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		add_child(_mesh)
+		_set_frame("stand")
+
+
+func forward() -> Vector3:
+	return Vector3(sin(heading), 0.0, cos(heading))
+
+
+## Puts her at `p` (on the ground there) facing `yaw`, standing still.
+func place(p: Vector3, yaw: float) -> void:
+	heading = wrapf(yaw, -PI, PI)
+	speed = 0.0
+	yaw_rate = 0.0
+	travel = forward()
+	var y := terrain.ground_y(p.x, p.z) if terrain != null else p.y
+	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
+	if not is_inside_tree():
+		position = Vector3(p.x, y, p.z)
+	_apply_visual()
+
+
+## The saddle's seat in the world (where the rider's hips sit).
+func seat_world() -> Vector3:
+	return global_transform * _seat
+
+
+func velocity() -> Vector3:
+	return travel * speed
+
+
+# ------------------------------------------------------------------ ticking
+
+func _physics_process(dt: float) -> void:
+	tick(dt)
+
+
+func tick(dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var t0 := Time.get_ticks_usec()
+	ticks += 1
+	refusal = &""
+	match mode:
+		&"stabled":
+			_rest(dt)
+		&"ridden":
+			if rider == null or not is_instance_valid(rider):
+				mode = &"idle"
+				rider = null
+			else:
+				_step(rider.move_dir, rider.sprint, rider.want_crouch, dt, true)
+		&"called":
+			_step(_call_intent(dt), false, false, dt, false)
+		_:
+			_step(Vector3.ZERO, false, false, dt, false)
+	if mode == &"ridden" and rider != null:
+		_place_rider()
+	tick_usec += Time.get_ticks_usec() - t0
+
+
+func _rest(dt: float) -> void:
+	speed = 0.0
+	yaw_rate = 0.0
+	gait = &"halt"
+	_stamina(dt)
+	if visuals:
+		_set_frame("stand")
+
+
+## Sets her off toward `target` (the caller), on her own legs over the ground.
+func call_to(target: Vector3) -> void:
+	call_target = target
+	call_t = 0.0
+	mode = &"called"
+
+
+func _call_intent(dt: float) -> Vector3:
+	call_t += dt
+	var to := call_target - global_position
+	to.y = 0.0
+	var d := to.length()
+	if d <= MountData.rf("call_arrive_m", 3.0):
+		mode = &"idle"
+		arrived.emit()
+		return Vector3.ZERO
+	var dir := to / d
+	# Around what she refuses: the first of a fan of headings whose ground she would take, keeping to the side she
+	# chose until the way to the caller has been clear for a moment (so she rounds a corner instead of dithering).
+	if _blocked_along(dir, 2.5) == &"":
+		_detour_clear += dt
+		if _detour_clear > 0.8:
+			_detour_t = 0.0
+		if _detour_t <= 0.0:
+			return dir
+	else:
+		_detour_clear = 0.0
+		_detour_t = 1.0
+	var s := _detour_side
+	for off: float in [0.5 * s, 1.0 * s, 1.6 * s, 2.2 * s, -0.5 * s, -1.0 * s, -1.6 * s, -2.2 * s]:
+		var cand := dir.rotated(Vector3.UP, off)
+		if _blocked_along(cand, 2.5) == &"":
+			_detour_side = signf(off)
+			return cand
+	return dir
+
+
+## The gait a called horse asks for at distance `d`.
+static func call_gait(d: float) -> StringName:
+	if d > 25.0:
+		return StringName(String(MountData.ride("call_speed_gait", "gallop")))
+	if d > 12.0:
+		return &"canter"
+	if d > 6.0:
+		return StringName(String(MountData.ride("call_near_gait", "trot")))
+	return &"walk"
+
+
+func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool) -> void:
+	var fwd := forward()
+	var dir := Vector3(dir_in.x, 0.0, dir_in.z)
+	var want := 0.0
+	var want_rate := 0.0
+	var reining := false
+	var max_turn := MountData.turn_rate_at(speed)
+	var pos := global_position
+	if dir.length_squared() > 0.01:
+		dir = dir.normalized()
+		var along := dir.dot(fwd)
+		if ridden and along < -0.7:
+			reining = true
+			want = 0.0 if speed > 0.3 else -MountData.rf("rein_back", 0.8)
+			sprint_t = 0.0
+		else:
+			var err := wrapf(atan2(dir.x, dir.z) - heading, -PI, PI)
+			var g := &"trot"
+			if not ridden:
+				g = call_gait(Vector2(call_target.x - pos.x, call_target.z - pos.z).length())
+				if blown and g in [&"canter", &"gallop"]:
+					g = &"trot"
+			elif collect:
+				g = &"walk"
+				sprint_t = 0.0
+			elif sprint and not blown:
+				sprint_t += dt
+				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
+			else:
+				sprint_t = 0.0
+			want = MountData.gait_speed(g)
+			if absf(err) > 1.3:
+				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
+			want_rate = clampf(err * 2.5, -max_turn, max_turn)
+	else:
+		sprint_t = 0.0
+	# The ground and water where she is.
+	var gy := terrain.ground_y(pos.x, pos.z)
+	var wy := terrain.water_y(Vector3(pos.x, gy, pos.z))
+	water_depth = maxf(0.0, wy - gy) if is_finite(wy) else 0.0
+	on_road = terrain.on_road(pos.x, pos.z)
+	if want > 0.0 and on_road:
+		want *= MountData.rf("road_bonus", 1.15)
+	if water_depth > MountData.rf("wade_m", 0.35):
+		want = clampf(want, -MountData.rf("wade_speed", 1.6), MountData.rf("wade_speed", 1.6))
+	# What lies ahead in the direction of travel: refuse it, or climb it slower.
+	var s := 1.0 if (want > 0.01 or (absf(want) <= 0.01 and speed >= 0.0)) else -1.0
+	if absf(want) > 0.01 or absf(speed) > 0.05:
+		var why := _blocked_along(fwd * s, 1.0)
+		if why != &"":
+			refusal = why
+			refusals[why] = int(refusals.get(why, 0)) + 1
+			refused.emit(why)
+			want = 0.0
+			if signf(speed) == s:
+				speed = 0.0                 # she balks at the edge
+		else:
+			var grade := _grade(fwd * s)
+			if grade > 0.0:
+				want *= 1.0 - 0.45 * clampf(grade / tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0))), 0.0, 1.0)
+	# Speed with momentum.
+	if want > speed:
+		speed = minf(want, speed + MountData.rf("accel", 2.6) * dt)
+	else:
+		var dec := MountData.rf("brake", 5.5) if reining else MountData.rf("coast", 2.4)
+		speed = maxf(want, speed - dec * dt)
+	# Weighty turning: the turn rate itself eases toward what is asked, inside what this speed allows.
+	var ta := MountData.rf("turn_accel", 4.0) * dt
+	yaw_rate = clampf(move_toward(yaw_rate, want_rate, ta), -max_turn, max_turn)
+	heading = wrapf(heading + yaw_rate * dt, -PI, PI)
+	fwd = forward()
+	travel = travel.lerp(fwd, 1.0 - exp(-MountData.rf("slide", 5.0) * dt))
+	travel.y = 0.0
+	travel = travel.normalized() if travel.length_squared() > 1e-6 else fwd
+	var np := pos + travel * speed * dt
+	if not terrain.inside(np.x, np.z):
+		np = pos
+		speed = 0.0
+	var ny := terrain.ground_y(np.x, np.z)
+	var y := pos.y
+	y = ny if absf(ny - y) > 1.5 else lerpf(y, ny, 1.0 - exp(-16.0 * dt))
+	global_position = Vector3(np.x, y, np.z)
+	gait = MountData.band_of(speed)
+	_stamina(dt)
+	idle_t = idle_t + dt if (absf(speed) < 0.05 and mode == &"idle") else 0.0
+	_apply_visual(dt)
+
+
+func _stamina(dt: float) -> void:
+	var g := MountData.gait(gait)
+	stamina = clampf(stamina - float(g.get("drain", 0.0)) * dt, 0.0, MountData.rf("stamina_max", 100.0))
+	if stamina <= 0.0:
+		blown = true
+	elif blown and stamina >= MountData.rf("blown_until", 35.0):
+		blown = false
+
+
+## The rise per metre of the ground ahead along `d` (unit, flat), measured between two points by the chest.
+func _grade(d: Vector3) -> float:
+	var p := global_position
+	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
+	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR)
+	return (terrain.ground_y(b.x, b.z) - terrain.ground_y(a.x, a.z)) / (PROBE_FAR - PROBE_NEAR)
+
+
+## Why she would not go along `d` (unit, flat) from here: &"slope", &"drop", &"water", &"edge", &"wall" or &"".
+func _blocked_along(d: Vector3, reach: float) -> StringName:
+	var p := global_position
+	var a := p + d * (BODY_HALF * 0.5 + PROBE_NEAR)
+	var b := p + d * (BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0))
+	if not terrain.inside(b.x, b.z):
+		return &"edge"
+	var g0 := terrain.ground_y(p.x, p.z)
+	var ga := terrain.ground_y(a.x, a.z)
+	var gb := terrain.ground_y(b.x, b.z)
+	var near := BODY_HALF * 0.5 + PROBE_NEAR
+	var limit := tan(deg_to_rad(MountData.rf("max_climb_deg", 36.0)))
+	# Here to the chest, and the chest to a stride beyond it: either rise refuses, either fall too deep refuses.
+	var far := BODY_HALF * 0.5 + PROBE_FAR * maxf(reach, 1.0) - near
+	if (gb - ga) / far > limit or (ga - g0) / near > limit:
+		return &"slope"
+	if ga - gb > MountData.rf("max_drop_m", 1.1) or g0 - ga > MountData.rf("max_drop_m", 1.1):
+		return &"drop"
+	var wy := terrain.water_y(Vector3(b.x, gb, b.z))
+	if is_finite(wy) and wy - gb > MountData.rf("deep_m", 1.1):
+		return &"water"
+	if is_inside_tree():
+		var space := get_world_3d().direct_space_state
+		if space != null:
+			var from := p + Vector3(0.0, WALL_RAY_Y, 0.0)
+			var q := PhysicsRayQueryParameters3D.create(from, from + d * (BODY_HALF + 0.6), 1, exclude)
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.6:
+				return &"wall"
+	return &""
+
+
+# ------------------------------------------------------------------ drawing
+
+func _apply_visual(dt := 0.0) -> void:
+	var p := global_position if is_inside_tree() else position
+	if terrain != null:
+		var f := p + forward() * BODY_HALF
+		var r := p - forward() * BODY_HALF
+		var want_pitch := atan2(terrain.ground_y(f.x, f.z) - terrain.ground_y(r.x, r.z), BODY_HALF * 2.0)
+		_pitch = want_pitch if dt <= 0.0 else lerpf(_pitch, want_pitch, 1.0 - exp(-10.0 * dt))
+	var b := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, -_pitch)
+	if is_inside_tree():
+		global_basis = b
+	else:
+		basis = b
+	if not visuals:
+		return
+	var gd := MountData.gait(gait)
+	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
+	var fr := String(gd.get("frame", "stand"))
+	if fr == "stand":
+		_set_frame("graze" if idle_t > 6.0 and fmod(idle_t, 14.0) > 6.0 else "stand")
+	else:
+		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
+
+
+func _set_frame(f: String) -> void:
+	if f == _frame or _mesh == null:
+		return
+	_frame = f
+	_mesh.mesh = AiVoxelModels.mesh(MODEL + "_" + f)
+
+
+func frame() -> String:
+	return _frame
+
+
+func draw_meshes() -> int:
+	return 1 if (_mesh != null and _mesh.visible and visible and _mesh.mesh != null) else 0
+
+
+# ------------------------------------------------------------------ the rider
+
+## RigActor._move hands the carried body here instead of walking it (the RigActor.carrier hook).
+func carry(actor: RigActor, _dt: float) -> void:
+	if actor == rider:
+		_place_rider()
+
+
+## Seated astride: thighs spread round her barrel, knees bent, heels down, hands forward on the reins. A minimal
+## riding pose on the procedural rig; prod-combat-anim owns its polish (README "for prod-combat-anim").
+func rider_pose(pose: Dictionary) -> void:
+	var r := PI / 180.0
+	pose[&"upper_leg_r"] = Vector3(-58.0 * r, 0.0, -30.0 * r)
+	pose[&"upper_leg_l"] = Vector3(-58.0 * r, 0.0, 30.0 * r)
+	pose[&"lower_leg_r"] = Vector3(78.0 * r, 0.0, 6.0 * r)
+	pose[&"lower_leg_l"] = Vector3(78.0 * r, 0.0, -6.0 * r)
+	pose[&"foot_r"] = Vector3(-18.0 * r, 0.0, 0.0)
+	pose[&"foot_l"] = Vector3(-18.0 * r, 0.0, 0.0)
+	pose[&"upper_arm_r"] = Vector3(-34.0 * r, 0.0, -6.0 * r)
+	pose[&"upper_arm_l"] = Vector3(-34.0 * r, 0.0, 6.0 * r)
+	pose[&"lower_arm_r"] = Vector3(-52.0 * r, 0.0, 0.0)
+	pose[&"lower_arm_l"] = Vector3(-52.0 * r, 0.0, 0.0)
+	var lean := clampf(speed / maxf(MountData.gait_speed(&"gallop"), 0.1), -0.3, 1.0) * 16.0
+	var t: Variant = pose.get(&"torso", Vector3.ZERO)
+	if t is Vector3:
+		pose[&"torso"] = Vector3((t as Vector3).x + lean * r, (t as Vector3).y, (t as Vector3).z)
+
+
+func _place_rider() -> void:
+	if rider == null or not is_instance_valid(rider) or not rider.is_inside_tree():
+		return
+	var amp := {&"trot": 0.045, &"canter": 0.05, &"gallop": 0.06}.get(gait, 0.0) as float
+	_bob = sin(_phase * TAU * 2.0) * amp
+	var seat := seat_world() + Vector3(0.0, _bob, 0.0)
+	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
+	rider.velocity = velocity()
+	rider.face_yaw = heading
+	var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
+	if hips is Node3D:
+		var h := (hips as Node3D).global_position.y - rider.global_position.y
+		if h > 0.1 and h < 1.2:
+			_hip_h = lerpf(_hip_h, h, 0.5)

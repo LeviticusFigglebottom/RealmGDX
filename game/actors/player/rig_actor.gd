@@ -87,6 +87,7 @@ var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rota
 var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
+var carrier: Node = null      # lane prod-mount: a mount carrying this body (HorseBody): it places the body, _move steps aside
 var block_dir := &""          # the guarded direction (directional blocks); &"" = any
 var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
 var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
@@ -444,6 +445,9 @@ func tick(dt: float) -> void:
 # ---------- movement ----------
 
 func _move(dt: float) -> void:
+	if carrier != null and is_instance_valid(carrier):
+		carrier.call(&"carry", self, dt)      # lane prod-mount: in the saddle the horse moves the body
+		return
 	var on_floor := is_on_floor()
 	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
@@ -777,7 +781,7 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor()
+	anim.on_floor = is_on_floor() or carrier != null
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
@@ -786,7 +790,10 @@ func _animate(dt: float) -> void:
 	anim.torso_lead_rad = torso_lead_rad
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
-	_pose(anim.evaluate(dt))
+	var pose := anim.evaluate(dt)
+	if carrier != null and is_instance_valid(carrier):
+		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
+	_pose(pose)
 
 
 func _pose(pose: Dictionary) -> void:

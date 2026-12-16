@@ -181,7 +181,7 @@ func _test_check_boot_subprocess_and_inproc() -> void:
 		and bool(report.get("chronicle_ok", false))
 		and bool(report.get("realm_voxel_ok", false))
 		and bool(report.get("input_binder_ok", false))
-		and int(report.get("input_action_count", 0)) == 124
+		and int(report.get("input_action_count", 0)) == 125
 		and int(report.get("input_map_registered", 0)) == 124
 		and bool(report.get("client_prefs_ok", false))
 		and int(report.get("client_prefs_count", 0)) == 40
