@@ -64,6 +64,8 @@ Who sits where:
 | 3D barks drawn across the story card and the help (owner view: "Truly, truly... worth a penny" over the story card) | `HudLayout.covers_card()`: a bark whose screen box crosses a visible deepened card (help, onboarding, story) stands back to nothing in 0.2 s while it does; its words stay in the caption log. test_hud_layout L8. |
 | WS3 S09 talk panel (integration 190c29a) placed itself with its own maths, over the help and the onboarding card | `HudLayout.DIALOGUE`: a modal region, centred, up to 1100 x 360 du, its bottom 12 du above the spell slot. Vitals, weapons, spell bar, compass and subtitles stay beside it; in the valley the prompt, feedback line, crosshair, lock marker and help stand aside (`ValleyHUD.set_dialogue_open`). test_hud_layout L7 checks it at 6 canvases. |
 | P3 request: stamina refused | `ValleyHUD.refuse_stamina()` flashes the stamina groove on the hero's `winded` noise. |
+| P3 (integration c2da58a): poise on the targeted enemy | The target bar (COMPASS region) has a 9 du gilt poise groove under the health, with quarter ticks. It turns amber under 25%, and its frame glows gold while the target reels ("Reeling - strike!"). A word-only update keeps the poise; a new target clears it. Frames `after/valley_07_combat_poise_low_stamina_2000x840.png`, `after/valley_08_combat_reeling_1920x1080.png`. |
+| P3: stamina pulse when running low; the groove showed the needs' regen pace, not stamina | The stamina groove now shows the hero's own stamina (RigActor vitals, every frame). Under 25% it breathes in its own colour (0.9 s); under reduced motion the outline holds steady instead. test_hud_layout L9. |
 
 ## Evidence
 
@@ -91,10 +93,11 @@ Journey first page) was looked at frame by frame. The layout audit printed `over
 | `tools/ci/run_godot_headless_ci.ps1 -Profile core` | 78/78 PASS (2282 s, before the 190c29a merge) |
 | `tools/ci/data_tools_ci.sh` | 55/55 (after the 190c29a merge) |
 | `tools/ci/overhaul_checks_ci.sh` | rc 0 |
-| `ui/tests/test_hud_layout.gd` (L1-L8, 6 canvases) | 64/64 |
+| `ui/tests/test_hud_layout.gd` (L1-L9, 6 canvases) | 67/67 |
 | test_wave8_inn_activities 36/36, test_wave10_inn_tales 38/38, test_inn_purse 10/10 | PASS |
 | test_m2_ux_and_knobs, test_ui_reskin, test_valley_polish, test_followups, test_opening_g32_scene_gate | rc 0 |
 | test_ws3_dialogue_s09, test_ws3_talk, test_ws3_valley_talk_live, test_ws3_hamlet_talk_live | rc 0 |
+| test_valley_polish | 20/21: INPUT `E_grain 0->0` (E at the market board buys no grain). Integration `c2da58a` fails it the same way; P4 does not touch interact |
 | test_live_play_fixes_b | 9/10: ARCH (Belorgard draw calls 568 > 180) predates P4 |
 | input_lint `--strict-raw`, raw_rng_lint, ui_skin_lint, lint_player_singleton | 0 hits each |
 
@@ -105,8 +108,8 @@ Journey first page) was looked at frame by frame. The layout audit printed `over
 - **WS6b spell HUD:** `valley_spell_hud.gd` is on `cloud-ws6b` and not merged. Once it merges it must place itself
   with `HudLayout.place(self, HudLayout.SPELL, ...)`; that is in the requests file. Until then the valley has no
   spell bar, and touch-cast shows H (the map at this commit). When WS6b lands it shows Caps Lock with no change here.
-- **Stamina vignette:** P3 asked for a vignette with the refuse flash. Only the flash is done: the HUD has no
-  vignette layer.
+- **Stamina vignette:** P3 asked for a vignette with the refuse flash. The HUD does the flash and the low pulse,
+  but it has no vignette layer.
 - **Inventory provenance:** the provenance lines show "q=161" (from `crafting/item_model.gd` provenance strings,
   which are stored data). Not changed here.
 - **Barks off-screen:** when two 3D barks overlap, the older one bows out. Barks are still Label3D with
