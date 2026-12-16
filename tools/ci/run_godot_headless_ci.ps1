@@ -108,7 +108,10 @@ $godotSuites = @(
     @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
     @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" },
     # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
-    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" }
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
+    # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
+    # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" }
 )
 
 if ($Profile -eq "full") {
