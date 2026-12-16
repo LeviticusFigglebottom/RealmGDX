@@ -72,7 +72,14 @@ $godotSuites = @(
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
     @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
-    @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" }
+    @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
+    # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
+    # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
+    @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
+    @{ Name = "test_ws9_census_dungeon"; Script = "res://tests/ws9/test_ws9_census_dungeon.gd" },
+    @{ Name = "test_ws9_census_inn"; Script = "res://tests/ws9/test_ws9_census_inn.gd" },
+    @{ Name = "test_ws9_census_valley"; Script = "res://tests/ws9/test_ws9_census_valley.gd" },
+    @{ Name = "test_ws9_census_hamlet"; Script = "res://tests/ws9/test_ws9_census_hamlet.gd" }
 )
 
 if ($Profile -eq "full") {

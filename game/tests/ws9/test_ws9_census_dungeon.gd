@@ -9,4 +9,9 @@ func _case() -> void:
 	scene_path = "res://scenes/dungeon/dungeon.tscn"
 	waypost_scene_id = "dungeon"
 	focus_path = "RealmTravelWaypost3D"
-	budgets = {}
+	budgets = {
+		# before WS9 (799aa17): estimate 3172, surfaces 1025, shadow surfaces 841, geometry 913, materials 128
+		"estimate_start_view": 950, "estimate_worst_heading": 970, "mesh_surfaces": 640, "shadow_surfaces": 435,
+		"geometry": 620, "materials": 65, "unmerged_box_leaves": 112, "min_baked_parts": 340,
+		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
+	}

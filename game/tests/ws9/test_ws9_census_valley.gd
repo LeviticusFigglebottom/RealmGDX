@@ -13,8 +13,15 @@ func _case() -> void:
 	settle_frames = 12
 	waypost_scene_id = "valley"
 	focus_path = "RealmTravelWaypost3D"
-	extra_focus = ["ValleySmallDungeon"]   # the Hollowbone Barrow with its WS8 occupant faction
-	budgets = {}
+	extra_focus = ["WS9BarrowFactionTwin"]   # the Hollowbone Barrow's WS8 occupant faction, built with visuals
+	budgets = {
+		# before WS9 (799aa17, headless: no world visuals): estimate 22, waypost 10 surfaces / 2 shadow / 2 materials
+		# (e3ff8a9's two-surface bake; ~80 boxes before that, ~395 windowed draw calls)
+		"estimate_start_view": 22, "estimate_worst_heading": 28, "mesh_surfaces": 29, "geometry": 27,
+		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "RealmTravelWaypost3D.materials": 1,
+		"min_RealmTravelWaypost3D.baked_parts": 70,
+		"WS9BarrowFactionTwin.mesh_surfaces": 6, "WS9BarrowFactionTwin.shadow_surfaces": 6, "min_WS9BarrowFactionTwin.multimesh_instances": 8,
+	}
 
 
 func _prepare(s: Node) -> void:
@@ -37,3 +44,28 @@ func _focus(s: Node) -> void:
 	actor.set("face_yaw", atan2(0.0, -1.0))
 	for _i in 10:
 		await process_frame
+	_build_barrow_faction_twin(s, world)
+
+
+## Headless boots the valley without visuals, so the barrow's occupants (WS8) draw nothing here. Build their visual
+## twin as valley_world._build_embedded_dungeon does (same zone seed, grammar, reach and DungeonBestiary.setup, with
+## visuals on) under a node of its own 400 m below the square, and census it as "WS9BarrowFactionTwin" (it also
+## counts in the scene totals, out of every view).
+func _build_barrow_faction_twin(s: Node, world: Variant) -> void:
+	var dz: Dictionary = world.get("session").get("valley_map").call("dungeon_zone")
+	var d_seed := int(dz.get("dungeon_seed", 4001))
+	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
+	var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+	var built: Dictionary = DungeonGrammar.build(plan, null, Vector3i.ZERO)
+	var walk := DungeonWalkability.lint(built, {keep_reach = true})
+	var dsz: Vector3i = (built["volume"] as VoxelVolume).get_size()
+	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
+	built["local_off"] = d_off
+	var twin := Node3D.new()
+	twin.name = "WS9BarrowFactionTwin"
+	twin.position = Vector3(0.0, -400.0, 0.0)   # out of the square's view: only its own census counts it
+	s.add_child(twin)
+	var best := DungeonBestiary.new()
+	twin.add_child(best)
+	var sm: Dictionary = best.setup(built, walk.get("reach", {}), d_seed, twin.position, d_off, true)
+	_ok("barrow_faction", int(sm.get("occupants", sm.get("count", 1))) > 0, "the barrow twin has its occupant faction: %s" % str(sm).left(160))
