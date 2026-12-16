@@ -758,6 +758,16 @@ func on_weapon_swing(
 	return _record_bridge_event(&"swing", r, {"family": family, "heavy": heavy, "actor_id": actor_id, "pitch": pitch})
 
 
+## P3 combat-feel: one layer of a layered combat sound (CombatImpactFeel.audio / whoosh): any catalogue cue at a
+## pitch and volume. The layers of one blow are played together; SoundBank throttles a cue that repeats too fast.
+func play_layer(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.0, vol_db: float = 0.0) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var p := _next_pitch("layer:" + String(cue), eff_slot, pitch, 0.03)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db)
+	return _record_bridge_event(&"layer", r, {"cue": cue, "pitch": p})
+
+
 ## Direct trigger for combat armour impacts (and optional target body hurt cue).
 func on_combat_hit(
 	armour_material: String,
