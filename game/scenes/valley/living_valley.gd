@@ -526,6 +526,7 @@ func _ready() -> void:
 		var init_wild_st: Dictionary = session.last_voxel_state_summary["wilderness_sites_state"] as Dictionary
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
+	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
@@ -1176,6 +1177,7 @@ func _bind_hud_orchestrator() -> void:
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
 	}
+	ctx.merge(ValleyEconomyBinding.of(self).hub_ctx(), true)  # WS7: ledger, crafting, progression, one purse
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1224,7 +1226,7 @@ func _refresh_orchestrator_context() -> void:
 		if hud_orchestrator.screens_host.market_screen != null:
 			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, null, _build_orchestrator_market_state(),
+				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
 				session.chronicle, session.notice_feed,
 				session.game_session.bus if session.game_session != null else null,
 				actor_id, cult, _in_dungeon, false
@@ -2234,6 +2236,8 @@ func action_context_interact() -> void:
 					_hud_last_sig = ""
 					_refresh_hud_if_dirty()
 				return
+		if ValleyEconomyBinding.of(self).try_interact(pos):  # WS7/Q5: caravan carts and re-hosted props
+			return
 
 		if show_legacy_kiosk_props:
 			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
@@ -2358,6 +2362,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			road_encounters.import_state_dict(loaded_enc_state as Dictionary)
 		if loaded_wild_state is Dictionary and not (loaded_wild_state as Dictionary).is_empty() and wilderness_sites != null and is_instance_valid(wilderness_sites):
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
+		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
@@ -2443,10 +2448,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
 		# G casts only with the staff in hand (spec 4.3 F); otherwise a short "no focus" shake.
+		# WS6: the bolt is the slot's Flame / Tide / Storm on MatterSim (ValleySpellCaster), not a generic arcane bolt.
 		if weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
-			action_cast_spell_bolt(1.0, "arcane")
+			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
 		elif player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+	elif _action_pressed(event, &"spell_slot_1"):
+		action_select_spell(0)
+	elif _action_pressed(event, &"spell_slot_2"):
+		action_select_spell(1)
+	elif _action_pressed(event, &"spell_slot_3"):
+		action_select_spell(2)
+	elif _action_pressed(event, &"spell_radial"):
+		action_select_spell(-1)
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_burn"):
 		action_perform_deed("burn_granary")
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_grain"):
@@ -2976,10 +2990,53 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	return last_projectile_fired
 
 
+## WS6 (R15): the valley's Flame, Tide and Storm on MatterSim. Built on first use; see valley_spell_caster.gd.
+var _spells: ValleySpellCaster = null
+var _fire_crew: ValleyFireCrew = null
+
+
+func _valley_spells() -> ValleySpellCaster:
+	if _spells != null and is_instance_valid(_spells):
+		return _spells
+	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless"})
+	_spells.name = "ValleySpells"
+	add_child(_spells)
+	_spells.bind_session(session)
+	if world != null and world.landscape != null and world.landscape.site_plan != null:
+		_spells.plan_sites = world.landscape.site_plan.sites
+		_spells.view_parent = world
+	if world != null and world.overworld != null and world.overworld.field != null:
+		var fld: Variant = world.overworld.field
+		_spells.ground_fn = func(x: float, z: float) -> float: return float(fld.height_at(x, z))
+	if player_actor != null:
+		var person := int(session.game_session.slots.person_of(local_slot)) if (session != null and session.game_session != null) else 0
+		var pa := player_actor
+		_spells.register_player(local_slot, player_actor.actor_id, person, func() -> Vector3: return pa.global_position if is_instance_valid(pa) else Vector3.ZERO)
+	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
+		_fire_crew = ValleyFireCrew.new()
+		_fire_crew.bind(_spells, ai_director.residents)
+	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
+		if hud != null:
+			hud.show_toast("Spell: %s" % spell_name))
+	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
+		if hud != null:
+			hud.show_toast("The spell fizzles: %s." % why))
+	return _spells
+
+
+## Selects the slot's spell: 0 Flame, 1 Tide, 2 Storm; -1 cycles to the next.
+func action_select_spell(index: int) -> Dictionary:
+	if index < 0:
+		return _valley_spells().cycle_spell(local_slot, 1)
+	return _valley_spells().select_spell(local_slot, index)
+
+
 ## Casts a staff bolt that lands under the crosshair.
 func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
+	if element == "arcane":
+		element = _valley_spells().element_of(local_slot)
 	var clamped_c := clampf(charge_amount, 0.3, 1.0)
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()
@@ -3006,6 +3063,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	# The spell itself: a cast command for this slot onto the MatterSim site the bolt lands on (if any).
+	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
@@ -3013,7 +3072,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		var was_m := AudioServer.is_bus_mute(0)
-		audio_bridge.on_spell_event(element, "cast", player_actor.global_position, local_slot, "spell_bolt", player_actor.actor_id)
+		audio_bridge.on_spell_event(String(spell_res.get("school", element)), "cast", player_actor.global_position, local_slot, String(spell_res.get("spell", "spell_bolt")), player_actor.actor_id)
 		if was_m or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 
@@ -3021,6 +3080,7 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"ok": true,
 		"variant": "spell_bolt",
 		"element": element,
+		"spell": spell_res,
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
