@@ -120,4 +120,20 @@ spawns 12 cubes, ring 8, opening marker 8 boxes; FEEL-10 cubes gone within 20 fr
 parry; FEEL-14 no camera kick under reduced motion.
 
 ### Existing suites
-CI_TABLE
+Run on this branch after merging integration `190c29a` (merge commit `4ab51d4`), APPDATA isolated per run.
+
+| gate | result | note |
+|---|---|---|
+| `tools/ci/data_tools_ci.sh` | 55/55 PASS | includes input_lint, raw_rng_lint, save_audit, fork_drift |
+| `tools/ci/overhaul_checks_ci.sh` | PASS or NEEDS_PC only | NEEDS_PC rows need probe data from a windowed run (not P3) |
+| `run_godot_headless_ci.ps1 -Profile core` | 76/77 (before the `190c29a` merge) | the one failure was R3-PERF-02 (`test_ai_round_three`, a p95 timing budget) while other lanes loaded the CPU; rerun alone 9/9 PASS. Base `900cf90` was also 76/77 (its failure: `test_windup_pose_face`) |
+| `test_combat_impact_feel` (FEEL-01..15) | 15/15 | |
+| `test_combat_feedback_vfx` | 27 checks, 0 failed | |
+| `test_combat_brains` | 17/17 | |
+| `test_ws8_dungeon_occupants` | 11/11 | |
+| `test_ws8b_species_hooks` | 10/10 | |
+| `test_ws8b_barrow_save` | 11/11 | |
+| `test_ws8b_ranged_spells` | 8/8 | |
+| `test_ws8_valley_dungeon_combat` | 6/6 | |
+| `test_ws8b_valley_barrow` | 5/5 | |
+| `test_overhaul_p6b_live_combat` | 8/10 | P6B-08 (bow arrow / spell) and P6B-09 (district HUD) fail the same way on base `900cf90`: not P3 |
