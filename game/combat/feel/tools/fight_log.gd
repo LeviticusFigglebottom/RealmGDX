@@ -328,7 +328,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 		var foes := _foes()
 		var alive: Array = []
 		for r: Dictionary in foes:
-			if bool(r.get("valid", false)):
+			if bool(r.get("valid", false)) or bool(r.get("lurking", false)):
 				alive.append(r)
 		_watch(foes, a)
 		_pull_hooks(hooks)
