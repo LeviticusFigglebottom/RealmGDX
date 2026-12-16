@@ -4,6 +4,7 @@ extends SceneTree
 ##              their own start settlement, on the wizard's own Chronicle, with different OPENING ties.
 ##   JC08-JC10  a new journey starts at 18:00 on the OPENING start date (N days before a core holiday), and the
 ##              sky clock shows it.
+##   JC17       the start hour travels as the session-config key `start_hour` (wizard -> valley; WS4's clock reads it).
 ##   JC11-JC16  valley -> F7 inn -> F7 valley keeps the seed, the Chronicle hash, the start settlement and the
 ##              background; the inn gets the background's OPENING preset, not the world preset.
 ##
@@ -229,6 +230,16 @@ func _section_start_time(j: Dictionary) -> void:
 	var rig_hour := v.atmosphere_rig.get_hour() if v.atmosphere_rig != null else -1.0
 	_gate("JC10", absf(rig_hour - 18.0) < 0.25,
 		"the sky clock opens at dusk with the Chronicle", "rig_hour=%.3f" % rig_hour)
+	# The start hour is a session-config key (`start_hour`) that the wizard sets and WS4's living clock also reads.
+	var cfg: Dictionary = j.get("cfg", {}) as Dictionary
+	var cfg_h := JourneyStartT.start_hour_from_config(cfg)
+	var dawn := JourneyStartT.opening_start(0, "hearthfolk", 0, 6.5)
+	var dflt := JourneyStartT.opening_start(0, "hearthfolk", 0)
+	_gate("JC17", cfg.has(JourneyStartT.START_HOUR_KEY) and is_equal_approx(cfg_h, 18.0)
+		and is_equal_approx(JourneyStartT.start_hour_from_config({}), 18.0)
+		and int(dawn["tick"]) == 390 and int(dflt["tick"]) == 1080,
+		"the wizard asks for 18:00 through the shared `start_hour` key; the start moment follows it",
+		"cfg start_hour=%.2f, 06:30 -> tick %d, default -> tick %d" % [cfg_h, int(dawn["tick"]), int(dflt["tick"])])
 
 
 func _section_travel(launcher: RealmLauncher, j: Dictionary) -> void:

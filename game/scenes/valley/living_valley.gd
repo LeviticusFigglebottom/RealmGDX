@@ -214,6 +214,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
+		# Same key WS4's ValleyClockHooks.mount reads; the clock leaves a journey already past minute 0 alone.
+		opts[_JourneyStart.START_HOUR_KEY] = _JourneyStart.start_hour_from_config(session_config)
 	return opts
 
 

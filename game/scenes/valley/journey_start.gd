@@ -3,7 +3,10 @@ extends RefCounted
 ##
 ##   opening_preset_for_background(bg) -> String        the wizard background's OPENING preset id (people/data/backgrounds.json)
 ##   resolve_opening_tie(chronicle, sid, person, bg)    the personal tie, drawn against the live Chronicle's residents
-##   opening_start(now_tick, culture_id, near_days)      the start moment: 18:00, `near_days` before the next core holiday
+##   opening_start(now_tick, culture_id, near_days, start_hour)
+##                                                      the start moment: `start_hour` (default 18:00), `near_days`
+##                                                      before the next core holiday
+##   start_hour_from_config(cfg)                         the journey's start hour from a session config (`start_hour`)
 ##
 ## Pure functions of the Chronicle state and the wizard's choices: no RNG, so two runs with the same journey agree,
 ## and every client derives the same tie and start (MULTIPLAYER_READY).
@@ -18,7 +21,10 @@ extends RefCounted
 
 const _Opening = preload("res://people/opening.gd")
 
+## Lead decision Q4: a new journey arrives at dusk. The same value as WS4's LivingClock.DEFAULT_JOURNEY_START_HOUR
+## (world/clock/living_clock.gd); both read the session config key START_HOUR_KEY, which the New Journey wizard sets.
 const START_HOUR := 18
+const START_HOUR_KEY := "start_hour"
 const TICKS_PER_DAY := 1440
 const DAYS_PER_YEAR := 360
 const DAYS_PER_SEASON := 90
@@ -173,10 +179,19 @@ static func core_holidays(culture_id: String) -> Array[Dictionary]:
 	return out
 
 
-## The OPENING start moment at or after `now_tick`: 18:00 on the day `near_days` before the next core holiday of
-## `culture_id`. {tick, day, hour, holiday_id, holiday_name, days_before}
-static func opening_start(now_tick: int, culture_id: String, near_days: int = DEFAULT_NEAR_HOLIDAY_DAYS) -> Dictionary:
-	var dusk_min := START_HOUR * 60
+## The start hour a session config asks for (`start_hour`, 0.0-23.99), else START_HOUR (18:00).
+static func start_hour_from_config(cfg: Dictionary) -> float:
+	var v: Variant = cfg.get(START_HOUR_KEY, null)
+	if v is float or v is int:
+		return clampf(float(v), 0.0, 23.99)
+	return float(START_HOUR)
+
+
+## The OPENING start moment at or after `now_tick`: `start_hour` (default 18:00) on the day `near_days` before the
+## next core holiday of `culture_id`. {tick, day, hour, holiday_id, holiday_name, days_before}
+static func opening_start(now_tick: int, culture_id: String, near_days: int = DEFAULT_NEAR_HOLIDAY_DAYS,
+		start_hour: float = float(START_HOUR)) -> Dictionary:
+	var dusk_min := clampi(int(round(clampf(start_hour, 0.0, 23.99) * 60.0)), 0, TICKS_PER_DAY - 1)
 	var today := floori(float(now_tick) / float(TICKS_PER_DAY))
 	var best_day := -1
 	var best_hol: Dictionary = {}
@@ -196,7 +211,7 @@ static func opening_start(now_tick: int, culture_id: String, near_days: int = DE
 	return {
 		"tick": best_day * TICKS_PER_DAY + dusk_min,
 		"day": best_day,
-		"hour": START_HOUR,
+		"hour": float(dusk_min) / 60.0,
 		"holiday_id": String(best_hol.get("id", "")),
 		"holiday_name": String(best_hol.get("name", "")),
 		"days_before": nd if not best_hol.is_empty() else 0,

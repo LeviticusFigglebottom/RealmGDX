@@ -391,8 +391,9 @@ static func _settlement_exists(ch: Object, sid: int) -> bool:
 ##
 ## New Journey keys (WS1, all optional): `chronicle` (the wizard's live Chronicle, adopted when its state hash
 ## matches `chronicle_state_hash`), `settlement_id` (the chosen start settlement), `adopt_person`, `background`
-## (the wizard background Dictionary), `opening_start` (true: run the clock to 18:00 on the OPENING start date and
-## draw the background's personal tie), `history_years` (years to replay when the wizard world cannot be adopted).
+## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 18:00) on the
+## OPENING start date and draw the background's personal tie), `history_years` (years to replay when the wizard
+## world cannot be adopted).
 func boot(opts: Dictionary = {}) -> Dictionary:
 	var err := _DataRoot.missing_error()
 	if err != "":
@@ -479,9 +480,11 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	journey = {}
 	var opening_start := bool(opts.get("opening_start", false))
 	if opening_start:
-		# OPENING (slice plan Q4): a new journey starts at dusk, 18:00, a few days before a core holiday.
+		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
+		# core holiday.
 		var near_days := int(overrides.get(_JourneyStart.NEAR_HOLIDAY_KNOB, _JourneyStart.DEFAULT_NEAR_HOLIDAY_DAYS))
-		var start := _JourneyStart.opening_start(_current_chronicle_tick(), settlement_culture(active_settlement_id), near_days)
+		var start_h := _JourneyStart.start_hour_from_config(opts)
+		var start := _JourneyStart.opening_start(_current_chronicle_tick(), settlement_culture(active_settlement_id), near_days, start_h)
 		if int(start["tick"]) > _current_chronicle_tick():
 			chronicle.call(&"run_to_tick", int(start["tick"]))
 		start["date"] = String(chronicle.call(&"get_date"))
