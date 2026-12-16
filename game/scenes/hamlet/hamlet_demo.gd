@@ -782,6 +782,7 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"save_dir": saves_root,
 	})
 	_last_calendar_tick = cur_tick
+	HamletTalk.of(self).bind_people()  # WS3: the hamlet's own people to talk to, bound like the ledger above
 	if world_hud.onboarding_overlay != null:
 		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
 
@@ -986,7 +987,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if world_hud != null and world_hud.is_dev_console_open():
 		return
+	if world_hud != null and world_hud.is_dialogue_open():
+		return  # WS3: the talk panel has the keys
 	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
+		if HamletTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+			get_viewport().set_input_as_handled()
+			return
 		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
 		var ev_near := hamlet_events.find_nearest_event(player_actor.global_position) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
 		var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
