@@ -1509,6 +1509,7 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 		"guard_broken": res == "guard_broken",
 		"downed": result == "downed" or result == "killed",
 		"zone": String(info.get("zone", "")),
+		"counter": bool(info.get("counter", false)) and res == "hit",
 		"swept": true,
 		"sparks_spawned": 0,
 	}

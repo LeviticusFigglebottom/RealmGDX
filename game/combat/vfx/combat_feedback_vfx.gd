@@ -44,6 +44,7 @@ extends Node3D
 const VOXEL := 1.0 / 16.0
 const MAX_BURST_CUBES := 64
 const MAX_IMPACT_CUBES := 12              # one spawn_impact: the material burst and the streak
+const MAX_HEAVY_CUBES := 14               # one spawn_heavy_burst or spawn_ground_ring (P3)
 const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
@@ -408,6 +409,50 @@ func spawn_ring(at: Vector3, radius: float, color: Color, cubes := 8, life := 0.
 		var d := Vector3(cos(a), 0.0, sin(a))
 		_cubes.append({"pos": at + d * radius * 0.35, "vel": d * (radius / maxf(life, 0.05)) * 1.6, "life": life,
 			"max_life": life, "size": 2.0 * VOXEL, "color": color, "hang": 1.0, "grav": 0.0, "drag": 5.0})
+		made += 1
+	return made
+
+
+## P3: the extra weight of a heavy blow, a riposte or a kill, so it reads at third-person range: a second, larger
+## burst of the material's cubes thrown wider and a big hot flash. `factor` > 1 scales count and size. At most
+## MAX_HEAVY_CUBES cubes.
+func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: float, source := "player") -> int:
+	if factor <= 1.0 or not _event_allowed(source + ":heavy"):
+		return 0
+	var made := 0
+	if _cubes.size() < MAX_BURST_CUBES:
+		_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.16, "max_life": 0.16, "size": 4.0 * VOXEL * factor,
+			"color": COLOR_FLASH, "hang": 1.0})
+		made += 1
+	var cols: Array = spec.get("colors", ["#ffffff"])
+	var count := clampi(roundi(float(spec.get("count", 4)) * factor), 2, MAX_HEAVY_CUBES - 1)
+	var size := float(spec.get("size_vox", 2.0)) * lerpf(1.0, factor, 0.5)
+	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, factor, 0.5)
+	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, factor, 0.5)
+	var start := _cubes.size()
+	for i in count:
+		var col := Color.html(String(cols[i % maxi(cols.size(), 1)]))
+		made += _burst(at, normal.rotated(Vector3.UP, 0.9 * float(i)), col, 1, minf(float(spec.get("cone_deg", 110.0)) * 1.4, 179.0),
+			speed * (0.8 + 0.1 * float(i % 4)), life, size, 0.0)
+	for i in range(start, _cubes.size()):
+		_cubes[i]["grav"] = float(spec.get("gravity", 9.8))
+		_cubes[i]["cool"] = (_cubes[i]["color"] as Color).darkened(0.5)
+	return made
+
+
+## P3: a ring of dust cubes rolling out along the ground from a body knocked back hard (at = its feet).
+func spawn_ground_ring(at: Vector3, radius: float, color: Color, cubes := 12, life := 0.5, size_vox := 3.0, source := "player") -> int:
+	if not _event_allowed(source + ":ground"):
+		return 0
+	var made := 0
+	for i in mini(cubes, MAX_HEAVY_CUBES):
+		if _cubes.size() >= MAX_BURST_CUBES:
+			break
+		var a := TAU * (float(i) + 0.5 * float(i % 2)) / float(cubes)
+		var d := Vector3(cos(a), 0.0, sin(a))
+		_cubes.append({"pos": at + d * radius * 0.25 + Vector3(0.0, size_vox * VOXEL * 0.5, 0.0),
+			"vel": d * (radius / maxf(life, 0.05)) * 1.8 + Vector3(0.0, 0.5, 0.0), "life": life, "max_life": life,
+			"size": size_vox * VOXEL, "color": color, "hang": 1.0, "grav": -0.4, "drag": 4.5, "cool": color.darkened(0.3)})
 		made += 1
 	return made
 

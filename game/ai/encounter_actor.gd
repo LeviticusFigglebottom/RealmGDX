@@ -335,6 +335,8 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 	var to_attacker := (global_position - target.global_position) * Vector3(1, 0, 1)
 	var from_back := to_attacker.length() > 0.01 and target.global_transform.basis.z.dot(to_attacker.normalized()) < -0.707
 	var dmg := float(spec.get("damage", 12.0)) * hb.multiplier()
+	var counter := EncounterTuning.counter_mult(target, EncounterTuning.attack_age(fsm))   # P3: the hero caught mid-swing
+	dmg *= counter
 	var kb: Dictionary = CombatData.combat("feedback").get("knockback_mps", {})
 	var knock_v := float(kb.get("shove", 3.4)) if shove else (float(fam.knock[1 if fsm.heavy else 0]) if fam.has("knock") else 1.2)
 	var hp_before := target.hp
@@ -351,9 +353,10 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 		damage = dmg, dtype = "crush" if (shove or family == &"heavy") else "cut",
 		knock = knock_v,
 		guard_break = bool(spec.get("guard_break", false)),
-		poise = float(spec.get("poise", 10.0)),
+		poise = float(spec.get("poise", 10.0)) * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false,
 		clip_t = fsm.clip_t,
+		counter = counter > 1.0,
 		attack_id = String(spec.get("id", "")),
 		encounter_id = encounter_id,
 	}

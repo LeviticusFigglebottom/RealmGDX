@@ -775,6 +775,9 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
 		# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
 		if _token_held_by_other(rec, rows):
+			_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
+			continue
+		if _try_lunge(rec, rows):
 			continue
 		var before := Vector3(rec.cell)
 		ai.cell_pos = before - a_off
@@ -795,6 +798,7 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 		var st := String(res.get("state", "idle"))
 		if st == "telegraph":
 			rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+			rec.windup_at = sim_time
 		# Face the quarry.
 		if ai.target_slot >= 0 and ai.actors_by_slot.has(ai.target_slot):
 			var tp: Vector3 = (ai.actors_by_slot[ai.target_slot] as Dictionary).pos
@@ -898,6 +902,16 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 	var tp := target.global_position
 	var push := Vector3(tp.x - at.x, 0.0, tp.z - at.z)
 	var dist := push.length()
+	if bool(rec.get("lunging", false)):
+		# P3: the lunge lands: the body hops in along its line to striking distance (no further than lunge_m).
+		rec.lunging = false
+		var want := dist - (float(rec.reach_m) + float(rec.radius) + PLAYER_RADIUS_M)
+		var lunge := float(EncounterTuning.species(String(rec.species)).get("lunge_m", 0.0))
+		if want > 0.0 and dist > 0.01:
+			rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + push.normalized() * minf(want + 0.1, lunge + 0.3) / S)
+			at = cell_to_world(rec.cell)
+			push = Vector3(tp.x - at.x, 0.0, tp.z - at.z)
+			dist = push.length()
 	var h := float(_rig_height.get(rec.species, 1.2))
 	var hit_pt := tp + Vector3(0.0, 1.1, 0.0)
 	var base := {
@@ -909,13 +923,16 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 		base["hp_lost"] = 0.0
 		enemy_attack_resolved.emit(base)
 		return base
+	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
+	dmg *= counter
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
 		from_back = false, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
-		knock = 0.9, guard_break = false, poise = 12.0, riposte = false, clip_t = 0.0,
+		knock = 0.9, guard_break = false, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
+		riposte = false, clip_t = 0.0, counter = counter > 1.0,
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
 	}
 	var hp_before := target.hp
@@ -923,6 +940,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 	base["result"] = String(result)
 	base["hp_lost"] = maxf(0.0, hp_before - target.hp)
 	base["damage"] = dmg
+	base["counter"] = counter > 1.0 and String(result) in ["hit", "downed", "killed"]
 	if result == &"parried":
 		rec.hold_t = 0.0
 		rec.reel_t = float(rec.reel_s)          # a parried monster reels: a riposte opening
@@ -945,20 +963,91 @@ func nudge_target(id: String, delta: Vector3) -> void:
 
 ## P3: true while another occupant holds the attack token on the same player and `rec` is already near enough to
 ## strike that player. The token is held by an occupant winding up or striking within reach of that player, and for
-## the gap after a blow lands.
+## the gap after a blow lands. A pack species (barrow.species.<id>.pack_tokens > 1) shares that many tokens among its
+## own kind, ignores the gap, and only waits pack_stagger_s after another of the pack began its wind-up: pressure.
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	var me := cell_to_world(rec.cell)
+	var t := EncounterTuning.species(String(rec.species))
+	var tokens := maxi(1, int(t.get("pack_tokens", 1)))
+	var reach := 2.2 + float(t.get("lunge_m", 0.0))
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
-		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > 2.2:
+		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > reach:
 			continue
-		if sim_time < _token_free_at:
+		if tokens <= 1 and sim_time < _token_free_at:
 			return true
+		var busy := 0
 		for o: Dictionary in occupants:
 			# (a hold longer than any wind-up is a body parked by a script, not one winding up)
 			if o != rec and bool(o.alive) and ((float(o.hold_t) > 0.0 and float(o.hold_t) <= _cur_windup(o) + 0.05) or float(o.attack_t) >= 0.0) \
-					and actor.global_position.distance_to(cell_to_world(o.cell)) <= 2.6:
-				return true
+					and actor.global_position.distance_to(cell_to_world(o.cell)) <= 2.6 + float(t.get("lunge_m", 0.0)):
+				if tokens <= 1 or String(o.species) != String(rec.species):
+					return true
+				busy += 1
+				if sim_time - float(o.get("windup_at", -INF)) < float(t.get("pack_stagger_s", 0.3)):
+					return true
+		if busy >= tokens:
+			return true
+	return false
+
+
+## P3: a pack species (barrow.species.<id>.flank) waiting on the token circles toward the hero's side and back,
+## at flank_m, so the next blow comes from where his guard is not.
+func _flank_step(rec: Dictionary, rows: Array) -> void:
+	var t := EncounterTuning.species(String(rec.species))
+	if not bool(t.get("flank", false)):
+		return
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or actor.is_down() or actor.global_position.distance_to(me) > 4.0:
+			continue
+		var hp := actor.global_position
+		var from := Vector3(me.x - hp.x, 0.0, me.z - hp.z)
+		if from.length() < 0.05:
+			return
+		var facing := actor.global_transform.basis.z
+		facing.y = 0.0
+		# Turn the bearing away from the hero's facing (toward his flank), one step a tick, out at flank_m.
+		var side := signf(facing.cross(from).y) if absf(facing.cross(from).y) > 0.01 else (1.0 if int(rec.get("mm_index", 0)) % 2 == 0 else -1.0)
+		var ang := 0.0 if facing.normalized().dot(from.normalized()) < -0.2 else side * 0.35
+		var r := float(t.get("flank_m", 1.6))
+		var want := hp + from.normalized().rotated(Vector3.UP, ang) * r
+		var step := Vector3(want.x - me.x, 0.0, want.z - me.z)
+		var max_step := float(t.get("flank_speed_mps", 1.6)) / AI_HZ
+		if step.length() > max_step:
+			step = step.normalized() * max_step
+		rec.cell = _move_clamped(rec, Vector3(rec.cell), Vector3(rec.cell) + step / S)
+		rec.yaw = atan2(hp.x - me.x, hp.z - me.z)
+		return
+
+
+## P3: a species with barrow.species.<id>.lunge_m starts its wind-up from up to that much beyond its reach and hops
+## in as the blow lands (DungeonBestiary._blow). The read is the same wind-up; the answer is the same guard or roll.
+func _try_lunge(rec: Dictionary, rows: Array) -> bool:
+	var t := EncounterTuning.species(String(rec.species))
+	var lunge := float(t.get("lunge_m", 0.0))
+	if lunge <= 0.0 or sim_time < float(rec.get("lunge_cool_at", 0.0)) or String(rec.special) != "":
+		return false
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or actor.is_down() or bool(row.get("untouchable", false)):
+			continue
+		var hp := actor.global_position
+		var gap := Vector2(hp.x - me.x, hp.z - me.z).length() - PLAYER_RADIUS_M - float(rec.radius)
+		if gap <= float(rec.reach_m) + 0.25 or gap > float(rec.reach_m) + lunge:
+			continue
+		var ai: MonsterAI = rec.ai
+		ai.target_slot = int(row.get("slot", 0))
+		ai.call("_transition", &"telegraph")
+		ai.telegraph_ticks_left = 1
+		rec.hold_t = float(rec.windup_s)
+		rec.windup_at = sim_time
+		rec.lunging = true
+		rec.lunge_cool_at = sim_time + float(t.get("lunge_cool_s", 2.5))
+		rec.yaw = atan2(hp.x - me.x, hp.z - me.z)
+		return true
 	return false
 
 

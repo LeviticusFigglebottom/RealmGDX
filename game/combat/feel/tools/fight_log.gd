@@ -10,10 +10,12 @@ extends SceneTree
 ##
 ## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | all
 ## Policies (deterministic: RealmRng on STREAM_SYS_DIAG keyed by seed, run and frame):
-##   careless  walks in, swings whenever it can, never guards or dodges.
+##   careless  walks in, swings whenever it can at the nearest foe, never guards, dodges or turns to a tell.
 ##   new       a first-time player: reacts to a wind-up 60% of the time after 0.30-0.60 s (often early, so mostly
-##             plain blocks; a parry when the timing happens to land), attacks when nothing is winding up at him,
-##             two or three swings then guard, rolls away from a heavy one 30% of the time.
+##             plain blocks; a parry when the timing happens to land), attacks when nothing is winding up at him
+##             and no blow is in flight,
+##             two or three swings then guard, rolls away from a heavy one 30% of the time. new and skilled turn
+##             to face the foe whose wind-up they hear.
 ##   skilled   reacts 90% of the time, times the guard for the last 0.12 s (parries), rolls the heavies, strikes
 ##             openings (recover, reeling) and ripostes every parry.
 ## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
@@ -133,8 +135,8 @@ func _main() -> void:
 		for run in _runs:
 			var res := await _fight(policy, run)
 			_summary.append(res)
-			_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d, blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
-				policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.blocks, res.parries,
+			_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
+				policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
 				res.guard_breaks, res.staggers, res.enemy_swings])
 	_write()
 	quit(0)
@@ -401,6 +403,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 		"enc": _enc, "policy": policy, "run": run, "outcome": outcome, "time_s": snappedf(_t, 0.1),
 		"hero_hp": snappedf(float(a.get("vitals").get("hp")), 0.1), "hero_hp_frac": snappedf(float(a.get("vitals").get("hp")) / hp0, 0.01),
 		"hits": cnt.call("hit"), "ripostes": cnt.call("hit", {"riposte": true}), "taken": cnt.call("blow", {"result": "hit"}),
+		"countered": cnt.call("blow", {"result": "hit", "counter": true}),
 		"blocks": cnt.call("blow", {"result": "blocked"}), "parries": cnt.call("blow", {"result": "parry"}),
 		"guard_breaks": cnt.call("blow", {"result": "guard_broken"}), "staggers": cnt.call("hit", {"staggered": true}),
 		"enemy_swings": cnt.call("windup"), "dodged": cnt.call("blow", {"result": "dodged"}),
@@ -480,7 +483,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					res = "guard_broken"
 				if res in ["downed", "killed"]:
 					res = "hit"
-				_event("blow", {"attacker": h.attacker, "result": res, "damage": snappedf(float(h.damage), 0.1),
+				_event("blow", {"attacker": h.attacker, "result": res, "counter": bool(h.get("counter", false)), "damage": snappedf(float(h.damage), 0.1),
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"audio": h.audio})
 				if _frames and res == "parry":
@@ -518,14 +521,24 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	var vit: Object = a.get("vitals")
 	var tp: Vector3 = tgt.get("feet", tgt.get("pos", hero))
 	var to := Vector3(tp.x - hero.x, 0.0, tp.z - hero.z)
-	a.call("command", &"look", {"yaw": atan2(to.x, to.z)})
+	# A player who hears a tell turns to face it (his guard covers the front); the careless one keeps swinging at
+	# whatever is nearest.
+	var face := to
+	if policy != "careless" and not threat.is_empty():
+		var thp: Vector3 = threat.get("feet", threat.get("pos", hero))
+		face = Vector3(thp.x - hero.x, 0.0, thp.z - hero.z)
+	a.call("command", &"look", {"yaw": atan2(face.x, face.z)})
 
-	# React to a wind-up as it starts (once per wind-up).
-	if not threat.is_empty():
-		var tid := String(threat.id)
-		var started := float(_windup_start.get(tid, _t))
+	# React to every wind-up in reach as it starts (once per wind-up), not only the nearest one's.
+	for r: Dictionary in alive:
+		if String(r.get("state", "")) != "windup":
+			continue
+		var rp: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+		if Vector2(rp.x - hero.x, rp.z - hero.z).length() >= (25.0 if bool(r.get("ranged_foe", false)) else 4.0):
+			continue
+		var started := float(_windup_start.get(String(r.id), _t))
 		if is_equal_approx(started, _t - DT) or (absf(started - (_t - DT)) < 0.5 * DT):
-			_react(policy, run, threat)
+			_react(policy, run, r)
 	var blocking := int(fsm.get("state")) == ActionFSM.State.BLOCK
 	# Dodge.
 	if _plan_dodge_at >= 0.0 and _t >= _plan_dodge_at:
@@ -577,7 +590,13 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			go = stam > 10.0
 			heavy = _rand(run, 3) < 0.25
 		"new":
-			if threat.is_empty() and stam > 30.0:
+			# Nothing winding up at him and no blow in flight within reach.
+			var in_flight := false
+			for r2: Dictionary in alive:
+				var p2: Vector3 = r2.get("feet", r2.get("pos", hero))
+				if String(r2.get("state", "")) == "active" and Vector2(p2.x - hero.x, p2.z - hero.z).length() < 4.0:
+					in_flight = true
+			if threat.is_empty() and not in_flight and stam > 30.0:
 				if _swings_left <= 0:
 					_swings_left = 2 + int(_rand(run, 4) * 2.0)
 				go = true
@@ -602,6 +621,16 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			_rest_until = _t + 0.6 + _rand(run, 8) * 0.6
 
 
+## A guard from `at` to `until`; a second wind-up while one is planned or held widens it (the guard stays up).
+func _plan_guard(at: float, until: float) -> void:
+	if _plan_block_at >= 0.0 and _t <= _plan_block_until:
+		_plan_block_at = minf(_plan_block_at, at)
+		_plan_block_until = maxf(_plan_block_until, until)
+	else:
+		_plan_block_at = at
+		_plan_block_until = until
+
+
 ## A wind-up started at the hero: plan the answer by policy.
 func _react(policy: String, run: int, threat: Dictionary) -> void:
 	var w := float(threat.get("windup_sec", 0.5))
@@ -616,16 +645,14 @@ func _react(policy: String, run: int, threat: Dictionary) -> void:
 			if heavy and _rand(run, 12) < 0.3:
 				_plan_dodge_at = contact - 0.2
 				return
-			_plan_block_at = _t + 0.30 + _rand(run, 13) * 0.30
-			_plan_block_until = contact + 0.35
+			_plan_guard(_t + 0.30 + _rand(run, 13) * 0.30, contact + 0.35)
 		"skilled":
 			if _rand(run, 21) > 0.9:
 				return
 			if heavy:
 				_plan_dodge_at = contact - 0.15
 				return
-			_plan_block_at = contact - 0.12 + (_rand(run, 22) - 0.5) * 0.06
-			_plan_block_until = contact + 0.3
+			_plan_guard(contact - 0.12 + (_rand(run, 22) - 0.5) * 0.06, contact + 0.3)
 	_event("react", {"to": String(threat.id), "contact_in": snappedf(contact - _t, 0.01), "guard_at": snappedf(_plan_block_at - _t, 0.01)})
 
 
