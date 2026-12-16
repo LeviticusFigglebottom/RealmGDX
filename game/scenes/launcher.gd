@@ -161,6 +161,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	for pw: Node in [_parked_valley, _parked_inn]:   # P1 perf: their detached WorldEnvironments go with them
+		if pw != null and is_instance_valid(pw):
+			WorldParkingT.discard(pw)
 	_teardown_realm_travel_ui(false)
 	_teardown_realm_travel_waypost()
 	_stop_active_world_workers()
