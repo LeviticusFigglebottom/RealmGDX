@@ -115,6 +115,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 
 	_wire_live_hooks()
 	_register_session_subsystems()
+	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 
 
 func _wire_live_hooks() -> void:
@@ -390,6 +391,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("item_ledger", _ledger_adapter)
 	game_session.register_subsystem("progression", _progress_adapter)
 	game_session.register_subsystem("valley_player", player_save)
+	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 
 
 func _current_chronicle_tick() -> int:
@@ -707,6 +709,7 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 	if hub_m8 == null:
 		hub_m8 = M8Session.new(world_seed)
 		hub_m8.seed_from_chronicle(chronicle, 8)
+		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's counting houses
 	if hub_m8 != null and not hub_m8.travel.slots.has(player_slot):
 		var setl_ids: Array = hub_m8.world.settlements.keys()
 		setl_ids.sort()
@@ -714,6 +717,7 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		hub_m8.join_slot(player_slot, display_name, m8_home, maxi(0, purse.coin(player_slot)) if purse != null else 120)
 	if hub_cc == null:
 		hub_cc = CcSession.new(CcData.new(), world_seed)
+		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's Crime page
 	if hub_cc != null and not hub_cc.is_slot_active(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
@@ -1365,6 +1369,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	_econ_adapter.begin_staged_load()
 	_valley_adapter.begin_staged_load()
 	player_save.begin_staged_load()
+	ValleyPeopleSave.begin_load(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1526,6 +1531,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var prog_err := _progress_adapter.apply_staged()
 	if led_err != "" or prog_err != "":
 		push_warning("ValleySession.load_valley: %s" % (led_err if led_err != "" else prog_err))
+	# WS5b: the people, their memories and warrants, the board's proclamations and the M5 director as they were saved.
+	var ppl_err := ValleyPeopleSave.apply_staged(self)
+	if ppl_err != "":
+		push_warning("ValleySession.load_valley: %s" % ppl_err)
 	for sl_k in valid_slots.keys():
 		var sl_j := int(sl_k)
 		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)
