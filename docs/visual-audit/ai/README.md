@@ -1,4 +1,4 @@
-# AI track: visual audit (round two)
+# AI track: visual audit (rounds two and three)
 
 Branch `claude/overhaul-ai`. Every image in `after/` was taken from the real Living Valley scene
 (`game/scenes/valley/living_valley.gd`, launched as the game launches it) by
@@ -9,7 +9,44 @@ frame itself (the subject drawn and then hidden for one frame, only for that mea
 trunks and canopies have no collision a ray could test. Baselines are in `before/`. Every image listed here
 was opened and looked at.
 
-## What changed
+## Round three (branch head; see "Gates, round three")
+
+The owner took the PC back during this round: the lead stopped every windowed Godot. Everything below was
+built and tested headless; **the windowed gates are owed** (listed at the end of this section).
+
+| Item | What was done |
+|---|---|
+| 1. AI frame spikes | The spikes were rig builds. A resident's figure is look + rig description (~7 ms of GDScript headless, 20-45 ms in the lead's windowed run) + the bake; residents built one a frame for ~20 frames after load, and road traffic built every group in its 160 m ring in one frame (252 ms). New `game/ai/crowd_rig_factory.gd`: descriptions are made on one `WorkerThreadPool` task (the culture tables, shared palette and armour ramps are filled on the main thread first, so the worker only reads), and at most **one** finished description a frame becomes a `CrowdRig` on the main thread (the part that needs the scene and the RenderingServer, ~2 ms headless), shared by residents and traffic. All 19 residents are queued at setup, nearest first; a road group is queued when it is within 200 m and drawn once all its people are built. `AiDirector.tick` now times itself by part (`perf_summary()`: worst tick, per-part ms, ticks over 8/16/33 ms, notes of what slow ticks did); `route_perf.gd` writes it for every path (`ai_director`) and since load (`ai_since_load`); `test_valley_soak.gd` gate SOAK-09 fails the real-time soak on any AI tick over 33 ms. `game/ai/tools/bench_rig_build.gd` times the three parts of a build headless. |
+| 2. Wolves fight readability | The fight capture now walks the hero up the Deepwood trail (open sky over the path, no field fence) at 12:30, chooses the camera while two wolves circle him, measured in the frame (subject share 5-40 %, trunks and canopies are not in front), and keeps it for the lunge. The den anchor itself is World's (filed). |
+| 3. LIFE-04 | At the 30-minute day the walk from the homes to the wayside shrine is ~100 m, about 55 in-game minutes: Ser Aldric and Rowan Ash, due to kneel at 08:30, were 50 and 65 m short at 09:00. Both now set out at 07:30 (`belorgard_residents.json` override, DAY.md and golden.json regenerated; the four sample hours are unchanged, 76/76). |
+| 4. Furniture at the lens | Every seat, table and standing good the AI places gets a box collider (one `StaticBody3D`, layer 1, mask 0: the third-person probe's mask) from the model's own bounds: 36 boxes. Bodies are `CrowdRig`s in the `voxel_rig` group on the rig material, which is what the camera's actor fade looks for. |
+| 5. Crickets at noon | The caption came from `game/audio/soundscape/spatial_acoustics_director.gd`: its diurnal layers read the weather sim's snapshot `hour`, which stays at its start value (0) in the Living Valley. New `hour_source` Callable wins over the passed hour and the scene is re-evaluated when the hour turns; `AiDirector` binds it to its clock (which follows the AtmosphereRig) and unbinds on teardown. |
+| 6. Wildlife reactions | Arrow impacts: `ValleyCombatEncounters.projectile_landed(at)` (every player arrow, hit or miss) -> `WildlifeHerds.notify_arrow_impact`: everything within `arrow_impact_flee_m` (8 m) bolts. Carts: deer within `cart_wary_m` (10 m) of a moving cart lift their heads, turn to it and graze again once it has passed. LIFE-17. |
+| 7. Weak frames | Market: World's round-two layout moved the stalls from round the cross to five round the square, so the AI's keepers stood where no stall was. The market anchors now follow `valley_site_plan.gd` stall_a..e (keeper 0.75 m behind the counter, customer 1.4 m in front, two browse spots per stall); the AI's extra crates beside keepers are gone (World's stalls carry stock). The capture frames the square and the keeper from the customer's side. Boar `_b`: the view picker rejects views where the subject's pixels average under 0.16 luminance. Tavern close-up: measured view at 6.5 m instead of a fixed 5.5 m pose. |
+
+### Gates, round three
+
+| Gate | Number | Result |
+|---|---|---|
+| `test_valley_life.gd` (headless) | LIFE_RESULT | |
+| `test_resident_schedules.gd` (schedules 76/76) | SCHED_RESULT | |
+| `test_valley_soak.gd` (headless, x5) | SOAK_RESULT | |
+| `data_tools_ci.sh` | DT_RESULT | |
+| `overhaul_checks_ci.sh` | OK (report-only); `road_vignettes` FAIL (World's, unchanged: 5/6 roads, longest bare stretch 166 m), gear_clearance / ground_confetti / perf_budget NEEDS_PC | Pass for the job |
+| `run_godot_headless_ci.ps1 -Profile core` | CORE_RESULT | |
+
+**Owed (windowed, stopped by the lead while the owner uses the PC):**
+
+- `route_perf.gd` paths with the new `ai_director` rows: no AI tick over 33 ms, 60 FPS 1% lows
+  (`godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir>/saves --prefs-dir=<dir>/prefs route=0 scenes=0`,
+  then read `ai_since_load` and each row's `ai_director` in `perf.json`).
+- The 5-minute windowed soak (`test_valley_soak.gd -- real`): 0 errors, 0 orphans, SOAK-08 block/parry/dodge, SOAK-09.
+- Captures re-judged (`capture_ai.gd`): `market_1000_stalls_open` and `market_1000_vendor_calling` (new stall
+  layout), `combat_wolves_flank_and_lunge_windup`, `wildlife_1200_boar_b`, `tavern_1900_close`; the images in
+  `after/` are still round two's and the market ones show the old stall spots.
+- The camera sweep (`actors/player/tests/camera_sweep.gd`, windowed) to confirm 0 frames inside `SeatsAndTables`.
+
+## What changed (round two)
 
 | Before (Phase 0) | After |
 |---|---|
