@@ -31,7 +31,7 @@ extends Node3D
 signal event_modal_toggled(is_open: bool, event_id: String, slot_id: int)
 signal event_action_performed(slot_id: int, event_id: String, action_id: String, receipt: Dictionary)
 
-const PropBakerT := preload("res://world/hamlet/prop_baker.gd")
+const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const ArcherySimT := preload("res://combat/archery/archery_militia_sim.gd")
 
@@ -791,16 +791,10 @@ func build_events(world: HamletWorld, hamlet: Dictionary, build_visuals: bool = 
 		add_child(bunting_vis)
 		_visual_nodes.append(bunting_vis)
 
-		# WS9: bake each prop's boxes into one mesh per moving part (pivots the walk cycles turn keep their own),
-		# fade beyond 70-120 m, where the fog has them anyway.
-		PropBakerT.bake(butts_vis, _target_arrow_nodes, true, 0.0, 90.0)
-		for an: Node3D in _target_arrow_nodes:
-			PropBakerT.bake(an, [], true, 0.0, 90.0)
-		PropBakerT.bake(crier_post_vis, [], true, 0.0, 90.0)
-		PropBakerT.bake(_crier_actor_node, [], false, 0.0, 90.0)
-		PropBakerT.bake(_goose_actor_node, [], false, 0.0, 70.0)
-		PropBakerT.bake(_hound_actor_node, [], false, 0.0, 70.0)
-		PropBakerT.bake(bunting_vis, [], true, 0.0, 120.0)
+		# WS9: each prop's boxes draw as one mesh per moving part (docs/slice/ws9/README.md). The parts this script
+		# turns, hides or recolours (legs, arms, tail, the arrows of a round) keep their own pivots and meshes.
+		for vis: Node3D in [butts_vis, crier_post_vis, _crier_actor_node, _goose_actor_node, _hound_actor_node, bunting_vis]:
+			PropBakerT.bake_owned(vis, self)
 		_sync_visual_actor_transforms()
 		_sync_target_arrows_visual(local_slot)
 

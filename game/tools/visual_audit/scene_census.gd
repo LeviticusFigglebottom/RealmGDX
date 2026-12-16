@@ -145,7 +145,7 @@ static func estimate(top: Node, cam: Camera3D) -> Dictionary:
 	var by_group := {}
 	for n: Node in top.find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
-		if not g.is_visible_in_tree() or g is Label3D and false:
+		if not g.is_visible_in_tree():
 			continue
 		var surf := _surfaces(g)
 		if surf == 0:

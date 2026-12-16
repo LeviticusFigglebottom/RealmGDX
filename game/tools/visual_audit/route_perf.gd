@@ -274,12 +274,10 @@ func _scene_experiments(w: Node, scene_id: String) -> void:
 	for l: Node in root.find_children("*", "Light3D", true, false):
 		if (l as Light3D).shadow_enabled and (l as Light3D).is_visible_in_tree():
 			lights.append(l)
-	var by_kind := {}
 	for l: Light3D in lights:
 		var k := l.get_class()
 		l.shadow_enabled = false
 		var c := await _calls_now()
-		by_kind[k] = int(by_kind.get(k, 0)) + 0
 		print("route_perf: EXP %s shadow off %s %s -> %d (saves %d)" % [scene_id, k, l.get_path(), c, base - c])
 		l.shadow_enabled = true
 	for l: Light3D in lights:

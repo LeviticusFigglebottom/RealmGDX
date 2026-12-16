@@ -6,6 +6,9 @@ extends RefCounted
 ## ("x:<name>": hero, NPCs, AI props, markers). "world_only" is the sum of the overworld layers.
 
 
+const _PropBakerT := preload("res://world/prop_baker.gd")
+
+
 static func _layer_of(n: Node, ow: Node) -> String:
 	var nm := String(n.name)
 	var parent := String(n.get_parent().name)
@@ -89,30 +92,51 @@ static func measure(tree: SceneTree, lv: Node, world: Node, depth: int = 1) -> D
 	return out
 
 
-## What the renderer is given under `root`: visible geometry nodes, shadow casters, MultiMesh instances, lights.
+## What the renderer is given under `root` (WS9's headless census, a proxy for draw calls; the windowed counter in
+## route_perf.gd is the gate): visible geometry nodes and their mesh surfaces (one draw each per pass), the surfaces
+## of shadow casters (each adds a draw per shadow split or omni face it falls in), distinct materials, MultiMesh
+## instances, lights; and for the bake (world/prop_baker.gd): baked meshes, the parts they replaced, and plain box
+## leaves that could still merge with a sibling ("unmerged").
 static func census(root: Node) -> Dictionary:
 	var geo := 0
 	var casters := 0
+	var surfaces := 0
+	var shadow_surfaces := 0
 	var mm := 0
 	var mm_inst := 0
-	var surfaces := 0
 	var omni := 0
 	var omni_shadow := 0
 	var spot_shadow := 0
 	var dir_shadow := 0
+	var baked := 0
+	var baked_parts := 0
+	var mats := {}
+	var bakeable_by_parent := {}
 	for n: Node in root.find_children("*", "Node3D", true, false):
 		var n3 := n as Node3D
 		if not n3.is_visible_in_tree():
 			continue
 		if n is GeometryInstance3D:
+			var g := n as GeometryInstance3D
+			var surf := _surface_count(g)
+			if surf == 0:
+				continue
 			geo += 1
-			if (n as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			surfaces += surf
+			if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				casters += 1
-			if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
-				surfaces += (n as MeshInstance3D).mesh.get_surface_count()
-			if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+				shadow_surfaces += surf
+			for m: Material in _materials_of(g):
+				mats[m] = true
+			if n is MultiMeshInstance3D:
 				mm += 1
 				mm_inst += (n as MultiMeshInstance3D).multimesh.instance_count
+			if n.has_meta(&"baked_parts"):
+				baked += 1
+				baked_parts += int(n.get_meta(&"baked_parts"))
+			elif n is MeshInstance3D and _PropBakerT._bakeable(n as MeshInstance3D):
+				var par := n.get_parent()
+				bakeable_by_parent[par] = int(bakeable_by_parent.get(par, 0)) + 1
 		elif n is OmniLight3D:
 			omni += 1
 			if (n as Light3D).shadow_enabled:
@@ -121,8 +145,45 @@ static func census(root: Node) -> Dictionary:
 			spot_shadow += 1
 		elif n is DirectionalLight3D and (n as Light3D).shadow_enabled:
 			dir_shadow += 1
-	return {"geometry": geo, "shadow_casters": casters, "mesh_surfaces": surfaces, "multimesh": mm, "multimesh_instances": mm_inst,
-		"omni": omni, "omni_shadowed": omni_shadow, "spot_shadowed": spot_shadow, "directional_shadowed": dir_shadow}
+	var unmerged := 0
+	for par: Node in bakeable_by_parent:
+		if int(bakeable_by_parent[par]) >= 2:
+			unmerged += int(bakeable_by_parent[par])
+	return {"geometry": geo, "shadow_casters": casters, "mesh_surfaces": surfaces, "shadow_surfaces": shadow_surfaces,
+		"materials": mats.size(), "multimesh": mm, "multimesh_instances": mm_inst, "omni": omni, "omni_shadowed": omni_shadow,
+		"spot_shadowed": spot_shadow, "directional_shadowed": dir_shadow, "baked_meshes": baked, "baked_parts": baked_parts,
+		"unmerged_box_leaves": unmerged}
+
+
+## Surfaces `g` hands the renderer for one pass (0 = draws nothing).
+static func _surface_count(g: GeometryInstance3D) -> int:
+	if g is MeshInstance3D:
+		var m := (g as MeshInstance3D).mesh
+		return m.get_surface_count() if m != null else 0
+	if g is MultiMeshInstance3D:
+		var mm := (g as MultiMeshInstance3D).multimesh
+		if mm == null or mm.mesh == null or mm.instance_count == 0 or mm.visible_instance_count == 0:
+			return 0
+		return mm.mesh.get_surface_count()
+	if g is GPUParticles3D:
+		return (g as GPUParticles3D).draw_passes
+	return 1   # Label3D, Sprite3D, CPUParticles3D, CSG, ...
+
+
+static func _materials_of(g: GeometryInstance3D) -> Array[Material]:
+	var out: Array[Material] = []
+	if g.material_override != null:
+		out.append(g.material_override)
+		return out
+	if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+		var mi := g as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if m == null:
+				m = mi.mesh.surface_get_material(s)
+			if m != null:
+				out.append(m)
+	return out
 
 
 ## Physics and process time (ms, mean over `frames`) with each group of nodes paused in turn. Groups are the

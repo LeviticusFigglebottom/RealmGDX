@@ -16,6 +16,10 @@ const EYE := 24.0 * S          # default eye height of a 26-voxel figure (lifted
 const EYE_CROUCH := 12.0 * S
 const JUMP := 3.6              # default jump m/s (lifted into DungeonSceneConfig)
 const CACHE := "user://dungeon_cache_v2.bin"
+## WS9: voxel meshes draw in tiles of this many voxels (16 m) while collision keeps the config's chunk_size (4 m).
+## 4 m tiles made ~110 mesh instances, each drawn once per pass and once per shadow split or omni face it falls in.
+const VISUAL_CHUNK := 256
+var visual_chunk_voxels: int = VISUAL_CHUNK   # <= the config's chunk_size: the old one-mesh-per-chunk path
 
 const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
 	&"move_forward",
@@ -643,6 +647,9 @@ func _build_meshes() -> void:
 	add_child(root)
 	dungeon_collision_shape_count = 0
 	dungeon_backface_shape_count = 0
+	if visual_chunk_voxels > cfg.chunk_size:
+		_build_meshes_tiled(cfg, root)
+		return
 	# All chunks mesh in parallel in the engine; collision comes back already merged into large
 	# rectangles, so the physics shapes are small and quick to build.
 	for c: Dictionary in builder.volume.build_chunks(cfg.chunk_size, cfg.voxel_scale, cfg.voxel_offset, cfg.collision_enabled):
@@ -654,20 +661,70 @@ func _build_meshes() -> void:
 		if cfg.collision_enabled:
 			var faces: PackedVector3Array = c.get("faces", PackedVector3Array())
 			if not faces.is_empty():
-				var shape := ConcavePolygonShape3D.new()
-				shape.set_faces(faces)
-				shape.backface_collision = cfg.backface_collision  # greedy faces wind CCW about the outward normal = Godot's back side
-				var body := StaticBody3D.new()   # walk-mode & RigActor collision
-				body.collision_layer = 1
-				body.collision_mask = 0
-				var cs := CollisionShape3D.new()
-				cs.shape = shape
-				body.add_child(cs)
-				mi.add_child(body)
-				dungeon_collision_shape_count += 1
-				if shape.backface_collision:
-					dungeon_backface_shape_count += 1
+				mi.add_child(_dungeon_chunk_body(faces, cfg))
 		root.add_child(mi)
+
+
+## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same two materials)
+## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
+## shape count). Both run on worker threads in the engine.
+func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
+	var vol := builder.volume
+	var sz := vol.get_size()
+	var sc := cfg.voxel_scale
+	var off := cfg.voxel_offset
+	var tiles := _xz_tiles(sz, visual_chunk_voxels)
+	var meshes: Array = []
+	meshes.resize(tiles.size())
+	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
+		tiles.size(), -1, true, "dungeon visual tiles")
+	WorkerThreadPool.wait_for_group_task_completion(grp)
+	for m: ArrayMesh in meshes:
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = m
+		for i in m.get_surface_count():
+			mi.set_surface_override_material(i, _mat_glow if m.surface_get_name(i) == "glow" else _mat_voxel)
+		root.add_child(mi)
+	if not cfg.collision_enabled:
+		return
+	var cols := _xz_tiles(sz, cfg.chunk_size)
+	var faces: Array = []
+	faces.resize(cols.size())
+	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
+		cols.size(), -1, true, "dungeon collision")
+	WorkerThreadPool.wait_for_group_task_completion(cgrp)
+	for f: PackedVector3Array in faces:
+		if not f.is_empty():
+			root.add_child(_dungeon_chunk_body(f, cfg))
+
+
+## XZ rectangles of `step` voxels covering the volume, row by row (build_chunks' order).
+static func _xz_tiles(sz: Vector3i, step: int) -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for z in range(0, sz.z, step):
+		for x in range(0, sz.x, step):
+			out.append(Rect2i(x, z, mini(step, sz.x - x), mini(step, sz.z - z)))
+	return out
+
+
+func _dungeon_chunk_body(faces: PackedVector3Array, cfg: DungeonSceneConfig) -> StaticBody3D:
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(faces)
+	shape.backface_collision = cfg.backface_collision  # greedy faces wind CCW about the outward normal = Godot's back side
+	var body := StaticBody3D.new()   # walk-mode & RigActor collision
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	dungeon_collision_shape_count += 1
+	if shape.backface_collision:
+		dungeon_backface_shape_count += 1
+	return body
 
 
 # ---------- FallNet, edge walls & safe-spawn probing (docs/BACKLOG.md lines 12 & 16) ----------
