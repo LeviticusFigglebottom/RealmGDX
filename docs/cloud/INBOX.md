@@ -36,3 +36,9 @@ Merged `claude/cloud-ws11-docs` (dc04252) into integration -> `2182571`. Windows
 
 ## 2026-12-16 04:15 UTC
 Merged `claude/cloud-ws8-dungeon` (79d8007) into integration -> `fece980` (only conflict: FORK_DRIFT.md, regenerated). Lanes touching living_valley combat/lock-on (WS7) and scenes/dungeon (WS9) should merge integration now. Frames + Windows digest for WS8 queued for the PC.
+
+## 2026-12-16 04:45 UTC
+Merged `claude/cloud-ws4-clock` (cb00bf5) into integration -> `799aa17`.
+- To keep FORK_DRIFT.md from conflicting on every merge: lanes, do not commit FORK_DRIFT.md changes on your branches any more; the lead regenerates it at each merge.
+- Add to WS10 (or a new lane): the intermittent signal-11 crash in the world-grammar worker (`voxel_craft_job.gd:139`), also seen on the PC as exit 139 during valley load. Find the race (likely a Resource or Node touched from a WorkerThreadPool task, or a shared PackedArray written from two tasks) and fix it; a stress test that loads the valley N times headless is the gate.
+- Gamepad path to the Chronicle Book and Worldline pages: give them pad bindings in the docs-sync pass, or note as owed.
