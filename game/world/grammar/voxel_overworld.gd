@@ -44,6 +44,9 @@ var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass ga
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
 var _tuft_inv := Color(1, 1, 1, 1)
 var census := {}                    # Vector2i (50 m cell) -> {kind: count}; see bare_cells()
+## How the town's craft chunk was merged (CraftCellPatch.index): CraftCellPatch re-merges that chunk when one of its
+## buildings changes (the burnt granary, a building handed to MatterSim).
+var dress := {}
 
 
 func material() -> ShaderMaterial:
@@ -1015,6 +1018,7 @@ func _build_dressing() -> void:
 			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
+	dress = CraftCellPatch.index(root, sites, xf_of, by_cell, prefab_of, [TOWN_KEY])
 	# Collision for every craft chunk (also in headless runs: the bridge deck, the jetty, walls to walk round).
 	var col_tris := 0
 	for key0: int in cols:
@@ -1022,6 +1026,8 @@ func _build_dressing() -> void:
 		if faces0.is_empty():
 			continue
 		col_tris += faces0.size() / 3
+		if CraftCellPatch.add_site_bodies(dress, key0):
+			continue                  # the town: one body per building, so one can change alone (CraftCellPatch)
 		var body := StaticBody3D.new()
 		body.name = "CraftCollision_%02d" % key0
 		body.collision_layer = 1
