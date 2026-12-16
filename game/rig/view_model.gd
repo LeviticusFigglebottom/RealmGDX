@@ -718,6 +718,8 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			var aim: Vector3 = -arm_l.transform.basis.y          # the arrow flies along the bow hand's -y
 			grip = grip.lerp(np, smoothstep(0.0, 0.35, draw))
 			blade_dir = blade_dir.slerp((aim + Vector3(0, 0.6, 0)).normalized(), smoothstep(0.0, 0.35, draw)).normalized()
+	if fp_kit == &"bow" and weapon != null:
+		grip += _bow_fp(grip)
 
 	_place(arm_r, grip, blade_dir, SHOULDER_R)
 	if off == &"" and weapon != null and arm_l.visible:
@@ -725,6 +727,37 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if gl != null:
 			var gl_anchor: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform * gl.position
 			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L, false)
+
+
+## The bow's beats in first person (combat-anim), read from the body's animator so the two views agree: the
+## nock (the string hand drops back and out to the quiver at the hip, then comes up with the arrow), the hold
+## (both hands tremble more the longer the draw is held) and the loose (the string hand flies back past the
+## ear and opens, the bow hand kicks forward with the limbs). Moves the bow hand itself; returns the string
+## hand's offset.
+func _bow_fp(_grip: Vector3) -> Vector3:
+	if player == null or player.get("anim") == null:
+		return Vector3.ZERO
+	var anim: RigAnimator = player.anim
+	var out := Vector3.ZERO
+	var bow_off := Vector3.ZERO
+	var nw := anim._bow_nock_w()
+	if nw > 0.0:
+		out += Vector3(0.22, -0.30, 0.30) * nw
+	if anim._bow_hold_t > 0.0:
+		var a := 0.004 + 0.008 * clampf(anim._bow_hold_t / 2.5, 0.0, 1.0)
+		var t := anim.t
+		var tr := Vector3(sin(t * 41.0), sin(t * 53.0 + 0.7), 0.0) * a
+		out += tr
+		bow_off += tr * 0.7
+	if anim._bow_rel_t >= 0.0:
+		var r := anim._bow_rel_t
+		var fling := smoothstep(0.0, 0.05, r) * (1.0 - smoothstep(0.3, 0.6, r))
+		out += Vector3(0.16, 0.05, 0.26) * fling
+		var kick := sin(PI * clampf(r / 0.24, 0.0, 1.0))
+		bow_off += Vector3(0.0, 0.03, -0.05) * kick
+	if bow_off != Vector3.ZERO and arm_l != null:
+		arm_l.position += bow_off
+	return out
 
 
 static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
@@ -764,7 +797,16 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 	var b: Dictionary = a
 	var home := false                # the key being approached is the rest pose (the recovery)
 	var f := 0.0
-	if ct > float(keys[0][0]):
+	# combat-anim: a five-key swing runs on the body's own curves (RigCombatMotion.key_at): the coil eases in,
+	# the strike snaps out through the mid key without a stop, the follow-through holds, then the hand comes home.
+	var seg := RigCombatMotion.key_at(c, ct, fsm.heavy)
+	if not seg.is_empty():
+		var i := int(seg[0])
+		a = _pose_for(keys[i][1], ready)
+		b = _pose_for(keys[i + 1][1], ready)
+		home = _is_ready_key(keys[i + 1][1]) and not _is_ready_key(keys[i][1])
+		f = float(seg[1])
+	elif ct > float(keys[0][0]):
 		a = _pose_for(keys[-1][1], ready)
 		b = a
 		for i in range(keys.size() - 1):
@@ -786,7 +828,47 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 	if fsm.state == ActionFSM.State.WINDUP and fsm.charge() > 0.0:
 		var deep := fsm.charge() * 0.15
 		grip += (grip - (ready.grip as Vector3)) * deep
+	grip += _swing_body(c, fsm)
 	return {grip = grip, blade = blade}
+
+
+## What the body's swing does to the first-person hands (combat-anim): the coil draws them back toward the
+## shoulder and the eye, the drive throws them out past the key into the target, the follow-through lets them
+## sag, and a held heavy coil trembles with the strain. Scaled like the body's envelopes (heavy 1.5x).
+func _swing_body(c: Dictionary, fsm: ActionFSM) -> Vector3:
+	if not RigCombatMotion.is_swing(c):
+		return Vector3.ZERO
+	var e := RigCombatMotion.envelopes(c, fsm.clip_t, fsm.heavy)
+	var k := RigCombatMotion.HEAVY_K if fsm.heavy else 1.0
+	var dir := _swing_dir(fsm)
+	var coil := Vector3(0.10, 0.06, 0.16)
+	var drive := Vector3(-0.06, -0.04, -0.20)
+	match dir:
+		&"left":
+			coil.x = -0.10
+			drive.x = 0.06
+		&"overhead":
+			coil = Vector3(0.0, 0.12, 0.14)
+			drive = Vector3(0.0, -0.12, -0.16)
+		&"thrust":
+			coil = Vector3(0.04, -0.02, 0.22)
+			drive = Vector3(-0.02, 0.0, -0.30)
+	var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
+	var out := (coil * e.x * (1.0 + 0.45 * charge) + drive * e.y + Vector3(0.0, -0.05, 0.0) * e.z) * k
+	var strain := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.012 if fsm.heavy else 0.006)
+	if strain > 0.0 and player != null and player.get("anim") != null:
+		var t: float = player.anim.t
+		out += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.3), 0.0) * strain
+	return out
+
+
+## The swing direction the hands play: a staff's spell picks its gesture (Flame thrust, Tide sweep, Storm raise).
+func _swing_dir(fsm: ActionFSM) -> StringName:
+	if fp_kit == &"staff" and player != null and player.get("anim") != null:
+		var g: StringName = player.anim.spell_gesture
+		if RigCombatMotion.GESTURE_DIR.has(g):
+			return RigCombatMotion.GESTURE_DIR[g]
+	return fsm.dir
 
 
 static func _key_tail(style_pose: StringName) -> StringName:
@@ -804,7 +886,13 @@ static func _is_ready_key(style_pose: StringName) -> bool:
 func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 	if _is_ready_key(style_pose):
 		return ready if not ready.is_empty() else _kit_pose(&"ready")
-	var out: Dictionary = (POSES[_key_tail(style_pose)] as Dictionary).duplicate()
+	var tail := _key_tail(style_pose)
+	if fp_kit == &"staff" and player != null and player.get("fsm") != null:
+		var gd := _swing_dir(player.fsm)
+		var cut := String(tail).rfind("_")
+		if cut > 0 and gd != (player.fsm as ActionFSM).dir and POSES.has(StringName(String(gd) + String(tail).substr(cut))):
+			tail = StringName(String(gd) + String(tail).substr(cut))
+	var out: Dictionary = (POSES[tail] as Dictionary).duplicate()
 	if fp_kit in [&"two_hand", &"polearm", &"staff"]:
 		out.grip = (out.grip as Vector3) + HEAVY_OFF
 	return out

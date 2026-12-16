@@ -25,7 +25,7 @@ const EVENTS: Array[StringName] = [&"windup_start", &"windup_full", &"heavy_comm
 	&"dodge_start", &"dodge_end", &"flinch", &"hitstun", &"stagger", &"knockdown", &"death_start", &"body_fall",
 	&"nock", &"draw_full", &"charge_full"]
 
-const KNOCKDOWN_T := 1.2       # a stagger this long or longer plays the knockdown clip (vitals knockdown 1.4 s)
+const KNOCKDOWN_T := 1.35       # a stagger this long or longer is a knockdown (vitals knockdown 1.4 s); a 1.2 s parry/guard-break reel stays on its feet (the riposte opening, P3)
 const STRIKE_POW := 1.5       # the strike is explosive out of the coil and slows into the end of its arc
 const HOLD_LIGHT := 0.16       # share of the recovery the arm sticks at the end of its arc
 const HOLD_HEAVY := 0.30
