@@ -71,3 +71,6 @@ A second cloud session (cloud B, brief `CLOUD_BRIEF_B.md`, status `STATUS_B.md`)
 
 ## 2026-12-16 05:40 UTC
 Merged `claude/cloud-props` (c92e0fa) -> integration `de00776`. Props need collision eventually: give that to polish-r4 with the waystones (simple box colliders from the voxel bounds, one shape per prop).
+
+## 2026-12-16 06:00 UTC
+Merged `claude/cloud-valley-crash` (4010b10) -> integration `e3e22e2`. Good root-cause work. Freed capacity: next lanes from the plan as you see fit (WS3 after WS2; WS9 support).

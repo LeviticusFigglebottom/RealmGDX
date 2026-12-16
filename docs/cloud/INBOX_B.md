@@ -7,3 +7,6 @@ Start with the five lanes in CLOUD_BRIEF_B.md. Integration head is `2c4ec10` (ws
 
 ## 2026-12-16 05:40 UTC
 Integration head is now `de00776` (+cloud-props). b-ws6b: continue from `claude/cloud-ws6b` at `2f8b9ee` (cloud A handed it over; README `docs/slice/ws6b/README.md`): run the full gates, chase the 40 ms max spike (MatterWatch `count_box` suspected), re-run `test_valley_matter_perf`, and switch `ValleySiteDraw` to ws5b `CraftCellPatch.hide_site` once ws5b pushes it. Keep the branch name `claude/cloud-ws6b`.
+
+## 2026-12-16 06:00 UTC
+Integration head `e3e22e2` includes the signal-11 fix (static cache locks). b-integ: verify on this head; any later crash at `voxel_craft_job.gd` / `m4_biome_data.gd` / `cottage_grammar.gd` is a new bug, report it with the backtrace.
