@@ -61,6 +61,10 @@ func setup(world: Object = null) -> void:
 			var t := t_v as Dictionary
 			tables.append({"pos": _to_world(origin, yaw, AiData.v2(t["offset"])), "size": AiData.v2(t.get("size", [2.0, 0.8])), "yaw": yaw})
 		zones[zk] = {"origin": origin, "yaw": yaw, "anchors": out_anchors, "tables": tables}
+		if String(z.get("furniture", "")) != "":
+			# "world": the world's craft already has this zone's seats and tables (the Flagon's hall); see
+			# ValleyResidents._world_furnished.
+			(zones[zk] as Dictionary)["furniture"] = String(z["furniture"])
 		var ids: Array[String] = []
 		for s_v: Variant in (z.get("seats", []) as Array):
 			var s := s_v as Dictionary

@@ -11,6 +11,8 @@ extends SceneTree
 ##   FD08  the time of day is the minute the player went in plus the minutes spent inside
 ##   FD09  the player stands on the forecourt outside the door, facing out of it
 ##   FD10  the valley's OPENING tie is the same after the round trip
+##   FD11  "Rest at the Tavern" is offered by the Flagon's door (World's hand-off); the doorway itself enters
+##   FD12  walking in through the open doorway (no key) enters the Flagon too
 ##
 ##   godot --headless --path game --script res://tests/slice_ws2/test_flagon_door.gd
 
@@ -287,6 +289,30 @@ func _run() -> void:
 	_gate("FD10", vo2.partner_key(slot) == pkey and pkey != ""
 		and String((vo2.result_for(slot).get("tie", {}) as Dictionary).get("kind", "")) == String(tie.get("kind", "")),
 		"the valley's OPENING tie is the same after the round trip", "%s -> %s" % [pkey, vo2.partner_key(slot)])
+	# ---- FD11: "Rest at the Tavern" is offered at the Flagon's door now (World's hand-off), off the doorway itself.
+	var legacy := v2.world.world_pos(Vector3(v2.world.anchors.tavern_door))
+	var rp := FlagonDoor.of(v2).rest_point(legacy)
+	var rest_spot: Vector3 = (e2["door"] as Vector3) + od2 * 2.4
+	var rest_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, rest_spot))
+	var door_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, out2))
+	var legacy_prompt := String(v2.hud.call(&"_resolve_parent_proximity_prompt", v2, legacy))
+	_gate("FD11", rp.is_equal_approx(e2["door"] as Vector3) and rest_prompt == "[E] Rest at the Tavern"
+		and door_prompt == "[E] Enter the Sunken Flagon" and legacy_prompt != "[E] Rest at the Tavern",
+		"the rest is offered by the Flagon's door (the doorway itself enters); the old anchor no longer offers it",
+		"rest point %s (legacy %s); 2.4 m out \"%s\", at the door \"%s\", legacy anchor \"%s\"" % [str(rp), str(legacy), rest_prompt, door_prompt, legacy_prompt])
+
+	# ---- FD12: walking in through the open doorway (no key) goes in too.
+	a2.global_position = (e2["door"] as Vector3) - od2 * 0.5 + Vector3(0.0, 0.05, 0.0)
+	a2.velocity = -od2 * 1.4
+	var walk_in := FlagonDoor.of(v2).walking_in(a2.global_position, a2.velocity)
+	FlagonDoor.of(v2)._physics_process(1.0 / 60.0)
+	waited = 0
+	while launcher.active_scene_id != "inn" and waited < 600:
+		await _frames(1)
+		waited += 1
+	_gate("FD12", walk_in and launcher.active_scene_id == "inn" and launcher.active_interior.get("id", "") == "sunken_flagon",
+		"walking in through the open doorway enters the Flagon", "walking_in=%s scene=%s frames=%d entry=%s" % [str(walk_in),
+			launcher.active_scene_id, waited, String(e2.get("source", ""))])
 	_finish(launcher)
 
 

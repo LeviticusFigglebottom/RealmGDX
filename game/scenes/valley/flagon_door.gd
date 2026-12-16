@@ -24,6 +24,10 @@ const INTERIOR_ID := "sunken_flagon"
 const ARRIVE_FLAGON := "flagon_door"
 ## The interact key works this far either side of the door's plane (m); World's own `at_tavern_door` uses 1.25.
 const INTERACT_REACH_M := 1.6
+## Walking in: the feet cross into the doorway's inner half (this far past the door's plane, m) while moving inward
+## faster than WALK_IN_SPEED (m/s along -out_dir).
+const WALK_IN_DEPTH_M := 0.35
+const WALK_IN_SPEED := 0.5
 ## The minimal anchor's numbers, matched to World's contract (overhaul-world `_register_tavern_entry`).
 const DOOR_W := 1.25
 const DOOR_H := 2.375
@@ -152,6 +156,30 @@ static func door_test(e: Dictionary, p: Vector3, reach: float) -> bool:
 	return absf(along) <= reach and across <= float(e["door_width"]) * 0.5 + 0.35 and absf(p.y - d.y) < 1.5
 
 
+## Where "Rest at the Tavern" is offered: the Flagon's door (World's contract, or the minimal anchor), else
+## `legacy` (the old `tavern_door` anchor, which World leaves in place for the wave 7/8 station tests).
+func rest_point(legacy: Vector3) -> Vector3:
+	var e := entry()
+	return e["door"] as Vector3 if not e.is_empty() else legacy
+
+
+static func rest_point_for(valley: Node, legacy: Vector3) -> Vector3:
+	if not (valley is LivingValley) or valley.get("world") == null:
+		return legacy
+	return of(valley).rest_point(legacy)
+
+
+## True when the feet are through the door's plane into the doorway's inner half, moving inward.
+func walking_in(p: Vector3, vel: Vector3) -> bool:
+	var e := entry()
+	if e.is_empty() or not at_door(p, 1.0):
+		return false
+	var d: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var along := Vector2(p.x - d.x, p.z - d.z).dot(Vector2(od.x, od.z))
+	return along <= -WALK_IN_DEPTH_M and Vector2(vel.x, vel.z).dot(Vector2(-od.x, -od.z)) >= WALK_IN_SPEED
+
+
 ## The HUD's prompt at the door (ValleyHud), "" elsewhere.
 static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 	if not (valley is LivingValley) or bool(valley.get("_in_dungeon")):
@@ -166,6 +194,21 @@ static func prompt_for(valley: Node, player_pos: Vector3) -> String:
 
 
 # ------------------------------------------------------------------ in through the door
+
+## Walking through the open doorway goes in too (the world's hall has no leaf to open): the valley's taproom is the
+## residents' (and the view through the door); the player's Flagon is the inn scene.
+func _physics_process(_dt: float) -> void:
+	if _entering or host == null or bool(host.get("_in_dungeon")) or launcher_of(host) == null:
+		return
+	var actor: Variant = host.get("player_actor")
+	if not (actor is CharacterBody3D) or not is_instance_valid(actor):
+		return
+	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
+		return
+	var a := actor as CharacterBody3D
+	if walking_in(a.global_position, a.velocity):
+		enter()
+
 
 ## The interact key at the door: step into the Flagon. False when `pos` is not at the door.
 func try_interact(pos: Vector3) -> bool:

@@ -808,6 +808,8 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 				var k := String(ap[0])
 				if ad.has(k):
 					var wp: Vector3 = world_v.call(&"world_pos", Vector3(ad[k]))
+					if k == "tavern_door":
+						wp = FlagonDoor.rest_point_for(parent_scene, wp)  # WS2: the rest is offered at the Flagon's door
 					var d := Vector2(player_pos.x - wp.x, player_pos.z - wp.z).length()
 					if d <= best_d:
 						best_d = d

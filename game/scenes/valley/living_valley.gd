@@ -2288,7 +2288,7 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
-	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
+	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
