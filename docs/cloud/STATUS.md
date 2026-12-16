@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 10:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 10:40 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Updated 2026-12-16 10:05 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **ready to merge** (base 799aa17; merges clean onto integration de00776) | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
-| ws5b | `claude/cloud-ws5b` | 8e196fa | running: granary live re-mesh, saving people/proclamations/director, guard pursuit (= integration 92344e6 + ws7) | pending | tbd |
+| ws5b | `claude/cloud-ws5b` | d7fcea0 | **ready to merge** (contains integration 633f181; **merge valley-crash first**) | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
 | PC slice-ws2 | `claude/slice-ws2` | 709a658 | running: tavern door -> Sunken Flagon interior, Opening.apply in the valley flow (= slice-ws1 + integration 92344e6) | pending | tbd |
 | WS3 | `claude/slice-ws3 (tbd)` | - | queued: after WS2 | pending | tbd |
@@ -498,3 +498,35 @@ README is `docs/slice/ws6b/README.md`.
   overlap. No protected valley files were touched. No frames owed.
 - **For cloud B's b-integ:** stop counting `voxel_craft_job.gd:139` crashes once this is merged. Any later occurrence
   is new.
+
+### 2026-12-16 10:40 UTC: `claude/cloud-ws5b` ready to merge (`d7fcea0`)
+- **(a) Live burnt granary:** re-merging the 6.8 M-vertex town cell stalled the main thread 400-750 ms, so it was
+  dropped. Instead, `CraftCellPatch` (`world/grammar/craft_cell_patch.gd`):
+  - Hides the building's triangles with one index-buffer write each, in the town mesh and in the glow mesh.
+  - Draws the changed building as its own small mesh, `CraftSite_<id>`.
+  - Gives each town building its own collision body, so only that one is rebuilt.
+  - Does the heavy work on workers. The longest main-thread step is 1.1-5.6 ms.
+  - `ValleyGranaryMesh` applies ws5's `FireDamagePass` on the deed and on build/load, so Continue shows the burnt
+    granary at once.
+  - **This needs frame 2 on the PC:** the headless renderer does not apply the index-buffer write.
+- **(b) Saves:** new adapters in `valley_people_save.gd`, typed canonical JSON. `CRIM` holds people, memories, barks,
+  the deed log and the Crime page; `NOTB` holds the board and the M5 director; `ECON` holds the Council.
+  - All restore byte-exact.
+  - A deed done before a save still gives its next-day line and warrant after the load.
+- **(c) Pursuit:** `ValleyWatchPursuit` uses ws6's `external_hold`. The guard reaches a wanted player from 25 m in
+  11.9 s; an unwanted player is not pursued. `valley_residents.gd` is not edited.
+- **06:25 items:**
+  - Market: the shown price now equals the price paid. The old formula was off in 19 of 88 cases.
+  - ws6b / cloud B: the exact `CraftCellPatch.hide_site` / `restore_site` calls are in the README "For ws6b".
+    `ValleySiteDraw` already prefers them.
+- **Re-verified by the cloud lead:** `test_valley_deeds_live` (PASS after the patch-cancel fix in
+  `ValleyWorld._exit_tree`) and `test_ws5b_people_save` (PASS).
+- **Merge order:** merge `claude/cloud-valley-crash` before or with this branch. The patch reads the craft cache on a
+  worker, and only valley-crash locks it.
+- **Shared-file edits:** one-line hooks in `voxel_overworld.gd`, `valley_world.gd`, `valley_session.gd`,
+  `valley_deeds_presenter.gd`, `valley_economy_binding.gd` and `market_screen.gd`.
+- **Open, now lane ws5c:**
+  - "Pay the fine" fails for a fresh traveller: the fine is charged to Belorgard's person ledger, not the player's
+    purse.
+  - The burnt granary keeps its interior lights.
+- **Note:** the visual granary gate peaks at about 3.3 GB of memory.
