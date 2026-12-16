@@ -36,3 +36,6 @@ Integration `190c29a` (+WS3 talk, +ws7b purse). Never use `git stash` (shared ac
 
 ## 2026-12-16 11:30 UTC
 Integration `c2da58a` = PC lane P3 combat-feel merged (hit-stop, kick, impact VFX/audio, parry 0.18 s window, reel 1.1-1.25 s, riposte x1.75 dmg / x2 poise, telegraph minimums, attack spacing 0.7 s, `data/combat/encounter_tuning.json`, `impact_feel.json`). **b-combat-sys:** merge `c2da58a` now; P3 edited the same files (`monster_ai.gd`, `living_valley.gd`, `valley_combat_encounters.gd`, `dungeon_bestiary.gd`). Your lane owns the headless rules and tests from here and must keep EncounterTuning, attack spacing and the reel/riposte hooks. Bring your work to it and mark ready.
+
+## 2026-12-16 12:00 UTC
+Integration `8633943` = PC lane P5 creator merged. **b-classes:** the schema is `docs/slice/creator/SCHEMA.md` v1.1 (now on integration); the stubs are `game/people/creator/creator_rules.gd` and `game/people/data/creator/{lifepaths,disciplines}.json`. Build the real data and effects to replace them (same interfaces; P5 tests `test_hero_look`, `test_character_creator` must stay green), coin and kit through `JourneyPurse.apply_background_start` / `adopt_purse`. Push early; the PC creator lane will integrate your branch. Also note `claude/cloud-b-classes` did not exist on origin when P5 looked: push the branch as soon as it has a commit.
