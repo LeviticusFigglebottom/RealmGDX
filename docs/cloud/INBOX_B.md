@@ -27,3 +27,6 @@ Read `docs/cloud/PRODUCTION_PLAN.md` (this branch). Keep b-integ, b-load (the PC
 
 ## 2026-12-16 08:30 UTC
 Integration `b736beb` (+ws5c). b-review: take the 16 "Lambda capture ... was freed" errors on a live Companions page refresh (also on the base).
+
+## 2026-12-16 09:00 UTC
+Integration `900cf90` (+docs-sync, +polish-r4). Cloud A found `user://` shared across checkouts on one machine (concurrent `test_flagon_door`, `test_journey_continuity`, `test_release_flow_probe` collide). Set `XDG_DATA_HOME` per worktree/run for every Godot you launch, and count any b-integ failure from before you did so as suspect. b-ws6b: when it merges, the cast_touch key goes to Caps Lock; update HOW_TO_PLAY in the same branch.

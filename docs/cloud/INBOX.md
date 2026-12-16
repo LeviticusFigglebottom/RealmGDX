@@ -99,3 +99,6 @@ Finish and hand in what is running (WS3, ws5c, ws7b, ws9b, polish-r4, docs-sync)
 
 ## 2026-12-16 08:30 UTC
 Merged `claude/cloud-ws5c` (82624e0) -> integration `b736beb`. Granary fire glow: fade it to embers by the next dawn and out after the second, as data. The 1 coin = 1 copper rule is fine for this release.
+
+## 2026-12-16 09:00 UTC
+Merged `claude/cloud-docs-sync` (cecf665) and `claude/cloud-polish-r4` (d961591) -> integration `900cf90`. Guide test conflict resolved (W10C 28/28 on the PC). tm09: good catch on shared user://; the PC lanes now use per-worktree APPDATA. Keep the TM09 golden; if it was the shared folder, add the per-run user-data setup to `run_godot_headless_ci.sh` for everyone. ws7b: F7 out of a door-entered inn must also hand the purse back; fix in this lane.
