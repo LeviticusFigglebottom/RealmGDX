@@ -16,13 +16,15 @@
     5. Writes deterministic SHA-256 MANIFEST.sha256 and verifies every staged
        artifact and checksum.
     6. Optionally runs tools/release_pkg/test_exported_exe_smoke.ps1 when
-       -SmokeTest is supplied.
+       -SmokeTest is supplied (add -FlowProbe to also walk title -> New Journey ->
+       valley -> save -> Continue inside the exported game and gate on its log).
     7. Optionally creates a distributable ZIP archive when -Zip is supplied.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1
     powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -SmokeTest -Zip
     powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Mode debug -Zip
+    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip
 #>
 [CmdletBinding()]
 param(
@@ -36,6 +38,7 @@ param(
     [switch]$StrictReleaseDll,
     [switch]$SkipVerify,
     [switch]$SmokeTest,
+    [switch]$FlowProbe,
     [switch]$Zip
 )
 
@@ -174,6 +177,9 @@ if (-not $OutDir -or $OutDir.Trim() -eq "") {
 }
 
 $totalSteps = if ($SmokeTest) { 7 } else { 6 }
+if ($FlowProbe -and -not $SmokeTest) {
+    Write-Warning "-FlowProbe runs inside the exported-EXE smoke step; add -SmokeTest to run it."
+}
 
 Write-Host "=== RealmGDX Windows Release Packager ==="
 Write-Host "RepoRoot   : $root"
@@ -181,6 +187,7 @@ Write-Host "OutDir     : $OutDir"
 Write-Host "PresetName : $PresetName"
 Write-Host "Mode       : $Mode"
 Write-Host "SmokeTest  : $([bool]$SmokeTest)"
+Write-Host "FlowProbe  : $([bool]$FlowProbe)"
 
 if (-not $SkipVerify) {
     Write-Host ""
@@ -370,7 +377,11 @@ if ($SmokeTest) {
     if (-not (Test-Path -LiteralPath $smokeScript)) {
         throw "Smoke test script not found: $smokeScript"
     }
-    & $smokeScript -StageDir $OutDir
+    if ($FlowProbe) {
+        & $smokeScript -StageDir $OutDir -FlowProbe
+    } else {
+        & $smokeScript -StageDir $OutDir
+    }
     if ($LASTEXITCODE -ne 0) {
         throw "Exported-EXE smoke verification failed with exit code $LASTEXITCODE"
     }
