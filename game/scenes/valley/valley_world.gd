@@ -269,6 +269,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		mill_wheel = overworld.mill_wheel
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
+		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split
+			if ow_stats.has(k):
+				build_timings["ow_" + k] = int(ow_stats[k])
 	if want_col and _col_root != null:
 		_arch_col_body = landscape.build_nav_footprints(_col_root)
 	granary_mesh = null                       # a new overworld draws the prefab as grown
