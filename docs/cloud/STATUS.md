@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 12:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 13:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -21,6 +21,7 @@ Updated 2026-12-16 12:35 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | 1271294 | **merged** into integration `5091478` | core 60/60 incl. test_ws9_prop_baker 18 + census hamlet/inn/dungeon/valley; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0; 3 dungeon tests fail identically on base (amb_fx headless) | perf_probe per scene + run_checks --strict --require-probes; route_perf scenes_only; valley square with/without waypost; shots 07, 08, x77 hamlet/inn/dungeon look-unchanged; test_wave9_realm_travel to completion |
 | docs-sync | `claude/cloud-docs-sync` | 5091478 | running: HOW_TO_PLAY to merged code, action counts, stale camera/feel/gear READMEs, slice gates S1-S14 status | pending | none |
+| ws8c | `claude/cloud-ws8c` | 91ffe98 | running: lurking-spider lock marker, save lair fire + awareness, reset barrow on loading a pre-ws8b save | pending | tbd |
 | ws9b | `claude/cloud-ws9b` | b28b0e7 | running: perf round two (hamlet shadows + rigs, inn MatterRegion meshes, dungeon lights, rats; amb_fx dungeon tests) | pending | tbd |
 | valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
 | ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
@@ -648,3 +649,11 @@ Started docs-sync on `claude/cloud-docs-sync` (from `5091478`). It covers:
 - the `RELEASE_BUILD` section 0 gate status and `GAPS` §2.1.
 
 A second, short pass will follow once the pending branches land, including cloud B's b-pad key list.
+
+### 2026-12-16 13:05 UTC
+INBOX 06:40 and 07:00 acted on:
+- **ws9b targets:** <= 250 estimated draw calls per scene, at the start view and in play. The levers in the lead's
+  order: atlas the materials, MultiMesh, shadows off for clutter, occluders and portal rooms for interiors instead of
+  fades.
+- **New lane ws8c** on `claude/cloud-ws8c` (from `91ffe98`): no lock marker on a lurking spider; lair fire and
+  monster awareness saved; a pre-ws8b save resets the barrow on load.
