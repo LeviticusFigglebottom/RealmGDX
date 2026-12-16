@@ -1,322 +1,224 @@
 ================================================================================
-                    REALM: LIVING WORLD  (RealmGDX)
-          Windows Standalone Playable Slice — Player Quick-Start Guide
+                                   REALM
+                     A realm that remembers what happened in it.
+                                How to Play
 ================================================================================
 
-  "A realm that remembers what happened in it."
+The valley below Belorgard has a long memory. Its people keep their hours,
+mind their prices and talk about what they saw. You arrive as a traveller with
+a past of your own. What you do here will be remembered.
 
-Welcome to REALM: Living World (RealmGDX), a living-history voxel RPG powered
-by the native C++ Chronicle history engine and realm_voxel world engine.
-
-Keep this entire folder intact when moving or copying it. RealmGDX.exe loads
-its game data from the sibling data\ folder and its native C++ libraries from
-chronicle*.dll and realm_voxel*.dll right next to the executable.
-
---------------------------------------------------------------------------------
-1. HOW TO LAUNCH
---------------------------------------------------------------------------------
-
-Standard Launch (Recommended):
-  - Double-click  PLAY_REALMGDX.bat   (clean one-click launcher, no console window)
-  - OR double-click  RealmGDX.exe     directly
-
-Both open the unified Main Menu over a live dusk voxel valley panorama with
-Continue / Load Game, the 5-step New Game Wizard, all 4 Playable Realms,
-Illustrated World Codex, Co-op Lobby, live EN / PSEUDO +35% Language Switcher,
-Settings, and Credits.
-
-Command-Line Launch (PowerShell / Command Prompt):
-  You can jump straight into any realm or resume your latest chronicle save.
-  (Godot expects `--` before game flags when invoking RealmGDX.exe directly;
-  PLAY_REALMGDX.bat adds `--` automatically for convenience.)
-
-  PLAY_REALMGDX.bat --scene valley     Jump directly into The Living Valley
-  PLAY_REALMGDX.bat --scene hamlet     Jump directly into Belorgard Hamlet
-  PLAY_REALMGDX.bat --scene inn        Jump directly into The Sunken Flagon Inn
-  PLAY_REALMGDX.bat --scene dungeon    Jump directly into Sunken Vault Dungeon
-  PLAY_REALMGDX.bat --continue         Resume your latest valid .rlmsav chronicle
-
-  Direct RealmGDX.exe equivalents:
-  RealmGDX.exe -- --scene valley
-  RealmGDX.exe -- --scene hamlet
-  RealmGDX.exe -- --scene inn
-  RealmGDX.exe -- --scene dungeon
-  RealmGDX.exe -- --continue
-  RealmGDX.exe -- --load <path\to\save.rlmsav>
-  RealmGDX.exe --headless -- --check-boot   (Fast headless startup diagnostics)
+This guide covers starting the game, your first journey, what there is to
+find in this release, and the keys. Every key can be changed in
+Settings > Controls, and a gamepad works too.
 
 --------------------------------------------------------------------------------
-2. FOUR LINKED PLAYABLE REALMS & LIVE FEATURES (WAVES 5–10)
+1. STARTING THE GAME
 --------------------------------------------------------------------------------
 
-All 4 playable realms are immediately accessible from the Main Menu right-hand
-preview card (via `--scene <realm>`) AND seamlessly interconnected in-game:
+  Unpack the whole folder first, then double-click PLAY_REALMGDX.bat
+  (or RealmGDX.exe). Keep everything in this folder together: the game reads
+  its data\ folder and the chronicle and realm_voxel .dll files that sit
+  beside RealmGDX.exe.
 
-  SEAMLESS CROSS-REALM FAST-TRAVEL (F7 WAYPOST & 4-ARM SIGNPOSTS)
-     Press F7 (`open_travel`), click the top-center `WAYPOST [F7]` pill, or
-     walk up to the grounded 4-Arm Timber-and-Iron Cross-Realm Waypost Signpost
-     standing in every realm and press E to open the Waypost & Carriage Route
-     Overlay. Route cards display 2–7 league road distances, carriage travel
-     times, live HERE markers, and a per-slot Journey Itinerary Log —
-     automatically switching between Hearthfolk parchment (Valley, Belorgard,
-     Sunken Flagon) and Dark-Stone crypt framing (Sunken Vault Dungeon).
+  RealmGDX needs a graphics card with Vulkan support and current drivers.
 
-  1) THE LIVING VALLEY  (--scene valley) — 18 Grounded Landmarks
-     The flagship Chronicle-driven open-world valley with live 4-season weather,
-     37-biome spatial acoustics, and 79+ live registered simulation subsystems:
-     - 5 Grounded Guild & Civic Waystones around the Village Green (press E):
-       Grand Guild Notice-Post, Civic & Cathedral Works Board, Admiralty &
-       Wayfarer Post, Royal Assize & Exchequer Pillar, and Apothecary & Physick
-       Post — each opens live pillar telemetry and its World Codex chapter.
-     - 6 Grounded Interactive RPG Stations around the Green perimeter (press E):
-       * Captain's Tilting Pell & Sparring Ring (directional parries & ripostes)
-       * Traveller's Campfire & Cauldron (oak hearth, venison pottage & honing)
-       * Guild Practice Strongbox & Tripwire Frame (5-pin wardlocks & trap care)
-       * Coaching Stables Post & Farrier Anvil (steed grooming & winter calkins)
-       * Sworn Retinue Banner & Map-Table (companion formations & Rally Horn)
-       * Woodland Hunter's Spoor Post (wildlife food-webs & G-33 spoor tracks)
-     - 3 Roadside Encounters along the valley approaches (press E):
-       * Salt-Merchant Caravan (East Caravan Pullout — salt rations, pelt
-         barter, trade rumours & live cargo manifest)
-       * Hearthguard Road Patrol (Belongard East Road — pacing twin watchmen,
-         wolf-raid threat reports, road-clearance bounties & escort rallies)
-       * Wandering Ballad Minstrel (West Crossroads Milestone — Hearthfolk lute
-         ballads, Chronicle-woven 4-stanza verses & exchanged valley road tales)
-     - 4 Wilderness Exploration Sites beyond the commons (press E):
-       * Moonwort Herbalist Glade (silvery moonwort & apothecary botanicals)
-       * Elder Moss Standing-Stone Wayshrine (monolith blessings & omens)
-       * Stag-Hollow G-33 Spoor Blind (colour-blind-safe game-run tracking hide)
-       * Old Quarry Ore Outcrop (exposed bog-iron & galena prospecting cut)
-     - Plus: 10-Screen Realm Hub, 4-Season Lunar Almanac, 10-Chapter Illustrated
-       World Codex (916 live entries across 10 chapters, 0 duplicates),
-       Chronicle Book, Valley Dungeon Portal, live market price boards, and
-       instant Quick Save / Quick Load (.rlmsav).
+  Shortcuts, from PowerShell or Command Prompt in this folder:
 
-  2) BELORGARD HAMLET  (--scene hamlet) — 6 Village & Seasonal Fair Activities
-     A Chronicle-stamped Hearthfolk hillside settlement populated by physical
-     residents following daily schedules (Morning Home, Commute, Work Hours,
-     Market Green). Toggle between Control history and Year-20 Fire history
-     (F5) to witness past fires physically scar buildings, prices, and gossip.
-     - 4 Grounded Interactive Village Stations around the square (press E):
-       * Village Notice Board & Rumour Contracts (local bounties & gossip)
-       * Smithy Anvil & Whetstone Bench (blade honing, armour & bowstring care)
-       * Canopied Market Stall & Grain Slate (live grain/timber/meat/wool/iron)
-       * Courtyard Brazier Hearth & Hitching Post (Wayfarer Hearth trail stew &
-         steed watering)
-     - 2 Seasonal Fair Events & Living Courtyard Fauna (press E):
-       * Belorgard Town Crier & Proclamation Bell (crimson-tabard crier ringing
-         brass hand-bell around the Proclamation Post — seasonal decrees,
-         regional price rumours & Harvest Charity Box for +Goodwill)
-       * Belorgard Archery Butts & Fairground Shoot (3-arrow 5-silver contest
-         backed by Shire Militia wind ballistics, Steady Aim vs Quick Snap,
-         and per-slot Marksman Ribbons)
-       * Ambient Fairground Life: animated Courtyard Goose & Village Hound
-         patrolling the green beneath overhead cloth fair bunting.
+    PLAY_REALMGDX.bat --continue         Resume your latest journey
+    PLAY_REALMGDX.bat --scene valley     Go straight to the Living Valley
+    PLAY_REALMGDX.bat --scene hamlet     Go straight to Belorgard Hamlet
+    PLAY_REALMGDX.bat --scene inn        Go straight to the Sunken Flagon
+    PLAY_REALMGDX.bat --scene dungeon    Go straight to the Sunken Vault
 
-  3) THE SUNKEN FLAGON INN  (--scene inn) — 6 Hearthside Activities
-     An atmospheric hearthside evening vertical slice featuring the G-32
-     Opening Arrival, nine regular patrons with traits, memory, barks, and
-     branching topic dialogue (E), directional melee combat, elemental voxel
-     matter magic (Flame, Tide, Storm) over a live burnable MatterSim interior,
-     firefighting water butt, and the full crime & witness chain.
-     - 6 Live Hearthside Tavern Stations (press E):
-       * Taproom Hearth — Taproom Kettle & Mead Cask (Spiced Hearth Ale,
-         Roasted Mutton Stew & buying rounds for the nine Flagon regulars)
-       * Knucklebones & Hazard Dice Table (wager 5/10/20 silver casting 2d6
-         carved bone dice with press-double Hazard stakes)
-       * Tavern Bounty Post (Belongard road-salt escort notices, local rumours
-         & Marta's warmth provision stipend)
-       * Travelling Peddler's Pack (fireside curios, road spices, whetstones &
-         regional barter by the hearth)
-       * Hearth Skald's Harp (evening ashwood harp melodies & Chronicle songs)
-       * Flagon Guest-Book & Wayfarer Chest (sign your Chronicle arrival & tend
-         wayfarer kit beside the taproom door)
-
-  4) SUNKEN VAULT DUNGEON  (--scene dungeon) — Full Subterranean Delve
-     A torchlit and sun-shafted subterranean voxel dungeon with hinged doors,
-     vaulted crypt acoustics, and one-click Walk / Free-Fly camera toggle:
-     - Reliquary 5-Chamber Puzzle Altar (press E): unlock all 5 linked ancient
-       mechanisms — 3-Ring Rune Dial, Counterweight Balance Arch, Brass Sluice
-       Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, and Acoustic
-       Bell Flagstones — to unseal the 4-relic Chronicle Reliquary Coffer.
-     - 4 Interactive Dungeon Braziers (Ignitable Sunken Braziers along the nave
-       granting warm ember light and +15% tactical sightline per lit brazier).
-     - 3 Disarmable Dungeon Traps (Pressure-Plate Vault Traps — Bronze Dart,
-       Venom Needle & Spring-Latch plates you can inspect, disarm & salvage).
-     - Vault Warden Duel (imposing Crypt Sentinel on basalt plinth — telegraphed
-       G-33 directional guard & parry duel awarding the Warden's Iron Seal).
-     - Subterranean Delve Sanctuaries (press E):
-       * Alchemist's Alembic Bench (distill crypt moss & restorative tinctures)
-       * Sanctified Restorative Font (consecrated basin restoring delve vigour)
-       * Carved Crypt Lore Lectern & 4 Carved Crypt Lore Tablets (chronicles of
-         Saint Aldric's reliquary, the Vault Warden & floodgate seal)
-
-Main Menu Features:
-  - Live Language / Pseudo-Locale Switcher (`EN` <-> `PSEUDO +35%` pill at the
-    top of the navigation panel): hot-swaps UI strings via L10nRuntimeBridge
-    (375 canonical keys, 19 ICU plurals, +35% accented layout stress mode)
-    instantly with zero clipping at 1280x720 and 1920x1080.
-  - New Game (Watch History First): 5-step Chronicle Wizard — pick a Theme
-    (Fantasy, Prehistoric, Steampunk), choose one of 6 World Presets & Seed,
-    customize 275 World Rules, Watch History unfold live on the Chronicle map
-    with causal why() event cards, and pick your starting Settlement & Origin.
-  - Continue / Load Game: Automatically discovers, validates, and loads
-    Format-3 .rlmsav chronicles while safely quarantining damaged files.
-  - Illustrated World Codex: 10-chapter, 916-entry living encyclopaedia of
-    biomes, wildlife, architecture, heraldry, institutions, craftworks, civic
-    livelihoods, gameplay pillars, playable realm landmarks, and almanac lore.
-  - Co-op Lobby: Deterministic 2-peer lockstep Co-op Lobby preview with live
-    invite codes and SHA-256 parity verification (strictly per-slot isolated).
-  - Settings: 35 live preferences across Audio, Controls (79 remappable
-    InputMap actions), Display, Accessibility (text scale, hold-to-toggle,
-    colour-blind cues, G-33 captions), and Gameplay/Save.
+  The --scene shortcuts skip New Journey and set you down as a stranger
+  with no past. For the whole story, start from the title screen.
 
 --------------------------------------------------------------------------------
-3. CONTROLS CHEAT SHEET
+2. YOUR FIRST JOURNEY
 --------------------------------------------------------------------------------
 
-All 79 canonical input actions can be inspected or remapped in Settings ->
-Controls (with full Gamepad support and zero hardcoded raw keys).
+  THE TITLE SCREEN
+    Continue        Resume your latest journey (shown once you have one).
+    New Journey     Begin a new journey.
+    Load Journey    Choose any of your saved journeys.
+    Settings        Display, sound, controls and accessibility.
+    Quit            Return to the desktop.
+    Co-op, Credits  Small links in the corner. Co-op is a preview lobby;
+                    shared play is not part of this release.
 
-  MOVEMENT & POSTURE
-    W / A / S / D          Move Forward / Left / Back / Right
-    Shift                  Sprint
-    C  or  Ctrl            Crouch / Sneak
-    Space                  Jump / Mantle over ledges
-    X                      Sit / Stand
+  NEW JOURNEY
+    Step 1, Your realm: choose the setting and one of the world presets, and
+      keep the seed you are offered or roll another. "Advanced" opens the
+      world rules and lets you watch the realm's history unfold before you
+      enter it. "Begin Journey" on this page starts at once.
+    Step 2, Where you begin: choose your settlement and your background, the
+      life you led before the road brought you here.
+    Begin Journey: the realm is written, and you are written into it.
 
-  CAMERA
-    Mouse                  Look / Aim
-    V                      Toggle 1st-Person / 3rd-Person Camera
-    Mouse Wheel Up / Down  Zoom 3rd-Person Camera In / Out
-    Arrow Keys             Keyboard Look / Directional Combat Aim
-
-  COMBAT & MAGIC
-    Left Click             Attack (Tap = Light combo, Hold = Heavy swing)
-    Middle Click           Dedicated Heavy Attack
-    Right Click            Block / Parry / Directional Guard
-    Alt                    Dodge
-    F                      Shove / Bash
-    Q                      Swap Weapon Set
-    R                      Cycle Stance (Guard -> Flow -> Press)
-    1 / 2 / 3              Select Stance directly (Guard / Flow / Press)
-    Y (Hold 1s)            Yield / Surrender in Combat
-    G                      Cast Selected Spell (Ranged Bolt)
-    H                      Cast Selected Spell (Close Touch)
-    4 / 5 / 6              Quick Spell Slots (Flame / Tide / Storm)
-    Tab                    Spell & Belt Radial (or Free-Cam / Photo toggle)
-
-  WORLD INTERACTION, WAYPOSTS, WAYSTONES & STATIONS
-    E                      Interact / Talk / Doors / 4-Arm Wayposts / Waystones
-                           / RPG Stations / Roadside Encounters / Wilderness
-                           Sites / Village Stations / Town Crier / Archery Butts
-                           / Taproom Kettle / Knucklebones / Bounty Post /
-                           Peddler's Pack / Skald's Harp / Guest-Book Chest /
-                           Reliquary Altar / Braziers / Traps / Vault Warden /
-                           Alembic Bench / Sanctified Font / Crypt Lore Lectern
-    N                      Rest / Pass Time
-    Z                      Companion Order (Hold / Follow / Charge)
-    T                      4-Season Lunar Almanac (or Cycle Time in Hamlet /
-                           Pickpocket in Inn)
-
-  10-SCREEN REALM HUB, CODEX, WAYPOST, TELEMETRY, PHOTO MODE & SAVES
-    J                      Journal & Quests
-    I                      Inventory & Equipment
-    M                      Local & World Map (Atlas)
-    K                      Character Sheet
-    L                      Chronicle & Notices
-    Q / E  or  [ / ]       Switch Tabs inside the 10-Screen Realm Hub
-                           (Tier 1: J Journal, I Inventory, M Map, B Market,
-                            C Crafting, L Chronicle | Tier 2: K Character,
-                            P Companions, O Council, U Crime)
-    B                      Open Chronicle Book (The Living Valley)
-    O                      World Codex (916 entries across 10 chapters; also via
-                           Main Menu, Pause Menu [Esc], Waystones [E], or
-                           `codex open`)
-    F7                     Cross-Realm Fast-Travel Waypost & Carriage Routes
-                           (`open_travel` — seamless travel across all 4 realms)
-    F10 / F11 / P / Tab    Photo Mode (also via Pause Menu [Esc] or `photo on`;
-                           bounded free-orbit camera, 4 film filters, HUD hide)
-    F3 / F12               Toggle Live Perf Telemetry HUD (`debug_render_overlay`
-                           — live FPS, p50/p95/p99 frame times, sparkline,
-                           min-spec budget grade, memory MB & orphan monitor;
-                           also via DevConsole `perf toggle`). Note: in Living
-                           Valley, F1/F2/F3 also trigger Quick Deeds while F12
-                           fires canonical `debug_render_overlay` directly.
-    F4                     Enter / Exit Valley Dungeon Portal
-    F5                     Cycle Valley Hamlet / Toggle Hamlet Fire History /
-                           Quick Save (general)
-    F6                     Quick Save (.rlmsav in The Living Valley)
-    F8  (or Shift+W)       Chronicle Worldline View (The Living Valley)
-    F9                     Quick Load latest Quick Save (.rlmsav)
-    `  or  ~               Toggle Developer Console (`dev_console`)
-    Esc                    Pause / System Menu (or close active modal / screen)
+  ARRIVAL
+    You arrive at the crossroads of Belorgard, in the Living Valley, as
+    evening falls. Take a moment. Listen to the square. Then walk.
 
 --------------------------------------------------------------------------------
-4. DEVCONSOLE SHOWCASE COMMANDS  (Press ` or ~ in any world scene)
+3. THE LIVING VALLEY: WHAT THERE IS TO DO
 --------------------------------------------------------------------------------
 
-Press backtick/tilde (` / ~) to open the Chronicle Dev Console. Use Tab for
-autocomplete and Up / Down arrows to browse command history.
+  BELORGARD
+    The village keeps its own hours: smiths at the forge, keepers at their
+    stalls, folk walking home at dusk. Watch long enough and you will learn
+    who goes where, and when.
 
-  help                     List all available built-in & world commands
-  perf [on|off|toggle|status]
-                           Toggle or inspect the live Perf Telemetry HUD
-                           (FPS, p50/p95/p99, budget grade, memory MB, orphans)
-  l10n [status|en|pseudo|toggle]
-                           Inspect or live-switch L10nRuntimeBridge locale
-                           for your slot (en <-> pseudo +35% layout stress)
-  pillars                  List all 78+ live registered living-world subsystems
-  pillar <id>              Inspect or trigger any subsystem (examples:
-                           pillar horology, pillar cathedrals, pillar shipyards,
-                           pillar judiciary, pillar medicine, pillar mint,
-                           pillar combat_feel, pillar dungeon_puzzles)
-  codex status             Inspect live Illustrated World Codex state & chapters
-  codex open               Open the Illustrated World Codex overlay
-  codex_stats              Full 10-chapter / 916-entry Codex breakdown
-  calendar status          Inspect live 4-Season Calendar & Lunar Almanac state
-  calendar almanac         Toggle the 4-Season Lunar Almanac drawer
-  audio_audit verify       Audit all 146/146 on-disk MP3 cues & test UI foley
-  config_audit status      Inspect 275 world rules, 35 client prefs & validator
-  config_audit test_clamp  Run live clamping & unknown-key safety diagnostics
-  heraldry                 Inspect Chronicle realm & noble coats of arms
-  festivals                Inspect seasonal festivals, tourneys & bard ballads
-  weather <state>          Change live 3D weather (clear, rain, storm, snow,
-                           blizzard, fog, overcast, sandstorm, heatwave, auto)
-  photo toggle             Enter or exit M14 Photo Mode (auto-hides Perf HUD)
-  skin <culture>           Switch UI skin live (hearthfolk, fjordfolk, dark...)
-  status                   Show active slot, Chronicle tick, and session status
+    - The smithy yard: press E near it to take a day's work at the forge
+      for a few coppers.
+    - The training yard: Ser Aldric of Belorgard will spar with you (E).
+      He fights fair and yields before he falls. The weapon rack by the
+      smithy (E) arms you from its blades, axes, hammers, spears, bows and
+      staves; your four weapon slots hold what you carry.
+    - The Sunken Flagon: press E at the tavern door to step inside. Its
+      regulars have names, habits and long memories. Talk to them (E); some
+      will remember you tomorrow. When the night is old, rest (N).
+
+  THE ROADS AND THE WILD
+    - The highroad runs east from the crossroads past the wayside shrine, and
+      west over the stone bridge to the watermill.
+    - The Deepwood trail climbs into the old forest, toward the ruined
+      watchtower on its crag.
+    - Wolves hunt the Deepwood. Stags graze along the woodland edge.
+    - Bandits hold the watchtower crag. They fight back, and their archers
+      shoot. What they drop, you may take (E).
+
+  HOLLOWBONE BARROW
+    The barrow's mouth lies outside the village. Press E at its portal to go
+    down, and E again to climb back out. Things live down there in the dark.
+    Go armed.
+
+  A VALLEY THAT REMEMBERS
+    - Time passes while you play. Days turn, the weather changes, and prices
+      and rumours move with them.
+    - What you do becomes a deed. If someone sees you kill, steal or set a
+      fire, word spreads: to the watch, to the market, and into what people
+      say to you the next day. Kindness travels too.
+    - Look for work on notice boards and from people who need help. A quest
+      you accept goes in your Journal (J). Some will not wait for you.
+    - The Chronicle (L) shows what the valley remembers. The Chronicle book
+      tells its longer story; its key is listed in Settings > Controls.
+
+  MAGIC
+    Spells need a staff in hand. With a staff, G casts a bolt and H a touch
+    spell; 5, 6 and 7 choose Flame, Tide or Storm. Fire spreads through dry
+    wood and thatch, water puts it out, and a storm finds whatever is wet.
+    The valley knows who started a fire.
+
+  TRADE, GEAR AND CRAFT
+    Your Inventory (I), the Market (;) and Crafting (') hold your own goods
+    and coin. Buy and sell at the prices the valley sets that day.
+
+  OTHER PLACES: THE WAYPOST (F7)
+    Press F7 to open the waypost and take the road to another place. Open it
+    again anywhere to come back to the valley.
+    - Belorgard Hamlet, a second settlement on the hillside. It is still
+      being finished and can run slowly.
+    - The Sunken Flagon on its own, for a whole evening among its patrons.
+      Press F1 there for a reminder of the keys.
+    - The Sunken Vault, a deep crypt of old mechanisms and traps, kept by a
+      Vault Warden.
 
 --------------------------------------------------------------------------------
-5. SAVE FILES, PREFERENCES & TROUBLESHOOTING
+4. CONTROLS (KEYBOARD AND MOUSE DEFAULTS)
 --------------------------------------------------------------------------------
 
-Save & Preference Locations (Windows):
-  - Chronicle Saves (Format-3 .rlmsav):
-      %APPDATA%\Godot\app_userdata\Realm\saves\
-  - Per-Slot Preferences & Custom Keybinds (stored separately from world saves):
-      %APPDATA%\Godot\app_userdata\Realm\
-  - Photo Mode Exports (sanitized PNG captures):
-      %APPDATA%\Godot\app_userdata\Realm\photos\
-  - Verify package integrity at any time against MANIFEST.sha256 in this folder.
+  MOVING
+    W A S D             Walk
+    Shift               Sprint
+    C or Ctrl           Crouch, sneak
+    Space               Jump, climb over a ledge
+    X                   Sit down, stand up
 
-Quick Troubleshooting:
-  - "Missing Game Data" or startup error:
-      Make sure you extracted the ENTIRE ZIP archive before launching. Do not
-      run RealmGDX.exe from inside the ZIP preview window. The data\ folder,
-      RealmGDX.pck, chronicle*.dll, and realm_voxel*.dll must stay right beside
-      RealmGDX.exe.
-  - Graphics / Vulkan requirements:
-      RealmGDX uses Godot 4.8 Forward+ (Vulkan). Update your GPU drivers if you
-      encounter a black screen or Vulkan initialization warning.
-  - Mouse cursor trapped or invisible:
-      Press Esc to open the Pause Menu and release the mouse cursor cleanly.
-  - Reset custom keybinds or preferences:
-      Open Settings -> Controls / Gameplay, or remove the per-slot preference
-      files in %APPDATA%\Godot\app_userdata\Realm\ (your .rlmsav saves in
-      saves\ will not be touched).
-  - Run a fast automated self-check from PowerShell in this folder:
+  LOOKING
+    Mouse               Look and aim
+    V                   First or third person
+    Mouse wheel         Camera closer or further
+    Arrow keys          Look with the keyboard, and aim a swing
+    Middle mouse        Lock on to a foe, or let go
+    ,  .                Lock on to the next foe to the left or right
+
+  FIGHTING
+    Left mouse          Attack: tap for a quick blow, hold for a heavy one
+    Mouse button 5      Heavy attack
+    Right mouse         Block; block just as a blow lands to parry it
+    Alt or Mouse btn 4  Dodge
+    F                   Shove, bash with a shield
+    Q                   Next weapon
+    1 2 3 4             Weapon slots
+    B                   Change fighting style
+    R                   Next stance; 8, 9 and 0 pick Guard, Flow or Press
+    Y (hold)            Yield
+
+  MAGIC
+    G                   Cast a bolt (staff in hand)
+    H                   Cast a touch spell (staff in hand)
+    5 6 7               Flame, Tide, Storm
+    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
+
+  THE WORLD
+    E                   Use, talk, open, take
+    T                   Take what is not yours
+    N                   Rest and let time pass
+
+  BOOKS AND MAPS
+    J  Journal          I  Inventory        M  Map
+    ;  Market           '  Crafting         L  Chronicle
+    K  Character        P  Companions       O  Council
+    U  Standing
+    [  ]  or  Q  E      Previous or next page while a book is open
+    Esc                 Close the open book or window
+
+  TRAVEL, SAVING AND THE REST
+    F7                  The waypost: travel to another place
+    F5                  Quick save
+    F9                  Load your quick save
+    Tab                 Photo mode in the valley; Esc to leave it
+    Esc                 Pause: Resume, Journal & Map, Settings,
+                        Save Journey, Return to Title, Quit to Desktop
+
+  IN CONVERSATION
+    1 to 9              Choose what to say
+    W S or arrows       Move through the choices; Enter or Space to choose
+    Esc or Tab          Say farewell
+
+--------------------------------------------------------------------------------
+5. SAVING
+--------------------------------------------------------------------------------
+
+  - Save Journey (in the pause menu) or F5 records your journey at any time.
+  - The game also saves on its own at milestones, such as when you go down
+    into the barrow.
+  - Continue on the title screen picks up your latest save; Load Journey
+    lists them all, newest first.
+
+  Your saves and settings live in:
+    Saves:     %APPDATA%\Godot\app_userdata\Realm\saves\   (.rlmsav files)
+    Settings:  %APPDATA%\Godot\app_userdata\Realm\
+  Removing the settings files resets your keys and options; your saves in
+  saves\ are not touched.
+
+--------------------------------------------------------------------------------
+6. IF SOMETHING GOES WRONG
+--------------------------------------------------------------------------------
+
+  - "Missing game data", or the game closes at once: unpack the entire ZIP
+    before you play. Do not run RealmGDX.exe from inside the ZIP window.
+    The data\ folder, RealmGDX.pck and the .dll files must stay beside
+    RealmGDX.exe.
+  - Black screen or a Vulkan message: update your graphics drivers.
+  - The mouse is trapped or hidden: press Esc to pause and free it.
+  - A quick self-check, from PowerShell in this folder:
       .\RealmGDX.exe --headless -- --check-boot
+    It prints one line with PASS in it when the game, its data and its
+    libraries are all in place.
+  - MANIFEST.sha256 in this folder lists a checksum for every file, so you
+    can confirm nothing was damaged in the download.
 
-Enjoy exploring REALM: Living World!
+Safe roads, traveller. The valley is watching.
 ================================================================================
