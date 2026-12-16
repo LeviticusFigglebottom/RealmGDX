@@ -3254,8 +3254,8 @@ func _tick_combat_feedback(dt: float) -> void:
 				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup.
 			if not _telegraph_cued.has(id):
-				_telegraph_cued[id] = true
 				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)
+				_telegraph_cued[id] = true
 				if audio_bridge != null and is_instance_valid(audio_bridge):
 					audio_bridge.on_weapon_swing(&"blade", feet, bool(row.get("heavy", false)), local_slot, 0)
 		for id_v: Variant in _telegraph_cued.keys():
