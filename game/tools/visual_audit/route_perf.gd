@@ -1,6 +1,8 @@
 extends SceneTree
 ## Phase 0 route walk and performance paths, through the real launcher (res://scenes/launcher.tscn).
-##   godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [perf=0] [route=0] [scenes=0] [breakdown=1] [hide=<node name>,...]
+##   godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [perf=0] [route=0] [scenes=0] [breakdown=1] [rollover=0] [hide=<node name>,...]
+## The valley perf ends with a day-rollover row (WS4 living clock): the sky clock runs through midnight on the square,
+## so the Chronicle's day step and its refresh jobs land inside the sampled frames (gate: no frame over 33 ms).
 ## Route: title -> every title screen -> New Journey -> valley -> quick save -> return to title -> Continue -> hamlet -> inn.
 ## Perf: fixed 30 s camera paths at 1920x1080 (and one at 2560x1080) on the High preset, vsync off. Writes route.json,
 ## perf.json and x7*/x8* PNGs. Saves and prefs go to the folders given, never the player's own.
@@ -13,6 +15,7 @@ var _do_perf := true
 var _do_route := true
 var _do_scenes := true
 var _do_breakdown := false
+var _do_rollover := true
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
@@ -51,6 +54,8 @@ func _initialize() -> void:
 				_pause.append(nm)
 		elif a == "scenes=0":       # skip the hamlet, inn and dungeon rows (the World track's valley-only runs)
 			_do_scenes = false
+		elif a == "rollover=0":     # skip the WS4 day-rollover row
+			_do_rollover = false
 	call_deferred("_run")
 
 
@@ -433,3 +438,34 @@ func _valley_perf(lv: Node) -> void:
 		fsm.call("set_block", false)
 	put.call(0.0, 4.0, Vector2(0, -1))
 	await _seconds(1.0)
+	if _do_rollover:
+		await _rollover_perf(lv)
+
+
+## WS4: the frame cost of the living clock's day rollover. The Chronicle is moved to 23:00 and the sky set running
+## from there with a short day (1 game hour = 3 real seconds), so midnight falls 3 s into a 12 s sample on the
+## square; the Chronicle's day step and its refresh jobs (news, prices and quests, weather) each take one frame.
+func _rollover_perf(lv: Node) -> void:
+	var clock: Variant = lv.get("living_clock")
+	var rig: Variant = lv.get("atmosphere_rig")
+	if clock == null or rig == null:
+		_step("Day rollover frame (living clock)", false, "the valley has no living_clock or atmosphere_rig")
+		return
+	var ch: Object = lv.get("session").get("chronicle")
+	var t := int(ch.call("get_tick"))
+	var to_23 := posmod(23 * 60 - posmod(t, 1440), 1440)
+	if to_23 > 0:
+		clock.call("advance_minutes", to_23)
+	clock.call("flush_jobs")
+	var old_len := float(rig.get("day_length_min"))
+	rig.call("set_day_length_min", 1.2)
+	rig.call("set_hour", 23.0, false)
+	clock.call("bind_rig", rig)
+	clock.call("reset_perf")
+	await _sample("Day rollover on the square (living clock: Chronicle day step + refresh jobs)", 12.0, Callable())
+	var perf: Dictionary = clock.call("perf_report")
+	_perf[_perf.size() - 1]["living_clock"] = perf
+	_step("Day rollover frame (living clock)", int(perf.get("days_crossed", 0)) >= 1,
+		"rollover step %.2f ms, worst clock frame %.2f ms, jobs %s" % [float(perf.get("max_rollover_step_usec", 0)) / 1000.0,
+		float(perf.get("max_frame_usec", 0)) / 1000.0, str(perf.get("job_max_usec", {}))])
+	rig.call("set_day_length_min", old_len)

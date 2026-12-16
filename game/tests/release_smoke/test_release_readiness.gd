@@ -238,12 +238,12 @@ func _run_section_1_packaging_and_natives() -> void:
 		data_err == ""
 		and schema_v is Dictionary and not (schema_v as Dictionary).is_empty()
 		and prefs_v is Dictionary and pref_count == 40
-		and actions_v is Dictionary and action_count == 122
+		and actions_v is Dictionary and action_count == 124
 		and channels_v is Dictionary and not (channels_v as Dictionary).is_empty()
 		and neutral_v is Dictionary and not (neutral_v as Dictionary).is_empty()
 	)
 	_gate("RS02", rs02_ok,
-		"DataRoot resolves schema.json, client_prefs.json (40), actions.json (122), channels.json & neutral.json",
+		"DataRoot resolves schema.json, client_prefs.json (40), actions.json (124), channels.json & neutral.json",
 		"prefs=%d actions=%d" % [pref_count, action_count])
 	_digest_payload["rs02"] = {"data_ok": data_err == "", "prefs": pref_count, "actions": action_count}
 
@@ -335,9 +335,9 @@ func _run_section_2_core_save_and_scene_resources() -> void:
 	for rec: Dictionary in ib.actions_ordered:
 		if InputMap.has_action(StringName(String(rec["id"]))):
 			mapped += 1
-	var rs06_ok := ps.pref_count() == 40 and ps.per_player_count() == 34 and ps.host_count() == 6 and ib.action_count() == 122 and mapped == 122
+	var rs06_ok := ps.pref_count() == 40 and ps.per_player_count() == 34 and ps.host_count() == 6 and ib.action_count() == 124 and mapped == 124
 	_gate("RS06", rs06_ok,
-		"ClientPrefsStore (40 prefs) & InputBinder (122 canonical InputMap actions) initialize for slot=0",
+		"ClientPrefsStore (40 prefs) & InputBinder (124 canonical InputMap actions) initialize for slot=0",
 		"prefs=%d actions=%d/%d" % [ps.pref_count(), mapped, ib.action_count()])
 	_digest_payload["rs06"] = {"prefs": ps.pref_count(), "mapped": mapped}
 
