@@ -920,3 +920,14 @@ Round two (the smooth path is gone; decision 4 is void):
 46. On the fall's face one band in three carries a white rope; the others are dark sheet with a sparse thin thread; plunge-pool foam rafts are about 2 m across and gather at the foot.
 47. Grown building volumes (cottage grammar and M4 builders; M5 is not cached) are kept in `user://cache/craft_<key>.bin`, the key hashing every script under res://world plus the biome, culture and structure data; a hit is byte-identical to a fresh grow (checked for all seven cached town types). Scene ready falls from 36.4 s to 26.5 s on a warm cache.
 48. The tree shadow set is written as one MultiMesh buffer per species per refresh instead of one server call per tree.
+
+Round three (paused on the PC, finished headless in the cloud; docs/visual-audit/world/README.md "Round three"):
+
+49. The falls drop in three sheer steps (lip, two ledges, plunge pool) split into three chutes by two rock ribs; ledge and rib jitter uses an integer hash, never sin(), so the field is the same on every C library.
+50. Rock round the falls is its own material (WET, id 21): dark spray-soaked slate with moss, kept off by flora; the plunge pool throws one GPUParticles3D of white voxels (one draw call within 140 m).
+51. Road beds (and their 1.5 m shoulders, off pads, off the square, off bridges) are drawn as sloped grades where a 0.25 m step falls inside a 3 m window: heights and collision keep their steps, only the drawn top is a ramp. `test_valley_ground` gates `road_ledges=0`.
+52. The Sunken Flagon is a walkable 12 x 9 m hall built by a Pen (`VoxelCraft._tavern_hall`, not cached: ~1.2 s on a worker); its floor and forecourt share one level (3.0 m pad) so the door has no step.
+53. World's half of the interior hand-off is `ValleyLandscapeBuilder.tavern_entry` (door, outside, inside, out_dir, yaw_out, room bounds) with `at_tavern_door()` and `in_tavern()`; the transition itself (into scenes/inn/inn_evening.tscn) is WS2's.
+54. The legacy `tavern_door` anchor at (-14.5, -14.5) ("Rest at the Tavern") is left where it is: wave 7/8 station tests measure clearances from it; WS2 moves the rest interact onto `tavern_entry`.
+55. Belorgard's outer ring gets four back-lot cottages (seeds 24 and 25 new, 22 and 23 reused from the craft cache), gardens, a fold, a hay rick, bee skeps and an orchard; `test_valley_ground` gates at least 110 pieces within 62 m and at most 8 bare 8 m cells.
+56. The static `road_vignettes` layout reads the world grammar's seeded plan (`docs/world-grammar/valley_plan_seed1.json`), which WG-13 keeps equal to the live planner.
