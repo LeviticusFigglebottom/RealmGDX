@@ -1,9 +1,9 @@
 extends "res://tests/ws9/ws9_census_case.gd"
 ## WS9 census of the valley at the Belorgard square (res://scenes/valley/living_valley.tscn), headless: a PROXY for
 ## its draw calls that locks in the reduction (see ws9_census_case.gd), with the realm-travel waypost (395 draw calls
-## before its bake, docs/visual-audit/world/README.md) counted on its own. The hero stands where route_perf's square
+## before its bake, docs/visual-audit/world/README.md) and the Hollowbone Barrow (WS8's occupant faction) counted on their own. The hero stands where route_perf's square
 ## path starts ((0, 4), facing north). Headless boots the valley without the AI's resident bodies, so this counts the
-## world, the hero, the waypost and the dressing only; the windowed perf_budget (route_perf.gd) is the gate.
+## world, the hero, the waypost, the barrow and the dressing only; the windowed perf_budget (route_perf.gd) is the gate.
 ##   godot --headless --path game --script res://tests/ws9/test_ws9_census_valley.gd
 
 
@@ -13,6 +13,7 @@ func _case() -> void:
 	settle_frames = 12
 	waypost_scene_id = "valley"
 	focus_path = "RealmTravelWaypost3D"
+	extra_focus = ["ValleySmallDungeon"]   # the Hollowbone Barrow with its WS8 occupant faction
 	budgets = {}
 
 

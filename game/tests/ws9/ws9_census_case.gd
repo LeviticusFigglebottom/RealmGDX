@@ -21,6 +21,7 @@ var scene_path := ""
 var settle_frames := 30
 var budgets: Dictionary = {}   # key -> limit; "min_<key>" -> lower bound
 var focus_path := ""           # optional: a node (by name) whose own census is reported and budgeted as "<name>.<key>"
+var extra_focus: Array[String] = []   # more named nodes reported (and budgetable) like focus_path
 var waypost_scene_id := ""     # mount the realm-travel waypost as the launcher does in every world ("" = none)
 
 var _passed := 0
@@ -98,13 +99,17 @@ func _run() -> void:
 		worst = maxi(worst, int((_CensusT.estimate(s, cam) as Dictionary)["total"]))
 	c["estimate_worst_heading"] = worst
 	cam.queue_free()
+	var foci: Array[String] = []
 	if focus_path != "":
-		var f := s.find_child(focus_path, true, false)
-		_ok("focus", f != null, "%s is in the scene" % focus_path)
+		foci.append(focus_path)
+	foci.append_array(extra_focus)
+	for fp: String in foci:
+		var f := s.find_child(fp, true, false)
+		_ok("focus " + fp, f != null, "%s is in the scene" % fp)
 		if f != null:
 			var fc: Dictionary = _BreakdownT.census(f)
 			for k: String in fc:
-				c["%s.%s" % [focus_path, k]] = fc[k]
+				c["%s.%s" % [fp, k]] = fc[k]
 	print("WS9_CENSUS ", JSON.stringify({"scene": scene_id, "load_ms": Time.get_ticks_msec() - t0, "census": c}))
 	var keys: Array = budgets.keys()
 	keys.sort()
