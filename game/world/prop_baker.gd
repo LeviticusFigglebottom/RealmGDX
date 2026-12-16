@@ -1,0 +1,342 @@
+extends RefCounted
+## Bakes static box-built props into one mesh per moving part (WS9, docs/slice/ws9/README.md).
+##
+## The hamlet's stations and fair events, the inn's and dungeon's dressing, and similar props are authored as
+## dozens of small MeshInstance3Ds, each with its own StandardMaterial3D. The renderer draws each one once per pass
+## plus once per shadow split or omni face it falls in (docs/visual-audit/BASELINE.md section 5), so a market stall
+## cost ~200 draw calls. bake() merges, under every Node3D of a subtree, the plain mesh leaves that are its direct
+## children into one MeshInstance3D whose vertices carry their old material exactly: albedo (sRGB, as authored),
+## roughness, metallic, specular and emission (baked_prop.gdshader). Nothing is removed and no colour changes: the
+## same boxes draw with the same materials, merged.
+##
+## A pivot Node3D that a script animates (an arm, a leg, a tail) keeps its own baked mesh and still moves; a leaf a
+## script holds and moves by itself must be passed in `keep`. Left as they are: nodes with scripts (and everything
+## under them), lights, labels and particles, meshes with children, a visibility range, a skin or an overlay, and
+## any material that is not a plain opaque, per-pixel, back-culled StandardMaterial3D without textures or extra
+## features (rim, clearcoat, ...).
+
+const SHADER := preload("res://world/baked_prop.gdshader")
+const BAKED_NAME := "Baked"
+
+## BaseMaterial3D flags a bakeable material may have set: vertex colour as albedo (folded into the bake), and the
+## texture-only flags (texture_repeat is on by default), which mean nothing without a texture.
+const _ALLOWED_FLAGS: Array[int] = [BaseMaterial3D.FLAG_ALBEDO_FROM_VERTEX_COLOR, BaseMaterial3D.FLAG_SRGB_VERTEX_COLOR,
+	BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, BaseMaterial3D.FLAG_ALBEDO_TEXTURE_FORCE_SRGB]
+
+static var _material: ShaderMaterial = null
+
+
+## One shared material for every baked prop: all of them draw as one surface with one material.
+static func material() -> ShaderMaterial:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+	return _material
+
+
+## Bakes the subtree under `root` (root included). Returns {groups, merged, kept} counts.
+## `keep`: nodes (pivots or leaves) to leave alone, with everything under them. `flatten`: the whole subtree is
+## static, so every leaf (outside `keep`) merges into one mesh at `root`; otherwise each child Node3D keeps its own.
+## `cast_shadow_min_radius`: a baked part smaller than this (bounding radius, m) casts no shadow (0 = as authored).
+## `visibility_end`: if > 0, baked parts are not drawn beyond this distance from the camera (0 = always drawn).
+static func bake(root: Node3D, keep: Array = [], flatten := false, cast_shadow_min_radius := 0.0, visibility_end := 0.0) -> Dictionary:
+	var keep_set := {}
+	for k in keep:
+		if k != null:
+			keep_set[k] = true
+	return _bake(root, keep_set, {}, flatten, cast_shadow_min_radius, visibility_end)
+
+
+## bake() for a prop built by a script that keeps references to some of its parts: everything `holder` holds in a
+## script variable (directly, or inside Arrays and Dictionaries) is safe. A held mesh, and any mesh drawn with a held
+## material or mesh resource (the script may recolour, light or resize it), is left as it is; a held Node3D stays its own pivot (the script
+## may turn or hide it) and the boxes under it bake into its own mesh. Everything else under `root` is merged as
+## bake() does.
+static func bake_owned(root: Node3D, holder: Object, flatten := true) -> Dictionary:
+	var keep_set := {}
+	var pivot_set := {}
+	var mats := {}
+	for o: Object in held_objects(holder):
+		if o is Material or o is Mesh:
+			mats[o] = true
+		elif o is MeshInstance3D or not (o is Node3D):
+			keep_set[o] = true
+		else:
+			pivot_set[o] = true
+	return _bake(root, keep_set, pivot_set, flatten, 0.0, 0.0, mats)
+
+
+## Every Node, Material and Mesh held in `holder`'s script variables, directly or up to three levels inside Arrays and
+## Dictionaries.
+static func held_objects(holder: Object) -> Array[Object]:
+	var out: Array[Object] = []
+	if holder == null:
+		return out
+	for prop: Dictionary in holder.get_property_list():
+		if (int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
+			continue
+		_collect(holder.get(StringName(prop["name"])), out, 3)
+	return out
+
+
+static func _collect(v: Variant, out: Array[Object], depth: int) -> void:
+	if typeof(v) == TYPE_OBJECT:
+		if is_instance_valid(v) and (v is Node or v is Material or v is Mesh):
+			out.append(v as Object)
+	elif depth > 0 and v is Array:
+		for e: Variant in v:
+			_collect(e, out, depth - 1)
+	elif depth > 0 and v is Dictionary:
+		for e: Variant in (v as Dictionary).values():
+			_collect(e, out, depth - 1)
+
+
+## True when `mi` draws a mesh or a material in `mats` (resources a script holds and may change).
+static func _uses_material(mi: MeshInstance3D, mats: Dictionary) -> bool:
+	if mats.is_empty():
+		return false
+	if mats.has(mi.mesh):
+		return true
+	for s in mi.mesh.get_surface_count():
+		if mats.has(_mat_of(mi, s)):
+			return true
+	return false
+
+
+static func _bake(root: Node3D, keep_set: Dictionary, pivot_set: Dictionary, flatten: bool, cast_shadow_min_radius: float,
+		visibility_end: float, held_mats: Dictionary = {}) -> Dictionary:
+	var stats := {"groups": 0, "merged": 0, "kept": 0}
+	if root == null:
+		return stats
+	# pivot -> Array of [leaf, transform relative to the pivot]
+	var groups := {}
+	var order: Array[Node3D] = []
+	var stack: Array = [[root, root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var e: Array = stack.pop_back()
+		var n: Node3D = e[0]
+		var pivot: Node3D = e[1]
+		var xf: Transform3D = e[2]
+		for c in n.get_children():
+			if keep_set.has(c) or not (c is Node3D):
+				continue
+			if c is MeshInstance3D:
+				if _bakeable(c as MeshInstance3D) and not _uses_material(c as MeshInstance3D, held_mats):
+					if not groups.has(pivot):
+						groups[pivot] = []
+						order.append(pivot)
+					(groups[pivot] as Array).append([c, xf * (c as Node3D).transform])
+				continue
+			if c is VisualInstance3D or c.get_script() != null:
+				continue   # lights, labels, particles; a scripted node owns its children
+			if flatten and (c as Node3D).visible and not (c as Node3D).top_level and not pivot_set.has(c):
+				stack.append([c, pivot, xf * (c as Node3D).transform])
+			else:
+				stack.append([c, c, Transform3D.IDENTITY])
+	for p: Node3D in order:
+		var leaves: Array = groups[p]
+		# One mesh per (shadow setting, render layers, GI mode): those are per instance, not per vertex.
+		var by_key := {}
+		var keys: Array[String] = []
+		for l: Array in leaves:
+			var lm: MeshInstance3D = l[0]
+			var k := "%d:%d:%d" % [int(lm.cast_shadow), lm.layers, int(lm.gi_mode)]
+			if not by_key.has(k):
+				by_key[k] = []
+				keys.append(k)
+			(by_key[k] as Array).append(l)
+		for k: String in keys:
+			var group: Array = by_key[k]
+			if group.size() < 2:
+				stats["kept"] = int(stats["kept"]) + group.size()
+				continue
+			var first: MeshInstance3D = group[0][0]
+			var shadow := first.cast_shadow
+			var layers := first.layers
+			var gi := first.gi_mode
+			var mi := _merge(p, group)
+			if mi == null:
+				continue
+			mi.cast_shadow = shadow
+			mi.layers = layers
+			mi.gi_mode = gi
+			if cast_shadow_min_radius > 0.0 and mi.get_aabb().size.length() * 0.5 < cast_shadow_min_radius:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if visibility_end > 0.0:
+				mi.visibility_range_end = visibility_end
+				mi.visibility_range_end_margin = visibility_end * 0.1
+				mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+			stats["groups"] = int(stats["groups"]) + 1
+			stats["merged"] = int(stats["merged"]) + group.size()
+	return stats
+
+
+## How many MeshInstance3Ds under `root` (root's descendants) are plain enough to bake.
+static func count_bakeable(root: Node) -> int:
+	var n := 0
+	for c: Node in root.find_children("*", "MeshInstance3D", true, false):
+		if _bakeable(c as MeshInstance3D):
+			n += 1
+	return n
+
+
+static func _mat_of(mi: MeshInstance3D, surface: int) -> Material:
+	if mi.material_override != null:
+		return mi.material_override
+	var m := mi.get_surface_override_material(surface)
+	if m != null:
+		return m
+	return mi.mesh.surface_get_material(surface) if mi.mesh != null else null
+
+
+static func _bakeable(mi: MeshInstance3D) -> bool:
+	if mi.get_child_count() > 0 or mi.get_script() != null or mi.mesh == null or not mi.visible or mi.top_level:
+		return false
+	if mi.material_overlay != null or mi.transparency > 0.0 or mi.skin != null or not mi.skeleton.is_empty():
+		return false
+	if mi.visibility_range_begin > 0.0 or mi.visibility_range_end > 0.0:
+		return false
+	if not (mi.mesh is PrimitiveMesh or mi.mesh is ArrayMesh):
+		return false
+	if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).get_blend_shape_count() > 0:
+		return false
+	if mi.mesh.get_surface_count() == 0:
+		return false
+	for s in mi.mesh.get_surface_count():
+		if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			return false
+		if not _material_bakeable(_mat_of(mi, s)):
+			return false
+	return true
+
+
+static func _material_bakeable(m: Material) -> bool:
+	if m == null:
+		return true   # the engine default: white, roughness 1
+	if not (m is StandardMaterial3D) or m.next_pass != null:
+		return false
+	var sm := m as StandardMaterial3D
+	if sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or sm.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL:
+		return false
+	if sm.blend_mode != BaseMaterial3D.BLEND_MODE_MIX or sm.cull_mode != BaseMaterial3D.CULL_BACK:
+		return false
+	if sm.depth_draw_mode != BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY or sm.diffuse_mode != BaseMaterial3D.DIFFUSE_BURLEY:
+		return false
+	if sm.specular_mode != BaseMaterial3D.SPECULAR_SCHLICK_GGX or sm.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED:
+		return false
+	if sm.albedo_texture != null or sm.emission_texture != null or sm.grow or sm.proximity_fade_enabled:
+		return false
+	if sm.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED:
+		return false
+	for f in BaseMaterial3D.FEATURE_MAX:
+		if f != BaseMaterial3D.FEATURE_EMISSION and sm.get_feature(f):
+			return false
+	for f in BaseMaterial3D.FLAG_MAX:
+		if sm.get_flag(f) and not (f in _ALLOWED_FLAGS):
+			return false
+	if sm.emission_enabled and sm.emission_operator != BaseMaterial3D.EMISSION_OP_ADD:
+		return false
+	return true
+
+
+## Merges `group` ([MeshInstance3D, transform relative to `p`] pairs) into one new child of `p`; frees the
+## originals. The new node's meta "baked_parts" is how many meshes it replaced.
+## Per vertex: COLOR = albedo in sRGB (the 8-bit vertex colour keeps authored colours exact; the shader converts),
+## UV = (roughness, metallic), CUSTOM0 = (linear emission * energy, specular).
+static func _merge(p: Node3D, group: Array) -> MeshInstance3D:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var cust := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for l: Array in group:
+		var mi: MeshInstance3D = l[0]
+		var xf: Transform3D = l[1]
+		var nb := xf.basis.inverse().transposed()
+		var flip := xf.basis.determinant() < 0.0
+		for s in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var nrm: Variant = arr[Mesh.ARRAY_NORMAL]
+			var vc: Variant = arr[Mesh.ARRAY_COLOR]
+			var ix: Variant = arr[Mesh.ARRAY_INDEX]
+			var m := _mat_of(mi, s) as StandardMaterial3D
+			var alb := Color.WHITE
+			var rough := 1.0
+			var metal := 0.0
+			var spec := 0.5
+			var emit := Color(0, 0, 0)
+			var use_vc := false
+			var vc_srgb := false
+			if m != null:
+				alb = m.albedo_color
+				rough = m.roughness
+				metal = m.metallic
+				spec = m.metallic_specular
+				use_vc = m.vertex_color_use_as_albedo
+				vc_srgb = m.vertex_color_is_srgb
+				if m.emission_enabled:
+					var e := m.emission.srgb_to_linear()
+					var en := m.emission_energy_multiplier
+					emit = Color(e.r * en, e.g * en, e.b * en)
+			var has_vc := use_vc and vc is PackedColorArray and (vc as PackedColorArray).size() == v.size()
+			var has_n := nrm is PackedVector3Array and (nrm as PackedVector3Array).size() == v.size()
+			var base := verts.size()
+			for i in v.size():
+				verts.append(xf * v[i])
+				norms.append((nb * (nrm as PackedVector3Array)[i]).normalized() if has_n else Vector3.UP)
+				var c := Color(alb.r, alb.g, alb.b, 1.0)
+				if has_vc:
+					# The material multiplies albedo by the vertex colour in linear space; do the same, store sRGB.
+					var cv: Color = (vc as PackedColorArray)[i]
+					if vc_srgb:
+						cv = cv.srgb_to_linear()
+					var la := alb.srgb_to_linear()
+					c = Color(la.r * cv.r, la.g * cv.g, la.b * cv.b, 1.0).linear_to_srgb()
+				cols.append(c)
+				uvs.append(Vector2(rough, metal))
+				cust.append(emit.r)
+				cust.append(emit.g)
+				cust.append(emit.b)
+				cust.append(spec)
+			var n_idx := PackedInt32Array()
+			if ix is PackedInt32Array and not (ix as PackedInt32Array).is_empty():
+				n_idx = ix
+			else:
+				n_idx.resize(v.size())
+				for j in v.size():
+					n_idx[j] = j
+			# A mirrored transform flips the winding; swap two corners so front faces stay front faces.
+			for t in range(0, n_idx.size() - 2, 3):
+				idx.append(base + n_idx[t])
+				if flip:
+					idx.append(base + n_idx[t + 2])
+					idx.append(base + n_idx[t + 1])
+				else:
+					idx.append(base + n_idx[t + 1])
+					idx.append(base + n_idx[t + 2])
+	if verts.is_empty():
+		return null
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_CUSTOM0] = cust
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+			Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	mesh.surface_set_material(0, material())
+	var out := MeshInstance3D.new()
+	out.name = BAKED_NAME
+	out.mesh = mesh
+	out.set_meta(&"baked_parts", group.size())
+	p.add_child(out)
+	for l: Array in group:
+		var mi: MeshInstance3D = l[0]
+		mi.get_parent().remove_child(mi)
+		mi.free()
+	return out

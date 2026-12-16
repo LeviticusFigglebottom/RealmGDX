@@ -31,6 +31,7 @@ signal station_closed(slot_id: int, station_id: String)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const PropBakerT := preload("res://world/prop_baker.gd")
 const CaravanSimT := preload("res://world/caravans/caravan_route_sim.gd")
 const FestivalSimT := preload("res://world/festivals/festival_tourney_sim.gd")
 const AdaptiveMusicT := preload("res://polish/adaptive_music.gd")
@@ -476,6 +477,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 
 		if build_visuals:
 			var st_node := _build_station_visual(rec)
+			PropBakerT.bake_owned(st_node, self)   # WS9: the station's boxes draw as one mesh
 			add_child(st_node)
 			_visual_nodes.append(st_node)
 

@@ -31,6 +31,7 @@ extends Node3D
 signal event_modal_toggled(is_open: bool, event_id: String, slot_id: int)
 signal event_action_performed(slot_id: int, event_id: String, action_id: String, receipt: Dictionary)
 
+const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const ArcherySimT := preload("res://combat/archery/archery_militia_sim.gd")
 
@@ -790,6 +791,10 @@ func build_events(world: HamletWorld, hamlet: Dictionary, build_visuals: bool = 
 		add_child(bunting_vis)
 		_visual_nodes.append(bunting_vis)
 
+		# WS9: each prop's boxes draw as one mesh per moving part (docs/slice/ws9/README.md). The parts this script
+		# turns, hides or recolours (legs, arms, tail, the arrows of a round) keep their own pivots and meshes.
+		for vis: Node3D in [butts_vis, crier_post_vis, _crier_actor_node, _goose_actor_node, _hound_actor_node, bunting_vis]:
+			PropBakerT.bake_owned(vis, self)
 		_sync_visual_actor_transforms()
 		_sync_target_arrows_visual(local_slot)
 
