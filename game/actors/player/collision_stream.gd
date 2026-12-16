@@ -32,6 +32,18 @@ var grid := Vector2i.ZERO             # chunks in x and z
 var delay_ms := 0                     # test hook (`slowbuild`): each background chunk takes this much longer
 var disabled_fence := false           # control (`nofence`): no fence and no hold (the fall test must then FAIL)
 var builds_live := 0                  # main-thread rebuilds (diagnostics)
+## Lockstep (a replayable session, e.g. the inn entered by its door): `pump` attaches, frame by frame, exactly
+## the chunks it would attach if every worker had already finished (all those next to a focus point, then up to
+## SHAPES_PER_FRAME more in job order). A chunk no worker has finished yet is built on the main thread then and
+## there, and the worker's late result is dropped. Which chunks have collision on physics frame N is then the
+## same on every machine and under any load; only the frame's wall time changes (docs/slice/tm09).
+var lockstep := false
+var lockstep_builds := 0              # chunks lockstep had to build on the main thread (diagnostics)
+var late := 0                         # pump found a chunk due (the all-finished schedule) that no worker had done
+## Test hooks (adversarial timing, tests only; 0 = off): every background build sleeps this long first, and
+## builds are slowed unevenly, so workers finish late and out of their claim order.
+static var test_delay_ms := 0
+static var test_delay_uneven := false
 var discarded := 0                    # background results dropped because the chunk was rebuilt live meanwhile
 
 var _bodies := {}                     # Vector2i -> StaticBody3D
@@ -232,23 +244,29 @@ func _build_one(_i: int) -> void:
 		return
 	if delay_ms > 0:
 		OS.delay_msec(delay_ms)
+	if test_delay_ms > 0:
+		var kk := _jobs[best]
+		OS.delay_msec(test_delay_ms * ((1 + posmod(kk.x * 7 + kk.y * 13, 5)) if test_delay_uneven else 1))
 	var f := _faces_of(snapshot, _jobs[best])
 	_mutex.lock()
-	_faces[best] = f
-	_done[best] = 1
+	if _done[best] == 0:              # lockstep may have built and attached it on the main thread meanwhile
+		_faces[best] = f
+		_done[best] = 1
 	_mutex.unlock()
 
 
 ## Main thread, once per physics frame: attaches finished background chunks (those next to a focus point at
-## once, the rest SHAPES_PER_FRAME at a time). Returns how many it attached.
+## once, the rest SHAPES_PER_FRAME at a time). Returns how many it attached. In `lockstep` the chunks of this
+## frame are the same whether or not the workers have finished them (see `lockstep`).
 func pump(focus_points: Array) -> int:
 	set_focus(focus_points)
 	if _group < 0:
 		return 0
 	var n := 0
+	var take: Array = []                # [job, faces or null] attached this frame, in job order
 	_mutex.lock()
 	for i in _jobs.size():
-		if _done[i] != 1:
+		if _done[i] == 2:
 			continue
 		var k := _jobs[i]
 		var near := false
@@ -256,15 +274,27 @@ func pump(focus_points: Array) -> int:
 			near = near or maxi(absi(k.x - f.x), absi(k.y - f.y)) <= 1
 		if n >= SHAPES_PER_FRAME and not near:
 			continue
+		if _done[i] == 0:
+			late += 1                       # due on this frame, but no worker has finished it
+			if not lockstep:
+				continue
+			_claimed[i] = 1                 # lockstep: build it here (a worker may still be on it: its result is dropped)
+		take.append([i, _faces[i] if _done[i] == 1 else null])
+		_faces[i] = null
 		_done[i] = 2
 		_attached += 1
-		if _live.has(k):
-			discarded += 1              # rebuilt from the live volume meanwhile: the snapshot's faces are older
-		else:
-			_set_body(k, _faces[i])
-		_faces[i] = null
 		n += 1
 	_mutex.unlock()
+	for e: Array in take:
+		var k := _jobs[int(e[0])]
+		var faces = e[1]
+		if _live.has(k):
+			discarded += 1              # rebuilt from the live volume meanwhile: the snapshot's faces are older
+			continue
+		if faces == null:
+			faces = _faces_of(snapshot, k)
+			lockstep_builds += 1
+		_set_body(k, faces)
 	if _attached == _jobs.size():
 		WorkerThreadPool.wait_for_group_task_completion(_group)
 		_group = -1

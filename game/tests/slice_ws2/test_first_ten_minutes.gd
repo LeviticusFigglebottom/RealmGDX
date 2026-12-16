@@ -20,11 +20,17 @@ const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 const RngT := preload("res://core/rng.gd")
 const InnT := preload("res://scenes/inn/inn_evening.gd")
 const PHYS_HZ := 60
+const INN_START_FRAME := 19          # inn sim frames (InnBubble host.frame) before the test's first input
 
 var _passed := 0
 var _failed := 0
 var _failures: Array[String] = []
 var _tmp_root := ""
+## Per run (not hashed): when the people hold let go, how the room's collision streamed, the director's full state.
+var run_info := {}
+## Test hook (the stress variant): the main thread stalls this long on every idle frame from the door until the
+## first ten minutes start, so the engine catches up several physics steps per idle frame (a loaded machine).
+var stall_ms := 0
 
 
 func _initialize() -> void:
@@ -57,7 +63,7 @@ func _run() -> void:
 	print("==========================================================================")
 	print("REALMGDX -- SLICE WS2 THE FIRST TEN MINUTES FROM NEW JOURNEY")
 	print("==========================================================================")
-	_tmp_root = OS.get_user_data_dir().path_join("slice_ws2_ftm_tmp")
+	_tmp_root = OS.get_user_data_dir().path_join("slice_ws2_ftm_tmp_%d" % OS.get_process_id())   # never another run's
 	DoorTest._rm_tree(_tmp_root)
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 	var ra: Dictionary = await _one_run("a", true)
@@ -70,6 +76,7 @@ func _run() -> void:
 		for k: String in (ra.get("state", {}) as Dictionary).keys():
 			if JSON.stringify(ra["state"][k]) != JSON.stringify((rb.get("state", {}) as Dictionary).get(k)):
 				printerr("  differs: %s A=%s B=%s" % [k, JSON.stringify(ra["state"][k]).substr(0, 300), JSON.stringify((rb.get("state", {}) as Dictionary).get(k)).substr(0, 300)])
+		_print_director_diff(run_info.get("a", {}), run_info.get("b", {}))
 	DoorTest._rm_tree(_tmp_root)
 	print("==========================================================================")
 	print("SLICE_WS2_FIRST_TEN_MINUTES_SUMMARY: passed=%d failed=%d total=%d" % [_passed, _failed, _passed + _failed])
@@ -77,6 +84,21 @@ func _run() -> void:
 	for f: String in _failures:
 		printerr("  FAILURE: " + f)
 	quit(0 if _failed == 0 else 1)
+
+
+## The director's state, field by field, where two runs differ (diagnostics for TM09).
+static func _print_director_diff(ia: Dictionary, ib: Dictionary) -> void:
+	printerr("  people hold let go on host frame A=%d B=%d; stream late A=%d B=%d, lockstep builds A=%d B=%d" % [
+		int(ia.get("released", -1)), int(ib.get("released", -1)), int(ia.get("late", -1)), int(ib.get("late", -1)),
+		int(ia.get("lockstep_builds", -1)), int(ib.get("lockstep_builds", -1))])
+	var sa: Dictionary = (ia.get("director_state", {}) as Dictionary).get("slots", {})
+	var sb: Dictionary = (ib.get("director_state", {}) as Dictionary).get("slots", {})
+	for slot_k in sa.keys():
+		var da: Dictionary = sa[slot_k]
+		var db: Dictionary = sb.get(slot_k, {})
+		for f in da.keys():
+			if JSON.stringify(da[f]) != JSON.stringify(db.get(f)):
+				printerr("  director slot %s %s: A=%s B=%s" % [str(slot_k), str(f), JSON.stringify(da[f]).substr(0, 240), JSON.stringify(db.get(f)).substr(0, 240)])
 
 
 ## One run from the title to Rusk. `gates` = false: the second run only builds the state hash (its numbers are
@@ -120,20 +142,37 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	v.player_actor.global_position = (e.get("outside", Vector3.ZERO) as Vector3) + Vector3(0.0, 0.05, 0.0)
 	v.player_actor.velocity = Vector3.ZERO
 	v.player_actor.face_yaw = atan2(-od.x, -od.z)
+	var stall := func() -> void: OS.delay_msec(stall_ms)
+	if stall_ms > 0:
+		process_frame.connect(stall)
 	await _physics(2)
 	v.action_context_interact()
 	var waited := 0
+	# Wait in physics frames, not idle frames: the door swaps scenes in a deferred call at the end of a physics step,
+	# and a loaded machine runs several physics steps per idle frame, so counting idle frames let the inn run a
+	# varying number of sim frames before the test's first input (TM09: run A 8f3eb2a1 was the inn seen 1 frame late).
 	while launcher.active_scene_id != "inn" and waited < 600:
-		await _frames(1)
+		await _physics(1)
 		waited += 1
 	var sc: Node = launcher.active_world
 	if launcher.active_scene_id != "inn" or sc == null:
 		_gate("TM02", false, "the Flagon's door takes the player in", "scene=%s" % launcher.active_scene_id)
 		return await _end_run(launcher, state)
-	await _physics(20)
+	var seen_frame := int(sc.bubble.host.frame)
+	# The first ten minutes start on the inn's own sim frame INN_START_FRAME (what 20 physics frames from the door
+	# always meant), and only once the people hold has let go.
+	while int(sc.bubble.host.frame) < INN_START_FRAME:
+		await _physics(1)
 	while not sc.mview.stream.complete() or bool(sc.bubble.people_hold):
 		await _physics(1)
 	var b = sc.bubble
+	if process_frame.is_connected(stall):
+		process_frame.disconnect(stall)
+	var info := {"released": int(b.people_released_frame), "start": int(b.host.frame), "seen": seen_frame, "late": int(sc.mview.stream.late),
+		"lockstep": bool(sc.mview.stream.lockstep), "lockstep_builds": int(sc.mview.stream.lockstep_builds)}
+	run_info[tag] = info
+	print("  run %s: inn seen on host frame %d, the people hold let go on host frame %d, the first ten minutes start on host frame %d (stream lockstep=%s, late=%d, main-thread builds=%d)" % [
+		tag.to_upper(), info.seen, info.released, info.start, str(info.lockstep), info.late, info.lockstep_builds])
 	var pc: PlayerController = sc.pc
 	var a: RigActor = pc.actor
 	var pid := int(b.players[slot].person)
@@ -288,6 +327,7 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 			break
 	state["rusk"] = {"choices": arrest_choices, "line": arrest_line}
 	state["director"] = dir.state_digest()
+	info["director_state"] = dir.export_state_dict()
 	state["deeds"] = b.deed_log.map(func(d): return String(d.kind_name))
 	state["inn_tick"] = int(b.store.tick)
 	if gates:

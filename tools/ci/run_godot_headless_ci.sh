@@ -22,6 +22,11 @@
 #   --timeout SECONDS    per-test hang guard (default 900)
 #   --logs DIR           keep each test's output in DIR/<name>.log (default: a fresh mktemp dir)
 #   -q|--quiet           do not stream test output; print the tail of the log only on failure
+#
+# User data (user://): Godot's ~/.local/share/godot/app_userdata/<project> is shared by every checkout on
+# the machine, so concurrent runs collided (saves, prefs, caches). When XDG_DATA_HOME is unset, each run
+# gets its own fresh XDG_DATA_HOME (a mktemp dir, removed at the end). An XDG_DATA_HOME you set is used
+# as is; REALMGDX_CI_SHARED_USERDATA=1 opts out (the shared folder, as before).
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -51,7 +56,7 @@ while [ $# -gt 0 ]; do
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --logs) LOGS="$2"; shift 2 ;;
     -q|--quiet) QUIET=1; shift ;;
-    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1 (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -129,6 +134,18 @@ fi
 
 if [ -z "$LOGS" ]; then LOGS="$(mktemp -d "${TMPDIR:-/tmp}/realmgdx_headless_ci.XXXXXX")"; fi
 mkdir -p "$LOGS"
+USERDATA_NOTE="shared (REALMGDX_CI_SHARED_USERDATA=1)"
+if [ "${REALMGDX_CI_SHARED_USERDATA:-0}" != 1 ]; then
+  if [ -z "${XDG_DATA_HOME:-}" ]; then
+    XDG_DATA_HOME="$(mktemp -d "${TMPDIR:-/tmp}/realmgdx_ci_userdata.XXXXXX")"
+    export XDG_DATA_HOME
+    CI_USERDATA_TMP="$XDG_DATA_HOME"
+    trap 'rm -rf "$CI_USERDATA_TMP"' EXIT
+    USERDATA_NOTE="$XDG_DATA_HOME (this run only)"
+  else
+    USERDATA_NOTE="$XDG_DATA_HOME (XDG_DATA_HOME)"
+  fi
+fi
 NEED_GODOT=0; for k in "${KINDS[@]}"; do [ "$k" != py ] && NEED_GODOT=1; done
 if [ $NEED_GODOT = 1 ] && [ ! -x "$GODOT" ]; then
   echo "Godot not found at $GODOT (run tools/ci/cloud_linux_toolchain.sh, or pass --godot)" >&2; exit 2
@@ -139,6 +156,7 @@ echo "REALMGDX HEADLESS GODOT + HYGIENE CI (Linux, profile=$PROFILE)"
 echo "Godot: $GODOT"
 echo "Repo:  $REPO"
 echo "Logs:  $LOGS"
+echo "User data: $USERDATA_NOTE"
 echo "=========================================================================="
 
 declare -a R_STATUS R_RC R_SECS
