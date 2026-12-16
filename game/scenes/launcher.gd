@@ -36,6 +36,13 @@ signal route_error(code: String, message: String)
 
 const RealmTravelSignpostT := preload("res://ui/realm_travel_signpost.gd")
 const RealmTravelWaypost3DT := preload("res://ui/realm_travel_waypost_3d.gd")
+const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
+
+## What realm travel carries between scenes (WS1): the journey's world and the player's choices.
+const JOURNEY_KEYS: Array[String] = [
+	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
+]
+const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 
 const SCENE_MENU := "menu"
@@ -108,6 +115,9 @@ var _started: bool = false
 var _transitioning: bool = false
 var _last_world_start_frame: int = -1
 var _travel_journal_state: Dictionary = {}
+## The current journey (WS1): JOURNEY_KEYS plus `valley_snapshot` {path, seed, theme_id, chronicle_state_hash},
+## the live valley session written when the player travels out of it, so coming back resumes the same world.
+var active_journey: Dictionary = {}
 
 
 func _ready() -> void:
@@ -712,6 +722,8 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	var target_scene := String(route["scene"])
 	var target_path := String(route["path"])
+	if String(cfg.get("mode", "")) != "realm_travel" and not (active_world != null and is_instance_valid(active_world) and active_scene_id == target_scene and _last_world_start_frame == Engine.get_process_frames() and not bool(cfg.get("force", false))):
+		_begin_journey(cfg)
 	if active_world != null and is_instance_valid(active_world) and active_scene_id == target_scene and _last_world_start_frame == Engine.get_process_frames() and not bool(cfg.get("force", false)):
 		return {
 			"ok": true,
@@ -826,6 +838,9 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		realm_travel_signpost.close_overlay(false)
 		_travel_journal_state = realm_travel_signpost.export_state_dict()
 
+	# WS1: the world we leave tells the journey what it is now, and the valley leaves a snapshot to come back to.
+	_capture_journey_from_world(active_world, eff_slot)
+
 	var next_cfg := {
 		"mode": "realm_travel",
 		"scene": norm,
@@ -839,6 +854,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):
 			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
+	_apply_journey_to_travel_cfg(next_cfg, opts, norm, eff_theme)
 
 	var start_res := start_world_from_config(next_cfg)
 	if was_muted or DisplayServer.get_name() == "headless":
@@ -933,6 +949,88 @@ func import_travel_journal_state(state: Dictionary) -> bool:
 		_travel_journal_state = probe.export_state_dict()
 	probe.free()
 	return ok_p
+
+
+## Starts a new journey record from a non-travel start (New Journey, Continue/Load, quick launch).
+func _begin_journey(cfg: Dictionary) -> void:
+	_clear_travel_snapshot()
+	active_journey = {}
+	for k: String in JOURNEY_KEYS:
+		if cfg.has(k):
+			var v: Variant = cfg[k]
+			active_journey[k] = (v as Dictionary).duplicate(true) if v is Dictionary else v
+	if cfg.get("background") is Dictionary and not active_journey.has("opening_preset"):
+		var op := JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
+		if op != "":
+			active_journey["opening_preset"] = op
+
+
+func travel_snapshot_path(slot_id: int = -1) -> String:
+	var root := saves_root.strip_edges()
+	if root == "":
+		root = AutosaveManager.DEFAULT_SAVES_ROOT
+	var eff := slot if slot_id < 0 else slot_id
+	return root.path_join(TRAVEL_SNAPSHOT_DIR).path_join("valley_slot%d.rlmsav" % eff)
+
+
+func _clear_travel_snapshot() -> void:
+	var snap: Dictionary = active_journey.get("valley_snapshot", {}) if active_journey.get("valley_snapshot") is Dictionary else {}
+	var p := String(snap.get("path", ""))
+	if p != "" and FileAccess.file_exists(p):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p) if p.begins_with("user://") or p.begins_with("res://") else p)
+	active_journey.erase("valley_snapshot")
+
+
+## Reads the journey back from the world being left (`journey_state()`), and writes the valley's travel snapshot.
+func _capture_journey_from_world(world_inst: Node, eff_slot: int) -> void:
+	if world_inst == null or not is_instance_valid(world_inst):
+		return
+	if world_inst.has_method(&"journey_state"):
+		var js: Variant = world_inst.call(&"journey_state")
+		if js is Dictionary:
+			for k: String in JOURNEY_KEYS:
+				if (js as Dictionary).has(k):
+					var v: Variant = (js as Dictionary)[k]
+					active_journey[k] = (v as Dictionary).duplicate(true) if v is Dictionary else v
+	if world_inst.has_method(&"export_travel_snapshot"):
+		var path := travel_snapshot_path(eff_slot)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()) if path.begins_with("user://") else path.get_base_dir())
+		var res: Variant = world_inst.call(&"export_travel_snapshot", path)
+		if res is Dictionary and bool((res as Dictionary).get("ok", false)):
+			active_journey["valley_snapshot"] = {
+				"path": String((res as Dictionary).get("path", path)),
+				"seed": int(active_journey.get("seed", 0)),
+				"theme_id": String((res as Dictionary).get("theme_id", "")),
+				"chronicle_state_hash": String((res as Dictionary).get("chronicle_state_hash", "")),
+			}
+		else:
+			var err_txt := String((res as Dictionary).get("error", "")) if res is Dictionary else "no result"
+			push_warning("RealmLauncher: valley travel snapshot failed: %s" % err_txt)
+
+
+## Fills a realm-travel config from the journey: explicit `opts` win, then the journey. A hop back into the valley
+## resumes its snapshot when it belongs to the same world (seed) and theme.
+func _apply_journey_to_travel_cfg(next_cfg: Dictionary, opts: Dictionary, norm: String, eff_theme: String) -> void:
+	for k: String in JOURNEY_KEYS:
+		if opts.has(k):
+			next_cfg[k] = opts[k]
+		elif k == "settlement_id" and norm == SCENE_HAMLET:
+			# The hamlet stays its own second settlement (slice plan Q3); it is not rebuilt as the start settlement.
+			continue
+		elif active_journey.has(k):
+			var v: Variant = active_journey[k]
+			next_cfg[k] = (v as Dictionary).duplicate(true) if v is Dictionary else v
+	if norm != SCENE_VALLEY:
+		return
+	var snap: Dictionary = active_journey.get("valley_snapshot", {}) if active_journey.get("valley_snapshot") is Dictionary else {}
+	var snap_path := String(snap.get("path", ""))
+	if snap_path == "" or not FileAccess.file_exists(snap_path):
+		return
+	var same_seed := int(next_cfg.get("seed", snap.get("seed", 0))) == int(snap.get("seed", 0))
+	var same_theme := String(snap.get("theme_id", eff_theme)) == eff_theme
+	if same_seed and same_theme:
+		next_cfg["save_path"] = snap_path
+		next_cfg["travel_snapshot_hash"] = String(snap.get("chronicle_state_hash", ""))
 
 
 func _can_open_realm_travel() -> bool:
@@ -1068,7 +1166,10 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				pname = String(bg_d.get("character_name", bg_d.get("name", "")))
 			if pname != "" and _has_property(world_inst, "local_name"):
 				world_inst.set("local_name", pname)
-			var preset_s := String(cfg.get("preset", ""))
+			# `local_preset` is the OPENING background preset (people/data/backgrounds.json), never the world preset.
+			var preset_s := String(cfg.get("opening_preset", ""))
+			if preset_s == "" and cfg.get("background") is Dictionary:
+				preset_s = JourneyStartT.opening_preset_for_background(cfg["background"] as Dictionary)
 			if preset_s != "" and _has_property(world_inst, "local_preset"):
 				world_inst.set("local_preset", preset_s)
 			if cfg.has("auto_local_player") and _has_property(world_inst, "auto_local_player"):

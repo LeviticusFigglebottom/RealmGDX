@@ -47,6 +47,7 @@ const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
 const OnboardingOverlayT := preload("res://ui/screens/onboarding_overlay.gd")
 const PlayerScreensHostT := preload("res://ui/screens/player_screens_host.gd")
 const DevConsoleT := preload("res://ui/dev_console.gd")
+const DevGateT := preload("res://core/dev_gate.gd")
 const AdaptiveMusicT := preload("res://polish/adaptive_music.gd")
 const PhotoModeT := preload("res://polish/photo_mode.gd")
 const AccessibilityVerifierT := preload("res://polish/accessibility_verifier.gd")
@@ -76,7 +77,8 @@ const ATLAS_MAP_ACTION := &"open_map"
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
 
 var player_slot: int = 0
-var allow_dev_console: bool = true
+## The dev console exists for debug builds only (DevGate; slice plan Q8). A release export can never open it.
+var allow_dev_console: bool = DevGateT.dev_tools_enabled()
 var allow_photo_mode: bool = true
 var allow_perf_telemetry: bool = true
 var exclusive_modals: bool = true
@@ -510,6 +512,7 @@ func bind_world(ctx: Dictionary) -> void:
 	player_slot = int(ctx.get("player_slot", player_slot))
 	if ctx.has("allow_dev_console"):
 		allow_dev_console = bool(ctx["allow_dev_console"])
+	allow_dev_console = allow_dev_console and DevGateT.dev_tools_enabled()
 	if ctx.has("allow_photo_mode"):
 		allow_photo_mode = bool(ctx["allow_photo_mode"])
 	if ctx.has("allow_perf_telemetry"):
@@ -1314,7 +1317,7 @@ func close_screens() -> void:
 
 func set_dev_console_open(open_now: bool) -> bool:
 	_ensure_built()
-	if open_now and not allow_dev_console:
+	if open_now and not (allow_dev_console and DevGateT.dev_tools_enabled()):
 		return false
 	if open_now and exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
 		return false
