@@ -1335,6 +1335,8 @@ func _spawn_local_player() -> void:
 		player_ctrl.cam.make_current()
 	if not player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.connect(_on_player_actor_executed)
+	if not player_actor.noise.is_connected(_on_player_actor_noise):
+		player_actor.noise.connect(_on_player_actor_noise)
 	_apply_active_weapon_loadout_to_player(false)
 	call_deferred(&"_ensure_live_mouse_captured")
 
@@ -2437,6 +2439,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
+	elif _action_pressed(event, &"toggle_help"):
+		if hud != null:
+			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
@@ -2586,6 +2591,12 @@ func _apply_initial_graphics_quality() -> void:
 		else:
 			target_preset = _GraphicsQuality.HIGH
 	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
+
+
+## The hero's own noises the HUD answers: `winded` (an action refused for stamina) flashes the stamina groove.
+func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
+	if kind == &"winded" and hud != null:
+		hud.refuse_stamina()
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:

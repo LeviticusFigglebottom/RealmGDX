@@ -1,21 +1,31 @@
 extends CanvasLayer
-## M2 HUD for one local player skinned with the Neutral Realm UiSkin (docs/UI_STYLE.md §2, §6, §9) and
-## mounted with the unified NoticeToastBar (docs/UI_SCREENS.md §3.6): health / stamina / will bars, a
-## restrained crosshair, the interaction prompt, the selected spell and stance, the game clock, a caption
-## log (barks, deeds, world events), controls help, and per-slot NoticeFeed toasts.
+## The inn's HUD for one local player, drawn in `hud_iron` like the valley's (docs/UI_STYLE.md §2, §6): words on soft
+## dark washes, enamel bars, iron key caps. Every piece sits in its HudLayout region (game/ui/kit/hud_layout.gd), so
+## nothing here can sit on anything else, at 16:9 or 21:9:
+##   captions (top left)    the pinned opening hook and dusk line over the caption log (barks, deeds, the world)
+##   story card (left)      the Arrival Horizon card ("Dusk at the Sunken Flagon")
+##   vitals (bottom left)   health, stamina and will
+##   prompt (bottom centre) the interact prompt: a key cap and the player's words ("Read the bounty notices")
+##   help (right)           the controls help, F1: the keys that work in the inn, as key caps (ControlsHelp)
+##   spell (bottom right)   the three substances with the chosen one marked, and the stance
+##   toasts                 the per-slot NoticeToastBar (the WorldHudOrchestrator's calendar takes the clock slot)
+## The onboarding card is the WorldHudOrchestrator's and sits in its own region above the vitals.
 ## The dialogue panel is its own CanvasLayer (game/dialogue/ui). Reads state; never writes it.
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const NoticeBarT := preload("res://ui/notice_toast_bar.gd")
-
-const HELP := """[b]Controls[/b]
-WASD move · Shift sprint · Space jump · C crouch · mouse look · V first/third person
-LMB attack (tap light, hold heavy) · RMB block · Alt dodge · F shove · Q blade / axe · R or 1 2 3 stance
-E talk / open · T lift a purse (or the strongbox) · G cast bolt · H cast touch · 4 Flame · 5 Tide · 6 Storm
-Y (hold) yield · X sit · N rest until tomorrow evening · Esc menu (settings) · F1 this help"""
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const Layout := preload("res://ui/kit/hud_layout.gd")
+const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+const HelpT := preload("res://ui/hud/controls_help.gd")
+const VH := preload("res://scenes/valley/valley_hud.gd")
 
 const PIN_S := 45.0
-const LOG_LINES := 7
+const LOG_LINES := 5
+const COL_HEALTH := Color("#c23a30")
+const COL_STAMINA := Color("#6aa84a")
+const COL_WILL := Color("#4f82c4")
 
 var scene: Node
 var player_slot := 0
@@ -24,9 +34,10 @@ var active_theme: Theme = null
 var active_spec: Dictionary = {}
 var notice_feed: NoticeFeed = null
 var notice_bar: NoticeToastBar = null
+var text_scale := 1.0
 
 var _root: Control
-var _vitals_panel: PanelContainer
+var _vitals_panel: Control
 var _clock_panel: PanelContainer
 var _spell_panel: PanelContainer
 var _horizon_panel: PanelContainer
@@ -34,17 +45,20 @@ var _horizon_eyebrow: Label
 var _horizon_title: Label
 var _horizon_body: Label
 var _horizon_data: Dictionary = {}
-var _horizon_skin_id := "hearthfolk"
-var _horizon_theme: Theme = null
+var _horizon_skin_id := "hud_iron"
 var _bars := {}
 var _cross: Control
-var _prompt: Label
-var _prompt_sb: StyleBoxFlat
-var _prompt_empty_sb: StyleBoxEmpty
+var _prompt: Label                  # the prompt's words (tests read .text and .visible)
+var _prompt_panel: PanelContainer
+var _prompt_row: HBoxContainer
+var _prompt_sig := ""
 var _spell: Label
+var _spell_names: Array[Label] = []
+var _stance: Label
 var _clock: Label
+var _captions: VBoxContainer
 var _log: RichTextLabel
-var _help: RichTextLabel
+var _help: HelpT
 var _pin: RichTextLabel         # the opening hook + dusk line: pinned for PIN_S, above the scrolling log
 var _pin_t := -1.0
 var bars_top := 0.0             # screen y of the top of the bars (the dialogue panel stays above it)
@@ -52,16 +66,17 @@ var _lines: Array = []          # [{t, text, kind}]
 var _time := 0.0
 var _fs := 18
 var _paused_ui := false
-var _help_before_pause := false
+var _blocked_now := false
 
 
 func _ready() -> void:
-	layer = 10
+	layer = Metrics.LAYER_HUD
 	_root = Control.new()
 	_root.name = "HudRoot"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.rotation = 0.0
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_root)
 
 	var vs := _viewport_size()
@@ -71,85 +86,61 @@ func _ready() -> void:
 	active_spec = SkinLib.get_skin_spec(active_skin_id)
 	active_theme = SkinLib.build_theme(active_skin_id, 1.0, vh)
 	_root.theme = active_theme
+	var ink := Art.ink("hud_iron")
+	var muted: Color = Art.palette("hud_iron")["muted"]
 
-	var ground: Color = active_spec["ground_color"]
-	var ink: Color = active_spec["ink_color"]
-	var muted: Color = active_spec["muted_ink_color"]
-	var metal: Color = active_spec["metal_color"]
-	var accent: Color = active_spec["accent_color"]
-	var body_font: FontFile = SkinLib.load_font(String(active_spec.get("body_font", SkinLib.FONT_BODY_REGULAR)))
-	var body_semi: FontFile = SkinLib.load_font(String(active_spec.get("body_font_semibold", SkinLib.FONT_BODY_SEMIBOLD)))
-	var body_ital: FontFile = SkinLib.load_font(String(active_spec.get("body_font_italic", SkinLib.FONT_BODY_ITALIC)))
-	var label_font: FontVariation = SkinLib.tracked_font(String(active_spec.get("label_font", SkinLib.FONT_LABEL_REGULAR)), 2)
-
-	# Quiet dark-leather / brass plate style for compact HUD readouts (no clutter, high contrast)
-	var plate_sb := _make_plate_style(ground, metal, 0.80, 14, 10)
-	var pill_sb := _make_plate_style(ground, metal, 0.78, 14, 7)
-	_prompt_sb = _make_plate_style(ground, metal, 0.82, 18, 7)
-	_prompt_empty_sb = StyleBoxEmpty.new()
-
-	# 1. Bottom-left Vitals Plate (Health / Stamina / Will)
-	_vitals_panel = PanelContainer.new()
+	# 1. Vitals, bottom left: three enamel bars with glyph studs, each named (colour is never the only signal)
+	_vitals_panel = VBoxContainer.new()
 	_vitals_panel.name = "VitalsPlate"
 	_vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_vitals_panel.add_theme_stylebox_override("panel", plate_sb)
+	_vitals_panel.add_theme_constant_override(&"separation", 3)
+	_vitals_panel.alignment = BoxContainer.ALIGNMENT_END
 	_root.add_child(_vitals_panel)
-
-	var bars_col := VBoxContainer.new()
-	bars_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bars_col.add_theme_constant_override("separation", 6)
-	_vitals_panel.add_child(bars_col)
-
-	var bar_w: float = clampf(vs.x * 0.145, 168.0, 260.0)
-	var bar_h: float = clampf(float(_fs) * 0.62, 10.0, 16.0)
-	var trough_sb := StyleBoxFlat.new()
-	trough_sb.bg_color = ground.darkened(0.45)
-	trough_sb.bg_color.a = 0.92
-	trough_sb.border_color = Color(metal.r, metal.g, metal.b, 0.58)
-	trough_sb.set_border_width_all(1)
-	trough_sb.set_corner_radius_all(1)
-
-	for b: Array in [
-		["hp", Color.html("#9e2a22"), "HEALTH"],
-		["st", Color.html("#c4962c"), "STAMINA"],
-		["will", Color.html("#4a78c2"), "WILL"],
-	]:
+	for b: Array in [["hp", COL_HEALTH, "hud_iron/stud_heart", "Health", 250.0, 18.0],
+			["st", COL_STAMINA, "hud_iron/stud_chevron", "Stamina", 214.0, 16.0],
+			["will", COL_WILL, "hud_iron/stud_star", "Will", 214.0, 16.0]]:
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", 10)
-		bars_col.add_child(row)
-
-		var trough := Panel.new()
-		trough.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		trough.custom_minimum_size = Vector2(bar_w, bar_h)
-		trough.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		trough.add_theme_stylebox_override("panel", trough_sb)
-		row.add_child(trough)
-
-		var fill := ColorRect.new()
-		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		fill.color = b[1]
-		fill.position = Vector2(2.0, 2.0)
-		fill.size = Vector2(maxf(0.0, bar_w - 4.0), maxf(2.0, bar_h - 4.0))
-		trough.add_child(fill)
-
-		var lab := _label(String(b[2]), maxi(11, int(round(float(_fs) * 0.62))), label_font, muted)
-		lab.custom_minimum_size = Vector2(74.0, 0.0)
+		row.add_theme_constant_override(&"separation", 10)
+		_vitals_panel.add_child(row)
+		var bar = VH._VitalBar.new(b[1], b[2], float(b[4]), float(b[5]))
+		bar.name = "Bar_%s" % String(b[0])
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(bar)
+		var lab := _hud_label(String(b[3]), 14.0, Art.FONT_LABEL, muted, Metrics.FLOOR_LABEL)
 		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(lab)
-		_bars[b[0]] = [trough, fill, lab]
+		_bars[b[0]] = [bar, bar, lab]
+	Layout.tag(_vitals_panel, Layout.VITALS)
 
-	# 2. Spell / stance readout pill beside vitals
+	# 2. Spell bar, bottom right: Flame / Tide / Storm with the chosen one in gilt and a diamond, and the stance
 	_spell_panel = PanelContainer.new()
 	_spell_panel.name = "SpellPlate"
 	_spell_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_spell_panel.add_theme_stylebox_override("panel", pill_sb)
+	_spell_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(24.0, 6.0, 24.0, 8.0)}))
 	_root.add_child(_spell_panel)
+	var sp_col := VBoxContainer.new()
+	sp_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp_col.add_theme_constant_override(&"separation", 0)
+	_spell_panel.add_child(sp_col)
+	var sp_row := HBoxContainer.new()
+	sp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sp_row.alignment = BoxContainer.ALIGNMENT_END
+	sp_row.add_theme_constant_override(&"separation", 16)
+	sp_col.add_child(sp_row)
+	for i in 3:
+		var nl := _hud_label("", 17.0, Art.FONT_LABEL, ink, Metrics.FLOOR_BODY)
+		nl.name = "Spell_%d" % i
+		sp_row.add_child(nl)
+		_spell_names.append(nl)
+	_stance = _hud_label("", 15.0, Art.FONT_BODY_ITALIC, muted, Metrics.FLOOR_LABEL)
+	_stance.name = "Stance"
+	_stance.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sp_col.add_child(_stance)
+	_spell = _spell_names[0]
+	Layout.tag(_spell_panel, Layout.SPELL)
 
-	_spell = _label("", maxi(14, int(round(float(_fs) * 0.88))), body_semi if body_semi != null else body_font, ink)
-	_spell_panel.add_child(_spell)
-
-	# 3. Crosshair (warm ivory-brass reticle with subtle dark backing for readability on light & dark stone)
+	# 3. Crosshair (screen centre): a small ivory cross on a dark backing, readable on light and dark stone
 	_cross = Control.new()
 	_cross.name = "Crosshair"
 	_cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,82 +159,58 @@ func _ready() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cross.add_child(c)
 
-	# 4. Interaction prompt below crosshair (styled directly so `_prompt.visible` controls text + backing)
-	_prompt = _label("", _fs, body_semi if body_semi != null else body_font, ink)
+	# 4. Interact prompt, bottom centre: key caps and the player's words on a wash
+	_prompt_panel = PanelContainer.new()
+	_prompt_panel.name = "WorldPromptPanel"
+	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.visible = false
+	_prompt_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(30.0, 8.0, 30.0, 8.0)}))
+	_root.add_child(_prompt_panel)
+	_prompt_row = HBoxContainer.new()
+	_prompt_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_prompt_row.add_theme_constant_override(&"separation", 10)
+	_prompt_panel.add_child(_prompt_row)
+	_prompt = _hud_label("", float(Metrics.PROMPT_FONT + 2), Art.FONT_BODY_SEMI, ink, Metrics.FLOOR_BODY)
 	_prompt.name = "WorldPrompt"
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_prompt.add_theme_stylebox_override("normal", _prompt_empty_sb)
-	_root.add_child(_prompt)
+	_prompt.visible = true
+	_prompt_row.add_child(_prompt)
+	Layout.tag(_prompt_panel, Layout.PROMPT)
 
-	# 5. Top-right Clock & Place Plate
+	# 5. Clock plate (kept for scenes without a calendar; the inn hides it under the orchestrator's CalendarHud)
 	_clock_panel = PanelContainer.new()
 	_clock_panel.name = "ClockPlate"
 	_clock_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_clock_panel.add_theme_stylebox_override("panel", pill_sb)
+	_clock_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(24.0, 8.0, 24.0, 8.0)}))
 	_root.add_child(_clock_panel)
-
-	_clock = _label("", maxi(13, int(round(float(_fs) * 0.82))), body_semi if body_semi != null else body_font, ink)
+	_clock = _hud_label("", 16.0, Art.FONT_BODY_SEMI, ink, Metrics.FLOOR_BODY)
 	_clock.name = "ClockLabel"
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_clock_panel.add_child(_clock)
+	Layout.tag(_clock_panel, Layout.CLOCK)
 
-	# 6. Top-left Opening Hook (pinned) + Scrolling Caption Log
-	_pin = RichTextLabel.new()
-	_pin.name = "OpeningPin"
-	_pin.bbcode_enabled = true
-	_pin.scroll_active = false
-	_pin.fit_content = true
-	_pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if body_ital != null:
-		_pin.add_theme_font_override("normal_font", body_ital)
-	_pin.add_theme_font_size_override("normal_font_size", maxi(15, int(round(float(_fs) * 0.92))))
-	_pin.add_theme_constant_override("outline_size", 4)
-	_pin.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.92))
-	_root.add_child(_pin)
+	# 6. Captions, top left: the pinned opening hook over the caption log, one column on a soft wash
+	_captions = VBoxContainer.new()
+	_captions.name = "CaptionColumn"
+	_captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_captions.add_theme_constant_override(&"separation", 8)
+	_root.add_child(_captions)
+	Layout.tag(_captions, Layout.CAPTIONS)
+	_pin = _rich("OpeningPin", Art.FONT_BODY_ITALIC, 17.0)
+	_captions.add_child(_pin)
+	_log = _rich("CaptionLog", Art.FONT_BODY, 16.0)
+	var semi: Font = SkinLib.load_font(Art.FONT_BODY_SEMI)
+	if semi != null:
+		_log.add_theme_font_override(&"bold_font", semi)
+	_captions.add_child(_log)
 
-	_log = RichTextLabel.new()
-	_log.name = "CaptionLog"
-	_log.bbcode_enabled = true
-	_log.scroll_active = false
-	_log.fit_content = true
-	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if body_font != null:
-		_log.add_theme_font_override("normal_font", body_font)
-	if body_semi != null:
-		_log.add_theme_font_override("bold_font", body_semi)
-	_log.add_theme_font_size_override("normal_font_size", maxi(14, int(round(float(_fs) * 0.86))))
-	_log.add_theme_font_size_override("bold_font_size", maxi(14, int(round(float(_fs) * 0.86))))
-	_log.add_theme_constant_override("outline_size", 4)
-	_log.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.92))
-	_root.add_child(_log)
-
-	# 7. Controls Help Overlay (styled directly on RichTextLabel so `_help.visible` controls text + frame)
-	var help_sb := _make_plate_style(ground, metal, 0.86, 18, 12)
-	_help = RichTextLabel.new()
-	_help.name = "ControlsHelp"
-	_help.bbcode_enabled = true
-	_help.fit_content = true
-	_help.scroll_active = false
-	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_help.text = HELP.replace("[b]Controls[/b]", "[b][color=#%s]Controls[/color][/b]" % accent.to_html(false))
-	if body_font != null:
-		_help.add_theme_font_override("normal_font", body_font)
-	if body_semi != null:
-		_help.add_theme_font_override("bold_font", body_semi)
-	_help.add_theme_font_size_override("normal_font_size", maxi(14, int(round(float(_fs) * 0.86))))
-	_help.add_theme_font_size_override("bold_font_size", maxi(15, int(round(float(_fs) * 0.92))))
-	_help.add_theme_color_override("default_color", ink)
-	_help.add_theme_stylebox_override("normal", help_sb)
-	_help.visible = true
+	# 7. Controls help (F1): the inn's keys as a key-cap list, in its own region
+	_help = HelpT.new()
 	_root.add_child(_help)
-	get_tree().create_timer(25.0).timeout.connect(func() -> void:
-		if is_instance_valid(_help):
-			_help.visible = false)
+	_help.bind_scene(&"inn", scene, player_slot)
 
-	# 8. Subtle medieval-parchment Arrival Horizon Prompt (bottom-right, UiSkin hearthfolk vellum,
-	# strictly suppressed when paused, in dialogue, or in any modal overlay; zero tutorial popups).
-	_build_arrival_horizon_panel(vh)
+	# 8. Story card: the Arrival Horizon ("Dusk at the Sunken Flagon"), left column under the captions
+	_build_arrival_horizon_panel()
 
 	# 9. Unified NoticeFeed Toast Bar (per-slot, zero player singletons)
 	_mount_notice_bar()
@@ -252,98 +219,112 @@ func _ready() -> void:
 	_layout()
 
 
-func _build_arrival_horizon_panel(vh: int) -> void:
-	_horizon_skin_id = SkinLib.resolve_skin_id("letter", {"writer_culture": "hearthfolk"})
-	var hspec: Dictionary = SkinLib.get_skin_spec(_horizon_skin_id)
-	_horizon_theme = SkinLib.build_theme(_horizon_skin_id, 1.0, vh)
-	var hground: Color = hspec["ground_color"]
-	var hink: Color = hspec["ink_color"]
-	var hmuted: Color = hspec["muted_ink_color"]
-	var hmetal: Color = hspec["metal_color"]
-	var haccent: Color = hspec["accent_color"]
-	var h_body_font: FontFile = SkinLib.load_font(String(hspec.get("body_font", SkinLib.FONT_BODY_REGULAR)))
-	var h_semi_font: FontFile = SkinLib.load_font(String(hspec.get("body_font_semibold", SkinLib.FONT_BODY_SEMIBOLD)))
-	var h_label_font: FontVariation = SkinLib.tracked_font(String(hspec.get("label_font", SkinLib.FONT_LABEL_REGULAR)), 2)
+func _rich(node_name: String, font_path: String, base_du: float) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.name = node_name
+	r.bbcode_enabled = true
+	r.scroll_active = false
+	r.fit_content = true
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var f: Font = SkinLib.load_font(font_path)
+	if f != null:
+		r.add_theme_font_override(&"normal_font", f)
+	var px := Metrics.font(base_du, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_BODY)
+	r.add_theme_font_size_override(&"normal_font_size", px)
+	r.add_theme_font_size_override(&"bold_font_size", px)
+	r.add_theme_constant_override(&"outline_size", 4)
+	r.add_theme_color_override(&"font_outline_color", Color(0.04, 0.03, 0.02, 0.92))
+	r.add_theme_color_override(&"default_color", Art.ink("hud_iron"))
+	return r
 
-	var h_sb := StyleBoxFlat.new()
-	h_sb.bg_color = Color(hground.r, hground.g, hground.b, 0.90)
-	h_sb.border_color = Color(hmetal.r, hmetal.g, hmetal.b, 0.85)
-	h_sb.set_border_width_all(1)
-	h_sb.border_width_left = 3
-	h_sb.set_corner_radius_all(2)
-	h_sb.content_margin_left = 14
-	h_sb.content_margin_right = 14
-	h_sb.content_margin_top = 10
-	h_sb.content_margin_bottom = 10
 
+func _hud_label(t: String, base_du: float, font_path: String, col: Color, floor_du: int = Metrics.FLOOR_BODY) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var f: Font = SkinLib.load_font(font_path)
+	if f != null:
+		l.add_theme_font_override(&"font", f)
+	l.add_theme_font_size_override(&"font_size", Metrics.font(base_du, Metrics.hud_text_scale(text_scale), floor_du))
+	l.add_theme_color_override(&"font_color", col)
+	Art.outline_label(l, 3 if base_du < 16.0 else 4)
+	return l
+
+
+func _build_arrival_horizon_panel() -> void:
+	var ink := Art.ink("hud_iron")
 	_horizon_panel = PanelContainer.new()
 	_horizon_panel.name = "ArrivalHorizonPanel"
 	_horizon_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_horizon_panel.focus_mode = Control.FOCUS_NONE
 	_horizon_panel.rotation = 0.0
-	_horizon_panel.theme = _horizon_theme
-	_horizon_panel.add_theme_stylebox_override("panel", h_sb)
+	_horizon_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(26.0, 14.0, 26.0, 16.0)}))
 	_horizon_panel.visible = false
 	_root.add_child(_horizon_panel)
+	Layout.tag(_horizon_panel, Layout.STORY_CARD)
 
 	var col := VBoxContainer.new()
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 3)
+	col.add_theme_constant_override(&"separation", 4)
 	_horizon_panel.add_child(col)
 
-	_horizon_eyebrow = Label.new()
+	_horizon_eyebrow = _hud_label("", 13.0, Art.FONT_LABEL, Art.accent("hud_iron"), Metrics.FLOOR_LABEL)
 	_horizon_eyebrow.name = "ArrivalHorizonEyebrow"
-	_horizon_eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_horizon_eyebrow.add_theme_font_override("font", h_label_font)
-	_horizon_eyebrow.add_theme_font_size_override("font_size", 11)
-	_horizon_eyebrow.add_theme_color_override("font_color", haccent)
 	col.add_child(_horizon_eyebrow)
-
-	_horizon_title = Label.new()
+	_horizon_title = _hud_label("", 20.0, Art.FONT_TITLE, ink, Metrics.FLOOR_BODY)
 	_horizon_title.name = "ArrivalHorizonTitle"
-	_horizon_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if h_semi_font != null:
-		_horizon_title.add_theme_font_override("font", h_semi_font)
-	_horizon_title.add_theme_font_size_override("font_size", maxi(15, int(round(float(_fs) * 0.94))))
-	_horizon_title.add_theme_color_override("font_color", hink)
 	_horizon_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_horizon_title)
-
-	_horizon_body = Label.new()
+	_horizon_body = _hud_label("", 16.0, Art.FONT_BODY, ink, Metrics.FLOOR_BODY)
 	_horizon_body.name = "ArrivalHorizonBody"
-	_horizon_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if h_body_font != null:
-		_horizon_body.add_theme_font_override("font", h_body_font)
-	_horizon_body.add_theme_font_size_override("font_size", maxi(13, int(round(float(_fs) * 0.80))))
-	_horizon_body.add_theme_color_override("font_color", hmuted)
 	_horizon_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_horizon_body)
 
 
-## Updates the non-intrusive parchment Arrival Horizon Prompt from OpeningArrivalDirector.
+## Updates the Arrival Horizon story card from OpeningArrivalDirector.
 func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	_horizon_data = prompt_data.duplicate(true)
 	if _horizon_panel == null:
 		return
 	var show_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-	_horizon_eyebrow.text = String(_horizon_data.get("eyebrow", "DUSK AT THE SUNKEN FLAGON"))
+	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "Dusk at the Sunken Flagon")))
 	_horizon_title.text = String(_horizon_data.get("title", ""))
 	_horizon_body.text = String(_horizon_data.get("text", ""))
 	_horizon_panel.visible = show_h and not _prompts_suppressed()
 	_layout_horizon()
 
 
+## "DUSK AT THE SUNKEN FLAGON · II" -> "Dusk at the Sunken Flagon · II" (labels are mixed case, UI_STYLE §4).
+static func _sentence_case(s: String) -> String:
+	if s != s.to_upper():
+		return s
+	var small := ["at", "the", "of", "a", "an", "and", "in", "on", "to", "by"]
+	var out: Array[String] = []
+	var words := s.to_lower().split(" ")
+	for i in words.size():
+		var w := String(words[i])
+		var roman := w.length() <= 4 and w.to_upper().lstrip("IVX") == ""
+		if roman and w != "":
+			out.append(w.to_upper())
+		elif i > 0 and small.has(w):
+			out.append(w)
+		else:
+			out.append(w.capitalize() if w.length() > 0 else w)
+	return " ".join(out)
+
+
 func _layout_horizon() -> void:
 	if _horizon_panel == null:
 		return
 	var vs := _viewport_size()
-	var hw := clampf(vs.x * 0.25, 290.0, 390.0)
-	_horizon_panel.custom_minimum_size = Vector2(hw, 0.0)
+	var r := Layout.region(Layout.STORY_CARD, vs)
+	var inner := r.size.x - 52.0
+	_horizon_title.custom_minimum_size = Vector2(inner, 0.0)
+	_horizon_body.custom_minimum_size = Vector2(inner, 0.0)
+	_horizon_panel.custom_minimum_size = Vector2(r.size.x, 0.0)
 	_horizon_panel.reset_size()
-	var sz := _horizon_panel.get_combined_minimum_size()
-	var final_w := maxf(hw, sz.x)
-	_horizon_panel.size = Vector2(final_w, sz.y)
-	_horizon_panel.position = Vector2(vs.x - final_w - 20.0, vs.y - sz.y - 18.0)
+	Layout.place(_horizon_panel, Layout.STORY_CARD, vs, Vector2(0.0, 0.0), true)
 
 
 func _viewport_size() -> Vector2:
@@ -353,19 +334,6 @@ func _viewport_size() -> Vector2:
 		if sz.x > 0.0 and sz.y > 0.0:
 			return sz
 	return Vector2(1600.0, 900.0)
-
-
-func _make_plate_style(ground: Color, metal: Color, alpha: float, pad_x: int, pad_y: int) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(ground.r, ground.g, ground.b, alpha)
-	sb.border_color = Color(metal.r, metal.g, metal.b, 0.68)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(2)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	return sb
 
 
 func _mount_notice_bar() -> void:
@@ -426,67 +394,34 @@ func _on_bubble_deed(deed: Dictionary) -> void:
 	notice_bar.poll(int(round(_time * 1000.0)))
 
 
+## Every rect comes from HudLayout; this only asks each piece for its size.
 func _layout() -> void:
 	if _root == null:
 		return
 	var vs := _viewport_size()
 	var vh := int(round(vs.y))
 	_fs = SkinLib.body_font_size(vh, 1.0)
-	active_theme = SkinLib.build_theme(active_skin_id, 1.0, vh)
-	_root.theme = active_theme
 
-	# Bottom-left vitals plate
-	_vitals_panel.reset_size()
-	var v_sz := _vitals_panel.get_combined_minimum_size()
-	var v_pos := Vector2(20.0, vs.y - v_sz.y - 18.0)
-	_vitals_panel.position = v_pos
-	_vitals_panel.size = v_sz
-	bars_top = v_pos.y - 10.0
-
-	# Spell/stance pill neatly aligned to the right of the vitals plate at the bottom edge
-	_spell_panel.reset_size()
-	var sp_sz := _spell_panel.get_combined_minimum_size()
-	_spell_panel.position = Vector2(v_pos.x + v_sz.x + 12.0, vs.y - sp_sz.y - 18.0)
-
-	# Center crosshair + interaction prompt (snug-fitted to text width when populated)
-	_cross.position = vs * 0.5
+	var vr := Layout.place(_vitals_panel, Layout.VITALS, vs, Vector2(0.0, 1.0))
+	bars_top = vr.position.y - 10.0
+	_layout_spell()
+	_cross.position = (vs * 0.5).round()
 	_fit_prompt()
-
-	# Top-right clock plate
-	_clock_panel.reset_size()
-	var clk_min := _clock_panel.get_combined_minimum_size()
-	var clk_w := maxf(clk_min.x, 220.0)
-	_clock_panel.size = Vector2(clk_w, clk_min.y)
-	_clock_panel.position = Vector2(vs.x - clk_w - 20.0, 14.0)
-
-	# Top-left opening hook + caption log
-	_pin.position = Vector2(20.0, 14.0)
-	_pin.size = Vector2(vs.x * 0.46, 0.0)
-	_log.position = Vector2(20.0, 14.0)
-	_log.size = Vector2(vs.x * 0.46, vs.y * 0.30)
+	Layout.place(_clock_panel, Layout.CLOCK, vs, Vector2(1.0, 0.0))
+	var cr := Layout.region(Layout.CAPTIONS, vs)
+	_pin.custom_minimum_size = Vector2(cr.size.x, 0.0)
+	_log.custom_minimum_size = Vector2(cr.size.x, 0.0)
 	_place_log()
-
-	# Bottom-center controls help (above the vitals plate)
-	var help_w: float = clampf(vs.x * 0.62, 680.0, 1020.0)
-	_help.size = Vector2(help_w, 0.0)
-	var help_h: float = maxf(float(_help.get_content_height()) + 28.0, float(_fs) * 5.6)
-	_help.position = Vector2((vs.x - help_w) * 0.5, minf(vs.y * 0.62, bars_top - help_h - 14.0))
-
-	# Bottom-right Arrival Horizon parchment card
+	_help.layout_in(vs)
 	_layout_horizon()
+	if notice_bar != null:
+		notice_bar.call(&"_layout")
 
 
-func _label(t: String, size: int, font: Font = null, col: Color = Color(0.93, 0.89, 0.83)) -> Label:
-	var l := Label.new()
-	l.text = t
-	if font != null:
-		l.add_theme_font_override("font", font)
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03, 0.90))
-	l.add_theme_constant_override("outline_size", 3)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return l
+func _layout_spell() -> void:
+	var vs := _viewport_size()
+	_spell_panel.reset_size()
+	Layout.place(_spell_panel, Layout.SPELL, vs, Vector2(1.0, 1.0))
 
 
 func _prompts_suppressed() -> bool:
@@ -505,32 +440,109 @@ func _prompts_suppressed() -> bool:
 	return false
 
 
+## Anything that covers the room (pause, dialogue, a hub page, the console, an interaction card, an activity or
+## tales window): the help and the story card step aside so they never sit on it.
+func _cards_blocked() -> bool:
+	if _prompts_suppressed():
+		return true
+	if scene == null:
+		return false
+	var wh: Variant = scene.get("world_hud")
+	if wh != null and wh.has_method(&"is_any_modal_open") and bool(wh.is_any_modal_open()):
+		return true
+	if wh != null and wh.has_method(&"is_interaction_card_open") and bool(wh.is_interaction_card_open()):
+		return true
+	if scene.has_method(&"is_inn_activity_open") and bool(scene.is_inn_activity_open()):
+		return true
+	if scene.has_method(&"is_inn_tales_gear_open") and bool(scene.is_inn_tales_gear_open()):
+		return true
+	return false
+
+
 func _fit_prompt() -> void:
-	if _prompt == null:
+	if _prompt_panel == null:
 		return
 	var vs := _viewport_size()
-	_prompt.reset_size()
-	var min_sz := _prompt.get_combined_minimum_size()
-	var max_w := clampf(vs.x * 0.54, 360.0, 760.0)
-	var pw := clampf(min_sz.x, 120.0, max_w)
-	var ph := maxf(min_sz.y, float(_fs) * 1.9)
-	_prompt.size = Vector2(pw, ph)
-	_prompt.position = Vector2((vs.x - pw) * 0.5, vs.y * 0.5 + 28.0)
+	_prompt_panel.reset_size()
+	Layout.place(_prompt_panel, Layout.PROMPT, vs, Vector2(0.5, 1.0))
+
+
+## The prompt: up to two [action, words] pairs, each a key cap and the player's words. `_prompt` is the first
+## pair's words (the label tests and the orchestrator's prompt registry hold).
+func _set_prompt(pairs: Array) -> void:
+	var sig := ""
+	for p: Array in pairs:
+		sig += String(p[0]) + ":" + String(p[1]) + "|"
+	_prompt.text = String((pairs[0] as Array)[1]) if not pairs.is_empty() else ""
+	if sig == _prompt_sig:
+		_sync_prompt_style()
+		return
+	_prompt_sig = sig
+	for c in _prompt_row.get_children():
+		_prompt_row.remove_child(c)
+		if c != _prompt:
+			c.queue_free()
+	var ink := Art.ink("hud_iron")
+	for i in pairs.size():
+		var p: Array = pairs[i]
+		if i > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(18.0, 0.0)
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_prompt_row.add_child(gap)
+		var act := StringName(p[0])
+		if act != &"":
+			var caps := KeyCapT.action_caps(act, KeyCapT.pad_connected())
+			if not caps.is_empty():
+				_prompt_row.add_child(KeyCapT.new(caps[0], Metrics.hud_text_scale(text_scale), 15.0))
+		if i == 0:
+			_prompt_row.add_child(_prompt)
+		else:
+			var wl := _hud_label(String(p[1]), float(Metrics.PROMPT_FONT + 2), Art.FONT_BODY_SEMI, ink, Metrics.FLOOR_BODY)
+			wl.name = "PromptWords%d" % i
+			_prompt_row.add_child(wl)
+	_sync_prompt_style()
 
 
 func _sync_prompt_style() -> void:
 	if _prompt == null:
 		return
 	var has_txt: bool = _prompt.visible and _prompt.text.strip_edges() != ""
-	_prompt.add_theme_stylebox_override("normal", _prompt_sb if has_txt else _prompt_empty_sb)
+	_prompt_panel.visible = has_txt
 	if has_txt:
 		_fit_prompt()
 
 
-## The pause menu opened or closed: hide ALL world prompts, crosshair, help overlay and toasts while paused,
+func _sync_cards() -> void:
+	var blocked := _cards_blocked()
+	if _help != null:
+		_help.set_blocked(blocked)
+	if _horizon_panel != null:
+		var want_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
+		var down := false
+		var actor: RigActor = scene.local_actor() if scene != null and scene.has_method("local_actor") else null
+		if actor != null:
+			down = actor.is_down()
+		var was := _horizon_panel.visible
+		_horizon_panel.visible = want_h and not blocked and not down
+		if _horizon_panel.visible and not was:
+			_layout_horizon()
+	_blocked_now = blocked
+	# The inn's own windows (activities, tales and gear) are not the orchestrator's: tell its onboarding card.
+	if scene != null:
+		var wh: Variant = scene.get("world_hud")
+		var ov: Variant = wh.get("onboarding_overlay") if wh != null else null
+		if ov != null and is_instance_valid(ov):
+			var inn_win := (scene.has_method(&"is_inn_activity_open") and bool(scene.is_inn_activity_open())) \
+				or (scene.has_method(&"is_inn_tales_gear_open") and bool(scene.is_inn_tales_gear_open()))
+			if bool(ov.get_meta(&"inn_window", false)) != inn_win:
+				ov.set_meta(&"inn_window", inn_win)
+				ov.set_suppressed_reason(&"inn_window", inn_win)
+
+
+## The pause menu opened or closed: hide ALL world prompts, crosshair, help and toasts while paused,
 ## and restore normal prompt updates cleanly on resume (respecting dialogue / downed state).
 func world_prompts(on: bool) -> void:
-	var pause_active: bool = scene != null and scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts"))
 	var show_world: bool = on and not _prompts_suppressed()
 	_prompt.visible = show_world
 	var actor: RigActor = scene.local_actor() if scene != null and scene.has_method("local_actor") else null
@@ -538,28 +550,28 @@ func world_prompts(on: bool) -> void:
 	if not show_world:
 		_prompt.text = ""
 	_sync_prompt_style()
-	if _horizon_panel != null:
-		var want_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-		_horizon_panel.visible = show_world and want_h
-		if _horizon_panel.visible:
-			_layout_horizon()
 	if notice_bar != null:
 		notice_bar.set_suppressed(_prompts_suppressed())
-	if pause_active:
-		if not _paused_ui:
-			_help_before_pause = _help.visible
-			_paused_ui = true
-		_help.visible = false
-	elif _paused_ui:
-		_paused_ui = false
-		_help.visible = _help_before_pause and not (scene != null and scene.panel != null and scene.panel.visible)
-		_help_before_pause = false
+	_paused_ui = not show_world
+	_sync_cards()
 	if show_world and actor != null:
 		update_from(actor, 0.0)
 
 
 func toggle_help() -> void:
-	_help.visible = not _help.visible
+	_help.toggle()
+	_sync_cards()
+	_help.layout_in(_viewport_size())
+
+
+func set_help_visible(on: bool) -> void:
+	_help.set_wanted(on)
+	_sync_cards()
+	_help.layout_in(_viewport_size())
+
+
+func is_help_visible() -> bool:
+	return _help != null and _help.visible
 
 
 ## The arrival lines (opening hook, dusk): pinned at the top for PIN_S so the room's first tells and barks
@@ -570,26 +582,36 @@ func pin_opening(lines: Array) -> void:
 		if String(l).strip_edges() != "":
 			out.append("[color=#e8d29c]%s[/color]" % String(l).replace("[", "("))
 	_pin.text = "\n".join(out)
+	_pin.visible = _pin.text != ""
 	_pin_t = _time
 	_place_log.call_deferred()
 
 
 func _place_log() -> void:
-	_log.position.y = 14.0 + (_pin.get_content_height() + 10.0 if _pin.visible and _pin.text != "" else 0.0)
+	if _captions == null:
+		return
+	var vs := _viewport_size()
+	_captions.reset_size()
+	Layout.place(_captions, Layout.CAPTIONS, vs, Vector2(0.0, 0.0), true)
+	# The column never grows past its region: the oldest log lines give way first.
+	var r := Layout.region(Layout.CAPTIONS, vs)
+	_captions.clip_contents = true
+	_captions.size = Vector2(r.size.x, minf(_captions.get_combined_minimum_size().y, r.size.y))
 
 
 ## The dialogue panel opened or closed: hide controls help, world prompt, crosshair, and toasts during dialogue.
 func dialogue_open(on: bool) -> void:
 	if on:
-		_help.visible = false
 		_prompt.visible = false
 		_prompt.text = ""
 		_sync_prompt_style()
 		_cross.visible = false
-		if _horizon_panel != null:
-			_horizon_panel.visible = false
 		if notice_bar != null:
 			notice_bar.set_suppressed(true)
+		_sync_cards()
+		_help.set_blocked(true)
+		if _horizon_panel != null:
+			_horizon_panel.visible = false
 	else:
 		world_prompts(true)
 
@@ -597,6 +619,9 @@ func dialogue_open(on: bool) -> void:
 func add_caption(text: String, kind: String) -> void:
 	if text.strip_edges() == "":
 		return
+	# Emotes read as asides, never as *markup*: "Wendel: *whittles*" -> "Wendel: (whittles)".
+	if text.contains("*"):
+		text = BarkLabel.plain(text)
 	_lines.append({t = _time, text = text, kind = kind})
 	if _lines.size() > LOG_LINES:
 		_lines = _lines.slice(_lines.size() - LOG_LINES)
@@ -607,22 +632,24 @@ func _render_log() -> void:
 	var out := []
 	for l: Dictionary in _lines:
 		var col: String = {
-			"bark": "#ece4d4",
-			"tell": "#c8b996",
+			"bark": "#f2e8d2",
+			"tell": "#d8ccb0",
 			"deed": "#ebb26c",
-			"world": "#e0b840",
+			"world": "#e6c486",
 			"defeat": "#e87868",
 			"opening": "#e8d29c",
-			"refusal": "#b8a88e",
-			"event": "#e0b840",
-			"ui": "#c8b996",
-		}.get(String(l.kind), "#ece4d4")
+			"refusal": "#d8ccb0",
+			"event": "#e6c486",
+			"ui": "#d8ccb0",
+		}.get(String(l.kind), "#f2e8d2")
 		var age := _time - float(l.t)
 		var alpha := clampf(1.0 - (age - 9.0) / 3.0, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
 		out.append("[color=%s%02x]%s[/color]" % [col, int(alpha * 255.0), String(l.text).replace("[", "(")])
 	_log.text = "\n".join(out)
+	_log.visible = _log.text != ""
+	_place_log()
 
 
 func update_from(a: RigActor, delta: float) -> void:
@@ -636,46 +663,45 @@ func update_from(a: RigActor, delta: float) -> void:
 				if age >= PIN_S:
 					_pin.visible = false
 					_place_log()
+		for k: String in _bars.keys():
+			(_bars[k][0]).tick(delta)
 	var b = scene.bubble
 	var w: Dictionary = b.magic.will_of(a.actor_id)
 	_set_bar("hp", a.vitals.hp / maxf(1.0, a.vitals.max_hp))
 	_set_bar("st", a.vitals.stamina / maxf(1.0, a.vitals.max_stamina))
 	_set_bar("will", float(w.cur) / maxf(1.0, float(w.max)))
-	var sp: Dictionary = scene.SPELLS[scene.spell]
-	_spell.text = "%s  ·  stance %s  ·  %s" % [sp.name, String(a.stance), String(a.input_style)]
-	_spell.add_theme_color_override("font_color", sp.color)
+	_set_spell(int(scene.spell), String(a.stance))
 	var st = b.store
 	var t: int = st.tick
 	_clock.text = "Day %d  %02d:%02d\nthe Sunken Flagon" % [st.day_of(t), st.hour_of(t), t % 60]
-	var vs := _viewport_size()
-	var clk_min := _clock_panel.get_combined_minimum_size()
-	var clk_w := maxf(clk_min.x, 220.0)
-	_clock_panel.size = Vector2(clk_w, clk_min.y)
-	_clock_panel.position = Vector2(vs.x - clk_w - 20.0, 14.0)
-	var sp_min := _spell_panel.get_combined_minimum_size()
-	_spell_panel.size = sp_min
-	_spell_panel.position.y = vs.y - sp_min.y - 18.0
 
 	var it: Dictionary = scene.interaction()
-	var txt := ""
+	var pairs: Array = []
+	var nm := String(it.get("name", ""))
 	match String(it.get("kind", "")):
 		"npc":
-			txt = "E  Talk to %s      T  Lift %s's purse" % [it.name, it.name]
+			pairs = [[&"interact", "Talk to %s" % nm], [&"steal", "Lift %s's purse" % nm]]
 		"door":
-			txt = "E  %s door%s" % ["Close" if it.open else "Open", " (locked)" if it.locked else ""]
+			if bool(it.get("locked", false)) and not bool(it.get("open", false)):
+				pairs = [[&"interact", "Try the door (locked)"]]
+			else:
+				pairs = [[&"interact", "Close the door" if bool(it.get("open", false)) else "Open the door"]]
 		"strongbox":
-			txt = "T  Take the takings from %s" % it.name
+			pairs = [[&"steal", "Take the takings from %s" % nm]]
 		"hearth":
-			txt = "E  Warm by %s" % it.name
+			pairs = [[&"interact", "Warm your hands at %s" % nm]]
 		"well":
-			txt = "E  Draw water from %s" % it.name
+			pairs = [[&"interact", "Draw water from %s" % nm]]
 		"thatch":
-			txt = "E  Inspect %s" % it.name
+			pairs = [[&"interact", "Look at %s" % nm]]
+		"inn_activity", "inn_tales_gear":
+			var verb := String(it.get("verb", it.get("prompt_label", nm)))
+			pairs = [[&"interact", verb]]
 		"flagon_exit":
-			txt = "E  Step back out into %s" % (it.name if String(it.name) != "" else "the night")
+			pairs = [[&"interact", "Step back out into %s" % (nm if nm != "" else "the night")]]
 	if a.is_down():
-		txt = "You are down."
-	# World prompts, reticle, Arrival Horizon card, and notice toasts are for the world: never while paused or in a modal.
+		pairs = [[&"", "You are down."]]
+	# World prompts, reticle, story card, help and notice toasts are for the world: never while paused or in a modal.
 	var sup := _prompts_suppressed()
 	if notice_bar != null:
 		notice_bar.set_suppressed(sup)
@@ -684,24 +710,35 @@ func update_from(a: RigActor, delta: float) -> void:
 		_prompt.visible = false
 		_sync_prompt_style()
 		_cross.visible = false
-		if _horizon_panel != null:
-			_horizon_panel.visible = false
-		if scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts")):
-			_help.visible = false
 	else:
-		_prompt.text = txt
 		_prompt.visible = true
-		_sync_prompt_style()
+		_set_prompt(pairs)
 		_cross.visible = not a.is_down()
-		if _horizon_panel != null:
-			var want_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
-			_horizon_panel.visible = want_h and not a.is_down()
+	_sync_cards()
+
+
+func _set_spell(idx: int, stance: String) -> void:
+	var spells: Array = scene.SPELLS if scene != null else []
+	var gilt := Art.accent("hud_iron")
+	var ink := Art.ink("hud_iron")
+	var sig := "%d|%s" % [idx, stance]
+	if _spell_panel.get_meta(&"sig", "") == sig:
+		return
+	_spell_panel.set_meta(&"sig", sig)
+	for i in _spell_names.size():
+		var l := _spell_names[i]
+		if i >= spells.size():
+			l.visible = false
+			continue
+		var nm := String((spells[i] as Dictionary).get("name", ""))
+		var chosen := i == idx
+		l.text = ("◆ " + nm) if chosen else nm
+		l.add_theme_color_override(&"font_color", gilt if chosen else Color(ink, 0.78))
+	_spell = _spell_names[clampi(idx, 0, _spell_names.size() - 1)]
+	_stance.text = "%s stance" % stance.capitalize() if stance != "" else ""
+	_layout_spell()
 
 
 func _set_bar(k: String, f: float) -> void:
 	var e: Array = _bars[k]
-	var trough: Control = e[0]
-	var fill: ColorRect = e[1]
-	var w := maxf(trough.size.x, trough.custom_minimum_size.x)
-	fill.size.x = maxf(0.0, (w - 4.0) * clampf(f, 0.0, 1.0))
-
+	e[0].set_ratio(f)

@@ -25,6 +25,8 @@ const _WorldlineLedger = preload("res://ui/worldline_ledger.gd")
 const _Art = preload("res://ui/kit/ui_art.gd")
 const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
+const _Layout = preload("res://ui/kit/hud_layout.gd")
+const _HelpT = preload("res://ui/hud/controls_help.gd")
 
 const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
@@ -65,6 +67,10 @@ var _external_suppressed: bool = false
 
 var _root: Control
 var _frame: Control
+## HudLayout region holders inside the frame: each cluster is pinned inside its own region (game/ui/kit/hud_layout.gd).
+var _holders: Dictionary = {}
+## The controls help (F1): the valley's keys as key caps, in the layout's `help` region.
+var controls_help: _HelpT = null
 
 var _compass_ribbon: _CompassRibbon
 var _location_banner: PanelContainer
@@ -287,6 +293,8 @@ func _sync_ambient_visibility() -> void:
 		_lock_marker.visible = (not hide_ambient) and _lock_active
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
+	if controls_help != null:
+		controls_help.set_blocked(hide_ambient)
 
 
 static func _canvas_rect(c: Control) -> Rect2:
@@ -521,6 +529,16 @@ func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1
 
 
 ## Poise under the target's health, 0..1; a negative value hides the line.
+## An attack, dodge or guard was refused for stamina (RigActor noise `winded`): the stamina groove flashes and the
+## vitals come up to full strength for a moment, so the player sees why nothing happened.
+func refuse_stamina() -> void:
+	if _stamina_bar != null:
+		_stamina_bar.refuse()
+	_vitals_alpha = ACTIVE_VITALS_ALPHA
+	if _vitals_box != null:
+		_vitals_box.modulate.a = _vitals_alpha
+
+
 func set_target_poise(ratio: float) -> void:
 	if _target_poise_bar != null:
 		_target_poise_bar.set_ratio(ratio)
@@ -904,7 +922,7 @@ func _build_hud() -> void:
 	# 1. Compass blade, top centre
 	_compass_ribbon = _CompassRibbon.new()
 	_compass_ribbon.name = "CompassRibbon"
-	_frame.add_child(_compass_ribbon)
+	_holder(_Layout.COMPASS).add_child(_compass_ribbon)
 	_pin(_compass_ribbon, 0.5, 0.0, Vector2.ZERO)
 
 	# 2. Place name on arrival: gilt letters between two flourishes on a wash (shares the target bar's slot)
@@ -912,7 +930,7 @@ func _build_hud() -> void:
 	_location_banner.name = "LocationArrivalBanner"
 	_location_banner.visible = false
 	_location_banner.modulate.a = 0.0
-	_frame.add_child(_location_banner)
+	_holder(_Layout.COMPASS).add_child(_location_banner)
 	_pin(_location_banner, 0.5, 0.0, Vector2(0, 50))
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override(&"separation", -2)
@@ -943,7 +961,7 @@ func _build_hud() -> void:
 	_target_panel.name = "CombatTargetBar"
 	_target_panel.visible = false
 	_target_panel.modulate.a = 0.0
-	_frame.add_child(_target_panel)
+	_holder(_Layout.COMPASS).add_child(_target_panel)
 	_pin(_target_panel, 0.5, 0.0, Vector2(0, 48))
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override(&"separation", 2)
@@ -980,7 +998,7 @@ func _build_hud() -> void:
 	_vitals_box.name = "VitalsCluster"
 	_vitals_box.add_theme_constant_override(&"separation", 6)
 	_vitals_box.modulate.a = _vitals_alpha
-	_frame.add_child(_vitals_box)
+	_holder(_Layout.VITALS).add_child(_vitals_box)
 	_pin(_vitals_box, 0.0, 1.0, Vector2.ZERO)
 	_crest = _ArtPiece.new("hud_iron/crest", 0.9, false)
 	_crest.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -1008,7 +1026,7 @@ func _build_hud() -> void:
 	_weapon_box.name = "WeaponStrip"
 	_weapon_box.add_theme_constant_override(&"separation", 0)
 	_weapon_box.modulate.a = _weapons_alpha
-	_frame.add_child(_weapon_box)
+	_holder(_Layout.WEAPONS).add_child(_weapon_box)
 	_pin(_weapon_box, 1.0, 1.0, Vector2.ZERO)
 	_weapon_slots_row = HBoxContainer.new()
 	_weapon_slots_row.alignment = BoxContainer.ALIGNMENT_END
@@ -1034,8 +1052,8 @@ func _build_hud() -> void:
 	_prompt_panel = PanelContainer.new()
 	_prompt_panel.name = "ProximityPrompt"
 	_prompt_panel.visible = false
-	_frame.add_child(_prompt_panel)
-	_pin(_prompt_panel, 0.5, 1.0, Vector2(0, -8))
+	_holder(_Layout.PROMPT).add_child(_prompt_panel)
+	_pin(_prompt_panel, 0.5, 1.0, Vector2.ZERO)
 	var prow := HBoxContainer.new()
 	prow.alignment = BoxContainer.ALIGNMENT_CENTER
 	prow.add_theme_constant_override(&"separation", 10)
@@ -1059,8 +1077,8 @@ func _build_hud() -> void:
 	_status_toast_panel = PanelContainer.new()
 	_status_toast_panel.name = "ActionFeedbackBanner"
 	_status_toast_panel.visible = false
-	_frame.add_child(_status_toast_panel)
-	_pin(_status_toast_panel, 0.5, 1.0, Vector2(0, -116))
+	_holder(_Layout.FEEDBACK).add_child(_status_toast_panel)
+	_pin(_status_toast_panel, 0.5, 1.0, Vector2.ZERO)
 	var srow := HBoxContainer.new()
 	srow.alignment = BoxContainer.ALIGNMENT_CENTER
 	srow.add_theme_constant_override(&"separation", 10)
@@ -1087,6 +1105,20 @@ func _build_hud() -> void:
 	_lock_marker.name = "LockOnMarker"
 	_lock_marker.visible = false
 	_root.add_child(_lock_marker)
+
+	# 10. Controls help (F1), in its own region of the layout
+	controls_help = _HelpT.new()
+	_root.add_child(controls_help)
+	controls_help.bind_scene(&"valley", get_parent(), active_slot)
+
+	# Region tags: the layout audit (HudLayout.audit_canvas) reads them.
+	_Layout.tag(_compass_ribbon, _Layout.COMPASS)
+	_Layout.tag(_location_banner, _Layout.COMPASS)
+	_Layout.tag(_target_panel, _Layout.COMPASS)
+	_Layout.tag(_vitals_box, _Layout.VITALS)
+	_Layout.tag(_weapon_box, _Layout.WEAPONS)
+	_Layout.tag(_prompt_panel, _Layout.PROMPT)
+	_Layout.tag(_status_toast_panel, _Layout.FEEDBACK)
 
 
 func _apply_skins() -> void:
@@ -1135,6 +1167,39 @@ func _layout() -> void:
 	var r := _Metrics.hud_frame(canvas, hud_frame_mode == "full")
 	_frame.position = r.position
 	_frame.size = r.size
+	for id: StringName in _holders.keys():
+		var h: Control = _holders[id]
+		var rr := _Layout.region_local(id, r.size)
+		h.position = rr.position
+		h.size = rr.size
+	if controls_help != null:
+		controls_help.layout_in(canvas)
+
+
+## The frame-local holder for a HudLayout region (created on first use); clusters pin inside it.
+func _holder(id: StringName) -> Control:
+	if not _holders.has(id):
+		var h := Control.new()
+		h.name = "Region_%s" % String(id)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_frame.add_child(h)
+		_holders[id] = h
+	return _holders[id]
+
+
+## F1: the controls help on or off (it stands aside while a window, card or modal is up).
+func toggle_help() -> bool:
+	if controls_help == null:
+		return false
+	var on: bool = controls_help.toggle()
+	_sync_ambient_visibility()
+	if controls_help.visible:
+		controls_help.layout_in(_viewport_size())
+	return on
+
+
+func is_help_visible() -> bool:
+	return controls_help != null and controls_help.visible
 
 
 func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in_dungeon: bool) -> void:
@@ -1631,6 +1696,7 @@ class _VitalBar extends Control:
 	var _ghost: float = 1.0
 	var _ghost_hold: float = 0.0
 	var _recover_t: float = 0.0
+	var _refuse_t: float = 0.0
 	var _base: Vector2
 	var _s: float = 1.0
 	var _track: StyleBox
@@ -1662,8 +1728,16 @@ class _VitalBar extends Control:
 		ratio = nr
 		queue_redraw()
 
+	## An action was refused for want of this resource: the groove flashes twice (0.6 s).
+	func refuse() -> void:
+		_refuse_t = 0.6
+		queue_redraw()
+
 	func tick(dt: float) -> void:
 		var dirty := false
+		if _refuse_t > 0.0:
+			_refuse_t = maxf(0.0, _refuse_t - dt)
+			dirty = true
 		if _ghost > ratio:
 			if _ghost_hold > 0.0:
 				_ghost_hold -= dt
@@ -1700,6 +1774,10 @@ class _VitalBar extends Control:
 					false, Color(1.0, 0.92, 0.86, 0.8))
 		if ratio > 0.002:
 			draw_texture_rect(fill_tex, Rect2(fr.position, Vector2(fr.size.x * ratio, fr.size.y)), false, fill_color)
+		if _refuse_t > 0.0:
+			var a := absf(sin(_refuse_t / 0.6 * TAU)) * 0.85
+			draw_rect(fr.grow(1.5 * _s), Color(1.0, 0.93, 0.7, a), false, 2.0 * _s)
+			draw_rect(Rect2(fr.position, Vector2(fr.size.x, fr.size.y)), Color(1.0, 0.85, 0.55, a * 0.25))
 		if show_recover and _recover_t > 0.0 and ratio < 0.995:
 			var lead := minf(1.0 - ratio, 0.10)
 			var hatch := _Art.tex("hud_iron/bar_hatch")

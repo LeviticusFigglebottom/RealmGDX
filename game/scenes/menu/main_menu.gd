@@ -2403,8 +2403,37 @@ func _rebuild_load_list_ui() -> void:
 	if not still_there:
 		_load_selected_path = first_valid
 
+	if _load_btn_go != null and is_instance_valid(_load_btn_go):
+		_load_btn_go.visible = valid_n > 0
 	if discovered_saves.is_empty():
-		_load_list_vb.add_child(_label("Nothing has been saved yet. Begin a New Journey from the title and your saves will appear here.", &"", true))
+		# An empty shelf is a page of its own: a few words and the way forward, not a blank window and a dead button.
+		var empty := VBoxContainer.new()
+		empty.name = "LoadEmptyState"
+		empty.alignment = BoxContainer.ALIGNMENT_CENTER
+		empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		empty.custom_minimum_size = Vector2(0, 420)
+		empty.add_theme_constant_override(&"separation", 14)
+		_load_list_vb.add_child(empty)
+		var head := _label("No journeys on the shelf yet", &"SectionLabel")
+		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.add_child(head)
+		var qs: PackedStringArray = (load("res://ui/kit/ui_keycap.gd") as GDScript).action_caps(&"quick_save")
+		var qs_words := ("and %s keeps a quick save whenever you like" % qs[0]) if not qs.is_empty() and not qs[0].begins_with("@") else "and a quick save keeps your place whenever you like"
+		var body := _label("Every journey you begin is kept here: the realm saves as you travel, %s." % qs_words, &"", true)
+		body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		body.custom_minimum_size = Vector2(520, 0)
+		body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		empty.add_child(body)
+		var begin := Button.new()
+		begin.name = "LoadEmptyBeginButton"
+		begin.text = "Begin a New Journey"
+		begin.theme_type_variation = &"PrimaryButton"
+		begin.custom_minimum_size = Vector2(300, 0)
+		begin.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		begin.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			start_new_game_flow(1))
+		empty.add_child(begin)
 
 	for e: Dictionary in discovered_saves:
 		var ok := bool(e.get("ok", false))
@@ -2875,6 +2904,11 @@ static func _credits_plain(s: String) -> String:
 	url.compile("<?https?://[^\\s>)]+>?")
 	out = url.sub(out, "", true)
 	out = out.replace("**", "").replace("__", "").replace("`", "")
+	# Repository references are for the people who keep the game, not the people who play it:
+	# "(game/shaders/)", "(docs/GAME_PLAN.md §8 row 1)", "(reference/game/)" go; the words around them stay.
+	var repo := RegEx.new()
+	repo.compile("\\s*\\((?:[^()]*?(?:[A-Za-z_]+/|\\.md\\b|\\.gd\\b))[^()]*\\)")
+	out = repo.sub(out, "", true)
 	var em := RegEx.new()
 	em.compile("(^|[\\s(])[*_]([^*_]+)[*_]")
 	out = em.sub(out, "$1$2", true)

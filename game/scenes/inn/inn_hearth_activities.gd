@@ -66,6 +66,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "Taproom Kettle & Mead Cask",
 		"short_label": "Taproom Kettle",
 		"prompt_label": "Use Taproom Kettle & Mead Cask",
+		"verb": "Warm your hands at the kettle",
 		"subtitle": "CampcraftHearthSim · Spiced Ale, Mutton Stew & Flagon Cheer",
 		"voxel": Vector3(282.0, 48.0, 402.0),
 		"yaw_deg": 0.0,
@@ -97,6 +98,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "Tavern Knucklebones & Hazard Dice Table",
 		"short_label": "Knucklebones",
 		"prompt_label": "Play Knucklebones & Hazard Dice",
+		"verb": "Sit in on the knucklebones",
 		"subtitle": "DeterministicRng Hazard · 2d6 Bone Dice vs Flagon Challenger",
 		"voxel": Vector3(264.0, 48.0, 530.0),
 		"yaw_deg": 180.0,
@@ -134,6 +136,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "The Flagon Hearthside Bounty & Rumour Post",
 		"short_label": "Bounty Post",
 		"prompt_label": "Read Flagon Bounty & Rumour Post",
+		"verb": "Read the bounty notices",
 		"subtitle": "PlayerQuestLog · RumourContractEngine · Belongard Valley Notices",
 		"voxel": Vector3(242.0, 48.0, 401.0),
 		"yaw_deg": 0.0,
@@ -338,12 +341,13 @@ func bind_context(ctx: Dictionary) -> void:
 			_quest_log.attach_notice_feed(_notice_feed)
 		if rumour_engine != null:
 			rumour_engine.attach_notice_feed(_notice_feed)
+	register_slot(default_slot)
+	# Sound and captions join after the hearth is laid: setting up the taproom's fire is not news to the player
+	# (its receipt, "Pitched Stone Ring Hearth (net warmth ..)", used to reach the caption pill on arrival).
 	if _sound_bank != null and is_instance_valid(_sound_bank):
 		campcraft_sim.attach_sound_bank(_sound_bank)
 	if _caption_strip != null and is_instance_valid(_caption_strip):
 		campcraft_sim.attach_caption_strip(default_slot, _caption_strip)
-
-	register_slot(default_slot)
 
 
 func prepare_for_teardown() -> void:
@@ -429,6 +433,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 			"title": String(spec["title"]),
 			"short_label": String(spec["short_label"]),
 			"prompt_label": String(spec["prompt_label"]),
+			"verb": String(spec.get("verb", spec["prompt_label"])),
 			"subtitle": String(spec["subtitle"]),
 			"voxel": vox,
 			"world_pos": wpos,
@@ -654,7 +659,8 @@ func _build_station_visual(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "StationLabel"
-		lbl.text = "%s\n[E] Interact" % String(rec["short_label"])
+		lbl.text = String(rec["short_label"])
+		lbl.visible = false   # P4: the HUD prompt names the station in player words; no floating key labels
 		lbl.font_size = 24
 		lbl.pixel_size = 0.0028
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

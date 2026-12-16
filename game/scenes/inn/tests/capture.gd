@@ -155,7 +155,7 @@ func shot_pause_menu() -> void:
 			vis_barks += 1
 	var prompt: Label = sc.hud.get("_prompt")
 	var cross: Control = sc.hud.get("_cross")
-	var help: RichTextLabel = sc.hud.get("_help")
+	var help: Control = sc.hud.get("_help")
 	if vis_barks > 0:
 		_checks_failed += 1
 		push_error("capture 07_pause_menu: %d floating 3D barks still visible behind pause menu" % vis_barks)

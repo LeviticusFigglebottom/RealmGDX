@@ -68,6 +68,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "Travelling Peddler's Pack & Curio Trunk",
 		"short_label": "Peddler's Pack",
 		"prompt_label": "Inspect Peddler's Pack & Curio Trunk",
+		"verb": "Look through the peddler's pack",
 		"subtitle": "ItemLedger · CaravanRouteSim · Road Gear & Curio Exchange",
 		"voxel": Vector3(316.0, 48.0, 532.0),
 		"yaw_deg": -85.0,
@@ -105,6 +106,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "The Hearthside Skald's Stool & Harp",
 		"short_label": "Hearth Skald",
 		"prompt_label": "Request a Song at the Hearth Skald's Stool",
+		"verb": "Ask the skald for a song",
 		"subtitle": "FestivalTourneySim · AdaptiveMusicDirector · Chronicle Ballads & Choruses",
 		"voxel": Vector3(208.0, 48.0, 556.0),
 		"yaw_deg": -115.0,
@@ -136,6 +138,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"title": "The Flagon Guest-Book & Wayfarer Chest",
 		"short_label": "Guest-Book",
 		"prompt_label": "Open Flagon Guest-Book & Wayfarer Chest",
+		"verb": "Sign the guest-book",
 		"subtitle": "Lossless $i64 Registry Ledger · Wayfarer Kit · Rest Until First Light",
 		"voxel": Vector3(248.0, 48.0, 558.0),
 		"yaw_deg": -135.0,
@@ -463,6 +466,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 			"title": String(spec["title"]),
 			"short_label": String(spec["short_label"]),
 			"prompt_label": String(spec["prompt_label"]),
+			"verb": String(spec.get("verb", spec["prompt_label"])),
 			"subtitle": String(spec["subtitle"]),
 			"voxel": vox,
 			"world_pos": wpos,
@@ -725,7 +729,8 @@ func _build_station_visual(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "StationLabel"
-		lbl.text = "%s\n[E] Interact" % String(rec["short_label"])
+		lbl.text = String(rec["short_label"])
+		lbl.visible = false   # P4: the HUD prompt names the station in player words; no floating key labels
 		lbl.font_size = 24
 		lbl.pixel_size = 0.0028
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

@@ -115,7 +115,7 @@ func _test_ux_camera_and_pause() -> void:
 			100.0 * float(q.get("bystander_occludes", 0.0))])
 	var prompt: Label = sc.hud.get("_prompt")
 	var cross: Control = sc.hud.get("_cross")
-	var help: RichTextLabel = sc.hud.get("_help")
+	var help: Control = sc.hud.get("_help")
 	ok(not prompt.visible and prompt.text == "" and not cross.visible,
 		"U1 world prompt and crosshair are hidden during dialogue",
 		"prompt.vis=%s cross.vis=%s" % [prompt.visible, cross.visible])

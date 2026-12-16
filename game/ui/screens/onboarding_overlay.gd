@@ -29,9 +29,10 @@ signal contextual_hint_shown(slot: int, hint_id: String)
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
-## The hint card never grows past this (du); the vitals sit under it, so it is anchored above them.
-const CARD_MAX_H := 216.0
-const CARD_CLEAR_BOTTOM := 176.0
+const Layout := preload("res://ui/kit/hud_layout.gd")
+## The card lives in the HUD layout's `onboarding` region (left column, above the vitals; HudLayout): it never
+## grows past the region and is anchored to its bottom edge.
+const CARD_MAX_H := 232.0
 
 const SCHEMA_VERSION := 1
 const MAX_SLOT := 254
@@ -852,18 +853,17 @@ func _snap_card_height() -> void:
 		return
 	_snapping_card = true
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
+	var r := Layout.region(Layout.ONBOARDING, vs)
+	var card_w: float = r.size.x
 	var content_h: float = _card.get_combined_minimum_size().y
-	var card_h: float = clampf(content_h, 96.0, CARD_MAX_H)
+	var card_h: float = clampf(content_h, 96.0, minf(CARD_MAX_H, r.size.y))
 	_card.anchor_left = 0.0
 	_card.anchor_top = 0.0
 	_card.anchor_right = 0.0
 	_card.anchor_bottom = 0.0
 	_card.size = Vector2(card_w, card_h)
-	# Bottom-left of the 16:9 HUD frame, clear of the vitals cluster below it.
-	var frame := Metrics.hud_frame(vs, false)
-	var card_y: float = clampf(vs.y - CARD_CLEAR_BOTTOM - card_h, Metrics.SAFE + 40.0, maxf(Metrics.SAFE + 40.0, vs.y - card_h - CARD_CLEAR_BOTTOM))
-	_card.position = Vector2(frame.position.x, card_y)
+	_card.position = Vector2(r.position.x, r.end.y - card_h).round()
+	Layout.tag(_card, Layout.ONBOARDING)
 	_snapping_card = false
 
 
@@ -884,9 +884,9 @@ func _layout() -> void:
 		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		return
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
+	var card_w: float = Layout.region(Layout.ONBOARDING, vs).size.x
 	var inner_w: float = maxf(240.0, card_w - 48.0)
-	var hint_w: float = maxf(160.0, inner_w - 150.0)
+	var hint_w: float = maxf(160.0, inner_w - 190.0)
 
 	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
 	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).

@@ -1,0 +1,217 @@
+extends SceneTree
+## The one HUD layout authority (game/ui/kit/hud_layout.gd, P4 ui lane; docs/prod/ui/README.md), headless:
+##   L1  at every canvas the owner and the release check (1920x1080, 2560x1080, ~2000x840, 1600x900, 1280x720,
+##       16:10) no two regions overlap, and every region sits inside the 32 du safe rect
+##   L2  the controls help (inn and valley lists) fits its region whole: no row clipped, no overflow
+##   L3  the onboarding card, two toasts and the arrival digest land inside their regions
+##   L4  the help is per scene and read from the InputMap: only bound actions, F1 named as its key, touch-cast
+##       shows the key the map holds (never text written in code), valley-only rows absent in the inn
+##   L5  the help hides while blocked (a card, window, dialogue or pause) and returns when unblocked
+##   L6  the layout audit catches an overlap and a stray when one is planted (negative control)
+## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
+## Exit code = number of failures.
+
+const Layout := preload("res://ui/kit/hud_layout.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const HelpT := preload("res://ui/hud/controls_help.gd")
+const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+const OnboardingT := preload("res://ui/screens/onboarding_overlay.gd")
+const ToastT := preload("res://ui/notice_toast_bar.gd")
+
+## Window sizes -> canvas (keep_height: 900 du tall, width follows the aspect).
+const WINDOWS: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(2000, 840), Vector2i(1600, 900),
+	Vector2i(1280, 720), Vector2i(1440, 900)]
+
+var fails := 0
+var checks := 0
+
+
+func ok(cond: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	if cond:
+		print("ok   ", what)
+	else:
+		fails += 1
+		print("FAIL ", what, "  ", detail)
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+static func canvas_for(win: Vector2i) -> Vector2:
+	return Vector2(round(900.0 * float(win.x) / float(win.y)), 900.0)
+
+
+func _run() -> void:
+	PlayerController._ensure_actions()
+	# L1: regions
+	for win: Vector2i in WINDOWS:
+		var c := canvas_for(win)
+		var regs := Layout.regions(c)
+		var bad: Array = []
+		var ids: Array = regs.keys()
+		for i in ids.size():
+			for j in range(i + 1, ids.size()):
+				var a: Rect2 = regs[ids[i]]
+				var b: Rect2 = regs[ids[j]]
+				if a.intersects(b):
+					bad.append("%s x %s" % [ids[i], ids[j]])
+		ok(bad.is_empty(), "L1 %dx%d (canvas %dx900): %d regions, no two overlap" % [win.x, win.y, int(c.x), ids.size()], bad)
+		var safe := Metrics.safe_rect(c)
+		var out: Array = []
+		for id: StringName in ids:
+			if not safe.encloses(regs[id]):
+				out.append(id)
+		ok(out.is_empty(), "L1 %dx%d: every region inside the 32 du safe rect" % [win.x, win.y], out)
+		var help_r: Rect2 = regs[Layout.HELP]
+		var cross := c * 0.5
+		ok(not help_r.grow(12.0).has_point(cross), "L1 %dx%d: the help region keeps clear of the crosshair" % [win.x, win.y], help_r)
+
+	# L2, L3, L5 in a viewport of each canvas size
+	for win: Vector2i in [Vector2i(1920, 1080), Vector2i(2000, 840), Vector2i(2560, 1080)]:
+		var c := canvas_for(win)
+		var host := SubViewport.new()
+		host.size = Vector2i(int(c.x), int(c.y))
+		host.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		root.add_child(host)
+		var layer := CanvasLayer.new()
+		host.add_child(layer)
+		for scene_id: StringName in [&"inn", &"valley"]:
+			var help = HelpT.new()
+			layer.add_child(help)
+			help.bind_scene(scene_id, null, 0)
+			help.set_wanted(true)
+			await _frames(2)
+			help.layout_in(c)
+			await _frames(2)
+			var reg := Layout.region(Layout.HELP, c)
+			var need: Vector2 = help.get_combined_minimum_size()
+			var r: Rect2 = help.get_global_rect()
+			ok(need.y <= reg.size.y + 0.5 and need.x <= reg.size.x + 0.5 and reg.grow(0.5).encloses(r),
+				"L2 %dx%d %s help fits its region (%d rows; needs %.0fx%.0f, region %.0fx%.0f)" % [win.x, win.y, scene_id,
+					help.row_count(), need.x, need.y, reg.size.x, reg.size.y], r)
+			var clipped: Array = []
+			for lbl: Node in help.find_children("*", "Label", true, false):
+				var l := lbl as Label
+				var lr := l.get_global_rect()
+				var want_w: float = l.get_theme_font(&"font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x
+				if want_w > lr.size.x + 1.0 or not r.grow(0.5).encloses(lr):
+					clipped.append("%s (%.0f > %.0f)" % [l.text, want_w, lr.size.x])
+			ok(clipped.is_empty(), "L2 %dx%d %s help: every row's words drawn whole" % [win.x, win.y, scene_id], clipped)
+			help.set_blocked(true)
+			ok(not help.visible and help.is_wanted(), "L5 %s help steps aside while blocked, the wish kept" % scene_id)
+			help.set_blocked(false)
+			ok(help.visible, "L5 %s help returns when unblocked" % scene_id)
+			help.queue_free()
+		# onboarding card
+		var ov = OnboardingT.new()
+		ov.viewport_h_override = 0
+		layer.add_child(ov)
+		ov.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ov.bind_slot(0)
+		ov.reset_slot(0)
+		await _frames(3)
+		ov.call(&"_layout")
+		await _frames(2)
+		var card: Control = ov.get("_card")
+		var oreg := Layout.region(Layout.ONBOARDING, c)
+		ok(card != null and oreg.grow(0.5).encloses(card.get_global_rect()),
+			"L3 %dx%d onboarding card inside its region" % [win.x, win.y], [card.get_global_rect() if card != null else null, oreg])
+		ov.queue_free()
+		# toasts
+		var tb = ToastT.new()
+		layer.add_child(tb)
+		tb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var feed := NoticeFeed.new(true)
+		feed.register_slot(0)
+		tb.bind_feed(feed, 0)
+		feed.push_deed(0, "Arson", {"is_actor": true, "witnessed": true, "caught": true, "settlement_id": 1, "player_settlement_id": 1,
+			"in_settlement": true, "tick": 10, "now_ms": 1000, "player_caused": true})
+		feed.push_deed(0, "Theft", {"is_actor": true, "witnessed": true, "caught": true, "settlement_id": 1, "player_settlement_id": 1,
+			"in_settlement": true, "tick": 11, "now_ms": 1100, "player_caused": true})
+		tb.poll(1200)
+		await _frames(3)
+		tb.call(&"_snap_layout")
+		var stack: Control = tb.get_node_or_null("ToastStack")
+		var treg := Layout.region(Layout.TOASTS, c)
+		var n_toasts: int = tb.visible_toast_count()
+		ok(stack != null and n_toasts >= 1 and treg.grow(0.5).encloses(Rect2(stack.global_position, stack.size)),
+			"L3 %dx%d %d toasts inside their region" % [win.x, win.y, n_toasts], [stack.get_global_rect() if stack != null else null, treg])
+		tb.queue_free()
+		host.queue_free()
+		await _frames(2)
+
+	# L4: per-scene lists from the input map
+	var inn_rows := HelpT.entries_for(&"inn")
+	var valley_rows := HelpT.entries_for(&"valley")
+	var missing: Array = []
+	for row: Array in inn_rows + valley_rows:
+		for a: Variant in row[0]:
+			if not InputMap.has_action(StringName(a)):
+				missing.append(a)
+	ok(missing.is_empty(), "L4 every help row names a real input action", missing)
+	var inn_actions := _actions(inn_rows)
+	var valley_actions := _actions(valley_rows)
+	ok(not inn_actions.has(&"weapon_slot_1") and not inn_actions.has(&"lock_on") and inn_actions.has(&"steal") and inn_actions.has(&"rest_wait"),
+		"L4 the inn list: purse and rest, no valley weapon slots or lock-on", inn_actions)
+	ok(not valley_actions.has(&"steal") and not valley_actions.has(&"sit") and valley_actions.has(&"weapon_slot_1"),
+		"L4 the valley list: weapon slots, no inn-only purse or sit", valley_actions)
+	var f1 := KeyCapT.action_caps(&"toggle_help")
+	ok(f1.size() == 1 and f1[0] == "F1", "L4 the help names its own key from the map (F1)", f1)
+	var touch := KeyCapT.action_caps(&"cast_touch")
+	var expect := ""
+	for ev: InputEvent in InputMap.action_get_events(&"cast_touch"):
+		if ev is InputEventKey:
+			var k := ev as InputEventKey
+			var txt := OS.get_keycode_string(k.physical_keycode if int(k.physical_keycode) != 0 else k.keycode)
+			expect = String(KeyCapT.KEYCAP_WORDS.get(txt, txt))
+			break
+	ok(touch.size() == 1 and touch[0] == expect and expect != "", "L4 touch-cast shows the key the map holds (%s)" % expect, touch)
+	var mouse := KeyCapT.action_caps(&"attack")
+	ok(mouse.size() == 1 and mouse[0] == "@mouse_left", "L4 a mouse button is drawn as a mouse, not a code name", mouse)
+	var pad := KeyCapT.action_caps(&"interact", true)
+	ok(pad.size() == 1 and pad[0] == "X", "L4 with a gamepad the prompt names the pad button (interact = X)", pad)
+
+	# L6: negative control - the audit must see a planted overlap and a stray
+	var c2 := Vector2(1600, 900)
+	var host2 := SubViewport.new()
+	host2.size = Vector2i(1600, 900)
+	host2.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	root.add_child(host2)
+	var a := Panel.new()
+	host2.add_child(a)
+	Layout.place(a, Layout.ONBOARDING, c2)
+	a.custom_minimum_size = Vector2(200, 100)
+	Layout.place(a, Layout.ONBOARDING, c2)
+	var b := Panel.new()
+	host2.add_child(b)
+	Layout.tag(b, Layout.HELP)
+	b.position = a.position + Vector2(20, 20)
+	b.size = Vector2(120, 60)
+	await _frames(2)
+	var au: Dictionary = Layout.audit_canvas(host2, c2)
+	ok(int(au.overlaps) >= 1 and int(au.outside) >= 1, "L6 negative control: the audit reports the planted overlap and stray",
+		[au.overlaps, au.outside])
+	b.position = Layout.region(Layout.HELP, c2).position
+	await _frames(1)
+	var au2: Dictionary = Layout.audit_canvas(host2, c2)
+	ok(int(au2.overlaps) == 0 and int(au2.outside) == 0, "L6 the same two pieces in their own regions audit clean", au2.pairs)
+	host2.queue_free()
+	await _frames(2)
+
+	print("test_hud_layout: %d checks, %d failed" % [checks, fails])
+	quit(fails)
+
+
+func _actions(rows: Array) -> Array:
+	var out: Array = []
+	for row: Array in rows:
+		for a: Variant in row[0]:
+			out.append(StringName(a))
+	return out

@@ -1,6 +1,10 @@
 extends CanvasLayer
-## Pause / settings menu (InputMap pause / menu_back), skinned with the Neutral Realm UiSkin
-## (docs/UI_STYLE.md §2, §6, §9).
+## The inn's pause menu (InputMap pause / menu_back). The player sees the same carved gilt arch as the valley
+## (menu_gilt, docked at the left safe edge over a dim, the world visible to the right) with the inn's lines:
+## Resume, Journal & Map, Settings, Rest until evening, Save journey, Photo mode, Return to title, Quit.
+## "Settings" opens the shared SettingsWindow (res://ui/settings_window.gd) beside the column, as everywhere else.
+## The older inline settings grid is kept built but hidden (`_root`, `pref_controls`) for the scripts that drive
+## prefs through it; every change still lands in ClientPrefsStore and runs the same side effects.
 ## Wired directly to ClientPrefsStore (Audio Master/Music/SFX/Voice/Ambience, Camera FOV & Head Bob,
 ## Controls Mouse Sensitivity / Invert Y / Deadzone / 6 Hold-vs-Toggle modes, Accessibility Motion
 ## Reduction / Text Size / Subtitles / Bark Captions / Colour-Blind Cues, AND Gameplay Combat Style,
@@ -9,6 +13,15 @@ extends CanvasLayer
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const UiWindow := preload("res://ui/kit/ui_window.gd")
+const SettingsWindow := preload("res://ui/settings_window.gd")
+const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+
+const COLUMN_W := 400.0
+const COLUMN_H := 836.0
+const SETTINGS_GAP := 16.0
 
 const TABS := [
 	{"id": "gameplay", "label": "GAMEPLAY"},
@@ -81,6 +94,15 @@ var _quit_btn: Button
 var _was_captured := false
 var keep_barks := false            # control `keepbarks` (F3 must FAIL): leave 3D barks visible behind the modal
 var keep_prompts := false          # control `keepprompts`: negative control leaving world prompts visible while paused
+var _legacy: Control                # the hidden inline settings grid (kept for scripts; the player uses SettingsWindow)
+var _arch: PanelContainer
+var _arch_col: VBoxContainer
+var _arch_title: Label
+var _arch_status: Label
+var _arch_feedback: Label
+var _arch_buttons: Array[Button] = []
+var _arch_seps: Array[HSeparator] = []
+var _settings: SettingsWindow = null
 
 
 func _ready() -> void:
@@ -174,16 +196,21 @@ func _add_row_label(g: GridContainer, txt: String) -> Label:
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.name = "PauseBackdrop"
-	dim.color = Color(0.05, 0.04, 0.03, 0.56)
+	dim.color = Color(0.02, 0.015, 0.012, 0.5)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.set_meta(&"ui_full_bleed", true)
 	add_child(dim)
 
-	# Centred by a full-screen CenterContainer (a bare PanelContainer anchored to the centre of a CanvasLayer
-	# keeps its top-left corner there).
+	_build_arch()
+
+	# The older inline settings grid: built (scripts drive prefs through `pref_controls`) and never shown.
 	var center := CenterContainer.new()
 	center.name = "PauseCenter"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.visible = false
 	add_child(center)
+	_legacy = center
 
 	_root = PanelContainer.new()
 	_root.name = "PauseRoot"
@@ -419,6 +446,191 @@ func _build() -> void:
 	v.add_child(foot)
 
 
+func _arch_button(txt: String, node_name: String, cb: Callable, primary: bool = false) -> Button:
+	var b := Button.new()
+	b.name = node_name
+	b.text = txt
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_ALL
+	if primary:
+		b.theme_type_variation = &"PrimaryButton"
+	b.pressed.connect(cb)
+	_arch_buttons.append(b)
+	return b
+
+
+func _arch_rule(width: float) -> HSeparator:
+	var sep := HSeparator.new()
+	sep.custom_minimum_size = Vector2(width, 0.0)
+	sep.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arch_seps.append(sep)
+	return sep
+
+
+## The gilt arch column the player sees (the valley's pause, with the inn's own lines).
+func _build_arch() -> void:
+	_arch = PanelContainer.new()
+	_arch.name = "PauseArch"
+	_arch.mouse_filter = Control.MOUSE_FILTER_STOP
+	_arch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_arch)
+	_arch_col = VBoxContainer.new()
+	_arch_col.name = "PauseArchColumn"
+	_arch.add_child(_arch_col)
+	var eyebrow := Label.new()
+	eyebrow.name = "PauseArchEyebrow"
+	eyebrow.text = "At rest in"
+	eyebrow.theme_type_variation = &"SectionLabel"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_arch_col.add_child(eyebrow)
+	_arch_title = Label.new()
+	_arch_title.name = "PauseArchTitle"
+	_arch_title.text = "The Sunken Flagon"
+	_arch_title.theme_type_variation = &"TitleLabel"
+	_arch_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_arch_title.clip_text = true
+	_arch_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_arch_col.add_child(_arch_title)
+	_arch_status = Label.new()
+	_arch_status.name = "PauseArchStatus"
+	_arch_status.theme_type_variation = &"SubtitleLabel"
+	_arch_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_arch_status.clip_text = true
+	_arch_col.add_child(_arch_status)
+	_arch_col.add_child(_arch_rule(200.0))
+	var btns := VBoxContainer.new()
+	btns.name = "PauseArchButtons"
+	btns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_arch_col.add_child(btns)
+	btns.add_child(_arch_button("Resume", "ArchResume", close, true))
+	btns.add_child(_arch_button("Journal & Map", "ArchJournal", func() -> void:
+		close()
+		var orch: Variant = scene.get("world_hud") if scene != null else null
+		if orch is WorldHudOrchestrator:
+			(orch as WorldHudOrchestrator).open_screen(&"journal")))
+	btns.add_child(_arch_button("Settings", "ArchSettings", func() -> void: _show_settings(not is_settings_open())))
+	btns.add_child(_arch_button("Rest until evening", "ArchRest", _rest))
+	btns.add_child(_arch_button("Save journey", "ArchSave", func() -> void:
+		if scene != null and scene.has_method(&"quicksave"):
+			scene.call(&"quicksave")
+			_arch_feedback.text = "Your journey has been recorded."))
+	btns.add_child(_arch_button("Photo mode", "ArchPhoto", _open_photo_mode))
+	btns.add_child(_arch_rule(140.0))
+	btns.add_child(_arch_button("Return to title", "ArchTitle", func() -> void:
+		close()
+		if scene != null and scene.has_signal(&"return_to_menu_requested"):
+			scene.emit_signal(&"return_to_menu_requested")
+		elif scene != null and scene.has_method(&"request_return_to_menu"):
+			scene.call(&"request_return_to_menu")))
+	btns.add_child(_arch_button("Quit to desktop", "ArchQuit", func() -> void:
+		get_tree().paused = false
+		get_tree().quit(0)))
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arch_col.add_child(gap)
+	_arch_feedback = Label.new()
+	_arch_feedback.name = "PauseArchFeedback"
+	_arch_feedback.theme_type_variation = &"SubtitleLabel"
+	_arch_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_arch_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_arch_col.add_child(_arch_feedback)
+
+
+func _arch_rect() -> Rect2:
+	var canvas := Metrics.canvas_size(get_viewport())
+	var safe := Metrics.safe_rect(canvas)
+	var h := minf(COLUMN_H, safe.size.y)
+	return Rect2(safe.position.x, safe.position.y + (safe.size.y - h) * 0.5, COLUMN_W, h)
+
+
+func _layout_arch() -> void:
+	if _arch == null:
+		return
+	var ts := Metrics.text_scale(text_scale)
+	var arch_sb := Art.slice("menu_gilt/arch")
+	_arch.add_theme_stylebox_override(&"panel", arch_sb)
+	var rect := _arch_rect()
+	var inner := rect.size - arch_sb.get_minimum_size()
+	var tight := false
+	var eff := ts
+	while true:
+		_arch.theme = Art.theme("menu_gilt", eff)
+		_arch_col.add_theme_constant_override(&"separation", 4 if tight else 8)
+		var px := Metrics.font(17, eff, Metrics.FLOOR_BODY)
+		for b: Button in _arch_buttons:
+			var primary := b.theme_type_variation == &"PrimaryButton"
+			b.custom_minimum_size = Vector2(0.0, 0.0 if tight else (54.0 if primary else 46.0))
+			b.add_theme_font_size_override(&"font_size", px + (2 if primary else 0))
+		for sep: HSeparator in _arch_seps:
+			sep.add_theme_constant_override(&"separation", 6 if tight else 12)
+		var bp := _arch_buttons[0].get_parent() as VBoxContainer
+		bp.add_theme_constant_override(&"separation", 4 if tight else 8)
+		_arch_title.add_theme_font_size_override(&"font_size", Metrics.font(30, eff))
+		var need := _arch_col.get_combined_minimum_size()
+		if (need.y <= inner.y + 0.5 and need.x <= inner.x + 0.5) or (tight and eff <= 0.85):
+			break
+		if not tight:
+			tight = true
+		else:
+			eff = maxf(0.85, eff - 0.05)
+	_arch.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_arch.position = rect.position.round()
+	_arch.size = rect.size.round()
+
+
+func _refresh_arch_status() -> void:
+	if _arch_status == null:
+		return
+	var txt := ""
+	if scene != null and scene.get("bubble") != null:
+		var st: Variant = scene.bubble.get("store")
+		if st != null:
+			var t: int = int(st.tick)
+			txt = "Day %d · %02d:%02d" % [int(st.day_of(t)), int(st.hour_of(t)), t % 60]
+	_arch_status.text = txt
+
+
+## The shared settings window (created on first use); capture tools and tests select tabs through it.
+func settings_window() -> SettingsWindow:
+	if _settings == null or not is_instance_valid(_settings):
+		_settings = SettingsWindow.new()
+		add_child(_settings)
+		_settings.setup(_ensure_backing_store(), player_slot, {
+			"dock": UiWindow.DOCK_RIGHT_OF,
+			"dock_reserve": COLUMN_W + SETTINGS_GAP,
+			"scrim_alpha": 0.0,
+			"scene": scene,
+			"text_scale": text_scale,
+			"close_text": "Back",
+		})
+		_settings.pref_changed.connect(_on_window_pref_changed)
+		_settings.closed.connect(func() -> void:
+			if visible and not _arch_buttons.is_empty():
+				_arch_buttons[2].grab_focus())
+	return _settings
+
+
+func is_settings_open() -> bool:
+	return _settings != null and is_instance_valid(_settings) and _settings.is_open()
+
+
+func _show_settings(on: bool) -> void:
+	if on:
+		var sw: SettingsWindow = settings_window()
+		if not sw.is_open():
+			sw.open()
+	elif is_settings_open():
+		_settings.close()
+
+
+## The settings window wrote the store: run the same side effects the inline grid does.
+func _on_window_pref_changed(key: String, value: Variant) -> void:
+	_after_pref(PrefsT.canonical_key(key), value)
+	refresh_controls()
+
+
 func select_tab(tab_id: String) -> void:
 	if not _tab_grids.has(tab_id):
 		return
@@ -430,6 +642,7 @@ func select_tab(tab_id: String) -> void:
 
 
 func _apply_theme() -> void:
+	_layout_arch()
 	if _root == null:
 		return
 	var vp := get_viewport()
@@ -550,6 +763,10 @@ func _on_visibility_changed() -> void:
 func open() -> void:
 	refresh_controls()
 	_apply_theme()
+	_refresh_arch_status()
+	if _arch_feedback != null:
+		var caps: PackedStringArray = KeyCapT.action_caps(&"pause", KeyCapT.pad_connected())
+		_arch_feedback.text = ("%s: back to the evening" % caps[0]) if not caps.is_empty() else ""
 	MouseCaptureOwner.hold(self, &"pause", true)
 	visible = true
 	if scene != null and scene.get("hud") != null and not keep_prompts:
@@ -557,9 +774,12 @@ func open() -> void:
 	if not keep_barks:
 		BarkLabel.set_all_visible(false)
 	get_tree().paused = true
+	if not _arch_buttons.is_empty() and _arch_buttons[0].is_inside_tree():
+		_arch_buttons[0].grab_focus()
 
 
 func close() -> void:
+	_show_settings(false)
 	visible = false
 	get_tree().paused = false
 	if scene != null and scene.get("hud") != null:
@@ -576,11 +796,17 @@ func set_pref_value(key: String, value: Variant) -> void:
 	var res := st.set_pref(player_slot, ckey, value, true, true)
 	if not bool(res.get("ok", false)):
 		return
+	_after_pref(ckey, res["value"])
+
+
+## What a pref change does beyond the store (both the inline grid and the SettingsWindow come here).
+func _after_pref(ckey: String, value: Variant) -> void:
+	var st := _ensure_backing_store()
 	if ckey == "accessibility.text_size":
-		text_scale = clampf(float(res["value"]), 0.85, 1.75)
+		text_scale = clampf(float(value), 0.85, 1.75)
 		_apply_theme()
 	elif ckey == "accessibility.motion_reduction":
-		var mot_on := bool(res["value"])
+		var mot_on := bool(value)
 		if _head_bob != null:
 			_head_bob.editable = not mot_on
 		if _head_bob_label != null:
@@ -628,5 +854,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 	if visible and (e.is_action_pressed(&"menu_back") or e.is_action_pressed(&"pause")):
-		close()
+		if is_settings_open():
+			_show_settings(false)
+		else:
+			close()
 		get_viewport().set_input_as_handled()

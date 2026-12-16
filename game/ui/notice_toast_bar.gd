@@ -12,6 +12,7 @@ extends Control
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const Layout := preload("res://ui/kit/hud_layout.gd")
 const MAX_ARRIVAL_LINES := 5
 const TOAST_PAD_H := 26.0
 const TOAST_PAD_V := 10.0
@@ -236,10 +237,13 @@ func _snap_layout() -> void:
 		return
 	_snapping_layout = true
 	var vs := _viewport_size()
-	var toast_w: float = clampf(vs.x * 0.27, 300.0, minf(440.0, maxf(300.0, vs.x - SAFE_EDGE_PX * 2.0)))
+	# Toasts live in the HUD layout's `toasts` region (right column, under the clock; HudLayout).
+	var treg := Layout.region(Layout.TOASTS, vs)
+	var toast_w: float = treg.size.x
 	var inner_toast_w: float = maxf(200.0, toast_w - TOAST_PAD_H * 2.0)
-	var frame := Metrics.hud_frame(vs, false)
-	var top_y: float = frame.position.y
+	var top_y: float = treg.position.y
+	var n_cards := maxi(1, _active_toasts.size())
+	var card_cap := minf(TOAST_MAX_CARD_H, floorf((treg.size.y - 8.0 * float(n_cards - 1)) / float(n_cards)))
 
 	if _toast_stack != null:
 		_lock_top_left(_toast_stack)
@@ -263,24 +267,29 @@ func _snap_layout() -> void:
 			if is_instance_valid(card):
 				var hdr_h := maxf(16.0, float(lbl_fsz) * 1.35)
 				var raw_body_h := _estimate_wrapped_label_height(body_lbl, inner_toast_w, body_fsz)
-				var max_3line_h := ceilf(float(body_fsz) * 1.38 * 3.0)
-				var body_h := minf(raw_body_h, max_3line_h)
-				var card_h := clampf(ceilf(hdr_h + 4.0 + body_h + TOAST_PAD_V * 2.0), 48.0, TOAST_MAX_CARD_H)
+				var line_h := ceilf(float(body_fsz) * 1.38)
+				var room_h := card_cap - hdr_h - 4.0 - TOAST_PAD_V * 2.0
+				var max_lines := clampi(int(floorf(room_h / line_h)), 1, 3)
+				if is_instance_valid(body_lbl):
+					body_lbl.max_lines_visible = max_lines
+				var body_h := minf(raw_body_h, line_h * float(max_lines))
+				var card_h := clampf(ceilf(hdr_h + 4.0 + body_h + TOAST_PAD_V * 2.0), 48.0, card_cap)
 				_lock_top_left(card)
 				card.custom_minimum_size = Vector2(toast_w, card_h)
 				card.size = Vector2(toast_w, card_h)
 				total_stack_h += card_h
 				if i > 0:
 					total_stack_h += 8.0
-		var stack_x := clampf(frame.end.x - toast_w, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - toast_w - SAFE_EDGE_PX))
-		var stack_y := clampf(top_y, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.y - total_stack_h - SAFE_EDGE_PX))
-		_toast_stack.position = Vector2(stack_x, stack_y)
+		_toast_stack.position = Vector2(treg.end.x - toast_w, top_y).round()
+		Layout.tag(_toast_stack, Layout.TOASTS)
 		_toast_stack.custom_minimum_size = Vector2(toast_w, 0.0)
 		_toast_stack.size = Vector2(toast_w, total_stack_h)
 
 	if _digest_panel != null:
 		_lock_top_left(_digest_panel)
-		var dw: float = clampf(vs.x * 0.44, 420.0, minf(700.0, maxf(420.0, vs.x - SAFE_EDGE_PX * 2.0)))
+		# The arrival digest is a centred card under the compass: the HUD layout's `digest` region.
+		var dreg := Layout.region(Layout.DIGEST, vs)
+		var dw: float = dreg.size.x
 		var sb: StyleBox = _digest_panel.get_theme_stylebox(&"panel", &"PanelContainer")
 		var pad_x := (sb.content_margin_left + sb.content_margin_right) if sb != null else 56.0
 		var pad_y := (sb.content_margin_top + sb.content_margin_bottom) if sb != null else 56.0
@@ -310,13 +319,12 @@ func _snap_layout() -> void:
 					if l_idx > 0:
 						est_dh += 4.0
 					l_idx += 1
-		var max_dh := clampf(vs.y * 0.45, 240.0, 380.0)
-		var dh := clampf(ceilf(est_dh), 96.0, max_dh)
+		var dh := clampf(ceilf(est_dh), 96.0, dreg.size.y)
 		_digest_panel.custom_minimum_size = Vector2(dw, 0.0)
 		_digest_panel.size = Vector2(dw, dh)
-		var dx := clampf(roundf((vs.x - dw) * 0.5), SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - dw - SAFE_EDGE_PX))
-		var dy := clampf(vs.y * 0.12, 72.0, maxf(72.0, minf(130.0, vs.y - dh - SAFE_EDGE_PX)))
-		_digest_panel.position = Vector2(dx, dy)
+		_digest_panel.position = Vector2(dreg.position.x, dreg.position.y).round()
+		_digest_panel.clip_contents = true
+		Layout.tag(_digest_panel, Layout.DIGEST)
 	_snapping_layout = false
 
 
