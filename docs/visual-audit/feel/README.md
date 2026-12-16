@@ -98,6 +98,11 @@ Other headless tests run on this branch: `test_overhaul_p5_locomotion` 19/0, `te
 - Bandits in the valley are not in the outlaw kit. `valley_combat_encounters.gd` (AI track) builds them with
   roles `guard`, `artisan` and `farmer`, so `turn_bandit` shows the watch kit. `turn_outlaw_kit` is the outlaw
   kit on a figure the capture tool builds through `NpcAssembler`; it is not a valley spawn. Request filed.
+  - **Correction (2026-12-16, lane docs-sync; PC lead decision on plan Q10): stale.** On the merged head all three
+    watchtower bandits are built with role `bandit` and `gear_kit` `outlaw` (`game/ai/tests/test_ai_round_three.gd`
+    R3-Q10-01), and their blows land through `RigActor.receive_hit` (R3-Q10-02, 21 of 21; suite 9/9, core list;
+    `docs/visual-audit/ai/README.md` round three, row 9). The two failing-test bullets above are also closed: WS10
+    made `test_rig` 174/0 and `test_swing_contact` 30/0 and put both in the core list (`docs/slice/ws10/README.md` §1).
 - Inn patrons are not `VillagerBodyBuilder` bodies; `GearLayers` does not dress them and they are unchanged
   (`before/turn_patron` has no after).
 - `before/` has no guard, duelist or outlaw turnaround, so those three after images have no pair.

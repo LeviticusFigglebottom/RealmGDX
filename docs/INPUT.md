@@ -5,7 +5,9 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (122 actions across 4 contexts and 9 groups).
+- `data/input/actions.json` — single canonical action table (124 actions across 4 contexts and 9 groups; 122 until
+  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16. `--check-boot` on integration `f82d09c` prints
+  `input=124/124 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -32,12 +34,12 @@
 
 | Context | Active when | Actions active |
 |---|---|---:|
-| `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 61 |
+| `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 63 |
 | `dialogue` | `DialoguePanel` has focus; supersedes `world` so `1`–`9` pick replies and `Esc`/`Tab` bids farewell | 13 |
 | `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 11 |
 | `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 39 |
 
-*(122 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
+*(124 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
 
 ### Schema fields (`data/input/actions.json`)
 
@@ -352,6 +354,9 @@ gate "input_lint schema & raw-key audit"                          $PY -I -B tool
 
 ## Camera and combat overhaul additions (43 actions)
 
+*(2026-12-16, docs-sync: WS4's living clock added two more `world` rows after this table was written,
+`open_chronicle_book` (F11) and `open_worldline` (F8); they are listed at the end of the table, so it now holds 45.)*
+
 Added with the third-person camera, lock-on and the single cursor owner. Every key a scene used to add to the
 `InputMap` by itself (the valley shortcuts, the slice showcase views, the render feature toggles, the screen
 hotkeys in the hamlet and the inn, the travel signpost, the map click) is now a row here, so
@@ -375,6 +380,8 @@ read only when the game runs with `--dev-shortcuts`.
 | `open_market` | Open Market | `KEY_SEMICOLON` | — | `world` | `toggle` | yes |
 | `open_crafting` | Open Crafting | `KEY_APOSTROPHE` | — | `world` | `toggle` | yes |
 | `open_travel` | Open Waypost Travel | `KEY_F7` | — | `world` | `toggle` | yes |
+| `open_chronicle_book` | Chronicle Book | `KEY_F11` | — | `world` | `toggle` | yes |
+| `open_worldline` | Your Worldline | `KEY_F8` | — | `world` | `toggle` | yes |
 | `map_select_site` | Map: Select Site | `MOUSE_BUTTON_LEFT` | — | `menu` | `press` | no |
 | `debug_render_feature_1` | Render Feature 1 (Debug) | `KEY_KP_1` | — | `debug` | `toggle` | no |
 | `debug_render_feature_2` | Render Feature 2 (Debug) | `KEY_KP_2` | — | `debug` | `toggle` | no |
