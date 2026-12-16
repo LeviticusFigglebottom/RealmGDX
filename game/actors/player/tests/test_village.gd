@@ -4,6 +4,8 @@ extends SceneTree
 ## Ported from spikes/rig: RigVillage (actors/player/rig_village.gd) instances the read-only slice scene.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://actors/player/tests/test_village.gd
 
+const WALK_TO := Vector2(196, 214)   # dummy 0's patrol corner (RigVillage.patrols_for, PATROLS in v1)
+
 var fails := 0
 
 
@@ -31,6 +33,11 @@ func _run() -> void:
 		await physics_frame
 	check(p.is_on_floor(), "player stands on the slice's ground (y %.2f)" % p.global_position.y)
 	var a := p.global_position
+	# The walk is along +x to dummy 0's patrol corner (196, 214), as below. The v2 village spawns the hero
+	# facing the house's open door instead (rig_village.gd); straight on from there, past the door front, a
+	# 2x2-voxel post at voxel (189, 180) stops the walk after 4.6 m. Look down the walk first, as a player would.
+	scene.pc.cam_yaw = RigVillage._yaw(RigVillage.SPAWN, WALK_TO) + PI
+	await physics_frame
 	Input.action_press(&"move_forward")
 	var f := 0
 	while Vector2(p.global_position.x - a.x, p.global_position.z - a.z).length() < 5.0 and f < 400:

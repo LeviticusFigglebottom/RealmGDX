@@ -28,6 +28,7 @@ func _run() -> void:
 	arena = RigArena.new()
 	root.add_child(arena)
 	await _frames(2)
+	_unstretch_headless_root()
 	var tests := [
 		"split_integrity", "style_data", "walk_5m", "sprint", "step_1", "step_2", "step_3", "step_4",
 		"stairs", "wall_blocks", "jump", "mantle", "crouch", "camera_toggle", "tp_camera_collision",
@@ -99,6 +100,16 @@ func _player(x: float, z: float, facing: Vector3, up := 0.0) -> PlayerController
 func _dummy(at: Vector3, face_to: Vector3, seed_value := 1, family := &"") -> NpcDummy:
 	var d := RigWorld.spawn_dummy(arena, at, _yaw_for(face_to - at), arena.mat, arena.glow, RigWorld.look(seed_value % 4), seed_value, family)
 	return d
+
+
+## Godot 4.8-beta5 headless reports the root Window as 0x0 after the first frame, so the project's
+## canvas_items stretch leaves a singular (det == 0) final transform and push_input scales every mouse
+## motion's `relative` to zero: the controller never saw the simulated mouse (turn_in_place and the
+## directional swings failed for that reason alone). Same guard as ValleyHud._ready: stretch off on a
+## 0x0 headless root only.
+func _unstretch_headless_root() -> void:
+	if DisplayServer.get_name() == "headless" and (root.size.x <= 0 or root.size.y <= 0):
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 
 
 func _mouse(rel: Vector2) -> void:

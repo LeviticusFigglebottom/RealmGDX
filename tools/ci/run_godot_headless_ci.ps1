@@ -83,6 +83,14 @@ $godotSuites = @(
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
     @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
     @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
+    # Rig, swing contact and the reference village (WS10): deterministic, about 2 min, 3 min and 1.5 min.
+    @{ Name = "test_rig"; Script = "res://actors/player/tests/test_rig.gd" },
+    @{ Name = "test_swing_contact"; Script = "res://rig/tests/test_swing_contact.gd" },
+    @{ Name = "test_village"; Script = "res://actors/player/tests/test_village.gd" },
+    # Bow draw pose and NPC / inn-patron kits (WS10).
+    @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
+    @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
+    @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
