@@ -122,6 +122,7 @@ var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
 var dungeon_walk_report: Dictionary = {}
+var dungeon_bestiary: DungeonBestiary = null   # WS8: the Hollowbone Barrow's occupants (built with the dungeon)
 
 var granary_voxel_hash: String = ""
 var hamlet_voxel_hash: String = ""
@@ -220,6 +221,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	caravan_nodes.clear()
 	dungeon_built.clear()
 	dungeon_walk_report.clear()
+	dungeon_bestiary = null
 	dungeon_water_field = null
 	foliage_stats.clear()
 	mill_wheel = null
@@ -846,7 +848,10 @@ func _build_embedded_dungeon() -> void:
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
 	var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
 	dungeon_built = DungeonGrammar.build(plan, null, Vector3i.ZERO)
-	dungeon_walk_report = DungeonWalkability.lint(dungeon_built)
+	var d_walk := DungeonWalkability.lint(dungeon_built, {keep_reach = true})
+	var d_reach: Dictionary = d_walk.get("reach", {})
+	d_walk.erase("reach")
+	dungeon_walk_report = d_walk
 
 	_dungeon_root = Node3D.new()
 	_dungeon_root.name = "ValleySmallDungeon"
@@ -857,6 +862,10 @@ func _build_embedded_dungeon() -> void:
 	var dsz := dvol.get_size()
 	var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
 	dungeon_built["local_off"] = d_off
+	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
+	dungeon_bestiary = DungeonBestiary.new()
+	_dungeon_root.add_child(dungeon_bestiary)
+	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 
 	var d_col_body := StaticBody3D.new()
 	d_col_body.name = "DungeonCollision"

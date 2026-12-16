@@ -62,10 +62,14 @@ $godotSuites = @(
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
+    # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
+    @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
     # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
-    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" }
+    @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
+    @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -83,7 +87,11 @@ if ($Profile -eq "full") {
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
-        @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" }
+        @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },
+        # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
+        @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
+        # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
+        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" }
     )
 }
 

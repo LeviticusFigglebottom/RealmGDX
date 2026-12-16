@@ -69,6 +69,10 @@ var local_slot: int = 0
 var reliquary_bridge: DungeonReliquaryBridge = null
 var hazards_warden: DungeonHazardsWarden = null
 var alcove_sanctuary: DungeonAlchemyAlcove = null
+var mount_vault_hud := true                    # WS8: the shared WorldHudOrchestrator (DungeonWorldHud)
+var vault_hud: WorldHudOrchestrator = null
+var vault_hud_ctx: Dictionary = {}
+var _vault_hud_paused_walk := false
 
 var _mat_voxel: ShaderMaterial
 var _mat_glow: ShaderMaterial
@@ -141,6 +145,33 @@ func _ready() -> void:
 	_build_reliquary_bridge()
 	_hazards_build_warden()
 	_alcove_build_sanctuary()
+	if mount_vault_hud:
+		_mount_vault_hud()
+
+
+## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.
+func _mount_vault_hud() -> void:
+	var automated := DisplayServer.get_name() == "headless" or "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args()
+	vault_hud_ctx = DungeonWorldHud.mount(self, local_slot, 0x5A170000 + local_slot, automated)
+	vault_hud = vault_hud_ctx.get("hud", null) as WorldHudOrchestrator
+	if vault_hud != null:
+		vault_hud.modal_state_changed.connect(_on_vault_hud_modal_state_changed)
+
+
+## Any hub screen or console open: the walker stops and lets go of the mouse; it walks on when they close.
+func _on_vault_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	if sl != local_slot or vault_hud == null:
+		return
+	if vault_hud.is_any_modal_open():
+		if _walking:
+			_vault_hud_paused_walk = true
+			_walking = false
+			if is_instance_valid(_walker):
+				_walker.velocity = Vector3.ZERO
+		_look = false
+	elif _vault_hud_paused_walk:
+		_vault_hud_paused_walk = false
+		_walking = true
 
 
 func _exit_tree() -> void:
@@ -153,6 +184,14 @@ func prepare_for_teardown() -> void:
 		return
 	_teardown_done = true
 	_reliquary_paused_walk = false
+	_vault_hud_paused_walk = false
+	if is_instance_valid(vault_hud):
+		var mcb := Callable(self, &"_on_vault_hud_modal_state_changed")
+		if vault_hud.modal_state_changed.is_connected(mcb):
+			vault_hud.modal_state_changed.disconnect(mcb)
+		vault_hud.close_screens()
+		vault_hud.set_dev_console_open(false)
+	vault_hud_ctx.clear()
 	_hazards_paused_walk = false
 	_alcove_paused_walk = false
 	if is_instance_valid(alcove_sanctuary):
@@ -1739,6 +1778,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
+		return
+	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():
 		return
 	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
 	var alcove_priority := _alcove_is_closest_interactable(prompt_pos)

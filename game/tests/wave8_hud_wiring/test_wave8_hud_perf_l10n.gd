@@ -796,14 +796,13 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	var guide_exists := FileAccess.file_exists(guide_path)
 	var guide_txt := FileAccess.get_file_as_string(guide_path) if guide_exists else ""
 
-	# W8D-28: All 4 realms' Wave 5-8 interactive features covered + zero personal paths
+	# W8D-28: All 4 realms covered as a player reaches them + zero personal paths.
+	# (2026-12-16, WS11: the guide was rewritten for players and lists only what the release reaches; the
+	# hidden valley waystones, stations, encounters and sites are no longer advertised. See
+	# docs/slice/ws11-docs/README.md.)
 	var realm_tokens: Array[String] = [
-		"LIVING VALLEY", "5 Grounded Guild & Civic Waystones", "6 Grounded Interactive RPG Stations",
-		"3 Roadside Encounters", "Sparring Ring", "Traveller's Campfire", "Guild Practice Strongbox",
-		"BELORGARD HAMLET", "4 Grounded Interactive Village Stations", "Smithy Anvil", "Canopied Market Stall",
-		"SUNKEN FLAGON", "Taproom Hearth", "Knucklebones", "Bounty Post",
-		"SUNKEN VAULT", "Reliquary 5-Chamber Puzzle Altar", "4 Interactive Dungeon Braziers",
-		"3 Disarmable Dungeon Traps", "Vault Warden Duel",
+		"LIVING VALLEY", "Belorgard", "Ser Aldric", "smithy yard", "watchtower crag", "HOLLOWBONE BARROW",
+		"Belorgard Hamlet", "Sunken Flagon", "Sunken Vault", "Vault Warden", "F7",
 	]
 	var missing_realm_tokens: Array[String] = []
 	for tok: String in realm_tokens:
@@ -817,20 +816,25 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 		"missing=%s" % (str(missing_realm_tokens) if not missing_realm_tokens.is_empty() else "0")
 	)
 
-	# W8D-29: Wave 8 HUD / Telemetry / L10n / Photo Mode / DevConsole / QuickSave coverage
+	# W8D-29: Photo mode and quick save / load documented; the developer overlays (perf HUD, console, pseudo-locale)
+	# are developer tools and must stay out of the player guide (WS11, 2026-12-16).
 	var feature_tokens: Array[String] = [
-		"Perf Telemetry HUD", "debug_render_overlay", "F3", "perf [on|off|toggle|status]",
-		"PSEUDO +35%", "L10nRuntimeBridge", "l10n [status|en|pseudo|toggle]",
-		"Developer Console", "Photo Mode", "F10", "F11", "F6", "F9", ".rlmsav",
+		"Photo mode", "F5", "F9", ".rlmsav", "Save Journey",
+	]
+	var dev_only_tokens: Array[String] = [
+		"Perf Telemetry", "debug_render_overlay", "PSEUDO", "Developer Console", "DevConsole",
 	]
 	var missing_feat_tokens: Array[String] = []
 	for tok: String in feature_tokens:
 		if guide_txt.find(tok) == -1:
 			missing_feat_tokens.append(tok)
+	for tok: String in dev_only_tokens:
+		if guide_txt.find(tok) != -1:
+			missing_feat_tokens.append("unexpected:" + tok)
 	_gate(
 		"W8D-29",
 		guide_exists and missing_feat_tokens.is_empty(),
-		"HOW_TO_PLAY.txt documents Perf Telemetry HUD, L10n Switcher, DevConsole, Photo Mode & QuickSave/Load",
+		"HOW_TO_PLAY.txt documents Photo mode & QuickSave/Load and keeps developer overlays out",
 		"missing=%s" % (str(missing_feat_tokens) if not missing_feat_tokens.is_empty() else "0")
 	)
 
