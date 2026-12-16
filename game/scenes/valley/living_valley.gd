@@ -33,6 +33,8 @@ const _ValleyWildernessSites = preload("res://scenes/valley/valley_wilderness_si
 const _ValleyCombatEncounters = preload("res://scenes/valley/valley_combat_encounters.gd")
 const _GraphicsQuality = preload("res://polish/graphics_quality.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
+const _DevGate = preload("res://core/dev_gate.gd")
+const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 const PARRY_WINDOW_SEC := 0.22      # legacy: the live window comes from CombatProfiles.parry_window_sec
 
@@ -187,6 +189,77 @@ func apply_session_config(cfg: Dictionary) -> void:
 		theme_registry = cfg["theme_registry"] as ThemeRegistry
 
 
+## Adds what a New Journey or a realm-travel return hands the valley (WS1) to the session boot options:
+## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
+func _journey_boot_opts(base: Dictionary) -> Dictionary:
+	var opts := base.duplicate(true)
+	var mode := String(session_config.get("mode", ""))
+	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
+	if travel_back:
+		# The travel snapshot replaces the whole session right after boot, so boot the cheapest world.
+		opts["jump_in_year"] = 0
+		opts["advance_join_day"] = false
+		return opts
+	if int(session_config.get("settlement_id", 0)) != 0:
+		opts["settlement_id"] = int(session_config["settlement_id"])
+	if session_config.get("background") is Dictionary and not (session_config["background"] as Dictionary).is_empty():
+		opts["background"] = (session_config["background"] as Dictionary).duplicate(true)
+	if int(session_config.get("adopt_person", 0)) > 0:
+		opts["adopt_person"] = int(session_config["adopt_person"])
+	if session_config.get("chronicle") is Object:
+		opts["chronicle"] = session_config["chronicle"]
+		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
+	if session_config.has("history_years"):
+		opts["history_years"] = maxi(0, int(session_config["history_years"]))
+	if mode == "new_game":
+		opts["opening_start"] = true
+		opts["journey_mode"] = mode
+	return opts
+
+
+## The journey as realm travel carries it (WS1): seed, preset, overrides, start settlement, background, the OPENING
+## preset for the inn, and the theme. The launcher merges this into every hop so no realm boots seed 1 by default.
+func journey_state() -> Dictionary:
+	var out := {
+		"seed": valley_seed,
+		"preset": String(session_config.get("preset", "old_empire")),
+		"theme_id": active_theme_id,
+	}
+	if session_config.get("overrides") is Dictionary:
+		out["overrides"] = (session_config["overrides"] as Dictionary).duplicate(true)
+	if session != null:
+		out["seed"] = session.world_seed
+		out["preset"] = session.preset_name
+		out["theme_id"] = session.theme_id
+		out["settlement_id"] = session.active_settlement_id
+		out["settlement_name"] = session.settlement_name(session.active_settlement_id)
+		if session.game_session != null and not session.game_session.config_overrides.is_empty():
+			out["overrides"] = session.game_session.config_overrides.duplicate(true)
+		if session.chronicle != null:
+			out["chronicle_state_hash"] = String(session.chronicle.call(&"state_hash"))
+		var bg: Variant = session.journey.get("background", {})
+		if bg is Dictionary and not (bg as Dictionary).is_empty():
+			out["background"] = (bg as Dictionary).duplicate(true)
+		if int(session.journey.get("adopt_person", 0)) > 0:
+			out["adopt_person"] = int(session.journey["adopt_person"])
+		var op_preset := session.opening_preset_id()
+		if op_preset != "":
+			out["opening_preset"] = op_preset
+	return out
+
+
+## Writes the whole live session (Chronicle included) to `path` so a realm-travel return resumes it exactly.
+func export_travel_snapshot(path: String) -> Dictionary:
+	if session == null or session.chronicle == null:
+		return {"ok": false, "error": "session not booted"}
+	var summary := session.last_voxel_state_summary.duplicate(true)
+	if road_encounters != null and is_instance_valid(road_encounters):
+		summary["road_encounters_state"] = road_encounters.export_state_dict()
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		summary["wilderness_sites_state"] = wilderness_sites.export_state_dict()
+	return session.save_valley(path, summary, {save_kind = SaveGame.SAVE_KIND_AUTO, keep_backup = false, label = "Realm travel"})
+
+
 func current_camera_label() -> String:
 	if player_ctrl != null and player_ctrl.view == &"tp":
 		return "3rd Person"
@@ -237,7 +310,7 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 func _ensure_valley_actions() -> void:
 	# Every action, the valley's included, comes from data/input/actions.json.
 	PlayerController._ensure_actions(input_binder, local_slot)
-	_dev_shortcuts = OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG)
+	_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 
 
 func _init_input_and_prefs() -> void:
@@ -362,14 +435,14 @@ func _ready() -> void:
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
 
 	session = ValleySession.new()
-	var boot_res := session.boot({
+	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
 		jump_in_year = jump_in_year,
 		theme_id = active_theme_id,
 		config_overrides = safe_world_ov,
 		player_slots = [local_slot],
-	})
+	}))
 	if not bool(boot_res.get("ok", false)):
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return

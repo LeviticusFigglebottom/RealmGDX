@@ -1,0 +1,203 @@
+extends RefCounted
+## Journey continuity (vertical slice WS1): what a New Journey hands the valley beyond seed and preset.
+##
+##   opening_preset_for_background(bg) -> String        the wizard background's OPENING preset id (people/data/backgrounds.json)
+##   resolve_opening_tie(chronicle, sid, person, bg)    the personal tie, drawn against the live Chronicle's residents
+##   opening_start(now_tick, culture_id, near_days)      the start moment: 18:00, `near_days` before the next core holiday
+##
+## Pure functions of the Chronicle state and the wizard's choices: no RNG, so two runs with the same journey agree,
+## and every client derives the same tie and start (MULTIPLAYER_READY).
+##
+## Decisions (WS1, recorded in docs/visual-audit/slice-ws1/README.md):
+##   - The tie kind follows the background family, not the free-text relation: history -> mentor (pilgrim),
+##     market -> debt_owed (sellsword), kin -> kin (hedge_witch), calling -> rival (smuggler), adopted notable ->
+##     heirloom (nobody). The partner is the wizard's named tie person when that person lives in the start
+##     settlement, else a resident whose role the OPENING preset prefers, else the lowest-id resident notable.
+##   - Start: 18:00 on the day `start.near_holiday_days` (default 2) before the start culture's next core holiday
+##     (data/cultures/<culture>.json, `core: true`, season anchors). 0 days, or no core holiday, = the next 18:00.
+
+const _Opening = preload("res://people/opening.gd")
+
+const START_HOUR := 18
+const TICKS_PER_DAY := 1440
+const DAYS_PER_YEAR := 360
+const DAYS_PER_SEASON := 90
+const DEFAULT_NEAR_HOLIDAY_DAYS := 2
+const NEAR_HOLIDAY_KNOB := "start.near_holiday_days"
+
+const FAMILY_TO_PRESET := {
+	"history_forged": "pilgrim",
+	"market_craft": "sellsword",
+	"culture_kin": "hedge_witch",
+	"local_calling": "smuggler",
+	"adopt_notable": "nobody",
+}
+
+const _HOOKS := {
+	"kin": "%s is your kin; they have not seen you since you were small.",
+	"debt_owed": "You owe %s twelve crowns, and they know your face.",
+	"debt_due": "%s owes you twelve crowns from the last time you passed through.",
+	"rival": "You and %s have crossed before, and neither of you came out of it well.",
+	"mentor": "%s taught you once; they will want to know what you made of it.",
+	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
+}
+
+
+## The OPENING preset id for a wizard background (`archetype` from M6SpawnPicker), or the id itself when it already
+## names an OPENING preset. "" when the background is empty.
+static func opening_preset_for_background(bg: Dictionary) -> String:
+	if bg.is_empty():
+		return ""
+	var fam := String(bg.get("archetype", "")).strip_edges()
+	if FAMILY_TO_PRESET.has(fam):
+		return String(FAMILY_TO_PRESET[fam])
+	var bid := String(bg.get("id", bg.get("background", ""))).strip_edges()
+	if bid != "" and not _Opening.preset(bid).is_empty():
+		return bid
+	return "nobody"
+
+
+## Residents of `settlement_id` who are not `exclude_person`, sorted by id.
+static func settlement_residents(chronicle: Object, settlement_id: int, exclude_person: int = 0) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if chronicle == null or settlement_id == 0:
+		return out
+	for n_v: Variant in chronicle.call(&"get_notables", 0):
+		if not (n_v is Dictionary):
+			continue
+		var n := n_v as Dictionary
+		if int(n.get("residence", 0)) != settlement_id:
+			continue
+		var pid := int(n.get("id", 0))
+		if pid == 0 or pid == exclude_person:
+			continue
+		out.append(n)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	return out
+
+
+## The personal tie for the player `person_id` who starts in `settlement_id` with wizard background `bg`.
+## {preset, kind, partner_id, partner_name, partner_role, source, hook, background_id, background_title, character_name}
+static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id: int, bg: Dictionary) -> Dictionary:
+	var preset_id := opening_preset_for_background(bg)
+	if preset_id == "":
+		return {}
+	var spec := _Opening.preset(preset_id)
+	var tie_spec: Dictionary = spec.get("tie", {}) if spec.get("tie") is Dictionary else {}
+	var kind := String(tie_spec.get("kind", "heirloom"))
+	var residents := settlement_residents(chronicle, settlement_id, person_id)
+	var partner: Dictionary = {}
+	var source := ""
+	var want_name := ""
+	var ties_v: Variant = bg.get("social_ties", [])
+	if ties_v is Array and not (ties_v as Array).is_empty() and (ties_v as Array)[0] is Dictionary:
+		want_name = String(((ties_v as Array)[0] as Dictionary).get("person_name", "")).strip_edges()
+	if want_name != "":
+		for r: Dictionary in residents:
+			if String(r.get("name", "")) == want_name:
+				partner = r
+				source = "wizard_tie"
+				break
+	if partner.is_empty():
+		for want_role: Variant in (tie_spec.get("partner", []) as Array):
+			for r: Dictionary in residents:
+				if String(r.get("role", "")).to_lower() == String(want_role).to_lower():
+					partner = r
+					source = "preset_role"
+					break
+			if not partner.is_empty():
+				break
+	if partner.is_empty() and not residents.is_empty():
+		partner = residents[0]
+		source = "first_resident"
+	var pname := String(partner.get("name", ""))
+	var prole := String(partner.get("role", "local")).replace("_", " ")
+	var hook := ""
+	if pname != "":
+		hook = String(_HOOKS.get(kind, "%s knows you.")) % ("%s the %s" % [pname, prole])
+	return {
+		"preset": preset_id,
+		"kind": kind,
+		"partner_id": int(partner.get("id", 0)),
+		"partner_name": pname,
+		"partner_role": prole,
+		"source": source,
+		"hook": hook,
+		"background_id": String(bg.get("id", "")),
+		"background_title": String(bg.get("title", "")),
+		"character_name": String(bg.get("character_name", "")),
+	}
+
+
+static func _anchor_day_of_year(anchor: Dictionary) -> int:
+	# Same rule as CalendarSeasonHud._anchor_to_day_of_year, so the HUD's countdown agrees with the start date.
+	if anchor.has("year_frac"):
+		var yf := clampf(float(anchor["year_frac"]), 0.0, 0.9999)
+		return clampi(int(round(yf * float(DAYS_PER_YEAR))) + 1, 1, DAYS_PER_YEAR)
+	var sidx := 0
+	match String(anchor.get("season", "spring")).strip_edges().to_lower():
+		"summer": sidx = 1
+		"autumn", "fall": sidx = 2
+		"winter": sidx = 3
+	var at_f := clampf(float(anchor.get("at", 0.5)), 0.0, 0.9999)
+	return clampi(sidx * DAYS_PER_SEASON + int(round(at_f * float(DAYS_PER_SEASON))) + 1, 1, DAYS_PER_YEAR)
+
+
+## Core, season-anchored holidays of `culture_id`: [{id, name, day_of_year (1-based)}], sorted by day.
+static func core_holidays(culture_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cid := culture_id.strip_edges().to_lower()
+	if cid == "":
+		cid = "hearthfolk"
+	var raw: Variant = DataRoot.load_json("cultures/%s.json" % cid)
+	if not (raw is Dictionary) and cid != "hearthfolk":
+		raw = DataRoot.load_json("cultures/hearthfolk.json")
+	if not (raw is Dictionary) or not ((raw as Dictionary).get("holidays") is Array):
+		return out
+	var theme_raw: Variant = DataRoot.load_json("themes/fantasy/cultures/%s.json" % cid)
+	var theme_hols: Dictionary = {}
+	if theme_raw is Dictionary and (theme_raw as Dictionary).get("holidays") is Dictionary:
+		theme_hols = (theme_raw as Dictionary)["holidays"]
+	for h_v: Variant in ((raw as Dictionary)["holidays"] as Array):
+		if not (h_v is Dictionary):
+			continue
+		var h := h_v as Dictionary
+		var anchor: Dictionary = h.get("anchor", {}) if h.get("anchor") is Dictionary else {}
+		if not bool(h.get("core", false)) or String(anchor.get("type", "")) != "season":
+			continue
+		var hid := String(h.get("id", ""))
+		var t_entry: Dictionary = theme_hols.get(hid, {}) if theme_hols.get(hid) is Dictionary else {}
+		out.append({"id": hid, "name": String(t_entry.get("name", hid.capitalize())), "day_of_year": _anchor_day_of_year(anchor)})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["day_of_year"]) < int(b["day_of_year"]) or (int(a["day_of_year"]) == int(b["day_of_year"]) and String(a["id"]) < String(b["id"])))
+	return out
+
+
+## The OPENING start moment at or after `now_tick`: 18:00 on the day `near_days` before the next core holiday of
+## `culture_id`. {tick, day, hour, holiday_id, holiday_name, days_before}
+static func opening_start(now_tick: int, culture_id: String, near_days: int = DEFAULT_NEAR_HOLIDAY_DAYS) -> Dictionary:
+	var dusk_min := START_HOUR * 60
+	var today := floori(float(now_tick) / float(TICKS_PER_DAY))
+	var best_day := -1
+	var best_hol: Dictionary = {}
+	var nd := clampi(near_days, 0, 10)
+	if nd > 0:
+		var year_start := today - posmod(today, DAYS_PER_YEAR)
+		for h: Dictionary in core_holidays(culture_id):
+			var cand := year_start + int(h["day_of_year"]) - 1 - nd
+			while cand * TICKS_PER_DAY + dusk_min < now_tick:
+				cand += DAYS_PER_YEAR
+			if best_day < 0 or cand < best_day:
+				best_day = cand
+				best_hol = h
+	if best_day < 0:
+		best_day = today if today * TICKS_PER_DAY + dusk_min >= now_tick else today + 1
+		nd = 0
+	return {
+		"tick": best_day * TICKS_PER_DAY + dusk_min,
+		"day": best_day,
+		"hour": START_HOUR,
+		"holiday_id": String(best_hol.get("id", "")),
+		"holiday_name": String(best_hol.get("name", "")),
+		"days_before": nd if not best_hol.is_empty() else 0,
+	}
