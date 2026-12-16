@@ -309,7 +309,16 @@ func _ensure_hosts() -> void:
 		add_child(_menu_canvas)
 
 
-## Idempotently initializes per-slot ClientPrefsStore (40 prefs) and InputBinder (122 actions -> InputMap).
+## How many actions the input registry (data/input/actions.json) declares; -1 when it cannot be read.
+static func registry_action_count() -> int:
+	var parsed: Variant = DataRoot.load_json(InputBinder.ACTIONS_REL_PATH)
+	if not (parsed is Dictionary) or not ((parsed as Dictionary).get("actions") is Array):
+		return -1
+	return ((parsed as Dictionary)["actions"] as Array).size()
+
+
+## Idempotently initializes per-slot ClientPrefsStore (40 prefs) and InputBinder (every action of the input
+## registry, data/input/actions.json -> InputMap).
 func ensure_core_initialized() -> Dictionary:
 	if not InputBinder.is_valid_slot(slot):
 		slot = 0
@@ -330,7 +339,8 @@ func ensure_core_initialized() -> Dictionary:
 			if theme_registry != null and theme_registry.has_pack(active_theme_id):
 				theme_registry.switch_theme(active_theme_id)
 	return {
-		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 40 and input_binder.action_count() == 122,
+		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 40 and input_binder.action_count() > 0
+			and input_binder.action_count() == registry_action_count(),
 		"slot": slot,
 		"action_count": input_binder.action_count() if input_binder != null else 0,
 		"pref_count": prefs_store.pref_count() if prefs_store != null else 0,

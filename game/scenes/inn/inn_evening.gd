@@ -251,6 +251,7 @@ func _ready() -> void:
 	bubble.settle_legacy = control_oldsettle
 	_sync_interior_clock()
 	bubble.people_hold = is_interior()
+	mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
 	_build_audio_bridge()
 	_start_collision()
 	_edge_walls()

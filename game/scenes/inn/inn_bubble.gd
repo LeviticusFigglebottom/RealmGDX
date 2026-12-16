@@ -79,6 +79,7 @@ var run_clock := true                   # the game clock advances with real time
 ## WS2: true while a door entry waits for the room's collision to finish streaming: the people, their barks and the
 ## arrival director wait too, so the first ten minutes start when the room is there (and replay frame for frame).
 var people_hold := false
+var people_released_frame := -1         # host.frame on which people_hold let go (TM09: the same on every replay)
 var spawn_at := Vector3.ZERO            # the inn door (world)
 var door_at := Vector3.ZERO             # where arrivals come in
 var strongbox_at := Vector3.ZERO
@@ -745,6 +746,7 @@ func _people_tick(delta: float) -> void:
 		if st != null and not st.complete():
 			return
 		people_hold = false
+		people_released_frame = host.frame
 	if resting:
 		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
 		_clock_acc += delta * rest_compression
