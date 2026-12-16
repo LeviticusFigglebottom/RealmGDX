@@ -4,18 +4,18 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 05:10 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 05:50 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
 | 0 toolchain | `claude/cloud-toolchain` | ceec191 | **merged** into integration `3ebbef4` (INBOX 03:10) | core 23/23, data_tools 55/55, chronicle goldens 6/6 + long 18/18 | none |
 | 1 ws4-clock | `claude/cloud-ws4-clock` | cb00bf5 | **merged** into integration `799aa17` (INBOX 04:45) | test_living_clock 21/21 + test_living_clock_valley 11/11 (re-verified by the cloud lead); core 24/25 in one batch (release_readiness OOM-killed, 24/24 alone); data_tools 55/55; overhaul_checks exit 0 | route_perf rollover row (0 frames > 33 ms); F11 Chronicle Book 1080p and 2560x1080; F8 Worldline (fresh and after a deed); first frame of New Journey at 18:00 |
-| 2 ws6-magic | `claude/cloud-ws6-magic` |  | running | pending | tbd |
+| 2 ws6-magic | `claude/cloud-ws6-magic` | 6646aad | **ready to merge** (contains integration 799aa17) | test_valley_spell_matter 24/24, test_valley_spell_deed 10/10 (re-verified by the cloud lead), test_valley_fire_crew 5/5; core 29/30 in one pass (release_readiness OOM, passes alone); data_tools 54/55 (FORK_DRIFT stale only, by rule); overhaul_checks exit 0; lints clean | F1 tracers + toast; F2 fire spread +3/+12/+30 s; F3 bucket response; F4 soak-then-shock arc; F5 cast frame time |
 | 3 ws7-economy | `claude/cloud-ws7-economy` |  | running | pending | tbd |
 | 4 ws8-dungeon | `claude/cloud-ws8-dungeon` | 79d8007 | **merged** into integration `fece980` (INBOX 04:15) | core 24/24 (incl. new test_ws8_dungeon_occupants 11/11, re-verified by the cloud lead), full-profile test_ws8_valley_dungeon_combat 6/6, test_ws8_vault_hud 3/3, data_tools 55/55, overhaul_checks exit 0, lints clean | barrow combat (shot-11 style); each species; barrow and vault draw calls; vault HUD |
-| 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **ready to merge** (includes ws4-clock) | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
+| 5 ws5-deeds | `claude/cloud-ws5-deeds` | 30cbb49 | **merged** into integration `92344e6` | test_m4_proof 21/21 + live_clock 6/6 (re-verified by the cloud lead), valley_crime_chain 28/28, quest_board 24/24, deeds_live 16/16, crime_chain 50/50, next_day 9/9, opening 55/55, data_tools 55/55, lints 0; full core list 30/30 logged before the ws4 merge (not re-run after it; release_readiness OOM-prone here) | granary before/after/next day, granary card, journal + accepted notice, moot proclamation, Marta's second-hand line (after WS3) |
 | 6 ws11-docs | `claude/cloud-ws11-docs` | dc04252 | **merged** into integration `2182571` (INBOX 03:35) | core 24/24 (test_release_readiness OOM-killed in the full run, 24/24 when rerun alone), data_tools 55/55, overhaul_checks exit 0, test_release_flow_probe 12/12, release_pkg pytest 20 | none; the PC runs the EXE flow probe |
-| PC slice-ws1 | `claude/slice-ws1` | 3b66532 | running: verifying and finishing headless | pending | tbd |
+| PC slice-ws1 | `claude/slice-ws1` | c5c76db | **ready to merge** (contains integration 799aa17) | test_journey_continuity 18/18, test_release_dev_gate 10/10, core 29/29, data_tools 54/55 (FORK_DRIFT only), overhaul_checks exit 0 | shot 01 (no Realm Tools; no console in a template_release export); first frame after New Journey at 18:00 |
 | PC overhaul-world | `claude/overhaul-world` | 42b8637 | running: WIP review + headless parts | pending | tbd |
 | PC overhaul-ai | `claude/overhaul-ai` | edc2a5a | running: WIP review + headless parts | pending | tbd |
 | PC overhaul-polish | `claude/overhaul-polish` | 99dbcca | running: WIP review + headless parts | pending | tbd |
@@ -199,3 +199,54 @@ INBOX 04:45 acted on:
   which also touches `world/grammar`.
 - **Gamepad bindings:** the Chronicle Book and Worldline pad bindings are queued for the docs-sync pass.
 Every running lane was asked to merge integration `799aa17` before its final gate run.
+
+### 2026-12-16 05:50 UTC: `claude/cloud-ws6-magic` ready to merge (`6646aad`)
+- **What it adds:** the valley staff casts the inn's Flame, Tide and Storm on MatterSim at a Belorgard cottage.
+  - `ValleySpellCaster`: per-slot spell choice, with the cause recorded as {player_slot, actor, act, blame_slot}.
+  - `ValleyMatterSite`: the cottage with a door and a water butt.
+  - `ValleyFireCrew`: residents run the inn's `FireResponse`.
+  - Caps: each site steps only within 24 m of a player and stops with no player within 60 m; at most 2 live sites.
+- **Gates:**
+  - **Soak then shock:** a dry strike gives 0 shock; a wet strike (Tide first) gives 18.2 hp, with Tide as the
+    instrument. There is no combo special case.
+  - **Burned door:** it opens 12.3 s after the cast, credited to the caster, as a Vandalism deed.
+  - **Spell fire on a building:** it emits `DEED_BURN_BUILDING` with the slot's person as the agent, once per player
+    per building.
+  - **Fire crew vs control:** 2 fighters and 22 buckets; 382 burned cells against 442 in the control. Measured on a
+    woodpile: buckets make no measurable difference on a burning house (decision 8's firebreaks and wetting don't
+    exist yet).
+- **Performance flag for the PC:** once the house is fully alight (cast +13 s), the matter step is a median 29-34 ms
+  a frame (p95 41-49) headless. The windowed check is F5. `budgets.json`'s degrade ladder is not implemented. Building
+  a site takes 8-13 s of worker CPU.
+- **Shared-file edits:**
+  - `living_valley.gd`: `_unhandled_input` cast and spell_slot branches, `_valley_spells()`, `action_select_spell()`,
+    and `action_cast_spell_bolt`.
+  - `ai/valley_residents.gd`: an `external_hold` var and a 2-line early return in `_tick_agent`. **This may conflict
+    with overhaul-ai**, which reworks the residents' tick.
+  - `combat/ranged_arrow_projectile.gd`: 2 tracer colours.
+- **Act on:**
+  - Bind ws5 with `_spells.deed_sink = _deeds_presenter().on_matter_deed`.
+  - The cottage is drawn twice: the merged town chunk also draws it, so hide it or re-batch while its site is live.
+  - `cast_touch` (H) clashes with `debug_toggle_hints`, so it is unbound in the valley.
+  - There is no spell HUD.
+  - `MatterWatch` never moves a fire's position after first detection: a bug for the matter owner.
+  - Pre-existing: `test_overhaul_p6b_live_combat` P6B-08 fails on the base too.
+
+### 2026-12-16 05:50 UTC: `claude/slice-ws1` ready to merge (`c5c76db`)
+- **Code review:** the PC's 3 commits were sound. On Linux their results match the PC's: same tick, same Chronicle
+  hash. Integration `799aa17` is merged in, so FORK_DRIFT is identical to integration's.
+- **Start hour, reconciled with WS4:** the session runs to minute 0 of the OPENING day, and WS4's
+  `LivingClock.begin_journey` moves it to `start_hour` 18. `journey.start.hour_set_by = living_clock`. The tick and
+  hash are unchanged.
+- **Gates:**
+  - Two wizard runs give different settlements and Opening ties: mentor tie (Yvain) against debt_owed tie (Emeric).
+  - 18:00, 2 days before Harvest Home.
+  - Valley -> F7 inn -> F7 valley keeps seed 11 and hash 0x583e774ccc6b58.
+  - `test_journey_continuity` 18/18, `test_release_dev_gate` 10/10.
+  - Core list 29/29.
+- **Frames owed:**
+  - Shot 01, plus a `template_release` export where pressing the backtick key opens no console.
+  - The first frame after New Journey (old_empire, seed 11, history background) at 18:00.
+- **Left for WS2 / WS7:** `Opening.apply` in the valley (WS2, starting now); the background's coin, kit and skills
+  (WS7: the wizard counts crowns, the ledger copper pennies).
+- The lane README is at `docs/visual-audit/slice-ws1/README.md`.
