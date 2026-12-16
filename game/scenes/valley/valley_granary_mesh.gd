@@ -1,0 +1,88 @@
+class_name ValleyGranaryMesh
+extends RefCounted
+## The tithe granary as the live valley draws it (WS5b; docs/slice/ws5b/README.md). The town chunk carries the
+## granary as one prefab among many (VoxelOverworld, site "granary", seed 13). When the session's structure state says
+## the granary burned (or was patched up after the relief grain), the STYLE_RULES §8 damage pass (FireDamagePass) is
+## applied to that prefab's own volume, the recipe of ValleyDeeds.granary_voxels(), and the town chunk is re-merged
+## around it (CraftCellPatch: worker threads, a short swap on the main thread).
+##   ValleyWorld.apply_deed_voxel_update -> update(world)        (a deed: patched over the next frames)
+##   ValleyWorld.build_valley            -> update(world, true)  (a load: the burnt granary is there at once)
+##   ValleyWorld._process                -> poll()
+
+const SITE_ID := "granary"
+
+var applied := &"intact"            # the damage state the town chunk draws now
+var wanted := &"intact"
+var patch: CraftCellPatch = null
+var last: Dictionary = {}           # the last applied patch's {state, timings, result}
+
+
+## The damage state the session's structure state asks for (ValleyDeeds.granary_voxels uses the same rule).
+static func state_of(world: Node) -> StringName:
+	var sess: Variant = world.get(&"session")
+	if sess == null:
+		return &"intact"
+	var st: Dictionary = (sess as Object).call(&"get_structure_state", int(world.get(&"settlement_id")))
+	return FireDamagePass.state_for(bool(st.get("granary_burned", false)), int(st.get("granary_condition", 100)))
+
+
+## Starts (or, with `now`, runs to the end) the patch that makes the town chunk draw the wanted state. Returns 1 when
+## a chunk is being rebuilt, 0 when it already draws that state or there is no town chunk (headless without craft).
+func update(world: Node, now: bool = false) -> int:
+	var ow: Node = world.get(&"overworld")
+	if ow == null or CraftCellPatch.site_index(ow, SITE_ID) < 0:
+		return 0
+	wanted = state_of(world)
+	if patch != null and not patch.is_done():
+		if now:
+			poll(true)
+		else:
+			return 1                     # poll() starts the next one when this lands
+	if wanted == applied:
+		return 0
+	var target := wanted
+	if target == &"intact":
+		patch = CraftCellPatch.restore_site(ow, SITE_ID)
+	else:
+		var st: Dictionary = ((ow.get(&"dress") as Dictionary)["sites"] as Array)[CraftCellPatch.site_index(ow, SITE_ID)]
+		var sd := int(st["seed"])
+		patch = CraftCellPatch.replace_site(ow, SITE_ID, func(vol: VoxelVolume, _meta: Dictionary) -> void:
+			burn(vol, target, sd))
+	patch.set_meta(&"state", target)
+	if now:
+		poll(true)
+	return 1
+
+
+## The damage pass on a grown granary volume: ValleyDeeds.granary_voxels() does exactly this.
+static func burn(vol: VoxelVolume, state: StringName, sd: int) -> Dictionary:
+	var pal: VoxelPalette = vol.get_meta(&"m4_palette") if vol.has_meta(&"m4_palette") else null
+	if pal == null:
+		return {}
+	var prof: Dictionary = M4BiomeData.profile(&"temperate_meadow", &"hearthfolk")
+	return FireDamagePass.apply(vol, pal, FireDamagePass.groups_for(prof.get("materials", {}), pal), state, sd)
+
+
+## Each frame (ValleyWorld._process); `block` runs the patch to its end (loads, tests).
+func poll(block: bool = false) -> void:
+	if patch == null:
+		return
+	if block:
+		patch.finish()
+	elif not patch.poll():
+		return
+	applied = patch.get_meta(&"state", applied) if patch.error == "" else applied
+	last = {"state": String(applied), "timings": patch.timings.duplicate(), "result": patch.result.duplicate(), "error": patch.error}
+	patch = null
+	if wanted != applied:
+		var w: Variant = _world_ref.get_ref() if _world_ref != null else null
+		if w != null:
+			update(w as Node, block)
+
+
+var _world_ref: WeakRef = null
+
+
+func bind(world: Node) -> ValleyGranaryMesh:
+	_world_ref = weakref(world)
+	return self
