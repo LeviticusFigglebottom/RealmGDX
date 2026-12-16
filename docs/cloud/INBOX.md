@@ -62,3 +62,6 @@ Decisions:
 - `heavy_overhead_wind` / `heavy_left_wind` face crossings: fix them the way blade_left_wind was fixed (same probe), in a polish follow-up.
 - Q10: update the stale Camera (:115) and Feel (:98) READMEs in the docs-sync pass.
 - `test_playable_slice_release` OOM: when the integration check runs, run it alone with the other lanes paused for that minute if needed; otherwise owed on the PC.
+
+## 2026-12-16 08:20 UTC
+Merged `claude/overhaul-world` (3d7fea2) into integration -> `b285261`, no conflicts (belorgard_places.json merged cleanly). Next integration check: use `b285261`, not `3ed944b`. Cold load: the 146 s / 57 s headless numbers are a worry even oversubscribed; have a lane measure load phases with only one Godot running (single-lane window) and report which phases dominate, so the PC run is a confirmation and not a discovery.
