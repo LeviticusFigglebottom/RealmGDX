@@ -2238,8 +2238,6 @@ func action_context_interact() -> void:
 				return
 		if ValleyEconomyBinding.of(self).try_interact(pos):  # WS7/Q5: caravan carts and re-hosted props
 			return
-		if ValleyWaystoneStones.try_interact(self, pos):  # polish-r4/Q5: the waystones on their standing stones
-			return
 
 		if show_legacy_kiosk_props:
 			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}

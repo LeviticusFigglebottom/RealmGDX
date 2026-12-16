@@ -9,7 +9,8 @@ extends SceneTree
 ##           water and trees; 6 m or more from every WS7 re-hosted mechanic and the props lane's props, and from the
 ##           other stones;
 ##   HUB     the pillar hub's record for each waystone is on its stone (world_pos = the stone, grounded, on_stone);
-##   OPEN    standing before each stone and pressing interact (action_context_interact) speaks that waystone:
+##   OPEN    standing before each stone and pressing interact (action_context_interact, through
+##           ValleyEconomyBinding.REHOSTS kind "waystone") speaks that waystone:
 ##           receipt, NoticeFeed line, the interaction card; the card's choice opens the codex at its chapter;
 ##   DEAD    the old kiosk spots answer nothing;
 ##   DRAW    built with visuals: 5 MeshInstance3D, 5 surfaces, no shadow casters (5 draw calls in all);
@@ -134,7 +135,8 @@ func _gate_ground(sc: LivingValley, st: ValleyWaystoneStones) -> void:
 	_ok("GROUND", "all 5 stones are placed", st.placed.size() == 5, "placed=%s" % str(st.placed.keys()))
 	var keep: Array[Vector3] = []
 	for r: Dictionary in ValleyEconomyBinding.of(sc).rehost_points():
-		keep.append(r["pos"])
+		if String(r["kind"]) != "waystone":
+			keep.append(r["pos"])
 	var gp := ValleyGroundedProps.of(sc)
 	for k: String in gp.placed:
 		keep.append((gp.placed[k] as Dictionary)["use"])
@@ -229,11 +231,13 @@ func _gate_open(sc: LivingValley, st: ValleyWaystoneStones) -> void:
 			btn.pressed.emit()
 			await _frames(2)
 		var ch := orch.codex_screen.active_chapter if (orch.codex_screen != null and is_instance_valid(orch.codex_screen)) else ""
-		var good := bool(rc.get("ok", false)) and String(rc.get("waystone_id", "")) == mech and ja > jb and card and orch.is_codex_open() and ch == String(CHAPTERS[mech])
+		var rh := ValleyEconomyBinding.of(sc).nearest_rehost(stand)
+		var bound := String(rh.get("kind", "")) == "waystone" and String(rh.get("id", "")) == mech
+		var good := bound and bool(rc.get("ok", false)) and String(rc.get("waystone_id", "")) == mech and ja > jb and card and orch.is_codex_open() and ch == String(CHAPTERS[mech])
 		if good:
 			opened += 1
 		_ok("OPEN", "%s speaks from %s (stood %.1f m from the stone, pressed interact): notice, card, codex at its chapter" % [mech, String(spec["prop"]), Vector2(stand.x - pos.x, stand.z - pos.z).length()],
-			good, "ok=%s id=%s journal+toasts %d->%d card=%s chapter=%s" % [str(rc.get("ok", false)), String(rc.get("waystone_id", "")), jb, ja, str(card), ch])
+			good, "rehost=%s ok=%s id=%s journal+toasts %d->%d card=%s chapter=%s" % [String(rh.get("id", "")), str(rc.get("ok", false)), String(rc.get("waystone_id", "")), jb, ja, str(card), ch])
 		sc.action_close_codex()
 		sc.pillar_hub.close_card()
 		await _frames(1)

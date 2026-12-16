@@ -11,13 +11,15 @@ extends ValleyGroundedProps
 ## Only in the default game: with `show_legacy_kiosk_props` the old kiosks stand where they did and keep their own
 ## interact. Here each waystone stands by a road out of the village, beside the place its lore belongs to, and the
 ## pillar hub's record for it is moved onto its stone (`world_pos` is the stone's ground origin), so everything
-## that asks the hub where a waystone is (the grand audit, find_nearest_waystone) finds the stone.
+## that asks the hub where a waystone is (the grand audit, find_nearest_waystone) finds the stone. The interact key
+## reaches it through ValleyEconomyBinding.REHOSTS (kind "waystone"), like the props lane's props.
 ## Per player slot: the interact passes the valley's local slot to the hub; no singletons.
 
 const STONES_NODE := "ValleyWaystoneStones"
-## A waystone answers the interact key within this distance of the stone (the stone is about 1 m across).
-const INTERACT_RADIUS_M := 2.4
-## Keep this far from a WS7 re-hosted mechanic's anchor, so the two interacts never overlap (2.6 m + 2.4 m + room).
+## A waystone answers the interact key within this distance of the stone (the stone is about 1 m across): the
+## WS7 re-host reach, since the key goes through ValleyEconomyBinding.REHOSTS.
+const INTERACT_RADIUS_M := ValleyEconomyBinding.REHOST_RADIUS_M
+## Keep this far from a WS7 re-hosted mechanic's anchor, so the two interacts never overlap (2 x 2.6 m + room).
 const REHOST_KEEP_M := 6.0
 ## Keep clear of the valley's fixed interact spots (living_valley.action_context_interact: portal 6 m, tavern and
 ## smithy 8 m), so a stone never takes the key from them.
@@ -70,17 +72,17 @@ static func mount(p_host: Node, p_hub: ValleyPillarHub, p_world: ValleyWorld) ->
 	n._raise.call_deferred(p_world)
 
 
-## The interact key's hook (living_valley.action_context_interact): the nearest stone within reach speaks through
-## the pillar hub. True when it handled the key.
-static func try_interact(p_host: Node, pos: Vector3) -> bool:
+## Where a waystone's stone stands (its ground origin), or null when it has none: ValleyEconomyBinding.REHOSTS
+## opens the waystone from there (kind "waystone", anchor "waystone:<hub id>").
+static func stone_of(p_host: Node, ws_id: String) -> Variant:
 	var n := find(p_host)
-	if n == null or n.placed.is_empty() or not p_host.has_method(&"action_interact_waystone"):
-		return false
-	var near := n.nearest(pos)
-	if near.is_empty():
-		return false
-	var res: Variant = p_host.call(&"action_interact_waystone", String(near["mech"]), false)
-	return res is Dictionary and bool((res as Dictionary).get("ok", false))
+	if n == null:
+		return null
+	for k: String in n.placed:
+		var rec: Dictionary = n.placed[k]
+		if String(rec["mech"]) == ws_id:
+			return rec["pos"]
+	return null
 
 
 ## The placed stone nearest `pos` within `radius_m` (on the ground plane), with `distance_m`; {} when none.
@@ -144,6 +146,8 @@ func _gather_stone_keepouts() -> void:
 	var econ := host.get_node_or_null(ValleyEconomyBinding.NODE_NAME) as ValleyEconomyBinding if host != null else null
 	if econ != null:
 		for r: Dictionary in econ.rehost_points():
+			if String(r["kind"]) == "waystone":
+				continue
 			var at: Vector3 = r["pos"]
 			_keep.append(Vector3(at.x, at.z, REHOST_KEEP_M))
 		for c2: Vector3 in world.campfires:
