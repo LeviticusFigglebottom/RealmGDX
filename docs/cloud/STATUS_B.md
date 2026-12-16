@@ -1,15 +1,15 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 07:37 UTC. Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
+Updated 2026-12-16 08:08 UTC. Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
-| b-integ | `claude/cloud-b-integ-fix` | - | running: integration check; newest head `f82d09c` next (visual granary gate alone) | pending | none |
+| b-integ | `claude/cloud-b-integ-fix` | 57e3382 | running: integration check; newest head `f82d09c` next (visual granary gate alone) | pending | none |
 | b-load | `claude/cloud-b-load` | - | running: load-phase instrumentation | pending | tbd |
-| b-ws6b | `claude/cloud-ws6b` | 5492699 | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
-| b-review | `claude/cloud-b-review` | 7bc01f8 | running: review of merges since `528b684` | pending | none |
-| b-pad | `claude/cloud-b-pad` | 6533eee | running: pad/keyboard reachability of new pages | pending | tbd |
+| b-ws6b | `claude/cloud-ws6b` | e84eefe | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
+| b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684` | pending | none |
+| b-pad | `claude/cloud-b-pad` | ae46099 | running: pad/keyboard reachability of new pages | pending | tbd |
 
 ## Log
 
