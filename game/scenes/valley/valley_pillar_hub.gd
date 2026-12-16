@@ -150,6 +150,7 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 			"roof_hex": String(spec["roof_hex"]),
 			"motto": String(spec["motto"]),
 			"grounded": wpos.is_finite() and gy >= ValleyWorld.GROUND_Y - 2,
+			"kiosk_pos": wpos,   # where the legacy kiosk stands; `world_pos` moves onto the waystone's stone
 		}
 		_waystones.append(rec)
 		_by_id[String(rec["id"])] = rec
@@ -159,7 +160,21 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 			add_child(ws_root)
 			_visual_nodes.append(ws_root)
 
+	# polish-r4 (Q5): in the default game the waystones stand on grounded standing stones, not kiosks.
+	ValleyWaystoneStones.mount(get_parent(), self, world)
 	return list_waystones()
+
+
+## Moves a waystone's record onto its standing stone (ValleyWaystoneStones): `pos` its ground origin, `use` the
+## ground before its face. Grounded by construction (the stone is set on the lowest ground under it).
+func set_waystone_ground(ws_id: String, pos: Vector3, use: Vector3) -> void:
+	var rec: Dictionary = _by_id.get(ws_id, {})
+	if rec.is_empty() or not pos.is_finite():
+		return
+	rec["world_pos"] = pos
+	rec["use_pos"] = use
+	rec["grounded"] = true
+	rec["on_stone"] = true
 
 
 func _build_waystone_mesh(rec: Dictionary) -> Node3D:

@@ -99,7 +99,10 @@ $godotSuites = @(
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
     # them, nothing floats; the raided cart is a wreck by the verge, an escorted cart flies a pennant.
-    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" }
+    @{ Name = "test_grounded_props"; Script = "res://scenes/valley/tests/test_grounded_props.gd" },
+    # polish-r4: the five waystones on grounded standing stones in the default game (one draw call each), each
+    # answering interact from its stone (notice, card, codex); the old kiosk spots answer nothing.
+    @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" }
 )
 
 if ($Profile -eq "full") {
