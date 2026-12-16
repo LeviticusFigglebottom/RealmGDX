@@ -111,6 +111,12 @@ var _ch_fade_rates: Array[float] = [0.5, 0.5]
 var _active_idx: int = 0
 var _resume_positions: Dictionary = {}      # StringName -> float sec
 var _stem_cache: Dictionary = {}            # String key -> Dictionary{stream, source, path, mode}
+# Background synthesis of the procedural stems (prewarm_stems): one ~100 ms synth per state would otherwise run
+# on the main thread the first time the context moves to that state (a 120 ms hitch on the east highroad).
+var _prewarm_task: int = -1
+var _prewarm_states: Array[StringName] = []
+var _prewarm_out: Array = []
+var _prewarm_seed: int = 0
 
 # State machine & hysteresis runtime
 var _current_state: StringName = &""
@@ -138,7 +144,55 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _prewarm_task >= 0 and WorkerThreadPool.is_group_task_completed(_prewarm_task):
+		_harvest_prewarm()
 	tick_music(delta)
+
+
+## Synthesizes every procedural stem the director may need on worker threads, so a state change never builds one
+## on the main thread. Studio cues are resolved here too (they load from disk once). Results land in the cache when
+## the task finishes (polled in _process); a state needed earlier waits for the task instead of synthesizing twice.
+func prewarm_stems() -> void:
+	if _prewarm_task >= 0:
+		return
+	var todo: Array[StringName] = []
+	for st: StringName in ALL_STATES:
+		if not prefer_procedural and STUDIO_STATE_CUES.has(st):
+			var r := resolve_state_stream(st)
+			if String(r.get("source", "")) == "disk":
+				continue
+		if not _stem_cache.has("proc:%s:%d" % [String(st), stem_seed]):
+			todo.append(st)
+	if todo.is_empty():
+		return
+	_prewarm_states = todo
+	_prewarm_seed = stem_seed
+	_prewarm_out = []
+	_prewarm_out.resize(todo.size())
+	var out := _prewarm_out
+	var seed_v := _prewarm_seed
+	_prewarm_task = WorkerThreadPool.add_group_task(func(i: int) -> void:
+		out[i] = synthesize_stem(todo[i], seed_v), todo.size(), -1, true, "music stems")
+
+
+func _harvest_prewarm() -> void:
+	if _prewarm_task < 0:
+		return
+	WorkerThreadPool.wait_for_group_task_completion(_prewarm_task)
+	_prewarm_task = -1
+	for i in _prewarm_states.size():
+		var wav: Variant = _prewarm_out[i]
+		if wav is AudioStreamWAV:
+			var key := "proc:%s:%d" % [String(_prewarm_states[i]), _prewarm_seed]
+			if not _stem_cache.has(key):
+				_stem_cache[key] = {
+					"stream": wav,
+					"source": "procedural",
+					"path": "",
+					"mode": String(STATE_MODES.get(_prewarm_states[i], "D_Dorian")),
+				}
+	_prewarm_states = []
+	_prewarm_out = []
 
 
 ## Idempotent initialization (works both inside and outside the SceneTree).
@@ -168,6 +222,11 @@ func setup(
 
 ## Clean zero-leak teardown (stops playback, releases stream references, frees child players if requested).
 func teardown(free_children: bool = true) -> void:
+	if _prewarm_task >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_prewarm_task)
+		_prewarm_task = -1
+		_prewarm_states = []
+		_prewarm_out = []
 	for i in _players.size():
 		var p := _players[i]
 		if is_instance_valid(p):
@@ -367,6 +426,8 @@ func resolve_state_stream(state_id: StringName, seed_override: int = -1) -> Dict
 
 	# 2. Deterministic medieval Dorian/Aeolian procedural AudioStreamWAV stem
 	var proc_key := "proc:%s:%d" % [String(state_id), use_seed]
+	if _prewarm_task >= 0 and not _stem_cache.has(proc_key) and _prewarm_states.has(state_id) and use_seed == _prewarm_seed:
+		_harvest_prewarm()
 	if _stem_cache.has(proc_key):
 		var cp: Dictionary = _stem_cache[proc_key]
 		return {

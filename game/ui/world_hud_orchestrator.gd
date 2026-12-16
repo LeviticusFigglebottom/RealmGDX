@@ -866,6 +866,10 @@ func _setup_music_preserving_mute(sb: SoundBank, prefs: ClientPrefsStore, p_slot
 		return
 	var was_muted := AudioServer.is_bus_mute(0)
 	music_director.setup(sb, prefs, p_slot, p_seed)
+	# Build every music stem on worker threads now, while the scene loads, not when the player first crosses into
+	# a district whose mood needs a new one. Headless runs (CI) keep the old lazy path so cache tests stay exact.
+	if DisplayServer.get_name() != "headless" and music_director.has_method(&"prewarm_stems"):
+		music_director.prewarm_stems()
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 

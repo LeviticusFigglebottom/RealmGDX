@@ -14,11 +14,23 @@ var _do_route := true
 var _do_scenes := true
 var _do_breakdown := false
 var _hide: Array[String] = []
+var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
 var _launcher: Node
 var _route: Array = []
 var _perf: Array = []
 var _res := Vector2i(1920, 1080)
+var _last_nodes := 0
+# Per-frame phase stamps (usec): physics_frame, process_frame, frame_pre_draw, frame_post_draw.
+var _st := {&"phys": 0, &"proc": 0, &"pend": 0, &"pre": 0, &"post": 0}
+var _prev_proc_us := 0
+var _st_prev := {&"phys": 0, &"proc": 0, &"pre": 0, &"post": 0}
+
+
+func _stamp(k: StringName) -> void:
+	if k == &"phys" and _st[&"phys"] <= _st[&"post"]:
+		_st_prev = _st.duplicate()
+	_st[k] = Time.get_ticks_usec()
 
 
 func _initialize() -> void:
@@ -34,6 +46,9 @@ func _initialize() -> void:
 		elif a.begins_with("hide="):   # hide nodes by name for the valley paths (what the frame costs without them)
 			for nm in a.substr(5).split(",", false):
 				_hide.append(nm)
+		elif a.begins_with("pause="):  # stop processing nodes by name for the valley paths (find what hitches)
+			for nm in a.substr(6).split(",", false):
+				_pause.append(nm)
 		elif a == "scenes=0":       # skip the hamlet, inn and dungeon rows (the World track's valley-only runs)
 			_do_scenes = false
 	call_deferred("_run")
@@ -232,6 +247,22 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	var slow_ms := 0.0
 	var slow_u := 0.0
 	var over_33: Array[String] = []
+	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
+	if not physics_frame.is_connected(_stamp):
+		physics_frame.connect(_stamp.bind(&"phys"))
+		process_frame.connect(_stamp.bind(&"proc"))
+		RenderingServer.frame_pre_draw.connect(_stamp.bind(&"pre"))
+		RenderingServer.frame_post_draw.connect(_stamp.bind(&"post"))
+		# A node that processes last stamps the end of the frame's _process pass.
+		var gd := GDScript.new()
+		gd.source_code = "extends Node\nvar cb: Callable\nfunc _process(_d: float) -> void:\n\tcb.call()\n"
+		gd.reload()
+		var tail := Node.new()
+		tail.set_script(gd)
+		tail.name = "RoutePerfTail"
+		tail.process_priority = 1 << 30
+		tail.set(&"cb", _stamp.bind(&"pend"))
+		get_root().add_child(tail)
 	var t0 := Time.get_ticks_usec()
 	var last := t0
 	await process_frame
@@ -258,7 +289,27 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 			var hero: Node3D = null
 			if _lv_for_breakdown != null:
 				hero = _lv_for_breakdown.get("player_actor") as Node3D
-			over_33.append("%.1f ms at u=%.3f%s" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else ""])
+			# Why: script time, physics time, nodes added this frame, pipelines compiled this frame.
+			var vp_rid := get_root().get_viewport_rid()
+			var why := "nav %.1f ms, render cpu %.1f gpu %.1f ms, proc %.1f ms phys %.1f ms nodes %+d pipelines %d/%d/%d vram %.0f MB" % [
+				Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0,
+				RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu(),
+				RenderingServer.viewport_get_measured_render_time_gpu(vp_rid),
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _last_nodes,
+				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS)),
+				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH)),
+				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)),
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+			]
+			# Since the previous process_frame (ms): when drawing started and ended, when physics and process ran.
+			why += "; since last proc: proc_end %.1f pre %.1f post %.1f phys %.1f proc %.1f" % [
+				(_st[&"pend"] - _prev_proc_us) / 1000.0, (_st[&"pre"] - _prev_proc_us) / 1000.0, (_st[&"post"] - _prev_proc_us) / 1000.0,
+				(_st[&"phys"] - _prev_proc_us) / 1000.0, (_st[&"proc"] - _prev_proc_us) / 1000.0]
+			over_33.append("%.1f ms at u=%.3f%s [%s]" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else "", why])
+		_last_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		_prev_proc_us = _st[&"proc"]
 		prims = maxi(prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if frames.size() > 10:
 		frames = frames.slice(5)   # drop the first frames after the teleport
@@ -307,6 +358,15 @@ func _valley_perf(lv: Node) -> void:
 		for hn: Node in root.find_children(nm, "Node3D", true, false):
 			(hn as Node3D).visible = false
 			print("route_perf: hidden for this run: ", hn.get_path())
+	for nm: String in _pause:
+		for pn: Node in root.find_children(nm, "Node", true, false):
+			pn.process_mode = Node.PROCESS_MODE_DISABLED
+			print("route_perf: paused for this run: ", pn.get_path())
+	if not _pause.is_empty():
+		var names: Array[String] = []
+		for c in lv.get_children():
+			names.append("%s(%s)" % [c.name, c.get_class()])
+		print("route_perf: valley children: ", ", ".join(names))
 	var world: Variant = lv.get("world")
 	var actor := lv.get("player_actor") as Node3D
 	var pc: Variant = lv.get("player_ctrl")
