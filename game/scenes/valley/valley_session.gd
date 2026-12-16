@@ -392,6 +392,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("progression", _progress_adapter)
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
+	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
 
 
 func _current_chronicle_tick() -> int:
