@@ -73,10 +73,12 @@ $godotSuites = @(
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
     @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
-    # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
+    # AI track (game/ai): the fast suites, and the round-three gate (boots the valley, ~4 min headless). Never list
+    # ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
     @{ Name = "test_combat_brains"; Script = "res://ai/tests/test_combat_brains.gd" },
+    @{ Name = "test_ai_round_three"; Script = "res://ai/tests/test_ai_round_three.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
     # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.

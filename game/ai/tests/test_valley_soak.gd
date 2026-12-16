@@ -232,6 +232,13 @@ func _run() -> void:
 			int(sr.get("blocked", 0)), int(sr.get("guard_broken", 0)), n_parry, n_dodge, int(sr.get("hit", 0)), int(ce.get(&"swept_blows")), dodges_started])
 	_gate("SOAK-06", walked > 0 and peak_drawn > 0 and peak_drawn <= 60, "Residents walked their routines and the AI drew at most 60 meshes",
 		"walking_samples=%d peak_drawn_meshes=%d" % [walked, peak_drawn])
+	# Round three: the AI director's own share of each frame (AiDirector.tick, by part) from the valley's first tick.
+	var ap := d.perf_summary()
+	_gate("SOAK-09", float(ap.get("max_ms", 0.0)) <= 33.0 or not real,
+		"No frame spent more than 33 ms in the AI director" + ("" if real else " (counted only: headless ticks run 5x)"),
+		"ticks=%d worst=%.1f ms %s over_8ms=%d over_16ms=%d rigs_built=%d slow=%s" % [int(ap.get("ticks", 0)), float(ap.get("max_ms", 0.0)),
+			str(ap.get("max_parts", {})), int(ap.get("over_8ms", 0)), int(ap.get("over_16ms", 0)), d.rigs.built if d.rigs != null else 0,
+			str((ap.get("slow", []) as Array).slice(0, 4))])
 
 	var errs_run := log_sink.call(&"error_count") as int
 	lv.prepare_for_teardown()

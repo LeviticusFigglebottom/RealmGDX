@@ -109,9 +109,12 @@ var _rig_root: Node3D = null
 var _mat: Material = null
 var _glow: Material = null
 var _style: RigStyle = null
+var _rigs: CrowdRigFactory = null
+var _own_rigs := false
 var _time_s := 0.0
 var _last_min := -1.0
 var _torn_down := false
+var _fs := {}
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
@@ -124,6 +127,10 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 	bandits_cleared = bool(opts.get("bandits_cleared", false))
 	_mat = opts.get("npc_mat", null) as Material
 	_glow = opts.get("npc_glow", null) as Material
+	_rigs = opts.get("rigs", null) as CrowdRigFactory
+	if _rigs == null and visuals:
+		_rigs = CrowdRigFactory.new(false, culture)
+		_own_rigs = true
 	_doc = AiData.load_doc("road_traffic")
 	for t_v: Variant in (_doc.get("group_types", []) as Array):
 		_types[String((t_v as Dictionary)["id"])] = t_v
@@ -183,6 +190,9 @@ func teardown() -> void:
 	_assemblies.clear()
 	_mule_mm.clear()
 	stops.clear()
+	if _own_rigs and _rigs != null:
+		_rigs.close()
+	_rigs = null
 	_rig_root = null
 	world = null
 	_mat = null
@@ -496,6 +506,10 @@ func tick(dt: float, players: Array) -> void:
 	if _torn_down or clock == null:
 		return
 	_time_s += dt
+	if _own_rigs:
+		_rigs.begin_frame()
+	_fs = {"build": 0, "build_us": 0, "place_us": 0, "draw_us": 0}
+	var tpl := Time.get_ticks_usec()
 	var minute := clock.minute_f()
 	var share := moving_share(minute)
 	var night := clock.is_night()
@@ -526,11 +540,26 @@ func tick(dt: float, players: Array) -> void:
 			c["stopped"] += 1
 		order.append(g)
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
+	_fs["place_us"] = Time.get_ticks_usec() - tpl
+	tpl = Time.get_ticks_usec()
 	for g: Group in order:
 		var lim := _despawn if g.drawn else _spawn_ring
 		var want := visuals and g.dist <= lim and people + g.people <= _max_people
 		if want and g.is_cart and carts >= _max_carts:
 			want = false
+		if visuals and g.rigs.size() < g.people and g.dist <= _despawn:
+			# Its people are described on the worker as it nears the ring and built one a frame; it is drawn once
+			# all of them are there.
+			if want:
+				var tb := Time.get_ticks_usec()
+				var had := g.rigs.size()
+				_build_people(g)
+				_fs["build"] = int(_fs["build"]) + g.rigs.size() - had
+				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
+			else:
+				_request_people(g)
+			if g.rigs.size() < g.people:
+				want = false
 		_set_drawn(g, want)
 		if not want:
 			continue
@@ -591,6 +620,7 @@ func tick(dt: float, players: Array) -> void:
 			var mmi := _mule_mm[f] as MultiMeshInstance3D
 			mmi.multimesh.visible_instance_count = int(_mule_n[f])
 			mmi.visible = int(_mule_n[f]) > 0
+	_fs["draw_us"] = Time.get_ticks_usec() - tpl - int(_fs["build_us"])
 	c["drawn_people"] = people
 	c["drawn_carts"] = carts
 	c["drawn_mules"] = mules
@@ -665,8 +695,6 @@ func _set_drawn(g: Group, on: bool) -> void:
 
 
 func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
-	if g.rigs.is_empty():
-		_build_people(g)
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	g.pose_accum += dt
@@ -729,26 +757,43 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			rig.set_pose(pose)
 
 
+func _person_role(g: Group) -> StringName:
+	return {"cart": &"merchant", "mule_train": &"merchant", "pilgrim": &"priest", "hunter": &"hunter"}.get(g.type, &"commoner") as StringName
+
+
+func _look_person(g: Group, i: int) -> Dictionary:
+	var pid := g.id * 4 + i
+	return {
+		person_seed = world_seed * 6151 + pid,
+		lineage_seed = pid + 1,
+		culture = culture,
+		role = _person_role(g),
+		wealth = &"common",
+		sex = &"m" if RealmRng.draw_chance(world_seed, pid, RealmRng.STREAM_GEN_NAME, 2, 0, 0.5) else &"f",
+		age_band = &"adult",
+	}
+
+
+func _request_people(g: Group) -> void:
+	for i in range(g.rigs.size(), g.people):
+		_rigs.request("road:%d:%d" % [g.id, i], _look_person(g, i), {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
+
+
+## Takes the group's figures from the rig factory, in order, as far as they are ready and this frame's budget goes.
 func _build_people(g: Group) -> void:
 	if _mat == null:
 		_mat = RigBake.material()      # the rig material: what the camera's actor fade dithers
-	var role := {"cart": &"merchant", "mule_train": &"merchant", "pilgrim": &"priest", "hunter": &"hunter"}.get(g.type, &"commoner") as StringName
-	for i in g.people:
-		var pid := g.id * 4 + i
-		var look := NpcAssembler.look_for({
-			person_seed = world_seed * 6151 + pid,
-			lineage_seed = pid + 1,
-			culture = culture,
-			role = role,
-			wealth = &"common",
-			sex = &"m" if RealmRng.draw_chance(world_seed, pid, RealmRng.STREAM_GEN_NAME, 2, 0, 0.5) else &"f",
-			age_band = &"adult",
-		}, {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
-		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), _mat, _glow)
+	_request_people(g)
+	for i in range(g.rigs.size(), g.people):
+		var got := _rigs.take("road:%d:%d" % [g.id, i], _mat, _glow)
+		if got.is_empty():
+			return
+		var rig := got["rig"] as CrowdRig
 		if rig == null:
-			continue
+			return
 		rig.name = "Road_%d_%d" % [g.id, i]
 		rig.set_meta(&"speaker", g.names[i])
+		rig.visible = g.drawn
 		_rig_root.add_child(rig)
 		if g.type == "hunter":
 			rig.hold(&"weapon_r", AiProps.make_prop(&"spear"))
@@ -758,7 +803,7 @@ func _build_people(g: Group) -> void:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
 		g.rigs.append(rig)
 		g.anims.append(RigAnimator.new(_style))
-		g.looks.append(look)
+		g.looks.append(got["look"] as NpcLook)
 
 
 ## A greeting when a player passes a walker (spec 3.4), through the gate under the walker's own name.
@@ -777,6 +822,24 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 					gate.say(g.names[0], line, {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
 						"head_node": head, "head_height": head.height if head != null else 1.7})
 		g.near_last = near
+
+
+## Where every moving cart and wagon team is (wildlife looks up at them as they pass).
+func vehicle_points() -> Array:
+	var out: Array = []
+	for g: Group in groups:
+		if g.is_cart and g.moving:
+			out.append(g.pos)
+	return out
+
+
+## The last tick's work, for AiDirector's slow-frame notes.
+func frame_note() -> String:
+	var bits: Array[String] = []
+	for k: String in _fs.keys():
+		if int(_fs[k]) != 0:
+			bits.append("%s %s" % [k, ("%.1fms" % (float(_fs[k]) / 1000.0)) if k.ends_with("_us") else str(_fs[k])])
+	return " ".join(bits)
 
 
 func roster() -> Array:
