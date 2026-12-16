@@ -29,6 +29,7 @@ signal activity_action_performed(slot_id: int, station_id: String, action_id: St
 
 const DeterministicRng := preload("res://core/rng.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const PropBakerT := preload("res://world/prop_baker.gd")
 const CampcraftSimT := preload("res://travel/campcraft/campcraft_hearth_sim.gd")
 const RumourEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
 
@@ -442,6 +443,7 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 
 		if build_visuals:
 			var st_node := _build_station_visual(rec)
+			PropBakerT.bake_owned(st_node, self)   # WS9: the station's boxes draw as one mesh
 			add_child(st_node)
 			_visual_nodes.append(st_node)
 
