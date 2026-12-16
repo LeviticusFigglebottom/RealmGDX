@@ -53,6 +53,9 @@ $godotSuites = @(
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
+    # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
+    @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
+    @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
@@ -62,6 +65,11 @@ $godotSuites = @(
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
+    # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
+    @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+    @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
+    # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
+    @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
     # AI track (game/ai): the fast suites. Never list ai_test_log.gd, it is a helper, not a test.
     @{ Name = "test_freed_arrow_regression"; Script = "res://ai/tests/test_freed_arrow_regression.gd" },
     @{ Name = "test_resident_schedules"; Script = "res://ai/tests/test_resident_schedules.gd" },
@@ -73,7 +81,25 @@ $godotSuites = @(
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
-    @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" }
+    @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
+    # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
+    @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
+    # WS5 deeds, crime and quests in the valley (docs/slice/ws5-deeds/README.md), and the people gates they lean on.
+    @{ Name = "test_m4_proof"; Script = "res://scenes/valley/tests/test_m4_proof.gd" },
+    @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
+    @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
+    @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
+    @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
+    @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
+    @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
+    # spell fire -> deed with the player as cause; the bucket response vs a control.
+    @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
+    @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
+    @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" },
+    # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
+    @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -91,7 +117,11 @@ if ($Profile -eq "full") {
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
-        @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" }
+        @{ Name = "test_valley_soak"; Script = "res://ai/tests/test_valley_soak.gd" },
+        # WS8: the live valley's dungeon combat hooks (boots the whole valley, about two minutes on Linux).
+        @{ Name = "test_ws8_valley_dungeon_combat"; Script = "res://scenes/valley/tests/test_ws8_valley_dungeon_combat.gd" },
+        # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
+        @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" }
     )
 }
 

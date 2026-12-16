@@ -1125,6 +1125,30 @@
       "doc": "Open the waypost travel signpost (RealmTravelSignpost). Moved here from realm_travel_signpost.gd."
     },
     {
+      "id": "open_chronicle_book",
+      "label": "Chronicle Book",
+      "group": "ui",
+      "context": "world",
+      "default_keys": ["KEY_F11"],
+      "gamepad": null,
+      "mode": "toggle",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Open or close the Chronicle Book of the place you stand in: its annals, ledger of prices, deeds and rumours, and notable fates, read from the live Chronicle (WS4; ValleyHud.toggle_chronicle_book; gamepad reaches the Chronicle through the menu tabs)."
+    },
+    {
+      "id": "open_worldline",
+      "label": "Your Worldline",
+      "group": "ui",
+      "context": "world",
+      "default_keys": ["KEY_F8"],
+      "gamepad": null,
+      "mode": "toggle",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Open or close your Worldline: your deeds and what the Chronicle has traced back to them since (WS4; ValleyHud.toggle_worldline_ledger). F8 is also the debug-only debug_worldline divergence viewer, which wins only in debug builds with --dev-shortcuts."
+    },
+    {
       "id": "map_select_site",
       "label": "Map: Select Site",
       "group": "menu",

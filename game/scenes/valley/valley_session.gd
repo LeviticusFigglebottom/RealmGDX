@@ -16,6 +16,7 @@ const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
+const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -58,9 +59,28 @@ var structure_states: Dictionary = {}     # settlement_id: int -> {granary_burne
 var deed_history: Array[Dictionary] = []
 var voxel_hashes: Dictionary = {}         # settlement_id: int -> String (updated by ValleyWorld)
 var last_voxel_state_summary: Dictionary = {}
+## What the New Journey wizard handed this session (WS1): {mode, background, adopt_person, opening, start,
+## wizard_state_hash, adopted_wizard_chronicle}. Empty for quick launches and old saves. Saved in TRVL as `journey`.
+var journey: Dictionary = {}
+
+## WS5 (docs/slice/ws5-deeds/README.md): Belorgard's people and the deed path (crime, witnesses, rumours, the watch),
+## and the notice board's quest loop (QuestDirector + SituationDensityDirector/M5BeatEngine). Both follow sync_all.
+var deeds: ValleyDeeds = null
+var quest_board: ValleyQuestBoard = null
 
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
+
+## WS7: the valley's per-slot economy and progression, bound into the hub and saved with the session.
+var progression: ProgressionWorld = null
+var purse: ValleyPurse = null
+var player_save: ValleyEconomySave.PlayerAdapter = null
+var _ledger_adapter: ValleyEconomySave.LedgerAdapter = null
+var _progress_adapter: ValleyEconomySave.ProgressAdapter = null
+var _progression_chronicle_bound := false
+## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
+var hub_m8: M8Session = null
+var hub_cc: CcSession = null
 
 
 func _init() -> void:
@@ -84,6 +104,14 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	weather_override_state = ""
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
+	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
+	_progress_adapter = ValleyEconomySave.ProgressAdapter.new(self)
+	if player_save == null:
+		player_save = ValleyEconomySave.PlayerAdapter.new()
+	player_save.pre_save = Callable(self, &"reconcile_purses")
+	if purse == null:
+		purse = ValleyPurse.new()
+	purse.bind(surfaces, m9_world.item_ledger if m9_world != null else null, progression)
 
 	_wire_live_hooks()
 	_register_session_subsystems()
@@ -132,6 +160,14 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 		"notice_feed": notice_feed,
 		"law_morph": m9_world.caster_law_morph,
 	})
+	progression = ProgressionWorld.new(seed_val)
+	progression.attach_notice_feed(notice_feed)
+	_progression_chronicle_bound = false
+	hub_m8 = null
+	hub_cc = null
+	if purse == null:
+		purse = ValleyPurse.new()
+	purse.bind(surfaces, m9_world.item_ledger, progression)
 	_post_m14_seeded = false
 	_post_m14_epoch_captured = false
 
@@ -351,6 +387,9 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("quest_director", quest_director)
 	game_session.register_subsystem("valley_state", _valley_adapter)
 	game_session.register_subsystem("valley_surfaces", _econ_adapter)
+	game_session.register_subsystem("item_ledger", _ledger_adapter)
+	game_session.register_subsystem("progression", _progress_adapter)
+	game_session.register_subsystem("valley_player", player_save)
 
 
 func _current_chronicle_tick() -> int:
@@ -359,7 +398,38 @@ func _current_chronicle_tick() -> int:
 	return 0
 
 
+## Takes over the New Journey wizard's live Chronicle (WS1) instead of generating a second world, so the valley's
+## settlements, people and history are the ones the player chose from. GameSession then owns it as if create_world
+## had made it.
+func _adopt_wizard_chronicle(ch: Object, overrides: Dictionary, threads: int) -> void:
+	game_session.chronicle = ch
+	game_session.bus.chronicle = ch
+	game_session.world_seed = int(ch.call(&"get_seed")) if ch.has_method(&"get_seed") else world_seed
+	game_session.preset_name = preset_name
+	game_session.config_overrides = overrides.duplicate(true)
+	game_session.ironman = bool(overrides.get("combat.permadeath", false))
+	game_session._chronicle_ready = true
+	game_session.world_id = "world-%s" % RealmRng.to_hex64(game_session.world_seed)
+	game_session.set_threads(threads)
+
+
+static func _settlement_exists(ch: Object, sid: int) -> bool:
+	if ch == null or sid == 0:
+		return false
+	for s in ch.call(&"get_settlements"):
+		if s is Dictionary and int((s as Dictionary)["id"]) == sid:
+			return true
+	return false
+
+
 ## Boots a live integrated Valley session from Chronicle (default old_empire seed 1, jump_in_year 2).
+##
+## New Journey keys (WS1, all optional): `chronicle` (the wizard's live Chronicle, adopted when its state hash
+## matches `chronicle_state_hash`), `settlement_id` (the chosen start settlement), `adopt_person`, `background`
+## (the wizard background Dictionary), `opening_start` (true: run the clock to `start_hour` (default 18:00) on the
+## OPENING start date and draw the background's personal tie), `history_years` (years to replay when the wizard
+## world cannot be adopted), `start_hour_by_clock` (true: run only to minute 0 of the OPENING day and let WS4's
+## LivingClock.begin_journey set `start_hour`; the Living Valley sets it).
 func boot(opts: Dictionary = {}) -> Dictionary:
 	var err := _DataRoot.missing_error()
 	if err != "":
@@ -385,20 +455,39 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if not quest_data.loaded:
 		quest_data.load_all()
 
+	var wizard_ch: Object = opts.get("chronicle") as Object if opts.get("chronicle") is Object else null
+	var wizard_hash := String(opts.get("chronicle_state_hash", ""))
+	var adopt_wizard := (
+		wizard_ch != null and is_instance_valid(wizard_ch) and wizard_ch.is_class("Chronicle")
+		and String(wizard_ch.call(&"state_hash")) != ""
+		and (wizard_hash == "" or String(wizard_ch.call(&"state_hash")) == wizard_hash)
+	)
+	if adopt_wizard and wizard_ch.has_method(&"get_seed"):
+		world_seed = int(wizard_ch.call(&"get_seed"))
+	var adopt_person := maxi(0, int(opts.get("adopt_person", 0)))
+	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
+
 	_rebuild_subsystems(world_seed)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
-	var cw := game_session.create_world(world_seed, preset_name, overrides)
-	if not bool(cw.get("ok", false)):
-		return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
+	if adopt_wizard:
+		_adopt_wizard_chronicle(wizard_ch, overrides, threads)
+	else:
+		var cw := game_session.create_world(world_seed, preset_name, overrides)
+		if not bool(cw.get("ok", false)):
+			return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
 	game_session.theme_id = theme_id
 	if not overrides.is_empty() and m9_world != null:
 		m9_world.apply_knobs(overrides)
 
 	chronicle = game_session.chronicle
-	if jump_in_year > 0:
-		chronicle.call(&"run_years", jump_in_year)
+	var replay_years := int(opts.get("history_years", jump_in_year))
+	if not adopt_wizard and replay_years > 0:
+		chronicle.call(&"run_years", replay_years)
+	if req_setl != 0 and not _settlement_exists(chronicle, req_setl):
+		push_warning("ValleySession: start settlement %d is not in this world; using the default hub" % req_setl)
+		req_setl = 0
 
 	# Auto-locate settlement if requested for a specific scenario (shortage / threat / default hub).
 	var auto_target := String(opts.get("auto_target", ""))
@@ -409,6 +498,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
 
 	active_settlement_id = req_setl
+	deeds = ValleyDeeds.new(self)
+	quest_board = ValleyQuestBoard.new(self)
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -422,10 +513,45 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 
 	for slot_v in join_slots:
 		var sl := int(slot_v)
-		join_slot(sl, active_settlement_id, int(opts.get("starting_coin", 120)))
+		join_slot(sl, active_settlement_id, int(opts.get("starting_coin", 120)), adopt_person)
 
-	if bool(opts.get("advance_join_day", true)):
+	journey = {}
+	var opening_start := bool(opts.get("opening_start", false))
+	if opening_start:
+		# OPENING (slice plan Q4): a new journey starts at dusk (`start_hour`, default 18:00), a few days before a
+		# core holiday.
+		var near_days := int(overrides.get(_JourneyStart.NEAR_HOLIDAY_KNOB, _JourneyStart.DEFAULT_NEAR_HOLIDAY_DAYS))
+		var start_h := _JourneyStart.start_hour_from_config(opts)
+		var start := _JourneyStart.opening_start(_current_chronicle_tick(), settlement_culture(active_settlement_id), near_days, start_h)
+		# `start_hour_by_clock` (the Living Valley sets it): WS1 sets the DATE only, by running to minute 0 of the
+		# OPENING day; WS4's LivingClock.begin_journey (ValleyClockHooks.mount) then moves that fresh day to
+		# session_config["start_hour"], so exactly one of the two sets the hour. When the OPENING day is today and
+		# minute 0 is already past, the clock would leave the Chronicle alone, so the session runs to the hour itself.
+		var day_start := int(start["tick"]) - posmod(int(start["tick"]), _JourneyStart.TICKS_PER_DAY)
+		var by_clock := bool(opts.get("start_hour_by_clock", false)) and day_start >= _current_chronicle_tick()
+		var run_to := day_start if by_clock else int(start["tick"])
+		if run_to > _current_chronicle_tick():
+			chronicle.call(&"run_to_tick", run_to)
+		start["date"] = String(chronicle.call(&"get_date"))
+		start["hour_set_by"] = "living_clock" if by_clock else "journey_start"
+		journey["start"] = start
+	elif bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)
+
+	if opening_start or not bg_in.is_empty() or adopt_wizard:
+		var lead_slot := int(join_slots[0]) if not join_slots.is_empty() else 0
+		var lead_pid := 0
+		for row_v in chronicle.call(&"players"):
+			if row_v is Dictionary and int((row_v as Dictionary).get("slot", -1)) == lead_slot:
+				lead_pid = int((row_v as Dictionary).get("person", 0))
+		journey["mode"] = String(opts.get("journey_mode", "new_game"))
+		journey["adopted_wizard_chronicle"] = adopt_wizard
+		journey["wizard_state_hash"] = wizard_hash
+		journey["adopt_person"] = adopt_person
+		journey["person_id"] = lead_pid
+		journey["background"] = _journey_background_record(bg_in)
+		if not bg_in.is_empty():
+			journey["opening"] = _JourneyStart.resolve_opening_tie(chronicle, active_settlement_id, lead_pid, bg_in)
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
@@ -445,7 +571,27 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		"state_hash": String(chronicle.call(&"state_hash")),
 		"active_settlement_id": active_settlement_id,
 		"active_settlement_name": settlement_name(active_settlement_id),
+		"journey": journey.duplicate(true),
 	}
+
+
+## The part of a wizard background the session keeps (and saves): ids, names, the story, kit and skills.
+static func _journey_background_record(bg: Dictionary) -> Dictionary:
+	if bg.is_empty():
+		return {}
+	var out := {}
+	for k: String in ["id", "title", "archetype", "character_name", "settlement_id", "settlement_name", "culture",
+			"summary", "history_hook", "starting_coin", "starting_gear", "skills", "social_ties", "adopt_person", "signature"]:
+		if bg.has(k):
+			var v: Variant = bg[k]
+			out[k] = (v as Dictionary).duplicate(true) if v is Dictionary else ((v as Array).duplicate(true) if v is Array else v)
+	return out
+
+
+## The OPENING preset id of this journey's background ("" without one): what the inn's Opening.apply takes.
+func opening_preset_id() -> String:
+	var op: Dictionary = journey.get("opening", {}) if journey.get("opening") is Dictionary else {}
+	return String(op.get("preset", ""))
 
 
 func _pick_target_settlement(kind_hint: String) -> int:
@@ -465,13 +611,13 @@ func _pick_target_settlement(kind_hint: String) -> int:
 
 ## Joins `player_slot` cleanly across Chronicle, GameSession (PlayerSlots + NoticeFeed),
 ## ValleySurfaces, PlayerQuestLog, SwimController, and NeedsSim.
-func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 120) -> Dictionary:
+func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 120, adopt_person: int = 0) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	if player_slot < 0 or player_slot >= SaveGame.SHARED_SECTION:
 		return {"ok": false, "error": "Invalid player_slot %d" % player_slot}
 	var sid := settlement_id if settlement_id != 0 else active_settlement_id
-	var row: Dictionary = quest_director.ensure_player_joined(chronicle, player_slot, sid)
+	var row: Dictionary = quest_director.ensure_player_joined(chronicle, player_slot, sid, adopt_person)
 	var pid := int(row.get("person", row.get("person_id", 0)))
 	notice_feed.register_slot(player_slot)
 	if not surfaces.has_player(player_slot):
@@ -493,8 +639,85 @@ func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 12
 		m13_session.on_join_slot(player_slot, eff_pid, now_t)
 	if post_m14 != null and not (player_slot in post_m14.active_slots()):
 		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
+	_join_progression(player_slot, eff_pid, now_t)
 	slot_locations[player_slot] = sid
 	return {"ok": pid != 0, "player_slot": player_slot, "person_id": pid, "settlement_id": sid}
+
+
+## WS7: carries every purse mirror's pending change into ValleySurfaces for every joined slot.
+func reconcile_purses() -> void:
+	if purse == null or surfaces == null:
+		return
+	var ks := surfaces._players.keys()
+	ks.sort()
+	for k: Variant in ks:
+		purse.reconcile(int(k))
+
+
+## WS7: joins `player_slot` to the valley's ProgressionWorld (bound once to the live Chronicle's factions,
+## companions and houses), gives a fresh slot its starting kit, and makes every purse mirror equal the
+## ValleySurfaces purse.
+func _join_progression(player_slot: int, person_id: int, tick: int) -> void:
+	if progression == null:
+		return
+	if not _progression_chronicle_bound and chronicle != null:
+		progression.bind_chronicle(chronicle)
+		_progression_chronicle_bound = true
+	var fresh := not progression.has_slot(player_slot)
+	if fresh:
+		progression.on_join_slot(player_slot, person_id, tick)
+	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	if led != null and led.is_slot_active(player_slot) and led.list_items(player_slot).is_empty():
+		_grant_starting_kit(player_slot, person_id, tick)
+	if purse != null:
+		purse.bind(surfaces, led, progression)
+		purse.adopt(player_slot)
+
+
+## The sword on the traveller's hip (loadout slot 1, the arming sword) as a real ItemModel with provenance:
+## forged by a smith of the hub hamlet, rolled through LootRoller from the seed, so every journey's is the same.
+func _grant_starting_kit(player_slot: int, person_id: int, tick: int) -> Dictionary:
+	var led: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	if led == null:
+		return {"ok": false, "error": "no ledger"}
+	var biome := active_hamlet_biome()
+	if not led.data.biome_profiles.has(biome):
+		var keys := led.data.biome_profiles.keys()
+		keys.sort()
+		if keys.is_empty():
+			return {"ok": false, "error": "no biome profiles"}
+		biome = String(keys[0])
+	var year := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+	var rolled := LootRoller.roll_npc_weapon(led.data, biome, settlement_name(active_settlement_id), person_id,
+		"Wayfarer", "middling", world_seed, year, tick, "wpn.blade.arming")
+	if not bool(rolled.get("ok", false)):
+		return rolled
+	var it: ItemModel = rolled["item"]
+	it.holder_id = person_id
+	it.owner_of_record = person_id
+	return led.add_item(player_slot, it, "main_hand")
+
+
+## WS7: builds the Council's counting houses (M8Session seeded from the Chronicle) and the Crime page's
+## session on first use, and joins `player_slot` to both. They are not saved with the valley yet (README).
+func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> void:
+	if chronicle == null:
+		return
+	var home := int(slot_locations.get(player_slot, active_settlement_id))
+	if hub_m8 == null:
+		hub_m8 = M8Session.new(world_seed)
+		hub_m8.seed_from_chronicle(chronicle, 8)
+	if hub_m8 != null and not hub_m8.travel.slots.has(player_slot):
+		var setl_ids: Array = hub_m8.world.settlements.keys()
+		setl_ids.sort()
+		var m8_home := home if hub_m8.world.settlements.has(home) else (int(setl_ids[0]) if not setl_ids.is_empty() else home)
+		hub_m8.join_slot(player_slot, display_name, m8_home, maxi(0, purse.coin(player_slot)) if purse != null else 120)
+	if hub_cc == null:
+		hub_cc = CcSession.new(CcData.new(), world_seed)
+	if hub_cc != null and not hub_cc.is_slot_active(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
+			settlement_culture(active_settlement_id), pid)
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
@@ -558,6 +781,10 @@ func sync_all() -> Dictionary:
 	valley_map.sync_from_chronicle(chronicle, structure_states)
 	var q_sync := quest_director.sync(chronicle, quest_log, 0)
 	_sync_market_prices_from_chronicle(active_settlement_id)
+	if quest_board != null:
+		quest_board.on_sync(q_sync)
+	if deeds != null:
+		deeds.sync()
 	return q_sync
 
 
@@ -1137,6 +1364,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	_econ_adapter.begin_staged_load()
 	_valley_adapter.begin_staged_load()
+	player_save.begin_staged_load()
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1225,6 +1453,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			_econ_adapter.from_dict(p_s, pre_econ_slots[p_s])
 		_econ_adapter.clear_staged_load()
 		_valley_adapter.clear_staged_load()
+		player_save.begin_staged_load()
+		_ledger_adapter.staged.clear()
+		_progress_adapter.staged.clear()
+		_progress_adapter.staged_shared = null
 		_wire_live_hooks()
 		return res
 
@@ -1287,6 +1519,24 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			m13_session.on_join_slot(sl_i, pid_i, now_t_ld)
 		if post_m14 != null and not (sl_i in post_m14.active_slots()):
 			post_m14.join_player(sl_i, "Slot_%d" % sl_i, {"person_id": pid_i})
+
+	# WS7: ledger and progression read before their models existed (a fresh session) are applied now; a save
+	# without them (older format) keeps the joined defaults. Then every purse mirror adopts the loaded purse.
+	var led_err := _ledger_adapter.apply_staged()
+	var prog_err := _progress_adapter.apply_staged()
+	if led_err != "" or prog_err != "":
+		push_warning("ValleySession.load_valley: %s" % (led_err if led_err != "" else prog_err))
+	for sl_k in valid_slots.keys():
+		var sl_j := int(sl_k)
+		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)
+		if progression != null and not progression.has_slot(sl_j):
+			_join_progression(sl_j, pid_j, now_t_ld)
+		if purse != null:
+			purse.bind(surfaces, m9_world.item_ledger if m9_world != null else null, progression)
+			purse.forget(sl_j)
+			purse.adopt(sl_j)
+	hub_m8 = null
+	hub_cc = null
 
 	_wire_live_hooks()
 
@@ -1434,6 +1684,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
+		if not _session.journey.is_empty():
+			out["journey"] = _session.journey.duplicate(true)
 		return out
 
 	func to_dict(slot: int) -> Dictionary:
@@ -1485,6 +1737,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_weather_state = (vs["weather_state"] as Dictionary).duplicate(true)
 		else:
 			restored_weather_state = {}
+		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
 		return {"ok": true, "error": ""}
 
 	func from_dict(slot: int, raw: Variant) -> Dictionary:
@@ -1528,6 +1781,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 				return "TRVL.weather_state invalid: %s" % String(wchk.get("error", "bad_weather"))
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
+		if vs.has("journey") and not (vs["journey"] is Dictionary):
+			return "TRVL.journey must be a Dictionary"
 		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:
 			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
 				return "TRVL.%s must be numeric" % nk

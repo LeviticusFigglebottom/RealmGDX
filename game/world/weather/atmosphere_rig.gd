@@ -27,6 +27,10 @@ extends Node3D
 ##     "tick"), or a call to `set_hour(h, true)`, sets exactly that hour and HOLDS it until `resume_clock()`.
 ##   - While the clock runs, sun, sky and fog are re-applied at most every `RELIGHT_INTERVAL_S`; precipitation meshes
 ##     and wind/cloud globals are only rebuilt by `apply_snapshot`.
+##   - LIVING CLOCK (WS4). `get_run_minutes()` is the total of game minutes this clock has RUN (advance_clock only:
+##     never a snapshot jump or an authored hour). `LivingClock` (world/clock/living_clock.gd) reads it to move the
+##     Chronicle with the sky, then calls `acknowledge_tick(tick)` so the next snapshot does not move the clock a
+##     second time for minutes the clock itself already ran.
 
 ## Morning start of a new journey (08:30).
 const DEFAULT_START_HOUR := 8.5
@@ -49,6 +53,8 @@ var clock_paused: bool = false
 
 var _clock_started: bool = false
 var _last_snap_tick: int = -1
+## Game minutes the running clock has advanced (advance_clock only). Read by `LivingClock`.
+var _run_minutes: float = 0.0
 var _relight_accum: float = 0.0
 var _lit_hour: float = -1.0
 
@@ -148,6 +154,17 @@ func set_hour(hour: float, hold: bool = true) -> void:
 	_relight()
 
 
+## Total game minutes this clock has run (only `advance_clock` adds to it). Monotonic; never reset by snapshots.
+func get_run_minutes() -> float:
+	return _run_minutes
+
+
+## Tells the clock that the world tick `tick` is already accounted for by the time it has run (the Chronicle was
+## moved to follow it), so the next `apply_snapshot` carrying that tick does not move the hour again.
+func acknowledge_tick(tick: int) -> void:
+	_last_snap_tick = tick
+
+
 func resume_clock() -> void:
 	clock_paused = false
 
@@ -179,7 +196,9 @@ static func sun_altitude_deg_for(hour_f: float, season: String = "Spring") -> fl
 func advance_clock(delta_s: float) -> bool:
 	if not clock_running or clock_paused or not _clock_started or delta_s <= 0.0:
 		return false
-	var next_hour := hour_of_day + delta_s * 24.0 / (maxf(day_length_min, 0.01) * 60.0)
+	var step_h := delta_s * 24.0 / (maxf(day_length_min, 0.01) * 60.0)
+	_run_minutes += step_h * 60.0
+	var next_hour := hour_of_day + step_h
 	day_index += int(floor(next_hour / 24.0))
 	hour_of_day = fposmod(next_hour, 24.0)
 	_relight_accum += delta_s

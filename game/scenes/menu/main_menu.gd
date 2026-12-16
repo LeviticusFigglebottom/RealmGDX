@@ -33,6 +33,8 @@ const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
+const DevGateT := preload("res://core/dev_gate.gd")
+const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -633,7 +635,7 @@ func is_realm_tools_open() -> bool:
 ## Developer surface (scene jumps, World Codex, co-op sync details, pseudo-locale). Never on the player path.
 func set_realm_tools_open(open_now: bool) -> bool:
 	ensure_initialized()
-	realm_tools_open = open_now
+	realm_tools_open = open_now and DevGateT.dev_tools_enabled()
 	if _realm_tools_backdrop != null and is_instance_valid(_realm_tools_backdrop):
 		_realm_tools_backdrop.visible = open_now
 	return is_realm_tools_open()
@@ -881,6 +883,8 @@ func launch_new_world() -> Dictionary:
 		"ok": true,
 		"mode": "new_game",
 		"scene": "valley",
+		# Lead decision Q4: the journey opens at dusk on the OPENING date (valley_session / WS4 living clock read it).
+		"start_hour": float(JourneyStartT.START_HOUR),
 		"theme_id": active_theme_id,
 		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
 		"theme_registry_hash": String(active_pack.get("registry_hash", "")),
@@ -1017,6 +1021,10 @@ static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 			item = d.get_next()
 			continue
 		var full := root_dir.path_join(item)
+		if d.current_is_dir() and item.begins_with("."):
+			# Hidden folders (`.travel` holds the realm-travel snapshot) are not saves the player made.
+			item = d.get_next()
+			continue
 		if d.current_is_dir():
 			var sub := DirAccess.open(full)
 			if sub != null:
@@ -1316,7 +1324,9 @@ func _build_root_layout() -> void:
 	_build_codex_view()
 	_build_settings_view()
 	_build_credits_view()
-	_build_realm_tools_modal(_window_root)
+	# Realm Tools is a developer window: a release build never makes it (DevGate; UI spec S01, slice plan Q8).
+	if DevGateT.dev_tools_enabled():
+		_build_realm_tools_modal(_window_root)
 	_bind_title_l10n_controls()
 	_refresh_locale_toggle_chrome()
 
@@ -1618,18 +1628,20 @@ func _build_title_view() -> void:
 		show_screen(SCREEN_CREDITS))
 	links.add_child(_credits_link_btn)
 
-	# The developer entry stays out of sight on the player path (set_realm_tools_open / toggle_realm_tools).
-	var tools_corner := Control.new()
-	tools_corner.name = "RealmToolsCorner"
-	tools_corner.visible = false
-	tools_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_view.add_child(tools_corner)
-	_realm_tools_btn = Button.new()
-	_realm_tools_btn.name = "RealmToolsButton"
-	_realm_tools_btn.text = "Realm Tools"
-	_realm_tools_btn.visible = false
-	_realm_tools_btn.pressed.connect(func() -> void: toggle_realm_tools())
-	tools_corner.add_child(_realm_tools_btn)
+	# The developer entry stays out of sight on the player path (set_realm_tools_open / toggle_realm_tools),
+	# and a release build does not make it at all.
+	if DevGateT.dev_tools_enabled():
+		var tools_corner := Control.new()
+		tools_corner.name = "RealmToolsCorner"
+		tools_corner.visible = false
+		tools_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_title_view.add_child(tools_corner)
+		_realm_tools_btn = Button.new()
+		_realm_tools_btn.name = "RealmToolsButton"
+		_realm_tools_btn.text = "Realm Tools"
+		_realm_tools_btn.visible = false
+		_realm_tools_btn.pressed.connect(func() -> void: toggle_realm_tools())
+		tools_corner.add_child(_realm_tools_btn)
 
 	_apply_title_cinematic_styles()
 
