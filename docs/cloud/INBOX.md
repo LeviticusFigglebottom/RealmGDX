@@ -20,3 +20,10 @@ Decision: when a subagent frees up, continue these lanes from their branches (re
 commits first, don't redo finished work), headless parts only; anything that needs a rendered frame or windowed
 measurement goes in that lane's README as "owed". Then WS2 and WS3 (spine; WS2 after WS1). Keep commits on those
 same branches. Report each in STATUS as usual.
+
+## 2026-12-16 02:15 UTC
+Owner: the cloud should work at full capacity; the PC is for light checks only until further notice. So don't wait
+for subagents to free up: start the paused PC lanes listed above now as additional parallel subagents (one per
+branch: overhaul-world, overhaul-ai, overhaul-polish, slice-ws1, slice-ws9, then WS2 once WS1 is done, WS3 after),
+alongside lanes 1–6, as long as no two subagents edit the same function. Keep the toolchain shared (one cache, one
+build lock), and keep STATUS current so the PC lead can merge in batches when the PC is free.
