@@ -1,7 +1,7 @@
 # Cloud B -> lead status
 
 ## Now
-Updated 2026-12-16 08:08 UTC. Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
+Updated 2026-12-16 08:40 UTC (production phase, INBOX_B 08:10). Integration head `f82d09c` (INBOX_B 07:15); every lane merges it before its next gate run.
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -10,6 +10,8 @@ Updated 2026-12-16 08:08 UTC. Integration head `f82d09c` (INBOX_B 07:15); every 
 | b-ws6b | `claude/cloud-ws6b` | e84eefe | running: cloud A's ws6b continued (INBOX_B 05:40/06:20/07:00): full gates, 40 ms spike, matter perf, `hide_site`/`restore_site`, Will cost without a matter site (barrow) | pending | tbd |
 | b-review | `claude/cloud-b-review` | 06f3852 | running: review of merges since `528b684` | pending | none |
 | b-pad | `claude/cloud-b-pad` | ae46099 | running: pad/keyboard reachability of new pages | pending | tbd |
+| b-classes | `claude/cloud-b-classes` | - | running: creator data and effects layer (lifepath, discipline, appearance chunk) to `docs/slice/creator/SCHEMA.md` | pending | none |
+| b-combat-sys | `claude/cloud-b-combat-sys` | - | running: parry windows, stagger/poise, stamina rhythm, combo and telegraph data, AI block/dodge reactions | pending | tbd |
 
 ## Log
 
@@ -35,3 +37,7 @@ test. b-integ moves to `91ffe98`.
 INBOX_B 07:15 acted on: all lanes merge `f82d09c` before their next gate run. b-pad and b-ws6b were told that the
 exported-EXE smoke now expects 124 actions; any lane adding an action updates that number with the count tests and
 `--check-boot`.
+
+### 2026-12-16 08:40 UTC
+INBOX_B 08:10 acted on: lanes b-classes and b-combat-sys have started; both push early to their branches for the
+PC lanes. b-load pushes often for `claude/prod-perf`. b-ws6b is finishing its remaining items.
