@@ -112,14 +112,14 @@ func _run() -> void:
 		await _choice(v)
 	if _wants("walk"):
 		await _walk(v)
-	if _wants("talk"):
-		await _talk(v)
 	if _wants("hours"):
 		await _hours(v)
 	if _wants("land"):
 		await _land(v)
 	if _wants("yard"):
 		await _yard(v)
+	if _wants("talk"):
+		await _talk(v)
 	print("first_look: done")
 	quit(0)
 
@@ -146,7 +146,10 @@ func _choice(v: LivingValley) -> void:
 	if o == null:
 		return
 	# The keys the card shows, as a player presses them.
-	await _key(&"interact")
+	await _key(&"dialogue_next")
+	await _seconds(0.3)
+	await _save("11_choice_second")
+	await _key(&"dialogue_choice_1")
 	await _seconds(1.0)
 	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
 
@@ -210,9 +213,44 @@ func _walk(v: LivingValley) -> void:
 	await _walk_to(v, pts, "20_walk")
 
 
+## Through the Flagon's door with the interact key, then Marta: the first talk as a player has it.
 func _talk(v: LivingValley) -> void:
-	var tk: Object = v.get_node_or_null("ValleyTalk")
-	print("first_look: talk node %s" % str(tk))
+	var e := FlagonDoor.of(v).entry()
+	await _stand(v, e["outside"], e["door"], -0.1, 0.8)
+	await _save("70_at_door")
+	await _key(&"interact")
+	var t0 := Time.get_ticks_msec()
+	while String(_launcher.get("active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	var sc: Node = _launcher.get("active_world")
+	var veil: CanvasLayer = _launcher.call(&"loading_veil")
+	while veil.visible and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	if String(_launcher.get("active_scene_id")) != "inn":
+		print("first_look: the door did not open")
+		return
+	await _seconds(2.0)
+	await _save("71_inn_first")
+	var b: Object = sc.get("bubble")
+	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
+	var pc: PlayerController = sc.get("pc")
+	pc.actor.global_position = marta.global_position + Vector3(-1.6, 0.1, -0.4)
+	var d := marta.global_position - pc.actor.global_position
+	pc.cam_yaw = atan2(-d.x, -d.z)
+	pc.actor.face_yaw = atan2(d.x, d.z)
+	await _seconds(0.5)
+	await _key(&"interact")
+	await _seconds(1.5)
+	var panel: DialoguePanel = sc.get("panel")
+	if not panel.visible:
+		sc.call(&"send", &"dialogue_choice", {"npc": marta.actor_id, "choice": "open"})
+		await _seconds(1.5)
+	print("first_look: talk open=%s choices=%d plaque=%s name=%s more=%s" % [panel.visible, panel.choice_buttons().size(), panel._plaque.size, panel._name.text, panel._more.text])
+	await _save("72_marta_first")
+	for _i in panel.choice_buttons().size() - 1:
+		panel.move_selection(1)
+	await _seconds(0.5)
+	await _save("73_marta_last_row")
 
 
 func _hours(v: LivingValley) -> void:
@@ -246,17 +284,22 @@ func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle :
 
 
 func _land(v: LivingValley) -> void:
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = false
 	v.player_ctrl.input_enabled = false
-	for h: float in [13.0, 18.0]:
+	for h: float in [9.0, 18.0, 20.0]:
 		v.atmosphere_rig.set_hour(h)
 		var w: Vector3 = v.world.waterfall_pos
 		var b: Vector3 = v.world.barrow_pos
 		for s: Array in [["falls_spit", Vector3(-75.5, 0, -157.5), w, 0.12], ["falls_near", Vector3(-71.0, 0, -156.5), w, 0.2], ["falls_far", Vector3(-52, 0, -128), w, 0.02],
 				["barrow_14", b + (Vector3.ZERO - b).normalized() * 14.0, b, -0.05], ["barrow_7", b + (Vector3.ZERO - b).normalized() * 7.0, b, 0.0],
-				["barrow_side", b + Vector3(13, 0, -9), b, -0.1], ["smithy", Vector3(13.0, 0, 13.0), v.world.smithy_pos, -0.1]]:
+				["barrow_side", b + Vector3(13, 0, -9), b, -0.1], ["smithy", Vector3(13.0, 0, 13.0), v.world.smithy_pos, -0.1],
+				["stable", (ValleyMounts.of(v).stable["xf"] as Transform3D) * Vector3(1.0, 0.0, 7.5), ValleyMounts.of(v).stable["pos"], -0.12]]:
 			await _stand(v, s[1], s[2], float(s[3]), 1.2)
 			await _save("50_%s_%02d" % [s[0], int(h)], "pos=%s" % v.player_actor.global_position)
 	v.atmosphere_rig.set_hour(18.0, false)
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = true
 	v.player_ctrl.input_enabled = true
 
 

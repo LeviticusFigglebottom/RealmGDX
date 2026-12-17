@@ -345,6 +345,7 @@ func ensure_built() -> void:
 	fill_light = DirectionalLight3D.new()
 	fill_light.name = "AtmosphereFillLight"
 	fill_light.shadow_enabled = false
+	fill_light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY   # it drew a dark blot in the sky across from the sun
 	add_child(fill_light)
 
 	precip_root = Node3D.new()

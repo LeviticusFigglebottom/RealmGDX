@@ -23,6 +23,10 @@ const OFF_PITCH := -0.20
 const OFF_DIST := 5.0
 const HURRY_LOOK_PX := 6.0
 
+## Without a window nobody can answer the panel, and scripted journeys would stand still before it: there the choice stays
+## on the card and in the journal. test_first_look.gd sets this to play the whole arrival headless.
+static var ask_without_window := false
+
 var host: Node = null
 var placed := false
 var settled := true
@@ -48,6 +52,12 @@ static func is_new_arrival(cfg: Dictionary) -> bool:
 	return String(cfg.get("mode", "")) == "new_game" and String(cfg.get("arrive_at", "")) == ""
 
 
+## True from the first frame until the start choice is asked.
+static func is_arriving(valley: Node) -> bool:
+	var n := valley.get_node_or_null(NODE_NAME) as ValleyArrival
+	return n != null and n.placed and not n._asked and not n.is_queued_for_deletion()
+
+
 ## The hook in LivingValley._ready, after the saved position and the Flagon's door had their say.
 func after_world_ready() -> void:
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
@@ -57,6 +67,9 @@ func after_world_ready() -> void:
 	_clear_evening()
 	placed = _stand()
 	var ctrl := _ctrl()
+	if DisplayServer.get_name() == "headless" and not ask_without_window:
+		_asked = true
+		return
 	if placed and ctrl != null and ctrl.view == &"tp" and not ctrl.motion_reduction:
 		settled = false
 		_left = 1.0
@@ -131,7 +144,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	if host == null or not bool(host.get(&"_ready_done")) or _veiled():
+	if host == null or (settled and _asked) or not bool(host.get(&"_ready_done")) or _veiled():
 		return
 	if not settled:
 		var ctrl := _ctrl()

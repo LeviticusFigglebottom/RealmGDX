@@ -21,6 +21,7 @@ extends Node
 const NODE_NAME := "ValleyOrientation"
 const LineT := preload("res://quests/orientation/orientation_line.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
+const UiKeycapT := preload("res://ui/kit/ui_keycap.gd")
 const AT_FLAGON_M := 4.5
 const BARROW_REACH_M := 12.0
 const CRAG_OUTLAWS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
@@ -541,11 +542,24 @@ func _resolve_tokens(t: String) -> String:
 		var act := String(map[tok])
 		var label := act if tok == "{move}" else String(fallback.get(act, act))
 		if tok != "{move}" and binder is InputBinder and (binder as InputBinder).has_action(act):
-			var disp := (binder as InputBinder).get_binding_display(slot, act)
-			if disp != "" and disp != "Unbound":
+			var disp := _bound_name(binder as InputBinder, act)
+			if disp != "":
 				label = disp
 		out = out.replace(tok, label)
 	return out
+
+
+## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
+func _bound_name(binder: InputBinder, act: String) -> String:
+	var eff := binder.get_effective_binding(slot, act)
+	if eff.is_empty():
+		return ""
+	if eff["gamepad"] != null and UiKeycapT.pad_connected():
+		return InputBinder.human_label(eff["gamepad"])
+	var names := PackedStringArray()
+	for k: Variant in (eff["keys"] as Array):
+		names.append(InputBinder.human_label(k))
+	return " / ".join(names)
 
 
 func card_beat() -> Dictionary:
@@ -570,6 +584,8 @@ func _sync_card() -> void:
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
 	var b := card_beat()
+	if ValleyArrival.is_arriving(host):
+		b = {}                    # the first sight of the village is the village; the start choice has its own panel
 	var sig := JSON.stringify(b)
 	if sig == _beat_sig:
 		return
@@ -579,7 +595,7 @@ func _sync_card() -> void:
 		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
 		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
 		# owns the card it is shown, and it goes quiet again when the line ends.
-		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot))
+		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot) or ValleyArrival.is_arriving(host))
 
 
 func _wire_ui() -> void:

@@ -1117,6 +1117,8 @@ func _build_dressing() -> void:
 			var hr := field.height_range(wx, wz, 0.25, 0.25)
 			if hr.x < field.water_level + 0.2:
 				continue
+			if hr.y - hr.x >= 0.75 or Vector2(wx + 14.0, wz - 136.0).length() < preload("res://world/grammar/valley_site_plan.gd").BARROW_OPEN_M:
+				continue                  # a fence hung on a cliff's face, or across the barrow's mouth
 			var hsh := int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0)
 			var arr: Array
 			var rot := 0
@@ -1289,9 +1291,9 @@ func _build_water() -> void:
 	stats["water_verts"] = batch.v.size()
 
 
-## The river's whole width at the lip (world x): the sheet pours between these, ragged at both sides.
-const FALLS_X0 := -90.5
-const FALLS_X1 := -79.25
+## The river's whole width at the lip (world x): the sheet pours between these, its edges inside the rock on both sides.
+const FALLS_X0 := -92.0
+const FALLS_X1 := -77.5
 const FALLS_COL_M := 0.5
 const FALLS_ROW_M := 0.25
 ## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
@@ -1340,12 +1342,13 @@ func _falls_task(out: Array) -> void:
 					h = lerpf(float(d[2]), float(FALLS_DROPS[k + 1][1]) if k < 2 else float(d[2]), u)
 					st = 0.0
 					la = 1.0 - 0.55 * u
-			# Over a rock: up to 2.2 m, so the stream hides the low rib and the ledges' broken edges.
+			# Over a rock standing in the stream: the water hides the rib and the ledges' broken edges.
 			var ground := -1000.0
-			for di in [-1, 0, 1]:
-				ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
-			if ground + 0.18 > h and ground - h < 2.2:
-				h = minf(ground + 0.18, float(FALLS_DROPS[0][1]))
+			for di: int in [-2, -1, 0, 1, 2]:
+				for dk: int in [-1, 0, 1]:
+					ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j + dk) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
+			if ground + 0.3 > h and ground - h < 5.0 and x > FALLS_X0 + 2.0 and x < FALLS_X1 - 3.0:
+				h = minf(ground + 0.3, float(FALLS_DROPS[0][1]))
 			y[j * cols + i] = h
 			steep[j * cols + i] = st
 			land[j * cols + i] = la
@@ -1413,7 +1416,7 @@ func _mount_falls(arr: Array) -> void:
 ## calls), drawn only near enough to see them. Both take the sun's colour.
 func _build_falls_spray() -> void:
 	var at := Vector3((FALLS_X0 + FALLS_X1) * 0.5, field.water_level + 0.1, float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]))
-	var half := (FALLS_X1 - FALLS_X0) * 0.5 - 0.6
+	var half := (FALLS_X1 - FALLS_X0) * 0.5 - 2.0
 	var drops := ParticleProcessMaterial.new()
 	drops.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	drops.emission_box_extents = Vector3(half, 0.1, 0.4)

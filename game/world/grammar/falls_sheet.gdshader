@@ -8,8 +8,8 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, shadows_disabled, diffu
 
 uniform vec3 deep_color : source_color = vec3(0.17, 0.36, 0.42);
 uniform vec3 body_color : source_color = vec3(0.50, 0.71, 0.76);
-uniform vec3 foam_color : source_color = vec3(0.95, 0.975, 0.98);
-uniform float gain = 0.82;
+uniform vec3 foam_color : source_color = vec3(0.80, 0.88, 0.90);
+uniform float gain = 0.72;
 
 float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -37,9 +37,12 @@ void fragment() {
 	// Boiling water where it lands and along each ledge.
 	float boil = vnoise(vec2(x * 1.9, s * 1.1) + vec2(0.0, TIME * 0.7));
 	float white = smoothstep(0.42, 0.78, strand) * mix(0.45, 0.85, fall);
-	white = max(white, smoothstep(0.75 - land * 0.75, 1.05 - land * 0.7, boil + land * 0.35));
+	float foam = smoothstep(0.92 - land * 0.55, 1.12 - land * 0.45, boil + land * 0.25);
 	vec3 col = mix(deep_color, body_color, smoothstep(0.15, 0.62, strand));
-	col = mix(col, foam_color, clamp(white, 0.0, 1.0));
+	col = mix(col, foam_color * mix(0.78, 1.0, fine), clamp(white, 0.0, 1.0));
+	// The boil keeps its lumps: lit crowns over blue-grey hollows, never one white sheet.
+	col = mix(col, foam_color * mix(0.66, 1.04, smoothstep(0.30, 0.75, boil)), foam * 0.92);
+	white = max(white, foam);
 	float edge = cover * 1.5 - (1.0 - strand) * 0.9;
 	float alpha = smoothstep(0.0, 0.18, edge);
 	if (veil > 0.5) {
