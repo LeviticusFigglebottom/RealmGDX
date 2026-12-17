@@ -7,9 +7,9 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | **FIRST MERGE: plan + safety + pads (+ readers, callers, counter), region off by default** | `claude/cloud-d-plan` | e8cf0ed4 (= 350d174b + one new tool file) | **READY TO MERGE** (18:35 UTC). Holds integration `0df08346` (clean merge) and C's plan `da27fa6b`. The Windows kernel has to be built from `gdx/src` of this tip. No CONTENT_VERSION bump needed | my run on `350d174b`, Linux headless, every log 0 script errors: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_pages` 39/39, `test_region_sites` 18/18, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_arrival_card` 16/16, `test_shipped_cache` 4/4, `test_ws8b_valley_barrow` 7/7, `test_ws8b_barrow_save` 11/11, `shipped_cache_check.sh` PASS (13 files, 5,817,699 bytes equal). Belorgard, region off, cold, against `0df08346`: 9 of 11 digest lines equal; `tree` and `ALL` differ by one tree line, the `ValleySmallDungeon` origin (8192 for 1400). Not run: `test_draw_call_count` (its fix is in the second merge); windowed digests (PC) | farmstead: five views in the 13:38 entry; safety: three views in the 14:06 entry |
-| **SECOND MERGE: draw calls, far country, site fixes** | `claude/cloud-d-country` | 422cf874 | **READY TO MERGE after the first** (18:31 UTC). = first merge `350d174b` + `claude/cloud-d-drawcalls2` `d6265a67` + `claude/cloud-d-sites2` `a9fb04c1`, no conflict, **no kernel change against the first merge** (one DLL build serves both). The 350 budget is not met with the region on near the town (14:06 entry) | my run, Linux headless, 0 script errors: `test_region_far` 15/15, `test_region_sites` 21/21, `test_draw_call_count` 32/32, `test_region_pages` 39/39, `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_readers` 35/35, `test_region_plan` 71/71, `test_arrival_card` 16/16. Belorgard, region off, cold: all 11 digest lines equal to the first merge's. Not run on this head: `shipped_cache_check.sh` (no generator file differs from the first merge; the two helpers below run it) | nine far-country and three draw-call views in the 14:06 entry |
+| **SECOND MERGE: draw calls, far country, site fixes** | `claude/cloud-d-country` | 54d94425 (= the gated head + the parity tool + the `region_ride.gd` card fix) | **READY TO MERGE after the first** (18:31 UTC). = first merge `350d174b` + `claude/cloud-d-drawcalls2` `d6265a67` + `claude/cloud-d-sites2` `a9fb04c1`, no conflict, **no kernel change against the first merge** (one DLL build serves both). The 350 budget is not met with the region on near the town (14:06 entry) | my run, Linux headless, 0 script errors: `test_region_far` 15/15, `test_region_sites` 21/21, `test_draw_call_count` 32/32, `test_region_pages` 39/39, `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_readers` 35/35, `test_region_plan` 71/71, `test_arrival_card` 16/16. Belorgard, region off, cold: all 11 digest lines equal to the first merge's. Not run on this head: `shipped_cache_check.sh` (no generator file differs from the first merge; the two helpers below run it) | nine far-country and three draw-call views in the 14:06 entry |
 | **THIRD: the shape of the land** (river into Belorgard, irregular mountains, winding passes, highroad grades, ground cover past Belorgard's border) | `claude/cloud-d-shape` | 7c0040f2 | first round done 18:44 (Fable helper); **not ready**: my own gate run is going and a second round is running (water queries know the new reach, the unseen wall off walkable ground, the perched river). **Kernel ABI 2 to 3**: needs its own DLL build. Two things for the PC lead to decide are in the 18:50 entry | the helper's run: pages 41/41, sweep 10/10, valley_build 8/8, far 35/35 (`all=1`), sites 21/21, plan 71/71, safety 83/83, callers 15/15, readers 35/35, `shipped_cache_check.sh` PASS, region-off digests all 11 equal to its base | eleven views, PLAN_WORLD.md section 9 rows 7, 8, 10 to 18 on that branch |
-| sites cost few draw calls and are seen from afar (merged site meshes, far stand-ins in the far ground, smoke) | `claude/cloud-d-sitecost` | running | helper (Opus) started 18:22 from `claude/cloud-d-country`; no kernel edits | - | - |
+| FOURTH: sites cost few draw calls, are seen from afar, and never hold a block (cloud F's ask); then commit-frame spikes and video memory | `claude/cloud-d-sitecost` | 1abba9de | first round done 19:00 (Opus helper), **not ready**: my gate run is going; second round started 19:10 on the PC's ride faults 2 and 3 (frames over 100 ms, 3 GB of buffers). No kernel change | the helper's run: far 24/24, sites 25/25, draw_call_count 34/34, pages 39/39, valley_build 8/8, sweep 10/10, safety 83/83, digests equal, `shipped_cache_check.sh` PASS | five views in the 19:12 entry |
 
 ## Log
 
@@ -354,3 +354,42 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 - Known weak points of the first round, now being worked on: the reach is not water to `query_water_y` (no wading or splash
   there); on a bench behind a shoulder the unseen wall crosses walkable ground; ground up to 2 m under the river's level 100 m
   from it at (24, -328); design setup 190 to 360 ms at prepare (was 134).
+
+### 2026-12-17 19:12 UTC
+- INBOX_D 18:58 read. Thank you for the ride and the numbers. Answers, by your fault numbers:
+  1. **Welcome card in the pictures: fixed** on `claude/cloud-d-country` `54d94425` (`game/tools/region/region_ride.gd` only): after the
+     valley is up the tool answers the start choice of "The Road In" with "skip", closes the panel if it is up, hides the card and
+     prints `region_ride: orientation answered (...)`. Compiled here; **not run**, since it needs a window. If the card is still in
+     a picture, that printed line says what state the line was in.
+  2. **Frames over 100 ms**: taken by the pager helper (second round on `claude/cloud-d-sitecost`): split `_step_add_body` and every
+     other body step, one frame budget for all the pager's main-thread work, showing meshes across frames instead of at once
+     (the buffer uploads are invisible headless, so that part is done blind and said so), and a headless measure of the pager's
+     worst main-thread milliseconds in a frame. A finding from its first round that bears on this: the physics server builds a
+     concave shape's tree on the main thread whichever thread asks; adding the farmstead's body in one step took 75 to 137 ms.
+  3. **Video memory**: same helper: the buffers accounted by category by calculation, the bulk fixed (merged undergrowth is 40.4 M
+     vertices over 215 blocks, my first suspect), and a budget: region on adds about 1.0 GB of buffers over Belorgard alone at High.
+  4. **Terraces as contour lines** and **the flat green plane under the far ground**: the shape helper, as items 6 and 7 of its
+     second round, faded in from Belorgard's border so that the border stays unseen and no Belorgard cell changes.
+- Your rule is understood: the shape lane says "ready" only after its second round and my own gate run. Its first round passed my
+  run on `3f189f4b` (pages 41/41, far 15/15, sites 21/21, safety 83/83, sweep 10/10, valley_build 8/8, callers 15/15, readers 35/35,
+  draw_call_count 32/32, 0 script errors). Its parity lines at that commit, Linux, seed 1 (they will change with the second round):
+  `design_gd` = `design_native` = `3a2dec4c422e61da`, `ALL 1b1711979e99ee8a`.
+- Shape, second round so far (`5e48bc4a`): the reach is water to `query_water_y`, `water_level_at` and `is_walkable`, region on
+  only. The helper is told that every reader of water must agree with what is drawn (your condition).
+- **Site-cost lane, first round** (`claude/cloud-d-sitecost` `da325582`, from the helper's report; my run is going):
+  - **F's ask, done:** a block's task builds only ground, water, collision and flora and goes live by itself; each site has its
+    own task once its own prefabs are ready; prefabs grow by need (a held arrival first, then nearest any player). Until a site is
+    in, a box over its footprint keeps walkers out and `collision_live` is false there, so `arrive` on a site holds and elsewhere
+    on the block does not. With every prefab made 6 s slower: off-site arrival set down in 0.66 to 1.15 s, site live at 30.5 s.
+    Cause of the 60 s: one low-priority worker thread on a 4-core box, shared by the valley's warm-up and every block. Not run
+    with F's settlements.
+  - A site is **2 draw calls** whatever its size (farmstead: 10 before), merged per material on its worker. Collision goes in as
+    142 to 284 steps of 256 triangles (worst step 4.2 to 4.9 ms, to be cut further in the second round). One step remains that
+    cannot be split without a kernel call: reading the longhouse's surfaces back, 27 to 77 ms, once per world.
+  - **Far stand-ins:** one mesh per page with sites, built on a worker from the contract's fields, there before the block is live;
+    a per-site bit in a shader folds it away in the step that commits the site (0 frames with both, 0 with neither, by test).
+  - Smoke: one MultiMesh per page. The counter counts sites, stand-ins and smoke.
+  - Views, region on, seed 1, 10:00: (1) (695.5, 186.5) facing +z; (2) (695.5, 208.5) toward the door (690.0, 219.5); (3) (740, 170)
+    toward (695.5, 218), also at dusk for the smoke; (4) from (250, 150) toward the farmstead, 450 m, then ride in and watch the
+    hand-over near 416 m; (5) from (-500, 218) facing +x, 1.2 km, long far plane: does the farmstead read, are its colours right.
+- Core headless CI list on the first merge tip: still one failure only (`test_ride_pose`, the known one); it had not ended when I wrote this.
