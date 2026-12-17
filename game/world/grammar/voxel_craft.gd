@@ -1548,47 +1548,111 @@ func _quarry_crane(sd: int) -> Dictionary:
 	return _finish(p)
 
 
-## The Sunken Barrow's mouth: two leaning megaliths and a capstone set into a turf mound, the passage dark between
-## them, kerb stones and two fire bowls before it. The front is +Z.
+## The Sunken Barrow's mouth: a long grassed mound with a stone portal in its end, a slab-lined passage going back
+## into the dark, uprights stepping down on both sides of a forecourt, two fire bowls, candles left along the
+## passage and a dead thorn on the crown. The front is +Z.
 func _barrow_arch(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 192, 120, 208, sd)
-	# The mound behind (-Z), turf over stone.
-	for y in 64:
-		var t := float(y) / 64.0
-		var rr := 78.0 * sqrt(1.0 - t * t)
-		p.disc(p.one(&"moss", y / 9) if (y % 9) == 4 else p.one(&"tuft", y / 5), 0, -24, y, y, rr)
-	# Jambs.
+	var p := Pen.new(pal, 192, 150, 208, sd)
+	_barrow_mound(p)
+	# The passage: cleared through the earth, lined and roofed with slabs, black at the back.
+	p.clear(-32, 0, -30, 32, 87, 80)
+	p.fill(p.one(&"dark", 0), -33, 0, -36, 33, 84, -31)
+	p.fill(p.one(&"dstone", 1), -32, 77, -30, 31, 87, 62)
+	for k in 3:
+		for side: int in [-1, 1]:
+			_orthostat(p, side * 33, -23 + k * 14, 6, 6, 76, k + side + 3)
+	# The portal: two great uprights, the capstone across them, and a second slab let into the earth above.
 	for side: int in [-1, 1]:
-		for y in 88:
-			var lean := int(float(y) * 0.05)
-			var w := 15 - y / 22
-			var xc := side * (42 - lean)
-			p.fill(p.one(&"stone", (y / 6) + side), xc - w, y, 12 - y / 30, xc + w, y, 70 - y / 12)
-		p.fill(p.one(&"moss", side), side * 42 - 14, 0, 62, side * 42 + 14, 3, 72)
-	# Capstone and a smaller stone upon it.
-	p.slab(&"stone", -64, 88, 6, 63, 101, 74, 7)
-	p.slab(&"dstone", -52, 102, 14, 40, 106, 62, 5)
-	p.fill(p.one(&"moss", 3), -64, 102, 6, -53, 102, 40)
-	p.fill(p.one(&"moss", 4), 30, 107, 20, 40, 107, 50)
-	# The passage: cleared through the mound, dark at the back.
-	p.clear(-26, 0, -30, 26, 76, 80)
-	p.fill(p.one(&"dark", 0), -27, 0, -36, 27, 80, -31)
-	p.slab(&"stone", -30, 77, -30, 29, 87, 11, 6)
-	for z in range(-30, 12, 14):
-		for side2: int in [-1, 1]:
-			p.slab(&"stone", side2 * 34 - 7, 0, z, side2 * 34 + 7, 76, z + 12, 9)
-	# Kerb stones and fire bowls.
-	for k in 4:
-		for side3: int in [-1, 1]:
-			var kx := side3 * (62 + k * 9)
-			p.drum(&"stone", kx, 84 - k * 4, 0, 10 + (k * 5 + sd) % 9, 5.0)
-	for side4: int in [-1, 1]:
-		var fx := side4 * 60
-		p.drum(&"stone", fx, 96, 0, 12, 4.0)
-		p.drum(&"iron", fx, 96, 13, 14, 6.0)
-		p.drum(&"lamp", fx, 96, 15, 17, 4.0)
-		p.light(p.cx + fx, 20 + p.gy, p.cz + 96, Color(1.0, 0.58, 0.22), 2.4, 9.5)
+		_orthostat(p, side * 40, 38, 13, 27, 87, side + 1)
+	p.fill(p.one(&"dstone", 0), -58, 88, 10, 57, 88, 68)
+	p.fill(p.one(&"stone", 0), -62, 89, 8, 61, 101, 71)
+	p.fill(p.one(&"stone", 1), -60, 102, 8, 58, 103, 68)
+	for c: Array in [[-62, 98, 66, -55, 103, 71], [55, 99, 64, 61, 103, 71], [-62, 89, 69, -59, 93, 71], [38, 101, 69, 54, 103, 71]]:
+		p.clear(c[0], c[1], c[2], c[3], c[4], c[5])        # weathered corners
+	p.fill(p.one(&"stone", 3), -40, 104, 6, 44, 111, 44)
+	# Turf creeping over the stones.
+	for t: Array in [[-60, 104, 8, -42, 105, 40], [-60, 104, 41, -50, 104, 54], [40, 104, 8, 58, 105, 34], [-34, 112, 6, 30, 113, 28], [4, 112, 29, 22, 112, 38]]:
+		p.fill(p.one(&"moss", int(t[0]) & 3), t[0], t[1], t[2], t[3], t[4], t[5])
+	# A ring and its spokes, cut into the face of the capstone.
+	for a in 40:
+		var an := TAU * float(a) / 40.0
+		for rr: float in [5.0, 2.0]:
+			p.fill(p.one(&"dark", 0), int(round(cos(an) * rr)) - 1, int(round(sin(an) * rr)) + 95, 71, int(round(cos(an) * rr)) - 1, int(round(sin(an) * rr)) + 95, 71)
+	for side: int in [-1, 1]:
+		for k in 3:
+			p.fill(p.one(&"dark", 0), side * (16 + k * 9), 91 + k, 71, side * (16 + k * 9), 99 - k, 71)
+	# The forecourt: uprights stepping down and forward on each side, like arms held open.
+	for side: int in [-1, 1]:
+		_orthostat(p, side * 60, 62, 8, 8, 64 + int(p.r(side + 3) * 8.0), side + 4)
+		_orthostat(p, side * 73, 74, 7, 7, 44 + int(p.r(side + 5) * 8.0), side + 5)
+		_orthostat(p, side * 81, 88, 6, 6, 24 + int(p.r(side + 7) * 8.0), side + 2)
+	# Trodden earth and a few flags, flush with the ground.
+	for f: Array in [[-24, 58, -3, 74], [0, 56, 22, 70], [-25, 34, 1, 54], [4, 30, 24, 52]]:
+		p.fill(p.one(&"cobble", int(f[0]) & 3), f[0], 0, f[1], f[2], 0, f[3])
+	# Fire bowls on pillars, and the candles people leave along the passage.
+	for side: int in [-1, 1]:
+		var fx := side * 48
+		_orthostat(p, fx, 92, 4, 4, 14, side + 1)
+		p.drum(&"iron", fx, 92, 15, 15, 4.0)
+		p.drum(&"iron", fx, 92, 16, 17, 6.0)
+		p.drum(&"lamp", fx, 92, 18, 19, 4.0)
+		p.drum(&"lamp", fx, 92, 20, 22, 2.0)
+		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, Color(1.0, 0.58, 0.22), 1.5, 8.5)
+		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 8, 4], [22, -14, 6], [19, -11, 3]]:
+			var cx2 := side * int(c[0]) + (2 if side < 0 else 0)
+			p.fill(p.one(&"straw", 0), cx2, 0, c[1], cx2 + 1, int(c[2]) - 1, int(c[1]) + 1)
+			p.fill(p.one(&"lamp", 0), cx2, c[2], c[1], cx2, int(c[2]) + 1, c[1])
+	p.light(p.cx, 14 + p.gy, p.cz, Color(1.0, 0.66, 0.34), 0.9, 4.0)
+	# A dead thorn on the crown.
+	p.beam(&"deadwood", Vector3(-22, 88, -34), Vector3(-17, 116, -30), 4)
+	for b: Array in [[-17, 114, -30, -34, 134, -26, 3], [-17, 116, -30, -4, 138, -36, 3], [-28, 127, -28, -46, 132, -20, 2], [-10, 128, -33, 12, 132, -28, 2], [-34, 134, -26, -36, 146, -34, 2],
+			[-4, 138, -36, -12, 147, -30, 2], [2, 130, -30, 14, 142, -26, 2], [-40, 130, -22, -52, 142, -18, 2]]:
+		p.beam(&"deadwood", Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]), b[6])
 	return _finish(p)
+
+
+## The barrow's earth: one long grassed back, highest over the chamber, in 2-voxel steps. Its greens are the
+## ground's own, in broad patches, so the mound reads as risen out of the hill and not set down on it.
+func _barrow_mound(p: Pen) -> void:
+	var grass: Array = pal.groups[&"grass"]
+	for z in range(-100, 62, 2):
+		for x in range(-84, 84, 2):
+			var u := absf(float(x) + 0.5) / 84.0
+			var v := absf(float(z) + 14.0) / (76.0 if z > -14 else 86.0)
+			var q := 1.0 - pow(u, 2.6) - pow(v, 2.6)
+			if q <= 0.0:
+				continue
+			var h := int(100.0 * pow(q, 0.6) + 2.0 * VoxelVolume.hash3(x / 10, p.sd, z / 10)) / 2 * 2
+			if h < 2:
+				continue
+			var patch := VoxelVolume.hash3(int(floor(float(x) / 14.0)), p.sd + 1, int(floor(float(z) / 14.0))) * 3.0 + VoxelVolume.hash3(x, p.sd + 2, z) * 1.4
+			p.fill(grass[int(patch) % grass.size()], x, 0, z, x + 1, h - 1, z + 1)
+
+
+## One upright slab: a single grey, edges broken in long steps, a worn shoulder, damp dark at the foot, moss on top.
+func _orthostat(p: Pen, x: int, z: int, hw: int, hd: int, h: int, k: int) -> void:
+	var grey := p.one(&"stone", k)
+	for y in range(0, h, 4):
+		var c := y / 4
+		var l := int(VoxelVolume.hash3(p.sd + x, c / 4, z) * 2.4)
+		var r2 := int(VoxelVolume.hash3(p.sd + z, c / 5, x) * 2.4)
+		var f := int(VoxelVolume.hash3(p.sd + x, c / 3, z + 9) * 2.0)
+		if h > 20 and y >= h - 8:
+			l += 2 if k & 1 else 0
+			r2 += 0 if k & 1 else 2
+		p.fill(p.one(&"dstone", k) if y == 0 else grey, x - hw + l, y, z - hd, x + hw - r2, mini(y + 3, h - 1), z + hd - f)
+	# Lichen and weathering on the face that is seen.
+	for n in (h * hw) / 160:
+		var lx := x - hw + 2 + int(VoxelVolume.hash3(p.sd + n, x, z) * float(hw * 2 - 6))
+		var ly := 3 + int(VoxelVolume.hash3(p.sd + n, z, x + 7) * float(h - 10))
+		var id_v: int = p.one(&"moss", n) if n % 3 == 0 else p.one(&"stone", k + 1 + n % 2)
+		for yy in range(ly, ly + 2 + n % 4):
+			for xx in range(lx, lx + 3 + (n + yy) % 3):
+				for zz in range(z + hd, z + hd - 3, -1):
+					if p.vol.get_voxel(p.cx + xx, p.gy + yy, p.cz + zz) != 0:
+						p.vol.set_voxel(p.cx + xx, p.gy + yy, p.cz + zz, id_v)
+						break
+	p.fill(p.one(&"moss", k), x - hw + 3, h, z - hd, x + hw / 3, h, z + hd / 3)
 
 
 ## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
@@ -2077,8 +2141,8 @@ func _hay_wagon(sd: int) -> Dictionary:
 			p.fill(p.one(&"hay", (x / 3 + k) % 4), x, y, -mini(zr, 13), x, y + 3, mini(zr, 13))
 	p.beam(&"oak", Vector3(wx + 52, 12, -5), Vector3(wx + 76, 1, -5), 1)
 	p.beam(&"oak", Vector3(wx + 52, 12, 5), Vector3(wx + 76, 1, 5), 1)
-	p.beam(&"oak", Vector3(wx + 20, 40, 2), Vector3(wx + 8, 58, 6), 1)
-	p.fill(p.one(&"iron", 0), wx + 6, 58, 5, wx + 9, 61, 7)
+	# The fork, left standing in the load: tines down in the hay, only the shaft and its grip to be seen.
+	p.beam(&"oak", Vector3(wx + 20, 38, 2), Vector3(wx + 16, 54, 3), 2)
 	return _finish(p)
 
 

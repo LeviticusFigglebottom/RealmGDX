@@ -1,0 +1,320 @@
+extends SceneTree
+## Lane first-look (docs/prod/first-look/README.md): a new journey as a player meets it, windowed, through the real
+## launcher: title -> New Journey -> Who You Are -> Begin -> the valley, then the road to the Flagon's door on foot
+## (the move keys, real collision), the hours of the day, the landmarks and the first talk.
+##   godot --path game --script res://tools/visual_audit/first_look.gd -- out=<dir> [res=1920x1080] [disc=blade|bow|staff]
+##     [seed=N] [preset=<creator preset>] [only=arrival,choice,walk,hours,land,yard,talk] [hours=5.5,6.5,12,17,18,...]
+## Shots: `<tag>_<shot>.jpg`. Nothing is staged before Begin; after it every shot names what moved the hero.
+
+const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const PATHS := {
+	"blade": ["raised.market_town", "youth.poacher", "became.hunter", "drive.debt"],
+}
+
+var _a := {"out": "user://first_look", "res": "1920x1080", "disc": "blade", "seed": "", "preset": "wayfarer",
+	"only": "arrival,choice,walk,hours,land,yard,talk", "hours": "5.6,6.6,9,12,16,17.5,18,18.5,19,19.5,20.2,0", "weather": "", "tag": ""}
+var _res := Vector2i(1920, 1080)
+var _launcher: Node = null
+var _t_valley := 0
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var kv := a.split("=", true, 1)
+		if kv.size() == 2:
+			_a[kv[0]] = kv[1]
+	var wh := String(_a.res).split("x")
+	_res = Vector2i(int(wh[0]), int(wh[1]))
+	if String(_a.tag) == "":
+		_a.tag = "%s%s" % [_a.disc, ("_s" + String(_a.seed)) if String(_a.seed) != "" else ""]
+	call_deferred("_run")
+
+
+func _wants(part: String) -> bool:
+	return part in String(_a.only).split(",")
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await process_frame
+
+
+func _seconds(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+
+
+func _save(shot: String, note := "") -> void:
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	var path := "%s/%s_%s.jpg" % [_a.out, _a.tag, shot]
+	img.save_jpg(path, 0.92)
+	print("first_look: %s %s" % [path.get_file(), note])
+
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("first_look: needs a real window")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(String(_a.out))
+	var tmp := OS.get_user_data_dir().path_join("first_look_tmp")
+	DoorTest._rm_tree(tmp)
+	DirAccess.make_dir_recursive_absolute(tmp)
+	root.mode = Window.MODE_WINDOWED
+	root.borderless = true
+	root.size = _res
+	root.position = Vector2i.ZERO
+	await _frames(6)
+	_launcher = DoorTest.make_launcher(self, tmp, "first")
+	await _seconds(1.5)
+	var menu: MainMenu = _launcher.get("menu_node") as MainMenu
+	menu.start_new_game_flow(1)
+	await _seconds(0.5)
+	if String(_a.seed) != "":
+		menu.set_world_seed(int(String(_a.seed)))
+	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
+		menu.set_wizard_step(st)
+		await _seconds(0.4 if st != MainMenu.STEP_HISTORY else 2.0)
+	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
+	await _seconds(0.8)
+	var cc: CharacterCreator = menu._creator_view
+	if cc == null:
+		push_error("first_look: the creator did not open")
+		quit(1)
+		return
+	cc.apply_preset(String(_a.preset))
+	cc.set_page("lifepath")
+	var stages := CreatorRules.stage_ids()
+	for i in stages.size():
+		cc.choose_option(stages[i], String((PATHS["blade"] as Array)[i]), false)
+	cc.choose_discipline(String(_a.disc))
+	cc.set_character_name("Maud Fenwick")
+	cc.set_page("summary")
+	await _seconds(0.3)
+	(cc.find_child("CreatorNextButton", true, false) as Button).pressed.emit()
+	var t0 := Time.get_ticks_msec()
+	while (_launcher.get("active_world") == null or not (_launcher.get("active_world") as Node) is LivingValley) and Time.get_ticks_msec() - t0 < 120000:
+		await process_frame
+	var v := _launcher.get("active_world") as LivingValley
+	if v == null:
+		push_error("first_look: Begin did not reach the valley")
+		quit(1)
+		return
+	_t_valley = Time.get_ticks_msec()
+	print("first_look: Begin -> valley node %d ms" % (_t_valley - t0))
+	await _arrival(v)
+	if String(_a.weather) != "":
+		v.set_live_weather(String(_a.weather))
+	if _wants("choice"):
+		await _choice(v)
+	if _wants("walk"):
+		await _walk(v)
+	if _wants("hours"):
+		await _hours(v)
+	if _wants("land"):
+		await _land(v)
+	if _wants("yard"):
+		await _yard(v)
+	if _wants("talk"):
+		await _talk(v)
+	print("first_look: done")
+	quit(0)
+
+
+## From the card's lift: what the player sees, second by second, hands off the keys.
+func _arrival(v: LivingValley) -> void:
+	var veil: CanvasLayer = _launcher.call(&"loading_veil")
+	while veil != null and veil.visible and Time.get_ticks_msec() - _t_valley < 30000:
+		await process_frame
+	var t0 := Time.get_ticks_msec()
+	print("first_look: the card is gone; weather=%s hour=%.2f pos=%s yaw=%.2f" % [v.weather_sim.weather_state if v.weather_sim != null else "?",
+		v.atmosphere_rig.get_hour(), v.player_actor.global_position, v.player_ctrl.cam_yaw])
+	if not _wants("arrival"):
+		await _seconds(7.0)
+		return
+	for t: float in [0.0, 1.0, 2.0, 3.0, 4.5, 6.0, 8.0, 12.0]:
+		while Time.get_ticks_msec() - t0 < int(t * 1000.0):
+			await process_frame
+		await _save("10_arrival_%04.1fs" % t, "draws=%d" % RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+
+
+func _choice(v: LivingValley) -> void:
+	var o: Node = v.get_node_or_null("ValleyOrientation")
+	if o == null:
+		return
+	# The keys the card shows, as a player presses them.
+	await _key(&"dialogue_next")
+	await _seconds(0.3)
+	await _save("11_choice_second")
+	await _key(&"dialogue_choice_1")
+	await _seconds(1.0)
+	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
+
+
+func _key(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = down
+		Input.parse_input_event(ev)
+		await _frames(3)
+
+
+func _face(v: LivingValley, to: Vector3, pitch := -0.2) -> void:
+	var d := to - v.player_actor.global_position
+	v.player_ctrl.cam_yaw = atan2(-d.x, -d.z)
+	v.player_ctrl.cam_pitch = pitch
+
+
+## Walks with the move key toward each point in turn; a shot every `every` seconds. Reports where the hero sticks.
+func _walk_to(v: LivingValley, pts: Array, shot: String, every := 1.6, max_s := 60.0) -> void:
+	var a := v.player_actor
+	var n := 0
+	var t0 := Time.get_ticks_msec()
+	var t_shot := 0
+	for p: Vector3 in pts:
+		var best := INF
+		var t_best := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+			var d := Vector2(p.x - a.global_position.x, p.z - a.global_position.z).length()
+			if d < 0.9:
+				break
+			if d < best - 0.15:
+				best = d
+				t_best = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - t_best > 2500:
+				print("first_look: STUCK %s at %s toward %s (%.1f m left)" % [shot, a.global_position, p, d])
+				break
+			var dv := p - a.global_position
+			v.player_ctrl.cam_yaw = lerp_angle(v.player_ctrl.cam_yaw, atan2(-dv.x, -dv.z), 0.08)
+			Input.action_press(&"move_forward")
+			await process_frame
+			if Time.get_ticks_msec() - t_shot > int(every * 1000.0):
+				t_shot = Time.get_ticks_msec()
+				await _save("%s_%02d" % [shot, n], "pos=%s" % a.global_position)
+				n += 1
+	Input.action_release(&"move_forward")
+	await _seconds(0.6)
+	await _save("%s_%02d_end" % [shot, n], "pos=%s" % a.global_position)
+
+
+## From where the journey opens to the Flagon's door, on foot.
+func _walk(v: LivingValley) -> void:
+	var e := FlagonDoor.of(v).entry()
+	var out: Vector3 = e["outside"]
+	var pts: Array = []
+	var arr: Object = v.get_node_or_null("ValleyArrival")
+	if arr != null:
+		pts = arr.call(&"road_points")
+	pts.append(out + (e["out_dir"] as Vector3) * 2.0)
+	await _walk_to(v, pts, "20_walk")
+
+
+## Through the Flagon's door with the interact key, then Marta: the first talk as a player has it.
+func _talk(v: LivingValley) -> void:
+	var e := FlagonDoor.of(v).entry()
+	await _stand(v, e["outside"], e["door"], -0.1, 0.8)
+	await _save("70_at_door")
+	await _key(&"interact")
+	var t0 := Time.get_ticks_msec()
+	while String(_launcher.get("active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	var sc: Node = _launcher.get("active_world")
+	var veil: CanvasLayer = _launcher.call(&"loading_veil")
+	while veil.visible and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	if String(_launcher.get("active_scene_id")) != "inn":
+		print("first_look: the door did not open")
+		return
+	await _seconds(2.0)
+	await _save("71_inn_first")
+	if _wants("inncam"):
+		var pc0: PlayerController = sc.get("pc")
+		for va: Array in [[344.5, 0.0, 0.0], [344.5, 0.18, 0.0], [356.5, 0.0, 0.0], [372.5, 0.0, 0.0], [372.5, 0.3, 0.0], [388.5, 0.2, 0.0], [404.5, 0.35, 0.0], [420.5, 0.35, 0.0]]:
+			pc0.actor.global_position = sc.call(&"vpos", Vector3(200.5, 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
+			pc0.cam_yaw = float(va[1]) + PI
+			pc0.actor.face_yaw = float(va[1])
+			await _seconds(1.0)
+			await _save("75_inncam_%03d_%02d" % [int(va[0]), int(float(va[1]) * 100.0)])
+	var b: Object = sc.get("bubble")
+	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
+	var pc: PlayerController = sc.get("pc")
+	pc.actor.global_position = marta.global_position + Vector3(-1.6, 0.1, -0.4)
+	var d := marta.global_position - pc.actor.global_position
+	pc.cam_yaw = atan2(-d.x, -d.z)
+	pc.actor.face_yaw = atan2(d.x, d.z)
+	await _seconds(0.5)
+	await _key(&"interact")
+	await _seconds(1.5)
+	var panel: DialoguePanel = sc.get("panel")
+	if not panel.visible:
+		sc.call(&"send", &"dialogue_choice", {"npc": marta.actor_id, "choice": "open"})
+		await _seconds(1.5)
+	print("first_look: talk open=%s choices=%d plaque=%s name=%s more=%s" % [panel.visible, panel.choice_buttons().size(), panel._plaque.size, panel._name.text, panel._more.text])
+	await _save("72_marta_first")
+	for _i in panel.choice_buttons().size() - 1:
+		panel.move_selection(1)
+	await _seconds(0.5)
+	await _save("73_marta_last_row")
+
+
+func _hours(v: LivingValley) -> void:
+	var views := [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
+	v.hud.visible = false
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	for hs: String in String(_a.hours).split(","):
+		v.atmosphere_rig.set_hour(float(hs))
+		for vw: Array in views:
+			await _stand(v, vw[1], vw[2])
+			await _save("40_hour_%05.2f_%s" % [float(hs), vw[0]])
+	v.atmosphere_rig.set_hour(18.0, false)
+	v.hud.visible = true
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = true
+	v.player_ctrl.input_enabled = true
+
+
+func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle := 0.5) -> void:
+	v.world.teleport_player(v.player_actor, Vector3(p.x, v.world.ground_y_at(p.x, p.z) + 0.1, p.z))
+	v.player_actor.velocity = Vector3.ZERO
+	var d := look - p
+	var yaw := atan2(-d.x, -d.z)
+	v.player_actor.face_yaw = yaw + PI
+	v.player_actor.rotation.y = yaw + PI
+	v.player_ctrl.cam_yaw = yaw
+	v.player_ctrl.cam_pitch = pitch
+	await _seconds(settle)
+
+
+func _land(v: LivingValley) -> void:
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	for h: float in [9.0, 18.0, 20.0]:
+		v.atmosphere_rig.set_hour(h)
+		var w: Vector3 = v.world.waterfall_pos
+		var b: Vector3 = v.world.barrow_pos
+		for s: Array in [["falls_spit", Vector3(-75.5, 0, -157.5), w, 0.12], ["falls_near", Vector3(-71.0, 0, -156.5), w, 0.2], ["falls_far", Vector3(-52, 0, -128), w, 0.02],
+				["barrow_14", b + (Vector3.ZERO - b).normalized() * 14.0, b, -0.05], ["barrow_7", b + (Vector3.ZERO - b).normalized() * 7.0, b, 0.0],
+				["barrow_side", b + Vector3(13, 0, -9), b, -0.1], ["smithy", Vector3(13.0, 0, 13.0), v.world.smithy_pos, -0.1],
+				["stable", (ValleyMounts.of(v).stable["xf"] as Transform3D) * Vector3(1.0, 0.0, 7.5), ValleyMounts.of(v).stable["pos"], -0.12]]:
+			await _stand(v, s[1], s[2], float(s[3]), 1.2)
+			await _save("50_%s_%02d" % [s[0], int(h)], "pos=%s" % v.player_actor.global_position)
+	v.atmosphere_rig.set_hour(18.0, false)
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = true
+	v.player_ctrl.input_enabled = true
+
+
+## From the Flagon's door to Ser Aldric's yard, by day.
+func _yard(v: LivingValley) -> void:
+	v.atmosphere_rig.set_hour(10.0)
+	var e := FlagonDoor.of(v).entry()
+	var p0: Vector3 = (e["outside"] as Vector3) + (e["out_dir"] as Vector3) * 1.5
+	await _stand(v, p0, p0 + Vector3(10, 0, 8))
+	await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
