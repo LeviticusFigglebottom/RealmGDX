@@ -19,6 +19,9 @@ var _rows: Array = []
 var _res := Vector2i(1920, 1080)
 var _post_us: Array[int] = []
 var _pre_us: Array[int] = []
+## P1 perf: the pipeline monitors at each drawn frame for a while after a trigger (are they per frame or totals?).
+var _pipe_log: Array = []
+var _pipe_log_left := 0
 
 
 func _initialize() -> void:
@@ -80,6 +83,16 @@ func _inn() -> Node:
 
 func _on_post() -> void:
 	_post_us.append(Time.get_ticks_usec())
+	if _pipe_log_left > 0:
+		_pipe_log_left -= 1
+		_pipe_log.append(_pipes())
+
+
+## The five pipeline-compilation monitors: canvas, mesh, surface, draw, specialization.
+func _pipes() -> Array[int]:
+	return [int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS)), int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH)),
+		int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)), int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)),
+		int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))]
 
 
 func _on_pre() -> void:
@@ -180,6 +193,14 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 	var n_before := _post_us.size()
 	var t0 := Time.get_ticks_usec()
 	var f0 := Engine.get_process_frames()
+	_pipe_log = [_pipes()]
+	_pipe_log_left = 400
+	LoadTrace.reset()
+	var veil0: Object = _launcher.call(&"loading_veil") if _launcher.has_method(&"loading_veil") else null
+	var pumped0 := int(veil0.get(&"pumped")) if veil0 != null and veil0.get(&"pumped") != null else 0
+	if veil0 != null and _shots and veil0.get(&"pump_capture_dir") != null:
+		veil0.set(&"pump_capture_dir", "%s/pump_%s" % [_out, shot])
+		DirAccess.make_dir_recursive_absolute("%s/pump_%s" % [_out, shot])
 	trigger.call()
 	var veil: Object = _launcher.call(&"loading_veil") if _launcher.has_method(&"loading_veil") else null
 	var raised0 := int(veil.get(&"raised")) if veil != null else 0
@@ -219,6 +240,16 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 			await process_frame
 		row["veil_down_ms"] = (Time.get_ticks_usec() - t0) / 1000
 		row["veil_after_first_ms"] = (Time.get_ticks_usec() - t_first) / 1000
+		if veil.get(&"pumped") != null:
+			row["veil_pumped_frames"] = int(veil.get(&"pumped")) - pumped0
+			row["veil_sweep"] = veil.get(&"last_sweep")
+			veil.set(&"pump_capture_dir", "")
+	var vt: Variant = _launcher.get("last_veiled_timings")
+	if vt is Dictionary and not (vt as Dictionary).is_empty():
+		row["veiled"] = (vt as Dictionary).duplicate()
+		row["veiled"]["raise_after_trigger_ms"] = (int(vt["raised_at_us"]) - t0) / 1000
+		(row["veiled"] as Dictionary).erase("raised_at_us")
+		_launcher.set("last_veiled_timings", {})
 	var sw: Variant = _launcher.get("last_swap_timings")
 	if sw is Dictionary:
 		row["swap"] = (sw as Dictionary).duplicate()
@@ -226,6 +257,15 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 	if w != null and w.get("world") != null:
 		row["world_stages"] = (w.get("world") as Object).get("build_timings")
 		row["valley_ready"] = w.get("ready_timings")
+		var ow: Variant = (w.get("world") as Object).get("overworld")
+		if ow != null and (ow as Object).get("stats") is Dictionary:
+			var keep := {}
+			var st: Dictionary = (ow as Object).get("stats")
+			for k: String in st:
+				if k.ends_with("_ms") or k.begins_with("t_") or k == "craft_cache" or k == "slow_prefabs":
+					keep[k] = st[k]
+			row["overworld_stats"] = keep
+	row["trace"] = LoadTrace.snapshot()
 	var inn := _inn()
 	if inn != null and inn.get("load_ms") != null:
 		row["inn_ready"] = inn.get("load_ms")
@@ -251,6 +291,18 @@ func _after_load(kind: String) -> void:
 	var t0 := Time.get_ticks_usec()
 	var last := t0
 	var last_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var inn_diag := func() -> String:
+		if kind != "inn" or lv.get("bubble") == null:
+			return ""
+		var b: Object = lv.get("bubble")
+		var st: Variant = lv.get("mview").get("stream") if lv.get("mview") != null else null
+		var sd := ""
+		if st != null:
+			sd = " stream %d/%d lockstep_builds %d late %d" % [int((st as Object).call("ready_count")), int((st as Object).call("total")),
+				int((st as Object).get("lockstep_builds")), int((st as Object).get("late"))]
+		return " bubble host %.1f people %.1f slow_ticks %d%s" % [float((b.get("perf") as Dictionary).get("host", 0.0)),
+			float((b.get("perf") as Dictionary).get("people", 0.0)), (b.get("slow_ticks") as Array).size(), sd]
+	var diag0: String = inn_diag.call()
 	while true:
 		var t := float(Time.get_ticks_usec() - t0) / 1e6
 		if t >= _walk:
@@ -271,10 +323,9 @@ func _after_load(kind: String) -> void:
 		if dt > 33.0:
 			over_33 += 1
 		if dt > 100.0:
-			over_100.append("%.0f ms at %.1f s [proc %.1f phys %.1f nodes %+d pipelines %d/%d/%d]" % [dt, t,
+			over_100.append("%.0f ms at %.1f s [proc %.1f phys %.1f nodes %+d pipelines c/m/s/d/sp %s%s]" % [dt, t,
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
-				nodes - last_nodes, int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS)),
-				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH)), int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE))])
+				nodes - last_nodes, "/".join(_pipes().map(func(x: int) -> String: return str(x))), inn_diag.call()])
 		last_nodes = nodes
 	if pc != null and is_instance_valid(pc):
 		(pc as Object).set("input_enabled", true)
@@ -292,6 +343,16 @@ func _after_load(kind: String) -> void:
 	for v: float in s:
 		tot += v
 	var row: Dictionary = _rows[_rows.size() - 1]
+	# The pipeline monitors per drawn frame since the trigger, only where they changed: [frame index, c, m, s, d, sp].
+	var pl: Array = []
+	var prev_p: Array = []
+	for i in _pipe_log.size():
+		if _pipe_log[i] != prev_p:
+			pl.append([i] + _pipe_log[i])
+			prev_p = _pipe_log[i]
+	row["pipelines_by_frame"] = pl.slice(0, 40)
+	if kind == "inn":
+		row["inn_diag"] = [diag0, inn_diag.call()]
 	row["after"] = {"seconds": _walk, "frames": n, "fps_avg": snappedf(1000.0 * n / tot, 0.1), "fps_1pct_low": snappedf(1000.0 / wa, 0.1),
 		"frame_ms_p50": snappedf(s[n / 2], 0.1), "frame_ms_max": snappedf(s[n - 1], 0.1), "frames_over_33ms": over_33,
 		"frames_over_100ms": over_100.size(), "over_100ms": over_100.slice(0, 16),

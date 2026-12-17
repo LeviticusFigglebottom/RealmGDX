@@ -141,6 +141,8 @@ var use_loading_veil: bool = true
 ## P1 perf: build the Sunken Flagon behind the loading card of a New Journey / Continue (prewarm_inn).
 var prewarm_inn_on_start: bool = true
 var last_prewarm_ms: int = 0
+## P1 perf: the last card's phases (door_perf): when it was raised (usec), until drawn, the job, the lowering.
+var last_veiled_timings: Dictionary = {}
 var _veil: CanvasLayer = null
 var _veiled_busy: bool = false
 ## ws7b: the purse, satchel and deeds of a door-entered interior left by realm travel (F7) instead of its door, held
@@ -732,13 +734,20 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	if _veiled_busy:
 		return
 	_veiled_busy = true
+	var t0 := Time.get_ticks_usec()
 	var v := loading_veil()
 	move_child(v, get_child_count() - 1)
 	v.call(&"raise", title, line, place)
 	await v.call(&"drawn")
+	var t1 := Time.get_ticks_usec()
+	LoadTrace.pump = Callable(v, &"pump_frame")   # P1 perf: the card keeps moving while the load blocks
 	job.call()
+	LoadTrace.pump = Callable()
+	var t2 := Time.get_ticks_usec()
 	_veiled_busy = false
 	await v.call(&"lower")
+	last_veiled_timings = {"raised_at_us": t0, "card_drawn_ms": (t1 - t0) / 1000, "job_ms": (t2 - t1) / 1000,
+		"lower_ms": (Time.get_ticks_usec() - t2) / 1000}
 
 
 ## FlagonDoor's hand-off (deferred): through the door behind the card.

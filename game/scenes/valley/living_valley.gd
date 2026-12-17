@@ -445,6 +445,7 @@ func _rt_mark(phase: StringName) -> void:
 	if phase != &"":
 		ready_timings[phase] = (now - _rt_last_us) / 1000
 	_rt_last_us = now
+	LoadTrace.tick()   # P1 perf: the loading card may draw here
 
 
 func _ready() -> void:

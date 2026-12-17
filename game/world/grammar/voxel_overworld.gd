@@ -122,7 +122,7 @@ func _build_terrain() -> void:
 		out[t] = M.build_tile(fld, t),
 		n, -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	LoadTrace.add("overworld.terrain_mesh_wait", lt)
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
@@ -203,7 +203,7 @@ func _build_far_ring() -> void:
 		rows[j] = r
 		tops[j] = tc,
 		RING_N, -1, true, "voxel far ring")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -521,7 +521,7 @@ func _build_flora() -> void:
 	var out: Array = []
 	out.resize(cells)
 	var grp := WorkerThreadPool.add_group_task(_cover_task.bind(out), cells, -1, true, "voxel cover")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	var cover_n := 0
 	for t in cells:
 		var fam: Dictionary = (out[t] as Array)[0]
@@ -924,6 +924,7 @@ func _build_dressing() -> void:
 	var tt := Time.get_ticks_msec()
 	stats["t_grow"] = tt - _t_dress
 	var slow := {}
+	var t_first_read := -1
 	for i in ukeys.size():
 		if int((built[i] as Dictionary).get("grow_ms", 0)) > 1500:
 			slow[ukeys[i]] = int((built[i] as Dictionary)["grow_ms"])
@@ -937,8 +938,11 @@ func _build_dressing() -> void:
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
 				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+				if t_first_read < 0:
+					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		pm["surfaces"] = surfs
 	stats["t_read"] = Time.get_ticks_msec() - tt
+	stats["t_read_first"] = t_first_read
 	stats["slow_prefabs"] = slow
 	tt = Time.get_ticks_msec()
 	# 2. Sites are grouped per chunk; each chunk's meshes are merged on a worker thread.
@@ -975,7 +979,7 @@ func _build_dressing() -> void:
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")
-	WorkerThreadPool.wait_for_group_task_completion(grp2)
+	LoadTrace.wait_group(grp2)
 	stats["t_merge"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
 	var batches := {}
@@ -1268,7 +1272,7 @@ func _build_water() -> void:
 	var out: Array = []
 	out.resize(tiles)
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	var batch := Kit.Batch.new()
 	for t in tiles:
 		var a: Array = out[t]
