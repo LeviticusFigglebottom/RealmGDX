@@ -240,6 +240,9 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 
 func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
+	var building := 0
+	var next: Page = null
+	var next_d := FIELD_M
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		var d := _distance(RegionGrid.page_rect(p), focus)
@@ -253,14 +256,12 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				if visuals:
 					_misc_steps.append(_step_proxies.bind(pg, 0))
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
+			else:
+				building += 1
 			continue
-		if pg.field == null and d < FIELD_M:
-			pg.t0 = Time.get_ticks_msec()
-			pg.field = RegionPageField.new()
-			pg.field.setup_page(design, p, seed_val, use_native)
-			# The page task only hands out work and waits. It runs at high priority so that it never holds a low-priority slot
-			# its own groups need: a 4-thread machine has one such slot, and the page would wait on itself for ever.
-			pg.task = WorkerThreadPool.add_task(_page_task.bind(pg), true, "region page")
+		if pg.field == null and d < next_d:
+			next = pg
+			next_d = d
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
 			pg.field = null
 			pg.ready = false
@@ -270,6 +271,15 @@ func _want_pages(focus: Array[Vector3]) -> void:
 					b.proxy.queue_free()
 					b.proxy = null
 			_log("page %s field dropped" % p)
+	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
+	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
+	# at a corner where four pages meet). It runs at high priority so that it never holds the low-priority slot its
+	# own groups need.
+	if next != null and building == 0:
+		next.t0 = Time.get_ticks_msec()
+		next.field = RegionPageField.new()
+		next.field.setup_page(design, next.id, seed_val, use_native)
+		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
 
 
 ## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), the cells,
@@ -287,7 +297,9 @@ func _page_task(pg: Page) -> void:
 			elif q in open_pages:
 				var nf := RegionPageField.new()
 				nf.setup_page(design, q, seed_val, use_native)
+				nf.serial = true                      # a strip's few rows: not worth a group
 				f.border[side] = nf.border_strip(-side)
+	close_corners(f.border)
 	f.build_page()
 	if visuals:
 		var arr: Array = []
@@ -313,6 +325,39 @@ func _step_proxies(pg: Page, from: int) -> void:
 		b.proxy = mi
 		add_child(mi)
 	_misc_steps.append(_step_proxies.bind(pg, from + 1))
+
+
+## On the outermost pages a corner can have no page beyond it while a side has: the corner then repeats the side
+## strip's end cells, which is what the page on that side sees when it clamps at its own closed border. Without it the
+## two pages would disagree about cells that belong to neither, and their collision nodes at the valley's outer edge
+## would differ.
+static func close_corners(border: Dictionary) -> void:
+	for cz: int in [-1, 1]:
+		for cx: int in [-1, 1]:
+			var corner := Vector2i(cx, cz)
+			if border.has(corner):
+				continue
+			var h := PackedInt32Array()
+			var r := PackedByteArray()
+			h.resize(F.APRON * F.APRON)
+			r.resize(F.APRON * F.APRON)
+			if border.has(Vector2i(0, cz)):
+				var st: Array = border[Vector2i(0, cz)]                # N wide, APRON deep
+				var col := F.N - 1 if cx > 0 else 0
+				for j in F.APRON:
+					for i in F.APRON:
+						h[j * F.APRON + i] = (st[0] as PackedInt32Array)[j * F.N + col]
+						r[j * F.APRON + i] = (st[1] as PackedByteArray)[j * F.N + col]
+			elif border.has(Vector2i(cx, 0)):
+				var st2: Array = border[Vector2i(cx, 0)]               # APRON wide, N deep
+				var row := F.N - 1 if cz > 0 else 0
+				for j in F.APRON:
+					for i in F.APRON:
+						h[j * F.APRON + i] = (st2[0] as PackedInt32Array)[row * F.APRON + i]
+						r[j * F.APRON + i] = (st2[1] as PackedByteArray)[row * F.APRON + i]
+			else:
+				continue
+			border[corner] = [h, r]
 
 
 ## A frozen page's own edge cells as the neighbour's border strip.
@@ -748,7 +793,7 @@ func _step_ground_shape(b: Block) -> void:
 	shape.map_depth = NODES
 	shape.map_data = b.out["col"]
 	var body := StaticBody3D.new()
-	body.name = "Ground_%d_%d" % [b.at.x, b.at.y]
+	body.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
 	body.collision_layer = 1
 	body.collision_mask = 0
 	var cs := CollisionShape3D.new()

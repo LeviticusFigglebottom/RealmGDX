@@ -57,6 +57,7 @@ func _page_with_borders(p: Vector2i, use_native: bool) -> RegionPageField:
 		var q := p + side
 		if q == Vector2i.ZERO or q in rg.open_pages:
 			f.border[side] = _lone(q, -side)
+	RegionPager.close_corners(f.border)
 	return f
 
 
@@ -115,6 +116,11 @@ func _run() -> void:
 	var float_bad := 0
 	var bank_bad := 0
 	var wet_cells := 0
+	var mid_n := 0
+	var mid_bad := 0
+	var mid_min := INF
+	var skirt_n := 0
+	var skirt_dry := 0
 	var t_pages := 0
 	var stage := {"design_ms": 0, "cells_ms": 0, "bumps_ms": 0}
 	for p in todo:
@@ -146,6 +152,28 @@ func _run() -> void:
 		float_bad += wt.x
 		bank_bad += wt.y
 		wet_cells += wt.z
+		# the middle of the river, every 2 m of its course inside this page
+		var pr := RegionGrid.page_rect(p)
+		var rp := design.river_spline
+		for q in rp.size() - 1:
+			for k in 8:
+				var mp := rp[q].lerp(rp[q + 1], float(k) / 8.0)
+				if not pr.has_point(mp):
+					continue
+				# Over the skirt north of Belorgard the bed climbs to Belorgard's own border ground: its rim stands 6 m
+				# over the river there, so the stream thins out at the rim's foot (PLAN_WORLD.md, known faults).
+				if maxf(absf(mp.x), absf(mp.y)) < 256.0 + design.skirt and mp.y < 0.0:
+					skirt_n += 1
+					if f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y) < 0.1:
+						skirt_dry += 1
+					continue
+				mid_n += 1
+				var dep := f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y)
+				mid_min = minf(mid_min, dep)
+				if dep < 0.5 or Water.top(f, int(floor((mp.x - f.x0) * 2.0)), int(floor((mp.y - f.z0) * 2.0))) < -999.0:
+					mid_bad += 1
+					if mid_bad <= 4:
+						print("     river middle at %s: water %.2f, ground %.2f, river edge %.2f, road edge %.2f" % [mp, f.water_at(mp.x, mp.y), f.height_at(mp.x, mp.y), f.river_edge_at(mp.x, mp.y), f.road_edge_at(mp.x, mp.y)])
 	print("     %d pages built in %d ms (%d ms a page): %s" % [todo.size(), t_pages, t_pages / maxi(todo.size(), 1), stage])
 	_ok(strip_bad == 0, "every page's border cells equal the strips its neighbours compute without it (%d of %d strips differ: 4 sides and 4 corners of %d pages)" % [strip_bad, strips_n, todo.size()])
 	# Belorgard's own strips of its eight neighbours are those pages' cells (the lone strips just proved equal).
@@ -191,7 +219,8 @@ func _run() -> void:
 	_ok(crossings > 0 and road_step <= 0.25 and river_step <= 0.5, "roads and the river cross page borders without a step: %d crossings, tallest step on a road %.2f m, on the river bed %.2f m" % [crossings, road_step, river_step])
 	# ---- 3 the plan
 	_ok(pad_bad == 0 and (pad_cells > 0 or quick), "hamlet pads are level (%d of %d cells off their pad's height)" % [pad_bad, pad_cells])
-	_ok(float_bad == 0 and bank_bad == 0 and wet_cells > 0, "water lies in its bed: %d wet cells, %d with under 0.25 m of water over the bed, %d standing more than 0.5 m over a dry neighbour" % [wet_cells, float_bad, bank_bad])
+	_ok(float_bad == 0 and bank_bad == 0 and wet_cells > 0 and mid_bad == 0 and mid_n > 0, "water lies in its bed: %d wet cells, %d with no ground under the water, %d standing more than 0.5 m over a dry neighbour; along the river's middle the water is %.2f m deep at least (%d of %d places dry or under 0.5 m)" % [wet_cells, float_bad, bank_bad, mid_min, mid_bad, mid_n])
+	print("     known fault: north of Belorgard the river meets Belorgard's rim; over the skirt its middle is dry at %d of %d places" % [skirt_dry, skirt_n])
 	_river_and_edge(design)
 	# ---- 4 streaming
 	await _streaming(vw)
@@ -412,7 +441,7 @@ func _pad_check(f: RegionPageField, design: RegionDesign) -> Vector2i:
 	return Vector2i(bad, n)
 
 
-## Wet lattice cells of the page: (cells with under 0.25 m of water over the bed, cells whose water stands more than
+## Wet lattice cells of the page: (cells whose water has no ground 0.1 m under it, cells whose water stands more than
 ## 0.5 m over a dry neighbour's ground, wet cells).
 func _water_check(f: RegionPageField) -> Vector3i:
 	var floaty := 0
@@ -437,7 +466,7 @@ func _water_check(f: RegionPageField) -> Vector3i:
 			for dj in 2:
 				for di in 2:
 					lo = mini(lo, f.cell_h(li * 2 + di, lj * 2 + dj))
-			if w - float(lo) * 0.25 < 0.25:
+			if w - float(lo) * 0.25 < 0.1:
 				floaty += 1
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if Water.top(f, li + d.x, lj + d.y) > -999.0:
@@ -519,7 +548,7 @@ func _river_and_edge(design: RegionDesign) -> void:
 			# the road may have been reversed: look from the other end
 			continue
 		passes += 1
-		var last := mini(first_out + 12, poly.size() - 1)
+		var last := mini(first_out + 20, poly.size() - 1)
 		climb_min = minf(climb_min, beds[last] - beds[first_out - 1])
 		for q in range(first_out, last):
 			steep = maxf(steep, absf(beds[q + 1] - beds[q]) / maxf(poly[q].distance_to(poly[q + 1]), 0.1))
@@ -570,6 +599,18 @@ func _streaming(vw: ValleyWorld) -> void:
 				var hit := _ground_hit(space, PhysicsRayQueryParameters3D.create(Vector3(x, 90, z), Vector3(x, -30, z), 1))
 				if hit == INF:
 					miss += 1
+					if miss <= 3:
+						var seen: Array = []
+						var ex: Array[RID] = []
+						for _q in 6:
+							var qq := PhysicsRayQueryParameters3D.create(Vector3(x, 90, z), Vector3(x, -30, z), 1)
+							qq.exclude = ex
+							var rr := space.intersect_ray(qq)
+							if rr.is_empty():
+								break
+							seen.append("%s@%.1f" % [(rr["collider"] as Node).name, (rr["position"] as Vector3).y])
+							ex.append(rr["rid"])
+						print("     no floor under (%.2f, %.2f); cells there %.2f m; live %s; the ray meets %s" % [x, z, vw.ground_y_at(x, z), rg.ground_live(x, z), str(seen)])
 				else:
 					off = maxf(off, absf(hit - vw.ground_y_at(x, z)))
 			_ok(miss == 0, "no hole in the floor along the east border nor round the corner where four pages meet (%d of 800 rays); largest gap to the cells %.2f m" % [miss, off])

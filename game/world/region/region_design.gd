@@ -412,7 +412,15 @@ func _setup_roads() -> void:
 		if bool(rd["basin"]):
 			continue
 		var id := String(rd["id"])
-		var poly: PackedVector2Array = (rd["points"] as PackedVector2Array).duplicate()
+		# The plan's points are some 10 m apart but a straight stretch can be two points 100 m apart: a bed height every
+		# 6 m at most, so the road follows the ground instead of bridging or trenching it.
+		var src: PackedVector2Array = rd["points"]
+		var poly := PackedVector2Array()
+		for q in src.size() - 1:
+			var parts := maxi(int(ceil(src[q].distance_to(src[q + 1]) / 6.0)), 1)
+			for u in parts:
+				poly.append(src[q].lerp(src[q + 1], float(u) / float(parts)))
+		poly.append(src[src.size() - 1])
 		var k := 1 if String(rd["kind"]) == trunk else 2
 		# A highroad that reaches the bounds runs on up its pass, to past the last open page.
 		for end in 2:
@@ -435,8 +443,8 @@ func _setup_roads() -> void:
 				dx = nx
 				dz = nz
 			_gap_rays.append([pe.x, pe.y, dx, dz, 16.0, 96.0, 0.86])
-			for q in range(1, int(ceil((ext - half + 48.0) / 10.0)) + 1):
-				poly.append(Vector2(float(pe.x) + dx * float(q) * 10.0, float(pe.y) + dz * float(q) * 10.0))
+			for q in range(1, int(ceil((ext - half + 48.0) / 6.0)) + 1):
+				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0, float(pe.y) + dz * float(q) * 6.0))
 			if end == 1:
 				poly.reverse()
 		road_splines[id] = poly
@@ -479,7 +487,7 @@ func _setup_roads() -> void:
 				var sb: Vector2 = bel._road_segments[si]["b"]
 				if sb.distance_to(poly[end]) < 0.01:
 					hs[end] = float(bf._seg_hb[si])
-		for _pass in 6:
+		for _pass in 10:
 			var prev := hs.duplicate()
 			for q in range(1, n - 1):
 				if pin[q] == 0:
@@ -780,8 +788,14 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				var bed := level - depth
 				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5, BANK_M, edge)
 	if t < 1.0:
+		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
+		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a
+		# rock step at the rim's foot rather than in sixty metres of dry gully).
 		var bh := _bel_height(x, z)
-		h = bh + (h - bh) * t
+		var tr := t
+		if edge < 18.0:
+			tr = t + (_ss(0.0, 14.0, cheb - HALF_B) - t) * (1.0 - _ss(BANK_M, 18.0, edge))
+		h = bh + (h - bh) * tr
 	return h
 
 

@@ -256,7 +256,9 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	}
 	if (t < 1.0) {
 		double bh = bel_height(x, z);
-		h = bh + (h - bh) * t;
+		double tr = t;
+		if (edge < 18.0) tr = t + (ss(0.0, 14.0, cheb - HALF_B) - t) * (1.0 - ss(BANK_M, 18.0, edge));
+		h = bh + (h - bh) * tr;
 	}
 	return h;
 }
