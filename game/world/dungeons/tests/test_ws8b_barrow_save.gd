@@ -34,7 +34,7 @@ static func _mount(holder: Node3D, sess: ValleySession) -> DungeonBestiary:
 	var dz := sess.valley_map.dungeon_zone()
 	var d_seed := int(dz.get("dungeon_seed", 4001))
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
-	var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+	var plan := BarrowHalls.plan_for(d_seed, &"lakeland", d_theme)
 	var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 	var walk := DungeonWalkability.lint(built, {keep_reach = true})
 	var vol: VoxelVolume = built.volume

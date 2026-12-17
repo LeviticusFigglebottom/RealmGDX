@@ -86,6 +86,11 @@ class Plan extends DungeonPlan:
 	var dark_anchors: Array = []
 	var water_pools: Array = []
 
+	# BarrowHalls (the valley's barrow): empty in a plain plan.
+	var lairs: Dictionary = {}           # species -> room id
+	var burrows: Array = []              # {lo, hi, n, home}
+	var lair_lights: Array = []          # {pos, color, energy, range}, voxel coordinates
+
 	func _init() -> void:
 		size = SIZE
 		floor_y = Y_LOWER
@@ -1598,7 +1603,7 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 		var r: Dictionary = plan.rooms[rid]
 		if rid == &"hero_room":
 			_furnish_hero_room(b, k, plan, r, water_pools, profile)
-		else:
+		elif plan.lairs.is_empty() or not BarrowHalls.furnish(b, k, plan, r):
 			_furnish_standard_room(b, k, plan, r, profile)
 
 	# Pass 6: Life pass (hanging moss & roots, strictly above HEADROOM >= 34; skip finished plank ceilings!).
@@ -2104,8 +2109,8 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		along_x = along_x,
 		cx = cx,
 		cz = cz,
-		dais_half = 17,
-		bridge_half = 7,
+		dais_half = 17 if plan.lairs.is_empty() else 34,      # BarrowHalls: an island to fight on
+		bridge_half = 7 if plan.lairs.is_empty() else 14,
 		exits = (r.exits as Array).duplicate(),
 	}
 	for z in range(pool_lo.z, pool_hi.z):
@@ -2120,6 +2125,9 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 
 	var px_off := 28 if along_x else 17
 	var pz_off := 17 if along_x else 28
+	if not plan.lairs.is_empty():                              # the pillars at the edge of the island, not in it
+		px_off = 46 if along_x else 34
+		pz_off = 34 if along_x else 46
 	for sx: int in [-1, 1]:
 		for sz: int in [-1, 1]:
 			var pc := Vector2i(cx + sx * px_off, cz + sz * pz_off)

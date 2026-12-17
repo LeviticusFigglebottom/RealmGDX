@@ -42,7 +42,7 @@ static func _mount(holder: Node3D, sess: ValleySession) -> DungeonBestiary:
 	var dz := sess.valley_map.dungeon_zone()
 	var d_seed := int(dz.get("dungeon_seed", 4001))
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
-	var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+	var plan := BarrowHalls.plan_for(d_seed, &"lakeland", d_theme)
 	var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 	var walk := DungeonWalkability.lint(built, {keep_reach = true})
 	var vol: VoxelVolume = built.volume
@@ -158,7 +158,7 @@ func _run() -> void:
 	var s0b := ValleySession.new()
 	var ld0 := s0b.load_valley(p_calm)
 	var b0b := _mount(holder, s0b)
-	_ok("F1", bool(sv0.get("ok", false)) and bool(ld0.get("ok", false)) and int(st0.schema_version) == 2 and _calm(st0)
+	_ok("F1", bool(sv0.get("ok", false)) and bool(ld0.get("ok", false)) and int(st0.schema_version) == 3 and _calm(st0)
 			and _canon(b0b) == fresh_json and _whole(b0b),
 		"A calm barrow saves calm, and Continue gives it back calm, byte for byte",
 		"%d bodies, fire per arena %s, capture %d us" % [st0.occupants.size(), str(_fire_counts(st0)), cap_calm_us])
@@ -264,7 +264,9 @@ func _run() -> void:
 	s5.boot({preset = "old_empire", seed = 42, jump_in_year = 2, player_slots = [0, 1]})
 	var v1: Dictionary = JSON.parse_string(before) as Dictionary
 	v1["schema_version"] = 1
+	v1["layout_hash"] = "the narrow barrow"              # saved before the halls were widened
 	for o: Variant in v1.occupants:
+		(o as Dictionary)["cell"] = [1, 1, 1]
 		for k: String in ["awake", "target_slot", "hurt_by_slot", "ai_state", "aggro_milli", "seen"]:
 			(o as Dictionary).erase(k)
 	for a: Variant in (v1.arenas as Dictionary).values():
@@ -275,9 +277,12 @@ func _run() -> void:
 	var b5 := _mount(holder, s5)
 	var st5: Dictionary = b5.capture_state()
 	var gob5 := b5.find(String(gob.id))
-	_ok("F5", bool(r5.get("ok", false)) and ad5.last_apply_error == "" and _calm(st5) and _canon(b5) != fresh_json
+	var homes := true
+	for rec5: Dictionary in b5.occupants:
+		homes = homes and Vector3(rec5.cell) == Vector3(rec5.home)
+	_ok("F5", homes and bool(r5.get("ok", false)) and ad5.last_apply_error == "" and _calm(st5) and _canon(b5) != fresh_json
 			and bool(gob5.loot_rolled) == bool((st1.occupants as Array).filter(func(o: Dictionary) -> bool: return String(o.id) == String(gob.id))[0].loot_rolled),
-		"A schema-1 (WS8b) barrow state still loads: the faction as saved, calm and cold",
+		"A schema-1 (WS8b) state, from the narrow barrow, still loads: the faction as saved, at its new places, calm and cold",
 		"apply error '%s', calm=%s" % [ad5.last_apply_error, str(_calm(st5))])
 	_drop(holder, b5)
 
