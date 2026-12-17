@@ -1,11 +1,13 @@
 class_name VoxelGear
 extends RefCounted
-## Voxel weapons, shields and arrows built from data/combat/voxel_gear_volumes.json (generated from the
-## hand-drawn grids in data/combat/voxel_gear_grids.json by tools/gear_grids/gear_grids.py; VOXEL_GEAR_SPEC 4).
+## Voxel weapons, shields and arrows built from data/combat/voxel_gear_volumes.json, which
+## tools/gear_grids/gear_grids.py cuts from the parametric forms in data/combat/voxel_gear_forms.json
+## (VOXEL_GEAR_SPEC 4). Detail follows importance (STYLE_RULES 1): held weapons are cut at 1/96 m and shields at
+## 1/64 m, finer than the 1/16 m world they are carried through.
 ##
-## Every item is ONE mesh with ONE material (RigBake / rig_voxel.gdshader): the same 1/16 m voxels, palette
-## shading and shader as the body that holds it, 1/32 m trim (bowstring, dagger point) merged into the same
-## surface, glow voxels flagged in the vertex data. Meshes are cached per (item, tier, frame, heraldry).
+## Every item is ONE mesh with ONE material (RigBake / rig_voxel.gdshader). The exporter has already merged the
+## voxel faces and baked the crease shading, so building an item is reading its quads into arrays; meshes are
+## cached per (item, tier, frame, heraldry).
 ##
 ## A built item is a Node3D with:
 ##   - "Mesh" (MeshInstance3D), markers "Base" / "Tip" (the hitting segment), "BaseSocket" / "TipSocket"
@@ -15,50 +17,75 @@ extends RefCounted
 ##       weapon_r  the right fist (every weapon but the bow)
 ##       weapon_l  the left fist (the bow; the buckler)
 ##       shield_l  the left forearm (heater, kite)
-## Weapon frame: origin = the centre of the gripping fist, +z along the weapon, -y the striking edge.
-## Shield frame once mounted: face normal = the arm bone's +x (away from the body), shield "up" = the bone's
-## +z (the thumb side), so a forearm held level carries the shield upright.
+##
+## ITEM SPACE, the one convention for everything a hand holds (docs/prod/weapons/README.md has the picture):
+##   origin  the centre of the grip (a strapped shield: the strap point on its back)
+##   +Y      from pommel to tip; a shield's top edge; a bow's upper limb; a staff's head
+##   +Z      where it strikes: the leading edge; a shield's outward face; the way a bow shoots (arrows fly +Z)
+##   +X      = Y x Z, the thickness (the flat of the blade)
+## SOCKET FRAMES, one per hand, set on the rig's socket nodes (VoxelRig, ViewModel), so an item is added with no
+## rotation of its own and no pose or scene turns it:
+##   GRIP_FRAME     weapon_r and weapon_l, in the hand bone's axes: item +Y to the thumb side (bone +z), item +Z out
+##                  over the knuckles (bone -y, the forearm's own direction), so the edge leads and a buckler faces
+##                  what the fist punches at
+##   FOREARM_FRAME  shield_l, in the forearm bone's axes: item +Y to the thumb side (bone +z), the face out from the
+##                  arm's outer side (bone +x)
+## The forms (voxel_gear_forms.json) are drawn lying down, z along the weapon and -y the edge; FORM_TO_ITEM stands
+## them up, here and nowhere else. Shield forms are drawn in item space already.
 
 const S := 1.0 / 16.0
 const DATA_FILE := "combat/voxel_gear_volumes.json"
 const DEFAULT_TIER := "steel"
 const SURFACES := {"MATTE": 0, "LEAF": 1, "STONE": 2, "WOOD": 3, "METAL": 4, "GLASS": 5, "SOIL": 6, "CLOTH": 7, "SKIN": 8}
-## Shield (x across, y up, z front) -> arm bone (y, z, x): see the header.
-const SHIELD_BASIS := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
-## The bow is gripped on the inner side of the fist so the string runs beside the forearm, not through it.
-const BOW_OFFSET := Vector3(-1.5, 0.0, 0.0)
+const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
+const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
+## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
+## 0.5 / 0.68 / 0.84: at a centimetre a voxel the world's values draw a black line round every ring and rivet.
+const AO_LEVEL: Array[float] = [0.62, 0.76, 0.88, 1.0]
+## Per exported face (+x -x +y -y +z -z): normal, and whether base -> +u -> +u+v -> +v runs clockwise seen from
+## outside (Godot's front) or has to be turned round.
+const FACE_N: Array[Vector3] = [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, -1, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
+const FACE_CW: Array[bool] = [false, true, true, false, false, true]
+const FACE_U: Array[Vector3] = [Vector3(0, 1, 0), Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0)]
+const FACE_V: Array[Vector3] = [Vector3(0, 0, 1), Vector3(0, 0, 1), Vector3(0, 0, 1), Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(0, 1, 0)]
 ## Heraldry: field / charge tincture pairs (sRGB hex), picked by seed. Two tinctures, readable at 30 m.
 const HERALDRY := [
 	["#8a2a22", "#d8b048"], ["#24407a", "#d8d4c4"], ["#2f5a34", "#d8b048"], ["#1c1c22", "#b8bcc0"],
 	["#6a2a5a", "#d8d4c4"], ["#c8a040", "#8a2a22"], ["#d8d4c4", "#24407a"], ["#7a4a1e", "#d8d4c4"],
 ]
 
+## Another export to read instead of the shipped one ("" = the shipped one): the voxel-size comparison of
+## tools/visual_audit/weapon_frames.gd, or a data pack's.
+static var data_path := ""
 static var _data := {}
 static var _mesh_cache := {}
 
 
-## Interactive bow: three authored frames (rest, half, full) swapped by draw amount; the nock marker and
-## the nocked arrow slide between them.
+## Interactive bow: the limbs bend through the exported draw steps (rest to full; a step's mesh is built the
+## first time it is shown), while the nock marker and the nocked arrow slide smoothly between them.
 class BowRig extends Node3D:
 	var draw_amount := 0.0
 	var mesh_inst: MeshInstance3D
 	var nock: Marker3D
 	var arrow_node: Node3D
-	var frames: Array = []          # [{mesh, nock: Vector3}] rest, half, full
+	var frames: Array = []          # [{mesh: ArrayMesh or null, nock: Vector3}] rest .. full
+	var tier := DEFAULT_TIER
 	var _frame := -1
 
 	func set_draw_amount(t: float) -> void:
 		draw_amount = clampf(t, 0.0, 1.0)
 		if frames.is_empty():
 			return
-		var f := 0 if draw_amount < 0.25 else (1 if draw_amount < 0.75 else 2)
-		f = mini(f, frames.size() - 1)
+		var k := draw_amount * float(frames.size() - 1)
+		var f := roundi(k)
 		if f != _frame:
 			_frame = f
+			if frames[f].mesh == null:
+				frames[f].mesh = VoxelGear._mesh("recurve_bow", tier, f)
 			mesh_inst.mesh = frames[f].mesh
 		# The hand follows the string smoothly even though the limbs step between frames.
-		var k := draw_amount * float(frames.size() - 1)
-		var i := mini(int(floor(k)), frames.size() - 2) if frames.size() > 1 else 0
+		var i := mini(int(floor(k)), maxi(frames.size() - 2, 0))
 		var a: Vector3 = frames[i].nock
 		var b: Vector3 = frames[mini(i + 1, frames.size() - 1)].nock
 		nock.position = a.lerp(b, k - float(i))
@@ -81,7 +108,7 @@ class StaffRig extends Node3D:
 
 static func data() -> Dictionary:
 	if _data.is_empty():
-		var path := CombatData.data_dir().path_join(DATA_FILE)
+		var path := data_path if data_path != "" else CombatData.data_dir().path_join(DATA_FILE)
 		var txt := FileAccess.get_file_as_string(path)
 		var parsed = JSON.parse_string(txt)
 		if parsed is Dictionary:
@@ -123,48 +150,32 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		root = Node3D.new()
 	root.name = "Weapon_" + arch
 	var mk: Dictionary = it.get("markers", {})
-	var pivot := _weapon_pivot(it)
-	var grip_l: Array = mk.get("GripL", [])
-	if not grip_l.is_empty() and float(grip_l[1]) < pivot.z:
-		# The right hand is always the REAR hand, the left the forward one (GripL ahead of the pivot): with
-		# arms this short only that grip lets both fists reach in every guard (VOXEL_GEAR_SPEC 5.7, PR5). A
-		# grid drawn the other way round (the longsword's pommel-side GripL) is held swapped.
-		var z0 := pivot.z
-		pivot.z = float(grip_l[1])
-		grip_l = [grip_l[0], z0]
-	var shift := BOW_OFFSET if is_bow else Vector3.ZERO
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
-	mi.mesh = _mesh(arch, tier, "", it, pivot - shift)
+	mi.mesh = _mesh(arch, tier)
+	mi.transform = Transform3D(FORM_TO_ITEM, Vector3.ZERO)
 	root.add_child(mi)
-	var base := _weapon_marker(mk.get("Base", mk.get("pivot", [0, 0])), pivot) + shift * S
-	var tip := _weapon_marker(mk.get("Tip", mk.get("pivot", [0, 0])), pivot) + shift * S
-	if is_bow:
-		# A bow has no blade; its "segment" is the stave, for trails and tools that expect the markers.
-		base = Vector3(0, 0, -0.3) + shift * S
-		tip = Vector3(0, 0, 0.3) + shift * S
+	# A bow has no blade; its "segment" is the stave, for trails and tools that expect the markers.
+	var base := _stand(mk.get("Base", [0, 0, -0.3]))
+	var tip := _stand(mk.get("Tip", [0, 0, 0.3]))
 	for pair: Array in [["BaseSocket", base], ["TipSocket", tip], ["Base", base], ["Tip", tip]]:
 		_marker(root, pair[0], pair[1])
-	if not grip_l.is_empty():
-		var gl := _marker(root, "GripL", _weapon_marker(grip_l, pivot))
-		root.set_meta(&"grip_l_z", gl.position.z)
+	if mk.has("GripL"):
+		# The right hand is always the REAR hand, the left the forward one: with arms this short only that grip
+		# lets both fists reach in every guard (VOXEL_GEAR_SPEC 5.7, PR5).
+		var gl := _marker(root, "GripL", _stand(mk["GripL"]))
+		root.set_meta(&"grip_l_y", gl.position.y)
 	if is_bow:
 		var bow := root as BowRig
+		bow.tier = tier
 		bow.mesh_inst = mi
-		bow.nock = _marker(root, "StringNock", _weapon_marker(mk.get("StringNock", [5, 9.0]), pivot) + shift * S)
-		bow.frames = [{mesh = mi.mesh, nock = bow.nock.position}]
-		var fr: Dictionary = it.get("frames", {})
-		for fname: String in ["half", "full"]:
-			if fr.has(fname):
-				var f: Dictionary = fr[fname]
-				var fm: Dictionary = f.get("markers", mk)
-				bow.frames.append({mesh = _mesh(arch, tier, fname, _frame_item(it, f), pivot - shift),
-					nock = _weapon_marker(fm.get("StringNock", mk.get("StringNock", [5, 9.0])), pivot) + shift * S})
+		var nocks: Array = it.get("nocks", [])
+		for k in nocks.size():
+			bow.frames.append({mesh = mi.mesh if k == 0 else null, nock = _stand(nocks[k])})
+		bow.nock = _marker(root, "StringNock", bow.frames[0].nock if not bow.frames.is_empty() else Vector3.ZERO)
 		if has_item("arrow"):
 			var arrow := build_arrow(tier)
 			arrow.name = "NockedArrow"
-			# The arrow flies along the archer's aim: from the string (bow +y) out past the grip (bow -y).
-			arrow.basis = Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 			arrow.visible = false
 			root.add_child(arrow)
 			bow.arrow_node = arrow
@@ -173,14 +184,14 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		(root as StaffRig).mesh_inst = mi
 	root.set_meta(&"gear_voxel", true)
 	if arch == "spell_staff":
-		# A walking staff may be held this many voxels above its grip (VoxelRig gear_ik.z), butt on the ground.
-		root.set_meta(&"grip_slide_vox", 2.5)
+		# A walking staff is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
+		root.set_meta(&"butt_m", -mi.mesh.get_aabb().position.z if mi.mesh != null else 0.0)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "weapon_r"))))
 	root.set_meta(&"archetype", arch)
 	root.set_meta(&"material_tier", tier)
 	root.set_meta(&"family", WeaponMeshFactory.ARCHETYPE_FAMILY.get(arch, &"blade"))
 	root.set_meta(&"hands", int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)))
-	root.set_meta(&"triangle_count", RigBake.triangle_count(mi.mesh))
+	root.set_meta(&"triangle_count", int(mi.mesh.get_meta(&"triangles", 0)) if mi.mesh != null else 0)
 	root.set_meta(&"surface_count", 1)
 	return root
 
@@ -193,45 +204,34 @@ static func build_shield(kind: String, tier: String = DEFAULT_TIER, heraldry_see
 		it = item(kind)
 	var root := Node3D.new()
 	root.name = "Shield_" + kind
-	var mk: Dictionary = it.get("markers", {})
-	var mount := StringName(String(it.get("socket", "shield_l")))
-	# Origin: the strap point on the back for strapped shields, the grip bar for the buckler.
-	var o: Array = mk.get("pivot", mk.get("StrapCenter", mk.get("ShieldCenter", [0, 0])))
-	var origin := Vector3(float(o[0]) + 0.5, float(o[1]) + 0.5, 0.0)
-	if mk.has("pivot") and (mk.pivot as Array).size() > 2:
-		origin.z = float(mk.pivot[2]) + 1.5          # depth d -> volume layer d + 1, its centre
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
-	mi.mesh = _mesh(kind, tier, "h%d" % heraldry_seed if heraldry_seed != 0 else "", it, origin, heraldry_seed)
-	mi.basis = SHIELD_BASIS
+	mi.mesh = _mesh(kind, tier, 0, heraldry_seed)
 	root.add_child(mi)
-	var c: Array = mk.get("ShieldCenter", o)
-	var sz: Array = it.get("size", [1, 1, 1])
-	var centre := SHIELD_BASIS * (Vector3(float(c[0]) + 0.5, float(c[1]), float(sz[2])) - origin) * S
-	var half_h := SHIELD_BASIS * Vector3(0, float(sz[1]) * 0.5, 0) * S
-	for pair: Array in [["BaseSocket", centre - half_h], ["TipSocket", centre + half_h], ["Base", centre - half_h], ["Tip", centre + half_h],
-			["ShieldCenter", centre]]:
+	# Origin: the strap point on the back for strapped shields, the grip bar for the buckler.
+	var box := mi.mesh.get_aabb() if mi.mesh != null else AABB()
+	var c := _v3((it.get("markers", {}) as Dictionary).get("ShieldCenter", [0, 0, 0]))
+	var half_h := Vector3(0, box.size.y * 0.5, 0)
+	for pair: Array in [["BaseSocket", c - half_h], ["TipSocket", c + half_h], ["Base", c - half_h], ["Tip", c + half_h], ["ShieldCenter", c]]:
 		_marker(root, pair[0], pair[1])
 	root.set_meta(&"gear_voxel", true)
-	root.set_meta(&"gear_mount", mount)
+	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "shield_l"))))
 	root.set_meta(&"shield_kind", kind)
 	root.set_meta(&"material_tier", tier)
 	root.set_meta(&"family", &"shield")
 	root.set_meta(&"hands", 1)
-	root.set_meta(&"triangle_count", RigBake.triangle_count(mi.mesh))
+	root.set_meta(&"triangle_count", int(mi.mesh.get_meta(&"triangles", 0)) if mi.mesh != null else 0)
 	root.set_meta(&"surface_count", 1)
 	return root
 
 
-## A loose arrow: origin at the nock, flying along +z.
+## A loose arrow: origin at the nock, flying along +Z (the way a bow shoots).
 static func build_arrow(tier: String = DEFAULT_TIER) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Arrow"
-	var it := item("arrow")
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
-	if not it.is_empty():
-		mi.mesh = _mesh("arrow", tier, "", it, _weapon_pivot(it))
+	mi.mesh = _mesh("arrow", tier)
 	root.add_child(mi)
 	root.set_meta(&"gear_voxel", true)
 	return root
@@ -247,63 +247,246 @@ static func _marker(root: Node3D, mname: String, pos: Vector3) -> Marker3D:
 	return m
 
 
-## Volume coordinates of the grip centre. Marker = [y column, z along]: the column's centre is y + 0.5.
-static func _weapon_pivot(it: Dictionary) -> Vector3:
-	var sz: Array = it.get("size", [1, 1, 1])
-	var p: Array = (it.get("markers", {}) as Dictionary).get("pivot", [0, 0])
-	return Vector3(float(sz[0]) * 0.5, float(p[0]) + 0.5, float(p[1]))
+## The archer's quiver, for the rig's hips (VoxelRig.hold hangs it there with a bow). Origin: its mouth, +Y up.
+static func build_quiver(tier: String = DEFAULT_TIER) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Quiver"
+	var mi := MeshInstance3D.new()
+	mi.name = "Mesh"
+	mi.mesh = _mesh("quiver", tier)
+	mi.basis = FORM_TO_ITEM
+	root.add_child(mi)
+	root.set_meta(&"gear_voxel", true)
+	return root
 
 
-static func _weapon_marker(m: Array, pivot: Vector3) -> Vector3:
-	return Vector3(0.0, float(m[0]) + 0.5 - pivot.y, float(m[1]) - pivot.z) * S
+## Gear on show (racks, stalls, a wall): `entries` are [item name, tier, Transform3D]; all of it comes back as
+## one mesh with the shared material, one draw call. Every transform takes item space (the header): +Y the tip, +Z the edge.
+static func display_mesh(entries: Array) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for e: Array in entries:
+		var m := _mesh(String(e[0]), String(e[1]))
+		if m == null:
+			continue
+		var xf: Transform3D = e[2]
+		if String(item(String(e[0])).get("kind", "weapon")) != "shield":
+			xf = xf * Transform3D(FORM_TO_ITEM, Vector3.ZERO)
+		var a := m.surface_get_arrays(0)
+		var first := verts.size()
+		verts.append_array(xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array))
+		for n: Vector3 in a[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+			normals.append((xf.basis * n).normalized())
+		colors.append_array(a[Mesh.ARRAY_COLOR] as PackedColorArray)
+		uvs.append_array(a[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+		for i: int in a[Mesh.ARRAY_INDEX] as PackedInt32Array:
+			idx.append(first + i)
+	var out := ArrayMesh.new()
+	if verts.is_empty():
+		return out
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = normals
+	arr[Mesh.ARRAY_COLOR] = colors
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	out.surface_set_name(0, "voxel")
+	out.surface_set_material(0, RigBake.material())
+	return out
 
 
-static func _frame_item(it: Dictionary, frame: Dictionary) -> Dictionary:
-	var f := it.duplicate()
-	f["voxels"] = frame.get("voxels", [])
-	f["trim"] = frame.get("trim", [])
-	if frame.has("size"):
-		f["size"] = frame.size
-	return f
+## A marker of a form, in item space.
+static func _stand(a: Array) -> Vector3:
+	return FORM_TO_ITEM * _v3(a)
 
 
-static func _mesh(name: String, tier: String, variant: String, it: Dictionary, origin: Vector3, heraldry_seed := 0) -> ArrayMesh:
-	var key := "%s|%s|%s" % [name, tier, variant]
+static func _v3(a: Array) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+
+## One frame of an item at a tier: the exported quads as arrays, one surface, the shared material.
+static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) -> ArrayMesh:
+	var key := "%s|%s|%d|%d" % [name, tier, frame, posmod(heraldry_seed, HERALDRY.size()) if heraldry_seed != 0 else -1]
 	if _mesh_cache.has(key):
 		return _mesh_cache[key]
-	var mats: Array = it.get("materials", [])
-	var colors: Array[Color] = []
-	var glows: Array[bool] = []
-	var surfs: Array[int] = []
-	var her: Array = HERALDRY[posmod(heraldry_seed, HERALDRY.size())] if heraldry_seed != 0 else []
-	for m: Dictionary in mats:
-		var hex := String((m.get("colors", {}) as Dictionary).get(tier, (m.get("colors", {}) as Dictionary).get(DEFAULT_TIER, "")))
-		var role := String(m.get("role", ""))
-		if not her.is_empty() and (role == "field" or role == "charge"):
-			hex = String(her[0] if role == "field" else her[1])
-		colors.append(Color.html(hex).srgb_to_linear() if Color.html_is_valid(hex) else Color(0.5, 0.5, 0.5))
-		glows.append(bool(m.get("glow", false)))
-		surfs.append(int(SURFACES.get(String(m.get("surface", "MATTE")), 0)))
-	var parts := []
-	var sz: Array = it.get("size", [1, 1, 1])
-	var size := Vector3i(int(sz[0]), int(sz[1]), int(sz[2]))
-	var full: ArrayMesh = _volume_mesh(it.get("voxels", []), size, colors, glows, surfs, S, origin)
-	if full != null:
-		parts.append({mesh = full})
-	var trim: Array = it.get("trim", [])
-	if not trim.is_empty():
-		# Half-voxel cells sit with their low corner on a voxel's centre line; the file's offset centres them.
-		var to: Array = data().get("trim_offset_vox", [0, 0, 0])
-		var toff := Vector3(float(to[0]), float(to[1]), float(to[2]))
-		var tm := _volume_mesh(trim, size * 2, colors, glows, surfs, S * 0.5, (origin - toff) * 2.0)
-		if tm != null:
-			parts.append({mesh = tm})
-	var mesh := RigBake.merge(parts)
+	var it := item(name)
+	var tiers: Dictionary = it.get("tiers", {})
+	var keys: Array = tiers.get(tier, tiers.get(DEFAULT_TIER, []))
+	if keys.is_empty():
+		return null
+	frame = clampi(frame, 0, keys.size() - 1)
+	var src: Dictionary = (it.get("meshes", {}) as Dictionary).get(keys[frame], {})
+	var cell := float(it.get("cell_m", S))
+	var origin := _v3(src.get("origin", [0, 0, 0]))
+	var mats := _materials(it, tier, heraldry_seed)
+	var cols: PackedColorArray = mats[0]
+	var uvs_of: PackedVector2Array = mats[1]
+	var q := Marshalls.base64_to_raw(String(src.get("quads", "")))
+	var rods: Array = (it["strings"] as Array)[frame] if it.has("strings") else []
+	var n := q.size() / 8
+	var fq := Marshalls.base64_to_raw(String(src.get("facets", "")))
+	var nf := fq.size() / 26
+	var total := n + nf + rods.size() * 4
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	verts.resize(total * 4)
+	normals.resize(total * 4)
+	colors.resize(total * 4)
+	uvs.resize(total * 4)
+	idx.resize(total * 6)
+	var v := 0
+	var t := 0
+	for i in n:
+		var b := i * 8
+		var f := q[b + 5]
+		var p := Vector3(q[b], q[b + 1], q[b + 2])
+		var nrm := FACE_N[f]
+		if f & 1 == 0:
+			p += nrm
+		var eu := FACE_U[f] * float(q[b + 3])
+		var ev := FACE_V[f] * float(q[b + 4])
+		var col := cols[q[b + 6]]
+		var uv := uvs_of[q[b + 6]]
+		var ao := q[b + 7]
+		verts[v] = origin + p * cell
+		verts[v + 1] = origin + (p + eu) * cell
+		verts[v + 2] = origin + (p + eu + ev) * cell
+		verts[v + 3] = origin + (p + ev) * cell
+		var a0 := ao & 3
+		var a1 := (ao >> 2) & 3
+		var a2 := (ao >> 4) & 3
+		var a3 := ao >> 6
+		if uv.x > 0.5 or ao == 255:
+			colors[v] = col
+			colors[v + 1] = col
+			colors[v + 2] = col
+			colors[v + 3] = col
+		else:
+			colors[v] = _dim(col, AO_LEVEL[a0])
+			colors[v + 1] = _dim(col, AO_LEVEL[a1])
+			colors[v + 2] = _dim(col, AO_LEVEL[a2])
+			colors[v + 3] = _dim(col, AO_LEVEL[a3])
+		for k in 4:
+			normals[v + k] = nrm
+			uvs[v + k] = uv
+		# The diagonal joins the two brighter corners, so a crease bends round a corner instead of cutting it.
+		var s := 1 if a1 + a3 > a0 + a2 else 0
+		if FACE_CW[f]:
+			idx[t] = v + s
+			idx[t + 1] = v + 1 + s
+			idx[t + 2] = v + 2 + s
+			idx[t + 3] = v + s
+			idx[t + 4] = v + 2 + s
+			idx[t + 5] = v + (3 + s) % 4
+		else:
+			idx[t] = v + s
+			idx[t + 1] = v + 2 + s
+			idx[t + 2] = v + 1 + s
+			idx[t + 3] = v + s
+			idx[t + 4] = v + (3 + s) % 4
+			idx[t + 5] = v + 2 + s
+		v += 4
+		t += 6
+	# The ground, bent and turned parts (gear_facets.py): flat faces at any angle, a triangle repeats its last point.
+	for i in nf:
+		var o := i * 26
+		for k in 4:
+			verts[v + k] = Vector3(fq.decode_s16(o + k * 6), fq.decode_s16(o + k * 6 + 2), fq.decode_s16(o + k * 6 + 4)) * 0.0001
+		var m := fq.decode_u16(o + 24)
+		var tri := verts[v + 3] == verts[v + 2]
+		var fn := ((verts[v + 1] - verts[v]).cross(verts[v + 2] - verts[v]) if tri
+				else (verts[v + 2] - verts[v]).cross(verts[v + 3] - verts[v + 1])).normalized()
+		for k in 4:
+			normals[v + k] = fn
+			colors[v + k] = cols[m]
+			uvs[v + k] = uvs_of[m]
+		idx[t] = v
+		idx[t + 1] = v + 2
+		idx[t + 2] = v + 1
+		t += 3
+		if not tri:
+			idx[t] = v
+			idx[t + 1] = v + 3
+			idx[t + 2] = v + 2
+			t += 3
+		v += 4
+	# The bowstring: straight rods, drawn as rods (a staircase of voxels would crawl as the string comes back).
+	for rod: Array in rods:
+		var a := _v3(rod[0])
+		var b := _v3(rod[1])
+		var h := float(rod[2])
+		var dir := (b - a).normalized()
+		var side := Vector3(1, 0, 0)
+		var up := dir.cross(side).normalized()
+		var ring := [side * h + up * h, side * h - up * h, -side * h - up * h, -side * h + up * h]
+		var scol := cols[int(it.get("string_material", 0))]
+		var suv := uvs_of[int(it.get("string_material", 0))]
+		for k in 4:
+			var r0: Vector3 = ring[k]
+			var r1: Vector3 = ring[(k + 1) % 4]
+			verts[v] = a + r0
+			verts[v + 1] = a + r1
+			verts[v + 2] = b + r1
+			verts[v + 3] = b + r0
+			var nn := (r0 + r1).normalized()
+			var cw := (verts[v + 1] - verts[v]).cross(verts[v + 2] - verts[v]).dot(nn) < 0.0
+			for j in 4:
+				normals[v + j] = nn
+				colors[v + j] = scol
+				uvs[v + j] = suv
+			for j in 6:
+				idx[t + j] = v + ([0, 1, 2, 0, 2, 3] if cw else [0, 2, 1, 0, 3, 2])[j]
+			v += 4
+			t += 6
+	idx.resize(t)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = normals
+	arr[Mesh.ARRAY_COLOR] = colors
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.surface_set_name(0, "voxel")
+	mesh.surface_set_material(0, RigBake.material())
+	mesh.set_meta(&"triangles", t / 3)
 	_mesh_cache[key] = mesh
 	return mesh
 
 
-## One VoxelVolume meshed at `scale`, origin (volume coords) moved to the mesh origin. Cells are padded by one
+static func _dim(c: Color, k: float) -> Color:
+	return Color(c.r * k, c.g * k, c.b * k, 1.0)
+
+
+## [linear colour per material, UV per material (x = glow flag, y = surface kind)] at a tier.
+static func _materials(it: Dictionary, tier: String, heraldry_seed: int) -> Array:
+	var her: Array = HERALDRY[posmod(heraldry_seed, HERALDRY.size())] if heraldry_seed != 0 else []
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	for m: Dictionary in it.get("materials", []):
+		var by_tier: Dictionary = m.get("colors", {})
+		var hex := String(by_tier.get(tier, by_tier.get(DEFAULT_TIER, "")))
+		var role := String(m.get("role", ""))
+		if not her.is_empty() and (role == "field" or role == "charge"):
+			hex = String(her[0] if role == "field" else her[1])
+		var c := Color.html(hex).srgb_to_linear() if Color.html_is_valid(hex) else Color(0.5, 0.5, 0.5)
+		if not her.is_empty() and (role == "field" or role == "charge") and float(m.get("shade", 1)) > 1.0:
+			c = _dim(c, 0.72)            # the painted border and shadow lines stay a step darker
+		cols.append(c)
+		uvs.append(Vector2(1.0 if bool(m.get("glow", false)) else 0.0, float(SURFACES.get(String(m.get("surface", "MATTE")), 0))))
+	return [cols, uvs]
+
+
+## (Monster and beast models, game/ai/models.) One VoxelVolume meshed at `scale`, origin (volume coords) moved to the mesh origin. Cells are padded by one
 ## empty layer below (the mesher drops faces whose neighbour is under y = 0) and one on every other side is
 ## not needed (faces at the volume's edge are kept).
 static func _volume_mesh(cells: Array, size: Vector3i, colors: Array[Color], glows: Array[bool], surfs: Array[int], scale: float, origin: Vector3) -> ArrayMesh:

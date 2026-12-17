@@ -541,8 +541,13 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 			_add_box(root_n, Vector3(0.10, 1.08, 0.10), Vector3(-1.24, 0.62, -0.78), mat_oak)
 			_add_box(root_n, Vector3(0.10, 1.08, 0.10), Vector3(-0.52, 0.62, -0.78), mat_oak)
 			_add_box(root_n, Vector3(0.92, 0.10, 0.10), Vector3(-0.88, 1.04, -0.78), mat_oak)
-			_add_box(root_n, Vector3(0.08, 1.18, 0.04), Vector3(-0.98, 0.72, -0.72), mat_steel, Vector3(0, 0, -10))
-			_add_box(root_n, Vector3(0.08, 1.18, 0.04), Vector3(-0.74, 0.72, -0.72), mat_steel, Vector3(0, 0, 8))
+			var rack := MeshInstance3D.new()
+			rack.name = "RackGear"
+			rack.mesh = VoxelGear.display_mesh([
+				["arming_sword", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(5.0)) * Basis(Vector3.UP, -PI / 2.0), Vector3(-1.02, 0.39, -0.70))],
+				["ash_spear", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(-4.0)) * Basis(Vector3.UP, -PI / 2.0), Vector3(-0.74, 0.44, -0.70))],
+			])
+			root_n.add_child(rack)
 			# Corner captain pennant & lantern finial
 			_add_box(root_n, Vector3(0.12, 2.38, 0.12), Vector3(1.12, 1.19, -1.08), mat_dark_oak)
 			_add_box(root_n, Vector3(0.68, 0.44, 0.05), Vector3(0.76, 2.02, -1.08), mat_cloth)

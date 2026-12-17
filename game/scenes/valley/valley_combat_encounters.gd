@@ -3386,20 +3386,18 @@ static func _build_armory_rack_mesh() -> ArrayMesh:
 	_add_tube(st_wood, Vector3(-1.05, 1.18, 0.0), Vector3(1.05, 1.18, 0.0), 0.055, 0.055, 8, Color(0.92, 0.88, 0.82), Color(0.92, 0.88, 0.82))
 	_commit_surface(mesh, st_wood, _PropMats.get_material("oak_timber"), "oak_timber")
 
-	# Displayed gleaming swords & polearm resting cleanly on the rack
-	var st_steel := SurfaceTool.new()
-	st_steel.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:
-		var bx := -0.66 + float(i) * 0.44
-		_add_tube(st_steel, Vector3(bx, 0.42, 0.14), Vector3(bx, 1.56, 0.02), 0.032, 0.008, 6, Color(0.92, 0.95, 1.0), Color(1.0, 1.0, 1.0))
-	_commit_surface(mesh, st_steel, _PropMats.get_material("tempered_steel"), "tempered_steel")
-
-	var st_brass := SurfaceTool.new()
-	st_brass.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 4:
-		var bx := -0.66 + float(i) * 0.44
-		_add_tube(st_brass, Vector3(bx - 0.10, 0.64, 0.12), Vector3(bx + 0.10, 0.64, 0.12), 0.018, 0.018, 6, Color(1.0, 0.92, 0.68), Color(1.0, 0.92, 0.68))
-	_commit_surface(mesh, st_brass, _PropMats.get_material("polished_brass"), "polished_brass")
+	# On show: real gear from the forge (VoxelGear), points up, leaning on the top rail; one surface for all of it.
+	var show: Array = []
+	var row := [["arming_sword", "steel"], ["battle_axe", "steel"], ["falchion", "bronze"], ["flanged_mace", "iron"], ["bastard_longsword", "silvered"]]
+	for i in row.size():
+		# The weapon's length up, its thickness toward the yard, tipped back on to the rail.
+		var lean := Basis(Vector3(1, 0, 0), deg_to_rad(-7.0)) * Basis(Vector3.UP, -PI / 2.0)
+		show.append([row[i][0], row[i][1], Transform3D(lean, Vector3(-0.72 + float(i) * 0.36, 0.62, 0.15))])
+	var gear := VoxelGear.display_mesh(show)
+	if gear.get_surface_count() > 0:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, gear.surface_get_arrays(0))
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "voxel")
+		mesh.surface_set_material(mesh.get_surface_count() - 1, gear.surface_get_material(0))
 	return mesh
 
 

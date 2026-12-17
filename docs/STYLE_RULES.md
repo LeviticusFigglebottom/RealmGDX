@@ -57,6 +57,11 @@ nature but be more natural and aesthetically pleasing." So:
 - Where an older rule in this file says voxels only, for a subject listed above, this section wins.
 - Finer detail buys truer proportion, silhouette and expression, not noise: large calm areas, detail where the eye goes.
 - Real proportion first. A sword blade is about 4 to 6 cm wide and under 1 cm thick, not three 6 cm voxels.
+- **Chosen for held gear (weapons lane, 2026-12-17, by eye from `docs/prod/weapons/concept.png`): faceted blades, axe bits,
+  hafts, bow limbs, staffs and shield faces, with guards, pommels, bosses and ornament carved in voxels of 1/96 m (shields
+  1/64 m); windings, grain and heraldry are texels of the same size.** At 1/32 m a blade is still a plank; at 1/64 and 1/96 m
+  voxels alone leave sawn axe edges, beaded bows and ragged staffs at 3 m, where the faceted ones keep a clean line.
+  Parts come from `data/combat/voxel_gear_forms.json` (`tools/gear_grids/README.md`).
 - Cost stays bounded: one mesh and one material per figure and per held item, and a coarser mesh at distance.
 
 ### 1.1 Grids
