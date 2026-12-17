@@ -291,28 +291,29 @@ The owner found the 1/16 m weapons "too bulky and awkward": a blade had to be th
 
 - **Source.** `data/combat/voxel_gear_forms.json` (parts in centimetres, markers, roles per tier); `tools/gear_grids/` cuts it, merges the faces, bakes the crease shading and writes `data/combat/voxel_gear_volumes.json` (version 3), which `game/rig/gear/voxel_gear.gd` reads. Ops, fields and checks: `tools/gear_grids/README.md`.
 - **One mesh, one material** (`RigBake.material()`) and one draw call per held item. The quiver that comes with a bow is one more.
-- **Axes.** z along the weapon (butt at z 0), -y the striking edge, x the thickness. The built node's origin is the centre of the fist that holds it. Markers as before: `Base`, `Tip` (the hitting segment), `BaseSocket`, `TipSocket`, `GripL`, `Mesh`; `ShieldCenter`; `StringNock`.
-- **Length.** round(reach_m x 16 x 0.95) in 1/16 m, x 0.8 for polearms, as in `parts.json`. Reach, pivots, `GripL`, `Base` and `Tip` stayed where they were, so combat numbers and poses did not move.
+- **Axes.** Item space: +Y pommel to tip, +Z the leading edge (a shield's outward face, the way a bow shoots), origin at the grip; the sockets carry the turn into the hand. Written out in `docs/prod/weapons/README.md` and the header of `voxel_gear.gd`. The forms are drawn lying down (z along the weapon, -y the edge) and stood up in one place, `FORM_TO_ITEM`. Markers: `Base`, `Tip` (the hitting segment), `BaseSocket`, `TipSocket`, `GripL`, `Mesh`; `ShieldCenter`; `StringNock`.
+- **Scale.** Exported 1.12 times life size (the owner, 2026-12-17: "a little too small"); `GripL` stays where it was, hands do not grow.
+- **Length.** round(reach_m x 16 x 0.95) in 1/16 m, x 0.8 for polearms, as in `parts.json`. That is the drawn length, before the scale; the reach combat uses is measured (`data/combat/profiles.json`).
 - **Proportion.** Blades about 1 cm thick and 4 to 8 cm wide, ground to a true edge and point, with a sunk fuller. Axe bits thin from a 4 cm socket to a true edge. Hafts and grips 3 to 5 cm.
 - **Tiers** change more than colour: iron is blackened with a plain grip and no ornament; steel has bronze pommel bosses; bronze shows verdigris; silvered has blued steel, indigo grips and pale stones; masterwork_gilt has gold fittings, a gold line in the fuller, madder grips and dark bog oak.
 
-### 4.2 Sizes (as built, metres)
+### 4.2 Sizes (as built, metres: the forms x their scale, 1.12)
 
-| Archetype | Length (1/16 m vox) | Rear fist from the butt | Forward hand from it | Base to Tip along z | Tip from fist | Triangles |
+| Archetype | Length | Rear fist from the butt | Forward hand from it | Base to Tip along +Y | Tip from fist | Triangles (steel) |
 |---|---|---|---|---|---|---|
-| arming_sword | 14 (0.88 m) | 0.16 | one hand | +0.16 to +0.72 | 0.72 | 1166 |
-| bastard_longsword | 17 (1.06 m) | 0.09 | +0.19 | +0.34 to +0.97 | 0.97 | 1388 |
-| falchion | 14 (0.88 m) | 0.16 | one hand | +0.16 to +0.72 | 0.72 | 998 |
-| battle_axe | 13 (0.81 m) | 0.16 | one hand | +0.38 to +0.65 | 0.68 | 1162 |
-| great_dane_axe | 20 (1.25 m) | 0.16 | +0.31 | +0.59 to +1.09 | 1.12 | 1566 |
-| flanged_mace | 12 (0.75 m) | 0.16 | one hand | +0.34 to +0.59 | 0.59 | 2202 |
-| lucerne_warhammer | 24 (1.50 m) | 0.22 | +0.38 | +0.91 to +1.28 | 1.28 | 1748 |
-| ash_spear | 26 (1.62 m) | 0.22 | +0.38 | +1.03 to +1.41 | 1.41 | 1090 |
-| halberd | 28 (1.75 m) | 0.22 | +0.44 | +0.97 to +1.53 | 1.53 | 2184 |
-| rondel_dagger | 8 (0.50 m) | 0.16 | one hand | +0.16 to +0.38 | 0.38 | 944 |
-| spell_staff | 24 (1.50 m) | 0.59 | +0.25 | +0.66 to +0.91 | 0.91 | 4356 |
+| arming_sword | 0.98 | 0.18 | one hand | +0.17 to +0.81 | 0.81 | 1120 |
+| bastard_longsword | 1.19 | 0.11 | +0.19 | +0.39 to +1.08 | 1.08 | 1240 |
+| falchion | 0.98 | 0.18 | one hand | +0.17 to +0.81 | 0.81 | 1206 |
+| battle_axe | 0.91 | 0.18 | one hand | +0.43 to +0.73 | 0.76 | 1210 |
+| great_dane_axe | 1.40 | 0.18 | +0.31 | +0.67 to +1.23 | 1.27 | 1566 |
+| flanged_mace | 0.84 | 0.18 | one hand | +0.39 to +0.67 | 0.67 | 1188 |
+| lucerne_warhammer | 1.68 | 0.25 | +0.38 | +1.01 to +1.44 | 1.44 | 1114 |
+| ash_spear | 1.82 | 0.25 | +0.38 | +1.16 to +1.57 | 1.57 | 1464 |
+| halberd | 1.96 | 0.25 | +0.44 | +1.08 to +1.72 | 1.72 | 1250 |
+| rondel_dagger | 0.56 | 0.18 | one hand | +0.17 to +0.42 | 0.42 | 460 |
+| spell_staff | 1.68 | 0.67 | +0.25 | +0.73 to +1.01 | 1.01 | 2350 |
 
-The bow is 1.12 m tall and bends through nine meshes (rest to full draw) with a straight string; `BowRig.set_draw_amount` picks the mesh and slides the nock between them. Shields: buckler 0.39 m round, heater 0.55 x 0.73 m, kite 0.67 x 1.05 m, all curved round the arm.
+The bow is 1.25 m tall and bends through nine meshes (rest to full draw) with a straight string; `BowRig.set_draw_amount` picks the mesh and slides the nock between them. Shields: buckler 0.44 m round, heater 0.62 x 0.82 m, kite 0.75 x 1.18 m, all curved round the arm.
 
 ![steel tier](gear-grids/contact_sheet.png)
 ![masterwork gilt tier](gear-grids/contact_sheet_masterwork_gilt.png)
@@ -329,9 +330,9 @@ All values in voxels relative to the named bone's joint, in that bone's local fr
 
 | Socket | Bone | Origin (from joint) | Basis (weapon axes in bone space) | Holds |
 |---|---|---|---|---|
-| weapon_r | hand_r | (0, −1.5, 0): fist centre | identity: weapon +z = bone +z, −y edge = bone −y | every weapon in §4 except the bow |
-| weapon_l | hand_l | (0, −1.5, 0) | identity | buckler; bow (with the bow basis below); a second one-handed weapon |
-| shield_l (new) | lower_arm_l | heater: (+2.0, −2.5, 0); kite: (+2.0, −3.5, 0) | shield face normal = bone +x (outward); shield up = bone +y; shield across = bone z | heater, kite |
+| weapon_r | hand_r | (0, −1.5, 0): fist centre | `GRIP_FRAME`: item +Y = bone +z, item +Z (edge) = bone −y | every weapon in §4 except the bow |
+| weapon_l | hand_l | (0, −1.5, 0) | `GRIP_FRAME`, as weapon_r | buckler; bow (with the bow basis below); a second one-handed weapon |
+| shield_l (new) | lower_arm_l | `VoxelRig.SHIELD_MOUNT` (1, −1, 0) | `FOREARM_FRAME`: item +Z (face) = bone +x (outward), item +Y (top) = bone +z (thumb side) | heater, kite |
 | (2H second hand) | – | the weapon's `GripL` marker | – | IK target for the left fist |
 | (bow string hand) | – | the bow's `StringNock` marker | – | IK target for the right fist during `bow_draw` |
 
@@ -342,7 +343,7 @@ Notes:
 - **Kite placement.** Centre lower by 1 (elbow + (2, −3.5, 0)): spans y 3–20 hanging; the point stays 3 vox above the ground in idle. **VERIFY IN LIVE PLAY** on slopes and stairs (G1 rises up to 4 per step).
 - **Buckler** stays on the fist (`weapon_l`), boss forward, as `shields.json` describes it ("fist shield: punches").
 - **Second hand.** `GripL` is forward of the pivot (+z) on axes, polearms and the staff, and behind it (−z) on the longsword, as the existing code assumes (`rig_actor.gd:775-779`). `reach()` solves to the fist point (its second segment includes hand and fist, `voxel_rig.gd`), so the target is `GripL` itself. **VERIFY IN LIVE PLAY** that the left fist closes on the grip and does not stop at the wrist.
-- **Bow basis.** In `weapon_l`, the bow volume's +z (limb) maps to bone +y (up) and volume +y (string side) to bone −z (toward the archer). The arrow rest (volume column 1 at z 10) faces bone −x (the inside of the left hand).
+- **Bow basis.** In `weapon_l` the bow takes the same `GRIP_FRAME`: upper limb to bone +z, the shot (item +Z) out over the knuckles, the string toward the archer. It sits in the palm; the wrist bends so the string passes beside the forearm.
 - **Bow in the left hand.** The Camera/combat loadout path (`living_valley.gd:2401` today) must hold the bow on `weapon_l` and leave `weapon_r` empty for the string. `StringNock` at rest is volume (y 5, z 9); at full draw it is 8 vox behind the grip (the right fist at the jaw: shoulder-to-fist 6.25 plus the shoulder offset). **VERIFY IN LIVE PLAY.**
 - **Staff.** `weapon_r` at pivot z 9.5: with the arm hanging, the butt is 9.5 vox below the fist (y ≈ 2, clear of the ground). In `staff_channel` the staff tilts forward with the right arm; the left hand is free.
 
