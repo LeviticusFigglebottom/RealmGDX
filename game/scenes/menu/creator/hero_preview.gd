@@ -78,8 +78,8 @@ func _build_stage() -> void:
 	var front := DirectionalLight3D.new()
 	front.name = "Front"
 	front.light_color = Color("#fff4e6")
-	front.light_energy = 0.4
-	front.rotation = Vector3(deg_to_rad(-8.0), 0.0, 0.0)
+	front.light_energy = 0.65
+	front.rotation = Vector3(deg_to_rad(-12.0), deg_to_rad(-10.0), 0.0)   # a little from the side: the nose and brow cast
 	_vp.add_child(front)
 	var fill := OmniLight3D.new()
 	fill.name = "Hearth"
