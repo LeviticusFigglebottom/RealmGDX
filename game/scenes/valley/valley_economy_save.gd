@@ -13,6 +13,10 @@ extends RefCounted
 ## the same bytes.
 
 const SCHEMA_VERSION := 1
+## The per-slot player record. 2: the dungeon stands at ValleyWorld.DUNGEON_WORLD_OFFSET (x = 8192; schema 1 had it at
+## x = 1400), and `frame` says what `pos_mm` is measured in: "valley" (the valley of hamlet `hamlet_idx`) or
+## "country" (the paged country's one world frame, where `hamlet_idx` is only the hamlet nearest that position).
+const PLAYER_SCHEMA_VERSION := 2
 const LOADOUT_SLOTS := 4
 
 
@@ -202,6 +206,7 @@ class PlayerAdapter extends RefCounted:
 		var err := ValleyEconomySave.validate_player_slot(dd)
 		if err != "":
 			return {"ok": false, "error": "valley_player[%d]: %s" % [slot, err]}
+		dd = ValleyEconomySave.migrate_player_slot(dd)
 		_slots[slot] = dd.duplicate(true)
 		restored_slots[slot] = dd.duplicate(true)
 		return {"ok": true, "error": ""}
@@ -219,15 +224,34 @@ class PlayerAdapter extends RefCounted:
 
 
 ## The per-slot player record written by PlayerAdapter. `pos_mm` whole millimetres, `yaw_mrad` milliradians.
-static func make_player_slot(pos: Vector3, yaw: float, hamlet_idx: int, in_dungeon: bool, loadout: Dictionary) -> Dictionary:
+static func make_player_slot(pos: Vector3, yaw: float, hamlet_idx: int, in_dungeon: bool, loadout: Dictionary, frame := "valley") -> Dictionary:
 	return {
-		"schema_version": SCHEMA_VERSION,
+		"schema_version": PLAYER_SCHEMA_VERSION,
 		"pos_mm": [roundi(pos.x * 1000.0), roundi(pos.y * 1000.0), roundi(pos.z * 1000.0)],
 		"yaw_mrad": roundi(wrapf(yaw, -PI, PI) * 1000.0),
 		"hamlet_idx": hamlet_idx,
 		"in_dungeon": in_dungeon,
+		"frame": frame,
 		"loadout": loadout.duplicate(true),
 	}
+
+
+## A player record of any schema as today's (a copy; a record of today's schema comes back as it is). Schema 1 kept
+## the dungeon at x = 1400: a position there moves to the same place in the dungeon where it stands now, in whole
+## millimetres, so the record stays exact.
+static func migrate_player_slot(d: Dictionary) -> Dictionary:
+	var out := d.duplicate(true)
+	if int(out.get("schema_version", 1)) >= PLAYER_SCHEMA_VERSION:
+		return out
+	var p: Array = out.get("pos_mm", [0, 0, 0])
+	var old := ValleyWorld.DUNGEON_WORLD_OFFSET_V1
+	var now := ValleyWorld.DUNGEON_WORLD_OFFSET
+	if float(p[0]) >= (old.x - 40.0) * 1000.0:
+		out["pos_mm"] = [int(p[0]) + roundi((now.x - old.x) * 1000.0), int(p[1]) + roundi((now.y - old.y) * 1000.0), int(p[2]) + roundi((now.z - old.z) * 1000.0)]
+		out["in_dungeon"] = true
+	out["frame"] = "valley"
+	out["schema_version"] = PLAYER_SCHEMA_VERSION
+	return out
 
 
 static func player_pos(d: Dictionary) -> Vector3:
@@ -256,6 +280,8 @@ static func validate_player_slot(d: Dictionary) -> String:
 		return "hamlet_idx must be a whole number"
 	if d.has("in_dungeon") and not (d["in_dungeon"] is bool):
 		return "in_dungeon must be a bool"
+	if d.has("frame") and not (d["frame"] is String and String(d["frame"]) in ["valley", "country"]):
+		return "frame must be \"valley\" or \"country\""
 	var lo: Variant = d.get("loadout", {})
 	if not (lo is Dictionary):
 		return "loadout must be a Dictionary"

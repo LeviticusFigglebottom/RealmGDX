@@ -244,7 +244,13 @@ func _reset(run: int) -> Vector3:
 		c2 /= maxf(1.0, float(group.size()))
 		# Stand a few metres from the group, on a walkable cell.
 		var cell := Vector3i(roundi(c2.x), roundi(c2.y), roundi(c2.z))
-		var st := _stand_near(best, cell, 70)
+		var away := 70
+		var dplan: Variant = (world.get("dungeon_built") as Dictionary).get("plan")
+		if _enc == "goblins" and dplan != null and dplan.lairs.has("goblin_tribe"):
+			var lr: Dictionary = dplan.rooms[dplan.lairs["goblin_tribe"]]     # they come out of their burrows at him
+			cell = Vector3i((lr.lo.x + lr.hi.x) / 2, lr.floor_y, (lr.lo.z + lr.hi.z) / 2)
+			away = 12
+		var st := _stand_near(best, cell, away)
 		stand = best.call("cell_to_world", Vector3(st)) + Vector3(0.0, 0.05, 0.0)
 	world.call("teleport_player", a, stand)
 	return stand
@@ -374,9 +380,9 @@ func _fight(policy: String, run: int) -> Dictionary:
 			outcome = "win"
 			break
 		elif not _pending_rise() and _t - _last_contact_t() > 15.0 and alive.all(func(r: Dictionary) -> bool:
-				return float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
+				return (float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 or String(r.get("state", "")) == "flee") and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
 			# Whoever is left never joined the fight (an occupant of the next chamber, beyond a wall the hero cannot
-			# see or strike through): the fight in front of him is won.
+			# see or strike through), or has run from it: the fight in front of him is won.
 			outcome = "win"
 			_event("unengaged_left", {"ids": alive.map(func(r: Dictionary) -> String: return String(r.get("id", "")))})
 			break
@@ -448,6 +454,16 @@ func _fight(policy: String, run: int) -> Dictionary:
 
 
 var _relock_at := 0.0
+
+
+## How far off the hero's facing this foe stands, degrees.
+func _off_hero(id: String) -> float:
+	var a: Node3D = _lv.player_actor
+	for r: Dictionary in _foes():
+		if String(r.get("id", "")) == id:
+			var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+			return snappedf(rad_to_deg(angle_difference(a.rotation.y, atan2(p.x - a.global_position.x, p.z - a.global_position.z))), 1.0)
+	return 999.0
 
 
 func _last_contact_t() -> float:
@@ -526,7 +542,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					res = "guard_broken"
 				if res in ["downed", "killed"]:
 					res = "hit"
-				_event("blow", {"attacker": h.attacker, "result": res, "counter": bool(h.get("counter", false)), "damage": snappedf(float(h.damage), 0.1),
+				_event("blow", {"off_deg": _off_hero(String(h.attacker)), "guard": int(_lv.player_actor.fsm.state) == ActionFSM.State.BLOCK, "attacker": h.attacker, "result": res, "counter": bool(h.get("counter", false)), "damage": snappedf(float(h.damage), 0.1),
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"audio": h.audio})
 				if _frames and res == "parry":

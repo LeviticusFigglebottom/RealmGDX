@@ -40,6 +40,9 @@ func _ready() -> void:
 		var o := OmniLight3D.new()
 		o.visible = false
 		o.distance_fade_enabled = false
+		# Two shadow passes a lamp instead of six (cube): 57 fewer draw calls in the vault's hall, no visible seam
+		# (docs/prod/scenes/README.md, round four and five).
+		o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		add_child(o)
 		_lights.append(o)
 

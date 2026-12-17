@@ -71,6 +71,11 @@ const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a
 const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
+## P3 round five: a guard's spark is struck on the far side of the hero, where his own back hides it from a lens behind
+## him, and a near foe's hair hides the tell over his head in first person. Both are drawn this much nearer the lens on
+## the same line of sight: the same place on the screen, in front of the body.
+const SPARK_PULL_M := 1.1
+const TELL_PULL_M := 0.5
 const NEAR_VOXEL_STEP_M := 0.9            # a burst cube's edge is at most one voxel per this much distance
 const GOLDEN_ANGLE := 2.39996323
 
@@ -289,6 +294,7 @@ func _flash_cube(at: Vector3, size_vox := 4.0, life := 0.12) -> void:
 func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
+	at = toward_lens(at, SPARK_PULL_M)
 	_flash_cube(at, 2.0, 0.06)
 	var first := _cubes.size()
 	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 150.0, 4.2, 0.34, 2.0, 0.0)
@@ -312,6 +318,7 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
+	at = toward_lens(at, SPARK_PULL_M)
 	_flash_cube(at, 3.0, 0.1)
 	var first := _cubes.size()
 	var n := 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.6, 0.30, 2.0, 0.0)
@@ -383,6 +390,15 @@ func marker_scale(centre: Vector3) -> float:
 	var d := maxf(cam.global_position.distance_to(centre), 0.05)
 	var view_h := 2.0 * d * tan(deg_to_rad(cam.fov) * 0.5)
 	return clampf(MARKER_SCREEN_CAP * view_h / (2.0 * ARC_RADIUS_VOX * VOXEL), 0.15, 1.0)
+
+
+## `p` moved up to `m` metres toward the lens along the line of sight (at most 0.35 of the way).
+func toward_lens(p: Vector3, m: float) -> Vector3:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return p
+	var to := cam.global_position - p
+	return p + to.normalized() * minf(m, to.length() * 0.35)
 
 
 ## The colour of a telegraph of this kind at this point of its windup.
@@ -702,8 +718,8 @@ func step(dt: float) -> void:
 		# Every part faces the camera, turned about the vertical only, so the marker stays upright.
 		var right := _view_right()
 		var facing := Basis(right, Vector3.UP, right.cross(Vector3.UP))   # z points at the viewer
-		var ms := marker_scale(at + Vector3(0.0, h + ARC_LIFT_M, 0.0))
-		var centre := at + Vector3(0.0, h + ARC_LIFT_M * ms, 0.0)
+		var centre := toward_lens(at + Vector3(0.0, h + ARC_LIFT_M, 0.0), TELL_PULL_M)
+		var ms := marker_scale(centre)
 		var r := ARC_RADIUS_VOX * VOXEL * ms
 		# The arc: segments from the left end over the crown to the right end; they light in pairs from both
 		# ends inward, the crown last.
@@ -726,7 +742,10 @@ func step(dt: float) -> void:
 				n = _bar(tm, n, facing, mid, PI * 0.25 * side, 2.2 * ms, ms, col, ms)
 		# The glint at the weapon: a small pip while the blow gathers, a four-point glint at "now". Not drawn
 		# inside the near cull (a first-person blade a hand from the lens).
-		var g := glint_point(t.get("body", null) as Node3D, at, h)
+		var holder := t.get("body", null) as Node3D
+		var g := glint_point(holder, at, h)
+		if holder == null or not is_instance_valid(holder) or not holder.is_inside_tree():
+			g = centre + Vector3(0.0, r, 0.0)      # no weapon to glint on: the crown of the arc, where the arc now is
 		if tele_cam != null and tele_cam.global_position.distance_to(g) < NEAR_CULL_M + 0.05:
 			continue
 		# Upright like a star's glint (long vertical, short horizontal); never an X, which reads as "no".
