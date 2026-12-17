@@ -86,6 +86,22 @@ func _run() -> void:
 	var alone := ValleyLandscapeBuilder.new()
 	alone.prepare(rg.seed_val, vw.landscape.biome_id, true)
 	_ok(alone.voxel_field != null and bel.digest() == alone.voxel_field.digest(), "Belorgard's field digest with the region on equals Belorgard built alone (%s)" % bel.digest())
+	# The field cache shipped in the package (core/shipped_cache.gd) is keyed by what the field holds: with the region
+	# on and off Belorgard finds the same file, and its cells are the ones a fresh build computes.
+	var shipped_on := bool(bel.build_steps.get("shipped", false))
+	var shipped_off := bool(alone.voxel_field.build_steps.get("shipped", false))
+	var had_nf := OS.get_environment("REALM_NO_FIELD_CACHE")
+	var had_ns := OS.get_environment("REALM_NO_SHIPPED_CACHE")
+	OS.set_environment("REALM_NO_FIELD_CACHE", "1")
+	OS.set_environment("REALM_NO_SHIPPED_CACHE", "1")
+	var fresh := ValleyLandscapeBuilder.new()
+	fresh.prepare(rg.seed_val, vw.landscape.biome_id, true)
+	OS.set_environment("REALM_NO_FIELD_CACHE", had_nf)
+	OS.set_environment("REALM_NO_SHIPPED_CACHE", had_ns)
+	var want_ship := had_nf == "" and had_ns == "" and FileAccess.file_exists("res://shipped_cache/manifest.json") and rg.seed_val == 1
+	_ok(fresh.voxel_field != null and fresh.voxel_field.digest() == bel.digest() and not bool(fresh.voxel_field.build_steps.get("shipped", false)) and (not want_ship or (shipped_on and shipped_off)),
+		"Belorgard's shipped field cache is used with the region on (%s) and off (%s), and equals the field built fresh (%s)" % [shipped_on, shipped_off, fresh.voxel_field.digest() if fresh.voxel_field != null else "-"])
+	fresh = null
 	alone = null
 	var n_side := design.page_max - design.page_min + 1
 	_ok(rg.open_pages.size() == n_side * n_side - 1 and vw.world_bounds == design.playable() and design.extent().encloses(design.playable()), "every page of the plan's bounds is open (%d) and the world's bounds are the plan's with the first rise (%s)" % [rg.open_pages.size(), vw.world_bounds])
@@ -226,6 +242,7 @@ func _run() -> void:
 	print("     known fault: north of Belorgard the river meets Belorgard's rim; over the skirt its middle is dry at %d of %d places" % [skirt_dry, skirt_n])
 	_river_and_edge(design)
 	_other_sizes(vw.landscape)
+	_pads(vw.landscape)
 	# ---- 4 streaming
 	await _streaming(vw)
 	print("REGION PAGES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -616,6 +633,199 @@ func _other_sizes(landscape: ValleyLandscapeBuilder) -> void:
 			prev = w
 		var side_n := d.page_max - d.page_min + 1
 		_ok(bad == 0 and rises == 0 and open.size() == side_n * side_n - 1 and d.ext >= d.half + D.EDGE_MARGIN_M, "a %s valley (%.0f m): pages %d..%d, open to %.0f m; %d of %d strips of three outer pages differ; the river rises %d times" % [size, d.half * 2.0, d.page_min, d.page_max, d.ext, bad, n, rises])
+
+
+# ------------------------------------------------------------------ 5 pads (docs/slice/b1/PADS.md)
+
+## Seeded draws in sequence (RealmRng: the same pads on every machine).
+class _Draw:
+	var world_seed := 1
+	var n := 0
+	func randf() -> float:
+		n += 1
+		return RealmRng.draw_f01(world_seed, 4101, 7, 0, n)
+	func randf_range(a: float, b: float) -> float:
+		return a + (b - a) * randf()
+	func randi_range(a: int, b: int) -> int:
+		return mini(a + int(randf() * float(b - a + 1)), b)
+
+
+## A world pad record: [x, z, radius, height, material or -1, half x, half z, apron].
+static func _pad(x: float, z: float, r: float, h: float, mat: int, hx := 0.0, hz := 0.0, apron := 3.0) -> PackedFloat64Array:
+	return PackedFloat64Array([x, z, r, h, float(mat), hx, hz, apron])
+
+
+## Level pads as world data: the kernel cuts them as the GDScript does, and a pad on a page border, or on a corner
+## where four pages meet, gives the same cells from every side.
+func _pads(landscape: ValleyLandscapeBuilder) -> void:
+	var d := RegionDesign.new()
+	d.setup(landscape, rg.seed_val, rg.design.plan, rg.use_native)
+	var acc: Array = []                 # the pads' numbers (an Array: the lambda below appends to it)
+	var rng := _Draw.new()
+	rng.world_seed = rg.seed_val
+	var pa := Vector2i(1, 0)
+	var r := RegionGrid.page_rect(pa)
+	var mats: Array[int] = [-1, F.Mat.YARD, F.Mat.DIRT, F.Mat.FLAG, F.Mat.SOIL, F.Mat.COBBLE]
+	var add := func(x: float, z: float) -> void:
+		# The ground's own height, or up to 3 m off it (a pad cut into a slope or banked out of it).
+		var h := snappedf(d.sample_height(x, z) + rng.randf_range(-3.0, 3.0) * (1.0 if rng.randf() < 0.4 else 0.0), 0.25)
+		var m: int = mats[rng.randi_range(0, mats.size() - 1)]
+		if rng.randf() < 0.5:
+			acc.append_array(_pad(x, z, rng.randf_range(1.0, 9.0), h, m, 0.0, 0.0, rng.randf_range(0.5, 4.0)))
+		else:
+			acc.append_array(_pad(x, z, 0.0, h, m, snappedf(rng.randf_range(1.0, 8.0), 0.25), snappedf(rng.randf_range(1.0, 8.0), 0.25), rng.randf_range(0.5, 4.0)))
+	# On the border of pages (1, 0) and (2, 0), on the corners where they meet (1, 1) and (2, 1) and (1, -1) and
+	# (2, -1), on tile corners and tile edges inside the page, overlapping pairs, and anywhere (slopes among them).
+	for k in 10:
+		add.call(r.end.x + rng.randf_range(-4.0, 4.0), r.position.y + rng.randf_range(20.0, 492.0))
+	for k in 6:
+		add.call(r.position.x + rng.randf_range(40.0, 470.0), r.end.y + rng.randf_range(-4.0, 4.0))
+	for c: Vector2 in [Vector2(r.end.x, r.end.y), Vector2(r.end.x, r.position.y)]:
+		add.call(c.x + rng.randf_range(-1.0, 1.0), c.y + rng.randf_range(-1.0, 1.0))
+		add.call(c.x + rng.randf_range(-6.0, 6.0), c.y + rng.randf_range(-6.0, 6.0))
+	for k in 8:
+		add.call(r.position.x + 64.0 * float(rng.randi_range(1, 7)) + rng.randf_range(-2.0, 2.0), r.position.y + 64.0 * float(rng.randi_range(1, 7)) + rng.randf_range(-2.0, 2.0))
+	for k in 8:
+		var x := r.position.x + rng.randf_range(40.0, 470.0)
+		var z := r.position.y + rng.randf_range(20.0, 492.0)
+		add.call(x, z)
+		add.call(x + rng.randf_range(-5.0, 5.0), z + rng.randf_range(-5.0, 5.0))
+	# ... and along the roads of the page (a road keeps its bed across a pad).
+	for id in d.road_ids:
+		var poly: PackedVector2Array = d.road_splines[id]
+		for q in range(0, poly.size(), 9):
+			if r.grow(-30.0).has_point(poly[q]):
+				add.call(poly[q].x + rng.randf_range(-6.0, 6.0), poly[q].y + rng.randf_range(-6.0, 6.0))
+	var pads := PackedFloat64Array(acc)
+	var n_pads := pads.size() / 8
+	d.site_pads = pads
+	var open := d.open_pages()
+	var make := func(p: Vector2i, native_pads: bool) -> RegionPageField:
+		var f := RegionPageField.new()
+		f.setup_page(d, p, rg.seed_val, rg.use_native)
+		f.native_pads = native_pads
+		f.high_priority = true
+		for side in SIDES:
+			var q := p + side
+			if q == Vector2i.ZERO:
+				f.border[side] = RegionPager._strip_of(bel, -side)
+			elif q in open:
+				var nf := RegionPageField.new()
+				nf.setup_page(d, q, rg.seed_val, rg.use_native)
+				nf.high_priority = true
+				f.border[side] = nf.border_strip(-side)
+		RegionPager.close_corners(f.border)
+		f.build_page()
+		return f
+	var built := {}
+	var quad: Array[Vector2i] = [pa, pa + Vector2i(1, 0), pa + Vector2i(0, 1), pa + Vector2i(1, 1), pa + Vector2i(0, -1), pa + Vector2i(1, -1)]
+	for p in quad:
+		built[p] = make.call(p, true)
+	var fa: RegionPageField = built[pa]
+	# How much of the page the pads changed, and that they are level.
+	var plain := RegionDesign.new()
+	plain.setup(landscape, rg.seed_val, rg.design.plan, rg.use_native)
+	plain.site_pads = PackedFloat64Array()        # the bare ground: no seeded pads and no site's (RegionSites.plan)
+	var f0 := RegionPageField.new()
+	f0.setup_page(plain, pa, rg.seed_val, rg.use_native)
+	f0.high_priority = true
+	f0.build_page()
+	var padded_tiles: Array[int] = []
+	for t in F.TILES * F.TILES:
+		if fa.tiles_h[t] != f0.tiles_h[t] or fa.tiles_m[t] != f0.tiles_m[t]:
+			padded_tiles.append(t)
+	# The last pad laid over a cell (2 cells in from its rim, off the roads) has that cell at its height.
+	var level_n := 0
+	var level_bad := 0
+	for p in range(0, pads.size(), 8):
+		var hx := pads[p + 5] if pads[p + 5] > 0.0 else pads[p + 2] * 0.7
+		var hz := pads[p + 6] if pads[p + 5] > 0.0 else pads[p + 2] * 0.7
+		for dz: float in [-1.0, 0.0, 1.0]:
+			for dx: float in [-1.0, 0.0, 1.0]:
+				var x := pads[p] + dx * maxf(hx - 0.6, 0.0)
+				var z := pads[p + 1] + dz * maxf(hz - 0.6, 0.0)
+				if not r.grow(-0.3).has_point(Vector2(x, z)) or fa.road_edge_at(x, z) < 2.0:
+					continue
+				var later := false
+				for q in range(p + 8, pads.size(), 8):
+					if Vector2(x - pads[q], z - pads[q + 1]).length() < maxf(pads[q + 2], Vector2(pads[q + 5], pads[q + 6]).length()) + pads[q + 7] + 1.0:
+						later = true
+				if later:
+					continue
+				level_n += 1
+				if absf(fa.height_at(x, z) - pads[p + 3]) > 0.001:
+					level_bad += 1
+	_ok(padded_tiles.size() >= 20 and level_bad == 0 and level_n > 100, "pads: %d seeded pads (circles and rectangles, on borders, corners, tile corners, slopes, roads, overlapping) change %d tiles of page %s; %d of %d places on a pad are off its height" % [n_pads, padded_tiles.size(), pa, level_bad, level_n])
+	# The kernel against the GDScript, tile by tile and as whole pages (bump fixing included).
+	if fa.native != null and RegionPageField.kernel_pads_ok():
+		var bad := 0
+		var tn := 0
+		var tg := 0
+		var some: Array[int] = []
+		for k in padded_tiles.size():
+			if k % maxi(padded_tiles.size() / 10, 1) == 0:
+				some.append(padded_tiles[k])
+		for tile in some:
+			var ci := tile % F.TILES * F.TILE
+			var cj := tile / F.TILES * F.TILE
+			var pd := RegionPageField.pads_in(fa.world_pads, fa.x0 + float(ci) * 0.25, fa.z0 + float(cj) * 0.25, fa.x0 + float(ci + F.TILE) * 0.25, fa.z0 + float(cj + F.TILE) * 0.25)
+			var t1 := Time.get_ticks_usec()
+			var a: Array = fa.native.call(&"cells_padded", ci, cj, F.TILE, F.TILE, pd)
+			var t2 := Time.get_ticks_usec()
+			var b: Array = fa._cells_gd(ci, cj, F.TILE, F.TILE, pd)
+			tn += t2 - t1
+			tg += Time.get_ticks_usec() - t2
+			# ... and the whole world's list gives what the tile's own list gives (leaving a pad out of reach changes nothing).
+			var c: Array = fa.native.call(&"cells_padded", ci, cj, F.TILE, F.TILE, pads)
+			for k in 3:
+				if a[k] != b[k] or a[k] != c[k]:
+					bad += 1
+					print("     padded cells differ: tile %d part %d" % [tile, k])
+		_ok(bad == 0, "native padded cells equal GDScript's, and the world's pad list gives what a tile's own list gives (%d tiles: native %.1f ms, GDScript %.0f ms a tile)" % [some.size(), tn / 1000.0 / float(some.size()), tg / 1000.0 / float(some.size())])
+		var dig_bad := 0
+		for p: Vector2i in [pa, pa + Vector2i(1, 1)]:
+			var g: RegionPageField = make.call(p, false)
+			if g.digest() != (built[p] as RegionPageField).digest():
+				dig_bad += 1
+		_ok(dig_bad == 0, "two padded pages built with the kernel's pads equal the same pages with GDScript's padded tiles (page %s digest %s)" % [pa, fa.digest()])
+	else:
+		print("skip native pad parity: this library's RegionKernel has no cells_padded (padded tiles are cut by the GDScript)")
+	# Seams: each built page's border cells against the strips computed without it, and the collision floors of
+	# every pair of neighbours.
+	var strip_bad := 0
+	var strips := 0
+	var cell_bad := 0
+	for p in quad:
+		var f: RegionPageField = built[p]
+		for side in SIDES:
+			if not (p + side) in open and (p + side) != Vector2i.ZERO:
+				continue
+			var lone := RegionPageField.new()
+			lone.setup_page(d, p, rg.seed_val, rg.use_native)
+			lone.high_priority = true
+			var ls: Array = lone.border_strip(side)
+			var own: Array = RegionPager._strip_of(f, side)
+			strips += 1
+			if ls[0] != own[0] or ls[1] != own[1]:
+				strip_bad += 1
+				for k in (ls[0] as PackedInt32Array).size():
+					if (ls[0] as PackedInt32Array)[k] != (own[0] as PackedInt32Array)[k]:
+						cell_bad += 1
+	var floor_bad := 0
+	var pairs := 0
+	for p in quad:
+		for side: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+			if not built.has(p + side):
+				continue
+			pairs += 1
+			var a := _edge_nodes(built[p], side)
+			var b := _edge_nodes(built[p + side], -side)
+			for k in 1025:
+				if a[k] != b[k]:
+					floor_bad += 1
+	_ok(strip_bad == 0 and floor_bad == 0 and pairs >= 6, "pads across borders: %d differing border cells in %d strips of six padded pages (%d strips differ); %d collision nodes differ over %d shared borders" % [cell_bad, strips, strip_bad, floor_bad, pairs])
+	# A pad may not reach Belorgard's frozen cells: the site rule refuses it.
+	_ok(not RegionSites.pad_allowed(d, _pad(259.0, 40.0, 3.0, 5.0, -1)) and RegionSites.pad_allowed(d, _pad(300.0, 40.0, 3.0, 5.0, -1)), "a pad that would reach Belorgard's frozen cells is refused, one clear of it allowed")
 
 
 # ------------------------------------------------------------------ 4 streaming

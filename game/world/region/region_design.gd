@@ -93,6 +93,10 @@ var bridges: Array = []               # the plan's region bridges: {pos, dir, ha
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
 var road_kinds := {}                  # id -> 1 highroad, 2 lane or trail
 var setup_ms := 0
+## The sites that stand outside Belorgard (RegionSites, docs/slice/b1/PADS.md) and the level pads under them, as
+## world data: every page field takes its pads from here, so both sides of a border level the same cells.
+var sites: Array = []
+var site_pads := PackedFloat64Array()
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.
@@ -147,6 +151,8 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	if use_native and RegionPageField.kernel_ok():
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
+	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
+	RegionSites.plan(self)
 	setup_ms = Time.get_ticks_msec() - t0
 
 

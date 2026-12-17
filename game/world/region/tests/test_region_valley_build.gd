@@ -52,6 +52,9 @@ func _run() -> void:
 	if not rg.design.bridges.is_empty():
 		var bp: Vector2 = rg.design.bridges[0]["pos"]
 		spots.append(["the plan's first bridge", Vector3(bp.x, 5.0, bp.y)])
+	if not rg.design.sites.is_empty():
+		var sp: Vector2 = rg.design.sites[0]["pos"]
+		spots.append(["the farmstead", Vector3(sp.x, 5.0, sp.y)])
 	for spot: Array in spots:
 		var p: Vector3 = spot[1]
 		at[0] = p
@@ -65,7 +68,23 @@ func _run() -> void:
 		var c := {"mesh": 0, "multimesh": 0, "water": 0, "bridge": 0, "verts": 0, "instances": 0, "proxy": 0}
 		_tally(rg, c)
 		_ok(int(c["mesh"]) > want and int(c["multimesh"]) > 0, "round %s: %d blocks live in %d ms; %d meshes (%d vertices), %d MultiMeshes (%d instances), %d water meshes, %d bridges, %d stand-ins" % [spot[0], want, Time.get_ticks_msec() - t, int(c["mesh"]), int(c["verts"]), int(c["multimesh"]), int(c["instances"]), int(c["water"]), int(c["bridge"]), int(c["proxy"])])
-		if spot[0] != "the crossroads":
+		if spot[0] == "the farmstead":
+			var st: Dictionary = rg.design.sites[0]
+			var node := rg.find_child("Site_%s" % String(st["id"]), true, false)
+			var meshes := 0
+			var bare := 0
+			var lights := 0
+			if node != null:
+				for ch in node.get_children():
+					if ch is MeshInstance3D:
+						meshes += 1
+						for si in (ch as MeshInstance3D).mesh.get_surface_count():
+							if (ch as MeshInstance3D).get_active_material(si) == null:
+								bare += 1
+					elif ch is OmniLight3D:
+						lights += 1
+			_ok(node != null and meshes >= (st["parts"] as Array).size() + 1 and bare == 0, "the farmstead's craft is drawn: %d meshes (its %d parts and the hedge), %d surfaces without a material, %d lights" % [meshes, (st["parts"] as Array).size(), bare, lights])
+		elif spot[0] != "the crossroads":
 			_ok(int(c["water"]) > 0 and int(c["bridge"]) > 0, "the river and the bridge are there: its deck is ground at %.2f m (water %.2f m)" % [vw.ground_y_at(p.x, p.z), vw.query_water_y(Vector3(p.x + 0.0, 0.0, p.z))])
 	var jobs: Array = rg.stats["block_job_ms"]
 	var sorted := jobs.duplicate()

@@ -11,6 +11,7 @@
 #include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
 
 #include "region_design_kernel.h"
@@ -43,6 +44,9 @@ protected:
 public:
 	void setup(const Dictionary &p);
 	Array cells(int ci0, int cj0, int nw, int nh) const;
+	// cells() over ground with level pads (RegionPageField.world_pads: 8 doubles a pad). The scripts ask for this
+	// method by name: a library without it leaves padded rectangles to the GDScript.
+	Array cells_padded(int ci0, int cj0, int nw, int nh, const PackedFloat64Array &pads) const;
 	// field: {tiles_h, tiles_r, tiles_m, border, x0, z0}; tables: {top, strata, earth, wet, kind, cls}.
 	// Returns [mesh arrays, lowest y, highest y].
 	static Array mesh_tiles(const Dictionary &field, const Dictionary &tables, const PackedInt32Array &tiles);
