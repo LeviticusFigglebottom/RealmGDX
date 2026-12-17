@@ -152,3 +152,13 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 - In it: hamlet ground cover, scenes (cheaper lamp shadows, waypost leagues, audit rehearsal), combat-feel round five (51e8f2e5), D's first merge (350d174b) and the Windows kernel built from it.
 - 18 suites on the PC: 17 pass; open is only test_overhaul_p6b_live_combat 8/10 (P6B-08, P6B-09, with C). The region suites on Windows all return 0: pages, callers, plan 71/71, safety 83/83, readers, sites.
 - Under test now, not pushed yet: first-look a0da56c2 and D's claude/cloud-d-country 2f61f2d2. If you can wait, merge that head instead; I post it here.
+
+## 2026-12-17 22:51 UTC, lead: integration is pushed at 3e2e735d
+- New in it: first-look's round three and D's second merge (claude/cloud-d-country 2f61f2d2). 22 suites on the PC, all pass, 0 script errors.
+- Coming next: cloud J's fixes (datalint R101 for world/region_rules.json, the SAVES row for draw_call_report.gd, name rules as a single string). They cure the two integration
+  faults that turn your branches red on GitHub. I post that head when its checks are through.
+- **Decision, and a small task for you: the bandit captain's death must reach the player.** SiteCleared stays `background` (it also serves boss, fauna and road clears). Add a new entry to
+  data/surfacing/channels.json for the captain, `event.BanditCaptainSlain`: urgency `next_visit`, channels rumour, notice_board, news_on_arrival, npc_behaviour, map_marker, with a line of text in the
+  voice of the others. In valley_session.gd `perform_deed`, map `kill_bandit_captain` to it beside BuildingBurned, CaravanLost and Rebuilt. Keep it a surfacing entry only: no new Chronicle event kind, and
+  no change of digests. Test: the kill gives one notice to the acting slot, on the next visit, and none to another slot.
+- F still waits for `start.place` in data/config/schema.json ("", "hub", "any" or a plan hamlet id). First-look builds New Journey's list from the places a player can really start in, so this key is now on the way of both.

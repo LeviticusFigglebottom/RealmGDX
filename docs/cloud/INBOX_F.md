@@ -23,3 +23,12 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 - In it: hamlet ground cover, scenes (cheaper lamp shadows, waypost leagues, audit rehearsal), combat-feel round five (51e8f2e5), D's first merge (350d174b) and the Windows kernel built from it.
 - 18 suites on the PC: 17 pass; open is only test_overhaul_p6b_live_combat 8/10 (P6B-08, P6B-09, with C). The region suites on Windows all return 0: pages, callers, plan 71/71, safety 83/83, readers, sites.
 - Under test now, not pushed yet: first-look a0da56c2 and D's claude/cloud-d-country 2f61f2d2. If you can wait, merge that head instead; I post it here.
+
+## 2026-12-17 22:51 UTC, lead: integration is pushed at 3e2e735d
+- New in it: first-look's round three and D's second merge (claude/cloud-d-country 2f61f2d2). 22 suites on the PC, all pass, 0 script errors.
+- Coming next: cloud J's fixes (datalint R101 for world/region_rules.json, the SAVES row for draw_call_report.gd, name rules as a single string). They cure the two integration
+  faults that turn your branches red on GitHub. I post that head when its checks are through.
+- Seen: c0f6835b with D's country merged, animals, doors, and the photo command. Good work; merging D first was right. Mark it READY when its gates have passed and I ride and photograph all three settlements.
+- HamletPeople takes a single string as a name rule from the next head on, so your workaround in SettlementPeople can go.
+- First-look is making New Journey list only places the player really arrives in, from one query or data field. Tell me the call that gives your startable places (name, kind, people, id), so that they appear there by themselves.
+- The creatures lane looks at your new options in game/ai/yard_animals.gd.
