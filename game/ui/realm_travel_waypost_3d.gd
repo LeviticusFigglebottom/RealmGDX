@@ -406,7 +406,7 @@ func _build_fingerpost_arm(
 
 	# Crisp double-sided upright Label3D carved into front (+Z) & back (-Z) faces of plank
 	var badge_suffix := " [HERE]" if is_here else ""
-	var label_txt := "%s%s\n%s" % [String(spec["title"]), badge_suffix, String(spec["sub"])]
+	var label_txt := "%s%s\n%s" % [String(spec["title"]), badge_suffix, _arm_sub(spec)]
 	for side_sign: float in [1.0, -1.0]:
 		var lbl := Label3D.new()
 		lbl.name = "ArmLabel_%s_%s" % [arm_id, "F" if side_sign > 0.0 else "B"]
@@ -425,6 +425,23 @@ func _build_fingerpost_arm(
 		lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 		arm_node.add_child(lbl)
 		_world_labels.append(lbl)
+
+
+## The arm's second line with the distance counted from where this post stands (RealmTravelSignpost's road legs),
+## not from the valley: in the hamlet the Flagon is 4 leagues off; the arm of the place itself (marked [HERE]) gives no distance.
+func _arm_sub(spec: Dictionary) -> String:
+	var sub := String(spec["sub"])
+	var parts := sub.split(" · ", true, 1)
+	var place := parts[1] if parts.size() > 1 else sub
+	var arm_id := String(spec["scene_id"])
+	if arm_id == current_scene_id:
+		return place
+	var legs: Dictionary = RealmTravelSignpost.ROUTE_LEG_SPECS
+	var leg: Dictionary = legs.get("%s:%s" % [current_scene_id, arm_id], legs.get("%s:%s" % [arm_id, current_scene_id], {}))
+	if leg.is_empty():
+		return sub
+	var n := int(leg.get("leagues", 0))
+	return "%d League%s · %s" % [n, "" if n == 1 else "s", place]
 
 
 static func _make_mat(col: Color, rough: float = 0.88, metal: float = 0.0, emit_energy: float = 0.0) -> StandardMaterial3D:
