@@ -72,6 +72,7 @@ class Agent extends RefCounted:
 	var look: NpcLook = null
 	var lantern_light: OmniLight3D = null
 	var head_yaw := 0.0
+	var talk_look := NAN           # the way they look while someone talks with them (a yaw; NAN: not talking)
 	var look_hold := 0.0
 	var look_cool := 0.0
 	var pose_accum := 0.0
@@ -879,6 +880,8 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 			kind = &"hoe"
 		elif String(a.act.get("pose", "")) == "run_play":
 			kind = &"run_play"
+	elif not is_nan(a.talk_look):
+		kind = &"sit_talk" if sitting else (&"guard_talk" if a.held_r == &"spear" else &"")        # hands down and the face free while they talk
 	elif kind == &"sit":
 		kind = &""
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
@@ -894,7 +897,9 @@ func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
 	a.look_cool = maxf(0.0, a.look_cool - dt)
 	var want := 0.0
 	var found := false
-	if a.tier == TIER_A and a.look_cool <= 0.0 and a.pose_kind != &"kneel":
+	if not is_nan(a.talk_look):
+		want = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
+	elif a.tier == TIER_A and a.look_cool <= 0.0 and a.pose_kind != &"kneel":
 		for p_v: Variant in pts:
 			var p := p_v as Vector3
 			var to := Vector2(p.x - a.pos.x, p.z - a.pos.z)

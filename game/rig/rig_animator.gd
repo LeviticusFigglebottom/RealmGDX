@@ -48,6 +48,8 @@ var sit := &""                # &"" | &"sit" | &"sit_ground"
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
+var look_yaw := 0.0           # rad, + = to the figure's left: the head (and the trunk a little) turned to someone in a talk
+var _look := 0.0
 var family := &""             # &"blade" | &"heavy" | &"" (unarmed) | Phase 6 families
 var ready := true             # weapon raised (else carried low)
 var fp := false               # seen from the 1st-person camera (lift the arms into view)
@@ -252,6 +254,11 @@ func evaluate(dt: float) -> Dictionary:
 		var bank_deg := rad_to_deg(move_bank_rad) * free_w
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
 		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
+		_look = move_toward(_look, look_yaw, 4.0 * dt)
+		if absf(_look) > 0.001:
+			var trunk := clampf(rad_to_deg(_look) * 0.3, -26.0, 26.0)
+			_add(p, &"torso", Vector3(0.0, trunk, 0.0))
+			_add(p, &"head", Vector3(0.0, rad_to_deg(_look) - trunk, 0.0))
 		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
 	# Hit reaction: an underdamped spring kicked by the blow (hit_react): the trunk is knocked along it, the head
 	# whips further, the hips are shoved, the knees give under a heavy one and the arms fly out; it overshoots

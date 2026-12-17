@@ -1096,16 +1096,16 @@ func _build_lights() -> void:
 	add_child(lights)
 	for p: Vector3 in builder.anchors.get("torches", []):
 		lights.add(LightPool.Kind.TORCH, vpos(p + Vector3(0, 1.5, 0)), cfg.torch_energy_scale)
-		_flame(p, 0.6, 10)
+		_flame(p, 0.6, 13)
 	for p: Vector3 in builder.anchors.get("braziers", []):
 		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 0)), cfg.brazier_energy_scale)
-		_flame(p, 1.7, 22)
+		_flame(p, 1.7, 33)
 		_embers(vpos(p))
 	for p: Vector3 in builder.anchors.get("fungus", []):
 		lights.add(LightPool.Kind.FUNGUS, vpos(p))
 	for p: Vector3 in builder.anchors.get("hearth", []):
 		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 4)), cfg.hearth_energy_scale)
-		_flame(p, 1.5, 24)
+		_flame(p, 1.5, 33)
 		_embers(vpos(p))
 	for p: Vector3 in builder.anchors.get("lamps", []):
 		lights.add(LightPool.Kind.LAMP, vpos(p), cfg.lamp_energy_scale)
