@@ -6,10 +6,10 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base of everything below: part 2 + safety + callers + counter + readers + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 643f7514 (with integration `e5dcbf03`) | compiled and tested 13:15. **Do not merge yet**: safety tests are being repaired (next row) | `test_region_pages` PASS (33 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` exit 0, **`test_draw_call_count` 28/29** (17 new MultiMeshes without a box since first-look round two; with the draw-call lane). Belorgard, region off, against integration `5b5e526d`: 9 of 11 digest lines equal; `tree` and `ALL` differ (the dungeon node at 8192, as before; not read line by line again this time) | none yet |
+| base of everything below: part 2 + safety + callers + counter + readers + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | e4f9847e (pads merged, integration `aa8059c2`) | gates running since 13:36; figures in this row are from `643f7514`. **Do not merge yet**: safety tests are being repaired (next row) | `test_region_pages` PASS (33 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` exit 0, **`test_draw_call_count` 28/29** (17 new MultiMeshes without a box since first-look round two; with the draw-call lane). Belorgard, region off, against integration `5b5e526d`: 9 of 11 digest lines equal; `tree` and `ALL` differ (the dungeon node at 8192, as before; not read line by line again this time) | none yet |
 | 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 4532ec47 (12:50, WIP) | running since 12:26 | - | as in the 07:45 entry |
 | 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | 65403338 (12:51, WIP) | running since 12:26 | - | - |
-| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | df9d35e8 | pads in the cell pass and kernel done by the old helper; site plans, craft, boundaries and the farmstead running since 12:42 | - | - |
+| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | ce4c1efd | **done 13:33 and merged into `claude/cloud-d-plan`**. Doc `docs/slice/b1/PADS.md` (the contract cloud F builds on is its section 2; `region_sites.gd`) | the helper's run on its head: `test_region_sites` 18/18, `test_region_pages` 39/39, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `shipped_cache_check.sh` PASS, Belorgard's digest lines all equal to the base's. Being run again by me on the merged base | five views of the farmstead, listed in the 13:38 entry |
 | 5 remaining readers: footstep surface, anchors, district names, herds | `claude/cloud-d-readers` | 93946de5 | **done by the old helper at 12:56 and merged into `claude/cloud-d-plan`** (clean merge). Doc `docs/slice/b1/READERS.md`, shared files in its section 8 | its own run: `test_region_readers` 35/35 and the list in READERS.md section 7; on the merged base the test exits 0 | none (sound only; a walk to listen to is in READERS.md) |
 
 ## Log
@@ -163,3 +163,29 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 - Asked of the helpers: pads adds the check that Belorgard's shipped field is valid and used with the region on (in
   `test_region_pages`) and a design note for per-page cache files (no code); every lane runs `shipped_cache_check.sh` before it
   reports.
+
+### 2026-12-17 13:38 UTC
+- INBOX_D 13:12 and 13:31 read. Understood: **first merge = plan + safety + pads, region off by default**; draw calls and the far
+  country follow as a second merge. Cloud F builds on the pads contract; D keeps the kernel, the pager, `voxel_overworld.gd` and
+  `region_sites.gd`, and I read STATUS_F.md for requests at each inbox check.
+- **Pads lane done** (`claude/cloud-d-pads` `ce4c1efd`), merged with integration `aa8059c2` into `claude/cloud-d-plan` `e4f9847e`; my own
+  gate run on that head is going. What it is, from the helper's report (not yet checked by me beyond the merge):
+  - Sites are world data: `RegionSites.plan(design)` fills `design.sites` and `design.site_pads` from plan and seed at the end of
+    `RegionDesign.setup`. A site belongs to the block that holds its centre, is built whole on that block's worker (meshes, lights,
+    hedge, one collision body), committed in one main-thread step of 7 to 22 microseconds, and freed with the block.
+  - One farmstead at seed 1: yard centre (695.5, 218.0) at 40.75 m, gateway (695.5, 208.0) facing -z, a 21.5 m track to lane
+    `road_10` at (695.5, 186.5), cottage at (690.0, 223.0) with its door at (690.0, 219.5), byre at (701.5, 223.5). Seed 2 puts it at
+    (624.0, 77.5). **Seed 3 has no farmstead**: no spot on page (1, 0) passes the checks, and the search costs 0.75 s at setup.
+  - `test_region_pages` now checks that Belorgard's shipped field cache is used with the region on and off and equals a fresh build.
+  - Shared files: `voxel_overworld.gd`: new static `boundary_pick`, called from `_build_dressing` (the choice of boundary piece moved
+    out unchanged). `region_pager.gd`: site build, commit and free. `region_design.gd`: one call in `setup`. `valley_world.gd` untouched.
+  - Not done: no chimney smoke; site meshes are not merged per block (7 to 10 draw calls for the farmstead); the far stand-in does
+    not show it; off live ground `ground_y_at` answers from the design, which knows no pads; no people, navigation or saves for
+    sites; the gateway is an opening between two posts.
+  - Views for the PC, region on, seed 1, 10:00: (1) from the lane at (695.5, 186.5) looking +z up the track; (2) from the gateway
+    (695.5, 208.5) toward the door (690.0, 219.5); (3) from (715, 200) at the yard corner (708.5, 208), the pad's apron on the slope;
+    (4) from (740, 170) toward (695.5, 218), the farmstead in its country; (5) on horseback through the gateway and out.
+  - For the PC to decide: is a 5 m opening between posts enough, or a gate piece; the yard ground runs 0.75 m past the hedge.
+- Safety is what the first merge waits for: its helper is told to mark a safe point (tests repaired, hamlets by settlement id,
+  loading card) that I can merge before the barrow wake and prices by position are finished. Last push `9ddb7ff8` (13:17).
+- Draw-call lane, last push `ce016026` (13:05): by its commit title the counter boxes every MultiMesh again.
