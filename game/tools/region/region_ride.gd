@@ -1,7 +1,7 @@
 extends "res://tools/visual_audit/route_perf.gd"
 ## B1 S0: the streamed page measured and looked at in the real game (launcher, New Journey, High, 1920x1080, vsync off).
 ##   REALM_REGION=1 godot --path game --script res://tools/region/region_ride.gd -- out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [shots=0] [ride=0] [control=1]
+##     --prefs-dir=<dir> [shots=0] [ride=0] [control=1] [calls=1]
 ## ride: the horse is mounted and galloped (9.6 m/s) down the highroad from the crossroads into the page and back, the
 ## page loading as she goes; control=1: instead, the same ride with every block already live, so the streaming's own
 ## cost shows.
@@ -10,6 +10,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 var _shots := true
 var _ride := true
 var _control := false
+var _calls := false
 var _rg: RegionPager = null
 var _log: Array = []
 var _horse: HorseBody = null
@@ -24,6 +25,8 @@ func _run() -> void:
 			_shots = false
 		elif a == "ride=0":
 			_ride = false
+		elif a == "calls=1":
+			_calls = true
 		elif a == "control=1":
 			_control = true
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -76,6 +79,17 @@ func _run() -> void:
 		_rg.stats["block_job_ms"] = []
 		await _sample("Standing at the crossroads while the page loads cold", 15.0, Callable())
 		_note("after the cold load", {"block_job_ms": _rg.stats["block_job_ms"]})
+	if _calls and _rg != null:
+		# What the page adds to a view: the same frame with the pager's nodes shown and hidden.
+		for x: float in [0.0, 20.0, 40.0, 80.0, 120.0, 160.0, 200.0, 240.0, 320.0]:
+			for d: float in [1.0, -1.0]:
+				put.call(x, _road_z(world, x), Vector2(d, 0.0))
+				await _seconds(1.2)
+				var on := await _calls_now()
+				_rg.visible = false
+				var off := await _calls_now()
+				_rg.visible = true
+				print("region_ride: CALLS x %d looking %s: %d with the page, %d without" % [int(x), "east" if d > 0.0 else "west", on, off])
 	if _ride:
 		var pts: PackedVector2Array = (world.get_road_splines()["east_caravan_highroad"] as PackedVector2Array).duplicate()
 		while pts.size() > 2 and pts[0].x < 30.0:
@@ -167,6 +181,15 @@ func _run() -> void:
 		print("region: stats ", JSON.stringify(_rg.stats))
 	_write("ride.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": _perf, "notes": _log})
 	quit()
+
+
+func _road_z(world: ValleyWorld, x: float) -> float:
+	var best := Vector2(INF, 0.0)
+	for id: Array in [[world.landscape, "east_caravan_highroad"], [_rg.design, "vale_highroad"]]:
+		for p: Vector2 in ((id[0] as ValleyLandscapeBuilder).road_splines[id[1]] as PackedVector2Array):
+			if absf(p.x - x) < best.x:
+				best = Vector2(absf(p.x - x), p.y)
+	return best.y
 
 
 func _until(done: Callable, seconds: float) -> void:
