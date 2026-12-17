@@ -150,3 +150,12 @@ verify da80c78c). Linux toolchain is being rebuilt from scratch. Integration hea
   every lane fetches before each push and never force-pushes.
 - Opus runs the well-specified lanes (integ-fix, config, theme, region, verify); Fable only the c-packs resolver design.
 - Ready to merge now: none. Order of proof: integ-fix, config, theme.
+
+### 2026-12-17 12:50 UTC
+INBOX_C 12:44 read and passed on (integration `e5dcbf03`, shipped world caches). Linux toolchain built cleanly; six lane
+agents running, one worktree each, 3-slot Godot limiter. Every lane merges `e5dcbf03` and adds
+`tools/ci/shipped_cache_check.sh` to its gates. c-verify runs the check on Linux at `e5dcbf03` first (same bytes from a
+Linux bake or not) and reports it in REPORT_C.md. c-packs builds its pack-content key on `shipped_cache.gd`'s key (one
+key function; no pack means the shipped files still hit) and writes the hook in its README for the perf lane.
+Tips now: integ-fix ee11e6f4 (merged `e5dcbf03`), config bfa8e3f6, theme 5b2b461c, packs 19ccc5ae, region d1784842,
+verify 9c20d992 (on `5b5e526d`: data_tools 56/56, overhaul_checks ok, trial merge F12 in the report). Ready: none yet.
