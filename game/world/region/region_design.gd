@@ -1162,12 +1162,13 @@ func _rise(x: float, z: float) -> float:
 	var first := _ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0)
 	# Behind a shoulder the ground steps up once more where the foot would stand without it: a shoulder is a bench
 	# before the mountain's own front, and the unseen wall stands on a slope there as everywhere.
-	first += _ss(0.0, 96.0, o2 - foot) * 45.0 * _ss(20.0, 120.0, foot)
+	# It stands on the bounds or up to 150 m inside them (never past the middle of the shoulder), and is 30 to 70 m high.
+	var bay := _fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367)
+	first += _ss(0.0, 96.0, o2 - foot + minf(150.0 * _ss(0.3, 0.7, bay), foot * 0.6)) * (30.0 + 40.0 * spur) * _ss(20.0, 120.0, foot)
 	var r1 := 1.0 - absf(_fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0)
 	var r2 := 1.0 - absf(_fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0)
 	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 40.0
 	var crest := _fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359)
-	var bay := _fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367)
 	var alpine := _ss(110.0, 720.0, o2 - 260.0 * _ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * _ss(0.3, 0.72, crest))
 	return (first + alpine) * (1.0 - gap)
 

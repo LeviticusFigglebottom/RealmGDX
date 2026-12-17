@@ -230,12 +230,13 @@ double RegionDesignKernel::rise(double x, double z) const {
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
 	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
 	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
-	first += ss(0.0, 96.0, o2 - ft) * 45.0 * ss(20.0, 120.0, ft);
+	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
+	double back = 150.0 * ss(0.3, 0.7, bay), mid = ft * 0.6;
+	first += ss(0.0, 96.0, o2 - ft + (back < mid ? back : mid)) * (30.0 + 40.0 * spur) * ss(20.0, 120.0, ft);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
 	double crest = fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359);
-	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
 	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
 	return (first + alpine) * (1.0 - gap);
 }

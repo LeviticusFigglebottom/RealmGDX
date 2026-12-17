@@ -2,8 +2,11 @@
 
 As it stands on `claude/cloud-d-drawcalls2` (2026-12-17, on `claude/cloud-d-plan` `e4f9847e`), written from the code
 and from running the tests and the dump tools, seed 1 and the default plan unless said otherwise. The region is off
-by default (`REALM_REGION=1` or `opts.region`). Sections 1 to 5 describe what the plan lane built and this lane only
+by default (`REALM_REGION=1` or `opts.region`). Sections 1 to 4 describe what the plan lane built and this lane only
 read; section 6 (the far country) is this lane's work; section 8 lists what is not done and what looks wrong.
+Sections 5 and 8, and the lines of sections 2, 3 and 9 that name the river, the rise, the highroads' grade and the
+ground cover round Belorgard, are as they stand on `claude/cloud-d-shape` (the shape lane, on `422cf874`); the
+gates of that branch are in section 7's last paragraph.
 
 ## 1. The chain
 
@@ -29,13 +32,13 @@ inputs. `ValleyWorld.build_valley` hands it to `RegionPager.prepare`.
 | `basin.skirt_m` | the width over which a page eases from Belorgard's border to its own ground; widened up to 160 m where the two differ by much, so the join is never steeper than about 1 in 7 |
 | `basin.exits` (kind `road`) | the gates; a region road that starts on one tells which road kind is the highroad |
 | `basin.biome` | `biome_at` inside Belorgard's square |
-| `elevation` (`data`, `n`, `cell_m`, `origin`) | the 20 m lattice, read through a quadratic B-spline (nine samples), clamped at the bounds |
+| `elevation` (`data`, `n`, `cell_m`, `origin`) | the 20 m lattice, read through a quadratic B-spline (nine samples), clamped at the bounds. A copy of it is lifted with the river above Belorgard (section 5a); the plan itself is not changed |
 | `biomes` (`data`, `n`, `cell_m`, `origin`, `ids`) | per-biome weights, bilinear, read a little off the point (a 36 m wander that widens past the bounds). Each biome's nine numbers (forest, oak, birch, pine, spruce, rock, dry, moss, rough) come from `data/world/region_country.json`, or are derived from the biome's registry file when it is not listed |
-| `river` (`points`, `half_width`, `surface_y`, `depth_m`, `basin_range`) | the channel. Inside `basin_range` Belorgard's own widths are used. Past both ends it runs straight on, 16 m a point, at the grade of its last stretch (0.2 to 2 %), and each end adds a gorge to the mountain ring |
-| `hamlets` (not `hub`): `pos`, `radius_m`, `ground_y` | level pads, eased over 26 m; no woods on them. Kept as `hamlets` for later lanes |
+| `river` (`points`, `half_width`, `surface_y`, `depth_m`, `basin_range`) | the channel. Inside `basin_range` Belorgard's own widths are used. Past both ends it runs on, 16 m a point, down the middle of a winding gorge, at the grade of its last stretch (0.2 to 2 %). **Above Belorgard `surface_y` is not taken as it stands**: the river comes in at the level that covers Belorgard's own bed at its border (18.95 m at seed 1, where the plan says 10.94) and falls at 1 in 500 at least from there up, so the surfaces the design uses are the plan's or higher (section 5a) |
+| `hamlets` (not `hub`): `pos`, `radius_m`, `ground_y` | level pads, eased over 26 m; no woods on them. Kept as `hamlets` for later lanes: **`design.hamlets[i].ground_y` is the pad's level as built**, which is the plan's plus the lift of section 5a where there is one (a copy of the plan's record then) |
 | `nodes` (`id`) | ids beginning `edge_` mark where a road leaves the valley |
-| `roads` (not `basin`): `id`, `kind`, `from`, `to`, `points`, `half_width` | road segments, a bed height at least every 6 m: the ground under the point, never under water, level over a bridge, smoothed, then held to 1 in 6 (highroad) or 1 in 4 (lane, trail). A road that reaches an `edge_` node runs on up its pass, past the last open page, and adds a gap to the mountain ring. Belorgard's own roads and beds are taken from Belorgard as built |
-| `bridges` (not `basin`): `pos`, `dir`, `length_m`, `half_width`, `deck_y`, `water_y`, `road`, `id` | the road is pinned to `deck_y` across the bridge; the pager draws a plank deck on trestles and a box to stand on |
+| `roads` (not `basin`): `id`, `kind`, `from`, `to`, `points`, `half_width` | road segments, a bed height at least every 6 m: the ground under the point, never under water, level over a bridge, smoothed, then held to 14.5 % (highroad: under 1 in 6 once cut into 0.25 m cells, section 5c) or 1 in 4 (lane, trail), level across a hamlet's pad. A road that reaches an `edge_` node runs on up the middle of its winding pass, past the last open page, and adds a gap to the mountain ring. Belorgard's own roads and beds are taken from Belorgard as built |
+| `bridges` (not `basin`): `pos`, `dir`, `length_m`, `half_width`, `deck_y`, `water_y`, `road`, `id` | the road is pinned to `deck_y` across the bridge; the pager draws a plank deck on trestles and a box to stand on. A bridge over the lifted river above Belorgard is raised with the water (`design.bridges`; none at seed 1) |
 
 Not read by the design: `sites` (dungeon sites), `stats`, `inputs`, `digest`, and the basin's own roads and bridge
 (Belorgard builds those itself). Since `e4f9847e` the pads lane's `RegionSites.plan(design)` adds its own sites and
@@ -45,8 +48,9 @@ the block does, and the far ground stays under a pad's level.
 
 Added by the design, not in the plan: detail under the 20 m lattice (rolling ground 140 m and 50 m across, scaled by
 the biome's roughness, calmer by the river), the stands and glades of the woods, the mix of tree species per tree,
-the water levels (the river comes down in 0.25 m steps from Belorgard's upper and lower river, so a level is a pure
-function of the place), and everything past the bounds (section 5).
+the water levels (the river comes down in 0.25 m steps to Belorgard's bed at its north border and from its lower
+river, so a level is a pure function of the place), the water in Belorgard's own upper channel (section 5a), the
+shoulders of the mountains inside the bounds and everything past them (section 5).
 
 Inside Belorgard's square the design is Belorgard's own, frozen: `test_region_pages` checks that its field digest
 with the region on equals Belorgard built alone.
@@ -55,10 +59,18 @@ with the region on equals Belorgard built alone.
 
 `RegionDesign`'s arithmetic is doubles and + - * /, sqrt, floor and comparisons in a fixed order, and
 `ValleyLandscapeBuilder._vnoise` is integer hashing and the same. `RegionDesignKernel`
-(`gdx/src/region/region_design_kernel.cpp`, 336 lines) repeats it: `setup(data)` takes every table as one
-Dictionary, `height_at`, `heights(xs, zs)`, `node_values(x, z)` (the height and the 21 numbers of `node()`).
+(`gdx/src/region/region_design_kernel.cpp`, 380 lines) repeats it: `setup(data)` takes every table as one
+Dictionary, `height_at`, `heights(xs, zs)`, `node_values(x, z)` (the height and the 22 numbers of `node()`).
 `RegionKernel` (674 lines) is the page's design rows, cells, bump scan, mesher and collision heights. Without the
-extension, or with a kernel of another ABI (`RegionPageField.KERNEL_ABI` 2), the GDScript runs; it is the reference.
+extension, or with a kernel of another ABI (`RegionPageField.KERNEL_ABI` 3 since the shape lane: a library built
+before it, the Windows DLLs in `game/bin` among them until they are rebuilt, is left alone), the GDScript runs; it is
+the reference.
+
+The shape lane added to the kernel: the lattice reader as one function for any lattice (`lattice`), the mountains'
+foot lattice and the gaps' tables in `rise` (section 5), and the ground cover's own blend in `node` (section 5d).
+Still only + - * /, sqrt, floor, min, max, abs and comparisons. What is new in `RegionDesign.setup` (the river's
+lift, Belorgard's reach, the foot lattice, the gaps' tables, the side valleys) runs in GDScript alone and reaches
+the kernel as tables in `data`; it uses the same operations and the seeded hash noise, no trigonometry or powers.
 
 `test_region_pages` (39 checks on the final base, all pass; the numbers below are from the run on `643f7514`, 33 checks):
 
@@ -91,27 +103,119 @@ sqrt. A plan digest and a page digest taken on both would settle it.
 - Streaming is PAGING.md's: a field within 560 m, blocks within 416 m, two block jobs at a time, the fence until a
   block's floor is live. `test_region_sweep` rides the focus across the whole valley (10 checks, pass).
 
-## 5. The outer pages' rise
+## 5. The shape of the land: the rise, the river at Belorgard, the highroads, the ground round Belorgard
 
-`RegionDesign._rise(x, z)` is added to the ground from about 80 m inside the plan's bounds outward:
+Seed 1, default plan; the numbers are from `dump_region_world.gd`, `test_region_pages` and a probe of 16 compass
+rays, before (the base `422cf874`) and after.
 
-- the climb starts along a line that wanders some 50 m either side of the bounds (a square with corners rounded on
-  260 m), in spurs and re-entrants;
-- first a foothill of 38 to 70 m over 96 m, then from 110 m on an alpine part (58 m and ridged noise up to 190 m)
-  that reaches full height 720 m out;
-- a pass where a highroad leaves and a gorge where the river does stay low (`_gaps`: 16 to 96 m wide for a road,
-  22 to 150 m for the river);
-- woods thin out and rock takes over as the rise passes 50 to 170 m.
+### The rise
 
-The player's ground ends at an unseen wall 72 m past the bounds (+-1072 m), in the first rise; the open pages run on
-to +-1280 m, so there are 208 m of real, live mountainside behind the wall, and the far ring carries the same
-function from 1280 to 2048 m. **No page ends in a flat wall any more**: what the spike showed at x = 768 is now the
-middle of page (1, 0) with page (2, 0) and the rise behind it.
+`RegionDesign._rise(x, z)` is added to the ground. It is no longer one function of the distance from the bounds:
 
-Numbers: the dump has ground from -7.5 to 299 m inside +-1280 m; the far ring stands up to 404 m. The test finds the
-mean climb from the bounds to the wall 52 m, the steepest 2 m of it climbing 3.6 m, and at 11 of 415 places round
-the bounds (outside the passes and gorges) the ground never gets too steep to walk before the wall: there the wall
-alone stops the player. Each of the 2 highroads that leave runs up its pass, never steeper than 17 %.
+- **The foot.** `_foot` is a 40 m lattice over the bounds (made in `_setup_foot`, read through the B-spline): how far
+  inside the bounds the climb begins. Seeded shoulders some 600 m across reach up to 300 m into the valley, and
+  stop short of everything the plan put there: every road, hamlet, site and the river keeps 110 m of level
+  ground and more. Where the lattice is 0 the climb starts along the old line, wandering some 50 m either side of
+  the bounds (a square with corners rounded on 260 m).
+- **The foothill and the bench.** A foothill of 38 to 70 m over 96 m at the foot. Behind a shoulder the ground
+  steps up once more, 30 to 70 m, on the bounds or up to 150 m inside them: a shoulder is a bench before the
+  mountain's own front. That keeps a slope too steep to walk between the foot and the unseen wall everywhere.
+- **The alpine part** (58 m and ridged noise up to 190 m, over 110 to 720 m behind the foot) is scaled by a slow
+  noise, `crest` (0.45 to 1.7 times: high massifs and low saddles), and held back up to 260 m by another, `bay`
+  (embayments in the high ground).
+- **Gaps** (`_gaps`, 7 numbers each as before, and `_gtab`, 128 entries of 4 a gap, one every 16 m along its ray:
+  the middle's offset to the side, inner width, outer width, strength). A pass where a highroad leaves (2), a gorge
+  where the river does (2) and up to three blind side valleys, seeded, at least 420 m from every other gap, which
+  wind off between the mountains and close 380 to 800 m out. A gap's middle wanders up to 70 m (gorge), 80 m
+  (pass) or 110 m (side valley) to either side, never turning more than 1 in 2 off its ray, and its widths run
+  from about half to one and a half times 16/96 m (pass), 22/150 m (gorge), 26-50/150-240 m (side valley). The
+  highroad and the river follow the middle of their own gap. The wandering begins at the bounds, at nothing.
+- Woods thin out and rock takes over as the rise passes 50 to 170 m, as before.
+
+| | Before | After |
+|---|---|---|
+| Foot (rise reaches 10 m) on 16 rays from the centre | 976 to 1,324 m | 720 to 1,356 m |
+| Foot against the bounds, on lines square to the sides away from the corners | 388 m outside to 52 m inside, standard deviation 70 m | FOOT_AFTER |
+| Crest on the 16 rays (to +-2,048 m) | 193 to 387 m, standard deviation 44 m | CREST_AFTER |
+| Height where the pages end (+-1,280 m) on the 16 rays | 17.9 (a gorge) to 299 m, standard deviation 61 m | EXT_AFTER |
+| Highest ground inside +-1,280 m | 299 m | 464 m |
+| A pass | straight, 16 to 96 m wide all the way | winds up to 80 m off its ray, 9 to 26 m by 53 to 158 m wide |
+
+The player's ground still ends at an unseen wall 72 m past the bounds (+-1072 m); the open pages run on to
++-1280 m and the far ring carries the same function from 1280 to 2048 m, so the pages' outer edge meets the ring
+without a step (it is one function), and no page ends in a flat wall.
+
+The test now measures the closing slope from the mountains' foot (where the rise begins on the way out, up to
+412 m inside the bounds) to the wall, not from 80 m inside the bounds, since the foot can stand further in:
+at 0 of 352 places round the bounds (148 more lie within 170 m of a gap) the ground never gets too steep to walk
+before the wall; away from the corners the foot stands FOOT_TEST; the steepest 2 m climbs STEP_TEST m. Each of
+the 2 highroads that leave runs up its pass, the bed never steeper than 15 %.
+
+### 5a. The river at Belorgard
+
+What Belorgard's frozen field has along the river (seed 1, x = -82): its channel above the falls is a **dry bed**.
+Belorgard draws its upper water (10.95 m) only where the ground lies under it, which is at the lip of the falls
+(z > -177); from there north the bed lies at 11.25 to 11.75 m, and over the last 28 m before the north border the
+rim lifts it into a chute, 11.75 m up to 17.75-18.0 m on the border. The plan brings the river to that border at
+10.94 m. Before, the region's water (10.95 m) met 17.8 m of ground on the border: the rock step.
+
+Now (`RegionDesign._setup_bel_reach`, `_setup_river`, `_lift_ground`; no Belorgard cell is changed):
+
+- **Belorgard's reach.** From the border to the lip, every 0.5 m along Belorgard's river, the level that covers the
+  highest bed from there down to the lip by 0.95 m: 18.95 m on the border, down the chute in 0.25 to 1 m steps to
+  12.70 m, then 12.45, 12.20 and 11.95 m at the lip, 1.0 m over Belorgard's own water, which takes over there.
+  `RegionWater.reach` makes one water mesh of it (10,712 vertices; a lattice cell is wet within 3 m of the river's
+  edge where its ground is under the level) and `RegionPager._start_bel_reach` adds it once, with the valley.
+  It is drawn only with the region on.
+- **The river above** comes in at that level: `_up_base` and `_s_in` are 18.95 m, and from the border upstream each
+  point's surface is the higher of the plan's and 1 in 500 above the next point down. At seed 1 that is all the
+  way to the north bound (20.70 m there against the plan's 20.50). The bed eases from 2.25 m under the water to
+  Belorgard's border cells over the last 14 m, as before.
+- **The valley floor is lifted with it**: a copy of the plan's elevation lattice is raised by what the river's
+  surface was raised at the nearest point of its course (7.9 m at the border, 0.2 m at the north bound), in full
+  within 120 m of the river and not at all 440 m away, smoothed. Under a hamlet the lift is one number, a whole
+  count of 0.25 m cells, so the pad keeps the plan's fit to its ground: at seed 1 the hamlet at (60, -700) stands
+  1.0 m higher than the plan says (21.94 m) and the one at (-480, -300) 0.5 m higher (12.75 m). A bridge over the
+  lifted river would be raised with the water (none there at seed 1).
+- The south end needed nothing: Belorgard's bed there is -4.0 m under its water at -1.6 m, and the region carries
+  both on (bed -3.85 m, water -1.60 m).
+
+| | Before | After |
+|---|---|---|
+| Water on Belorgard's north border, middle of the river | 10.95 m, under 17.8 m of ground | 18.95 m over a bed at 17.75 to 18.0 m |
+| Over the skirt north of Belorgard, the river's middle dry or under 0.5 m | not tested (a known fault) | 0 of 70 places |
+| Belorgard's upper channel, border to lip (79 m) | dry | 158 stations, 0.95 m deep at least, 0 rises |
+| Along the river's middle on the pages | 0.50 m at least | 0.95 m at least (0 of 1,162 places dry or under 0.5 m) |
+| The dump's "least depth of water over its bed" | -8.60 m | 0.30 m (see below) |
+| Water levels along the course | 20.45 m down to -5.35 m | 21.45 m down to -5.35 m, 0 rises |
+
+The dump tool's figure is not the same measure before and after. It used to take 10.95 m for all of Belorgard north
+of the lip and -1.6 m south of it; it now reads Belorgard's water as Belorgard draws it (its falls' ledges among
+it) and the reach. The 0.30 m is on Belorgard's own falls; the profile's "steepest stretch 132 %" is the falls too.
+
+### 5c. The highroads' grade
+
+A highroad's bed was held to 16.5 % between its points, then cut into 0.25 m cells: each end of a 10 m stretch can
+round 0.125 m the wrong way, so the cells showed 1.75 m in 10 m. The bed is now held to 14.5 %
+(`HIGHROAD_GRADE`), and once more after the last easing (which moves points that are not evenly spaced): no 10 m
+of bed climbs 1.5 m, so the cells cannot show more than 1.5 m. The tool's measure is unchanged.
+
+| Highroad | Before | After |
+|---|---|---|
+| road_5 | 10 % | 10 % |
+| road_6 | 15 % | 15 % |
+| road_7, road_9, road_11, road_13, road_14 | 18 % | 15 % |
+
+Lanes and trails keep 1 in 4.
+
+### 5d. The ground round Belorgard
+
+Belorgard's woodland floors are drawn by hand and end on its border. The region carried them on over the skirt by
+the same weight as the heights, a function of the distance from the border alone, so outside they ended along a
+line beside the border. The cover now has its own weight (`O_COVER`): Belorgard's floor, turf and woods run on for
+36 to 150 m, by a seeded noise some 90 m across, and end in tongues and bays. The flora scatter (`sample_biome`)
+eases Belorgard's woods into the region's by the same weight. Inside Belorgard nothing changes: the straight inner
+edges of its woods are its own.
 
 ## 6. The far country (this lane)
 
@@ -204,28 +308,48 @@ profiles; `dump_region_plan.gd` draws the plan itself and was not run again here
 `docs/slice/region/`). The dump reports heights -7.5 to 299 m, 193,551 trees (oak 73,810, birch 87,693, pine
 32,048) and 8,557 undergrowth; ground forest floor 31 %, dry turf 16 %, meadow 14 %, rock 13 %, moss 11 %, lush 7 %.
 
-- **The mountains are a picture frame.** In the relief map the rise is a square with rounded corners, of nearly
-  even width on all four sides. From inside it will read as a wall of the same height all round, at the same
-  distance in each compass direction. The spurs break the line but not the shape.
-- **The passes and gorges are straight slots.** Each is a corridor of constant width cut straight out through the
-  rise to the page's edge (dark bands in the relief map, west at z about 240, east at z about 460, and the river
-  north and south). Looking along one from the valley the eye runs down a ruler-straight trench to the far ring.
-- **The river meets a rock step at Belorgard's north rim.** In the river's profile the ground stands 8.6 m over
-  the incoming water at the border (the tool's "least depth of water over its bed -8.60 m"), and Belorgard's own
-  upper reach begins beyond it. `RegionDesign._height` says so in a comment (the stream ends at a rock step rather
-  than in sixty metres of dry gully), so it is a choice, but a river that runs into a cliff and comes out higher
-  up is the first thing a player walking north along it will see. The profile's "steepest stretch 125 %" is
-  Belorgard's own falls.
-- **Belorgard shows as a square in the ground map**: its hand-drawn woodland floors end on its border lines, and its
-  old rim (PAGING.md section 5) is still there.
-- Highroads reach 18 % over 10 m in five of seven stretches (the limit is 1 in 6, 16.5 %, between bed points; the
-  10 m window catches the cells' steps). Steep for a cart, by the tool's own measure.
+- **The plan brings the river to Belorgard 8 m too low.** The design lifts the river and the valley floor north of
+  Belorgard to meet Belorgard's bed (section 5a). It reads as a river, but the lift is the design's, not the
+  plan's: the plan's own heights there (its hamlets' `ground_y`, its river `surface_y`) are no longer the world's.
+  The request for the plan lane is in section 8a.
+- **The river is perched in places.** Ground 100 m from the river lies under the river's level along parts of its
+  upper course (2 m under at (24, -328)). The plan's lattice had this before the lift (1.6 m there); nothing
+  floods, because water is drawn only in the channel, but it is not how a valley lies.
+- **Belorgard's upper river is shallow and stepped.** The water in its own channel is 0.95 to 1.2 m deep over a bed
+  that was never cut for water, in a chute that falls 6.25 m in 28 m as a stair of 0.25 to 1 m steps, and it meets
+  Belorgard's own water at the lip with a 1 m step. Nobody has seen it on a screen. The game's water query
+  (`ValleyWorld.query_water_y`) does not know it: no wading or swimming there, no splash.
+- **Shoulders take ground from the valley.** The foot stands FOOT_TEST_SHORT inside the bounds; the plan's roads,
+  hamlets, sites and river keep their level ground, but open country between them near the bounds is now
+  hillside. Sites placed by `RegionSites` did not move at seed 1 or 2.
+- **Behind a shoulder the unseen wall crosses a bench.** A slope too steep to walk lies between the foot and the
+  wall everywhere (0 of 352 places), but a player who climbs round it onto a bench meets the wall on ground that
+  can be walked. Passes, gorges and side valleys are closed by the wall alone, as passes were before.
+- **Belorgard still shows in the relief map**: its old rim (PAGING.md section 5) is in its frozen cells, and the
+  inner edges of its hand-drawn woods are straight. Only what lies outside its border was eased (section 5d).
+- The mountains reach 464 m inside the open pages (299 before) and about 550 m on the far ring; the far ground
+  and the ring's colours and haze were tuned by nobody for that height.
+- `RegionDesign.setup` takes longer: 76 to 84 ms in the dump tool against 24 ms, 140 to 360 ms inside a valley
+  build against 134 ms (the foot lattice, the lift and the heavier rise under the road beds; once, at prepare).
 - Not done here: buildings, people or animals on the pages; hamlet site plans, craft and boundaries per page (the
   pads lane); dungeon `sites`; district names from the plan; a plan or page digest compared across Windows and
   Linux; far trees beyond 480 m (the far ground's woods tint stands in for them); sharing the flora scatter
   between a quad and its blocks (it runs twice); a far ground for the ring's own distance that follows the viewer.
 - Not measured, because it needs a GPU: every colour and the whole look of the far ground, the step where live
   ground meets it, the tone where the ring begins, far trees over ground that is not live, and all frame times.
+
+### 8a. Requests for the plan lane
+
+1. **The river's surface at the basin's north exit.** `river.surface_y` at `basin_range[0]` should be the level
+   that covers Belorgard's bed at its border, not Belorgard's upper water level: 18.95 m at seed 1
+   (`RegionDesign.bel_reach.top`: the highest cell within 1.5 m of the river's middle on the border, 18.0 m,
+   plus 0.95 m), where the plan has 10.94 m. With that the planner's own elevation, hamlet `ground_y`, bridges and
+   river grade north of Belorgard would be right from the start and the design's lift would do nothing (it only
+   acts when Belorgard's bed stands more than 0.3 m over the plan's level).
+2. **Ground beside the river should not lie under the river's surface** within some 150 m of it (the perched
+   stretches above).
+3. If the planner wants a say in where the mountains' shoulders stand: today the design keeps them 110 m and more
+   off every road, hamlet, site and the river, and takes the rest of the outer 300 m as it likes.
 
 ## 9. Views for the PC lead to photograph (far ground)
 
@@ -240,9 +364,18 @@ east = +x.
 | 3 | The same place | (512, 113) | west, back at the town | 17:00 | Belorgard from outside against the west mountains, low sun behind them; the ring's baked haze against the fog |
 | 4 | Top of the east highroad, by the wall | (1000, 460) | west-north-west (heading 290) | 12:00 | the longest view in the valley: 2 km of far ground, the river as a sunk blue strip, roads as tan lines, woods as dark patches |
 | 5 | The same place | (1000, 460) | east | 12:00 | the join at +-1280 m, 280 m ahead: live mountainside, then the ring's 16 m cells and its haze starting from clear |
-| 6 | On the river, south | the bank near (-300, 600) | north, up the river to the town | 09:00 | the river in the far ground and where it turns into live water; the rock step at Belorgard's rim is beyond the town |
-| 7 | North of the town on the river | the bank near (40, -420) | south | 12:00 | the rock step where the river meets Belorgard's rim (section 8), 160 m ahead |
-| 8 | Open ground south-east | near (600, 300) | turn slowly through a full circle | 12:00 | the ring of mountains as a square frame; far trees coming in at 416 to 480 m and the 2.5 m step where live ground ends |
+| 6 | On the river, south | the bank near (-300, 600) | north, up the river to the town | 09:00 | the river in the far ground and where it turns into live water |
+| 7 | North of the town on the river | the bank near (40, -420) | south | 12:00 | the river running into Belorgard's notch, 160 m ahead (section 5a) |
+| 8 | Open ground south-east | near (600, 300) | turn slowly through a full circle | 12:00 | whether the mountains still read as a frame: the high north-west against the low south; far trees coming in at 416 to 480 m and the 2.5 m step where live ground ends |
+| 10 | Belorgard's north border on the river | the east bank at (-74, -262) | south, down the chute | 12:00 | the river entering Belorgard: the region's water at 18.95 m, the stair of water down Belorgard's chute |
+| 11 | Above Belorgard's falls | the east bank at (-74, -200) | north, then south to the lip | 12:00 | the water in Belorgard's upper channel (0.95 m over a bed never cut for it), and the 1 m step where it meets Belorgard's own water at the lip (z = -177) |
+| 12 | The same reach from below | the falls' pool, (-70, -150) | north | 12:00 | the falls with a river behind them |
+| 13 | The north-west shoulder | (-560, -560) | north-west | 12:00, 17:00 | a shoulder inside the bounds, the bench behind it, the high massif beyond (464 m at the pages' corner) |
+| 14 | The east highroad in its pass | (1040, 462) | east | 12:00 | the pass winding and changing width; the highroad following its middle |
+| 15 | The west pass | (-1040, 226) | west | 12:00 | the same on the other side |
+| 16 | The north gorge | the bank near (215, -960) | north | 12:00 | the river coming down its winding gorge |
+| 17 | The south side | (200, 760) | south | 12:00 | the low south: a saddle where the north has peaks |
+| 18 | South-east of Belorgard, outside its border | (330, 330) | north-west, at the town | 12:00 | Belorgard's wood running out into the country: whether the border still reads (section 5d) |
 | 9 | View 1 again | (0, 0) | east | 06:30 and 20:00 | the terraces' sides at a low sun (the ring's lean-lit sides were tuned for this; the far ground uses the same shading) |
 
 Positions 2 to 5 are on the highroad as the report found it; 6 to 8 were read off the relief map and not stood on.
