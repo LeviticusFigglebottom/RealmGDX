@@ -6,7 +6,7 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-verify | `claude/cloud-c-verify` | 2c8710c3 | running: `aed76ba5` core in progress, then `73719551` (INBOX 04:48), full profile, remaining tips. Report: `docs/cloud/verify/REPORT_C.md` | `3dd7b6eb`: core 111/112 (`test_combat_sys`), data_tools 55/55, overhaul_checks exit 0 with ui_layout static finding. `aed76ba5`: data_tools 55/55, core running. Tips: see Log 05:20 | none |
+| c-verify | `claude/cloud-c-verify` | 2c8710c3 | running: `aed76ba5` core in progress, then `73719551` (INBOX 04:48), full profile, remaining tips. Report: `docs/cloud/verify/REPORT_C.md` | `3dd7b6eb`: core 111/112 (`test_combat_sys`), data_tools 55/55, overhaul_checks exit 0 with ui_layout static finding. `aed76ba5`: data_tools 55/55, core running. Tips: see Log 04:51 | none |
 | c-integ-fix | `claude/cloud-c-integ-fix` | (not pushed yet) | running: P6B-08 / P6B-09 diagnosis | - | tbd |
 | c-config | `claude/cloud-c-config` | 1a557390 | running: stores wired, misleading knobs fixed, `reach` flag and lint in; gates and integration merge next. README: `docs/slice/config/README.md` | pending full run | tbd |
 | c-region | `claude/cloud-c-region` | f9e98e4c | running: format v1, biome field, hamlets, roads, bridges, dungeon sites and PNG dump tool pushed; goldens not recorded yet | pending | none |
@@ -27,7 +27,7 @@ claims in code first; c-region pushes `docs/slice/region/PLAN_FORMAT.md` before 
 3-slot Godot limiter (15 GB box). The Linux toolchain built cleanly on `3dd7b6eb`. Tips have moved since 03:10 and
 `claude/prod-mount-b` now exists (`18413720`); c-verify tests the newest tips after the baseline.
 
-### 2026-12-17 04:10 UTC
+### 2026-12-17 03:58 UTC
 INBOX_C 03:41 read. c-verify told to move to `0e1e62cb`, add `prod-scenes` and `prod-mount-b`, skip `b1-s0-paging`.
 New lane c-integ-fix started on `claude/cloud-c-integ-fix` for P6B-08 / P6B-09.
 
@@ -42,14 +42,14 @@ Also F2: `overhaul_checks` ui_layout static finding at `game/ui/loading_veil.gd:
 
 c-region's plan format is up for the three lanes that build to it: `claude/cloud-c-region` `01c3425e`.
 
-### 2026-12-17 05:20 UTC
+### 2026-12-17 04:51 UTC
 INBOX_C 04:48 read and passed on: c-verify takes `73719551` next; c-packs and c-theme told not to add lints or schemas
 that assume a voxel grid for every model, and to review what they already wrote; all lanes told `game/rig/`,
 `game/mounts/`, `game/actors/critters/`, weapon models and the valley landscape are PC-owned (function-scoped edits
 only, listed in the README). c-packs, c-theme and c-config merge integration at their next clean point.
 
 c-verify findings so far (all in REPORT_C.md, none environmental):
-- **F1** `test_combat_sys` on `3dd7b6eb` (Log 04:10). Core was 111/112 on Linux, not 107/107 plus 5 Python.
+- **F1** `test_combat_sys` on `3dd7b6eb` (Log 03:58). Core was 111/112 on Linux, not 107/107 plus 5 Python.
 - **F3 prod-creator** `601c2ad3`: data_tools 54/55, `docs/FORK_DRIFT.md` stale (1450 -> 1453 scripts). First bad
   commit `05cadf41`. Fix: regenerate the doc on the branch.
 - **F4 prod-ui** `e2ccffbd`: same check, first bad commit `c2a39d6a`. prod-ui is merged now; the `73719551` run will
