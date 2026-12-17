@@ -1707,7 +1707,8 @@ func _attach_world_return_hook(world_inst: Node) -> void:
 		_inject_menu_return_button(hamlet_pm as Node, "HamletPauseActions")
 
 	# Direct-entry Sunken Vault (dungeon.tscn) gets a lightweight dark-stone Return-to-Menu HUD bar.
-	if active_scene_id == SCENE_DUNGEON:
+	# Lane scenes: a player's vault (its own HUD, pause arch and help) needs no developer bar.
+	if active_scene_id == SCENE_DUNGEON and not (world_inst.has_method(&"has_player_hud") and bool(world_inst.call(&"has_player_hud"))):
 		_mount_dungeon_return_overlay(world_inst)
 
 
