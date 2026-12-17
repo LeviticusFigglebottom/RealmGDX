@@ -61,6 +61,7 @@ class Town extends RefCounted:
 	var wts: Array = []            # node -> PackedFloat32Array of edge lengths
 	var segs := PackedInt32Array() # flat pairs of node indices: the street segments, for projection
 	var anchors: Dictionary = {}   # anchor key -> {pt, q, ia, ib}
+	var doors: Dictionary = {}     # building id -> SettlementDoors door (home and inn go in by it)
 	var trees: Dictionary = {}     # anchor key -> {dist: PackedFloat32Array, prev: PackedInt32Array}
 	var root: Node3D = null
 
@@ -121,6 +122,7 @@ var _scan_i := 0
 var _drawn: Array = []        # tier A and B agents
 var _route_budget := 0
 var _torn_down := false
+var _design: Object = null
 
 
 ## `design` is the region's RegionDesign; `opts` AiDirector's common options (rigs, world_seed, visuals, npc_mat,
@@ -130,6 +132,7 @@ func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictiona
 	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
 	clock = p_clock
 	seed_val = int(design.get(&"seed_val")) if design != null else 1
+	_design = design
 	world_seed = int(opts.get("world_seed", seed_val))
 	visuals = bool(opts.get("visuals", true))
 	_mat = opts.get("npc_mat", null) as Material
@@ -380,6 +383,11 @@ func _wake(tw: Town) -> void:
 	var bmap := {}
 	for b: Dictionary in rec["buildings"]:
 		bmap[String(b["id"])] = b
+	# SETTLEMENTS.md 16: the doorways of the grown buildings (the region's kit has grown them by the time a viewer
+	# is this near); a building whose prefab is not known yet keeps the planner's door.
+	tw.doors.clear()
+	for dr: Dictionary in SettlementDoors.doors_of(_design, rec, _kit()):
+		tw.doors[String(dr["id"])] = dr
 	var pieces: Array = rec.get("centre_pieces", [])
 	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
 	for ri in (tw.cast["residents"] as Array).size():
@@ -479,7 +487,26 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 		var lat := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 400 + i, 0, -1.4, 1.4)
 		var pt := door + out * 1.6 + side * lat
 		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+	var dr: Dictionary = tw.doors.get(id, {})
+	if String(dr.get("source", "")) == "prefab":
+		# In by the doorway: up to the step before it, then onto its threshold, where the resident is last drawn.
+		var o3: Vector3 = dr["outside"]
+		var t3: Vector3 = dr["threshold"]
+		var od: Vector3 = dr["out_dir"]
+		return {"anchor": "b:" + id, "apt": Vector2(o3.x, o3.z), "pt": Vector2(t3.x, t3.z), "via": [Vector2(o3.x, o3.z)],
+			"yaw": atan2(-od.x, -od.z), "indoors": true, "kind": kind}
 	return {"anchor": "b:" + id, "apt": door, "pt": door, "yaw": 0.0, "indoors": true, "kind": kind}
+
+
+## The region's grown prefabs (RegionPager.sites_kit), or null (tests, region without a kit).
+func _kit() -> Object:
+	if world == null or not is_instance_valid(world):
+		return null
+	var rg: Variant = world.get(&"region")
+	if not (rg is Object) or not is_instance_valid(rg):
+		return null
+	var k: Variant = (rg as Object).get(&"sites_kit")
+	return k as Object if k is Object else null
 
 
 # ------------------------------------------------------------------ the schedule as a function of the clock
@@ -570,7 +597,7 @@ func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
 			tw.trees[String(sa["anchor"])] = tree
 		mid = _path_between(tw, pa, pb, tree)
 	var pts := PackedVector2Array([sa["pt"]])
-	for p: Vector2 in mid:
+	for p: Vector2 in (sa.get("via", []) as Array) + Array(mid) + (sb.get("via", []) as Array):
 		if p.distance_to(pts[pts.size() - 1]) > 0.05:
 			pts.append(p)
 	if (sb["pt"] as Vector2).distance_to(pts[pts.size() - 1]) > 0.05 or pts.size() == 1:
