@@ -2437,6 +2437,7 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
 	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
 		return
 	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front

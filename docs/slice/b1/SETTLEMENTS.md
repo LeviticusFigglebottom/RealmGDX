@@ -210,3 +210,58 @@ heading = yaw with 0 looking to +z and 90 to +x (a Camera3D looking along -z wan
 poses per trade (they stand and walk); no barks through the AmbientBarkGate; one shared panel culture ("hearthfolk")
 for the dialogue panel's frame; the scan's clock-minute walk assumes the clock's own time scale (follow mode with a
 sky running at another speed makes walks shorter or longer in real seconds, never off the street).
+
+## 13. Shops, beds and the start (`settlement_services.gd`, helper branch `claude/cloud-f-services`)
+
+`SettlementServices` (game/world/settlement/settlement_services.gd), region on only:
+- **Stalls**: every stall of the cast (`SettlementPeople.cast`: a market piece, or a selling work building's door) is an
+  interactable at its world spot (piece position at the settlement's ground, or the building's door at its level).
+  The interact key within `services.reach_m` (3 m) opens the shared interaction card (`InteractionCardPresenter`,
+  as Belorgard's stall card in `ValleyDeedsPresenter.open_stall`): a buy row per stall good, a sell row per market good
+  the slot carries, at that settlement's prices (`SettlementPeople.prices_for(rec, chronicle)`: the Chronicle's
+  `get_settlement_prices` when the journey has them, else trade and wealth). No second shop page.
+- **Trade path**: `ValleySurfaces` was keyed to Belorgard's one `market`. The smallest settlement-aware variant:
+  `ValleySurfaces.markets` (market id = settlement record id -> name, merchant purse, stock, price multipliers),
+  `open_market()` (stock and purse set once, prices refreshed on every open), and an optional `market` arg on the
+  canonical `&"buy"` / `&"sell"` (no arg = Belorgard's market, unchanged). Trades are submitted per slot through the
+  surfaces' CommandBus like `buy_grain`, then `ValleyPurse.reconcile` and `ValleyDeeds.reconcile_purse`.
+- **Beds**: an inn (service kind `bed`, at the inn's door) opens an inn card; "take a bed" registers the inn in
+  `ValleySurfaces.inns` at its rate (`price_hint` by wealth from the cast x the mean of the place's price multipliers),
+  submits `&"rent_room"` + `&"rest"` (8 h, `services.rest_hours`), then `ValleyOrientation.after_rest` runs the living
+  clock to morning and the sleep autosave is requested, as `action_rest_tavern` does for the Flagon. No inn, no bed.
+- Saves: `markets` and `inns` ride in `ValleySurfaces.to_dict` only when non-empty, so with the region off the
+  surfaces save (and every Belorgard digest) is byte-identical.
+- Tunables: `services` in `data/world/settlement_rules.json` (reach, first stock of own and other goods, merchant purse
+  by wealth, rest hours, sell rows on the card).
+
+**Start**: New Journey's `start.place` (`ValleyWorld.start_place`, already wired) is gated by `test_settlement_start`.
+Found: `start.place` is not a knob in `data/config/schema.json`, so `GameSession.create_world` rejects it as an unknown
+knob; the New Journey screen cannot set it until the knob is added there (not done here: schema is shared with the
+native Chronicle). Found: on a winding road the planner's arrival (measured along the road) can lie inside the
+settlement's disc (seeds 1 and 2, hamlet_1: 40 m from the centre, radius 52 m); `test_settlement_places` fails on this.
+
+Shared files edited:
+
+| File | Owner | What changed |
+|---|---|---|
+| `game/scenes/valley/living_valley.gd` `action_context_interact` | PC | one line before the Flagon door: `SettlementServices.interact(self, pos)` |
+| `game/surfaces/valley_surfaces.gd` | M4 | `markets`, `inns`, `open_market`, `open_inn`, `market_of`, `room_rate`; optional `market` arg on buy/sell; `buy_price`/`sell_price` take an optional market id; rent_room charges a registered inn's rate; both saved only when non-empty |
+| `data/world/settlement_rules.json` | F | `services` block |
+
+Gates (headless, Godot 4.8-beta5): `test_settlement_services` PASS (seeds 1 and 2: every settlement has a stall with
+goods cheaper than Belorgard's, e.g. seed 1 timber 9 cp / Belorgard 12, fish 12 / 16, grain 10 / 12; no two price
+tables alike; a buy moves coin, stall stock and the slot's goods and leaves Belorgard's stock; selling back pays; the
+market saves and restores; the key opens the card at the stall and does nothing 40 m away or with the region off; the
+surfaces save has no markets or inns with the region off). The plans of seeds 1 and 2 have no inn (the planner puts one
+only where 2 roads meet, and every hamlet of these plans has 1), so the bed is gated on each settlement with its first
+home made its inn: a night costs 5, 5 and 3 cp (Flagon 12), 8 h pass, rested; too poor, nothing happens; 5 m away
+nothing. `test_settlement_start` PASS (seeds 1 and 2: "" / "hub" / unknown -> Belorgard; each hamlet_N and "any" ->
+its road, on its ground, the same every time; changing the setting on the live session changes the answer; region off
+ignores it). Not covered headless: the card through the real HUD orchestrator, the full LivingValley key path, and a
+two-player sleep (the rest then waits for agreement, as the Flagon's does).
+
+Camera places for the PC lead (region on, seed 1, `REALM_REGION=1`, hour 10):
+- **Stall** (`settlement_hamlet_1_s0`, the timber yard's sawmill door, settlement_hamlet_1): camera at x 618.5,
+  z -285.0, y 37.2 (1.7 m over the ground), yaw 180 (looking south, +Z), at the door x 618.5 z -278.0.
+- **Inn**: none on seed 1's plan (no hamlet has two roads), so there is no inn to photograph; with a plan where roads
+  meet the inn's door is `points_of(design)` kind `bed`.
