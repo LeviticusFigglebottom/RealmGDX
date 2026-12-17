@@ -27,6 +27,14 @@ const HOLD_LAG_MAX := 0.5         # never more than half a day behind
 
 var _seat_h := 7.0
 var _seated_now := false
+## Resident LOD (lane scenes, after ai/valley_residents.gd tiers): a full RigActor physics tick (move_and_slide over
+## the hamlet's trimesh collision, ~0.6 ms) runs only for the few residents near a player (`full_sim`, set by
+## HamletShadowCasters). Everyone else walks their schedule kinematically along the same nav polyline, and is posed
+## every `pose_every` seconds (0 = every tick). Defaults keep a resident spawned without the LOD pass fully physical.
+var full_sim := true
+var pose_every := 0.0
+var _pose_accum := 0.0
+const KIN_EASE_MPS := 2.2         # a kinematic resident closes the gap to its schedule point at most this fast
 
 
 func configure_resident(p_world: HamletWorld, p_resident: Dictionary, p_plan: Dictionary,
@@ -98,6 +106,9 @@ func tick(dt: float) -> void:
 	make_way_active = false
 	if day_rate != 0.0:
 		day_t = fposmod(day_t + dt * day_rate, 1.0)
+	if not full_sim and external_hold.is_empty() and not schedule_plan.is_empty() and world != null:
+		_tick_kinematic(dt)
+		return
 	if not external_hold.is_empty():
 		hold_lag = minf(HOLD_LAG_MAX, hold_lag + dt * absf(day_rate))
 		super.tick(dt)
@@ -153,6 +164,65 @@ func tick(dt: float) -> void:
 				command(&"look", {yaw = float(smp.yaw), rate = 8.0})
 
 	super.tick(dt)
+
+
+## The far tier: follow the schedule's own floor polyline without the physics body moving through collision
+## (its capsule stays where it is drawn, so a player still bumps into it), turn smoothly. Past POSE_FULL_M the whole
+## step (schedule sample, move, pose) runs every `pose_every` seconds with the summed time, as the valley's tier B.
+func _tick_kinematic(step_dt: float) -> void:
+	_pose_accum += step_dt
+	if _pose_accum < pose_every:
+		return
+	var dt := _pose_accum
+	_pose_accum = 0.0
+	var catchup := 0.0
+	if hold_lag > 0.0:
+		catchup = HOLD_CATCHUP
+		hold_lag = maxf(0.0, hold_lag - dt * absf(day_rate) * HOLD_CATCHUP)
+	var smp := HamletSchedule.sample_at(schedule_plan, fposmod(day_t - hold_lag, 1.0))
+	var want_w := world.world_pos(smp.pos as Vector3) + Vector3(0.0, 0.01, 0.0)
+	var want_sit := bool(smp.get("sitting", false))
+	var here := global_position
+	var flat := Vector3(want_w.x - here.x, 0.0, want_w.z - here.z)
+	var dist := flat.length()
+	if dist > SCHEDULE_SNAP_M or absf(want_w.y - here.y) > 2.2:
+		global_position = want_w
+		velocity = Vector3.ZERO
+		rotation.y = float(smp.yaw)
+		face_yaw = rotation.y
+	else:
+		var step := flat.limit_length(KIN_EASE_MPS * (1.0 + catchup) * dt)
+		var ny := lerpf(here.y, want_w.y, 1.0 - exp(-14.0 * dt))
+		global_position = Vector3(here.x + step.x, ny, here.z + step.z)
+		velocity = Vector3(step.x, 0.0, step.z) / maxf(dt, 0.0001)
+		if dist > 0.14:
+			face_yaw = atan2(flat.x, flat.z)
+		else:
+			face_yaw = float(smp.yaw)
+		rotation.y = lerp_angle(rotation.y, face_yaw, 1.0 - exp(-8.0 * dt))
+	_prev_yaw = rotation.y
+	if want_sit and dist < 0.45:
+		if not _seated_now or sitting == &"":
+			_seated_now = true
+			_seat_h = float(smp.get("seat_h", 7.0))
+			command(&"sit", {pose = &"sit"})
+	elif _seated_now or sitting != &"":
+		_seated_now = false
+		command(&"sit", {pose = &""})
+	move_dir = Vector3.ZERO
+	var hv := Vector3(velocity.x, 0.0, velocity.z)
+	anim.speed = hv.length()
+	anim.local_vel = global_transform.basis.inverse() * hv
+	anim.on_floor = true
+	anim.crouch = false
+	anim.sit = sitting
+	anim.yaw_rate = 0.0
+	anim.aim_pitch = 0.0
+	anim.move_bank_rad = 0.0
+	anim.torso_lead_rad = 0.0
+	anim.sprint_blend = 0.0
+	anim.landing_impact = 0.0
+	_pose(anim.evaluate(dt))
 
 
 ## SCALE.md §10 N1 make-way: step laterally clear of any approaching player RigActor (never blocks doors/stairs!).
