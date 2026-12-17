@@ -126,6 +126,9 @@ func _seed(seed: int) -> void:
 			_ok(bool(rr["ok"]) and int(rr["paid"]) == rate and sf.world_hour - h0 == 8 and sf.coin_of(slot) == c0 - rate, "%s: a night at the inn costs %d cp, %d h pass, rested" % [sid, rate, sf.world_hour - h0])
 		# The interact key, through the node, at the stall and out of reach.
 		_node_path(d, rec, st, seed)
+	_inn_case(d, seed)
+	if seed == 1:
+		_camera_places(d, pts)
 	var ids: Array = tables.keys()
 	var all_differ := true
 	for i in ids.size():
@@ -135,6 +138,83 @@ func _seed(seed: int) -> void:
 				print("     same prices: %s %s" % [ids[i], ids[j]])
 	_ok(all_differ and ids.size() >= 2, "seed %d: no two settlements have the same price table" % seed)
 	_ok(true, "seed %d: %d inn bed(s) in all" % [seed, n_inn])
+
+
+## Where the PC lead stands a camera to see the first stall and the first inn (seed 1): 7 m out from the door, 1.7 m up,
+## looking at the door. Yaw in Godot's convention (forward = -Z turned by yaw about +Y; 0 looks north, 90 west).
+func _camera_places(d: RegionDesign, pts: Array) -> void:
+	for kind: String in ["stall", "bed"]:
+		for p: Dictionary in pts:
+			if String(p["kind"]) != kind:
+				continue
+			var at: Vector3 = p["pos"]
+			var out := Vector2(0.0, 1.0)
+			var b := SettlementServices._building(p["rec"], String((p.get("stall", {}) as Dictionary).get("building", (p.get("service", {}) as Dictionary).get("building", ""))))
+			if not b.is_empty():
+				out = ((b["door"] as Vector2) - (b["pos"] as Vector2)).normalized()
+			else:
+				out = (Vector2(at.x, at.z) - (p["rec"]["pos"] as Vector2)).normalized()
+				if out == Vector2.ZERO:
+					out = Vector2(0.0, 1.0)
+			var cam := Vector2(at.x, at.z) + out * 7.0
+			var yaw := rad_to_deg(atan2(out.x, out.y))
+			print("     camera %s %s at %s: x %.1f z %.1f y %.1f yaw %.0f (looks at x %.1f z %.1f)" % [kind, p["id"], p["settlement"], cam.x, cam.y, d.sample_height(cam.x, cam.y) + 1.7, yaw, at.x, at.z])
+			break
+
+
+## The plans of seeds 1 and 2 put an inn only where roads meet (settlement_rules plots.inn_roads), and none of their
+## settlements has two roads, so the bed is gated on each settlement with its first home turned into its inn (the
+## record the planner makes when roads meet: a building of type tavern, role inn).
+func _inn_case(d: RegionDesign, seed: int) -> void:
+	var rates := {}
+	for rec0: Dictionary in d.settlement_recs:
+		var rec: Dictionary = rec0.duplicate(true)
+		for b: Dictionary in rec["buildings"]:
+			if String(b["role"]) == "home":
+				b["role"] = "inn"
+				b["type"] = "tavern"
+				break
+		var dd := RegionDesign.new()
+		dd.seed_val = d.seed_val
+		dd.settlement_recs = [rec]
+		var beds: Array = SettlementServices.points_of(dd).filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "bed")
+		_ok(beds.size() == 1, "%s with an inn: 1 bed at its door" % rec["id"])
+		if beds.is_empty():
+			continue
+		var bd: Dictionary = beds[0]
+		var rate := SettlementServices.bed_rate(rec, bd["service"])
+		rates[String(rec["id"])] = rate
+		var sf := ValleySurfaces.new(seed)
+		var slot := sf.join_player(0, 1, 100)
+		var h0 := sf.world_hour
+		var rr := SettlementServices.rest(sf, slot, rec, bd["service"])
+		_ok(bool(rr["ok"]) and int(rr["paid"]) == rate and sf.world_hour - h0 == 8 and sf.coin_of(slot) == 100 - rate and rate != ValleySurfaces.INN_ROOM_RATE,
+			"%s: a night at its inn costs %d cp (the Flagon %d), %d h pass, rested (rest count %d)" % [rec["id"], rate, ValleySurfaces.INN_ROOM_RATE, sf.world_hour - h0, int(sf.player_state(slot)["rest_count"])])
+		var poor := ValleySurfaces.new(seed)
+		var ps := poor.join_player(0, 1, rate - 1)
+		var r2 := SettlementServices.rest(poor, ps, rec, bd["service"])
+		_ok(not bool(r2["ok"]) and int(r2["paid"]) == 0 and poor.world_hour == 8, "%s: with %d cp the inn has no bed (nothing paid, no time passes)" % [rec["id"], rate - 1])
+		# Through the node: the key at the inn's door opens the inn card; its sleep row rests the slot.
+		var rg := StubRegion.new()
+		rg.design = dd
+		var w := StubWorld.new()
+		w.region = rg
+		var ss := StubSession.new()
+		ss.surfaces = ValleySurfaces.new(seed)
+		var hs := ss.surfaces.join_player(0, 1, 100)
+		var h := StubHost.new()
+		h.world = w
+		h.session = ss
+		h.local_slot = hs
+		root.add_child(h)
+		var at: Vector3 = bd["pos"]
+		_ok(not SettlementServices.interact(h, at + Vector3(5.0, 0.0, 0.0)), "%s: 5 m from the inn door the key does nothing" % rec["id"])
+		var opened := SettlementServices.interact(h, at + Vector3(0.5, 0.0, 1.0))
+		SettlementServices.of(h)._on_choice("sleep")
+		_ok(opened and ss.surfaces.coin_of(hs) == 100 - rate and ss.surfaces.world_hour == 16, "%s: at the inn door the key opens the inn card, and sleeping there charges %d cp and runs 8 h" % [rec["id"], rate])
+		h.queue_free()
+	var vals: Array = rates.values()
+	_ok(vals.size() >= 2 and not (vals.min() == vals.max()), "seed %d: inn rates follow each place's prices (%s)" % [seed, str(rates)])
 
 
 func _node_path(d: RegionDesign, rec: Dictionary, st: Dictionary, seed: int) -> void:

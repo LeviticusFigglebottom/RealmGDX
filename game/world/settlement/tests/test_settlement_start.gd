@@ -66,7 +66,9 @@ func _seed(seed: int, session: ValleySession) -> void:
 		var dist := Vector2(p.x, p.z).distance_to(rec["pos"])
 		_ok(p.is_finite() and Vector2(p.x, p.z) == arr and absf(p.y - (ground + 0.3)) < 0.01 and absf(ground - float(rec["ground_y"])) < 6.0,
 			"seed %d: %s starts at (%.1f, %.1f, %.1f), on its ground (%.2f; the settlement's level %.2f), %.0f m from its centre" % [seed, hid, p.x, p.y, p.z, ground, float(rec["ground_y"]), dist])
-		_ok(road < 3.0 and dist > float(rec["radius"]) and dist < float(rec["radius"]) + 12.0, "seed %d: %s's start is on its road (%.1f m from the road's edge line), just outside (radius %.0f m)" % [seed, hid, road, float(rec["radius"])])
+		# On the road bed (the distance to the road's edge is negative inside it), at most 12 m beyond the settlement's
+		# disc. The planner measures the arrival along the road, so on a winding road it can be inside the disc.
+		_ok(road <= 0.0 and dist < float(rec["radius"]) + 12.0, "seed %d: %s's start is on its road (%.1f m inside the road's edge), %s its disc (radius %.0f m)" % [seed, hid, -road, "outside" if dist > float(rec["radius"]) else "inside", float(rec["radius"])])
 		_ok(_at(vw, session, hid) == p, "seed %d: %s starts at the same spot every time" % [seed, hid])
 	var a1 := _at(vw, session, "any")
 	var a2 := _at(vw, session, "any")
