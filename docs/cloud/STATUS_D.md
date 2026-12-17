@@ -6,7 +6,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base of everything below: part 2 + safety + callers + counter + readers + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 14678867 | compiled and tested 13:07. **Do not merge yet**: safety tests are being repaired (next row) | `test_region_pages` PASS (33 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` exit 0, **`test_draw_call_count` 28/29** (17 new MultiMeshes without a box since first-look round two; with the draw-call lane). Belorgard, region off, against integration `5b5e526d`: 9 of 11 digest lines equal; `tree` and `ALL` differ (the dungeon node at 8192, as before; not read line by line again this time) | none yet |
+| base of everything below: part 2 + safety + callers + counter + readers + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 643f7514 (with integration `e5dcbf03`) | compiled and tested 13:15. **Do not merge yet**: safety tests are being repaired (next row) | `test_region_pages` PASS (33 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` exit 0, **`test_draw_call_count` 28/29** (17 new MultiMeshes without a box since first-look round two; with the draw-call lane). Belorgard, region off, against integration `5b5e526d`: 9 of 11 digest lines equal; `tree` and `ALL` differ (the dungeon node at 8192, as before; not read line by line again this time) | none yet |
 | 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 4532ec47 (12:50, WIP) | running since 12:26 | - | as in the 07:45 entry |
 | 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | 65403338 (12:51, WIP) | running since 12:26 | - | - |
 | 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | df9d35e8 | pads in the cell pass and kernel done by the old helper; site plans, craft, boundaries and the farmstead running since 12:42 | - | - |
@@ -153,3 +153,13 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   +-24 m too, because the lookup read an empty volume: so the sound inside the town changes, on purpose); the 768 table has no game
   reader left; district names come from the plan outside Belorgard; herds read world positions with the region on.
 - Running: safety (Opus), draw calls and the far country (Fable), pads and the farmstead (Opus). Each pushes WIP to its own branch.
+
+### 2026-12-17 13:17 UTC
+- INBOX_D 12:44 read. **`claude/cloud-d-plan` `643f7514`** has integration `e5dcbf03` (shipped caches) merged; no conflict.
+- On it, Linux: `tools/ci/shipped_cache_check.sh` **PASS** (13 files, 5,817,699 bytes, rebaked bytes equal the shipped ones, the
+  dungeon's too although its node stands at x = 8192 here); `test_shipped_cache` 4/4; `test_region_pages` and
+  `test_region_valley_build` exit 0. Belorgard, region off, against `e5dcbf03`: 9 of 11 digest lines equal, `tree` and `ALL`
+  differ as before (the dungeon node's origin). So nothing here needs a CONTENT_VERSION bump so far.
+- Asked of the helpers: pads adds the check that Belorgard's shipped field is valid and used with the region on (in
+  `test_region_pages`) and a design note for per-page cache files (no code); every lane runs `shipped_cache_check.sh` before it
+  reports.
