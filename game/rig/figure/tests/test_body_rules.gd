@@ -1,0 +1,110 @@
+extends SceneTree
+## What a person's body has to obey, checked on everybody the game can draw: every hero kit and preset, every body /
+## build / height of the creator in every dress, every NPC kit, the named cast, every age and sex in every culture.
+##   pairs        left and right limbs the same: bone lengths, joint offsets and mesh bounds within 1 mm (what a kit
+##                hangs on one side only is listed in FigureSpec.ONE_SIDED and left out of the comparison)
+##   proportions  adults 5.9 to 6.7 heads tall, crotch 45 to 50 % of the height, fingertips at mid-thigh, a hand about
+##                three quarters of a face; children 4.5 to 5.6 heads
+## godot --headless --path game --script res://rig/figure/tests/test_body_rules.gd
+
+const MM := 0.001
+const S := 1.0 / 16.0
+
+var passed := 0
+var failed := 0
+var worst_pair := 0.0
+
+
+func check(ok: bool, what: String) -> void:
+	if ok:
+		passed += 1
+	else:
+		failed += 1
+		print("FAIL ", what)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func people() -> Array:
+	var out: Array = []
+	for k: StringName in GearLayers.KITS:
+		out.append(["kit %s" % k, GearLayers.hero_desc(k)])
+	for p: Dictionary in HeroLook.presets():
+		out.append(["preset %s" % p.get("id", p.get("name", "")), HeroLook.rig_desc(p.appearance)])
+	for body: String in ["masc", "fem"]:
+		for build: String in ["lean", "average", "broad", "heavy"]:
+			for height: String in ["short", "average", "tall"]:
+				out.append(["hero %s %s %s" % [body, build, height], HeroLook.rig_desc({body = body, build = build, height = height}, HeroLook.DRESSES[out.size() % HeroLook.DRESSES.size()])])
+	for k: StringName in (GearLayers.NPC_KITS + GearLayers.CIVIL_KITS):
+		for sex: StringName in [&"m", &"f"]:
+			out.append(["npc kit %s %s" % [k, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 71 + out.size(), sex = sex, gear_kit = k, age_band = &"child" if k == &"child" else &"adult"}))])
+	for n: String in NamedFaces.keys():
+		out.append(["named %s" % n, NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7 + out.size(), named = StringName(n)}))])
+	for c: StringName in CultureDress.people_cultures():
+		for ag: StringName in [&"child", &"youth", &"adult", &"elder"]:
+			for sex: StringName in [&"m", &"f"]:
+				out.append(["%s %s %s" % [c, ag, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 300 + out.size(), age_band = ag, sex = sex, culture = c}, {culture = c}))])
+	return out
+
+
+func _run() -> void:
+	var all := people()
+	print("people: ", all.size())
+	for e: Array in all:
+		_joints(e[0], e[1])
+		if FigureSculpt.available():
+			_meshes(e[0], e[1])
+	print("worst left/right difference: %.3f mm" % (worst_pair * 1000.0))
+	print("BODY RULES: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func _joints(who: String, d: Dictionary) -> void:
+	var root: Vector3 = d.root
+	var ok := true
+	for b: StringName in RigParts.BONES:
+		if not String(b).ends_with("_r"):
+			continue
+		var o := StringName(String(b).trim_suffix("_r") + "_l")
+		var a: Vector3 = ((d.joints[b] as Vector3) - root) * S
+		var c: Vector3 = ((d.joints[o] as Vector3) - root) * S
+		var off := maxf(absf(a.x + c.x), maxf(absf(a.y - c.y), absf(a.z - c.z)))
+		worst_pair = maxf(worst_pair, off)
+		ok = ok and off < MM
+	check(ok, "%s: joints mirror" % who)
+
+
+func _meshes(who: String, d: Dictionary) -> void:
+	var f := FigureSculpt.new()
+	if not f.plan(d, true):
+		check(false, "%s: not a figure the sculptor draws" % who)
+		return
+	f.sculpt()
+	for pair: Array in [[&"upper_arm_r", &"upper_arm_l"], [&"lower_arm_r", &"lower_arm_l"], [&"hand_r", &"hand_l"], [&"hand_r_open", &"hand_l_open"], [&"hand_r_grip", &"hand_l_grip"],
+			[&"upper_leg_r", &"upper_leg_l"], [&"lower_leg_r", &"lower_leg_l"], [&"foot_r", &"foot_l"]]:
+		var a: AABB = f.sculptor.call(&"bone_box", FigureOps.bone_index(pair[0]))
+		var b: AABB = f.sculptor.call(&"bone_box", FigureOps.bone_index(pair[1]))
+		var off := maxf(absf(a.position.x + b.end.x), absf(a.end.x + b.position.x))
+		for i in [1, 2]:
+			off = maxf(off, maxf(absf(a.position[i] - b.position[i]), absf(a.end[i] - b.end[i])))
+		off *= S
+		worst_pair = maxf(worst_pair, off)
+		check(off < MM, "%s: %s and %s differ by %.1f mm (%s / %s)" % [who, pair[0], pair[1], off * 1000.0, a, b])
+	# proportions, on the sculpted body itself
+	var j := f.joints
+	var at := func(b: StringName) -> Vector3: return j[FigureOps.bone_index(b)]
+	var h := float(d.height) / S
+	var head: float = (f.ops.physique.head as float) * (7.25 - (1.3 if f.spec.age == "child" else 1.1))
+	var heads := h / head
+	var child: bool = f.spec.age == "child"
+	check(heads > (4.5 if child else 5.9) and heads < (5.6 if child else 6.7), "%s: %.2f heads tall" % [who, heads])
+	var crotch: float = ((at.call(&"upper_leg_l") as Vector3).y - 0.8) / h
+	check(crotch > (0.41 if child else 0.45) and crotch < 0.50, "%s: crotch at %.2f of the height" % [who, crotch])
+	var palm: AABB = f.sculptor.call(&"bone_box", FigureOps.bone_index(&"hand_l_open"))
+	if palm.size.y > 0.0:
+		var tip: float = (at.call(&"hand_l") as Vector3).y + palm.position.y
+		var mid: float = ((at.call(&"upper_leg_l") as Vector3).y - 0.8 + (at.call(&"lower_leg_l") as Vector3).y) * 0.5
+		check(absf(tip - mid) < h * 0.045, "%s: fingertips %.1f, mid-thigh %.1f" % [who, tip, mid])
+		check(-palm.position.y / (head * 0.8) > 0.6 and -palm.position.y / (head * 0.8) < 0.9, "%s: hand %.2f of a face" % [who, -palm.position.y / (head * 0.8)])

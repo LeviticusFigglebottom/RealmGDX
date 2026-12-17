@@ -648,35 +648,29 @@ func carry(actor: RigActor, _dt: float) -> void:
 		_place_rider()
 
 
-## Seated astride: thighs spread round her barrel, knees bent, heels down, hands forward on the reins. A minimal
-## riding pose on the procedural rig; prod-combat-anim owns its polish (README "for prod-combat-anim").
-func rider_pose(pose: Dictionary) -> void:
-	var r := PI / 180.0
-	pose[&"upper_leg_r"] = Vector3(-58.0 * r, 0.0, -30.0 * r)
-	pose[&"upper_leg_l"] = Vector3(-58.0 * r, 0.0, 30.0 * r)
-	pose[&"lower_leg_r"] = Vector3(78.0 * r, 0.0, 6.0 * r)
-	pose[&"lower_leg_l"] = Vector3(78.0 * r, 0.0, -6.0 * r)
-	pose[&"foot_r"] = Vector3(-18.0 * r, 0.0, 0.0)
-	pose[&"foot_l"] = Vector3(-18.0 * r, 0.0, 0.0)
-	pose[&"upper_arm_r"] = Vector3(-34.0 * r, 0.0, -6.0 * r)
-	pose[&"upper_arm_l"] = Vector3(-34.0 * r, 0.0, 6.0 * r)
-	pose[&"lower_arm_r"] = Vector3(-52.0 * r, 0.0, 0.0)
-	pose[&"lower_arm_l"] = Vector3(-52.0 * r, 0.0, 0.0)
-	var lean := clampf(speed / maxf(MountData.gait_speed(&"gallop"), 0.1), -0.3, 1.0) * 16.0
-	var t: Variant = pose.get(&"torso", Vector3.ZERO)
-	if t is Vector3:
-		pose[&"torso"] = Vector3((t as Vector3).x + lean * r, (t as Vector3).y, (t as Vector3).z)
+## The rider's pose is the animator's ride layer (combat-anim round two: RigAnimator._ride_pose, fed by
+## _place_rider: her gait, stride and turn). Kept as the RigActor hook; nothing to add on top.
+func rider_pose(_pose: Dictionary) -> void:
+	pass
 
 
 func _place_rider() -> void:
 	if rider == null or not is_instance_valid(rider) or not rider.is_inside_tree():
 		return
+	# Where the rider's hips rest above his feet, from the rig's rest pose (not the posed hips: the rise of the
+	# posting trot, the forward seat and the climb into the saddle are the animator's, and must not be undone).
+	var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
+	if hips is Node3D and rider.rig.rest.has(&"hips"):
+		var par := (hips as Node3D).get_parent() as Node3D
+		var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
+		if h > 0.1 and h < 1.2:
+			_hip_h = h
 	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait
 	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
 	rider.velocity = velocity()
 	rider.face_yaw = heading
-	var hips: Variant = rider.rig.bones.get(&"hips") if rider.rig != null else null
-	if hips is Node3D:
-		var h := (hips as Node3D).global_position.y - rider.global_position.y
-		if h > 0.1 and h < 1.2:
-			_hip_h = lerpf(_hip_h, h, 0.5)
+	if rider.anim != null:
+		# What the rider's seat follows (RigAnimator ride inputs): her gait, her stride and her turn.
+		rider.anim.ride_gait = &"walk" if gait == &"back" else gait
+		rider.anim.ride_phase = fposmod(_phase, 1.0)
+		rider.anim.ride_turn = yaw_rate if absf(speed) > 0.3 else 0.0
