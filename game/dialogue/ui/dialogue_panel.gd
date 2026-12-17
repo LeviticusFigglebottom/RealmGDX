@@ -25,6 +25,7 @@ signal choice_selected(npc: int, choice: String)
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const PortraitT := preload("res://dialogue/ui/dialogue_portrait.gd")
+const Layout := preload("res://ui/kit/hud_layout.gd")
 const MAX_LINES := 4
 ## S09 (docs/UI_GODOT_AUDIT_SPEC.md §1.3 and §4): bottom panel at most 1100 × 360 du. At a larger text size the
 ## height may grow with the text scale, never past MAX_PANEL_H_FRAC of the canvas; both columns scroll inside it.
@@ -375,9 +376,11 @@ func _fit() -> void:
 		_text.add_theme_font_size_override(fs_name, body_fs)
 	_portrait.set_scale_k(minf(ts, 1.25))
 
-	# Bottom of the canvas, inside the safe frame: at most 1100 du wide, centred, clear of the HUD bars below it.
+	# The HUD layout's dialogue region (P4 ui, game/ui/kit/hud_layout.gd): at most 1100 du wide, centred in the HUD
+	# frame, its bottom above the spell slot and the vitals row. The pieces it covers stand aside while it is open.
 	var safe: Rect2 = Metrics.safe_rect(vs)
-	var w: float = minf(MAX_PANEL_W, safe.size.x)
+	var dreg: Rect2 = Layout.region(Layout.DIALOGUE, vs)
+	var w: float = minf(MAX_PANEL_W, dreg.size.x)
 	var sb: StyleBox = _root.get_theme_stylebox("panel")
 	var pad_x: float = (sb.content_margin_left + sb.content_margin_right) if sb != null else float(margin_px * 2)
 	var pad_y: float = (sb.content_margin_top + sb.content_margin_bottom) if sb != null else float(margin_px * 2)
@@ -397,7 +400,7 @@ func _fit() -> void:
 
 	_text.custom_minimum_size = Vector2(text_w - 8.0, 0.0)
 	_text.size.x = text_w - 8.0
-	var bottom_gap: float = maxf(Metrics.SAFE, bottom_px)
+	var bottom_gap: float = maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
 	var max_h: float = minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
 	max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad_y)
 	var min_scroll_h: float = float(body_fs) * 1.3
@@ -424,7 +427,8 @@ func _fit() -> void:
 	_root.reset_size()
 	_root.size.x = w
 	var pos_y: float = maxf(safe.position.y, vs.y - _root.size.y - bottom_gap)
-	_root.position = Vector2(roundf(safe.position.x + (safe.size.x - w) * 0.5), roundf(pos_y))
+	_root.position = Vector2(roundf(dreg.position.x + (dreg.size.x - w) * 0.5), roundf(pos_y))
+	Layout.tag(_root, Layout.DIALOGUE)
 
 
 func _render_history() -> void:

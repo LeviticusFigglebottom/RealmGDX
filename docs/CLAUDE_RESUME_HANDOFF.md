@@ -1,0 +1,236 @@
+# RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
+
+**Written:** 2026-12-16 (after integrating all 13 finished PC + Cloud A/B lanes onto `claude/overhaul-integration` at `73e4bd01`, passing 107/107 core Godot suites + 55/55 `data_tools_ci` + 8/8 exported-EXE release smoke/flow-probe, and preserving the 2 active WIP PC worktrees untouched).
+
+**Audience:** A brand-new local Claude Code session/account on Aaron's Windows PC starting with **zero prior conversation context**, taking over as **Lead Designer, Architect, and Subagent Orchestrator** of **REALM: Living World (`RealmGDX`)**.
+
+**Two-Phase Mandate (Continuous, End-to-End):**
+- **Phase A (Immediate "In Action" Close-Out):** Finish all in-progress Production Vertical Slice lanes, complete all real-GPU Vulkan visual verification & 12-shot audit, pass `OVERHAUL_CHECKS_STRICT=1`, write `OVERHAUL_REPORT.md`, certify the Windows `--export-release` standalone build, and merge `claude/overhaul-integration` -> `main`.
+- **Phase B (Full Realized, Modular, Customizable Game — `M4` Full Scale -> `M14`):** Without stopping after Phase A, pan out logically milestone-by-milestone through `docs/GAME_PLAN.md` and `docs/GAPS.md` until **every intended system, scale, depth, visual standard, theme boundary, config knob, and modding layer is live-playable, GPU-verified, and certified** in the Windows release build.
+
+---
+
+## 1. Vision, Design Pillars & Binding Owner Decisions
+
+**What RealmGDX is:** A living-world voxel RPG built on **stock Godot 4.8-beta5 (Forward+ / Vulkan)** using GDScript plus two native Windows x86_64 C++ GDExtensions (`realm_voxel` + `chronicle`), uniting **crisp hand-built voxel craft (`1 voxel = 1/16 m`, Barony clarity)** with **Dwarf Fortress / Bannerlord simulation depth** (persistent Chronicle history, physics -> Deed -> rumour/crime/guard/price/voxel-world causal chains, living NPC schedules, MatterSim elemental fire/water/storm with cause attribution, Bannerlord-style character creation, deep player crafting/livelihoods/politics/magic/mounts/seafaring, and full data-driven modularity/modding).
+
+**Binding Tone & Visual Bar (Non-Negotiable):**
+- *"Whimsical, but never cartoony. Serious and dark fantasy in some places, beautiful and regal in others, like a true immersive RPG."*
+- Reference for soul, warmth, and architectural craft density: the hand-built voxel hamlet & Sunken Flagon (`docs/visual-audit/baseline/extra/x77_scene_hamlet.png`, `x77_scene_inn.png`), `docs/STYLE_RULES.md`, and `docs/UI_STYLE.md` (whimsical / regal / dark culture skins, upright text only, WCAG >= 4.5:1, zero debug/kiosk/mobile-ad clutter).
+- **Hard Visual Rule (`docs/CLAUDE_VISUAL_AUDIT_BRIEF.md`):** *"No UI, rig, weapon, shader, lighting, animation, or world change may ever be merged or packaged on headless tests alone."* Render real frames on the Vulkan GPU and **visually inspect every saved PNG** before trusting any subagent report.
+
+**Binding Owner Decisions (`docs/GAME_PLAN.md` §8 + Later Playtest Overrides):**
+1. **Reference rights:** Friend approved building on REALM's builders/kits/palette/shaders; credit in-game.
+2. **Camera (Updated by Aaron 2026-12-14):** **Both 1st and 3rd person**, with **3rd-person (Skyrim/Souls-style over-the-shoulder/behind-hero framing) as the default**, toggling seamlessly to 1st-person. (Supersedes the older Dec 10 "1st person default" wording in `GAME_PLAN.md` §8 row 2.)
+3. **Tone & gore:** Whimsical baseline palettes contrasted with dark-fantasy places/events (gallows, crypts, executions, plague pits, battlefields); `content.gore` (`off`/`low`/`full`, default `low`).
+4. **Game day:** ~30 real minutes, with travel and sleep compressed, feeding the live Chronicle.
+5. **Death:** No permadeath by default (defeat becomes a situation); permadeath is a config toggle.
+6. **Combat style:** Simple attacks + stances first; directional combat (`combat.style = simple | directional`) is a required player option by M9.
+7. **World size & biomes:** Fully customizable — from single basin up to massive multi-km worlds with dozens of distinct biomes (37 biomes already registered in `data/`, 18 cultures, 132 structure types), each with distinct palettes, flora, terrain shaping, weather, POIs, creatures, and quirks.
+8. **Fire burning towns:** Enabled by default (`magic.fire_spread_in_towns`) with visible NPC firefighting (`sim.fire_response`: bucket chains, firebreaks, wetting, rebuild drives) feeding history.
+9. **Every gap in `docs/GAPS.md` is valid and scheduled (G-1..G-78):** Nothing is dropped as "out of scope" — digging/building/terraforming, farming/livestock/hunting/fishing/mining, optional full survival needs, mounts & mounted combat, boats & naval combat, disease, stealth/theft/lockpicking, climbing/swimming, law/trials/prison, housing/business/inheritance, music/audio, UI/UX, tutorial, accessibility/gamepad, localisation readiness, modding tools, forging/cooking/elections/inventory.
+10. **Multiplayer-Ready Architecture From Day One (`docs/MULTIPLAYER_READY.md`):** Co-op ships post-M14, but **every single milestone** enforces: zero player singletons (everything keyed per `player_slot`), every player action flows through the command bus, authoritative sim cleanly separated from presentation, multiple players allowed everywhere, delta serialization.
+11. **Structures, Crafting & Pillar P8 ("Player-Deep, NPC-Cheap"):** Different biomes, factions, religions, and rural vs urban settlements MUST look and build distinctly (`docs/STRUCTURES.md`, 129–132 types). Every hands-on player mechanic pairs (a) rich interactive player depth, (b) cheap pure-function NPC abstraction at World/Region tier (zero unbounded per-NPC state machines), and (c) a bounded exit into Chronicle (goods tag with quality tier, capped unique `Item`, or `Deed`).
+
+**Owner's Playtest #1 Verdict (`f82d09c`, 2026-12-16):**
+- Verdict: *"pretty incredible ... seemed really solid."*
+- Priorities that govern Phase A immediately: fun & weighty combat animations/feel (melee, bow, staff), smooth loads & tavern door transitions (no hitches > 100 ms, warm Continue <= 12 s, 1% lows >= 60 fps @ 1080p High, <= 350 draw calls), decluttered Belorgard square & crisp 16:9 + 21:9 HUD, Bannerlord-style character creator, and `"The Road In"` orientation questline ending with earning/buying Bramble the horse.
+- **Autonomy:** You are the lead. Make design/engineering decisions directly, record one-line decisions in track READMEs/specs, work continuously with parallel subagents in isolated worktrees, and ship clean milestone releases without stalling.
+
+---
+
+## 2. Non-Negotiable Modularity, Customizability & "Live-Playable Only Counts" Contract
+
+Adhere to these four architectural contracts across **both** Phase A and Phase B so the finished game is genuinely modular, customizable, and real:
+
+1. **Strict Core vs. Theme Boundary (`data/themes/<theme>/`):**
+   - Core C++ extensions (`realm_voxel`, `chronicle`), planners, and `game/core/` speak **only** abstract tags and roles (`food`, `fuel`, `metal`, `light_source`, `container`, `mount`, `guard`, `temple`, `tavern`).
+   - Fantasy nouns, palettes, skins, recipes, spells, monster stats, and text tables live strictly in `data/themes/fantasy/` (and `data/` registries). Never hardcode fantasy strings or world assumptions into core planners or UI chrome.
+   - Proven hard at **M10** when a second theme pack (prehistoric pack) runs on 100% unchanged core code & planners.
+2. **"Everything RNG or Rule-Driven Is Configurable" (`docs/CONFIG_SCHEMA.md`, `data/config/schema.json`):**
+   - Every new mechanic registers its schema knobs, ranges, defaults, forecast/validation hooks, and dedicated seeded `RealmRng` streams (`game/core/rng.gd`).
+   - **Live runtime wiring is mandatory:** Worldgen, sim, combat, magic, economy, needs, AI, and UI MUST read and obey validated player config overrides — never silently fall back to hardcoded defaults.
+3. **Layered Mod-Pack Readiness (`M13` Modding SDK, Designed For From Day One):**
+   - Data registries load cleanly in layers: `core defaults` -> `data/themes/<active_theme>/` -> `user://mods/<enabled_pack>/` (deterministic load order, schema-validated via the same `datalint` / `config_lint` rules, safe conflict reporting).
+   - Themes, biomes, cultures, structures, quests, items, recipes, spells, monsters, UI skins, and world rules must all be declaratively extendable or overridable by data packs without modifying GDScript or C++.
+4. **"Live-Playable Only Counts" (`docs/GAPS.md` Audit Rule):**
+   - Many M5–M14 subsystems currently have **headless simulation modules & unit tests**, NOT live playable integrations in the rendered game.
+   - **A milestone or gap is NEVER closed until a real player can experience it end-to-end starting from `Title -> New Journey -> Live World` in the exported Windows `--export-release` EXE**, backed by real-GPU Forward+ screenshots, passing perf budgets (`<= 350` draw calls, `>= 60` FPS 1% lows @ 1080p High), `0` script/fatal errors, and passing headless + exported-EXE `flow_probe` CI.
+
+---
+
+## 3. Machine, Toolchain & Continuity Files
+
+| Resource | Exact Path |
+| --- | --- |
+| Main repo checkout | `C:\Users\Aaron\Documents\GitHub\RealmGDX` (currently on `claude/overhaul-integration`) |
+| GitHub remote | `LeviticusFigglebottom/RealmGDX` (private repo); `main` is at `6fac1e0` |
+| Godot 4.8-beta5 console | `C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe` |
+| GPU & Display | AMD Radeon RX 9070 XT (Vulkan Forward+), 3440x1440 monitor |
+| Export templates | `%APPDATA%\Godot\export_templates\4.8.beta5\windows_release_x86_64.exe` (installed) |
+| Release GDExtension DLLs | `game/bin/{chronicle,realm_voxel}.windows.template_release.x86_64.dll` (current; rebuild in WSL `hymn` only if C++ changes) |
+| Subagent worktrees root | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\` |
+| Shared agent brief | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\TRACK_BRIEF.md` |
+| Production phase plan | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\briefs\PRODUCTION_PLAN.md` |
+| Vertical slice plan | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\briefs\VERTICAL_SLICE_PLAN.md` |
+| Lead merge helper | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\tools\lead_merge.sh` |
+| GPU render mutex | `mkdir /c/Users/Aaron/AppData/Local/Temp/realm_claude/render.lock` (single windowed Godot at a time) |
+| Prior Claude session memory | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\memory\realm-gdx-{overhaul-state,playtest-1-feedback,project}.md` |
+| Prior Claude transcript | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\81a3864f-b313-48ef-9b43-331bb883bc37.jsonl` (stopped 2026-12-16 11:03 UTC at `88af99f`) |
+| Cloud A/B mailboxes | Git branch `origin/claude/cloud-hub`: `docs/cloud/{INBOX.md,STATUS.md,INBOX_B.md,STATUS_B.md,PRODUCTION_PLAN.md}` |
+| Master game design docs | `docs/{GAME_PLAN,GAPS,SIM_CONTRACT,CONFIG_SCHEMA,MULTIPLAYER_READY,STYLE_RULES,UI_STYLE,BIOMES,CULTURES,STRUCTURES,CRAFTING,MAGIC,COMBAT,MONSTERS,DIALOGUE,QUESTS,STREAMING,SAVES,INPUT,CLIENT_PREFS,RELEASE_BUILD}.md` |
+| Latest built Windows EXE | `C:\Users\Aaron\Documents\GitHub\RealmGDX\dist\windows\RealmGDX.exe` (+ `PLAY_REALMGDX.bat`, `dist\RealmGDX-windows-x86_64.zip`) |
+
+---
+
+## 4. Exact Verified Starting Point (`claude/overhaul-integration` @ `73e4bd01`+)
+
+### Already Merged & Certified on `claude/overhaul-integration`
+Base `88af99f` (Phase 0–2 overhaul tracks + WS1–WS10 + `prod-mount` + `ws9b` + P3 r1 `c2da58a` + P5 r1 `8633943`) PLUS **all 13 finished PC & Cloud A/B lanes** cleanly merged and verified:
+
+| # | Branch | Merge Commit | What Landed |
+| --- | --- | --- | --- |
+| 1 | `claude/prod-perf` (`82f2e11`) | `1ff61562` | P1 valley/inn parking (`WorldParking`), Flagon door 16.7 s -> 0.4–0.55 s, `LoadingVeil` card, square declutter & waypost moved to east highroad verge |
+| 2 | `claude/prod-combat-anim` (`e00fa59`) | `a59556fd` | P2 weighty 3P melee/bow/staff animations, `RigActor` `anim_event` hooks, `test_anim_events` (11/11) |
+| 3 | `origin/claude/prod-ui` (`70e6ef7`) | `a3c7e427` | P4 single `HudLayout` authority (16:9 + 21:9/2000x840 zero overlap), `UiKeyCap`, per-scene F1 `ControlsHelp`, `SettingsWindow`, poise groove & stamina pulse |
+| 4 | `origin/claude/cloud-prod-quest` (`d68d22a`) | `0c317fa5` | 8-step orientation questline `"The Road In"`, bound to real Bramble mount & creator discipline flavour |
+| 5 | `origin/claude/cloud-b-classes` (`c530229`) | `17f65de3` | Real Bannerlord lifepath & discipline data/effects (`lifepaths.json`, `disciplines.json`, `kit.json`, `CreatorRules`, `test_creator_rules` 156/156, `test_creator_journey` 28/28) |
+| 6 | `origin/claude/cloud-talk-face` (`1cdc826`) | `ebda077f` | Valley & hamlet residents pause and turn to face player during dialogue + WS3 docs sync |
+| 7 | `origin/claude/cloud-b-review` (`59e5629`) | `171f6b9d` | 6 slice regression fixes (loot/spells after rebuild, spell refusal text, props travel, Companions freed lambdas) |
+| 8 | `origin/claude/cloud-b-integ-fix` (`8a908ce`) | `bbad8dcf` | `test_valley_life` LIFE-14/17 count sync |
+| 9 | `origin/claude/cloud-tm09` (`f98fe16`) | `48b8c246` | Lockstep inn collision determinism & `test_core_init_counts` |
+| 10 | `origin/claude/cloud-b-combat-sys` (`e0ee60e`) | `147cbbe3` | 60 Hz deterministic combat systems (`CombatSys`: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers) |
+| 11 | `origin/claude/cloud-ws6b` (`49890c2`) | `3b81a8f7` | `CraftCellPatch.hide_site`/`restore_site`, barrow Will cost, `cast_touch` on Caps Lock, `ValleySpellHud`, `MatterWatch` move tracking |
+| 12 | `origin/claude/cloud-b-load` (`b51347c`) | `73d745c6` | Fine load phases, threaded terrain grid, worker far-ring colors, export-safe cache keys (`LoadTrace`) |
+| 13 | `origin/claude/cloud-b-pad` (`845e335`) | `46d5b288` | Gamepad/keyboard reachability across all valley & creator pages (`test_pad_pages` 73/73, `test_pad_creator`), canonical **127** action count synced everywhere |
+| — | Mechanical integration seam fixes | `867fa390`, `73e4bd01` | Mapped 3 `b-load` probes in `docs/SAVES.md` (393/393), restored `Waystones` in `test_release_pkg.py`, fixed Godot 4.8 `String(Array)` in `test_creator_journey.gd`, wired `prod-perf` door parking <-> `prod-quest` `OrientationInteriorCard`/`ValleyOrientation` (`OQ01`–`OQ15` 16/16), updated `test_inn_purse.gd` for `b-classes` `ItemModel` kit upgrade (`IP01`–`IP10` 10/10) |
+
+### Verified Green Baseline at `73e4bd01` (Windows Godot 4.8-beta5)
+- **Core Godot CI (`tools/ci/run_godot_headless_ci.ps1 -Profile core`):** **107/107 PASS** (0 failures, 0 script errors, 0 orphans).
+- **Python Hygiene (5/5 PASS):** `input_lint --strict-raw` (127 actions, 0 raw keys across 806 files), `raw_rng_lint check` (0/0), `mouse_capture_lint check` (0/0), `shortcut_clash_lint check` (0/0), `verify_release_readiness --strict` (6/6 PASS).
+- **Data Tools CI (`bash tools/ci/data_tools_ci.sh`):** **55/55 PASS** (`datalint` 267 files 0 errors/warnings, `doccounts` 91/91 fresh, `fork_drift` fresh, `save_audit` 393/393 mapped, `ai_budget` 0 errors, `release_pkg` 20/20).
+- **Overhaul Checks CI (`bash tools/ci/overhaul_checks_ci.sh`):** **67/67 pytest PASS**; `rig_scale` PASS (0), `road_vignettes` PASS (0/6 fail, max 52 m, 28 vignettes); static `ui_layout` flags only 1 expected full-rect (`game/ui/loading_veil.gd:70`).
+- **Windows `--export-release` Standalone Build (`dist/windows/RealmGDX.exe`, 98.8 MB + `dist/RealmGDX-windows-x86_64.zip`, 82.94 MB):** **8/8 exported-EXE smoke PASS** (`276/276` SHA-256 manifest, `exe_check_boot` 127/127 actions & 4/4 worlds, all 4 scenes 0 fatal errors, **`flow_probe` 8/8 PASS with 0 ERROR lines**, `new_journey` 12.9 s, `continue` 14.6 s, bit-exact Chronicle save/Continue hash).
+
+### Preserved Active WIP Worktrees (DO NOT LOSE — Unmerged Round-2 Local Work!)
+1. **`C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-prod-combat-feel`** (`claude/prod-combat-feel` @ `ac0e92c` + **4 uncommitted round-2 files**: `data/combat/encounter_tuning.json`, `game/combat/feel/encounter_tuning.gd`, `game/combat/feel/tests/test_combat_impact_feel.gd`, `game/world/dungeons/dungeon_bestiary.gd`).
+2. **`C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-prod-creator`** (`claude/prod-creator` @ `8633943` + **10 uncommitted round-2 files**: `hero_builder.gd`, `hero_look.gd`, `hero_preview.gd`, `test_character_creator.gd`, `test_hero_look.gd`, `capture_heroes.gd`, `living_valley.gd`, `inn_bubble.gd`, `hamlet_demo.gd`, `procedural_dungeon_host.gd`).
+3. **`C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_m4_valley\m4_valley`** (`m4/living-valley` @ `eef402bc`) — preserve untouched.
+4. **Ignore `origin/claude/cloud-b-ws6b`** (stale alias; `origin/claude/cloud-ws6b` `49890c2` is already merged).
+
+---
+
+## 5. Phase A — Immediate "In Action" Queue (Ship Production Vertical Slice -> Merge to `main`)
+
+Run parallel subagents across isolated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\`, holding `render.lock` for single-writer windowed GPU captures and visually inspecting every saved PNG before merging:
+
+### Tier A1 — Finish WIP Round-2 PC Lanes & Cross-Lane Wire-Ups
+1. **P3 `combat-feel` (`realm-prod-combat-feel`):** Commit existing round-2 WIP, merge latest `claude/overhaul-integration` (bringing P2 `anim_event` + `b-combat-sys` `CombatSys` + P4 poise HUD), wire `actor.notify_contact(...)` in `living_valley.gd:action_perform_melee_swing` (`docs/prod/combat-feel/README.md:44`), reconcile `CombatFeelHooks` with `CombatSys`, fix the `prod-quest` finding where a world collider blocks +Z melee sweeps on `dummy_timber` (`docs/slice/prod-quest/README.md:106-109`), capture 30 fps real-game combat strips, verify `fight_log.gd` tuning table, inspect frames, merge.
+2. **P5 `creator` (`realm-prod-creator`):** Commit existing round-2 WIP, merge `claude/overhaul-integration` (bringing real `b-classes` data/rules + P4 shared UI kit), finish dark-skin face readability, feminine/masculine body pass, discipline carry-over into the Sunken Flagon inn (`docs/prod/creator/README.md:133`), and voice bark hookup; capture updated live valley/inn/hamlet/dungeon character frames (`b_valley_*` post-fix), inspect frames, merge.
+3. **P2 `combat-anim` (`realm-prod-combat-anim`, merge integration):** Finish first-person view-model animation parity (`docs/prod/combat-anim/README.md:138`); implement proper `ride` pose + mount/dismount/whistle clips in `rig_style_defaults.gd` requested by `prod-mount` (`docs/slice/prod-mount/README.md:185-189`, replacing `sit` override so mounted riders never claim benches); capture 1P+3P melee/bow/staff/riding 30 fps strips, inspect frames, merge.
+4. **P4 `ui` (`realm-prod-ui`, merge integration):** Wire `ValleySpellHud` (from `ws6b`) into `HudLayout.place(self, HudLayout.SPELL, ...)`, replace literal `"[E]"` in `valley_mounts.gd` prompts with `UiKeyCap`, add stamina-refuse vignette if appropriate, and add `# overhaul-ok` allowlist comment on `game/ui/loading_veil.gd:70` so static `ui_layout` is 0 findings.
+5. **Pending `INBOX_B 12:40` Input Decision (NOT YET APPLIED despite `46d5b288`'s commit message!):** `data/input/actions.json` still has `call_horse` on `KEY_BACKSLASH` and `debug_toggle_hints` on `KEY_H`. Move `call_horse` default to **`KEY_H`** (keep `JOY_BUTTON_TOUCHPAD`), move `debug_toggle_hints` off `H` to **`Ctrl+F1`** behind `--dev-shortcuts` in debug builds, update `test_input_and_prefs_wiring.gd` / `docs/INPUT.md` / `tools/release_pkg/HOW_TO_PLAY.txt`, keep `input_lint --strict-raw` + `shortcut_clash_lint` at `0/0`.
+
+### Tier A2 — `prod-mount-b` Polish & P1 Performance Close-Out
+6. **`prod-mount-b` (`docs/slice/prod-mount/README.md:191-200`):** Add voxel-bounds collision on Harrow's Stable (like `polish-r4` grounded props), add hoofbeat/gallop audio + dust VFX + neigh cues, gate night trading cleanly on Maud Harrow's schedule (or align night dialogue), and give Maud a live WS3 `ValleyTalk` topic set.
+7. **P1 `perf` Close-Out (`docs/prod/perf/README.md:144-161`):** Re-measure windowed `door_perf.gd` & `route_perf.gd long=300` on the merged head (with `b-load` & `ws9b` in!); close warm Continue <= 12 s, prewarm shader pipelines behind `LoadingVeil` to kill post-load > 100 ms hitches, and profile/raise 1% lows toward >= 60 fps @ 1080p High.
+
+### Tier A3 — Real-GPU Windowed Visual Verification (RX 9070 XT, Hold `render.lock`)
+8. **Verify `ws9b` double-sided collision-soup shadows on real Vulkan GPU** in hamlet, inn, and dungeon (`STATUS.md`), plus real draw-call & FPS numbers, BEFORE making any optional `ws9b` shadow look trades.
+9. **Capture & visually inspect all owed lane frames:** Mounts `M1`–`M13` (`docs/slice/prod-mount/README.md:163-184`), Orientation Quest `#1`–`#11` + Aldric yard strip (`docs/slice/prod-quest/README.md:114-141`), burning granary perf/look, Hollowbone Barrow combat, living clock dusk->dawn, updated creator faces, and combat strips. Fix any defect spotted by eye.
+
+### Tier A4 — Vertical Slice Ship Gate & Merge to `main`
+10. Capture the **12-shot live Forward+ Contact Sheet** (`game/tools/visual_audit/capture_contact_sheet.gd` at `1920x1080` & `2560x1080`, High preset -> 256-colour PNGs in `docs/visual-audit/after/`), pass `contact_sheet.py check`, and verify **12/12 PASS** vs `docs/visual-audit/BASELINE.md`.
+11. Run all 6 automated probes under **`OVERHAUL_CHECKS_STRICT=1`** (`run_probes.sh` + `overhaul_checks_ci.sh`) and confirm 6/6 PASS.
+12. Write **`docs/visual-audit/OVERHAUL_REPORT.md`**, pass `data_tools_ci.sh` (55/55) + `run_godot_headless_ci.ps1 -Profile core` (and check `-Profile full`), build & certify final Windows `--export-release` EXE + zip (`build_windows_release.ps1 -Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip`) + real-Vulkan windowed `flow_probe` (`-FlowProbe -FlowProbeWindowed`), **merge `claude/overhaul-integration` -> `main`**, push `main`, and deliver Playtest #2 release artifacts.
+
+---
+
+## 6. Phase B — Full Realized, Modular, Customizable Game (`M4` Full Scale -> `M14`+)
+
+Immediately after Phase A lands cleanly on `main`, roll forward systematically through the full `docs/GAME_PLAN.md` §6 and `docs/GAPS.md` roadmap. **Every milestone below must ship as live-playable in the Windows `--export-release` EXE with real-GPU captures, passing perf budgets (`<= 350` draw calls, `>= 60` FPS 1% lows @ 1080p High), 0 errors, and full config/theme modularity.**
+
+Audit what already exists in `game/` (many subsystems have headless sims/models built during earlier waves) vs. what is genuinely wired into live play, and elevate every milestone to full playability:
+
+### Milestone B1 — Full M4 Open-World Scale, Streaming & Live Config Enforcement
+- **Scope (`GAME_PLAN.md` M4, `STREAMING.md`, `BIOMES.md`, `CONFIG_SCHEMA.md`):**
+  - Graduate from the single 512 m Belorgard basin to a **seamless streamed 2x2 km Living Valley** (`3–5` distinct walkable hamlets connected by roads, bridges, milestones, and roadside vignettes; `>= 6` live distinct biomes with real biome palettes/flora/weather/POIs; physical caravan parties patrolling roads you can meet, escort, or raid; multiple generated dungeons).
+  - **Live Config Validation & Override Enforcement:** Ensure every New Journey knob in `data/config/schema.json` (world size, biome mix, climate, chaos, fire spread/remediation, gore, permadeath, combat style, jump-in year, starting rules, item caps) is **validated and genuinely obeyed at runtime** (no ignored overrides).
+  - **Full Live M4 Premise Proof:** From Title -> New Journey, commit one major deed (kill bandit captain, deliver grain, or burn a granary with live NPC firefighting) and observe consequences across prices, dialogue/rumours, map pins, Chronicle book, and voxel geometry within 1–3 sessions — captured on real GPU.
+
+### Milestone B2 — M7 Live Progression, Factions, Companions, Property, Law & Crafting
+- **Scope (`GAME_PLAN.md` M7, `M7_PROGRESSION.md`, `M7_CRAFT_CRIME.md`, `CRAFTING.md`, `STRUCTURES.md`):**
+  - Wire use-based skills & unlockable perks across **all 6 weapon families** into live combat & character sheet.
+  - Wire live **reputation ledger, faction ranks/verbs, and council votes** with visible political outcomes in towns.
+  - Wire **property ownership** (buy or inherit a generated voxel house, stash, rest, decorate).
+  - Wire **4-member companion party** with live AI following/fighting/camping, approval reactions to deeds, and equipment management.
+  - Wire **live interactive forging & cooking** (`simple` mode first with real forge/hearth voxel stations, material properties & heat source driving outputs, Pillar P8 NPC abstraction + bounded item caps).
+  - Wire **live law, trials, fines/prison, disguise, crime syndicates & fences**, plus **16+ distinct live structure types** (civic seats, temples, bakeries, guilds).
+
+### Milestone B3 — M8 Open-World Scale, Kingdoms, Sieges & Regional Travel
+- **Scope (`GAME_PLAN.md` M8, `M8_SCALE_TRAVEL.md`, `STRUCTURES.md`, `BIOMES.md`):**
+  - Seamless streamed **4x4 km medium world (~40 rural & urban settlements)** with customizable larger sizes (`huge` / experimental km with honest forecast warning), **distant visible town silhouettes & castles** (LOD ring + atmospheric haze), and **`>= 12` live distinct biomes**.
+  - **42+ live structure types** distinguishing rural hamlets from walled cities: city cores, curtain walls & gatehouses, castles & palaces, cathedrals & monasteries, inns, counting houses/banks, ferries, market-day squares.
+  - Live **fast travel with road encounters & "news on arrival"**, **banking**, **sieges & destructible wall integrity**, **instanced war-band battles** (player war band with 3 orders: follow / hold / charge), and **Region-tier NPC schedules at scale**.
+  - **Mandatory GPU Exit Check:** Ride on horseback from a walled city to a distant visible castle across multiple biomes while holding `<= 350` draw calls and `>= 60` FPS 1% lows at 1080p High.
+
+### Milestone B4 — M9 Magic Depth, Directional Combat & Deep Crafting
+- **Scope (`GAME_PLAN.md` M9, `MAGIC.md`, `COMBAT.md`, `CRAFTING.md`):**
+  - Live **Spell Composer** covering all 5 elemental schools + **Rot and Sanctity**, with expanded forms (**rune, ward, wave** alongside bolt/touch) all running on MatterSim with cause attribution and per-cast budgets.
+  - **Material-based armour**, **NPC casters gated by law & personality**, and **deed-driven visual morphology**.
+  - Full **Directional Combat (`combat.style = directional`)** selectable in Settings alongside `simple`, sharing all weapon families/stances/animations/parry-poise feel.
+  - **Alchemy, exotic heat sources/forges, and `standard` + `deep` crafting modes** (owner-tunable hammer/brew skill loops), plus **academy and alchemist** live structures.
+
+### Milestone B5 — M10 Second-Theme Modularity Proof Gate
+- **Scope (`GAME_PLAN.md` M10, `GAME_PLAN.md` §4.12):**
+  - Audit and strip any remaining hardcoded fantasy assumptions from core C++/GDScript/planners/UI.
+  - Build and play-verify a **Second Theme Pack (`data/themes/prehistoric/`)**: distinct voxel palette/reskin, barter economy, 3 theme-specific building types, and 1 theme-specific world operation — booting from Title -> New Journey -> Live World on **100% unchanged core engine and planners**.
+  - **Hard Gate:** Both `fantasy` and `prehistoric` pass full headless + GPU capture + exported-EXE smoke without a single `if theme == ...` branch in core logic.
+
+### Milestone B6 — M11 Livelihoods, Survival & Home
+- **Scope (`GAME_PLAN.md` M11, `GAPS.md` §5):**
+  - Live **plan-based building**, **farming, livestock, hunting, fishing, and mining** (Pillar P8 NPC abstraction + bounded economy outputs).
+  - Optional **`player.needs = full`** (hunger/thirst/fatigue/warmth/disease, cleanly toggleable in config).
+  - **Rowboat** water traversal, **disease** outbreaks & remedies, **furnishing & running a player business**, **courtship, family & heir inheritance**, **pets**, **tavern gambling & musical/skald performing**.
+
+### Milestone B7 — M12 Full Structures, Culture & Biome Breadth
+- **Scope (`GAME_PLAN.md` M12, `STRUCTURES.md`, `BIOMES.md`, `CULTURES.md`):**
+  - Bring **all 129–132 structure types** live into worldgen with verified biome/culture/faction/religion differentiation (theatres, arenas, libraries, aqueducts, shipyards, glassworks, citadels, temple-citadels, columbaria, monster-tribe architecture, mobile/nomad settlements).
+  - **LandPlan fields & property boundaries**, **staged visible construction** over time, **diegetic world signage**, **multi-storey interiors (> 2 storeys)** with full walkability gates (`game/tools/walkability.gd`), and the **full 24–37 biome catalogue** live and visually distinct.
+
+### Milestone B8 — M13 Depth Breadth & Player Modding SDK
+- **Scope (`GAME_PLAN.md` M13, `GAPS.md` §5):**
+  - **Mounted combat & mount gear** (saddles, barding, lance/sword/bow from horseback, horse stamina/armour).
+  - **Sailing & naval combat** (ships, wind/helm, coastal trade/raiding, shipyards).
+  - **Free voxel sculpting & building** (bounded cleanly inside persistence/chunk deltas and MatterSim).
+  - **Full Modding SDK & Layered Mod Loader:** Documented `mods/<pack>/` manifest, hot-validated layered loading (`core` -> `theme` -> `mods`), CLI mod pack validator (`tools/mod_lint/`), and in-game Mod Manager screen on Title/New Journey so players can modularly mix, match, create, and toggle themes, biomes, cultures, structures, quests, items, recipes, spells, monsters, and rule overrides with zero code edits.
+  - **Lord play, standing for election, NPC commissions, enchanting**, and the reserved crafts (**weaving, dyeing, pottery, glass, carpentry, tanning**).
+
+### Milestone B9 — M14 Ship Quality & Final 1.0 Production Release
+- **Scope (`GAME_PLAN.md` M14, `GAPS.md`, `RELEASE_BUILD.md`):**
+  - **Adaptive music system** (exploration, settlement culture, tavern hearth, tension/combat, dark crypt, victory), full **accessibility suite** (captions/bark speaker names, colour-blind cues, reduced motion, UI/text scaling, hold/toggle remapping), **100% gamepad parity** across every screen & mechanic, **localisation-ready string tables**, **min-spec hardware profiling sign-off**, polished **Credits** (including crediting the friend's original REALM craft) and **Photo Mode**.
+  - Final full-game visual audit across biomes, cities, interiors, dungeons, combat, magic, mounts, sailing, and second theme; full `data_tools_ci` + `overhaul_checks_ci` (`STRICT=1`) + full Godot CI (`-Profile full`) + certified final Windows `--export-release` EXE & zip on `main`.
+  - *(Post-M14 stretch once M14 is shipped and signed off: generated religions/doctrines/myths, Mind magic, 300-year epochs, culture drift, steampunk theme, deeper vassalage, and seamless co-op multiplayer leveraging the `MULTIPLAYER_READY` foundation maintained throughout.)*
+
+---
+
+## 7. Non-Negotiable Technical Guardrails & PC Rules (Apply in Both Phase A & Phase B)
+
+1. **Parallel Subagent Execution:** Spawn background subagents in dedicated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-<lane>` (never let two subagents edit the same worktree or directly edit `C:\Users\Aaron\Documents\GitHub\RealmGDX`). Use `TRACK_BRIEF.md` + per-lane briefs + `tools/lead_merge.sh` for clean merges.
+2. **Single-Writer GPU Mutex (`render.lock`):** ONLY ONE windowed Godot process on the PC at a time. Every non-headless Godot run MUST acquire/release `/c/Users/Aaron/AppData/Local/Temp/realm_claude/render.lock` with a `trap` cleanup; release between runs, never hold while editing. Headless runs need no lock.
+3. **Per-Worktree `user://` Isolation:** Concurrent Godot runs share `%APPDATA%\Godot\app_userdata\Realm` by default and WILL corrupt save/door/flow tests. Always set `APPDATA=<worktree>\.userdata` (excluded via `.git/info/exclude`) per parallel worker.
+4. **NEVER Use `git stash`:** The stash stack is shared across all worktrees of the repo — always use temporary WIP commits on your branch instead.
+5. **Refresh Class Cache After Merges:** Run `"$GODOT" --headless --import --path game` after merging branches that add `class_name` scripts so `game/.godot/global_script_class_cache.cfg` stays current.
+6. **Godot 4.8 Strictness & Anti-Hang Rules:**
+   - Never run a non-test helper `.gd` with `--script` (it hangs Godot).
+   - Always use `str(array)` (NEVER `String(array)` — Godot 4.8 throws a runtime constructor error that aborts `_run()` before `quit()` and hangs headless tests indefinitely).
+   - Enforce per-test timeouts on batch runs.
+   - Always run `game/tools/walkability.gd` + exported-EXE fall-through sweeps on new content milestones (`docs/SCALE.md`).
+7. **Hygiene & Repo Invariants:**
+   - Stage files by explicit name; clean untracked `game/**/*.uid` and `*.import` files created by `--import` before committing.
+   - Commit as `git -c user.name="LeviticusFigglebottom" -c user.email="LeviticusFigglebottom@users.noreply.github.com" commit` with LF line endings (`* -text`; in Python on Windows write with `newline=''`).
+   - Keep `window/stretch/aspect="keep_height"` in `game/project.godot`; per-`player_slot` only (`lint_player_singleton.gd` clean); zero raw keys (`input_lint --strict-raw`); zero raw RNG (`raw_rng_lint check` 0/0); zero `var_to_bytes`/`store_var`; WCAG >= 4.5:1 contrast; upright text only; 0 orphan nodes.
+   - Refresh `docs/FORK_DRIFT.md` (`python -I -B tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md`) and `docs/SAVES.md` (`save_audit.py --check docs/SAVES.md`) whenever touched files affect them. Run Python tool pytest suites via `bash tools/ci/data_tools_ci.sh` (individual tool `conftest.py` files clash if combined).
+   - Rebuild native C++ GDExtensions in WSL `hymn` (via PowerShell, never Git Bash) ONLY when `engine/`, `gdx/`, or `chronicle/src/` changes, updating both `template_debug` and `template_release` DLLs in `game/bin/`.
+   - Never touch `reference/`, `.wslconfig`, WSL `/root/realm`, `m4/living-valley` worktree, or `docs/OFFLOAD_JOBS.md`.
+8. **Per-Milestone Ship Discipline:** At the close of Phase A and each Phase B milestone (`B1`–`B9`), merge cleanly to `main`, push `main`, rebuild and certify `dist/windows/RealmGDX.exe` + `dist/RealmGDX-windows-x86_64.zip` (`8/8` smoke + `8/8` flow probe + windowed Forward+ flow probe), and log real-GPU visual & perf evidence so Aaron always has a fresh playable release build on disk.

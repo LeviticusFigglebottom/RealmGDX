@@ -33,6 +33,9 @@ signal cast_refused(player_slot: int, spell: String, reason: String)
 signal deed_recorded(deed: Dictionary)
 signal route_opened(site_id: String, opening: StringName, info: Dictionary)
 signal site_added(site: ValleyMatterSite)
+signal site_removed(site: ValleyMatterSite)
+## The degrade ladder moved (ws6b; ValleyMatterLadder): rung id "full", "ease", "strain" or "overload".
+signal ladder_changed(rung_id: String, info: Dictionary)
 
 ## The inn's three substances (scenes/inn/inn_evening.gd SPELLS); `element` is the staff tracer colour key and
 ## the audio school key.
@@ -47,7 +50,7 @@ const SITE_REACH_M := 14.0          # a bolt landing this near a cottage wakes t
 const SLEEP_M := 60.0               # a site with no player this near does not step
 const MAX_SITES := 2
 const RESIDENT_REACH_M := 30.0      # residents this near a site join its fire response
-const SITE_TYPES := ["cottage"]     # valley building types a site can be built for (CottageGrammar plans)
+const SITE_TYPES := ["cottage", "granary"]   # valley buildings a site can be built for (CottageGrammar / M4 builder)
 const PREWARM_M := 40.0             # live: a cottage this near a player is built on a worker thread ahead of a cast
 const PREWARM_EVERY_S := 1.0
 
@@ -89,6 +92,24 @@ var prewarm := true                 # live: build the nearest cottage's site on 
 var sync_build := false             # a cast at an unbuilt plan site builds it in place (tests); live starts it async
 var _pending := {}                  # site id -> {task, site, opts} being built on a worker thread (one at a time)
 var _prewarm_t := 0.0
+## ws6b: live, each 30 Hz step runs MatterSim (and the chunk meshes after it) on a worker thread while the main thread
+## carries on; the results are taken in on a later frame (double-buffered: the main thread reads the last finished
+## step while the worker computes the next). Every op that touches a sim happens on the main thread between steps,
+## in the same order as the synchronous path, so a fixed step schedule gives the same burn (test_valley_matter_perf).
+var async_step := false
+var ladder := ValleyMatterLadder.new()
+var ladder_frozen := false          # tests: keep the current rung whatever the cost
+var main_ms := PackedFloat32Array() # main-thread matter cost per frame (tick + mesh swaps), ms
+var worker_ms := PackedFloat32Array() # worker cost per async step (MatterSim + meshes), ms
+var post_ms_log := PackedFloat32Array() # main-thread post-step per async step (bodies, watches, fire response), ms
+var eye_fn: Callable                # () -> Vector3 world: where the meshes are wanted first (the camera); live
+var _job := {}                      # the step in flight: {task, sites, results, ...}
+var _lod := {}                      # site id -> ticks since its last step (sites with no player in focus)
+var _fluid_pending := {}            # site id -> {chunk: true} fluid chunks still to mesh (worker-owned during a job)
+var _time := 0.0
+var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
+var _in_tick := false
+var _frame_us := 0
 
 
 func setup(opts: Dictionary = {}) -> ValleySpellCaster:
@@ -102,6 +123,8 @@ func setup(opts: Dictionary = {}) -> ValleySpellCaster:
 	for k: String in kn:
 		knobs[k] = kn[k]
 	visuals = bool(opts.get("visuals", false))
+	async_step = bool(opts.get("async_step", async_step))
+	ladder = ValleyMatterLadder.new().load_from(data.budgets)
 	bus = CommandBus.new(slots)
 	return self
 
@@ -150,6 +173,23 @@ func spell_of(player_slot: int) -> Dictionary:
 ## The staff tracer's colour key for the slot's spell (combat/ranged_arrow_projectile.gd SPELL_COLORS).
 func element_of(player_slot: int) -> String:
 	return String(spell_of(player_slot).element)
+
+
+## The line a player reads when MagicSystem refuses a cast. Its reasons are for logs and tests ("too many cells
+## (120 > 50)", "op paint not available yet (p2)"); the toast says what it means in the world.
+static func refusal_line(why: String) -> String:
+	var w := why.strip_edges().to_lower()
+	if w.begins_with("not enough will"):
+		return "The spell fizzles: your will is spent."
+	if w.begins_with("too many cells"):
+		return "The spell fizzles: the working is too great for you to hold."
+	if w.begins_with("rank too low"):
+		return "The spell fizzles: that working is beyond your craft as yet."
+	if w.begins_with("caster is down"):
+		return "No spell answers while you are down."
+	if w.begins_with("school disabled") or w.begins_with("op ") or w.begins_with("unknown spell"):
+		return "The spell fizzles: that art does not answer here."
+	return "The spell fizzles."
 
 
 # ------------------------------------------------------------------ sites
@@ -213,8 +253,13 @@ func _start_build(pick: Dictionary) -> bool:
 	var sid := String(pick["id"])
 	var o := _site_opts({id = sid, kind = String(pick["type"]), seed = int(pick["seed"]), xf = site_xf(pick)})
 	var site := ValleyMatterSite.new()
-	var task := WorkerThreadPool.add_task(func() -> void: site.build(o), false, "valley matter site")
-	_pending[sid] = {task = task, site = site}
+	var holder := {}
+	var want_meshes := visuals and async_step
+	var task := WorkerThreadPool.add_task(func() -> void:
+		site.build(o)
+		if want_meshes:
+			holder["meshes"] = ValleyMatterView.build_all(site.region), false, "valley matter site")
+	_pending[sid] = {task = task, site = site, holder = holder}
 	return true
 
 
@@ -222,7 +267,7 @@ func _finish_pending(sid: String) -> ValleyMatterSite:
 	var p: Dictionary = _pending[sid]
 	WorkerThreadPool.wait_for_task_completion(int(p.task))
 	_pending.erase(sid)
-	return _attach_site(p.site)
+	return _attach_site(p.site, (p.holder as Dictionary).get("meshes", {}))
 
 
 func _poll_pending() -> void:
@@ -245,10 +290,11 @@ func _nearest_plan_site(world_p: Vector3, reach: float) -> Dictionary:
 	return pick
 
 
-func _attach_site(site: ValleyMatterSite) -> ValleyMatterSite:
+func _attach_site(site: ValleyMatterSite, meshes: Dictionary = {}) -> ValleyMatterSite:
 	var magic := MagicSystem.new(data, site.region, site.actors, site.deeds)
 	magic.apply_knobs(knobs)
 	magic.will = will
+	magic.knobs["magic.will_regen"] = 0.0     # Will is the caster's (charge_will / _regen_will), with or without a site
 	magic.cast_refused.connect(func(actor: int, spell: String, why: String) -> void:
 		cast_refused.emit(_slot_of_actor(actor), spell, why))
 	site.fire.mode = StringName(String(knobs["sim.fire_response"]))
@@ -263,7 +309,7 @@ func _attach_site(site: ValleyMatterSite) -> ValleyMatterSite:
 	for rid: int in residents:
 		_maybe_add_resident(site, rid)
 	if visuals:
-		_add_view(site, magic)
+		_add_view(site, magic, meshes)
 	site_added.emit(site)
 	return site
 
@@ -315,11 +361,16 @@ func _drop_cold_site() -> bool:
 
 
 func remove_site(s: ValleyMatterSite) -> void:
+	join_step()                         # the worker may be stepping it
 	sites.erase(s)
 	magic_of.erase(s.site_id)
+	_lod.erase(s.site_id)
+	_fluid_pending.erase(s.site_id)
 	if views.has(s.site_id):
 		(views[s.site_id] as Node).queue_free()
 		views.erase(s.site_id)
+	site_removed.emit(s)
+	s.dispose()
 
 
 func _add_player_body(site: ValleyMatterSite, player_slot: int) -> void:
@@ -389,6 +440,19 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		out.why = "slot %d has no body" % player_slot
 		return out
 	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
+	# Will is spent on every cast, whether or not it lands on a matter site (a bolt in the barrow costs the same as one
+	# at a cottage). A site's own MagicSystem checks the cast first, so a cast it would refuse costs nothing.
+	var pre := (magic_of[site.site_id] as MagicSystem)._validate(int(p.actor), data.spell(spell)) if site != null else _validate_free(spell)
+	if pre == "":
+		var charged := charge_will(int(p.actor), spell)
+		pre = String(charged.why)
+		out["will_over"] = float(charged.get("over", 0.0))
+	out["will"] = float(will_of(int(p.actor)).cur)
+	if pre != "":
+		out.why = pre
+		cast_refused.emit(player_slot, spell, pre)
+		cast_submitted.emit(player_slot, out)
+		return out
 	if site == null:
 		out.ok = true
 		out.why = "still waking" if not _pending.is_empty() else "no matter here"
@@ -396,7 +460,8 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
 	_seq[player_slot] = n
-	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id}
+	var args := {spell = spell, point = site.to_local(world_point), origin = site.to_local(world_origin), site = site.site_id,
+		will_over = float(out.will_over)}
 	var why := bus.submit(GameCommand.make(int(p.actor), &"cast", args, player_slot, n))
 	if why == "":
 		bus.flush()
@@ -416,13 +481,67 @@ func _execute(cmd: GameCommand) -> void:
 	magic.execute(cmd)                  # a refusal comes back through magic.cast_refused (connected in add_site)
 
 
+# ------------------------------------------------------------------ Will (every cast, with or without a matter site)
+
+## The actor's Will pool (shared with every site's MagicSystem: same dictionary).
+func will_of(actor_id: int) -> Dictionary:
+	if not will.has(actor_id):
+		will[actor_id] = {cur = 74.0, max = 74.0, last_cast = -1e9}   # MagicSystem.will_of's default pool
+	return will[actor_id]
+
+
+## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
+## below). Returns {why ("" or "not enough will"), cost, over (the overspend: MagicSystem's backlash chance)}.
+func charge_will(actor_id: int, spell_id: String) -> Dictionary:
+	var row := data.spell(spell_id)
+	var w := will_of(actor_id)
+	var cost := float(row.get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	if float(w.cur) - cost < -0.5 * float(w.max):
+		return {why = "not enough will", cost = cost, over = 0.0}
+	var over := maxf(0.0, cost - float(w.cur))
+	w.cur = float(w.cur) - cost
+	w.last_cast = _will_t
+	return {why = "", cost = cost, over = over}
+
+
+## A cast with no matter site under it: the checks MagicSystem makes that do not need a site (known spell, school, rank
+## and cell caps; the default rank 5).
+func _validate_free(spell_id: String) -> String:
+	var row := data.spell(spell_id)
+	if row.is_empty():
+		return "unknown spell"
+	var schools: Array = knobs.get("magic.schools", ["heat", "cold", "charge", "water", "earth", "sanctity"])
+	if not schools.has(row.substance):
+		return "school disabled"
+	var cap := mini(int(knobs["magic.cell_cap"]), data.rank_cap(5))
+	if int(row.get("cells_touched", 0)) > cap:
+		return "too many cells (%d > %d)" % [int(row.get("cells_touched", 0)), cap]
+	return ""
+
+
+## Will comes back 3 s after the last cast at 1.5 % of the pool per second (MagicSystem's rule), wherever the caster is.
+func _regen_will(dt: float) -> void:
+	_will_t += dt
+	for id: int in will:
+		var w: Dictionary = will[id]
+		if _will_t - float(w.last_cast) >= 3.0 and float(w.cur) < float(w.max):
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
+
+
 # ------------------------------------------------------------------ stepping
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if not _job.is_empty():
+			WorkerThreadPool.wait_for_task_completion(int(_job.task))
+			_job = {}
 		for sid: String in _pending:
 			WorkerThreadPool.wait_for_task_completion(int(_pending[sid].task))
 		_pending.clear()
+		for site in sites:
+			site.dispose()             # the closures that bind a site to itself (deed sink, body getters) let it go
+		sites.clear()
+		magic_of.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -430,19 +549,44 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not visuals:
-		return
-	var cam := get_viewport().get_camera_3d()
+	var eye := Vector3.ZERO
+	if visuals and is_inside_tree():
+		var cam := get_viewport().get_camera_3d()
+		eye = cam.global_position if cam else Vector3.ZERO
+	update_views(eye, delta)
+
+
+## Main thread, once per drawn frame: brings each site's look up to date (eye = camera, world metres), then closes
+## the frame's main-thread matter cost (tick + this) into `main_ms`. Async: swaps in meshes the worker built (never
+## touching a sim); sync: MatterView's own time-budgeted remesh.
+func update_views(eye: Vector3, delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
 	for s in sites:
 		var v: Node = views.get(s.site_id, null)
-		if v != null and v.get_child_count() > 0:
+		if v == null or v.get_child_count() == 0:
+			continue
+		var av := v.get_child(0) as ValleyMatterView
+		if av != null:
+			av.swaps_per_frame = int(ladder.rung().swaps_per_frame)
+			av.apply_built(delta)
+		elif _job.is_empty():
 			var mv := v.get_child(0) as MatterView
 			if mv != null:
-				mv.update(s.to_local(cam.global_position) if cam else Vector3.ZERO, delta)
+				mv.update(s.to_local(eye), delta)
+	_frame_us += Time.get_ticks_usec() - t0
+	main_ms.append(_frame_us / 1000.0)
+	_frame_us = 0
+	if main_ms.size() > step_keep * 2:
+		main_ms = main_ms.slice(main_ms.size() - step_keep * 2)
 
 
-## Advances the matter at a fixed 30 Hz (at most MAX_STEPS_PER_FRAME steps per call; the rest is dropped).
+## Advances the matter at a fixed 30 Hz (sync: at most MAX_STEPS_PER_FRAME steps per call, the rest is dropped;
+## async: at most one step in flight, at the ladder's step rate).
 func tick(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_time += delta
+	_regen_will(delta)
+	_in_tick = true
 	if not _pending.is_empty():
 		_poll_pending()
 	if prewarm and not plan_sites.is_empty():
@@ -453,6 +597,11 @@ func tick(delta: float) -> void:
 				var g: Callable = players[ps].getter
 				if g.is_valid() and prewarm_near(g.call()) != "":
 					break
+	if async_step:
+		_tick_async(delta)
+		_in_tick = false
+		_frame_us += Time.get_ticks_usec() - t0
+		return
 	_acc += delta
 	var n := 0
 	while _acc >= STEP_DT and n < MAX_STEPS_PER_FRAME:
@@ -461,44 +610,205 @@ func tick(delta: float) -> void:
 		n += 1
 	if n >= MAX_STEPS_PER_FRAME:
 		_acc = 0.0
+	_in_tick = false
+	_frame_us += Time.get_ticks_usec() - t0
 
 
+## Synchronous step of every live site (tests and the fallback when async_step is off): the same pre / sim / post
+## order the async path splits across the worker.
 func step_once() -> void:
+	if not _in_tick:
+		_regen_will(STEP_DT)            # a host (a test) stepping directly: Will's clock runs with the steps
+	join_step()
+	var t0 := Time.get_ticks_usec()
+	var stepping := _pre_step()
+	var sim_us := 0
+	for s in stepping:
+		var ts := Time.get_ticks_usec()
+		s.region.step_once()
+		sim_us += Time.get_ticks_usec() - ts
+	_post_step(stepping, {})
+	step_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+	sim_ms.append(sim_us / 1000.0)
+	_trim()
+
+
+func _tick_async(delta: float) -> void:
+	var dt_step := 1.0 / maxf(1.0, float(ladder.rung().step_hz))
+	if not _job.is_empty():
+		if not WorkerThreadPool.is_task_completed(int(_job.task)):
+			_acc = minf(_acc + delta, dt_step)     # the sim falls behind real time rather than bursting
+			return
+		join_step()
+	_acc += delta
+	if _acc >= dt_step:
+		_acc = minf(_acc - dt_step, dt_step)
+		_kick()
+
+
+## Async: one step for every site that should step now, on a worker thread. The main thread's part (focus points,
+## the ladder's knobs, MagicSystem.tick: casts released, bolts flown, impacts written into the sim) runs here first.
+func _kick() -> void:
+	var stepping := _pre_step()
+	if stepping.is_empty():
+		return
+	var eyes := {}
+	var e: Vector3 = eye_fn.call() if eye_fn.is_valid() else Vector3.ZERO
+	for s in stepping:
+		eyes[s.site_id] = s.to_local(e)
+		if not _fluid_pending.has(s.site_id):
+			_fluid_pending[s.site_id] = {}
+	var job := {sites = stepping, eyes = eyes, meshes = visuals, mesh_ms = float(ladder.rung().mesh_ms),
+		fluid = _fluid_pending, results = {}, ms = 0.0, sim = 0.0}
+	job["task"] = WorkerThreadPool.add_task(_worker_step.bind(job), false, "valley matter step")
+	_job = job
+
+
+## Worker thread: MatterSim one tick per site, then the chunk meshes it dirtied (when visuals are on). Touches only
+## the sites' regions and this job's dictionary; the main thread does not touch either until join_step().
+func _worker_step(job: Dictionary) -> void:
 	var t0 := Time.get_ticks_usec()
 	var sim_us := 0
+	for s: ValleyMatterSite in job.sites:
+		var ts := Time.get_ticks_usec()
+		s.region.step_once()
+		sim_us += Time.get_ticks_usec() - ts
+		s.watch.prefetch()              # the building's lattice count for the next watch step, read here, not on the main thread
+		if bool(job.meshes):
+			job.results[s.site_id] = ValleyMatterView.build_after_step(s.region, job.eyes[s.site_id], float(job.mesh_ms),
+				(job.fluid as Dictionary)[s.site_id])
+	job.sim = sim_us / 1000.0
+	job.ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## Waits for the step in flight (if any) and takes its results in. Anything that must touch a sim outside the step
+## order (removing a site, a test reading cells) calls this first.
+func join_step() -> void:
+	if _job.is_empty():
+		return
+	var job := _job
+	WorkerThreadPool.wait_for_task_completion(int(job.task))
+	_job = {}
+	var t0 := Time.get_ticks_usec()
+	_post_step(job.sites, job.results)
+	var post_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	worker_ms.append(float(job.ms))
+	post_ms_log.append(post_ms)
+	step_ms.append(float(job.ms) + post_ms)
+	sim_ms.append(float(job.sim))
+	_trim()
+	if not ladder_frozen:
+		var before := ladder.id()
+		if ladder.record(_time, float(job.ms)):
+			ladder_changed.emit(ladder.id(), {from = before, p95 = float(ladder.changes[-1].p95), t = _time})
+
+
+## One step through the worker path, waited for (tests and hosts that want a fixed step schedule on the worker).
+func step_async_once() -> void:
+	_regen_will(STEP_DT)
+	join_step()
+	_kick()
+	join_step()
+
+
+func step_in_flight() -> bool:
+	return not _job.is_empty()
+
+
+## Sites to step this tick, after the main thread's pre-step work on each: focus points (one per player slot, at
+## the ladder's focus scale), sim LOD (a site with no player inside its focus radius steps every `far_every` ticks;
+## one with no player within SLEEP_M not at all), the ladder's cast radius and ignition refusal, MagicSystem.tick.
+func _pre_step() -> Array[ValleyMatterSite]:
+	var out: Array[ValleyMatterSite] = []
+	var r := ladder.rung()
+	var radius := float(knobs["perf.matter_radius_m"]) * float(r.focus_scale)
 	for s in sites:
 		var pts: Array = []
 		var near := false
+		var in_focus := false
 		for ps: int in players:
 			var g: Callable = players[ps].getter
 			var wp: Vector3 = g.call() if g.is_valid() else s.xf.origin
 			pts.append(s.to_local(wp))
-			near = near or wp.distance_to(s.xf.origin) <= SLEEP_M
+			var d := wp.distance_to(s.xf.origin)
+			near = near or d <= SLEEP_M
+			in_focus = in_focus or d <= radius
 		if not near:
 			continue
+		if not in_focus and async_step:
+			var k := int(_lod.get(s.site_id, 0)) + 1
+			_lod[s.site_id] = k
+			if k % maxi(1, int(r.far_every)) != 0:
+				continue
 		if not pts.is_empty():
-			s.region.set_focus_points(pts, float(knobs["perf.matter_radius_m"]))
-		(magic_of[s.site_id] as MagicSystem).tick(STEP_DT)
-		var ts := Time.get_ticks_usec()
-		s.region.step_once()
-		sim_us += Time.get_ticks_usec() - ts
+			s.region.set_focus_points(pts, radius)
+		var magic: MagicSystem = magic_of[s.site_id]
+		magic.radius_scale = float(r.cast_radius_scale)
+		magic.knobs["magic.burning_cells_cap"] = -1 if bool(r.refuse_ignition) else knobs["magic.burning_cells_cap"]
+		magic.tick(STEP_DT)
+		out.append(s)
+	return out
+
+
+## After a site's sim stepped: bodies, watches, fire response, deeds (main thread), then the fire crew mirror.
+func _post_step(stepped: Array, results: Dictionary) -> void:
+	for s: ValleyMatterSite in stepped:
+		if not sites.has(s):
+			continue
+		var t := Time.get_ticks_usec()
 		s.actors.step(STEP_DT)
+		t = _part("actors", t)
+		var wk := s.watch.next_work()
 		s.watch.step()
+		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
+		t = _part("fire", t)
 		s.deeds.tick = s.region.tick
+		if results.has(s.site_id):
+			var v: Node = views.get(s.site_id, null)
+			if v != null and v.get_child_count() > 0 and v.get_child(0) is ValleyMatterView:
+				(v.get_child(0) as ValleyMatterView).queue_built(results[s.site_id])
+		_part("meshes_queued", t)
 	if crew_sync.is_valid():
-		crew_sync.call(self)
+		_part("crew", Time.get_ticks_usec(), crew_sync)
 	steps += 1
-	step_ms.append((Time.get_ticks_usec() - t0) / 1000.0)
-	sim_ms.append(sim_us / 1000.0)
+
+
+## Post-step cost by part (perf report): part -> {max ms, at step, total ms, n}. With `fn`, calls it and times it.
+var post_parts := {}
+
+
+func _part(part: String, t0: int, fn: Callable = Callable()) -> int:
+	if fn.is_valid():
+		fn.call(self)
+	var now := Time.get_ticks_usec()
+	var ms := (now - t0) / 1000.0
+	var e: Dictionary = post_parts.get(part, {})
+	if e.is_empty():
+		e = {max = 0.0, at = 0, total = 0.0, n = 0}
+		post_parts[part] = e
+	if ms > float(e.max):
+		e.max = ms
+		e.at = steps
+	e.total = float(e.total) + ms
+	e.n = int(e.n) + 1
+	return now
+
+
+func _trim() -> void:
 	if step_ms.size() > step_keep:
 		step_ms = step_ms.slice(step_ms.size() - step_keep)
 		sim_ms = sim_ms.slice(sim_ms.size() - step_keep)
+	if worker_ms.size() > step_keep:
+		worker_ms = worker_ms.slice(worker_ms.size() - step_keep)
+		post_ms_log = post_ms_log.slice(post_ms_log.size() - step_keep)
 
 
-## {n, median, p95, max} of the last `last_n` matter steps (ms); key "step" (all of it) or "sim" (MatterSim only).
+## {n, median, p95, max} of the last `last_n` samples (ms). key "step": each matter step (sync: all of it; async: the
+## worker's part plus the main thread's post-step), "sim": MatterSim alone, "worker": the async worker's step,
+## "main": the main thread's matter cost per frame (tick + mesh swaps; the PC lead's 4 ms target).
 func perf_report(last_n := 0, key := "step") -> Dictionary:
-	var src := step_ms if key == "step" else sim_ms
+	var src: PackedFloat32Array = {"step": step_ms, "sim": sim_ms, "worker": worker_ms, "main": main_ms, "post": post_ms_log}.get(key, step_ms)
 	var a := src.slice(maxi(0, src.size() - last_n)) if last_n > 0 else src.duplicate()
 	if a.is_empty():
 		return {n = 0, median = 0.0, p95 = 0.0, max = 0.0}
@@ -543,12 +853,34 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 	rec["chronicle"] = {}
 	var burn := int(d.kind) == MatterDeeds.Kind.ARSON or int(d.kind) == MatterDeeds.Kind.BUILDING_DAMAGED
 	var key := "%d:%s" % [agent, site.site_id]
-	if ps >= 0 and burn and not _reported.has(key):
+	var first_burn := ps >= 0 and burn and not _reported.has(key)
+	if first_burn:
 		_reported[key] = true
-		rec["chronicle"] = _submit_burn(ps, site, rec)
-	deed_log.append(rec)
+	# The deed sink (ws5's ValleyDeedsPresenter.on_matter_deed) hears each deed once. A player's first burn of a building
+	# reaches it as that building's Arson (MatterWatch may see the damage before a witness sees the fire), and later
+	# burns of the same building by the same player are not sent again: one arson per player per building.
+	var sunk: Variant = null
 	if deed_sink.is_valid():
-		deed_sink.call(rec)
+		if first_burn:
+			var arson := rec.duplicate()
+			arson["kind"] = MatterDeeds.Kind.ARSON
+			arson["kind_name"] = "Arson"
+			arson["from_kind"] = String(d.kind_name)
+			sunk = deed_sink.call(arson)
+		elif not (burn and ps >= 0):
+			sunk = deed_sink.call(rec)
+	if first_burn:
+		# The sink may own this building's Chronicle deed (the tithe granary: ValleyDeeds.burn_granary submits it). Then
+		# the caster does not submit its own: no Chronicle deed is sent twice.
+		var sd: Dictionary = sunk if sunk is Dictionary else {}
+		if String(sd.get("chronicle", "")) != "":
+			rec["chronicle"] = {"ok": bool(sd.get("chronicle_ok", false)), "action": "DEED_BURN_BUILDING", "via": "deed_sink",
+				"deed": String(sd.get("chronicle", "")), "tick": int((sd.get("chronicle_result", {}) as Dictionary).get("tick", 0)),
+				"site": site.site_id}
+			chronicle_log.append(rec["chronicle"])
+		else:
+			rec["chronicle"] = _submit_burn(ps, site, rec)
+	deed_log.append(rec)
 	deed_recorded.emit(rec)
 
 
@@ -577,12 +909,21 @@ func _submit_burn(player_slot: int, site: ValleyMatterSite, rec: Dictionary) -> 
 
 # ------------------------------------------------------------------ visuals (live only)
 
-func _add_view(site: ValleyMatterSite, magic: MagicSystem) -> void:
+func _add_view(site: ValleyMatterSite, magic: MagicSystem, meshes: Dictionary = {}) -> void:
 	var holder := Node3D.new()
 	holder.name = "MatterSite_%s" % site.site_id
 	var parent: Node = view_parent if view_parent != null else self
 	parent.add_child(holder)
 	holder.transform = site.xf
+	if async_step:
+		var av := ValleyMatterView.new()
+		holder.add_child(av)
+		# build_all (when the site was built here, not on the worker) reads this new site's sim only: it is in no job
+		av.bind_prebuilt(site.region, meshes if not meshes.is_empty() else ValleyMatterView.build_all(site.region))
+		av.watch_actors(site.actors)
+		av.watch_magic(magic)
+		views[site.site_id] = holder
+		return
 	var v := MatterView.new()
 	v.auto = false
 	holder.add_child(v)
@@ -590,3 +931,9 @@ func _add_view(site: ValleyMatterSite, magic: MagicSystem) -> void:
 	v.watch_actors(site.actors)
 	v.watch_magic(magic)
 	views[site.site_id] = holder
+
+
+## The drawn view of a site (null when visuals are off): ValleyMatterView (async) or MatterView.
+func view_of(site_id: String) -> MatterView:
+	var h: Node = views.get(site_id, null)
+	return h.get_child(0) as MatterView if h != null and h.get_child_count() > 0 else null

@@ -60,6 +60,9 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 ]
 
 const INTERACT_RADIUS_M := 3.6
+## The valley's waypost (world metres): Belorgard square's east edge, on the highroad's north verge.
+const VALLEY_POST_XZ := Vector2(23.5, -7.75)
+const VALLEY_POST_YAW_DEG := 0.0
 
 var current_scene_id: String = "valley"
 var dark_register: bool = false
@@ -88,31 +91,22 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 
 	match sid:
 		"valley":
+			# P1 perf/declutter (owner playtest 12-16): not in the middle of Belorgard's square any more. A grounded
+			# signpost on the north verge of the East Caravan Highroad where it leaves the square, 2 m off the road's
+			# edge, clear of stall_b, the granary and cottage_e; the player walks to it.
 			var vw: Variant = world_inst.get("world")
-			if vw != null and is_instance_valid(vw) and vw.has_method(&"world_pos"):
-				# SW crossroads verge beside main cobbled caravan road (z=408, clear of road z<=402,
-				# N-S lane x>=368, buildings, all 5 Waystones, and all 6 Activity Stations).
-				var vx := 360
-				var vz := 408
-				var gy := 36
-				var ground_arr: Variant = vw.get("ground")
-				if ground_arr is PackedInt32Array and not (ground_arr as PackedInt32Array).is_empty():
-					var nx := 768
-					var idx := vz * nx + vx
-					if idx >= 0 and idx < (ground_arr as PackedInt32Array).size():
-						var sample_y := int((ground_arr as PackedInt32Array)[idx])
-						if sample_y > 0 and sample_y < 220:
-							gy = sample_y
-				var wpos: Vector3 = vw.call(&"world_pos", Vector3(float(vx) + 0.5, float(gy) + 1.0, float(vz) + 0.5))
+			if vw != null and is_instance_valid(vw) and vw.has_method(&"ground_y_at"):
+				var px := VALLEY_POST_XZ.x
+				var pz := VALLEY_POST_XZ.y
+				var wpos := Vector3(px, float(vw.call(&"ground_y_at", px, pz)), pz)
 				return {
 					"ok": wpos.is_finite(),
 					"position": wpos,
-					"yaw_deg": 18.0,
+					"yaw_deg": VALLEY_POST_YAW_DEG,
 					"grounded": wpos.is_finite(),
 					"scene_id": sid,
-					"voxel": Vector3i(vx, gy + 1, vz),
 				}
-			return {"ok": true, "position": Vector3(-1.47, 2.3125, 1.53), "yaw_deg": 18.0, "grounded": true, "scene_id": sid}
+			return {"ok": true, "position": Vector3(VALLEY_POST_XZ.x, 2.3125, VALLEY_POST_XZ.y), "yaw_deg": VALLEY_POST_YAW_DEG, "grounded": true, "scene_id": sid}
 
 		"hamlet":
 			var hw: Variant = world_inst.get("world")
@@ -147,19 +141,9 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 			return {"ok": true, "position": Vector3(2.2, 2.3125, 1.8), "yaw_deg": -24.0, "grounded": true, "scene_id": sid}
 
 		"inn":
-			# Seated near the Sunken Flagon south-west foyer verge, strictly clear of Taproom Kettle (282,402),
-			# Bounty Post (242,401), Knucklebones Table (264,530), Marta's bar, and the entrance corridor.
-			if world_inst.has_method(&"vpos"):
-				var wpos_i: Vector3 = world_inst.call(&"vpos", Vector3(226.5, 48.0, 448.5))
-				return {
-					"ok": wpos_i.is_finite(),
-					"position": wpos_i,
-					"yaw_deg": 42.0,
-					"grounded": wpos_i.is_finite(),
-					"scene_id": sid,
-					"voxel": Vector3i(226, 48, 448),
-				}
-			return {"ok": true, "position": Vector3(-3.8, 3.0, 4.0), "yaw_deg": 42.0, "grounded": true, "scene_id": sid}
+			# P1 declutter (owner playtest 12-16): no waypost inside the Sunken Flagon; travel from the inn is by its
+			# door (F7 still opens the route overlay).
+			return {"ok": false, "position": Vector3.ZERO, "yaw_deg": 0.0, "grounded": false, "scene_id": sid, "reason": "travel_by_door"}
 
 		"dungeon":
 			# Seated near the Sunken Vault hall threshold verge, clear of the Reliquary Altar (283,196)

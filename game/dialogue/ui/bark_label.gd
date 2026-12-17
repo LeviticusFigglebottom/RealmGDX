@@ -7,9 +7,11 @@ extends Label3D
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const HudLayout := preload("res://ui/kit/hud_layout.gd")
 
 var _t := 0.0
 var _dur := 3.5
+var _card_k := 1.0
 static var _by_speaker: Dictionary = {}   # speaker id -> the label currently over their head
 static var _active: Array = []            # live BarkLabels (so modals can hide floating 3D barks)
 static var _all_hidden := false
@@ -47,6 +49,7 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 		l.modulate = Color(1.0, 0.97, 0.9)
 	l.modulate.a = 0.0
 	l.visible = not _all_hidden
+	_active = _active.filter(func(x: Variant) -> bool: return is_instance_valid(x))
 	_active.append(l)
 	parent.add_child(l)
 	return l
@@ -76,7 +79,48 @@ static func plain(txt: String) -> String:
 
 func _process(dt: float) -> void:
 	_t += dt
-	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0)
+	# Two barks never sit on each other on screen: when a newer bark lands over this one, this one bows out
+	# (fades in 0.25 s). The words stay in the caption log; the room only shows one voice at a spot.
+	if _t < _dur - 0.25 and _covered_by_newer():
+		_dur = _t + 0.25
+	# Never over a HUD card (help, onboarding, story card): stand back to nothing while it would cross one (P4 ui).
+	var over_card := HudLayout.covers_card(_screen_box())
+	_card_k = move_toward(_card_k, 0.0 if over_card else 1.0, dt / 0.2)
+	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0) * _card_k
 	modulate.a = a
 	if _t >= _dur:
 		queue_free()
+
+
+## Screen box of this bark (px): the anchor point projected, the text block above it. Label3D is fixed_size, so
+## its on-screen size is a share of the viewport height.
+func _screen_box() -> Rect2:
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or not is_inside_tree() or cam.is_position_behind(global_position):
+		return Rect2()
+	var vh := vp.get_visible_rect().size.y
+	var k := pixel_size / (2.0 * tan(deg_to_rad(cam.fov) * 0.5)) * vh
+	var line_h := float(font_size) * k * 1.25
+	var lines := maxf(1.0, ceilf(float(text.length()) * float(font_size) * 0.5 / width))
+	var w := minf(width, float(text.length()) * float(font_size) * 0.5) * k
+	var c := cam.unproject_position(global_position)
+	return Rect2(c.x - w * 0.5, c.y - line_h * lines * 0.5, w, line_h * lines)
+
+
+func _covered_by_newer() -> bool:
+	if not visible:
+		return false
+	var mine := _screen_box()
+	if mine.size == Vector2.ZERO:
+		return false
+	var idx := _active.find(self)
+	if idx < 0:
+		return false
+	for i in range(idx + 1, _active.size()):
+		var o: Variant = _active[i]
+		if is_instance_valid(o) and o != self and (o as Label3D).visible and o.has_method(&"_screen_box"):
+			var r: Rect2 = o._screen_box()
+			if r.size != Vector2.ZERO and mine.intersects(r):
+				return true
+	return false

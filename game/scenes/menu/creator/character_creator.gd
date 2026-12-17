@@ -16,6 +16,7 @@ extends Control
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
+const PadNavT := preload("res://ui/kit/pad_nav.gd")
 
 signal back_requested
 signal begin_requested(creator: Dictionary)
@@ -59,6 +60,7 @@ var player_slot := 0
 var window: UiWindowT
 var preview: HeroPreview
 var _left: VBoxContainer
+var _pad_nav: Node = null
 var _body_host: VBoxContainer
 var _status: Label
 var _back_btn: Button
@@ -196,6 +198,7 @@ func _build() -> void:
 	add_child(_voice_player)
 	_refresh_preview(true)
 	_rebuild_page()
+	_attach_pad_nav()
 
 
 func _button(node_name: String, text: String, tip: String, on_press: Callable) -> Button:
@@ -297,9 +300,23 @@ func _sync_chrome() -> void:
 	_status.text = "%s · %s · %d coin" % [String(creator.get("name", "")), String(disc.get("title", "")), int(der.get("coin_cp", 0))]
 
 
+## Lane b-pad: keyboard / gamepad reach. Focus lands on the page's first choice (never the name field); LB / RB
+## (Q / E) step the pages; the menu's back key (B / Esc) steps back as before (MainMenu owns it).
+func _attach_pad_nav() -> void:
+	if _pad_nav != null:
+		return
+	_pad_nav = PadNavT.attach(self, {
+		focus_root = window,
+		preferred = func() -> Control: return PadNavT.first_focusable(_left),
+		on_tab = func(d: int) -> void: set_page(PAGES[clampi(PAGES.find(page) + d, 0, PAGES.size() - 1)]),
+	})
+
+
 func _rebuild_page() -> void:
 	if _left == null:
 		return
+	if _pad_nav != null and _pad_nav.call(&"has_focus_inside"):
+		_pad_nav.call_deferred(&"focus_page")
 	for c in _left.get_children():
 		_left.remove_child(c)
 		c.queue_free()

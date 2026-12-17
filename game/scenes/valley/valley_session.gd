@@ -116,6 +116,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_wire_live_hooks()
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
+	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
 
 
 func _wire_live_hooks() -> void:
@@ -392,6 +393,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("progression", _progress_adapter)
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
+	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 
 
 func _current_chronicle_tick() -> int:
@@ -513,9 +515,15 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	surfaces.market.settlement_id = StringName(valley_map.hub_hamlet().get("key", "hub_meadow"))
 	_wire_live_hooks()
 
+	# b-classes: a New Journey's character creator (SCHEMA.md 5) sets the lead slot's purse; other slots may bring
+	# their own in `creator_slots` {"<slot>": creator}.
+	var creators := _creators_from_opts(opts, join_slots)
 	for slot_v in join_slots:
 		var sl := int(slot_v)
-		join_slot(sl, active_settlement_id, int(opts.get("starting_coin", 120)), adopt_person)
+		var coin := int(opts.get("starting_coin", 120))
+		if creators.has(sl):
+			coin = int(((creators[sl] as Dictionary)["derived"] as Dictionary)["coin_cp"])
+		join_slot(sl, active_settlement_id, coin, adopt_person)
 
 	journey = {}
 	var opening_start := bool(opts.get("opening_start", false))
@@ -540,7 +548,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	elif bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)
 
-	if opening_start or not bg_in.is_empty() or adopt_wizard:
+	if opening_start or not bg_in.is_empty() or adopt_wizard or not creators.is_empty():
 		var lead_slot := int(join_slots[0]) if not join_slots.is_empty() else 0
 		var lead_pid := 0
 		for row_v in chronicle.call(&"players"):
@@ -565,6 +573,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if req_weather != "" and req_weather != "auto":
 		set_weather_mode(req_weather)
 
+	_apply_boot_creators(creators, int(join_slots[0]) if not join_slots.is_empty() else 0)
 	sync_all()
 	return {
 		"ok": true,
@@ -580,6 +589,41 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		"active_settlement_name": settlement_name(active_settlement_id),
 		"journey": journey.duplicate(true),
 	}
+
+
+## b-classes: the finalized creators a boot brings, keyed by player slot: `creator` for the first joined slot,
+## `creator_slots` {"<slot>": creator} for others. Invalid ones are dropped with a warning (the slot starts plain).
+static func _creators_from_opts(opts: Dictionary, join_slots: Array) -> Dictionary:
+	var out := {}
+	var raw := {}
+	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty() and not join_slots.is_empty():
+		raw[int(join_slots[0])] = opts["creator"]
+	if opts.get("creator_slots") is Dictionary:
+		for k: Variant in (opts["creator_slots"] as Dictionary):
+			if String(k).is_valid_int() and (opts["creator_slots"] as Dictionary)[k] is Dictionary:
+				raw[int(String(k))] = (opts["creator_slots"] as Dictionary)[k]
+	for sl: int in raw:
+		var c := CreatorRules.finalize(raw[sl])
+		var errs := CreatorRules.validate(c)
+		if errs.is_empty():
+			out[sl] = c
+		else:
+			push_warning("ValleySession: creator for slot %d is invalid: %s" % [sl, "; ".join(errs)])
+	return out
+
+
+## b-classes: puts each boot creator's effects on its slot (CreatorRules.apply_to_session), lead slot first.
+func _apply_boot_creators(creators: Dictionary, lead_slot: int) -> void:
+	if creators.is_empty():
+		return
+	if creators.has(lead_slot):
+		journey["creator_slot"] = lead_slot
+	var order := creators.keys()
+	order.sort()
+	for sl: int in order:
+		var cres := CreatorRules.apply_to_session(self, sl, creators[sl])
+		if not bool(cres.get("ok", false)):
+			push_warning("ValleySession: creator for slot %d not applied: %s" % [sl, String(cres.get("error", ""))])
 
 
 ## The part of a wizard background the session keeps (and saves): ids, names, the story, kit and skills.
@@ -1375,6 +1419,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	_valley_adapter.begin_staged_load()
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
+	ValleyMountSave.begin_load(self)  # prod-mount
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1752,6 +1797,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		else:
 			restored_weather_state = {}
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
+		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
+		if cerr != "":
+			return {"ok": false, "error": cerr}
 		return {"ok": true, "error": ""}
 
 	func from_dict(slot: int, raw: Variant) -> Dictionary:

@@ -16,6 +16,14 @@ var day_t := 0.22
 var day_rate := 0.0               # day fraction per second (e.g. 1.0 / HamletSchedule.DAY_SECONDS when live)
 var make_way_active := false
 var make_way_ticks := 0
+## talk-face: whoever is steering this resident for now (holder tag -> true; HamletTalk uses "talk:<slot>"). While
+## it is not empty the schedule waits and the holder commands the body (move / look); the resident's own schedule
+## clock lags by the time held (`hold_lag`, in day fractions) and catches up at HOLD_CATCHUP afterwards, so they
+## carry on from where they stood along their own route instead of snapping to where the hour would have them.
+var external_hold: Dictionary = {}
+var hold_lag := 0.0
+const HOLD_CATCHUP := 0.25        # the lag shrinks at a quarter of the day rate (a slightly brisker walk)
+const HOLD_LAG_MAX := 0.5         # never more than half a day behind
 
 var _seat_h := 7.0
 var _seated_now := false
@@ -49,6 +57,8 @@ func configure_resident(p_world: HamletWorld, p_resident: Dictionary, p_plan: Di
 		mi.mesh = hv.build_mesh(Vector2i.ZERO, Vector2i(hs.x, hs.z), S, held_d.offset)
 		for i in mi.mesh.get_surface_count():
 			mi.set_surface_override_material(i, p_glow if mi.mesh.surface_get_name(i) == "glow" else p_mat)
+		# WS9b: a hand-sized prop; its shadow is inside the hand's and was a draw call in every sun split.
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rig.hold(&"weapon_r", mi)
 
 	# Initial placement from schedule sample.
@@ -81,12 +91,21 @@ func set_day_time(t: float) -> void:
 	_seat_h = float(smp.get("seat_h", 7.0))
 	command(&"sit", {pose = &"sit" if _seated_now else &""})
 	command(&"move", {dir = Vector3.ZERO, sprint = false})
+	hold_lag = 0.0
 
 
 func tick(dt: float) -> void:
 	make_way_active = false
 	if day_rate != 0.0:
 		day_t = fposmod(day_t + dt * day_rate, 1.0)
+	if not external_hold.is_empty():
+		hold_lag = minf(HOLD_LAG_MAX, hold_lag + dt * absf(day_rate))
+		super.tick(dt)
+		return
+	var catchup := 0.0
+	if hold_lag > 0.0:
+		catchup = HOLD_CATCHUP
+		hold_lag = maxf(0.0, hold_lag - dt * absf(day_rate) * HOLD_CATCHUP)
 
 	var yielded_dir := _compute_make_way_dir()
 	if yielded_dir != Vector3.ZERO:
@@ -98,7 +117,7 @@ func tick(dt: float) -> void:
 		command(&"move", {dir = yielded_dir, sprint = false})
 		command(&"look", {yaw = atan2(yielded_dir.x, yielded_dir.z), rate = 12.0})
 	elif not schedule_plan.is_empty() and world != null:
-		var smp := HamletSchedule.sample_at(schedule_plan, day_t)
+		var smp := HamletSchedule.sample_at(schedule_plan, fposmod(day_t - hold_lag, 1.0))
 		var want_w := world.world_pos(smp.pos as Vector3)
 		var want_sit := bool(smp.get("sitting", false))
 		var flat := Vector3(want_w.x - global_position.x, 0.0, want_w.z - global_position.z)
@@ -126,7 +145,7 @@ func tick(dt: float) -> void:
 				_seated_now = false
 				command(&"sit", {pose = &""})
 			if dist > 0.14:
-				var spd_frac := clampf(float(schedule_plan.get("walk_speed_mps", 1.44)) / WALK, 0.35, 0.72)
+				var spd_frac := clampf(float(schedule_plan.get("walk_speed_mps", 1.44)) * (1.0 + catchup) / WALK, 0.35, 0.72)
 				command(&"move", {dir = flat.normalized() * spd_frac, sprint = false})
 				command(&"look", {yaw = atan2(flat.x, flat.z), rate = 10.0})
 			else:

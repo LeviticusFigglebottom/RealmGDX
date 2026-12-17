@@ -115,7 +115,7 @@ func _test_ux_camera_and_pause() -> void:
 			100.0 * float(q.get("bystander_occludes", 0.0))])
 	var prompt: Label = sc.hud.get("_prompt")
 	var cross: Control = sc.hud.get("_cross")
-	var help: RichTextLabel = sc.hud.get("_help")
+	var help: Control = sc.hud.get("_help")
 	ok(not prompt.visible and prompt.text == "" and not cross.visible,
 		"U1 world prompt and crosshair are hidden during dialogue",
 		"prompt.vis=%s cross.vis=%s" % [prompt.visible, cross.visible])
@@ -154,7 +154,7 @@ func _test_ux_camera_and_pause() -> void:
 	await process_frame
 
 	var pre_prompt_vis := prompt.visible
-	var pre_prompt_txt := prompt.text
+	var pre_prompt_txt: String = sc.hud.prompt_text()   # P4: one key cap + words per action; all actions
 	var pre_cross_vis := cross.visible
 	var pre_help_vis := help.visible
 	var pre_bark_vis := bark.visible
@@ -187,7 +187,7 @@ func _test_ux_camera_and_pause() -> void:
 	sc.menu.close()
 	await process_frame
 	var r_prompt_vis := prompt.visible
-	var r_prompt_txt := prompt.text
+	var r_prompt_txt: String = sc.hud.prompt_text()
 	var r_cross_vis := cross.visible
 	var r_help_vis := help.visible
 	var r_bark_vis := bark.visible

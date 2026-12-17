@@ -304,9 +304,6 @@ func setup_for_hamlet(
 	var was_muted := AudioServer.is_bus_mute(0)
 	campcraft_sim = CampcraftSimT.new(hamlet_seed * 100003 + 7001)
 	horsemanship_sim = HorsemanshipSimT.new(hamlet_seed * 100003 + 7109)
-	if _sound_bank != null and is_instance_valid(_sound_bank):
-		campcraft_sim.attach_sound_bank(_sound_bank)
-		horsemanship_sim.attach_sound_bank(_sound_bank)
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
 
@@ -314,6 +311,11 @@ func setup_for_hamlet(
 		"display_name": "Wayfarer",
 		"mount_name": "Bramble",
 	})
+	# The sound bank joins after the square's hearth is laid: its setup receipt ("Pitched Stone Ring Hearth
+	# (net warmth ..)") is not a caption for the player (P4 ui).
+	if _sound_bank != null and is_instance_valid(_sound_bank):
+		campcraft_sim.attach_sound_bank(_sound_bank)
+		horsemanship_sim.attach_sound_bank(_sound_bank)
 	if _caption_strip != null and is_instance_valid(_caption_strip):
 		campcraft_sim.attach_caption_strip(local_slot, _caption_strip)
 		horsemanship_sim.attach_caption_strip(local_slot, _caption_strip)
@@ -807,7 +809,7 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 		if build_visuals:
 			var mesh_root := _build_station_visual(rec)
 			# WS9: the ~40 boxes of a station draw as one mesh (was ~150-210 draw calls each, with shadows).
-			PropBakerT.bake_owned(mesh_root, self)
+			PropBakerT.bake_owned(mesh_root, self, true, true)   # WS9b: + per held material
 			add_child(mesh_root)
 			_visual_nodes.append(mesh_root)
 

@@ -58,6 +58,7 @@ $godotSuites = @(
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
+    @{ Name = "test_load_paths"; Script = "res://tests/world/test_load_paths.gd" },
     @{ Name = "test_tavern_interior"; Script = "res://tests/world/test_tavern_interior.gd" },
     @{ Name = "test_landmarks_dry"; Script = "res://tests/world/test_landmarks_dry.gd" },
     # WS4 living clock: the Chronicle follows the sky (session gates, then the real valley scene, ~90 s).
@@ -69,10 +70,17 @@ $godotSuites = @(
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
     @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
     @{ Name = "test_ui_safe_zone"; Script = "res://ui/tests/test_ui_safe_zone.gd" },
+    @{ Name = "test_hud_layout"; Script = "res://ui/tests/test_hud_layout.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
+    # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
+    # P5 character creator's pages.
+    @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
+    @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
+    # Lane b-combat-sys: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers to block/dodge.
+    @{ Name = "test_combat_sys"; Script = "res://combat/systems/tests/test_combat_sys.gd" },
     @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
     # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
@@ -93,6 +101,8 @@ $godotSuites = @(
     # Bow draw pose and NPC / inn-patron kits (WS10).
     @{ Name = "test_bow_draw_pose"; Script = "res://rig/tests/test_bow_draw_pose.gd" },
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
+    # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
+    @{ Name = "test_anim_events"; Script = "res://rig/tests/test_anim_events.gd" },
     @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
@@ -114,11 +124,23 @@ $godotSuites = @(
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
     @{ Name = "test_opening"; Script = "res://people/tests/test_opening.gd" },
+    # b-classes: character creator data and effects (lifepath, discipline, purse, skills, kit, Opening tie,
+    # creator chunk saved byte-exact in TRVL), per player_slot.
+    @{ Name = "test_creator_rules"; Script = "res://people/creator/tests/test_creator_rules.gd" },
+    @{ Name = "test_creator_journey"; Script = "res://people/creator/tests/test_creator_journey.gd" },
     # WS6 magic in the valley (scenes/valley/valley_spell_caster.gd): soak-then-shock, door burn, cast cost, caps;
     # spell fire -> deed with the player as cause; the bucket response vs a control.
     @{ Name = "test_valley_spell_matter"; Script = "res://scenes/valley/tests/test_valley_spell_matter.gd" },
     @{ Name = "test_valley_spell_deed"; Script = "res://scenes/valley/tests/test_valley_spell_deed.gd" },
     @{ Name = "test_valley_fire_crew"; Script = "res://scenes/valley/tests/test_valley_fire_crew.gd" },
+    @{ Name = "test_valley_matter_perf"; Script = "res://scenes/valley/tests/test_valley_matter_perf.gd" },
+    @{ Name = "test_valley_spell_granary"; Script = "res://scenes/valley/tests/test_valley_spell_granary.gd" },
+    @{ Name = "test_valley_site_draw"; Script = "res://scenes/valley/tests/test_valley_site_draw.gd" },
+    @{ Name = "test_valley_spell_hud"; Script = "res://scenes/valley/tests/test_valley_spell_hud.gd" },
+    # ws6b: MatterWatch moves a fire to where it burns now (the bucket crew throws at it).
+    @{ Name = "test_matter_watch_moves"; Script = "res://matter/tests/test_matter_watch_moves.gd" },
+    # ws6b: a cast costs Will with or without a matter site (a bolt in the barrow is not free).
+    @{ Name = "test_valley_spell_barrow"; Script = "res://scenes/valley/tests/test_valley_spell_barrow.gd" },
     # WS7 economy: hub binding, one purse, skills/loot, caravan Parties, Q5 re-hosting, save -> Continue.
     @{ Name = "test_ws7_economy"; Script = "res://scenes/valley/tests/test_ws7_economy.gd" },
     # Props lane: the WS7 mechanics without a prop stand on grounded voxel props (one draw call each), open from
@@ -134,10 +156,19 @@ $godotSuites = @(
     # granary's own lights go out with its mesh (dim when scorched), a control building's unchanged.
     @{ Name = "test_ws5c_one_purse"; Script = "res://scenes/valley/tests/test_ws5c_one_purse.gd" },
     @{ Name = "test_ws5c_granary_lights"; Script = "res://scenes/valley/tests/test_ws5c_granary_lights.gd" },
+    # prod-mount: the horse's ride on made-up ground (gaits, stamina, turn rate vs speed, slopes, water, road, calling,
+    # tick cost); and in the valley: Harrow's Stable, buying with the one purse or earning her, mount/ride/dismount,
+    # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
+    @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
+    @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
+    # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
+    @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
+    @{ Name = "test_first_ten_minutes_stress"; Script = "res://tests/slice_ws2/test_first_ten_minutes_stress.gd" },
+    @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
@@ -146,6 +177,15 @@ $godotSuites = @(
     @{ Name = "test_ws3_dialogue_s09"; Script = "res://tests/slice_ws3/test_ws3_dialogue_s09.gd" },
     @{ Name = "test_ws3_valley_talk_live"; Script = "res://tests/slice_ws3/test_ws3_valley_talk_live.gd" },
     @{ Name = "test_ws3_hamlet_talk_live"; Script = "res://tests/slice_ws3/test_ws3_hamlet_talk_live.gd" },
+    # prod-quest: the orientation questline "The Road In" (docs/slice/prod-quest/README.md): the line's rules, journal,
+    # pins, rewards, flavour, skip, save byte-exact and determinism; then played through from New Journey to the barrow
+    # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
+    @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
+    @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
+    # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
+    # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
+    @{ Name = "test_talk_face_valley"; Script = "res://tests/talk_face/test_talk_face_valley.gd" },
+    @{ Name = "test_talk_face_hamlet"; Script = "res://tests/talk_face/test_talk_face_hamlet.gd" },
     # WS9: the prop baker, and the headless draw-call census (a proxy) of each scene; the hamlet one loads the whole
     # hamlet (a few minutes and ~3.8 GB on a shared Linux box). The windowed perf_budget stays the gate.
     @{ Name = "test_ws9_prop_baker"; Script = "res://tests/ws9/test_ws9_prop_baker.gd" },
@@ -162,7 +202,16 @@ $godotSuites = @(
     # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.
-    @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" }
+    @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" },
+    # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
+    @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
+    # b-review regressions (docs/slice/b-review/README.md).
+    @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
+    @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },
+    @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
+    @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" },
+    @{ Name = "test_review_loot_provenance_text"; Script = "res://crafting/tests/test_review_loot_provenance_text.gd" },
+    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" }
 )
 
 if ($Profile -eq "full") {

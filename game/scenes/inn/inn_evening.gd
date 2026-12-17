@@ -254,6 +254,7 @@ func _ready() -> void:
 	bubble.settle_legacy = control_oldsettle
 	_sync_interior_clock()
 	bubble.people_hold = is_interior()
+	mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
 	_build_audio_bridge()
 	_start_collision()
 	_edge_walls()
@@ -879,6 +880,8 @@ func _build_matter_view() -> void:
 	mview.mat_voxel.set_shader_parameter(&"conditions", 0.0)
 	mview.mat_voxel.set_shader_parameter(&"sky_floor", 0.5)
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
+	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
+	mview.caster_sets = light_caster_sets
 	mview.bind(region)
 	mview.no_rebuild = control_norebuild
 	mview.make_stream(builder.pal)
@@ -1328,9 +1331,10 @@ func _build_local_player() -> void:
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		var speaker_name: String = bubble.store.first_name(sid)
 		var plain_t := BarkLabel.plain(t)
-		hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark")
-		if sound_bank != null:
-			sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE))
+		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
+		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE)
+		if not pill:
+			hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark"))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and is_inn_activity_open():
 			action_close_inn_activity()
@@ -2066,6 +2070,7 @@ func _apply_prefs() -> void:
 func _process(delta: float) -> void:
 	if pc == null:
 		return
+	OrientationInteriorCard.tick(self)  # prod-quest: the orientation's current step on this interior's card
 	var a := pc.actor
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
@@ -2087,16 +2092,7 @@ func _process(delta: float) -> void:
 			_enforce_world_modal_hud_suppression()
 		elif activity_open or tales_open:
 			_enforce_activity_modal_hud_suppression()
-		elif not talking and not pause_open and not a.is_down():
-			var it_act := interaction()
-			var it_kind := String(it_act.get("kind", ""))
-			if it_kind == "inn_activity" or it_kind == "inn_tales_gear":
-				var pr_lbl: Variant = hud.get("_prompt")
-				if pr_lbl is Label:
-					(pr_lbl as Label).text = "E  %s" % String(it_act.get("prompt_label", it_act.get("name", "")))
-					(pr_lbl as Label).visible = true
-					if hud.has_method(&"_sync_prompt_style"):
-						hud.call(&"_sync_prompt_style")
+		# Station prompts ("Read the bounty notices") come from InnHud.update_from in player words (P4 ui).
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
@@ -2537,8 +2533,13 @@ func interaction() -> Dictionary:
 	var a := pc.actor
 	if a.is_down():
 		return {}
-	var eye := pc.cam.global_position
+	# Reach is measured from the hero's head along the lens's look (P4 ui): in third person the lens rides a
+	# boom up to 4 m back, so measured from the lens nothing within arm's reach of the hero was ever in reach.
 	var fwd := -pc.cam.global_basis.z
+	var eye := pc.cam.global_position
+	var head := a.global_position + Vector3(0.0, 1.55, 0.0)
+	if eye.distance_to(head) > 0.6:
+		eye = head
 	var out := {}
 	var best := 0.0
 	for id: int in bubble.npcs:
@@ -2591,6 +2592,7 @@ func interaction() -> Dictionary:
 				station_id = String(st_hit.get("id", "")),
 				name = String(st_hit.get("short_label", "")),
 				prompt_label = String(st_hit.get("prompt_label", "")),
+				verb = String(st_hit.get("verb", st_hit.get("prompt_label", ""))),
 				dist = float(st_hit.get("distance_m", 0.0)),
 			}
 	if out.is_empty() and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
@@ -2601,6 +2603,7 @@ func interaction() -> Dictionary:
 				station_id = String(tg_hit.get("id", "")),
 				name = String(tg_hit.get("short_label", "")),
 				prompt_label = String(tg_hit.get("prompt_label", "")),
+				verb = String(tg_hit.get("verb", tg_hit.get("prompt_label", ""))),
 				dist = float(tg_hit.get("distance_m", 0.0)),
 			}
 	if out.is_empty() and is_interior() and at_interior_exit(a.global_position, fwd):
@@ -2627,6 +2630,31 @@ func _sync_interior_clock() -> void:
 			if delta > 0:
 				bubble.advance_minutes(delta)
 	_interior_start_tick = int(bubble.store.tick)
+
+
+## P1 perf: the Flagon kept warm (RealmLauncher parks it while the player is back in the valley) is walked into
+## again: the new door config (the valley's minute, the place), the inn's clock run on to that minute, and the player
+## on the threshold facing in, as a fresh build would put them.
+func reenter_interior(cfg: Dictionary) -> Dictionary:
+	apply_session_config(cfg)
+	_sync_interior_clock()
+	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
+	var jp := InnJourneyPurse.find(self)
+	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
+		jp.seed_from(cfg["journey_purse"] as Dictionary, item_ledger, bubble.store, jp.person, local_slot)
+	OrientationInteriorCard.reset(self)
+	var a: RigActor = pc.actor if pc != null else null
+	if a != null and is_instance_valid(a):
+		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(SPAWN_V) + Vector3(0, 0.05, 0)
+		a.global_position = at
+		a.velocity = Vector3.ZERO
+		a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
+		a.face_yaw = a.rotation.y
+		pc.cam_yaw = a.rotation.y + PI
+		a.reset_physics_interpolation()
+		if pc.cam != null:
+			pc.cam.make_current()
+	return {"ok": true, "minute": int(interior_entry.get("minute", -1)), "start_tick": _interior_start_tick}
 
 
 ## Game minutes since the player came in (the valley's clock moves on by this much when they walk out).
@@ -2660,7 +2688,8 @@ func action_leave_interior() -> Dictionary:
 		return {"ok": false, "reason": "no_launcher"}
 	if panel != null and panel.visible:
 		panel.close()
-	launcher.call_deferred(&"leave_interior", {"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})
+	launcher.call_deferred(&"leave_interior_veiled" if launcher.has_method(&"leave_interior_veiled") else &"leave_interior",
+		{"slot": local_slot, "interior_elapsed_min": interior_elapsed_minutes()})  # P1 perf: behind the loading card
 	return {"ok": true, "deferred": true, "elapsed_min": interior_elapsed_minutes()}
 
 

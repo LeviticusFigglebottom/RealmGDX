@@ -324,7 +324,8 @@ func stagger(t := 0.85) -> void:
 	_queued = []
 	charging = false
 	heavy = false
-	clip = &"stagger"
+	# A long stagger (a knockdown) plays the fall-and-rise clip when the style has one (combat-anim).
+	clip = &"knockdown" if t >= RigCombatMotion.KNOCKDOWN_T and style.clips.has(&"knockdown") else &"stagger"
 	clip_t = 0.0
 	stagger_len = t
 	_enter(State.STAGGER)
@@ -457,7 +458,7 @@ func tick(dt: float) -> void:
 				_enter(State.IDLE)
 		State.STAGGER:
 			# The stagger clip plays at a rate that fits the stagger's length.
-			clip_t += dt * float(style.clip(&"stagger").get("length", 0.85)) / maxf(stagger_len, 0.05)
+			clip_t += dt * float(style.clip(clip).get("length", 0.85)) / maxf(stagger_len, 0.05)
 			if state_t >= stagger_len:
 				_end_clip()
 				_enter(State.IDLE)

@@ -100,6 +100,17 @@ static func stack_count(led: ItemLedger, slot: int, key: String) -> int:
 	return int((comms[key] as Dictionary).get("count", 0)) if comms.get(key) is Dictionary else 0
 
 
+## Counts a starting-kit entry whether it stayed a ws7b `kit.<id>` commodity stack or was upgraded into a real
+## `ItemModel` (`base_id == "kit.<id>"`) by b-classes (`CreatorRules.grant_kit`).
+static func kit_count(led: ItemLedger, slot: int, gear_name: String) -> int:
+	var kid := JourneyPurse.kit_id(gear_name)
+	var n := stack_count(led, slot, JourneyPurse.kit_stack_key(kid))
+	for it: ItemModel in led.list_items(slot):
+		if it.base_id == kid:
+			n += 1
+	return n
+
+
 func _wait_inn(launcher: RealmLauncher) -> Node:
 	var waited := 0
 	while launcher.active_scene_id != "inn" and waited < 600:
@@ -179,8 +190,7 @@ func _run() -> void:
 	var kit_ok := not gear.is_empty()
 	var kit_txt: Array = []
 	for g: Variant in gear:
-		var key := JourneyPurse.kit_stack_key(JourneyPurse.kit_id(String(g)))
-		var n := stack_count(led, slot, key)
+		var n := kit_count(led, slot, String(g))
 		kit_ok = kit_ok and n >= 1
 		kit_txt.append("%s x%d" % [JourneyPurse.kit_id(String(g)), n])
 	# WS5c: Belorgard's Person wealth mirrors the one purse (copper); the background coin went in once.
@@ -209,8 +219,9 @@ func _run() -> void:
 	s.surfaces.credit_coin(slot, 117 - s.surfaces.coin_of(slot))
 	var r1 := valley_readings(v, slot)
 	_gate("IP02", all_equal(r1, 117, 6), "the valley purse is 117 cp on all six readings", JSON.stringify(r1))
-	var kit_key0 := JourneyPurse.kit_stack_key(JourneyPurse.kit_id(String(gear[0]))) if not gear.is_empty() else ""
-	var kit_n0 := stack_count(led, slot, kit_key0) if kit_key0 != "" else 0
+	var kit_gear0 := String(gear[0]) if not gear.is_empty() else ""
+	var kit_key0 := JourneyPurse.kit_id(kit_gear0) if kit_gear0 != "" else ""
+	var kit_n0 := kit_count(led, slot, kit_gear0) if kit_gear0 != "" else 0
 
 	# ---- the door.
 	if v.atmosphere_rig != null:
@@ -237,10 +248,10 @@ func _run() -> void:
 	var ri := inn_readings(inn, slot)
 	var wealth0 := int((store.get("persons") as Dictionary)[p_id].wealth)
 	_gate("IP03", jp != null and all_equal(ri, 117, 7) and wealth0 == JourneyPurse.cp_to_wealth_fx(117)
-		and kit_key0 != "" and stack_count(inn_led, slot, kit_key0) == kit_n0,
+		and kit_gear0 != "" and kit_count(inn_led, slot, kit_gear0) == kit_n0,
 		"the inn's purse readout on entry is the journey's 117 cp and the satchel is the valley's",
 		"readings %s; Person %.2f crowns; %s x%d" % [JSON.stringify(ri), float(wealth0) / PeopleE.FX_ONE, kit_key0,
-			stack_count(inn_led, slot, kit_key0)])
+			kit_count(inn_led, slot, kit_gear0)])
 
 	# ---- IP04: an ale and a flint kit.
 	var ha: Node = inn.get("hearth_activities")
@@ -322,10 +333,10 @@ func _run() -> void:
 	r5["person"] = int(v2.session.deeds.store.persons[v2.session.deeds.person_of(slot)].wealth) / PeopleE.FX_ONE
 	var ret: Dictionary = FlagonDoor.of(v2).last_purse_return
 	_gate("IP07", all_equal(r5, after_theft, 7) and stack_count(led2, slot, flint_key) == 1
-		and stack_count(led2, slot, kit_key0) == kit_n0 and bool(ret.get("ok", false)),
+		and kit_count(led2, slot, kit_gear0) == kit_n0 and bool(ret.get("ok", false)),
 		"outside, the valley purse is 117 - X - Y + theft on all six readings; the peddler's kit and the background kit are in the ledger",
 		"117 - %d - %d + %d = %d; readings %s; %s x%d; %s x%d" % [x, y, t_cp, after_theft, JSON.stringify(r5), flint_key,
-			stack_count(led2, slot, flint_key), kit_key0, stack_count(led2, slot, kit_key0)])
+			stack_count(led2, slot, flint_key), kit_key0, kit_count(led2, slot, kit_gear0)])
 
 	# ---- IP09: the inn's theft reaches Belorgard's people; the next day a resident has it second-hand.
 	var rec: Array = ((ret.get("deeds", {}) as Dictionary).get("recorded", []) as Array)

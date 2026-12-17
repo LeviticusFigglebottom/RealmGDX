@@ -482,7 +482,36 @@ func _apply_bindings_to_input_map(slot: int, deadzone: float) -> Dictionary:
 			InputMap.action_add_event(aname, gp_ev)
 			events_added += 1
 		registered += 1
+	_mirror_menu_pad_onto_ui(slot)
 	return {"ok": true, "error": "", "registered": registered, "events_added": events_added}
+
+
+## Godot's focus controls (Button, the hub's tabs, the interaction card's choices) answer the built-in ui_* actions,
+## and this engine's defaults give ui_accept no gamepad button. Lane b-pad: the slot's own menu_confirm / menu_back
+## gamepad bindings are mirrored onto ui_accept / ui_cancel (and the d-pad menu moves onto ui_up..ui_right where the
+## engine lacks them), so A presses the focused control and B backs out on every page. Rebinding re-mirrors.
+const UI_PAD_MIRROR := {
+	"menu_confirm": &"ui_accept", "menu_back": &"ui_cancel",
+	"menu_up": &"ui_up", "menu_down": &"ui_down", "menu_left": &"ui_left", "menu_right": &"ui_right",
+}
+var _ui_mirrored: Array = []   # [[ui_action, InputEvent], ...] added by the last mirror
+
+
+func _mirror_menu_pad_onto_ui(slot: int) -> void:
+	for pair: Array in _ui_mirrored:
+		if InputMap.has_action(pair[0]) and InputMap.action_has_event(pair[0], pair[1]):
+			InputMap.action_erase_event(pair[0], pair[1])
+	_ui_mirrored.clear()
+	for aid: String in UI_PAD_MIRROR.keys():
+		var ui_act: StringName = UI_PAD_MIRROR[aid]
+		if not actions_by_id.has(aid) or not InputMap.has_action(ui_act):
+			continue
+		var gp: Variant = get_effective_binding(slot, aid).get("gamepad", null) if slot >= 0 else actions_by_id[aid].get("gamepad", null)
+		var ev := gamepad_token_to_event(gp)
+		if ev == null or InputMap.action_has_event(ui_act, ev):
+			continue
+		InputMap.action_add_event(ui_act, ev)
+		_ui_mirrored.append([ui_act, ev])
 
 
 # ---- Per-slot binding queries & rebinding ----

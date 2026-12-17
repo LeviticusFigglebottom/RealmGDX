@@ -248,7 +248,8 @@ func enter() -> Dictionary:
 		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
 		"journey_purse": JourneyPurse.capture(s as Object, slot),   # inn-purse: the inn uses this purse and ledger
 	}
-	launcher.call_deferred(&"enter_interior", INTERIOR_ID, opts)
+	# P1 perf: behind the launcher's loading card when it has one (never a frozen frame at the door).
+	launcher.call_deferred(&"enter_interior_veiled" if launcher.has_method(&"enter_interior_veiled") else &"enter_interior", INTERIOR_ID, opts)
 	return {"ok": true, "deferred": true, "minute_of_day": int(last_enter["minute_of_day"])}
 
 
@@ -256,13 +257,21 @@ func enter() -> Dictionary:
 
 ## Called once from LivingValley._ready after the world, the player and WS7's restore are in place: the valley's
 ## OPENING, then (for a valley entered back through the door) the clock and the player's place on the forecourt.
-func after_world_ready() -> Dictionary:
-	ValleyOpening.of(host).apply_all()
-	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
-	if cfg.get("journey_purse") is Dictionary:   # what was bought, lifted, fined or earned inside (door or F7 out)
+## What was bought, lifted, fined or earned inside (door or F7 out), and the inn's deeds, into the valley: on a
+## fresh valley (after_world_ready) and on a parked one walked back into (RealmLauncher._start_parked_valley).
+func apply_purse_return(cfg: Dictionary) -> Dictionary:
+	last_purse_return = {}
+	if cfg.get("journey_purse") is Dictionary:
 		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
 		last_purse_return["deeds"] = InnDeedsBridge.apply_to_valley(host.get("session") as Object, int(host.get("local_slot")),
 			(cfg["journey_purse"] as Dictionary).get("deeds", []) as Array)   # ws7b: the inn's deeds reach Belorgard
+	return last_purse_return
+
+
+func after_world_ready() -> Dictionary:
+	ValleyOpening.of(host).apply_all()
+	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
+	apply_purse_return(cfg)
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
@@ -271,6 +280,7 @@ func after_world_ready() -> Dictionary:
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes
 ## spent inside so the sky shows `entry_minute + elapsed`; the player on the forecourt, facing out of the door.
 func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
+	_entering = false   # P1 perf: a parked valley (RealmLauncher.park_valley_at_door) comes back with this same door
 	var s: Object = host.get("session") as Object
 	var res := {"ok": false}
 	if s == null or s.get("chronicle") == null:
@@ -315,6 +325,7 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	res["placed"] = _stand_outside()
 	res["ok"] = true
 	last_arrival = res
+	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 
 

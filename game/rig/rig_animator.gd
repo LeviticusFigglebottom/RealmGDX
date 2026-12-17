@@ -14,6 +14,9 @@ extends RefCounted
 ##      rest), blended in by authored_w.
 ## Set the inputs, then evaluate(dt) -> pose (radians) for VoxelRig.set_pose().
 
+## Beats only the animator sees (the coil reached, full draw, the body landing); RigActor relays them as anim_event.
+signal event(kind: StringName, extra: Dictionary)
+
 const S := 1.0 / 16.0
 const UPPER := [&"torso", &"head", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l",
 	&"shoulder_r", &"shoulder_l"]
@@ -59,6 +62,12 @@ var landing_impact := 0.0     # 0..1 landing impact severity from RigActor
 var weapon_stance := &""      # optional explicit weapon-family stance (WEAPON_STANCES)
 var bow_draw_weight := 0.0    # 0..1 bow draw depth when weapon_stance == &"bow_draw"
 var shield_raised := false    # true when an offhand shield is raised into shield_guard
+# ---- combat-anim inputs (docs/prod/combat-anim) ----
+var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
+var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
+var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)
+var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
+var last_hit_strength := 0.6  # the last hit_react strength
 
 # ---- state ----
 var phase := 0.0
@@ -95,6 +104,20 @@ var _ws_xfrom := {}
 var _stance_arms := {}        # the arm targets of the current weapon stance (what a swing starts from and returns to)
 var _stance_key := ""
 var _stance_solved := {}
+var _hit_v := Vector3.ZERO    # the hit spring's velocity (an underdamped jolt that overshoots and settles)
+var _block_kick := 0.0        # a blow on the guard driving the arms and trunk back (spring)
+var _block_kick_v := 0.0
+var _death_t := 0.0
+var _fell := false
+var _beat_windup_id := -1     # swing_id whose windup_full beat went out
+var _beat_heavy_id := -1
+var _dodge_kind := &"hop"
+var _bow_wind_t := 0.0        # seconds into a bow wind-up (the nock, then the draw)
+var _bow_hold_t := 0.0        # seconds held at full draw (the tremble grows)
+var _bow_rel_t := -1.0        # seconds since the arrow left (-1: none): the release and follow-through
+var _bow_prev_draw := 0.0
+var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind-up)
+var _charge_beat := false
 
 
 func _init(s: RigStyle, f: ActionFSM = null) -> void:
@@ -157,12 +180,51 @@ func get_effective_weapon_stance() -> StringName:
 
 ## Called by the actor on a hit: `from_dir` = direction the blow travels, in the figure's frame.
 func hit_react(from_dir: Vector3, strength: float) -> void:
-	hit += Vector3(from_dir.x, 0.0, from_dir.z).normalized() * clampf(strength, 0.2, 1.5)
+	var d := Vector3(from_dir.x, 0.0, from_dir.z)
+	if d.length() < 0.001:
+		d = Vector3(0, 0, -1)
+	_hit_v += d.normalized() * clampf(strength, 0.2, 1.5) * style.t(&"hit_kick", 10.0)
+	last_hit_strength = strength
+	event.emit(&"flinch", {strength = strength, local_dir = d.normalized()})
+
+
+## A blow taken on the guard: the arms and trunk are driven back and come again (RigActor.receive_hit).
+func block_impact(strength: float) -> void:
+	_block_kick_v += clampf(strength, 0.2, 2.0) * 9.0
+
+
+## The dodge's body starts (RigActor.dodge sets dodge_dir first).
+func begin_dodge(local_dir: Vector3) -> void:
+	dodge_dir = local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
+	_dodge_kind = dodge_kind()
+
+
+## &"roll" (third-person table), &"step" (first-person table) or &"hop" (no table).
+func dodge_kind() -> StringName:
+	if fsm != null and fsm.tuning.has("dodge"):
+		return StringName(String((fsm.tuning["dodge"] as Dictionary).get("kind", "hop")))
+	return &"hop"
+
+
+## The body starts to fall: `local_dir` the way the blow pushed it (figure frame), `weight` the blow's weight.
+func begin_death(local_dir: Vector3, weight: float) -> void:
+	death_weight = weight
+	_death_t = 0.0
+	_fell = false
+	var d := local_dir.normalized() if local_dir.length() > 0.01 else Vector3(0, 0, -1)
+	if weight >= 1.0:
+		topple_dir = d                                     # thrown back along the blow
+		topple_v = style.t(&"death_throw_v", 2.8)
+	else:
+		topple_dir = Vector3(d.x * 0.6, 0.0, 0.8).normalized()   # the knees go, then it pitches forward
+		topple_v = 0.0
 
 
 func reset_death() -> void:
 	topple = 0.0
 	topple_v = 0.0
+	_death_t = 0.0
+	_fell = false
 	_limp.clear()
 
 
@@ -191,11 +253,28 @@ func evaluate(dt: float) -> Dictionary:
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
 		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
 		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
-	# Hit reaction: the chest and head are knocked along the blow, then spring back.
-	hit = hit * exp(-style.t(&"hit_decay", 7.0) * dt)
-	var amp := style.t(&"hit_amp", 24.0)
-	_add(p, &"torso", Vector3(hit.z * amp, 0, -hit.x * amp * 0.6))
-	_add(p, &"head", Vector3(hit.z * amp * 1.3, hit.x * amp * 0.5, -hit.x * amp * 0.4))
+	# Hit reaction: an underdamped spring kicked by the blow (hit_react): the trunk is knocked along it, the head
+	# whips further, the hips are shoved, the knees give under a heavy one and the arms fly out; it overshoots
+	# once and settles.
+	if dt > 0.0:
+		var w0 := style.t(&"hit_freq", 15.0)
+		var zeta := style.t(&"hit_zeta", 0.38)
+		_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * dt
+		hit += _hit_v * dt
+		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
+			hit = Vector3.ZERO
+			_hit_v = Vector3.ZERO
+	var amp := style.t(&"hit_amp", 24.0) * 1.25
+	var hm := hit.length()
+	if hm > 0.0001:
+		_add(p, &"torso", Vector3(hit.z * amp, 0, -hit.x * amp * 0.6))
+		_add(p, &"head", Vector3(hit.z * amp * 1.4, hit.x * amp * 0.5, -hit.x * amp * 0.5))
+		_add(p, &"hips", Vector3(hit.z * amp * 0.2, 0.0, -hit.x * amp * 0.2))
+		_add(p, &"hips_offset", Vector3(hit.x * 1.4, -hm * 0.9, hit.z * 1.4) * S)
+		if not dead:
+			_add(p, &"upper_arm_r", Vector3(-hm * 10.0, 0.0, -hm * 16.0))
+			_add(p, &"upper_arm_l", Vector3(-hm * 10.0, 0.0, hm * 16.0))
+	_guard_body(p, dt)
 	if sit != &"" and action != &"":
 		_act(p)
 	if dead:
@@ -342,8 +421,8 @@ func _base(dt: float) -> Dictionary:
 ## bow's draw, block on top by block_w. Authored in RigStances.
 func _stance_spec(ws: StringName) -> Dictionary:
 	var sp := RigPoseKit.mix(RigStances.stance_spec(ws, &"rest"), RigStances.stance_spec(ws, &"ready"), ready_w)
-	if ws == &"bow_draw" and bow_draw_weight > 0.01:
-		sp = RigPoseKit.mix(sp, RigStances.stance_spec(ws, &"drawn"), smoothstep(0.0, 0.35, clampf(bow_draw_weight, 0.0, 1.0)))
+	if ws == &"bow_draw":
+		sp = _bow_spec(sp)
 	if block_w > 0.0:
 		sp = RigPoseKit.mix(sp, RigStances.stance_spec(ws, &"block"), block_w)
 	return sp
@@ -381,7 +460,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 		if spec.has(side):
 			_stance_arms[side] = spec[side]
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
-	var key := "%s|%s|%s|%s" % [ws, ready_w, block_w, bow_draw_weight if ws == &"bow_draw" else 0.0]
+	if ws == &"bow_draw":
+		_bow_update(dt)
+	var key := "%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else ""]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
@@ -408,7 +489,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# z = how far up the haft the main hand holds it (voxels, from the stance; a swing takes its own grip).
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
 	p[&"gear_ik"] = Vector3(1.0 if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
-		clampf(bow_draw_weight, 0.0, 1.0) if ws == &"bow_draw" else 0.0, slide)
+		_bow_string() if ws == &"bow_draw" else 0.0, slide)
+	if ws == &"bow_draw":
+		_bow_tremble(p)
 	if _ws_xfade > 0.0 and dt > 0.0:
 		_ws_xfade = maxf(0.0, _ws_xfade - dt / 0.14)
 		var xk := _ws_xfade * _ws_xfade
@@ -430,6 +513,11 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
+	var ws := _last_weapon_stance
+	# The bow is never swung: its wind-up is the nock and draw, its active the loose (the stance layer's bow
+	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
+	if ws == &"bow_draw" and fsm != null and fsm.is_attack():
+		name = &""
 	if name != _last_clip:
 		_xfrom = _last.duplicate()
 		_xfade = 1.0 if not _xfrom.is_empty() else 0.0
@@ -437,18 +525,28 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 	if name != &"":
 		var c := style.clip(name)
 		if not c.is_empty():
-			var cp := _sample(c, fsm.clip_t)
-			# A held (charged) swing winds deeper.
-			if fsm.is_attack() and fsm.charge() > 0.0 and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.001:
-				cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()))
-			var fade := float(c.get("fade", 0.0))
-			var w := 1.0
-			if fade > 0.0 and name != &"death":
-				w = clampf(fsm.clip_t / fade, 0.0, 1.0) * clampf((float(c.length) - fsm.clip_t) / fade, 0.0, 1.0)
-			if c.get("mask", &"upper") == &"upper":
-				_overlay(p, cp, w)
+			if name == &"dodge" and _dodge_kind != &"hop":
+				_dodge_layer(p, c)
 			else:
-				_blend_into(p, cp, w, true)
+				var cp := _sample(c, fsm.clip_t)
+				if cp.has(&"free_l"):
+					var keep := 1.0 - clampf((cp[&"free_l"] as Vector3).x, 0.0, 1.0)
+					cp.erase(&"free_l")
+					var g := p.get(&"gear_ik", Vector3.ZERO) as Vector3
+					p[&"gear_ik"] = Vector3(g.x * keep, g.y, g.z)
+				# A held (charged) swing winds deeper.
+				if fsm.is_attack() and fsm.charge() > 0.0 and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.001:
+					cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()))
+				var fade := float(c.get("fade", 0.0))
+				var w := 1.0
+				if fade > 0.0 and name != &"death":
+					w = clampf(fsm.clip_t / fade, 0.0, 1.0) * clampf((float(c.length) - fsm.clip_t) / fade, 0.0, 1.0)
+				if c.get("mask", &"upper") == &"upper":
+					_overlay(p, cp, w)
+				else:
+					_blend_into(p, cp, w, true)
+				if fsm.is_attack():
+					_attack_body(p, c, dt)
 	if _xfade > 0.0:
 		_xfade = maxf(0.0, _xfade - dt / 0.09)
 		var k := _xfade * _xfade
@@ -457,13 +555,69 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _xfrom[b], k)
 
 
-## Samples a clip's keyframes at time ct (smoothstep between keys).
+## The body's share of a swing (RigCombatMotion.attack_body): coil, drive and follow-through on the hips, legs,
+## trunk and head. A staff's cast borrows the body of the swing its gesture is like. Also sends the beats only
+## the clip knows: the coil reached (windup_full) and a held swing turning heavy (heavy_commit).
+func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
+	var dir := fsm.dir
+	var scale := 1.0
+	if _last_weapon_stance == &"staff_channel":
+		dir = RigCombatMotion.GESTURE_DIR.get(spell_gesture, &"thrust")
+		scale = 0.75
+	var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
+	if _last_weapon_stance == &"staff_channel":
+		charge = maxf(charge, cast_charge if fsm.state == ActionFSM.State.WINDUP else 0.0)
+	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
+	var bp := RigCombatMotion.attack_body(c, fsm.clip_t, dir, fsm.heavy or charge > 0.6, charge, t, legs, scale)
+	for b in bp:
+		_add(p, b, (bp[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
+	if dt <= 0.0:
+		return
+	if fsm.state == ActionFSM.State.WINDUP and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.0005 and _beat_windup_id != fsm.swing_id:
+		_beat_windup_id = fsm.swing_id
+		event.emit(&"windup_full", {charging = fsm.charging})
+	if fsm.charging and fsm.hold >= ActionFSM.HOLD_T and _beat_heavy_id != fsm.swing_id:
+		_beat_heavy_id = fsm.swing_id
+		event.emit(&"heavy_commit", {})
+	if _last_weapon_stance == &"staff_channel":
+		if cast_charge >= 0.98 and not _charge_beat:
+			_charge_beat = true
+			event.emit(&"charge_full", {spell = spell_gesture})
+		elif cast_charge < 0.5:
+			_charge_beat = false
+
+
+## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.
+func _dodge_layer(p: Dictionary, c: Dictionary) -> void:
+	var u := clampf(fsm.clip_t / maxf(float(c.get("length", 0.42)), 0.01), 0.0, 1.0)
+	var db := RigCombatMotion.dodge_body(_dodge_kind, dodge_dir, u)
+	var pose: Dictionary = db.get("pose", {})
+	for b in pose:
+		_add(p, b, (pose[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
+	var tuck := float(db.get("arms_tuck", 0.0))
+	if tuck > 0.0:
+		# Arms in, the weapon held close across the chest through the roll.
+		for side: Array in [["_r", -1.0], ["_l", 1.0]]:
+			var k: String = side[0]
+			p[StringName("upper_arm" + k)] = (p.get(StringName("upper_arm" + k), Vector3.ZERO) as Vector3).lerp(Vector3(-55, 0, 12.0 * float(side[1])), tuck)
+			p[StringName("lower_arm" + k)] = (p.get(StringName("lower_arm" + k), Vector3.ZERO) as Vector3).lerp(Vector3(-100, 0, 0), tuck)
+	if db.has("root_rot"):
+		p[&"root_rot"] = db.root_rot
+		p[&"root_pivot"] = db.root_pivot
+
+
+## Samples a clip's keyframes at time ct. A five-key swing is timed by RigCombatMotion.key_at (anticipation,
+## strike, stick, return); anything else eases between keys (smoothstep).
 func _sample(c: Dictionary, ct: float) -> Dictionary:
 	var keys: Array = c.keys
 	if keys.is_empty():
 		return {}
 	if not _stance_arms.is_empty() and keys.size() > 1 and not RigStances.attack_spec(keys[1][1]).is_empty():
-		return _sample_targets(keys, ct)
+		return _sample_targets(keys, ct, c)
+	var seg := RigCombatMotion.key_at(c, ct, fsm != null and fsm.heavy)
+	if not seg.is_empty():
+		var i := int(seg[0])
+		return _lerp_pose(_key_pose(keys[i][1]), _key_pose(keys[i + 1][1]), float(seg[1]))
 	if ct <= float(keys[0][0]):
 		return _key_pose(keys[0][1])
 	for i in range(keys.size() - 1):
@@ -479,9 +633,15 @@ func _sample(c: Dictionary, ct: float) -> Dictionary:
 ## A swing clip sampled on its fist targets (RigStances.ATTACKS) and solved: the fist moves in straight lines
 ## between keys, so a swing authored clear of the body stays clear between keys. The first and last key
 ## ("<family>_ready") are the stance the fighter is actually standing in.
-func _sample_targets(keys: Array, ct: float) -> Dictionary:
+func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	var sp: Dictionary
-	if ct <= float(keys[0][0]):
+	var seg := RigCombatMotion.key_at(c, ct, fsm != null and fsm.heavy) if not c.is_empty() else []
+	var free_l := 0.0
+	if not seg.is_empty():
+		var i := int(seg[0])
+		sp = RigPoseKit.mix(_key_spec(keys[i][1]), _key_spec(keys[i + 1][1]), float(seg[1]))
+		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
+	elif ct <= float(keys[0][0]):
 		sp = _key_spec(keys[0][1])
 	elif ct >= float(keys[-1][0]):
 		sp = _key_spec(keys[-1][1])
@@ -497,7 +657,17 @@ func _sample_targets(keys: Array, ct: float) -> Dictionary:
 	sp = _aim_low(sp)
 	var out := RigPoseKit.pose(sp)
 	out.erase(&"gear_ik")
+	if free_l > 0.001:
+		out[&"free_l"] = Vector3.ONE * free_l          # read and removed by _clip_layer: the off hand lets go
+	elif sp.has("l") and _last_weapon_stance in TWO_HAND_STANCES:
+		for b: StringName in [&"upper_arm_l", &"lower_arm_l", &"hand_l", &"shoulder_l"]:
+			out.erase(b)                               # still on the haft: the gear IK places that hand
 	return out
+
+
+## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
+func _key_free_l(name: StringName) -> float:
+	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
 
 
 ## A one-handed cut follows the eyes down: looking at the feet swings the arc about the shoulder toward
@@ -530,6 +700,10 @@ func _key_spec(name: StringName) -> Dictionary:
 	var own: String = RigStances.STANCE_SWINGS.get(_last_weapon_stance, "")
 	if own != "":
 		var part := String(name).get_slice("_", String(name).get_slice_count("_") - 1)
+		if spell_gesture != &"":
+			var g := RigStances.attack_spec(StringName("%s_%s_%s" % [own, spell_gesture, part]))
+			if not g.is_empty():
+				return g
 		var alt := RigStances.attack_spec(StringName("%s_%s" % [own, part]))
 		if not alt.is_empty():
 			return alt
@@ -551,31 +725,183 @@ static func _lerp_near(from: Vector3, to: Vector3, k: float) -> Vector3:
 	return from.lerp(n, k)
 
 
+# ---------- 3b. the bow: nock, draw, hold, loose, follow-through ----------
+
+const BOW_NOCK_T := 0.22      # seconds: the string hand to the quiver and back to the string
+const BOW_LOOSE_T := 0.7      # seconds the release and its follow-through last
+
+
+## Bow timers and beats (real ticks only): the nock at the start of a wind-up, the hold at full draw, the
+## release the tick the drawn string goes slack while the FSM looses (ACTIVE / RECOVER).
+func _bow_update(dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var winding := fsm != null and fsm.state == ActionFSM.State.WINDUP
+	var loosing := fsm != null and fsm.state in [ActionFSM.State.ACTIVE, ActionFSM.State.RECOVER]
+	if winding:
+		if _bow_wind_t == 0.0 and _bow_rel_t < 0.0 and bow_draw_weight > 0.5:
+			_bow_wind_t = BOW_NOCK_T                       # already drawn (a held draw carried over): no nock
+		_bow_wind_t += dt
+		if _bow_beats & 1 == 0:
+			_bow_beats |= 1
+			event.emit(&"nock", {})
+	else:
+		_bow_wind_t = 0.0
+		_bow_beats = 0
+	if bow_draw_weight >= 0.97 and winding:
+		_bow_hold_t += dt
+		if _bow_beats & 2 == 0:
+			_bow_beats |= 2
+			event.emit(&"draw_full", {})
+	else:
+		_bow_hold_t = 0.0
+	if _bow_prev_draw > 0.2 and bow_draw_weight < 0.05 and loosing:
+		_bow_rel_t = 0.0
+	elif _bow_rel_t >= 0.0:
+		_bow_rel_t += dt
+		if _bow_rel_t > BOW_LOOSE_T or winding:
+			_bow_rel_t = -1.0
+	_bow_prev_draw = bow_draw_weight
+
+
+## 0..1 how much of the nock (string hand at the quiver) is in the pose.
+func _bow_nock_w() -> float:
+	if _bow_wind_t <= 0.0:
+		return 0.0
+	return smoothstep(0.0, 0.08, _bow_wind_t) * (1.0 - smoothstep(0.13, BOW_NOCK_T, _bow_wind_t))
+
+
+## What the string shows: the draw, but only once the arrow is on it.
+func _bow_string() -> float:
+	var on := 1.0 if _bow_wind_t <= 0.0 else smoothstep(0.13, BOW_NOCK_T, _bow_wind_t)
+	return clampf(bow_draw_weight, 0.0, 1.0) * on
+
+
+func _bow_key() -> String:
+	return "%.3f|%.3f|%.3f" % [_bow_string(), _bow_nock_w(), _bow_rel_t]
+
+
+## The bow's stance targets: the body comes side-on and the bow arm up before the string comes back (the draw
+## is in the shoulders); the nock takes the string hand to the quiver; the loose flings it back past the ear
+## while the bow hand punches through and sags, the body held side-on through the follow-through.
+func _bow_spec(sp: Dictionary) -> Dictionary:
+	var d := _bow_string()
+	var rel := 0.0
+	var snap := 0.0
+	if _bow_rel_t >= 0.0:
+		rel = 1.0 - smoothstep(0.22, 0.62, _bow_rel_t)
+		snap = smoothstep(0.0, 0.05, _bow_rel_t) * (1.0 - smoothstep(0.3, 0.6, _bow_rel_t))
+	var drawn_w := maxf(smoothstep(0.0, 0.55, d), rel)
+	if drawn_w > 0.0:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(&"bow_draw", &"drawn"), drawn_w)
+	var nk := _bow_nock_w()
+	if nk > 0.0:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(&"bow_draw", &"nock"), nk)
+	if snap > 0.0:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(&"bow_draw", &"loosed"), snap)
+	return sp
+
+
+## Held at full draw the arms strain: a small tremble that grows the longer the shot is held; the loose kicks
+## the trunk back a touch.
+func _bow_tremble(p: Dictionary) -> void:
+	if _bow_hold_t > 0.0:
+		var a := 0.35 + 0.55 * clampf(_bow_hold_t / 2.5, 0.0, 1.0)
+		var n := Vector3(sin(t * 29.0), sin(t * 21.0 + 0.7), sin(t * 33.0 + 1.9)) * a
+		_add(p, &"torso", Vector3(n.x * 0.6, 0.0, n.z * 0.5))
+		_add(p, &"upper_arm_l", n * 1.4)
+		_add(p, &"upper_arm_r", n * 0.8)
+	if _bow_rel_t >= 0.0:
+		var kick := sin(PI * clampf(_bow_rel_t / 0.24, 0.0, 1.0)) * (1.0 - smoothstep(0.0, 0.24, _bow_rel_t) * 0.3)
+		_add(p, &"torso", Vector3(-5.0 * kick, 0.0, 0.0))
+		_add(p, &"head", Vector3(3.0 * kick, 0.0, 0.0))
+		_add(p, &"hips_offset", Vector3(0.0, 0.0, -0.5 * kick) * S)
+
+
+# ---------- 4b. the guard's body ----------
+
+## A raised guard braces (knees give, weight low, chest over the weapon); a blow on it drives the arms and trunk
+## back on a spring (block_impact) and they come again.
+func _guard_body(p: Dictionary, dt: float) -> void:
+	if dt > 0.0:
+		var w0 := 18.0
+		_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * dt
+		_block_kick += _block_kick_v * dt
+		if absf(_block_kick) < 0.0005 and absf(_block_kick_v) < 0.005:
+			_block_kick = 0.0
+			_block_kick_v = 0.0
+	var bw := block_w * (1.0 - sit_w)
+	var kk := _block_kick
+	if bw < 0.001 and absf(kk) < 0.0005:
+		return
+	var legs := bw * (1.0 - gait_w)
+	_add(p, &"torso", Vector3(5.0 * bw - 14.0 * kk, 0.0, 0.0))
+	_add(p, &"head", Vector3(-4.0 * bw + 8.0 * kk, 0.0, 0.0))
+	_add(p, &"hips_offset", Vector3(0.0, -0.7 * bw - 0.4 * absf(kk), -1.2 * kk) * S)
+	for side: String in ["_l", "_r"]:
+		_add(p, StringName("upper_leg" + side), Vector3(-7.0 * legs, 0, 0))
+		_add(p, StringName("lower_leg" + side), Vector3(14.0 * legs, 0, 0))
+		_add(p, StringName("foot" + side), Vector3(-7.0 * legs, 0, 0))
+		_add(p, StringName("shoulder" + side), Vector3(0.0, 0.0, -0.8 * kk))
+
+
 # ---------- 5. death ----------
 
 func _death(p: Dictionary, dt: float) -> void:
 	# The body topples about the feet like a falling pole: angular accel ~ (g / h) sin(angle).
+	# A light blow (death_weight < 1) first takes the knees: the body sinks onto them and only then pitches
+	# over; a heavy one throws it back off its feet with the arms flung, and it slides a little where it lands.
+	_death_t += dt
+	var heavy := death_weight >= 1.0
 	var h := 0.9
 	var g := 9.8 * style.t(&"death_fall", 1.0)
+	var kneel := 0.0
+	var tdt := dt
+	if not heavy:
+		kneel = RigCombatMotion.smootherstep(_death_t / 0.3)
+		h = lerpf(0.9, 0.55, kneel)
+		if _death_t < 0.32:
+			tdt = 0.0                                 # the knees go first; the fall waits for them
 	if topple < PI * 0.5:
-		topple_v += (g / h) * sin(maxf(topple, 0.08)) * dt
-		topple += topple_v * dt
+		topple_v += (g / h) * sin(maxf(topple, 0.08)) * tdt
+		topple += topple_v * tdt
 		if topple >= PI * 0.5:
 			topple = PI * 0.5
 			topple_v = -topple_v * 0.18      # a small bounce on the ground
 	else:
 		topple_v = 0.0
 	if topple_v < 0.0:
-		topple += topple_v * dt
-		topple_v += (g / h) * dt
+		topple += topple_v * tdt
+		topple_v += (g / h) * tdt
 		if topple >= PI * 0.5:
 			topple = PI * 0.5
 			topple_v = 0.0
+	if topple >= PI * 0.5 - 0.001 and not _fell:
+		_fell = true
+		event.emit(&"body_fall", {weight = death_weight, local_dir = topple_dir})
 	var d := topple_dir.normalized()
+	if kneel > 0.0:
+		# Onto the knees: the hips sink, the thighs come forward and the shins fold under; the trunk slumps.
+		var kp := {hips_offset = Vector3(0, -5.6, 0.6), torso = Vector3(26, 0, 0), head = Vector3(30, 0, 0),
+			upper_leg_r = Vector3(-78, 0, -5), lower_leg_r = Vector3(118, 0, 0), foot_r = Vector3(-38, 0, 0),
+			upper_leg_l = Vector3(-62, 0, 5), lower_leg_l = Vector3(122, 0, 0), foot_l = Vector3(-52, 0, 0),
+			upper_arm_r = Vector3(8, 0, -10), lower_arm_r = Vector3(-14, 0, 0), upper_arm_l = Vector3(8, 0, 10), lower_arm_l = Vector3(-14, 0, 0)}
+		_blend_into(p, kp, kneel, false)
+	elif heavy and topple < PI * 0.5:
+		# Thrown: the arms fly up and out while the body is in the air.
+		var fl := 1.0 - smoothstep(0.0, 0.5, _death_t)
+		_add(p, &"upper_arm_r", Vector3(-70.0 * fl, 0, -40.0 * fl))
+		_add(p, &"upper_arm_l", Vector3(-70.0 * fl, 0, 40.0 * fl))
+		_add(p, &"upper_leg_r", Vector3(-30.0 * fl, 0, 0))
 	# Falling toward -z (backwards) is a negative turn about x; toward +x a negative turn about z.
 	p[&"root_rot"] = Vector3(d.z * topple, 0, -d.x * topple)
 	p[&"root_pivot"] = Vector3(d.x, 0, d.z) * 3.0 * S
 	p[&"hips_offset"] = (p.get(&"hips_offset", Vector3.ZERO) as Vector3) + Vector3(0, -sin(topple) * 1.5 * S, 0)
+	if heavy:
+		# The slide: along the ground (undoing the fall's own turn), easing to a stop.
+		var slide := 0.32 * RigCombatMotion.smootherstep(_death_t / 0.7)
+		var bas := Basis.from_euler(p[&"root_rot"] as Vector3)
+		p[&"hips_offset"] = (p[&"hips_offset"] as Vector3) + bas.inverse() * (Vector3(d.x, 0, d.z) * slide)
 	# Limbs lag the fall on springs, then flop.
 	var lag := style.t(&"limp_lag", 10.0)
 	for b: StringName in LIMP:

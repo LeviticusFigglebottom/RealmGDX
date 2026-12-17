@@ -638,12 +638,14 @@ func _section_3_multislot_layout_and_input() -> void:
 		"Modal mutual exclusion prevents hotkey open_travel clash while paused or in DialoguePanel",
 		"normal=%s paused=%s dlg=%s" % [str(can_open_normal), str(can_open_paused), str(can_open_dlg)])
 
-	# WT33: Grounded 3D Waypost in live Inn has finite pos and 0 physics bodies
+	# WT33 (P1 declutter, owner playtest 12-16): no 3D waypost inside the Sunken Flagon (travel from the inn is by its
+	# door; F7 still opens the routes), and the inn's placement says so.
 	var inn_wp := launcher.get_realm_travel_waypost()
-	var wt33_ok := inn_wp != null and inn_wp.grounded_ok and inn_wp.get_world_position().is_finite() and not _has_physics_bodies(inn_wp)
+	var inn_pl := Waypost3DT.compute_grounded_placement("inn", launcher.active_world)
+	var wt33_ok := inn_wp == null and not bool(inn_pl.get("ok", true)) and String(inn_pl.get("reason", "")) == "travel_by_door"
 	_gate("WT33", wt33_ok,
-		"Grounded RealmTravelWaypost3D mounts with finite world pos and 0 physics collision interference",
-		"pos=%s" % str(inn_wp.get_world_position() if inn_wp != null else Vector3.ZERO))
+		"No RealmTravelWaypost3D inside the inn (travel from it is by its door)",
+		"waypost=%s placement=%s" % [str(inn_wp != null), str(inn_pl.get("reason", ""))])
 
 	launcher.return_to_menu()
 	await _render_frames(5)

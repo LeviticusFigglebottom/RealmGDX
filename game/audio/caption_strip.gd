@@ -16,6 +16,7 @@ extends Control
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const Layout := preload("res://ui/kit/hud_layout.gd")
 
 const DEFAULT_MAX_VISIBLE := 1
 const AUTO_DURATION := -1.0
@@ -183,30 +184,31 @@ func _on_viewport_resized() -> void:
 	_layout()
 
 
-## Widest pill that clears the vitals (left) and the weapon strip (right) of a 16:9 HUD frame.
+## Widest pill: the HUD layout's centre column (HudLayout `subtitle` region), so it never reaches the vitals or
+## the weapon strip.
 func max_pill_width() -> float:
-	var canvas := _viewport_size()
-	var frame_w := minf(canvas.x, canvas.y * 16.0 / 9.0) - 2.0 * Metrics.SAFE
-	return clampf(frame_w - 300.0 - 280.0 - 32.0, 200.0, MAX_WIDTH)
+	return clampf(Layout.centre_width(_viewport_size()), 200.0, MAX_WIDTH)
 
 
 func _layout() -> void:
 	if _panel == null:
 		return
 	# The strip covers the canvas whatever rect its owner gave it, so "bottom centre" always means the screen's.
+	var canvas := _viewport_size()
 	if not (get_parent() is Container):
-		var canvas := _viewport_size()
 		anchor_left = 0.0
 		anchor_top = 0.0
 		anchor_right = 0.0
 		anchor_bottom = 0.0
 		position = Vector2.ZERO
 		size = canvas
-	var bottom := -(Metrics.SAFE + BOTTOM_OFFSET)
+	# The pill's bottom edge is the subtitle region's (HudLayout), above the interact prompt.
+	var bottom := -(canvas.y - Layout.region(Layout.SUBTITLE, canvas).end.y)
 	_panel.offset_left = 0.0
 	_panel.offset_right = 0.0
 	_panel.offset_top = bottom
 	_panel.offset_bottom = bottom
+	Layout.tag(_panel, Layout.SUBTITLE)
 	_fit_line()
 
 
