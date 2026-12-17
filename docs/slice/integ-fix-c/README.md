@@ -162,6 +162,19 @@ Fix in `game/world/grammar/voxel_overworld.gd` (the valley landscape, PC-owned; 
 drops anywhere in the valley; the set goes only from the barrow, 1.4 km off), `FallsRocks` gets 170 m, the range of
 the falls mist beside it. After: **10/10**, `unranged=0`.
 
+**Third round, on integration `0df08346`.** After merging it, P4-06 failed again, 9/10 with `unranged=1`; an
+uncommitted printing copy named it: `ValleySmallDungeon/DungeonBestiary/Occupants_giant_spider` (2 instances). The
+creatures merge (`5c7e1292`) made the barrow spider a `CreatureCrowd` of the animal kit (`game/creatures/`, itself a
+MultiMeshInstance3D), built in `DungeonBestiary._build_visuals` without a range. Fix at that call site (cloud code; the
+PC-owned `creature_crowd.gd` is not touched): the crowd gets the same `draw_range` as the other occupant sets. After:
+**10/10**, `unranged=0`, exit 0. The skeleton and goblin sets are still baked `OccupantBody` MultiMeshes and keep
+their range from round one; `LairMatter` keeps its range too.
+
+For the creatures lane (not acted on): every `CreatureCrowd` is made without a visibility range (valley herds, yard
+animals, mules, rats, bats, beasts). P4-06 does not see them because it builds `ValleyWorld` alone and a crowd is
+hidden until it draws an animal; each crowd keeps a tight `custom_aabb`, so it is culled cheaply anyway. If the
+"every drawn MultiMesh has a range" rule is meant for them too, the place is `CreatureCrowd.make`.
+
 ## Item 3: c-verify F1, `test_combat_sys` "valley telegraphs = combat_enemies.json x 60"
 
 **Already fixed on integration; nothing to do.** On the `187b7e51` merge `--only test_combat_sys` passes 1/1, the check
@@ -197,7 +210,9 @@ the fix. `test_grounded_props` (wreck card at the wreck) passes.
 **Relation to cloud E's fix (`d7f8ebc2`, in integration from `2bfeb8f8`).** E's fix takes a cart or re-hosted prop
 only when it is nearer than the nearest legacy kiosk; it only acts when legacy kiosks are on (the default game has
 them off). The cart fix acts on which carts exist at all, kiosks on or off. They do not conflict and both are kept.
-RESULT_W78
+Rechecked on `0df08346`: E's `try_interact(pos, within_m)` is the only caller of `nearest()`, nothing in E's triage or
+in later integration commits filters camped carts, and `RoadTraffic` still leaves a camped group's `pos` unplaced, so
+the fix is still needed and nothing of it was dropped.
 
 ## Notes for cloud E / PC lead (not acted on here)
 
@@ -217,4 +232,36 @@ record does not say:
 - Commit trailers from this session use the harness attribution (`Claude Opus 5.5`) the session was given; the
   lane rules' `Claude Fable 5.2` line was used on one merge commit (`749bbcfe`).
 
-READY_SECTION
+## Hand-over (fifth session, integration `0df08346`)
+
+Branch `claude/cloud-c-integ-fix`, merged `origin/claude/overhaul-integration` `0df08346` in `d5e60a97` (clean
+merge, no conflicts); P4-06 third round in `5277498c`. Against `0df08346` the branch changes 7 files: the README, two
+tests, and four game scripts (below).
+
+| Fix | Suite | Before | After |
+|---|---|---|---|
+| P6B-08 / P6B-09 (test aimed with a camera the controller never moved; banner tour started mid-fight) | `test_overhaul_p6b_live_combat` (full profile) | 8/10 (P6B-08, P6B-09) | 11/11 with the new live-aim gate P6B-08L, exit 0, on the `0df08346` merge |
+| P4-06 unranged MultiMeshes (barrow occupants and lair matter; valley fires and falls rocks; barrow spider crowd) | `test_overhaul_p4_valley_world` (no CI table; run directly) | 9/10, `unranged=1` on the `0df08346` merge (`Occupants_giant_spider`); earlier rounds `unranged=4` and `unranged=2` | 10/10, `unranged=0`, exit 0 |
+| Camped cart answering interact on the village green | `test_ws7_economy` CARAV (core list) | 56/57 with the `nearest()` filter taken out (`nearest=105`); 56/57 without the `fix_roster` wreck marker (lead, `e570ec09`) | 57/57 on the `0df08346` merge |
+
+P6B-08L is the check that the test fix hides no aiming fault: with the controller placing the camera as in play, the
+arrow (8 m) and bolt (6 m) are stepped onto the wolves' own hit bodies (`off=0.00deg`, no fallback `lodge_at`, no
+FloraCollision on the lens or muzzle line).
+
+**Shared / PC-owned files edited** (all function-scoped):
+- `game/world/grammar/voxel_overworld.gd` (valley landscape, PC-owned): `_build_fires` (range `FIRES_RANGE_M` 400 m,
+  new const) and `_build_falls_rocks` (170 m).
+- `game/world/dungeons/dungeon_bestiary.gd` (WS8 cloud code): `_build_visuals` only.
+- `game/scenes/valley/valley_caravan_parties.gd`: `nearest()` only. `game/scenes/valley/valley_grounded_props.gd`:
+  `fix_roster()` one line (`wreck: true`).
+- Tests: `game/scenes/valley/tests/test_overhaul_p6b_live_combat.gd`, `game/scenes/valley/tests/test_ws7_economy.gd`.
+- Not edited: `living_valley.gd`, `game/creatures/`, `game/actors/`, `game/combat/`, the HUD.
+
+**Frames owed:** none to the owner from this lane; the changes are a visibility range on sets that stay drawn within
+the valley (fires 400 m from the basin's centre, falls rocks 170 m) and within the barrow, a test-only aim change and
+an interact filter. A PC look at the falls from beyond 170 m (rocks should fade with the mist) would confirm round two.
+
+**Shipped caches:** `shipped_cache_check.sh` not run: nothing here changes what the field, crafts or dungeon generate
+(visibility ranges are node properties set after generation; no cached data or CONTENT_VERSION input changed).
+
+GATES_SECTION
