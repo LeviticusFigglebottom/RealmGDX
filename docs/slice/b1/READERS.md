@@ -247,3 +247,28 @@ Belorgard's design on purpose and are not listed. Fixed in this lane: items 1 to
 
 No small safe fix was left over: every "should change" above is a decision of another lane (combat, AI traffic,
 atlas, weather, economy and travel), so none was made here.
+
+## 7. Gates run (headless, Linux, seed 1, on the last commit of this lane)
+
+`test_region_readers` 35/35; `test_region_pages` PASS (33 ok, as on the base); `test_region_plan` 69/69;
+`test_region_valley_build` PASS; `test_region_sweep` PASS; `test_draw_call_count` 29/29; `test_valley_mounts` 97/97;
+`test_valley_grounding` 7/7; `mounts/tests/test_horse_ride` 39/39; `test_grounded_props` 54/54; `test_valley_life`
+17/17; `test_ai_round_three` 9/9; `lint_player_singleton` 0 hits; `input_lint --strict-raw` clean.
+`tools/perf/load_digest_probe.gd` with the region off and `REALM_NO_FIELD_CACHE=1`: all 11 lines, `tree` and `ALL`
+included, identical to the base's after every item. Not run here: `test_region_safety` and `test_region_callers`
+(another lane is fixing them; `test_region_callers` still names the plan's old road id `vale_highroad`, which this
+lane's test avoids by finding a highroad by kind).
+
+## 8. Shared files edited
+
+| File | Function | Lines |
+|---|---|---|
+| `game/scenes/valley/living_valley.gd` | `_resolve_valley_surface` | the volume read replaced by `ValleyGround.surface_at` |
+| `game/scenes/valley/living_valley.gd` | `apply_live_weather_to_scene`, `_process` | the hearth's point (one line each) |
+| `game/scenes/valley/living_valley.gd` | `_run_test_sweep` | two waypoints |
+| `game/scenes/valley/living_valley.gd` | `_sync_district_banner` | passes `_last_district_name` to `get_district_at` |
+| `game/scenes/valley/valley_world.gd` | `get_district_at` (and one member, `_region_names`, above it) | the country's names |
+
+Not shared, edited: `valley_ground.gd` (`surface_at`, `MAT_SURFACE`, `on_ground`), `wildlife_herds.gd`. New:
+`region_names.gd`, `data/world/region_names.json`, `test_region_readers.gd`. Not touched: `voxel_overworld.gd`,
+`region_pager.gd`, `region_design.gd`, `gdx/`, the arrival and safety code, the HUD.
