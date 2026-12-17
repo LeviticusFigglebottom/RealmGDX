@@ -408,8 +408,9 @@ func _arms() -> void:
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
+				# two turns of cloth just over the elbow; above them the sleeve keeps its own slope from the shoulder
 				for i in 2:
-					o.loft(lo if i == 0 else up, sleeve, 0, 2, [[elbow - 0.35 + i * 0.5, x - side * 0.1, az, 0.96 * r, 0.96 * r], [elbow + 0.2 + i * 0.5, x - side * 0.15, az, 1.0 * r, 1.0 * r]], {shade = -0.3 + i * 0.35})
+					o.loft(lo if i == 0 else up, sleeve, 0, 2, [[elbow - 0.35 + i * 0.36, x - side * 0.15, az, 0.9 * r, 0.9 * r], [elbow + 0.02 + i * 0.2, x - side * 0.18, az, 0.92 * r, 0.92 * r]], {shade = -0.3 + i * 0.35})
 			if int(s.tattoo) > 0:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
 		elif s.garb == "robe" or s.wide_sleeve:
@@ -457,7 +458,7 @@ func _hands() -> void:
 		o.box(grip, glove, v.call(0.0, -0.78, 0.0), Vector3(0.6, 0.32, 0.8) * r, 0.3, {k = 0.2})
 		for i in 4:
 			var z := -0.78 + i * 0.52
-			var sh := 0.25 if i % 2 == 0 else -0.15
+			var sh := 0.08 if i % 2 == 0 else -0.04
 			var pts: Array = []
 			for p: Vector3 in [v.call(0.6, -1.65, z), v.call(0.2, -2.3, z), v.call(-0.45, -2.15, z), v.call(-0.62, -1.45, z)]:
 				pts.append([p.x, p.y, p.z, 0.3 * r])
@@ -467,7 +468,7 @@ func _hands() -> void:
 			if i < 3:
 				# the crease to the next finger, and no hole where two fingertips meet the palm
 				o.box(grip, glove, v.call(-0.5, -1.5, z + 0.26), Vector3(0.14, 0.4, 0.2) * r, 0.0, {shade = 0.5, rot = Vector3(0, 0.001, 0)})
-				o.box(grip, -1, v.call(0.0, -2.0, z + 0.26), Vector3(1.4, 0.75, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.9, rot = Vector3(0, 0.001, 0)})
+				o.box(grip, -1, v.call(0.0, -2.0, z + 0.26), Vector3(1.4, 0.75, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.5, rot = Vector3(0, 0.001, 0)})
 		var t0: Vector3 = v.call(0.15, -0.8, 0.9)
 		var t1: Vector3 = v.call(-0.4, -0.85, 1.15)
 		var t2: Vector3 = v.call(-0.75, -1.35, 0.85)
@@ -483,9 +484,9 @@ func _hands() -> void:
 			var pts: Array = []
 			for p: Vector3 in [v.call(0.12, -1.65, z), v.call(0.0, -1.65 - 0.7 * ln, z * 0.96), v.call(-0.3, -1.65 - 1.35 * ln, z * 0.9)]:
 				pts.append([p.x, p.y, p.z, 0.27 * r])
-			o.tube(open, glove, pts, {shade = 0.2 if i % 2 == 0 else -0.15})
+			o.tube(open, glove, pts, {shade = 0.06 if i % 2 == 0 else -0.04})
 			if i < 3:
-				o.box(open, -1, v.call(0.0, -2.4, z + 0.25), Vector3(1.4, 0.8, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.9, rot = Vector3(0, 0.001, 0)})
+				o.box(open, -1, v.call(0.0, -2.4, z + 0.25), Vector3(1.4, 0.8, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.5, rot = Vector3(0, 0.001, 0)})
 		var a0: Vector3 = v.call(-0.05, -0.8, 0.8)
 		var a1: Vector3 = v.call(-0.25, -1.25, 1.2)
 		var a2: Vector3 = v.call(-0.4, -1.85, 1.2)
@@ -735,6 +736,7 @@ func _greaves() -> void:
 		var lo := StringName("lower_leg" + ("_r" if side < 0 else "_l"))
 		var x := (s.joints[lo] as Vector3).x
 		o.loft(lo, m(&"iron"), 0, 9, [[2.1, x, 0.05, 1.1 * r, 1.2 * r], [knee - 1.0, x, -0.12, 1.42 * r, 1.62 * r], [knee - 0.2, x, -0.04, 1.38 * r, 1.54 * r]], {shade = 0.0})
+		o.loft(lo, m(&"iron"), 0, 9, [[2.05, x, 0.05, 1.2 * r, 1.32 * r], [2.4, x, 0.05, 1.2 * r, 1.32 * r]], {shade = -0.8})      # its edge over the foot
 
 
 ## Full harness, plate by plate.
@@ -753,6 +755,8 @@ func _plate() -> void:
 		var g := 0.18 + i * 0.16
 		o.loft(HIPS, iron, 0, 9, [[y - 0.75, 0, 0, (3.65 + g) * kw, 2.5 + g], [y + 0.35, 0, 0, (3.5 + g) * kw, 2.35 + g]], {shade = 0.15})
 		o.loft(HIPS, iron, 0, 9, [[y - 0.8, 0, 0, (3.7 + g) * kw, 2.56 + g], [y - 0.5, 0, 0, (3.7 + g) * kw, 2.56 + g]], rim)
+	# mail under the lames, so nothing shows between the thighs
+	o.loft(HIPS, m(&"mail"), 0, 3, [[ty - 1.45, 0, 0, 1.7 * kw, 1.9], [ty - 0.3, 0, 0, 2.0 * kw, 2.2]], {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	# gorget
 	o.loft(TORSO, iron, 0, 8, [[tt - 1.0, 0, -0.15, 2.9, 2.35], [tt - 0.2, 0, -0.25, 2.2, 2.0], [tt + 0.7, 0, -0.3, 1.95, 1.85]], {shade = 0.2})
 	o.loft(TORSO, iron, 0, 2, [[tt + 0.45, 0, -0.3, 2.05, 1.95], [tt + 0.75, 0, -0.3, 2.05, 1.95]], rim)
@@ -764,7 +768,9 @@ func _plate() -> void:
 		var x := (s.joints[up] as Vector3).x
 		o.loft(up, iron, 0, 9, [[knee + 0.3, x, 0.05, 1.5 * r, 1.65 * r], [ty - 0.4, x, 0.0, 1.8 * r, 2.05 * r]], {shade = 0.1})
 		o.box(up, iron, Vector3(x * 1.02, ty - 1.3, 2.1 * r), Vector3(1.05, 0.95, 0.22), 0.15, {shade = -0.15})          # the tasset
-		o.loft(lo, iron, 0, 9, [[knee - 0.8, x, 0.1, 1.3 * r, 1.45 * r], [knee + 0.1, x, 0.25, 1.45 * r, 1.75 * r], [knee + 0.95, x, 0.1, 1.3 * r, 1.5 * r]], {shade = -0.35})                        # the poleyn
+		o.loft(lo, iron, 0, 9, [[knee - 0.8, x, 0.1, 1.3 * r, 1.45 * r], [knee + 0.1, x, 0.3, 1.62 * r, 2.0 * r], [knee + 0.95, x, 0.1, 1.3 * r, 1.5 * r]], {shade = -0.5})                        # the poleyn, proud of the leg
+		for e: float in [knee - 0.95, knee + 0.8]:
+			o.loft(lo, iron, 0, 9, [[e, x, 0.1, 1.5 * r, 1.72 * r], [e + 0.28, x, 0.1, 1.5 * r, 1.72 * r]], rim)
 		o.ell(lo, iron, Vector3(x + side * 1.2 * r, knee + 0.1, 0.3), Vector3(0.4, 0.85, 0.95), {shade = 0.0})
 		for i in 3:
 			o.box(ft, iron, Vector3(x + side * 0.12, 1.45 - i * 0.28, 0.5 + i * 0.75), Vector3(1.12 * r, 0.3, 0.5), 0.15, {rot = Vector3(0.45, 0, 0), shade = -0.3 if i % 2 == 0 else 0.2})

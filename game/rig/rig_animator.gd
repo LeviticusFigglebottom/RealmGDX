@@ -446,6 +446,11 @@ func _base(dt: float) -> Dictionary:
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
+		if sit != &"" and leg_k != 1.0:
+			# The hips stay where the bench is; on longer legs it is the feet that stand further out (real_hips scales both).
+			sp = sp.duplicate()
+			var seat_at: Vector3 = sp.get(&"hips_offset", Vector3.ZERO)
+			sp[&"hips_offset"] = Vector3(seat_at.x, seat_at.y, seat_at.z / leg_k)
 		if ride_w > 0.001 or ride:
 			sp = _lerp_pose(sp, _ride_pose(dt), ride_w if not ride else maxf(ride_w, sit_w))
 		_blend_into(p, sp, sit_w, false)

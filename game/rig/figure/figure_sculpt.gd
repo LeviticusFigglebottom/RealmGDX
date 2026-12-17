@@ -63,6 +63,7 @@ func plan(rd: Dictionary, even := false) -> bool:
 	gear.carried()
 	head.build()
 	gear.headwear()
+	head.whiskers()
 	gear.extras()
 	head.features()
 	gear.face_items()

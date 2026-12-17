@@ -93,7 +93,7 @@ func headwear() -> void:
 				for sd: int in [-1, 1]:
 					o.tube(HEAD, g, [[sd * 2.5, h + 1.7, 0.9, 0.22], [sd * 1.4, h + 0.75, 1.9, 0.22], [0, h + 0.45, 2.3, 0.22]], {shade = 0.2})
 		"circlet":
-			_ring(g, 5.35, 5.85, 2.95, {mode = FigureOps.SHELL, thick = 0.42, shade = -0.3})
+			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.3, shade = -0.3})      # over the hair, whatever hair it is
 			o.ell(HEAD, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), v(0, 5.75, 3.0), Vector3(0.35, 0.42, 0.3))
 			if s.crown:
 				for i in 8:
@@ -170,27 +170,24 @@ func _kettle(g: int) -> void:
 	_rivets(6.15, 3.05, 12)
 
 
+## A bascinet with its flat visor down. Nothing of the head is drawn inside it (FigureSpec masks the face).
 func _bascinet() -> void:
 	var iron := m(&"iron")
-	_coif()
-	_dome(iron, 2.0, 9.3, 3.1)
-	_ring(iron, 1.3, 2.4, 3.1)
-	_ring(m(&"mail"), -0.6, 1.5, 2.7, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
-	o.box(HEAD, iron, v(0, 7.6, -0.4), Vector3(0.2, 2.2, 3.6), 0.0, {mode = FigureOps.SHELL, thick = 0.22, shade = -0.7})
-	# steel over the brow, so nothing of the face shows between skull and visor
-	o.box(HEAD, iron, v(0, 4.7, 2.0), Vector3(6, 0.9, 3.5), 0.0, {mode = FigureOps.SHELL, thick = 0.3})
-	# the visor: a muzzle drawn forward to a point, its sight and breaths
-	o.loft(HEAD, iron, 1, 2, [[0.4, 0, h + 3.5, 3.1, 2.65], [2.4, 0, h + 3.4, 2.6, 2.3], [3.9, 0, h + 2.95, 1.1, 1.2], [4.5, 0, h + 2.8, 0.35, 0.4]], {k = 0.3, shade = -0.1})
-	o.box(HEAD, -1, v(0, 3.9, 3.3), Vector3(0.13, 2.4, 2.0), 0.0, {mode = FigureOps.PAINT, shade = -0.8})
 	var dk := m(&"dark")
+	# the mail that hangs from its rim
+	o.loft(HEAD, m(&"mail"), 0, 2, [[h - 1.3, 0, -0.3, 2.85, 2.6], [h + 0.2, 0, -0.35, 2.6, 2.6], [h + 1.6, 0, -0.35, 2.8, 2.9]], {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+	# the skull, one run of plates from the jaw to its point
+	o.loft(HEAD, iron, 0, 8, [[h + 1.1, 0, -0.35, 3.1, 3.3], [h + 5.0, 0, -0.37, 3.1, 3.3], [h + 7.0, 0, -0.5, 2.45, 2.6], [h + 8.6, 0, -0.65, 1.2, 1.3], [h + 9.3, 0, -0.7, 0.3, 0.3]])
+	# the visor: two flat cheeks that meet in a keel, flush with the skull at the hinges
+	o.loft(HEAD, iron, 0, 9, [[h + 0.9, 0, 0.5, 2.5, 2.35], [h + 2.6, 0, 0.5, 3.1, 3.25], [h + 4.3, 0, 0.4, 3.16, 3.1], [h + 5.4, 0, 0.2, 3.12, 2.85]], {shade = -0.25})
+	o.box(HEAD, -1, v(0, 3.2, 0.1), Vector3(9, 2.4, 0.13), 0.0, {mode = FigureOps.PAINT, shade = 1.0})      # the line where the visor shuts
+	o.box(HEAD, -1, v(0, 5.4, 2.0), Vector3(9, 0.13, 2.1), 0.0, {mode = FigureOps.PAINT, shade = 1.0})
 	for sd: int in [-1, 1]:
-		o.box(HEAD, dk, v(sd * 1.25, 4.35, 2.6), Vector3(0.85, 0.16, 1.2), 0.0, {mode = FigureOps.PAINT})
-		o.box(HEAD, iron, v(sd * 1.25, 4.72, 2.75), Vector3(1.05, 0.17, 0.5), 0.0, {shade = -0.7})
+		o.box(HEAD, dk, v(sd * 1.3, 4.2, 3.2), Vector3(1.1, 0.14, 1.6), 0.0, {mode = FigureOps.PAINT})           # the sight
+		o.box(HEAD, -1, v(sd * 1.3, 4.5, 3.2), Vector3(1.25, 0.15, 1.6), 0.0, {mode = FigureOps.PAINT, shade = -0.7})
 		for i in 3:
-			for k in 2:
-				o.ell(HEAD, dk, v(sd * (0.65 + i * 0.45), 2.75 - k * 0.5, 3.1 - i * 0.35), Vector3(0.15, 0.15, 0.7), {mode = FigureOps.PAINT})
-		o.ell(HEAD, m(&"latten"), v(sd * 3.05, 4.5, -0.1), Vector3(0.35, 0.6, 0.6))
-	o.loft(HEAD, m(&"latten"), 0, 2, [[h + 5.15, 0, -0.35, 3.05, 3.25], [h + 5.45, 0, -0.35, 3.05, 3.25]], {mode = FigureOps.SHELL, thick = 0.26})
+			o.box(HEAD, dk, v(sd * (0.875 + i * 0.5), 2.5, 3.2), Vector3(0.13, 0.4, 1.8), 0.0, {mode = FigureOps.PAINT})      # the breaths
+		o.ell(HEAD, iron, v(sd * 3.1, 4.5, 0.1), Vector3(0.22, 0.4, 0.4), {shade = -0.6})
 
 
 func _hood(g: int, pointed: bool) -> void:
