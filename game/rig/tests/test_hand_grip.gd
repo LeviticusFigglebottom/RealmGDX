@@ -49,6 +49,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _run() -> void:
+	FigureModel.enabled = true                  # headless runs switch them off; the player sees the sculpted hands
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			_only = a.substr(5)
@@ -295,14 +296,15 @@ func _eyes(stage: Node3D) -> void:
 		actor.fsm.family = fam
 		actor.anim.family = fam
 		actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-		var vm := ViewModel.new(actor, desc, null, null)
+		var vm := ViewModel.new(actor, actor.rig.desc, null, null)
 		stage.add_child(vm)
 		vm.attach_to_camera(cam, true)
 		var item := WeaponKit.make_archetype(arch)
 		vm.set_weapon(item, item.get_meta(&"family", &"blade"))
 		if e[1] != "":
 			vm.set_shield(WeaponKit.make_shield(e[1]))
-		await process_frame
+		var there: bool = await _hands_in(vm)
+		_check(there, "eyes %s: the sculpted hands are in" % arch)
 		var name: String = "eyes " + arch + (" + " + String(e[1]) if e[1] != "" else "")
 		for pose: String in ["carry", "idle", "walk", "guard"]:
 			actor.anim.ready = pose != "carry"
@@ -337,7 +339,7 @@ func _eyes(stage: Node3D) -> void:
 				arm.visible = true
 				var fore := arm.get_node("Fore") as Node3D
 				var was := fore.transform
-				fore.transform = Transform3D((arm.get_node("Hand") as Node3D).transform.basis * Basis(Vector3.RIGHT, deg_to_rad(100.0)), was.origin)
+				fore.transform = Transform3D(((arm.get_node("Hand") as Node3D).transform.basis if arm.has_node("Hand") else Basis.IDENTITY) * Basis(Vector3.RIGHT, deg_to_rad(100.0)), was.origin)
 				_fault("a first-person forearm 100 degrees off its hand", func() -> void:
 					var m := {}
 					_eye_note(actor, vm, m)
@@ -347,6 +349,16 @@ func _eyes(stage: Node3D) -> void:
 		await process_frame
 	cam.queue_free()
 	actor.queue_free()
+
+
+## The sculpted hands are made on another thread; what is judged must be what the player sees.
+func _hands_in(vm: ViewModel) -> bool:
+	for i in 600:
+		if vm.arm_r.has_node("Hand") and vm.arm_l.has_node("Hand"):
+			return true
+		await process_frame
+		OS.delay_msec(10)
+	return false
 
 
 func _eye_tick(actor: RigActor, vm: ViewModel, n: int, m: Dictionary) -> void:

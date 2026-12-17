@@ -497,8 +497,9 @@ func _cuff(coarse: bool) -> void:
 		_sleeve([[0.090, 0.0545, 0.0565, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, coarse)
 		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.005, 0.0290, 0.0320, 0.0], [0.006, 0.0215, 0.0245, 0.0]], 8, 1.2, coarse)
 		return
-	_sleeve([[0.050, 0.0160, 0.0170, 0.0], [0.053, 0.0385, 0.0400, 0.0], [0.046, 0.0385, 0.0400, 0.0]], 8, 2.0, coarse)
-	_sleeve([[0.046, 0.0378, 0.0392, 0.0], [0.006, 0.0288, 0.0318, 0.0], [0.007, 0.0215, 0.0245, 0.0]], 8, 0.7, coarse)
+	# long enough to lie over the end of any sleeve: the bodies' sleeves stop up to 9 cm short of the wrist
+	_sleeve([[0.124, 0.0355, 0.0370, 0.0], [0.126, 0.0420, 0.0435, 0.0], [0.114, 0.0420, 0.0435, 0.0]], 8, 2.0, coarse)
+	_sleeve([[0.114, 0.0408, 0.0422, 0.0], [0.045, 0.0345, 0.0365, 0.0], [0.006, 0.0288, 0.0318, 0.0], [0.007, 0.0215, 0.0245, 0.0]], 8, 0.7, coarse)
 
 
 ## First person: the whole arm behind the hand, from the wrist to out of the view, in long clean planes of one tone each.

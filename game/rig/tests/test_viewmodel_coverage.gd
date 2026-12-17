@@ -36,6 +36,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _run() -> void:
+	FigureModel.enabled = true                  # headless runs switch them off; the player sees the sculpted hands
 	var out := ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
@@ -44,19 +45,25 @@ func _run() -> void:
 	cam.fov = 62.0
 	root.add_child(cam)
 	cam.make_current()
+	# his own description, as the game hands it over: without the body's measures the view keeps its coarse arms
+	var mat := StandardMaterial3D.new()
+	var actor: RigActor = RigWorld.spawn_actor(root, Vector3(0, 0, 40), 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	var desc: Dictionary = actor.rig.desc
 	var rows: Array = []
 	for arch: String in WeaponMeshFactory.list_archetypes():
 		var probe := WeaponMeshFactory.build_weapon(arch)
 		var one_handed := ViewModel.kit_for(probe, &"blade", true) == &"shield"
 		probe.free()
 		for board: String in (["", "heater_shield", "kite_shield", "buckler"] if one_handed else [""]):
-			var vm := ViewModel.new(null, GearLayers.hero_desc(&"soldier"), null, null)
+			var vm := ViewModel.new(null, desc, null, null)
 			root.add_child(vm)
 			vm.attach_to_camera(cam, true)
 			var w := WeaponMeshFactory.build_weapon(arch)
 			vm.set_weapon(w, w.get_meta(&"family", &"blade"))
 			if board != "":
 				vm.set_shield(WeaponMeshFactory.build_shield(board))
+			var there: bool = await _hands_in(vm)
+			_check(there, "%s: the sculpted hands are in" % arch)
 			for state: StringName in [&"ready", &"relaxed", &"block"]:
 				if state == &"block" and vm.fp_kit == &"bow":
 					if w.has_method(&"set_draw_amount"):
@@ -75,6 +82,7 @@ func _run() -> void:
 		var f := FileAccess.open(out, FileAccess.WRITE)
 		f.store_string(JSON.stringify({"limit_pct": REST * 100.0, "limit_shield_pct": REST_SHIELD * 100.0, "worst_pct": snappedf(_worst * 100.0, 0.1), "rows": rows}, "\t"))
 		f.close()
+	actor.queue_free()
 	cam.queue_free()
 	print("VIEWMODEL COVERAGE (G-9): %d checks, %d failed, worst %.1f%%" % [_n, _fail, _worst * 100.0])
 	quit(_fail)
@@ -140,3 +148,13 @@ func _faults(vm: ViewModel) -> int:
 	_judge(vm, "planted", &"ready", false)
 	_planting = false
 	return _seen
+
+
+## The sculpted hands are made on another thread; what is judged must be what the player sees.
+func _hands_in(vm: ViewModel) -> bool:
+	for i in 600:
+		if vm.arm_r.has_node("Hand") and vm.arm_l.has_node("Hand"):
+			return true
+		await process_frame
+		OS.delay_msec(10)
+	return false

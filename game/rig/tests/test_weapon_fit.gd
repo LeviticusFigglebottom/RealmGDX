@@ -70,6 +70,7 @@ static func _deg(a: Vector3, b: Vector3) -> float:
 
 
 func _run() -> void:
+	FigureModel.enabled = true                  # headless runs switch them off; the player sees the sculpted hands
 	var view := ""
 	var out := ""
 	for a: String in OS.get_cmdline_user_args():
@@ -385,7 +386,7 @@ func _first_person(stage: Node3D) -> void:
 		var shield: String = e[1]
 		var name := shield if shield != "" else arch
 		_arm(actor, arch, shield)
-		var vm := ViewModel.new(actor, desc, null, null)
+		var vm := ViewModel.new(actor, actor.rig.desc, null, null)
 		stage.add_child(vm)
 		vm.attach_to_camera(cam, true)
 		var item := WeaponKit.make_archetype(arch)

@@ -34,7 +34,7 @@ const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const DRAW_ARM := Vector3(0.42, -0.35, 1.0)        # the string hand's forearm runs back beside the arrow, so only its fingers are in view
 ## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
-const WRIST_MAX := 1.31             # radians (75 degrees): how far the sleeve leaves the hand's line
+const WRIST_MAX := 1.30             # radians (75 degrees): how far the sleeve leaves the hand's line
 const FP_KITS: Array[StringName] = [&"one_hand", &"shield", &"two_hand", &"polearm", &"bow", &"staff", &"dagger"]
 
 const SWAY_MAX_POS := Vector3(0.055, 0.045, 0.03)

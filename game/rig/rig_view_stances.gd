@@ -75,8 +75,8 @@ const HOLD_AS := {&"halberd": &"two_hand"}
 ## Where the edge (or the beak) of a weapon with one working side looks in every hold: away from the player, into the world,
 ## turned just enough off the line of sight that the head keeps its shape. In a cut the edge leads the motion (ViewModel).
 const AWAY := {
-	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(0.05, 0.0, -1.0), &"halberd": Vector3(0.36, 0.0, -1.0),
-	&"lucerne_warhammer": Vector3(0.32, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
+	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(0.05, 0.0, -1.0), &"halberd": Vector3(0.05, 0.0, -1.0),
+	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
 }
 
 ## How much further up the haft than the body's upper hand the fist is (m): the head comes near, as a long axe is carried.
@@ -126,6 +126,8 @@ const SWINGS := {
 	},
 	# The staff's held casting coils (combat-anim r2): the charge is held here while the glow fills, in sight.
 	&"staff": {
+		&"thrust_mid": {fist = [0.70, 0.84, 0.66], blade = Vector3(-0.34, 0.34, -0.88), fore = Vector3(0.62, -0.66, 0.42)},
+		&"thrust_end": {fist = [0.64, 0.78, 0.80], blade = Vector3(-0.28, 0.24, -0.93), fore = Vector3(0.62, -0.66, 0.42)},
 		&"thrust_wind": {fist = [0.80, 0.84, 0.60], blade = Vector3(-0.38, 0.50, -0.78), fore = FORE},
 		&"right_wind": {fist = [0.84, 0.76, 0.70], blade = Vector3(0.22, 0.88, -0.40), fore = FORE},
 		&"left_wind": {fist = [0.34, 0.76, 0.70], blade = Vector3(-0.22, 0.88, -0.40), fore = FORE},
@@ -225,7 +227,10 @@ static func hold(kit: StringName, item: StringName, state: StringName, length: f
 	var out := lay(rows.get(state, rows.ready), length)
 	out.edge = AWAY.get(item, out.edge)
 	if state == &"sprint" and AWAY.has(item):
-		out.edge = Vector3(-0.3, 0.0, -1.0)      # carried across the body: the head's flat stays readable
+		out.edge = Vector3(-0.5, 0.0, -0.9)      # carried across the body: the head's flat stays readable
+	elif state == &"block" and AWAY.has(item):
+		# held across, its flat to the eye: the edge up and forward; the short axe's hangs, or it hides the aim point
+		out.edge = Vector3(0.1, -0.9 if item == &"battle_axe" else 0.9, -0.5)
 	return out
 
 
