@@ -13,6 +13,9 @@ extends SceneTree
 ##   6. The theme layer sits between core and packs.
 ##   7. The resolver sources never reach for anything that executes or instantiates content.
 ##   8. Migrated loaders see pack rows, and see core rows again when the pack is gone.
+##   9. Second review: the no-pack path never opens the rule file; paths hidden inside strings; one spelling per
+##      data path on every OS; entry flood; exact folder names; append-only registries; pack-vs-pack conflicts;
+##      what a remove does to references; first use from several threads.
 ## Run: godot --headless --path game --script res://core/tests/test_data_packs.gd
 
 var _passed := 0
@@ -45,6 +48,7 @@ func _initialize() -> void:
 	_test_theme_layer()
 	_test_sources_are_inert()
 	_test_migrated_loaders()
+	_test_hardening()
 
 	DataPacks.reset()
 	DataRoot.reset()
@@ -541,7 +545,8 @@ func _test_untrusted_input() -> void:
 	_check(DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/wrong_manifest"), spec).errors.size() == 6, "hostile.manifest_rules")
 	_check(not DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/no_such_folder"), spec).ok, "hostile.missing_folder")
 	DataPacks.configure({"pack_dirs": [_make_pack("twin_a", "twin_pack", {}), _make_pack("twin_b", "twin_pack", {})]})
-	_check(DataPacks.layers().size() == 2 and _events(DataPacks.report(), "reject").size() == 1, "hostile.duplicate_pack_id")
+	_check(DataPacks.layers().size() == 1 and _events(DataPacks.report(), "reject").size() == 2,
+			"hostile.duplicate_pack_id_refuses_both")
 	var crowd: Array = []
 	for i: int in spec.limit("max_packs") + 2:
 		crowd.append(_make_pack("crowd", "pack_%03d" % i, {}))
@@ -814,3 +819,184 @@ func _test_migrated_loaders() -> void:
 	var qd2 := QuestData.new()
 	qd2.load_all()
 	_check(_json(qd2.story_templates) == _json(qd0.story_templates), "loader.quests.core_again_without_pack")
+
+
+# ------------------------------------------------------------------------------------------------ 9
+func _reason_of(doc: Variant, spec: DataPackSpec) -> String:
+	return DataPackMerge.check_content(doc, spec)
+
+
+func _test_hardening() -> void:
+	var spec := DataPackSpec.from_doc(DataRoot.load_json(DataPackSpec.SPEC_REL))
+
+	# The no-pack path is the plain core read: a data folder with NO rule file still serves every document, and
+	# the resolver's built-in theme constants equal the rule file's (they exist so that file is not needed).
+	var bare := _tmp.path_join("data_bare")
+	_copy_tree(DataRoot.path("ai"), bare.path_join("ai"))
+	DataRoot.reset(bare)
+	DataPacks.reset()
+	_check(not DataPacks.is_active() and DataPacks.load_json("packs/registries.json") == null, "fast.no_rule_file_needed")
+	_check(_json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_json("ai/wildlife.json")), "fast.core_read_without_rules")
+	_check(DataPacks.list_json("ai").has("wildlife.json") and DataPacks.fingerprint() == "", "fast.listing_without_rules")
+	var lost_rules := _make_pack("fast", "any_pack", {"ai/wildlife.json": {"animals": []}})
+	DataPacks.configure({"pack_dirs": [lost_rules]})
+	_check(not DataPacks.is_active() and int(DataPacks.report()["errors"]) == 1, "fast.pack_without_rules_loads_nothing")
+	DataRoot.reset()
+	DataPacks.reset()
+	_check(DataPacks.DEFAULT_THEME == String(spec.theme["default"]) and DataPacks.THEME_DIR == String(spec.theme["dir"])
+			and DataPacks.OVERRIDES_DIR == String(spec.theme["overrides_dir"])
+			and DataPacks.ENABLED_FILE == String(spec.pack["enabled_file"]), "fast.constants_match_rule_file")
+	var ids_ok := true
+	for id: String in ["fantasy", "ab", "a_1", "1ab", "Abc", "a-b", "abc", "a" .repeat(32), "a".repeat(33), "../x", "_ab", "ab_"]:
+		ids_ok = ids_ok and DataPacks._plain_id(id) == spec.is_theme_id(id) and spec.is_theme_id(id) == spec.is_pack_id(id)
+	_check(ids_ok, "fast.plain_id_equals_rule_patterns")
+	var src := FileAccess.get_file_as_string("res://core/data_packs.gd")
+	var fast := src.substr(src.find("static func load_json"), 400)
+	_check(fast.contains("if _layers.is_empty() or not has_overlay(rel):\n\t\treturn DataRoot.load_json(rel)"), "fast.load_json_is_core_read")
+
+	# Paths hidden inside strings (twin of test_string_rule in tools/mod_lint/tests).
+	var bad := ["RES://x.gd", " res://x", "a uid://b", "x [img=32]a.png[/img]", "[Font name=a]", "..", "a/../b",
+			"a\\..\\b", "/usr/bin", "\\\\server\\share", "d:/x", "user://mods/p/x.json", "file:///etc/passwd"]
+	var good := ["res://fonts/Cinzel-Regular.ttf", "wait...", "either.. or", "a/b", "/", "/ per day", "d: x", "3:1", "fonts/evil.tres"]
+	var str_ok := true
+	for t: String in bad:
+		if _reason_of({"k": t}, spec) == "" or _reason_of({t: 1}, spec) == "":
+			str_ok = false
+			printerr("  accepted: " + t)
+	for t: String in good:
+		if _reason_of({"k": t}, spec) != "" or _reason_of({"k": [t]}, spec) != "":
+			str_ok = false
+			printerr("  refused: " + t)
+	_check(str_ok, "strings.paths_refused_anywhere_in_text")
+	_check(_reason_of({"a": INF}, spec).contains("not finite") and _reason_of({"a": [NAN]}, spec).contains("not finite"),
+			"strings.numbers_must_be_finite")
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/hostile_strings")]})
+	_check(_events(DataPacks.report(), "reject").size() == 7 and _events(DataPacks.report(), "add_file").size() == 1,
+			"strings.fixture_pack_rejected_file_by_file")
+	_check(_json(DataPacks.load_json("ai/mounts.json")) == _json(DataRoot.load_json("ai/mounts.json")), "strings.core_untouched")
+
+	# One spelling per data path on every OS.
+	var rel_ok := true
+	for rel: String in ["ai/Wildlife.json", "AI/wildlife.json", "ai/con.json", "ai/nul.extra.json", "lpt1/x.json",
+			"ai/x.json.", "ai/../ai/wildlife.json", "/ai/x.json", "ai\\x.json", "c:/ai/x.json", "res://ai/x.json",
+			"user://mods/x.json", "ai//x.json", "ai/x.gd", "ai/x.tres"]:
+		rel_ok = rel_ok and spec.safe_rel(rel) != ""
+	for rel: String in ["ai/wildlife.json", "ai/console.json", "themes/fantasy/ui/dark.json"]:
+		rel_ok = rel_ok and spec.safe_rel(rel) == ""
+	_check(rel_ok, "paths.one_spelling_on_every_os")
+	var cased := _make_pack("paths", "case_pack", {"ai/Wildlife.json": {"animals": []}, "ai/aux.json": {}, "ai/fine.json": {}})
+	var cinfo := DataPackScan.scan_pack(cased, spec)
+	_check(cinfo.ok and cinfo.files.keys() == ["ai/fine.json"] and cinfo.rejected.size() == 2, "paths.mixed_case_and_device_names_rejected",
+			str(cinfo.files.keys()))
+	# No query, however it is spelled, reaches outside data/ through the resolver.
+	DataPacks.configure({"pack_dirs": [cased]})
+	_check(not DataPacks.has_overlay("../mods/x.json") and not DataPacks.has_overlay("ai/Wildlife.json"), "paths.odd_queries_have_no_overlay")
+	DataPacks.reset()
+
+	# A flood of stray files refuses the pack instead of filling the report.
+	var flood := _make_pack("flood", "flood_pack", {})
+	DirAccess.make_dir_recursive_absolute(flood.path_join("notes"))
+	for i: int in spec.limit("max_entries_per_pack") + 1:
+		var f := FileAccess.open(flood.path_join("notes/n%05d.txt" % i), FileAccess.WRITE)
+		f.close()
+	var finfo := DataPackScan.scan_pack(flood, spec)
+	_check(not finfo.ok and finfo.ignored.size() < 16, "limits.entry_flood_refuses_pack", str(finfo.errors))
+
+	# Folder names are exact; the enabled list is capped.
+	var mods := _tmp.path_join("mods_exact")
+	_make_pack("mods_exact", "real_pack", {})
+	_make_pack("mods_exact", "Shouty_pack", {})
+	_write(mods.path_join("enabled.json"), JSON.stringify({"format": "realm-pack-enabled/1", "enabled": ["real_pack", "shouty_pack"]}))
+	DataPacks.configure({"mods_dir": mods})
+	var ids := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(ids == ["core", "pack:real_pack"] and _events(DataPacks.report(), "reject").size() == 1, "discover.folder_name_is_exact", str(ids))
+	var many: Array = []
+	for i: int in spec.limit("max_enabled_ids") + 1:
+		many.append("pack_%04d" % i)
+	_write(mods.path_join("enabled.json"), JSON.stringify({"format": "realm-pack-enabled/1", "enabled": many}))
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active() and int(DataPacks.report()["errors"]) == 1, "discover.enabled_list_is_capped")
+
+	# Pack order never depends on the order folders are handed over.
+	var a := _make_pack("order", "aaa_pack", {"ai/wildlife.json": {"animals": [{"id": "lynx", "spook_dist": 5}]}})
+	var b := _make_pack("order", "bbb_pack", {"ai/wildlife.json": {"animals": [{"id": "lynx", "flee_speed": 9}]}})
+	var prints: Array = []
+	for order: Array in [[a, b], [b, a]]:
+		DataPacks.configure({"pack_dirs": order})
+		prints.append(DataPacks.fingerprint() + _json(DataPacks.load_json("ai/wildlife.json")) + DataPacks.report_text())
+	_check(prints[0] == prints[1], "order.independent_of_folder_order")
+	# ... and two packs that add the same new id is a conflict the report names.
+	var rep := DataPacks.report()
+	var clashes := DataPacks.conflicts(rep["events"])
+	_check(int(rep["conflicts"]) == 1 and String(clashes[0]["layer"]) == "pack:bbb_pack"
+			and String(clashes[0]["previous"]) == "pack:aaa_pack", "conflict.same_new_id_is_reported")
+	_check(DataPacks.report_text().contains("Conflicts between packs (1):")
+			and DataPacks.report_text().contains("animals  lynx: pack:bbb_pack wins over pack:aaa_pack (override)"), "conflict.report_text",
+			DataPacks.report_text())
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("examples/example_pack")]})
+	_check(int(DataPacks.report()["conflicts"]) == 0 and DataPacks.report_text().contains("Conflicts between packs (0):"),
+			"conflict.none_with_one_pack")
+
+	# Append-only registries: rows that saves and built-in tables refer to by position stay, in order.
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/append_only_breaker")]})
+	var mats0 := _ids((DataRoot.load_json("crafting/materials.json") as Dictionary)["materials"])
+	var mats1 := _ids((DataPacks.load_json("crafting/materials.json") as Dictionary)["materials"])
+	_check(mats1.slice(0, mats0.size()) == mats0 and mats1.size() == mats0.size() + 1, "append_only.rows_and_order_kept")
+	for rel: String in ["monsters/materials.json", "quests/clocks.json", "structures/_index.json"]:
+		_check(_json(DataPacks.load_json(rel)) == _json(DataRoot.load_json(rel)), "append_only.unchanged." + rel)
+	_check(_events(DataPacks.report(), "remove").is_empty() and _events(DataPacks.report(), "remove_file").is_empty(),
+			"append_only.nothing_removed")
+	# The material registry keeps every numeric id it had: a pack cannot shift what saved voxels mean.
+	var reg_core_names: Array = []
+	DataPacks.reset()
+	var reg0 := MatterRegistry.new().load_all()
+	for i: int in reg0.count():
+		reg_core_names.append(reg0.order[i])
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/append_only_breaker")]})
+	var reg1 := MatterRegistry.new().load_all()
+	var stable := reg1.count() >= reg0.count()
+	for i: int in reg0.count():
+		stable = stable and reg1.order[i] == reg_core_names[i]
+	_check(stable, "append_only.matter_ids_stable_under_pack", "%d vs %d" % [reg1.count(), reg0.count()])
+	# Crafting materials load before monster and magic ones: a pack's new crafting material must still come
+	# after every built-in one, and a pack cannot rename a built-in material away.
+	var first := ((DataRoot.load_json("crafting/materials.json") as Dictionary)["materials"] as Array)[0] as Dictionary
+	var fresh := first.duplicate(true)
+	fresh["id"] = "matter_pack.star_iron"
+	fresh["matter"] = {"name": "pack_star_iron", "base": String((first["matter"] as Dictionary).get("base", "iron")), "props": {"density": 9.0}}
+	var shift_pack := _make_pack("matter", "shift_pack", {"crafting/materials.json": {"materials": [fresh]}})
+	DataPacks.configure({"pack_dirs": [shift_pack]})
+	var reg2 := MatterRegistry.new().load_all()
+	var kept := reg2.count() == reg0.count() + 1 and reg2.id_of("pack_star_iron") == reg0.count()
+	for i: int in reg0.count():
+		kept = kept and reg2.order[i] == reg_core_names[i]
+	_check(kept, "append_only.new_crafting_material_gets_the_next_free_id", "id %d of %d" % [reg2.id_of("pack_star_iron"), reg2.count()])
+	DataPacks.reset()
+
+	# Remove is not a cascade: the row goes, rows that refer to it stay as written, no other file is touched.
+	var gone := _make_pack("refs", "remove_pack", {"ai/wildlife.json": {"animals": [{"id": "deer", "$pack": "remove"}]}})
+	DataPacks.configure({"pack_dirs": [gone]})
+	_check(Array(DataPacks.touched()) == ["ai/wildlife.json"] and not _ids((DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"]).has("deer"),
+			"remove.only_the_named_row")
+	DataPacks.reset()
+
+	# First use from several threads: each sees the whole layer set, never a half-built one.
+	var pack := _tool_dir.path_join("examples/example_pack")
+	var seen := []
+	var lock := Mutex.new()
+	for round: int in 6:
+		DataPacks.configure({"pack_dirs": [pack]})
+		var threads: Array = []
+		for t: int in 4:
+			var th := Thread.new()
+			th.start(func() -> void:
+				var doc := DataPacks.load_json("ai/wildlife.json") as Dictionary
+				var ok := _ids(doc["animals"]).has("hare") and DataPacks.layers().size() == 2
+				lock.lock()
+				seen.append(ok)
+				lock.unlock())
+			threads.append(th)
+		for th: Thread in threads:
+			th.wait_to_finish()
+	_check(seen.size() == 24 and not seen.has(false), "threads.first_use_is_whole", str(seen.count(false)))
+	DataPacks.reset()
