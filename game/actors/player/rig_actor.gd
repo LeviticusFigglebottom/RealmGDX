@@ -299,7 +299,7 @@ func execute(cmd: GameCommand) -> void:
 		&"crouch":
 			want_crouch = bool(a.get("on", false))
 		&"sit":
-			if not is_down():
+			if not is_down() and not is_riding():      # a rider is astride, not sitting (dismount to sit)
 				sitting = StringName(a.get("pose", &""))
 		&"attack_press":
 			_press_attack(StringName(a.get("dir", &"auto")))
@@ -856,6 +856,7 @@ func _animate(dt: float) -> void:
 	anim.on_floor = is_on_floor() or carrier != null
 	anim.crouch = crouched
 	anim.sit = sitting
+	anim.ride = is_riding()
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -866,6 +867,28 @@ func _animate(dt: float) -> void:
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_pose(pose)
+
+
+## Astride a mount (lane prod-mount's carrier). Not `sitting`: a rider claims no bench and is posed by the
+## animator's ride layer (combat-anim round two).
+func is_riding() -> bool:
+	return carrier != null and is_instance_valid(carrier)
+
+
+## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
+## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
+func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
+	if rig == null or anim == null:
+		return
+	var hips := rig.bones[&"hips"] as Node3D
+	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
+	anim.begin_mount(kind, from)
+
+
+## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
+func play_gesture(kind: StringName) -> void:
+	if anim != null and not is_down() and not dead:
+		anim.play_gesture(kind)
 
 
 func _pose(pose: Dictionary) -> void:
