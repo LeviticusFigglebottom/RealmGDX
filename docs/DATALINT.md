@@ -141,7 +141,7 @@ row to the table above.
 `tools/ci/data_tools_ci.sh`. Run the same thing locally (Python 3.11+, about 25 seconds):
 
 ```
-python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
+python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt -r tools/ui_art/requirements.txt
 bash tools/ci/data_tools_ci.sh
 ```
 
