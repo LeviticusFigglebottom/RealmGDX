@@ -167,7 +167,17 @@ static func vfx(ev: Dictionary) -> Dictionary:
 	var sc := float((v.get("weight_scale", {}) as Dictionary).get(weight, 1.0))
 	if bool(ev.get("heavy", false)):
 		sc *= 1.15
-	return {"class": cls, "scale": sc, "streak": String(ev.get("kind", "")) == "hit_dealt", "ring": ring}
+	# The second, larger burst (round two: weight at third-person range): riposte > heavy > kill.
+	var hb: Dictionary = v.get("heavy_burst", {})
+	var burst := 1.0
+	if String(ev.get("kind", "")) == "hit_dealt":
+		if bool(ev.get("riposte", false)):
+			burst = float(hb.get("riposte", 1.0))
+		elif bool(ev.get("heavy", false)):
+			burst = float(hb.get("heavy", 1.0))
+		elif bool(ev.get("kill", false)):
+			burst = float(hb.get("kill", 1.0))
+	return {"class": cls, "scale": sc, "streak": String(ev.get("kind", "")) == "hit_dealt", "ring": ring, "burst": burst}
 
 
 static func _layers(v: Variant) -> Array:
@@ -208,6 +218,8 @@ static func audio(ev: Dictionary) -> Array:
 	if kind in ["hit_dealt", "hit_taken", "guard_break_dealt", "player_guard_broken"]:
 		var w := step_up(weight) if bool(ev.get("heavy", false)) else weight
 		out.append_array(_layers((a.get("weight_layer", {}) as Dictionary).get(w, [])))
+	if kind in ["hit_dealt", "hit_taken"] and (bool(ev.get("heavy", false)) or bool(ev.get("riposte", false))):
+		out.append_array(_layers(a.get("heavy_layer", [])))
 	if bool(ev.get("riposte", false)):
 		out.append_array(_layers(a.get("riposte_layer", [])))
 	if bool(ev.get("kill", false)):
