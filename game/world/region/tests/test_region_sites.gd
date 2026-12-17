@@ -49,6 +49,9 @@ func _run() -> void:
 	var c: Vector2 = st["pos"]
 	var y := float(st["y"])
 	print("     farmstead %s at (%.1f, %.1f), level %.2f m, facing %s, road %s, try %d; %d pads; design setup %d ms" % [st["id"], c.x, c.y, y, ["+z", "+x", "-z", "-x"][int(st["rot"])], st["road"], int(st["try"]), (st["pads"] as PackedFloat64Array).size() / 8, d.setup_ms])
+	for q: Dictionary in st["parts"]:
+		print("       %s %s seed %d at (%.2f, %.2f) turn %d" % [q["id"], q["type"], int(q["seed"]), (q["pos"] as Vector2).x, (q["pos"] as Vector2).y, int(q["rot"])])
+	print("       door (%.2f, %.2f), gateway (%.2f, %.2f), track ends on the road at (%.2f, %.2f), yard %s" % [(st["door"] as Vector2).x, (st["door"] as Vector2).y, (st["gate"] as Vector2).x, (st["gate"] as Vector2).y, (st["track"] as PackedVector2Array)[-1].x, (st["track"] as PackedVector2Array)[-1].y, Rect2(c - (st["half"] as Vector2), (st["half"] as Vector2) * 2.0)])
 	var t0 := Time.get_ticks_usec()
 	var d2 := RegionDesign.new()
 	d2.setup(vw.landscape, rg.seed_val, d.plan, rg.use_native)
@@ -61,7 +64,15 @@ func _run() -> void:
 	d3.setup(vw.landscape, rg.seed_val + 1, RegionDesign.make_plan(rg.seed_val + 1), rg.use_native)
 	var other := "none" if d3.sites.is_empty() else "(%.1f, %.1f)" % [(d3.sites[0]["pos"] as Vector2).x, (d3.sites[0]["pos"] as Vector2).y]
 	_ok(RegionSites.digest(d3) != RegionSites.digest(d), "another seed places it elsewhere (seed %d: %s)" % [rg.seed_val + 1, other])
+	# A seed whose page (1, 0) has no spot that passes: what the search costs when it fails.
+	var d4 := RegionDesign.new()
+	d4.setup(vw.landscape, 3, RegionDesign.make_plan(3), rg.use_native)
+	var why := {}
+	var t4 := Time.get_ticks_usec()
+	var s4 := RegionSites.farmstead(d4, RegionSites.FARM_PAGE, why)
+	print("     seed 3: %s after %.0f ms of search %s" % ["no farmstead" if s4.is_empty() else "a farmstead at %s" % s4["pos"], (Time.get_ticks_usec() - t4) / 1000.0, str(why)])
 	d3 = null
+	d4 = null
 	var pads: PackedFloat64Array = st["pads"]
 	var allowed := 0
 	for p in range(0, pads.size(), 8):
