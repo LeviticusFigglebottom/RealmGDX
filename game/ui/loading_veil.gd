@@ -17,6 +17,14 @@ const FADE_IN_S := 0.18
 const FADE_OUT_S := 0.45
 ## A swap that blocks shorter than this (a parked valley coming back) gets a short fade instead of the full card.
 const SHORT_LOAD_MS := 1000
+## P1 perf: while a load blocks the main thread, `pump_frame` (LoadTrace.pump) draws the card at most this often, and
+## lets the window manager in at most every PUMP_EVENTS_MS (so Windows never greys the window as "not responding").
+const PUMP_MS := 50
+const PUMP_EVENTS_MS := 250
+## The rule fills along 1 - e^(-t / PROGRESS_TAU_MS) up to PROGRESS_CAP until the caller sets a step (set_progress).
+const PROGRESS_TAU_MS := 9000.0
+const PROGRESS_CAP := 0.92
+const GLINT_PERIOD_MS := 1800.0
 
 const TIPS: Array[String] = [
 	"The Flagon's door is always open: walk in, or stand at it and press E.",
@@ -37,15 +45,25 @@ var _line: Label
 var _place: Label
 var _bar_back: ColorRect
 var _bar_fill: ColorRect
+var _bar_glint: TextureRect
 var _rule_top: ColorRect
 var _rule_bottom: ColorRect
 var _tween: Tween
 var _tip_i := 0
 var _up := false
 var _shown_at_ms := 0
+var _progress := 0.0
+var _last_pump_ms := 0
+var _last_events_ms := 0
+var _3d_was_disabled := false
+var _3d_off := false
 ## How many times the card was raised, and the input events it swallowed (tests and door_perf read them).
 var raised := 0
 var swallowed := 0
+## Frames the card drew from inside a blocking load (pump_frame), all raises.
+var pumped := 0
+## Tools only: when set, every 20th pumped frame is saved here as pump_<n>.png (door_perf shots=1).
+var pump_capture_dir := ""
 
 
 func _init() -> void:
@@ -119,9 +137,28 @@ func _build() -> void:
 	bar_box.add_child(_bar_back)
 	_bar_fill = ColorRect.new()
 	_bar_fill.color = pal["accent"] as Color
-	_bar_fill.size = Vector2(0, 2)
+	_bar_fill.size = Vector2(_bar_back.custom_minimum_size.x, 2)
+	_bar_fill.position = Vector2(-_bar_fill.size.x, 0.0)   # progress slides the fill in from the left (_fill_to)
 	_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar_back.add_child(_bar_fill)
+	# A soft glint of lamplight that travels along the rule while the place is made (it moves even while the load
+	# blocks: pump_frame).
+	var gg := Gradient.new()
+	gg.set_color(0, Color(1.0, 0.93, 0.74, 0.0))
+	gg.add_point(0.5, Color(1.0, 0.93, 0.74, 0.9))
+	gg.set_color(gg.get_point_count() - 1, Color(1.0, 0.93, 0.74, 0.0))
+	var gtx := GradientTexture2D.new()
+	gtx.gradient = gg
+	gtx.width = 64
+	gtx.height = 1
+	_bar_glint = TextureRect.new()
+	_bar_glint.texture = gtx
+	_bar_glint.stretch_mode = TextureRect.STRETCH_SCALE
+	_bar_glint.size = Vector2(72, 3)
+	_bar_glint.position = Vector2(-72, -0.5)
+	_bar_glint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bar_back.add_child(_bar_glint)
+	_bar_back.clip_contents = true
 
 
 func _label(font_path: String, size: int, c: Color) -> Label:
@@ -185,11 +222,78 @@ func drawn() -> void:
 	await RenderingServer.frame_post_draw
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
+		_hide_3d(true)
 
 
+## A known step of the load (0..1): the rule never goes back, and the timed creep (_animate) starts from here.
 func set_progress(p: float) -> void:
-	if _bar_fill != null and _bar_back != null:
-		_bar_fill.size = Vector2(_bar_back.custom_minimum_size.x * clampf(p, 0.0, 1.0), 2.0)
+	_progress = clampf(p, 0.0, 1.0) if not _up else maxf(_progress, clampf(p, 0.0, 1.0))
+	_fill_to(_progress)
+
+
+## The rule filled to `p`: the full-width fill slides in from the left, clipped by the rule. A Control's position
+## reaches the renderer at once (its scale and size wait for a process frame, which a blocking load never gives).
+func _fill_to(p: float) -> void:
+	if _bar_fill != null:
+		_bar_fill.position = Vector2(-_bar_fill.size.x * (1.0 - clampf(p, 0.0, 1.0)), 0.0)
+
+
+## The card's motion at `now_ms`: the rule creeps on with the time the card has been up, and the glint travels.
+## Only transforms and modulates change, which reach the renderer without a process frame (pump_frame).
+func _animate(now_ms: int) -> void:
+	if _bar_fill == null:
+		return
+	var t := float(now_ms - _shown_at_ms)
+	var creep := PROGRESS_CAP * (1.0 - exp(-t / PROGRESS_TAU_MS))
+	_fill_to(maxf(_progress, creep))
+	var w := _bar_back.custom_minimum_size.x
+	var u := fmod(t, GLINT_PERIOD_MS) / GLINT_PERIOD_MS
+	_bar_glint.position = Vector2(-_bar_glint.size.x + u * (w + _bar_glint.size.x * 2.0), -0.5)
+
+
+func _process(_delta: float) -> void:
+	if _up:
+		_animate(Time.get_ticks_msec())
+
+
+## P1 perf (LoadTrace.pump): called from inside a load that blocks the main thread. At most every PUMP_MS it moves
+## the card on and draws one frame of it (RenderingServer.force_draw; the 3D world is not drawn while the card is
+## opaque, so a pumped frame costs about a millisecond), and at most every PUMP_EVENTS_MS it lets the window manager
+## in. Input that arrives is swallowed by _input as usual. No-op when the card is down or headless.
+func pump_frame() -> void:
+	if not _up or not _3d_off or DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_pump_ms < PUMP_MS:
+		return
+	_last_pump_ms = now
+	if now - _last_events_ms >= PUMP_EVENTS_MS:
+		_last_events_ms = now
+		DisplayServer.process_events()
+	_animate(now)
+	RenderingServer.force_draw(true, float(PUMP_MS) / 1000.0)
+	pumped += 1
+	if pump_capture_dir != "" and pumped % 20 == 1:
+		get_viewport().get_texture().get_image().save_png("%s/pump_%03d.png" % [pump_capture_dir, pumped])
+
+
+## The 3D world drawn behind the card (`on`) or not, during a load (RealmLauncher's inn pipeline warm-up).
+func show_3d(on: bool) -> void:
+	_hide_3d(not on)
+
+
+## The 3D world is not drawn while the card hides it (pumped frames stay cheap; the new place's half-built scene is
+## never rendered). It comes back before the hold frames of lower(), so those warm the new place's pipelines.
+func _hide_3d(on: bool) -> void:
+	var vp := get_viewport()
+	if vp == null or on == _3d_off:
+		return
+	if on:
+		_3d_was_disabled = vp.disable_3d
+		vp.disable_3d = true
+	else:
+		vp.disable_3d = _3d_was_disabled
+	_3d_off = on
 
 
 func is_up() -> bool:
@@ -197,14 +301,17 @@ func is_up() -> bool:
 
 
 ## Lowers the card after `hold_frames` drawn frames of the new place (its first frames carry the pipeline and shadow
-## warm-up), then fades it off. Input pressed while it was up is dropped.
+## warm-up) and the pipeline sweep (prewarm_pipelines), then fades it off. Input pressed while it was up is dropped.
 func lower(hold_frames: int = 3) -> void:
 	if not _up:
 		return
 	set_progress(1.0)
+	_hide_3d(false)
 	if is_inside_tree():
 		for i in hold_frames:
 			await get_tree().process_frame
+		if sweep_on_lower:
+			await prewarm_pipelines()
 	Input.flush_buffered_events()
 	_release_held_actions()
 	if _tween != null and _tween.is_valid():
@@ -217,6 +324,66 @@ func lower(hold_frames: int = 3) -> void:
 	_tween.tween_property(_root, "modulate:a", 0.0, FADE_OUT_S)
 	_tween.tween_callback(_finish_lower)
 	_up = false
+
+
+## P1 perf: the pipelines a place needs are compiled while the card still hides it. A camera like the player's, at the
+## same spot, turns through SWEEP_HEADINGS headings (and looks a little down and up), one drawn frame each, so every
+## material, mesh format and light around the player is drawn once; it holds a heading while the renderer is still
+## compiling pipelines at draw time (Performance PIPELINE_COMPILATIONS_DRAW rising), up to SWEEP_MAX_FRAMES frames in
+## all. The player's camera is current again before the card fades. Returns the pipelines compiled.
+const SWEEP_HEADINGS := 8
+const SWEEP_MAX_FRAMES := 40
+var sweep_on_lower := true
+## The last sweep: frames drawn, pipelines compiled at draw time, ms (door_perf reads it).
+var last_sweep := {}
+
+
+func prewarm_pipelines() -> int:
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or DisplayServer.get_name() == "headless" or not cam.is_inside_tree():
+		last_sweep = {"frames": 0, "draw_compiles": 0, "ms": 0}
+		return 0
+	var t0 := Time.get_ticks_msec()
+	var d0 := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+	var sc := Camera3D.new()
+	sc.name = "VeilPipelineSweep"
+	sc.fov = cam.fov
+	sc.near = cam.near
+	sc.far = cam.far
+	sc.cull_mask = cam.cull_mask
+	sc.environment = cam.environment
+	sc.attributes = cam.attributes
+	sc.compositor = cam.compositor
+	sc.projection = cam.projection
+	sc.size = cam.size
+	add_child(sc)
+	sc.global_transform = cam.global_transform
+	var pos := cam.global_position
+	var fwd := -cam.global_basis.z
+	var yaw0 := atan2(fwd.x, fwd.z)
+	sc.make_current()
+	var frames := 0
+	var tree := get_tree()
+	for h in SWEEP_HEADINGS:
+		var yaw := yaw0 + TAU * float(h) / float(SWEEP_HEADINGS)
+		var pitch := -0.25 if h % 2 == 0 else 0.1
+		sc.look_at_from_position(pos, pos + Vector3(sin(yaw), pitch, cos(yaw)), Vector3.UP)
+		while frames < SWEEP_MAX_FRAMES:
+			var before := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+			await RenderingServer.frame_post_draw
+			frames += 1
+			if int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) == before:
+				break
+		if frames >= SWEEP_MAX_FRAMES:
+			break
+	if is_instance_valid(cam) and cam.is_inside_tree():
+		cam.make_current()
+	sc.queue_free()
+	await tree.process_frame
+	var n := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) - d0
+	last_sweep = {"frames": frames, "draw_compiles": n, "ms": Time.get_ticks_msec() - t0}
+	return n
 
 
 func _finish_lower() -> void:
