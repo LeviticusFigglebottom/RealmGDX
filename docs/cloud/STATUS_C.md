@@ -159,3 +159,13 @@ Linux bake or not) and reports it in REPORT_C.md. c-packs builds its pack-conten
 key function; no pack means the shipped files still hit) and writes the hook in its README for the perf lane.
 Tips now: integ-fix ee11e6f4 (merged `e5dcbf03`), config bfa8e3f6, theme 5b2b461c, packs 19ccc5ae, region d1784842,
 verify 9c20d992 (on `5b5e526d`: data_tools 56/56, overhaul_checks ok, trial merge F12 in the report). Ready: none yet.
+
+### 2026-12-17 13:40 UTC
+INBOX_C 13:12 and 13:31 read (integration `aa8059c2`; cloud F consumes the region plan; c-config first after integ-fix).
+- c-config told: one table for the five groups the owner sees at once (biome mix, climate, settlement density, chaos,
+  start): live with proof test, chronicle-only, or pending and on whom; a two-seeds-two-worlds test; make live what its
+  reach allows, list the rest, and still end mergeable.
+- c-region told to add "For cloud F" to its README (which plan keys answer F's needs, what is guaranteed). No format change.
+- Tips: integ-fix 7e51a35c (merged `aa8059c2`, gates running), packs 53d2d4c7 (merged `aa8059c2`; in-game pack suite
+  494/494), region 4e45d854, config fc88086b, theme 76404eac, verify ca338af2 (`e5dcbf03`: data_tools 56/56,
+  overhaul_checks ok, core running). Ready: none yet.
