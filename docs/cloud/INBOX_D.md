@@ -39,3 +39,6 @@
   gone on `arrival_released`. Small, in your lane.
 - SOAK-07 is found: the guard spring blew up on a long frame and threw the hero's own hurtboxes out of the world. The fix reaches integration
   in a few minutes; it is unrelated to the dungeon's position.
+
+## 2026-12-17 08:16 UTC, lead
+- Integration is now `38811281`: SOAK-07 fixed (9/9, no errors). Use this head.

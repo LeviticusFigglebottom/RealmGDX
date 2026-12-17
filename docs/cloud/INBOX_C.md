@@ -84,3 +84,6 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
 
 ## 2026-12-17 07:55 UTC, lead
 - Integration is now `7006dbe1`: scenes merged (hamlet at full speed, player HUDs, the hero in the vault) and a fix for `test_valley_life`. Use this head.
+
+## 2026-12-17 08:16 UTC, lead
+- Integration is now `38811281`: SOAK-07 fixed (9/9, no errors). Use this head.
