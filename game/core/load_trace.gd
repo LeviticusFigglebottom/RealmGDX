@@ -12,6 +12,8 @@ static var pump := Callable()
 
 
 static func add(tag: String, t0_usec: int) -> void:
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return   # worker threads neither time spans nor draw the card
 	spans[tag] = float(spans.get(tag, 0.0)) + float(Time.get_ticks_usec() - t0_usec) / 1000.0
 	if pump.is_valid():
 		pump.call()
@@ -19,13 +21,13 @@ static func add(tag: String, t0_usec: int) -> void:
 
 ## A point inside a long load where the card may draw (no timing).
 static func tick() -> void:
-	if pump.is_valid():
+	if pump.is_valid() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		pump.call()
 
 
 ## WorkerThreadPool.wait_for_group_task_completion, letting the card draw while the workers run.
 static func wait_group(grp: int) -> void:
-	if pump.is_valid():
+	if pump.is_valid() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		while not WorkerThreadPool.is_group_task_completed(grp):
 			pump.call()
 			OS.delay_usec(1000)
@@ -34,7 +36,7 @@ static func wait_group(grp: int) -> void:
 
 ## WorkerThreadPool.wait_for_task_completion, letting the card draw while the worker runs.
 static func wait_task(task: int) -> void:
-	if pump.is_valid():
+	if pump.is_valid() and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		while not WorkerThreadPool.is_task_completed(task):
 			pump.call()
 			OS.delay_usec(1000)
