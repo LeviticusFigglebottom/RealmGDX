@@ -11,6 +11,7 @@ const PHASES := ["rest", "walk", "ready", "windup", "contact", "follow", "recove
 var _kits := "arming_sword+heater_shield,bastard_longsword,ash_spear"
 var _blow_dir := &"right"
 var _heavy := false
+var _game_cam := false        # cam=game: the player's own third-person camera (behind only), not a fixed one
 
 
 func _initialize() -> void:
@@ -21,6 +22,7 @@ func _initialize() -> void:
 			"kits": _kits = kv[1]
 			"blow": _blow_dir = StringName(kv[1])
 			"heavy": _heavy = kv[1] == "1"
+			"cam": _game_cam = kv[1] == "game"
 	call_deferred("_main_strips")
 
 
@@ -54,13 +56,15 @@ func _main_strips() -> void:
 	_cam.far = 400.0
 	root.add_child(_cam)
 	for kit: String in _kits.split(","):
-		for side: String in ["behind", "side"]:
+		for side: String in (["game"] if _game_cam else ["behind", "side"]):
 			await _strip(kit, side)
 	_note("done")
 	quit()
 
 
 func _follow(side: String) -> void:
+	if _game_cam:
+		return
 	var a := _actor()
 	var fwd := a.global_transform.basis.z
 	fwd.y = 0.0
@@ -85,8 +89,9 @@ func _shot(side: String) -> Image:
 	var a := _actor()
 	var feet := world_feet(a.global_position)
 	var k := Vector2(img.get_size()) / root.get_visible_rect().size
-	var top := _cam.unproject_position(feet + Vector3(0, 2.5, 0)) * k
-	var bot := _cam.unproject_position(feet + Vector3(0, -0.3, 0)) * k
+	var cam := root.get_camera_3d()
+	var top := cam.unproject_position(feet + Vector3(0, 2.5, 0)) * k
+	var bot := cam.unproject_position(feet + Vector3(0, -0.3, 0)) * k
 	var ch := mini(int(absf(bot.y - top.y) * 1.1), img.get_size().y)
 	var cw := int(ch * 0.75)
 	var r := Rect2i(Vector2i(int(top.x) - cw / 2, int((top.y + bot.y) * 0.5) - ch / 2), Vector2i(cw, ch))
@@ -105,7 +110,11 @@ func _strip(kit: String, side: String) -> void:
 	_lv.call("action_equip_weapon_in_slot", 1, parts[0], "steel", parts[1] if parts.size() > 1 else "")
 	_lv.call("action_select_weapon_slot", 1)
 	pc.call("set_view", &"tp")
-	pc.set("camera_override", true)
+	pc.set("camera_override", not _game_cam)
+	if _game_cam:
+		var main: Camera3D = pc.get("cam")
+		if main != null:
+			main.make_current()
 	var rd: Variant = pc.get("readiness")
 	rd.set("always", false)
 	await _frames(20)

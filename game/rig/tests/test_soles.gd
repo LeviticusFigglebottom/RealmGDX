@@ -1,7 +1,8 @@
 extends SceneTree
 ## Soles on the ground (owner's direction 2026-12-17; people measured a halberd soldier's boots 10 cm in the floor on
 ## guard). For every weapon kit: carried, standing ready, on guard, and every light and heavy blow from start to
-## settled, on every tick, each foot's sole (four corners) lies within TOL_M of flat ground. Feet meant to be in the
+## settled, on every tick, each foot's sole stands on flat ground: its lowest corner within TOL_M of it (a heel may
+## rise, the back foot on its toes in a lunge). Feet meant to be in the
 ## air (walking, rolling, jumping, riding) are not asked here.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_soles.gd [-- only=<archetype> verbose=1]
 
@@ -104,11 +105,14 @@ func _tick(actor: RigActor, n: int, m: Variant) -> void:
 			continue
 		var d := m as Dictionary
 		for sd: String in ["_r", "_l"]:
+			# The lowest corner on the ground and none under it; a heel may rise (the back foot on its toes in a lunge).
+			var lo := INF
 			for c: Vector3 in _sole(actor, sd):
-				var h := absf(c.y)
-				if h > float(d.worst):
-					d.worst = h
-					d.at = "%s foot%s %s %.2f y %.3f" % ["", sd, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, c.y]
+				lo = minf(lo, c.y)
+			var h := absf(lo)
+			if h > float(d.worst):
+				d.worst = h
+				d.at = "%s foot%s %s %.2f y %.3f" % ["", sd, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, lo]
 
 
 ## The four corners of a sole, in the actor's own frame (metres; the ground is y = 0).
