@@ -241,6 +241,21 @@ poses = {
 &"upper_leg_l": Vector3(-20, 0, 0),
 &"upper_leg_r": Vector3(-35, 0, 0)
 },
+&"dismount_b": {
+&"foot_l": Vector3(-22, 0, 0),
+&"foot_r": Vector3(-6, 0, 0),
+&"head": Vector3(-8, 10, 0),
+&"hips": Vector3(-4, 0, 0),
+&"lower_arm_l": Vector3(-34, 0, 0),
+&"lower_arm_r": Vector3(-30, 0, 0),
+&"lower_leg_l": Vector3(84, 0, 0),
+&"lower_leg_r": Vector3(8, 0, 0),
+&"torso": Vector3(14, -14, 6),
+&"upper_arm_l": Vector3(-90, 0, -22),
+&"upper_arm_r": Vector3(-96, 0, -12),
+&"upper_leg_l": Vector3(-62, 8, -10),
+&"upper_leg_r": Vector3(-6, 0, -10)
+},
 &"dodge": {
 &"foot_l": Vector3(-30, 0, 0),
 &"foot_r": Vector3(-30, 0, 0),
@@ -489,6 +504,71 @@ poses = {
 &"upper_leg_l": Vector3(-62, 0, 5),
 &"upper_leg_r": Vector3(-62, 0, -5)
 },
+&"mount_a": {
+&"foot_l": Vector3(-20, 0, 0),
+&"foot_r": Vector3(-12, 0, 0),
+&"head": Vector3(-14, 12, 0),
+&"lower_arm_l": Vector3(-26, 0, 0),
+&"lower_arm_r": Vector3(-22, 0, 0),
+&"lower_leg_l": Vector3(104, 0, 0),
+&"lower_leg_r": Vector3(14, 0, 0),
+&"torso": Vector3(18, -16, 10),
+&"upper_arm_l": Vector3(-115, 0, -22),
+&"upper_arm_r": Vector3(-120, 0, -8),
+&"upper_leg_l": Vector3(-88, -6, -6),
+&"upper_leg_r": Vector3(6, 0, -4)
+},
+&"mount_b": {
+&"foot_l": Vector3(-30, 0, 0),
+&"foot_r": Vector3(10, 0, 0),
+&"head": Vector3(-26, 8, 0),
+&"hips": Vector3(10, 0, 0),
+&"lower_arm_l": Vector3(-40, 0, 0),
+&"lower_arm_r": Vector3(-40, 0, 0),
+&"lower_leg_l": Vector3(70, 0, 0),
+&"lower_leg_r": Vector3(36, 0, 0),
+&"torso": Vector3(30, -10, 8),
+&"upper_arm_l": Vector3(-76, 0, -16),
+&"upper_arm_r": Vector3(-70, 0, -6),
+&"upper_leg_l": Vector3(-40, -6, -4),
+&"upper_leg_r": Vector3(46, 0, -62)
+},
+&"ride": {
+&"foot_l": Vector3(-48, 0, 4),
+&"foot_r": Vector3(-48, 0, -4),
+&"head": Vector3(-6, 0, 0),
+&"hips": Vector3(-4, 0, 0),
+&"hips_offset": Vector3(0, 2, -0.4),
+&"lower_leg_l": Vector3(50, 0, -9),
+&"lower_leg_r": Vector3(50, 0, 9),
+&"torso": Vector3(6, 0, 0),
+&"upper_leg_l": Vector3(-56, 9, 48),
+&"upper_leg_r": Vector3(-56, -9, -48)
+},
+&"ride_gallop": {
+&"foot_l": Vector3(-64, 0, 4),
+&"foot_r": Vector3(-64, 0, -4),
+&"head": Vector3(-34, 0, 0),
+&"hips": Vector3(14, 0, 0),
+&"hips_offset": Vector3(0, 4, 1.6),
+&"lower_leg_l": Vector3(25, 0, -5),
+&"lower_leg_r": Vector3(25, 0, 5),
+&"torso": Vector3(34, 0, 0),
+&"upper_leg_l": Vector3(-29, -4, 36),
+&"upper_leg_r": Vector3(-29, 4, -36)
+},
+&"ride_post": {
+&"foot_l": Vector3(-50, 0, 4),
+&"foot_r": Vector3(-50, 0, -4),
+&"head": Vector3(-14, 0, 0),
+&"hips": Vector3(8, 0, 0),
+&"hips_offset": Vector3(0, 4.6, 1),
+&"lower_leg_l": Vector3(20, 0, 0),
+&"lower_leg_r": Vector3(20, 0, 0),
+&"torso": Vector3(16, 0, 0),
+&"upper_leg_l": Vector3(-23, -6, 30),
+&"upper_leg_r": Vector3(-23, 6, -30)
+},
 &"sit": {
 &"head": Vector3(-4, 0, 0),
 &"hips_offset": Vector3(0, -3, -3),
@@ -594,6 +674,10 @@ poses = {
 &"upper_leg_l": Vector3(8, 0, 0),
 &"upper_leg_r": Vector3(-12, 0, 0)
 },
+&"whistle": {
+&"head": Vector3(-10, -6, 0),
+&"torso": Vector3(-4, 6, 0)
+},
 &"yield": {
 &"foot_l": Vector3(-30, 0, 0),
 &"foot_r": Vector3(0, 0, 0),
@@ -658,6 +742,12 @@ clips = {
 &"loop": false,
 &"mask": &"full"
 },
+&"dismount": {
+&"keys": [[0.0, &"ride"], [0.2, &"mount_b"], [0.5, &"dismount_b"], [0.8, &""]],
+&"length": 0.8,
+&"loop": false,
+&"mask": &"full"
+},
 &"dodge": {
 &"fade": 0.08,
 &"keys": [[0.0, &"dodge"], [0.42, &"dodge"]],
@@ -712,11 +802,23 @@ clips = {
 &"loop": false,
 &"mask": &"full"
 },
+&"mount": {
+&"keys": [[0.0, &""], [0.26, &"mount_a"], [0.62, &"mount_b"], [1.0, &"ride"]],
+&"length": 1.0,
+&"loop": false,
+&"mask": &"full"
+},
 &"stagger": {
 &"fade": 0.12,
 &"keys": [[0.0, &"stagger_a"], [0.2, &"stagger_a"], [0.48, &"stagger_b"], [0.66, &"stagger_b"], [0.85, &"stagger_c"]],
 &"length": 0.85,
 &"loop": false,
 &"mask": &"full"
+},
+&"whistle": {
+&"keys": [[0.0, &""], [0.16, &"whistle"], [0.78, &"whistle"], [1.0, &""]],
+&"length": 1.0,
+&"loop": false,
+&"mask": &"upper"
 }
 }

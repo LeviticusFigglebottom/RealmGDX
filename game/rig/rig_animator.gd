@@ -68,6 +68,11 @@ var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills
 var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
+# ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
+var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
+var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
+var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
+var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
 
 # ---- state ----
 var phase := 0.0
@@ -118,6 +123,14 @@ var _bow_rel_t := -1.0        # seconds since the arrow left (-1: none): the rel
 var _bow_prev_draw := 0.0
 var _bow_beats := 0           # bit 1 nock sent, bit 2 full draw sent (this wind-up)
 var _charge_beat := false
+var ride_w := 0.0             # 0 off .. 1 astride (smoothed)
+var _ride_g := {&"walk": 0.0, &"trot": 0.0, &"canter": 0.0, &"gallop": 0.0}   # gait weights (smoothed)
+var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting on or off
+var _mclip_t := 0.0
+var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
+var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
+var _gesture := &""           # &"whistle" | &""
+var _gesture_t := 0.0
 
 
 func _init(s: RigStyle, f: ActionFSM = null) -> void:
@@ -247,6 +260,10 @@ func evaluate(dt: float) -> Dictionary:
 		_blend_into(p, style.pose(&"yield"), yield_w, false)
 	_stance(p, dt)
 	_clip_layer(p, dt)
+	if _mclip != &"":
+		_mount_layer(p, dt)
+	if _gesture != &"":
+		_gesture_layer(p, dt)
 	if not dead:
 		var free_w := (1.0 - sit_w) * (1.0 - authored_w)
 		var bank_deg := rad_to_deg(move_bank_rad) * free_w
@@ -295,7 +312,8 @@ func _base(dt: float) -> Dictionary:
 	var target_run := maxf(speed_run, sprint_blend * clampf(speed / maxf(g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0))
 	run_w = lerpf(run_w, target_run, k)
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
-	sit_w = lerpf(sit_w, 1.0 if sit != &"" else 0.0, 1.0 - exp(-6.0 * dt))
+	sit_w = lerpf(sit_w, 1.0 if (sit != &"" or ride) else 0.0, 1.0 - exp(-6.0 * dt))
+	ride_w = lerpf(ride_w, 1.0 if ride else 0.0, 1.0 - exp(-8.0 * dt))
 	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):
 		land_t = style.t(&"land_time", 0.3)
@@ -403,7 +421,11 @@ func _base(dt: float) -> Dictionary:
 	# Sitting replaces the legs (the seat takes the weight).
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
+		if ride_w > 0.001 or ride:
+			sp = _lerp_pose(sp, _ride_pose(dt), ride_w if not ride else maxf(ride_w, sit_w))
 		_blend_into(p, sp, sit_w, false)
+		if ride_w > 0.5:
+			p[&"gear_ik"] = Vector3.ZERO           # in the saddle the off hand has the reins, not a haft
 	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
 		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)
@@ -816,6 +838,214 @@ func _bow_tremble(p: Dictionary) -> void:
 		_add(p, &"torso", Vector3(-5.0 * kick, 0.0, 0.0))
 		_add(p, &"head", Vector3(3.0 * kick, 0.0, 0.0))
 		_add(p, &"hips_offset", Vector3(0.0, 0.0, -0.5 * kick) * S)
+
+
+# ---------- 3c. riding: the seat by gait, mounting and dismounting, the whistle ----------
+
+const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
+
+
+## The ride pose for this tick (style degrees, hips_offset voxels), from her gait and stride:
+##   walk    seated deep, the hips swaying with her back, the hands giving with her nod;
+##   trot    posting: up out of the saddle and forward on one diagonal beat, down on the next;
+##   canter  seated, the trunk rocking with her three-beat stride, the hands following her head;
+##   gallop  the forward seat: off the saddle, trunk low over the withers, knees soaking up her bound,
+##           the hands forward along her neck;
+## and in a bend the rider leans in. The rein fists are solved (RigPoseKit) from RigStances.RIDE.
+func _ride_pose(dt: float) -> Dictionary:
+	var k := 1.0 - exp(-5.0 * dt) if dt > 0.0 else 0.0     # dt 0 (a re-pose, a clip key) reads, never steps
+	for g: StringName in RIDE_GAITS:
+		_ride_g[g] = lerpf(float(_ride_g[g]), 1.0 if ride_gait == g else 0.0, k)
+	var ww := float(_ride_g[&"walk"])
+	var wt := float(_ride_g[&"trot"])
+	var wc := float(_ride_g[&"canter"])
+	var wg := float(_ride_g[&"gallop"])
+	var ph := ride_phase * TAU
+	var sp := style.pose(&"ride").duplicate()
+	if sp.is_empty():
+		sp = style.pose(&"sit").duplicate()
+	# Posting: rise through the first half of each stride, sit through the second (one rise per two beats).
+	var post := smoothstep(0.0, 0.7, maxf(0.0, sin(ph))) * wt
+	if post > 0.001:
+		sp = _lerp_pose(sp, style.pose(&"ride_post"), post)
+	if wt > 0.001:
+		_add(sp, &"torso", Vector3(8.0 * wt, 0, 0))     # the trot's seat sits a little forward all through
+	if wg > 0.001:
+		sp = _lerp_pose(sp, style.pose(&"ride_gallop"), wg)
+		# The knees and ankles soak up her bound (two beats a stride), so the trunk rides level over it.
+		var soak := sin(ph * 2.0) * wg
+		_add(sp, &"lower_leg_r", Vector3(9.0 * soak, 0, 0))
+		_add(sp, &"lower_leg_l", Vector3(9.0 * soak, 0, 0))
+		_add(sp, &"upper_leg_r", Vector3(-5.0 * soak, 0, 0))
+		_add(sp, &"upper_leg_l", Vector3(-5.0 * soak, 0, 0))
+		_add(sp, &"hips_offset", Vector3(0, -0.5 * soak, 0))
+	if wc > 0.001:
+		# The canter's rocking horse: the trunk tips back as she lifts her forehand and forward as she lands on it.
+		var rock := sin(ph) * wc
+		_add(sp, &"torso", Vector3(5.0 * wc + 6.0 * rock, 0, 0))
+		_add(sp, &"hips", Vector3(-4.0 * rock, 0, 0))
+		_add(sp, &"head", Vector3(-5.0 * rock - 3.0 * wc, 0, 0))
+		_add(sp, &"hips_offset", Vector3(0, 0, 0.5 * rock))
+	if ww > 0.001:
+		# Her walking back swings the seat side to side; the trunk stays over it.
+		var sway := sin(ph) * ww
+		_add(sp, &"hips", Vector3(0, 2.5 * sway, 3.5 * sway))
+		_add(sp, &"torso", Vector3(0, -1.5 * sway, -2.5 * sway))
+	# Leaning into a bend, more the faster she goes.
+	var lean := clampf(ride_turn * (4.0 + 10.0 * (wc + wg)), -12.0, 12.0)
+	# (An upright bone's roll tips its top toward -x: leaning to the figure's left is a negative roll.)
+	_add(sp, &"torso", Vector3(0, 0, -lean))
+	_add(sp, &"hips", Vector3(0, 0, -lean * 0.4))
+	_add(sp, &"head", Vector3(0, 0, lean * 0.6))
+	# Breathing stays.
+	_add(sp, &"torso", Vector3(-sin(t * style.t(&"breath_rate", 1.6)) * 1.2, 0, 0))
+	# The rein fists: her head nods them forward and back (walk twice a stride, canter and gallop once); the
+	# trot keeps them still (a steady contact as the rider rises); the forward seat carries them up her neck.
+	var nod := cos(ph * 2.0) * 0.5 * ww + cos(ph) * 1.0 * wc + cos(ph) * 1.4 * wg
+	var hand := Vector3(0.0, -1.4 * post - 0.6 * wg, nod + 1.0 * wg - 0.9 * post)
+	var ws := get_effective_weapon_stance()
+	var rr: Dictionary = (RigStances.RIDE[&"staff_r"] if ws == &"staff_channel" else RigStances.RIDE[&"r"]).duplicate()
+	var rl: Dictionary = (RigStances.RIDE[&"bow_l"] if ws == &"bow_draw" else RigStances.RIDE[&"l"]).duplicate()
+	rr.fist = (rr.fist as Vector3) + hand
+	rl.fist = (rl.fist as Vector3) + hand
+	var arms := RigPoseKit.pose({r = rr, l = rl})
+	for b in arms:
+		if b in ARMS:
+			sp[b] = arms[b]
+	return sp
+
+
+## Getting on (`mount`) or off (`dismount`): `from` is where the hips were (mount: standing beside her) or will
+## be measured from (dismount: in the saddle), rig-local metres from their rest place. The hips travel from
+## there to rest on an arc while the limbs play the style's clip; from her right side the clip is mirrored.
+func begin_mount(kind: StringName, from: Vector3) -> void:
+	_mclip = kind
+	_mclip_t = 0.0
+	_mclip_from = from
+	# Authored from her left: mounting, the saddle is to the rider's right (he stood at +x); dismounting he
+	# lands at her left, so the saddle he left is at -x from where he stands.
+	_mclip_mirror = (from.x < 0.0) if kind == &"mount" else (from.x > 0.0)
+	if kind == &"mount":
+		sit_w = 1.0
+		ride_w = 1.0
+	else:
+		sit_w = 0.0
+		ride_w = 0.0
+	event.emit(&"mount_start" if kind == &"mount" else &"dismount_start", {from = from})
+
+
+func mount_active() -> bool:
+	return _mclip != &""
+
+
+## A one-off gesture over whatever the body is doing (`whistle`: two fingers to the mouth, calling the horse).
+func play_gesture(kind: StringName) -> void:
+	if style.clip(kind).is_empty():
+		return
+	_gesture = kind
+	_gesture_t = 0.0
+	event.emit(kind, {})
+
+
+func _mount_layer(p: Dictionary, dt: float) -> void:
+	var c := style.clip(_mclip)
+	if c.is_empty():
+		_mclip = &""
+		return
+	_mclip_t += dt
+	var length := float(c.get("length", 0.7))
+	var u := clampf(_mclip_t / length, 0.0, 1.0)
+	var keys: Array = c.keys
+	var kp := {}
+	for i in range(keys.size() - 1):
+		if _mclip_t <= float(keys[i + 1][0]) or i == keys.size() - 2:
+			var f := clampf((_mclip_t - float(keys[i][0])) / maxf(float(keys[i + 1][0]) - float(keys[i][0]), 0.0001), 0.0, 1.0)
+			f = f * f * (3.0 - 2.0 * f)
+			kp = _lerp_pose(_clip_key(keys[i][1]), _clip_key(keys[i + 1][1]), f)
+			break
+	if _mclip_mirror:
+		kp = _mirror(kp)
+	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
+	# to the seat or to standing, which the layers beneath already hold).
+	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
+	var base_hips: Vector3 = p.get(&"hips_offset", Vector3.ZERO)
+	_blend_into(p, kp, w, false)
+	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
+	# settle; dismounting they rise off it, swing over and drop to standing.
+	# Up (or down) and across on their own timings: mounting the hips rise off the stirrup first and come over
+	# the saddle after, a little above it; dismounting they swing across first and drop after.
+	var ay: float
+	var ax: float
+	var lift: float
+	if _mclip == &"mount":
+		ay = smoothstep(0.1, 0.8, u)
+		ax = smoothstep(0.25, 1.0, u)
+		lift = sin(clampf((u - 0.3) / 0.6, 0.0, 1.0) * PI) * 0.12
+	else:
+		ax = smoothstep(0.08, 0.8, u)
+		ay = smoothstep(0.25, 0.95, u)
+		lift = sin(clampf(u / 0.55, 0.0, 1.0) * PI) * 0.1
+	var hip := Vector3(lerpf(_mclip_from.x, base_hips.x, ax), lerpf(_mclip_from.y, base_hips.y, ay), lerpf(_mclip_from.z, base_hips.z, ax))
+	p[&"hips_offset"] = hip + Vector3(0, lift, 0)
+	if _mclip_t >= length:
+		event.emit(&"mount_seated" if _mclip == &"mount" else &"dismount_land", {})
+		_mclip = &""
+
+
+func _gesture_layer(p: Dictionary, dt: float) -> void:
+	var c := style.clip(_gesture)
+	_gesture_t += dt
+	var length := float(c.get("length", 1.0))
+	if c.is_empty() or _gesture_t >= length:
+		_gesture = &""
+		return
+	var u := _gesture_t
+	var w := smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(length - 0.22, length, u))
+	var body := style.pose(_gesture)
+	for b in body:
+		_add(p, b, (body[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0))
+	if _gesture == &"whistle":
+		# Two fingers of the free (left) hand to the lips; a pulse of the head on each blast.
+		var hand := {l = {wrist = Vector3(2.4, 8.6, 4.4), out = Vector3(0.2, 0.0, 1.0), pole = Vector3(1.0, -0.6, -0.1)}}
+		var arm := RigPoseKit.pose(hand)
+		for b in arm:
+			if b in ARMS and String(b).ends_with("_l"):
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), arm[b], w)
+		var blast := maxf(0.0, sin((u - 0.2) * 14.0)) * smoothstep(0.2, 0.3, u) * (1.0 - smoothstep(0.7, 0.8, u))
+		_add(p, &"head", Vector3(-3.0 * blast, 0, 0))
+		_add(p, &"torso", Vector3(-1.5 * blast, 0, 0))
+		var g := p.get(&"gear_ik", Vector3.ZERO) as Vector3
+		if g.x > 0.0:
+			p[&"gear_ik"] = Vector3(g.x * (1.0 - w), g.y, g.z)
+
+
+## A clip key: &"" is standing (the rest pose), &"ride" the live seat.
+func _clip_key(name: StringName) -> Dictionary:
+	if name == &"":
+		return {hips_offset = Vector3.ZERO, hips = Vector3.ZERO, torso = Vector3.ZERO, head = Vector3.ZERO,
+			upper_leg_r = Vector3.ZERO, lower_leg_r = Vector3.ZERO, foot_r = Vector3.ZERO,
+			upper_leg_l = Vector3.ZERO, lower_leg_l = Vector3.ZERO, foot_l = Vector3.ZERO}
+	if name == &"ride":
+		return _ride_pose(0.0)
+	return style.pose(name)
+
+
+## The same pose on the other side: left and right swap, and turns about y and z change sign.
+static func _mirror(pose: Dictionary) -> Dictionary:
+	var out := {}
+	for b in pose:
+		var v: Vector3 = pose[b]
+		var s := String(b)
+		var nb: StringName = b
+		if s.ends_with("_r"):
+			nb = StringName(s.substr(0, s.length() - 2) + "_l")
+		elif s.ends_with("_l"):
+			nb = StringName(s.substr(0, s.length() - 2) + "_r")
+		if b == &"hips_offset" or s.begins_with("shoulder"):
+			out[nb] = Vector3(-v.x, v.y, v.z)
+		else:
+			out[nb] = Vector3(v.x, -v.y, -v.z)
+	return out
 
 
 # ---------- 4b. the guard's body ----------

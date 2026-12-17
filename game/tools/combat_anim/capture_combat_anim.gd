@@ -30,7 +30,8 @@ const ACTIONS := [
 	["light_right", "arming_sword", 30, false], ["light_left", "arming_sword", 30, false],
 	["light_overhead", "arming_sword", 30, false], ["light_thrust", "arming_sword", 30, false],
 	["heavy_overhead", "great_dane_axe", 60, false], ["heavy_right", "great_dane_axe", 60, false],
-	["heavy_left", "great_dane_axe", 60, false],
+	["heavy_left", "great_dane_axe", 60, false], ["heavy_thrust", "great_dane_axe", 60, false],
+	["block_raise", "arming_sword", 20, false], ["parry", "arming_sword", 30, false],
 	["block_impact", "arming_sword", 24, false], ["dodge", "arming_sword", 24, false],
 	["hit_light", "arming_sword", 24, false], ["hit_heavy", "arming_sword", 36, false],
 	["knockdown", "arming_sword", 48, false],
@@ -106,6 +107,11 @@ func _main() -> void:
 		if bool(row[3]) and _view == &"fp":
 			continue
 		await _action(row)
+	var want_ride := _only.is_empty()
+	for r: String in RIDE_ROWS:
+		want_ride = want_ride or _only.has(r)
+	if want_ride:
+		await _ride()
 	_note("done")
 	quit()
 
@@ -280,7 +286,15 @@ func _drive(name: String, f: int, a: Node3D, subject: Node3D) -> void:
 				a.call("command", &"attack_press", {"dir": StringName(name.substr(6))})
 			elif f == 4:
 				a.call("command", &"attack_release", {})
-		"heavy_overhead", "heavy_right", "heavy_left":
+		"block_raise":
+			if f == 2:
+				a.call("command", &"block", {"on": true})
+		"parry":
+			if f == 2:
+				a.call("command", &"block", {"on": true})
+			elif f == 5:
+				a.call("receive_hit", _blow(a, false, 4.0))
+		"heavy_overhead", "heavy_right", "heavy_left", "heavy_thrust":
 			if f == 2:
 				a.call("command", &"attack_press", {"dir": StringName(name.substr(6))})
 			elif f == 30:
@@ -335,6 +349,173 @@ func _drive(name: String, f: int, a: Node3D, subject: Node3D) -> void:
 				else:
 					subject.set("last_hit", {"heavy": true})
 				subject.call("fall", -fwd * 2.0)
+
+
+# ------------------------------------------------------------------ riding (the valley's own horse)
+
+const RIDE_ROWS := ["ride_mount", "ride_walk", "ride_trot", "ride_canter", "ride_gallop", "ride_dismount", "ride_whistle"]
+
+
+## The open heading from `p`: the one whose ground stays walkable and gentle the furthest (40 m at most).
+func _open_heading(p: Vector3) -> float:
+	var world: Variant = _lv.get("world")
+	var best := 0.0
+	var best_n := -1
+	for i in 24:
+		var yaw := TAU * float(i) / 24.0
+		var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+		var prev := float(world.call("ground_y_at", p.x, p.z))
+		var n := 0
+		for k in range(1, 21):
+			var q := p + fwd * (2.0 * k)
+			var gy := float(world.call("ground_y_at", q.x, q.z))
+			if absf(gy - prev) > 0.7 or not bool(world.call("is_walkable", Vector3(q.x, gy, q.z))):
+				break
+			prev = gy
+			n += 1
+		if n > best_n:
+			best_n = n
+			best = yaw
+	_note("ride: open heading %.2f rad, %d m clear" % [best, best_n * 2])
+	return best
+
+
+## The rider's strips: mount from beside her, walk, trot, canter, gallop, dismount, and the whistle that calls her.
+## The third-person camera rides beside her at a fixed offset (side-on, 6.5 m), so the horse stays in frame.
+func _ride() -> void:
+	var vm_script: Variant = load("res://scenes/valley/valley_mounts.gd")
+	var mounts: Variant = vm_script.call("of", _lv)
+	if mounts == null:
+		_note("ride: no ValleyMounts")
+		return
+	var pc: Variant = _lv.get("player_ctrl")
+	pc.set("camera_override", false)
+	var a := _actor()
+	mounts.call("grant_horse", 0)
+	var hb: Node3D = mounts.call("body", 0)
+	if hb == null:
+		_note("ride: no horse")
+		return
+	if String(hb.get("mode")) == "stabled":
+		mounts.call("saddle_horse", 0)
+	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
+	_lv.call("action_select_weapon_slot", 1)
+	var start := _home + Vector3(4.0, 0.0, 4.0)
+	var yaw := _open_heading(start)
+	hb.call("place", start, yaw)
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var left := Vector3(fwd.z, 0.0, -fwd.x)
+	# The hero stands at her near (left) side by the saddle, facing along her.
+	_place_hero(start + left * 1.25, yaw)
+	pc.call("set_view", _view)
+	await _frames(40)
+	_heal()
+	var shots_cam := func() -> void:
+		if _view == &"tp":
+			var c := hb.global_position
+			var f := (hb.call("forward") as Vector3)
+			var side := Vector3(f.z, 0.0, -f.x)
+			_cam.global_position = c + side * 6.5 + Vector3(0, 1.7, 0) + f * 0.3
+			_cam.look_at(c + Vector3(0, 1.45, 0) + f * 0.3)
+			_cam.make_current()
+			pc.set("camera_override", true)
+		else:
+			pc.set("cam_yaw", float(hb.get("heading")) + PI)
+			pc.set("cam_pitch", -0.12)
+			var main: Camera3D = pc.get("cam")
+			if main != null:
+				main.make_current()
+	# mount
+	_mounts = mounts
+	await _ride_strip("ride_mount", 36, shots_cam, _ride_drive.bind("mount"))
+	# walk (crouch collects her), trot (forward), canter (sprint, under 1.2 s), gallop (sprint held)
+	await _ride_go(a, hb, false, true, 1.5, shots_cam)
+	await _ride_strip("ride_walk", 30, shots_cam, Callable())
+	await _ride_go(a, hb, false, false, 1.5, shots_cam)
+	await _ride_strip("ride_trot", 30, shots_cam, Callable())
+	await _ride_go(a, hb, true, false, 0.35, shots_cam)
+	await _ride_strip("ride_canter", 24, shots_cam, Callable())
+	await _ride_go(a, hb, true, false, 1.2, shots_cam)
+	await _ride_strip("ride_gallop", 30, shots_cam, Callable())
+	# halt, then step down
+	a.call("command", &"move", {"dir": Vector3.ZERO, "sprint": false})
+	a.call("command", &"crouch", {"on": false})
+	for i in 150:
+		shots_cam.call()
+		await process_frame
+		if absf(float(hb.get("speed"))) < 0.05:
+			break
+	await _frames(20)
+	await _ride_strip("ride_dismount", 36, shots_cam, _ride_drive.bind("dismount"))
+	# the whistle: she is sent 30 m off, the hero calls her
+	pc.set("camera_override", false)
+	var away := a.global_position + fwd * 30.0
+	hb.call("place", away, yaw)
+	_place_hero(a.global_position, yaw)
+	await _frames(30)
+	if _view == &"tp":
+		_aim_tp(a, yaw)
+	else:
+		var main2: Camera3D = pc.get("cam")
+		if main2 != null:
+			main2.make_current()
+	await _ride_strip("ride_whistle", 40, Callable(), _ride_drive.bind("call_horse"))
+	a.call("command", &"move", {"dir": Vector3.ZERO, "sprint": false})
+
+
+var _mounts: Variant = null
+
+
+func _ride_drive(f: int, what: String) -> void:
+	if f == 3:
+		_note("ride: %s -> %s" % [what, str(_mounts.call(what, 0))])
+
+
+## Rides on for `secs` (not captured) at the asked gait.
+func _ride_go(a: Node3D, hb: Node3D, sprint: bool, collect: bool, secs: float, cam_fn: Callable) -> void:
+	a.call("command", &"move", {"dir": hb.call("forward"), "sprint": sprint})
+	a.call("command", &"crouch", {"on": collect})
+	for i in int(secs * 30.0):
+		a.call("command", &"move", {"dir": hb.call("forward"), "sprint": sprint})
+		cam_fn.call()
+		await process_frame
+	_note("ride: gait %s %.2f m/s" % [str(hb.get("gait")), float(hb.get("speed"))])
+
+
+## One riding strip: the camera keeps its place beside her every frame, `drive` is called per frame.
+func _ride_strip(name: String, n: int, cam_fn: Callable, drive: Callable) -> void:
+	var a := _actor()
+	var shots: Array[Image] = []
+	var centres: Array[Vector2] = []
+	var beats: Array[String] = []
+	var beat_frame := [0]
+	var on_beat := func(kind: StringName, _info: Dictionary) -> void: beats.append("%d:%s" % [beat_frame[0], kind])
+	if a.has_signal(&"anim_event"):
+		a.connect(&"anim_event", on_beat)
+	for f in n:
+		beat_frame[0] = f
+		if drive.is_valid():
+			drive.call(f)
+		if (a.get("carrier") != null) and not name in ["ride_mount", "ride_dismount"]:
+			var hb: Node3D = a.get("carrier")
+			a.call("command", &"move", {"dir": a.get("move_dir") if (a.get("move_dir") as Vector3).length() < 0.01 else hb.call("forward"), "sprint": a.get("sprint")})
+		if cam_fn.is_valid():
+			cam_fn.call()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		shots.append(root.get_texture().get_image())
+		if f == 0:
+			var feet := world_feet(a.global_position)
+			var cam := root.get_camera_3d()
+			var top := cam.unproject_position(feet + Vector3(0, 3.1, 0))
+			var bot := cam.unproject_position(feet + Vector3(0, -0.3, 0))
+			var k := Vector2(shots[0].get_size()) / root.get_visible_rect().size
+			centres.append(Vector2((top.x + bot.x) * 0.5, (top.y + bot.y) * 0.5) * k)
+			centres.append(Vector2(0, absf(bot.y - top.y) * k.y))
+	if a.has_signal(&"anim_event") and a.is_connected(&"anim_event", on_beat):
+		a.disconnect(&"anim_event", on_beat)
+	_note("%s beats: %s" % [name, " ".join(beats)])
+	_save_sheet(name, shots, centres, _view == &"tp")
 
 
 ## A blow from in front (the guard faces it): the receive_hit info the encounter's fighters send.

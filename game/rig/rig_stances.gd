@@ -134,6 +134,17 @@ const BOW_LOOSED := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head
 	l = {fist = Vector3(8.4, 6.5, 4.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.985, 0.0, 0.17), out = Vector3(1.0, 0.0, 0.0)},
 	r = {wrist = Vector3(-7.8, 7.6, 1.4), out = Vector3(0.0, 0.0, 1.0), pole = Vector3(-0.8, -0.3, -0.5)}}
 
+## Riding (combat-anim round two; RigAnimator._ride_pose): the rein fists low before the belt over the pommel,
+## close together, knuckles forward. What the right hand holds is carried low along her off shoulder, point
+## down and out, clear of her neck and of the rider's face; a staff is carried upright like a lance, a bow in
+## the left fist canted up and out. The animator nods the fists with her head and lowers them in the forward seat.
+const RIDE := {
+	r = {fist = Vector3(-1.9, 1.5, 4.4), fwd = Vector3(-0.55, -0.45, 0.70), up = Vector3(-0.3, 0.9, 0.3)},
+	l = {fist = Vector3(1.9, 1.5, 4.4), fwd = Vector3(0.55, -0.45, 0.70), up = Vector3(0.3, 0.9, 0.3)},
+	staff_r = {fist = Vector3(-2.4, 1.7, 4.4), fwd = Vector3(-0.22, 0.96, 0.18), up = Vector3(0.0, 0.18, -0.98)},
+	bow_l = {fist = Vector3(2.2, 1.7, 4.4), fwd = Vector3(0.40, 0.62, 0.68), up = Vector3(-0.2, 0.75, -0.62)},
+}
+
 ## Swing keys. blade = one hand; the left arm is left out, so it stays where the stance holds it (a shield
 ## stays up through a cut). heavy = two hands: the right is the rear hand and the left follows the haft
 ## (gear_ik); with arms this short a two-handed weapon cannot point across to the fighter's right or
