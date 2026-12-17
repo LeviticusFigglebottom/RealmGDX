@@ -10,6 +10,105 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
+## Fourth pass (December 17): SOAK-07, shipped caches, the inn built behind play, draw calls
+
+Windowed runs here used `gdrun.sh -m` (door_perf, `ship1`, `ship2`) or `-w` (route_perf `exp=3`, `dc2`). Other
+lanes' headless jobs ran beside every one. CPU load (total, sampled every 5 s) is given as avg / p10 / p90.
+
+**SOAK-07 (the "too far away" errors).** The cause was explicit Euler springs in `RigAnimator`: the guard kick spring
+(w0 18, zeta 0.55) goes unstable when w0·dt is large (the soak's x5 time scale, or any long frame). `hips_offset`
+grew about 2.2x per frame, flipping sign, until Actor1001's hurtbox Areas left the physics world. It came in with the
+combat-anim merge `a59556fd`. Each spring is now substepped to at most 1/120 s. test_valley_soak went from 6 064
+errors to 9/9 with 0. The lead merged the fix into integration `38811281`.
+
+**Shipped caches.** The voxel field, the craft volumes and the Flagon's dungeon are built at export for the default
+seed and settings and shipped in `game/shipped_cache/` (13 files: field 1, craft 11, dungeon 1).
+- **Size added to the Windows package: 5 817 699 bytes (5.5 MiB).**
+- Files are keyed by `CONTENT_VERSION` (in `game/core/shipped_cache.gd`) and the world's identity (seed, biome, pads,
+  dungeon config), not by script hashes. A user cache, if present, is still used first. Arbitrary seeds miss the
+  shipped files and build cold as before.
+- `tools/ci/shipped_cache_check.sh` rebakes with an empty user folder and fails if any byte differs from the
+  manifest (`--write` rebakes). It passes on this commit. Whoever changes world output bumps `CONTENT_VERSION` and
+  rebakes.
+- The export preset includes `shipped_cache/*.bin`.
+- test_shipped_cache 4/4.
+
+**Cold New Journey with an empty APPDATA (shipped caches only):**
+
+| Run | CPU avg / p10 / p90 | New Journey: first frame / longest frozen / card down | Before (third pass, cold) |
+|---|---|---|---|
+| ship1 | 56 / 35 / 86 | 16 297 / 1 562 / 16 608 ms | 49 119–49 645 / 1 564–8 522 / 49 686–50 175 |
+| ship2 | 51 / 36 / 86 | 19 249 / 1 896 / 19 602 ms | (same) |
+
+Both runs logged "Dungeon: loaded from cache" with no user cache. ship2's fresh user folder ended the run with
+no cache `.bin` at all, so the field, craft and dungeon were never built cold: each came from the shipped files. **A new
+player's first load fell from about 49 s to 16–19 s.**
+
+**The inn built behind play.** On Continue and New Journey, the launcher now shows the valley first. 1.5 s later it
+builds the Flagon parked, in named steps, within about 3 ms of each frame:
+- The inn scene and its sounds load on worker threads first.
+- The dungeon meshes are a resumable state machine (`build_meshes_step`).
+- The regulars spawn one a frame. `_build_life`, the matter stream and the world HUD mount are split into steps.
+- The steps that only matter inside (the world HUD's screens, about 0.7–1 s of UI code; the critters; the prefs) run
+  behind the door's card. A half-built inn is finished there too.
+
+| Run | CPU avg / p10 / p90 | Continue: first frame / card down | Before (third pass, warm) |
+|---|---|---|---|
+| ship1 | 56 / 35 / 86 | 17 834 / 18 115 ms | 21 274–23 489 / 21 686–23 949 |
+| ship2 | 51 / 36 / 86 | **14 599 / 14 832 ms** | (same) |
+
+- **Warm Continue is 14.6–17.8 s: the 12 s target is not met.** The inn is now off the load. What is left is the
+  valley itself: world_build 11.7–12.3 s (dressing 4.3 s, terrain 1.9 s, flora 1.8 s, merge 1.8 s), hud_and_pause
+  1.9–2.0 s, economy_binding 1.1–1.2 s and session boot 1.4 s, all at about 50% CPU from other lanes.
+- **Staged build in play:**
+  - headless DP09: worst step 101–133 ms over 534–616 frames, 1.8–2.1 s of main-thread time in all;
+  - windowed ship2: 307 frames, 2.9 s main, worst frame share 190 ms.
+
+  Steps of 100 ms or more are left in play: `inn.matter_view` (the region clone reads back six meshes, about 130 ms)
+  and, on a loaded PC, `inn.p.to_collision` and `inn.dress`. **"Never hitch" is not met yet.** The New Journey 10 s
+  walk had 9 frames over 100 ms (worst 212 ms). Some of them are pipeline compiles, not the inn.
+- **The first door-in's card is now down at 3.1 s** (was 1.24–1.40 s), because the door finishes the world HUD and
+  the critters (`finish_ms` 1.1 s) and sweeps the inn's pipelines (0.7 s). Later door-ins: 0.54–0.68 s, and
+  door-outs 0.55–0.58 s.
+- The inn scene's start cost went from 896 ms to 12 ms, because it now loads on a worker.
+- test_door_parking 10/10: DP09 (the inn builds parked behind play, the camera is kept, the groups stay clean, the
+  first door-in walks into the same inn) and DP10 (a half-built inn is finished by the door's card and freed at a
+  return to the title, with 0 orphans).
+
+**Draw calls in the square** (route_perf `exp=3`, 12 stops round the square, `-w`, `RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME`
+including the shadow passes):
+
+| Run | CPU avg / p10 / p90 | Max over the 12 stops | Base at the peak | Encounters hidden drop |
+|---|---|---|---|---|
+| dc1 (before) | 58 / 44 / 75 | 337 | 340 | 67 |
+| dc2 (after) | 55 / 39 / 77 | **335** | 341 | 36 |
+
+- `ValleyCombatEncounters` now has a draw range of 130 m for its non-MultiMesh parts.
+- The 365–384 figure was the **dungeon** scene's row (dc1: p50 373, max 383). On integration `a83b52c9` it is
+  p50 333, max 339, after the scenes lane turned off the critters' shadows.
+- **Every view measured is at or under 350: the square 335, the dungeon 339, the inn 323, the hamlet 222.**
+- `frames/drawcalls_square_peak_335.png` shows the peak view (u = 0.92). It looks north over the fountain, with the
+  striped market stalls, the half-timbered houses, the bunting and the forest ridge, the player in the foreground,
+  and the first-evening card at the left.
+
+**Scene rows after the hamlet haze fix** (route_perf, 30 s standing, `-w`; dc1 at CPU 58 / 44 / 75, dc2 at
+55 / 39 / 77):
+
+| Scene | dc1: avg fps / 1% low | dc2: avg fps / 1% low |
+|---|---|---|
+| Hamlet | 4.6 / 3.5 | **79.1 / 26.0** |
+| Inn | 70.5 / 25.0 | 45.9 / 8.4 |
+| Dungeon | 80.5 / 18.3 | 50.8 / 11.2 |
+
+- The hamlet's volumetric fog was the cause of its 4.6 fps.
+- The inn and dungeon rows in dc2 had GPU frames of 40–65 ms within their first second, while my own headless suite
+  ran beside them. They need a `-m` rerun before anyone reads them as a regression.
+
+**`InnBubble._slide_off_heads`** (cloud E's fix): `tools/perf/head_slide_probe.gd` times it in the settled inn over
+600 physics frames, headless. With 10 actors: avg 0.022 ms, p99 0.047 ms, max 0.076 ms. No actor took the
+extra `test_move` branch: every one at rest had a floor contact. **That is well under the 0.2 ms bar, so it needs no
+stagger.** The worst case would be 20 actors all taking `test_move` in the same frame. That has not been measured.
+
 ## What changed (second pass)
 
 1. **The loading card moves while the game loads** (`ui/loading_veil.gd`, `core/load_trace.gd`).
@@ -269,6 +368,15 @@ All headless through `gdrun`:
 
 ## Not finished
 
+Fourth pass:
+- **Warm Continue: 14.6–17.8 s, not 12 s.** The inn is off the load. What remains is the valley's own build and its
+  UI.
+- **Staged inn steps of 100–190 ms are left in play**, `inn.matter_view` first among them.
+- **The first door-in's card is at 3.1 s**, past the 1.5 s target, because it now finishes the world HUD.
+- **The inn and dungeon fps in dc2 need a `-m` rerun.**
+- **The quiet-PC ship gate is not run.**
+
+Second and third passes (kept for the record):
 - **Warm Continue ≤ 12 s: not met (21.3 s).** The obvious next steps, in size order:
   - build the inn after the valley is shown, in slices behind play (6.3 s off the load); the people (1.5 s) and the
     dungeon tile wait (1.8 s) are the big parts;

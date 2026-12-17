@@ -79,7 +79,13 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	# quarter of a second to read back, so it is kept on disk under a key made of exactly those inputs.
 	var cache_path := _cache_path(pad_list)
 	build_steps = {"cached": false}
-	if cache_path == "" or not _cache_read(cache_path):
+	# P1 perf: on a miss, the copy shipped in the package for the default world (keyed by content, not scripts).
+	var ship_id := _ship_identity(pad_list)
+	var shipped := _Shipped.find("field", ship_id) if cache_path != "" else ""
+	if shipped != "" and (cache_path == "" or not FileAccess.file_exists(cache_path)) and _cache_read(shipped):
+		build_steps["cached"] = true
+		build_steps["shipped"] = true
+	elif cache_path == "" or not _cache_read(cache_path):
 		var t1 := Time.get_ticks_msec()
 		_build_design_grids()
 		build_steps["design_ms"] = Time.get_ticks_msec() - t1
@@ -98,6 +104,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 		build_steps["bumps_ms"] = Time.get_ticks_msec() - t1
 		if cache_path != "":
 			_cache_write(cache_path)
+			_Shipped.bake_copy("field", ship_id, cache_path)
 	else:
 		build_steps["cached"] = true
 	var lo := 1 << 30
@@ -115,6 +122,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 # ------------------------------------------------------------------ disk cache
 
 const CACHE_DIR := "user://cache"
+const _Shipped := preload("res://core/shipped_cache.gd")
 const CACHE_PREFIX := "voxel_field_"
 const CACHE_MAGIC := 0x56464C33         # "VFL3"
 const CACHE_KEEP := 4                   # files kept (other worktrees and seeds share the folder)
@@ -125,6 +133,11 @@ const CACHE_INPUTS: Array[String] = [
 
 ## "" when the cache cannot be trusted: neither a script's source nor its compiled tokens are readable, or the
 ## environment sets REALM_NO_FIELD_CACHE. The key also holds the engine version (b-load).
+## What the field is made of, without the scripts that make it: the shipped copy's key.
+func _ship_identity(pad_list: Array) -> String:
+	return "%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]
+
+
 func _cache_path(pad_list: Array) -> String:
 	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
 		return ""
