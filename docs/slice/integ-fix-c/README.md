@@ -269,6 +269,7 @@ an interact filter. A PC look at the falls from beyond 170 m (rocks should fade 
 - `data_tools_ci.sh`: 55/55 passed.
 - `overhaul_checks_ci.sh`: exit 0 (pytest 68 passed; rig_scale and road_vignettes PASS; gear_clearance, ground_confetti,
   perf_budget, ui_layout NEEDS_PC as everywhere on Linux).
-- Core list: running (WIP; `test_ai_round_three` R3-PERF-02 failed under load at 44 of ~114, to rerun alone).
+- Core list: restarted at 19:20 UTC (the first run shared its log folder with another lane's run and its results
+  could not be told apart; discarded).
 
 GATES_SECTION
