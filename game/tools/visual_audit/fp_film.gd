@@ -19,6 +19,7 @@ var _only: PackedStringArray = ["sword", "axe", "bow"]
 var _lv: Node
 var _n := 0
 var _dir := ""
+var _shots := true                  # false hides what the player has shot, to tell it from the weapon in his hand
 
 
 func _initialize() -> void:
@@ -27,6 +28,8 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",")
+		elif a == "shots=0":
+			_shots = false
 	_main.call_deferred()
 
 
@@ -53,6 +56,7 @@ func _main() -> void:
 	await _wait(150)
 	var pc: PlayerController = _lv.get("player_ctrl")
 	pc.input_enabled = false
+	(_lv.get("player_projectiles_root") as Node3D).visible = _shots
 	_lv.call("set_live_weather", "clear")
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(RES)
