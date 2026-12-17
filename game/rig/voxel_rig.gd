@@ -38,6 +38,7 @@ extends Node3D
 const S := 1.0 / 16.0
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
 const GRIP_REACH := 7.75         # voxels a shoulder can put a fist from its rest joint (arm 5.5 + roll)
+const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
 const QUIVER_AT := Vector3(-5.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
 const QUIVER_LEAN := 24.0                       # degrees
@@ -234,7 +235,15 @@ func _gear_ik(g: Vector3) -> void:
 	var torso: Node3D = bones[&"torso"]
 	var carried := held(&"weapon_r")
 	if carried != null and carried.get_parent() == sockets.get(&"weapon_r", null):
-		carried.position = Vector3(0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S, 0.0)
+		# The hand takes the haft where the butt stands on the ground, whatever its height (PLANT_FULL = wholly so).
+		var slide := 0.0
+		if g.z > 0.001 and carried.has_meta(&"butt_m"):
+			var sock := (carried.get_parent() as Node3D).global_transform
+			var up := sock.basis.y.normalized().dot(global_transform.basis.y.normalized())
+			if up > 0.5:
+				var hand_h := (global_transform.affine_inverse() * sock.origin).y
+				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
+		carried.position = Vector3(0.0, slide, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null

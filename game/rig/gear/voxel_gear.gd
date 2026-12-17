@@ -40,8 +40,6 @@ const SURFACES := {"MATTE": 0, "LEAF": 1, "STONE": 2, "WOOD": 3, "METAL": 4, "GL
 const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
 const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
-## The bow is gripped on the inner side of the fist so the string runs beside the forearm, not through it.
-const BOW_OFFSET := Vector3(-1.5, 0.0, 0.0)
 ## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
 ## 0.5 / 0.68 / 0.84: at a centimetre a voxel the world's values draw a black line round every ring and rivet.
 const AO_LEVEL: Array[float] = [0.62, 0.76, 0.88, 1.0]
@@ -152,15 +150,14 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		root = Node3D.new()
 	root.name = "Weapon_" + arch
 	var mk: Dictionary = it.get("markers", {})
-	var shift := BOW_OFFSET * S if is_bow else Vector3.ZERO
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	mi.mesh = _mesh(arch, tier)
-	mi.transform = Transform3D(FORM_TO_ITEM, shift)
+	mi.transform = Transform3D(FORM_TO_ITEM, Vector3.ZERO)
 	root.add_child(mi)
 	# A bow has no blade; its "segment" is the stave, for trails and tools that expect the markers.
-	var base := _stand(mk.get("Base", [0, 0, -0.3])) + shift
-	var tip := _stand(mk.get("Tip", [0, 0, 0.3])) + shift
+	var base := _stand(mk.get("Base", [0, 0, -0.3]))
+	var tip := _stand(mk.get("Tip", [0, 0, 0.3]))
 	for pair: Array in [["BaseSocket", base], ["TipSocket", tip], ["Base", base], ["Tip", tip]]:
 		_marker(root, pair[0], pair[1])
 	if mk.has("GripL"):
@@ -174,7 +171,7 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		bow.mesh_inst = mi
 		var nocks: Array = it.get("nocks", [])
 		for k in nocks.size():
-			bow.frames.append({mesh = mi.mesh if k == 0 else null, nock = _stand(nocks[k]) + shift})
+			bow.frames.append({mesh = mi.mesh if k == 0 else null, nock = _stand(nocks[k])})
 		bow.nock = _marker(root, "StringNock", bow.frames[0].nock if not bow.frames.is_empty() else Vector3.ZERO)
 		if has_item("arrow"):
 			var arrow := build_arrow(tier)
@@ -187,8 +184,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		(root as StaffRig).mesh_inst = mi
 	root.set_meta(&"gear_voxel", true)
 	if arch == "spell_staff":
-		# A walking staff may be held this many voxels above its grip (VoxelRig gear_ik.z), butt on the ground.
-		root.set_meta(&"grip_slide_vox", 2.5)
+		# A walking staff is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
+		root.set_meta(&"butt_m", -mi.mesh.get_aabb().position.z if mi.mesh != null else 0.0)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "weapon_r"))))
 	root.set_meta(&"archetype", arch)
 	root.set_meta(&"material_tier", tier)

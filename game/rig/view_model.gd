@@ -137,11 +137,12 @@ const OFF_POSES := {
 		lowered = {grip = Vector3(-0.55, -0.52, -0.85), up = Vector3(0.25, 0.25, -0.93), elbow = Vector3(-0.30, -0.75, 0.60)},
 	},
 	# The bow is canted across the view at rest, so its curve and the string read; drawn, it comes up beside the
-	# sight line with the arrow running in toward the crosshair, seen a third from the side (weapons lane).
+	# sight line with the arrow on the aim. `aim` is where the bow shoots; the wrist bends between it and the
+	# forearm, so the string runs beside the forearm and not through it (weapons lane).
 	&"bow": {
-		ready = {grip = Vector3(-0.40, -0.36, -0.98), up = Vector3(0.42, 0.84, -0.34), elbow = Vector3(-0.74, -0.30, 0.60)},
-		drawn = {grip = Vector3(-0.42, -0.27, -1.12), up = Vector3(-0.06, 0.99, -0.05), elbow = Vector3(-0.27, -0.14, 0.95)},
-		lowered = {grip = Vector3(-0.48, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.60, -0.30, 0.74)},
+		ready = {grip = Vector3(-0.40, -0.36, -0.98), up = Vector3(0.42, 0.84, -0.34), elbow = Vector3(-0.42, -0.62, 0.66), aim = Vector3(0.74, 0.30, -0.60)},
+		drawn = {grip = Vector3(-0.42, -0.27, -1.12), up = Vector3(-0.06, 0.99, -0.05), elbow = Vector3(-0.46, -0.34, 0.82), aim = Vector3(0.08, 0.05, -0.99)},
+		lowered = {grip = Vector3(-0.48, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.35, -0.66, 0.66), aim = Vector3(0.60, 0.30, -0.74)},
 	},
 }
 
@@ -343,13 +344,7 @@ func _make_arm(side: StringName) -> Node3D:
 	var sock := Node3D.new()
 	sock.name = "Socket"
 	sock.basis = VoxelGear.GRIP_FRAME
-	var sockets: Dictionary = _desc.get("sockets", {}) as Dictionary
-	var sock_key := StringName("weapon" + String(side))
-	if sockets.has(sock_key):
-		var sd: Array = sockets[sock_key]
-		sock.position = ((sd[1] as Vector3) - hand_j) * S
-	else:
-		sock.position = Vector3.ZERO
+	sock.position = Vector3(0.0, -VoxelRig.FIST_DROP * S, 0.0)      # the centre of the fist, as on the body
 	if side == &"_r":
 		_sock_local = sock.position
 	arm.add_child(sock)
@@ -770,7 +765,13 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var lz := (_cur_l.up as Vector3) - ly * (_cur_l.up as Vector3).dot(ly)
 		lz = lz.normalized() if lz.length_squared() > 0.0001 else Vector3.UP
 		var lbas := Basis(ly.cross(lz).normalized(), ly, lz)
-		(arm_l.get_node("Socket") as Node3D).basis = VoxelGear.GRIP_FRAME
+		var hold := Basis.IDENTITY
+		if _cur_l.has("aim"):
+			var hy := -(_cur_l.aim as Vector3).normalized()
+			var hz := (_cur_l.up as Vector3) - hy * (_cur_l.up as Vector3).dot(hy)
+			hz = hz.normalized() if hz.length_squared() > 0.0001 else lz
+			hold = lbas.inverse() * Basis(hy.cross(hz), hy, hz)
+		(arm_l.get_node("Socket") as Node3D).basis = hold * VoxelGear.GRIP_FRAME
 		arm_l.transform = Transform3D(lbas, lgrip - lbas * (arm_l.get_node("Socket") as Node3D).position)
 
 	if fp_kit == &"bow" and weapon != null and draw > 0.02:
@@ -778,7 +779,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var nock := weapon.get_node_or_null("StringNock") as Node3D
 		if nock != null:
 			var np: Vector3 = arm_l.transform * (arm_l.get_node("Socket") as Node3D).transform * weapon.transform * nock.position
-			var aim: Vector3 = -arm_l.transform.basis.y          # the arrow flies along the bow hand's -y
+			var aim: Vector3 = (arm_l.transform.basis * (arm_l.get_node("Socket") as Node3D).basis).z.normalized()   # item +Z: where it shoots
 			grip = grip.lerp(np, smoothstep(0.0, 0.35, draw))
 			blade_dir = blade_dir.slerp((aim + Vector3(0, 0.6, 0)).normalized(), smoothstep(0.0, 0.35, draw)).normalized()
 	if fp_kit == &"bow" and weapon != null:
@@ -927,9 +928,12 @@ func _bow_fp(_grip: Vector3) -> Vector3:
 
 
 static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
-	return {grip = (a.grip as Vector3).lerp(b.grip, t),
+	var out := {grip = (a.grip as Vector3).lerp(b.grip, t),
 		up = (a.up as Vector3).normalized().slerp((b.up as Vector3).normalized(), t),
 		elbow = (a.elbow as Vector3).normalized().slerp((b.elbow as Vector3).normalized(), t)}
+	if b.has("aim"):
+		out["aim"] = (a.get("aim", b.aim) as Vector3).normalized().slerp((b.aim as Vector3).normalized(), t)
+	return out
 
 
 ## A rest / guard / driven-back pose of the current kit (a copy).

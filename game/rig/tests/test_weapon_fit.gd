@@ -22,7 +22,7 @@ const DT := 1.0 / 60.0
 const GRIP_CM := 2.0
 const EDGE_DEG := 25.0
 const GUARD_DEG := 30.0
-const REST_DEG := 65.0
+const REST_DEG := 40.0            # beyond this a camera at the front quarter sees the board edge-on
 const AIM_DEG := 6.0
 const TWO_EDGED: Array[String] = ["arming_sword", "bastard_longsword", "lucerne_warhammer", "ash_spear", "rondel_dagger"]
 const NO_EDGE: Array[String] = ["flanged_mace", "spell_staff"]
@@ -105,21 +105,21 @@ func _kits() -> Array:
 
 
 func _arm(actor: RigActor, arch: String, shield: String) -> Array:
-	var hands := int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1))
-	var spec: Dictionary = WeaponLoadoutController._archetype_spec(arch)
-	var fam: StringName = &"ranged" if arch == "recurve_bow" else (&"heavy" if hands >= 2 else &"blade")
+	# As the valley arms the hero (living_valley._apply_active_weapon_loadout_to_player) and EncounterActor a foe.
+	var mv := WeaponLoadoutController.get_moveset_profile(arch, "", shield != "", "steel")
+	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
 	actor.fsm.set_block(false)
 	actor.family = fam
 	actor.fsm.family = fam
 	actor.anim.family = fam
 	actor.anim.bow_draw_weight = 0.0
-	actor.set_weapon_stance(RigAnimator.resolve_weapon_stance(fam, StringName(String(spec.get("stance_id", "blade_1h"))), shield != ""))
+	actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 	var item := WeaponKit.make_archetype(arch)
 	actor.rig.hold(&"weapon_r", item)
 	actor.weapon = item
 	var sh: Node3D = WeaponKit.make_shield(shield) if shield != "" else null
 	actor.rig.hold(&"weapon_l", sh)
-	actor.anim.shield_raised = sh != null
+	actor.anim.shield_raised = false
 	actor.anim.ready = true
 	actor.vitals.stamina = actor.vitals.max_stamina
 	return [item, sh]
