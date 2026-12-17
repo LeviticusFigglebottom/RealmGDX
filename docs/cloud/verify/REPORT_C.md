@@ -5,7 +5,8 @@
 | Time (UTC) | Head / tip | Gate | Result | Failures |
 |---|---|---|---|---|
 | 12:13 | integration moved to `38342b39` (cloud-E triage + two prod-scenes merges; 9 game files) | data_tools + delta + full additions | queued behind the 11bc98df core run (more than half done, not interrupted) | |
-| 11:45- | integration `11bc98df` | core (114 = 5 Py + 109 Godot) | running: 84/114 done at 12:25, 0 failures so far; rule ON (logs re-checked): 1 new failure, test_valley_load_stress (F11) | |
+| 12:55- | integration `38342b39` | delta (33 core suites touching LivingValley, HamletDemo, ValleyEconomyBinding, GraphicsQuality, ...) + the 17 full-only suites = 50 | running | |
+| 11:45-12:53 | integration `11bc98df` | core (114 = 5 Py + 109 Godot) | **114/114** (4085 s); with the script-error rule **113/114** | rule: test_valley_load_stress (F11, exit-time, TEMPORARY allow-list row) |
 | 12:00 | prod-combat-anim `7eb96ed5` | data_tools | 52/55 | fork_drift doc (1466 -> 1488), save_audit tests + mapping (people's figure_stage/head_stage writes unmapped, F6) |
 | 12:10 | prod-weapons `232832e4` | data_tools | 52/55 | same three as combat-anim |
 | 11:47 | integration `11bc98df` | data_tools | **55/55** | none |

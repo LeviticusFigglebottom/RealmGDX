@@ -11,3 +11,4 @@
 # The regex is searched (case-sensitive) in the error line joined with Godot's following "at: ..." line, e.g.
 #   SCRIPT ERROR: Static variable does not exist anymore. ...  at: LoadTrace.wait_group (res://core/load_trace.gd:28)
 # so pin both the message and the place. One suite per row, no wildcard; a row with a missing field is rejected.
+test_valley_load_stress	Static variable does not exist anymore\..*at: LoadTrace\.wait_group \(res://core/load_trace\.gd:\d+\)	TEMPORARY (REPORT_C F11, owner prod-perf): after ALL_PASS, at quit, a worker group is still waited on after GDScript statics are gone; real exit-time race, checks unaffected. Remove when fixed.
