@@ -608,6 +608,7 @@ func load_history(p_ignite_year: int) -> bool:
 	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, CreatorJourney.slot_desc_or(local_slot, RigParts.villager()), &"", 1001)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
+	HeroVoice.mount(player_actor, local_slot)   # P5: the character's voice for the player's barks
 
 	# Wire SwimController + NeedsSim (wet_cold) onto the Belorgard player RigActor (ready for ponds/water volumes).
 	water_field = SwimController.WaterField.new(Vector2i(world.nx, world.nz), HamletWorld.S, world.off)
@@ -866,6 +867,10 @@ func _needs_env_for_player() -> Dictionary:
 
 func _on_needs_bark(sl: int, kind: StringName, text: String) -> void:
 	if sl != local_slot or sound_bank == null:
+		return
+	var hv: HeroVoice = player_actor.get_node_or_null(^"HeroVoice") as HeroVoice if is_instance_valid(player_actor) else null
+	if hv != null:
+		hv.speak(kind, text)   # P5: the shiver in the character's own voice (and its caption)
 		return
 	sound_bank.emit_bark_caption(local_slot, kind, text, "", SoundBank.BUS_VOICE)
 

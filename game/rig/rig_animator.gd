@@ -82,6 +82,8 @@ var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by R
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
+var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
+var hips_rest := 0.5625
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
@@ -291,8 +293,11 @@ func evaluate(dt: float) -> Dictionary:
 	if dt > 0.0:
 		var w0 := style.t(&"hit_freq", 15.0)
 		var zeta := style.t(&"hit_zeta", 0.38)
-		_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * dt
-		hit += _hit_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * h
+			hit += _hit_v * h
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
@@ -925,6 +930,17 @@ func _bow_tremble(p: Dictionary) -> void:
 		_add(p, &"hips_offset", Vector3(0.0, 0.0, -0.5 * kick) * S)
 
 
+## SOAK-07 (perf lane): the springs above are stepped explicitly, and a step is only stable while w0 * dt stays
+## small. A long frame (a hitch, a load, Engine.time_scale) made the guard's kick (w0 18) grow by about 2.2x a
+## frame until the hurtboxes on the bones left the physics world ("Object went too far away"). Each spring is
+## now stepped in pieces of at most 1/120 s, whatever the frame.
+const SPRING_STEP := 1.0 / 120.0
+
+
+static func _spring_steps(dt: float) -> int:
+	return clampi(ceili(dt / SPRING_STEP), 1, 64)
+
+
 # ---------- 3c. riding: the seat by gait, mounting and dismounting, the whistle ----------
 
 const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
@@ -1053,7 +1069,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
 	# to the seat or to standing, which the layers beneath already hold).
 	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
-	var base_hips: Vector3 = p.get(&"hips_offset", Vector3.ZERO)
+	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
 	# settle; dismounting they rise off it, swing over and drop to standing.
@@ -1072,6 +1088,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		lift = sin(clampf(u / 0.55, 0.0, 1.0) * PI) * 0.1
 	var hip := Vector3(lerpf(_mclip_from.x, base_hips.x, ax), lerpf(_mclip_from.y, base_hips.y, ay), lerpf(_mclip_from.z, base_hips.z, ax))
 	p[&"hips_offset"] = hip + Vector3(0, lift, 0)
+	p[&"hips_abs"] = Vector3.ONE            # metres on this very rig (VoxelRig.set_pose)
 	if _mclip_t >= length:
 		event.emit(&"mount_seated" if _mclip == &"mount" else &"dismount_land", {})
 		_mclip = &""
@@ -1140,8 +1157,11 @@ static func _mirror(pose: Dictionary) -> Dictionary:
 func _guard_body(p: Dictionary, dt: float) -> void:
 	if dt > 0.0:
 		var w0 := 18.0
-		_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * dt
-		_block_kick += _block_kick_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * h
+			_block_kick += _block_kick_v * h
 		if absf(_block_kick) < 0.0005 and absf(_block_kick_v) < 0.005:
 			_block_kick = 0.0
 			_block_kick_v = 0.0
@@ -1224,10 +1244,13 @@ func _death(p: Dictionary, dt: float) -> void:
 		if not _limp.has(b):
 			_limp[b] = [target, Vector3.ZERO]
 		var st: Array = _limp[b]
-		var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
-		acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
-		st[1] = (st[1] as Vector3) + acc * dt
-		st[0] = (st[0] as Vector3) + (st[1] as Vector3) * dt
+		var lns := _spring_steps(dt)
+		var lh := dt / float(lns)
+		for _s in lns:
+			var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
+			acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
+			st[1] = (st[1] as Vector3) + acc * lh
+			st[0] = (st[0] as Vector3) + (st[1] as Vector3) * lh
 		p[b] = st[0]
 
 

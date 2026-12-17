@@ -307,6 +307,7 @@ func _ensure_built() -> void:
 	arm_r = _make_arm(&"_r")
 	arm_l = _make_arm(&"_l")
 	arm_l.visible = false
+	_sculpt_arms()
 	_cur = _kit_pose(&"ready")
 	anchor.visible = enabled
 	visible = enabled
@@ -320,6 +321,41 @@ func _ready() -> void:
 		attached_camera = get_parent() as Camera3D
 		transform = Transform3D.IDENTITY
 		_has_prev_cam = false
+
+
+## The same sculpted fists and sleeves the body has, in place of the coarse arms as soon as they are ready.
+func _sculpt_arms() -> void:
+	if not FigureModel.usable() or not _desc.has("physique"):
+		return
+	var job := FigureModel.ArmJob.new()
+	job.rd = _desc
+	job.ready.connect(_arms_ready.bind(job), CONNECT_ONE_SHOT)
+	if FigureModel.start(job):
+		FigureModel.abandon(job)                       # it ends by itself, also when this view is gone before it
+	else:
+		job.run()                                      # every place is taken: these are the player's own hands
+
+
+func _arms_ready(job: FigureModel.ArmJob) -> void:
+	FigureModel.finished(job)
+	var joints: Dictionary = _desc.joints
+	for side: String in ["_r", "_l"]:
+		var arm := arm_r if side == "_r" else arm_l
+		var hand_j: Vector3 = joints[StringName("hand" + side)]
+		if not job.meshes.has(StringName("hand" + side)):
+			continue
+		for c: Node in arm.get_children():
+			if c is MeshInstance3D:
+				c.free()
+		for b: String in ["hand", "lower_arm", "upper_arm"]:
+			var key := StringName(b + side)
+			if job.meshes.has(key):
+				var mi := MeshInstance3D.new()
+				mi.mesh = job.meshes[key]
+				mi.set_surface_override_material(0, _vm_mat)
+				mi.position = ((joints[key] as Vector3) - hand_j) * S
+				arm.add_child(mi)
+		apply_viewmodel_shader(arm)
 
 
 func _make_arm(side: StringName) -> Node3D:
@@ -340,10 +376,8 @@ func _make_arm(side: StringName) -> Node3D:
 			var part: Dictionary = parts_dict.get(b, {})
 			if part.is_empty():
 				continue
-			var v: VoxelVolume = part.volume
-			var sz := v.get_size()
 			var mi := MeshInstance3D.new()
-			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, part.offset)
+			mi.mesh = RigPhysique.part_mesh(part)
 			for i in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(i, _vm_glow_mat if mi.mesh.surface_get_name(i) == "glow" else _vm_mat)
 			mi.position = ((joints[b] as Vector3) - hand_j + Vector3(0, float(e[1]), 0)) * S
@@ -646,9 +680,13 @@ func _step_springs(main_cam: Camera3D, dt: float) -> void:
 		_recoil_vel = Vector3.ZERO
 
 	# The view's kick: a stiff spring that overshoots once (omega 26, zeta 0.5).
-	var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
-	_cam_kick_v += cacc * safe_dt
-	_cam_kick += _cam_kick_v * safe_dt
+	# Stepped in pieces of at most 1/120 s, like the animator's springs (SOAK-07).
+	var n := RigAnimator._spring_steps(safe_dt)
+	var h := safe_dt / n
+	for i in n:
+		var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
+		_cam_kick_v += cacc * h
+		_cam_kick += _cam_kick_v * h
 	if _cam_kick.length_squared() < 1e-9 and _cam_kick_v.length_squared() < 1e-8:
 		_cam_kick = Vector3.ZERO
 		_cam_kick_v = Vector3.ZERO

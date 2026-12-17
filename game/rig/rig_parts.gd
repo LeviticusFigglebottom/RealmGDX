@@ -157,10 +157,10 @@ static func villager(look_or_swaps: Variant = null) -> Dictionary:
 			Vector3(6.5, tt + 3, 7.0), float(tt + 8))
 	rd.palette = pal
 	rd.look = look
-	return rd
+	return RigPhysique.apply(rd)
 
 
-## Joints for a villager whose torso starts at row ty (the hem) and whose shoulders are row tt; the
+## Joints (on the builders' board; RigPhysique turns them into a body's) for a villager whose torso starts at row ty (the hem) and whose shoulders are row tt; the
 ## reference figure (ty 8, tt 18) gives the spike's table exactly.
 static func villager_joints(ty: int, tt: int) -> Dictionary:
 	return {
