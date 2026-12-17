@@ -95,6 +95,9 @@ func _run() -> void:
 			if int(design.road_kinds[id]) == 1:
 				profiles.append([id, _along(design.road_splines[id] as PackedVector2Array, 2.0)])
 		profiles.append(["river", _along(design.river_spline, 2.0)])
+	# Belorgard's own water, as its overworld draws it (its falls' ledges among it).
+	var bel_gen := VoxelOverworld.new()
+	bel_gen.field = bel.voxel_field
 	# Pages, one at a time.
 	var pages: Array[Vector2i] = [Vector2i.ZERO]
 	pages.append_array(design.open_pages())
@@ -151,7 +154,8 @@ func _run() -> void:
 					else:
 						# Belorgard: the region's water in its upper channel, else its own two levels.
 						var rl := design.bel_reach_level(x, z)
-						s[5] = rl if rl > -999.0 else (bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y)
+						s[5] = rl if rl > -999.0 else bel_gen.water_top_at(x, z)
+	bel_gen.free()
 	for v in views:
 		_write(v, out_dir)
 	for pf: Array in profiles:

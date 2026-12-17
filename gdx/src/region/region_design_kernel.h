@@ -18,7 +18,7 @@ class RegionDesignKernel : public RefCounted {
 
 	int64_t seed = 1;
 	double half = 1000, skirt = 64, depth = 2.25;
-	PackedFloat32Array el, bel_h;
+	PackedFloat32Array el, bel_h, foot;
 	int en = 0;
 	double ecell = 20, eorg = -1000;
 	PackedByteArray bio, skind;
@@ -29,6 +29,10 @@ class RegionDesignKernel : public RefCounted {
 	PackedInt32Array rb_start, rb_items, sb_start, sb_items;
 	double bk0 = 0;
 	int bkn = 1;
+	// The gaps' tables (RegionDesign._gtab: gnt entries of 4 a gap, gstep metres apart) and the foot lattice.
+	PackedFloat64Array gtab;
+	int gnt = 1, fn = 1;
+	double gstep = 16, forg = 0, fcell = 40, foot_max = 300;
 
 protected:
 	static void _bind_methods();
@@ -42,6 +46,7 @@ public:
 	void setup(const Dictionary &p);
 	double fb(double x, double z, int octaves, int64_t s_off) const;
 	double elev(double x, double z) const;
+	double lattice(const float *E, int n, double org, double cell, double x, double z) const;
 	double bel_height(double x, double z) const;
 	double level(double s) const;
 	int bucket(double v) const;

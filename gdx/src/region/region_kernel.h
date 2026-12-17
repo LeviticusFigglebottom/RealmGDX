@@ -57,7 +57,7 @@ public:
 	// in the GDScript's order (tile by tile as listed, row by row).
 	static PackedInt32Array find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron);
 	// The version of this kernel's contract with the scripts (RegionPageField.KERNEL_ABI). Raise both together.
-	static int abi() { return 2; }
+	static int abi() { return 3; }
 
 	// The design grids of a page (or any lattice of `step` metres), filled on any number of threads:
 	//   design_begin(...)       sizes the grids; nodes i0..i1 x j0..j1 will be filled, node (i, j) at

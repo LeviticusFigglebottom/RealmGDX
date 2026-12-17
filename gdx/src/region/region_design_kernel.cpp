@@ -51,6 +51,8 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	sb_start = p["sb_start"]; sb_items = p["sb_items"];
 	bk0 = p["bk0"]; bkn = p["bkn"];
 	pads = p["pads"]; gaps = p["gaps"];
+	gtab = p["gtab"]; gnt = p["gnt"]; gstep = p["gstep"];
+	foot = p["foot"]; fn = p["fn"]; forg = p["forg"]; fcell = p["fcell"]; foot_max = p["foot_max"];
 }
 
 double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) const {
@@ -66,10 +68,13 @@ double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) co
 }
 
 double RegionDesignKernel::elev(double x, double z) const {
-	const int n = en;
-	const float *E = el.ptr();
-	double gx = clampd((x - eorg) / ecell, 0.0, (double)(n - 1));
-	double gz = clampd((z - eorg) / ecell, 0.0, (double)(n - 1));
+	return lattice(el.ptr(), en, eorg, ecell, x, z);
+}
+
+// RegionDesign._lattice: a square lattice through the quadratic B-spline, clamped at its edges.
+double RegionDesignKernel::lattice(const float *E, int n, double org, double cell, double x, double z) const {
+	double gx = clampd((x - org) / cell, 0.0, (double)(n - 1));
+	double gz = clampd((z - org) / cell, 0.0, (double)(n - 1));
 	int i = (int)std::floor(gx + 0.5), j = (int)std::floor(gz + 0.5);
 	double fx = gx - (double)i, fz = gz - (double)j;
 	int i0 = i - 1 > 0 ? i - 1 : 0, i2 = i + 1 < n - 1 ? i + 1 : n - 1;
@@ -189,20 +194,37 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 }
 
 double RegionDesignKernel::rise(double x, double z) const {
-	double qx = maxd(std::fabs(x) - (half - CORNER_M), 0.0);
-	double qz = maxd(std::fabs(z) - (half - CORNER_M), 0.0);
-	double out = std::sqrt(qx * qx + qz * qz) - CORNER_M;
-	if (out <= -80.0) return 0.0;
+	double ux = std::fabs(x) - (half - CORNER_M), uz = std::fabs(z) - (half - CORNER_M);
+	double qx = maxd(ux, 0.0), qz = maxd(uz, 0.0);
+	double mu = maxd(ux, uz);
+	double out = std::sqrt(qx * qx + qz * qz) + (mu < 0.0 ? mu : 0.0) - CORNER_M;
+	if (out <= -(foot_max + 100.0)) return 0.0;
+	double ft = lattice(foot.ptr(), fn, forg, fcell, x, z);
+	if (out + ft <= -100.0) return 0.0;
 	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
-	double o2 = out + 30.0 + wander;
+	double o2 = out + 30.0 + wander + ft;
 	if (o2 <= 0.0) return 0.0;
 	double gap = 0.0;
 	const double *G = gaps.ptr();
+	const double *T = gtab.ptr();
+	int gi = 0;
 	for (int g = 0; g < (int)gaps.size(); g += 7) {
+		int tb = gi * gnt;
+		gi++;
 		double rx_ = x - G[g], rz_ = z - G[g + 1];
 		double along = rx_ * G[g + 2] + rz_ * G[g + 3];
-		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2]);
-		double v = (1.0 - ss(G[g + 4], G[g + 5], lat)) * ss(-140.0, -60.0, along) * G[g + 6];
+		if (along <= -140.0) continue;
+		double u = clampd(along / gstep, 0.0, (double)(gnt - 1));
+		int i = (int)std::floor(u);
+		double f = u - (double)i;
+		int b0 = (tb + i) * 4;
+		int b1 = (tb + (i + 1 < gnt - 1 ? i + 1 : gnt - 1)) * 4;
+		double off = T[b0] + (T[b1] - T[b0]) * f;
+		double inner = T[b0 + 1] + (T[b1 + 1] - T[b0 + 1]) * f;
+		double outer = T[b0 + 2] + (T[b1 + 2] - T[b0 + 2]) * f;
+		double strength = T[b0 + 3] + (T[b1 + 3] - T[b0 + 3]) * f;
+		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
+		double v = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along) * strength;
 		if (v > gap) gap = v;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
@@ -211,7 +233,9 @@ double RegionDesignKernel::rise(double x, double z) const {
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
-	double alpine = ss(110.0, 720.0, o2) * (58.0 + ridged);
+	double crest = fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359);
+	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
+	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
 	return (first + alpine) * (1.0 - gap);
 }
 

@@ -29,6 +29,11 @@ const RIVER_REACH_M := 40.0           # river buckets answer this far from the b
 const CORNER_M := 260.0               # the climb past the bounds turns the valley's corners on this radius
 const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
+const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at most this far in from the bounds
+const FOOT_CELL_M := 40.0             # the lattice of `_foot`
+const GAP_STEP_M := 16.0              # a pass's or gorge's table: an entry every 16 m along it,
+const GAP_NT := 128                   # ... out past the far ring's corners
+const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
 const LIFT_NEAR_M := 120.0            # the valley floor is lifted with the river this far from it in full,
@@ -94,9 +99,17 @@ var _sb_start := PackedInt32Array()
 var _sb_items := PackedInt32Array()
 var _bk0 := -1344.0
 var _bkn := 84
-# Hamlet pads [x, z, radius, ground y] and gaps in the mountain ring [px, pz, dx, dz, inner, outer, strength].
+# Hamlet pads [x, z, radius, ground y] and gaps in the mountain ring [px, pz, dx, dz, inner, outer, strength]: the
+# passes, the river's gorges and blind side valleys. A gap winds and changes width: `_gtab` holds, for each gap,
+# GAP_NT entries of [offset of its middle to the side, inner width, outer width, strength] along its ray.
 var _pads := PackedFloat64Array()
 var _gaps := PackedFloat64Array()
+var _gtab := PackedFloat64Array()
+# How far in from the bounds the mountains' foot stands (m), on a FOOT_CELL_M lattice over the bounds: seeded
+# shoulders, held off the plan's roads, hamlets, sites and river (`_setup_foot`).
+var _foot := PackedFloat32Array()
+var _fn := 0
+var _forg := 0.0
 var hamlets: Array = []               # the plan's outlying hamlets (Dictionary each), for later lanes
 var bridges: Array = []               # the plan's region bridges: {pos, dir, half_len, half_width, deck_y, water_y}
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
@@ -145,7 +158,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_bel_h = bel.voxel_field.d_h
 	assert(_bel_h.size() == 513 * 513)
 	_gap_rays = []
+	_gtab = PackedFloat64Array()
 	road_beds = {}
+	_setup_foot()
 	_setup_river()
 	_setup_pads()
 	_setup_roads()
@@ -155,7 +170,8 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 		"rx": _rx, "rz": _rz, "rw": _rw, "rs": _rs, "s_mid": _s_mid, "s_in": _s_in, "s_out": _s_out,
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
-		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps}
+		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
+		"gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M}
 	native = null
 	if use_native and RegionPageField.kernel_ok():
 		native = ClassDB.instantiate(&"RegionDesignKernel")
@@ -253,7 +269,7 @@ func _setup_pads() -> void:
 			continue
 		var p: Vector2 = h["pos"]
 		# Where the valley floor was lifted with the river (`_lift_ground`) the pad rises with the ground under it.
-		var up := _lattice(_lift, float(p.x), float(p.y)) if not _lift.is_empty() else 0.0
+		var up := _lattice(_lift, _en, _eorg, _ecell, float(p.x), float(p.y)) if not _lift.is_empty() else 0.0
 		if up > 0.0:
 			h = h.duplicate()
 			h["ground_y"] = float(h["ground_y"]) + up
@@ -350,13 +366,15 @@ func _setup_river() -> void:
 		if dz * out_z < 0.6:
 			dx = 0.0
 			dz = out_z
-		# The gorge the river runs in: [point on the bounds, direction out, inner, outer, strength].
-		_gap_rays.append([float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94])
+		# The gorge the river runs in: [point on the bounds, direction out, inner, outer, strength]. It winds, and
+		# the river with it.
+		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
 		for k in range(1, steps + 1):
 			var d := float(k) * 16.0
-			var px := float(pts[a].x) + dx * d
-			var pz := float(pts[a].y) + dz * d
+			var off := _gap_off(gi, d)
+			var px := float(pts[a].x) + dx * d + dz * off
+			var pz := float(pts[a].y) + dz * d - dx * off
 			if end == 0:
 				xs.push_front(px)
 				zs.push_front(pz)
@@ -534,6 +552,137 @@ func _setup_gaps() -> void:
 			_gaps.append(float(v))
 
 
+## A gap in the mountains from (px, pz) on the bounds out along (dx, dz): its ray, and its table. The middle wanders
+## up to `wind` metres to either side (never turning more than 1 in 2 off the ray), the widths run from about half
+## to one and a half times `inner` and `outer`, and a gap with a `length` closes at its head (a blind side valley).
+## Seeded noise only: the same on every machine.
+func _add_gap(px: float, pz: float, dx: float, dz: float, inner: float, outer: float, strength: float, wind: float, length: float) -> int:
+	var gi := _gap_rays.size()
+	_gap_rays.append([px, pz, dx, dz, inner, outer, strength])
+	var prev := 0.0
+	var row := float(gi) * 7.3
+	for k in GAP_NT:
+		var a := float(k) * GAP_STEP_M
+		var m := (_vnoise(a * 0.0042 + 3.1, row + 0.5, seed_val + 421) - 0.5) * 2.0 * wind + (_vnoise(a * 0.011 - 1.7, row + 2.5, seed_val + 431) - 0.5) * 0.5 * wind
+		m *= _ss(0.0, 220.0, a)
+		m = clampf(m, prev - 0.5 * GAP_STEP_M, prev + 0.5 * GAP_STEP_M)
+		prev = m
+		var wf := 1.0 + (_vnoise(a * 0.0063 + 11.9, row - 4.5, seed_val + 433) * 1.1 - 0.45) * _ss(0.0, 120.0, a)
+		var st := strength
+		if length > 0.0:
+			st *= 1.0 - _ss(length - 180.0, length, a)
+		_gtab.append_array(PackedFloat64Array([m, inner * wf, outer * wf, st]))
+	return gi
+
+
+## How far to the side of its ray gap `gi`'s middle runs, `along` metres out (the table, as `_rise` reads it).
+func _gap_off(gi: int, along: float) -> float:
+	var u := clampf(along / GAP_STEP_M, 0.0, float(GAP_NT - 1))
+	var i := int(floor(u))
+	var i1 := mini(i + 1, GAP_NT - 1)
+	var a := _gtab[(gi * GAP_NT + i) * 4]
+	return a + (_gtab[(gi * GAP_NT + i1) * 4] - a) * (u - float(i))
+
+
+## Distance outside the plan's bounds (negative inside): a square with corners rounded on CORNER_M.
+func _out(x: float, z: float) -> float:
+	var ux := absf(x) - (half - CORNER_M)
+	var uz := absf(z) - (half - CORNER_M)
+	var qx := maxf(ux, 0.0)
+	var qz := maxf(uz, 0.0)
+	return sqrt(qx * qx + qz * qz) + minf(maxf(ux, uz), 0.0) - CORNER_M
+
+
+## Blind side valleys: up to three, seeded, each leaving the bounds well away from the passes, the gorges and one
+## another, winding off between the mountains and closing some hundreds of metres out.
+func _setup_side_valleys() -> void:
+	var made := 0
+	for c in 10:
+		if made >= 3:
+			break
+		var side := int(floor(_hash2(c, 11, seed_val + 449) * 4.0)) % 4
+		var k := (_hash2(c, 12, seed_val + 449) - 0.5) * 2.0 * (half - CORNER_M - 40.0)
+		var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
+		var base := dir * half + Vector2(absf(dir.y), absf(dir.x)) * k
+		var clear := true
+		for g: Array in _gap_rays:
+			if base.distance_to(Vector2(float(g[0]), float(g[1]))) < 420.0:
+				clear = false
+		if not clear:
+			continue
+		# Slantwise by up to 1 in 2.
+		var slant := (_hash2(c, 13, seed_val + 449) - 0.5)
+		var d := Vector2(dir.x + absf(dir.y) * slant, dir.y + absf(dir.x) * slant)
+		var l := sqrt(float(d.x) * float(d.x) + float(d.y) * float(d.y))
+		var length := 380.0 + _hash2(c, 14, seed_val + 449) * 420.0
+		_add_gap(float(base.x), float(base.y), float(d.x) / l, float(d.y) / l, 26.0 + _hash2(c, 15, seed_val + 449) * 24.0, 150.0 + _hash2(c, 16, seed_val + 449) * 90.0, 0.8, 110.0, length)
+		made += 1
+
+
+## Where the mountains' foot stands: a lattice of how far in from the bounds the climb begins. Seeded shoulders
+## some 600 m across reach up to FOOT_MAX_M into the valley, but never onto what the plan put there: a shoulder
+## stops short of every road, hamlet, site and the river.
+func _setup_foot() -> void:
+	_fn = int(ceil((half * 2.0 + FOOT_CELL_M * 2.0) / FOOT_CELL_M)) + 1
+	_forg = -(half + FOOT_CELL_M)
+	_foot = PackedFloat32Array()
+	_foot.resize(_fn * _fn)
+	# What the plan put near the bounds, as points some 30 m apart with a radius.
+	var fx := PackedFloat64Array()
+	var fz := PackedFloat64Array()
+	var fr := PackedFloat64Array()
+	var reach := FOOT_MAX_M + 100.0 + 260.0
+	for rd: Dictionary in plan["roads"]:
+		if bool(rd["basin"]):
+			continue
+		var src: PackedVector2Array = rd["points"]
+		for q in src.size():
+			if (q % 3 == 0 or q == src.size() - 1) and _out(float(src[q].x), float(src[q].y)) > -reach:
+				fx.append(float(src[q].x))
+				fz.append(float(src[q].y))
+				fr.append(float(rd["half_width"]))
+	var rp: PackedVector2Array = plan["river"]["points"]
+	for q in rp.size():
+		if (q % 3 == 0 or q == rp.size() - 1) and _out(float(rp[q].x), float(rp[q].y)) > -reach:
+			fx.append(float(rp[q].x))
+			fz.append(float(rp[q].y))
+			fr.append(30.0)
+	for key: String in ["hamlets", "sites"]:
+		for h: Dictionary in plan.get(key, []):
+			if h.get("pos") is Vector2 and _out(float((h["pos"] as Vector2).x), float((h["pos"] as Vector2).y)) > -reach:
+				fx.append(float((h["pos"] as Vector2).x))
+				fz.append(float((h["pos"] as Vector2).y))
+				fr.append(float(h.get("radius_m", 20.0)) + 30.0)
+	for j in _fn:
+		var z := _forg + float(j) * FOOT_CELL_M
+		for i in _fn:
+			var x := _forg + float(i) * FOOT_CELL_M
+			var inside := -_out(x, z)
+			if inside > FOOT_MAX_M + 100.0:
+				continue
+			var want := FOOT_MAX_M * _ss(0.42, 0.7, _fb(x * 0.0016 + 17.1, z * 0.0016 - 9.4, 2, 379))
+			if want <= 0.0:
+				continue
+			var cl := 9999.0
+			for q in fx.size():
+				var ddx := x - fx[q]
+				var ddz := z - fz[q]
+				var dd := sqrt(ddx * ddx + ddz * ddz) - fr[q]
+				if dd < cl:
+					cl = dd
+			_foot[j * _fn + i] = clampf(minf(want, inside - 110.0 + 1.5 * maxf(cl - 60.0, 0.0)), 0.0, FOOT_MAX_M)
+	var src2 := _foot.duplicate()
+	var n := _fn
+	for j in n:
+		var j0 := maxi(j - 1, 0)
+		var j1 := mini(j + 1, n - 1)
+		for i in n:
+			var i0 := maxi(i - 1, 0)
+			var i1 := mini(i + 1, n - 1)
+			_foot[j * n + i] = (float(src2[j0 * n + i0]) + float(src2[j0 * n + i1]) + float(src2[j1 * n + i0]) + float(src2[j1 * n + i1])) * 0.0625 \
+				+ (float(src2[j0 * n + i]) + float(src2[j1 * n + i]) + float(src2[j * n + i0]) + float(src2[j * n + i1])) * 0.125 + float(src2[j * n + i]) * 0.25
+
+
 ## Region roads from the plan, Belorgard's own roads as Belorgard built them (their beds too), and each highroad
 ## that reaches the bounds carried on up its pass.
 func _setup_roads() -> void:
@@ -629,14 +778,17 @@ func _setup_roads() -> void:
 			if dx * nx + dz * nz < 0.7:
 				dx = nx
 				dz = nz
-			_gap_rays.append([pe.x, pe.y, dx, dz, 16.0, 96.0, 0.86])
+			# The pass winds, and the road with it.
+			var gi := _add_gap(float(pe.x), float(pe.y), dx, dz, 16.0, 96.0, 0.86, 80.0, -1.0)
 			for q in range(1, int(ceil((ext - half + 48.0) / 6.0)) + 1):
-				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0, float(pe.y) + dz * float(q) * 6.0))
+				var off := _gap_off(gi, float(q) * 6.0)
+				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0 + dz * off, float(pe.y) + dz * float(q) * 6.0 - dx * off))
 			if end == 1:
 				poly.reverse()
 		road_splines[id] = poly
 		road_ids.append(id)
 		road_kinds[id] = k
+	_setup_side_valleys()
 	_setup_gaps()
 	# Bed heights: the ground under each point, never under water, level over a bridge, then eased along the road.
 	for id in road_ids:
@@ -682,22 +834,20 @@ func _setup_roads() -> void:
 				if pin[q] == 0:
 					hs[q] = prev[q - 1] * 0.25 + prev[q] * 0.5 + prev[q + 1] * 0.25
 		# No stretch steeper than a cart can take (a highroad 1 in 6, a lane or trail 1 in 4): where the ground is
-		# steeper the road cuts into it or is banked up, as roads are.
-		var grade := 0.165 if k == 1 else 0.25
+		# steeper the road cuts into it or is banked up, as roads are. A highroad's bed is held to HIGHROAD_GRADE, under
+		# 1 in 6 by the cells' rounding: the bed is cut in 0.25 m cells, each end of a 10 m stretch may round 0.125 m
+		# the wrong way, and 1.5 m in 10 is the steepest the cells can then show.
+		var grade := HIGHROAD_GRADE if k == 1 else 0.25
 		for _pass in 12:
-			for q in range(1, n - 1):
-				if pin[q] == 0:
-					var reach := grade * float(poly[q].distance_to(poly[q - 1]))
-					hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
-			for q in range(n - 2, 0, -1):
-				if pin[q] == 0:
-					var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
-					hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
+			_hold_grade(poly, hs, pin, grade)
 		for _pass in 2:
 			var prev2 := hs.duplicate()
 			for q in range(1, n - 1):
 				if pin[q] == 0:
 					hs[q] = prev2[q - 1] * 0.25 + prev2[q] * 0.5 + prev2[q + 1] * 0.25
+		# The easing moves points that are not evenly spaced: hold the grade once more.
+		for _pass in 4:
+			_hold_grade(poly, hs, pin, grade)
 		for q in n - 1:
 			var a := poly[q]
 			var b := poly[q + 1]
@@ -731,6 +881,20 @@ func _setup_roads() -> void:
 var road_beds := {}                   # region road id -> PackedFloat64Array of bed heights, one per point
 
 
+## One pass up the road and one back: no point further above or below its neighbour than `grade` allows. Pinned
+## points (a bridge, a pad, the road's ends) stay.
+static func _hold_grade(poly: PackedVector2Array, hs: PackedFloat64Array, pin: PackedByteArray, grade: float) -> void:
+	var n := poly.size()
+	for q in range(1, n - 1):
+		if pin[q] == 0:
+			var reach := grade * float(poly[q].distance_to(poly[q - 1]))
+			hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
+	for q in range(n - 2, 0, -1):
+		if pin[q] == 0:
+			var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
+			hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
+
+
 # ------------------------------------------------------------------ pure pieces (mirrored in RegionDesignKernel)
 
 static func _ss(e0: float, e1: float, x: float) -> float:
@@ -755,14 +919,14 @@ func _fb(x: float, z: float, octaves: int, s_off: int) -> float:
 ## The plan's elevation lattice through a quadratic B-spline (nine samples): smooth across lattice lines, so the
 ## 20 m grid never shows as creases. Clamped to the bounds.
 func _elev(x: float, z: float) -> float:
-	return _lattice(_el, x, z)
+	return _lattice(_el, _en, _eorg, _ecell, x, z)
 
 
-## A lattice on the plan's elevation grid (`_en` nodes a side) through the quadratic B-spline.
-func _lattice(el: PackedFloat32Array, x: float, z: float) -> float:
-	var n := _en
-	var gx := clampf((x - _eorg) / _ecell, 0.0, float(n - 1))
-	var gz := clampf((z - _eorg) / _ecell, 0.0, float(n - 1))
+## A square lattice (`n` nodes a side from `org`, `cell` metres apart) through the quadratic B-spline, clamped at
+## its edges.
+func _lattice(el: PackedFloat32Array, n: int, org: float, cell: float, x: float, z: float) -> float:
+	var gx := clampf((x - org) / cell, 0.0, float(n - 1))
+	var gz := clampf((z - org) / cell, 0.0, float(n - 1))
 	var i := int(floor(gx + 0.5))
 	var j := int(floor(gz + 0.5))
 	var fx := gx - float(i)
@@ -932,25 +1096,46 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 
 
 ## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
-## side of the plan's bounds (a square with rounded corners), in spurs and re-entrants rather than as a straight bank,
-## and is steep by the unseen wall. A pass where a highroad leaves and a gorge where the river does stay low: `_gaps`.
+## side of the plan's bounds (a square with rounded corners) and, where `_foot` says so, as a shoulder up to
+## FOOT_MAX_M inside them; first a foothill, then the alpine part, whose height (`crest`) and whose distance behind
+## the foot (`bay`: an embayment holds it back) change with the direction. A pass where a highroad leaves, a gorge
+## where the river does and a few blind side valleys stay low, each winding and changing width along its table.
 func _rise(x: float, z: float) -> float:
-	var qx := maxf(absf(x) - (half - CORNER_M), 0.0)
-	var qz := maxf(absf(z) - (half - CORNER_M), 0.0)
-	var out := sqrt(qx * qx + qz * qz) - CORNER_M
-	if out <= -80.0:
+	var ux := absf(x) - (half - CORNER_M)
+	var uz := absf(z) - (half - CORNER_M)
+	var qx := maxf(ux, 0.0)
+	var qz := maxf(uz, 0.0)
+	var out := sqrt(qx * qx + qz * qz) + minf(maxf(ux, uz), 0.0) - CORNER_M      # as `_out`
+	if out <= -(FOOT_MAX_M + 100.0):
+		return 0.0
+	var foot := _lattice(_foot, _fn, _forg, FOOT_CELL_M, x, z)
+	if out + foot <= -100.0:
 		return 0.0
 	var wander := (_fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0
-	var o2 := out + 30.0 + wander
+	var o2 := out + 30.0 + wander + foot
 	if o2 <= 0.0:
 		return 0.0
 	var gap := 0.0
+	var gi := 0
 	for g in range(0, _gaps.size(), 7):
+		var tb := gi * GAP_NT
+		gi += 1
 		var rx := x - _gaps[g]
 		var rz := z - _gaps[g + 1]
 		var along := rx * _gaps[g + 2] + rz * _gaps[g + 3]
-		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2])
-		var v := (1.0 - _ss(_gaps[g + 4], _gaps[g + 5], lat)) * _ss(-140.0, -60.0, along) * _gaps[g + 6]
+		if along <= -140.0:
+			continue
+		var u := clampf(along / GAP_STEP_M, 0.0, float(GAP_NT - 1))
+		var i := int(floor(u))
+		var f := u - float(i)
+		var b0 := (tb + i) * 4
+		var b1 := (tb + mini(i + 1, GAP_NT - 1)) * 4
+		var off := _gtab[b0] + (_gtab[b1] - _gtab[b0]) * f
+		var inner := _gtab[b0 + 1] + (_gtab[b1 + 1] - _gtab[b0 + 1]) * f
+		var outer := _gtab[b0 + 2] + (_gtab[b1 + 2] - _gtab[b0 + 2]) * f
+		var strength := _gtab[b0 + 3] + (_gtab[b1 + 3] - _gtab[b0 + 3]) * f
+		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - off)
+		var v := (1.0 - _ss(inner, outer, lat)) * _ss(-140.0, -60.0, along) * strength
 		if v > gap:
 			gap = v
 	var n1 := _fb(x * 0.0045, z * 0.0045, 3, 73)
@@ -959,7 +1144,9 @@ func _rise(x: float, z: float) -> float:
 	var r1 := 1.0 - absf(_fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0)
 	var r2 := 1.0 - absf(_fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0)
 	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 40.0
-	var alpine := _ss(110.0, 720.0, o2) * (58.0 + ridged)
+	var crest := _fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359)
+	var bay := _fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367)
+	var alpine := _ss(110.0, 720.0, o2 - 260.0 * _ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * _ss(0.3, 0.72, crest))
 	return (first + alpine) * (1.0 - gap)
 
 
