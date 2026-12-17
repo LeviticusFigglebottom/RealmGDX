@@ -31,6 +31,14 @@ var text_scale: float = 1.0
 var dark_override: bool = false
 var use_rot_ground: bool = false
 var suppressed: bool = false
+## P3 combat-feel: the host holds notices while this player is fighting. Only what he must know at once still shows
+## (URGENT_IN_FIGHT, or importance at or above URGENT_IMPORTANCE); the rest wait and come one at a time afterwards.
+var held: bool = false
+const URGENT_IN_FIGHT: Array[String] = ["event.FireStarted", "event.Sacked", "event.PlayerJoined", "event.PlayerLeft"]
+const URGENT_IMPORTANCE := 0.95
+const AFTER_HOLD_GAP_S := 2.4
+var _backlog := false
+var _backlog_gap := 0.0
 
 var active_skin_id: String = "neutral"
 var active_theme: Theme = null
@@ -381,6 +389,8 @@ func poll(now_ms: int = -1) -> int:
 		if item_ms > _elapsed_ms:
 			_elapsed_ms = item_ms
 		if not _seen_counts.has(seq):
+			if _must_wait(item):
+				continue
 			_seen_counts[seq] = cnt
 			_push_toast_card(item)
 			touched += 1
@@ -389,21 +399,55 @@ func poll(now_ms: int = -1) -> int:
 			if not _update_active_toast(seq, cnt, String(item.get("text", ""))):
 				_push_toast_card(item)
 			touched += 1
+	if not held and _backlog and _backlog_gap <= 0.0:
+		_backlog = false                  # nothing left waiting
 	_sync_visibility()
 	return touched
 
 
+## True while `item` has to wait: a fight is on, or others held by it are still being shown one by one.
+func _must_wait(item: Dictionary) -> bool:
+	if held:
+		if String(item.get("entry_key", "")) in URGENT_IN_FIGHT or float(item.get("importance", 0.0)) >= URGENT_IMPORTANCE:
+			return false
+		_backlog = true
+		return true
+	if not _backlog:
+		return false
+	if _backlog_gap > 0.0:
+		return true
+	_backlog_gap = AFTER_HOLD_GAP_S
+	return false
+
+
+func set_held(on: bool) -> void:
+	if held and not on:
+		_backlog_gap = 1.0                # a breath after the last blow before anything speaks
+	elif on and not held:
+		for rec: Dictionary in _active_toasts:          # what is up when the fight starts clears the view
+			if not (String(rec["entry_key"]) in URGENT_IN_FIGHT):
+				rec["age"] = maxf(float(rec["age"]), toast_duration_s)
+	held = on
+
+
+## The small heading over a notice, in the player's words (P3 combat-feel: it was the event's code name in capitals,
+## "WORLD · SPELLDISCOVERED", "DEED · KILL"). A kind with no heading of its own takes its family's.
+const HEADINGS := {
+	"deed": "Word of your deed", "situation": "Trouble brewing", "event": "Tidings", "": "Notice",
+	"deed.kill": "Blood on your hands", "deed.wound": "Blood drawn", "deed.assault": "A blow struck", "deed.theft": "Light fingers",
+	"deed.pickpocket": "Light fingers", "deed.arson": "Fire set", "deed.trespass": "Where you should not be",
+	"deed.rescue": "A life saved", "deed.spared": "Mercy shown", "deed.defeat": "A fight won", "deed.yield": "A fight lost",
+	"deed.recruit": "A new companion", "deed.extinguish": "Fire fought",
+	"event.spelldiscovered": "Something learned", "event.techniquelearned": "Something learned", "event.duel": "Steel drawn",
+	"event.brawl": "Steel drawn", "event.firestarted": "Fire", "event.firefought": "Fire", "event.monsterraid": "Beasts abroad",
+	"event.playerjoined": "Fellow travellers", "event.playerleft": "Fellow travellers",
+}
+
+
 func _category_label(entry_key: String, player_caused: bool) -> String:
 	var k := entry_key.to_lower()
-	if k.begins_with("deed."):
-		var suffix := entry_key.substr(5).replace("_", " ").to_upper()
-		return "◆ DEED · %s" % suffix
-	if k.begins_with("situation."):
-		return "◈ SITUATION"
-	if k.begins_with("event."):
-		var suffix := entry_key.substr(6).replace("_", " ").to_upper()
-		return "✦ WORLD · %s" % suffix
-	return "◆ YOUR DEED" if player_caused else "✦ NOTICE"
+	var family := k.get_slice(".", 0) if k.contains(".") else ("deed" if player_caused else "")
+	return String(HEADINGS.get(k, HEADINGS.get(family, HEADINGS[""])))
 
 
 func _push_toast_card(item: Dictionary) -> void:
@@ -637,6 +681,8 @@ func dismiss_arrival_digest() -> void:
 func step(delta: float, now_ms: int = -1) -> void:
 	if delta > 0.0:
 		_elapsed_ms += int(round(delta * 1000.0))
+		if not held:
+			_backlog_gap = maxf(0.0, _backlog_gap - delta)
 	if auto_poll and feed != null:
 		poll(now_ms if now_ms >= 0 else _elapsed_ms)
 

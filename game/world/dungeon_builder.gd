@@ -104,6 +104,7 @@ func build() -> void:
 				DungeonLife.new(self).build()   # moss, seeps, puddles and drips go on the finished stone
 			_:
 				push_error("DungeonBuilder: unknown op %s" % o.op)
+		LoadTrace.tick()   # P1 perf: a cold build is 7 s; the loading card draws between ops
 
 
 ## The hand-made reference operations, by name. Each reads its placements, sizes and seeds from its

@@ -527,7 +527,7 @@ func _populate_world_anchors_and_structures() -> void:
 		"tavern_door": _vox_anchor_at(-14.5, -14.5),
 		"granary_yard": _vox_anchor_at(15.0, -14.5),
 		"watermill_yard": _vox_anchor_at(-14.0, 4.25),
-		"smithy_yard": _vox_anchor_at(0.0, 4.25),
+		"smithy_yard": _vox_anchor_at(smithy_pos.x, smithy_pos.z),   # at the forge itself (it was a point on the green)
 		"cottage_yard": _vox_anchor_at(14.0, 4.25),
 		"cove_shore": _vox_anchor_at(-6.5, 17.0),
 		"cove_water": Vector3i(176, int(SWIM_WATER_Y_VOX), 664),
@@ -1439,16 +1439,20 @@ func _build_embedded_dungeon() -> void:
 			if lp is Vector3:
 				var l := OmniLight3D.new()
 				l.position = ((lp as Vector3) + d_off) * S
-				l.light_color = Color(1.0, 0.78, 0.45)
-				l.light_energy = 2.6
-				l.omni_range = 8.5
+				# P3 combat-feel: a pool of torchlight that dies a few strides out, so the barrow between the torches is
+				# dark (at 8.5 m with no falloff every room was one flat yellow).
+				l.light_color = Color(1.0, 0.60, 0.28)
+				l.light_energy = 2.4
+				l.omni_range = 6.0
+				l.omni_attenuation = 1.7
 				_dungeon_root.add_child(l)
 		var hero_v: Vector3i = dungeon_built["hero_room_pos"]
 		var hl := OmniLight3D.new()
 		hl.position = (Vector3(float(hero_v.x), float(hero_v.y + 34), float(hero_v.z)) + d_off) * S
-		hl.light_color = Color(1.0, 0.88, 0.62)
-		hl.light_energy = 3.2
-		hl.omni_range = 12.0
+		hl.light_color = Color(0.52, 0.66, 0.88)        # the reliquary's own cold light, against the torches
+		hl.light_energy = 1.5
+		hl.omni_range = 10.0
+		hl.omni_attenuation = 1.5
 		_dungeon_root.add_child(hl)
 	LoadTrace.add("dungeon.water_lights", lt)
 
