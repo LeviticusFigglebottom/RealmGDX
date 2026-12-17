@@ -234,6 +234,7 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 		"frames_drawn_until_first": gaps.size(), "process_frames": Engine.get_process_frames() - f0,
 		"loading_screen_seen": seen or (veil != null and int(veil.get(&"raised")) > raised0)}
 	row["prewarm_inn_ms"] = int(_launcher.get("last_prewarm_ms"))
+	row["inn_sweep"] = _launcher.get("last_inn_sweep")
 	if veil != null:
 		var end := Time.get_ticks_msec() + 5000
 		while bool(veil.call(&"is_up")) and Time.get_ticks_msec() < end:

@@ -673,7 +673,38 @@ func _start_and_prewarm(job: Callable) -> void:
 	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
 		if _veil != null and is_instance_valid(_veil):
 			_veil.call(&"set_progress", 0.75)
-		prewarm_inn()
+		if prewarm_inn() > 0:
+			await _prewarm_inn_pipelines()
+
+
+## P1 perf: the Sunken Flagon's shader pipelines, compiled behind the same card. A parked inn is never drawn, so its
+## materials, mesh formats and lights met the renderer only at the first door-in (12 pipelines compiled at draw
+## time, 0.7 s of sweep behind the door's card and one more after it). Here the valley is parked for a moment, the
+## inn shown with its processing off, its view swept (LoadingVeil.prewarm_pipelines), then both are put back as they
+## were: the inn parked, the valley live. Nothing in either world's state changes.
+var last_inn_sweep: Dictionary = {}
+
+
+func _prewarm_inn_pipelines() -> void:
+	var inn := _parked_inn
+	var v := active_world
+	if inn == null or v == null or _veil == null or not is_instance_valid(_veil) or not _parked_inn_ok() \
+			or WorldParkingT.is_parked(v) or not _veil.has_method(&"prewarm_pipelines"):
+		return
+	var t0 := Time.get_ticks_msec()
+	WorldParkingT.park(v)
+	WorldParkingT.unpark(inn)
+	var pm := inn.process_mode
+	inn.process_mode = Node.PROCESS_MODE_DISABLED
+	_veil.call(&"show_3d", true)
+	var n: int = await _veil.call(&"prewarm_pipelines")
+	_veil.call(&"show_3d", false)
+	if is_instance_valid(inn):
+		inn.process_mode = pm
+		WorldParkingT.park(inn)
+	if is_instance_valid(v):
+		WorldParkingT.unpark(v)
+	last_inn_sweep = {"draw_compiles": n, "ms": Time.get_ticks_msec() - t0, "sweep": _veil.get(&"last_sweep")}
 
 
 ## P1 perf: builds the Sunken Flagon now and parks it (kept warm), so the first walk through the Flagon's door is
@@ -741,7 +772,7 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	await v.call(&"drawn")
 	var t1 := Time.get_ticks_usec()
 	LoadTrace.pump = Callable(v, &"pump_frame")   # P1 perf: the card keeps moving while the load blocks
-	job.call()
+	await job.call()
 	LoadTrace.pump = Callable()
 	var t2 := Time.get_ticks_usec()
 	_veiled_busy = false

@@ -138,7 +138,7 @@ func _build() -> void:
 	_bar_fill = ColorRect.new()
 	_bar_fill.color = pal["accent"] as Color
 	_bar_fill.size = Vector2(_bar_back.custom_minimum_size.x, 2)
-	_bar_fill.scale = Vector2(0.0, 1.0)   # progress is the fill's scale: a transform reaches the renderer at once
+	_bar_fill.position = Vector2(-_bar_fill.size.x, 0.0)   # progress slides the fill in from the left (_fill_to)
 	_bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar_back.add_child(_bar_fill)
 	# A soft glint of lamplight that travels along the rule while the place is made (it moves even while the load
@@ -228,8 +228,14 @@ func drawn() -> void:
 ## A known step of the load (0..1): the rule never goes back, and the timed creep (_animate) starts from here.
 func set_progress(p: float) -> void:
 	_progress = clampf(p, 0.0, 1.0) if not _up else maxf(_progress, clampf(p, 0.0, 1.0))
+	_fill_to(_progress)
+
+
+## The rule filled to `p`: the full-width fill slides in from the left, clipped by the rule. A Control's position
+## reaches the renderer at once (its scale and size wait for a process frame, which a blocking load never gives).
+func _fill_to(p: float) -> void:
 	if _bar_fill != null:
-		_bar_fill.scale = Vector2(_progress, 1.0)
+		_bar_fill.position = Vector2(-_bar_fill.size.x * (1.0 - clampf(p, 0.0, 1.0)), 0.0)
 
 
 ## The card's motion at `now_ms`: the rule creeps on with the time the card has been up, and the glint travels.
@@ -239,7 +245,7 @@ func _animate(now_ms: int) -> void:
 		return
 	var t := float(now_ms - _shown_at_ms)
 	var creep := PROGRESS_CAP * (1.0 - exp(-t / PROGRESS_TAU_MS))
-	_bar_fill.scale = Vector2(maxf(_progress, creep), 1.0)
+	_fill_to(maxf(_progress, creep))
 	var w := _bar_back.custom_minimum_size.x
 	var u := fmod(t, GLINT_PERIOD_MS) / GLINT_PERIOD_MS
 	_bar_glint.position = Vector2(-_bar_glint.size.x + u * (w + _bar_glint.size.x * 2.0), -0.5)
@@ -269,6 +275,11 @@ func pump_frame() -> void:
 	pumped += 1
 	if pump_capture_dir != "" and pumped % 20 == 1:
 		get_viewport().get_texture().get_image().save_png("%s/pump_%03d.png" % [pump_capture_dir, pumped])
+
+
+## The 3D world drawn behind the card (`on`) or not, during a load (RealmLauncher's inn pipeline warm-up).
+func show_3d(on: bool) -> void:
+	_hide_3d(not on)
 
 
 ## The 3D world is not drawn while the card hides it (pumped frames stay cheap; the new place's half-built scene is
