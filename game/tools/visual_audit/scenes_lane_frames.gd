@@ -33,6 +33,9 @@ var _stall_probe := false
 ## sky_ab: after the hamlet's turn under the AtmosphereRig, the same turn under the old static sky (the rig torn
 ## down, HamletWorld.build_environment), for the rig's cost in the same run.
 var _sky_ab := false
+## dp_ab: in the vault's hall, the lamps' shadows as the pool makes them (cube, six passes each) and then as dual
+## paraboloid (two passes each), the same turn and the same still frame for each, for the gear-shadow cost question.
+var _dp_ab := false
 var _rows: Array = []
 
 
@@ -62,6 +65,8 @@ func _initialize() -> void:
 			_stall_probe = true
 		elif a == "sky_ab":
 			_sky_ab = true
+		elif a == "dp_ab":
+			_dp_ab = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -408,6 +413,36 @@ func _hamlet(w: Node) -> void:
 			continue
 		await _save("hamlet_02_talk_prompt")
 		break
+	# The work sites (round four): the three busiest barns, stalls and yards, seen from 7 m on the side of the
+	# arrival, for who works where (no more than four to a site) and what they wear.
+	var groups := {}
+	for n: Node3D in w.get("npc_actors"):
+		var lab := String((n.get("schedule_plan") as Dictionary).get("work_label", ""))
+		if lab.begins_with("barn_") or lab.begins_with("stall_") or lab.begins_with("farm_") or lab.begins_with("craft_"):
+			if not groups.has(lab):
+				groups[lab] = []
+			(groups[lab] as Array).append(n)
+	var labs: Array = groups.keys()
+	labs.sort_custom(func(a: String, b: String) -> bool:
+		return (groups[a] as Array).size() > (groups[b] as Array).size() if (groups[a] as Array).size() != (groups[b] as Array).size() else a < b)
+	for lab: String in labs.slice(0, 3):
+		var c := Vector3.ZERO
+		for n: Node3D in groups[lab]:
+			c += n.global_position
+		c /= float((groups[lab] as Array).size())
+		var dir := p0 - c
+		dir.y = 0.0
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
+		pa.global_position = c + dir * 7.0 + Vector3(0, 0.3, 0)
+		var yaw3 := atan2(-dir.x, -dir.z)
+		pa.set("face_yaw", yaw3)
+		pa.rotation.y = yaw3
+		pc.set("cam_yaw", yaw3 + PI)
+		pc.set("cam_pitch", -0.08)
+		await _seconds(0.8)
+		print("scenes_lane: WORK_SITE %s residents=%d" % [lab, (groups[lab] as Array).size()])
+		await _save("hamlet_07_work_" + lab)
+	pc.set("cam_pitch", 0.0)
 	# A station: the notice board.
 	var st: Object = w.get("hamlet_stations")
 	for sid: String in ["hamlet_notice_board", "hamlet_wayfarer_hearth"]:
@@ -510,6 +545,8 @@ func _dungeon(w: Node) -> void:
 				await _node_costs(w, "altar")
 			var yaw1 := float(hpc.get("cam_yaw")) if hpc != null else float(w.get("_yaw"))
 			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", turn.call(yaw1), _perf_s)
+			if _dp_ab:
+				await _dual_paraboloid_ab(w, turn.call(yaw1), hpc, yaw1)
 	await _key(&"toggle_help")
 	await _seconds(0.4)
 	await _save("dungeon_03_help")
@@ -540,6 +577,34 @@ func _dungeon(w: Node) -> void:
 
 
 ## Draw calls of each drawn node near the camera (hide it: its whole cost; shadow casting off: its shadow passes).
+func _omni_mode(w: Node, mode: OmniLight3D.ShadowMode) -> int:
+	var n := 0
+	for o: Node in w.find_children("*", "OmniLight3D", true, false):
+		(o as OmniLight3D).omni_shadow_mode = mode
+		if (o as OmniLight3D).shadow_enabled:
+			n += 1
+	return n
+
+
+func _dual_paraboloid_ab(w: Node, turn: Callable, hpc: Object, yaw: float) -> void:
+	for pass_i in 2:
+		var mode := OmniLight3D.SHADOW_CUBE if pass_i == 0 else OmniLight3D.SHADOW_DUAL_PARABOLOID
+		var tag := "cube" if pass_i == 0 else "dual_paraboloid"
+		_omni_mode(w, mode)
+		if hpc != null:
+			hpc.set("cam_yaw", yaw)
+		await _seconds(0.6)
+		print("scenes_lane: DP_AB %s shadowed_omnis=%d" % [tag, _omni_mode(w, mode)])
+		await _save("dp_ab_%s" % tag)
+		var omnis := w.find_children("*", "OmniLight3D", true, false)
+		await _perf("dungeon DP_AB %s: hall by the altar, turning a full circle" % tag,
+				func(u: float) -> void:
+					for o: Node in omnis:
+						(o as OmniLight3D).omni_shadow_mode = mode
+					turn.call(u), _perf_s)
+	_omni_mode(w, OmniLight3D.SHADOW_CUBE)
+
+
 func _node_costs(w: Node, tag: String) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
