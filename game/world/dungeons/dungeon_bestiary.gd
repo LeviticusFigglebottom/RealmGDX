@@ -1320,7 +1320,7 @@ func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dicti
 			continue
 		var h := float(_rig_height.get(rec.species, 1.2))
 		var r := float(rec.radius) + 0.05
-		var feet := _visual_pos(rec)
+		var feet := _body_pos(rec)
 		var a0 := feet + Vector3(0.0, minf(r, h * 0.5), 0.0)
 		var a1 := feet + Vector3(0.0, maxf(h - r, h * 0.5), 0.0)
 		var cp := Geometry3D.get_closest_points_between_segments(from, to, a0, a1)
@@ -1380,7 +1380,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		for r: Dictionary in occupants:
 			if not bool(r.alive):
 				continue
-			var tp := _visual_pos(r)
+			var tp := _body_pos(r)
 			var h := float(_rig_height.get(r.species, 1.2))
 			if hit_pos.y < tp.y - 0.2 or hit_pos.y > tp.y + h + 0.2:
 				continue
@@ -1517,12 +1517,20 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 		_say("burned", "The %s burns in its own bedding." % String(rec.display_name).to_lower())
 
 
-## Where the body is drawn (the cell, raised while a spider lurks on the ceiling).
-func _visual_pos(rec: Dictionary) -> Vector3:
+## Where the rules have the body (arrows and bolts are tested against this).
+func _body_pos(rec: Dictionary) -> Vector3:
 	var p := cell_to_world(rec.cell)
 	if bool(rec.get("lurk", false)) and bool(rec.alive):
 		p.y += LURK_UP_M
-	elif rec.has("drawn") and (rec.drawn as Vector3).distance_to(p) < 0.6:
+	return p
+
+
+## Where the body is drawn (raised while a spider lurks on the ceiling).
+func _visual_pos(rec: Dictionary) -> Vector3:
+	var p := _body_pos(rec)
+	if bool(rec.get("lurk", false)) and bool(rec.alive):
+		return p
+	if rec.has("drawn") and (rec.drawn as Vector3).distance_to(p) < 0.35:
 		return rec.drawn                        # the drawn body glides between the AI's 10 Hz steps
 	return p
 

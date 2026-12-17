@@ -119,7 +119,7 @@ static func fresh(at: Vector3, yaw: float) -> Dictionary:
 static func pose(rec: Dictionary, at: Vector3, dt: float, now: float, w: float, foe_gap: float, corpse_s: float) -> Array:
 	var sid := String(rec.species)
 	var k: Dictionary = ARM.get(sid, ARM["goblin_tribe"])
-	if not rec.has("body") or (rec.body as Dictionary).is_empty() or (rec.body.pos as Vector3).distance_to(at) > 2.6:
+	if not rec.has("body") or (rec.body as Dictionary).is_empty() or (rec.body.pos as Vector3).distance_to(at) > 1.6:
 		rec.body = fresh(at, float(rec.yaw))
 	var b: Dictionary = rec.body
 	if not bool(rec.alive):

@@ -1236,8 +1236,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			target["corpse_t"] = _CORPSE_S
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
-				if bool(params.get("heavy", false)) and body.anim != null:
-					body.anim.last_hit_strength = maxf(body.anim.last_hit_strength, 1.2)      # thrown back, not crumpled
+				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
+				var near := params.get("attacker_pos", null) is Vector3 and _flat_dist(params["attacker_pos"], target["pos"]) < 1.7
+				if (bool(params.get("heavy", false)) or near) and body.anim != null:
+					body.anim.last_hit_strength = maxf(body.anim.last_hit_strength, 1.2)
 				body.fall(Vector3(hit_dir.x, 0.0, hit_dir.z))
 			if kind == "bandit" and not bool(target.get("loot_dropped", false)):
 				target["loot_dropped"] = true
