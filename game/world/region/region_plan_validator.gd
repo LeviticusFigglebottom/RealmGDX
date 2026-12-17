@@ -94,6 +94,8 @@ func run(plan: Dictionary, inputs: Dictionary, opts: Dictionary) -> Dictionary:
 		_err("format is '%s'" % String(plan["format"]))
 	if int(plan["version"]) != P.VERSION:
 		_err("version is %d, this validator knows %d" % [int(plan["version"]), P.VERSION])
+	if plan.has("planner_rev") and (typeof(plan["planner_rev"]) != TYPE_INT or int(plan["planner_rev"]) < 1 or int(plan["planner_rev"]) > P.PLANNER_REV):
+		_err("planner_rev is %s, this validator knows 1 to %d" % [str(plan["planner_rev"]), P.PLANNER_REV])
 	if not P.verify_digest(plan):
 		_err("digest does not match the plan")
 	var bounds: Dictionary = plan["bounds"]
@@ -416,6 +418,11 @@ func _check_roads(inputs: Dictionary) -> void:
 	for h: Variant in _plan["hamlets"]:
 		if h is Dictionary and (h as Dictionary).has("node") and not reached.has(String((h as Dictionary)["node"])):
 			_err("hamlet '%s' is not reachable from the hub by road" % String((h as Dictionary).get("id", "")))
+	# A site with a trail is reachable from the hub (additive rule 7b, planner_rev 2).
+	for st: Variant in _plan["sites"]:
+		if st is Dictionary and String((st as Dictionary).get("node", "")) != "" and not reached.has(String((st as Dictionary)["node"])):
+			_err("site '%s' has a trail that does not reach the hub" % String((st as Dictionary).get("id", "")))
+	_check_road_crossings(roads)
 	# The basin's own roads are the basin's.
 	if inputs.has("basin"):
 		var bd: Dictionary = inputs["basin"]
@@ -424,6 +431,69 @@ func _check_roads(inputs: Dictionary) -> void:
 			var have := P.find_by_id(roads, String((brd as Dictionary)["id"]))
 			if have.is_empty() or not bool(have["basin"]) or (have["points"] as PackedVector2Array) != want:
 				_err("basin road '%s' is missing or changed" % String((brd as Dictionary)["id"]))
+
+
+## Rule 6b (additive, planner_rev 2): two roads, at least one of them a region road, never cross except where they
+## share a point (a node). Segments are bucketed on a 40 m grid; a crossing counts only strictly inside both segments.
+func _check_road_crossings(roads: Array) -> void:
+	const BUCKET := 40.0
+	var segs: Array = []           # [road index, a, b, basin]
+	var buckets := {}
+	for idx in roads.size():
+		if not (roads[idx] is Dictionary) or not (roads[idx] as Dictionary).has("points"):
+			continue
+		var rd: Dictionary = roads[idx]
+		if not (rd["points"] is PackedVector2Array):
+			continue
+		var pts: PackedVector2Array = rd["points"]
+		var is_basin := bool(rd.get("basin", false))
+		for i in range(pts.size() - 1):
+			var a := pts[i]
+			var b := pts[i + 1]
+			var s := segs.size()
+			segs.append([idx, a, b, is_basin, i])
+			var bx0 := int(floorf(minf(a.x, b.x) / BUCKET))
+			var bx1 := int(floorf(maxf(a.x, b.x) / BUCKET))
+			var bz0 := int(floorf(minf(a.y, b.y) / BUCKET))
+			var bz1 := int(floorf(maxf(a.y, b.y) / BUCKET))
+			for bz in range(bz0, bz1 + 1):
+				for bx in range(bx0, bx1 + 1):
+					var key := Vector2i(bx, bz)
+					if not buckets.has(key):
+						buckets[key] = []
+					(buckets[key] as Array).append(s)
+	var reported := {}
+	for key: Vector2i in buckets:
+		var list: Array = buckets[key]
+		for x in list.size():
+			var sa: Array = segs[int(list[x])]
+			for y in range(x + 1, list.size()):
+				var sb: Array = segs[int(list[y])]
+				if bool(sa[3]) and bool(sb[3]):
+					continue
+				if int(sa[0]) == int(sb[0]) and absi(int(sa[4]) - int(sb[4])) <= 1:
+					continue
+				var a: Vector2 = sa[1]
+				var b: Vector2 = sa[2]
+				var c: Vector2 = sb[1]
+				var d: Vector2 = sb[2]
+				if a == c or a == d or b == c or b == d:
+					continue
+				var r := b - a
+				var q := d - c
+				var den := r.x * q.y - r.y * q.x
+				if absf(den) < 1.0e-9:
+					continue
+				var t := ((c.x - a.x) * q.y - (c.y - a.y) * q.x) / den
+				var u := ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / den
+				if t > 1.0e-6 and t < 1.0 - 1.0e-6 and u > 1.0e-6 and u < 1.0 - 1.0e-6:
+					var ra := String((roads[int(sa[0])] as Dictionary).get("id", ""))
+					var rb := String((roads[int(sb[0])] as Dictionary).get("id", ""))
+					var pair := "%s|%s" % [ra, rb] if ra < rb else "%s|%s" % [rb, ra]
+					if reported.has(pair):
+						continue
+					reported[pair] = true
+					_err("roads '%s' and '%s' cross near %s without a shared node" % [ra, rb, str(a + r * t)])
 
 
 ## A cheap reject for the water test: only points whose z is covered by the river are looked at closely.
