@@ -680,9 +680,13 @@ func _step_springs(main_cam: Camera3D, dt: float) -> void:
 		_recoil_vel = Vector3.ZERO
 
 	# The view's kick: a stiff spring that overshoots once (omega 26, zeta 0.5).
-	var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
-	_cam_kick_v += cacc * safe_dt
-	_cam_kick += _cam_kick_v * safe_dt
+	# Stepped in pieces of at most 1/120 s, like the animator's springs (SOAK-07).
+	var n := RigAnimator._spring_steps(safe_dt)
+	var h := safe_dt / n
+	for i in n:
+		var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
+		_cam_kick_v += cacc * h
+		_cam_kick += _cam_kick_v * h
 	if _cam_kick.length_squared() < 1e-9 and _cam_kick_v.length_squared() < 1e-8:
 		_cam_kick = Vector3.ZERO
 		_cam_kick_v = Vector3.ZERO

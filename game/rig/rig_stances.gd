@@ -259,7 +259,7 @@ const ATTACKS := {
 	# Cocked back over the right shoulder, the rear fist at the right hip and the haft up behind it (combat-anim:
 	# with the fist before the chest and the haft upright the forward hand rose past the chin on the way up).
 	&"heavy_right_wind": {hips = Vector3(0, -24, 0), torso = Vector3(0, -52, 0), head = Vector3(0, 34, 0),
-		r = {fist = Vector3(-5.8, 0.6, 3.4), fwd = Vector3(-0.40, 0.68, -0.62), up = Vector3(-0.37, -0.66, -0.65)}},
+		r = {fist = Vector3(-6.8, 1.0, 4.4), fwd = Vector3(-0.55, 0.62, -0.56), up = Vector3(-0.37, -0.66, -0.65)}},
 	&"heavy_right_mid": {hips = Vector3(0, -20, 0), torso = Vector3(8, -44, 0), head = Vector3(-8, 40, 0),
 		r = {fist = Vector3(-1.8, 3.6, 5.2), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
@@ -277,7 +277,7 @@ const ATTACKS := {
 	# With arms this short no two-handed grip can be raised clear of the face (combat-anim; the old key held the
 	# fists before the chin and crossed the face from the left three-quarter).
 	&"heavy_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
-		r = {fist = Vector3(-8.4, 10.0, -0.2), fwd = Vector3(-0.3, 0.6, -0.74), up = Vector3(-0.23, -0.8, -0.56)},
+		r = {fist = Vector3(-11.0, 8.6, -2.0), fwd = Vector3(-0.3, 0.85, -0.4), up = Vector3(-0.02, -0.43, -0.90)},
 		l = {wrist = Vector3(7.6, 0.8, 0.6), out = Vector3(1.0, 0.0, 0.3)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-1.8, 4.6, 5.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.5, 0.0, -0.87)}},
