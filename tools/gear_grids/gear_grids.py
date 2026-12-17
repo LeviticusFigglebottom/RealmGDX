@@ -562,6 +562,11 @@ def main(argv=None):
             cur = open(args.out, encoding="utf-8").read() if os.path.exists(args.out) else ""
             if cur != txt:
                 print(f"STALE: {args.out} differs; run: python3 tools/gear_grids/gear_grids.py export")
+                dbg = os.environ.get("DATA_TOOLS_CI_OUT")
+                if dbg:
+                    os.makedirs(dbg, exist_ok=True)
+                    with open(os.path.join(dbg, "gear_export_debug.json"), "w", encoding="utf-8", newline="\n") as f:
+                        f.write(txt)
                 return 1
             print(f"OK: {os.path.relpath(args.out, ROOT)} is current")
             return 0
