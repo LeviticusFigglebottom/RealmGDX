@@ -169,9 +169,11 @@ func _run() -> void:
 		var trail_near := INF
 		for rd: Dictionary in d1.plan["roads"]:
 			trail_near = minf(trail_near, SettlementPlanner.poly_dist(e["mouth"], rd["points"]))
+		# The trail ends at the site itself, so the mouth is compared with the point behind the arch, not the centre.
+		var back: Vector2 = (e["pos"] as Vector2) * 2.0 - (e["mouth"] as Vector2)
 		var trail_far := INF
 		for rd2: Dictionary in d1.plan["roads"]:
-			trail_far = minf(trail_far, SettlementPlanner.poly_dist(e["pos"], rd2["points"]))
+			trail_far = minf(trail_far, SettlementPlanner.poly_dist(back, rd2["points"]))
 		if good and trail_near <= trail_far:
 			ent_ok += 1
 	_ok(d1.entrances.size() > 0 and ent_ok == d1.entrances.size(), "%d of %d dungeon sites have an entrance, %d facing their trail on allowed pads" % [d1.entrances.size(), (d1.plan["sites"] as Array).size(), ent_ok])

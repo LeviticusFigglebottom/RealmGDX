@@ -928,11 +928,42 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
 	# Where a traveller arrives: on the first real road just outside the settlement, looking in (first impression).
-	var arr := c + Vector2(float(hm["radius_m"]) + 6.0, 0.0)
-	for st6: Dictionary in cx.streets:
-		if bool(st6["real"]):
-			arr = poly_at(st6["points"], minf(float(hm["radius_m"]) + 6.0, poly_len(st6["points"])))[0]
+	# The plan's own road is walked out from the hamlet's node to the first point past the edge (a street inside may
+	# stop short of it); without one, the first real street, else due east.
+	var arr_m := float(hm["radius_m"]) + 6.0
+	var arr := c + Vector2(arr_m, 0.0)
+	var arr_found := false
+	for rd: Dictionary in design.plan.get("roads", []):
+		if arr_found:
 			break
+		var rpts: PackedVector2Array = rd["points"]
+		if rpts.size() < 2 or (String(rd.get("from", "")) != String(hm["id"]) and String(rd.get("to", "")) != String(hm["id"])):
+			continue
+		if String(rd.get("from", "")) != String(hm["id"]):
+			rpts = rpts.duplicate()
+			rpts.reverse()
+		var walked := rpts.duplicate()
+		walked.set(0, c)
+		if poly_len(walked) < arr_m:
+			continue
+		for k in range(1, walked.size()):
+			if walked[k].distance_to(c) >= arr_m:
+				var a0 := walked[k - 1]
+				var a1 := walked[k]
+				var t := 1.0
+				for _i in 24:
+					t -= 1.0 / 24.0
+					if a0.lerp(a1, t).distance_to(c) < arr_m:
+						t += 1.0 / 24.0
+						break
+				arr = a0.lerp(a1, clampf(t, 0.0, 1.0))
+				arr_found = true
+				break
+	if not arr_found:
+		for st6: Dictionary in cx.streets:
+			if bool(st6["real"]):
+				arr = poly_at(st6["points"], minf(arr_m, poly_len(st6["points"])))[0]
+				break
 	rec["arrival"] = _snap(arr)
 	rec["arrival_look"] = c
 	rec["signature"] = signature(rec)
