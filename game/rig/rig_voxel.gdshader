@@ -17,6 +17,10 @@ instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal br
 instance uniform float fade = 0.0;
 uniform float metal_rough = 0.62;
 uniform float metal_spec = 0.32;
+// How much of METAL is the sky and ground it mirrors instead of its own paint: without it a pale blade in the
+// sun is a white cut-out. The first-person shader does the same (shaders/viewmodel_depth.gdshader).
+uniform float metal_mirror = 0.58;
+uniform float metal_polish = 0.36;        // roughness of that reflection
 
 const float KIND_METAL = 4.0;
 const float KIND_GLASS = 5.0;
@@ -43,9 +47,11 @@ void fragment() {
 	}
 	float rough = 0.92;
 	float spec = 0.25;
+	float mirror = 0.0;
 	if (abs(kind - KIND_METAL) < 0.5) {
 		rough = metal_rough;
 		spec = metal_spec;
+		mirror = metal_mirror;
 	} else if (abs(kind - KIND_GLASS) < 0.5) {
 		rough = 0.3;
 		spec = 0.7;
@@ -55,10 +61,12 @@ void fragment() {
 		EMISSION = COLOR.rgb * glow_energy * glow_boost;
 		rough = 1.0;
 		spec = 0.0;
+		mirror = 0.0;
 	} else {
 		ALBEDO = COLOR.rgb;
 	}
-	ROUGHNESS = rough;
+	METALLIC = mirror;
+	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;
 	SPECULAR = spec;
 	v_spec = spec;
 	v_rough = rough;

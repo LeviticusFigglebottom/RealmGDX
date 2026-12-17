@@ -1,29 +1,34 @@
 #!/usr/bin/env python3
-"""Voxel gear grids: validate, expand, export and preview the gear sculpts of
-docs/VOXEL_GEAR_SPEC.md section 4.4 (data/combat/voxel_gear_grids.json):
-12 weapons, 3 shields and the arrow.
+"""Voxel gear: validate, cut, export and preview the weapons, shields, arrow and quiver of
+docs/VOXEL_GEAR_SPEC.md section 4 from their parametric forms (data/combat/voxel_gear_forms.json).
 
-game/rig/gear/voxel_gear.gd reads the exported volumes
-(data/combat/voxel_gear_volumes.json) into VoxelVolumes.
+gear_forge.py holds the ops and the mesher; game/rig/gear/voxel_gear.gd reads the exported file
+(data/combat/voxel_gear_volumes.json: merged quads per item and material tier).
 
 Usage (from anywhere):
-  python3 tools/gear_grids/gear_grids.py check            validate the grids (exit 1 on errors)
+  python3 tools/gear_grids/gear_grids.py check            validate the forms (exit 1 on errors)
   python3 tools/gear_grids/gear_grids.py export           write data/combat/voxel_gear_volumes.json
   python3 tools/gear_grids/gear_grids.py export --check   exit 1 if that file is stale
-  python3 tools/gear_grids/gear_grids.py render OUT_DIR [--tier steel] [--scale 10]
-                                                          isometric PNG per item + contact_sheet.png
+  python3 tools/gear_grids/gear_grids.py export --per-metre 64 --out FILE   every item on another grid (comparisons)
+  python3 tools/gear_grids/gear_grids.py render OUT_DIR [--tier steel] [--scale 5]   contact sheet, no Godot
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 import os
 import re
 import sys
 
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gear_forge as forge  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-GRIDS = os.path.join(ROOT, "data", "combat", "voxel_gear_grids.json")
+FORMS = os.path.join(ROOT, "data", "combat", "voxel_gear_forms.json")
 VOLUMES = os.path.join(ROOT, "data", "combat", "voxel_gear_volumes.json")
 WEAPONS = os.path.join(ROOT, "data", "combat", "weapons.json")
 SHIELDS = os.path.join(ROOT, "data", "combat", "shields.json")
@@ -31,226 +36,22 @@ PALETTES = os.path.join(ROOT, "data", "crafting", "palettes.json")
 VILLAGER_PALETTE = os.path.join(ROOT, "game", "people", "villagers", "villager_palette.gd")
 VOXEL_PALETTE = os.path.join(ROOT, "game", "world", "voxel_palette.gd")
 
-# Caps from data/crafting/parts.json conventions (fp_viewmodel, palette_budget).
-MAX_VOLUME = (7, 12, 40)          # x (thickness), y (edge axis), z (length)
-MAX_HEAD = (7, 5)                 # head cross-section: y extent, x extent
-MAX_ONE_HAND_BLADE = 3            # blade width (y) per row on one-handed swords and daggers
-MAX_ONE_HAND_BLADE_OVERRIDE = 4   # an item may set blade_cap up to this (falchion: the flared cleaver end is its silhouette)
-MAX_GLOW = 3
-MAX_RAMPS = 4                     # + 1 accent group
-REACH_FACTOR = 0.95
+VOX = 6.25                        # cm: the 1/16 m world voxel the length rule counts in
+REACH_FACTOR = 0.95               # data/crafting/parts.json conventions.length_from_reach
 POLEARM_FACTOR = 0.8
-ERASE = "_"                       # in a layer grid: remove the voxel the base grid put there
-
-# VoxelPalette.Surface per legend role (the project maps leather to WOOD).
-SURFACE = {
-    "blade": "METAL", "dark": "METAL", "fitting": "METAL",
-    "wood": "WOOD", "yew": "WOOD", "oak": "WOOD", "leather": "WOOD",
-    "cord": "CLOTH", "field": "CLOTH", "charge": "CLOTH", "trim": "CLOTH",
-    "horn": "STONE", "crystal": "GLASS", "glow": "MATTE",
-}
+CELL_RANGE = (1 / 128.0, 1 / 48.0)
+MAX_QUADS = 2600                  # one mesh: 5,200 triangles
+MAX_HOLD = (5.2, 6.0)             # cm, x and y: what a hand closes on, wrapping included
+MAX_BLADE_THICK = 1.7             # cm, where a blade is a blade
+MAX_BLADE_WIDE = 9.5              # cm
+MAX_BOARD = 22.0                  # cm, a shield from its straps to its boss
 # VoxelPalette groups stored dark to light; every other source ramp is lit to dark.
 WORLD_DARK_TO_LIGHT = {"brass"}
-# Trim cells snap their low corner to the centre line; shift the trim mesh by this (voxels) to centre it.
-TRIM_OFFSET_VOX = [-0.25, -0.25, 0.0]
 
 
 def load_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
-
-
-# ---------------------------------------------------------------------------
-# Expansion: 2D grid + thickness rules -> 3D voxels
-# ---------------------------------------------------------------------------
-
-def _in(rng, v):
-    return rng is None or rng[0] <= v <= rng[1]
-
-
-def _rule_matches(rule, y, z, ch):
-    return _in(rule.get("z"), z) and _in(rule.get("y"), y) and (
-        "chars" not in rule or ch in rule["chars"])
-
-
-def _lit_rank(legend, ch):
-    return legend.get(ch, {}).get("shade", 9)
-
-
-def _xs(x_size, t):
-    start = (x_size - t) // 2
-    return list(range(start, start + t))
-
-
-def frame_item(item, frame=None):
-    """The item as authored for one frame (bow: 'half', 'full'); None = the rest pose."""
-    if not frame:
-        return item
-    merged = dict(item)
-    merged.update(item["frames"][frame])
-    merged.pop("frames", None)
-    return merged
-
-
-def expand_weapon(item, legend):
-    """Return (voxels, trims): voxels {(x, y, z): char}; trims [(y, z)] in grid units (':' cells)."""
-    rows = item["rows"]
-    n = len(rows)
-    xs = item["x_size"]
-    axis = item["axis_column"]
-    th = item.get("thickness", {})
-    default_t = th.get("default", 1)
-    rules = th.get("rules", [])
-    vox, trims = {}, []
-    for i, row in enumerate(rows):
-        z = n - 1 - i
-        radial = [r for r in rules if r.get("mode") == "radial" and _in(r.get("z"), z)]
-        for y, ch in enumerate(row):
-            if ch == ".":
-                continue
-            if ch == ":":
-                trims.append((y, z))
-                continue
-            if radial:
-                xc = xs // 2
-                for j, other in enumerate(row):
-                    if other in ".:":
-                        continue
-                    x = j - axis + xc
-                    if not 0 <= x < xs:
-                        continue
-                    if j == axis:
-                        c = ch
-                    elif y == axis:
-                        c = other
-                    else:
-                        c = min(ch, other, key=lambda k: _lit_rank(legend, k))
-                    vox[(x, y, z)] = c
-                continue
-            xs_here = _xs(xs, default_t)
-            for r in rules:
-                if r.get("mode") == "radial" or not _rule_matches(r, y, z, ch):
-                    continue
-                if "x" in r:
-                    xs_here = list(r["x"])
-                elif "thickness" in r:
-                    xs_here = _xs(xs, r["thickness"])
-            for x in xs_here:
-                vox[(x, y, z)] = ch
-    # layers: a side view for named x layers, laid over the base ('_' erases);
-    # z_top is the z of the first row (default: the full grid)
-    for layer in item.get("layers", []):
-        lrows = layer["rows"]
-        for i, row in enumerate(lrows):
-            z = layer.get("z_top", len(lrows) - 1) - i
-            for y, ch in enumerate(row):
-                if ch == ".":
-                    continue
-                for x in layer["x"]:
-                    if ch == ERASE:
-                        vox.pop((x, y, z), None)
-                    else:
-                        vox[(x, y, z)] = ch
-    # sections: a top view (rows = x from 0, columns = y) that IS the cross-section at those z
-    for sec in item.get("sections", []):
-        zr = sec["z"] if isinstance(sec["z"], list) else [sec["z"], sec["z"]]
-        for z in range(zr[0], zr[1] + 1):
-            for k in [k for k in vox if k[2] == z]:
-                del vox[k]
-            for x, row in enumerate(sec["rows"]):
-                for y, ch in enumerate(row):
-                    if ch != ".":
-                        vox[(x, y, z)] = ch
-    for x, y, z, ch in item.get("extra_voxels", []):
-        vox[(x, y, z)] = ch
-    return vox, trims
-
-
-def shield_layers(item):
-    """[(d, name, grid)] back to front. d -1 straps or grip, 0 .. board_depth-1 the board, then relief."""
-    bd = item.get("board_depth", 1)
-    lay = item.get("layers", {})
-    out = []
-    if "straps" in lay:
-        out.append((-1, "straps", lay["straps"]))
-    if bd == 2:
-        out.append((0, "back", lay["back"]))
-    out.append((bd - 1, "front", item["rows"]))
-    for k, grid in enumerate(lay.get("relief", [])):
-        out.append((bd + k, "relief" if k == 0 else "relief%d" % (k + 1), grid))
-    return out
-
-
-def expand_shield(item):
-    """Return voxels {(x, y, d): char}; see shield_layers for d."""
-    n = len(item["rows"])
-    vox = {}
-    for d, _, grid in shield_layers(item):
-        for i, row in enumerate(grid):
-            y = n - 1 - i
-            for x, ch in enumerate(row):
-                if ch != ".":
-                    vox[(x, y, d)] = ch
-    return vox
-
-
-def expand(item, legend, frame=None):
-    item = frame_item(item, frame)
-    if item["kind"] == "shield":
-        return expand_shield(item), []
-    return expand_weapon(item, legend)
-
-
-def _line(y0, z0, y1, z1):
-    """Bresenham cells from (y0, z0) to (y1, z1), inclusive."""
-    cells = []
-    dy, dz = abs(y1 - y0), abs(z1 - z0)
-    sy, sz = (1 if y1 >= y0 else -1), (1 if z1 >= z0 else -1)
-    err = dy - dz
-    y, z = y0, z0
-    while True:
-        cells.append((y, z))
-        if (y, z) == (y1, z1):
-            return cells
-        e2 = 2 * err
-        if e2 > -dz:
-            err -= dz
-            y += sy
-        if e2 < dy:
-            err += dy
-            z += sz
-
-
-def trim_cells(item, legend, frame=None):
-    """Half-voxel (1/32 m) trim cells {(hx, hy, hz): char} in the volume frame.
-
-    A cell (hx, hy, hz) fills [h/2, (h+1)/2) voxels on each axis. ':' grid cells give one
-    half-cell at the bottom centre of their voxel; a 'string' block gives a bowstring, two
-    straight segments from the nocks to the nock point, one half-cell thick.
-    """
-    item = frame_item(item, frame)
-    if item["kind"] == "shield":
-        return {}
-    ch = item.get("trim_material", ":")
-    hx = item["x_size"]            # low corner on the centre plane x = x_size / 2
-    out = {}
-    _, trims = expand_weapon(item, legend)
-    for y, z in trims:
-        out[(hx, 2 * y + 1, 2 * z)] = ch
-    st = item.get("string")
-    if st:
-        (yt, zt), (yb, zb) = st["nocks"]
-        yn, zn = st["nock_point"]
-        hyn = int(round(2 * yn + 1))
-        top = _line(int(round(2 * yt + 1)), int(round(2 * zt)) - 1, hyn, int(round(2 * zn)))
-        bot = _line(int(round(2 * yb + 1)), int(round(2 * zb)), hyn, int(round(2 * zn)) - 1)
-        for hy, hz in top + bot:
-            out[(hx, hy, hz)] = ch
-    return out
-
-
-def frames_of(item):
-    return [None] + list(item.get("frames", {}))
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +85,9 @@ def load_palettes():
 
     def resolve(ramp_id):
         try:
-            if ramp_id.startswith("people:"):
+            if ramp_id.startswith("#"):           # a ramp written out, lit to dark: "#8b95ab #5d6780 ..."
+                hexes = ramp_id.split()
+            elif ramp_id.startswith("people:"):
                 hexes = people[ramp_id[7:]]
             elif ramp_id.startswith("world:"):
                 hexes = world[ramp_id[6:]]
@@ -303,23 +106,45 @@ def load_palettes():
 
 
 def role_ramp(data, item, role, tier):
+    """The ramp id a role takes on an item at a tier."""
     rr = data["role_ramps"]
     ov = item.get("role_overrides", {})
     if role in ov:
-        target = ov[role]
-        if target in rr["tiers"][tier] or target in rr["fixed"]:
-            role = target
-        else:
-            return target
+        return ov[role]
     if role in rr["tiers"][tier]:
         return rr["tiers"][tier][role]
     return rr["fixed"][role]
 
 
-def color_of(data, item, ch, tier, resolve):
-    leg = data["legend"][ch]
-    hexes = resolve(role_ramp(data, item, leg["role"], tier))
-    return hexes[min(leg.get("shade", 0), len(hexes) - 1)]
+def color_of(data, item, role, shade, tier, resolve):
+    """'#rrggbb' of a role at a shade; a fraction mixes its two neighbours on the ramp."""
+    h = resolve(role_ramp(data, item, role, tier))
+    s = min(max(float(shade), 0.0), len(h) - 1)
+    i = int(s)
+    j, t = min(i + 1, len(h) - 1), s - i
+    ch = [round(int(h[i][k:k + 2], 16) * (1 - t) + int(h[j][k:k + 2], 16) * t) for k in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(ch)
+
+
+def draws(item):
+    """The draw amounts of an item's frames (one, 0, for everything but the bow)."""
+    n = int(item["bow"]["steps"]) if "bow" in item else 1
+    return [k / (n - 1.0) for k in range(n)] if n > 1 else [0.0]
+
+
+def cut_item(item, tier, draw=0.0, per_metre=None, facets=True):
+    """One mesh and its cell (cm). An item with `"facets": false`, or any item on request, is cut in voxels only."""
+    g = 100.0 / per_metre if per_metre else item["cell_m"] * 100.0
+    return forge.cut(item, tier, g, item["bounds"], draw, facets and item.get("facets", True)), g
+
+
+def rgb_table(data, item, tier, mats, resolve):
+    """{material number of a cut: (r, g, b, glows)} for the preview."""
+    out = {}
+    for i, (role, shade) in enumerate(mats):
+        h = color_of(data, item, role, shade, tier, resolve)
+        out[i + 1] = tuple(int(h[k:k + 2], 16) / 255.0 for k in (1, 3, 5)) + (role in data["glow_roles"],)
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -342,251 +167,122 @@ def _find_row(obj, rid):
     return None
 
 
-def _grid_problem(grid, legend, w, h, allow=""):
-    """None, or what is wrong with a grid that must be w x h in legend characters."""
-    if len(grid) != h or {len(r) for r in grid} != {w}:
-        return f"is not {w} x {h}"
-    bad = {c for r in grid for c in r if c not in legend and c not in allow}
-    if bad:
-        return f"has characters not in the legend: {''.join(sorted(bad))}"
-    return None
+def _solid_at(mesh, g, p, pad=0):
+    """Is the point (cm) inside a voxel (or within `pad` cells of one)?"""
+    v, o = mesh["cells"], mesh["origin"]
+    k = [int(math.floor((p[a] - o[a]) / g + 1e-6)) for a in range(3)]
+    sl = []
+    for a in range(3):
+        lo, hi = max(k[a] - pad, 0), min(k[a] + pad + 1, v.shape[a])
+        if lo >= hi:
+            return False
+        sl.append(slice(lo, hi))
+    return bool((v[tuple(sl)] != 0).any())
 
 
-def _floating(vox):
-    """Voxels not face-connected to the largest piece."""
-    todo = set(vox)
-    parts = []
-    while todo:
-        seed = todo.pop()
-        part, stack = {seed}, [seed]
-        while stack:
-            x, y, z = stack.pop()
-            for nb in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-                if nb in todo:
-                    todo.discard(nb)
-                    part.add(nb)
-                    stack.append(nb)
-        parts.append(part)
-    parts.sort(key=len, reverse=True)
-    return [k for p in parts[1:] for k in p]
+def point3(m):
+    """A marker as [x, y, z]: weapons write [y, z]."""
+    return [0.0, float(m[0]), float(m[1])] if len(m) == 2 else [float(k) for k in m]
 
 
 def validate(data, weapons=None, shields=None):
     """Return a list of (level, item_id, message); level is 'error' or 'warn'."""
     out = []
-    legend = data["legend"]
     weapons = weapons if weapons is not None else load_json(WEAPONS)
     shields = shields if shields is not None else load_json(SHIELDS)
     tiers = list(data["role_ramps"]["tiers"])
-    try:
-        resolve = load_palettes()
-    except (OSError, KeyError) as e:
-        resolve = None
-        out.append(("warn", "-", f"palettes not readable, ramp checks skipped: {e}"))
-
+    resolve = load_palettes()
     for iid, item in data["items"].items():
         def err(msg, level="error"):
             out.append((level, iid, msg))
-
-        rows = item["rows"]
-        widths = {len(r) for r in rows}
-        if len(widths) != 1:
-            err(f"rows have different widths {sorted(widths)}")
-            continue
-        bad = {c for r in rows for c in r if c not in legend}
-        if bad:
-            err(f"characters not in the legend: {''.join(sorted(bad))}")
-            continue
         kind = item["kind"]
-        w, h = len(rows[0]), len(rows)
-
-        # the other authored grids
-        broken = False
-        if kind == "shield":
-            if item.get("board_depth", 1) == 2 and "back" not in item.get("layers", {}):
-                err("board_depth 2 needs layers.back (the oak back layer)")
-                continue
-            for d, name, grid in shield_layers(item):
-                p = _grid_problem(grid, legend, w, h)
-                if p:
-                    err(f"layer {name} (d {d}) {p}")
-                    broken = True
-        else:
-            for n, layer in enumerate(item.get("layers", [])):
-                lh = len(layer["rows"])
-                p = _grid_problem(layer["rows"], legend, w, lh, ERASE)
-                if not p and not lh - 1 <= layer.get("z_top", lh - 1) < h:
-                    p = f"rows z {layer.get('z_top', lh - 1) - lh + 1}..{layer.get('z_top', lh - 1)} outside the grid"
-                if p:
-                    err(f"layers[{n}] {p}")
-                    broken = True
-                if any(not 0 <= x < item["x_size"] for x in layer["x"]):
-                    err(f"layers[{n}] x {layer['x']} outside x_size {item['x_size']}")
-                    broken = True
-            for n, sec in enumerate(item.get("sections", [])):
-                p = _grid_problem(sec["rows"], legend, w, item["x_size"])
-                if p:
-                    err(f"sections[{n}] {p} (rows = x, columns = y)")
-                    broken = True
-            for fname, fr in item.get("frames", {}).items():
-                p = _grid_problem(fr["rows"], legend, w, h)
-                if p:
-                    err(f"frame {fname} {p}")
-                    broken = True
-        if broken:
+        cell = float(item["cell_m"])
+        if not CELL_RANGE[0] - 1e-9 <= cell <= CELL_RANGE[1] + 1e-9:
+            err("cell_m %.5f is outside 1/128..1/48 m" % cell)
             continue
-
-        # data row
-        row_id = item.get("data_row")
+        unknown = {p["op"] for p in item["parts"]} - set(forge.OPS)
+        if unknown:
+            err("unknown ops %s" % sorted(unknown))
+            continue
+        mk = {k: point3(v) for k, v in item.get("markers", {}).items()}
+        if "pivot" not in mk:
+            err("no pivot")
+            continue
         src = shields if kind == "shield" else weapons
-        drow = _find_row(src, row_id) if row_id else None
-        if drow is None and kind != "arrow":
-            lvl = "warn" if item.get("data_row_status") else "error"
-            err(f"data row {row_id or '(none)'} not found" + (f": {item['data_row_status']}" if lvl == "warn" else ""), lvl)
-
-        vox, trims = expand(item, legend)
-
-        if kind == "shield":
-            sw, sh = item["size_wh"]
-            if (w, h) != (sw, sh):
-                err(f"grid is {w} x {h}, size_wh says {sw} x {sh}")
-            m = item.get("markers", {})
-            if "ShieldCenter" not in m:
-                err("no ShieldCenter marker")
-            if item.get("socket") == "shield_l" and "StrapCenter" not in m:
-                err("forearm shield without a StrapCenter marker")
-            if "pivot" in m and tuple(int(v) for v in m["pivot"]) not in vox:
-                err(f"pivot {m['pivot']} is in air")
-            ds = sorted({k[2] for k in vox})
-            if ds != list(range(ds[0], ds[-1] + 1)):
-                err(f"depth layers {ds} have a gap")
-            for (x, y, d) in vox:
-                if d > 0 and (x, y, d - 1) not in vox:
-                    err(f"voxel ({x}, {y}, d {d}) has nothing behind it")
-                if d < 0 and (x, y, d + 1) not in vox:
-                    err(f"strap voxel ({x}, {y}, d {d}) has no board in front of it")
-        else:
-            trim_rows = item.get("trim_rows", 0)
-            if h - trim_rows != item["length_vox"]:
-                err(f"{h - trim_rows} voxel rows, length_vox says {item['length_vox']}")
-            # length from reach
+        drow = _find_row(src, item.get("data_row")) if item.get("data_row") else None
+        if drow is None and kind not in ("arrow", "quiver"):
+            err("data row %s not found" % item.get("data_row"), "warn")
+        if kind in ("weapon", "bow"):
             reach = (drow or {}).get("reach_m", item.get("proposed_reach_m"))
-            if kind == "weapon" and reach is not None:
-                f = POLEARM_FACTOR if item.get("polearm") else REACH_FACTOR
-                want = round(reach * 16 * f)
+            if kind == "weapon" and reach:
+                want = round(float(reach) * 16 * (POLEARM_FACTOR if item.get("polearm") else REACH_FACTOR))
                 if want != item["length_vox"]:
-                    err(f"length {item['length_vox']} vox, reach rule gives {want} "
-                        f"(reach {reach} m x 16 x {f})")
-            elif kind == "weapon":
-                err("no reach_m to check the length against", "warn")
-            # one-handed blade width
-            if item.get("hands") == 1 and "head_rows" not in item:
-                cap = item.get("blade_cap", MAX_ONE_HAND_BLADE)
-                if cap > MAX_ONE_HAND_BLADE_OVERRIDE:
-                    err(f"blade_cap {cap} over the limit {MAX_ONE_HAND_BLADE_OVERRIDE}")
-                for z in range(h):
-                    row = rows[h - 1 - z]
-                    blade = sum(1 for c in row if legend[c].get("role") == "blade")
-                    guard = any(legend[c].get("role") == "fitting" for c in row)
-                    if not guard and blade > cap:
-                        err(f"z{z}: blade {blade} wide, one-handed cap {cap}")
-            # every frame: bounds, markers, trims
-            for frame in frames_of(item):
-                fitem = frame_item(item, frame)
-                tag = f"frame {frame}: " if frame else ""
-                fvox, ftrims = expand(item, legend, frame)
-                if not fvox:
-                    err(tag + "no voxels")
-                    continue
-                ext = [max(k[a] for k in fvox) - min(k[a] for k in fvox) + 1 for a in range(3)]
-                for a, name in enumerate("xyz"):
-                    if ext[a] > MAX_VOLUME[a]:
-                        err(tag + f"volume {name} extent {ext[a]} over the cap {MAX_VOLUME[a]}")
-                    lo = min(k[a] for k in fvox)
-                    hi = max(k[a] for k in fvox)
-                    lim = item["x_size"] if a == 0 else (w if a == 1 else h)
-                    if lo < 0 or hi >= lim:
-                        err(tag + f"voxels outside the grid on {name}: {lo}..{hi}")
-                loose = _floating(fvox)
-                if loose:
-                    err(tag + f"{len(loose)} voxels not face-connected to the rest, e.g. {sorted(loose)[0]}")
-                # head cross-section
-                if "head_rows" in item:
-                    lo, hi = item["head_rows"]
-                    head = [k for k in fvox if lo <= k[2] <= hi]
-                    if head:
-                        ye = max(k[1] for k in head) - min(k[1] for k in head) + 1
-                        xe = max(k[0] for k in head) - min(k[0] for k in head) + 1
-                        if ye > MAX_HEAD[0] or xe > MAX_HEAD[1]:
-                            err(tag + f"head cross-section {ye} x {xe}, cap {MAX_HEAD[0]} x {MAX_HEAD[1]}")
-                m = fitem.get("markers", {})
-                if "pivot" not in m:
-                    err(tag + "no pivot marker")
-                for name in ("pivot", "GripL"):
-                    if name not in m:
-                        continue
-                    col, zf = m[name]
-                    zc = int(math.floor(zf))
-                    hits = [fvox.get((x, int(col), zz)) for zz in (zc, zc - 1 if zf == zc else zc)
-                            for x in range(item["x_size"])]
-                    if not any(hits):
-                        err(tag + f"{name} at (y {col}, z {zf}) is in air")
-                for name, val in m.items():
-                    if val[-1] < 0 or val[-1] > h:
-                        err(tag + f"marker {name} z {val[-1]} outside 0..{h}")
-                if ftrims and ":" not in "".join(fitem["rows"]):
-                    err(tag + "trim cells without ':' rows")
-                tcells = trim_cells(item, legend, frame)
-                for (hx, hy, hz), c in tcells.items():
-                    if c not in legend:
-                        err(tag + f"trim_material '{c}' not in the legend")
-                        break
-                    if min(hx, hy, hz) < 0:
-                        err(tag + f"trim cell {(hx, hy, hz)} below 0")
-                        break
-                    if (hx // 2, hy // 2, hz // 2) in fvox:
-                        err(tag + f"trim cell {(hx, hy, hz)} is inside voxel {(hx // 2, hy // 2, hz // 2)}")
-                        break
-                if kind == "bow":
-                    if "StringNock" not in m:
-                        err(tag + "no StringNock marker")
-                    elif fitem.get("string") and list(m["StringNock"]) != list(fitem["string"]["nock_point"]):
-                        err(tag + f"StringNock {m['StringNock']} is not the string's nock_point {fitem['string']['nock_point']}")
-
-        # glow
-        glow = sum(1 for c in vox.values() if legend[c].get("glow"))
-        if glow > MAX_GLOW:
-            err(f"{glow} glow voxels, cap {MAX_GLOW}")
-
-        # every material has a surface, and a ramp per tier within the palette budget
-        used_chars = set(vox.values()) | set(trim_cells(item, legend).values())
-        for c in sorted(used_chars):
-            if legend[c].get("role") not in SURFACE:
-                err(f"role {legend[c].get('role')} of '{c}' has no surface")
-        if resolve is not None:
-            for tier in tiers:
-                try:
-                    used = set()
-                    accents = set()
-                    for c in used_chars:
-                        leg = legend[c]
-                        rid = role_ramp(data, item, leg["role"], tier)
-                        resolve(rid)
-                        if leg.get("glow") or leg.get("accent"):
-                            accents.add(rid.split("/")[0])
-                        else:
-                            used.add(rid.split("/")[0])
-                except KeyError as e:
-                    err(f"tier {tier}: ramp not found: {e}")
-                    continue
-                extra = accents - used
-                groups = len(used) + len(extra)
-                if len(used) > MAX_RAMPS + 1 or groups > MAX_RAMPS + 2:
-                    err(f"tier {tier}: ramps {sorted(used)} + accents {sorted(extra)}, "
-                        f"budget {MAX_RAMPS} + 1 accent group")
-                elif groups > MAX_RAMPS + 1:
-                    err(f"tier {tier}: ramps {sorted(used)} + accents {sorted(extra)} is one group "
-                        f"over {MAX_RAMPS} + 1 accent group: drop one or count it as the accent", "warn")
+                    err("length_vox %d, but reach %.2f m asks for %d" % (item["length_vox"], reach, want))
+        looks = {}
+        for tier in tiers:
+            try:
+                m, g = cut_item(item, tier, facets=False)      # the voxel cut stands in for the solid
+                fm, _ = cut_item(item, tier)
+            except (ValueError, KeyError) as e:
+                err("%s: %s" % (tier, e))
+                continue
+            v = m["cells"]
+            try:
+                cols = [color_of(data, item, r, s, tier, resolve) for r, s in m["mats"]]
+            except KeyError as e:
+                err("%s: no ramp for %s" % (tier, e))
+                continue
+            for r, _ in m["mats"]:
+                if r not in data["roles"]:
+                    err("role %s has no surface" % r)
+            looks[tier] = (cols, len(m["quads"]), v.shape)
+            total = len(fm["quads"]) + len(fm["facets"])
+            if max(v.shape) > 255:
+                err("%s: %s cells; an axis must stay under 256" % (tier, v.shape))
+            if total > MAX_QUADS:
+                err("%s: %d faces (limit %d)" % (tier, total, MAX_QUADS))
+            loose = forge.floating(v)
+            glow = {i + 1 for i, (r, _) in enumerate(m["mats"]) if r in data["glow_roles"]}
+            loose = [k for k in loose if v[k] not in glow]
+            if loose:
+                err("%s: %d voxels touch nothing (first at %s cm)" % (tier, len(loose), [round(m["origin"][a] + loose[0][a] * g, 1) for a in range(3)]))
+            if kind in ("weapon", "bow"):
+                size = [v.shape[a] * g for a in range(3)]
+                if not _solid_at(m, g, mk["pivot"]):
+                    err("%s: the pivot is in the air" % tier)
+                if "GripL" in mk and not _solid_at(m, g, mk["GripL"]):
+                    err("%s: GripL is in the air" % tier)
+                if kind == "weapon":
+                    top = m["origin"][2] + size[2]
+                    if abs(top - item["length_vox"] * VOX) > 2.2 and not item.get("trim_tip"):
+                        err("%s: the top is at %.1f cm, length_vox says %.1f" % (tier, top, item["length_vox"] * VOX))
+                    if not _solid_at(m, g, [mk["Tip"][0], mk["Tip"][1], mk["Tip"][2] - 0.5 * g], 2):
+                        err("%s: Tip is more than two cells from the steel" % tier)
+                for hold in ["pivot"] + (["GripL"] if "GripL" in mk else []):
+                    k = int((mk[hold][2] - m["origin"][2]) / g)
+                    sl = np.argwhere(v[:, :, k] != 0)
+                    ext = (sl.max(0) - sl.min(0) + 1) * g if len(sl) else [0, 0]
+                    if ext[0] > MAX_HOLD[0] or ext[1] > MAX_HOLD[1]:
+                        err("%s: %s is %.1f x %.1f cm; a hand closes on %.1f x %.1f" % (tier, hold, ext[0], ext[1], *MAX_HOLD))
+                if item.get("blade_at"):
+                    for zc in item["blade_at"]:
+                        sl = np.argwhere(v[:, :, int((zc - m["origin"][2]) / g)] != 0)
+                        ext = (sl.max(0) - sl.min(0) + 1) * g if len(sl) else [99, 99]
+                        if ext[0] > MAX_BLADE_THICK or ext[1] > MAX_BLADE_WIDE:
+                            err("%s: the blade at z %.0f is %.1f cm thick and %.1f wide (limits %.1f, %.1f)" % (tier, zc, ext[0], ext[1], MAX_BLADE_THICK, MAX_BLADE_WIDE))
+            if kind == "shield":
+                if "ShieldCenter" not in mk:
+                    err("no ShieldCenter")
+                if v.shape[2] * g > MAX_BOARD:
+                    err("%s: %.1f cm deep (limit %.1f)" % (tier, v.shape[2] * g, MAX_BOARD))
+        seen = {}
+        for tier, look in looks.items():
+            if kind in ("arrow", "quiver"):
+                continue
+            key = json.dumps(look[0]) + str(look[1:])
+            if key in seen:
+                err("%s looks exactly like %s" % (tier, seen[key]))
+            seen[key] = tier
     return out
 
 
@@ -594,160 +290,125 @@ def validate(data, weapons=None, shields=None):
 # Export
 # ---------------------------------------------------------------------------
 
-SHIELD_LAYER_DOC = {
-    "straps": "leather straps behind the board (enarmes; the buckler's grip bar)",
-    "back": "the board's back layer (oak planks; the rim binding wraps it)",
-    "front": "the board's painted front layer (field, charge, rim binding, flush rivets)",
-    "relief": "proud relief (rolled rim, boss)",
-    "relief2": "the boss's dome, one further",
-}
-WEAPON_AXES = ("x thickness, y edge axis (y 0 = striking edge), z along the item (z 0 = pommel or butt). "
-               "Markers [y, z]: y is a column index (that column's centre is y + 0.5 in volume units), z is a volume coordinate")
-BOW_AXES = ("x thickness, y toward the archer (the string side), z up the limb (z 0 = lower tip). "
-            "Markers [y, z]: y is a column index (that column's centre is y + 0.5 in volume units), z is a volume coordinate")
-ARROW_AXES = ("x thickness, y across the fletching, z along the shaft (z 0 = nock, head at high z). "
-              "Markers [y, z]: y is a column index (that column's centre is y + 0.5 in volume units), z is a volume coordinate")
+def _m(p, pivot, k=1.0):
+    return [round((p[a] - pivot[a]) * k / 100.0, 6) + 0.0 for a in range(3)]
 
 
-def _voxel_list(coords, index):
-    return [[x, y, z, index[c]] for (x, y, z), c in
-            sorted(coords.items(), key=lambda kv: (kv[0][2], kv[0][1], kv[0][0]))]
+def pack_facets(facets, pivot, remap, k=1.0):
+    """base64 of 26 bytes a face: four points as 12 little-endian int16 (tenths of a millimetre from the pivot), then the
+    material as uint16."""
+    if not facets:
+        return ""
+    out = np.zeros((len(facets), 13), "<i2")
+    for i, (pts, m) in enumerate(facets):
+        out[i, :12] = np.round((np.array(pts) - np.array(pivot)) * 100.0 * k).reshape(-1)
+        out[i, 12] = remap[m]
+    return base64.b64encode(out.tobytes()).decode("ascii")
 
 
-def export_volumes(data):
-    """Build the exported document. Raises KeyError when a ramp or palette group is missing."""
-    legend = data["legend"]
-    tiers = list(data["role_ramps"]["tiers"])
+def export_volumes(data, per_metre=None, facets=True):
     resolve = load_palettes()
+    tiers = list(data["role_ramps"]["tiers"])
     items = {}
     for iid, item in data["items"].items():
-        kind = item["kind"]
-        dmin = 0
-        per_frame = {}
-        for frame in frames_of(item):
-            vox, _ = expand(item, legend, frame)
-            trim = trim_cells(item, legend, frame)
-            if kind == "shield":
-                # store d as z, shifted so the straps (d -1) sit at z 0
-                dmin = min(k[2] for k in vox)
-                vox = {(x, y, d - dmin): c for (x, y, d), c in vox.items()}
-            per_frame[frame] = (vox, trim)
-        chars = sorted({c for vox, trim in per_frame.values() for c in list(vox.values()) + list(trim.values())})
-        index = {c: i for i, c in enumerate(chars)}
+        mk = {k: point3(v) for k, v in item["markers"].items()}
+        pivot = mk["pivot"]
+        k = float(item.get("scale", data.get("scale", 1.0)))      # drawn at life size, carried this much larger
+        table, index, meshes, by_body, use = [], {}, {}, {}, {}
 
-        def size_of(vox, trim):
-            size = [max(k[a] for k in vox) + 1 for a in range(3)]
-            for k in trim:
-                size = [max(size[a], k[a] // 2 + 1) for a in range(3)]
-            size[0] = max(size[0], item.get("x_size", 0))
-            return size
-
-        if kind == "shield":
-            axes = ("x across the face as drawn from the front (x 0 = the viewer's left), y up (y 0 = the bottom or point), "
-                    "z = depth + %d: " % -dmin) + "; ".join(
-                "z %d = %s" % (d - dmin, item.get("layer_docs", {}).get(name, SHIELD_LAYER_DOC[name]))
-                for d, name, _ in shield_layers(item)) + ". Markers [x, y] or [x, y, depth] are in grid units (depth, not z)"
-        else:
-            axes = {"bow": BOW_AXES, "arrow": ARROW_AXES}.get(kind, WEAPON_AXES)
-
-        materials = []
-        for c in chars:
-            leg = legend[c]
-            materials.append({
-                "char": c, "role": leg["role"], "shade": leg.get("shade", 0), "glow": bool(leg.get("glow")),
-                "surface": SURFACE[leg["role"]],
-                "colors": {t: color_of(data, item, c, t, resolve) for t in tiers},
-            })
-        vox, trim = per_frame[None]
-        entry = {
-            "kind": kind,
-            "axes": axes,
-            "size": size_of(vox, trim),
-            "markers": item.get("markers", {}),
-            "socket": item.get("socket"),
-            "materials": materials,
-            "voxels": _voxel_list(vox, index),
-            "trim": _voxel_list(trim, index),
-        }
+        def mat(role, shade):
+            key = (role, shade)
+            if key not in index:
+                index[key] = len(table)
+                table.append({"role": role, "shade": shade, "glow": role in data["glow_roles"], "surface": data["roles"][role],
+                              "colors": {t: color_of(data, item, role, shade, t, resolve) for t in tiers}})
+            return index[key]
+        g = 0.0
+        for tier in tiers:
+            keys = []
+            for dr in draws(item):
+                m, g = cut_item(item, tier, dr, per_metre, facets)
+                remap = [0] + [mat(r, s) for r, s in m["mats"]]
+                rows = [q[:6] + [remap[q[6]], q[7]] for q in m["quads"]]
+                body = (tuple(_m(m["origin"], pivot, k)), forge.pack(rows) if rows else "", pack_facets(m["facets"], pivot, remap, k))
+                if body not in by_body:
+                    by_body[body] = "m%d" % len(meshes)
+                    meshes[by_body[body]] = {"origin": list(body[0]), "count": len(rows), "quads": body[1], "facet_count": len(m["facets"]), "facets": body[2]}
+                keys.append(by_body[body])
+            use[tier] = keys
+        entry = {"kind": item["kind"], "doc": item.get("doc", ""), "socket": item.get("socket"), "cell_m": round(g * k / 100.0, 8),
+                 "markers": {n: _m(p, pivot, k) for n, p in mk.items() if n != "pivot"}, "tiers": use}
+        if "bow" in item:
+            entry["string_material"] = mat("trim", 1)
+            entry["strings"], entry["nocks"] = [], []
+            for dr in draws(item):
+                rods, pt = forge.bow_string(item, dr)
+                entry["strings"].append([[_m(a, pivot, k), _m(b, pivot, k), round(r * k / 100.0, 6)] for a, b, r in rods])
+                entry["nocks"].append(_m(pt, pivot, k))
         if item.get("role_overrides"):
             entry["role_overrides"] = item["role_overrides"]
-        if item.get("frames"):
-            entry["frames"] = {}
-            for frame in item["frames"]:
-                fvox, ftrim = per_frame[frame]
-                entry["frames"][frame] = {
-                    "size": size_of(fvox, ftrim),
-                    "markers": frame_item(item, frame).get("markers", {}),
-                    "voxels": _voxel_list(fvox, index),
-                    "trim": _voxel_list(ftrim, index),
-                }
+        entry["materials"] = table
+        entry["meshes"] = meshes
         items[iid] = entry
     return {
         "schema": "realm-combat/1",
         "id": "voxel_gear_volumes",
-        "version": 2,
-        "status": "GENERATED by tools/gear_grids/gear_grids.py export from data/combat/voxel_gear_grids.json. Do not edit by hand. Read by game/rig/gear/voxel_gear.gd.",
-        "doc": ("Expanded 1/16 m voxel lists for the overhaul gear (12 weapons, 3 shields, the arrow); game/rig/gear/voxel_gear.gd builds a VoxelVolume per item from it. "
-                "voxels: [x, y, z, material_index] in voxel units. "
-                "materials[i]: char, role, shade, glow, surface (a VoxelPalette.Surface name: METAL, WOOD, CLOTH, STONE, GLASS, MATTE) and colors, the resolved sRGB '#rrggbb' per material tier (tiers lists them). "
-                "trim: [x, y, z, material_index] cells in HALF-voxel units (1/32 m) in the same volume frame: cell (x, y, z) fills [x/2, (x+1)/2) voxels on each axis; an empty list when the item has none (only the bowstring and the dagger's point have any). "
-                "Trim cells sit with their low x and y corner on the centre line they follow; add trim_offset_vox (voxels) to the trim mesh to centre it exactly (optional, a quarter voxel). "
-                "frames (the bow only): 'half' and 'full' draw, each with its own size, markers, voxels and trim, in the same volume frame and with the same materials list as the rest pose. "
-                "size bounds the voxels and the trim cells of that frame. "
-                "Markers are in grid units, not shifted or scaled: weapons, the bow and the arrow [y, z], where y is a grid column index (the column's centre is y + 0.5 in volume units) and z is a volume coordinate along the item; shields [x, y] or [x, y, depth], where x and y are column and row indices from the bottom left and depth is the layer (volume z = depth + 1). "
-                "Each item's axes string names its axes; a shield's also names every z layer. "
-                "role_ramps is the source map the colors were resolved from. Pad one empty layer below when meshing (VOXEL_GEAR_SPEC 1.3)."),
-        "voxel_m": data["voxel_m"],
-        "trim_voxel_m": data["trim_voxel_m"],
-        "trim_offset_vox": TRIM_OFFSET_VOX,
+        "version": 3,
+        "status": "GENERATED by tools/gear_grids/gear_grids.py export from data/combat/voxel_gear_forms.json. Do not edit by hand. Read by game/rig/gear/voxel_gear.gd.",
+        "doc": ("Merged voxel quads of the gear, per item and material tier. All lengths are metres from the item's pivot (the middle of the fist that holds it; a shield's "
+                "strap point), as drawn: weapons z up the item, -y the striking edge, x the thickness (voxel_gear.gd FORM_TO_ITEM stands them up into item space); shields x across, y up, z out of the face. "
+                "Sizes are the forms' times their scale. "
+                "cell_m: the item's voxel. tiers[tier]: the mesh keys of its frames (one; the bow has one per draw step, rest to full). "
+                "meshes[key]: origin (the low corner of cell 0, 0, 0), count, quads (base64, 8 bytes a quad: cell x, y, z, width, height, face 0..5 = +x -x +y -y +z -z, "
+                "index into materials, corner occlusion 4 x 2 bits), facet_count and facets (base64, 26 bytes a face: four points as 12 int16, tenths of a "
+                "millimetre from the pivot, anticlockwise seen from outside, a triangle repeats its last; the material as uint16). Width and height of a "
+                "quad run along the face's two other axes in x, y, z order. "
+                "materials[i]: role, shade, glow, surface (a VoxelPalette.Surface name) and the resolved sRGB colour per tier. "
+                "strings / nocks (the bow): per draw step, the string's rods [from, to, half thickness] and the nock point."),
         "tiers": tiers,
-        "surfaces": sorted(set(SURFACE.values())),
         "role_ramps": data["role_ramps"],
         "items": items,
     }
 
 
 def dump(obj):
-    # one voxel per line keeps diffs readable without bloating the file
-    txt = json.dumps(obj, indent=2, ensure_ascii=False)
-    txt = re.sub(r"\[\n\s+(-?\d+),\n\s+(-?\d+),\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]",
-                 r"[\1, \2, \3, \4]", txt)
-    txt = re.sub(r"\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]", r"[\1, \2]", txt)
-    txt = re.sub(r"\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]", r"[\1, \2, \3]", txt)
-    return txt + "\n"
+    """Compact but diffable: one line per item field, one per mesh and material."""
+    out = ["{"]
+    top = [k for k in obj if k != "items"]
+    for k in top:
+        out.append(" %s: %s," % (json.dumps(k), json.dumps(obj[k], ensure_ascii=False)))
+    out.append(' "items": {')
+    names = list(obj["items"])
+    for n, name in enumerate(names):
+        it = obj["items"][name]
+        out.append("  %s: {" % json.dumps(name))
+        fields = list(it)
+        for i, f in enumerate(fields):
+            end = "," if i < len(fields) - 1 else ""
+            v = it[f]
+            if f == "materials":
+                out.append("   %s: [" % json.dumps(f))
+                out += ["    %s%s" % (json.dumps(r), "," if j < len(v) - 1 else "") for j, r in enumerate(v)]
+                out.append("   ]" + end)
+            elif f == "meshes":
+                out.append("   %s: {" % json.dumps(f))
+                ks = list(v)
+                out += ["    %s: %s%s" % (json.dumps(k), json.dumps(v[k]), "," if j < len(ks) - 1 else "") for j, k in enumerate(ks)]
+                out.append("   }" + end)
+            else:
+                out.append("   %s: %s%s" % (json.dumps(f), json.dumps(v, ensure_ascii=False), end))
+        out.append("  }" + ("," if n < len(names) - 1 else ""))
+    out += [" }", "}"]
+    return "\n".join(out) + "\n"
 
 
 # ---------------------------------------------------------------------------
-# Render (isometric preview)
+# Render (no Godot: proportions, silhouettes and colours, not the in-game light)
 # ---------------------------------------------------------------------------
 
 def _shade(hexcol, f):
     r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
     return (min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f)), 255)
-
-
-def display_cells(item, vox, back=False):
-    """Map item voxels to display (a across, b depth, up)."""
-    if item["kind"] == "shield":
-        if back:    # turned round: the straps face the viewer
-            w = len(item["rows"][0])
-            return {(w - 1 - x, -d, y): c for (x, y, d), c in vox.items()}
-        return {(x, d, y): c for (x, y, d), c in vox.items()}  # front (+d) faces the viewer
-    # weapons and bows stand upright, edge (-y) to the left, thickness as depth
-    return {(y, x, z): c for (x, y, z), c in vox.items()}
-
-
-def half_cells(cells, trim=None):
-    """Voxel cells -> half-voxel cells, plus the trim cells (weapon display order)."""
-    out = {}
-    for (a, b, u), c in cells.items():
-        for i in (0, 1):
-            for j in (0, 1):
-                for k in (0, 1):
-                    out[(2 * a + i, 2 * b + j, 2 * u + k)] = c
-    for (hx, hy, hz), c in (trim or {}).items():
-        out[(hy, hx, hz)] = c
-    return out
 
 
 def render_iso(cells, colors, scale=10, glow=None):
@@ -794,73 +455,57 @@ def render_iso(cells, colors, scale=10, glow=None):
     return img
 
 
-def reference_body():
-    """A plain 26-vox villager block-out (8 wide, 4 deep) for scale; not the real body."""
-    cells = {}
-    for u in range(26):
-        if u < 11:      # legs, 1 apart
-            cols = [0, 1, 2, 5, 6, 7] if u < 10 else range(8)
-            depth = range(4)
-        elif u < 18:    # torso
-            cols, depth = range(8), range(4)
-        else:           # head
-            cols, depth = range(1, 7), range(4)
-        for a in cols:
-            for b in depth:
-                cells[(a, b, u)] = "skin" if u >= 18 else ("cloth" if u >= 10 else "leg")
-    return cells, {"skin": "#c8a080", "cloth": "#7a6a58", "leg": "#5a4e40"}
+WEAPON_VIEWS = [((0.35, 1, 0), (0, 0, 1)), ((1, -0.15, 0), (0, 0, 1))]          # the flat, then the edge
+SHIELD_VIEWS = [((1, 0, -0.45), (0.12, 1, 0.1)), ((-1, 0, -0.35), (0.1, 1, -0.1))]   # the face, then the back
 
 
-def render_item(data, item, tier, scale, resolve, frame=None, back=False):
-    """One item (one frame; a shield's back when asked) as a PIL image, trims included."""
-    legend = data["legend"]
-    vox, _ = expand(item, legend, frame)
-    trim = trim_cells(item, legend, frame)
-    chars = set(vox.values()) | set(trim.values())
-    colors = {c: color_of(data, item, c, tier, resolve) for c in chars}
-    glow = {c for c in colors if legend[c].get("glow")}
-    cells = half_cells(display_cells(item, vox, back), trim)
-    return render_iso(cells, colors, scale / 2.0, glow)
+def item_images(data, iid, tier, px, resolve, draw=0.0, per_metre=None, facets=True):
+    from PIL import Image
+    item = data["items"][iid]
+    m, g = cut_item(item, tier, draw, per_metre, facets)
+    cols = rgb_table(data, item, tier, m["mats"], resolve)
+    views = SHIELD_VIEWS if item["kind"] == "shield" else WEAPON_VIEWS
+    return [Image.fromarray(forge.render_mesh(m, cols, g, forge.view_basis(*v), px)) for v in views]
 
 
-def render_all(data, out_dir, tier="steel", scale=10, sheet_name="contact_sheet.png"):
+def render_all(data, out_dir, tier="steel", scale=5, sheet_name="contact_sheet.png", only=None, per_metre=None):
     from PIL import Image, ImageDraw
     os.makedirs(out_dir, exist_ok=True)
     resolve = load_palettes()
-    row_a, row_b = [], []
+    rows = [[], []]
     for iid, item in data["items"].items():
-        views = [(iid, None, False)]
-        views += [(f"{iid} {f}", f, False) for f in item.get("frames", {})]
-        if item["kind"] == "shield":
-            views.append((f"{iid} back", None, True))
-        for name, frame, back in views:
-            img = render_item(data, item, tier, scale, resolve, frame, back)
-            img.save(os.path.join(out_dir, name.replace(" ", "_") + ".png"))
-            (row_a if item["kind"] == "weapon" else row_b).append((name, img))
-    bcells, bcol = reference_body()
-    body = ("body, 26 vox", render_iso(bcells, bcol, scale))
-    pad = 14
-    label_h = 18
-    # two rows: weapons (with the body), then bow frames, arrow and shields (with the body again)
-    rows = [[body] + row_a, [body] + row_b]
-    row_h = [max(t[1].height for t in r) + label_h + pad for r in rows]
-    dr = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    width = max(sum(max(t[1].width, int(dr.textlength(t[0]))) + pad for t in r) for r in rows) + pad
-    sheet = Image.new("RGBA", (width, sum(row_h) + pad), (32, 30, 34, 255))
+        if only and iid not in only:
+            continue
+        row = rows[0 if item["kind"] == "weapon" else 1]
+        for dr in ([0.0, 0.5, 1.0] if "bow" in item else [0.0]):
+            name = iid if dr == 0.0 else "%s at %d %%" % (iid, round(dr * 100))
+            ims = item_images(data, iid, tier, scale, resolve, dr, per_metre)
+            if dr > 0:
+                ims = ims[:1]
+            w = sum(i.width for i in ims)
+            im = Image.new("RGBA", (w, max(i.height for i in ims)), (0, 0, 0, 0))
+            x = 0
+            for i in ims:
+                im.alpha_composite(i, (x, im.height - i.height))
+                x += i.width
+            row.append((name, im))
+    rows = [r for r in rows if r]
+    pad, label = 10, 18
+    dr = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    cw = [[max(i.width, int(dr.textlength(n))) + pad for n, i in r] for r in rows]
+    hs = [max(i.height for _, i in r) + label + pad for r in rows]
+    sheet = Image.new("RGB", (max(map(sum, cw)) + pad, sum(hs) + pad), (104, 112, 120))
     dr = ImageDraw.Draw(sheet)
-    y0 = pad
-    for r, rh in zip(rows, row_h):
+    y = pad
+    for r, ws, h in zip(rows, cw, hs):
         x = pad
-        base = y0 + rh - label_h - pad // 2
-        for name, img in r:
-            tw = int(dr.textlength(name))
-            cw = max(img.width, tw)
-            sheet.alpha_composite(img, (x + (cw - img.width) // 2, base - img.height))
-            dr.text((x + (cw - tw) // 2, base + 3), name, fill=(220, 214, 200, 255))
-            x += cw + pad
-        y0 += rh
+        for (name, im), w in zip(r, ws):
+            sheet.paste(im, (x + (w - im.width) // 2, y + h - label - pad - im.height), im)
+            dr.text((x + (w - dr.textlength(name)) // 2, y + h - label - pad // 2), name, fill=(250, 246, 236))
+            x += w
+        y += h
     path = os.path.join(out_dir, sheet_name)
-    sheet.convert("RGB").save(path)
+    sheet.save(path)
     return path
 
 
@@ -871,17 +516,21 @@ def render_all(data, out_dir, tier="steel", scale=10, sheet_name="contact_sheet.
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check", help="validate the grids")
-    ex = sub.add_parser("export", help="write the expanded volumes")
+    sub.add_parser("check", help="validate the forms")
+    ex = sub.add_parser("export", help="cut the forms and write the merged quads")
     ex.add_argument("--check", action="store_true", help="exit 1 if the exported file is stale")
     ex.add_argument("--out", default=VOLUMES)
-    rd = sub.add_parser("render", help="isometric previews")
+    ex.add_argument("--per-metre", type=float, default=None, help="cut every item at this many voxels a metre instead of its own cell_m")
+    ex.add_argument("--voxels", action="store_true", help="no faceted parts: the all-voxel cut (comparisons)")
+    rd = sub.add_parser("render", help="previews without Godot")
     rd.add_argument("out_dir")
     rd.add_argument("--tier", default="steel")
-    rd.add_argument("--scale", type=int, default=10)
+    rd.add_argument("--scale", type=float, default=5, help="pixels per centimetre")
     rd.add_argument("--sheet", default="contact_sheet.png", help="file name of the contact sheet in OUT_DIR")
+    rd.add_argument("--only", default="", help="item names, comma separated")
+    rd.add_argument("--per-metre", type=float, default=None)
     args = ap.parse_args(argv)
-    data = load_json(GRIDS)
+    data = load_json(FORMS)
 
     if args.cmd == "check":
         res = validate(data)
@@ -892,23 +541,23 @@ def main(argv=None):
         return 1 if errs else 0
     if args.cmd == "export":
         try:
-            txt = dump(export_volumes(data))
-        except (OSError, KeyError) as e:
+            txt = dump(export_volumes(data, args.per_metre, not args.voxels))
+        except (OSError, KeyError, ValueError) as e:
             print(f"EXPORT FAILED: {e}", file=sys.stderr)
             return 1
         if args.check:
             cur = open(args.out, encoding="utf-8").read() if os.path.exists(args.out) else ""
             if cur != txt:
-                print(f"STALE: {os.path.relpath(args.out, ROOT)} differs; run: python3 tools/gear_grids/gear_grids.py export")
+                print(f"STALE: {args.out} differs; run: python3 tools/gear_grids/gear_grids.py export")
                 return 1
             print(f"OK: {os.path.relpath(args.out, ROOT)} is current")
             return 0
         with open(args.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)
-        print(f"wrote {os.path.relpath(args.out, ROOT)}")
+        print(f"wrote {args.out} ({len(txt) // 1024} KB)")
         return 0
     if args.cmd == "render":
-        path = render_all(data, args.out_dir, args.tier, args.scale, args.sheet)
+        path = render_all(data, args.out_dir, args.tier, args.scale, args.sheet, set(filter(None, args.only.split(","))), args.per_metre)
         print(f"wrote {path}")
         return 0
     return 2

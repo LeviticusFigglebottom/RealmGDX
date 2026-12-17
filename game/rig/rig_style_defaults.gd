@@ -56,6 +56,39 @@ static func _default() -> RigStyle:
 		upper_leg_r = _v(-82, 0, -8), lower_leg_r = _v(12), foot_r = _v(-10),
 		upper_leg_l = _v(-82, 0, 8), lower_leg_l = _v(12), foot_l = _v(-10),
 		upper_arm_r = _v(20, 0, -18), lower_arm_r = _v(-10), upper_arm_l = _v(20, 0, 18), lower_arm_l = _v(-10)}
+	# Riding (combat-anim round two; RigAnimator._ride_pose). Astride: the thighs spread round her barrel and
+	# forward, the knees bent so the shins hug her sides, heels down in the stirrups; seated deep and upright.
+	# The arms come from RigStances.RIDE (rein fists at the pommel), not from here.
+	p[&"ride"] = {hips_offset = _v(0, 2.0, -0.4), hips = _v(-4), torso = _v(6), head = _v(-6),
+		upper_leg_r = _v(-56, -9, -48), lower_leg_r = _v(50, 0, 9), foot_r = _v(-48, 0, -4),
+		upper_leg_l = _v(-56, 9, 48), lower_leg_l = _v(50, 0, -9), foot_l = _v(-48, 0, 4)}
+	# The rise of the posting trot: up out of the saddle and forward over the knee on every other beat.
+	p[&"ride_post"] = {hips_offset = _v(0, 4.6, 1.0), hips = _v(8), torso = _v(16), head = _v(-14),
+		upper_leg_r = _v(-23, 6, -30), lower_leg_r = _v(20, 0, 0), foot_r = _v(-50, 0, -4),
+		upper_leg_l = _v(-23, -6, 30), lower_leg_l = _v(20, 0, 0), foot_l = _v(-50, 0, 4)}
+	# The gallop's forward seat (two-point): seat off the saddle, the trunk folded low over her withers, the
+	# stirrups short (knees well bent), the head up looking between her ears.
+	p[&"ride_gallop"] = {hips_offset = _v(0, 4.0, 1.6), hips = _v(14), torso = _v(34), head = _v(-34),
+		upper_leg_r = _v(-29, 4, -36), lower_leg_r = _v(25, 0, 5), foot_r = _v(-64, 0, -4),
+		upper_leg_l = _v(-29, -4, 36), lower_leg_l = _v(25, 0, -5), foot_l = _v(-64, 0, 4)}
+	# Mounting from her left side (mirrored from the right): the left foot up into the stirrup, both hands to the
+	# pommel, leaning in; then standing in the stirrup with the right leg swung high over her croup.
+	p[&"mount_a"] = {torso = _v(18, -16, 10), head = _v(-14, 12, 0),
+		upper_leg_l = _v(-88, -6, -6), lower_leg_l = _v(104), foot_l = _v(-20),
+		upper_leg_r = _v(6, 0, -4), lower_leg_r = _v(14), foot_r = _v(-12),
+		upper_arm_r = _v(-120, 0, -8), lower_arm_r = _v(-22), upper_arm_l = _v(-115, 0, -22), lower_arm_l = _v(-26)}
+	p[&"mount_b"] = {hips = _v(10), torso = _v(30, -10, 8), head = _v(-26, 8, 0),
+		upper_leg_l = _v(-40, -6, -4), lower_leg_l = _v(70), foot_l = _v(-30),
+		upper_leg_r = _v(46, 0, -62), lower_leg_r = _v(36), foot_r = _v(10),
+		upper_arm_r = _v(-70, 0, -6), lower_arm_r = _v(-40), upper_arm_l = _v(-76, 0, -16), lower_arm_l = _v(-40)}
+	# Stepping down on her left: the right leg back over, weight on the left stirrup, then the right foot reaching
+	# for the ground with the hands still on the saddle.
+	p[&"dismount_b"] = {hips = _v(-4), torso = _v(14, -14, 6), head = _v(-8, 10, 0),
+		upper_leg_r = _v(-6, 0, -10), lower_leg_r = _v(8), foot_r = _v(-6),
+		upper_leg_l = _v(-62, 8, -10), lower_leg_l = _v(84), foot_l = _v(-22),
+		upper_arm_r = _v(-96, 0, -12), lower_arm_r = _v(-30), upper_arm_l = _v(-90, 0, -22), lower_arm_l = _v(-34)}
+	# The whistle that calls her: two fingers of the free hand to the mouth, the head lifted.
+	p[&"whistle"] = {torso = _v(-4, 6, 0), head = _v(-10, -6, 0)}
 	p[&"jump"] = {torso = _v(6), upper_leg_r = _v(-45), lower_leg_r = _v(70), foot_r = _v(-15),
 		upper_leg_l = _v(-20), lower_leg_l = _v(45), foot_l = _v(-10),
 		upper_arm_r = _v(-55, 0, -22), lower_arm_r = _v(-30), upper_arm_l = _v(-55, 0, 22), lower_arm_l = _v(-30)}
@@ -157,6 +190,14 @@ static func _default() -> RigStyle:
 		keys = [[0.0, &"dodge"], [0.42, &"dodge"]]}
 	c[&"death"] = {mask = &"full", loop = false, length = 0.9, fade = 0.06,
 		keys = [[0.0, &"death_a"], [0.45, &"death_a"], [0.9, &"dead"]]}
+	# Riding (RigAnimator._mount_layer): &"" is standing. The hips travel from where they stood to the saddle (or
+	# back) on their own arc; these keys are the limbs.
+	c[&"mount"] = {mask = &"full", loop = false, length = 1.0,
+		keys = [[0.0, &""], [0.26, &"mount_a"], [0.62, &"mount_b"], [1.0, &"ride"]]}
+	c[&"dismount"] = {mask = &"full", loop = false, length = 0.8,
+		keys = [[0.0, &"ride"], [0.2, &"mount_b"], [0.5, &"dismount_b"], [0.8, &""]]}
+	c[&"whistle"] = {mask = &"upper", loop = false, length = 1.0,
+		keys = [[0.0, &""], [0.16, &"whistle"], [0.78, &"whistle"], [1.0, &""]]}
 	s.clips = c
 	return s
 

@@ -133,7 +133,147 @@ Inputs the host can set on `actor.anim`:
 - D4: The bow loose is face-checked on the string hand only. The bow arm is aimed with the eye along it, by
   design (test_bow_draw_pose).
 
-## Not done yet / in progress
+## Round two (12-16): riding, first person, enemy wind-ups
 
-First-person view-model parity, the frame strips from the running game, and the CI gates are in progress. See the
-sections added below as they land.
+Branch `claude/prod-combat-anim`, merged with integration `0e1e62cb` (combat-feel rounds two and three).
+
+### What a player will notice
+
+- **Riding.** The rider sits astride, not on a bench: thighs over the saddle skirt, feet in the irons, fists
+  low on the reins giving with her head. At the trot he posts (rises and sits on her stride); at the canter he
+  rocks; at the gallop he folds into a forward seat off the saddle; in a bend he leans into it. Getting on is a
+  1 s climb from her left (foot up, hips over, settle), getting off a 0.8 s swing down; calling her is a
+  whistle with the left hand at the mouth. A rider is now `riding`, not `sitting`, so riding past a bench no
+  longer takes it from a villager.
+- **First person.** The view takes part in the blow: it turns into the coil and is thrown through the cut, an
+  overhead dips it, contact bites (the blade checks and bounces), a parry snaps the guard out, a blocked blow
+  drives it back, a hit taken jolts it the way the blow came. The off hand reaches out on the coil and is
+  pulled to the chest on the drive. Follow-throughs end with the fist on the lower edge (they used to leave
+  the view for 0.2 s). The held heavy overhead and the staff's charge stay in sight. In the saddle the hands
+  are on the reins.
+- **Enemy wind-ups read from the body.** A valley fighter reaches its coil early in the table's wind-up and
+  holds it there, weapon in sight; the last 14 % draws it back, the hitch before the blow. A light attack snaps
+  into a compact coil at the shoulder and waits; a heavy one (overhead_chop, or any two-handed fighter) heaves
+  up slowly, sinks, twists and keeps straining deeper. The wind-up lengths are the table's to the frame.
+
+### Code
+
+| file | change |
+|---|---|
+| `rig/rig_style_defaults.gd` (+ regenerated `styles/*.tres`) | poses `ride`, `ride_post`, `ride_gallop` (legs fitted to Bramble's barrel by `mounts/tests/ride_fit.gd`), `mount_a`, `mount_b`, `dismount_b`, `whistle`; clips `mount` (1.0 s), `dismount` (0.8 s), `whistle` |
+| `rig/rig_animator.gd` | inputs `ride`, `ride_gait`, `ride_phase`, `ride_turn`; `_ride_pose` (posting, canter rock, forward seat, lean, rein fists via RigPoseKit); `begin_mount` / `mount_active` / `play_gesture` (mirrored for either side); `telegraph` / `telegraph_heavy` (`_tele_t`, `_tele_hold`, `_tele_carry`) |
+| `rig/rig_stances.gd` | `RIDE` rein fists (and staff / bow hands) |
+| `rig/rig_combat_motion.gd` | EVENTS += `mount_start`, `mount_seated`, `dismount_start`, `dismount_land`, `whistle` |
+| `rig/view_model.gd` | `view_sway`, `kick_view`, anim_event reactions, `_off_counter`, rein hands, raised follow-through ends, `STAFF_WIND` |
+| `actors/player/rig_actor.gd` | `is_riding`, `begin_mount_clip`, `play_gesture`; `sit` ignored in the saddle |
+| `actors/player/player_controller.gd` | view model shown in the saddle (hidden only while climbing); `view_sway` added to the first-person lens (not under motion reduction) |
+| `ai/encounter_actor.gd` | `begin` sets `anim.telegraph` / `telegraph_heavy` |
+| `mounts/horse_body.gd` (prod-mount) | `rider_pose()` no-op; `_place_rider` hip height from the rest pose, feeds gait/stride/turn, bounce only up off the seat |
+| `scenes/valley/valley_mounts.gd` (shared with mount-b) | mount/dismount play the clips, call_horse whistles, no `sit` for the rider |
+| `tools/ai_props/aip_mounts.py` (+ `data/ai/voxel_props.json`) | Bramble's stirrups raised to where a hero's feet reach (they were 6 voxels below) |
+
+### Gates (headless, this branch after the merge)
+
+| test | result |
+|---|---|
+| test_ride_pose (new, core CI) | 27/27: not sitting, sit ignored, seat, legs never inside her voxels at walk/trot/canter/gallop (0 of 2160 samples each, with a control), feet in the irons (0.089 m), rein fists, posting 0.125..0.307 m, gallop trunk 49 deg and 0.26 m off the saddle, lean 0.110 m in a bend, mount/dismount start where the hips were (0.000 / 0.012 m) and never jump (largest step 0.064 / 0.083 m a tick, largest change 0.013 / 0.006 m), whistle hand 0.110 m from the mouth, beats, 0 orphans |
+| test_enemy_telegraph (new, core CI) | 17/17: wind-ups are the table's (0.600 / 0.850 s), held coil reached at 25 % (light) / 47 % (heavy), held tip moves 0.007 / 0.187 m, hitch 0.18 / 0.41 m, hips no jump into the blow, windup_full at 47 / 57 %, heavy coil bigger (2.49 vs 1.91 m) and whole-body (head 0.39 vs 0.03 m), control without the telegraph |
+| test_valley_mounts | 60/60 (mounted reads `is_riding()`, `sitting == ""`; BENCH: a rider over a bench does not take it) |
+| test_horse_ride | 27/27 |
+| test_rig | 174/174 |
+| test_figures | 95/95 |
+| test_windup_pose_face | 98/98 |
+| test_anim_events | 11/11 |
+| test_swing_contact | 30/30 |
+| test_bow_draw_pose | 8/8 |
+| test_npc_kits | 8/8 |
+| test_viewmodel_coverage | 96/96 (worst 14.4 %) |
+| tools/ai_props pytest | 333 passed; `ai_props check` 0 errors |
+| input_lint --strict-raw, lint_player_singleton | clean (0 raw keys; 246 files, 0 hits) |
+| data_tools_ci | 55/55 |
+
+### Frames (`frames/`, 256 colours, 30 fps from the live valley)
+
+| file | what it shows |
+|---|---|
+| `tp_ride_mount.png` | getting on from her left: foot up, hips over, settled |
+| `tp_ride_trot.png` | posting at the trot |
+| `tp_ride_gallop.png` | the forward seat at the gallop |
+| `tp_ride_whistle.png` | calling her: the left hand at the mouth (small at this distance) |
+| `tp_enemy_windups.png` | a light (sword) and a heavy (Dane axe) valley fighter winding up side by side at 4.5 m: the light holds a compact coil at the shoulder, the heavy heaves the axe over the head and twists; then the hitch and the blow |
+| `tp_heavy_overhead.png` | the hero's heavy overhead from behind |
+| `fp_parry.png` | first person: the parry snaps the guard out and back |
+| `fp_ride_trot.png` | first person in the saddle: the hands on the reins, her ears ahead |
+
+### Decisions
+
+- D5: The hero's legs are too short to reach round Bramble's barrel to the old irons; the irons were moved up
+  to the fitted feet rather than stretching the rider. The fit (`mounts/tests/ride_fit.gd`) keeps every point of
+  the legs a voxel clear of her.
+- D6: An AI fighter's `windup_full` goes out when the held coil is reached, not at the end of the wind-up.
+  `strike` and `contact` are unchanged (requests/prod-combat-anim.md).
+- D7: The telegraph holds the clip short of its full wind-up (78 % light, 72 % heavy) so the weapon stays in
+  sight from the front; the full coil is reached in the last 14 % as the hitch.
+- D8: The first-person shield on guard stays at the lower left (raising it further breaks the 15 % coverage
+  limit of test_viewmodel_coverage).
+
+### Not done / unverified
+
+- The whistle reads small at third-person distance (the hand at the mouth is a short gesture).
+- The third-person dismount strip was shot with the camera on the far side; the camera now picks her open
+  side but it was not re-shot.
+- No canter strip was kept (it reads like the trot at 30 fps).
+
+## Round three (12-17): weapons held the right way
+
+The owner's review: the redesigned weapons were held wrongly and every weapon animation had to match. The
+weapons lane fixed the item space and grip frames (`requests/weapons.md`: +Y pommel to tip, +Z the leading
+edge, one socket frame per hand) and wrote the gate, `rig/tests/test_weapon_fit.gd`. I merged it and fixed the
+poses until the gate passed. Which faults were socket faults and which were pose faults is written in
+`requests/prod-combat-anim.md` (12-17): all of the lead's six were pose faults; the buckler's face and the
+bow's grip offset were the weapons lane's.
+
+### What a player will notice
+
+- At rest a one-handed weapon hangs beside the leg, point down and a little out, edge (or an axe's bit)
+  forward. It is no longer held out in front, flat. On guard it is held low before the right hip, point out.
+- The bow stands near upright in the fist, string toward the archer. At full draw it is square to the shot,
+  with the arrow on the aim line.
+- A strapped shield on guard is held across the left of the chest, face to the threat. At rest its face turns
+  out and forward. A buckler is held in the fist and punched at the threat on guard.
+- The free hand stays close by the hip instead of floating out.
+- Cuts lead with the edge, in both views: the right cut is turned over, and in first person the fist rolls the
+  edge onto the blade's travel while the swing is live. Thrusts are lunges along the point. The trunk no longer
+  swings the point sideways. Overhead blows stop above the ground. A staff's melee thrust is the Flame push.
+
+### Code
+
+| file | change |
+|---|---|
+| `rig/rig_stances.gd` | `_R_CARRY`, `_R_LOW_GUARD`, `_L_HANG`, `_L_GUARD`; `shield_guard` rest/ready; new `buckler_guard`; `bow_draw` rest/ready, `BOW_DRAWN`/`BOW_LOOSED` square to the shot; ATTACKS: right-cut and heavy-right ups (edge leads), thrust keys (lunge, point on the line), overhead ends, backhand draws the off arm back, heavy ready haft lower, heavy right mid higher, staff Flame keys straight |
+| `rig/rig_combat_motion.gd` | thrust body pitches and sinks less; overhead `heavy_drive_k = 1.0` (a heavy overhead's blow bows the trunk like a light one; the coil is still 1.5x) |
+| `rig/rig_animator.gd` | `buckler` input picks `buckler_guard`; a staff's melee thrust uses the Flame keys |
+| `actors/player/rig_actor.gd` | `_pose` sets `anim.buckler` from the off hand |
+| `rig/view_model.gd` | `_edge_lead` + `_place(..., lead)`: the fist rolls the edge onto the tip's travel through a live cut (either edge for two-edged gear, none for mace, staff and bow, never in a thrust); thrust keys and the staff's thrust wind on the fist's travel; buckler row has `aim` |
+| `rig/tests/probe_weapon_orient.gd` | dev probe: the roll each swing needs at its fastest frame, the trace through the live frames |
+
+### Gates (headless, after merging `claude/prod-weapons` c7a99a1a and integration 187b7e51)
+
+GATES_R3
+
+### Decisions
+
+- D9: Poses are authored against the written grip frame (`fwd` = the blade, `-up` = the edge); no item is
+  rotated. Nothing compensates for the other lane.
+- D10: In first person the edge is put on the travel by rolling the fist (as the weapons lane suggested), not
+  by re-authoring every key: the keys were written in screen space, before an edge had a direction.
+- D11: The right cut's fastest frame has its edge on the travel; two frames after it the edge is still 40-50
+  degrees off (the blade turns over late in the arc). The gate judges the fastest frame; the late frames are
+  a known softness.
+- D12: The heavy right swing still travels on the body's turn with the haft pointing across to the left (the
+  short arms cannot point it to the right). Its edge now leads along that path, so the bit faces up and back
+  through the turn. A real right-to-left arc for the two-handers needs a redesign of the heavy swings.
+
+### Not done / unverified (round three)
+
+NOT_DONE_R3
