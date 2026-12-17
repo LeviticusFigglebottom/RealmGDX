@@ -56,21 +56,26 @@ no fantasy word.
 - (this session) Commit trailers name the model that wrote them (Claude Opus 5.5), per the session's attribution
   instruction, instead of the "Fable 5.2" line in `LANE_RULES.md`; the `Claude-Session` line is the same.
 
+- (fifth session) The PC lanes' model and creator folders (`game/rig`, `game/mounts`, `game/actors`, `game/people`,
+  `game/creatures`, `game/combat`, `gdx_figure/src`) are a **report-only** lint scope, `pc_models`: their new
+  hardcodes are counted and listed, never gated (a PC lane in flight is not blocked; the STYLE_RULES section 1 model
+  kinds are counted alike, nothing reads a grid). Gating them waits for Phase A and the PC lead.
+
 ## Counts
 
 | Severity | Ranked findings | Fixed | Owed in PC-owned files | Owed later (design / other lanes / C++) | Accepted |
 |---|---|---|---|---|---|
 | S1 | 11 (1-9, 39, 43) | 4 (1, 2, 3 except the PC HUD file, 5) | 0 (the HUD half of 3 is listed under PC lead) | 7 (4 c-packs, 6, 7, 8, 9, 39, 43 at the c-packs merge) | 0 |
-| S2 | 19 (10-22, 31, 33, 36, 37, 40, 45; 19 = 34) | 5 (19/34 residents and schedule, 20, 31, 33, 45) | 5 (10, 11, 15, 22, 37) | 9 (12, 13, 14, 16, 17, 18, 21, 36, 40) | 0 |
-| S3 | 13 (23-30, 32, 38, 41, 42, 44; 24 = 35) | 4 (24/35 tag labels, 25, 32 director part, 44) | 3 (26, 27, 38) | 5 (23 and the month names of 24, 28, 29, 41, 42) | 1 (30) |
-| **all** | **43** | **13** | **8** | **21** | **1** |
+| S2 | 20 (10-22, 31, 33, 36, 37, 40, 45, 46; 19 = 34) | 5 (19/34 residents and schedule, 20, 31, 33, 45) | 6 (10, 11, 15, 22, 37, 46) | 9 (12, 13, 14, 16, 17, 18, 21, 36, 40) | 0 |
+| S3 | 14 (23-30, 32, 38, 41, 42, 44, 47; 24 = 35) | 4 (24/35 tag labels, 25, 32 director part, 44) | 4 (26, 27, 38, 47) | 5 (23 and the month names of 24, 28, 29, 41, 42) | 1 (30) |
+| **all** | **45** | **13** | **10** | **21** | **1** |
 
 - Lint (gated scopes): 10,587 at the lint's start (`3dd7b6eb`) -> 11,002 at the end of the second session (merges and
   one word-list growth) -> 10,986 after this session's fixes -> **12,692** after the word-list growth (measure, not
   code) -> unchanged by the `11bc98df` merge -> **12,694** at `5b5e526d` (integration: palette +3 in
   `voxel_craft.gd:21` ember coals, -1 in `voxel_overworld.gd` falls mist) -> unchanged by `e5dcbf03` -> **12,695** at
   `aa8059c2` (integration: noun +1, `hamlet_schedule.gd:41` `&"bard"` in `WORK_ORDER`) -> **12,694** with `WORK_ORDER`
-  moved to theme data (45). All scopes: 15,863 findings
+  moved to theme data (45) -> **12,694** unchanged by `0df08346` (fifth session). All scopes: 15,863 findings
   in 240 files here; 16,137 on a clean `aa8059c2` checkout. Per file and category this branch is never above
   integration (checked at all three heads).
 - New hardcoded findings brought by integration merges into this branch: `7470334e` and `38811281` (second session,
@@ -79,6 +84,13 @@ no fantasy word.
   group), `game/world/grammar/voxel_overworld.gd` palette -1; `e5dcbf03`: none gated (`game/scenes/launcher.gd` rule +2,
   `game/scenes/inn/inn_evening.gd` noun +32, audit-only); `aa8059c2`: `game/world/hamlet/hamlet_schedule.gd:41` noun +1.
   For the PC lanes: all of these are look or trade tables in PC-lane work, owed after Phase A (finding 38; 45 was moved to theme data at the merge).
+- Fifth session, `0df08346` (142 commits: creatures, the sculpted figure's bodies/faces/clothes/weapons, cloud E and I
+  fixes): **gated +0** (its 4 gated files, `game/world/dungeons/`, gained or lost none). Measured file by file on this
+  branch before (`e9075a15`) and after (`2b444077`) the merge with the new report-only scope: `pc_models`
+  4,592 -> **4,790** (+198 in 14 files, +179 of them in `game/rig/figure/`), `game/scenes` 3,157 -> **3,170** (+13 in 4
+  files: character creator, hero preview, valley activity stations, combat encounters). All scopes now **20,666 in 320
+  files** (15,863 in 240 without the new scope). Listed in `baseline.json` "raised" and as AUDIT findings 46 (figure
+  kits, metals, ramps; S2) and 47 (weapon words and ids, the horse mount; S3), both PC-owned, owed after Phase A.
 
 ## Fixes
 
@@ -221,7 +233,9 @@ Valley site plan and landmarks (10), inn/launcher realm travel (11), the two the
 `launcher.gd:844` (22), `valley_deeds.gd:39` `COIN_WORD` (26), HUD colours and sim catalog in
 `world_hud_orchestrator.gd:5903` and `game/ui/hud/*` (15, 27), `calendar_season_hud.gd:509,528` theme paths (3),
 `menu_format.gd:27` tag labels (37: call `ChronicleFormat.tag_labels()`), merged PC look (38), material-by-role alias
-for palettes without `iron` (9) and palettes as data (8). The theme lint now fails (T02) when a gated file loses a
+for palettes without `iron` (9) and palettes as data (8); from `0df08346`: the sculpted figure's kits, metal slots and
+ramps (46: `game/rig/figure/`, `hero_look.gd`) and weapon words and ids (47: `inn_discipline.gd` `WEAPON_WORDS`, the
+creator's origin rows, edge tables by weapon id). The theme lint now fails (T02) when a gated file loses a
 finding until `python3 -I -B tools/theme_lint/theme_lint.py shrink` is run and `tools/theme_lint/baseline.json`
 committed; T01 names the new line when one is added.
 
