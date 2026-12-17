@@ -1641,7 +1641,8 @@
         2.0
       ],
       "owner_decision": 3,
-      "reach": "chronicle"
+      "reach": "pending",
+      "reach_waits_on": "a Chronicle system that draws on it, or valley talk that reads it (two Chronicles grown 20 years apart in it were the same)"
     },
     {
       "key": "politics.succession_laws",

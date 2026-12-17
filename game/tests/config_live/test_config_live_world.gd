@@ -36,6 +36,17 @@ func _initialize() -> void:
 		"world.climate: twenty days of frozen weather are colder, and of hot weather warmer, than the meadow's",
 		[snappedf(float(cold.mean_c), 0.1), snappedf(float(base.mean_c), 0.1), snappedf(float(hot.mean_c), 0.1)])
 	u.check(String(temperate.weather) == String(base.weather), "world.climate: a temperate journey keeps the valley's own weather")
+	# The climate is kept on the way to the hamlet: active_hamlet_biome() (starting kit, market, caravans, weather after a
+	# load) and the Living Valley's weather sync, which hands in the valley world's own biome (the meadow), keep it;
+	# underground keeps its own; a journey without the rule keeps the hamlet's.
+	u.check(String(cold.hamlet) == "tundra" and String(hot.hamlet) == "jungle" and String(base.hamlet) == "temperate_meadow",
+		"world.climate: the hamlet's biome follows it", [base.hamlet, cold.hamlet, hot.hamlet])
+	u.check(String(cold.synced) == "tundra" and String(hot.synced) == "jungle" and String(base.synced) == "temperate_meadow",
+		"world.climate: the valley's weather sync does not drop it", [base.synced, cold.synced, hot.synced])
+	u.check(String(cold.auto) == "tundra" and String(base.auto) == "temperate_meadow",
+		"world.climate: weather back on auto stays under it", [base.auto, cold.auto])
+	u.check(String(cold.under) == "underdeep" and String(base.under) == "underdeep",
+		"world.climate: underground keeps its own weather", [base.under, cold.under])
 
 	var needs_off := _boot({"player.needs": "off"})
 	u.check(String(needs_off.needs) != String(base.needs) and String(needs_off.needs) == "off",
@@ -61,8 +72,18 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 		opts["opening_start"] = true
 	var r := s.boot(opts)
 	if not bool(r.get("ok", false)):
-		return {"biome": "boot failed: " + String(r.get("error", "")), "weather": "", "mean_c": 0.0, "needs": "", "ironman": false, "days_before": -1}
+		return {"biome": "boot failed: " + String(r.get("error", "")), "weather": "", "mean_c": 0.0, "needs": "", "ironman": false, "days_before": -1,
+			"hamlet": "", "synced": "", "auto": "", "under": ""}
 	var w: WeatherClimateSim = s.weather_sim
+	var hamlet := s.active_hamlet_biome()
+	s.sync_weather_to_world("underdeep")
+	var under := String(s.weather_sim.biome_id)
+	s.sync_weather_to_world("temperate_meadow")    # as LivingValley.apply_live_weather_to_scene does (world.biome_id)
+	var synced := String(s.weather_sim.biome_id)
+	s.set_weather_mode("rain")
+	s.set_weather_mode("auto")
+	var auto := String(s.weather_sim.biome_id)
+	w = s.weather_sim
 	var temps := 0.0
 	var states: Array = []
 	for d in 20:
@@ -75,6 +96,7 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 		"biome": w.biome_id, "weather": str(states), "mean_c": temps / 20.0,
 		"needs": String(s.player_needs_mode), "ironman": AutosaveManager.is_ironman_session(s.game_session),
 		"days_before": int(start.get("days_before", -1)),
+		"hamlet": hamlet, "synced": synced, "auto": auto, "under": under,
 	}
 
 

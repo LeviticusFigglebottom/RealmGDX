@@ -239,7 +239,12 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 	}
 
 
+## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
+## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if climate != "":
+		return climate
 	if valley_map != null:
 		var h := valley_map.hamlet_by_settlement(active_settlement_id)
 		if not h.is_empty():
@@ -255,6 +260,11 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
+	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
+		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+		if climate != "":
+			target_biome = climate
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
