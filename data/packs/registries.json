@@ -2763,6 +2763,57 @@
      ]
     }
    ]
+  },
+  {
+   "id": "world.region_basin",
+   "match": "world/region_basin.json",
+   "collections": [
+    {
+     "path": "roads",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "bridges",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "exits",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.region_country",
+   "match": "world/region_country.json",
+   "collections": [
+    {
+     "path": "biomes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "world.region_names",
+   "match": "world/region_names.json",
+   "collections": []
+  },
+  {
+   "id": "world.region_rules",
+   "match": "world/region_rules.json",
+   "collections": []
   }
  ]
 }
