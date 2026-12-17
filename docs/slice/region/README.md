@@ -35,6 +35,16 @@ needs no change. What did change:
 | fourth C session | PLAN_FORMAT section 8 "Walking the highroads": the walk order (first unused region highroad in `roads` order, the same as rule 6c and `RegionDesign.highroad_from`) and that an edge node lies exactly on the bounds; test RGN-I1 now checks the latter on all 34 plans. No output change, goldens unchanged | nothing to change |
 | `da27fa6b` | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
 
+## For cloud F (fifth C session: `STATUS_F.md` on `claude/cloud-hub` as of 17:45 UTC, tip `159cf84b`)
+
+- STATUS_F asks nothing of the plan; nothing changed for F. F's tip holds this lane's files at `da27fa6b`
+  (planner, inputs, validator, data, dump tool byte-identical to this branch); taking this branch adds only RGN-I1's
+  bounds check in the test and one sentence in PLAN_FORMAT section 8, so no plan F builds from moves.
+- F's readings that touch the format, checked: an entrance "turned to its trail" uses the trail's last segment,
+  which is what the table below guarantees (a site's trail ends at its `pos`); every outlying hamlet becomes a
+  settlement keyed by `settlement_id` (right; synthetic hamlets have id 0 and no name, so key those by hamlet `id`
+  within one plan, never across plans).
+
 ## For cloud F (settlements; from `docs/cloud/CLOUD_BRIEF_F.md` on `claude/cloud-hub`, no format change)
 
 All of this is in `PLAN_FORMAT.md` (version 1); section numbers below are that file's. Frame for everything:
@@ -57,6 +67,38 @@ promises no id stability across `planner_rev`: revision 2 moved sites and renumb
 same inputs give the same plan byte for byte, on Linux and Windows (section 3). Key F's own data on
 `settlement_id` for hamlets and on site `seed` (or position) for sites, and rebuild from the plan rather than
 storing road ids. A plan change F asks for in `STATUS_F.md` that changes output raises `planner_rev` here.
+
+## For cloud D (fifth C session: `STATUS_D.md` on `claude/cloud-hub` to 17:40 UTC; tips `cloud-d-plan` `350d174b`, `cloud-d-drawcalls2` `d6265a67`, `cloud-d-sites2` `a9fb04c1`)
+
+- Every D tip holds the planner, inputs, validator, both data files and the dump tool byte-identical to this branch
+  (`da27fa6b`); D edited none. The test and PLAN_FORMAT differ only by `d1784842` (RGN-I1 checks edge nodes lie on
+  the bounds; section 8 states the walk order), a clean fast-forward of those two files. Plans are the same.
+- **D's question (14:06 entry): who fixes "the roster takes the lowest ids, the plan the nearest settlements"?**
+  Not the plan: which settlements become plan hamlets is output (version 1, revision 2, golden digests) and stays.
+  The plan already picks only among the `settlements` it is given, so no planner change is needed either way:
+  (a) the caller passes the roster's own records, `RegionDesign.plan_for` / `make_plan(seed, roster_records, hub)`
+  (the four `ValleyMap.build_from_chronicle` picks): the plan's hub and outlying hamlets are then the roster's
+  (with 3 outlying at default density all three match; at a density that asks 4, the fourth is `synthetic`), or
+  (b) the roster is built from `plan.inputs.settlement_ids` (hub first, then the outlying hamlets in plan order).
+  (a) is one argument in D's `region_design.gd`; (b) is an edit to `valley_map.gd` (PC-owned). C's view: (a), by D,
+  since D owns the call and it leaves the roster, its saves and every non-region path alone. Plans built from a
+  shorter settlement list have other digests: that is an input change, not a format change.
+- PLAN_WORLD.md section 8, what belongs to the plan: (1) the square "picture frame": the plan contributes a
+  square rim inside its bounds (`terrain.rim_rise_m` 26 m times relief over the outer `rim_width_m` 240 m, by
+  Chebyshev distance `max(|x|, |z|)`, so square by construction; varied 40 to 100 % by 340 m noise). The mountains
+  past the bounds, the 299 m heights and the straight pass and gorge slots are `RegionDesign`'s. Rounding the
+  plan's rim would change `elevation` everywhere near the edge (a `planner_rev` 3): listed under "Open items"; D can
+  break the frame in its own country without the plan; (2) the 8.6 m rock step at Belorgard's north rim: the plan's river enters
+  the basin at the basin's own upper-reach level, 10.95 (`region_basin.json` `surface_steps`; the live game uses
+  the same 10.95 above the falls, `valley_world.gd` water level, bed 10.2 in `falls_bed`), and its upstream
+  `surface_y` only rises from there, so the plan's water levels make no step. Likely source (read, not measured):
+  the live builder's perimeter foothill rise (`valley_landscape_builder.gd`, step 9 of the height function, 6.5 to
+  11 m over the last 32 m to the border) is cut for the east pass and the south-west river exit only, not for the
+  river's north entry at about (-82, -256). Belorgard's landscape is PC-owned; D's design can also carve its
+  stream through that strip on its own side; (3)
+  highroads up to 18 % over 10 m: the plan grades nothing (version 1 gives roads `points` without heights, the
+  ground under them is the `elevation` lattice). A grade limit in the planner would move roads, a `planner_rev` 3:
+  listed under "Open items", not done.
 
 ## For cloud D (fourth C session: read-only review of `cloud-d-plan` `6e5d692b`, `cloud-d-pads` `df9d35e8`, `cloud-d-readers` `09d632b2`, `cloud-d-paging` `0bb26f87`)
 
