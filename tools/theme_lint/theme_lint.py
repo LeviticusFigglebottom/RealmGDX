@@ -24,7 +24,8 @@ Categories:
 Words match whole: '_', '-', '/', '.', digits and spaces separate them, case does not matter. `res://` paths
 are only checked for the path category. A line holding `theme-lint: ok` is skipped (say why next to it).
 
-Codes: T01 error, a file has more findings in a category than its baseline; T02 info, fewer (run shrink).
+Codes: T01 error, a file has more findings in a category than its baseline (each new line is named as
+file:line with what to do instead); T02 error, fewer: run shrink so the count can only go down.
 """
 from __future__ import annotations
 
@@ -357,6 +358,68 @@ def report_md(found: dict, gated: set[str]) -> str:
     return "\n".join(L)
 
 
+ADVICE = {
+    "noun": "a fantasy noun in code: put the word in the theme's data (data/themes/fantasy/<domain>/<file>.json) "
+            "and read it through ThemeData.table() (game/themes/theme_data.gd), so another theme can name it",
+    "rule": "a fantasy rule (coin, metal, feudal rank, wheel...) in code: make it a theme data entry read through "
+            "ThemeData.table() (game/themes/theme_data.gd), or key the code off a neutral role id",
+    "palette": "a colour in code: take it from the theme's palette or skin data (data/themes/<theme>/...), "
+               "not a literal, so a reskin needs no code edit",
+    "path": "a theme folder in code: ask ThemeData.load_json(\"<domain>/<file>.json\") or ThemeData.resolve_rel() "
+            "(game/themes/theme_data.gd); never spell themes/fantasy/",
+    "branch": "a theme branch in core code: put the difference in the theme's data instead of `if theme == ...`",
+}
+
+
+def hit_key(cat: str, snip: str) -> str:
+    return f"{cat}:{snip.strip().lower()}"
+
+
+def term_counts(found: dict) -> dict:
+    """{rel: {"<category>:<word or literal>": n}} over the gated scopes: lets T01 name the new lines."""
+    res: dict[str, dict[str, int]] = {}
+    for scope_found in found.values():
+        for rel, hits in scope_found.items():
+            c = res.setdefault(rel, {})
+            for _, cat, _, snip in hits:
+                k = hit_key(cat, snip)
+                c[k] = c.get(k, 0) + 1
+    return res
+
+
+def t01_lines(found: dict, grew: list, base_terms: dict) -> list[str]:
+    """One ERROR line per new finding, as file:line, with what to do instead."""
+    hits_by_rel = {rel: hits for sf in found.values() for rel, hits in sf.items()}
+    out = []
+    for rel, k, b, n in grew:
+        hits = [h for h in hits_by_rel.get(rel, []) if h[1] == k]
+        now_k: dict[str, int] = {}
+        for h in hits:
+            now_k[hit_key(k, h[3])] = now_k.get(hit_key(k, h[3]), 0) + 1
+        old = base_terms.get(rel, {})
+        new_keys = {key for key, c in now_k.items() if c > old.get(key, 0)}
+        shown = [h for h in hits if hit_key(k, h[3]) in new_keys] or hits
+        head = f"{n} {k} findings, baseline {b}"
+        for ln, _, _, snip in shown[:20]:
+            had = old.get(hit_key(k, snip), 0)
+            was = f"; '{snip}' was already here {had}x, one of its lines is new" if had else ""
+            out.append(f"ERROR   T01 {rel}:{ln}: {k} '{snip}' ({head}{was}). {ADVICE[k]}. A false positive (save key, "
+                       f"compiled token): end the line with '# {PRAGMA} (<reason>)'")
+        if len(shown) > 20:
+            out.append(f"ERROR   T01 {rel}: ... and {len(shown) - 20} more {k} lines")
+    return out
+
+
+def write_baseline(path: Path, data: dict) -> None:
+    """Category counts one per line; per-file word counts one file per line (keeps the file short)."""
+    terms = data.pop("terms", {})
+    text = json.dumps(data, indent=2, sort_keys=True)
+    data["terms"] = terms
+    body = ",\n".join(f"    {json.dumps(rel)}: {json.dumps(terms[rel], sort_keys=True)}" for rel in sorted(terms))
+    text = text[:-2] + ',\n  "terms": {\n' + body + "\n  }\n}\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=ROOT)
@@ -387,29 +450,33 @@ def main(argv=None) -> int:
         return 0
     found = scan(args.root, terms)
     now = counts(found)
+    now_terms = term_counts(found)
     data = json.loads(args.baseline.read_text(encoding="utf-8"))
     grew, shrank = compare(now, data["files"])
     if args.cmd == "init":
         grew = []
     if args.cmd in ("shrink", "init"):
         if grew:
-            for rel, k, b, n in grew:
-                print(f"ERROR   T01 {rel}: {n} {k} findings, baseline {b}")
+            for line in t01_lines(found, grew, data.get("terms", {})):
+                print(line)
             print("refusing to shrink: fix the T01 errors first")
             return 1
         data["files"] = now
+        data["terms"] = now_terms
         data["total"] = total(now)
-        args.baseline.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        write_baseline(args.baseline, data)
         print(f"baseline now {total(now)} findings in {len(now)} files")
         return 0
-    for rel, k, b, n in grew:
-        print(f"ERROR   T01 {rel}: {n} {k} findings, baseline {b}; read it from theme data "
-              f"(docs/prod/theme/AUDIT.md), or mark a false positive with '# {PRAGMA}'")
+    for line in t01_lines(found, grew, data.get("terms", {})):
+        print(line)
     for rel, k, b, n in shrank:
-        print(f"INFO    T02 {rel}: {n} {k} findings, baseline {b}; run `theme_lint.py shrink` to lock it in")
+        print(f"ERROR   T02 {rel}: {n} {k} findings, baseline {b}. Good: the count went down. Lower the baseline "
+              f"so it cannot come back (the count can only go down): run `python3 -I -B tools/theme_lint/theme_lint.py "
+              f"shrink` and commit tools/theme_lint/baseline.json")
     base_total = total(data["files"])
-    print(f"{len(grew)} errors; {total(now)} findings in {len(now)} files (baseline {base_total})")
-    return 1 if grew else 0
+    print(f"{len(grew)} T01 errors, {len(shrank)} T02 errors; {total(now)} findings in {len(now)} files "
+          f"(baseline {base_total})")
+    return 1 if grew or shrank else 0
 
 
 if __name__ == "__main__":

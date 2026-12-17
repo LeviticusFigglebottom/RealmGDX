@@ -19,9 +19,14 @@ python3 -I -B tools/theme_lint/theme_lint.py shrink
 - **branch:** a theme id compared with a string literal (`theme_id == "x"`, `== "fantasy"`, `match theme_id`).
 - Gated scopes (in `terms.json`): `game/core`, `game/economy`, `game/themes/*.gd`, `chronicle/src`,
   `chronicle/gdx/src`, `gdx/src`, `game/world`, `game/quests`, `game/ui`. `report` also covers the
-  audit-only scopes `game/scenes` and `chronicle/theme`. `tests/`, `tools/` and `test_*` files are skipped.
-- `baseline.json`: T01 fails a file whose count in a category rises; T02 says one fell, and `shrink` locks it
-  in. `init` rewrites it from scratch (only when a scope or term group is added).
+  audit-only scopes `game/scenes` and `chronicle/theme`. `tests/` (fixture themes included), `tools/` and `test_*` files are skipped; theme data
+  (`data/themes/<theme>/`, JSON) and `game/themes/<theme>/` folders are never read (only `game/themes/*.gd`).
+- `baseline.json`: counts per file and category (the gate) and per file and word or literal (`terms`, so an
+  error can name the new line). **T01** fails a file whose count in a category rises and prints each new
+  finding as `file:line` with what to do instead (move it to theme data read through `ThemeData`). **T02**
+  also fails, when a count falls: run `shrink` and commit the baseline, so the count can only go down.
+  `init` rewrites it from scratch (only when a scope or term group is added, or at a merge that brings new
+  findings from another lane: list them under `raised` with the commit).
 - A false positive can carry `# theme-lint: ok` on its line, with the reason.
 
 Tests: `python3 -B -m pytest -q -p no:cacheprovider tools/theme_lint/tests` (wired into `tools/ci/data_tools_ci.sh`).

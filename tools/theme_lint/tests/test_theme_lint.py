@@ -143,8 +143,9 @@ def test_check_fails_on_growth_and_shrink_locks_in(tmp_path, capsys):
     assert json.loads(base.read_text())["files"] == {"game/core/a.gd": {"noun": 1, "rule": 1}}
     assert tl.main(args + ["check"]) == 0
     (tmp_path / "game/core/a.gd").write_text('var a := "tavern"\n', encoding="utf-8")
-    assert tl.main(args + ["check"]) == 0
-    assert "T02" in capsys.readouterr().out                      # nudges the baseline down
+    assert tl.main(args + ["check"]) == 1                        # ratchet: a lower count must be locked in
+    out = capsys.readouterr().out
+    assert "T02 game/core/a.gd" in out and "shrink" in out and "can only go down" in out
     assert tl.main(args + ["shrink"]) == 0
     assert json.loads(base.read_text())["total"] == 1
     (tmp_path / "game/core/a.gd").write_text('var a := "tavern"\nvar k := "knight"\n', encoding="utf-8")
@@ -181,7 +182,8 @@ def test_repo_lint_fails_on_a_new_hardcoded_case(tmp_path, capsys):
     real = Path(tl.ROOT)
     rel = "game/core/chronicle_format.gd"
     src = (real / rel).read_text(encoding="utf-8")
-    args = ["--root", str(tmp_path), "--baseline", str(tl.BASELINE)]
+    # The real baseline cut to this one file (T02 would flag every file absent from the scratch tree).
+    args = ["--root", str(tmp_path), "--baseline", str(_scoped_baseline(tmp_path, [rel]))]
 
     def tree(files):
         for p in tmp_path.rglob("*.gd"):
@@ -205,3 +207,96 @@ def test_repo_lint_fails_on_a_new_hardcoded_case(tmp_path, capsys):
     tree({rel: src, "game/quests/new_planner.gd": 'var who := "the innkeeper"\n'})
     assert tl.main(args + ["check"]) == 1
     assert "game/quests/new_planner.gd" in capsys.readouterr().out
+
+
+def _copy_real(tmp_path: Path, rels: list[str]) -> list[str]:
+    real = Path(tl.ROOT)
+    for r in rels:
+        (tmp_path / r).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / r).write_text((real / r).read_text(encoding="utf-8"), encoding="utf-8")
+    return ["--root", str(tmp_path), "--baseline", str(tl.BASELINE)]
+
+
+def _scoped_baseline(tmp_path: Path, rels: list[str]) -> Path:
+    """The real baseline cut down to the copied files (other files are absent from the scratch tree)."""
+    doc = json.loads(Path(tl.BASELINE).read_text(encoding="utf-8"))
+    files = {r: doc["files"][r] for r in rels if r in doc["files"]}
+    terms = {r: doc.get("terms", {}).get(r, {}) for r in files}
+    out = tmp_path / "baseline.json"
+    tl.write_baseline(out, {"doc": "", "files": files, "terms": terms, "total": tl.total(files)})
+    return out
+
+
+def test_self_test_new_term_names_file_line_and_what_to_do(tmp_path, capsys):
+    """Self-test on a scratch copy of a real core file: a new hardcoded noun fails with file:line and advice."""
+    rel = "game/quests/quest_director.gd"
+    args = _copy_real(tmp_path, [rel])
+    base = _scoped_baseline(tmp_path, [rel])
+    args = ["--root", str(tmp_path), "--baseline", str(base)]
+    assert tl.main(args + ["check"]) == 0, capsys.readouterr().out
+    capsys.readouterr()
+    p = tmp_path / rel
+    src = p.read_text(encoding="utf-8")
+    p.write_text(src + 'const _SIGN := "The Goblin Tavern takes gold coin"\n', encoding="utf-8")
+    line = src.count("\n") + 1
+    assert tl.main(args + ["check"]) == 1
+    out = capsys.readouterr().out
+    assert f"T01 {rel}:{line}: noun 'tavern'" in out, out
+    assert f"T01 {rel}:{line}: noun 'goblin'" in out, out
+    assert "ThemeData.table()" in out and "theme-lint: ok" in out
+    assert "T01 %s:%d: rule 'gold'" % (rel, line) in out              # currency word, its own category
+    # The same words in a comment, a doc comment or behind the pragma are not findings.
+    p.write_text(src + '# The Goblin Tavern takes gold coin\n## "The Goblin Tavern"\n'
+                 'const _SIGN := "The Goblin Tavern takes gold coin"  # theme-lint: ok (test)\n', encoding="utf-8")
+    assert tl.main(args + ["check"]) == 0, capsys.readouterr().out
+
+
+def test_self_test_removing_a_baselined_one_asks_to_lower_the_baseline(tmp_path, capsys):
+    rel = "game/quests/m5_quest_catalog.gd"
+    _copy_real(tmp_path, [rel])
+    base = _scoped_baseline(tmp_path, [rel])
+    args = ["--root", str(tmp_path), "--baseline", str(base)]
+    p = tmp_path / rel
+    src = p.read_text(encoding="utf-8")
+    assert '"tools_weapons"' in src
+    p.write_text(src.replace('"iron": "metal",', '"ore": "metal",', 1), encoding="utf-8")
+    assert tl.main(args + ["check"]) == 1
+    out = capsys.readouterr().out
+    assert f"T02 {rel}" in out and "theme_lint.py shrink" in out, out
+    assert tl.main(args + ["shrink"]) == 0
+    before = json.loads(Path(tl.BASELINE).read_text())["files"][rel]["rule"]
+    assert json.loads(base.read_text())["files"][rel]["rule"] == before - 1
+    assert tl.main(args + ["check"]) == 0
+    p.write_text(src, encoding="utf-8")                              # putting it back is now an error
+    assert tl.main(args + ["check"]) == 1
+    assert f"T01 {rel}:" in capsys.readouterr().out
+
+
+def test_theme_data_and_fixtures_are_not_findings(tmp_path):
+    """Theme data (data/themes/<theme>/, game/themes/<theme>/), test fixtures and test files are where theme
+    words belong: the gated scan does not read them."""
+    tree = {
+        "data/themes/fantasy/quests/names.json": '{"names": ["The Golden Goblin Tavern"]}\n',
+        "data/themes/prehistoric/quests/names.json": '{"names": ["iron", "tavern"]}\n',
+        "game/themes/fantasy/fantasy_theme.gd": 'const N := "tavern"\n',
+        "game/themes/tests/fixtures/prehistoric/quests/names.json": '{"x": "tavern"}\n',
+        "game/themes/tests/test_x.gd": 'const N := "tavern"\n',
+        "game/quests/tests/helper.gd": 'const N := "tavern"\n',
+        "game/world/test_gen.gd": 'const N := "tavern"\n',
+        "game/themes/theme_data.gd": 'const N := "tavern"\n',
+    }
+    for r, text in tree.items():
+        (tmp_path / r).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / r).write_text(text, encoding="utf-8")
+    found = tl.scan(tmp_path, TERMS, report_only=True)
+    files = sorted(rel for sf in found.values() for rel in sf)
+    assert files == ["game/themes/theme_data.gd"], files        # the core theme code itself is gated
+
+
+def test_repo_baseline_terms_match_counts():
+    doc = json.loads(Path(tl.BASELINE).read_text(encoding="utf-8"))
+    for rel, cats_ in doc["files"].items():
+        per = {}
+        for key, n in doc["terms"].get(rel, {}).items():
+            per[key.split(":", 1)[0]] = per.get(key.split(":", 1)[0], 0) + n
+        assert per == cats_, rel
