@@ -261,13 +261,13 @@ const ATTACKS := {
 	&"heavy_right_wind": {hips = Vector3(0, -24, 0), torso = Vector3(0, -52, 0), head = Vector3(0, 34, 0),
 		r = {fist = Vector3(-5.8, 0.6, 3.4), fwd = Vector3(-0.40, 0.68, -0.62), up = Vector3(-0.37, -0.66, -0.65)}},
 	&"heavy_right_mid": {hips = Vector3(0, -20, 0), torso = Vector3(8, -44, 0), head = Vector3(-8, 40, 0),
-		r = {fist = Vector3(-1.8, 3.8, 5.2), fwd = Vector3(0.80, 0.18, 0.57), up = Vector3(-0.34, 0.91, 0.22)}},
+		r = {fist = Vector3(-1.8, 3.6, 5.2), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.34, 0.91, 0.22)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.86, -0.25, 0.45), up = Vector3(-0.3, 0.0, -0.95)}},
 	# The backhand is cocked over the LEFT shoulder, the hands low before the belly and the haft back past the
 	# shoulder (combat-anim: the old key held both fists up before the face, polish README).
 	&"heavy_left_wind": {torso = Vector3(4, 44, 0), head = Vector3(0, -34, 0),
-		r = {fist = Vector3(0.6, 3.0, 5.4), fwd = Vector3(0.85, 0.50, -0.15), up = Vector3(0.0, 0.0, -1.0)}},
+		r = {fist = Vector3(0.6, 2.6, 5.6), fwd = Vector3(0.85, 0.48, -0.15), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_mid": {torso = Vector3(10, 0, 0), head = Vector3(-8, 0, 0),
 		r = {fist = Vector3(-3.0, 4.2, 5.4), fwd = Vector3(0.90, 0.15, 0.40), up = Vector3(0.0, 0.0, -1.0)}},
 	&"heavy_left_end": {hips = Vector3(0, -12, 0), torso = Vector3(8, -40, 0), head = Vector3(-6, 36, 0),
