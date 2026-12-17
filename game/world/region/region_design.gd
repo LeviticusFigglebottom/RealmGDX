@@ -99,6 +99,8 @@ var sites: Array = []
 var site_pads := PackedFloat64Array()
 ## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
 var settlement_recs: Array = []
+## The dungeon sites' entrances (SettlementPlanner.plan_entrances): [{id, plan_site, poi, pos, rot, y, mouth, seed}].
+var entrances: Array = []
 ## Set before setup when a journey has them: settlement id -> Chronicle facts; resolved settlement.* knobs.
 var settlement_facts := {}
 var settlement_knobs := {}

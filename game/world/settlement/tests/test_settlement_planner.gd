@@ -157,6 +157,24 @@ func _run() -> void:
 		if String(st.get("kind", "")) == "farmstead":
 			farm += 1
 	_ok(farm == 1, "the proof farmstead still stands beside them")
+	# The plan's dungeon sites have entrances, on allowed pads, their mouths toward the trail.
+	var ent_ok := 0
+	for e: Dictionary in d1.entrances:
+		var good := true
+		for st6: Dictionary in d1.sites:
+			if String(st6["id"]) == String(e["id"]):
+				var pp: PackedFloat64Array = st6["pads"]
+				for q in range(0, pp.size(), 8):
+					good = good and RegionSites.pad_allowed(d1, pp, q)
+		var trail_near := INF
+		for rd: Dictionary in d1.plan["roads"]:
+			trail_near = minf(trail_near, SettlementPlanner.poly_dist(e["mouth"], rd["points"]))
+		var trail_far := INF
+		for rd2: Dictionary in d1.plan["roads"]:
+			trail_far = minf(trail_far, SettlementPlanner.poly_dist(e["pos"], rd2["points"]))
+		if good and trail_near <= trail_far:
+			ent_ok += 1
+	_ok(d1.entrances.size() > 0 and ent_ok == d1.entrances.size(), "%d of %d dungeon sites have an entrance, %d facing their trail on allowed pads" % [d1.entrances.size(), (d1.plan["sites"] as Array).size(), ent_ok])
 	# ---- 2 and 3 over the sweep
 	var faults := 0
 	var min_d := INF

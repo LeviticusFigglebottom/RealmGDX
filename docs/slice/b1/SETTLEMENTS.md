@@ -83,4 +83,30 @@ footprint aspect, orientation histogram); a test sweeps seeds and asserts no two
 
 ## 6. Shared files edited
 
-(kept up to date as the lane goes)
+| File | Owner | What changed |
+|---|---|---|
+| `game/world/region/region_sites.gd` `plan()` | D | one call after the farmstead: `design.settlement_recs = SettlementPlanner.plan_all(...)` |
+| `game/world/region/region_design.gd` | D | three vars: `settlement_recs`, `settlement_facts`, `settlement_knobs` |
+| `game/world/region/region_pager.gd` `prepare()` | D | optional 4th argument `{facts, knobs}` into the design; one log line per settlement |
+| `game/scenes/valley/valley_world.gd` (region.prepare line) | PC | passes `SettlementPlanner.journey_inputs(session, plan)` |
+| `game/world/grammar/voxel_craft_job.gd` | L-HAMLETS | `style_tag`: a part's optional `style` {culture, biome, wealth} into the key, cache path and grammar ctx; no style = unchanged key, path, shipped copy |
+| `game/world/grammar/voxel_craft.gd` `grow_structure` | L-HAMLETS | passes `ctx.wealth` to CottageGrammar when given |
+| `game/world/region/tests/test_region_sites.gd` | D | expects one farmstead first of the sites, not exactly one site |
+
+## 7. Settings obeyed (test_settlement_planner)
+
+| Setting | Effect |
+|---|---|
+| `settlement.density` | 3 or 4 settlements (the plan's hamlet count) |
+| `settlement.rural_spread` | plot spacing, street and ring length |
+| `settlement.size_distribution` | plot count and street length (many_small 0.75 .. few_large 1.3) |
+| `settlement.max_tier` | wealth cap (hamlet 0, village 1, town 2, city and metropolis 3) |
+| `settlement.identity_strength` | how much the seed's draws move trades and patterns (0 = only the land decides) |
+| culture | the Chronicle's (site descriptor) when a journey has one, else the culture whose home biomes hold the hamlet's |
+| biome | the plan's biome at the hamlet (`biomes.*`, `world.climate`); styles every building |
+
+## 8. Something worth the ride
+
+Each settlement gets a landmark from its trade's `landmarks` list (chapel, sacred grove, watchtower, old churchyard),
+never one another settlement of the valley has; it takes the first plot by the centre. Its name for talk and the map
+is in `names.landmark`.

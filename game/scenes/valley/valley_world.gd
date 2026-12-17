@@ -1144,6 +1144,10 @@ func hamlet_arrival(idx: int) -> Vector3:
 	if idx == built_hamlet_idx:
 		return Vector3(player_spawn.x, ground_y_at(player_spawn.x, player_spawn.z) + 0.35, player_spawn.z)
 	var q: Vector2 = RegionPlaces.by_idx(hamlet_places, idx)["pos"]
+	if region != null and region.design != null:      # cloud F: a settlement stands there; arrive on its road, outside
+		var rec := SettlementPlanner.record_at(region.design.settlement_recs, q)
+		if not rec.is_empty():
+			q = rec["arrival"]
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 

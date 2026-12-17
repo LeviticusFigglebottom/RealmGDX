@@ -104,6 +104,10 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design.setup(bel, seed_val, p_plan, use_native)
 	open_pages = design.open_pages()
 	stats["design_ms"] = design.setup_ms
+	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
+		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
+			rec["name"], (rec["pos"] as Vector2).x, (rec["pos"] as Vector2).y, rec["trade"], rec["pattern"], rec["centre"],
+			(rec["buildings"] as Array).size(), rec["culture"], rec["biome"]])
 	# Belorgard's eight neighbours are all open: a strip along each side, a corner at each corner.
 	var strips: Array = []
 	for sz in range(-1, 2):

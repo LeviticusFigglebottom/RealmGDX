@@ -18,25 +18,25 @@
     "draw": 0.12
   },
   "trades": [
-    {"id": "grain", "economy": "grain", "fit": {"flat": 0.5},
+    {"id": "grain", "landmarks": ["churchyard", "chapel"], "economy": "grain", "fit": {"flat": 0.5},
      "work": ["granary"], "homes": ["longhouse", "cottage", "croft"], "yard": ["hay_rick_and_wain", "field_corner_scarecrow", "beehive_garden"], "fields": true,
      "centres": ["green", "fold", "well_square"], "goods": ["grain", "ale"]},
-    {"id": "fish", "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
+    {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
      "work": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
      "centres": ["well_square", "green", "shrine_close"], "goods": ["meat_fish"]},
-    {"id": "timber", "economy": "timber", "fit": {"woods": 1.0},
+    {"id": "timber", "landmarks": ["grove_sanctuary", "watchtower"], "economy": "timber", "fit": {"woods": 1.0},
      "work": ["sawmill", "charcoal_camp"], "homes": ["longhouse", "cottage"], "yard": ["woodpile", "handcart"], "fields": false,
      "centres": ["timber_yard", "green", "well_square"], "goods": ["timber", "charcoal"]},
-    {"id": "stone", "economy": "stone", "fit": {"relief": 1.0},
+    {"id": "stone", "landmarks": ["watchtower", "chapel"], "economy": "stone", "fit": {"relief": 1.0},
      "work": ["mine_head"], "homes": ["croft", "cottage"], "yard": ["crates", "handcart"], "fields": false,
      "centres": ["shrine_close", "well_square", "timber_yard"], "goods": ["stone"]},
-    {"id": "iron", "economy": "iron", "fit": {"relief": 0.5, "site": 0.5},
+    {"id": "iron", "landmarks": ["watchtower", "churchyard"], "economy": "iron", "fit": {"relief": 0.5, "site": 0.5},
      "work": ["smithy"], "homes": ["smithy_house", "cottage"], "yard": ["smith_stock", "water_trough"], "fields": false,
      "centres": ["forge_yard", "well_square"], "goods": ["iron"]},
-    {"id": "cloth", "economy": "cloth", "fit": {"flat": 0.3},
+    {"id": "cloth", "landmarks": ["churchyard", "grove_sanctuary"], "economy": "cloth", "fit": {"flat": 0.3},
      "work": ["granary"], "homes": ["cottage", "croft", "longhouse"], "yard": ["washing_line", "shepherd_fold"], "fields": true,
      "centres": ["fold", "green", "shrine_close"], "goods": ["cloth", "wool"]},
-    {"id": "trade", "economy": "luxury", "fit": {"roads": 1.0},
+    {"id": "trade", "landmarks": ["chapel", "watchtower"], "economy": "luxury", "fit": {"roads": 1.0},
      "work": ["trading_post", "tavern"], "homes": ["shop_house", "townhouse", "cottage"], "yard": ["barrels", "crates", "hitching_rail"], "fields": false,
      "centres": ["market", "well_square", "green"], "goods": ["luxury", "cloth"]}
   ],
@@ -75,14 +75,16 @@
   },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},
+  "entrances": {"entity_base": 4400, "by_poi": {}, "default": {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}, "relief_m": 3.0},
   "footprints": {
     "cottage": [3.6, 4.2], "croft": [3.4, 3.8], "longhouse": [5.6, 3.6], "townhouse": [3.8, 4.8],
     "smithy_house": [4.2, 4.4], "shop_house": [4.0, 4.6],
     "granary": [4.0, 4.0], "smithy": [4.2, 4.0], "market_cross": [2.8, 2.8], "trading_post": [4.6, 4.2],
     "tavern": [6.5, 5.0], "fishery": [4.6, 4.0], "sawmill": [5.0, 4.0], "charcoal_camp": [4.0, 4.0], "mine_head": [4.0, 4.0],
-    "chapel": [4.6, 6.0]
+    "chapel": [4.6, 6.0], "grove_sanctuary": [6.0, 6.0], "watchtower": [3.5, 3.5], "churchyard": [7.0, 7.0]
   },
   "names": {
+    "landmark": {"chapel": "the chapel", "grove_sanctuary": "the sacred grove", "watchtower": "the watchtower", "churchyard": "the old churchyard"},
     "trade": {"grain": "grain", "fish": "fish", "timber": "timber", "stone": "stone", "iron": "iron", "cloth": "wool and cloth", "trade": "trade"},
     "centre": {"green": "the green", "market": "the market", "well_square": "the well", "forge_yard": "the forge yard", "timber_yard": "the timber yard", "fold": "the fold", "shrine_close": "the shrine"}
   }

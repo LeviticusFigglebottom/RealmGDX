@@ -359,6 +359,7 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	# Centre and pattern, hamlet by hamlet: centres differ, (pattern, centre) differs from the hub's and each other's.
 	var used_c := {}
 	var used_p := {}
+	var used_l := {}
 	var used_f := {String(hub_form.get("pattern", "")) + "|" + String(hub_form.get("centre", "")): true}
 	var pats: Dictionary = r["patterns"]
 	for pf: Dictionary in out:
@@ -401,6 +402,13 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 				best_p = pn
 		pf["centre"] = centre
 		pf["pattern"] = best_p
+		var landmark := ""
+		for lm: Variant in (pf["trade_rec"] as Dictionary).get("landmarks", []):
+			if not used_l.has(String(lm)):
+				landmark = String(lm)
+				break
+		pf["landmark"] = landmark
+		used_l[landmark] = true
 		used_p[best_p] = true
 		used_f[best_p + "|" + centre] = true
 	return out
@@ -675,6 +683,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	for st2: Dictionary in cx.streets:
 		cursors.append(0.0 if bool(st2["ring"]) else rc + 3.0)
 	var work: Array = (tr.get("work", []) as Array).duplicate()
+	if String(pf.get("landmark", "")) != "":
+		work.insert(0, String(pf["landmark"]))            # the thing worth the ride stands first, nearest the centre
 	var road_count := int(pf["fit"].get("road_count", 0))
 	if road_count >= int(plots["inn_roads"]) and wealth >= 1 and not work.has("tavern"):
 		work.insert(1 if not work.is_empty() else 0, "tavern")
@@ -688,9 +698,14 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var fields: Array = []
 	var lamps: Array = []
 	var tries := 0
+	var head_since := 0
 	var open := range(cx.streets.size())
 	while buildings.size() < target and not open.is_empty() and tries < 400:
 		tries += 1
+		if not work.is_empty() and tries - head_since > 24:
+			cx.miss("dropped_" + String(work[0]))       # no room for it here: the next one tries
+			work.remove_at(0)
+			head_since = tries
 		var si2: int = open[tries % open.size()]
 		var st3: Dictionary = cx.streets[si2]
 		var pts2: PackedVector2Array = st3["points"]
@@ -715,7 +730,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var type2 := ""
 		if not work.is_empty():
 			type2 = String(work[0])
-			role = "inn" if type2 == "tavern" else "work"
+			role = "inn" if type2 == "tavern" else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
 			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes.size()), homes.size() - 1)
 			type2 = String(homes[hi])
@@ -765,6 +780,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		cx.occupied.append(grown)
 		if not work.is_empty():
 			work.remove_at(0)
+			head_since = tries
 		buildings.append({"id": bid, "type": type2, "role": role, "pos": bc, "rot": rot, "y": float(y), "half": wh,
 			"door": door, "street": si2, "group": g})
 		# A yard piece beside the house, and a field behind it for farming trades on the outer half.
@@ -902,18 +918,81 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"name": String(hm.get("name", "")), "pos": c, "radius": float(hm["radius_m"]), "ground_y": gy,
 		"culture": String(pf["culture"]), "biome": String(hm.get("biome", "")), "wealth": wealth,
 		"trade": String(pf["trade"]), "goods": tr.get("goods", []), "centre": String(pf["centre"]),
-		"pattern": String(pf["pattern"]), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
+		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	# Where a traveller arrives: on the first real road just outside the settlement, looking in (first impression).
+	var arr := c + Vector2(float(hm["radius_m"]) + 6.0, 0.0)
+	for st6: Dictionary in cx.streets:
+		if bool(st6["real"]):
+			arr = poly_at(st6["points"], minf(float(hm["radius_m"]) + 6.0, poly_len(st6["points"])))[0]
+			break
+	rec["arrival"] = _snap(arr)
+	rec["arrival_look"] = c
 	rec["signature"] = signature(rec)
 	return {"record": rec, "sites": sites}
 
 
 # ------------------------------------------------------------------ the whole valley
 
+## The plan's dungeon sites get an entrance (rules.entrances: a craft piece by POI, cut into the ground at the site,
+## its mouth turned to the trail): sites of kind "entrance" in the design, records in design.entrances
+## [{id, plan_site, poi, pos, rot, y, mouth: Vector2, seed}]. A site whose ground is too rough keeps no entrance.
+static func plan_entrances(design: RegionDesign) -> Array:
+	var r := rules()
+	var er: Dictionary = r.get("entrances", {})
+	var out: Array = []
+	if er.is_empty():
+		return out
+	for i in (design.plan.get("sites", []) as Array).size():
+		var ps: Dictionary = design.plan["sites"][i]
+		var c := _snap(ps["pos"])
+		var spec: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(ps.get("poi", "")), er["default"])
+		# The way in faces the trail (the road that ends at the site's node), else the nearest road.
+		var face := Vector2(0, 1)
+		for rd: Dictionary in design.plan.get("roads", []):
+			if String(ps.get("node", "")) != "" and (String(rd.get("from", "")) == String(ps["node"]) or String(rd.get("to", "")) == String(ps["node"])):
+				var pts: PackedVector2Array = rd["points"]
+				var near := pts[1] if pts[0].distance_to(c) < pts[pts.size() - 1].distance_to(c) else pts[pts.size() - 2]
+				face = (near - c).normalized()
+				break
+		var rot := SitePlan.quarter(face)
+		var half := _world_half(Vector2(float(spec["half"][0]), float(spec["half"][1])), rot)
+		var front := SitePlan.turn(rot, Vector2(0, 1))
+		var fm := float(spec.get("forecourt_m", 5.0))
+		var lo := INF
+		var hi := -INF
+		for v: Vector2 in [c, c + half, c - half, c + Vector2(half.x, -half.y), c + Vector2(-half.x, half.y), c + front * (half.y + fm)]:
+			var h := design.sample_height(v.x, v.y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		if hi - lo > float(er.get("relief_m", 3.0)):
+			continue
+		var y := snappedf((lo + hi) * 0.5, 0.25)
+		var mouth := c + front * (half.y + fm * 0.5)
+		var pads := PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, 3.0,
+			mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, 2.0])
+		var ok := true
+		for p in range(0, pads.size(), 8):
+			ok = ok and RegionSites.pad_allowed(design, pads, p)
+		if not ok:
+			continue
+		var id := "entrance_%s" % String(ps["id"])
+		var sd := int(ps.get("seed", i)) & 0x7fffffff
+		var part := {"id": id + "_arch", "kind": "prop", "type": String(spec["type"]), "pos": c, "rot": rot, "seed": 59 + (sd % 7), "y": y}
+		design.sites.append({"id": id, "kind": "entrance", "pos": c, "rot": rot, "seed": sd, "y": y, "half": half,
+			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
+			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
+			"keep_clear": [Vector3(mouth.x, mouth.y, fm)], "pads": pads, "road": "", "reach": half.length() + fm})
+		design.site_pads.append_array(pads)
+		out.append({"id": id, "plan_site": String(ps["id"]), "poi": String(ps.get("poi", "")), "pos": c, "rot": rot, "y": y, "mouth": mouth, "seed": sd})
+	return out
+
+
 ## Plans every outlying settlement and adds their sites and pads to the design (RegionSites.plan calls it).
-## Returns the settlement records (also stored in design.settlement_recs).
+## Returns the settlement records (also stored in design.settlement_recs). Dungeon entrances come first.
 static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictionary = {}) -> Array:
+	design.entrances = plan_entrances(design)
 	var recs: Array = []
 	for pf: Dictionary in profiles(design, facts, knobs):
 		var out := plan_one(design, pf, knobs)
@@ -976,3 +1055,11 @@ static func form_distance(a: Dictionary, b: Dictionary) -> float:
 	for k in 4:
 		d += 0.25 * absf(float(oa[k]) / na - float(ob[k]) / nb)
 	return d
+
+
+## The settlement record whose hamlet centre is `pos` (within 1 m), or {}.
+static func record_at(recs: Array, pos: Vector2) -> Dictionary:
+	for rec: Dictionary in recs:
+		if (rec["pos"] as Vector2).distance_to(pos) < 1.0:
+			return rec
+	return {}

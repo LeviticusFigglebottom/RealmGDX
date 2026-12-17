@@ -311,7 +311,7 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	await physics_frame
 	var n_bodies := 0
 	for ch in rg.get_children():
-		if String(ch.name).begins_with("SiteCollision_"):
+		if String(ch.name) == "SiteCollision_%s" % String(st["id"]):      # other sites near (settlements, entrances) count apart
 			n_bodies += 1
 	var roof3 := _ray(space, Vector3(hp.x + 0.13, y + 30.0, hp.y + 0.07), Vector3(hp.x + 0.13, y - 5.0, hp.y + 0.07))
 	_ok(n_bodies == 1 and _name(roof3) == body_name, "loaded again: %d site body, the roof is back (%s)" % [n_bodies, _name(roof3)])
