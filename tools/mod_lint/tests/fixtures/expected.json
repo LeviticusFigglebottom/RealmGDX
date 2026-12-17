@@ -1954,7 +1954,7 @@
       "recent_damage_s": 5.0,
       "hitstun_s": 0.28,
       "stagger_min_s": 1.2,
-      "separation_m": 0.9,
+      "separation_m": 1.4,
       "offscreen_attacks": false,
       "offscreen_archer_shots": 1,
       "offscreen_doc": "enemies off screen hold the ring or move into view; an archer already firing may loose one shot from off screen with the draw sound still at its full windup"
@@ -1971,7 +1971,7 @@
       },
       "ranged": 2,
       "max_in_windup_or_active_per_target": 1,
-      "gap_between_enemies_s": 0.7,
+      "gap_between_enemies_s": 1.0,
       "gap_p3_doc": "P3 fight design (docs/prod/combat-feel/FIGHT_DESIGN.md): 0.35 -> 0.7 s, a beat between attackers so one blow can be answered before the next is wound.",
       "gap_doc": "from the end of one enemy's active to the start of the next enemy's windup on the same target",
       "lunge_tokens_per_pack": 1,
@@ -2084,8 +2084,8 @@
        "shield": "buckler",
        "behaviour": {
         "strafe_m": [
-         3.0,
-         4.0
+         2.9,
+         3.7
         ],
         "attacks_in_pairs": true,
         "blocks": "often"
@@ -12565,7 +12565,7 @@
       "recent_damage_s": 5.0,
       "hitstun_s": 0.28,
       "stagger_min_s": 1.2,
-      "separation_m": 0.9,
+      "separation_m": 1.4,
       "offscreen_attacks": false,
       "offscreen_archer_shots": 1,
       "offscreen_doc": "enemies off screen hold the ring or move into view; an archer already firing may loose one shot from off screen with the draw sound still at its full windup"
@@ -12582,7 +12582,7 @@
       },
       "ranged": 2,
       "max_in_windup_or_active_per_target": 1,
-      "gap_between_enemies_s": 0.7,
+      "gap_between_enemies_s": 1.0,
       "gap_p3_doc": "P3 fight design (docs/prod/combat-feel/FIGHT_DESIGN.md): 0.35 -> 0.7 s, a beat between attackers so one blow can be answered before the next is wound.",
       "gap_doc": "from the end of one enemy's active to the start of the next enemy's windup on the same target",
       "lunge_tokens_per_pack": 1,
@@ -12695,8 +12695,8 @@
        "shield": "buckler",
        "behaviour": {
         "strafe_m": [
-         3.0,
-         4.0
+         2.9,
+         3.7
         ],
         "attacks_in_pairs": true,
         "blocks": "often"
