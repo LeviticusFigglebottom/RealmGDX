@@ -57,6 +57,7 @@ class Block:
 	var ground_live := false
 	var relief: Array = []
 	var trees := {}                  # species -> Array of hash keys this block added
+	var sites: Array = []            # the design's sites whose `pos` lies in this block: it builds and frees them
 	var t0 := 0
 
 
@@ -85,6 +86,8 @@ var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
 var _ring_cols := PackedColorArray()
+var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the block tasks (PADS.md)
+var _warm_task := -1                  # grows the sites' prefabs once the valley is built
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -150,6 +153,9 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				pg.blocks.append(b)
 				_all_blocks.append(b)
 	_build_outer_walls()
+	_assign_sites()
+	if not design.sites.is_empty():
+		_warm_task = WorkerThreadPool.add_task(sites_kit.warm.bind(design.sites), false, "region site prefabs")
 
 
 func page_field(x: float, z: float) -> RegionPageField:
@@ -249,6 +255,9 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 
 func _exit_tree() -> void:
+	if _warm_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		if pg.task >= 0:
@@ -260,6 +269,9 @@ func _exit_tree() -> void:
 			b.task = -1
 		if b.out.has("root") and b.root == null:
 			(b.out["root"] as Node).free()
+		for sb: StaticBody3D in b.out.get("site_bodies", []):
+			if is_instance_valid(sb) and sb.get_parent() == null:
+				sb.free()
 		for body in b.bodies:
 			if is_instance_valid(body) and body.get_parent() == null:
 				body.free()
@@ -276,6 +288,7 @@ func _process(_dt: float) -> void:
 	_last_us = t0
 	if not _commit.is_empty():
 		_did = 2
+	_reap_warm()
 	_want_pages(focus)
 	_want_blocks(focus)
 	_run_steps(t0)
@@ -510,6 +523,9 @@ func _block_task(b: Block) -> void:
 	# Belorgard's own scatter, cover and water code over this page's field; one per task, so tasks share nothing.
 	var gen := VoxelOverworld.new()
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
+	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
+	gen.keep_rects = ko[0]
+	gen.keep_clear = ko[1]
 	var mark := {}
 	var t := Time.get_ticks_usec()
 	if visuals:
@@ -530,9 +546,43 @@ func _block_task(b: Block) -> void:
 		_cover(gen, tiles, root, b)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
+	if not b.sites.is_empty():
+		t = Time.get_ticks_usec()
+		_sites(b, root)
+		mark["sites"] = (Time.get_ticks_usec() - t) / 1000.0
 	b.out["root"] = root
 	b.out["parts"] = mark
 	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## The block's own sites, whole (a site belongs to the block that holds its centre, whichever blocks and pages it
+## reaches): their craft under the block's root, their bodies for the commit's steps.
+func _sites(b: Block, root: Node3D) -> void:
+	var bodies: Array = []
+	var ms: Array = []
+	for st: Dictionary in b.sites:
+		var res := sites_kit.build(st, visuals, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
+		root.add_child(res["node"] as Node3D)
+		bodies.append(res["body"])
+		ms.append(res["ms"])
+	b.out["site_bodies"] = bodies
+	b.out["site_ms"] = ms
+
+
+func _reap_warm() -> void:
+	if _warm_task >= 0 and WorkerThreadPool.is_task_completed(_warm_task):
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
+		_log("site prefabs ready: %s" % JSON.stringify(sites_kit.grow_ms))
+
+
+## Each site to the block that holds its centre.
+func _assign_sites() -> void:
+	for st: Dictionary in design.sites:
+		var p: Vector2 = st["pos"]
+		var b := block_at(p.x, p.y)
+		if b != null:
+			b.sites.append(st)
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
@@ -840,6 +890,10 @@ func _plan_commit(b: Block) -> void:
 		b.steps.append(_step_add_body.bind(b, body))
 	for bg: Dictionary in _decks_of(b):
 		b.steps.append(_step_deck_body.bind(b, bg))
+	for sb: StaticBody3D in b.out.get("site_bodies", []):
+		b.steps.append(_step_site_body.bind(b, sb))    # a site's shape was made on the worker: a step adds its body
+	if b.out.has("site_ms"):
+		(stats.get_or_add("site_ms", []) as Array).append_array(b.out["site_ms"])
 	b.steps.append(_step_show.bind(b))
 
 
@@ -878,6 +932,12 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 func _step_add_body(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
 	b.bodies.append(body)
+
+
+func _step_site_body(b: Block, body: StaticBody3D) -> void:
+	var t := Time.get_ticks_usec()
+	_step_add_body(b, body)
+	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
 func _step_deck_body(b: Block, bg: Dictionary) -> void:

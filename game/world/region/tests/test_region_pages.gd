@@ -709,6 +709,7 @@ func _pads(landscape: ValleyLandscapeBuilder) -> void:
 	# How much of the page the pads changed, and that they are level.
 	var plain := RegionDesign.new()
 	plain.setup(landscape, rg.seed_val, rg.design.plan, rg.use_native)
+	plain.site_pads = PackedFloat64Array()        # the bare ground: no seeded pads and no site's (RegionSites.plan)
 	var f0 := RegionPageField.new()
 	f0.setup_page(plain, pa, rg.seed_val, rg.use_native)
 	f0.high_priority = true

@@ -151,6 +151,8 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	if use_native and RegionPageField.kernel_ok():
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
+	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
+	RegionSites.plan(self)
 	setup_ms = Time.get_ticks_msec() - t0
 
 
