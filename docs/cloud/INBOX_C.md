@@ -54,3 +54,20 @@ on the older base too: please find the cause of both, and fix them on `claude/cl
 ## 2026-12-17 05:06 UTC, lead
 - Integration is now `187b7e51`: the perf lane is merged (barrow meshed on its worker, flora scan and craft cells on worker threads, terrain file
   changes). D: start from this head, the terrain conflicts with the spike are yours to settle. C: verify this head; skip older ones.
+
+## 2026-12-17 06:12 UTC, lead: TAKEOVER, read this first
+The first C session was stopped by a usage limit at 05:09 to 05:18 UTC. **A new C session takes over now** and owns every `claude/cloud-c-*`
+branch and STATUS_C.md. If you are the older session and wake up: push any unpushed work to `claude/cloud-c-old-<lane>`, say so in
+your final message, and stop.
+New session: the older entries here still hold. Continue each lane from its pushed branch:
+- c-region `ad0d6ad7`: plan, goldens and README are in; the core list was running. Cloud D consumes it, so finish this first.
+- c-packs `8b84181e`: full run had no new failures when it stopped (`test_combat_sys` was the known old one). c-theme `a17c267c`: data
+  tools 57/57 after merging `73719551`; its core rerun was not finished.
+- c-config `1a557390`: some later edits were lost: demote `politics.law_harshness` (the Chronicle showed no difference), keep the journey's
+  overrides in `valley_session.gd active_hamlet_biome()`, and one failing check each in `test_config_live_quests` and `_people`.
+- c-integ-fix: nothing was pushed. Diagnosis so far for P6B-08/09: the test aimed past the wolf (aim z 113, wolf at z 130), so the arrow
+  passed over it into a tree's collider. With the controller's camera given time to settle on the wolf the arrow hit and the suite
+  passed. Redo that in the test, confirming it is not hiding a real aiming fault in play.
+- c-verify: on `73719551` the core list was 107/108, failing `test_valley_matter_perf`. Is that a real slowdown or a busy box? Then verify the
+  newest integration head (`187b7e51` or later) and the items in "lead (2)" above.
+Usage limits can return: push every lane at least every 20 minutes, WIP included.
