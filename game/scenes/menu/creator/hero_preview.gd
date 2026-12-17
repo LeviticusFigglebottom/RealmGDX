@@ -12,6 +12,7 @@ const TURN_STEP := PI / 8.0
 var appearance: Dictionary = {}
 var dress := ""
 var yaw := 0.35                  # the figure's turn (radians); 0 faces the camera
+var lineup_turn := 0.0           # a lineup's common turn (PI: every figure from behind, as third person sees them)
 var framing := &"body"
 var auto_turn := false
 
@@ -241,7 +242,7 @@ func _process(dt: float) -> void:
 		if framing != &"lineup":
 			r.rotation.y = lerp_angle(r.rotation.y, yaw, clampf(dt * 12.0, 0.0, 1.0))
 		else:
-			r.rotation.y = 0.18 * (float(i) - float(_rigs.size() - 1) * 0.5) * -1.0
+			r.rotation.y = lineup_turn + 0.18 * (float(i) - float(_rigs.size() - 1) * 0.5) * -1.0
 		r.set_pose(_anims[i].evaluate(dt))
 	if _cam_t < 1.0:
 		_cam_t = minf(_cam_t + dt * 3.5, 1.0)

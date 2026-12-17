@@ -47,12 +47,13 @@ const OPTION_ART := {
 	"drive.rival": ["arid steppe", "#b0803a", "WAR", 2, false],
 	"drive.heirloom": ["river lake", "#c9a24a", "CHARTER", 2, false],
 }
-## Player words for skill ids (the summary reads as a page of a book, not a key list).
+## Player words for skill ids (the summary reads as a page of a book, not a key list); the weapon families as the
+## character screen names them, the magic skills by school as the discipline cards do.
 const SKILL_WORDS := {
-	"blade": "Blade", "short": "Short blade", "heavy": "Heavy weapons", "polearm": "Polearm", "ranged": "Archery",
-	"unarmed": "Brawling", "skill.magic.heat": "Fire magic", "skill.magic.cold": "Frost magic",
+	"blade": "Blade", "short": "Short blades", "heavy": "Heavy weapons", "polearm": "Polearm", "ranged": "Ranged",
+	"unarmed": "Unarmed", "skill.magic.heat": "Heat magic", "skill.magic.cold": "Cold magic",
 	"skill.magic.charge": "Storm magic", "skill.magic.water": "Water magic", "skill.magic.earth": "Earth magic",
-	"skill.magic.sanctity": "Holy magic", "athletics": "Athletics", "stealth": "Stealth", "speech": "Speech",
+	"skill.magic.sanctity": "Sanctity", "athletics": "Athletics", "stealth": "Stealth", "speech": "Speech",
 	"trade": "Trade", "craft": "Craft", "lore": "Lore", "riding": "Riding",
 }
 ## Player words for the weapons a discipline puts in the pack.

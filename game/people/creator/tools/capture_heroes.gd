@@ -153,9 +153,9 @@ func _run() -> void:
 		for pr: Dictionary in HeroLook.presets():
 			entries.append([pr.appearance, ["man_at_arms", "ranger", "hedge_mage", "spellblade"][entries.size() % 4]])
 		p.set_lineup(entries)
-		for r: Node3D in p._rigs:
-			r.rotation.y += float(turned[1])
+		p.lineup_turn = float(turned[1])
 		await _shot(p, "%s.png" % turned[0])
+		p.lineup_turn = 0.0
 	if _want("dresses"):
 		var entries: Array = []
 		for d: String in HeroLook.DRESSES:

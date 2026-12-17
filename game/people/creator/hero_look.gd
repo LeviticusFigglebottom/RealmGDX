@@ -404,32 +404,42 @@ static func describe(appearance: Dictionary) -> String:
 # ---------- dresses ----------
 
 ## The cloth a feminine body's kirtle is cut from, per dress (the dress's own outer cloth).
-const KIRTLE_CLOTH := {"man_at_arms": &"gear_madder", "ranger": &"gear_undyed", "hedge_mage": &"gear_undyed",
+const KIRTLE_CLOTH := {"man_at_arms": &"gear_madder", "ranger": &"gear_leather", "hedge_mage": &"gear_undyed",
 	"spellblade": &"gear_leather", "plain": &"gear_undyed"}
 
 
-## A feminine body's silhouette below the belt (round three, D13): the dress's cloth falls past the hem to the knee
-## as a kirtle split at the centre, one panel riding each thigh (so it walks with the leg and never cuts through
-## it). Each panel wraps the thigh a voxel out on every side but the slit, as wide as the torso, its last row a
-## shade darker. Seen from behind at third-person distance the figure is a skirt over boots, not hose.
+## A feminine body's silhouette below the belt (round three, D13): the dress's outer cloth runs from the belt past
+## the hem to the knee as a kirtle split at the centre, one panel riding each thigh (so it walks with the leg and
+## never cuts through it). The panels flare: as wide as the hem under it, then a voxel wider on every outer face
+## down to the knee, so the outline widens downward (an A-line), the last row a shade darker. From behind at
+## third-person distance the figure is a skirt over boots, not hose.
 static func _kirtle(g: GearLayers, dress: String) -> void:
 	var ty := g._ty
 	var grp: StringName = KIRTLE_CLOTH.get(dress, &"gear_undyed")
 	var n: int = (g.pal.groups[g._grp(grp)] as Array).size()
 	var knee := ty - 3
+	var not_skin := func(_p: Vector3i, shade: float, src: StringName) -> int:
+		return -1 if GearLayers._is_skin(src) else mini(int(round(shade * float(n - 2))), n - 1)
+	g._paint([&"hips"], grp, ty, ty + 1, 0, not_skin)          # under the belt, the same cloth as the skirt
 	g._paint(GearLayers.UPPER_LEGS, grp, knee, ty - 1, 0, func(p: Vector3i, shade: float, _src: StringName) -> int:
 		return mini(int(round(shade * float(n - 2))) + (1 if p.y == knee else 0), n - 1))
-	for side: Array in [[1, 5, 1, &"upper_leg_r"], [7, 11, 11, &"upper_leg_l"]]:
+	for side: Array in [[0, 5, &"upper_leg_r"], [7, 12, &"upper_leg_l"]]:
 		var x0: int = side[0]
 		var x1: int = side[1]
-		var xo: int = side[2]
-		var bone: StringName = side[3]
+		var bone: StringName = side[2]
+		var right := x0 == 0
 		for y in range(ty - 1, knee - 1, -1):
-			for z in range(0, 7):
+			var flare := 1 if y == ty - 1 else 2           # how far out from the thigh this row reaches (front, back)
+			var z0 := 1 - flare
+			var z1 := 5 + flare
+			var xo := (2 - flare) if right else (10 + flare)  # the outer side: under the hem's edge, then past it
+			for z in range(z0, z1 + 1):
 				for x in range(x0, x1 + 1):
-					if x == xo and (z == 0 or z == 6):
+					if (right and x < xo) or (not right and x > xo):
+						continue
+					if x == xo and (z == z0 or z == z1):
 						continue                      # rounded outer corners
-					var lvl := 0 if z == 6 else (2 if z == 0 or x == xo else 1)
+					var lvl := 0 if z >= 6 else (2 if z <= 0 or x == xo else 1)
 					if y == knee:
 						lvl += 1
 					g._add(x, y, z, grp, mini(lvl, n - 1), bone, y == ty - 1)
