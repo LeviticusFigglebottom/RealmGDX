@@ -19,6 +19,10 @@ extends Node
 ## Per player slot; no singletons; no RNG.
 
 const NODE_NAME := "FlagonDoor"
+const HungLanternT := preload("res://rendering/hung_lantern.gd")
+## The lamp over the door: this far out from the door's plane and above its sill (m).
+const LAMP_OUT_M := 1.7
+const LAMP_UP_M := 4.3
 const INTERIOR_ID := "sunken_flagon"
 ## `session_config["arrive_at"]` for a valley entered back through the Flagon's door.
 const ARRIVE_FLAGON := "flagon_door"
@@ -44,6 +48,7 @@ var last_arrival: Dictionary = {}
 var last_purse_return: Dictionary = {}
 var _entry_cache: Dictionary = {}
 var _entering := false
+var _lamp: HungLanternT = null
 
 
 ## The door node under `valley` (a LivingValley), created on first use.
@@ -270,11 +275,30 @@ func apply_purse_return(cfg: Dictionary) -> Dictionary:
 
 func after_world_ready() -> Dictionary:
 	ValleyOpening.of(host).apply_all()
+	_hang_lamp()
 	var cfg: Dictionary = host.get("session_config") as Dictionary if host.get("session_config") is Dictionary else {}
 	apply_purse_return(cfg)
 	if String(cfg.get("arrive_at", "")) != ARRIVE_FLAGON:
 		return {}
 	return arrive_from_interior(int(cfg.get("interior_minute", -1)), int(cfg.get("interior_elapsed_min", 0)))
+
+
+## prod-first-look: the Flagon's lamp, on an iron bracket over the door and high enough to be seen across the market's
+## awnings: the light a traveller on the lane walks toward at dusk.
+func _hang_lamp() -> void:
+	var e := entry()
+	if e.is_empty() or (_lamp != null and is_instance_valid(_lamp)):
+		return
+	var od: Vector3 = e["out_dir"]
+	_lamp = HungLanternT.new()
+	_lamp.hang(self, "FlagonLamp", (e["door"] as Vector3) + od * LAMP_OUT_M + Vector3.UP * LAMP_UP_M, Basis(Vector3.UP, atan2(od.x, od.z)),
+		{"scale": 2.6, "kind": LightPool.Kind.FIRE, "energy": 1.5, "reach": 70.0, "bracket": LAMP_OUT_M, "seen": 160.0})
+
+
+func _process(_dt: float) -> void:
+	var rig: Variant = host.get("atmosphere_rig") if _lamp != null and host != null else null
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		_lamp.burn((rig as AtmosphereRig).get_hour())
 
 
 ## The valley as the player walks out: the Chronicle as it was left (the snapshot), then moved on by the minutes

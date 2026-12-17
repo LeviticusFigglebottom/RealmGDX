@@ -595,6 +595,7 @@ func _ready() -> void:
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	ValleyArrival.of(self).after_world_ready()  # prod-first-look: a new journey's first frame
 	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
@@ -1633,7 +1634,7 @@ func _is_any_modal_open() -> bool:
 	var e_open := is_road_encounter_open()
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or e_open or w_open or o_open
+	return p_open or h_open or s_open or e_open or w_open or o_open or ValleyOrientation.is_asking(self)
 
 
 func sync_modal_input_state(recapture_mouse := true) -> void:
@@ -1652,22 +1653,23 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		or hud_orchestrator.is_interaction_card_open()
 	)
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
-	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open
+	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
+	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
 	if hud != null:
-		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open)
+		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
-			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open or encounter_open or wild_open)
+			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open or encounter_open or wild_open or choice_open)
 		if hud_orchestrator.notice_toast_bar != null:
 			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
 		if hud_orchestrator.screens_host != null:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
 				and (not hud_orchestrator.is_dev_console_open())
-				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open)
+				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open)
 			)
 
 	if caption_strip != null:
@@ -1696,6 +1698,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
 		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
 		mo.set_reason(&"dialogue", self, talk_open)
+		mo.set_reason(&"road_choice", self, choice_open)
 
 
 func _close_activity_station_if_open() -> void:

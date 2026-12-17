@@ -22,6 +22,7 @@ signal combat_refused(slot: int, op: StringName)
 const NODE_NAME := "ValleyMounts"
 const STABLE_ANCHOR := "belorgard_stable"
 const S := 1.0 / 16.0
+const HungLanternT := preload("res://rendering/hung_lantern.gd")
 const TICK_S := 0.2
 const STABLE_REACH_M := 2.8
 const STABLE_NEAR_M := 30.0
@@ -64,6 +65,7 @@ var _exec_cb: Dictionary = {}        # actor instance id -> the bound executed h
 var stable_body: StaticBody3D = null
 var dust_node: HoofDust = null
 var master_path: Array[Vector3] = [] # the waypoints (world, on the ground) Maud is walking now
+var _lantern: HungLanternT = null    # prod-first-look: the light on the stable's bracket
 var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
 var _master_goal := ""
 var _last_surface := -1
@@ -76,6 +78,8 @@ var _last_surface := -1
 const STABLE_SOLID_LO := 3
 const STABLE_SOLID_HI := 30
 const STABLE_SOLID_COL := 6
+## The lantern hangs under the end of the iron bracket on the middle post (stable voxels; tools/ai_props/aip_mounts.py).
+const LANTERN_AT := Vector3(1.0, 22.0, 3.5)
 ## Where she stands at the trough (stable frame, voxels): at the west end of the yard, by the trough's end.
 const TROUGH_AT := Vector3(-27.0, 0.0, 9.5)
 ## Where she stands bedding down Bramble's stall (stable frame, voxels): beside the horse, between her and the
@@ -166,6 +170,7 @@ func _clear() -> void:
 	bodies.clear()
 	stable.clear()
 	_stable_node = null
+	_lantern = null
 	stable_body = null
 	dust_node = null
 	master_path.clear()
@@ -223,6 +228,7 @@ func _place_stable() -> void:
 			_stable_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_stable_node.transform = xf
 			add_child(_stable_node)
+		_hang_lantern(xf)
 
 
 ## A point of the stable's frame (voxels) in the world, on the ground there.
@@ -1166,7 +1172,20 @@ func _physics_process(dt: float) -> void:
 		_sync_prompt()
 
 
+## prod-first-look: the lantern on the stable's bracket (rendering/hung_lantern.gd), lit with the village's windows.
+func _hang_lantern(xf: Transform3D) -> void:
+	_lantern = HungLanternT.new()
+	_lantern.hang(self, "StableLantern", xf * (LANTERN_AT * S), xf.basis, {"energy": 1.9})
+
+
+func _burn_lantern() -> void:
+	var rig: Variant = host.get(&"atmosphere_rig") if _lantern != null and is_instance_valid(_lantern) and host != null else null
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		_lantern.burn((rig as AtmosphereRig).get_hour())
+
+
 func _process(dt: float) -> void:
+	_burn_lantern()
 	_drive_camera(_slot(), dt)
 
 
