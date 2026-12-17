@@ -58,6 +58,6 @@ func _run() -> void:
 	var anyr := SettlementPlanner.start_record(d, "any")
 	_ok(SettlementPlanner.start_record(d, "").is_empty() and SettlementPlanner.start_record(d, "hub").is_empty() and String(first.get("id", "")) == String(rec["id"]) and not anyr.is_empty() and String(anyr["id"]) == String(SettlementPlanner.start_record(d, "any")["id"]), "start.place: default and hub stay at Belorgard, %s starts there, any picks %s (repeatably)" % [rec["hamlet_id"], anyr.get("hamlet_id", "?")])
 	var arr: Vector2 = rec["arrival"]
-	_ok(arr.distance_to(rec["pos"]) > float(rec["radius"]) and arr.distance_to(rec["pos"]) < float(rec["radius"]) + 12.0, "the start is on the road just outside the settlement, %.0f m from its centre (radius %.0f m)" % [arr.distance_to(rec["pos"]), float(rec["radius"])])
+	_ok(arr.distance_to(rec["pos"]) < float(rec["radius"]) and arr.distance_to(rec["pos"]) > float(rec["radius"]) * 0.55, "the start is on the road just inside the settlement's edge, %.0f m from its centre (radius %.0f m)" % [arr.distance_to(rec["pos"]), float(rec["radius"])])
 	print("SETTLEMENT PLACES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

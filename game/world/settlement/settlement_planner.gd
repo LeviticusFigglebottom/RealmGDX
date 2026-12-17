@@ -132,8 +132,9 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
 			continue
 		var d: Dictionary = st
+		var fr: Variant = d.get("founding_reason", "")
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
-			"founding_reason": String(d.get("founding_reason", ""))}
+			"founding_reason": String(fr) if (fr is String or fr is StringName) else ""}
 		if chronicle.has_method(&"get_site_descriptor"):
 			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
 			if sd is Dictionary and (sd as Dictionary).has("culture"):
@@ -927,10 +928,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
-	# Where a traveller arrives: on the first real road just outside the settlement, looking in (first impression).
+	# Where a traveller arrives: on the first real road just inside the settlement's edge, looking in (first impression).
+	# Inside, so the hamlet the traveller is at (ValleyWorld.hamlet_containing: the plan pad) is this one on arrival.
 	# The plan's own road is walked out from the hamlet's node to the first point past the edge (a street inside may
 	# stop short of it); without one, the first real street, else due east.
-	var arr_m := float(hm["radius_m"]) + 6.0
+	var arr_m := maxf(float(hm["radius_m"]) - 8.0, float(hm["radius_m"]) * 0.6)
 	var arr := c + Vector2(arr_m, 0.0)
 	var arr_found := false
 	for rd: Dictionary in design.plan.get("roads", []):
