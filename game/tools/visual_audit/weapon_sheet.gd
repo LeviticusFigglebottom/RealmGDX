@@ -13,6 +13,7 @@ const FP_CELL := Vector2i(480, 270)      # his own eyes: the whole 16:9 view
 const COLS: Array[String] = ["idle", "guard", "wind", "contact", "follow"]
 
 var _out := "user://weapon_sheets"
+var _cols := COLS                  # strip=1: ten moments in a row through the blow itself, to see what passes through what
 var _only: PackedStringArray = []
 var _kit := "soldier"
 var _dir := &"right"
@@ -32,6 +33,8 @@ func _initialize() -> void:
 			_dir = StringName(a.substr(4))
 		elif a.begins_with("tier="):
 			_tier = a.substr(5)
+		elif a == "strip=1":
+			_cols = ["wind", "s", "s", "s", "s", "s", "s", "s", "s", "s"]
 		elif a == "heavy=1":
 			_heavy = true
 	_run.call_deferred()
@@ -89,6 +92,8 @@ func _run() -> void:
 	var desc := GearLayers.hero_desc(StringName(_kit))
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, RigBake.material(), null, desc)
 	actor.standalone = false
+	for i in 150:                   # the sculpted body is built in the background: the coarse one stands in until then
+		await process_frame
 	var entries: Array = []
 	for arch: String in WeaponKit.list_archetypes():
 		entries.append([arch, ""])
@@ -127,12 +132,12 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.set_weapon(vitem, vitem.get_meta(&"family", &"blade"))
 	vm.set_shield(WeaponKit.make_shield(shield, _tier) if shield != "" else null)
 	vm.attach_to_camera(cam, true)
-	var sheet := Image.create(CELL.x * COLS.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
+	var sheet := Image.create(CELL.x * _cols.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
 	var live := 0                   # ticks into the live frames at which the cut meets its mark
-	for c in COLS.size():
+	for c in _cols.size():
 		var draw := 0.0
-		match COLS[c]:
+		match _cols[c]:
 			"idle":
 				_tick(actor, vm, 90, item, vitem, 0.0)
 			"guard":
@@ -156,6 +161,11 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 						if actor.fsm.state != ActionFSM.State.WINDUP or actor.fsm.clip_t >= w - DT * 1.5:
 							break
 						_tick(actor, vm, 1, item, vitem, 0.0)
+			"s":
+				for i in 200:
+					_tick(actor, vm, 1, item, vitem, 0.0)
+					if actor.fsm.state != ActionFSM.State.WINDUP:
+						break
 			"contact":
 				if bow:
 					_tick(actor, vm, 60, item, vitem, 1.0)
