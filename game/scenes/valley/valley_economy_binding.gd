@@ -729,14 +729,15 @@ func capture_shared() -> Dictionary:
 	return out
 
 
-## b1 safety: a record made in the barrow knows its place there (schema 1 records are migrated to it), but a load has
-## always woken the player at the hamlet and the barrow's saved faction state is restored untouched by him. True puts
-## him back at the saved place inside instead (proved by test_region_safety R4/O4); a design call, off until made.
-static var restore_into_dungeon := false
+## b1 safety: a record made in the barrow (schema 1 records are migrated to the same place) wakes the player at the
+## saved place inside it. The barrow's faction is restored byte-exact (DungeonBarrowSave) and stays so until it first
+## steps (its AI runs at 10 Hz): only then does it sense a player standing in its halls, as the running game would.
+## False is the old behaviour (wake at the hamlet), kept for tools and tests (test_region_safety R4/O4).
+static var restore_into_dungeon := true
 
 
-## Puts back what the last load restored: roadside state, loadout, then the player's place (only on the surface
-## of the hamlet the save was made in; otherwise the player keeps the arrival spawn).
+## Puts back what the last load restored: roadside state, loadout, then the player's place (ValleyWorld.restore_place:
+## the barrow, the hamlet's surface, or the country; where the record does not fit, the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
 	var res := {"shared": false, "loadout": false, "position": false}
 	if session == null or session.player_save == null:
@@ -776,7 +777,7 @@ func apply_restored() -> Dictionary:
 		"pos": ValleyEconomySave.player_pos(d), "in_dungeon": false, "why": ""}
 	if bool(place["ok"]) and bool(place["in_dungeon"]) and not restore_into_dungeon:
 		place["ok"] = false
-		place["why"] = "it was made in the barrow: the player wakes at the hamlet, as he always has"
+		place["why"] = "it was made in the barrow and restore_into_dungeon is off: the player wakes at the hamlet"
 	if bool(place["ok"]) and bool(place["in_dungeon"]) != bool(host.get("_in_dungeon")):
 		if host.has_method(&"action_toggle_dungeon"):
 			host.call(&"action_toggle_dungeon", true)

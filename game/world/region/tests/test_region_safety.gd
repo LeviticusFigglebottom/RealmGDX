@@ -7,7 +7,7 @@ extends SceneTree
 ##       `in_dungeon`; the player record's migration.
 ##   R   the whole Living Valley with the region on: a save made out in the country loads there, held until live;
 ##       a roster hamlet is a place exactly when the plan has its settlement, and travel to one does not rebuild the world; a schema 1 record made in the barrow (x = 1400)
-##       is read as the same place in the barrow (and loads there when ValleyEconomyBinding.restore_into_dungeon is set).
+##       is read as the same place in the barrow and loads there (ValleyEconomyBinding.restore_into_dungeon, on).
 ##       R5: the hamlet the player is at (active settlement, his slot's place, prices) follows where he stands.
 ##   O   the whole Living Valley with the region off: teleport, the barrow's door and a load behave as they did, and
 ##       the hamlet does not follow the position.
@@ -533,18 +533,18 @@ func _valley_gates(region_on: bool) -> void:
 	lv.session.player_save.begin_staged_load()
 	var fr0: Dictionary = lv.session.player_save.from_dict(slot, JSON.parse_string(JSON.stringify(v1)))
 	var stage: Dictionary = (lv.session.player_save.restored_slots.get(slot, {}) as Dictionary).duplicate(true)
+	ValleyEconomyBinding.restore_into_dungeon = false              # the old behaviour, still there for tools
 	var ap0 := ValleyEconomyBinding.of(lv).apply_restored()
+	ValleyEconomyBinding.restore_into_dungeon = true
 	_ok(bool(fr0["ok"]) and (ValleyEconomySave.player_pos(stage) - ValleyWorld.DUNGEON_WORLD_OFFSET).distance_to(local) < 0.003 and bool(vw.restore_place(stage, lv._hamlet_idx)["in_dungeon"])
 			and not bool(ap0["position"]) and not lv._in_dungeon and lv.player_actor.global_position.distance_to(out_p) < 0.5,
-		"%s4 a schema 1 record made in the barrow is read as the same dungeon-local place; the load leaves the player at the hamlet, as it always has" % g)
-	ValleyEconomyBinding.restore_into_dungeon = true
+		"%s4 a schema 1 record made in the barrow is read as the same dungeon-local place; with restore_into_dungeon off the load leaves the player at the hamlet" % g)
 	lv.session.player_save.begin_staged_load()
 	var fr: Dictionary = lv.session.player_save.from_dict(slot, JSON.parse_string(JSON.stringify(v1)))
-	var ap := ValleyEconomyBinding.of(lv).apply_restored()
-	ValleyEconomyBinding.restore_into_dungeon = false
+	var ap := ValleyEconomyBinding.of(lv).apply_restored()           # the default now: he wakes inside
 	var got := lv.player_actor.global_position
 	_ok(bool(fr["ok"]) and bool(ap["position"]) and lv._in_dungeon and (got - ValleyWorld.DUNGEON_WORLD_OFFSET).distance_to(local) < 0.003,
-		"%s4 with restore_into_dungeon the same record sets him down at that place in the barrow (%.4f m off)" % [g, (got - ValleyWorld.DUNGEON_WORLD_OFFSET).distance_to(local)])
+		"%s4 by default (restore_into_dungeon) the same record sets him down at that place in the barrow (%.4f m off)" % [g, (got - ValleyWorld.DUNGEON_WORLD_OFFSET).distance_to(local)])
 	await _frames(60)
 	_ok(ValleyWorld.in_dungeon(lv.player_actor.global_position) and lv.player_actor.global_position.distance_to(got) < 0.5 and lv.player_actor.is_on_floor(), "%s4 and the player stands there" % g)
 	lv.action_toggle_dungeon()
