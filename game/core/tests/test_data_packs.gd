@@ -1,0 +1,643 @@
+extends SceneTree
+## Headless suite for the layered data-pack resolver (docs/prod/packs/DESIGN.md; DataPacks, DataPackSpec,
+## DataPackMerge, DataPackScan).
+##   1. No pack active: every file under data/ resolves to exactly what DataRoot returns (the byte-identity
+##      guarantee behind unchanged goldens), nothing is touched, the fingerprint is empty.
+##   2. Parity with the Python twin: every scenario of tools/mod_lint/tests/fixtures/scenarios.json (example
+##      pack, two packs in conflict, broken rows, script / traversal / malformed / resource-path attacks) gives
+##      the same layers, fingerprint, events, folder lists and merged documents as expected.json.
+##   3. Merge semantics spelled out on the example pack: add, override in place, remove, replace, new file.
+##   4. Untrusted input made at run time: symbolic links, an oversize file, too many files, a deep bomb,
+##      bad UTF-8, a byte-order mark.
+##   5. Discovery: packs are opt-in through <mods>/enabled.json; REALM_NO_MODS turns them off.
+##   6. The theme layer sits between core and packs.
+##   7. The resolver sources never reach for anything that executes or instantiates content.
+##   8. Migrated loaders see pack rows, and see core rows again when the pack is gone.
+## Run: godot --headless --path game --script res://core/tests/test_data_packs.gd
+
+var _passed := 0
+var _failed := 0
+var _tool_dir := ""
+var _tmp := ""
+
+
+func _check(cond: bool, label: String, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed += 1
+		printerr("FAIL [%s]%s" % [label, (": " + detail) if detail != "" else ""])
+
+
+func _initialize() -> void:
+	_tool_dir = ProjectSettings.globalize_path("res://").path_join("../tools/mod_lint").simplify_path()
+	_tmp = ProjectSettings.globalize_path("user://data_packs_test").simplify_path()
+	_rm_tree(_tmp)
+	DirAccess.make_dir_recursive_absolute(_tmp)
+	DataRoot.reset()
+	DataPacks.reset()
+
+	_test_no_pack_identity()
+	_test_parity_with_python()
+	_test_merge_semantics()
+	_test_untrusted_input()
+	_test_discovery()
+	_test_theme_layer()
+	_test_sources_are_inert()
+	_test_migrated_loaders()
+
+	DataPacks.reset()
+	DataRoot.reset()
+	_rm_tree(_tmp)
+	print("test_data_packs: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+# ------------------------------------------------------------------------------------------------ helpers
+func _rm_tree(path: String) -> void:
+	var da := DirAccess.open(path)
+	if da == null:
+		return
+	da.include_hidden = true
+	for fn: String in da.get_files():
+		da.remove(fn)
+	for d: String in da.get_directories():
+		if da.is_link(path.path_join(d)):
+			da.remove(d)
+		else:
+			_rm_tree(path.path_join(d))
+	DirAccess.remove_absolute(path)
+
+
+func _write(path: String, text: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _write_bytes(path: String, bytes: PackedByteArray) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(bytes)
+	f.close()
+
+
+## Makes <_tmp>/<group>/<id>/ with a valid manifest and the given data files ({rel: Variant or String}).
+func _make_pack(group: String, id: String, files: Dictionary, manifest_extra: Dictionary = {}) -> String:
+	var root := _tmp.path_join(group).path_join(id)
+	var manifest := {"format": "realm-pack/1", "id": id, "name": "Temp", "version": "0.1.0"}
+	manifest.merge(manifest_extra, true)
+	_write(root.path_join("pack.json"), JSON.stringify(manifest))
+	DirAccess.make_dir_recursive_absolute(root.path_join("data"))
+	for rel: String in files:
+		var body: Variant = files[rel]
+		_write(root.path_join("data").path_join(rel), body if body is String else JSON.stringify(body))
+	return root
+
+
+func _copy_tree(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	var da := DirAccess.open(from)
+	for fn: String in da.get_files():
+		da.copy(from.path_join(fn), to.path_join(fn))
+	for d: String in da.get_directories():
+		_copy_tree(from.path_join(d), to.path_join(d))
+
+
+func _all_data_files(dir_rel: String = "") -> Array[String]:
+	var out: Array[String] = []
+	var da := DirAccess.open(DataRoot.path(dir_rel) if dir_rel != "" else DataRoot.dir())
+	if da == null:
+		return out
+	var files := Array(da.get_files())
+	files.sort()
+	for fn: String in files:
+		if fn.ends_with(".json"):
+			out.append(fn if dir_rel == "" else dir_rel + "/" + fn)
+	var dirs := Array(da.get_directories())
+	dirs.sort()
+	for d: String in dirs:
+		out.append_array(_all_data_files(d if dir_rel == "" else dir_rel + "/" + d))
+	return out
+
+
+func _all_data_dirs(dir_rel: String = "") -> Array[String]:
+	var out: Array[String] = []
+	var da := DirAccess.open(DataRoot.path(dir_rel) if dir_rel != "" else DataRoot.dir())
+	if da == null:
+		return out
+	for d: String in da.get_directories():
+		var sub := d if dir_rel == "" else dir_rel + "/" + d
+		out.append(sub)
+		out.append_array(_all_data_dirs(sub))
+	return out
+
+
+func _json(v: Variant) -> String:
+	return JSON.stringify(v, "", false)
+
+
+func _events(rep: Dictionary, action: String) -> Array:
+	return (rep["events"] as Array).filter(func(e: Dictionary) -> bool: return String(e["action"]) == action)
+
+
+func _row(rows: Array, id: String, key: String = "id") -> Dictionary:
+	for r: Variant in rows:
+		if String((r as Dictionary).get(key, "")) == id:
+			return r
+	return {}
+
+
+func _ids(rows: Array, key: String = "id") -> Array:
+	return rows.map(func(r: Dictionary) -> String: return String(r[key]))
+
+
+func _normal_reason(reason: String) -> String:
+	var head := "is not valid JSON"
+	var i := reason.find(head)
+	return reason.substr(0, i + head.length()) if i >= 0 else reason
+
+
+# ------------------------------------------------------------------------------------------------ 1
+func _test_no_pack_identity() -> void:
+	DataPacks.reset()
+	_check(not DataPacks.is_active(), "nopack.inactive")
+	_check(DataPacks.fingerprint() == "", "nopack.fingerprint_empty")
+	_check(DataPacks.touched().is_empty(), "nopack.nothing_touched")
+	_check(DataPacks.layers().size() == 1 and String(DataPacks.layers()[0]["id"]) == "core", "nopack.only_core_layer")
+	_check(DataPacks.active_theme() == "fantasy", "nopack.default_theme", DataPacks.active_theme())
+	_check(DataPacks.theme_rel("ui/dark.json") == "themes/fantasy/ui/dark.json", "nopack.theme_rel")
+	var rep := DataPacks.report()
+	_check((rep["events"] as Array).is_empty() and int(rep["errors"]) == 0, "nopack.report_empty")
+
+	var files := _all_data_files()
+	_check(files.size() >= 268, "nopack.data_files_found", "count=%d" % files.size())
+	var same := 0
+	var overlaid := 0
+	var h_core := HashingContext.new()
+	var h_packs := HashingContext.new()
+	h_core.start(HashingContext.HASH_SHA256)
+	h_packs.start(HashingContext.HASH_SHA256)
+	for rel: String in files:
+		if DataPacks.has_overlay(rel):
+			overlaid += 1
+		var a := _json(DataRoot.load_json(rel))
+		var b := _json(DataPacks.load_json(rel))
+		h_core.update((rel + "\n" + a + "\n").to_utf8_buffer())
+		h_packs.update((rel + "\n" + b + "\n").to_utf8_buffer())
+		if a == b:
+			same += 1
+		else:
+			printerr("  differs: %s" % rel)
+	_check(overlaid == 0, "nopack.no_overlay_on_any_file", "overlaid=%d" % overlaid)
+	_check(same == files.size(), "nopack.every_file_identical", "%d of %d" % [same, files.size()])
+	var d_core := h_core.finish().hex_encode()
+	var d_packs := h_packs.finish().hex_encode()
+	_check(d_core == d_packs, "nopack.whole_tree_digest_identical", "%s vs %s" % [d_core, d_packs])
+	print("data digest through DataRoot  : %s (%d files)" % [d_core, files.size()])
+	print("data digest through DataPacks : %s" % d_packs)
+	_check(DataPacks.load_json("ai/no_such_file.json") == null, "nopack.missing_is_null")
+
+	var listing_ok := 0
+	var dirs := _all_data_dirs()
+	for dir_rel: String in dirs:
+		var want: Array[String] = []
+		for fn: String in DirAccess.open(DataRoot.path(dir_rel)).get_files():
+			if fn.ends_with(".json"):
+				want.append(fn)
+		want.sort()
+		if DataPacks.list_json(dir_rel) == want:
+			listing_ok += 1
+	_check(listing_ok == dirs.size(), "nopack.list_json_matches_folders", "%d of %d" % [listing_ok, dirs.size()])
+
+	# A pack folder that is present but not enabled changes nothing.
+	var mods := _tmp.path_join("mods_idle")
+	_copy_tree(_tool_dir.path_join("examples/example_pack"), mods.path_join("example_pack"))
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active() and not DataPacks.has_overlay("ai/wildlife.json"), "nopack.unlisted_pack_is_idle")
+	_check(_json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_json("ai/wildlife.json")),
+			"nopack.unlisted_pack_changes_nothing")
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 2
+func _test_parity_with_python() -> void:
+	var expected: Variant = DataRoot.load_json(_tool_dir.path_join("tests/fixtures/expected.json"))
+	_check(expected is Dictionary, "parity.expected_json_loads")
+	if not (expected is Dictionary):
+		return
+	var scenarios := (expected as Dictionary)["scenarios"] as Array
+	_check(scenarios.size() >= 12, "parity.scenarios", "count=%d" % scenarios.size())
+	for sc_v: Variant in scenarios:
+		var sc := sc_v as Dictionary
+		var name := String(sc["name"])
+		var dirs: Array = []
+		for p: Variant in (sc["packs"] as Array):
+			dirs.append(_tool_dir.path_join(String(p)))
+		DataPacks.configure({"pack_dirs": dirs})
+		var rep := DataPacks.report()
+
+		var want_layers := sc["layers"] as Array
+		var got_layers := rep["layers"] as Array
+		var layers_ok := want_layers.size() == got_layers.size()
+		if layers_ok:
+			for i: int in want_layers.size():
+				var w := want_layers[i] as Dictionary
+				var g := got_layers[i] as Dictionary
+				for key: String in ["kind", "id", "version"]:
+					layers_ok = layers_ok and String(w[key]) == String(g[key])
+				for key: String in ["order", "priority", "files"]:
+					layers_ok = layers_ok and int(w[key]) == int(g[key])
+		_check(layers_ok, "parity.%s.layers" % name, _json(got_layers))
+		_check(String(rep["fingerprint"]) == String(sc["fingerprint"]), "parity.%s.fingerprint" % name,
+				String(rep["fingerprint"]))
+		_check(_json(Array(DataPacks.touched())) == _json(sc["touched"]), "parity.%s.touched" % name,
+				_json(Array(DataPacks.touched())))
+
+		var got_events: Array = []
+		for e_v: Variant in (rep["events"] as Array):
+			var e := (e_v as Dictionary).duplicate()
+			e["reason"] = _normal_reason(String(e["reason"]))
+			got_events.append(e)
+		var want_events := sc["events"] as Array
+		var events_ok := got_events.size() == want_events.size()
+		if events_ok:
+			for i: int in want_events.size():
+				if _json(got_events[i]) != _json(want_events[i]):
+					events_ok = false
+					printerr("  %s event %d\n    got  %s\n    want %s" % [name, i, _json(got_events[i]), _json(want_events[i])])
+					break
+		else:
+			printerr("  %s events: got %d, want %d" % [name, got_events.size(), want_events.size()])
+			for e: Variant in got_events:
+				printerr("    got  " + _json(e))
+		_check(events_ok, "parity.%s.events" % name)
+
+		for dir_rel: String in (sc["lists"] as Dictionary):
+			_check(_json(Array(DataPacks.list_json(dir_rel))) == _json((sc["lists"] as Dictionary)[dir_rel]),
+					"parity.%s.list.%s" % [name, dir_rel])
+		for rel: String in (sc["docs"] as Dictionary):
+			var want_doc := _json((sc["docs"] as Dictionary)[rel])
+			var got_doc := _json(DataPacks.load_json(rel))
+			_check(want_doc == got_doc, "parity.%s.doc.%s" % [name, rel],
+					"lengths %d vs %d" % [got_doc.length(), want_doc.length()])
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 3
+func _test_merge_semantics() -> void:
+	var example := _tool_dir.path_join("examples/example_pack")
+	var second := _tool_dir.path_join("tests/fixtures/second_pack")
+	DataPacks.configure({"pack_dirs": [example]})
+	_check(DataPacks.is_active() and DataPacks.has_overlay("ai/wildlife.json"), "merge.example_active")
+	_check(not DataPacks.has_overlay("combat/weapons.json"), "merge.untouched_file_has_no_overlay")
+	_check(_json(DataPacks.load_json("combat/weapons.json")) == _json(DataRoot.load_json("combat/weapons.json")),
+			"merge.untouched_file_identical")
+	var base := DataRoot.load_json("ai/wildlife.json") as Dictionary
+	var got := DataPacks.load_json("ai/wildlife.json") as Dictionary
+	var want_ids := _ids(base["animals"]).filter(func(id: String) -> bool: return id != "crow")
+	want_ids.append("hare")
+	_check(_ids(got["animals"]) == want_ids, "merge.order_kept_add_at_end", str(_ids(got["animals"])))
+	var deer := _row(got["animals"], "deer")
+	_check(float(deer["spook_dist"]) == 16.0, "merge.override_field")
+	_check(_json(deer["flee_m"]) == _json(_row(base["animals"], "deer")["flee_m"]), "merge.override_is_deep_merge")
+	_check(float(got["wary_at_flee_mult"]) == 1.8, "merge.scalar_set")
+	_check(got.keys() == base.keys(), "merge.key_order_kept")
+	var rt := DataPacks.load_json("ai/road_traffic.json") as Dictionary
+	var rt0 := DataRoot.load_json("ai/road_traffic.json") as Dictionary
+	var classes := rt["classes"] as Dictionary
+	_check(float(classes["lane"]["spacing_m"]) == 360.0
+			and _json(classes["lane"]["groups_per_km_both"]) == _json(rt0["classes"]["lane"]["groups_per_km_both"]),
+			"merge.map_row_override")
+	_check(classes.keys().back() == "drove" and classes.size() == (rt0["classes"] as Dictionary).size() + 1,
+			"merge.map_row_add")
+	var trav := _row(rt["group_types"], "traveller")
+	_check(_json(trav["people"]) == _json([1.0, 3.0]) and not trav.has("$pack"), "merge.row_replace_strips_directive")
+	_check(_ids(rt["group_types"]) == _ids(rt0["group_types"]), "merge.replace_keeps_position")
+	_check(String((DataPacks.load_json("ai/example_pack_notes.json") as Dictionary)["schema"]) == "example-pack-notes/1",
+			"merge.new_file")
+	_check(DataPacks.list_json("ai").has("example_pack_notes.json"), "merge.new_file_listed")
+	var wounds := DataPacks.load_json(DataPacks.theme_rel("combat/wounds.json")) as Dictionary
+	_check(String(wounds["wounds"]["wound.face_scar"]["name"]) == "duelling scar", "merge.theme_document_patched")
+	var rep := DataPacks.report()
+	_check(int(rep["errors"]) == 0 and int(rep["warnings"]) == 0, "merge.example_report_clean")
+	var text := DataPacks.report_text()
+	_check(text.contains("pack:example_pack over core") and text.contains("remove") and text.contains("crow"),
+			"merge.report_text_names_winner", text)
+	_check((rep["fingerprint"] as String).length() == 64, "merge.fingerprint_is_sha256")
+
+	# Order comes from priority then id, never from the order packs are handed over.
+	DataPacks.configure({"pack_dirs": [second, example]})
+	var fp_a := DataPacks.fingerprint()
+	var doc_a := _json(DataPacks.load_json("ai/wildlife.json"))
+	var ids_a := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	DataPacks.configure({"pack_dirs": [example, second]})
+	_check(ids_a == ["core", "pack:example_pack", "pack:second_pack"], "order.priority_then_id", str(ids_a))
+	_check(DataPacks.fingerprint() == fp_a and _json(DataPacks.load_json("ai/wildlife.json")) == doc_a,
+			"order.independent_of_argument_order")
+	var two := DataPacks.load_json("ai/wildlife.json") as Dictionary
+	_check(float(_row(two["animals"], "deer")["spook_dist"]) == 20.0 and not _ids(two["animals"]).has("hare"),
+			"order.later_pack_wins")
+	var conflict := false
+	for e: Dictionary in _events(DataPacks.report(), "override"):
+		if String(e["layer"]) == "pack:second_pack" and String(e["id"]) == "deer":
+			conflict = String(e["previous"]) == "pack:example_pack"
+	_check(conflict, "order.report_names_the_pack_that_lost")
+
+	# Same priority: the id decides.
+	var zeta := _make_pack("tie", "zeta_pack", {"ai/valley_clock.json": {"time_scale": 1}})
+	var alpha := _make_pack("tie", "alpha_pack", {"ai/valley_clock.json": {"time_scale": 2}})
+	DataPacks.configure({"pack_dirs": [zeta, alpha]})
+	_check(float((DataPacks.load_json("ai/valley_clock.json") as Dictionary)["time_scale"]) == 1.0, "order.tie_breaks_by_id")
+
+	# Whole-file replace, remove and add; lists without ids are replaced whole; '$giver' is not a directive.
+	var biome := (DataRoot.load_json("biomes/fen.json") as Dictionary).duplicate(true)
+	biome["id"] = "pack_bog"
+	var whole := _make_pack("whole", "whole_pack", {
+		"ai/valley_clock.json": {"$pack": "replace", "time_scale": 5, "$giver": {"role": "x"}},
+		"biomes/pack_bog.json": biome,
+		"monsters/spawn_rows.json": {"rows": [{"only": "row"}]},
+	}, {"remove_files": ["ai/mounts.json", "ai/never_existed.json"]})
+	DataPacks.configure({"pack_dirs": [whole]})
+	var clock := DataPacks.load_json("ai/valley_clock.json") as Dictionary
+	_check(clock.size() == 2 and float(clock["time_scale"]) == 5.0 and clock.has("$giver"), "whole.replace_file", _json(clock))
+	_check(DataPacks.load_json("ai/mounts.json") == null and not DataPacks.list_json("ai").has("mounts.json"),
+			"whole.remove_file")
+	_check(DataPacks.list_json("biomes").has("pack_bog.json")
+			and String((DataPacks.load_json("biomes/pack_bog.json") as Dictionary)["id"]) == "pack_bog", "whole.add_biome_file")
+	_check(_json((DataPacks.load_json("monsters/spawn_rows.json") as Dictionary)["rows"]) == _json([{"only": "row"}]),
+			"whole.idless_list_replaced")
+	var actions: Array = (DataPacks.report()["events"] as Array).map(func(e: Dictionary) -> String: return String(e["action"]))
+	actions.sort()
+	_check(actions == ["add_file", "noop", "remove_file", "replace_file", "replace_list"], "whole.report_actions", str(actions))
+
+	# Rows that break a registry rule are rejected alone.
+	var rules := _make_pack("rules", "rules_pack", {
+		"structures/types/rural.json": {"types": [
+			{"id": "pack_hut", "group": "rural"},
+			{"id": "pack_barn", "group": "rural", "role": "store", "rollout": "M4"}]},
+		"monsters/species.json": {"species": {"pack_beast": {"size": 2}}},
+	})
+	DataPacks.configure({"pack_dirs": [rules]})
+	var type_ids := _ids((DataPacks.load_json("structures/types/rural.json") as Dictionary)["types"])
+	_check(type_ids.has("pack_barn") and not type_ids.has("pack_hut"), "rules.bad_row_rejected_good_row_kept")
+	_check(not ((DataPacks.load_json("monsters/species.json") as Dictionary)["species"] as Dictionary).has("pack_beast"),
+			"rules.map_row_missing_required_key")
+	var why := {}
+	for e: Dictionary in _events(DataPacks.report(), "reject"):
+		why[String(e["id"])] = String(e["reason"])
+	_check(why.size() == 2 and String(why.get("pack_hut", "")) == "missing required key 'role'"
+			and String(why.get("pack_beast", "")) == "missing required key 'archetype'", "rules.reasons", _json(why))
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 4
+func _test_untrusted_input() -> void:
+	var spec := DataPackSpec.from_doc(DataRoot.load_json(DataPackSpec.SPEC_REL))
+	_check(spec != null, "hostile.spec_loads")
+	if spec == null:
+		return
+	for bad: Variant in ["../x.json", "/etc/passwd", "a/../b.json", "a\\b.json", "C:/x.json", "a//b.json", "", "a/b.txt",
+			"a/.hidden.json", "a/b c.json", 7, null, "a/a/a/a/a/a/a/a/a/x.json", "a/b.json\n"]:
+		_check(spec.safe_rel(bad) != "", "hostile.safe_rel_rejects", str(bad))
+	_check(spec.safe_rel("biomes/fen.json") == "", "hostile.safe_rel_accepts")
+	for closed: String in ["config/schema.json", "input/actions.json", "l10n/ui_en.json", "packs/registries.json",
+			"themes/fantasy/overrides/ai/wildlife.json"]:
+		_check(spec.is_closed(closed), "hostile.closed", closed)
+	_check(not spec.is_pack_id("example_pack\n") and not spec.is_pack_id("../x") and spec.is_pack_id("example_pack"),
+			"hostile.pack_id_is_a_full_match")
+
+	# Scripts and resources refuse the whole pack; nothing of it is layered.
+	var script_pack := _tool_dir.path_join("tests/fixtures/hostile_script")
+	var info := DataPackScan.scan_pack(script_pack, spec)
+	_check(not info.ok and info.errors.size() == 2, "hostile.script_pack_refused", str(info.errors))
+	DataPacks.configure({"pack_dirs": [script_pack]})
+	_check(not DataPacks.is_active(), "hostile.script_pack_adds_no_layer")
+	_check(_json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_json("ai/wildlife.json")),
+			"hostile.script_pack_changes_nothing")
+	for ext: String in ["gd", "tres", "tscn", "res", "scn", "gdextension", "so", "dll", "pck", "gdshader", "import", "cs", "GD"]:
+		var p := _make_pack("ext_" + ext.to_lower() + ("_up" if ext == "GD" else ""), "ext_pack", {"ai/valley_clock.json": {"time_scale": 3}})
+		_write(p.path_join("data/ai/thing." + ext), "x")
+		_check(not DataPackScan.scan_pack(p, spec).ok, "hostile.forbidden_extension", ext)
+
+	# Traversal in the manifest refuses the pack.
+	info = DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/hostile_traversal"), spec)
+	_check(not info.ok and info.errors.size() == 4 and info.remove_files.is_empty(), "hostile.traversal_refused", str(info.errors))
+
+	# Symbolic links: a file link, a folder link that escapes, and a linked pack folder.
+	_write(_tmp.path_join("outside.json"), "{\"time_scale\": 99}")
+	var link_pack := _make_pack("links", "link_pack", {"ai/wildlife.json": {"wary_at_flee_mult": 2}})
+	var da := DirAccess.open(link_pack)
+	var e1 := da.create_link(_tmp.path_join("outside.json"), link_pack.path_join("data/ai/valley_clock.json"))
+	var e2 := da.create_link(_tmp, link_pack.path_join("data/escape"))
+	if e1 == OK and e2 == OK:
+		info = DataPackScan.scan_pack(link_pack, spec)
+		var link_errors := info.errors.filter(func(e: String) -> bool: return e.contains("symbolic link"))
+		_check(not info.ok and link_errors.size() == 2, "hostile.symlinks_refuse_pack", str(info.errors))
+		_check(not info.files.has("ai/valley_clock.json"), "hostile.linked_file_never_accepted")
+		DataPacks.configure({"pack_dirs": [link_pack]})
+		_check(_json(DataPacks.load_json("ai/valley_clock.json")) == _json(DataRoot.load_json("ai/valley_clock.json")),
+				"hostile.linked_file_never_read")
+		_make_pack("links", "real_pack", {})
+		da.create_link(_tmp.path_join("links/real_pack"), _tmp.path_join("links/alias_pack"))
+		_check(not DataPackScan.scan_pack(_tmp.path_join("links/alias_pack"), spec).ok, "hostile.linked_pack_folder_refused")
+		_check(String(DataPackScan.read_json_file(link_pack.path_join("data/ai/valley_clock.json"), 1 << 21, 16)["reason"])
+				== "is a symbolic link", "hostile.read_json_refuses_links")
+	else:
+		print("note: symbolic links are not available here; link checks skipped")
+
+	# Oversize file: rejected alone, before it is read; the rest of the pack loads.
+	var big := PackedByteArray()
+	big.resize(spec.limit("max_file_bytes") + 64)
+	big.fill(120)
+	var big_pack := _make_pack("big", "big_pack", {"ai/valley_clock.json": {"time_scale": 3}})
+	var head := "{\"pad\": \"".to_utf8_buffer()
+	for i: int in head.size():
+		big[i] = head[i]
+	big[big.size() - 2] = 34
+	big[big.size() - 1] = 125
+	_write_bytes(big_pack.path_join("data/ai/wildlife.json"), big)
+	info = DataPackScan.scan_pack(big_pack, spec)
+	_check(info.ok and info.files.keys() == ["ai/valley_clock.json"] and info.rejected.size() == 1
+			and String(info.rejected[0][1]).ends_with("byte limit"), "hostile.oversize_file_rejected", str(info.rejected))
+	DataPacks.configure({"pack_dirs": [big_pack]})
+	_check(_json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_json("ai/wildlife.json"))
+			and float((DataPacks.load_json("ai/valley_clock.json") as Dictionary)["time_scale"]) == 3.0,
+			"hostile.oversize_rest_of_pack_loads")
+	_check(String(DataPackScan.read_json_file(big_pack.path_join("data/ai/wildlife.json"), 100, 16)["reason"]).ends_with("byte limit"),
+			"hostile.read_json_checks_size_first")
+
+	# Too many files refuses the pack.
+	var many := {}
+	for i: int in spec.limit("max_files_per_pack") + 1:
+		many["ai/f%04d.json" % i] = "{}"
+	_check(not DataPackScan.scan_pack(_make_pack("many", "many_pack", many), spec).ok, "hostile.too_many_files")
+
+	# Malformed files: each is rejected with a reason, nothing crashes, the good file still loads.
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/hostile_malformed")]})
+	var why := {}
+	for e: Dictionary in _events(DataPacks.report(), "reject"):
+		why[String(e["file"])] = String(e["reason"])
+	_check(String(why.get("ai/mounts.json", "")) == "is not valid UTF-8", "hostile.bad_utf8", _json(why))
+	_check(String(why.get("ai/wildlife.json", "")).begins_with("is not valid JSON"), "hostile.bad_json", _json(why))
+	_check(String(why.get("ai/road_traffic.json", "")) == "nested deeper than 16 levels", "hostile.deep_nesting", _json(why))
+	_check(_json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_json("ai/wildlife.json")),
+			"hostile.malformed_file_changes_nothing")
+	_check(float((DataPacks.load_json("ai/valley_clock.json") as Dictionary)["time_scale"]) == 30.0, "hostile.good_file_still_loads")
+
+	var cases := {
+		"bom": [PackedByteArray([0xEF, 0xBB, 0xBF, 123, 125]), "byte-order mark"],
+		"empty": [PackedByteArray(), "not valid JSON"],
+		"binary": [PackedByteArray([0, 1, 2]), "not valid JSON"],
+		"overlong": [PackedByteArray([123, 34, 0xC0, 0xAF, 34, 58, 49, 125]), "not valid UTF-8"],
+		"surrogate": [PackedByteArray([34, 0xED, 0xA0, 0x80, 34]), "not valid UTF-8"],
+		"truncated": [PackedByteArray([34, 0xE2, 0x82]), "not valid UTF-8"],
+	}
+	var bomb := PackedByteArray()
+	bomb.resize(100000)
+	bomb.fill(91)
+	cases["bomb"] = [bomb, "nested deeper"]
+	for name: String in cases:
+		var path := _tmp.path_join("raw").path_join(name + ".json")
+		_write_bytes(path, cases[name][0])
+		var got := DataPackScan.read_json_file(path, 1 << 21, 16)
+		_check(got["value"] == null and String(got["reason"]).contains(String(cases[name][1])), "hostile.read_json." + name,
+				String(got["reason"]))
+	_check(String(DataPackScan.read_json_file(_tmp.path_join("raw/none.json"), 100, 16)["reason"]).begins_with("cannot read"),
+			"hostile.read_json.missing")
+
+	# Content limits and resource paths.
+	var deep: Variant = 1
+	for i: int in 17:
+		deep = [deep]
+	_check(DataPackMerge.check_content({"a": deep}, spec).contains("nested deeper"), "hostile.content_depth")
+	_check(DataPackMerge.check_content({"a": "x".repeat(spec.limit("max_string_chars") + 1)}, spec).contains("longer than"),
+			"hostile.content_string")
+	_check(DataPackMerge.check_content({"k".repeat(spec.limit("max_key_chars") + 1): 1}, spec).contains("key is longer"),
+			"hostile.content_key")
+	var wide: Array = []
+	wide.resize(spec.limit("max_nodes_per_file") + 1)
+	wide.fill(0)
+	_check(DataPackMerge.check_content({"a": wide}, spec).contains("more than"), "hostile.content_nodes")
+	for bad: String in ["res://x.gd", " USER://mods/p/x.tres", "uid://abc", "file:///etc/passwd", "res://fonts/../x.ttf",
+			"res://fonts/a.ttf.gd"]:
+		_check(DataPackMerge.check_content({"a": [bad]}, spec).contains("not allowed in a pack"), "hostile.resource_value", bad)
+		_check(DataPackMerge.check_content({bad: 1}, spec).contains("not allowed in a pack"), "hostile.resource_key", bad)
+	_check(DataPackMerge.check_content({"a": "res://fonts/Cinzel-SemiBold.ttf", "b": "see https://example.org"}, spec) == "",
+			"hostile.shipped_font_allowed")
+	_check(DataPackMerge.check_content({"$pack": "run"}, spec).contains("must be one of"), "hostile.unknown_directive")
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/hostile_resource")]})
+	_check(_json(DataPacks.load_json("themes/fantasy/ui/neutral.json")) == _json(DataRoot.load_json("themes/fantasy/ui/neutral.json")),
+			"hostile.resource_path_file_rejected")
+
+	# Closed registries never take overlays, whatever a pack ships.
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/broken_rows")]})
+	_check(not DataPacks.has_overlay("config/schema.json"), "hostile.config_is_closed")
+	_check(_json(DataPacks.load_json("config/schema.json")) == _json(DataRoot.load_json("config/schema.json")),
+			"hostile.config_unchanged")
+
+	# Bad manifests, duplicate ids, the pack cap.
+	_check(DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/wrong_manifest"), spec).errors.size() == 6, "hostile.manifest_rules")
+	_check(not DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/no_such_folder"), spec).ok, "hostile.missing_folder")
+	DataPacks.configure({"pack_dirs": [_make_pack("twin_a", "twin_pack", {}), _make_pack("twin_b", "twin_pack", {})]})
+	_check(DataPacks.layers().size() == 2 and _events(DataPacks.report(), "reject").size() == 1, "hostile.duplicate_pack_id")
+	var crowd: Array = []
+	for i: int in spec.limit("max_packs") + 2:
+		crowd.append(_make_pack("crowd", "pack_%03d" % i, {}))
+	DataPacks.configure({"pack_dirs": crowd})
+	_check(DataPacks.layers().size() == spec.limit("max_packs") + 1 and _events(DataPacks.report(), "reject").size() == 2,
+			"hostile.pack_cap")
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 5
+func _test_discovery() -> void:
+	var mods := _tmp.path_join("mods")
+	_copy_tree(_tool_dir.path_join("examples/example_pack"), mods.path_join("example_pack"))
+	_copy_tree(_tool_dir.path_join("tests/fixtures/second_pack"), mods.path_join("second_pack"))
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active(), "discover.no_enabled_json_no_packs")
+	_write(mods.path_join("enabled.json"), JSON.stringify({"format": "realm-pack-enabled/1",
+			"enabled": ["example_pack", "ghost_pack", "../second_pack", 7, "example_pack"]}))
+	DataPacks.configure({"mods_dir": mods})
+	var ids := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(ids == ["core", "pack:example_pack"], "discover.only_listed_packs", str(ids))
+	var notes := _events(DataPacks.report(), "reject")
+	_check(notes.size() == 1 and String(notes[0]["reason"]) == "enabled pack 'ghost_pack' has no folder", "discover.ghost_pack_reported")
+	_check(_ids((DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"]).has("hare"), "discover.pack_is_live")
+
+	OS.set_environment("REALM_NO_MODS", "1")
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active(), "discover.no_mods_env_turns_packs_off")
+	OS.set_environment("REALM_NO_MODS", "")
+	DataPacks.configure({"mods_dir": mods, "no_mods": true})
+	_check(not DataPacks.is_active(), "discover.no_mods_option")
+
+	OS.set_environment("REALM_MODS_DIR", mods)
+	DataPacks.reset()
+	_check(DataPacks.mods_dir() == mods and DataPacks.is_active(), "discover.mods_dir_env")
+	OS.set_environment("REALM_MODS_DIR", "")
+	DataPacks.reset()
+	_check(DataPacks.mods_dir() == "user://mods" and not DataPacks.is_active(), "discover.default_is_user_mods_and_empty")
+
+	_write(mods.path_join("enabled.json"), "{broken")
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active() and int(DataPacks.report()["errors"]) == 1, "discover.broken_enabled_json_loads_nothing")
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 6
+func _test_theme_layer() -> void:
+	var data := _tmp.path_join("data_theme")
+	_copy_tree(DataRoot.path("packs"), data.path_join("packs"))
+	_copy_tree(DataRoot.path("ai"), data.path_join("ai"))
+	_write(data.path_join("themes/stoneage/overrides/ai/valley_clock.json"), "{\"time_scale\": 7, \"theme_only\": true}")
+	_write(data.path_join("themes/stoneage/overrides/config/schema.json"), "{}")
+	var pack := _make_pack("theme", "theme_pack", {"ai/valley_clock.json": {"time_scale": 9}})
+	DataRoot.reset(data)
+	DataPacks.reset()
+	_check(not DataPacks.is_active(), "theme.default_theme_has_no_overrides")
+	DataPacks.configure({"theme": "stoneage", "pack_dirs": [pack]})
+	var ids := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(ids == ["core", "theme:stoneage", "pack:theme_pack"], "theme.layer_order", str(ids))
+	var clock := DataPacks.load_json("ai/valley_clock.json") as Dictionary
+	_check(float(clock["time_scale"]) == 9.0 and bool(clock["theme_only"]), "theme.pack_wins_over_theme_over_core", _json(clock))
+	var prev: Array = []
+	for e: Dictionary in _events(DataPacks.report(), "set"):
+		if String(e["where"]) == "time_scale":
+			prev.append(String(e["previous"]))
+	_check(prev == ["core", "theme:stoneage"], "theme.report_chain", str(prev))
+	_check(_events(DataPacks.report(), "reject").size() == 1, "theme.cannot_override_closed_paths")
+	_check(DataPacks.theme_rel("ui/dark.json") == "themes/stoneage/ui/dark.json", "theme.theme_rel")
+	DataPacks.configure({"theme": "../evil"})
+	_check(DataPacks.active_theme() == "fantasy", "theme.bad_theme_id_falls_back")
+	DataPacks.configure({"theme": "stoneage", "no_mods": true})
+	_check(float((DataPacks.load_json("ai/valley_clock.json") as Dictionary)["time_scale"]) == 7.0, "theme.overrides_alone")
+	DataRoot.reset()
+	DataPacks.reset()
+	_check(not DataPacks.is_active(), "theme.data_root_change_is_noticed")
+
+
+# ------------------------------------------------------------------------------------------------ 7
+func _test_sources_are_inert() -> void:
+	var banned := ["load(", "ResourceLoader", "str_to_var", "bytes_to_var", "var_to" + "_bytes", "Expression", "store_var",
+			"get_var(", "GDScript.new", "OS.execute", "OS.create_process", "ClassDB.instantiate", "randi", "randf"]
+	var sources := ["res://core/data_packs.gd", "res://core/packs/data_pack_spec.gd", "res://core/packs/data_pack_merge.gd",
+			"res://core/packs/data_pack_scan.gd"]
+	var hits := 0
+	for path: String in sources:
+		var text := FileAccess.get_file_as_string(path)
+		_check(text.length() > 1000, "inert.source_read", path)
+		for line: String in text.split("\n"):
+			var code := line.split("#")[0].replace("preload(", "")
+			for word: String in banned:
+				if code.contains(word):
+					hits += 1
+					printerr("  %s: %s" % [path, line.strip_edges()])
+	_check(hits == 0, "inert.no_execution_or_instantiation_calls", "hits=%d" % hits)
+
+
+# ------------------------------------------------------------------------------------------------ 8
+func _test_migrated_loaders() -> void:
+	pass

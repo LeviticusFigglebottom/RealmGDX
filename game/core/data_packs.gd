@@ -1,0 +1,430 @@
+class_name DataPacks
+extends RefCounted
+## The one resolver for layered design data (docs/prod/packs/DESIGN.md).
+##
+## Layer order, lowest first; a later layer wins:
+##   0  core    <data>/<rel>                                   (DataRoot)
+##   1  theme   <data>/themes/<active>/overrides/<rel>         (only if the theme ships that folder)
+##   2+ packs   <mods>/<pack id>/data/<rel>                    sorted by (priority, id)
+##
+## With no theme overrides and no enabled pack, `load_json(rel)` IS `DataRoot.load_json(rel)` and
+## `has_overlay(rel)` is false for every path, so loaders behave exactly as they did before packs existed.
+##
+## Packs are opt-in data: only ids listed in <mods>/enabled.json load (<mods> = user://mods or REALM_MODS_DIR;
+## REALM_NO_MODS=1 turns every pack off). Nothing in a pack is executed; see DataPackScan for the input rules.
+##
+## The pack set is read once, on first use (or after `configure` / `reset`). Loaders cache what they read, so
+## switching packs in a running game needs a restart.
+
+const CORE := "core"
+const DEFAULT_MODS_DIR := "user://mods"
+const VERB := {
+	"add": "add", "override": "override", "remove": "remove", "set": "set", "replace_list": "replace list",
+	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
+}
+
+static var _ready := false
+static var _data_dir := ""
+static var _cfg: Dictionary = {}
+static var _spec: DataPackSpec = null
+static var _theme := ""
+static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]
+static var _setup: DataPackMerge.Report = null
+
+
+# ------------------------------------------------------------------------------------------------ set-up
+## Explicit set-up, mainly for tests and tools. Keys (all optional):
+##   theme      String   active theme id
+##   mods_dir   String   folder holding <pack id>/ folders and enabled.json
+##   pack_dirs  Array    pack folders to load directly (enabled.json is not consulted)
+##   no_mods    bool     load no pack at all
+static func configure(opts: Dictionary) -> void:
+	_cfg = opts.duplicate(true)
+	_ready = false
+
+
+## Forgets `configure` and re-reads everything on next use.
+static func reset() -> void:
+	_cfg = {}
+	_ready = false
+
+
+static func set_active_theme(theme_id: String) -> void:
+	_cfg["theme"] = theme_id
+	_ready = false
+
+
+static func active_theme() -> String:
+	_ensure()
+	return _theme
+
+
+## "themes/<active theme>/<sub>": the address of one of the active theme's own documents.
+static func theme_rel(sub: String) -> String:
+	_ensure()
+	return "themes/%s/%s" % [_theme, sub]
+
+
+static func mods_dir() -> String:
+	if _cfg.has("mods_dir"):
+		return String(_cfg["mods_dir"])
+	var env := OS.get_environment("REALM_MODS_DIR").strip_edges()
+	return env if env != "" else DEFAULT_MODS_DIR
+
+
+static func _ensure() -> void:
+	var dir := DataRoot.dir()
+	if _ready and dir == _data_dir:
+		return
+	_ready = true
+	_data_dir = dir
+	_layers = []
+	_theme = "fantasy"
+	_setup = DataPackMerge.Report.new()
+	_spec = DataPackSpec.from_doc(DataRoot.load_json(DataPackSpec.SPEC_REL))
+	if _spec == null:
+		# An older data folder without the pack rules: nothing can be layered, core data is served as is.
+		if _cfg.has("theme"):
+			_theme = String(_cfg["theme"])
+		return
+	_setup = DataPackMerge.Report.new(_spec.limit("max_report_events"))
+	_theme = String(_cfg.get("theme", _spec.theme["default"]))
+	_add_theme_layer()
+	var no_mods := bool(_cfg.get("no_mods", false)) or OS.get_environment("REALM_NO_MODS").strip_edges() == "1"
+	if no_mods:
+		return
+	var dirs: Array = []
+	if _cfg.has("pack_dirs"):
+		dirs = (_cfg["pack_dirs"] as Array).duplicate()
+	else:
+		dirs = _discover(mods_dir())
+	_add_packs(dirs)
+
+
+static func _new_layer(kind: String, id: String, priority := 0, version := "") -> Dictionary:
+	return {"kind": kind, "id": id, "priority": priority, "version": version, "files": {}, "remove_files": []}
+
+
+static func _add_theme_layer() -> void:
+	var th := _spec.theme
+	if not _spec.is_theme_id(_theme):
+		_setup.add("reject", "theme:" + _theme, "", "", "", "", "theme id is not allowed")
+		_theme = String(th["default"])
+	var root := DataRoot.path("%s/%s/%s" % [String(th["dir"]), _theme, String(th["overrides_dir"])])
+	if DirAccess.open(root) == null:
+		return
+	var layer := _new_layer("theme", "theme:" + _theme)
+	_walk_theme(root, "", layer, 0)
+	if not (layer["files"] as Dictionary).is_empty():
+		_layers.append(layer)
+
+
+static func _walk_theme(root: String, sub: String, layer: Dictionary, depth: int) -> void:
+	var here := root.path_join(sub) if sub != "" else root
+	var da := DirAccess.open(here)
+	if da == null or depth > DataPackScan.MAX_DIR_DEPTH:
+		return
+	var files: Array = Array(da.get_files())
+	files.sort()
+	for fn_v: Variant in files:
+		var fn := String(fn_v)
+		if not fn.ends_with(".json"):
+			continue
+		var rel := fn if sub == "" else sub + "/" + fn
+		if _spec.safe_rel(rel) != "" or _spec.is_closed(rel) or rel.begins_with(String(_spec.theme["dir"]) + "/"):
+			_setup.add("reject", String(layer["id"]), rel, "", "", "", "a theme cannot override this path")
+			continue
+		(layer["files"] as Dictionary)[rel] = here.path_join(fn)
+	var dirs: Array = Array(da.get_directories())
+	dirs.sort()
+	for d_v: Variant in dirs:
+		var d := String(d_v)
+		_walk_theme(root, d if sub == "" else sub + "/" + d, layer, depth + 1)
+
+
+## Pack folders to load from a mods folder: the ids in enabled.json, sorted; the list's order means nothing.
+static func _discover(mods: String) -> Array:
+	var out: Array = []
+	if DirAccess.open(mods) == null:
+		return out
+	var got := DataPackScan.read_enabled(mods, _spec)
+	if String(got["reason"]) != "":
+		_setup.add("reject", "mods", "", "", "", "", String(got["reason"]))
+	var ids: Array = (got["enabled"] as Array).duplicate()
+	ids.sort()
+	for pid: Variant in ids:
+		var root := mods.path_join(String(pid))
+		if DirAccess.open(root) == null or DataPackScan._is_link(root):
+			_setup.add("reject", "mods", "", "", "", "", "enabled pack '%s' has no folder" % String(pid))
+			continue
+		out.append(root)
+	return out
+
+
+static func _pack_less(a: DataPackScan.PackInfo, b: DataPackScan.PackInfo) -> bool:
+	if a.priority != b.priority:
+		return a.priority < b.priority
+	return a.id < b.id
+
+
+static func _add_packs(dirs: Array) -> void:
+	var seen := {}
+	var usable: Array = []
+	for dir_v: Variant in dirs:
+		var info := DataPackScan.scan_pack(String(dir_v), _spec)
+		var lid := "pack:" + info.id
+		for ig: Variant in info.ignored:
+			_setup.add("ignore", lid, String((ig as Array)[0]), "", "", "", String((ig as Array)[1]))
+		for w: Variant in info.warnings:
+			_setup.add("warn", lid, "", "", "", "", String(w))
+		if not info.ok:
+			for e: Variant in info.errors:
+				_setup.add("reject", lid, "", "", "", "", "pack refused: " + String(e))
+			continue
+		if seen.has(info.id):
+			_setup.add("reject", lid, "", "", "", "", "pack refused: a pack with this id is already loaded")
+			continue
+		if not info.themes.is_empty() and not info.themes.has(_theme):
+			_setup.add("warn", lid, "", "", "", "", "pack skipped: it is for theme %s, the active theme is %s"
+					% [", ".join(PackedStringArray(info.themes)), _theme])
+			continue
+		seen[info.id] = true
+		for rj: Variant in info.rejected:
+			_setup.add("reject", lid, String((rj as Array)[0]), "", "", "", String((rj as Array)[1]))
+		usable.append(info)
+	usable.sort_custom(_pack_less)
+	var cap := _spec.limit("max_packs")
+	for i: int in usable.size():
+		var info := usable[i] as DataPackScan.PackInfo
+		if i >= cap:
+			_setup.add("reject", "pack:" + info.id, "", "", "", "", "pack refused: more than %d packs" % cap)
+			continue
+		var layer := _new_layer("pack", "pack:" + info.id, info.priority, info.version)
+		layer["files"] = info.files.duplicate()
+		layer["remove_files"] = info.remove_files.duplicate()
+		_layers.append(layer)
+
+
+# ------------------------------------------------------------------------------------------------ queries
+## Does any layer above core add, change or remove the file at `rel`?
+static func has_overlay(rel: String) -> bool:
+	_ensure()
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		if (layer["files"] as Dictionary).has(rel) or (layer["remove_files"] as Array).has(rel):
+			return true
+	return false
+
+
+## True when anything at all is layered over core data.
+static func is_active() -> bool:
+	_ensure()
+	return not _layers.is_empty()
+
+
+## The merged document at `rel` (a path under data/), or null when no layer has it.
+## Identical to `DataRoot.load_json(rel)` whenever `has_overlay(rel)` is false.
+static func load_json(rel: String) -> Variant:
+	_ensure()
+	if _layers.is_empty() or not has_overlay(rel):
+		return DataRoot.load_json(rel)
+	return _resolve(rel, DataPackMerge.Report.new(_spec.limit("max_report_events")))
+
+
+static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
+	var doc: Variant = DataRoot.load_json(rel)
+	var owner := CORE if doc != null else ""
+	if _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
+		return doc
+	var owners := {}
+	var max_bytes := _spec.limit("max_file_bytes")
+	var max_depth := _spec.limit("max_depth")
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		var lid := String(layer["id"])
+		if (layer["remove_files"] as Array).has(rel):
+			if doc == null:
+				rep.add("noop", lid, rel, "", "", "", "nothing to remove: no such file")
+			else:
+				rep.add("remove_file", lid, rel, "", "", owner)
+				doc = null
+				owner = ""
+				owners.clear()
+		if not (layer["files"] as Dictionary).has(rel):
+			continue
+		var got := DataPackScan.read_json_file(String((layer["files"] as Dictionary)[rel]), max_bytes, max_depth)
+		var reason := String(got["reason"])
+		if reason == "":
+			reason = DataPackMerge.check_content(got["value"], _spec)
+		if reason != "":
+			rep.add("reject", lid, rel, "", "", "", reason)
+			continue
+		var ctx := DataPackMerge.Ctx.new(_spec, rel, lid, rep, owners, owner)
+		doc = DataPackMerge.merge_document(doc, got["value"], ctx)
+		if ctx.took_file:
+			owner = lid
+	return doc
+
+
+## Sorted names of the JSON files directly in data/<dir_rel>/ after every layer.
+static func list_json(dir_rel: String) -> Array[String]:
+	_ensure()
+	var clean := dir_rel.trim_prefix("/").trim_suffix("/")
+	var names := {}
+	var da := DirAccess.open(DataRoot.path(clean))
+	if da != null:
+		for fn: String in da.get_files():
+			if fn.ends_with(".json"):
+				names[fn] = true
+	var prefix := clean + "/"
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		for rel_v: Variant in (layer["remove_files"] as Array):
+			var rel := String(rel_v)
+			if rel.begins_with(prefix) and not rel.substr(prefix.length()).contains("/"):
+				names.erase(rel.substr(prefix.length()))
+		for rel_v: Variant in (layer["files"] as Dictionary):
+			var rel := String(rel_v)
+			if rel.begins_with(prefix) and not rel.substr(prefix.length()).contains("/"):
+				names[rel.substr(prefix.length())] = true
+	var out: Array[String] = []
+	for n: Variant in names:
+		out.append(String(n))
+	out.sort()
+	return out
+
+
+## Every path under data/ that some layer above core changes, sorted.
+static func touched() -> Array[String]:
+	_ensure()
+	var set := {}
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		for rel: Variant in (layer["files"] as Dictionary):
+			set[rel] = true
+		for rel: Variant in (layer["remove_files"] as Array):
+			set[rel] = true
+	var out: Array[String] = []
+	for rel: Variant in set:
+		out.append(String(rel))
+	out.sort()
+	return out
+
+
+## [{order, kind, id, priority, version, files}], core first.
+static func layers() -> Array:
+	_ensure()
+	var out: Array = [{"order": 0, "kind": "core", "id": CORE, "priority": 0, "version": "", "files": 0}]
+	for i: int in _layers.size():
+		var layer := _layers[i] as Dictionary
+		out.append({
+			"order": i + 1, "kind": String(layer["kind"]), "id": String(layer["id"]),
+			"priority": int(layer["priority"]), "version": String(layer["version"]),
+			"files": (layer["files"] as Dictionary).size() + (layer["remove_files"] as Array).size(),
+		})
+	return out
+
+
+## "" with nothing layered over core; else a SHA-256 over the ordered layers and the bytes they add. A save or
+## a network peer can record it to know which data a world ran on.
+static func fingerprint() -> String:
+	_ensure()
+	if _layers.is_empty():
+		return ""
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	for layer_v: Variant in _layers:
+		var layer := layer_v as Dictionary
+		h.update(("%s|%d|%s\n" % [String(layer["id"]), int(layer["priority"]), String(layer["version"])]).to_utf8_buffer())
+		var removes: Array = (layer["remove_files"] as Array).duplicate()
+		removes.sort()
+		for rel: Variant in removes:
+			h.update(("-%s\n" % String(rel)).to_utf8_buffer())
+		var rels: Array = (layer["files"] as Dictionary).keys()
+		rels.sort()
+		for rel: Variant in rels:
+			var path := String((layer["files"] as Dictionary)[rel])
+			h.update(("+%s|%s\n" % [String(rel), FileAccess.get_sha256(path)]).to_utf8_buffer())
+	return h.finish().hex_encode()
+
+
+# ------------------------------------------------------------------------------------------------ report
+## Every decision: {layers, fingerprint, events, dropped, errors, warnings}. Each event is
+## {action, severity, layer, file, where, id, previous, reason}; see DESIGN.md §4.
+static func report() -> Dictionary:
+	_ensure()
+	var rep := DataPackMerge.Report.new(_setup.limit)
+	rep.events.append_array(_setup.events)
+	for rel: String in touched():
+		_resolve(rel, rep)
+	return {
+		"schema": "realm-pack-report/1", "layers": layers(), "fingerprint": fingerprint(),
+		"events": rep.events, "dropped": rep.dropped,
+		"errors": rep.count("error"), "warnings": rep.count("warn"),
+	}
+
+
+static func _subject(e: Dictionary) -> String:
+	var bits := PackedStringArray()
+	for key: String in ["where", "id"]:
+		if String(e[key]) != "":
+			bits.append(String(e[key]))
+	return "  ".join(bits)
+
+
+## The report as text a pack author can read: layers, what each one changed and over whom, what was rejected.
+static func report_text() -> String:
+	var rep := report()
+	var events := rep["events"] as Array
+	var lines := PackedStringArray()
+	lines.append("DataPacks: theme %s, %d layer(s) over core" % [_theme, _layers.size()])
+	lines.append("")
+	lines.append("Layers (applied top to bottom; a later layer wins):")
+	for layer_v: Variant in (rep["layers"] as Array):
+		var layer := layer_v as Dictionary
+		var extra := ""
+		if String(layer["kind"]) == "pack":
+			extra = "  priority %d  version %s  (%d files)" % [int(layer["priority"]), String(layer["version"]), int(layer["files"])]
+		elif String(layer["kind"]) == "theme":
+			extra = "  (%d override files)" % int(layer["files"])
+		lines.append("  %d  %s%s" % [int(layer["order"]), String(layer["id"]), extra])
+	var changes: Array = events.filter(func(e: Dictionary) -> bool: return VERB.has(e["action"]))
+	lines.append("")
+	lines.append("Changes (%d):" % changes.size())
+	var last := ""
+	for e_v: Variant in changes:
+		var e := e_v as Dictionary
+		if String(e["file"]) != last:
+			last = String(e["file"])
+			lines.append("  " + last)
+		var won := String(e["layer"]) + ((" over " + String(e["previous"])) if String(e["previous"]) != "" else "")
+		var subject := _subject(e)
+		lines.append("    %-12s %-44s %s" % [String(VERB[e["action"]]), subject if subject != "" else "(whole file)", won])
+	if changes.is_empty():
+		lines.append("  none")
+	for pair: Array in [["error", "Rejected"], ["warn", "Warnings"]]:
+		var group: Array = events.filter(func(e: Dictionary) -> bool: return String(e["severity"]) == String(pair[0]))
+		lines.append("")
+		lines.append("%s (%d):" % [String(pair[1]), group.size()])
+		for e_v: Variant in group:
+			var e := e_v as Dictionary
+			var bits := PackedStringArray()
+			if String(e["file"]) != "":
+				bits.append(String(e["file"]))
+			if _subject(e) != "":
+				bits.append(_subject(e))
+			var where := " ".join(bits)
+			lines.append("  %s%s: %s" % [String(e["layer"]), ("  " + where) if where != "" else "", String(e["reason"])])
+		if group.is_empty():
+			lines.append("  none")
+	var ignored: Array = events.filter(func(e: Dictionary) -> bool: return String(e["action"]) == "ignore")
+	if not ignored.is_empty():
+		lines.append("")
+		lines.append("Not data, never read (%d):" % ignored.size())
+		for e_v: Variant in ignored:
+			var e := e_v as Dictionary
+			lines.append("  %s  %s: %s" % [String(e["layer"]), String(e["file"]), String(e["reason"])])
+	if int(rep["dropped"]) > 0:
+		lines.append("")
+		lines.append("(%d more events not shown)" % int(rep["dropped"]))
+	return "\n".join(lines)

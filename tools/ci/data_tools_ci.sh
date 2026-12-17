@@ -29,6 +29,9 @@
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
+#  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
+#                                       and the Python/GDScript parity fixture is current
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -278,6 +281,11 @@ gate "raw_rng_lint check"                                         $PY -I -B tool
 gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
 gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
+gate "datalint tests"                                             pytest_suite tools/datalint/tests
+gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
+gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests
+gate "mod_lint example pack (--strict)"                           $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/example_pack --strict --out "$OUT/mod_lint_example.txt" --json "$OUT/mod_lint_example.json"
+gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
