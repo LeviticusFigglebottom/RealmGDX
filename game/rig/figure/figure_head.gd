@@ -134,8 +134,8 @@ func _skull() -> void:
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
 	var nr := neck_r(fem, child, stout)
-	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.84, nr * 0.62, nr * 0.82), {shade = 0.35})
-	o.loft(HEAD, skin, 0, 2, [[h, 0, -0.22, nr * 0.82, nr * 0.8], [h + 0.7, 0, -0.33, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
+	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.74, nr * 0.5, nr * 0.68), {shade = 0.35})
+	o.loft(HEAD, skin, 0, 2, [[h, 0, -0.3, nr * 0.74, nr * 0.68], [h + 0.7, 0, -0.33, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	# Cranium, then the mask of the face melted into it.
 	o.ell(HEAD, skin, v(0, 4.75, -0.35), Vector3(2.62 * w, 2.5, 2.85))
 	o.loft(HEAD, skin, 0, 4, [
@@ -265,7 +265,9 @@ func _blade(pts: Array, shade: float) -> void:
 		var z := (c - mid).slide(y).normalized()
 		var rot := Basis(y.cross(z), y, z).get_euler()
 		var wide := (float(p[3]) + float(q[3])) * 0.5
-		o.box(HEAD, hair, c, Vector3(maxf(wide * 1.15, 0.2), run.length() * 0.5 + wide * 0.3, maxf(wide * 0.62, 0.17)), 0.06, {shade = shade + 0.12 * i, rot = rot})
+		# rooted in the hair under it, so no slit opens between a lock and the head; its point stays thin
+		var deep := 0.3 if i < pts.size() - 2 else 0.0
+		o.box(HEAD, hair, c - z * deep, Vector3(maxf(wide * 1.15, 0.2), run.length() * 0.5 + wide * 0.3, maxf(wide * 0.62, 0.17) + deep), 0.06, {shade = shade + 0.12 * i, rot = rot})
 
 
 ## Hair lying on the skull: a skin of it over the crown and down the back, with combed ridges.

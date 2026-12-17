@@ -1,7 +1,7 @@
 extends "res://ai/tools/capture_ai.gd"
 ## People where they live, in the game's own light: the square (whole, then residents at 6 m and at talk distance) and the
 ## inn's regulars at their seats. Nothing is staged but the camera. Windowed, under the render lock.
-##   godot --path game --script res://rig/figure/tools/in_place.gd -- out=<dir> only=square,inn [n=4]
+##   godot --path game --script res://rig/figure/tools/in_place.gd -- out=<dir> only=square,inn [hour=19.5]
 
 
 func _run() -> void:
@@ -27,7 +27,11 @@ func _square() -> void:
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", _lv, root)
 	var square := Vector2(0.0, -6.0)
 	await _place(0.0, 7.0, square)
-	await _set_hour(10.0)
+	var hour := 10.0
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("hour="):
+			hour = float(arg.get_slice("=", 1))
+	await _set_hour(hour)
 	await _seconds(4.0)
 	await _save("square")
 	_note("draw calls %.0f" % await _draw_calls())

@@ -177,6 +177,8 @@ func _bascinet() -> void:
 	_ring(iron, 1.3, 2.4, 3.1)
 	_ring(m(&"mail"), -0.6, 1.5, 2.7, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	o.box(HEAD, iron, v(0, 7.6, -0.4), Vector3(0.2, 2.2, 3.6), 0.0, {mode = FigureOps.SHELL, thick = 0.22, shade = -0.7})
+	# steel over the brow, so nothing of the face shows between skull and visor
+	o.box(HEAD, iron, v(0, 4.7, 2.0), Vector3(6, 0.9, 3.5), 0.0, {mode = FigureOps.SHELL, thick = 0.3})
 	# the visor: a muzzle drawn forward to a point, its sight and breaths
 	o.loft(HEAD, iron, 1, 2, [[0.4, 0, h + 3.5, 3.1, 2.65], [2.4, 0, h + 3.4, 2.6, 2.3], [3.9, 0, h + 2.95, 1.1, 1.2], [4.5, 0, h + 2.8, 0.35, 0.4]], {k = 0.3, shade = -0.1})
 	o.box(HEAD, -1, v(0, 3.9, 3.3), Vector3(0.13, 2.4, 2.0), 0.0, {mode = FigureOps.PAINT, shade = -0.8})
@@ -330,31 +332,32 @@ func _belt_item(it: String, _slot: int) -> void:
 func _chest() -> void:
 	var y := b.tt
 	var z := 2.75 + b.st * 0.2
+	# Everything worn on the breast is laid on the cloth as the sculptor finds it there, so it follows any chest.
+	var on := func(mat: int, x: float, yy: float, hx: float, hy: float, thick: float, shade := 0.0) -> void:
+		o.box(TORSO, mat, Vector3(x, yy, 3.5), Vector3(hx, hy, 3.0), 0.0, {mode = FigureOps.SHELL, thick = thick, shade = shade})
 	match s.chest as String:
 		"pendant", "beads":
 			var beads: bool = s.chest == "beads"
 			var cm := wood() if beads else m(&"metal")
 			for sd: int in [-1, 1]:
-				if beads:
-					for k in 6:
-						var t := k / 5.0
-						o.ell(TORSO, cm, Vector3(sd * (1.7 - t * 1.6), y - 0.6 - t * 2.9, z - 0.75 + t * 0.95), Vector3(0.25, 0.25, 0.25), {shade = -0.5 if k % 2 == 0 else 0.1})
-				else:
-					o.tube(TORSO, cm, [[sd * 1.7, y - 0.6, z - 0.85, 0.12], [sd * 0.9, y - 2.1, z - 0.15, 0.12], [0, y - 3.0, z + 0.1, 0.12]], {shade = 0.3})
+				for k in 6:
+					var t := k / 5.0
+					var w := 0.25 if beads else 0.2
+					on.call(cm, sd * (1.75 - t * 1.5), y - 0.75 - t * 2.4, w, w if beads else 0.3, 0.26, -0.5 if k % 2 == 0 else 0.1)
 			if beads:
-				o.box(TORSO, m(&"metal"), Vector3(0, y - 4.1, z + 0.2), Vector3(0.16, 0.6, 0.2), 0.0)
-				o.box(TORSO, m(&"metal"), Vector3(0, y - 3.95, z + 0.2), Vector3(0.42, 0.16, 0.2), 0.0)
+				on.call(m(&"metal"), 0.0, y - 4.0, 0.125, 0.75, 0.3)
+				on.call(m(&"metal"), 0.0, y - 3.8, 0.375, 0.125, 0.3)
 			else:
-				o.ell(TORSO, cm, Vector3(0, y - 3.45, z + 0.15), Vector3(0.5, 0.55, 0.28), {shade = -0.5})
-				o.ell(TORSO, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), Vector3(0, y - 3.45, z + 0.35), Vector3(0.24, 0.28, 0.2))
+				on.call(cm, 0.0, y - 3.6, 0.5, 0.5, 0.26, -0.4)
+				on.call(o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), 0.0, y - 3.6, 0.25, 0.25, 0.26)
 		"posy":
 			var lf := _ramp(&"g_leaf", ["#7e9448", "#5c7034", "#424e26", "#2c361a"])
 			o.ell(TORSO, lf, Vector3(1.9, y - 2.9, z - 0.1), Vector3(0.65, 0.8, 0.4), {pat = FigureOps.FUR, pf = 2.0, ps = 0.6})
 			for p: Vector2 in [Vector2(1.6, -2.3), Vector2(2.2, -2.45), Vector2(1.95, -2.95)]:
 				o.ell(TORSO, _ramp(&"g_yolk", ["#f4cc58", "#cc9830"]), Vector3(p.x, y + p.y, z + 0.25), Vector3(0.27, 0.27, 0.25))
 		"brooch":
-			o.ell(TORSO, m(&"metal"), Vector3(-1.7, y - 1.9, z - 0.2), Vector3(0.55, 0.55, 0.3), {shade = -0.4})
-			o.ell(TORSO, o.mat(&"gem2", [Color("#6ab0d8"), Color("#2f6a9a"), Color("#1c4060")], VoxelPalette.Surface.GLASS), Vector3(-1.7, y - 1.9, z + 0.02), Vector3(0.26, 0.26, 0.22))
+			on.call(m(&"metal"), -1.75, y - 2.0, 0.5, 0.5, 0.26, -0.4)
+			on.call(o.mat(&"gem2", [Color("#6ab0d8"), Color("#2f6a9a"), Color("#1c4060")], VoxelPalette.Surface.GLASS), -1.75, y - 2.0, 0.25, 0.25, 0.26)
 
 
 ## Carried behind the shoulders, clear of a cloak when there is one.

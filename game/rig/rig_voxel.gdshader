@@ -24,6 +24,8 @@ uniform float metal_polish = 0.36;        // roughness of that reflection
 
 const float KIND_METAL = 4.0;
 const float KIND_GLASS = 5.0;
+const float KIND_CLOTH = 7.0;
+const float KIND_SKIN = 8.0;
 
 varying vec3 world_pos;
 varying float kind;
@@ -55,6 +57,8 @@ void fragment() {
 	} else if (abs(kind - KIND_GLASS) < 0.5) {
 		rough = 0.3;
 		spec = 0.7;
+	} else if (kind < 0.5 || abs(kind - KIND_CLOTH) < 0.5 || abs(kind - KIND_SKIN) < 0.5) {
+		spec = 0.04;        // hair, cloth and skin are matte: a sheen over a whole flat plane washes its colour out
 	}
 	if (glow > 0.5) {
 		ALBEDO = vec3(0.0);

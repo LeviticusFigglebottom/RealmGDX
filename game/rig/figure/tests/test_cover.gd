@@ -163,6 +163,7 @@ func _collar(who: String, f: FigureSculpt) -> void:
 	var torso := FigureOps.bone_index(&"torso")
 	var up: Vector3 = f.joints[head] - f.joints[torso]
 	var most := 0.0
+	var at := ""
 	for row in 4:
 		var y := 0.15 + 0.15 * row
 		for k in 24:
@@ -185,6 +186,8 @@ func _collar(who: String, f: FigureSculpt) -> void:
 				if tr[i] != 0 and tr[i] != SKIN and tr[i] != VoxelPalette.Surface.WOOD + 1:
 					cloth = i + 1
 			if neck > 0 and cloth > int(neck):
-				most = maxf(most, (cloth - neck) * 0.05 * S)
+				if (cloth - neck) * 0.05 * S > most:
+					most = (cloth - neck) * 0.05 * S
+					at = "height %.2f, %d deg, surface %d" % [y, int(rad_to_deg(a)), tr[cloth - 1] - 1]
 	worst_collar = maxf(worst_collar, most)
-	check(most <= 0.0205, "%s: collar stands %.0f mm off the neck (%s, %s)" % [who, most * 1000.0, f.spec.over, f.spec.collar])
+	check(most <= 0.0205, "%s: collar stands %.0f mm off the neck (%s, %s; %s)" % [who, most * 1000.0, f.spec.over, f.spec.collar, at])
