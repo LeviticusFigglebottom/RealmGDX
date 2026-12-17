@@ -227,7 +227,7 @@ func _twoshot() -> void:
 				var good: bool = q.ok and float(q.head_frac) < 0.2 and float(q.face_hidden) <= 0.1
 				if not good and res.size() < 10:
 					res.append("%s@%s d %.2f/%.2f frame %s past %.2f wall %s head %.0f%% face hidden %.0f%%" % [nm, vox(st), q.d_player, q.d_npc, q.in_frame, q.sees_past, q.wall, 100.0 * float(q.head_frac), 100.0 * float(q.face_hidden)])
-					print("      bad spot: player head %s, %s's head %s (sitting %s), off face %.0f deg, hidden %s, shoulders %s, bystander %s, crown %.2f, shoulders %.2f, clear %s, near %.2f" % [ph, nm, nh, npc.sitting, q.off_face, q.hidden, q.shoulders, q.bystander_ray, q.crown_y, q.shoulders_y, q.wall_clear, q.bystander_near])
+					print("      bad spot: player head %s, %s's head %s (sitting %s), off face %.0f deg, hidden %s, shoulders %s, bystander %s, crown %.2f, shoulders %.2f, clear %s, near %.2f, speaker's head %.2f of the frame" % [ph, nm, nh, npc.sitting, q.off_face, q.hidden, q.shoulders, q.bystander_ray, q.crown_y, q.shoulders_y, q.wall_clear, q.bystander_near, q.npc_head_frac])
 					var sp: PhysicsDirectSpaceState3D = sc.get_world_3d().direct_space_state
 					for from: Vector3 in [ph, nh]:
 						var hits := []

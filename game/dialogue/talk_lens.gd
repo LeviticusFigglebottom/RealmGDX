@@ -149,7 +149,7 @@ static func compose(space: PhysicsDirectSpaceState3D, face: Vector3, listener: V
 				for rise: float in RISES:
 					var at := face + Vector3(sin(yaw), 0.0, cos(yaw)) * dist + Vector3(0.0, rise, 0.0)
 					var r := judge(space, at, face, listener, body_yaw, turn, others, skip)
-					var cost := float(r.cost) + absf(deg - 34.0) * 0.012 + absf(dist - IDEAL_M) * 0.8 + absf(rise - 0.05) * 1.4
+					var cost := float(r.cost) + absf(deg - 34.0) * 0.012 + absf(dist - IDEAL_M) * 0.8 + maxf(0.0, 1.65 - dist) * 6.0 + absf(rise - 0.05) * 1.4
 					if best.is_empty() or cost < float(best.cost):
 						best = r
 						best.cost = cost
