@@ -1990,6 +1990,7 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 ## P3: which way round the player `f` should move to stand clear of the nearest other melee fighter (its sign), and
 ## how badly (its size, 0..1): 0 when they are at least _APART_RAD apart as the player sees them.
 const _APART_RAD := 1.15
+const _FLANK_MAX_RAD := 1.5
 
 func _bearing_push(f: Dictionary, pos: Vector3, player_pos: Vector3) -> float:
 	var mine := atan2(pos.x - player_pos.x, pos.z - player_pos.z)
@@ -2212,6 +2213,12 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				# player, so every fighter is a separate figure and the one stepping in is the one to watch.
 				var ready := float(f["cooldown_t"]) <= 0.0 and pool.may_step_in(id, sim_time)
 				var apart := _bearing_push(f, pos, player_pos)
+				# Nobody waits behind the player's back, where he reads as nothing (or stands in the lens): round to a flank.
+				var hero := row.get("actor", null) as RigActor
+				if hero != null and is_instance_valid(hero) and absf(apart) < 0.5:
+					var off := angle_difference(hero.rotation.y, atan2(pos.x - player_pos.x, pos.z - player_pos.z))
+					if absf(off) > _FLANK_MAX_RAD:
+						apart = -signf(off) * 0.5
 				if ready and dist <= _attack_start_m(f):
 					if not _brain_begin_windup(f, pool):
 						f["cooldown_t"] = 0.25
