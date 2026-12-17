@@ -26,6 +26,7 @@ signal craft_failed(player_slot: int, reason: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 
 const CATEGORY_ORDER: Array[StringName] = [&"all", &"weapons", &"armour"]
@@ -1361,7 +1362,7 @@ func _render_preview_card() -> void:
 		yr_n = _ledger.current_year
 		if _ledger.is_slot_active(player_slot):
 			var st: Dictionary = _ledger.slot_state(player_slot)
-			maker_nm = String(st.get("name", maker_nm))
+			maker_nm = PlayerWords.name_for(player_slot, String(st.get("name", "")))
 			setl_nm = String(st.get("settlement", setl_nm))
 
 	var prov := Label.new()

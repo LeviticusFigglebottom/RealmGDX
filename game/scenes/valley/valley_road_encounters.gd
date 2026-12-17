@@ -22,6 +22,7 @@ signal encounter_closed(slot_id: int, encounter_id: String)
 signal encounter_action_executed(slot_id: int, encounter_id: String, action_id: String, receipt: Dictionary)
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
 const SCHEMA_FORMAT := "realm_valley_road_encounters/1"
 const SCHEMA_VERSION := 1
@@ -709,12 +710,12 @@ func _build_encounter_mesh(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		var prompt_txt := "[E] Parley & Trade"
+		var prompt_txt := "Parley & Trade"
 		if enc_id == "road_patrol":
-			prompt_txt = "[E] Hail Watchmen"
+			prompt_txt = "Hail Watchmen"
 		elif enc_id == "wandering_minstrel":
-			prompt_txt = "[E] Hear Ballads"
-		lbl.text = "%s\n%s" % [String(rec["title"]), prompt_txt]
+			prompt_txt = "Hear Ballads"
+		lbl.text = "%s\n%s" % [String(rec["title"]), _KeyCapKit.prompt_line(&"interact", prompt_txt)]
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

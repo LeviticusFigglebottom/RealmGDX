@@ -147,6 +147,7 @@
       "rule": 14
     },
     "game/ui/screens/hub_page.gd": {
+      "palette": 2,
       "rule": 4
     },
     "game/ui/screens/inventory_screen.gd": {
@@ -164,7 +165,7 @@
     "game/ui/screens/onboarding_overlay.gd": {
       "noun": 1,
       "palette": 1,
-      "rule": 10
+      "rule": 12
     },
     "game/ui/screens/player_screens_host.gd": {
       "rule": 5
@@ -193,7 +194,8 @@
       "rule": 17
     },
     "game/ui/valley_spell_hud.gd": {
-      "palette": 4
+      "palette": 1,
+      "rule": 9
     },
     "game/ui/world_hud_orchestrator.gd": {
       "noun": 66,
@@ -678,5 +680,5 @@
       "rule": 1
     }
   },
-  "total": 10545
+  "total": 10555
 }
