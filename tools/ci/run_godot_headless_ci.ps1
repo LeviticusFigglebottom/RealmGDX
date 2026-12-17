@@ -211,7 +211,10 @@ $godotSuites = @(
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
     @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" },
     @{ Name = "test_review_loot_provenance_text"; Script = "res://crafting/tests/test_review_loot_provenance_text.gd" },
-    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" }
+    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" },
+    # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
+    # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
+    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" }
 )
 
 if ($Profile -eq "full") {

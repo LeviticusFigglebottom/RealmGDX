@@ -1,0 +1,360 @@
+extends SceneTree
+## Region plan (docs/slice/region/PLAN_FORMAT.md): format, validity, the untouched basin, determinism with
+## Linux-measured golden digests, every honoured knob, real Chronicle settlements, purity of the sources.
+
+const RegionPlan := preload("res://world/region/region_plan.gd")
+const RegionPlanner := preload("res://world/region/region_planner.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+const RegionPlanValidator := preload("res://world/region/region_plan_validator.gd")
+
+## Golden digests, measured on Linux (Godot 4.8-beta5, x86_64). The planner uses only IEEE-exact arithmetic, so
+## Windows must print the same. If data/biomes, data/world/region_rules.json or region_basin.json change on
+## purpose, re-measure: the test prints the digests it got.
+const GOLDENS := {
+	"seed1_default": "8c6d114a06da05989c8b5a36a1588943b09eb08c870cc48dcdfbbfe259efff77",
+	"seed7_default": "008b52e2845136151e4f2e1386ce60ba8f7b655190e5caa11720177eb6e07c3c",
+	"seed424242_tiny_cold": "a61f871801c6982e1182e2d27a9676553654d0de7a3c52915abbf8b55992be3c",
+}
+
+var _passed := 0
+var _failed := 0
+
+
+func _check(cond: bool, label: String, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] %s%s" % [label, (" -- " + detail) if detail != "" else ""])
+	else:
+		_failed += 1
+		print("  [FAIL] %s%s" % [label, (" -- " + detail) if detail != "" else ""])
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _plan(seed_v: int, overrides: Dictionary = {}) -> Array:
+	var inputs := RegionPlanInputs.build(seed_v, RegionPlanInputs.demo_settlements(), 0, overrides)
+	return [RegionPlanner.plan(inputs), inputs]
+
+
+func _valid(plan: Dictionary, inputs: Dictionary) -> Dictionary:
+	return RegionPlanValidator.validate(plan, inputs, {})
+
+
+func _outlying(plan: Dictionary) -> int:
+	var c := 0
+	for h: Dictionary in plan["hamlets"]:
+		if not bool(h["hub"]):
+			c += 1
+	return c
+
+
+func _run() -> void:
+	var baseline_orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	print("==========================================================================")
+	print("REGION PLAN SUITE (format %s v%d)" % [RegionPlan.FORMAT, RegionPlan.VERSION])
+	print("==========================================================================")
+	var t0 := Time.get_ticks_msec()
+	var made := _plan(1)
+	var plan: Dictionary = made[0]
+	var inputs: Dictionary = made[1]
+	var plan_ms := Time.get_ticks_msec() - t0
+
+	# ---------------------------------------------------------------- A. format
+	_check(not inputs.has("error"), "[RGN-A1] inputs build from data/", String(inputs.get("error", "")))
+	_check(not plan.has("error") and String(plan.get("format", "")) == RegionPlan.FORMAT and int(plan.get("version", 0)) == RegionPlan.VERSION,
+			"[RGN-A2] planner returns a version %d plan" % RegionPlan.VERSION, "%d ms, %s" % [plan_ms, String(plan.get("error", ""))])
+	if plan.has("error") or inputs.has("error"):
+		print("REGION_PLAN: %d passed, %d failed" % [_passed, _failed + 1])
+		quit(1)
+		return
+	_check(RegionPlan.verify_digest(plan), "[RGN-A3] digest verifies", String(plan["digest"]))
+	_check(float(plan["bounds"]["size_m"]) == 2000.0, "[RGN-A4] default knobs give a 2 x 2 km valley", str(plan["bounds"]))
+	var back := RegionPlan.from_json_text(RegionPlan.to_json_text(plan))
+	_check(RegionPlan.compute_digest(back) == String(plan["digest"]) and bool(_valid(back, inputs)["ok"]),
+			"[RGN-A5] JSON round trip keeps the plan and its digest")
+
+	# ---------------------------------------------------------------- B. validity
+	var res := _valid(plan, inputs)
+	_check(bool(res["ok"]), "[RGN-B1] default plan passes the validator", str(res["errors"]))
+	var outl := _outlying(plan)
+	_check(outl >= 3 and outl <= 4 and (plan["hamlets"] as Array).size() >= 4 and (plan["hamlets"] as Array).size() <= 5,
+			"[RGN-B2] 3 or 4 outlying hamlets, 4 or 5 with the hub", "%d outlying" % outl)
+	var ids: Array = plan["biomes"]["ids"]
+	var min_share := 1.0
+	for s: float in plan["biomes"]["share"]:
+		min_share = minf(min_share, s)
+	_check(ids.size() >= 6 and min_share >= 0.02, "[RGN-B3] at least 6 biomes, each leading on 2 % of the valley or more",
+			"%s shares %s" % [str(ids), str(plan["biomes"]["share"])])
+	var chron_ok := true
+	var demo_ids := {}
+	for s: Dictionary in RegionPlanInputs.demo_settlements():
+		demo_ids[int(s["id"])] = String(s["name"])
+	for h: Dictionary in plan["hamlets"]:
+		chron_ok = chron_ok and demo_ids.has(int(h["settlement_id"])) and String(demo_ids[int(h["settlement_id"])]) == String(h["name"]) and not bool(h["synthetic"])
+	_check(chron_ok, "[RGN-B4] every hamlet is one of the given settlements, by id and name")
+	var region_bridges := 0
+	for b: Dictionary in plan["bridges"]:
+		if not bool(b["basin"]):
+			region_bridges += 1
+	var region_roads := 0
+	for r: Dictionary in plan["roads"]:
+		if not bool(r["basin"]):
+			region_roads += 1
+	_check(region_roads >= 5, "[RGN-B5] region roads exist beyond the basin's six", "%d region roads, %d region bridges" % [region_roads, region_bridges])
+	_check((plan["sites"] as Array).size() == 3, "[RGN-B6] default density gives 3 dungeon sites on 4 km2", str((plan["sites"] as Array).size()))
+	var w := RegionPlan.biome_weights_at(plan, 333.3, -712.25)
+	var wsum := 0.0
+	for v: float in w:
+		wsum += v
+	_check(w.size() == ids.size() and absf(wsum - 1.0) < 1.0e-4, "[RGN-B7] biome_weights_at returns K weights that add up to 1", "%f" % wsum)
+	var el: Dictionary = plan["elevation"]
+	var probe := 37 * int(el["n"]) + 61
+	_check(absf(RegionPlan.elevation_at(plan, float(el["origin"]) + 61.0 * float(el["cell_m"]), float(el["origin"]) + 37.0 * float(el["cell_m"]))
+			- float((el["data"] as PackedFloat32Array)[probe])) < 1.0e-4, "[RGN-B8] elevation_at returns the sample at a lattice point")
+
+	# The validator must bite: each of these broken copies has to be refused.
+	var broken := plan.duplicate(true)
+	(broken["sites"] as Array)[0]["pos"] = Vector2(40.0, 40.0)
+	broken["digest"] = RegionPlan.compute_digest(broken)
+	_check(not bool(_valid(broken, inputs)["ok"]), "[RGN-B9] a site moved into the basin is refused")
+	broken = plan.duplicate(true)
+	var cut := -1
+	for i in (broken["roads"] as Array).size():
+		var r: Dictionary = broken["roads"][i]
+		if not bool(r["basin"]) and (String(r["from"]).begins_with("hamlet") or String(r["to"]).begins_with("hamlet")):
+			cut = i
+			break
+	(broken["roads"] as Array).remove_at(cut)
+	broken["digest"] = RegionPlan.compute_digest(broken)
+	_check(cut >= 0 and not bool(_valid(broken, inputs)["ok"]), "[RGN-B10] a hamlet cut off from the roads is refused")
+	broken = plan.duplicate(true)
+	broken["bridges"] = []
+	for r: Dictionary in broken["roads"]:
+		r["bridges"] = []
+	broken["digest"] = RegionPlan.compute_digest(broken)
+	_check(not bool(_valid(broken, inputs)["ok"]), "[RGN-B11] a river crossing without a bridge is refused")
+	broken = plan.duplicate(true)
+	(broken["hamlets"] as Array)[1]["radius_m"] = 99.0
+	_check(not bool(_valid(broken, inputs)["ok"]), "[RGN-B12] an edited plan with a stale digest is refused")
+	broken = plan.duplicate(true)
+	var rp: PackedVector2Array = broken["river"]["points"]
+	rp[int(broken["river"]["basin_range"][0]) + 3] += Vector2(1.0, 0.0)
+	broken["river"]["points"] = rp
+	broken["digest"] = RegionPlan.compute_digest(broken)
+	_check(not bool(_valid(broken, inputs)["ok"]), "[RGN-B13] a moved basin river point is refused")
+
+	# ---------------------------------------------------------------- C. the basin is untouched
+	var builder := ValleyLandscapeBuilder.new()
+	builder.call("_build_splines_and_buckets")
+	var br: Array = plan["river"]["basin_range"]
+	var live_river: PackedVector2Array = builder.river_spline
+	var same := live_river.size() == int(br[1]) - int(br[0]) + 1
+	if same:
+		for i in live_river.size():
+			same = same and live_river[i] == (plan["river"]["points"] as PackedVector2Array)[int(br[0]) + i]
+	_check(same, "[RGN-C1] the plan's basin river is ValleyLandscapeBuilder.river_spline, point for point", "%d points" % live_river.size())
+	var roads_same := (builder.road_splines as Dictionary).size() == 6
+	for rid: String in (builder.road_splines as Dictionary).keys():
+		var mine := RegionPlan.find_by_id(plan["roads"], rid)
+		roads_same = roads_same and not mine.is_empty() and bool(mine["basin"]) \
+				and (mine["points"] as PackedVector2Array) == (builder.road_splines[rid] as PackedVector2Array)
+	_check(roads_same, "[RGN-C2] the basin's six roads are in the plan unchanged")
+	var basin_bridge := RegionPlan.find_by_id(plan["bridges"], "basin_bridge")
+	_check(float(plan["basin"]["half_m"]) == ValleyLandscapeBuilder.PLAYABLE_HALF_EXTENT
+			and not basin_bridge.is_empty() and (basin_bridge["pos"] as Vector2) == ValleyLandscapeBuilder.BRIDGE_CENTER,
+			"[RGN-C3] basin extent and bridge match the builder's constants")
+	var joins := true
+	var join_detail := ""
+	for ex: Dictionary in plan["basin"]["exits"]:
+		if String(ex["kind"]) != "road":
+			continue
+		var live: PackedVector2Array = builder.road_splines[String(ex["ref"])]
+		var found := false
+		for r: Dictionary in plan["roads"]:
+			if bool(r["basin"]):
+				continue
+			var pts: PackedVector2Array = r["points"]
+			for end: Array in [["from", 0, 1], ["to", pts.size() - 1, pts.size() - 2]]:
+				if String(r[end[0]]) == String(ex["id"]):
+					var out_dir := (pts[int(end[2])] - pts[int(end[1])]).normalized()
+					found = pts[int(end[1])] == live[live.size() - 1] and out_dir.dot(ex["dir"] as Vector2) > 0.9
+					join_detail += "%s:%s dot=%.3f " % [String(ex["id"]), String(r["id"]), out_dir.dot(ex["dir"] as Vector2)]
+		joins = joins and found
+	_check(joins, "[RGN-C4] a region road leaves each basin road exit from its last point, along its heading", join_detail)
+	var rpts: PackedVector2Array = plan["river"]["points"]
+	var b0 := int(br[0])
+	var b1 := int(br[1])
+	var up_dir := (rpts[b0] - rpts[b0 - 1]).normalized()
+	var in_dir := (rpts[b0 + 1] - rpts[b0]).normalized()
+	var out_dir2 := (rpts[b1] - rpts[b1 - 1]).normalized()
+	var dn_dir := (rpts[b1 + 1] - rpts[b1]).normalized()
+	_check(up_dir.dot(in_dir) > 0.97 and out_dir2.dot(dn_dir) > 0.97 and rpts[b0].distance_to(rpts[b0 - 1]) < 20.0 and rpts[b1].distance_to(rpts[b1 + 1]) < 20.0,
+			"[RGN-C5] the region river meets the basin's river ends without a gap or a kink",
+			"dots %.3f %.3f gaps %.2f %.2f" % [up_dir.dot(in_dir), out_dir2.dot(dn_dir), rpts[b0].distance_to(rpts[b0 - 1]), rpts[b1].distance_to(rpts[b1 + 1])])
+	var sy: PackedFloat32Array = plan["river"]["surface_y"]
+	_check(sy[0] > sy[b0] and sy[b0] > sy[b1] and sy[b1] > sy[sy.size() - 1], "[RGN-C6] the river falls all the way: north edge > basin in > basin out > south edge",
+			"%.2f %.2f %.2f %.2f" % [sy[0], sy[b0], sy[b1], sy[sy.size() - 1]])
+	builder = null
+
+	# ---------------------------------------------------------------- D. determinism
+	var again: Dictionary = _plan(1)[0]
+	_check(String(again["digest"]) == String(plan["digest"]) and RegionPlan.canonical_text(again) == RegionPlan.canonical_text(plan),
+			"[RGN-D1] same inputs give the same plan, byte for byte")
+	var p7: Dictionary = _plan(7)[0]
+	var p_tiny: Dictionary = _plan(424242, {"world.size": "tiny", "world.climate": "cold"})[0]
+	_check(String(p7["digest"]) != String(plan["digest"]), "[RGN-D2] another seed gives another plan")
+	var got := {"seed1_default": String(plan["digest"]), "seed7_default": String(p7["digest"]), "seed424242_tiny_cold": String(p_tiny["digest"])}
+	for name: String in GOLDENS.keys():
+		print("  GOLDEN %s %s" % [name, String(got[name])])
+		_check(String(GOLDENS[name]) == String(got[name]), "[RGN-D3] golden digest %s (Linux-measured)" % name,
+				"expected %s got %s" % [String(GOLDENS[name]), String(got[name])])
+	var shuffled: Array = RegionPlanInputs.demo_settlements()
+	shuffled.reverse()
+	var p_shuf := RegionPlanner.plan(RegionPlanInputs.build(1, shuffled, 0, {}))
+	_check(String(p_shuf["digest"]) == String(plan["digest"]), "[RGN-D4] the order of the settlement records does not matter")
+
+	# ---------------------------------------------------------------- E. seeds
+	var seeds_ok := true
+	var seed_detail := ""
+	for sv: int in [2, 3, 4, 5, 6, 7, 8, 99, 123456789, 0x7FFFFFFFFFFF]:
+		var mp := _plan(sv)
+		var r2 := _valid(mp[0], mp[1])
+		if not bool(r2["ok"]):
+			seeds_ok = false
+			seed_detail += "seed %d: %s " % [sv, str(r2["errors"])]
+	_check(seeds_ok, "[RGN-E1] ten more seeds all give valid plans", seed_detail)
+
+	# ---------------------------------------------------------------- F. knobs
+	var knob_cases := [
+		["world.size tiny", {"world.size": "tiny"}],
+		["world.size huge", {"world.size": "huge"}],
+		["world.size custom 3.5 km", {"world.size": "custom", "world.size_km": 3.5}],
+		["world.mountainousness 2", {"world.mountainousness": 2.0}],
+		["world.climate cold", {"world.climate": "cold"}],
+		["world.climate warm", {"world.climate": "warm"}],
+		["world.climate_spread 2", {"world.climate_spread": 2.0}],
+		["world.climate_axis radial", {"world.climate_axis": "radial"}],
+		["world.rainfall 0.5", {"world.rainfall": 0.5}],
+		["world.dungeon_density 0", {"world.dungeon_density": 0.0}],
+		["world.dungeon_density 2", {"world.dungeon_density": 2.0}],
+		["settlement.density 2", {"settlement.density": 2.0}],
+		["biomes.target_count 8", {"biomes.target_count": 8}],
+		["biomes.target_count 3", {"biomes.target_count": 3}],
+		["biomes.enabled six", {"biomes.enabled": ["birch_hills", "chalk_downs", "fen", "highland_moor", "steppe", "taiga"]}],
+		["biomes.weights", {"biomes.weights": {String(ids[0]): 0.0}}],
+		["biomes.patch_scale_km 0.5", {"biomes.patch_scale_km": 0.5}],
+		["biomes.climate_fidelity 0.1", {"biomes.climate_fidelity": 0.1}],
+		["biomes.edge_blend_m 160", {"biomes.edge_blend_m": 160.0}],
+	]
+	var by_name := {}
+	var digests := {String(plan["digest"]): "default"}
+	for kc: Array in knob_cases:
+		var mk := _plan(1, kc[1])
+		var kp: Dictionary = mk[0]
+		var kr := _valid(kp, mk[1])
+		var fresh := not digests.has(String(kp.get("digest", "")))
+		digests[String(kp.get("digest", ""))] = String(kc[0])
+		by_name[String(kc[0])] = kp
+		_check(bool(kr["ok"]) and fresh, "[RGN-F1] %s: a valid plan that differs from the others" % String(kc[0]),
+				"" if bool(kr["ok"]) else str(kr["errors"]))
+	_check(float(by_name["world.size tiny"]["bounds"]["size_m"]) == 1600.0 and float(by_name["world.size huge"]["bounds"]["size_m"]) == 2800.0
+			and float(by_name["world.size custom 3.5 km"]["bounds"]["size_m"]) == 1920.0, "[RGN-F2] world.size sets the valley's extent")
+	_check(float(by_name["world.mountainousness 2"]["elevation"]["max_y"]) > float(plan["elevation"]["max_y"]) + 10.0,
+			"[RGN-F3] world.mountainousness raises the relief", "%.1f vs %.1f" % [float(by_name["world.mountainousness 2"]["elevation"]["max_y"]), float(plan["elevation"]["max_y"])])
+	_check(by_name["world.climate cold"]["biomes"]["ids"] != ids and by_name["world.climate warm"]["biomes"]["ids"] != ids
+			and by_name["world.climate cold"]["biomes"]["ids"] != by_name["world.climate warm"]["biomes"]["ids"],
+			"[RGN-F4] world.climate changes which biomes the valley has",
+			"cold %s warm %s" % [str(by_name["world.climate cold"]["biomes"]["ids"]), str(by_name["world.climate warm"]["biomes"]["ids"])])
+	_check((by_name["world.dungeon_density 0"]["sites"] as Array).is_empty()
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() + int(by_name["world.dungeon_density 2"]["stats"].get("sites_unplaced", 0)) == 6
+			and (by_name["world.dungeon_density 2"]["sites"] as Array).size() >= 5,
+			"[RGN-F5] world.dungeon_density sets the number of dungeon sites", "%d at density 2" % (by_name["world.dungeon_density 2"]["sites"] as Array).size())
+	_check(_outlying(by_name["settlement.density 2"]) == 4 and _outlying(plan) == 3, "[RGN-F6] settlement.density gives 3 or 4 outlying hamlets")
+	_check((by_name["biomes.target_count 8"]["biomes"]["ids"] as Array).size() == 8 and (by_name["biomes.target_count 3"]["biomes"]["ids"] as Array).size() == 3,
+			"[RGN-F7] biomes.target_count sets the number of biomes")
+	var allowed := ["birch_hills", "chalk_downs", "fen", "highland_moor", "steppe", "taiga", String(plan["basin"]["biome"])]
+	var only_allowed := true
+	for id: String in by_name["biomes.enabled six"]["biomes"]["ids"]:
+		only_allowed = only_allowed and allowed.has(id)
+	_check(only_allowed, "[RGN-F8] biomes.enabled limits the biomes (the basin's own biome stays)", str(by_name["biomes.enabled six"]["biomes"]["ids"]))
+	_check(not (by_name["biomes.weights"]["biomes"]["ids"] as Array).has(String(ids[0])) or String(ids[0]) == String(plan["basin"]["biome"]),
+			"[RGN-F9] a biome weighted 0 leaves the valley", str(by_name["biomes.weights"]["biomes"]["ids"]))
+	_check(_mixed_samples(by_name["biomes.edge_blend_m 160"]) > _mixed_samples(plan) * 2, "[RGN-F10] biomes.edge_blend_m widens the blend",
+			"%d vs %d mixed samples" % [_mixed_samples(by_name["biomes.edge_blend_m 160"]), _mixed_samples(plan)])
+
+	# ---------------------------------------------------------------- G. a real Chronicle
+	if ClassDB.class_exists(&"Chronicle"):
+		var ch: Object = ClassDB.instantiate(&"Chronicle")
+		ch.call(&"set_threads", 2)
+		var created: bool = ch.call(&"create", DataRoot.preset_path("old_empire"), 1, DataRoot.schema_path())
+		_check(created, "[RGN-G1] Chronicle old_empire seed 1 is created")
+		if created:
+			ch.call(&"run_years", 2)
+			var setls: Array = ch.call(&"get_settlements")
+			var focus := int((setls[0] as Dictionary)["id"])
+			var ci := RegionPlanInputs.build(1, setls, focus, {})
+			var cp := RegionPlanner.plan(ci)
+			var cr := _valid(cp, ci)
+			_check(bool(cr["ok"]), "[RGN-G2] a plan from the Chronicle's own settlements is valid", str(cr["errors"]))
+			var names := {}
+			for s: Dictionary in setls:
+				names[int(s["id"])] = String(s["name"])
+			var all_real := true
+			var listing := ""
+			for h: Dictionary in cp["hamlets"]:
+				all_real = all_real and names.has(int(h["settlement_id"])) and String(names[int(h["settlement_id"])]) == String(h["name"])
+				listing += "%s=%s " % [String(h["id"]), String(h["name"])]
+			_check(all_real and int(cp["hamlets"][0]["settlement_id"]) == focus, "[RGN-G3] hub and hamlets are the Chronicle's settlements", listing)
+			var cp2 := RegionPlanner.plan(RegionPlanInputs.build(1, ch.call(&"get_settlements"), focus, {}))
+			_check(String(cp2["digest"]) == String(cp["digest"]), "[RGN-G4] the Chronicle-fed plan is deterministic", String(cp["digest"]))
+		ch = null
+	else:
+		_check(false, "[RGN-G1] class Chronicle is registered")
+	var empty := RegionPlanner.plan(RegionPlanInputs.build(5, [], 0, {}))
+	var er := RegionPlanValidator.validate(empty, RegionPlanInputs.build(5, [], 0, {}), {})
+	_check(bool(er["ok"]) and bool(empty["hamlets"][1]["synthetic"]) and int(empty["hamlets"][1]["settlement_id"]) == 0,
+			"[RGN-G5] with no settlements the hamlets are marked synthetic and the plan is still valid", str(er["errors"]))
+
+	# ---------------------------------------------------------------- H. purity of the sources
+	var forbidden := RegEx.new()
+	forbidden.compile("\\b(randf|randi|randf_range|randi_range|randomize|sin|cos|tan|asin|acos|atan|atan2|pow|exp|log|var_to_bytes|store_var|get_tree)\\s*\\(|\\b(RandomNumberGenerator|Time|OS|Engine|FileAccess|DirAccess|Input)\\.")
+	var nouns: Array = []
+	for b: Dictionary in inputs["biomes"]:
+		nouns.append(String(b["id"]))
+	for p: Dictionary in inputs["pois"]:
+		nouns.append(String(p["id"]))
+	var hits := ""
+	for file: String in ["region_plan.gd", "region_planner.gd", "region_plan_validator.gd"]:
+		var src := FileAccess.get_file_as_string("res://world/region/" + file)
+		var code := ""
+		for line: String in src.split("\n"):
+			var hash_at := line.find("#")
+			code += (line.substr(0, hash_at) if hash_at >= 0 else line) + "\n"
+		for m: RegExMatch in forbidden.search_all(code):
+			hits += "%s:%s " % [file, m.get_string()]
+		for noun: String in nouns:
+			if code.contains("\"" + noun + "\""):
+				hits += "%s:noun '%s' " % [file, noun]
+	_check(hits == "", "[RGN-H1] planner sources: no raw RNG, clock, OS, files, C-library maths or registry nouns", hits)
+
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - baseline_orphans
+	_check(orphans == 0, "[RGN-H2] zero orphan nodes", str(orphans))
+	print("REGION_PLAN: %d passed, %d failed, %d ms" % [_passed, _failed, Time.get_ticks_msec() - t0])
+	quit(0 if _failed == 0 else 1)
+
+
+## Number of biome samples that are a blend (no single weight is 255).
+func _mixed_samples(plan: Dictionary) -> int:
+	var data: PackedByteArray = plan["biomes"]["data"]
+	var k := (plan["biomes"]["ids"] as Array).size()
+	var mixed := 0
+	for s in data.size() / k:
+		var pure := false
+		for b in k:
+			if data[s * k + b] == 255:
+				pure = true
+		if not pure:
+			mixed += 1
+	return mixed
