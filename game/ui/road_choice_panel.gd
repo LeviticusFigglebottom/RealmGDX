@@ -1,0 +1,249 @@
+class_name RoadChoicePanel
+extends Control
+## The first question of a new journey, asked properly (lane prod-first-look): a gilt panel low on the screen with the
+## valley still in sight above it, the question, and two large plaques side by side. Each plaque names its key as the
+## player has it bound (`dialogue_choice_1` / `dialogue_choice_2`); left / right and the confirm key, a pad, or the
+## mouse work too; the back key leaves the question for later (it waits on the corner card and in the journal).
+##
+##   panel.configure(offer, text_scale); panel.open()     # offer: quests/data/orientation.json `offer`
+##   panel.chosen.connect(func(id): ...)                   # "begin" | "skip" | "later"
+##
+## The owner holds the modal state (cursor, player input, HUD). Per slot; no singleton; InputMap actions only.
+
+signal chosen(id: String)
+
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const KeyCap := preload("res://ui/kit/ui_keycap.gd")
+
+const WIDTH := 1000.0
+const PICK_ACTIONS: Array[StringName] = [&"dialogue_choice_1", &"dialogue_choice_2"]
+const CONFIRM_ACTIONS: Array[StringName] = [&"ui_accept", &"dialogue_confirm", &"interact"]
+const LEFT_ACTIONS: Array[StringName] = [&"ui_left", &"dialogue_prev", &"ui_up"]
+const RIGHT_ACTIONS: Array[StringName] = [&"ui_right", &"dialogue_next", &"ui_down"]
+const LATER_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel", &"pause"]
+## Keys still held from the walk in must not answer the question.
+const DEAF_S := 0.35
+const FADE_S := 0.35
+
+var text_scale := 1.0
+var selected := 0
+var panel: PanelContainer
+var buttons: Array[Button] = []
+var _inners: Array[MarginContainer] = []
+var _offer: Dictionary = {}
+var _open_ms := 0
+var _done := false
+
+
+func _init() -> void:
+	name = "RoadChoicePanel"
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+func configure(offer: Dictionary, p_text_scale: float = 1.0) -> void:
+	_offer = offer
+	text_scale = p_text_scale
+
+
+func open() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # overhaul-ok: empty root; hosts the panel, draws nothing
+	if panel == null:
+		_build()
+	visible = true
+	_done = false
+	_open_ms = Time.get_ticks_msec()
+	_layout()
+	_layout.call_deferred()
+	_focus(0)
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, FADE_S)
+	if not get_viewport().size_changed.is_connected(_layout):
+		get_viewport().size_changed.connect(_layout)
+
+
+func _exit_tree() -> void:
+	if get_viewport() != null and get_viewport().size_changed.is_connected(_layout):
+		get_viewport().size_changed.disconnect(_layout)
+
+
+func _build() -> void:
+	theme = Art.theme("menu_gilt", text_scale)
+	panel = PanelContainer.new()
+	panel.name = "Panel"
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override(&"separation", 12)
+	panel.add_child(col)
+
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override(&"separation", 18)
+	col.add_child(head)
+	head.add_child(_flourish(false))
+	var title := Label.new()
+	title.name = "Title"
+	title.theme_type_variation = &"TitleLabel"
+	title.text = String(_offer.get("title", ""))
+	head.add_child(title)
+	head.add_child(_flourish(true))
+
+	var body := Label.new()
+	body.name = "Body"
+	body.text = String(_offer.get("body", ""))
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 600.0
+	col.add_child(body)
+
+	var row := HBoxContainer.new()
+	row.name = "Plaques"
+	row.add_theme_constant_override(&"separation", 18)
+	col.add_child(row)
+	for i in 2:
+		var id := "begin" if i == 0 else "skip"
+		row.add_child(_plaque(i, id, String(_offer.get(id, "")), String(_offer.get(id + "_hint", ""))))
+
+	var foot := HBoxContainer.new()
+	foot.name = "Foot"
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override(&"separation", 8)
+	col.add_child(foot)
+	var pad: bool = KeyCap.pad_connected()
+	for part: Array in [[&"ui_accept", "Choose the lit one"], [&"menu_back", "Decide later, from your journal"]]:
+		var caps: PackedStringArray = KeyCap.action_caps(part[0], pad)
+		if caps.is_empty():
+			continue
+		if foot.get_child_count() > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size.x = 20.0
+			foot.add_child(gap)
+		foot.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 13.0))
+		var l := Label.new()
+		l.theme_type_variation = &"SubtitleLabel"
+		l.text = String(part[1])
+		foot.add_child(l)
+
+
+func _flourish(flip: bool) -> TextureRect:
+	var t: TextureRect = Art.image("hud_iron/flourish_gilt")
+	t.flip_h = flip
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return t
+
+
+func _plaque(i: int, id: String, words: String, hint: String) -> Button:
+	var b := Button.new()
+	b.name = "Plaque_%s" % id
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_ALL
+	for st: String in ["normal", "disabled"]:
+		b.add_theme_stylebox_override(st, Art.slice("menu_gilt/card"))
+	for st: String in ["hover", "focus", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(st, Art.slice("menu_gilt/card_selected"))
+	b.pressed.connect(func() -> void: _choose(id))
+	b.focus_entered.connect(func() -> void: selected = i)
+	b.mouse_entered.connect(func() -> void: _focus(i))
+	buttons.append(b)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["margin_left", "margin_right"]:
+		m.add_theme_constant_override(side, 20)
+	for side: String in ["margin_top", "margin_bottom"]:
+		m.add_theme_constant_override(side, 14)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(m)
+	_inners.append(m)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(row)
+	var caps: PackedStringArray = KeyCap.action_caps(PICK_ACTIONS[i])
+	if not caps.is_empty():
+		row.add_child(KeyCap.new(caps[0], Metrics.text_scale(text_scale), 18.0))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override(&"separation", 2)
+	row.add_child(col)
+	var t := Label.new()
+	t.theme_type_variation = &"HeadingLabel"
+	t.text = words
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(t)
+	var h := Label.new()
+	h.text = hint
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_theme_font_size_override(&"font_size", Metrics.font(16.0, text_scale, Metrics.FLOOR_BODY))
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(h)
+	m.minimum_size_changed.connect(func() -> void: _layout.call_deferred())
+	return b
+
+
+func _layout() -> void:
+	if panel == null or not is_inside_tree():
+		return
+	var canvas := Metrics.canvas_size(get_viewport())
+	var safe := Metrics.safe_rect(canvas)
+	var w := minf(WIDTH * minf(Metrics.text_scale(text_scale), 1.3), safe.size.x)
+	panel.custom_minimum_size.x = w
+	for i in buttons.size():
+		buttons[i].custom_minimum_size.y = _inners[i].get_combined_minimum_size().y
+	panel.reset_size()
+	panel.size.x = w
+	panel.position = Vector2((canvas.x - w) * 0.5, maxf(safe.position.y, safe.end.y - panel.size.y)).round()
+
+
+func _focus(i: int) -> void:
+	selected = clampi(i, 0, buttons.size() - 1)
+	if buttons[selected].is_inside_tree():
+		buttons[selected].grab_focus()
+
+
+func _choose(id: String) -> void:
+	if _done or Time.get_ticks_msec() - _open_ms < int(DEAF_S * 1000.0):
+		return
+	_done = true
+	chosen.emit(id)
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or _done or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventMouse:
+		return
+	for i in PICK_ACTIONS.size():
+		if _is(event, [PICK_ACTIONS[i]]):
+			_take()
+			_focus(i)
+			_choose("begin" if i == 0 else "skip")
+			return
+	if _is(event, LEFT_ACTIONS):
+		_take()
+		_focus(0)
+	elif _is(event, RIGHT_ACTIONS):
+		_take()
+		_focus(1)
+	elif _is(event, CONFIRM_ACTIONS):
+		_take()
+		_choose("begin" if selected == 0 else "skip")
+	elif _is(event, LATER_ACTIONS):
+		_take()
+		_choose("later")
+	elif event is InputEventKey or event is InputEventJoypadButton:
+		_take()      # nothing else answers while the question stands
+
+
+func _take() -> void:
+	get_viewport().set_input_as_handled()
+
+
+static func _is(event: InputEvent, actions: Array) -> bool:
+	for a: StringName in actions:
+		if InputMap.has_action(a) and event.is_action_pressed(a):
+			return true
+	return false
