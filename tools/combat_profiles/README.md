@@ -23,7 +23,7 @@ python3 -m pytest -q -p no:cacheprovider tools/combat_profiles/tests
 | P04 | The spec's own summary line holds (third person light: totals 26/42/51/46/64 f, stamina 9/14/16/10/24, parry 150/167/117/133/100 ms, i-frames 367/300/267/300/250 ms). |
 | P05 | First person is shorter in every timing row and cheaper in light stamina; no hyper armour in first person. The bow's longer first-person hold before sway is reported as info (the spec chose it). |
 | P06 | Block arcs 120 degrees (cos 0.5) and 140 degrees (cos 0.34), 0.15 m first-person forgiveness capsule, NPCs on `tp`. |
-| P07 | Each weapon id exists in `data/combat/weapons.json`; reach is within 0.05 m of the voxel weapon's measured tip reach (`docs/combat-profiles/measured_reach.json`, written by `game/combat/tests/measure_weapon_reach.gd`) and the family hit cone `arc_deg` is no wider than the tip sweeps; `weapons.json` and `FALLBACK_WEAPONS` agree on the nominal reach; bow draw and hold match `draw_time` / `hold_time`; hands agree. |
+| P07 | Each weapon id exists in `data/combat/weapons.json`; reach is within 0.05 m of how far the voxel weapon's tip gets within 30 degrees of the aim, measured (a longer side reach is printed as information) (`docs/combat-profiles/measured_reach.json`, written by `game/combat/tests/measure_weapon_reach.gd`) and the family hit cone `arc_deg` is no wider than the tip sweeps; `weapons.json` and `FALLBACK_WEAPONS` agree on the nominal reach; bow draw and hold match `draw_time` / `hold_time`; hands agree. |
 | P08 | After the archetype multipliers, chain and cancel frames still fall inside the resolved recovery. |
 | P09 | `telegraph_min_ms` (400) is in `data/combat/feedback.json` (a warning until it is), and which NPC windups the FSM will clamp up to the 24-frame floor. |
 
@@ -40,7 +40,7 @@ which is GDScript's `roundi`. This reading is inferred; if the port chooses othe
 
 - **Reach is measured, not derived.** The voxel weapons are shorter than the smooth meshes the spec's
   reach column was written for (arming sword 1.50 m then, 1.25 m now; spear 2.55 m then, 1.55 m now).
-  `reach_m` is the tip's farthest flat distance from the hero's axis during ACTIVE frames, from
+  `reach_m` is the tip's farthest flat distance from the hero's axis during ACTIVE frames, within 30 degrees of the aim, from
   `measured_reach.json`. `weapons.json` `reach_m` is the nominal design reach that grid lengths derive
   from (`tools/gear_grids`), and is no longer added to an offset.
 - **lucerne_warhammer** has its own row, `wpn.polearm.lucerne` (two-handed, nominal 1.9 m);
