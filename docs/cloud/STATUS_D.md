@@ -6,7 +6,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: spike + integration `187b7e51` + C's region plan `ad0d6ad7` + callers, draw-call counter, safety | `claude/cloud-d-paging` | 40add6c2 | merged, conflicts settled, pushed | `test_region_pages` 20/20, `test_region_plan` 66/66 (Linux, 4 cores). Belorgard with the region off: every `load_digest_probe` line equals integration `187b7e51` (headless, cold, ALL `95ddd42d37cc5afe`) | none |
+| base: spike + integration `d1a0c32f` + C's region plan `ad0d6ad7` + callers, draw-call counter, safety | `claude/cloud-d-paging` | 0bb26f87 | merged, conflicts settled, pushed | `test_region_pages` 20/20, `test_region_plan` 66/66 (Linux, 4 cores). Belorgard with the region off: every `load_digest_probe` line equals integration `187b7e51` (headless, cold, ALL `95ddd42d37cc5afe`) | none |
 | 1 safety: arrivals held until the ground is live, dungeon at x = 8192, world position over `hamlet_idx` | `claude/cloud-d-safety` (merged into `claude/cloud-d-paging` `40add6c2`) | 56b66961 | done; three points for the PC lead in the Log | `test_region_safety` 72/72; barrow save 11/11 and 11/11, spell barrow 6/6, dungeon combat 6/6, valley barrow 5/5, economy 54/54, mounts 97/97; singleton lint 0, input lint 0; `save_audit --check` OK | barrow in first person, strafing along a torch-lit wall: weapon shimmer at x = 8192; quick save and load at about (600, 100) with the region on |
 | 2 region plan as the world (`RegionDesign` from C's plan, noise in the kernel, all pages, outer rise) | `claude/cloud-d-plan` | - | running since 07:05 | - | - |
 | 3 draw calls: headless counter done; far trees per 256 m, undergrowth and far ring wait for part 2 | `claude/cloud-d-drawcalls` (merged into `claude/cloud-d-paging`) | 54d5c7ae | counter done and calibrated; the changes themselves not started | `test_draw_call_count` 29/29; what the page adds matches the PC within 2 calls on all ten views | (32, 224) heading 337 and (224, 96) heading 292, region off and on: read the counter; the ten highroad views again with sun shadows off |
@@ -94,3 +94,13 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 - Shared files edited: `valley_world.gd` (`build_valley`, `_setup_collision_and_fallnet`, `teleport_player`, `out_of_world`,
   `query_water_y`, `_physics_process`, new functions), `living_valley.gd` (`action_toggle_dungeon`, `_travel_to_hamlet`),
   `fall_net.gd` (`_respawn`: optional `place`), `valley_economy_binding.gd`, `valley_economy_save.gd`, `docs/SAVES.md`.
+
+### 2026-12-17 08:30 UTC
+- INBOX_D 07:25 read. **`claude/cloud-d-paging` `0bb26f87` has integration `d1a0c32f` merged.** One conflict, `voxel_overworld.gd`: the
+  spike's `water_material()` kept beside the new falls spray and mist. On the merged head: safety 72/72, callers 14/14, pages 20/20,
+  draw-call counter 29/29. Belorgard with the region off against `d1a0c32f`: every digest line equal but `tree` (and `ALL`, which
+  holds it), which is the dungeon node's origin at 8192 as reported at 08:05.
+- A thought on SOAK-07's "Object went too far away": that is not from this lane (integration has the dungeon at 1400), but when
+  this branch is merged the dungeon sits at x = 8192, so any check of the kind "too far from the origin" will meet it. Worth a
+  look by whoever has SOAK-07.
+- Part 2 (region plan as the world) is still running; its first WIP is pushed on `claude/cloud-d-plan` (`322c9af9`).
