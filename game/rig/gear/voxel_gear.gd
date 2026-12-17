@@ -109,8 +109,10 @@ class StaffRig extends Node3D:
 static func data() -> Dictionary:
 	if _data.is_empty():
 		var path := data_path if data_path != "" else CombatData.data_dir().path_join(DATA_FILE)
-		var txt := FileAccess.get_file_as_string(path)
-		var parsed = JSON.parse_string(txt)
+		# Data packs (lane c-packs): "" unless a pack or theme layer touches this file under the data root.
+		var layered := DataPacks.overlaid_rel(path)
+		var txt := FileAccess.get_file_as_string(path) if layered == "" else ""
+		var parsed = JSON.parse_string(txt) if layered == "" else DataPacks.load_json(layered)
 		if parsed is Dictionary:
 			_data = parsed
 		else:

@@ -1204,6 +1204,11 @@ class _StreamBiomeLoader extends RefCounted:
 
 	func _json(file_name: String) -> Dictionary:
 		var p := data_dir.path_join(file_name)
+		# Data packs (lane c-packs): "" unless a pack or theme layer touches this file under the data root.
+		var layered := DataPacks.overlaid_rel(p)
+		if layered != "":
+			var merged: Variant = DataPacks.load_json(layered)
+			return merged if merged is Dictionary else {}
 		if not FileAccess.file_exists(p):
 			return {}
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

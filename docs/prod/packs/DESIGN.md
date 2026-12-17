@@ -22,6 +22,14 @@ A later layer wins. The order never depends on directory listing order: packs ar
   The theme *layer* is the optional `themes/<theme>/overrides/` tree, which patches core files the same way a
   pack does. Fantasy has no `overrides/` folder, so today the layer is empty. A pack patches theme documents
   at `data/themes/<theme>/...` like any other file.
+- **What the theme layer may replace.** Exactly what a pack may: rows of the open registries (add, override,
+  remove, replace) and whole values, under the same validation. What it may not: anything under a closed folder
+  (`config/`, `input/`, `l10n/`, `packs/`), the rule file, any `themes/...` document (a theme's words are its
+  own files, not overrides of another theme's), a path that is not lower case, or the order of an append-only
+  collection. It has no manifest, so it cannot remove a file and has no priority: it always sits directly above
+  core and below every pack. Only `*.json` files are read from it. Its changes are reported under
+  `theme:<id>`; a pack that changes what the theme changed wins and is *not* listed as a conflict between
+  packs (the theme is part of the game the player chose, not a second mod).
 - **With no theme overrides and no enabled pack the resolver adds nothing**: `DataPacks.load_json(rel)` is
   `DataRoot.load_core_json(rel)`, and `DataPacks.has_overlay(rel)` is false for every path, so a migrated
   loader runs the same code on the same bytes as before. Whether anything *could* be layered is answered from
@@ -97,7 +105,25 @@ A pack file at `data/<rel>` is merged onto the lower layers' document at the sam
    legal, deterministic, and listed under "Conflicts between packs" in the report. Two *folders* that claim the
    same pack id are a different thing: both are refused, because choosing one would depend on listing order.
 
-12. **Siblings alike.** What a loader was written against is the data the game ships, so every value a pack
+12. **Remove, then add.** A removed row is gone; nothing remembers its content. A later layer that names the
+   same id therefore *adds a row*: it is validated as a new row (id pattern, required keys, siblings alike), it is
+   appended at the end like any new row, and its event is `add` with `previous` set to the layer that removed
+   it. When that layer is another pack the event is a conflict between packs ("pack:b wins over pack:a (add)").
+   An override written against the game's row and loaded after a pack that removed the row is the hard case:
+   it holds only the changed fields. Where the collection has required keys it is refused, and the reason says
+   who removed the row; where it has none it is added and a warning names up to three keys that every other
+   row has and it lacks. The resolver does not resurrect the core row to merge onto: which pack's intent would
+   win must not depend on a hidden copy, and the loser is told in plain words. A second remove of a row
+   already removed is a no-op that names the first remover. Remove and add of one id inside one pack is that
+   pack's own business (`remove` over the lower layer, then `add` over itself): legal, no conflict, and the row
+   moves to the end; `"$pack": "replace"` keeps the place. In an append-only collection the remove is refused,
+   so the row that follows is an ordinary override. The same holds for files: `remove_files` over a pack's
+   file, then a third pack shipping that file again, is `add file` with `previous` = the remover.
+13. **Ids that differ only by letter case.** Row ids are compared exactly, on every platform. A new row whose id
+   equals an existing row's except for letter case (`Deer` beside `deer`) is added as its own row and reported
+   with a warning: legal, never an override, almost always a mistake. (File paths are stricter: lower case
+   only.)
+14. **Siblings alike.** What a loader was written against is the data the game ships, so every value a pack
    brings is held to the shape of its siblings, at every depth (`DataPackMerge.siblings_alike`):
    a row added, overridden or replaced, to the rows its collection had when that pack's turn came; a brand-new
    file of a one-file-per-id registry, to all the core files of that registry between them; a new theme's
@@ -168,7 +194,7 @@ Packs are untrusted input and are **data only**.
 | Order never depends on listing | Packs sort by (priority, id); files and folders are sorted by name before use; two folders with one id refuse both. The fingerprint, the merged documents and the report text are equal for any order the folders are handed over in (tested both ways). |
 | Safe from several threads | Loaders run on worker threads. The layer set is built under a lock and published whole; merges of layered files take the same lock. The no-pack path takes no lock. |
 | Malformed input cannot crash | Unreadable, non-UTF-8, BOM-prefixed or unparsable JSON rejects that file with a reason. A key that appears twice in one object rejects the file in the game and in `mod_lint` alike (read off the text before parsing: the engine's parser would keep the last one silently), and so do `NaN` and `Infinity`. |
-| No type confusion | A value keeps the kind the loaders were written for: a merge never changes the kind under an existing key; whatever is new or replaced is held to its siblings at every depth (§3.12); a pack cannot remove a file the game ships, a top-level key, or a row of an append-only collection. |
+| No type confusion | A value keeps the kind the loaders were written for: a merge never changes the kind under an existing key; whatever is new or replaced is held to its siblings at every depth (§3.14); a pack cannot remove a file the game ships, a top-level key, or a row of an append-only collection. |
 | Report text cannot be forged | Every field of a report event that came from a pack (ids, keys, reasons quoting pack text) is one line, at most 300 characters, with control characters, line and paragraph separators and direction marks written as `\uXXXX`. Manifest text shown to the player obeys the string rules and holds no control characters. |
 | Closed registries | `config/`, `input/`, `l10n/`, `packs/` and a theme's `overrides/` never take overlays. |
 
@@ -180,7 +206,8 @@ DataPacks.has_overlay(rel) -> bool         does any layer above core touch this 
 DataPacks.list_json(dir_rel) -> Array      sorted JSON file names in a folder, after every layer
 DataPacks.theme_rel(sub) -> String         "themes/<active>/<sub>", or the default theme's when the active one lacks it
 DataPacks.theme_json(sub) -> Variant       load_json(theme_rel(sub))
-DataPacks.content_key() -> String          "" as shipped; else a hash of theme + layers, for cache keys
+DataPacks.content_key() -> String          "" as shipped; else a hash of theme + layers. World caches do not call it
+                                           directly: they call ShippedCache.data_key(), the one cache hook
 DataPacks.active_theme() / set_active_theme(id)
 DataPacks.configure({theme, mods_dir, pack_dirs, enabled}) / reset()
 DataPacks.layers() / report() / report_text() / fingerprint() / conflicts(events)
@@ -205,9 +232,11 @@ SHA-256 over the ordered layers and their bytes: a save or a network peer can re
 
 ### Caches built from data
 
-A cache on disk whose content depends on design data must not outlive a change of that data. The two the game
-has (`user://cache/craft_*.bin` of `VoxelCraftJob`, `user://cache/voxel_field_*.bin` of `VoxelTerrainField`) key
-their files by a hash of scripts and core data files; both now add `DataPacks.content_key()`. It is `""` for the
+A cache on disk whose content depends on design data must not outlive a change of that data. There is one hook,
+`ShippedCache.data_key()` (`game/core/shipped_cache.gd`, the perf lane's file): the shipped caches fold it into
+every file name, and the two `user://` caches (`craft_*.bin` of `VoxelCraftJob`, `voxel_field_*.bin` of
+`VoxelTerrainField`) add it to keys that already hash scripts and core data files. Its pack part is
+`DataPacks.content_key()`. It is `""` for the
 game as shipped (default theme, nothing layered), so those keys, and every cache file already on a player's
 disk, are what they were; with a pack or another theme it is a SHA-256 over the theme id, the theme's own
 documents and `fingerprint()`. A cache written without a pack is therefore never read with one, nor the
@@ -240,6 +269,14 @@ live for the process, and a pack set changes only at start.
 - Unknown file types stay "ignored and listed" instead of refusing the pack (a pack may carry a README, a
   licence, preview art). They are never opened, and the extension deny-list covers every script, scene,
   resource, shader, archive and executable type as defence in depth.
+- Fifth review: a row or file put back after another layer removed it is a new row / file, reported with the
+  remover as `previous` and listed as a conflict when both are packs (it used to be a plain `add` with no hint);
+  a part of a removed row is refused or warned about, never merged onto a hidden copy; ids that differ only by
+  letter case are warned about; `ShippedCache.data_key()` is the single cache hook, shared with the perf lane;
+  the creature kit, the gear volumes and the valley's biome palettes read through the resolver. What a theme
+  layer may do is written down (§1) and tested: everything a pack may do to rows of open registries, nothing to
+  closed folders, to the rule file, to any theme's documents, to append-only order; it has no manifest, so it
+  removes no file and has no priority.
 - Third review: the game refuses duplicate keys itself (it used to be the lint only); a pack cannot remove a
   file the game ships, drop or retype a top-level key, or forge report lines (control and direction characters
   are escaped, fields capped at 300 characters); manifest text obeys the string rules.

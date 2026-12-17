@@ -1683,3 +1683,32 @@ func _test_fifth_review() -> void:
 	CreatureSpec.clear_cache()
 	_check(_json(CreatureSpec.load_species("horse")) == horse0 and CreatureSpec.species_ids() == ids0, "creature.core_again_without_the_pack")
 	CreatureSpec.clear_cache()
+
+	# --- the two readers that were still plain FileAccess: the gear volumes and the valley's biome palettes
+	VoxelGear.clear_cache()
+	var gear0 := _json(VoxelGear.data())
+	_check(gear0 == _json(_raw("combat/voxel_gear_volumes.json")), "gear.no_pack_is_the_file")
+	var item0 := String(((_raw("combat/voxel_gear_volumes.json") as Dictionary)["items"] as Dictionary).keys()[0])
+	var shared0 := _raw("biomes/_shared_palette.json") as Dictionary
+	var group0 := String((shared0["groups"] as Dictionary).keys()[0])
+	var world := VoxelWorld.new()
+	var stream0: Variant = ValleyWorld._StreamBiomeLoader.new(world, DataRoot.path("biomes"))
+	_check(_json(stream0._json("_shared_palette.json")) == _json(shared0) and (stream0._json("no_such_biome.json") as Dictionary).is_empty(),
+			"valleybiome.no_pack_is_the_file")
+	var gear_pack := _make_pack("gear", "gear_pack", {
+		"combat/voxel_gear_volumes.json": {"items": {item0: {"doc": "changed by a pack"}}},
+		"biomes/_shared_palette.json": {"groups": {group0: {"pack_note": "seen"}}},
+	})
+	DataPacks.configure({"pack_dirs": [gear_pack]})
+	VoxelGear.clear_cache()
+	_check(String(VoxelGear.item(item0).get("doc", "")) == "changed by a pack"
+			and (VoxelGear.data()["items"] as Dictionary).size() == ((_raw("combat/voxel_gear_volumes.json") as Dictionary)["items"] as Dictionary).size(),
+			"gear.pack_row_is_seen")
+	var stream1: Variant = ValleyWorld._StreamBiomeLoader.new(world, DataRoot.path("biomes"))
+	_check(String((((stream1._json("_shared_palette.json") as Dictionary)["groups"] as Dictionary)[group0] as Dictionary).get("pack_note", "")) == "seen",
+			"valleybiome.pack_row_is_seen")
+	_check(_events(DataPacks.report(), "reject").is_empty(), "gear.pack_is_clean", _json(_events(DataPacks.report(), "reject")))
+	DataPacks.reset()
+	VoxelGear.clear_cache()
+	_check(_json(VoxelGear.data()) == gear0, "gear.core_again_without_the_pack")
+	VoxelGear.clear_cache()

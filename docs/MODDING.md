@@ -137,6 +137,20 @@ A later layer wins. The order never depends on the order of `enabled.json` or of
 two packs change the same row, the later one wins field by field, and the report lists it under
 "Conflicts between packs".
 
+**When another pack removed the row you change.** The row is gone by the time your pack loads, so what you wrote
+for it arrives as a new row: it goes to the end of the list, it must hold everything a new row must hold, and
+the report lists it under "Conflicts between packs" (`pack:yours wins over pack:theirs (add)`). If you wrote only
+the fields you wanted to change, you get a warning naming the fields every other row has and yours lacks, or a
+refusal where the game requires them. Write the whole row if your pack must work beside one that removes it.
+Removing and adding the same id inside one pack is allowed and moves the row to the end; use
+`"$pack": "replace"` to keep its place.
+
+**Ids are case-sensitive.** `Deer` beside the game's `deer` is a second row, never an override. It is almost
+always a typing mistake, so the report warns about it.
+
+**Animals.** `data/creatures/<id>.json` is one species per file; `bones`, `parts` and `legs` are lists merged by
+`name`. A new file adds a species; a file with the id of one of the game's changes it.
+
 ## 5. What is refused
 
 The whole pack is refused when:

@@ -827,22 +827,6 @@
    ]
   },
   {
-   "id": "combat.voxel_gear_grids",
-   "match": "combat/voxel_gear_grids.json",
-   "collections": [
-    {
-     "path": "legend",
-     "kind": "map",
-     "required": []
-    },
-    {
-     "path": "items",
-     "kind": "map",
-     "required": []
-    }
-   ]
-  },
-  {
    "id": "combat.voxel_gear_volumes",
    "match": "combat/voxel_gear_volumes.json",
    "collections": [
