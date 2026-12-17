@@ -1049,12 +1049,13 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 		var w := float(c.windup)
 		var live := float((c.active as Array)[1]) - w
 		var hit := w + live * (1.0 - pow(0.5, 1.0 / RigCombatMotion.STRIKE_POW))
-		var early := 0.0 if fsm.charging else (0.09 if fsm.heavy else 0.06)
+		# (long enough that the blade is seen on its way in, also at 30 frames a second; not before half the coil is wound)
+		var early := 0.0 if fsm.charging else minf(0.16 if fsm.heavy else 0.12, w * 0.5)
 		if i <= 1 and ct > w - early:
 			i = 1
 			a = _pose_for(keys[1][1], ready)
 			b = _pose_for(keys[2][1], ready)
-			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.35)
+			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.7)
 		elif i == 0:
 			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001))
 		else:

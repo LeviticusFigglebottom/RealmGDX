@@ -39,6 +39,8 @@ var _rows: Array = []
 var _verbose := false
 var _only := ""
 var _kit := "soldier"
+var _planting := false        # a fault stands on purpose: _check only notes that it was seen
+var _seen := 0
 
 
 func _initialize() -> void:
@@ -46,6 +48,9 @@ func _initialize() -> void:
 
 
 func _check(ok: bool, view: String, check: String, what: String) -> void:
+	if _planting:
+		_seen += 0 if ok else 1
+		return
 	_n += 1
 	var k := view + " " + check
 	var c: Array = _by_check.get(k, [0, 0])
@@ -84,6 +89,7 @@ func _run() -> void:
 		_third_person(stage)
 	if view != "3p":
 		await _first_person(stage)
+	_planted(stage)
 	stage.queue_free()
 	await process_frame
 	print("")
@@ -128,6 +134,47 @@ func _arm(actor: RigActor, arch: String, shield: String) -> Array:
 	actor.anim.spell_gesture = &"flame" if arch == "spell_staff" else &""
 	actor.vitals.stamina = actor.vitals.max_stamina
 	return [item, sh]
+
+
+# ---------- does it fail when it should? ----------
+
+## Each shared measure is given a thing that is plainly wrong, and must say so.
+func _planted(stage: Node3D) -> void:
+	var sword := WeaponKit.make_archetype("arming_sword")
+	var axe := WeaponKit.make_archetype("battle_axe")
+	var bow := WeaponKit.make_archetype("recurve_bow")
+	var sh := WeaponKit.make_shield("heater_shield")
+	for n: Node3D in [sword, axe, bow, sh]:
+		stage.add_child(n)
+	var fwd := Vector3(0, 0, -1)
+	var cut := {vel = Vector3(-5, 0, 0), basis = Basis(Vector3.UP, PI * 0.5), fwd = fwd, last = Basis.IDENTITY}      # +Z to +X: back first
+	var edge := func(b: Basis, vel: Vector3, dir: StringName) -> void:
+		_judge_swing("1p", "planted", "battle_axe", dir, {vel = vel, basis = b, fwd = fwd, last = b})
+	_fault("grip off the axis", func() -> void: _grip("1p", "planted", sword, Vector3(0.05, 0.0, 0.0)))
+	_fault("grip too far along", func() -> void: _grip("1p", "planted", sword, Vector3(0.0, 0.30, 0.0)))
+	_fault("back of the axe first", func() -> void: edge.call(cut.basis, cut.vel, &"right"))
+	_fault("thrust across the point", func() -> void: edge.call(Basis.IDENTITY, Vector3(0, 0, -5), &"thrust"))
+	_fault("no live frames", func() -> void: _judge_swing("1p", "planted", "battle_axe", &"right", {}))
+	_fault("shield face to the side", func() -> void: _shield_face("1p", "planted", sh, Vector3.RIGHT, true))
+	_fault("blade through the board", func() -> void:
+		sword.global_position = (sh.get_node("ShieldCenter") as Node3D).global_position
+		_check(not _crosses(sword, sh), "1p", "cross", "planted"))
+	_fault("bow aimed sideways", func() -> void: _bow("1p", "planted", bow, Vector3.RIGHT, Vector3(0, 0, 1)))
+	# and a right thing passes
+	_planting = true
+	_seen = 0
+	_grip("1p", "planted", axe, Vector3.ZERO)
+	edge.call(Basis(Vector3.UP, -PI * 0.5), Vector3(-5, 0, 0), &"right")
+	_planting = false
+	_check(_seen == 0, "--", "planted", "a right grip and an edge that leads pass")
+
+
+func _fault(what: String, fault: Callable) -> void:
+	_planting = true
+	_seen = 0
+	fault.call()
+	_planting = false
+	_check(_seen > 0, "--", "planted", "seen: " + what)
 
 
 # ---------- the shared measures ----------

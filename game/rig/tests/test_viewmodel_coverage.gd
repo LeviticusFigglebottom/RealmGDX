@@ -16,6 +16,9 @@ const GRID := Vector2i(160, 90)
 
 var _fail := 0
 var _n := 0
+var _planting := false        # a fault stands on purpose: _check only notes that it was seen
+var _seen := 0
+var _worst := 0.0
 
 
 func _initialize() -> void:
@@ -23,6 +26,9 @@ func _initialize() -> void:
 
 
 func _check(ok: bool, what: String) -> void:
+	if _planting:
+		_seen += 0 if ok else 1
+		return
 	_n += 1
 	if not ok:
 		_fail += 1
@@ -39,7 +45,6 @@ func _run() -> void:
 	root.add_child(cam)
 	cam.make_current()
 	var rows: Array = []
-	var worst := 0.0
 	for arch: String in WeaponMeshFactory.list_archetypes():
 		var probe := WeaponMeshFactory.build_weapon(arch)
 		var one_handed := ViewModel.kit_for(probe, &"blade", true) == &"shield"
@@ -61,42 +66,77 @@ func _run() -> void:
 				vm._board = {}
 				vm.update_pose(0.0, {}, &"ready" if vm.fp_kit == &"bow" and state == &"block" else state)
 				await process_frame
-				var cov: Dictionary = vm.coverage(GRID)
-				var cells: PackedByteArray = cov.cells
-				var all := 0
-				var mid := 0
-				for gy in GRID.y:
-					for gx in GRID.x:
-						if cells[gy * GRID.x + gx] == 0:
-							continue
-						all += 1
-						# in fractions of the view's height from the aim point
-						var off := Vector2((gx + 0.5) / GRID.x - 0.5, (gy + 0.5) / GRID.y - 0.5) * Vector2(16.0 / 9.0, 1.0)
-						if off.length() < CIRCLE:
-							mid += 1
-				var frac := float(all) / float(GRID.x * GRID.y)
-				var rest := state != &"block"
-				if rest:
-					worst = maxf(worst, frac)
-				var label := "%s%s %s" % [arch, " + " + board if board != "" else "", "drawn" if (state == &"block" and vm.fp_kit == &"bow") else String(state)]
-				var aim := not ViewModel.covered(cov, Vector2.ZERO)
-				rows.append({"weapon": arch, "shield": board, "kit": String(vm.fp_kit), "frame": label, "cover_pct": snappedf(frac * 100.0, 0.1), "circle_cells": mid, "crosshair_clear": aim})
-				print("  %-44s kit %-9s cover %5.1f%%  in the circle %3d cells  aim point %s" % [label, vm.fp_kit, frac * 100.0, mid, "clear" if aim else "COVERED"])
-				_check(frac > 0.01, "%s: the view model is on screen (%.1f%%)" % [label, frac * 100.0])
-				_check(aim, "%s: the aim point is clear" % label)
-				if rest:
-					var limit := REST_SHIELD if board != "" else REST
-					_check(frac <= limit, "%s: covers %.1f%% (limit %.0f%%)" % [label, frac * 100.0, limit * 100.0])
-					_check(mid == 0, "%s: %d cells inside the clear circle (%.2f of the height)" % [label, mid, CIRCLE])
-					var fist: Vector3 = vm._cur.grip if vm.fp_kit != &"bow" else vm._cur_l.grip
-					var v := 0.5 - fist.y / (-fist.z * ViewStances.TY) * 0.5
-					_check(v >= 0.75, "%s: the fist is %.2f of the way down (at least 0.75)" % [label, v])
+				rows.append(_judge(vm, "%s%s" % [arch, " + " + board if board != "" else ""], state, board != ""))
+				if rows.size() == 1:
+					_planted(vm, w)
 			vm.queue_free()
 			await process_frame
 	if out != "":
 		var f := FileAccess.open(out, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"limit_pct": REST * 100.0, "limit_shield_pct": REST_SHIELD * 100.0, "worst_pct": snappedf(worst * 100.0, 0.1), "rows": rows}, "\t"))
+		f.store_string(JSON.stringify({"limit_pct": REST * 100.0, "limit_shield_pct": REST_SHIELD * 100.0, "worst_pct": snappedf(_worst * 100.0, 0.1), "rows": rows}, "\t"))
 		f.close()
 	cam.queue_free()
-	print("VIEWMODEL COVERAGE (G-9): %d checks, %d failed, worst %.1f%%" % [_n, _fail, worst * 100.0])
+	print("VIEWMODEL COVERAGE (G-9): %d checks, %d failed, worst %.1f%%" % [_n, _fail, _worst * 100.0])
 	quit(_fail)
+
+
+func _judge(vm: ViewModel, what: String, state: StringName, shielded: bool) -> Dictionary:
+	var cov: Dictionary = vm.coverage(GRID)
+	var cells: PackedByteArray = cov.cells
+	var all := 0
+	var mid := 0
+	for gy in GRID.y:
+		for gx in GRID.x:
+			if cells[gy * GRID.x + gx] == 0:
+				continue
+			all += 1
+			# in fractions of the view's height from the aim point
+			var off := Vector2((gx + 0.5) / GRID.x - 0.5, (gy + 0.5) / GRID.y - 0.5) * Vector2(16.0 / 9.0, 1.0)
+			if off.length() < CIRCLE:
+				mid += 1
+	var frac := float(all) / float(GRID.x * GRID.y)
+	var rest := state != &"block"
+	var label := "%s %s" % [what, "drawn" if (state == &"block" and vm.fp_kit == &"bow") else String(state)]
+	var aim := not ViewModel.covered(cov, Vector2.ZERO)
+	if not _planting:
+		if rest:
+			_worst = maxf(_worst, frac)
+		print("  %-44s kit %-9s cover %5.1f%%  in the circle %3d cells  aim point %s" % [label, vm.fp_kit, frac * 100.0, mid, "clear" if aim else "COVERED"])
+	_check(frac > 0.01, "%s: the view model is on screen (%.1f%%)" % [label, frac * 100.0])
+	_check(aim, "%s: the aim point is clear" % label)
+	if rest:
+		var limit := REST_SHIELD if shielded else REST
+		_check(frac <= limit, "%s: covers %.1f%% (limit %.0f%%)" % [label, frac * 100.0, limit * 100.0])
+		_check(mid == 0, "%s: %d cells inside the clear circle (%.2f of the height)" % [label, mid, CIRCLE])
+		var fist: Vector3 = vm._cur.grip if vm.fp_kit != &"bow" else vm._cur_l.grip
+		var v := 0.5 - fist.y / (-fist.z * ViewStances.TY) * 0.5
+		_check(v >= 0.75, "%s: the fist is %.2f of the way down (at least 0.75)" % [label, v])
+	return {"weapon": what.get_slice(" + ", 0), "shield": what.get_slice(" + ", 1) if shielded else "", "kit": String(vm.fp_kit), "frame": label, "cover_pct": snappedf(frac * 100.0, 0.1), "circle_cells": mid, "crosshair_clear": aim}
+
+
+## Does it fail when it should? Three faults made on purpose; each must be seen by as many checks as it breaks.
+func _planted(vm: ViewModel, w: Node3D) -> void:
+	var was := w.transform
+	var cur: Dictionary = vm._cur.duplicate()
+	w.scale = Vector3.ONE * 12.0
+	var big := _faults(vm)
+	w.transform = was
+	vm._cur.grip = Vector3(0.0, 0.0, -0.6)
+	var high := _faults(vm)
+	vm._cur = cur
+	var shown := vm.arm_r.visible
+	vm.arm_r.visible = false
+	vm.arm_l.visible = false
+	var none := _faults(vm)
+	vm.arm_r.visible = shown
+	_check(big >= 2, "planted fault not seen: a weapon twelve times its size (%d checks fell)" % big)
+	_check(high == 1, "planted fault not seen: the fist in the middle of the view (%d checks fell)" % high)
+	_check(none >= 1, "planted fault not seen: nothing on the screen (%d checks fell)" % none)
+
+
+func _faults(vm: ViewModel) -> int:
+	_planting = true
+	_seen = 0
+	_judge(vm, "planted", &"ready", false)
+	_planting = false
+	return _seen

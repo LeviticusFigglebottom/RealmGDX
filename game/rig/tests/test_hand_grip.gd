@@ -7,6 +7,8 @@ extends SceneTree
 ##           within GAP_CM of its surface, measured on the built weapon's own mesh
 ##   wrist   over every tick no hand bends more than WRIST_STAND_DEG (carry, stance, walk, guard, draw) or WRIST_DEG (blows)
 ##           from its forearm
+##   eyes    the same limits for the first-person arms: the sleeve as it is drawn against the hand as it is drawn, every tick
+##   planted every measure is shown a fault made on purpose and must see it
 ##   close   standing, walking and on guard the fists of a two-hander are both on the haft and APART_CM apart or more
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_hand_grip.gd [-- only=<item> all=1 table=<csv>: every tick]
 
@@ -26,6 +28,8 @@ var _only := ""
 var _all := false
 var _table: FileAccess
 var _label := ""
+var _planting := false        # a fault stands on purpose: _check only notes that it was seen
+var _seen := 0
 
 
 func _initialize() -> void:
@@ -33,6 +37,9 @@ func _initialize() -> void:
 
 
 func _check(ok: bool, what: String) -> void:
+	if _planting:
+		_seen += 0 if ok else 1
+		return
 	_n += 1
 	if not ok:
 		_bad += 1
@@ -56,6 +63,8 @@ func _run() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
 	_wrists(stage)
+	await _eyes(stage)
+	_planted()
 	stage.queue_free()
 	await process_frame
 	print("HAND GRIP: %d checks, %d failed" % [_n, _bad])
@@ -247,3 +256,142 @@ func _report(label: String, m: Dictionary, limit: float) -> void:
 	_label = ""
 	for side: String in ["r", "l"]:
 		_check(float(m[side]) <= limit, "wrist %s %s: %.0f deg at %s (limit %.0f)" % [label, side, m[side], m[side + "_at"], limit])
+
+
+# ---------- through his own eyes ----------
+
+## Degrees between the hand and the forearm as they are drawn (arm_r/arm_l: Hand's and Fore's +y, up the arm).
+func _eye_bend(arm: Node3D) -> float:
+	var hand := arm.get_node_or_null("Hand") as Node3D
+	var fore := arm.get_node_or_null("Fore") as Node3D
+	if hand == null or fore == null:
+		return INF
+	return rad_to_deg(hand.global_basis.y.angle_to(fore.global_basis.y))
+
+
+func _eyes(stage: Node3D) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 62.0
+	stage.add_child(cam)
+	cam.make_current()
+	var mat := StandardMaterial3D.new()
+	var desc := GearLayers.hero_desc(&"soldier")
+	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3(0, 0, 40), 0.0, mat, mat, desc)
+	actor.standalone = false
+	var kits: Array = []
+	for arch: String in WeaponKit.list_archetypes():
+		kits.append([arch, ""])
+	for kind: String in WeaponKit.list_shields():
+		kits.append(["arming_sword", kind])
+	var planted := false
+	for e: Array in kits:
+		var arch: String = e[0]
+		if _only != "" and _only != arch:
+			continue
+		var mv := WeaponLoadoutController.get_moveset_profile(arch, "", e[1] != "", "steel")
+		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+		actor.fsm.set_block(false)
+		actor.family = fam
+		actor.fsm.family = fam
+		actor.anim.family = fam
+		actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+		var vm := ViewModel.new(actor, desc, null, null)
+		stage.add_child(vm)
+		vm.attach_to_camera(cam, true)
+		var item := WeaponKit.make_archetype(arch)
+		vm.set_weapon(item, item.get_meta(&"family", &"blade"))
+		if e[1] != "":
+			vm.set_shield(WeaponKit.make_shield(e[1]))
+		await process_frame
+		var name: String = "eyes " + arch + (" + " + String(e[1]) if e[1] != "" else "")
+		for pose: String in ["carry", "idle", "walk", "guard"]:
+			actor.anim.ready = pose != "carry"
+			actor.anim.speed = 1.6 if pose == "walk" else 0.0
+			actor.fsm.set_block(pose == "guard" and arch != "recurve_bow")
+			var m := {}
+			_eye_tick(actor, vm, 90, m)
+			_report(name + " " + pose, m, WRIST_STAND_DEG)
+		actor.fsm.set_block(false)
+		actor.anim.speed = 0.0
+		if arch == "recurve_bow":
+			var m := {}
+			for i in 60:
+				item.call(&"set_draw_amount", minf(i / 30.0, 1.0))
+				_eye_tick(actor, vm, 1, m)
+			_report(name + " draw", m, WRIST_STAND_DEG)
+		else:
+			for heavy: bool in [false, true]:
+				for dir: StringName in [&"right", &"left", &"overhead", &"thrust"]:
+					_eye_tick(actor, vm, 60, {})
+					actor.vitals.stamina = actor.vitals.max_stamina
+					actor.fsm.begin_attack(dir, heavy, false)
+					var m := {}
+					for i in 240:
+						_eye_tick(actor, vm, 1, m)
+						if actor.fsm.state == ActionFSM.State.IDLE:
+							break
+					_report("%s %s %s" % [name, "heavy" if heavy else "light", dir], m, WRIST_DEG)
+		if not planted:
+			planted = true
+			for arm: Node3D in [vm.arm_r, vm.arm_l]:
+				arm.visible = true
+				var fore := arm.get_node("Fore") as Node3D
+				var was := fore.transform
+				fore.transform = Transform3D((arm.get_node("Hand") as Node3D).transform.basis * Basis(Vector3.RIGHT, deg_to_rad(100.0)), was.origin)
+				_fault("a first-person forearm 100 degrees off its hand", func() -> void:
+					var m := {}
+					_eye_note(actor, vm, m)
+					_report("planted", m, WRIST_DEG))
+				fore.transform = was
+		vm.queue_free()
+		await process_frame
+	cam.queue_free()
+	actor.queue_free()
+
+
+func _eye_tick(actor: RigActor, vm: ViewModel, n: int, m: Dictionary) -> void:
+	for i in n:
+		actor.fsm.tick(DT)
+		actor._pose(actor.anim.evaluate(DT))
+		vm.update_pose(DT)
+		_eye_note(actor, vm, m)
+
+
+func _eye_note(actor: RigActor, vm: ViewModel, m: Dictionary) -> void:
+	for side: String in ["r", "l"]:
+		var arm: Node3D = vm.arm_r if side == "r" else vm.arm_l
+		if not m.has(side):
+			m[side] = 0.0
+			m[side + "_at"] = "never drawn"
+		if not arm.visible:
+			continue
+		var b := _eye_bend(arm)
+		if b > float(m[side]):
+			m[side] = b
+			m[side + "_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
+
+
+# ---------- does it fail when it should? ----------
+
+func _fault(what: String, fault: Callable) -> void:
+	_planting = true
+	_seen = 0
+	fault.call()
+	_planting = false
+	_check(_seen > 0, "planted fault not seen: " + what)
+
+
+func _planted() -> void:
+	var item := WeaponKit.make_archetype("arming_sword")
+	var shape := HandMesh.shape_for(item)
+	var mesh := item.get_node("Mesh") as MeshInstance3D
+	var was := mesh.transform
+	for off: Vector3 in [Vector3(0.012, 0, 0), Vector3(0, 0, 0.012)]:
+		mesh.transform = Transform3D(Basis.IDENTITY, off) * was
+		_fault("a handle 1.2 cm beside the fist's middle", func() -> void: _fist("planted", shape, item, 0.0))
+	mesh.transform = Transform3D(Basis.from_scale(Vector3(0.6, 1.0, 0.6)), Vector3.ZERO) * was
+	_fault("a handle too thin for the fingers", func() -> void: _fist("planted", shape, item, 0.0))
+	mesh.transform = Transform3D(Basis.from_scale(Vector3(1.4, 1.0, 1.4)), Vector3.ZERO) * was
+	_fault("a handle the fingers sink into", func() -> void: _fist("planted", shape, item, 0.0))
+	item.free()
+	_fault("a wrist bent 100 degrees", func() -> void: _report("planted", {r = 100.0, r_at = "-", l = 0.0, l_at = "-"}, WRIST_DEG))

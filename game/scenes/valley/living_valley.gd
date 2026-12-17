@@ -3086,6 +3086,7 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		var in_hand := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
 		weapon_trail_vfx.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
+		weapon_trail_vfx.lens = player_ctrl.cam if in_hand else null
 		var steel := _equipped_vm_weapon if in_hand else _equipped_world_weapon
 		if is_instance_valid(steel):
 			weapon_trail_vfx.attach_to_weapon(steel)      # the one this view shows
