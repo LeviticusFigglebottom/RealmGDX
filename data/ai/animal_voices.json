@@ -4,8 +4,8 @@
   "version": 1,
   "doc": "What each animal says and how often, read by game/creatures/creature_voices.gd. A call: `cue` (game/audio/creature_sounds.json) with `n` variants, `loud` its loudness class and `db` the level tools/audio_synth/voice_levels.py sets from it, `reach` in metres, `caption` for players who cannot hear it. `idle.every_s` is the wait of one animal between calls, `gap_s` the least time between two of its species, `when` day, night or any. `clips` plays a call as a clip starts. `foot` sounds by the metres gone.",
   "rules": {
-    "idle_gap_s": 2.5,
-    "caption_m": 16,
+    "idle_gap_s": 4,
+    "caption_m": 28,
     "caption_gap_s": 12,
     "caption_gap_idle_s": 45,
     "caption_again_s": 180
@@ -36,7 +36,7 @@
     "pig": {
       "reach": 24,
       "mouth_m": 0.4,
-      "idle": {"cue": "pig_grunt", "n": 3, "loud": "small", "every_s": [14, 40], "gap_s": 7, "caption": "Pigs grunt", "db": -13.3},
+      "idle": {"cue": "pig_grunt", "n": 3, "loud": "small", "every_s": [30, 80], "gap_s": 12, "caption": "Pigs grunt", "db": -13.3},
       "alarm": {"cue": "pig_squeal", "loud": "call", "gap_s": 5, "reach": 45, "caption": "A pig squeals", "db": -13.3},
       "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.6, "reach": 12, "db": -21.5}
     },
@@ -44,7 +44,7 @@
       "reach": 20,
       "mouth_m": 0.35,
       "clips": {"flap": "wings", "sit": "settle"},
-      "idle": {"cue": "hen_cluck", "n": 3, "loud": "small", "every_s": [12, 38], "gap_s": 5, "caption": "Hens cluck", "db": -9.7},
+      "idle": {"cue": "hen_cluck", "n": 3, "loud": "small", "every_s": [30, 80], "gap_s": 9, "caption": "Hens cluck", "db": -9.7},
       "settle": {"cue": "hen_croon", "loud": "soft", "reach": 8, "db": -20.2},
       "alarm": {"cue": "hen_alarm", "loud": "call", "gap_s": 5, "reach": 35, "caption": "A hen squawks", "db": -8.7},
       "wings": {"cue": "wing_flap", "loud": "soft", "reach": 14, "db": -14.1}

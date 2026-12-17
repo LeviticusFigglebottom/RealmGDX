@@ -38,8 +38,8 @@ func _run() -> void:
 		var c := Vector2.ZERO
 		if lm.has(near):
 			c = Vector2((lm[near] as Vector3).x, (lm[near] as Vector3).z)
-		elif near == "stable" and lv.get(&"mounts") != null:
-			var sp: Vector3 = (lv.get(&"mounts") as Object).get(&"stable")["pos"]
+		elif near == "stable":
+			var sp: Vector3 = ValleyMounts.of(lv).stable["pos"]
 			c = Vector2(sp.x, sp.z)
 		else:
 			printerr("no landmark ", near)
