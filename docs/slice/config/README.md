@@ -1,6 +1,6 @@
 # Lane c-config: New Journey settings govern the live world
 
-Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551`, only conflict docs/FORK_DRIFT.md, regenerated). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
+Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551` (only conflict docs/FORK_DRIFT.md, regenerated) and @ `187b7e51` (no conflicts; main_menu.gd and living_valley.gd auto-merged with the PC edits and the c-config hooks both kept; FORK_DRIFT regenerated, unchanged)). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
 lead: **a knob the menu offers must change what the player gets, or it is not offered.**
 
 ## State
@@ -26,7 +26,14 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
    - `combat.style` and `content.gore` chosen in New Journey become the slot's prefs (`apply_player_prefs`, one line
      in `LivingValley._ready`);
    - `world.climate` puts the valley's WeatherClimateSim under a climate's biome (`frozen` tundra, `cold` taiga,
-     `temperate` the meadow, `warm` river delta, `hot` jungle) in `ValleySession.boot`;
+     `temperate` the meadow, `warm` river delta, `hot` jungle) in `ValleySession.boot`, and keeps it there:
+     `ValleySession.active_hamlet_biome()` returns the climate's biome when the journey set one (so the starting kit,
+     the market's biome, caravan parties and the weather after a load or on "auto" all follow it), and
+     `sync_weather_to_world` puts any surface biome handed in (the Living Valley hands in the valley world's own,
+     the meadow, on every weather refresh) under the climate; underground (`underdeep`) keeps its own. Before, the
+     first weather refresh in the Living Valley put the meadow back. The hamlet scene's own ambience biome
+     (`hamlet_demo.gd` `_resolve_hamlet_biome_id`) is still the site's: the hamlet is a second settlement off the
+     valley path;
    - the hamlet scene's `SiteSource` grows its Chronicle with the journey's rule sets (`create_with`).
 3. **Hidden until the paged world lands**: `world.size`, `world.size_km`, `biomes.target_count`,
    `world.dungeon_density` (and `world.climate_spread`): `reach: pending`, `reach_waits_on` names lane c-region.
@@ -66,7 +73,8 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
 
 ## Knobs
 
-Counts: **40 live, 48 chronicle (offered), 187 pending (not offered)**; 86 rules offered in all (hidden tier excluded).
+Counts (`config_reach.py check`): **40 live, 47 chronicle (offered), 188 pending (not offered)**; 85 rules offered in
+all (hidden tier excluded); 0 errors, 38 warnings (W1: pending knobs with a reader somewhere, candidates).
 Before this lane every one of the 275 had a row.
 
 ### Made live (proof test)
@@ -82,7 +90,7 @@ Before this lane every one of the 275 had a row.
 | sim.fire_response, sim.fire_response_delay_s | basic/adv | the cottage's fire response and its delay | test_config_live_magic |
 | combat.difficulty, combat.hit_stop, combat.directional_assist, combat.defeat_outcomes | basic/adv | wound size, hit freeze, assisted parries, defeat outcomes | test_config_live_combat |
 | combat.style, content.gore | basic | the slot's input style and gore pref | test_config_live_combat |
-| world.climate | basic | the valley's weather climate (colder / warmer days) | test_config_live_world |
+| world.climate | basic | the valley's weather climate (colder / warmer days), kept through every weather refresh, on "auto" and in the hamlet biome the kit and market read; underground keeps its own | test_config_live_world |
 | history.epoch_years, history.start_mode | basic | years of history; the History page first | test_config_menu_offer |
 
 Already live before, now proved and kept offered: `time.day_length_min`, `start.near_holiday_days`, `player.needs`,
@@ -92,7 +100,8 @@ Already live before, now proved and kept offered: `time.day_length_min`, `start.
 
 - Paged world (lane c-region): `world.size`, `world.size_km`, `biomes.target_count`, `world.dungeon_density`;
   `world.climate_spread` (one valley has one climate).
-- Read by the Chronicle, no effect in 25 years (reach test): `world.wilderness_share`, `politics.plot_rate`,
+- Read by the Chronicle, no effect in 25 years (reach test): `politics.law_harshness` (also handed to valley talk,
+  no difference there), `world.wilderness_share`, `politics.plot_rate`,
   `politics.diplomacy_rate`, `politics.revolt_response`, `politics.succession_crisis_rate`,
   `politics.colony_founding`, `time.days_per_season`, `combat.autoresolve_variance`, `monsters.fauna_density`,
   `perf.notable_budget`, `rng.salt.mon`/`cnt`/`trv`/`mag`/`crf`/`plr`.
@@ -114,9 +123,29 @@ Already live before, now proved and kept offered: `time.day_length_min`, `start.
 - Chronicle-sim (61 in the audit): 16 of the knobs the C++ reads did not change a 25-year history (list above);
   `settlement.size_distribution`, `settlement.max_tier`, `politics.succession_laws`, `sim.fire_lethality` only show
   with another value or more years than the first try (the test tries every edge).
-- `politics.law_harshness` in valley talk: `DialogueContext` hands it to the grammar, but the same conversations
-  read the same at 2.0 and 1.0 (test_config_live_people); it stays offered as a Chronicle knob (POL_Justice draws).
+- `politics.law_harshness`: in valley talk `DialogueContext` hands it to the grammar, but the same conversations
+  read the same at 2.0 and 1.0 (test_config_live_people); in the Chronicle, two worlds grown 20 years apart in it
+  (0.0 / 2.0 against 1.0) were the same in test_config_chronicle_reach, though `POL_Justice` lists it. Now
+  `reach: pending` (not offered), waiting for a Chronicle system or valley talk that draws on it.
 - `camera.default` "LIVE-inn / client-pref": the Settings pref is live; the New Journey row's default contradicts it.
+
+## Proof checks that failed, and why (all fixed in the tests: each knob does act)
+
+- `quests.complication_rate` (test_config_live_quests): the rate sets how soon a quest's complication breaks out
+  (`M5BeatEngine._trigger_complication_if_ready`, chance 0.55 x rate per day past the midpoint); every quest always
+  carries its three possible complications, and the proof only counted them. It now reads the complication that
+  broke out and the tick it did (2.0 against 1.0: earlier outbreaks).
+- `quests.moot_enabled` (same test): a moot (someone else settles the trouble) can only happen when a deadline runs
+  out, at a 55 % draw; in the first 14 days the one expired deadline drew "failed" either way. Watched over 40 days,
+  and the proof reads who settled each quest.
+- `people.deceit_rate` (test_config_live_people): a teller embroiders only when deceitful (pole >= 30) and the first
+  to tell. The proof's theft was seen by everyone in Belorgard (no one had anything to tell); with fixed sight rules
+  the first tellers were the victim and honest witnesses, and the town's only active liar (the other three are
+  outlaws, who keep out of the town's gossip) never told first. The proof now adds a second theft, unseen, from
+  Belorgard's most deceitful active resident and reads how far that tale has grown three days on (distortion 69-81
+  at 1.0, 6-18 at 0.0).
+- `magic.cast_variance` (test_config_live_magic): the proof tried 3.0, outside the knob's range [0, 2], so the journey
+  boot refused it. Now 2.0.
 
 ## Gates
 
@@ -129,13 +158,15 @@ Pending the first full run on this branch (numbers will be filled in at the next
 | `game/scenes/menu/main_menu.gd` | consts | 38 | `const JourneyKnobsT := preload("res://core/journey_knobs.gd")` |
 | `game/scenes/menu/main_menu.gd` | `prepare_spawn_picker` | 848, 850 | `or JourneyKnobsT.watch_world_stale(...)`; `start_watch_world(JourneyKnobsT.prologue_years(schema_config))` |
 | `game/scenes/menu/main_menu.gd` | `launch_new_world` | 870, 872 | same two |
-| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1876 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
-| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2388, 2391 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
-| `game/scenes/valley/living_valley.gd` | `_ready` | 487 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
+| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1892 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
+| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2404, 2407 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
+| `game/scenes/valley/living_valley.gd` | `_ready` | 488 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
 | `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 172 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
 
-Lane-owned edits (not on the PC lanes' list): `valley_deeds.gd` (`ensure`), `valley_quest_board.gd`
-(`ensure_density`), `valley_spell_caster.gd` (`bind_session`), `valley_session.gd` (`boot`: `apply_climate`),
+Line numbers are on this branch after the `187b7e51` merge. Lane-owned edits (not on the PC lanes' list):
+`valley_deeds.gd` (`ensure`), `valley_quest_board.gd` (`ensure_density`), `valley_spell_caster.gd` (`bind_session`),
+`valley_session.gd` (`boot`: `apply_climate`; `active_hamlet_biome` and `sync_weather_to_world`: the journey's
+climate),
 `hamlet_demo.gd` (`hamlet_overrides`, `apply_session_config`, the SiteSource cfg), `site_source.gd`
 (`from_chronicle`: `create_with` when sets are given), `schema_config.gd` (`is_offered`, `offered_keys`, `build_ui`
 and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered count).
@@ -150,10 +181,14 @@ and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered c
 
 ## Frames owed (PC lead to eyeball)
 
-- New Journey > Advanced > Rules, "Every rule": 86 rows, no World size / Biome count / Dungeon density rows; the
-  count reads "N of 86 shown".
-- Valley at dusk on day one, New Journey with `world.climate = frozen`, then `hot`: the weather (snow, rain, haze)
-  under the meadow's flora; temperate looks as before.
+- Title > New Journey > Advanced (the button under the realm page) > tab "World Rules" > filter "Every rule (85)":
+  85 rows, and none for World size, World size km, Biome target count, Dungeon density, Climate spread, Law
+  harshness, Seed or Camera default; the count under the list reads "85 of 85 shown". Then "Common rules": every row
+  there is one the valley reads (Climate, Difficulty, Combat style, Gore, History years / start, Fire response,
+  Quest density ...).
+- Valley at dusk on day one, New Journey with `world.climate = frozen`, then `hot` (Advanced > World Rules >
+  Climate), standing on the green: the weather (snow, rain, haze) under the meadow's flora, and still so after
+  saving and continuing, and after a trip into the dungeon and back; temperate looks as before.
 - New Journey with `history.start_mode = watch`: Next on the realm page opens the History page.
 
 ## What remains
