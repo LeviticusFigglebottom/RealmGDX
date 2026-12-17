@@ -1,0 +1,355 @@
+class_name YardAnimals
+extends Node3D
+## The tame animals of the village and its farm: hens, dogs, cats, cattle, sheep, goats, pigs. Who lives where and how
+## is data (data/ai/yard_animals.json); the bodies are the species of data/creatures, one draw call a species. An animal
+## keeps to its own ground, walks a little and does something its kind does, gives way to a player who comes too near,
+## and sleeps at night. A dog that sees somebody come quietly trots up, wags and sits by them for a while.
+
+enum Mode { DO, GO, FLEE, GREET }
+
+const TURN := 5.0
+const STOP_SHORT_M := 1.25         # a greeting dog sits this far from the player
+const PLAYER_GAP_M := 1.3          # a solid animal does not walk into a player this near
+
+
+class Beast extends RefCounted:
+	var id := 0
+	var species := ""
+	var coat := 0
+	var habit: Dictionary = {}
+	var home := Vector2.ZERO
+	var radius := 5.0
+	var pos := Vector2.ZERO
+	var y := 0.0
+	var yaw := 0.0
+	var pitch := 0.0
+	var mode := Mode.DO
+	var clip := "stand"
+	var left := 0.0                # seconds of what it is doing
+	var goal := Vector2.ZERO
+	var rest := 0.0                # seconds until it greets again
+	var n := 0                     # draws taken from its random stream
+	var play := CreatureCrowd.Play.new()
+	var body: AnimatableBody3D = null
+
+
+var world: Object = null
+var clock: ValleyClock = null
+var nav: TownNav = null
+var world_seed := 1
+var visuals := true
+var beasts: Array[Beast] = []
+var counts := {"placed": 0, "drawn": 0, "greeting": 0, "asleep": 0}
+var greetings := 0
+
+var _doc: Dictionary = {}
+var _crowds: Dictionary = {}       # species -> CreatureCrowd
+var _night := [0, 0]
+var _draw_m := 110.0
+var _shadow_m := 28.0
+var _torn_down := false
+
+
+func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictionary = {}) -> void:
+	world = p_world if p_world != null and is_instance_valid(p_world) else null
+	clock = p_clock
+	nav = p_nav
+	world_seed = int(opts.get("world_seed", 1))
+	visuals = bool(opts.get("visuals", true))
+	_doc = AiData.load_doc("yard_animals")
+	_draw_m = float(_doc.get("draw_radius_m", 110.0))
+	_shadow_m = float(_doc.get("shadow_m", 28.0))
+	var nt: Array = _doc.get("night", ["20:30", "05:30"]) as Array
+	_night = [AiData.parse_hm(String(nt[0])), AiData.parse_hm(String(nt[1]))]
+	var lm: Dictionary = world.call(&"get_landmarks") if world != null and world.has_method(&"get_landmarks") else {}
+	var cap: Dictionary = {}
+	for f_v: Variant in (_doc.get("flocks", []) as Array):
+		cap[String((f_v as Dictionary)["species"])] = int(cap.get(String((f_v as Dictionary)["species"]), 0)) + int((f_v as Dictionary).get("n", 1))
+	for f_v: Variant in (_doc.get("flocks", []) as Array):
+		var f := f_v as Dictionary
+		var at: Variant = lm.get(String(f["near"]), null)
+		if not (at is Vector3) or not CreatureLibrary.has(String(f["species"])):
+			continue
+		_place(f, Vector2((at as Vector3).x, (at as Vector3).z) + AiData.v2(f.get("offset", [0, 0])))
+	if visuals:
+		for sp: String in cap:
+			if not CreatureLibrary.has(sp):
+				continue
+			var c := CreatureCrowd.make("Yard_" + sp, sp, [], int(cap[sp]), true)
+			add_child(c)
+			_crowds[sp] = c
+	for b in beasts:
+		if _crowds.has(b.species):
+			b.coat = (_crowds[b.species] as CreatureCrowd).model.coat_index(String((b.habit["_coats"] as Dictionary).get(b.id, "")))
+	counts["placed"] = beasts.size()
+
+
+func _place(f: Dictionary, centre: Vector2) -> void:
+	var habit := ((_doc["habits"] as Dictionary).get(String(f["habit"]), {}) as Dictionary).duplicate()
+	habit["_coats"] = {}
+	var coats: Array = f.get("coats", []) as Array
+	for i in int(f.get("n", 1)):
+		var b := Beast.new()
+		b.id = AiData.key_id("%s/%d" % [String(f["id"]), i])
+		b.species = String(f["species"])
+		b.habit = habit
+		b.home = centre
+		b.radius = float(f.get("radius_m", 5.0))
+		if not coats.is_empty():
+			(habit["_coats"] as Dictionary)[b.id] = String(coats[i % coats.size()])
+		var ok := false
+		for _try in 90:
+			var ang := _draw_f(b, 0.0, TAU)
+			b.pos = centre + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
+			if _open(b.pos) and _apart(b, b.pos):
+				ok = true
+				break
+		if not ok:
+			continue
+		b.y = _ground(b.pos)
+		b.yaw = _draw_f(b, -PI, PI)
+		b.play.phase = _draw_f(b, 0.0, 1.0)
+		_choose(b)
+		b.left *= _draw_f(b, 0.1, 1.0)
+		var solid: Array = habit.get("body", []) as Array
+		if solid.size() == 3:
+			b.body = AnimatableBody3D.new()
+			b.body.name = "Body_%s_%d" % [String(f["id"]), i]
+			b.body.sync_to_physics = false
+			b.body.collision_layer = 1
+			b.body.collision_mask = 0
+			var cs := CollisionShape3D.new()
+			var cap := CapsuleShape3D.new()
+			cap.radius = float(solid[0])
+			cap.height = float(solid[1])
+			cs.shape = cap
+			cs.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, float(solid[2]), 0.0))
+			b.body.add_child(cs)
+			add_child(b.body)
+			b.body.transform = Transform3D(Basis(Vector3.UP, b.yaw), Vector3(b.pos.x, b.y, b.pos.y))
+		beasts.append(b)
+
+
+func teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	beasts.clear()
+	_crowds.clear()
+	for c in get_children():
+		remove_child(c)
+		c.free()
+	world = null
+	clock = null
+	nav = null
+
+
+func _exit_tree() -> void:
+	teardown()
+
+
+func _draw_f(b: Beast, lo: float, hi: float) -> float:
+	b.n += 1
+	return RealmRng.draw_float_range(world_seed, b.id, RealmRng.STREAM_MON_BESTIARY, b.n, 0, lo, hi)
+
+
+func _ground(p: Vector2) -> float:
+	return float(world.call(&"ground_y_at", p.x, p.y)) if world != null and world.has_method(&"ground_y_at") else 0.0
+
+
+func _open(p: Vector2) -> bool:
+	if nav != null and nav.box_index_at(p) >= 0:
+		return false
+	return world == null or not world.has_method(&"is_walkable") or bool(world.call(&"is_walkable", Vector3(p.x, _ground(p), p.y)))
+
+
+func _apart(b: Beast, p: Vector2) -> bool:
+	var gap := 1.9 if not (b.habit.get("body", []) as Array).is_empty() else 0.6
+	for o in beasts:
+		if o != b and (o.goal if o.mode != Mode.DO else o.pos).distance_to(p) < gap:
+			return false
+	return true
+
+
+func _is_night() -> bool:
+	return clock != null and AiData.in_window(int(clock.minute_f()), int(_night[0]), int(_night[1]))
+
+
+## Picks what to do next: one of its habits, by weight.
+func _choose(b: Beast) -> void:
+	b.mode = Mode.DO
+	if _is_night():
+		b.clip = String(b.habit.get("sleep", "stand"))
+		b.left = _draw_f(b, 20.0, 60.0)
+		return
+	var todo: Array = b.habit.get("do", []) as Array
+	var total := 0.0
+	for d: Dictionary in todo:
+		total += float(d["w"])
+	var roll := _draw_f(b, 0.0, total)
+	for d: Dictionary in todo:
+		roll -= float(d["w"])
+		if roll <= 0.0:
+			b.clip = String(d["clip"])
+			var s: Array = d["s"]
+			b.left = _draw_f(b, float(s[0]), float(s[1]))
+			return
+	b.clip = String(b.habit.get("stand", "stand"))
+	b.left = 2.0
+
+
+func _walk_somewhere(b: Beast) -> void:
+	var st: Array = b.habit.get("step_m", [1.0, 3.0]) as Array
+	for _try in 5:
+		var ang := _draw_f(b, 0.0, TAU)
+		var p := b.pos + Vector2(sin(ang), cos(ang)) * _draw_f(b, float(st[0]), float(st[1]))
+		if p.distance_to(b.home) <= b.radius and _can_go(b, p) and _apart(b, p):
+			b.goal = p
+			b.mode = Mode.GO
+			return
+	_choose(b)
+
+
+func _can_go(b: Beast, p: Vector2) -> bool:
+	return (nav == null or nav.is_clear(b.pos, p)) and _open(p) and _open(b.pos.lerp(p, 0.5))
+
+
+func _run_from(b: Beast, from: Vector2) -> void:
+	var fl: Array = b.habit.get("flee_m", [2.0, 4.0]) as Array
+	var away := (b.pos - from).normalized() if b.pos.distance_to(from) > 0.05 else Vector2(sin(b.yaw), cos(b.yaw))
+	for k in 6:
+		var p := b.pos + away.rotated((float(k / 2) + 0.4 * _draw_f(b, 0.0, 1.0)) * 0.55 * (1.0 if k % 2 == 0 else -1.0)) * _draw_f(b, float(fl[0]), float(fl[1]))
+		if _can_go(b, p):
+			b.goal = p
+			b.mode = Mode.FLEE
+			return
+
+
+## `threats`: [{pos: Vector3, gait: String}], one a player slot (the same rows WildlifeHerds takes).
+func tick(dt: float, threats: Array) -> void:
+	if _torn_down:
+		return
+	var greeting := 0
+	var asleep := 0
+	var night := _is_night()
+	var near_of: Dictionary = {}
+	for c: CreatureCrowd in _crowds.values():
+		c.begin()
+	for b in beasts:
+		var d := INF
+		var who := Vector2.ZERO
+		var gait := ""
+		for th: Dictionary in threats:
+			var tp: Vector3 = th["pos"]
+			var q := Vector2(tp.x, tp.z)
+			if b.pos.distance_to(q) < d:
+				d = b.pos.distance_to(q)
+				who = q
+				gait = String(th.get("gait", "run"))
+		if d > _draw_m and not threats.is_empty():
+			continue
+		near_of[b.species] = minf(float(near_of.get(b.species, INF)), d)
+		var was := b.pos
+		_live(b, dt, d, who, gait)
+		greeting += 1 if b.mode == Mode.GREET else 0
+		asleep += 1 if night and b.mode == Mode.DO else 0
+		_show(b, dt, b.pos.distance_to(was))
+	var total := 0
+	for sp: String in _crowds:
+		var c := _crowds[sp] as CreatureCrowd
+		total += c.finish()
+		var casts := float(near_of.get(sp, INF)) < _shadow_m
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	counts["drawn"] = total
+	counts["greeting"] = greeting
+	counts["asleep"] = asleep
+
+
+func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
+	b.left -= dt
+	b.rest = maxf(0.0, b.rest - dt)
+	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
+	if d < shy and b.mode != Mode.FLEE:
+		_run_from(b, who)
+	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and not _is_night():
+		b.mode = Mode.GREET
+		b.rest = float(b.habit.get("greet_rest_s", 50.0))
+		var gs: Array = b.habit.get("greet_s", [8, 14]) as Array
+		b.left = _draw_f(b, float(gs[0]), float(gs[1]))
+		greetings += 1
+	match b.mode:
+		Mode.DO:
+			if b.left <= 0.0:
+				if _is_night():
+					_choose(b)
+				else:
+					_walk_somewhere(b)
+		Mode.GO:
+			if not (b.habit.get("body", []) as Array).is_empty() and d < PLAYER_GAP_M + 0.6 and (who - b.pos).dot(b.goal - b.pos) > 0.0:
+				b.clip = String(b.habit.get("stand", "stand"))       # somebody is in the way: it waits
+			elif _step(b, dt, float(b.habit.get("walk_mps", 0.6)), "walk", 0.0):
+				_choose(b)
+		Mode.FLEE:
+			if _step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), 0.0):
+				_choose(b)
+				b.home = b.home if b.pos.distance_to(b.home) < b.radius * 2.0 else b.home.lerp(b.pos, 0.2)
+		Mode.GREET:
+			b.goal = who
+			if b.left <= 0.0 or d > float(b.habit.get("greets_m", 0.0)) * 1.8:
+				b.goal = b.home
+				b.mode = Mode.GO
+				if not _can_go(b, b.goal):
+					_choose(b)
+			elif d > STOP_SHORT_M + (0.08 if b.clip == String(b.habit.get("run_clip", "run")) else 0.9):
+				var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
+				if nav != null and not nav.is_clear(b.pos, to):
+					_choose(b)
+				else:
+					_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), STOP_SHORT_M)
+			else:
+				_turn(b, who - b.pos, dt)
+				var gc: Array = b.habit.get("greet_clips", ["stand"]) as Array
+				b.clip = String(gc[0]) if fmod(b.left, 9.0) > 5.0 or gc.size() == 1 else String(gc[1])
+
+
+func _turn(b: Beast, to: Vector2, dt: float) -> float:
+	var want := atan2(to.x, to.y)
+	var off := wrapf(want - b.yaw, -PI, PI)
+	b.yaw += clampf(off, -TURN * dt, TURN * dt)
+	return absf(off)
+
+
+## One step toward the goal; true once there.
+func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> bool:
+	var to := b.goal - b.pos
+	var dist := to.length()
+	if dist <= short + 0.04:
+		return true
+	var off := _turn(b, to, dt)
+	b.clip = clip
+	# It walks the way it is facing, so it turns in an arc and never slides sideways.
+	var fwd := Vector2(sin(b.yaw), cos(b.yaw))
+	b.pos += (fwd if off > 0.12 else to / dist) * minf(dist - short, speed * dt * clampf(1.2 - off, 0.15, 1.0))
+	b.y = _ground(b.pos)
+	return false
+
+
+func _show(b: Beast, dt: float, metres: float) -> void:
+	if metres > 0.0 or b.play.last == 0:
+		var f := Vector2(sin(b.yaw), cos(b.yaw)) * 0.4
+		b.pitch = lerpf(b.pitch, clampf(-atan2(_ground(b.pos + f) - _ground(b.pos - f), 0.8), -0.4, 0.4), minf(1.0, dt * 6.0))
+	var xf := Transform3D(Basis(Vector3.UP, b.yaw) * Basis(Vector3.RIGHT, b.pitch), Vector3(b.pos.x, b.y, b.pos.y))
+	if b.body != null and metres > 0.0:
+		b.body.transform = xf
+	var c: CreatureCrowd = _crowds.get(b.species)
+	if c == null:
+		return
+	c.advance(b.play, b.clip, dt, metres, 0.15 if b.mode == Mode.FLEE else 0.4)
+	c.add(xf, b.play, b.coat)
+
+
+func drawn_mesh_count() -> int:
+	var n := 0
+	for c: CreatureCrowd in _crowds.values():
+		n += 1 if c.visible else 0
+	return n

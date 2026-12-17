@@ -4,6 +4,7 @@ Only a starting aid for authors: the game reads the JSON, and a species may as w
 the birds, the bat and the spider are). Lengths in voxels (1/16 m); y up, z forward, x to the animal's left.
     python tools/creatures/make_species.py [id ...]
 """
+import copy
 import json
 import math
 import os
@@ -202,7 +203,7 @@ def quad(P):
                          {"bone": "neck1", "ch": "rx", "amp": P.get("nod", 3), "k": 2, "at": .6}, {"bone": "head", "ch": "rx", "amp": P.get("nod", 3) * .7, "k": 2, "at": .8}, {"bones": tb, "ch": "rz", "amp": tw, "at": .2}]},
         "trot": {"stride": r2(st / .40), "pose": {"neck1": [-4, 0, 0], "head": [3, 0, 0]}, "legs": {"duty": .40, "lift": r2(fH * .17), "tuck": 55, "contact": dia},
                  "osc": [{"bone": "body", "ch": "y", "amp": r2(.45 * u), "k": 2, "at": .92}, {"bone": "hind", "ch": "ry", "amp": 2}, {"bone": "neck1", "ch": "rx", "amp": 1.4, "k": 2, "at": .3}, {"bones": tb, "ch": "rz", "amp": tw * .6, "at": .2}]},
-        "run": {"stride": r2(st / .2), "pose": P.get("run", {"neck1": [8, 0, 0], "head": [-8, 0, 0]}), "legs": {"duty": .2, "lift": r2(fH * .3), "tuck": 80, "contact": run},
+        "run": {"stride": r2(st / P.get("run_duty", .2)), "pose": P.get("run", {"neck1": [8, 0, 0], "head": [-8, 0, 0]}), "legs": {"duty": P.get("run_duty", .2), "lift": r2(fH * .3), "tuck": 80, "contact": run},
                 "osc": [{"bone": "body", "ch": "y", "amp": r2(up), "k": 1, "at": .82 if P.get("bounds") else .78}, {"bone": "body", "ch": "rx", "amp": 7 if P.get("bounds") else 4, "at": .45},
                         {"bone": "hind", "ch": "rx", "amp": P.get("flex", 12), "at": .80}, {"bone": "chest", "ch": "rx", "amp": P.get("flex", 12) * .4, "at": .35}, {"bone": "neck1", "ch": "rx", "amp": 7, "at": .05}, {"bone": "head", "ch": "rx", "amp": 5, "at": .55}]},
         "dead": {"once": True, "cycle_s": .7, "keys": [
@@ -344,6 +345,10 @@ WOLF_CLIPS = {
     "hurt": {"cycle_s": .9, "pose": {"body": [0, 0, 7, 0, -1.5, -1.4], "chest": [7, 0, 0, 0, -.8, 0], "neck1": [26, 14, 0], "head": [10, 12, 14], "ear_l": [-60, 0, -10], "ear_r": [-60, 0, 10], "tail0": [-24, 0, 0], "tail1": [-20, 0, 0]},
              "osc": [{"bone": "body", "ch": "rz", "amp": 3, "k": 1}, {"bone": "head", "ch": "ry", "amp": 8, "k": 2}]},
 }
+for _side, _k in (("l", 1), ("r", -1)):         # circling with its eyes on the quarry at its left or right
+    _c = copy.deepcopy(WOLF_CLIPS["prowl"])
+    _c["pose"].update({"neck1": [14, 26 * _k, 0], "neck2": [8, 24 * _k, 0], "head": [-18, 22 * _k, 0]})
+    WOLF_CLIPS["prowl_" + _side] = _c
 wolf = species({
     "id": "wolf", "doc": "A grey timber wolf: deep narrow chest, high shoulder, long jaw, a thick ruff. Its tells: prowl (circling), crouch (about to spring: low, ears flat, jaw open), lunge, recover, hurt, howl.",
     "limb": "paw", "fore": (1.45, 5.2, 11.0), "hind": (1.5, -5.4, 11.8), "k": .6, "c": .9, "paw": (.95, 1.0, 2.6),
@@ -368,7 +373,7 @@ wolf = species({
 })
 
 boar = species({
-    "id": "boar", "doc": "A wild boar: all shoulder, a wedge of a head carried low, a crest of bristle, white tusks.",
+    "run_duty": 0.15, "id": "boar", "doc": "A wild boar: all shoulder, a wedge of a head carried low, a crest of bristle, white tusks.",
     "fore": (1.7, 5.0, 7.6), "hind": (1.6, -5.2, 8.2), "k": .6, "c": 1.1,
     "torso": [(-8.4, 9.0, 1.4, 2.0), (-7.0, 9.1, 2.3, 3.1), (-3.6, 9.5, 2.7, 3.6), (.6, 9.9, 3.0, 4.2), (4.0, 10.2, 3.1, 4.8), (6.8, 9.9, 2.6, 4.2), (8.2, 9.6, 1.9, 3.2)],
     "neck": ((10.2, 6.6), (9.6, 10.4), [(-.3, 0, 2.7, 4.2), (.4, 0, 2.5, 3.6), (1.0, 0, 2.0, 2.9)]),
@@ -388,7 +393,7 @@ boar = species({
 })
 
 fox = species({
-    "id": "fox", "doc": "A red fox: black stockings, white bib, a brush nearly as long as herself.", "texel": .25,
+    "run_duty": 0.12, "id": "fox", "doc": "A red fox: black stockings, white bib, a brush nearly as long as herself.", "texel": .25,
     "limb": "paw", "fore": (.75, 2.6, 5.0), "hind": (.75, -2.9, 5.4), "k": .3, "c": .45, "paw": (.46, .5, 1.3),
     "torso": [(-4.3, 5.8, .6, .8), (-3.6, 5.7, 1.05, 1.25), (-1.8, 5.6, 1.1, 1.3), (.4, 5.5, 1.1, 1.35), (2.4, 5.6, 1.25, 1.7), (3.8, 5.7, .95, 1.35), (4.3, 5.7, .65, .95)],
     "neck": ((6.0, 3.3), (7.9, 5.4), [(-.2, 0, 1.15, 1.6), (.4, .05, 1.1, 1.35), (1.0, 0, .85, 1.0)]),
@@ -408,7 +413,7 @@ fox = species({
 })
 
 rabbit = species({
-    "id": "rabbit", "doc": "A rabbit: haunches, long ears, a white scut.", "texel": .25,
+    "run_duty": 0.11, "id": "rabbit", "doc": "A rabbit: haunches, long ears, a white scut.", "texel": .25,
     "limb": "paw", "fore": (.55, 1.5, 2.0), "hind": (.85, -1.4, 2.6), "k": .24, "c": .55, "paw": (.36, .34, 1.1),
     "torso": [(-2.9, 2.4, .8, 1.1), (-2.2, 2.7, 1.35, 1.8), (-.8, 2.9, 1.5, 2.0), (.8, 2.6, 1.25, 1.6), (1.9, 2.5, .95, 1.25), (2.4, 2.5, .6, .8)],
     "neck": ((3.0, 1.6), (4.0, 2.3), [(-.4, 0, .9, 1.1), (1.0, 0, .75, .85)]),
@@ -486,6 +491,7 @@ goat = species({
     "colors": {"coat": "#b3a78f", "deep": "#6a5844", "light": "#d8cfbb", "points": "#4a3d32", "skin": "#3a2f2a", "inner": "#a58874", "horn": "#6f6250", "eye": "#b98d3a", "eye_lit": "#17110a"},
     "paint": [{"color": "points", "a": .8, "parts": ["head"], "space": "part", "ax": [.4, 1.0], "y": [.2, 1.4], "z": [.8, 4.0]}],
     "coats": {"buff": {}, "brown": {"colors": {"coat": "#7a563a", "deep": "#4e3624", "light": "#a98760"}}}, "drop_clips": ["trot"], "flex": 9, "bounds": True, "bound_h": 2.4,
+    "clips": {"lie": {"cycle_s": 4.0, "pose": {"body": [0, 0, 0, 0, -6.3, 0], "head": [6, 0, 0]}, "feet": {"fore_l": [.2, .7, 2.4, 80], "fore_r": [-.2, .7, 2.0, 80], "hind_l": [1.4, .6, 3.4, 20], "hind_r": [-1.4, .6, 3.4, 20]}, "osc": [{"bone": "chest", "ch": "rx", "amp": .8}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 3}]}},
 })
 
 pig = species({
@@ -533,7 +539,7 @@ dog = species({
 })
 
 cat = species({
-    "id": "cat", "doc": "A barn cat: small round head, slung belly, a tail with opinions.", "texel": .25,
+    "run_duty": 0.14, "id": "cat", "doc": "A barn cat: small round head, slung belly, a tail with opinions.", "texel": .25,
     "limb": "paw", "fore": (.5, 1.8, 3.4), "hind": (.55, -1.9, 3.6), "k": .24, "c": .4, "paw": (.34, .36, .9),
     "torso": [(-3.0, 3.9, .5, .6), (-2.5, 3.8, .85, 1.0), (-1.2, 3.7, .9, 1.05), (.4, 3.6, .9, 1.05), (1.7, 3.7, .95, 1.15), (2.6, 3.8, .7, .9), (2.95, 3.8, .5, .6)],
     "neck": ((4.1, 2.3), (5.3, 3.4), [(-.3, 0, .8, 1.0), (1.0, 0, .68, .75)]),
@@ -555,7 +561,7 @@ cat = species({
 })
 
 rat = species({
-    "id": "rat", "doc": "A barrow rat: long and low, naked tail, quick hands.", "texel": .125, "size": .42,
+    "run_duty": 0.16, "id": "rat", "doc": "A barrow rat: long and low, naked tail, quick hands.", "texel": .125, "size": .42,
     "limb": "paw", "fore": (.75, 2.2, 1.9), "hind": (.95, -1.9, 2.3), "k": .22, "c": .6, "paw": (.36, .3, 1.1),
     "torso": [(-3.6, 2.1, .7, .8), (-2.8, 2.3, 1.35, 1.5), (-1.2, 2.5, 1.5, 1.75), (.8, 2.3, 1.25, 1.45), (2.4, 2.2, 1.0, 1.2), (3.0, 2.2, .7, .9)],
     "neck": ((2.4, 2.4), (2.7, 3.7), [(-.3, 0, 1.0, 1.15), (1.0, 0, .85, .95)]),

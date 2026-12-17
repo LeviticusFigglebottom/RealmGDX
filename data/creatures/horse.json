@@ -148,10 +148,9 @@
     {"color": "eye_brown", "a": 1, "mats": ["eye"], "space": "part", "y": [-0.8, -0.25], "z": [-0.5, 1.0]},
     {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.2, 0.8], "z": [0.0, 0.5]},
     {"color": "hoof_band", "a": 0.7, "mats": ["hoof"], "y": [1.35, 3]},
-    {"color": "#000000", "mode": "cut", "parts": ["lock*"], "space": "part", "z": [3.4, 4.4], "chance": 0.25},
-    {"color": "#000000", "mode": "cut", "parts": ["lock*"], "space": "part", "z": [4.4, 9], "chance": 0.5},
-    {"color": "#000000", "mode": "cut", "parts": ["forelock"], "space": "part", "z": [2.3, 4], "chance": 0.4},
-    {"color": "#000000", "mode": "cut", "parts": ["tail"], "space": "part", "z": [15, 19], "chance": 0.45}
+    {"color": "#000000", "mode": "fringe", "parts": ["lock*"], "space": "part", "z": [3.2, 6.2]},
+    {"color": "#000000", "mode": "fringe", "parts": ["forelock"], "space": "part", "z": [2.2, 4]},
+    {"color": "#000000", "mode": "fringe", "parts": ["tail"], "space": "part", "z": [14.4, 18.5]}
   ],
   "coats": {
     "bramble": {"doc": "Bay, a white blaze that narrows to the nose, two white socks behind. Markings are the same left and right.",

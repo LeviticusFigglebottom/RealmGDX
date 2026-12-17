@@ -5,7 +5,7 @@ extends RefCounted
 ##   {"color": name|#hex, "a": 0..1, "parts": [...], "mats": [...], "space": "model"|"part",
 ##    "x"/"y"/"z": [lo, hi] (voxels; "ax" takes |x|), "n": [x,y,z] + "nmin" (facing), "soft": voxels of dithered edge,
 ##    "spots": {"scale", "min", "max", "seed", "stretch", "kind": "noise"|"cells"}, "ball": {"at", "r"},
-##    "chance": 0..1, "mode": "mix"|"mul"|"cut"}
+##    "chance": 0..1, "mode": "mix"|"mul"|"cut"|"fringe"}   fringe cuts each column of texels off somewhere along z: hair ends
 ## In "part" space x/y/z are across / up / along the part's own frame (a blaze is drawn along the head whichever
 ## way she carries it). `finish` sets the hair grain, the light on top and the shade below, per mat.
 
@@ -63,6 +63,11 @@ static func paint(m: CreatureMesh, coat: String) -> Image:
 				var alpha := 1.0
 				for o: Dictionary in mine:
 					var local := bool(o["part_space"])
+					if int(o["mode"]) == 3:
+						var zs: Vector2 = (o["r"] as Array)[2]
+						if lp.z > lerpf(zs.x, zs.y, hash01(x * 7 + si * 131, 4409, seed0)):
+							alpha = 0.0
+						continue
 					var k := _cover(o, lp if local else p, ln if local else n, hash01(x + si * 131, y + 977, seed0))
 					if k <= 0.0:
 						continue
@@ -119,7 +124,7 @@ static func _compile(o: Dictionary, colors: Dictionary) -> Dictionary:
 		"spots": not sp.is_empty(), "sscale": float(sp.get("scale", 3.0)), "smin": float(sp.get("min", 0.5)), "smax": float(sp.get("max", 9.0)),
 		"sseed": int(sp.get("seed", 1)), "sstretch": CreatureSpec.v3(sp.get("stretch"), Vector3.ONE), "cells": String(sp.get("kind", "noise")) == "cells",
 		"ball": not ball.is_empty(), "bat": CreatureSpec.v3(ball.get("at")), "br": CreatureSpec.v3(ball.get("r"), Vector3.ONE),
-		"chance": float(o.get("chance", 1.0)), "mode": int({"mix": 0, "mul": 1, "cut": 2}.get(String(o.get("mode", "mix")), 0))}
+		"chance": float(o.get("chance", 1.0)), "mode": int({"mix": 0, "mul": 1, "cut": 2, "fringe": 3}.get(String(o.get("mode", "mix")), 0))}
 
 
 ## 0..1: how much of this operation the texel takes. A soft edge is dithered in three steps, never blurred.

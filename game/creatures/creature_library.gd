@@ -4,7 +4,7 @@ extends RefCounted
 ## still matching its data loads in a millisecond or two; anything else (a mod pack's species, data being edited) is
 ## built here from its JSON. `warm()` builds or loads on a worker thread ahead of need.
 
-const VERSION := 4
+const VERSION := 5
 const SAMPLES := 32
 const BAKED := "res://creatures/baked"
 const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
@@ -41,6 +41,11 @@ static func spec_of(id: String, outfits: Array = []) -> Dictionary:
 	if not _specs.has(k):
 		_specs[k] = CreatureSpec.dressed(id, outfits)
 	return _specs[k] as Dictionary
+
+
+## Whether there is such a species (game data or a mod pack).
+static func has(id: String) -> bool:
+	return not spec_of(id).is_empty()
 
 
 static func source_hash(spec: Dictionary) -> int:

@@ -110,9 +110,9 @@
       ]
     },
     "run": {
-      "stride": 1.9,
+      "stride": 2.53,
       "pose": {"neck1": [4, 0, 0], "head": [-6, 0, 0], "tail0": [50, 0, 0]},
-      "legs": {"duty": 0.2, "lift": 2.28, "tuck": 80, "contact": {"hind_l": 0.0, "hind_r": 0.1, "fore_l": 0.4, "fore_r": 0.5}},
+      "legs": {"duty": 0.15, "lift": 2.28, "tuck": 80, "contact": {"hind_l": 0.0, "hind_r": 0.1, "fore_l": 0.4, "fore_r": 0.5}},
       "osc": [
         {"bone": "body", "ch": "y", "amp": 0.57, "k": 1, "at": 0.78},
         {"bone": "body", "ch": "rx", "amp": 4, "at": 0.45},

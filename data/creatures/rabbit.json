@@ -92,9 +92,9 @@
     },
     "alert": {"cycle_s": 1.6, "pose": {"body": [-42, 0, 0, 0, 0.5, -0.5], "hind": [10, 0, 0], "neck1": [16, 0, 0], "head": [26, 0, 0], "ear_l": [10, 0, 0], "ear_r": [10, 0, 0]}, "attach": 0, "feet": {"fore_l": [0, 2.2, -0.2, 60], "fore_r": [0, 2.2, -0.2, 60]}, "osc": [{"bone": "head", "ch": "rx", "amp": 1.5, "k": 4}]},
     "run": {
-      "stride": 0.5,
+      "stride": 0.91,
       "pose": {"ear_l": [-60, 0, -6], "ear_r": [-60, 0, 6], "body": [0, 0, 0, 0, 0.5, 0]},
-      "legs": {"duty": 0.2, "lift": 0.6, "tuck": 80, "contact": {"hind_l": 0.0, "hind_r": 0.04, "fore_l": 0.46, "fore_r": 0.52}},
+      "legs": {"duty": 0.11, "lift": 0.6, "tuck": 80, "contact": {"hind_l": 0.0, "hind_r": 0.04, "fore_l": 0.46, "fore_r": 0.52}},
       "osc": [
         {"bone": "body", "ch": "y", "amp": 0.97, "k": 1, "at": 0.82},
         {"bone": "body", "ch": "rx", "amp": 7, "at": 0.45},

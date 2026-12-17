@@ -1,0 +1,67 @@
+# Animals (lane prod-creatures)
+
+Every animal is a clean box model with a painted pixel coat on real joints: Bramble and her rider's tack, deer,
+stags, wolves, boar, foxes, rabbits, songbirds, crows, mules, cows, sheep, goats, pigs, dogs, cats, hens and
+cockerels, rats, bats and the barrow spider. They are data; nothing in `game/creatures` knows a species by name.
+
+The look was chosen from `concept.png` (the same horse three ways, in the square): A, the box model, was taken and
+written down in `docs/STYLE_RULES.md` section 14.
+
+## How it is put together
+
+| File | What it does |
+| --- | --- |
+| `data/creatures/<id>.json` | A species: bones, parts, legs, coats, clips |
+| `data/creatures/outfits/<id>.json` | Tack and loads: `riding_tack`, `cart_harness`, `pack_load` |
+| `tools/creatures/make_species.py`, `species_small.py` | Write every species file but `horse.json`, which is edited by hand |
+| `game/creatures/creature_spec.gd` | Reads, inherits and dresses a species |
+| `game/creatures/creature_mesh.gd`, `creature_painter.gd` | One mesh, one painted texture per coat |
+| `game/creatures/creature_motion.gd` | Clips, gaits and leg IK |
+| `game/creatures/creature_library.gd` | Loads the baked model, or builds it when the data is newer |
+| `game/creatures/creature_rig.gd` | One animal with a life of its own (Bramble): looks, ears, tail, mane, tack that follows the rider |
+| `game/creatures/creature_crowd.gd` | Many animals of one species in one draw call, each in its own clip, phase and coat |
+| `game/creatures/beast_draw.gd` | The wolves and stags of the fights, drawn from the encounter's records |
+| `game/ai/yard_animals.gd`, `data/ai/yard_animals.json` | The tame animals: who lives where, and how |
+
+## A species file
+
+Lengths are world voxels (1/16 m): x to the animal's left, y up from the ground, z forward. Angles are degrees.
+
+- `texel` size of a painted pixel in voxels; `size` scales the whole animal, strides included.
+- `bones` `{name, parent, at, mirror}`. A `mirror` bone `x_l` is written out again as `x_r`. `on` places it in a part's frame.
+- `legs` `{name, parent, mirror, joints: [hip ... foot joint, sole], bend, glide}`. `bend` is how far each joint folds;
+  `glide` is how much the shoulder or pelvis goes with the foot.
+- `parts` a loft (`rings` of `s` along, `v` up, `w` and `h` half sizes, `c` chamfer), a `tube` through points, or a
+  `wrap` (a skin laid `grow` voxels over another part: girths, cloths, bridles, barding).
+- `mats` the kind of each surface (`coat`, `hair`, `matte`, `leather`, `metal`, `eye`, `glow`); `colors`; `finish`.
+- `paint` markings in order, by where a texel is on the animal; `coats` change colours and add markings.
+- `points` named places for the game: `seat`, `stirrup_l/r`, `rein_l/r`, `muzzle`.
+- `clips` a held `pose`, `osc` swings, stepping `legs` with a `stride` in metres, or one-shot `keys`. At most 16.
+- `extends` takes another species and changes only what is named; `"drop": true` removes a named thing. The mule is a
+  horse with other ears, crest, tail and coat.
+
+## Adding an animal from a mod pack
+
+1. Put `<id>.json` in a folder, and any outfits in `outfits/` inside it.
+2. Call `CreatureSpec.add_dir(folder)` before the animal is first drawn. A pack's file wins over the game's.
+3. Use it: `CreatureRig.new().setup(id, outfits, coat)` for one, `CreatureCrowd.make(name, id, outfits, cap)` for many,
+   or name it in a flock of `yard_animals.json`.
+
+Nothing needs baking: an unbaked species is built on first use. For the game's own, run
+`godot --headless --path game --script res://tools/creatures/bake_creatures.gd [-- only=horse,mule]` after a change.
+A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.json` `tack`.
+
+## Who uses what
+
+- **Bramble** (`game/mounts/horse_body.gd`): gait phase comes from the ride's own stride, so `footfall` and the hooves
+  agree. The irons are drawn to the rider's soles and the reins to his hands wherever his limbs are, so a change of leg
+  length needs no change here. The rest places are data (`points`).
+- **Wolves**: `prowl` circling with eyes on the quarry, `crouch` through the wind-up on the attack's own clock, `lunge`,
+  `recover`, `hurt`, `howl`. The rules turn a circling wolf to face its quarry; it is drawn walking the way it goes.
+- **Barrow spider**: `rear` through the wind-up (fore legs high, fangs open), `strike`, `hurt`, `lurk` on the ceiling.
+  Its height for hits still comes from `MonsterRigBuilder`.
+
+## Frames
+
+`game/tools/creatures/creature_frames.gd` takes them in the live valley:
+`godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road`

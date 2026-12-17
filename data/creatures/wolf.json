@@ -192,6 +192,28 @@
       "cycle_s": 0.9,
       "pose": {"body": [0, 0, 7, 0, -1.5, -1.4], "chest": [7, 0, 0, 0, -0.8, 0], "neck1": [26, 14, 0], "head": [10, 12, 14], "ear_l": [-60, 0, -10], "ear_r": [-60, 0, 10], "tail0": [-24, 0, 0], "tail1": [-20, 0, 0]},
       "osc": [{"bone": "body", "ch": "rz", "amp": 3, "k": 1}, {"bone": "head", "ch": "ry", "amp": 8, "k": 2}]
+    },
+    "prowl_l": {
+      "stride": 0.78,
+      "pose": {"body": [0, 0, 0, 0, -0.6, 0], "chest": [3, 0, 0, 0, -0.3, 0], "neck1": [14, 26, 0], "neck2": [8, 24, 0], "head": [-18, 22, 0], "ear_l": [-18, 0, -6], "ear_r": [-18, 0, 6], "tail0": [10, 0, 0]},
+      "legs": {"duty": 0.62, "lift": 1.3, "tuck": 34, "contact": {"hind_r": 0, "fore_r": 0.25, "hind_l": 0.5, "fore_l": 0.75}},
+      "osc": [
+        {"bone": "body", "ch": "y", "amp": 0.12, "k": 2, "at": 0.3},
+        {"bone": "chest", "ch": "ry", "amp": 3, "at": 0.55},
+        {"bone": "hind", "ch": "ry", "amp": 4, "at": 0.05},
+        {"bone": "chest", "ch": "rz", "amp": 2.5, "at": 0.25}
+      ]
+    },
+    "prowl_r": {
+      "stride": 0.78,
+      "pose": {"body": [0, 0, 0, 0, -0.6, 0], "chest": [3, 0, 0, 0, -0.3, 0], "neck1": [14, -26, 0], "neck2": [8, -24, 0], "head": [-18, -22, 0], "ear_l": [-18, 0, -6], "ear_r": [-18, 0, 6], "tail0": [10, 0, 0]},
+      "legs": {"duty": 0.62, "lift": 1.3, "tuck": 34, "contact": {"hind_r": 0, "fore_r": 0.25, "hind_l": 0.5, "fore_l": 0.75}},
+      "osc": [
+        {"bone": "body", "ch": "y", "amp": 0.12, "k": 2, "at": 0.3},
+        {"bone": "chest", "ch": "ry", "amp": 3, "at": 0.55},
+        {"bone": "hind", "ch": "ry", "amp": 4, "at": 0.05},
+        {"bone": "chest", "ch": "rz", "amp": 2.5, "at": 0.25}
+      ]
     }
   }
 }
