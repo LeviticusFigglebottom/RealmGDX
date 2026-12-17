@@ -13,9 +13,20 @@ hamlet site plans, biome palettes and flora, caravans) builds its own representa
 
 ## 1. Compatibility promise
 
-- `version` goes up by one when a key is removed, renamed, changes type, unit or meaning, or when the planner's
-  output for the same inputs changes (the goldens change with it). Adding a new optional key does not change the
-  version. Consumers must ignore keys they do not know and must refuse a plan whose `version` they do not know.
+- `version` goes up by one when a key is removed, renamed, changes type, unit or meaning. Adding a new optional key
+  does not change the version. Consumers must ignore keys they do not know and must refuse a plan whose `version`
+  they do not know.
+- `planner_rev` (int, optional, added at planner revision 2) goes up by one when the planner's output for the same
+  inputs changes while the layout stays the same (the goldens change with it). A plan without the key is revision 1.
+  Consumers read every revision of a `version` the same way; a saved plan stays valid under a newer revision, it is
+  only no longer what the planner would make today. `RegionPlan.PLANNER_REV` is the current one.
+  (Until planner revision 2 this paragraph said `version` goes up for output changes too; that duty moved here so
+  that consumers built to version 1 keep working.)
+
+  | `planner_rev` | Commit | What changed in the output |
+  |---|---|---|
+  | 1 (no key) | `ad0d6ad7` | first plans |
+  | 2 | `2d900ce6` | every dungeon site gets a trail (cells with a dry way to a road are preferred, a failed cell is refused and the next tried, last resort a trail with a bridge); roads never cross without a shared node; a road ending near a river crossing no longer overshoots its node and hooks back |
 - A plan is never edited after `RegionPlanner.plan()` returns. Treat it as read-only; `duplicate(true)` before
   changing anything for an experiment.
 
@@ -84,6 +95,7 @@ these inputs. The planner has no theme branch and no built-in noun.
 |---|---|---|
 | `format` | String | `"realm-region-plan"` |
 | `version` | int | 1 |
+| `planner_rev` | int | optional; planner revision (section 1). 2 today; absent means 1 |
 | `seed` | int | the world seed |
 | `inputs` | Dictionary | echo: `knobs` (resolved), `focus_settlement_id`, `settlement_ids` (Chronicle ids used, hub first), `data_digest` (SHA-256 of the canonical text of `biomes`, `pois`, `rules`, `basin` as given) |
 | `bounds` | Dictionary | `size_m`, `half_m`. The valley is the square `[-half_m, +half_m]` on both axes |
@@ -171,7 +183,8 @@ crosses the river has one, and a road is over water only on a bridge.
 
 `sites`: `id`, `kind` (from rules), `poi` (a POI id from `data/biomes/_pois.json` taken from the local biome's
 POI table), `pos`, `ground_y`, `biome`, `seed` (int, for the site's generator), `node` (road node id, `""` if the
-site has no trail), `basin` (false in version 1).
+site has no trail), `basin` (false in version 1). From planner revision 2 every site has a trail in every plan the
+test sweeps (`""` stays legal and is counted in `stats.sites_untrailed`); a trail may cross the river on a bridge.
 
 ## 9. JSON form
 
@@ -219,10 +232,14 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
    at the centre.
 6. Roads: each has at least 2 points; the first and last point are its nodes' positions; every hamlet is
    reachable from the hub; every river crossing has a bridge and no road vertex is in the water off a bridge.
+   6b. (planner revision 2) No two roads cross except at a shared point, i.e. a node; at least one of the pair
+   must be a region road (the basin's own lanes are the basin's business).
 7. Sites: count as the knob asks (fewer only if the valley has no room, which is reported in `stats`); at least
    `rules.dungeons.min_spacing_m` apart; clear of hamlet pads, river and basin; `poi` is in the registry input.
+   7b. (planner revision 2) A site whose `node` is set is reachable from the hub by road.
 8. Biomes: `ids` has K entries; every sample adds up to 255; with K of 6 or more every biome's `share` is at
    least `rules.biomes.min_share_valid`.
+9. (planner revision 2) `planner_rev`, when present, is an int from 1 to `RegionPlan.PLANNER_REV`.
 
 `opts.minimal = true` skips rules 5 (count), 7 (count) and 8 (share) for skeleton plans.
 
