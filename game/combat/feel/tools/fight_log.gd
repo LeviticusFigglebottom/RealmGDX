@@ -8,6 +8,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=bandits policy=all runs=6 out=<dir>
 ##   godot --fixed-fps 60 --path game --script res://combat/feel/tools/fight_log.gd -- enc=aldric policy=skilled runs=1 frames=1 out=<dir>
 ##
+## enc and view take comma lists (enc=bandits,aldric,crypt view=tp,fp: one boot; the barrow's fights go last).
 ## enc: bandits | aldric | crypt | goblins | spider     policy: careless | new | skilled | all
 ## Policies (deterministic: RealmRng on STREAM_SYS_DIAG keyed by seed, run and frame):
 ##   careless  walks in, swings whenever it can at the nearest foe, never guards, dodges or turns to a tell.
@@ -20,8 +21,12 @@ extends SceneTree
 ##             openings (recover, reeling) and ripostes every parry.
 ## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
 
+const AIM_RATE := 9.0
 const DT := 1.0 / 60.0
-const STRIP_FRAMES := 12          # frames per strip (3 before the event, 9 from it), every STRIP_STEP rendered frames
+const STRIP_PRE := 7              # frames of a strip before its event (0.23 s: the coil and the strike)
+const STRIP_FRAMES := 20          # frames per strip, every STRIP_STEP rendered frames (30 a second)
+const STRIP_LONG := {"kill": 50, "riposte": 30, "barrow": 30}      # a kill is followed to the body's rest
+const AFTER_S := 2.0              # frames mode: the camera stays this long on a fight that is won
 const STRIP_STEP := 2
 const RES := Vector2i(1280, 720)
 
@@ -39,6 +44,9 @@ var _summary: Array[Dictionary] = []
 var _tmp_root := ""
 
 # per run
+var _aim := 0.0
+var _aim_hold := 0.0
+var _aim_n := 0
 var _t := 0.0
 var _events: Array[Dictionary] = []
 var _prev_state: Dictionary = {}
@@ -50,6 +58,9 @@ var _swings_left := 0
 var _heavy_hold := -1.0
 var _rest_until := 0.0
 var _hook_seen := 0
+var _encs: PackedStringArray = []
+var _views: PackedStringArray = ["tp"]
+var _in_crypt := false
 var _ring: Array = []                   # last few captured images (frames mode)
 var _strip_wants: Array[Dictionary] = []
 var _strips_saved: Dictionary = {}       # kind -> count
@@ -61,7 +72,12 @@ func _initialize() -> void:
 		if kv.size() < 2:
 			continue
 		match kv[0]:
-			"enc": _enc = kv[1]
+			"enc":
+				_encs = kv[1].split(",", false)
+				var sorted := Array(_encs)
+				sorted.sort_custom(func(x: String, y: String) -> bool: return int(x in ["crypt", "goblins", "spider"]) < int(y in ["crypt", "goblins", "spider"]))
+				_encs = PackedStringArray(sorted)      # the barrow's fights last: nobody walks back out
+				_enc = _encs[0]
 			"policy":
 				_policies.assign(["careless", "new", "skilled"] if kv[1] == "all" else [kv[1]])
 			"runs": _runs = int(kv[1])
@@ -70,7 +86,9 @@ func _initialize() -> void:
 			"frames": _frames = kv[1] == "1"
 			"timeout": _timeout_s = float(kv[1])
 			"wall": _wall_s = float(kv[1])
-			"view": _view = StringName(kv[1])
+			"view":
+				_views = kv[1].split(",", false)
+				_view = StringName(_views[0])
 	_main.call_deferred()
 
 
@@ -127,20 +145,29 @@ func _main() -> void:
 		MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	_lv.call("action_select_weapon_slot", 1)
-	if _enc in ["crypt", "goblins", "spider"]:
-		_lv.call("action_toggle_dungeon")
-		await _settle(60)
 	var ce: Variant = _lv.get("combat_encounters")
 	if ce != null:
 		ce.connect("spar_completed", func(_i: Dictionary) -> void: _event("spar_yield", {}))
-	for policy: String in _policies:
-		for run in _runs:
-			var res := await _fight(policy, run)
-			_summary.append(res)
-			_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
-				policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
-				res.guard_breaks, res.staggers, res.enemy_swings])
-	_write()
+	if _encs.is_empty():
+		_encs = [_enc]
+	for enc: String in _encs:
+		_enc = enc
+		if _enc in ["crypt", "goblins", "spider"] and not _in_crypt:
+			_in_crypt = true
+			_lv.call("action_toggle_dungeon")
+			await _settle(60)
+		_summary.clear()
+		for v: String in _views:
+			_view = StringName(v)
+			_strips_saved.clear()
+			for policy: String in _policies:
+				for run in _runs:
+					var res := await _fight(policy, run)
+					_summary.append(res)
+					_note("RESULT %s run %d: %s in %.1f s, hero hp %.0f, hits %d (ripostes %d), taken %d (caught mid-swing %d), blocks %d, parries %d, guard breaks %d, staggers dealt %d, enemy swings %d" % [
+						policy, run, res.outcome, res.time_s, res.hero_hp, res.hits, res.ripostes, res.taken, res.countered, res.blocks, res.parries,
+						res.guard_breaks, res.staggers, res.enemy_swings])
+		_write()
 	quit(0)
 
 
@@ -386,6 +413,12 @@ func _fight(policy: String, run: int) -> Dictionary:
 			"last_swing": JSON.stringify({"hit": lms.get("hit"), "target_id": lms.get("target_id"), "reach_m": lms.get("reach_m"), "reason": lms.get("reason", "")})})
 	a.call("command", &"move", {"dir": Vector3.ZERO})
 	a.call("command", &"block", {"on": false})
+	if _frames:
+		_pull_hooks(hooks)
+		for _i in int(AFTER_S / DT):
+			await process_frame
+			_t += DT
+			await _capture_tick()
 	if pc.call("is_locked"):
 		pc.call("press_lock_on")
 	_pull_hooks(hooks)
@@ -476,7 +509,12 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 				_event("hit", {"target": h.target, "riposte": bool(h.riposte), "staggered": bool(h.staggered), "kill": bool(h.kill),
 					"heavy": bool(h.heavy), "damage": snappedf(float(h.damage), 0.1), "hp": snappedf(float(h.hp), 0.1),
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
-					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind})
+					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind,
+					"gap_cm": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_gap_m", 9.0)) * 100.0, 0.1),
+					"dist": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_dist_m", -1.0)), 0.01),
+					"off_deg": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_off_deg", 0.0)), 1.0),
+					"dir": String(_lv.player_actor.fsm.dir),
+					"clip_t": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_clip_t", -1.0)), 0.001)})
 				if _frames:
 					var k := "kill" if bool(h.kill) else ("riposte" if bool(h.riposte) else ("stagger" if bool(h.staggered) else ("heavy_hit" if bool(h.heavy) else "hit")))
 					_want_strip(k)
@@ -534,7 +572,16 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	if policy != "careless" and not threat.is_empty():
 		var thp: Vector3 = threat.get("feet", threat.get("pos", hero))
 		face = Vector3(thp.x - hero.x, 0.0, thp.z - hero.z)
-	a.call("command", &"look", {"yaw": atan2(face.x, face.z)})
+	# A hand turns the view, it does not cut: at most AIM_RATE, and a beat on whoever just fell.
+	var want := atan2(face.x, face.z)
+	if alive.size() < _aim_n:
+		_aim_hold = 0.4
+	_aim_n = alive.size()
+	_aim_hold -= DT
+	if _aim_hold <= 0.0:
+		_aim = wrapf(_aim + clampf(angle_difference(_aim, want), -AIM_RATE * DT, AIM_RATE * DT), -PI, PI) if _t > 0.1 else want
+	face = Vector3(sin(_aim), 0.0, cos(_aim))
+	a.call("command", &"look", {"yaw": _aim})
 	if _view == &"fp":
 		var pcv: Variant = _lv.get("player_ctrl")
 		pcv.set("cam_yaw", atan2(face.x, face.z) + PI)      # first person: the eye looks where the hero faces
@@ -688,12 +735,12 @@ func _capture_tick() -> void:
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	_ring.append(img)
-	if _ring.size() > 3:
+	if _ring.size() > STRIP_PRE:
 		_ring.remove_at(0)
 	var done: Array[Dictionary] = []
 	for s: Dictionary in _strip_wants:
 		(s.imgs as Array).append(img)
-		if (s.imgs as Array).size() >= STRIP_FRAMES:
+		if (s.imgs as Array).size() >= int(STRIP_LONG.get(String(s.kind), STRIP_FRAMES)):
 			done.append(s)
 	for s: Dictionary in done:
 		_strip_wants.erase(s)
@@ -702,7 +749,7 @@ func _capture_tick() -> void:
 
 func _save_strip(s: Dictionary) -> void:
 	var imgs: Array = s.imgs
-	var cols := 4
+	var cols := 5
 	var tw := 480
 	var th := 270
 	var sheet := Image.create(cols * tw, ceili(float(imgs.size()) / float(cols)) * th, false, Image.FORMAT_RGB8)
@@ -715,8 +762,8 @@ func _save_strip(s: Dictionary) -> void:
 	_strips_saved[String(s.kind)] = n + 1
 	var path := "%s/strip_%s%s_%s_%d.png" % [_out, _enc, "_fp" if _view == &"fp" else "", String(s.kind), n]
 	sheet.save_png(path)
-	if imgs.size() > 5:
-		(imgs[5] as Image).save_png(path.replace(".png", "_peak.png"))     # full size, about 100 ms after the moment
+	if imgs.size() > STRIP_PRE + 1:
+		(imgs[STRIP_PRE] as Image).save_png(path.replace(".png", "_peak.png"))     # full size, the contact frame
 	_note("strip %s at t=%.2f s -> %s (%d frames, %d ms apart)" % [String(s.kind), float(s.t), path, imgs.size(), roundi(STRIP_STEP * DT * 1000.0)])
 
 

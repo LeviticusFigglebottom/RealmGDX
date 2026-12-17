@@ -187,6 +187,9 @@ class TokenPool extends RefCounted:
 	var peak_swinging := 0
 	var grants := 0
 	var refusals := 0
+	var stepping := ""                # P3: the one melee fighter leaving the ring to strike ...
+	var stepping_since := 0.0         # ... since when (a step in that never arrives gives its turn up)
+	const STEP_IN_S := 2.2
 
 	func _init(cfg: Dictionary, difficulty: String) -> void:
 		melee_cap = int((cfg.get("melee_by_difficulty", {}) as Dictionary).get(difficulty, 3))
@@ -223,16 +226,33 @@ class TokenPool extends RefCounted:
 		grants += 1
 		return true
 
+	## P3: whose turn it is to leave the ring. One melee fighter at a time steps in to strike; the rest hold their
+	## distance, so each reads as a figure of its own and a blow always comes from the one who is moving.
+	func may_step_in(id: String, now_s: float) -> bool:
+		if holders.has(id) or stepping == id:
+			return true
+		if swinging.size() >= max_swinging:
+			return false
+		if stepping != "" and now_s - stepping_since < STEP_IN_S:
+			return false
+		stepping = id
+		stepping_since = now_s
+		return true
+
 	## The blow ended (active is over): others may start after the gap.
 	func swing_ended(id: String, now_s: float) -> void:
 		if swinging.has(id):
 			swinging.erase(id)
 			last_swing_end_s = now_s
+			if stepping == id:
+				stepping = ""
 
 	## Recover ended, staggered, or left the fight: the token goes back.
 	func release(id: String, now_s: float) -> void:
 		swing_ended(id, now_s)
 		holders.erase(id)
+		if stepping == id:
+			stepping = ""
 
 	func holds(id: String) -> bool:
 		return holders.has(id)
@@ -240,3 +260,4 @@ class TokenPool extends RefCounted:
 	func clear() -> void:
 		holders.clear()
 		swinging.clear()
+		stepping = ""
