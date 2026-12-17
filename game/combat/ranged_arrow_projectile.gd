@@ -26,6 +26,7 @@ enum State {
 }
 
 const GRAVITY := 9.8
+const ARROW_LEN := 0.5625              # m, nock to point of the arrow in voxel_gear_forms.json
 const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim grid
 const LODGE_DURATION_SEC := 18.0
 const MAX_LODGED_POOL := 24
@@ -558,14 +559,14 @@ func _ensure_visual() -> void:
 func _build_arrow_visual() -> Node3D:
 	# VoxelGear's arrow (the same one the bow nocks), shifted so its tip is near z = +0.04.
 	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier)
-	arrow.position = Vector3(0.0, 0.0, -0.73)
+	arrow.position = Vector3(0.0, 0.0, -ARROW_LEN + 0.04)
 	if variant == "fire_arrow":
-		# The ember: one glowing voxel on the head and a half-voxel spark behind it.
+		# The ember: pitch burning round the head, and a spark behind it.
 		var ember := MeshInstance3D.new()
 		ember.name = "FireTip"
 		ember.mesh = _cube_mesh([
-			[Vector3(0.0, 0.0, 0.71), VOXEL, Color(1.0, 0.56, 0.16)],
-			[Vector3(0.0, VOXEL * 0.5, 0.71 - VOXEL * 0.75), VOXEL * 0.5, Color(1.0, 0.82, 0.40)],
+			[Vector3(0.0, 0.0, ARROW_LEN - 0.06), VOXEL * 0.6, Color(1.0, 0.56, 0.16)],
+			[Vector3(0.0, VOXEL * 0.35, ARROW_LEN - 0.10), VOXEL * 0.35, Color(1.0, 0.82, 0.40)],
 		], Color(1.0, 0.56, 0.16), 3.0)
 		ember.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arrow.add_child(ember)

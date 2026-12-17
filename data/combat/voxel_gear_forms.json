@@ -1,0 +1,389 @@
+{
+"schema": "realm-combat/1",
+"id": "voxel_gear_forms",
+"version": 1,
+"doc": "Parametric forms of the 12 weapons, 3 shields, the arrow and the quiver, in centimetres. tools/gear_grids/gear_forge.py cuts them on each item's own voxel grid (cell_m) and gear_grids.py export writes the merged quads to voxel_gear_volumes.json, which game/rig/gear/voxel_gear.gd reads. Weapons: z runs up the item from the butt (z 0), y is the edge axis (-y strikes), x the thickness. Shields: x across, y up, z out of the face, z 0 at the arm. Parts are applied in order; later parts overwrite earlier ones. A part may carry tiers / not (tier lists) and at_<tier> (overrides for that tier; at_a+b for several). Shades count down a ramp: 0 lit, 3 dark; fractions mix. See tools/gear_grids/README.md for the ops.",
+"cell_doc": "Detail follows importance (STYLE_RULES 1): held weapons are cut at 1/96 m, shields at 1/64 m.",
+"roles": {
+ "blade": "METAL", "dark": "METAL", "fitting": "METAL", "inlay": "METAL",
+ "wood": "WOOD", "yew": "WOOD", "oak": "WOOD", "leather": "WOOD", "pad": "CLOTH",
+ "cord": "CLOTH", "field": "CLOTH", "charge": "CLOTH", "trim": "CLOTH", "feather": "CLOTH", "cock": "CLOTH",
+ "horn": "STONE", "crystal": "GLASS", "gem": "GLASS", "glow": "MATTE"
+},
+"glow_roles": ["glow"],
+"role_ramps": {
+ "doc": "Ramp per role and material tier. Plain ids and /variant ids: data/crafting/palettes.json; people:<group>: villager_palette.gd; world:<group>: voxel_palette.gd.",
+ "tiers": {
+  "iron":            {"blade": "metal.iron/grey", "dark": "metal.iron/blackened", "fitting": "metal.iron/blackened", "inlay": "metal.iron/grey", "wood": "wood.ash", "leather": "hide.raw", "gem": "bone"},
+  "steel":           {"blade": "metal.steel", "dark": "metal.steel/grey", "fitting": "metal.steel/grey", "inlay": "metal.bronze", "wood": "wood.ash", "leather": "hide.leather", "gem": "metal.bronze"},
+  "bronze":          {"blade": "metal.bronze/bright", "dark": "metal.bronze", "fitting": "metal.bronze", "inlay": "metal.copper/verdigris", "wood": "wood.oak", "leather": "hide.leather", "gem": "metal.copper/verdigris"},
+  "silvered":        {"blade": "metal.silver", "dark": "#8d97ae #5f6983 #424b64 #2b3148", "fitting": "metal.silver", "inlay": "#8d97ae #5f6983 #424b64 #2b3148", "wood": "wood.bog_oak", "leather": "people:indigo", "gem": "stone.crystal"},
+  "masterwork_gilt": {"blade": "metal.steel", "dark": "#8d97ae #5f6983 #424b64 #2b3148", "fitting": "metal.gold", "inlay": "metal.gold", "wood": "wood.bog_oak", "leather": "people:madder", "gem": "scale.drake"}
+ },
+ "fixed": {"cord": "fibre.linen", "yew": "wood.yew", "oak": "wood.oak", "pad": "hide.raw", "horn": "bone", "crystal": "stone.crystal", "glow": "stone.crystal", "trim": "fibre.linen", "field": "people:madder", "charge": "people:undyed", "feather": "fibre.silk", "cock": "people:madder"}
+},
+"items": {
+
+"arming_sword": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.arming", "hands": 1, "length_vox": 14, "cell_m": 0.0104166667,
+ "doc": "The knight's companion: a straight tapering blade, a long fuller, quillons that lift toward the point, a wheel pommel.",
+ "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [0, 87.5]},
+ "bounds": [[-4, -14, -3], [4, 14, 88]],
+ "parts": [
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[4, 1.3, 1.6], [13, 1.6, 2.2], [27, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 1.2], "r": [1.7, 3.3, 3.4], "p": 2.4, "s": {"k": "lit", "s": [0, 0.8, 1.8], "dir": 1}},
+  {"name": "pommel boss", "op": "ball", "role": "inlay", "at": [0, 0, 1.2], "r": [2.3, 1.4, 1.4], "s": 1, "at_masterwork_gilt+silvered": {"role": "gem", "s": 0.6}, "not": ["iron"]},
+  {"name": "blade", "op": "blade", "role": "blade", "z": [28, 87.5], "w": [[28, 6.4], [46, 5.8], [70, 4.7], [79, 3.6], [87.5, 0.4]], "thick": 1, "s": [0, 0.9, 1.5],
+   "fuller": {"z": [30, 66], "w": [[30, 1.4], [60, 1.0], [66, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [30, 48], "w": 1, "s": 2}}, "at_masterwork_gilt": {"fuller": {"z": [30, 66], "w": 1, "s": 3}}},
+  {"name": "gold in the fuller", "op": "blade", "role": "inlay", "z": [32, 60], "w": [[32, 0.6], [60, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
+  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -12.4, 31.2], [0, -8, 29.0], [0, 0, 28.0], [0, 8, 29.0], [0, 12.4, 31.2]], "r": [[0, 1.5], [0.12, 1.0], [0.5, 1.35], [0.88, 1.0], [1, 1.5]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
+  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 28.6], "r": [1.6, 2.4, 2.6], "p": 3, "s": 0.6},
+  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 28.6], "r": [2.2, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
+ ]
+},
+
+"bastard_longsword": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.long", "hands": 2, "length_vox": 17, "cell_m": 0.0104166667,
+ "doc": "Regal beside the arming sword: a long two-hand grip with a riser between the hands, a scent-stopper pommel, a wide guard with flared ends, a narrow blade with a plain ricasso.",
+ "markers": {"pivot": [0, 9.375], "GripL": [0, 28.125], "Base": [0, 43.75], "Tip": [0, 106.25]},
+ "bounds": [[-4, -16, -4], [4, 16, 107]],
+ "parts": [
+  {"name": "lower grip", "op": "loft", "role": "leather", "r": [[3, 1.2, 1.6], [12, 1.5, 2.0], [20, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "upper grip", "op": "loft", "role": "leather", "r": [[20, 1.4, 1.8], [30, 1.7, 2.3], [40, 1.4, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "riser", "op": "loft", "role": "fitting", "r": [[19.4, 1.7, 2.2], [21.4, 1.7, 2.2]], "s": 0.8},
+  {"name": "pommel", "op": "loft", "role": "fitting", "r": [[-3, 1.3, 1.6], [-1, 1.9, 2.8], [1, 1.8, 2.6], [4.2, 1.2, 1.6]], "smooth": true, "s": {"k": "facet", "s": [0, 0.8, 1.8]}},
+  {"name": "pommel band", "op": "loft", "role": "inlay", "r": [[-0.4, 2.1, 3.0], [0.7, 2.1, 3.0]], "s": 0.8, "not": ["iron"]},
+  {"name": "blade", "op": "blade", "role": "blade", "z": [41, 106.25], "w": [[41, 6.0], [60, 5.4], [88, 4.2], [98, 3.1], [106.25, 0.4]], "thick": 1, "s": [0, 0.9, 1.5],
+   "fuller": {"z": [49, 86], "w": [[49, 1.4], [78, 1.0], [86, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [46, 62], "w": 1, "s": 2}}},
+  {"name": "ricasso", "op": "blade", "role": "blade", "z": [42, 47.5], "w": [[42, 4.4], [47.5, 4.4]], "thick": 1, "s": [1.4, 1.4, 1.6]},
+  {"name": "gold in the fuller", "op": "blade", "role": "inlay", "z": [51, 80], "w": [[51, 0.6], [80, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
+  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -14.4, 43.6], [0, -9, 41.6], [0, 0, 41.2], [0, 9, 41.6], [0, 14.4, 43.6]], "r": [[0, 1.7], [0.08, 1.4], [0.2, 0.95], [0.5, 1.4], [0.8, 0.95], [0.92, 1.4], [1, 1.7]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
+  {"name": "ecusson", "op": "plate", "role": "fitting", "path": "M -2.6 39.5 L 2.6 39.5 L 2.2 43 L 0 46 L -2.2 43 Z", "thick": 3.2, "s": 0.5},
+  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 41.6], "r": [2.4, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
+ ]
+},
+
+"falchion": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.curved", "hands": 1, "length_vox": 14, "cell_m": 0.0104166667,
+ "doc": "A woodsman's answer to a sword: one edge that swells toward the tip, a clipped back, a forward quillon that curls up and a rear one that curls down.",
+ "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [-5.2, 87.5]},
+ "bounds": [[-4, -14, -3], [4, 14, 88]],
+ "parts": [
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.3, 1.9], [14, 1.5, 2.0], [27, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "beak pommel", "op": "plate", "role": "fitting", "path": "M -2 5.5 L 2.4 5.5 Q 4.6 3 4.4 -1.6 Q 1 -2.4 -2.4 0 Z", "thick": 3.1, "s": 0.9},
+  {"name": "pommel rivet", "op": "ball", "role": "inlay", "at": [0, 0.6, 2.2], "r": [2.2, 0.9, 0.9], "s": 0.8, "not": ["iron"]},
+  {"name": "blade", "op": "plate", "role": "blade", "path": "M -2.9 27 L 2.3 27 L 2.9 50 L 2.9 68 Q 1.6 73 1.0 77 Q -1.4 83 -5.2 87.5 Q -7.6 80 -6.7 70 Q -5.4 58 -3.6 48 Q -2.8 38 -2.9 27 Z",
+   "edge": "M -5.2 87.5 Q -7.6 80 -6.7 70 Q -5.4 58 -3.6 48 Q -2.8 38 -2.9 27", "thick": 1, "s": [[1.0, 0], [3.0, 0.8], [99, 1.5]], "at_iron": {"s": [[1.0, 0.3], [2.6, 1.0], [99, 1.7]]}},
+  {"name": "back fuller", "op": "plate", "role": "blade", "path": "M 0.4 31 L 1.5 31 L 1.5 64 L 0.4 66 Z", "thick": 1, "s": 2.6, "not": ["iron"], "at_masterwork_gilt": {"role": "inlay", "s": 1}},
+  {"name": "guard", "op": "tube", "role": "fitting", "pts": [[0, -8.4, 33.6], [0, -9.2, 30.4], [0, -5, 28.2], [0, 0, 28.0], [0, 5, 27.8], [0, 9.4, 25.8], [0, 10, 23.4]], "r": [[0, 1.3], [0.2, 1.0], [0.5, 1.4], [0.8, 1.0], [1, 1.3]], "s": [[0.1, 0], [0.9, 1], [1, 0.4]]},
+  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 28.2], "r": [1.6, 2.4, 2.1], "p": 3, "s": 0.6}
+ ]
+},
+
+"battle_axe": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.heavy.axe", "hands": 1, "length_vox": 13, "cell_m": 0.0104166667,
+ "doc": "A bearded axe: the bit thins from the socket to a bright edge, the beard hangs clear of the haft, the haft swells at the foot so it cannot slip the hand.",
+ "markers": {"pivot": [0, 15.625], "Base": [-17.8, 54], "Tip": [-19.5, 81]},
+ "bounds": [[-4, -24, -1], [4, 7, 82]],
+ "parts": [
+  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 79], "r": [[0, 1.7, 2.6], [4, 1.5, 2.0], [16, 1.6, 2.2], [40, 1.4, 1.8], [79, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "s": [0.4, 1, 1.8]}},
+  {"name": "grip wrap", "op": "loft", "role": "leather", "r": [[7, 1.8, 2.4], [24, 1.8, 2.4]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "butt ring", "op": "loft", "role": "fitting", "r": [[1.5, 2.1, 2.9], [3.2, 2.0, 2.7]], "s": 0.8, "not": ["iron"]},
+  {"name": "bit", "op": "plate", "role": "dark", "path": "M 2.6 67 L 2.6 77 L -3 76.4 Q -10 75 -14.5 78 L -19 82.4 Q -23.4 69 -17.6 53.5 Q -15 55.5 -13 61.5 Q -10.4 68 -3 68 Z",
+   "edge": "M -19 82.4 Q -23.4 69 -17.6 53.5", "thick": [[0, 1], [5, 1], [14, 3], [17, 4.3]], "s": [[1.1, 0, "blade"], [4.2, 0.8, "blade"], [5.3, 1.8, "blade"], [99, 1]]},
+  {"name": "socket", "op": "loft", "role": "dark", "r": [[65.4, 2.2, 2.7], [78, 2.2, 2.7]], "shape": "oct", "s": 1.5},
+  {"name": "hammer poll", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [2.6, 4.6], "z": [69, 75], "s": 0.8},
+  {"name": "bit inlay", "op": "plate", "role": "inlay", "path": "M -13 72.8 Q -9 74.6 -4 73.6 L -4 70.4 Q -9 70.4 -13 72.8 Z", "thick": [[0, 2.2], [3, 3.4]], "s": 1, "tiers": ["masterwork_gilt", "silvered"], "at_silvered": {"s": 0}},
+  {"name": "wedge", "op": "box", "role": "fitting", "x": [-0.6, 0.6], "y": [-1.2, 1.2], "z": [78.6, 80], "s": 0.6}
+ ]
+},
+
+"great_dane_axe": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.heavy.great_axe", "hands": 2, "length_vox": 20, "cell_m": 0.0104166667,
+ "doc": "The huscarl's axe: a broad blade thin as a leaf, horns up and down, on a long plain ash haft with two wrapped holds.",
+ "markers": {"pivot": [0, 15.625], "GripL": [0, 46.875], "Base": [-28.5, 75], "Tip": [-28.5, 125]},
+ "bounds": [[-4, -35, -1], [4, 7, 126]],
+ "parts": [
+  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 117], "r": [[0, 1.8, 2.5], [5, 1.5, 2.0], [50, 1.5, 2.0], [117, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "s": [0.4, 1, 1.8], "len": 22}},
+  {"name": "rear hold", "op": "loft", "role": "leather", "r": [[7, 1.8, 2.3], [25, 1.8, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "fore hold", "op": "loft", "role": "leather", "r": [[38, 1.8, 2.3], [56, 1.8, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "butt cap", "op": "loft", "role": "dark", "r": [[0, 1.9, 2.5], [3, 1.9, 2.5]], "s": 1.2},
+  {"name": "blade", "op": "plate", "role": "blade", "path": "M 2.8 104 L 2.8 113.6 L -3.5 113 Q -12 113.6 -18 118 Q -24 121.4 -27 125.6 Q -36 109 -27 91.6 Q -24 97 -18 100.6 Q -11 104.2 -3.5 104.6 Z",
+   "edge": "M -27 125.6 Q -36 109 -27 91.6", "thick": [[0, 1], [14, 1], [22, 3], [26, 4.3]], "s": [[1.1, 0], [4.4, 0.7], [5.5, 2], [17, 1.3], [99, 1, "dark"]]},
+  {"name": "socket", "op": "loft", "role": "dark", "r": [[102.6, 2.2, 2.8], [115, 2.2, 2.8]], "shape": "oct", "s": 1.5},
+  {"name": "cut cross", "op": "plate", "role": "inlay", "path": "M -15 108.2 L -11 108.2 L -11 110 L -15 110 Z", "thick": 1, "s": 1, "tiers": ["masterwork_gilt", "silvered"]},
+  {"name": "inlaid vine", "op": "plate", "role": "inlay", "path": "M -22.5 115.6 Q -26.5 109 -22.5 101.6 L -21.4 102 Q -25 109 -21.4 115.2 Z", "thick": 1, "s": 0.8, "tiers": ["masterwork_gilt"]},
+  {"name": "collar", "op": "loft", "role": "fitting", "r": [[99.5, 1.9, 2.4], [102.6, 2.1, 2.7]], "s": 0.6}
+ ]
+},
+
+"flanged_mace": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blunt.mace", "hands": 1, "length_vox": 12, "cell_m": 0.0104166667,
+ "doc": "Eight flanges with stepped shoulders round a steel core, a small finial, a slim steel-bound haft with a wrist stop.",
+ "markers": {"pivot": [0, 15.625], "Base": [0, 50], "Tip": [0, 75]},
+ "bounds": [[-9, -9, -2], [9, 9, 76]],
+ "parts": [
+  {"name": "haft", "op": "loft", "role": "wood", "z": [26, 52], "r": [[26, 1.5, 1.5], [52, 1.3, 1.3]], "s": {"k": "grain", "s": [0.4, 1, 1.8]}, "at_steel+silvered+masterwork_gilt": {"role": "dark", "s": 1.2}},
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.5, 1.8], [14, 1.8, 2.2], [26, 1.5, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
+  {"name": "wrist stop", "op": "loft", "role": "fitting", "r": [[26, 2.6, 2.6], [27.4, 2.6, 2.6]], "s": 0.7},
+  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 1.4], "r": [2.6, 2.6, 2.4], "s": {"k": "lit", "s": [0, 0.9, 1.8]}},
+  {"name": "mid ring", "op": "loft", "role": "fitting", "r": [[38, 1.9, 1.9], [39.2, 1.9, 1.9]], "s": 0.6},
+  {"name": "collar", "op": "loft", "role": "fitting", "r": [[48.4, 2.2, 2.2], [51, 2.6, 2.6]], "s": 0.6},
+  {"name": "flanges", "op": "loft", "shape": "star", "n": 8, "t": 1.1, "core": 2.4, "role": "blade", "r": [[51, 2.4], [54, 4.0], [56, 4.2], [59.5, 7.2], [62.5, 7.2], [66, 4.0], [69.5, 2.6]], "s": 1.0},
+  {"name": "flange lips", "op": "loft", "shape": "star", "n": 8, "t": 1.1, "core": 0, "inner": 5.4, "role": "blade", "r": [[59.5, 7.2], [62.5, 7.2]], "s": 0},
+  {"name": "core", "op": "loft", "role": "dark", "r": [[51, 2.6, 2.6], [69.5, 2.6, 2.6]], "s": 1.6},
+  {"name": "core band", "op": "loft", "role": "inlay", "r": [[60, 3.2, 3.2], [62, 3.2, 3.2]], "s": 0.8, "not": ["iron"]},
+  {"name": "finial", "op": "loft", "role": "fitting", "r": [[69.5, 2.2, 2.2], [71.5, 1.6, 1.6], [73, 1.2, 1.2], [75, 0.5, 0.5]], "s": 0.4}
+ ]
+},
+
+"lucerne_warhammer": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.polearm.lucerne", "proposed_reach_m": 1.9, "polearm": true, "hands": 2, "length_vox": 24, "cell_m": 0.0104166667,
+ "doc": "A four-pronged hammer one way, a drooping raven's beak the other, a long spike above, steel langets down an ash haft.",
+ "markers": {"pivot": [0, 21.875], "GripL": [0, 59.375], "Base": [0, 112.5], "Tip": [0, 150]},
+ "bounds": [[-5, -16, -1], [5, 19, 151]],
+ "parts": [
+  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 116], "r": [[3, 1.6, 1.8], [116, 1.5, 1.7]], "s": {"k": "grain", "s": [0.4, 1, 1.8], "len": 24}},
+  {"name": "rear hold", "op": "loft", "role": "leather", "r": [[12, 1.9, 2.2], [32, 1.9, 2.2]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "fore hold", "op": "loft", "role": "leather", "r": [[49, 1.9, 2.2], [69, 1.9, 2.2]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "butt spike", "op": "loft", "role": "dark", "r": [[0, 0.5, 0.5], [4, 1.8, 1.9], [8, 1.8, 2.0]], "s": 1},
+  {"name": "langets", "op": "box", "role": "dark", "x": [-2.1, 2.1], "y": [-0.6, 0.6], "z": [84, 113], "s": 1.2},
+  {"name": "langet rivets", "op": "box", "role": "inlay", "x": [-2.1, 2.1], "y": [-0.4, 0.4], "z": [88, 89], "s": 0.4},
+  {"name": "langet rivets 2", "op": "box", "role": "inlay", "x": [-2.1, 2.1], "y": [-0.4, 0.4], "z": [100, 101], "s": 0.4},
+  {"name": "collar", "op": "loft", "shape": "oct", "role": "fitting", "r": [[111, 2.2, 2.4], [113.6, 2.7, 3.0]], "s": 0.6},
+  {"name": "head block", "op": "box", "role": "dark", "x": [-2.1, 2.1], "y": [-3.2, 3.2], "z": [113.5, 121.5], "s": 1.0},
+  {"name": "hammer neck", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [-7.2, -3], "z": [114.6, 120.4], "s": 0.8},
+  {"name": "hammer face", "op": "box", "role": "blade", "x": [-2.7, 2.7], "y": [-10.4, -7.2], "z": [113.6, 121.4], "s": 1.0},
+  {"name": "prongs up in", "op": "box", "role": "blade", "x": [-2.7, -1.5], "y": [-13.6, -10.4], "z": [119.2, 121.4], "s": 0},
+  {"name": "prongs up out", "op": "box", "role": "blade", "x": [1.5, 2.7], "y": [-13.6, -10.4], "z": [119.2, 121.4], "s": 0},
+  {"name": "prongs low in", "op": "box", "role": "blade", "x": [-2.7, -1.5], "y": [-13.6, -10.4], "z": [113.6, 115.8], "s": 0},
+  {"name": "prongs low out", "op": "box", "role": "blade", "x": [1.5, 2.7], "y": [-13.6, -10.4], "z": [113.6, 115.8], "s": 0},
+  {"name": "beak", "op": "plate", "role": "blade", "path": "M 3 121 Q 11 121 15.4 114.8 Q 17 112.2 17.4 109.4 Q 14 113.6 9.4 114.8 L 3 114.6 Z", "edge": "M 17.4 109.4 L 17 110", "thick": [[0, 1], [6, 1.2], [14, 3.2]], "s": [[4, 0], [99, 1]]},
+  {"name": "spike", "op": "loft", "shape": "diamond", "role": "blade", "r": [[121.5, 2.0, 2.4], [126, 1.6, 2.0], [150, 0.4, 0.5]], "s": {"k": "facet", "s": [0, 0.8, 1.6]}},
+  {"name": "spike base", "op": "loft", "shape": "oct", "role": "fitting", "r": [[121, 2.7, 3.0], [122.6, 2.2, 2.5]], "s": 0.5}
+ ]
+},
+
+"ash_spear": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.polearm.spear", "polearm": true, "hands": 2, "length_vox": 26, "cell_m": 0.0104166667,
+ "doc": "A long leaf head with a raised midrib and small wings on its socket, a pale ash shaft, waxed cord where the hands go.",
+ "markers": {"pivot": [0, 21.875], "GripL": [0, 59.375], "Base": [0, 125], "Tip": [0, 162.5]},
+ "bounds": [[-4, -8, -1], [4, 8, 163]],
+ "parts": [
+  {"name": "shaft", "op": "loft", "role": "wood", "z": [4, 122], "r": [[4, 1.5, 1.5], [60, 1.7, 1.7], [122, 1.4, 1.4]], "smooth": true, "s": {"k": "grain", "s": [0.2, 0.8, 1.6], "len": 26}},
+  {"name": "butt shoe", "op": "loft", "role": "dark", "r": [[0, 0.6, 0.6], [4, 1.7, 1.7], [8, 1.8, 1.8]], "s": 1},
+  {"name": "rear binding", "op": "loft", "role": "cord", "r": [[14, 1.9, 1.9], [30, 1.9, 1.9]], "s": {"k": "wrap", "pitch": 2.2, "s": [1, 2.6]}, "at_silvered+masterwork_gilt": {"role": "leather", "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}}},
+  {"name": "fore binding", "op": "loft", "role": "cord", "r": [[51, 2.0, 2.0], [68, 2.0, 2.0]], "s": {"k": "wrap", "pitch": 2.2, "s": [1, 2.6]}, "at_silvered+masterwork_gilt": {"role": "leather", "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}}},
+  {"name": "socket", "op": "loft", "role": "dark", "r": [[112, 1.9, 1.9], [122, 1.7, 1.7], [130, 1.1, 1.4]], "s": {"k": "facet", "s": [0.6, 1, 1.6]}},
+  {"name": "wings", "op": "plate", "role": "dark", "path": ["M 1 119.6 L 4 120.2 L 6.4 122.6 L 6.6 119 Q 4.4 115.6 1 115 Z", "M -1 119.6 L -4 120.2 L -6.4 122.6 L -6.6 119 Q -4.4 115.6 -1 115 Z"], "thick": 1, "s": 0.4},
+  {"name": "socket ring", "op": "loft", "role": "fitting", "r": [[110.6, 2.2, 2.2], [112.6, 2.2, 2.2]], "s": 0.5},
+  {"name": "leaf", "op": "blade", "role": "blade", "z": [126, 162.5], "smooth": true, "w": [[126, 2.2], [135, 7.4], [142, 7.0], [152, 4.4], [162.5, 0.3]], "thick": 1, "s": [0, 0.8, 1.5]},
+  {"name": "midrib", "op": "loft", "role": "blade", "r": [[126, 1.3, 1.1], [140, 1.2, 0.6], [154, 1.1, 0.5]], "s": {"k": "facet", "s": [1.6, 2.2, 2.6]}, "at_masterwork_gilt": {"role": "inlay", "s": 1}}
+ ]
+},
+
+"halberd": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.polearm.halberd", "polearm": true, "hands": 2, "length_vox": 28, "cell_m": 0.0104166667,
+ "doc": "The gate guard's arm: an axe blade with drawn-out corners and a pierced cross, a back fluke, a long square spike, langets riveted down an eight-sided haft.",
+ "markers": {"pivot": [0, 21.875], "GripL": [0, 65.625], "Base": [0, 118.75], "Tip": [0, 175]},
+ "bounds": [[-4, -24, -1], [4, 18, 176]],
+ "parts": [
+  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 124], "r": [[3, 1.6, 1.9], [124, 1.5, 1.8]], "s": {"k": "grain", "s": [0.4, 1, 1.8], "len": 26}},
+  {"name": "rear hold", "op": "loft", "role": "leather", "r": [[12, 1.9, 2.3], [32, 1.9, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "fore hold", "op": "loft", "role": "leather", "r": [[55, 1.9, 2.3], [76, 1.9, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "butt shoe", "op": "loft", "shape": "oct", "role": "dark", "r": [[0, 0.8, 0.8], [4, 1.9, 2.2], [8, 1.9, 2.2]], "s": 1},
+  {"name": "langets", "op": "box", "role": "dark", "x": [-2.1, 2.1], "y": [-0.6, 0.6], "z": [94, 126], "s": 1.2},
+  {"name": "rivets", "op": "box", "role": "inlay", "x": [-2.1, 2.1], "y": [-0.4, 0.4], "z": [98, 99], "s": 0.4},
+  {"name": "rivets 2", "op": "box", "role": "inlay", "x": [-2.1, 2.1], "y": [-0.4, 0.4], "z": [110, 111], "s": 0.4},
+  {"name": "tassel band", "op": "loft", "role": "field", "r": [[114, 2.6, 2.8], [119, 2.2, 2.4]], "s": {"k": "grain", "s": [1, 2], "cols": 8, "len": 30}, "not": ["iron"]},
+  {"name": "axe", "op": "plate", "role": "dark", "path": "M 2.4 128 L -4 128 Q -11.5 127 -17 119.6 Q -18.4 127 -20 136 Q -18.6 143 -17 151 Q -11.5 142.6 -4 141.6 L 2.4 141.6 Z",
+   "edge": "M -17 119.6 Q -18.4 127 -20 136 Q -18.6 143 -17 151", "thick": [[0, 1], [9, 1], [16, 2.8], [20, 4]], "s": [[1.1, 0, "blade"], [4.0, 0.8, "blade"], [5.1, 1.9, "blade"], [99, 0.9]],
+   "holes": ["M -10.4 133 L -8.4 133 L -8.4 137 L -10.4 137 Z", "M -11.4 134 L -7.4 134 L -7.4 136 L -11.4 136 Z"]},
+  {"name": "fluke", "op": "plate", "role": "dark", "path": "M 1.8 141 Q 8 140.6 15.6 133.4 L 16.4 131.4 Q 11.6 132.4 8 131.6 Q 4 130 1.8 129.4 Z", "edge": "M 16.4 131.4 L 15.8 132.6", "thick": [[0, 1], [7, 1], [14, 3]], "s": [[5, 0.3, "blade"], [99, 0.9]]},
+  {"name": "socket", "op": "loft", "shape": "oct", "role": "dark", "r": [[124, 2.2, 2.7], [146, 2.1, 2.5]], "s": 1.5},
+  {"name": "spike", "op": "loft", "shape": "diamond", "role": "blade", "r": [[146, 2.1, 2.5], [150, 1.6, 2.1], [175, 0.4, 0.4]], "s": {"k": "facet", "s": [0, 0.8, 1.6]}},
+  {"name": "collar", "op": "loft", "shape": "oct", "role": "fitting", "r": [[145.4, 2.7, 3.0], [147.2, 2.4, 2.8]], "s": 0.5},
+  {"name": "gilt line", "op": "plate", "role": "inlay", "path": "M -13.6 127 Q -14.6 136 -13.6 145 L -12.5 144 Q -13.4 136 -12.5 128 Z", "thick": 1.3, "s": 0.8, "tiers": ["masterwork_gilt", "silvered"]}
+ ]
+},
+
+"rondel_dagger": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.short.dagger", "hands": 1, "length_vox": 8, "trim_tip": true, "cell_m": 0.0104166667,
+ "doc": "Two discs and a needle: a stiff narrow blade with a ridge, a turned grip between steel rondels.",
+ "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [0, 53.125]},
+ "bounds": [[-6, -6, -1], [6, 6, 56]],
+ "parts": [
+  {"name": "blade", "op": "blade", "role": "blade", "z": [27, 53.2], "w": [[27, 4.4], [40, 3.6], [49, 2.4], [53.2, 0.2]], "thick": 1, "s": [0, 0.8, 1.6]},
+  {"name": "ridge", "op": "loft", "shape": "diamond", "role": "blade", "r": [[27, 1.3, 0.8], [46, 0.9, 0.5]], "s": 2},
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.4, 1.4], [14, 1.8, 1.9], [25, 1.3, 1.3]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "guard rondel", "op": "loft", "role": "fitting", "r": [[25.4, 4.7, 4.7], [27.6, 4.7, 4.7]], "s": 0.8},
+  {"name": "guard cup", "op": "loft", "role": "inlay", "r": [[27.6, 2.6, 2.6], [28.8, 1.8, 1.8]], "s": 0.6},
+  {"name": "pommel rondel", "op": "loft", "role": "fitting", "r": [[0.6, 4.2, 4.2], [2.8, 4.2, 4.2]], "s": 0.8},
+  {"name": "pommel nut", "op": "loft", "role": "inlay", "r": [[-0.6, 1.6, 1.6], [0.6, 2.0, 2.0]], "s": 0.4, "at_masterwork_gilt+silvered": {"role": "gem"}}
+ ]
+},
+
+"recurve_bow": {
+ "kind": "bow", "socket": "weapon_l", "data_row": "wpn.ranged.longbow", "hands": 2, "length_vox": 18, "cell_m": 0.0104166667,
+ "doc": "Yew limbs that sweep back and turn away again at the horn ears, a leather riser, sinew bindings. The limbs keep their length as they bend and the string keeps its own.",
+ "markers": {"pivot": [0, 56.25]},
+ "bow": {"limb": [[0, 5], [1.2, 12], [5.6, 23], [12.6, 34], [18.75, 43.75], [18.6, 50], [13.6, 55.6]], "nock": [18.75, 43.75], "string_y": [18.75, 50], "lean": 0.7, "steps": 9, "string_r": 0.28},
+ "bounds": [[-4, -8, -2], [4, 42, 115]],
+ "parts": [
+  {"name": "limbs", "op": "limbs", "role": "yew", "mid": 56.25, "r": [[0, 1.5], [0.35, 1.05], [0.75, 0.75], [1, 0.6]], "flat": 1.7, "s": {"k": "facet", "s": [0.4, 1, 2]},
+   "tip": [{"span": [0.83, 1.0], "role": "horn", "r": 0.75, "flat": 1.2, "s": 0.6}, {"span": [0.74, 0.79], "role": "cord", "r": 0.95, "flat": 1.6, "s": 1.6}, {"span": [0.40, 0.43], "role": "cord", "r": 1.2, "flat": 1.7, "s": 1.6}, {"span": [0.16, 0.19], "role": "fitting", "r": 1.5, "flat": 1.6, "s": 0.8}]},
+  {"name": "riser", "op": "loft", "role": "leather", "r": [[48, 1.7, 1.7], [53, 1.9, 2.2], [59, 1.9, 2.2], [65, 1.7, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
+  {"name": "arrow rest", "op": "box", "role": "horn", "x": [-2.6, -1.6], "y": [-1.2, 1.2], "z": [57, 58.2], "s": 0.8}
+ ]
+},
+
+"spell_staff": {
+ "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blunt.staff", "hands": 2, "length_vox": 24, "cell_m": 0.0104166667,
+ "doc": "A grown thing, not a made one: a root that winds up to four fingers and closes them round a cut crystal with a light at its heart. The better it is, the more metal has been taught to follow the wood.",
+ "markers": {"pivot": [0, 59.375], "GripL": [0, 84.375], "Base": [0, 125], "Tip": [0, 150]},
+ "bounds": [[-9, -9, -1], [9, 9, 151]],
+ "parts": [
+  {"name": "haft", "op": "loft", "role": "wood", "z": [3, 118], "r": [[3, 1.3, 1.3], [24, 1.6, 1.6], [60, 1.5, 1.5], [104, 1.7, 1.7], [118, 2.3, 2.3]], "smooth": true, "path": [[0, 0.4, 0.8], [16, -0.6, -1.0], [34, 0.8, 1.1], [52, 0, 0], [92, 0, 0], [106, 0.6, -0.8], [118, 0, 0]], "s": {"k": "wrap", "pitch": 26, "gap": 0.42, "s": [0.6, 1.4]}},
+  {"name": "vine", "op": "helix", "role": "wood", "n": 1, "z": [8, 50], "turns": 1.2, "r": [[8, 1.2], [50, 1.5]], "t": [[0, 0.6], [0.5, 0.9], [1, 0.5]], "s": 2},
+  {"name": "knot low", "op": "ball", "role": "wood", "at": [0.6, 1.2, 33], "r": [2.1, 2.2, 3.2], "s": 1.8},
+  {"name": "knot high", "op": "ball", "role": "wood", "at": [0.4, -1.0, 105], "r": [2.4, 2.4, 3.0], "s": 1.8},
+  {"name": "hold", "op": "loft", "role": "leather", "r": [[51, 1.8, 1.8], [68, 1.8, 1.8]], "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "upper hold", "op": "loft", "role": "leather", "r": [[77, 1.8, 1.8], [92, 1.8, 1.8]], "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "shoe", "op": "loft", "role": "dark", "r": [[0, 0.8, 0.8], [3, 1.6, 1.6], [7, 1.8, 1.8]], "path": [[0, 0.4, 0.8], [7, 0.3, 0.6]], "s": 1},
+  {"name": "crystal", "op": "crystal", "role": "glow", "r": [[123.5, 0.6, 0.6], [132, 3.3, 3.3], [135, 3.3, 3.3], [146.5, 0.5, 0.5]], "waist": 133.5, "s": [0.6, 1.5, 2.6]},
+  {"name": "fingers", "op": "helix", "role": "wood", "n": 4, "z": [115, 149.5], "turns": 0.42, "phase": 0.06, "r": [[115, 1.4], [122, 4.4], [131, 5.9], [140, 5.0], [149.5, 1.7]], "t": [[0, 1.3], [0.4, 1.05], [1, 0.8]], "s": [[0.5, 0.8], [1, 0.4]]},
+  {"name": "finger caps", "op": "helix", "role": "fitting", "n": 4, "z": [138, 150], "turns": 0.146, "phase": 0.34, "r": [[138, 5.25], [142, 4.6], [150, 1.6]], "t": [[0, 1.0], [1, 0.85]], "s": 0.4, "tiers": ["masterwork_gilt", "silvered", "bronze"]},
+  {"name": "collar", "op": "loft", "role": "fitting", "r": [[113.6, 2.7, 2.7], [116.4, 3.0, 3.0]], "s": 0.6},
+  {"name": "collar low", "op": "loft", "role": "fitting", "r": [[69, 2.1, 2.1], [70.2, 2.1, 2.1]], "s": 0.6},
+  {"name": "collar mid", "op": "loft", "role": "fitting", "r": [[93, 2.1, 2.1], [94.2, 2.1, 2.1]], "s": 0.6}
+ ]
+},
+
+"arrow": {
+ "kind": "arrow", "socket": "weapon_r", "data_row": null, "length_vox": 9, "cell_m": 0.0104166667,
+ "doc": "A cloth-yard shaft: three grey goose vanes (the cock feather dyed), a horn nock, a small broadhead.",
+ "markers": {"pivot": [0, 0], "Tip": [0, 56.25]},
+ "bounds": [[-4, -4, -1], [4, 4, 57]],
+ "parts": [
+  {"name": "shaft", "op": "loft", "role": "wood", "r": [[0, 0.5], [51, 0.5]], "s": 0.4},
+  {"name": "vanes", "op": "plate", "role": "feather", "path": ["M 0.4 2.6 L 2.7 3.6 L 2.7 8.4 L 0.4 14 Z", "M -0.4 2.6 L -2.7 3.6 L -2.7 8.4 L -0.4 14 Z"], "thick": 0.5, "s": 1.2},
+  {"name": "cock feather", "op": "box", "role": "cock", "x": [0.6, 2.2], "y": [-0.4, 0.4], "z": [3.2, 10.4], "s": 0.8},
+  {"name": "binding", "op": "box", "role": "cock", "x": [-0.4, 0.4], "y": [-0.4, 0.4], "z": [14, 16], "s": 1.6},
+  {"name": "nock", "op": "box", "role": "horn", "x": [-0.4, 0.4], "y": [-0.4, 0.4], "z": [0, 2], "s": 0.6},
+  {"name": "head", "op": "blade", "role": "blade", "z": [48.6, 56.25], "w": [[48.6, 3.4], [51, 3.0], [56.25, 0.3]], "thick": 0.6, "s": [0, 1, 1]}
+ ]
+},
+
+"quiver": {"kind": "quiver", "socket": "hips", "data_row": null, "cell_m": 0.0104166667,
+ "doc": "Worn at the right hip with any bow: stitched leather, a bound mouth, seven grey shafts with dyed cock feathers.",
+ "markers": {"pivot": [0, 0, 0]},
+ "bounds": [[-7, -8, -43], [7, 8, 20]],
+ "parts": [
+  {"name": "body", "op": "loft", "role": "leather", "r": [[-40, 2.6, 3.2], [-36, 3.1, 3.9], [-10, 3.6, 4.7], [0, 4.1, 5.4]], "smooth": true, "s": {"k": "grain", "s": [0.8, 1.2, 1.7]}},
+  {"name": "foot", "op": "loft", "role": "fitting", "r": [[-42, 2.1, 2.7], [-38, 3.2, 4.0]], "s": 0.9},
+  {"name": "rim", "op": "loft", "role": "fitting", "r": [[-2.6, 4.4, 5.7], [0.4, 4.6, 5.9]], "s": 0.6},
+  {"name": "lip", "op": "loft", "role": "leather", "r": [[0.2, 3.6, 4.9], [1.0, 3.6, 4.9]], "s": 3},
+  {"name": "band", "op": "loft", "role": "leather", "r": [[-17, 3.9, 5.0], [-14.4, 4.0, 5.2]], "s": 2.4},
+  {"name": "band low", "op": "loft", "role": "leather", "r": [[-32, 3.5, 4.4], [-29.6, 3.6, 4.5]], "s": 2.4},
+  {"name": "tooled face", "op": "ball", "role": "inlay", "at": [-3.4, 0, -23], "r": [0.9, 2.2, 3.4], "p": 1.2, "s": 0.8, "not": ["iron"]},
+  {"name": "hanger", "op": "tube", "role": "leather", "pts": [[3.4, -4.4, -15.6], [4.4, -4.6, -4], [5.2, -3.4, 8]], "r": 0.9, "s": 1.9},
+  {"name": "hanger back", "op": "tube", "role": "leather", "pts": [[3.4, 3.6, -15.6], [4.4, 2.2, -4], [5.2, -1.0, 8]], "r": 0.9, "s": 1.9},
+  {"name": "shaft 0", "op": "box", "role": "wood", "x": [-2.7, -1.7000000000000002], "y": [-3.1, -2.1], "z": [0, 16.2], "s": 0.5},
+  {"name": "vane 0", "op": "box", "role": "feather", "x": [-2.7, -1.7000000000000002], "y": [-4.1, -1.1], "z": [5.699999999999999, 13.2], "s": 1},
+  {"name": "cock 0", "op": "box", "role": "cock", "x": [-3.7, -2.7], "y": [-3.1, -2.1], "z": [5.699999999999999, 13.6], "s": 0.8},
+  {"name": "nock 0", "op": "box", "role": "horn", "x": [-2.7, -1.7000000000000002], "y": [-3.1, -2.1], "z": [14.7, 16.2], "s": 0.5},
+  {"name": "shaft 1", "op": "box", "role": "wood", "x": [-0.09999999999999998, 0.9], "y": [-3.7, -2.7], "z": [0, 14.2], "s": 0.5},
+  {"name": "vane 1", "op": "box", "role": "feather", "x": [-0.09999999999999998, 0.9], "y": [-4.7, -1.7000000000000002], "z": [3.6999999999999993, 11.2], "s": 1.5},
+  {"name": "cock 1", "op": "box", "role": "cock", "x": [-1.1, -0.09999999999999998], "y": [-3.7, -2.7], "z": [3.6999999999999993, 11.6], "s": 0.8},
+  {"name": "nock 1", "op": "box", "role": "horn", "x": [-0.09999999999999998, 0.9], "y": [-3.7, -2.7], "z": [12.7, 14.2], "s": 0.5},
+  {"name": "shaft 2", "op": "box", "role": "wood", "x": [1.9, 2.9], "y": [-1.5, -0.5], "z": [0, 15.6], "s": 0.5},
+  {"name": "vane 2", "op": "box", "role": "feather", "x": [1.9, 2.9], "y": [-2.5, 0.5], "z": [5.1, 12.6], "s": 1.2},
+  {"name": "cock 2", "op": "box", "role": "cock", "x": [0.8999999999999999, 1.9], "y": [-1.5, -0.5], "z": [5.1, 13.0], "s": 0.8},
+  {"name": "nock 2", "op": "box", "role": "horn", "x": [1.9, 2.9], "y": [-1.5, -0.5], "z": [14.1, 15.6], "s": 0.5},
+  {"name": "shaft 3", "op": "box", "role": "wood", "x": [-1.9, -0.8999999999999999], "y": [-0.09999999999999998, 0.9], "z": [0, 18], "s": 0.5},
+  {"name": "vane 3", "op": "box", "role": "feather", "x": [-1.9, -0.8999999999999999], "y": [-1.1, 1.9], "z": [7.5, 15], "s": 1},
+  {"name": "cock 3", "op": "box", "role": "cock", "x": [-2.9, -1.9], "y": [-0.09999999999999998, 0.9], "z": [7.5, 15.4], "s": 0.8},
+  {"name": "nock 3", "op": "box", "role": "horn", "x": [-1.9, -0.8999999999999999], "y": [-0.09999999999999998, 0.9], "z": [16.5, 18], "s": 0.5},
+  {"name": "shaft 4", "op": "box", "role": "wood", "x": [0.5, 1.5], "y": [1.1, 2.1], "z": [0, 16.8], "s": 0.5},
+  {"name": "vane 4", "op": "box", "role": "feather", "x": [0.5, 1.5], "y": [0.10000000000000009, 3.1], "z": [6.300000000000001, 13.8], "s": 1.5},
+  {"name": "cock 4", "op": "box", "role": "cock", "x": [-0.5, 0.5], "y": [1.1, 2.1], "z": [6.300000000000001, 14.200000000000001], "s": 0.8},
+  {"name": "nock 4", "op": "box", "role": "horn", "x": [0.5, 1.5], "y": [1.1, 2.1], "z": [15.3, 16.8], "s": 0.5},
+  {"name": "shaft 5", "op": "box", "role": "wood", "x": [-2.5, -1.5], "y": [2.5, 3.5], "z": [0, 14.6], "s": 0.5},
+  {"name": "vane 5", "op": "box", "role": "feather", "x": [-2.5, -1.5], "y": [1.5, 4.5], "z": [4.1, 11.6], "s": 1.2},
+  {"name": "cock 5", "op": "box", "role": "cock", "x": [-3.5, -2.5], "y": [2.5, 3.5], "z": [4.1, 12.0], "s": 0.8},
+  {"name": "nock 5", "op": "box", "role": "horn", "x": [-2.5, -1.5], "y": [2.5, 3.5], "z": [13.1, 14.6], "s": 0.5},
+  {"name": "shaft 6", "op": "box", "role": "wood", "x": [1.1, 2.1], "y": [3.3, 4.3], "z": [0, 17.4], "s": 0.5},
+  {"name": "vane 6", "op": "box", "role": "feather", "x": [1.1, 2.1], "y": [2.3, 5.3], "z": [6.899999999999999, 14.399999999999999], "s": 1},
+  {"name": "cock 6", "op": "box", "role": "cock", "x": [0.10000000000000009, 1.1], "y": [3.3, 4.3], "z": [6.899999999999999, 14.799999999999999], "s": 0.8},
+  {"name": "nock 6", "op": "box", "role": "horn", "x": [1.1, 2.1], "y": [3.3, 4.3], "z": [15.899999999999999, 17.4], "s": 0.5}
+ ]},
+
+"buckler": {
+ "kind": "shield", "socket": "weapon_l", "data_row": "shd.buckler", "cell_m": 0.015625,
+ "doc": "A dished steel round with a rolled rim, eight raised ribs and a deep boss over the fist.",
+ "markers": {"pivot": [0, 0, 0], "ShieldCenter": [0, 0, 14]},
+ "bounds": [[-22, -22, -3], [22, 22, 18]],
+ "parts": [
+  {"name": "grip bar", "op": "box", "role": "wood", "x": [-1.6, 1.6], "y": [-8, 8], "z": [-1.6, 1.6], "s": 1},
+  {"name": "grip post", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [7, 9], "z": [-1.6, 7.8], "s": 1},
+  {"name": "grip post 2", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [-9, -7], "z": [-1.6, 7.8], "s": 1},
+  {"name": "dish", "op": "board", "role": "dark", "z": 7.8, "curve": 0.008, "curve_y": 0.008, "thick": 1.6, "s": 0.8,
+   "path": "M 20 0 Q 20 8.3 14.1 14.1 Q 8.3 20 0 20 Q -8.3 20 -14.1 14.1 Q -20 8.3 -20 0 Q -20 -8.3 -14.1 -14.1 Q -8.3 -20 0 -20 Q 8.3 -20 14.1 -14.1 Q 20 -8.3 20 0 Z",
+   "border": {"role": "dark", "from": 1.8, "w": 1.7, "s": 2},
+   "paint": [{"path": ["M 0 8 L 0 17", "M 0 -8 L 0 -17", "M 8 0 L 17 0", "M -8 0 L -17 0", "M 6 6 L 12 12", "M -6 6 L -12 12", "M 6 -6 L 12 -12", "M -6 -6 L -12 -12"], "line": 1.7, "role": "blade", "s": 0.8, "up": 1}],
+   "rim": {"w": 1.8, "role": "fitting", "s": [0, 0.8, 1.6], "up": 1, "lit": 7},
+   "boss": {"at": [0, 0], "r": 7.6, "h": 6.4, "role": "blade", "s": [0, 0.8, 1.8], "hollow": true}}
+ ]
+},
+
+"heater_shield": {
+ "kind": "shield", "socket": "shield_l", "data_row": "shd.heater", "cell_m": 0.015625,
+ "doc": "The soldier's shield: an oak board bent round the arm, painted linen, a bold chevron between three hearth flames, a riveted steel rim.",
+ "markers": {"pivot": [0, 43.75, 0], "ShieldCenter": [0, 40.6, 12]},
+ "bounds": [[-30, -1, -4], [30, 77, 20]],
+ "parts": [
+  {"name": "pad", "op": "box", "role": "pad", "x": [-9, 7], "y": [35, 52], "z": [5.5, 9], "s": {"k": "cells", "cell": 6, "s": [0.6, 1.2], "rate": 0.4}},
+  {"name": "board", "op": "board", "role": "field", "s": 1, "z": 9, "curve": 0.0075, "cy": 40, "thick": 3.1, "planks": {"role": "oak", "w": 9.4, "s": [0.6, 1.1, 2.2]},
+   "path": "M 0 0 C 13 9 27.4 24 27.4 46 L 27.4 74 Q 14 71.6 0 74.6 Q -14 71.6 -27.4 74 L -27.4 46 C -27.4 24 -13 9 0 0 Z",
+   "border": {"role": "field", "from": 2.2, "w": 1.6, "s": 2},
+   "paint": [
+    {"path": "M -24 27 L 0 47 L 24 27", "line": 8.2, "role": "charge", "s": 1, "inset": 3.8},
+    {"path": "M -24 23.2 L 0 43.2 L 24 23.2", "line": 1.6, "role": "charge", "s": 2, "inset": 3.8},
+    {"path": "M 14 53.5 Q 18.4 55 17.4 59.4 Q 16.8 62 14.8 66 Q 14 62.6 12.4 61 Q 9.8 57.6 11 55 Q 12 53.4 14 53.5 Z", "mirror": true, "role": "charge", "s": 1},
+    {"path": "M 0 13.5 Q 4.4 15 3.4 19.4 Q 2.8 22 0.8 26 Q 0 22.6 -1.6 21 Q -4.2 17.6 -3 15 Q -2 13.4 0 13.5 Z", "role": "charge", "s": 1}],
+   "rim": {"w": 2.1, "role": "dark", "s": [0.4, 1, 1.8], "up": 0, "lit": 14},
+   "rivets": [{"at": [14, 70.6], "role": "inlay", "s": 0, "up": 1}, {"at": [26, 60], "role": "inlay", "s": 0, "up": 1}, {"at": [26, 40], "role": "inlay", "s": 0, "up": 1}, {"at": [18.6, 18], "role": "inlay", "s": 0, "up": 1}]},
+  {"name": "arm strap", "op": "box", "role": "leather", "x": [1.5, 6], "y": [55, 56.8], "z": [-3, 9], "s": 1},
+  {"name": "arm strap 2", "op": "box", "role": "leather", "x": [1.5, 6], "y": [30.6, 32.4], "z": [-3, 9], "s": 1},
+  {"name": "hand strap", "op": "box", "role": "leather", "x": [-17, -13.6], "y": [55, 56.8], "z": [-3, 8], "s": 1},
+  {"name": "hand strap 2", "op": "box", "role": "leather", "x": [-17, -13.6], "y": [30.6, 32.4], "z": [-3, 8], "s": 1}
+ ]
+},
+
+"kite_shield": {
+ "kind": "shield", "socket": "shield_l", "data_row": "shd.tower", "cell_m": 0.015625,
+ "doc": "The tall shield of the old wars: a round head, a long point, indigo with a flared cross, a small iron boss.",
+ "markers": {"pivot": [0, 62.5, 0], "ShieldCenter": [0, 59.4, 13]},
+ "role_overrides": {"field": "people:indigo"},
+ "bounds": [[-34, -1, -4], [34, 108, 24]],
+ "parts": [
+  {"name": "pad", "op": "box", "role": "pad", "x": [-9, 7], "y": [54, 71], "z": [5.5, 9], "s": {"k": "cells", "cell": 6, "s": [0.6, 1.2], "rate": 0.4}},
+  {"name": "board", "op": "board", "role": "field", "s": 1, "z": 9, "curve": 0.0062, "cy": 60, "thick": 3.1, "planks": {"role": "oak", "w": 9.4, "s": [0.6, 1.1, 2.2]},
+   "path": "M 0 0 C 9 14 33 42 33 73 C 33 92 19 106 0 106 C -19 106 -33 92 -33 73 C -33 42 -9 14 0 0 Z",
+   "border": {"role": "charge", "from": 3.8, "w": 1.7, "s": 1.6},
+   "paint": [
+    {"path": "M -3 72 L -4.6 97 L 4.6 97 L 3 72 Z", "role": "charge", "s": 1},
+    {"path": "M -3 72 L -5.4 24 L 5.4 24 L 3 72 Z", "role": "charge", "s": 1, "inset": 5.6},
+    {"path": "M 0 69 L 25 67 L 25 77 L 0 75 Z", "mirror": true, "role": "charge", "s": 1}],
+   "rim": {"w": 2.1, "role": "dark", "s": [0.4, 1, 1.8], "up": 0, "lit": 20},
+   "rivets": [{"at": [12, 101], "role": "inlay", "s": 0}, {"at": [27.6, 88], "role": "inlay", "s": 0}, {"at": [31.6, 66], "role": "inlay", "s": 0}, {"at": [24, 40], "role": "inlay", "s": 0}, {"at": [11.4, 18.6], "role": "inlay", "s": 0}],
+   "boss": {"at": [0, 72], "r": 7.2, "h": 5, "role": "dark", "s": [0, 0.8, 1.8]}},
+  {"name": "arm strap", "op": "box", "role": "leather", "x": [1.5, 6], "y": [73.8, 75.6], "z": [-3, 9], "s": 1},
+  {"name": "arm strap 2", "op": "box", "role": "leather", "x": [1.5, 6], "y": [49.4, 51.2], "z": [-3, 9], "s": 1},
+  {"name": "hand strap", "op": "box", "role": "leather", "x": [-17, -13.6], "y": [73.8, 75.6], "z": [-3, 8], "s": 1},
+  {"name": "hand strap 2", "op": "box", "role": "leather", "x": [-17, -13.6], "y": [49.4, 51.2], "z": [-3, 8], "s": 1}
+ ]
+}
+
+}
+}

@@ -39,6 +39,8 @@ const S := 1.0 / 16.0
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
 const GRIP_REACH := 7.75         # voxels a shoulder can put a fist from its rest joint (arm 5.5 + roll)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
+const QUIVER_AT := Vector3(-5.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
+const QUIVER_LEAN := 24.0                       # degrees
 const FIST_DROP := 1.5
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
 const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
@@ -329,6 +331,33 @@ func hold(socket: StringName, item: Node3D) -> void:
 		(sockets[mount] as Node3D).add_child(item)
 		if fade > 0.0:
 			_fade_tree(item, fade)
+	_hang_quiver()
+
+
+## A bow comes with its quiver at the right hip, where the string hand goes for the next shaft
+## (RigStances.BOW_NOCK); it goes when the bow does.
+func _hang_quiver() -> void:
+	var hips := bones.get(&"hips") as Node3D
+	if hips == null:
+		return
+	var bow := _held_with(&"set_draw_amount")
+	var have := hips.get_node_or_null("Quiver") as Node3D
+	var tier := String(bow.get_meta(&"material_tier", "steel")) if bow != null else ""
+	if have != null and String(have.get_meta(&"material_tier", "")) == tier:
+		return
+	if have != null:
+		hips.remove_child(have)
+		have.queue_free()
+	if bow == null:
+		return
+	var q := VoxelGear.build_quiver(tier)
+	q.set_meta(&"material_tier", tier)
+	q.position = QUIVER_AT * S
+	# Mouth up and forward, foot trailing behind the leg.
+	q.basis = Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN)) * Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
+	hips.add_child(q)
+	if fade > 0.0:
+		_fade_tree(q, fade)
 
 
 func held(socket: StringName) -> Node3D:

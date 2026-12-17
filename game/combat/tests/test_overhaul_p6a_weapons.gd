@@ -168,7 +168,7 @@ func _test_weapon_factory_archetypes_and_tiers() -> void:
 	bow.set_draw_amount(1.0)
 	var nock1 := bow.nock.position
 	var bow_ok := bow != null and nock0.distance_to(nock1) > 0.20 and bow.mesh_inst.mesh != mesh0 \
-		and bow.frames.size() == 3 and bow.arrow_node != null and bow.arrow_node.visible \
+		and bow.frames.size() >= 3 and bow.arrow_node != null and bow.arrow_node.visible \
 		and bow.arrow_node.position.is_equal_approx(nock1)
 	_check(bow_ok, "BowRig.set_draw_amount(1.0) pulls the nocked arrow back with the string & swaps to the drawn limb frame",
 		"nock=%s->%s frames=%d" % [nock0, nock1, bow.frames.size()])

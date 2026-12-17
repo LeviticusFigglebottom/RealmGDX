@@ -45,6 +45,10 @@ nature but be more natural and aesthetically pleasing." So:
   shape. Finer voxels buy truer proportion, silhouette and expression, not noise: large calm areas, detail where the eye
   goes.
 - Real proportion first. A sword blade is about 4 to 6 cm wide and under 1 cm thick, not three 6 cm voxels.
+- **Chosen for held gear (weapons lane, 2026-12-16, from `docs/prod/weapons/concept.png`): weapons, arrows and the
+  quiver 1/96 m (1.04 cm), shields 1/64 m (1.56 cm).** At 1/32 m a blade is still a plank and cannot taper; at 1/64 m
+  swords read well but grips and points stay blunt; at 1/96 m a blade is one voxel thick, tapers one voxel at a time,
+  carries a fuller, and the cubes still show in the hand. Parts come from `data/combat/voxel_gear_forms.json`.
 - Cost stays bounded: one mesh and one material per figure and per held item, and a coarser mesh at distance.
 
 ### 1.1 Grids
