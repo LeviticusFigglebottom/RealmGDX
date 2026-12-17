@@ -1,12 +1,38 @@
 # Lane c-config: New Journey settings govern the live world
 
 Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged integration @ `73719551`,
-`187b7e51`, `7006dbe1`, `a83b52c9`, `5b5e526d` and, last, @ `e5dcbf03` (shipped world caches) (only conflict each
-time `docs/FORK_DRIFT.md`, regenerated; the last two merged clean; the c-config hooks in `main_menu.gd`,
+`187b7e51`, `7006dbe1`, `a83b52c9`, `5b5e526d`, `e5dcbf03` (shipped world caches) and, last, @ `aa8059c2` (only
+conflict each time `docs/FORK_DRIFT.md`, regenerated; the last three merged clean; the c-config hooks in `main_menu.gd`,
 `living_valley.gd`, `rig_actor.gd` and `hamlet_demo.gd` re-checked after each merge, all still in place beside the PC
 edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gdx/` or
 `chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
 gets, or it is not offered.**
+
+## The five groups a player sees at once (PC lead, 13:31)
+
+"Valley path" = what a New Journey's player meets in the Living Valley. *chronicle* = the knob changes the Chronicle
+the journey grows and the valley adopts (`ValleySession._adopt_wizard_chronicle`: the book, map, people, prices, caravans,
+the valley's hamlet names); proved by `test_config_chronicle_reach` (two Chronicles grown 20 years, one per value,
+differ). *pending* = no row in the menu.
+
+| group | live in the valley path (two values, two results: test) | chronicle only | pending (no row): what it waits for, who owns it |
+|---|---|---|---|
+| **biome mix** | none | none | `biomes.target_count`, `biomes.enabled`, `biomes.weights`, `biomes.patch_scale_km`, `biomes.climate_fidelity`, `biomes.edge_blend_m`: honoured by the region plan (`origin/claude/cloud-c-region`, `RegionPlan`), consumed by cloud D's paged world; region is off by default until the PC lead has seen it. Today each place's ground biome comes from `ValleyMap`'s fixed slot table (hub `temperate_meadow`, then `mixed_forest`, `pine_upland`, `lakeland`, the `deepwood` sanctuary: the same for every journey and seed), so nothing in reach of this lane can vary the mix. `biomes.overlay_rate`, `biomes.quirk_intensity`, `biomes.dynamic_overlays`, `culture.biome_adaptation`, `weather.biome_specials`: no reader on any branch |
+| **climate** | `world.climate` (frozen / cold / temperate / warm / hot: the valley's weather sim under tundra ... jungle, 20 days of frozen -10.1 C mean against 12.9 C temperate and 21.9 C hot; kept through weather refresh, auto, the hamlet's biome and the HUD; ground unchanged): `test_config_live_world` | `world.rainfall` (also honoured by region) | `world.climate_spread`, `world.climate_axis`: one valley has one climate; region honours both (c-region, then cloud D) |
+| **density of settlements** | none | `settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.growth_rate`, `people.notable_density`, `economy.caravan_density`, `politics.realm_structure` (writes `realm_count` / `minor_realms` / `max_realm_share`) | The valley shows a fixed set of places (hub + 3 outlying hamlets + the barrow, `ValleyMap` slot table), so density cannot change how many places the player walks to. Region plan: `settlement.density` gives 4 outlying hamlets instead of 3; cloud F's settlements and cloud D's paged world consume it. `world.dungeon_density`, `world.size`, `world.size_km`: region (c-region) then cloud D. `settlement.walls_threshold`, `firebreak_density`, `rural_spread`, `district_contrast`, `seat_grandeur`, `identity_strength`: no reader in the valley (settlement builders, cloud F) |
+| **chaos** | none | `sim.dynamism` (the menu's "How fast the world changes"), `politics.war_frequency`, `politics.war_curve`, `economy.volatility` | `politics.plot_rate`, `politics.succession_crisis_rate`, `politics.revolt_response`, `politics.diplomacy_rate`, `politics.law_harshness`: the Chronicle reads them but 20-25 years were identical (C++ draws, Chronicle owner); `politics.election_volatility` waits for `NotablesV2Sim` in a live scene |
+| **start** | `history.start_mode` (watch: Next opens the History page; immerse: the origin page) and `history.epoch_years` (5 against 40 / 100 years of history; the row shows what the journey gets): `test_config_menu_offer`; `start.near_holiday_days` (days before a holiday the journey opens): `test_config_live_world` | none | `player.background_mode`: the origin page always passes a preset background (`valley_opening.gd`), never consulted; `world.seed` row: the Realm page's seed field is what grows the realm (row was a duplicate) |
+
+**Seeds**: `test_config_seed_worlds` (new, core list): seeds 4 and 9 with the same settings grow two different
+histories and two different sets of valley hamlets, and raise ground that differs by more than half a metre over
+SEEDS_RESULT of the valley; the same seed twice gives the same realm and the same ground.
+
+**Made live this session**: none of the five groups beyond what was already live. What blocks the rest is the valley's
+fixed layout (one biome, a fixed set of places), which the region plan replaces (c-region, off by default; cloud D
+pages it, cloud F builds its settlements). For the chronicle-only groups (density, chaos) a valley-path proof would show
+only that a different Chronicle names the hamlets differently; the player-visible effect they are meant to have
+(more places, more turmoil on the map) needs the region plan or a valley notice feed that reports Chronicle events,
+which is the PC HUD's.
 
 ## State
 
