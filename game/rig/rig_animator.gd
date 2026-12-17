@@ -48,6 +48,8 @@ var sit := &""                # &"" | &"sit" | &"sit_ground"
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
+var look_yaw := 0.0           # rad, + = to the figure's left: the head (and the trunk a little) turned to someone in a talk
+var _look := 0.0
 var family := &""             # &"blade" | &"heavy" | &"" (unarmed) | Phase 6 families
 var ready := true             # weapon raised (else carried low)
 var fp := false               # seen from the 1st-person camera (lift the arms into view)
@@ -284,6 +286,11 @@ func evaluate(dt: float) -> Dictionary:
 		var bank_deg := rad_to_deg(move_bank_rad) * free_w
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
 		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
+		_look = move_toward(_look, look_yaw, 4.0 * dt)
+		if absf(_look) > 0.001:
+			var trunk := clampf(rad_to_deg(_look) * 0.3, -26.0, 26.0)
+			_add(p, &"torso", Vector3(0.0, trunk, 0.0))
+			_add(p, &"head", Vector3(0.0, rad_to_deg(_look) - trunk, 0.0))
 		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
 	# Hit reaction: an underdamped spring kicked by the blow (hit_react): the trunk is knocked along it, the head
 	# whips further, the hips are shoved, the knees give under a heavy one and the arms fly out; it overshoots
@@ -291,8 +298,11 @@ func evaluate(dt: float) -> Dictionary:
 	if dt > 0.0:
 		var w0 := style.t(&"hit_freq", 15.0)
 		var zeta := style.t(&"hit_zeta", 0.38)
-		_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * dt
-		hit += _hit_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * h
+			hit += _hit_v * h
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
@@ -626,7 +636,7 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		var hold := tc.y * tc.z
 		# The held moment's shape: a heavy sinks and rears back over its weapon, a light one leans in, ready.
 		if telegraph_heavy:
-			_add(p, &"hips_offset", Vector3(0.0, -0.9 * u - 0.5 * hold, -0.4 * u) * S)
+			_add(p, &"hips_offset", Vector3(0.0, -0.58 * u - 0.32 * hold, -0.26 * u) * S)
 			_add(p, &"torso", Vector3(-8.0 * u - 4.0 * hold, 0.0, 0.0))
 			_add(p, &"head", Vector3(6.0 * u + 3.0 * hold, 0.0, 0.0))
 		else:
@@ -1134,6 +1144,17 @@ static func _mirror(pose: Dictionary) -> Dictionary:
 	return out
 
 
+## SOAK-07 (perf lane): the springs above are stepped explicitly, and a step is only stable while w0 * dt stays
+## small. A long frame (a hitch, a load, Engine.time_scale) made the guard's kick (w0 18) grow by about 2.2x a
+## frame until the hurtboxes on the bones left the physics world ("Object went too far away"). Each spring is
+## now stepped in pieces of at most 1/120 s, whatever the frame.
+const SPRING_STEP := 1.0 / 120.0
+
+
+static func _spring_steps(dt: float) -> int:
+	return clampi(ceili(dt / SPRING_STEP), 1, 64)
+
+
 # ---------- 4b. the guard's body ----------
 
 ## A raised guard braces (knees give, weight low, chest over the weapon); a blow on it drives the arms and trunk
@@ -1141,8 +1162,11 @@ static func _mirror(pose: Dictionary) -> Dictionary:
 func _guard_body(p: Dictionary, dt: float) -> void:
 	if dt > 0.0:
 		var w0 := 18.0
-		_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * dt
-		_block_kick += _block_kick_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * h
+			_block_kick += _block_kick_v * h
 		if absf(_block_kick) < 0.0005 and absf(_block_kick_v) < 0.005:
 			_block_kick = 0.0
 			_block_kick_v = 0.0
@@ -1225,10 +1249,13 @@ func _death(p: Dictionary, dt: float) -> void:
 		if not _limp.has(b):
 			_limp[b] = [target, Vector3.ZERO]
 		var st: Array = _limp[b]
-		var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
-		acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
-		st[1] = (st[1] as Vector3) + acc * dt
-		st[0] = (st[0] as Vector3) + (st[1] as Vector3) * dt
+		var lns := _spring_steps(dt)
+		var lh := dt / float(lns)
+		for _s in lns:
+			var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
+			acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
+			st[1] = (st[1] as Vector3) + acc * lh
+			st[0] = (st[0] as Vector3) + (st[1] as Vector3) * lh
 		p[b] = st[0]
 
 

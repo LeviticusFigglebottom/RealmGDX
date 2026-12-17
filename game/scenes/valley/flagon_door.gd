@@ -264,13 +264,21 @@ func enter() -> Dictionary:
 ## OPENING, then (for a valley entered back through the door) the clock and the player's place on the forecourt.
 ## What was bought, lifted, fined or earned inside (door or F7 out), and the inn's deeds, into the valley: on a
 ## fresh valley (after_world_ready) and on a parked one walked back into (RealmLauncher._start_parked_valley).
-func apply_purse_return(cfg: Dictionary) -> Dictionary:
+## `staying`: a save made inside (RealmLauncher.save_journey_from_interior); what it carries is told again with the rest
+## of the visit when the traveller walks out (`deeds.recorded`), but entered only once.
+func apply_purse_return(cfg: Dictionary, staying := false) -> Dictionary:
 	last_purse_return = {}
 	if cfg.get("journey_purse") is Dictionary:
 		last_purse_return = JourneyPurse.apply_return(host.get("session") as Object, int(host.get("local_slot")), cfg["journey_purse"] as Dictionary)
 		last_purse_return["deeds"] = InnDeedsBridge.apply_to_valley(host.get("session") as Object, int(host.get("local_slot")),
 			(cfg["journey_purse"] as Dictionary).get("deeds", []) as Array)   # ws7b: the inn's deeds reach Belorgard
+		var all: Array = _told_inside + ((last_purse_return["deeds"] as Dictionary).get("recorded", []) as Array)
+		(last_purse_return["deeds"] as Dictionary)["recorded"] = all
+		_told_inside = all.duplicate() if staying else []
 	return last_purse_return
+
+
+var _told_inside: Array = []                         # this visit's deeds that a save made inside has carried already
 
 
 func after_world_ready() -> Dictionary:

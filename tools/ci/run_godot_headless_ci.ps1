@@ -207,6 +207,10 @@ $godotSuites = @(
     @{ Name = "test_inn_purse"; Script = "res://tests/inn_purse/test_inn_purse.gd" },
     # WS9b: shadow soups, sway twins, per-light caster sets, one-draw rats, the flame field, held-material bakes.
     @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
+    # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
+    @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
+    # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
+    @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     # b-review regressions (docs/slice/b-review/README.md).
     @{ Name = "test_review_loot_rebuild"; Script = "res://scenes/valley/tests/test_review_loot_rebuild.gd" },
     @{ Name = "test_review_spell_refusal_text"; Script = "res://scenes/valley/tests/test_review_spell_refusal_text.gd" },

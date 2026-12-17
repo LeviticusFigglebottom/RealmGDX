@@ -11,8 +11,9 @@ extends Node
 ## Per valley and per player slot; no singleton, no RNG.
 
 const NODE_NAME := "ValleyArrival"
-## World metres: on the lane's crown, where nothing stands between the lens and the Flagon's front.
-const STAND := Vector2(5.3, 19.4)
+## World metres: on the lane's crown, where nothing stands between the lens and the Flagon's front, and far enough in that
+## the green's bank (a quarter-metre step across the lane's end at z = 20..21.5) is behind the lens.
+const STAND := Vector2(4.9, 15.6)
 ## The camera looks at this point of the village: the Flagon to the left of the hero's head, the square to the right.
 const LOOK_AT := Vector2(-13.5, -21.0)
 const SETTLE_S := 5.0

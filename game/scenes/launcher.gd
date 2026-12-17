@@ -1175,6 +1175,24 @@ func leave_interior(opts: Dictionary = {}) -> Dictionary:
 	return r
 
 
+## prod-first-look: "Save journey" inside an interior. The journey is the valley parked at the door (the traveller stands on
+## its forecourt), so that is what is written: the purse, satchel and deeds from inside go into it first, and the
+## interior then counts its changes from there, so walking out later adds nothing twice.
+func save_journey_from_interior() -> Dictionary:
+	if active_interior.is_empty() or not _parked_valley_ok() or active_world == null or not is_instance_valid(active_world):
+		return {"ok": false, "saved": false, "code": "no_journey", "error": "step outside and try again"}
+	var back := {}
+	var jp: Variant = active_world.call(&"journey_purse_out") if active_world.has_method(&"journey_purse_out") else {}
+	if jp is Dictionary and not (jp as Dictionary).is_empty():
+		back = FlagonDoorT.of(_parked_valley).apply_purse_return({"journey_purse": jp}, true)
+		if active_world.has_method(&"rebase_interior_purse"):
+			active_world.call(&"rebase_interior_purse", JourneyPurse.capture(_parked_valley.get("session") as Object, slot))
+	var res: Dictionary = _parked_valley.call(&"action_quick_save", true)
+	res["saved"] = bool(res.get("ok", false))
+	res["purse"] = back
+	return res
+
+
 ## ws7b: leaving a door-entered interior by realm travel (F7) carries its journey purse (`journey_purse_out()`: coin,
 ## satchel and deeds) like `leave_interior` does; it reaches the valley on the next valley arrival, however many hops
 ## later. The door's own way out already passes it in `opts`.
@@ -1533,7 +1551,8 @@ func _attach_world_return_hook(world_inst: Node) -> void:
 		_inject_menu_return_button(hamlet_pm as Node, "HamletPauseActions")
 
 	# Direct-entry Sunken Vault (dungeon.tscn) gets a lightweight dark-stone Return-to-Menu HUD bar.
-	if active_scene_id == SCENE_DUNGEON:
+	# Lane scenes: a player's vault (its own HUD, pause arch and help) needs no developer bar.
+	if active_scene_id == SCENE_DUNGEON and not (world_inst.has_method(&"has_player_hud") and bool(world_inst.call(&"has_player_hud"))):
 		_mount_dungeon_return_overlay(world_inst)
 
 
