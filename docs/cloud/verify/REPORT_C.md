@@ -1,5 +1,57 @@
 # Cloud C verify lane: full headless gates on Linux
 
+## Handoff from the session-3 helper (pushed to `claude/cloud-c-old-verify`, 13:05 UTC)
+
+A newer session (4) took over `claude/cloud-c-verify` at 12:28 UTC from another container; this helper did not know and
+kept working until 13:00. Per the takeover rule its unpushed work is on `claude/cloud-c-old-verify` only, nothing was
+pushed over session 4, and its runs on this box were stopped. What session 4 does not have yet:
+
+1. **`11bc98df` core finished: 114/114** (5 Py + 109 Godot, 11:45-12:53 UTC, 4085 s, load 5-12, no rerun needed).
+   With the script-error rule applied to the same logs: **113/114**, the one extra failure is `test_valley_load_stress`
+   (F11: exit 0 after `VALLEY_LOAD_STRESS ALL_PASS passed=6 failed=0`, then at quit
+   `SCRIPT ERROR: Static variable does not exist anymore. ... at: LoadTrace.wait_group (res://core/load_trace.gd:30)` and
+   `ERROR: Pages in use exist at exit in PagedAllocator: N16WorkerThreadPool5GroupE`). No other suite of the 109 logs
+   any SCRIPT ERROR / Parse Error / Failed to load script / Compile Error. data_tools 55/55, overhaul_checks exit 0
+   (ui_layout static clean, so F2 is fixed). The PC's 107/107 on 3dd7b6eb and Linux agree: no Linux-only failure.
+2. **Allow-list row for F11 (TEMPORARY)**, commit on this branch: `tools/ci/script_error_allowlist.txt` gets
+   `test_valley_load_stress <TAB> Static variable does not exist anymore\..*at: LoadTrace\.wait_group \(res://core/load_trace\.gd:\d+\) <TAB> TEMPORARY (F11, owner prod-perf) ...`.
+   Without it the rule makes integration red by itself. Checked: the row passes that log for that suite and still fails
+   the same log under `test_valley_load_stress_long` (one row, one suite). The `_long` full-profile suite was not run
+   here; if it prints the same line it needs its own row.
+3. **F8 review notes** (the rule as pushed in `1e23d8e5`): one Python checker for both runners, Compile Error added,
+   allow-list rows matched against the error line plus Godot's `at:` line (message and place), no wildcard suite,
+   7/7 real-Godot self-test (`tools/script_error_check/selftest_godot.sh`, through gslot, 14 s), 8 pytest cases as a
+   data_tools gate. `.ps1`: no `pwsh` on this box, so it is unrun; it now only calls the same checker on Godot's
+   `--log-file` output, so the logic cannot drift. Known gap: with `-SkipPython` on a PC without Python the .ps1 stops at
+   the allow-list check (by design: loud, not silent).
+4. **Trial merge on `11bc98df`** (tips fetched 12:00: combat-anim `7eb96ed5`, weapons `4074cf04`, people `fee91415`,
+   creatures `f7b1d5b2`, creator `e1f296b8`, first-look `196681c3`, perf `79695260`, combat-feel `184b168b`, scenes
+   `e1295387`). Each tip alone onto integration: only people conflicts (`game/rig/rig_animator.gd`; combat-anim and
+   weapons both contain people with it resolved). Pairs:
+   - **combat-anim x weapons**: `game/rig/rig_stances.gd` `ATTACKS[&"heavy_overhead_wind"]` right hand (combat-anim
+     `7eb96ed5` "point-high and forward of the head on the new body", gear_clearance 72/72: `fist (-11.0, 8.6, -1.0)`,
+     `fwd (-0.4, 0.8, 0.45)`, `up (-0.2, 0.4, -0.89)`; weapons' people-merge `4074cf04`: `fist (-11.0, 8.6, -2.0)`,
+     `fwd (-0.3, 0.85, -0.4)`, `up (-0.02, -0.43, -0.90)`), and the baked `game/rig/styles/brute.tres` / `default.tres`
+     `heavy_overhead_wind` keys that follow from it. Suggested: combat-anim's newer values, then re-bake the styles with
+     `game/rig/tools/make_styles.gd` (do not hand-merge the .tres).
+   - **creatures x combat-anim** and **creatures x weapons**: `game/mounts/horse_body.gd` `_set_frame()` and
+     `_place_rider()` (as F7b). creatures removed `_mesh` and `_bob`, so the combat-anim/weapons side of `_set_frame`
+     (mesh swap) would not compile after the merge. Resolution used in the scratch merge: creatures' body with the early
+     return kept (`if f == _frame: return` / `_frame = f`), the combat-anim `_hip_h` measurement kept, the `_bob` saddle
+     bounce dropped (`var seat := seat_world()`). Needs a riding frame on the PC.
+   - **first-look x combat-anim** (and x weapons): `game/actors/player/player_controller.gd` `_update_vm()`, the
+     `vm.set_shown(...)` condition. combat-anim: hands shown in the saddle, hidden while mounting; first-look: hands only
+     before the player's own lens (`cam.is_current() or not cam.is_inside_tree()`). Both rules combine:
+     `view == &"fp" and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down() and (actor.is_riding() or
+     (actor.sitting == &"" and actor.anim.sit_w < 0.5)) and not actor.anim.mount_active() and not actor.yielded`.
+     first-look is now in integration (`5b5e526d`), so combat-anim and weapons meet this when they merge integration.
+   - Every other pair merges cleanly; with the three resolutions the sequential merge of all nine is clean. Not
+     run: data_tools and the parse check on the merged tree (stopped at the takeover).
+5. **Tips data_tools** (12:00-12:20): combat-anim `7eb96ed5` 52/55 and weapons `232832e4` 52/55, same three gates:
+   fork_drift doc (1466 -> 1488 GDScript files) and save_audit tests + mapping (`UNMAPPED entry point:
+   game/rig/figure/tools/figure_stage.gd::_run (line 13, write, binary)` and `head_stage.gd::_run (line 22, write,
+   binary)`, from prod-people, F6). Not run: people, creatures, creator, first-look, perf, combat-feel (stopped).
+
 ## Summary (session 3, 2026-12-17, newest first)
 
 | Time (UTC) | Head / tip | Gate | Result | Failures |
