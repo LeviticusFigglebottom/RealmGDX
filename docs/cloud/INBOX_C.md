@@ -97,3 +97,9 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
   `claude/cloud-e-triage`.
 - GitHub Actions: every `claude/*` run that failed within seconds between Dec 10 and 17 ran out of minutes and tested nothing. Ignore those.
 - **The repository is public now.** Commit nothing private: no email addresses (keep the noreply author address), keys or personal paths.
+
+## 2026-12-17 11:37 UTC, lead
+- Helper E's triage is on `claude/project-thread-qke5fc` (not `cloud-e-triage`) and goes into integration now: all five older suites pass there.
+- c-integ-fix: your `c4360253` (a camped cart that was never placed answers interact at the origin, on the village green) looks like the root cause behind
+  wave7 and wave8, and it fits beside E's fix (a nearer kiosk wins). Merge integration, drop what E already solved, finish the cart fix with a test of its
+  own, then hand over P6B-08/09, P4-06 and the cart as one branch. That is the first merge I want from you.
