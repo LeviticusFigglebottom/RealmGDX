@@ -129,6 +129,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.attach_to_camera(cam, true)
 	var sheet := Image.create(CELL.x * COLS.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
+	var live := 0                   # ticks into the live frames at which the cut meets its mark
 	for c in COLS.size():
 		var draw := 0.0
 		match COLS[c]:
@@ -147,6 +148,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 				else:
 					actor.fsm.set_block(false)
 					_tick(actor, vm, 60, item, vitem, 0.0)
+					live = _meets_at(actor, vm, item, vitem, _dir if arch != "spell_staff" else &"thrust")
 					actor.vitals.stamina = actor.vitals.max_stamina
 					actor.fsm.begin_attack(_dir if arch != "spell_staff" else &"thrust", _heavy, false)
 					var w := float(actor.style.clip(actor.fsm.clip).get("windup", 0.25))
@@ -162,7 +164,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 						if actor.fsm.state == ActionFSM.State.ACTIVE:
 							break
 						_tick(actor, vm, 1, item, vitem, 0.0)
-					_tick(actor, vm, 2, item, vitem, 0.0)
+					_tick(actor, vm, live, item, vitem, 0.0)
 			"follow":
 				if bow:
 					_tick(actor, vm, 3, item, vitem, 0.0)
@@ -194,6 +196,29 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	await process_frame
 
 
+## Plays the swing once unseen: how many ticks into the live frames the tip is farthest ahead of him,
+## which is where a cut meets somebody in front (test_weapon_fit's `meet`).
+func _meets_at(actor: RigActor, vm: ViewModel, item: Node3D, vitem: Node3D, dir: StringName) -> int:
+	var tip := item.get_node_or_null("Tip") as Node3D
+	actor.vitals.stamina = actor.vitals.max_stamina
+	actor.fsm.begin_attack(dir, _heavy, false)
+	var best := -1e9
+	var at := 0
+	var n := -1
+	for i in 400:
+		_tick(actor, vm, 1, item, vitem, 0.0)
+		var ahead := actor.to_local(tip.global_position).z
+		if actor.fsm.state == ActionFSM.State.ACTIVE:
+			n += 1
+			if ahead > best:
+				best = ahead
+				at = n
+		elif n >= 0 and actor.fsm.state == ActionFSM.State.IDLE:
+			break
+	_tick(actor, vm, 60, item, vitem, 0.0)
+	return at
+
+
 func _tick(actor: RigActor, vm: ViewModel, n: int, item: Node3D, vitem: Node3D, draw: float) -> void:
 	for i in n:
 		if item.has_method(&"set_draw_amount"):
@@ -214,6 +239,6 @@ func _aim(cam: Camera3D, actor: RigActor, vm: ViewModel, row: int) -> void:
 		vm.update_pose(0.0)
 		return
 	var d := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(-20.0 if row == 0 else -90.0))
-	cam.fov = 30.0
+	cam.fov = 33.0
 	cam.global_position = d * 4.6 + Vector3(0, 1.35, 0)
 	cam.look_at(Vector3(0, 1.05, 0.15))

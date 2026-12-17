@@ -391,8 +391,11 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
             continue
         if m is not None:
             if abs(a["reach_m"] - m["reach_m"]) > REACH_TOLERANCE_M + 1e-9:
-                rep.add("error", "P07", "%s: reach %.2f m, the voxel weapon's tip was measured at %.2f m (within %.2f)"
+                rep.add("error", "P07", "%s: reach %.2f m, the voxel weapon's tip was measured at %.2f m within 30 degrees of the aim (tolerance %.2f)"
                         % (a["key"], a["reach_m"], m["reach_m"], REACH_TOLERANCE_M))
+            if m.get("side_reach_m") is not None and m["side_reach_m"] > m["reach_m"] + REACH_TOLERANCE_M:
+                rep.add("info", "P07", "%s: side reach %.2f m, beyond its %.2f m ahead (contact decides side hits)"
+                        % (a["key"], m["side_reach_m"], m["reach_m"]))
             arc = fam.get("arc_deg")
             if isinstance(arc, (int, float)) and m.get("arc_deg"):
                 lo, hi = m["arc_deg"]

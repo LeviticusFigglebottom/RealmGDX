@@ -4,10 +4,10 @@ extends SceneTree
 ## (VoxelGear header: +Y pommel to tip, +Z the leading edge / a shield's face / where a bow shoots).
 ##   frame   the item has no rotation of its own in its socket, and the sockets have the two written frames
 ##   grip    the grip's axis passes within GRIP_CM of the closed fist's centre (both hands where both hold)
-##   wrist   standing, walking and on guard the hand does not bend past WRIST_DEG from the forearm's line: the edge
-##           lies where the knuckles can point, so an axe at rest has its edge down, not up (third person)
+##   wrist   standing, walking and on guard the hand bends no more than WRIST_DEG from the forearm's line (third person)
 ##   edge    at the fastest moment of a cut's live frames the leading edge (either edge of a two-edged blade, either
 ##           face of a hammer; a mace has none) faces the tip's velocity within EDGE_DEG
+##   meet    the same where the live tip is farthest toward the threat: the moment a cut meets somebody in front
 ##   thrust  at that moment of a thrust the weapon points along its motion within EDGE_DEG
 ##   guard   on guard the shield's face looks at the threat within GUARD_DEG
 ##   rest    at rest and walking the shield's face is not edge-on to somebody in front (REST_DEG) and its top is up
@@ -197,6 +197,21 @@ func _judge_swing(view: String, label: String, arch: String, dir: StringName, be
 	if arch in TWO_EDGED:
 		e = minf(e, 180.0 - e)
 	_check(e <= EDGE_DEG, view, "edge", "%s: edge %.0f deg off its motion (limit %.0f)" % [label, e, EDGE_DEG])
+	if best.has("meet_vel"):
+		var mb: Basis = best.meet_basis
+		var mv: Vector3 = best.meet_vel
+		var me := _deg(mb.z, mv - mb.y * mv.dot(mb.y))
+		if arch in TWO_EDGED:
+			me = minf(me, 180.0 - me)
+		_check(me <= EDGE_DEG, view, "meet", "%s: edge %.0f deg off its motion at %.1f m/s where it meets the threat (limit %.0f)" % [label, me, mv.length(), EDGE_DEG])
+
+
+## Keeps the live frame at which the tip is farthest toward the threat.
+func _meet(best: Dictionary, reach: float, v: Vector3, item: Node3D) -> void:
+	if reach > float(best.get("meet_reach", -1e9)):
+		best.meet_reach = reach
+		best.meet_vel = v
+		best.meet_basis = item.global_transform.basis.orthonormalized()
 
 
 # ---------- third person ----------
@@ -261,10 +276,11 @@ func _third_person(stage: Node3D) -> void:
 					var now := tip.global_position
 					var v := (now - was) / DT
 					was = now
-					if actor.fsm.state == ActionFSM.State.ACTIVE and (best.is_empty() or v.length() > (best.vel as Vector3).length()):
-						best = {vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}
+					if actor.fsm.state == ActionFSM.State.ACTIVE and (not best.has("vel") or v.length() > (best.vel as Vector3).length()):
+						best.merge({vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}, true)
 					if actor.fsm.state == ActionFSM.State.ACTIVE:
 						best.last = item.global_transform.basis.orthonormalized()
+						_meet(best, (tip.global_position - actor.global_position).dot(fwd), v, item)
 					if i % 4 == 0:
 						low = minf(low, _low(item))
 						cross = cross or (sh != null and _crosses(item, sh))
@@ -362,10 +378,11 @@ func _first_person(stage: Node3D) -> void:
 						_tick_vm(actor, vm, 1)
 						var v := (tip.global_position - was) / DT
 						was = tip.global_position
-						if actor.fsm.state == ActionFSM.State.ACTIVE and (best.is_empty() or v.length() > (best.vel as Vector3).length()):
-							best = {vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}
+						if actor.fsm.state == ActionFSM.State.ACTIVE and (not best.has("vel") or v.length() > (best.vel as Vector3).length()):
+							best.merge({vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}, true)
 						if actor.fsm.state == ActionFSM.State.ACTIVE:
 							best.last = item.global_transform.basis.orthonormalized()
+							_meet(best, (tip.global_position - actor.global_position).dot(fwd), v, item)
 						if actor.fsm.state == ActionFSM.State.IDLE:
 							break
 					_judge_swing("1p", "%s %s %s" % [name, "heavy" if heavy else "light", dir], arch, dir, best)
