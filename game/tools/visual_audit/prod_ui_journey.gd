@@ -222,19 +222,26 @@ func _valley(v: LivingValley) -> void:
 			await _frames(4)
 			if String(v.weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
 				break
+		if String(v.weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+			# A blade-and-shield hero carries no staff: lend one in slot 4 for the shot (logged).
+			v.action_equip_weapon_in_slot(4, "spell_staff", "masterwork_gilt")
+			v.action_select_weapon_slot(4)
+			_log.append("15_staff_spell_bar: no staff in the hero's loadout; one was put in slot 4 for the shot")
 		await _seconds(1.0)
 		await _save("15_staff_spell_bar", true)
 		v.action_select_weapon_slot(1)
 		await _seconds(0.5)
 		# Ser Aldric's yard: the prompt, then the spar with him locked.
 		if not aldric.is_empty():
-			var ap: Vector3 = aldric["pos"] as Vector3
-			await _place(v, ap + (green - ap).normalized() * 2.2, ap)
+			await _to_aldric(v, green)
 			await _save("16_yard_prompt", true)
 	if not aldric.is_empty():
+		await _to_aldric(v, green)
 		v.action_context_interact()
 		await _seconds(0.3)
-		await _press(&"lock_on")
+		_log.append("17_first_spar: spar_active=%s" % str(v.combat_encounters.get_target_status("duelist_ser_aldric").get("spar_active", false)))
+		if v.player_ctrl != null:
+			v.player_ctrl.press_lock_on()
 		for res: Vector2i in _res_list:
 			await _set_res(res)
 			v.action_perform_melee_swing(false)
@@ -243,6 +250,19 @@ func _valley(v: LivingValley) -> void:
 			v.hud.refuse_stamina()
 			await _seconds(0.12)
 			await _save("18_stamina_refused", true)
+
+
+## Ser Aldric drills in the yard from late morning (a journey starts at dusk, when he is at home asleep): the spar
+## shots are taken at noon, at his live position.
+func _to_aldric(v: LivingValley, green: Vector3) -> void:
+	if v.ai_director != null and is_instance_valid(v.ai_director):
+		v.ai_director.set_hour(12.0)
+		v.ai_director.tick(0.1)
+	await _frames(4)
+	var ap: Vector3 = v.combat_encounters.get_target_status("duelist_ser_aldric").get("pos", Vector3.ZERO) as Vector3
+	var off := Vector3(green.x - ap.x, 0.0, green.z - ap.z)
+	var from := ap + (off.normalized() * 1.8 if off.length() > 0.1 else Vector3(0.0, 0.0, 1.8))
+	await _place(v, from, ap)
 
 
 func _finish(err: String) -> void:

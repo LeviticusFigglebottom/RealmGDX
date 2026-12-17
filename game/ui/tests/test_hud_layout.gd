@@ -143,6 +143,28 @@ func _run() -> void:
 		var oreg := Layout.region(Layout.ONBOARDING, c)
 		ok(card != null and oreg.grow(0.5).encloses(card.get_global_rect()),
 			"L3 %dx%d onboarding card inside its region" % [win.x, win.y], [card.get_global_rect() if card != null else null, oreg])
+		# The orientation questline's first card (prod-quest): the longest body, a two-line hint and two choices.
+		ov.set_quest_beat(0, {"is_quest": true, "eyebrow": "First evening · Belorgard", "title": "The Road In",
+			"step_index": 0, "step_count": 8, "next_label": "Show me the valley", "dismiss_label": "I know these roads",
+			"body": "You come to Belorgard as the light goes amber, a stranger with the road still on your boots. Smoke from a dozen chimneys, a lamp lit over the tavern door, and somewhere a dog with firm opinions about newcomers. Would you be shown the valley, or do you know these roads already?",
+			"hint_resolved": "◆ Walk to the Sunken Flagon to begin. The same choice waits in your journal (J)."})
+		await _frames(3)
+		ov.call(&"_layout")
+		await _frames(3)
+		var qr: Rect2 = card.get_global_rect()
+		var qneed: Vector2 = card.get_combined_minimum_size()
+		var qcut: Array = []
+		for lbl_n: Node in card.find_children("*", "Label", true, false):
+			var ql := lbl_n as Label
+			if ql.is_visible_in_tree() and not qr.grow(0.5).encloses(ql.get_global_rect()):
+				qcut.append(ql.text.left(24))
+		for btn_n: Node in card.find_children("*", "Button", true, false):
+			var qb := btn_n as Button
+			if qb.is_visible_in_tree() and not qr.grow(0.5).encloses(qb.get_global_rect()):
+				qcut.append(qb.text)
+		ok(oreg.grow(0.5).encloses(qr) and qneed.y <= oreg.size.y + 0.5 and qcut.is_empty(),
+			"L3 %dx%d the orientation card (longest body, hint, two choices) whole in its region (needs %.0fx%.0f, region %.0fx%.0f)" % [
+				win.x, win.y, qneed.x, qneed.y, oreg.size.x, oreg.size.y], [qr, qcut])
 		ov.queue_free()
 		# toasts
 		var tb = ToastT.new()

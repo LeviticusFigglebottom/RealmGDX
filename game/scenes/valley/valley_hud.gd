@@ -269,8 +269,8 @@ func has_permanent_price_board() -> bool:
 
 
 func vitals_opacity() -> float:
-	if _vitals_box != null:
-		return _vitals_box.modulate.a
+	if _health_bar != null:
+		return _health_bar.modulate.a
 	return _vitals_alpha
 
 
@@ -576,7 +576,7 @@ func refuse_stamina() -> void:
 		_stamina_vignette_t = VIGNETTE_S
 	_vitals_alpha = ACTIVE_VITALS_ALPHA
 	if _vitals_box != null:
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
 
 
 const VIGNETTE_S := 0.55
@@ -611,6 +611,17 @@ func _build_stamina_vignette() -> void:
 
 
 ## True while the refusal vignette shows (tests).
+## The strip's calm fade goes on the crest and the three bars, not on the cluster: the condition word ("Chilled")
+## is read at full strength while it lasts (at a third of its ink it was a smudge over the paving). Empty, it keeps
+## its row (the bars do not jump) unseen.
+func _apply_vitals_alpha() -> void:
+	for c: CanvasItem in [_crest, _health_bar, _stamina_bar, _focus_bar]:
+		if c != null:
+			c.modulate.a = _vitals_alpha
+	if _condition_lbl != null:
+		_condition_lbl.self_modulate.a = 0.0 if _condition_lbl.text == "" else 1.0
+
+
 func is_stamina_vignette_on() -> bool:
 	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
 
@@ -698,12 +709,10 @@ func set_vitals(
 		var clean_cond := condition_tag.strip_edges()
 		if _condition_lbl.text != clean_cond:
 			_condition_lbl.text = clean_cond
-		# Keeps its row when empty so the bars do not jump.
-		_condition_lbl.self_modulate.a = 1.0 if clean_cond != "" else 0.0
 	var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
 	_vitals_alpha = target_a
 	if _vitals_box != null:
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
 
 
 func update_state(state: Dictionary) -> void:
@@ -799,7 +808,7 @@ func tick_hud_effects(dt: float) -> void:
 		var target_a := CALM_VITALS_ALPHA if calm else ACTIVE_VITALS_ALPHA
 		var speed := 5.5 if target_a > _vitals_alpha else 2.2
 		_vitals_alpha = move_toward(_vitals_alpha, target_a, speed * step)
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
 	if _weapon_box != null:
 		_weapon_show_s = maxf(0.0, _weapon_show_s - step)
 		var wa := CALM_WEAPONS_ALPHA if (calm and not target_on and _weapon_show_s <= 0.0) else 1.0
@@ -1127,7 +1136,6 @@ func _build_hud() -> void:
 	_vitals_box = HBoxContainer.new()
 	_vitals_box.name = "VitalsCluster"
 	_vitals_box.add_theme_constant_override(&"separation", 6)
-	_vitals_box.modulate.a = _vitals_alpha
 	_holder(_Layout.VITALS).add_child(_vitals_box)
 	_pin(_vitals_box, 0.0, 1.0, Vector2.ZERO)
 	_crest = _ArtPiece.new("hud_iron/crest", 0.9, false)
@@ -1138,7 +1146,8 @@ func _build_hud() -> void:
 	bars.add_theme_constant_override(&"separation", 2)
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vitals_box.add_child(bars)
-	_condition_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	# 16 du: at 14 the italic hairlines of "Chilled" read as a grey smudge over the yard (my walk, 2560x1080).
+	_condition_lbl = _hud_label(16, _Art.FONT_BODY_ITALIC)
 	_condition_lbl.name = "Condition"
 	_condition_lbl.self_modulate.a = 0.0
 	bars.add_child(_condition_lbl)
@@ -1151,6 +1160,7 @@ func _build_hud() -> void:
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
+	_apply_vitals_alpha()
 
 	# 5. Weapon strip, bottom right: four diamond sockets on a rail, the weapon in hand named under them
 	_weapon_box = VBoxContainer.new()
@@ -1272,7 +1282,9 @@ func _apply_skins() -> void:
 		lbl.add_theme_color_override(&"font_color", ink)
 	_location_title_lbl.add_theme_color_override(&"font_color", gilt)
 	_target_name_lbl.add_theme_color_override(&"font_color", gilt)
-	_condition_lbl.add_theme_color_override(&"font_color", INK_MUTED if not dark else INK_DARK_PLACE)
+	# The condition word sits on the bare world with no wash behind it: full ink, not the muted one (my walk: a
+	# muted "Chilled" was unreadable over the yard at every resolution).
+	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
 	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
 	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))

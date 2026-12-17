@@ -63,8 +63,10 @@ const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPAS
 ## Frame-local rows (du from the frame's top; the frame is 836 du tall at every size). [y, height]
 const _LEFT := {
 	CAPTIONS: [0.0, 200.0],
-	STORY_CARD: [212.0, 260.0],
-	ONBOARDING: [484.0, 232.0],
+	# The story card is a heading and a line or two (about 100 du); the orientation card needs a column-wide
+	# paragraph, its hint and two choices (about 300 du at 460 wide), so the card row starts higher (round two).
+	STORY_CARD: [212.0, 160.0],
+	ONBOARDING: [384.0, 332.0],
 	VITALS: [728.0, 108.0],
 }
 const _RIGHT := {

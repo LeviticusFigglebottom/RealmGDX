@@ -1069,3 +1069,12 @@ func _render_honours_tab() -> void:
 ## The theme the page's own widgets copy styles from: the page theme inside the hub, else the culture skin.
 func _ui_theme() -> Theme:
 	return _page_theme if _page_theme != null else active_theme
+
+
+## The hub's line under the page title. The title already carries the hero's name, so this says what they have
+## earned (the hub's own badge flattening would lower-case the name: "Maud fenwick · 0 perks").
+func page_subtitle() -> String:
+	var n: int = get_unlocked_perk_ids().size()
+	if n == 0:
+		return "No perks earned yet"
+	return "%d perk%s earned" % [n, "" if n == 1 else "s"]
