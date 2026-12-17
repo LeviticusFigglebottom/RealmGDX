@@ -60,6 +60,45 @@ like, but every fps figure is a lower bound for a quiet PC.
      and `exp=1`, which runs the square for 20 s six ways (as is, 1280x720, no sun shadows, AI paused, fog/SSAO/SDFGI/
      glow off, as is again).
 
+## Third pass: loads with `gdrun.sh -m`, High preset (December 17)
+
+door_perf now applies High at boot and after each load. Before this, door_perf ran on the game's default, which is
+Medium; the second pass's door numbers above are on Medium. Every run here used `-m`, so no other window ran
+beside it. Headless jobs from other lanes still ran: CPU averaged 45–55% (p90 69–98%).
+
+| Run | Cache | New Journey: first frame / longest frozen / card down | Continue: first frame / card down | First door-in: card down |
+|---|---|---|---|---|
+| cold1 | empty APPDATA | 49 645 / **8 522** / 50 175 | 22 292 / 22 680 | 1 300 |
+| cold2 (+ dungeon build pumps the card) | empty | 49 119 / **1 564** / 49 774 | – | 1 403 |
+| cold3 (+ inn voxels prefetched on a worker) | empty | 49 152 / 2 777 / 49 686 | 21 449 / 21 829 | 1 367 |
+| warm4 | warm | 23 893 / 1 969 / 24 528 | 21 274 / 21 686 | 1 373 |
+| warm5 (last commit's code) | warm | 20 873 / 1 540 / 21 391 | 23 489 / 23 949 | 1 240 |
+
+- **A new player's first New Journey is about 49 s** behind a moving card. Where the time goes (cold2):
+  - voxel field, 11.0 s;
+  - craft prefab growth, 4.3 s;
+  - terrain and far ring, 3.2 s and 1.4 s;
+  - the Flagon's dungeon build, 6.5 s;
+  - the rest of the inn, 8 s.
+
+  These caches are keyed by script hashes, so every update that touches those scripts puts every player through
+  the cold path again. Generating them at export time is the real fix (`requests/perf.md`).
+- **The cold dungeon build no longer freezes the card.** The longest frozen frame went from 8.5 s to 1.6–2.8 s,
+  because DungeonBuilder.build now pumps the card between ops.
+- **The Flagon's voxels are now prefetched.** The launcher starts them on a worker before the valley build:
+  - cold `inn.generate` went from 6 512 ms to 46 ms;
+  - the cold inn prewarm went from 14.6 s to 6.9 s.
+
+  cold3's valley build grew by the same amount, though: field 13.5 s, craft 8.5 s, at p90 98% CPU. So on this PC
+  the total did not move. On a quiet PC the worker should be free.
+- **The inn tiles now start meshing early**, under the materials and MatterSim region. `dungeon.tiles_wait` went from
+  1.8–2.3 s to 1.5–1.8 s.
+- **Warm Continue is 21.3–23.5 s.** Valley ready takes 13–16 s and the inn prewarm 5.6–7.6 s. **Target 12 s: not met.**
+  The inn's `inn.people` (1.3–1.7 s) is about 0.4 s bubble, 0.1 s collision start, 0.1 s hearth and tales, and
+  **0.8 s `_build_local_player`**: the inn builds its own player rig.
+- **Door-in card down is 1.24–1.40 s; door-out 0.45–0.57 s. Both meet 1.5 s.**
+- **No frame over 100 ms after any load in any of the five runs.**
+
 ## Loads, before and after (ms)
 
 `base2` is the lane's base, warm. `pump2` is after items 1 to 5; `pump3` after all of them (the last commit's code).
