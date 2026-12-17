@@ -20,6 +20,8 @@ var wildlife: WildlifeHerds = null
 var yard: YardAnimals = null
 ## The outlying settlements' people (region on only; null in Belorgard alone): world/settlement/settlement_crowd.gd.
 var settlements: SettlementCrowd = null
+## Their tame animals (region on only): world/settlement/settlement_animals.gd, through YardAnimals.
+var settlement_animals: SettlementAnimals = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -93,6 +95,13 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		settlements = SettlementCrowd.new()
 		add_child(settlements)
 		settlements.setup(world, clock, des as RegionDesign, s_opts)
+	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() \
+			and bool(opts.get("ai_settlement_animals", opts.get("ai_yard", opts.get("ai_wildlife", true)))):
+		var a_opts := common.duplicate()
+		a_opts["crowd"] = settlements
+		settlement_animals = SettlementAnimals.new()
+		add_child(settlement_animals)
+		settlement_animals.setup(world, clock, des as RegionDesign, a_opts)
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
@@ -207,7 +216,7 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard, settlements]:
+	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -217,6 +226,7 @@ func teardown() -> void:
 	traffic = null
 	wildlife = null
 	yard = null
+	settlement_animals = null
 	settlements = null
 	places = null
 	nav = null
@@ -298,6 +308,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		wildlife.tick(dt, threats)
 	if yard != null:
 		yard.tick(dt, threats)
+	if settlement_animals != null:
+		settlement_animals.tick(dt, threats)
 	tp = _part(parts, "wildlife", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
 	var listener := _listener()
@@ -411,7 +423,7 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
-	for n: Node3D in [residents, traffic, wildlife, yard, settlements]:
+	for n: Node3D in [residents, traffic, wildlife, yard, settlements, settlement_animals]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 
@@ -428,6 +440,8 @@ func drawn_mesh_count() -> int:
 		n += yard.drawn_mesh_count()
 	if settlements != null:
 		n += settlements.drawn_mesh_count()
+	if settlement_animals != null:
+		n += settlement_animals.drawn_mesh_count()
 	return n
 
 

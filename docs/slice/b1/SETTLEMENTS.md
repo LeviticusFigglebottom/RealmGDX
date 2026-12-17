@@ -374,3 +374,86 @@ Camera places for the PC (seed 1, region on, New Journey without a Chronicle pla
 the positions come from the Chronicle's plan, read `region.design.settlement_recs[i].arrival` and `.pos`): stand at each
 `arrival` at 10:30 and look at `pos`: hamlet_1 (27, -691) toward (60, -700); hamlet_2 (-464, -268) toward (-480, -300);
 hamlet_3 (-190, 527) toward (-180, 560). Then from each centre a full circle at 10:30 and at 19:00 (lamps, people at the inn).
+
+## 15. Animals (`settlement_animals.gd`, `data/world/settlement_animals.json`, from the helper branch `claude/cloud-f-animals`)
+
+**What is built.** Region on only. Every outlying settlement has the tame animals its trade, centre and buildings call
+for, drawn and living by the same creature kit and the same `YardAnimals` as Belorgard and its farm.
+- **From data.** `data/world/settlement_animals.json` `rules`, taken in order: `when` (trade, centre, pattern, a
+  building type the place has, wealth_min) picks the rules that apply; `pen` says where the animals are kept: round a
+  centre piece (sheep inside the `shepherd_fold`, hens round the green's `tree_ring`, a mule at the `hay_wagon`, a
+  horse at the forge yard's `hitching_rail`; offsets and things to keep clear of in the piece's own frame, the centre's
+  quarter turn recovered from the record by `SettlementAnimals.centre_rot`), in a field (oxen of a grain place, wool
+  sheep), on the centre (the village dog), or `behind`/`beside` a building named by type or role (horses and a mule
+  beside the inn, oxen behind the granary, mules behind the sawmill or mine head, a horse beside the smithy, cats
+  beside the fishery and granary, pigs, goats, hens, a cockerel and a cat behind or beside homes, in an order of the
+  seed's). Habits are Belorgard's (`data/ai/yard_animals.json`) or the file's own (`like` one there and change a few:
+  `stable` for horses and mules, pen versions of flock and cattle that are not kept to grass).
+- **The plan** `SettlementAnimals.plan(rec, seed)` is pure (record, data, RealmRng stream `MON_BESTIARY`, entity
+  `entity_base` x 100000 + the settlement id's hash): flocks `{id, rule, species, n, coats, at, radius_m, habit, pen}`.
+  A pen is kept only where it is clear (`_pen_clear`: its middle and 7 of 8 points two thirds out are off every
+  building footprint grown 0.35 m, every street, every centre piece and lamp, and it does not touch another pen);
+  the fold, a walled pen, may stand on a road that runs through it (`streets_ok`). Seed 1: fish 16 animals, 7 species
+  (cats, hens, cockerel, dog, horses, a mule, pigs); timber 15, 7 (mules, horse, goats, pig, hens, cat, dog); grain 19,
+  8 (5 oxen, horses, a mule, cats, pig, hens, cockerel, dog). Seed 2: cloth 24, 7 (11 sheep in the fold and a field).
+- **Live with their settlement.** `SettlementAnimals` (a child of the AiDirector) follows the `SettlementCrowd`'s live
+  flag of each settlement (without a crowd, `SettlementPeople.lod` with the crowd's 300/340 m); asleep it costs one
+  flag read a frame and has no node. Of the live settlements, only the `caps.settlements_with_animals` (2) nearest a
+  viewer (every player slot, AiDirector's threat rows; ties by index) have their animals; one settlement's animals
+  are built a frame (one `YardAnimals` named `Animals_<id>`, flocks at their pens). Leaving frees every node.
+- **In their pens.** The flocks are fenced (`"pen": true`): YardAnimals' walks, flights and a dog's greeting stop at
+  the fence; the record's walls, centre pieces, lamps and the pens' own `avoid` circles are its keep-out; the trees
+  round the settlement come from the overworld's 32 m cells over it (not every tree of the world). Animals stand on
+  `world.ground_y_at` and settle with level feet (`CreatureGround.settle`), like Belorgard's.
+- **Caps.** At most 24 animals and 8 species (one `CreatureCrowd` draw call each, plus shadow passes for the species
+  within their `shadow_m`) a settlement; at most 2 settlements with animals: at most 48 animals and 16 draw calls
+  over all (view budget 350). Measured: 5 to 8 crowds drawn at a settlement.
+
+**Shared files edited.**
+
+| File | Owner | What changed |
+|---|---|---|
+| `game/ai/yard_animals.gd` | creatures | `setup` reads opts `flocks` (placed at `at`, no landmark), `habits` (merged over a copy of the doc), `keep_out` (Callable), `trunks`; `Beast.pen`; `_in_pen` checked in `_level`, `_can_go` and the greeting step; `_open` asks `keep_out`; the home does not drift after a flight when penned. Without the opts nothing changes (Belorgard's flocks, draws and digests as before). |
+| `game/ai/ai_director.gd` | AI | `var settlement_animals`; one guarded block in `setup` after the crowd's (region design with settlements, option `ai_settlement_animals`, default `ai_yard`); one tick line after the yard; added to the teardown (before the crowd), `set_characters_visible` and `drawn_mesh_count` |
+
+**Gates** (`game/world/settlement/tests/test_settlement_animals.gd`, AiDirector on a stand-in world, seeds 1 and 2;
+40 of 40): every flock from a rule whose `when` the settlement meets; the 3 settlements of each seed (fish, timber,
+grain; cloth, grain, timber) have 3 different animal sets; every one has animals within 24 / 8 species; the fold and
+cloth place has sheep, every inn horses or a mule, every grain place oxen; far viewer: 0 animals, 0 drawn, no node;
+the viewer at each settlement, then circling the centre at 9 m for 8 s: all planned animals stand (16/16, 15/15,
+19/19; 24/24, 20/20, 15/15), inside their pens (worst 0.00 m past the fence), out of the walls, on `ground_y_at`
+within 0.01 m, at most 8 crowds drawn; two directors on the same seed and frames: the same plan and the same animals
+in the same places; a viewer in each of the 3 settlements: 3 live, 2 with animals, 31 (seed 1) / 44 (seed 2) animals,
+13 / 15 crowds drawn (cap 16); a tick of only the animals 0.30 / 0.72 ms mean, 0.60 / 1.06 ms slowest, waking a
+settlement's animals 2.8 / 5.2 ms once; the viewer leaves: 0 animals, no node; region off: no SettlementAnimals.
+Rerun: `test_settlement_actors` PASS (36 gates, unchanged: it turns `ai_yard` off, so it builds no animals),
+`test_valley_life` 17 of 17 (Belorgard, region off), `test_yard_animals` 13 of 13 (Belorgard's 35 animals, the real
+Living Valley). The load digest probe was not rerun: no world, terrain or planner file is touched.
+
+**Live check** (the whole Living Valley, region on, seed 1, a new journey, AI drawn as in `test_valley_life`, the
+player set down at each settlement's centre at 10:30, 6 s later; a throwaway script, not kept): `hamlet_1` (timber)
+18 of 18 planned animals, 8 crowds drawn; `hamlet_2` (grain) 18 of 18, 6 crowds (9 animals within their draw
+distance); `hamlet_3` (fish) 15 of 15, 7 crowds; every one inside its pen and on `ground_y_at`, 0 script errors.
+
+**Where to photograph them** (seed 1, region on, `REALM_REGION=1`, a new journey: the places of section 14, from the
+journey's plan; camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12; animals sleep 20:30 to 05:30).
+
+| Settlement (trade, centre) | Hour | Camera x, z | Heading | Looking at x, z | What is there |
+|---|---|---|---|---|---|
+| `settlement_hamlet_1` (timber, timber yard; centre -320, -520) | 10:30 | -297.1, -488.0 | 270 | -306.4, -488.0 | two horses beside the inn |
+| `settlement_hamlet_1` | 10:30 | -324.8, -478.8 | 240 | -333.0, -483.5 | the sawmill's two mules |
+| `settlement_hamlet_1` | 10:30 | -338.3, -525.2 | 270 | -347.5, -525.2 | goats behind a home, pigs beyond |
+| `settlement_hamlet_2` (grain, green; centre 620, -240) | 10:30 | 659.0, -240.6 | 270 | 648.5, -240.6 | oxen behind the granary |
+| `settlement_hamlet_2` | 10:30 | 670.5, -234.0 | 270 | 660.5, -234.0 | oxen in a field |
+| `settlement_hamlet_3` (fish, well square; centre 100, -720) | 10:30 | 142.3, -716.5 | 270 | 133.1, -716.5 | two horses beside the inn |
+| `settlement_hamlet_3` | 10:30 | 111.5, -751.0 | 270 | 102.0, -751.0 | three cats beside the fishery |
+| `settlement_hamlet_3` | 10:30 | 110.0, -680.2 | 270 | 101.0, -680.2 | hens behind a cottage |
+
+**Not done, and why.**
+- No fences or hurdles are built round the yards: a pen is an invisible fence (the planner's yard props stand where
+  they stand; building fences is a planner change, not this lane's). The fold is the only walled pen.
+- No stable building: the inn's horses stand beside it; the planner has no stable type yet.
+- A settlement whose cap is reached drops its later rules (seed 2's cloth place has no cockerel); the order of the
+  rules in the data is the priority.
+- No voices (Belorgard's tame animals have none either); a mule carries no pack outfit.
+- Not photographed (headless only here); the camera places are from the journey's plan and the live check.
