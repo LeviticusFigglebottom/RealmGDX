@@ -7,7 +7,7 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | 1 design note `docs/slice/b1/SETTLEMENTS.md` (sections 1 to 14) | `claude/cloud-f-settlements` | 7e26e35d | done, kept up to date | - | - |
-| 2-3 planner + three settlements a valley (form, streets, plots, landmark, inn, entrances, arrival) | `claude/cloud-f-settlements` | 7e26e35d | done; head = D plan d8989a1b + integration 0df08346 + all F lanes | on 7e26e35d: `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_settlement_places` PASS; `test_region_sites` PASS, `test_region_pages` PASS, `test_region_callers` 15/15 (on 97ecec5f); `test_region_safety` and Belorgard digest against the base running | settlement plans: SETTLEMENTS.md 12 to 14 |
+| 2-3 planner + three settlements a valley (form, streets, plots, landmark, inn, entrances, arrival) | `claude/cloud-f-settlements` | 7e26e35d | done; head = D plan d8989a1b + integration 0df08346 + all F lanes | on 7e26e35d: `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_settlement_places` PASS; `test_region_sites` PASS, `test_region_pages` PASS, `test_region_callers` 15/15 (on 97ecec5f); `test_region_safety` 83/83; Belorgard `load_digest_probe` (region off, cold) all 11 lines equal to the base (D plan d8989a1b + integration 0df08346), ALL 72e70338b79e3118 | settlement plans: SETTLEMENTS.md 12 to 14 |
 | 4 people: drawn actors, talk, schedules | `claude/cloud-f-actors` 1fe9efaf, merged | 7e26e35d | done headless | `test_settlement_actors` PASS (36, seeds 1 and 4), `test_settlement_people` PASS, `test_valley_life` 17/17 (helper) | SETTLEMENTS.md 12 |
 | 4 stalls at that place's prices, an inn and a bed in every settlement | `claude/cloud-f-services` ca9e7de6, merged | 7e26e35d | done headless | `test_settlement_services` PASS (seeds 1, 2), economy suites m4/ws5b/ws5c/ws7 pass (helper) | SETTLEMENTS.md 13 |
 | 5 reasons to go: pins, contracts, caravans, deeds, news, dungeon entrances | `claude/cloud-f-reasons` 0c81407b, merged | 7e26e35d | done headless; pins stored, not drawn | `test_settlement_reasons` PASS (49), `test_valley_quest_board` 24 (helper) | SETTLEMENTS.md 14 |
@@ -95,3 +95,11 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
     settlements); an arrival in that time falls back to the nearest live ground. Per-site readiness would fix it.
   - PC: pins and the waypoint (`SettlementReasons.waypoint(session, slot)`) are stored but no map or HUD draws them yet; one call.
     Every entrance leads into the one barrow (dungeon slot 0). The exit toast at a mouth still names Belorgard.
+
+### 2026-12-17 20:30 UTC
+- On `7e26e35d`, run one after the other against the base (D plan `d8989a1b` merged with integration `0df08346`, nothing of F):
+  Belorgard `load_digest_probe`, region off, cold (`REALM_NO_FIELD_CACHE=1`): **all 11 lines equal**, ALL `72e70338b79e3118`.
+  `test_region_safety`: **83/83 on both**. The W1 and R1 failures of the 19:55 entry came from a run beside three other Godot
+  runs on 4 cores; alone they pass. The D ask about site prefabs holding a block stays (seen by the reasons helper's full-valley gate).
+- Next: settlement animals on the creature kit (folds, yards, stables by trade) and the door contract for settlement houses and
+  inns (step 7); plan pictures and a draw-call count in a settlement with D's counter.
