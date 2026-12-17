@@ -833,6 +833,11 @@ func _process(dt: float) -> void:
 	_update_lock_marker()
 
 
+## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
+static func compass_bearing(delta: Vector3) -> float:
+	return atan2(delta.x, -delta.z)
+
+
 func _sync_compass_and_prompt_from_parent() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
@@ -841,12 +846,12 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
 	var actor := actor_v as Node3D
-	# The compass reads the way the lens looks (a camera's yaw: 0 looks along -Z, which is north). A body faces +Z at
-	# yaw 0, so without a controller its facing is turned half round. (It read the body's yaw unturned: south for north.)
-	var yaw := actor.rotation.y + PI
+	var yaw := actor.rotation.y
 	var face_v: Variant = actor.get("face_yaw")
 	if face_v is float or face_v is int:
-		yaw = float(face_v) + PI
+		yaw = float(face_v)
+	# The ribbon speaks the camera's convention (0 looks down -z, north). A body's yaw looks down +z at 0.
+	yaw = wrapf(yaw + PI, -PI, PI)
 	var pctrl_v: Variant = p.get("player_ctrl")
 	if pctrl_v != null and is_instance_valid(pctrl_v):
 		var cyaw_v: Variant = pctrl_v.get("cam_yaw")
@@ -865,7 +870,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 					var wp: Vector3 = _anchor_point(world_v, ad, ak)
 					var delta := wp - actor.global_position
 					if Vector2(delta.x, delta.z).length() > 4.0:
-						var bearing := atan2(-delta.x, -delta.z)
+						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": ak})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_heading(yaw, landmarks)
@@ -1775,6 +1780,10 @@ class _CompassRibbon extends Control:
 		size = custom_minimum_size
 		queue_redraw()
 
+	## Compass degrees (0 north = -z, 90 east = +x) of a camera yaw.
+	static func compass_degrees(cam_yaw_rad: float) -> float:
+		return fposmod(rad_to_deg(-cam_yaw_rad), 360.0)
+
 	func set_heading(yaw_rad: float, p_landmarks: Array = []) -> void:
 		var changed := absf(yaw_rad - heading_rad) > 0.002 or p_landmarks.size() != landmarks.size()
 		heading_rad = yaw_rad
@@ -1790,7 +1799,7 @@ class _CompassRibbon extends Control:
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
 		var blade_y := sz.y - 5.5 * _s
-		var heading_deg := fposmod(rad_to_deg(-heading_rad), 360.0)
+		var heading_deg := compass_degrees(heading_rad)
 		var px_per_deg := sz.x / 170.0
 		var edge := 26.0 * _s
 		var dark := Color(0.03, 0.025, 0.02, 0.9)
@@ -1807,7 +1816,7 @@ class _CompassRibbon extends Control:
 			if not (lm_v is Dictionary):
 				continue
 			var lm: Dictionary = lm_v as Dictionary
-			var b_deg := fposmod(rad_to_deg(-float(lm.get("bearing", 0.0))), 360.0)   # a yaw, like the heading: it grows to the left
+			var b_deg := fposmod(rad_to_deg(float(lm.get("bearing", 0.0))), 360.0)
 			var diff := wrapf(b_deg - heading_deg, -180.0, 180.0)
 			var x := mid_x + diff * px_per_deg
 			if x < edge or x > sz.x - edge:

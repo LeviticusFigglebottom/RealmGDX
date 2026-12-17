@@ -122,8 +122,9 @@ func _build_terrain() -> void:
 		out[t] = M.build_tile(fld, t),
 		n, -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	LoadTrace.add("overworld.terrain_mesh_wait", lt)
+	lt = Time.get_ticks_usec()
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
@@ -164,6 +165,7 @@ func _build_terrain() -> void:
 		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_terrain_root.add_child(mi2)
 		block_n += 1
+	LoadTrace.add("terrain.merge_nodes", lt)
 	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
@@ -203,7 +205,10 @@ func _build_far_ring() -> void:
 		rows[j] = r
 		tops[j] = tc,
 		RING_N, -1, true, "voxel far ring")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_group(grp)
+	LoadTrace.add("far_ring.rows_wait", lt)
+	lt = Time.get_ticks_usec()
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -275,6 +280,7 @@ func _build_far_ring() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["ring_verts"] = v.size()
+	LoadTrace.add("far_ring.quads_mesh", lt)
 
 
 ## A far-ring cell's top colour (its sides are this * 0.9). Pure; the ring's worker rows call it.
@@ -336,6 +342,7 @@ func _build_flora() -> void:
 	bank.start()
 	bank.finish(material())
 	LoadTrace.add("overworld.flora_bank", lt)
+	lt = Time.get_ticks_usec()
 	var root := Node3D.new()
 	root.name = "VoxelFlora"
 	add_child(root)
@@ -346,7 +353,13 @@ func _build_flora() -> void:
 	var under_n := 0
 	const G := 3.0
 	var n := int(512.0 / G)
-	for gj in n:
+	# P1 perf: the grid is scanned row by row on worker threads (it read only the field, the biome grid and the
+	# keep-outs: about a second on the main thread); the rows are then taken in order, so every bucket, count and
+	# cell is filled exactly as the one loop did.
+	var rows_out: Array = []
+	rows_out.resize(n)
+	var scan_grp := WorkerThreadPool.add_group_task(func(gj: int) -> void:
+		var row: Array = []
 		for gi in n:
 			var x := -256.0 + (float(gi) + 0.15 + 0.7 * _h2(gi, gj, s + 1)) * G
 			var z := -256.0 + (float(gj) + 0.15 + 0.7 * _h2(gi, gj, s + 2)) * G
@@ -407,10 +420,19 @@ func _build_flora() -> void:
 			if is_tree:
 				xf.basis = xf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
 			var key := "%d|%d|%s" % [int((x + 256.0) / REGION_M), int((z + 256.0) / REGION_M), vname]
+			row.append([key, xf, is_tree, x, z])
+		rows_out[gj] = row,
+		n, -1, true, "voxel flora scan")
+	LoadTrace.wait_group(scan_grp)
+	for gj in n:
+		for e: Array in rows_out[gj]:
+			var key: String = e[0]
 			if not buckets.has(key):
 				buckets[key] = []
-			(buckets[key] as Array).append(xf)
-			if is_tree:
+			(buckets[key] as Array).append(e[1])
+			var x := float(e[3])
+			var z := float(e[4])
+			if bool(e[2]):
 				tree_n += 1
 				_tree_cells[Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))] = true
 				_count(x, z, "tree")
@@ -432,7 +454,11 @@ func _build_flora() -> void:
 			tree_n += 1
 			_tree_cells[Vector2i(int(floor(tp.x / 4.0)), int(floor(tp.y / 4.0)))] = true
 			_count(tp.x, tp.y, "tree")
+	LoadTrace.add("flora.scan", lt)
+	lt = Time.get_ticks_usec()
 	_build_flora_collision(buckets)
+	LoadTrace.add("flora.collision", lt)
+	lt = Time.get_ticks_usec()
 	if not visuals:
 		stats["trees"] = tree_n
 		stats["undergrowth"] = under_n
@@ -520,8 +546,12 @@ func _build_flora() -> void:
 	var cells := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(cells)
+	LoadTrace.add("flora.meshes", lt)
+	lt = Time.get_ticks_usec()
 	var grp := WorkerThreadPool.add_group_task(_cover_task.bind(out), cells, -1, true, "voxel cover")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
+	LoadTrace.add("flora.cover_wait", lt)
+	lt = Time.get_ticks_usec()
 	var cover_n := 0
 	for t in cells:
 		var fam: Dictionary = (out[t] as Array)[0]
@@ -539,6 +569,7 @@ func _build_flora() -> void:
 			mmi2.visibility_range_end_margin = 10.0
 			mmi2.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	stats["cover_patches"] = cover_n
+	LoadTrace.add("flora.cover_nodes", lt)
 	set_process(true)
 
 
@@ -924,6 +955,7 @@ func _build_dressing() -> void:
 	var tt := Time.get_ticks_msec()
 	stats["t_grow"] = tt - _t_dress
 	var slow := {}
+	var t_first_read := -1
 	for i in ukeys.size():
 		if int((built[i] as Dictionary).get("grow_ms", 0)) > 1500:
 			slow[ukeys[i]] = int((built[i] as Dictionary)["grow_ms"])
@@ -937,8 +969,11 @@ func _build_dressing() -> void:
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
 				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+				if t_first_read < 0:
+					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
 		pm["surfaces"] = surfs
 	stats["t_read"] = Time.get_ticks_msec() - tt
+	stats["t_read_first"] = t_first_read
 	stats["slow_prefabs"] = slow
 	tt = Time.get_ticks_msec()
 	# 2. Sites are grouped per chunk; each chunk's meshes are merged on a worker thread.
@@ -957,8 +992,14 @@ func _build_dressing() -> void:
 	var cell_keys: Array = by_cell.keys()
 	var cell_batches: Array = []
 	var cell_cols: Array = []
+	var cell_glow: Array = []
+	var cell_mesh: Array = []
 	cell_batches.resize(cell_keys.size())
 	cell_cols.resize(cell_keys.size())
+	cell_glow.resize(cell_keys.size())
+	cell_mesh.resize(cell_keys.size())
+	var mat_v := material() if visuals else null
+	var mat_g := glow_material() if visuals else null
 	var grp2 := WorkerThreadPool.add_group_task(func(ci: int) -> void:
 		var bt := Kit.Batch.new()
 		var faces := PackedVector3Array()
@@ -972,17 +1013,29 @@ func _build_dressing() -> void:
 			var cf: PackedVector3Array = pf2["col"]
 			if not cf.is_empty():
 				faces.append_array((xf_of[si] as Transform3D) * cf)
+		# P1 perf: the cell's mesh is committed here, on the worker (it was 1-1.5 s on the main thread). Its glow
+		# faces are held apart, to join the valley's one glow mesh in cell order on the main thread, as before.
+		if visuals and not bt.is_empty():
+			var gb := Kit.Batch.new()
+			bt.move_glow_to(gb)
+			cell_glow[ci] = gb
+			if not bt.is_empty():
+				cell_mesh[ci] = bt.commit(mat_v, mat_g)
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")
-	WorkerThreadPool.wait_for_group_task_completion(grp2)
+	LoadTrace.wait_group(grp2)
 	stats["t_merge"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
 	var batches := {}
 	var cols := {}
+	var glows := {}
+	var meshes := {}
 	for ci in cell_keys.size():
 		batches[cell_keys[ci]] = cell_batches[ci]
 		cols[cell_keys[ci]] = cell_cols[ci]
+		glows[cell_keys[ci]] = cell_glow[ci]
+		meshes[cell_keys[ci]] = cell_mesh[ci]
 	var smokers: Array = plan.get("smoke")
 	for i in sites.size():
 		var st: Dictionary = sites[i]
@@ -1160,15 +1213,15 @@ func _build_dressing() -> void:
 	tt = Time.get_ticks_msec()
 	var all_glow := Kit.Batch.new()
 	for key: int in batches:
-		var bt: Kit.Batch = batches[key]
-		if bt.is_empty() or not visuals:
+		var gb0: Variant = glows[key]
+		if gb0 == null or not visuals:
 			continue
-		bt.move_glow_to(all_glow)
+		(gb0 as Kit.Batch).move_glow_to(all_glow)
 		var centre := _cell_centre(key)
-		if not bt.is_empty():
+		if meshes[key] != null:
 			var mi := MeshInstance3D.new()
 			mi.name = "Craft_%02d" % key
-			mi.mesh = bt.commit(material(), glow_material())
+			mi.mesh = meshes[key] as ArrayMesh
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			root.add_child(mi)
 			_craft_cells.append({"mi": mi, "centre": centre, "half": TOWN_R if key == TOWN_KEY else CELL_M * 0.5})
@@ -1269,7 +1322,7 @@ func _build_water() -> void:
 	var out: Array = []
 	out.resize(tiles)
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	WorkerThreadPool.wait_for_task_completion(ft)
 	_mount_falls(falls[0] as Array)
 	var batch := Kit.Batch.new()

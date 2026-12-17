@@ -18,6 +18,8 @@ extends SceneTree
 ##   L10 the valley spell bar (ValleySpellHud, ws6b) sits whole in the spell slot at every test canvas and at the
 ##       smallest and largest HUD text scale, its words and key caps drawn whole, clear of the weapons, the help and
 ##       the vitals; beside the real ValleyHUD the layout audit reports no overlap
+##   L11 the compass tells the truth: the heading follows the camera (the body when there is no camera), and a
+##       landmark dead ahead sits on the notch, for all four cardinal directions (-z north, +x east)
 ## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
 ## Exit code = number of failures.
 
@@ -352,6 +354,7 @@ func _run() -> void:
 	sh_layer.queue_free()
 	await _frames(2)
 
+	await _compass_checks()
 	print("test_hud_layout: %d checks, %d failed" % [checks, fails])
 	quit(fails)
 
@@ -362,3 +365,55 @@ func _actions(rows: Array) -> Array:
 		for a: Variant in row[0]:
 			out.append(StringName(a))
 	return out
+
+
+## What ValleyHUD reads from its parent: the actor, the controller and the world's landmarks.
+class _CompassHost extends Control:
+	var player_actor: Node3D = null
+	var player_ctrl: Object = null
+	var world: Object = null
+
+
+class _CompassActor extends Node3D:
+	var face_yaw := 0.0
+
+
+class _CompassCtrl extends RefCounted:
+	var cam_yaw := 0.0
+
+
+class _CompassWorld extends RefCounted:
+	var anchors := {"tavern_door": Vector3.ZERO}
+	func world_pos(v: Variant) -> Vector3:
+		return v as Vector3
+
+
+func _compass_checks() -> void:
+	var host := _CompassHost.new()
+	var actor := _CompassActor.new()
+	host.add_child(actor)
+	var hud: CanvasLayer = (load("res://scenes/valley/valley_hud.gd") as GDScript).new()
+	host.add_child(hud)
+	root.add_child(host)
+	await process_frame
+	hud.set_process(false)
+	host.player_actor = actor
+	host.world = _CompassWorld.new()
+	var ribbon: Control = hud.get("_compass_ribbon")
+	var dirs := {"north": [Vector3(0, 0, -1), 0.0], "east": [Vector3(1, 0, 0), 90.0], "south": [Vector3(0, 0, 1), 180.0], "west": [Vector3(-1, 0, 0), 270.0]}
+	for with_cam: bool in [true, false]:
+		for k: String in dirs:
+			var d: Vector3 = dirs[k][0]
+			actor.face_yaw = atan2(d.x, d.z) if not with_cam else 1.0
+			var ctrl := _CompassCtrl.new()
+			ctrl.cam_yaw = atan2(-d.x, -d.z)
+			host.player_ctrl = ctrl if with_cam else null
+			(host.world as _CompassWorld).anchors["tavern_door"] = d * 50.0
+			hud.call("_sync_compass_and_prompt_from_parent")
+			var deg: float = ribbon.call("compass_degrees", float(ribbon.get("heading_rad")))
+			var marks: Array = ribbon.get("landmarks")
+			var mark := rad_to_deg(float((marks[0] as Dictionary)["bearing"])) if marks.size() == 1 else 999.0
+			ok(absf(wrapf(deg - float(dirs[k][1]), -180.0, 180.0)) < 0.01, "L11 looking %s reads %s (%s)" % [k, k, "camera" if with_cam else "body"], deg)
+			ok(absf(wrapf(mark - deg, -180.0, 180.0)) < 0.01, "L11 a landmark dead ahead to the %s sits on the notch" % k, mark)
+	root.remove_child(host)
+	host.free()
