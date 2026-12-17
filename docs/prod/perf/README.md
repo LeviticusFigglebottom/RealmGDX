@@ -201,7 +201,7 @@ All headless through `gdrun`:
   - an in-process cache of the overworld across a return to the title, keyed by seed and biome (about 9 s), minding
     CraftCellPatch's burnt granary, which mutates the town cell;
   - hud_and_pause 1.25 s and economy_binding 1.07 s.
-- **1% lows toward 60 fps: not met.** Valley 18–33 fps after loads, 26–41 over the long walks; inn 18.6–32.5.
+- **1% lows toward 60 fps: not met.** Valley 28–38 fps after loads in pump3 (20–36 in pump2), 26–41 over the long walks; inn 18–40.
   The time is inside the renderer's draw call and goes away with the AI director paused (above); the rig fix
   belongs to the rig and AI lanes.
 - **`route_perf long=300` was not re-run after the changes.** The render lock had 10 to 15 windowed jobs waiting for
