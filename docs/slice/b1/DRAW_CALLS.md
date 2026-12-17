@@ -2,7 +2,8 @@
 
 **Sections 1 to 4 are the calculator and its calibration against the spike's one page (2026-12-16). Sections 5 to 9
 are the paged 2 x 2 km valley as it stands on `claude/cloud-d-drawcalls2` (2026-12-17): what was built, and every
-table calculated again. Nothing in this file was measured on a GPU since the spike.**
+table calculated again (on base `643f7514`, before the pads lane's farmstead on page (1, 0), which will add its
+craft to the views that hold it). Nothing in this file was measured on a GPU since the spike.**
 
 A headless calculator of the draw calls a view costs, built because the cloud machines have no GPU. It counts what
 Godot 4.8 Forward+ would draw from the scene itself, and it is calibrated against the PC's numbers in

@@ -1,6 +1,6 @@
 # B1: how the region plan becomes the world
 
-As it stands on `claude/cloud-d-drawcalls2` (2026-12-17, on `claude/cloud-d-plan` `643f7514`), written from the code
+As it stands on `claude/cloud-d-drawcalls2` (2026-12-17, on `claude/cloud-d-plan` `e4f9847e`), written from the code
 and from running the tests and the dump tools, seed 1 and the default plan unless said otherwise. The region is off
 by default (`REALM_REGION=1` or `opts.region`). Sections 1 to 5 describe what the plan lane built and this lane only
 read; section 6 (the far country) is this lane's work; section 8 lists what is not done and what looks wrong.
@@ -38,7 +38,10 @@ inputs. `ValleyWorld.build_valley` hands it to `RegionPager.prepare`.
 | `bridges` (not `basin`): `pos`, `dir`, `length_m`, `half_width`, `deck_y`, `water_y`, `road`, `id` | the road is pinned to `deck_y` across the bridge; the pager draws a plank deck on trestles and a box to stand on |
 
 Not read by the design: `sites` (dungeon sites), `stats`, `inputs`, `digest`, and the basin's own roads and bridge
-(Belorgard builds those itself).
+(Belorgard builds those itself). Since `e4f9847e` the pads lane's `RegionSites.plan(design)` adds its own sites and
+their level pads to the design (`design.sites`, `design.site_pads`; one seeded farmstead on page (1, 0)): PADS.md is
+its document. This lane only made the far country respect them: a quad keeps its far trees off a site exactly as
+the block does, and the far ground stays under a pad's level.
 
 Added by the design, not in the plan: detail under the 20 m lattice (rolling ground 140 m and 50 m across, scaled by
 the biome's roughness, calmer by the river), the stands and glades of the woods, the mix of tree species per tree,
@@ -57,7 +60,7 @@ Dictionary, `height_at`, `heights(xs, zs)`, `node_values(x, z)` (the height and 
 `RegionKernel` (674 lines) is the page's design rows, cells, bump scan, mesher and collision heights. Without the
 extension, or with a kernel of another ABI (`RegionPageField.KERNEL_ABI` 2), the GDScript runs; it is the reference.
 
-`test_region_pages` (33 checks, all pass here; numbers from this run):
+`test_region_pages` (39 checks on the final base, all pass; the numbers below are from the run on `643f7514`, 33 checks):
 
 - native design grids equal GDScript's in every bit: 7 pages, 11 float grids and 2 byte grids, 1,929,375 nodes
   (545 ms a page native, 4,813 ms GDScript);
@@ -180,16 +183,19 @@ view, 21 at most** (all of the valley seen from one edge; DRAW_CALLS.md section 
 
 | Gate | Result |
 |---|---|
-| `world/region/tests/test_region_pages` | 33 of 33 pass (95 s). After PASS the engine prints one error at exit, "Pages in use exist at exit in PagedAllocator: WorkerThreadPool::Group"; not looked into, and not known whether the base prints it too |
+| `world/region/tests/test_region_pages` | 39 of 39 pass (107 s). After PASS the engine prints one error at exit, "Pages in use exist at exit in PagedAllocator: WorkerThreadPool::Group"; not looked into, and not known whether the base prints it too |
 | `world/region/tests/test_region_sweep` | 10 of 10 pass (180 s) |
-| `world/region/tests/test_region_valley_build` | 6 of 6 pass (54 s) |
-| `world/region/tests/test_region_far` (new) | 15 of 15 pass (50 s); with `-- all=1`, 35 of 35 |
+| `world/region/tests/test_region_valley_build` | 8 of 8 pass (78 s) |
+| `world/region/tests/test_region_far` (new) | 35 of 35 pass with `-- all=1` (15 without) |
 | `tools/perf/tests/test_draw_call_count` | 32 of 32 pass (0 MultiMeshes without a box) |
-| Belorgard, region off, `tools/perf/load_digest_probe.gd` headless, base `643f7514` against this branch | all 11 lines equal, `tree` included (`ALL 62c23bf084b1b2a2`) |
+| Belorgard, region off, `tools/perf/load_digest_probe.gd` headless, base `e4f9847e` against this branch | all 11 lines equal, `tree` included (`ALL 62c23bf084b1b2a2`) |
 | Belorgard, region off, `tools/perf/visual_digest_probe.gd` (the ring's arrays byte for byte; 570 meshes and MultiMeshes by name, place, sizes, ranges) | all 7 lines equal (`ring 9a18c27863f3db16`, 435,208 vertices; `ALL ea9920d850cdb097`) |
 | `tools/ci/shipped_cache_check.sh` | PASS: 13 files, 5,817,699 bytes, rebaked bytes equal the shipped ones |
 
-`test_region_safety` and `test_region_callers` were not run (known broken on the base, another lane's).
+`world/region/tests/test_region_sites` (the pads lane's) also passes here, 18 of 18. `test_region_safety`,
+`test_region_callers` and `test_region_readers` were not run (the first two known broken on the base, all another
+lane's). The draw-call tables of DRAW_CALLS.md were calculated on `643f7514`, before the farmstead came: views that
+hold page (1, 0)'s farmstead will count a few more calls for its craft.
 
 ## 8. What is not done, and what looks wrong
 

@@ -970,6 +970,11 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			# (RegionPageField), and the bed itself runs on down across the cell.
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
+			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
+			for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+				var reach := RegionSites.pad_reach(d.site_pads, pd)
+				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
+					lo = minf(lo, d.site_pads[pd + 3] - 0.5)
 			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
 			if not inside:
 				continue
@@ -1114,7 +1119,11 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var per := {}                        # species -> [4 lists of world transforms, by block]
 	for bi in 4:
 		var buckets := {}
-		gen.scatter_flora(buckets, Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M)))
+		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
+		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
+		gen.keep_rects = ko[0]
+		gen.keep_clear = ko[1]
+		gen.scatter_flora(buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not (vname in Bank.TREES):
