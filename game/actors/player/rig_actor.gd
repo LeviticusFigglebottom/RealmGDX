@@ -115,6 +115,10 @@ var substeps_log: Array = []  # per active tick: sub-steps used (tests)
 var rng := RandomNumberGenerator.new()   # combat.local: seeded from actor_id, never the global stream
 var _hurt_rids: Array[RID] = []
 var _seg_prev := []           # [base, tip] last tick
+var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed clip time, for the edge roll
+var _edge_ct := -1.0
+var _edge_clip := &""
+var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -900,9 +904,63 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	_edge_roll()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
 	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
+
+
+## Gear without an edge to lead with, and gear with one true edge (the rest lead with whichever is nearer).
+const EDGE_NONE: Array[String] = ["flanged_mace", "spell_staff", "recurve_bow"]
+const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd"]
+
+
+## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
+## (item +Z onto the travel; weapons lane 12-17, the same roll the first-person `_place` makes). The hand turns
+## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged. The travel is
+## taken against clip time, so a sub-stepped or re-posed tick reads the same direction as the frame.
+func _edge_roll() -> void:
+	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
+		_edge_ct = -1.0
+		return
+	var tip_n := weapon.get_node_or_null("Tip") as Node3D
+	var sock := rig.sockets.get(&"weapon_r", null) as Node3D
+	if tip_n == null or sock == null or weapon.get_parent() != sock:
+		return
+	var arch := String(weapon.get_meta(&"archetype", ""))
+	if arch in EDGE_NONE:
+		return
+	var tip := global_transform.affine_inverse() * tip_n.global_position
+	var ct := fsm.clip_t
+	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
+		var v := (tip - _edge_tip) / (ct - _edge_ct)
+		if v.length() > 0.05:
+			_edge_dir = v.normalized()
+	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
+		_edge_tip = tip
+		_edge_ct = ct
+		_edge_clip = fsm.clip
+	var c := style.clip(fsm.clip)
+	var a0 := float(c.active[0])
+	var a1 := float(c.active[1])
+	var ramp := maxf(0.02, (a1 - a0) * 0.2)
+	var w := smoothstep(a0 - ramp, a0, ct) * (1.0 - smoothstep(a1, a1 + ramp * 2.0, ct))
+	if w <= 0.001 or _edge_dir == Vector3.ZERO:
+		return
+	var b := weapon.global_transform.basis.orthonormalized()
+	var axis := b.y
+	var want := global_transform.basis * _edge_dir
+	want -= axis * want.dot(axis)
+	if want.length_squared() < 1e-4:
+		return
+	want = want.normalized()
+	var ang := b.z.signed_angle_to(want, axis)
+	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
+		ang -= signf(ang) * PI                     # two edges: lead with the nearer
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var p := sock.global_position
+	var r := Transform3D(Basis(axis, ang * w), Vector3.ZERO)
+	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the

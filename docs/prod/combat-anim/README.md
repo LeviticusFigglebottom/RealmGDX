@@ -257,9 +257,25 @@ bow's grip offset were the weapons lane's.
 | `rig/view_model.gd` | `_edge_lead` + `_place(..., lead)`: the fist rolls the edge onto the tip's travel through a live cut (either edge for two-edged gear, none for mace, staff and bow, never in a thrust); thrust keys and the staff's thrust wind on the fist's travel; buckler row has `aim` |
 | `rig/tests/probe_weapon_orient.gd` | dev probe: the roll each swing needs at its fastest frame, the trace through the live frames |
 
-### Gates (headless, after merging `claude/prod-weapons` c7a99a1a and integration 187b7e51)
+### Gates (headless, after merging integration d1a0c32f and `claude/prod-weapons` 14c71904)
 
-GATES_R3
+| test | result |
+|---|---|
+| test_weapon_fit 3P (weapons lane's gate, with its wrist check) | 442/442 (80 failed on the first merge) |
+| test_weapon_fit 1P | 162/162 (70 failed on the first merge) |
+| test_rig | 173/174: hit_zones "heavy right lands on the head at 1.15 m" (appeared at the d1a0c32f / 14c71904 merges; see below) |
+| test_swing_contact | 28/30: heavy left hits the arm at 1.15 m (already so on the first prod-weapons merge, before any pose change); heavy right contact 0.068 m at 1.20 m (limit 0.05) |
+| test_windup_pose_face | 98/98 |
+| test_figures | 95/95 |
+| test_anim_events | 11/11 |
+| test_bow_draw_pose | 8/8 |
+| test_npc_kits | 8/8 |
+| test_enemy_telegraph | 17/17 |
+| test_ride_pose | 27/27 |
+| test_horse_ride | 39/39 |
+| test_valley_mounts | 98/99 under load (the ridden-horse PERF tick read 107 us, limit 100, with other runs on the machine; 99/99 before) |
+| test_viewmodel_coverage | 96/96 (worst 13.9 %) |
+| input_lint --strict-raw | 0 raw keys |
 
 ### Decisions
 
@@ -267,13 +283,69 @@ GATES_R3
   rotated. Nothing compensates for the other lane.
 - D10: In first person the edge is put on the travel by rolling the fist (as the weapons lane suggested), not
   by re-authoring every key: the keys were written in screen space, before an edge had a direction.
+- D11b: The wrist check (weapons lane, 80 degrees) beat "edge leading at rest": a one-handed weapon at rest
+  hangs with the hand continuing the forearm, so its edge faces down and back. On guard the edge is still
+  where the knuckles point.
 - D11: The right cut's fastest frame has its edge on the travel; two frames after it the edge is still 40-50
   degrees off (the blade turns over late in the arc). The gate judges the fastest frame; the late frames are
   a known softness.
 - D12: The heavy right swing still travels on the body's turn with the haft pointing across to the left (the
-  short arms cannot point it to the right). Its edge now leads along that path, so the bit faces up and back
-  through the turn. A real right-to-left arc for the two-handers needs a redesign of the heavy swings.
+  short arms cannot point it to the right). Its edge now leads along that turn. A real right-to-left arc for the two-handers needs a redesign of the heavy swings.
+- D13: First-person wind-ups cock the weapon up and away inside the frame (blade on screen), not back past
+  the edge. The middle keys are unchanged, so melee_contact's FP_MID still matches.
+- D14: A light felling blow of weight 0.8 to 1 crumples backward (sits back off the knees); under 0.8 it
+  still pitches forward.
 
 ### Not done / unverified (round three)
 
-NOT_DONE_R3
+- The bow at full draw on the people lane's new body: not merged here, not seen. Poses are fist targets
+  (RigPoseKit maps them), but BOW_DRAWN / BOW_LOOSED need re-solving once the new arm is in.
+- test_rig heavy right (head) and test_swing_contact heavy left/right: the 12 % longer gear meets the dummy
+  earlier at the tests' old nominal distances. Retuning `reach_m` and the distances with the weapons lane is
+  better than bending the swings (requests/prod-combat-anim.md).
+- In the right cut the edge is on the travel at the fastest frame but 40-50 degrees off two frames later.
+- Per-weapon sheets were shot with the weapons lane's `tools/visual_audit/weapon_sheet.gd`; a curated set
+  is in `frames/` (`sheet_*.png`).
+
+## Round four (12-17, late): on the people lane's body
+
+Merged integration 7006dbe1 and 38811281 (the springs' 1/120 s sub-steps; the first-person camera kick now
+steps the same way), `claude/prod-weapons` 95999f8f (the `meet` check) and `claude/prod-people` 3f53c0e5 and
+fee91415 (the new body). Everything below is solved on that body.
+
+### What a player will notice
+
+- No two-handed weapon passes through the hero's head. The heavy overhead winds up beside and above the
+  head with the point high, not back across the crown.
+- Third-person cuts land edge first. Through a cut's live frames the fist rolls the weapon about its own
+  line so the edge leads the tip's travel. This is the same roll first person makes, so the tip and contact
+  do not move (`RigActor._edge_roll`).
+- Upper arms stay on their shoulders. A shoulder rolls at most 1.4 voxels toward a far grip. Past that, the
+  forward hand slides up the haft toward the rear hand. The two-handed right cut no longer grows the left
+  arm out of the chest.
+- The bow at full draw keeps both arms on the shoulders. The string comes to the jaw, and the drawing elbow
+  is back at shoulder height.
+- Out of a fight (NPCs, and the hero while sprinting), the spear, halberd, Dane axe and lucerne are carried
+  upright in the right hand like the staff: butt by the foot, head up.
+- A held enemy heavy lets its strain go over the blow instead of dropping the hips on its first tick.
+
+### Gates
+
+| test | result |
+|---|---|
+| test_weapon_fit 3P / 1P | 514/514 / 234/234 (meet 72/72 both) |
+| test_shoulder_attach (new: each upper arm within 1.6 voxels of its shoulder joint, every tick of idle, walk, guard, draw, cast and all 8 swings, every archetype and shield) | 302/302 (was 260/302) |
+| gear_clearance (overhaul check, soldier kit) | PASS, deepest 1.0 voxel (was 15 pairs, 2.5 deep into the head) |
+| the lane's other gates | test_rig 174/174, test_swing_contact 30/30, test_windup_pose_face 98/98, test_bow_draw_pose 8/8, test_figures 95/95, test_anim_events 11/11, test_npc_kits 8/8, test_enemy_telegraph 17/17, test_ride_pose 27/27, test_horse_ride 39/39, test_viewmodel_coverage 96/96 (worst 12.9 %), test_valley_mounts 99/99 |
+
+### Not done / decided
+
+- The player has no "out of a fight" state. `PlayerController` sets `anim.ready` whenever a weapon is held and
+  he is not sprinting, so the upright carry shows on the hero only while he sprints (NPCs use it whenever they
+  are not alert). Cost of a real one: a combat timer in the controller (ready = armed and (attacked, blocked,
+  locked on or was hit within ~6 s)). The animator already blends rest and ready. Every weapon would then go
+  to its carry in town, which is a feel change for the combat-feel lane to agree to. Not built.
+- In first person the rest hold is the guard hold (same reason).
+- Ceilings: upright, the tops stand at 2.02 m (spear), 2.12 m (halberd), 1.69 m (Dane axe) and 1.86 m
+  (lucerne); the staff is 1.68 m. The butts ride 0.15-0.27 m off the ground (the grip slide is clamped at
+  0.4 m). Only NPCs carry this way, and nothing yet lowers a haft under a low lintel.

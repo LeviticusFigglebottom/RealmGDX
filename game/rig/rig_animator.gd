@@ -246,7 +246,9 @@ func begin_death(local_dir: Vector3, weight: float) -> void:
 		topple_dir = d                                     # thrown back along the blow
 		topple_v = style.t(&"death_throw_v", 2.8)
 	else:
-		topple_dir = Vector3(d.x * 0.6, 0.0, 0.8).normalized()   # the knees go, then it pitches forward
+		# The knees go, then it pitches forward; a firmer light blow (0.8 and over) sits it back off its knees
+		# instead (combat-feel 12-17: a close kill falling forward filled the first-person lens).
+		topple_dir = Vector3(d.x * 0.6, 0.0, -0.8 if weight >= 0.8 else 0.8).normalized()
 		topple_v = 0.0
 
 
@@ -633,6 +635,9 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		# The strain of a held heavy coil (deeper and trembling); a light coil is held still, poised.
 		heavy_body = telegraph_heavy or fsm.heavy
 		charge = 0.55 + 0.45 * _tele_hold(c) if telegraph_heavy else 0.0
+	elif telegraph and telegraph_heavy and fsm.state == ActionFSM.State.ACTIVE:
+		# The held strain is let go over the drive (with the hold's sink), not dropped on the blow's first tick.
+		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
 	var tc := _tele_carry(c)
@@ -940,6 +945,17 @@ func _bow_tremble(p: Dictionary) -> void:
 		_add(p, &"hips_offset", Vector3(0.0, 0.0, -0.5 * kick) * S)
 
 
+## SOAK-07 (perf lane): the springs above are stepped explicitly, and a step is only stable while w0 * dt stays
+## small. A long frame (a hitch, a load, Engine.time_scale) made the guard's kick (w0 18) grow by about 2.2x a
+## frame until the hurtboxes on the bones left the physics world ("Object went too far away"). Each spring is
+## now stepped in pieces of at most 1/120 s, whatever the frame.
+const SPRING_STEP := 1.0 / 120.0
+
+
+static func _spring_steps(dt: float) -> int:
+	return clampi(ceili(dt / SPRING_STEP), 1, 64)
+
+
 # ---------- 3c. riding: the seat by gait, mounting and dismounting, the whistle ----------
 
 const RIDE_GAITS: Array[StringName] = [&"walk", &"trot", &"canter", &"gallop"]
@@ -1147,17 +1163,6 @@ static func _mirror(pose: Dictionary) -> Dictionary:
 		else:
 			out[nb] = Vector3(v.x, -v.y, -v.z)
 	return out
-
-
-## SOAK-07 (perf lane): the springs above are stepped explicitly, and a step is only stable while w0 * dt stays
-## small. A long frame (a hitch, a load, Engine.time_scale) made the guard's kick (w0 18) grow by about 2.2x a
-## frame until the hurtboxes on the bones left the physics world ("Object went too far away"). Each spring is
-## now stepped in pieces of at most 1/120 s, whatever the frame.
-const SPRING_STEP := 1.0 / 120.0
-
-
-static func _spring_steps(dt: float) -> int:
-	return clampi(ceili(dt / SPRING_STEP), 1, 64)
 
 
 # ---------- 4b. the guard's body ----------

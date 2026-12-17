@@ -30,6 +30,7 @@ const S := 1.0 / 16.0
 const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
 const VM_RENDER_LAYER := 1         # main camera pass render layer (drawn directly by main Camera3D)
 const VM_FOV := 62.0
+const SLEEVE_LONG := 5.0           # how many times its length the sculpted upper sleeve is drawn in first person
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
@@ -48,13 +49,13 @@ const POSES := {
 	&"ready": {grip = Vector3(0.74, -0.70, -1.05), blade = Vector3(0.02, 0.80, -0.60)},
 	&"block": {grip = Vector3(0.38, -0.30, -1.0), blade = Vector3(-0.98, 0.12, -0.15)},
 	&"lowered": {grip = Vector3(0.7, -0.95, -0.9), blade = Vector3(-0.2, 0.5, -0.85)},
-	&"right_wind": {grip = Vector3(0.95, -0.10, -1.0), blade = Vector3(0.50, 0.80, 0.25)},
+	&"right_wind": {grip = Vector3(0.72, -0.05, -1.05), blade = Vector3(0.35, 0.55, -0.75)},
 	&"right_mid": {grip = Vector3(0.15, -0.40, -1.15), blade = Vector3(-0.80, 0.05, -0.60)},
 	&"right_end": {grip = Vector3(-0.68, -0.44, -0.90), blade = Vector3(-0.75, -0.30, 0.55)},
-	&"left_wind": {grip = Vector3(-0.35, -0.10, -1.0), blade = Vector3(-0.55, 0.80, 0.20)},
+	&"left_wind": {grip = Vector3(-0.40, -0.05, -1.05), blade = Vector3(-0.35, 0.55, -0.75)},
 	&"left_mid": {grip = Vector3(0.20, -0.40, -1.15), blade = Vector3(0.80, 0.05, -0.60)},
 	&"left_end": {grip = Vector3(0.86, -0.46, -0.88), blade = Vector3(0.80, -0.30, 0.50)},
-	&"overhead_wind": {grip = Vector3(0.58, 0.30, -0.95), blade = Vector3(-0.10, 0.80, 0.58)},
+	&"overhead_wind": {grip = Vector3(0.45, 0.18, -1.05), blade = Vector3(-0.10, 0.60, -0.80)},
 	&"overhead_mid": {grip = Vector3(0.20, -0.05, -1.15), blade = Vector3(-0.08, 0.30, -0.95)},
 	&"overhead_end": {grip = Vector3(0.15, -0.50, -0.95), blade = Vector3(-0.10, -0.85, -0.50)},
 	# The point drives along its own line (test_weapon_fit "thrust"): the blade is laid on the fist's travel.
@@ -70,9 +71,9 @@ const HEAVY_OFF := Vector3(0.0, -0.22, 0.1)
 ## view for the whole charge: 0.6 s of an empty screen).
 const STAFF_WIND := {
 	&"thrust_wind": {grip = Vector3(0.55, -0.50, -0.70), blade = Vector3(-0.38, 0.30, -0.87)},
-	&"right_wind": {grip = Vector3(0.78, -0.30, -0.95), blade = Vector3(0.35, 0.85, 0.30)},
-	&"left_wind": {grip = Vector3(-0.20, -0.30, -0.95), blade = Vector3(-0.35, 0.85, 0.30)},
-	&"overhead_wind": {grip = Vector3(0.45, 0.02, -0.95), blade = Vector3(-0.05, 0.80, 0.55)},
+	&"right_wind": {grip = Vector3(0.72, -0.30, -1.0), blade = Vector3(0.30, 0.85, -0.40)},
+	&"left_wind": {grip = Vector3(-0.20, -0.30, -1.0), blade = Vector3(-0.30, 0.85, -0.40)},
+	&"overhead_wind": {grip = Vector3(0.45, 0.02, -1.0), blade = Vector3(-0.05, 0.85, -0.50)},
 }
 
 ## The weapon hand at rest (`ready`), on guard (`block`) and driven back (`lowered`), per kit. Screen: the
@@ -356,6 +357,11 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 				mi.mesh = job.meshes[key]
 				mi.set_surface_override_material(0, _vm_mat)
 				mi.position = ((joints[key] as Vector3) - hand_j) * S
+				if b == "upper_arm":
+					# Drawn out from the elbow, so the sleeve runs off the screen and its closed end is never seen.
+					var elbow := ((joints[StringName("lower_arm" + side)] as Vector3) - hand_j).y * S
+					mi.scale.y = SLEEVE_LONG
+					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
 				arm.add_child(mi)
 				if key == &"hand_l":
 					_fist_l = mi
@@ -690,9 +696,13 @@ func _step_springs(main_cam: Camera3D, dt: float) -> void:
 		_recoil_vel = Vector3.ZERO
 
 	# The view's kick: a stiff spring that overshoots once (omega 26, zeta 0.5).
-	var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
-	_cam_kick_v += cacc * safe_dt
-	_cam_kick += _cam_kick_v * safe_dt
+	# Stepped in pieces of at most 1/120 s, like the animator's springs (SOAK-07).
+	var n := RigAnimator._spring_steps(safe_dt)
+	var h := safe_dt / n
+	for i in n:
+		var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
+		_cam_kick_v += cacc * h
+		_cam_kick += _cam_kick_v * h
 	if _cam_kick.length_squared() < 1e-9 and _cam_kick_v.length_squared() < 1e-8:
 		_cam_kick = Vector3.ZERO
 		_cam_kick_v = Vector3.ZERO
@@ -865,7 +875,7 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 	var live := player != null and player.get("fsm") != null and (player.fsm as ActionFSM).state == ActionFSM.State.ACTIVE \
 		and (player.fsm as ActionFSM).dir != &"thrust" \
 		and weapon != null and not (arch in NO_EDGE) and fp_kit != &"bow"
-	var k := (1.0 - exp(-(60.0 if live else 10.0) * dt)) if dt > 0.0 else 1.0
+	var k := (1.0 - exp(-(150.0 if live else 10.0) * dt)) if dt > 0.0 else 1.0
 	_edge_w = lerpf(_edge_w, 1.0 if live else 0.0, k)
 	if v.length() > 0.5:
 		_edge_dir = v.normalized()
