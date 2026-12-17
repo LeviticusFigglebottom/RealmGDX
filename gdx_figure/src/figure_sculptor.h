@@ -7,6 +7,7 @@
 #include <godot_cpp/variant/packed_vector2_array.hpp>
 #include <godot_cpp/variant/packed_vector3_array.hpp>
 #include <cstdint>
+#include <cmath>
 #include <vector>
 
 namespace godot {
@@ -30,6 +31,13 @@ class FigureSculptor : public RefCounted {
 		std::vector<float> d;
 		std::vector<uint8_t> mat; // 0 = air, else material + 1
 		std::vector<int8_t> lvl;  // shade offset, sixteenths of a ramp step
+		std::vector<int8_t> nr;   // three per cell: the way the plane this cell was cut by faces, x127; 0 = not known
+		inline void set_n(size_t i, const Vector3 &v) {
+			nr[i * 3] = (int8_t)std::lround(v.x * 127.0f);
+			nr[i * 3 + 1] = (int8_t)std::lround(v.y * 127.0f);
+			nr[i * 3 + 2] = (int8_t)std::lround(v.z * 127.0f);
+		}
+		inline Vector3 get_n(size_t i) const { return nr.empty() ? Vector3() : Vector3(nr[i * 3], nr[i * 3 + 1], nr[i * 3 + 2]) / 127.0f; }
 		std::vector<uint8_t> rim; // cut edges: bit 2*axis = the plane under this cell along the axis, +1 = the one over it
 		inline bool in(int x, int y, int z) const { return x >= 0 && y >= 0 && z >= 0 && x < sx && y < sy && z < sz; }
 		inline size_t at(int x, int y, int z) const { return (size_t)x + (size_t)sx * ((size_t)z + (size_t)sz * (size_t)y); }
@@ -43,6 +51,7 @@ class FigureSculptor : public RefCounted {
 		std::vector<float> d; // the surface's own field, per cell of depth
 		std::vector<uint8_t> mat;
 		std::vector<int8_t> lvl;
+		std::vector<Vector3> nr;
 	};
 
 	std::vector<Mat> mats;

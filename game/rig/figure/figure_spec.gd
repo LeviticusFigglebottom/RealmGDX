@@ -116,7 +116,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 		veil = bool(look.acc(&"veil", false)), feather = bool(look.acc(&"feather", false)), crown = bool(look.acc(&"crown", false)), lamp = bool(look.acc(&"lamp", false)),
 		back = String(look.acc(&"back", &"")), chest = String(look.acc(&"chest", &"")), belt_items = [], face_items = [],
 		rings = bool(look.acc(&"rings", false)), tattoo = int(look.acc(&"tattoo", 0)), patches = int(look.acc(&"patches", 0)), soot = bool(look.acc(&"soot", false)),
-		belly = bool(look.dim(&"belly", false)), stout = 0.0, smock = false, wide_sleeve = false, clogs = look.slot(&"boot") == &"plank", hem_trim = false, wounds = {},
+		belly = bool(look.dim(&"belly", false)), stout = 0.0, smock = false, wide_sleeve = false, clogs = look.slot(&"boot") == &"plank", hem_trim = false, wounds = {}, cut = absi(look.seed) / 7,
 	}
 	for k: Variant in look.acc(&"belt_items", []):
 		out.belt_items.append(String(k))
