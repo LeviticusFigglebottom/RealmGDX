@@ -6,9 +6,11 @@ Linux container, Godot 4.8-beta5 headless. Nothing here is wired into the live g
 ## State
 
 Done: plan format version 1 (`PLAN_FORMAT.md`), planner (revision 2), inputs builder, validator, PNG dump tool,
-test in the core list, golden digests (Linux-measured). Merged `claude/overhaul-integration` @ `11bc98df`
-(third C session); the golden digests did not move with the merge (no `data/` file the plan reads changed).
-Ready to merge: see the last section.
+test in the core list, golden digests (Linux-measured). Fourth C session: merged `claude/overhaul-integration`
+@ `5b5e526d` and then @ `e5dcbf03` (shipped world caches); the golden digests did not move with either merge
+(neither changed a `data/` file, `gdx/` or the Chronicle; the three goldens and the Chronicle-fed digest
+`4c7d5ffa...` came out the same). Planner output unchanged this session: still `version` 1, `planner_rev` 2.
+Gates and the merge statement: section "Gates (fourth C session)" at the end.
 
 ## Changes for consumers (cloud D)
 
@@ -25,9 +27,40 @@ needs no change. What did change:
 | `2d900ce6` | `data/world/region_rules.json`: `dungeons.trail_attempts` (6) | changes `inputs.data_digest` |
 | `2d900ce6` | Validator rules 6b, 7b (a trailed site is reachable from the hub), 9 (`planner_rev` range) | stricter `validate()`; every plan the test and the sweep make passes |
 | `ab654911` | Validator rule 6c: a region road at a basin gate is a highroad, and the highroads from each gate run on through the junctions to an edge node of their own. No output change, goldens unchanged | stricter `validate()` with `inputs`; it states what `RegionDesign.highroad_from` already assumes. All 34 plans of the suite pass |
-| this session | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
+| fourth C session | PLAN_FORMAT section 8 "Walking the highroads": the walk order (first unused region highroad in `roads` order, the same as rule 6c and `RegionDesign.highroad_from`) and that an edge node lies exactly on the bounds; test RGN-I1 now checks the latter on all 34 plans. No output change, goldens unchanged | nothing to change |
+| `da27fa6b` | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
 
-## For cloud D (read-only review of `cloud-d-plan` `1b01f14f`, `cloud-d-paging` `0bb26f87`, `cloud-d-callers` `2e27e668`)
+## For cloud D (fourth C session: read-only review of `cloud-d-plan` `6e5d692b`, `cloud-d-pads` `df9d35e8`, `cloud-d-readers` `09d632b2`, `cloud-d-paging` `0bb26f87`)
+
+- This lane's files on D's tips (the four region scripts, the test, the dump tool, both `data/world/region_*.json`,
+  `PLAN_FORMAT.md`) are byte-identical to a commit of this branch; D has edited none of them:
+  `cloud-d-plan` = `da27fa6b` (current output and validator), `cloud-d-pads` and `cloud-d-readers` = `bd97ed42`
+  (revision 2 output, without rule 6c and RGN-I1; same plans, so nothing moves when they take `da27fa6b` or later),
+  `cloud-d-paging` = `ad0d6ad7` (revision 1: sites and some road points move when it takes revision 2).
+- Keys D reads (`RegionDesign`, `RegionPlaces`, `RegionNames`, `valley_world.gd`): `version`, `bounds.half_m`,
+  `basin.skirt_m`/`exits` (`id`, `kind`, `pos`)/`biome`, `elevation.data`/`n`/`cell_m`/`origin`,
+  `biomes.data`/`n`/`cell_m`/`origin`/`ids`, `river.points`/`half_width`/`surface_y`/`basin_range`/`depth_m`, hamlet
+  `hub`/`pos`/`radius_m`/`ground_y`/`settlement_id`/`name`, node `id`, road `id`/`kind`/`from`/`to`/`basin`/
+  `points`/`half_width`, bridge `pos`/`dir`/`length_m`/`half_width`/`deck_y`/`water_y`/`road`/`basin`. Every one
+  is in sections 5 to 8 and checked by validator rule 1 (shape). D does not read `sites` yet.
+- Readings beyond the key list, each checked against the format: the river's basin points line up with
+  `ValleyLandscapeBuilder.river_widths` from `basin_range[0]` (rule 3: the basin's points are copied unchanged);
+  the river runs from the north edge to the south edge, so D can carry it on past the bounds (rule 4); the trunk
+  kind is taken from the first region road at a gate (rule 6c); `highroad_from` walks highroads greedily in
+  `roads` order, the same walk as rule 6c (now written in section 8). **One reading was stated but not checked**:
+  `RegionDesign._setup_roads` runs each highroad that ends on an `edge_` node on outward, square to the side of
+  the bounds the node lies on (within 1 m); off the bounds it would extend with a zero direction. Section 8 said
+  edge nodes lie "on the bounds"; RGN-I1 now checks it on all 34 plans (passes; no output change).
+- `RegionSites`/`RegionDesign` hard-code Belorgard's half extent as 256 m (`BEL_HALF`) rather than reading
+  `basin.half_m`; both are 256 today and the basin file is not expected to change, so this is a note, not a defect.
+- Still open on D's side (unchanged since the third session): `RegionPlaces.hamlet_places` (on `cloud-d-pads` and
+  `cloud-d-readers`, called from `valley_world.gd` `_region_hamlet_places` with the plan's hamlets) falls back to
+  the plan hamlet's index in the roster when its `settlement_id` is not in the roster, including synthetic hamlets
+  (id 0). With a real Chronicle the outlying plan hamlets are the settlements nearest the hub and the roster's are
+  the lowest ids, so the fallback names a place after an unrelated roster hamlet. `get_district_at` on
+  `cloud-d-readers` already matches by `settlement_id` only (correct).
+
+## For cloud D (third C session: read-only review of `cloud-d-plan` `1b01f14f`, `cloud-d-paging` `0bb26f87`, `cloud-d-callers` `2e27e668`)
 
 - D's branches change none of this lane's files; they are on planner revision 1 (`ad0d6ad7`). Merging revision 2
   moves sites and some road points (table above); D's tests pin no plan digest, so none should need re-taking.
@@ -176,6 +209,27 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
   warm, cold, dense, tiny, huge, mountainous), and all 48 pass the validator including the new rules.
 - Defect found by the new rule 6b and fixed: seed 1 warm, a lane ending 20 m past a bridge ran past its junction
   and hooked back across a trail.
+
+## Review of the dumps (fourth C session, on `609f348c` = integration `e5dcbf03` merged, output unchanged)
+
+24 dumps at 520 px, seeds 2, 4, 6, 9, 13, 21 x (default, `tiny`, `cold`, dense = `settlement.density` 2 and
+`world.dungeon_density` 2), each opened and looked at; all 24 plans `valid=true` with no error, every site
+`node` set (66 sites in the variant run, 18 in the default run).
+- River: one unbroken blue line from the north edge to the south edge in all 24, widening downstream, joining
+  the basin's river at both ends of the basin square, meandering without loops.
+- Belorgard: the basin square with its dotted skirt at the centre of every dump, its six roads and bridge as before.
+- Roads: both gates go on as dark highroads to the west and east edges in every plan; every hamlet ring has a lane
+  to the net; every red site diamond has a dotted trail (where a trail was hard to see on a dark biome, seed 4
+  `cold` site_1 and seed 9 `tiny` site_2, a 3x crop showed it running to its junction on the highroad: the dump
+  draws trails thin and dark, a drawing matter only). Every place a lane crosses the river has a white bridge
+  square to the water (e.g. seed 4 default three bridges, seed 6 dense the north-west lane's bridge).
+- Biomes: six in every plan, in patches of a few hundred metres with soft edges, following the relief (valley
+  floor one biome, the slopes and heights others); `cold` swaps in glacier, taiga, pine upland as it should.
+  `tiny` shows the same layout shrunk to 1.6 km.
+- Hamlets: 3 outlying plus the hub in the 18 default, `tiny` and `cold` dumps, 4 outlying in all 6 dense ones;
+  no ring touches the river or the basin. Sites: 3 on the default and `cold` valleys, 2 on `tiny`, 6 dense.
+- No defect found; nothing changed in the planner. Still seen (known limit, below): some lanes and trails run as
+  long straight lines along the 20 m routing grid's axes (seed 2 west lane, seed 13 west trail between two sites).
 
 ## Review of the dumps (third C session, `ab654911`, output unchanged)
 
