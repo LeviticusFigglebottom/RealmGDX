@@ -1,0 +1,220 @@
+# Region plan format (`realm-region-plan`, version 1)
+
+The region plan is the frozen description of one Living Valley: where the river runs, where the hamlets,
+roads, bridges and dungeon sites are, how high the ground is meant to be, and which biome owns which ground.
+It is plain data. It says nothing about voxels, sections, tiles or meshes: every consumer (terrain paging,
+hamlet site plans, biome palettes and flora, caravans) builds its own representation from it.
+
+- Code: `game/world/region/region_plan.gd` (constants, pure sampling, digest, JSON codec),
+  `region_planner.gd` (the planner), `region_plan_inputs.gd` (knobs and registries to planner inputs),
+  `region_plan_validator.gd` (the rules below, as code).
+- None of the scripts has a `class_name`. Use `const RegionPlan := preload("res://world/region/region_plan.gd")`.
+- Version constant: `RegionPlan.VERSION` (int). `RegionPlan.FORMAT` is `"realm-region-plan"`.
+
+## 1. Compatibility promise
+
+- `version` goes up by one when a key is removed, renamed, changes type, unit or meaning, or when the planner's
+  output for the same inputs changes (the goldens change with it). Adding a new optional key does not change the
+  version. Consumers must ignore keys they do not know and must refuse a plan whose `version` they do not know.
+- A plan is never edited after `RegionPlanner.plan()` returns. Treat it as read-only; `duplicate(true)` before
+  changing anything for an experiment.
+
+## 2. Frame, units, types
+
+- Metres. `x` is east, `z` is south (the basin's river enters at `z = -258` and leaves at `z = +258`), `y` is up.
+  The origin is the centre of the Belorgard basin (its crossroads). Heights share the basin's vertical frame
+  (basin lower river surface `y = -1.6`).
+- A 2D position is a `Vector2(x, z)`. A polyline is a `PackedVector2Array` of `(x, z)`.
+- In-memory types: `Dictionary`, `Array`, `int`, `float`, `String`, `bool`, `Vector2`, `PackedVector2Array`,
+  `PackedFloat32Array`, `PackedByteArray`. Nothing else (no `StringName`, no objects, no nodes).
+- `RegionPlan.to_json_text(plan)` / `RegionPlan.from_json_text(text)` convert to and from JSON text without loss
+  (section 9). The round trip keeps the digest.
+
+## 3. Determinism and the digest
+
+- Same inputs (section 4) give the same plan on every machine. The planner reads no clock, no OS state, no
+  scene tree and no global RNG. Every random choice is a `RealmRng` draw keyed by `(seed, entity, stream, key, n)`.
+- The planner's arithmetic on doubles is limited to `+ - * /`, `sqrt`, `floor`/`round`, comparisons and integer
+  hashing. These are exactly specified by IEEE 754, so Windows and Linux agree bit for bit. No `sin`, `cos`,
+  `pow`, `exp`, `atan2` or any other C-library function whose last bit differs between libraries is used.
+  Directions are unit vectors made by normalising (a `sqrt`), never angles.
+- Every stored number is quantised before it is stored:
+
+  | Quantity | Step | Stored as |
+  |---|---|---|
+  | positions, polyline points, lengths, radii, half widths | 1/16 m | float |
+  | heights (`y`, elevation samples, water surfaces) | 1/16 m | float |
+  | unit directions | 1/1024 | float |
+  | biome weights | 1/255 | byte; the K bytes of one sample add up to exactly 255 |
+  | shares and scores kept for information | 1/1024 | float |
+
+- One exception: the basin's own river and road points are kept exactly as the basin's sampling makes them
+  (32-bit floats from additions and multiplications only), not snapped, so that they stay equal to the live
+  builder's splines.
+- `digest` is the lower-case hex SHA-256 of `RegionPlan.canonical_text(plan)` with the `digest` key left out.
+  Canonical text: dictionaries with keys sorted as strings; `int` in decimal; `float` as `f` followed by
+  `round(value * 1024)` in decimal; `Vector2` as `v(x,z)` with both parts scaled the same way; strings
+  JSON-quoted; `PackedVector2Array` and `PackedFloat32Array` as their length and the SHA-256 of their values
+  scaled by 1024, rounded and written as little-endian signed 32-bit integers; `PackedByteArray` as its length
+  and SHA-256. `RegionPlan.compute_digest(plan)` does this; `RegionPlan.verify_digest(plan)` checks it.
+- Goldens in `game/world/region/tests/test_region_plan.gd` are these digests, measured on Linux.
+
+## 4. Inputs
+
+`RegionPlanner.plan(inputs)` takes one dictionary. `RegionPlanInputs.build(seed, settlements, focus_settlement_id,
+overrides)` makes it from the journey's data and the registries under `data/`:
+
+| Key | Meaning |
+|---|---|
+| `seed` | the journey's world seed (int) |
+| `settlements` | the Chronicle's settlement records (`Chronicle.get_settlements()`): `id`, `name`, `x`, `z`, `population`, `tier`; other keys are ignored. Optional `culture` is passed through |
+| `focus_settlement_id` | the Chronicle settlement that is the hub (Belorgard). 0 = the lowest id |
+| `knobs` | resolved values of the knobs in section 10 (numbers and strings, never enum labels that need the schema) |
+| `biomes` | the surface biomes of `data/biomes/` reduced to `id`, `default_weight`, `habitability`, `placement` ranges, `river`, POI table |
+| `pois` | `data/biomes/_pois.json` reduced to `id`, `tags` |
+| `rules` | `data/world/region_rules.json`: every tunable of the planner, and the kind names it writes |
+| `basin` | `data/world/region_basin.json`: the Belorgard basin's extent, river and road control points, bridge, exits |
+
+Every name the planner writes into a plan (biome ids, POI ids, road kinds, site kinds, node kinds) comes from
+these inputs. The planner has no theme branch and no built-in noun.
+
+## 5. Top-level keys
+
+| Key | Type | Meaning |
+|---|---|---|
+| `format` | String | `"realm-region-plan"` |
+| `version` | int | 1 |
+| `seed` | int | the world seed |
+| `inputs` | Dictionary | echo: `knobs` (resolved), `focus_settlement_id`, `settlement_ids` (Chronicle ids used, hub first), `data_digest` (SHA-256 of the canonical text of `biomes`, `pois`, `rules`, `basin` as given) |
+| `bounds` | Dictionary | `size_m`, `half_m`. The valley is the square `[-half_m, +half_m]` on both axes |
+| `basin` | Dictionary | section 6 |
+| `elevation` | Dictionary | section 7 |
+| `biomes` | Dictionary | section 7 |
+| `river` | Dictionary | section 8 |
+| `hamlets` | Array of Dictionary | section 8 |
+| `nodes` | Array of Dictionary | road graph nodes, section 8 |
+| `roads` | Array of Dictionary | section 8 |
+| `bridges` | Array of Dictionary | section 8 |
+| `sites` | Array of Dictionary | dungeon sites (and later kinds), section 8 |
+| `stats` | Dictionary | counts and timings-free summary for people; not a contract |
+| `digest` | String | section 3 |
+
+## 6. The basin
+
+`basin`: `id` (String), `half_m` (256), `skirt_m` (64), `biome` (the biome id the basin's hand-made look stands
+for), `exits` (Array).
+
+- Inside `|x| <= half_m and |z| <= half_m` the existing Belorgard design is the truth: its height function, its
+  river, its six roads, its bridge, its site plan. The plan repeats the basin's river and roads **unchanged**
+  (same Catmull-Rom control points, same sampling, so the points equal `ValleyLandscapeBuilder.river_spline` and
+  `road_splines`) and marks them `basin: true`. The plan's `elevation` and `biomes` samples inside the basin are
+  planning approximations only.
+- From `half_m` to `half_m + skirt_m` a consumer blends from the basin's own border value to the plan's value.
+- `exits`: where the region joins the basin. Each: `id`, `kind` (`"road"`, `"river_in"` or `"river_out"`),
+  `pos` (the basin spline's own end point), `dir` (unit vector pointing out of the basin), `ref` (road id or
+  river id). A region road that starts at a road exit has that exit's `pos` as its first point and leaves along
+  `dir`. The region river's upstream part ends on the `river_in` point; the downstream part starts on the
+  `river_out` point.
+
+## 7. Sampled fields
+
+Both fields are square lattices of samples (not cells): sample `(i, j)` is at
+`x = origin + i * cell_m`, `z = origin + j * cell_m`, `i` and `j` in `0 .. n - 1`, and `origin = -half_m`.
+`(n - 1) * cell_m = size_m`. Index: `j * n + i`.
+
+`elevation`: `cell_m`, `n`, `origin`, `min_y`, `max_y`, `data` (`PackedFloat32Array`, `n * n` heights in metres).
+- It is the design ground: the macro relief the terrain lane should build outside the basin, with hamlet pads
+  levelled. The river channel is **not** cut into it (a 20 m lattice cannot hold a 10 m channel): beside the
+  river the samples are bank level, and the consumer carves the channel from the `river` record
+  (bed = `surface_y - depth_m` inside `half_width`). Detail below `cell_m` is the terrain lane's own.
+- `RegionPlan.elevation_at(plan, x, z)` is the bilinear sample (clamped to the bounds).
+
+`biomes`: `ids` (Array of K biome ids from the registry, sorted by id), `cell_m`, `n`, `origin`, `data`
+(`PackedByteArray`, `n * n * K`; the K weights of sample `(i, j)` start at `(j * n + i) * K`), `share` (Array of
+K floats: the fraction of samples where that biome has the largest weight).
+- `RegionPlan.biome_weights_at(plan, x, z)` returns K floats that add up to 1: the bilinear blend of the four
+  surrounding samples' bytes, divided by 255. This is the **pure sampling function**; it reads only the plan.
+- `RegionPlan.dominant_biome_at(plan, x, z)` returns the id with the largest weight there (ties: the earlier id).
+- K is `biomes.target_count` (0 = automatic, which is 6 for a valley) limited to the eligible biomes.
+
+## 8. Features
+
+`river`: `id`, `points` (north to south: a later index is downstream, and in version 1 every point has a larger
+`z` than the one before), `half_width` and `surface_y` (`PackedFloat32Array`, one per point; `surface_y` never
+rises going downstream), `basin_range` (`[first, last]` indices of the basin's own points), `depth_m` (water
+depth at the centre line outside the basin).
+- `RegionPlan.river_at(plan, x, z)` returns `{edge_m, half_width, surface_y, index}`; `edge_m` is negative in the
+  water. In-basin widths and surfaces are nominal (the basin's builder knows the millpond and the falls).
+
+`hamlets` (hub first): `id` (`"hub"`, `"hamlet_1"`...), `kind` (from rules), `hub` (bool), `settlement_id` (the
+Chronicle id, 0 if none was available), `name` (the Chronicle's name, `""` if none), `synthetic` (bool: true when
+the Chronicle had too few settlements), `pos`, `radius_m` (the levelled pad a site plan may fill), `ground_y`,
+`biome` (dominant biome at `pos`), `culture` (passed through or `""`), `population`, `tier`, `node` (its road
+node id). The hub has `pos = (0, 0)` and the basin as its ground. There are 3 or 4 other hamlets.
+
+`nodes`: `id`, `kind` (`hub`, `gate`, `hamlet`, `junction`, `edge`, `site`; names from rules), `pos`, `ref` (hamlet,
+exit or site id, or `""`).
+
+`roads`: `id`, `kind` (from rules; the basin's own roads keep the kind the basin file gives them), `half_width`,
+`points`, `length_m`, `from` and `to` (node ids, `""` where a basin lane ends at no node), `basin` (bool),
+`bridges` (ids of the bridges on it). Region roads run node to node and never enter the basin square. The graph
+of roads with both ends named connects every hamlet to the hub.
+
+`bridges`: `id`, `road` (road id), `pos` (on the river centre line), `dir` (unit vector along the deck),
+`length_m` (bank to bank plus abutments), `half_width`, `water_y`, `deck_y`, `basin` (bool). Every place a road
+crosses the river has one, and a road is over water only on a bridge.
+
+`sites`: `id`, `kind` (from rules), `poi` (a POI id from `data/biomes/_pois.json` taken from the local biome's
+POI table), `pos`, `ground_y`, `biome`, `seed` (int, for the site's generator), `node` (road node id, `""` if the
+site has no trail), `basin` (false in version 1).
+
+## 9. JSON form
+
+`to_json_text` writes the same tree with: `Vector2` as `{"_t":"v2","v":[x,z]}`; `PackedVector2Array` as
+`{"_t":"v2a","v":[x0,z0,x1,z1,...]}`; `PackedFloat32Array` as `{"_t":"f32","v":[...]}`; `PackedByteArray` as
+`{"_t":"u8","hex":"..."}`; every `int` as `{"_t":"i","v":"<decimal>"}` (JSON has one number type and a seed can
+be above 2^53); every bare JSON number is a float. Floats are multiples of 1/1024 at most, so their decimal text
+is exact.
+
+## 10. Knobs honoured
+
+Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data/config/schema.json`).
+
+| Knob | Effect on the plan |
+|---|---|
+| `world.size`, `world.size_km` | `bounds.size_m` = `rules.size.base_m + rules.size.per_km_m * km`, clamped and snapped (medium, the default, is 2000 m; tiny 1600; huge 2800) |
+| `world.mountainousness` | relief amplitude and the river's fall |
+| `world.climate` | mean temperature: which biomes fit |
+| `world.climate_spread` | size of the temperature and rainfall variation across the valley |
+| `world.climate_axis` | direction of the temperature gradient (`north_south`, `radial`, `noise`) |
+| `world.rainfall` | mean rainfall |
+| `world.dungeon_density` | number of dungeon sites (`rules.dungeons.per_km2 * area * density`, rounded, capped) |
+| `settlement.density` | 3 or 4 outlying hamlets |
+| `biomes.target_count` | K (0 = automatic) |
+| `biomes.enabled`, `biomes.weights` | which biomes may appear and how strongly |
+| `biomes.patch_scale_km` | size of biome regions |
+| `biomes.climate_fidelity` | 1 = strict climate envelopes, 0 = patchwork |
+| `biomes.edge_blend_m` | width of the blend between neighbouring biomes |
+
+## 11. Validity (what `RegionPlanValidator.validate(plan)` checks)
+
+`validate(plan, inputs, opts)` returns `{ok, errors: Array[String]}`. `inputs` (the planner's inputs) may be
+`{}`: then the checks that need the rules or the basin file (spacing, site count, the basin copy) are skipped.
+
+1. Shape: every key of sections 5 to 8 is present with the right type; `format` and `version` match; the digest
+   verifies; all numbers are on their quantisation step.
+2. Bounds: every point, hamlet, node, bridge and site is inside the bounds.
+3. Basin: no region road point, hamlet pad or site lies inside the basin square (road points at an exit are
+   allowed); the river's basin points and the basin roads equal the basin input.
+4. River: `z` increases along the points; `surface_y` never rises; it spans the valley from the north edge to the
+   south edge; the upstream and downstream parts meet the basin's points exactly.
+5. Hamlets: 3 or 4 outlying hamlets (4 or 5 with the hub); pads at least `rules.hamlets.min_spacing_m` apart
+   (scaled with size), clear of the river and of the edge, on ground whose slope is within the rule.
+6. Roads: each has at least 2 points; the first and last point are its nodes' positions; every hamlet is
+   reachable from the hub; every river crossing has a bridge and no road vertex is in the water off a bridge.
+7. Sites: count as the knob asks (fewer only if the valley has no room, which is reported in `stats`); at least
+   `rules.dungeons.min_spacing_m` apart; clear of hamlet pads, river and basin; `poi` is in the registry input.
+8. Biomes: `ids` has K entries; every sample adds up to 255; with K of 6 or more every biome's `share` is at
+   least `rules.biomes.min_share_valid`.
+
+`opts.minimal = true` skips rules 5 (count), 7 (count) and 8 (share) for skeleton plans.
