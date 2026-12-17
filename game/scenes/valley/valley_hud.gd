@@ -255,6 +255,13 @@ func set_dialogue_open(on: bool) -> void:
 	_sync_ambient_visibility()
 
 
+## The almanac stands where the place's name appears: the name waits under it.
+var _almanac_open := false
+func set_almanac_open(on: bool) -> void:
+	_almanac_open = on
+	_sync_ambient_visibility()
+
+
 func set_suppressed(on: bool) -> void:
 	_external_suppressed = on
 	_sync_ambient_visibility()
@@ -313,7 +320,7 @@ func _sync_ambient_visibility() -> void:
 	if _location_banner != null:
 		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
-		_location_banner.visible = (not hide_talk) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
+		_location_banner.visible = (not hide_talk) and (not _almanac_open) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
@@ -780,7 +787,7 @@ func tick_hud_effects(dt: float) -> void:
 			elif _location_timer < LOCATION_FADE_OUT_S:
 				a = clampf(_location_timer / LOCATION_FADE_OUT_S, 0.0, 1.0)
 			_location_banner.modulate.a = a
-			_location_banner.visible = not is_ambient_suppressed() and not _dialogue_open and not target_on and not _vitals_in_combat
+			_location_banner.visible = not is_ambient_suppressed() and not _dialogue_open and not _almanac_open and not target_on and not _vitals_in_combat
 
 	if _target_panel != null and not _target_locked and _target_timer > 0.0:
 		_target_timer = maxf(0.0, _target_timer - step)

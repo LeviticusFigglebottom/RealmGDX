@@ -994,6 +994,7 @@ func _mount_hud_and_pause() -> void:
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
 	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
+	hud_orchestrator.season_almanac_toggled.connect(_on_season_almanac_toggled)
 	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -1866,6 +1867,11 @@ func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
 		res = hud_orchestrator.toggle_photo_mode()
 	sync_modal_input_state(true)
 	return res
+
+
+func _on_season_almanac_toggled(sl: int, open: bool) -> void:
+	if sl == local_slot and hud != null:
+		hud.set_almanac_open(open)
 
 
 func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:

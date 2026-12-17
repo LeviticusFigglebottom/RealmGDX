@@ -188,7 +188,15 @@ func _run() -> void:
 	orch.show_season_calendar_hud = true
 	orch.sync_season_calendar_hud(true)
 	orch._sync_suppression()
+	# The place's name shows for a few seconds on arrival, in the same middle; the open almanac holds it back.
+	valley.hud.show_location_banner("Belorgard Village")
+	valley.action_toggle_season_almanac(true)
 	await _render_frames(1)
+	var name_waits := not valley.hud.ambient_panel_rects().has("location_banner")
+	valley.action_toggle_season_almanac(false)
+	var t_name := Time.get_ticks_msec()
+	while valley.hud.ambient_panel_rects().has("location_banner") and Time.get_ticks_msec() - t_name < 10000:
+		await _render_frames(1)
 	var csh_rect := orch.get_season_calendar_screen_rect()
 	var pill_rect := orch.atlas_status_pill.get_global_rect()
 	var cal_rect := orch.calendar_hud.get_global_rect()
@@ -208,7 +216,7 @@ func _run() -> void:
 		and csh_rect.size.y <= 220.0
 	)
 	_ok(
-		csh_quiet and csh.visible and orch.show_season_calendar_hud and csh.weather_sim != null and csh.astronomy_sim != null
+		csh_quiet and name_waits and csh.visible and orch.show_season_calendar_hud and csh.weather_sim != null and csh.astronomy_sim != null
 		and is_zero_approx(csh.rotation) and orch.is_all_upright() and csh_no_overlap,
 		"W5-04 CalendarSeasonHud (G-48) mounted live, quiet until asked for, upright & zero-overlap with AtlasPill/CalendarHud/StatusCard",
 		"csh=%s pill=%s cal=%s in the way=%s of %s" % [str(csh_rect), str(pill_rect), str(cal_rect), hit, ambient.keys()]
