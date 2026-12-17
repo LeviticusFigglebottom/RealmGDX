@@ -154,6 +154,14 @@ nothing drops out from any spot inside the barrow, and from the valley (the barr
 
 **Files edited:** `game/world/dungeons/dungeon_bestiary.gd` (`_build_visuals` only; not a PC-owned path).
 
+**Second round, on integration `e5dcbf03`.** P4-06 failed again, 9/10 with `unranged=2`: first look round two
+(`b84273c2`) added two MultiMeshes with no range, `VoxelOverworld/VoxelDressing/ValleyFires` (668 flame cubes, one
+valley-wide set whose box is centred on the origin) and `VoxelOverworld/FallsRocks` (9 wet boulders at the falls).
+Fix in `game/world/grammar/voxel_overworld.gd` (the valley landscape, PC-owned; two lines, see "Ready to merge"):
+`ValleyFires` gets `FIRES_RANGE_M` = 400 m (past the 512 m basin's far corner, ~362 m from the origin, so no flame
+drops anywhere in the valley; the set goes only from the barrow, 1.4 km off), `FallsRocks` gets 170 m, the range of
+the falls mist beside it. After: **10/10**, `unranged=0`.
+
 ## Item 3: c-verify F1, `test_combat_sys` "valley telegraphs = combat_enemies.json x 60"
 
 **Already fixed on integration; nothing to do.** On the `187b7e51` merge `--only test_combat_sys` passes 1/1, the check
@@ -180,7 +188,11 @@ not moving, which also made a wreck by the verge unmeetable (`ValleyGroundedProp
 
 **Checks (new, `test_ws7_economy` CARAV, core list).** A camped cart at the origin does not answer on the green; a
 wreck by the verge (not moving, `wreck`) does; in the live valley no camped cart answers the key at the spot it was
-left. RESULT_CART
+left. The lead's session (`e570ec09`) made the wreck entry go through the live `ValleyGroundedProps.fix_roster`
+and proved both halves: without the `nearest()` filter the camped-cart check fails (`nearest=105`, 56/57); without the
+`fix_roster` marker the wreck check fails (`nearest=0`, 56/57); with both 57/57. The live-valley check is a
+guard: at the boot time it runs no cart is camped (`camped carts=0`), so the fake-roster check is the one that proves
+the fix. `test_grounded_props` (wreck card at the wreck) passes.
 
 **Relation to cloud E's fix (`d7f8ebc2`, in integration from `2bfeb8f8`).** E's fix takes a cart or re-hosted prop
 only when it is nearer than the nearest legacy kiosk; it only acts when legacy kiosks are on (the default game has
