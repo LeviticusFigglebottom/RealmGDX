@@ -5,7 +5,8 @@ VERB = {"add": "add", "override": "override", "remove": "remove", "set": "set", 
         "add_file": "add file", "replace_file": "replace file", "remove_file": "remove file"}
 
 
-CONFLICT_ACTIONS = ("override", "remove", "set", "replace_list", "replace_file", "remove_file")
+# An add / add_file whose previous is another pack puts back what that pack removed.
+CONFLICT_ACTIONS = ("add", "add_file", "override", "remove", "set", "replace_list", "replace_file", "remove_file")
 
 
 def conflicts(events) -> list:

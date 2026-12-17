@@ -18,16 +18,6 @@ const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 
 
-## What layered design data adds to the key of every world cache, shipped or in user:// (lane c-packs,
-## docs/prod/packs/README.md "Caches"): "" for the game as shipped (default theme, no theme overrides, no enabled
-## data pack), else a SHA-256 of the active theme, its documents and the ordered packs' bytes
-## (DataPacks.content_key). THE one place world caches learn about packs: `file_name` below folds it into the
-## identity, and the loaders' own user:// keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add
-## the same value. With "" nothing is added anywhere, so every key and every shipped file name is unchanged.
-static func data_key() -> String:
-	return DataPacks.content_key()
-
-
 ## The file name for one item: its kind and a hash of its identity and the content version.
 static func file_name(kind: String, identity: String) -> String:
 	var ctx := HashingContext.new()
@@ -45,6 +35,19 @@ static func find(kind: String, identity: String) -> String:
 		return ""
 	var p := DIR.path_join(file_name(kind, identity))
 	return p if FileAccess.file_exists(p) else ""
+
+
+## THE one key function for world caches and design data (agreed between the perf lane and lane c-packs; see
+## docs/prod/packs/README.md "Caches"). `file_name` folds it into every shipped name, and the loaders' own user://
+## keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add the same value, so a data pack or another
+## theme that changes terrain or prefab data misses every cache made without it. The pack part is
+## DataPacks.content_key(): "" for the game as shipped (default theme, no theme overrides, no enabled pack), else a
+## SHA-256 of the active theme, its documents and the ordered packs' bytes.
+## MERGE NOTE: the perf lane's branch defines data_key() at this same place (it also hashes the generators' core
+## data folders and asks DataPacks.content_key() by name). When the two meet, keep the perf lane's function and
+## its `file_name` line, drop this one, and work the pack key out on every call instead of inside the memo.
+static func data_key() -> String:
+	return DataPacks.content_key()
 
 
 ## The folder a bake writes into (REALM_BAKE_SHIPPED), or "".

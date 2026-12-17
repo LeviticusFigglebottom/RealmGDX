@@ -3,6 +3,18 @@
 Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `e5dcbf03`. Fourth session (the third
 session's uncommitted work was lost with its container; its three items were redone here on their merits).
 
+## Fifth session, work in progress (remove this block when the hand-over section is written)
+
+On integration `0df08346` (merged in `68886e89`). Done and pushed so far: rule rows for the data that arrived
+(`creatures/*.json`, `creatures/outfits/*.json`, `ai/yard_animals.json`, `combat/voxel_gear_forms.json`); the fifth
+design review's code (a row or file put back after another pack removed it is reported as a conflict, a part of a
+removed row is warned about or refused, ids that differ only by letter case are warned about) in both twins with
+fixtures `remover_pack`, `undo_pack`, `undo_again` and scenario `remove_then_add`; `CreatureSpec` reads through the
+resolver; `ShippedCache.data_key()` moved to where the perf lane defines its own (see the merge note in the file);
+pytest 157/157. **Not yet run in Godot**: `test_data_packs` section 12 (`_test_fifth_review`) and the changed
+`cache.*` checks were written before the toolchain was free. Next: run them, trial merge with
+`origin/claude/project-thread-vx9ycs-perf`, gates, then rewrite this README.
+
 ## State
 
 Done for this round; see "Gates" and "Ready to merge".

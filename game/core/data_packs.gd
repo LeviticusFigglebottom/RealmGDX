@@ -23,7 +23,8 @@ const THEME_DIR := "themes"
 const OVERRIDES_DIR := "overrides"
 const ENABLED_FILE := "enabled.json"
 ## Actions that change data. A change whose `previous` is another pack is a conflict between packs.
-const CONFLICT_ACTIONS := ["override", "remove", "set", "replace_list", "replace_file", "remove_file"]
+## So is an `add` / `add_file` whose `previous` is another pack: it puts back what that pack removed.
+const CONFLICT_ACTIONS := ["add", "add_file", "override", "remove", "set", "replace_list", "replace_file", "remove_file"]
 const VERB := {
 	"add": "add", "override": "override", "remove": "remove", "set": "set", "replace_list": "replace list",
 	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
@@ -410,6 +411,7 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 	if _spec == null or _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
 		return doc
 	var owners := {}
+	var gone := ""                 # the layer whose remove_files took the file away, while it stays away
 	var max_bytes := _spec.limit("max_file_bytes")
 	var max_depth := _spec.limit("max_depth")
 	for layer_v: Variant in _layers:
@@ -426,6 +428,7 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 				rep.add("remove_file", lid, rel, "", "", owner)
 				doc = null
 				owner = ""
+				gone = lid
 				owners.clear()
 		if not (layer["files"] as Dictionary).has(rel):
 			continue
@@ -439,9 +442,11 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 		var ctx := DataPackMerge.Ctx.new(_spec, rel, lid, rep, owners, owner)
 		if doc == null:
 			ctx.reference = _reference_shape(rel)
+			ctx.gone_owner = gone if gone != lid else ""
 		doc = DataPackMerge.merge_document(doc, got["value"], ctx)
 		if ctx.took_file:
 			owner = lid
+			gone = ""
 	return doc
 
 

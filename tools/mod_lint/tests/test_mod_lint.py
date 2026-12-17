@@ -1,6 +1,7 @@
 """Tests for the pack resolver's Python twin and the mod_lint CLI."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -769,7 +770,7 @@ def test_cli_every_bad_fixture_fails_with_a_readable_line(name, line):
 
 def test_every_bad_fixture_is_in_the_readable_line_test():
     listed = {n for n, _ in BAD_FIXTURE_LINES}
-    clean = {"second_pack", "prehistoric_only"}
+    clean = {"second_pack", "prehistoric_only", "remover_pack", "undo_pack", "undo_again"}
     on_disk = {n for n in os.listdir(FIX) if os.path.isdir(os.path.join(FIX, n))}
     assert on_disk - clean == listed
 
@@ -898,3 +899,159 @@ def test_listing_order_never_reaches_the_result(tmp_path, spec, monkeypatch):
             yield dirpath, dirnames, list(reversed(filenames))
     monkeypatch.setattr(os, "walk", walk_reversed)
     assert snapshot() == first
+
+
+# ------------------------------------------------------------------ fifth review: remove, then add; theme limits
+UNDO = [os.path.join(FIX, n) for n in ("undo_again", "remover_pack", "undo_pack")]
+
+
+def test_putting_back_what_another_pack_removed_is_a_reported_conflict(spec):
+    from packlib import render
+    import itertools
+    texts = set()
+    for order in itertools.permutations(UNDO):
+        r = resolve.Resolver(DATA, spec, None, list(order))
+        rep = r.report()
+        texts.add(render.render_text(r.describe_layers(), rep) + r.fingerprint())
+        got = [(e["file"], e["id"], e["action"], e["layer"], e["previous"]) for e in render.conflicts(rep.events)]
+        assert got == [
+            ("ai/remover_notes.json", "", "remove_file", "pack:undo_pack", "pack:remover_pack"),
+            ("ai/remover_notes.json", "", "add_file", "pack:undo_again", "pack:undo_pack"),
+            ("ai/wildlife.json", "fox", "add", "pack:undo_pack", "pack:remover_pack"),
+            ("ai/wildlife.json", "rabbit", "add", "pack:undo_pack", "pack:remover_pack"),
+        ]
+        animals = r.load("ai/wildlife.json")["animals"]
+        ids = [a["id"] for a in animals]
+        # Rows put back are new rows: they go to the end, in the pack's order; nothing else moves.
+        assert ids == ["deer", "red_deer", "crow", "fox", "rabbit", "Deer", "boar"]
+        assert r.load("ai/remover_notes.json")["notes"] == ["Back again."]
+        assert r.list_json("ai").count("remover_notes.json") == 1
+    assert len(texts) == 1          # the same report and fingerprint for all six hand-over orders
+    rep = resolve.Resolver(DATA, spec, None, UNDO).report()
+    warns = {e["id"]: e["reason"] for e in events(rep, sev="warn")}
+    assert "pack:remover_pack removed this row; it is put back without 'flee_m'" in warns["fox"]
+    assert warns["birds"] == "nothing to remove: no such row (pack:remover_pack already removed it)"
+    assert "differs only by letter case from the row 'deer'" in warns["Deer"]
+    assert "rabbit" not in warns and "boar" not in warns
+    # Remove and add of one id inside one pack is that pack's own business: listed, never a conflict.
+    boar = [(e["action"], e["previous"]) for e in rep.events if e["id"] == "boar"]
+    assert boar == [("remove", "core"), ("add", "pack:undo_pack")]
+
+
+def test_a_part_of_a_row_cannot_stand_in_for_a_row_another_pack_removed(tmp_path, spec):
+    biome = sorted(fn for fn in os.listdir(os.path.join(DATA, "biomes")) if not fn.startswith("_"))[0]
+    rel = "biomes/" + biome
+    quirk = core(rel)["quirks"][0]
+    a = make_pack(tmp_path, "aaa_pack", files={rel: {"quirks": [{"id": quirk["id"], "$pack": "remove"}]}})
+    b = make_pack(tmp_path, "bbb_pack", files={rel: {"quirks": [{"id": quirk["id"], "doc": "changed"}]}})
+    r = resolve.Resolver(DATA, spec, None, [b, a])
+    rep = r.report()
+    assert quirk["id"] not in [q["id"] for q in r.load(rel)["quirks"]]
+    rej = events(rep, "reject")
+    assert len(rej) == 1 and rej[0]["layer"] == "pack:bbb_pack" and rej[0]["id"] == quirk["id"]
+    assert rej[0]["reason"] == ("missing required key 'kind' (pack:aaa_pack removed this row, so it is a new row "
+                                "here and must be whole)")
+    # Alone, the same pack is a plain override of a core row.
+    alone = resolve.Resolver(DATA, spec, None, [b])
+    assert [e["action"] for e in alone.report().events] == ["override"]
+
+
+def test_an_id_that_differs_only_by_case_is_added_and_warned_about(tmp_path, spec):
+    p = make_pack(tmp_path, files={"ai/wildlife.json": {"animals": [
+        {"id": "Lynx", "spook_dist": 5}, {"id": "lynx", "spook_dist": 6}, {"id": "LYNX", "spook_dist": 7}]}})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    assert [e["id"] for e in events(rep, "add")] == ["Lynx", "lynx", "LYNX"]
+    assert [(e["id"], "'Lynx'" in e["reason"]) for e in events(rep, "warn")] == [("lynx", True), ("LYNX", True)]
+
+
+def test_what_a_theme_layer_may_and_may_not_replace(tmp_path, spec):
+    data = tmp_path / "data"
+    for area in ("packs", "ai", "magic"):
+        shutil.copytree(os.path.join(DATA, area), data / area)
+    ov = data / "themes" / "stoneage" / "overrides"
+
+    def put(rel, doc):
+        path = ov / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    append_only = [(reg["match"], col) for reg in spec.registries for col in reg.get("collections", [])
+                   if col.get("append_only") and reg["match"].startswith("magic/") and col["kind"] == "list"]
+    ao_rel, ao_col = append_only[0]
+    ao_first = resolve.Resolver(str(data), spec, None, []).load(ao_rel)
+    for part in ao_col["path"].split("."):
+        ao_first = ao_first[part]
+    put("ai/wildlife.json", {"animals": [{"id": "deer", "spook_dist": 30}, {"id": "crow", "$pack": "remove"},
+                                         {"id": "aurochs", "spook_dist": 9}]})
+    put("config/schema.json", {})                                   # closed folder
+    put("packs/registries.json", {"limits": {"max_packs": 9999}})   # the rule file itself
+    put("themes/fantasy/quests/nouns.json", {"x": 1})               # another theme's documents
+    put("ai/Valley_Clock.json", {"time_scale": 99})                 # a second spelling of a core path
+    nested = {}
+    cur = nested
+    for part in ao_col["path"].split(".")[:-1]:
+        cur[part] = {}
+        cur = cur[part]
+    cur[ao_col["path"].split(".")[-1]] = [{ao_col["key"]: ao_first[0][ao_col["key"]], "$pack": "remove"}]
+    put(ao_rel, nested)
+    (ov / "ai" / "evil.gd").write_text("extends Node", encoding="utf-8")   # never read: not a .json file
+
+    r = resolve.Resolver(str(data), spec, "stoneage", [])
+    rep = r.report()
+    ids = [a["id"] for a in r.load("ai/wildlife.json")["animals"]]
+    assert "crow" not in ids and ids[-1] == "aurochs"                    # add, override, remove: as a pack does
+    assert [a for a in r.load("ai/wildlife.json")["animals"] if a["id"] == "deer"][0]["spook_dist"] == 30
+    assert {e["layer"] for e in rep.events} == {"theme:stoneage"}
+    refused = {e["file"]: e["reason"] for e in events(rep, "reject")}
+    for rel in ("config/schema.json", "packs/registries.json", "themes/fantasy/quests/nouns.json"):
+        assert refused[rel] == "a theme cannot override this path"
+    assert refused["ai/Valley_Clock.json"] == "a theme cannot override this path"
+    assert merge.APPEND_ONLY_REASON in refused[ao_rel]
+    assert r.touched() == sorted(["ai/wildlife.json", ao_rel])
+    assert r.load("ai/valley_clock.json") == core("ai/valley_clock.json")
+    # A theme has no manifest, so no remove_files: every file the game ships is still there.
+    assert all(not layer.remove_files for layer in r.layers)
+    # A change by the theme is never a "conflict between packs"; a pack over the theme is not one either.
+    from packlib import render
+    p = make_pack(tmp_path, files={"ai/wildlife.json": {"animals": [{"id": "deer", "spook_dist": 31}]}})
+    both = resolve.Resolver(str(data), spec, "stoneage", [p])
+    assert render.conflicts(both.report().events) == []
+    assert [e["previous"] for e in both.report().events if e["id"] == "deer"] == ["core", "theme:stoneage"]
+
+
+def test_a_broken_pack_is_dropped_with_a_reason_and_the_rest_still_load(tmp_path, spec):
+    good = make_pack(tmp_path, "good_pack", files={"ai/wildlife.json": {"animals": [{"id": "lynx", "spook_dist": 5}]}})
+    bad = {
+        "bad_json": make_pack(tmp_path, "bad_json"),
+        "bad_script": make_pack(tmp_path, "bad_script", files={"ai/wildlife.json": {"animals": []}}),
+        "bad_empty": str(tmp_path / "bad_empty"),
+        "bad_type": make_pack(tmp_path, "bad_type"),
+    }
+    with open(os.path.join(bad["bad_json"], "pack.json"), "w", encoding="utf-8") as f:
+        f.write("{\"format\": \"realm-pack/1\", ")                  # cut off in the middle
+    for ext in ("tres", "tscn", "gd", "res"):
+        with open(os.path.join(bad["bad_script"], "data", "ai", "thing." + ext), "w", encoding="utf-8") as f:
+            f.write("[gd_resource type=\"Resource\" load_steps=2 format=3]")
+    os.mkdir(bad["bad_empty"])
+    with open(os.path.join(bad["bad_type"], "pack.json"), "w", encoding="utf-8") as f:
+        f.write("[1, 2, 3]")
+    r = resolve.Resolver(DATA, spec, None, [bad["bad_script"], good, bad["bad_json"], bad["bad_empty"], bad["bad_type"],
+                                           str(tmp_path / "not_there")])
+    rep = r.report()
+    assert [layer["id"] for layer in r.describe_layers()] == ["core", "pack:good_pack"]
+    assert "lynx" in [a["id"] for a in r.load("ai/wildlife.json")["animals"]]
+    why = {}
+    for e in events(rep, "reject"):
+        why.setdefault(e["layer"], []).append(e["reason"])
+    assert set(why) == {"pack:bad_json", "pack:bad_script", "pack:bad_empty", "pack:bad_type", "pack:not_there"}
+    assert all(reason.startswith("pack refused: ") for reasons in why.values() for reason in reasons)
+    assert sorted(why["pack:bad_script"]) == sorted(
+        "pack refused: data/ai/thing.%s: packs are data only; .%s files are not allowed" % (e, e)
+        for e in ("tres", "tscn", "gd", "res"))
+    assert any("pack.json is not valid JSON" in x for x in why["pack:bad_json"])
+    assert any("pack.json cannot read" in x for x in why["pack:bad_empty"])
+    assert any("pack.json is not a JSON object" in x for x in why["pack:bad_type"])
+    assert why["pack:not_there"] == ["pack refused: not a folder"]
+    # Refused packs add nothing to the fingerprint: the data is exactly what the good pack alone gives.
+    assert r.fingerprint() == resolve.Resolver(DATA, spec, None, [good]).fingerprint()

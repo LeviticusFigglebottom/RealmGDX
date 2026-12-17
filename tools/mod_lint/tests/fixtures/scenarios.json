@@ -19,6 +19,7 @@
   {"name": "hostile_report", "packs": ["tests/fixtures/hostile_report"]},
   {"name": "hostile_dupkeys", "packs": ["tests/fixtures/hostile_dupkeys"]},
   {"name": "hostile_manifest", "packs": ["tests/fixtures/hostile_manifest"]},
-  {"name": "hostile_siblings", "packs": ["tests/fixtures/hostile_siblings"]}
+  {"name": "hostile_siblings", "packs": ["tests/fixtures/hostile_siblings"]},
+  {"name": "remove_then_add", "packs": ["tests/fixtures/undo_again", "tests/fixtures/remover_pack", "tests/fixtures/undo_pack"]}
  ]
 }

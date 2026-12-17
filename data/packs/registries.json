@@ -2672,6 +2672,92 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.yard_animals",
+   "match": "ai/yard_animals.json",
+   "collections": [
+    {
+     "path": "flocks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "habits",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.voxel_gear_forms",
+   "match": "combat/voxel_gear_forms.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "creatures.species",
+   "match": "creatures/*.json",
+   "document": {
+    "required": [
+     "id"
+    ],
+    "id_field": "id"
+   },
+   "collections": [
+    {
+     "path": "bones",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "path": "parts",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "path": "legs",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "creatures.outfit",
+   "match": "creatures/outfits/*.json",
+   "document": {
+    "required": [
+     "id"
+    ],
+    "id_field": "id"
+   },
+   "collections": [
+    {
+     "path": "parts",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
   }
  ]
 }

@@ -71,6 +71,8 @@ class Ctx:
         self.took_file = False        # set when this layer added or replaced the whole file
         self.reference = None         # shape_of the core files of the same registry, to hold a new file to
         self.shapes: dict = {}        # collection place -> shape_of its rows as this layer found them
+        self.folded: dict = {}        # collection place -> {lower-case row id: row id}
+        self.gone_owner = ""          # the layer that removed this file, when a lower layer had it and it is gone
 
     def event(self, action, where="", row_id="", prev="", reason=""):
         self.report.add(action, self.layer, self.rel, where, row_id, prev, reason)
@@ -373,7 +375,9 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
     shape = ctx.shapes[where]
     if directive == "remove":
         if not exists:
-            ctx.event("noop", where, row_id, reason="nothing to remove: no such row")
+            by = ctx.owners.get(okey, "")
+            ctx.event("noop", where, row_id, reason="nothing to remove: no such row"
+                      + ((" (%s already removed it)" % by) if by else ""))
             return "keep", None
         if col is not None and col.get("append_only"):
             ctx.event("reject", where, row_id, reason=APPEND_ONLY_REASON)
@@ -389,12 +393,31 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
         if _has_directive(cand, spec):
             ctx.event("reject", where, row_id, reason="a new row cannot hold '%s' directives" % spec.directive_key)
             return "keep", None
+        # A row a lower layer removed is gone: what arrives now is a new row, held to the rules of one, and the
+        # report names the layer whose removal it undoes (a conflict when that is another pack).
+        gone = ctx.owners.get(okey, "")
         reason = validate_row(cand, col, row_id, spec) or siblings_alike(cand, shape, ROWS_TAIL)
         if reason:
+            if gone and gone != ctx.layer:
+                reason += " (%s removed this row, so it is a new row here and must be whole)" % gone
             ctx.event("reject", where, row_id, reason=reason)
             return "keep", None
+        # An id that differs from a row's only by letter case is legal and almost always a mistake: say so.
+        fold = ctx.folded.get(where, {})
+        twin = fold.get(_lower(row_id), row_id)
+        if twin != row_id:
+            ctx.event("warn", where, row_id, reason="id differs only by letter case from the row '%s' already there; "
+                      "it is added as a separate row" % twin)
+        elif where in ctx.folded:
+            fold[_lower(row_id)] = row_id
+        # An override written for a row that another layer has since removed arrives as a part of a row.
+        if gone and gone != ctx.layer:
+            lacks = _missing_common_keys(cand, rows)
+            if lacks:
+                ctx.event("warn", where, row_id, reason="%s removed this row; it is put back without %s, "
+                          "which every other row has" % (gone, lacks))
         ctx.owners[okey] = ctx.layer
-        ctx.event("add", where, row_id)
+        ctx.event("add", where, row_id, gone)
         return "set", copy.deepcopy(cand)
     if directive == "replace" or not (isinstance(base_row, dict) and isinstance(over_row, dict)):
         if _kind(base_row) != _kind(over_row):
@@ -419,7 +442,39 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
     return "set", cand
 
 
+def _lower(text: str) -> str:
+    """Lower case as the game's String.to_lower does it for the ids a pack may use (ASCII letters only)."""
+    return "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in text)
+
+
+def _missing_common_keys(cand, rows) -> str:
+    """The keys (at most three, quoted, in the first row's order) that every object in `rows` has and `cand` lacks."""
+    if not isinstance(cand, dict):
+        return ""
+    dicts = [r for r in rows if isinstance(r, dict)]
+    if not dicts:
+        return ""
+    out = []
+    for k in dicts[0]:
+        if k not in cand and all(k in r for r in dicts):
+            out.append("'%s'" % k)
+            if len(out) == 3:
+                break
+    return ", ".join(out)
+
+
+def _fold_ids(ids) -> dict:
+    """{lower-case id: id} for the rows of a collection as the layer found them."""
+    out: dict = {}
+    for rid in ids:
+        if isinstance(rid, str):
+            out.setdefault(_lower(rid), rid)
+    return out
+
+
 def _merge_map_rows(bmap: dict, omap: dict, col, col_path, where, ctx: Ctx) -> None:
+    if where not in ctx.folded:
+        ctx.folded[where] = _fold_ids(bmap.keys())
     for rid, orow in omap.items():
         if rid == ctx.spec.directive_key:
             continue
@@ -431,6 +486,8 @@ def _merge_map_rows(bmap: dict, omap: dict, col, col_path, where, ctx: Ctx) -> N
 
 
 def _merge_list_rows(blist: list, olist: list, key: str, col, col_path, where, ctx: Ctx) -> None:
+    if where not in ctx.folded:
+        ctx.folded[where] = _fold_ids(r.get(key) for r in blist if isinstance(r, dict))
     for orow in olist:
         if not isinstance(orow, dict) or not isinstance(orow.get(key), str) or orow[key] == "":
             ctx.event("reject", where, reason="row has no string '%s'" % key)
@@ -640,7 +697,8 @@ def merge_document(base, overlay, ctx: Ctx):
         if reason:
             ctx.event("reject", reason=reason)
             return base
-        ctx.event("add_file" if base is None else "replace_file", prev="" if base is None else ctx.base_owner)
+        ctx.event("add_file" if base is None else "replace_file",
+                  prev=ctx.gone_owner if base is None else ctx.base_owner)
         prune_new_document(doc, ctx)
         lost = _append_only_broken(fixed, doc, ctx.rel, spec)
         if lost:

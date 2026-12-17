@@ -136,6 +136,7 @@ class Resolver:
         if self.spec.safe_rel(rel) or self.spec.is_closed(rel):
             return doc
         owners: dict = {}
+        gone = ""                      # the layer whose remove_files took the file away, while it stays away
         for layer in self.layers:
             if rel in layer.remove_files:
                 if doc is None:
@@ -147,6 +148,7 @@ class Resolver:
                 else:
                     rep.add("remove_file", layer.id, rel, prev=owner)
                     doc, owner = None, ""
+                    gone = layer.id
                     owners.clear()
             path = layer.files.get(rel)
             if path is None:
@@ -160,9 +162,11 @@ class Resolver:
             ctx = merge.Ctx(self.spec, rel, layer.id, rep, owners, owner)
             if doc is None:
                 ctx.reference = self._reference_shape(rel)
+                ctx.gone_owner = gone if gone != layer.id else ""
             doc = merge.merge_document(doc, overlay, ctx)
             if ctx.took_file:
                 owner = layer.id
+                gone = ""
         return doc
 
     def _reference_shape(self, rel: str):

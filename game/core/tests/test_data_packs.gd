@@ -24,10 +24,17 @@ extends SceneTree
 ##      does not touch alone; rows, files and replaced values are held to their siblings at every depth; theme
 ##      documents come from disk through every layer with a per-file fallback; the cache key of the craft and
 ##      terrain-field caches follows the pack set.
+##  12. Fifth review: a row or a file put back after another pack removed it (a new row, at the end, reported as a
+##      conflict; a part of a row warned about or refused); remove and add of one id inside one pack; an id that
+##      differs only by letter case; what a theme layer may and may not replace; broken packs beside a good one
+##      (the good one loads, each broken one is named with its reason, the fingerprint ignores them); a pack
+##      holding .tres / .tscn / .gd / .res is refused and none of those files is ever loaded; the creature kit
+##      (CreatureSpec) reads species through the resolver.
 ## Run: godot --headless --path game --script res://core/tests/test_data_packs.gd
 
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Shipped := preload("res://core/shipped_cache.gd")
+const Dungeon := preload("res://scenes/dungeon/dungeon.gd")
 
 var _passed := 0
 var _failed := 0
@@ -65,6 +72,7 @@ func _initialize() -> void:
 	_test_siblings_alike()
 	_test_theme_documents()
 	_test_cache_keys()
+	_test_fifth_review()
 
 	DataPacks.reset()
 	DataRoot.reset()
@@ -1391,18 +1399,19 @@ func _test_cache_keys() -> void:
 	field.seed_val = 7
 	DataPacks.reset()
 	_check(DataPacks.content_key() == "", "cache.no_pack_key_is_empty")
-	# The caches shipped in the package: with nothing layered their names are the plain formula (kind, content
-	# version, identity), so every shipped file still hits.
+	# The caches shipped in the package. ShippedCache.data_key() is the one key function; what it returns with
+	# nothing layered is its owner's business ("" here, a hash of the generators' core data once the perf lane's
+	# version is merged). What this lane holds it to: with no pack the default inn still finds its shipped file,
+	# and the key is the same every time it is asked.
 	var ship0 := {}
-	var plain_names := 0
 	for kind: String in ["field", "craft", "dungeon"]:
 		ship0[kind] = Shipped.file_name(kind, "some|identity|7")
-		var h := HashingContext.new()
-		h.start(HashingContext.HASH_SHA256)
-		h.update(("%s|v%d|%s" % [kind, Shipped.CONTENT_VERSION, "some|identity|7"]).to_utf8_buffer())
-		if String(ship0[kind]) == "%s_%s.bin" % [kind, h.finish().hex_encode().substr(0, 24)]:
-			plain_names += 1
-	_check(Shipped.data_key() == "" and plain_names == 3, "cache.shipped_names_unchanged_without_a_pack", "plain=%d" % plain_names)
+	var data0 := Shipped.data_key()
+	var inn_id := Dungeon._ship_identity(DungeonSceneConfig.reference_default())
+	var inn0 := Shipped.find("dungeon", inn_id)
+	var lookups_on := OS.get_environment("REALM_NO_SHIPPED_CACHE") == "" and Shipped.bake_dir() == ""
+	_check(data0 == Shipped.data_key() and (inn0 != "" or not lookups_on), "cache.no_pack_still_hits_the_shipped_files",
+			"inn='%s' key='%s'" % [inn0, data0.substr(0, 8)])
 	var craft0 := CraftJob._sources_hash()
 	var field0 := field._cache_path([])
 	if craft0 == "" or field0 == "":
@@ -1424,18 +1433,28 @@ func _test_cache_keys() -> void:
 		ship_a[kind] = Shipped.file_name(kind, "some|identity|7")
 		if String(ship_a[kind]) != String(ship0[kind]) and not FileAccess.file_exists(Shipped.DIR.path_join(String(ship_a[kind]))):
 			ship_moved += 1
-	_check(Shipped.data_key() == key_a and ship_moved == 3, "cache.a_pack_misses_every_shipped_file", "moved=%d" % ship_moved)
+	_check(Shipped.data_key() != data0 and Shipped.data_key() != "" and ship_moved == 3
+			and Shipped.find("dungeon", inn_id) == "", "cache.a_pack_misses_every_shipped_file", "moved=%d" % ship_moved)
+	var data_a := Shipped.data_key()
 	# The same pack id and version with one byte of data changed: another key.
 	DataPacks.configure({"pack_dirs": [pack_b]})
-	_check(DataPacks.content_key() != key_a and CraftJob._sources_hash() != craft_a and field._cache_path([]) != field_a,
-			"cache.keys_follow_pack_content_not_pack_name")
+	_check(DataPacks.content_key() != key_a and CraftJob._sources_hash() != craft_a and field._cache_path([]) != field_a
+			and Shipped.data_key() != data_a and Shipped.data_key() != data0, "cache.keys_follow_pack_content_not_pack_name")
 	DataPacks.configure({"pack_dirs": [pack_a]})
 	_check(DataPacks.content_key() == key_a and CraftJob._sources_hash() == craft_a and field._cache_path([]) == field_a,
 			"cache.same_pack_same_keys")
 	# No pack again: exactly the keys the game had before packs existed.
 	DataPacks.reset()
 	_check(CraftJob._sources_hash() == craft0 and field._cache_path([]) == field0, "cache.no_pack_keys_are_the_old_keys")
-	_check(Shipped.file_name("field", "some|identity|7") == String(ship0["field"]), "cache.shipped_names_are_the_old_names_again")
+	_check(Shipped.file_name("field", "some|identity|7") == String(ship0["field"]) and Shipped.data_key() == data0
+			and Shipped.find("dungeon", inn_id) == inn0, "cache.shipped_names_are_the_old_names_again")
+	# A pack that is enabled and refused (it holds a script) is no data: the shipped files still hit.
+	var refused := _make_pack("cache_refused", "cache_pack", {"structures/_index.json": {"doc": "c"}})
+	_write(refused.path_join("data/structures/evil.gd"), "extends Node")
+	DataPacks.configure({"pack_dirs": [refused]})
+	_check(DataPacks.content_key() == "" and Shipped.data_key() == data0 and Shipped.find("dungeon", inn_id) == inn0,
+			"cache.a_refused_pack_changes_no_key")
+	DataPacks.reset()
 
 	# Another theme is other data even with no layer; its key follows the bytes of its documents.
 	var data := _tmp.path_join("data_cache")
@@ -1452,3 +1471,215 @@ func _test_cache_keys() -> void:
 	_check(DataPacks.content_key() != theme_key and DataPacks.content_key() != "", "cache.theme_key_follows_theme_bytes")
 	DataRoot.reset()
 	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 12
+func _conflict_rows(rep: Dictionary) -> Array:
+	var out: Array = []
+	for e: Dictionary in DataPacks.conflicts(rep["events"] as Array):
+		out.append("%s|%s|%s|%s|%s" % [String(e["file"]), String(e["id"]), String(e["action"]), String(e["layer"]),
+				String(e["previous"])])
+	return out
+
+
+func _test_fifth_review() -> void:
+	var fix := _tool_dir.path_join("tests/fixtures")
+	# --- a row or a file put back after another pack removed it
+	var undo: Array = [fix.path_join("undo_again"), fix.path_join("remover_pack"), fix.path_join("undo_pack")]
+	var texts := {}
+	for order: Array in [[0, 1, 2], [2, 1, 0], [1, 2, 0], [2, 0, 1]]:
+		DataPacks.configure({"pack_dirs": [undo[order[0]], undo[order[1]], undo[order[2]]]})
+		texts[DataPacks.report_text() + DataPacks.fingerprint() + _json(DataPacks.load_json("ai/wildlife.json"))] = true
+	_check(texts.size() == 1, "undo.same_result_for_every_hand_over_order", "distinct=%d" % texts.size())
+	var rep := DataPacks.report()
+	_check(_conflict_rows(rep) == [
+		"ai/remover_notes.json||remove_file|pack:undo_pack|pack:remover_pack",
+		"ai/remover_notes.json||add_file|pack:undo_again|pack:undo_pack",
+		"ai/wildlife.json|fox|add|pack:undo_pack|pack:remover_pack",
+		"ai/wildlife.json|rabbit|add|pack:undo_pack|pack:remover_pack",
+	] and int(rep["conflicts"]) == 4, "undo.putting_back_is_a_conflict", str(_conflict_rows(rep)))
+	var animals := (DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"] as Array
+	_check(_ids(animals) == ["deer", "red_deer", "crow", "fox", "rabbit", "Deer", "boar"], "undo.rows_put_back_go_to_the_end",
+			str(_ids(animals)))
+	_check(((DataPacks.load_json("ai/remover_notes.json") as Dictionary)["notes"] as Array) == ["Back again."]
+			and DataPacks.list_json("ai").count("remover_notes.json") == 1, "undo.file_put_back")
+	var warns := {}
+	for e: Dictionary in rep["events"] as Array:
+		if String(e["severity"]) == "warn":
+			warns[String(e["id"])] = String(e["reason"])
+	_check(String(warns.get("fox", "")).begins_with("pack:remover_pack removed this row; it is put back without 'flee_m'"),
+			"undo.part_of_a_removed_row_is_warned_about", String(warns.get("fox", "")))
+	_check(String(warns.get("birds", "")) == "nothing to remove: no such row (pack:remover_pack already removed it)",
+			"undo.second_remove_names_the_first")
+	_check(String(warns.get("Deer", "")).contains("differs only by letter case from the row 'deer'"), "undo.case_twin_is_warned_about")
+	_check(not warns.has("rabbit") and not warns.has("boar"), "undo.whole_rows_put_back_carry_no_warning")
+	var boar: Array = []
+	for e: Dictionary in rep["events"] as Array:
+		if String(e["id"]) == "boar":
+			boar.append("%s<%s" % [String(e["action"]), String(e["previous"])])
+	_check(boar == ["remove<core", "add<pack:undo_pack"], "undo.remove_then_add_in_one_pack_is_no_conflict", str(boar))
+	var text := DataPacks.report_text()
+	_check(text.contains("Conflicts between packs (4):")
+			and text.contains("ai/wildlife.json  animals  fox: pack:undo_pack wins over pack:remover_pack (add)")
+			and text.contains("ai/remover_notes.json  (whole file): pack:undo_again wins over pack:undo_pack (add file)"),
+			"undo.report_text_lists_them", text)
+
+	# A part of a row where the rules ask for more: refused, and the reason names the pack that removed the row.
+	var biome := ""
+	for fn: String in DataPacks.list_json("biomes"):
+		if not fn.begins_with("_"):
+			biome = "biomes/" + fn
+			break
+	var quirk_id := String((((DataRoot.load_core_json(biome) as Dictionary)["quirks"] as Array)[0] as Dictionary)["id"])
+	var qa := _make_pack("undo_q", "aaa_pack", {biome: {"quirks": [{"id": quirk_id, "$pack": "remove"}]}})
+	var qb := _make_pack("undo_q", "bbb_pack", {biome: {"quirks": [{"id": quirk_id, "doc": "changed"}]}})
+	DataPacks.configure({"pack_dirs": [qb, qa]})
+	var rej := _events(DataPacks.report(), "reject")
+	_check(rej.size() == 1 and String((rej[0] as Dictionary)["reason"])
+			== "missing required key 'kind' (pack:aaa_pack removed this row, so it is a new row here and must be whole)",
+			"undo.part_of_a_removed_row_is_refused_where_keys_are_required", _json(rej))
+	_check(not _ids((DataPacks.load_json(biome) as Dictionary)["quirks"] as Array).has(quirk_id), "undo.refused_row_stays_removed")
+	DataPacks.configure({"pack_dirs": [qb]})
+	_check(_events(DataPacks.report(), "override").size() == 1 and _events(DataPacks.report(), "reject").is_empty(),
+			"undo.the_same_pack_alone_is_a_plain_override")
+
+	# --- what a theme layer may and may not replace
+	var data := _tmp.path_join("data_theme5")
+	for area: String in ["packs", "ai", "quests"]:
+		_copy_tree(DataRoot.path(area), data.path_join(area))
+	var ov := data.path_join("themes/stoneage/overrides")
+	var kind0 := String((((DataRoot.load_core_json("quests/situation_kinds.json") as Dictionary)["kinds"] as Array)[0] as Dictionary)["id"])
+	_write(ov.path_join("ai/wildlife.json"), JSON.stringify({"animals": [{"id": "deer", "spook_dist": 30},
+			{"id": "crow", "$pack": "remove"}, {"id": "aurochs", "spook_dist": 9}]}))
+	_write(ov.path_join("config/schema.json"), "{}")
+	_write(ov.path_join("packs/registries.json"), "{\"limits\": {\"max_packs\": 9999}}")
+	_write(ov.path_join("themes/fantasy/quests/nouns.json"), "{\"x\": 1}")
+	_write(ov.path_join("quests/situation_kinds.json"), JSON.stringify({"kinds": [{"id": kind0, "$pack": "remove"}]}))
+	_write(ov.path_join("ai/evil.gd"), "extends Node")
+	DataRoot.reset(data)
+	DataPacks.configure({"theme": "stoneage"})
+	rep = DataPacks.report()
+	var th_ids := _ids((DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"] as Array)
+	_check(not th_ids.has("crow") and th_ids.back() == "aurochs"
+			and float(_row((DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"] as Array, "deer")["spook_dist"]) == 30.0,
+			"theme5.adds_overrides_and_removes_rows_as_a_pack_does", str(th_ids))
+	var refused := {}
+	for e: Dictionary in _events(rep, "reject"):
+		refused[String(e["file"])] = String(e["reason"])
+	var closed_ok := true
+	for rel: String in ["config/schema.json", "packs/registries.json", "themes/fantasy/quests/nouns.json"]:
+		closed_ok = closed_ok and String(refused.get(rel, "")) == "a theme cannot override this path"
+	_check(closed_ok and refused.size() == 4, "theme5.cannot_touch_closed_folders_the_rules_or_theme_documents", _json(refused))
+	_check(String(refused.get("quests/situation_kinds.json", "")).contains(DataPackMerge.APPEND_ONLY_REASON)
+			and _json(DataPacks.load_json("quests/situation_kinds.json")) == _json(DataRoot.load_core_json("quests/situation_kinds.json")),
+			"theme5.cannot_remove_rows_of_an_append_only_registry", String(refused.get("quests/situation_kinds.json", "")))
+	_check(Array(DataPacks.touched()) == ["ai/wildlife.json", "quests/situation_kinds.json"], "theme5.only_json_under_open_paths_is_layered",
+			str(DataPacks.touched()))
+	var th_layers := 0
+	for e: Dictionary in rep["events"] as Array:
+		if String(e["layer"]) != "theme:stoneage":
+			th_layers += 1
+	_check(th_layers == 0 and int(rep["conflicts"]) == 0, "theme5.theme_changes_are_named_and_are_not_pack_conflicts")
+	var over_theme := _make_pack("theme5", "over_theme", {"ai/wildlife.json": {"animals": [{"id": "deer", "spook_dist": 31}]}})
+	DataPacks.configure({"theme": "stoneage", "pack_dirs": [over_theme]})
+	var chain: Array = []
+	for e: Dictionary in DataPacks.report()["events"] as Array:
+		if String(e["id"]) == "deer":
+			chain.append(String(e["previous"]))
+	_check(chain == ["core", "theme:stoneage"] and int(DataPacks.report()["conflicts"]) == 0, "theme5.a_pack_wins_over_the_theme_without_a_conflict", str(chain))
+	DataRoot.reset()
+	DataPacks.reset()
+
+	# --- broken packs beside a good one: the game still gets its data, and the report says why each was dropped
+	var good := _make_pack("broken", "good_pack", {"ai/wildlife.json": {"animals": [{"id": "lynx", "spook_dist": 5}]}})
+	var bad_json := _make_pack("broken", "bad_json", {})
+	_write(bad_json.path_join("pack.json"), "{\"format\": \"realm-pack/1\", ")
+	var bad_type := _make_pack("broken", "bad_type", {})
+	_write(bad_type.path_join("pack.json"), "[1, 2, 3]")
+	var bad_empty := _tmp.path_join("broken/bad_empty")
+	DirAccess.make_dir_recursive_absolute(bad_empty)
+	var bad_script := _make_pack("broken", "bad_script", {"ai/wildlife.json": {"animals": []}})
+	var planted: Array[String] = []
+	for ext: String in ["tres", "tscn", "gd", "res"]:
+		planted.append(bad_script.path_join("data/ai/thing." + ext))
+	_write(planted[0], "[gd_resource type=\"Resource\" format=3]\n\n[resource]\n")
+	_write(planted[1], "[gd_scene format=3]\n\n[node name=\"Thing\" type=\"Node\"]\n")
+	_write(planted[2], "extends Node\n")
+	_write(planted[3], "RSRC")
+	DataPacks.configure({"pack_dirs": [bad_script, good, bad_json, bad_empty, bad_type, _tmp.path_join("broken/not_there")]})
+	var layer_ids := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(layer_ids == ["core", "pack:good_pack"], "broken.only_the_good_pack_is_a_layer", str(layer_ids))
+	_check(_ids((DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"] as Array).has("lynx"), "broken.the_good_pack_still_loads")
+	var why := {}
+	for e: Dictionary in _events(DataPacks.report(), "reject"):
+		if not why.has(String(e["layer"])):
+			why[String(e["layer"])] = []
+		(why[String(e["layer"])] as Array).append(String(e["reason"]))
+	var named := why.keys()
+	named.sort()
+	_check(named == ["pack:bad_empty", "pack:bad_json", "pack:bad_script", "pack:bad_type", "pack:not_there"], "broken.every_dropped_pack_is_named", str(named))
+	var all_say := true
+	for k: Variant in why:
+		for r: Variant in (why[k] as Array):
+			all_say = all_say and String(r).begins_with("pack refused: ")
+	_check(all_say, "broken.every_reason_says_the_pack_was_refused", _json(why))
+	var script_reasons: Array = why.get("pack:bad_script", [])
+	var four := script_reasons.size() == 4
+	for ext: String in ["tres", "tscn", "gd", "res"]:
+		four = four and script_reasons.has("pack refused: data/ai/thing.%s: packs are data only; .%s files are not allowed" % [ext, ext])
+	_check(four, "broken.tres_tscn_gd_res_refuse_the_pack_each_by_name", str(script_reasons))
+	var none_loaded := true
+	for path: String in planted:
+		none_loaded = none_loaded and not ResourceLoader.has_cached(path)
+	_check(none_loaded, "broken.no_script_or_resource_of_a_pack_was_loaded")
+	_check(str(why.get("pack:bad_json", [])).contains("pack.json is not valid JSON")
+			and str(why.get("pack:bad_type", [])).contains("pack.json is not a JSON object")
+			and str(why.get("pack:bad_empty", [])).contains("pack.json cannot read")
+			and (why.get("pack:not_there", []) as Array) == ["pack refused: not a folder"], "broken.reasons_are_the_real_ones", _json(why))
+	var fp_all := DataPacks.fingerprint()
+	var text_all := DataPacks.report_text()
+	_check(text_all.contains("Rejected (") and text_all.contains("pack:bad_json: pack refused: pack.json is not valid JSON"),
+			"broken.report_text_says_why", text_all)
+	DataPacks.configure({"pack_dirs": [good]})
+	_check(fp_all != "" and fp_all == DataPacks.fingerprint(), "broken.refused_packs_are_not_in_the_fingerprint")
+	# Through the mods folder, as the game finds them: a broken enabled pack, a missing one, and the good one.
+	var mods := _tmp.path_join("broken_mods")
+	_copy_tree(good, mods.path_join("good_pack"))
+	_copy_tree(bad_script, mods.path_join("bad_script"))
+	_write(mods.path_join("enabled.json"), JSON.stringify({"format": "realm-pack-enabled/1", "enabled": ["missing_pack", "bad_script", "good_pack"]}))
+	DataPacks.configure({"mods_dir": mods})
+	layer_ids = DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(layer_ids == ["core", "pack:good_pack"] and DataPacks.report_text().contains("enabled pack 'missing_pack' has no folder"),
+			"broken.mods_folder_with_broken_and_missing_packs_still_serves_the_good_one", str(layer_ids))
+	_write(mods.path_join("enabled.json"), "{\"format\": ")
+	DataPacks.configure({"mods_dir": mods})
+	_check(not DataPacks.is_active() and DataPacks.content_key() == ""
+			and _json(DataPacks.load_json("ai/wildlife.json")) == _json(DataRoot.load_core_json("ai/wildlife.json"))
+			and DataPacks.report_text().contains("enabled.json is not valid JSON"), "broken.a_broken_enabled_list_means_no_pack_and_says_so")
+	DataPacks.reset()
+
+	# --- the creature kit reads species through the resolver
+	CreatureSpec.clear_cache()
+	var horse0 := _json(CreatureSpec.load_species("horse"))
+	var ids0 := CreatureSpec.species_ids()
+	_check(horse0 == _json(_raw("creatures/horse.json")) and ids0.has("horse") and not ids0.has("aurochs"), "creature.no_pack_is_the_file")
+	var first_bone := String((((_raw("creatures/horse.json") as Dictionary)["bones"] as Array)[0] as Dictionary)["name"])
+	var aurochs: Dictionary = (_raw("creatures/cow.json") as Dictionary).duplicate(true)
+	aurochs["id"] = "aurochs"
+	var beasts := _make_pack("creature", "beast_pack", {
+		"creatures/horse.json": {"size": 1.25, "bones": [{"name": first_bone, "pack_note": 1}]},
+		"creatures/aurochs.json": aurochs,
+	})
+	DataPacks.configure({"pack_dirs": [beasts]})
+	CreatureSpec.clear_cache()
+	var horse1 := CreatureSpec.load_species("horse")
+	_check(float(horse1.get("size", 0.0)) == 1.25 and int(_row(horse1["bones"] as Array, first_bone, "name").get("pack_note", 0)) == 1
+			and (horse1["bones"] as Array).size() == ((_raw("creatures/horse.json") as Dictionary)["bones"] as Array).size(),
+			"creature.pack_overrides_a_species_bone_by_name")
+	_check(CreatureSpec.species_ids().has("aurochs") and String(CreatureSpec.load_species("aurochs").get("id", "")) == "aurochs",
+			"creature.pack_adds_a_species")
+	_check(_events(DataPacks.report(), "reject").is_empty(), "creature.pack_is_clean", _json(_events(DataPacks.report(), "reject")))
+	DataPacks.reset()
+	CreatureSpec.clear_cache()
+	_check(_json(CreatureSpec.load_species("horse")) == horse0 and CreatureSpec.species_ids() == ids0, "creature.core_again_without_the_pack")
+	CreatureSpec.clear_cache()

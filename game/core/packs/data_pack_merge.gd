@@ -81,6 +81,8 @@ class Ctx extends RefCounted:
 	var took_file := false         # set when this layer added or replaced the whole file
 	var reference: Variant = null  # shape_of the core files of the same registry, to hold a brand-new file to
 	var shapes: Dictionary = {}    # collection place -> shape_of its rows as this layer found them
+	var folded: Dictionary = {}    # collection place -> {lower-case row id: row id} (rows there, plus the ones added)
+	var gone_owner := ""           # the layer that removed this file, when a lower layer had it and it is gone
 
 	func _init(p_spec: DataPackSpec, p_rel: String, p_layer: String, p_report: Report, p_owners: Dictionary,
 			p_base_owner: String) -> void:
@@ -417,6 +419,50 @@ static func _owner_key(col_path: String, row_id: String) -> String:
 	return col_path + "\n" + row_id
 
 
+## {lower-case id: id} for the rows of a collection (`ids` as the layer found them).
+static func _fold_ids(ids: Array) -> Dictionary:
+	var out := {}
+	for id_v: Variant in ids:
+		if id_v is String and not out.has((id_v as String).to_lower()):
+			out[(id_v as String).to_lower()] = id_v
+	return out
+
+
+## The keys (at most three, quoted, in the first row's order) that every object in `rows` has and `cand` lacks.
+static func _missing_common_keys(cand: Variant, rows: Array) -> String:
+	if not (cand is Dictionary):
+		return ""
+	var first: Variant = null
+	for r: Variant in rows:
+		if r is Dictionary:
+			first = r
+			break
+	if first == null:
+		return ""
+	var out := PackedStringArray()
+	for k: Variant in (first as Dictionary):
+		if (cand as Dictionary).has(k):
+			continue
+		var everywhere := true
+		for r: Variant in rows:
+			if r is Dictionary and not (r as Dictionary).has(k):
+				everywhere = false
+				break
+		if everywhere:
+			out.append("'%s'" % String(k))
+			if out.size() == 3:
+				break
+	return ", ".join(out)
+
+
+static func _list_ids(rows: Array, key: String) -> Array:
+	var out: Array = []
+	for r: Variant in rows:
+		if r is Dictionary and (r as Dictionary).get(key) is String:
+			out.append((r as Dictionary)[key])
+	return out
+
+
 ## Records that this layer now owns the value at `where`; returns the layer that owned it before.
 static func _claim(ctx: Ctx, where: String) -> String:
 	var key := _owner_key("", where)
@@ -439,7 +485,9 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 	var shape: Variant = ctx.shapes[where]
 	if directive == "remove":
 		if not exists:
-			ctx.event("noop", where, row_id, "", "nothing to remove: no such row")
+			var by := String(ctx.owners.get(okey, ""))
+			ctx.event("noop", where, row_id, "", "nothing to remove: no such row"
+					+ ((" (%s already removed it)" % by) if by != "" else ""))
 			return keep
 		if col != null and bool((col as Dictionary).get("append_only", false)):
 			ctx.event("reject", where, row_id, "", APPEND_ONLY_REASON)
@@ -456,14 +504,31 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 		if _has_directive(cand, spec):
 			ctx.event("reject", where, row_id, "", "a new row cannot hold '%s' directives" % spec.directive_key)
 			return keep
+		# A row a lower layer removed is gone: what arrives now is a new row, held to the rules of one, and the
+		# report names the layer whose removal it undoes (a conflict when that is another pack).
+		var gone := String(ctx.owners.get(okey, ""))
 		var new_reason := validate_row(cand, col, row_id, spec)
 		if new_reason == "":
 			new_reason = siblings_alike(cand, shape, ROWS_TAIL)
 		if new_reason != "":
+			if gone != "" and gone != ctx.layer:
+				new_reason += " (%s removed this row, so it is a new row here and must be whole)" % gone
 			ctx.event("reject", where, row_id, "", new_reason)
 			return keep
+		# An id that differs from a row's only by letter case is legal and almost always a mistake: say so.
+		var fold := ctx.folded.get(where, {}) as Dictionary
+		var twin := String(fold.get(row_id.to_lower(), row_id))
+		if twin != row_id:
+			ctx.event("warn", where, row_id, "", "id differs only by letter case from the row '%s' already there; it is added as a separate row" % twin)
+		elif ctx.folded.has(where):
+			fold[row_id.to_lower()] = row_id
+		# An override written for a row that another layer has since removed arrives as a part of a row.
+		if gone != "" and gone != ctx.layer:
+			var lacks := _missing_common_keys(cand, rows)
+			if lacks != "":
+				ctx.event("warn", where, row_id, "", "%s removed this row; it is put back without %s, which every other row has" % [gone, lacks])
 		ctx.owners[okey] = ctx.layer
-		ctx.event("add", where, row_id)
+		ctx.event("add", where, row_id, gone)
 		return {"verdict": "set", "row": _copy(cand)}
 	if directive == "replace" or not (base_row is Dictionary and over_row is Dictionary):
 		if _kind(base_row) != _kind(over_row):
@@ -492,6 +557,8 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 
 static func _merge_map_rows(bmap: Dictionary, omap: Dictionary, col: Variant, col_path: String, where: String,
 		ctx: Ctx) -> void:
+	if not ctx.folded.has(where):
+		ctx.folded[where] = _fold_ids(bmap.keys())
 	for rid_v: Variant in omap:
 		var rid := String(rid_v)
 		if rid == ctx.spec.directive_key:
@@ -506,6 +573,8 @@ static func _merge_map_rows(bmap: Dictionary, omap: Dictionary, col: Variant, co
 
 static func _merge_list_rows(blist: Array, olist: Array, key: String, col: Variant, col_path: String,
 		where: String, ctx: Ctx) -> void:
+	if not ctx.folded.has(where):
+		ctx.folded[where] = _fold_ids(_list_ids(blist, key))
 	for orow: Variant in olist:
 		var rid_v: Variant = (orow as Dictionary).get(key) if orow is Dictionary else null
 		if not (rid_v is String) or (rid_v as String) == "":
@@ -750,7 +819,7 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 		if new_reason != "":
 			ctx.event("reject", "", "", "", new_reason)
 			return base
-		ctx.event("add_file" if base == null else "replace_file", "", "", "" if base == null else ctx.base_owner)
+		ctx.event("add_file" if base == null else "replace_file", "", "", ctx.gone_owner if base == null else ctx.base_owner)
 		prune_new_document(doc as Dictionary, ctx)
 		var lost := _append_only_broken(fixed, doc, ctx.rel, spec)
 		if lost != "":
