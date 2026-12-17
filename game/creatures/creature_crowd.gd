@@ -17,6 +17,8 @@ class Play extends RefCounted:
 var model: CreatureModel = null
 var motion_clips: Dictionary = {}     # name -> {i, stride, cycle_s, loop}
 var _n := 0
+var _box := AABB()
+var _reach := 1.0                      # metres an animal may fill round its own spot, lunges included
 
 
 static func make(node_name: String, species: String, outfits: Array, cap: int, shadows := false) -> CreatureCrowd:
@@ -37,7 +39,7 @@ static func make(node_name: String, species: String, outfits: Array, cap: int, s
 	mm.visible_instance_count = 0
 	c.multimesh = mm
 	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	c.custom_aabb = AABB(Vector3(-300, -60, -300), Vector3(600, 200, 600))
+	c._reach = c.model.bounds.size.length() * 0.75 + 0.5
 	c.visible = false
 	return c
 
@@ -76,6 +78,7 @@ func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:
 	if _n >= multimesh.instance_count:
 		return false
 	multimesh.set_instance_transform(_n, xf)
+	_box = AABB(xf.origin, Vector3.ZERO) if _n == 0 else _box.expand(xf.origin)
 	multimesh.set_instance_color(_n, tint)
 	multimesh.set_instance_custom_data(_n, Color(p.phase, p.last_phase, smoothstep(0.0, 1.0, p.fade), float(p.clip + 16 * p.last + 256 * coat)))
 	_n += 1
@@ -84,5 +87,7 @@ func add(xf: Transform3D, p: Play, coat := 0, tint := Color.WHITE) -> bool:
 
 func finish() -> int:
 	multimesh.visible_instance_count = _n
+	if _n > 0:
+		custom_aabb = _box.grow(_reach)       # tight, so a herd out of sight costs no draw, nor one in every shadow cascade
 	visible = _n > 0
 	return _n

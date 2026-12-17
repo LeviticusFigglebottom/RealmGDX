@@ -108,6 +108,23 @@ func _run() -> void:
 	_ok("GREET", "a dog runs up to somebody who comes quietly, wags, and stops short of him", y.greetings >= 1 and close > 0.9 and close < 1.6 and wagged, "nearest %.2f m" % close)
 	for _i in 600:
 		y.tick(0.1, _at(Vector2(guest.x + 60.0, guest.y), "walk"))
+	var on_step: Array[String] = []
+	var stood := 0
+	var g := func(x: float, z: float) -> float: return d.world.ground_y_at(x, z)
+	for b in y.beasts:
+		if b.mode == YardAnimals.Mode.DO and b.stand_yaw == INF:
+			stood += 1
+			if not CreatureGround.level(g, b.pos, b.yaw, CreatureGround.feet(b.species) * 0.9):
+				on_step.append(b.species)
+	_ok("LEVEL", "a tame animal that has stopped has all four feet on one level", stood > 12 and on_step.is_empty(), "%d standing, across a step: %s" % [stood, on_step])
+	var wild := 0
+	var off := 0
+	for a in d.wildlife.animals:
+		if a.state == 0 and a.walk_to == Vector2.INF and a.stand_yaw == INF:
+			wild += 1
+			off += 0 if CreatureGround.level(g, a.pos, a.yaw, CreatureGround.feet(String(WildlifeHerds.CREATURE[a.species])) * 0.9) else 1
+	_ok("LEVEL", "and so has nearly every wild one (steep banks leave a few no choice)", wild > 30 and off * 12 <= wild, "%d of %d across a step" % [off, wild])
+
 	var horse := Node3D.new()
 	horse.add_to_group(&"horses")
 	y.get_parent().add_child(horse)

@@ -52,6 +52,7 @@ class Animal extends RefCounted:
 	var drawn_at := Vector2.INF
 	var drawn_yaw := 0.0
 	var pitch := 0.0
+	var stand_yaw := INF      # the heading in which all four feet are on one level where it stops (INF = as it comes)
 
 
 var world: Object = null
@@ -209,11 +210,21 @@ func _place_all(landmarks: Dictionary) -> void:
 				a.home = p
 				a.pos = p
 				a.yaw = cur.next_range(0.0, TAU)
-				a.y = _ground(p.x, p.y)
+				var lv := _level(a, p, a.yaw)
+				if not lv.is_empty():
+					a.pos = lv[0]
+					a.home = a.pos
+					a.yaw = float(lv[1])
+				a.y = _ground(a.pos.x, a.pos.y)
 				a.beat = cur.next_range(1.0, 8.0)
 				a.head_down = cur.next_f01() < 0.7
 				animals.append(a)
 				counts[species] = int(counts[species]) + 1
+
+
+## Where near `p` this animal can stand with level feet: [place, heading], or empty.
+func _level(a: Animal, p: Vector2, yaw: float) -> Array:
+	return CreatureGround.settle(String(CREATURE[a.species]), _ground, p, yaw, _place_ok)
 
 
 # ------------------------------------------------------------------ behaviour
@@ -308,7 +319,7 @@ func tick(dt: float, threats: Array) -> void:
 					break
 		match a.state:
 			GRAZE:
-				if a.walk_to != Vector2.INF and near > radius * _wary_mult:
+				if a.walk_to != Vector2.INF and near > radius * _wary_mult and cart_near == Vector2.INF:
 					ambling += 1
 					_amble(a, dt)
 					continue
@@ -363,6 +374,8 @@ func tick(dt: float, threats: Array) -> void:
 					a.t = 0.0
 					a.calm = 0.0
 					a.home = a.pos
+					if a.state == GRAZE and AMBLE.has(a.species):
+						a.walk_to = a.flee_to          # the last steps to level ground, at a walk
 					a.lift = 0.0
 					a.y = _ground(a.pos.x, a.pos.y)
 					continue
@@ -401,6 +414,10 @@ func _stands_ground(a: Animal) -> bool:
 
 
 func _graze(a: Animal, dt: float, re: Dictionary) -> void:
+	if a.stand_yaw != INF:
+		a.yaw = lerp_angle(a.yaw, a.stand_yaw, clampf(dt * 2.5, 0.0, 1.0))
+		if absf(wrapf(a.yaw - a.stand_yaw, -PI, PI)) < 0.02:
+			a.stand_yaw = INF
 	a.beat -= dt
 	if a.beat > 0.0:
 		return
@@ -419,7 +436,10 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 		if not amb.is_empty():
 			d *= float(amb[2])
 		var p := a.pos + Vector2(sin(ang), cos(ang)) * d
-		if p.distance_to(a.home) < 8.0 and _place_ok(p):
+		var lv := _level(a, p, ang)
+		if not lv.is_empty() and (lv[0] as Vector2).distance_to(a.home) < 8.0 and _place_ok(lv[0]):
+			p = lv[0]
+			a.stand_yaw = float(lv[1])
 			if amb.is_empty():
 				a.pos = p
 				a.yaw = ang
@@ -469,6 +489,11 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	elif a.species in ["birds", "crow", "fox"]:
 		sp = [8, 11]
 	a.flee_speed = RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_HUNT, a.n, 2, float(sp[0]), float(sp[1]))
+	var lv := _level(a, a.flee_to, atan2(away.x, away.y))
+	a.stand_yaw = INF
+	if not lv.is_empty():
+		a.flee_to = lv[0]
+		a.stand_yaw = float(lv[1])
 	a.state = FLEE
 	a.walk_to = Vector2.INF
 	a.t = 0.0

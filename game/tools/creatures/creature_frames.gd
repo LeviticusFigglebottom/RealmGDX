@@ -293,7 +293,7 @@ func _yard() -> void:
 			_stand(Vector3(b.home.x - away.x * 6.0, 0, b.home.y - away.y * 6.0))
 			await _frames(45)
 			var ba := _ground(b.pos.x, b.pos.y) + Vector3(0, 0.6 if b.species == "cow" else 0.25, 0)
-			_look(ba, _clear(ba, b.yaw + 0.9, float(want[1]) * 0.75, float(want[2])), float(want[1]) * 0.75, float(want[2]), 45.0)
+			_look(ba, _clear(ba, b.yaw + (0.45 if b.species == "sheep" else 0.9), float(want[1]) * 0.75, float(want[2])), float(want[1]) * 0.75, float(want[2]), 45.0)
 			await _frames(2)
 			await _shot("yard_" + b.species)
 			if b.species == "dog":

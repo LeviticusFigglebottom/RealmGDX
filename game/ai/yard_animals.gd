@@ -26,6 +26,7 @@ class Beast extends RefCounted:
 	var y := 0.0
 	var yaw := 0.0
 	var pitch := 0.0
+	var stand_yaw := INF              # the heading in which its feet are level where it stops
 	var mode := Mode.DO
 	var clip := "stand"
 	var left := 0.0                # seconds of what it is doing
@@ -112,8 +113,12 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 				break
 		if not ok:
 			continue
-		b.y = _ground(b.pos)
 		b.yaw = _draw_f(b, -PI, PI)
+		var lv := _level(b, b.pos, b.yaw)
+		if not lv.is_empty():
+			b.pos = lv[0]
+			b.yaw = float(lv[1])
+		b.y = _ground(b.pos)
 		b.play.phase = _draw_f(b, 0.0, 1.0)
 		_choose(b)
 		b.left *= _draw_f(b, 0.1, 1.0)
@@ -196,11 +201,18 @@ func _open(p: Vector2) -> bool:
 
 
 func _apart(b: Beast, p: Vector2) -> bool:
-	var gap := 1.9 if not (b.habit.get("body", []) as Array).is_empty() else 0.6
+	var f := CreatureGround.feet(b.species)
+	var gap := 1.9 if not (b.habit.get("body", []) as Array).is_empty() else maxf(0.6, f.y + f.z + 0.5)      # a body's length and a little
 	for o in beasts:
 		if o != b and (o.goal if o.mode != Mode.DO else o.pos).distance_to(p) < gap:
 			return false
 	return true
+
+
+## Where near `p` this animal can stand with level feet: [place, heading], or empty.
+func _level(b: Beast, p: Vector2, yaw: float) -> Array:
+	return CreatureGround.settle(b.species, func(x: float, z: float) -> float: return _ground(Vector2(x, z)), p, yaw,
+		func(q: Vector2) -> bool: return _open(q) and _grass(b, q) and _apart(b, q))
 
 
 func _is_night() -> bool:
@@ -235,8 +247,13 @@ func _walk_somewhere(b: Beast) -> void:
 	for _try in 5:
 		var ang := _draw_f(b, 0.0, TAU)
 		var p := b.pos + Vector2(sin(ang), cos(ang)) * _draw_f(b, float(st[0]), float(st[1]))
+		var lv := _level(b, p, ang)
+		if lv.is_empty():
+			continue
+		p = lv[0]
 		if p.distance_to(b.home) <= b.radius and _can_go(b, p) and _apart(b, p):
 			b.goal = p
+			b.stand_yaw = float(lv[1])
 			b.mode = Mode.GO
 			return
 	_choose(b)
@@ -290,7 +307,7 @@ func tick(dt: float, threats: Array) -> void:
 				d = b.pos.distance_to(q)
 				who = q
 				gait = String(th.get("gait", "run"))
-		if d > _draw_m and not threats.is_empty():
+		if d > float(b.habit.get("draw_m", _draw_m)) and not threats.is_empty():
 			continue
 		near_of[b.species] = minf(float(near_of.get(b.species, INF)), d)
 		var was := b.pos
@@ -330,6 +347,8 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 		greetings += 1
 	match b.mode:
 		Mode.DO:
+			if b.stand_yaw != INF and _turn(b, Vector2(sin(b.stand_yaw), cos(b.stand_yaw)), dt * 0.5) < 0.02:
+				b.stand_yaw = INF
 			if b.left <= 0.0:
 				if _is_night():
 					_choose(b)
@@ -386,11 +405,12 @@ func _step(b: Beast, dt: float, speed: float, clip: String, short: float) -> boo
 
 
 func _show(b: Beast, dt: float, metres: float) -> void:
-	if metres > 0.0 or b.play.last == 0:
+	var moved := metres > 0.0 or b.stand_yaw != INF
+	if moved or b.play.last == 0 or absf(b.pitch) > 0.01:
 		var f := Vector2(sin(b.yaw), cos(b.yaw)) * 0.4
 		b.pitch = lerpf(b.pitch, clampf(-atan2(_ground(b.pos + f) - _ground(b.pos - f), 0.8), -0.4, 0.4), minf(1.0, dt * 6.0))
 	var xf := Transform3D(Basis(Vector3.UP, b.yaw) * Basis(Vector3.RIGHT, b.pitch), Vector3(b.pos.x, b.y, b.pos.y))
-	if b.body != null and metres > 0.0:
+	if b.body != null and moved:
 		b.body.transform = xf
 	var c: CreatureCrowd = _crowds.get(b.species)
 	if c == null:
