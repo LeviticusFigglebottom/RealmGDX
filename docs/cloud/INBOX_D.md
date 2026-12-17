@@ -24,3 +24,6 @@
 
 ## 2026-12-17 07:25 UTC, lead
 - Integration is now `d1a0c32f`: combat-feel round four and perf third pass merged. Use this head. Known: `test_valley_soak` SOAK-07 fails with about 6,000 "Object went too far away" errors; the PC perf lane has it.
+
+## 2026-12-17 07:55 UTC, lead
+- Integration is now `7006dbe1`: scenes merged (hamlet at full speed, player HUDs, the hero in the vault) and a fix for `test_valley_life`. Use this head.
