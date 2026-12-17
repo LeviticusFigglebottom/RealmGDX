@@ -398,7 +398,20 @@
           "chronicle/theme"
         ]
       }
+    ],
+    "pc_models": [
+      {
+        "include": [
+          "game/rig",
+          "game/mounts",
+          "game/actors",
+          "game/people",
+          "game/creatures",
+          "game/combat",
+          "gdx_figure/src"
+        ]
+      }
     ]
   },
-  "scopes_doc": "Gated scopes (check/shrink) and report-only scopes (report/json). Folders recurse unless shallow; tests/, tools/ (capture scripts), results/ and test_*.gd are skipped. A file belongs to the first scope that lists it."
+  "scopes_doc": "Gated scopes (check/shrink) and report-only scopes (report/json). Folders recurse unless shallow; tests/, tools/ (capture scripts), results/ and test_*.gd are skipped. A file belongs to the first scope that lists it. pc_models (added at the 0df08346 merge) is the PC lanes' figure, creature, mount, gear and combat code: any model kind (voxel, box, sculpted, low-poly); audited, never gated, so a PC lane is not blocked."
 }

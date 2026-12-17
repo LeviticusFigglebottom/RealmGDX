@@ -19,7 +19,8 @@ python3 -I -B tools/theme_lint/theme_lint.py shrink
 - **branch:** a theme id compared with a string literal (`theme_id == "x"`, `== "fantasy"`, `match theme_id`).
 - Gated scopes (in `terms.json`): `game/core`, `game/economy`, `game/themes/*.gd`, `chronicle/src`,
   `chronicle/gdx/src`, `gdx/src`, `game/world`, `game/quests`, `game/ui`. `report` also covers the
-  audit-only scopes `game/scenes` and `chronicle/theme`. `tests/` (fixture themes included), `tools/` and `test_*` files are skipped; theme data
+  audit-only scopes `game/scenes`, `chronicle/theme` and `pc_models` (the PC lanes' rig, mount, actor, people,
+  creature, combat and `gdx_figure/src` code: any model kind, never gated). `tests/` (fixture themes included), `tools/` and `test_*` files are skipped; theme data
   (`data/themes/<theme>/`, JSON) and `game/themes/<theme>/` folders are never read (only `game/themes/*.gd`).
 - `baseline.json`: counts per file and category (the gate) and per file and word or literal (`terms`, so an
   error can name the new line). **T01** fails a file whose count in a category rises and prints each new

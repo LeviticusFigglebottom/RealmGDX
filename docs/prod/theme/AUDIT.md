@@ -47,8 +47,9 @@ logic. This file lists what stops that today, ranked by how badly a prehistoric 
 
 Then (`38811281` merged, word list grown at the first spot-check, fixes in): **11,002 in 170 files gated**.
 Now (`11bc98df` merged, word list grown again at the third-session spot-check, this session's fixes in): **12,692 in 175
-files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). The tables below are the audit-time
-snapshot.
+files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). At `0df08346` (fifth session, new
+report-only scope `pc_models`): **12,694 in 175 files gated**, 20,666 in 320 files in all scopes. The tables below are
+the audit-time snapshot.
 
 ### Per category
 
@@ -275,6 +276,33 @@ the merge kept this lane's `workplace_first` group in the new `_work_at_yard` an
 | # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
 |---|---|---|---|---|---|
 | 45 | S2 | `game/world/hamlet/hamlet_schedule.gd:25-42` `WORK_ORDER` / `WORK_ORDER_DEFAULT` (integration `aa8059c2`) | which trade works at which site kind (`smith`, `innkeep`, `bard`, `baker`... -> barn, stall, farm, craft, yard); the lint sees only `bard` | rule | A theme's trades (`flint_knapper`, `gatherer`) get the default order; its sites are fine (kinds are neutral). Move the table verbatim to `structures/hamlet_roles.json` (`work_order`, `work_order_default`) read by `HamletTheme`, with the fixture theme given the keys. **Fixed** at the merge (third session): moved verbatim to `structures/hamlet_roles.json` `work_order`, read by `HamletTheme.work_order`; `WORK_ORDER_DEFAULT` (site kinds only) stays in code; fixture theme has the key. |
+
+### Fifth-session check (at `0df08346`)
+
+**Integration since `aa8059c2`** (142 commits: creatures on one kit `5c7e1292`, bodies/faces/clothes/weapons
+`38439304` with the new sculpted figure (`game/rig/figure/`, `gdx_figure/`), cloud E's datalint and fork_drift fixes,
+cloud I's repaired suites) touched 4 gated files (`game/world/dungeons/`), none of which gained or lost a finding:
+**the gate stays at 12,694**. Almost all of the new code is in PC-owned model folders the lint did not read at all
+(`game/rig`, `game/mounts`, `game/actors`, `game/people`, `game/creatures`, `game/combat`, `gdx_figure/src`). So that
+it is not absorbed unseen, those folders are now a report-only scope, `pc_models` (`terms.json`; audited, never
+gated, so a PC lane is not blocked; model-kind neutral: the figure is sculpted, not a voxel grid, and is counted the
+same way). Measured on this branch before the merge (`e9075a15`) and after (`2b444077`), file by file:
+
+- `pc_models`: 4,592 -> **4,790** (+198 in 14 files; +179 in `game/rig/figure/`).
+- `boot` (`game/scenes`): 3,157 -> **3,170** (+13 in 4 files: the character creator, hero preview, valley activity
+  stations and combat encounters).
+- gated (core, planners, ui) and `theme_stand_in`: unchanged. All scopes: **20,666 findings in 320 files**
+  (`FINDINGS.md`; 15,863 in 240 before the new scope).
+
+The list is in `baseline.json` "raised" (at `0df08346`). Two ranked findings come of it; both are PC-owned, owed after
+Phase A:
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 46 | S2 (PC) | `game/rig/figure/figure_spec.gd:9-44,157-159` (`HERO_KITS` keyed `man_at_arms`, `knight`, `hedge_mage`, `spellblade`; `METALS := [iron, mail, latten, metal]`), `figure_body.gd:496,709,738-756` (armour lofted in `m(&"iron")`), `figure_gear.gd`, `figure_head.gd`, `figure_ops.gd`, `game/people/creator/hero_look.gd` (skin, hair, eye, cloth and gear ramps as `#rrggbb`) | which kits a hero can wear, that armour and buckles are iron/mail/latten, and the figure's colour ramps | rule/palette | A no-metal theme still sculpts mail and iron plates; a palette without `iron` reaches the same gap as 9. Kits and ramps belong in theme data (`people/kits.json`, palette ramps with 8), metals read by role (9a). Model-kind neutral: the fix is a table, not a grid. |
+| 47 | S3 (PC) | `game/people/creator/inn_discipline.gd:19-27,70` (`WEAPON_WORDS` "an arming sword", "a heater shield"; `tier := "iron"`), `game/scenes/menu/creator/character_creator.gd:44,55-61,380-381` (origin rows `became.sellsword`, "crown"/"purse" words, `arming_sword`), `game/actors/player/rig_actor.gd:912-915` and `game/rig/view_model.gd:863-864` (edge tables by weapon id `flanged_mace`, `halberd`), `game/rig/gear/voxel_gear.gd:186`, `game/mounts/horse_body.gd:52-120,551` (`horse`, `stirrup`), `game/people/villagers/inn_guest.gd:14` (`priest`) | weapon and gear names shown at creation and on the HUD; weapon ids as rule keys; the mount is a horse | noun/rule | Creation offers an arming sword and a heater shield, the HUD names them; a theme's own weapon ids get no edge rule. Weapon words to theme data next to the item names (39); edge rules keyed by a weapon's own data (`data/combat/voxel_gear_forms.json` is the natural place). |
+
+`creature_painter.gd:111` `Color(1, 0, 1)` is a debug magenta (missing-material marker), not a look: no finding.
 
 ## What a prehistoric run would see today
 

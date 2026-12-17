@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -710,6 +710,15 @@
     }
   },
   "raised": [
+    {
+      "at": "0df08346 (integration: creatures 5c7e1292, bodies/faces/clothes/weapons 38439304, cloud E/I fixes; PC lanes; merged into this lane at 2b444077)",
+      "files": {
+        "(gated scopes)": "no change: 12694 before and after; the 4 game/world/dungeons files it touched gained or lost none",
+        "game/scenes/** (report only, boot)": "+13 in 4 files: menu/creator/character_creator.gd palette +6 noun +2 rule +1, menu/creator/hero_preview.gd palette +1, valley/valley_activity_stations.gd noun +1 rule +2, valley/valley_combat_encounters.gd noun +3 palette -3 (3157 -> 3170)",
+        "pc_models (report only, new scope)": "+198 in 14 files (4592 -> 4790): game/rig/figure/{figure_spec,figure_gear,figure_head,figure_body,figure_ops}.gd +179 (kits, gear and face ramps, iron armour), game/people/creator/{hero_look,inn_discipline}.gd +8, game/mounts/horse_body.gd +3, game/actors/player/rig_actor.gd +2, game/rig/{view_model,voxel_rig}.gd and gear/voxel_gear.gd +4, game/people/villagers/inn_guest.gd +1, game/creatures/creature_painter.gd +1 (a debug magenta)"
+      },
+      "why": "merged PC-lane model and creator code; nothing gated moved, so the gate's baseline is unchanged; the audit-only counts are recorded here and in docs/prod/theme/AUDIT.md findings 46-47 (owed after Phase A)"
+    },
     {
       "at": "aa8059c2 (prod-scenes round four, PC lane; merged into this lane with the hamlet_schedule.gd conflict resolved)",
       "files": {
