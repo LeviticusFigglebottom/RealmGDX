@@ -71,6 +71,23 @@ results are the union (no test counted twice).
   `inn_discipline.gd`, `tools/dump_creator_text.gd` without regenerating the doc). Fix:
   `python3 tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md` on the branch.
 
+### F4. prod-ui: docs/FORK_DRIFT.md stale (data_tools `fork_drift doc check (--no-git)`)
+
+- On tip `e2ccffbd`: `-| 1450 |` / `+| 1452 | GDScript files scanned`. Not environmental.
+- First bad commit: `c2a39d6a` "ui: bound keys in prompts, H calls the horse, ..." (adds
+  `game/tools/visual_audit/prod_ui_journey.gd`, `game/ui/kit/player_words.gd`); its parent `dd33d78b` passes.
+- prod-ui has since been merged into integration (`5b0fd314`); see that row for whether it carried over.
+
+### F5. prod-scenes: docs/FORK_DRIFT.md stale and docs/SAVES.md missing a row (3 data_tools gates)
+
+- Tip `919f9fc5`, data_tools 52/55: `fork_drift doc check` (`1450` -> `1454` GDScript files),
+  `save_audit tests` (`test_real_repo_mapping_is_complete`) and `save_audit mapping (--check docs/SAVES.md)`, both
+  `UNMAPPED entry point: game/tools/visual_audit/scenes_lane_frames.gd::_run (line 68, write, json-text)`.
+- First bad commit for all three: `39a29d5f` "scenes: player HUD for the hamlet and the vault, ..." (adds
+  `scenes_lane_frames.gd`, `inn_captions.gd`, `scene_pause_menu.gd`, `scene_player_hud.gd`); parent `83db55f6` passes
+  both checks. Fix: regenerate FORK_DRIFT.md and map the tool's log write in docs/SAVES.md as tooling (prod-ui did the
+  same for its journey tool in `6b89bf9f`).
+
 ### Not run / skipped
 
 - overhaul_checks Godot probes (gear_clearance, ground_confetti, perf_budget runtime parts): NEEDS_PC by design in
@@ -78,4 +95,19 @@ results are the union (no test counted twice).
 
 ## Trial merge of all tips
 
-Pending.
+### Against `aed76ba5` (= `0e1e62cb` + docs), tips as of 04:00 UTC
+
+Order: creator `601c2ad3`, combat-anim `de5462f8`, ui `e2ccffbd`, perf `1b4ee7f2`, scenes `919f9fc5`, mount-b `5dc9e714`
+(combat-feel was already in integration). The first five merge with no conflict (auto-merged files:
+`game/scenes/valley/living_valley.gd` (creator, ui, perf), `game/scenes/hamlet/hamlet_demo.gd` (ui, scenes),
+`game/scenes/valley/valley_mounts.gd` (ui), `game/ui/loading_veil.gd` (perf), the scenes' dungeon/inn/launcher
+files and `tools/ci/run_godot_headless_ci.ps1` (scenes)).
+
+**One conflict: `game/scenes/valley/valley_mounts.gd`, `prod-ui` x `prod-mount-b`** (pairwise check: mount-b merges
+cleanly with every other tip alone). One hunk in `prompt_for(slot)`: prod-ui rewrote the prompts to bound-key markers
+(`"[@interact] %s"`, the loop over owned horses and the stable-reach test); prod-mount-b replaced the same body with
+`match String(interact_target(slot).get("kind", ""))` over `mount` / `card` / `maud` with literal `"[E] %s"`. The
+resolution is mount-b's `match` with prod-ui's `[@interact]` marker (and the new `talk_maud` case). prod-ui is now
+in integration (`5b0fd314`), so mount-b will meet this conflict when it merges integration.
+
+Trial merges were made in a scratch detached worktree and never pushed.
