@@ -1,8 +1,8 @@
 extends SceneTree
 ## B1 callers (docs/slice/b1/CALLERS.md): ValleyWorld's terrain queries by world position.
 ##   1 region off: every query is Belorgard's field's own answer, bit for bit, inside Belorgard and past its edge;
-##   2 region on, page (1, 0) not built: the queries answer from the region's design, without error, anywhere;
-##   3 region on, page (1, 0) built: a horse is on the vale highroad well past Belorgard's border and off it 30 m
+##   2 region on, page (1, 0) not built: the queries answer from the region's design (the plan world), without error, anywhere;
+##   3 region on, page (1, 0) built: a horse is on the plan's east highroad well past Belorgard's border and off it 30 m
 ##     beside, where Belorgard's clamped edge said otherwise; and how far the design's answers are from the field's.
 ## godot --headless --path game --script res://world/region/tests/test_region_callers.gd
 
@@ -121,9 +121,12 @@ func _region_on() -> void:
 			bad["mat"] = int(bad.get("mat", 0)) + 1
 		if vw.water_level_at(p.x, p.y) != d.water_at(p.x, p.y):
 			bad["water_level"] = int(bad.get("water_level", 0)) + 1
-	_ok(bad.is_empty(), "page not built: every query answers from the design at %d points, closed pages and far off included %s" % [n, str(bad)])
+	_ok(bad.is_empty(), "page not built: every query answers from the design at %d points, other pages and far off included %s" % [n, str(bad)])
+	# The east highroad of the plan, from Belorgard's east gate out to the valley's edge (RegionDesign.highroad_from).
+	var east: PackedVector2Array = d.highroad_from("gate_east")
+	_ok(east.size() > 10, "the plan has an east highroad from the gate (%d points)" % east.size())
 	var mid := Vector2.ZERO
-	for p: Vector2 in d.road_splines["vale_highroad"]:
+	for p: Vector2 in east:
 		if absf(p.x - 600.0) < absf(mid.x - 600.0):
 			mid = p
 	_ok(ht.on_road(mid.x, mid.y), "page not built: a horse on the highroad at (%.0f, %.0f) is on the road (design)" % [mid.x, mid.y])
@@ -146,7 +149,7 @@ func _region_on() -> void:
 	_ok(vw.terrain_field_at(430.0, 10.0) == page and rg.page_field(430.0, 10.0) == page, "page built: its field answers on it")
 	var near := Vector2.ZERO
 	var nidx := 0
-	var poly: PackedVector2Array = d.road_splines["vale_highroad"]
+	var poly: PackedVector2Array = east
 	for k in poly.size():
 		if absf(poly[k].x - 430.0) < absf(near.x - 430.0):
 			near = poly[k]
@@ -158,7 +161,7 @@ func _region_on() -> void:
 	var beside := near + side * 30.0
 	var old_near := bel.road_edge_at(near.x, near.y) <= 0.0
 	_ok(near.x - 256.0 > 100.0 and ht.on_road(near.x, near.y),
-		"on the vale highroad at (%.1f, %.1f), %.0f m past the border: on the road (Belorgard's clamped edge said %s)" % [near.x, near.y, near.x - 256.0, old_near])
+		"on the east highroad at (%.1f, %.1f), %.0f m past the border: on the road (Belorgard's clamped edge said %s)" % [near.x, near.y, near.x - 256.0, old_near])
 	_ok(not old_near, "... where the old reading of Belorgard's clamped edge missed the road")
 	_ok(not ht.on_road(beside.x, beside.y), "30 m beside it at (%.1f, %.1f): off the road (edge %.1f m)" % [beside.x, beside.y, vw.road_edge_at(beside.x, beside.y)])
 	_ok(ht.on_road(mid.x, mid.y) and not ht.on_road(mid.x, mid.y + 30.0), "at (%.0f, %.0f) on it, 30 m along +z off it" % [mid.x, mid.y])
