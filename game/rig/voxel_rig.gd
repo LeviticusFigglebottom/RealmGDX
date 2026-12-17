@@ -584,7 +584,7 @@ func _gear_ik(g: Vector3) -> void:
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.5, 0.2, -0.35), FIST_DROP * S, 2.5 * S)
+			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.6, 0.05, -0.7), FIST_DROP * S, 2.5 * S)
 
 
 func _held_with(method: StringName) -> Node3D:
