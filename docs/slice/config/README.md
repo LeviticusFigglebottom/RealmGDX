@@ -1,6 +1,6 @@
 # Lane c-config: New Journey settings govern the live world
 
-Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551` (only conflict docs/FORK_DRIFT.md, regenerated) and @ `187b7e51` (no conflicts; main_menu.gd and living_valley.gd auto-merged with the PC edits and the c-config hooks both kept; FORK_DRIFT regenerated, unchanged)). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
+Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551` (only conflict docs/FORK_DRIFT.md, regenerated) and @ `187b7e51` (no conflicts; main_menu.gd and living_valley.gd auto-merged with the PC edits and the c-config hooks both kept; FORK_DRIFT regenerated, unchanged) and @ `7006dbe1` (only conflict docs/FORK_DRIFT.md, regenerated; the c-config hooks in main_menu.gd, living_valley.gd, rig_actor.gd and hamlet_demo.gd re-checked, all still in place beside the PC edits)). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
 lead: **a knob the menu offers must change what the player gets, or it is not offered.**
 
 ## State
@@ -149,7 +149,7 @@ Already live before, now proved and kept offered: `time.day_length_min`, `start.
 
 ## Gates
 
-Pending the first full run on this branch (numbers will be filled in at the next push).
+GATES_PLACEHOLDER
 
 ## Shared files edited (for the PC lead's merge)
 
@@ -158,12 +158,12 @@ Pending the first full run on this branch (numbers will be filled in at the next
 | `game/scenes/menu/main_menu.gd` | consts | 38 | `const JourneyKnobsT := preload("res://core/journey_knobs.gd")` |
 | `game/scenes/menu/main_menu.gd` | `prepare_spawn_picker` | 848, 850 | `or JourneyKnobsT.watch_world_stale(...)`; `start_watch_world(JourneyKnobsT.prologue_years(schema_config))` |
 | `game/scenes/menu/main_menu.gd` | `launch_new_world` | 870, 872 | same two |
-| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1892 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
-| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2404, 2407 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
-| `game/scenes/valley/living_valley.gd` | `_ready` | 488 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
-| `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 172 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
+| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1900 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
+| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2412, 2415 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
+| `game/scenes/valley/living_valley.gd` | `_ready` | 490 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
+| `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 176 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
 
-Line numbers are on this branch after the `187b7e51` merge. Lane-owned edits (not on the PC lanes' list):
+Line numbers are on this branch after the `7006dbe1` merge. Lane-owned edits (not on the PC lanes' list):
 `valley_deeds.gd` (`ensure`), `valley_quest_board.gd` (`ensure_density`), `valley_spell_caster.gd` (`bind_session`),
 `valley_session.gd` (`boot`: `apply_climate`; `active_hamlet_biome` and `sync_weather_to_world`: the journey's
 climate),
@@ -192,6 +192,11 @@ and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered c
 - New Journey with `history.start_mode = watch`: Next on the realm page opens the History page.
 
 ## What remains
+
+- `living_valley.gd` `_world_context` hands the HUD and needs the valley world's own `biome_id` (the meadow), not
+  `session.active_hamlet_biome()`; with `world.climate` set, the weather is the climate's but that context's biome
+  name is the meadow's. A one-word change in a PC-owned file (prefer `session.active_hamlet_biome()` when not in the
+  dungeon); left to the PC lead.
 
 - `combat.permadeath` as a death (needs a death / defeat screen in the valley: PC combat lane).
 - The 16 inert Chronicle knobs need C++ draws; the bound-not-drawn set (`monsters.pressure`, `magic.prevalence`, ...)
