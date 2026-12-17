@@ -349,3 +349,35 @@ fee91415 (the new body). Everything below is solved on that body.
 - Ceilings: upright, the tops stand at 2.02 m (spear), 2.12 m (halberd), 1.69 m (Dane axe) and 1.86 m
   (lucerne); the staff is 1.68 m. The butts ride 0.15-0.27 m off the ground (the grip slide is clamped at
   0.4 m). Only NPCs carry this way, and nothing yet lowers a haft under a low lintel.
+
+## Round five (12-17, night): Dark Souls weight per weapon class
+
+The owner's direction (third person like Dark Souls, one stance per weapon class) drawn for sword and shield, the longsword and the spear.
+
+### What a player will notice
+
+- Sword and shield stand side-on, shield up at the chest and sword low by the hip; out of a fight the sword hangs at the side. The longsword rests on the right shoulder and is held low behind the right hip when ready. The spear is held point forward and low.
+- Blows start at the hips, then the shoulders, then the weapon. Every blow takes a real step with feet set wide. The back foot rises onto its toes when the stride stretches it. The follow-through sinks a third (sword) to a half (longsword, light); only heavy two-handed blows and the spear lunge go deep.
+- The blade moves at an even speed through the live frames; it no longer jumps a whole arc in one tick.
+
+### Code
+
+- `RigStances.CLASS_SWINGS` / `CLASS_ATTACKS`: per-class keys "<class>_<dir>_<part>" that fall back to the family's key. A stance's `feet` key sets spread, split and back-foot turn.
+- `VoxelRig.plant_feet(w, feet, max_sink)`: two-bone leg IK with the soles flat on the ground. The hips sink no more than `max_sink` (0.07 m, or 0.16 m for heavy two-handed blows and the spear thrust). Beyond that the foot steps in. The back foot's heel rises up to 32 degrees.
+- `RigAnimator._sample_targets` gives each part of the live window a share of time that matches how far the weapon tip travels in it (`_tip_travel`).
+- `rig_pose_kit.gd`: the wrist limit check (fold 72 degrees / sideways 31) searches the elbow circle. `RigActor._wrist_kept` limits the live edge roll.
+- `game/tools/combat_anim/capture_class_strips.gd`: behind, side and game-camera (`cam=game`) strips per kit.
+
+### Cost
+
+- `plant_feet`: 25.9 to 33.7 us per figure per tick (test_soles prints it, two runs). Only figures posed every tick plant their feet (`RigAnimator.plant_on`, set from `pose_every == 1`).
+
+### Gates
+
+- test_soles 136/136 (worst 0.002 m; a heel may rise), swing_contact 30/30, relaxed_no_cost 176/176, shoulder 302/302, windup face 98/98, test_rig 174/174 (a cut at the feet hits a leg), npc 8/8, telegraph 17/17, events 11/11, bow 8/8, figures 95/95, ride 25/27 (the people lane's rider legs).
+- Still failing: arm_clear on the longsword (the left upper arm 1.1-1.6 voxels inside the torso in the family wind-ups, which have no class key yet) and on the sword's cut from the left (1.8-1.9). weapon_fit: the longsword's edge (30-37 degrees), its ground rule (-22/-36 cm) and grip axis; the Dane axe's edge.
+
+### Not done
+
+- The longsword's own keys for the left, overhead and thrust blows, and the heavy-blow ground rule (stop at 0 to -3 cm). The family wrist keys (80-132 degrees on the right hand). Bow draw at full stretch. Other weapons and the enemies.
+- Seen from behind, the spear is hidden by the body while it is pointed at the foe. Lead's call.
