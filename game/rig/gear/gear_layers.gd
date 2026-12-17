@@ -144,7 +144,7 @@ static func hero_desc(kit: StringName = DEFAULT_KIT, look: NpcLook = null) -> Di
 	rd.palette = p
 	rd.look = look
 	rd.gear_kit = kit
-	return rd
+	return RigPhysique.apply(rd)
 
 
 ## The kit a person's role asks for: an armour layer from NPC_KITS for those who carry arms for a living,

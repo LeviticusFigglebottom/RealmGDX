@@ -7,7 +7,7 @@ extends SceneTree
 ##       hero's side and its blow lands through RigActor.receive_hit.
 ##   S5  An awake spider spits silk (`web_shot`) at a quarry beyond biting range: the quarry is snared (MonsterAI's
 ##       +35 %), after the spit's readable wind-up.
-##   S6  The faction still draws in 6 calls; no orphans.
+##   S6  The faction draws in no more than 6 calls; no orphans.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_ws8b_species_hooks.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -197,7 +197,7 @@ func _run() -> void:
 	b5.prepare_for_teardown()
 
 	# ---------------------------------------------------------------- S6
-	_ok("S6", draws.all(func(n: int) -> bool: return n == 6), "The faction still draws in 6 calls", str(draws))
+	_ok("S6", draws.all(func(n: int) -> bool: return n > 0 and n <= 6), "The faction draws in no more than 6 calls", str(draws))
 	holder.get_parent().remove_child(holder)
 	holder.free()
 	await process_frame

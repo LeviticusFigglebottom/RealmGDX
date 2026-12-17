@@ -29,9 +29,22 @@ func build() -> VoxelVolume:
 	_torso(torso_h)
 	_shape_body()
 	_arms()
+	_shape_arms()
 	_head()
 	overlays()
 	return v
+
+
+## The feminine shoulder (D12): the arms' outer column stops a row lower and rounds off, so the shoulders slope in.
+func _shape_arms() -> void:
+	if String(_f(&"body", "masc")) != "fem":
+		return
+	for z in range(2, 6):
+		v.set_voxel(0, _tt - 1, z, 0)
+		v.set_voxel(12, _tt - 1, z, 0)
+	for z: int in [2, 5]:
+		v.set_voxel(0, _tt - 2, z, 0)
+		v.set_voxel(12, _tt - 2, z, 0)
 
 
 func _f(key: StringName, default: Variant) -> Variant:
@@ -50,12 +63,23 @@ func _shape_body() -> void:
 	var build: StringName = StringName(String(_f(&"build", &"average")))
 	var fem: bool = String(_f(&"body", "masc")) == "fem"
 	if fem:
-		# Narrower at the shoulder's corners and the waist's corners; the hips keep the hem's flare.
+		# Round two (D12): the feminine silhouette is read from the front at third-person distance, where the arms
+		# are the outline above the belt. Shoulders slope in (the arms' outer column stops a row lower and its top
+		# corners round off), the waist pulls in behind the arms, and the hips flare out under the hands (the hem a
+		# voxel wider each side and deeper front and back), so shoulders are narrower than hips.
 		for z: int in [1, 6]:
 			for x: int in [2, 10]:
 				v.set_voxel(x, tt - 1, z, 0)
 				v.set_voxel(x, ty + 3, z, 0)
 				v.set_voxel(x, ty + 4, z, 0)
+		for z in range(2, 6):
+			v.set_voxel(1, ty + 1, z, belt[1])
+			v.set_voxel(11, ty + 1, z, belt[1])
+			v.set_voxel(0, ty, z, tunic[2])
+			v.set_voxel(12, ty, z, tunic[2])
+		for x in range(3, 10):
+			v.set_voxel(x, ty, 0, tunic[2])
+			v.set_voxel(x, ty, 7, tunic[2])
 	match build:
 		&"lean":
 			for y in range(ty + 3, tt):
@@ -147,13 +171,11 @@ func _head() -> void:
 						back = z <= 1 and y >= h0 + 1
 						sides = (x == 3 or x == 9) and y >= h0 + 1 and z <= 5
 				if top or back or sides:
-					id = hair[2] if (z == 0 or x == 3 or x == 9) else hair[int(VoxelVolume.hash3(x, y, z) > 0.6)]
+					id = hair[2] if (z == 0 or x == 3 or x == 9) else hair[int(VoxelVolume.hash3(x, y, z) > 0.82)]
 				v.set_voxel(x, y, z, id)
 	if not style in [&"bald", &"topknot", &"cropped"]:
 		for x in range(4, 9):
 			v.set_voxel(x, h0 + 6, 6, hair[1])
-		v.set_voxel(4, h0 + 5, 6, hair[1])
-		v.set_voxel(8, h0 + 5, 6, hair[1])
 	elif style == &"cropped":
 		for x in range(4, 9):
 			v.set_voxel(x, h0 + 6, 6, hair[2] if (x == 4 or x == 8) else hair[1])
@@ -186,157 +208,165 @@ func _head() -> void:
 			v.set_voxel(side, h0 + 3, 4, _skin(2))
 
 
+## The face, read by value at voxel scale (round two, lead's face brief):
+##   rows  h0 jaw, h0+1 mouth, h0+2 cheekbones and nose tip, h0+3 eyes, h0+4 lid line, h0+5 brows, h0+6 hairline;
+##   plane z = 6 for x 4..8, the nose and a heavy brow stand proud at z = 7.
+## The face plane is one flat skin tone (the light model shapes it), the eyes are always white + iris under a dark
+## lid line, brows sit a row above the lid in a shade a value step from the skin, the mouth is a lip line, and
+## beards never rise above the mouth row (the cheekbone row h0+2 stays skin), all from `feat` (HeroLook.FEAT_*).
 func _face(h0: int) -> void:
-	var hair := _g(&"hair")
-	var bh := _g(&"beard")
+	var feat := _g(&"feat")
 	var eye := _g(&"eye")
-	var fem: bool = String(_f(&"body", "masc")) == "fem"
-	# Brows (row h0+4; arched lifts the inner pair to h0+5).
-	var brows: String = String(_f(&"brows", "soft"))
-	match brows:
-		"soft":
-			for x in [4, 5, 7, 8]:
-				v.set_voxel(x, h0 + 4, 6, _skin(2))
-		"thin":
-			for x in [4, 8]:
-				v.set_voxel(x, h0 + 4, 6, _skin(1))
-			for x in [5, 7]:
-				v.set_voxel(x, h0 + 4, 6, hair[1])
-		"thick":
-			for x in [4, 5, 7, 8]:
-				v.set_voxel(x, h0 + 4, 6, hair[1])
-		"heavy":
-			for x in [4, 5, 6, 7, 8]:
-				v.set_voxel(x, h0 + 4, 6, hair[2])
-			for x in [4, 8]:
-				v.set_voxel(x, h0 + 4, 7, hair[2])                         # the brow juts at the outer ends (a full
-				                                                           # ledge shadowed the eyes on deep skins)
-		"arched":
-			for x in [4, 8]:
-				v.set_voxel(x, h0 + 4, 6, hair[1])
-			for x in [5, 7]:
-				v.set_voxel(x, h0 + 4, 6, _skin(1))
-				v.set_voxel(x, h0 + 5, 6, hair[1])
-	# Eyes (row h0+3): white at the outer corner, iris inside, unless a preset says otherwise.
-	var eyes: String = String(_f(&"eyes", "level"))
-	var white: int = eye[1]
+	var bh := _g(&"beard")
+	var base := _skin(1)
+	var hi := _skin(0)
+	var sh := _skin(2)
+	var lid: int = feat[0]
+	var lip: int = feat[1]
+	var line: int = feat[2]
+	var brow: int = feat[3]
+	var beard_c: int = feat[4]
+	var white: int = feat[5]
+	var brow_soft: int = feat[6]
+	var stubble: int = feat[7]
+	var beard_edge: int = feat[8]
 	var iris: int = eye[0]
-	var outer := white
+	var fem: bool = String(_f(&"body", "masc")) == "fem"
+	var skin_ids: Array = _g(&"skin")
+	# One flat tone over the face plane (rows h0+1..h0+5); the sides and the back keep the head's own shading.
+	for y in range(h0, h0 + 6):
+		for x in range(4, 9):
+			if int(v.get_voxel(x, y, 6)) in skin_ids:
+				v.set_voxel(x, y, 6, base)
+	# Eyes: white at the outer corner, the iris inside, a skin bridge between; the lid line over both.
+	var eyes: String = String(_f(&"eyes", "level"))
+	v.set_voxel(4, h0 + 3, 6, white)
+	v.set_voxel(5, h0 + 3, 6, iris)
+	v.set_voxel(6, h0 + 3, 6, hi)
+	v.set_voxel(7, h0 + 3, 6, iris)
+	v.set_voxel(8, h0 + 3, 6, white)
+	for x in [4, 5, 7, 8]:
+		v.set_voxel(x, h0 + 4, 6, lid)
+	var brow_row := h0 + 5
 	match eyes:
 		"narrow":
-			outer = _skin(2)
-		"heavy":
-			# the whites stay (a deep skin otherwise loses the eye); the lid comes down over them
 			for x in [4, 5, 7, 8]:
-				if v.get_voxel(x, h0 + 4, 6) == _skin(2) or brows == "soft":
-					v.set_voxel(x, h0 + 4, 6, _skin(3))                      # the heavy lid
-			for x in [4, 8]:
-				if v.get_voxel(x, h0 + 4, 7) == 0:
-					v.set_voxel(x, h0 + 4, 7, _skin(2))                      # hooded at the outer corners
-		"deep":
-			outer = _skin(3)
-			for x in [4, 5, 7, 8]:
-				if v.get_voxel(x, h0 + 4, 7) == 0:
-					v.set_voxel(x, h0 + 4, 7, _skin(1))                      # the brow ridge over the hollow
+				v.set_voxel(x, h0 + 2, 6, sh)                                   # the lower lid: a squint
 		"wide":
-			for x in [4, 5, 7, 8]:
-				var cur := v.get_voxel(x, h0 + 4, 6)
-				if cur != _skin(2) and cur != 0:
-					v.set_voxel(x, h0 + 5, 6, cur)                            # brows lifted
-				v.set_voxel(x, h0 + 4, 6, _skin(0))
-	v.set_voxel(4, h0 + 3, 6, outer)
-	v.set_voxel(5, h0 + 3, 6, iris)
-	v.set_voxel(7, h0 + 3, 6, iris)
-	v.set_voxel(8, h0 + 3, 6, outer)
-	if eyes == "wide":
-		v.set_voxel(4, h0 + 3, 6, white)
-		v.set_voxel(8, h0 + 3, 6, white)
-	v.set_voxel(6, h0 + 3, 6, _skin(1))
-	if fem and outer == white:
-		# Lashes: the outer corner's top edge, one dark voxel each side, set back on the temple.
+			v.set_voxel(4, h0 + 4, 6, base)                                     # lid over the iris only: open
+			v.set_voxel(8, h0 + 4, 6, base)
+		"heavy":
+			for x in [4, 8]:
+				v.set_voxel(x, h0 + 4, 7, lid)                                  # hooded at the outer corners
+		"deep":
+			for x in [5, 7]:
+				v.set_voxel(x, h0 + 4, 7, sh)                                   # the brow bone over a set-back iris
+			v.set_voxel(4, h0 + 2, 6, sh)
+			v.set_voxel(8, h0 + 2, 6, sh)
+	if fem:
 		for lx: int in [3, 9]:
 			if v.get_voxel(lx, h0 + 3, 6) != 0:
-				v.set_voxel(lx, h0 + 3, 6, hair[2])
-	# Nose (x = 6; bridge at h0+3, tip at h0+2, z = 7 stands proud).
+				v.set_voxel(lx, h0 + 3, 6, lid)                                 # lashes at the outer corner
+	# Brows (row h0+5 over the lid line).
+	match String(_f(&"brows", "soft")):
+		"soft":
+			for x in [4, 5, 7, 8]:
+				v.set_voxel(x, brow_row, 6, brow_soft)
+		"thin":
+			for x in [5, 7, 8]:
+				v.set_voxel(x, brow_row, 6, brow_soft)
+			v.set_voxel(4, brow_row, 6, brow)
+			v.set_voxel(8, brow_row, 6, brow)
+		"thick":
+			for x in [4, 5, 7, 8]:
+				v.set_voxel(x, brow_row, 6, brow)
+		"heavy":
+			# A pale heavy brow on darker skin parts over the nose (two brows, not a band across the face).
+			var parted := pal.color_of(brow).get_luminance() > pal.color_of(base).get_luminance()
+			for x in ([4, 5, 7, 8] if parted else [4, 5, 6, 7, 8]):
+				v.set_voxel(x, brow_row, 6, brow)
+			for x in [4, 8]:
+				v.set_voxel(x, brow_row, 7, brow)                               # the brow juts at its ends
+		"arched":
+			v.set_voxel(5, brow_row, 6, brow)
+			v.set_voxel(7, brow_row, 6, brow)
+			v.set_voxel(4, h0 + 4, 6, brow)                                     # falling to the outer corners
+			v.set_voxel(8, h0 + 4, 6, brow)
+	# Nose (x = 6): the bridge between the eyes, the tip proud at h0+2, its shadow under it.
 	match String(_f(&"nose", "straight")):
 		"straight":
-			v.set_voxel(6, h0 + 2, 7, _skin(1))
-			v.set_voxel(6, h0 + 3, 7, _skin(0))
-			v.set_voxel(6, h0 + 2, 6, _skin(2))
+			v.set_voxel(6, h0 + 2, 7, base)
+			v.set_voxel(6, h0 + 3, 7, hi)
 		"button":
-			v.set_voxel(6, h0 + 2, 7, _skin(0))
-			v.set_voxel(6, h0 + 2, 6, _skin(2))
+			v.set_voxel(6, h0 + 2, 7, hi)
 		"broad":
-			v.set_voxel(6, h0 + 2, 7, _skin(1))
-			v.set_voxel(6, h0 + 3, 7, _skin(0))
-			v.set_voxel(5, h0 + 2, 7, _skin(2))
-			v.set_voxel(7, h0 + 2, 7, _skin(2))
-			v.set_voxel(6, h0 + 2, 6, _skin(2))
+			v.set_voxel(6, h0 + 2, 7, base)
+			v.set_voxel(6, h0 + 3, 7, hi)
+			v.set_voxel(5, h0 + 2, 6, sh)
+			v.set_voxel(7, h0 + 2, 6, sh)
 		"long":
-			v.set_voxel(6, h0 + 4, 7, _skin(1))
-			v.set_voxel(6, h0 + 3, 7, _skin(0))
-			v.set_voxel(6, h0 + 2, 7, _skin(1))
-			v.set_voxel(6, h0 + 1, 7, _skin(2))
-			v.set_voxel(6, h0 + 2, 6, _skin(2))
+			v.set_voxel(6, h0 + 4, 7, hi)
+			v.set_voxel(6, h0 + 3, 7, hi)
+			v.set_voxel(6, h0 + 2, 7, base)
 		"hooked":
-			v.set_voxel(6, h0 + 4, 7, _skin(0))
-			v.set_voxel(6, h0 + 3, 7, _skin(0))
-			v.set_voxel(6, h0 + 2, 7, _skin(2))
-			v.set_voxel(6, h0 + 2, 6, _skin(3))
-	# Beard on the face (rows h0..h0+2) before the mouth, so the mouth reads through it.
+			v.set_voxel(6, h0 + 4, 7, hi)
+			v.set_voxel(6, h0 + 3, 7, base)
+			v.set_voxel(6, h0 + 2, 7, sh)
+			v.set_voxel(6, h0 + 1, 7, sh)
+	v.set_voxel(6, h0 + 2, 6, sh)                                               # under the nose
+	# Mouth (row h0+1): a lip line, lip tone at its ends.
 	var beard: String = String(_f(&"beard", "none"))
-	if beard in ["short", "full", "long", "forked"]:
-		for x in range(4, 9):
-			v.set_voxel(x, h0, 6, bh[1])
-		v.set_voxel(4, h0 + 1, 6, bh[1])
-		v.set_voxel(8, h0 + 1, 6, bh[1])
-		for z in range(2, 6):
-			v.set_voxel(3, h0, z, bh[2])
-			v.set_voxel(9, h0, z, bh[2])
-		if beard != "short":
-			for x in range(5, 8):
-				v.set_voxel(x, h0, 7, bh[2])
-			# the cheeks under the eyes stay skin: a pale beard there joined the eye whites and the brows into
-			# one bar on dark skins (D-row: faces read at voxel scale)
-			for z in range(3, 6):
-				v.set_voxel(3, h0 + 1, z, bh[2])
-				v.set_voxel(9, h0 + 1, z, bh[2])
-	elif beard == "moustache":
-		v.set_voxel(4, h0 + 1, 6, bh[1])
-		v.set_voxel(8, h0 + 1, 6, bh[1])
-		v.set_voxel(5, h0 + 2, 6, bh[1])
-		v.set_voxel(7, h0 + 2, 6, bh[1])
-	elif beard == "stubble":
-		for x in range(4, 9):
-			v.set_voxel(x, h0, 6, bh[2] if (x % 2 == 0) else _skin(3))
-		v.set_voxel(4, h0 + 1, 6, bh[2])
-		v.set_voxel(8, h0 + 1, 6, bh[2])
-	# Mouth (row h0+1).
-	var lip := _skin(3)
+	var bearded := beard in ["short", "full", "long", "forked"]
 	match String(_f(&"mouth", "neutral")):
 		"neutral":
-			for x in range(5, 8):
-				v.set_voxel(x, h0 + 1, 6, lip)
+			v.set_voxel(5, h0 + 1, 6, lip)
+			v.set_voxel(6, h0 + 1, 6, line)
+			v.set_voxel(7, h0 + 1, 6, lip)
 		"thin":
-			v.set_voxel(5, h0 + 1, 6, _skin(2))
-			v.set_voxel(6, h0 + 1, 6, lip)
-			v.set_voxel(7, h0 + 1, 6, _skin(2))
-		"full":
 			for x in range(5, 8):
-				v.set_voxel(x, h0 + 1, 6, lip)
-			if not beard in ["short", "full", "long", "forked"]:
-				v.set_voxel(6, h0, 6, _skin(2))
-			if v.get_voxel(6, h0 + 1, 7) == 0:
-				v.set_voxel(6, h0 + 1, 7, _skin(2))
+				v.set_voxel(x, h0 + 1, 6, line)
+		"full":
+			v.set_voxel(5, h0 + 1, 6, lip)
+			v.set_voxel(6, h0 + 1, 6, line)
+			v.set_voxel(7, h0 + 1, 6, lip)
+			if not bearded:
+				v.set_voxel(6, h0, 6, lip)                                      # the lower lip
 		"wide":
-			for x in range(4, 9):
-				v.set_voxel(x, h0 + 1, 6, lip)
+			v.set_voxel(4, h0 + 1, 6, lip)
+			for x in range(5, 8):
+				v.set_voxel(x, h0 + 1, 6, line)
+			v.set_voxel(8, h0 + 1, 6, lip)
 		"stern":
 			for x in range(5, 8):
-				v.set_voxel(x, h0 + 1, 6, lip)
-			if not beard in ["short", "full", "long", "forked"]:
-				v.set_voxel(4, h0, 6, _skin(3))
-				v.set_voxel(8, h0, 6, _skin(3))
+				v.set_voxel(x, h0 + 1, 6, line)
+			if not bearded:
+				v.set_voxel(4, h0, 6, sh)                                       # the corners turned down
+				v.set_voxel(8, h0, 6, sh)
+	# Beards: the jaw (h0) and the mouth's corners (h0+1) only; nothing on the cheekbone row or above.
+	if bearded:
+		for x in range(4, 9):
+			v.set_voxel(x, h0, 6, beard_c)
+		v.set_voxel(4, h0 + 1, 6, beard_c)
+		v.set_voxel(8, h0 + 1, 6, beard_c)
+		for z in range(2, 6):
+			v.set_voxel(3, h0, z, beard_edge)
+			v.set_voxel(9, h0, z, beard_edge)
+		if beard != "short":
+			for x in range(5, 8):
+				v.set_voxel(x, h0, 7, beard_c)
+			for z in range(3, 6):
+				v.set_voxel(3, h0 + 1, z, beard_edge)
+				v.set_voxel(9, h0 + 1, z, beard_edge)
+	elif beard == "moustache":
+		for x in [4, 5, 7, 8]:
+			v.set_voxel(x, h0 + 1, 6, beard_c)                                  # over the lip, the line between
+		v.set_voxel(4, h0, 6, beard_c)
+		v.set_voxel(8, h0, 6, beard_c)
+	elif beard == "stubble":
+		for x in range(4, 9):
+			v.set_voxel(x, h0, 6, stubble)
+		v.set_voxel(4, h0 + 1, 6, stubble)
+		v.set_voxel(8, h0 + 1, 6, stubble)
 	_marks(h0)
 
 
@@ -364,7 +394,7 @@ func _marks(h0: int) -> void:
 					v.set_voxel(5, h0 + 2, 6, sc[0])
 				v.set_voxel(5, h0 + 1, 6, sc[0])
 			"freckles":
-				var fr: int = _skin(3)
+				var fr: int = _skin(2)
 				for p: Vector3i in [Vector3i(4, h0 + 2, 6), Vector3i(8, h0 + 2, 6), Vector3i(5, h0 + 2, 6)]:
 					if on_skin.call(p.x, p.y, p.z):
 						v.set_voxel(p.x, p.y, p.z, fr)
