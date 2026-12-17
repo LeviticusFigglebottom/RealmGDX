@@ -46,10 +46,10 @@ func _initialize() -> void:
 		elif a == "hands=1":            # <item>.png: his own eyes, and his hands from two sides, in four poses, large
 			_hands = true
 			_cols = ["idle", "guard", "wind", "contact"]
-		elif a == "eyes=1":             # <item>.png: the same four poses through his own eyes only, two by two
+		elif a == "eyes=1":             # <item>.png: eight moments through his own eyes only, two by four
 			_hands = true
 			_eyes = true
-			_cols = ["idle", "guard", "wind", "contact"]
+			_cols = ["carry", "idle", "walk", "guard", "wind", "contact", "follow", "follow2"]
 		elif a.begins_with("kit="):
 			_kit = a.substr(4)
 		elif a.begins_with("dir="):
@@ -191,6 +191,13 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 			"idle":                     # the hero as he stands in play: ready whenever a weapon is in his hand
 				actor.anim.ready = true
 				_tick(actor, vm, 90, item, vitem, 0.0)
+			"walk":
+				actor.anim.ready = true
+				actor.anim.speed = 1.6
+				_tick(actor, vm, 75, item, vitem, 0.0)
+				actor.anim.speed = 0.0
+			"follow2":                  # the slow way home
+				_tick(actor, vm, 14, item, vitem, 0.0)
 			"guard":
 				actor.anim.ready = true
 				if bow:
@@ -278,7 +285,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 		_tick(actor, vm, 1, item, vitem, 0.0)
 	if _hands:
 		var cell := shots[0].get_size()
-		var grid := Vector2i(2, 2) if _eyes else Vector2i(_cols.size(), 3)
+		var grid := Vector2i(2, 4) if _eyes else Vector2i(_cols.size(), 3)
 		var all := Image.create(cell.x * grid.x, cell.y * grid.y, false, Image.FORMAT_RGB8)
 		for i in shots.size():
 			all.blit_rect(shots[i], Rect2i(Vector2i.ZERO, cell), (Vector2i(i % 2, i / 2) if _eyes else Vector2i(i / 3, i % 3)) * cell)

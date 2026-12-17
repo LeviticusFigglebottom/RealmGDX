@@ -69,6 +69,7 @@ static var _mesh_cache := {}
 ## first time it is shown), while the nock marker and the nocked arrow slide smoothly between them.
 class BowRig extends Node3D:
 	var draw_amount := 0.0
+	var laid := 0.0                 # first person: an arrow lies ready on the undrawn bow (0 none .. 1 on the string)
 	var mesh_inst: MeshInstance3D
 	var nock: Marker3D
 	var arrow_node: Node3D
@@ -93,8 +94,9 @@ class BowRig extends Node3D:
 		var b: Vector3 = frames[mini(i + 1, frames.size() - 1)].nock
 		nock.position = a.lerp(b, k - float(i))
 		if arrow_node != null:
-			arrow_node.visible = draw_amount > 0.02
-			arrow_node.position = nock.position
+			var on := 1.0 if draw_amount > 0.02 else laid
+			arrow_node.visible = on > 0.02
+			arrow_node.position = nock.position - Vector3(0.0, 0.0, 0.6 * (1.0 - on))      # it slides on from behind
 
 
 ## Interactive staff: the crystal's glow voxels brighten with charge (an instance parameter on the shared

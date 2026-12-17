@@ -19,12 +19,11 @@ extends Node3D
 ## VM_SCALE; -z ahead, +x right, +y up). Includes smooth mouse-look inertia lag and damped recoil
 ## spring hooks for combat impacts, blocks, and Phase 5/6 weapon feel.
 ##
-## Framing (VOXEL_GEAR_SPEC 5.9): both forearms rise from the bottom corners of the screen, the fists sit
-## in the lower third, and what they hold is what the body holds: the weapon in the right hand, a strapped
-## shield on the left forearm (its back to the player), the bow in the left hand with the right on the
-## string. The kit (`fp_kit`) is read from the weapon itself: one_hand, shield, two_hand, polearm, bow,
-## staff, dagger. KIT_POSES holds each kit's rest, guard and driven-back poses; the swing keys (POSES) are
-## shared. The visible area is measured by coverage() (gate G-9: at most 15 % at rest).
+## Framing (the owner, 2026-12-17: handled like Skyrim): near and large, in from the edges. The weapon is in the right
+## hand (the upper one on a haft, the left below it), a strapped shield on the left forearm, its back to the player, the
+## bow in the left hand with the right on the string. The kit (`fp_kit`) is read from the weapon itself: one_hand, shield,
+## two_hand, polearm, bow, staff, dagger. Every hold and swing key is in ViewStances; here they are sampled on the body's
+## own clock, smoothed, swayed and put on the two arms.
 
 const S := 1.0 / 16.0
 const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
@@ -34,158 +33,11 @@ const SLEEVE_LONG := 5.0           # how many times its length the sculpted uppe
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
-const SHOULDER_R := Vector3(0.80, -1.30, -0.10)   # where the right arm comes from (off-screen, low right)
 const DRAW_ARM := Vector3(0.42, -0.35, 1.0)        # the string hand's forearm runs back beside the arrow, so only its fingers are in view
-const SHOULDER_L := Vector3(-0.80, -1.30, -0.10)
 ## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
 const WRIST_MAX := 1.31             # radians (75 degrees): how far the sleeve leaves the hand's line
 const FP_KITS: Array[StringName] = [&"one_hand", &"shield", &"two_hand", &"polearm", &"bow", &"staff", &"dagger"]
 
-## Viewmodel poses (anchor space). Blade family; the heavy family uses the same keys moved down (HEAVY_OFF).
-## Cuts cross the middle of the screen only around their mid key (the hit); the follow-through ends with the
-## fist on the lower edge (combat-anim r2: it used to leave the view for 0.2 s, an empty, flat beat).
-const POSES := {
-	&"ready": {grip = Vector3(0.74, -0.70, -1.05), blade = Vector3(0.02, 0.80, -0.60)},
-	&"block": {grip = Vector3(0.38, -0.30, -1.0), blade = Vector3(-0.98, 0.12, -0.15)},
-	&"lowered": {grip = Vector3(0.7, -0.95, -0.9), blade = Vector3(-0.2, 0.5, -0.85)},
-	&"right_wind": {grip = Vector3(0.72, -0.05, -1.05), blade = Vector3(0.35, 0.55, -0.75)},
-	&"right_mid": {grip = Vector3(0.15, -0.40, -1.15), blade = Vector3(-0.80, 0.05, -0.60)},
-	&"right_end": {grip = Vector3(-0.68, -0.44, -0.90), blade = Vector3(-0.75, -0.30, 0.55)},
-	&"left_wind": {grip = Vector3(-0.40, -0.05, -1.05), blade = Vector3(-0.35, 0.55, -0.75)},
-	&"left_mid": {grip = Vector3(0.20, -0.40, -1.15), blade = Vector3(0.80, 0.05, -0.60)},
-	&"left_end": {grip = Vector3(0.86, -0.46, -0.88), blade = Vector3(0.80, -0.30, 0.50)},
-	&"overhead_wind": {grip = Vector3(0.45, 0.18, -1.05), blade = Vector3(-0.10, 0.60, -0.80)},
-	&"overhead_mid": {grip = Vector3(0.20, -0.05, -1.15), blade = Vector3(-0.08, 0.30, -0.95)},
-	&"overhead_end": {grip = Vector3(0.15, -0.50, -0.95), blade = Vector3(-0.10, -0.85, -0.50)},
-	# The point drives along its own line (test_weapon_fit "thrust"): the blade is laid on the fist's travel.
-	&"thrust_wind": {grip = Vector3(0.75, -0.62, -0.55), blade = Vector3(-0.40, 0.22, -0.89)},
-	&"thrust_mid": {grip = Vector3(0.30, -0.35, -1.25), blade = Vector3(-0.40, 0.21, -0.89)},
-	&"thrust_end": {grip = Vector3(0.18, -0.30, -1.55), blade = Vector3(-0.34, 0.16, -0.93)},
-	&"shove_wind": {grip = Vector3(0.75, -0.75, -0.7), blade = Vector3(-0.1, 0.7, -0.7)},
-	&"shove_hit": {grip = Vector3(0.55, -0.55, -1.4), blade = Vector3(-0.1, 0.8, -0.6)},
-}
-const HEAVY_OFF := Vector3(0.0, -0.22, 0.1)
-## The staff's held casting coils (combat-anim r2): the charge is held here while the glow fills, so the staff
-## stays in sight, upright before the right side of the view (the shared keys moved down by HEAVY_OFF left the
-## view for the whole charge: 0.6 s of an empty screen).
-const STAFF_WIND := {
-	&"thrust_wind": {grip = Vector3(0.55, -0.50, -0.70), blade = Vector3(-0.38, 0.30, -0.87)},
-	&"right_wind": {grip = Vector3(0.72, -0.30, -1.0), blade = Vector3(0.30, 0.85, -0.40)},
-	&"left_wind": {grip = Vector3(-0.20, -0.30, -1.0), blade = Vector3(-0.30, 0.85, -0.40)},
-	&"overhead_wind": {grip = Vector3(0.45, 0.02, -1.0), blade = Vector3(-0.05, 0.85, -0.50)},
-}
-
-## The weapon hand at rest (`ready`), on guard (`block`), driven back (`lowered`) and carried out of a fight
-## (`relaxed`: lower and nearer, on the right, never over the middle of the view; CombatReadiness), per kit. Screen: the
-## view is 0.60 * depth high and 1.07 * depth wide each side of the centre, so a grip at (0.53, -0.37, -1.0)
-## stands half-way out to the right and 62 % of the way down.
-const KIT_POSES := {
-	&"one_hand": {
-		ready = {grip = Vector3(0.534, -0.372, -1.0), blade = Vector3(-0.35, 0.45, -0.82)},
-		block = {grip = Vector3(0.38, -0.30, -1.0), blade = Vector3(-0.98, 0.12, -0.15)},
-		lowered = {grip = Vector3(0.62, -0.50, -0.9), blade = Vector3(-0.25, 0.20, -0.95)},
-		relaxed = {grip = Vector3(0.60, -0.62, -0.80), blade = Vector3(-0.12, 0.10, -0.99)},
-	},
-	&"shield": {
-		ready = {grip = Vector3(0.534, -0.372, -1.0), blade = Vector3(-0.35, 0.45, -0.82)},
-		# Behind the board the sword waits cocked, point up.
-		block = {grip = Vector3(0.60, -0.40, -0.95), blade = Vector3(-0.12, 0.62, -0.77)},
-		lowered = {grip = Vector3(0.62, -0.50, -0.9), blade = Vector3(-0.25, 0.20, -0.95)},
-		relaxed = {grip = Vector3(0.60, -0.62, -0.80), blade = Vector3(-0.12, 0.10, -0.99)},
-	},
-	&"two_hand": {
-		ready = {grip = Vector3(0.52, -0.46, -0.85), blade = Vector3(-0.10, 0.62, -0.78)},
-		block = {grip = Vector3(0.40, -0.44, -1.02), blade = Vector3(-0.95, 0.28, -0.12)},
-		lowered = {grip = Vector3(0.56, -0.56, -0.85), blade = Vector3(-0.15, 0.40, -0.90)},
-		relaxed = {grip = Vector3(0.56, -0.66, -0.78), blade = Vector3(-0.18, 0.40, -0.90)},
-	},
-	&"polearm": {
-		ready = {grip = Vector3(0.385, -0.346, -0.8), blade = Vector3(-0.22, 0.16, -0.96)},
-		block = {grip = Vector3(0.42, -0.46, -1.08), blade = Vector3(-0.93, 0.33, -0.15)},
-		lowered = {grip = Vector3(0.44, -0.48, -0.8), blade = Vector3(-0.25, 0.02, -0.97)},
-		relaxed = {grip = Vector3(0.64, -0.52, -0.82), blade = Vector3(-0.06, 0.96, -0.27)},
-	},
-	&"staff": {
-		ready = {grip = Vector3(0.62, -0.36, -1.0), blade = Vector3(-0.10, 0.96, -0.26)},
-		block = {grip = Vector3(0.40, -0.34, -1.0), blade = Vector3(-0.55, 0.80, -0.22)},
-		lowered = {grip = Vector3(0.66, -0.46, -0.9), blade = Vector3(-0.05, 0.90, -0.43)},
-		relaxed = {grip = Vector3(0.66, -0.46, -0.95), blade = Vector3(-0.08, 0.96, -0.26)},
-	},
-	&"dagger": {
-		# short, so it lies across the view: pointed away from the eye it was a fist with a stub
-		ready = {grip = Vector3(0.36, -0.30, -0.82), blade = Vector3(-0.56, 0.64, -0.52)},
-		block = {grip = Vector3(0.30, -0.28, -0.95), blade = Vector3(-0.90, 0.40, -0.15)},
-		lowered = {grip = Vector3(0.50, -0.44, -0.85), blade = Vector3(-0.2, 0.1, -0.97)},
-		relaxed = {grip = Vector3(0.54, -0.60, -0.78), blade = Vector3(-0.15, 0.05, -0.99)},
-	},
-	# The bow is in the LEFT hand (OFF_POSES); this is the string hand, waiting low until it draws.
-	&"bow": {
-		ready = {grip = Vector3(0.50, -0.56, -0.85), blade = Vector3(-0.25, 0.25, -0.94)},
-		block = {grip = Vector3(0.50, -0.56, -0.85), blade = Vector3(-0.25, 0.25, -0.94)},
-		lowered = {grip = Vector3(0.55, -0.62, -0.8), blade = Vector3(-0.2, 0.1, -0.97)},
-		relaxed = {grip = Vector3(0.55, -0.62, -0.8), blade = Vector3(-0.2, 0.1, -0.97)},
-	},
-}
-
-## Heads that have a shape of their own are carried upright before the right side of the view with the flat toward the
-## eye: along the view a Dane axe showed its edge only and passed for a sword. `edge`: where the fist rolls the edge to
-## (its length: how far), instead of where the shoulder would have it.
-const ITEM_POSES := {
-	&"bastard_longsword": {ready = {grip = Vector3(0.50, -0.46, -0.88), blade = Vector3(-0.34, 0.58, -0.74), edge = Vector3(-0.80, 0.0, 0.0)}},
-	&"ash_spear": {ready = {grip = Vector3(0.40, -0.40, -0.85), blade = Vector3(-0.32, 0.30, -0.90), edge = Vector3(-0.70, 0.0, 0.0)}},
-	&"great_dane_axe": {ready = {grip = Vector3(0.44, -0.50, -0.95), blade = Vector3(-0.30, 0.68, -0.67), edge = Vector3(-0.85, 0.0, 0.0)}},
-	&"halberd": {ready = {grip = Vector3(0.44, -0.52, -0.95), blade = Vector3(-0.30, 0.62, -0.72), edge = Vector3(-0.85, 0.0, 0.0)}},
-	&"lucerne_warhammer": {ready = {grip = Vector3(0.44, -0.50, -0.95), blade = Vector3(-0.30, 0.68, -0.67), edge = Vector3(-0.85, 0.0, 0.0)}},
-}
-
-## The off hand: `grip` the fist, `up` the hand's +z (a shield's top edge, a bow's upper limb), `elbow` the
-## way the forearm leaves the fist. A strapped shield hangs low at rest, its top edge inside the lower third
-## and its back to the player; on guard it rises to cover the lower left of the view, below the crosshair.
-const OFF_POSES := {
-	&"shield": {
-		ready = {grip = Vector3(-0.43, -0.54, -0.95), up = Vector3(-0.05, 0.93, -0.36), elbow = Vector3(-0.90, -0.15, 0.40)},
-		block = {grip = Vector3(-0.24, -0.50, -0.90), up = Vector3(0.0, 0.97, -0.25), elbow = Vector3(-0.93, -0.20, 0.30)},
-		lowered = {grip = Vector3(-0.50, -0.62, -0.9), up = Vector3(-0.10, 0.85, -0.50), elbow = Vector3(-0.85, -0.20, 0.50)},
-	},
-	# A buckler is in the fist, its face out over the knuckles: `aim` is where the face looks (forward, toward
-	# the threat on guard), the wrist turned so (weapons lane 12-17).
-	&"buckler": {
-		ready = {grip = Vector3(-0.44, -0.40, -0.95), up = Vector3(0.0, 0.95, -0.30), elbow = Vector3(-0.50, -0.60, 0.62), aim = Vector3(0.25, 0.10, -0.96)},
-		block = {grip = Vector3(-0.16, -0.26, -1.0), up = Vector3(0.0, 0.97, -0.24), elbow = Vector3(-0.55, -0.60, 0.58), aim = Vector3(0.05, 0.05, -1.0)},
-		lowered = {grip = Vector3(-0.50, -0.50, -0.9), up = Vector3(0.0, 0.90, -0.44), elbow = Vector3(-0.50, -0.60, 0.62), aim = Vector3(0.35, 0.10, -0.93)},
-	},
-	# Half closed and low, its knuckles just inside the view; it comes up to ward, to balance a swing (`swing`) and, beside
-	# a staff, to cast (`cast`). Held up open it said "stop" beside every weapon.
-	&"empty": {
-		ready = {grip = Vector3(-0.50, -0.62, -0.98), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
-		block = {grip = Vector3(-0.44, -0.47, -0.98), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.52, 0.78)},
-		swing = {grip = Vector3(-0.48, -0.50, -0.95), up = Vector3(0.40, 0.88, -0.25), elbow = Vector3(-0.38, -0.50, 0.78)},
-		cast = {grip = Vector3(-0.40, -0.36, -0.95), up = Vector3(0.25, 0.45, -0.86), elbow = Vector3(-0.30, -0.75, 0.60)},
-		lowered = {grip = Vector3(-0.55, -0.68, -0.90), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
-	},
-	# The bow is canted across the view at rest, so its curve and the string read; drawn, it comes up beside the
-	# sight line with the arrow on the aim. `aim` is where the bow shoots; the wrist bends between it and the
-	# forearm, so the string runs beside the forearm and not through it (weapons lane).
-	&"bow": {
-		ready = {grip = Vector3(-0.40, -0.36, -0.98), up = Vector3(0.42, 0.84, -0.34), elbow = Vector3(-0.42, -0.62, 0.66), aim = Vector3(0.74, 0.30, -0.60)},
-		# drawn: the arrow lies under the right eye and runs away to the middle of the view; the string hand is at the
-		# right cheek, so the bow stands right of the middle and leans off the aim
-		drawn = {grip = Vector3(0.13, -0.25, -1.12), up = Vector3(0.30, 0.95, 0.02), elbow = Vector3(-0.62, -0.52, 0.59), aim = Vector3(-0.02, 0.06, -1.0)},
-		lowered = {grip = Vector3(-0.48, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.35, -0.66, 0.66), aim = Vector3(0.60, 0.30, -0.74)},
-	},
-}
-
-## The reins in first person (anchor space): both fists low and close before the body, the weapon carried low.
-## (On the lower edge of the view: the view is 0.60 * depth high, so y -0.42 at depth 0.85 is 82 % of the way down.)
-const RIDE_R := {grip = Vector3(0.24, -0.42, -0.85), blade = Vector3(0.45, -0.50, -0.74)}
-const RIDE_L := {grip = Vector3(-0.24, -0.42, -0.85), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
-## The view's share of a swing per direction (degrees: pitch, yaw, roll) for [coil, drive, follow-through].
-const VIEW_SWAY := {
-	&"right": [Vector3(0.8, -2.6, -1.4), Vector3(-1.4, 3.4, 2.0), Vector3(-0.8, 1.2, 0.8)],
-	&"left": [Vector3(0.8, 2.6, 1.4), Vector3(-1.4, -3.4, -2.0), Vector3(-0.8, -1.2, -0.8)],
-	&"overhead": [Vector3(1.8, 0.0, 0.4), Vector3(-2.8, 0.0, -0.4), Vector3(-1.0, 0.0, 0.0)],
-	&"thrust": [Vector3(0.8, -1.0, 0.0), Vector3(-1.8, 0.8, 0.0), Vector3(-0.6, 0.2, 0.0)],
-}
 const SWAY_MAX_POS := Vector3(0.055, 0.045, 0.03)
 const SWAY_MAX_ROT := Vector3(0.06, 0.08, 0.07)
 const RECOIL_MAX_POS := Vector3(0.16, 0.16, 0.24)
@@ -202,7 +54,7 @@ var _hand_meshes := {}             # "_r" / "_l" -> {shape: ArrayMesh}
 var weapon: Node3D
 var shield: Node3D                 # the off-hand shield (set_shield), on the left forearm or fist
 var family := &""
-var fp_kit := &"one_hand"          # which KIT_POSES row the hands use (kit_for)
+var fp_kit := &"one_hand"          # which ViewStances.HOLDS row the hands use (kit_for)
 var enabled := true
 
 ## Phase 5 / Phase 6 feel hooks: mouse-look inertia lag & damped impact recoil spring.
@@ -240,6 +92,8 @@ var _ride_cur := 0.0               # 0..1 the hands on the reins (smoothed)
 var _edge_w := 0.0                 # 0..1 how much the fist rolls the edge onto the blade's travel (live swing)
 var _edge_dir := Vector3.ZERO      # anchor space: where the tip is travelling
 var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
+var _laid := 1.0                   # bow: the next arrow on the string (0 none .. 1 there)
+var _board := {}                   # the shield's smoothed place (ViewStances.board)
 var _tip_prev := Vector3.ZERO
 var _tip_ok := false
 
@@ -621,9 +475,25 @@ func _rekit() -> void:
 	if arm_l != null:
 		arm_l.visible = weapon != null or shield != null
 	_cur_l = {}
+	_board = {}
+	if weapon != null and fp_kit != &"bow":
+		# on a haft the right hand is the upper one: the weapon stands that much lower in it
+		weapon.position = Vector3(0.0, -_upper(), 0.0)
 
 
-## Which OFF_POSES row the left arm uses (&"" = it follows the weapon's GripL).
+## How far up the haft from the butt hand's place the right hand holds it (0 for one hand).
+func _upper() -> float:
+	var gl := weapon.get_node_or_null("GripL") as Node3D if weapon != null and fp_kit in [&"two_hand", &"polearm"] else null
+	return gl.position.y + float(ViewStances.CHOKE.get(StringName(String(weapon.get_meta(&"archetype", ""))), 0.0)) if gl != null else 0.0
+
+
+## From the right fist to the weapon's end (m).
+func _length() -> float:
+	var tip := weapon.get_node_or_null("Tip") as Node3D if weapon != null else null
+	return tip.position.y - _upper() if tip != null else 0.7
+
+
+## Which ViewStances.OFF row the left arm uses (&"" = it follows the weapon's GripL).
 func _off_kit() -> StringName:
 	if fp_kit == &"bow":
 		return &"bow"
@@ -821,9 +691,9 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		exact = false                    # the bow is aimed and drawn, never swung
 
 	var k := 1.0 if (exact or dt <= 0.0) else (1.0 - exp(-16.0 * dt))
-	for key in [&"grip", &"blade"]:
-		var a: Vector3 = _cur.get(key, target[key])
-		var b: Vector3 = target[key]
+	for key in [&"grip", &"blade", &"fore"]:
+		var b: Vector3 = target.get(key, ViewStances.FORE)
+		var a: Vector3 = _cur.get(key, b)
 		_cur[key] = b if k >= 1.0 else (a.lerp(b, k) if key == &"grip" else a.slerp(b.normalized(), k).normalized())
 
 	var grip: Vector3 = _cur.grip
@@ -840,21 +710,25 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if g == &"trot":
 			post = smoothstep(0.0, 0.7, maxf(0.0, sin(ph)))
 		rein_nod = Vector3(0.0, -0.05 * post + sin(ph * 2.0) * 0.01 * (1.0 if g == &"trot" else 0.0), -cos(ph) * amp)
-		grip = grip.lerp((RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
-		_cur.blade = (_cur.blade as Vector3).normalized().slerp((RIDE_R.blade as Vector3).normalized(), _ride_cur)
-	# Walking: a small figure-eight bob, like Minecraft's hand.
+		grip = grip.lerp((ViewStances.RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
+		_cur.blade = (_cur.blade as Vector3).normalized().slerp((ViewStances.RIDE_R.blade as Vector3).normalized(), _ride_cur)
+	# Standing: breath. Walking: a figure of eight in time with the steps. Sprinting: lowered, tipped and pumping.
+	var tipped := 0.0
 	var bob_off := Vector3.ZERO
 	if player != null and player.get("anim") != null:
 		var anim: RigAnimator = player.anim
-		var bob := anim.gait_w * (0.5 + 0.5 * anim.run_w)
-		bob_off = Vector3(sin(anim.phase) * 0.035, -absf(cos(anim.phase)) * 0.045, 0.0) * bob
-		bob_off += Vector3(0, sin(anim.t * 1.6) * 0.006, 0)
+		var bob := anim.gait_w * (0.75 + 0.25 * anim.run_w) * sway_strength      # the head-bob setting, 0 under motion reduction
+		bob_off = Vector3(sin(anim.phase) * 0.034, -absf(cos(anim.phase)) * 0.040, 0.0) * bob
+		bob_off += Vector3(sin(anim.t * 0.8) * 0.004, sin(anim.t * 1.6) * 0.007, 0.0) * (1.0 - 0.6 * anim.gait_w)
+		if not exact and state in [&"ready", &"relaxed"] and fp_kit != &"bow":
+			tipped = smoothstep(0.6, 1.0, anim.run_w) * anim.gait_w * (1.0 - _ride_cur)
+			bob_off += Vector3(0.02, -0.07 + 0.030 * sin(anim.phase * 2.0), 0.05 * sin(anim.phase)) * tipped * Vector3(1.0, 1.0, sway_strength)
 	grip += bob_off
 
 	# Apply damped mouse-look inertia lag and recoil kick
 	grip += sway_offset + recoil_offset
 	var blade_dir: Vector3 = (_cur.blade as Vector3).normalized()
-	var total_rot := sway_rot + recoil_rot
+	var total_rot := sway_rot + recoil_rot + Vector3(-0.22, 0.0, 0.30) * tipped
 	if total_rot.length_squared() > 1e-8:
 		blade_dir = (Basis.from_euler(total_rot) * blade_dir).normalized()
 
@@ -867,18 +741,18 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else &"easy")
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
-		var rows: Dictionary = OFF_POSES[off]
-		var lt: Dictionary = rows.get(&"cast" if casts else &"swing" if busy else &"lowered" if state == &"relaxed" else state, rows[&"ready"])
+		var row := off if off == &"bow" else &"empty"
+		var lt := ViewStances.off(row, &"cast" if casts else &"swing" if busy else state)
 		if off == &"bow" and draw > 0.0:
-			lt = _mix_off(rows[&"ready"], rows[&"drawn"], smoothstep(0.0, 0.35, draw))
+			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), smoothstep(0.0, 0.35, draw))
 		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
 		_cur_l = lt.duplicate() if _cur_l.is_empty() else _mix_off(_cur_l, lt, kl)
 		var lgrip: Vector3 = (_cur_l.grip as Vector3) + bob_off * Vector3(-1.0, 1.0, 1.0) + (sway_offset + recoil_offset) * (1.0 if off == &"bow" else 0.6)
 		lgrip += _off_counter(off)
 		if _ride_cur > 0.001:
-			lgrip = lgrip.lerp((RIDE_L.grip as Vector3) + rein_nod, _ride_cur)
-			_cur_l.up = (_cur_l.up as Vector3).normalized().slerp((RIDE_L.up as Vector3).normalized(), _ride_cur)
-			_cur_l.elbow = (_cur_l.elbow as Vector3).normalized().slerp((RIDE_L.elbow as Vector3).normalized(), _ride_cur)
+			lgrip = lgrip.lerp((ViewStances.RIDE_L.grip as Vector3) + rein_nod, _ride_cur)
+			_cur_l.up = (_cur_l.up as Vector3).normalized().slerp((ViewStances.RIDE_L.up as Vector3).normalized(), _ride_cur)
+			_cur_l.elbow = (_cur_l.elbow as Vector3).normalized().slerp((ViewStances.RIDE_L.elbow as Vector3).normalized(), _ride_cur)
 		var ly := (_cur_l.elbow as Vector3).normalized()
 		var lz := (_cur_l.up as Vector3) - ly * (_cur_l.up as Vector3).dot(ly)
 		lz = lz.normalized() if lz.length_squared() > 0.0001 else Vector3.UP
@@ -892,6 +766,8 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			hand = Basis(hy.cross(hz), hy, hz) * RigPoseKit.UNSLANT
 		arm_l.transform = Transform3D(hand, lgrip - hand * (arm_l.get_node("Socket") as Node3D).position)
 		_point_sleeve(arm_l, arm_l.position + ly)
+		if shield != null:
+			_place_board(&"swing" if exact else state, bob_off * Vector3(-1.0, 1.0, 1.0) + (sway_offset + recoil_offset) * 0.6 + _off_counter(off), dt)
 
 	var string_w := 0.0
 	var on_string := Transform3D.IDENTITY
@@ -907,23 +783,28 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			var hb := Basis(y.cross(up), y, up)                # the string across the fingers, the thumb up
 			on_string = Transform3D(hb, np - hb * HandMesh.string_at(true, _hand_size()))
 			string_w = smoothstep(0.0, 0.35, draw)
+	if fp_kit == &"bow" and weapon != null:
+		var gone := player != null and player.get("anim") != null and float(player.anim._bow_rel_t) >= 0.0
+		_laid = 1.0 if dt <= 0.0 else move_toward(_laid, 0.0 if gone else 1.0, dt * (30.0 if gone else 3.5))
+		weapon.set(&"laid", smoothstep(0.0, 1.0, _laid))
+		weapon.call(&"set_draw_amount", draw)
 	var shake := _bow_fp(grip) if fp_kit == &"bow" and weapon != null else Vector3.ZERO
 
 	_rest_edge = _rest_edge.lerp((target.get("edge", Vector3.ZERO) as Vector3) * (1.0 - _ride_cur), 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0)
 	var lead := _edge_lead(grip, blade_dir, dt)
-	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, lead, _rest_edge * (1.0 - minf(lead.length(), 1.0)))
+	_place(arm_r, grip + shake, blade_dir, grip + shake + (_cur.fore as Vector3), lead, _rest_edge * (1.0 - minf(lead.length(), 1.0)))
 	if string_w > 0.0:
 		on_string.origin += shake
 		arm_r.transform = arm_r.transform.interpolate_with(on_string, string_w)
 		var hand := arm_r.get_node_or_null("Hand") as Node3D
 		if hand != null:
 			hand.transform = Transform3D.IDENTITY
-		_point_sleeve(arm_r, SHOULDER_R.lerp(arm_r.position + DRAW_ARM, string_w))
+		_point_sleeve(arm_r, arm_r.position + (_cur.fore as Vector3).lerp(DRAW_ARM, string_w))
 	if off == &"" and weapon != null and arm_l.visible:
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
-			var gl_anchor: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform * gl.position
-			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L)
+			var below: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.position
+			_place(arm_l, below, blade_dir, below + ViewStances.FORE_L)
 
 
 ## Single-edged gear: the edge must lead. The rest of the edged gear may lead with either edge (or face).
@@ -952,7 +833,7 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 	if not (arch in SINGLE_EDGED):
 		# Either edge: the one nearer where the fist's roll already has it (-y of the unrolled hold).
 		var z := blade.normalized()
-		var back := (SHOULDER_R - grip).normalized()
+		var back := (_cur.fore as Vector3).normalized()
 		var cur := -(back - z * back.dot(z))
 		if cur.dot(e) < 0.0:
 			e = -e
@@ -1002,7 +883,7 @@ func view_sway() -> Vector3:
 		var e := RigCombatMotion.envelopes(c, fsm.clip_t, fsm.heavy)
 		var k := (RigCombatMotion.HEAVY_K if fsm.heavy else 1.0) * (0.7 if fp_kit == &"staff" else 1.0)
 		var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
-		var row: Array = VIEW_SWAY.get(_swing_dir(fsm), VIEW_SWAY[&"right"])
+		var row: Array = ViewStances.VIEW_SWAY.get(_swing_dir(fsm), ViewStances.VIEW_SWAY[&"right"])
 		var deg: Vector3 = (row[0] as Vector3) * e.x * (1.0 + 0.5 * charge) + (row[1] as Vector3) * e.y + (row[2] as Vector3) * e.z
 		out += deg * (PI / 180.0) * k
 		var strain := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.0025 if fsm.heavy else 0.0012)
@@ -1049,7 +930,7 @@ func _on_anim_event(kind: StringName, info: Dictionary) -> void:
 					kick_view(Vector3(0.030, 0.0, 0.025))
 				_:
 					# Driven back into the body.
-					add_recoil(Vector3(0.0, -0.08, 0.22) * hk, Vector3(0.20, 0.0, 0.05) * hk)
+					add_recoil(Vector3(0.0, -0.10, 0.42) * hk, Vector3(0.36, 0.0, 0.08) * hk)
 					kick_view(Vector3(0.014, 0.0, 0.006) * hk)
 		&"flinch":
 			var d: Vector3 = info.get("local_dir", Vector3(0, 0, -1))
@@ -1104,11 +985,8 @@ static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 
 ## A rest / guard / driven-back pose of the current kit (a copy).
 func _kit_pose(kind: StringName) -> Dictionary:
-	var rows: Dictionary = KIT_POSES.get(fp_kit, KIT_POSES[&"one_hand"])
-	var own: Dictionary = ITEM_POSES.get(StringName(String(weapon.get_meta(&"archetype", ""))), {}) if weapon != null else {}
-	if own.has(kind):
-		return (own[kind] as Dictionary).duplicate()
-	return (rows.get(kind, rows[&"ready"]) as Dictionary).duplicate()
+	var item := StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &""
+	return ViewStances.hold(fp_kit, item, kind, _length())
 
 
 ## The pose the FSM asks for (anchor space).
@@ -1153,6 +1031,16 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 		b = _pose_for(keys[i + 1][1], ready)
 		home = _is_ready_key(keys[i + 1][1]) and not _is_ready_key(keys[i][1])
 		f = float(seg[1])
+		if i >= 2:
+			# Past the contact the eye needs longer than the body to see the weapon leave the view: the arm runs on to
+			# the end of its arc through the first moments of the hold. The contact itself stays where it is.
+			var live := float((c.active as Array)[1]) - float(c.windup)
+			var late := (ct - float(c.windup) - live * (1.0 - pow(0.5, 1.0 / RigCombatMotion.STRIKE_POW))) / (live * 0.63 + (0.10 if fsm.heavy else 0.07))
+			var out := 1.0 - pow(1.0 - clampf(late, 0.0, 1.0), 1.6)
+			if i == 2:
+				f = out
+			else:
+				a = _between(_pose_for(keys[2][1], ready), a, out)
 	elif ct > float(keys[0][0]):
 		a = _pose_for(keys[-1][1], ready)
 		b = a
@@ -1164,19 +1052,26 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 				f = (ct - float(keys[i][0])) / maxf(float(keys[i + 1][0]) - float(keys[i][0]), 0.0001)
 				f = f * f * (3.0 - 2.0 * f)
 				break
-	var grip := (a.grip as Vector3).lerp(b.grip, f)
+	var mix := _between(a, b, f)
+	var grip: Vector3 = mix.grip
 	var fb := f
 	if home:
 		# The recovery comes back low, under the target, and the blade only rises once the hand is home,
 		# so the cut crosses the middle of the screen once (at the hit) and not again on the way back.
-		grip.y -= sin(f * PI) * 0.45
+		grip.y -= sin(f * PI) * (0.85 if fp_kit in [&"two_hand", &"polearm"] else 0.45)
 		fb = f * f * f
 	var blade := (a.blade as Vector3).normalized().slerp((b.blade as Vector3).normalized(), fb).normalized()
+	var fore := (a.fore as Vector3).slerp(b.fore, fb).normalized()
 	if fsm.state == ActionFSM.State.WINDUP and fsm.charge() > 0.0:
 		var deep := fsm.charge() * 0.15
 		grip += (grip - (ready.grip as Vector3)) * deep
 	grip += _swing_body(c, fsm)
-	return {grip = grip, blade = blade}
+	return {grip = grip, blade = blade, fore = fore, edge = (a.edge as Vector3).lerp(b.edge, fb)}
+
+
+static func _between(a: Dictionary, b: Dictionary, f: float) -> Dictionary:
+	return {grip = (a.grip as Vector3).lerp(b.grip, f), blade = (a.blade as Vector3).slerp(b.blade, f).normalized(),
+		fore = (a.fore as Vector3).slerp(b.fore, f).normalized(), edge = (a.edge as Vector3).lerp(b.edge, f)}
 
 
 ## What the body's swing does to the first-person hands (combat-anim): the coil draws them back toward the
@@ -1201,7 +1096,7 @@ func _swing_body(c: Dictionary, fsm: ActionFSM) -> Vector3:
 			coil = Vector3(0.04, -0.02, 0.22)
 			drive = Vector3(-0.02, 0.0, -0.30)
 	var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
-	var out := (coil * e.x * (1.0 + 0.45 * charge) + drive * e.y + Vector3(0.0, -0.05, 0.0) * e.z) * k
+	var out := (coil * e.x * (1.0 + 0.45 * charge) + drive * e.y + Vector3(0.0, -0.05, 0.0) * e.z) * k * 0.45    # near the eye a little is much
 	var strain := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.012 if fsm.heavy else 0.006)
 	if strain > 0.0 and player != null and player.get("anim") != null:
 		var t: float = player.anim.t
@@ -1225,11 +1120,10 @@ static func _key_tail(style_pose: StringName) -> StringName:
 
 
 static func _is_ready_key(style_pose: StringName) -> bool:
-	return not POSES.has(_key_tail(style_pose)) or _key_tail(style_pose) == &"ready"
+	return not (ViewStances.SWINGS.one as Dictionary).has(_key_tail(style_pose))
 
 
-## A key pose name from the style (e.g. &"blade_right_wind") -> a viewmodel pose. Two-handed kits swing
-## the shared keys a little lower (HEAVY_OFF); "<family>_ready" is the kit's own rest pose.
+## A key pose name from the style (e.g. &"blade_right_wind") -> a viewmodel pose; "<family>_ready" is the kit's own rest.
 func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 	if _is_ready_key(style_pose):
 		return ready if not ready.is_empty() else _kit_pose(&"ready")
@@ -1237,14 +1131,10 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 	if fp_kit == &"staff" and player != null and player.get("fsm") != null:
 		var gd := _swing_dir(player.fsm)
 		var cut := String(tail).rfind("_")
-		if cut > 0 and gd != (player.fsm as ActionFSM).dir and POSES.has(StringName(String(gd) + String(tail).substr(cut))):
-			tail = StringName(String(gd) + String(tail).substr(cut))
-	var out: Dictionary = (POSES[tail] as Dictionary).duplicate()
-	if fp_kit == &"staff" and STAFF_WIND.has(tail):
-		return (STAFF_WIND[tail] as Dictionary).duplicate()
-	if fp_kit in [&"two_hand", &"polearm", &"staff"]:
-		out.grip = (out.grip as Vector3) + HEAVY_OFF
-	return out
+		var other := StringName(String(gd) + String(tail).substr(cut)) if cut > 0 else tail
+		if gd != (player.fsm as ActionFSM).dir and (ViewStances.SWINGS.one as Dictionary).has(other):
+			tail = other
+	return ViewStances.key(fp_kit, tail, _length())
 
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back
@@ -1258,7 +1148,7 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 	var side := -1.0 if arm == arm_r else 1.0
 	var k := Vector3(0.0, 0.5, 0.85)
 	k = (k - z * k.dot(z)).normalized()
-	y += k.cross(z) * -side * 0.22 if k.length_squared() > 0.5 else Vector3.ZERO
+	y += k.cross(z) * -side * 0.25 * clampf(1.0 - y.length() / 0.4, 0.0, 1.0)
 	if y.length_squared() < 0.0004:
 		y = Vector3.UP - z * z.y
 	y = y.normalized()
@@ -1280,6 +1170,24 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead 
 	if hand != null:
 		hand.transform = on
 	_point_sleeve(arm, shoulder, on)
+
+
+## Puts the left arm so that the shield stands where ViewStances has it: the board decides, the arm behind it follows.
+func _place_board(state: StringName, shake: Vector3, dt: float) -> void:
+	var to := ViewStances.board(StringName(String(shield.get_meta(&"shield_kind", ""))), state)
+	var k := 1.0 if dt <= 0.0 or _board.is_empty() else 1.0 - exp(-13.0 * dt)
+	_board = to if _board.is_empty() else {centre = (_board.centre as Vector3).lerp(to.centre, k), turn = (_board.turn as Vector3).lerp(to.turn, k)}
+	var bas := ViewStances.board_basis(_board.turn) * Basis.from_euler(Vector3(-recoil_rot.x, recoil_rot.y, 0.0) * 0.5)
+	var mark := shield.get_node_or_null("ShieldCenter") as Node3D
+	var want := Transform3D(bas, (_board.centre as Vector3) + shake - bas * (mark.position if mark != null else Vector3.ZERO))
+	var fore := arm_l.get_node("Fore") as Node3D
+	var strapped := shield.get_parent() == _shield_mount
+	if strapped:
+		fore.transform = Transform3D.IDENTITY
+	var holder := (_shield_mount.transform if strapped else (arm_l.get_node("Socket") as Node3D).transform) * shield.transform
+	arm_l.transform = want * holder.affine_inverse()
+	if not strapped:
+		_point_sleeve(arm_l, arm_l.position + ViewStances.FORE_L)
 
 
 ## Rolls the hand's +y about the blade `z` until the edge (-y) faces `to`, as far as `to` is long.
