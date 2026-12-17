@@ -1024,7 +1024,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"debug_toggle_history"):
 		request_history_toggle()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"debug_toggle_hints"):
+	elif OS.is_debug_build() and (OS.get_cmdline_user_args().has("--dev-shortcuts") or OS.get_cmdline_args().has("--dev-shortcuts")) \
+			and event.is_action_pressed(&"debug_toggle_hints", false, true):
 		_show_hints = not _show_hints
 		_update_hud()
 		get_viewport().set_input_as_handled()

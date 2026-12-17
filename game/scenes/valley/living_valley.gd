@@ -272,6 +272,19 @@ func journey_state() -> Dictionary:
 	return out
 
 
+## prod-ui: pages show the hero's name, never the simulations' "Slot_0" handle (PlayerWords).
+func _register_hero_name() -> void:
+	var nm := ""
+	if session != null:
+		var cr: Variant = session.journey.get("creator", {})
+		if cr is Dictionary and (cr as Dictionary).get("name") is String:
+			nm = String((cr as Dictionary)["name"]).strip_edges()
+		var bg: Variant = session.journey.get("background", {})
+		if nm == "" and bg is Dictionary:
+			nm = String((bg as Dictionary).get("character_name", "")).strip_edges()
+	preload("res://ui/kit/player_words.gd").set_hero_name(local_slot, nm)
+
+
 ## Writes the whole live session (Chronicle included) to `path` so a realm-travel return resumes it exactly.
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
@@ -1253,6 +1266,7 @@ func _bind_hud_orchestrator() -> void:
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
+	_register_hero_name()
 	hud_orchestrator.bind_world(ctx)
 	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -2397,13 +2411,14 @@ func action_context_interact() -> void:
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
+	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
+	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
 		action_rest_tavern()
-	elif pos.distance_to(smithy_w) < 8.0:
+	elif Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length() < ValleyHUD.SMITHY_REACH_M + 0.5:
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
 		if hud_orchestrator != null:
@@ -2540,6 +2555,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
+	elif _dev_shortcuts and OS.is_debug_build() and _action_pressed(event, &"debug_toggle_hints", true):
+		# Ctrl+F1, a developer chord: checked before toggle_help, whose F1 would also match the press.
+		if hud != null:
+			hud.show_hints = not hud.show_hints
+			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	elif _action_pressed(event, &"toggle_help"):
 		if hud != null:
 			hud.toggle_help()
@@ -2586,10 +2606,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_quick_save()
 	elif _action_pressed(event, &"quick_load"):
 		action_quick_load()
-	elif _action_pressed(event, &"debug_toggle_hints"):
-		if hud != null:
-			hud.show_hints = not hud.show_hints
-			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -2966,7 +2982,8 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 			continue
 		if dist > 0.25 and (to / dist).dot(face) < arc_cos:
 			continue
-		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl):
+		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
+		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
 			continue
 		if String(row["id"]) == locked_id:
 			return row
@@ -3060,7 +3077,16 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
-		player_actor.notify_contact(&"hit", feet + Vector3(0.0, 1.1, 0.0), String(res.get("target_id", "")))   # combat-anim beat
+		# The rig's contact beat (P2 combat-anim), on the frame the blow is decided, with what it met.
+		var contact_res := &"hit"
+		if bool(res.get("guard_broken", false)):
+			contact_res = &"guard_break"
+		elif bool(res.get("blocked", false)):
+			contact_res = &"blocked"
+		elif bool(res.get("defeated", false)):
+			contact_res = &"killed"
+		var contact_at: Vector3 = res.get("spark_pos", feet + Vector3(0.0, 1.1, 0.0))
+		player_actor.notify_contact(contact_res, contact_at, String(res.get("target_id", "")))
 		if combat_feel != null:
 			# Hit-stop (both sides hold the frame, spec 4.4 item 4), kick, shake, impact VFX, layered audio, knockback
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
@@ -3351,6 +3377,8 @@ func _tick_live_combat(dt: float) -> void:
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
 	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
+	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
+	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	_was_blocking = is_blocking
 
 	if player_actor.anim != null:
@@ -3444,6 +3472,27 @@ func _tick_live_combat(dt: float) -> void:
 	elif _in_dungeon and _dungeon_foes() != null:
 		_tick_dungeon_foes(dt, frozen)
 		_tick_combat_feedback(dt)
+
+
+## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
+## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
+func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
+	if player_actor == null or player_actor.rig == null:
+		return fallback
+	var sh := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	var bones: Dictionary = player_actor.rig.bones
+	var b: Node3D = bones.get(&"lower_arm_l" if sh else &"hand_r", null) as Node3D
+	if b == null or not is_instance_valid(b):
+		return fallback
+	var p := b.global_position + to_att * 0.18
+	var chin := player_actor.global_position.y + 1.25 * absf(player_actor.rig.scale.y)
+	p.y = minf(p.y, chin)
+	return p
+
+
+## RigActor.parry_judge for the local hero: is this slot's CombatSys parry window open (one authority, P3)?
+func _player_parry_open() -> bool:
+	return combat_sys != null and combat_sys.parry_open(local_slot)
 
 
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
@@ -3588,7 +3637,7 @@ func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").capitalize()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").capitalize()
-		hud.show_toast("Dropped: %s (%s) — Press [E] to equip" % [arch, tier])
+		hud.show_toast("Dropped: %s (%s). Press %s to take it up." % [arch, tier, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
@@ -3621,6 +3670,10 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 					# In first person the same spot would be at the eye: there it sits at guard height instead.
 					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
 					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
+					# P3 (lead review: block sparks over both heads): a blocked or parried blow sparks where it met,
+					# on the shield or the blade, a hand in front of the guard: under the faces, never over them.
+					if not fp_view and res in ["blocked", "guard_broken", "parry", "parried"]:
+						at = _guard_contact_point(to_att.normalized(), at)
 				break
 	var vfx_ok := combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx)
 	if (res == "parried" or res == "parry") and _in_dungeon:

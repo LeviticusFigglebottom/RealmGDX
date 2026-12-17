@@ -24,6 +24,7 @@ signal site_closed(slot_id: int, site_id: String)
 signal site_action_executed(slot_id: int, site_id: String, action_id: String, receipt: Dictionary)
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
 const SCHEMA_FORMAT := "realm_valley_wilderness_sites/1"
 const SCHEMA_VERSION := 1
@@ -609,16 +610,16 @@ func _build_site_mesh(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		var prompt_txt := "[E] Explore Landmark"
+		var prompt_txt := "Explore Landmark"
 		if site_id == "herbalist_glade":
-			prompt_txt = "[E] Forage & Brew"
+			prompt_txt = "Forage & Brew"
 		elif site_id == "standing_stone_shrine":
-			prompt_txt = "[E] Commune & Bless"
+			prompt_txt = "Commune & Bless"
 		elif site_id == "wildlife_tracking_blind":
-			prompt_txt = "[E] Track & Survey"
+			prompt_txt = "Track & Survey"
 		elif site_id == "quarry_outcrop":
-			prompt_txt = "[E] Prospect & Chip"
-		lbl.text = "%s\n%s" % [String(rec["title"]), prompt_txt]
+			prompt_txt = "Prospect & Chip"
+		lbl.text = "%s\n%s" % [String(rec["title"]), _KeyCapKit.prompt_line(&"interact", prompt_txt)]
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
