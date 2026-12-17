@@ -16,6 +16,7 @@ const EYE := 24.0 * S          # default eye height of a 26-voxel figure (lifted
 const EYE_CROUCH := 12.0 * S
 const JUMP := 3.6              # default jump m/s (lifted into DungeonSceneConfig)
 const CACHE := "user://dungeon_cache_v2.bin"
+const _Shipped := preload("res://core/shipped_cache.gd")
 ## WS9: voxel meshes draw in tiles of this many voxels (16 m) while collision keeps the config's chunk_size (4 m).
 ## 4 m tiles made ~110 mesh instances, each drawn once per pass and once per shadow split or omni face it falls in.
 const VISUAL_CHUNK := 512
@@ -27,6 +28,16 @@ var light_caster_sets: Node3D = null         # WS9b: world/light_caster_sets.gd 
 const ShadowProxyT := preload("res://world/shadow_proxy.gd")
 const LightCasterSetsT := preload("res://world/light_caster_sets.gd")
 const VoxelFlameFieldT := preload("res://rendering/voxel_flame_field.gd")
+const PlayerHudT := preload("res://ui/hud/scene_player_hud.gd")
+const ScenePauseMenuT := preload("res://ui/hud/scene_pause_menu.gd")
+const _DevGate := preload("res://core/dev_gate.gd")
+const DEV_SHORTCUT_ARG := "--dev-shortcuts"
+const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
+const PLACE_TITLE := "The Sunken Vault"
+const PLACE_LINE := "Beneath the drowned stair"
+
+## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
+signal return_to_menu_requested
 
 const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
 	&"move_forward",
@@ -110,6 +121,24 @@ var _reliquary_paused_walk := false
 var _hazards_paused_walk := false
 var _alcove_paused_walk := false
 var _teardown_done := false
+## Lane scenes: a player came here on a journey (a real window, not a test or capture script). The vault then starts
+## on foot at the entrance with the player's HUD, the gilt pause arch and F1 help; the free-fly camera, the F12 walk
+## toggle and the quick-view keys are developer tools (`--dev-shortcuts`).
+var vault_player_mode := false
+var vault_player_hud: PlayerHudT = null
+var vault_pause: ValleyPauseMenu = null
+var vault_prefs: ClientPrefsStore = null
+var vault_binder: InputBinder = null
+## A player's session: the player's own created hero (CreatorJourney), with the creator's weapons and voice, under
+## a PlayerController. The developer walker stays as an invisible proxy at the hero's feet (prompts, hazards).
+## 1: a player's session whatever the command line says, 0: never, -1: from the command line (_player_session).
+var player_session_override := -1
+var vault_hero: RigActor = null
+var vault_hero_pc: PlayerController = null
+var vault_loadout: WeaponLoadoutController = null
+var _vault_host: Object = null
+var _vault_dev_shortcuts := false
+var _vault_prompt_accum := 0.0
 
 
 func apply_scene_config(cfg: DungeonSceneConfig) -> void:
@@ -140,7 +169,9 @@ func _ready() -> void:
 	_build_audio()
 	_build_lights()
 	_build_dust()
-	_build_figures()
+	vault_player_mode = _player_session()
+	if not vault_player_mode:
+		_build_figures()   # scenes lane: the frozen villagers placed for scale are a developer's yardstick
 	_build_trader()
 	_build_doors()
 	_build_steam()
@@ -154,6 +185,177 @@ func _ready() -> void:
 	_alcove_build_sanctuary()
 	if mount_vault_hud:
 		_mount_vault_hud()
+	_vault_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
+	if vault_player_mode:
+		_mount_player_hud()
+
+
+## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
+## or `--player-session` after `--`.
+func _player_session() -> bool:
+	if player_session_override >= 0:
+		return player_session_override == 1   # set before the vault enters the tree (tests)
+	if OS.get_cmdline_user_args().has("--player-session"):
+		return true            # capture tools and tests that drive the player's path through the launcher
+	if DisplayServer.get_name() == "headless":
+		return false
+	var cmd := OS.get_cmdline_args()
+	if "--script" in cmd or "-s" in cmd:
+		return false
+	for a in OS.get_cmdline_user_args():
+		if _views.has(StringName(a)):
+			return false
+	return true
+
+
+func has_player_hud() -> bool:
+	return vault_player_hud != null and is_instance_valid(vault_player_hud)
+
+
+## Lane scenes: the player's HUD, the pause arch and the slot's prefs and keys; the journey starts on foot at the
+## entrance tunnel.
+func _mount_player_hud() -> void:
+	vault_prefs = ClientPrefsStore.new(true)
+	vault_binder = InputBinder.new(true)
+	vault_prefs.load_slot(local_slot)
+	vault_binder.load_slot(local_slot)
+	vault_binder.sync_from_client_prefs(local_slot, vault_prefs)
+	vault_binder.apply_slot_to_input_map(local_slot)
+	PlayerController._ensure_actions()
+	vault_player_hud = PlayerHudT.new()
+	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
+	add_child(vault_player_hud)
+	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
+		if m != null and is_instance_valid(m) and "host_prompt" in m:
+			m.set(&"host_prompt", true)
+	var host := ScenePauseMenuT.Host.new()
+	host.hud_orchestrator = vault_hud
+	host.input_binder = vault_binder
+	host.prefs_store = vault_prefs
+	host.local_slot = local_slot
+	host.on_block = func(on: bool) -> void:
+		if vault_player_hud != null and is_instance_valid(vault_player_hud):
+			vault_player_hud.set_blocked(on)
+		if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
+			vault_hero_pc.input_enabled = not on
+	host.on_resume = func(recapture: bool) -> void:
+		if recapture and _walking and DisplayServer.get_name() != "headless":
+			MouseCaptureOwner.gameplay(self, true)
+	host.on_return = func() -> void: return_to_menu_requested.emit()
+	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
+	add_child(vault_pause)
+	_vault_host = host
+	set_view(&"entrance")
+	_mount_hero.call_deferred()
+
+
+## The player's hero at the entrance: their created body (CreatorJourney.slot_desc_or, the slot the launcher
+## registered), the creator's loadout in hand, their voice; driven by a PlayerController with its own 1st/3rd
+## person cameras. The walker no longer collides; it follows the hero so the vault's prompts and traps still
+## measure from where the player stands.
+func _mount_hero() -> void:
+	if vault_hero != null:
+		return
+	if not _walking:
+		_toggle_walk()
+	var at := _walker.global_position
+	var yaw := wrapf(_yaw + PI, -PI, PI)        # the camera looks down -Z; a RigActor faces +Z
+	vault_hero = RigWorld.spawn_actor(self, at + Vector3(0, 0.05, 0), yaw, _mat_voxel, _mat_glow,
+		CreatorJourney.slot_desc_or(local_slot, RigParts.villager(RigWorld.look(local_slot))), &"blade", 1000 + local_slot)
+	vault_hero.name = "VaultHero_%d" % local_slot
+	vault_hero.slot = local_slot
+	vault_hero.face_yaw = yaw
+	vault_hero.step_over = true
+	if _capsule_node != null:
+		_capsule_node.disabled = true
+	register_fall_net_body(vault_hero, vault_hero.global_position)
+	notify_body_teleported(vault_hero, vault_hero.global_position)
+	if ResourceLoader.exists(HERO_VOICE_PATH):     # P5's HeroVoice (when the creator lane has merged)
+		(load(HERO_VOICE_PATH) as Script).call(&"mount", vault_hero, local_slot)
+	vault_hero_pc = PlayerController.new()
+	vault_hero_pc.cameras = DisplayServer.get_name() != "headless"
+	add_child(vault_hero_pc)
+	vault_hero_pc.attach(vault_hero, null, local_slot, {"prefs_store": vault_prefs, "input_binder": vault_binder})
+	if vault_hero_pc.cam != null:
+		vault_hero_pc.cam.make_current()
+	vault_loadout = WeaponLoadoutController.new(local_slot)
+	var cr := HeroLook.creator_for_slot(local_slot)
+	if cr.get("appearance") is Dictionary:
+		CreatorJourney.apply_loadout(vault_loadout, cr)
+	_vault_equip_active()
+	if _vault_host != null:
+		_vault_host.set(&"player_ctrl", vault_hero_pc)
+	if vault_pause != null:
+		move_child(vault_pause, -1)
+
+
+## The active loadout slot into the hero's hands (and the first-person view model), as the valley does.
+func _vault_equip_active() -> void:
+	if vault_loadout == null or vault_hero == null:
+		return
+	var mv := vault_loadout.get_active_moveset()
+	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	vault_hero.family = fam
+	if vault_hero.fsm != null:
+		vault_hero.fsm.family = fam
+	if vault_hero.anim != null:
+		vault_hero.anim.family = fam
+	vault_hero.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+	var wpn := vault_loadout.build_active_weapon_node()
+	var sh := vault_loadout.build_active_shield_node()
+	if vault_hero.rig != null:
+		vault_hero.rig.hold(&"weapon_r", wpn)
+		vault_hero.rig.hold(&"weapon_l", sh)
+	vault_hero.weapon = wpn
+	if vault_hero_pc != null and vault_hero_pc.cameras:
+		if wpn != null:
+			PlayerController._layer_all(wpn, PlayerController.FP_HIDE_LAYER)
+		if sh != null:
+			PlayerController._layer_all(sh, PlayerController.FP_HIDE_LAYER)
+		vault_hero_pc._weapon_seen = wpn
+		if vault_hero_pc.vm != null and is_instance_valid(vault_hero_pc.vm):
+			vault_hero_pc.vm.set_weapon(vault_loadout.build_active_weapon_node(), fam)
+			vault_hero_pc.vm.set_shield(vault_loadout.build_active_shield_node())
+
+
+## The walker proxy and the dungeon's own camera ride the hero: prompts, doors and step traps measure from the
+## hero's eyes, looking where the player looks.
+func _vault_follow_hero() -> void:
+	if vault_hero == null or not is_instance_valid(vault_hero):
+		return
+	_walker.global_position = vault_hero.global_position
+	_walker.velocity = Vector3.ZERO
+	var look_b := vault_hero_pc.cam.global_basis if (vault_hero_pc != null and vault_hero_pc.cam != null) else vault_hero.global_basis.rotated(Vector3.UP, PI)
+	_cam.global_transform = Transform3D(look_b, vault_hero.global_position + Vector3(0, _eye, 0))
+
+
+## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
+func _vault_prompt_words() -> String:
+	for m: Object in [alcove_sanctuary, reliquary_bridge, hazards_warden]:
+		if m != null and is_instance_valid(m):
+			var w := String(m.get(&"prompt_words"))
+			if w != "":
+				return w
+	var d := _door_in_reach()
+	if d != null:
+		if d.locked and not d.is_open:
+			return "The door is locked"
+		return "Close the door" if d.is_open else "Open the door"
+	return ""
+
+
+func _update_player_hud(delta: float, blocked: bool) -> void:
+	if vault_player_hud == null or not is_instance_valid(vault_player_hud):
+		return
+	vault_player_hud.update_actor(vault_hero, delta)
+	var paused := vault_pause != null and vault_pause.visible
+	vault_player_hud.set_blocked(blocked or paused or not _walking)
+	_vault_prompt_accum += delta
+	if blocked or _vault_prompt_accum < 1.0 / 15.0:
+		return
+	_vault_prompt_accum = 0.0
+	var w := _vault_prompt_words() if _walking else ""
+	vault_player_hud.set_prompt([[&"interact", w]] if w != "" else [])
 
 
 ## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.
@@ -580,44 +782,73 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 	var plan := cfg.build_dungeon_plan()
 	var builder := DungeonBuilder.new(plan)
 	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()
-	if use_cache and FileAccess.file_exists(CACHE):
-		var f := FileAccess.open(CACHE, FileAccess.READ)
-		if f != null and f.get_length() > 16:
-			var hdr_len := int(f.get_32())
-			if hdr_len > 0 and hdr_len < 4 * 1024 * 1024:
-				var hdr_bytes := f.get_buffer(hdr_len)
-				var parsed := RealmRng.parse_json_safe(hdr_bytes.get_string_from_utf8())
-				if bool(parsed.get("ok", false)) and parsed.get("value") is Dictionary:
-					var head: Dictionary = parsed["value"]
-					if String(head.get("key", "")) == key:
-						var comp_len := int(f.get_64())
-						var raw := f.get_buffer(comp_len)
-						var raw_sz := int(head.get("size", 0))
-						if raw_sz > 0 and not raw.is_empty():
-							builder.volume.create(plan.size)
-							builder.pal.apply_to(builder.volume)
-							builder.volume.set_data(raw.decompress(raw_sz, FileAccess.COMPRESSION_ZSTD))
-							builder.anchors = _decode_anchors(head.get("anchors", {}))
-							print("Dungeon: loaded from cache")
-							return builder
+	var ship_id := _ship_identity(cfg)
+	if use_cache:
+		var hit := _read_volume(CACHE, key, builder, plan)
+		if not hit:
+			# P1 perf: the copy shipped in the package for the default inn (keyed by content, not scripts).
+			var shipped := _Shipped.find("dungeon", ship_id)
+			hit = shipped != "" and _read_volume(shipped, "", builder, plan)
+		if hit:
+			print("Dungeon: loaded from cache")
+			return builder
 	builder.build()
 	if not use_cache:
 		return builder
 	var data := builder.volume.get_data()
 	var packed := data.compress(FileAccess.COMPRESSION_ZSTD)
-	var hdr_json := RealmRng.canonical_json({
-		"key": key,
-		"size": data.size(),
-		"anchors": _encode_anchors(builder.anchors),
-	})
-	var hdr_buf := hdr_json.to_utf8_buffer()
-	var w := FileAccess.open(CACHE, FileAccess.WRITE)
+	var anchors: Variant = _encode_anchors(builder.anchors)
+	_write_volume(CACHE, key, data.size(), packed, anchors)
+	if _Shipped.bake_dir() != "":
+		# The shipped copy's header holds its identity, not the script key, so an unrelated edit leaves it equal.
+		DirAccess.make_dir_recursive_absolute(_Shipped.bake_dir())
+		_write_volume(_Shipped.bake_dir().path_join(_Shipped.file_name("dungeon", ship_id)), ship_id, data.size(), packed,
+			anchors)
+	return builder
+
+
+static func _write_volume(path: String, key: String, raw_size: int, packed: PackedByteArray, anchors: Variant) -> void:
+	var hdr_buf := RealmRng.canonical_json({"key": key, "size": raw_size, "anchors": anchors}).to_utf8_buffer()
+	var w := FileAccess.open(path, FileAccess.WRITE)
 	if w != null:
 		w.store_32(hdr_buf.size())
 		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
 		w.store_buffer(packed)
-	return builder
+		w.close()
+
+
+## What the inn's volume is made of, without the scripts that make it: the shipped copy's key.
+static func _ship_identity(cfg: DungeonSceneConfig) -> String:
+	return "%d,%d,%d|%s" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z, cfg.config_fingerprint()]
+
+
+## Reads a cached volume into the builder. want_key "" takes any header (a shipped file, named by its identity).
+static func _read_volume(path: String, want_key: String, builder: DungeonBuilder, plan: DungeonPlan) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null or f.get_length() <= 16:
+		return false
+	var hdr_len := int(f.get_32())
+	if hdr_len <= 0 or hdr_len >= 4 * 1024 * 1024:
+		return false
+	var parsed := RealmRng.parse_json_safe(f.get_buffer(hdr_len).get_string_from_utf8())
+	if not bool(parsed.get("ok", false)) or not (parsed.get("value") is Dictionary):
+		return false
+	var head: Dictionary = parsed["value"]
+	if want_key != "" and String(head.get("key", "")) != want_key:
+		return false
+	var comp_len := int(f.get_64())
+	var raw := f.get_buffer(comp_len)
+	var raw_sz := int(head.get("size", 0))
+	if raw_sz <= 0 or raw.is_empty():
+		return false
+	builder.volume.create(plan.size)
+	builder.pal.apply_to(builder.volume)
+	builder.volume.set_data(raw.decompress(raw_sz, FileAccess.COMPRESSION_ZSTD))
+	builder.anchors = _decode_anchors(head.get("anchors", {}))
+	return true
 
 
 static func _encode_anchors(val: Variant) -> Variant:
@@ -689,6 +920,17 @@ func _generator_key() -> String:
 
 
 static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
+	# P1 perf: the scripts do not change while the game runs; their text is read once (about 100 ms of file reads).
+	var size_key := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
+	if not _gen_key_memo.has(size_key):
+		_gen_key_memo[size_key] = _generator_key_read(cfg)
+	return String(_gen_key_memo[size_key])
+
+
+static var _gen_key_memo := {}
+
+
+static func _generator_key_read(cfg: DungeonSceneConfig) -> String:
 	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
@@ -718,15 +960,44 @@ func _make_materials() -> void:
 
 
 func _build_meshes() -> void:
+	while not build_meshes_step():
+		pass
+
+
+## P1 perf: the world meshes as a resumable job. Each call does part of it and returns true when it is done; with
+## mesh_slice_us > 0 a call stops after that many microseconds and never waits for workers (InnEvening's staged
+## build calls it once a frame). With mesh_slice_us == 0 (the default) it waits and runs to the end in one call.
+var mesh_slice_us := 0
+var _mb := {}
+
+
+func build_meshes_step() -> bool:
 	var cfg := _ensure_scene_config()
-	var root := Node3D.new()
-	root.name = "Voxels"
-	add_child(root)
-	dungeon_collision_shape_count = 0
-	dungeon_backface_shape_count = 0
-	if visual_chunk_voxels > cfg.chunk_size:
-		_build_meshes_tiled(cfg, root)
-		return
+	if _mb.is_empty():
+		var root := Node3D.new()
+		root.name = "Voxels"
+		add_child(root)
+		dungeon_collision_shape_count = 0
+		dungeon_backface_shape_count = 0
+		_mb = {"root": root, "phase": 0, "i": 0}
+		if visual_chunk_voxels <= cfg.chunk_size:
+			_build_meshes_chunked(cfg, root)
+			_mb = {}
+			return true
+		start_visual_tiles()
+		_mb["meshes"] = _tiles_pre["meshes"]
+		_mb["grp"] = _tiles_pre["grp"]
+		_mb["cgrp"] = _tiles_pre["cgrp"]
+		_mb["faces"] = _tiles_pre["faces"]
+		_mb["cols"] = _tiles_pre["cols"]
+		_tiles_pre = {}
+	var done := _build_meshes_tiled(cfg, _mb["root"] as Node3D)
+	if done:
+		_mb = {}
+	return done
+
+
+func _build_meshes_chunked(cfg: DungeonSceneConfig, root: Node3D) -> void:
 	# All chunks mesh in parallel in the engine; collision comes back already merged into large
 	# rectangles, so the physics shapes are small and quick to build.
 	for c: Dictionary in builder.volume.build_chunks(cfg.chunk_size, cfg.voxel_scale, cfg.voxel_offset, cfg.collision_enabled):
@@ -742,10 +1013,15 @@ func _build_meshes() -> void:
 		root.add_child(mi)
 
 
-## P1 perf: the visual tiles' meshing, started on worker threads as soon as the volume is final (InnEvening calls
-## this right after bake_sky, so the meshing runs under its materials and MatterSim region); _build_meshes_tiled
-## waits for it. Nothing may write the volume in between.
+## P1 perf: the visual tiles' meshing and the collision columns' faces, started on worker threads as soon as the
+## volume is final (InnEvening calls this right after carving its region out of it, so the work runs under its
+## materials and MatterSim region); _build_meshes_tiled takes them. Nothing may write the volume in between.
 var _tiles_pre := {}
+
+
+## True when the tiles started by start_visual_tiles are meshed (or none were started): _build_meshes will not wait.
+func visual_tiles_ready() -> bool:
+	return _tiles_pre.is_empty() or WorkerThreadPool.is_group_task_completed(int(_tiles_pre["grp"]))
 
 
 func start_visual_tiles() -> void:
@@ -761,65 +1037,119 @@ func start_visual_tiles() -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
 		tiles.size(), -1, true, "dungeon visual tiles")
-	_tiles_pre = {"grp": grp, "meshes": meshes}
-
-
-## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same materials)
-## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
-## shape count). Both run on worker threads in the engine.
-func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
-	var vol := builder.volume
-	var sz := vol.get_size()
-	var sc := cfg.voxel_scale
-	var off := cfg.voxel_offset
-	if _tiles_pre.is_empty():
-		start_visual_tiles()
-	var meshes: Array = _tiles_pre["meshes"]
-	var grp: int = _tiles_pre["grp"]
-	_tiles_pre = {}
-	var lt := Time.get_ticks_usec()
-	LoadTrace.wait_group(grp)
-	LoadTrace.add("dungeon.tiles_wait", lt)
-	lt = Time.get_ticks_usec()
-	for m: ArrayMesh in meshes:
-		if m == null or m.get_surface_count() == 0:
-			continue
-		var mi := MeshInstance3D.new()
-		mi.mesh = m
-		for i in m.get_surface_count():
-			mi.set_surface_override_material(i, _mat_glow if m.surface_get_name(i) == "glow" else _mat_voxel)
-		ShadowProxyT.visual_only(mi)
-		root.add_child(mi)
-		var twin := ShadowProxyT.sway_twin(m, _mat_voxel)
-		if twin != null:
-			twin.layers = LightCasterSetsT.AREA_LAYER   # the pooled omnis cast their own sway (light_caster_sets.gd)
-			root.add_child(twin)
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.
-	var cols := _xz_tiles(sz, cfg.chunk_size)
+	var cols := _xz_tiles(vol.get_size(), cfg.chunk_size)
 	var faces: Array = []
 	faces.resize(cols.size())
 	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
 		cols.size(), -1, true, "dungeon collision")
-	LoadTrace.add("dungeon.tiles_add", lt)
+	_tiles_pre = {"grp": grp, "meshes": meshes, "cgrp": cgrp, "faces": faces, "cols": cols}
+
+
+## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same materials)
+## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
+## shape count). Both run on worker threads in the engine. P1 perf: resumable (see build_meshes_step); phases:
+## 0 tiles meshed, 1 tiles added, 2 collision faces made, 3 shadow soups, 4 light caster sets, 5 collision bodies.
+func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> bool:
+	var vol := builder.volume
+	var sz := vol.get_size()
+	var sc := cfg.voxel_scale
+	var off := cfg.voxel_offset
+	var staged := mesh_slice_us > 0
+	var t_end := Time.get_ticks_usec() + mesh_slice_us
+	var over := func() -> bool: return staged and Time.get_ticks_usec() >= t_end
+	var lt := Time.get_ticks_usec()
+	var cols: Array[Rect2i] = []
+	cols.assign(_mb["cols"])
+	var faces: Array = _mb["faces"]
+	if int(_mb["phase"]) == 0:
+		if staged and not WorkerThreadPool.is_group_task_completed(int(_mb["grp"])):
+			return false
+		LoadTrace.wait_group(int(_mb["grp"]))
+		LoadTrace.add("dungeon.tiles_wait", lt)
+		_mb["phase"] = 1
+		_mb["i"] = 0
+	if int(_mb["phase"]) == 1:
+		lt = Time.get_ticks_usec()
+		var meshes: Array = _mb["meshes"]
+		while int(_mb["i"]) < meshes.size():
+			if over.call():
+				LoadTrace.add("dungeon.tiles_add", lt)
+				return false
+			var m: ArrayMesh = meshes[int(_mb["i"])]
+			_mb["i"] = int(_mb["i"]) + 1
+			if m == null or m.get_surface_count() == 0:
+				continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = m
+			for i in m.get_surface_count():
+				mi.set_surface_override_material(i, _mat_glow if m.surface_get_name(i) == "glow" else _mat_voxel)
+			ShadowProxyT.visual_only(mi)
+			root.add_child(mi)
+			var twin := ShadowProxyT.sway_twin(m, _mat_voxel)
+			if twin != null:
+				twin.layers = LightCasterSetsT.AREA_LAYER   # the pooled omnis cast their own sway (light_caster_sets.gd)
+				root.add_child(twin)
+		LoadTrace.add("dungeon.tiles_add", lt)
+		_mb["phase"] = 2
+	if int(_mb["phase"]) == 2:
+		lt = Time.get_ticks_usec()
+		if staged and not WorkerThreadPool.is_group_task_completed(int(_mb["cgrp"])):
+			return false
+		LoadTrace.wait_group(int(_mb["cgrp"]))
+		LoadTrace.add("dungeon.collision_wait", lt)
+		_mb["phase"] = 3
+		_mb["i"] = 0
+		_mb["soup_keys"] = _soup_groups(sz, cols, faces)
+		if over.call():
+			return false
+	if int(_mb["phase"]) == 3:
+		lt = Time.get_ticks_usec()
+		var groups: Array = _mb["soup_keys"]
+		while int(_mb["i"]) < groups.size():
+			if over.call():
+				LoadTrace.add("dungeon.shadow_soups", lt)
+				return false
+			var g: Array = groups[int(_mb["i"])]
+			_mb["i"] = int(_mb["i"]) + 1
+			var m := ShadowProxyT.soup_mesh(ShadowProxyT.merge_faces(g[1]))
+			if m != null:
+				var mi := ShadowProxyT.soup_instance(m, "ShadowSoup_%d" % int(g[0]))
+				mi.layers = LightCasterSetsT.AREA_LAYER   # suns and spots cast it; the pooled omnis cast their own
+				root.add_child(mi)
+		LoadTrace.add("dungeon.shadow_soups", lt)
+		_mb["phase"] = 4
+		if over.call():
+			return false
+	if int(_mb["phase"]) == 4:
+		lt = Time.get_ticks_usec()
+		_build_light_caster_sets(root, sz, cols, faces, sc, off)
+		LoadTrace.add("dungeon.caster_sets", lt)
+		_mb["phase"] = 5
+		_mb["i"] = 0
+		if not cfg.collision_enabled:
+			return true
+		if over.call():
+			return false
 	lt = Time.get_ticks_usec()
-	LoadTrace.wait_group(cgrp)
-	LoadTrace.add("dungeon.collision_wait", lt)
-	lt = Time.get_ticks_usec()
-	_build_shadow_soups(root, sz, cols, faces, sc, off)
-	LoadTrace.add("dungeon.shadow_soups", lt)
-	if not cfg.collision_enabled:
-		return
-	for f: PackedVector3Array in faces:
+	while int(_mb["i"]) < faces.size():
+		if over.call():
+			LoadTrace.add("dungeon.bodies", lt)
+			return false
+		var f: PackedVector3Array = faces[int(_mb["i"])]
+		_mb["i"] = int(_mb["i"]) + 1
 		if not f.is_empty():
 			root.add_child(_dungeon_chunk_body(f, cfg))
+	LoadTrace.add("dungeon.bodies", lt)
+	return true
 
 
 ## WS9b: one shadow-only caster per shadow_area_voxels square, from the collision chunks inside it (their face soups
 ## concatenated): the solid voxels' shadows in one position-only draw per light face instead of two or three per
-## visual tile.
-func _build_shadow_soups(root: Node3D, sz: Vector3i, cols: Array[Rect2i], faces: Array, sc: float, off: Vector3) -> void:
+## visual tile. Returns [[square key, [faces...]], ...] in key order; the soups are made from them one by one.
+func _soup_groups(sz: Vector3i, cols: Array[Rect2i], faces: Array) -> Array:
 	var step := maxi(shadow_area_voxels, 1)
 	var gx := ceili(float(sz.x) / step)
 	var per := {}
@@ -830,13 +1160,14 @@ func _build_shadow_soups(root: Node3D, sz: Vector3i, cols: Array[Rect2i], faces:
 		(per[k] as Array).append(faces[i])
 	var keys: Array = per.keys()
 	keys.sort()
+	var out: Array = []
 	for k: int in keys:
-		var m := ShadowProxyT.soup_mesh(ShadowProxyT.merge_faces(per[k]))
-		if m != null:
-			var mi := ShadowProxyT.soup_instance(m, "ShadowSoup_%d" % k)
-			mi.layers = LightCasterSetsT.AREA_LAYER   # suns and spots cast it; the pooled omnis cast their own
-			root.add_child(mi)
-	# The pooled omni lights cast per-light soups of the chunks within their range (world/light_caster_sets.gd).
+		out.append([k, per[k]])
+	return out
+
+
+## The pooled omni lights cast per-light soups of the chunks within their range (world/light_caster_sets.gd).
+func _build_light_caster_sets(root: Node3D, sz: Vector3i, cols: Array[Rect2i], faces: Array, sc: float, off: Vector3) -> void:
 	var boxes: Array[AABB] = []
 	for c: Rect2i in cols:
 		boxes.append(AABB((Vector3(c.position.x, 0, c.position.y) + off) * sc, Vector3(c.size.x, sz.y, c.size.y) * sc))
@@ -1148,16 +1479,16 @@ func _build_lights() -> void:
 	add_child(lights)
 	for p: Vector3 in builder.anchors.get("torches", []):
 		lights.add(LightPool.Kind.TORCH, vpos(p + Vector3(0, 1.5, 0)), cfg.torch_energy_scale)
-		_flame(p, 0.6, 10)
+		_flame(p, 0.6, 13)
 	for p: Vector3 in builder.anchors.get("braziers", []):
 		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 0)), cfg.brazier_energy_scale)
-		_flame(p, 1.7, 22)
+		_flame(p, 1.7, 33)
 		_embers(vpos(p))
 	for p: Vector3 in builder.anchors.get("fungus", []):
 		lights.add(LightPool.Kind.FUNGUS, vpos(p))
 	for p: Vector3 in builder.anchors.get("hearth", []):
 		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 4)), cfg.hearth_energy_scale)
-		_flame(p, 1.5, 24)
+		_flame(p, 1.5, 33)
 		_embers(vpos(p))
 	for p: Vector3 in builder.anchors.get("lamps", []):
 		lights.add(LightPool.Kind.LAMP, vpos(p), cfg.lamp_energy_scale)
@@ -1340,6 +1671,13 @@ func _build_doors() -> void:
 
 
 func _use_door() -> void:
+	var best := _door_in_reach()
+	if best:
+		best.toggle()
+
+
+## The door the interact key would swing: the one the eye faces best within reach (null: none).
+func _door_in_reach() -> DungeonDoor:
 	var cfg := _ensure_scene_config()
 	var eye := _cam.global_position
 	var fwd := -_cam.global_basis.z
@@ -1355,8 +1693,7 @@ func _use_door() -> void:
 		if facing > 0.35 and score > best_score:
 			best_score = score
 			best = door
-	if best:
-		best.toggle()
+	return best
 
 
 ## Steam curling off the bath water.
@@ -1408,15 +1745,23 @@ func _build_steam() -> void:
 
 ## The living dungeon: water in the channels and puddles, drips, and every small creature.
 func _build_life() -> void:
+	apply_sky_globals()
+	_life_water()
+	_life_drips()
+	_life_critters()
+
+
+## P1 perf: _build_life in three parts (InnEvening's staged build runs them on separate frames).
+func _life_water() -> void:
 	var cfg := _ensure_scene_config()
-	# Underground there is no sky for water to mirror: rays that leave the screen find darkness.
-	RenderingServer.global_shader_parameter_set(&"sky_zenith", cfg.sky_zenith_shader)
-	RenderingServer.global_shader_parameter_set(&"sky_horizon", cfg.sky_horizon_shader)
-	RenderingServer.global_shader_parameter_set(&"sky_sun", Vector4(0, 0, 0, 0))
 	var water := WaterBodies.new()
 	water.name = "Water"
 	add_child(water)
 	water.setup(builder.anchors.get("water", []), cfg.voxel_scale, cfg.voxel_offset)
+
+
+func _life_drips() -> void:
+	var cfg := _ensure_scene_config()
 	var drips := Drips.new()
 	drips.name = "Drips"
 	add_child(drips)
@@ -1424,13 +1769,38 @@ func _build_life() -> void:
 	drips.landed.connect(func(at: Vector3) -> void:
 		if _audio != null:
 			_audio.play(&"drip", at, -6.0, 14.0, 0.0))
+
+
+func _life_critters() -> void:
+	var cfg := _ensure_scene_config()
 	var critters := Critters.new()
 	critters.name = "Critters"
 	add_child(critters)
 	critters.setup(CritterWorld.new(builder.volume, cfg.voxel_scale, cfg.voxel_offset, _mat_voxel, player_position), builder.anchors)
+	# Scenes lane: rats, bugs and spiders cast no shadow. A hand-sized creature's shadow under the vault's lamps is
+	# a smudge no one sees, and each one was a draw in every cube face of every shadowed lamp near it (about 30
+	# in the hall). Again a moment later for any the critters add once they wake.
+	_critter_shadows_off(critters)
+	get_tree().create_timer(2.0).timeout.connect(func() -> void: _critter_shadows_off(critters))
 	critters.noise.connect(func(kind: StringName, at: Vector3) -> void:
 		if _audio != null:
 			_audio.play(kind, at, SMALL_SOUNDS.get(kind, -6.0), 10.0, 0.25))
+
+
+## Underground there is no sky for water to mirror: rays that leave the screen find darkness. Global shader
+## parameters: set when the world is built and again whenever a kept (parked) world comes back.
+func apply_sky_globals() -> void:
+	var cfg := _ensure_scene_config()
+	RenderingServer.global_shader_parameter_set(&"sky_zenith", cfg.sky_zenith_shader)
+	RenderingServer.global_shader_parameter_set(&"sky_horizon", cfg.sky_horizon_shader)
+	RenderingServer.global_shader_parameter_set(&"sky_sun", Vector4(0, 0, 0, 0))
+
+
+func _critter_shadows_off(critters: Node) -> void:
+	if critters == null or not is_instance_valid(critters):
+		return
+	for g: Node in critters.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # ---------- sound ----------
@@ -1834,7 +2204,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion and (_look or _walking):
+	if event is InputEventMouseMotion and (_look or _walking) and vault_hero == null:
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
 		_apply_look()
@@ -1862,9 +2232,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not _hazards_try_interact():
 				if not _alcove_try_interact():
 					_use_door()
+	elif vault_player_mode and InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help"):
+		vault_player_hud.toggle_help()
+	elif vault_player_mode and not _vault_dev_shortcuts:
+		return       # the free-fly camera, F12 and the quick views are developer tools in a player's session
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
-	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
+	elif _walking and not vault_player_mode and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
 		_toggle_walk()
 	elif InputMap.has_action(&"debug_time_step_forward") and event.is_action_pressed(&"debug_time_step_forward"):
 		if _walking:
@@ -1885,6 +2259,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
+		or (vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open())
+	_update_player_hud(delta, hud_blocked)
 	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
 		return
 	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():
@@ -1900,7 +2277,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(alcove_sanctuary):
 		alcove_sanctuary.update_proximity_prompt(prompt_pos, _walking, (reliquary_prompt or hazards_prompt) and not alcove_priority)
 	if _walking:
-		_walk(delta)
+		if vault_hero != null:
+			_vault_follow_hero()
+		else:
+			_walk(delta)
 		if is_instance_valid(hazards_warden) and is_instance_valid(_walker):
 			hazards_warden.check_step_hazards(_walker.global_position, local_slot)
 		return

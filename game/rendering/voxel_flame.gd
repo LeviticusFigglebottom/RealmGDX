@@ -1,17 +1,18 @@
 class_name VoxelFlame
 extends MultiMeshInstance3D
-## A flame made of voxel cubes: each cube rises from the base, drifts, shrinks and cools from
-## yellow to deep red. One MultiMesh per flame; `size` scales it (torch ~0.6, brazier ~1.4).
+## A flame made of voxel cubes: three tongues whose cubes rise from the base, lean, shrink and cool from
+## amber to deep red. One MultiMesh per flame; `size` scales it (torch ~0.6, brazier ~1.4).
 ## WS9b: with `field` set (a VoxelFlameField, rendering/voxel_flame_field.gd) the flame draws nothing itself and the
 ## field draws every registered flame's cubes, the same cubes, colours and motion, in one MultiMesh.
 
-const COLORS := [Color("#fff0a0"), Color("#ffd060"), Color("#ffa030"), Color("#ff6a18"), Color("#d83a0c")]
+const HEAT: Array[Color] = [Color(1.25, 0.70, 0.20), Color(1.20, 0.42, 0.06), Color(0.95, 0.17, 0.02), Color(0.36, 0.03, 0.005)]
 
 var size := 1.0
 var cubes := 12
 var voxel := 1.0 / 16.0
 var _seeds: PackedFloat32Array
 var _t := 0.0
+var _t0 := 0.0                        # the flame's own phase, 0..1
 var field: Node = null               # VoxelFlameField, set before _ready (null: this flame draws itself)
 var xforms: Array[Transform3D] = []  # with a field: each cube's local transform this frame (cube size `voxel`)
 var colors: PackedColorArray
@@ -37,7 +38,8 @@ func _ready() -> void:
 	_seeds.resize(cubes)
 	for i in cubes:
 		_seeds[i] = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, i)
-	_t = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, cubes) * 10.0
+	_t0 = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, cubes)
+	_t = _t0 * 10.0
 	if field != null:
 		xforms.resize(cubes)
 		colors.resize(cubes)
@@ -48,13 +50,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	for i in cubes:
-		var life := fposmod(_t * 1.6 + _seeds[i], 1.0)            # 0 born at the base .. 1 gone
-		var k := float(i) / cubes
-		var sway := sin(_t * 9.0 + _seeds[i] * 20.0) * 0.6
-		var p := Vector3(sway * (0.5 + life) + (k - 0.5) * 1.6, life * 5.5, cos(_t * 7.0 + _seeds[i] * 13.0) * 0.6 * life) * voxel * size
-		var sc := (1.0 - life * 0.8) * size * (1.2 if i % 3 == 0 else 0.9)
-		var x := Transform3D(Basis.from_scale(Vector3.ONE * maxf(sc, 0.05)), p)
-		var c: Color = COLORS[mini(int(life * COLORS.size()), COLORS.size() - 1)] * (3.2 - life * 1.8)   # HDR: the core blooms
+		var posed := pose(_t, _seeds[i], i % 3 if cubes > 4 else 0, _t0 * 10.0)
+		var at: Vector3 = posed[0]
+		var x := Transform3D(Basis.from_scale(Vector3.ONE * maxf(float(posed[1]) * size, 0.02)), at * voxel * size)
+		var c := heat(posed[2])
 		last_xform = x
 		last_color = c
 		if field != null:
@@ -63,3 +62,27 @@ func _process(delta: float) -> void:
 		else:
 			multimesh.set_instance_transform(i, x)
 			multimesh.set_instance_color(i, c)
+
+
+## One cube of a flame `t` seconds old: [place in voxels over the base, scale in voxels, heat 0 the core .. 1 the dying
+## tip]. Three tongues, the middle one tall, taper and lean together. rendering/voxel_fire.gdshader is the same flame.
+static func pose(t: float, seed: float, tongue: int, own: float) -> Array:
+	var u := fposmod(t * 1.15 + seed, 1.0)
+	var side := tongue > 0
+	var lean := sin(t * 5.3 + u * 4.0) * 0.8 + sin(t * 2.1 + own) * 0.6
+	var turn := own * 3.0 + float(tongue) * PI
+	var out_by := (1.5 if side else 0.0) * (1.0 - 0.6 * u)
+	var tall := (4.2 if side else 7.0) * (0.88 + 0.12 * sin(t * 7.0 + float(tongue) * 2.0))
+	var loose := (1.0 - u) * 1.3
+	return [Vector3(cos(turn) * out_by + (fposmod(seed * 7.13, 1.0) - 0.5) * loose + lean * u, 0.4 + u * tall,
+			sin(turn) * out_by + (fposmod(seed * 13.7, 1.0) - 0.5) * loose + cos(t * 4.1 + u * 3.0) * 0.5 * u),
+		lerpf(1.9, 0.4, u) * smoothstep(-0.08, 0.16, u), clampf(u + (0.14 if side else 0.0) + (fposmod(seed * 5.3, 1.0) - 0.5) * 0.3, 0.0, 1.0)]
+
+
+## Amber core, orange, red, a dark ember tip; bright enough to bloom, never so bright that the core goes white.
+static func heat(u: float) -> Color:
+	if u < 0.28:
+		return HEAT[0].lerp(HEAT[1], u / 0.28)
+	if u < 0.62:
+		return HEAT[1].lerp(HEAT[2], (u - 0.28) / 0.34)
+	return HEAT[2].lerp(HEAT[3], (u - 0.62) / 0.38)

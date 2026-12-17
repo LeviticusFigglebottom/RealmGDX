@@ -190,7 +190,6 @@ var _respawns_seen := 0
 var talk_npc := 0                                # who the open conversation is with (presentation)
 var dialogue_cam: Camera3D                       # the two-shot camera while a conversation is open
 var _view_before_talk := &""              # palette id -> 1 if collision-solid (does not sway)
-var _cam_clear_sphere: SphereShape3D             # reused by shot_quality for camera wall-clearance checks
 
 
 func _ready() -> void:
@@ -229,75 +228,246 @@ func _ready() -> void:
 	var test_sweep := "--test-sweep" in args or "test-sweep" in args
 	if test_sweep:
 		auto_local_player = false
-	var t0 := Time.get_ticks_msec()
-	var lt := Time.get_ticks_usec()   # P1 perf: LoadTrace spans (the loading card may draw at each one)
-	_generate()
-	LoadTrace.add("inn.generate", lt)
-	lt = Time.get_ticks_usec()
-	_dress()
-	var t1 := Time.get_ticks_msec()
-	LoadTrace.add("inn.dress", lt)
-	lt = Time.get_ticks_usec()
-	builder.volume.bake_sky()
-	start_visual_tiles()   # P1 perf: the tiles mesh on workers under the materials and the region
-	_make_materials()
-	_make_region()
-	var t2 := Time.get_ticks_msec()
-	LoadTrace.add("inn.region", lt)
-	lt = Time.get_ticks_usec()
-	_build_meshes()
-	var t3 := Time.get_ticks_msec()
-	LoadTrace.add("inn.meshes", lt)
-	lt = Time.get_ticks_usec()
-	_build_environment()
-	_build_audio()
-	_build_lights()
-	_build_dust()
-	_build_trader()
-	_build_doors()
-	_build_steam()
-	_build_camera()
-	LoadTrace.add("inn.env_lights_doors", lt)
-	lt = Time.get_ticks_usec()
-	_build_life()
-	LoadTrace.add("inn.life", lt)
-	lt = Time.get_ticks_usec()
-	_build_patrons()
-	LoadTrace.add("inn.patrons", lt)
-	lt = Time.get_ticks_usec()
-	_build_sound_sources()
-	LoadTrace.add("inn.sound_sources", lt)
-	_build_matter_view()
-	var t4 := Time.get_ticks_msec()
-	LoadTrace.add("inn.sound_matter_view", lt)
-	lt = Time.get_ticks_usec()
-	_build_bubble()
-	LoadTrace.add("inn.p.bubble", lt)
-	bubble.settle_legacy = control_oldsettle
-	_sync_interior_clock()
-	bubble.people_hold = is_interior()
-	mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
-	_build_audio_bridge()
-	_start_collision()
-	LoadTrace.add("inn.p.to_collision", lt)
-	_edge_walls()
-	_build_stair_ramp()
-	_build_hearth_activities()
-	LoadTrace.add("inn.p.to_hearth", lt)
-	_build_patron_tales_gear()
-	LoadTrace.add("inn.p.to_tales_gear", lt)
-	if auto_local_player:
-		_build_local_player()
-	LoadTrace.add("inn.people", lt)
-	if test_sweep:
-		sweep = load("res://scenes/inn/tests/fall_sweep.gd").new()
-		sweep.name = "FallSweep"
-		sweep.set("scene", self)
-		sweep.set("quit_when_done", true)
-		add_child(sweep)
-	load_ms = {generate = t1 - t0, region = t2 - t1, world_mesh = t3 - t2, set = t4 - t3, people = Time.get_ticks_msec() - t4,
-		total = Time.get_ticks_msec() - t0}
-	print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])
+	_test_sweep = test_sweep
+	_bt = {"t0": Time.get_ticks_msec()}
+	_steps = _build_steps()
+	if staged_build:
+		build_done = false     # the launcher runs build_step() a little at a time (and parks the inn meanwhile)
+		return
+	while not build_step():
+		pass
+
+
+# ---------- P1 perf: the build in steps ----------
+## The inn is built by the steps below, in order. Opened normally (a door with its card, a test) they all run in
+## _ready, exactly as before. Built behind play (staged_build, set before the tree: the launcher's Continue and New
+## Journey show the valley first and then build the parked inn a few milliseconds a frame) each step is called on its
+## own frame; a step that waits for worker threads returns false and is asked again next frame, so nothing blocks.
+## build_finished is emitted when the last step is done; the launcher only unparks a finished inn.
+signal build_finished
+var staged_build := false
+var build_done := true
+var build_step_ms := {}      # step -> the longest single call (ms), for the perf lane's measurements
+var _steps: Array = []       # [name, Callable -> Variant (false = call again next frame)]
+var _bt := {}
+var _test_sweep := false
+var _region_task := -1
+
+
+## Runs the next step (or the same one again when it is still waiting). True once every step is done.
+func build_step() -> bool:
+	if _steps.is_empty():
+		return true
+	var s: Array = _steps[0]
+	var lt := Time.get_ticks_usec()
+	var r: Variant = (s[1] as Callable).call()
+	var ms := (Time.get_ticks_usec() - lt) / 1000.0
+	LoadTrace.add(String(s[0]), lt)
+	build_step_ms[s[0]] = maxf(float(build_step_ms.get(s[0], 0.0)), ms)
+	if not (r is bool and not bool(r)):
+		_steps.pop_front()
+	if _steps.is_empty() and not build_done:
+		build_done = true
+		build_finished.emit()
+	return _steps.is_empty()
+
+
+func build_steps_left() -> int:
+	return _steps.size()
+
+
+## P1 perf: the steps left for the door's card. The world HUD's screens (about 1 s in one piece, UI code) are built
+## when the player comes through the door, behind its card, never in a frame of play.
+const DOOR_STEPS := ["inn.life_critters", "inn.people_whud_node", "inn.people_whud_bind", "inn.people_binds",
+	"inn.people_prefs", "inn.ready"]
+
+
+## True when a staged build has done all it does behind play (only the door's steps are left, or none).
+func staged_ready() -> bool:
+	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
+
+
+## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
+func finish_build() -> void:
+	staged_build = false
+	while not build_step():
+		pass
+
+
+func _build_steps() -> Array:
+	var st: Array = []
+	st.append(["inn.generate", func() -> Variant:
+		if staged_build and not _generate_ready():
+			return false
+		_generate()
+		_bt["t_gen"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.dress", func() -> void:
+		if staged_build:
+			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
+		_dress()
+		_bt["t1"] = Time.get_ticks_msec()])
+	st.append(["inn.region", func() -> void:
+		_region_registry()
+		_make_materials()
+		if staged_build:         # pure data on a worker; the main thread goes on drawing the valley
+			_region_task = WorkerThreadPool.add_task(func() -> void:
+				builder.volume.bake_sky()
+				_carve_volume(), false, "inn sky and carve")
+		else:
+			builder.volume.bake_sky()
+			_carve_volume()])    # before the tiles mesh: they draw the volume without the live region
+	st.append(["inn.carve_wait", func() -> Variant:
+		if _region_task >= 0:
+			if staged_build and not WorkerThreadPool.is_task_completed(_region_task):
+				return false
+			LoadTrace.wait_task(_region_task)
+			_region_task = -1
+		start_visual_tiles()     # P1 perf: the tiles and collision faces mesh on workers under the region
+		if staged_build:
+			_region_task = WorkerThreadPool.add_task(_finish_region, false, "inn matter region")
+		else:
+			_finish_region()
+		return true])
+	st.append(["inn.region_wait", func() -> Variant:
+		if _region_task >= 0:
+			if staged_build and not WorkerThreadPool.is_task_completed(_region_task):
+				return false
+			LoadTrace.wait_task(_region_task)
+			_region_task = -1
+		_bt["t2"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.tiles_wait", func() -> Variant:
+		return not staged_build or visual_tiles_ready()])
+	st.append(["inn.meshes", func() -> Variant:
+		mesh_slice_us = 3000 if staged_build else 0     # a share a frame: tiles, soups, caster sets, bodies
+		if not build_meshes_step():
+			return false
+		mesh_slice_us = 0
+		_bt["t3"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.environment", _build_environment])
+	st.append(["inn.audio", _build_audio])
+	st.append(["inn.lights", _build_lights])
+	st.append(["inn.dust", _build_dust])
+	st.append(["inn.trader", _build_trader])
+	st.append(["inn.doors", _build_doors])
+	st.append(["inn.steam_camera", func() -> void:
+		_build_steam()
+		_build_camera()])
+	st.append(["inn.life", func() -> void:
+		# Staged, the valley is on screen: the inn's sky globals are not set now (reenter_interior sets them at the
+		# door), and the water, the drips and the critters come on separate frames.
+		if not staged_build:
+			_build_life()
+			return
+		_life_split = true
+		_life_water()])
+	st.append(["inn.life_drips", func() -> void:
+		if _life_split:
+			_life_drips()])
+	st.append(["inn.life_critters", func() -> void:
+		if _life_split:
+			_life_critters()])
+	st.append(["inn.patrons", _build_patrons])
+	st.append(["inn.sound_sources", _build_sound_sources])
+	st.append(["inn.matter_view", func() -> void:
+		_stream_split = staged_build
+		_build_matter_view()])
+	st.append(["inn.matter_stream", func() -> void:
+		if _stream_split:
+			_build_matter_stream()])
+	st.append(["inn.matter_view_wait", func() -> Variant:
+		if staged_build and not mview.bind_done():
+			return false
+		if not mview.bind_wait:
+			mview.bind_wait = true
+			mview.bind_done()
+			while not mview.bind_done():
+				OS.delay_usec(500)
+		_bt["t4"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.p.bubble", _build_bubble])
+	st.append(["inn.p.npcs", func() -> Variant:
+		if not _npcs_staged:
+			return true          # spawned in _build_bubble (not staged)
+		if _npc_queue.is_empty() and bubble.npcs.is_empty():
+			_npc_queue = bubble.npc_ids()
+		while not _npc_queue.is_empty():
+			bubble.spawn_npc(int(_npc_queue.pop_front()), _mat_voxel, _mat_glow)
+			if staged_build:
+				break            # one regular a frame
+		return _npc_queue.is_empty()])
+	st.append(["inn.p.npcs_done", func() -> void:
+		if _npcs_staged:
+			_bubble_npcs_done(true)])
+	st.append(["inn.p.to_collision", func() -> void:
+		bubble.settle_legacy = control_oldsettle
+		_sync_interior_clock()
+		bubble.people_hold = is_interior()
+		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
+		_build_audio_bridge()
+		_start_collision()])
+	st.append(["inn.p.to_hearth", func() -> void:
+		_edge_walls()
+		_build_stair_ramp()
+		_build_hearth_activities()])
+	st.append(["inn.p.to_tales_gear", _build_patron_tales_gear])
+	st.append(["inn.people", func() -> void:
+		if auto_local_player:
+			_blp_join()])
+	st.append(["inn.people_audio", func() -> void:
+		if auto_local_player:
+			_blp_audio()])
+	st.append(["inn.people_hud", func() -> void:
+		if auto_local_player:
+			_blp_talk_hud()])
+	st.append(["inn.people_menu", func() -> void:
+		if auto_local_player:
+			_blp_menu()])
+	st.append(["inn.people_whud_data", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_data()])
+	st.append(["inn.people_whud_node", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_node()])
+	st.append(["inn.people_whud_bind", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_bind()])
+	st.append(["inn.people_binds", func() -> void:
+		if auto_local_player:
+			_blp_binds()])
+	st.append(["inn.people_prefs", func() -> void:
+		if auto_local_player:
+			_blp_finish()])
+	st.append(["inn.ready", func() -> void:
+		if _test_sweep:
+			sweep = load("res://scenes/inn/tests/fall_sweep.gd").new()
+			sweep.name = "FallSweep"
+			sweep.set("scene", self)
+			sweep.set("quit_when_done", true)
+			add_child(sweep)
+		var now := Time.get_ticks_msec()
+		var t0 := int(_bt["t0"])
+		load_ms = {generate = int(_bt["t1"]) - t0, region = int(_bt["t2"]) - int(_bt["t1"]),
+			world_mesh = int(_bt["t3"]) - int(_bt["t2"]), set = int(_bt["t4"]) - int(_bt["t3"]),
+			people = now - int(_bt["t4"]), total = now - t0}
+		print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])])
+	if staged_build:   # the door's steps last (the critters only matter inside; nothing before them needs them)
+		var play: Array = st.filter(func(s: Array) -> bool: return not (String(s[0]) in DOOR_STEPS))
+		var door: Array = st.filter(func(s: Array) -> bool: return String(s[0]) in DOOR_STEPS)
+		st = play + door
+	return st
+
+
+## The generate step's input: the volume prefetched on a worker (Dungeon.prefetch_generate) has finished. Staged
+## with no prefetch running, one is started here, so even a cold cache never blocks a frame.
+func _generate_ready() -> bool:
+	if not use_disk_cache:
+		return true
+	if _gen_pre.is_empty():
+		prefetch_generate(_ensure_scene_config())
+	return WorkerThreadPool.is_task_completed(int(_gen_pre["task"]))
 
 
 func _exit_tree() -> void:
@@ -682,11 +852,32 @@ func _build_gallows_hill_vista() -> void:
 # ------------------------------------------------------------------ the live region
 
 func _make_region() -> void:
-	var t0 := Time.get_ticks_msec()
+	_carve_region()
+	_finish_region()
+
+
+## P1 perf: the region's voxels are copied out of the world volume and carved from it here, on the main thread and
+## BEFORE the visual tiles mesh the volume (they must see it carved, as they always did); the MatterRegion itself is
+## made from the copy by _finish_region, which touches only its own data (a worker may run it).
+var _region_buf := PackedByteArray()
+var _region_t0 := 0
+
+
+func _carve_region() -> void:
+	_region_registry()
+	_carve_volume()
+
+
+func _region_registry() -> void:
+	_region_t0 = Time.get_ticks_msec()
 	registry = MatterRegistry.new().load_all()
 	# magic.fire_spread_rate (owner decision 8): how readily built fuel catches from its neighbours in the Bubble
 	fire_spread_applied = float(resolved_knobs().get("magic.fire_spread_rate", 1.0))
 	registry.scale_fire_spread(fire_spread_applied)
+
+
+## The volume part of the carve: pure data (a worker may run it).
+func _carve_volume() -> void:
 	var lo := REGION_LO
 	var size := REGION_HI - REGION_LO
 	var ws := builder.volume.get_size()
@@ -697,6 +888,15 @@ func _make_region() -> void:
 			var base := ws.x * ((lo.z + z) + ws.z * (lo.y + y)) + lo.x
 			buf.append_array(data.slice(base, base + size.x))
 	data = PackedByteArray()
+	builder.volume.fill_box(lo, REGION_HI - Vector3i.ONE, 0)
+	_region_buf = buf
+
+
+func _finish_region() -> void:
+	var lo := REGION_LO
+	var size := REGION_HI - REGION_LO
+	var buf := _region_buf
+	_region_buf = PackedByteArray()
 	var vol := VoxelVolume.new()
 	vol.create(size)
 	builder.pal.apply_to(vol)
@@ -717,8 +917,7 @@ func _make_region() -> void:
 	var el := Vector3i(180, DungeonBuilder.FY + 50, 397) - lo
 	region.paint_box(0, el, el + Vector3i(39, 3, 5), "thatch", false)
 	region.settle(30)
-	builder.volume.fill_box(lo, REGION_HI - Vector3i.ONE, 0)
-	_region_ms = Time.get_ticks_msec() - t0
+	_region_ms = Time.get_ticks_msec() - _region_t0
 
 
 ## Parses `--knob key=val` or `--knob=key=val` CLI user args into a raw overrides Dictionary.
@@ -908,8 +1107,15 @@ func _build_matter_view() -> void:
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
 	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
 	mview.caster_sets = light_caster_sets
+	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
 	mview.no_rebuild = control_norebuild
+	if not staged_build:
+		_build_matter_stream()
+
+
+## P1 perf: the region's collision stream (a copy of its volume), a step of its own when staged.
+func _build_matter_stream() -> void:
 	mview.make_stream(builder.pal)
 	mview.stream.disabled_fence = control_nofence
 	mview.stream.delay_ms = 1500 if control_slowbuild else 0
@@ -1224,7 +1430,22 @@ func _build_bubble() -> void:
 	bubble.stair_foot = vpos(STAIR_FOOT_V)
 	bubble.stair_top = vpos(STAIR_TOP_V)
 	bubble.deck_y = vpos(Vector3(0, DungeonInn.DECK_Y, 0)).y
+	if staged_build:
+		_npcs_staged = true      # P1 perf: the regulars come one a step (inn.p.npcs), then _bubble_npcs_done
+		return
 	bubble.spawn_npcs(_mat_voxel, _mat_glow)
+	_bubble_npcs_done(false)
+
+
+var _npc_queue: Array = []
+var _npcs_staged := false
+var _life_split := false
+var _stream_split := false
+
+
+func _bubble_npcs_done(refresh: bool) -> void:
+	if refresh:
+		bubble.refresh_schedule(true)
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
 		n.hit_taken.connect(func(info: Dictionary) -> void: _gore(n, info))
@@ -1278,6 +1499,20 @@ static func _ensure_screen_actions() -> void:
 
 
 func _build_local_player() -> void:
+	_blp_join()
+	_blp_audio()
+	_blp_talk_hud()
+	_blp_menu()
+	_blp_world_hud()
+	_blp_binds()
+	_blp_finish()
+
+
+## P1 perf: _build_local_player in four parts, so the staged build can run them on separate frames.
+var _blp_p := {}
+
+
+func _blp_join() -> void:
 	prefs = PrefsT.load_prefs(local_slot)
 	input_binder = InputBinder.new(true)
 	input_binder.load_slot(local_slot)
@@ -1311,6 +1546,11 @@ func _build_local_player() -> void:
 	game_session.register_subsystem("inn_state", _inn_save_adapter)
 	notice_feed = game_session.notice_feed
 	autosave_manager = AutosaveManager.new(prefs.store, saves_root, true)
+	_blp_p = p
+
+
+func _blp_audio() -> void:
+	var a: RigActor = _blp_p.actor
 
 	# Attach local player RigActor + CaptionStrip onto WorldAudioBridge / SoundBank
 	if audio_bridge == null or sound_bank == null:
@@ -1340,6 +1580,9 @@ func _build_local_player() -> void:
 		cs_sb.content_margin_bottom = 8
 		(cs_panel as PanelContainer).add_theme_stylebox_override("panel", cs_sb)
 
+
+func _blp_talk_hud() -> void:
+	var p: Dictionary = _blp_p
 	panel = DialoguePanel.new()
 	panel.player_id = int(p.person)
 	panel.bind_input(input_binder, local_slot)
@@ -1384,15 +1627,39 @@ func _build_local_player() -> void:
 			BarkLabel.set_all_visible(false)
 		elif (menu == null or not menu.visible) and not is_inn_activity_open() and not is_inn_tales_gear_open():
 			BarkLabel.set_all_visible(true))
+
+
+func _blp_menu() -> void:
 	menu = MenuT.new()
 	menu.scene = self
 	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
 	add_child(menu)
 	menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 
-	_mount_world_hud(p)
-	_bind_hearth_activities(p)
-	_bind_patron_tales_gear(p)
+
+func _blp_world_hud() -> void:
+	_mount_world_hud(_blp_p)
+
+
+func _blp_world_hud_data() -> void:
+	_mwh_data(_blp_p)
+
+
+func _blp_world_hud_node() -> void:
+	_mwh_node()
+
+
+func _blp_world_hud_bind() -> void:
+	_mwh_bind(_blp_p)
+
+
+func _blp_binds() -> void:
+	_bind_hearth_activities(_blp_p)
+	_bind_patron_tales_gear(_blp_p)
+
+
+func _blp_finish() -> void:
+	var p: Dictionary = _blp_p
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
@@ -1509,6 +1776,13 @@ func verify_arrival_landmarks(slot: int) -> Dictionary:
 
 
 func _mount_world_hud(p: Dictionary) -> void:
+	_mwh_data(p)
+	_mwh_node()
+	_mwh_bind(p)
+
+
+## P1 perf: _mount_world_hud in three parts (the staged build runs them on separate frames).
+func _mwh_data(p: Dictionary) -> void:
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -1537,12 +1811,19 @@ func _mount_world_hud(p: Dictionary) -> void:
 	if is_interior() and not interior_purse.is_empty():   # inn-purse: the journey's purse and satchel, not the inn's
 		InnJourneyPurse.of(self).seed_from(interior_purse, item_ledger, bubble.store, int(p.person), local_slot)
 
+
+func _mwh_node() -> void:
 	world_hud = WorldHudT.new()
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
 	add_child(world_hud)
 
+
+func _mwh_bind(p: Dictionary) -> void:
+	var setl_id := int(bubble.store.settlement_id)
+	var cur_tick := int(bubble.store.tick)
+	var hook_txt := String(p.opening.get("hook", ""))
 	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
 	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
 	world_hud.bind_world({
@@ -1929,7 +2210,19 @@ func _sync_audio_prefs() -> void:
 
 
 ## Saves a real Format-3 `.rlmsav` quicksave snapshot via AutosaveManager.
+## Entered through the Flagon's door, this room is part of the valley's journey: the journey is what is saved (RealmLauncher
+## holds its valley), never this scene's own evening, which Continue would open as a stranger's world.
 func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) -> Dictionary:
+	var keeper: Node = FlagonDoor.launcher_of(self) if is_interior() else null
+	if keeper != null and keeper.has_method(&"save_journey_from_interior"):
+		last_quicksave_result = keeper.call(&"save_journey_from_interior")
+		_save_room()
+		if hud != null:
+			if bool(last_quicksave_result.get("ok", false)):
+				hud.add_caption("Your journey is recorded.", "ui")
+			else:
+				hud.add_caption("Could not save here: %s" % String(last_quicksave_result.get("error", "step outside and try again")), "refusal")
+		return last_quicksave_result
 	if autosave_manager == null or game_session == null:
 		last_quicksave_result = {"ok": false, "code": "not_ready", "saved": false, "error": "autosave manager not initialized"}
 		return last_quicksave_result
@@ -1947,13 +2240,35 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	return res
 
 
+## The room as it is, for this scene's quickload only: beside the journeys' saves, where the title screen never looks.
+func _save_room() -> void:
+	if autosave_manager == null or game_session == null:
+		return
+	autosave_manager.set_saves_root(_room_saves_root())
+	_room_saved = bool(autosave_manager.save_quicksave(game_session, "The Sunken Flagon", {"force": true}).get("ok", false))
+	autosave_manager.set_saves_root(saves_root)
+
+
+var _room_saved := false                              # this visit: an earlier evening's room (and its purse) is not come back to
+
+
+func _room_saves_root() -> String:
+	return saves_root.trim_suffix("/") + "_rooms"
+
+
 ## Loads the latest Format-3 `.rlmsav` quicksave snapshot via AutosaveManager and restores live inn state.
 func quickload() -> Dictionary:
 	if autosave_manager == null or game_session == null:
 		last_quickload_result = {"ok": false, "code": "not_ready", "error": "autosave manager not initialized"}
 		return last_quickload_result
-	if autosave_manager.saves_root != saves_root:
-		autosave_manager.set_saves_root(saves_root)
+	if is_interior() and not _room_saved:
+		last_quickload_result = {"ok": false, "code": "no_save", "error": "nothing has been saved in this room yet"}
+		if hud != null:
+			hud.add_caption("Nothing has been saved in this room yet. Continue on the title screen opens your journey.", "refusal")
+		return last_quickload_result
+	var root_dir := _room_saves_root() if is_interior() else saves_root
+	if autosave_manager.saves_root != root_dir:
+		autosave_manager.set_saves_root(root_dir)
 	var res := autosave_manager.load_quicksave(game_session, game_session.world_id, {"load_chronicle": false})
 	last_quickload_result = res
 	if bool(res.get("ok", false)):
@@ -2120,7 +2435,7 @@ func _process(delta: float) -> void:
 	_dialogue_camera(talking)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
-		if auto_save_timer_enabled and not _is_automated_test_run() and not pause_open:
+		if auto_save_timer_enabled and not _is_automated_test_run() and not pause_open and not is_interior():   # inside the Flagon the journey's own saves stand
 			autosave_manager.tick_timer(delta, game_session)
 			if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
 				autosave_manager.flush_pending(game_session)
@@ -2145,61 +2460,117 @@ func _process(delta: float) -> void:
 		hud.add_caption("(You were put back on your feet: the floor gave way under you.)", "refusal")
 
 
-## A conversation is framed as a two-shot (BACKLOG M2 follow-up: in first person the speaker's head filled the
-## screen): a camera over the player's shoulder, back from the pair, both heads in frame. Presentation only; the
-## player's own view comes back when the conversation closes.
-const TWO_SHOT_BACK := 1.8                       # m behind the player's head, away from the speaker
-const TWO_SHOT_SIDE := 0.85                      # m to the side
+## A conversation is a portrait of the one who speaks (TalkLens, shared with the valley): face and shoulders at eye
+## level above the panel, lit, with a clear line over the bar and the tables. The speaker turns to it (the rig only, so
+## nothing here reaches the sim). Presentation only; the player's own view comes back when the conversation closes.
+const TWO_SHOT_BACK := 1.8                       # control `oldshot`: the old place, over the player's shoulder
+const TWO_SHOT_SIDE := 0.85
 const TWO_SHOT_UP := 0.3
+const TALK_PANEL_TOP := 0.57                     # the panel's top edge down the screen, until it has been laid out
+const TALK_TURN_RAD_S := 4.5
+const SEATED_TURN := deg_to_rad(85.0)            # how far a seated speaker's face comes round (neck and waist)
+
+var _shot := {}                                  # TalkLens.compose's answer for the open conversation
+var _shot_key := ""
+var _turned: RigActor = null                     # whose rig is turned for the talk
+var _put_down: StringName = &""                  # what their hands were at: the cup, the spoon, the pipe
 
 
 func _dialogue_camera(talking: bool) -> void:
 	var n: RigActor = bubble.npcs.get(talk_npc) if talking else null
+	_turn_speakers(n)
 	if n == null:
+		_shot_key = ""
+		_shot = {}
 		if dialogue_cam != null and dialogue_cam.current:
-			pc.cam.make_current()
+			(dialogue_cam as TalkLens).leave(pc.cam)
 			if _view_before_talk != &"":
 				pc.set_view(_view_before_talk)
 			_view_before_talk = &""
 		return
 	if dialogue_cam == null:
-		dialogue_cam = Camera3D.new()
-		dialogue_cam.name = "DialogueCam"
-		dialogue_cam.fov = 60.0
-		dialogue_cam.near = 0.03
-		dialogue_cam.top_level = true
+		dialogue_cam = TalkLens.new()
 		add_child(dialogue_cam)
-		var key := OmniLight3D.new()          # a soft candle by the lens: the one who speaks has a face in the darkest corner
-		key.name = "TalkKey"
-		key.light_color = Color(1.0, 0.80, 0.58)
-		key.light_energy = 0.7
-		key.light_specular = 0.0
-		key.omni_range = 3.4
-		key.shadow_enabled = false
-		key.position = Vector3(0.0, 0.5, 0.0)
-		dialogue_cam.add_child(key)
 	if not dialogue_cam.current:
 		_view_before_talk = pc.view
-		pc.set_view(&"tp")                         # the player's own body is in the shot
-		dialogue_cam.make_current()
-	var t := two_shot(pc.actor, n)
-	# The panel has the lower part of the screen: the lens tips down so both heads stand in the part above it.
-	dialogue_cam.global_transform = t.rotated_local(Vector3.RIGHT, -deg_to_rad(TALK_TIP_DEG))
+		pc.set_view(&"tp")                         # the player's own body is in the world, not a pair of hands
+		(dialogue_cam as TalkLens).enter(pc.cam, pc.actor)
+	var key := "%d %s %s" % [n.actor_id, n.global_position.snapped(Vector3.ONE * 0.4), pc.actor.global_position.snapped(Vector3.ONE * 0.4)]
+	if key != _shot_key:
+		_shot_key = key
+		_shot = compose_shot(pc.actor, n)
+		(dialogue_cam as TalkLens).cut()
+	(dialogue_cam as TalkLens).frame(_shot.at, face_point(n), float(_shot.face_yaw), _panel_top(), head_top(n))
 
 
-## The two-shot camera transform for a player body and the one it talks to.
-## The camera tries places round the pair, best first: over the player's shoulder at 1.8 m back, nearer or higher,
-## the other shoulder, then over the speaker's shoulder (a reverse shot) and a high side view. It takes the first
-## place a wall does not cut off (a ray from between the heads) that keeps 0.9 m from both heads, holds both heads
-## in frame, and sees the speaker past the player's head. In a corner the old camera was pulled in along its ray
-## to 0.85 of the wall's distance, which put it in the back of the player's own head (M2 verifier: 8 of 64 spots
-## round the regulars closer than 0.9 m, capture 06).
-const TALK_TIP_DEG := 13.0                        # the talk lens tips down by this, to lift the pair above the panel
+## The open panel's top edge as a share of the screen's height.
+func _panel_top() -> float:
+	var r := panel.panel_rect() if panel != null else Rect2()
+	var h := get_viewport().get_visible_rect().size.y
+	return clampf(r.position.y / h, 0.4, 0.9) if r.size.y > 1.0 and h > 1.0 else TALK_PANEL_TOP
+
+
+## Turns the speaker's drawn figure to the lens, and whoever spoke before back to how they stood.
+func _turn_speakers(n: RigActor) -> void:
+	var dt := get_process_delta_time()
+	if _turned != null and (not is_instance_valid(_turned) or _turned.rig == null):
+		_turned = null
+	if _turned != null and _turned != n:
+		_turned.rig.rotation.y = move_toward(_turned.rig.rotation.y, 0.0, TALK_TURN_RAD_S * dt)
+		_turned.anim.look_yaw = 0.0
+		if _put_down != &"":
+			_turned.anim.action = _put_down
+			_put_down = &""
+		if is_zero_approx(_turned.rig.rotation.y):
+			_turned = null
+		elif n == null:
+			return
+	if n == null or n.rig == null or _shot.is_empty():
+		return
+	if _turned != n:
+		_turned = n
+		_put_down = n.anim.action
+		n.anim.action = &""                        # a raised cup or a bowed head hides a face
+	var off := angle_difference(n.rotation.y, float(_shot.face_yaw))
+	if n.sitting == &"":
+		n.rig.rotation.y = wrapf(rotate_toward(n.rig.rotation.y, off, TALK_TURN_RAD_S * dt), -PI, PI)
+		n.anim.look_yaw = clampf(angle_difference(n.rig.rotation.y, off), -1.0, 1.0)
+	else:
+		n.anim.look_yaw = clampf(off, -SEATED_TURN, SEATED_TURN)
+
+
+## The middle of a body's face.
+static func face_point(who: RigActor) -> Vector3:
+	if who.rig == null or not who.rig.bones.has(&"head"):
+		return who.global_position + Vector3(0.0, 1.5 if who.sitting == &"" else 1.0, 0.0)
+	return TalkLens.face_of(who.rig)
+
+
+## How far the top of a figure's hat or hair stands over the middle of the face, and a little air (m).
+static func head_top(who: RigActor) -> float:
+	var y := -INF
+	for c: Vector3 in head_corners(who):
+		y = maxf(y, c.y)
+	return clampf(y - face_point(who).y + 0.10, TalkLens.TOP_M, 1.05) if y > -INF else TalkLens.TOP_M
+
+
+func compose_shot(a: RigActor, n: RigActor) -> Dictionary:
+	var others: Array = []
+	if bubble != null:
+		for id: int in bubble.npcs:
+			var o: RigActor = bubble.npcs[id]
+			if o != a and o != n and o.is_present() and not o.is_down() and o.global_position.distance_to(n.global_position) < 5.0:
+				others.append(head_center(o))
+	var skip: Array[RID] = [a.get_rid(), n.get_rid()]
+	return TalkLens.compose(get_world_3d().direct_space_state, face_point(n), head_center(a), n.rotation.y,
+		PI if n.sitting == &"" else SEATED_TURN, others, skip)
+
+
+## The conversation camera's transform for a player body and the one it talks to.
 const TWO_SHOT_MIN := 0.9                        # m: the camera keeps at least this far from both heads
-const TWO_SHOT_PORTRAIT_MIN := 1.35              # m: G-32 comfortable eye-level portrait floor (never clipped into face)
-const TWO_SHOT_PORTRAIT_MAX := 2.40              # m: G-32 comfortable eye-level portrait ceiling (clear background context)
-const TWO_SHOT_PORTRAIT_IDEAL := 2.10            # m: sweet spot satisfying both F1/U1 (>=1.9m) & G-32 ([1.35..2.40m])
-const TWO_SHOT_CLEARANCE := 0.18                 # m: sphere clearance around camera from solid world geometry
+const TWO_SHOT_PORTRAIT_MIN := TalkLens.NEAR_M
+const TWO_SHOT_PORTRAIT_MAX := TalkLens.FAR_M
+const TWO_SHOT_CLEARANCE := TalkLens.CLEAR_M     # m: sphere clearance around camera from solid world geometry
 const TWO_SHOT_SPEAKER_HEAD_FRAC := 0.25         # speaker's tight head+hat box must stay under 25% of frame
 const TWO_SHOT_BYSTANDER_FRAC := 0.10            # no third-party NPC head fills more than 10% of the frame
 const TWO_SHOT_BYSTANDER_MIN := 0.90             # m: keep camera clear of bystander heads
@@ -2207,138 +2578,22 @@ const TWO_SHOT_CLOSE_CONTROL := 0.55             # negative control `oldclose`: 
 
 
 func two_shot(a: RigActor, n: RigActor) -> Transform3D:
-	var ph := a.global_position + Vector3(0, 1.45, 0)
-	var nh := n.global_position + Vector3(0, 1.45 if n.sitting == &"" else 1.0, 0)
-	if control_oldclose:
-		# Negative control reproducing the old close-up framing right in front of the speaker's face.
-		var nh_c := head_center(n)
-		var to_p := Vector3(ph.x - nh_c.x, 0.0, ph.z - nh_c.z)
+	var ph := head_center(a)
+	var nh := face_point(n)
+	if control_oldclose or not two_shot_frame_checks:
+		var to_p := Vector3(ph.x - nh.x, 0.0, ph.z - nh.z)
 		var dir := to_p.normalized() if to_p.length() > 0.05 else Vector3(0, 0, -1)
-		var close_c := nh_c + dir * TWO_SHOT_CLOSE_CONTROL
-		return Transform3D(Basis.looking_at(nh_c - close_c, Vector3.UP), close_c)
-	var best_clean: Dictionary = {}
-	var best_ok: Dictionary = {}
-	var best_any: Dictionary = {}
-	var places := _two_shot_places(ph, nh)
-	for c: Vector3 in places:
-		var r := shot_quality(c, ph, nh, a, n)
-		if r.ok and bool(r.bystander_ok):
-			if best_clean.is_empty() or float(r.score) > float(best_clean.score):
-				best_clean = r
-		if r.ok:
-			if best_ok.is_empty() or float(r.score) > float(best_ok.score):
-				best_ok = r
-		if best_any.is_empty() or float(r.score) > float(best_any.score):
-			best_any = r
-	if not best_clean.is_empty():
-		return best_clean.xf
-	# a tight spot (the bar, a corner bench): try pulled-in / overhead places to find a clean, bystander-free view
-	var mid := (ph + nh) * 0.5 + Vector3(0, 0.2, 0)
-	var space := get_world_3d().direct_space_state
-	var flat := Vector3(ph.x - nh.x, 0, ph.z - nh.z)
-	var side := (flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, -1)).cross(Vector3.UP).normalized()
-	var over := places.duplicate()
-	for k in [1.0, -1.0, 0.0]:
-		for up in [1.3, 1.0, 0.8]:
-			over.append(mid + side * k * 0.4 + Vector3(0, up, 0))
-			over.append(ph + side * k * 0.6 + Vector3(0, up, 0))
-	for frac: float in [0.85, 0.65]:
-		for from: Vector3 in [mid, nh, ph]:
-			for c: Vector3 in over:
-				var q := PhysicsRayQueryParameters3D.create(from, c, 1)
-				q.exclude = [a.get_rid(), n.get_rid()]
-				var hit := space.intersect_ray(q)
-				var at: Vector3 = c
-				if not hit.is_empty():
-					var hp: Vector3 = hit.position
-					var seg_len := from.distance_to(hp)
-					var back_off := minf(TWO_SHOT_CLEARANCE + 0.06, seg_len * 0.35)
-					at = from + (hp - from) * frac
-					if at.distance_to(hp) < back_off and seg_len > 0.01:
-						at = hp - (hp - from).normalized() * back_off
-				var r := shot_quality(at, ph, nh, a, n)
-				if r.ok and bool(r.bystander_ok):
-					if best_clean.is_empty() or float(r.score) > float(best_clean.score):
-						best_clean = r
-				if r.ok:
-					if best_ok.is_empty() or float(r.score) > float(best_ok.score):
-						best_ok = r
-				if float(r.score) > float(best_any.score):
-					best_any = r
-	if not best_clean.is_empty():
-		return best_clean.xf
-	if not best_ok.is_empty():
-		return best_ok.xf
-	return best_any.xf
+		var c := nh + dir * TWO_SHOT_CLOSE_CONTROL if control_oldclose \
+			else ph + dir * TWO_SHOT_BACK + dir.cross(Vector3.UP) * TWO_SHOT_SIDE + Vector3(0, TWO_SHOT_UP, 0)
+		return Transform3D(Basis.looking_at(nh - c, Vector3.UP), c)
+	return TalkLens.aim(compose_shot(a, n).at, nh, TALK_PANEL_TOP, head_top(n))
 
 
-func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
-	var flat := Vector3(ph.x - nh.x, 0, ph.z - nh.z)
-	var away := flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, -1)
-	var side := away.cross(Vector3.UP).normalized()
-	var out := []
-	var mid := (ph + nh) * 0.5
-	# Over-player-shoulder & 3/4 room-side portrait spots (~1.95..2.36 m from speaker, >= 1.22 m from player,
-	# comfortably inside 16:9, 4:3 AND 1:1 frustums with clean bystander clearance around bars & tables).
-	for k in [1.0, -1.0]:
-		out.append(nh + away * 0.35 + side * k * 2.26 + Vector3(0, 0.24, 0))
-		out.append(nh + away * 0.50 + side * k * 2.24 + Vector3(0, 0.24, 0))
-		out.append(nh + away * 0.65 + side * k * 2.20 + Vector3(0, 0.22, 0))
-		out.append(nh + away * 0.80 + side * k * 2.15 + Vector3(0, 0.20, 0))
-		out.append(nh + away * 0.42 + side * k * 2.20 + Vector3(0, 0.36, 0))
-		out.append(nh + away * 0.60 + side * k * 2.12 + Vector3(0, 0.36, 0))
-		out.append(mid + away * 0.18 + side * k * 1.96 + Vector3(0, 0.18, 0))
-		out.append(mid + away * 0.26 + side * k * 1.88 + Vector3(0, 0.18, 0))
-		out.append(mid + away * 0.12 + side * k * 2.02 + Vector3(0, 0.18, 0))
-		out.append(mid + away * 0.34 + side * k * 1.76 + Vector3(0, 0.18, 0))
-		out.append(mid + away * 0.04 + side * k * 1.98 + Vector3(0, 0.18, 0))
-		out.append(ph + away * 0.04 + side * k * 1.24 + Vector3(0, 0.16, 0))
-		out.append(ph + away * 0.00 + side * k * 1.26 + Vector3(0, 0.16, 0))
-		out.append(ph - away * 0.08 + side * k * 1.32 + Vector3(0, 0.16, 0))
-		out.append(ph + away * 0.10 + side * k * 1.22 + Vector3(0, 0.18, 0))
-		out.append(ph - away * 0.15 + side * k * 1.42 + Vector3(0, 0.16, 0))
-		out.append(ph + away * 0.04 + side * k * 1.24 + Vector3(0, 0.30, 0))
-		out.append(mid + away * 0.02 + side * k * 1.92 + Vector3(0, 0.16, 0))
-		out.append(mid + away * 0.06 + side * k * 1.96 + Vector3(0, 0.16, 0))
-		out.append(mid + away * 0.10 + side * k * 1.98 + Vector3(0, 0.16, 0))
-		out.append(mid + away * 0.00 + side * k * 1.86 + Vector3(0, 0.18, 0))
-		out.append(mid + away * 0.14 + side * k * 2.02 + Vector3(0, 0.16, 0))
-		out.append(nh + away * 1.15 + side * k * 1.82 + Vector3(0, 0.16, 0))
-		out.append(nh + away * 1.30 + side * k * 1.72 + Vector3(0, 0.16, 0))
-		out.append(nh + away * 1.55 + side * k * 1.40 + Vector3(0, 0.16, 0))
-		out.append(nh + away * 1.72 + side * k * 1.22 + Vector3(0, 0.16, 0))
-		out.append(mid + away * 0.35 + side * k * 1.60 + Vector3(0, 0.18, 0))
-	# Over-the-player's-shoulder two-shots and 3/4 angles (speaker's face & torso comfortably framed with breathing room)
-	for s: Array in [
-			[TWO_SHOT_BACK, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, TWO_SHOT_SIDE, TWO_SHOT_UP],
-			[1.8, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, -TWO_SHOT_SIDE, TWO_SHOT_UP],
-			[1.2, 1.0, 0.6], [1.2, -1.0, 0.6], [1.0, 0.9, 0.9], [1.0, -0.9, 0.9],
-			[1.0, 1.45, 0.35], [1.0, -1.45, 0.35], [0.7, 1.75, 0.35], [0.7, -1.75, 0.35]]:
-		out.append(ph + away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
-	# Side two-shots of the pair (great around bars/tables when bystanders sit behind the player)
-	for k in [1.0, -1.0]:
-		for d in [2.6, 2.2, 1.8, 1.5, 1.2, 0.95]:
-			out.append(mid + side * k * d + Vector3(0, 0.35, 0))
-		out.append(mid + away * 0.65 + side * k * 2.0 + Vector3(0, 0.35, 0))
-		out.append(mid + away * 0.5 + side * k * 1.65 + Vector3(0, 0.55, 0))
-	# Reverse shots (over the speaker's shoulder) for tight corners where nothing on the player's side is clear
-	for s: Array in [[0.85, 1.8, 0.35], [0.85, -1.8, 0.35],
-			[1.6, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.6, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.2, 0.9, 0.7], [1.2, -0.9, 0.7]]:
-		out.append(nh - away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
-	# High over the player's shoulder, looking down on the pair (a bar, a corner), and close over either shoulder
-	for k in [1.0, -1.0]:
-		out.append(ph + away * 0.8 + side * k * 0.5 + Vector3(0, 0.9, 0))
-		out.append(ph + away * 0.85 + side * k * 0.45 + Vector3(0, 0.3, 0))
-		out.append((ph + nh) * 0.5 + side * k * 0.7 + Vector3(0, 1.0, 0))
-	return out
-
-
-## How good a two-shot camera place is: {ok, score, xf, d_player, d_npc, in_frame, sees_past, wall, wall_clear,
-## head_frac, npc_head_frac, face_hidden, bystander_frac, bystander_near, bystander_occludes}.
-## A place is ok when nothing solid lies between the pair and it, the camera has sphere clearance from walls/counters,
-## it keeps TWO_SHOT_MIN from both heads, both heads are in frame, the line to the speaker's head passes the player's
-## head by 0.25 m or more, neither head fills the frame, the speaker's face is not hidden behind the player or a
-## bystander NPC, and no bystander NPC photobombs close in front of the lens.
+## How good a conversation camera place is: {ok, xf, d_player, d_npc, in_frame, sees_past, wall, wall_clear, head_frac,
+## npc_head_frac, face_hidden, bystander_frac, bystander_near, bystander_occludes, off_face, face_top, foot}.
+## ok: the lens is 1.35 to 2.40 m from the speaker, touches no wall, sees the whole face and both shoulders over the
+## furniture, nobody stands in the line or close before the lens, the face is turned no more than 52 degrees from it,
+## and head and shoulders stand in the picture above the talk panel.
 const TWO_SHOT_HEAD_FRAC := 0.2
 const TWO_SHOT_FACE_HIDDEN := 0.1
 const TWO_SHOT_FOV := 60.0                       # the dialogue camera's (vertical) fov
@@ -2460,111 +2715,63 @@ static func screen_box_in_front(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV
 	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
 
 
-func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor) -> Dictionary:
-	# Aim slightly below the real head height (upper chest / shoulders) so both speakers' faces and shoulders sit
-	# comfortably ABOVE the bottom DialoguePanel instead of dipping behind its top border.
-	var ph_aim := head_center(a)
-	var nh_aim := head_center(n)
-	var look := nh_aim.lerp(ph_aim, 0.50) - Vector3(0, 0.20, 0)
-	if (look - c).length_squared() < 1e-4:
-		look = nh
-	var xf := Transform3D(Basis.looking_at(look - c, Vector3.UP), c)
-	var space := get_world_3d().direct_space_state
-	var wall := false                            # a wall between the camera and either head
-	var bystander_ray := false                   # a third-party NPC body on the line of sight to either head
-	for from: Vector3 in [ph, nh]:
-		var q := PhysicsRayQueryParameters3D.create(from, c, 1)
-		q.exclude = [a.get_rid(), n.get_rid()]
-		if not space.intersect_ray(q).is_empty():
-			wall = true
-			break
-		var qa := PhysicsRayQueryParameters3D.create(from, c, RigActor.ACTOR_LAYER)
-		qa.exclude = [a.get_rid(), n.get_rid()]
-		if not space.intersect_ray(qa).is_empty():
-			bystander_ray = true
-	if _cam_clear_sphere == null:
-		_cam_clear_sphere = SphereShape3D.new()
-		_cam_clear_sphere.radius = TWO_SHOT_CLEARANCE
-	var sq := PhysicsShapeQueryParameters3D.new()
-	sq.shape = _cam_clear_sphere
-	sq.collision_mask = 1
-	sq.transform = Transform3D(Basis(), c)
-	var wall_clear := space.intersect_shape(sq, 1).is_empty()
-	var dp := c.distance_to(ph)
-	var dn := c.distance_to(nh)
-	var in_frame := true
-	var tight_frustum := true
-	for p: Vector3 in [ph, nh]:
-		var l: Vector3 = xf.basis.inverse() * (p - c)
-		if l.z > -0.3 or absf(l.y / -l.z) > 0.5 or absf(l.x / -l.z) > 0.8:
-			in_frame = false
-		if l.z > -0.3 or absf(l.y / -l.z) > 0.48 or absf(l.x / -l.z) > 0.56:
-			tight_frustum = false
-	# the player's head must not hide the speaker's: the line camera -> speaker's head passes it by 0.25 m
-	var seg := nh - c
-	var t := clampf((ph - c).dot(seg) / maxf(seg.length_squared(), 1e-6), 0.0, 1.0)
-	var past := (c + seg * t).distance_to(ph)
-	# player and speaker heads on screen, plus bystander occlusion / foreground photobomb checks
-	var head_frac := 0.0
-	var npc_head_frac := 0.0
-	var face_hidden := 0.0
-	var bystander_frac := 0.0
-	var bystander_occludes := 0.0
-	var bystander_near := INF
-	var pc_box := head_corners(a)
-	var nc_box := head_corners(n)
-	var nr := screen_box(xf, nc_box) if not nc_box.is_empty() else Rect2()
-	if not nc_box.is_empty():
-		npc_head_frac = nr.get_area() / 4.0
-	if not pc_box.is_empty():
-		var pr := screen_box(xf, pc_box)
-		head_frac = pr.get_area() / 4.0
-		if not nc_box.is_empty() and dp < dn and nr.get_area() > 0.0:
-			face_hidden = pr.intersection(nr).get_area() / nr.get_area()
+func shot_quality(c: Vector3, _ph: Vector3, _nh: Vector3, a: RigActor, n: RigActor) -> Dictionary:
+	var ph := head_center(a)
+	var nh := face_point(n)
+	var others: Array = []
+	var heads: Array = []
 	if bubble != null:
 		for id: int in bubble.npcs:
 			var o: RigActor = bubble.npcs[id]
-			if o == a or o == n or not o.is_present() or o.is_down():
-				continue
-			var oh := head_center(o)
-			var d_o := c.distance_to(oh)
-			bystander_near = minf(bystander_near, d_o)
-			if d_o > 5.0:
-				continue
-			var oc := head_corners(o)
-			var br := screen_box_in_front(xf, oc)
-			if br.get_area() > 0.0:
-				bystander_frac = maxf(bystander_frac, br.get_area() / 4.0)
-				if d_o < dn and nr.get_area() > 0.0:
-					bystander_occludes = maxf(bystander_occludes, br.intersection(nr).get_area() / nr.get_area())
-	var bystander_ok := not bystander_ray and bystander_near >= TWO_SHOT_BYSTANDER_MIN \
-		and bystander_frac <= TWO_SHOT_BYSTANDER_FRAC and bystander_occludes <= TWO_SHOT_FACE_HIDDEN
-	var frame_ok := (not two_shot_frame_checks) or (head_frac < TWO_SHOT_HEAD_FRAC \
-		and npc_head_frac < TWO_SHOT_SPEAKER_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN \
-		and wall_clear)
-	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25 and frame_ok
-	var flat_to_p := Vector3(ph.x - nh.x, 0.0, ph.z - nh.z)
-	var front_dir := flat_to_p.normalized() if flat_to_p.length() > 0.05 else Vector3(0.0, 0.0, -1.0)
-	var cam_from_n := Vector3(c.x - nh.x, 0.0, c.z - nh.z)
-	var front_dot := cam_from_n.normalized().dot(front_dir) if cam_from_n.length() > 0.05 else 0.0
-	var front_facing := front_dot > 0.15
-	var portrait_bonus := 4.2 if (dn >= 1.92 and dn <= 2.38 and dp >= 1.22 and front_facing and tight_frustum) else (1.4 if (dn >= TWO_SHOT_PORTRAIT_MIN and dn <= TWO_SHOT_PORTRAIT_MAX) else 0.0)
-	var front_bonus := 3.2 if front_facing else (-2.0 if front_dot < -0.10 else 0.0)
-	var frustum_bonus := 3.5 if tight_frustum else 0.0
-	var eye_bonus := 0.6 if absf(c.y - nh_aim.y) <= 0.40 else 0.0
-	var score := (0.0 if wall else 10.0) + (3.0 if wall_clear else 0.0) \
-		+ (1.0 if in_frame else 0.0) + frustum_bonus + minf(past, 0.5) \
-		+ (1.5 if dp <= dn + 0.5 else 0.0) + portrait_bonus + front_bonus + eye_bonus \
-		- absf(dn - TWO_SHOT_PORTRAIT_IDEAL) * 1.45 - absf(dp - 1.55) * 0.20
-	if two_shot_frame_checks:
-		score += (4.0 if bystander_ok else -6.0) \
-			- head_frac * 4.0 - npc_head_frac * 4.0 - face_hidden * 3.0 \
-			- bystander_frac * 8.0 - bystander_occludes * 6.0
-	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past,
-		wall = wall, wall_clear = wall_clear, head_frac = head_frac, npc_head_frac = npc_head_frac,
-		face_hidden = face_hidden, bystander_ok = bystander_ok, bystander_frac = bystander_frac,
-		bystander_near = bystander_near, bystander_occludes = bystander_occludes, bystander_ray = bystander_ray,
-		front_facing = front_facing, portrait_range_ok = (dn >= TWO_SHOT_PORTRAIT_MIN and dn <= TWO_SHOT_PORTRAIT_MAX)}
+			if o != a and o != n and o.is_present() and not o.is_down() and c.distance_to(head_center(o)) < 5.0:
+				others.append(head_center(o))
+				heads.append(head_corners(o))
+	var skip: Array[RID] = [a.get_rid(), n.get_rid()]
+	var r := TalkLens.judge(get_world_3d().direct_space_state, c, nh, ph, n.rotation.y, PI if n.sitting == &"" else SEATED_TURN, others, skip)
+	var dn := c.distance_to(nh)
+	var top := head_top(n)
+	var xf := TalkLens.aim(c, nh, TALK_PANEL_TOP, top)
+	var fov := TalkLens.fov_of(c, nh, TALK_PANEL_TOP, top)
+	var nr := screen_box(xf, head_corners(n), fov)
+	var bystander_frac := 0.0
+	var bystander_occludes := 0.0
+	for k in heads.size():
+		var br := screen_box_in_front(xf, heads[k], fov)
+		bystander_frac = maxf(bystander_frac, br.get_area() / 4.0)
+		# Two heads can only cover one another when their cones from the lens meet; a box with a corner behind the lens
+		# is drawn over half the screen by screen_box_in_front, however far off to the side its head is.
+		var dk := maxf(c.distance_to(others[k]), 0.1)
+		var apart: float = ((others[k] as Vector3) - c).angle_to(nh - c)
+		if dk < dn and nr.get_area() > 0.0 and apart < atan(TalkLens.HEAD_R * 1.3 / dk) + atan(0.5 / dn):
+			bystander_occludes = maxf(bystander_occludes, br.intersection(nr).get_area() / nr.get_area())
+	var foot := screen_box(xf, [nh - Vector3(0.0, 0.42, 0.0)], fov).position.y       # the shoulders, up the screen
+	var floor_y := 1.0 - 2.0 * TALK_PANEL_TOP
+	var crown := Vector3.ZERO                          # the middle of the hat's top: the box's own corners stand out past any hat
+	var hc := head_corners(n)
+	hc.sort_custom(func(p: Vector3, q: Vector3) -> bool: return p.y > q.y)
+	var chin := Vector3.ZERO
+	for k2 in mini(4, hc.size()):
+		crown += hc[k2] * 0.25
+		chin += hc[hc.size() - 1 - k2] * 0.25
+	var crown_y := screen_box(xf, [crown], fov).end.y if hc.size() == 8 else nr.end.y
+	var chin_y := screen_box(xf, [chin], fov).position.y if hc.size() == 8 else nr.position.y
+	var in_frame := crown_y < 0.98 and chin_y > floor_y and foot > floor_y and absf(nr.get_center().x) < 0.35
+	# The listener's own figure is not drawn in a talk (TalkLens.enter): their head can neither fill the picture nor hide the
+	# face. (test_followups F1 holds the lens to it.)
+	var face_hidden := 0.0
+	var head_frac := 0.0
+	var npc_head_frac := nr.get_area() / 4.0
+	var seg := nh - c
+	var t := clampf((ph - c).dot(seg) / maxf(seg.length_squared(), 1e-6), 0.0, 1.0)
+	var wall: bool = int(r.hidden) > 0 or int(r.shoulders) < 2
+	var ok: bool = bool(r.ok) and in_frame and dn >= TWO_SHOT_PORTRAIT_MIN - 0.02 and dn <= TWO_SHOT_PORTRAIT_MAX \
+		and head_frac < TWO_SHOT_HEAD_FRAC and npc_head_frac < TWO_SHOT_SPEAKER_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN
+	return {ok = ok, score = -float(r.cost), xf = xf, d_player = c.distance_to(ph), d_npc = dn, in_frame = in_frame, head_box = nr, shoulders_y = foot, crown_y = crown_y,
+		sees_past = (c + seg * t).distance_to(ph), wall = wall, wall_clear = r.wall_clear, head_frac = head_frac,
+		npc_head_frac = npc_head_frac, face_hidden = face_hidden, bystander_ok = not r.crossed, bystander_frac = bystander_frac,
+		bystander_near = r.other_near, bystander_occludes = bystander_occludes, bystander_ray = r.crossed, off_face = r.off_face,
+		front_facing = float(r.off_face) <= TalkLens.OFF_FACE_MAX, hidden = r.hidden, shoulders = r.shoulders,
+		portrait_range_ok = (dn >= TWO_SHOT_PORTRAIT_MIN and dn <= TWO_SHOT_PORTRAIT_MAX)}
 
 
 ## Convenience inspection helper returning two-shot distance, LOS and portrait-framing metrics for any NPC.
@@ -2685,6 +2892,7 @@ func _sync_interior_clock() -> void:
 ## again: the new door config (the valley's minute, the place), the inn's clock run on to that minute, and the player
 ## on the threshold facing in, as a fresh build would put them.
 func reenter_interior(cfg: Dictionary) -> Dictionary:
+	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
 	_sync_interior_clock()
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
@@ -2726,6 +2934,14 @@ func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
 func journey_purse_out() -> Dictionary:
 	var jp := InnJourneyPurse.find(self)
 	return jp.export_out() if jp != null else {}
+
+
+## After a save from inside (RealmLauncher.save_journey_from_interior): the purse as the valley now has it is the new zero.
+func rebase_interior_purse(jp: Dictionary) -> void:
+	var p := InnJourneyPurse.find(self)
+	if p != null and not jp.is_empty():
+		interior_purse = jp.duplicate(true)
+		p.seed_from(jp, p.ledger, p.store, p.person, p.slot)
 
 
 ## Walks back out through the door into the valley (deferred: the launcher frees this scene).

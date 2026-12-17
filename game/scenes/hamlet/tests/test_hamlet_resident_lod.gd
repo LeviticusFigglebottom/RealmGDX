@@ -1,0 +1,193 @@
+extends SceneTree
+## Lane scenes: the hamlet's resident simulation tiers keep a physics tick cheap (headless, about a minute).
+##   godot --headless --path game --script res://scenes/hamlet/tests/test_hamlet_resident_lod.gd
+## The hamlet ran at 4-5 FPS: each of its ~50 residents ran a full RigActor physics tick (move_and_slide over the
+## trimesh collision, ~0.6 ms), ~27 ms a tick, and the engine's catch-up steps spiralled. Now only the nearest
+## HamletShadowCasters.SIM_CAP within SIM_RADIUS of a player run it; the rest walk their schedule kinematically.
+## Gates are counts and ratios, never raw milliseconds, so a loaded machine does not flake them:
+## - count: residents on the full tick <= SIM_CAP, and the LOD pass agrees with the residents' own flags;
+## - ratio: one tick of every resident, in units of one player tick, is at most RATIO_MAX, and at most half of the
+##   same measure with every resident forced back to the full tick (the negative control, measured in this run);
+## - alive: residents whose schedule walks them over 3 s have moved, and far ones are still posed;
+## - talk: a resident held by HamletTalk is on the full tick whatever its distance.
+## - work: no work site (a barn, a stall, a yard) takes more than HamletSchedule.WORK_SITE_CAP residents, and at least
+##   five sites are used (before: every working adult at the nearest of three barns, 15, 18 and 7 in rows);
+## - dress: residents are of the scene's people (the culture the session and the talk use) and wear at least six
+##   different tunic-and-overgarment pairs, none on more than a quarter of them.
+
+const RATIO_MAX := 16.0
+const SAMPLES := 24
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	call_deferred(&"_run")
+
+
+func _ok(tag: String, cond: bool, msg: String) -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS][%s] %s" % [tag, msg])
+	else:
+		_failed += 1
+		printerr("  [FAIL][%s] %s" % [tag, msg])
+		print("  [FAIL][%s] %s" % [tag, msg])
+
+
+func _casters(h: Node) -> Node:
+	for n: Node in h.find_children("HamletShadowCasters", "", true, false):
+		return n
+	return null
+
+
+## Median over SAMPLES of (sum of every resident's tick) / (the player's tick), each a direct call.
+func _ratio(npcs: Array, player: Node) -> float:
+	var rs: Array[float] = []
+	for k in SAMPLES:
+		var t0 := Time.get_ticks_usec()
+		player.call(&"tick", 1.0 / 60.0)
+		var tp := maxi(1, Time.get_ticks_usec() - t0)
+		t0 = Time.get_ticks_usec()
+		for n: Node in npcs:
+			n.call(&"tick", 1.0 / 60.0)
+		var tn := Time.get_ticks_usec() - t0
+		rs.append(float(tn) / float(tp))
+		await physics_frame
+	rs.sort()
+	return rs[rs.size() / 2]
+
+
+func _run() -> void:
+	print("== test_hamlet_resident_lod ==")
+	var h: Node = load("res://scenes/hamlet/hamlet_demo.tscn").instantiate()
+	root.add_child(h)
+	for i in 90:
+		await process_frame
+	var npcs: Array = h.get("npc_actors")
+	var player: Node3D = h.get("player_actor")
+	var lod: Node = _casters(h)
+	_ok("setup", npcs.size() >= 30 and player != null and lod != null, "%d residents, a player and the LOD pass" % npcs.size())
+	if lod == null or npcs.is_empty():
+		_finish(h)
+		return
+	var cap := int(lod.get_script().get_script_constant_map().get("SIM_CAP", 0))
+	var n_full := 0
+	var n_far_posed := 0
+	for n: Node in npcs:
+		if bool(n.get(&"full_sim")):
+			n_full += 1
+		if float(n.get(&"pose_every")) > 0.0:
+			n_far_posed += 1
+	_ok("count", n_full <= cap and n_full == int(lod.get(&"full_sim")),
+		"%d of %d residents on the full physics tick (cap %d; the pass says %d)" % [n_full, npcs.size(), cap, int(lod.get(&"full_sim"))])
+	_ok("tiers", n_far_posed > 0, "%d residents stepped at a reduced rate" % n_far_posed)
+
+	# work: spread over sites, no site over the cap.
+	var sched: Dictionary = h.get("schedule_info")
+	var site_n := {}
+	for pl: Dictionary in sched.get("schedules", []):
+		var lab := String(pl.get("work_label", ""))
+		if lab.begins_with("barn_") or lab.begins_with("stall_") or lab.begins_with("farm_") or lab.begins_with("craft_"):
+			site_n[lab] = int(site_n.get(lab, 0)) + 1
+	var worst := 0
+	for k: String in site_n:
+		worst = maxi(worst, int(site_n[k]))
+	_ok("work_spread", worst <= HamletSchedule.WORK_SITE_CAP and site_n.size() >= 5,
+		"%d work sites in use, the busiest has %d (cap %d): %s" % [site_n.size(), worst, HamletSchedule.WORK_SITE_CAP, str(site_n)])
+
+	# dress: the scene's people, varied clothes.
+	var ri: Dictionary = h.get("residents_info")
+	var want := StringName(String(h.get("active_culture_id")))
+	var pairs := {}
+	var n_res := 0
+	var n_people := 0
+	for r: Dictionary in ri.get("residents", []):
+		if String(r.get("resident_id", "")).begins_with("notable_"):
+			continue
+		n_res += 1
+		if StringName(String(r.culture)) == CultureDress.resolve_id(want):
+			n_people += 1
+		var lk: NpcLook = r.look
+		var k := "%s/%s" % [String(lk.slots.get(&"tunic", "")), String(lk.slots.get(&"over", ""))]
+		pairs[k] = int(pairs.get(k, 0)) + 1
+	var top := 0
+	for k: String in pairs:
+		top = maxi(top, int(pairs[k]))
+	_ok("dress_people", n_res > 0 and n_people == n_res, "%d of %d household residents are %s" % [n_people, n_res, want])
+	_ok("dress_varied", pairs.size() >= 6 and top * 4 <= n_res,
+		"%d tunic/overgarment pairs over %d residents, the commonest on %d" % [pairs.size(), n_res, top])
+
+	# alive: who the schedule walks during the next 3 s moves; far residents' bones still change.
+	var p0: Array = []
+	var walking: Array = []
+	var far_pose0: Dictionary = {}
+	for n: Node3D in npcs:
+		p0.append(n.global_position)
+		var plan: Dictionary = n.get(&"schedule_plan")
+		var t := float(n.get(&"day_t"))
+		var rate := float(n.get(&"day_rate"))
+		var a := HamletSchedule.sample_at(plan, t)
+		var b := HamletSchedule.sample_at(plan, t + rate * 3.0)
+		walking.append(bool(a.moving) and bool(b.moving) and (a.pos as Vector3).distance_to(b.pos as Vector3) > 8.0)
+		if float(n.get(&"pose_every")) > 0.0 and bool(a.moving):
+			var rig: VoxelRig = n.get(&"rig")
+			far_pose0[n] = (rig.bones[&"upper_leg_r"] as Node3D).transform if rig.bones.has(&"upper_leg_r") else Transform3D()
+	for i in 180:
+		await physics_frame
+	var n_walk := 0
+	var n_moved := 0
+	for i in npcs.size():
+		if walking[i]:
+			n_walk += 1
+			if (npcs[i] as Node3D).global_position.distance_to(p0[i]) > 0.3:
+				n_moved += 1
+	_ok("alive_walk", n_walk == 0 or n_moved >= n_walk - 1, "%d of %d residents the schedule walks moved" % [n_moved, n_walk])
+	var n_far := 0
+	var n_far_changed := 0
+	for n: Node in far_pose0:
+		n_far += 1
+		var rig: VoxelRig = n.get(&"rig")
+		if not (rig.bones[&"upper_leg_r"] as Node3D).transform.is_equal_approx(far_pose0[n]):
+			n_far_changed += 1
+	_ok("alive_pose", n_far == 0 or n_far_changed >= n_far - 1, "%d of %d far walking residents re-posed" % [n_far_changed, n_far])
+
+	# ratio, then the negative control: everyone forced back to the full tick.
+	var r_lod := await _ratio(npcs, player)
+	lod.process_mode = Node.PROCESS_MODE_DISABLED
+	for n: Node in npcs:
+		n.set(&"full_sim", true)
+		n.set(&"pose_every", 0.0)
+	var r_all := await _ratio(npcs, player)
+	lod.process_mode = Node.PROCESS_MODE_INHERIT
+	lod.call(&"refresh")
+	_ok("ratio", r_lod <= RATIO_MAX, "every resident's tick = %.1f player ticks (max %.0f)" % [r_lod, RATIO_MAX])
+	_ok("ratio_vs_all", r_lod * 2.0 <= r_all, "tiers %.1f vs everyone on the full tick %.1f player ticks" % [r_lod, r_all])
+
+	# talk: a far resident held by a talker runs the full tick.
+	var far_n: Node = null
+	var best := 0.0
+	for n: Node3D in npcs:
+		var d := n.global_position.distance_to(player.global_position)
+		if d > best:
+			best = d
+			far_n = n
+	(far_n.get(&"external_hold") as Dictionary)["talk:0"] = true
+	lod.call(&"refresh")
+	_ok("talk_full", bool(far_n.get(&"full_sim")), "a resident held for talk %.0f m away runs the full tick" % best)
+	(far_n.get(&"external_hold") as Dictionary).erase("talk:0")
+	lod.call(&"refresh")
+	_ok("talk_release", not bool(far_n.get(&"full_sim")), "and goes back to the kinematic tier when released")
+	_finish(h)
+
+
+func _finish(h: Node) -> void:
+	if h.has_method(&"prepare_for_teardown"):
+		h.call(&"prepare_for_teardown")
+	h.queue_free()
+	await process_frame
+	await process_frame
+	print("test_hamlet_resident_lod: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)

@@ -392,6 +392,7 @@ folders) to a chunk.
 | `**/world/plans/dungeon_plan.gd` | `none:plan-cache` | - | §15.4 |
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
+| `game/core/shipped_cache.gd` | `none:cache` | - | P1 perf: copies a freshly written field, craft or dungeon cache into the export's `res://shipped_cache/` (bake mode only, `REALM_BAKE_SHIPPED`); read-only in the game |
 | `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
@@ -402,9 +403,12 @@ folders) to a chunk.
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
+| `game/tools/creatures/bake_creatures.gd` | `none:tooling` | - | prod-creatures: writes the baked animal models into res://creatures/baked |
+| `game/tools/creatures/creature_dump.gd` | `none:tooling` | - | prod-creatures: poses as JSON for tools/creatures/preview.py |
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
+| `game/tools/perf/bake_shipped_cache.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (`tools/ci/shipped_cache_check.sh`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
@@ -417,6 +421,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/prod_ui_journey.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/route_perf.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/scene_census.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/scenes_lane_frames.gd` | `none:tooling` | - | scenes lane: frames and scenes_perf.json under its out= folder |
 | `game/tools/visual_audit/ui_owed_shots.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/town_map_dump.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |

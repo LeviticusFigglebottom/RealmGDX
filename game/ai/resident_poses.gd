@@ -74,6 +74,10 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"lower_arm_r", Vector3(-62.0 - 62.0 * lift, 0.0, 0.0))
 			_plus(p, &"head", Vector3(-12.0 * lift, 18.0 * sin(t * 0.37), 0.0))
 			_plus(p, &"torso", Vector3(-4.0 * lift, 6.0 * sin(t * 0.37), 0.0))
+		&"sit_talk":
+			# Talking over a drink: the cup is down on the knee, clear of the face.
+			_put(p, &"upper_arm_r", Vector3(-6.0, 0.0, -10.0))
+			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
 		&"sit_give":
 			var u := fposmod(t, 9.0) / 9.0
 			var reach := _pulse(u, 0.10, 0.45)
@@ -177,6 +181,10 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"upper_arm_l", Vector3(6.0, 0.0, 14.0))
 			_put(p, &"lower_arm_l", Vector3(-30.0, 0.0, 0.0))
 			_plus(p, &"head", Vector3(0.0, 38.0 * sin(t * 0.28), 0.0))
+		&"guard_talk":
+			# The spear upright and out to the side, the face kept for whoever speaks.
+			_put(p, &"upper_arm_r", Vector3(-14.0, 0.0, -30.0))
+			_put(p, &"lower_arm_r", Vector3(-72.0, 0.0, 0.0))
 		&"patrol":
 			_put(p, &"upper_arm_r", Vector3(-22.0, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-72.0, 0.0, 0.0))
@@ -241,6 +249,6 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 
 
 static func is_known(kind: StringName) -> bool:
-	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"stand_drink", &"sit_give", &"carry",
-		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"patrol", &"lantern", &"talk",
+	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
+		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
 		&"tally", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]

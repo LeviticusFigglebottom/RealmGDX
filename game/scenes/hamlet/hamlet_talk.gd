@@ -99,6 +99,34 @@ func interact_from_player() -> bool:
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
 
 
+# ------------------------------------------------------------------ the portrait (TalkLens)
+
+func _speaker() -> Dictionary:
+	var a := _actor_for(talking_key)
+	var me := _player_body()
+	if a == null or a.rig == null or me == null:
+		return {}
+	var others: Array = []
+	for o_v: Variant in host.get(&"npc_actors"):
+		if o_v is HamletNpcActor and o_v != a and is_instance_valid(o_v) and (o_v as HamletNpcActor).is_visible_in_tree() \
+				and (o_v as HamletNpcActor).rig != null and (o_v as HamletNpcActor).global_position.distance_to(a.global_position) < 5.0:
+			others.append(TalkLens.face_of((o_v as HamletNpcActor).rig))
+	return {"face": TalkLens.face_of(a.rig), "yaw": a.rotation.y if a.sitting != &"" else ResidentTalk.yaw_toward(a.global_position, me.global_position),
+		"turn": ValleyResidents.HEAD_YAW_MAX, "others": others, "skip": [a.get_rid()] as Array[RID]}
+
+
+func _speaker_looks(yaw: float) -> void:
+	for o_v: Variant in host.get(&"npc_actors"):
+		if o_v is HamletNpcActor and is_instance_valid(o_v):
+			var o := o_v as HamletNpcActor
+			var mine := not is_nan(yaw) and String(o.resident.get("resident_id", "")) == talking_key
+			o.anim.look_yaw = clampf(angle_difference(o.rotation.y, yaw), -ValleyResidents.HEAD_YAW_MAX, ValleyResidents.HEAD_YAW_MAX) if mine else 0.0
+
+
+func host_node() -> Node:
+	return host
+
+
 # ------------------------------------------------------------------ talk-face: stop, face the player, resume
 
 func _resident_key(npc: int) -> String:

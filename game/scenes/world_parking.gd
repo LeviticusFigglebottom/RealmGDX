@@ -72,6 +72,54 @@ static func park(w: Node) -> int:
 	return (Time.get_ticks_usec() - t0) / 1000
 
 
+## P1 perf: nodes added under an already parked `w` (the launcher builds the inn a step a frame while it is parked)
+## are made inert the same way and recorded with the rest, so unpark restores them too. `nodes` may hold nodes that
+## have since left the tree or been freed; they are skipped.
+static func park_added(w: Node, nodes: Array) -> void:
+	if not is_parked(w) or nodes.is_empty():
+		return
+	var st: Dictionary = w.get_meta(STATE_META)
+	var envs: Array = []
+	for n: Variant in nodes:
+		if not is_instance_valid(n) or not (n as Node).is_inside_tree() or not w.is_ancestor_of(n):
+			continue
+		var nd := n as Node
+		for g: StringName in nd.get_groups():
+			if not String(g).begins_with("_"):
+				(st["groups"] as Array).append([nd, g])
+				nd.remove_from_group(g)
+		if nd.process_mode == Node.PROCESS_MODE_ALWAYS or nd.process_mode == Node.PROCESS_MODE_WHEN_PAUSED \
+				or nd.process_mode == Node.PROCESS_MODE_PAUSABLE:
+			(st["modes"] as Array).append([nd, nd.process_mode])
+			nd.process_mode = Node.PROCESS_MODE_DISABLED
+		if nd is CanvasLayer:
+			(st["canvas"] as Array).append([nd, (nd as CanvasLayer).visible])
+			(nd as CanvasLayer).visible = false
+		elif nd is CanvasItem and not (nd.get_parent() is CanvasItem) and not (nd.get_parent() is CanvasLayer):
+			(st["canvas"] as Array).append([nd, (nd as CanvasItem).visible])
+			(nd as CanvasItem).visible = false
+		if nd is WorldEnvironment:
+			envs.append([nd, nd.get_parent(), nd.get_index()])
+		elif nd is Camera3D and (nd as Camera3D).current:
+			(st["cams"] as Array).append(nd)
+			(nd as Camera3D).current = false
+		elif nd is AudioListener3D and (nd as AudioListener3D).is_current():
+			(st["listeners"] as Array).append(nd)
+			(nd as AudioListener3D).clear_current()
+		elif nd is NavigationRegion3D and (nd as NavigationRegion3D).enabled:
+			(st["nav"] as Array).append(nd)
+			(nd as NavigationRegion3D).enabled = false
+		elif nd is AudioStreamPlayer or nd is AudioStreamPlayer2D or nd is AudioStreamPlayer3D:
+			# Started under a parent already disabled, a player never gets the pause a parked world's players get.
+			if not st.has("audio"):
+				st["audio"] = []
+			(st["audio"] as Array).append([nd, bool(nd.get(&"stream_paused"))])
+			nd.set(&"stream_paused", true)
+	for e: Array in envs:
+		(e[1] as Node).remove_child(e[0])
+		(st["envs"] as Array).append(e)
+
+
 ## Brings a parked `w` back as it was. Returns the time it took in ms.
 static func unpark(w: Node) -> int:
 	var t0 := Time.get_ticks_usec()
@@ -96,6 +144,9 @@ static func unpark(w: Node) -> int:
 	for r: NavigationRegion3D in st["nav"]:
 		if is_instance_valid(r):
 			r.enabled = true
+	for e: Array in st.get("audio", []):
+		if is_instance_valid(e[0]):
+			e[0].set(&"stream_paused", bool(e[1]))
 	w.process_mode = int(st["process_mode"]) as Node.ProcessMode
 	for e: Array in st["modes"]:
 		if is_instance_valid(e[0]):

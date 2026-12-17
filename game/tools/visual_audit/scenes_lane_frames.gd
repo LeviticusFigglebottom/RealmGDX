@@ -1,0 +1,680 @@
+extends SceneTree
+## Lane scenes: frames and frame times of the hamlet and the Sunken Vault reached the player's way (title -> realm
+## travel through the launcher), at 1920x1080 on the High preset, vsync off.
+##   godot --path game --script res://tools/visual_audit/scenes_lane_frames.gd -- out=<dir> --player-session [only=hamlet,dungeon,inn] [perf_s=20] [node_costs]
+## Per scene: the start view, the prompt at a station / a resident / a door, F1 help, the pause menu, and a turn
+## in place of perf_s seconds (frame time p50 / p99 -> 1% low FPS, draw calls max) written to <out>/scenes_perf.json.
+
+const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
+
+var _out := "user://scenes_lane"
+var _node_costs_on := false
+## lod_off: the hamlet as it was before the scenes lane (every resident on the full physics tick, posed every
+## tick), for a before/after in one build.
+var _lod_off := false
+var _only: PackedStringArray = []
+var _perf_s := 20.0
+var _launcher: Node
+## no_preset: skip the tool's own GraphicsQuality.apply_preset on arrival (the game's own path only).
+var _no_preset := false
+## direct: the hamlet scene loaded on its own (no title, no launcher), for an environment A/B.
+var _direct := false
+## env_dump: print the environment, camera environment, compositor and fog in force in every live viewport.
+var _env_dump := false
+## backdrop_ab: after the hamlet's turn, the same turn with the title backdrop's viewport forced to update ALWAYS
+## (as before the fix: it went on drawing behind every scene), for the cost of the title under play.
+var _backdrop_ab := false
+## title_dump: the title as the game boots it (the launcher as the current scene, the menu's own preset call),
+## its environments dumped and a frame saved; then quit.
+var _title_dump := false
+## stall_probe: the hero beside each market stall, third person, at 16 headings: where the lens ends up inside
+## the voxels (or behind them), printed with the hero's position and yaw to reproduce, and a frame of the first.
+var _stall_probe := false
+## sky_ab: after the hamlet's turn under the AtmosphereRig, the same turn under the old static sky (the rig torn
+## down, HamletWorld.build_environment), for the rig's cost in the same run.
+var _sky_ab := false
+## dp_ab: in the vault's hall, the lamps' shadows as the pool makes them (cube, six passes each) and then as dual
+## paraboloid (two passes each), the same turn and the same still frame for each, for the gear-shadow cost question.
+var _dp_ab := false
+var _rows: Array = []
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			_out = a.substr(4)
+		elif a.begins_with("only="):
+			_only = a.substr(5).split(",")
+		elif a.begins_with("perf_s="):
+			_perf_s = float(a.substr(7))
+		elif a == "lod_off":
+			_lod_off = true
+		elif a == "node_costs":
+			_node_costs_on = true
+		elif a == "no_preset":
+			_no_preset = true
+		elif a == "direct":
+			_direct = true
+		elif a == "env_dump":
+			_env_dump = true
+		elif a == "backdrop_ab":
+			_backdrop_ab = true
+		elif a == "title_dump":
+			_title_dump = true
+		elif a == "stall_probe":
+			_stall_probe = true
+		elif a == "sky_ab":
+			_sky_ab = true
+		elif a == "dp_ab":
+			_dp_ab = true
+	DirAccess.make_dir_recursive_absolute(_out)
+	call_deferred(&"_run")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _seconds(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+
+
+func _save(nm: String) -> void:
+	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png("%s/%s.png" % [_out, nm])
+	print("scenes_lane: saved ", nm)
+
+
+func _key(action: StringName) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+func _world(scene_file: String) -> Node:
+	var w: Variant = _launcher.get("active_world")
+	if w is Node and is_instance_valid(w) and String((w as Node).scene_file_path).ends_with(scene_file):
+		return w
+	return null
+
+
+func _run() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(Vector2i(0, 0))
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _frames(8)
+	if _direct:
+		var hd: Node = (load("res://scenes/hamlet/hamlet_demo.tscn") as PackedScene).instantiate()
+		root.add_child(hd)
+		await _seconds(10.0)
+		if not _no_preset:
+			load("res://polish/graphics_quality.gd").call("apply_preset", "High", hd, root)
+			await _seconds(1.5)
+		_dump_env("hamlet direct")
+		await _save("hamlet_direct")
+		quit()
+		return
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	if _title_dump:
+		current_scene = _launcher
+		await _seconds(6.0)
+		# what main_menu._apply_graphics_settings does at boot: the preset on the current scene
+		load("res://polish/graphics_quality.gd").call("apply_preset", "high")
+		await _seconds(1.0)
+		_dump_env("title")
+		await _save("title_after_preset")
+		quit()
+		return
+	await _seconds(4.0)
+	# A created hero for slot 0 when no journey registered one (a forced travel skips New Journey): the scenes
+	# then show a player's own character, as after the creator.
+	if not (HeroLook.creator_for_slot(0).get("appearance") is Dictionary):
+		var cr: Dictionary = CreatorRules.default_creator()
+		cr["name"] = "Edda Thornwood"
+		cr["appearance"] = HeroLook.random_appearance(2412)
+		HeroLook.set_creator_for_slot(0, cr)
+	for sc: String in ["hamlet", "dungeon", "inn"]:
+		if not _only.is_empty() and not (sc in _only):
+			continue
+		var r: Dictionary = _launcher.call("travel_to_realm", sc, {"force": true})
+		await _seconds(10.0)
+		var file: String = {"hamlet": "hamlet_demo.tscn", "dungeon": "dungeon.tscn", "inn": "inn_evening.tscn"}[sc]
+		var w := _world(file)
+		print("scenes_lane: travel %s ok=%s %s" % [sc, w != null, str(r).left(160)])
+		if w == null:
+			continue
+		if not _no_preset:
+			var q := load("res://polish/graphics_quality.gd")
+			q.call("apply_preset", "High", w, root)
+			await _seconds(1.5)
+		if _env_dump:
+			_dump_env(sc + " via title")
+			await _save(sc + "_env_dump")
+			continue
+		match sc:
+			"hamlet":
+				await _hamlet(w)
+			"dungeon":
+				await _dungeon(w)
+			"inn":
+				await _inn(w)
+	var f := FileAccess.open(_out.path_join("scenes_perf.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "resolution": [1920, 1080],
+		"preset": "High", "vsync": "off", "rows": _rows}, "  "))
+	f.close()
+	quit()
+
+
+func _solid(world: Node, wp: Vector3) -> bool:
+	var vol: VoxelVolume = world.get("volume")
+	var v: Vector3 = world.call("vox", wp)
+	var c := Vector3i(floori(v.x), floori(v.y), floori(v.z))
+	var sz := vol.get_size()
+	if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
+		return false
+	return vol.get_voxel(c.x, c.y, c.z) != 0
+
+
+func _probe_stalls(w: Node, pc: Object, pa: Node3D) -> void:
+	var world: Node = w.get("world")
+	var hamlet: Dictionary = w.get("hamlet")
+	var stalls: Array = (hamlet.get("anchors", {}) as Dictionary).get("stalls", [])
+	pc.call("set_view", &"tp")
+	var found := 0
+	for si in stalls.size():
+		var sc: Vector3i = stalls[si]
+		var centre: Vector3 = world.call("world_pos", Vector3(sc) + Vector3(0.5, 0.0, 0.5))
+		for k in 16:
+			var ang := TAU * float(k) / 16.0
+			var at := centre + Vector3(sin(ang), 0.0, cos(ang)) * 1.4
+			# the hero stands where the ground is (2 m above, then let him settle)
+			pa.global_position = at + Vector3(0, 0.3, 0)
+			var yaw := ang   # facing away from the stall: the boom swings back over it
+			pa.set("face_yaw", yaw)
+			pa.rotation.y = yaw
+			pc.set("cam_yaw", yaw)
+			pc.set("cam_pitch", -0.25)
+			await _seconds(0.35)
+			var cam: Camera3D = pc.get("cam")
+			var lens := cam.global_position
+			var head := pa.global_position + Vector3(0, 1.6, 0)
+			var inside := _solid(world, lens)
+			var crossed := false
+			for i in 24:
+				if _solid(world, head.lerp(lens, float(i + 1) / 25.0)):
+					crossed = true
+					break
+			if inside or crossed:
+				found += 1
+				print("scenes_lane: STALL_CLIP stall %d at %s heading %d: hero %s face_yaw %.3f cam_yaw %.3f cam_pitch -0.25 lens %s %s boom %.2f m" % [
+					si, str(sc), k, str(pa.global_position.snapped(Vector3.ONE * 0.01)), yaw, yaw, str(lens.snapped(Vector3.ONE * 0.01)),
+					"INSIDE voxels" if inside else "behind voxels", head.distance_to(lens)])
+				if found <= 2:
+					await _save("stall_clip_%d" % found)
+	print("scenes_lane: STALL_PROBE %d stalls x 16 headings, %d lens positions in or behind voxels" % [stalls.size(), found])
+	pc.call("set_view", &"fp")
+
+
+func _env_line(e: Environment) -> String:
+	if e == null:
+		return "null"
+	var sky_s := "-"
+	if e.sky != null and e.sky.sky_material is ProceduralSkyMaterial:
+		var m := e.sky.sky_material as ProceduralSkyMaterial
+		sky_s = "top %s horizon %s" % [m.sky_top_color.to_html(false), m.sky_horizon_color.to_html(false)]
+	return "%s bg=%d sky[%s] fog=%s d=%.4f col=%s sky_aff=%.2f aerial=%.2f | vol=%s d=%.4f albedo=%s emis=%s len=%.0f | ssao=%s glow=%s sdfgi=%s exp=%.2f" % [
+		str(e.get_instance_id()), e.background_mode, sky_s, e.fog_enabled, e.fog_density, e.fog_light_color.to_html(false),
+		e.fog_sky_affect, e.fog_aerial_perspective, e.volumetric_fog_enabled, e.volumetric_fog_density,
+		e.volumetric_fog_albedo.to_html(false), e.volumetric_fog_emission.to_html(false), e.volumetric_fog_length,
+		e.ssao_enabled, e.glow_enabled, e.sdfgi_enabled, e.tonemap_exposure]
+
+
+## Every live viewport: its World3D's environment (the WorldEnvironment in force), the fallback, the current
+## camera's own environment / attributes / compositor, then every WorldEnvironment node and the shader globals.
+func _dump_env(tag: String) -> void:
+	var vps: Array = [root]
+	vps.append_array(root.find_children("*", "SubViewport", true, false))
+	for v: Viewport in vps:
+		var w3 := v.find_world_3d()
+		var cam := v.get_camera_3d()
+		var upd := -1
+		if v is SubViewport:
+			upd = (v as SubViewport).render_target_update_mode
+		print("ENV %s | viewport %s own_world=%s update=%d visible_in_tree=%s world=%s" % [tag, str(root.get_path_to(v)),
+			v.own_world_3d, upd, str((v.get_parent() as CanvasItem).is_visible_in_tree()) if v.get_parent() is CanvasItem else "-",
+			str(w3.get_instance_id()) if w3 != null else "null"])
+		if w3 != null:
+			print("ENV %s |   world.environment %s" % [tag, _env_line(w3.environment)])
+			print("ENV %s |   world.fallback    %s" % [tag, _env_line(w3.fallback_environment)])
+			print("ENV %s |   world.camera_attributes %s" % [tag, str(w3.camera_attributes)])
+		if cam != null:
+			print("ENV %s |   camera %s env %s attrs %s compositor %s" % [tag, str(root.get_path_to(cam)), _env_line(cam.environment),
+				str(cam.attributes), str(cam.compositor)])
+	for we: Node in root.find_children("*", "WorldEnvironment", true, false):
+		var e: Environment = (we as WorldEnvironment).environment
+		print("ENV %s | WorldEnvironment %s in world %s: %s" % [tag, str(root.get_path_to(we)),
+			str((we as Node).get_viewport().find_world_3d().get_instance_id()), _env_line(e)])
+	for fv: Node in root.find_children("*", "FogVolume", true, false):
+		print("ENV %s | FogVolume %s" % [tag, str(root.get_path_to(fv))])
+	print("ENV %s | shader globals %s" % [tag, str(RenderingServer.global_shader_parameter_get_list())])
+
+
+## A turn in place over `secs` seconds: frame times and draw calls every frame.
+var _phys_t0 := 0
+
+
+func _on_phys() -> void:
+	if _phys_t0 == 0:
+		_phys_t0 = Time.get_ticks_usec()
+
+
+func _perf(label: String, turn: Callable, secs: float) -> void:
+	# the game applies the player's prefs on travel (vsync, frame cap): measure uncapped
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var ft: Array[float] = []
+	var ph: Array[float] = []
+	if not physics_frame.is_connected(_on_phys):
+		physics_frame.connect(_on_phys)
+	var dc: Array[int] = []
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	await _frames(10)
+	last = Time.get_ticks_usec()
+	t0 = last
+	while true:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		ft.append((now - last) / 1000.0)
+		ph.append((now - _phys_t0) / 1000.0 if _phys_t0 != 0 else 0.0)
+		_phys_t0 = 0
+		last = now
+		dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+		var u := float(now - t0) / (secs * 1e6)
+		if u >= 1.0:
+			break
+		turn.call(u)
+	var s := ft.duplicate()
+	s.sort()
+	var p50: float = s[s.size() / 2]
+	var p99: float = s[mini(s.size() - 1, int(s.size() * 0.99))]
+	# physics wall time on the frames with a physics step (from the step's start to the frame's process)
+	var phs: Array = ph.filter(func(x: float) -> bool: return x > 0.0)
+	phs.sort()
+	var slow: Array = []
+	for i in ft.size():
+		if ft[i] > 16.7:
+			slow.append("%.1f(phys %.1f)" % [ft[i], ph[i]])
+	var dcs := dc.duplicate()
+	dcs.sort()
+	var row := {"label": label, "frames": ft.size(), "p50_ms": snappedf(p50, 0.01), "p99_ms": snappedf(p99, 0.01),
+		"one_pct_low_fps": snappedf(1000.0 / p99, 0.1), "avg_fps": snappedf(1000.0 * ft.size() / maxf(1.0, (last - t0) / 1000.0), 0.1),
+		"draw_calls_max": dcs[dcs.size() - 1], "draw_calls_p50": dcs[dcs.size() / 2],
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+		"phys_wall_p50": snappedf(float(phs[phs.size() / 2]) if not phs.is_empty() else 0.0, 0.01),
+		"phys_wall_p99": snappedf(float(phs[mini(phs.size() - 1, int(phs.size() * 0.99))]) if not phs.is_empty() else 0.0, 0.01),
+		"frames_with_phys": phs.size(), "slow_frames": slow.slice(0, 40)}
+	_rows.append(row)
+	print("scenes_lane: PERF ", JSON.stringify(row))
+
+
+# ------------------------------------------------------------------ hamlet
+
+func _hamlet(w: Node) -> void:
+	if _lod_off:
+		for c: Node in w.find_children("*", "", true, false):
+			if c.has_method(&"refresh") and "full_sim" in c and "casting" in c:
+				c.set_process(false)
+		for n: Node in w.get("npc_actors"):
+			n.set("full_sim", true)
+			n.set("pose_every", 0.0)
+		print("scenes_lane: LOD OFF (every resident on the full tick)")
+	var pc: Object = w.get("player_ctrl")
+	var pa: Node3D = w.get("player_actor")
+	pc.set("input_enabled", false)
+	if _stall_probe:
+		await _probe_stalls(w, pc, pa)
+		return
+	await _save("hamlet_01_start")
+	var yaw0 := float(pc.get("cam_yaw"))
+	# One unmeasured turn first: the first sight of each material compiles its pipeline (a load hitch, not the
+	# steady frame rate this measures).
+	var t_w := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_w < 5000:
+		pc.set("cam_yaw", yaw0 + float(Time.get_ticks_msec() - t_w) / 5000.0 * TAU)
+		await process_frame
+	await _perf("hamlet: first person, turning a full circle where the journey arrives", func(u: float) -> void:
+		pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+	pc.set("cam_yaw", yaw0)
+	await _frames(4)
+	if _sky_ab:
+		var rig: Node = w.get("atmosphere_rig")
+		if rig != null:
+			rig.call("teardown")
+			rig.get_parent().remove_child(rig)
+			rig.free()
+			w.set("atmosphere_rig", null)
+		(w.get("world") as Node).call("build_environment", 0.0018)
+		load("res://polish/graphics_quality.gd").call("apply_preset", "High", w, root)
+		await _seconds(1.5)
+		await _perf("hamlet: same turn, the old static sky (no AtmosphereRig)", func(u: float) -> void:
+			pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+		pc.set("cam_yaw", yaw0)
+		quit()
+		return
+	if _backdrop_ab:
+		for v: Node in root.find_children("TitleBackdropViewport", "SubViewport", true, false):
+			print("scenes_lane: title backdrop viewport %s update=%d (forcing ALWAYS for the A/B)" % [str(root.get_path_to(v)), (v as SubViewport).render_target_update_mode])
+			(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			await _perf("hamlet: same turn, the title backdrop drawing behind (before the fix)", func(u: float) -> void:
+				pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+			(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+		pc.set("cam_yaw", yaw0)
+		await _frames(4)
+	# The hero from behind where the journey arrives, on the open green.
+	pc.call("set_view", &"tp")
+	pc.set("cam_pitch", -0.25)
+	await _seconds(0.8)
+	await _save("hamlet_05_third_person")
+	pc.call("set_view", &"fp")
+	pc.set("cam_pitch", 0.0)
+	# A resident in reach: walk the hero up to the nearest one standing still in the open.
+	# (the first one whose prompt is a talk prompt: one by a station gives way to the station, nearer wins)
+	var npcs: Array = (w.get("npc_actors") as Array).filter(func(n: Node3D) -> bool: return n.is_visible_in_tree())
+	var p0 := pa.global_position
+	npcs.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(p0) < b.global_position.distance_to(p0))
+	for best: Node3D in npcs.slice(0, 10):
+		var dir := (p0 - best.global_position)
+		dir.y = 0.0
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
+		pa.global_position = best.global_position + dir * 1.6 + Vector3(0, 0.05, 0)
+		var yaw := atan2(-dir.x, -dir.z)
+		pa.set("face_yaw", yaw)
+		pa.rotation.y = yaw
+		pc.set("cam_yaw", yaw + PI)
+		await _seconds(0.5)
+		var pairs: Array = w.call("hamlet_prompt_pairs")
+		if pairs.is_empty() or not String((pairs[0] as Array)[1]).begins_with("Talk"):
+			continue
+		await _save("hamlet_02_talk_prompt")
+		break
+	# The work sites (round four): the three busiest barns, stalls and yards, seen from 7 m on the side of the
+	# arrival, for who works where (no more than four to a site) and what they wear.
+	var groups := {}
+	for n: Node3D in w.get("npc_actors"):
+		var lab := String((n.get("schedule_plan") as Dictionary).get("work_label", ""))
+		if lab.begins_with("barn_") or lab.begins_with("stall_") or lab.begins_with("farm_") or lab.begins_with("craft_"):
+			if not groups.has(lab):
+				groups[lab] = []
+			(groups[lab] as Array).append(n)
+	var labs: Array = groups.keys()
+	labs.sort_custom(func(a: String, b: String) -> bool:
+		return (groups[a] as Array).size() > (groups[b] as Array).size() if (groups[a] as Array).size() != (groups[b] as Array).size() else a < b)
+	for lab: String in labs.slice(0, 3):
+		var c := Vector3.ZERO
+		for n: Node3D in groups[lab]:
+			c += n.global_position
+		c /= float((groups[lab] as Array).size())
+		var dir := p0 - c
+		dir.y = 0.0
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
+		pa.global_position = c + dir * 7.0 + Vector3(0, 0.3, 0)
+		var yaw3 := atan2(-dir.x, -dir.z)
+		pa.set("face_yaw", yaw3)
+		pa.rotation.y = yaw3
+		pc.set("cam_yaw", yaw3 + PI)
+		pc.set("cam_pitch", -0.08)
+		await _seconds(0.8)
+		print("scenes_lane: WORK_SITE %s residents=%d" % [lab, (groups[lab] as Array).size()])
+		await _save("hamlet_07_work_" + lab)
+	pc.set("cam_pitch", 0.0)
+	# A station: the notice board.
+	var st: Object = w.get("hamlet_stations")
+	for sid: String in ["hamlet_notice_board", "hamlet_wayfarer_hearth"]:
+		var rec: Dictionary = st.call("get_station", sid)
+		if rec.is_empty():
+			continue
+		var wp: Vector3 = rec["world_pos"]
+		var off := Vector3(1.4, 0.0, 0.6)
+		pa.global_position = Vector3(wp.x + off.x, wp.y + 0.1, wp.z + off.z)
+		var yaw2 := atan2(-off.x, -off.z)
+		pa.set("face_yaw", yaw2)
+		pa.rotation.y = yaw2
+		pc.set("cam_yaw", yaw2 + PI)
+		await _seconds(0.8)
+		await _save("hamlet_03_prompt_" + sid)
+	await _key(&"toggle_help")
+	await _seconds(0.4)
+	await _save("hamlet_04_help")
+	await _key(&"toggle_help")
+	var pm: Variant = w.get("pause_menu")
+	if pm != null:
+		(pm as Node).call(&"open")
+		await _seconds(0.6)
+		await _save("hamlet_06_pause")
+		(pm as Node).call(&"close")
+		paused = false
+		await _frames(4)
+
+
+# ------------------------------------------------------------------ dungeon
+
+func _dungeon(w: Node) -> void:
+	await _seconds(1.0)
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if hpc != null:
+		hpc.set("input_enabled", false)
+	await _save("dungeon_01_start")
+	var turn := func(y0: float) -> Callable:
+		if hpc != null:
+			return func(u: float) -> void: hpc.set("cam_yaw", y0 + u * TAU)
+		return func(u: float) -> void:
+			w.set("_yaw", y0 + u * TAU)
+			w.call("_apply_look")
+	var yaw0 := float(hpc.get("cam_yaw")) if hpc != null else float(w.get("_yaw"))
+	await _perf("dungeon: on foot at the entrance, turning a full circle", turn.call(yaw0), _perf_s)
+	if hpc != null and _node_costs_on:
+		# A/B: the same view through the vault's own camera, and with the hero hidden.
+		var pcam: Camera3D = hpc.get("cam")
+		var dcam: Camera3D = w.get("_cam")
+		hpc.set("cam_yaw", yaw0)
+		await _frames(3)
+		print("scenes_lane: CAMS pc fov=%.1f near=%.2f far=%.1f attrs=%s env=%s | vault fov=%.1f near=%.2f far=%.1f attrs=%s env=%s" % [
+			pcam.fov, pcam.near, pcam.far, str(pcam.attributes), str(pcam.environment), dcam.fov, dcam.near, dcam.far, str(dcam.attributes), str(dcam.environment)])
+		await _perf("dungeon AB: entrance still, hero camera", func(_u: float) -> void: pass, 5.0)
+		hero.visible = false
+		await _perf("dungeon AB: entrance still, hero camera, hero hidden", func(_u: float) -> void: pass, 5.0)
+		hero.visible = true
+		dcam.global_transform = pcam.global_transform
+		dcam.make_current()
+		await _perf("dungeon AB: entrance still, vault camera", func(_u: float) -> void: pass, 5.0)
+		pcam.make_current()
+	if hpc != null:
+		hpc.set("cam_yaw", yaw0)
+	else:
+		w.set("_yaw", yaw0)
+		w.call("_apply_look")
+	# Hall view orbit for draw calls (the lead's 375 came from the start view in the hall).
+	var walker: Node3D = w.get("_walker")
+	var rb: Node3D = w.get("reliquary_bridge")
+	if rb != null and walker != null:
+		var ap: Vector3 = w.call("get_reliquary_altar_position")
+		var sp: Dictionary = w.call("dungeon_safe_spawn", ap + Vector3(1.6, 0.4, 0.8))
+		if bool(sp.get("ok", false)):
+			var body: Node3D = hero if hero != null else walker
+			body.global_position = sp["position"]
+			w.call("notify_body_teleported", body, body.global_position)
+			var d := ap - body.global_position
+			if hpc != null:
+				hpc.set("cam_yaw", atan2(-d.x, -d.z))
+				hpc.set("cam_pitch", -0.25)
+			else:
+				w.set("_yaw", atan2(-d.x, -d.z))
+				w.set("_pitch", -0.25)
+				w.call("_apply_look")
+			await _seconds(0.8)
+			await _save("dungeon_02_prompt_altar")
+			if hpc != null:
+				var y_tp := float(hpc.get("cam_yaw"))
+				hpc.call(&"set_view", &"tp")
+				hpc.set("cam_yaw", y_tp + 2.4)
+				hpc.set("cam_pitch", -0.3)
+				await _seconds(0.8)
+				await _save("dungeon_02b_hero_third_person")
+				hpc.call(&"set_view", &"fp")
+				hpc.set("cam_yaw", y_tp)
+				hpc.set("cam_pitch", -0.25)
+				await _seconds(0.4)
+			if _node_costs_on:
+				await _node_costs(w, "altar")
+			var yaw1 := float(hpc.get("cam_yaw")) if hpc != null else float(w.get("_yaw"))
+			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", turn.call(yaw1), _perf_s)
+			if _dp_ab:
+				await _dual_paraboloid_ab(w, turn.call(yaw1), hpc, yaw1)
+	await _key(&"toggle_help")
+	await _seconds(0.4)
+	await _save("dungeon_03_help")
+	await _key(&"toggle_help")
+	var pm: Variant = w.get("vault_pause")
+	if pm != null:
+		(pm as Node).call(&"open")
+		await _seconds(0.6)
+		await _save("dungeon_04_pause")
+		(pm as Node).call(&"close")
+		paused = false
+		await _frames(4)
+	# The old developer views, for the draw-call budget at the hall start view.
+	if hero != null:
+		w.set("vault_hero", null)          # the developer camera again (the hero stays where it is)
+		(w.get("_cam") as Camera3D).make_current()
+	w.call("set_view", &"hall")
+	if bool(w.get("_walking")):
+		w.call("_toggle_walk")
+	w.call("set_view", &"hall")
+	var y2 := float(w.get("_yaw"))
+	await _perf("dungeon: the hall overview camera, turning a full circle", func(u: float) -> void:
+		w.set("_yaw", y2 + u * TAU)
+		w.call("_apply_look"), _perf_s)
+	w.set("_yaw", y2)
+	w.call("_apply_look")
+	await _breakdown(w, "hall")
+
+
+## Draw calls of each drawn node near the camera (hide it: its whole cost; shadow casting off: its shadow passes).
+func _omni_mode(w: Node, mode: OmniLight3D.ShadowMode) -> int:
+	var n := 0
+	for o: Node in w.find_children("*", "OmniLight3D", true, false):
+		(o as OmniLight3D).omni_shadow_mode = mode
+		if (o as OmniLight3D).shadow_enabled:
+			n += 1
+	return n
+
+
+func _dual_paraboloid_ab(w: Node, turn: Callable, hpc: Object, yaw: float) -> void:
+	for pass_i in 2:
+		var mode := OmniLight3D.SHADOW_CUBE if pass_i == 0 else OmniLight3D.SHADOW_DUAL_PARABOLOID
+		var tag := "cube" if pass_i == 0 else "dual_paraboloid"
+		_omni_mode(w, mode)
+		if hpc != null:
+			hpc.set("cam_yaw", yaw)
+		await _seconds(0.6)
+		print("scenes_lane: DP_AB %s shadowed_omnis=%d" % [tag, _omni_mode(w, mode)])
+		await _save("dp_ab_%s" % tag)
+		var omnis := w.find_children("*", "OmniLight3D", true, false)
+		await _perf("dungeon DP_AB %s: hall by the altar, turning a full circle" % tag,
+				func(u: float) -> void:
+					for o: Node in omnis:
+						(o as OmniLight3D).omni_shadow_mode = mode
+					turn.call(u), _perf_s)
+	_omni_mode(w, OmniLight3D.SHADOW_CUBE)
+
+
+func _node_costs(w: Node, tag: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var cam := root.get_viewport().get_camera_3d()
+	await _frames(6)
+	var base := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var rows: Array = []
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree() or g.global_position.distance_to(cam.global_position) > 40.0:
+			continue
+		g.visible = false
+		await _frames(2)
+		var c1 := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		g.visible = true
+		var sh := 0
+		if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and base - c1 > 1:
+			var cs := g.cast_shadow
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			await _frames(2)
+			sh = base - int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			g.cast_shadow = cs
+		if base - c1 >= 3:
+			var surf := 0
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+				surf = (g as MeshInstance3D).mesh.get_surface_count()
+			rows.append([base - c1, sh, str(w.get_path_to(g)), g.get_class(), surf, snappedf(g.global_position.distance_to(cam.global_position), 0.1)])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	print("scenes_lane: NODECOST %s base=%d" % [tag, base])
+	for v: Node in root.find_children("*", "SubViewport", true, false):
+		var rid := (v as SubViewport).get_viewport_rid()
+		print("scenes_lane: SUBVIEWPORT %s %s update=%d draws=%d shadow_draws=%d" % [tag, root.get_path_to(v), (v as SubViewport).render_target_update_mode,
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)])
+	for r: Array in rows.slice(0, 60):
+		print("scenes_lane: NODECOST %s %d (shadow %d) %s %s surf=%d d=%.1f" % [tag, r[0], r[1], r[2], r[3], r[4], r[5]])
+	await _frames(4)
+
+
+func _breakdown(w: Node, tag: String) -> void:
+	var bd: Dictionary = await _BreakdownT.measure(self, w, w, 3)
+	print("scenes_lane: BREAKDOWN %s %s" % [tag, bd["text"]])
+	var base := int(bd["total"])
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if not li.shadow_enabled or not li.is_visible_in_tree():
+			continue
+		li.shadow_enabled = false
+		await _frames(4)
+		var c := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		li.shadow_enabled = true
+		print("scenes_lane: SHADOW %s %s %s saves %d" % [tag, li.get_class(), w.get_path_to(li), base - c])
+	await _frames(4)
+
+
+# ------------------------------------------------------------------ inn (captions)
+
+func _inn(w: Node) -> void:
+	await _seconds(12.0)
+	await _save("inn_01_captions")
+	# The inn's own ambient tells and barks (what the evening sends on its own, sent now so the frame shows them):
+	# a tell, a gesture alone, spoken words with a stage direction inside.
+	var bubble: Object = w.get("bubble")
+	var ids: Array = (bubble.get("npcs") as Dictionary).keys() if bubble != null else []
+	ids.sort()
+	if ids.size() >= 3:
+		(bubble.get("barks") as Object).emit_signal(&"tell", int(ids[0]), "stare")
+		await _seconds(0.6)
+		bubble.call(&"_on_bark", int(ids[1]), "*fidgets*", 1, "idle", 6.0)
+		await _seconds(0.6)
+		bubble.call(&"_on_bark", int(ids[2]), "Truly, truly, *hums a little tune* a fine night for it.", 1, "idle", 6.0)
+		await _seconds(1.2)
+	await _save("inn_02_captions_ambient")

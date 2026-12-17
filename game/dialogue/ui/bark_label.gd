@@ -75,8 +75,11 @@ static func plain(txt: String) -> String:
 ## nothing is said. An action is acted by the figure and told in the room log (`told`); it never floats as a word.
 static func spoken(txt: String) -> String:
 	var re := RegEx.new()
+	# "Truly, truly, *rattles his dice* Mind, that's worth a penny": the action parted two sentences, and still does.
+	re.compile(",(\\s*[*][^*]+[*]\\s*)(?=[A-Z](?<!I)|I[a-z])")
+	var t := re.sub(txt, ".$1", true)
 	re.compile("[*][^*]+[*]")
-	var t := re.sub(txt, " ", true).replace("*", "").strip_edges()
+	t = re.sub(t, " ", true).replace("*", "").strip_edges()
 	while t.contains("  "):
 		t = t.replace("  ", " ")
 	if t.ends_with(","):
@@ -84,6 +87,19 @@ static func spoken(txt: String) -> String:
 	if t.length() > 1 and t.begins_with("\"") and t.ends_with("\"") and t.count("\"") == 2:
 		t = t.substr(1, t.length() - 2)
 	return t
+
+
+## What people call them: "Marta" for Marta Quillfeather, "Wendel" for Old Wendel Marsh, "Odile" for Sister Odile Vane,
+## "Ser Aldric" for Ser Aldric of Belorgard.
+static func known_as(full: String) -> String:
+	var w := full.strip_edges().split(" ", false)
+	if w.is_empty():
+		return ""
+	if w[0] in ["Ser", "Dame", "Lord", "Lady"] and w.size() > 1:
+		return "%s %s" % [w[0], w[1]]
+	if w.size() >= 3 and not (w[1] in ["of", "the"]) or (w.size() == 2 and w[0] in ["Sister", "Brother", "Old", "Young", "Goodwife", "Watchman", "Captain", "Sergeant", "Clerk", "Factor"]):
+		return w[1]
+	return w[0]
 
 
 ## A bark as one line of prose for the room log: "Brannoc rattles a pair of bone dice in his cup: Care for a throw?",
@@ -123,7 +139,9 @@ func _process(dt: float) -> void:
 	# Nor cut by the screen's edge: half a sentence is not read, it is in the way.
 	var box := _screen_box()
 	var vp_r := get_viewport().get_visible_rect().grow(-EDGE_PX)
-	var over_card := HudLayout.covers_card(box) or (box.size != Vector2.ZERO and not vp_r.encloses(box))
+	# A window smaller than the margins (minimised, headless) has no inside to be cut by.
+	var cut := box.size != Vector2.ZERO and vp_r.size.x > 0.0 and vp_r.size.y > 0.0 and not vp_r.encloses(box)
+	var over_card := HudLayout.covers_card(box) or cut
 	_card_k = move_toward(_card_k, 0.0 if over_card else 1.0, dt / 0.2)
 	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0) * _card_k
 	modulate.a = a

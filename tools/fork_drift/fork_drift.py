@@ -609,6 +609,16 @@ def replace_block(text: str, start: str, end: str, body: str, nl: str) -> tuple[
     return text[:m.start()] + new + text[m.end():], True
 
 
+# Rows --check leaves out: the plain file total moves with every new script in any project (one per lane push),
+# not with drift. --write-doc still writes it; the shared-name and drift counts below it are still checked.
+UNCHECKED_ROWS = frozenset({"scripts"})
+
+
+def _checked_rows(block: str) -> list[str]:
+    skip = {f"| {label} |" for k, label in SUMMARY_LABELS if k in UNCHECKED_ROWS}
+    return [ln for ln in block.split("\n") if not any(ln.rstrip().endswith(t) for t in skip)]
+
+
 def check_doc(path: str, rep: Report) -> tuple[int, str]:
     try:
         with open(path, encoding="utf-8", newline="") as f:
@@ -619,7 +629,7 @@ def check_doc(path: str, rep: Report) -> tuple[int, str]:
     if have is None:
         return 1, f"{path}: no {SUMMARY_START} ... {SUMMARY_END} block; run --write-doc {path}"
     want = summary_block(rep)
-    if have == want:
+    if _checked_rows(have) == _checked_rows(want):
         return 0, f"{path}: summary block is fresh"
     diff = "\n".join(difflib.unified_diff(have.split("\n"), want.split("\n"), "doc", "now", lineterm="", n=0))
     return 1, f"{path}: summary block is STALE; run --write-doc {path}\n{diff}"

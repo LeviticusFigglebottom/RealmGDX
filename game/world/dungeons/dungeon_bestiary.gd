@@ -29,6 +29,7 @@ const PLAYER_RADIUS_M := 0.3         # the hero's capsule (RigActor.RADIUS is ab
 const STAND_OFF_M := 0.55            # P3: a body stops this far short of the hero's and steps in with its strike (it used
                                      # to walk into his chest: MonsterAI strikes from 0.3 m off the surface it is shown)
 const ARENA_SIZE := Vector3i(64, 24, 64)      # 4 m x 1.5 m x 4 m of live matter around a lair's centre
+const STRIKE_LANDS := 0.58                # of the animal kit's `strike` clip: the fangs are down
 const CORPSE_S := 45.0                # a fallen body lies this long, then sinks out of sight (P3: it was 6)
 const MATTER_REFRESH_S := 0.25
 const REACTOR_EVERY := 4             # AI steps per matter-sensing step (10 Hz AI -> 2.5 Hz sensing)
@@ -89,6 +90,7 @@ var _matter_accum := 0.0
 var _matter_dirty := true
 var _hit_seq := 0
 var _species_mm: Dictionary = {}        # species -> MultiMeshInstance3D
+var _crowds: Dictionary = {}            # species -> CreatureCrowd (those the animal kit has)
 var _matter_mm: MultiMeshInstance3D = null
 var _rig_height: Dictionary = {}        # species -> metres
 var _notice_cool: Dictionary = {}       # kind -> sim_time when it may show again
@@ -154,7 +156,7 @@ func get_draw_call_estimate() -> int:
 			n += mm.mesh.get_surface_count()
 	if _matter_mm != null:
 		n += 1
-	return n
+	return n + _crowds.size()
 
 
 # ------------------------------------------------------------------ coordinates
@@ -344,6 +346,12 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		if not bool(rig.get("ok", false)):
 			continue
 		_rig_height[String(sid)] = float(rig.get("height_m", 1.4))
+		if CreatureLibrary.has(String(sid)):
+			# A living creature of the animal kit (game/creatures): moves instead of one frozen pose.
+			var crowd := CreatureCrowd.make("Occupants_%s" % String(sid), String(sid), [], int(count_by[sid]), true)
+			add_child(crowd)
+			_crowds[String(sid)] = crowd
+			continue
 		var mesh := OccupantBody.bake(rig)
 		if mesh == null:
 			continue
@@ -2156,6 +2164,7 @@ func _refresh_matter_visual() -> void:
 func _sync_visuals(dt: float) -> void:
 	if not visuals_built:
 		return
+	_sync_crowds(dt)
 	for rec: Dictionary in occupants:
 		var mmi: MultiMeshInstance3D = _species_mm.get(rec.species, null)
 		if mmi == null or int(rec.mm_index) < 0:
@@ -2186,6 +2195,77 @@ func _quarry_gap(rec: Dictionary) -> float:
 			var d := actor.global_position - me
 			best = minf(best, Vector2(d.x, d.z).length())
 	return best
+
+
+## The animal-kit occupants. The rearing tell fills the wind-up; the last STRIKE_S of it is the drop, so the fangs
+## arrive (STRIKE_LANDS of the clip) on the instant the rules resolve the blow, stepping in as far as its quarry stands.
+func _sync_crowds(dt: float) -> void:
+	for sid: String in _crowds:
+		(_crowds[sid] as CreatureCrowd).begin()
+	for rec: Dictionary in occupants:
+		var crowd: CreatureCrowd = _crowds.get(String(rec.species), null)
+		if crowd == null:
+			continue
+		var pos := (Vector3(rec.cell) + local_off) * S
+		if not rec.has("play"):
+			rec.play = CreatureCrowd.Play.new()
+			(rec.play as CreatureCrowd.Play).phase = fposmod(float(rec.uid) * 0.37, 1.0)
+			rec.drawn_at = pos
+			rec.drawn_yaw = float(rec.yaw)
+		var play: CreatureCrowd.Play = rec.play
+		var lurking := bool(rec.alive) and bool(rec.lurk)
+		# The rules move it a cell at a time; the body follows smoothly and its feet go by what it covered.
+		var was: Vector3 = rec.drawn_at
+		var at := pos if was.distance_to(pos) > 1.2 or dt <= 0.0 else was.lerp(pos, minf(1.0, dt * 14.0))
+		var metres := Vector2(at.x - was.x, at.z - was.z).length() if was.distance_to(pos) <= 1.2 else 0.0
+		rec.drawn_at = at
+		rec.drawn_yaw = lerp_angle(float(rec.drawn_yaw), float(rec.yaw), minf(1.0, dt * 10.0)) if dt > 0.0 else float(rec.yaw)
+		var basis := Basis(Vector3.UP, float(rec.drawn_yaw))
+		var clip := "stand"
+		var phase := -1.0
+		var lunge := 0.0
+		if not bool(rec.alive):
+			if float(rec.corpse_t) > CORPSE_S:
+				continue
+			clip = "dead"
+			at.y -= clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0) * 0.5
+		elif float(rec.hold_t) > 0.0:
+			var w := _cur_windup(rec)
+			if float(rec.hold_t) <= OccupantBody.STRIKE_S and w < 100.0:
+				var s := 1.0 - float(rec.hold_t) / OccupantBody.STRIKE_S
+				clip = "strike"
+				phase = STRIKE_LANDS * s
+				var gap := _quarry_gap(rec)
+				lunge = (clampf(gap - float(rec.radius) - PLAYER_RADIUS_M, 0.0, OccupantBody.STEP_MAX_M) if gap < 3.5 else 0.2) * smoothstep(0.0, 1.0, s)
+			else:
+				clip = "rear"
+				phase = clampf((w - float(rec.hold_t)) / maxf(w - OccupantBody.STRIKE_S, 0.05), 0.0, 1.0)
+		elif lurking:
+			clip = "lurk"
+		elif float(rec.attack_t) >= 0.0:
+			clip = "strike"
+			phase = lerpf(STRIKE_LANDS, 1.0, clampf(float(rec.attack_t) / 0.35, 0.0, 1.0))
+			lunge = float(rec.get("lunged", 0.0))
+		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
+			clip = "hurt"
+			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
+		elif metres > 0.0015:
+			clip = "walk"
+		if lurking:
+			at.y += LURK_UP_M
+			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
+		if not crowd.has_clip(clip):
+			clip = "stand"
+		# It glides back from the lunge rather than snapping home.
+		rec.lunged = lunge if lunge > 0.0 else lerpf(float(rec.get("lunged", 0.0)), 0.0, 1.0 - exp(-dt * 7.0))
+		at += Vector3(sin(float(rec.drawn_yaw)), 0.0, cos(float(rec.drawn_yaw))) * float(rec.lunged)
+		rec["drawn"] = world_base + at
+		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
+		if phase >= 0.0:
+			play.phase = phase
+		crowd.add(Transform3D(basis, at), play)
+	for sid: String in _crowds:
+		(_crowds[sid] as CreatureCrowd).finish()
 
 
 func prepare_for_teardown() -> void:
