@@ -1151,6 +1151,22 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## cloud F (SETTLEMENTS.md step 5): where a quest, contract or caravan pointing at a Chronicle settlement (and maybe a
+## person in it, at an hour) leads in this world. Vector3.INF when the region is off or the settlement is not one of
+## its outlying settlements (Belorgard's own people keep their authored places).
+func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
+	if region == null or region.design == null:
+		return Vector3.INF
+	var notables: Array = []
+	if session != null and session.get("chronicle") is Object and (session.get("chronicle") as Object).has_method(&"get_notables"):
+		notables = (session.get("chronicle") as Object).call(&"get_notables", 0)
+	var w := SettlementPlaces.where(region.design, settlement_id, person_id, notables, hour)
+	if w.is_empty():
+		return Vector3.INF
+	var p: Vector2 = w["pos"]
+	return Vector3(p.x, float(w["y"]), p.y)
+
+
 ## Where a loaded player record (ValleyEconomySave, already migrated) puts its player in this world.
 ## `host_hamlet_idx` is the hamlet the scene holds as current. Returns {ok, pos, in_dungeon, why}: not ok means the
 ## player keeps the arrival spawn. The world position is the truth; `hamlet_idx` only says which valley an old

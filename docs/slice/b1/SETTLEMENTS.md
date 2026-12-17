@@ -110,3 +110,38 @@ footprint aspect, orientation histogram); a test sweeps seeds and asserts no two
 Each settlement gets a landmark from its trade's `landmarks` list (chapel, sacred grove, watchtower, old churchyard),
 never one another settlement of the valley has; it takes the first plot by the centre. Its name for talk and the map
 is in `names.landmark`.
+
+## 9. People, prices, talk (`settlement_people.gd`, from the helper branch `claude/cloud-f-people`)
+
+`SettlementPeople.cast(rec, seed, notables)`: a household per home, workers for every work building, an innkeeper and a
+bed at an inn, a stall per market piece and per selling work building, a day's schedule per resident (home, work,
+centre, inn). Chronicle notables of the settlement come first and keep their person id. Names from `HamletPeople`.
+`prices_for(rec, chronicle)`: the Chronicle's `get_settlement_prices` when it has them, else the trade and wealth
+(`prices` in the rules). `talk(rec, all, seed)`: 4 to 8 lines about the place and its nearest neighbours
+(`data/world/settlement_talk.json`). `lod(rec, viewers)`: live near a viewer, else data only (pillar P8).
+
+Found on the way, not fixed (not this lane's file): `HamletPeople._expand` fails on a culture name rule written as one
+plain string (goblin_warren `given_f`, imperial `given_f` and `cognomen_*`, wellfolk `family`, hearthfolk `proot_hot`).
+`SettlementPeople._name` follows top-level aliases itself; a nested one can still fail inside HamletPeople.
+
+## 10. Reasons to go (`settlement_places.gd`)
+
+`SettlementPlaces.where(design, settlement_id, person_id, notables, hour)`: a Chronicle settlement and person lead to the
+person's home door or their place at that hour, else the settlement's centre. `entrance_of(design, plan_site)`: a
+dungeon site's entrance mouth. `ValleyWorld.place_of(settlement_id, person_id, hour)` is the world's door to it (new
+function, region on only). Every dungeon site of the plan with ground calm enough gets an entrance (`barrow_arch` by
+default, `entrances.by_poi` in the rules), turned to its trail.
+
+Not wired yet (PC files; one call each): the quest board's map pin (`valley_quest_board.gd` `_pin` uses ValleyMap's
+4-slot roster), the contract and caravan targets, and the dungeon swap at an entrance's mouth.
+
+## 11. Interiors: what exists, what is missing
+
+- Exists: `CottageGrammar` grows furnished v2 houses (`cottage_interior.gd`: hearth, stairs, furniture by household
+  wealth and role), so every settlement house is already furnished inside its own volume. The inn path is
+  `RealmLauncher.enter_interior`, which accepts only the Flagon (`FlagonDoor.INTERIOR_ID`) and swaps to the inn scene.
+- Missing: (1) a door contract per region building (FlagonDoor is Belorgard's: one door, one interior id), so a
+  settlement house's door opens and a walker gets in; whether the house collision leaves the doorway open is checked
+  by `test_settlement_build` (way from door to street) but not the inside; (2) an inn interior for a settlement inn
+  (the inn scene is the Flagon's cast and room); (3) the bed service (`services` kind bed) has no sleep action behind
+  it outside the Flagon. Not built in this pass.
