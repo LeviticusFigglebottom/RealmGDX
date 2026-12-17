@@ -24,9 +24,6 @@ extends "res://scenes/dungeon/dungeon.gd"
 ## scripted player slots and quits with its result (0 = pass); controls for the fall test: `nocover` (no region
 ## collision), `nofence` (with `slowbuild`), `norebuild` (burned voxels keep their collision), `nonet`.
 
-## The pause menu's "Return to title" (RealmLauncher connects it).
-signal return_to_menu_requested
-
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
