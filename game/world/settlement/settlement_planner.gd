@@ -721,7 +721,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if s_at > L2 - 2.0:
 			open.erase(si2)
 			continue
-		cursors[si2] = s_at + spacing * (0.5 if sides == 2 else 1.0)
+		# Uneven steps and setbacks (plots.jitter_step, jitter_setback_m): a street grown house by house, not ruled.
+		var jit := RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 2000 + tries) * 2.0 - 1.0
+		cursors[si2] = s_at + spacing * (0.5 if sides == 2 else 1.0) * (1.0 + float(plots.get("jitter_step", 0.0)) * jit)
+		var setback_j := setback + float(plots.get("jitter_setback_m", 0.0)) * spread * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
 		var pa: Array = poly_at(pts2, s_at)
 		var p0: Vector2 = pa[0]
 		var tg: Vector2 = pa[1]
@@ -746,7 +749,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var rot := SitePlan.quarter(-nrm)
 		var wh := _world_half(half, rot)
 		var e := absf(nrm.x) * wh.x + absf(nrm.y) * wh.y
-		var bc := _snap(p0 + nrm * (float(st3["half_width"]) + setback + e))
+		var bc := _snap(p0 + nrm * (float(st3["half_width"]) + setback_j + e))
 		var foot := Rect2(bc - wh, wh * 2.0)
 		var grown := foot.grow(float(plots["gap_m"]))
 		if not cx.free_rect(grown):
