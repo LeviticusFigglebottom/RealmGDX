@@ -66,6 +66,7 @@ class FigureSculptor : public RefCounted {
 	struct Space;
 	int relax = 0;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
+	static const int HAND_R = 5, HAND_L = 8;
 	float prim(const Op &o, const Vector3 &p, float &along, float &cap) const;
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
 	float pattern(const Op &o, const Vector3 &p, float along) const;
@@ -98,6 +99,10 @@ public:
 	int cell_count(int bone) const;
 	// What is at these points of a bone (same space as bone_box): 0 for air, else the surface kind of the cell + 1.
 	PackedInt32Array surface_at(int bone, const PackedVector3Array &points) const;
+	// A bone as seen from outside, for tests: a flat picture `cols` by `rows` wide, `step` units a texel, looking along
+	// the eye's -z for `deep` units. Each texel is the index of the material met first + 1, plus 256 times the steps
+	// (0.4 cells of the bone's own) it took to get there; 0 for air.
+	PackedInt32Array look(int bone, const Transform3D &eye, float step, int cols, int rows, float deep) const;
 	int64_t digest() const;
 };
 

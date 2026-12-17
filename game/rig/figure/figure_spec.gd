@@ -275,4 +275,6 @@ func _face(look: NpcLook, hero: bool) -> void:
 		if String(k) in ["iris", "lip", "brow_colour"]:
 			val = Color(String(val))
 		f[String(k)] = val
+	if out.pieces.get("half_mask", false) and f.beard in ["full", "long", "forked", "goatee"]:
+		f.beard = "short"                  # tucked into the scarf
 	out.face = f

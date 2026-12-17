@@ -351,6 +351,56 @@ func interact_from_player() -> bool:
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
 
 
+# ------------------------------------------------------------------ the portrait (TalkLens)
+
+func _sun() -> DirectionalLight3D:
+	var air: Variant = host.get("atmosphere_rig") if host != null else null
+	return air.get("sun_light") as DirectionalLight3D if air is Node else null
+
+
+func _speaker() -> Dictionary:
+	var r := _residents()
+	var me := _player_body()
+	if me == null:
+		return {}
+	var rig: VoxelRig = null
+	var yaw := 0.0
+	var turn := ValleyResidents.HEAD_YAW_MAX
+	var feet := Vector3.ZERO
+	if talking_key == ValleyMounts.MASTER_KEY:
+		rig = _mounts().master_rig as VoxelRig if _mounts() != null else null
+		turn = deg_to_rad(5.0)           # she stands square to whoever she talks with
+		feet = rig.global_position if rig != null else feet
+		yaw = ResidentTalk.yaw_toward(feet, me.global_position)
+	else:
+		var a := r.agent(talking_key) if r != null else null
+		if a == null or a.rig == null or not a.drawn:
+			return {}
+		rig = a.rig
+		feet = a.pos
+		yaw = a.yaw if a.seated else ResidentTalk.yaw_toward(a.pos, me.global_position)
+	if rig == null or not rig.visible:
+		return {}
+	var others: Array = []
+	if r != null:
+		for o: ValleyResidents.Agent in r.agents:
+			if o.key != talking_key and o.drawn and o.rig != null and o.pos.distance_to(feet) < 5.0:
+				others.append(TalkLens.face_of(o.rig))
+	return {"face": TalkLens.face_of(rig), "yaw": yaw, "turn": turn, "others": others, "skip": [] as Array[RID]}
+
+
+func _speaker_looks(yaw: float) -> void:
+	var r := _residents()
+	if r == null:
+		return
+	for a: ValleyResidents.Agent in r.agents:
+		a.talk_look = yaw if a.key == talking_key and talking_key != "" else NAN
+
+
+func host_node() -> Node:
+	return host
+
+
 # ------------------------------------------------------------------ talk-face: stop, face the player, resume
 
 ## The resident key of Person `npc` (a conversation opened by id: tests, the frames tool).

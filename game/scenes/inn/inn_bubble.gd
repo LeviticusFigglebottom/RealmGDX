@@ -219,12 +219,24 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 
 ## Spawns every inn regular as a RigActor (hidden when the schedule says they are away).
 func spawn_npcs(mat: Material, glow: Material) -> void:
-	var ids: Array = store.persons.keys()
+	for id: int in npc_ids():
+		spawn_npc(id, mat, glow)
+	refresh_schedule(true)
+
+
+## P1 perf: the regulars one at a time (the launcher's staged inn build spawns one a frame; then refresh_schedule).
+func npc_ids() -> Array:
+	var ids: Array = []
+	for id: int in store.persons.keys():
+		if not store.is_player(id):
+			ids.append(id)
 	ids.sort()
+	return ids
+
+
+func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 	var seats := Layout.seats()
-	for id: int in ids:
-		if store.is_player(id):
-			continue
+	if true:
 		var ex: Dictionary = store.extra.get(id, {})
 		var look := StringName(ex.get("look", ""))
 		var desc := InnGuest.desc(_key_of(id))          # people lane: a body and face like everybody else's
@@ -252,7 +264,6 @@ func spawn_npcs(mat: Material, glow: Material) -> void:
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
 		npc.go_away()
-	refresh_schedule(true)
 
 
 func _key_of(id: int) -> StringName:

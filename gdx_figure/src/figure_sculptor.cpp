@@ -342,7 +342,7 @@ void FigureSculptor::run(const Op &o) {
 		int ax = (int)o.p[0] == 0 ? 1 : ((int)o.p[0] == 1 ? 2 : 0);
 		cut[ax][0] = (int)std::lround(o.p[2] * res);
 		cut[ax][1] = (int)std::lround(o.p[2 + ((o.n - 2) / 5 - 1) * 5] * res);
-	} else if (o.prim == P_BOX && !o.rot && o.mode == M_SHELL) {
+	} else if (o.prim == P_BOX && !o.rot && (o.mode == M_SHELL || (o.mode == M_ADD && o.k <= 0.0f && o.p[9] <= 0.0f))) {
 		for (int a = 0; a < 3; a++) {
 			cut[a][0] = (int)std::lround((o.p[a] - o.p[3 + a]) * res);
 			cut[a][1] = (int)std::lround((o.p[a] + o.p[3 + a]) * res);
@@ -357,6 +357,10 @@ void FigureSculptor::run(const Op &o) {
 			for (int x = x0; x < x1; x++) {
 				size_t i = g.at(x, y, z);
 				if (o.mode == M_PAINT && (!g.mat[i] || (o.only >= 0 && g.mat[i] != o.only + 1))) {
+					continue;
+				}
+				// a cut through one thing only (hair under a hat) leaves the rest, and the air, as they are
+				if (o.mode == M_CUT && o.only >= 0 && g.mat[i] != o.only + 1) {
 					continue;
 				}
 				if (o.mode == M_FILL && g.mat[i]) {
@@ -1094,14 +1098,34 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	// Where several shapes run into each other their planes splinter. Each cell takes the direction most of its neighbours
 	// of the same stuff agree on, so a cheek is one plane, and a border between two planes runs straight.
 	std::vector<Vector3> way(g.mat.size());
+	const bool hand = bone == HAND_R || bone == HAND_L || bone >= BODY + 12;
 	for (size_t i : face) {
-		way[i] = g.get_n(i);
+		Vector3 n = g.get_n(i);
+		if (relax > 0 && n != Vector3()) {
+			// Light falls on a person in a few large tones. Cloth leans up or down far less than it turns round the body, and no
+			// part of a face looks straight at the ground, or a small facet would go black beside its neighbour.
+			const bool flesh = mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 8.0f;
+			if (flesh) {
+				n.y = n.y < 0.0f ? n.y * 0.25f : n.y * 0.6f;
+				if (bone == 2) {
+					n.z += 0.45f;
+				}
+			} else if ((std::fabs(n.y) < 0.75f || (bone == 2 && n.y < 0.0f)) && mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface != 4.0f) {
+				n.y *= bone == 2 ? (n.y < 0.0f ? 0.2f : 0.7f) : 0.4f;
+			}
+			if (hand) {
+				// a hand is small: back, palm and the two edges, or every knuckle would flicker in a low sun
+				n = std::fabs(n.x) > std::fabs(n.z) * 0.8f ? Vector3(n.x, 0, 0) : Vector3(0, 0, n.z);
+			}
+			n = n.length_squared() > 1e-4f ? n.normalized() : Vector3(0, 0, 1);
+		}
+		way[i] = n;
 	}
 	if (relax > 0) {
 		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
 		std::vector<std::pair<size_t, Vector3>> to;
 		to.reserve(face.size());
-		for (int it = 0; it < (bone == 2 ? 4 : 2); it++) {
+		for (int it = 0; it < (bone == 2 || hand ? 6 : 3); it++) {
 			to.clear();
 			for (size_t i : face) {
 				Vector3 near_n[27];
@@ -1149,6 +1173,48 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				way[e.first] = e.second;
 			}
 		}
+		// What is left in small scraps joins the larger plane beside it that faces most nearly the same way.
+		const int least = std::max(2, (hand ? 70 : (bone == 2 ? 26 : 40)) * cell_res * cell_res / 16);
+		std::vector<int32_t> part(g.mat.size(), -1);
+		std::vector<size_t> run_, edge;
+		for (int round = 0; round < 3; round++) {
+			std::fill(part.begin(), part.end(), -1);
+			int32_t id = 0;
+			for (size_t first : face) {
+				if (part[first] >= 0 || way[first] == Vector3()) {
+					continue;
+				}
+				run_.assign(1, first);
+				part[first] = id;
+				Vector3 sum, best_n;
+				float best = -2.0f;
+				const Vector3 own = way[first];
+				for (size_t q = 0; q < run_.size(); q++) {
+					size_t i = run_[q];
+					sum += way[i];
+					for (int k = 0; k < 26; k++) {
+						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
+						if (g.mat[j] != g.mat[i] || way[j] == Vector3() || part[j] == id) {
+							continue;
+						}
+						float dot = own.dot(way[j]);
+						if (dot > 0.975f && part[j] < 0) {
+							part[j] = id;
+							run_.push_back(j);
+						} else if (dot <= 0.975f && dot > best) {
+							best = dot;
+							best_n = way[j];
+						}
+					}
+				}
+				id++;
+				const bool small = (int)run_.size() < least && best > (hand ? -2.0f : 0.2f);
+				const Vector3 n = small ? best_n : sum.normalized();
+				for (size_t i : run_) {
+					way[i] = n;
+				}
+			}
+		}
 	}
 	for (size_t i : face) {
 				uint8_t m = g.mat[i];
@@ -1160,7 +1226,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					// one tone for one plane: lit from above and a little from the front, with the shelter laid on in whole steps
 					const Vector3 n = way[i];
 					const float form = M.surface == 8.0f ? 0.45f : 1.0f; // a face keeps to two or three clean tones
-					s += 1.0f - (n.y * 0.34f + n.z * 0.10f) * form + std::min(M.surface == 8.0f ? 0.5f : 1.0f, std::floor(ao[i] * (M.surface == 8.0f ? 1.0f : 2.0f) + 0.5f) * 0.5f);
+					s += 1.0f - (n.y * 0.34f + n.z * 0.10f) * form + std::min(bone == 2 || hand ? 0.0f : 1.0f, std::floor(ao[i] * 2.0f + 0.5f) * 0.5f);
 					if (M.surface == 7.0f && relax > 0) {
 						// the weave: here and there a thread a shade lighter or darker, two cells to the stitch
 						int f = std::max(1, cell_res / 2);
@@ -1765,6 +1831,36 @@ PackedInt32Array FigureSculptor::surface_at(int b, const PackedVector3Array &poi
 	return out;
 }
 
+PackedInt32Array FigureSculptor::look(int b, const Transform3D &eye, float step, int cols, int rows, float deep) const {
+	PackedInt32Array out;
+	out.resize(cols * rows);
+	out.fill(0);
+	if (b < 0 || b >= (int)grids.size() || !grids[b].used) {
+		return out;
+	}
+	const Grid &g = grids[b];
+	const Vector3 j = b < (int)joints.size() ? joints[b] : Vector3();
+	const float k = b < (int)scales.size() ? scales[b] : 1.0f;
+	const float pace = 0.4f / (float)res;
+	const Vector3 dir = -eye.basis.get_column(2) * (pace * (float)res);
+	int32_t *to = out.ptrw();
+	for (int r = 0; r < rows; r++) {
+		for (int c = 0; c < cols; c++) {
+			Vector3 at = eye.origin + eye.basis.get_column(0) * (((float)c + 0.5f - (float)cols * 0.5f) * step) - eye.basis.get_column(1) * (((float)r + 0.5f - (float)rows * 0.5f) * step);
+			Vector3 p = (at / k + j) * (float)res;
+			int n = 0;
+			for (float t = 0.0f; t < deep; t += pace, p += dir, n++) {
+				int x = (int)std::floor(p.x) - g.ox, y = (int)std::floor(p.y) - g.oy, z = (int)std::floor(p.z) - g.oz;
+				if (g.in(x, y, z) && g.mat[g.at(x, y, z)]) {
+					to[r * cols + c] = g.mat[g.at(x, y, z)] | (n << 8);
+					break;
+				}
+			}
+		}
+	}
+	return out;
+}
+
 int FigureSculptor::cell_count(int b) const {
 	int n = 0;
 	if (b >= 0 && b < (int)grids.size()) {
@@ -1804,6 +1900,7 @@ void FigureSculptor::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_relax", "times"), &FigureSculptor::set_relax);
 	ClassDB::bind_method(D_METHOD("bone_box", "bone"), &FigureSculptor::bone_box);
 	ClassDB::bind_method(D_METHOD("surface_at", "bone", "points"), &FigureSculptor::surface_at);
+	ClassDB::bind_method(D_METHOD("look", "bone", "eye", "step", "cols", "rows", "deep"), &FigureSculptor::look);
 	ClassDB::bind_method(D_METHOD("cell_count", "bone"), &FigureSculptor::cell_count);
 	ClassDB::bind_method(D_METHOD("digest"), &FigureSculptor::digest);
 }

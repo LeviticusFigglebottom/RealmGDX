@@ -172,6 +172,8 @@ var attached_camera: Camera3D      # main Camera3D currently driving this viewmo
 var anchor: Node3D
 var arm_r: Node3D                  # origin = the right fist's wrist joint; -y along the forearm to the fist
 var arm_l: Node3D
+var _fist_l: MeshInstance3D         # the sculpted left hand, closed and open (one of them shows)
+var _open_l: MeshInstance3D
 var weapon: Node3D
 var shield: Node3D                 # the off-hand shield (set_shield), on the left forearm or fist
 var family := &""
@@ -361,6 +363,14 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 					mi.scale.y = SLEEVE_LONG
 					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
 				arm.add_child(mi)
+				if key == &"hand_l":
+					_fist_l = mi
+		if side == "_l" and job.meshes.has(&"hand_l_open"):
+			_open_l = MeshInstance3D.new()
+			_open_l.mesh = job.meshes[&"hand_l_open"]
+			_open_l.set_surface_override_material(0, _vm_mat)
+			_open_l.visible = false
+			arm.add_child(_open_l)
 		apply_viewmodel_shader(arm)
 
 
@@ -799,6 +809,11 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 
 	# The off hand first (a bow in it decides where the string hand goes).
 	var off := _off_kit()
+	if is_instance_valid(_open_l) and is_instance_valid(_fist_l):
+		# an empty hand hangs open; it closes on a bow, a shield's strap, a haft or the reins
+		var closed := off != &"empty" or shield != null or _ride_cur > 0.5
+		_fist_l.visible = closed
+		_open_l.visible = not closed
 	if off != &"" and arm_l.visible:
 		var rows: Dictionary = OFF_POSES[off]
 		var lt: Dictionary = rows.get(state, rows[&"ready"])

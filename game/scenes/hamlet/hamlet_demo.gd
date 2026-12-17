@@ -87,6 +87,9 @@ var hamlet_stations: HamletActivityStations
 var hamlet_events: HamletLivingEvents
 var notice_feed: NoticeFeed
 var game_session: GameSession
+## Lane scenes: the valley's sky, sun, fog and day clock (one per world scene), fed by the hamlet's own weather.
+var atmosphere_rig: AtmosphereRig = null
+var weather_sim: WeatherClimateSim = null
 var quest_log: PlayerQuestLog
 var item_ledger: ItemLedger
 var crafting_data: CraftingData
@@ -370,6 +373,8 @@ func prepare_for_teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+		atmosphere_rig.teardown()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.detach_all()
 	if caption_strip != null and is_instance_valid(caption_strip):
@@ -589,13 +594,13 @@ func load_history(p_ignite_year: int) -> bool:
 	hamlet = HamletStamper.new().stamp(site)
 	if hamlet.is_empty() or bool(hamlet.get("refused", false)):
 		return false
-	residents_info = HamletResidents.populate(hamlet)
+	residents_info = HamletResidents.populate(hamlet, {"culture": active_culture_id})
 	nav_info = HamletNav.build_for_hamlet(hamlet, 4)
 	schedule_info = HamletSchedule.plan_day(hamlet, residents_info, nav_info, 4)
 
 	world = HamletWorld.new().setup(hamlet, _control_legacy, false)
 	add_child(world)
-	world.build_environment(0.0018)
+	_mount_atmosphere()
 	if build_visual_meshes:
 		world.build_visuals(_mat, _glow)
 	world.build_lighting(20)
@@ -731,6 +736,30 @@ func _resolve_hamlet_culture_id(site: Dictionary) -> String:
 		if cs != "" and not cs.is_valid_int():
 			return cs
 	return "hearthfolk"
+
+
+## The hamlet under the valley's sky (AtmosphereRig: procedural sky, sun and moon by the hour, exponential and
+## volumetric fog by the weather, the day clock), not a second, static sky. The weather is the hamlet's biome on
+## its own seed. The snapshot is taken at the start of the Chronicle day, so the rig's clock starts where a
+## journey's does (08:30) and runs at the game's day length, as in the valley.
+func _mount_atmosphere() -> void:
+	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+		return
+	var tick := maxi(0, _compute_hamlet_tick())
+	var day_start := (tick / 1440) * 1440
+	weather_sim = WeatherClimateSim.new(hamlet_seed, String(active_biome_id) if String(active_biome_id) != "" else "temperate_meadow", day_start, true)
+	var snap: Dictionary = weather_sim.advance_to_tick(day_start)
+	atmosphere_rig = AtmosphereRig.new()
+	atmosphere_rig.name = "AtmosphereRig"
+	add_child(atmosphere_rig)
+	var centre := Vector3.ZERO
+	if world != null and hamlet.has("anchors"):
+		var gc: Vector3i = hamlet.anchors.green_centre
+		centre = world.world_pos(Vector3(gc))
+	atmosphere_rig.apply_snapshot(snap, {
+		"target_center": centre,
+		"apply_shader_globals": DisplayServer.get_name() != "headless",
+	})
 
 
 func _compute_hamlet_tick() -> int:

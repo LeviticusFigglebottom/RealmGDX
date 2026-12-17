@@ -177,6 +177,9 @@ class ArmJob extends Job:
 				var m := model.bone_mesh(b, true)
 				if m != null:
 					meshes[b] = m
+			var open := model.bone_mesh(&"hand_l", false)
+			if open != null:
+				meshes[&"hand_l_open"] = open
 			model.release()
 		emit_signal.call_deferred(&"ready")
 

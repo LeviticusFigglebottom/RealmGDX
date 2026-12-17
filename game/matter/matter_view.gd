@@ -56,9 +56,11 @@ func bind(r: MatterRegion) -> void:
 	region = r
 	var off := _off()
 	var g: Vector2i = region.sim.get_chunk_grid()
+	var meshes := _wants_chunk_meshes()   # P1 perf: a subclass drawing its own tiles skips 56 unused meshes
 	for c in g.x * g.y:
 		var rc := region.chunk_rect(c)
-		_set_voxel(c, region.volume.build_mesh(rc.position, rc.end, region.voxel_m, off))
+		if meshes:
+			_set_voxel(c, region.volume.build_mesh(rc.position, rc.end, region.voxel_m, off))
 		_build_fluid(c, rc)
 	region.sim.take_dirty_chunks()
 	region.sim.take_fluid_chunks()
@@ -75,6 +77,11 @@ func bind(r: MatterRegion) -> void:
 		add_child(o)
 		_lights.append(o)
 	_embers = _make_embers()
+
+
+## Whether bind() meshes every chunk for _set_voxel (a subclass drawing the region its own way says false).
+func _wants_chunk_meshes() -> bool:
+	return true
 
 
 func watch_actors(actors: MatterActors) -> void:
