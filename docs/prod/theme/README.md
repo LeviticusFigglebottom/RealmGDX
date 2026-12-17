@@ -8,9 +8,9 @@ limits or a lost container). Contains `claude/overhaul-integration` @ `0df08346`
 Fifth session, in progress (WIP): merged integration `0df08346` (one conflict, `docs/FORK_DRIFT.md`, regenerated);
 lint re-measured (gated 12,694, unchanged; the new PC model code is now the report-only scope `pc_models`, findings
 46-47 in `AUDIT.md`, per-file list in `baseline.json` "raised"); trial merge with c-packs `25f10cd8` done in a scratch
-worktree (Python side recorded below); `data_tools_ci.sh` 57/57 and `overhaul_checks_ci.sh` OK on the merged head.
-Next: Godot runs (fantasy digest and theme data on the merged head, the trial
-merge's `test_data_packs`), then the gates. Fourth session: merged integration `5b5e526d`, `e5dcbf03` and `aa8059c2` (one conflict,
+worktree (recorded below, Godot included); `data_tools_ci.sh` 57/57, `overhaul_checks_ci.sh` OK,
+`test_theme_data` 46/46, fantasy digest 4/4 identical, `shipped_cache_check.sh` PASS on the merged head. Core list
+running (74 of 118 done; two perf checks failed under load, to be rerun alone). Fourth session: merged integration `5b5e526d`, `e5dcbf03` and `aa8059c2` (one conflict,
 `hamlet_schedule.gd`, below), re-measured the lint against each head (this branch adds no finding in any scope;
 integration added palette +3/-1 and noun +1, listed in `baseline.json` "raised"), checked the lint (planted noun,
 model kinds, 20-hit spot-check, one word-sense false positive fixed), reran the fantasy digest on the new head
