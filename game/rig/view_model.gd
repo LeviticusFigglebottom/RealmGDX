@@ -30,6 +30,7 @@ const S := 1.0 / 16.0
 const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
 const VM_RENDER_LAYER := 1         # main camera pass render layer (drawn directly by main Camera3D)
 const VM_FOV := 62.0
+const SLEEVE_LONG := 5.0           # how many times its length the sculpted upper sleeve is drawn in first person
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
@@ -354,6 +355,11 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 				mi.mesh = job.meshes[key]
 				mi.set_surface_override_material(0, _vm_mat)
 				mi.position = ((joints[key] as Vector3) - hand_j) * S
+				if b == "upper_arm":
+					# Drawn out from the elbow, so the sleeve runs off the screen and its closed end is never seen.
+					var elbow := ((joints[StringName("lower_arm" + side)] as Vector3) - hand_j).y * S
+					mi.scale.y = SLEEVE_LONG
+					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
 				arm.add_child(mi)
 		apply_viewmodel_shader(arm)
 

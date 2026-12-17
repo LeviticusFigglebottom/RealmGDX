@@ -35,9 +35,38 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - **All gear is 12 % larger**, after the owner's review.
 - **Metal mirrors the sky** (`rig_voxel.gdshader`, `metal_mirror` and `metal_polish`). This reaches mail, plate and buckles too.
 - **An archer wears a quiver** on the right hip.
+- **First-person sleeves run off the screen** (`SLEEVE_LONG` in `view_model.gd`): the sculpted arms had lost the second sleeve the coarse arms had, and whole loose arms hung in view in the two-handed blows.
 
 ## Tools
 
 - `game/rig/tests/test_weapon_fit.gd`: every weapon and shield in idle, walk, guard, draw and every swing, third and first person. Run with `--fixed-fps 60`; `only=`, `view=3p|1p`, `out=<json>`. It checks grip to palm (2 cm), edge to motion (25 degrees, at the fastest live frame and again where the cut meets somebody in front), thrust line, shield facing, bow aim, staff head up, ground, crossing a shield, and wrist bend (80 degrees, a limit this lane chose and combat-anim's poses meet).
-- `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`.
+- `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
+
+## Gates, on this branch with the new body (people fee91415) and poses (combat-anim 7eb96ed5)
+
+| Gate | Result |
+|---|---|
+| `test_weapon_fit` | 747 of 748; left: great Dane axe light thrust, point 25 degrees off its motion (limit 25) |
+| gear clearance (`kit=soldier`) | 1 pair past the limit (22 before): longsword 1.5 voxels into the right upper arm, light swing frame 4 |
+| `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
+| `test_swing_contact` | 29 of 30: heavy right passes 5.7 cm from the mark at 1.00 m (limit 5) |
+| `test_rig` hit zones | 2 fail: heavy right 14 cm from the torso box, heavy thrust lands on the leg box |
+| `profiles.py check` | 6 errors, see below |
+
+**Hit reach.** `reach_m` is the farthest the tip gets within 30 degrees of the aim (lead's ruling); side reach is printed apart. On the new body the two-handers and the staff are set to the measured number.
+The five one-handed weapons are left at the reach of their cuts (1.00 to 1.40 m). Their thrust now lunges to 1.29 to 1.65 m, and P07 measures cuts and thrusts together, so it reports them. Foes take their distance from `reach_m`: at the thrust's reach their cuts would fall short. One number cannot serve both; combat-feel decides whether the thrust gets its own.
+The staff's blows are now all pushes, so its tip sweeps 14 degrees against a hit cone of 70.
+
+## Frames (`frames/`)
+
+- `sheets/<item>.png`: one per weapon and shield, for the owner. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
+- `halberd_heavy_overhead.png`: the heavy overhead frame by frame; the haft passes beside the head.
+- `valley_third_person.png`, `valley_first_person.png`: sword and shield, halberd, bow at rest and bow drawn, in the live valley.
+
+## Known faults in the sheets
+
+- Two-handed weapons, wind-up of the right cut: the left arm comes out of the chest, not the shoulder (arm reach and pose: combat-anim with people).
+- Bow at full draw and loosing, from the side: the upper arms sit off the shoulders.
+- Halberd, spear and warhammer at rest in first person show a small head, edge on.
+- In first person the two-handers leave the view at the follow-through.
