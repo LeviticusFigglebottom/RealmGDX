@@ -163,53 +163,46 @@ that `0cb14bfc` had made), reached integration in `0e1e62cb`, so every head from
 (older) still shows the failure. The source of truth was the one the test names (combat_enemies.json x 60), and the PC
 lane chose it. The "known, not yours" note on `test_combat_sys` in COMMON.md can be dropped for heads >= `0e1e62cb`.
 
-## Triage of four suites (INBOX 07:13), WIP
+## Item 4: a camped cart answered the interact key on the village green
 
-All runs below are on the branch after merging integration `7470334e` (commit `0b`-merge on this branch), run alone
-through `godot-slot --headless --fixed-fps 60`. None of the four is in the core/full tables except
-`test_live_play_fixes_b` (full).
+**The bug (real, in play).** `RoadTraffic.tick` (`game/ai/road_traffic.gd`) only places a group that is moving
+(`g.moving = g.moving_rank < share`, the hour's moving share). A camped group is neither placed nor drawn, so its
+`pos` stays where it last rolled, or `Vector3.ZERO` (the origin, on the village green) if it has camped since the
+valley loaded. `ValleyCaravanParties.nearest` took every cart in the roster, so pressing interact within 6 m of the
+origin, or of the spot where a now-camped cart stopped, opened "A Caravan on the Road" for a cart that is not there.
+The card then holds the modal and blocks the next interacts.
 
-### `test_live_play_fixes_b` ARCH (9/10)
+**Fix.** `ValleyCaravanParties.nearest` (`game/scenes/valley/valley_caravan_parties.gd`) takes a cart only when the
+roster says it is moving, or it is a raided cart's wreck. The first version (`c4360253`) skipped every cart that is
+not moving, which also made a wreck by the verge unmeetable (`ValleyGroundedProps.fix_roster` sets the wreck's
+`moving` false) and would have broken `test_grounded_props` "the caravan card opens at the wreck". So `fix_roster`
+(`game/scenes/valley/valley_grounded_props.gd`) now also marks the entry `wreck: true`, and `nearest` lets that in.
 
-`[FAIL][ARCH] ... <= 180 draw calls (dc=570, structures=36, floating=0, beam_verts=0, ashlar_verts=0, pbr_windows=false)`
+**Checks (new, `test_ws7_economy` CARAV, core list).** A camped cart at the origin does not answer on the green; a
+wreck by the verge (not moving, `wreck`) does; in the live valley no camped cart answers the key at the spot it was
+left. RESULT_CART
 
-- What it counts: `ValleyWorld.get_draw_call_estimate()`, every visible MeshInstance3D surface plus every non-empty
-  MultiMesh in the whole valley world (terrain, flora, water, town, dungeon), not the architecture alone. Headless, it
-  counts nodes, not what a camera draws (no frustum, no visibility ranges), so it is not a rendered draw-call figure.
-- Limit set in `f63ff389` (2026-12-13, "half-timber village") together with the beam/ashlar/window checks on the
-  `ValleyArch_dark_beam`, `ValleyArch_dressed_ashlar`, `ValleyEmissive_window_glow` meshes.
-- Those meshes are gone: `6eb8c239` (world track round two, "valley_landscape_builder.gd 1956 lines out") removed the
-  `commit_to(arch_root, "ValleyArch"...)` / `"ValleyEmissive"` batches; the village is voxel craft chunks now. So
-  beam_verts=0, ashlar_verts=0, pbr_windows=false are not regressions, the feature the check measured was replaced.
-- Count history (same test, same seed): 71177b49 (integration just before the world track round two merge `b0a34e48`)
-  dc=466 with the old meshes still present (beam 3704 < 8000, ashlar 2496 < 4000): already failing there. Runs on
-  30aea9c2 / 486ee48e / f63ff389 to pin when dc first passed 180 are in progress.
-- The scene budget this check guarded is now held by `test_overhaul_p4_valley_world` P4-06 (<= 120 mesh surfaces,
-  <= 560 MultiMeshes all behind visibility ranges; 100 + 469 = the 570 here) and by route_perf's 350 draw calls at the
-  worst rendered frame.
+**Relation to cloud E's fix (`d7f8ebc2`, in integration from `2bfeb8f8`).** E's fix takes a cart or re-hosted prop
+only when it is nearer than the nearest legacy kiosk; it only acts when legacy kiosks are on (the default game has
+them off). The cart fix acts on which carts exist at all, kiosks on or off. They do not conflict and both are kept.
+RESULT_W78
 
-### `test_wave7_valley_stations` W7-05, W7-06 (+ script error at line 250)
+## Notes for cloud E / PC lead (not acted on here)
 
-The test boots with `show_legacy_kiosk_props: true` already (so "kiosks off by default" is not the cause here). At
-W7-05 the hero stands 1 m from the guild waystone kiosk, nothing is open (no modal, no overlay, no card), `interact`
-is dispatched; afterwards a hub modal IS open but it is not the waystone card (`card=false`, receipt empty). The
-modal left open then swallows W7-06's interact (`ast.get_action_button(0)` is null -> the script error). Suspect:
-`ValleyEconomyBinding.try_interact` (WS7/Q5 re-hosts, polish-r4 waystone stones), which runs before the legacy-kiosk
-branch of `action_context_interact`; diagnosis run in progress.
+Dropped from this lane at 11:34 UTC; E's triage (`docs/cloud/triage/OLDER_SUITES.md`, merged in `2bfeb8f8`) covers
+`test_live_play_fixes_b`, `test_followups`, `test_m2_fixes`, wave7 and wave8. Only what this lane saw that E's
+record does not say:
 
-### `test_wave8_valley_encounters` W8-06, W8-36 (34/36)
+- `test_live_play_fixes_b` ARCH counts `ValleyWorld.get_draw_call_estimate()`, which headless counts nodes (every
+  MeshInstance3D surface and non-empty MultiMesh in the whole valley, dungeon included), not what a camera draws.
+  It was already failing (dc=466) on `71177b49`, before the world track round two merged.
+- wave7/wave8: see item 4 for the camped-cart part of the cause.
 
-W8-06 is the same interact regression (sparring ring kiosk and guild waystone with legacy kiosks on); W8-36 is only
-the roll-up "0 failures" gate. Same cause as wave7, fix together.
+## Decisions
 
-### `test_m2_fixes` (1 failing check)
+- Keep the cart fix (PC lead 11:37 UTC), narrowed so a wreck still answers; prove it with CARAV checks in
+  `test_ws7_economy`, which is in the core list, rather than a new suite.
+- Commit trailers from this session use the harness attribution (`Claude Opus 5.5`) the session was given; the
+  lane rules' `Claude Fable 5.2` line was used on one merge commit (`749bbcfe`).
 
-`x a player dropped 4 times on seated Brannoc's head slid off onto the world every time (... 4; highest over the
-floor under its centre 16 voxels: a bench, a table)`. Each drop ends `on a body false, on the floor true, over a
-world surface false`, 16 voxels (1 m) over the floor: the hero stands on something that physics treats as floor
-but that is not on collision layer 1 (the test's `_on_world` rays use mask 1). Diagnosis run (what the collider
-is, its layer) in progress.
-
-## Status
-
-Items 1 to 3 done; triage WIP; gates below.
+READY_SECTION
