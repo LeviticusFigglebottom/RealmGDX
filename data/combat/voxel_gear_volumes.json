@@ -50,7 +50,7 @@
    "doc": "Regal beside the arming sword: a long two-hand grip with a riser between the hands, a scent-stopper pommel, a wide guard with flared ends, a narrow blade with a plain ricasso.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.21], "Base": [0.0, 0.0, 0.385], "Tip": [0.0, 0.0, 1.085]},
+   "markers": {"GripL": [0.0, 0.0, 0.1875], "Base": [0.0, 0.0, 0.385], "Tip": [0.0, 0.0, 1.085]},
    "tiers": {"iron": ["m0"], "steel": ["m1"], "bronze": ["m1"], "silvered": ["m2"], "masterwork_gilt": ["m3"]},
    "materials": [
     {"role": "leather", "shade": 2.2, "glow": false, "surface": "WOOD", "colors": {"iron": "#5a4331", "steel": "#492d1a", "bronze": "#492d1a", "silvered": "#1c2448", "masterwork_gilt": "#66241a"}},
@@ -161,7 +161,7 @@
    "doc": "The huscarl's axe: a broad blade thin as a leaf, horns up and down, on a long plain ash haft with two wrapped holds.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.35], "Base": [0.0, -0.3192, 0.665], "Tip": [0.0, -0.3192, 1.225]},
+   "markers": {"GripL": [0.0, 0.0, 0.3125], "Base": [0.0, -0.3192, 0.665], "Tip": [0.0, -0.3192, 1.225]},
    "tiers": {"iron": ["m0"], "steel": ["m0"], "bronze": ["m0"], "silvered": ["m1"], "masterwork_gilt": ["m2"]},
    "materials": [
     {"role": "wood", "shade": 1.8, "glow": false, "surface": "WOOD", "colors": {"iron": "#927754", "steel": "#927754", "bronze": "#715638", "silvered": "#2b2722", "masterwork_gilt": "#2b2722"}},
@@ -233,7 +233,7 @@
    "doc": "A four-pronged hammer one way, a drooping raven's beak the other, a long spike above, steel langets down an ash haft.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.42], "Base": [0.0, 0.0, 1.015], "Tip": [0.0, 0.0, 1.435]},
+   "markers": {"GripL": [0.0, 0.0, 0.375], "Base": [0.0, 0.0, 1.015], "Tip": [0.0, 0.0, 1.435]},
    "tiers": {"iron": ["m0"], "steel": ["m0"], "bronze": ["m0"], "silvered": ["m0"], "masterwork_gilt": ["m0"]},
    "materials": [
     {"role": "wood", "shade": 1.8, "glow": false, "surface": "WOOD", "colors": {"iron": "#927754", "steel": "#927754", "bronze": "#715638", "silvered": "#2b2722", "masterwork_gilt": "#2b2722"}},
@@ -268,7 +268,7 @@
    "doc": "A long leaf head with a raised midrib and small wings on its socket, a pale ash shaft, waxed cord where the hands go.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.42], "Base": [0.0, 0.0, 1.155], "Tip": [0.0, 0.0, 1.575]},
+   "markers": {"GripL": [0.0, 0.0, 0.375], "Base": [0.0, 0.0, 1.155], "Tip": [0.0, 0.0, 1.575]},
    "tiers": {"iron": ["m0"], "steel": ["m0"], "bronze": ["m0"], "silvered": ["m1"], "masterwork_gilt": ["m1"]},
    "materials": [
     {"role": "wood", "shade": 1.5, "glow": false, "surface": "WOOD", "colors": {"iron": "#9d825c", "steel": "#9d825c", "bronze": "#7b5e3d", "silvered": "#302b26", "masterwork_gilt": "#302b26"}},
@@ -303,7 +303,7 @@
    "doc": "The gate guard's arm: an axe blade with drawn-out corners and a pierced cross, a back fluke, a long square spike, langets riveted down an eight-sided haft.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.49], "Base": [0.0, 0.0, 1.085], "Tip": [0.0, 0.0, 1.715]},
+   "markers": {"GripL": [0.0, 0.0, 0.4375], "Base": [0.0, 0.0, 1.085], "Tip": [0.0, 0.0, 1.715]},
    "tiers": {"iron": ["m0"], "steel": ["m1"], "bronze": ["m1"], "silvered": ["m2"], "masterwork_gilt": ["m2"]},
    "materials": [
     {"role": "wood", "shade": 1.8, "glow": false, "surface": "WOOD", "colors": {"iron": "#927754", "steel": "#927754", "bronze": "#715638", "silvered": "#2b2722", "masterwork_gilt": "#2b2722"}},
@@ -406,7 +406,7 @@
    "doc": "A grown thing, not a made one: a root that winds up to four fingers and closes them round a cut crystal with a light at its heart. The better it is, the more metal has been taught to follow the wood.",
    "socket": "weapon_r",
    "cell_m": 0.01166667,
-   "markers": {"GripL": [0.0, 0.0, 0.28], "Base": [0.0, 0.0, 0.735], "Tip": [0.0, 0.0, 1.015]},
+   "markers": {"GripL": [0.0, 0.0, 0.25], "Base": [0.0, 0.0, 0.735], "Tip": [0.0, 0.0, 1.015]},
    "tiers": {"iron": ["m0"], "steel": ["m0"], "bronze": ["m1"], "silvered": ["m1"], "masterwork_gilt": ["m1"]},
    "materials": [
     {"role": "wood", "shade": 2.1, "glow": false, "surface": "WOOD", "colors": {"iron": "#866d4c", "steel": "#866d4c", "bronze": "#674d32", "silvered": "#27231e", "masterwork_gilt": "#27231e"}},

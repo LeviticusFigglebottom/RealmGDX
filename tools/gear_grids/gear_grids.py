@@ -326,7 +326,7 @@ def export_volumes(data, per_metre=None, facets=True):
     for iid, item in data["items"].items():
         mk = {k: point3(v) for k, v in item["markers"].items()}
         pivot = mk["pivot"]
-        k = float(item.get("scale", data.get("scale", 1.0)))      # drawn at life size, carried this much larger
+        k = float(item.get("scale", data.get("scale", 1.0)))      # drawn at life size, carried this much larger (the hands do not grow: GripL stays)
         table, index, meshes, by_body, use = [], {}, {}, {}, {}
 
         def mat(role, shade):
@@ -350,7 +350,7 @@ def export_volumes(data, per_metre=None, facets=True):
                 keys.append(by_body[body])
             use[tier] = keys
         entry = {"kind": item["kind"], "doc": item.get("doc", ""), "socket": item.get("socket"), "cell_m": round(g * k / 100.0, 8),
-                 "markers": {n: _m(p, pivot, k) for n, p in mk.items() if n != "pivot"}, "tiers": use}
+                 "markers": {n: _m(p, pivot, 1.0 if n == "GripL" else k) for n, p in mk.items() if n != "pivot"}, "tiers": use}
         if "bow" in item:
             entry["string_material"] = mat("trim", 1)
             entry["strings"], entry["nocks"] = [], []
