@@ -353,6 +353,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		if CreatureLibrary.has(String(sid)):
 			# A living creature of the animal kit (game/creatures): moves instead of one frozen pose.
 			var crowd := CreatureCrowd.make("Occupants_%s" % String(sid), String(sid), [], int(count_by[sid]), true)
+			crowd.visibility_range_end = draw_range   # a crowd is a MultiMesh too (P4-06)
 			add_child(crowd)
 			_crowds[String(sid)] = crowd
 			continue
