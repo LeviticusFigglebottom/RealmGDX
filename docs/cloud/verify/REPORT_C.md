@@ -444,3 +444,13 @@ integration, all of them in sequence in a throwaway worktree (never pushed), and
   Design point for the owner of the inn HUD: the discipline's weapon now sits on a panel that fades out when magic
   is not in use, so it is seen only while casting (a sword discipline might want it in the weapons plate instead).
   Gate to rerun after the merge: `test_character_creator` (CC33-CC34) and first-look's `test_flagon_first_minute`.
+
+### F13b. Shipped caches on `0df08346`: Linux bake still byte-identical (PC lead request, INBOX 12:44)
+
+- `game/shipped_cache/` is unchanged since `e5dcbf03`, but 204 game files moved (creatures, bodies, weapons, dungeon
+  bestiary, hamlet), so the check was rerun rather than assumed: `GODOT=<slot wrapper> bash tools/ci/shipped_cache_check.sh`
+  at 18:05 UTC, exit 0, `BAKE: 13 files ({ "craft": 11, "dungeon": 1, "field": 1 }), 5817699 bytes, 164.4 s`,
+  `shipped_cache_check: PASS (rebaked bytes equal the shipped ones)`; the 13 shipped `.bin` files on disk also hash
+  to their manifest rows. So nothing merged since e5dcbf03 changed what the field, crafts or dungeon generate, and a
+  Linux bake equals the Windows bake. (prod-perf's round five ships a new set of caches, terrain included: checked
+  with its delta below.)
