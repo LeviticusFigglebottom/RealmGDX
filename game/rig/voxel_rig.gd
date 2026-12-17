@@ -42,7 +42,7 @@ extends Node3D
 
 const S := 1.0 / 16.0
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
-const GRIP_REACH := 11.2         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll)
+const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
 const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
 const QUIVER_AT := Vector3(-4.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
@@ -577,14 +577,14 @@ func _gear_ik(g: Vector3) -> void:
 				var fk_fist := hand_l.global_position + (hand_l.global_position - elbow).normalized() * FIST_DROP * S
 				target = fk_fist.lerp(target, g.x)
 				pole = elbow.lerp(pole, g.x)
-			reach(&"_l", target, pole, FIST_DROP * S, 2.5 * S)
+			reach(&"_l", target, pole, FIST_DROP * S, 1.4 * S)
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.6, 0.05, -0.7), FIST_DROP * S, 2.5 * S)
+			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.6, 0.05, -0.7), FIST_DROP * S, 1.4 * S)
 
 
 func _held_with(method: StringName) -> Node3D:
