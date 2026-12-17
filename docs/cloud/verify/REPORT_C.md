@@ -1,5 +1,16 @@
 # Cloud C verify lane: full headless gates on Linux
 
+## Summary (session 2, newest first)
+
+| Commit | What | core | data_tools | overhaul_checks | full | Failures |
+|---|---|---|---|---|---|---|
+| `187b7e51` | integration head | running | pending | pending | pending | |
+| tips | 9 unmerged prod tips | queued | running | - | - | combat-feel, creator: fork_drift doc stale (F6) |
+
+Trial merge of the 9 unmerged tips onto `187b7e51`: 5 conflicting pairs, see "Trial merge (session 2)" (F7).
+Runner change (task 3): `run_godot_headless_ci.sh/.ps1` fail a suite that exits 0 after a script error (F8).
+
+
 Lane `c-verify` (cloud lead C). Linux container, 4 cores, 15 GB, no swap; Godot 4.8-beta5 official Linux binary,
 native extensions built by `tools/ci/cloud_linux_toolchain.sh` (template_debug). Each target runs in its own
 worktree with its own `XDG_DATA_HOME`. Gates:
@@ -13,7 +24,7 @@ worktree with its own `XDG_DATA_HOME`. Gates:
 A run interrupted by the agent's own job limit was resumed with `--only` for the tests that had no result yet;
 results are the union (no test counted twice).
 
-## Results
+## Session 1 results (history)
 
 | Commit | Branch | core | data_tools | overhaul_checks | full | Date (UTC) |
 |---|---|---|---|---|---|---|
@@ -111,3 +122,56 @@ resolution is mount-b's `match` with prod-ui's `[@interact]` marker (and the new
 in integration (`5b0fd314`), so mount-b will meet this conflict when it merges integration.
 
 Trial merges were made in a scratch detached worktree and never pushed.
+
+## Session 2 findings
+
+### F6. Tips: docs/FORK_DRIFT.md stale (data_tools `fork_drift doc check (--no-git)`), same pattern as F3-F5
+
+- Not environmental: the doc's "GDScript files scanned" count is behind the branch's own tree.
+- `prod-combat-feel` `b0765c27`: `1450` -> `1452`; first bad commit `93dffad3` (first commit after merge-base `0e1e62cb`).
+- `prod-creator` `e1f296b8`: `1452` -> `1455`; first bad `05cadf41` (F3, never regenerated since).
+- Fix on the branch, or at merge time: `python3 -I -B tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md`.
+
+### F7. Trial merge (session 2): the 9 unmerged tips onto `187b7e51`
+
+Tips as fetched 06:30 UTC: combat-feel `b0765c27`, creator `e1f296b8`, combat-anim `79d8806f`, perf `cc09169e`,
+scenes `baac027c`, creatures `7e3d35d6`, first-look `c409e0af`, people `9caa1959`, weapons `e114fad4`
+(prod-ui `07f8be36` and prod-mount-b `7460c522` are already in integration). Sequential merge in that order: the first
+six merge cleanly; first-look, people and weapons conflict. Pairwise check (`git merge-tree` on 187b7e51 + A, then B)
+over all 36 pairs finds exactly five conflicting pairs; everything else merges cleanly. Made in a scratch detached
+worktree, never pushed.
+
+1. **`prod-combat-feel` x `prod-first-look`**
+   - `game/travel/cartography/cartography_sim.gd`, `explore_step()`: the three discovery toasts. combat-feel:
+     `"New country on your map: %s."` (biome id with `_` replaced), `"You have found %s. It is marked on your map."`,
+     `"%s is on your map now. Some %d souls live there."`; first-look: the same biome line plus `.capitalize()`,
+     `"On your map: %s."`, `"On your map: %s, %d souls."`. Suggested: one wording per line, owner's call; keep
+     first-look's `.capitalize()` whichever text wins (the raw biome id reads lower-case otherwise).
+   - `game/ui/notice_toast_bar.gd`, `_category_label()`: combat-feel replaced the capitals headings with the `HEADINGS`
+     table in player words ("Word of your deed", "Something learned", ...) plus `_must_wait()` / `set_held()`;
+     first-look kept the old capitals and added `"✦ DISCOVERY"` for `event.spelldiscovered` ("every find is filed
+     under it"). Suggested: take combat-feel's `HEADINGS` body; carry first-look's point by giving
+     `event.spelldiscovered` a heading that fits any find (maps, digs, presses, spells), e.g. "A find", not "Something learned".
+2. **`prod-first-look` x `prod-scenes`**: both lanes wrote "inn barks/gestures as prose" independently.
+   - `game/scenes/inn/inn_bubble.gd`, `_on_bark()`: scenes floats only `InnCaptionsT.spoken(text)`; first-look floats
+     `text` when `float_barks and BarkLabel.spoken(text) != ""`.
+   - `game/scenes/inn/inn_evening.gd`, `_build_local_player()` (the `bubble.bark_shown` lambda): scenes uses
+     `InnCaptionsT.bark_line(speaker, t)` -> (plain, who) and one caption (pill or log); first-look uses
+     `BarkLabel.spoken/told` and sets `bubble.float_barks` so a bark shown as a pill does not also float.
+   - `game/scenes/inn/inn_hud.gd`, `add_caption()`: scenes `InnCaptionsT.caption_line(text)`; first-look an inline
+     `BarkLabel.told(...)` / `BarkLabel.plain(...)`.
+   - Suggested: keep one helper (scenes' `inn_captions.gd`, which is also used by its tests) and port first-look's
+     "never floating twice" rule on top: the `float_barks` flag in `inn_bubble.gd`, set from the pill result in the
+     `bark_shown` lambda. The first-look hunk in `bubble.caption.connect` (drop `(Pip: sing)` cues) merged cleanly;
+     check it against scenes' gesture handling.
+3. **`prod-perf` x `prod-people`**: `game/rig/voxel_rig.gd`, `sync_skin()`. perf: sets only bones whose transform
+   changed (`_skin_last` cache, `full` on `_skin_dirty`); people: after the loop writes `GONE` for `_hide` bones and the
+   parent transform for each shown face/hand set (`FigureOps.bone_index`). Suggested: keep perf's loop and append
+   people's block after it, and keep the cache honest: wherever people's block writes a bone index that is inside
+   `_bone_list`, store what it wrote in `_skin_last[i]` (or set `_skin_dirty = true` when `_shown`/`_hide` change),
+   else perf's skip can leave a stale face/hand transform. Needs a frame check by the PC (rig look).
+4. **`prod-weapons` x `prod-perf`** and 5. **`prod-weapons` x `prod-people`**: `game/rig/voxel_rig.gd`, whole file.
+   Line endings only: the repo is `* -text`, the file is CRLF on integration (399/399 lines), and prod-weapons
+   rewrote it LF (`git diff --stat` 843 lines, with `--ignore-cr-at-eol` 59). With `-Xignore-cr-at-eol` both pairs
+   merge with no conflict. Suggested: prod-weapons restores CRLF on `voxel_rig.gd` (no other file on any tip
+   has this problem), or the merger uses `-Xignore-cr-at-eol` and keeps CRLF.
