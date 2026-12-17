@@ -344,6 +344,10 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		count_by[rec.species] = int(count_by.get(rec.species, 0)) + 1
 	var species := count_by.keys()
 	species.sort()
+	# Every drawn MultiMesh in the world sits behind a visibility range (the scene budget, P4-06). The faction is
+	# only ever seen from inside the barrow: the range is the barrow's whole diagonal, so nothing in it drops out
+	# from any spot within, and from the valley (1.4 km off) the sets are skipped before culling.
+	var draw_range := maxf((_bounds_hi - _bounds_lo).length(), LEASH_M * 2.0) + 8.0
 	for sid: Variant in species:
 		var rig := rb.build(String(sid), 1 + world_seed % 7, &"none")
 		if not bool(rig.get("ok", false)):
@@ -359,6 +363,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Occupants_%s" % String(sid)
 		mmi.multimesh = mm
+		mmi.visibility_range_end = draw_range
 		add_child(mmi)
 		_species_mm[String(sid)] = mmi
 	var idx_by: Dictionary = {}
@@ -381,6 +386,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		_matter_mm = MultiMeshInstance3D.new()
 		_matter_mm.name = "LairMatter"
 		_matter_mm.multimesh = mm2
+		_matter_mm.visibility_range_end = draw_range
 		add_child(_matter_mm)
 	visuals_built = true
 	_sync_visuals(0.0)

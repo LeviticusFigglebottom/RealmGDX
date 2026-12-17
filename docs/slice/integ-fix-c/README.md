@@ -122,6 +122,47 @@ banner visible, one refresh then five skips) are unchanged and now also require 
 After: **11/11** (10 original gates + P6B-08L), exit 0. Files edited: `game/scenes/valley/tests/test_overhaul_p6b_live_combat.gd` only
 (test-side; no game or PC-owned file).
 
+## Item 2: `test_overhaul_p4_valley_world` P4-06, four unranged MultiMeshes
+
+The suite is in neither the core nor the full table, so it was run directly
+(`godot-slot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_overhaul_p4_valley_world.gd`)
+with an uncommitted copy that prints each unranged MultiMeshInstance3D.
+
+**The four nodes** (identical on `3dd7b6eb` and on the `187b7e51` merge, both 9/10):
+
+```
+ValleySmallDungeon/DungeonBestiary/LairMatter            (210 matter cells: silk, straw, flame, ash)
+ValleySmallDungeon/DungeonBestiary/Occupants_skeleton    (3)
+ValleySmallDungeon/DungeonBestiary/Occupants_goblin_tribe (3)
+ValleySmallDungeon/DungeonBestiary/Occupants_giant_spider (2)
+```
+
+**Yes, it fails on `3dd7b6eb` too.** First bad commit: `fece9801` (integration merge of cloud WS8, "Hollowbone Barrow
+occupants"), 9/10 with unranged=3 (the three species; `LairMatter` holds no instances yet there, so it is not
+counted). Its first parent `2182571c` is 10/10 (unranged=0). Cause: P4-06's rule "every drawn MultiMesh behind a
+visibility range" came with the world track (`6eb8c239`), the barrow faction (`cfcce9d8`, `DungeonBestiary._build_visuals`)
+was written on a branch without it, and the two met in `fece9801`. Not creature models: the occupant rigs are
+`MonsterRigBuilder` meshes drawn by `game/world/dungeons/dungeon_bestiary.gd` (WS8, cloud code), not
+`game/actors/critters/`.
+
+**Fix (real, small).** `DungeonBestiary._build_visuals` now gives the three species sets and `LairMatter` a
+`visibility_range_end` of the barrow's whole diagonal (`_bounds_hi - _bounds_lo`, at least 2 x `LEASH_M`) + 8 m, so
+nothing drops out from any spot inside the barrow, and from the valley (the barrow sits 1.4 km off,
+`DUNGEON_WORLD_OFFSET`) the sets are skipped before culling, as the overworld's flora/cover/water sets are.
+
+**Evidence.** Before: 9/10 (`unranged=4`). After: **10/10**, `unranged=0`, exit 0.
+
+**Files edited:** `game/world/dungeons/dungeon_bestiary.gd` (`_build_visuals` only; not a PC-owned path).
+
+## Item 3: c-verify F1, `test_combat_sys` "valley telegraphs = combat_enemies.json x 60"
+
+**Already fixed on integration; nothing to do.** On the `187b7e51` merge `--only test_combat_sys` passes 1/1, the check
+reading `ok valley telegraphs = combat_enemies.json x 60 (14 rows) []`. The fix is `5d9ec967` (P3 combat-feel, "CombatSys
+telegraph rows follow combat_enemies.json": `data/combat/combat_systems.json` rows recomputed from the P3 wind-up tuning
+that `0cb14bfc` had made), reached integration in `0e1e62cb`, so every head from `0e1e62cb` on is clean and `3dd7b6eb`
+(older) still shows the failure. The source of truth was the one the test names (combat_enemies.json x 60), and the PC
+lane chose it. The "known, not yours" note on `test_combat_sys` in COMMON.md can be dropped for heads >= `0e1e62cb`.
+
 ## Status
 
-Item 1 done. Items 2 and 3 follow below.
+Items 1 to 3 done; gates below.
