@@ -403,6 +403,8 @@ folders) to a chunk.
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
+| `game/tools/creatures/bake_creatures.gd` | `none:tooling` | - | prod-creatures: writes the baked animal models into res://creatures/baked |
+| `game/tools/creatures/creature_dump.gd` | `none:tooling` | - | prod-creatures: poses as JSON for tools/creatures/preview.py |
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |

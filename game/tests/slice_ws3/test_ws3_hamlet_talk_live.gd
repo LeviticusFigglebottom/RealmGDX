@@ -84,6 +84,11 @@ func _run() -> void:
 		_interact(hd)
 		await _frames(2)
 		if not talk.is_open():
+			# A station nearer than the resident took the key (the nearer thing wins): close its card, try the next.
+			var hs: Variant = hd.get(&"hamlet_stations")
+			if hs != null and is_instance_valid(hs) and bool((hs as Object).call(&"is_modal_open")):
+				(hs as Object).call(&"close_modal", true)
+				await _frames(2)
 			continue
 		opened += 1
 		var r: Dictionary = talk.last_response
