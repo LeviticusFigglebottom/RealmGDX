@@ -91,6 +91,14 @@ var _ride_cur := 0.0               # 0..1 the hands on the reins (smoothed)
 var _edge_w := 0.0                 # 0..1 how much the fist rolls the edge onto the blade's travel (live swing)
 var _edge_dir := Vector3.ZERO      # anchor space: where the tip is travelling
 var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
+## How far the hands are set back from the eye, 0..1 of data/combat/view_framing.json's offset (the setting
+## camera.fp_weapon_distance; a pack may change the offset). Only where they are drawn.
+var distance := float(CombatData.combat("view_framing").get("default_distance", 0.0))
+const SHEATHE_T := 0.22
+var _next: Node3D = null            # the weapon that waits while the one in hand is put away
+var _next_family := &""
+var _has_next := false
+var _away_t := 0.0
 var _out_t := 1.0                  # drawing the weapon: 0 at the hip or on the back .. 1 in the hold
 var _drew := 0.0                   # bow: the draw as it was last frame
 var _laid := 1.0                   # bow: the next arrow on the string (0 none .. 1 there)
@@ -186,6 +194,7 @@ func _ensure_built() -> void:
 	anchor = Node3D.new()
 	anchor.name = "Anchor"
 	anchor.scale = Vector3.ONE * VM_SCALE
+	set_distance(distance)
 	camera.add_child(anchor)
 
 	arm_r = _make_arm(&"_r")
@@ -406,6 +415,29 @@ func set_family(f: StringName) -> void:
 ## right-hand socket and automatically applies `viewmodel_depth.gdshader` recursively.
 func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> void:
 	_ensure_built()
+	if _has_next and _next != null and is_instance_valid(_next) and _next != custom_weapon:
+		_next.queue_free()
+	_has_next = false
+	_next = null
+	# Another weapon in a live hand: the one held goes back to where it is drawn from first (update_pose), and only then
+	# is the new one taken. It waits unseen in the hand's socket, so that it leaves with the view if the view goes.
+	var other := weapon != null and custom_weapon != weapon and (custom_weapon == null \
+		or String(custom_weapon.get_meta(&"archetype", "")) != String(weapon.get_meta(&"archetype", "")))
+	if other and player != null and is_inside_tree() and fp_kit != &"bow":
+		_next = custom_weapon
+		_next_family = family_name
+		_has_next = true
+		_away_t = 0.0
+		if _next != null:
+			if _next.get_parent() != null:
+				_next.get_parent().remove_child(_next)
+			(arm_r.get_node("Socket") as Node3D).add_child(_next)
+			_next.visible = false
+		return
+	_take(custom_weapon, family_name)
+
+
+func _take(custom_weapon: Node3D, family_name: StringName) -> void:
 	if custom_weapon != null and custom_weapon != weapon and player != null:
 		_out_t = 0.0
 	if weapon != null and weapon != custom_weapon:
@@ -420,8 +452,17 @@ func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> v
 			if weapon.get_parent() != null:
 				weapon.get_parent().remove_child(weapon)
 			sock.add_child(weapon)
+		weapon.visible = true
 		apply_viewmodel_shader(weapon)
 	_rekit()
+
+
+func set_distance(d: float) -> void:
+	distance = clampf(d, 0.0, 1.0)
+	if anchor == null:
+		return
+	var far: Array = CombatData.combat("view_framing").get("far_offset_m", [0.015, -0.03, -0.10])
+	anchor.position = Vector3(float(far[0]), float(far[1]), float(far[2])) * distance if far.size() == 3 else Vector3.ZERO
 
 
 ## Attaches the off-hand shield (a VoxelGear shield node, or null for none): a strapped shield rides the
@@ -658,6 +699,15 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	_ensure_built()
 	if anchor == null or arm_r == null:
 		return
+	if _has_next:
+		# no time for it in a blow, and none in a still picture
+		var hurry := dt <= 0.0 or state_override != &"" or (player != null and player.get("fsm") != null and (player.fsm as ActionFSM).is_attack())
+		_away_t = 1.0 if hurry else _away_t + dt / SHEATHE_T
+		if _away_t >= 1.0:
+			var n := _next
+			_has_next = false
+			_next = null
+			_take(n, _next_family)
 	var target: Dictionary
 	var exact := false
 	var state := &"ready"
@@ -701,6 +751,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	if _out_t < 1.0 and fp_kit != &"bow":
 		target = _between(ViewStances.drawn_from(fp_kit), target, smoothstep(0.0, 1.0, _out_t))
 		k = 1.0
+	if _has_next and fp_kit != &"bow":
+		var away := _away_t * _away_t                 # it leaves slowly and is gone fast
+		target = _between(target, ViewStances.drawn_from(fp_kit), away)
+		k = maxf(k, away)
 	for key in [&"grip", &"blade", &"fore"]:
 		var b: Vector3 = target.get(key, ViewStances.FORE)
 		var a: Vector3 = _cur.get(key, b)
@@ -750,7 +804,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
 		var row := off if off == &"bow" else &"empty"
-		var lt := ViewStances.off(row, &"cast" if casts else &"swing" if busy else state)
+		var lt := ViewStances.off(row, &"cast" if casts else state)
 		if off == &"bow" and loosed >= 0.0 and draw <= 0.0:
 			# the arm stays out for a moment after the arrow, then the bow sinks
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), 1.0 - smoothstep(0.34, 0.68, loosed))
@@ -825,6 +879,14 @@ const SINGLE_EDGED: Array[StringName] = [&"falchion", &"battle_axe", &"great_dan
 const NO_EDGE: Array[StringName] = [&"flanged_mace", &"spell_staff", &"recurve_bow"]
 
 
+## Which working side of the weapon goes first in a blow: the war hammer's hammer (the item's +Z, its form's striking
+## edge) in a light one, its beak (-1, the item's -Z) in a heavy one; 1 for everything else.
+func _face() -> float:
+	if weapon == null or String(weapon.get_meta(&"archetype", "")) != "lucerne_warhammer" or player == null or player.get("fsm") == null:
+		return 1.0
+	return -1.0 if (player.fsm as ActionFSM).heavy else 1.0
+
+
 ## The tip's travel (anchor space) scaled by how much the fist should roll the edge onto it: full through a
 ## swing's live frames, easing out after. A two-edged blade leads with whichever edge is nearer.
 func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
@@ -843,7 +905,9 @@ func _edge_lead(grip: Vector3, blade: Vector3, dt: float) -> Vector3:
 	if _edge_w < 0.01 or _edge_dir == Vector3.ZERO:
 		return Vector3.ZERO
 	var e := _edge_dir
-	if not (arch in SINGLE_EDGED):
+	if arch == &"lucerne_warhammer":
+		e *= _face()
+	elif not (arch in SINGLE_EDGED):
 		# Either edge: the one nearer where the fist's roll already has it (-y of the unrolled hold).
 		var z := blade.normalized()
 		var back := (_cur.fore as Vector3).normalized()
@@ -1168,7 +1232,7 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 		var other := StringName(String(gd) + String(tail).substr(cut)) if cut > 0 else tail
 		if gd != (player.fsm as ActionFSM).dir and (ViewStances.SWINGS.one as Dictionary).has(other):
 			tail = other
-	return ViewStances.key(fp_kit, tail, _length(), StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &"")
+	return ViewStances.key(fp_kit, tail, _length(), StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &"", _face())
 
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back

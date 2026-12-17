@@ -354,7 +354,7 @@ func _press_attack(d: StringName) -> void:
 		return
 	_auto_swing = d == &"auto"
 	if _auto_swing:
-		var chain := CombatData.simple_chain(family)
+		var chain := CombatData.simple_chain(_chain_family())
 		if _clock - _last_attack_clock > CHAIN_RESET:
 			_chain = 0
 		d = chain[_chain % chain.size()] if not chain.is_empty() else &"right"
@@ -372,6 +372,14 @@ func _press_attack(d: StringName) -> void:
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
+
+
+## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
+## both views; its timing, cost and reach stay those of the family it is armed as.
+func _chain_family() -> StringName:
+	if weapon != null and is_instance_valid(weapon) and String(weapon.get_meta(&"archetype", "")) == "ash_spear":
+		return &"polearm"
+	return family
 
 
 func _set_block(on: bool, d: StringName) -> void:
@@ -443,7 +451,7 @@ func tick(dt: float) -> void:
 		_block_t += dt
 	# Simple style: a held auto swing turns into the family's heavy direction.
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
-		fsm.retarget(CombatData.simple_heavy(family))
+		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing

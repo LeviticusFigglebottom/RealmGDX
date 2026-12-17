@@ -3220,6 +3220,14 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
+	# little way out along that sight line (the bow in the view is drawn small and near).
+	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
+	if fp_bow:
+		var eye: Vector3 = player_ctrl.cam.global_position
+		proj.show_from(eye + (ViewModel.seen_at(player_ctrl.cam, _equipped_vm_weapon.global_position) - eye).normalized() * 1.1)
+	elif is_instance_valid(_equipped_world_weapon):
+		proj.show_from(_equipped_world_weapon.global_position)
 
 	_set_bow_rig_draw(0.0)
 	_bow_draw_t = 0.0

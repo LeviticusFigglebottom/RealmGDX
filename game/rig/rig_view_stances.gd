@@ -50,12 +50,13 @@ const HOLDS := {
 		block = {fist = [0.66, 0.80, 0.56], blade = Vector3(-0.94, 0.30, -0.16), edge = Vector3(0.30, 0.90, -0.30), fore = Vector3(0.45, -0.72, 0.50)},
 		lowered = {fist = [0.74, 1.12, 0.52], tip = [1.00, 0.34], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
 	},
+	# (a leaf's flat is seen when its edge lies across the shaft as the eye sees it)
 	&"polearm": {
-		ready = {fist = [0.86, 0.92, 0.42], tip = [0.60, 0.40], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
-		sprint = {fist = [0.88, 0.96, 0.44], tip = [0.54, 0.64], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
-		relaxed = {fist = [0.92, 0.99, 0.44], tip = [0.72, 0.34], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		ready = {fist = [0.86, 0.92, 0.42], tip = [0.60, 0.40], edge = Vector3(0.75, 0.66, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		sprint = {fist = [0.88, 0.96, 0.44], tip = [0.54, 0.64], edge = Vector3(0.47, 0.88, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		relaxed = {fist = [0.92, 0.99, 0.44], tip = [0.72, 0.34], edge = Vector3(0.87, 0.48, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
 		block = {fist = [0.64, 0.82, 0.60], blade = Vector3(-0.93, 0.33, -0.15), edge = Vector3(0.30, 0.90, -0.30), fore = Vector3(0.45, -0.72, 0.50)},
-		lowered = {fist = [0.80, 1.10, 0.55], tip = [0.70, 0.75], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		lowered = {fist = [0.80, 1.10, 0.55], tip = [0.70, 0.75], edge = Vector3(0.87, 0.48, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
 	},
 	&"staff": {
 		ready = {fist = [0.78, 0.92, 0.62], tip = [0.87, 0.02], fore = Vector3(0.45, -0.70, 0.55)},
@@ -68,6 +69,12 @@ const HOLDS := {
 	&"bow": {
 		ready = {fist = [0.88, 1.35, 0.60], blade = Vector3(-0.25, 0.25, -0.94), fore = FORE},
 	},
+}
+## On guard without a shield, a short haft is held across the view as a long one is: the head at the left, the fist closed
+## round the haft with the back of the hand to the eye (the blade's row looks into the hollow of the fist).
+const GUARDS := {
+	&"battle_axe": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
+	&"flanged_mace": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 }
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
 const HOLD_AS := {&"halberd": &"two_hand"}
@@ -144,11 +151,10 @@ const HOMEWARD := {
 ## The off hand. `grip` the fist, `up` the hand's +z (a bow's upper limb), `elbow` the way the forearm leaves the fist, `aim`
 ## where a bow shoots or the palm's far side looks.
 const OFF := {
-	# Out of the view until it wards, balances a swing or casts beside a staff.
+	# Out of the view unless it casts beside a staff: an empty hand that only balances a cut is not shown.
 	&"empty": {
 		ready = {fist = [0.16, 1.45, 0.80], up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
 		block = {fist = [0.16, 1.40, 0.80], up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.52, 0.78)},
-		swing = {fist = [0.13, 1.06, 0.75], up = Vector3(0.40, 0.88, -0.25), elbow = Vector3(-0.38, -0.50, 0.78)},
 		cast = {fist = [0.27, 0.80, 0.80], up = Vector3(0.25, 0.45, -0.86), elbow = Vector3(-0.30, -0.75, 0.60)},
 	},
 	# Held: canted nearly flat across the lower third, the limbs out to both sides, an arrow laid on it.
@@ -224,18 +230,23 @@ static func lay(row: Dictionary, length: float) -> Dictionary:
 
 static func hold(kit: StringName, item: StringName, state: StringName, length: float) -> Dictionary:
 	var rows: Dictionary = HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"])
-	var out := lay(rows.get(state, rows.ready), length)
+	var row: Dictionary = rows.get(state, rows.ready)
+	if state == &"block" and kit == &"one_hand" and GUARDS.has(item):
+		row = GUARDS[item]
+	var out := lay(row, length)
 	out.edge = AWAY.get(item, out.edge)
-	if state == &"sprint" and AWAY.has(item):
+	if state == &"sprint" and item == &"falchion":
+		out.edge = row.get("edge", out.edge)     # a blade: tipped as the sword is, its flat to the eye
+	elif state == &"sprint" and AWAY.has(item):
 		out.edge = Vector3(-0.5, 0.0, -0.9)      # carried across the body: the head's flat stays readable
 	elif state == &"block" and AWAY.has(item):
-		# held across, its flat to the eye: the edge up and forward; the short axe's hangs, or it hides the aim point
-		out.edge = Vector3(0.1, -0.9 if item == &"battle_axe" else 0.9, -0.5)
+		out.edge = Vector3(0.1, 0.9, -0.5)       # held across, its flat to the eye: the edge up and forward
 	return out
 
 
 ## A swing's key by its tail ("right_wind"), for a kit; {} where the name is no swing key.
-static func key(kit: StringName, tail: StringName, length: float, item := &"") -> Dictionary:
+## `face`: -1 turns the other working side forward (the war hammer's heavy blows land with the beak, behind its hammer).
+static func key(kit: StringName, tail: StringName, length: float, item := &"", face := 1.0) -> Dictionary:
 	var two := kit in [&"two_hand", &"polearm", &"staff"]
 	var row: Dictionary = (SWINGS.staff as Dictionary).get(tail, {}) if kit == &"staff" else {}
 	if row.is_empty():
@@ -247,6 +258,7 @@ static func key(kit: StringName, tail: StringName, length: float, item := &"") -
 		# one working side: it goes first, from the coil to the end of the arc
 		var t := String(tail)
 		out.edge = Vector3(-1.0, -0.2, 0.0) if t.begins_with("right") else Vector3(1.0, -0.2, 0.0) if t.begins_with("left") else Vector3(-0.45, -1.0, -0.4)
+		out.edge *= face
 	return out
 
 
