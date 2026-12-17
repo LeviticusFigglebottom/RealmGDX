@@ -117,6 +117,10 @@ var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
 var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the block tasks (PADS.md)
 var _warm_task := -1                  # grows the sites' prefabs once the valley is built
+var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
+var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
+var _site_owners := {}                # Vector2i -> bits of the page's blocks that own a site
+var site_smoke := {}                  # Vector2i -> MultiMeshInstance3D: a page's chimney smoke
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -301,11 +305,13 @@ func _exit_tree() -> void:
 		if pg.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(pg.task)
 			pg.task = -1
-	for job: Array in _far_jobs:
+	for job: Array in _far_jobs + _site_far_jobs:
 		WorkerThreadPool.wait_for_task_completion(job[0])
-		if (job[1] as Dictionary).has("node"):
-			(job[1]["node"] as Node).free()
+		for nk: String in ["node", "smoke"]:
+			if (job[1] as Dictionary).get(nk) != null:
+				(job[1][nk] as Node).free()
 	_far_jobs.clear()
+	_site_far_jobs.clear()
 	for q in _quads:
 		if q.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(q.task)
@@ -585,15 +591,145 @@ func _sites(b: Block, root: Node3D) -> void:
 		root.add_child(res["node"] as Node3D)
 		bodies.append(res["body"])
 		ms.append(res["ms"])
+		(stats.get_or_add("site_draws", []) as Array).append(int(res["draws"]) if bool(res["merged"]) else -int(res["draws"]))
 	b.out["site_bodies"] = bodies
 	b.out["site_ms"] = ms
 
 
+## Once the warm-up has grown every prefab of the plan: one main-thread step per prefab surface reads it back (the
+## rendering server's work, once a world), then a last step lets block tasks merge and starts the far stand-ins.
 func _reap_warm() -> void:
 	if _warm_task >= 0 and WorkerThreadPool.is_task_completed(_warm_task):
 		WorkerThreadPool.wait_for_task_completion(_warm_task)
 		_warm_task = -1
 		_log("site prefabs ready: %s" % JSON.stringify(sites_kit.grow_ms))
+		if visuals:
+			for rd: Array in sites_kit.read_plan():
+				_misc_steps.append(_step_site_read.bind(String(rd[0]), int(rd[1])))
+			_misc_steps.append(_step_sites_read)
+
+
+func _step_site_read(key: String, si: int) -> void:
+	var t := Time.get_ticks_usec()
+	sites_kit.read_surface(key, si)
+	(stats.get_or_add("site_read_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## Every prefab surface is read: block tasks merge from now on, and each page with sites gets its stand-ins built on a
+## worker at low priority (RegionSites.far_arrays) with its chimney smoke.
+func _step_sites_read() -> void:
+	sites_kit.mark_ready()
+	var by_page := {}
+	for st: Dictionary in design.sites:
+		var p: Vector2 = st["pos"]
+		var b := block_at(p.x, p.y)
+		if b == null:
+			continue
+		if not by_page.has(b.page.id):
+			by_page[b.page.id] = [[], PackedInt32Array()]
+		(by_page[b.page.id][0] as Array).append(st)
+		var bits: PackedInt32Array = by_page[b.page.id][1]
+		bits.append(b.at.y * RegionGrid.BLOCKS + b.at.x)
+		by_page[b.page.id][1] = bits
+		_site_owners[b.page.id] = int(_site_owners.get(b.page.id, 0)) | (1 << (b.at.y * RegionGrid.BLOCKS + b.at.x))
+	var keys := by_page.keys()
+	keys.sort()
+	for p: Vector2i in keys:
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://world/region/far_site.gdshader")
+		mat.set_shader_parameter(&"albedo_gain", VoxelOverworld.ALBEDO_GAIN)
+		var smoke_mat := ShaderMaterial.new()
+		smoke_mat.shader = load("res://world/grammar/voxel_smoke.gdshader")
+		var slot := {}
+		_site_far_jobs.append([WorkerThreadPool.add_task(_far_sites_task.bind(p, by_page[p][0], by_page[p][1], mat, smoke_mat, slot), false, "region far sites"), slot, p])
+
+
+## A page's far stand-ins of its sites, on a worker: one mesh for all of them (1 draw call a page, none while every
+## site of the page is live), and one MultiMesh of chimney smoke for the page (VoxelOverworld._build_smoke's puffs).
+func _far_sites_task(p: Vector2i, sts: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
+	var t0 := Time.get_ticks_usec()
+	var arrays := sites_kit.far_arrays(sts, bidx)
+	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if int(slot["verts"]) > 0:
+		var mi := _mesh_node(arrays, mat, "FarSites_%d_%d" % [p.x, p.y], Vector3.ZERO)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		slot["node"] = mi
+	var tops: Array[Vector3] = []
+	for st: Dictionary in sts:
+		tops.append_array(sites_kit.chimneys(st))
+	if not tops.is_empty():
+		slot["smoke"] = site_smoke_node(tops, smoke_mat, "SiteSmoke_%d_%d" % [p.x, p.y])
+	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## Chimney smoke as Belorgard makes it (VoxelOverworld._build_smoke: PUFFS soft cards a chimney that the smoke shader
+## lifts, drifts and thins, drawn to 260 m, no shadows), its buffer written whole so a worker can make it.
+static func site_smoke_node(tops: Array[Vector3], mat: ShaderMaterial, node_name: String) -> MultiMeshInstance3D:
+	const PUFFS := 26
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = tops.size() * PUFFS
+	var centre := Vector3.ZERO
+	for c: Vector3 in tops:
+		centre += c
+	centre /= float(tops.size())
+	var buf := PackedFloat32Array()
+	buf.resize(mm.instance_count * 16)
+	for ci in tops.size():
+		var o := tops[ci] - centre
+		for k in PUFFS:
+			var i := (ci * PUFFS + k) * 16
+			buf[i] = 1.0
+			buf[i + 3] = o.x
+			buf[i + 5] = 1.0
+			buf[i + 7] = o.y
+			buf[i + 10] = 1.0
+			buf[i + 11] = o.z
+			buf[i + 12] = float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.1
+			buf[i + 13] = 0.8 + 0.4 * VoxelOverworld._h2(ci, k, 9)
+			buf[i + 14] = VoxelOverworld._h2(ci, k, 13)
+			buf[i + 15] = VoxelOverworld._h2(k, ci, 17)
+	mm.buffer = buf
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.visibility_range_end = 260.0
+	mmi.multimesh = mm
+	mmi.position = centre
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for c2: Vector3 in tops:
+		lo = lo.min(c2 - centre)
+		hi = hi.max(c2 - centre)
+	mmi.custom_aabb = AABB(lo - Vector3(20, 2, 20), hi - lo + Vector3(40, 40, 40))
+	return mmi
+
+
+## The page's live blocks fold their sites' stand-ins away (far_site.gdshader); with every owner live the stand-in
+## is hidden (no draw call). Called in the step that shows or frees a block, so the live site and its stand-in are
+## never drawn in the same frame, nor is neither. Depends on what is live, not on any camera.
+func _apply_site_mask(p: Vector2i) -> void:
+	var mi: MeshInstance3D = far_sites.get(p)
+	if mi == null:
+		return
+	var t := Time.get_ticks_usec()
+	var pg: Page = pages[p]
+	var mask := 0
+	for b in pg.blocks:
+		if b.root != null:
+			mask |= 1 << (b.at.y * RegionGrid.BLOCKS + b.at.x)
+	(mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(0)).set_shader_parameter(&"live_mask", mask)
+	mi.visible = (int(_site_owners.get(p, 0)) & ~mask) != 0
+	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## True when every page's site stand-ins are in the tree (after the prefabs' reads).
+func far_sites_ready() -> bool:
+	return _warm_task < 0 and _site_far_jobs.is_empty() and (not visuals or design.sites.is_empty() or sites_kit.is_ready())
 
 
 ## Each site to the block that holds its centre.
@@ -1055,6 +1191,23 @@ func _want_far(focus: Array[Vector3]) -> void:
 			far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
 			far_stats["pages"] = int(far_stats["pages"]) + 1
 			break
+	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
+	for k2 in _site_far_jobs.size():
+		var sj: Array = _site_far_jobs[k2]
+		if WorkerThreadPool.is_task_completed(sj[0]):
+			WorkerThreadPool.wait_for_task_completion(sj[0])
+			_site_far_jobs.remove_at(k2)
+			var sslot: Dictionary = sj[1]
+			if sslot.get("node") != null:
+				add_child(sslot["node"] as Node)
+				far_sites[sj[2]] = sslot["node"]
+				_apply_site_mask(sj[2])
+			if sslot.get("smoke") != null:
+				add_child(sslot["smoke"] as Node)
+				site_smoke[sj[2]] = sslot["smoke"]
+			far_stats["site_verts"] = int(far_stats.get("site_verts", 0)) + int(sslot["verts"])
+			far_stats["site_ms"] = maxf(float(far_stats.get("site_ms", 0.0)), float(sslot["ms"]))
+			break
 	if not visuals or not far_trees_256:
 		return
 	if _quad_busy != null:
@@ -1261,6 +1414,7 @@ func _step_show(b: Block) -> void:
 		overworld.add_shadow_trees(vname, hash[vname])
 	b.trees = hash
 	overworld._relief_tiles.append_array(b.relief)
+	_apply_site_mask(b.page.id)
 
 
 func _plan_free(b: Block) -> void:
@@ -1282,6 +1436,7 @@ func _step_hide(b: Block) -> void:
 	b.relief = []
 	b.root.queue_free()
 	b.root = null
+	_apply_site_mask(b.page.id)
 
 
 func _step_free_body(body: StaticBody3D) -> void:
