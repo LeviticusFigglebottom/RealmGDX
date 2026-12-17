@@ -243,7 +243,20 @@ Disk caches: see "Caches" below.
 
 ## Coordination with c-theme (`claude/cloud-c-theme`) and c-config
 
-Read at c-theme `76404eac` ("Meeting c-packs" / "For c-packs") and c-config `208e373b` ("For c-packs").
+Read at c-theme `b9db9bca` ("Meeting c-packs" / "For c-packs") and c-config `208e373b` ("For c-packs").
+
+**API c-theme (and any caller) should use.** Callers never open a file under `data/` themselves:
+
+| Need | Call |
+|---|---|
+| a document under `data/` | `DataRoot.load_json(rel)` (layered; the plain read when nothing is layered) |
+| one of the active theme's documents | `DataPacks.theme_json("quests/nouns.json")`, or `DataRoot.load_json(DataPacks.theme_rel(sub))` |
+| the path of a theme document or folder | `DataPacks.theme_rel(sub)` (per-file fallback to the default theme) |
+| does a file exist / what is in a folder | `DataPacks.file_exists(abs_path)`, `DataPacks.files_at(abs_dir)`, `DataPacks.list_json(dir_rel)`; never `FileAccess.file_exists` / `DirAccess.get_files_at` on `data/` |
+| switch theme | `DataPacks.set_active_theme(id)`, before anything reads theme data (loaders cache what they read) |
+| a loader with its own absolute path | `var rel := DataPacks.overlaid_rel(path)`; when it is not `""`, read `DataPacks.load_json(rel)` instead of the file |
+| key a disk cache on design data | `ShippedCache.data_key()`, never `DataPacks.content_key()` directly |
+| show the player what packs did | `DataPacks.report_text()`; `DataPacks.report()["conflicts"]` / `["errors"]` for a badge |
 
 **The contract, this side.** c-theme owns the callers and one swap point, `game/themes/theme_data.gd`. What it needs
 exists and is tested here (`themedoc.*`):
@@ -265,19 +278,7 @@ is behaviour).
 `QuestData.load_all` resolves a theme's whole `quests/` folder at once; per file is better. Switch it to
 `ThemeData.resolve_rel("quests/<file>")` when the adapter lands (c-theme's note; the file is theirs to edit).
 
-**Trial merge** (throwaway worktree, not pushed): c-packs `6920adc7` + c-theme `76404eac`.
-
-| File | Where | Conflict | Resolution |
-|---|---|---|---|
-| `docs/SAVES.md` | the `none:data-loader` rows after `data_root.gd` | both lanes add one row at the same line | keep both rows |
-| `tools/ci/data_tools_ci.sh` | header comment list, and the gate list after `ai_budget report --check` | both lanes add gates at the same two places | keep both blocks; renumber c-theme's header line to `(23)` |
-| `docs/FORK_DRIFT.md` | summary block | counts | take either side, run `fork_drift.py --root . --quiet --write-doc docs/FORK_DRIFT.md` |
-
-No code conflict: `quest_data.gd`, `m5_quest_catalog.gd`, `structure_registry.gd`, `ui_skin.gd`,
-`world_codex_model.gd` and the `.ps1` merge cleanly. The adapter, applied in the trial tree, is three edits in
-`theme_data.gd`: in `set_active` add `DataPacks.set_active_theme(_active)`; in `resolve_rel`, when `base_dir` is empty,
-`return DataPacks.theme_rel(sub)`; in `load_json` replace the last four lines by
-`return DataRoot.load_json(DataPacks.theme_rel(sub))`. Results in the merged tree: TRIAL_RESULTS
+THEME_TRIAL
 
 **c-config.** `config/` is closed to packs in format 1, so no pack adds a knob today and the schema's new fields
 (`reach`, `proof`, `reach_waits_on`) never pass through the resolver. When `config/schema.json` is opened: a deep
@@ -294,13 +295,24 @@ the trial-merge suites are queued for a Godot slot.
 
 ## Shared files edited
 
-This session:
+Fifth session:
 
-- `game/core/shipped_cache.gd` (perf lane's file): `data_key()` and three lines in `file_name` (13 lines; "Caches").
+- **PC-owned, function-scoped:** `game/scenes/valley/valley_world.gd` (`_StreamBiomeLoader._json`, +5 lines),
+  `game/rig/gear/voxel_gear.gd` (`VoxelGear.data`, 2 lines changed, +2). Both read the file exactly as before when
+  no layer touches it.
+- `game/creatures/creature_spec.gd` (creatures lane): `_read` +7 lines, `species_ids` 1 line.
+- `game/core/shipped_cache.gd` (perf lane): `data_key()` moved to where the perf lane defines its own; no change in
+  what it returns. See "Caches" for the merge.
+- `data/packs/registries.json`: 4 rule rows added (`ai.yard_animals`, `combat.voxel_gear_forms`, `creatures.species`,
+  `creatures.outfit`), 1 dead row removed (`combat.voxel_gear_grids`).
+- `docs/FORK_DRIFT.md` regenerated at the merge of `0df08346`.
+
+Fourth session:
+
+- `game/core/shipped_cache.gd`: `data_key()` and three lines in `file_name`.
 - `game/world/grammar/voxel_craft_job.gd` (`_sources_hash`), `game/world/grammar/voxel_terrain_field.gd`
   (`_cache_path`): 5 lines each, function-scoped, no-op without a pack.
 - `data/packs/registries.json`: 7 rule rows for c-theme's documents.
-- `docs/FORK_DRIFT.md` regenerated at both merges.
 
 Earlier sessions:
 
@@ -317,8 +329,8 @@ Earlier sessions:
 - `tools/ci/data_tools_ci.sh` (3 gates), `tools/ci/run_godot_headless_ci.ps1` (`test_data_packs` in the core list),
   `tools/datalint/lintlib/rules_shape.py` (S003 / S004 required keys read from `data/packs/registries.json`),
   `docs/SAVES.md` (1 row).
-- No file under `game/actors/player/`, `game/people/creator/`, `game/rig/`, `game/mounts/`, `game/actors/critters/`, the
-  HUD, `game/scenes/` or the named valley scripts was edited.
+- No file under `game/actors/player/`, `game/people/creator/`, `game/mounts/`, `game/actors/critters/`, the HUD or
+  the other named valley scripts was edited.
 
 ## Art direction (PC lead, 04:48 UTC)
 
@@ -329,21 +341,43 @@ No lint or schema added here assumes a voxel grid. The rule file's entries for `
 Since then: `siblings_alike` compares kinds of JSON value only and reads no key by name, so it holds for any model
 kind a row may come to describe.
 
+Fifth session, with the creature kit, the bodies and the weapon forms in: `data/creatures/*.json` describes an animal
+as bones, lofts, tubes and wraps, not as a grid. Its rule row asks for the document's `id` and says that `bones`,
+`parts` and `legs` are lists merged by `name`; it names no part kind, no size and no grid. `voxel_gear_forms.json`
+and `voxel_gear_volumes.json` rows name the `items` map only. `mod_lint` and the game accept a creature file whose
+parts are of a kind the game does not ship yet, as long as each value has a kind of JSON value its siblings use
+(tested: `creature.a_model_kind_the_game_does_not_ship_is_carried`).
+
 ## Frames owed
 
 None. The lane adds no rendered output; with no pack active every document, every cache key and every shipped cache
 byte is what it was.
 
+## Left for B8, on purpose
+
+- The Mod Manager screen: enable and order packs (it writes `enabled.json`), show `DataPacks.report_text()` and the
+  conflict and error counts, say "restart to apply" (every loader caches what it read).
+- `DataPacks.fingerprint()` in saves and in the co-op handshake, with a refusal or a warning on a mismatch. A pack's
+  own materials are numbered by pack order, so a world saved with packs needs the same packs.
+- Dependencies and load-order hints between packs (`requires`, `after`): format 1 has priority and id only.
+- Ids that collide across files of one namespace (a pack row in `monsters/x.json` with the id of a row in
+  `monsters/y.json`): the resolver merges per file and does not know which files share a namespace. `mod_lint` runs
+  datalint over the merged tree, which reports the duplicates its rules know.
+- Ranges, enums and balance (a 10,000 hp deer is legal): datalint on the merged tree, not the resolver.
+- `l10n/` as a pack registry, then `config/` defaults ("On the resolver, and not").
+- `siblings_alike` refuses a kind of value the game supports and ships no example of; the cure is an example row
+  in core data.
+- Hard links cannot be told from files. A pack is only ever parsed as JSON and merged into game data, so a hard
+  link to another JSON file discloses nothing and runs nothing; stated, not defended.
+- Hot reload of packs in a running game.
+
 ## Open items (not blocking the merge)
 
-- B8: Mod Manager screen (enable, order, the text of `DataPacks.report_text()`, "restart to apply"), and storing
-  `DataPacks.fingerprint()` in saves and in the co-op handshake. A pack's own materials are numbered by pack order, so
-  a world saved with packs needs the same packs.
-- The three-edit adapter in `theme_data.gd` when c-theme and c-packs are both merged (above).
-- `valley_world.gd` and `voxel_gear.gd` readers (PC-owned; two lines each).
+- The three-edit adapter in `theme_data.gd` when c-theme and c-packs are both merged ("Coordination").
+- The one change inside the perf lane's `data_key()` when the perf lane and c-packs are both merged ("Caches").
 - The dungeon's `user://` cache key (PC-owned; one line, only needed once the dungeon builder reads `data/`).
-- `l10n/` as a pack registry (a pack that adds content needs strings) and `config/` knobs; closed in format 1.
-- `siblings_alike` cannot accept a value kind the game supports but ships no example of.
+- `CreatureLibrary`'s baked models (`res://creatures/baked`) are used only while their `source` hash equals the
+  species data, so a pack that changes a species gets a model built from its data; no edit was needed.
 
 ## Ready to merge
 

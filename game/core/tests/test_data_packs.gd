@@ -1679,6 +1679,9 @@ func _test_fifth_review() -> void:
 	var first_bone := String((((_raw("creatures/horse.json") as Dictionary)["bones"] as Array)[0] as Dictionary)["name"])
 	var aurochs: Dictionary = (_raw("creatures/cow.json") as Dictionary).duplicate(true)
 	aurochs["id"] = "aurochs"
+	# A part of a kind the game ships no example of (not a loft, a tube, a wrap or a grid): the rules read no key
+	# of a part by name, so it is carried as written.
+	(aurochs["parts"] as Array).append({"name": "pack_horn", "kind_of_model": "spline_sweep", "path": [[0, 1, 2], [3, 4, 5]], "radius": 0.5})
 	var beasts := _make_pack("creature", "beast_pack", {
 		"creatures/horse.json": {"size": 1.25, "bones": [{"name": first_bone, "pack_note": 1}]},
 		"creatures/aurochs.json": aurochs,
@@ -1691,6 +1694,8 @@ func _test_fifth_review() -> void:
 			"creature.pack_overrides_a_species_bone_by_name")
 	_check(CreatureSpec.species_ids().has("aurochs") and String(CreatureSpec.load_species("aurochs").get("id", "")) == "aurochs",
 			"creature.pack_adds_a_species")
+	_check(String(_row(CreatureSpec.load_species("aurochs")["parts"] as Array, "pack_horn", "name").get("kind_of_model", "")) == "spline_sweep",
+			"creature.a_model_kind_the_game_does_not_ship_is_carried")
 	_check(_events(DataPacks.report(), "reject").is_empty(), "creature.pack_is_clean", _json(_events(DataPacks.report(), "reject")))
 	DataPacks.reset()
 	CreatureSpec.clear_cache()
