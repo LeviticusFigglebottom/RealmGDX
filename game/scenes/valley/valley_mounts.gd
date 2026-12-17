@@ -78,6 +78,9 @@ const STABLE_SOLID_HI := 30
 const STABLE_SOLID_COL := 6
 ## Where she stands at the trough (stable frame, voxels): at the west end of the yard, by the trough's end.
 const TROUGH_AT := Vector3(-27.0, 0.0, 9.5)
+## Where she stands bedding down Bramble's stall (stable frame, voxels): beside the horse, between her and the
+## partition (the stall marker is where the horse herself stands).
+const GROOM_AT := Vector3(7.0, 0.0, -21.0)
 ## The yard line between the stall fronts (posts and the lantern bracket reach z 4) and the rail (z 14) (stable frame,
 ## voxels z): Maud walks along it between the stalls and the yard.
 const YARD_Z := 9.0
@@ -206,6 +209,7 @@ func _place_stable() -> void:
 		var w3 := xf * (Vector3(float(m[0]), 0.0, float(m[2])) * S)
 		stable[k] = Vector3(w3.x, terrain.ground_y(w3.x, w3.z), w3.z)
 	stable["trough"] = _stable_point(TROUGH_AT)
+	stable["stall_r_groom"] = _stable_point(GROOM_AT)
 	stable_body = _make_stable_body(xf)
 	# Later props and the residents' make-way keep off it.
 	var c := xf * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
@@ -1089,7 +1093,7 @@ func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", ""))
 	var goal := at if at != "" else "stall_l"
-	var target: Vector3 = stable.get(goal, master_pos)
+	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
 	if goal != _master_goal or master_path.is_empty():
 		_master_goal = goal
 		master_path = master_route(master_pos, target)

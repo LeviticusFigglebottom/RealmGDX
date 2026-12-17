@@ -11,13 +11,13 @@ extends Node3D
 ## One node per LivingValley's mounts (ValleyMounts owns it); `puff()` is called by HorseVoice on a footfall.
 
 const VOXEL := 1.0 / 16.0
-const MAX_CUBES := 72
+const MAX_CUBES := 96
 const GOLDEN_ANGLE := 2.39996323
 ## Per ground kind: [colours (hex), cubes per puff, size in voxels, speed m/s, life s, lift m/s].
 const KINDS := {
-	&"dirt": [["#a48d6c", "#8c7757", "#b9a585"], 5, 2.5, 1.1, 0.95, 0.35],
-	&"stone": [["#a59a88", "#8f8576", "#bdb3a1"], 4, 2.0, 1.0, 0.8, 0.3],
-	&"turf": [["#6f6a3e", "#5a4a32", "#7d7a48"], 3, 1.5, 1.4, 0.55, 0.9],
+	&"dirt": [["#c2ae8c", "#a8946f", "#d4c4a4"], 7, 3.5, 1.3, 1.25, 0.55],
+	&"stone": [["#b8ae9c", "#9c9282", "#cdc5b4"], 6, 3.0, 1.2, 1.05, 0.5],
+	&"turf": [["#7d7548", "#66563a", "#8f8a58"], 4, 2.5, 1.5, 0.7, 1.0],
 }
 
 var puffs := 0

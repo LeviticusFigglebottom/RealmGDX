@@ -534,7 +534,7 @@ func _gate_solid(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 		_sweep(sc, vm, Vector3(9, 0, 9), Vector3(9, 0, -24))]
 	_ok("SOLID", "the way in from the road (round the rail's end) reaches her stall", way_in[0] >= 1.0 and way_in[1] >= 1.0 and way_in[2] >= 1.0, str(way_in))
 	var route_ok := true
-	for pair: Array in [["stall_l", "master"], ["master", "stall_r"], ["stall_r", "trough"], ["trough", "stall_l"]]:
+	for pair: Array in [["stall_l", "master"], ["master", "stall_r_groom"], ["stall_r_groom", "trough"], ["trough", "stall_l"]]:
 		var pts: Array[Vector3] = [vm.stable[pair[0]]]
 		pts.append_array(vm.master_route(vm.stable[pair[0]], vm.stable[pair[1]]))
 		var inv := (vm.stable["xf"] as Transform3D).affine_inverse()
