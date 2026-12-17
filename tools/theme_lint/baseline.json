@@ -46,7 +46,7 @@
       "rule": 27
     },
     "game/quests/m5_beat_engine.gd": {
-      "noun": 11,
+      "noun": 10,
       "rule": 83
     },
     "game/quests/m5_quest_catalog.gd": {
@@ -60,7 +60,7 @@
       "rule": 2
     },
     "game/quests/quest_director.gd": {
-      "noun": 4,
+      "noun": 3,
       "rule": 1
     },
     "game/themes/theme_op_registry.gd": {
@@ -642,10 +642,6 @@
       "palette": 8,
       "rule": 4
     },
-    "game/world/structures/structure_registry.gd": {
-      "noun": 19,
-      "rule": 4
-    },
     "game/world/trader_builder.gd": {
       "rule": 4
     },
@@ -682,5 +678,5 @@
       "rule": 1
     }
   },
-  "total": 10570
+  "total": 10545
 }

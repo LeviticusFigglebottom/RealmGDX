@@ -7,6 +7,7 @@ extends SceneTree
 
 const QuestDataT := preload("res://quests/quest_data.gd")
 const QuestCatalogT := preload("res://quests/m5_quest_catalog.gd")
+const QuestNamesT := preload("res://quests/quest_names.gd")
 
 var _fails := 0
 var _checks := 0
@@ -35,6 +36,19 @@ func _init() -> void:
 	var her_f: Variant = ThemeData.load_json("structures/heraldry.json")
 	_check(her_f is Dictionary and str(her_f) == str(DataRoot.load_json("themes/fantasy/structures/heraldry.json")),
 		"load_json() == DataRoot.load_json(old path)")
+
+	# Planner tables moved into fantasy theme data keep their exact content and order.
+	var fa := StructureRegistry.furnish_archetypes()
+	_check(fa.size() == 24 and fa.get(&"tavern") == &"tavern_common" and fa.get(&"palace") == &"noble_solar"
+		and fa.get(&"longhouse") == &"cottage_living" and fa.keys()[0] == &"cottage",
+		"StructureRegistry.furnish_archetypes(): 24 rows from structures/furnish_archetypes.json")
+	_check(QuestNamesT.meeting_house_names().size() == 6 and str(QuestNamesT.meeting_house_names()[0]) == "The Hearth & Barrel"
+		and str(QuestNamesT.meeting_house_names_bare()[5]) == "Red Goose", "QuestNames meeting houses (order kept)")
+	_check(QuestNamesT.rival_names().size() == 6 and str(QuestNamesT.rival_names()[0]) == "Aldric Longstride",
+		"QuestNames rivals (order kept)")
+	_check(QuestNamesT.male_given_names().size() == 23 and QuestNamesT.female_given_names().size() == 17
+		and str(QuestNamesT.male_given_names()[22]) == "Hal" and str(QuestNamesT.female_given_names()[0]) == "Brana",
+		"QuestNames given names (23 + 17, order kept)")
 
 	# Normalisation guards the folder name.
 	_check(ThemeData.normalize(" Prehistoric ") == "prehistoric", "normalize trims and lowercases")

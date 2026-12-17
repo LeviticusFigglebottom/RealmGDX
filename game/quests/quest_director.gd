@@ -10,6 +10,7 @@ extends RefCounted
 const _QuestData = preload("res://quests/quest_data.gd")
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
 const _Rng = preload("res://core/rng.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
 
@@ -19,27 +20,6 @@ const TICKS_PER_MONTH := _ChronicleFormat.TICKS_PER_MONTH
 const TICKS_PER_YEAR := _ChronicleFormat.TICKS_PER_YEAR
 
 const MONTH_NAMES: Array[String] = _ChronicleFormat.MONTH_NAMES
-
-const TAVERN_NAMES: Array[String] = [
-	"The Hearth & Barrel", "The Crooked Lantern", "The Millwheel Inn",
-	"The Sunken Flagon", "The Copper Kettle", "The Red Goose"
-]
-
-const RIVAL_NAMES: Array[String] = [
-	"Aldric Longstride", "Maren Ironhand", "Bram Quickblade",
-	"Hilda Greycloak", "Tovin Redspear", "Sera Thornhill"
-]
-
-const MALE_GIVEN_NAMES: Array[String] = [
-	"Aldric", "Cedric", "Fulk", "Hamon", "Jory", "Leofric", "Njal", "Odo",
-	"Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Frey", "Godric",
-	"Ivo", "Osric", "Aldwin", "Bram", "Alden", "Tovin", "Hal"
-]
-
-const FEMALE_GIVEN_NAMES: Array[String] = [
-	"Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra",
-	"Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta", "Maren", "Hilda", "Sera"
-]
 
 const DEED_ACTION_TO_NOTICE := {
 	"DEED_BURN_BUILDING": "Arson",
@@ -556,7 +536,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 			var lidx := _Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0, 0, locals.size() - 1)
 			giver_info = locals[lidx]
 			giver_id = int(giver_info.get("id", 0))
-	var giver_name := String(giver_info.get("name", _pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 3)))
+	var giver_name := String(giver_info.get("name", _pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3)))
 	var giver_role := String(giver_info.get("role", "official"))
 	var giver_voice := _pick_giver_voice(qk, giver_role, world_seed, sid, 4)
 
@@ -650,8 +630,8 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		var occ_pool: Array = occ_nouns.get("BanditCompany", ["bandits"])
 		occupant_name = _pick_from(occ_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 11)
 	var official_name := _pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_CNT_TEXT, 12)
-	var tavern_name := _pick_from(TAVERN_NAMES, world_seed, sid, _Rng.STREAM_CNT_TEXT, 13)
-	var rival_name := _pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_CNT_TEXT, 14)
+	var tavern_name := _pick_from(_QuestNames.meeting_house_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 13)
+	var rival_name := _pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 14)
 	var cart_units: Dictionary = data.nouns.get("cart_unit", {})
 	var cart_word := String(cart_units.get(good_tag, cart_units.get("default", "cartload")))
 	var clock_words: Dictionary = data.nouns.get("clock_words", {})
@@ -1520,9 +1500,9 @@ static func _match_possessive_pronoun(text: String, person_name: String) -> Stri
 	var parts := person_name.strip_edges().split(" ")
 	var first := String(parts[0]) if not parts.is_empty() else ""
 	var pron := "theirs"
-	if first in MALE_GIVEN_NAMES:
+	if first in _QuestNames.male_given_names():
 		pron = "his"
-	elif first in FEMALE_GIVEN_NAMES:
+	elif first in _QuestNames.female_given_names():
 		pron = "hers"
 	var out := text
 	out = out.replace("what is his.", "what is %s." % pron)

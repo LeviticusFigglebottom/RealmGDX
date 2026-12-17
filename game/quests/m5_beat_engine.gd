@@ -10,31 +10,11 @@ extends RefCounted
 const _Catalog = preload("res://quests/m5_quest_catalog.gd")
 const _Rng = preload("res://core/rng.gd")
 const _TextFormat = preload("res://core/chronicle_format.gd")
+const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
 
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := _TextFormat.TICKS_PER_DAY
 const TICKS_PER_YEAR := _TextFormat.TICKS_PER_YEAR
-
-const TAVERN_NAMES: Array[String] = [
-	"Hearth & Barrel", "Crooked Lantern", "Millwheel Inn",
-	"Sunken Flagon", "Copper Kettle", "Red Goose"
-]
-
-const RIVAL_NAMES: Array[String] = [
-	"Aldric Longstride", "Maren Ironhand", "Bram Quickblade",
-	"Hilda Greycloak", "Tovin Redspear", "Sera Thornhill"
-]
-
-const MALE_GIVEN_NAMES: Array[String] = [
-	"Aldric", "Cedric", "Fulk", "Hamon", "Jory", "Leofric", "Njal", "Odo",
-	"Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Frey", "Godric",
-	"Ivo", "Osric", "Aldwin", "Bram", "Alden", "Tovin", "Hal"
-]
-
-const FEMALE_GIVEN_NAMES: Array[String] = [
-	"Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra",
-	"Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta", "Maren", "Hilda", "Sera"
-]
 
 ## Resolution branch definitions per Situation kind: every kind offers 3+ distinct resolution
 ## categories (diplomatic, violent, dark/deceptive) + lawful/expose, alongside organic MOOT.
@@ -1269,14 +1249,14 @@ func _build_bindings(
 			var ln: Dictionary = locals[_Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_BEAT, 1, 0, 0, locals.size() - 1)]
 			giver_name = String(ln.get("name", ""))
 	if giver_name.is_empty():
-		giver_name = String(_Rng.pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0))
+		giver_name = String(_Rng.pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0))
 
 	var subj0 := String(sit.get("subject0_name", ""))
 	var subj1 := String(sit.get("subject1_name", ""))
 	if subj0.is_empty():
-		subj0 = String(_Rng.pick_from(MALE_GIVEN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)) + " of " + place_name
+		subj0 = String(_Rng.pick_from(_QuestNames.male_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)) + " of " + place_name
 	if subj1.is_empty():
-		subj1 = String(_Rng.pick_from(FEMALE_GIVEN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)) + " of " + place_name
+		subj1 = String(_Rng.pick_from(_QuestNames.female_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)) + " of " + place_name
 
 	var good_idx := clampi(subkind, 0, _Catalog.BASIC8_GOODS.size() - 1) if sit_kind in ["shortage", "caravan_missing", "siege"] else 0
 	var good_theme_id: String = _Catalog.BASIC8_GOODS[good_idx]
@@ -1297,8 +1277,8 @@ func _build_bindings(
 		occ_pool = ["wolves"] if (sit_kind == "threat" and subkind == 1) else ["bandits"]
 	var occupant_name := String(_Rng.pick_from(occ_pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 6, 0))
 	var official_name := String(_Rng.pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
-	var tavern_name := String(_Rng.pick_from(TAVERN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
-	var rival_name := String(_Rng.pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 9, 0))
+	var tavern_name := String(_Rng.pick_from(_QuestNames.meeting_house_names_bare(), world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
+	var rival_name := String(_Rng.pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 9, 0))
 	var cart_units: Dictionary = catalog.nouns.get("cart_unit", {}) if catalog.nouns.get("cart_unit") is Dictionary else {}
 	var cart_word := String(cart_units.get(good_tag, cart_units.get("default", "cartload")))
 	var clock_words: Dictionary = catalog.nouns.get("clock_words", {}) if catalog.nouns.get("clock_words") is Dictionary else {}
@@ -1465,8 +1445,8 @@ static func _stance_for_stage(stage_tok: String, quest_state: String) -> String:
 
 static func _match_possessive_pronoun(text: String, person_name: String) -> String:
 	var given := person_name.split(" ")[0]
-	if given in FEMALE_GIVEN_NAMES:
+	if given in _QuestNames.female_given_names():
 		return text.replace("what is his.", "what is hers.")
-	if given in MALE_GIVEN_NAMES:
+	if given in _QuestNames.male_given_names():
 		return text.replace("what is hers.", "what is his.")
 	return text.replace("what is his.", "what is theirs.").replace("what is hers.", "what is theirs.")
