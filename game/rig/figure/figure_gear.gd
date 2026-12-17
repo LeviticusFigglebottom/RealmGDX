@@ -83,8 +83,8 @@ func headwear() -> void:
 		"brim", "straw":
 			_brim(g, kind == "straw")
 		"kerchief", "coif":
-			_wrap_head(g, 0.3, {pat = FigureOps.FOLDS, pf = 6.0, ps = 0.25}, 5.5, 1.6 if kind == "kerchief" else 0.6)
-			_ring(g, 5.45, 5.85, 2.9, {mode = FigureOps.SHELL, thick = 0.42, shade = -0.4})
+			_wrap_head(g, 0.3, {}, 5.5, 1.6 if kind == "kerchief" else 0.6)
+			_ring(m(&"trim") if b.has(&"trim") else g, 5.4, 5.9, 2.9, {mode = FigureOps.SHELL, thick = 0.3, shade = 0.9})      # the fold over the brow
 			if kind == "kerchief":
 				o.ell(HEAD, g, v(0, 3.0, -3.45), Vector3(0.6, 0.5, 0.5), {shade = 0.2})
 				for sd: int in [-1, 1]:
