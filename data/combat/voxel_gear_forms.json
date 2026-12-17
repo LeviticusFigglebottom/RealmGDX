@@ -92,7 +92,7 @@
  "markers": {"pivot": [0, 15.625], "Base": [-17.8, 54], "Tip": [-19.5, 81]},
  "bounds": [[-4, -24, -1], [4, 7, 82]],
  "parts": [
-  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 79], "r": [[0, 1.7, 2.6], [4, 1.5, 2.0], [16, 1.6, 2.2], [40, 1.4, 1.8], [79, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.1, 1.7, 2.5]}},
+  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 79], "r": [[0, 1.7, 2.6], [4, 1.5, 2.0], [16, 1.6, 2.2], [40, 1.4, 1.8], [79, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}},
   {"name": "grip wrap", "op": "loft", "role": "leather", "r": [[6, 1.8, 2.5], [33, 1.75, 2.35]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "thong", "op": "loft", "role": "cord", "r": [[57, 1.7, 2.1], [61.5, 1.7, 2.1]], "s": {"k": "wrap", "pitch": 2.1, "s": [1.4, 2.6]}},
   {"name": "butt ring", "op": "loft", "role": "fitting", "r": [[1.5, 2.1, 2.9], [3.2, 2.0, 2.7]], "s": 0.8, "not": ["iron"]},
@@ -111,7 +111,7 @@
  "markers": {"pivot": [0, 15.625], "GripL": [0, 46.875], "Base": [-28.5, 75], "Tip": [-28.5, 125]},
  "bounds": [[-4, -35, -1], [4, 7, 126]],
  "parts": [
-  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 117], "r": [[0, 1.8, 2.5], [5, 1.5, 2.0], [50, 1.5, 2.0], [117, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.1, 1.7, 2.5], "len": 22}},
+  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 117], "r": [[0, 1.8, 2.5], [5, 1.5, 2.0], [50, 1.5, 2.0], [117, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8], "len": 22}},
   {"name": "rear hold", "op": "loft", "role": "leather", "r": [[6, 1.8, 2.4], [31, 1.8, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "fore hold", "op": "loft", "role": "leather", "r": [[36, 1.8, 2.3], [62, 1.8, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "butt cap", "op": "loft", "role": "dark", "r": [[0, 1.9, 2.5], [3, 1.9, 2.5]], "s": 1.2},
@@ -130,7 +130,7 @@
  "markers": {"pivot": [0, 15.625], "Base": [0, 50], "Tip": [0, 75]},
  "bounds": [[-9, -9, -2], [9, 9, 76]],
  "parts": [
-  {"name": "haft", "op": "loft", "role": "wood", "z": [26, 52], "r": [[26, 1.5, 1.5], [52, 1.3, 1.3]], "s": {"k": "grain", "rate": 0.62, "s": [1.1, 1.7, 2.5]}, "at_steel+silvered+masterwork_gilt": {"role": "dark", "s": 1.2}},
+  {"name": "haft", "op": "loft", "role": "wood", "z": [26, 52], "r": [[26, 1.5, 1.5], [52, 1.3, 1.3]], "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}, "at_steel+silvered+masterwork_gilt": {"role": "dark", "s": 1.2}},
   {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.5, 1.8], [14, 1.8, 2.2], [26, 1.5, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
   {"name": "wrist stop", "op": "loft", "role": "fitting", "r": [[26, 2.6, 2.6], [27.4, 2.6, 2.6]], "s": 0.7},
   {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 1.4], "r": [2.6, 2.6, 2.4], "s": {"k": "lit", "s": [0, 0.9, 1.8]}},
@@ -150,7 +150,7 @@
  "markers": {"pivot": [0, 21.875], "GripL": [0, 59.375], "Base": [0, 112.5], "Tip": [0, 150]},
  "bounds": [[-5, -16, -1], [5, 19, 151]],
  "parts": [
-  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 116], "r": [[3, 1.6, 1.8], [116, 1.5, 1.7]], "s": {"k": "grain", "rate": 0.62, "s": [1.1, 1.7, 2.5], "len": 24}},
+  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 116], "r": [[3, 1.6, 1.8], [116, 1.5, 1.7]], "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8], "len": 24}},
   {"name": "rear hold", "op": "loft", "role": "leather", "r": [[12, 1.9, 2.2], [32, 1.9, 2.2]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "fore hold", "op": "loft", "role": "leather", "r": [[49, 1.9, 2.2], [69, 1.9, 2.2]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "butt spike", "op": "loft", "role": "dark", "r": [[0, 0.5, 0.5], [4, 1.8, 1.9], [8, 1.8, 2.0]], "s": 1},
@@ -177,7 +177,7 @@
  "markers": {"pivot": [0, 21.875], "GripL": [0, 59.375], "Base": [0, 125], "Tip": [0, 162.5]},
  "bounds": [[-4, -8, -1], [4, 8, 163]],
  "parts": [
-  {"name": "shaft", "op": "loft", "role": "wood", "z": [4, 122], "r": [[4, 1.5, 1.5], [60, 1.7, 1.7], [122, 1.4, 1.4]], "smooth": true, "s": {"k": "grain", "rate": 0.6, "s": [0.8, 1.4, 2.2], "len": 22}},
+  {"name": "shaft", "op": "loft", "role": "wood", "z": [4, 122], "r": [[4, 1.5, 1.5], [60, 1.7, 1.7], [122, 1.4, 1.4]], "smooth": true, "s": {"k": "grain", "rate": 0.6, "s": [1.2, 1.8, 2.6], "len": 22}},
   {"name": "butt shoe", "op": "loft", "role": "dark", "r": [[0, 0.6, 0.6], [4, 1.7, 1.7], [8, 1.8, 1.8]], "s": 1},
   {"name": "rear binding", "op": "loft", "role": "cord", "r": [[14, 1.9, 1.9], [30, 1.9, 1.9]], "s": {"k": "wrap", "pitch": 2.2, "s": [1, 2.6]}, "at_silvered+masterwork_gilt": {"role": "leather", "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}}},
   {"name": "fore binding", "op": "loft", "role": "cord", "r": [[51, 2.0, 2.0], [68, 2.0, 2.0]], "s": {"k": "wrap", "pitch": 2.2, "s": [1, 2.6]}, "at_silvered+masterwork_gilt": {"role": "leather", "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}}},
@@ -195,7 +195,7 @@
  "markers": {"pivot": [0, 21.875], "GripL": [0, 65.625], "Base": [0, 118.75], "Tip": [0, 175]},
  "bounds": [[-4, -24, -1], [4, 18, 176]],
  "parts": [
-  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 124], "r": [[3, 1.6, 1.9], [124, 1.5, 1.8]], "s": {"k": "grain", "rate": 0.62, "s": [1.1, 1.7, 2.5], "len": 26}},
+  {"name": "haft", "op": "loft", "shape": "oct", "role": "wood", "z": [3, 124], "r": [[3, 1.6, 1.9], [124, 1.5, 1.8]], "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8], "len": 26}},
   {"name": "rear hold", "op": "loft", "role": "leather", "r": [[12, 1.9, 2.3], [32, 1.9, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "fore hold", "op": "loft", "role": "leather", "r": [[55, 1.9, 2.3], [76, 1.9, 2.3]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "butt shoe", "op": "loft", "shape": "oct", "role": "dark", "r": [[0, 0.8, 0.8], [4, 1.9, 2.2], [8, 1.9, 2.2]], "s": 1},

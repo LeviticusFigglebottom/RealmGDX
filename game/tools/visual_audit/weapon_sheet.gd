@@ -7,7 +7,9 @@ extends SceneTree
 ## Writes <dir>/<item>.png: rows front / side / first person, columns the five poses.
 
 const DT := 1.0 / 60.0
-const CELL := Vector2i(400, 480)
+const WINDOW := Vector2i(1280, 720)
+const CELL := Vector2i(480, 576)         # the two outside views: cut from the middle of the window, never squeezed
+const FP_CELL := Vector2i(480, 270)      # his own eyes: the whole 16:9 view
 const COLS: Array[String] = ["idle", "guard", "wind", "contact", "follow"]
 
 var _out := "user://weapon_sheets"
@@ -52,12 +54,12 @@ func _stage() -> Node3D:
 	env.background_color = Color(0.42, 0.46, 0.50)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 1.1
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	we.environment = env
 	stage.add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, 32, 0)
+	sun.rotation_degrees = Vector3(-42, -40, 0)
 	sun.light_energy = 1.15
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = true
@@ -79,8 +81,7 @@ func _run() -> void:
 		push_error("weapon_sheet: cannot make %s" % _out)
 		quit(1)
 		return
-	DisplayServer.window_set_size(CELL)
-	root.size = CELL
+	DisplayServer.window_set_size(WINDOW)
 	var stage := _stage()
 	var cam := Camera3D.new()
 	stage.add_child(cam)
@@ -126,7 +127,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.set_weapon(vitem, vitem.get_meta(&"family", &"blade"))
 	vm.set_shield(WeaponKit.make_shield(shield, _tier) if shield != "" else null)
 	vm.attach_to_camera(cam, true)
-	var sheet := Image.create(CELL.x * COLS.size(), CELL.y * 3, false, Image.FORMAT_RGB8)
+	var sheet := Image.create(CELL.x * COLS.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
 	for c in COLS.size():
 		var draw := 0.0
@@ -178,9 +179,13 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 			await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
-			if im.get_size() != CELL:
-				im.resize(CELL.x, CELL.y, Image.INTERPOLATE_LANCZOS)
-			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, CELL), Vector2i(c * CELL.x, r * CELL.y))
+			var cell := FP_CELL if r == 2 else CELL
+			var got := im.get_size()
+			var k := minf(float(got.x) / cell.x, float(got.y) / cell.y)
+			var cut := Vector2i(int(cell.x * k), int(cell.y * k))
+			im = im.get_region(Rect2i((got - cut) / 2, cut))
+			im.resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
+			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * CELL.x, r * CELL.y))
 	for i in 120:
 		_tick(actor, vm, 1, item, vitem, 0.0)
 	sheet.save_png("%s/%s.png" % [_out, name])
@@ -209,6 +214,6 @@ func _aim(cam: Camera3D, actor: RigActor, vm: ViewModel, row: int) -> void:
 		vm.update_pose(0.0)
 		return
 	var d := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(-20.0 if row == 0 else -90.0))
-	cam.fov = 34.0
+	cam.fov = 30.0
 	cam.global_position = d * 4.6 + Vector3(0, 1.35, 0)
 	cam.look_at(Vector3(0, 1.05, 0.15))

@@ -4,6 +4,8 @@ extends SceneTree
 ## (VoxelGear header: +Y pommel to tip, +Z the leading edge / a shield's face / where a bow shoots).
 ##   frame   the item has no rotation of its own in its socket, and the sockets have the two written frames
 ##   grip    the grip's axis passes within GRIP_CM of the closed fist's centre (both hands where both hold)
+##   wrist   standing, walking and on guard the hand does not bend past WRIST_DEG from the forearm's line: the edge
+##           lies where the knuckles can point, so an axe at rest has its edge down, not up (third person)
 ##   edge    at the fastest moment of a cut's live frames the leading edge (either edge of a two-edged blade, either
 ##           face of a hammer; a mace has none) faces the tip's velocity within EDGE_DEG
 ##   thrust  at that moment of a thrust the weapon points along its motion within EDGE_DEG
@@ -25,6 +27,7 @@ const GUARD_DEG := 30.0
 const REST_DEG := 40.0            # beyond this a camera at the front quarter sees the board edge-on
 const AIM_DEG := 6.0
 const CAST_DEG := 45.0
+const WRIST_DEG := 80.0
 const TWO_EDGED: Array[String] = ["arming_sword", "bastard_longsword", "lucerne_warhammer", "ash_spear", "rondel_dagger"]
 const NO_EDGE: Array[String] = ["flanged_mace", "spell_staff"]
 const CUTS: Array[StringName] = [&"right", &"left", &"overhead"]
@@ -276,6 +279,9 @@ func _third_person(stage: Node3D) -> void:
 
 func _poses_3p(actor: RigActor, label: String, arch: String, item: Node3D, sh: Node3D, fwd: Vector3, pose: String) -> void:
 	_grip("3p", label + (", bow hand" if arch == "recurve_bow" else ""), item, _fist(actor, &"hand_l" if arch == "recurve_bow" else &"hand_r"))
+	var side := "l" if arch == "recurve_bow" else "r"
+	var bend := _deg(-(actor.rig.bones[StringName("lower_arm_" + side)] as Node3D).global_basis.y, -(actor.rig.bones[StringName("hand_" + side)] as Node3D).global_basis.y)
+	_check(bend <= WRIST_DEG, "3p", "wrist", "%s: hand bent %.0f deg from the forearm (limit %.0f)" % [label, bend, WRIST_DEG])
 	var gl := item.get_node_or_null("GripL") as Node3D
 	if gl != null and int(item.get_meta(&"hands", 1)) >= 2 and arch != "spell_staff":
 		_grip("3p", label + ", forward hand", item, _fist(actor, &"hand_l"), gl.position.y)
