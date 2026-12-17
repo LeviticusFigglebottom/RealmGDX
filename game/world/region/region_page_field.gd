@@ -1,0 +1,520 @@
+class_name RegionPageField
+extends VoxelTerrainField
+## One region page's cell field. The cells follow Belorgard's rules (VoxelTerrainField.cells_of) over a design grid
+## that runs past the border, so a page never reads a neighbour and any border strip is a pure function:
+## `border_strip` of page A's side equals the cells page B builds there (test_region_pages).
+##
+## What a page has that Belorgard has not (docs/slice/b1/PLAN_WORLD.md):
+##   d_water   the river's level at each design node (RegionDesign.NO_WATER away from it): a river that falls along
+##             its course has no single level, so `water_level` is not used by a page;
+##   d_dry, d_rock, d_moss   what the plan's biomes make of the ground, beside d_forest.
+## The design grids come from RegionDesign.node, or from RegionDesignKernel doing the same arithmetic; the cells from
+## `cells_of` here, or from RegionKernel. Both pairs are held bit for bit equal by the test.
+##
+## The last APRON cells inside a border are never bump-fixed (that pass looks across tiles in a fixed order); every
+## other rule is local.
+
+const DESIGN_APRON := 6
+const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
+const D := preload("res://world/region/region_design.gd")
+const KERNEL_ABI := 2                     # RegionKernel::abi() of the kernel these scripts match
+
+var page := Vector2i.ZERO
+var native: Object = null
+var native_design := true                 # false: the design grids from GDScript even with the kernel (A/B runs)
+var native_pads := true                   # false: padded rectangles from GDScript even with the kernel (A/B runs)
+var native_bumps := true                  # false: the bump scan from GDScript even with the kernel (A/B runs)
+var serial := false                       # true: design rows (and, with the kernel, the cells) run in the calling thread:
+                                          # a strip built inside a group task must not wait for a group of its own, and
+                                          # the pager's page task with the kernel needs no slot of the pool at all
+var timings := {}
+var cell_x := 0                         # the region cell of this page's cell 0 (shade fields run on region cells)
+var cell_z := 0
+var d_forest := PackedFloat32Array()      # how much the ground is woodland floor, 0..1, on the design grid
+var d_water := PackedFloat32Array()       # the river's level by the node, NO_WATER where there is none
+var d_dry := PackedFloat32Array()         # -1 lush .. 1 dry turf
+var d_rock := PackedFloat32Array()        # 0..1 outcrops
+var d_moss := PackedFloat32Array()        # 0..1 moss patches
+var _window := Rect2i(0, 0, 1 << 20, 1 << 20)   # design nodes to fill (a border strip needs a few hundred)
+## Level pads under this page's sites, as world data (docs/slice/b1/PADS.md): 8 numbers a pad, [x, z, radius,
+## height (m), material or -1, half x, half z, apron (m)], in the world's order (a later pad is laid over an earlier
+## one). Every pad that can reach this page or the strip a neighbour reads of it is here, whichever page its centre
+## is on: a cell is a pure function of world position, so both sides of a border level it alike.
+var world_pads := PackedFloat64Array()
+const PAD_N := 8
+
+
+## True when the loaded library's kernel is the one this script was written against (an older library, such as a
+## DLL built before the plan lane, is left alone and the GDScript runs).
+static func kernel_ok() -> bool:
+	return ClassDB.class_exists(_Kernel) and ClassDB.class_exists(&"RegionDesignKernel") \
+		and ClassDB.class_has_method(_Kernel, &"abi") and int(ClassDB.class_call_static(_Kernel, &"abi")) == KERNEL_ABI
+
+
+## The page's frame; cheap, call before anything else. `use_native`: false forces GDScript (A/B runs).
+func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := true) -> void:
+	landscape = design
+	page = p
+	seed_val = p_seed
+	water_level = D.NO_WATER              # no one level: see d_water
+	var r := RegionGrid.page_rect(p)
+	x0 = r.position.x
+	z0 = r.position.y
+	dg = DG + DESIGN_APRON * 2
+	dx0 = x0 - float(DESIGN_APRON)
+	dz0 = z0 - float(DESIGN_APRON)
+	d_max = float(dg) - 1.001
+	cell_x = p.x * N
+	cell_z = p.y * N
+	high_priority = false
+	set_world_pads(design.site_pads)
+	if use_native and kernel_ok():
+		native = ClassDB.instantiate(_Kernel)
+	native_design = use_native
+
+
+## True when the library's kernel levels pads (a library built before the pads lane does not: its padded rectangles
+## are then cut by the GDScript, which gives the same cells).
+static func kernel_pads_ok() -> bool:
+	return ClassDB.class_has_method(_Kernel, &"cells_padded")
+
+
+## The world's pads this page can feel: those within reach of its rectangle (apron, the 4-cell margin of the
+## neighbour passes). `list` is the whole world's, 8 numbers a pad.
+func set_world_pads(list: PackedFloat64Array) -> void:
+	world_pads = pads_in(list, x0, z0, x0 + float(N) * CELL, z0 + float(N) * CELL)
+
+
+## The pads of `list` that can change a cell of the rectangle (world metres), in the list's order.
+static func pads_in(list: PackedFloat64Array, ax: float, az: float, bx: float, bz: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for p in range(0, list.size(), PAD_N):
+		var reach := maxf(list[p + 2], 0.0) + list[p + 7] + float(MARGIN) * CELL + 1.0
+		var hx := list[p + 5] + reach
+		var hz := list[p + 6] + reach
+		if list[p] + hx > ax and list[p] - hx < bx and list[p + 1] + hz > az and list[p + 1] - hz < bz:
+			out.append_array(list.slice(p, p + PAD_N))
+	return out
+
+
+## The roads' beds are the design's own (RegionDesign._setup_roads): a page has nothing to prepare.
+func _prepare_road_beds() -> void:
+	pass
+
+
+func _forest_floor(x: float, z: float) -> float:
+	return design(d_forest, x, z)
+
+
+## The river's level at a world point of this page (the nearest design node's), NO_WATER away from the river.
+func water_at(x: float, z: float) -> float:
+	var ix := clampi(int(floor(x - dx0 + 0.5)), 0, dg - 1)
+	var iz := clampi(int(floor(z - dz0 + 0.5)), 0, dg - 1)
+	return d_water[iz * dg + ix]
+
+
+## Builds the whole page. Runs inside one worker task; its groups go to the pool at low priority.
+func build_page() -> void:
+	var t0 := Time.get_ticks_usec()
+	_set_pads([])
+	_build_design_grids()
+	timings["design_ms"] = (Time.get_ticks_usec() - t0) / 1000
+	t0 = Time.get_ticks_usec()
+	tiles_h.resize(TILES * TILES)
+	tiles_m.resize(TILES * TILES)
+	tiles_r.resize(TILES * TILES)
+	if native != null:
+		_native_setup()
+	if native != null and serial:
+		# With the kernel a page is half a second of one thread: done here, it waits for no slot of the pool.
+		for t in TILES * TILES:
+			_tile_task(t)
+	else:
+		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, false, "region page cells")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
+	timings["cells_ms"] = (Time.get_ticks_usec() - t0) / 1000
+	t0 = Time.get_ticks_usec()
+	_fix_bumps()
+	timings["bumps_ms"] = (Time.get_ticks_usec() - t0) / 1000
+
+
+## Lets go of what only the build needed (the pager calls it once the page stands): the design grids the cells were
+## cut from. What the flora scatter, the water and the queries read stays: road and river edges, slope, woods, water
+## level. About 7 MB of a page's 38.
+func trim() -> void:
+	d_h = PackedFloat32Array()
+	d_bed = PackedFloat32Array()
+	d_hw = PackedFloat32Array()
+	d_dry = PackedFloat32Array()
+	d_rock = PackedFloat32Array()
+	d_moss = PackedFloat32Array()
+	d_kind = PackedByteArray()
+	d_dir = PackedByteArray()
+	if native != null:
+		native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
+			"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river, "slope": d_slope, "hw": d_hw, "dir": d_dir,
+			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
+
+
+func _find_bumps(only: Array = []) -> Array:
+	if native != null and native_bumps:
+		var ids := PackedInt32Array(only)
+		if ids.is_empty():
+			ids = PackedInt32Array(range(TILES * TILES))
+		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, APRON)
+		var out: Array = []
+		out.resize(flat.size() / 3)
+		for k in out.size():
+			out[k] = Vector3i(flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2])
+		return out
+	return super._find_bumps(only).filter(func(b: Vector3i) -> bool:
+		return b.x >= APRON and b.y >= APRON and b.x < N - APRON and b.y < N - APRON)
+
+
+func _native_setup() -> void:
+	native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
+		"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river,
+		"slope": d_slope, "hw": d_hw, "dir": d_dir, "forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock,
+		"moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
+
+
+## The APRON-deep strip of this page's own cells along `side`, as the neighbour page there needs it:
+## [heights, road flags]. On a page that is not built it samples only the design under the strip.
+func border_strip(side: Vector2i) -> Array:
+	var o := Vector2i(N - APRON if side.x > 0 else 0, N - APRON if side.y > 0 else 0)
+	var size := Vector2i(N if side.x == 0 else APRON, N if side.y == 0 else APRON)
+	if d_h.is_empty():
+		var lo := Vector2i(o / 4)                          # 4 cells to a node; node DESIGN_APRON is cell 0
+		_window = Rect2i(lo, Vector2i(size / 4) + Vector2i.ONE * (DESIGN_APRON * 2 + 1))
+		_build_design_grids()
+		if native != null:
+			_native_setup()
+	var c := cells_of(o.x, o.y, size.x, size.y, [])
+	return [c[0], c[2]]
+
+
+# ------------------------------------------------------------------ the design grids
+
+func _float_grids() -> Array:
+	return [d_h, d_road, d_bed, d_river, d_slope, d_hw, d_forest, d_water, d_dry, d_rock, d_moss]
+
+
+## The design grids, filled over `_window` only. Slope is taken over a 4 m baseline inside the window.
+func _build_design_grids() -> void:
+	var total := dg * dg
+	for a: PackedFloat32Array in _float_grids():
+		assert(a.is_empty())
+	var i0 := clampi(_window.position.x, 0, dg)
+	var i1 := clampi(_window.end.x, 0, dg)
+	var j0 := clampi(_window.position.y, 0, dg)
+	var j1 := clampi(_window.end.y, 0, dg)
+	design_i0 = i0
+	design_i1 = i1
+	var L := landscape as RegionDesign
+	if L.native != null and native != null and native_design:
+		# The kernel owns the grids while its rows are filled on the pool, then hands them over.
+		native.call(&"design_begin", L.native, dg, dx0, dz0, i0, i1, j0, j1)
+		var nat := native
+		var chunk := 16
+		if serial:
+			nat.call(&"design_rows", j0, j1)
+		else:
+			var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+				nat.call(&"design_rows", j0 + k * chunk, mini(j0 + (k + 1) * chunk, j1)),
+				int(ceil(float(j1 - j0) / float(chunk))), -1, high_priority, "region page design")
+			WorkerThreadPool.wait_for_group_task_completion(grp)
+		var g: Array = native.call(&"design_end")
+		d_h = g[0]; d_road = g[1]; d_bed = g[2]; d_river = g[3]; d_slope = g[4]; d_hw = g[5]; d_forest = g[6]
+		d_water = g[7]; d_dry = g[8]; d_rock = g[9]; d_moss = g[10]; d_kind = g[11]; d_dir = g[12]
+		return
+	d_h.resize(total)
+	d_road.resize(total)
+	d_bed.resize(total)
+	d_river.resize(total)
+	d_slope.resize(total)
+	d_hw.resize(total)
+	d_forest.resize(total)
+	d_water.resize(total)
+	d_dry.resize(total)
+	d_rock.resize(total)
+	d_moss.resize(total)
+	d_kind.resize(total)
+	d_dir.resize(total)
+	var rows: Array = []
+	rows.resize(dg)
+	if serial:
+		for j in range(j0, j1):
+			rows[j] = _design_row(j, i0, i1)
+	else:
+		var grp2 := WorkerThreadPool.add_group_task(func(k: int) -> void:
+			rows[j0 + k] = _design_row(j0 + k, i0, i1),
+			j1 - j0, -1, high_priority, "region page design")
+		WorkerThreadPool.wait_for_group_task_completion(grp2)
+	var dsts := _float_grids()
+	for j in range(j0, j1):
+		var r: Array = rows[j]
+		var base := j * dg
+		for q in 11:
+			if q == 4:
+				continue
+			var src: PackedFloat32Array = r[q]
+			var dst: PackedFloat32Array = dsts[q]
+			for i in range(i0, i1):
+				dst[base + i] = src[i]
+		var rk: PackedByteArray = r[11]
+		var rd: PackedByteArray = r[12]
+		for i in range(i0, i1):
+			d_kind[base + i] = rk[i]
+			d_dir[base + i] = rd[i]
+	for j in range(j0, j1):
+		var ja := maxi(j0, j - 2)
+		var jb := mini(j1 - 1, j + 2)
+		for i in range(i0, i1):
+			var ia := maxi(i0, i - 2)
+			var ib := mini(i1 - 1, i + 2)
+			var gx := (d_h[j * dg + ib] - d_h[j * dg + ia]) / float(ib - ia)
+			var gz := (d_h[jb * dg + i] - d_h[ja * dg + i]) / float(jb - ja)
+			d_slope[j * dg + i] = sqrt(gx * gx + gz * gz)
+
+
+## One row of design nodes, in the order of `_float_grids` (slope left empty), then kind and dir.
+func _design_row(j: int, i0: int, i1: int) -> Array:
+	var out: Array = []
+	for q in 11:
+		var a := PackedFloat32Array()
+		a.resize(dg)
+		out.append(a)
+	var rk := PackedByteArray()
+	var rd := PackedByteArray()
+	rk.resize(dg)
+	rd.resize(dg)
+	var rh: PackedFloat32Array = out[0]
+	var rr: PackedFloat32Array = out[1]
+	var rb: PackedFloat32Array = out[2]
+	var rv: PackedFloat32Array = out[3]
+	var rw: PackedFloat32Array = out[5]
+	var rf: PackedFloat32Array = out[6]
+	var ra: PackedFloat32Array = out[7]
+	var ry: PackedFloat32Array = out[8]
+	var rc: PackedFloat32Array = out[9]
+	var rm: PackedFloat32Array = out[10]
+	var L := landscape as RegionDesign
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var z := float(j) + dz0
+	for i in range(i0, i1):
+		var x := float(i) + dx0
+		rh[i] = L.node(x, z, o)
+		rr[i] = o[D.O_ROAD]
+		rb[i] = o[D.O_BED]
+		rv[i] = minf(o[D.O_EDGE], 60.0)
+		rw[i] = o[D.O_RHW]
+		rf[i] = o[D.O_FOREST]
+		ra[i] = o[D.O_WATER]
+		ry[i] = o[D.O_DRY]
+		rc[i] = o[D.O_ROCK]
+		rm[i] = o[D.O_MOSS]
+		rk[i] = int(o[D.O_KIND])
+		rd[i] = int(o[D.O_DIR])
+	out.append(rk)
+	out.append(rd)
+	return out
+
+
+# ------------------------------------------------------------------ the cells (reference for RegionKernel.cells)
+
+func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
+	var pd := PackedFloat64Array()
+	if not world_pads.is_empty():
+		pd = pads_in(world_pads, x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, x0 + float(ci0 + nw) * CELL, z0 + float(cj0 + nh) * CELL)
+	if native != null:
+		if pd.is_empty():
+			return native.call(&"cells", ci0, cj0, nw, nh)
+		if native_pads and kernel_pads_ok():
+			return native.call(&"cells_padded", ci0, cj0, nw, nh, pd)
+	return _cells_gd(ci0, cj0, nw, nh, pd)
+
+
+## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level
+## read per cell, and the page's own ground materials. `pd`: the pads that reach the rectangle (8 numbers each, see
+## world_pads), levelled exactly as Belorgard's field levels its own; a road keeps its bed across a pad.
+func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = PackedFloat64Array()) -> Array:
+	var w := nw + MARGIN * 2
+	var wh := nh + MARGIN * 2
+	var hq := PackedInt32Array()
+	hq.resize(w * wh)
+	var mm := PackedByteArray()
+	mm.resize(nw * nh)
+	var rr := PackedByteArray()
+	rr.resize(nw * nh)
+	for lj in wh:
+		var cj := cj0 + lj - MARGIN
+		var z := (float(cj) + 0.5) * CELL + z0
+		var fz := clampf(z - dz0, 0.0, d_max)
+		var iz := int(fz)
+		var tz := fz - float(iz)
+		var inner_j := lj >= MARGIN and lj < MARGIN + nh
+		for li in w:
+			var ci := ci0 + li - MARGIN
+			var x := (float(ci) + 0.5) * CELL + x0
+			var fx := clampf(x - dx0, 0.0, d_max)
+			var ix := int(fx)
+			var tx := fx - float(ix)
+			var r := iz * dg + ix
+			var h := lerpf(lerpf(d_h[r], d_h[r + 1], tx), lerpf(d_h[r + dg], d_h[r + dg + 1], tx), tz)
+			var road := lerpf(lerpf(d_road[r], d_road[r + 1], tx), lerpf(d_road[r + dg], d_road[r + dg + 1], tx), tz)
+			var river := lerpf(lerpf(d_river[r], d_river[r + 1], tx), lerpf(d_river[r + dg], d_river[r + dg + 1], tx), tz)
+			var slope := lerpf(lerpf(d_slope[r], d_slope[r + 1], tx), lerpf(d_slope[r + dg], d_slope[r + dg + 1], tx), tz)
+			var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
+			var wl: float = d_water[nr]
+			var unit := 1
+			var on_road := false
+			if road < 6.0 and river > 2.0:
+				var bed := lerpf(lerpf(d_bed[r], d_bed[r + 1], tx), lerpf(d_bed[r + dg], d_bed[r + dg + 1], tx), tz)
+				h = lerpf(bed, h, _sstep(0.9, 6.0, road))
+				on_road = road < 0.9
+			if not on_road:
+				if h < wl - 0.2:
+					unit = 2
+				elif slope > 1.0:
+					unit = 6
+				elif slope > 0.42:
+					unit = 4
+				elif slope > 0.11:
+					unit = 2
+			var pad_mat := -1
+			var padded := false
+			for p in range(0, pd.size(), PAD_N):
+				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
+				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - pd[p]
+				var pdz := (floorf(z * 2.0) + 0.5) * 0.5 - pd[p + 1]
+				var dd := 0.0
+				var pr := pd[p + 2]
+				if pd[p + 5] > 0.0:
+					var ox := maxf(absf(pdx) - pd[p + 5], 0.0)
+					var oz := maxf(absf(pdz) - pd[p + 6], 0.0)
+					dd = sqrt(ox * ox + oz * oz)
+					pr = 0.0
+				else:
+					dd = sqrt(pdx * pdx + pdz * pdz)
+				var ap := pd[p + 7]
+				if dd < pr + ap and not on_road:
+					padded = true
+					h = lerpf(pd[p + 3], h, _sstep(pr, pr + ap, dd))
+					if dd <= pr:
+						unit = 1
+						if dd <= pr - 0.5 or pr == 0.0:
+							pad_mat = int(pd[p + 4])
+			var q := int(round(h * INV_CELL / float(unit))) * unit
+			hq[lj * w + li] = q
+			if inner_j and li >= MARGIN and li < MARGIN + nw:
+				var forest := lerpf(lerpf(d_forest[r], d_forest[r + 1], tx), lerpf(d_forest[r + dg], d_forest[r + dg + 1], tx), tz)
+				var dry := lerpf(lerpf(d_dry[r], d_dry[r + 1], tx), lerpf(d_dry[r + dg], d_dry[r + dg + 1], tx), tz)
+				var rock := lerpf(lerpf(d_rock[r], d_rock[r + 1], tx), lerpf(d_rock[r + dg], d_rock[r + dg + 1], tx), tz)
+				var moss := lerpf(lerpf(d_moss[r], d_moss[r + 1], tx), lerpf(d_moss[r + dg], d_moss[r + dg + 1], tx), tz)
+				var mb := _page_material(ci + cell_x, cj + cell_z, x, z, h, road, river, slope, unit, d_kind[nr], d_hw[nr], wl, forest, dry, rock, moss)
+				if pad_mat >= 0 and road > 0.4:
+					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
+					mb = pad_mat * 4 + (0 if paved else (mb & 3))
+				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
+				if road < 1.5 and river > 2.0 and not padded:
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
+	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
+	for _pass in MARGIN - 1:
+		var src := hq.duplicate()
+		for lj in range(1, wh - 1):
+			var row := lj * w
+			for li in range(1, w - 1):
+				var c := src[row + li]
+				var a := src[row + li - 1]
+				var b := src[row + li + 1]
+				var d := src[row + li - w]
+				var e := src[row + li + w]
+				if c > a and c > b:
+					var m1 := maxi(a, b)
+					if c > d and c > e:
+						c = maxi(m1, maxi(d, e))
+					else:
+						c = m1
+				elif c > d and c > e:
+					c = maxi(d, e)
+				elif c < a and c < b:
+					var m2 := mini(a, b)
+					if c < d and c < e:
+						c = mini(m2, mini(d, e))
+					else:
+						c = m2
+				elif c < d and c < e:
+					c = mini(d, e)
+				hq[row + li] = c
+	var out := PackedInt32Array()
+	out.resize(nw * nh)
+	for j in nh:
+		var srow := (j + MARGIN) * w + MARGIN
+		var drow := j * nw
+		for i in nw:
+			out[drow + i] = hq[srow + i]
+	return [out, mm, rr]
+
+
+## A page cell's material and shade. Roads, banks and beds as Belorgard's; open ground from the biomes: outcrops
+## where the country is rocky, moss where it is mossy, woodland floor under the woods, lusher or drier turf.
+func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, kind: int, hw: float, wl: float, forest: float, dry: float, rock: float, moss: float) -> int:
+	var s := seed_val
+	var pi := ci >> 3
+	var pj := cj >> 3
+	var drift := ValleyLandscapeBuilder._vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401)
+	var blob := ValleyLandscapeBuilder._vnoise(float(pi) * 0.31 + 3.0, float(pj) * 0.31 - 7.0, s + 77)
+	var pr := blob * 0.7 + drift * 0.3
+	var shade := clampi(int((pr - 0.2) * 6.6), 0, 3)
+	var mat := Mat.MEADOW
+	var wet := river > 0.5 and h < wl + 0.1
+	if river <= 0.5 and h < wl + 0.05:
+		mat = Mat.SILT if h < wl - 1.1 else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
+	elif road < 0.0 and river > 0.5:
+		var lat := road + hw
+		var edge := ValleyLandscapeBuilder._vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61)
+		if kind == 1:
+			var worn := ValleyLandscapeBuilder._vnoise(x * 0.11, z * 0.11, s + 909)
+			if road > -0.25 - 0.7 * edge * edge:
+				mat = Mat.VERGE
+			elif absf(lat - 1.0) < 0.26:
+				mat = Mat.RUT
+			elif lat < 0.5 and worn > 0.40:
+				mat = Mat.VERGE
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+		else:
+			if road > -0.5 - 0.6 * edge:
+				mat = Mat.VERGE
+			elif lat < 0.75 and edge < 0.34:
+				mat = Mat.RUT
+			else:
+				mat = Mat.DIRT
+				shade = 1 + (shade >> 1)
+	elif wet or (river < 2.5 and h < wl + 0.6):
+		mat = Mat.SAND if (h > wl + 0.3 or blob > 0.5) else Mat.GRAVEL
+		shade = 1 + (shade >> 1)
+	elif unit >= 4 or slope > 0.95:
+		# Steep ground: rock, with moss in broad patches (Belorgard draws these per 4 m block; over a whole
+		# mountainside that reads as a chequer).
+		mat = Mat.ROCK if (unit >= 6 or ValleyLandscapeBuilder._vnoise(x * 0.083 + 5.0, z * 0.083 - 11.0, s + 9) > 0.44) else Mat.MOSS
+	elif road < 0.9 and river > 0.5:
+		mat = Mat.VERGE
+	else:
+		var blotch := ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517)
+		if rock > 0.02 and ValleyLandscapeBuilder._vnoise(x * 0.09 + 21.0, z * 0.09 - 14.0, s + 531) > 1.0 - rock * 0.46:
+			mat = Mat.SCREE if _h2(pi, pj, s + 13) > 0.45 else Mat.ROCK
+		elif moss > 0.02 and ValleyLandscapeBuilder._vnoise(x * 0.06 - 9.0, z * 0.06 + 3.0, s + 547) > 1.0 - moss * 0.5:
+			mat = Mat.MOSS
+		elif forest > 0.3 + blotch * 0.45:
+			mat = Mat.FOREST
+		elif slope > 0.4:
+			mat = Mat.DRY
+		elif drift > 0.62 + dry * 0.3:
+			mat = Mat.LUSH
+		elif drift < 0.3 + dry * 0.42:
+			mat = Mat.DRY
+	return mat * 4 + shade
