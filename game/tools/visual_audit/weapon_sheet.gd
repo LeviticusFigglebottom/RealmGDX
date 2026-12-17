@@ -129,7 +129,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.attach_to_camera(cam, true)
 	var sheet := Image.create(CELL.x * COLS.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
-	var live := 0                   # ticks into the live frames at which the tip is fastest
+	var live := 0                   # ticks into the live frames at which the cut meets its mark
 	for c in COLS.size():
 		var draw := 0.0
 		match COLS[c]:
@@ -148,7 +148,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 				else:
 					actor.fsm.set_block(false)
 					_tick(actor, vm, 60, item, vitem, 0.0)
-					live = _fastest(actor, vm, item, vitem, _dir if arch != "spell_staff" else &"thrust")
+					live = _meets_at(actor, vm, item, vitem, _dir if arch != "spell_staff" else &"thrust")
 					actor.vitals.stamina = actor.vitals.max_stamina
 					actor.fsm.begin_attack(_dir if arch != "spell_staff" else &"thrust", _heavy, false)
 					var w := float(actor.style.clip(actor.fsm.clip).get("windup", 0.25))
@@ -196,23 +196,22 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	await process_frame
 
 
-## Plays the swing once unseen: how many ticks into the live frames the tip moves fastest (test_weapon_fit's contact).
-func _fastest(actor: RigActor, vm: ViewModel, item: Node3D, vitem: Node3D, dir: StringName) -> int:
+## Plays the swing once unseen: how many ticks into the live frames the tip is farthest ahead of him,
+## which is where a cut meets somebody in front (test_weapon_fit's `meet`).
+func _meets_at(actor: RigActor, vm: ViewModel, item: Node3D, vitem: Node3D, dir: StringName) -> int:
 	var tip := item.get_node_or_null("Tip") as Node3D
 	actor.vitals.stamina = actor.vitals.max_stamina
 	actor.fsm.begin_attack(dir, _heavy, false)
-	var was := tip.global_position
-	var best := 0.0
+	var best := -1e9
 	var at := 0
 	var n := -1
 	for i in 400:
 		_tick(actor, vm, 1, item, vitem, 0.0)
-		var step := tip.global_position.distance_to(was)
-		was = tip.global_position
+		var ahead := actor.to_local(tip.global_position).z
 		if actor.fsm.state == ActionFSM.State.ACTIVE:
 			n += 1
-			if step > best:
-				best = step
+			if ahead > best:
+				best = ahead
 				at = n
 		elif n >= 0 and actor.fsm.state == ActionFSM.State.IDLE:
 			break

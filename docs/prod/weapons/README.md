@@ -38,6 +38,6 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 ## Tools
 
-- `game/rig/tests/test_weapon_fit.gd`: every weapon and shield in idle, walk, guard, draw and every swing, third and first person. Run with `--fixed-fps 60`; `only=`, `view=3p|1p`, `out=<json>`. It checks grip to palm (2 cm), edge to motion (25 degrees), thrust line, shield facing, bow aim, staff head up, ground and crossing a shield. A wrist bent more than 80 degrees is printed as a note and does not fail: that limit is this lane's own idea, no brief asks for it.
+- `game/rig/tests/test_weapon_fit.gd`: every weapon and shield in idle, walk, guard, draw and every swing, third and first person. Run with `--fixed-fps 60`; `only=`, `view=3p|1p`, `out=<json>`. It checks grip to palm (2 cm), edge to motion (25 degrees, at the fastest live frame and again where the cut meets somebody in front), thrust line, shield facing, bow aim, staff head up, ground and crossing a shield. A wrist bent more than 80 degrees is printed as a note and does not fail: that limit is this lane's own idea, no brief asks for it.
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
