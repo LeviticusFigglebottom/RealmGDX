@@ -227,7 +227,9 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 
 		var why_raw: Array = ch.why(eid)
 		var why_lines: Array[String] = []
+		var why_prose: Array[String] = []    # the same lines as a chronicler tells them (no "[Capture]", no "(pop 399)")
 		for wl in why_raw:
+			why_prose.append(_plain_history(ChronicleFormat.format_why_prose(String(wl))))
 			var formatted := MenuFormat.format_why_line(String(wl))
 			if not formatted.is_empty():
 				why_lines.append(formatted)
@@ -243,7 +245,7 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 			"tag": tag,
 			"tag_label": String(parsed["tag_label"]),
 			"category": MenuFormat.event_category(tag),
-			"headline": String(parsed["body"]),
+			"headline": _plain_history(ChronicleFormat.prose(String(parsed.get("tag", "")), String(parsed["body"]))),
 			"raw_text": raw_text,
 			"importance": float(ev.get("importance", 0.0)),
 			"place_id": place_id,
@@ -253,6 +255,7 @@ func collect_event_cards(min_importance := 0.45, major_only := true, max_cards :
 			"realm_color": realm_color,
 			"tier": tier,
 			"why_lines": why_lines,
+			"why_prose": why_prose,
 			"why_events": why_struct,
 			"postcard_image": postcard_img,
 			"postcard_texture": ImageTexture.create_from_image(postcard_img),
@@ -940,12 +943,37 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	vb.add_child(_make_label(String(card.get("headline", "")), 12, Color("#ece4d4"), true))
 
 	var why_lines: Array = card.get("why_lines", [])
+	var why_prose: Array = card.get("why_prose", why_lines)
 	if why_lines.size() >= 2:
-		vb.add_child(_make_label("Cause: " + String(why_lines[1]), 11, Color("#a9d0b4"), true))
+		vb.add_child(_make_label(_because(String(why_prose[1] if why_prose.size() >= 2 else why_lines[1])), 11, Color("#a9d0b4"), true))
 	elif why_lines.size() == 1:
 		vb.add_child(_make_label("Nothing before it brought this on.", 11, Color("#b5aa98"), true))
 
 	return pnl
+
+
+## History for the player: a census count in brackets ("(pop 399)") and any stray "[Tag]" go; the words stay.
+static func _plain_history(s: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\((?:pop|population)\\s*[0-9,]+\\)")
+	var out := re.sub(s, "", true)
+	var tag := RegEx.new()
+	tag.compile("\\[[A-Za-z _]+\\]\\s*")
+	return tag.sub(out, "", true).strip_edges()
+
+
+## "Y1 M11 — The Empire of Zanilstead takes Wilaemere" -> "Because in Y1 M11, the Empire of Zanilstead takes
+## Wilaemere." (the line keeps its own verb; only a leading article loses its capital).
+static func _because(line: String) -> String:
+	var parts := line.split(" — ", false, 1)
+	var body := String(parts[parts.size() - 1]).strip_edges()
+	for art: String in ["The ", "A ", "An "]:
+		if body.begins_with(art):
+			body = art.to_lower() + body.substr(art.length())       # names keep their capitals
+			break
+	if not body.ends_with("."):
+		body += "."
+	return ("Because in %s, %s" % [String(parts[0]).strip_edges(), body]) if parts.size() > 1 else "Because " + body
 
 
 static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:

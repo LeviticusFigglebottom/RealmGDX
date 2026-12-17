@@ -228,7 +228,7 @@ blade). Before only: `r3_combat_bandit_camp_midfight_1` (the forearm across the 
    whole-voxel fill, notch) and, near the eye, flat ember tiles on the ground round the feet
    (`game/combat/vfx/combat_feedback_vfx.gd`).
 5. **Poses**: the staff at rest and ready is upright at the right side, butt on the ground; the hand chokes up the
-   haft (`gear_ik.z`, clamped by the item's `grip_slide_vox`). The one-hand swings no longer pass the pommel
+   haft (`gear_ik.z`, clamped by the item's `grip_slide_vox`; since 2026-12-17 the rig works it out from `butt_m`). The one-hand swings no longer pass the pommel
    through the right upper arm: `blade_right_end` falls through to low left and `blade_overhead_wind` lifts the
    fist 1.2 voxels ahead of the shoulder (`game/rig/rig_stances.gd`, found by a grid search over the clearance
    probe).

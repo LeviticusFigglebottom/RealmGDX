@@ -57,6 +57,11 @@ nature but be more natural and aesthetically pleasing." So:
 - Where an older rule in this file says voxels only, for a subject listed above, this section wins.
 - Finer detail buys truer proportion, silhouette and expression, not noise: large calm areas, detail where the eye goes.
 - Real proportion first. A sword blade is about 4 to 6 cm wide and under 1 cm thick, not three 6 cm voxels.
+- **Chosen for held gear (weapons lane, 2026-12-17, by eye from `docs/prod/weapons/concept.png`): faceted blades, axe bits,
+  hafts, bow limbs, staffs and shield faces, with guards, pommels, bosses and ornament carved in voxels of 1/96 m (shields
+  1/64 m); windings, grain and heraldry are texels of the same size.** At 1/32 m a blade is still a plank; at 1/64 and 1/96 m
+  voxels alone leave sawn axe edges, beaded bows and ragged staffs at 3 m, where the faceted ones keep a clean line.
+  Parts come from `data/combat/voxel_gear_forms.json` (`tools/gear_grids/README.md`).
 - Cost stays bounded: one mesh and one material per figure and per held item, and a coarser mesh at distance.
 
 ### 1.1 Grids
@@ -613,3 +618,20 @@ coat, and the same sculpt in 1/48 m voxels (`docs/prod/creatures/concept.png`). 
   coat may differ side to side.
 - **Tack** is wrapped from the body it lies on, so nothing pokes through (TACK). Seat, stirrups and reins are data points.
 - **Motion** is continuous and solved to the ground: a planted foot does not slide (PLANT), and hoofbeats sound as hooves land (BEAT).
+
+## 15. People (chosen 2026-12-17, lane people)
+Sheet: `docs/prod/people/concept.png`. People, Bramble and the village are one family: flat planes with clean edges,
+matte painted tones. Code: `game/rig/figure/` (what a person is made of) and `gdx_figure/` (the sculptor).
+
+- **Grid 1/64 m, cut in flat planes.** No shape is round: a ball is a block with its edges cut, a limb and a trunk have
+  eight sides. One light to a plane. Cloth leans up or down less than it turns round the body, and no part of a face looks
+  at the ground, so the sun never turns a small facet black. Scraps of plane join the larger one beside them.
+- **Faces: two or three clean tones**, painted eyes with one texel of light, one brow stroke, closed lips at rest. What
+  tells people apart is bone (jaw, brow, nose, cheek), age and hair, never speckle.
+- **Hair is locks**: flat blades that lie on the skull and end in a point, with a parting; each is rooted in the hair below.
+- **Cloth has a cut of its own**: a yoke and band, side panels or a placket, a hem one tone darker, a few woven texels.
+- **Worn things grow from what is under them** (`FigureOps.SHELL`): belt, buckle, badge, brooch, beads, buttons, jerkin.
+  Never place one at a fixed depth: it floats on one chest and sinks into another.
+- **Proportions** are in `game/rig/rig_physique.gd` and nowhere else: 6 to 6.5 heads, legs about 47 % of the height,
+  fingertips at mid-thigh, a child's own table. Left and right are the same numbers.
+- Hair, skin and cloth are matte (`rig_voxel.gdshader`); metal mirrors the sky.

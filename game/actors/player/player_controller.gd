@@ -41,7 +41,7 @@ const FP_HIDE_LAYER := 1 << 10   # render layer 11: the player's own head, chest
 const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
-const FP_EYE := Vector3(0.0, 3.5, -2.5) / 16.0  # head-bone space: behind the neck (see update_camera)
+const FP_EYE := Vector3(0.0, 2.7, -2.5) / 16.0  # head-bone space: behind the neck (see update_camera)
 const FP_FOV := 62.0             # used when no prefs store is bound; the pref camera.fov_deg wins (default 62)
 const TP_FOV := 52.0             # third-person vertical FOV (pref camera.tp_fov_deg when the store has it)
 const TP_FOV_OFFSET := TP_FOV - FP_FOV
@@ -582,8 +582,10 @@ func _update_vm(dt: float) -> void:
 			_layer_all(actor.weapon, FP_HIDE_LAYER)
 		if vm.family != actor.family:
 			vm.set_family(actor.family)
-	# Only before the player's own lens: in a talk another one looks, and their hands would hang in its corner.
-	vm.set_shown(view == &"fp" and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down() and actor.sitting == &"" and actor.anim.sit_w < 0.5 and not actor.yielded)
+	# combat-anim: in the saddle the hands are on the reins (shown); hidden while climbing on or off. And only before the
+	# player's own lens: in a talk another one looks, and their hands would hang in its corner.
+	vm.set_shown(view == &"fp" and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
+		and (actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)) and not actor.anim.mount_active() and not actor.yielded)
 	vm.update(cam, dt)
 
 
@@ -1108,7 +1110,8 @@ func update_camera(dt: float = -1.0) -> void:
 		_fp_aim_zoom_cur = lerpf(_fp_aim_zoom_cur, want_zoom, 1.0 - exp(-eff_dt / 0.05)) if eff_dt > 0.0 else want_zoom
 		_cam_root.global_transform = Transform3D(cb_fp, eye)
 		cam.position = shake_off
-		cam.rotation = kick_rot
+		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
+		cam.rotation = kick_rot + (vm.view_sway() if vm != null and vm.visible and not motion_reduction else Vector3.ZERO)
 		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = 0.0
 		return

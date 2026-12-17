@@ -1,0 +1,70 @@
+# Weapons lane (claude/prod-weapons)
+
+## The convention: how every held thing is built and held
+
+Code: the header of `game/rig/gear/voxel_gear.gd`. Nothing else may turn a weapon: no pose, scene or animation adds a rotation to an item.
+
+**Item space** (every weapon, shield, bow, staff and quiver that `VoxelGear` builds):
+
+| Axis | Weapon | Shield | Bow | Staff |
+|---|---|---|---|---|
+| origin | the middle of the rear hand's grip | strap point on the back (buckler: the grip bar) | the grip | the grip |
+| +Y | pommel to tip | top edge | upper limb | head |
+| +Z | leading edge | outward face | where it shoots; the string is on -Z | front |
+| +X = Y x Z | flat of the blade | across | thickness | |
+
+A loose arrow flies along +Z, like the bow that shoots it. Markers (`Base`, `Tip`, `GripL`, `ShieldCenter`, `StringNock`) are in item space: `GripL` is on +Y.
+
+**Socket frames** (set once on the socket nodes by `VoxelRig` and `ViewModel`, so an item is added with no rotation):
+
+| Socket | Item +Y goes to | Item +Z goes to |
+|---|---|---|
+| `weapon_r`, `weapon_l` (`GRIP_FRAME`) | hand bone +z, the thumb side | hand bone -y, out over the knuckles |
+| `shield_l` (`FOREARM_FRAME`) | forearm bone +z, the thumb side | forearm bone +x, away from the body |
+
+The palm frame follows: a fist at the socket closes round the item's Y axis, knuckles toward +Z, thumb toward +Y.
+A buckler in the left fist therefore faces what the fist punches at, not the fighter's side.
+
+**Scale.** The forms are drawn at life size and exported 1.12 times larger (`scale` in `data/combat/voxel_gear_forms.json`).
+
+## What changed
+
+- **Every weapon and shield is redrawn as faceted geometry** (concept sheet: `concept.png`): bevelled blades with a fuller or ridge, hafts with grain and wear, wrapped grips, a curved bow with a real string, shields with a rim, boss and painted face. Grips are 2.6 to 3.8 cm thick before scale; the old ones were 6 to 12 cm.
+- **Forms, not voxels, are the source.** `data/combat/voxel_gear_forms.json` describes the shapes; `tools/gear_grids/gear_grids.py export` writes `voxel_gear_volumes.json`. Never edit the second by hand.
+- **One convention for all held gear** (above). The old per-item turns and the bow's 9.4 cm offset are gone.
+- **All gear is 12 % larger**, after the owner's review.
+- **Metal mirrors the sky** (`rig_voxel.gdshader`, `metal_mirror` and `metal_polish`). This reaches mail, plate and buckles too.
+- **An archer wears a quiver** on the right hip.
+- **First-person sleeves run off the screen** (`SLEEVE_LONG` in `view_model.gd`): the sculpted arms had lost the second sleeve the coarse arms had, and whole loose arms hung in view in the two-handed blows.
+
+## Tools
+
+- `game/rig/tests/test_weapon_fit.gd`: every weapon and shield in idle, walk, guard, draw and every swing, third and first person. Run with `--fixed-fps 60`; `only=`, `view=3p|1p`, `out=<json>`. It checks grip to palm (2 cm), edge to motion (25 degrees, at the fastest live frame and again where the cut meets somebody in front), thrust line, shield facing, bow aim, staff head up, ground, crossing a shield, and wrist bend (80 degrees, a limit this lane chose and combat-anim's poses meet).
+- `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the owner's two pictures with every item, two-handers also from his left side.
+- The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
+
+## Gates, on this branch with the new body (people fee91415) and poses (combat-anim e5c2ed16)
+
+| Gate | Result |
+|---|---|
+| `test_weapon_fit` | 748/748, third and first person |
+| `test_shoulder_attach` (combat-anim's) | 302/302 |
+| gear clearance (`kit=soldier`) | 1 pair past the limit (22 before): longsword 1.5 voxels into the right upper arm, light swing frame 4 |
+| `test_swing_contact`, `test_rig` | 30/30, 174/174 |
+| `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
+| `profiles.py check`, its pytest, `test_combat_profiles` | 0 errors, 19/19, 41/41 |
+
+**Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
+
+## Frames (`frames/`)
+
+- The owner's overview (two pictures, `overview=1`) is not here yet: it waits for the left arm, below.
+- `sheets/<item>.png`: one per weapon and shield, for the owner. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
+- `halberd_heavy_overhead.png`: the heavy overhead frame by frame; the haft passes beside the head.
+- `valley_third_person.png`, `valley_first_person.png`: sword and shield, halberd, bow at rest and bow drawn, in the live valley.
+
+## Known faults in the sheets
+
+- **Two-handers, wind-up of the right cut: the left upper arm runs through the chest** and the forearm comes out at the breastbone, all five weapons. `test_shoulder_attach` does not see it (it measures the shoulder joint only). The upright carry at rest has the same fault. Combat-anim has both; the owner's pictures wait for them. The two-handers' sheets here show the wind-up fault.
+- The hero stands with a polearm level, ready, whenever he is armed; the upright carry shows on people who are not alert and on him only while he sprints (combat-anim's README, round four). In first person the level hold shows a small head, edge on.
+- In first person the two-handers leave the view at the follow-through.
