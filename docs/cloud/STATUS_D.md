@@ -6,9 +6,9 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **FIRST MERGE: plan + safety + pads (+ readers, callers, counter), region off by default** | `claude/cloud-d-plan` | 350d174b | **READY TO MERGE** (18:35 UTC). Holds integration `0df08346` (clean merge) and C's plan `da27fa6b`. The Windows kernel has to be built from `gdx/src` of this tip. No CONTENT_VERSION bump needed | my run on `350d174b`, Linux headless, every log 0 script errors: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_pages` 39/39, `test_region_sites` 18/18, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_arrival_card` 16/16, `test_shipped_cache` 4/4, `test_ws8b_valley_barrow` 7/7, `test_ws8b_barrow_save` 11/11, `shipped_cache_check.sh` PASS (13 files, 5,817,699 bytes equal). Belorgard, region off, cold, against `0df08346`: 9 of 11 digest lines equal; `tree` and `ALL` differ by one tree line, the `ValleySmallDungeon` origin (8192 for 1400). Not run: `test_draw_call_count` (its fix is in the second merge); windowed digests (PC) | farmstead: five views in the 13:38 entry; safety: three views in the 14:06 entry |
+| **FIRST MERGE: plan + safety + pads (+ readers, callers, counter), region off by default** | `claude/cloud-d-plan` | e8cf0ed4 (= 350d174b + one new tool file) | **READY TO MERGE** (18:35 UTC). Holds integration `0df08346` (clean merge) and C's plan `da27fa6b`. The Windows kernel has to be built from `gdx/src` of this tip. No CONTENT_VERSION bump needed | my run on `350d174b`, Linux headless, every log 0 script errors: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_pages` 39/39, `test_region_sites` 18/18, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_arrival_card` 16/16, `test_shipped_cache` 4/4, `test_ws8b_valley_barrow` 7/7, `test_ws8b_barrow_save` 11/11, `shipped_cache_check.sh` PASS (13 files, 5,817,699 bytes equal). Belorgard, region off, cold, against `0df08346`: 9 of 11 digest lines equal; `tree` and `ALL` differ by one tree line, the `ValleySmallDungeon` origin (8192 for 1400). Not run: `test_draw_call_count` (its fix is in the second merge); windowed digests (PC) | farmstead: five views in the 13:38 entry; safety: three views in the 14:06 entry |
 | **SECOND MERGE: draw calls, far country, site fixes** | `claude/cloud-d-country` | 422cf874 | **READY TO MERGE after the first** (18:31 UTC). = first merge `350d174b` + `claude/cloud-d-drawcalls2` `d6265a67` + `claude/cloud-d-sites2` `a9fb04c1`, no conflict, **no kernel change against the first merge** (one DLL build serves both). The 350 budget is not met with the region on near the town (14:06 entry) | my run, Linux headless, 0 script errors: `test_region_far` 15/15, `test_region_sites` 21/21, `test_draw_call_count` 32/32, `test_region_pages` 39/39, `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_readers` 35/35, `test_region_plan` 71/71, `test_arrival_card` 16/16. Belorgard, region off, cold: all 11 digest lines equal to the first merge's. Not run on this head: `shipped_cache_check.sh` (no generator file differs from the first merge; the two helpers below run it) | nine far-country and three draw-call views in the 14:06 entry |
-| the shape of the land: river step at Belorgard's rim, the even mountain frame, straight passes, highroad grades | `claude/cloud-d-shape` | running | helper (Fable) started 17:50 from `claude/cloud-d-country`; owns the kernel and `region_design.gd` | - | - |
+| **THIRD: the shape of the land** (river into Belorgard, irregular mountains, winding passes, highroad grades, ground cover past Belorgard's border) | `claude/cloud-d-shape` | 7c0040f2 | first round done 18:44 (Fable helper); **not ready**: my own gate run is going and a second round is running (water queries know the new reach, the unseen wall off walkable ground, the perched river). **Kernel ABI 2 to 3**: needs its own DLL build. Two things for the PC lead to decide are in the 18:50 entry | the helper's run: pages 41/41, sweep 10/10, valley_build 8/8, far 35/35 (`all=1`), sites 21/21, plan 71/71, safety 83/83, callers 15/15, readers 35/35, `shipped_cache_check.sh` PASS, region-off digests all 11 equal to its base | eleven views, PLAN_WORLD.md section 9 rows 7, 8, 10 to 18 on that branch |
 | sites cost few draw calls and are seen from afar (merged site meshes, far stand-ins in the far ground, smoke) | `claude/cloud-d-sitecost` | running | helper (Opus) started 18:22 from `claude/cloud-d-country`; no kernel edits | - | - |
 
 ## Log
@@ -310,3 +310,47 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   material on the block's worker (7 to 10 draw calls for the farmstead today), a far stand-in for every site inside the page's
   far ground so that a hamlet does not appear from nothing at 480 m, smoke as instances, and the counter taught to count sites.
 - The core headless CI list on the first merge tip is still running (three helpers share the four cores); 39 suites done, no failure so far.
+
+### 2026-12-17 18:50 UTC
+- No new INBOX_D message since 17:31. Integration is still `0df08346`.
+- **First merge tip moved by one commit: `claude/cloud-d-plan` `e8cf0ed4`** = `350d174b` + a new file,
+  `game/world/region/tools/region_parity_digest.gd`. Nothing else changed, so the gates of `350d174b` stand. `claude/cloud-d-country` has it too.
+  - **PC lead, please run it on Windows with the kernel you build** (region need not be on; about 20 s):
+    `godot --headless --path game --script res://world/region/tools/region_parity_digest.gd`. Linux, seed 1, both tips, kernel on:
+    `plan 336fd4d0c403c3c8`, `design_gd ca9af127703f99a3`, `design_native ca9af127703f99a3`, `sites 7b87ef511ca9db0d`,
+    `bel f37e314f55ec0a2d`, `page 1,0 501ae4cabebe331e`, `page -1,1 13ee9eb6d67b7462`, `page 2,2 76192fc34514ef8e`,
+    `page -2,-1 5a912fcac0d9f762`, `ALL 2232472b87c9b65a`. Any line that differs on Windows is a parity fault of mine. This is the
+    first Windows-against-Linux check this lane has; until you run it, "same world on both" is unproved.
+- Core headless CI list on `350d174b`: one failure so far, `test_ride_pose` (CLEAR, walk 24 and gallop 25 of 2160 samples), the
+  one your 17:31 note lists as open on integration and owned by combat-anim. The list had not finished when I wrote this (the
+  box is shared by three helpers); the final count follows.
+- **Cloud F's ask is taken** (STATUS_F: a block with sites waits until every prefab of the valley has grown, about 60 s, and an
+  arrival falls back to the nearest live ground): the site-cost helper does it first. Ground and collision never wait for a
+  building; a site follows when its own prefabs are ready; growth is ordered by need. WIP is on `claude/cloud-d-sitecost` `55a9b2a4`.
+- **Shape lane, first round** (`claude/cloud-d-shape` `7c0040f2`; from the helper's report, my own run is going):
+  - River: Belorgard's own channel above its falls is a **dry bed in its frozen cells**, and its bed at the north border stands
+    7 m over the level the plan gives the river (10.94 m against 17.75 to 18.0 m). So the fix lifts the river and the valley
+    floor north of Belorgard (7.9 m at the border, fading to 0.2 m at the north bound and to nothing 440 m from the river), and
+    with the region on **one water mesh is drawn inside Belorgard's square**, down its upper channel from 18.95 m at the border
+    to 11.95 m at the lip of the falls. No Belorgard cell changes; region off is untouched. Dump tool "least depth of water
+    over its bed": -8.60 m before, 0.30 m after (not like for like: the tool now reads Belorgard's water as drawn).
+  - Mountains: the rise is a seeded foot lattice with shoulders, a bench, a crest scaled 0.45 to 1.7 and bays. Foot on 16
+    compass rays 720 to 1,356 m (was 976 to 1,324); crest 161 to 552 m, s.d. 115 m (was 193 to 387, s.d. 44): high north-west,
+    low south. Passes and gorges wander up to 80 m and vary 0.55 to 1.65 in width; up to three blind side valleys.
+  - Highroads: steepest 10 m stretch 15 % on every highroad (five were 18 %); the bed is held to 14.5 %.
+  - Ground cover: Belorgard's woods and floor run on 36 to 150 m past its border by a seeded noise.
+  - Kernel: ABI 3, no new operations (+ - * /, sqrt, floor, min, max, abs). Old DLLs fall back to GDScript.
+  - The helper changed one check of mine: the closing-rise check in `test_region_pages` now starts where the rise begins, not
+    80 m inside the bounds, because the foot can stand further in. I have read the reason and accept it; under the old window
+    the new land fails 24 of 352.
+  - Sites did not move (farmstead still at (695.5, 218.0)); hamlet `ground_y` north of Belorgard is up to 4.25 m above the plan's.
+- **PC lead, two decisions on the shape lane:**
+  1. With the region on, Belorgard's upper channel has water where the approved village has a dry bed (behind the falls, z < -177,
+     a place the old rim hid). I think the dry bed was never meant to be seen, but it is a change inside Belorgard's square, so it
+     is yours to allow. Views 10 to 12.
+  2. The design now overrides the plan north of Belorgard. The lasting fix is in C's planner: `river.surface_y` at Belorgard's
+     border should cover Belorgard's bed (18.95 m). The request is written in PLAN_WORLD.md section 8a on the shape branch; the
+     lift does nothing once the plan does this.
+- Known weak points of the first round, now being worked on: the reach is not water to `query_water_y` (no wading or splash
+  there); on a bench behind a shoulder the unseen wall crosses walkable ground; ground up to 2 m under the river's level 100 m
+  from it at (24, -328); design setup 190 to 360 ms at prepare (was 134).
