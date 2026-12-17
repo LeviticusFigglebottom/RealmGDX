@@ -8,6 +8,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform float cut = 0.0;                 // 0: whole walls. 1: cut away
 uniform vec3 hero = vec3(0.0);           // the hero's feet
 uniform vec3 foe = vec3(0.0);            // the chest of whoever he is locked on (or his own)
+uniform vec2 room_lo = vec2(-1e6);       // the room he is in (x, z): what lies beyond it sinks into the dark
+uniform vec2 room_hi = vec2(1e6);
 uniform float ring = 5.0;                // metres of floor round him kept clear
 uniform float glow = 0.0;
 
@@ -24,7 +26,7 @@ float between(vec3 p, vec3 lens, vec3 c) {
 	d /= len;
 	float t = dot(p - lens, d);
 	float off = length(p - lens - d * t);
-	return (1.0 - smoothstep(0.75, 1.0, off)) * (1.0 - smoothstep(len - 0.55, len - 0.35, t));
+	return (1.0 - smoothstep(0.95, 1.35, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t));
 }
 
 float grain(vec2 p) {
@@ -39,7 +41,7 @@ void fragment() {
 		// How far in front of the hero, along the ground, this point is.
 		float nearer = dot(hero.xz - wp.xz, flat_dir);
 		float up = wp.y - hero.y;
-		float a = smoothstep(0.9, 1.5, nearer) * step(0.45, up);
+		float a = smoothstep(0.55, 1.1, nearer) * step(0.45, up);
 		if (up > 0.15) {
 			a = max(a, max(between(wp, lens, hero + vec3(0.0, 1.0, 0.0)), between(wp, lens, foe)));
 		}
@@ -52,7 +54,9 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = COLOR.rgb * (1.0 - glow);
-	EMISSION = COLOR.rgb * glow;
+	vec2 out_by = max(max(room_lo - wp.xz, wp.xz - room_hi), vec2(0.0));
+	float seen = mix(1.0, mix(1.0, 0.05, smoothstep(0.3, 1.8, length(out_by))), cut);
+	ALBEDO = COLOR.rgb * (1.0 - glow) * seen;
+	EMISSION = COLOR.rgb * glow * seen;
 	ROUGHNESS = 0.94;
 }

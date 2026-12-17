@@ -961,6 +961,8 @@ func _build_embedded_dungeon() -> void:
 		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
 		d_vis_holder.add_child(bmi)
 		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
+		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
+			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
 
 	LoadTrace.add("dungeon.chunks_merge", lt)
 	lt = Time.get_ticks_usec()

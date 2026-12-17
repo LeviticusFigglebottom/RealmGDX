@@ -1051,7 +1051,7 @@ func _update_interior_camera(feet: Vector3, eff_dt: float, snap: bool, shake_off
 				_lock_side = signf(off)
 			var err := wrapf(line + interior.side_angle * _lock_side - cam_yaw, -PI, PI)
 			# A dead zone: small shifts of the fight do not move the camera at all.
-			err = signf(err) * maxf(0.0, absf(err) - 0.22)
+			err = signf(err) * maxf(0.0, absf(err) - 0.2)
 			var step := interior.yaw_rate * eff_dt
 			cam_yaw += clampf(err * minf(1.0, 5.0 * eff_dt), -step, step)
 		cam_pitch = lerpf(cam_pitch, interior.pitch, 1.0 - exp(-4.0 * eff_dt))

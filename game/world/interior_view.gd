@@ -14,22 +14,27 @@ const RATE := 8.0
 
 var boom := 6.6                  # metres
 var fov := 48.0                  # a longer lens than outdoors: upright walls stay upright in the frame
-var pitch := -0.62               # radians; the resting look down
+var pitch := -0.66               # radians; the resting look down
 var pitch_min := -1.05
 var pitch_max := -0.42
-var side_angle := 0.60           # a locked fight: radians off the hero-foe line
+var side_angle := 0.85           # a locked fight: radians off the hero-foe line
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
-var yaw_rate := 2.6              # rad/s at most while locked
+var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
 ## a cold one behind the fight for the rim, a faint warm one from the lens. The room itself stays dark.
 const BODY_LAYER := 1 << 12
+const HERO_LAYER := 1 << 13        # the hero alone: his own light from the lens, so dark clothes still read
+
+var rooms: Array[AABB] = []      # world boxes of the rooms; empty: nothing beyond is dimmed
 
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
 var _rim: OmniLight3D
 var _fill: OmniLight3D
+var _key: OmniLight3D
+var _room := AABB()
 var _under: MeshInstance3D
 
 
@@ -52,7 +57,9 @@ func glow_material() -> ShaderMaterial:
 ## where walls are cut away). `host` owns them.
 func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void:
 	_rim = _body_light(host, "InteriorRim", Color(0.66, 0.78, 1.0), 5.0, 9.0)
-	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 3.2, 12.0)
+	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.0, 12.0)
+	_key = _body_light(host, "InteriorHeroKey", Color(1.0, 0.90, 0.78), 2.2, 12.0)
+	_key.light_cull_mask = HERO_LAYER
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(half, half) * 2.0
 	var sh := Shader.new()
@@ -84,12 +91,12 @@ func _body_light(host: Node3D, n: String, c: Color, energy: float, reach: float)
 	return l
 
 
-## Puts everything drawn under `n` on the bodies' layer (and takes it off again).
+## Puts everything drawn under the hero `n` on the lit bodies' layers (and takes it off again).
 static func light_body(n: Node, on: bool) -> void:
 	if n is GeometryInstance3D:
 		var g := n as GeometryInstance3D
-		g.layers = (g.layers | BODY_LAYER) if on else (g.layers & ~BODY_LAYER)
-	for c in n.get_children():
+		g.layers = (g.layers | BODY_LAYER | HERO_LAYER) if on else (g.layers & ~(BODY_LAYER | HERO_LAYER))
+	for c in n.get_children(true):           # (a rig's merged skin is an internal child)
 		light_body(c, on)
 
 
@@ -120,17 +127,36 @@ func frame_group(hero: Vector3, rows: Array, locked_id: String) -> Dictionary:
 
 ## `on`: the lens is in this view now. The walls fade out and in over about 0.2 s (dt <= 0: at once).
 func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe: Vector3 = Vector3.INF) -> void:
-	for n: Node3D in [_rim, _fill, _under]:
+	for n: Node3D in [_rim, _fill, _key, _under]:
 		if is_instance_valid(n):
 			n.visible = on
 	if on and is_instance_valid(_rim):
 		var away := Vector3(-sin(look_yaw), 0.0, -cos(look_yaw))
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
+		_key.global_position = _fill.global_position
+	_track_room(hero_feet, dt)
 	var want := 1.0 if on else 0.0
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:
 			m.set_shader_parameter(&"cut", cut)
+			if not rooms.is_empty():
+				m.set_shader_parameter(&"room_lo", Vector2(_room.position.x, _room.position.z))
+				m.set_shader_parameter(&"room_hi", Vector2(_room.end.x, _room.end.z))
 			m.set_shader_parameter(&"hero", hero_feet)
 			m.set_shader_parameter(&"foe", foe if foe.is_finite() else hero_feet + Vector3(0.0, 1.0, 0.0))
+
+
+## The lit box glides from room to room as he walks; in a passage it is the passage about him and the rooms it joins
+## stay half seen.
+func _track_room(p: Vector3, dt: float) -> void:
+	if rooms.is_empty():
+		return
+	var want := AABB(p - Vector3(3.5, 1.0, 3.5), Vector3(7.0, 4.0, 7.0))
+	for r: AABB in rooms:
+		if r.grow(0.1).has_point(p + Vector3(0.0, 0.5, 0.0)):
+			want = r
+			break
+	var k := 1.0 - exp(-6.0 * dt) if dt > 0.0 and _room.size != Vector3.ZERO else 1.0
+	_room = AABB(_room.position.lerp(want.position, k), _room.size.lerp(want.size, k))

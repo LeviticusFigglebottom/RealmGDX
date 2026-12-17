@@ -62,9 +62,9 @@
         "skeleton": {"hp": 64.0, "damage": 19.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
         "giant_spider": {"hp": 90.0, "damage": 17.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
         "goblin_tribe": {"hp": 64.0, "damage": 18.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0,
-          "pack_tokens": 1, "pack_stagger_s": 0.75, "pack_gap_s": 0.55, "greed_s": 2.0, "greed_tokens": 3, "flank": true, "flank_m": 2.4, "flank_speed_mps": 1.8,
+          "pack_tokens": 1, "pack_stagger_s": 0.75, "pack_gap_s": 0.55, "greed_swings": 4, "greed_tokens": 3, "flank": true, "flank_m": 2.4, "flank_speed_mps": 1.8,
           "lunge_m": 1.1, "lunge_cool_s": 1.3, "behind_mult": 1.5,
-          "pack_doc": "A pack that fights fair until the hero is greedy. pack_tokens of them may wind up at once (pack_stagger_s apart; none starts for pack_gap_s after a blow), the rest circle at flank_m to the edge of his guard, and each can lunge in from lunge_m beyond its reach. None begins a blow from outside the arc a guard covers. But a hero who swings on for greed_s without a pause draws the others in: greed_tokens at once, from anywhere, and a blow from behind his shoulders does x behind_mult."}
+          "pack_doc": "A pack that fights fair until the hero is greedy. pack_tokens of them may wind up at once (pack_stagger_s apart; none starts for pack_gap_s after a blow), the rest circle at flank_m to the edge of his guard, and each can lunge in from lunge_m beyond its reach. None begins a blow from outside the arc a guard covers. But a hero who strikes greed_swings times in a row without a guard, a dodge or a pause draws the others in: greed_tokens at once, from anywhere, and a blow from behind his shoulders does x behind_mult."}
       }
     }
   }

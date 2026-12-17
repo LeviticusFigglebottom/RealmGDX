@@ -1030,22 +1030,26 @@ const FLANK_RAD := 0.8
 const BACK_RAD := 1.0                # past this off his facing a guard (60 degrees either way) would not cover it
 
 
-## P3: the pack and a greedy hero. Swinging on and on without a pause (GREED_PAUSE_S) for barrow.species.<id>.greed_s
-## draws the rest in: greed_tokens of them may strike at once, with no breath between, and from anywhere. Until then the pack fights fair.
-const GREED_PAUSE_S := 0.2
-var _swings_by_actor: Dictionary = {}        # actor_id -> [since, last], sim seconds
+## P3: the pack and a greedy hero. barrow.species.<id>.greed_swings blows in a row, without a guard, a dodge or a
+## pause (GREED_PAUSE_S) between them, draw the rest in: greed_tokens of them may strike at once, with no breath
+## between, and from anywhere. Until then the pack fights fair.
+const GREED_PAUSE_S := 0.5
+var _swings_by_actor: Dictionary = {}        # actor_id -> [blows in a row, the last one's swing_id, sim time it was seen]
 
 func _is_greedy(actor: RigActor, t: Dictionary) -> bool:
-	var limit := float(t.get("greed_s", 0.0))
-	if limit <= 0.0:
+	var limit := int(t.get("greed_swings", 0))
+	if limit <= 0:
 		return false
-	var sw: Array = _swings_by_actor.get(actor.actor_id, [sim_time, -INF])
-	if sim_time - float(sw[1]) > GREED_PAUSE_S:
-		sw = [sim_time, -INF]
+	var sw: Array = _swings_by_actor.get(actor.actor_id, [0, -1, -INF])
 	if actor.fsm.is_attack():
-		sw[1] = sim_time
+		if int(sw[1]) != actor.fsm.swing_id:
+			sw[0] = int(sw[0]) + 1 if sim_time - float(sw[2]) <= GREED_PAUSE_S else 1
+			sw[1] = actor.fsm.swing_id
+		sw[2] = sim_time
+	elif actor.fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE] or sim_time - float(sw[2]) > GREED_PAUSE_S:
+		sw[0] = 0
 	_swings_by_actor[actor.actor_id] = sw
-	return float(sw[1]) > 0.0 and sim_time - float(sw[0]) >= limit
+	return int(sw[0]) >= limit
 
 
 ## P3: a pack species never begins a blow from outside the arc the hero's guard covers: it holds off until it has come
