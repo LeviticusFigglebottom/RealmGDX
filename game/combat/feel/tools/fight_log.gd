@@ -458,7 +458,8 @@ func _watch(foes: Array, a: Object) -> void:
 			if st == "windup":
 				_windup_start[id] = _t
 				_event("windup", {"id": id, "heavy": bool(r.get("heavy", false)), "windup_s": snappedf(float(r.get("windup_sec", 0.0)), 0.01)})
-				if _frames:
+				var camw := root.get_viewport().get_camera_3d()
+				if _frames and camw != null and camw.is_position_in_frustum((r.get("feet", r.get("pos", Vector3.ZERO)) as Vector3) + Vector3(0, 1.0, 0)):
 					_want_strip("windup_heavy" if bool(r.get("heavy", false)) else "windup")
 			elif st == "staggered":
 				_event("reel", {"id": id})
@@ -534,6 +535,10 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 		var thp: Vector3 = threat.get("feet", threat.get("pos", hero))
 		face = Vector3(thp.x - hero.x, 0.0, thp.z - hero.z)
 	a.call("command", &"look", {"yaw": atan2(face.x, face.z)})
+	if _view == &"fp":
+		var pcv: Variant = _lv.get("player_ctrl")
+		pcv.set("cam_yaw", atan2(face.x, face.z) + PI)      # first person: the eye looks where the hero faces
+		pcv.set("cam_pitch", -0.08)
 
 	# React to every wind-up in reach as it starts (once per wind-up), not only the nearest one's.
 	for r: Dictionary in alive:

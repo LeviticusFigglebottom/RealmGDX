@@ -59,7 +59,7 @@
       "gap_doc": "One occupant winds up at a time; after a blow the next may begin this long after (the road's attack-token beat).",
       "doc": "The Hollowbone Barrow's occupants. windup_s is the read the player gets (hold before the blow, floor 0.40); recover_s the opening after each blow; reel_s how long a parried or poise-broken occupant reels (a riposte opening); poise how much it takes to break.",
       "species": {
-        "skeleton": {"hp": 80.0, "damage": 24.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
+        "skeleton": {"hp": 70.0, "damage": 24.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
         "giant_spider": {"hp": 90.0, "damage": 24.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
         "goblin_tribe": {"hp": 70.0, "damage": 18.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0,
           "pack_tokens": 3, "pack_stagger_s": 0.35, "pack_gap_s": 0.5, "flank": true, "flank_m": 1.6, "flank_speed_mps": 1.8,

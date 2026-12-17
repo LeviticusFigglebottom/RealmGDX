@@ -448,7 +448,7 @@
         "source": "data/ai/combat_enemies.json",
         "attacks": {
           "light_slash": {
-            "windup_f": 27,
+            "windup_f": 36,
             "active_f": 9,
             "recover_f": 30,
             "cue": "glint",
@@ -460,9 +460,9 @@
             "poise": 12
           },
           "combo_second": {
-            "windup_f": 24,
+            "windup_f": 30,
             "active_f": 9,
-            "recover_f": 45,
+            "recover_f": 54,
             "cue": "glint",
             "cue_lead_f": 10,
             "parryable": true,
@@ -491,7 +491,7 @@
           "overhead_chop": {
             "windup_f": 51,
             "active_f": 12,
-            "recover_f": 66,
+            "recover_f": 78,
             "cue": "glint_heavy",
             "cue_lead_f": 10,
             "parryable": true,
@@ -501,7 +501,7 @@
             "poise": 30
           },
           "sweep": {
-            "windup_f": 39,
+            "windup_f": 45,
             "active_f": 14,
             "recover_f": 54,
             "cue": "glint_heavy",
@@ -548,9 +548,9 @@
         "source": "data/ai/combat_enemies.json",
         "attacks": {
           "strike": {
-            "windup_f": 33,
+            "windup_f": 45,
             "active_f": 10,
-            "recover_f": 32,
+            "recover_f": 36,
             "cue": "glint",
             "cue_lead_f": 10,
             "parryable": true,

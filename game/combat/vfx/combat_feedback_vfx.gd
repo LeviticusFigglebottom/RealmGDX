@@ -64,6 +64,7 @@ const TELEGRAPH_CUBES := ARC_SEGMENTS * 2 + CHEVRON_PARTS + GLINT_PARTS         
 const TELEGRAPH_CUBES_HEAVY := ARC_SEGMENTS * 2 + CHEVRON_PARTS * 2 + GLINT_PARTS   # a heavy blow's
 const BLOCK_SPARK_CUBES := 8
 const IMPACT_STAR_SCREEN := 0.035         # P3: a landed blow's contact star, at least this much of the screen height
+const BLOCK_MOTE_SCREEN := 0.008          # P3: a block spark mote, at least this much (still a mote, not a blob)
 const IMPACT_MOTE_SCREEN := 0.012         # P3: and each impact mote at least this much (they read at 5-8 m)
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
@@ -296,6 +297,7 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 		c["vel"] = (c["vel"] as Vector3) * (1.35 if k < 3 else 1.0)
 		c["life"] = float(c["life"]) * (0.7 if k < 3 else 1.0)
 		c["max_life"] = c["life"]
+		c["min_screen"] = BLOCK_MOTE_SCREEN
 	# A timber shield throws two wood chips with it.
 	if timber:
 		n += _burst(at, -normal + Vector3.UP, COLOR_BLOCK_TIMBER, 2, 60.0, 1.6, 0.34, 1.0, 0.04)
@@ -306,8 +308,16 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
-	_flash_cube(at)
-	return 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.2, 0.30, 2.0, 0.06)
+	_flash_cube(at, 3.0, 0.1)
+	var first := _cubes.size()
+	var n := 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.6, 0.30, 2.0, 0.0)
+	# P3: separate motes with a falloff, like the block spark: the first two white-hot and small.
+	for i in range(first, _cubes.size()):
+		var k := i - first
+		_cubes[i]["color"] = COLOR_FLASH if k < 2 else (COLOR_PARRY if k < 4 else BLOCK_SPARK_RAMP[2])
+		_cubes[i]["size"] = (1.0 if k < 2 else 2.0) * VOXEL
+		_cubes[i]["min_screen"] = BLOCK_MOTE_SCREEN
+	return n
 
 
 ## A landed hit: 3 cubes in the target's material colour and a contact flash. They fly at once and are gone
@@ -482,7 +492,9 @@ func spawn_heavy_burst(at: Vector3, normal: Vector3, spec: Dictionary, factor: f
 		return 0
 	var made := 0
 	if _cubes.size() < MAX_BURST_CUBES:
-		_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.16, "max_life": 0.16, "size": 4.0 * VOXEL * factor,
+		# (P3 round three: 4 x factor voxels was a 40 cm white slab over the target's face; the contact star carries
+		# the flash now, this is a short hot core)
+		_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.1, "max_life": 0.1, "size": minf(2.5 * factor, 5.0) * VOXEL,
 			"color": COLOR_FLASH, "hang": 1.0})
 		made += 1
 	var cols: Array = spec.get("colors", ["#ffffff"])
