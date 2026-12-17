@@ -243,3 +243,45 @@ cells, 16 % of the house lost, same burn hash). The p95 swings 1.2 -> 5.6 ms on 
 thread time per frame, which a 3-4x oversubscribed shared box inflates. A failure here on the cloud box means
 "rerun alone"; the PC's number is the one to trust. (If wanted: the cloud runner could rerun a perf-labelled failure
 once before calling it, but that is the owner's call; not changed here.)
+
+### F10. test_ws5b_granary_mesh failed once inside the 187b7e51 core run: load, not real
+
+- `[FAIL] RELIEF: no main-thread slice over 33 ms — 37.89 ms` (18/19), in the core run at load ~10; the test's own
+  control frame that run was 89.7 ms ("this box's noise").
+- Alone on `d1a0c32f`, twice: 19/19, the same slice 15.30 ms and 1.42 ms. Environmental (shared box); no action.
+
+### F11. test_valley_load_stress: a script error at exit after ALL_PASS (real, caught by the new rule, F8)
+
+- Log, after `VALLEY_LOAD_STRESS ALL_PASS passed=6 failed=0`:
+  `SCRIPT ERROR: Static variable does not exist anymore. Since the order in which static variables are destructed is
+  arbitrary, ...` `at: LoadTrace.wait_group (res://core/load_trace.gd:28)` followed by
+  `ERROR: Pages in use exist at exit in PagedAllocator: N16WorkerThreadPool5GroupE`.
+- Reproduces every time: 187b7e51 core run, d1a0c32f alone twice (3/3). Exit code 0, so today's gate passes.
+- Cause (reading, not bisected with Godot): `LoadTrace.wait_group()` reads the static `pump` Callable; it came in
+  with `cd4a1ab7` "P1 perf close-out" (not in 3dd7b6eb or 73719551). A worker group (most likely the barrow/prefetch
+  worker started during the valley load) is still running when the test quits, and its `wait_group` runs after
+  GDScript statics are torn down; the PagedAllocator line says a WorkerThreadPool group was never waited. The checks
+  are all done by then, so the test result is right; the same race could bite on a real quit during a load.
+  Owner: prod-perf (wait for / cancel the prefetch group on exit, or make the test wait for it before `quit`).
+
+### F8. Runner: a suite that exits 0 after a script error now fails (task 3, PC lead request)
+
+- Change (on this branch, merged with integration 187b7e51 first): `tools/ci/run_godot_headless_ci.sh` greps each Godot
+  suite's log for `SCRIPT ERROR|Parse Error|Failed to load script`; any such line not allowed for that suite in the
+  new `tools/ci/script_error_allowlist.txt` (rows: suite TAB regex TAB reason; a row without a reason is rejected)
+  makes the suite FAIL (`FAIL (script error, exit 0)`), prints the first lines, and lists them under the summary.
+  `tools/ci/run_godot_headless_ci.ps1`: the same rule, reading Godot's own log written with `--log-file` (checked on
+  Linux that 4.8-beta5 writes the same lines there), case-sensitive match, temp dir removed at the end.
+  **The .ps1 part is untested on Windows** (no PowerShell here); it is ~35 lines, the suite tables are untouched
+  (the .sh still parses them: `--list` gives 112 core / 129 full).
+- Tested on Linux in a scratch worktree with a probe suite that loads a script with a parse error and exits 0:
+  before, PASS; with the rule, `FAIL` with `SCRIPT ERROR: Parse Error: Expected parameter name.`; with an allow-list
+  row for it, PASS; a row without a reason stops the runner (exit 2).
+- The allow-list starts empty: no suite in the runs so far prints such a line on purpose.
+- Suites the rule catches today (exit 0 + script error), from the logs of every run in this report:
+
+  | Suite | Commit(s) | Error line |
+  |---|---|---|
+  | test_valley_load_stress | 187b7e51, d1a0c32f | `SCRIPT ERROR: Static variable does not exist anymore. ...` at `LoadTrace.wait_group (res://core/load_trace.gd:28)` (F11) |
+
+  (Updated as the baseline core and full runs finish.)
