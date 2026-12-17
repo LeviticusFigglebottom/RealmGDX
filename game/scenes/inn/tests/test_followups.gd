@@ -115,6 +115,12 @@ func _go() -> void:
 	await frames(6)
 	await process_frame
 	var prompt: Label = sc.hud.get("_prompt")
+	# Harl stands at the bar beside this spot (about 0.4 m away), so the prompt can name him for a few frames
+	# before it settles on Marta. Wait for Marta's prompt (up to a second) rather than reading the first frame.
+	for _w in 60:
+		if prompt.text.contains("Marta"):
+			break
+		await process_frame
 	var before := prompt.text
 	var bark: Label3D = BarkLabel.spawn(b, marta.global_position + Vector3(0, 1.7, 0), "Gods' teeth, *hums a little tune*", 8.0, 20, marta.actor_id)
 	await process_frame
