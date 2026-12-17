@@ -217,7 +217,13 @@ $godotSuites = @(
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
     @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" },
     @{ Name = "test_review_loot_provenance_text"; Script = "res://crafting/tests/test_review_loot_provenance_text.gd" },
-    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" }
+    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" },
+    # Cloud I's repaired suites (outside CI before 0df08346): the hamlet's notice board and stations by E; the swim
+    # detach and the needs; the pause menu's input and prefs wiring; the integrated valley and its walk tour.
+    @{ Name = "test_wave7_hamlet_stations"; Script = "res://tests/wave7_hamlet/test_wave7_hamlet_stations.gd" },
+    @{ Name = "test_swim_and_needs"; Script = "res://surfaces/tests/test_swim_and_needs.gd" },
+    @{ Name = "test_input_and_prefs_wiring"; Script = "res://actors/player/tests/test_input_and_prefs_wiring.gd" },
+    @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" }
 )
 
 if ($Profile -eq "full") {
@@ -243,7 +249,9 @@ if ($Profile -eq "full") {
         # WS8: the Sunken Vault scene mounts the shared WorldHudOrchestrator (generates the vault, about 40 s).
         @{ Name = "test_ws8_vault_hud"; Script = "res://scenes/dungeon/tests/test_ws8_vault_hud.gd" },
         # valley-crash: 10 valley loads/frees, 3 craft jobs, 100 adversarial craft rounds, 3000 race rounds (~15 min).
-        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" }
+        @{ Name = "test_valley_load_stress_long"; Script = "res://tests/world/test_valley_load_stress_long.gd" },
+        # Cloud I: the grand audit's whole-game walk (G01..G44; about five minutes).
+        @{ Name = "test_grand_full_game_e2e"; Script = "res://tests/grand_audit/test_grand_full_game_e2e.gd" }
     )
 }
 
