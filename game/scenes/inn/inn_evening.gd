@@ -2269,7 +2269,7 @@ static func head_top(who: RigActor) -> float:
 	var y := -INF
 	for c: Vector3 in head_corners(who):
 		y = maxf(y, c.y)
-	return clampf(y - face_point(who).y + 0.16, TalkLens.TOP_M, 1.05) if y > -INF else TalkLens.TOP_M
+	return clampf(y - face_point(who).y + 0.24, TalkLens.TOP_M, 1.05) if y > -INF else TalkLens.TOP_M
 
 
 func compose_shot(a: RigActor, n: RigActor) -> Dictionary:
@@ -2467,10 +2467,13 @@ func shot_quality(c: Vector3, _ph: Vector3, _nh: Vector3, a: RigActor, n: RigAct
 	var crown := Vector3.ZERO                          # the middle of the hat's top: the box's own corners stand out past any hat
 	var hc := head_corners(n)
 	hc.sort_custom(func(p: Vector3, q: Vector3) -> bool: return p.y > q.y)
+	var chin := Vector3.ZERO
 	for k2 in mini(4, hc.size()):
 		crown += hc[k2] * 0.25
+		chin += hc[hc.size() - 1 - k2] * 0.25
 	var crown_y := screen_box(xf, [crown], fov).end.y if hc.size() == 8 else nr.end.y
-	var in_frame := crown_y < 0.98 and nr.position.y > floor_y and foot > floor_y and absf(nr.get_center().x) < 0.35
+	var chin_y := screen_box(xf, [chin], fov).position.y if hc.size() == 8 else nr.position.y
+	var in_frame := crown_y < 0.98 and chin_y > floor_y and foot > floor_y and absf(nr.get_center().x) < 0.35
 	# The listener's own figure is not drawn in a talk (TalkLens.enter): their head can neither fill the picture nor hide the
 	# face. (test_followups F1 holds the lens to it.)
 	var face_hidden := 0.0

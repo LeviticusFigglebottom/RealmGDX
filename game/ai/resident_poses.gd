@@ -182,8 +182,8 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"lower_arm_l", Vector3(-30.0, 0.0, 0.0))
 			_plus(p, &"head", Vector3(0.0, 38.0 * sin(t * 0.28), 0.0))
 		&"guard_talk":
-			# The spear upright, the face kept for whoever speaks.
-			_put(p, &"upper_arm_r", Vector3(-22.0, 0.0, -8.0))
+			# The spear upright and out to the side, the face kept for whoever speaks.
+			_put(p, &"upper_arm_r", Vector3(-14.0, 0.0, -30.0))
 			_put(p, &"lower_arm_r", Vector3(-72.0, 0.0, 0.0))
 		&"patrol":
 			_put(p, &"upper_arm_r", Vector3(-22.0, 0.0, -8.0))

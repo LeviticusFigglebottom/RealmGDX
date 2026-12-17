@@ -22,6 +22,7 @@ const LISTENER_LENS_M := 1.2
 const TOP_M := 0.62                                  # the picture: from this far over the middle of the face...
 const FOOT_M := 0.62                                 # ...to this far under it (the shoulders)
 const WORLD_MASK := 1
+const FACE_LIGHT := 0.8                              # the lens's own small light on the face
 
 var _key: OmniLight3D = null
 var _hidden := {}                                    # the listener's figure while we look past it: geometry -> its layers
@@ -64,6 +65,15 @@ func _hide(rig: VoxelRig) -> void:
 		(g2 as GeometryInstance3D).layers = 0
 
 
+## The sun lights a face well enough by itself: the small light goes down by as much as `sun` falls on it from the
+## lens's side (null: indoors).
+func meet_sun(sun: DirectionalLight3D, face: Vector3, at: Vector3, skip: Array[RID]) -> void:
+	var lit := 0.0
+	if sun != null and sun.is_visible_in_tree() and not _blocked(get_world_3d().direct_space_state, face, face + sun.global_basis.z * 60.0, skip):
+		lit = clampf(sun.light_energy, 0.0, 1.0) * clampf(0.35 + sun.global_basis.z.dot((at - face).normalized()), 0.0, 1.0)
+	_key.light_energy = FACE_LIGHT * (1.0 - 0.9 * lit)
+
+
 ## A cut: the next frame() does not glide from the last speaker's face.
 func cut() -> void:
 	_face = Vector3.INF
@@ -77,7 +87,7 @@ func _init() -> void:
 	_key = OmniLight3D.new()
 	_key.name = "TalkKey"
 	_key.light_color = Color(1.0, 0.84, 0.66)
-	_key.light_energy = 0.8
+	_key.light_energy = FACE_LIGHT
 	_key.light_specular = 0.0
 	_key.omni_range = 3.6
 	_key.omni_attenuation = 0.8

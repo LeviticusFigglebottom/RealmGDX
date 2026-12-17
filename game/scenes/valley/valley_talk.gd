@@ -335,6 +335,11 @@ func interact_from_player() -> bool:
 
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
+func _sun() -> DirectionalLight3D:
+	var air: Variant = host.get("atmosphere_rig") if host != null else null
+	return air.get("sun_light") as DirectionalLight3D if air is Node else null
+
+
 func _speaker() -> Dictionary:
 	var r := _residents()
 	var me := _player_body()

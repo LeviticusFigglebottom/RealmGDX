@@ -237,6 +237,11 @@ func close() -> void:
 	_stop_hold()
 
 
+## The light of the hour, where the talk is under the sky (else null).
+func _sun() -> DirectionalLight3D:
+	return null
+
+
 ## The speaker's portrait while the panel is open (TalkLens). Presentation only.
 func _tick_lens() -> void:
 	var me := _player_body() if is_open() and talking != 0 else null
@@ -264,6 +269,7 @@ func _tick_lens() -> void:
 		if me is CollisionObject3D:
 			skip.append((me as CollisionObject3D).get_rid())
 		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
+		lens.meet_sun(_sun(), face, shot.at, skip)
 	if not lens.current:
 		lens.enter(_own_camera(), me)
 	_speaker_looks(float(shot.face_yaw))
