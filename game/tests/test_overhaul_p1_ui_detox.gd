@@ -219,6 +219,10 @@ func _run() -> void:
 
 	var digest := RealmRng.hash_variant(_digest_records)
 	print("\n=== Phase 1 Summary: %d PASSED, %d FAILED | Digest: %s ===" % [_passed, _failed, digest])
+	# A script that fails to compile aborts its section without a FAIL: missing checks are a failure.
+	if _passed + _failed < 20:
+		printerr("[FAIL] only %d of 20 checks ran" % (_passed + _failed))
+		_failed += 1
 	quit(0 if _failed == 0 else 1)
 
 

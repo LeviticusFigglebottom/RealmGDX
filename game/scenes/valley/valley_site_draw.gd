@@ -84,7 +84,7 @@ func poll() -> void:
 	for i in range(_jobs.size() - 1, -1, -1):
 		var j: Dictionary = _jobs[i]
 		if WorkerThreadPool.is_task_completed(int(j.task)):
-			WorkerThreadPool.wait_for_task_completion(int(j.task))
+			LoadTrace.wait_task(int(j.task))
 			_jobs.remove_at(i)
 			_apply_job(j)
 
@@ -96,7 +96,7 @@ func finish() -> void:
 		_done(p)
 	_patches.clear()
 	for j: Dictionary in _jobs:
-		WorkerThreadPool.wait_for_task_completion(int(j.task))
+		LoadTrace.wait_task(int(j.task))
 		_apply_job(j)
 	_jobs.clear()
 

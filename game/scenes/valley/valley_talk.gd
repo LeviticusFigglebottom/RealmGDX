@@ -133,11 +133,60 @@ func _add_generated(cand: Dictionary) -> int:
 	return id
 
 
+## mount-b: Maud Harrow of Harrow's Stable (ValleyMounts draws and schedules her) as one of Belorgard's people: she
+## joins on first talk with her own name, her trade and her whistle. Deterministic traits (RealmRng by her key).
+func maud_person() -> int:
+	var d := _deeds()
+	var st: Object = _store()
+	if d == null or st == null:
+		return 0
+	var key := ValleyMounts.MASTER_KEY
+	var id := d.person_by_key(key)
+	if id != 0:
+		return id
+	var seed := int(_session().get(&"world_seed")) if _session() != null and _session().get(&"world_seed") != null else 1
+	var eid := AiData.key_id(key)
+	var traits: Array = []
+	for i in 8:
+		traits.append(RealmRng.draw_int_range(seed, eid, RealmRng.STREAM_GEN_TRAITS, i, 0, -20, 60))
+	id = st.call(&"add_person", {"key": key, "name": "Maud Harrow", "first": "Maud", "role": "role.herder",
+		"traits": traits, "quirks": ["whistles"], "age_band": "adult", "sex": "f", "wealth": 40, "job": "stablemaster",
+		"home": st.get(&"venue"), "location": st.get(&"venue")})
+	st.call(&"advance_ticks", 0)
+	return id
+
+
+func _mounts() -> ValleyMounts:
+	return host.get_node_or_null("ValleyMounts") as ValleyMounts if host != null else null
+
+
+func _is_maud(npc: int) -> bool:
+	return npc != 0 and _resident_key(npc) == ValleyMounts.MASTER_KEY
+
+
+## Maud's menu: her own topics (the horse, the road, her family, how a stranger earns Bramble, what she has heard,
+## the trade), what folk say of the player, farewell. The town's generic charm / bribe / threaten are not hers.
+func _maud_menu(menu: Array) -> Array:
+	var m := _mounts()
+	var out: Array = m.master_topics() if m != null else []
+	for row: Dictionary in menu:
+		if String(row.get("id", "")) in ["topic:your_deeds", "topic:why", "farewell"]:
+			out.append(row)
+	return out
+
+
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := ValleyOpening.of(host).enrich(player_slot, resp)
 	var npc := int(out.get("npc", 0))
 	_speak(npc, out.get("lines", []))
 	if npc == 0 or bool(out.get("closed", false)):
+		return out
+	if _is_maud(npc):
+		if opening and _mounts() != null:
+			var lines: Array = out.get("lines", [])
+			lines.append({"who": npc, "text": _mounts().master_greeting(), "kind": "maud"})
+			out["lines"] = lines
+		out["menu"] = _maud_menu(out.get("menu", []))
 		return out
 	if opening:
 		_offer.erase(npc)
@@ -219,7 +268,48 @@ func _hook_lines(resp: Dictionary, npc: int, n: Dictionary) -> void:
 	resp["lines"] = lines
 
 
+## mount-b: one of Maud's topics. "heard" adds what the town is saying (the service's own rumours); "trade" closes
+## the talk and opens the stable's card at the rail.
+func _maud_choice(choice: String) -> Dictionary:
+	var npc := talking
+	var m := _mounts()
+	var svc := _service()
+	var pid := _player_person()
+	if m == null or svc == null:
+		return {}
+	var topic := choice.trim_prefix("maud:")
+	var ans := m.master_answer(player_slot, topic)
+	var lines: Array = []
+	for t: String in ans.get("lines", []):
+		if t != "":
+			lines.append({"who": npc, "text": t, "kind": "maud"})
+	if topic == "heard":
+		var rr: Dictionary = svc.call(&"choose", pid, npc, "topic:rumours")
+		for l: Dictionary in rr.get("lines", []):
+			if int(l.get("who", 0)) == npc and String(l.get("kind", "")) != "tic":
+				lines.append(l)
+	if bool(ans.get("trade", false)):
+		var slot := player_slot
+		call_deferred(&"_maud_trade", slot)
+		return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": [], "closed": true,
+			"outcome": "trade"}
+	var c: Dictionary = Ctx.build(_store(), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
+	var sess: Dictionary = (svc.get(&"sessions") as Dictionary).get("%d:%d" % [pid, npc], {})
+	var menu: Array = svc.call(&"_menu", pid, npc, c, sess)
+	return {"npc": npc, "player": pid, "speaker": _giver_name(npc), "lines": lines, "menu": menu, "closed": false,
+		"outcome": "earned" if bool(ans.get("earned", false)) else ""}
+
+
+func _maud_trade(slot: int) -> void:
+	close()
+	var m := _mounts()
+	if m != null:
+		m.open_stable_card(slot)
+
+
 func _scene_choice(choice: String) -> Dictionary:
+	if choice.begins_with("maud:") and _is_maud(talking):
+		return _maud_choice(choice)
 	if choice != "hook:accept":
 		return {}
 	var npc := talking
