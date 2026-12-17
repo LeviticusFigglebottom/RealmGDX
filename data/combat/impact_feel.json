@@ -107,9 +107,9 @@
       "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
       "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
       "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
-      "dust":   {"count": 4, "cone_deg": 150, "speed": 1.1, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#9c8c74", "#7c6c58", "#b8a88c"]},
+      "dust":   {"count": 5, "cone_deg": 150, "speed": 1.6, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#e8dcc0", "#b8a88c", "#9c8c74"]},
       "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
-      "flash":  {"count": 4, "cone_deg": 100, "speed": 2.2, "life_s": 0.26, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffb060", "#3a3030"]},
+      "flash":  {"count": 5, "cone_deg": 100, "speed": 2.6, "life_s": 0.3, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffc070", "#ff8a3a"]},
       "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 2.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
     },
     "streak": {"cubes": 5, "length_m": 0.55, "life_s": 0.09, "color": "#fff8e8"},

@@ -9,15 +9,17 @@ extends Node3D
 ##     chevron points down at the one who is about to strike. At the weapon (the blade of a fighter, the
 ##     jaws of a beast) a small glint pip sits from the start and opens into a four-point glint on the
 ##     last frames, when the whole marker turns white: "now".
-##       Light attack amber, heavy red; with the colour-vision cue pref on, sky blue and vermillion. The
-##       kind never rests on colour alone: a heavy blow has a thicker arc and a double chevron.
+##       Light attack gilt, heavy crimson enamel, on cold iron; with the colour-vision cue pref on, sky blue and
+##       vermillion. The kind never rests on colour alone: a heavy blow has a thicker arc and a double chevron.
+##       P3: small (a 4-voxel arc) and capped on screen (MARKER_SCREEN_CAP of the screen height), so a near enemy's
+##       marker in first person is a mark over his head, not a sign over the compass; his body carries the tell.
 ##       Every part is a camera-facing bar on a soot backing one voxel wider, so it reads on sunlit grass,
 ##       sky and stone alike, and nothing hangs between the eye and the body: the arc is above the head and
 ##       the glint is on the weapon (hidden inside NEAR_CULL_M of the lens).
 ##     It is driven every frame from the enemy's own windup timer, so it lasts exactly as long as the windup
 ##     (never under the 0.40 s floor in feedback.json).
-##   - Block spark: 6 hot gold cubes (3 voxels each; a timber shield adds 2 wood chips) thrown wide, plus
-##     one white contact flash cube 4 voxels across: it has to read at arm's length in a fight.
+##   - Block spark: 8 separate motes of 1-2 voxels on a hot ramp (white-hot, gold, orange; a timber shield adds 2
+##     wood chips) flying off the contact at once, plus a 2-voxel contact flash.
 ##   - Near the eye a burst cube is never larger than the lens can take: its edge is one voxel per
 ##     NEAR_VOXEL_STEP_M of distance (1 voxel inside 1.8 m, 2 inside 2.7 m, ...), and nothing is drawn inside
 ##     NEAR_CULL_M. Unshaded 19 cm cubes a metre from a first-person lens were flat tan rectangles a seventh
@@ -37,27 +39,32 @@ extends Node3D
 ##       set_opening: over a reeling enemy that can be riposted, a gold wedge that shrinks as the opening
 ##       closes (drawn with the telegraphs).
 ##
-## Budget: at most 8 cubes per event, at most 48 live burst cubes, at most 3 spark events per source per
+## Budget: at most 8 cubes per burst, 16 per impact (P3: a 5-cube contact star), at most 96 live burst cubes (one draw call), at most 3 spark events per source per
 ## second (extra events are dropped here; their sound still plays). No GPUParticles and no RNG: burst
 ## directions come from a fixed golden-angle fan, so a replay draws the same sparks.
 
 const VOXEL := 1.0 / 16.0
-const MAX_BURST_CUBES := 64
-const MAX_IMPACT_CUBES := 12              # one spawn_impact: the material burst and the streak
+const MAX_BURST_CUBES := 96
+const MAX_IMPACT_CUBES := 16              # one spawn_impact: the contact star, the material burst and the streak
 const MAX_HEAVY_CUBES := 14               # one spawn_heavy_burst or spawn_ground_ring (P3)
 const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
 const ARC_SEGMENTS := 9                   # the wind-up arc: lights from both ends, 5 steps to its crown
-const ARC_RADIUS_VOX := 6.0
+const ARC_RADIUS_VOX := 4.0
 const ARC_SPAN := 3.4                     # radians; a little more than a half circle, open below
-const ARC_LIFT_M := 0.22                  # the arc's centre above the top of the head
+const ARC_LIFT_M := 0.16                  # the arc's centre above the top of the head
+## P3 (lead review 12-16: the arc was huge in first person and hid the compass): the whole marker (arc diameter)
+## never covers more than this fraction of the screen height; a near enemy's marker is drawn smaller in the world.
+const MARKER_SCREEN_CAP := 0.065
 const STRIKE_FRAC := 0.85                 # windup fraction from which the marker shows "now"
 const GLINT_PARTS := 4                    # two crossed bars, each on a soot backing
 const CHEVRON_PARTS := 4                  # two bars, each on a soot backing; a heavy blow has two chevrons
 const TELEGRAPH_CUBES := ARC_SEGMENTS * 2 + CHEVRON_PARTS + GLINT_PARTS             # a light blow's marker
 const TELEGRAPH_CUBES_HEAVY := ARC_SEGMENTS * 2 + CHEVRON_PARTS * 2 + GLINT_PARTS   # a heavy blow's
-const BLOCK_SPARK_CUBES := 6
+const BLOCK_SPARK_CUBES := 8
+const IMPACT_STAR_SCREEN := 0.035         # P3: a landed blow's contact star, at least this much of the screen height
+const IMPACT_MOTE_SCREEN := 0.012         # P3: and each impact mote at least this much (they read at 5-8 m)
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
 const NEAR_VOXEL_STEP_M := 0.9            # a burst cube's edge is at most one voxel per this much distance
@@ -65,17 +72,19 @@ const GOLDEN_ANGLE := 2.39996323
 
 ## Colours are sRGB as written (the cube material reads vertex colour as sRGB; before, these were taken as
 ## linear light and the amber came out pale yellow).
-const COLOR_TELEGRAPH_LIGHT := Color(1.0, 0.52, 0.04)
-const COLOR_TELEGRAPH_HEAVY := Color(0.92, 0.12, 0.06)
+const COLOR_TELEGRAPH_LIGHT := Color(0.93, 0.74, 0.34)    # gilt (P3: iron and gilt, not traffic-light orange)
+const COLOR_TELEGRAPH_HEAVY := Color(0.72, 0.17, 0.10)    # crimson enamel on iron (was pure red)
 ## With `accessibility.colour_blind_cues` on (any mode): Okabe-Ito sky blue and vermillion, apart for every
 ## common colour-vision type and apart in lightness too.
 const COLOR_TELEGRAPH_LIGHT_CB := Color(0.34, 0.71, 0.91)
 const COLOR_TELEGRAPH_HEAVY_CB := Color(0.84, 0.37, 0.0)
-const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.98, 0.92)
+const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.95, 0.80)
 const COLOR_TELEGRAPH_SOOT := Color(0.10, 0.06, 0.04)
-const COLOR_TELEGRAPH_TRACK := Color(0.30, 0.27, 0.25)   # cold iron: the arc not yet lit
+const COLOR_TELEGRAPH_TRACK := Color(0.26, 0.25, 0.26)   # cold iron: the arc not yet lit
 const COLOR_EMBER := Color(0.78, 0.20, 0.05)             # what every burst cube cools to
 const COLOR_BLOCK_METAL := Color(1.0, 0.78, 0.30)
+## P3 block spark, hottest to coolest: a few white-hot motes, then gold, then orange (falloff, never one flat yellow).
+const BLOCK_SPARK_RAMP: Array[Color] = [Color(1.0, 0.97, 0.86), Color(1.0, 0.86, 0.46), Color(1.0, 0.74, 0.26), Color(1.0, 0.56, 0.16)]
 const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
 const COLOR_PARRY := Color(1.0, 0.95, 0.70)
 const COLOR_FLASH := Color(1.0, 1.0, 0.94)
@@ -232,20 +241,62 @@ func _burst(at: Vector3, normal: Vector3, color: Color, count: int, cone_deg: fl
 	return made
 
 
-func _flash_cube(at: Vector3) -> void:
+## P3 (round three: impacts read as a few flecks at third-person range): the contact of a landed blow is a hot
+## four-point star, never smaller on screen than `screen_frac` of its height: a centre cube and four half-size arms
+## along the view's right and up. Returns the cubes spawned.
+func _flash_star(at: Vector3, screen_frac: float, life := 0.1) -> int:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var edge := 4.0 * VOXEL
+	var right := Vector3.RIGHT
+	var up := Vector3.UP
+	if cam != null:
+		var d := cam.global_position.distance_to(at)
+		var near_cap := maxf(1.0, floorf(d / NEAR_VOXEL_STEP_M)) * VOXEL
+		edge = minf(maxf(edge, ceilf(screen_frac * 2.0 * d * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL) * VOXEL), maxf(near_cap, 2.0 * VOXEL))
+		right = cam.global_basis.x
+		up = cam.global_basis.y
+	var made := 0
+	for k in 5:
+		if _cubes.size() >= MAX_BURST_CUBES:
+			break
+		var off := Vector3.ZERO
+		match k:
+			1: off = right
+			2: off = -right
+			3: off = up
+			4: off = -up
+		_cubes.append({"pos": at + off * edge * 0.8, "vel": Vector3.ZERO, "life": life * (1.0 if k == 0 else 0.7), "max_life": life * (1.0 if k == 0 else 0.7),
+			"size": edge * (1.0 if k == 0 else 0.5), "color": COLOR_FLASH, "hang": 1.0, "cool": COLOR_BLOCK_METAL, "fixed_size": true})
+		made += 1
+	return made
+
+
+func _flash_cube(at: Vector3, size_vox := 4.0, life := 0.12) -> void:
 	if _cubes.size() >= MAX_BURST_CUBES:
 		return
-	_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.12, "max_life": 0.12, "size": 4.0 * VOXEL,
+	_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": life, "max_life": life, "size": size_vox * VOXEL,
 		"color": COLOR_FLASH, "hang": 1.0})
 
 
-## A blocked hit: 6 cubes off the shield or blade and a contact flash.
+## A blocked hit: 8 separate motes flying off the point of contact and a small contact flash. (P3, lead review
+## 12-16: 6 three-voxel cubes that hung still for 0.1 s merged into one flat yellow blob over both heads.) Now each
+## mote is one or two voxels, leaves at once at its own speed, and is shaded along a hot ramp (white-hot, gold,
+## orange) so the burst has a core and a falloff.
 func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
-	_flash_cube(at)
-	# Hot gold reads against timber, cloth and grass alike; a timber shield throws two wood chips with it.
-	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 130.0, 3.0, 0.45, 3.0, 0.10)
+	_flash_cube(at, 2.0, 0.06)
+	var first := _cubes.size()
+	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 150.0, 4.2, 0.34, 2.0, 0.0)
+	for i in range(first, _cubes.size()):
+		var k := i - first
+		var c: Dictionary = _cubes[i]
+		c["color"] = BLOCK_SPARK_RAMP[mini(int(float(k) * float(BLOCK_SPARK_RAMP.size()) / float(BLOCK_SPARK_CUBES)), BLOCK_SPARK_RAMP.size() - 1)]
+		c["size"] = (1.0 if k < 3 or k % 2 == 1 else 2.0) * VOXEL     # the white-hot ones are the smallest
+		c["vel"] = (c["vel"] as Vector3) * (1.35 if k < 3 else 1.0)
+		c["life"] = float(c["life"]) * (0.7 if k < 3 else 1.0)
+		c["max_life"] = c["life"]
+	# A timber shield throws two wood chips with it.
 	if timber:
 		n += _burst(at, -normal + Vector3.UP, COLOR_BLOCK_TIMBER, 2, 60.0, 1.6, 0.34, 1.0, 0.04)
 	return n
@@ -308,6 +359,17 @@ func set_colour_blind_mode(mode: String) -> void:
 	colour_blind = mode != "" and mode != "off"
 
 
+## How much of its full size a marker centred at `centre` is drawn at (1.0 far away; less near the lens, so the
+## arc's diameter never covers more than MARKER_SCREEN_CAP of the screen height).
+func marker_scale(centre: Vector3) -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return 1.0
+	var d := maxf(cam.global_position.distance_to(centre), 0.05)
+	var view_h := 2.0 * d * tan(deg_to_rad(cam.fov) * 0.5)
+	return clampf(MARKER_SCREEN_CAP * view_h / (2.0 * ARC_RADIUS_VOX * VOXEL), 0.15, 1.0)
+
+
 ## The colour of a telegraph of this kind at this point of its windup.
 func telegraph_color(heavy: bool, progress: float) -> Color:
 	if progress >= STRIKE_FRAC:
@@ -340,11 +402,9 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	if not _event_allowed(source):
 		return 0
 	impacts_spawned += 1
-	var made := 0
-	_flash_cube(at)
-	made += 1
+	var made := _flash_star(at, IMPACT_STAR_SCREEN * (1.0 if scale <= 1.0 else 1.25))
 	var cols: Array = spec.get("colors", ["#ffffff"])
-	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - 1 - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
+	var count := clampi(roundi(float(spec.get("count", 4)) * scale), 2, MAX_IMPACT_CUBES - made - (int(streak.get("cubes", 0)) if streak_dir != Vector3.ZERO else 0))
 	var cone := float(spec.get("cone_deg", 110.0))
 	var speed := float(spec.get("speed", 3.0)) * lerpf(1.0, scale, 0.6)
 	var life := float(spec.get("life_s", 0.35)) * lerpf(1.0, scale, 0.4)
@@ -364,6 +424,7 @@ func spawn_impact(at: Vector3, normal: Vector3, material_class: String, spec: Di
 	for i in range(start, _cubes.size()):
 		var c: Dictionary = _cubes[i]
 		c["grav"] = grav
+		c["min_screen"] = IMPACT_MOTE_SCREEN
 		if material_class == "dust":
 			c["drag"] = 4.0
 			c["cool"] = Color(0.36, 0.32, 0.28)
@@ -483,11 +544,13 @@ func _draw_openings(tm: MultiMesh, n: int) -> int:
 		# the one above (no slanted strokes, so it reads as one shape at any size). Its width runs from 8 voxels
 		# down to 4 as the opening closes.
 		var half := lerpf(2.0, 4.0, frac)
-		var c := (o["at"] as Vector3) + Vector3(0.0, float(o["height"]) + ARC_LIFT_M + 0.12, 0.0)
+		var c0 := (o["at"] as Vector3) + Vector3(0.0, float(o["height"]) + ARC_LIFT_M + 0.12, 0.0)
+		var ms := marker_scale(c0)
+		var c := (o["at"] as Vector3) + Vector3(0.0, float(o["height"]) + (ARC_LIFT_M + 0.12) * ms, 0.0)
 		var col := Color(1.0, 1.0, 1.0) if colour_blind else COLOR_OPENING
 		for q in 4:
-			var w := half * 2.0 * (1.0 - float(q) * 0.25)
-			n = _bar(tm, n, facing, c - facing.y * (float(q) * VOXEL), 0.0, w, 1.0, col)
+			var w := half * 2.0 * (1.0 - float(q) * 0.25) * ms
+			n = _bar(tm, n, facing, c - facing.y * (float(q) * VOXEL * ms), 0.0, w, ms, col, ms)
 	for id: Variant in stale:
 		_openings.erase(id)
 	return n
@@ -571,8 +634,16 @@ func step(dt: float) -> void:
 		var edge_vox := maxf(1.0, roundf(float(c["size"]) / VOXEL) - float(3 - stage))
 		if stage == 1:
 			edge_vox = 1.0
-		if cam != null:
-			edge_vox = minf(edge_vox, maxf(1.0, floorf(cam.global_position.distance_to(c["pos"] as Vector3) / NEAR_VOXEL_STEP_M)))
+		if bool(c.get("fixed_size", false)):
+			edge_vox = maxf(1.0, roundf(float(c["size"]) / VOXEL))      # a contact star holds its size (sized at spawn)
+		elif cam != null:
+			var dcam := cam.global_position.distance_to(c["pos"] as Vector3)
+			edge_vox = minf(edge_vox, maxf(1.0, floorf(dcam / NEAR_VOXEL_STEP_M)))
+			var ms := float(c.get("min_screen", 0.0))
+			if ms > 0.0 and stage > 1:
+				# P3: far away, an impact mote is never smaller on screen than min_screen (still under the near cap).
+				var floor_vox := ceilf(ms * 2.0 * dcam * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL)
+				edge_vox = maxf(edge_vox, minf(floor_vox, maxf(1.0, floorf(dcam / NEAR_VOXEL_STEP_M))))
 		var col: Color = (c["color"] as Color).lerp(c.get("cool", COLOR_EMBER) as Color, float(3 - stage) * 0.5)
 		_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * (edge_vox * VOXEL), snap(c["pos"] as Vector3), Color(col.r, col.g, col.b, 1.0))
 	mm.visible_instance_count = _cubes.size()
@@ -601,35 +672,37 @@ func step(dt: float) -> void:
 		# Every part faces the camera, turned about the vertical only, so the marker stays upright.
 		var right := _view_right()
 		var facing := Basis(right, Vector3.UP, right.cross(Vector3.UP))   # z points at the viewer
-		var centre := at + Vector3(0.0, h + ARC_LIFT_M, 0.0)
-		var r := ARC_RADIUS_VOX * VOXEL
+		var ms := marker_scale(at + Vector3(0.0, h + ARC_LIFT_M, 0.0))
+		var centre := at + Vector3(0.0, h + ARC_LIFT_M * ms, 0.0)
+		var r := ARC_RADIUS_VOX * VOXEL * ms
 		# The arc: segments from the left end over the crown to the right end; they light in pairs from both
 		# ends inward, the crown last.
 		@warning_ignore("integer_division")
 		var half := (ARC_SEGMENTS + 1) / 2
 		var lit := int(ceilf(p * float(half)))
 		var thick := 1.5 if heavy else 1.0
-		var seg_len := r * ARC_SPAN / float(ARC_SEGMENTS) / VOXEL - 0.45
+		var seg_len := (r * ARC_SPAN / float(ARC_SEGMENTS) / VOXEL - 0.45 * ms)
 		for i in ARC_SEGMENTS:
 			var a := PI * 0.5 + ARC_SPAN * 0.5 - ARC_SPAN * (float(i) + 0.5) / float(ARC_SEGMENTS)
 			var from_end := mini(i, ARC_SEGMENTS - 1 - i)
 			var seg_col := col if (strike or from_end < lit) else COLOR_TELEGRAPH_TRACK
 			var pos := centre + facing.x * (cos(a) * r) + facing.y * (sin(a) * r)
-			n = _bar(tm, n, facing, pos, a + PI * 0.5, seg_len, thick, seg_col)
+			n = _bar(tm, n, facing, pos, a + PI * 0.5, seg_len, thick * ms, seg_col, ms)
 		# The chevron under the crown, its point just over the head; a heavy blow has a second one over it.
 		for k in (2 if heavy else 1):
-			var tip := centre + facing.y * ((-2.0 + 2.2 * float(k)) * VOXEL)
+			var tip := centre + facing.y * ((-1.6 + 1.8 * float(k)) * VOXEL * ms)
 			for side: float in [-1.0, 1.0]:
-				var mid := tip + (facing.x * (side * 1.1) + facing.y * 1.1) * VOXEL
-				n = _bar(tm, n, facing, mid, PI * 0.25 * side, 3.0, 1.0, col)
+				var mid := tip + (facing.x * (side * 0.8) + facing.y * 0.8) * VOXEL * ms
+				n = _bar(tm, n, facing, mid, PI * 0.25 * side, 2.2 * ms, ms, col, ms)
 		# The glint at the weapon: a small pip while the blow gathers, a four-point glint at "now". Not drawn
 		# inside the near cull (a first-person blade a hand from the lens).
 		var g := glint_point(t.get("body", null) as Node3D, at, h)
 		if tele_cam != null and tele_cam.global_position.distance_to(g) < NEAR_CULL_M + 0.05:
 			continue
 		# Upright like a star's glint (long vertical, short horizontal); never an X, which reads as "no".
-		n = _bar(tm, n, facing, g, PI * 0.5, 6.0 if strike else 2.0, 1.0, col)
-		n = _bar(tm, n, facing, g, 0.0, 3.0 if strike else 1.0, 1.0, col)
+		var gs := marker_scale(g)
+		n = _bar(tm, n, facing, g, PI * 0.5, (5.0 if strike else 2.0) * gs, gs, col, gs)
+		n = _bar(tm, n, facing, g, 0.0, (3.0 if strike else 1.0) * gs, gs, col, gs)
 	for id: Variant in stale:
 		_telegraphs.erase(id)
 	n = _draw_openings(tm, n)
@@ -639,12 +712,13 @@ func step(dt: float) -> void:
 
 ## One camera-facing bar `length` x `thick` voxels at `pos`, turned `angle` in the facing plane, on a soot
 ## backing one voxel larger each way and half a voxel behind it. Returns the next free index.
-func _bar(tm: MultiMesh, n: int, facing: Basis, pos: Vector3, angle: float, length: float, thick: float, col: Color) -> int:
+func _bar(tm: MultiMesh, n: int, facing: Basis, pos: Vector3, angle: float, length: float, thick: float, col: Color, ms := 1.0) -> int:
 	var bx := facing.x * cos(angle) + facing.y * sin(angle)
 	var by := -facing.x * sin(angle) + facing.y * cos(angle)
 	var b := Basis(bx, by, facing.z)
-	_put(tm, n, 1, b, Vector3(length, thick, 0.5) * VOXEL, pos + facing.z * (0.25 * VOXEL), col)
-	_put(tm, n + 1, 1, b, Vector3(length + 1.0, thick + 1.0, 0.5) * VOXEL, pos - facing.z * (0.25 * VOXEL), COLOR_TELEGRAPH_SOOT)
+	# `ms`: the marker's screen-cap scale (marker_scale); the soot rim and depth shrink with it.
+	_put(tm, n, 1, b, Vector3(length, thick, 0.5 * ms) * VOXEL, pos + facing.z * (0.25 * VOXEL * ms), col)
+	_put(tm, n + 1, 1, b, Vector3(length + ms, thick + ms, 0.5 * ms) * VOXEL, pos - facing.z * (0.25 * VOXEL * ms), COLOR_TELEGRAPH_SOOT)
 	return n + 2
 
 

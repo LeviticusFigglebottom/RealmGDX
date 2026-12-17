@@ -31,6 +31,7 @@ var _runs := 4
 var _seed := 7
 var _out := "user://fight_log"
 var _frames := false
+var _view: StringName = &"tp"            # view=fp: the fight seen in first person (frames mode)
 var _timeout_s := 150.0
 var _lv: Node = null
 var _log: PackedStringArray = []
@@ -69,6 +70,7 @@ func _initialize() -> void:
 			"frames": _frames = kv[1] == "1"
 			"timeout": _timeout_s = float(kv[1])
 			"wall": _wall_s = float(kv[1])
+			"view": _view = StringName(kv[1])
 	_main.call_deferred()
 
 
@@ -315,7 +317,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 	await _settle(20)
 	var a: Variant = _lv.get("player_actor")
 	var pc: Variant = _lv.get("player_ctrl")
-	pc.call("set_view", &"tp")
+	pc.call("set_view", _view)
 	if _enc == "aldric":
 		var ce: Variant = _lv.get("combat_encounters")
 		var r: Dictionary = ce.call("start_sparring_duel")
@@ -456,6 +458,8 @@ func _watch(foes: Array, a: Object) -> void:
 			if st == "windup":
 				_windup_start[id] = _t
 				_event("windup", {"id": id, "heavy": bool(r.get("heavy", false)), "windup_s": snappedf(float(r.get("windup_sec", 0.0)), 0.01)})
+				if _frames:
+					_want_strip("windup_heavy" if bool(r.get("heavy", false)) else "windup")
 			elif st == "staggered":
 				_event("reel", {"id": id})
 		_prev_state[id] = st
@@ -473,7 +477,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind})
 				if _frames:
-					var k := "riposte" if bool(h.riposte) else ("stagger" if bool(h.staggered) else ("heavy_hit" if bool(h.heavy) else "hit"))
+					var k := "kill" if bool(h.kill) else ("riposte" if bool(h.riposte) else ("stagger" if bool(h.staggered) else ("heavy_hit" if bool(h.heavy) else "hit")))
 					_want_strip(k)
 			"enemy_blow":
 				var res := String(h.result)
@@ -488,6 +492,8 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					"audio": h.audio})
 				if _frames and res == "parry":
 					_want_strip("parry")
+				elif _frames and res == "blocked":
+					_want_strip("block")
 				elif _frames and res == "hit":
 					_want_strip("hit_taken")
 			"swing":
@@ -702,8 +708,10 @@ func _save_strip(s: Dictionary) -> void:
 		sheet.blit_rect(im, Rect2i(0, 0, tw, th), Vector2i((i % cols) * tw, (i / cols) * th))
 	var n := int(_strips_saved.get(String(s.kind), 0))
 	_strips_saved[String(s.kind)] = n + 1
-	var path := "%s/strip_%s_%s_%d.png" % [_out, _enc, String(s.kind), n]
+	var path := "%s/strip_%s%s_%s_%d.png" % [_out, _enc, "_fp" if _view == &"fp" else "", String(s.kind), n]
 	sheet.save_png(path)
+	if imgs.size() > 5:
+		(imgs[5] as Image).save_png(path.replace(".png", "_peak.png"))     # full size, about 100 ms after the moment
 	_note("strip %s at t=%.2f s -> %s (%d frames, %d ms apart)" % [String(s.kind), float(s.t), path, imgs.size(), roundi(STRIP_STEP * DT * 1000.0)])
 
 

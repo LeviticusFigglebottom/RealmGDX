@@ -3457,6 +3457,22 @@ func _tick_live_combat(dt: float) -> void:
 		_tick_combat_feedback(dt)
 
 
+## Where an enemy blow meets the hero's raised guard: the shield arm (or the sword hand), a little toward the
+## attacker, kept below the hero's chin. `fallback` when the rig has no such bones.
+func _guard_contact_point(to_att: Vector3, fallback: Vector3) -> Vector3:
+	if player_actor == null or player_actor.rig == null:
+		return fallback
+	var sh := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	var bones: Dictionary = player_actor.rig.bones
+	var b: Node3D = bones.get(&"lower_arm_l" if sh else &"hand_r", null) as Node3D
+	if b == null or not is_instance_valid(b):
+		return fallback
+	var p := b.global_position + to_att * 0.18
+	var chin := player_actor.global_position.y + 1.25 * absf(player_actor.rig.scale.y)
+	p.y = minf(p.y, chin)
+	return p
+
+
 ## RigActor.parry_judge for the local hero: is this slot's CombatSys parry window open (one authority, P3)?
 func _player_parry_open() -> bool:
 	return combat_sys != null and combat_sys.parry_open(local_slot)
@@ -3637,6 +3653,10 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 					# In first person the same spot would be at the eye: there it sits at guard height instead.
 					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
 					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
+					# P3 (lead review: block sparks over both heads): a blocked or parried blow sparks where it met,
+					# on the shield or the blade, a hand in front of the guard: under the faces, never over them.
+					if not fp_view and res in ["blocked", "guard_broken", "parry", "parried"]:
+						at = _guard_contact_point(to_att.normalized(), at)
 				break
 	var vfx_ok := combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx)
 	if (res == "parried" or res == "parry") and _in_dungeon:
