@@ -276,10 +276,9 @@ func build_steps_left() -> int:
 	return _steps.size()
 
 
-## P1 perf: the steps left for the door's card. The world HUD's screens (about 1 s in one piece, UI code) are built
-## when the player comes through the door, behind its card, never in a frame of play.
-const DOOR_STEPS := ["inn.life_critters", "inn.people_whud_node", "inn.people_whud_bind", "inn.people_binds",
-	"inn.people_prefs", "inn.ready"]
+## P1 perf: the steps left for the door's card (they matter only inside: the critters, the binds, the prefs). The
+## world HUD is built behind play now, its pages on first open (PlayerScreensHost) and its bind in parts.
+const DOOR_STEPS := ["inn.life_critters", "inn.people_binds", "inn.people_prefs", "inn.ready"]
 
 
 ## True when a staged build has done all it does behind play (only the door's steps are left, or none).
@@ -305,8 +304,22 @@ func _build_steps() -> Array:
 	st.append(["inn.dress", func() -> void:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
+			_dress_split = true
+			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
+	for pc: Array in [["inn.dress_butt", _build_butt], ["inn.dress_well", _build_courtyard_well],
+			["inn.dress_thatch", _build_tobble_thatch], ["inn.dress_yard", _build_yard_well_thatch]]:
+		var f: Callable = pc[1]
+		st.append([pc[0], func() -> void:
+			if _dress_split:
+				f.call()])
+	st.append(["inn.dress_gibbet", func() -> void:
+		if _dress_split:
+			if dark_places_enabled():
+				_build_gibbet()
+			_bt["t1"] = Time.get_ticks_msec()])
 	st.append(["inn.region", func() -> void:
 		_region_registry()
 		_make_materials()
@@ -407,7 +420,12 @@ func _build_steps() -> Array:
 		bubble.people_hold = is_interior()
 		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
 		_build_audio_bridge()
-		_start_collision()])
+		_col_split = staged_build
+		if not _col_split:
+			_start_collision()])
+	st.append(["inn.p.start_collision", func() -> void:
+		if _col_split:
+			_start_collision()])
 	st.append(["inn.p.to_hearth", func() -> void:
 		_edge_walls()
 		_build_stair_ramp()
@@ -434,6 +452,14 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
+	st.append(["inn.people_whud_rest", func() -> bool:
+		# the world HUD's theme, soundscape and season ribbon, one a step (staged: bind_world deferred them)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		if not staged_build:
+			world_hud.finish_deferred_bind_all()
+			return true
+		return not world_hud.finish_deferred_bind()])
 	st.append(["inn.people_binds", func() -> void:
 		if auto_local_player:
 			_blp_binds()])
@@ -1440,6 +1466,8 @@ func _build_bubble() -> void:
 var _npc_queue: Array = []
 var _npcs_staged := false
 var _life_split := false
+var _dress_split := false
+var _col_split := false
 var _stream_split := false
 
 
@@ -1827,6 +1855,7 @@ func _mwh_bind(p: Dictionary) -> void:
 	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
 	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
 	world_hud.bind_world({
+		"defer_acoustics": staged_build,   # P1 perf: theme, soundscape, season ribbon as steps (inn.people_whud_rest)
 		"player_slot": local_slot,
 		"actor_id": int(p.person),
 		"game_session": game_session,

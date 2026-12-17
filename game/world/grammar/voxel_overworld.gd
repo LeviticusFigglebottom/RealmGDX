@@ -92,18 +92,28 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		_build_flora()
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		return stats
+	# P1 perf: the far ring's rows start on workers now (they read only the landscape), and the craft prefabs' meshes
+	# are read back while the main thread waits on the terrain's workers (LoadTrace.idle).
+	_start_far_rows()
+	_reads_job = landscape.craft_job
+	if _reads_job != null:
+		LoadTrace.idle.append(_read_ready_prefab)
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
 	bank.start()
-	var lt := Time.get_ticks_usec()
-	_build_far_ring()
-	LoadTrace.add("overworld.far_ring", lt)
 	t0 = Time.get_ticks_msec()
-	_build_water()
-	stats["water_ms"] = Time.get_ticks_msec() - t0
-	t0 = Time.get_ticks_msec()
-	_build_dressing()
-	stats["dressing_ms"] = Time.get_ticks_msec() - t0
+	# The far ring and the water are built on the main thread while the dressing's chunks merge on workers.
+	var between_ms := [0]
+	_build_dressing(func() -> void:
+		var tb := Time.get_ticks_msec()
+		var lt := Time.get_ticks_usec()
+		_build_far_ring()
+		LoadTrace.add("overworld.far_ring", lt)
+		var tw := Time.get_ticks_msec()
+		_build_water()
+		stats["water_ms"] = Time.get_ticks_msec() - tw
+		between_ms[0] = Time.get_ticks_msec() - tb)
+	stats["dressing_ms"] = Time.get_ticks_msec() - t0 - int(between_ms[0])
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
@@ -119,8 +129,19 @@ func _build_terrain() -> void:
 	var out: Array = []
 	out.resize(n)
 	var fld := field
+	var relief := PackedFloat32Array()
+	relief.resize(n)
 	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
-		out[t] = M.build_tile(fld, t),
+		var a: Array = M.build_tile(fld, t)
+		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
+		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var lo := INF
+		var hi := -INF
+		for k in range(0, vv.size(), 7):
+			lo = minf(lo, vv[k].y)
+			hi = maxf(hi, vv[k].y)
+		relief[t] = hi - lo if not vv.is_empty() else 0.0
+		out[t] = a,
 		n, -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
@@ -129,7 +150,7 @@ func _build_terrain() -> void:
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
-	var blocks := {}                    # Vector2i (128 m block) -> Kit.Batch
+	var blocks := {}                    # Vector2i (128 m block) -> tile indices, in tile order
 	var block_n := 0
 	for t in n:
 		var arrays: Array = out[t]
@@ -137,12 +158,7 @@ func _build_terrain() -> void:
 		if v.is_empty():
 			continue
 		verts += v.size()
-		var lo := INF
-		var hi := -INF
-		for k in range(0, v.size(), 7):
-			lo = minf(lo, v[k].y)
-			hi = maxf(hi, v[k].y)
-		if hi - lo > 10.0:
+		if relief[t] > 10.0:
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			mesh.surface_set_material(0, terrain_material())
@@ -157,12 +173,25 @@ func _build_terrain() -> void:
 		else:
 			var bk := Vector2i((t % F.TILES) / 2, (t / F.TILES) / 2)
 			if not blocks.has(bk):
-				blocks[bk] = Kit.Batch.new()
-			(blocks[bk] as Kit.Batch).add_arrays(arrays, Transform3D.IDENTITY)
-	for bk2: Vector2i in blocks:
+				blocks[bk] = []
+			(blocks[bk] as Array).append(t)
+	# P1 perf: each block is merged and committed on a worker (was 0.4 s on the main thread).
+	var bkeys: Array = blocks.keys()
+	var bmesh: Array = []
+	bmesh.resize(bkeys.size())
+	var tmat := terrain_material()
+	var bgrp := WorkerThreadPool.add_group_task(func(b: int) -> void:
+		var bt := Kit.Batch.new()
+		for t2: int in blocks[bkeys[b]]:
+			bt.add_arrays(out[t2], Transform3D.IDENTITY)
+		bmesh[b] = bt.commit(tmat, tmat),
+		bkeys.size(), -1, true, "voxel terrain blocks")
+	LoadTrace.wait_group(bgrp)
+	for b2 in bkeys.size():
+		var bk2: Vector2i = bkeys[b2]
 		var mi2 := MeshInstance3D.new()
 		mi2.name = "Block_%d_%d" % [bk2.x, bk2.y]
-		mi2.mesh = (blocks[bk2] as Kit.Batch).commit(terrain_material(), terrain_material())
+		mi2.mesh = bmesh[b2]
 		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_terrain_root.add_child(mi2)
 		block_n += 1
@@ -182,7 +211,11 @@ const RING_LEAN := 0.05      # a step's side is lit as the slope it belongs to: 
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
-func _build_far_ring() -> void:
+## P1 perf: the far ring's rows (heights and top colours) are computed on workers from the start of build().
+var _far := {}
+
+
+func _start_far_rows() -> void:
 	var rows: Array = []
 	rows.resize(RING_N)
 	var tops: Array = []                # b-load: each cell's top colour, made on the worker with its row
@@ -208,6 +241,16 @@ func _build_far_ring() -> void:
 		rows[j] = r
 		tops[j] = tc,
 		RING_N, -1, true, "voxel far ring")
+	_far = {"grp": grp, "rows": rows, "tops": tops}
+
+
+func _build_far_ring() -> void:
+	if _far.is_empty():
+		_start_far_rows()
+	var grp: int = _far["grp"]
+	var rows: Array = _far["rows"]
+	var tops: Array = _far["tops"]
+	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
@@ -955,9 +998,47 @@ func _cell_centre(key: int) -> Vector3:
 	return Vector3((float(key % 8) + 0.5) * CELL_M - 256.0, 0.0, (float(key / 8) + 0.5) * CELL_M - 256.0)
 
 
-func _build_dressing() -> void:
+## P1 perf: the craft job whose finished prefabs are read back during the terrain's worker waits, and the read queue.
+var _reads_job: RefCounted = null
+var _reads_queue: Array[int] = []
+var _reads_n := 0
+
+
+## LoadTrace.idle: reads back one finished prefab's mesh surfaces (a GPU read each; this keeps them off the
+## dressing's critical path). false when none is waiting.
+func _read_ready_prefab() -> bool:
+	if _reads_job == null or not visuals:
+		return false
+	if _reads_queue.is_empty():
+		_reads_queue = _reads_job.call(&"take_ready")
+		if _reads_queue.is_empty():
+			return false
+	var i: int = _reads_queue.pop_front()
+	var pm: Dictionary = (_reads_job.get(&"built") as Array)[i]
+	if pm.is_empty() or pm.has("surfaces"):
+		return true
+	var msh: ArrayMesh = pm["mesh"]
+	var surfs: Array = []
+	for si in msh.get_surface_count():
+		surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+	pm["surfaces"] = surfs
+	_reads_n += 1
+	return true
+
+
+func _stop_prefab_reads() -> void:
+	LoadTrace.idle.erase(_read_ready_prefab)
+	_reads_job = null
+	_reads_queue = []
+
+
+## `between`: main-thread work done while the chunks merge on the workers (build() passes the far ring and water).
+func _build_dressing(between := Callable()) -> void:
 	var plan: RefCounted = landscape.site_plan
 	if plan == null:
+		_stop_prefab_reads()
+		if between.is_valid():
+			between.call()
 		return
 	var _t_dress := Time.get_ticks_msec()
 	var root := Node3D.new()
@@ -984,6 +1065,8 @@ func _build_dressing() -> void:
 		job = CraftJob.new()
 		job.start(plan.get("sites"))
 	job.wait()
+	_stop_prefab_reads()
+	stats["t_read_early"] = _reads_n
 	landscape.craft_job = null
 	craft = job.craft
 	var ukeys: Array = job.keys
@@ -1001,8 +1084,8 @@ func _build_dressing() -> void:
 		var pm: Dictionary = built[i]
 		if pm.is_empty():
 			continue
-		var surfs: Array = []
-		if visuals:
+		var surfs: Array = pm.get("surfaces", [])
+		if visuals and not pm.has("surfaces"):
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
 				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
@@ -1061,6 +1144,10 @@ func _build_dressing() -> void:
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")
+	if between.is_valid():
+		var tb := Time.get_ticks_msec()
+		between.call()
+		tt += Time.get_ticks_msec() - tb      # t_merge counts only the wait left after it
 	LoadTrace.wait_group(grp2)
 	stats["t_merge"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()

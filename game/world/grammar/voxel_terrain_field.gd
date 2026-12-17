@@ -85,7 +85,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	if shipped != "" and (cache_path == "" or not FileAccess.file_exists(cache_path)) and _cache_read(shipped):
 		build_steps["cached"] = true
 		build_steps["shipped"] = true
-	elif cache_path == "" or not _cache_read(cache_path):
+	elif cache_path == "" or _Shipped.baking() or not _cache_read(cache_path):
 		var t1 := Time.get_ticks_msec()
 		_build_design_grids()
 		build_steps["design_ms"] = Time.get_ticks_msec() - t1

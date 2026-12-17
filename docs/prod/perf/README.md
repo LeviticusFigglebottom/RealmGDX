@@ -10,6 +10,19 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
+## Shipped caches: when to raise CONTENT_VERSION, and how to rebake
+
+Raise `CONTENT_VERSION` in `game/core/shipped_cache.gd` whenever the voxel field, a craft prefab or the inn's
+dungeon volume would come out different for the same seed and data. That covers code changes to the field or page
+code, the craft grammars, the pack resolver or the dungeon builder. Then rebake with
+`bash tools/ci/shipped_cache_check.sh --write` (on the Windows PC, through `tools/gdrun.sh` with
+`GDRUN_KEEP_APPDATA=1`) and commit `game/shipped_cache/`. The core CI suite `test_shipped_cache_fresh` rebakes in
+process and fails, naming the files, when any shipped byte differs, so a stale cache cannot pass CI. Data changes
+need no version bump: every file name carries a hash of the generators' data (`DATA_DIRS`: biomes, cultures,
+structures, world, themes, magic) and of any data pack or non-default theme. A mod or pack that changes terrain or
+prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
+data makes `test_shipped_cache_fresh` fail until someone rebakes.
+
 ## Fourth pass (December 17): SOAK-07, shipped caches, the inn built behind play, draw calls
 
 Windowed runs here used `gdrun.sh -m` (door_perf, `ship1`, `ship2`) or `-w` (route_perf `exp=3`, `dc2`). Other

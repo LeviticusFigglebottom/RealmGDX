@@ -166,6 +166,10 @@ $godotSuites = @(
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
+    # rebake in process that fails when any shipped byte is stale (about 50 s).
+    @{ Name = "test_shipped_cache"; Script = "res://tests/prod_perf/test_shipped_cache.gd" },
+    @{ Name = "test_shipped_cache_fresh"; Script = "res://tests/prod_perf/test_shipped_cache_fresh.gd" },
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
     @{ Name = "test_first_ten_minutes_stress"; Script = "res://tests/slice_ws2/test_first_ten_minutes_stress.gd" },
     @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },

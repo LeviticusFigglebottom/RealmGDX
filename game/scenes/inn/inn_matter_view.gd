@@ -122,11 +122,23 @@ func _make_clone() -> bool:
 		if a.get_surface_count() != b.get_surface_count():
 			push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
 			return false
+		if a.get_aabb() != b.get_aabb():
+			push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
+			return false
 		for i in a.get_surface_count():
-			if a.surface_get_arrays(i) != b.surface_get_arrays(i):
+			# P1 perf: lengths and bounds are kept on the CPU; the arrays are a GPU read-back each (six of them were
+			# 130-190 ms of the inn's build), so the full comparison runs only when REALM_VERIFY_CLONE is set.
+			var same := a.surface_get_array_len(i) == b.surface_get_array_len(i) \
+				and a.surface_get_array_index_len(i) == b.surface_get_array_index_len(i)
+			if same and VERIFY_CLONE:
+				same = a.surface_get_arrays(i) == b.surface_get_arrays(i)
+			if not same:
 				push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
 				return false
 	return true
+
+
+static var VERIFY_CLONE := OS.get_environment("REALM_VERIFY_CLONE") != ""
 
 
 func _make_tiles() -> void:

@@ -22,6 +22,7 @@ var _specs: Array = []
 var _grp := -1
 var _src_hash := ""
 var _hits_mutex := Mutex.new()
+var _ready: Array[int] = []     # P1 perf: indices of built[] finished since the last take_ready() (under _hits_mutex)
 
 
 static func key_of(site: Dictionary) -> String:
@@ -54,7 +55,7 @@ func _grow(i: int) -> void:
 		var kind := String(st["type"])
 		var sd := int(st["seed"])
 		var path := _cache_path(kind, sd)
-		var g := _cache_read(path, kind) if path != "" else {}
+		var g := _cache_read(path, kind) if path != "" and not _Shipped.baking() else {}
 		var ship_id := "%s|%d" % [kind, sd]
 		if g.is_empty() and path != "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
@@ -75,6 +76,19 @@ func _grow(i: int) -> void:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
 	built[i] = pf
+	_hits_mutex.lock()
+	_ready.append(i)
+	_hits_mutex.unlock()
+
+
+## P1 perf: the indices of built[] that finished since the last call (the overworld reads their meshes back while
+## the main thread would otherwise wait on the terrain's workers). A worker never touches a prefab after this.
+func take_ready() -> Array[int]:
+	_hits_mutex.lock()
+	var out := _ready
+	_ready = []
+	_hits_mutex.unlock()
+	return out
 
 
 func wait() -> void:

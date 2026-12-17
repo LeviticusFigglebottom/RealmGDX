@@ -188,9 +188,15 @@ func _screens_host() -> PlayerScreensHost:
 
 func _wire_market() -> void:
 	var sh := _screens_host()
-	if sh == null or sh.market_screen == null:
+	if sh == null:
 		return
-	var ms := sh.market_screen
+	# P1 perf: the Market page is built on first open; it is wired then (or now, if built).
+	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen))
+
+
+func _wire_market_page(ms: MarketScreen) -> void:
+	if ms == null:
+		return
 	# The bus executes the trade on ValleySurfaces (the one purse); the page must not also change the ledger.
 	ms.apply_local_trade = false
 	if _wired_market != ms:

@@ -679,7 +679,7 @@ func prepare_for_teardown() -> void:
 			hud_orchestrator.suppression_changed.disconnect(_on_orchestrator_suppression_changed)
 		if hud_orchestrator.photo_mode_toggled.is_connected(_on_orchestrator_photo_mode_toggled):
 			hud_orchestrator.photo_mode_toggled.disconnect(_on_orchestrator_photo_mode_toggled)
-		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.map_screen != null:
+		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.is_screen_built(&"map"):
 			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
 		hud_orchestrator.prepare_for_teardown()
 
@@ -1331,18 +1331,21 @@ func _refresh_orchestrator_context() -> void:
 	if session.chronicle != null:
 		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, _current_calendar_weather_extra())
 	if hud_orchestrator.screens_host != null:
-		if hud_orchestrator.screens_host.map_screen != null:
-			hud_orchestrator.screens_host.map_screen.set_sites(_build_orchestrator_sites())
-		if hud_orchestrator.screens_host.chronicle_screen != null:
-			hud_orchestrator.screens_host.chronicle_screen.set_settlement(sid)
-		if hud_orchestrator.screens_host.market_screen != null:
-			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
-			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
-				session.chronicle, session.notice_feed,
-				session.game_session.bus if session.game_session != null else null,
-				actor_id, cult, _in_dungeon, false
-			)
+		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
+		var host := hud_orchestrator.screens_host
+		var sites := _build_orchestrator_sites()
+		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
+		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
+		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
+		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
+		var chron: Variant = session.chronicle
+		var nfeed: Variant = session.notice_feed
+		var bus: Variant = session.game_session.bus if session.game_session != null else null
+		var slot := local_slot
+		var dk := _in_dungeon
+		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
+			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
