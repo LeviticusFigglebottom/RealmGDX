@@ -84,6 +84,7 @@
     "chapel": [4.6, 6.0], "grove_sanctuary": [6.0, 6.0], "watchtower": [3.5, 3.5], "churchyard": [7.0, 7.0]
   },
   "prices": {"own_goods": 0.8, "other_goods": 1.1, "wealth_adj": [1.12, 1.0, 0.96, 0.92], "min": 0.5, "max": 2.0, "doc": "Fallback price multipliers when the Chronicle has none: a settlement's own goods are cheap, others dear, the poor pay more."},
+  "services": {"reach_m": 3.0, "stock_own": 30, "stock_other": 4, "merchant_coin_by_wealth": [300, 600, 1200, 2400], "rest_hours": 8, "card_sells_max": 5, "doc": "SettlementServices (docs/slice/b1/SETTLEMENTS.md 13): interact reach at a stall or inn door, a settlement market's first stock of its own goods and of the other market goods, its merchant's purse by wealth, hours slept at an inn, and how many sell rows a stall card shows."},
   "names": {
     "landmark": {"chapel": "the chapel", "grove_sanctuary": "the sacred grove", "watchtower": "the watchtower", "churchyard": "the old churchyard"},
     "trade": {"grain": "grain", "fish": "fish", "timber": "timber", "stone": "stone", "iron": "iron", "cloth": "wool and cloth", "trade": "trade"},
