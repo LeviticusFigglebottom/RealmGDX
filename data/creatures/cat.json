@@ -51,7 +51,7 @@
     "hoof": "#2b2421",
     "skin": "#8c5a50",
     "inner": "#b88c7c",
-    "eye": "#8fa23c",
+    "eye": "#7c8a34",
     "eye_lit": "#10130a",
     "white": "#e2dccf",
     "stripe": "#3f342b"
@@ -68,13 +68,13 @@
   "coats": {
     "tabby": {
       "paint": [
-        {"color": "stripe", "a": 0.75, "mats": ["coat"], "parts": ["torso", "hind_*", "tail", "neck"], "spots": {"scale": 0.8, "min": 0.56, "seed": 4, "stretch": [0.25, 0.3, 1]}}
+        {"color": "stripe", "a": 0.75, "mats": ["coat"], "parts": ["torso", "hind_*", "tail", "neck"], "spots": {"scale": 0.42, "min": 0.54, "seed": 4, "stretch": [0.18, 0.2, 1]}}
       ]
     },
     "ginger": {
       "colors": {"coat": "#b5733a", "deep": "#8a4f22", "stripe": "#8f5224", "light": "#dfc7a2", "eye": "#b98d2e"},
       "paint": [
-        {"color": "stripe", "a": 0.7, "mats": ["coat"], "parts": ["torso", "hind_*", "tail", "neck"], "spots": {"scale": 0.8, "min": 0.56, "seed": 7, "stretch": [0.25, 0.3, 1]}}
+        {"color": "stripe", "a": 0.7, "mats": ["coat"], "parts": ["torso", "hind_*", "tail", "neck"], "spots": {"scale": 0.42, "min": 0.54, "seed": 7, "stretch": [0.18, 0.2, 1]}}
       ]
     },
     "black": {"colors": {"coat": "#2a2625", "deep": "#1c1918", "light": "#3a3432", "points": "#242020", "eye": "#c2a02e"}}
@@ -141,7 +141,12 @@
       "feet": {"hind_l": [0.15, 0, 0.8], "hind_r": [-0.15, 0, 0.8], "fore_l": [-0.1, 0, -0.5], "fore_r": [0.1, 0, -0.5]},
       "osc": [{"bone": "chest", "ch": "rx", "amp": 0.8, "k": 2}, {"bone": "head", "ch": "ry", "amp": 10}, {"bone": "tail3", "ch": "ry", "amp": 18, "k": 2}]
     },
-    "lie": {"cycle_s": 4.6, "pose": {"body": [0, 0, 0, 0, -2.4, 0], "neck1": [4, 0, 0], "tail0": [30, 50, 0], "tail1": [0, 40, 0], "tail2": [-20, 30, 0], "tail3": [-30, 10, 0]}, "feet": {"fore_l": [-0.15, 0.2, 1.2, 60], "fore_r": [0.15, 0.2, 1.2, 60], "hind_l": [0.4, 0, 1.4], "hind_r": [-0.4, 0, 1.4]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1}, {"bone": "tail3", "ch": "ry", "amp": 12}]},
+    "lie": {
+      "cycle_s": 4.6,
+      "pose": {"body": [0, 0, 0, 0, -2.15, 0], "chest": [-4, 0, 0, 0, 0.25, 0], "neck1": [4, 0, 0], "tail0": [-22, 50, 0], "tail1": [0, 40, 0], "tail2": [-20, 30, 0], "tail3": [-30, 10, 0]},
+      "feet": {"fore_l": [-0.15, 0.1, 2.1], "fore_r": [0.15, 0.1, 2.1], "hind_l": [0.4, 0, 1.4], "hind_r": [-0.4, 0, 1.4]},
+      "osc": [{"bone": "chest", "ch": "rx", "amp": 1}, {"bone": "tail3", "ch": "ry", "amp": 12}]
+    },
     "wash": {
       "cycle_s": 1.0,
       "pose": {"body": [-40, 0, 0, 0, -1.0, -0.4], "hind": [-6, 0, 0, 0, -0.3, 0], "neck1": [34, 0, 0], "neck2": [16, 0, 0], "head": [30, 12, 0], "tail0": [44, 40, 0], "tail1": [10, 40, 0], "tail2": [-20, 34, 0]},

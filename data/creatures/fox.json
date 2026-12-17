@@ -61,7 +61,7 @@
   "paint": [
     {"color": "deep", "a": 0.55, "mats": ["coat"], "parts": ["torso", "neck"], "n": [0, 1, 0], "nmin": 0.55, "ax": [0, 0.44], "soft": 0.44},
     {"color": "light", "a": 0.85, "parts": ["torso"], "ball": {"at": [0, 4.15, 0], "r": [1.98, 0.84, 4.12]}, "soft": 0.48},
-    {"color": "light", "a": 0.22, "mats": ["coat"], "parts": ["torso", "neck", "hind_*"], "spots": {"scale": 1.2, "min": 0.6, "seed": 3}},
+    {"color": "light", "a": 0.06, "mats": ["coat"], "parts": ["torso", "neck", "hind_*"], "spots": {"scale": 1.2, "min": 0.6, "seed": 3}},
     {"color": "points", "a": 1.0, "parts": ["fore_*", "hind_*"], "y": [-1, 2.1], "soft": 0.9},
     {"color": "skin", "a": 0.9, "parts": ["head", "chin"], "space": "part", "z": [3.45, 99], "soft": 0.09},
     {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": 0.5, "ax": [0, 0.24], "z": [0.2, 1.36]},

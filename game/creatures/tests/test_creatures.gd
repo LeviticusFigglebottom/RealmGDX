@@ -189,7 +189,7 @@ func _plant(id: String, m: CreatureMotion) -> void:
 				m.solve()
 				var p := m.sole_at(li)
 				sunk = maxf(sunk, -p.y)
-				var want := (m.legs[li].rest + m.foot[li]) * S
+				var want := (m.legs[li].rest + m.foot[li]) * S * m.size
 				short = maxf(short, p.distance_to(want))
 				var s := fposmod(ph - c.contact[li], 1.0)
 				if s < c.duty * 0.94:
@@ -197,8 +197,8 @@ func _plant(id: String, m: CreatureMotion) -> void:
 					lo = minf(lo, along)
 					hi = maxf(hi, along)
 			worst = maxf(worst, hi - lo)
-		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02 + 0.03 * m.legs[0].rest.distance_to(m.legs[0].hip) * S, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
-		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.05, "short by %.1f mm" % (short * 1000.0))
+		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
+		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
 
 
 func _beat() -> void:

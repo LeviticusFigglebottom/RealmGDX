@@ -60,9 +60,9 @@
   },
   "paint": [
     {"color": "deep", "a": 0.55, "mats": ["coat"], "parts": ["torso", "neck"], "n": [0, 1, 0], "nmin": 0.55, "ax": [0, 0.58], "soft": 0.58},
-    {"color": "light", "a": 0.8, "parts": ["torso"], "ball": {"at": [0, 5.2, 0], "r": [2.61, 1.18, 5.18]}, "soft": 0.67},
-    {"color": "light", "a": 0.22, "mats": ["coat"], "parts": ["torso", "neck", "hind_*"], "spots": {"scale": 1.2, "min": 0.6, "seed": 3}},
-    {"color": "points", "a": 0.4, "parts": ["fore_*", "hind_*"], "y": [-1, 2.77], "soft": 1.19},
+    {"color": "light", "a": 0.9, "parts": ["torso"], "ball": {"at": [0, 5.2, 0], "r": [2.61, 1.18, 5.18]}, "soft": 0.67},
+    {"color": "light", "a": 0, "mats": ["coat"], "parts": ["torso", "neck", "hind_*"], "spots": {"scale": 1.2, "min": 0.6, "seed": 3}},
+    {"color": "points", "a": 0.9, "parts": ["fore_*", "hind_*"], "y": [-1, 2.77], "soft": 1.19},
     {"color": "skin", "a": 0.9, "parts": ["head", "chin"], "space": "part", "z": [4.3, 99], "soft": 0.13},
     {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": 0.5, "ax": [0, 0.31], "z": [0.2, 1.36]},
     {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.03, 9], "z": [0, 0.2]},
@@ -156,7 +156,12 @@
         {"bones": ["tail0", "tail1"], "ch": "ry", "amp": 14, "k": 3}
       ]
     },
-    "lie": {"cycle_s": 4.0, "pose": {"body": [0, 0, 0, 0, -4.9, 0], "neck1": [26, 0, 0], "neck2": [14, 0, 0], "head": [-14, 0, 0], "tail0": [36, 24, 0]}, "feet": {"fore_l": [0.1, 0, 3.6], "fore_r": [-0.1, 0, 3.6], "hind_l": [1.1, 0, 2.6], "hind_r": [-1.1, 0, 2.6]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1}, {"bone": "ear_l", "ch": "ry", "amp": 8, "k": 2}]},
+    "lie": {
+      "cycle_s": 4.0,
+      "pose": {"body": [0, 0, 0, 0, -4.7, 0], "chest": [-8, 0, 0, 0, 0.8, 0], "neck1": [26, 0, 0], "neck2": [14, 0, 0], "head": [-8, 0, 0], "tail0": [-34, 24, 0], "tail1": [-12, 14, 0]},
+      "feet": {"fore_l": [0.1, 0.1, 4.6], "fore_r": [-0.1, 0.1, 4.6], "hind_l": [1.1, 0, 2.6], "hind_r": [-1.1, 0, 2.6]},
+      "osc": [{"bone": "chest", "ch": "rx", "amp": 1}, {"bone": "ear_l", "ch": "ry", "amp": 8, "k": 2}]
+    },
     "wag": {
       "cycle_s": 0.9,
       "pose": {"neck1": [-8, 0, 0], "head": [6, 0, 0], "jaw": [12, 0, 0], "ear_l": [-20, 0, 0], "ear_r": [-20, 0, 0]},
