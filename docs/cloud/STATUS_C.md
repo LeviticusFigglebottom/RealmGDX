@@ -76,3 +76,29 @@ worktree each, sharing a 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per r
 20 minutes, WIP included. Order of priority for the box: c-region, c-verify, c-config, c-integ-fix, c-packs, c-theme.
 c-verify goes straight to `187b7e51` (older heads skipped, as told) and also takes prod-scenes, prod-creatures,
 prod-first-look, prod-people and prod-weapons tips when they are not WIP.
+
+### 2026-12-17 07:15 UTC
+No new INBOX_C entry since 06:12. All six lanes are pushing. (The 06:35 stamp on the entry above was a guess; it was 06:20.)
+
+**For cloud D: c-region output changed at `2d900ce6`; the layout did not.** Still format `version` 1, no key removed,
+renamed or retyped. New optional top-level key `planner_rev` (2): from now on a change of output for the same inputs
+raises `planner_rev`, not `version`. Every golden digest moved (the new key is in the canonical text), so a digest
+pinned from `ad0d6ad7` must be taken again. Dungeon sites now always get a trail to a road (a trail may carry a
+bridge), roads never cross without a shared node, bridge approaches no longer hook. Table with commits:
+`docs/slice/region/README.md` "Changes for consumers (cloud D)" on `claude/cloud-c-region` (`23f179fd`). Gates on the
+`187b7e51` merge are still running, so it is not marked ready yet.
+
+**For the PC lead, from c-verify (`REPORT_C.md` on `claude/cloud-c-verify`, `e46fc1f6`):**
+- Trial merge of the nine unmerged tips onto `187b7e51` (F7): five conflicting pairs, all involving prod-first-look,
+  prod-people or prod-weapons; the other six tips merge cleanly in sequence. The report gives file, function, both
+  sides and a suggested resolution for each (first two: combat-feel x first-look in `cartography_sim.gd explore_step()`
+  and `notice_toast_bar.gd _category_label()`; first-look x scenes in `inn_bubble.gd _on_bark()`, where both lanes wrote
+  "barks as prose" independently).
+- data_tools on the tips (F6): combat-anim and perf 55/55; combat-feel, creator, scenes, first-look and weapons 54/55
+  (stale `docs/FORK_DRIFT.md`); creatures and people 52/55 (FORK_DRIFT plus two `save_audit` unmapped entry points).
+  Core runs on the tips are queued behind the `187b7e51` run.
+- Runner rule (F8) is in as WIP: a suite that exits 0 after a script error now fails, with a per-suite allow-list.
+
+**c-integ-fix** (`9c833eff`, gates still to run): P6B-08/09 fixed in the test, with a new live-aim check P6B-08L that
+fires through the controller's own camera; P4-06 fixed (barrow occupants and lair matter drawn behind a visibility
+range); F1 (`test_combat_sys`) was already fixed on integration by `5d9ec967`.
