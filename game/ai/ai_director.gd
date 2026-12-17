@@ -18,6 +18,8 @@ var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
 var yard: YardAnimals = null
+## The outlying settlements' people (region on only; null in Belorgard alone): world/settlement/settlement_crowd.gd.
+var settlements: SettlementCrowd = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -81,6 +83,16 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		"npc_mat": world.get(&"_npc_mat") if world != null else null,
 		"npc_glow": world.get(&"_npc_glow") if world != null else null,
 	}
+	var reg: Variant = world.get(&"region") if world != null else null
+	var des: Variant = (reg as Object).get(&"design") if reg is Object and is_instance_valid(reg) else null
+	if des is RegionDesign and not (des as RegionDesign).settlement_recs.is_empty() and bool(opts.get("ai_settlements", true)):
+		var s_opts := common.duplicate()
+		var ses: Variant = valley.get(&"session") if valley != null else null
+		var chron: Variant = (ses as Object).get(&"chronicle") if ses is Object and is_instance_valid(ses) else null
+		s_opts["notables"] = (chron as Object).call(&"get_notables", 0) if chron is Object and (chron as Object).has_method(&"get_notables") else []
+		settlements = SettlementCrowd.new()
+		add_child(settlements)
+		settlements.setup(world, clock, des as RegionDesign, s_opts)
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
@@ -195,7 +207,7 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard]:
+	for n: Node in [residents, traffic, wildlife, yard, settlements]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -205,6 +217,7 @@ func teardown() -> void:
 	traffic = null
 	wildlife = null
 	yard = null
+	settlements = null
 	places = null
 	nav = null
 	table = null
@@ -269,6 +282,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		_sync_duelist()
 		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
+	if settlements != null:
+		settlements.tick(dt, pts)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)
@@ -396,7 +411,7 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
-	for n: Node3D in [residents, traffic, wildlife, yard]:
+	for n: Node3D in [residents, traffic, wildlife, yard, settlements]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 
@@ -411,6 +426,8 @@ func drawn_mesh_count() -> int:
 		n += wildlife.drawn_mesh_count()
 	if yard != null:
 		n += yard.drawn_mesh_count()
+	if settlements != null:
+		n += settlements.drawn_mesh_count()
 	return n
 
 

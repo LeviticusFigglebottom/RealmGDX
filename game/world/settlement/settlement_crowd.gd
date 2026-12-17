@@ -1,0 +1,974 @@
+class_name SettlementCrowd
+extends Node3D
+## The people of the outlying settlements as drawn actors living their day (docs/slice/b1/SETTLEMENTS.md section 12).
+##
+## Every settlement of `world.region.design.settlement_recs` is kept as data (SettlementPeople.cast with the design's
+## seed and the Chronicle's notables of that settlement). One comes to life only while a viewer is within
+## SettlementPeople.lod range (LIVE_M, dropped again past DROP_M): far ones cost one distance check a frame (pillar P8).
+##
+## Where a live resident is, is a pure function of the clock (no per-frame walking state): the schedule's place for
+## the hour (home door, work building, a centre piece, the inn; SettlementPlaces.where's rule), and, after each change
+## of place, a walk along the settlement's streets (a graph of the record's street polylines, the centre and every
+## door) that leaves at the hour plus a few minutes of the person's own and goes at ValleyResidents' walk speeds,
+## converted to clock minutes by the clock's time scale. Same seed and minute, same positions on every machine.
+## Home and inn are indoors (not drawn); work is done in front of the work building, the centre round its pieces.
+##
+## Drawn the way Belorgard's residents are (ValleyResidents): the AiDirector's CrowdRigFactory, culture of the
+## settlement, one CrowdRig per person, tier A (TIER_A_M, at most TIER_A_CAP posed every frame), tier B (TIER_B_M,
+## posed at 10 Hz), nobody farther; SHADOW_CASTERS cast a shadow. Per frame: the lod check over the settlements, a
+## round-robin scan of SCAN_PER_FRAME residents (their distance; a full sweep re-tiers), and the drawn ones; nothing
+## grows with a settlement's size beyond the drawn caps. Viewers are every player slot's position (AiDirector._players).
+
+const LIVE_M := 300.0
+const DROP_M := 340.0
+const TIER_A := 0
+const TIER_B := 1
+const TIER_C := 2
+const TIER_A_M := ValleyResidents.TIER_A_M
+const TIER_B_M := ValleyResidents.TIER_B_M
+const TIER_HYST_M := ValleyResidents.TIER_HYST_M
+const TIER_A_CAP := 12
+const TIER_B_CAP := 16
+const SHADOW_CASTERS := 3
+const SCAN_PER_FRAME := 16
+## Street graph searches the scan may start in one frame (each is one Dijkstra over a few hundred nodes, then cached).
+const ROUTES_PER_FRAME := 4
+## A resident leaves for the hour's place up to this many clock minutes after the hour (their own draw).
+const STAGGER_MIN := 25
+const WALK_SPEED := ValleyResidents.WALK_SPEED
+const HEAD_YAW_MAX := ValleyResidents.HEAD_YAW_MAX
+const DENSIFY_M := 6.0
+const JOIN_M := 4.5
+const CENTRE_JOIN_M := 14.0
+const WEALTH_LOOK: Array[StringName] = [&"poor", &"common", &"common", &"wealthy"]
+const LOOK_ROLE := {"innkeep": "innkeeper", "child": "commoner"}
+
+const PH_INDOORS := &"indoors"
+const PH_WALK := &"walk"
+const PH_AT := &"at"
+
+
+## One settlement: its record and cast always; its street graph and agents while live.
+class Town extends RefCounted:
+	var idx := 0
+	var rec: Dictionary = {}
+	var cast: Dictionary = {}
+	var live := false
+	var agents: Array = []
+	var by_key: Dictionary = {}
+	var nodes := PackedVector2Array()
+	var adj: Array = []            # node -> PackedInt32Array of neighbours
+	var wts: Array = []            # node -> PackedFloat32Array of edge lengths
+	var segs := PackedInt32Array() # flat pairs of node indices: the street segments, for projection
+	var anchors: Dictionary = {}   # anchor key -> {pt, q, ia, ib}
+	var trees: Dictionary = {}     # anchor key -> {dist: PackedFloat32Array, prev: PackedInt32Array}
+	var root: Node3D = null
+
+
+class Agent extends RefCounted:
+	var town: Town = null
+	var r: Dictionary = {}
+	var key := ""
+	var name := ""
+	var eid := 0
+	var age := "adult"
+	var by_hour := PackedInt32Array()   # hour -> schedule entry index (SettlementPlaces.where's rule)
+	var stag := PackedInt32Array()      # hour -> departure minutes after the hour
+	var spots: Array = []               # entry -> {anchor, pt: Vector2, yaw, indoors, kind}
+	var routes: Dictionary = {}         # "from>to" entry pair -> {pts: PackedVector2Array, cum: PackedFloat32Array}
+	var phase: StringName = &"indoors"
+	var place_kind := "home"
+	var entry := 0
+	var pos := Vector3.ZERO
+	var pos2 := Vector2.ZERO
+	var yaw := 0.0
+	var speed_now := 0.0
+	var dist := INF
+	var tier := 2
+	var drawn := false
+	var y_at := Vector2(INF, INF)
+	var y := 0.0
+	var t := 0.0
+	var held := false
+	var talk_look := NAN
+	var rejoin := false
+	var rejoin_pos := Vector2.ZERO
+	var rig: CrowdRig = null
+	var anim: RigAnimator = null
+	var look: NpcLook = null
+	var pose_accum := 0.0
+	var head_yaw := 0.0
+	var draws := 0
+
+
+var world: Object = null
+var clock: ValleyClock = null
+var seed_val := 1
+var world_seed := 1
+var visuals := true
+var towns: Array = []
+var counts := {"live": 0, "agents": 0, "drawn": 0, "tier_a": 0, "tier_b": 0, "shadow": 0, "indoors": 0, "walking": 0, "posed": 0}
+## Every frame's work, for the cost gate: agents evaluated and routes searched in the last tick.
+var last_frame := {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
+
+var _rigs: CrowdRigFactory = null
+var _own_rigs := false
+var _mat: Material = null
+var _glow: Material = null
+var _style: RigStyle = null
+var _all: Array = []          # every live agent, scan order
+var _scan_i := 0
+var _drawn: Array = []        # tier A and B agents
+var _route_budget := 0
+var _torn_down := false
+
+
+## `design` is the region's RegionDesign; `opts` AiDirector's common options (rigs, world_seed, visuals, npc_mat,
+## npc_glow) plus `notables` (the Chronicle's get_notables, any settlement; filtered here by residence).
+func setup(p_world: Object, p_clock: ValleyClock, design: Object, opts: Dictionary = {}) -> void:
+	name = "SettlementCrowd"
+	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
+	clock = p_clock
+	seed_val = int(design.get(&"seed_val")) if design != null else 1
+	world_seed = int(opts.get("world_seed", seed_val))
+	visuals = bool(opts.get("visuals", true))
+	_mat = opts.get("npc_mat", null) as Material
+	_glow = opts.get("npc_glow", null) as Material
+	_rigs = opts.get("rigs", null) as CrowdRigFactory
+	var notables: Array = opts.get("notables", [])
+	var recs: Array = design.get(&"settlement_recs") if design != null else []
+	var warmed := {}
+	for i in recs.size():
+		var rec: Dictionary = recs[i]
+		var tw := Town.new()
+		tw.idx = i
+		tw.rec = rec
+		var sid := int(rec.get("settlement_id", 0))
+		var mine: Array = notables.filter(func(n: Variant) -> bool:
+			return sid != 0 and n is Dictionary and int((n as Dictionary).get("residence", 0)) == sid)
+		tw.cast = SettlementPeople.cast(rec, seed_val, mine)
+		towns.append(tw)
+		var cul := String(rec.get("culture", "hearthfolk"))
+		if visuals and not warmed.has(cul):
+			# What the description fills lazily for a culture is filled here, on the main thread, before any of
+			# this settlement's people is described on the factory's worker (CrowdRigFactory._init does the same).
+			warmed[cul] = true
+			NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = StringName(cul), role = &"commoner",
+				wealth = &"common", sex = &"m", age_band = &"adult"}, {culture = StringName(cul), wealth = &"common", variety = 1.0, gore = "off"})
+	if visuals and _rigs == null:
+		_rigs = CrowdRigFactory.new(false, &"hearthfolk")
+		_own_rigs = true
+	if visuals:
+		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+
+
+func teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	for tw: Town in towns:
+		_sleep(tw)
+	towns.clear()
+	if _own_rigs and _rigs != null:
+		_rigs.close()
+	_rigs = null
+	world = null
+	clock = null
+
+
+func _exit_tree() -> void:
+	teardown()
+
+
+# ------------------------------------------------------------------ tick
+
+## `viewers`: Array of Vector3 (every player slot's position; AiDirector passes its pts).
+func tick(dt: float, viewers: Array) -> void:
+	if _torn_down or clock == null:
+		return
+	last_frame = {"scanned": 0, "evaluated": 0, "routes": 0, "posed": 0}
+	_route_budget = ROUTES_PER_FRAME
+	# Level of detail: O(settlements).
+	var changed := false
+	for tw: Town in towns:
+		var want := SettlementPeople.lod(tw.rec, viewers, DROP_M if tw.live else LIVE_M) == "live"
+		if want != tw.live:
+			changed = true
+			if want:
+				_wake(tw)
+			else:
+				_sleep(tw)
+	if _own_rigs and _rigs != null:
+		_rigs.begin_frame()
+	if changed:
+		_rebuild_all(viewers)
+	if _all.is_empty():
+		return
+	var minute := clock.minute_f()
+	# Round-robin scan: a few residents a frame; a full sweep re-tiers everyone.
+	var n := mini(SCAN_PER_FRAME, _all.size())
+	for _k in n:
+		var a: Agent = _all[_scan_i]
+		if not a.drawn:
+			_eval(a, minute, true)
+		a.dist = _dist(a, viewers)
+		last_frame["scanned"] = int(last_frame["scanned"]) + 1
+		_scan_i += 1
+		if _scan_i >= _all.size():
+			_scan_i = 0
+			_assign_tiers()
+			break
+	# The drawn ones.
+	for a: Agent in _drawn:
+		_tick_drawn(a, dt, minute, viewers)
+
+
+func _dist(a: Agent, viewers: Array) -> float:
+	var d := INF
+	for v: Variant in viewers:
+		var p := Vector2.ZERO
+		if v is Vector3:
+			p = Vector2((v as Vector3).x, (v as Vector3).z)
+		elif v is Vector2:
+			p = v
+		else:
+			continue
+		d = minf(d, a.pos2.distance_to(p))
+	return d
+
+
+func _assign_tiers() -> void:
+	var order: Array = []
+	for a: Agent in _all:
+		if a.phase != PH_INDOORS or a.held:
+			order.append(a)
+	order.sort_custom(func(x: Agent, y: Agent) -> bool: return x.dist < y.dist or (x.dist == y.dist and x.key < y.key))
+	var n_a := 0
+	var n_b := 0
+	var n_sh := 0
+	for a: Agent in _all:
+		a.tier = TIER_C
+	_drawn.clear()
+	for a: Agent in order:
+		var a_lim := TIER_A_M + (TIER_HYST_M if a.tier == TIER_A else 0.0)
+		if a.dist <= a_lim and n_a < TIER_A_CAP:
+			a.tier = TIER_A
+			n_a += 1
+		elif a.dist <= TIER_B_M + TIER_HYST_M and n_b < TIER_B_CAP:
+			a.tier = TIER_B
+			n_b += 1
+		else:
+			continue
+		_drawn.append(a)
+	for a: Agent in _all:
+		if a.tier == TIER_C:
+			_hide(a)
+		if a.rig != null:
+			var casts := a.tier == TIER_A and n_sh < SHADOW_CASTERS
+			if casts:
+				n_sh += 1
+			a.rig.set_casts_shadow(casts)
+	_count(n_sh)
+
+
+func _count(n_sh: int) -> void:
+	var c := {"live": 0, "agents": _all.size(), "drawn": 0, "tier_a": 0, "tier_b": 0, "shadow": n_sh, "indoors": 0, "walking": 0,
+		"posed": int(last_frame.get("posed", 0))}
+	for tw: Town in towns:
+		if tw.live:
+			c["live"] += 1
+	for a: Agent in _all:
+		if a.phase == PH_INDOORS and not a.held:
+			c["indoors"] += 1
+		elif a.phase == PH_WALK:
+			c["walking"] += 1
+		if a.tier == TIER_A:
+			c["tier_a"] += 1
+		elif a.tier == TIER_B:
+			c["tier_b"] += 1
+		if a.drawn:
+			c["drawn"] += 1
+	counts = c
+
+
+func _hide(a: Agent) -> void:
+	a.drawn = false
+	if a.rig != null and a.rig.visible:
+		a.rig.visible = false
+
+
+func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
+	a.t += dt
+	if not a.held:
+		_eval(a, minute, false)
+		if a.rejoin:
+			# Back from a talk: walk from where they stood to where the schedule has them by now.
+			var to := a.pos2 - a.rejoin_pos
+			var spd := float(WALK_SPEED.get(a.age, 1.44))
+			if to.length() <= maxf(0.2, spd * dt):
+				a.rejoin = false
+			else:
+				var dir := to.normalized()
+				a.rejoin_pos += dir * spd * dt
+				a.pos2 = a.rejoin_pos
+				a.yaw = atan2(dir.x, dir.y)
+				a.speed_now = spd
+				a.phase = PH_WALK
+	_ground(a)
+	a.dist = _dist(a, viewers)
+	var want := a.tier != TIER_C and (a.phase != PH_INDOORS or a.held)
+	if not want:
+		_hide(a)
+		return
+	a.drawn = true
+	if not visuals:
+		return
+	if a.rig == null:
+		_build_rig(a)
+		if a.rig == null:
+			a.drawn = false
+			return
+	if not a.rig.visible:
+		a.rig.visible = true
+	a.rig.position = a.pos
+	a.rig.rotation.y = a.yaw
+	a.pose_accum += dt
+	if a.tier == TIER_B and a.pose_accum < 0.1:
+		return
+	var pdt := a.pose_accum
+	a.pose_accum = 0.0
+	a.anim.speed = a.speed_now
+	a.anim.local_vel = Vector3(0.0, 0.0, a.speed_now)
+	a.anim.sit = &""
+	var pose := a.anim.evaluate(pdt)
+	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0)
+	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
+	var want_head := 0.0
+	if not is_nan(a.talk_look):
+		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
+	a.head_yaw = ValleyResidents._turn(a.head_yaw, want_head, ValleyResidents.HEAD_SLEW * pdt)
+	if absf(a.head_yaw) > 0.001:
+		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
+		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+	a.rig.set_pose(pose)
+	a.draws += 1
+	last_frame["posed"] = int(last_frame["posed"]) + 1
+
+
+func _ground(a: Agent) -> void:
+	if a.pos2.distance_squared_to(a.y_at) > 0.0025:
+		a.y_at = a.pos2
+		a.y = ground_y(a.pos2.x, a.pos2.y, float(a.town.rec.get("ground_y", 0.0)))
+	a.pos = Vector3(a.pos2.x, a.y, a.pos2.y)
+
+
+func ground_y(x: float, z: float, fallback: float) -> float:
+	if world != null and is_instance_valid(world) and world.has_method(&"ground_y_at"):
+		return float(world.call(&"ground_y_at", x, z))
+	return fallback
+
+
+# ------------------------------------------------------------------ live and asleep
+
+func _wake(tw: Town) -> void:
+	tw.live = true
+	_build_graph(tw)
+	tw.root = Node3D.new()
+	tw.root.name = "Settlement_%s" % String(tw.rec["id"])
+	add_child(tw.root)
+	var rec := tw.rec
+	var bmap := {}
+	for b: Dictionary in rec["buildings"]:
+		bmap[String(b["id"])] = b
+	var pieces: Array = rec.get("centre_pieces", [])
+	var ent := RealmRng.hash_string(String(rec["id"])) % 100000
+	for ri in (tw.cast["residents"] as Array).size():
+		var r: Dictionary = tw.cast["residents"][ri]
+		var a := Agent.new()
+		a.town = tw
+		a.r = r
+		a.key = String(r["id"])
+		a.name = String(r["name"])
+		a.eid = AiData.key_id(a.key)
+		a.age = String(r.get("age_band", "adult"))
+		var sched: Array = r["schedule"]
+		a.by_hour.resize(24)
+		a.stag.resize(24)
+		for h in 24:
+			var e := 0
+			for i in sched.size():
+				if int(sched[i][0]) <= h:
+					e = i
+			a.by_hour[h] = e
+			a.stag[h] = RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, h, 0, 0, STAGGER_MIN)
+		for i in sched.size():
+			a.spots.append(_spot(tw, a, ri, String(sched[i][1]), String(sched[i][2]), bmap, pieces, i))
+		_at(a, a.by_hour[int(fposmod(clock.minute_f(), 1440.0) / 60.0)])
+		tw.agents.append(a)
+		tw.by_key[a.key] = a
+		if visuals:
+			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+
+
+func _sleep(tw: Town) -> void:
+	if not tw.live:
+		return
+	tw.live = false
+	for a: Agent in tw.agents:
+		if _rigs != null:
+			_rigs.forget(_rig_id(a))
+		a.rig = null
+		a.anim = null
+		a.look = null
+	tw.agents.clear()
+	tw.by_key.clear()
+	tw.trees.clear()
+	tw.anchors.clear()
+	tw.nodes = PackedVector2Array()
+	tw.adj.clear()
+	tw.wts.clear()
+	tw.segs = PackedInt32Array()
+	if tw.root != null and is_instance_valid(tw.root):
+		if tw.root.get_parent() != null:
+			tw.root.get_parent().remove_child(tw.root)
+		tw.root.free()
+	tw.root = null
+
+
+func _rebuild_all(viewers: Array) -> void:
+	_all.clear()
+	_drawn.clear()
+	for tw: Town in towns:
+		if tw.live:
+			_all.append_array(tw.agents)
+	_scan_i = 0
+	# A settlement that has just come to life stands where _wake put everyone (their place for the hour); the scan
+	# walks them and tiers them within a sweep (residents / SCAN_PER_FRAME frames).
+	_count(0)
+
+
+## Where a resident is for a schedule entry: {anchor, pt, yaw, indoors, kind}.
+func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictionary, pieces: Array, i: int) -> Dictionary:
+	var c: Vector2 = tw.rec["pos"]
+	var ent := RealmRng.hash_string(String(tw.rec["id"])) % 100000
+	if kind == "centre":
+		var cand: Array = []
+		for pi in pieces.size():
+			if String(pieces[pi]["type"]) == id:
+				cand.append(pi)
+		if not cand.is_empty():
+			var pick: int = cand[RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 100 + i, 0, 0, cand.size() - 1)]
+			var pp: Vector2 = pieces[pick]["pos"]
+			var dirs := SettlementPlanner.dodecagon()
+			# Round the piece: one of 24 directions (a dodecagon and its half steps), 1.5 to 5 m out, so a busy centre
+			# reads as a gathering rather than one knot.
+			var di := RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 200 + i, 0, 0, dirs.size() * 2 - 1)
+			var d: Vector2 = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
+			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.5, 5.0)
+			var pt := pp + d * rad
+			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
+		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
+	var b: Dictionary = bmap.get(id, {})
+	if b.is_empty():
+		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
+	var door: Vector2 = b["door"]
+	if kind == "work" and String(b.get("role", "")) == "work":
+		var out := door - Vector2(b["pos"])
+		out = out.normalized() if out.length() > 0.01 else Vector2(0, 1)
+		var side := Vector2(-out.y, out.x)
+		var lat := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 400 + i, 0, -1.4, 1.4)
+		var pt := door + out * 1.6 + side * lat
+		return {"anchor": "b:" + id, "apt": door, "pt": pt, "yaw": atan2(-out.x, -out.y), "indoors": false, "kind": kind}
+	return {"anchor": "b:" + id, "apt": door, "pt": door, "yaw": 0.0, "indoors": true, "kind": kind}
+
+
+# ------------------------------------------------------------------ the schedule as a function of the clock
+
+## Sets a.phase / pos2 / yaw / speed_now for clock minute `minute`. `budgeted`: a route not yet searched waits for a
+## later frame when this frame's searches are spent (the scan); drawn residents always search.
+func _eval(a: Agent, minute: float, budgeted: bool) -> void:
+	last_frame["evaluated"] = int(last_frame["evaluated"]) + 1
+	var m := fposmod(minute, 1440.0)
+	var h := int(m / 60.0)
+	var cur := a.by_hour[h]
+	var h0 := h
+	var back := 0
+	while back < 23 and a.by_hour[posmod(h0 - 1, 24)] == cur:
+		h0 = posmod(h0 - 1, 24)
+		back += 1
+	a.speed_now = 0.0
+	if back >= 23:
+		_at(a, cur)
+		return
+	var prev := a.by_hour[posmod(h0 - 1, 24)]
+	var dep := float(h0 * 60 + a.stag[h0])
+	if h0 > h:
+		dep -= 1440.0
+	if m < dep:
+		_at(a, prev)
+		return
+	var rt := _route(a, prev, cur, budgeted)
+	if rt.is_empty():
+		return                    # not searched yet: keep the last state
+	var ts := clock.time_scale if clock != null else 20.0
+	var spd := float(WALK_SPEED.get(a.age, 1.44))
+	var walked := (m - dep) * 60.0 / maxf(ts, 0.001) * spd
+	var cum: PackedFloat32Array = rt["cum"]
+	if walked >= cum[cum.size() - 1]:
+		_at(a, cur)
+		return
+	var pts: PackedVector2Array = rt["pts"]
+	var lo := 0
+	var hi := cum.size() - 1
+	while hi - lo > 1:
+		var mid := (lo + hi) >> 1
+		if cum[mid] <= walked:
+			lo = mid
+		else:
+			hi = mid
+	var seg := cum[hi] - cum[lo]
+	var tt := (walked - cum[lo]) / seg if seg > 0.0 else 1.0
+	a.pos2 = pts[lo].lerp(pts[hi], tt)
+	var dir := pts[hi] - pts[lo]
+	if dir.length() > 0.001:
+		a.yaw = atan2(dir.x, dir.y)
+	a.phase = PH_WALK
+	a.speed_now = spd
+	a.entry = cur
+	a.place_kind = String(a.spots[cur]["kind"])
+
+
+func _at(a: Agent, e: int) -> void:
+	var s: Dictionary = a.spots[e]
+	a.pos2 = s["pt"]
+	a.yaw = float(s["yaw"])
+	a.phase = PH_INDOORS if bool(s["indoors"]) else PH_AT
+	a.entry = e
+	a.place_kind = String(s["kind"])
+
+
+## The walk from schedule entry `from` to `to`: spot, the street from the anchor, the graph, the street to the next
+## anchor, the spot. {} while the search waits for budget.
+func _route(a: Agent, from: int, to: int, budgeted: bool) -> Dictionary:
+	var k := "%d>%d" % [from, to]
+	if a.routes.has(k):
+		return a.routes[k]
+	var sa: Dictionary = a.spots[from]
+	var sb: Dictionary = a.spots[to]
+	var tw := a.town
+	var pa := _anchor(tw, String(sa["anchor"]), sa["apt"])
+	var pb := _anchor(tw, String(sb["anchor"]), sb["apt"])
+	var mid := PackedVector2Array()
+	if String(sa["anchor"]) != String(sb["anchor"]):
+		var tree: Dictionary = tw.trees.get(String(sa["anchor"]), {})
+		if tree.is_empty():
+			if budgeted and _route_budget <= 0:
+				return {}
+			_route_budget -= 1
+			last_frame["routes"] = int(last_frame["routes"]) + 1
+			tree = _search(tw, pa)
+			tw.trees[String(sa["anchor"])] = tree
+		mid = _path_between(tw, pa, pb, tree)
+	var pts := PackedVector2Array([sa["pt"]])
+	for p: Vector2 in mid:
+		if p.distance_to(pts[pts.size() - 1]) > 0.05:
+			pts.append(p)
+	if (sb["pt"] as Vector2).distance_to(pts[pts.size() - 1]) > 0.05 or pts.size() == 1:
+		pts.append(sb["pt"])
+	var cum := PackedFloat32Array([0.0])
+	for i in range(1, pts.size()):
+		cum.append(cum[i - 1] + pts[i - 1].distance_to(pts[i]))
+	var rt := {"pts": pts, "cum": cum}
+	a.routes[k] = rt
+	return rt
+
+
+# ------------------------------------------------------------------ the street graph
+
+func _add_node(tw: Town, p: Vector2) -> int:
+	tw.nodes.append(p)
+	tw.adj.append(PackedInt32Array())
+	tw.wts.append(PackedFloat32Array())
+	return tw.nodes.size() - 1
+
+
+func _link(tw: Town, i: int, j: int) -> void:
+	if i == j or (tw.adj[i] as PackedInt32Array).has(j):
+		return
+	var w := tw.nodes[i].distance_to(tw.nodes[j])
+	(tw.adj[i] as PackedInt32Array).append(j)
+	(tw.wts[i] as PackedFloat32Array).append(w)
+	(tw.adj[j] as PackedInt32Array).append(i)
+	(tw.wts[j] as PackedFloat32Array).append(w)
+
+
+## Nodes: every street vertex (long segments split at DENSIFY_M) and the centre. Edges: along each street; between
+## streets where their nodes come within JOIN_M (or their two half widths); the centre to every node within
+## CENTRE_JOIN_M; a street left apart joins the rest at its node nearest the centre.
+func _build_graph(tw: Town) -> void:
+	var c: Vector2 = tw.rec["pos"]
+	var centre := _add_node(tw, c)
+	var street_of := PackedInt32Array([-1])
+	var hws := PackedFloat32Array([0.0])
+	var streets: Array = tw.rec.get("streets", [])
+	for si in streets.size():
+		var pts: PackedVector2Array = streets[si]["points"]
+		var hw := float(streets[si].get("half_width", 1.5))
+		var last := -1
+		for i in pts.size():
+			if i > 0:
+				var a := pts[i - 1]
+				var b := pts[i]
+				var l := a.distance_to(b)
+				var cuts := int(floor(l / DENSIFY_M))
+				for k in range(1, cuts + 1):
+					var t := float(k) / float(cuts + 1)
+					var nk := _add_node(tw, a.lerp(b, t))
+					street_of.append(si)
+					hws.append(hw)
+					_link(tw, last, nk)
+					tw.segs.append_array(PackedInt32Array([last, nk]))
+					last = nk
+			var n := _add_node(tw, pts[i])
+			street_of.append(si)
+			hws.append(hw)
+			if last >= 0:
+				_link(tw, last, n)
+				tw.segs.append_array(PackedInt32Array([last, n]))
+			last = n
+	# Joins between streets: a grid of JOIN cells.
+	var cell := 6.0
+	var grid := {}
+	for i in range(1, tw.nodes.size()):
+		var g := Vector2i(floori(tw.nodes[i].x / cell), floori(tw.nodes[i].y / cell))
+		if not grid.has(g):
+			grid[g] = PackedInt32Array()
+		(grid[g] as PackedInt32Array).append(i)
+	for i in range(1, tw.nodes.size()):
+		var p := tw.nodes[i]
+		var g := Vector2i(floori(p.x / cell), floori(p.y / cell))
+		var best := {}
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				var gg := g + Vector2i(dx, dz)
+				if not grid.has(gg):
+					continue
+				for j: int in grid[gg]:
+					if j <= i or street_of[j] == street_of[i]:
+						continue
+					var d := p.distance_to(tw.nodes[j])
+					if d <= maxf(JOIN_M, hws[i] + hws[j]):
+						var s := street_of[j]
+						if not best.has(s) or d < float(best[s][0]):
+							best[s] = [d, j]
+		for s: int in best:
+			_link(tw, i, int(best[s][1]))
+	for i in range(1, tw.nodes.size()):
+		if tw.nodes[i].distance_to(c) <= CENTRE_JOIN_M:
+			_link(tw, centre, i)
+	# Any part not reached from the centre joins it where it comes nearest.
+	for _pass in 8:
+		var seen := _reach(tw, centre)
+		var far_best := -1
+		var far_d := INF
+		for i in tw.nodes.size():
+			if not seen[i]:
+				var d := tw.nodes[i].distance_to(c)
+				if d < far_d:
+					far_d = d
+					far_best = i
+		if far_best < 0:
+			break
+		var near_best := centre
+		var near_d := INF
+		for i in tw.nodes.size():
+			if seen[i]:
+				var d := tw.nodes[i].distance_to(tw.nodes[far_best])
+				if d < near_d:
+					near_d = d
+					near_best = i
+		_link(tw, far_best, near_best)
+
+
+func _reach(tw: Town, from: int) -> Array:
+	var seen: Array = []
+	seen.resize(tw.nodes.size())
+	seen.fill(false)
+	seen[from] = true
+	var stack := PackedInt32Array([from])
+	while not stack.is_empty():
+		var i := stack[stack.size() - 1]
+		stack.remove_at(stack.size() - 1)
+		for j: int in tw.adj[i]:
+			if not seen[j]:
+				seen[j] = true
+				stack.append(j)
+	return seen
+
+
+## An anchor's nearest street point: {pt, q, ia, ib} (ia == ib for the centre).
+func _anchor(tw: Town, key: String, pt: Vector2) -> Dictionary:
+	if tw.anchors.has(key):
+		return tw.anchors[key]
+	var best := INF
+	var out := {"pt": pt, "q": tw.nodes[0], "ia": 0, "ib": 0}
+	if key != "centre":
+		for s in range(0, tw.segs.size(), 2):
+			var a := tw.nodes[tw.segs[s]]
+			var b := tw.nodes[tw.segs[s + 1]]
+			var ab := b - a
+			var l2 := ab.dot(ab)
+			var t := 0.0 if l2 <= 0.0 else clampf((pt - a).dot(ab) / l2, 0.0, 1.0)
+			var q := a + ab * t
+			var d := pt.distance_squared_to(q)
+			if d < best:
+				best = d
+				out = {"pt": pt, "q": q, "ia": tw.segs[s], "ib": tw.segs[s + 1]}
+		# A piece on the centre's own pad walks straight to the centre when that is nearer than any street.
+		var c: Vector2 = tw.nodes[0]
+		if pt.distance_squared_to(c) < best:
+			out = {"pt": pt, "q": c, "ia": 0, "ib": 0}
+	tw.anchors[key] = out
+	return out
+
+
+## Dijkstra from an anchor's street point over the graph (a binary heap): {dist, prev}.
+func _search(tw: Town, an: Dictionary) -> Dictionary:
+	var n := tw.nodes.size()
+	var dist := PackedFloat32Array()
+	dist.resize(n)
+	dist.fill(INF)
+	var prev := PackedInt32Array()
+	prev.resize(n)
+	prev.fill(-1)
+	var heap_d := PackedFloat32Array()
+	var heap_i := PackedInt32Array()
+	var q: Vector2 = an["q"]
+	for s: int in [int(an["ia"]), int(an["ib"])]:
+		var d0 := q.distance_to(tw.nodes[s])
+		if d0 < dist[s]:
+			dist[s] = d0
+			_push(heap_d, heap_i, d0, s)
+	while not heap_i.is_empty():
+		var d := heap_d[0]
+		var i := heap_i[0]
+		_pop(heap_d, heap_i)
+		if d > dist[i]:
+			continue
+		var nb: PackedInt32Array = tw.adj[i]
+		var wt: PackedFloat32Array = tw.wts[i]
+		for k in nb.size():
+			var j := nb[k]
+			var nd := d + wt[k]
+			if nd < dist[j]:
+				dist[j] = nd
+				prev[j] = i
+				_push(heap_d, heap_i, nd, j)
+	return {"dist": dist, "prev": prev}
+
+
+static func _push(hd: PackedFloat32Array, hi: PackedInt32Array, d: float, i: int) -> void:
+	hd.append(d)
+	hi.append(i)
+	var c := hd.size() - 1
+	while c > 0:
+		var p := (c - 1) >> 1
+		if hd[p] < hd[c] or (hd[p] == hd[c] and hi[p] <= hi[c]):
+			break
+		var td := hd[p]
+		hd[p] = hd[c]
+		hd[c] = td
+		var ti := hi[p]
+		hi[p] = hi[c]
+		hi[c] = ti
+		c = p
+
+
+static func _pop(hd: PackedFloat32Array, hi: PackedInt32Array) -> void:
+	var last := hd.size() - 1
+	hd[0] = hd[last]
+	hi[0] = hi[last]
+	hd.resize(last)
+	hi.resize(last)
+	var c := 0
+	var n := hd.size()
+	while true:
+		var l := c * 2 + 1
+		var r := l + 1
+		var m := c
+		if l < n and (hd[l] < hd[m] or (hd[l] == hd[m] and hi[l] < hi[m])):
+			m = l
+		if r < n and (hd[r] < hd[m] or (hd[r] == hd[m] and hi[r] < hi[m])):
+			m = r
+		if m == c:
+			break
+		var td := hd[m]
+		hd[m] = hd[c]
+		hd[c] = td
+		var ti := hi[m]
+		hi[m] = hi[c]
+		hi[c] = ti
+		c = m
+
+
+## The street points from anchor A's street point to anchor B's.
+func _path_between(tw: Town, pa: Dictionary, pb: Dictionary, tree: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array([pa["q"]])
+	var same_seg := (int(pa["ia"]) == int(pb["ia"]) and int(pa["ib"]) == int(pb["ib"])) \
+		or (int(pa["ia"]) == int(pb["ib"]) and int(pa["ib"]) == int(pb["ia"]))
+	if same_seg:
+		out.append(pb["q"])
+		return out
+	var dist: PackedFloat32Array = tree["dist"]
+	var prev: PackedInt32Array = tree["prev"]
+	var qb: Vector2 = pb["q"]
+	var end := -1
+	var best := INF
+	for j: int in [int(pb["ia"]), int(pb["ib"])]:
+		var d := dist[j] + qb.distance_to(tw.nodes[j])
+		if d < best:
+			best = d
+			end = j
+	if end < 0 or is_inf(best):
+		out.append(qb)
+		return out
+	var chain := PackedInt32Array()
+	var i := end
+	var guard := 0
+	while i >= 0 and guard < tw.nodes.size() + 1:
+		chain.append(i)
+		i = prev[i]
+		guard += 1
+	for k in range(chain.size() - 1, -1, -1):
+		out.append(tw.nodes[chain[k]])
+	out.append(qb)
+	return out
+
+
+# ------------------------------------------------------------------ bodies
+
+func _rig_id(a: Agent) -> String:
+	return "settlement:" + a.key
+
+
+func _look_person(a: Agent) -> Dictionary:
+	var rec := a.town.rec
+	var role := String(a.r.get("role", "commoner"))
+	return {
+		named = a.key,
+		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
+		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
+		culture = StringName(String(rec.get("culture", "hearthfolk"))),
+		role = StringName(String(LOOK_ROLE.get(role, role))),
+		wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		sex = StringName(String(a.r.get("sex", "m"))),
+		age_band = StringName(a.age),
+	}
+
+
+func _look_ctx(a: Agent) -> Dictionary:
+	var rec := a.town.rec
+	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
+		variety = 1.0, gore = "off"}
+
+
+func _build_rig(a: Agent) -> void:
+	if not _rigs.is_requested(_rig_id(a)):
+		_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
+	if _mat == null:
+		var sm := ShaderMaterial.new()
+		sm.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
+		sm.set_shader_parameter(&"conditions", 0.0)
+		sm.set_shader_parameter(&"sky_occlusion", 0.0)
+		_mat = sm
+	if _glow == null:
+		var gm := ShaderMaterial.new()
+		gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
+		_glow = gm
+	var got := _rigs.take(_rig_id(a), _mat, _glow)
+	if got.is_empty():
+		return
+	var rig := got["rig"] as CrowdRig
+	if rig == null:
+		return
+	a.look = got["look"] as NpcLook
+	rig.name = "Settler_" + a.key
+	rig.set_meta(&"resident_key", a.key)
+	rig.set_meta(&"speaker", a.name)
+	a.town.root.add_child(rig)
+	rig.position = a.pos
+	rig.rotation.y = a.yaw
+	rig.set_casts_shadow(false)
+	a.rig = rig
+	a.anim = RigAnimator.new(_style)
+	a.anim.on_floor = true
+	a.anim.ready = false
+	a.pose_accum = float(a.eid % 6) * 0.016
+
+
+# ------------------------------------------------------------------ queries (talk, tests, director)
+
+## The live settlement whose residents include `key` (or null).
+func town_of(key: String) -> Town:
+	for tw: Town in towns:
+		if tw.live and tw.by_key.has(key):
+			return tw
+	return null
+
+
+func agent(key: String) -> Agent:
+	var tw := town_of(key)
+	return tw.by_key[key] as Agent if tw != null else null
+
+
+## Residents drawn now (the ones a player can walk up to).
+func drawn_agents() -> Array:
+	var out: Array = []
+	for a: Agent in _drawn:
+		if a.drawn:
+			out.append(a)
+	return out
+
+
+func live_towns() -> Array:
+	return towns.filter(func(tw: Town) -> bool: return tw.live)
+
+
+## Talk-face: hold a resident still where they stand (their schedule waits); release lets them walk back to it.
+func hold(key: String, on: bool) -> bool:
+	var a := agent(key)
+	if a == null:
+		return false
+	if on:
+		a.held = true
+		a.speed_now = 0.0
+		a.rejoin_pos = a.pos2
+	elif a.held:
+		a.held = false
+		a.talk_look = NAN
+		a.rejoin = true
+	return true
+
+
+## Every live resident's state at clock minute `minute` (pure: the tests compare two crowds and two hours with it).
+func roster_at(minute: float) -> Array:
+	var out: Array = []
+	var keep := _route_budget
+	_route_budget = 1 << 20
+	for tw: Town in towns:
+		if not tw.live:
+			continue
+		for a: Agent in tw.agents:
+			_eval(a, minute, false)
+			out.append({"key": a.key, "name": a.name, "settlement": String(tw.rec["id"]), "phase": String(a.phase),
+				"kind": a.place_kind, "entry": a.entry, "pos": a.pos2, "spot": a.spots[a.entry]["pt"]})
+	_route_budget = keep
+	return out
+
+
+func drawn_mesh_count() -> int:
+	var n := 0
+	for a: Agent in _drawn:
+		if a.rig != null and a.rig.visible:
+			n += 1
+	return n
