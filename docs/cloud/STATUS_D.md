@@ -6,12 +6,12 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: spike + integration `d1a0c32f` + C's region plan `ad0d6ad7` + callers, draw-call counter, safety | `claude/cloud-d-paging` | 0bb26f87 | merged, conflicts settled, pushed | `test_region_pages` 20/20, `test_region_plan` 66/66 (Linux, 4 cores). Belorgard with the region off: every `load_digest_probe` line equals integration `187b7e51` (headless, cold, ALL `95ddd42d37cc5afe`) | none |
-| 1 safety: arrivals held until the ground is live, dungeon at x = 8192, world position over `hamlet_idx` | `claude/cloud-d-safety` (merged into `claude/cloud-d-paging` `40add6c2`) | 56b66961 | done; three points for the PC lead in the Log | `test_region_safety` 72/72; barrow save 11/11 and 11/11, spell barrow 6/6, dungeon combat 6/6, valley barrow 5/5, economy 54/54, mounts 97/97; singleton lint 0, input lint 0; `save_audit --check` OK | barrow in first person, strafing along a torch-lit wall: weapon shimmer at x = 8192; quick save and load at about (600, 100) with the region on |
-| 2 region plan as the world (`RegionDesign` from C's plan, noise in the kernel, all pages, outer rise) | `claude/cloud-d-plan` | - | running since 06:40 | - | - |
-| 3 draw calls: headless counter done; far trees per 256 m, undergrowth and far ring wait for part 2 | `claude/cloud-d-drawcalls` (merged into `claude/cloud-d-paging`) | 54d5c7ae | counter done and calibrated; the changes themselves not started | `test_draw_call_count` 29/29; what the page adds matches the PC within 2 calls on all ten views | (32, 224) heading 337 and (224, 96) heading 292, region off and on: read the counter; the ten highroad views again with sun shadows off |
-| 4 building pads, site plans per page, one farmstead | - | - | waits for part 2 (one owner of the kernel at a time) | - | - |
-| 5 callers: horse road test, grounded props, waystones by world position | `claude/cloud-d-callers` (merged into `claude/cloud-d-paging` `ccd7b8c6`) | 2e27e668 | done but district names (with part 2) and the 768 ground table (kept, see Log) | `test_region_callers` 14/14, `test_region_pages` 20/20, grounded props 54/54, waystones 37/37, prop collision 35/35, mounts 97/97, horse ride 39/39; digests with the region off unchanged | ride east past x = 256 to (430, 10) with `REALM_REGION=1`: road pace and hoof sound hold on the road, drop 30 m off it |
+| base of everything below: part 2 + safety + callers + counter + integration `11bc98df` + C's plan `d50eae6c` | `claude/cloud-d-plan` | a000b81b | merged and pushed 12:25; two lane tests need repair (next row) | `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69. Belorgard with the region off: every `load_digest_probe` line equals integration `11bc98df` but `tree` (the dungeon node at 8192) | none yet |
+| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | running since 12:30. On the base `test_region_safety` is 65/72 and `test_region_callers` stops on a script error: both tests still describe the one-page spike | - | as in the 07:45 entry |
+| 2 region plan as the world | `claude/cloud-d-plan` (finishing on `claude/cloud-d-drawcalls2`) | a000b81b | built; its doc `PLAN_WORLD.md`, the far ring's haze and a look at the dumps are being finished | as the base row | to come with the doc |
+| 3 draw calls: far trees per 256 m, far ground, undergrowth as instances | `claude/cloud-d-drawcalls2` | - | running since 12:30 | - | - |
+| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | - | running since 12:30 | - | - |
+| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | - | running since 12:30 | - | - |
 
 ## Log
 
@@ -104,3 +104,24 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   this branch is merged the dungeon sits at x = 8192, so any check of the kind "too far from the origin" will meet it. Worth a
   look by whoever has SOAK-07.
 - Part 2 (region plan as the world) is still running; its first WIP is pushed on `claude/cloud-d-plan` (`322c9af9`).
+
+### 2026-12-17 12:32 UTC (new session)
+- Session started 11:34 after the usage-limit stop. INBOX_D to the 11:34 takeover note read. Linux toolchain built cleanly again.
+  `claude/cloud-d-ground` is dropped as told; nothing was pushed to it.
+- **`claude/cloud-d-plan` `a000b81b`** = part 2 `1b01f14f` + `claude/cloud-d-paging` `0bb26f87` + integration `11bc98df` + `claude/cloud-c-region`
+  `d50eae6c`. Conflicts: `region_pager.gd` `_want_blocks` (part 2's near-block list kept, the held-arrival priority read over it);
+  `docs/FORK_DRIFT.md` (integration's copy kept).
+- Two faults of the merge itself, found by the gates:
+  - `ValleyWorld.water_level_at` used a constant of the spike's design that part 2 removed, so `valley_world.gd` did not compile.
+    It now answers the river's level at the place (a page's river falls along its course), and the design's off live ground.
+  - The safety lane and part 2 both used `opts.region_plan`, for different things (a list of hamlets, a whole plan). The safety
+    test passes its list, the design takes it for a plan, and the run printed millions of errors: `test_region_safety` 65/72,
+    `test_region_callers` stops on a road name the plan does not have. Being repaired on `claude/cloud-d-safety2`. **Until that
+    lands, do not merge `claude/cloud-d-plan`.**
+- `test_region_pages` held Belorgard's field digest as a fixed value (`6898d1fead23f9c3`); integration's landscape changes made it
+  `f37e314f55ec0a2d`. The check now compares Belorgard with the region on to Belorgard prepared alone in the same run.
+- Belorgard, region off, `a000b81b` against integration `11bc98df`, `load_digest_probe` headless and cold: field, field_design,
+  landscape_grid, landscape_records, collision, collision_heightmap, mesh, dungeon, world equal; `tree` differs in one line, the
+  dungeon node's origin (8192 for 1400). Windowed mesh and MultiMesh digests are still owed by the PC.
+- Four agents started, one worktree each (table above). `voxel_overworld.gd` is split by function between two of them: flora, far
+  trees and far ring (draw calls) and craft, boundaries and site plans (pads); the kernel has one owner (pads).
