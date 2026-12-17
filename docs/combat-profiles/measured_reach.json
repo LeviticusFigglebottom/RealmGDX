@@ -12,8 +12,8 @@
         "thrust"
       ],
       "family_rig": "blade",
-      "fwd_m": 1.65,
-      "reach_m": 1.65,
+      "fwd_m": 1.4,
+      "reach_m": 1.4,
       "side_reach_m": 1.33,
       "stance": "blade_1h",
       "swings": {
@@ -98,6 +98,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.65,
       "tip_len_m": 0.805
     },
     "ash_spear": {
@@ -197,6 +198,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.98,
       "tip_len_m": 1.575
     },
     "bastard_longsword": {
@@ -296,6 +298,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.51,
       "tip_len_m": 1.085
     },
     "battle_axe": {
@@ -310,8 +313,8 @@
         "thrust"
       ],
       "family_rig": "blade",
-      "fwd_m": 1.58,
-      "reach_m": 1.58,
+      "fwd_m": 1.32,
+      "reach_m": 1.32,
       "side_reach_m": 1.32,
       "stance": "blade_1h",
       "swings": {
@@ -396,6 +399,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.58,
       "tip_len_m": 0.764
     },
     "falchion": {
@@ -410,8 +414,8 @@
         "thrust"
       ],
       "family_rig": "blade",
-      "fwd_m": 1.65,
-      "reach_m": 1.65,
+      "fwd_m": 1.39,
+      "reach_m": 1.4,
       "side_reach_m": 1.34,
       "stance": "blade_1h",
       "swings": {
@@ -496,6 +500,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.65,
       "tip_len_m": 0.807
     },
     "flanged_mace": {
@@ -510,8 +515,8 @@
         "thrust"
       ],
       "family_rig": "blade",
-      "fwd_m": 1.52,
-      "reach_m": 1.52,
+      "fwd_m": 1.26,
+      "reach_m": 1.26,
       "side_reach_m": 1.19,
       "stance": "blade_1h",
       "swings": {
@@ -596,6 +601,7 @@
           "side_reach_m": 0.5
         }
       },
+      "thrust_reach_m": 1.52,
       "tip_len_m": 0.665
     },
     "great_dane_axe": {
@@ -695,6 +701,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.74,
       "tip_len_m": 1.266
     },
     "halberd": {
@@ -794,6 +801,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 2.11,
       "tip_len_m": 1.715
     },
     "lucerne_warhammer": {
@@ -893,6 +901,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.84,
       "tip_len_m": 1.435
     },
     "recurve_bow": {
@@ -908,6 +917,7 @@
       "side_reach_m": null,
       "stance": "bow_draw",
       "swings": {},
+      "thrust_reach_m": null,
       "tip_len_m": 0.3
     },
     "rondel_dagger": {
@@ -922,8 +932,8 @@
         "thrust"
       ],
       "family_rig": "blade",
-      "fwd_m": 1.29,
-      "reach_m": 1.29,
+      "fwd_m": 1.03,
+      "reach_m": 1.03,
       "side_reach_m": 0.96,
       "stance": "dagger",
       "swings": {
@@ -1008,6 +1018,7 @@
           "side_reach_m": 0.54
         }
       },
+      "thrust_reach_m": 1.29,
       "tip_len_m": 0.42
     },
     "spell_staff": {
@@ -1107,6 +1118,7 @@
           "side_reach_m": 0.0
         }
       },
+      "thrust_reach_m": 1.78,
       "tip_len_m": 1.015
     }
   },
@@ -1116,13 +1128,13 @@
       "knock_mps": 2.0,
       "moved_m": 0.38,
       "result": "hit",
-      "stand_off_m": 1.32
+      "stand_off_m": 1.12
     },
     "arming_sword_light": {
       "knock_mps": 1.0,
       "moved_m": 0.19,
       "result": "hit",
-      "stand_off_m": 1.32
+      "stand_off_m": 1.12
     },
     "ash_spear_heavy": {
       "knock_mps": 2.2,
@@ -1134,7 +1146,7 @@
       "knock_mps": 2.0,
       "moved_m": 0.38,
       "result": "hit",
-      "stand_off_m": 1.22
+      "stand_off_m": 1.01
     },
     "great_dane_axe_heavy": {
       "knock_mps": 2.2,
@@ -1152,13 +1164,13 @@
       "knock_mps": 2.0,
       "moved_m": 0.38,
       "result": "hit",
-      "stand_off_m": 1.03
+      "stand_off_m": 0.82
     },
     "rondel_dagger_light": {
       "knock_mps": 1.0,
       "moved_m": 0.19,
       "result": "hit",
-      "stand_off_m": 1.03
+      "stand_off_m": 0.82
     }
   }
 }

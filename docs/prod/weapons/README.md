@@ -52,11 +52,9 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 | `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
 | `test_swing_contact` | 29 of 30: heavy right passes 5.7 cm from the mark at 1.00 m (limit 5) |
 | `test_rig` hit zones | 2 fail: heavy right 14 cm from the torso box, heavy thrust lands on the leg box |
-| `profiles.py check` | 6 errors, see below |
+| `profiles.py check`, its pytest | 0 errors, 19/19 |
 
-**Hit reach.** `reach_m` is the farthest the tip gets within 30 degrees of the aim (lead's ruling); side reach is printed apart. On the new body the two-handers and the staff are set to the measured number.
-The five one-handed weapons are left at the reach of their cuts (1.00 to 1.40 m). Their thrust now lunges to 1.29 to 1.65 m, and P07 measures cuts and thrusts together, so it reports them. Foes take their distance from `reach_m`: at the thrust's reach their cuts would fall short. One number cannot serve both; combat-feel decides whether the thrust gets its own.
-The staff's blows are now all pushes, so its tip sweeps 14 degrees against a hit cone of 70.
+**Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
 ## Frames (`frames/`)
 
