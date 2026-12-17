@@ -76,7 +76,7 @@ A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.js
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (on integration 38342b39, 2026-12-17)
+## Gates (2026-12-17, with integration aa8059c2 merged in)
 
 | Gate | Result |
 | --- | --- |
@@ -85,11 +85,13 @@ A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.js
 | test_horse_ride, test_valley_mounts | 39/39, 98/98 |
 | test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
 | ws8 occupants, species hooks, lurk lock, ranged spells, valley barrow; ws9b casters | 11, 10, 6, 8, 5; 27, all pass |
-| raw RNG, player singleton, input lint on `game`, save audit, ai_props | clean |
+| raw RNG suite (12/12), player singleton lint, shipped caches (4/4) | pass |
+| raw RNG lint, input lint on `game`, save audit, ai_props (run on 38342b39) | clean |
 | test_overhaul_p6b_live_combat | 8/10: P6B-08 and P6B-09, listed as older failures in `docs/prod/combat-feel/README.md` |
-| data_tools_ci | 54/55: the count in `docs/FORK_DRIFT.md` needs `fork_drift.py --write-doc`, left to the merge |
+| data_tools_ci (run on 38342b39) | 54/55: the count in `docs/FORK_DRIFT.md` needs `fork_drift.py --write-doc`, left to the merge |
 
-Draw calls, mean and worst of eight headings, on foot (integration, then with this lane, 35 tame animals more):
+Draw calls, mean and worst of eight headings, on foot (integration 38342b39, then with this lane and its 35 tame animals; not
+measured again after the aa8059c2 merge):
 
 | Place | Before | Now |
 | --- | --- | --- |
