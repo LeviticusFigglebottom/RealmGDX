@@ -349,3 +349,28 @@ camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12).
 - A held arrival at a site's block in the first ~64 s after load (headless) times out to the nearest live ground: the
   block waits for every site prefab to grow (`RegionPager._warm_task`). Pager behaviour (D's lane), seen by L.
 - The exit toast still says "Returned to <hamlet> Valley Hamlet" (Belorgard's text) at a mouth.
+
+## 17. Plan pictures, draw calls, the lead's reading (seed 1, no journey)
+
+Pictures: `docs/slice/b1/frames/settlements_seed1/` (`dump_settlements.gd`; 0.25 m a pixel, 220 m square; `valley.png` 4 m).
+
+| Settlement | Form | Buildings | First impression from the road |
+|---|---|---|---|
+| hamlet_1 (60, -700) | green ring round a well square, fishery, chapel | 11 | a closed ring of doors round the well; the inn (red) and the fishery (orange) flank the way in |
+| hamlet_2 (-480, -300) | one street up the slope, timber yard, grove sanctuary | 6 | a poor timber camp strung along a track; two longhouses stand past the level disc on the hill |
+| hamlet_3 (-180, 560) | cross round a green, granary, churchyard, three fields | 10 | the road runs straight in to the green; fields hatched at three corners |
+
+Form distances 3.33, 2.88, 3.03 (no pair shares trade, centre or pattern).
+
+What I would change as level designer (not done yet): hamlet_1's ring is too even (equal steps, equal setbacks: a clock face); its
+fishery stands 120 m from the river it lives on; hamlet_2's sanctuary, its thing worth the ride, is not visible from the arrival.
+
+Draw calls, calculated headless with D's counter (`settlement_draw_calls.gd`, seed 1, region on, pager settled at each centre,
+eye views, far 400 m): colour pass 119 to 184 in the 27 views, shadows 10 to 93. With SettlementCrowd's cap (28 skinned rigs, 3
+shadow casters) the worst view is **212 of 350** (hamlet_1, from its arrival looking in). Calculated, not measured; the PC's
+Belorgard measurements ran above D's calculation by the town overhead (DRAW_CALLS.md), which settlements do not have.
+
+Camera places for the PC (seed 1, region on, New Journey without a Chronicle plan: the plan's own hamlets; with a journey
+the positions come from the Chronicle's plan, read `region.design.settlement_recs[i].arrival` and `.pos`): stand at each
+`arrival` at 10:30 and look at `pos`: hamlet_1 (27, -691) toward (60, -700); hamlet_2 (-464, -268) toward (-480, -300);
+hamlet_3 (-190, 527) toward (-180, 560). Then from each centre a full circle at 10:30 and at 19:00 (lamps, people at the inn).
