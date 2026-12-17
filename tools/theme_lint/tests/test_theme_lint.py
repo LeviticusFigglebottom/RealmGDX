@@ -173,3 +173,35 @@ def test_repo_terms_are_well_formed():
 
 def test_repo_baseline_holds():
     assert tl.main(["check"]) == 0
+
+
+def test_repo_lint_fails_on_a_new_hardcoded_case(tmp_path, capsys):
+    """The real terms and baseline: one new fantasy noun, rule or colour in a real gated file, or a new gated
+    file with one, fails the check (T01); the untouched file passes."""
+    real = Path(tl.ROOT)
+    rel = "game/core/chronicle_format.gd"
+    src = (real / rel).read_text(encoding="utf-8")
+    args = ["--root", str(tmp_path), "--baseline", str(tl.BASELINE)]
+
+    def tree(files):
+        for p in tmp_path.rglob("*.gd"):
+            p.unlink()
+        for r, text in files.items():
+            (tmp_path / r).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / r).write_text(text, encoding="utf-8")
+
+    tree({rel: src})
+    assert tl.main(args + ["check"]) == 0, capsys.readouterr().out
+    capsys.readouterr()
+    for added, cat in (('const W := "longsword"\n', "noun"), ('const W := "a forge and a wagon"\n', "rule"),
+                       ('const C := Color(0.8, 0.2, 0.1)\n', "palette"),
+                       ('const P := "res://data/themes/fantasy/x.json"\n', "path")):
+        tree({rel: src + added})
+        assert tl.main(args + ["check"]) == 1, added
+        out = capsys.readouterr().out
+        assert "T01 %s" % rel in out and cat in out, out
+    tree({rel: src + 'const W := "longsword"  # theme-lint: ok (test)\n'})
+    assert tl.main(args + ["check"]) == 0
+    tree({rel: src, "game/quests/new_planner.gd": 'var who := "the innkeeper"\n'})
+    assert tl.main(args + ["check"]) == 1
+    assert "game/quests/new_planner.gd" in capsys.readouterr().out

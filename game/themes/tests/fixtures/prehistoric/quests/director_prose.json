@@ -1,0 +1,15 @@
+{
+ "format": "realm-theme-quest-director-prose/1",
+ "theme": "prehistoric",
+ "doc": "Test-only stub of a second theme (game/themes/tests/test_theme_data.gd): proves theme-data callers change output with no code edit. Not a playable pack.",
+ "complication_titles": {
+  "shortage:threat": "Hungry Hunters at the Ford"
+ },
+ "complication_prose": {
+  "shortage:threat": "Hunters from beyond the ridge circle #place#'s meat pits."
+ },
+ "fallback_beat_prose": {},
+ "bindings": {
+  "prize": "red ochre"
+ }
+}

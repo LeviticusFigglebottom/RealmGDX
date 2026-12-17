@@ -8,6 +8,9 @@ extends SceneTree
 const QuestDataT := preload("res://quests/quest_data.gd")
 const QuestCatalogT := preload("res://quests/m5_quest_catalog.gd")
 const QuestNamesT := preload("res://quests/quest_names.gd")
+const HamletThemeT := preload("res://world/hamlet/hamlet_theme.gd")
+## A test-only stub of a second theme: a few theme documents laid out like data/themes/prehistoric/.
+const STUB_DIR := "res://themes/tests/fixtures/prehistoric"
 
 var _fails := 0
 var _checks := 0
@@ -92,7 +95,79 @@ func _init() -> void:
 		print("  note: data/themes/prehistoric/structures exists; fallback checks skipped")
 
 	gs.theme_id = "fantasy"
+	_second_theme_stub(gs)
+	gs.theme_id = "fantasy"
 	gs = null
 	ThemeData.set_active("")
 	print("test_theme_data: %d/%d passed" % [_checks - _fails, _checks])
 	quit(_fails)
+
+
+## Callers that read theme data change their output under a second theme with no code edit: the same calls,
+## once under fantasy and once under the stub served through ThemeData's pack root (audit findings 19, 20, 24,
+## 25, 31, 32).
+func _snapshot() -> Dictionary:
+	StructureRegistry.clear_cache()
+	var out := {}
+	var ev := ChronicleFormat.parse_event_line("CROWN Hedda takes the staff of Belmere")
+	out["crown_label"] = String(ev.get("tag_label", ""))
+	out["fealty_label"] = String(ChronicleFormat.parse_event_line("FEALTY Belmere swears to Ost").get("tag_label", ""))
+	out["recognise_label"] = String(ChronicleFormat.parse_event_line("RECOGNISE Ost and Belmere").get("tag_label", ""))
+	var cat := M5QuestCatalog.new()
+	cat.load_all()
+	var eng := M5BeatEngine.new(cat, 7)
+	var opts: Array = eng.call("_build_resolution_options", "shortage", 11, {"place": "Ashford", "good": "grain"}, {})
+	out["n_options"] = opts.size()
+	out["option0"] = String((opts[0] as Dictionary).get("label", "")) if not opts.is_empty() else ""
+	out["option0_coin"] = int((opts[0] as Dictionary).get("coin_reward", -1)) if not opts.is_empty() else -1
+	out["prize"] = String(QuestDirector._prose("bindings").get("prize", ""))
+	out["meeting_house"] = str(QuestNamesT.meeting_house_names())
+	var rd := HamletResidents._ResDraw.new(5)
+	out["knapper_role"] = String(HamletResidents._household_role({"type": "knapper_hut"}, null, rd))
+	out["smithy_role"] = String(HamletResidents._household_role({"type": "smithy"}, null, HamletResidents._ResDraw.new(5)))
+	out["cottage_roles"] = str(HamletThemeT.resident_roles("cottage"))
+	out["ochra_sex"] = String(HamletResidents._guess_sex("Ochra Flint", 2))
+	out["furnish_pit"] = String(StructureRegistry.furnish_archetypes().get(&"pit_dwelling", &""))
+	out["furnish_tavern"] = String(StructureRegistry.furnish_archetypes().get(&"tavern", &""))
+	return out
+
+
+func _second_theme_stub(gs: GameSession) -> void:
+	_check(DirAccess.dir_exists_absolute(STUB_DIR), "second-theme stub fixture exists")
+	var fan := _snapshot()
+	# Fantasy values: what the code used to hardcode.
+	_check(fan["crown_label"] == "Crown" and fan["fealty_label"] == "Fealty" and fan["recognise_label"] == "Treaty",
+		"fantasy chronicle tag labels unchanged (Crown, Fealty, Treaty)")
+	_check(fan["n_options"] == 4 and fan["option0"] == "Deliver Relief Grain at Fair Price" and fan["option0_coin"] == 75,
+		"fantasy shortage resolutions unchanged (4 branches, first 'Deliver Relief Grain at Fair Price', 75)")
+	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
+	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
+	_check(fan["furnish_tavern"] == "tavern_common" and fan["furnish_pit"] == "", "fantasy furnish table has tavern, no pit_dwelling")
+
+	ThemeData.set_pack_root("prehistoric", STUB_DIR)
+	gs.theme_id = "prehistoric"
+	var pre := _snapshot()
+	_check(pre["crown_label"] == "Chief's Staff" and pre["fealty_label"] == "Kin-Bond",
+		"stub theme: ChronicleFormat tag labels come from the theme (%s, %s)" % [pre["crown_label"], pre["fealty_label"]])
+	_check(pre["recognise_label"] == "Recognise", "stub theme: a tag its table lacks shows capitalised")
+	_check(pre["n_options"] == 2 and pre["option0"] == "Share the Winter Cache With Ashford" and pre["option0_coin"] == 3,
+		"stub theme: M5BeatEngine resolution options come from the theme (%d, '%s')" % [pre["n_options"], pre["option0"]])
+	_check(pre["prize"] == "red ochre", "stub theme: QuestDirector prize binding comes from the theme")
+	_check(pre["meeting_house"] == str(["The Long Fire"]), "stub theme: QuestNames come from the theme")
+	_check(pre["knapper_role"] == "smith" and pre["smithy_role"] != "smith",
+		"stub theme: HamletResidents reads the theme's building groups (knapper_hut is the toolmaker's)")
+	_check(pre["cottage_roles"] == str([&"gatherer", &"hunter", &"knapper"]), "stub theme: cottage role draws come from the theme")
+	_check(pre["ochra_sex"] == "f", "stub theme: given-name hints come from the theme")
+	_check(pre["furnish_pit"] == "cottage_living" and pre["furnish_tavern"] == "",
+		"stub theme: StructureRegistry furnish table comes from the theme")
+	var changed := 0
+	for k: String in fan:
+		if str(fan[k]) != str(pre[k]):
+			changed += 1
+	_check(changed >= 12, "stub theme changes %d of %d caller outputs with no code edit" % [changed, fan.size()])
+
+	ThemeData.set_pack_root("prehistoric", "")
+	gs.theme_id = "fantasy"
+	var back := _snapshot()
+	_check(str(back) == str(fan), "back under fantasy every caller output is as before")
+	StructureRegistry.clear_cache()

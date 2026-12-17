@@ -17,9 +17,6 @@
     "chronicle/src/sites.cpp": {
       "noun": 4
     },
-    "game/core/chronicle_format.gd": {
-      "rule": 6
-    },
     "game/core/game_session.gd": {
       "rule": 2
     },
@@ -46,8 +43,8 @@
       "rule": 41
     },
     "game/quests/m5_beat_engine.gd": {
-      "noun": 10,
-      "rule": 98
+      "noun": 3,
+      "rule": 15
     },
     "game/quests/m5_quest_catalog.gd": {
       "noun": 12,
@@ -60,11 +57,8 @@
       "rule": 2
     },
     "game/quests/quest_director.gd": {
-      "noun": 3,
-      "rule": 9
-    },
-    "game/themes/theme_op_registry.gd": {
-      "rule": 1
+      "noun": 2,
+      "rule": 4
     },
     "game/ui/calendar_hud.gd": {
       "palette": 13,
@@ -404,11 +398,7 @@
       "rule": 3
     },
     "game/world/hamlet/hamlet_residents.gd": {
-      "noun": 6,
-      "rule": 2
-    },
-    "game/world/hamlet/hamlet_schedule.gd": {
-      "noun": 9
+      "rule": 1
     },
     "game/world/hamlet/hamlet_stamper.gd": {
       "noun": 1,
@@ -692,5 +682,5 @@
       "rule": 1
     }
   },
-  "total": 11145
+  "total": 11026
 }
