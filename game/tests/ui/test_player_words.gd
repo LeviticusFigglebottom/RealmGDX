@@ -6,6 +6,7 @@ extends SceneTree
 ##   PW4  the valley's pages (HUD, pause, journal tabs, map, almanac, codex, photo card) are clean
 ##   PW5  the almanac, the pause menu and the Chronicle say the same year
 ##   PW7  a save labelled with the Chronicle's name for the village shows the village's; other labels stay
+##   PW8  the region plan in the tree, switched on, puts its own hamlets in the list
 ##   PW6  control: the scan finds the words it is there to find
 ##   godot --headless --path game --script res://tests/ui/test_player_words.gd
 
@@ -14,7 +15,7 @@ const Words := preload("res://ui/codex/codex_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 
-const GATES := 7
+const GATES := 8
 
 var _passed := 0
 var _failed := 0
@@ -121,6 +122,13 @@ func _places(menu: MainMenu) -> void:
 	var refused := menu.start_place()
 	menu.schema_config.knobs_by_key = had
 	menu.journey_places = JourneyPlaces.new()
+	# The region's own plan, with its switch on: its hamlets come by themselves, under the Chronicle's names.
+	var was := OS.get_environment("REALM_REGION")
+	OS.set_environment("REALM_REGION", "1")
+	var real := JourneyPlaces.new().open(roster, ch.call(&"get_settlements"), menu.schema_config.active_seed, {}, knobs)
+	OS.set_environment("REALM_REGION", was)
+	var named := real.filter(func(w: Dictionary) -> bool: return String(w["name"]) != "" and String(w["place"]) != "" and Scan.bad_word(String(w["line"])) == "")
+	_gate("PW8", real.size() > 1 and named.size() == real.size(), "the region's hamlets join the list by themselves", real.map(func(w: Dictionary) -> String: return "%s (%s)" % [w["name"], w["line"]]))
 	menu.choose_start_place("hub")
 	await _frames(1)
 	_gate("PW2", one.size() == 1 and String(one[0]["name"]) == ValleyMap.HOME_NAME and alone and pictured and not said.contains("souls") and not said.contains("City")

@@ -2,7 +2,27 @@
 
 Lane `claude/prod-first-look`. Frames are from the real New Journey flow, windowed, through
 `tools/visual_audit/first_look.gd`. Sheets: `before_and_after.png` (round one), `before_and_after_2.jpg` (round two),
-`before_and_after_3.jpg` (round three; before on the left).
+`before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left).
+
+## What changed, round four
+
+1. **Where you begin** offers only places the player arrives in (`scenes/menu/journey_places.gd`, words and pictures in
+   `data/world/journey_starts.json`). Today that is Belorgard, so it is a page with a picture of the village and what stands
+   in it, not a list of one. The region plan's hamlets join by themselves when the region is on and the knob
+   `start.place` is in the schema; with more than one place the list comes back.
+2. **No builders' words.** The codex, the photo card, the journal and the Chronicle speak to a player
+   (`ui/codex/codex_words.gd`, `data/ui/codex_words.json`, `PlayerWords.dated`: "17 Ciderfall, Year 5"). Twelve codex pages
+   about the program itself are left out. `tests/ui/test_player_words.gd` reads every page for such words. The credits are
+   not read: they name files and licences.
+3. **One year.** The Chronicle is right (its first year is 0); `CalendarHud.decompose_tick` added one, and no longer does.
+4. **The Flagon's first picture**: the bar on the left, the fireplace on the right. The hero arrives past the door's posts,
+   seen from closer and wider until the first step or look (`scenes/inn/inn_arrival_view.gd`). Tobble sits across the long table facing
+   the door, Wendel's armchair stands ten voxels nearer the door and the bard one step back (`InnLayout.MOVED`; the
+   reference plan is untouched).
+5. **A light for every speaker** (`dialogue/talk_lens.gd`): a candle's light on the face and a softer one from the other side, the
+   same everywhere, less by day and less in the sun.
+6. **The hamlet's hero** carries their own weapons, and its HUD shows the four sockets (`scenes/hamlet/hamlet_hero_arms.gd`).
+7. **Older saves** show the village's name on the title and in the load list; the file is not rewritten.
 
 ## What changed, round three
 
@@ -151,29 +171,27 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 04, 05 | The falls at 09:00 and 20:00 |
 | 06, 07 | The barrow's mouth and the stable at 20:00, "Blue Dusk". The hero's head hides the stable's lantern |
 | 08, 09 | The yard, from round one, and the Flagon's door, round three |
-| 10 | The first view inside, round three. Stone still takes the right third; the bar and the fireplace are out of the picture |
-| 11 | Marta's first talk, round three. The people lane's new figure and face |
+| 10 | The first view inside, round four: the bar, the stair, the fireplace. The flames themselves are round the jamb; their glow is seen |
+| 11 | Marta's first talk, round four |
 | 12 | All 26 speakers with the people lane's new faces. Old Wendel no longer holds a tankard |
 | 13, 14 | Continue from a save made on the lane, and from one made inside the Flagon |
 | 15 | The far mountain at 10:00 through a 1600 m lens (round two) |
 | 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
 | 17 | A long answer: the panel grows, every choice stays in sight |
 | 18 | The vault with the valley's HUD |
-| 19 | Belorgard on the New Journey page, the pause menu with its new ways, the annals, the almanac |
+| 19 | Round three: the New Journey page, the pause menu, the annals, the almanac |
+| 20 | Where you begin, round four |
+| 21 | The pause menu, the almanac, the annals, the codex, the photo card, and the arrival |
+| 22 | Mags, Marta and Tobble while they talk |
+| 23 | The HUD in the barrow and in the hamlet |
 
 The "before" frames on the second sheet were stored with 256 colours, which adds banding of its own. The mountain's
 "before" is the people lane's picture, from another camera.
 
 ## Not done, not verified
 
-- **The bar and the fireplace are not in the first frame.** They stand at opposite ends of the room, about 100 degrees apart
-  from the door. Only a lens inside the door holds both, and there Tobble's head fills the left of the picture, which gate
-  F4 of test_followups forbids. Moving his seat would solve it; the plan of the room was not mine to change.
-- The New Journey page still offers other settlements to begin in. The valley is the same place whichever is chosen, so
-  such a journey arrives in Belorgard too.
-- A save made before this round keeps the town's old name in its line on the title page.
-- The codex and the photo card, reachable again, still carry builders' words ("[M9]", "144x156x128 vox", "SLOT 0").
-- The almanac counts its year from 1 ("Year 6") where the pause menu reads the Chronicle's ("Year 5").
+- From the doorway one sees the fireplace's lit mouth, not the flames: the fire lies deep behind its jamb.
+- The region's other hamlets cannot be chosen yet: `start.place` is not in the schema. The list is tested with the knob put in by hand.
+- The codex's pages on crafts name places of our own world (Murano, St. Bernard, the Baltic); those are the content's words.
 - Split screen: the game has none to play yet. In half-screen shapes the talk is good at 800x900; at 1600x450 a neighbour's
   face can stand large at the edge. A real split needs layers per player: the listener is hidden for every lens.
-- The barrow's HUD was not photographed this round; it is the valley's own, unchanged.
