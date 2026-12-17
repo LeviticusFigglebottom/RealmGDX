@@ -544,7 +544,7 @@ func press_lock_on() -> void:
 		lock.clear()
 		return
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
-	var cam_pos := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+	var cam_pos := _lock_eye()
 	var fwd := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
 	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
 		if view == &"tp":
@@ -555,8 +555,16 @@ func press_lock_on() -> void:
 func _switch_lock(dir_sign: float) -> void:
 	if lock == null or not lock.has_target() or actor == null or not actor.is_inside_tree():
 		return
-	var cam_pos := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+	var cam_pos := _lock_eye()
 	lock.switch_target(get_tree(), dir_sign, actor.global_position, cam_pos, actor.get_world_3d().direct_space_state, _sight_exclude())
+
+
+## Where the lock looks from: the lens; in an interior the hero's own eyes, for there the lens stands outside walls
+## that are only cut from view and would lose every foe behind them.
+func _lock_eye() -> Vector3:
+	if cam != null and cam.is_inside_tree() and not in_interior_view():
+		return cam.global_position
+	return actor.global_position + Vector3(0.0, 1.4, 0.0)
 
 
 ## Bodies a line of sight passes through: the hero and whatever the host listed in `probe_exclude`.
@@ -845,7 +853,7 @@ func poll(dt: float) -> void:
 	if _edge(&"lock_on_switch_right"):
 		_switch_lock(1.0)
 	if lock != null and actor.is_inside_tree():
-		var lock_cam := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+		var lock_cam := _lock_eye()
 		lock.update(dt, get_tree() if is_inside_tree() else null, actor.global_position, lock_cam, actor.get_world_3d().direct_space_state, _sight_exclude())
 	if _edge(&"swap_weapon") and not actor.fsm.is_busy() and not host_owns_weapon_swap:
 		_send(&"equip", {"family": &"heavy" if actor.family == &"blade" else &"blade"})
@@ -1042,6 +1050,8 @@ func _update_interior_camera(feet: Vector3, eff_dt: float, snap: bool, shake_off
 		_recentre_t = 0.0
 		var t := lock.target_point()
 		var flat := Vector3(t.x - feet.x, 0.0, t.z - feet.z)
+		if _group.has("facing"):                 # he is at blows with another than the one he watches: never hide that one
+			flat = _group["facing"]
 		var dist := flat.length()
 		if dist > 0.2:
 			# Stay on the side of the line the lens is already nearest to: a foe who circles never whips the view over.
@@ -1065,7 +1075,7 @@ func _update_interior_camera(feet: Vector3, eff_dt: float, snap: bool, shake_off
 	_group_t -= eff_dt
 	if _group_t <= 0.0 and lock != null and is_inside_tree():
 		_group_t = 0.1
-		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id)
+		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id, actor.face_yaw)
 	want_at += _group["shift"] as Vector3
 	want_dist += float(_group["back"])
 	cam_pitch = clampf(cam_pitch, interior.pitch_min, interior.pitch_max)

@@ -105,7 +105,8 @@ const GROUP_M := 4.8             # foes this near the hero are part of the pictu
 
 ## Where the lens centres for the foes about the hero (lock-on candidate rows) and how far back it stands. The foe he
 ## is locked on counts double. {shift: Vector3 (from the hero), back: metres}
-func frame_group(hero: Vector3, rows: Array, locked_id: String) -> Dictionary:
+func frame_group(hero: Vector3, rows: Array, locked_id: String, face_yaw := INF) -> Dictionary:
+	var facing := Vector3.ZERO               # the nearest foe within arm's length before him
 	var sum := Vector3.ZERO
 	var w := 0.0
 	var far := 0.0
@@ -116,13 +117,19 @@ func frame_group(hero: Vector3, rows: Array, locked_id: String) -> Dictionary:
 		var to := Vector3(p.x - hero.x, 0.0, p.z - hero.z)
 		if to.length() > GROUP_M or absf(p.y - hero.y) > 2.0:
 			continue
+		if is_finite(face_yaw) and to.length() < 2.4 and absf(angle_difference(face_yaw, atan2(to.x, to.z))) < 0.7 \
+				and (facing == Vector3.ZERO or to.length() < facing.length()):
+			facing = to
 		var k := 2.0 if String(r.get("id", "")) == locked_id else 1.0
 		sum += to * k
 		w += k
 		far = maxf(far, to.length())
 	if w <= 0.0:
 		return {"shift": Vector3.ZERO, "back": 0.0}
-	return {"shift": (sum / w * lean).limit_length(1.3), "back": clampf(far - 2.0, 0.0, 2.5) * 0.6}
+	var out := {"shift": (sum / w * lean).limit_length(1.3), "back": clampf(far - 2.0, 0.0, 2.5) * 0.6}
+	if facing.length() > 0.2:
+		out["facing"] = facing
+	return out
 
 
 ## `on`: the lens is in this view now. The walls fade out and in over about 0.2 s (dt <= 0: at once).
