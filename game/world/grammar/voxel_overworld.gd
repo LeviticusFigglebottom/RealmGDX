@@ -94,6 +94,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 		_build_dressing()
 		_build_flora()
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
+		_finish_pf_writes()
 		return stats
 	# P1 perf: the far ring's rows start on workers now (they read only the landscape), and the craft prefabs' meshes
 	# are read back while the main thread waits on the terrain's workers (LoadTrace.idle).
@@ -125,6 +126,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	_build_flora()
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
 	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
+	_finish_pf_writes()
 	return stats
 
 
@@ -362,6 +364,12 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 			dir.remove(String(olds[k][1])), true, "voxel terrain cache write")
 
 
+func _finish_pf_writes() -> void:
+	if _pf_job != null:
+		_pf_job.wait_pf_writes()
+		_pf_job = null
+
+
 func _finish_terrain_write() -> void:
 	if _terrain_write >= 0:
 		WorkerThreadPool.wait_for_task_completion(_terrain_write)
@@ -393,6 +401,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 ## P1 perf: the far ring's rows (heights and top colours) are computed on workers from the start of build().
 var _far := {}
 var _far_q := {}
+var _pf_job: CraftJob = null
 
 
 func _start_far_rows() -> void:
@@ -1278,6 +1287,8 @@ func _build_dressing(between := Callable()) -> void:
 	stats["t_grow"] = tt - _t_dress
 	var slow := {}
 	var t_first_read := -1
+	var pf_new: Array = []          # P1 perf: prefabs read back this run, for the finished prefab cache
+	var read_all := visuals
 	for i in ukeys.size():
 		if int((built[i] as Dictionary).get("grow_ms", 0)) > 1500:
 			slow[ukeys[i]] = int((built[i] as Dictionary)["grow_ms"])
@@ -1287,15 +1298,20 @@ func _build_dressing(between := Callable()) -> void:
 		if pm.is_empty():
 			continue
 		var surfs: Array = pm.get("surfaces", [])
-		if visuals and not pm.has("surfaces"):
+		if read_all and not pm.has("surfaces"):
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
 				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
 				if t_first_read < 0:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
-		pm["surfaces"] = surfs
+		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
+			pf_new.append([i, surfs])
+		pm["surfaces"] = surfs if visuals else []
 	stats["t_read"] = Time.get_ticks_msec() - tt
 	stats["t_read_first"] = t_first_read
+	stats["craft_pf_hits"] = job.pf_hits
+	job.write_pf_caches(pf_new)
+	_pf_job = job
 	stats["slow_prefabs"] = slow
 	tt = Time.get_ticks_msec()
 	# 2. Sites are grouped per chunk; each chunk's meshes are merged on a worker thread.
