@@ -404,7 +404,7 @@ func _ride() -> void:
 	_lv.call("action_select_weapon_slot", 1)
 	# Out on the open road south of the stable (test_valley_mounts' ride), heading down it.
 	var start: Vector3 = (mounts.call("stable_anchor") as Vector3) + Vector3(-6.0, 0.0, 12.0)
-	var yaw := _open_heading(start)
+	var yaw := PI                  # down the road (trees are not in the walkable test, so _open_heading is not used)
 	hb.call("place", start, yaw)
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	var left := Vector3(fwd.z, 0.0, -fwd.x)
@@ -437,7 +437,7 @@ func _ride() -> void:
 	await _ride_strip("ride_walk", 30, shots_cam, Callable())
 	await _ride_go(a, hb, false, false, 1.5, shots_cam)
 	await _ride_strip("ride_trot", 30, shots_cam, Callable())
-	await _ride_go(a, hb, true, false, 0.35, shots_cam)
+	await _ride_go(a, hb, true, false, 0.5, shots_cam)
 	await _ride_strip("ride_canter", 24, shots_cam, Callable())
 	await _ride_go(a, hb, true, false, 1.2, shots_cam)
 	await _ride_strip("ride_gallop", 30, shots_cam, Callable())
