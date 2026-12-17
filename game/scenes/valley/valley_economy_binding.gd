@@ -671,6 +671,12 @@ func capture_player_slot(slot: int) -> Dictionary:
 	var yaw := float(a.get("face_yaw")) if a.get("face_yaw") != null else a.rotation.y
 	var lo: Variant = host.get("weapon_loadout")
 	var lo_d: Dictionary = (lo as WeaponLoadoutController).export_state_dict() if lo is WeaponLoadoutController else {}
+	# b1 safety: the world position is the truth. In the paged country the hamlet is read off it, and so is "in the
+	# dungeon"; the valley of one hamlet (region off) writes what it always wrote.
+	var w := host.get("world") as ValleyWorld
+	if w != null and w.region != null:
+		return ValleyEconomySave.make_player_slot(a.global_position, yaw, w.hamlet_index_at(a.global_position),
+			ValleyWorld.in_dungeon(a.global_position), lo_d, "country")
 	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
 
@@ -723,11 +729,25 @@ func apply_restored() -> Dictionary:
 			host.call(&"_sync_hud_weapon_bar")
 		res["loadout"] = true
 	var actor: Variant = host.get("player_actor")
-	var same_place := int(d.get("hamlet_idx", -1)) == int(host.get("_hamlet_idx")) and not bool(d.get("in_dungeon", false)) \
-		and not bool(host.get("_in_dungeon"))
-	if same_place and actor is CharacterBody3D and is_instance_valid(actor):
+	# b1 safety: where the record puts the player is the world's answer (ValleyWorld.restore_place), and setting him
+	# down is an arrival (ValleyWorld.arrive holds him until the ground there is live). A record made in the barrow
+	# goes back into the barrow, at the same place.
+	var w := host.get("world") as ValleyWorld
+	var place := w.restore_place(d, int(host.get("_hamlet_idx"))) if w != null else {
+		"ok": int(d.get("hamlet_idx", -1)) == int(host.get("_hamlet_idx")) and not bool(d.get("in_dungeon", false)),
+		"pos": ValleyEconomySave.player_pos(d), "in_dungeon": false, "why": ""}
+	if bool(place["ok"]) and bool(place["in_dungeon"]) != bool(host.get("_in_dungeon")):
+		if host.has_method(&"action_toggle_dungeon"):
+			host.call(&"action_toggle_dungeon", true)
+		place["ok"] = bool(place["in_dungeon"]) == bool(host.get("_in_dungeon"))
+	if not bool(place["ok"]) and String(place["why"]) != "":
+		print("ValleyEconomyBinding: the saved place was not restored (%s); the player keeps the arrival spawn" % String(place["why"]))
+	if bool(place["ok"]) and actor is CharacterBody3D and is_instance_valid(actor):
 		var a := actor as CharacterBody3D
-		a.global_position = ValleyEconomySave.player_pos(d)
+		if w != null:
+			w.arrive(a, place["pos"] as Vector3)
+		else:
+			a.global_position = place["pos"] as Vector3
 		a.velocity = Vector3.ZERO
 		var yaw := ValleyEconomySave.player_yaw(d)
 		if a.get("face_yaw") != null:
