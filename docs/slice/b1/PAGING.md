@@ -103,6 +103,10 @@ has at most about 60 live, 1.2 GB of video memory; a split-screen pair far apart
 `poll_seam_audit`, `get_last_frame_profile`), and `7fbaa73c` is the rebuild that put it there, unified with Nav and R104,
 which is why the size differs from `docs/STREAMING.md`. The hitch gate was not run again on it.
 
+### Belorgard with the region off
+`tools/perf/load_digest_probe.gd`, windowed, base `3dd7b6eb` against this branch: field, collision, meshes, MultiMeshes, records, dungeon
+and world are identical. Only `tree` differs, and it differs between two runs of the same code too: the mill wheel has turned.
+
 ## 3. The contract
 
 ### Coordinates
@@ -201,4 +205,5 @@ In this order; sizes are guesses.
    page's video memory, and it is the same few shapes over and over.
 6. Flora and cover loops in the kernel if blocks must come faster than a horse. Not needed at a gallop. Small.
 7. The callers in section 4 that still read Belorgard's field directly. Small.
-8. Build both DLLs with the other lanes' gdx changes. The spike's DLLs are built but not committed.
+8. Build both DLLs with the other lanes' gdx changes. The spike's DLLs are built but not committed; both pass the
+   bit-parity gate, and the gate also passes on the old DLL through the GDScript path.
