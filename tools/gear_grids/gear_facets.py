@@ -335,7 +335,9 @@ def earclip(q):
                 continue
             if any(cr(q[i], q[j], q[o]) >= 0 and cr(q[j], q[m], q[o]) >= 0 and cr(q[m], q[i], q[o]) >= 0 for o in idx if o not in (i, j, m)):
                 continue
-            ln = np.linalg.norm(q[i] - q[m])
+            # Rounded so mirrored ears tie exactly on every numpy build and CPU (the first one wins); a BLAS norm
+            # can differ in the last bit between machines and reorder the faces of a symmetric outline.
+            ln = round(math.hypot(float(q[i][0] - q[m][0]), float(q[i][1] - q[m][1])), 9)
             if best is None or ln < best[0]:
                 best = (ln, k, (i, j, m))
         if best is None:
