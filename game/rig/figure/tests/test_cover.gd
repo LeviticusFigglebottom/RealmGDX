@@ -81,10 +81,18 @@ func _person(who: String, d: Dictionary, style: RigStyle, only: String, posed: b
 		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 		var pts := PackedVector3Array()
 		var dirs := PackedVector3Array()
-		for i in range(0, v.size(), 20):
-			if int(uv[i].y) == VoxelPalette.Surface.SKIN:
-				pts.append(v[i] / S)
-				dirs.append(nn[i])
+		# which way the skin faces comes from its triangles; the normals say which way it takes the light, and those lean
+		var tri: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var turn := 0.0
+		for pass_no in 2:
+			for t in range(0, tri.size() - 2, 30):
+				var p0 := v[tri[t]]
+				var face := (v[tri[t + 1]] - p0).cross(v[tri[t + 2]] - p0).normalized()
+				if pass_no == 0:
+					turn += face.dot(nn[tri[t]])              # which way round the triangles go: the same for all of them
+				elif int(uv[tri[t]].y) == VoxelPalette.Surface.SKIN and face != Vector3.ZERO:
+					pts.append((p0 + v[tri[t + 1]] + v[tri[t + 2]]) / 3.0 / S)
+					dirs.append(face * signf(turn))
 		if pts.size() > 0:
 			skin[b] = [pts, dirs]
 	var rig := VoxelRig.new()
