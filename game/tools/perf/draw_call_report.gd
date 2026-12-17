@@ -244,7 +244,7 @@ class Runner extends RefCounted:
 						all.append({"name": "(%d, %d) eye %.1f heading %d deg" % [int(px), int(pz), eh, k * 360 / 16], "x": px, "z": pz, "eye": eh,
 							"heading_deg": k * 360.0 / 16.0, "dir": [d.x, d.y], "total": r["total"], "by_cat": r["by_cat"],
 							"shadow": r["shadow"], "shadow_total": r["shadow_total"], "world": int(r["total"]) + int(r["shadow_total"])})
-		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["total"]) > int(b["total"]))
+		all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["world"]) > int(b["world"]))
 		say("  search: %d views in %d ms" % [n_views, Time.get_ticks_msec() - t0])
 		return {"views": n_views, "all": all}
 
@@ -438,6 +438,10 @@ class Runner extends RefCounted:
 				var f3 := what_ifs(eye_camera(float(w4["x"]), float(w4["z"]), Vector2(w4["dir"][0], w4["dir"][1]), float(w4["eye"])), opts, uv)
 				f3["name"] = "worst: " + String(w4["name"])
 				wi.append(f3)
+			for w6: Dictionary in back.slice(0, 6):
+				var f4 := what_ifs(eye_camera(float(w6["x"]), float(w6["z"]), Vector2(w6["dir"][0], w6["dir"][1]), float(w6["eye"])), opts, uv)
+				f4["name"] = "to town: " + String(w6["name"])
+				wi.append(f4)
 			part["what_if"] = wi
 			_print_what_if(wi)
 			if region:
@@ -521,9 +525,9 @@ class Runner extends RefCounted:
 				int(r["shadow_total"]), str(r["shadow"]), cats_line(r["by_cat"])])
 
 	func _print_worst(rows: Array) -> void:
-		say("  the worst ten views of the search (colour pass):")
+		say("  the worst ten views of the search (colour pass + shadow passes):")
 		for r: Dictionary in rows:
-			say("    %-40s %4d  shadow %3d %s  [%s]" % [r["name"], int(r["total"]), int(r.get("shadow_total", 0)), str(r.get("shadow", [])), cats_line(r["by_cat"])])
+			say("    %-40s %4d = colour %3d + shadow %2d %s  [%s]" % [r["name"], int(r["world"]), int(r["total"]), int(r.get("shadow_total", 0)), str(r.get("shadow", [])), cats_line(r["by_cat"])])
 
 	func _print_what_if(rows: Array) -> void:
 		say("  what-ifs (colour pass): now | far trees per 256 m everywhere (page only) | undergrowth one MultiMesh per variant | far ring one mesh | all three")
