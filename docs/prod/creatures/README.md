@@ -71,7 +71,44 @@ A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.js
 - **Tame animals**: cattle, goats and sheep keep to grass (`grass_only`), nobody stands in a tree, one dog greets at a
   time, and a rider is greeted from beside the horse (horses are in the group `horses`).
 
+## Standing on stepped ground
+
+`CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
+0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
+
+## Gates (on integration 38342b39, 2026-12-17)
+
+| Gate | Result |
+| --- | --- |
+| `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, hoofbeats, mod pack) | 157/157 |
+| `ai/tests/test_yard_animals.gd` (grass, level feet, greeting, night, draws) | 13/13 |
+| test_horse_ride, test_valley_mounts | 39/39, 98/98 |
+| test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
+| ws8 occupants, species hooks, lurk lock, ranged spells, valley barrow; ws9b casters | 11, 10, 6, 8, 5; 27, all pass |
+| raw RNG, player singleton, input lint on `game`, save audit, ai_props | clean |
+| test_overhaul_p6b_live_combat | 8/10: P6B-08 and P6B-09, listed as older failures in `docs/prod/combat-feel/README.md` |
+| data_tools_ci | 54/55: the count in `docs/FORK_DRIFT.md` needs `fork_drift.py --write-doc`, left to the merge |
+
+Draw calls, mean and worst of eight headings, on foot (integration, then with this lane, 35 tame animals more):
+
+| Place | Before | Now |
+| --- | --- | --- |
+| Square | 224 / 260 | 223 / 259 |
+| Farm | 229 / 293 | 227 / 294 |
+| Smithy | 234 / 296 | 230 / 297 |
+| Deer wood | 217 / 293 | 199 / 277 |
+| South road | 230 / 277 | 219 / 264 |
+
 ## Frames
 
+In `frames/`: `before_and_after`, `bramble_turnaround`, `bramble_at_ease`, `gaits`, `herd`, `wolf_attack`, `barrow_spider`,
+`village_and_farm`. The barrow is lit by a lamp the tool brings.
+
 `game/tools/creatures/creature_frames.gd` takes them in the live valley:
-`godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road`
+`godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road,barrow`
+
+## Still open
+
+- The rider is the old one; prod-people's longer legs come in a second merge (notes in the lane's requests file).
+- Rats and bats are on the kit and pass its tests, but were not photographed in play. No pack mule was caught on the road.
+- The tame animals have no voices yet.
