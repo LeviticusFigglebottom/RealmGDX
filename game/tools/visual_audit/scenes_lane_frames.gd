@@ -15,6 +15,15 @@ var _lod_off := false
 var _only: PackedStringArray = []
 var _perf_s := 20.0
 var _launcher: Node
+## no_preset: skip the tool's own GraphicsQuality.apply_preset on arrival (the game's own path only).
+var _no_preset := false
+## direct: the hamlet scene loaded on its own (no title, no launcher), for an environment A/B.
+var _direct := false
+## env_dump: print the environment, camera environment, compositor and fog in force in every live viewport.
+var _env_dump := false
+## backdrop_ab: after the hamlet's turn, the same turn with the title backdrop's viewport forced to update ALWAYS
+## (as before the fix: it went on drawing behind every scene), for the cost of the title under play.
+var _backdrop_ab := false
 var _rows: Array = []
 
 
@@ -30,6 +39,14 @@ func _initialize() -> void:
 			_lod_off = true
 		elif a == "node_costs":
 			_node_costs_on = true
+		elif a == "no_preset":
+			_no_preset = true
+		elif a == "direct":
+			_direct = true
+		elif a == "env_dump":
+			_env_dump = true
+		elif a == "backdrop_ab":
+			_backdrop_ab = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -80,6 +97,17 @@ func _run() -> void:
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _frames(8)
+	if _direct:
+		var hd: Node = (load("res://scenes/hamlet/hamlet_demo.tscn") as PackedScene).instantiate()
+		root.add_child(hd)
+		await _seconds(10.0)
+		if not _no_preset:
+			load("res://polish/graphics_quality.gd").call("apply_preset", "High", hd, root)
+			await _seconds(1.5)
+		_dump_env("hamlet direct")
+		await _save("hamlet_direct")
+		quit()
+		return
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
 	await _seconds(4.0)
@@ -100,9 +128,14 @@ func _run() -> void:
 		print("scenes_lane: travel %s ok=%s %s" % [sc, w != null, str(r).left(160)])
 		if w == null:
 			continue
-		var q := load("res://polish/graphics_quality.gd")
-		q.call("apply_preset", "High", w, root)
-		await _seconds(1.5)
+		if not _no_preset:
+			var q := load("res://polish/graphics_quality.gd")
+			q.call("apply_preset", "High", w, root)
+			await _seconds(1.5)
+		if _env_dump:
+			_dump_env(sc + " via title")
+			await _save(sc + "_env_dump")
+			continue
 		match sc:
 			"hamlet":
 				await _hamlet(w)
@@ -115,6 +148,50 @@ func _run() -> void:
 		"preset": "High", "vsync": "off", "rows": _rows}, "  "))
 	f.close()
 	quit()
+
+
+func _env_line(e: Environment) -> String:
+	if e == null:
+		return "null"
+	var sky_s := "-"
+	if e.sky != null and e.sky.sky_material is ProceduralSkyMaterial:
+		var m := e.sky.sky_material as ProceduralSkyMaterial
+		sky_s = "top %s horizon %s" % [m.sky_top_color.to_html(false), m.sky_horizon_color.to_html(false)]
+	return "%s bg=%d sky[%s] fog=%s d=%.4f col=%s sky_aff=%.2f aerial=%.2f | vol=%s d=%.4f albedo=%s emis=%s len=%.0f | ssao=%s glow=%s sdfgi=%s exp=%.2f" % [
+		str(e.get_instance_id()), e.background_mode, sky_s, e.fog_enabled, e.fog_density, e.fog_light_color.to_html(false),
+		e.fog_sky_affect, e.fog_aerial_perspective, e.volumetric_fog_enabled, e.volumetric_fog_density,
+		e.volumetric_fog_albedo.to_html(false), e.volumetric_fog_emission.to_html(false), e.volumetric_fog_length,
+		e.ssao_enabled, e.glow_enabled, e.sdfgi_enabled, e.tonemap_exposure]
+
+
+## Every live viewport: its World3D's environment (the WorldEnvironment in force), the fallback, the current
+## camera's own environment / attributes / compositor, then every WorldEnvironment node and the shader globals.
+func _dump_env(tag: String) -> void:
+	var vps: Array = [root]
+	vps.append_array(root.find_children("*", "SubViewport", true, false))
+	for v: Viewport in vps:
+		var w3 := v.find_world_3d()
+		var cam := v.get_camera_3d()
+		var upd := -1
+		if v is SubViewport:
+			upd = (v as SubViewport).render_target_update_mode
+		print("ENV %s | viewport %s own_world=%s update=%d visible_in_tree=%s world=%s" % [tag, str(root.get_path_to(v)),
+			v.own_world_3d, upd, str((v.get_parent() as CanvasItem).is_visible_in_tree()) if v.get_parent() is CanvasItem else "-",
+			str(w3.get_instance_id()) if w3 != null else "null"])
+		if w3 != null:
+			print("ENV %s |   world.environment %s" % [tag, _env_line(w3.environment)])
+			print("ENV %s |   world.fallback    %s" % [tag, _env_line(w3.fallback_environment)])
+			print("ENV %s |   world.camera_attributes %s" % [tag, str(w3.camera_attributes)])
+		if cam != null:
+			print("ENV %s |   camera %s env %s attrs %s compositor %s" % [tag, str(root.get_path_to(cam)), _env_line(cam.environment),
+				str(cam.attributes), str(cam.compositor)])
+	for we: Node in root.find_children("*", "WorldEnvironment", true, false):
+		var e: Environment = (we as WorldEnvironment).environment
+		print("ENV %s | WorldEnvironment %s in world %s: %s" % [tag, str(root.get_path_to(we)),
+			str((we as Node).get_viewport().find_world_3d().get_instance_id()), _env_line(e)])
+	for fv: Node in root.find_children("*", "FogVolume", true, false):
+		print("ENV %s | FogVolume %s" % [tag, str(root.get_path_to(fv))])
+	print("ENV %s | shader globals %s" % [tag, str(RenderingServer.global_shader_parameter_get_list())])
 
 
 ## A turn in place over `secs` seconds: frame times and draw calls every frame.
@@ -202,6 +279,15 @@ func _hamlet(w: Node) -> void:
 		pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
 	pc.set("cam_yaw", yaw0)
 	await _frames(4)
+	if _backdrop_ab:
+		for v: Node in root.find_children("TitleBackdropViewport", "SubViewport", true, false):
+			print("scenes_lane: title backdrop viewport %s update=%d (forcing ALWAYS for the A/B)" % [str(root.get_path_to(v)), (v as SubViewport).render_target_update_mode])
+			(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			await _perf("hamlet: same turn, the title backdrop drawing behind (before the fix)", func(u: float) -> void:
+				pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+			(v as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+		pc.set("cam_yaw", yaw0)
+		await _frames(4)
 	# The hero from behind where the journey arrives, on the open green.
 	pc.call("set_view", &"tp")
 	pc.set("cam_pitch", -0.25)
