@@ -300,7 +300,13 @@ func _gate_caravans(sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySe
 	# cart's wreck is not moving either, but stands by the verge (fix_roster marks it), so it still answers.
 	var green := Vector3.ZERO
 	_fake_roster.append({"id": 105, "type": "cart", "pos": green, "s": 0.0, "road": "east_road", "wagon": false, "names": ["Abel Camp"], "moving": false})
-	_fake_roster.append({"id": 106, "type": "cart", "pos": base + Vector3(0, 0, -40), "s": 70.0, "road": "east_road", "wagon": false, "names": ["Wat Wreck"], "moving": false, "wreck": true})
+	# The wreck goes through the live ValleyGroundedProps.fix_roster (the path ValleyEconomyBinding._traffic_roster
+	# takes), so the check covers the marker it sets, not a hand-written one.
+	var gp := ValleyGroundedProps.new()
+	gp.wrecks[106] = {"pos": base + Vector3(0, 0, -40), "yaw": 0.0, "node": null}
+	var raided := {"id": 106, "type": "cart", "pos": base + Vector3(60, 0, 0), "s": 70.0, "road": "east_road", "wagon": false, "names": ["Wat Wreck"], "moving": true}
+	_fake_roster.append(gp.fix_roster([raided])[0])
+	gp.free()
 	var camped_hit := cv.nearest(green + Vector3(1, 0, 1))
 	var wreck_hit := cv.nearest(base + Vector3(1, 0, -39))
 	_ok("CARAV", "a camped cart (not placed, pos at the origin) does not answer the interact key on the village green",
