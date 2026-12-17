@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,pens,road,pack,barrow
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
@@ -115,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "pens", "road", "pack", "barrow"]:
+	for part: String in ["turn", "gaits", "feet", "herd", "wolf", "yard", "pens", "road", "pack", "barrow"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -329,6 +329,44 @@ func _road() -> void:
 		_look(g.pos + Vector3(0, 1.0, 0) - Vector3(sin(g.yaw), 0, cos(g.yaw)) * 1.2, g.yaw + 1.1, 7.0, 1.2, 45.0)
 		await _frames(2)
 		await _shot("road_" + kind)
+
+
+## The rider's feet in the irons from both sides, at the halt and each gait at two moments of the stride; then the
+## hooves' dust on the road at the gallop, from beside and behind.
+func _feet() -> void:
+	var hb := _bramble()
+	var vm := ValleyMounts.of(lv)
+	if not vm.is_mounted(lv.local_slot):
+		await _mount(hb)
+	for g: Array in [["halt", []], ["walk", [&"move_forward", &"crouch"]], ["trot", [&"move_forward"]], ["gallop", [&"move_forward", &"sprint"]]]:
+		hb.stamina = 100.0
+		hb.place(_ground(4.0, 24.0), 0.0)
+		_keys(g[1])
+		for i in 220:
+			lv.player_ctrl.cam_yaw = hb.heading + PI
+			await process_frame
+			if i > 30 and String(hb.gait) == String(g[0]):
+				break
+		await _frames(8)
+		for side: int in [1, -1]:
+			for k in 2:
+				for _w in 7:
+					lv.player_ctrl.cam_yaw = hb.heading + PI
+					await process_frame
+				var tread := hb.rig.global_transform * hb.rig.point("stirrup_l" if side > 0 else "stirrup_r")
+				_look(tread + Vector3(0, 0.12, 0), hb.heading + (PI * 0.5 - 0.35) * side, 1.15, 0.12, 45.0)
+				await _shot("feet_%s_%s_%d" % [g[0], "left" if side > 0 else "right", k])
+		print("feet %s: gait %s" % [g[0], hb.gait])
+		if String(g[0]) == "gallop":
+			for k in 6:
+				lv.player_ctrl.cam_yaw = hb.heading + PI
+				hb.stamina = 100.0
+				await _frames(3)
+				_look(hb.global_position + Vector3(0, 0.5, 0) - hb.forward() * 1.2, hb.heading + (PI * 0.5 if k < 3 else PI - 0.35), 4.2, 0.5, 50.0)
+				await _shot("dust_%d" % k)
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(20)
 
 
 ## A mule train on the road, from three sides and a step apart. Which groups walk is the world seed's: if this one has
