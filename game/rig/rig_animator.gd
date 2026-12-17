@@ -259,8 +259,11 @@ func evaluate(dt: float) -> Dictionary:
 	if dt > 0.0:
 		var w0 := style.t(&"hit_freq", 15.0)
 		var zeta := style.t(&"hit_zeta", 0.38)
-		_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * dt
-		hit += _hit_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_hit_v += (-w0 * w0 * hit - 2.0 * zeta * w0 * _hit_v) * h
+			hit += _hit_v * h
 		if hit.length() < 0.0005 and _hit_v.length() < 0.005:
 			hit = Vector3.ZERO
 			_hit_v = Vector3.ZERO
@@ -818,6 +821,17 @@ func _bow_tremble(p: Dictionary) -> void:
 		_add(p, &"hips_offset", Vector3(0.0, 0.0, -0.5 * kick) * S)
 
 
+## SOAK-07 (perf lane): the springs above are stepped explicitly, and a step is only stable while w0 * dt stays
+## small. A long frame (a hitch, a load, Engine.time_scale) made the guard's kick (w0 18) grow by about 2.2x a
+## frame until the hurtboxes on the bones left the physics world ("Object went too far away"). Each spring is
+## now stepped in pieces of at most 1/120 s, whatever the frame.
+const SPRING_STEP := 1.0 / 120.0
+
+
+static func _spring_steps(dt: float) -> int:
+	return clampi(ceili(dt / SPRING_STEP), 1, 64)
+
+
 # ---------- 4b. the guard's body ----------
 
 ## A raised guard braces (knees give, weight low, chest over the weapon); a blow on it drives the arms and trunk
@@ -825,8 +839,11 @@ func _bow_tremble(p: Dictionary) -> void:
 func _guard_body(p: Dictionary, dt: float) -> void:
 	if dt > 0.0:
 		var w0 := 18.0
-		_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * dt
-		_block_kick += _block_kick_v * dt
+		var ns := _spring_steps(dt)
+		var h := dt / float(ns)
+		for _s in ns:
+			_block_kick_v += (-w0 * w0 * _block_kick - 2.0 * 0.55 * w0 * _block_kick_v) * h
+			_block_kick += _block_kick_v * h
 		if absf(_block_kick) < 0.0005 and absf(_block_kick_v) < 0.005:
 			_block_kick = 0.0
 			_block_kick_v = 0.0
@@ -909,10 +926,13 @@ func _death(p: Dictionary, dt: float) -> void:
 		if not _limp.has(b):
 			_limp[b] = [target, Vector3.ZERO]
 		var st: Array = _limp[b]
-		var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
-		acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
-		st[1] = (st[1] as Vector3) + acc * dt
-		st[0] = (st[0] as Vector3) + (st[1] as Vector3) * dt
+		var lns := _spring_steps(dt)
+		var lh := dt / float(lns)
+		for _s in lns:
+			var acc := (target - (st[0] as Vector3)) * lag * lag - (st[1] as Vector3) * lag * 0.9
+			acc += Vector3(-topple_v * 60.0 * d.z, 0, topple_v * 60.0 * d.x)
+			st[1] = (st[1] as Vector3) + acc * lh
+			st[0] = (st[0] as Vector3) + (st[1] as Vector3) * lh
 		p[b] = st[0]
 
 
