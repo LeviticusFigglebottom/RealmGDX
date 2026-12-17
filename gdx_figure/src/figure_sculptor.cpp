@@ -76,16 +76,26 @@ void FigureSculptor::set_scales(const PackedFloat32Array &s) {
 
 // ---------- primitives: signed distance in figure units, close to true near the surface ----------
 
+// Nothing on a figure is turned on a lathe: every shape is cut in flat planes that meet in an edge. A ball is a block with
+// its edges and corners cut off (26 planes).
 static inline float ell(float x, float y, float z, float rx, float ry, float rz) {
-	float a = x / rx, b = y / ry, c = z / rz;
-	float k0 = std::sqrt(a * a + b * b + c * c);
-	if (k0 < 1e-4f) {
-		return -std::min(rx, std::min(ry, rz));
-	}
-	a /= rx;
-	b /= ry;
-	c /= rz;
-	return k0 * (k0 - 1.0f) / std::sqrt(a * a + b * b + c * c);
+	const float a = std::fabs(x), b = std::fabs(y), c = std::fabs(z);
+	const float ix = 1.0f / rx, iy = 1.0f / ry, iz = 1.0f / rz;
+	float d = std::max(a - rx, std::max(b - ry, c - rz));
+	const float E = 0.73f, C = 0.60f;
+	const float u = a * ix, v = b * iy, w = c * iz;
+	d = std::max(d, (E * (u + v) - 1.0f) / (E * std::sqrt(ix * ix + iy * iy)));
+	d = std::max(d, (E * (u + w) - 1.0f) / (E * std::sqrt(ix * ix + iz * iz)));
+	d = std::max(d, (E * (v + w) - 1.0f) / (E * std::sqrt(iy * iy + iz * iz)));
+	return std::max(d, (C * (u + v + w) - 1.0f) / (C * std::sqrt(ix * ix + iy * iy + iz * iz)));
+}
+
+// The same for a limb: how far `q` lies from its axis, measured across flat faces.
+static inline float faceted(float x, float y, float z) {
+	const float a = std::fabs(x), b = std::fabs(y), c = std::fabs(z);
+	float d = std::max(a, std::max(b, c));
+	d = std::max(d, 0.7071f * std::max(a + b, std::max(a + c, b + c)));
+	return 1.02f * std::max(d, 0.5774f * (a + b + c));
 }
 
 static inline float rcone(const Vector3 &p, const float *a, float ra, const float *b, float rb, float fx, float fz, float &t) {
@@ -95,44 +105,24 @@ static inline float rcone(const Vector3 &p, const float *a, float ra, const floa
 	t = l2 > 1e-8f ? clampf((px * bx + py * by + pz * bz) / l2, 0.0f, 1.0f) : 0.0f;
 	float qx = px - bx * t, qy = py - by * t, qz = pz - bz * t;
 	float k = std::min(1.0f, std::min(fx, fz));
-	return (std::sqrt(qx * qx + qy * qy + qz * qz) - mixf(ra, rb, t)) * k;
+	return (faceted(qx, qy, qz) - mixf(ra, rb, t)) * k;
 }
 
-// Section lists are interpolated with a clamped cubic, so a waist is a curve and never overshoots.
-static inline float cub(float p0, float p1, float p2, float p3, float t) {
-	float m1 = (p2 - p0) * 0.5f, m2 = (p3 - p1) * 0.5f;
-	float t2 = t * t, t3 = t2 * t;
-	float v = (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2 + (t3 - t2) * m2;
-	return clampf(v, std::min(p1, p2), std::max(p1, p2));
-}
-
-// Superellipse of power n: 2 is an ellipse, 4 is nearly a rounded box.
-// 8 is an eight-sided plate, 9 one with a keel down the front: flat faces that meet in an edge.
+// A section is eight-sided. 2 cuts the corners off like a circle would, 3 and 4 less; 8 is a plate, 9 one with a keel down
+// the front.
 static inline float section(float u, float v, float r1, float r2, int n) {
-	if (n >= 8) {
-		float x = std::fabs(u) / r1, y = std::fabs(v) / r2;
-		auto plane = [&](float a, float b) { return (a * x + b * y - 1.0f) / std::sqrt(a * a / (r1 * r1) + b * b / (r2 * r2)); };
-		return n == 8 ? std::max(plane(0.72f, 0.72f), std::max(plane(1.0f, 0.0f), plane(0.0f, 1.0f)))
-					  : std::max(plane(0.74f, 0.70f), std::max(plane(1.0f, 0.0f), plane(0.24f, 1.0f)));
+	float x = std::fabs(u) / r1, y = std::fabs(v) / r2;
+	auto plane = [&](float a, float b) { return (a * x + b * y - 1.0f) / std::sqrt(a * a / (r1 * r1) + b * b / (r2 * r2)); };
+	if (n == 9) {
+		return std::max(plane(0.74f, 0.70f), std::max(plane(1.0f, 0.0f), plane(0.24f, 1.0f)));
 	}
-	float a = std::fabs(u) / r1, b = std::fabs(v) / r2;
-	float an = a, bn = b; // a^(n-1)
-	for (int i = 2; i < n; i++) {
-		an *= a;
-		bn *= b;
-	}
-	float s = an * a + bn * b;
-	if (s < 1e-9f) {
-		return -std::min(r1, r2);
-	}
-	float f = n == 2 ? std::sqrt(s) : (n == 4 ? std::sqrt(std::sqrt(s)) : std::cbrt(s));
-	float fn = f;
-	for (int i = 2; i < n; i++) {
-		fn *= f;
-	}
-	float ga = an / fn / r1, gb = bn / fn / r2;
-	return (f - 1.0f) / std::sqrt(ga * ga + gb * gb + 1e-12f);
+	const float e = n == 2 ? 0.72f : (n == 3 ? 0.66f : (n == 4 ? 0.61f : 0.72f));
+	return std::max(plane(e, e), std::max(plane(1.0f, 0.0f), plane(0.0f, 1.0f)));
 }
+
+// While a plane's direction is asked for: a cut-off end (a hem, the top of a belt) belongs to the side it ends, so the last
+// row of cells is lit like the cloth above it.
+static thread_local float SIDE = 0.0f;
 
 float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &cap) const {
 	const float *q = o.p;
@@ -206,17 +196,14 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &c
 				i++;
 			}
 			const float *a = s + i * 5, *b = s + (i + 1) * 5;
-			const float *z0 = i > 0 ? a - 5 : a, *z1 = i + 2 < n ? b + 5 : b;
 			float w = (tc - a[0]) / std::max(b[0] - a[0], 1e-5f);
-			float hard = pw >= 8 ? 1.0f : 0.0f;
-			float c1 = cub(z0[1], a[1], b[1], z1[1], w), c2 = cub(z0[2], a[2], b[2], z1[2], w);
-			float r1 = cub(z0[3], a[3], b[3], z1[3], w), r2 = cub(z0[4], a[4], b[4], z1[4], w);
-			if (hard > 0.0f) {
-				c1 = mixf(a[1], b[1], w), c2 = mixf(a[2], b[2], w), r1 = mixf(a[3], b[3], w), r2 = mixf(a[4], b[4], w);
-			}
+			float c1 = mixf(a[1], b[1], w), c2 = mixf(a[2], b[2], w), r1 = mixf(a[3], b[3], w), r2 = mixf(a[4], b[4], w);
 			along = 1.0f - (tc - t0) / std::max(t1 - t0, 1e-5f);
 			float d = section(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw);
 			float e = std::max(t0 - t, t - t1);
+			if (SIDE > 0.0f && d > -SIDE) {
+				return d;
+			}
 			if (e <= 0.0f) {
 				cap = e;
 				return std::max(d, e);
@@ -401,6 +388,29 @@ void FigureSculptor::run(const Op &o) {
 				lv = std::max(-120, std::min(120, lv));
 				int mat = (o.mat2 >= 0 && pv > 0.5f) ? o.mat2 : o.mat;
 				float d0 = g.d[i];
+				// which way the plane that cuts this cell faces; worked out only near a surface and only where this shape rules
+				auto facing = [&]() -> Vector3 {
+					const float e = 0.03f;
+					Vector3 n;
+					SIDE = 1.5f * cell;
+					const bool ply = o.pat == T_PLEATS && o.pdepth != 0.0f;
+					for (int a = 0; a < 3; a++) {
+						float val[2];
+						for (int side = 0; side < 2; side++) {
+							Vector3 q = p;
+							q[a] += side ? e : -e;
+							float al, cp, v = prim(o, q, al, cp);
+							if (ply) {
+								v = std::max(v + pattern(o, q, al) * o.pdepth, cp);
+							}
+							val[side] = v;
+						}
+						n[a] = val[1] - val[0];
+					}
+					SIDE = 0.0f;
+					return n.length_squared() > 1e-12f ? n.normalized() : Vector3();
+				};
+				const float rind = -2.5f * cell;
 				uint8_t rim = 0;
 				const int own[3] = { x + g.ox, y + g.oy, z + g.oz };
 				for (int a = 0; a < 3; a++) {
@@ -411,10 +421,16 @@ void FigureSculptor::run(const Op &o) {
 					case M_ADD:
 					case M_FILL: {
 						float dn = std::min(d0, di);
-						if (o.k > 0.0f) {
-							float h = std::max(o.k - std::fabs(d0 - di), 0.0f) / o.k;
-							dn -= h * h * o.k * 0.25f;
+						float bevel = o.k > 0.0f ? (d0 + di) * 0.7071f - o.k * 0.25f : FAR_D; // two shapes join in a plane of their own
+						if (std::min(dn, bevel) > rind && std::min(dn, bevel) < 1.0f) {
+							if (bevel < dn) {
+								Vector3 n = facing() + g.get_n(i);
+								g.set_n(i, n.length_squared() > 1e-4f ? n.normalized() : n);
+							} else if (di <= d0) {
+								g.set_n(i, facing());
+							}
 						}
+						dn = std::min(dn, std::max(bevel, dn - o.k * 0.5f));
 						g.d[i] = dn;
 						if (dn < 0.0f && (di <= d0 || !g.mat[i])) {
 							g.mat[i] = (uint8_t)(mat + 1);
@@ -425,9 +441,13 @@ void FigureSculptor::run(const Op &o) {
 					}
 					case M_CUT: {
 						float dn = std::max(d0, -di);
-						if (o.k > 0.0f) {
-							float h = std::max(o.k - std::fabs(d0 + di), 0.0f) / o.k;
-							dn += h * h * o.k * 0.25f;
+						float bevel = o.k > 0.0f ? (d0 - di) * 0.7071f + o.k * 0.25f : -FAR_D;
+						if (bevel > dn) {
+							Vector3 n = g.get_n(i) - facing();
+							g.set_n(i, n.length_squared() > 1e-4f ? n.normalized() : n);
+							dn = bevel;
+						} else if (-di >= d0 && di > rind && dn > rind) {
+							g.set_n(i, -facing());
 						}
 						g.d[i] = dn;
 						if (!g.mat[i]) {
@@ -534,6 +554,7 @@ void FigureSculptor::stamp(const Op &o) {
 				if (h > 0 && g.in(xf, y, zf)) {
 					k = g.at(xf, y, zf);
 					g.d[k] = std::min(g.d[k], -0.5f * cell);
+					g.set_n(k, g.get_n(at));
 				} else if (h < 0 && g.get(xb, y, zb)) {
 					g.mat[at] = 0;
 					g.d[at] = 0.5f * cell;
@@ -577,6 +598,7 @@ void FigureSculptor::region(const Op &o) {
 	r.d.assign((size_t)(r.w * r.h * r.depth), -0.5f / (float)res);
 	r.mat.assign((size_t)(r.w * r.h), 0);
 	r.lvl.assign((size_t)(r.w * r.h), 0);
+	r.nr.assign((size_t)(r.w * r.h), Vector3());
 	for (int b = 0; b < r.h; b++) {
 		for (int a = 0; a < r.w; a++) {
 			int x = r.x0 + a - g.ox, y = r.y0 + b - g.oy;
@@ -602,6 +624,7 @@ void FigureSculptor::region(const Op &o) {
 				r.zs[k] = z + g.oz;
 				r.mat[k] = g.mat[i];
 				r.lvl[k] = g.lvl[i];
+				r.nr[k] = g.get_n(i);
 				for (int e = 0; e < r.depth && z - e >= 0; e++) {
 					size_t j = g.at(x, y, z - e);
 					r.d[k * r.depth + e] = g.d[j];
@@ -615,6 +638,7 @@ void FigureSculptor::region(const Op &o) {
 						g.mat[j] = r.mat[k];
 						g.lvl[j] = r.lvl[k];
 						g.d[j] = -0.1f;
+						g.set_n(j, r.nr[k]);
 					}
 				}
 				break;
@@ -664,6 +688,7 @@ void FigureSculptor::plate(const Op &o) {
 		g.d.assign(n, FAR_D);
 		g.mat.assign(n, 0);
 		g.lvl.assign(n, 0);
+		g.nr.assign(n * 3, 0);
 	}
 	float cell = 1.0f / (float)res;
 	for (int b = 0; b < r.h; b++) {
@@ -690,6 +715,8 @@ void FigureSculptor::plate(const Op &o) {
 				size_t t = g.at(x, y, z - e);
 				g.mat[t] = (uint8_t)(mat + 1);
 				g.lvl[t] = (int8_t)lvl;
+				// what is drawn on the face looks out of it: an eye is one clean mark, whatever planes it lies across
+				g.set_n(t, c >= 1.0f ? Vector3(0.0f, 0.1f, 0.995f) : r.nr[k]);
 				// on the face's own curve, so a painted eye lies in the cheek it was painted on
 				g.d[t] = e >= 0 ? r.d[k * r.depth + e] : -0.3f * cell;
 			}
@@ -793,6 +820,7 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 		g.d.assign(c, FAR_D);
 		g.mat.assign(c, 0);
 		g.lvl.assign(c, 0);
+		g.nr.assign(c * 3, 0);
 		g.rim.assign(c, 0);
 	}
 	for (const Op &o : list) {
@@ -847,6 +875,7 @@ FigureSculptor::Grid FigureSculptor::downsample(const Grid &g, int f) {
 	o.sz = fl(g.oz + g.sz) + 2 - o.oz;
 	o.mat.assign((size_t)o.sx * o.sy * o.sz, 0);
 	o.lvl.assign(o.mat.size(), 0);
+	o.nr.assign(o.mat.size() * 3, 0);
 	o.d.assign(o.mat.size(), FAR_D);
 	int need = std::max(1, (f * f * f * 4) / 10);
 	for (int y = 0; y < o.sy; y++) {
@@ -854,6 +883,7 @@ FigureSculptor::Grid FigureSculptor::downsample(const Grid &g, int f) {
 			for (int x = 0; x < o.sx; x++) {
 				int bx = (x + o.ox) * f - g.ox, by = (y + o.oy) * f - g.oy, bz = (z + o.oz) * f - g.oz;
 				int solid = 0, ids[8], cnt[8], lv[8], k = 0;
+				Vector3 way;
 				for (int c = 0; c < f; c++) {
 					for (int b = 0; b < f; b++) {
 						for (int a = 0; a < f; a++) {
@@ -865,6 +895,9 @@ FigureSculptor::Grid FigureSculptor::downsample(const Grid &g, int f) {
 							solid++;
 							bool open = !g.get(xx + 1, yy, zz) || !g.get(xx - 1, yy, zz) || !g.get(xx, yy + 1, zz) || !g.get(xx, yy - 1, zz) || !g.get(xx, yy, zz + 1) || !g.get(xx, yy, zz - 1);
 							int w = open ? 4 : 1, e = 0;
+							if (open) {
+								way += g.get_n(g.at(xx, yy, zz));
+							}
 							while (e < k && ids[e] != m) {
 								e++;
 							}
@@ -904,6 +937,7 @@ FigureSculptor::Grid FigureSculptor::downsample(const Grid &g, int f) {
 				size_t i = o.at(x, y, z);
 				o.mat[i] = (uint8_t)ids[e];
 				o.lvl[i] = (int8_t)(lv[e] / cnt[e]);
+				o.set_n(i, way.length_squared() > 0.01f ? way.normalized() : Vector3());
 			}
 		}
 	}
@@ -1024,18 +1058,14 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				if (c[1] && c[-1] && c[row] && c[-row] && c[slab] && c[-slab]) {
 					continue;
 				}
-				float open = 0.0f, up = 0.0f, front = 0.0f;
+				float open = 0.0f;
 				const uint8_t *ac = &all.o[all.at(x + g.ox, y + g.oy, z + g.oz)];
 				for (int k = 0; k < 26; k++) {
 					float w = (ac[near_o[k]] ? 0.0f : 0.6f) + (ac[far_o[k]] ? 0.0f : 0.4f);
 					open += w;
-					up += w * DIRS.d[k][1] * DIRS.l[k];
-					front += w * DIRS.d[k][2] * DIRS.l[k];
 				}
 				open /= 26.0f;
-				up /= 26.0f * 0.3f;
-				front /= 26.0f * 0.3f;
-				ao[i] = (0.62f - open) * 2.2f - clampf(up, -1.0f, 1.0f) * 0.38f - clampf(front, -1.0f, 1.0f) * 0.16f;
+				ao[i] = std::max(0.0f, 0.47f - open) * 4.0f;       // only what is truly sheltered: an armpit, under a hem, behind a collar
 				face.push_back(i);
 			}
 		}
@@ -1061,6 +1091,65 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			ao.swap(next);
 		}
 	}
+	// Where several shapes run into each other their planes splinter. Each cell takes the direction most of its neighbours
+	// of the same stuff agree on, so a cheek is one plane, and a border between two planes runs straight.
+	std::vector<Vector3> way(g.mat.size());
+	for (size_t i : face) {
+		way[i] = g.get_n(i);
+	}
+	if (relax > 0) {
+		const ptrdiff_t gy = (ptrdiff_t)g.sx * g.sz;
+		std::vector<std::pair<size_t, Vector3>> to;
+		to.reserve(face.size());
+		for (int it = 0; it < (bone == 2 ? 4 : 2); it++) {
+			to.clear();
+			for (size_t i : face) {
+				Vector3 near_n[27];
+				int cnt = 0, six = 0;
+				if (way[i] != Vector3()) {
+					near_n[cnt++] = way[i];
+					six = 1;
+				}
+				for (int round = 0; round < 2; round++) {
+					for (int k = 0; k < 26; k++) {
+						if ((DIRS.l[k] > 0.8f) != (round == 0)) {
+							continue;
+						}
+						size_t j = (size_t)((ptrdiff_t)i + DIRS.d[k][0] + DIRS.d[k][1] * gy + DIRS.d[k][2] * (ptrdiff_t)g.sx);
+						if (g.mat[j] == g.mat[i] && way[j] != Vector3()) {
+							near_n[cnt++] = way[j];
+						}
+					}
+					if (round == 0) {
+						six = cnt;
+					}
+				}
+				float best = 0.0f;
+				int pick = -1;
+				for (int a = 0; a < six; a++) {
+					float sum = a == 0 ? 0.4f : 0.0f;
+					for (int b = 0; b < cnt; b++) {
+						float q = near_n[a].dot(near_n[b]);
+						if (q > 0.8f) {
+							q *= q;
+							q *= q;
+							sum += q * q;
+						}
+					}
+					if (sum > best) {
+						best = sum;
+						pick = a;
+					}
+				}
+				if (pick > 0) {
+					to.push_back({ i, near_n[pick] });
+				}
+			}
+			for (const auto &e : to) {
+				way[e.first] = e.second;
+			}
+		}
+	}
 	for (size_t i : face) {
 				uint8_t m = g.mat[i];
 				const Mat &M = mats[std::min((size_t)(m - 1), mats.size() - 1)];
@@ -1068,7 +1157,17 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				// 1.0 is the ramp's working tone. Sheltered cells fall, top planes lift, undersides and the back sink.
 				float s = (float)g.lvl[i] / 16.0f;
 				if (M.ramp.size() > 2) {
-					s += 1.0f + ao[i];
+					// one tone for one plane: lit from above and a little from the front, with the shelter laid on in whole steps
+					const Vector3 n = way[i];
+					const float form = M.surface == 8.0f ? 0.45f : 1.0f; // a face keeps to two or three clean tones
+					s += 1.0f - (n.y * 0.34f + n.z * 0.10f) * form + std::min(M.surface == 8.0f ? 0.5f : 1.0f, std::floor(ao[i] * (M.surface == 8.0f ? 1.0f : 2.0f) + 0.5f) * 0.5f);
+					if (M.surface == 7.0f && relax > 0) {
+						// the weave: here and there a thread a shade lighter or darker, two cells to the stitch
+						int f = std::max(1, cell_res / 2);
+						auto fl = [f](int a) { return a >= 0 ? a / f : -((-a + f - 1) / f); };
+						float h = h3(fl((int)(i % g.sx) + g.ox), fl((int)(i / ((size_t)g.sx * g.sz)) + g.oy), fl((int)((i / g.sx) % g.sz) + g.oz));
+						s += h < 0.16f ? -0.2f : (h > 0.84f ? 0.2f : 0.0f);
+					}
 				}
 				tone[i] = (uint16_t)((m << 8) | (int)std::lround(clampf(s, 0.0f, span) * TONES));
 	}
@@ -1337,7 +1436,12 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							const int ku[4] = { 0, 1, 1, 0 }, kw[4] = { 0, 0, 1, 1 };
 							const Corner *cs[4];
 							int at[4][3];
-							bool curved = false;
+							int own[3];
+							own[axis] = s;
+							own[u] = a;
+							own[w] = b;
+							const Vector3 face_n = way[g.at(own[0], own[1], own[2])];
+							bool curved = face_n != Vector3() && face_n[axis] * sgn < 0.97f;
 							for (int k = 0; k < 4; k++) {
 								at[k][axis] = s + (sgn > 0 ? 1 : 0);
 								at[k][u] = a + ku[k];
@@ -1367,18 +1471,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 									flat[axis] = (float)sgn;
 								}
 								flat = flat.normalized();
-								bool crisp = M.surface == 4.0f && (cs[0]->n.dot(cs[2]->n) < 0.9f || cs[1]->n.dot(cs[3]->n) < 0.9f);
+								// every painted cell takes the light of the plane it was cut from, so a plane is one tone and an edge is an edge
+								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > 0.2f ? face_n.normalized() : flat;
 								for (int k = 0; k < 4; k++) {
-									Vector3 p = ps[k], n = flat;
-									if (!crisp && cs[k]->on && cs[k]->n.dot(flat) > 0.2f) {
-										n = cs[k]->n;
-										for (int a = 0; a < 3; a++) {
-											if (cs[k]->snap & (8 << a)) {
-												n[a] = flat[a];     // an edge is an edge: the light breaks there
-											}
-										}
-										n = n.length_squared() > 1e-4f ? n.normalized() : flat;
-									}
+									Vector3 p = ps[k], n = lit;
 									out.v.push_back((p * cell - joint) * size);
 									out.n.push_back(n);
 									out.c.push_back(col);
@@ -1489,6 +1585,7 @@ FigureSculptor::Grid FigureSculptor::laid(const Grid &to, const Grid &from) {
 	t.sz = std::max(to.oz + to.sz, from.oz + from.sz) - t.oz;
 	t.mat.assign((size_t)t.sx * t.sy * t.sz, 0);
 	t.lvl.assign(t.mat.size(), 0);
+	t.nr.assign(t.mat.size() * 3, 0);
 	t.rim.assign(t.mat.size(), 0);
 	t.d.assign(t.mat.size(), FAR_D);
 	for (const Grid *g : { &to, &from }) {
@@ -1499,6 +1596,7 @@ FigureSculptor::Grid FigureSculptor::laid(const Grid &to, const Grid &from) {
 					if (g->mat[i + x]) {
 						t.mat[j + x] = g->mat[i + x];
 						t.lvl[j + x] = g->lvl[i + x];
+						t.set_n(j + x, g->get_n(i + x));
 						t.d[j + x] = g->d[i + x];
 						t.rim[j + x] = g->rim.empty() ? 0 : g->rim[i + x];
 					} else if (g == &to) {

@@ -155,6 +155,7 @@ var turn_velocity := 0.0      # angular velocity (rad/s) of critically-damped ya
 var move_bank_rad := 0.0      # subtle lateral banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
 var _jumped_this_air := false
+var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -858,7 +859,7 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null
+	anim.on_floor = is_on_floor() or carrier != null or held_still
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
