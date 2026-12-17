@@ -5,7 +5,7 @@ extends SceneTree
 ##   R2  ... and no two wind up at once.
 ##   R3  Every goblin comes out of its burrow and gets its turn within 25 s.
 ##   R4  greed_swings blows in a row make him greedy; a guard ends it.
-##   R5  Against a hero who never stops swinging, blows do overlap or come from outside his guard.
+##   R5  Against a hero who never stops swinging, a fifth more blows begin, and some overlap or come from outside his guard.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_pack_rules.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -37,7 +37,7 @@ func _run() -> void:
 	_ok("R2", int(fair.together) == 0, "One winds up at a time", "%d overlaps" % fair.together)
 	_ok("R3", int(fair.who) == int(fair.goblins), "Every goblin gets its turn", "%d of %d" % [fair.who, fair.goblins])
 	var greedy := _watch(main, true, 25.0)
-	_ok("R5", int(greedy.outside) + int(greedy.together) >= 3, "A hero who never stops swinging is set upon", str(greedy))
+	_ok("R5", int(greedy.begun) >= int(fair.begun) * 1.2 and int(greedy.outside) + int(greedy.together) >= 1, "A hero who never stops swinging is set upon: more blows, and some together or from outside his guard", "%d blows against %d; %s" % [greedy.begun, fair.begun, str(greedy)])
 
 	var holder := Node3D.new()
 	root.add_child(holder)

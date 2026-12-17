@@ -940,9 +940,6 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
 	if behind:
 		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
-	var gm := maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("greed_mult", 1.0)))
-	if gm > 1.0 and _is_greedy(target, EncounterTuning.species(String(rec.species))):      # ... and deeper on one who will not stop swinging
-		dmg *= gm
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,

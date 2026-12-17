@@ -163,8 +163,9 @@ func _run() -> void:
 		var marker := vfx.debug_drawn_cubes()
 		var to_lens := (-feet_at * Vector3(1, 0, 1)).normalized()
 		var lens_right := Vector3.UP.cross(to_lens).normalized()
-		var ms := vfx.marker_scale(feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M, 0.0))
-		var arc_centre := feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M * ms, 0.0)
+		# P3 round five: the marker is drawn nearer the lens on the same line of sight, so a near foe's hair never hides it.
+		var arc_centre := vfx.toward_lens(feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M, 0.0), CombatFeedbackVfx.TELL_PULL_M)
+		var ms := vfx.marker_scale(arc_centre)
 		var rad := CombatFeedbackVfx.ARC_RADIUS_VOX * CombatFeedbackVfx.VOXEL * ms
 		var vx := CombatFeedbackVfx.VOXEL * ms
 		var angles: Array[float] = []

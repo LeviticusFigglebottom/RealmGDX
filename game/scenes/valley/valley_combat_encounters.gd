@@ -1844,7 +1844,7 @@ const _ATTACK_DAMAGE_MULT := {
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
 }
 ## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
-const _MIN_GAP_M := 1.2
+const _MIN_GAP_M := 1.45
 ## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
 const _NIP_HOP_M := 0.7
 const _CORPSE_S := 40.0             # P3: a fallen fighter lies this long (its loot beside it), then fades into the ground
@@ -2270,8 +2270,10 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		# Never into the body it is fighting.
 		if has_target and (closing or move_speed_actual > 0.0):
 			var gap := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
-			if gap.length() < _MIN_GAP_M and gap.length() > 0.01:
-				pos = Vector3(player_pos.x, pos.y, player_pos.z) + gap.normalized() * _MIN_GAP_M
+			# (but never farther than his next blow is started from, or a short blade, a bash or a kick is never thrown)
+			var gap_min := minf(_MIN_GAP_M, _attack_start_m(f) - 0.05)
+			if gap.length() < gap_min and gap.length() > 0.01:
+				pos = Vector3(player_pos.x, pos.y, player_pos.z) + gap.normalized() * gap_min
 	else:
 		# Unengaged patrol for bandits or calm ready posture for Ser Aldric
 		_release_tokens(id)
