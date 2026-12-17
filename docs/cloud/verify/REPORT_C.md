@@ -4,7 +4,8 @@
 
 | Commit | What | core | data_tools | overhaul_checks | full | Failures |
 |---|---|---|---|---|---|---|
-| `7470334e` | integration head (first-look merged); new baseline per PC lead 07:13 | running | queued | queued | queued (full additions) | |
+| `d1a0c32f` | integration head (combat-feel r4 + perf third pass); baseline per PC lead 07:25 | running | queued | queued | queued (full additions) | |
+| `7470334e` | integration head 07:13 | stopped at 9/112 (all pass) when d1a0c32f arrived | - | - | - | |
 | `187b7e51` | previous integration head | stopped at 77/112 (75/77 passed) when 7470334e arrived | not run | not run | not run (moved to 7470334e) | test_valley_matter_perf (load, F9), test_ws5b_granary_mesh (timing under load, F10) |
 | `b0765c27` | prod-combat-feel | queued | 54/55 | - | - | fork_drift doc (F6) |
 | `e1f296b8` | prod-creator | queued | 54/55 | - | - | fork_drift doc (F6) |
