@@ -66,6 +66,9 @@ const BLOCK_SPARK_CUBES := 8
 const IMPACT_STAR_SCREEN := 0.035         # P3: a landed blow's contact star, at least this much of the screen height
 const BLOCK_MOTE_SCREEN := 0.008          # P3: a block spark mote, at least this much (still a mote, not a blob)
 const IMPACT_MOTE_SCREEN := 0.012         # P3: and each impact mote at least this much (they read at 5-8 m)
+const MOTE_SCREEN_CAP := 0.015            # P3 round four: near the eye a mote is at most this much of the screen height ...
+const FLASH_SCREEN_CAP := 0.05            # ... and a contact flash this much (a voxel a metre from the lens was a flat square)
+const SPARK_STRETCH := 0.022              # s: a block or parry mote is drawn as a streak this much of its travel long
 const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
 const NEAR_VOXEL_STEP_M := 0.9            # a burst cube's edge is at most one voxel per this much distance
@@ -131,7 +134,7 @@ func _init() -> void:
 	_overlay_mat = StandardMaterial3D.new()
 	_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.62)
+	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.4)
 	_overlay_mat.disable_receive_shadows = true
 
 
@@ -298,6 +301,7 @@ func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := 
 		c["life"] = float(c["life"]) * (0.7 if k < 3 else 1.0)
 		c["max_life"] = c["life"]
 		c["min_screen"] = BLOCK_MOTE_SCREEN
+		c["streak"] = true
 	# A timber shield throws two wood chips with it.
 	if timber:
 		n += _burst(at, -normal + Vector3.UP, COLOR_BLOCK_TIMBER, 2, 60.0, 1.6, 0.34, 1.0, 0.04)
@@ -317,6 +321,7 @@ func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 		_cubes[i]["color"] = COLOR_FLASH if k < 2 else (COLOR_PARRY if k < 4 else BLOCK_SPARK_RAMP[2])
 		_cubes[i]["size"] = (1.0 if k < 2 else 2.0) * VOXEL
 		_cubes[i]["min_screen"] = BLOCK_MOTE_SCREEN
+		_cubes[i]["streak"] = true
 	return n
 
 
@@ -657,7 +662,20 @@ func step(dt: float) -> void:
 				var floor_vox := ceilf(ms * 2.0 * dcam * tan(deg_to_rad(cam.fov) * 0.5) / VOXEL)
 				edge_vox = maxf(edge_vox, minf(floor_vox, maxf(1.0, floorf(dcam / NEAR_VOXEL_STEP_M))))
 		var col: Color = (c["color"] as Color).lerp(c.get("cool", COLOR_EMBER) as Color, float(3 - stage) * 0.5)
-		_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * (edge_vox * VOXEL), snap(c["pos"] as Vector3), Color(col.r, col.g, col.b, 1.0))
+		var edge := edge_vox * VOXEL
+		var at := snap(c["pos"] as Vector3)
+		if cam != null:
+			var cap := (FLASH_SCREEN_CAP if float(c["hang"]) >= 1.0 else MOTE_SCREEN_CAP) * 2.0 * cam.global_position.distance_to(at) * tan(deg_to_rad(cam.fov) * 0.5)
+			if edge > cap:
+				edge = cap
+				at = c["pos"]                  # finer than the grid: it flies, it does not step
+		var v: Vector3 = c["vel"]
+		if bool(c.get("streak", false)) and v.length() > 0.5:
+			var fwd := v.normalized()
+			var b := Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT)
+			_put(mm, i, 0, b, Vector3(edge * 0.6, edge * 0.6, maxf(edge, minf(v.length() * SPARK_STRETCH, minf(edge * 4.0, 2.0 * VOXEL)))), at, Color(col.r, col.g, col.b, 1.0))
+		else:
+			_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * edge, at, Color(col.r, col.g, col.b, 1.0))
 	mm.visible_instance_count = _cubes.size()
 	_burst_mmi.visible = not _cubes.is_empty()
 
