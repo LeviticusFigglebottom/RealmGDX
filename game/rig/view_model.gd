@@ -75,7 +75,8 @@ const STAFF_WIND := {
 	&"overhead_wind": {grip = Vector3(0.45, 0.02, -1.0), blade = Vector3(-0.05, 0.85, -0.50)},
 }
 
-## The weapon hand at rest (`ready`), on guard (`block`) and driven back (`lowered`), per kit. Screen: the
+## The weapon hand at rest (`ready`), on guard (`block`), driven back (`lowered`) and carried out of a fight
+## (`relaxed`: lower and nearer, on the right, never over the middle of the view; CombatReadiness), per kit. Screen: the
 ## view is 0.60 * depth high and 1.07 * depth wide each side of the centre, so a grip at (0.53, -0.37, -1.0)
 ## stands half-way out to the right and 62 % of the way down.
 const KIT_POSES := {
@@ -83,38 +84,45 @@ const KIT_POSES := {
 		ready = {grip = Vector3(0.534, -0.372, -1.0), blade = Vector3(-0.35, 0.45, -0.82)},
 		block = {grip = Vector3(0.38, -0.30, -1.0), blade = Vector3(-0.98, 0.12, -0.15)},
 		lowered = {grip = Vector3(0.62, -0.50, -0.9), blade = Vector3(-0.25, 0.20, -0.95)},
+		relaxed = {grip = Vector3(0.60, -0.62, -0.80), blade = Vector3(-0.12, 0.10, -0.99)},
 	},
 	&"shield": {
 		ready = {grip = Vector3(0.534, -0.372, -1.0), blade = Vector3(-0.35, 0.45, -0.82)},
 		# Behind the board the sword waits cocked, point up.
 		block = {grip = Vector3(0.60, -0.40, -0.95), blade = Vector3(-0.12, 0.62, -0.77)},
 		lowered = {grip = Vector3(0.62, -0.50, -0.9), blade = Vector3(-0.25, 0.20, -0.95)},
+		relaxed = {grip = Vector3(0.60, -0.62, -0.80), blade = Vector3(-0.12, 0.10, -0.99)},
 	},
 	&"two_hand": {
 		ready = {grip = Vector3(0.52, -0.46, -0.85), blade = Vector3(-0.10, 0.62, -0.78)},
 		block = {grip = Vector3(0.40, -0.44, -1.02), blade = Vector3(-0.95, 0.28, -0.12)},
 		lowered = {grip = Vector3(0.56, -0.56, -0.85), blade = Vector3(-0.15, 0.40, -0.90)},
+		relaxed = {grip = Vector3(0.56, -0.66, -0.78), blade = Vector3(-0.18, 0.40, -0.90)},
 	},
 	&"polearm": {
 		ready = {grip = Vector3(0.385, -0.346, -0.8), blade = Vector3(-0.22, 0.16, -0.96)},
 		block = {grip = Vector3(0.42, -0.46, -1.08), blade = Vector3(-0.93, 0.33, -0.15)},
 		lowered = {grip = Vector3(0.44, -0.48, -0.8), blade = Vector3(-0.25, 0.02, -0.97)},
+		relaxed = {grip = Vector3(0.64, -0.52, -0.82), blade = Vector3(-0.06, 0.96, -0.27)},
 	},
 	&"staff": {
 		ready = {grip = Vector3(0.62, -0.36, -1.0), blade = Vector3(-0.10, 0.96, -0.26)},
 		block = {grip = Vector3(0.40, -0.34, -1.0), blade = Vector3(-0.55, 0.80, -0.22)},
 		lowered = {grip = Vector3(0.66, -0.46, -0.9), blade = Vector3(-0.05, 0.90, -0.43)},
+		relaxed = {grip = Vector3(0.66, -0.46, -0.95), blade = Vector3(-0.08, 0.96, -0.26)},
 	},
 	&"dagger": {
 		ready = {grip = Vector3(0.43, -0.324, -0.9), blade = Vector3(-0.30, 0.35, -0.89)},
 		block = {grip = Vector3(0.30, -0.28, -0.95), blade = Vector3(-0.90, 0.40, -0.15)},
 		lowered = {grip = Vector3(0.50, -0.44, -0.85), blade = Vector3(-0.2, 0.1, -0.97)},
+		relaxed = {grip = Vector3(0.54, -0.60, -0.78), blade = Vector3(-0.15, 0.05, -0.99)},
 	},
 	# The bow is in the LEFT hand (OFF_POSES); this is the string hand, waiting low until it draws.
 	&"bow": {
 		ready = {grip = Vector3(0.50, -0.56, -0.85), blade = Vector3(-0.25, 0.25, -0.94)},
 		block = {grip = Vector3(0.50, -0.56, -0.85), blade = Vector3(-0.25, 0.25, -0.94)},
 		lowered = {grip = Vector3(0.55, -0.62, -0.8), blade = Vector3(-0.2, 0.1, -0.97)},
+		relaxed = {grip = Vector3(0.55, -0.62, -0.8), blade = Vector3(-0.2, 0.1, -0.97)},
 	},
 }
 
@@ -745,6 +753,8 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			state = &"block"
 		elif fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 			state = &"lowered"
+		elif _relaxed():
+			state = &"relaxed"
 	else:
 		target = _kit_pose(&"ready")
 
@@ -795,7 +805,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	var off := _off_kit()
 	if off != &"" and arm_l.visible:
 		var rows: Dictionary = OFF_POSES[off]
-		var lt: Dictionary = rows.get(state, rows[&"ready"])
+		var lt: Dictionary = rows.get(&"lowered" if state == &"relaxed" else state, rows[&"ready"])   # relaxed: the off hand hangs low
 		if off == &"bow" and draw > 0.0:
 			lt = _mix_off(rows[&"ready"], rows[&"drawn"], smoothstep(0.0, 0.35, draw))
 		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
@@ -1029,7 +1039,15 @@ func _target() -> Dictionary:
 		return _kit_pose(&"block")
 	if fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN]:
 		return _kit_pose(&"lowered")
+	if _relaxed():
+		return _kit_pose(&"relaxed")
 	return _kit_pose(&"ready")
+
+
+## Out of a fight the body carries its weapon relaxed (RigAnimator.ready false, CombatReadiness): so does the view.
+func _relaxed() -> bool:
+	var a: Variant = player.get("anim")
+	return a is RigAnimator and not (a as RigAnimator).ready and player.fsm.state == ActionFSM.State.IDLE
 
 
 ## Samples the clip the body is playing on the same keys and clock (smoothstep between keys, as the

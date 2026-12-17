@@ -139,7 +139,9 @@ static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			out[k] = {fist = (x.fist as Vector3).lerp(y.fist, t), fwd = _dir_lerp(x.fwd, y.fwd, t), up = _dir_lerp(x.up, y.up, t),
 				pole = (x.pole as Vector3).lerp(y.pole, t), out = _dir_lerp(x.out, y.out, t),
 				shoulder = (x.shoulder as Vector3).lerp(y.shoulder, t)}
-		elif a.has(k):
+		elif a.has(k) and t < 1.0:
+			# Only the first has this arm (a relaxed carry's free hand): it holds until the second is wholly in,
+			# then the arm is left to the layer below, as the second pose leaves it.
 			out[k] = a[k]
 		elif b.has(k):
 			out[k] = b[k]

@@ -431,6 +431,8 @@
     "prefs.accessibility.caption_speaker_names": "[!!Shöw Sþëåkër Ñåmës îñ Çåþtîöñs ~~~~ ~~~~ ~~~!!]",
     "prefs.accessibility.colour_blind_cues": "[!!Çölöûr-Blîñð Çûës & Shåþës ~~~~ ~~~~ ~~!!]",
     "prefs.gameplay.combat_style": "[!!Mëlëë Çömßåt Stÿlë ~~~~ ~~~!!]",
+    "prefs.gameplay.always_on_guard": "[!!Ålwåÿs Ön Güårð ~~~~ ~~~!!]",
+    "prefs.gameplay.guard_linger_s": "[!!Ståÿ Ön Güårð Åftër å Fîght ({s} s) ~~~~ ~~~~ ~~!!]",
     "prefs.gameplay.gore": "[!!Görë Þrësëñtåtîöñ ~~~~ ~~!!]",
     "prefs.gameplay.aim_assist": "[!!Åîm Åssîst ({pct}%) ~~~~ ~~~!!]",
     "prefs.save.autosave_slots": "[!!Rötåtîñg Åûtösåvë Slöts ~~~~ ~~~~ ~!!]",

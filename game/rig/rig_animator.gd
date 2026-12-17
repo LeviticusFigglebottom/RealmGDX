@@ -50,6 +50,8 @@ var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
 var family := &""             # &"blade" | &"heavy" | &"" (unarmed) | Phase 6 families
 var ready := true             # weapon raised (else carried low)
+var low_carry := false        # out of a fight under a low lintel: an upright haft is tipped forward (CombatReadiness)
+var low_w := 0.0              # low_carry, smoothed
 var fp := false               # seen from the 1st-person camera (lift the arms into view)
 var stance := &""             # &"guard" | &"flow" | &"press" | &"" (none)
 var authored := {}            # bone -> Vector3 radians: the figure as its builder drew it (RigParts authored_pose)
@@ -464,7 +466,12 @@ func _base(dt: float) -> Dictionary:
 func _stance_spec(ws: StringName) -> Dictionary:
 	if ws == &"shield_guard" and buckler:
 		ws = &"buckler_guard"
-	var sp := RigPoseKit.mix(RigStances.stance_spec(ws, &"rest"), RigStances.stance_spec(ws, &"ready"), ready_w)
+	var rest := RigStances.stance_spec(ws, &"rest")
+	if low_w > 0.001:
+		var low := RigStances.stance_spec(ws, &"rest_low")
+		if not low.is_empty():
+			rest = RigPoseKit.mix(rest, low, low_w)
+	var sp := RigPoseKit.mix(rest, RigStances.stance_spec(ws, &"ready"), ready_w)
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
 	if block_w > 0.0:
@@ -485,6 +492,11 @@ func _stance(p: Dictionary, dt: float) -> void:
 		ws = &"blade_1h"
 	var k := 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0
 	ready_w = _settle(lerpf(ready_w, 1.0 if ready else 0.0, k), 1.0 if ready else 0.0)
+	low_w = _settle(lerpf(low_w, 1.0 if low_carry else 0.0, k * 0.7), 1.0 if low_carry else 0.0)
+	if fsm != null and fsm.is_attack():
+		# A blow from the relaxed carry is the same blow (CombatReadiness): the guard is taken at once, so the
+		# hands, the grip and the reach are those of a blow from guard (the swing's cross-fade hides the step).
+		ready_w = 1.0
 	var attacking := fsm != null and fsm.is_attack()
 	attack_w = lerpf(attack_w, 1.0 if attacking else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
 	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
@@ -506,7 +518,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
-	var key := "%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler]
+	var key := "%s|%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler, low_w]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
