@@ -20,11 +20,20 @@ Audit done (`AUDIT.md`, machine counts in `FINDINGS.md`). Lint `tools/theme_lint
 
 ## Lint baseline
 
-Start: 10,587 (169 files). Now: 10,587.
+Start: 10,587 (169 files). Now: 10,570 (169 files).
 
 ## Fixes
 
-Done: none yet. Remaining: see `AUDIT.md` "Fix order".
+Done:
+- **A. Theme data paths follow the session theme** (audit 1-3, 5; S1). New `game/themes/theme_data.gd` (`ThemeData`):
+  `rel()`, `resolve_rel()`, `load_json()`, `dir_path()` under `data/themes/<active>/`, falling back to the default
+  theme's file. `GameSession.theme_id` setter sets it. Callers: heraldry generator, settlement signage, monster
+  architecture, quest data + M5 quest catalog (`theme_name` "" = active), world codex model, `UiSkin.default_skin_dir()`;
+  save headers of POI registry, mobile settlement, weather sim and codex record the active id. Byte-identical under
+  fantasy (paths equal the old literals; digests unchanged). Test `res://themes/tests/test_theme_data.gd` (19 checks)
+  added to the core list.
+
+Remaining: see `AUDIT.md` "Fix order".
 
 ## Gates
 
@@ -33,10 +42,19 @@ Not run yet on this branch.
 ## Shared files edited
 
 - `tools/ci/data_tools_ci.sh`: 2 gates added (theme_lint tests, theme_lint check).
+- `tools/ci/run_godot_headless_ci.ps1`: `test_theme_data` added to the core list (core 107 -> 108).
+- `docs/SAVES.md`: one `none:data-loader` row for `game/themes/theme_data.gd`; `docs/FORK_DRIFT.md` refreshed (file count).
+- `game/ui/ui_skin.gd` (1 line, `default_skin_dir`) and `game/ui/codex/world_codex_model.gd` (6 lines): theme paths.
 
 ## For c-packs
 
-Nothing yet.
+- `game/themes/theme_data.gd` is a stand-in for your resolver: active id from `GameSession.theme_id`, fallback
+  active -> default theme. When the layered resolver lands, make `ThemeData.resolve_rel/load_json/dir_path`
+  delegate to it (callers need not change).
+- Loaders still spelling `themes/fantasy/` (yours): `monster_data.gd:104-110`, `crafting_data.gd:157`,
+  `weapon_skills.gd:176`, `m9_spell_composer.gd:465`, `hamlet_people.gd:101-106`, `notables_v2_sim.gd:369`,
+  `culinary_brewing_sim.gd:615,644`, `text_grammar.gd:51,57` (`shared()` never gets a theme),
+  `journey_start.gd:163`; PC: `calendar_season_hud.gd:509,528`.
 
 ## Frames owed
 

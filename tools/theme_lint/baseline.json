@@ -21,7 +21,6 @@
       "rule": 6
     },
     "game/core/game_session.gd": {
-      "path": 1,
       "rule": 2
     },
     "game/economy/mint/royal_mint_sim.gd": {
@@ -52,14 +51,12 @@
     },
     "game/quests/m5_quest_catalog.gd": {
       "noun": 12,
-      "path": 1,
       "rule": 18
     },
     "game/quests/orientation/orientation_line.gd": {
       "rule": 11
     },
     "game/quests/quest_data.gd": {
-      "path": 1,
       "rule": 2
     },
     "game/quests/quest_director.gd": {
@@ -81,7 +78,6 @@
     "game/ui/codex/world_codex_model.gd": {
       "noun": 105,
       "palette": 152,
-      "path": 6,
       "rule": 81
     },
     "game/ui/codex/world_codex_screen.gd": {
@@ -194,7 +190,6 @@
     "game/ui/ui_skin.gd": {
       "noun": 8,
       "palette": 88,
-      "path": 1,
       "rule": 17
     },
     "game/ui/valley_spell_hud.gd": {
@@ -419,7 +414,6 @@
     "game/world/heraldry/heraldry_generator.gd": {
       "noun": 1,
       "palette": 52,
-      "path": 2,
       "rule": 40
     },
     "game/world/inn_rooms.gd": {
@@ -446,19 +440,16 @@
     "game/world/land_plan/mobile_settlement.gd": {
       "noun": 1,
       "palette": 16,
-      "path": 1,
       "rule": 4
     },
     "game/world/land_plan/monster_architecture.gd": {
       "noun": 36,
       "palette": 19,
-      "path": 1,
       "rule": 7
     },
     "game/world/land_plan/settlement_signage.gd": {
       "noun": 25,
       "palette": 1,
-      "path": 1,
       "rule": 14
     },
     "game/world/land_plan/staged_construction.gd": {
@@ -533,7 +524,6 @@
       "rule": 9
     },
     "game/world/pois/poi_registry.gd": {
-      "path": 1,
       "rule": 7
     },
     "game/world/prisoner_builder.gd": {
@@ -689,9 +679,8 @@
     },
     "game/world/weather/weather_climate_sim.gd": {
       "palette": 4,
-      "path": 1,
       "rule": 1
     }
   },
-  "total": 10587
+  "total": 10570
 }

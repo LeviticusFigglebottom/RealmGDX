@@ -6,6 +6,7 @@ extends RefCounted
 ## Deterministic: zero RNG. Strictly read-only over repo data/.
 
 const _DataRoot = preload("res://core/data_root.gd")
+const _ThemeData = preload("res://themes/theme_data.gd")
 
 const M4_QUEST_KINDS: Array[String] = [
 	"relieve_shortage",
@@ -59,12 +60,14 @@ var text_templates: Dictionary = {}     # themes/fantasy/quests/text_templates.j
 var text_consequences: Dictionary = {}  # themes/fantasy/quests/text_consequences.json -> lines
 
 
-func load_all(base_data_dir := "", theme_name := "fantasy") -> bool:
+## `theme_name` "" reads the active theme (ThemeData; falls back to the default theme's quests folder).
+func load_all(base_data_dir := "", theme_name := "") -> bool:
 	load_errors.clear()
 	loaded = false
 	var root_dir := base_data_dir if base_data_dir != "" else _DataRoot.dir()
 	var qdir := root_dir.path_join("quests")
-	var tdir := root_dir.path_join("themes").path_join(theme_name).path_join("quests")
+	var tdir := root_dir.path_join(_ThemeData.resolve_rel("quests", root_dir) if theme_name == "" \
+		else _ThemeData.rel("quests", theme_name))
 
 	quest_kinds_raw = _load_json(qdir.path_join("quest_kinds_m4.json"))
 	var sit_raw := _load_json(qdir.path_join("situation_kinds.json"))

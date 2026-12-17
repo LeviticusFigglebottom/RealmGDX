@@ -50,6 +50,8 @@ $godotSuites = @(
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
+    # c-theme (B5): theme data paths follow GameSession.theme_id, byte-identical under fantasy, fallback for partial packs.
+    @{ Name = "test_theme_data"; Script = "res://themes/tests/test_theme_data.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
