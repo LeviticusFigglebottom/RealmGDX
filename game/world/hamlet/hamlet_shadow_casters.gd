@@ -8,18 +8,20 @@ extends Node
 ##
 ## The same nearest-first pass sets each resident's simulation tier (lane scenes; the valley's TIER_A/B/C idea in
 ## ai/valley_residents.gd): only the SIM_CAP nearest within SIM_RADIUS run the full RigActor physics tick (collision,
-## make-way); everyone else walks the schedule kinematically, stepped every tick within POSE_FULL_M, at POSE_MID_HZ to
-## POSE_FAR_M and at POSE_FAR_HZ beyond. One resident's full tick costs about 0.6 ms (move_and_slide over trimesh
+## make-way); everyone else walks the schedule kinematically, stepped every tick within POSE_FULL_M, at POSE_NEAR_HZ
+## to POSE_NEAR_M, at POSE_MID_HZ to POSE_FAR_M and at POSE_FAR_HZ beyond (staggered, so no tick takes them all). One resident's full tick costs about 0.6 ms (move_and_slide over trimesh
 ## collision); fifty of them were 25-30 ms a physics tick, and the engine's catch-up steps made that 5 FPS.
 
 const NEAREST := 5                 # as the valley (ai/valley_residents.gd SHADOW_CASTERS)
 const RADIUS := 32.0
 const HYST := 6.0
 const EVERY_S := 0.25
-const SIM_CAP := 4
-const SIM_RADIUS := 9.0
+const SIM_CAP := 3
+const SIM_RADIUS := 8.0
 const SIM_HYST := 2.0
-const POSE_FULL_M := 16.0
+const POSE_FULL_M := 12.0
+const POSE_NEAR_M := 24.0
+const POSE_NEAR_HZ := 30.0
 const POSE_FAR_M := 40.0
 const POSE_MID_HZ := 15.0
 const POSE_FAR_HZ := 5.0
@@ -79,7 +81,8 @@ func refresh() -> void:
 			if sim:
 				n_sim += 1
 			a.set("full_sim", sim)
-			var every := 0.0 if (sim or d_i <= POSE_FULL_M) else (1.0 / POSE_MID_HZ if d_i <= POSE_FAR_M else 1.0 / POSE_FAR_HZ)
+			var every := 0.0 if (sim or d_i <= POSE_FULL_M) else (1.0 / POSE_NEAR_HZ if d_i <= POSE_NEAR_M \
+				else (1.0 / POSE_MID_HZ if d_i <= POSE_FAR_M else 1.0 / POSE_FAR_HZ))
 			if every != float(a.get("pose_every")) and every > 0.0:
 				# Staggered: residents on one rate pose on different ticks (all on one tick was a 3 ms spike
 				# every fourth tick); the phase comes from the resident's place in the list (golden-ratio spread).

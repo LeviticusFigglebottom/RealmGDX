@@ -31,6 +31,7 @@ const PlayerHudT := preload("res://ui/hud/scene_player_hud.gd")
 const ScenePauseMenuT := preload("res://ui/hud/scene_pause_menu.gd")
 const _DevGate := preload("res://core/dev_gate.gd")
 const DEV_SHORTCUT_ARG := "--dev-shortcuts"
+const HERO_VOICE_PATH := "res://people/creator/hero_voice.gd"
 const PLACE_TITLE := "The Sunken Vault"
 const PLACE_LINE := "Beneath the drowned stair"
 
@@ -127,6 +128,14 @@ var vault_player_hud: PlayerHudT = null
 var vault_pause: ValleyPauseMenu = null
 var vault_prefs: ClientPrefsStore = null
 var vault_binder: InputBinder = null
+## A player's session: the player's own created hero (CreatorJourney), with the creator's weapons and voice, under
+## a PlayerController. The developer walker stays as an invisible proxy at the hero's feet (prompts, hazards).
+## 1: a player's session whatever the command line says, 0: never, -1: from the command line (_player_session).
+var player_session_override := -1
+var vault_hero: RigActor = null
+var vault_hero_pc: PlayerController = null
+var vault_loadout: WeaponLoadoutController = null
+var _vault_host: Object = null
 var _vault_dev_shortcuts := false
 var _vault_prompt_accum := 0.0
 
@@ -183,6 +192,8 @@ func _ready() -> void:
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
 ## or `--player-session` after `--`.
 func _player_session() -> bool:
+	if player_session_override >= 0:
+		return player_session_override == 1   # set before the vault enters the tree (tests)
 	if OS.get_cmdline_user_args().has("--player-session"):
 		return true            # capture tools and tests that drive the player's path through the launcher
 	if DisplayServer.get_name() == "headless":
@@ -211,7 +222,7 @@ func _mount_player_hud() -> void:
 	vault_binder.apply_slot_to_input_map(local_slot)
 	PlayerController._ensure_actions()
 	vault_player_hud = PlayerHudT.new()
-	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": false, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
+	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": true, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
 	add_child(vault_player_hud)
 	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
 		if m != null and is_instance_valid(m) and "host_prompt" in m:
@@ -224,15 +235,97 @@ func _mount_player_hud() -> void:
 	host.on_block = func(on: bool) -> void:
 		if vault_player_hud != null and is_instance_valid(vault_player_hud):
 			vault_player_hud.set_blocked(on)
+		if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
+			vault_hero_pc.input_enabled = not on
 	host.on_resume = func(recapture: bool) -> void:
 		if recapture and _walking and DisplayServer.get_name() != "headless":
 			MouseCaptureOwner.gameplay(self, true)
 	host.on_return = func() -> void: return_to_menu_requested.emit()
 	vault_pause = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
 	add_child(vault_pause)
+	_vault_host = host
 	set_view(&"entrance")
+	_mount_hero.call_deferred()
+
+
+## The player's hero at the entrance: their created body (CreatorJourney.slot_desc_or, the slot the launcher
+## registered), the creator's loadout in hand, their voice; driven by a PlayerController with its own 1st/3rd
+## person cameras. The walker no longer collides; it follows the hero so the vault's prompts and traps still
+## measure from where the player stands.
+func _mount_hero() -> void:
+	if vault_hero != null:
+		return
 	if not _walking:
-		_toggle_walk.call_deferred()
+		_toggle_walk()
+	var at := _walker.global_position
+	var yaw := wrapf(_yaw + PI, -PI, PI)        # the camera looks down -Z; a RigActor faces +Z
+	vault_hero = RigWorld.spawn_actor(self, at + Vector3(0, 0.05, 0), yaw, _mat_voxel, _mat_glow,
+		CreatorJourney.slot_desc_or(local_slot, RigParts.villager(RigWorld.look(local_slot))), &"blade", 1000 + local_slot)
+	vault_hero.name = "VaultHero_%d" % local_slot
+	vault_hero.slot = local_slot
+	vault_hero.face_yaw = yaw
+	vault_hero.step_over = true
+	if _capsule_node != null:
+		_capsule_node.disabled = true
+	register_fall_net_body(vault_hero, vault_hero.global_position)
+	notify_body_teleported(vault_hero, vault_hero.global_position)
+	if ResourceLoader.exists(HERO_VOICE_PATH):     # P5's HeroVoice (when the creator lane has merged)
+		(load(HERO_VOICE_PATH) as Script).call(&"mount", vault_hero, local_slot)
+	vault_hero_pc = PlayerController.new()
+	vault_hero_pc.cameras = DisplayServer.get_name() != "headless"
+	add_child(vault_hero_pc)
+	vault_hero_pc.attach(vault_hero, null, local_slot, {"prefs_store": vault_prefs, "input_binder": vault_binder})
+	if vault_hero_pc.cam != null:
+		vault_hero_pc.cam.make_current()
+	vault_loadout = WeaponLoadoutController.new(local_slot)
+	var cr := HeroLook.creator_for_slot(local_slot)
+	if cr.get("appearance") is Dictionary:
+		CreatorJourney.apply_loadout(vault_loadout, cr)
+	_vault_equip_active()
+	if _vault_host != null:
+		_vault_host.set(&"player_ctrl", vault_hero_pc)
+	if vault_pause != null:
+		move_child(vault_pause, -1)
+
+
+## The active loadout slot into the hero's hands (and the first-person view model), as the valley does.
+func _vault_equip_active() -> void:
+	if vault_loadout == null or vault_hero == null:
+		return
+	var mv := vault_loadout.get_active_moveset()
+	var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+	vault_hero.family = fam
+	if vault_hero.fsm != null:
+		vault_hero.fsm.family = fam
+	if vault_hero.anim != null:
+		vault_hero.anim.family = fam
+	vault_hero.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+	var wpn := vault_loadout.build_active_weapon_node()
+	var sh := vault_loadout.build_active_shield_node()
+	if vault_hero.rig != null:
+		vault_hero.rig.hold(&"weapon_r", wpn)
+		vault_hero.rig.hold(&"weapon_l", sh)
+	vault_hero.weapon = wpn
+	if vault_hero_pc != null and vault_hero_pc.cameras:
+		if wpn != null:
+			PlayerController._layer_all(wpn, PlayerController.FP_HIDE_LAYER)
+		if sh != null:
+			PlayerController._layer_all(sh, PlayerController.FP_HIDE_LAYER)
+		vault_hero_pc._weapon_seen = wpn
+		if vault_hero_pc.vm != null and is_instance_valid(vault_hero_pc.vm):
+			vault_hero_pc.vm.set_weapon(vault_loadout.build_active_weapon_node(), fam)
+			vault_hero_pc.vm.set_shield(vault_loadout.build_active_shield_node())
+
+
+## The walker proxy and the dungeon's own camera ride the hero: prompts, doors and step traps measure from the
+## hero's eyes, looking where the player looks.
+func _vault_follow_hero() -> void:
+	if vault_hero == null or not is_instance_valid(vault_hero):
+		return
+	_walker.global_position = vault_hero.global_position
+	_walker.velocity = Vector3.ZERO
+	var look_b := vault_hero_pc.cam.global_basis if (vault_hero_pc != null and vault_hero_pc.cam != null) else vault_hero.global_basis.rotated(Vector3.UP, PI)
+	_cam.global_transform = Transform3D(look_b, vault_hero.global_position + Vector3(0, _eye, 0))
 
 
 ## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
@@ -253,7 +346,7 @@ func _vault_prompt_words() -> String:
 func _update_player_hud(delta: float, blocked: bool) -> void:
 	if vault_player_hud == null or not is_instance_valid(vault_player_hud):
 		return
-	vault_player_hud.update_actor(null, delta)
+	vault_player_hud.update_actor(vault_hero, delta)
 	var paused := vault_pause != null and vault_pause.visible
 	vault_player_hud.set_blocked(blocked or paused or not _walking)
 	_vault_prompt_accum += delta
@@ -1896,7 +1989,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion and (_look or _walking):
+	if event is InputEventMouseMotion and (_look or _walking) and vault_hero == null:
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
 		_apply_look()
@@ -1969,7 +2062,10 @@ func _process(delta: float) -> void:
 	if is_instance_valid(alcove_sanctuary):
 		alcove_sanctuary.update_proximity_prompt(prompt_pos, _walking, (reliquary_prompt or hazards_prompt) and not alcove_priority)
 	if _walking:
-		_walk(delta)
+		if vault_hero != null:
+			_vault_follow_hero()
+		else:
+			_walk(delta)
 		if is_instance_valid(hazards_warden) and is_instance_valid(_walker):
 			hazards_warden.check_step_hazards(_walker.global_position, local_slot)
 		return

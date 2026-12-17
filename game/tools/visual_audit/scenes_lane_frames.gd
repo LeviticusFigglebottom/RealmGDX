@@ -9,6 +9,9 @@ const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
 
 var _out := "user://scenes_lane"
 var _node_costs_on := false
+## lod_off: the hamlet as it was before the scenes lane (every resident on the full physics tick, posed every
+## tick), for a before/after in one build.
+var _lod_off := false
 var _only: PackedStringArray = []
 var _perf_s := 20.0
 var _launcher: Node
@@ -23,6 +26,8 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a.begins_with("perf_s="):
 			_perf_s = float(a.substr(7))
+		elif a == "lod_off":
+			_lod_off = true
 		elif a == "node_costs":
 			_node_costs_on = true
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -167,6 +172,14 @@ func _perf(label: String, turn: Callable, secs: float) -> void:
 # ------------------------------------------------------------------ hamlet
 
 func _hamlet(w: Node) -> void:
+	if _lod_off:
+		for c: Node in w.find_children("*", "", true, false):
+			if c.has_method(&"refresh") and "full_sim" in c and "casting" in c:
+				c.set_process(false)
+		for n: Node in w.get("npc_actors"):
+			n.set("full_sim", true)
+			n.set("pose_every", 0.0)
+		print("scenes_lane: LOD OFF (every resident on the full tick)")
 	var pc: Object = w.get("player_ctrl")
 	var pa: Node3D = w.get("player_actor")
 	pc.set("input_enabled", false)
@@ -177,17 +190,12 @@ func _hamlet(w: Node) -> void:
 	pc.set("cam_yaw", yaw0)
 	await _frames(4)
 	# A resident in reach: walk the hero up to the nearest one standing still in the open.
-	var npcs: Array = w.get("npc_actors")
-	var best: Node3D = null
-	var bd := INF
-	for n: Node3D in npcs:
-		if n.is_visible_in_tree():
-			var d := n.global_position.distance_to(pa.global_position)
-			if d < bd and d > 1.0:
-				bd = d
-				best = n
-	if best != null:
-		var dir := (pa.global_position - best.global_position)
+	# (the first one whose prompt is a talk prompt: one by a station gives way to the station, nearer wins)
+	var npcs: Array = (w.get("npc_actors") as Array).filter(func(n: Node3D) -> bool: return n.is_visible_in_tree())
+	var p0 := pa.global_position
+	npcs.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(p0) < b.global_position.distance_to(p0))
+	for best: Node3D in npcs.slice(0, 10):
+		var dir := (p0 - best.global_position)
 		dir.y = 0.0
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
 		pa.global_position = best.global_position + dir * 1.6 + Vector3(0, 0.05, 0)
@@ -195,8 +203,18 @@ func _hamlet(w: Node) -> void:
 		pa.set("face_yaw", yaw)
 		pa.rotation.y = yaw
 		pc.set("cam_yaw", yaw + PI)
-		await _seconds(0.6)
+		await _seconds(0.5)
+		var pairs: Array = w.call("hamlet_prompt_pairs")
+		if pairs.is_empty() or not String((pairs[0] as Array)[1]).begins_with("Talk"):
+			continue
 		await _save("hamlet_02_talk_prompt")
+		pc.call("set_view", &"tp")
+		pc.set("cam_yaw", yaw + PI + 0.5)
+		pc.set("cam_pitch", -0.2)
+		await _seconds(0.8)
+		await _save("hamlet_05_third_person")
+		pc.call("set_view", &"fp")
+		break
 	# A station: the notice board.
 	var st: Object = w.get("hamlet_stations")
 	for sid: String in ["hamlet_notice_board", "hamlet_wayfarer_hearth"]:
@@ -216,10 +234,6 @@ func _hamlet(w: Node) -> void:
 	await _seconds(0.4)
 	await _save("hamlet_04_help")
 	await _key(&"toggle_help")
-	pc.call("set_view", &"tp")
-	await _seconds(0.8)
-	await _save("hamlet_05_third_person")
-	pc.call("set_view", &"fp")
 	var pm: Variant = w.get("pause_menu")
 	if pm != null:
 		(pm as Node).call(&"open")
@@ -234,14 +248,40 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if hpc != null:
+		hpc.set("input_enabled", false)
 	await _save("dungeon_01_start")
-	var cam: Camera3D = w.get("_cam")
-	var yaw0 := float(w.get("_yaw"))
-	await _perf("dungeon: on foot at the entrance, turning a full circle", func(u: float) -> void:
-		w.set("_yaw", yaw0 + u * TAU)
-		w.call("_apply_look"), _perf_s)
-	w.set("_yaw", yaw0)
-	w.call("_apply_look")
+	var turn := func(y0: float) -> Callable:
+		if hpc != null:
+			return func(u: float) -> void: hpc.set("cam_yaw", y0 + u * TAU)
+		return func(u: float) -> void:
+			w.set("_yaw", y0 + u * TAU)
+			w.call("_apply_look")
+	var yaw0 := float(hpc.get("cam_yaw")) if hpc != null else float(w.get("_yaw"))
+	await _perf("dungeon: on foot at the entrance, turning a full circle", turn.call(yaw0), _perf_s)
+	if hpc != null and _node_costs_on:
+		# A/B: the same view through the vault's own camera, and with the hero hidden.
+		var pcam: Camera3D = hpc.get("cam")
+		var dcam: Camera3D = w.get("_cam")
+		hpc.set("cam_yaw", yaw0)
+		await _frames(3)
+		print("scenes_lane: CAMS pc fov=%.1f near=%.2f far=%.1f attrs=%s env=%s | vault fov=%.1f near=%.2f far=%.1f attrs=%s env=%s" % [
+			pcam.fov, pcam.near, pcam.far, str(pcam.attributes), str(pcam.environment), dcam.fov, dcam.near, dcam.far, str(dcam.attributes), str(dcam.environment)])
+		await _perf("dungeon AB: entrance still, hero camera", func(_u: float) -> void: pass, 5.0)
+		hero.visible = false
+		await _perf("dungeon AB: entrance still, hero camera, hero hidden", func(_u: float) -> void: pass, 5.0)
+		hero.visible = true
+		dcam.global_transform = pcam.global_transform
+		dcam.make_current()
+		await _perf("dungeon AB: entrance still, vault camera", func(_u: float) -> void: pass, 5.0)
+		pcam.make_current()
+	if hpc != null:
+		hpc.set("cam_yaw", yaw0)
+	else:
+		w.set("_yaw", yaw0)
+		w.call("_apply_look")
 	# Hall view orbit for draw calls (the lead's 375 came from the start view in the hall).
 	var walker: Node3D = w.get("_walker")
 	var rb: Node3D = w.get("reliquary_bridge")
@@ -249,20 +289,34 @@ func _dungeon(w: Node) -> void:
 		var ap: Vector3 = w.call("get_reliquary_altar_position")
 		var sp: Dictionary = w.call("dungeon_safe_spawn", ap + Vector3(1.6, 0.4, 0.8))
 		if bool(sp.get("ok", false)):
-			walker.global_position = sp["position"]
-			w.call("notify_body_teleported", walker, walker.global_position)
-			var d := ap - walker.global_position
-			w.set("_yaw", atan2(-d.x, -d.z))
-			w.set("_pitch", -0.25)
-			w.call("_apply_look")
+			var body: Node3D = hero if hero != null else walker
+			body.global_position = sp["position"]
+			w.call("notify_body_teleported", body, body.global_position)
+			var d := ap - body.global_position
+			if hpc != null:
+				hpc.set("cam_yaw", atan2(-d.x, -d.z))
+				hpc.set("cam_pitch", -0.25)
+			else:
+				w.set("_yaw", atan2(-d.x, -d.z))
+				w.set("_pitch", -0.25)
+				w.call("_apply_look")
 			await _seconds(0.8)
 			await _save("dungeon_02_prompt_altar")
+			if hpc != null:
+				var y_tp := float(hpc.get("cam_yaw"))
+				hpc.call(&"set_view", &"tp")
+				hpc.set("cam_yaw", y_tp + 2.4)
+				hpc.set("cam_pitch", -0.3)
+				await _seconds(0.8)
+				await _save("dungeon_02b_hero_third_person")
+				hpc.call(&"set_view", &"fp")
+				hpc.set("cam_yaw", y_tp)
+				hpc.set("cam_pitch", -0.25)
+				await _seconds(0.4)
 			if _node_costs_on:
 				await _node_costs(w, "altar")
-			var yaw1 := float(w.get("_yaw"))
-			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", func(u: float) -> void:
-				w.set("_yaw", yaw1 + u * TAU)
-				w.call("_apply_look"), _perf_s)
+			var yaw1 := float(hpc.get("cam_yaw")) if hpc != null else float(w.get("_yaw"))
+			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", turn.call(yaw1), _perf_s)
 	await _key(&"toggle_help")
 	await _seconds(0.4)
 	await _save("dungeon_03_help")
@@ -276,6 +330,9 @@ func _dungeon(w: Node) -> void:
 		paused = false
 		await _frames(4)
 	# The old developer views, for the draw-call budget at the hall start view.
+	if hero != null:
+		w.set("vault_hero", null)          # the developer camera again (the hero stays where it is)
+		(w.get("_cam") as Camera3D).make_current()
 	w.call("set_view", &"hall")
 	if bool(w.get("_walking")):
 		w.call("_toggle_walk")
