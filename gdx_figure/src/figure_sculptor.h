@@ -39,6 +39,7 @@ class FigureSculptor : public RefCounted {
 		float u0 = 0, v0 = 0, cs = 0.25f;            // code lattice: left edge, top edge, cell size
 		int cols = 0, rows = 0, depth = 1;
 		std::vector<int> zs;
+		std::vector<float> d; // the surface's own field, per cell of depth
 		std::vector<uint8_t> mat;
 		std::vector<int8_t> lvl;
 	};
@@ -63,7 +64,7 @@ class FigureSculptor : public RefCounted {
 	void plate(const Op &o);
 	static Grid downsample(const Grid &g, int f);
 	static Grid laid(const Grid &to, const Grid &from);
-	void mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, const Space &whole, Out &out, bool skinned) const;
+	void mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, const std::vector<const Grid *> &lay, Out &out, bool skinned) const;
 
 protected:
 	static void _bind_methods();
@@ -76,7 +77,7 @@ public:
 	// Mesh arrays (Mesh.ARRAY_MAX) for some bones, every cell `factor` fine cells wide. `folded` = pairs
 	// [from, to]: those bones' cells are first laid over another bone's (the resting face onto the head).
 	// 0: every cell is a cube. 1 or more: the painted cells stay, but the surface they lie on is drawn out onto the
-	// curve the steps stand for (a surface net, relaxed this many times).
+	// surface they were cut from (a surface net over the distance field).
 	void set_relax(int p_relax) { relax = p_relax; }
 	Array bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const;
 	// The box of a bone's solid cells, figure units relative to the bone's joint.
