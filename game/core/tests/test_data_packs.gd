@@ -1367,7 +1367,8 @@ func _test_theme_documents() -> void:
 	DataPacks.configure({"theme": "stoneage", "pack_dirs": [foreign, patch]})
 	var got := DataPacks.theme_json("quests/nouns.json") as Dictionary
 	_check(String(got["doc"]) == "patched by a pack" and String(got["theme"]) == "stoneage"
-			and _json(got["cult_doctrines"]) == _json(nouns["cult_doctrines"]), "themedoc.pack_patches_theme_document_by_key")
+			and _json(got["cult_doctrines"]) == _json((_raw("themes/stoneage/quests/nouns.json") as Dictionary)["cult_doctrines"]),
+			"themedoc.pack_patches_theme_document_by_key")
 	_check(DataPacks.theme_rel("combat/wounds.json") == "themes/stoneage/combat/wounds.json"
 			and String((DataPacks.theme_json("combat/wounds.json") as Dictionary)["theme"]) == "stoneage", "themedoc.pack_ships_a_theme_document")
 	_check(DataPacks.theme_rel("combat") == "themes/stoneage/combat", "themedoc.pack_shipped_folder_is_found")

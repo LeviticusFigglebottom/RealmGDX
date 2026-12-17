@@ -2529,15 +2529,18 @@
   },
   {
    "id": "themes.quests.names",
-   "match": "themes/*/quests/names.json"
+   "match": "themes/*/quests/names.json",
+   "collections": []
   },
   {
    "id": "themes.quests.resolution_branches",
-   "match": "themes/*/quests/resolution_branches.json"
+   "match": "themes/*/quests/resolution_branches.json",
+   "collections": []
   },
   {
    "id": "themes.quests.director_prose",
-   "match": "themes/*/quests/director_prose.json"
+   "match": "themes/*/quests/director_prose.json",
+   "collections": []
   },
   {
    "id": "themes.quests.emergent_contracts",
@@ -2562,15 +2565,18 @@
   },
   {
    "id": "themes.structures.furnish_archetypes",
-   "match": "themes/*/structures/furnish_archetypes.json"
+   "match": "themes/*/structures/furnish_archetypes.json",
+   "collections": []
   },
   {
    "id": "themes.structures.hamlet_roles",
-   "match": "themes/*/structures/hamlet_roles.json"
+   "match": "themes/*/structures/hamlet_roles.json",
+   "collections": []
   },
   {
    "id": "themes.chronicle.tags",
-   "match": "themes/*/chronicle/tags.json"
+   "match": "themes/*/chronicle/tags.json",
+   "collections": []
   },
   {
    "id": "themes.quests.text_consequences",
