@@ -75,6 +75,8 @@ class Group extends RefCounted:
 	var stop_dwell := 0.0
 	var last_stop := -1        # the stop just passed or used (one decision per pass)
 	var stop_n := 0
+	var plays: Array[CreatureCrowd.Play] = []   # one a mule
+	var mule_at := 0.0         # `travel` when the mules were last drawn
 
 
 var world: Object = null
@@ -104,8 +106,7 @@ var _aside_m := 1.2
 var _veh_mm: Dictionary = {}    # model ("cart_body", "cart_wheel", "wagon_body", "wagon_wheel_front") -> MultiMeshInstance3D
 var _veh_n: Dictionary = {}
 var _assemblies: Dictionary = {}   # "cart" | "wagon" -> [{model, at: Vector3 metres, radius}] (body first)
-var _mule_mm: Dictionary = {}   # model frame -> MultiMeshInstance3D
-var _mule_n: Dictionary = {}
+var _mule_mm: Dictionary = {}   # outfit ("cart_harness" | "pack_load") -> CreatureCrowd
 var _rig_root: Node3D = null
 var _mat: Material = null
 var _glow: Material = null
@@ -167,9 +168,10 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 					_veh_mm[model] = _make_mm("Vehicle_" + model, model, VEHICLE_CAP * (1 if is_body else 4), is_body)
 					_veh_n[model] = 0
 			_assemblies[an] = parts
-		for f: String in ["mule_stand", "mule_walk_a", "mule_walk_b", "mule_pack_stand", "mule_pack_walk_a", "mule_pack_walk_b"]:
-			_mule_mm[f] = _make_mm("Mules_" + f, f, 16, f.begins_with("mule_pack"))
-			_mule_n[f] = 0
+		for outfit: String in ["cart_harness", "pack_load"]:
+			var crowd := CreatureCrowd.make("Mules_" + outfit, "mule", [outfit], 16, true)
+			add_child(crowd)
+			_mule_mm[outfit] = crowd
 	_time_s = clock.minute_f() * 60.0 / maxf(clock.time_scale, 0.001) if clock != null else 0.0
 	tick(0.0, [])
 
@@ -515,8 +517,8 @@ func tick(dt: float, players: Array) -> void:
 	var share := moving_share(minute)
 	var night := clock.is_night()
 	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
-	for f: String in _mule_n.keys():
-		_mule_n[f] = 0
+	for o: String in _mule_mm:
+		(_mule_mm[o] as CreatureCrowd).begin()
 	for f: String in _veh_n.keys():
 		_veh_n[f] = 0
 	var carts := 0
@@ -602,25 +604,26 @@ func tick(dt: float, players: Array) -> void:
 			if g.wagon:
 				mp += right_v * (PAIR_HALF_M if m == 0 else -PAIR_HALF_M)
 			mp.y = _ground(mp.x, mp.z)
-			# Two walk frames a stride (1.1 m); standing when the group has stopped for somebody.
-			var frame := "stand"
-			if g.slow > 0.08:
-				frame = "walk_a" if fmod(g.travel / 1.1 + float(m) * 0.5, 1.0) < 0.5 else "walk_b"
-			var key := ("mule_" if g.is_cart else "mule_pack_") + frame
-			var k := int(_mule_n[key])
-			if k < 16:
-				(_mule_mm[key] as MultiMeshInstance3D).multimesh.set_instance_transform(k, Transform3D(Basis(Vector3.UP, g.yaw), mp))
-				_mule_n[key] = k + 1
+			# The feet go by the metres the group has rolled; standing when it has stopped for somebody.
+			while g.plays.size() <= m:
+				g.plays.append(CreatureCrowd.Play.new())
+				g.plays[-1].phase = fmod(float(g.plays.size()) * 0.37, 1.0)
+			var crowd := _mule_mm["cart_harness" if g.is_cart else "pack_load"] as CreatureCrowd
+			var rolled := clampf(g.travel - g.mule_at, 0.0, 1.0)
+			crowd.advance(g.plays[m], "walk" if g.slow > 0.08 else "stand", dt, rolled, 0.35)
+			var ahead := mp + fwd * 0.7
+			var behind := mp - fwd * 0.7
+			var climb := -atan2(_ground(ahead.x, ahead.z) - _ground(behind.x, behind.z), 1.4)
+			crowd.add(Transform3D(Basis(Vector3.UP, g.yaw) * Basis(Vector3.RIGHT, clampf(climb, -0.3, 0.3)), mp), g.plays[m], (m + g.people) % 2)
 			mules += 1
+		g.mule_at = g.travel
 	if visuals:
 		for f: String in _veh_mm.keys():
 			var vmi := _veh_mm[f] as MultiMeshInstance3D
 			vmi.multimesh.visible_instance_count = int(_veh_n[f])
 			vmi.visible = int(_veh_n[f]) > 0
-		for f: String in _mule_mm.keys():
-			var mmi := _mule_mm[f] as MultiMeshInstance3D
-			mmi.multimesh.visible_instance_count = int(_mule_n[f])
-			mmi.visible = int(_mule_n[f]) > 0
+		for o: String in _mule_mm:
+			(_mule_mm[o] as CreatureCrowd).finish()
 	_fs["draw_us"] = Time.get_ticks_usec() - tpl - int(_fs["build_us"])
 	c["drawn_people"] = people
 	c["drawn_carts"] = carts

@@ -72,9 +72,7 @@ var _enemy_arrows: Array[Dictionary] = []
 var _targets_by_id: Dictionary = {}
 
 ## Wolves and stags are frame-swapped voxel models (data/ai/voxel_props.json): one MultiMesh per pose frame in use.
-var _beast_mm: Dictionary = {}      # model frame -> MultiMeshInstance3D
-var _beast_n: Dictionary = {}
-var _beast_root: Node3D = null
+var _beast_root: BeastDraw = null
 ## Ser Aldric's recruits (scenery).
 var _recruits: Array[Dictionary] = []
 
@@ -173,8 +171,9 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_vfx_root.name = "CombatVfx"
 	add_child(_vfx_root)
 
-	_beast_root = Node3D.new()
+	_beast_root = BeastDraw.new()
 	_beast_root.name = "Beasts"
+	_beast_root.ground = _ground_y
 	_encounters_root.add_child(_beast_root)
 	_tokens = _pool_for(0)
 
@@ -235,8 +234,6 @@ func prepare_for_teardown() -> void:
 	_loot_root = null
 	_vfx_root = null
 	_armory_rack_node = null
-	_beast_mm.clear()
-	_beast_n.clear()
 	_beast_root = null
 	_proxy = null
 	_recruits.clear()
@@ -1749,7 +1746,7 @@ func tick_encounters(
 
 	_tick_recruits(safe_dt, rows)
 	if visuals_built and beasts_moved:
-		_sync_wildlife_multimeshes()
+		_sync_wildlife_multimeshes(safe_dt)
 
 	# 5. Step active enemy arrows fired by Watchtower Marksman
 	if not _enemy_arrows.is_empty():
@@ -2783,58 +2780,12 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 		sn.rotation = Vector3(0.0, float(s["yaw"]), 0.0)
 
 
-## One MultiMesh per pose frame in use ("wolf_crouch", "stag_run_a"): the frame swaps are the animation.
-func _beast_frame(model: String) -> MultiMeshInstance3D:
-	if _beast_mm.has(model):
-		return _beast_mm[model] as MultiMeshInstance3D
-	if _beast_root == null or not is_instance_valid(_beast_root) or not AiVoxelModels.has_model(model):
-		return null
-	var mi := AiVoxelModels.make_multimesh("Beast_" + model, model, 3, true)
-	mi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 140, 600))
-	_beast_root.add_child(mi)
-	_beast_mm[model] = mi
-	_beast_n[model] = 0
-	return mi
-
-
-func _sync_wildlife_multimeshes() -> void:
-	if not visuals_built:
+## Wolves and stags are drawn by BeastDraw (game/creatures), one draw call a species.
+func _sync_wildlife_multimeshes(dt: float = 0.0) -> void:
+	if not visuals_built or _beast_root == null or not is_instance_valid(_beast_root):
 		return
-	for key: String in _beast_n.keys():
-		_beast_n[key] = 0
-	for group: Array in [["wolf", _wolves], ["stag", _stags]]:
-		var prefix := String(group[0])
-		for b: Dictionary in (group[1] as Array):
-			var alive := bool(b["alive"])
-			if not alive and float(b.get("corpse_t", -1.0)) <= 0.0:
-				continue
-			var frame := String(b.get("frame", "stand"))
-			var pos: Vector3 = b["pos"] as Vector3
-			var k := float(b.get("scale", 1.0))
-			var bas := Basis(Vector3.UP, float(b["yaw"])).scaled(Vector3(k, k, k))
-			var lift := 0.0
-			if not alive:
-				# Fallen: on its side where it dropped.
-				frame = "stand"
-				bas = bas * Basis(Vector3.BACK, PI * 0.5)
-				lift = AiVoxelModels.size_m(prefix + "_stand").x * 0.5 * k
-			elif frame.begins_with("run") and prefix == "stag":
-				lift = absf(sin(float(b["gait_phase"]) * 0.5)) * 0.18       # a bounding gait leaves the ground
-			var mi := _beast_frame(prefix + "_" + frame)
-			if mi == null:
-				mi = _beast_frame(prefix + "_stand")
-			if mi == null:
-				continue
-			var key := String(mi.name).trim_prefix("Beast_")
-			var i := int(_beast_n[key])
-			if i >= mi.multimesh.instance_count:
-				continue
-			mi.multimesh.set_instance_transform(i, Transform3D(bas, pos + Vector3(0.0, lift, 0.0)))
-			_beast_n[key] = i + 1
-	for key: String in _beast_mm.keys():
-		var mi := _beast_mm[key] as MultiMeshInstance3D
-		mi.multimesh.visible_instance_count = int(_beast_n[key])
-		mi.visible = int(_beast_n[key]) > 0
+	_beast_root.sync("wolf", _wolves, dt)
+	_beast_root.sync("stag", _stags, dt)
 
 
 # ==============================================================================

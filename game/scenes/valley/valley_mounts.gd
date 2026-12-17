@@ -707,6 +707,7 @@ func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 	# the rail's end, through the stable's side wall and the bale.)
 	var yaw := float(stable.get("yaw", 0.0))
 	hb.mode = &"idle"
+	hb.befriend(_actor(slot))
 	for at: Vector3 in TIE_SPOTS:
 		hb.place(_stable_point(at), yaw + PI)
 		if _clear_for(hb):

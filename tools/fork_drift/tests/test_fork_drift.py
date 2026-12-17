@@ -303,6 +303,9 @@ def test_check_stale_then_write_then_fresh(tmp_path):
     assert "old" not in text.replace("older", "")
     assert "`thing.gd`" in text
     assert fd.main(args + ["--check", str(doc)]) == 0
+    # a script that exists in one project only moves the file total, which --check leaves out
+    write(tmp_path, "game/solo.gd", "extends Node\n")
+    assert fd.main(args + ["--check", str(doc)]) == 0
     # the tree changes: a new shared name makes the counts stale again
     write(tmp_path, "game/more.gd", "extends Node\n")
     write(tmp_path, "spikes/a/more.gd", "extends Node\n")
