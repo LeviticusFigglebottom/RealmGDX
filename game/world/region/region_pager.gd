@@ -191,6 +191,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	_build_outer_walls()
 	if visuals:
 		_start_far_ground()
+		_start_bel_reach()
 	_assign_sites()
 	if not design.sites.is_empty():
 		_warm_task = WorkerThreadPool.add_task(sites_kit.warm.bind(design.sites), false, "region site prefabs")
@@ -880,6 +881,16 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		var slot := {}
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+
+
+## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
+## border down to its falls (RegionDesign.bel_reach, RegionWater.reach), built once with the valley. Belorgard's
+## cells are read, not changed.
+func _start_bel_reach() -> void:
+	var arrays := Water.reach(design, bel.voxel_field)
+	if arrays.is_empty():
+		return
+	add_child(_mesh_node(arrays, _water_mat, "BelorgardUpperRiver", Vector3.ZERO))
 
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:

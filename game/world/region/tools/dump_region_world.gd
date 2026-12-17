@@ -146,7 +146,12 @@ func _run() -> void:
 					var z := float(s[2])
 					s[3] = f.height_at(x, z)
 					s[4] = f.design(f.d_bed, x, z) if f.road_edge_at(x, z) < 1.0 else NAN
-					s[5] = pfld.water_at(x, z) if pfld != null else (bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y)
+					if pfld != null:
+						s[5] = pfld.water_at(x, z)
+					else:
+						# Belorgard: the region's water in its upper channel, else its own two levels.
+						var rl := design.bel_reach_level(x, z)
+						s[5] = rl if rl > -999.0 else (bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y)
 	for v in views:
 		_write(v, out_dir)
 	for pf: Array in profiles:
@@ -198,7 +203,10 @@ func _fill(v: View, f: VoxelTerrainField, pfld: RegionPageField, pr: Rect2) -> v
 				v.wat[j * v.w + i] = Water.top(pfld, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
 			else:
 				var wl := bel.WATER_LEVEL if z > -176.0 else VoxelOverworld.UPPER_WATER_Y
-				if f.river_edge_at(x, z) < 3.0 and float(f.cell_h(ci, cj)) * 0.25 < wl - 0.1:
+				var rl := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+				if rl > -999.0:
+					v.wat[j * v.w + i] = rl
+				elif f.river_edge_at(x, z) < 3.0 and float(f.cell_h(ci, cj)) * 0.25 < wl - 0.1:
 					v.wat[j * v.w + i] = wl,
 		rows, -1, true, "dump fill")
 	WorkerThreadPool.wait_for_group_task_completion(grp)

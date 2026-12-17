@@ -29,6 +29,10 @@ const RIVER_REACH_M := 40.0           # river buckets answer this far from the b
 const CORNER_M := 260.0               # the climb past the bounds turns the valley's corners on this radius
 const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
+const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
+const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
+const LIFT_NEAR_M := 120.0            # the valley floor is lifted with the river this far from it in full,
+const LIFT_FAR_M := 440.0             # ... and not at all from here on
 const COUNTRY_REL := "world/region_country.json"
 const NP := 9                         # numbers per biome in `bparam`
 enum { P_FOREST, P_OAK, P_BIRCH, P_PINE, P_SPRUCE, P_ROCK, P_DRY, P_MOSS, P_ROUGH }
@@ -72,6 +76,11 @@ var _up_base := 10.95
 var _dn_base := -1.6
 var _rb_start := PackedInt32Array()
 var _rb_items := PackedInt32Array()
+## Belorgard's own river above its falls, from its border to where its own water begins: stations every 0.5 m
+## along its course with the level of the water the region runs down it (`_setup_bel_reach`). Empty when there is
+## no such reach. {"x", "z", "level": PackedFloat64Array per station, "top": the level on the border, "rect": Rect2}
+var bel_reach := {}
+var _lift := PackedFloat32Array()     # how far the plan's elevation lattice is lifted with the river, per node (empty: not)
 # Roads: segments; buckets.
 var _sax := PackedFloat64Array()
 var _saz := PackedFloat64Array()
@@ -137,8 +146,8 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	assert(_bel_h.size() == 513 * 513)
 	_gap_rays = []
 	road_beds = {}
-	_setup_pads()
 	_setup_river()
+	_setup_pads()
 	_setup_roads()
 	data = {"seed": seed_val, "half": half, "skirt": skirt, "depth": depth,
 		"el": _el, "en": _en, "ecell": _ecell, "eorg": _eorg,
@@ -242,8 +251,13 @@ func _setup_pads() -> void:
 	for h: Dictionary in plan["hamlets"]:
 		if bool(h["hub"]):
 			continue
-		hamlets.append(h)
 		var p: Vector2 = h["pos"]
+		# Where the valley floor was lifted with the river (`_lift_ground`) the pad rises with the ground under it.
+		var up := _lattice(_lift, float(p.x), float(p.y)) if not _lift.is_empty() else 0.0
+		if up > 0.0:
+			h = h.duplicate()
+			h["ground_y"] = float(h["ground_y"]) + up
+		hamlets.append(h)
 		_pads.append_array(PackedFloat64Array([p.x, p.y, float(h["radius_m"]), float(h["ground_y"])]))
 
 
@@ -290,6 +304,24 @@ func _setup_river() -> void:
 	_s_mid = (_s_in + _s_out) * 0.5
 	_up_base = VoxelOverworld.UPPER_WATER_Y
 	_dn_base = ValleyLandscapeBuilder.WATER_LEVEL
+	# Belorgard's own bed at its border may stand over the level the plan gives the river there (its rim lifts the
+	# channel into a chute just inside the border). Water only falls: the river above then comes in at the level that
+	# covers that bed, falls at MIN_GRADE at least, and the valley floor beside it is lifted with it.
+	var s2: Array[float] = []
+	for i in n:
+		s2.append(float(sy[i]))
+	_lift = PackedFloat32Array()
+	_setup_bel_reach()
+	if not bel_reach.is_empty() and float(bel_reach["top"]) > _up_base + 0.3 and first > 0:
+		var top := float(bel_reach["top"])
+		for i in range(first, last + 1):
+			if s2[i] >= _s_mid:
+				s2[i] = top
+		for i in range(first - 1, -1, -1):
+			s2[i] = maxf(s2[i], s2[i + 1] + MIN_GRADE * float(pts[i].distance_to(pts[i + 1])))
+		_lift_ground(pts, sy, s2, first)
+		_up_base = top
+		_s_in = top
 	var xs: Array[float] = []
 	var zs: Array[float] = []
 	var ws: Array[float] = []
@@ -301,7 +333,7 @@ func _setup_river() -> void:
 		if i >= first and i <= last and i - first < bel.river_widths.size():
 			w = float(bel.river_widths[i - first])
 		ws.append(w)
-		ss.append(float(sy[i]))
+		ss.append(s2[i])
 	# Past the bounds: straight on, 16 m a point, at the grade of the last stretch inside.
 	var reach := ext - half + 96.0
 	var steps := int(ceil(reach / 16.0))
@@ -311,7 +343,7 @@ func _setup_river() -> void:
 		var dx := float(pts[a].x) - float(pts[b].x)
 		var dz := float(pts[a].y) - float(pts[b].y)
 		var l := sqrt(dx * dx + dz * dz)
-		var grade := clampf(absf(float(sy[a]) - float(sy[b])) / maxf(l, 0.001), 0.002, 0.02)
+		var grade := clampf(absf(s2[a] - s2[b]) / maxf(l, 0.001), 0.002, 0.02)
 		dx /= maxf(l, 0.001)
 		dz /= maxf(l, 0.001)
 		var out_z := -1.0 if end == 0 else 1.0
@@ -329,12 +361,12 @@ func _setup_river() -> void:
 				xs.push_front(px)
 				zs.push_front(pz)
 				ws.push_front(w_end)
-				ss.push_front(float(sy[a]) + grade * d)
+				ss.push_front(s2[a] + grade * d)
 			else:
 				xs.append(px)
 				zs.append(pz)
 				ws.append(w_end)
-				ss.append(float(sy[a]) - grade * d)
+				ss.append(s2[a] - grade * d)
 	_rx = PackedFloat64Array(xs)
 	_rz = PackedFloat64Array(zs)
 	_rw = PackedFloat64Array(ws)
@@ -352,6 +384,144 @@ func _setup_river() -> void:
 	for i in _rx.size():
 		river_spline.append(Vector2(_rx[i], _rz[i]))
 		river_widths.append(_rw[i])
+
+
+## Belorgard's own river above its falls. Its channel there is a dry bed in Belorgard's frozen cells (its own water
+## begins at the lip), and just inside the border the rim lifts that bed into a chute. The region runs water down it:
+## at each station the level that covers the highest bed from there to the lip by REACH_DEPTH_M, so the water only
+## falls. Reads Belorgard's cells, changes none.
+func _setup_bel_reach() -> void:
+	bel_reach = {}
+	var f: VoxelTerrainField = bel.voxel_field
+	var sp := bel.river_spline
+	var sx := PackedFloat64Array()
+	var sz := PackedFloat64Array()
+	var bed := PackedInt32Array()
+	var carry := 0.0
+	var done := false
+	for i in sp.size() - 1:
+		var a := sp[i]
+		var b := sp[i + 1]
+		var l := a.distance_to(b)
+		if l < 0.001:
+			continue
+		var dir := (b - a) / l
+		var t := carry
+		while t < l:
+			var p := a + dir * t
+			t += 0.5
+			if maxf(absf(p.x), absf(p.y)) >= HALF_B:
+				continue
+			# The highest cell within 1.5 m of the middle: the water covers the middle of the channel.
+			var hi := -(1 << 30)
+			var lo := 1 << 30
+			for q in range(-3, 4):
+				var c := p + Vector2(-dir.y, dir.x) * (float(q) * 0.5)
+				var ch := f.cell_h(int(floor((c.x - f.x0) * 4.0)), int(floor((c.y - f.z0) * 4.0)))
+				hi = maxi(hi, ch)
+				lo = mini(lo, ch)
+			if float(lo) * 0.25 < _up_base - 0.1 or p.y >= ValleyLandscapeBuilder.FALLS_LIP_Z:
+				done = true                 # Belorgard's own water from here on
+				break
+			sx.append(p.x)
+			sz.append(p.y)
+			bed.append(hi)
+		if done:
+			break
+		carry = t - l
+	if sx.size() < 4:
+		return
+	var level := PackedFloat64Array()
+	level.resize(sx.size())
+	var run := -(1 << 30)
+	for k in range(sx.size() - 1, -1, -1):
+		run = maxi(run, bed[k])
+		level[k] = float(run) * 0.25 + REACH_DEPTH_M
+	var r := Rect2(sx[0], sz[0], 0.0, 0.0)
+	for k in sx.size():
+		r = r.expand(Vector2(sx[k], sz[k]))
+	bel_reach = {"x": sx, "z": sz, "level": level, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
+
+
+## The level of the region's water in Belorgard's upper channel over a point inside Belorgard's square (the nearest
+## station's), or NO_WATER away from that reach. Whether a cell is wet is the mesher's question (RegionWater.reach).
+func bel_reach_level(x: float, z: float) -> float:
+	if bel_reach.is_empty() or not (bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+		return NO_WATER
+	var sx: PackedFloat64Array = bel_reach["x"]
+	var sz: PackedFloat64Array = bel_reach["z"]
+	var best := 144.0
+	var at := -1
+	for k in sx.size():
+		var d2 := (x - sx[k]) * (x - sx[k]) + (z - sz[k]) * (z - sz[k])
+		if d2 < best:
+			best = d2
+			at = k
+	if at < 0:
+		return NO_WATER
+	var last := sx.size() - 1
+	if at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:
+		return NO_WATER                    # past the reach's foot: Belorgard's own water
+	return (bel_reach["level"] as PackedFloat64Array)[at]
+
+
+## Lifts the plan's elevation lattice with the river above Belorgard: by what the river's surface was raised at the
+## nearest point of its course, in full within LIFT_NEAR_M of it and not at all LIFT_FAR_M away, smoothed. `_el`
+## becomes a copy; the plan is not touched.
+func _lift_ground(pts: PackedVector2Array, sy: PackedFloat32Array, s2: Array[float], first: int) -> void:
+	var n := _en
+	var idx: Array[int] = []
+	for i in range(0, first, 2):
+		idx.append(i)
+	idx.append(first)
+	var box := Rect2(pts[first], Vector2.ZERO)
+	for i in idx:
+		box = box.expand(pts[i])
+	box = box.grow(LIFT_FAR_M)
+	var lift := PackedFloat32Array()
+	lift.resize(n * n)
+	for j in n:
+		var z := _eorg + float(j) * _ecell
+		if z < box.position.y or z > box.end.y:
+			continue
+		for i in n:
+			var x := _eorg + float(i) * _ecell
+			if x < box.position.x or x > box.end.x:
+				continue
+			var best := LIFT_FAR_M * LIFT_FAR_M
+			var up := 0.0
+			for q in idx.size() - 1:
+				var ia := idx[q]
+				var ib := idx[q + 1]
+				var ax := float(pts[ia].x)
+				var az := float(pts[ia].y)
+				var abx := float(pts[ib].x) - ax
+				var abz := float(pts[ib].y) - az
+				var t := clampf(((x - ax) * abx + (z - az) * abz) / maxf(abx * abx + abz * abz, 0.000001), 0.0, 1.0)
+				var dx := x - (ax + abx * t)
+				var dz := z - (az + abz * t)
+				var d2 := dx * dx + dz * dz
+				if d2 < best:
+					best = d2
+					var ua := s2[ia] - float(sy[ia])
+					up = ua + (s2[ib] - float(sy[ib]) - ua) * t
+			if up > 0.0:
+				lift[j * n + i] = up * (1.0 - _ss(LIFT_NEAR_M, LIFT_FAR_M, sqrt(best)))
+	for _pass in 2:
+		var src := lift.duplicate()
+		for j in n:
+			var j0 := maxi(j - 1, 0)
+			var j1 := mini(j + 1, n - 1)
+			for i in n:
+				var i0 := maxi(i - 1, 0)
+				var i1 := mini(i + 1, n - 1)
+				lift[j * n + i] = (float(src[j0 * n + i0]) + float(src[j0 * n + i1]) + float(src[j1 * n + i0]) + float(src[j1 * n + i1])) * 0.0625 \
+					+ (float(src[j0 * n + i]) + float(src[j1 * n + i]) + float(src[j * n + i0]) + float(src[j * n + i1])) * 0.125 + float(src[j * n + i]) * 0.25
+	var el2 := _el.duplicate()
+	for k in n * n:
+		el2[k] = float(_el[k]) + float(lift[k])
+	_el = el2
+	_lift = lift
 
 
 var _gap_rays: Array = []
@@ -406,6 +576,15 @@ func _setup_roads() -> void:
 			continue
 		var rec := {"pos": bg["pos"], "dir": (bg["dir"] as Vector2).normalized(), "half_len": float(bg["length_m"]) * 0.5,
 			"half_width": float(bg["half_width"]), "deck_y": float(bg["deck_y"]), "water_y": float(bg["water_y"]), "id": String(bg["id"])}
+		if not _lift.is_empty():
+			# A bridge over the lifted river keeps its clearance over the water.
+			var bo := PackedFloat64Array()
+			bo.resize(O_N)
+			_river(float((bg["pos"] as Vector2).x), float((bg["pos"] as Vector2).y), bo)
+			if bo[O_EDGE] < 12.0 and bo[O_S] >= _s_mid:
+				var up := maxf(_level(bo[O_S]) - float(rec["water_y"]), 0.0)
+				rec["deck_y"] = float(rec["deck_y"]) + up
+				rec["water_y"] = float(rec["water_y"]) + up
 		bridges.append(rec)
 		if not bridge_by_road.has(String(bg["road"])):
 			bridge_by_road[String(bg["road"])] = []
@@ -481,6 +660,8 @@ func _setup_roads() -> void:
 			var y := _height(px, pz, o)
 			if o[O_EDGE] < 6.0:
 				y = maxf(y, _level(o[O_S]) + 0.7)
+			if o[O_PAD] >= 1.0:
+				pin[q] = 1                  # across a hamlet's pad the bed is the pad
 			for bg: Dictionary in bridge_by_road.get(id, []):
 				var rel := Vector2(px, pz) - (bg["pos"] as Vector2)
 				var bd: Vector2 = bg["dir"]
@@ -574,6 +755,11 @@ func _fb(x: float, z: float, octaves: int, s_off: int) -> float:
 ## The plan's elevation lattice through a quadratic B-spline (nine samples): smooth across lattice lines, so the
 ## 20 m grid never shows as creases. Clamped to the bounds.
 func _elev(x: float, z: float) -> float:
+	return _lattice(_el, x, z)
+
+
+## A lattice on the plan's elevation grid (`_en` nodes a side) through the quadratic B-spline.
+func _lattice(el: PackedFloat32Array, x: float, z: float) -> float:
 	var n := _en
 	var gx := clampf((x - _eorg) / _ecell, 0.0, float(n - 1))
 	var gz := clampf((z - _eorg) / _ecell, 0.0, float(n - 1))
@@ -591,9 +777,9 @@ func _elev(x: float, z: float) -> float:
 	var wz0 := 0.5 * (0.5 - fz) * (0.5 - fz)
 	var wz1 := 0.75 - fz * fz
 	var wz2 := 0.5 * (0.5 + fz) * (0.5 + fz)
-	var r0 := float(_el[j0 * n + i0]) * wx0 + float(_el[j0 * n + i]) * wx1 + float(_el[j0 * n + i2]) * wx2
-	var r1 := float(_el[j * n + i0]) * wx0 + float(_el[j * n + i]) * wx1 + float(_el[j * n + i2]) * wx2
-	var r2 := float(_el[j2 * n + i0]) * wx0 + float(_el[j2 * n + i]) * wx1 + float(_el[j2 * n + i2]) * wx2
+	var r0 := float(el[j0 * n + i0]) * wx0 + float(el[j0 * n + i]) * wx1 + float(el[j0 * n + i2]) * wx2
+	var r1 := float(el[j * n + i0]) * wx0 + float(el[j * n + i]) * wx1 + float(el[j * n + i2]) * wx2
+	var r2 := float(el[j2 * n + i0]) * wx0 + float(el[j2 * n + i]) * wx1 + float(el[j2 * n + i2]) * wx2
 	return r0 * wz0 + r1 * wz1 + r2 * wz2
 
 

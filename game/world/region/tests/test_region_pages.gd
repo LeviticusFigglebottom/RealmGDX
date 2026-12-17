@@ -179,13 +179,11 @@ func _run() -> void:
 				var mp := rp[q].lerp(rp[q + 1], float(k) / 8.0)
 				if not pr.has_point(mp):
 					continue
-				# Over the skirt north of Belorgard the bed climbs to Belorgard's own border ground: its rim stands 6 m
-				# over the river there, so the stream thins out at the rim's foot (PLAN_WORLD.md, known faults).
+				# Over the skirt north of Belorgard too: the river comes in at the level of Belorgard's own bed there.
 				if maxf(absf(mp.x), absf(mp.y)) < 256.0 + design.skirt and mp.y < 0.0:
 					skirt_n += 1
-					if f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y) < 0.1:
+					if f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y) < 0.5:
 						skirt_dry += 1
-					continue
 				mid_n += 1
 				var dep := f.water_at(mp.x, mp.y) - f.height_at(mp.x, mp.y)
 				mid_min = minf(mid_min, dep)
@@ -239,7 +237,8 @@ func _run() -> void:
 	# ---- 3 the plan
 	_ok(pad_bad == 0 and (pad_cells > 0 or quick), "hamlet pads are level (%d of %d cells off their pad's height)" % [pad_bad, pad_cells])
 	_ok(float_bad == 0 and bank_bad == 0 and wet_cells > 0 and mid_bad == 0 and mid_n > 0, "water lies in its bed: %d wet cells, %d with no ground under the water, %d standing more than 0.5 m over a dry neighbour; along the river's middle the water is %.2f m deep at least (%d of %d places dry or under 0.5 m)" % [wet_cells, float_bad, bank_bad, mid_min, mid_bad, mid_n])
-	print("     known fault: north of Belorgard the river meets Belorgard's rim; over the skirt its middle is dry at %d of %d places" % [skirt_dry, skirt_n])
+	_ok(skirt_n > 0 and skirt_dry == 0, "north of Belorgard the river runs wet to Belorgard's border: over the skirt its middle is under 0.5 m deep at %d of %d places" % [skirt_dry, skirt_n])
+	_bel_reach(design)
 	_river_and_edge(design)
 	_other_sizes(vw.landscape)
 	_pads(vw.landscape)
@@ -506,6 +505,43 @@ func _water_check(f: RegionPageField) -> Vector3i:
 
 
 # ------------------------------------------------------------------ 3 the plan
+
+## The river through Belorgard's own upper channel (RegionDesign.bel_reach): it enters at the level the region brings
+## it to the border, only falls, covers the middle of the bed all the way, and ends where Belorgard's own water
+## begins. Belorgard's cells are read here, and the digest check above says none changed.
+func _bel_reach(design: RegionDesign) -> void:
+	var r := design.bel_reach
+	if r.is_empty():
+		_ok(design._up_base == VoxelOverworld.UPPER_WATER_Y, "Belorgard has no dry upper reach: the river comes in at its own upper level")
+		return
+	var sx: PackedFloat64Array = r["x"]
+	var sz: PackedFloat64Array = r["z"]
+	var lv: PackedFloat64Array = r["level"]
+	var rises := 0
+	var shallow := 0
+	var dry := 0
+	var least := INF
+	for k in sx.size():
+		if k > 0 and lv[k] > lv[k - 1] + 0.0001:
+			rises += 1
+		var dep := lv[k] - bel.height_at(sx[k], sz[k])
+		least = minf(least, dep)
+		if dep < 0.5:
+			shallow += 1
+		if Water.reach_top(design, bel, int(floor((sx[k] - bel.x0) * 2.0)), int(floor((sz[k] - bel.z0) * 2.0))) < -999.0:
+			dry += 1
+	# Just outside the border, in the middle of the river, the page's water is at the reach's top level.
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var out_x := sx[0] + (sx[0] - sx[1]) * 4.0
+	var out_z := sz[0] + (sz[0] - sz[1]) * 4.0
+	var outside := design.water_at(out_x, out_z)
+	var foot := lv[lv.size() - 1] - VoxelOverworld.UPPER_WATER_Y
+	var arrays := Water.reach(design, bel)
+	var verts := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if not arrays.is_empty() else 0
+	_ok(rises == 0 and shallow == 0 and dry == 0 and absf(outside - float(r["top"])) < 0.001 and foot > 0.0 and verts > 0,
+		"the river runs on through Belorgard's upper channel: %d stations from %.2f m at the border (the page's water there %.2f m) down to %.2f m, %.2f m over Belorgard's own water at the lip; %d rises, %d of them under 0.5 m deep (least %.2f m), %d dry; %d vertices" % [sx.size(), float(r["top"]), outside, lv[lv.size() - 1], foot, rises, shallow, least, dry, verts])
+
 
 func _river_and_edge(design: RegionDesign) -> void:
 	# The river's level along its course (north to south is downstream), every 2 m.
