@@ -20,6 +20,7 @@ const Layout := preload("res://ui/kit/hud_layout.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
 const VH := preload("res://scenes/valley/valley_hud.gd")
+const InnCaptionsT := preload("res://scenes/inn/inn_captions.gd")
 
 const PIN_S := 45.0
 const LOG_LINES := 5
@@ -634,9 +635,12 @@ func dialogue_open(on: bool) -> void:
 func add_caption(text: String, kind: String) -> void:
 	if text.strip_edges() == "":
 		return
-	# Emotes read as asides, never as *markup*: "Wendel: *whittles*" -> "Wendel: (whittles)".
+	# Lane scenes: gestures read as prose, never as *markup* or stage directions: "Wendel: *whittles*" ->
+	# "Wendel whittles."; a gesture inside spoken words is left out.
 	if text.contains("*"):
-		text = BarkLabel.plain(text)
+		text = InnCaptionsT.caption_line(text)
+		if text == "":
+			return
 	_lines.append({t = _time, text = text, kind = kind})
 	if _lines.size() > LOG_LINES:
 		_lines = _lines.slice(_lines.size() - LOG_LINES)

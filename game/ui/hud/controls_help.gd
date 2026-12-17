@@ -199,6 +199,17 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append_array(ROWS_FIGHT)
 			rows.append([[&"interact"], "Open, use"])
 			rows.append([[&"pause"], "Pause and settings"])
+		&"vault":
+			# Lane scenes: the Sunken Vault's walker (no weapon, no third person): only what it answers.
+			rows.clear()
+			rows.append_array(ROWS_MOVE.slice(0, 4))
+			rows.append([[&"interact"], "Open, light, use"])
+			rows.append([[&"pause"], "Pause and settings"])
+		&"hamlet":
+			# Lane scenes: a hamlet's lanes (talk, stations, the fair; the hub pages from the orchestrator).
+			rows.append([[&"interact"], "Talk, use"])
+			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
+			rows.append([[&"pause"], "Pause and settings"])
 		_:
 			rows.append_array(ROWS_FIGHT)
 			rows.append([[&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3", &"weapon_slot_4"], "Sword, axe, bow, staff"])

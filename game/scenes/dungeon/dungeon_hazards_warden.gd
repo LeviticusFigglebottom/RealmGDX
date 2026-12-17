@@ -1435,7 +1435,14 @@ func find_nearest_interactable(world_pos: Vector3) -> Dictionary:
 	return best
 
 
+## Lane scenes: when the scene draws one player HUD (ScenePlayerHud), it sets `host_prompt` and shows `prompt_words`
+## (the player's words; the key is drawn as a key cap) instead of this module's own prompt card.
+var host_prompt := false
+var prompt_words := ""
+
+
 func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed: bool = false) -> bool:
+	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
 	if is_panel_open or suppressed:
@@ -1457,6 +1464,8 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 			String(b["label"]).to_upper(),
 			st_s,
 		]
+		prompt_words = ("Look at the %s · %d of 4 lit" if bool(b["lit"]) else "Light the %s · %d of 4 lit") % [
+			String(b["label"]).to_lower(), get_lit_brazier_count()]
 	elif kind == "trap":
 		var tid := String(hit["id"])
 		var tr: Dictionary = _traps[tid]
@@ -1465,11 +1474,14 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 			String(tr["label"]).to_upper(),
 			String(tr["state"]).to_upper(),
 		]
+		var tst := String(tr["state"])
+		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
 		var tag := "IRON SEAL EARNED" if bool(duel.get("iron_seal_awarded", false)) else "CRYPT SENTINEL DUEL"
 		_prompt_label.text = "[%s] CHALLENGE VAULT WARDEN  ·  %s" % [key_hint, tag]
-	_prompt_panel.visible = true
+		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+	_prompt_panel.visible = not host_prompt
 	return true
 
 

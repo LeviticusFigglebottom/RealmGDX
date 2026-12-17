@@ -27,6 +27,15 @@ var light_caster_sets: Node3D = null         # WS9b: world/light_caster_sets.gd 
 const ShadowProxyT := preload("res://world/shadow_proxy.gd")
 const LightCasterSetsT := preload("res://world/light_caster_sets.gd")
 const VoxelFlameFieldT := preload("res://rendering/voxel_flame_field.gd")
+const PlayerHudT := preload("res://ui/hud/scene_player_hud.gd")
+const ScenePauseMenuT := preload("res://ui/hud/scene_pause_menu.gd")
+const _DevGate := preload("res://core/dev_gate.gd")
+const DEV_SHORTCUT_ARG := "--dev-shortcuts"
+const PLACE_TITLE := "The Sunken Vault"
+const PLACE_LINE := "Beneath the drowned stair"
+
+## Lane scenes: the launcher returns to the title on this (it connects any world's `return_to_menu_requested`).
+signal return_to_menu_requested
 
 const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
 	&"move_forward",
@@ -110,6 +119,16 @@ var _reliquary_paused_walk := false
 var _hazards_paused_walk := false
 var _alcove_paused_walk := false
 var _teardown_done := false
+## Lane scenes: a player came here on a journey (a real window, not a test or capture script). The vault then starts
+## on foot at the entrance with the player's HUD, the gilt pause arch and F1 help; the free-fly camera, the F12 walk
+## toggle and the quick-view keys are developer tools (`--dev-shortcuts`).
+var player_mode := false
+var player_hud: PlayerHudT = null
+var pause_menu: ValleyPauseMenu = null
+var prefs_store: ClientPrefsStore = null
+var input_binder: InputBinder = null
+var _dev_shortcuts := false
+var _prompt_accum := 0.0
 
 
 func apply_scene_config(cfg: DungeonSceneConfig) -> void:
@@ -154,6 +173,94 @@ func _ready() -> void:
 	_alcove_build_sanctuary()
 	if mount_vault_hud:
 		_mount_vault_hud()
+	player_mode = _player_session()
+	_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
+	if player_mode:
+		_mount_player_hud()
+
+
+## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
+## or `--player-session` after `--`.
+func _player_session() -> bool:
+	if OS.get_cmdline_user_args().has("--player-session"):
+		return true            # capture tools and tests that drive the player's path through the launcher
+	if DisplayServer.get_name() == "headless":
+		return false
+	var cmd := OS.get_cmdline_args()
+	if "--script" in cmd or "-s" in cmd:
+		return false
+	for a in OS.get_cmdline_user_args():
+		if _views.has(StringName(a)):
+			return false
+	return true
+
+
+func has_player_hud() -> bool:
+	return player_hud != null and is_instance_valid(player_hud)
+
+
+## Lane scenes: the player's HUD, the pause arch and the slot's prefs and keys; the journey starts on foot at the
+## entrance tunnel.
+func _mount_player_hud() -> void:
+	prefs_store = ClientPrefsStore.new(true)
+	input_binder = InputBinder.new(true)
+	prefs_store.load_slot(local_slot)
+	input_binder.load_slot(local_slot)
+	input_binder.sync_from_client_prefs(local_slot, prefs_store)
+	input_binder.apply_slot_to_input_map(local_slot)
+	PlayerController._ensure_actions()
+	player_hud = PlayerHudT.new()
+	player_hud.setup(&"vault", self, local_slot, {"vitals": false})
+	add_child(player_hud)
+	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
+		if m != null and is_instance_valid(m) and "host_prompt" in m:
+			m.set(&"host_prompt", true)
+	var host := ScenePauseMenuT.Host.new()
+	host.hud_orchestrator = vault_hud
+	host.input_binder = input_binder
+	host.prefs_store = prefs_store
+	host.local_slot = local_slot
+	host.on_block = func(on: bool) -> void:
+		if player_hud != null and is_instance_valid(player_hud):
+			player_hud.set_blocked(on)
+	host.on_resume = func(recapture: bool) -> void:
+		if recapture and _walking and DisplayServer.get_name() != "headless":
+			MouseCaptureOwner.gameplay(self, true)
+	host.on_return = func() -> void: return_to_menu_requested.emit()
+	pause_menu = ScenePauseMenuT.new().setup(host, PLACE_TITLE, PLACE_LINE, true)
+	add_child(pause_menu)
+	set_view(&"entrance")
+	if not _walking:
+		_toggle_walk.call_deferred()
+
+
+## Lane scenes: what the interact key would do here, in the player's words, for the player's HUD.
+func _vault_prompt_words() -> String:
+	for m: Object in [alcove_sanctuary, reliquary_bridge, hazards_warden]:
+		if m != null and is_instance_valid(m):
+			var w := String(m.get(&"prompt_words"))
+			if w != "":
+				return w
+	var d := _door_in_reach()
+	if d != null:
+		if d.locked and not d.is_open:
+			return "The door is locked"
+		return "Close the door" if d.is_open else "Open the door"
+	return ""
+
+
+func _update_player_hud(delta: float, blocked: bool) -> void:
+	if player_hud == null or not is_instance_valid(player_hud):
+		return
+	player_hud.update_actor(null, delta)
+	var paused := pause_menu != null and pause_menu.visible
+	player_hud.set_blocked(blocked or paused or not _walking)
+	_prompt_accum += delta
+	if blocked or _prompt_accum < 1.0 / 15.0:
+		return
+	_prompt_accum = 0.0
+	var w := _vault_prompt_words() if _walking else ""
+	player_hud.set_prompt([[&"interact", w]] if w != "" else [])
 
 
 ## WS8: the shared HUD and orchestrator, mounted as the hamlet and the inn mount it.
@@ -1280,6 +1387,13 @@ func _build_doors() -> void:
 
 
 func _use_door() -> void:
+	var best := _door_in_reach()
+	if best:
+		best.toggle()
+
+
+## The door the interact key would swing: the one the eye faces best within reach (null: none).
+func _door_in_reach() -> DungeonDoor:
 	var cfg := _ensure_scene_config()
 	var eye := _cam.global_position
 	var fwd := -_cam.global_basis.z
@@ -1295,8 +1409,7 @@ func _use_door() -> void:
 		if facing > 0.35 and score > best_score:
 			best_score = score
 			best = door
-	if best:
-		best.toggle()
+	return best
 
 
 ## Steam curling off the bath water.
@@ -1802,9 +1915,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not _hazards_try_interact():
 				if not _alcove_try_interact():
 					_use_door()
+	elif player_mode and InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help"):
+		player_hud.toggle_help()
+	elif player_mode and not _dev_shortcuts:
+		return       # the free-fly camera, F12 and the quick views are developer tools in a player's session
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
-	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
+	elif _walking and not player_mode and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
 		_toggle_walk()
 	elif InputMap.has_action(&"debug_time_step_forward") and event.is_action_pressed(&"debug_time_step_forward"):
 		if _walking:
@@ -1825,6 +1942,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
+		or (vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open())
+	_update_player_hud(delta, hud_blocked)
 	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
 		return
 	if vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open():

@@ -25,6 +25,7 @@ extends "res://scenes/dungeon/dungeon.gd"
 ## collision), `nofence` (with `slowbuild`), `norebuild` (burned voxels keep their collision), `nonet`.
 
 const BubbleT := preload("res://scenes/inn/inn_bubble.gd")
+const InnCaptionsT := preload("res://scenes/inn/inn_captions.gd")
 const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
@@ -1330,11 +1331,16 @@ func _build_local_player() -> void:
 	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		var speaker_name: String = bubble.store.first_name(sid)
-		var plain_t := BarkLabel.plain(t)
+		# Lane scenes: a gesture is a sentence ("Wendel fidgets."), spoken words drop their *stage directions*.
+		var bl: Array = InnCaptionsT.bark_line(speaker_name, t)
+		var plain_t := String(bl[0])
+		if plain_t == "":
+			return
+		var who := String(bl[1])
 		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
-		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE)
+		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, who, SoundBank.BUS_VOICE)
 		if not pill:
-			hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark"))
+			hud.add_caption(("%s: %s" % [who, plain_t]) if who != "" else plain_t, "bark"))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and is_inn_activity_open():
 			action_close_inn_activity()

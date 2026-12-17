@@ -1,0 +1,262 @@
+extends SceneTree
+## Lane scenes: frames and frame times of the hamlet and the Sunken Vault reached the player's way (title -> realm
+## travel through the launcher), at 1920x1080 on the High preset, vsync off.
+##   godot --path game --script res://tools/visual_audit/scenes_lane_frames.gd -- out=<dir> --player-session [only=hamlet,dungeon,inn] [perf_s=20]
+## Per scene: the start view, the prompt at a station / a resident / a door, F1 help, the pause menu, and a turn
+## in place of perf_s seconds (frame time p50 / p99 -> 1% low FPS, draw calls max) written to <out>/scenes_perf.json.
+
+var _out := "user://scenes_lane"
+var _only: PackedStringArray = []
+var _perf_s := 20.0
+var _launcher: Node
+var _rows: Array = []
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			_out = a.substr(4)
+		elif a.begins_with("only="):
+			_only = a.substr(5).split(",")
+		elif a.begins_with("perf_s="):
+			_perf_s = float(a.substr(7))
+	DirAccess.make_dir_recursive_absolute(_out)
+	call_deferred(&"_run")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _seconds(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+
+
+func _save(nm: String) -> void:
+	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png("%s/%s.png" % [_out, nm])
+	print("scenes_lane: saved ", nm)
+
+
+func _key(action: StringName) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+func _world(scene_file: String) -> Node:
+	var w: Variant = _launcher.get("active_world")
+	if w is Node and is_instance_valid(w) and String((w as Node).scene_file_path).ends_with(scene_file):
+		return w
+	return null
+
+
+func _run() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(Vector2i(0, 0))
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _frames(8)
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	await _seconds(4.0)
+	for sc: String in ["hamlet", "dungeon", "inn"]:
+		if not _only.is_empty() and not (sc in _only):
+			continue
+		var r: Dictionary = _launcher.call("travel_to_realm", sc, {"force": true})
+		await _seconds(10.0)
+		var file: String = {"hamlet": "hamlet_demo.tscn", "dungeon": "dungeon.tscn", "inn": "inn_evening.tscn"}[sc]
+		var w := _world(file)
+		print("scenes_lane: travel %s ok=%s %s" % [sc, w != null, str(r).left(160)])
+		if w == null:
+			continue
+		var q := load("res://polish/graphics_quality.gd")
+		q.call("apply_preset", "High", w, root)
+		await _seconds(1.5)
+		match sc:
+			"hamlet":
+				await _hamlet(w)
+			"dungeon":
+				await _dungeon(w)
+			"inn":
+				await _inn(w)
+	var f := FileAccess.open(_out.path_join("scenes_perf.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "resolution": [1920, 1080],
+		"preset": "High", "vsync": "off", "rows": _rows}, "  "))
+	f.close()
+	quit()
+
+
+## A turn in place over `secs` seconds: frame times and draw calls every frame.
+func _perf(label: String, turn: Callable, secs: float) -> void:
+	var ft: Array[float] = []
+	var dc: Array[int] = []
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	await _frames(10)
+	last = Time.get_ticks_usec()
+	t0 = last
+	while true:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		ft.append((now - last) / 1000.0)
+		last = now
+		dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+		var u := float(now - t0) / (secs * 1e6)
+		if u >= 1.0:
+			break
+		turn.call(u)
+	var s := ft.duplicate()
+	s.sort()
+	var p50: float = s[s.size() / 2]
+	var p99: float = s[mini(s.size() - 1, int(s.size() * 0.99))]
+	var dcs := dc.duplicate()
+	dcs.sort()
+	var row := {"label": label, "frames": ft.size(), "p50_ms": snappedf(p50, 0.01), "p99_ms": snappedf(p99, 0.01),
+		"one_pct_low_fps": snappedf(1000.0 / p99, 0.1), "avg_fps": snappedf(1000.0 * ft.size() / maxf(1.0, (last - t0) / 1000.0), 0.1),
+		"draw_calls_max": dcs[dcs.size() - 1], "draw_calls_p50": dcs[dcs.size() / 2],
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01)}
+	_rows.append(row)
+	print("scenes_lane: PERF ", JSON.stringify(row))
+
+
+# ------------------------------------------------------------------ hamlet
+
+func _hamlet(w: Node) -> void:
+	var pc: Object = w.get("player_ctrl")
+	var pa: Node3D = w.get("player_actor")
+	pc.set("input_enabled", false)
+	await _save("hamlet_01_start")
+	var yaw0 := float(pc.get("cam_yaw"))
+	await _perf("hamlet: first person, turning a full circle where the journey arrives", func(u: float) -> void:
+		pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+	pc.set("cam_yaw", yaw0)
+	await _frames(4)
+	# A resident in reach: walk the hero up to the nearest one standing still in the open.
+	var npcs: Array = w.get("npc_actors")
+	var best: Node3D = null
+	var bd := INF
+	for n: Node3D in npcs:
+		if n.is_visible_in_tree():
+			var d := n.global_position.distance_to(pa.global_position)
+			if d < bd and d > 1.0:
+				bd = d
+				best = n
+	if best != null:
+		var dir := (pa.global_position - best.global_position)
+		dir.y = 0.0
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
+		pa.global_position = best.global_position + dir * 1.6 + Vector3(0, 0.05, 0)
+		var yaw := atan2(-dir.x, -dir.z)
+		pa.set("face_yaw", yaw)
+		pa.rotation.y = yaw
+		pc.set("cam_yaw", yaw + PI)
+		await _seconds(0.6)
+		await _save("hamlet_02_talk_prompt")
+	# A station: the notice board.
+	var st: Object = w.get("hamlet_stations")
+	for sid: String in ["hamlet_notice_board", "hamlet_wayfarer_hearth"]:
+		var rec: Dictionary = st.call("get_station", sid)
+		if rec.is_empty():
+			continue
+		var wp: Vector3 = rec["world_pos"]
+		var off := Vector3(1.4, 0.0, 0.6)
+		pa.global_position = Vector3(wp.x + off.x, wp.y + 0.1, wp.z + off.z)
+		var yaw2 := atan2(-off.x, -off.z)
+		pa.set("face_yaw", yaw2)
+		pa.rotation.y = yaw2
+		pc.set("cam_yaw", yaw2 + PI)
+		await _seconds(0.8)
+		await _save("hamlet_03_prompt_" + sid)
+	await _key(&"toggle_help")
+	await _seconds(0.4)
+	await _save("hamlet_04_help")
+	await _key(&"toggle_help")
+	pc.call("set_view", &"tp")
+	await _seconds(0.8)
+	await _save("hamlet_05_third_person")
+	pc.call("set_view", &"fp")
+	var pm: Variant = w.get("pause_menu")
+	if pm != null:
+		(pm as Node).call(&"open")
+		await _seconds(0.6)
+		await _save("hamlet_06_pause")
+		(pm as Node).call(&"close")
+		paused = false
+		await _frames(4)
+
+
+# ------------------------------------------------------------------ dungeon
+
+func _dungeon(w: Node) -> void:
+	await _seconds(1.0)
+	await _save("dungeon_01_start")
+	var cam: Camera3D = w.get("_cam")
+	var yaw0 := float(w.get("_yaw"))
+	await _perf("dungeon: on foot at the entrance, turning a full circle", func(u: float) -> void:
+		w.set("_yaw", yaw0 + u * TAU)
+		w.call("_apply_look"), _perf_s)
+	w.set("_yaw", yaw0)
+	w.call("_apply_look")
+	# Hall view orbit for draw calls (the lead's 375 came from the start view in the hall).
+	var walker: Node3D = w.get("_walker")
+	var rb: Node3D = w.get("reliquary_bridge")
+	if rb != null and walker != null:
+		var ap: Vector3 = w.call("get_reliquary_altar_position")
+		var sp: Dictionary = w.call("dungeon_safe_spawn", ap + Vector3(1.6, 0.4, 0.8))
+		if bool(sp.get("ok", false)):
+			walker.global_position = sp["position"]
+			w.call("notify_body_teleported", walker, walker.global_position)
+			var d := ap - walker.global_position
+			w.set("_yaw", atan2(-d.x, -d.z))
+			w.set("_pitch", -0.25)
+			w.call("_apply_look")
+			await _seconds(0.8)
+			await _save("dungeon_02_prompt_altar")
+			var yaw1 := float(w.get("_yaw"))
+			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", func(u: float) -> void:
+				w.set("_yaw", yaw1 + u * TAU)
+				w.call("_apply_look"), _perf_s)
+	await _key(&"toggle_help")
+	await _seconds(0.4)
+	await _save("dungeon_03_help")
+	await _key(&"toggle_help")
+	var pm: Variant = w.get("pause_menu")
+	if pm != null:
+		(pm as Node).call(&"open")
+		await _seconds(0.6)
+		await _save("dungeon_04_pause")
+		(pm as Node).call(&"close")
+		paused = false
+		await _frames(4)
+	# The old developer views, for the draw-call budget at the hall start view.
+	w.call("set_view", &"hall")
+	if bool(w.get("_walking")):
+		w.call("_toggle_walk")
+	w.call("set_view", &"hall")
+	var y2 := float(w.get("_yaw"))
+	await _perf("dungeon: the hall overview camera, turning a full circle", func(u: float) -> void:
+		w.set("_yaw", y2 + u * TAU)
+		w.call("_apply_look"), _perf_s)
+
+
+# ------------------------------------------------------------------ inn (captions)
+
+func _inn(w: Node) -> void:
+	await _seconds(12.0)
+	await _save("inn_01_captions")
+	await _seconds(10.0)
+	await _save("inn_02_captions_later")
