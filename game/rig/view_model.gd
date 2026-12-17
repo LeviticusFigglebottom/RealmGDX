@@ -92,6 +92,7 @@ var _edge_w := 0.0                 # 0..1 how much the fist rolls the edge onto 
 var _edge_dir := Vector3.ZERO      # anchor space: where the tip is travelling
 var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
 var _out_t := 1.0                  # drawing the weapon: 0 at the hip or on the back .. 1 in the hold
+var _drew := 0.0                   # bow: the draw as it was last frame
 var _laid := 1.0                   # bow: the next arrow on the string (0 none .. 1 there)
 var _board := {}                   # the shield's smoothed place (ViewStances.board)
 var _tip_prev := Vector3.ZERO
@@ -684,6 +685,11 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	if fp_kit == &"bow" and weapon != null:
 		draw = clampf(float(weapon.get(&"draw_amount")), 0.0, 1.0)
 		loosed = float(player.anim._bow_rel_t) if player != null and player.get("anim") != null else -1.0
+		if loosed < 0.0 and _drew > 0.5 and draw < _drew - 0.5:
+			loosed = 0.0                 # the animator hears of it a frame later; the next arrow must not flash up
+		_drew = draw
+		if loosed >= 0.0:
+			draw = 0.0                   # what is left on the string is its ringing, set below
 		exact = false                    # the bow is aimed and drawn, never swung
 
 	var tipped := 0.0                    # sprinting: lowered and tipped (a hold of its own), pumping below
@@ -794,7 +800,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		weapon.set(&"laid", smoothstep(0.0, 1.0, _laid))
 		weapon.set(&"empty", gone and draw <= 0.0)
 		# the string and the limbs ring out
-		weapon.call(&"set_draw_amount", draw if loosed < 0.0 or draw > 0.0 else 0.16 * exp(-loosed * 9.0) * (0.5 + 0.5 * cos(loosed * 95.0)))
+		weapon.call(&"set_draw_amount", draw if loosed < 0.0 else 0.16 * exp(-loosed * 9.0) * (0.5 + 0.5 * cos(loosed * 95.0)))
 	var shake := _bow_fp(grip) if fp_kit == &"bow" and weapon != null else Vector3.ZERO
 
 	_rest_edge = _rest_edge.lerp((target.get("edge", Vector3.ZERO) as Vector3) * (1.0 - _ride_cur), 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0)

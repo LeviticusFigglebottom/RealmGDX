@@ -75,8 +75,8 @@ const HOLD_AS := {&"halberd": &"two_hand"}
 ## Where the edge (or the beak) of a weapon with one working side looks in every hold: away from the player, into the world,
 ## turned just enough off the line of sight that the head keeps its shape. In a cut the edge leads the motion (ViewModel).
 const AWAY := {
-	&"battle_axe": Vector3(0.0, 0.0, -1.0), &"great_dane_axe": Vector3(0.0, 0.0, -1.0), &"halberd": Vector3(0.0, 0.0, -1.0),
-	&"lucerne_warhammer": Vector3(0.0, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
+	&"battle_axe": Vector3(-0.05, 0.0, -1.0), &"great_dane_axe": Vector3(0.36, 0.0, -1.0), &"halberd": Vector3(0.36, 0.0, -1.0),
+	&"lucerne_warhammer": Vector3(0.32, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
 }
 
 ## How much further up the haft than the body's upper hand the fist is (m): the head comes near, as a long axe is carried.
@@ -224,6 +224,8 @@ static func hold(kit: StringName, item: StringName, state: StringName, length: f
 	var rows: Dictionary = HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"])
 	var out := lay(rows.get(state, rows.ready), length)
 	out.edge = AWAY.get(item, out.edge)
+	if state == &"sprint" and AWAY.has(item):
+		out.edge = Vector3(-0.3, 0.0, -1.0)      # carried across the body: the head's flat stays readable
 	return out
 
 
