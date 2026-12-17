@@ -72,11 +72,11 @@ func _run() -> void:
 				through.append("%s at (%.1f, %.1f)" % [id, k.x, k.y])
 	_ok("PENS", "every pen of the data stands whole", y.pens.pens.size() == rows.size() and gaps == 0, "%d of %d, %d gaps" % [y.pens.pens.size(), rows.size(), gaps])
 	_ok("PENS", "no rail runs through a rick, a cart or a stall", through.is_empty(), str(through))
-	var before := _terrain(lv)
+	var ground_was := _terrain(lv)
 	var again := StockPens.new()
 	root.add_child(again)
 	again.setup(lv.world, rows, lv.world.get_landmarks(), TownNav.new(), Callable(), false)
-	_ok("PENS", "building them moves no terrain digest", again.pens.size() == rows.size() and int(again.counts["pieces"]) > 300 and _terrain(lv) == before, "%d pieces, terrain %s" % [int(again.counts["pieces"]), before.left(12)])
+	_ok("PENS", "building them moves no terrain digest", again.pens.size() == rows.size() and int(again.counts["pieces"]) > 300 and _terrain(lv) == ground_was, "%d pieces, terrain %s" % [int(again.counts["pieces"]), ground_was.left(12)])
 	root.remove_child(again)
 	again.free()
 	var out_of: Array[String] = []
