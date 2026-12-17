@@ -48,7 +48,9 @@ func load_channels(channels_path: String = "") -> Dictionary:
 	not_surfaced.clear()
 
 	var target := channels_path if channels_path != "" else DataRoot.surfacing_path()
-	var parsed: Variant = DataRoot.load_json(target)
+	# The default table is read through the layered resolver (docs/prod/packs/DESIGN.md): the same document as
+	# DataRoot unless a theme override or a data pack touches it. An explicit path is read as given.
+	var parsed: Variant = DataRoot.load_json(target) if channels_path != "" else DataPacks.load_json("surfacing/channels.json")
 	if not (parsed is Dictionary):
 		return {"ok": false, "error": "cannot load surfacing channels from %s" % target, "count": 0}
 	var root: Dictionary = parsed

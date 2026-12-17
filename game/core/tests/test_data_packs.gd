@@ -671,3 +671,18 @@ func _test_migrated_loaders() -> void:
 	_check(FileAccess.get_file_as_string("res://world/grammar/world_grammar.gd").contains("DataPacks.load_json(CATALOGUE_REL)"),
 			"loader.world_grammar.reads_through_resolver")
 	DataPacks.reset()
+
+	# NoticeFeed (data/surfacing/channels.json)
+	var feed0 := NoticeFeed.new()
+	var count0 := int(feed0.load_channels()["count"])
+	var chan0 := DataRoot.load_json("surfacing/channels.json") as Dictionary
+	var deed_key := String((chan0["deeds"] as Dictionary).keys()[0])
+	var chan_pack := _make_pack("loaders", "channel_pack", {"surfacing/channels.json": {"deeds": {deed_key: {"$pack": "remove"}}}})
+	DataPacks.configure({"pack_dirs": [chan_pack]})
+	var feed1 := NoticeFeed.new()
+	var res1 := feed1.load_channels()
+	_check(bool(res1["ok"]) and int(res1["count"]) == count0 - 1, "loader.notice_feed.sees_pack_removal",
+			"%d vs %d" % [int(res1["count"]), count0])
+	DataPacks.reset()
+	var feed2 := NoticeFeed.new()
+	_check(int(feed2.load_channels()["count"]) == count0, "loader.notice_feed.core_again_without_pack")
