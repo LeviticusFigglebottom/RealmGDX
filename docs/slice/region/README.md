@@ -96,9 +96,9 @@ storing road ids. A plan change F asks for in `STATUS_F.md` that changes output 
   11 m over the last 32 m to the border) is cut for the east pass and the south-west river exit only, not for the
   river's north entry at about (-82, -256). Belorgard's landscape is PC-owned; D's design can also carve its
   stream through that strip on its own side; (3)
-  highroads up to 18 % over 10 m: the plan grades nothing (version 1 gives roads `points` without heights, the
-  ground under them is the `elevation` lattice). A grade limit in the planner would move roads, a `planner_rev` 3:
-  listed under "Open items", not done.
+  highroads up to 18 % over 10 m: version 1 gives roads `points` without heights (the ground under them is the
+  `elevation` lattice), and the router only charges climbing linearly, with no grade cap. A cap would move roads, a
+  `planner_rev` 3: listed under "Open items", not done; D's road bed can ease grades on its own side.
 
 ## For cloud D (fourth C session: read-only review of `cloud-d-plan` `6e5d692b`, `cloud-d-pads` `df9d35e8`, `cloud-d-readers` `09d632b2`, `cloud-d-paging` `0bb26f87`)
 
@@ -265,6 +265,17 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
 - Lanes and trails sometimes run as long straight lines along the 20 m routing grid's axes (seen this session in
   seed 11 dense: a lane down the basin skirt's east side and a trail running due west to a site). Correct and valid,
   but it reads as drawn rather than grown; softening it would change output (a `planner_rev` 3), so it is left.
+
+## Open items (each would change output, so each is a `planner_rev` 3; none done, none judged worth breaking D and F for now)
+
+1. The rim is square: `_build_elevation` raises the outer 240 m by Chebyshev distance. A rounded or broken rim
+   (distance mixed with noise, gaps where the highroads and the river leave) would help D's "picture frame".
+2. No grade limit: the router charges climbing linearly (`roads.slope_cost` per metre of rise between 20 m grid
+   nodes) but caps no grade, and D measured up to 18 % over 10 m on highroads. A cap or a steeper-than-linear
+   climb cost would move highroads and lanes.
+3. Straight runs of lanes and trails along the routing grid's axes (see "Known limits").
+4. Roster and plan hamlets differ with a real Chronicle: not a planner item (answer under "For cloud D", fifth
+   session); listed here so it is not lost.
 
 ## Review of the dumps (this session, `2d900ce6`, 13 seeds x default/tiny/cold/dense at 360 to 720 px)
 
