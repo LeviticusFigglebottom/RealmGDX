@@ -9,7 +9,7 @@ extends SceneTree
 ##       travel to a hamlet in the country does not rebuild the world; a schema 1 record made in the barrow (x = 1400)
 ##       is read as the same place in the barrow (and loads there when ValleyEconomyBinding.restore_into_dungeon is set).
 ##   O   the whole Living Valley with the region off: teleport, the barrow's door and a load behave as they did.
-## godot --headless --path game --script res://world/region/tests/test_region_safety.gd      (about four minutes)
+## godot --headless --path game --script res://world/region/tests/test_region_safety.gd      (two to four minutes)
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 150000

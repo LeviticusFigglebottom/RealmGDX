@@ -1,7 +1,7 @@
 # B1 safety: nobody falls out of the world, old saves load
 
 Branch `claude/cloud-d-safety`, on top of `claude/cloud-d-paging`. This is item 2 of PAGING.md section 6. Gate:
-`godot --headless --path game --script res://world/region/tests/test_region_safety.gd` (70 checks, about four minutes).
+`godot --headless --path game --script res://world/region/tests/test_region_safety.gd` (72 checks, two to four minutes).
 
 ## 1. The hold
 
@@ -66,6 +66,11 @@ is the picture: each drawn thing can sit up to about 1 mm off as the camera move
 first-person weapon. If that shows, the constant is one line, and 2048 (0.24 mm) clears the mountain ring at 1536 as
 well. Shaders that hash world x (`voxel.gdshader` seep columns, `water.gdshader` ripples and foam cells) keep working:
 their cells are 62 mm or more.
+
+**Belorgard with the region off.** `tools/perf/load_digest_probe.gd` headless with `REALM_NO_FIELD_CACHE=1`: every line
+equals the base branch's but `tree` (and `ALL`, which contains it). One line of the tree differs, the origin of
+`ValleySmallDungeon`: (8192, 0, 0) for (1400, 0, 0). With the constant put back to 1400 the run gives the base's `tree`
+and `ALL` too.
 
 ## 4. Saves
 
