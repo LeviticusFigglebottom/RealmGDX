@@ -1,15 +1,20 @@
 # Lane c-theme: theme audit, theme lint, theme-data callers (B5 / M10)
 
-Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Fourth session (the earlier ones were cut off by usage
-limits or a lost container). Contains `claude/overhaul-integration` @ `aa8059c2`.
+Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Fifth session (the earlier ones were cut off by usage
+limits or a lost container). Contains `claude/overhaul-integration` @ `0df08346` (merged at `2b444077`).
 
 ## State
 
-Done for this round. Fourth session: merged integration `5b5e526d`, `e5dcbf03` and `aa8059c2` (one conflict,
+Fifth session, in progress (WIP): merged integration `0df08346` (one conflict, `docs/FORK_DRIFT.md`, regenerated);
+lint re-measured (gated 12,694, unchanged; the new PC model code is now the report-only scope `pc_models`, findings
+46-47 in `AUDIT.md`, per-file list in `baseline.json` "raised"); trial merge with c-packs `25f10cd8` done in a scratch
+worktree (Python side recorded below); `data_tools_ci.sh` 57/57 and `overhaul_checks_ci.sh` OK on the merged head.
+Next: Godot runs (fantasy digest and theme data on the merged head, the trial
+merge's `test_data_packs`), then the gates. Fourth session: merged integration `5b5e526d`, `e5dcbf03` and `aa8059c2` (one conflict,
 `hamlet_schedule.gd`, below), re-measured the lint against each head (this branch adds no finding in any scope;
 integration added palette +3/-1 and noun +1, listed in `baseline.json` "raised"), checked the lint (planted noun,
 model kinds, 20-hit spot-check, one word-sense false positive fixed), reran the fantasy digest on the new head
-(identical), ran the gates below and a trial merge with c-packs. Third session: Audit (`AUDIT.md`, machine counts in `FINDINGS.md`) spot-checked a second time at `11bc98df`
+(identical), ran a trial merge with c-packs. Third session: Audit (`AUDIT.md`, machine counts in `FINDINGS.md`) spot-checked a second time at `11bc98df`
 and grown (findings 39-44); lint (`tools/theme_lint/`) names each new case as `file:line` with what to do instead and
 ratchets (a lower count must be locked in); planner and quest-director text moved to theme data with a digest test
 that proves fantasy output is byte-identical to integration; a fixture theme proves the moved tables' output carries
