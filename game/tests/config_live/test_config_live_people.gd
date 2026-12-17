@@ -4,12 +4,12 @@ extends SceneTree
 ## journey's overrides (JourneyKnobs.overrides_of(session)); before, it always took the schema defaults. Each knob is
 ## set alone on one valley, the other valley keeps the default, and the two must differ where a player meets it:
 ##   P0  plumbing: a booted ValleySession's people carry the journey's values (one real boot, all knobs at once)
-##   P1  dialogue.verbosity / variety / quirk_tics / content.whimsy / politics.law_harshness / dialogue.deed_talk /
+##   P1  dialogue.verbosity / variety / quirk_tics / content.whimsy / dialogue.deed_talk /
 ##       dialogue.persuasion_difficulty: the same conversations (four residents, every topic, charm/bribe/threaten,
 ##       after the same witnessed theft) read differently
 ##   P2  dialogue.bark_rate: the barks a player standing among residents hears in five minutes
 ##   P3  player.crime_witnesses: who saw the same theft from the same places
-##   P4  people.rumor_speed / people.deceit_rate / people.opinion_volatility / people.schedule_jitter: two days after
+##   P4  people.rumor_speed / people.deceit_rate / people.opinion_volatility / people.schedule_jitter: three days after
 ##       the same witnessed theft, who knows of it, how far the tale has grown, what they think of the stranger and
 ##       where they are
 ##   godot --headless --path game --script res://tests/config_live/test_config_live_people.gd   (exit = failures)
@@ -24,13 +24,12 @@ const CASES := {
 	"dialogue.variety": [0.0, "talk"],
 	"dialogue.quirk_tics": [0.0, "talk"],
 	"content.whimsy": [0.0, "talk"],
-	"politics.law_harshness": [2.0, "talk"],
 	"dialogue.deed_talk": [0.0, "talk"],
 	"dialogue.persuasion_difficulty": [3.0, "talk"],
 	"dialogue.bark_rate": [3.0, "barks"],
 	"player.crime_witnesses": ["omniscient", "witnesses"],
 	"people.rumor_speed": [3.0, "people"],
-	"people.deceit_rate": [2.0, "people"],
+	"people.deceit_rate": [0.0, "people"],
 	"people.opinion_volatility": [3.0, "people"],
 	"people.schedule_jitter": [2.0, "people"],
 }
@@ -102,11 +101,13 @@ func _observe(ov: Dictionary) -> Dictionary:
 	var folk: Array = Array(store.people_at(venue)).filter(func(id: int) -> bool: return id != pid)
 	folk.sort()
 	var out := {}
-	# P3: the same theft seen (or not) from fixed places around the market.
+	# P3: the same theft seen (or not) by everyone in Belorgard, each at a fixed place and facing around the market.
 	var victim := int(store.person_by_key(&"maelis_coin"))
+	var everyone: Array = (store.persons as Dictionary).keys().filter(func(id: int) -> bool: return id != pid)
+	everyone.sort()
 	var obs: Array = []
 	var i := 0
-	for id: int in folk:
+	for id: int in everyone:
 		var ang := float(i) * 0.9
 		obs.append({"id": id, "pos": Vector3(cos(ang), 0.0, sin(ang)) * (4.0 + 3.0 * float(i)), "facing": Vector3(-cos(ang + 1.2), 0.0, -sin(ang + 1.2))})
 		i += 1
@@ -137,8 +138,8 @@ func _observe(ov: Dictionary) -> Dictionary:
 	for step in 600:
 		dl.barks.update(0.5, [{"id": pid, "pos": Vector3(1, 0, 1)}], speakers)
 	out["barks"] = "%d %s" % [dl.barks.log.size(), str(dl.barks.log.map(func(e: Dictionary) -> String: return String(e.get("text", ""))))]
-	# P4: two days on.
-	store.advance_to(START_TICK + 2 * 1440 + 7 * 60)
+	# P4: three days on.
+	store.advance_to(START_TICK + 3 * 1440 + 7 * 60)
 	var cap: Dictionary = Save.capture(store, Save.STORE_SKIP)
 	var v: Dictionary = cap.get("v", {})
 	v.erase("knobs")

@@ -1641,10 +1641,7 @@
         2.0
       ],
       "owner_decision": 3,
-      "reach": "live",
-      "proof": [
-        "res://tests/config_live/test_config_live_people.gd"
-      ]
+      "reach": "chronicle"
     },
     {
       "key": "politics.succession_laws",

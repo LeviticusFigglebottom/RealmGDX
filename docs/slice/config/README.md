@@ -66,7 +66,7 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
 
 ## Knobs
 
-Counts: **41 live, 47 chronicle (offered), 187 pending (not offered)**; 86 rules offered in all (hidden tier excluded).
+Counts: **40 live, 48 chronicle (offered), 187 pending (not offered)**; 86 rules offered in all (hidden tier excluded).
 Before this lane every one of the 275 had a row.
 
 ### Made live (proof test)
@@ -74,7 +74,7 @@ Before this lane every one of the 275 had a row.
 | knob | tier | what the player gets | proof |
 |---|---|---|---|
 | people.rumor_speed, people.deceit_rate, people.opinion_volatility, people.schedule_jitter | adv | two days after a witnessed theft: who knows, how the tale grew, opinions, where folk are | test_config_live_people |
-| dialogue.verbosity, dialogue.variety, dialogue.quirk_tics, dialogue.deed_talk, dialogue.persuasion_difficulty, content.whimsy, politics.law_harshness | basic/adv | the same conversations with four residents read differently | test_config_live_people |
+| dialogue.verbosity, dialogue.variety, dialogue.quirk_tics, dialogue.deed_talk, dialogue.persuasion_difficulty, content.whimsy | basic/adv | the same conversations with four residents read differently | test_config_live_people |
 | dialogue.bark_rate | adv | barks heard in five minutes among residents | test_config_live_people |
 | player.crime_witnesses | adv | who saw the same theft | test_config_live_people |
 | quests.density, quests.director_strength, content.dark_events, quests.moot_enabled, quests.clock_speed, quests.twist_rate, quests.complication_rate, quests.opening_hook, quests.arrival_director_days | basic/adv | the work posted over 14 days | test_config_live_quests |
@@ -114,6 +114,8 @@ Already live before, now proved and kept offered: `time.day_length_min`, `start.
 - Chronicle-sim (61 in the audit): 16 of the knobs the C++ reads did not change a 25-year history (list above);
   `settlement.size_distribution`, `settlement.max_tier`, `politics.succession_laws`, `sim.fire_lethality` only show
   with another value or more years than the first try (the test tries every edge).
+- `politics.law_harshness` in valley talk: `DialogueContext` hands it to the grammar, but the same conversations
+  read the same at 2.0 and 1.0 (test_config_live_people); it stays offered as a Chronicle knob (POL_Justice draws).
 - `camera.default` "LIVE-inn / client-pref": the Settings pref is live; the New Journey row's default contradicts it.
 
 ## Gates
