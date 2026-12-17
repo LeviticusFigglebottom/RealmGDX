@@ -392,11 +392,14 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 
 
 const GRADE_R := 6                # half window (cells) of the road grade: a 0.25 m step spreads over 3 m
+## How far (0.25 m steps) a road cell may lie off the averaged grade and still be drawn on it. At one step, the steep bends
+## of the barrow road left single cells standing out of the ramp as loose dark cubes.
+const GRADE_TOLERANCE := 3.0
 
 
 ## [smooth flags on the padded W x W cell grid, corner heights (units) on the (W + 1)^2 corner grid]. Corner k
 ## of the padded grid is the low corner of padded cell k. A cell is smooth when it is road, every corner is within
-## one step of its own height and at least one corner differs from it (flat road stays in the greedy mesh).
+## GRADE_TOLERANCE steps of its own height and at least one corner differs from it (flat road stays in the greedy mesh).
 static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> Array:
 	const T := F.TILE
 	const W := T + 2
@@ -467,7 +470,7 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 			var differs := false
 			for q: int in [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]:
 				var v := ch[q]
-				if is_nan(v) or absf(v - c) > 1.0:
+				if is_nan(v) or absf(v - c) > GRADE_TOLERANCE:
 					ok = false
 					break
 				if absf(v - c) > 0.02:
@@ -522,6 +525,9 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 		var q1 := b
 		var q2 := Vector3(b.x, ny, b.z)
 		var q3 := Vector3(a.x, ny, a.z)
+		if minf(absf(da), absf(db)) > SEAM_M and (da > 0.0) == (db > 0.0):
+			_bank_seam(buf, a, b, ny, out if da > 0.0 else -out, _class[mb >> 2] == 0, col)
+			continue
 		if da >= -0.001 and db >= -0.001:
 			_quad_facing(buf, q0, q1, q2, q3, out, seam)
 		elif da <= 0.001 and db <= 0.001:
@@ -531,13 +537,45 @@ static func _emit_graded(buf: _Buf, i: int, j: int, ch: PackedFloat32Array, c: i
 			_quad_facing(buf, q0, q1, q2, q3, -out, seam)
 
 
+## A seam taller than SEAM_M is a bank beside the road, and shows what a bank is made of: a lip of turf, then earth or
+## (from 1 m) rock in the same absolute 0.5 m courses as the risers. It was one sheet in the verge's own green.
+const SEAM_M := 0.3
+
+static func _bank_seam(buf: _Buf, a: Vector3, b: Vector3, ny: float, nrm: Vector3, turf: bool, top_col: Color) -> void:
+	var cs := F.CELL
+	var above := ny > a.y                       # the bank stands over the road
+	var hi := ny if above else minf(a.y, b.y)
+	var lo := maxf(a.y, b.y) if above else ny
+	var rock := absf(hi - lo) >= 4.0 * cs - 0.01
+	var y := hi
+	var first := true
+	var col := _earth[0]
+	while y > lo + 0.001:
+		var band := int(floor((y - 0.001) / (2.0 * cs)))
+		var yl := maxf(lo, float(band) * 2.0 * cs)
+		var kind := KIND_STONE if rock else KIND_SOIL
+		if first and turf:
+			yl = maxf(lo, y - cs)
+			col = Color(top_col.r * 0.74, top_col.g * 0.74, top_col.b * 0.74, 1.0)
+			kind = KIND_GRASS
+		else:
+			col = _strata[posmod(band * 5 + (band >> 2), _strata.size())] if rock else _earth[posmod(band, _earth.size())]
+		first = false
+		_quad_facing(buf, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z), Vector3(b.x, yl, b.z), Vector3(a.x, yl, a.z), nrm, col, kind)
+		y = yl
+	# The sliver between the level courses and the ramp's own slope.
+	if absf(a.y - b.y) > 0.001:
+		var lev := lo if above else hi
+		_quad_facing(buf, Vector3(a.x, lev, a.z), Vector3(b.x, lev, b.z), b, a, nrm, col, KIND_STONE if rock else KIND_SOIL)
+
+
 ## A quad whose front face looks along `nrm` (front faces wind opposite to (p1 - p0) x (p2 - p0) here, as the
 ## risers above do).
-static func _quad_facing(buf: _Buf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, col: Color) -> void:
+static func _quad_facing(buf: _Buf, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nrm: Vector3, col: Color, kind := KIND_SOIL) -> void:
 	var cr := (p1 - p0).cross(p2 - p0)
 	if cr.length_squared() < 1e-10:
 		cr = (p2 - p0).cross(p3 - p0)
 	if cr.dot(nrm) > 0.0:
-		buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, KIND_SOIL, false)
+		buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false)
 	else:
-		buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, KIND_SOIL, false)
+		buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false)

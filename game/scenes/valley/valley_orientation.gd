@@ -20,6 +20,8 @@ extends Node
 
 const NODE_NAME := "ValleyOrientation"
 const LineT := preload("res://quests/orientation/orientation_line.gd")
+const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
+const UiKeycapT := preload("res://ui/kit/ui_keycap.gd")
 const AT_FLAGON_M := 4.5
 const BARROW_REACH_M := 12.0
 const CRAG_OUTLAWS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
@@ -42,6 +44,7 @@ var _bought_seen := -1
 var _beat_sig := ""
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
 
 
 static func of(valley: Node) -> ValleyOrientation:
@@ -148,6 +151,8 @@ func tick(_dt: float) -> void:
 		return
 	_poll_facts()
 	_sync_card()
+	if _choice != null and not l.offer_pending(slot):
+		_close_road_choice()      # answered elsewhere (the journal, the card)
 
 
 # ------------------------------------------------------------------ the line and its places
@@ -537,11 +542,24 @@ func _resolve_tokens(t: String) -> String:
 		var act := String(map[tok])
 		var label := act if tok == "{move}" else String(fallback.get(act, act))
 		if tok != "{move}" and binder is InputBinder and (binder as InputBinder).has_action(act):
-			var disp := (binder as InputBinder).get_binding_display(slot, act)
-			if disp != "" and disp != "Unbound":
+			var disp := _bound_name(binder as InputBinder, act)
+			if disp != "":
 				label = disp
 		out = out.replace(tok, label)
 	return out
+
+
+## What the player presses for `act` on the device in hand: the pad's button when a pad is connected, else the keys.
+func _bound_name(binder: InputBinder, act: String) -> String:
+	var eff := binder.get_effective_binding(slot, act)
+	if eff.is_empty():
+		return ""
+	if eff["gamepad"] != null and UiKeycapT.pad_connected():
+		return InputBinder.human_label(eff["gamepad"])
+	var names := PackedStringArray()
+	for k: Variant in (eff["keys"] as Array):
+		names.append(InputBinder.human_label(k))
+	return " / ".join(names)
 
 
 func card_beat() -> Dictionary:
@@ -566,6 +584,8 @@ func _sync_card() -> void:
 	if ov == null or not ov.has_method(&"set_quest_beat"):
 		return
 	var b := card_beat()
+	if ValleyArrival.is_arriving(host):
+		b = {}                    # the first sight of the village is the village; the start choice has its own panel
 	var sig := JSON.stringify(b)
 	if sig == _beat_sig:
 		return
@@ -575,7 +595,7 @@ func _sync_card() -> void:
 		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
 		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
 		# owns the card it is shown, and it goes quiet again when the line ends.
-		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot))
+		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot) or ValleyArrival.is_arriving(host))
 
 
 func _wire_ui() -> void:
@@ -631,6 +651,47 @@ func choose(action_id: String) -> bool:
 			if host.has_method(&"action_open_realm_hub"):
 				return bool(host.call(&"action_open_realm_hub", &"journal"))
 	return false
+
+
+## Asks the start choice on its own panel (prod-first-look: it was two small buttons on the corner card, out of reach of
+## a captured cursor). Nothing to ask once it is answered; the card and the journal keep it if the player puts it off.
+func ask_road_choice() -> bool:
+	var l := line()
+	var orch: Variant = host.get(&"hud_orchestrator")
+	if l == null or not l.offer_pending(slot) or is_asking(host) or not (orch is Node) or not is_instance_valid(orch) \
+			or bool(host.call(&"_is_any_modal_open")):
+		return false
+	_choice = RoadChoicePanel.new()
+	_choice.configure(LineT.data().get("offer", {}) as Dictionary, float((orch as Object).get(&"text_scale")))
+	var layer := CanvasLayer.new()
+	layer.name = "RoadChoiceLayer"
+	layer.layer = UiMetricsT.LAYER_WINDOW
+	add_child(layer)
+	layer.add_child(_choice)
+	_choice.chosen.connect(_on_road_choice)
+	_choice.open()
+	host.call(&"sync_modal_input_state", true)
+	return true
+
+
+## True while the start choice is on the screen (a modal: LivingValley frees the cursor and holds the hero still).
+static func is_asking(valley: Node) -> bool:
+	var o := valley.get_node_or_null(NODE_NAME) as ValleyOrientation
+	return o != null and o._choice != null and is_instance_valid(o._choice) and not o._choice.is_queued_for_deletion()
+
+
+func _on_road_choice(id: String) -> void:
+	_close_road_choice()
+	if id != "later":
+		choose(id)
+
+
+func _close_road_choice() -> void:
+	if _choice == null or not is_instance_valid(_choice):
+		return
+	_choice.get_parent().queue_free()
+	_choice = null
+	host.call(&"sync_modal_input_state", true)
 
 
 func _toast(msg: String) -> void:

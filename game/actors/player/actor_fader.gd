@@ -18,6 +18,7 @@ const LINE_FULL_M := 0.45
 const LINE_NONE_M := 0.90
 const LENS_FULL_M := 1.30
 const LENS_NONE_M := 2.40
+const LENS_GONE_M := 0.60         # so near that even the ghost is a screen of dots over half the view: not drawn at all
 const HERO_CLEAR_M := 0.35       # the sight line is tested up to this far short of the hero
 const MAX_FADE := 0.85
 const RATE := 6.0                # fade units a second (full fade in about 0.14 s)
@@ -47,7 +48,7 @@ static func wanted(lens: Vector3, hero_point: Vector3, feet: Vector3, height: fl
 		var pts := Geometry3D.get_closest_points_between_segments(lens, stop, a, b)
 		var gap := pts[0].distance_to(pts[1])
 		f = maxf(f, 1.0 - smoothstep(LINE_FULL_M, LINE_NONE_M, gap))
-	return clampf(f, 0.0, 1.0) * MAX_FADE
+	return maxf(clampf(f, 0.0, 1.0) * MAX_FADE, 1.0 - smoothstep(LENS_GONE_M, LENS_GONE_M + 0.35, near_lens))
 
 
 static func _related(rig: Node, other: Node) -> bool:
