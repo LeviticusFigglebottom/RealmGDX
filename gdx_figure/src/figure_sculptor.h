@@ -1,0 +1,84 @@
+#pragma once
+#include <godot_cpp/classes/mesh.hpp>
+#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/packed_vector2_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
+#include <cstdint>
+#include <vector>
+
+namespace godot {
+
+// Sculpts a person from a list of operations (game/rig/figure/figure_ops.gd writes the list) into fine voxel grids,
+// one per bone, and meshes them with merged faces. Data in, arrays out: no nodes, no rendering calls, no shared
+// state, so any worker thread may run one. The same list at another resolution gives the same silhouette, which is
+// how the distant mesh is made.
+class FigureSculptor : public RefCounted {
+	GDCLASS(FigureSculptor, RefCounted)
+
+	struct Mat {
+		std::vector<Color> ramp; // lit -> dark, linear
+		float surface = 0.0f;
+		bool glow = false;
+	};
+	struct Grid {
+		bool used = false;
+		int ox = 0, oy = 0, oz = 0; // first cell, in figure cells
+		int sx = 0, sy = 0, sz = 0;
+		std::vector<float> d;
+		std::vector<uint8_t> mat; // 0 = air, else material + 1
+		std::vector<int8_t> lvl;  // shade offset, sixteenths of a ramp step
+		inline bool in(int x, int y, int z) const { return x >= 0 && y >= 0 && z >= 0 && x < sx && y < sy && z < sz; }
+		inline size_t at(int x, int y, int z) const { return (size_t)x + (size_t)sx * ((size_t)z + (size_t)sz * (size_t)y); }
+		inline uint8_t get(int x, int y, int z) const { return in(x, y, z) ? mat[at(x, y, z)] : 0; }
+	};
+	struct Region {
+		int bone = 0, x0 = 0, y0 = 0, w = 0, h = 0; // figure cells; y0 = lowest row
+		float u0 = 0, v0 = 0, cs = 0.25f;            // code lattice: left edge, top edge, cell size
+		int cols = 0, rows = 0, depth = 1;
+		std::vector<int> zs;
+		std::vector<uint8_t> mat;
+		std::vector<int8_t> lvl;
+	};
+
+	std::vector<Mat> mats;
+	std::vector<Vector3> joints; // per bone, figure units from the root
+	std::vector<Grid> grids;
+	std::vector<Region> regions;
+	int res = 4;
+
+	struct Op;
+	struct Out;
+	struct Space;
+	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
+	float prim(const Op &o, const Vector3 &p, float &along) const;
+	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
+	float pattern(const Op &o, const Vector3 &p, float along) const;
+	void run(const Op &o);
+	void stamp(const Op &o);
+	void region(const Op &o);
+	void plate(const Op &o);
+	static Grid downsample(const Grid &g, int f);
+	static Grid laid(const Grid &to, const Grid &from);
+	void mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, Out &out, bool skinned) const;
+
+protected:
+	static void _bind_methods();
+
+public:
+	void set_materials(const PackedColorArray &colors, const PackedInt32Array &counts, const PackedInt32Array &surfaces);
+	void set_joints(const PackedVector3Array &j);
+	// Runs the list at `cells_per_unit` cells per figure unit (1/16 m). Returns the number of solid cells.
+	int sculpt(const PackedFloat32Array &ops, int cells_per_unit);
+	// Mesh arrays (Mesh.ARRAY_MAX) for some bones, every cell `factor` fine cells wide. `folded` = pairs
+	// [from, to]: those bones' cells are first laid over another bone's (the resting face onto the head).
+	Array bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const;
+	// The box of a bone's solid cells, figure units relative to the bone's joint.
+	AABB bone_box(int bone) const;
+	int cell_count(int bone) const;
+	int64_t digest() const;
+};
+
+} // namespace godot

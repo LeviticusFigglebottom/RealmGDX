@@ -1,0 +1,1235 @@
+#include "figure_sculptor.h"
+#include <godot_cpp/core/class_db.hpp>
+#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <cstring>
+
+using namespace godot;
+
+static const float S = 1.0f / 16.0f;
+static const float FAR_D = 1.0e3f;
+static const int NONE = INT_MIN;
+
+// Header of one operation in the list; the primitive's own numbers follow.
+enum { H_PRIM, H_BONE, H_MAT, H_MODE, H_BLEND, H_SHADE, H_PAT, H_PFREQ, H_PSHADE, H_PDEPTH, H_ONLY, H_THICK, H_MAT2, H_COUNT, HEADER };
+enum { P_ELL, P_BOX, P_CONE, P_LOFT, P_TUBE, P_STAMP, P_REGION, P_PLATE };
+enum { M_ADD, M_CUT, M_PAINT, M_SHELL, M_FILL };
+enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE };
+
+struct FigureSculptor::Op {
+	const float *p = nullptr;
+	int prim = 0, bone = 0, mat = 0, mode = 0, pat = 0, only = -1, mat2 = -1, n = 0;
+	float k = 0, shade = 0, pfreq = 0, pshade = 0, pdepth = 0, thick = 0;
+	float m[9] = { 1, 0, 0, 0, 1, 0, 0, 0, 1 }; // inverse rotation for ELL and BOX
+	bool rot = false;
+};
+
+static inline float h3(int x, int y, int z) {
+	uint32_t u = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u + (uint32_t)z * 2147483647u;
+	u = (u ^ (u >> 13)) * 1274126177u;
+	u ^= u >> 16;
+	return (float)(u & 0xffffffu) / 16777216.0f;
+}
+static inline float mixf(float a, float b, float t) { return a + (b - a) * t; }
+static inline float clampf(float v, float a, float b) { return v < a ? a : (v > b ? b : v); }
+static float noise3(float x, float y, float z) {
+	int xi = (int)std::floor(x), yi = (int)std::floor(y), zi = (int)std::floor(z);
+	float fx = x - xi, fy = y - yi, fz = z - zi;
+	fx = fx * fx * (3 - 2 * fx);
+	fy = fy * fy * (3 - 2 * fy);
+	fz = fz * fz * (3 - 2 * fz);
+	float a = mixf(mixf(h3(xi, yi, zi), h3(xi + 1, yi, zi), fx), mixf(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), fx), fy);
+	float b = mixf(mixf(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), fx), mixf(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), fx), fy);
+	return mixf(a, b, fz);
+}
+
+void FigureSculptor::set_materials(const PackedColorArray &colors, const PackedInt32Array &counts, const PackedInt32Array &surfaces) {
+	mats.clear();
+	int at = 0;
+	for (int i = 0; i < counts.size() && i < 250; i++) {
+		Mat m;
+		for (int k = 0; k < counts[i] && at < colors.size(); k++) {
+			m.ramp.push_back(colors[at++]);
+		}
+		if (m.ramp.empty()) {
+			m.ramp.push_back(Color(1, 0, 1));
+		}
+		int s = i < surfaces.size() ? surfaces[i] : 0;
+		m.glow = s >= 256;
+		m.surface = (float)(s & 255);
+		mats.push_back(m);
+	}
+}
+
+void FigureSculptor::set_joints(const PackedVector3Array &j) {
+	joints.resize(j.size());
+	for (int i = 0; i < j.size(); i++) {
+		joints[i] = j[i];
+	}
+}
+
+// ---------- primitives: signed distance in figure units, close to true near the surface ----------
+
+static inline float ell(float x, float y, float z, float rx, float ry, float rz) {
+	float a = x / rx, b = y / ry, c = z / rz;
+	float k0 = std::sqrt(a * a + b * b + c * c);
+	if (k0 < 1e-4f) {
+		return -std::min(rx, std::min(ry, rz));
+	}
+	a /= rx;
+	b /= ry;
+	c /= rz;
+	return k0 * (k0 - 1.0f) / std::sqrt(a * a + b * b + c * c);
+}
+
+static inline float rcone(const Vector3 &p, const float *a, float ra, const float *b, float rb, float fx, float fz, float &t) {
+	float px = (p.x - a[0]) / fx, py = p.y - a[1], pz = (p.z - a[2]) / fz;
+	float bx = (b[0] - a[0]) / fx, by = b[1] - a[1], bz = (b[2] - a[2]) / fz;
+	float l2 = bx * bx + by * by + bz * bz;
+	t = l2 > 1e-8f ? clampf((px * bx + py * by + pz * bz) / l2, 0.0f, 1.0f) : 0.0f;
+	float qx = px - bx * t, qy = py - by * t, qz = pz - bz * t;
+	float k = std::min(1.0f, std::min(fx, fz));
+	return (std::sqrt(qx * qx + qy * qy + qz * qz) - mixf(ra, rb, t)) * k;
+}
+
+// Section lists are interpolated with a clamped cubic, so a waist is a curve and never overshoots.
+static inline float cub(float p0, float p1, float p2, float p3, float t) {
+	float m1 = (p2 - p0) * 0.5f, m2 = (p3 - p1) * 0.5f;
+	float t2 = t * t, t3 = t2 * t;
+	float v = (2 * t3 - 3 * t2 + 1) * p1 + (t3 - 2 * t2 + t) * m1 + (-2 * t3 + 3 * t2) * p2 + (t3 - t2) * m2;
+	return clampf(v, std::min(p1, p2), std::max(p1, p2));
+}
+
+// Superellipse of power n: 2 is an ellipse, 4 is nearly a rounded box.
+static inline float section(float u, float v, float r1, float r2, int n) {
+	float a = std::fabs(u) / r1, b = std::fabs(v) / r2;
+	float an = a, bn = b; // a^(n-1)
+	for (int i = 2; i < n; i++) {
+		an *= a;
+		bn *= b;
+	}
+	float s = an * a + bn * b;
+	if (s < 1e-9f) {
+		return -std::min(r1, r2);
+	}
+	float f = n == 2 ? std::sqrt(s) : (n == 4 ? std::sqrt(std::sqrt(s)) : std::cbrt(s));
+	float fn = f;
+	for (int i = 2; i < n; i++) {
+		fn *= f;
+	}
+	float ga = an / fn / r1, gb = bn / fn / r2;
+	return (f - 1.0f) / std::sqrt(ga * ga + gb * gb + 1e-12f);
+}
+
+float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along) const {
+	const float *q = o.p;
+	along = 0.0f;
+	switch (o.prim) {
+		case P_ELL:
+		case P_BOX: {
+			// centre, half size, rotation (YXZ radians), and for a box its corner radius
+			float x = p.x - q[0], y = p.y - q[1], z = p.z - q[2];
+			if (o.rot) {
+				float a = o.m[0] * x + o.m[1] * y + o.m[2] * z, b = o.m[3] * x + o.m[4] * y + o.m[5] * z, c = o.m[6] * x + o.m[7] * y + o.m[8] * z;
+				x = a;
+				y = b;
+				z = c;
+			}
+			along = clampf(0.5f - y / (2.0f * q[4]), 0.0f, 1.0f);
+			if (o.prim == P_ELL) {
+				return ell(x, y, z, q[3], q[4], q[5]);
+			}
+			float r = q[9];
+			float dx = std::fabs(x) - q[3] + r, dy = std::fabs(y) - q[4] + r, dz = std::fabs(z) - q[5] + r;
+			float ax = std::max(dx, 0.0f), ay = std::max(dy, 0.0f), az = std::max(dz, 0.0f);
+			return std::sqrt(ax * ax + ay * ay + az * az) + std::min(std::max(dx, std::max(dy, dz)), 0.0f) - r;
+		}
+		case P_CONE:
+			return rcone(p, q, q[3], q + 4, q[7], q[8], q[9], along);
+		case P_TUBE: {
+			// flatten x, flatten z, then x y z r per point
+			int n = (o.n - 2) / 4;
+			float best = FAR_D;
+			for (int i = 0; i + 1 < n; i++) {
+				float t;
+				const float *a = q + 2 + i * 4;
+				float d = rcone(p, a, a[3], a + 4, a[7], q[0], q[1], t);
+				if (d < best) {
+					best = d;
+					along = ((float)i + t) / (float)(n - 1);
+				}
+			}
+			return best;
+		}
+		case P_LOFT: {
+			// axis (0 y, 1 z, 2 x), power, then t c1 c2 r1 r2 per section (t rising)
+			int ax = (int)q[0], pw = (int)q[1];
+			int n = (o.n - 2) / 5;
+			const float *s = q + 2;
+			float t = ax == 0 ? p.y : (ax == 1 ? p.z : p.x);
+			float u = ax == 2 ? p.z : p.x, v = ax == 0 ? p.z : p.y;
+			float t0 = s[0], t1 = s[(n - 1) * 5];
+			float tc = clampf(t, t0, t1);
+			int i = 0;
+			while (i + 2 < n && tc > s[(i + 1) * 5]) {
+				i++;
+			}
+			const float *a = s + i * 5, *b = s + (i + 1) * 5;
+			const float *z0 = i > 0 ? a - 5 : a, *z1 = i + 2 < n ? b + 5 : b;
+			float w = (tc - a[0]) / std::max(b[0] - a[0], 1e-5f);
+			float c1 = cub(z0[1], a[1], b[1], z1[1], w), c2 = cub(z0[2], a[2], b[2], z1[2], w);
+			float r1 = cub(z0[3], a[3], b[3], z1[3], w), r2 = cub(z0[4], a[4], b[4], z1[4], w);
+			along = 1.0f - (tc - t0) / std::max(t1 - t0, 1e-5f);
+			float d = section(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw);
+			float e = std::max(t0 - t, t - t1);
+			if (e <= 0.0f) {
+				return std::max(d, e);
+			}
+			return d <= 0.0f ? e : std::sqrt(d * d + e * e);
+		}
+	}
+	return FAR_D;
+}
+
+void FigureSculptor::bounds(const Op &o, Vector3 &lo, Vector3 &hi) const {
+	const float *q = o.p;
+	lo = Vector3(FAR_D, FAR_D, FAR_D);
+	hi = Vector3(-FAR_D, -FAR_D, -FAR_D);
+	auto inc = [&](float x, float y, float z, float rx, float ry, float rz) {
+		lo.x = std::min(lo.x, x - rx);
+		lo.y = std::min(lo.y, y - ry);
+		lo.z = std::min(lo.z, z - rz);
+		hi.x = std::max(hi.x, x + rx);
+		hi.y = std::max(hi.y, y + ry);
+		hi.z = std::max(hi.z, z + rz);
+	};
+	switch (o.prim) {
+		case P_ELL:
+		case P_BOX: {
+			float e[3];
+			for (int c = 0; c < 3; c++) {
+				e[c] = std::fabs(o.m[c]) * q[3] + std::fabs(o.m[3 + c]) * q[4] + std::fabs(o.m[6 + c]) * q[5];
+			}
+			inc(q[0], q[1], q[2], e[0], e[1], e[2]);
+			break;
+		}
+		case P_CONE:
+			inc(q[0], q[1], q[2], q[3] * q[8], q[3], q[3] * q[9]);
+			inc(q[4], q[5], q[6], q[7] * q[8], q[7], q[7] * q[9]);
+			break;
+		case P_TUBE:
+			for (int i = 0; i < (o.n - 2) / 4; i++) {
+				const float *a = q + 2 + i * 4;
+				inc(a[0], a[1], a[2], a[3] * q[0], a[3], a[3] * q[1]);
+			}
+			break;
+		case P_LOFT:
+			for (int i = 0; i < (o.n - 2) / 5; i++) {
+				const float *a = q + 2 + i * 5;
+				if (q[0] == 0.0f) {
+					inc(a[1], a[0], a[2], a[3], 0, a[4]);
+				} else if (q[0] == 1.0f) {
+					inc(a[1], a[2], a[0], a[3], a[4], 0);
+				} else {
+					inc(a[0], a[2], a[1], 0, a[4], a[3]);
+				}
+			}
+			break;
+	}
+}
+
+// ---------- surface patterns: -1..1, used for shade and (in the same breath) depth ----------
+
+float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const {
+	float f = o.pfreq;
+	switch (o.pat) {
+		case T_STRANDS: {
+			// hair: ridges that run down the head, each with its own tone
+			float a = std::atan2(p.x, p.z) * f + std::sin(p.y * 1.3f) * 0.35f;
+			float c = std::floor(a);
+			float r = a - c;
+			return (h3((int)c, 7, 3) * 2.0f - 1.0f) * 0.7f + (std::fabs(r - 0.5f) > 0.34f ? 0.6f : -0.3f);
+		}
+		case T_MAIL: {
+			int a = (int)std::floor((p.x + p.z) * f), b = (int)std::floor(p.y * f);
+			return ((a + b) & 1) ? 0.8f : -0.5f;
+		}
+		case T_QUILT: {
+			float a = std::atan2(p.x, p.z) * 3.0f * f, b = p.y * f;
+			float u = a + b, v = a - b;
+			float du = std::fabs(u - std::floor(u) - 0.5f), dv = std::fabs(v - std::floor(v) - 0.5f);
+			return std::max(du, dv) > 0.40f ? 1.0f : -0.15f;
+		}
+		case T_FOLDS: {
+			float a = std::atan2(p.x, p.z);
+			float w = noise3(p.x * 0.35f + 9.0f, p.y * 0.12f, p.z * 0.35f + 4.0f) * 2.4f;
+			return std::sin(a * f + w) * (0.35f + 0.65f * along);
+		}
+		case T_PLAID: {
+			float a = std::fabs(p.x) > std::fabs(p.z) ? p.z : p.x;
+			float u = a * f - std::floor(a * f), v = p.y * f - std::floor(p.y * f);
+			return (u < 0.38f ? 1.0f : 0.0f) + (v < 0.38f ? 1.0f : 0.0f) - 1.0f;
+		}
+		case T_FUR: {
+			float n = noise3(p.x * f, p.y * f * 0.6f, p.z * f);
+			float m = h3((int)std::floor(p.x * 4.0f), (int)std::floor(p.y * 2.0f), (int)std::floor(p.z * 4.0f));
+			return (n * 0.65f + m * 0.35f) * 2.0f - 1.0f;
+		}
+		case T_ROWS: {
+			float r = p.y * f - std::floor(p.y * f);
+			return r < 0.28f ? 1.0f : (r > 0.72f ? -0.6f : 0.0f);
+		}
+		case T_WOOD:
+			return noise3(p.x * f * 3.0f, p.y * 0.5f, p.z * f * 3.0f) * 2.0f - 1.0f;
+		case T_STUBBLE:
+			return h3((int)std::floor(p.x * 4.0f + 0.01f), (int)std::floor(p.y * 4.0f + 0.01f), (int)std::floor(p.z * 4.0f + 0.01f)) > 0.45f ? 1.0f : 0.0f;
+	}
+	return 0.0f;
+}
+
+// ---------- running the list ----------
+
+void FigureSculptor::run(const Op &o) {
+	Grid &g = grids[o.bone];
+	if (!g.used) {
+		return;
+	}
+	Vector3 lo, hi;
+	bounds(o, lo, hi);
+	float cell = 1.0f / (float)res;
+	float margin = cell;
+	if (o.mode == M_ADD) {
+		margin = o.prim == P_TUBE && o.k < 0.3f ? 0.3f : std::max(o.k, 0.7f);
+	} else if (o.mode == M_CUT) {
+		margin = std::max(o.k, cell);
+	}
+	margin += std::fabs(o.pdepth);
+	// a pattern only matters where it can be seen: not deeper than a few cells under the surface
+	float deep = o.mode == M_ADD || o.mode == M_FILL ? -4.0f * cell - std::fabs(o.pdepth) : -FAR_D;
+	float reach = o.thick + std::fabs(o.pdepth);
+	float buried = o.mode == M_ADD ? -1.5f - o.k : (o.mode == M_PAINT ? -4.0f * cell : -FAR_D * 2.0f);
+	int x0 = std::max((int)std::floor((lo.x - margin) * res) - g.ox, 0), x1 = std::min((int)std::ceil((hi.x + margin) * res) - g.ox, g.sx);
+	int y0 = std::max((int)std::floor((lo.y - margin) * res) - g.oy, 0), y1 = std::min((int)std::ceil((hi.y + margin) * res) - g.oy, g.sy);
+	int z0 = std::max((int)std::floor((lo.z - margin) * res) - g.oz, 0), z1 = std::min((int)std::ceil((hi.z + margin) * res) - g.oz, g.sz);
+	for (int y = y0; y < y1; y++) {
+		for (int z = z0; z < z1; z++) {
+			for (int x = x0; x < x1; x++) {
+				size_t i = g.at(x, y, z);
+				if (o.mode == M_PAINT && (!g.mat[i] || (o.only >= 0 && g.mat[i] != o.only + 1))) {
+					continue;
+				}
+				if ((o.mode == M_CUT && !g.mat[i]) || (o.mode == M_FILL && g.mat[i])) {
+					continue;
+				}
+				// what is buried, or out of a cloth's reach, changes nothing anyone sees
+				float was = g.d[i];
+				if (o.mode == M_SHELL ? was >= reach : was < buried) {
+					continue;
+				}
+				Vector3 p(((float)(x + g.ox) + 0.5f) * cell, ((float)(y + g.oy) + 0.5f) * cell, ((float)(z + g.oz) + 0.5f) * cell);
+				float along;
+				float di = prim(o, p, along);
+				if (di > margin) {
+					continue;
+				}
+				float pv = 0.0f;
+				if (o.pat != T_NONE && di > deep) {
+					pv = pattern(o, p, along);
+					di += pv * o.pdepth;
+				}
+				int lv = (int)std::lround((o.shade + pv * o.pshade) * 16.0f);
+				lv = std::max(-120, std::min(120, lv));
+				int mat = (o.mat2 >= 0 && pv > 0.5f) ? o.mat2 : o.mat;
+				float d0 = g.d[i];
+				switch (o.mode) {
+					case M_ADD:
+					case M_FILL: {
+						float dn = std::min(d0, di);
+						if (o.k > 0.0f) {
+							float h = std::max(o.k - std::fabs(d0 - di), 0.0f) / o.k;
+							dn -= h * h * o.k * 0.25f;
+						}
+						g.d[i] = dn;
+						if (dn < 0.0f && (di <= d0 || !g.mat[i])) {
+							g.mat[i] = (uint8_t)(mat + 1);
+							g.lvl[i] = (int8_t)lv;
+						}
+						break;
+					}
+					case M_CUT: {
+						float dn = std::max(d0, -di);
+						if (o.k > 0.0f) {
+							float h = std::max(o.k - std::fabs(d0 + di), 0.0f) / o.k;
+							dn += h * h * o.k * 0.25f;
+						}
+						g.d[i] = dn;
+						if (dn >= 0.0f) {
+							g.mat[i] = 0;
+							g.lvl[i] = 0;
+						} else if (o.mat >= 0 && di < cell * 1.3f) {
+							g.mat[i] = (uint8_t)(mat + 1);
+							g.lvl[i] = (int8_t)lv;
+						}
+						break;
+					}
+					case M_PAINT:
+						if (di < 0.0f) {
+							if (o.mat >= 0) {
+								g.mat[i] = (uint8_t)(mat + 1);
+								g.lvl[i] = (int8_t)lv;
+							} else {
+								g.lvl[i] = (int8_t)std::max(-120, std::min(120, (int)g.lvl[i] + lv));
+							}
+						}
+						break;
+					case M_SHELL: {
+						// cloth: everything within `thick` of what is there already, inside the primitive
+						if (di >= 0.0f) {
+							break;
+						}
+						float dn = d0 - o.thick + pv * o.pdepth;
+						if (dn < 0.0f && (o.only < 0 || !g.mat[i] || g.mat[i] == o.only + 1)) {
+							g.mat[i] = (uint8_t)(mat + 1);
+							g.lvl[i] = (int8_t)lv;
+							g.d[i] = std::min(d0, dn);
+						}
+						break;
+					}
+				}
+			}
+		}
+	}
+}
+
+static inline void decode(float c, int &mat, int &lvl, int &h) {
+	int v = (int)c - 1;
+	mat = v & 255;
+	lvl = ((v >> 8) & 255) - 128;
+	h = (v >> 16) - 1;
+}
+
+// Pixel art pressed onto a surface: dir, u0, v_top, cell, cols, rows, wmin, wmax, then codes row by row from the top.
+// Code 0 leaves the cell; else 1 + material + 256 * (shade + 128) + 65536 * (height + 1): height -1 carved, 0 flush, 1 proud.
+void FigureSculptor::stamp(const Op &o) {
+	Grid &g = grids[o.bone];
+	const float *q = o.p;
+	if (!g.used || o.n < 8) {
+		return;
+	}
+	int dir = (int)q[0];
+	float u0 = q[1], v0 = q[2], cs = q[3];
+	int cols = (int)q[4], rows = (int)q[5];
+	float wmin = q[6], wmax = q[7];
+	if (o.n < 8 + cols * rows) {
+		return;
+	}
+	float cell = 1.0f / (float)res;
+	bool zdir = dir < 2;
+	int sgn = (dir & 1) ? -1 : 1;
+	int nu = zdir ? g.sx : g.sz, nw = zdir ? g.sz : g.sx;
+	int ou = zdir ? g.ox : g.oz, ow = zdir ? g.oz : g.ox;
+	for (int y = 0; y < g.sy; y++) {
+		int j = (int)std::floor((v0 - ((float)(y + g.oy) + 0.5f) * cell) / cs);
+		if (j < 0 || j >= rows) {
+			continue;
+		}
+		for (int a = 0; a < nu; a++) {
+			int i = (int)std::floor((((float)(a + ou) + 0.5f) * cell - u0) / cs);
+			if (i < 0 || i >= cols) {
+				continue;
+			}
+			float c = q[8 + j * cols + i];
+			if (c < 1.0f) {
+				continue;
+			}
+			int mat, lvl, h;
+			decode(c, mat, lvl, h);
+			for (int s = 0; s < nw; s++) {
+				int w = sgn > 0 ? nw - 1 - s : s;
+				float wp = ((float)(w + ow) + 0.5f) * cell;
+				if (wp < wmin || wp > wmax) {
+					continue;
+				}
+				int x = zdir ? a : w, z = zdir ? w : a;
+				size_t at = g.at(x, y, z);
+				if (!g.mat[at]) {
+					continue;
+				}
+				int xf = zdir ? x : x + sgn, zf = zdir ? z + sgn : z;
+				int xb = zdir ? x : x - sgn, zb = zdir ? z - sgn : z;
+				size_t k = at;
+				if (h > 0 && g.in(xf, y, zf)) {
+					k = g.at(xf, y, zf);
+					g.d[k] = std::min(g.d[k], -0.5f * cell);
+				} else if (h < 0 && g.get(xb, y, zb)) {
+					g.mat[at] = 0;
+					g.d[at] = 0.5f * cell;
+					k = g.at(xb, y, zb);
+				}
+				g.mat[k] = (uint8_t)(mat + 1);
+				g.lvl[k] = (int8_t)lvl;
+				break;
+			}
+		}
+	}
+}
+
+// A window in the front of a bone that interchangeable plates fill (mouth shapes, brows):
+// id, u0, v_top, cell, cols, rows, depth, wmin, then the materials that belong to the face: where hair, a beard or a
+// hat lies in front, the window stays shut.
+void FigureSculptor::region(const Op &o) {
+	Grid &g = grids[o.bone];
+	const float *q = o.p;
+	int id = (int)q[0];
+	if (id < 0 || id > 31 || !g.used || o.n < 8) {
+		return;
+	}
+	if ((int)regions.size() <= id) {
+		regions.resize((size_t)id + 1);
+	}
+	Region &r = regions[id];
+	r = Region();
+	r.bone = o.bone;
+	r.u0 = q[1];
+	r.v0 = q[2];
+	r.cs = q[3];
+	r.cols = (int)q[4];
+	r.rows = (int)q[5];
+	r.depth = std::max(1, (int)q[6]);
+	r.x0 = (int)std::ceil(r.u0 * res - 0.5f);
+	r.w = (int)std::ceil((r.u0 + r.cols * r.cs) * res - 0.5f) - r.x0;
+	r.y0 = (int)std::ceil((r.v0 - r.rows * r.cs) * res - 0.5f);
+	r.h = (int)std::ceil(r.v0 * res - 0.5f) - r.y0;
+	r.zs.assign((size_t)(r.w * r.h), NONE);
+	r.mat.assign((size_t)(r.w * r.h), 0);
+	r.lvl.assign((size_t)(r.w * r.h), 0);
+	for (int b = 0; b < r.h; b++) {
+		for (int a = 0; a < r.w; a++) {
+			int x = r.x0 + a - g.ox, y = r.y0 + b - g.oy;
+			if (x < 0 || y < 0 || x >= g.sx || y >= g.sy) {
+				continue;
+			}
+			for (int z = g.sz - 1; z >= 0; z--) {
+				if (((float)(z + g.oz) + 0.5f) / (float)res < q[7]) {
+					break;
+				}
+				size_t i = g.at(x, y, z);
+				if (!g.mat[i]) {
+					continue;
+				}
+				bool own = o.n <= 8;
+				for (int e = 8; e < o.n && !own; e++) {
+					own = g.mat[i] == (int)q[e] + 1;
+				}
+				if (!own) {
+					break;
+				}
+				size_t k = (size_t)(b * r.w + a);
+				r.zs[k] = z + g.oz;
+				r.mat[k] = g.mat[i];
+				r.lvl[k] = g.lvl[i];
+				for (int e = 0; e < r.depth && z - e >= 0; e++) {
+					size_t j = g.at(x, y, z - e);
+					g.mat[j] = 0;
+					g.d[j] = 0.5f / (float)res;
+				}
+				int zb = z - r.depth;
+				if (zb >= 0) {
+					size_t j = g.at(x, y, zb);
+					if (!g.mat[j]) {
+						g.mat[j] = r.mat[k];
+						g.lvl[j] = r.lvl[k];
+						g.d[j] = -0.1f;
+					}
+				}
+				break;
+			}
+		}
+	}
+}
+
+// One filling of a window: region id, then codes row by row from the top (0 = the window's own surface).
+void FigureSculptor::plate(const Op &o) {
+	const float *q = o.p;
+	int id = (int)q[0];
+	if (id < 0 || id >= (int)regions.size()) {
+		return;
+	}
+	const Region &r = regions[id];
+	if (r.w <= 0 || o.n < 1 + r.cols * r.rows) {
+		return;
+	}
+	Grid &g = grids[o.bone];
+	if (!g.used) {
+		// one grid for every window, since a set of eyes or brows fills two of them
+		int lo[3] = { INT_MAX, INT_MAX, INT_MAX }, hi[3] = { INT_MIN, INT_MIN, INT_MIN };
+		for (const Region &e : regions) {
+			for (size_t k = 0; k < e.zs.size(); k++) {
+				if (e.zs[k] == NONE) {
+					continue;
+				}
+				int c[3] = { e.x0 + (int)k % e.w, e.y0 + (int)k / e.w, e.zs[k] };
+				for (int d = 0; d < 3; d++) {
+					lo[d] = std::min(lo[d], c[d] - (d == 2 ? e.depth : 0));
+					hi[d] = std::max(hi[d], c[d]);
+				}
+			}
+		}
+		if (hi[0] < lo[0]) {
+			return;
+		}
+		g.used = true;
+		g.ox = lo[0] - 1;
+		g.oy = lo[1] - 1;
+		g.oz = lo[2] - 1;
+		g.sx = hi[0] - lo[0] + 3;
+		g.sy = hi[1] - lo[1] + 3;
+		g.sz = hi[2] - lo[2] + 4;
+		size_t n = (size_t)g.sx * g.sy * g.sz;
+		g.d.assign(n, FAR_D);
+		g.mat.assign(n, 0);
+		g.lvl.assign(n, 0);
+	}
+	float cell = 1.0f / (float)res;
+	for (int b = 0; b < r.h; b++) {
+		for (int a = 0; a < r.w; a++) {
+			size_t k = (size_t)(b * r.w + a);
+			if (r.zs[k] == NONE) {
+				continue;
+			}
+			int i = (int)std::floor((((float)(r.x0 + a) + 0.5f) * cell - r.u0) / r.cs);
+			int j = (int)std::floor((r.v0 - ((float)(r.y0 + b) + 0.5f) * cell) / r.cs);
+			if (i < 0 || j < 0 || i >= r.cols || j >= r.rows) {
+				continue;
+			}
+			float c = q[1 + j * r.cols + i];
+			int mat = r.mat[k] - 1, lvl = r.lvl[k], h = 0;
+			if (c >= 1.0f) {
+				decode(c, mat, lvl, h);
+			}
+			int x = r.x0 + a - g.ox, y = r.y0 + b - g.oy, z = r.zs[k] - g.oz;
+			for (int e = -h; e < r.depth; e++) {
+				if (!g.in(x, y, z - e)) {
+					continue;
+				}
+				size_t t = g.at(x, y, z - e);
+				g.mat[t] = (uint8_t)(mat + 1);
+				g.lvl[t] = (int8_t)lvl;
+				g.d[t] = -0.5f * cell;
+			}
+		}
+	}
+}
+
+int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
+	res = std::max(1, std::min(p_res, 8));
+	regions.clear();
+	std::vector<Op> list;
+	const float *f = ops.ptr();
+	int64_t n = ops.size(), at = 0;
+	int top = 0;
+	while (at + HEADER <= n) {
+		const float *h = f + at;
+		Op o;
+		o.prim = (int)h[H_PRIM];
+		o.bone = (int)h[H_BONE];
+		o.mat = (int)h[H_MAT];
+		o.mode = (int)h[H_MODE];
+		o.k = h[H_BLEND];
+		o.shade = h[H_SHADE];
+		o.pat = (int)h[H_PAT];
+		o.pfreq = h[H_PFREQ];
+		o.pshade = h[H_PSHADE];
+		o.pdepth = h[H_PDEPTH];
+		o.only = (int)h[H_ONLY];
+		o.thick = h[H_THICK];
+		o.mat2 = (int)h[H_MAT2];
+		o.n = (int)h[H_COUNT];
+		at += HEADER;
+		if (o.n < 0 || at + o.n > n) {
+			break;
+		}
+		o.p = f + at;
+		at += o.n;
+		if (o.bone < 0 || o.bone > 63) {
+			continue;
+		}
+		if (o.prim == P_ELL || o.prim == P_BOX) {
+			float rx = o.p[6], ry = o.p[7], rz = o.p[8];
+			o.rot = rx != 0.0f || ry != 0.0f || rz != 0.0f;
+			float cx = std::cos(rx), sx = std::sin(rx), cy = std::cos(ry), sy = std::sin(ry), cz = std::cos(rz), sz = std::sin(rz);
+			// R = Ry * Rx * Rz (Godot's YXZ); stored transposed = inverse
+			float R[9] = { cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx, cx * sz, cx * cz, -sx, -sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx };
+			for (int a = 0; a < 3; a++) {
+				for (int b = 0; b < 3; b++) {
+					o.m[a * 3 + b] = R[b * 3 + a];
+				}
+			}
+		}
+		top = std::max(top, o.bone + 1);
+		list.push_back(o);
+	}
+	grids.assign((size_t)top, Grid());
+	std::vector<Vector3> lo((size_t)top, Vector3(FAR_D, FAR_D, FAR_D)), hi((size_t)top, Vector3(-FAR_D, -FAR_D, -FAR_D));
+	for (const Op &o : list) {
+		if (o.prim > P_TUBE || o.mode == M_CUT || o.mode == M_PAINT) {
+			continue;
+		}
+		Vector3 a, b;
+		bounds(o, a, b);
+		float m = std::fabs(o.pdepth);
+		if (o.mode == M_SHELL) {
+			// a shell only grows what is there: never past the bone's own box plus its thickness
+			if (lo[o.bone].x > hi[o.bone].x) {
+				continue;
+			}
+			float t = o.thick + m;
+			for (int c = 0; c < 3; c++) {
+				a[c] = std::max(a[c], lo[o.bone][c] - t);
+				b[c] = std::min(b[c], hi[o.bone][c] + t);
+			}
+			m = 0.0f;
+		} else {
+			m += o.k * 0.25f;
+		}
+		for (int c = 0; c < 3; c++) {
+			lo[o.bone][c] = std::min(lo[o.bone][c], a[c] - m);
+			hi[o.bone][c] = std::max(hi[o.bone][c], b[c] + m);
+		}
+	}
+	for (int b = 0; b < top; b++) {
+		if (lo[b].x > hi[b].x) {
+			continue;
+		}
+		Grid &g = grids[b];
+		g.used = true;
+		g.ox = (int)std::floor(lo[b].x * res) - 2;
+		g.oy = (int)std::floor(lo[b].y * res) - 2;
+		g.oz = (int)std::floor(lo[b].z * res) - 2;
+		g.sx = (int)std::ceil(hi[b].x * res) + 2 - g.ox;
+		g.sy = (int)std::ceil(hi[b].y * res) + 2 - g.oy;
+		g.sz = (int)std::ceil(hi[b].z * res) + 2 - g.oz;
+		size_t c = (size_t)g.sx * g.sy * g.sz;
+		if (c > 4000000) {
+			g = Grid();
+			continue;
+		}
+		g.d.assign(c, FAR_D);
+		g.mat.assign(c, 0);
+		g.lvl.assign(c, 0);
+	}
+	for (const Op &o : list) {
+		if (o.prim == P_STAMP) {
+			stamp(o);
+		} else if (o.prim == P_REGION) {
+			region(o);
+		} else if (o.prim == P_PLATE) {
+			plate(o);
+		} else {
+			run(o);
+		}
+	}
+	int total = 0;
+	for (Grid &g : grids) {
+		g.d.clear();
+		g.d.shrink_to_fit();
+		for (uint8_t m : g.mat) {
+			total += m != 0;
+		}
+	}
+	return total;
+}
+
+// ---------- coarser cells for distance ----------
+
+FigureSculptor::Grid FigureSculptor::downsample(const Grid &g, int f) {
+	Grid o;
+	if (!g.used) {
+		return o;
+	}
+	auto fl = [f](int a) { return a >= 0 ? a / f : -((-a + f - 1) / f); };
+	o.used = true;
+	o.ox = fl(g.ox) - 1;
+	o.oy = fl(g.oy) - 1;
+	o.oz = fl(g.oz) - 1;
+	o.sx = fl(g.ox + g.sx) + 2 - o.ox;
+	o.sy = fl(g.oy + g.sy) + 2 - o.oy;
+	o.sz = fl(g.oz + g.sz) + 2 - o.oz;
+	o.mat.assign((size_t)o.sx * o.sy * o.sz, 0);
+	o.lvl.assign(o.mat.size(), 0);
+	int need = std::max(1, (f * f * f * 4) / 10);
+	for (int y = 0; y < o.sy; y++) {
+		for (int z = 0; z < o.sz; z++) {
+			for (int x = 0; x < o.sx; x++) {
+				int bx = (x + o.ox) * f - g.ox, by = (y + o.oy) * f - g.oy, bz = (z + o.oz) * f - g.oz;
+				int solid = 0, ids[8], cnt[8], lv[8], k = 0;
+				for (int c = 0; c < f; c++) {
+					for (int b = 0; b < f; b++) {
+						for (int a = 0; a < f; a++) {
+							int xx = bx + a, yy = by + c, zz = bz + b;
+							uint8_t m = g.get(xx, yy, zz);
+							if (!m) {
+								continue;
+							}
+							solid++;
+							bool open = !g.get(xx + 1, yy, zz) || !g.get(xx - 1, yy, zz) || !g.get(xx, yy + 1, zz) || !g.get(xx, yy - 1, zz) || !g.get(xx, yy, zz + 1) || !g.get(xx, yy, zz - 1);
+							int w = open ? 4 : 1, e = 0;
+							while (e < k && ids[e] != m) {
+								e++;
+							}
+							if (e == k) {
+								if (k == 8) {
+									continue;
+								}
+								ids[k] = m;
+								cnt[k] = 0;
+								lv[k] = 0;
+								k++;
+							}
+							cnt[e] += w;
+							lv[e] += w * g.lvl[g.at(xx, yy, zz)];
+						}
+					}
+				}
+				if (solid < need) {
+					continue;
+				}
+				int e = 0;
+				for (int q = 1; q < k; q++) {
+					if (cnt[q] > cnt[e]) {
+						e = q;
+					}
+				}
+				size_t i = o.at(x, y, z);
+				o.mat[i] = (uint8_t)ids[e];
+				o.lvl[i] = (int8_t)(lv[e] / cnt[e]);
+			}
+		}
+	}
+	return o;
+}
+
+// ---------- meshing: form shade per cell, faces merged by colour ----------
+
+struct FigureSculptor::Out {
+	std::vector<Vector3> v, n;
+	std::vector<Color> c;
+	std::vector<Vector2> uv;
+	std::vector<int32_t> idx, bones;
+};
+
+struct Dirs {
+	int d[26][3];
+	float l[26];
+	Dirs() {
+		int k = 0;
+		for (int a = -1; a <= 1; a++) {
+			for (int b = -1; b <= 1; b++) {
+				for (int c = -1; c <= 1; c++) {
+					if (!a && !b && !c) {
+						continue;
+					}
+					d[k][0] = a;
+					d[k][1] = b;
+					d[k][2] = c;
+					l[k] = 1.0f / std::sqrt((float)(a * a + b * b + c * c));
+					k++;
+				}
+			}
+		}
+	}
+};
+static const Dirs DIRS;
+
+// The space the whole figure fills, so that a seam between two bones is shaded as the one surface it is, an armpit is
+// dark and a thigh is darker under a skirt. A margin as wide as the far reach spares every sample a bounds test.
+struct FigureSculptor::Space {
+	int ox = 0, oy = 0, oz = 0, sx = 0, sy = 0, sz = 0, pad = 0;
+	std::vector<uint8_t> o;
+	void grow(const Grid &g, bool first) {
+		if (first) {
+			ox = g.ox, oy = g.oy, oz = g.oz, sx = g.ox + g.sx, sy = g.oy + g.sy, sz = g.oz + g.sz; // as ends for now
+			return;
+		}
+		ox = std::min(ox, g.ox);
+		oy = std::min(oy, g.oy);
+		oz = std::min(oz, g.oz);
+		sx = std::max(sx, g.ox + g.sx);
+		sy = std::max(sy, g.oy + g.sy);
+		sz = std::max(sz, g.oz + g.sz);
+	}
+	void done(int p) {
+		pad = p;
+		sx += p - ox + p;
+		sy += p - oy + p;
+		sz += p - oz + p;
+		ox -= p;
+		oy -= p;
+		oz -= p;
+		o.assign((size_t)sx * sy * sz, 0);
+	}
+	size_t at(int x, int y, int z) const { return (size_t)(x - ox) + (size_t)sx * ((size_t)(z - oz) + (size_t)sz * (size_t)(y - oy)); }
+	void add(const Grid &g) {
+		for (int y = 0; y < g.sy; y++) {
+			for (int z = 0; z < g.sz; z++) {
+				const uint8_t *from = &g.mat[g.at(0, y, z)];
+				uint8_t *to = &o[at(g.ox, g.oy + y, g.oz + z)];
+				for (int x = 0; x < g.sx; x++) {
+					to[x] |= from[x] != 0;
+				}
+			}
+		}
+	}
+};
+
+void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, Out &out, bool skinned) const {
+	if (!g.used || mats.empty()) {
+		return;
+	}
+	// How open the air around each surface cell is, and which way: 26 directions at two reaches, in
+	// the whole figure's space (how open) and in the bone's own (which faces there are).
+	std::vector<uint16_t> tone(g.mat.size(), 0); // material << 8 | shade step
+	int nr = std::max(1, cell_res / 2), fr = std::max(2, (cell_res * 5) / 4);
+	int px = g.sx + 2 * fr, pz = g.sz + 2 * fr, py = g.sy + 2 * fr;
+	std::vector<uint8_t> occ((size_t)px * py * pz, 0);
+	for (int y = 0; y < g.sy; y++) {
+		for (int z = 0; z < g.sz; z++) {
+			const uint8_t *from = &g.mat[g.at(0, y, z)];
+			uint8_t *to = &occ[(size_t)fr + (size_t)px * ((size_t)(z + fr) + (size_t)pz * (size_t)(y + fr))];
+			for (int x = 0; x < g.sx; x++) {
+				to[x] = from[x] != 0;
+			}
+		}
+	}
+	ptrdiff_t near_o[26], far_o[26];
+	const ptrdiff_t row = px, slab = (ptrdiff_t)px * pz;
+	for (int k = 0; k < 26; k++) {
+		ptrdiff_t one = DIRS.d[k][0] + (ptrdiff_t)all.sx * DIRS.d[k][2] + (ptrdiff_t)all.sx * all.sz * DIRS.d[k][1];
+		near_o[k] = one * nr;
+		far_o[k] = one * fr;
+	}
+	for (int y = 0; y < g.sy; y++) {
+		for (int z = 0; z < g.sz; z++) {
+			for (int x = 0; x < g.sx; x++) {
+				size_t i = g.at(x, y, z);
+				uint8_t m = g.mat[i];
+				if (!m) {
+					continue;
+				}
+				const uint8_t *c = &occ[(size_t)(x + fr) + (size_t)px * ((size_t)(z + fr) + (size_t)pz * (size_t)(y + fr))];
+				if (c[1] && c[-1] && c[row] && c[-row] && c[slab] && c[-slab]) {
+					continue;
+				}
+				float open = 0.0f, up = 0.0f, front = 0.0f;
+				const uint8_t *ac = &all.o[all.at(x + g.ox, y + g.oy, z + g.oz)];
+				for (int k = 0; k < 26; k++) {
+					float w = (ac[near_o[k]] ? 0.0f : 0.6f) + (ac[far_o[k]] ? 0.0f : 0.4f);
+					open += w;
+					up += w * DIRS.d[k][1] * DIRS.l[k];
+					front += w * DIRS.d[k][2] * DIRS.l[k];
+				}
+				open /= 26.0f;
+				up /= 26.0f * 0.3f;
+				front /= 26.0f * 0.3f;
+				const Mat &M = mats[std::min((size_t)(m - 1), mats.size() - 1)];
+				float span = (float)(M.ramp.size() - 1);
+				// 1.0 is the ramp's working tone. Sheltered cells fall, top planes lift, undersides and the back sink.
+				float s = (float)g.lvl[i] / 16.0f;
+				if (M.ramp.size() > 2) {
+					s += 1.0f + (0.62f - open) * 2.2f - clampf(up, -1.0f, 1.0f) * 0.38f - clampf(front, -1.0f, 1.0f) * 0.16f;
+				}
+				tone[i] = (uint16_t)((m << 8) | (int)std::lround(clampf(s, 0.0f, span) * 3.0f));
+			}
+		}
+	}
+	float cell = 1.0f / (float)cell_res;
+	const float grow = 0.012f; // faces overlap their neighbours by a hair, so merged edges never let light through
+	std::vector<uint16_t> mask;
+	int dims[3] = { g.sx, g.sy, g.sz }, org[3] = { g.ox, g.oy, g.oz };
+	const ptrdiff_t strides[3] = { 1, slab, row }; // in occ
+	const ptrdiff_t gs[3] = { 1, (ptrdiff_t)g.sx * g.sz, g.sx };
+	out.v.reserve(out.v.size() + 8192);
+	for (int axis = 0; axis < 3; axis++) {
+		int u = (axis + 1) % 3, w = (axis + 2) % 3;
+		int nu = dims[u], nw = dims[w];
+		mask.assign((size_t)nu * nw, 0);
+		for (int sgn = -1; sgn <= 1; sgn += 2) {
+			for (int s = 0; s < dims[axis]; s++) {
+				bool any = false;
+				const uint8_t *oc = &occ[(size_t)fr + (size_t)px * ((size_t)fr + (size_t)pz * (size_t)fr)] + strides[axis] * s;
+				const uint16_t *tn = &tone[0] + gs[axis] * s;
+				const ptrdiff_t su = strides[u], nb = strides[axis] * sgn, tu = gs[u];
+				for (int cw = 0; cw < nw; cw++) {
+					const uint8_t *ow = oc + strides[w] * cw;
+					const uint16_t *tw = tn + gs[w] * cw;
+					uint16_t *mk = &mask[(size_t)cw * nu];
+					for (int cu = 0; cu < nu; cu++, ow += su, tw += tu) {
+						uint16_t t = (ow[0] && !ow[nb]) ? *tw : 0;
+						mk[cu] = t;
+						any |= t != 0;
+					}
+				}
+				if (!any) {
+					continue;
+				}
+				for (int b = 0; b < nw; b++) {
+					for (int a = 0; a < nu;) {
+						uint16_t t = mask[(size_t)b * nu + a];
+						if (!t) {
+							a++;
+							continue;
+						}
+						int ww = 1, hh = 1;
+						while (a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
+							ww++;
+						}
+						for (; b + hh < nw; hh++) {
+							bool ok = true;
+							for (int k = 0; k < ww && ok; k++) {
+								ok = mask[(size_t)(b + hh) * nu + a + k] == t;
+							}
+							if (!ok) {
+								break;
+							}
+						}
+						for (int q = 0; q < hh; q++) {
+							for (int k = 0; k < ww; k++) {
+								mask[(size_t)(b + q) * nu + a + k] = 0;
+							}
+						}
+						const Mat &M = mats[std::min((size_t)((t >> 8) - 1), mats.size() - 1)];
+						float lv = (float)(t & 255) / 3.0f;
+						int l0 = std::min((int)lv, (int)M.ramp.size() - 1), l1 = std::min(l0 + 1, (int)M.ramp.size() - 1);
+						Color col = M.ramp[l0].lerp(M.ramp[l1], lv - (float)l0);
+						col.a = 1.0f;
+						float pa = (float)(s + org[axis] + (sgn > 0 ? 1 : 0));
+						float u0 = (float)(a + org[u]) - grow, u1 = (float)(a + ww + org[u]) + grow;
+						float w0 = (float)(b + org[w]) - grow, w1 = (float)(b + hh + org[w]) + grow;
+						Vector3 nrm;
+						nrm[axis] = (float)sgn;
+						int base = (int)out.v.size();
+						const float cu[4] = { u0, u1, u1, u0 }, cw[4] = { w0, w0, w1, w1 };
+						for (int k = 0; k < 4; k++) {
+							Vector3 p;
+							p[axis] = pa;
+							p[u] = cu[k];
+							p[w] = cw[k];
+							out.v.push_back((p * cell - joint) * S);
+							out.n.push_back(nrm);
+							out.c.push_back(col);
+							out.uv.push_back(Vector2(M.glow ? 1.0f : 0.0f, M.surface));
+							if (skinned) {
+								out.bones.push_back(bone);
+								out.bones.push_back(0);
+								out.bones.push_back(0);
+								out.bones.push_back(0);
+							}
+						}
+						static const int A[6] = { 0, 2, 1, 0, 3, 2 }, B[6] = { 0, 1, 2, 0, 2, 3 };
+						const int *q = sgn > 0 ? A : B;
+						for (int k = 0; k < 6; k++) {
+							out.idx.push_back(base + q[k]);
+						}
+						a += ww;
+					}
+				}
+			}
+		}
+	}
+}
+
+template <class P, class T>
+static P packed(const std::vector<T> &s) {
+	P o;
+	o.resize((int64_t)s.size());
+	if (!s.empty()) {
+		memcpy((void *)o.ptrw(), s.data(), s.size() * sizeof(T));
+	}
+	return o;
+}
+
+// `from` laid over `to`, cell by cell, in a block big enough for both.
+FigureSculptor::Grid FigureSculptor::laid(const Grid &to, const Grid &from) {
+	Grid t;
+	t.used = true;
+	t.ox = std::min(to.ox, from.ox);
+	t.oy = std::min(to.oy, from.oy);
+	t.oz = std::min(to.oz, from.oz);
+	t.sx = std::max(to.ox + to.sx, from.ox + from.sx) - t.ox;
+	t.sy = std::max(to.oy + to.sy, from.oy + from.sy) - t.oy;
+	t.sz = std::max(to.oz + to.sz, from.oz + from.sz) - t.oz;
+	t.mat.assign((size_t)t.sx * t.sy * t.sz, 0);
+	t.lvl.assign(t.mat.size(), 0);
+	for (const Grid *g : { &to, &from }) {
+		for (int y = 0; y < g->sy; y++) {
+			for (int z = 0; z < g->sz; z++) {
+				size_t i = g->at(0, y, z), j = t.at(g->ox - t.ox, y + g->oy - t.oy, z + g->oz - t.oz);
+				for (int x = 0; x < g->sx; x++) {
+					if (g->mat[i + x]) {
+						t.mat[j + x] = g->mat[i + x];
+						t.lvl[j + x] = g->lvl[i + x];
+					}
+				}
+			}
+		}
+	}
+	return t;
+}
+
+Array FigureSculptor::bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const {
+	Out out;
+	factor = std::max(1, factor);
+	if (res % factor != 0) {
+		factor = 1;
+	}
+	const int cr = res / factor, far_reach = std::max(2, (cr * 5) / 4);
+	// the body's bones as they will be meshed, and the space they fill together
+	std::vector<Grid> own(grids.size());
+	std::vector<const Grid *> g(grids.size(), nullptr);
+	auto ready = [&](int b) -> const Grid * {
+		if (b < 0 || b >= (int)grids.size() || !grids[b].used) {
+			return nullptr;
+		}
+		if (g[b]) {
+			return g[b];
+		}
+		const Grid *src = &grids[b];
+		for (int k = 0; k + 1 < folded.size(); k += 2) {
+			int from = folded[k];
+			if (folded[k + 1] == b && from >= 0 && from < (int)grids.size() && grids[from].used) {
+				own[b] = laid(*src, grids[from]);
+				src = &own[b];
+			}
+		}
+		if (factor > 1) {
+			own[b] = downsample(*src, factor);
+			src = &own[b];
+		}
+		g[b] = src;
+		return src;
+	};
+	Space all;
+	bool first = true;
+	std::vector<int> want;
+	for (int i = 0; i < bones.size(); i++) {
+		if (bones[i] >= BODY) {
+			want.push_back(bones[i]);
+		}
+	}
+	for (int b = 0; b < BODY; b++) {
+		want.push_back(b);
+	}
+	for (int b : want) {
+		if (const Grid *e = ready(b)) {
+			all.grow(*e, first);
+			first = false;
+		}
+	}
+	if (first) {
+		return Array();
+	}
+	all.done(far_reach);
+	for (int b = 0; b < BODY; b++) {
+		if (const Grid *e = ready(b)) {
+			all.add(*e);
+		}
+	}
+	for (int i = 0; i < bones.size(); i++) {
+		int b = bones[i];
+		if (const Grid *e = ready(b)) {
+			mesh(*e, cr, b < (int)joints.size() ? joints[b] : Vector3(), b, all, out, skinned);
+		}
+	}
+	Array a;
+	if (out.v.empty()) {
+		return a;
+	}
+	a.resize(Mesh::ARRAY_MAX);
+	a[Mesh::ARRAY_VERTEX] = packed<PackedVector3Array>(out.v);
+	a[Mesh::ARRAY_NORMAL] = packed<PackedVector3Array>(out.n);
+	a[Mesh::ARRAY_COLOR] = packed<PackedColorArray>(out.c);
+	a[Mesh::ARRAY_TEX_UV] = packed<PackedVector2Array>(out.uv);
+	a[Mesh::ARRAY_INDEX] = packed<PackedInt32Array>(out.idx);
+	if (skinned) {
+		a[Mesh::ARRAY_BONES] = packed<PackedInt32Array>(out.bones);
+		PackedFloat32Array w;
+		w.resize((int64_t)out.bones.size());
+		float *p = w.ptrw();
+		for (int64_t i = 0; i < w.size(); i++) {
+			p[i] = (i & 3) == 0 ? 1.0f : 0.0f;
+		}
+		a[Mesh::ARRAY_WEIGHTS] = w;
+	}
+	return a;
+}
+
+AABB FigureSculptor::bone_box(int b) const {
+	if (b < 0 || b >= (int)grids.size() || !grids[b].used) {
+		return AABB();
+	}
+	const Grid &g = grids[b];
+	int lo[3] = { INT_MAX, INT_MAX, INT_MAX }, hi[3] = { INT_MIN, INT_MIN, INT_MIN };
+	for (int y = 0; y < g.sy; y++) {
+		for (int z = 0; z < g.sz; z++) {
+			for (int x = 0; x < g.sx; x++) {
+				if (!g.mat[g.at(x, y, z)]) {
+					continue;
+				}
+				int p[3] = { x, y, z };
+				for (int c = 0; c < 3; c++) {
+					lo[c] = std::min(lo[c], p[c]);
+					hi[c] = std::max(hi[c], p[c] + 1);
+				}
+			}
+		}
+	}
+	if (hi[0] < lo[0]) {
+		return AABB();
+	}
+	float c = 1.0f / (float)res;
+	Vector3 j = b < (int)joints.size() ? joints[b] : Vector3();
+	Vector3 a = Vector3((float)(lo[0] + g.ox), (float)(lo[1] + g.oy), (float)(lo[2] + g.oz)) * c - j;
+	Vector3 e = Vector3((float)(hi[0] + g.ox), (float)(hi[1] + g.oy), (float)(hi[2] + g.oz)) * c - j;
+	return AABB(a, e - a);
+}
+
+int FigureSculptor::cell_count(int b) const {
+	int n = 0;
+	if (b >= 0 && b < (int)grids.size()) {
+		for (uint8_t m : grids[b].mat) {
+			n += m != 0;
+		}
+	}
+	return n;
+}
+
+int64_t FigureSculptor::digest() const {
+	uint64_t h = 1469598103934665603ull;
+	auto mix = [&h](uint64_t v) {
+		h ^= v;
+		h *= 1099511628211ull;
+	};
+	for (const Grid &g : grids) {
+		mix((uint64_t)(uint32_t)g.ox);
+		mix((uint64_t)(uint32_t)g.oy);
+		mix((uint64_t)(uint32_t)g.oz);
+		for (size_t i = 0; i < g.mat.size(); i++) {
+			if (g.mat[i]) {
+				mix(i);
+				mix(((uint64_t)g.mat[i] << 8) | (uint8_t)g.lvl[i]);
+			}
+		}
+	}
+	return (int64_t)(h & 0x7fffffffffffffffull);
+}
+
+void FigureSculptor::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("set_materials", "colors", "counts", "surfaces"), &FigureSculptor::set_materials);
+	ClassDB::bind_method(D_METHOD("set_joints", "joints"), &FigureSculptor::set_joints);
+	ClassDB::bind_method(D_METHOD("sculpt", "ops", "cells_per_unit"), &FigureSculptor::sculpt);
+	ClassDB::bind_method(D_METHOD("bake", "bones", "factor", "folded", "skinned"), &FigureSculptor::bake);
+	ClassDB::bind_method(D_METHOD("bone_box", "bone"), &FigureSculptor::bone_box);
+	ClassDB::bind_method(D_METHOD("cell_count", "bone"), &FigureSculptor::cell_count);
+	ClassDB::bind_method(D_METHOD("digest"), &FigureSculptor::digest);
+}
