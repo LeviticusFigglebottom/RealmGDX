@@ -33,7 +33,7 @@
   },
   "hitstop_ms": {
     "doc": "Both fighters hold the contact frame this long. Dealt = the hero's blow landing; taken = a blow on the hero. combat.hit_stop (config) scales all of it.",
-    "dealt": {"light": 55, "medium": 75, "heavy": 100, "colossal": 125},
+    "dealt": {"light": 45, "medium": 70, "heavy": 110, "colossal": 140},
     "taken": {"light": 50, "medium": 70, "heavy": 95, "colossal": 120},
     "heavy_attack_mult": 1.3,
     "riposte_add": 70,

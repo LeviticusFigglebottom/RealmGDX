@@ -368,6 +368,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 			if bool(r.get("valid", false)) or bool(r.get("lurking", false)):
 				alive.append(r)
 		_watch(foes, a)
+		_watch_miss(a, foes)
 		_pull_hooks(hooks)
 		if a.call("is_down"):
 			outcome = "loss"
@@ -495,6 +496,44 @@ func _pending_rise() -> bool:
 		if _in_encounter({"id": String(rec.id), "kind": String(rec.species)}) and not bool(rec.alive) and float(rec.rise_at) >= 0.0:
 			return true
 	return false
+
+
+## A strike that ended on air: which rule kept it off the nearest foe (so a whiff can be read from the log).
+var _was_active := false
+
+
+func _watch_miss(a: Object, foes: Array) -> void:
+	var on := int((a.get("fsm") as Object).get("state")) == ActionFSM.State.ACTIVE
+	var ended := _was_active and not on
+	_was_active = on
+	var sw: Dictionary = _lv.get("last_melee_swing")
+	if not ended or bool(sw.get("hit", false)) or not sw.has("reach_m"):
+		return
+	var actor := a as RigActor
+	var hero := actor.global_position
+	var near: Dictionary = {}
+	var nd := INF
+	for r: Dictionary in foes:
+		var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+		var d := Vector2(p.x - hero.x, p.z - hero.z).length()
+		if bool(r.get("valid", false)) and d < nd:
+			nd = d
+			near = r
+	if near.is_empty():
+		return
+	var feet: Vector3 = near.get("feet", near.get("pos", Vector3.ZERO))
+	var off := rad_to_deg(angle_difference(actor.rotation.y, atan2(feet.x - hero.x, feet.z - hero.z)))
+	var why := "edge"                                  # in reach, in the cone, in sight: the steel went by
+	if nd > float(sw.reach_m) + float(near.get("radius", 0.45)):
+		why = "reach"
+	elif absf(feet.y - hero.y) > 1.8:
+		why = "height"
+	elif absf(off) > float(sw.arc_deg) * 0.5:
+		why = "cone"
+	elif HitSweeper.world_blocks(actor.get_world_3d().direct_space_state, hero + Vector3(0.0, 1.10, 0.0), near.get("point", feet) as Vector3, [actor.get_rid()] as Array[RID], float(near.get("radius", 0.45))):
+		why = "wall"
+	_event("miss", {"why": why, "id": String(near.get("id", "")), "dist": snappedf(nd, 0.01), "off_deg": snappedf(off, 1.0),
+		"dy": snappedf(feet.y - hero.y, 0.01), "state": String(near.get("state", ""))})
 
 
 ## Enemy state edges -> events.
