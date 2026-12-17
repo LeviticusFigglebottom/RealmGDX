@@ -639,5 +639,22 @@ func _test_sources_are_inert() -> void:
 
 
 # ------------------------------------------------------------------------------------------------ 8
+## Each migrated loader, three ways: core (no pack), with the example pack, and core again after the pack is gone.
 func _test_migrated_loaders() -> void:
-	pass
+	var example := _tool_dir.path_join("examples/example_pack")
+
+	# AiData (data/ai/*.json)
+	DataPacks.reset()
+	AiData.clear_cache()
+	var core_wild := _json(AiData.load_doc("wildlife"))
+	_check(core_wild == _json(DataRoot.load_json("ai/wildlife.json")), "loader.ai.core_identical")
+	DataPacks.configure({"pack_dirs": [example]})
+	AiData.clear_cache()
+	var wild := AiData.load_doc("wildlife")
+	_check(_ids(wild["animals"]).has("hare") and not _ids(wild["animals"]).has("crow"), "loader.ai.sees_pack_rows")
+	_check(_json(AiData.load_doc("mounts")) == _json(DataRoot.load_json("ai/mounts.json")), "loader.ai.untouched_file_identical")
+	_check(String(AiData.load_doc("example_pack_notes").get("schema", "")) == "example-pack-notes/1", "loader.ai.sees_pack_file")
+	DataPacks.reset()
+	AiData.clear_cache()
+	_check(_json(AiData.load_doc("wildlife")) == core_wild, "loader.ai.core_again_without_pack")
+	AiData.clear_cache()
