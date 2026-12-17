@@ -16,6 +16,8 @@ uniform bool crowd = false;
 uniform int samples = 32;
 uniform int loop_mask = 0;
 uniform float glow_energy = 1.7;
+uniform float rim = 0.0;         // how far the sky pales the edges that face it: a share of the light there is, never a glow
+uniform float eye_shine = 0.0;   // eyes give a little light back to whoever they look at
 instance uniform float coat_layer = 0.0;
 instance uniform vec3 tint = vec3(1.0);
 instance uniform float fade = 0.0;
@@ -102,6 +104,13 @@ void fragment() {
 		spec = 0.0;
 	} else {
 		ALBEDO = k == 5 ? c.rgb : c.rgb * tinted;
+		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		if (k == 5) {
+			EMISSION = c.rgb * eye_shine * facing * facing;
+		} else if (rim > 0.0) {
+			float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.7 + 0.5, 0.0, 1.0);
+			ALBEDO = mix(ALBEDO, vec3(0.60, 0.66, 0.72), rim * up * pow(1.0 - facing, 1.6));
+		}
 	}
 	ROUGHNESS = rough;
 	SPECULAR = spec;

@@ -122,6 +122,7 @@ def quad(P):
     bones.append({"name": "ear_l", "parent": "head", "on": "head", "at": [ex, ey, ez], "mirror": True})
     for i, t in enumerate(T[:-1]):
         bones.append({"name": "tail%d" % i, "parent": "tail%d" % (i - 1) if i else "hind", "at": [0, r2(t[0]), r2(t[1])]})
+    bones += P.get("bones", [])
     parts = []
     tr = []
     mid0, mid1 = hz + (fz - hz) * .3, fz - (fz - hz) * .3
@@ -227,7 +228,7 @@ def quad(P):
         {"color": "points", "a": P.get("leg_dark", .6), "parts": ["fore_*", "hind_*"], "y": [-1, r2(fH * .42)], "soft": r2(fH * .18)},
         {"color": "skin", "a": .9, "parts": ["head", "chin"], "space": "part", "z": [r2(muz - P.get("nose", k * .9)), 99], "soft": r2(k * .3)},
         {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": .5, "ax": [0, r2(e["rings"][1][2] * .62)], "z": [.2, r2(e["rings"][-1][0] * .8)]},
-        {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [r2(eh * .1), 9], "z": [0, r2(el * .7)]}] + P.get("paint", [])
+        {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [r2(eh * P.get("glint", .1)), 9], "z": [r2(el * (.2 if "glint" in P else 0)), r2(el * .7)]}] + P.get("paint", [])
     life = {"body": "body", "head": "head", "tail_stream": P.get("tail_stream", .4), "look": [["neck1", .35, .3, 14], ["neck2", .3, .3, 10], ["head", .35, .4, -6]],
             "ears": ["ear_l", "ear_r"], "ears_flat": [-55, 0, -10], "tail": tb}
     life.update(P.get("life", {}))
@@ -246,8 +247,9 @@ def quad(P):
          "legs": [{"name": "fore_l", "parent": "chest", "mirror": True, "joints": fj, "bend": fb, "glide": gl[0]},
                   {"name": "hind_l", "parent": "hind", "mirror": True, "joints": hj, "bend": hb, "glide": gl[1]}],
          "parts": parts, "mats": mats, "finish": fin, "colors": col, "paint": paint, "coats": P.get("coats", {"wild": {}}), "life": life, "clips": clips}
-    if P.get("size"):
-        d["size"] = P["size"]
+    for q in ("size", "look"):
+        if P.get(q):
+            d[q] = P[q]
     return d
 
 
@@ -322,12 +324,21 @@ stag = species(dict(deer, **{
     "run": {"neck1": [-12, 0, 0], "neck2": [-4, 0, 0], "head": [14, 0, 0], "tail0": [40, 0, 0]},
 }))
 
+_FLAT = {"ear_l": [-72, 0, -16], "ear_r": [-72, 0, 16]}
+# The spring's tell, on the wind-up's own clock: he checks and drops, sinks back on his haunches with the forelegs
+# braced out before him, head under the shoulders, hackles up, and rocks back once more just before he goes.
+_DROP = dict(_FLAT, body=[-3, 0, 0, 0, -2.2, -1.8], chest=[8, 0, 0, 0, -.6, 0], hind=[-6, 0, 0], neck1=[24, 0, 0], neck2=[8, 0, 0], head=[-26, 0, 0], jaw=[10, 0, 0],
+             hackle0=[0, 0, 0, 0, 1.0, 0], hackle1=[0, 0, 0, 0, .9, 0], tail0=[18, 0, 0])
+_COIL = dict(_FLAT, body=[-8, 0, 0, 0, -4.3, -3.6], chest=[12, 0, 0, 0, -.9, 0], hind=[-14, 0, 0, 0, -.7, 0], neck1=[30, 0, 0, 0, -.2, 0], neck2=[10, 0, 0], head=[-36, 0, 0], jaw=[26, 0, 0],
+             hackle0=[0, 0, 0, 0, 1.9, 0], hackle1=[0, 0, 0, 0, 1.6, 0], tail0=[48, 0, 0], tail1=[12, 0, 0])
+_ROCK = dict(_COIL, body=[-11, 0, 0, 0, -4.9, -4.5], jaw=[34, 0, 0])
+_BRACE = {"fore_l": [.5, 0, 1.6], "fore_r": [-.5, 0, 1.6], "hind_l": [.5, 0, .6], "hind_r": [-.5, 0, -.4]}
 WOLF_CLIPS = {
-    "crouch": {"cycle_s": .5, "pose": {"body": [0, 0, 0, 0, -1.9, -2.4], "chest": [9, 0, 0, 0, -1.5, 0], "hind": [-5, 0, 0, 0, .5, 0], "neck1": [12, 0, 0, 0, -.4, .6], "neck2": [4, 0, 0], "head": [-20, 0, 0], "jaw": [22, 0, 0], "ear_l": [-50, 0, -10], "ear_r": [-50, 0, 10],
-                                       "tail0": [26, 0, 0], "tail1": [8, 0, 0]},
-               "osc": [{"bone": "head", "ch": "rz", "amp": 1.6, "k": 3}, {"bone": "body", "ch": "z", "amp": .22, "k": 2}, {"bone": "hind", "ch": "rz", "amp": 2.4, "k": 1}]},
+    "crouch": {"once": True, "cycle_s": .6, "keys": [
+        {"t": 0, "pose": {"neck1": [-6, 0, 0], "head": [4, 0, 0], "ear_l": [-20, 0, 0], "ear_r": [-20, 0, 0]}}, {"t": .3, "pose": _DROP, "feet": _BRACE}, {"t": .72, "pose": _COIL, "feet": _BRACE},
+        {"t": .86, "pose": dict(_COIL, head=[-36, 0, 3]), "feet": _BRACE}, {"t": 1, "pose": _ROCK, "feet": _BRACE}]},
     "lunge": {"once": True, "cycle_s": .36, "keys": [
-        {"t": 0, "pose": {"body": [0, 0, 0, 0, -1.9, -2.4], "chest": [9, 0, 0, 0, -1.5, 0], "neck1": [10, 0, 0], "head": [-20, 0, 0], "jaw": [26, 0, 0], "ear_l": [-55, 0, -10], "ear_r": [-55, 0, 10]}},
+        {"t": 0, "pose": _ROCK, "feet": _BRACE},
         {"t": .3, "attach": .85, "pose": {"body": [-13, 0, 0, 0, 2.2, 1.0], "hind": [-10, 0, 0], "neck1": [8, 0, 0, 0, 0, 1.0], "head": [-2, 0, 0], "jaw": [40, 0, 0], "ear_l": [-60, 0, -10], "ear_r": [-60, 0, 10], "tail0": [40, 0, 0]},
          "feet": {"fore_l": [0, 3.2, 5.5, 20], "fore_r": [0, 2.4, 4.5, 20], "hind_l": [0, .6, -5.5, 50], "hind_r": [0, .6, -5.0, 50]}},
         {"t": .7, "attach": .85, "pose": {"body": [4, 0, 0, 0, 1.4, 1.4], "neck1": [14, 0, 0, 0, 0, 1.4], "head": [2, 0, 0], "jaw": [34, 0, 0], "ear_l": [-60, 0, -10], "ear_r": [-60, 0, 10], "tail0": [40, 0, 0]},
@@ -360,15 +371,17 @@ wolf = species({
     "eye": ([1.42, .42, 2.5], .42, .3), "shoulder": (1.1, 1.9), "thigh": (1.2, 2.4), "lie_h": 2.3,
     "tail": [(13.2, -8.0, .6, .6), (12.0, -9.8, 1.0, 1.0), (9.2, -11.2, 1.15, 1.2), (6.0, -11.9, .5, .5)], "tail_mat": "fur", "tail_wag": 3, "texel": .5, "muzzle_h": .9,
     "parts": [{"name": "fangs", "mat": "tooth", "bone": "head", "on": "head", "mirror": False, "caps": [True, True], "rings": [ring(5.0, -1.35, .55, .3), ring(5.5, -1.35, .55, .3)]},
-              {"name": "hackles", "mat": "fur", "on": "neck", "rings": [ring(-2.4, 3.2, .5, .5, "chest"), ring(.6, 3.2, .7, .9, "neck1"), ring(3.6, 2.5, .5, .7, "neck2")]}],
+              {"name": "hackles", "mat": "fur", "on": "neck", "rings": [ring(-5.6, 1.9, .3, .5, "hackle0"), ring(-2.4, 2.7, .6, 1.0, "hackle0"), ring(.6, 2.8, .75, 1.3, "hackle1"), ring(3.6, 2.3, .5, .9, "hackle1")]}],
+    "bones": [{"name": "hackle0", "parent": "chest", "at": [0, 15.6, 5.0]}, {"name": "hackle1", "parent": "neck1", "at": [0, 16.0, 6.6]}],
+    "look": {"rim": .5, "eye_shine": .55},
     "mats": {"fur": {"kind": "hair", "color": "fur"}, "tooth": {"kind": "matte", "color": "tooth"}}, "finish": {"fur": {"grain": .2, "streak": 4, "top": .08, "under": .12}, "tooth": {"grain": .04}},
-    "colors": {"coat": "#5d5a57", "deep": "#35332f", "light": "#a39a8a", "points": "#8a8172", "skin": "#191716", "inner": "#7a6a5c", "eye": "#d9a032", "eye_lit": "#19130a", "fur": "#45423f", "tooth": "#e6dfcc", "paw": "points", "cream": "#b8ae9b"},
+    "colors": {"coat": "#6f6b66", "deep": "#4b4843", "light": "#a39a8a", "points": "#8a8172", "skin": "#191716", "inner": "#7a6a5c", "eye": "#d9a032", "eye_lit": "#19130a", "fur": "#5b5752", "tooth": "#e6dfcc", "paw": "points", "cream": "#b8ae9b"},
     "belly": .8, "leg_dark": .7,
     "paint": [{"color": "cream", "a": .85, "parts": ["head"], "space": "part", "y": [-3, -.45], "z": [1.4, 5.6], "soft": .4}, {"color": "cream", "a": .9, "parts": ["chin"]},
               {"color": "deep", "a": .7, "parts": ["head"], "space": "part", "n": [0, 1, 0], "nmin": .5, "z": [-2, 5.6]}, {"color": "deep", "a": .9, "parts": ["head"], "space": "part", "ax": [1.0, 3], "y": [-.05, .85], "z": [1.8, 3.2]},
               {"color": "cream", "a": .55, "parts": ["neck"], "space": "part", "y": [-5, -.8], "soft": 1.0}, {"color": "deep", "a": .85, "parts": ["tail"], "space": "part", "z": [6.5, 20], "soft": 1.0}],
-    "coats": {"timber": {}, "dark": {"colors": {"coat": "#3c3a3a", "deep": "#201f1f", "light": "#6f685f", "fur": "#292828", "points": "#5c554c", "cream": "#867d70"}},
-              "tawny": {"colors": {"coat": "#6e5d4b", "deep": "#3f352b", "light": "#ab987c", "fur": "#4f4337", "points": "#8f7d63"}}},
+    "coats": {"timber": {}, "dark": {"colors": {"coat": "#504e50", "deep": "#343336", "light": "#7d766c", "fur": "#403f42", "points": "#5c554c", "cream": "#867d70"}},
+              "tawny": {"colors": {"coat": "#7b6a56", "deep": "#514536", "light": "#ab987c", "fur": "#62543f", "points": "#8f7d63"}}},
     "clips": WOLF_CLIPS, "drop_clips": ["graze"], "run": {"neck1": [10, 0, 0], "neck2": [4, 0, 0], "head": [-12, 0, 0], "tail0": [22, 0, 0], "ear_l": [-30, 0, -8], "ear_r": [-30, 0, 8]}, "flex": 15, "bound_h": 1.3,
 })
 
@@ -440,17 +453,21 @@ cow = species({
     "head_at": (23.6, 15.8, -44), "head": [(-1.4, .1, 1.8, 2.0), (.8, 0, 2.3, 2.4), (3.6, 0, 2.0, 2.0), (6.6, 0, 1.6, 1.6), (9.0, 0, 1.75, 1.6), (9.8, 0, 1.4, 1.25)],
     "jaw": [(2.0, -2.0, 1.4, .6), (6.6, -1.6, 1.1, .5), (9.2, -1.5, 1.15, .45)], "nose": 1.5,
     "ear": {"at": [2.0, .8, -.4], "dir": 150, "rot": [0, 0, -78], "rings": [(-.2, 0, .6, .3), (1.5, 0, 1.0, .3), (3.2, 0, .4, .2)]},
-    "eye": ([2.2, .6, 2.2], .65, .55), "shoulder": (1.8, 3.2), "thigh": (2.1, 4.2), "lie_h": 4.6,
-    "tail": [(21.4, -13.0, .45, .45), (17.5, -14.6, .4, .4), (12.5, -15.0, .35, .35), (9.0, -15.0, .8, .8), (6.4, -14.8, .4, .4)], "tail_wag": 9, "nod": 2.4, "leg_dark": .25, "belly": .25,
+    "glint": .45, "eye": ([2.2, .6, 2.2], .75, .7), "shoulder": (1.8, 3.2), "thigh": (2.1, 4.2), "lie_h": 4.6,
+    "tail": [(21.4, -13.0, .45, .45), (17.5, -14.6, .4, .4), (12.5, -15.0, .35, .35), (9.0, -15.0, .8, .8), (6.4, -14.8, .4, .4)], "tail_wag": 9, "nod": 2.4, "leg_dark": .5, "belly": .25,
     "parts": [mirror_part("horn_l", "horn", "head", "head", [[1.4, 2.0, -.6, .55], [3.4, 2.6, -.6, .45], [4.4, 4.0, .4, .32], [4.4, 5.2, 1.2, .12]]),
               {"name": "udder", "mat": "udder", "bone": "hind", "c": .8, "rings": [ring(-9.0, 12.6, 1.2, 1.0), ring(-7.2, 11.9, 1.9, 1.7), ring(-5.0, 12.2, 1.3, 1.1)]}],
     "mats": {"horn": {"kind": "matte", "color": "horn"}, "udder": {"kind": "matte", "color": "udder"}}, "finish": {"horn": {"grain": .06}, "udder": {"grain": .04}},
-    "colors": {"coat": "#8c4c2c", "deep": "#653520", "light": "#b98a62", "points": "#6b3a24", "skin": "#8d6a5c", "inner": "#a97e68", "horn": "#cfc3a4", "udder": "#b98878", "white": "#d9cfbd", "hoof": "#3a302a"},
-    "paint": [{"color": "deep", "a": .9, "parts": ["tail"], "space": "part", "z": [10.5, 30], "soft": .6}],
-    "coats": {"red": {"paint": [{"color": "white", "a": 1, "parts": ["head"], "space": "part", "n": [0, 1, 0], "nmin": .5, "ax": [0, 1.0], "z": [-1, 7.5]}]},
+    "colors": {"coat": "#624233", "deep": "#432b22", "light": "#93705a", "points": "#3f2a22", "lid": "#2b1c17", "ring": "#a98a70", "skin": "#8d6a5c", "inner": "#a97e68", "horn": "#cfc3a4", "udder": "#b98878", "white": "#d9cfbd", "hoof": "#3a302a"},
+    "paint": [{"color": "deep", "a": .9, "parts": ["tail"], "space": "part", "z": [10.5, 30], "soft": .6},
+              {"color": "deep", "a": .6, "parts": ["torso", "neck"], "ball": {"at": [0, 18, 10.5], "r": [6, 6.5, 4.5]}, "soft": 2.4}, {"color": "light", "a": .4, "parts": ["torso", "hind_*"], "ball": {"at": [0, 19, -9.5], "r": [6, 3.6, 3.4]}, "soft": 2.0},
+              {"color": "deep", "a": .6, "parts": ["head"], "space": "part", "n": [1, 0, 0], "nmin": .5, "y": [-3, .1], "z": [-2, 5.5], "soft": 1.2}, {"color": "ring", "a": .8, "parts": ["head"], "space": "part", "z": [6.9, 8.2], "soft": .6},
+              {"color": "lid", "a": .95, "parts": ["head"], "space": "part", "ax": [1.5, 4], "y": [-.4, 1.8], "z": [1.0, 3.5], "soft": .3}],
+    "coats": {"red": {"paint": [{"color": "white", "a": 1, "parts": ["head"], "space": "part", "n": [0, 1, 0], "nmin": .5, "ax": [0, .9], "z": [.2, 6.6]}, {"color": "white", "a": .95, "parts": ["torso"], "ball": {"at": [0, 11.5, -1], "r": [4.4, 2.2, 8]}, "soft": .8},
+                                {"color": "white", "a": .95, "parts": ["fore_*", "hind_*"], "y": [1.6, 4.6], "soft": .6}, {"color": "white", "a": .95, "parts": ["tail"], "space": "part", "z": [11.5, 30], "soft": .8}]},
               "pied": {"colors": {"coat": "#2f2a28", "deep": "#221e1c", "light": "#4a423d", "points": "#cfc6b5"}, "paint": [{"color": "white", "a": 1, "mats": ["coat"], "parts": ["torso", "hind_*", "neck", "fore_*"], "spots": {"scale": 6.5, "min": .5, "seed": 21}},
                                                                                                                {"color": "white", "a": 1, "parts": ["head"], "space": "part", "n": [0, 1, 0], "nmin": .5, "ax": [0, 1.2], "z": [-1, 7.5]}]},
-              "dun": {"colors": {"coat": "#a5835a", "deep": "#7b5f41", "light": "#c9ae86", "points": "#6d5238"}}},
+              "dun": {"colors": {"coat": "#8f7657", "deep": "#665139", "light": "#b7a07c", "points": "#4d3b2b"}}},
     "clips": {"lie": {"cycle_s": 4.2, "pose": {"body": [0, 0, 5, 0, -11.2, 0], "neck1": [-4, 0, 0], "head": [10, 0, 0]},
                       "feet": {"fore_l": [.5, 1.2, 4.5, 80], "fore_r": [-.5, 1.2, 3.5, 80], "hind_l": [2.5, 1.0, 7.0, 20], "hind_r": [-2.0, 1.0, 8.0, 20]},
                       "osc": [{"bone": "chest", "ch": "rx", "amp": .6}, {"bone": "jaw", "ch": "rx", "amp": 5, "k": 4}, {"bone": "jaw", "ch": "rz", "amp": 5, "k": 4, "at": .06}, {"bone": "head", "ch": "ry", "amp": 4}]}}, "drop_clips": ["trot"], "flex": 7,
@@ -522,14 +539,16 @@ dog = species({
     "head_at": (11.4, 6.3, -16), "head": [(-.7, .1, 1.05, 1.15), (.5, .1, 1.35, 1.3), (1.7, 0, 1.15, 1.05), (2.4, -.3, .7, .7), (4.1, -.4, .6, .58), (4.7, -.42, .46, .45)],
     "jaw": [(1.2, -1.05, .7, .32), (2.6, -1.05, .5, .25), (4.3, -1.0, .42, .22)], "nose": .4,
     "ear": {"at": [.8, 1.05, 0], "dir": 78, "rot": [0, 0, -20], "rings": [(-.1, 0, .55, .22), (.9, 0, .5, .2), (1.6, -.45, .3, .16), (1.7, -1.1, .1, .1)]},
-    "eye": ([1.07, .35, 1.75], .28, .26), "shoulder": (.75, 1.3), "thigh": (.82, 1.6), "lie_h": 1.6,
+    "glint": .4, "eye": ([1.09, .36, 1.72], .36, .36), "shoulder": (.75, 1.3), "thigh": (.82, 1.6), "lie_h": 1.6,
     "tail": [(8.4, -5.0, .4, .4), (8.6, -6.6, .6, .6), (9.6, -8.4, .65, .65), (11.0, -9.2, .25, .25)], "tail_mat": "fur", "tail_wag": 16, "belly": .9, "mottle": 0, "leg_dark": .9, "muzzle_h": .5,
     "mats": {"fur": {"kind": "hair", "color": "coat"}}, "finish": {"fur": {"grain": .14, "streak": 4}},
-    "colors": {"coat": "#3a3230", "deep": "#26201f", "light": "#d6ccb9", "points": "#d6ccb9", "skin": "#171413", "inner": "#6b5148", "tan": "#9a6638", "white": "#ddd5c6", "paw": "points"},
-    "paint": [{"color": "white", "a": 1, "parts": ["head"], "space": "part", "ax": [0, .42], "y": [-.2, 3]}, {"color": "white", "a": .95, "parts": ["head"], "space": "part", "z": [2.6, 4.4]}, {"color": "white", "a": 1, "parts": ["chin"]},
+    "colors": {"coat": "#3a3230", "deep": "#26201f", "light": "#d6ccb9", "points": "#d6ccb9", "skin": "#171413", "inner": "#6b5148", "saddle": "#26201f", "lid": "#1a1412", "tan": "#8a6244", "white": "#ddd5c6", "paw": "points"},
+    "paint": [{"color": "saddle", "a": .8, "parts": ["torso", "neck"], "n": [0, 1, 0], "nmin": -.2, "y": [7.9, 99], "soft": .9}, {"color": "saddle", "a": .7, "parts": ["tail"], "space": "part", "n": [0, 1, 0], "nmin": .4},
+              {"color": "saddle", "a": .6, "parts": ["head"], "space": "part", "n": [0, 1, 0], "nmin": .5, "z": [-2, 2.0], "soft": .4}, {"color": "saddle", "a": .8, "parts": ["ear_*"], "space": "part", "z": [.6, 4]},
+              {"color": "lid", "a": .95, "parts": ["head"], "space": "part", "ax": [.7, 2], "y": [-.15, .9], "z": [1.1, 2.4], "soft": .15}, {"color": "white", "a": 1, "parts": ["head"], "space": "part", "ax": [0, .42], "y": [-.2, 3], "z": [.5, 9]}, {"color": "white", "a": .95, "parts": ["head"], "space": "part", "z": [2.6, 4.4]}, {"color": "white", "a": 1, "parts": ["chin"]},
               {"color": "white", "a": .95, "parts": ["neck", "torso"], "ball": {"at": [0, 7.6, 6.2], "r": [2.2, 3.4, 2.4]}, "soft": .4}, {"color": "white", "a": 1, "parts": ["tail"], "space": "part", "z": [3.8, 20], "soft": .3},
               {"color": "skin", "a": 1, "parts": ["head"], "space": "part", "z": [4.35, 9]}],
-    "coats": {"collie": {}, "brindle": {"colors": {"coat": "#7a5a3c", "deep": "#4b3523", "light": "#a98a62", "points": "#8a6b49", "white": "#b99c74"}}, "rust": {"colors": {"coat": "#96592f", "deep": "#6c3d20"}}},
+    "coats": {"collie": {}, "brindle": {"colors": {"coat": "#6a523c", "deep": "#3f3024", "light": "#9c8465", "points": "#836a4e", "white": "#b5a084", "saddle": "#3a2d23"}, "paint": [{"color": "deep", "a": .5, "parts": ["torso", "hind_*"], "spots": {"scale": 1.1, "min": .55, "seed": 8, "stretch": [1, .3, 1]}}]}, "rust": {"colors": {"coat": "#7b4f36", "deep": "#553425", "saddle": "#4a3026", "light": "#cdbfa8"}}},
     "run": {"neck1": [10, 0, 0], "head": [-10, 0, 0], "ear_l": [-30, 0, -8], "ear_r": [-30, 0, 8]}, "flex": 15, "bound_h": 1.4, "drop_clips": ["graze"],
     "clips": {"sit": {"cycle_s": 2.2, "pose": {"body": [-36, 0, 0, 0, -1.9, -.7], "hind": [-8, 0, 0, 0, -.6, 0], "chest": [4, 0, 0], "neck1": [14, 0, 0], "head": [18, 0, 0], "tail0": [44, 0, 0], "jaw": [10, 0, 0]},
                       "feet": {"hind_l": [.4, 0, 1.4], "hind_r": [-.4, 0, 1.4], "fore_l": [0, 0, -.7], "fore_r": [0, 0, -.7]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1.4, "k": 4}, {"bone": "head", "ch": "ry", "amp": 8}, {"bone": "jaw", "ch": "rx", "amp": 3, "k": 4}, {"bones": ["tail0", "tail1"], "ch": "ry", "amp": 14, "k": 3}]},

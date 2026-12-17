@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road,barrow
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
@@ -86,7 +86,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "road"]:
+	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "road", "barrow"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -223,7 +223,7 @@ func _wolf() -> void:
 	var wolves: Array = c._wolves
 	var w0: Dictionary = wolves[0]
 	var den: Vector3 = w0["home_pos"]
-	_stand(den + Vector3(12, 0, 0), -PI * 0.5)
+	_stand(den + Vector3(9, 0, 9), -PI * 0.75)
 	await _frames(10)
 	var seen := {}
 	var shots := 0
@@ -246,7 +246,7 @@ func _wolf() -> void:
 				for k in 18:
 					var wp: Vector3 = w["pos"]
 					var mid := wp.lerp(pp, 0.45)
-					_look(mid + Vector3(0, 0.7, 0), float(w["yaw"]) + PI * 0.5, 6.0, 0.5, 45.0)
+					_look(mid + Vector3(0, 0.6, 0), float(w["yaw"]) + PI * (0.5 if shots == 0 else -0.5), 5.0, 1.5, 45.0)
 					await process_frame
 					await _shot("wolf_attack%d_%02d_%s" % [shots, k, String(w["state"])])
 					await process_frame
@@ -294,3 +294,47 @@ func _road() -> void:
 		_look(g.pos + Vector3(0, 1.0, 0) - Vector3(sin(g.yaw), 0, cos(g.yaw)) * 1.2, g.yaw + 1.1, 7.0, 1.2, 45.0)
 		await _frames(2)
 		await _shot("road_" + kind)
+
+
+## The barrow spider: watching, rearing (its tell), striking, dead; with a lamp, for the barrow is dark.
+func _barrow() -> void:
+	lv.action_toggle_dungeon()
+	await _frames(30)
+	var best: DungeonBestiary = lv.world.dungeon_bestiary
+	var sp: Dictionary = {}
+	for rec: Dictionary in best.occupants:
+		if String(rec.species) == "giant_spider":
+			sp = rec
+	if sp.is_empty():
+		return
+	sp.lurk = false
+	var at := best.cell_to_world(sp.cell)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.86, 0.66)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 9.0
+	lv.add_child(lamp)
+	lv.player_actor.global_position = at + Vector3(0.0, 0.05, 6.0)
+	for k in 4:
+		var yaw := float(sp.yaw) + 0.7 + TAU * float(k) / 4.0
+		lamp.global_position = at + Vector3(sin(yaw), 0.0, cos(yaw)) * 1.8 + Vector3(0, 1.9, 0)
+		cam.make_current()
+		cam.fov = 45.0
+		cam.global_position = at + Vector3(sin(yaw), 0.0, cos(yaw)) * 2.6 + Vector3(0, 1.0, 0)
+		cam.look_at(at + Vector3(0, 0.35, 0))
+		await _frames(2)
+		await _shot("barrow_stand_%d" % k)
+	var yaw2 := float(sp.yaw) + 0.9
+	for act: String in ["rear", "strike", "dead"]:
+		for i in 4:
+			sp.hold_t = best._cur_windup(sp) * (1.0 - float(i + 1) / 4.0) + 0.001 if act == "rear" else 0.0
+			sp.attack_t = 0.35 * float(i) / 4.0 if act == "strike" else -1.0
+			if act == "dead":
+				sp.alive = false
+				sp.corpse_t = 0.25 * float(i)
+			best._sync_visuals(0.12)
+			at = best.cell_to_world(sp.cell)
+			lamp.global_position = at + Vector3(sin(yaw2), 0.0, cos(yaw2)) * 1.8 + Vector3(0, 1.9, 0)
+			cam.global_position = at + Vector3(sin(yaw2), 0.0, cos(yaw2)) * 2.6 + Vector3(0, 0.8, 0)
+			cam.look_at(at + Vector3(0, 0.4, 0))
+			await _shot("barrow_%s_%d" % [act, i])

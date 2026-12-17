@@ -9,6 +9,8 @@ enum Mode { DO, GO, FLEE, GREET }
 
 const TURN := 5.0
 const STOP_SHORT_M := 1.25         # a greeting dog sits this far from the player
+const TRUNK_M := 1.1               # nobody stands nearer a tree than this
+const GRASS := [0, 1, 2, 3, 6]     # VoxelTerrainField.Mat: meadow, lush, dry, forest, verge
 const PLAYER_GAP_M := 1.3          # a solid animal does not walk into a player this near
 
 
@@ -47,6 +49,7 @@ var _crowds: Dictionary = {}       # species -> CreatureCrowd
 var _night := [0, 0]
 var _draw_m := 110.0
 var _shadow_m := 28.0
+var _trunks := PackedVector2Array()
 var _torn_down := false
 
 
@@ -85,6 +88,7 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 
 
 func _place(f: Dictionary, centre: Vector2) -> void:
+	_find_trunks(centre, float(f.get("radius_m", 5.0)) + 8.0)
 	var habit := ((_doc["habits"] as Dictionary).get(String(f["habit"]), {}) as Dictionary).duplicate()
 	habit["_coats"] = {}
 	var coats: Array = f.get("coats", []) as Array
@@ -101,7 +105,7 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 		for _try in 90:
 			var ang := _draw_f(b, 0.0, TAU)
 			b.pos = centre + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
-			if _open(b.pos) and _apart(b, b.pos):
+			if _open(b.pos) and _grass(b, b.pos) and _apart(b, b.pos):
 				ok = true
 				break
 		if not ok:
@@ -157,9 +161,35 @@ func _ground(p: Vector2) -> float:
 	return float(world.call(&"ground_y_at", p.x, p.y)) if world != null and world.has_method(&"ground_y_at") else 0.0
 
 
+## The trees round a flock's ground (VoxelOverworld keeps them in 32 m cells).
+func _find_trunks(c: Vector2, r: float) -> void:
+	var ow: Variant = world.get(&"overworld") if world != null else null
+	var all: Variant = (ow as Object).get(&"_tree_hash") if ow is Object else null
+	if not (all is Dictionary):
+		return
+	for cells: Dictionary in (all as Dictionary).values():
+		for list: Array in cells.values():
+			for xf: Transform3D in list:
+				var p := Vector2(xf.origin.x, xf.origin.z)
+				if p.distance_to(c) < r:
+					_trunks.append(p)
+
+
+## Grazing beasts keep out of the crops (`"grass_only": true` in the habit).
+func _grass(b: Beast, p: Vector2) -> bool:
+	if not bool(b.habit.get("grass_only", false)) or world == null:
+		return true
+	var ls: Variant = world.get(&"landscape")
+	var f: Variant = (ls as Object).get(&"voxel_field") if ls is Object else null
+	return f == null or int((f as Object).call(&"mat_at", p.x, p.y)) in GRASS
+
+
 func _open(p: Vector2) -> bool:
 	if nav != null and nav.box_index_at(p) >= 0:
 		return false
+	for t in _trunks:
+		if t.distance_squared_to(p) < TRUNK_M * TRUNK_M:
+			return false
 	return world == null or not world.has_method(&"is_walkable") or bool(world.call(&"is_walkable", Vector3(p.x, _ground(p), p.y)))
 
 
@@ -211,7 +241,14 @@ func _walk_somewhere(b: Beast) -> void:
 
 
 func _can_go(b: Beast, p: Vector2) -> bool:
-	return (nav == null or nav.is_clear(b.pos, p)) and _open(p) and _open(b.pos.lerp(p, 0.5))
+	if nav != null and not nav.is_clear(b.pos, p):
+		return false
+	var n := maxi(2, ceili(b.pos.distance_to(p) / 0.8))
+	for i in n:
+		var q := b.pos.lerp(p, float(i + 1) / n)
+		if not _open(q) or not _grass(b, q):
+			return false
+	return true
 
 
 func _run_from(b: Beast, from: Vector2) -> void:
@@ -271,8 +308,9 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
 	if d < shy and b.mode != Mode.FLEE:
 		_run_from(b, who)
-	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and not _is_night():
-		b.mode = Mode.GREET
+	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and int(counts["greeting"]) == 0 and not _is_night():
+		b.mode = Mode.GREET                      # one dog at a time: two would sit in one another
+		counts["greeting"] = 1
 		b.rest = float(b.habit.get("greet_rest_s", 50.0))
 		var gs: Array = b.habit.get("greet_s", [8, 14]) as Array
 		b.left = _draw_f(b, float(gs[0]), float(gs[1]))

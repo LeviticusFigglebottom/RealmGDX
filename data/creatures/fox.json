@@ -65,7 +65,7 @@
     {"color": "points", "a": 1.0, "parts": ["fore_*", "hind_*"], "y": [-1, 2.1], "soft": 0.9},
     {"color": "skin", "a": 0.9, "parts": ["head", "chin"], "space": "part", "z": [3.45, 99], "soft": 0.09},
     {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": 0.5, "ax": [0, 0.24], "z": [0.2, 1.36]},
-    {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.02, 9], "z": [0, 0.14]},
+    {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.02, 9], "z": [0.0, 0.14]},
     {"color": "white", "a": 0.95, "parts": ["head"], "space": "part", "y": [-2, -0.3], "z": [0.6, 3.4], "soft": 0.15},
     {"color": "white", "a": 1, "parts": ["chin"]},
     {"color": "white", "a": 0.85, "parts": ["neck"], "space": "part", "y": [-3, -0.5], "soft": 0.4},

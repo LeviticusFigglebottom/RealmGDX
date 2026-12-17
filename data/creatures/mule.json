@@ -34,7 +34,7 @@
   },
   "coats": {
     "bramble": {"doc": "The mule's own brown.", "paint": []},
-    "chestnut": {"colors": {"coat": "#7d5236"}, "paint": []}
+    "chestnut": {"doc": "A sorrel-brown mule, dark-maned like the other.", "colors": {"coat": "#6a4a38", "deep": "#483227", "light": "#94765e", "points": "#33261f", "mane": "#2a1f19", "skin": "#8a7768"}, "paint": []}
   },
   "life": {
     "mane": []

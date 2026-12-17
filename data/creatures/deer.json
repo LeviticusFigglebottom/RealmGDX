@@ -61,7 +61,7 @@
     {"color": "points", "a": 0.35, "parts": ["fore_*", "hind_*"], "y": [-1, 5.71], "soft": 2.45},
     {"color": "skin", "a": 0.9, "parts": ["head", "chin"], "space": "part", "z": [6.41, 99], "soft": 0.17},
     {"color": "inner", "a": 1, "parts": ["ear_*"], "space": "part", "n": [0, -1, 0], "nmin": 0.5, "ax": [0, 0.53], "z": [0.2, 2.88]},
-    {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.05, 9], "z": [0, 0.42]},
+    {"color": "eye_lit", "a": 1, "mats": ["eye"], "space": "part", "y": [0.05, 9], "z": [0.0, 0.42]},
     {"color": "rump", "a": 0.9, "parts": ["torso", "hind_*"], "ball": {"at": [0, 15.6, -10.6], "r": [2.6, 3.2, 1.8]}, "soft": 0.8},
     {"color": "rump", "a": 0.9, "parts": ["tail"], "n": [0, 0, -1], "nmin": -0.2},
     {"color": "rump", "a": 0.8, "parts": ["chin"]},

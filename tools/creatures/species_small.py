@@ -198,6 +198,7 @@ def spider(P):
         return o
     up1 = {"la_l": [-1.5, 8.5, 2.0], "la_r": [1.5, 8.5, 2.0], "lb_l": [-.5, 2.4, 2.2], "lb_r": [.5, 2.4, 2.2]}
     up2 = {k: [v[0], v[1] + 1, v[2] + .5] for k, v in up1.items()}
+    up3 = {"la_l": [-1.0, 11.5, 3.4], "la_r": [1.0, 11.5, 3.4], "lb_l": [-.8, 6.0, 3.4], "lb_r": [.8, 6.0, 3.4]}
 
     def rear(a, y, z, f):
         return {"body": [-a, 0, 0, 0, y, -z], "abdomen": [r2(a * .9), 0, 0], "head": [-9, 0, 0], "fang_l": [-f, 15, 0], "fang_r": [-f, -15, 0], "palp_l": [-f, 11, 0], "palp_r": [-f, -11, 0]}
@@ -233,8 +234,8 @@ def spider(P):
             "walk": {"stride": .62, "legs": {"duty": .58, "lift": 1.9, "contact": gait}, "osc": [{"bone": "body", "ch": "y", "amp": .22, "k": 2}, {"bone": "abdomen", "ch": "ry", "amp": 4}, {"bone": "body", "ch": "rz", "amp": 2}]},
             "rear": {"once": True, "cycle_s": .5, "keys": [{"t": 0}, {"t": .45, "pose": rear(26, 1.6, 1.4, 38), "feet": up1}, {"t": 1, "pose": rear(32, 2.0, 2.0, 46), "feet": up2}]},
             "strike": {"once": True, "cycle_s": .35, "keys": [
-                {"t": 0, "pose": rear(32, 2.0, 2.0, 46), "feet": up2},
-                {"t": .4, "pose": {"body": [14, 0, 0, 0, -.6, 3.4], "abdomen": [-10, 0, 0], "head": [6, 0, 0], "fang_l": [16, 0, 0], "fang_r": [16, 0, 0]}, "feet": {"la_l": [-2.0, 0, 2.6], "la_r": [2.0, 0, 2.6]}}, {"t": 1}]},
+                {"t": 0, "pose": rear(32, 2.0, 2.0, 46), "feet": up2}, {"t": .3, "pose": rear(40, 2.8, 1.0, 54), "feet": up3},
+                {"t": .58, "pose": {"body": [14, 0, 0, 0, -.6, 3.4], "abdomen": [-10, 0, 0], "head": [6, 0, 0], "fang_l": [16, 0, 0], "fang_r": [16, 0, 0]}, "feet": {"la_l": [-2.0, 0, 2.6], "la_r": [2.0, 0, 2.6]}}, {"t": 1}]},
             "hurt": {"once": True, "cycle_s": .25, "keys": [{"t": 0}, {"t": .4, "pose": {"body": [-10, 0, 8, 0, -1.4, -1.6], "abdomen": [12, 0, 0]}}, {"t": 1}]},
             "lurk": {"cycle_s": 2.6, "pose": {"body": [0, 0, 0, 0, -1.2, 0]}, "osc": [{"bone": "abdomen", "ch": "rx", "amp": 3}] + palps},
             "dead": {"once": True, "cycle_s": .7, "keys": [{"t": 0}, {"t": .4, "attach": .6, "pose": {"body": [10, 0, 60, 0, 1.2, 0]}, "feet": curl(.25, 1.0)},
@@ -255,6 +256,6 @@ MULE = {
         {"name": "crest", "rings": [ring(1.2, 4.0, .4, .4, "neck1"), ring(3.0, 4.1, .45, .7, "neck1"), ring(8.0, 3.5, .45, .7, "neck2"), ring(12.4, 2.6, .4, .6, "head")]},
         {"name": "tail", "rings": [ring(-.5, .2, .5, .5, "tail0"), ring(1.4, -1.2, .45, .5, "tail0"), ring(5.0, -2.0, .4, .45, "tail1"), ring(8.5, -2.2, .6, .7, "tail2"), ring(12.0, -2.1, .95, 1.1, "tail3"), ring(16.0, -1.9, .5, .6, "tail3")]}],
     "colors": {"coat": "#6b5544", "deep": "#46362b", "light": "#a08870", "points": "#33281f", "mane": "#2a211b", "skin": "#8f7f6f", "inner": "#8a7464"},
-    "coats": {"bramble": {"doc": "The mule's own brown.", "paint": []}, "chestnut": {"colors": {"coat": "#7d5236"}, "paint": []}}, "life": {"mane": []}}
+    "coats": {"bramble": {"doc": "The mule's own brown.", "paint": []}, "chestnut": {"doc": "A sorrel-brown mule, dark-maned like the other.", "colors": {"coat": "#6a4a38", "deep": "#483227", "light": "#94765e", "points": "#33261f", "mane": "#2a1f19", "skin": "#8a7768"}, "paint": []}}, "life": {"mane": []}}
 
 ALL = [CROW, SONGBIRD, HEN, COCKEREL, {"id": "bat", "build": bat}, {"id": "giant_spider", "build": spider}, MULE]
