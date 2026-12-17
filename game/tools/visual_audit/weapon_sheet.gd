@@ -244,7 +244,7 @@ func _aim(cam: Camera3D, actor: RigActor, vm: ViewModel, row: int) -> void:
 	vm.set_shown(row == 2)
 	actor.rig.visible = row != 2
 	if row == 2:
-		cam.fov = 75.0
+		cam.fov = PlayerController.FP_FOV    # what a player sees by default
 		cam.global_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 1.62, 0.0))
 		vm.update_pose(0.0)
 		return
