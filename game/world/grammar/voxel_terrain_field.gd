@@ -37,6 +37,23 @@ var landscape: ValleyLandscapeBuilder
 var seed_val := 1
 var water_level := -1.6
 
+## Region paging (B1): the field's page. World x of cell 0 (and z); Belorgard's page is centred on the origin.
+var x0 := -HALF
+var z0 := -HALF
+## The design grid: side, world position of its node 0, and the last sampling coordinate. Belorgard's grid stops at
+## its border (samples clamp there); a region page's grid runs DESIGN_APRON nodes past it (RegionPageField).
+var dg := DG
+var dx0 := -HALF
+var dz0 := -HALF
+var d_max := 511.999
+## Cells past the page's border, as the neighbour page has them: Vector2i(side x, side z) -> [heights, road flags],
+## APRON cells deep (docs/slice/b1/PAGING.md). A side with no entry clamps, as a closed border always has.
+const APRON := 8
+var border := {}
+## Region pages run their worker groups at low priority, so a page grows behind the game instead of over it.
+var high_priority := true
+var causeway_y := ValleyLandscapeBuilder.BRIDGE_END_Y   # a road's height where it skirts open water
+
 var d_h := PackedFloat32Array()
 var d_road := PackedFloat32Array()      # road edge distance (m), 99 = none near
 var d_bed := PackedFloat32Array()       # road bed height at the nearest centreline point
@@ -263,8 +280,8 @@ func _set_pads(list: Array) -> void:
 		var rec := [c.x, c.y, r, hgt, int(p[2]), half.x, half.y, apron]
 		pads.append(rec)
 		var reach := maxf(r, maxf(half.x, half.y) * 1.42) + apron + float(MARGIN) * CELL
-		for tj in range(int(floor((c.y - reach + HALF) / TILE_M)), int(floor((c.y + reach + HALF) / TILE_M)) + 1):
-			for ti in range(int(floor((c.x - reach + HALF) / TILE_M)), int(floor((c.x + reach + HALF) / TILE_M)) + 1):
+		for tj in range(int(floor((c.y - reach - z0) / TILE_M)), int(floor((c.y + reach - z0) / TILE_M)) + 1):
+			for ti in range(int(floor((c.x - reach - x0) / TILE_M)), int(floor((c.x + reach - x0) / TILE_M)) + 1):
 				if ti >= 0 and tj >= 0 and ti < TILES and tj < TILES:
 					(_tile_pads[tj * TILES + ti] as Array).append(rec)
 
@@ -280,8 +297,13 @@ static func square_weight(x: float, z: float) -> float:
 
 ## Height units (0.25 m) of the cell at global cell coords; clamped at the basin edge.
 func cell_h(ci: int, cj: int) -> int:
-	ci = clampi(ci, 0, N - 1)
-	cj = clampi(cj, 0, N - 1)
+	if ci < 0 or cj < 0 or ci >= N or cj >= N:
+		if not border.is_empty():
+			var ak := _apron_key(ci, cj)
+			if border.has(ak):
+				return apron_h(ak, ci, cj)
+		ci = clampi(ci, 0, N - 1)
+		cj = clampi(cj, 0, N - 1)
 	return (tiles_h[(cj >> 8) * TILES + (ci >> 8)] as PackedInt32Array)[(cj & 255) * TILE + (ci & 255)]
 
 
@@ -293,26 +315,54 @@ func cell_m(ci: int, cj: int) -> int:
 
 ## Top of the ground voxel at a world position (m).
 func height_at(x: float, z: float) -> float:
-	return float(cell_h(int(floor((x + HALF) * INV_CELL)), int(floor((z + HALF) * INV_CELL)))) * CELL
+	return float(cell_h(int(floor((x - x0) * INV_CELL)), int(floor((z - z0) * INV_CELL)))) * CELL
+
+
+static func _apron_key(ci: int, cj: int) -> Vector2i:
+	return Vector2i(-1 if ci < 0 else (1 if ci >= N else 0), -1 if cj < 0 else (1 if cj >= N else 0))
+
+
+## Size in cells and first cell of an apron strip (a side's strip is APRON deep; a corner is APRON square).
+static func apron_rect(ak: Vector2i) -> Rect2i:
+	var o := Vector2i(-APRON if ak.x < 0 else (N if ak.x > 0 else 0), -APRON if ak.y < 0 else (N if ak.y > 0 else 0))
+	return Rect2i(o, Vector2i(N if ak.x == 0 else APRON, N if ak.y == 0 else APRON))
+
+
+func _apron_at(ak: Vector2i, ci: int, cj: int) -> int:
+	var rc := apron_rect(ak)
+	return clampi(cj - rc.position.y, 0, rc.size.y - 1) * rc.size.x + clampi(ci - rc.position.x, 0, rc.size.x - 1)
+
+
+func apron_h(ak: Vector2i, ci: int, cj: int) -> int:
+	return ((border[ak] as Array)[0] as PackedInt32Array)[_apron_at(ak, ci, cj)]
+
+
+func apron_r(ak: Vector2i, ci: int, cj: int) -> int:
+	return ((border[ak] as Array)[1] as PackedByteArray)[_apron_at(ak, ci, cj)]
 
 
 ## 1 when the cell is drawn as part of a road's smooth grade.
 func cell_r(ci: int, cj: int) -> int:
-	ci = clampi(ci, 0, N - 1)
-	cj = clampi(cj, 0, N - 1)
+	if ci < 0 or cj < 0 or ci >= N or cj >= N:
+		if not border.is_empty():
+			var ak := _apron_key(ci, cj)
+			if border.has(ak):
+				return apron_r(ak, ci, cj)
+		ci = clampi(ci, 0, N - 1)
+		cj = clampi(cj, 0, N - 1)
 	return (tiles_r[(cj >> 8) * TILES + (ci >> 8)] as PackedByteArray)[(cj & 255) * TILE + (ci & 255)]
 
 
 func mat_at(x: float, z: float) -> int:
-	return cell_m(int(floor((x + HALF) * INV_CELL)), int(floor((z + HALF) * INV_CELL))) >> 2
+	return cell_m(int(floor((x - x0) * INV_CELL)), int(floor((z - z0) * INV_CELL))) >> 2
 
 
 ## True when every cell under the rectangle (centre, half extents in m) has one height: a plateau a prop can sit on.
 func is_flat(x: float, z: float, hx: float, hz: float) -> bool:
-	var i0 := int(floor((x - hx + HALF) * INV_CELL))
-	var i1 := int(floor((x + hx + HALF) * INV_CELL - 0.001))
-	var j0 := int(floor((z - hz + HALF) * INV_CELL))
-	var j1 := int(floor((z + hz + HALF) * INV_CELL - 0.001))
+	var i0 := int(floor((x - hx - x0) * INV_CELL))
+	var i1 := int(floor((x + hx - x0) * INV_CELL - 0.001))
+	var j0 := int(floor((z - hz - z0) * INV_CELL))
+	var j1 := int(floor((z + hz - z0) * INV_CELL - 0.001))
 	var h := cell_h(i0, j0)
 	for j in range(j0, j1 + 1):
 		for i in range(i0, i1 + 1):
@@ -323,10 +373,10 @@ func is_flat(x: float, z: float, hx: float, hz: float) -> bool:
 
 ## Lowest and highest cell top (m) under a rectangle, as Vector2(min, max).
 func height_range(x: float, z: float, hx: float, hz: float) -> Vector2:
-	var i0 := int(floor((x - hx + HALF) * INV_CELL))
-	var i1 := int(floor((x + hx + HALF) * INV_CELL - 0.001))
-	var j0 := int(floor((z - hz + HALF) * INV_CELL))
-	var j1 := int(floor((z + hz + HALF) * INV_CELL - 0.001))
+	var i0 := int(floor((x - hx - x0) * INV_CELL))
+	var i1 := int(floor((x + hx - x0) * INV_CELL - 0.001))
+	var j0 := int(floor((z - hz - z0) * INV_CELL))
+	var j1 := int(floor((z + hz - z0) * INV_CELL - 0.001))
 	var lo := 1 << 30
 	var hi := -(1 << 30)
 	for j in range(j0, j1 + 1):
@@ -338,14 +388,14 @@ func height_range(x: float, z: float, hx: float, hz: float) -> Vector2:
 
 
 func design(arr: PackedFloat32Array, x: float, z: float) -> float:
-	var fx := clampf(x + HALF, 0.0, 511.999)
-	var fz := clampf(z + HALF, 0.0, 511.999)
+	var fx := clampf(x - dx0, 0.0, d_max)
+	var fz := clampf(z - dz0, 0.0, d_max)
 	var ix := int(fx)
 	var iz := int(fz)
 	var tx := fx - float(ix)
 	var tz := fz - float(iz)
-	var r := iz * DG + ix
-	return lerpf(lerpf(arr[r], arr[r + 1], tx), lerpf(arr[r + DG], arr[r + DG + 1], tx), tz)
+	var r := iz * dg + ix
+	return lerpf(lerpf(arr[r], arr[r + 1], tx), lerpf(arr[r + dg], arr[r + dg + 1], tx), tz)
 
 
 func road_edge_at(x: float, z: float) -> float:
@@ -396,7 +446,20 @@ func collision_heights() -> PackedFloat32Array:
 		var base := nj * NODES
 		for ni in NODES:
 			out[base + ni] = row[ni]
+	# An open border's nodes average the cells on both sides, as the neighbour page's do, so the two floors meet.
+	for ak: Vector2i in border:
+		for k in NODES:
+			var ni := (NODES - 1 if ak.x > 0 else 0) if ak.x != 0 else k
+			var nj := (NODES - 1 if ak.y > 0 else 0) if ak.y != 0 else k
+			out[nj * NODES + ni] = node_height(ni, nj)
 	return out
+
+
+## Collision height (m) of a 0.5 m node: the mean of the four cells that meet there, across an open border too.
+func node_height(ni: int, nj: int) -> float:
+	var a := ni * 2
+	var b := nj * 2
+	return float(cell_h(a - 1, b - 1) + cell_h(a, b - 1) + cell_h(a - 1, b) + cell_h(a, b)) * (CELL * 0.25)
 
 
 ## Single-cell bumps in the whole basin (the ground_confetti "terrain bumps" definition). Must be 0.
@@ -450,7 +513,7 @@ func _find_bumps(only: Array = []) -> Array:
 				elif h < a and h < b and h < d and h < e:
 					out.append(Vector3i(ti * TILE + i, cj, mini(mini(a, b), mini(d, e))))
 		found[k] = out,
-		ids.size(), -1, true, "voxel terrain bumps")
+		ids.size(), -1, high_priority, "voxel terrain bumps")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var all: Array = []
 	for k in ids.size():
@@ -511,7 +574,7 @@ func _prepare_road_beds() -> void:
 			var p := poly[k]
 			var redge := landscape._query_river_info(p.x, p.y).x
 			# A road never runs under water: where it skirts the millpond it is a causeway.
-			hs[k] = ValleyLandscapeBuilder.BRIDGE_END_Y if redge < 6.0 else maxf(landscape.sample_height(p.x, p.y), water_level + 0.7)
+			hs[k] = causeway_y if redge < 6.0 else maxf(landscape.sample_height(p.x, p.y), water_level + 0.7)
 		for _pass in 3:
 			var prev := hs.duplicate()
 			for k in range(1, poly.size() - 1):
@@ -529,18 +592,18 @@ func _prepare_road_beds() -> void:
 
 func _build_design_grids() -> void:
 	var rows: Array = []
-	rows.resize(DG)
-	var grp := WorkerThreadPool.add_group_task(_design_row_task.bind(rows), DG, -1, true, "voxel terrain design")
+	rows.resize(dg)
+	var grp := WorkerThreadPool.add_group_task(_design_row_task.bind(rows), dg, -1, high_priority, "voxel terrain design")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
-	d_h.resize(DG * DG)
-	d_road.resize(DG * DG)
-	d_bed.resize(DG * DG)
-	d_kind.resize(DG * DG)
-	d_river.resize(DG * DG)
-	d_slope.resize(DG * DG)
-	d_hw.resize(DG * DG)
-	d_dir.resize(DG * DG)
-	for j in DG:
+	d_h.resize(dg * dg)
+	d_road.resize(dg * dg)
+	d_bed.resize(dg * dg)
+	d_kind.resize(dg * dg)
+	d_river.resize(dg * dg)
+	d_slope.resize(dg * dg)
+	d_hw.resize(dg * dg)
+	d_dir.resize(dg * dg)
+	for j in dg:
 		var r: Array = rows[j]
 		var rh: PackedFloat32Array = r[0]
 		var rr: PackedFloat32Array = r[1]
@@ -549,8 +612,8 @@ func _build_design_grids() -> void:
 		var rv: PackedFloat32Array = r[4]
 		var rw: PackedFloat32Array = r[5]
 		var rd: PackedByteArray = r[6]
-		var base := j * DG
-		for i in DG:
+		var base := j * dg
+		for i in dg:
 			d_hw[base + i] = rw[i]
 			d_dir[base + i] = rd[i]
 			d_h[base + i] = rh[i]
@@ -559,15 +622,15 @@ func _build_design_grids() -> void:
 			d_kind[base + i] = rk[i]
 			d_river[base + i] = rv[i]
 	# Slope over a 4 m baseline, so the step class changes in broad zones, not cell by cell.
-	for j in DG:
+	for j in dg:
 		var j0 := maxi(0, j - 2)
-		var j1 := mini(DG - 1, j + 2)
-		for i in DG:
+		var j1 := mini(dg - 1, j + 2)
+		for i in dg:
 			var i0 := maxi(0, i - 2)
-			var i1 := mini(DG - 1, i + 2)
-			var gx := (d_h[j * DG + i1] - d_h[j * DG + i0]) / float(i1 - i0)
-			var gz := (d_h[j1 * DG + i] - d_h[j0 * DG + i]) / float(j1 - j0)
-			d_slope[j * DG + i] = sqrt(gx * gx + gz * gz)
+			var i1 := mini(dg - 1, i + 2)
+			var gx := (d_h[j * dg + i1] - d_h[j * dg + i0]) / float(i1 - i0)
+			var gz := (d_h[j1 * dg + i] - d_h[j0 * dg + i]) / float(j1 - j0)
+			d_slope[j * dg + i] = sqrt(gx * gx + gz * gz)
 
 
 func _design_row_task(j: int, rows: Array) -> void:
@@ -578,17 +641,17 @@ func _design_row_task(j: int, rows: Array) -> void:
 	var rv := PackedFloat32Array()
 	var rw := PackedFloat32Array()
 	var rd := PackedByteArray()
-	rw.resize(DG)
-	rd.resize(DG)
-	rh.resize(DG)
-	rr.resize(DG)
-	rb.resize(DG)
-	rk.resize(DG)
-	rv.resize(DG)
-	var z := float(j) - HALF
+	rw.resize(dg)
+	rd.resize(dg)
+	rh.resize(dg)
+	rr.resize(dg)
+	rb.resize(dg)
+	rk.resize(dg)
+	rv.resize(dg)
+	var z := float(j) + dz0
 	var buckets: Dictionary = landscape._road_buckets
-	for i in DG:
-		var x := float(i) - HALF
+	for i in dg:
+		var x := float(i) + dx0
 		rh[i] = landscape.sample_height(x, z)
 		rv[i] = minf(landscape._query_river_info(x, z).x, 60.0)
 		var best := 99.0
@@ -596,7 +659,7 @@ func _design_row_task(j: int, rows: Array) -> void:
 		var kind := 0
 		var hw := 3.0
 		var along_z := 0
-		var key := ValleyLandscapeBuilder._bucket_coord(z) * 16 + ValleyLandscapeBuilder._bucket_coord(x)
+		var key := landscape.road_bucket_key(x, z)
 		if buckets.has(key):
 			var p := Vector2(x, z)
 			var list: PackedInt32Array = buckets[key]
@@ -639,39 +702,46 @@ static func _sstep(e0: float, e1: float, x: float) -> float:
 
 
 func _tile_task(t: int) -> void:
-	var ti := t % TILES
-	var tj := t / TILES
-	var w := TILE + MARGIN * 2
+	var c := cells_of(t % TILES * TILE, t / TILES * TILE, TILE, TILE, _tile_pads[t] if not _tile_pads.is_empty() else [])
+	tiles_h[t] = c[0]
+	tiles_m[t] = c[1]
+	tiles_r[t] = c[2]
+
+
+## The cells of a rectangle (first cell ci0, cj0 of this page; nw x nh cells): [heights, materials, road flags]. It is
+## a pure function of the design round it, so a neighbour page's border can be computed without that page.
+func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
+	var w := nw + MARGIN * 2
+	var wh := nh + MARGIN * 2
 	var hq := PackedInt32Array()
-	hq.resize(w * w)
+	hq.resize(w * wh)
 	var mm := PackedByteArray()
-	mm.resize(TILE * TILE)
+	mm.resize(nw * nh)
 	var rr := PackedByteArray()
-	rr.resize(TILE * TILE)
+	rr.resize(nw * nh)
 	var s := seed_val
-	var my_pads: Array = _tile_pads[t] if not _tile_pads.is_empty() else []
-	for lj in w:
-		var cj := tj * TILE + lj - MARGIN
-		var z := (float(cj) + 0.5) * CELL - HALF
-		var fz := clampf(z + HALF, 0.0, 511.999)
+	for lj in wh:
+		var cj := cj0 + lj - MARGIN
+		var z := (float(cj) + 0.5) * CELL + z0
+		var fz := clampf(z - dz0, 0.0, d_max)
 		var iz := int(fz)
 		var tz := fz - float(iz)
-		var inner_j := lj >= MARGIN and lj < MARGIN + TILE
+		var inner_j := lj >= MARGIN and lj < MARGIN + nh
 		for li in w:
-			var ci := ti * TILE + li - MARGIN
-			var x := (float(ci) + 0.5) * CELL - HALF
-			var fx := clampf(x + HALF, 0.0, 511.999)
+			var ci := ci0 + li - MARGIN
+			var x := (float(ci) + 0.5) * CELL + x0
+			var fx := clampf(x - dx0, 0.0, d_max)
 			var ix := int(fx)
 			var tx := fx - float(ix)
-			var r := iz * DG + ix
-			var h := lerpf(lerpf(d_h[r], d_h[r + 1], tx), lerpf(d_h[r + DG], d_h[r + DG + 1], tx), tz)
-			var road := lerpf(lerpf(d_road[r], d_road[r + 1], tx), lerpf(d_road[r + DG], d_road[r + DG + 1], tx), tz)
-			var river := lerpf(lerpf(d_river[r], d_river[r + 1], tx), lerpf(d_river[r + DG], d_river[r + DG + 1], tx), tz)
-			var slope := lerpf(lerpf(d_slope[r], d_slope[r + 1], tx), lerpf(d_slope[r + DG], d_slope[r + DG + 1], tx), tz)
+			var r := iz * dg + ix
+			var h := lerpf(lerpf(d_h[r], d_h[r + 1], tx), lerpf(d_h[r + dg], d_h[r + dg + 1], tx), tz)
+			var road := lerpf(lerpf(d_road[r], d_road[r + 1], tx), lerpf(d_road[r + dg], d_road[r + dg + 1], tx), tz)
+			var river := lerpf(lerpf(d_river[r], d_river[r + 1], tx), lerpf(d_river[r + dg], d_river[r + dg + 1], tx), tz)
+			var slope := lerpf(lerpf(d_slope[r], d_slope[r + 1], tx), lerpf(d_slope[r + dg], d_slope[r + dg + 1], tx), tz)
 			var unit := 1
 			var on_road := false
 			if road < 6.0 and river > 2.0:
-				var bed := lerpf(lerpf(d_bed[r], d_bed[r + 1], tx), lerpf(d_bed[r + DG], d_bed[r + DG + 1], tx), tz)
+				var bed := lerpf(lerpf(d_bed[r], d_bed[r + 1], tx), lerpf(d_bed[r + dg], d_bed[r + dg + 1], tx), tz)
 				h = lerpf(bed, h, _sstep(0.9, 6.0, road))
 				on_road = road < 0.9
 			if not on_road:
@@ -714,21 +784,21 @@ func _tile_task(t: int) -> void:
 							pad_mat = int(pd[4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
-			if inner_j and li >= MARGIN and li < MARGIN + TILE:
-				var nr := r + (DG if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
+			if inner_j and li >= MARGIN and li < MARGIN + nw:
+				var nr := r + (dg if tz > 0.5 else 0) + (1 if tx > 0.5 else 0)
 				var mb := _material(ci, cj, x, z, h, road, river, slope, unit, s, d_kind[nr], d_hw[nr], d_dir[nr])
 				if pad_mat >= 0 and road > 0.4:
 					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
 					if not ((mb >> 2) == Mat.COBBLE or (mb >> 2) == Mat.COBBLE_Z or (mb >> 2) == Mat.FLAG or (mb >> 2) == Mat.KERB):
 						mb = pad_mat * 4 + (0 if paved else (mb & 3))
-				mm[(lj - MARGIN) * TILE + (li - MARGIN)] = mb
+				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade.
 				if road < 1.5 and river > 2.0 and not padded and square_weight(x, z) <= 0.0:
-					rr[(lj - MARGIN) * TILE + (li - MARGIN)] = 1
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
-		for lj in range(1, w - 1):
+		for lj in range(1, wh - 1):
 			var row := lj * w
 			for li in range(1, w - 1):
 				var c := src[row + li]
@@ -754,15 +824,21 @@ func _tile_task(t: int) -> void:
 					c = mini(d, e)
 				hq[row + li] = c
 	var out := PackedInt32Array()
-	out.resize(TILE * TILE)
-	for j in TILE:
+	out.resize(nw * nh)
+	for j in nh:
 		var srow := (j + MARGIN) * w + MARGIN
-		var drow := j * TILE
-		for i in TILE:
+		var drow := j * nw
+		for i in nw:
 			out[drow + i] = hq[srow + i]
-	tiles_h[t] = out
-	tiles_m[t] = mm
-	tiles_r[t] = rr
+	return [out, mm, rr]
+
+
+## How much the ground at (x, z) is woodland floor, 0..1 (Belorgard's woods are drawn by hand; pages have their own).
+func _forest_floor(x: float, z: float) -> float:
+	var moss_dw := _sstep(58.0, 108.0, x) * _sstep(74.0, 122.0, z)
+	var moss_n := _sstep(-85.0, -140.0, z)
+	var moss_w := _sstep(-115.0, -165.0, x)
+	return maxf(maxf(moss_dw, moss_n * 0.85), moss_w * 0.8)
 
 
 func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, river: float, slope: float, unit: int, s: int, kind: int, hw: float, along_z: int) -> int:
@@ -855,10 +931,7 @@ func _material(ci: int, cj: int, x: float, z: float, h: float, road: float, rive
 				mat = Mat.SOIL
 				shade = 1
 		else:
-			var moss_dw := _sstep(58.0, 108.0, x) * _sstep(74.0, 122.0, z)
-			var moss_n := _sstep(-85.0, -140.0, z)
-			var moss_w := _sstep(-115.0, -165.0, x)
-			var forest := maxf(maxf(moss_dw, moss_n * 0.85), moss_w * 0.8)
+			var forest := _forest_floor(x, z)
 			var blotch := ValleyLandscapeBuilder._vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517)
 			if forest > 0.3 + blotch * 0.45:
 				mat = Mat.FOREST

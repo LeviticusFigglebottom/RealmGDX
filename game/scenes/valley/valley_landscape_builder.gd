@@ -384,6 +384,11 @@ static func _bucket_coord(v: float) -> int:
 	return clampi(int(floor((v + 256.0) / 32.0)), 0, 15)
 
 
+## Key of the road bucket at a world point (a region design has its own grid: RegionDesign).
+func road_bucket_key(x: float, z: float) -> int:
+	return _bucket_coord(z) * 16 + _bucket_coord(x)
+
+
 func _insert_bucket_segment(buckets: Dictionary, seg_idx: int, a: Vector2, b: Vector2, pad: float) -> void:
 	var x0 := _bucket_coord(minf(a.x, b.x) - pad)
 	var x1 := _bucket_coord(maxf(a.x, b.x) + pad)
