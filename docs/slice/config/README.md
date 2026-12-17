@@ -1,11 +1,15 @@
 # Lane c-config: New Journey settings govern the live world
 
-Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551` (only conflict docs/FORK_DRIFT.md, regenerated) and @ `187b7e51` (no conflicts; main_menu.gd and living_valley.gd auto-merged with the PC edits and the c-config hooks both kept; FORK_DRIFT regenerated, unchanged) and @ `7006dbe1` (only conflict docs/FORK_DRIFT.md, regenerated; the c-config hooks in main_menu.gd, living_valley.gd, rig_actor.gd and hamlet_demo.gd re-checked, all still in place beside the PC edits)). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
-lead: **a knob the menu offers must change what the player gets, or it is not offered.**
+Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged integration @ `73719551`,
+`187b7e51`, `7006dbe1` and, last, @ `a83b52c9` (only conflict each time `docs/FORK_DRIFT.md`, regenerated; the c-config
+hooks in `main_menu.gd`, `living_valley.gd`, `rig_actor.gd` and `hamlet_demo.gd` re-checked after each merge, all
+still in place beside the PC edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gdx/` or
+`chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
+gets, or it is not offered.**
 
 ## State
 
-Work in progress; see "Gates" for what has run. Everything below is on the branch.
+Done; gates in "Gates", merge facts in "Ready to merge". Everything below is on the branch.
 
 1. **Default-fed stores wired** (one helper, `game/core/journey_knobs.gd`, one call per reader):
    - valley PersonStore (`ValleyDeeds.ensure`) gets the journey's overrides (`ValleyPeople.build(..., overrides)`),
@@ -15,7 +19,9 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
    - the valley spell caster (`ValleySpellCaster.bind_session` -> `JourneyKnobs.apply_caster`, world-scope magic
      and fire-response knobs only; machine budgets stay the machine's);
    - every RigActor (`RigActor.setup` -> `JourneyKnobs.merge_combat`: the nearest ancestor with a `session` or
-     `journey_overrides` meta; an actor set up outside the tree merges when it enters).
+     `journey_overrides` meta; an actor set up outside the tree merges when it enters);
+   - (third session) the valley's weapon skills (`ValleySession.boot` -> `JourneyKnobs.apply_progression`:
+     `player.skill_rate`, `player.perk_pace`) and `magic.schools` on the valley spell caster (`CASTER_KEYS`).
 2. **Misleading knobs fixed**:
    - `history.epoch_years`: the menu's Watch Mode Chronicle (the one the journey adopts) is grown for the rules'
      years (`JourneyKnobs.prologue_years`) instead of a fixed 5;
@@ -34,7 +40,15 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
      first weather refresh in the Living Valley put the meadow back. The hamlet scene's own ambience biome
      (`hamlet_demo.gd` `_resolve_hamlet_biome_id`) is still the site's: the hamlet is a second settlement off the
      valley path;
-   - the hamlet scene's `SiteSource` grows its Chronicle with the journey's rule sets (`create_with`).
+   - the hamlet scene's `SiteSource` grows its Chronicle with the journey's rule sets (`create_with`);
+   - `history.epoch_years` row: the menu starts it at the 5 years an untouched journey really opens on (it showed
+     the schema's 100 while the journey opened on 5); `JourneyKnobs.prologue_years` returns exactly the row's value,
+     so 100 chosen by the player now gives 100 (before, 100 under Old Empire equalled the preset baseline, was
+     dropped from the overrides and gave 5);
+   - `combat.permadeath` is shown as what it does in the valley: "Ironman saves" (one save, no quicksave); its row
+     used to promise "death ends the character", which the valley does not do (see Decisions);
+   - `content.whimsy` gets a player text that says what it changes in the valley (playful turns in folk's talk), not
+     the schema note's flowers and bunting, which nothing in the valley reads.
 3. **Hidden until the paged world lands**: `world.size`, `world.size_km`, `biomes.target_count`,
    `world.dungeon_density` (and `world.climate_spread`): `reach: pending`, `reach_waits_on` names lane c-region.
 4. **Schema `reach` per knob + lint**: `tools/config_reach/config_reach.py check` (pytest in
@@ -57,14 +71,17 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
 - Hidden-tier knobs are never offered (the schema's own tier doc says "not shown"); before, "Every rule" showed them.
 - Rules registered at run time (`register_dynamic_knob`) are offered: they come from the system that reads them.
 - A pending rule keeps its value and still travels with a journey (presets, imported configs); it just has no row.
-- `history.epoch_years`: honoured when the realm's rules set it (the player, or a preset: Frontier Colonies 40,
-  Shattered Provinces 80, Free Cities 120, Dark Age 150). Left at the schema default (100, The Old Empire), the
-  journey keeps the established 5-year prologue, because the default journey must not change and changing the schema
-  default changes the Chronicle's KNOB hash. **For the PC lead**: either accept that the untouched Old Empire shows
-  100 and opens on 5, or approve a default-behaviour change (honour 100 always; New Journey then costs about 1 s more
-  of Chronicle time and every default-journey digest moves).
+- `history.epoch_years`: honoured whenever set (the player, or a preset: Frontier Colonies 40, Shattered Provinces
+  80, Free Cities 120, Dark Age 150). Untouched (The Old Empire and Daggerfall Classic set none), the journey keeps
+  the established 5-year prologue, because the default journey must not change and changing the schema default
+  changes the Chronicle's KNOB hash. So that the menu never shows a number it does not honour, the menu starts that
+  row at 5 (`M6SchemaConfig._menu_default`); the schema default stays 100 and an untouched journey still hands the
+  Chronicle no `history.epoch_years` (checked in `test_config_menu_offer`), so no default digest moves. **Open for
+  the PC lead**: keep this (an untouched journey shows and gets 5 years), or make 100 the real default (the schema's
+  own value; New Journey then costs about 1 s more of Chronicle time and every default-journey digest moves).
 - `combat.permadeath` is not merged into actors: the valley has no death screen, so a killed player would be stranded.
-  The knob stays live as the ironman save policy (proved in `test_config_live_world`).
+  The knob stays live as the ironman save policy (proved in `test_config_live_world`), and the menu now names it for
+  that: "Ironman saves" (it promised "death ends the character").
 - `camera.default` is not offered: Settings > Camera View owns the view, and its default (over the shoulder) differs
   from this row's (first person), so the row misled. `world.seed` is not offered: the Realm page's seed field grows the
   realm; this row was a dead duplicate.
@@ -73,9 +90,19 @@ Work in progress; see "Gates" for what has run. Everything below is on the branc
 
 ## Knobs
 
-Counts (`config_reach.py check`): **40 live, 47 chronicle (offered), 188 pending (not offered)**; 85 rules offered in
-all (hidden tier excluded); 0 errors, 38 warnings (W1: pending knobs with a reader somewhere, candidates).
-Before this lane every one of the 275 had a row.
+Counts (`config_reach.py check`): **43 live, 47 chronicle, 185 pending**; 88 rules offered in all; 0 errors, 35
+warnings (W1: pending knobs with a reader somewhere, candidates). Before this lane every one of the 275 had a row.
+
+| reach | offered (has a row) | hidden tier (never a row) | total |
+|---|---|---|---|
+| live (valley path, proof test in the core list) | 43 | 0 | 43 |
+| chronicle (two grown Chronicles differ, `test_config_chronicle_reach`) | 45 | 2 (`perf.max_settlements`, `history.snapshot_interval_years`) | 47 |
+| pending (no row) | 0 | 12 | 185 (173 + 12) |
+| **all** | **88** | 14 | 275 |
+
+The 45 offered chronicle rules include the menu slider `politics.realm_structure` (type macro, never read by the sim;
+it writes `politics.realm_count`, `minor_realms` and `max_realm_share`, which the reach test does compare); the
+other 44 are each grown twice by the reach test.
 
 ### Made live (proof test)
 
@@ -91,7 +118,9 @@ Before this lane every one of the 275 had a row.
 | combat.difficulty, combat.hit_stop, combat.directional_assist, combat.defeat_outcomes | basic/adv | wound size, hit freeze, assisted parries, defeat outcomes | test_config_live_combat |
 | combat.style, content.gore | basic | the slot's input style and gore pref | test_config_live_combat |
 | world.climate | basic | the valley's weather climate (colder / warmer days), kept through every weather refresh, on "auto" and in the hamlet biome the kit and market read; underground keeps its own | test_config_live_world |
-| history.epoch_years, history.start_mode | basic | years of history; the History page first | test_config_menu_offer |
+| history.epoch_years, history.start_mode | basic | years of history (the row shows what the journey gets); the History page first | test_config_menu_offer |
+| magic.schools | adv | a journey without heat: the Flame bolt fizzles ("that art does not answer here") | test_config_live_magic |
+| player.skill_rate, player.perk_pace | adv | weapon skill ten blows on a live foe earn (180 against 540 at 3.0); perks a skill-25 blade-hand has (1 against 0 at pace 2.0) | test_config_live_world |
 
 Already live before, now proved and kept offered: `time.day_length_min`, `start.near_holiday_days`, `player.needs`,
 `combat.permadeath` (ironman saves) in `test_config_live_world`.
@@ -162,14 +191,20 @@ GATES_PLACEHOLDER
 | `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2412, 2415 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
 | `game/scenes/valley/living_valley.gd` | `_ready` | 490 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
 | `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 176 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
+| `game/scenes/hamlet/hamlet_demo.gd` | member vars | 66 | `var hamlet_overrides: Dictionary = {}` |
+| `game/scenes/hamlet/hamlet_demo.gd` | `apply_session_config` | 411, 412 | keep `cfg["overrides"]` in `hamlet_overrides` |
+| `game/scenes/hamlet/hamlet_demo.gd` | `load_history` (SiteSource cfg) | 579 | `sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),` |
 
-Line numbers are on this branch after the `7006dbe1` merge. Lane-owned edits (not on the PC lanes' list):
+Against integration `a83b52c9` these four PC-owned files differ by 16 added and 7 changed lines in all (`git diff
+origin/claude/overhaul-integration --stat`). Line numbers are on this branch after the `a83b52c9` merge. Lane-owned edits (not on the PC lanes' list):
 `valley_deeds.gd` (`ensure`), `valley_quest_board.gd` (`ensure_density`), `valley_spell_caster.gd` (`bind_session`),
-`valley_session.gd` (`boot`: `apply_climate`; `active_hamlet_biome` and `sync_weather_to_world`: the journey's
-climate),
-`hamlet_demo.gd` (`hamlet_overrides`, `apply_session_config`, the SiteSource cfg), `site_source.gd`
-(`from_chronicle`: `create_with` when sets are given), `schema_config.gd` (`is_offered`, `offered_keys`, `build_ui`
-and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered count).
+`valley_session.gd` (`boot`: `apply_climate` at 486 and `apply_progression` at 499; `active_hamlet_biome` and
+`sync_weather_to_world`: the journey's climate), `site_source.gd` (`from_chronicle`: `create_with` when sets are
+given), `schema_config.gd` (`is_offered`, `offered_keys`, `build_ui` and `apply_ui_filter` counts, `_menu_default`
+for the history row, the `combat.permadeath` label and doc, a `content.whimsy` doc), `test_m6_integrated.gd`
+(widget count = offered count), `data/config/schema.json` (only `reach`, `proof`, `reach_waits_on` added: with those
+three stripped it equals integration's `a83b52c9` schema key for key and in order), `tools/ci/data_tools_ci.sh` and
+`run_godot_headless_ci.ps1` (the new gates).
 
 ## For c-packs
 
@@ -181,9 +216,10 @@ and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered c
 
 ## Frames owed (PC lead to eyeball)
 
-- Title > New Journey > Advanced (the button under the realm page) > tab "World Rules" > filter "Every rule (85)":
-  85 rows, and none for World size, World size km, Biome target count, Dungeon density, Climate spread, Law
-  harshness, Seed or Camera default; the count under the list reads "85 of 85 shown". Then "Common rules": every row
+- Title > New Journey > Advanced (the button under the realm page) > tab "World Rules" > filter "Every rule (88)":
+  88 rows, and none for World size, World size km, Biome target count, Dungeon density, Climate spread, Law
+  harshness, Seed or Camera default; the count under the list reads "88 of 88 shown". "Years of history before you"
+  reads 5 with The Old Empire, 150 after picking Dark Age; "Ironman saves" stands where "Death is final" stood. Then "Common rules": every row
   there is one the valley reads (Climate, Difficulty, Combat style, Gore, History years / start, Fire response,
   Quest density ...).
 - Valley at dusk on day one, New Journey with `world.climate = frozen`, then `hot` (Advanced > World Rules >
@@ -193,14 +229,18 @@ and `apply_ui_filter` counts), `test_m6_integrated.gd` (widget count = offered c
 
 ## What remains
 
-- `living_valley.gd` `_world_context` hands the HUD and needs the valley world's own `biome_id` (the meadow), not
-  `session.active_hamlet_biome()`; with `world.climate` set, the weather is the climate's but that context's biome
-  name is the meadow's. A one-word change in a PC-owned file (prefer `session.active_hamlet_biome()` when not in the
-  dungeon); left to the PC lead.
-
+- `living_valley.gd` `_world_context` (line 1235) hands the HUD and needs the valley world's own `biome_id` (the
+  meadow), not `session.active_hamlet_biome()`; with `world.climate` set, the weather is the climate's but that
+  context's biome name is the meadow's. A one-word change in a PC-owned file (prefer `session.active_hamlet_biome()`
+  when not in the dungeon); left to the PC lead.
 - `combat.permadeath` as a death (needs a death / defeat screen in the valley: PC combat lane).
 - The 16 inert Chronicle knobs need C++ draws; the bound-not-drawn set (`monsters.pressure`, `magic.prevalence`, ...)
   needs Chronicle systems that draw on them.
-- Inn-only knobs (`time.rest_compression`, `magic.schools`) work in the inn but have no core-list proof; pending.
+- Inn-only `time.rest_compression` works in the inn but has no valley reader or core-list proof; pending.
+  (`magic.schools` is now live in the valley.)
+- Pending with a GDScript reader that a later pass could wire: `magic.npc_casters`, `player.morphology`,
+  `crafting.complexity` (the M9 systems `ValleySession.boot` already configures with the journey's overrides, but no
+  valley scene shows them to the player yet), `player.companion_cap`, `player.property_upkeep` (progression systems
+  with no journey hook). Each needs a valley-path proof before it is offered.
 - `NotablesV2Sim` could be configured from the journey (`politics.election_volatility`, `systems.plots`, ...) once a
   live scene runs it.
