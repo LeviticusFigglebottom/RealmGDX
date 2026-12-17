@@ -693,7 +693,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if String(pf.get("landmark", "")) != "":
 		work.insert(0, String(pf["landmark"]))            # the thing worth the ride stands first, nearest the centre
 	var road_count := int(pf["fit"].get("road_count", 0))
-	if road_count >= int(plots["inn_roads"]) and wealth >= 1 and not work.has("tavern"):
+	if road_count >= int(plots["inn_roads"]) and wealth >= int(plots.get("inn_wealth", 1)) and not work.has("tavern"):
 		work.insert(1 if not work.is_empty() else 0, "tavern")
 	var homes: Array = (tr.get("homes", ["cottage"]) as Array).duplicate()
 	if wealth >= 3 and not homes.has("townhouse"):

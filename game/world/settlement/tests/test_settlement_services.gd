@@ -162,15 +162,18 @@ func _camera_places(d: RegionDesign, pts: Array) -> void:
 			break
 
 
-## The plans of seeds 1 and 2 put an inn only where roads meet (settlement_rules plots.inn_roads), and none of their
-## settlements has two roads, so the bed is gated on each settlement with its first home turned into its inn (the
-## record the planner makes when roads meet: a building of type tavern, role inn).
+## Every settlement has an inn (settlement_rules plots.inn_roads 1, inn_wealth 0); should a record have none, its
+## first home is turned into one (a building of type tavern, role inn) so the bed is still gated.
 func _inn_case(d: RegionDesign, seed: int) -> void:
 	var rates := {}
 	for rec0: Dictionary in d.settlement_recs:
 		var rec: Dictionary = rec0.duplicate(true)
+		var has_inn := false
+		for b0: Dictionary in rec["buildings"]:
+			has_inn = has_inn or String(b0["role"]) == "inn"
+		_ok(has_inn, "%s has an inn of its own (plots.inn_roads 1)" % rec["id"])
 		for b: Dictionary in rec["buildings"]:
-			if String(b["role"]) == "home":
+			if not has_inn and String(b["role"]) == "home":
 				b["role"] = "inn"
 				b["type"] = "tavern"
 				break

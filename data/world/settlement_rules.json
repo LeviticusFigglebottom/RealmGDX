@@ -69,7 +69,7 @@
   },
   "culture_layout": {"organic": {"green": 1.0, "cross": 0.5}, "linear": {"street": 1.0, "strand": 0.5}},
   "plots": {
-    "count": [6, 9, 13, 18], "inn_roads": 2, "lamp_every_m": 18.0, "lamp_from": 1,
+    "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "lamp_every_m": 18.0, "lamp_from": 1,
     "gap_m": 2.0, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
     "field": [14.0, 10.0], "yard_depth_m": 6.0
   },
