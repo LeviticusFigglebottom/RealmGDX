@@ -107,12 +107,15 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		if fist_grip and (s == &"weapon_r" or s == &"weapon_l"):
 			# One grip point for every builder (spec 5.1): the centre of the fist.
 			sn.position = Vector3(0.0, -FIST_DROP * S, 0.0)
+		if s == &"weapon_r" or s == &"weapon_l":
+			sn.basis = VoxelGear.GRIP_FRAME
 		(bones[sd[0]] as Node3D).add_child(sn)
 		sockets[s] = sn
 	if not sockets.has(&"shield_l") and bones.has(&"lower_arm_l"):
 		var sh := Node3D.new()
 		sh.name = "shield_l"
 		sh.position = SHIELD_MOUNT * S
+		sh.basis = VoxelGear.FOREARM_FRAME
 		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
 		sockets[&"shield_l"] = sh
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
@@ -231,7 +234,7 @@ func _gear_ik(g: Vector3) -> void:
 	var torso: Node3D = bones[&"torso"]
 	var carried := held(&"weapon_r")
 	if carried != null and carried.get_parent() == sockets.get(&"weapon_r", null):
-		carried.position = Vector3(0.0, 0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S)
+		carried.position = Vector3(0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
@@ -240,12 +243,12 @@ func _gear_ik(g: Vector3) -> void:
 			# than GRIP_MIN): hands move on a haft, and these arms are short. The marker moves with it, so
 			# anything else that reads "GripL" sees where the hand really is.
 			var sh: Vector3 = (bones[&"upper_arm_l"] as Node3D).get_parent().global_transform * (rest[&"upper_arm_l"] as Vector3)
-			var z_full := float(main.get_meta(&"grip_l_z", grip.position.z))
-			var z := z_full
+			var y_full := float(main.get_meta(&"grip_l_y", grip.position.y))
+			var y := y_full
 			var limit := (GRIP_REACH * S) * global_transform.basis.get_scale().y
-			while z > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, 0, z)) > limit:
-				z -= 0.5 * S
-			grip.position = Vector3(0, 0, maxf(z, minf(GRIP_MIN * S, z_full)))
+			while y > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, y, 0)) > limit:
+				y -= 0.5 * S
+			grip.position = Vector3(0, maxf(y, minf(GRIP_MIN * S, y_full)), 0)
 			var target := grip.global_position
 			var pole := torso.global_transform * Vector3(0.35, -0.3, -0.2)
 			if g.x < 0.999:
@@ -318,7 +321,9 @@ static func _fade_tree(n: Node, amount: float) -> void:
 ## Attaches a held item (a Node3D, e.g. a weapon) to a socket, replacing what was there.
 ## A hand slot (&"weapon_r" = main hand, &"weapon_l" = off hand) holds one item, but the item says where it
 ## is carried: gear built by VoxelGear has meta `gear_mount` (a bow goes to the left fist whichever hand slot
-## it was given to; a strapped shield goes to the forearm mount &"shield_l").
+## it was given to; a strapped shield goes to the forearm mount &"shield_l") and is built in item space, which the
+## socket's frame turns into the hand (VoxelGear.GRIP_FRAME). Anything else (a tool, a book, a lantern) is modelled
+## in the hand bone's axes and is stood back into them here.
 func hold(socket: StringName, item: Node3D) -> void:
 	for c in _slot_items(socket):
 		c.get_parent().remove_child(c)
@@ -328,6 +333,8 @@ func hold(socket: StringName, item: Node3D) -> void:
 		if not sockets.has(mount):
 			mount = socket
 		item.set_meta(&"held_slot", socket)
+		if not item.has_meta(&"gear_voxel"):
+			item.transform = Transform3D((sockets[mount] as Node3D).basis.inverse(), Vector3.ZERO) * item.transform
 		(sockets[mount] as Node3D).add_child(item)
 		if fade > 0.0:
 			_fade_tree(item, fade)
@@ -354,7 +361,7 @@ func _hang_quiver() -> void:
 	q.set_meta(&"material_tier", tier)
 	q.position = QUIVER_AT * S
 	# Mouth up and forward, foot trailing behind the leg.
-	q.basis = Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN)) * Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
+	q.basis = Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN))
 	hips.add_child(q)
 	if fade > 0.0:
 		_fade_tree(q, fade)

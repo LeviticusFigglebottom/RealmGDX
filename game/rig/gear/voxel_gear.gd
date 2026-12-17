@@ -17,16 +17,29 @@ extends RefCounted
 ##       weapon_r  the right fist (every weapon but the bow)
 ##       weapon_l  the left fist (the bow; the buckler)
 ##       shield_l  the left forearm (heater, kite)
-## Weapon frame: origin = the centre of the gripping fist, +z along the weapon, -y the striking edge.
-## Shield frame once mounted: face normal = the arm bone's +x (away from the body), shield "up" = the bone's
-## +z (the thumb side), so a forearm held level carries the shield upright.
+##
+## ITEM SPACE, the one convention for everything a hand holds (docs/prod/weapons/README.md has the picture):
+##   origin  the centre of the grip (a strapped shield: the strap point on its back)
+##   +Y      from pommel to tip; a shield's top edge; a bow's upper limb; a staff's head
+##   +Z      where it strikes: the leading edge; a shield's outward face; the way a bow shoots (arrows fly +Z)
+##   +X      = Y x Z, the thickness (the flat of the blade)
+## SOCKET FRAMES, one per hand, set on the rig's socket nodes (VoxelRig, ViewModel), so an item is added with no
+## rotation of its own and no pose or scene turns it:
+##   GRIP_FRAME     weapon_r and weapon_l, in the hand bone's axes: item +Y to the thumb side (bone +z), item +Z out
+##                  over the knuckles (bone -y, the forearm's own direction), so the edge leads and a buckler faces
+##                  what the fist punches at
+##   FOREARM_FRAME  shield_l, in the forearm bone's axes: item +Y to the thumb side (bone +z), the face out from the
+##                  arm's outer side (bone +x)
+## The forms (voxel_gear_forms.json) are drawn lying down, z along the weapon and -y the edge; FORM_TO_ITEM stands
+## them up, here and nowhere else. Shield forms are drawn in item space already.
 
 const S := 1.0 / 16.0
 const DATA_FILE := "combat/voxel_gear_volumes.json"
 const DEFAULT_TIER := "steel"
 const SURFACES := {"MATTE": 0, "LEAF": 1, "STONE": 2, "WOOD": 3, "METAL": 4, "GLASS": 5, "SOIL": 6, "CLOTH": 7, "SKIN": 8}
-## Shield (x across, y up, z front) -> arm bone (y, z, x): see the header.
-const SHIELD_BASIS := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
+const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
+const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 ## The bow is gripped on the inner side of the fist so the string runs beside the forearm, not through it.
 const BOW_OFFSET := Vector3(-1.5, 0.0, 0.0)
 ## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
@@ -143,31 +156,29 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	mi.mesh = _mesh(arch, tier)
-	mi.position = shift
+	mi.transform = Transform3D(FORM_TO_ITEM, shift)
 	root.add_child(mi)
 	# A bow has no blade; its "segment" is the stave, for trails and tools that expect the markers.
-	var base := _v3(mk.get("Base", [0, 0, -0.3])) + shift
-	var tip := _v3(mk.get("Tip", [0, 0, 0.3])) + shift
+	var base := _stand(mk.get("Base", [0, 0, -0.3])) + shift
+	var tip := _stand(mk.get("Tip", [0, 0, 0.3])) + shift
 	for pair: Array in [["BaseSocket", base], ["TipSocket", tip], ["Base", base], ["Tip", tip]]:
 		_marker(root, pair[0], pair[1])
 	if mk.has("GripL"):
 		# The right hand is always the REAR hand, the left the forward one: with arms this short only that grip
 		# lets both fists reach in every guard (VOXEL_GEAR_SPEC 5.7, PR5).
-		var gl := _marker(root, "GripL", _v3(mk["GripL"]))
-		root.set_meta(&"grip_l_z", gl.position.z)
+		var gl := _marker(root, "GripL", _stand(mk["GripL"]))
+		root.set_meta(&"grip_l_y", gl.position.y)
 	if is_bow:
 		var bow := root as BowRig
 		bow.tier = tier
 		bow.mesh_inst = mi
 		var nocks: Array = it.get("nocks", [])
 		for k in nocks.size():
-			bow.frames.append({mesh = mi.mesh if k == 0 else null, nock = _v3(nocks[k]) + shift})
+			bow.frames.append({mesh = mi.mesh if k == 0 else null, nock = _stand(nocks[k]) + shift})
 		bow.nock = _marker(root, "StringNock", bow.frames[0].nock if not bow.frames.is_empty() else Vector3.ZERO)
 		if has_item("arrow"):
 			var arrow := build_arrow(tier)
 			arrow.name = "NockedArrow"
-			# The arrow flies along the archer's aim: from the string (bow +y) out past the grip (bow -y).
-			arrow.basis = Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
 			arrow.visible = false
 			root.add_child(arrow)
 			bow.arrow_node = arrow
@@ -199,14 +210,13 @@ static func build_shield(kind: String, tier: String = DEFAULT_TIER, heraldry_see
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	mi.mesh = _mesh(kind, tier, 0, heraldry_seed)
-	mi.basis = SHIELD_BASIS
 	root.add_child(mi)
 	# Origin: the strap point on the back for strapped shields, the grip bar for the buckler.
 	var box := mi.mesh.get_aabb() if mi.mesh != null else AABB()
 	var c := _v3((it.get("markers", {}) as Dictionary).get("ShieldCenter", [0, 0, 0]))
 	var half_h := Vector3(0, box.size.y * 0.5, 0)
 	for pair: Array in [["BaseSocket", c - half_h], ["TipSocket", c + half_h], ["Base", c - half_h], ["Tip", c + half_h], ["ShieldCenter", c]]:
-		_marker(root, pair[0], SHIELD_BASIS * (pair[1] as Vector3))
+		_marker(root, pair[0], pair[1])
 	root.set_meta(&"gear_voxel", true)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "shield_l"))))
 	root.set_meta(&"shield_kind", kind)
@@ -218,7 +228,7 @@ static func build_shield(kind: String, tier: String = DEFAULT_TIER, heraldry_see
 	return root
 
 
-## A loose arrow: origin at the nock, flying along +z.
+## A loose arrow: origin at the nock, flying along +Z (the way a bow shoots).
 static func build_arrow(tier: String = DEFAULT_TIER) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Arrow"
@@ -240,20 +250,21 @@ static func _marker(root: Node3D, mname: String, pos: Vector3) -> Marker3D:
 	return m
 
 
-## The archer's quiver, for the rig's hips (VoxelRig.hold hangs it there with a bow). Origin: its mouth.
+## The archer's quiver, for the rig's hips (VoxelRig.hold hangs it there with a bow). Origin: its mouth, +Y up.
 static func build_quiver(tier: String = DEFAULT_TIER) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Quiver"
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
 	mi.mesh = _mesh("quiver", tier)
+	mi.basis = FORM_TO_ITEM
 	root.add_child(mi)
 	root.set_meta(&"gear_voxel", true)
 	return root
 
 
 ## Gear on show (racks, stalls, a wall): `entries` are [item name, tier, Transform3D]; all of it comes back as
-## one mesh with the shared material, one draw call. Shields stand in their own frame (x across, y up, z front).
+## one mesh with the shared material, one draw call. Every transform takes item space (the header): +Y the tip, +Z the edge.
 static func display_mesh(entries: Array) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -265,6 +276,8 @@ static func display_mesh(entries: Array) -> ArrayMesh:
 		if m == null:
 			continue
 		var xf: Transform3D = e[2]
+		if String(item(String(e[0])).get("kind", "weapon")) != "shield":
+			xf = xf * Transform3D(FORM_TO_ITEM, Vector3.ZERO)
 		var a := m.surface_get_arrays(0)
 		var first := verts.size()
 		verts.append_array(xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array))
@@ -288,6 +301,11 @@ static func display_mesh(entries: Array) -> ArrayMesh:
 	out.surface_set_name(0, "voxel")
 	out.surface_set_material(0, RigBake.material())
 	return out
+
+
+## A marker of a form, in item space.
+static func _stand(a: Array) -> Vector3:
+	return FORM_TO_ITEM * _v3(a)
 
 
 static func _v3(a: Array) -> Vector3:

@@ -342,6 +342,7 @@ func _make_arm(side: StringName) -> Node3D:
 			arm.add_child(mi)
 	var sock := Node3D.new()
 	sock.name = "Socket"
+	sock.basis = VoxelGear.GRIP_FRAME
 	var sockets: Dictionary = _desc.get("sockets", {}) as Dictionary
 	var sock_key := StringName("weapon" + String(side))
 	if sockets.has(sock_key):
@@ -357,6 +358,7 @@ func _make_arm(side: StringName) -> Node3D:
 		_shield_mount.name = "ShieldMount"
 		var fore_j: Vector3 = joints.get(&"lower_arm_l", hand_j + Vector3(0, 2, 0))
 		_shield_mount.position = ((fore_j - hand_j) + VoxelRig.SHIELD_MOUNT) * S
+		_shield_mount.basis = VoxelGear.FOREARM_FRAME
 		arm.add_child(_shield_mount)
 	apply_viewmodel_shader(arm)
 	return arm
@@ -768,7 +770,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var lz := (_cur_l.up as Vector3) - ly * (_cur_l.up as Vector3).dot(ly)
 		lz = lz.normalized() if lz.length_squared() > 0.0001 else Vector3.UP
 		var lbas := Basis(ly.cross(lz).normalized(), ly, lz)
-		(arm_l.get_node("Socket") as Node3D).basis = Basis.IDENTITY
+		(arm_l.get_node("Socket") as Node3D).basis = VoxelGear.GRIP_FRAME
 		arm_l.transform = Transform3D(lbas, lgrip - lbas * (arm_l.get_node("Socket") as Node3D).position)
 
 	if fp_kit == &"bow" and weapon != null and draw > 0.02:
@@ -1064,7 +1066,7 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 	return out
 
 
-## Puts an arm so its fist is at `grip` with the weapon's +z along `blade` and the forearm reaching back
+## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back
 ## toward `shoulder`. The hand's own frame is square to the weapon; the forearm is turned WRIST_FLEX of the
 ## way from there toward the shoulder (the wrist bends), and the socket is turned back by the same amount
 ## so the weapon points exactly along `blade`.
@@ -1084,7 +1086,7 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, holds
 		az = hold.x.cross(ay)
 	az = az.normalized()
 	var bas := Basis(ay.cross(az).normalized(), ay, az)
-	sock.basis = (bas.inverse() * hold) if holds else Basis.IDENTITY
+	sock.basis = ((bas.inverse() * hold) if holds else Basis.IDENTITY) * VoxelGear.GRIP_FRAME
 	arm.transform = Transform3D(bas, grip - bas * sock.position)
 
 

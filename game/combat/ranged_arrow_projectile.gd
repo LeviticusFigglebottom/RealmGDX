@@ -26,7 +26,7 @@ enum State {
 }
 
 const GRAVITY := 9.8
-const ARROW_LEN := 0.5625              # m, nock to point of the arrow in voxel_gear_forms.json
+const ARROW_LEN := 0.63                # m, nock to point of the arrow (voxel_gear_forms.json: 56.25 cm x its scale)
 const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim grid
 const LODGE_DURATION_SEC := 18.0
 const MAX_LODGED_POOL := 24

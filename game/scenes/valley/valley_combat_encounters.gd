@@ -3391,7 +3391,7 @@ static func _build_armory_rack_mesh() -> ArrayMesh:
 	var row := [["arming_sword", "steel"], ["battle_axe", "steel"], ["falchion", "bronze"], ["flanged_mace", "iron"], ["bastard_longsword", "silvered"]]
 	for i in row.size():
 		# The weapon's length up, its thickness toward the yard, tipped back on to the rail.
-		var lean := Basis(Vector3(1, 0, 0), deg_to_rad(-7.0)) * Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+		var lean := Basis(Vector3(1, 0, 0), deg_to_rad(-7.0)) * Basis(Vector3.UP, -PI / 2.0)
 		show.append([row[i][0], row[i][1], Transform3D(lean, Vector3(-0.72 + float(i) * 0.36, 0.62, 0.15))])
 	var gear := VoxelGear.display_mesh(show)
 	if gear.get_surface_count() > 0:

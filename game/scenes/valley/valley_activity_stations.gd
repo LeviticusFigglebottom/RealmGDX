@@ -544,8 +544,8 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 			var rack := MeshInstance3D.new()
 			rack.name = "RackGear"
 			rack.mesh = VoxelGear.display_mesh([
-				["arming_sword", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(5.0)) * Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)), Vector3(-1.02, 0.39, -0.70))],
-				["ash_spear", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(-4.0)) * Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)), Vector3(-0.74, 0.44, -0.70))],
+				["arming_sword", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(5.0)) * Basis(Vector3.UP, -PI / 2.0), Vector3(-1.02, 0.39, -0.70))],
+				["ash_spear", "iron", Transform3D(Basis(Vector3.BACK, deg_to_rad(-4.0)) * Basis(Vector3.UP, -PI / 2.0), Vector3(-0.74, 0.44, -0.70))],
 			])
 			root_n.add_child(rack)
 			# Corner captain pennant & lantern finial

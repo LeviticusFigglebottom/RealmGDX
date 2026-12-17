@@ -244,7 +244,10 @@ def test_export_fields(volumes):
 def test_export_markers_are_metres_from_the_pivot(data, volumes):
     it = volumes["items"]["arming_sword"]
     src = data["items"]["arming_sword"]["markers"]
-    assert it["markers"]["Tip"] == pytest.approx([0, (src["Tip"][0] - src["pivot"][0]) / 100, (src["Tip"][1] - src["pivot"][1]) / 100])
+    k = data["scale"]
+    assert 1.10 <= k <= 1.15                   # the owner, 2026-12-17: slightly larger than life
+    assert it["markers"]["Tip"] == pytest.approx([0, (src["Tip"][0] - src["pivot"][0]) * k / 100, (src["Tip"][1] - src["pivot"][1]) * k / 100])
+    assert it["cell_m"] == pytest.approx(data["items"]["arming_sword"]["cell_m"] * k, abs=1e-6)
     bow = volumes["items"]["recurve_bow"]
     assert len(bow["strings"]) == len(bow["nocks"]) == 9
 

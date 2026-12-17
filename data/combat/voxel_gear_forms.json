@@ -3,6 +3,8 @@
 "id": "voxel_gear_forms",
 "version": 1,
 "doc": "Parametric forms of the 12 weapons, 3 shields, the arrow and the quiver, in centimetres. tools/gear_grids/gear_forge.py cuts them on each item's own voxel grid (cell_m) and gear_grids.py export writes the merged quads to voxel_gear_volumes.json, which game/rig/gear/voxel_gear.gd reads. Weapons: z runs up the item from the butt (z 0), y is the edge axis (-y strikes), x the thickness. Shields: x across, y up, z out of the face, z 0 at the arm. Parts are applied in order; later parts overwrite earlier ones. A part may carry tiers / not (tier lists) and at_<tier> (overrides for that tier; at_a+b for several). Shades count down a ramp: 0 lit, 3 dark; fractions mix. See tools/gear_grids/README.md for the ops.",
+"scale": 1.12,
+"scale_doc": "Everything below is drawn at life size and exported this much larger (the owner, 2026-12-17: the gear was a little too small in the hand and in the world). An item may set its own scale.",
 "cell_doc": "Detail follows importance (STYLE_RULES 1): held weapons are cut at 1/96 m, shields at 1/64 m.",
 "roles": {
  "blade": "METAL", "dark": "METAL", "fitting": "METAL", "inlay": "METAL",
