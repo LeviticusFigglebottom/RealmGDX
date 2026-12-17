@@ -30,6 +30,29 @@ needs no change. What did change:
 | fourth C session | PLAN_FORMAT section 8 "Walking the highroads": the walk order (first unused region highroad in `roads` order, the same as rule 6c and `RegionDesign.highroad_from`) and that an edge node lies exactly on the bounds; test RGN-I1 now checks the latter on all 34 plans. No output change, goldens unchanged | nothing to change |
 | `da27fa6b` | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
 
+## For cloud F (settlements; from `docs/cloud/CLOUD_BRIEF_F.md` on `claude/cloud-hub`, no format change)
+
+All of this is in `PLAN_FORMAT.md` (version 1); section numbers below are that file's. Frame for everything:
+metres, origin at Belorgard's crossroads, `x` east, `z` south, a 2D position is `Vector2(x, z)`, heights in the
+basin's vertical frame (section 2); positions on 1/16 m, heights on 1/16 m (section 3).
+
+| F needs | Plan keys | Guaranteed | Not given |
+|---|---|---|---|
+| Which settlement a hamlet is | hamlet `settlement_id`, `name`, `synthetic`, `population`, `tier`; `inputs.settlement_ids` (hub first) | `settlement_id` is the Chronicle id; `synthetic` iff it is 0 (then no name, nothing to match). The outlying hamlets are the Chronicle settlements nearest the hub on the Chronicle map, ties by lower id: **match by `settlement_id`, never by index** (section 8) | wealth, trade, faction, history, persons: ask the Chronicle with the id |
+| Place | hamlet `pos` (pad centre, also its road node's position), `ground_y` | the whole pad is clear of the river, the basin square (`basin.half_m`, 256 m) and the bounds; the design ground inside the pad is within 1.5 m of `ground_y` (rule 5); outlying centres at least 3/4 of `rules.hamlets.min_spacing_m` apart. The hub is `pos (0,0)` and is Belorgard: its `radius_m`/`ground_y` are nominal, leave it to Belorgard | a settlement's own frame or facing: derive one from the roads |
+| Size | hamlet `radius_m` (the levelled pad a site plan may fill, about 45 to 55 m at default rules), `population`, `tier` | `radius_m` is the pad D levels (`RegionDesign` pads, PADS.md) | plots, building count: F's planner |
+| Biome | hamlet `biome` (dominant at `pos`); `RegionPlan.biome_weights_at(plan, x, z)` (K floats summing to 1, order of `biomes.ids`) and `dominant_biome_at` anywhere | ids are registry biome ids from `data/biomes/` (sorted in `biomes.ids`); sampling is pure and deterministic (section 7) | culture: hamlet `culture` is `""` unless the caller passes one (Chronicle records carry none) |
+| River (a quay, a mill) | `RegionPlan.river_at(plan, x, z)` -> `{edge_m, half_width, surface_y, index}`; `river.points`/`half_width`/`surface_y`/`depth_m` | `edge_m` is the signed distance to the bank (negative in the water); the pad itself never reaches the water, so "on the river" means `river_at(pos).edge_m - radius_m` is small; `surface_y` never rises downstream (section 8) | no fords, lakes or tributaries; in-basin widths are nominal |
+| Streets that follow the real roads | `roads` with `from` or `to` equal to the hamlet's `node` (= its `id`); their `points`, `kind`, `half_width`; `bridges` on them (`road` field) | each region road's first and last point are its nodes' positions, so a road to a hamlet ends exactly at `pos` and enters the pad from the direction of its second-to-last point; points about 10 m apart; `from`/`to` carry no direction (section 8); every hamlet is connected to the hub (rule 6); road kinds are the names in `rules.kinds.road` (highroad, lane, trail) | streets inside the pad; a hamlet usually has one lane, sometimes two (a lane between hamlets) or a highroad junction near it |
+| Dungeon entrances | `sites`: `id`, `kind`, `poi` (a POI id from `data/biomes/_pois.json` tagged `dungeon_entry`), `pos`, `ground_y`, `biome`, `seed` (int for the site's generator), `node` | clear of pads, river and basin; at least `rules.dungeons.min_spacing_m` apart; from revision 2 every site has a trail (`node` = the site id, a node at the site's `pos`; the trail ends there, so its approach direction is the trail's last segment) and is reachable from the hub (rule 7b) | no pad, radius or levelled ground for a site (`ground_y` is the design ground there, not levelled); no entrance facing; no interior |
+
+Ids and stability: `version` 1 is frozen. Hamlet ids (`hub`, `hamlet_1`...) follow the nearest-settlement order;
+road (`road_N`), bridge, junction, edge and site ids are numbers in the order the planner makes them. The format
+promises no id stability across `planner_rev`: revision 2 moved sites and renumbered roads. Within one revision the
+same inputs give the same plan byte for byte, on Linux and Windows (section 3). Key F's own data on
+`settlement_id` for hamlets and on site `seed` (or position) for sites, and rebuild from the plan rather than
+storing road ids. A plan change F asks for in `STATUS_F.md` that changes output raises `planner_rev` here.
+
 ## For cloud D (fourth C session: read-only review of `cloud-d-plan` `6e5d692b`, `cloud-d-pads` `df9d35e8`, `cloud-d-readers` `09d632b2`, `cloud-d-paging` `0bb26f87`)
 
 - This lane's files on D's tips (the four region scripts, the test, the dump tool, both `data/world/region_*.json`,
