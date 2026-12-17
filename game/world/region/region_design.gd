@@ -470,14 +470,21 @@ func bel_reach_level(x: float, z: float) -> float:
 		return NO_WATER
 	var sx: PackedFloat64Array = bel_reach["x"]
 	var sz: PackedFloat64Array = bel_reach["z"]
-	var best := 144.0
-	var at := -1
-	for k in sx.size():
+	# The nearest station: every eighth first (4 m apart, the course bends slowly), then the ones round the best.
+	var n := sx.size()
+	var best := INF
+	var at := 0
+	for k in range(0, n, 8):
 		var d2 := (x - sx[k]) * (x - sx[k]) + (z - sz[k]) * (z - sz[k])
 		if d2 < best:
 			best = d2
 			at = k
-	if at < 0:
+	for k in range(maxi(at - 8, 0), mini(at + 9, n)):
+		var d2b := (x - sx[k]) * (x - sx[k]) + (z - sz[k]) * (z - sz[k])
+		if d2b < best or (d2b == best and k < at):      # of two as near, the one upstream
+			best = d2b
+			at = k
+	if best >= 144.0:
 		return NO_WATER
 	var last := sx.size() - 1
 	if at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:

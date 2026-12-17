@@ -165,7 +165,8 @@ Now (`RegionDesign._setup_bel_reach`, `_setup_river`, `_lift_ground`; no Belorga
   highest bed from there down to the lip by 0.95 m: 18.95 m on the border, down the chute in 0.25 to 1 m steps to
   12.70 m, then 12.45, 12.20 and 11.95 m at the lip, 1.0 m over Belorgard's own water, which takes over there.
   `RegionWater.reach` makes one water mesh of it (10,712 vertices; a lattice cell is wet within 3 m of the river's
-  edge where its ground is under the level) and `RegionPager._start_bel_reach` adds it once, with the valley.
+  edge where its ground is under the level) and `RegionPager._start_bel_reach` adds it once, with the valley (some 55 ms of GDScript on the main thread at
+  the build, not while playing).
   It is drawn only with the region on.
 - **The river above** comes in at that level: `_up_base` and `_s_in` are 18.95 m, and from the border upstream each
   point's surface is the higher of the plan's and 1 in 500 above the next point down. At seed 1 that is all the
