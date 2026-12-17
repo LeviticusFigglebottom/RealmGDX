@@ -1151,6 +1151,21 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the
+## region's settlements: "" or "hub" is Belorgard (Vector3.INF: the usual spawn), "hamlet_N" a plan hamlet's id,
+## "any" a settlement chosen by the seed. The traveller arrives on the settlement's road, looking in.
+func start_place() -> Vector3:
+	if region == null or region.design == null or session == null:
+		return Vector3.INF
+	var gs: Variant = session.get("game_session")
+	var over: Dictionary = (gs as Object).get("config_overrides") if gs is Object and (gs as Object).get("config_overrides") is Dictionary else {}
+	var rec := SettlementPlanner.start_record(region.design, String(over.get("start.place", "")))
+	if rec.is_empty():
+		return Vector3.INF
+	var q: Vector2 = rec["arrival"]
+	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
 ## cloud F (SETTLEMENTS.md step 5): where a quest, contract or caravan pointing at a Chronicle settlement (and maybe a
 ## person in it, at an hour) leads in this world. Vector3.INF when the region is off or the settlement is not one of
 ## its outlying settlements (Belorgard's own people keep their authored places).

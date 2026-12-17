@@ -53,5 +53,11 @@ func _run() -> void:
 		if not SettlementPlaces.entrance_of(d, String(ps["id"])).is_empty():
 			n_ent += 1
 	_ok(n_ent == d.entrances.size() and n_ent > 0, "%d of %d dungeon sites lead to an entrance" % [n_ent, (d.plan["sites"] as Array).size()])
+	# start.place: Belorgard by default, any settlement by its hamlet id, one by the seed for "any".
+	var first := SettlementPlanner.start_record(d, String(rec["hamlet_id"]))
+	var anyr := SettlementPlanner.start_record(d, "any")
+	_ok(SettlementPlanner.start_record(d, "").is_empty() and SettlementPlanner.start_record(d, "hub").is_empty() and String(first.get("id", "")) == String(rec["id"]) and not anyr.is_empty() and String(anyr["id"]) == String(SettlementPlanner.start_record(d, "any")["id"]), "start.place: default and hub stay at Belorgard, %s starts there, any picks %s (repeatably)" % [rec["hamlet_id"], anyr.get("hamlet_id", "?")])
+	var arr: Vector2 = rec["arrival"]
+	_ok(arr.distance_to(rec["pos"]) > float(rec["radius"]) and arr.distance_to(rec["pos"]) < float(rec["radius"]) + 12.0, "the start is on the road just outside the settlement, %.0f m from its centre (radius %.0f m)" % [arr.distance_to(rec["pos"]), float(rec["radius"])])
 	print("SETTLEMENT PLACES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)

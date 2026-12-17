@@ -571,6 +571,10 @@ func _ready() -> void:
 	_rt_mark(&"audio")  # P1 perf: _ready phases
 	_load_mark("audio_stack")
 	_spawn_local_player()
+	if _initial_load_path == "" and world.region != null:      # cloud F: New Journey's start.place (region on only)
+		var start_at := world.start_place()
+		if start_at.is_finite():
+			world.arrive(player_actor, start_at)
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()

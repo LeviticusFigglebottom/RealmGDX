@@ -1069,3 +1069,18 @@ static func record_at(recs: Array, pos: Vector2) -> Dictionary:
 		if (rec["pos"] as Vector2).distance_to(pos) < 1.0:
 			return rec
 	return {}
+
+
+## The settlement a journey starts at (start.place): "" or "hub" none (Belorgard), "hamlet_N" that plan hamlet's,
+## "any" one chosen by the seed. {} when there is none such.
+static func start_record(design: RegionDesign, want: String) -> Dictionary:
+	var recs := design.settlement_recs
+	if want == "" or want == "hub" or recs.is_empty():
+		return {}
+	if want == "any":
+		var i := mini(int(RealmRng.draw_f01(design.seed_val, int(rules().get("entity_base", 4300)) + 99, S_PROFILE, 7) * recs.size()), recs.size() - 1)
+		return recs[i]
+	for rec: Dictionary in recs:
+		if String(rec["hamlet_id"]) == want or String(rec["id"]) == want:
+			return rec
+	return {}
