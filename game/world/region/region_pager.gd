@@ -16,8 +16,8 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 
-const LOAD_M := 416.0               # a block is wanted inside this distance (the player camera's far plane is 400 m)
-const UNLOAD_M := 480.0             # ... and let go beyond this
+var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
+var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
 const COMMIT_US := 1500             # main-thread budget a frame (one step may overrun it)
@@ -67,6 +67,7 @@ var open_pages: Array[Vector2i] = [Vector2i(1, 0)]
 var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
+var frame_us := 0                     # main-thread time of the last _process
 var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
 var _all_blocks: Array[Block] = []
 var _commit: Array[Block] = []
@@ -189,6 +190,7 @@ func _process(_dt: float) -> void:
 	_want_pages(focus)
 	_want_blocks(focus)
 	_run_steps(t0)
+	frame_us = Time.get_ticks_usec() - t0
 
 
 func _distance(r: Rect2, focus: Array[Vector3]) -> float:
@@ -246,7 +248,7 @@ static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
 func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
 	var best: Block = null
-	var best_d := LOAD_M
+	var best_d := load_m
 	for b in _all_blocks:
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -263,7 +265,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		if b.state == IDLE and b.page.ready and d < best_d:
 			best = b
 			best_d = d
-		elif b.state == LIVE and d > UNLOAD_M:
+		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_commit.append(b)
 	if best != null and busy < JOBS:

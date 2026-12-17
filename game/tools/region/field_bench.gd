@@ -1,6 +1,6 @@
 extends SceneTree
 ## B1 S0: what one 512 m tile of the valley costs to generate, stage by stage, headless and cold (no field cache).
-##   REALM_NO_FIELD_CACHE=1 godot --headless --path game --script res://tools/region/field_bench.gd -- [out=<json>]
+##   REALM_NO_FIELD_CACHE=1 godot --headless --path game --script res://tools/region/field_bench.gd
 ## Wall time is on the whole worker pool; `cpu_ms` sums the tasks' own time (what a background budget has to pay).
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
@@ -8,10 +8,6 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 
 
 func _initialize() -> void:
-	var out := ""
-	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("out="):
-			out = a.substr(4)
 	var r := {}
 	var mem0 := OS.get_static_memory_usage()
 	var L := ValleyLandscapeBuilder.new()
@@ -63,7 +59,35 @@ func _initialize() -> void:
 	f.collision_heights()
 	r["collision_heights_ms"] = (Time.get_ticks_usec() - t) / 1000
 	print("field_bench ", JSON.stringify(r))
-	if out != "":
-		var fo := FileAccess.open(out, FileAccess.WRITE)
-		fo.store_string(JSON.stringify(r, "  "))
+	# The region page beside it: GDScript against the native kernel, per 64 m tile on one thread.
+	var rd := RegionDesign.new()
+	rd.setup(L, 1)
+	for native: bool in [false, true]:
+		var pg := RegionPageField.new()
+		pg.setup_page(rd, Vector2i(1, 0), 1, native)
+		if native and pg.native == null:
+			continue
+		var q := {"native": native}
+		t = Time.get_ticks_usec()
+		pg.build_page()
+		q["build_wall_ms"] = (Time.get_ticks_usec() - t) / 1000
+		q["steps"] = pg.timings
+		q["digest"] = pg.digest()
+		var tables := {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
+		var fd := {"tiles_h": pg.tiles_h, "tiles_r": pg.tiles_r, "tiles_m": pg.tiles_m, "border": pg.border, "x0": pg.x0, "z0": pg.z0}
+		var c_us := 0
+		var m_us := 0
+		for k in range(0, 64, 4):
+			t = Time.get_ticks_usec()
+			pg.cells_of(k % 8 * 256, k / 8 * 256, 256, 256, [])
+			c_us += Time.get_ticks_usec() - t
+			t = Time.get_ticks_usec()
+			if native:
+				pg.native.call(&"mesh_tiles", fd, tables, PackedInt32Array([k]))
+			else:
+				M.build_tile(pg, k)
+			m_us += Time.get_ticks_usec() - t
+		q["cells_tile_ms"] = c_us / 16000.0
+		q["mesh_tile_ms"] = m_us / 16000.0
+		print("page_bench ", JSON.stringify(q))
 	quit()

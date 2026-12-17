@@ -120,7 +120,7 @@ func _run() -> void:
 	for cycle in 2:
 		at[0] = Vector3(250, 5, -18)
 		t = Time.get_ticks_msec()
-		var want := rg._all_blocks.filter(func(b: RegionPager.Block) -> bool: return RegionGrid.rect_distance(b.rect, 250.0, -18.0) < RegionPager.LOAD_M).size()
+		var want := rg._all_blocks.filter(func(b: RegionPager.Block) -> bool: return RegionGrid.rect_distance(b.rect, 250.0, -18.0) < rg.load_m).size()
 		while Time.get_ticks_msec() - t < 240000 and int(rg.stats["blocks_live"]) < want:
 			await process_frame
 		_ok(int(rg.stats["blocks_live"]) == want, "cycle %d: %d blocks live after %d ms" % [cycle, want, Time.get_ticks_msec() - t])
