@@ -17,6 +17,7 @@ class Registries:
     structure_type_variants: dict = field(default_factory=dict)   # type -> set(variant ids)
     exterior_features: set = field(default_factory=set)
     species: set = field(default_factory=set)
+    animal_bodies: set = field(default_factory=set)  # data/creatures/<id>.json: the animal kit's bodies
     loot_items: set = field(default_factory=set)
     lairs: set = field(default_factory=set)
     combat_items: set = field(default_factory=set)   # wpn.* ammo.* shd.* kit.*
@@ -67,6 +68,11 @@ def build(repo) -> Registries:
     r.exterior_features = {x for x in vocab.get("exterior_features") or [] if isinstance(x, str)}
 
     r.species = set(dig(repo.get("monsters/species.json") or {}, "species", {}) or {})
+    # Tame and ridden animals (data/ai/yard_animals.json, data/ai/mounts.json) name a body of the animal kit,
+    # one file per species under data/creatures/, not a monster species.
+    for _, c in repo.area("creatures", shared=False):
+        if isinstance(c, dict) and isinstance(c.get("id"), str):
+            r.animal_bodies.add(c["id"])
     r.loot_items = set(dig(repo.get("monsters/loot.json") or {}, "items", {}) or {})
     r.lairs = set(dig(repo.get("monsters/lairs.json") or {}, "lairs", {}) or {})
 

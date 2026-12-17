@@ -19,7 +19,7 @@ The Phase 0 baseline (`docs/visual-audit/BASELINE.md`) measured 28 clipping item
 | 17 draws per armed character is acceptable; merging is a later step (§7.1) | Each shadow cascade a mesh falls in adds a call: 15 limb meshes cost about 75 calls, not 15 | Single-draw rigs are required now (decision G-1): one baked mesh and one material per character, one more per held item. Built (§7.1). |
 | Poses are Euler keys with protraction added where they clip (§5.7) | 28 pairs clipped; Euler keys cannot be blended without passing through the body | Stances and swings are authored as fist targets and solved by IK every frame (§5.7). Built. |
 | Armour comes from `armour_pieces.json` look blocks through `VillagerBodyBuilder` (§3.3) | The hero needed armour before that data pass exists | `GearLayers` builds three hero kits in code on the reference villager body (§3.5). The data-driven layer system (§3.2–3.4) stays the design for NPC kits and is not built. |
-| ASCII grids in this file are the sculpts (§4.4) | The grids were re-sculpted against renders | The grids live in `data/combat/voxel_gear_grids.json` and are checked and exported by `tools/gear_grids/gear_grids.py`. §4.4 now points there. |
+| ASCII grids in this file are the sculpts (§4.4) | The grids were re-sculpted against renders | Superseded on 2026-12-16 by parametric forms (§4.1). |
 
 Status by section: §1 is the audit of the old pipeline (history; that code is deleted). §2 done. §3.1 and §3.5 as built; §3.2–3.4 design, not built. §4 as built. §5.1–5.3 and §5.7 as built; §5.4–5.6 are the draft's plan, replaced by the probe. §6 as built (scale 1.0); the camera requirements in §6.4 are the Camera track's. §7 measured. §9 decided.
 
@@ -183,7 +183,7 @@ Left behind on purpose, for other tracks to remove (`requests/gear.md`):
 - `RigParts.apply_visual_craft`, `set_craft_layers`, `get_craft_meshes`, `clear_craft_caches` are empty functions, because `rig_actor.gd:181`, `player_controller.gd:197` and one test still call them.
 - `WeaponMeshFactory._make_buckets`, `_commit_buckets`, `_add_loft`, `_add_bevel_box`, `_ellipse_ring` and the triplanar weapon material stay because `ranged_arrow_projectile.gd` builds its ember and tracer effects with them. They build effects, not gear.
 
-Tests that asserted the old look now assert the new one: `test_overhaul_p5_locomotion.gd` P5-05A (no Craft_* node, one skin mesh, scale `Vector3.ONE`, three kits build), `test_overhaul_p6a_weapons.gd` (single surface, shared rig material, voxel markers), `test_rig.gd` death_respawn (closes the distance, see §4.3).
+Tests that asserted the old look now assert the new one: `test_overhaul_p5_locomotion.gd` P5-05A (no Craft_* node, one skin mesh, scale `Vector3.ONE`, three kits build), `test_overhaul_p6a_weapons.gd` (single surface, shared rig material, voxel markers), `test_rig.gd` death_respawn (closes the distance, see §4.2).
 
 ---
 
@@ -285,90 +285,38 @@ Tone (feel pass): every ramp is a dull, road-worn material, authored dark and gr
 
 ## 4. Weapons and shields
 
-### 4.1 Conventions (extends parts.json and CRAFTING.md §8)
+### 4.1 Conventions (revision 3, 2026-12-16: the weapons lane)
 
-- One `VoxelVolume` per item at 1/16 m, meshed with the same mesher, palette rules and `voxel.gdshader` as the body. Each volume pads one empty layer below (§1.3).
-- **Axes.** Volume z = along the weapon (pommel or butt at z 0). Volume y = the edge axis, with the striking edge at the lowest y (−y), as in `parts.json` `conventions.axis`. Volume x = thickness. (`parts.json` calls x "flat width"; for a blade whose edge faces −y, x is the flat-to-flat thickness. The grids below use that meaning. §8 lists the wording fix.)
-- **Pivot.** The weapon's origin is the centre of the fist that holds it: the mesh offset is −(pivot). Markers: `Base` and `Tip` (the hitting segment), `BaseSocket` and `TipSocket` (aliases), `GripL` (second hand), `Mesh`; shields add `ShieldCenter`; bows add `StringNock`. HitSweeper, Hurtbox zones and the view model keep working.
-- **Length.** `parts.json` `conventions.length_from_reach`: total length in vox = round(reach_m × 16 × 0.95), or × 0.8 for polearms ("the arm supplies the rest"). Every item below follows it.
-- **Caps** (`parts.json` `fp_viewmodel` and `palette_budget`): one-handed blade width ≤ 3 vox (+1 guard); head cross-section ≤ 7 × 5; ≤ 4 ramps + 1 accent group per item; ≤ 3 glow voxels; volumes ≤ 7 × 12 × 40. `ViewModel.coverage()` (`view_model.gd:624`) ≤ 15 % screen coverage per item.
-- **Edge row.** The −y edge row takes the lit shade of the blade ramp (`parts.json` `palette.edge_row`).
-- **1/32 trim.** Only the bowstring and the dagger's point. A trim is a second small `VoxelVolume` meshed at S/2 = 1/32 m with the same palette and shader, parented to the weapon at its marker.
-- **Material tiers** (`WeaponMeshFactory.MATERIAL_TIERS`: iron, steel, bronze, silvered, masterwork_gilt) map to `data/crafting/palettes.json` ramps: iron → `metal.iron`, steel → `metal.steel`, bronze → `metal.bronze`, silvered → `metal.silver`, masterwork_gilt → `metal.steel` blade with `metal.gold` fittings and the masterwork "maker's mark decal + 1 accent voxel" from `weapons.json`. Weapon volumes have their own palette (not the body's), registered from those ramps, so they do not use the body's 24 free ids.
-- **Condition** (`weapons.json` `durability_states`, `parts.json` `palette.condition`): notched = notched shade on 10 % of edge voxels; chipped / damaged = 1–2 voxels removed from the edge row; snapped = the blade cut at 55 % of its length. The grids show sound items.
+The owner found the 1/16 m weapons "too bulky and awkward": a blade had to be three voxels, 19 cm, wide. They are now **parametric forms at real proportions**: crisp low-poly facets for what is ground, turned or bent (blades, bits, hafts, limbs, boards), voxels of 1/96 m (shields 1/64 m) for what is carved (guards, pommels, bosses), and paint in texels of the same grid.
 
-### 4.2 Legend for the grids
+- **Source.** `data/combat/voxel_gear_forms.json` (parts in centimetres, markers, roles per tier); `tools/gear_grids/` cuts it, merges the faces, bakes the crease shading and writes `data/combat/voxel_gear_volumes.json` (version 3), which `game/rig/gear/voxel_gear.gd` reads. Ops, fields and checks: `tools/gear_grids/README.md`.
+- **One mesh, one material** (`RigBake.material()`) and one draw call per held item. The quiver that comes with a bow is one more.
+- **Axes.** Item space: +Y pommel to tip, +Z the leading edge (a shield's outward face, the way a bow shoots), origin at the grip; the sockets carry the turn into the hand. Written out in `docs/prod/weapons/README.md` and the header of `voxel_gear.gd`. The forms are drawn lying down (z along the weapon, -y the edge) and stood up in one place, `FORM_TO_ITEM`. Markers: `Base`, `Tip` (the hitting segment), `BaseSocket`, `TipSocket`, `GripL`, `Mesh`; `ShieldCenter`; `StringNock`.
+- **Scale.** Exported 1.12 times life size (the owner, 2026-12-17: "a little too small"); `GripL` stays where it was, hands do not grow.
+- **Length.** round(reach_m x 16 x 0.95) in 1/16 m, x 0.8 for polearms, as in `parts.json`. That is the drawn length, before the scale; the reach combat uses is measured (`data/combat/profiles.json`).
+- **Proportion.** Blades about 1 cm thick and 4 to 8 cm wide, ground to a true edge and point, with a sunk fuller. Axe bits thin from a 4 cm socket to a true edge. Hafts and grips 3 to 5 cm.
+- **Tiers** change more than colour: iron is blackened with a plain grip and no ornament; steel has bronze pommel bosses; bronze shows verdigris; silvered has blued steel, indigo grips and pale stones; masterwork_gilt has gold fittings, a gold line in the fuller, madder grips and dark bog oak.
 
-Grids are side views, one character per voxel, the tip at the top. Columns are y: the left column is −y (the striking edge). Row labels are z. Shields are front views: columns are x across the face, rows are y.
+### 4.2 Sizes (as built, metres: the forms x their scale, 1.12)
 
-| Char | Meaning |
-|---|---|
-| `.` | air |
-| `E` | blade ramp shade 0 (lit): the edge row, spear and spike points |
-| `S` / `s` | blade ramp shades 1 / 2 (flats) |
-| `F` | blade ramp shade 3 (fuller, midrib) |
-| `K` | dark metal: tier ramp shade 2–3, or the `blackened` variant for iron and steel heads, sockets, langets |
-| `B` / `b` | fitting ramp (brass for iron and steel tiers, bronze, silver, gold for gilt), shades 1 / 2 |
-| `L` / `l` | leather wrap, `hide.leather` shades 1 / 2, alternating along z |
-| `R` | cord wrap, `fibre.linen` shade 2 |
-| `W` / `w` | haft wood, `wood.ash` shades 0 / 1 (grain: shade 2 every 5th row, not shown) |
-| `Y` / `y` | `wood.yew` shades 1 / 2 (bow limbs) |
-| `H` | horn (`bone` shade 2) |
-| `C` | crystal (`stone.crystal`, GLASS, not glowing) |
-| `*` | glow voxel (`glow.storm`, `glow.ember`, `glow.holy` or `glow.profane` by school); at most 3 per item |
-| `o` | J5 rivet (fitting ramp shade 2) |
-| `:` | 1/32 trim |
-| `r` `g` `n` `u` | shield field and charge tinctures (heraldry seed): field / charge |
+| Archetype | Length | Rear fist from the butt | Forward hand from it | Base to Tip along +Y | Tip from fist | Triangles (steel) |
+|---|---|---|---|---|---|---|
+| arming_sword | 0.98 | 0.18 | one hand | +0.17 to +0.81 | 0.81 | 1120 |
+| bastard_longsword | 1.19 | 0.11 | +0.19 | +0.39 to +1.08 | 1.08 | 1240 |
+| falchion | 0.98 | 0.18 | one hand | +0.17 to +0.81 | 0.81 | 1206 |
+| battle_axe | 0.91 | 0.18 | one hand | +0.43 to +0.73 | 0.76 | 1210 |
+| great_dane_axe | 1.40 | 0.18 | +0.31 | +0.67 to +1.23 | 1.27 | 1566 |
+| flanged_mace | 0.84 | 0.18 | one hand | +0.39 to +0.67 | 0.67 | 1188 |
+| lucerne_warhammer | 1.68 | 0.25 | +0.38 | +1.01 to +1.44 | 1.44 | 1114 |
+| ash_spear | 1.82 | 0.25 | +0.38 | +1.16 to +1.57 | 1.57 | 1464 |
+| halberd | 1.96 | 0.25 | +0.44 | +1.08 to +1.72 | 1.72 | 1250 |
+| rondel_dagger | 0.56 | 0.18 | one hand | +0.17 to +0.42 | 0.42 | 460 |
+| spell_staff | 1.68 | 0.67 | +0.25 | +0.73 to +1.01 | 1.01 | 2350 |
 
-### 4.3 Size table (as built)
-
-Generated from `data/combat/voxel_gear_volumes.json`. Body for comparison: 26 vox (1.625 m). "Rear fist" is the z of the fist that holds the weapon's origin (the right hand); on two-handed weapons the left hand is the forward one (rule PR5, §5.7), so the longsword, whose grid marks `GripL` on the pommel side, is held with the two swapped.
-
-| Archetype | Length vox (m) | % of body | Rear fist z | Forward hand (from rear fist) | Base → Tip (from rear fist, vox) | Tip reach from fist (m) | Socket |
-|---|---|---|---|---|---|---|---|
-| arming_sword | 14 (0.875) | 54 % | 2.5 | – | +2.5 → +11.5 | 0.72 | weapon_r |
-| bastard_longsword | 17 (1.06) | 65 % | 1.5 | +3 | +5.5 → +15.5 | 0.97 | weapon_r |
-| falchion | 14 (0.875) | 54 % | 2.5 | – | +2.5 → +11.5 | 0.72 | weapon_r |
-| battle_axe | 13 (0.812) | 50 % | 2.5 | – | +4.5 → +10.5 | 0.66 | weapon_r |
-| great_dane_axe | 20 (1.25) | 77 % | 2.5 | +5 | +9.5 → +17.5 | 1.09 | weapon_r |
-| flanged_mace | 12 (0.75) | 46 % | 2.5 | – | +5.5 → +9.5 | 0.59 | weapon_r |
-| lucerne_warhammer | 24 (1.5) | 92 % | 3.5 | +6 | +14.5 → +20.5 | 1.28 | weapon_r |
-| ash_spear | 26 (1.62) | 100 % | 3.5 | +6 | +16.5 → +22.5 | 1.41 | weapon_r |
-| halberd | 28 (1.75) | 108 % | 3.5 | +7 | +15.5 → +24.5 | 1.53 | weapon_r |
-| rondel_dagger | 9 (0.562) | 35 % | 2.5 | – | +2.5 → +6 | 0.38 | weapon_r |
-| recurve_bow | 18 tall (1.12) | 69 % | grip 9 | string (`StringNock`) | – | – | weapon_l |
-| spell_staff | 24 (1.5) | 92 % | 9.5 | +4 | +10.5 → +14.5 | 0.91 | weapon_r |
-
-Shields:
-
-| Kind | Size w × h × depth (vox) | m | Mount |
-|---|---|---|---|
-| buckler | 7 × 7 × 4 (boss and grip bar included) | 0.44 round | `weapon_l` (the fist) |
-| heater_shield | 9 × 12 × 3 | 0.56 × 0.75 | `shield_l` (the forearm) |
-| kite_shield | 11 × 17 × 4 | 0.69 × 1.06 | `shield_l` (the forearm) |
-
-Changes from the draft's table: the falchion's `Tip` is on the clipped point (column 0); the Dane axe's `Base` is at z 12 and the spear's at z 20 (the hitting segment is the head, not the haft); the shields have real depth (3–4) instead of a 1-voxel board.
-
-**Reach is shorter than the old smooth gear, and combat numbers were tuned for the old gear.** Measured in `test_rig.gd`: the old Dane axe struck a dummy 1.88 m away; the voxel one reaches about 1.3 m (fist reach 0.4 m + 1.09 m to the tip, less the swing's arc). A heavy hit knocks a target back about 0.7 m, so a second heavy from the same spot now misses and the fighter has to step in. The old arming sword's `Tip` was 1.125 m from the grip; the voxel one's is 0.72 m. Knockback, enemy attack ranges and the lunge on attacks belong to the Combat track and should be re-tuned to these lengths.
-
-### 4.4 Grids (as built: the data file is the source)
-
-The sculpts are layer grids in `data/combat/voxel_gear_grids.json` (12 weapons, 3 shields, the arrow), using the legend in §4.2. `tools/gear_grids/gear_grids.py check` validates them (palette roles, markers, sizes; 35 unit tests in `tools/gear_grids/tests/`), `export` writes `data/combat/voxel_gear_volumes.json`, which `VoxelGear` reads, and `render` draws previews. The ASCII grids that stood here in revision 1 were the first draft and were all re-sculpted; they are removed so that there is one source.
+The bow is 1.25 m tall and bends through nine meshes (rest to full draw) with a straight string; `BowRig.set_draw_amount` picks the mesh and slides the nock between them. Shields: buckler 0.44 m round, heater 0.62 x 0.82 m, kite 0.75 x 1.18 m, all curved round the arm.
 
 ![steel tier](gear-grids/contact_sheet.png)
 ![masterwork gilt tier](gear-grids/contact_sheet_masterwork_gilt.png)
-
-Per item, what the sculpt has to read as at gameplay distance:
-- **arming_sword, bastard_longsword**: a straight blade with a lighter edge column and a darker fuller, a cross-guard wider than the fist, a wheel pommel. The longsword's grip takes two fists.
-- **falchion**: single-edged, widening to a clipped point. The only blade with a `blade_cap` shade.
-- **battle_axe, great_dane_axe**: a bearded head on one side of a wooden haft; the Dane axe's head is long and thin.
-- **flanged_mace**: a 5 × 5 head of four flanges round a core.
-- **lucerne_warhammer**: hammer face one way, beak the other, top spike. It has no row in `weapons.json` (§8).
-- **ash_spear, halberd**: leaf head on a pale haft with a cord binding; the halberd adds an axe blade and a back hook.
-- **rondel_dagger**: disc guard and pommel; a 1/32 m point (the only weapon trim).
-- **recurve_bow**: three authored frames (rest, half, full draw) with a 1/32 m string, swapped by `BowRig.set_draw_amount`; the nocked arrow follows `StringNock`.
-- **spell_staff**: knotted wood, a dark cage, a glow-voxel crystal that brightens with `StaffRig.set_charge_amount` (an instance shader parameter, so it stays one draw). The cage stays dark at the gilt tier.
-- **buckler**: steel bowl with a boss, held by a bar behind it. **heater, kite**: oak boards with a steel rim, a field and a charge; `build_shield(kind, tier, heraldry_seed)` recolours field and charge from a tincture pair.
 
 ---
 
@@ -382,20 +330,20 @@ All values in voxels relative to the named bone's joint, in that bone's local fr
 
 | Socket | Bone | Origin (from joint) | Basis (weapon axes in bone space) | Holds |
 |---|---|---|---|---|
-| weapon_r | hand_r | (0, −1.5, 0): fist centre | identity: weapon +z = bone +z, −y edge = bone −y | every weapon in §4 except the bow |
-| weapon_l | hand_l | (0, −1.5, 0) | identity | buckler; bow (with the bow basis below); a second one-handed weapon |
-| shield_l (new) | lower_arm_l | heater: (+2.0, −2.5, 0); kite: (+2.0, −3.5, 0) | shield face normal = bone +x (outward); shield up = bone +y; shield across = bone z | heater, kite |
+| weapon_r | hand_r | (0, −1.5, 0): fist centre | `GRIP_FRAME`: item +Y = bone +z, item +Z (edge) = bone −y | every weapon in §4 except the bow |
+| weapon_l | hand_l | (0, −1.5, 0) | `GRIP_FRAME`, as weapon_r | buckler; bow (with the bow basis below); a second one-handed weapon |
+| shield_l (new) | lower_arm_l | `VoxelRig.SHIELD_MOUNT` (1, −1, 0) | `FOREARM_FRAME`: item +Z (face) = bone +x (outward), item +Y (top) = bone +z (thumb side) | heater, kite |
 | (2H second hand) | – | the weapon's `GripL` marker | – | IK target for the left fist |
 | (bow string hand) | – | the bow's `StringNock` marker | – | IK target for the right fist during `bow_draw` |
 
 Notes:
-- The fist centre is (0, −1.5, 0) from the wrist because the fist voxels are y 10–12 and the wrist joint is at y 13 (`villager_builder.gd`; `VillagerBodyBuilder` hand at wrist 13). The weapon's pivot (§4.3) lands there.
-- **Shield on the forearm.** The forearm's outer face is at x 13 (left arm voxels x 11–12). The socket origin's x (+2.0 from the elbow joint, figure x 14) is the plane of the board's inner (back) face at its edge columns: 1 vox of air between forearm and board. The strap marker sits on the forearm's outer face. The curve (§4.4.14) brings the board's edge columns 1 vox nearer the body than the centre; keep the edge columns' inner face at x ≥ 14 too, so the centre column's inner face sits at x 15.
+- The fist centre is (0, −1.5, 0) from the wrist because the fist voxels are y 10–12 and the wrist joint is at y 13 (`villager_builder.gd`; `VillagerBodyBuilder` hand at wrist 13). The weapon's pivot (§4.2) lands there.
+- **Shield on the forearm.** The forearm's outer face is at x 13 (left arm voxels x 11–12). The socket origin's x (+2.0 from the elbow joint, figure x 14) is the plane of the board's inner (back) face at its edge columns: 1 vox of air between forearm and board. The strap marker sits on the forearm's outer face. The curve brings the board's edge columns 1 vox nearer the body than the centre; keep the edge columns' inner face at x ≥ 14 too, so the centre column's inner face sits at x 15.
 - **Heater placement.** Board centre at elbow + (2, −2.5, 0) puts the centre at figure (14, 12.5, 4) with the arm hanging: the board spans y 6.5–18.5 and z −0.5…8.5. Top at the shoulder, bottom above the knee.
 - **Kite placement.** Centre lower by 1 (elbow + (2, −3.5, 0)): spans y 3–20 hanging; the point stays 3 vox above the ground in idle. **VERIFY IN LIVE PLAY** on slopes and stairs (G1 rises up to 4 per step).
 - **Buckler** stays on the fist (`weapon_l`), boss forward, as `shields.json` describes it ("fist shield: punches").
 - **Second hand.** `GripL` is forward of the pivot (+z) on axes, polearms and the staff, and behind it (−z) on the longsword, as the existing code assumes (`rig_actor.gd:775-779`). `reach()` solves to the fist point (its second segment includes hand and fist, `voxel_rig.gd`), so the target is `GripL` itself. **VERIFY IN LIVE PLAY** that the left fist closes on the grip and does not stop at the wrist.
-- **Bow basis.** In `weapon_l`, the bow volume's +z (limb) maps to bone +y (up) and volume +y (string side) to bone −z (toward the archer). The arrow rest (volume column 1 at z 10) faces bone −x (the inside of the left hand).
+- **Bow basis.** In `weapon_l` the bow takes the same `GRIP_FRAME`: upper limb to bone +z, the shot (item +Z) out over the knuckles, the string toward the archer. It sits in the palm; the wrist bends so the string passes beside the forearm.
 - **Bow in the left hand.** The Camera/combat loadout path (`living_valley.gd:2401` today) must hold the bow on `weapon_l` and leave `weapon_r` empty for the string. `StringNock` at rest is volume (y 5, z 9); at full draw it is 8 vox behind the grip (the right fist at the jaw: shoulder-to-fist 6.25 plus the shoulder offset). **VERIFY IN LIVE PLAY.**
 - **Staff.** `weapon_r` at pivot z 9.5: with the arm hanging, the butt is 9.5 vox below the fist (y ≈ 2, clear of the ground). In `staff_channel` the staff tilts forward with the right arm; the left hand is free.
 
@@ -647,13 +595,13 @@ Status of these lines on `claude/overhaul-gear`:
 | ID | Status |
 |---|---|
 | G-1 | Pass. Probe: 0 Craft_* nodes. The builders are deleted. |
-| G-2 | Pass. Probe: 0 smooth meshes; every held item has `gear_voxel`. |
+| G-2 | Pass when written: 0 smooth meshes. Since 2026-12-17 facets are allowed on gear; the probe now gates on crisp shading (0 soft triangles) and 3,000 triangles an item. |
 | G-3 | Pass. `rig_scale` probe reads 1.0; the scale line is deleted. |
 | G-4 | Pass. Deepest 1.0 vox, 0 shield-against-torso pairs. |
 | G-5 | Part. The hero is the reference villager body (`VillagerBuilder`) in a `GearLayers` kit, drawn with the same rig shader as every other rig. He is not built by `NpcAssembler`; that file is not Gear's. |
 | G-6 | Not scripted. The body is the 26-vox reference villager; helms are built to add one voxel (rule L3 allows two on a crown or brim). |
 | G-7 | Pass for items (`gear_grids.py check`). Not scripted for figures. |
-| G-8 | Pass for markers (`test_overhaul_p6a_weapons.gd`). Lengths follow §4.3. |
+| G-8 | Pass for markers (`test_overhaul_p6a_weapons.gd`). Lengths follow §4.2. |
 | G-9 | Pass (feel pass). `game/rig/tests/test_viewmodel_coverage.gd`: 12 archetypes, the four one-handed ones with and without the heater, ready and block frames (the bow: rest and full draw), 32 frames; worst 14.4 % (falchion and heater at rest), crosshair clear in all 32. The first build of the per-family poses measured 16.3 % for the halberd and the shield on guard; those frames were lowered. |
 | G-10 | Pass: hero 2 instances, 20 calls with shadows; valley at spawn 255. |
 | G-11 | Pass: `docs/visual-audit/gear/before/` and `after/`. |
@@ -690,7 +638,7 @@ Before (switch on, today's look) and after (default path), same camera and light
 | Item | Where | Proposal | Owner |
 |---|---|---|---|
 | lucerne_warhammer is a 2H pole-hammer mesh but maps to `wpn.blunt.warhammer` (1H, reach 0.8); the loadout controller's fallback says 2H, reach 1.25 (`weapon_loadout_controller.gd:53`), contradicting the data | `weapons.json`, `weapon_loadout_controller.gd:24` | Add `wpn.polearm.lucerne` (hands 2, reach 1.9, crush + pierce) to `weapons.json`; point the archetype at it | Gear (data row), Camera/combat (map) |
-| kite_shield maps to `shd.tower`; there is no kite row | `shields.json`, controller `SHIELD_KIND_DEFAULT_ID` | Keep the mapping and draw the kite as the tower's look (§4.4.15), or add `shd.kite` between heater and tower | Gear |
+| kite_shield maps to `shd.tower`; there is no kite row | `shields.json`, controller `SHIELD_KIND_DEFAULT_ID` | Keep the mapping and draw the kite as the tower's look, or add `shd.kite` between heater and tower | Gear |
 | recurve_bow maps to `wpn.ranged.longbow` | controller line 28 | Keep; the bow grid is a recurve by look only | – |
 | Bow held in the right (drawing) hand | `living_valley.gd:2401` | Bow on `weapon_l` (§5.1) | Gear (spawn/loadout in living_valley), Camera/combat (controller) |
 | `parts.json` says x is "flat width"; for blades with the edge on −y, x is thickness | `data/crafting/parts.json` `conventions.axis` | Reword to "x = thickness (flat to flat)" | Crafting owner |

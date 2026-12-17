@@ -6,10 +6,10 @@
 # Idempotent and cached. From scratch it:
 #   1. installs scons (pip) if missing,
 #   2. clones godot-cpp at a pinned commit into the cache,
-#   3. builds realm_voxel (gdx/) and chronicle (chronicle/gdx/) for linux.x86_64 template_debug
+#   3. builds realm_voxel (gdx/), chronicle (chronicle/gdx/) and realm_figure (gdx_figure/) for linux.x86_64 template_debug
 #      (only when the extension sources changed: outputs are keyed by a hash of src + SConstruct + api),
 #   4. downloads the official Godot 4.8-beta5 Linux binary (SHA512 verified),
-#   5. installs the two .so files into <repo>/game/bin,
+#   5. installs the three .so files into <repo>/game/bin,
 #   6. runs `godot --headless --path game --import` and fails loudly on real errors,
 #   7. prints the godot path and touches $CACHE/READY.
 # Steps 1-4 touch the shared cache and run under flock($CACHE/toolchain.lock), so several worktrees
@@ -176,6 +176,21 @@ build_chronicle() {
   echo "$out"
 }
 
+build_realm_figure() {
+  local so="realm_figure.linux.$TARGET.x86_64.so"
+  local h; h="$(inputs_hash realm_figure gdx_figure/src gdx_figure/SConstruct gdx/extension_api.json)"
+  local out="$CACHE/out/realm_figure-$h/$so"
+  if [ -f "$out" ] && [ "$FORCE" = 0 ]; then echo "$out"; return; fi
+  local w="$CACHE/build/realm_figure/w"
+  mirror_dir "$REPO/gdx_figure/src" "$w/src"
+  cp -f "$REPO/gdx_figure/SConstruct" "$w/SConstruct.repo"
+  cp -f "$REPO/gdx/extension_api.json" "$w/extension_api.json"
+  run_scons realm_figure "$w" "out/$so"
+  mkdir -p "$(dirname "$out")"
+  cp -f "$w/out/$so" "$out.tmp" && mv -f "$out.tmp" "$out"
+  echo "$out"
+}
+
 for tool in git curl unzip g++ sha256sum sha512sum flock; do
   command -v "$tool" >/dev/null 2>&1 || die "required tool missing: $tool"
 done
@@ -189,9 +204,10 @@ ensure_godot_cpp
 ensure_godot
 RV_SO="$(build_realm_voxel)"
 CH_SO="$(build_chronicle)"
+RF_SO="$(build_realm_figure)"
 flock -u 9
 exec 9>&-
-log "cache ready ($((SECONDS - T_START)) s): $RV_SO, $CH_SO"
+log "cache ready ($((SECONDS - T_START)) s): $RV_SO, $CH_SO, $RF_SO"
 
 # ---------------------------------------------------------------------------------------------
 # Per-checkout section
@@ -199,7 +215,7 @@ log "cache ready ($((SECONDS - T_START)) s): $RV_SO, $CH_SO"
 GAME="$REPO/game"
 [ -f "$GAME/project.godot" ] || die "$GAME/project.godot not found (use --repo PATH)"
 mkdir -p "$GAME/bin"
-for so in "$RV_SO" "$CH_SO"; do
+for so in "$RV_SO" "$CH_SO" "$RF_SO"; do
   dst="$GAME/bin/$(basename "$so")"
   if ! cmp -s "$so" "$dst"; then cp -f "$so" "$dst.tmp.$$" && mv -f "$dst.tmp.$$" "$dst"; log "installed $dst"; fi
 done
@@ -242,7 +258,7 @@ cat > "$SMOKE.tmp.$$" <<'GD'
 extends SceneTree
 func _init() -> void:
 	var missing: Array[String] = []
-	for c in ["VoxelWorld", "VoxelVolume", "TerrainStreamer", "VoxelNav", "MatterSim", "Chronicle", "ChronicleView"]:
+	for c in ["VoxelWorld", "VoxelVolume", "TerrainStreamer", "VoxelNav", "MatterSim", "Chronicle", "ChronicleView", "FigureSculptor"]:
 		if not ClassDB.class_exists(c):
 			missing.append(c)
 	if missing.is_empty():
