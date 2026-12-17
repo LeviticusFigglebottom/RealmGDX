@@ -627,12 +627,15 @@ func height_range_at(x: float, z: float, hx: float, hz: float) -> Vector2:
 	return Vector2(lo, hi)
 
 
-## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: gravel under
-## water, dirt on a road bed, meadow elsewhere.
+## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: a site's pad
+## material on its pad, gravel under water, dirt on a road bed, meadow elsewhere.
 func ground_mat_at(x: float, z: float) -> int:
 	var f := terrain_field_at(x, z)
 	if f != null:
 		return f.mat_at(x, z)
+	var pm := region.design.pads_mat(x, z) if region != null else -1
+	if pm >= 0:
+		return pm                # a site's yard or track, as its page will have it (PADS.md section 9)
 	if river_edge_at(x, z) <= 0.5:
 		return VoxelTerrainField.Mat.GRAVEL
 	return VoxelTerrainField.Mat.DIRT if road_edge_at(x, z) < 0.0 else VoxelTerrainField.Mat.MEADOW
