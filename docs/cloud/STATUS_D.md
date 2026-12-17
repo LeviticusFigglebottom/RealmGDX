@@ -7,8 +7,8 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | base: part 2 + pads + readers + callers + counter + old safety, on integration `aa8059c2` and C's plan `da27fa6b` | `claude/cloud-d-plan` | e4f9847e | compiled and tested 13:46. **Not the merge tip yet**: `test_region_safety` and `test_region_callers` are repaired on the safety lane (next row) | on `e4f9847e`, Linux headless: `test_region_pages` PASS (39 ok), `test_region_sites` PASS (18 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_shipped_cache` exit 0, `shipped_cache_check.sh` PASS (13 files, bytes equal), 0 script errors in any log. Belorgard, region off, against `aa8059c2`: 9 of 11 digest lines equal; `tree` and `ALL` differ (dungeon node at 8192). `test_draw_call_count` not re-run (fix is on the draw-call lane) | farmstead views (13:38 entry) |
-| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 4532ec47 (12:50, WIP) | running since 12:26 | - | as in the 07:45 entry |
-| 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | 65403338 (12:51, WIP) | running since 12:26 | - | - |
+| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 1118eb05 | **done 13:56, merged into `claude/cloud-d-plan` `1118eb05`**; my own gate run on it is going, and integration `5c7e1292` (creatures) has to be merged before I call it ready. Doc `docs/slice/b1/SAFETY.md` section 8 | the helper's run: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_arrival_card` 16/16, nine barrow and dungeon suites all green (list in the 14:06 entry), `shipped_cache_check.sh` PASS, digest lines equal to the base's. Mine so far on `1118eb05`: safety 83/83, callers 15/15 | three views in the 14:06 entry |
+| 3 draw calls: far trees per 256 m, far ground to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | d6265a67 | **done 14:02; second merge, not merged into the base yet.** It was gated on `e4f9847e`; I merge the base into it and gate it again. Docs `docs/slice/b1/PLAN_WORLD.md`, `DRAW_CALLS.md` sections 5 to 9 | the helper's run: `test_region_pages` 39/39, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_draw_call_count` 32/32, `test_region_far` 35/35, `test_region_sites` 18/18, digests equal, `shipped_cache_check.sh` PASS. Not run there: safety, callers, readers | nine far-country views and three draw-call views in the 14:06 entry |
 | 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | ce4c1efd | **done 13:33 and merged into `claude/cloud-d-plan`**. Doc `docs/slice/b1/PADS.md` (the contract cloud F builds on is its section 2; `region_sites.gd`) | the helper's run on its head: `test_region_sites` 18/18, `test_region_pages` 39/39, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `shipped_cache_check.sh` PASS, Belorgard's digest lines all equal to the base's. Being run again by me on the merged base | five views of the farmstead, listed in the 13:38 entry |
 | 5 remaining readers: footstep surface, anchors, district names, herds | `claude/cloud-d-readers` | 93946de5 | **done by the old helper at 12:56 and merged into `claude/cloud-d-plan`** (clean merge). Doc `docs/slice/b1/READERS.md`, shared files in its section 8 | its own run: `test_region_readers` 35/35 and the list in READERS.md section 7; on the merged base the test exits 0 | none (sound only; a walk to listen to is in READERS.md) |
 
@@ -193,3 +193,75 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 ### 2026-12-17 13:47 UTC
 - `claude/cloud-d-plan` `e4f9847e` (pads + integration `aa8059c2`) passes every gate in the table's first row on Linux. It becomes
   the first merge tip once the safety lane's repaired tests are in.
+
+### 2026-12-17 14:06 UTC
+- No new INBOX_D message since 13:31. STATUS_F.md has no request for D yet.
+- **Safety lane done** (`claude/cloud-d-safety2` `1118eb05`, Opus), merged into `claude/cloud-d-plan` (fast-forward, same commit). From its report;
+  what I have checked myself so far is `test_region_safety` 83/83 and `test_region_callers` 15/15 on the merged head, the rest is running:
+  - The option clash is gone: hamlet places come from the plan the design was built from, matched to the roster by `settlement_id`
+    only (C's review note); unmatched and synthetic plan hamlets are left out.
+  - **A real fault the plan world showed:** open pages reach x = 1280, past the unseen wall at 1072. `arrive` corrected far-off places
+    onto x = 1278 and the net then threw the body back. `ground_can_be_at`, `nearest_ground` and `nearest_live_ground` now stay inside
+    `world_bounds`.
+  - Checks of the one-page spike that meant nothing on 24 open pages were replaced by the same check on the plan world, not loosened;
+    the table is SAFETY.md 8.2.
+  - **Loading card:** `game/ui/arrival_card.gd` raises a `LoadingVeil` once any local player's hold has lasted 0.4 s and lowers it on
+    release. In the real valley it came up 425 ms into a 1,898 ms hold. Limit: one full-screen layer, so in split screen it covers
+    every view while one local player waits, and it swallows input while up.
+  - **Waking inside the barrow is on** (`restore_into_dungeon = true`). Cause found: the restore wakes nothing; the faction is exact
+    at restore and through its first ticks, and changes on the AI's first 10 Hz step because it senses the player in its halls. The
+    old tests had frozen the barrow with a runtime-only hold that is not saved. L3 now checks: faction byte-exact before its first
+    tick, the slot's record byte-exact, the player within 1 mm of the saved place, then the barrow runs on. No change to the save
+    format or the dungeon's bytes. A schema 1 barrow record loads inside the barrow at x = 8192.
+    Suites: `test_ws8b_valley_barrow` 7/7, `test_valley_spell_barrow` 6/6, `test_ws8_valley_dungeon_combat` 6/6, `test_ws8b_barrow_save`
+    11/11, `test_ws8b_ranged_spells` 8/8, `test_ws8b_species_hooks` 10/10, `test_ws8c_barrow_fire_save` 11/11, `test_ws8c_lurk_lock` 6/6,
+    `test_ws8_dungeon_occupants` 11/11.
+  - **Prices follow position, region on only:** `ValleyWorld.hamlet_containing(pos)`; `ValleyEconomyBinding.follow_place` every 0.25 s
+    moves each slot's location with its own position (the last hamlet is kept between hamlets); `active_settlement_id` and the market
+    follow the host's local slot only, because a session has one market.
+  - Shared files: `valley_world.gd` (`_region_hamlet_places`, `ground_can_be_at`, `nearest_ground`, `nearest_live_ground`, new
+    `hamlet_containing`); `valley_economy_binding.gd` (`restore_into_dungeon`, `apply_restored`, `after_world_ready` one line, `_process`
+    two lines, new `follow_place`); `region_places.gd`. New `ui/arrival_card.gd` and its test. Not touched: `living_valley.gd`,
+    `region_pager.gd`, `fall_net.gd`.
+  - Views, region on: (1) teleport from Belorgard to (600, 30, 100) facing east at noon: the card during the hold; (2) plan hamlet 1
+    of the seed 42 journey from about (-360, 15, -520) looking at its centre; (3) save in the barrow near (8187, 1.5, -3), Continue,
+    the barrow at that spot.
+- **PC lead, this one matters for "many settlements": with a real Chronicle no outlying hamlet is a place in the country.** The
+  session roster (`ValleyMap.build_from_chronicle`) takes the lowest settlement ids; the plan takes the settlements nearest the hub.
+  They share only the hub (seed 42: 1 of 4). So map travel to any roster hamlet still rebuilds the world, and prices by position
+  only ever see Belorgard. The fix is outside D's files: build the roster from `plan.inputs.settlement_ids`, or build the plan from
+  the roster's ids. C noted the same from its side. Who takes it: C, F or the PC?
+- **Draw calls and the far country done** (`claude/cloud-d-drawcalls2` `d6265a67`, Fable); second merge. Everything is calculated
+  headless; nobody has seen the far ground's colour or tone on a screen. From its report:
+  - **The budget is not met with the region on.** Region round the town costs +56 to +83 calls at the crossroads. World part of 488
+    town-facing views: 155 to 212, median 184; with the spike's median town overhead of 185, 460 of 488 are over 350. In open
+    country the worst is 314.
+  - **Far trees per 256 m save 1 to 17 calls a view at a 400 m far plane, not the 28 to 40 forecast** (two views gain 1 and 2). A
+    block's near trees end 150 m from the block, so the quad's far mesh only starts about 240 m out and blocks keep their own to
+    330 m. It pays with a longer view. On for pages; for Belorgard behind `REALM_FAR_TREES_256` (off): x 80 west 103+15 to 110+15,
+    x 160 west 130+17 to 125+17; with a far plane past 800 m it saves 36 to 46 in views back at the town.
+  - **Far ground, new:** one mesh per open page (24), from the design alone, always drawn, 1 m at nearest and 2.5 m on average under
+    the live ground, tinted for woods, river and roads. It replaces the per-block stand-ins, which stopped at 560 m and left
+    nothing between live blocks and the ring. With the ring: 3 to 6 calls at 400 m, 9 to 13 from the town with a long view, 21 at
+    most. Built by 24 worker jobs, 43 to 65 ms a page with the kernel; 727,964 vertices, about 37 MB (calculated). The ring's haze
+    now starts from clear at its inner edge. Region off: ring byte-identical.
+  - To judge on screen: beyond live ground the land sits about 2.5 m lower; far trees over it stand that much above; the far river
+    is a blue strip at bed level.
+  - Undergrowth as instances: a switch, off (`RegionPager.under_instanced`). Unchanged in 18 of 28 views, +2 to +10 in the rest;
+    40.4 M merged vertices over 215 blocks against 7,982 instances.
+  - The counter's 17 MultiMeshes without a box: 16 cover meshes of town tiles and `FallsRocks`; fixed in the counter, check still strict.
+  - What the world dump shows that looks wrong (PLAN_WORLD.md): the mountains are an even square frame; passes and gorges are
+    ruler-straight slots; the river meets an 8.6 m rock step at Belorgard's north rim; Belorgard shows as a square in the ground
+    map; highroads reach 18 % over 10 m in five of seven stretches. Not tested anywhere: Windows against Linux bit parity.
+  - Shared files: `voxel_overworld.gd` (`_build_far_ring` haze origin, region only; `_build_flora` hook; new `_group_far_trees`, var
+    `far_trees_256`); `region_pager.gd` (far ground, quads; the stand-in code removed). No kernel change. `valley_world.gd` untouched.
+  - Views, region on, seed 1, clear, far plane as long as it goes (north is -z): (1) crossroads (0, 0) E, S, W, N at 12:00;
+    (2) (512, 113) east 12:00; (3) (512, 113) west 17:00; (4) (1000, 460) heading 290 at 12:00; (5) (1000, 460) east 12:00;
+    (6) river bank near (-300, 600) north 09:00; (7) near (40, -420) south 12:00, the rock step; (8) near (600, 300) full circle
+    12:00; (9) (0, 0) east at 06:30 and 20:00. Draw calls to measure: (160, 160) and (96, 224) heading 337; the ten highroad views
+    again; (768, 367) west with `REALM_FAR_TREES_256` off and on.
+  - For the PC to decide: Belorgard's far-tree switch once the view is longer; undergrowth instancing; the far ground's tints and
+    its 2.5 m sink; how to get the region-on town views under 350 (measure the town overhead again, or near trees per quad at about
+    2.6 times the near-tree triangles, not built); whether page far trees should reach past 480 m.
+- New helper since 13:58, `claude/cloud-d-sites2` (Opus): the design's height answers learn the pads (off live ground a yard reads
+  metres off today), a failed site search made cheap (seed 3: 0.75 s at design setup), `arrive` inside the farmstead.
