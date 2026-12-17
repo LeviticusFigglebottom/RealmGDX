@@ -67,6 +67,7 @@ var visuals := true
 var open_pages: Array[Vector2i] = [Vector2i(1, 0)]
 var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
+var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the block under each goes first
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
@@ -169,6 +170,56 @@ func ground_live(x: float, z: float) -> bool:
 	return false
 
 
+# ---- arrivals (docs/slice/b1/SAFETY.md): what ValleyWorld.arrive asks while it holds a body over ground to come
+
+## True inside an open page (Belorgard's own page is not the pager's).
+func is_open(x: float, z: float) -> bool:
+	return pages.has(RegionGrid.page_at(x, z))
+
+
+func block_at(x: float, z: float) -> Block:
+	var pg: Page = pages.get(RegionGrid.page_at(x, z))
+	if pg == null:
+		return null
+	var o := RegionGrid.page_rect(pg.id).position
+	var bx := clampi(int((x - o.x) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	var bz := clampi(int((z - o.y) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	return pg.blocks[bz * RegionGrid.BLOCKS + bx]
+
+
+## The block under (x, z) is wholly in: its floor and every tree's collision. A body may be set down on it.
+func collision_live(x: float, z: float) -> bool:
+	var b := block_at(x, z)
+	return b != null and b.state == LIVE
+
+
+## The nearest point to (x, z) inside an open page, `inset` metres in from its edge; Vector2.INF with no page open.
+func nearest_open(x: float, z: float, inset := 2.0) -> Vector2:
+	return _nearest_in(pages.keys().map(func(p: Vector2i) -> Rect2: return RegionGrid.page_rect(p)), x, z, inset)
+
+
+## The nearest point to (x, z) on a block that is wholly in; Vector2.INF when none is.
+func nearest_live(x: float, z: float, inset := 2.0) -> Vector2:
+	var rects: Array = []
+	for b in _all_blocks:
+		if b.state == LIVE:
+			rects.append(b.rect)
+	return _nearest_in(rects, x, z, inset)
+
+
+static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vector2:
+	var best := Vector2.INF
+	var best_d := INF
+	for r: Rect2 in rects:
+		var g := r.grow(-inset)
+		var q := Vector2(clampf(x, g.position.x, g.end.x), clampf(z, g.position.y, g.end.y))
+		var d := q.distance_squared_to(Vector2(x, z))
+		if d < best_d:
+			best_d = d
+			best = q
+	return best
+
+
 func _exit_tree() -> void:
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
@@ -261,6 +312,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
 	var best: Block = null
 	var best_d := load_m
+	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
 	for b in _all_blocks:
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -274,13 +326,15 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				busy += 1
 			continue
 		var d := _distance(b.rect, focus)
+		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
+			d = -1.0                         # someone is held over this block: before every other
 		if b.state == IDLE and b.page.ready and d < best_d:
 			best = b
 			best_d = d
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_commit.append(b)
-	if best != null and busy < JOBS:
+	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):   # a held arrival does not queue behind scenery
 		best.state = WORKING
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
