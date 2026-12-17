@@ -6,11 +6,9 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: part 2 + pads + readers + callers + counter + old safety, on integration `aa8059c2` and C's plan `da27fa6b` | `claude/cloud-d-plan` | e4f9847e | compiled and tested 13:46. **Not the merge tip yet**: `test_region_safety` and `test_region_callers` are repaired on the safety lane (next row) | on `e4f9847e`, Linux headless: `test_region_pages` PASS (39 ok), `test_region_sites` PASS (18 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_shipped_cache` exit 0, `shipped_cache_check.sh` PASS (13 files, bytes equal), 0 script errors in any log. Belorgard, region off, against `aa8059c2`: 9 of 11 digest lines equal; `tree` and `ALL` differ (dungeon node at 8192). `test_draw_call_count` not re-run (fix is on the draw-call lane) | farmstead views (13:38 entry) |
-| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 1118eb05 | **done 13:56, merged into `claude/cloud-d-plan` `1118eb05`**; my own gate run on it is going, and integration `5c7e1292` (creatures) has to be merged before I call it ready. Doc `docs/slice/b1/SAFETY.md` section 8 | the helper's run: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_arrival_card` 16/16, nine barrow and dungeon suites all green (list in the 14:06 entry), `shipped_cache_check.sh` PASS, digest lines equal to the base's. Mine so far on `1118eb05`: safety 83/83, callers 15/15 | three views in the 14:06 entry |
-| 3 draw calls: far trees per 256 m, far ground to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | d6265a67 | **done 14:02; second merge, not merged into the base yet.** It was gated on `e4f9847e`; I merge the base into it and gate it again. Docs `docs/slice/b1/PLAN_WORLD.md`, `DRAW_CALLS.md` sections 5 to 9 | the helper's run: `test_region_pages` 39/39, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_draw_call_count` 32/32, `test_region_far` 35/35, `test_region_sites` 18/18, digests equal, `shipped_cache_check.sh` PASS. Not run there: safety, callers, readers | nine far-country views and three draw-call views in the 14:06 entry |
-| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | ce4c1efd | **done 13:33 and merged into `claude/cloud-d-plan`**. Doc `docs/slice/b1/PADS.md` (the contract cloud F builds on is its section 2; `region_sites.gd`) | the helper's run on its head: `test_region_sites` 18/18, `test_region_pages` 39/39, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `shipped_cache_check.sh` PASS, Belorgard's digest lines all equal to the base's. Being run again by me on the merged base | five views of the farmstead, listed in the 13:38 entry |
-| 5 remaining readers: footstep surface, anchors, district names, herds | `claude/cloud-d-readers` | 93946de5 | **done by the old helper at 12:56 and merged into `claude/cloud-d-plan`** (clean merge). Doc `docs/slice/b1/READERS.md`, shared files in its section 8 | its own run: `test_region_readers` 35/35 and the list in READERS.md section 7; on the merged base the test exits 0 | none (sound only; a walk to listen to is in READERS.md) |
+| **FIRST MERGE: plan + safety + pads (+ readers, callers, counter), region off by default** | `claude/cloud-d-plan` | 350d174b | **READY TO MERGE** (18:35 UTC). Holds integration `0df08346` (clean merge) and C's plan `da27fa6b`. The Windows kernel has to be built from `gdx/src` of this tip. No CONTENT_VERSION bump needed | my run on `350d174b`, Linux headless, every log 0 script errors: `test_region_safety` 83/83, `test_region_callers` 15/15, `test_region_pages` 39/39, `test_region_sites` 18/18, `test_region_sweep` 10/10, `test_region_valley_build` 8/8, `test_region_plan` 71/71, `test_region_readers` 35/35, `test_arrival_card` 16/16, `test_shipped_cache` 4/4, `test_ws8b_valley_barrow` 7/7, `test_ws8b_barrow_save` 11/11, `shipped_cache_check.sh` PASS (13 files, 5,817,699 bytes equal). Belorgard, region off, cold, against `0df08346`: 9 of 11 digest lines equal; `tree` and `ALL` differ by one tree line, the `ValleySmallDungeon` origin (8192 for 1400). Not run: `test_draw_call_count` (its fix is in the second merge); windowed digests (PC) | farmstead: five views in the 13:38 entry; safety: three views in the 14:06 entry |
+| SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | see log | = first merge + `claude/cloud-d-drawcalls2` `d6265a67` + `claude/cloud-d-sites2` `a9fb04c1`, both merged without conflict; no kernel change against the first merge. **Gates not run yet on the merged head** | - | nine far-country and three draw-call views in the 14:06 entry |
+| the shape of the land: river step at Belorgard's rim, the even mountain frame, straight passes, highroad grades | `claude/cloud-d-shape` | running | helper started 17:50 from `claude/cloud-d-country`; owns the kernel and `region_design.gd` | - | - |
 
 ## Log
 
@@ -275,3 +273,28 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 - Still apart, for the second merge: `claude/cloud-d-drawcalls2` `d6265a67` (draw calls, far country) and `claude/cloud-d-sites2`
   `a9fb04c1` (design heights learn the pads, cheap failed site search, arrivals on a site). Both get the new base merged and are
   gated again.
+
+### 2026-12-17 18:36 UTC
+- No new INBOX_D message since 17:31. Toolchain built cleanly here (Godot 4.8-beta5, three extensions with `realm_figure`).
+- **READY TO MERGE: `claude/cloud-d-plan` `350d174b`** = plan + safety + pads + readers + callers + counter on integration
+  `0df08346`. Region off by default. Gate numbers are in the table; all pass, 0 script errors.
+  - Belorgard, region off, `load_digest_probe` headless and cold (`REALM_NO_FIELD_CACHE=1`), against `0df08346` taken in the same
+    hour on this box: field `6bdb5b12793e285d`, field_design, landscape_grid, landscape_records, collision, collision_heightmap,
+    mesh, dungeon, world all equal. `tree` differs in exactly one line (`ValleySmallDungeon` at (8192, 0, 0) for (1400, 0, 0)),
+    and `ALL` with it. Windowed mesh and MultiMesh digests are still owed by the PC.
+  - `shipped_cache_check.sh` PASS: rebaked bytes equal the 13 shipped files, so no CONTENT_VERSION bump.
+  - Kernel: `gdx/src` differs from integration (the design's noise and heights, pads). Source only is committed; the PC builds
+    the DLL. The GDScript path stays the reference and `test_region_pages` holds the parity checks.
+  - Shared files edited against integration, by function: lists in SAFETY.md sections 7 and 8.6, CALLERS.md, READERS.md
+    section 8, PADS.md; in short `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `living_valley.gd`
+    (`action_toggle_dungeon`, `_travel_to_hamlet`, anchors), `fall_net.gd` (`_respawn`), `valley_economy_binding.gd`,
+    `valley_economy_save.gd`, `game/mounts/horse_terrain.gd` (`on_road`), `valley_grounded_props.gd`.
+  - Views: farmstead (13:38 entry, five), safety (14:06 entry, three: the card during a hold, plan hamlet 1, Continue in the barrow).
+  - Being run now, not a condition I set for "ready": the core headless CI list on this tip. I write its result here.
+  - My slip, corrected: the first `shipped_cache_check.sh` run failed with exit 127 because `$GODOT` was not set; the result
+    above is from the run with it set.
+- `claude/cloud-d-country` (new) carries the second merge: the first merge plus draw calls, the far country and the site fixes.
+  Gates on its merged head come next.
+- New helper (Fable) on `claude/cloud-d-shape`: the faults PLAN_WORLD.md section 8 names (the river's 8.6 m rock step at
+  Belorgard's north rim, the even square mountain frame, ruler-straight passes, highroads over 16.5 %). It will change region
+  pages, never Belorgard; it is a third merge.
