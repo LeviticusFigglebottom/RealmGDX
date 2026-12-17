@@ -13,11 +13,13 @@ var closed: Array = []
 var registries: Array = []
 var directive_key := "$pack"
 var directives: Array = []
-var forbidden_prefixes: Array = []
+var forbidden_parts: Array = []
+var reserved_names: Array = []
 
 var _pack_id_re: RegEx
 var _theme_id_re: RegEx
 var _file_name_re: RegEx
+var _data_path_re: RegEx
 var _row_id_re: RegEx
 var _version_re: RegEx
 var _allowed_resource_res: Array[RegEx] = []
@@ -41,8 +43,10 @@ static func from_doc(doc: Variant) -> DataPackSpec:
 	s.registries = d["registries"]
 	s.directive_key = String(s.pack["directive_key"])
 	s.directives = s.pack["directives"]
-	for p: Variant in s.pack["forbidden_string_prefixes"]:
-		s.forbidden_prefixes.append(String(p).to_lower())
+	for p: Variant in s.pack["forbidden_string_parts"]:
+		s.forbidden_parts.append(String(p).to_lower())
+	s.reserved_names = s.pack["reserved_names"]
+	s._data_path_re = RegEx.create_from_string(String(s.pack["data_path_pattern"]))
 	s._pack_id_re = RegEx.create_from_string(String(s.pack["id_pattern"]))
 	s._theme_id_re = RegEx.create_from_string(String(s.theme["id_pattern"]))
 	s._file_name_re = RegEx.create_from_string(String(s.pack["file_name_pattern"]))
@@ -113,9 +117,43 @@ func safe_rel(rel: Variant) -> String:
 	for seg: String in parts:
 		if seg == "" or seg == "." or seg == ".." or not is_file_name(seg) or seg.begins_with("."):
 			return "path segment '%s' is not allowed" % seg
+		# One spelling per path on every OS: lower case only, and no name Windows treats as a device.
+		if not _full(_data_path_re, seg):
+			return "path segment '%s' must be lower-case letters, digits, '_', '-' and '.'" % seg
+		if reserved_names.has(seg.get_slice(".", 0)):
+			return "path segment '%s' is a reserved device name" % seg
 	if not r.ends_with(".json"):
 		return "not a .json file"
 	return ""
+
+
+## Ids of an append-only collection's rows in order ([] when the container is missing or malformed).
+static func row_ids(doc: Variant, col: Dictionary) -> Array:
+	var got := dig(doc, String(col["path"]))
+	var out: Array = []
+	if not bool(got["found"]):
+		return out
+	var rows: Variant = got["value"]
+	if String(col["kind"]) == "map" and rows is Dictionary:
+		for k: Variant in (rows as Dictionary):
+			out.append(String(k))
+	elif String(col["kind"]) == "list" and rows is Array:
+		for row: Variant in (rows as Array):
+			var id: Variant = (row as Dictionary).get(String(col["key"])) if row is Dictionary else null
+			out.append(id if id is String else "")
+	return out
+
+
+## The registry's collections that keep every existing row in its existing order.
+func append_only_collections(rel: String) -> Array:
+	var out: Array = []
+	var reg: Variant = registry_for(rel)
+	if reg == null:
+		return out
+	for col_v: Variant in ((reg as Dictionary).get("collections", []) as Array):
+		if bool((col_v as Dictionary).get("append_only", false)):
+			out.append(col_v)
+	return out
 
 
 func registry_for(rel: String) -> Variant:

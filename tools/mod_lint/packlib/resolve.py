@@ -41,7 +41,7 @@ class Resolver:
     def _add_theme_layer(self) -> None:
         th = self.spec.theme
         if not self.spec.theme_id_re.fullmatch(self.theme):
-            self.setup.add("reject", "theme:" + self.theme, reason="theme id is not allowed")
+            self.setup.add("reject", "theme:" + self.theme[:40], reason="theme id is not allowed")
             self.theme = th["default"]
         root = os.path.join(self.data_root, th["dir"], self.theme, th["overrides_dir"])
         if not os.path.isdir(root):
@@ -62,7 +62,10 @@ class Resolver:
 
     def _add_packs(self, packs: list) -> None:
         infos = [p if isinstance(p, scan.PackInfo) else scan.scan_pack(p, self.spec) for p in packs]
-        seen = set()
+        # Two folders that claim one id: neither loads. Which one "came first" would depend on the caller's order.
+        times: dict = {}
+        for info in infos:
+            times[info.id] = times.get(info.id, 0) + 1
         usable = []
         for info in infos:
             lid = "pack:" + info.id
@@ -74,14 +77,14 @@ class Resolver:
                 for e in info.errors:
                     self.setup.add("reject", lid, reason="pack refused: " + e)
                 continue
-            if info.id in seen:
-                self.setup.add("reject", lid, reason="pack refused: a pack with this id is already loaded")
+            if times[info.id] > 1:
+                self.setup.add("reject", lid, reason="pack refused: %d folders use this id; ids must be unique"
+                               % times[info.id])
                 continue
             if info.themes and self.theme not in info.themes:
                 self.setup.add("warn", lid, reason="pack skipped: it is for theme %s, the active theme is %s"
                                % (", ".join(info.themes), self.theme))
                 continue
-            seen.add(info.id)
             for inner, why in info.rejected:
                 self.setup.add("reject", lid, inner, reason=why)
             usable.append(info)
@@ -131,6 +134,8 @@ class Resolver:
             if rel in layer.remove_files:
                 if doc is None:
                     rep.add("noop", layer.id, rel, reason="nothing to remove: no such file")
+                elif self.spec.append_only_collections(rel):
+                    rep.add("reject", layer.id, rel, reason=merge.APPEND_ONLY_REASON)
                 else:
                     rep.add("remove_file", layer.id, rel, prev=owner)
                     doc, owner = None, ""
@@ -223,9 +228,15 @@ def discover(mods_dir: str, spec: Spec):
     enabled, reason = scan.read_enabled(mods_dir, spec)
     notes = [reason] if reason else []
     out = []
+    # The folder must be spelled exactly like the id: a file system that ignores case must not load what a
+    # case-sensitive one would not find.
+    try:
+        present = set(os.listdir(mods_dir))
+    except OSError:
+        present = set()
     for pid in sorted(enabled):
         root = os.path.join(mods_dir, pid)
-        if not os.path.isdir(root) or os.path.islink(root):
+        if pid not in present or not os.path.isdir(root) or os.path.islink(root):
             notes.append("enabled pack '%s' has no folder" % pid)
             continue
         out.append(root)

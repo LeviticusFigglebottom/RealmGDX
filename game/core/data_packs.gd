@@ -18,12 +18,19 @@ extends RefCounted
 
 const CORE := "core"
 const DEFAULT_MODS_DIR := "user://mods"
+const DEFAULT_THEME := "fantasy"
+const THEME_DIR := "themes"
+const OVERRIDES_DIR := "overrides"
+const ENABLED_FILE := "enabled.json"
+## Actions that change data. A change whose `previous` is another pack is a conflict between packs.
+const CONFLICT_ACTIONS := ["override", "remove", "set", "replace_list", "replace_file", "remove_file"]
 const VERB := {
 	"add": "add", "override": "override", "remove": "remove", "set": "set", "replace_list": "replace list",
 	"add_file": "add file", "replace_file": "replace file", "remove_file": "remove file",
 }
 
 static var _ready := false
+static var _mutex := Mutex.new()
 static var _data_dir := ""
 static var _cfg: Dictionary = {}
 static var _spec: DataPackSpec = null
@@ -39,8 +46,10 @@ static var _setup: DataPackMerge.Report = null
 ##   pack_dirs  Array    pack folders to load directly (enabled.json is not consulted)
 ##   no_mods    bool     load no pack at all
 static func configure(opts: Dictionary) -> void:
+	_mutex.lock()
 	_cfg = opts.duplicate(true)
 	_ready = false
+	_mutex.unlock()
 
 
 ## Forgets `configure` and re-reads everything on next use.
@@ -72,25 +81,71 @@ static func mods_dir() -> String:
 	return env if env != "" else DEFAULT_MODS_DIR
 
 
+## True when `id` has the shape of a theme or pack id; checked without the rule file so the no-pack path
+## never needs it (test_data_packs keeps this equal to the patterns in registries.json).
+static func _plain_id(id: String) -> bool:
+	if id.length() < 3 or id.length() > 32:
+		return false
+	for i: int in id.length():
+		var c := id.unicode_at(i)
+		var lower := c >= 97 and c <= 122
+		if not (lower or (i > 0 and ((c >= 48 and c <= 57) or c == 95))):
+			return false
+	return true
+
+
 static func _ensure() -> void:
 	var dir := DataRoot.dir()
 	if _ready and dir == _data_dir:
 		return
-	_ready = true
-	_data_dir = dir
+	# Loaders run on worker threads too: build the layer set once, and publish it only when it is whole.
+	_mutex.lock()
+	if not (_ready and dir == _data_dir):
+		_ready = false
+		_build()
+		_data_dir = dir
+		_ready = true
+	_mutex.unlock()
+
+
+## Could anything sit above core data? Answered from folder checks alone. When the answer is no (the game as
+## shipped, and every test that enables no pack) the rule file is not even read and every query below is the
+## plain core read.
+static func _may_layer(theme: String, no_mods: bool) -> bool:
+	if DirAccess.open(DataRoot.path("%s/%s/%s" % [THEME_DIR, theme, OVERRIDES_DIR])) != null:
+		return true
+	if no_mods:
+		return false
+	if _cfg.has("pack_dirs"):
+		return not (_cfg["pack_dirs"] as Array).is_empty()
+	var mods := mods_dir()
+	if DirAccess.open(mods) == null:
+		return false
+	var enabled := mods.path_join(ENABLED_FILE)
+	return FileAccess.file_exists(enabled) or DataPackScan._is_link(enabled)
+
+
+static func _build() -> void:
 	_layers = []
-	_theme = "fantasy"
+	_spec = null
 	_setup = DataPackMerge.Report.new()
+	_theme = String(_cfg.get("theme", DEFAULT_THEME))
+	if not _plain_id(_theme):
+		_setup.add("reject", "theme:" + _theme.substr(0, 40), "", "", "", "", "theme id is not allowed")
+		_theme = DEFAULT_THEME
+	var no_mods := bool(_cfg.get("no_mods", false)) or OS.get_environment("REALM_NO_MODS").strip_edges() == "1"
+	if not _may_layer(_theme, no_mods):
+		return
 	_spec = DataPackSpec.from_doc(DataRoot.load_json(DataPackSpec.SPEC_REL))
 	if _spec == null:
-		# An older data folder without the pack rules: nothing can be layered, core data is served as is.
-		if _cfg.has("theme"):
-			_theme = String(_cfg["theme"])
+		# A data folder without usable pack rules: nothing can be layered, core data is served as is.
+		_setup.add("reject", "mods", "", "", "", "", "the pack rules (data/%s) are missing; no pack is loaded"
+				% DataPackSpec.SPEC_REL)
 		return
+	var events := _setup.events
 	_setup = DataPackMerge.Report.new(_spec.limit("max_report_events"))
-	_theme = String(_cfg.get("theme", _spec.theme["default"]))
+	_setup.events.append_array(events)
 	_add_theme_layer()
-	var no_mods := bool(_cfg.get("no_mods", false)) or OS.get_environment("REALM_NO_MODS").strip_edges() == "1"
 	if no_mods:
 		return
 	var dirs: Array = []
@@ -107,9 +162,6 @@ static func _new_layer(kind: String, id: String, priority := 0, version := "") -
 
 static func _add_theme_layer() -> void:
 	var th := _spec.theme
-	if not _spec.is_theme_id(_theme):
-		_setup.add("reject", "theme:" + _theme, "", "", "", "", "theme id is not allowed")
-		_theme = String(th["default"])
 	var root := DataRoot.path("%s/%s/%s" % [String(th["dir"]), _theme, String(th["overrides_dir"])])
 	if DirAccess.open(root) == null:
 		return
@@ -152,9 +204,14 @@ static func _discover(mods: String) -> Array:
 		_setup.add("reject", "mods", "", "", "", "", String(got["reason"]))
 	var ids: Array = (got["enabled"] as Array).duplicate()
 	ids.sort()
+	# The folder must be spelled exactly like the id: a file system that ignores case must not load what a
+	# case-sensitive one would not find.
+	var present := {}
+	for d: String in DirAccess.open(mods).get_directories():
+		present[d] = true
 	for pid: Variant in ids:
 		var root := mods.path_join(String(pid))
-		if DirAccess.open(root) == null or DataPackScan._is_link(root):
+		if not present.has(String(pid)) or DirAccess.open(root) == null or DataPackScan._is_link(root):
 			_setup.add("reject", "mods", "", "", "", "", "enabled pack '%s' has no folder" % String(pid))
 			continue
 		out.append(root)
@@ -168,10 +225,16 @@ static func _pack_less(a: DataPackScan.PackInfo, b: DataPackScan.PackInfo) -> bo
 
 
 static func _add_packs(dirs: Array) -> void:
-	var seen := {}
-	var usable: Array = []
+	# Two folders that claim one id: neither loads. Which one "came first" would depend on the caller's order.
+	var infos: Array = []
+	var times := {}
 	for dir_v: Variant in dirs:
-		var info := DataPackScan.scan_pack(String(dir_v), _spec)
+		var scanned := DataPackScan.scan_pack(String(dir_v), _spec)
+		infos.append(scanned)
+		times[scanned.id] = int(times.get(scanned.id, 0)) + 1
+	var usable: Array = []
+	for info_v: Variant in infos:
+		var info := info_v as DataPackScan.PackInfo
 		var lid := "pack:" + info.id
 		for ig: Variant in info.ignored:
 			_setup.add("ignore", lid, String((ig as Array)[0]), "", "", "", String((ig as Array)[1]))
@@ -181,14 +244,14 @@ static func _add_packs(dirs: Array) -> void:
 			for e: Variant in info.errors:
 				_setup.add("reject", lid, "", "", "", "", "pack refused: " + String(e))
 			continue
-		if seen.has(info.id):
-			_setup.add("reject", lid, "", "", "", "", "pack refused: a pack with this id is already loaded")
+		if int(times[info.id]) > 1:
+			_setup.add("reject", lid, "", "", "", "", "pack refused: %d folders use this id; ids must be unique"
+					% int(times[info.id]))
 			continue
 		if not info.themes.is_empty() and not info.themes.has(_theme):
 			_setup.add("warn", lid, "", "", "", "", "pack skipped: it is for theme %s, the active theme is %s"
 					% [", ".join(PackedStringArray(info.themes)), _theme])
 			continue
-		seen[info.id] = true
 		for rj: Variant in info.rejected:
 			_setup.add("reject", lid, String((rj as Array)[0]), "", "", "", String((rj as Array)[1]))
 		usable.append(info)
@@ -238,13 +301,13 @@ static func load_json(rel: String) -> Variant:
 	_ensure()
 	if _layers.is_empty() or not has_overlay(rel):
 		return DataRoot.load_json(rel)
-	return _resolve(rel, DataPackMerge.Report.new(_spec.limit("max_report_events")))
+	return _resolve(rel, DataPackMerge.Report.new(_setup.limit))
 
 
 static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 	var doc: Variant = DataRoot.load_json(rel)
 	var owner := CORE if doc != null else ""
-	if _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
+	if _spec == null or _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
 		return doc
 	var owners := {}
 	var max_bytes := _spec.limit("max_file_bytes")
@@ -255,6 +318,8 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 		if (layer["remove_files"] as Array).has(rel):
 			if doc == null:
 				rep.add("noop", lid, rel, "", "", "", "nothing to remove: no such file")
+			elif not _spec.append_only_collections(rel).is_empty():
+				rep.add("reject", lid, rel, "", "", "", DataPackMerge.APPEND_ONLY_REASON)
 			else:
 				rep.add("remove_file", lid, rel, "", "", owner)
 				doc = null
@@ -371,7 +436,20 @@ static func report() -> Dictionary:
 		"schema": "realm-pack-report/1", "layers": layers(), "fingerprint": fingerprint(),
 		"events": rep.events, "dropped": rep.dropped,
 		"errors": rep.count("error"), "warnings": rep.count("warn"),
+		"conflicts": conflicts(rep.events).size(),
 	}
+
+
+## The events where one pack changed what another pack had written (not core, not the theme): the cases a
+## player with two mods needs to see. The later layer won; the report says which.
+static func conflicts(events: Array) -> Array:
+	var out: Array = []
+	for e_v: Variant in events:
+		var e := e_v as Dictionary
+		var prev := String(e["previous"])
+		if CONFLICT_ACTIONS.has(e["action"]) and prev.begins_with("pack:") and prev != String(e["layer"]):
+			out.append(e)
+	return out
 
 
 static func _subject(e: Dictionary) -> String:
@@ -411,6 +489,16 @@ static func report_text() -> String:
 		var subject := _subject(e)
 		lines.append("    %-12s %-44s %s" % [String(VERB[e["action"]]), subject if subject != "" else "(whole file)", won])
 	if changes.is_empty():
+		lines.append("  none")
+	var clashes := conflicts(events)
+	lines.append("")
+	lines.append("Conflicts between packs (%d):" % clashes.size())
+	for e_v: Variant in clashes:
+		var e := e_v as Dictionary
+		var subject := _subject(e)
+		lines.append("  %s  %s: %s wins over %s (%s)" % [String(e["file"]), subject if subject != "" else "(whole file)",
+				String(e["layer"]), String(e["previous"]), String(VERB[e["action"]])])
+	if clashes.is_empty():
 		lines.append("  none")
 	for pair: Array in [["error", "Rejected"], ["warn", "Warnings"]]:
 		var group: Array = events.filter(func(e: Dictionary) -> bool: return String(e["severity"]) == String(pair[0]))

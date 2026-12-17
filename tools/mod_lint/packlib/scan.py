@@ -136,7 +136,7 @@ def scan_pack(root: str, spec: Spec) -> PackInfo:
     else:
         _read_manifest(info, manifest, spec)
 
-    state = {"total": 0, "count": 0, "stop": False, "real_root": os.path.realpath(root)}
+    state = {"total": 0, "count": 0, "entries": 0, "stop": False, "real_root": os.path.realpath(root)}
     _walk(info, spec, "", 0, state)
     info.errors.sort()
     info.warnings.sort()
@@ -154,6 +154,12 @@ def _walk(info: PackInfo, spec: Spec, sub: str, depth: int, state: dict) -> None
         names = sorted(os.listdir(here))
     except OSError:
         info.errors.append("cannot list %s" % (sub or "."))
+        return
+    # Every entry counts, read or not: a folder of a million stray files must not cost a million report lines.
+    state["entries"] += len(names)
+    if state["entries"] > lim["max_entries_per_pack"]:
+        info.errors.append("more than %d files and folders" % lim["max_entries_per_pack"])
+        state["stop"] = True
         return
     for name in names:
         if state["stop"]:
@@ -280,6 +286,8 @@ def read_enabled(mods_dir: str, spec: Spec):
         return [], "%s must be {\"format\": \"%s\", \"enabled\": [...]}" % (
             spec.pack["enabled_file"], spec.pack["enabled_format"])
     out = []
+    if len(doc["enabled"]) > spec.limits["max_enabled_ids"]:
+        return [], "%s lists more than %d packs" % (spec.pack["enabled_file"], spec.limits["max_enabled_ids"])
     for pid in doc["enabled"]:
         if isinstance(pid, str) and spec.pack_id_re.fullmatch(pid) and pid not in out:
             out.append(pid)

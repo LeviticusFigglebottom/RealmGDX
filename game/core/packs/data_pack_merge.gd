@@ -6,6 +6,7 @@ extends RefCounted
 ## Pure data in, data out: this file never touches the file system and never instantiates anything.
 
 const SEVERITY := {"reject": "error", "noop": "warn", "warn": "warn"}
+const APPEND_ONLY_REASON := "rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
 
 
 ## Every decision the resolver made, in the order it made it.
@@ -110,19 +111,41 @@ static func check_content(doc: Variant, spec: DataPackSpec) -> String:
 			var reason := _check_string(s, spec)
 			if reason != "":
 				return reason
+		elif node is float and not is_finite(node as float):
+			return "a number is not finite"
 	return ""
 
 
 static func _check_string(s: String, spec: DataPackSpec) -> String:
 	if s.to_utf8_buffer().has(0):
 		return "a string holds a NUL character"
-	var low := s.strip_edges().to_lower()
-	for prefix: Variant in spec.forbidden_prefixes:
-		if low.begins_with(String(prefix)):
-			if spec.is_allowed_resource(s):
-				return ""
+	if spec.is_allowed_resource(s):
+		return ""
+	# Anywhere in the text, not only at its start: a loader may join strings, and rich text can name a resource.
+	var low := s.to_lower()
+	for part: Variant in spec.forbidden_parts:
+		if low.contains(String(part)):
 			return "resource path '%s' is not allowed in a pack" % s.substr(0, 80)
+	if _looks_absolute(s):
+		return "absolute file path '%s' is not allowed in a pack" % s.substr(0, 80)
+	if low.contains(".."):
+		for seg: String in s.replace("\\", "/").split("/"):
+			if seg.strip_edges() == "..":
+				return "path with '..' is not allowed in a pack: '%s'" % s.substr(0, 80)
 	return ""
+
+
+## "/x", "\\x" or "C:/x": a string that an OS would read as a path from the root of a drive.
+static func _looks_absolute(s: String) -> bool:
+	var t := s.strip_edges()
+	if t.length() < 2:
+		return false
+	var c0 := t.unicode_at(0)
+	var c1 := t.unicode_at(1)
+	if (c0 == 47 or c0 == 92) and c1 > 32:
+		return true
+	var letter := (c0 >= 65 and c0 <= 90) or (c0 >= 97 and c0 <= 122)
+	return letter and c1 == 58 and t.length() >= 3 and (t.unicode_at(2) == 47 or t.unicode_at(2) == 92)
 
 
 ## The directive on an object ("remove" / "replace"), or "" when it has none.
@@ -227,6 +250,9 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 	if directive == "remove":
 		if not exists:
 			ctx.event("noop", where, row_id, "", "nothing to remove: no such row")
+			return keep
+		if col != null and bool((col as Dictionary).get("append_only", false)):
+			ctx.event("reject", where, row_id, "", APPEND_ONLY_REASON)
 			return keep
 		ctx.owners[okey] = ctx.layer
 		ctx.event("remove", where, row_id, prev)
@@ -452,6 +478,29 @@ static func prune_new_document(doc: Dictionary, ctx: Ctx) -> void:
 			list.assign(kept)
 
 
+## {collection path: [row ids in order]} for the append-only collections of the file at `rel`.
+static func _append_only_ids(doc: Variant, rel: String, spec: DataPackSpec) -> Dictionary:
+	var out := {}
+	if doc == null:
+		return out
+	for col_v: Variant in spec.append_only_collections(rel):
+		out[String((col_v as Dictionary)["path"])] = DataPackSpec.row_ids(doc, col_v as Dictionary)
+	return out
+
+
+## "" when every append-only collection still starts with the rows it had, else the first collection that does not.
+static func _append_only_broken(before: Dictionary, doc: Variant, rel: String, spec: DataPackSpec) -> String:
+	if before.is_empty():
+		return ""
+	for col_v: Variant in spec.append_only_collections(rel):
+		var path := String((col_v as Dictionary)["path"])
+		var was := before.get(path, []) as Array
+		var now := DataPackSpec.row_ids(doc, col_v as Dictionary)
+		if now.size() < was.size() or now.slice(0, was.size()) != was:
+			return path
+	return ""
+
+
 ## Returns the document after `overlay` (already content-checked) is applied to `base` (null = the file does
 ## not exist yet). `base` is consumed. A rejected overlay returns `base` unchanged.
 static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant:
@@ -466,6 +515,7 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 		return base
 	var mark := ctx.report.mark()
 	var owners_before := ctx.owners.duplicate()
+	var fixed := _append_only_ids(base, ctx.rel, spec)
 	if whole:
 		var doc: Variant = _copy(_strip(overlay, spec))
 		if _has_directive(doc, spec):
@@ -478,6 +528,11 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 			return base
 		ctx.event("add_file" if base == null else "replace_file", "", "", "" if base == null else ctx.base_owner)
 		prune_new_document(doc as Dictionary, ctx)
+		var lost := _append_only_broken(fixed, doc, ctx.rel, spec)
+		if lost != "":
+			ctx.report.rollback(mark)
+			ctx.event("reject", lost, "", "", APPEND_ONLY_REASON)
+			return base
 		ctx.owners.clear()
 		ctx.took_file = true
 		return doc
@@ -487,6 +542,8 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 	var backup: Variant = _copy(base)
 	_merge_dict(base as Dictionary, overlay as Dictionary, true, "", "", ctx, false)
 	var reason := validate_document(base, ctx.rel, spec)
+	if reason == "" and _append_only_broken(fixed, base, ctx.rel, spec) != "":
+		reason = "'%s': %s" % [_append_only_broken(fixed, base, ctx.rel, spec), APPEND_ONLY_REASON]
 	if reason != "":
 		ctx.report.rollback(mark)
 		ctx.owners.clear()

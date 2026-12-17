@@ -24,7 +24,9 @@ class Spec:
         self.row_id_re = re.compile(self.pack["row_id_pattern"])
         self.version_re = re.compile(self.pack["version_pattern"])
         self.allowed_resource_res = [re.compile(p) for p in self.pack["allowed_resource_patterns"]]
-        self.forbidden_prefixes = [p.lower() for p in self.pack["forbidden_string_prefixes"]]
+        self.forbidden_parts = [p.lower() for p in self.pack["forbidden_string_parts"]]
+        self.reserved_names = set(self.pack["reserved_names"])
+        self.data_path_re = re.compile(self.pack["data_path_pattern"])
         self._registry_cache: dict = {}
 
     @classmethod
@@ -52,9 +54,19 @@ class Spec:
         for seg in parts:
             if seg in ("", ".", "..") or not self.file_name_re.fullmatch(seg) or seg.startswith("."):
                 return "path segment '%s' is not allowed" % seg
+            # One spelling per path on every OS: lower case only, and no name Windows treats as a device.
+            if not self.data_path_re.fullmatch(seg):
+                return "path segment '%s' must be lower-case letters, digits, '_', '-' and '.'" % seg
+            if seg.split(".")[0] in self.reserved_names:
+                return "path segment '%s' is a reserved device name" % seg
         if not rel.endswith(".json"):
             return "not a .json file"
         return ""
+
+    def append_only_collections(self, rel: str) -> list:
+        """The registry's collections that keep every existing row in its existing order."""
+        reg = self.registry_for(rel)
+        return [c for c in (reg.get("collections") or []) if c.get("append_only")] if reg else []
 
     def registry_for(self, rel: str):
         if rel not in self._registry_cache:
@@ -96,6 +108,20 @@ def match_path(pattern: str, rel: str, underscore: str = "any") -> bool:
     if underscore == "only" and not is_shared:
         return False
     return True
+
+
+def row_ids(doc, col: dict) -> list:
+    """Ids of a collection's rows in order ([] when the container is missing or malformed)."""
+    rows = dig(doc, col["path"])
+    if col["kind"] == "map" and isinstance(rows, dict):
+        return list(rows)
+    if col["kind"] == "list" and isinstance(rows, list):
+        out = []
+        for row in rows:
+            rid = row.get(col["key"]) if isinstance(row, dict) else None
+            out.append(rid if isinstance(rid, str) else "")
+        return out
+    return []
 
 
 def dig(obj, dotted: str, default=None):

@@ -12,6 +12,8 @@
   {"name": "wrong_manifest", "packs": ["tests/fixtures/wrong_manifest"]},
   {"name": "bad_folder_name", "packs": ["tests/fixtures/not_a_pack_ID"]},
   {"name": "other_theme", "packs": ["tests/fixtures/prehistoric_only"]},
+  {"name": "hostile_strings", "packs": ["tests/fixtures/hostile_strings"]},
+  {"name": "append_only", "packs": ["tests/fixtures/append_only_breaker"]},
   {"name": "everything", "packs": ["tests/fixtures/hostile_script", "tests/fixtures/broken_rows", "examples/example_pack", "tests/fixtures/hostile_malformed", "tests/fixtures/second_pack", "tests/fixtures/hostile_resource"]}
  ]
 }

@@ -7,11 +7,13 @@ from __future__ import annotations
 
 import copy
 
-from .spec import Spec, dig
+from .spec import Spec, dig, row_ids
 
 _MISSING = object()
 
 SEVERITY = {"reject": "error", "noop": "warn", "warn": "warn"}
+APPEND_ONLY_REASON = ("rows of this registry cannot be removed or reordered: saves and built-in tables refer to "
+                      "them by position")
 
 
 class Report:
@@ -90,19 +92,48 @@ def check_content(doc, spec: Spec) -> str:
             reason = _check_string(node, spec)
             if reason:
                 return reason
+        elif isinstance(node, float) and (node != node or node in (float("inf"), float("-inf"))):
+            return "a number is not finite"
     return ""
 
 
 def _check_string(s: str, spec: Spec) -> str:
     if "\x00" in s:
         return "a string holds a NUL character"
-    low = s.strip().lower()
-    for prefix in spec.forbidden_prefixes:
-        if low.startswith(prefix):
-            if any(rx.fullmatch(s) for rx in spec.allowed_resource_res):
-                return ""
+    if any(rx.fullmatch(s) for rx in spec.allowed_resource_res):
+        return ""
+    # Anywhere in the text, not only at its start: a loader may join strings, and rich text can name a resource.
+    low = s.lower()
+    for part in spec.forbidden_parts:
+        if part in low:
             return "resource path '%s' is not allowed in a pack" % s[:80]
+    if _looks_absolute(s):
+        return "absolute file path '%s' is not allowed in a pack" % s[:80]
+    if ".." in low:
+        for seg in s.replace("\\", "/").split("/"):
+            if _strip_edges(seg) == "..":
+                return "path with '..' is not allowed in a pack: '%s'" % s[:80]
     return ""
+
+
+def _strip_edges(s: str) -> str:
+    """Godot's String.strip_edges: drops leading and trailing characters at or below U+0020."""
+    a, b = 0, len(s)
+    while a < b and ord(s[a]) <= 32:
+        a += 1
+    while b > a and ord(s[b - 1]) <= 32:
+        b -= 1
+    return s[a:b]
+
+
+def _looks_absolute(s: str) -> bool:
+    """'/x', '\\x' or 'C:/x': a string that an OS would read as a path from the root of a drive."""
+    t = _strip_edges(s)
+    if len(t) < 2:
+        return False
+    if t[0] in "/\\" and ord(t[1]) > 32:
+        return True
+    return (("A" <= t[0] <= "Z") or ("a" <= t[0] <= "z")) and t[1] == ":" and len(t) >= 3 and t[2] in "/\\"
 
 
 def _directive(v, spec: Spec):
@@ -184,6 +215,9 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row):
     if directive == "remove":
         if not exists:
             ctx.event("noop", where, row_id, reason="nothing to remove: no such row")
+            return "keep", None
+        if col is not None and col.get("append_only"):
+            ctx.event("reject", where, row_id, reason=APPEND_ONLY_REASON)
             return "keep", None
         ctx.owners[okey] = ctx.layer
         ctx.event("remove", where, row_id, prev)
@@ -385,6 +419,24 @@ def prune_new_document(doc: dict, ctx: Ctx) -> None:
             rows[:] = kept
 
 
+def _append_only_ids(doc, rel: str, spec: Spec) -> dict:
+    """{collection path: [row ids in order]} for the append-only collections of the file at `rel`."""
+    if doc is None:
+        return {}
+    return {col["path"]: row_ids(doc, col) for col in spec.append_only_collections(rel)}
+
+
+def _append_only_broken(before: dict, doc, rel: str, spec: Spec) -> str:
+    """'' when every append-only collection still starts with the rows it had, else the first that does not."""
+    if not before:
+        return ""
+    for col in spec.append_only_collections(rel):
+        was = before.get(col["path"], [])
+        if row_ids(doc, col)[:len(was)] != was:
+            return col["path"]
+    return ""
+
+
 def merge_document(base, overlay, ctx: Ctx):
     """Returns the document after `overlay` (already content-checked) is applied to `base` (None = the file
     does not exist yet). `base` is consumed. A rejected overlay returns `base` unchanged."""
@@ -398,6 +450,7 @@ def merge_document(base, overlay, ctx: Ctx):
         return base
     mark = ctx.report.mark()
     owners_before = dict(ctx.owners)
+    fixed = _append_only_ids(base, ctx.rel, spec)
     if whole:
         doc = copy.deepcopy(_strip(overlay, spec))
         if _has_directive(doc, spec):
@@ -409,6 +462,11 @@ def merge_document(base, overlay, ctx: Ctx):
             return base
         ctx.event("add_file" if base is None else "replace_file", prev="" if base is None else ctx.base_owner)
         prune_new_document(doc, ctx)
+        lost = _append_only_broken(fixed, doc, ctx.rel, spec)
+        if lost:
+            ctx.report.rollback(mark)
+            ctx.event("reject", lost, reason=APPEND_ONLY_REASON)
+            return base
         ctx.owners.clear()
         ctx.took_file = True
         return doc
@@ -418,6 +476,8 @@ def merge_document(base, overlay, ctx: Ctx):
     backup = copy.deepcopy(base)
     _merge_dict(base, overlay, "", "", ctx, quiet=False)
     reason = validate_document(base, ctx.rel, spec)
+    if not reason and _append_only_broken(fixed, base, ctx.rel, spec):
+        reason = "'%s': %s" % (_append_only_broken(fixed, base, ctx.rel, spec), APPEND_ONLY_REASON)
     if reason:
         ctx.report.rollback(mark)
         ctx.owners.clear()

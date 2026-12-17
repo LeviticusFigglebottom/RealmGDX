@@ -5,6 +5,15 @@ VERB = {"add": "add", "override": "override", "remove": "remove", "set": "set", 
         "add_file": "add file", "replace_file": "replace file", "remove_file": "remove file"}
 
 
+CONFLICT_ACTIONS = ("override", "remove", "set", "replace_list", "replace_file", "remove_file")
+
+
+def conflicts(events) -> list:
+    """The events where one pack changed what another pack had written (not core, not the theme)."""
+    return [e for e in events if e["action"] in CONFLICT_ACTIONS and e["previous"].startswith("pack:")
+            and e["previous"] != e["layer"]]
+
+
 def _subject(e) -> str:
     bits = [b for b in (e["where"], e["id"]) if b]
     return "  ".join(bits)
@@ -30,6 +39,14 @@ def render_text(layers, report, lint_new=None, title="mod_lint") -> str:
         won = e["layer"] + (" over " + e["previous"] if e["previous"] else "")
         lines.append("    %-12s %-44s %s" % (VERB[e["action"]], _subject(e) or "(whole file)", won))
     if not changes:
+        lines.append("  none")
+
+    clashes = conflicts(report.events)
+    lines += ["", "Conflicts between packs (%d):" % len(clashes)]
+    for e in clashes:
+        lines.append("  %s  %s: %s wins over %s (%s)" % (e["file"], _subject(e) or "(whole file)", e["layer"],
+                                                        e["previous"], VERB[e["action"]]))
+    if not clashes:
         lines.append("  none")
 
     for sev, head in (("error", "Rejected"), ("warn", "Warnings")):
@@ -61,4 +78,5 @@ def to_json(layers, report, lint_new=None, fingerprint="") -> dict:
     return {"schema": "realm-pack-report/1", "layers": layers, "fingerprint": fingerprint,
             "events": report.events, "dropped": report.dropped,
             "errors": report.count("error"), "warnings": report.count("warn"),
+            "conflicts": len(conflicts(report.events)),
             "lint_new": lint_new if lint_new is not None else []}

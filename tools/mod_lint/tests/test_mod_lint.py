@@ -399,8 +399,10 @@ def test_manifest_rules(spec):
 def test_duplicate_pack_ids_and_pack_cap(tmp_path, spec):
     a = make_pack(tmp_path / "one", "twin_pack")
     b = make_pack(tmp_path / "two", "twin_pack")
-    r = resolve.Resolver(DATA, spec, None, [a, b])
-    assert len(r.layers) == 1 and events(r.setup, "reject")
+    for order in ([a, b], [b, a]):
+        r = resolve.Resolver(DATA, spec, None, order)
+        # neither loads: which one "came first" would depend on the order the folders were handed over
+        assert r.layers == [] and len(events(r.setup, "reject")) == 2
     many = [make_pack(tmp_path, "pack_%03d" % i) for i in range(spec.limits["max_packs"] + 2)]
     r = resolve.Resolver(DATA, spec, None, many)
     assert len(r.layers) == spec.limits["max_packs"] and len(events(r.setup, "reject")) == 2
@@ -440,6 +442,148 @@ def test_resolver_sources_never_execute_pack_content():
         for word in banned_gd:
             hits = [w for w in code.replace("preload(", "").split() if word in w]
             assert hits == [], (os.path.basename(path), word)
+
+
+# ------------------------------------------------------------------ hardening (second review)
+def test_paths_hidden_inside_strings_reject_the_file(spec):
+    """A resource scheme, a rich-text resource tag, '..' or an absolute path anywhere in a string, not only at
+    its start: loaders join strings and rich text can name a resource."""
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "hostile_strings")])
+    rep = r.report()
+    assert sorted(e["file"] for e in events(rep, "reject")) == [
+        "ai/ambient_barks.json", "ai/belorgard_places.json", "ai/mounts.json", "ai/road_traffic.json",
+        "ai/valley_clock.json", "ai/wildlife.json", "themes/fantasy/ui/dark.json"]
+    for rel in ("ai/wildlife.json", "ai/mounts.json", "themes/fantasy/ui/dark.json"):
+        assert r.load(rel) == core(rel)
+    assert [e["file"] for e in events(rep, "add_file")] == ["ai/hostile_strings_ok.json"]
+
+
+@pytest.mark.parametrize("text,bad", [
+    ("res://fonts/Cinzel-Regular.ttf", False), ("RES://x.gd", True), (" res://x", True), ("a uid://b", True),
+    ("x [img=32]a.png[/img]", True), ("[Font name=a]", True), ("..", True), ("a/../b", True), ("a\\..\\b", True),
+    ("wait...", False), ("either.. or", False), ("a/b", False), ("/", False), ("/ per day", False),
+    ("/usr/bin", True), ("\\\\server\\share", True), ("d:/x", True), ("d: x", False), ("3:1", False),
+    ("fonts/evil.tres", False), ("key\x00", True),
+])
+def test_string_rule(spec, text, bad):
+    assert bool(merge.check_content({"k": text}, spec)) is bad
+    assert bool(merge.check_content({text: 1}, spec)) is bad      # keys are held to the same rule
+
+
+def test_numbers_must_be_finite(tmp_path, spec):
+    p = tmp_path / "big.json"
+    p.write_text('{"a": 1e999}', encoding="utf-8")
+    value, reason = scan.read_json_file(str(p), 100, 4)
+    assert not reason and "not finite" in merge.check_content(value, spec)
+
+
+@pytest.mark.parametrize("rel,ok", [
+    ("ai/wildlife.json", True), ("ai/Wildlife.json", False), ("AI/wildlife.json", False),
+    ("ai/con.json", False), ("ai/nul.extra.json", False), ("lpt1/x.json", False), ("ai/console.json", True),
+    ("ai/x..json", True), ("ai/x.json.", False), ("ai/x.", False), ("ai/-x.json", False),
+    ("ai/../ai/wildlife.json", False), ("/ai/x.json", False), ("ai\\x.json", False), ("c:/ai/x.json", False),
+    ("res://ai/x.json", False), ("ai//x.json", False), ("ai/x.json/", False), ("ai/x.gd", False),
+])
+def test_data_paths_have_one_spelling_on_every_os(spec, rel, ok):
+    assert (spec.safe_rel(rel) == "") is ok
+
+
+def test_mixed_case_and_device_names_in_a_pack_are_rejected(tmp_path, spec):
+    root = make_pack(tmp_path, files={"ai/Wildlife.json": {"animals": []}, "ai/aux.json": {}, "ai/fine.json": {}})
+    info = scan.scan_pack(root, spec)
+    assert info.ok and sorted(info.files) == ["ai/fine.json"]
+    assert sorted(inner for inner, _ in info.rejected) == ["data/ai/Wildlife.json", "data/ai/aux.json"]
+    root = make_pack(tmp_path, "dot_pack", files={"ai/trailing.json.": {}})
+    assert not scan.scan_pack(root, spec).ok     # Windows would open 'trailing.json'
+
+
+def test_a_flood_of_stray_files_refuses_the_pack(tmp_path, spec):
+    root = make_pack(tmp_path)
+    junk = tmp_path / "tmp_pack" / "notes"
+    junk.mkdir()
+    for i in range(spec.limits["max_entries_per_pack"] + 1):
+        (junk / ("n%05d.txt" % i)).write_bytes(b"")
+    info = scan.scan_pack(root, spec)
+    assert not info.ok and any("files and folders" in e for e in info.errors)
+    assert len(info.ignored) < 16                 # the walk stopped; it did not list every stray file
+
+
+def test_enabled_list_is_capped_and_folder_names_are_exact(tmp_path, spec):
+    make_pack(tmp_path, "real_pack")
+    make_pack(tmp_path, "Shouty_pack")
+    ids = ["real_pack", "shouty_pack"]
+    (tmp_path / "enabled.json").write_text(json.dumps({"format": "realm-pack-enabled/1", "enabled": ids}))
+    dirs, notes = resolve.discover(str(tmp_path), spec)
+    assert [os.path.basename(d) for d in dirs] == ["real_pack"] and len(notes) == 1
+    many = ["pack_%04d" % i for i in range(spec.limits["max_enabled_ids"] + 1)]
+    (tmp_path / "enabled.json").write_text(json.dumps({"format": "realm-pack-enabled/1", "enabled": many}))
+    dirs, notes = resolve.discover(str(tmp_path), spec)
+    assert dirs == [] and "more than" in notes[0]
+
+
+def test_append_only_registries_keep_their_rows_and_order(tmp_path, spec):
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "append_only_breaker")])
+    rep = r.report()
+    before = [m["id"] for m in core("crafting/materials.json")["materials"]]
+    after = r.load("crafting/materials.json")["materials"]
+    assert [m["id"] for m in after] == before + ["append_only_breaker.star_iron"]     # add at the end: fine
+    assert after[0]["tier"] == 2                                                      # change in place: fine
+    assert r.load("monsters/materials.json") == core("monsters/materials.json")
+    assert r.load("quests/clocks.json") == core("quests/clocks.json")
+    assert r.load("structures/_index.json") == core("structures/_index.json")
+    assert len(events(rep, "reject")) == 4 and not events(rep, "remove") and not events(rep, "remove_file")
+    # removing the whole container key is the same thing
+    root = make_pack(tmp_path, files={"quests/predicates.json": {"fields": {"$pack": "remove"}}})
+    r = resolve.Resolver(DATA, spec, None, [root])
+    assert r.load("quests/predicates.json") == core("quests/predicates.json") and events(r.report(), "reject")
+
+
+def test_every_append_only_collection_exists_in_core(spec):
+    seen = 0
+    for reg in spec.registries:
+        for col in reg.get("collections") or []:
+            if col.get("append_only"):
+                seen += 1
+    assert seen >= 9
+
+
+def test_removing_a_row_does_not_touch_rows_that_refer_to_it(tmp_path, spec):
+    """Remove is not a cascade: the row goes, references stay as written, and the lint of the merged tree is what
+    reports them (test_cli_datalint_catches_a_dangling_reference)."""
+    root = make_pack(tmp_path, files={"ai/wildlife.json": {"animals": [{"id": "deer", "$pack": "remove"}]}})
+    r = resolve.Resolver(DATA, spec, None, [root])
+    assert "deer" not in [a["id"] for a in r.load("ai/wildlife.json")["animals"]]
+    assert r.touched() == ["ai/wildlife.json"]
+    for rel in ("ai/voxel_props.json", "ai/road_traffic.json"):
+        assert not r.has_overlay(rel)
+
+
+def test_conflicts_between_packs_are_listed(spec):
+    from packlib import render
+    packs = [EXAMPLE, os.path.join(FIX, "second_pack")]
+    r = resolve.Resolver(DATA, spec, None, packs)
+    rep = r.report()
+    got = [(e["id"], e["action"], e["layer"], e["previous"]) for e in render.conflicts(rep.events)]
+    assert got == [("deer", "override", "pack:second_pack", "pack:example_pack"),
+                   ("hare", "remove", "pack:second_pack", "pack:example_pack")]
+    text = render.render_text(r.describe_layers(), rep)
+    assert "Conflicts between packs (2):" in text
+    assert "animals  deer: pack:second_pack wins over pack:example_pack (override)" in text
+    assert render.to_json(r.describe_layers(), rep)["conflicts"] == 2
+    alone = resolve.Resolver(DATA, spec, None, [EXAMPLE])
+    assert "Conflicts between packs (0):" in render.render_text(alone.describe_layers(), alone.report())
+
+
+def test_two_packs_adding_the_same_new_id_is_a_reported_conflict(tmp_path, spec):
+    a = make_pack(tmp_path, "aaa_pack", files={"ai/wildlife.json": {"animals": [{"id": "lynx", "spook_dist": 5}]}})
+    b = make_pack(tmp_path, "bbb_pack", files={"ai/wildlife.json": {"animals": [{"id": "lynx", "flee_speed": 9}]}})
+    from packlib import render
+    for order in ([a, b], [b, a]):
+        r = resolve.Resolver(DATA, spec, None, order)
+        lynx = [x for x in r.load("ai/wildlife.json")["animals"] if x["id"] == "lynx"]
+        assert lynx == [{"id": "lynx", "spook_dist": 5, "flee_speed": 9}]
+        c = render.conflicts(r.report().events)
+        assert [(e["layer"], e["previous"]) for e in c] == [("pack:bbb_pack", "pack:aaa_pack")]
 
 
 # ------------------------------------------------------------------ parity fixture and CLI

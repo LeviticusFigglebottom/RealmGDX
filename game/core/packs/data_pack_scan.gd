@@ -176,7 +176,7 @@ static func scan_pack(root: String, spec: DataPackSpec) -> PackInfo:
 	else:
 		_read_manifest(info, got["value"], spec)
 
-	var state := {"total": 0, "count": 0, "stop": false}
+	var state := {"total": 0, "count": 0, "entries": 0, "stop": false}
 	_walk(info, spec, "", 0, state)
 	info.errors.sort()
 	info.warnings.sort()
@@ -204,6 +204,12 @@ static func _walk(info: PackInfo, spec: DataPackSpec, sub: String, depth: int, s
 	for fn: String in da.get_files():
 		names.append(fn)
 	names.sort()
+	# Every entry counts, read or not: a folder of a million stray files must not cost a million report lines.
+	state["entries"] = int(state["entries"]) + names.size()
+	if int(state["entries"]) > spec.limit("max_entries_per_pack"):
+		info.errors.append("more than %d files and folders" % spec.limit("max_entries_per_pack"))
+		state["stop"] = true
+		return
 	var forbidden := pk["forbidden_extensions"] as Array
 	var manifest_name := String(pk["manifest"])
 	var prefix := String(pk["data_dir"]) + "/"
@@ -333,6 +339,7 @@ static func read_enabled(mods_dir: String, spec: DataPackSpec) -> Dictionary:
 	var path := mods_dir.path_join(name)
 	if not FileAccess.file_exists(path) and not _is_link(path):
 		return {"enabled": [], "reason": ""}
+	var cap := spec.limit("max_enabled_ids")
 	var got := read_json_file(path, MANIFEST_MAX_BYTES, 4)
 	if String(got["reason"]) != "":
 		return {"enabled": [], "reason": "%s %s" % [name, String(got["reason"])]}
@@ -342,7 +349,10 @@ static func read_enabled(mods_dir: String, spec: DataPackSpec) -> Dictionary:
 			or String((doc as Dictionary)["format"]) != fmt or not ((doc as Dictionary).get("enabled") is Array):
 		return {"enabled": [], "reason": "%s must be {\"format\": \"%s\", \"enabled\": [...]}" % [name, fmt]}
 	var out: Array = []
-	for pid: Variant in ((doc as Dictionary)["enabled"] as Array):
+	var listed := (doc as Dictionary)["enabled"] as Array
+	if listed.size() > cap:
+		return {"enabled": [], "reason": "%s lists more than %d packs" % [name, cap]}
+	for pid: Variant in listed:
 		if pid is String and spec.is_pack_id(pid as String) and not out.has(pid):
 			out.append(pid)
 	return {"enabled": out, "reason": ""}

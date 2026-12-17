@@ -1,6 +1,6 @@
 {
  "schema": "realm-pack-registries/1",
- "doc": "Shared rule source for layered data packs (docs/prod/packs/DESIGN.md). Read by the game (game/core/packs/), by tools/mod_lint and by tools/datalint (S003/S004 required keys come from the `required` lists tagged with a `shape`). A registry is every file whose path under data/ matches `match` ('*' is one path segment, '*.json' any JSON file name; `underscore` says whether '_shared' style file names count). A collection is a container of rows inside such a file: `path` is a dotted path from the document root, `kind` is 'list' (rows are objects identified by the string field `key`) or 'map' (the map's keys are the ids), `required` are dotted keys every row must have. `document.required` are keys the whole file must have, and `document.id_field` must equal the file name without '.json'. Lists not named here merge by 'id' when every row has a string 'id', otherwise a pack replaces them whole.",
+ "doc": "Shared rule source for layered data packs (docs/prod/packs/DESIGN.md). Read by the game (game/core/packs/), by tools/mod_lint and by tools/datalint (S003/S004 required keys come from the `required` lists tagged with a `shape`). A registry is every file whose path under data/ matches `match` ('*' is one path segment, '*.json' any JSON file name; `underscore` says whether '_shared' style file names count). A collection is a container of rows inside such a file: `path` is a dotted path from the document root, `kind` is 'list' (rows are objects identified by the string field `key`) or 'map' (the map's keys are the ids), `required` are dotted keys every row must have. `document.required` are keys the whole file must have, and `document.id_field` must equal the file name without '.json'. Lists not named here merge by 'id' when every row has a string 'id', otherwise a pack replaces them whole. A collection with `append_only` true keeps every existing row in its existing order: a pack may add rows at the end and change rows in place, never remove or reorder them, because saves or compiled tables refer to those rows by position.",
  "limits": {
   "max_packs": 32,
   "max_files_per_pack": 512,
@@ -10,7 +10,9 @@
   "max_nodes_per_file": 200000,
   "max_string_chars": 65536,
   "max_key_chars": 128,
-  "max_report_events": 5000
+  "max_report_events": 5000,
+  "max_entries_per_pack": 4096,
+  "max_enabled_ids": 256
  },
  "pack": {
   "manifest": "pack.json",
@@ -19,7 +21,7 @@
   "enabled_format": "realm-pack-enabled/1",
   "data_dir": "data",
   "id_pattern": "^[a-z][a-z0-9_]{2,31}$",
-  "file_name_pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,63}$",
+  "file_name_pattern": "^[A-Za-z0-9_]([A-Za-z0-9_.\\-]{0,62}[A-Za-z0-9_])?$",
   "row_id_pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:\\-]{0,95}$",
   "version_pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
   "priority_min": 0,
@@ -69,7 +71,42 @@
    "js",
    "wasm",
    "cfg",
-   "godot"
+   "godot",
+   "shader",
+   "material",
+   "mesh",
+   "anim",
+   "theme",
+   "scene",
+   "translation",
+   "po",
+   "mo",
+   "jar",
+   "class",
+   "msi",
+   "com",
+   "scr",
+   "vbs",
+   "vbe",
+   "wsf",
+   "hta",
+   "lnk",
+   "url",
+   "desktop",
+   "appimage",
+   "command",
+   "app",
+   "bin",
+   "elf",
+   "ko",
+   "sys",
+   "reg",
+   "inf",
+   "php",
+   "pl",
+   "rb",
+   "lua",
+   "gdscript"
   ],
   "ignored_extensions": [
    "md",
@@ -86,14 +123,41 @@
    "remove",
    "replace"
   ],
-  "forbidden_string_prefixes": [
+  "allowed_resource_patterns": [
+   "^res://fonts/[A-Za-z0-9_\\-]+\\.(ttf|otf)$"
+  ],
+  "data_path_pattern": "^[a-z0-9_]([a-z0-9_.\\-]{0,62}[a-z0-9_])?$",
+  "reserved_names": [
+   "con",
+   "prn",
+   "aux",
+   "nul",
+   "com1",
+   "com2",
+   "com3",
+   "com4",
+   "com5",
+   "com6",
+   "com7",
+   "com8",
+   "com9",
+   "lpt1",
+   "lpt2",
+   "lpt3",
+   "lpt4",
+   "lpt5",
+   "lpt6",
+   "lpt7",
+   "lpt8",
+   "lpt9"
+  ],
+  "forbidden_string_parts": [
    "res://",
    "user://",
    "uid://",
-   "file://"
-  ],
-  "allowed_resource_patterns": [
-   "^res://fonts/[A-Za-z0-9_\\-]+\\.(ttf|otf)$"
+   "file://",
+   "[img",
+   "[font"
   ]
  },
  "theme": {
@@ -243,7 +307,8 @@
       "role",
       "rollout"
      ],
-     "shape": "structure_type"
+     "shape": "structure_type",
+     "append_only": true
     }
    ]
   },
@@ -971,7 +1036,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
@@ -1431,7 +1497,8 @@
      "key": "name",
      "required": [
       "name"
-     ]
+     ],
+     "append_only": true
     },
     {
      "path": "requested_base_links",
@@ -1639,7 +1706,8 @@
     {
      "path": "materials",
      "kind": "map",
-     "required": []
+     "required": [],
+     "append_only": true
     }
    ]
   },
@@ -1724,7 +1792,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
@@ -1794,7 +1863,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
@@ -1808,7 +1878,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
@@ -1822,7 +1893,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
@@ -1853,7 +1925,8 @@
      "key": "id",
      "required": [
       "id"
-     ]
+     ],
+     "append_only": true
     }
    ]
   },
