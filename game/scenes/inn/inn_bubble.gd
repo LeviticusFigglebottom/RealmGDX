@@ -48,6 +48,8 @@ const PICK_REACH := 1.8
 const EVENING_HOUR := 18
 
 signal caption(text: String, kind: String)                    # HUD caption log (presentation)
+## Set by the scene when its caption strip carries the barks: one written copy, so none floats in the room.
+var float_barks := true
 signal bark_shown(speaker: int, text: String, priority: int, at: Vector3)
 signal dialogue_response(player_id: int, resp: Dictionary)
 signal player_downed(slot: int, info: Dictionary)
@@ -1204,10 +1206,8 @@ func _on_bark(sid: int, text: String, priority: int, kind: String, duration: flo
 		for s_k: int in players.keys():
 			arrival_director.observe_bark(s_k, sid, BarkLabel.plain(text), kind)
 	bark_shown.emit(sid, text, priority, at)
-	# Lane scenes: only spoken words float over a head; a bark that is only a gesture is a sentence in the log.
-	var said := InnCaptionsT.spoken(text)
-	if not headless and n != null and said != "":
-		BarkLabel.spawn(self, at, said, duration, priority, sid)
+	if not headless and n != null and float_barks and BarkLabel.spoken(text) != "":
+		BarkLabel.spawn(self, at, text, duration, priority, sid)
 
 
 func _opening_name(n: StringName) -> String:

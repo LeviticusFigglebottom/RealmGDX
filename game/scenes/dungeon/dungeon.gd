@@ -749,12 +749,39 @@ func _alcove_is_closest_interactable(probe_pos: Vector3) -> bool:
 ## fingerprinted by generator scripts + DungeonSceneConfig: editing a builder or config regenerates cleanly.
 func _generate() -> void:
 	var cfg := _ensure_scene_config()
-	var plan := cfg.build_dungeon_plan()
-	builder = DungeonBuilder.new(plan)
 	_dungeon_solid_tab.clear()
-	var cfg_fp := cfg.config_fingerprint()
-	var key := _generator_key() + "|" + cfg_fp
-	if use_disk_cache and FileAccess.file_exists(CACHE):
+	# P1 perf: RealmLauncher may have started this very generate on a worker thread at the start of the New Journey
+	# or Continue load (prefetch_generate); a cold build is about 7 s.
+	if use_disk_cache and not _gen_pre.is_empty() and String(_gen_pre["key"]) == _generator_key_for(cfg) + "|" + cfg.config_fingerprint():
+		var pre := _gen_pre
+		_gen_pre = {}
+		LoadTrace.wait_task(int(pre["task"]))
+		builder = (pre["out"] as Array)[0]
+		return
+	builder = _generate_builder(cfg, use_disk_cache)
+
+
+## P1 perf: the generate step for `cfg` started on a worker thread; _generate takes it when its key matches. Pure:
+## the dungeon builder only fills its own volume (no RNG, no nodes); the cache file is read, or written once.
+static var _gen_pre := {}
+
+
+static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
+	if not _gen_pre.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_gen_pre["task"]))
+		_gen_pre = {}
+	var key := _generator_key_for(cfg) + "|" + cfg.config_fingerprint()   # file reads: here, not on the worker
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void:
+		out[0] = _generate_builder(cfg, true, key), false, "dungeon prefetch generate")
+	_gen_pre = {"key": key, "task": task, "out": out}
+
+
+static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_key := "") -> DungeonBuilder:
+	var plan := cfg.build_dungeon_plan()
+	var builder := DungeonBuilder.new(plan)
+	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()
+	if use_cache and FileAccess.file_exists(CACHE):
 		var f := FileAccess.open(CACHE, FileAccess.READ)
 		if f != null and f.get_length() > 16:
 			var hdr_len := int(f.get_32())
@@ -773,10 +800,10 @@ func _generate() -> void:
 							builder.volume.set_data(raw.decompress(raw_sz, FileAccess.COMPRESSION_ZSTD))
 							builder.anchors = _decode_anchors(head.get("anchors", {}))
 							print("Dungeon: loaded from cache")
-							return
+							return builder
 	builder.build()
-	if not use_disk_cache:
-		return
+	if not use_cache:
+		return builder
 	var data := builder.volume.get_data()
 	var packed := data.compress(FileAccess.COMPRESSION_ZSTD)
 	var hdr_json := RealmRng.canonical_json({
@@ -791,6 +818,7 @@ func _generate() -> void:
 		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
 		w.store_buffer(packed)
+	return builder
 
 
 static func _encode_anchors(val: Variant) -> Variant:
@@ -858,7 +886,10 @@ static func _decode_anchors(val: Variant) -> Variant:
 
 
 func _generator_key() -> String:
-	var cfg := _ensure_scene_config()
+	return _generator_key_for(_ensure_scene_config())
+
+
+static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
 	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
@@ -912,6 +943,28 @@ func _build_meshes() -> void:
 		root.add_child(mi)
 
 
+## P1 perf: the visual tiles' meshing, started on worker threads as soon as the volume is final (InnEvening calls
+## this right after bake_sky, so the meshing runs under its materials and MatterSim region); _build_meshes_tiled
+## waits for it. Nothing may write the volume in between.
+var _tiles_pre := {}
+
+
+func start_visual_tiles() -> void:
+	var cfg := _ensure_scene_config()
+	if visual_chunk_voxels <= cfg.chunk_size or not _tiles_pre.is_empty():
+		return
+	var vol := builder.volume
+	var sc := cfg.voxel_scale
+	var off := cfg.voxel_offset
+	var tiles := _xz_tiles(vol.get_size(), visual_chunk_voxels)
+	var meshes: Array = []
+	meshes.resize(tiles.size())
+	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
+		tiles.size(), -1, true, "dungeon visual tiles")
+	_tiles_pre = {"grp": grp, "meshes": meshes}
+
+
 ## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same materials)
 ## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
 ## shape count). Both run on worker threads in the engine.
@@ -920,12 +973,11 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 	var sz := vol.get_size()
 	var sc := cfg.voxel_scale
 	var off := cfg.voxel_offset
-	var tiles := _xz_tiles(sz, visual_chunk_voxels)
-	var meshes: Array = []
-	meshes.resize(tiles.size())
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
-		tiles.size(), -1, true, "dungeon visual tiles")
+	if _tiles_pre.is_empty():
+		start_visual_tiles()
+	var meshes: Array = _tiles_pre["meshes"]
+	var grp: int = _tiles_pre["grp"]
+	_tiles_pre = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("dungeon.tiles_wait", lt)

@@ -20,7 +20,6 @@ const Layout := preload("res://ui/kit/hud_layout.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
 const VH := preload("res://scenes/valley/valley_hud.gd")
-const InnCaptionsT := preload("res://scenes/inn/inn_captions.gd")
 
 const PIN_S := 45.0
 const LOG_LINES := 5
@@ -617,6 +616,8 @@ func _place_log() -> void:
 
 ## The dialogue panel opened or closed: hide controls help, world prompt, crosshair, and toasts during dialogue.
 func dialogue_open(on: bool) -> void:
+	_vitals_panel.visible = not on       # nobody is hurt by talk: the panel has the bottom of the screen
+	_spell_panel.visible = not on
 	if on:
 		_prompt.visible = false
 		_prompt.text = ""
@@ -635,10 +636,10 @@ func dialogue_open(on: bool) -> void:
 func add_caption(text: String, kind: String) -> void:
 	if text.strip_edges() == "":
 		return
-	# Lane scenes: gestures read as prose, never as *markup* or stage directions: "Wendel: *whittles*" ->
-	# "Wendel whittles."; a gesture inside spoken words is left out.
+	# Emotes read as prose, never as *markup*: "Wendel: *Whittles a spoon*" -> "Wendel whittles a spoon."
 	if text.contains("*"):
-		text = InnCaptionsT.caption_line(text)
+		var cut := text.find(": ")
+		text = BarkLabel.told(text.substr(0, cut), text.substr(cut + 2)) if cut > 0 and text.substr(cut + 2).begins_with("*") else BarkLabel.plain(text)
 		if text == "":
 			return
 	_lines.append({t = _time, text = text, kind = kind})

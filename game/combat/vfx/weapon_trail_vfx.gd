@@ -15,7 +15,15 @@ extends Node3D
 
 const MAX_SAMPLES := 14
 const CATMULL_SUBSTEPS := 3
-const DEFAULT_FADE_SEC := 0.18
+const DEFAULT_FADE_SEC := 0.11
+## P3 round four: the ribbon was the whole blade wide, so a cut close to the lens drew a sheet over half the screen.
+## It is now the path of the blade's point: the outer part of the edge, narrowing to nothing at the tail, dim, and
+## gone where it passes near the eye (near_fade: distance from the camera at which it starts and is fully drawn).
+const INNER_HEAD := 0.66                  # where along the blade the ribbon begins, at the steel ...
+const INNER_TAIL := 0.97                  # ... and at its tail
+const ALPHA := 0.55
+const NEAR_FADE_WORLD := Vector2(1.2, 2.6)
+const NEAR_FADE_HAND := Vector2(0.15, 0.45)      # the first-person weapon's own trail
 const SPARK_POOL_SIZE := 48
 const SPARK_LIFETIME_SEC := 0.25
 const SPARK_GRAVITY := 14.0
@@ -35,6 +43,7 @@ var emitting: bool = false
 var trail_color: Color = TRAIL_PRESETS["steel"]
 var fade_duration: float = DEFAULT_FADE_SEC
 var min_sample_dist: float = 0.008
+var near_fade := NEAR_FADE_WORLD
 
 var _ribbon_mi: MeshInstance3D = null
 var _ribbon_mesh: ArrayMesh = null
@@ -398,6 +407,8 @@ func _rebuild_ribbon_mesh() -> void:
 		return
 
 	var inv_xf := global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var eye := cam.global_position if cam != null else Vector3.ZERO
 	var verts := PackedVector3Array()
 	var colors := PackedColorArray()
 	var uvs := PackedVector2Array()
@@ -409,7 +420,11 @@ func _rebuild_ribbon_mesh() -> void:
 	for i in m:
 		var frac := float(i) / float(m - 1)   # 0 = oldest tail, 1 = newest blade edge
 		var env := frac * frac * smooth_alpha[i]
-		var pb := inv_xf * smooth_base[i]
+		var inner := lerpf(INNER_TAIL, INNER_HEAD, frac)
+		if cam != null:
+			env *= smoothstep(near_fade.x, near_fade.y, eye.distance_to(smooth_tip[i]))
+		env *= ALPHA
+		var pb := inv_xf * smooth_base[i].lerp(smooth_tip[i], inner)
 		var pt := inv_xf * smooth_tip[i]
 
 		# Base of blade is softer/more translucent; keen tip edge carries crisp specular glint
