@@ -166,7 +166,16 @@ The Hollowbone Barrow, third person:
   skull, nowhere near the compass.
 - `strip_crypt_parry_0`, `strip_crypt_riposte_0`: parry sparks and bone shards at a camera pressed against the
   skeleton in the narrow corridor (the camera, not the sparks, is the problem in these frames: see findings).
-FP_FRAMES
+Second windowed pass (after the FP facing fix):
+- `strip_bandits_fp_windup_heavy_0_peak`: first person, the cleaver winding up a heavy at arm's length: the marker is
+  a small iron arc with crimson enamel segments and a double chevron over his helmet, about 60 px of 720, well clear
+  of the compass and the target bar (the lead's 11c showed it filling the top third of the screen).
+- `strip_bandits_fp_block_0`: first person, two blocks: orange and gold motes cross the view as separate cubes and
+  fall away; none hides a face. The large pink translucent sheet in frames 2-6 is the attacker's weapon trail.
+- `strip_aldric_windup_0_peak`: Ser Aldric's yard, third person: a small gilt arc over his helmet; the yard's three
+  straw men stand behind him (the posts the swing now reaches).
+- `strip_aldric_block_0`: Aldric's strike on the hero's shield: separate orange motes off the shield side at chest
+  height, below both faces.
 
 ### Not done / could not verify
 - The enemy body does not yet carry the wind-up on its own (P2 combat-anim pose work, requested). With the marker
@@ -180,5 +189,8 @@ FP_FRAMES
 - Camera: in the barrow corridor the third-person camera sits against the skeleton's body; the fight is framed by
   a wall of bone, and the hero's weapon trail sweeps a translucent white fan over half the screen
   (`strip_crypt_riposte_0` frames 10-11). The trail should be clipped or faded near the lens.
-- World: the training-yard straw men are both world geometry (VoxelCraft) and the encounter's own dummy meshes, now
-  at the same spots; the encounter still draws its turned-post mesh through the straw man.
+- World: the training-yard straw men are world geometry (VoxelCraft) and also the encounter's hit targets; they now
+  share their spots. In `strip_aldric_windup_0_peak` each reads as one straw man (no doubled post visible), but the
+  mail and plate targets do not look armoured.
+- Combat-anim / VFX: enemy weapon trails draw as large pink or white translucent sheets near the camera
+  (`strip_bandits_fp_block_0` frames 2-6, `strip_crypt_riposte_0` frames 10-11).
