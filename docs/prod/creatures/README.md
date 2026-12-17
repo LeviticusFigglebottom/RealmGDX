@@ -55,6 +55,38 @@ Nothing needs baking: an unbaked species is built on first use. For the game's o
 `godot --headless --path game --script res://tools/creatures/bake_creatures.gd [-- only=horse,mule]` after a change.
 A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.json` `tack`.
 
+## Giving another settlement its own stock
+A settlement's animals are rows of data, read by `YardAnimals` (`game/ai/yard_animals.gd`); no code names Belorgard.
+Belorgard's rows are in `data/ai/yard_animals.json`. Another settlement answers one function on its world object:
+
+```gdscript
+func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
+	return {
+		"pens": [{"id": "green_fold", "near": "market_cross", "offset": [14, -6], "half": [7, 6], "gates": [["s", 0, 2.5]]}],
+		"flocks": [
+			{"id": "green_sheep", "species": "sheep", "n": 6, "coats": ["cream", "grey"], "near": "market_cross", "pen": "green_fold", "habit": "flock"},
+			{"id": "quay_cat", "species": "cat", "n": 1, "coats": ["black"], "near": "quay", "offset": [3, 2], "radius_m": 5, "habit": "cat"},
+		]}
+```
+
+- **A flock** is a species (a file in `data/creatures/`), a number, its coats, a landmark with an offset in metres (x east, z south),
+  a radius to stray in, and a habit. With `pen` it lives in that pen instead, and needs no offset or radius.
+- **`near`** is a key of the world's `get_landmarks()`. A row whose landmark or species does not exist is left out without an error,
+  so one list can serve several layouts. Print `counts["placed"]` to see how many animals found a place.
+- **A pen** is a rectangle of the valley's own post-and-rail (`StockPens`): half sizes in metres and gates as `[side, metres from the
+  middle, width]`. It leaves out pieces on a road, in water, at a step of 0.75 m or more, at a trunk and in a wall, so it can close
+  against a building. It is built after the world, so no terrain or site plan digest moves.
+- **The world object** must answer `get_landmarks()` and `ground_y_at(x, z)`. `is_walkable(pos)`, `landscape.voxel_field` (grass and
+  roads) and `overworld` (trunks and the fence pieces) are used when they are there; pens need both of the last two.
+- **Habits** (speeds, what they do, how shy, how they sleep) and **voices** (`data/ai/animal_voices.json`) belong to the species and are
+  shared by every settlement. A pack adds a species as described above, and its voice as a row there.
+- **Choosing stock from the settlement:** trade and culture pick the rows (a mill: cats and hens; a wool village: two folds of sheep).
+  That choice is the settlement planner's; keep it deterministic. Ids must be unique in a settlement, because an animal's random
+  stream comes from its id and the world seed.
+- **Cost:** one draw call per species in view, one more while that species casts a shadow (near only), and one per pen. Forty animals of
+  eight species cost the same draws as eight animals.
+- **To place them:** `game/tools/creatures/pen_map.gd` draws the ground round a landmark from above, headless.
+
 ## Who uses what
 
 - **Bramble** (`game/mounts/horse_body.gd`): gait phase comes from the ride's own stride, so `footfall` and the hooves

@@ -180,7 +180,7 @@ func _watch_pack(wolves: Variant) -> void:
 		var d := p.distance_to(_ear)
 		var was := String(r["state"])
 		r["state"] = st
-		var alpha := String(w.get("role", "")) == "alpha" or w == (wolves as Array)[0]
+		var alpha: bool = String(w.get("role", "")) == "alpha" or is_same(w, (wolves as Array)[0])
 		if st != was and st == "howl" and alpha:
 			_say(id, "wolf", sp, "alarm", p, d, "alarm")
 		elif st != was and st == "active":

@@ -9,7 +9,7 @@ extends Node3D
 ## A pen: {"id", "near" (a landmark), "offset" [x, z] m, "half" [x, z] m, "gates" [[side n|e|s|w, metres from the middle,
 ## width]]}. Its flock names it with "pen".
 
-const Kit := preload("res://world/grammar/voxel_kit.gd")
+const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Overworld := preload("res://world/grammar/voxel_overworld.gd")
 const CELL := 0.5
 const SOLID_H := 0.95

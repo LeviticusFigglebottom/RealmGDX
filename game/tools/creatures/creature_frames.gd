@@ -1,13 +1,14 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road,barrow
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,pens,road,pack,barrow
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
 
 var _out := ""
 var _only: PackedStringArray = []
+var _seed := 0                     # 0: the valley's own
 var lv: LivingValley = null
 var cam: Camera3D = null
 
@@ -18,6 +19,8 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",")
+		elif a.begins_with("seed="):
+			_seed = int(a.substr(5))
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
@@ -98,6 +101,8 @@ func _run() -> void:
 	lv.autosave_root = tmp
 	lv.prefs_dir = tmp
 	lv.enable_autosave = false
+	if _seed != 0:
+		lv.valley_seed = _seed
 	root.add_child(lv)
 	await _frames(150)
 	lv.session.weather_sim.weather_state = "clear"
@@ -110,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "road", "barrow"]:
+	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "pens", "road", "pack", "barrow"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -324,6 +329,53 @@ func _road() -> void:
 		_look(g.pos + Vector3(0, 1.0, 0) - Vector3(sin(g.yaw), 0, cos(g.yaw)) * 1.2, g.yaw + 1.1, 7.0, 1.2, 45.0)
 		await _frames(2)
 		await _shot("road_" + kind)
+
+
+## A mule train on the road, from three sides and a step apart. Which groups walk is the world seed's: if this one has
+## no train it says so (try seed=N).
+func _pack() -> void:
+	var t := lv.ai_director.traffic
+	for hour: float in [10.5, 8.5, 12.5, 14.5, 16.0, 9.5, 11.5]:
+		lv.ai_director.set_hour(hour)
+		await _frames(3)
+		for g: RoadTraffic.Group in t.groups:
+			if g.mules <= 0 or g.is_cart or not g.moving:
+				continue
+			print("pack: hour %.1f, %s, %d mules, %d people" % [hour, g.type, g.mules, g.people])
+			for k in 4:
+				var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+				_stand(g.pos + Vector3(fwd.z, 0.0, -fwd.x) * 14.0)
+				await _frames(30 if k == 0 else 4)
+				fwd = Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+				var at := g.pos - fwd * 2.4 + Vector3(0, 0.9, 0)
+				_look(at, _clear(at, g.yaw + [1.3, 0.5, 2.4, -1.3][k], 4.6, 0.7), 4.6, 0.7, 45.0)
+				await _frames(2)
+				await _shot("pack_%d" % k)
+			return
+	var kinds := {}
+	for g: RoadTraffic.Group in t.groups:
+		kinds[g.type] = int(kinds.get(g.type, 0)) + 1
+	print("pack: no mule train in this valley: ", kinds)
+
+
+## Every pen and its stock: from a hero's eye outside the gate side, and from above.
+func _pens() -> void:
+	var pn := lv.ai_director.yard.pens
+	if pn == null:
+		return
+	lv.ai_director.set_hour(10.5)
+	for id: String in pn.pens:
+		var c: Vector2 = pn.pens[id]["centre"]
+		var h: Vector2 = pn.pens[id]["half"]
+		var at := _ground(c.x, c.y)
+		_stand(at + Vector3(h.x + 4.0, 0.0, h.y + 4.0))
+		await _frames(20)
+		_look(at + Vector3(0, 0.8, 0), _clear(at + Vector3(0, 0.8, 0), 0.7, h.length() + 5.0, 1.2), h.length() + 5.0, 1.2, 60.0)
+		await _frames(2)
+		await _shot("pen_%s_eye" % id)
+		_look(at, 0.4, h.length() + 4.0, h.length() + 4.0, 60.0)
+		await _frames(2)
+		await _shot("pen_%s_above" % id)
 
 
 ## The barrow spider: watching, rearing (its tell), striking, dead; with a lamp, for the barrow is dark.
