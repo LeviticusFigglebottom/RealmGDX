@@ -1,6 +1,6 @@
 extends SceneTree
 ## A plan of the ground round a landmark, for placing flocks and pens (data/ai/yard_animals.json): height as shade,
-## steps too high for a fence in red, roads brown, water blue, buildings black, trunks dark green, older boundaries
+## steps too high for a fence in red, roads brown, water blue, buildings black, trunks dark green, props purple, older boundaries
 ## yellow, pens white (posts) and grey (rails), stock orange. One metre is 8 pixels; a grid line every 10 m.
 ##   godot --headless --path game --script res://tools/creatures/pen_map.gd -- near=farmland_barn half=60,40 out=<dir>
 
@@ -70,6 +70,13 @@ func _run() -> void:
 			for list: Array in cells.values():
 				for xf: Transform3D in list:
 					dot.call(Vector2(xf.origin.x, xf.origin.z), 4, Color(0.0, 0.25, 0.05))
+		# Carts, ricks, stalls and other standing things: purple rings (what flora keeps clear of, and the props' own list).
+		var rings: Array = (lv.world.overworld.get(&"keep_clear") as Array).duplicate()
+		rings.append_array(ValleyGroundedProps.of(lv)._keep)
+		for k_v: Variant in rings:
+			if k_v is Vector3 and Vector2(k_v.x, k_v.y).distance_to(c) < half.length() + 5.0:
+				for i in 48:
+					dot.call(Vector2(k_v.x, k_v.y) + Vector2.from_angle(TAU * i / 48.0) * k_v.z, 1, Color(0.6, 0.1, 0.8))
 		var plan: Object = lv.world.landscape.get(&"site_plan") if lv.world.landscape.get(&"site_plan") is Object else null
 		if plan != null:
 			for run: Dictionary in plan.get("runs"):

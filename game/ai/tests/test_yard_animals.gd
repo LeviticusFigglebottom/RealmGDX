@@ -1,6 +1,7 @@
 extends SceneTree
 ## Lane creatures: the tame animals of Belorgard and its farm (game/ai/yard_animals.gd), in the real Living Valley.
 ##   PLACE   every flock of the data is there, on walkable ground, out of the walls
+##   PENS    the fences stand whole, clear of props, and hold their stock
 ##   KEEP    an hour of their day: none strays, walks into a wall or stands in another's place
 ##   SHY     a hen gives way to somebody who walks at her; a cow does not walk into him
 ##   GREET   a dog runs up to somebody who comes quietly, stops short of him, and goes home after
@@ -58,6 +59,24 @@ func _run() -> void:
 	for f: Dictionary in (AiData.load_doc("yard_animals")["flocks"] as Array):
 		want += int(f["n"])
 	_ok("PLACE", "every animal of the data is placed", y.beasts.size() == want, "%d of %d" % [y.beasts.size(), want])
+	var rows: Array = AiData.load_doc("yard_animals")["pens"]
+	var gaps := 0
+	var through: Array[String] = []
+	for id: String in y.pens.pens:
+		var pen: Dictionary = y.pens.pens[id]
+		gaps += int(pen["gaps"])
+		for k: Vector3 in lv.world.overworld.keep_clear:
+			var off := (Vector2(k.x, k.y) - (pen["centre"] as Vector2)).abs() - (pen["half"] as Vector2)
+			var rail := absf(maxf(off.x, off.y)) if maxf(off.x, off.y) <= 0.0 else off.max(Vector2.ZERO).length()
+			if rail < k.z:
+				through.append("%s at (%.1f, %.1f)" % [id, k.x, k.y])
+	_ok("PENS", "every pen of the data stands whole", y.pens.pens.size() == rows.size() and gaps == 0, "%d of %d, %d gaps" % [y.pens.pens.size(), rows.size(), gaps])
+	_ok("PENS", "no rail runs through a rick, a cart or a stall", through.is_empty(), str(through))
+	var out_of: Array[String] = []
+	for b in y.beasts:
+		if b.pen != "" and not y.pens.inside(b.pen, b.pos):
+			out_of.append("%s of %s" % [b.species, b.pen])
+	_ok("PENS", "the stock starts inside its own pen", out_of.is_empty(), str(out_of))
 	var walled := _walled(y)
 	_ok("PLACE", "none stands in a wall or on ground nobody can walk", walled.is_empty(), str(walled))
 
@@ -82,6 +101,8 @@ func _run() -> void:
 		y.tick(0.1, _at(by, "walk"))
 	_ok("SHY", "a hen gives way to somebody who walks at her", hen.pos.distance_to(by) > 1.6, "%.2f m off" % hen.pos.distance_to(by))
 	var cow := _first(y, "cow")
+	var in_field := (y.pens.pens[cow.pen]["centre"] as Vector2) - cow.pos
+	cow.yaw = atan2(in_field.x, in_field.y)          # this walk is the test's own: not through her fence
 	cow.mode = YardAnimals.Mode.GO
 	cow.goal = cow.pos + Vector2(sin(cow.yaw), cos(cow.yaw)) * 4.0
 	var man := cow.pos + Vector2(sin(cow.yaw), cos(cow.yaw)) * 2.4
@@ -151,6 +172,10 @@ func _run() -> void:
 	var kinds := {}
 	for b in y.beasts:
 		kinds[b.species] = true
+	var strays := 0
+	for b in y.beasts:
+		strays += 1 if b.pen != "" and not y.pens.inside(b.pen, b.pos) else 0
+	_ok("PENS", "and is still inside after the day", strays == 0, "%d outside" % strays)
 	_ok("DRAWS", "no more than one draw a species", y.drawn_mesh_count() <= kinds.size(), "%d draws, %d species" % [y.drawn_mesh_count(), kinds.size()])
 
 	lv.prepare_for_teardown()

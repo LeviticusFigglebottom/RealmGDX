@@ -74,6 +74,13 @@
       "greet": {"cue": "cat_purr", "loud": "soft", "near_m": 2.2, "rest_s": 40, "reach": 6, "caption": "The cat purrs", "db": -8.7},
       "alarm": {"cue": "cat_hiss", "loud": "small", "gap_s": 8, "caption": "A cat hisses", "db": -16.1}
     },
+    "horse": {
+      "reach": 30,
+      "mouth_m": 1.6,
+      "idle": {"cue": "horse_nicker", "n": 2, "loud": "small", "db": -11.8, "every_s": [60, 160], "gap_s": 40, "caption": "A horse nickers"},
+      "greet": {"cue": "horse_nicker", "n": 2, "loud": "small", "db": -11.8, "near_m": 3.0, "rest_s": 90, "reach": 12, "caption": "The horse nickers to you"},
+      "foot": {"cue": "hoof_turf", "n": 3, "loud": "step", "db": -20.2, "walk_m": 0.5, "run_m": 0.9, "reach": 10}
+    },
     "mule": {
       "reach": 60,
       "mouth_m": 1.4,

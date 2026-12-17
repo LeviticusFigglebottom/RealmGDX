@@ -8,10 +8,11 @@
   "night": ["20:30", "05:30"],
   "pens_doc": "Post-and-rail pens (game/creatures/stock_pens.gd): `half` is half the size in metres, a gate is [side, metres from the side's middle, width]. A flock with `pen` lives in it.",
   "pens": [
-    {"id": "cow_field", "near": "farmland_barn", "offset": [27.5, -7.5], "half": [9.5, 9.5], "gates": [["w", 7, 3]]},
-    {"id": "pig_pen", "near": "farmland_barn", "offset": [12, -8], "half": [4, 4.5], "gates": [["s", 0, 2.5]]},
+    {"id": "cow_field", "near": "farmland_barn", "offset": [29, -7.5], "half": [8, 9.5], "gates": [["w", 7, 3]]},
+    {"id": "pig_pen", "near": "farmland_barn", "offset": [7.5, -12.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
     {"id": "goat_pen", "near": "farmland_barn", "offset": [46.5, -7.5], "half": [6.5, 6], "gates": [["s", 0, 2.5]]},
-    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-43, -4], "half": [9, 8], "gates": [["e", 0, 3]]}
+    {"id": "harrows_paddock", "near": "village_center", "offset": [31.5, 55], "half": [7.5, 6.5], "gates": [["w", -2, 3]]},
+    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-41.5, -4], "half": [7.5, 8], "gates": [["e", 0, 3]]}
   ],
   "flocks": [
     {"id": "well_hens", "species": "hen", "n": 5, "coats": ["red", "white", "speckled", "red", "red"], "near": "village_well", "offset": [-7, 6], "radius_m": 5, "habit": "fowl"},
@@ -21,6 +22,8 @@
     {"id": "tavern_cat", "species": "cat", "n": 1, "coats": ["ginger"], "near": "tavern_door", "offset": [4, 3], "radius_m": 4, "habit": "cat"},
     {"id": "granary_cats", "species": "cat", "n": 2, "coats": ["tabby", "black"], "near": "granary", "offset": [-1, 8], "radius_m": 7, "habit": "cat"},
     {"id": "farm_cows", "species": "cow", "n": 4, "coats": ["red", "pied", "dun", "red"], "near": "farmland_barn", "pen": "cow_field", "habit": "cattle"},
+    {"id": "harrows_mare", "species": "horse", "n": 1, "coats": ["dun"], "near": "village_center", "pen": "harrows_paddock", "habit": "horses"},
+    {"id": "harrows_mule", "species": "mule", "n": 1, "coats": ["chestnut"], "near": "village_center", "pen": "harrows_paddock", "habit": "horses"},
     {"id": "farm_sheep", "species": "sheep", "n": 7, "coats": ["cream", "cream", "grey", "cream", "black", "cream", "grey"], "near": "farmland_barn", "pen": "sheep_fold", "habit": "flock"},
     {"id": "farm_goats", "species": "goat", "n": 2, "coats": ["buff", "brown"], "near": "farmland_barn", "pen": "goat_pen", "habit": "flock"},
     {"id": "farm_pigs", "species": "pig", "n": 3, "coats": ["pink", "saddleback", "spotted"], "near": "farmland_barn", "pen": "pig_pen", "habit": "pigs"},
@@ -35,6 +38,7 @@
     "dog": {"draw_m": 60, "shadow_m": 12, "walk_mps": 0.9, "run_mps": 2.6, "step_m": [1.5, 6], "shy_m": 0, "greets_m": 7.5, "greet_s": [10, 18], "greet_rest_s": 50, "greet_clips": ["wag", "sit"], "sleep": "lie", "stand": "stand", "run_clip": "trot", "do": [{"clip": "stand", "s": [2, 5], "w": 2}, {"clip": "sit", "s": [5, 14], "w": 3}, {"clip": "lie", "s": [12, 30], "w": 2}, {"clip": "alert", "s": [1, 3], "w": 1}, {"clip": "bark", "s": [1.1, 2.2], "w": 0.4}]},
     "cat": {"draw_m": 45, "shadow_m": 7, "walk_mps": 0.45, "run_mps": 4.0, "step_m": [1, 4], "shy_m": 1.4, "flee_m": [3, 5], "sleep": "lie", "stand": "stand", "run_clip": "run", "do": [{"clip": "sit", "s": [6, 16], "w": 4}, {"clip": "wash", "s": [4, 9], "w": 3}, {"clip": "lie", "s": [12, 40], "w": 3}, {"clip": "stand", "s": [1, 3], "w": 1}]},
     "cattle": {"walk_mps": 0.6, "run_mps": 0.6, "step_m": [1.5, 6], "shy_m": 0, "grass_only": true, "body": [0.42, 1.9, 0.95], "sleep": "lie", "stand": "stand", "run_clip": "walk", "do": [{"clip": "graze", "s": [8, 24], "w": 6}, {"clip": "stand", "s": [3, 9], "w": 2}, {"clip": "lie", "s": [30, 70], "w": 1}, {"clip": "alert", "s": [2, 4], "w": 0.6}]},
+    "horses": {"walk_mps": 1.0, "run_mps": 1.0, "step_m": [1.5, 6], "shy_m": 0, "grass_only": true, "body": [0.4, 2.2, 1.1], "sleep": "rest", "stand": "stand", "run_clip": "walk", "do": [{"clip": "graze", "s": [10, 28], "w": 6}, {"clip": "stand", "s": [4, 10], "w": 3}, {"clip": "rest", "s": [20, 50], "w": 1.5}, {"clip": "shake", "s": [1.2, 1.2], "w": 0.4}]},
     "flock": {"walk_mps": 0.55, "run_mps": 3.2, "step_m": [0.8, 3.5], "shy_m": 2.4, "grass_only": true, "flee_m": [3, 6], "sleep": "lie", "stand": "stand", "run_clip": "run", "do": [{"clip": "graze", "s": [5, 16], "w": 7}, {"clip": "stand", "s": [2, 5], "w": 2}, {"clip": "lie", "s": [20, 50], "w": 1}]},
     "pigs": {"walk_mps": 0.5, "run_mps": 2.6, "step_m": [0.8, 3.0], "shy_m": 1.2, "flee_m": [2, 4], "sleep": "lie", "stand": "stand", "run_clip": "run", "do": [{"clip": "root", "s": [5, 14], "w": 6}, {"clip": "stand", "s": [2, 4], "w": 1}, {"clip": "lie", "s": [15, 45], "w": 2}]}
   }

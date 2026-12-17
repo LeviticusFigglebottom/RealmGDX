@@ -117,6 +117,7 @@ func _run() -> void:
 	var feet := 0
 	for _i in 6000:
 		y.tick(0.1, none)
+		lv.caption_strip._process(0.1)          # captions grow old by the same clock as the animals
 		var before := v.said.size()
 		var t0 := v.now
 		v.tick(0.1, ear, "walk", false, y, wild, null, null)
