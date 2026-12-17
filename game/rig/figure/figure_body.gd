@@ -278,6 +278,10 @@ func _trunk() -> void:
 	# the shoulders run from the neck into the sleeves
 	for side: int in ([] if plated else [-1, 1]):
 		_shoulder(side, cm, limb)
+	if not plated:
+		# the back climbs to the neck, so that a head thrown back (a rider's) lays its nape on cloth and not over the rim
+		var by := 0.85 if child else (1.3 if fem else 1.0)          # a woman's trunk is laid on a narrower body than her head
+		o.ell(TORSO, cm, Vector3(0, tt - 0.48, -0.75 * by), Vector3(1.35 * by, 0.5, 0.85 * by), {k = 0.3})
 	if not bare_chest and not child and not s.belly and not plated and int(piece("jerkin", -1)) < 0:
 		for side: int in [-1, 1]:
 			var at := ty + 0.4 * (tt - ty)

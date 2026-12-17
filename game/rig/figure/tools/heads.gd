@@ -198,6 +198,7 @@ func _turn(rig: VoxelRig, file: String) -> void:
 			var d := Vector3(0, 0, 1).rotated(Vector3.RIGHT, -float(PITCH[p])).rotated(Vector3.UP, rig.global_rotation.y + TAU * y / 8.0)
 			if _cam == null:
 				await _free_cam(mid + d * DIST, mid, 35.0)
+			_cam.near = DIST - 0.6        # what stands between the eye and the head (a candle, a table, a stall) is not in the picture
 			_cam.look_at_from_position(mid + d * DIST, mid)
 			_alone(rig)               # every time: the village puts its people back as they come nearer
 			await _frames(4)

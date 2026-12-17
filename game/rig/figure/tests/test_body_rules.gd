@@ -42,6 +42,10 @@ static func people() -> Array:
 			out.append(["npc kit %s %s" % [k, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 71 + out.size(), sex = sex, gear_kit = k, age_band = &"child" if k == &"child" else &"adult"}))])
 	for n: String in NamedFaces.keys():
 		out.append(["named %s" % n, NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7 + out.size(), named = StringName(n)}))])
+	# by trade, for a trade dresses a person too: rolled sleeves, aprons, robes and cloaks
+	for r: StringName in [&"smith", &"baker", &"farmer", &"fisher", &"miner", &"woodcutter", &"hunter", &"merchant", &"priest", &"bard", &"scholar", &"healer"]:
+		for sex: StringName in [&"m", &"f"]:
+			out.append(["%s %s" % [r, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 500 + out.size(), role = r, sex = sex, age_band = &"adult", culture = &"hearthfolk"}, {culture = &"hearthfolk"}))])
 	for c: StringName in CultureDress.people_cultures():
 		for ag: StringName in [&"child", &"youth", &"adult", &"elder"]:
 			for sex: StringName in [&"m", &"f"]:
