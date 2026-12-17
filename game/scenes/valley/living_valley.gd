@@ -2470,7 +2470,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
 		if hud != null:
-			hud.show_toast("Quick Save disabled in Ironman mode")
+			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -2481,10 +2481,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
-		hud.show_toast("Quick Saved (.rlmsav v%d, hash %s)" % [
-			int(res.get("format_version", 3)),
-			String(res.get("chronicle_state_hash", "")).substr(0, 12),
-		] if bool(res.get("ok", false)) else "Save failed: " + String(res.get("error", "")))
+		hud.show_toast("Journey saved." if bool(res.get("ok", false)) else "The journey could not be saved.")
 	return res
 
 
@@ -2514,15 +2511,12 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
-			hud.show_toast("Loaded (.rlmsav v%d, hash %s)" % [
-				int(res.get("format_version", 3)),
-				String(res.get("chronicle_state_hash", "")).substr(0, 12),
-			])
+			hud.show_toast("Journey restored.")
 	else:
 		if not quiet:
 			push_warning("REALM Living Valley: quick load failed: " + String(res.get("error", "")))
 		if hud != null:
-			hud.show_toast("Load failed: " + String(res.get("error", "")))
+			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
 
 

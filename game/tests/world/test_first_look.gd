@@ -9,6 +9,10 @@ extends SceneTree
 ##   FL07  stage directions read as prose, and nothing but speech floats
 ##   FL08  a save's place line carries no preset or trigger id
 ##   FL09  a journey resumed at a wall opens on the nearest open view
+##   FL10  on every preset a player's lens and the photo lens reach past the far corner of the mountains
+##   FL11  under a face the talk panel fits its words: low and narrow for a short talk, taller for a long one, the name
+##         whole, every choice in sight up to twelve, at three window shapes
+##   FL12  a quick save and a quick load say so in plain words
 ##   godot --headless --path game --script res://tests/world/test_first_look.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -90,8 +94,76 @@ func _resumed(v: LivingValley, door: Vector3) -> void:
 	v.session_config["mode"] = mode
 
 
+## From one corner of the valley to the mountains' far corner, crest and all.
+func _view(v: LivingValley) -> void:
+	var ring := 0.5 * VoxelOverworld.RING_CELL * VoxelOverworld.RING_N           # no mesh without a window
+	var half := ValleyLandscapeBuilder.PLAYABLE_HALF_EXTENT
+	var need := Vector3(half + ring, 320.0, half + ring).length()
+	var was := GraphicsQuality.current_preset
+	var photo := PhotoModeController.new()
+	v.add_child(photo)
+	photo.activate(v.player_actor.global_position, null, v.local_slot, false)
+	var reach := []
+	for pid in GraphicsQuality.preset_count():
+		GraphicsQuality.apply_to_scene(v, pid, root)
+		reach.append(v.player_ctrl.cam.far)
+		reach.append(photo._camera.far)
+	GraphicsQuality.apply_to_scene(v, was, root)
+	photo.deactivate()
+	photo.free()
+	_gate("FL10", reach.min() > need, "the mountains are never cut by the end of the view", "reach %.0f m, needed %.0f m" % [reach.min(), need])
+
+
+const SHORT := "Aye?"
+const LONG := "The old road runs past the mill and over the ford, and if the water is up you will want the long way round by the charcoal burners. Mind the second milestone. My brother lost a cart there in the autumn rains, and the mule with it, and he has not had a civil word for the reeve since, though the reeve never dug that ditch. If you go, go by daylight, and do not stop for anyone who asks the hour."
+
+
+func _panel() -> void:
+	var sv := SubViewport.new()
+	root.add_child(sv)
+	var p := DialoguePanel.new()
+	p.player_id = 1
+	p.sits_low = true
+	sv.add_child(p)
+	var labels := ["Heard any rumours?", "Tell me about someone.", "Tell me about yourself.", "Small talk.", "How's trade?", "(Charm)", "(Threaten)",
+		"I would pay what I owe on your slate.", "Farewell.", "Is there work?", "Where might I sleep?", "What is that on your wall?"]
+	var ok := true
+	var told := []
+	for size: Vector2i in [Vector2i(1600, 900), Vector2i(2133, 900), Vector2i(900, 900)]:
+		sv.size = size
+		for c: Array in [[SHORT, 3, 0.22], [SHORT, 9, 0.30], [SHORT, 12, 0.33], [LONG, 4, 0.30], [LONG, 9, 0.42]]:
+			p.close()
+			p.show_response({"player": 1, "npc": 7, "speaker": "Marta Quillfeather", "speaker_culture": "hearthfolk", "lines": [{"text": c[0]}],
+				"menu": labels.slice(0, c[1]).map(func(l: String) -> Dictionary: return {"id": l, "label": l})})
+			for _i in 3:
+				await process_frame
+			var m := p.measure()
+			var r: Rect2 = m.panel
+			var tall := r.size.y / float(size.y)
+			var fits: bool = tall <= float(c[2]) and bool(m.fits_safe) and bool(m.text_fits) and bool(m.choices_vertical) and not bool(m.choices_scroll)
+			fits = fits and (not bool(m.words_scroll) or (size.x == 900 and c[0] == LONG and c[1] == 9))        # half a screen, a speech and nine choices: the speech may scroll
+			fits = fits and p._name.size.x >= p._name.get_theme_font("font").get_string_size(p._name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, p._name.get_theme_font_size("font_size")).x
+			if size.x > 900 and c[1] == 3:
+				fits = fits and r.size.x < 900.0
+			ok = ok and fits
+			told.append("%s%dx%d %d words %d choices: %dx%d" % ["" if fits else "BAD ", size.x, size.y, String(c[0]).split(" ").size(), c[1], r.size.x, r.size.y])
+	_gate("FL11", ok, "the talk panel fits its words", told)
+	p.free()
+	sv.free()
+
+
+func _save_words(v: LivingValley) -> void:
+	var lbl: Label = v.hud._status_toast_lbl
+	v.action_quick_save(true)
+	var a := lbl.text
+	v.action_quick_load(true)
+	var b := v.hud._status_toast_lbl.text
+	_gate("FL12", a == "Journey saved." and b == "Journey restored.", "the save and the load in plain words", [a, b])
+
+
 func _run() -> void:
 	_words()
+	await _panel()
 	ValleyArrival.ask_without_window = true
 	var tmp := OS.get_user_data_dir().path_join("first_look_test_tmp")
 	DoorTest._rm_tree(tmp)
@@ -158,6 +230,8 @@ func _run() -> void:
 	var omnis := lamp.find_children("*", "OmniLight3D", true, false) if lamp != null else []
 	_gate("FL06", lamp != null and noon == 0.0 and lamp.night > 0.9 and omnis.size() == 1 and not (omnis[0] as OmniLight3D).shadow_enabled,
 		"the Flagon's lamp", "noon=%.2f dusk=%.2f lights=%d" % [noon, lamp.night if lamp != null else -1.0, omnis.size()])
+	_view(v)
+	_save_words(v)
 	_end(launcher)
 
 

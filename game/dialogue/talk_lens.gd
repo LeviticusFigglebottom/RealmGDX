@@ -27,6 +27,7 @@ const FACE_LIGHT := 0.8                              # the lens's own small ligh
 
 var _key: OmniLight3D = null
 var _hidden := {}                                    # the listener's figure while we look past it: geometry -> its layers
+var _top := -1.0                                     # the panel's edge as framed: it follows a panel that grows with its words
 var _face := Vector3.INF                             # the face as framed: it follows the head slowly, so a nod is a nod
 
 
@@ -78,6 +79,7 @@ func meet_sun(sun: DirectionalLight3D, face: Vector3, at: Vector3, skip: Array[R
 ## A cut: the next frame() does not glide from the last speaker's face.
 func cut() -> void:
 	_face = Vector3.INF
+	_top = -1.0
 
 
 func _init() -> void:
@@ -100,6 +102,8 @@ func _init() -> void:
 ## way down the screen. The light stands over the lens, on the side the speaker looks to.
 func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top := TOP_M) -> void:
 	_face = face if _face == Vector3.INF else _face.lerp(face, 1.0 - exp(-2.5 * get_process_delta_time()))
+	_top = panel_top if _top < 0.0 else lerpf(_top, panel_top, 1.0 - exp(-5.0 * get_process_delta_time()))
+	panel_top = _top
 	fov = fov_of(at, _face, panel_top, top)
 	global_transform = aim(at, _face, panel_top, top)
 	var look := Vector3(sin(face_yaw), 0.0, cos(face_yaw))

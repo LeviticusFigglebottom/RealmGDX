@@ -1937,9 +1937,9 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 		_save_room()
 		if hud != null:
 			if bool(last_quicksave_result.get("ok", false)):
-				hud.add_caption("Your journey is recorded.", "ui")
+				hud.add_caption("Journey saved.", "ui")
 			else:
-				hud.add_caption("Could not save here: %s" % String(last_quicksave_result.get("error", "step outside and try again")), "refusal")
+				hud.add_caption("This journey keeps itself: there is no quick save in Ironman." if String(last_quicksave_result.get("code", "")) == "ironman" else "The journey could not be saved here. Step outside and try again.", "refusal")
 		return last_quicksave_result
 	if autosave_manager == null or game_session == null:
 		last_quicksave_result = {"ok": false, "code": "not_ready", "saved": false, "error": "autosave manager not initialized"}
@@ -1950,11 +1950,11 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	last_quicksave_result = res
 	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
 		if hud != null:
-			hud.add_caption("Quick-saved the evening.", "ui")
+			hud.add_caption("Evening saved.", "ui")
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_notice_chime", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("Could not quick-save: %s" % String(res.get("error", "blocked")), "refusal")
+		hud.add_caption("The evening could not be saved.", "refusal")
 	return res
 
 
@@ -2003,7 +2003,7 @@ func quickload() -> Dictionary:
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_panel_open", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("Could not quick-load: %s" % String(res.get("error", "no save found")), "refusal")
+		hud.add_caption("There is no saved evening to go back to.", "refusal")
 	return res
 
 

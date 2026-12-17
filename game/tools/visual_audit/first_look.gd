@@ -12,7 +12,7 @@ const PATHS := {
 }
 
 var _a := {"out": "user://first_look", "res": "1920x1080", "disc": "blade", "seed": "", "preset": "wayfarer",
-	"only": "arrival,choice,walk,hours,land,yard,talk", "hours": "5.6,6.6,9,12,16,17.5,18,18.5,19,19.5,20.2,0", "weather": "", "tag": ""}
+	"only": "arrival,choice,walk,hours,land,yard,talk", "hours": "5.6,6.6,9,12,16,17.5,18,18.5,19,19.5,20.2,0", "weather": "", "tag": "", "quality": "High"}
 var _res := Vector2i(1920, 1080)
 var _launcher: Node = null
 var _t_valley := 0
@@ -123,6 +123,8 @@ func _run() -> void:
 	if _wants("faces"):
 		await _faces_valley(v)
 		await _faces_inn(v)
+	if _wants("cost"):
+		await _cost(v)
 	if _wants("resume"):
 		await _resume(v)
 	if _wants("talk"):
@@ -226,6 +228,8 @@ func _walk(v: LivingValley) -> void:
 func _faces_valley(v: LivingValley) -> void:
 	var t := ValleyTalk.of(v)
 	for c: Dictionary in t._candidates():
+		if _a.has("who"):
+			break
 		var key := String(c.key)
 		var a: ValleyResidents.Agent = t._residents().agent(key)
 		var at: Vector3 = a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5
@@ -253,12 +257,22 @@ func _faces_inn(v: LivingValley) -> void:
 		if not n.is_present() or n.is_down():
 			continue
 		var nm := String(b.get("store").call(&"first_name", id))
+		if _a.has("who") and not nm in String(_a.who).split(","):
+			continue
 		a.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, 1.0, 1.5)
 		a.velocity = Vector3.ZERO
 		b.call(&"teleported", a)
 		await _seconds(0.3)
 		sc.call(&"send", &"dialogue_choice", {"npc": n.actor_id, "choice": "open"})
 		await _seconds(1.4)
+		var shot: Dictionary = sc.get("_shot")
+		if int(shot.get("hidden", 0)) + 2 - int(shot.get("shoulders", 2)) > 0:          # what stands before the face
+			var f: Vector3 = TalkLens.face_of(n.rig)
+			var side := (f - (shot.at as Vector3)).cross(Vector3.UP).normalized()
+			for off: Vector3 in [Vector3.ZERO, side * 0.22 - Vector3(0, 0.22, 0), side * -0.22 - Vector3(0, 0.22, 0), side * 0.2 - Vector3(0, 0.4, 0), side * -0.2 - Vector3(0, 0.4, 0)]:
+				var h: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(shot.at, f + off, 1, [a.get_rid(), n.get_rid()]))
+				if not h.is_empty():
+					print("first_look: before %s at %.2f m of %.2f: %s %s" % [nm, (shot.at as Vector3).distance_to(h.position), (shot.at as Vector3).distance_to(f), (h.collider as Node).get_path(), h.position])
 		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s" % n.sitting)
 		panel.close()
 		await _seconds(0.5)
@@ -371,14 +385,17 @@ func _talk(v: LivingValley) -> void:
 	await _save("73_marta_last_row")
 
 
-## `only=far`: the mountains round the basin from the square, all four ways, through a long lens as the picture tools use
-## (the player's own ends at 400 m, before them).
+## `only=far`: the mountains round the basin from the square, all four ways, as the player sees them (`dist=400`: as far
+## as they saw before).
 func _hours(v: LivingValley, far := false) -> void:
 	var s := Vector3(2.0, 0.0, 5.0)
 	var own_far := v.player_ctrl.cam.far
 	if far:
-		v.player_ctrl.cam.far = 1600.0
+		v.player_ctrl.cam.far = float(_a.get("dist", GraphicsQuality.VIEW_FAR_M))
 	var views := [["north", s, s + Vector3(0, 0, -50)], ["east", s, s + Vector3(50, 0, 0)], ["south", s, s + Vector3(0, 0, 50)], ["west", s, s + Vector3(-50, 0, 0)]] if far else [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
+	if String(_a.get("views", "")) == "rim":            # close under the mountains, and across the whole valley to the far side
+		views = [["east_out", Vector3(225, 0, 60), Vector3(300, 0, 60)], ["corner_across", Vector3(-225, 0, 225), Vector3(0, 0, 0)],
+			["north_out", Vector3(90, 0, -225), Vector3(90, 0, -300)], ["west_along", Vector3(-225, 0, -60), Vector3(-225, 0, -300)]]
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -394,6 +411,104 @@ func _hours(v: LivingValley, far := false) -> void:
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = true
 	v.player_ctrl.input_enabled = true
+
+
+## `only=cost` (run it alone on the PC: `gdrun.sh -m`): what the view distance, the fires, the mist and a talk's camera
+## cost, on High, vsync off. Each is switched off and on again four times from the same spot, so a busy PC weighs on both.
+func _cost(v: LivingValley) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	GraphicsQuality.apply_preset(String(_a.quality), v, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	v.player_ctrl.input_enabled = false
+	var cam := v.player_ctrl.cam
+	var ow: Node = v.find_child("MountainHorizonVista2km", true, false).get_parent()
+	var far := func(on: bool) -> void: cam.far = GraphicsQuality.VIEW_FAR_M if on else 400.0
+	var show := func(nm: String) -> Callable:
+		var n := ow.find_child(nm, true, false) as Node3D
+		return func(on: bool) -> void: n.visible = on
+	var s := Vector3(2.0, 0.0, 5.0)
+	v.atmosphere_rig.set_hour(10.0)
+	for vw: Array in [["road", Vector3(40, 0, -4), Vector3(-10, 0, -6)], ["north", s, s + Vector3(0, 0, -50)], ["south", s, s + Vector3(0, 0, 50)], ["hill", Vector3(-190, 0, 190), Vector3(190, 0, -190)]]:
+		await _stand(v, vw[1], vw[2], 0.0, 2.0)
+		await _ab("view 400 m -> %d m, %s" % [int(GraphicsQuality.VIEW_FAR_M), vw[0]], far)
+	v.atmosphere_rig.set_hour(20.2)
+	await _stand(v, Vector3(6, 0, 12), Vector3(-16, 0, -20), -0.1, 2.0)
+	await _ab("fires, the square after dark", show.call("ValleyFires"))
+	v.atmosphere_rig.set_hour(10.0)
+	await _stand(v, Vector3(-71.0, 0, -156.5), v.world.waterfall_pos, 0.2, 2.0)
+	await _ab("mist, close to the falls", show.call("FallsMist"))
+	var t := ValleyTalk.of(v)
+	var ms := []
+	for c: Dictionary in t._candidates():
+		var a: ValleyResidents.Agent = t._residents().agent(String(c.key))
+		await _stand(v, a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5, a.pos, -0.2, 0.2)
+		t.talking_key = String(c.key)
+		var id := t._person_for(c)
+		if id == 0 or t.talk_to(id).is_empty():
+			continue
+		t._shot_key = ""
+		var t0 := Time.get_ticks_usec()
+		t._tick_lens()
+		ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+		await _frames(3)
+		t.close()
+		await _frames(3)
+	_row("camera search, %d valley speakers, ms" % ms.size(), ms)
+	v.atmosphere_rig.set_hour(19.0)                     # the Flagon full
+	await _seconds(1.0)
+	var sc := await _enter_inn(v)
+	if sc == null:
+		return
+	var b: Object = sc.get("bubble")
+	var pa: RigActor = (sc.get("pc") as PlayerController).actor
+	ms = []
+	for nid: int in b.get("npcs"):
+		var n: RigActor = b.get("npcs")[nid]
+		if not n.is_present() or n.is_down():
+			continue
+		pa.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, 1.0, 1.5)
+		await _frames(3)
+		var t1 := Time.get_ticks_usec()
+		sc.call(&"compose_shot", pa, n)
+		ms.append(float(Time.get_ticks_usec() - t1) / 1000.0)
+	_row("camera search, %d people in the Flagon, ms" % ms.size(), ms)
+
+
+func _row(what: String, a: Array) -> void:
+	a.sort()
+	print("COST %s: median %.2f, worst %.2f" % [what, a[a.size() / 2], a[a.size() - 1]])
+
+
+func _ab(what: String, set_on: Callable) -> void:
+	var rid := root.get_viewport_rid()
+	var got := {}
+	for on: bool in [false, true]:
+		got[on] = {"ms": [], "gpu": [], "cpu": [], "draws": 0, "prims": 0}
+	for _round in 4:
+		for on: bool in [false, true]:
+			set_on.call(on)
+			await _seconds(0.5)
+			var g: Dictionary = got[on]
+			var last := Time.get_ticks_usec()
+			var end := last + 2000000
+			while last < end:
+				await process_frame
+				var now := Time.get_ticks_usec()
+				g.ms.append((now - last) / 1000.0)
+				g.gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+				g.cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
+				last = now
+			g.draws = maxi(g.draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			g.prims = maxi(g.prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	for on: bool in [false, true]:
+		var g2: Dictionary = got[on]
+		for k: String in ["ms", "gpu", "cpu"]:
+			(g2[k] as Array).sort()
+		var n: int = g2.ms.size()
+		print("COST %s [%s]: frame p50 %.2f p95 %.2f ms, gpu %.2f ms, render cpu %.2f ms, draws %d, prims %dk" % [what, "with" if on else "without",
+			g2.ms[n / 2], g2.ms[int(n * 0.95)], g2.gpu[n / 2], g2.cpu[n / 2], g2.draws, g2.prims / 1000])
 
 
 func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle := 0.5) -> void:

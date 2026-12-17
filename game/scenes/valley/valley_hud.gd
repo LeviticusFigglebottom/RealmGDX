@@ -747,7 +747,7 @@ func update_state(state: Dictionary) -> void:
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	var text := _humanize_toast(msg)
+	var text := msg.strip_edges()
 	_status_toast_lbl.text = text
 	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
 	var font := _status_toast_lbl.get_theme_font(&"font")
@@ -756,15 +756,6 @@ func show_toast(msg: String, duration := 3.5) -> void:
 	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, 520.0), 0.0)
 	_status_toast_timer = duration
 	_sync_ambient_visibility()
-
-
-static func _humanize_toast(raw: String) -> String:
-	var s := raw.strip_edges()
-	if s.begins_with("Quick Saved (.rlmsav"):
-		return "Journey saved."
-	if s.begins_with("Loaded (.rlmsav"):
-		return "Journey restored."
-	return s
 
 
 func tick_hud_effects(dt: float) -> void:

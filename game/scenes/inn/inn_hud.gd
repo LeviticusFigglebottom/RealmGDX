@@ -61,6 +61,7 @@ var _log: RichTextLabel
 var _help: HelpT
 var _pin: RichTextLabel         # the opening hook + dusk line: pinned for PIN_S, above the scrolling log
 var _pin_t := -1.0
+var _in_talk := false
 var _pin_lines: Array = []
 var bars_top := 0.0             # screen y of the top of the bars (the dialogue panel stays above it)
 var _lines: Array = []          # [{t, text, kind}]
@@ -609,7 +610,7 @@ func _write_pin() -> void:
 		if t != "" and not card.contains(t):
 			out.append("[color=#e8d29c]%s[/color]" % t.replace("[", "("))
 	_pin.text = "\n".join(out)
-	_pin.visible = _pin.text != "" and _time - _pin_t < PIN_S
+	_pin.visible = _pin.text != "" and _time - _pin_t < PIN_S and not _in_talk   # nothing is told over somebody's words
 	_place_log.call_deferred()
 
 
@@ -627,6 +628,8 @@ func _place_log() -> void:
 
 ## The dialogue panel opened or closed: hide controls help, world prompt, crosshair, and toasts during dialogue.
 func dialogue_open(on: bool) -> void:
+	_in_talk = on
+	_write_pin()
 	_vitals_panel.visible = not on       # nobody is hurt by talk: the panel has the bottom of the screen
 	_spell_panel.visible = not on
 	if on:
