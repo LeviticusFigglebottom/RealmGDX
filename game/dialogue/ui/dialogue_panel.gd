@@ -459,6 +459,11 @@ func _fit() -> void:
 	_sync_more()
 
 
+## The panel's rectangle on the screen (the talk camera frames the speaker above it).
+func panel_rect() -> Rect2:
+	return _root.get_global_rect() if _root != null and visible else Rect2()
+
+
 ## The tallest list window inside `room` that ends on a whole row (at least one row).
 func _whole_rows(room: float) -> float:
 	var gap := float(_choices.get_theme_constant("separation"))
@@ -533,7 +538,7 @@ func show_response(resp: Dictionary) -> void:
 		var safe := t.replace("[", "(")
 		if safe.begins_with("*") and safe.ends_with("*") and safe.count("*") == 2:
 			# "Marta hums tunelessly.", not a bare "Hums tunelessly"; a one-word habit is left to the figure to act.
-			var told := BarkLabel.told(_name.text.get_slice(" ", 0), safe)
+			var told := BarkLabel.told(BarkLabel.known_as(_name.text), safe)
 			if told != "":
 				_history.append({"kind": "emote", "text": told})
 		else:

@@ -227,7 +227,14 @@ static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null
 					we.environment.ssao_enabled = bool(cfg["ssao_enabled"])
 					we.environment.sdfgi_enabled = bool(cfg["sdfgi_enabled"])
 					we.environment.glow_enabled = bool(cfg["glow_enabled"])
-					we.environment.volumetric_fog_enabled = bool(cfg["volumetric_fog_enabled"])
+					# Volumetric fog is a quality the scene opts into, never one the preset invents: Godot's default
+					# volume (density 0.05, white albedo) turned on in a scene tuned for exponential fog only buries
+					# it in a beige haze (the hamlet, the vault, the inn on High). The scene's own setting, seen the
+					# first time a preset touches its environment, is the ceiling; Low and Medium still turn it off.
+					var vfog_env := we.environment
+					if not vfog_env.has_meta(&"gq_vfog_authored"):
+						vfog_env.set_meta(&"gq_vfog_authored", vfog_env.volumetric_fog_enabled)
+					vfog_env.volumetric_fog_enabled = bool(cfg["volumetric_fog_enabled"]) and bool(vfog_env.get_meta(&"gq_vfog_authored"))
 					world_envs_updated += 1
 			var children := cur.get_children()
 			for i in range(children.size() - 1, -1, -1):
