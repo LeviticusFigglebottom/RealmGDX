@@ -301,7 +301,27 @@ func _run() -> void:
 
 	# Move player beside Notice Board and press canonical `interact` InputMap action!
 	var nb_pos: Vector3 = stations.get_station("hamlet_notice_board")["world_pos"] as Vector3
-	hamlet_node.player_actor.global_position = nb_pos + Vector3(0.0, 0.1, 1.4)
+	# The interact key goes to whatever is nearer, a resident or a station (hamlet_demo `_site_nearer_than_talk`, the
+	# same rule as the HUD prompt). Residents now walk to work sites past the board, so one can stand nearer to the
+	# spot 1.4 m out than the board is. Stand where a player would: the first spot around the board, nearest first,
+	# where the board is the nearer thing.
+	var nb_spot := nb_pos + Vector3(0.0, 0.1, 1.4)
+	for r: float in [1.4, 1.0, 0.7]:
+		var found := false
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			var cand := nb_pos + Vector3(sin(a) * r, 0.1, cos(a) * r)
+			hamlet_node.player_actor.global_position = cand
+			hamlet_node.player_actor.face_yaw = atan2(nb_pos.x - cand.x, nb_pos.z - cand.z)
+			if hamlet_node.call(&"_site_nearer_than_talk") or HamletTalk.of(hamlet_node).nearest(cand,
+					Vector3(sin(hamlet_node.player_actor.face_yaw), 0.0, cos(hamlet_node.player_actor.face_yaw))).is_empty():
+				nb_spot = cand
+				found = true
+				break
+		if found:
+			break
+	hamlet_node.player_actor.global_position = nb_spot
+	hamlet_node.player_actor.face_yaw = atan2(nb_pos.x - nb_spot.x, nb_pos.z - nb_spot.z)
 	var prox := stations.update_proximity(hamlet_node.player_actor.global_position, false)
 	var prompt_vis := stations.get_prompt_panel() != null and stations.get_prompt_panel().visible
 	_gate(
