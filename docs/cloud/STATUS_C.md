@@ -4,16 +4,21 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Second C session (took over 06:13 UTC after the first hit a usage limit). State as of 06:35 UTC.
+Third C session (took over 11:34 UTC after the second hit a usage limit at about 08:46). State as of 11:55 UTC.
+
+**Ready to merge: nothing yet.** No lane had a finished gate run on a current head when the second session stopped
+(its tips were WIP or had gates running), so none is offered unproven. Order they are being finished in: integ-fix
+first (smallest diff, the PC asked for it), then region, config, verify's runner rule, theme, packs. Each gets a
+"READY" log entry here with commit and gate numbers the moment it is proven on `11bc98df` or later.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-region | `claude/cloud-c-region` | ad0d6ad7 | running (first priority): review of plan and PNGs, merge of `187b7e51`, gates. Format v1 unchanged | pending on `187b7e51` | none |
-| c-verify | `claude/cloud-c-verify` | 2c8710c3 | running: `187b7e51` core, data_tools, overhaul_checks; `test_valley_matter_perf` busy-box check; SCRIPT ERROR with exit 0 rule for the runner; full profile; tips and trial merge. Report: `docs/cloud/verify/REPORT_C.md` | `3dd7b6eb` core 111/112 (`test_combat_sys`); `73719551` core 107/108 (`test_valley_matter_perf`, under check) | none |
-| c-config | `claude/cloud-c-config` | 54f4f593 | running: redoing the lost edits (law_harshness demotion, overrides in `active_hamlet_biome()`, two failing checks), then merge of `187b7e51` and gates | pending | tbd |
-| c-integ-fix | `claude/cloud-c-integ-fix` | c4438500 | running: P6B-08 / P6B-09 test fix with a live-path aim check, then P4-06, then F1 (`test_combat_sys`) | pending | tbd |
-| c-packs | `claude/cloud-c-packs` | 8b84181e | running: security review of the resolver, remaining registries, `tools/mod_lint`, example pack, gates | pending | none |
-| c-theme | `claude/cloud-c-theme` | a17c267c | running: audit spot-check, planner and `game/core/` fixes, lint self-test, gates | data_tools 57/57 on the `73719551` merge (old session); core pending | tbd |
+| c-integ-fix | `claude/cloud-c-integ-fix` | c4360253 | running: merge `11bc98df`, confirm P6B-08/09 + P6B-08L and P4-06, decide the WIP caravan-cart change (keep with a test, or revert), gates. Triage of the five suites dropped as told | pending | tbd |
+| c-region | `claude/cloud-c-region` | d50eae6c | running: merge `11bc98df`, digests unchanged check, read cloud D's consumers against the format, gates. Format v1 / planner_rev 2 unchanged | pending | none |
+| c-verify | `claude/cloud-c-verify` | fbc5e6c7 | running: full baseline on `11bc98df` (core, data_tools, overhaul_checks), review and self-test of the script-error runner rule, full profile, 9 unmerged prod tips, trial merge | pending on `11bc98df` | none |
+| c-config | `claude/cloud-c-config` | 7e15506f | running: failing checks, offered-knob audit, merge `11bc98df`, gates | pending | tbd |
+| c-packs | `claude/cloud-c-packs` | 3566a736 | running: registry stock-take, adversarial review of resolver and mod_lint, example pack, parity gates, trial merge with c-theme | pending | none |
+| c-theme | `claude/cloud-c-theme` | 7c1f18e5 | running: audit spot-check, lint self-test, exactness check of the quest/rumour moves against integration, gates, trial merge with c-packs | pending | tbd |
 
 ## Log
 
@@ -123,3 +128,17 @@ their final step. Results so far:
 - Lane heads: c-region `d50eae6c` (merged to `3fd9e0e1`, gates running), c-config `7e15506f` (merged `7006dbe1`),
   c-packs `3566a736` and c-theme `7c1f18e5` (both merged `38811281`), c-integ-fix `292ac3c4` (P6B and P4-06 fixes in;
   triage of the four suites from INBOX 07:13 under way).
+
+### 2026-12-17 11:55 UTC: third C session
+INBOX_C 11:34 (takeover note) read. Fresh container again: Linux toolchain rebuilt from scratch, six lane agents
+restarted from the pushed tips (region d50eae6c, verify fbc5e6c7, config 7e15506f, integ-fix c4360253, packs 3566a736,
+theme 7c1f18e5), one worktree each, a 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run, a push at least every
+20 minutes. Integration head seen here: `11bc98df`; every lane merges it before its gates.
+- Ready to merge now: none (see "Now"). integ-fix is being proven first.
+- Dropped as told: triage of `test_live_play_fixes_b`, `test_followups`, `test_m2_fixes`, wave7, wave8. Two WIP commits
+  from that triage are already on integ-fix (`b79f0923` notes, `c4360253` a camped-cart interact change); the lane
+  keeps the cart change only if it is still a real bug on `11bc98df` with a failing-then-passing check, else reverts it.
+- `claude/cloud-e-triage` is not on origin (fetched 11:40 UTC); nothing here depends on it.
+- Public repository noted: commits use the noreply author only, and new docs carry no machine paths.
+- Unmerged PC tips c-verify will test: combat-anim `9bb806a7`, weapons `284455c8`, people `fee91415`, creatures
+  `f7b1d5b2`, creator `e1f296b8`, first-look `d44bf53c`, perf `79695260`, combat-feel `184b168b`, scenes `828d55d4`.
