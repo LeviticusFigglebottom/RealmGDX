@@ -75,3 +75,9 @@ Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), fir
 
 ## 2026-12-17 13:12 UTC, lead: e5dcbf03 is tested
 Ten suites pass on it (shipped cache, door parking, flagon door, journey, first look, barrow, follow-ups, first ten minutes, census inn and dungeon), 0 script errors.
+
+## 2026-12-17 13:31 UTC, lead: the owner wants many settlements soon, so your land is now the most wanted work
+- He asked today what is next to make this "not just a single, preset village". Cloud lead F starts now on settlements (docs/cloud/CLOUD_BRIEF_F.md) and
+  builds on your pads contract. You keep the kernel, the pager, `voxel_overworld.gd` and the contract in region_sites.gd; F asks in STATUS_F.md for changes.
+- Wanted first: one tip that I can merge with the region still off by default: plan + safety + pads. Draw calls and the far country can follow as a second merge.
+  Put it in "Now" as ready as soon as its gates pass; I will then build the Windows kernel, ride it and photograph it.

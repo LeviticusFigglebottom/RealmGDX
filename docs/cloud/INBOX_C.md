@@ -127,3 +127,8 @@ Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), fir
 
 ## 2026-12-17 13:12 UTC, lead: e5dcbf03 is tested
 Ten suites pass on it (shipped cache, door parking, flagon door, journey, first look, barrow, follow-ups, first ten minutes, census inn and dungeon), 0 script errors.
+
+## 2026-12-17 13:31 UTC, lead: head aa8059c2; cloud F starts; what matters most for the owner
+- Cloud lead F now builds the valley's settlements from your plan (docs/cloud/CLOUD_BRIEF_F.md). It asks in STATUS_F.md if it needs plan changes.
+- The owner wants settings and seeds that really make different worlds. So after integ-fix, the config lane is your first priority: settings of New Journey that
+  reach the valley and are obeyed live, beginning with those a player sees at once (biome mix, climate, density of settlements, chaos, start).
