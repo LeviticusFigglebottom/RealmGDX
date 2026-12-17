@@ -173,7 +173,7 @@ DataPacks.lists_differ(abs_dir) -> bool
 
 `DataRoot.load_json(rel)` is layered too: it asks `DataPacks.is_active()` and, only when a layer touches the
 file, returns the merged document; otherwise it is `DataRoot.load_core_json(rel)`, the old body unchanged.
-That one edit moves every direct `DataRoot.load_json` call site (104 in 51 scripts, PC-owned ones included,
+That one edit moves every direct `DataRoot.load_json` call site (104 in 50 scripts, PC-owned ones included,
 without touching them). A loader that is handed its own data folder (tests, tools) is never layered:
 `overlaid_rel` answers only for paths under the active data root.
 

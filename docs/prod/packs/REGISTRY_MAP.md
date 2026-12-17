@@ -1,7 +1,8 @@
 # Registry map: how every file under `data/` is loaded today
 
 Lane c-packs, written against `claude/overhaul-integration` @ `3dd7b6eb` (267 JSON files, 17 areas).
-It is the input for the layered resolver in `DESIGN.md`. "Loader" means the code that opens the file and
+It is the input for the layered resolver in `DESIGN.md`, and describes the loaders **as they were before the lane**.
+What each loader does now is the inventory table in `README.md`. "Loader" means the code that opens the file and
 parses it; "caller" means code that asks a loader for rows. This lane owns loaders; c-theme owns callers.
 
 ## 1. What is true for every registry
