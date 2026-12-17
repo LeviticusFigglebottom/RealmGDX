@@ -678,6 +678,9 @@ func _start_and_prewarm(job: Callable) -> void:
 		if staged_inn_on_start:
 			# P1 perf (fourth pass): the valley is shown now; the inn is built behind play, a step a frame.
 			_inn_build_at = Time.get_ticks_msec() + inn_build_delay_ms
+			if not ResourceLoader.has_cached(PATH_INN):   # the inn's scene and scripts load on a worker meanwhile
+				ResourceLoader.load_threaded_request(PATH_INN, "PackedScene", true)
+				_inn_scene_requested = true
 			return
 		if _veil != null and is_instance_valid(_veil):
 			_veil.call(&"set_progress", 0.75)
@@ -731,9 +734,13 @@ var _inn_build_cam: Camera3D = null
 var _inn_build_new: Array = []
 var _inn_build_hook: Callable = Callable()
 var _inn_swept: Node = null
+var _inn_scene_requested: bool = false
 
 
 func _process(_delta: float) -> void:
+	if _inn_build_at > 0 and _inn_scene_requested \
+			and ResourceLoader.load_threaded_get_status(PATH_INN) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
 	if _inn_build_at > 0 and Time.get_ticks_msec() >= _inn_build_at and not _veiled_busy and not _transitioning:
 		_inn_build_at = 0
 		_start_staged_inn()
@@ -755,17 +762,26 @@ func _start_staged_inn() -> void:
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
 	if s != null:
 		opts["journey_purse"] = JourneyPurse.capture(s as Object, slot)
+	var tc := Time.get_ticks_usec()
 	_capture_journey_from_world(v, slot, false)
 	var cfg := {"mode": "realm_travel", "scene": SCENE_INN, "from_scene": SCENE_VALLEY, "theme_id": active_theme_id, "slot": slot,
 		"force": false, "prewarmed": true}
 	for k: String in opts:
 		cfg[k] = opts[k]
 	_apply_journey_to_travel_cfg(cfg, opts, SCENE_INN, active_theme_id)
-	var packed := ResourceLoader.load(PATH_INN) as PackedScene
+	var tl := Time.get_ticks_usec()
+	var packed: PackedScene = null
+	if _inn_scene_requested:
+		_inn_scene_requested = false
+		packed = ResourceLoader.load_threaded_get(PATH_INN) as PackedScene
+	if packed == null:
+		packed = ResourceLoader.load(PATH_INN) as PackedScene
 	if packed == null:
 		return
 	_inn_build_cam = get_viewport().get_camera_3d() if get_viewport() != null else null
+	var ti := Time.get_ticks_usec()
 	var inn := packed.instantiate()
+	var ta := Time.get_ticks_usec()
 	_configure_world_before_tree(inn, SCENE_INN, cfg, slot)
 	if not (&"staged_build" in inn):
 		inn.free()
@@ -781,7 +797,8 @@ func _start_staged_inn() -> void:
 	_inn_build = inn
 	_restore_valley_view()
 	last_staged_inn = {"start_ms": (Time.get_ticks_usec() - t0) / 1000, "frames": 0, "main_ms": 0.0, "worst_frame_ms": 0.0,
-		"started_at_ms": Time.get_ticks_msec(), "finished": ""}
+		"started_at_ms": Time.get_ticks_msec(), "finished": "", "start_parts_ms": {"purse": (tc - t0) / 1000,
+		"capture": (tl - tc) / 1000, "load": (ti - tl) / 1000, "instantiate": (ta - ti) / 1000, "add_park": (Time.get_ticks_usec() - ta) / 1000}}
 
 
 func _step_staged_inn() -> void:
@@ -791,13 +808,21 @@ func _step_staged_inn() -> void:
 		return
 	if active_scene_id != SCENE_VALLEY or active_world == null or WorldParkingT.is_parked(active_world) or _transitioning:
 		return
+	if bool(inn.call(&"staged_ready")):
+		if not last_staged_inn.has("behind_play_ms"):
+			last_staged_inn["behind_play_ms"] = Time.get_ticks_msec() - int(last_staged_inn.get("started_at_ms", 0))
+			var sm: Variant = inn.get(&"build_step_ms")
+			if sm is Dictionary:
+				last_staged_inn["steps"] = (sm as Dictionary).duplicate()
+		return                   # the rest (the world HUD) is the door card's
 	var t0 := Time.get_ticks_usec()
 	var mouse := _mouse_snapshot()
 	var done := false
 	while true:
 		var left := int(inn.call(&"build_steps_left"))
 		done = bool(inn.call(&"build_step"))
-		if done or int(inn.call(&"build_steps_left")) == left or Time.get_ticks_usec() - t0 >= inn_build_budget_us:
+		if done or int(inn.call(&"build_steps_left")) == left or Time.get_ticks_usec() - t0 >= inn_build_budget_us \
+				or bool(inn.call(&"staged_ready")):
 			break                # finished, waiting on a worker, or this frame's share is spent
 	_park_inn_build_nodes()
 	_mouse_restore(mouse)

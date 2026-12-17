@@ -920,6 +920,17 @@ func _generator_key() -> String:
 
 
 static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
+	# P1 perf: the scripts do not change while the game runs; their text is read once (about 100 ms of file reads).
+	var size_key := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
+	if not _gen_key_memo.has(size_key):
+		_gen_key_memo[size_key] = _generator_key_read(cfg)
+	return String(_gen_key_memo[size_key])
+
+
+static var _gen_key_memo := {}
+
+
+static func _generator_key_read(cfg: DungeonSceneConfig) -> String:
 	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
@@ -1734,12 +1745,23 @@ func _build_steam() -> void:
 
 ## The living dungeon: water in the channels and puddles, drips, and every small creature.
 func _build_life() -> void:
-	var cfg := _ensure_scene_config()
 	apply_sky_globals()
+	_life_water()
+	_life_drips()
+	_life_critters()
+
+
+## P1 perf: _build_life in three parts (InnEvening's staged build runs them on separate frames).
+func _life_water() -> void:
+	var cfg := _ensure_scene_config()
 	var water := WaterBodies.new()
 	water.name = "Water"
 	add_child(water)
 	water.setup(builder.anchors.get("water", []), cfg.voxel_scale, cfg.voxel_offset)
+
+
+func _life_drips() -> void:
+	var cfg := _ensure_scene_config()
 	var drips := Drips.new()
 	drips.name = "Drips"
 	add_child(drips)
@@ -1747,6 +1769,10 @@ func _build_life() -> void:
 	drips.landed.connect(func(at: Vector3) -> void:
 		if _audio != null:
 			_audio.play(&"drip", at, -6.0, 14.0, 0.0))
+
+
+func _life_critters() -> void:
+	var cfg := _ensure_scene_config()
 	var critters := Critters.new()
 	critters.name = "Critters"
 	add_child(critters)

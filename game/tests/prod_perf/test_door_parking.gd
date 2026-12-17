@@ -238,7 +238,7 @@ func _staged_gates(launcher: RealmLauncher) -> void:
 	var frames := 0
 	var cam_ok := true
 	var groups_ok := true
-	while ok and launcher.get("_inn_build") != null and frames < 4000:
+	while ok and launcher.get("_inn_build") != null and not bool(inn.call(&"staged_ready")) and frames < 4000:
 		await process_frame
 		frames += 1
 		var cam := get_root().get_viewport().get_camera_3d()
@@ -247,12 +247,12 @@ func _staged_gates(launcher: RealmLauncher) -> void:
 			for a: Node in get_nodes_in_group(&"rig_actors"):
 				groups_ok = groups_ok and not inn.is_ancestor_of(a)
 	var st: Dictionary = launcher.get("last_staged_inn")
-	var done: bool = ok and launcher.get("_inn_build") == null and launcher.get("_parked_inn") == inn and bool(inn.get("build_done"))
+	var done: bool = ok and bool(inn.call(&"staged_ready"))
 	var worst := float(st.get("worst_frame_ms", 0.0))
 	if done:
 		await _door_in(launcher, v)
 		await _frames(4)
-	_gate("DP09", done and cam_ok and groups_ok and worst < 250.0 and launcher.active_world == inn,
+	_gate("DP09", done and cam_ok and groups_ok and worst < 250.0 and launcher.active_world == inn and bool(inn.get("build_done")),
 		"the staged inn builds parked behind play and the first door-in walks into it",
 		"frames %d, worst frame share %.1f ms, main %.0f ms, camera kept=%s groups clean=%s, same inn=%s, steps %s" % [frames,
 			worst, float(st.get("main_ms", 0.0)), str(cam_ok), str(groups_ok), str(launcher.active_world == inn),

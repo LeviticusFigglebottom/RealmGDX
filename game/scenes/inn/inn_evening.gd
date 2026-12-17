@@ -277,6 +277,17 @@ func build_steps_left() -> int:
 	return _steps.size()
 
 
+## P1 perf: the steps left for the door's card. The world HUD's screens (about 1 s in one piece, UI code) are built
+## when the player comes through the door, behind its card, never in a frame of play.
+const DOOR_STEPS := ["inn.life_critters", "inn.people_whud_node", "inn.people_whud_bind", "inn.people_binds",
+	"inn.people_prefs", "inn.ready"]
+
+
+## True when a staged build has done all it does behind play (only the door's steps are left, or none).
+func staged_ready() -> bool:
+	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
+
+
 ## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
 func finish_build() -> void:
 	staged_build = false
@@ -293,6 +304,8 @@ func _build_steps() -> Array:
 		_bt["t_gen"] = Time.get_ticks_msec()
 		return true])
 	st.append(["inn.dress", func() -> void:
+		if staged_build:
+			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
 	st.append(["inn.region", func() -> void:
@@ -344,18 +357,27 @@ func _build_steps() -> Array:
 		_build_steam()
 		_build_camera()])
 	st.append(["inn.life", func() -> void:
-		# Staged, the valley is on screen: the sky globals _build_life sets for the inn's water are put back at once
-		# (reenter_interior sets them again at the door).
-		var keep := {}
-		if staged_build:
-			for k: StringName in [&"sky_zenith", &"sky_horizon", &"sky_sun"]:
-				keep[k] = RenderingServer.global_shader_parameter_get(k)
-		_build_life()
-		for k: StringName in keep:
-			RenderingServer.global_shader_parameter_set(k, keep[k])])
+		# Staged, the valley is on screen: the inn's sky globals are not set now (reenter_interior sets them at the
+		# door), and the water, the drips and the critters come on separate frames.
+		if not staged_build:
+			_build_life()
+			return
+		_life_split = true
+		_life_water()])
+	st.append(["inn.life_drips", func() -> void:
+		if _life_split:
+			_life_drips()])
+	st.append(["inn.life_critters", func() -> void:
+		if _life_split:
+			_life_critters()])
 	st.append(["inn.patrons", _build_patrons])
 	st.append(["inn.sound_sources", _build_sound_sources])
-	st.append(["inn.matter_view", _build_matter_view])
+	st.append(["inn.matter_view", func() -> void:
+		_stream_split = staged_build
+		_build_matter_view()])
+	st.append(["inn.matter_stream", func() -> void:
+		if _stream_split:
+			_build_matter_stream()])
 	st.append(["inn.matter_view_wait", func() -> Variant:
 		if staged_build and not mview.bind_done():
 			return false
@@ -367,6 +389,19 @@ func _build_steps() -> Array:
 		_bt["t4"] = Time.get_ticks_msec()
 		return true])
 	st.append(["inn.p.bubble", _build_bubble])
+	st.append(["inn.p.npcs", func() -> Variant:
+		if not _npcs_staged:
+			return true          # spawned in _build_bubble (not staged)
+		if _npc_queue.is_empty() and bubble.npcs.is_empty():
+			_npc_queue = bubble.npc_ids()
+		while not _npc_queue.is_empty():
+			bubble.spawn_npc(int(_npc_queue.pop_front()), _mat_voxel, _mat_glow)
+			if staged_build:
+				break            # one regular a frame
+		return _npc_queue.is_empty()])
+	st.append(["inn.p.npcs_done", func() -> void:
+		if _npcs_staged:
+			_bubble_npcs_done(true)])
 	st.append(["inn.p.to_collision", func() -> void:
 		bubble.settle_legacy = control_oldsettle
 		_sync_interior_clock()
@@ -391,9 +426,15 @@ func _build_steps() -> Array:
 	st.append(["inn.people_menu", func() -> void:
 		if auto_local_player:
 			_blp_menu()])
-	st.append(["inn.people_world_hud", func() -> void:
+	st.append(["inn.people_whud_data", func() -> void:
 		if auto_local_player:
-			_blp_world_hud()])
+			_blp_world_hud_data()])
+	st.append(["inn.people_whud_node", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_node()])
+	st.append(["inn.people_whud_bind", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_bind()])
 	st.append(["inn.people_binds", func() -> void:
 		if auto_local_player:
 			_blp_binds()])
@@ -413,6 +454,10 @@ func _build_steps() -> Array:
 			world_mesh = int(_bt["t3"]) - int(_bt["t2"]), set = int(_bt["t4"]) - int(_bt["t3"]),
 			people = now - int(_bt["t4"]), total = now - t0}
 		print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])])
+	if staged_build:   # the door's steps last (the critters only matter inside; nothing before them needs them)
+		var play: Array = st.filter(func(s: Array) -> bool: return not (String(s[0]) in DOOR_STEPS))
+		var door: Array = st.filter(func(s: Array) -> bool: return String(s[0]) in DOOR_STEPS)
+		st = play + door
 	return st
 
 
@@ -1066,6 +1111,12 @@ func _build_matter_view() -> void:
 	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
 	mview.no_rebuild = control_norebuild
+	if not staged_build:
+		_build_matter_stream()
+
+
+## P1 perf: the region's collision stream (a copy of its volume), a step of its own when staged.
+func _build_matter_stream() -> void:
 	mview.make_stream(builder.pal)
 	mview.stream.disabled_fence = control_nofence
 	mview.stream.delay_ms = 1500 if control_slowbuild else 0
@@ -1380,7 +1431,22 @@ func _build_bubble() -> void:
 	bubble.stair_foot = vpos(STAIR_FOOT_V)
 	bubble.stair_top = vpos(STAIR_TOP_V)
 	bubble.deck_y = vpos(Vector3(0, DungeonInn.DECK_Y, 0)).y
+	if staged_build:
+		_npcs_staged = true      # P1 perf: the regulars come one a step (inn.p.npcs), then _bubble_npcs_done
+		return
 	bubble.spawn_npcs(_mat_voxel, _mat_glow)
+	_bubble_npcs_done(false)
+
+
+var _npc_queue: Array = []
+var _npcs_staged := false
+var _life_split := false
+var _stream_split := false
+
+
+func _bubble_npcs_done(refresh: bool) -> void:
+	if refresh:
+		bubble.refresh_schedule(true)
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
 		n.hit_taken.connect(func(info: Dictionary) -> void: _gore(n, info))
@@ -1576,6 +1642,18 @@ func _blp_world_hud() -> void:
 	_mount_world_hud(_blp_p)
 
 
+func _blp_world_hud_data() -> void:
+	_mwh_data(_blp_p)
+
+
+func _blp_world_hud_node() -> void:
+	_mwh_node()
+
+
+func _blp_world_hud_bind() -> void:
+	_mwh_bind(_blp_p)
+
+
 func _blp_binds() -> void:
 	_bind_hearth_activities(_blp_p)
 	_bind_patron_tales_gear(_blp_p)
@@ -1699,6 +1777,13 @@ func verify_arrival_landmarks(slot: int) -> Dictionary:
 
 
 func _mount_world_hud(p: Dictionary) -> void:
+	_mwh_data(p)
+	_mwh_node()
+	_mwh_bind(p)
+
+
+## P1 perf: _mount_world_hud in three parts (the staged build runs them on separate frames).
+func _mwh_data(p: Dictionary) -> void:
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -1727,12 +1812,19 @@ func _mount_world_hud(p: Dictionary) -> void:
 	if is_interior() and not interior_purse.is_empty():   # inn-purse: the journey's purse and satchel, not the inn's
 		InnJourneyPurse.of(self).seed_from(interior_purse, item_ledger, bubble.store, int(p.person), local_slot)
 
+
+func _mwh_node() -> void:
 	world_hud = WorldHudT.new()
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
 	add_child(world_hud)
 
+
+func _mwh_bind(p: Dictionary) -> void:
+	var setl_id := int(bubble.store.settlement_id)
+	var cur_tick := int(bubble.store.tick)
+	var hook_txt := String(p.opening.get("hook", ""))
 	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
 	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
 	world_hud.bind_world({
