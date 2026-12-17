@@ -5,6 +5,8 @@ extends SceneTree
 ## Per scene: the start view, the prompt at a station / a resident / a door, F1 help, the pause menu, and a turn
 ## in place of perf_s seconds (frame time p50 / p99 -> 1% low FPS, draw calls max) written to <out>/scenes_perf.json.
 
+const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
+
 var _out := "user://scenes_lane"
 var _only: PackedStringArray = []
 var _perf_s := 20.0
@@ -234,7 +236,7 @@ func _dungeon(w: Node) -> void:
 	await _seconds(0.4)
 	await _save("dungeon_03_help")
 	await _key(&"toggle_help")
-	var pm: Variant = w.get("pause_menu")
+	var pm: Variant = w.get("vault_pause")
 	if pm != null:
 		(pm as Node).call(&"open")
 		await _seconds(0.6)
@@ -251,6 +253,25 @@ func _dungeon(w: Node) -> void:
 	await _perf("dungeon: the hall overview camera, turning a full circle", func(u: float) -> void:
 		w.set("_yaw", y2 + u * TAU)
 		w.call("_apply_look"), _perf_s)
+	w.set("_yaw", y2)
+	w.call("_apply_look")
+	await _breakdown(w, "hall")
+
+
+func _breakdown(w: Node, tag: String) -> void:
+	var bd: Dictionary = await _BreakdownT.measure(self, w, w, 3)
+	print("scenes_lane: BREAKDOWN %s %s" % [tag, bd["text"]])
+	var base := int(bd["total"])
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if not li.shadow_enabled or not li.is_visible_in_tree():
+			continue
+		li.shadow_enabled = false
+		await _frames(4)
+		var c := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		li.shadow_enabled = true
+		print("scenes_lane: SHADOW %s %s %s saves %d" % [tag, li.get_class(), w.get_path_to(li), base - c])
+	await _frames(4)
 
 
 # ------------------------------------------------------------------ inn (captions)

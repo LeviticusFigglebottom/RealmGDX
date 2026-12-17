@@ -1010,7 +1010,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if world_hud != null and world_hud.is_dialogue_open():
 		return  # WS3: the talk panel has the keys
 	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
-		if HamletTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+		# WS3: talk to the resident in front -- unless a station or fair event is nearer (lane scenes: the nearer
+		# thing wins, the same rule as the HUD prompt, so the key does what the prompt says)
+		if not _site_nearer_than_talk() and HamletTalk.of(self).interact_from_player():
 			get_viewport().set_input_as_handled()
 			return
 		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
@@ -1223,7 +1225,7 @@ func hamlet_prompt_pairs() -> Array:
 	var pos := player_actor.global_position
 	var yaw := float(player_actor.face_yaw)
 	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
-	if not who.is_empty():
+	if not who.is_empty() and not _site_nearer_than_talk():
 		var nm := String(who.get("name", "")).strip_edges()
 		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
 	var st_near := hamlet_stations.find_nearest_station(pos) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
@@ -1234,6 +1236,24 @@ func hamlet_prompt_pairs() -> Array:
 		return []
 	var id := String(near.get("id", ""))
 	return [[&"interact", String(PROMPT_WORDS.get(id, String(near.get("short_label", "Use"))))]]
+
+
+## Lane scenes: true when a station or fair event in reach is nearer the player than the resident the interact key
+## would talk to (then the key, and the prompt, go to the station or event).
+func _site_nearer_than_talk() -> bool:
+	if not is_instance_valid(player_actor):
+		return false
+	var pos := player_actor.global_position
+	var yaw := float(player_actor.face_yaw)
+	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
+	if who.is_empty():
+		return false
+	var site_d := INF
+	if hamlet_stations != null and is_instance_valid(hamlet_stations):
+		site_d = minf(site_d, float(hamlet_stations.find_nearest_station(pos).get("distance_m", INF)))
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		site_d = minf(site_d, float(hamlet_events.find_nearest_event(pos).get("distance_m", INF)))
+	return site_d < float(who.get("distance_m", INF))
 
 
 ## Lane scenes: the stations' and the fair's own prompt cards and floating "[E] ..." signs give way to the player's
