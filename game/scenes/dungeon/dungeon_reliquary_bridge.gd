@@ -28,6 +28,7 @@ signal mechanism_updated(mechanism_id: String, result: Dictionary)
 signal vault_unsealed(chronicle_record: Dictionary)
 
 const PropBakerT := preload("res://world/prop_baker.gd")
+const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 const SCHEMA_FORMAT := "realm_dungeon_reliquary_bridge/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 7731773177317731
@@ -389,14 +390,21 @@ func is_position_near_altar(world_pos: Vector3, reach_override: float = -1.0) ->
 	return distance_to_altar(world_pos) <= reach and dy <= 3.2
 
 
+## Lane scenes: when the scene draws one player HUD (ScenePlayerHud), it sets `host_prompt` and shows `prompt_words`
+## (the player's words; the key is drawn as a key cap) instead of this module's own prompt card.
+var host_prompt := false
+var prompt_words := ""
+
+
 func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
+	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
 	if is_panel_open:
 		_prompt_panel.visible = false
 		return false
 	var near := is_position_near_altar(viewer_pos)
-	_prompt_panel.visible = near
+	_prompt_panel.visible = near and not host_prompt
 	if near and puzzle_engine != null:
 		var v := puzzle_engine.get_master_vault_state()
 		var engaged := int(v.get("locks_engaged_count", 0))
@@ -404,6 +412,8 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
 		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 		var status_s := "UNSEALED · 10,650p" if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
 		_prompt_label.text = "[%s] INSPECT SUNKEN RELIQUARY PUZZLE ALTAR  ·  %s" % [key_hint, status_s]
+		prompt_words = "Study the reliquary altar · the vault stands open" if bool(v.get("vault_unlocked", false)) \
+			else "Study the reliquary altar · %d of %d seals set" % [engaged, req]
 	return near
 
 
@@ -1071,6 +1081,7 @@ func _build_3d_altar() -> void:
 	_beacon_light.shadow_enabled = false
 	_altar_root.add_child(_beacon_light)
 	PropBakerT.bake_owned(_altar_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
+	GlowShadowsT.off(_altar_root)   # scenes lane: glowing parts cast no shadow
 
 
 func _sync_3d_altar_from_engine() -> void:
