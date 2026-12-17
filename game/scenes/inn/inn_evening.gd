@@ -391,6 +391,15 @@ func _build_steps() -> Array:
 	st.append(["inn.people_menu", func() -> void:
 		if auto_local_player:
 			_blp_menu()])
+	st.append(["inn.people_world_hud", func() -> void:
+		if auto_local_player:
+			_blp_world_hud()])
+	st.append(["inn.people_binds", func() -> void:
+		if auto_local_player:
+			_blp_binds()])
+	st.append(["inn.people_prefs", func() -> void:
+		if auto_local_player:
+			_blp_finish()])
 	st.append(["inn.ready", func() -> void:
 		if _test_sweep:
 			sweep = load("res://scenes/inn/tests/fall_sweep.gd").new()
@@ -1429,6 +1438,9 @@ func _build_local_player() -> void:
 	_blp_audio()
 	_blp_talk_hud()
 	_blp_menu()
+	_blp_world_hud()
+	_blp_binds()
+	_blp_finish()
 
 
 ## P1 perf: _build_local_player in four parts, so the staged build can run them on separate frames.
@@ -1553,16 +1565,24 @@ func _blp_talk_hud() -> void:
 
 
 func _blp_menu() -> void:
-	var p: Dictionary = _blp_p
 	menu = MenuT.new()
 	menu.scene = self
 	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
 	add_child(menu)
 	menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 
-	_mount_world_hud(p)
-	_bind_hearth_activities(p)
-	_bind_patron_tales_gear(p)
+
+func _blp_world_hud() -> void:
+	_mount_world_hud(_blp_p)
+
+
+func _blp_binds() -> void:
+	_bind_hearth_activities(_blp_p)
+	_bind_patron_tales_gear(_blp_p)
+
+
+func _blp_finish() -> void:
+	var p: Dictionary = _blp_p
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
