@@ -416,3 +416,56 @@ Until then a settlement inn is walked into (b) and its bed is the card.
 listed when made): `game/world/grammar/voxel_craft.gd` `grow_structure`, `finish_structure` (L-HAMLETS; F has edited
 it before). Not touched: `game/rig`, `game/combat`, `game/ui`, `living_valley.gd`, the inn (PC); the kernel,
 `region_pager.gd`, `voxel_overworld.gd`, `region_sites.gd` (D).
+
+### 16.1 Built: the door contract and walking in ((a) and (b))
+
+- `SettlementDoors` (`game/world/settlement/settlement_doors.gd`, F): `doors_of(design, rec, kit)`, `door_of`,
+  `find(design, id)` (building id or `interior_id`), `open_for(door, cast, hour, who)`, `place_at(resident, hour)`,
+  `learn(part, pf)` / `known(part, kit)`. The doorway comes from the grown prefab (`source: "prefab"`, `walk_in` for
+  house and inn); before its prefab is known, the planner's door (`source: "plan"`, no walk-in). The kit is only
+  read (`RegionSites._prefabs` under its own mutex); nothing grows on the caller's thread.
+- Open or locked (`doors` in `data/world/settlement_rules.json`): the household, the keeper's household and a building's
+  workers always; a stranger finds a home open from `day_from` (6) to `night_from` (21) while one of its household is
+  scheduled home, an inn while a keeper is scheduled at the inn (06:00 to 21:00 with today's schedules), a work building
+  while a worker is at work there, a landmark by day. Nothing in the world asks yet: the PC's interact line would.
+- Walking in needs no new geometry: the v2 leaf stands open and the collision of `finish_structure` leaves the doorway
+  and the floor walkable; the gate below walks the player's body in.
+- Residents (`SettlementCrowd`, F): `_wake` takes the settlement's doors from the region's kit; home and inn spots of a
+  building with a known doorway are its threshold (0.3 m out of the door, on the step), and the walk there goes
+  street -> the step before the door (`outside`) -> threshold; the resident is last drawn there. From indoors they
+  come out the same way. A building whose prefab is not known yet keeps the old planner-door spot.
+- The planner's footprints (rules `footprints`) are larger than the grown buildings: its door is 2.3 to 3.9 m in front
+  of the real doorway, in the yard (seeds 1 and 2). Stalls and the bed card (`SettlementServices.points_of`) still
+  use the planner door; within their 3 m reach of the doorway on most plots, not changed here.
+
+Shared file edited (function-scoped):
+
+| File | Owner | Function | What changed |
+|---|---|---|---|
+| `game/world/grammar/voxel_craft.gd` | L-HAMLETS | `grow_structure` | cottage path: `meta.front_door` (CottageBuilder `anchors.doors` front: at, w, h); M4/M5 path: `meta.door_n` (the builder's `door_facing`) |
+| | | `finish_structure` | `pf.front_door` {at (prefab space, outer face of the front wall, on the sill), w, h} and `pf.door_n` when the meta has them; meshes, collision, lights and `pf.door` unchanged |
+
+**Gates** (`game/world/settlement/tests/test_settlement_doors.gd`, seeds 1 and 2, every settlement part grown as the
+region grows it, 44 and 48 parts in 20 and 24 s on 4 cores):
+- D: 15 homes and inns a seed, 15 with the prefab's doorway; 15 of 15 face their street; 15 of 15 a clear way at knee
+  height from the step to the street (the whole settlement's craft collision); 15 of 15 doorways open in collision.
+- O: 03:00 all locked to a stranger and open to their own; 3 of 3 inns open at 08:00 and 20:00; at 14:00 a home is
+  open exactly when one of its household is in (seed 1 and 2: 11 open, 1 shut); `night_from` 23 opens 12 of 12 homes
+  at 22:00 whose household is in.
+- W: `RigActor` (the player's body, step-up on) walks from the step through 15 of 15 doorways a seed and stands on
+  the floor, 0.71 m (seed 1) / 0.91 m (seed 2) or more past the door plane, 0.01 m off the floor line, within 105 frames.
+- C: 28 (seed 1) / 36 (seed 2) of the first settlement's home and inn spots are thresholds; 12 / 18 of 12 / 18 walks
+  there pass the step last; 03:00 everyone indoors.
+- R: region off, no doors and no settlement crowd.
+- Belorgard (region off): `tools/perf/load_digest_probe.gd`, headless, cold (`REALM_NO_FIELD_CACHE=1`), base
+  `7e26e35d` against this branch: all 11 lines equal (collision, heightmap, dungeon, field, design, grid, records,
+  mesh, tree, world, ALL `72e70338b79e3118`).
+- Rerun: `test_settlement_build` PASS (hamlet_1: 18 parts drawn, a roof over all, 0 doors blocked, 45 draw calls, no
+  error), `test_settlement_services` PASS (106 ok), `test_settlement_actors` PASS (37; the stand-in world has no kit and
+  learns no doorway, so it runs the planner-door path as before).
+
+**Left for later.** (c) the settlement inn through the inn scene: the PC's four changes above. A prompt or interact
+line at a settlement door (`living_valley.gd`, `ValleyHud`: PC) that would ask `open_for`; today every doorway is
+simply open to walk through whatever the hour (no leaf to shut: the v2 leaf is voxels standing open). Residents are
+hidden on the threshold rather than walking about inside (their y is the terrain's, and nothing inside is a place
+in their schedule). Stalls and the bed card stay at the planner's door.
