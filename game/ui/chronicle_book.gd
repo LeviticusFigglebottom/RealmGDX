@@ -845,6 +845,7 @@ static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary
 		"tag_label": String(parsed["tag_label"]),
 		"body": String(parsed["body"]),
 		"text": String(parsed["body"]),
+		"prose": _ChronicleFormat.prose(String(parsed["tag"]), String(parsed["body"])),
 		"importance": float(ev.get("importance", 0.0)),
 		"place": place,
 		"place_name": String(setl_names.get(place, "")),
@@ -890,7 +891,7 @@ static func _formatted_why_array(arr: Variant) -> Array[String]:
 	var out: Array[String] = []
 	if arr is Array:
 		for x in arr:
-			out.append(_ChronicleFormat.format_why_line(String(x)))
+			out.append(_ChronicleFormat.format_why_prose(String(x)))
 	return out
 
 
