@@ -341,6 +341,15 @@
       ]
     }
   },
+  "other_senses": {
+    "doc": "Phrases where a listed word has a theme-neutral sense; they are blanked out of a literal before the words are matched. Keep each one narrow: a phrase here must never hide the theme's sense. Added at the c-packs trial merge (5b5e526d): 'letter' as in the alphabet ('lower-case letters, digits', 'letter case', 'starting with a letter') in id validation messages.",
+    "patterns": [
+      "(?:lower|upper)[- ]?case letters?",
+      "letters?[- ]case",
+      "letters?,? (?:and |or )?digits",
+      "(?:start|starts|starting|begin|begins|beginning) with an? letter"
+    ]
+  },
   "scopes": {
     "core": [
       {
