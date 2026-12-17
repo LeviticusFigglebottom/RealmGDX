@@ -122,13 +122,29 @@ func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-17, with integration 0df08346 merged in)
+## Gates (2026-12-17, with integration 3e2e735d merged in)
 
-@@GATES@@
+| Gate | Result |
+| --- | --- |
+| `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, nothing in the ground, hoofbeats, mod pack) | 177/177 |
+| `ai/tests/test_yard_animals.gd` (place, pens, terrain digest, level feet, greeting, night, draws) | 18/18 |
+| `creatures/tests/test_creature_voices.gd` | 14/14 |
+| test_ride_pose (legs against the horse as drawn, feet on the treads), test_horse_ride, test_valley_mounts | 31/31, 39/39, 100/100 |
+| test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
+| ws8 occupants, test_world_audio_bridge | 11/11, 83/83 |
+
+Run before that merge, on integration 0df08346: species hooks 10, lurk lock 6, ranged spells 8, valley barrow 5, casters 27, raw RNG 12
+(all pass); data_tools_ci 55/55; test_overhaul_p6b_live_combat 8/10 (P6B-08 and P6B-09, older failures listed in
+`docs/prod/combat-feel/README.md`).
 
 Draw calls from eye height, mean and worst of eight headings, with the tame animals and their fences and with them hidden:
 
-@@DRAWS@@
+| Place | With | Hidden |
+| --- | --- | --- |
+| Square | 167 / 204 | 162 / 197 |
+| Stable paddock | 165 / 228 | 160 / 217 |
+| Cow field | 156 / 248 | 150 / 237 |
+| Sheep fold | 166 / 224 | 158 / 218 |
 
 ## Frames
 
@@ -144,4 +160,7 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
 
 - **Canopies** can hide the circling wolves. The proposal for one shared fade rule is in combat-feel's requests file and has no answer yet.
 - **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat.
+- **Other settlements' animals** (cloud F's `SettlementAnimals`) need a small merge with this lane's `yard_animals.gd`, and a list of yards
+  for `CreatureVoices`, or they are silent. Both are written out in the lane's requests file.
+- **The stirrup leathers hardly show**, because the rider's feet are so high. They lengthen by themselves with a longer leg.
 - **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.
