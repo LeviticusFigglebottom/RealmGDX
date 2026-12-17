@@ -768,6 +768,18 @@ func play_layer(cue: StringName, pos: Vector3, slot: int = -1, pitch: float = 1.
 	return _record_bridge_event(&"layer", r, {"cue": cue, "pitch": p})
 
 
+## mount-b: a horse's sound (HorseVoice: a hoof by gait and ground, the gallop's breath, a snort, a neigh). Exact cue
+## names from game/audio/mount_sounds.json (played from disk by name); `max_distance` lets a neigh carry further
+## than a footfall. Recorded as category &"mount" with the cue.
+func on_mount_sound(cue: StringName, pos: Vector3, slot: int = -1, vol_db: float = 0.0, max_distance: float = 24.0,
+		pitch: float = 1.0, jitter: float = 0.04) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var p := _next_pitch("mount:" + String(cue), eff_slot, pitch, jitter)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance)
+	return _record_bridge_event(&"mount", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
+
+
 ## Direct trigger for combat armour impacts (and optional target body hurt cue).
 func on_combat_hit(
 	armour_material: String,
