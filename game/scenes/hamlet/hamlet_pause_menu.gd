@@ -8,6 +8,7 @@ extends CanvasLayer
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
+const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 
 var demo: Node
 var prefs_store: ClientPrefsStore
@@ -247,19 +248,18 @@ func _build() -> void:
 	actions_row.add_theme_constant_override("separation", 12)
 	v.add_child(actions_row)
 
-	_btn_resume = _make_button("RESUME", func() -> void: close(true), "PrimaryButton")
+	_btn_resume = _make_button("Resume", func() -> void: close(true), "PrimaryButton")
 	actions_row.add_child(_btn_resume)
-	_btn_quit = _make_button("QUIT TO DESKTOP", _on_quit)
+	_btn_quit = _make_button("Quit to Desktop", _on_quit)
 	actions_row.add_child(_btn_quit)
 
 	v.add_child(HSeparator.new())
 
 	var help := Label.new()
 	help.name = "HamletPauseHelp"
-	help.text = (
-		"WASD Move  ·  Shift Sprint  ·  Space Jump  ·  C Crouch  ·  Mouse Look\n"
-		+ "V 1st/3rd Camera  ·  Wheel Zoom  ·  T Time of Day  ·  F5 Fire History  ·  H Hints  ·  Esc Pause"
-	)
+	# Lane scenes: the controls are listed by F1 in play (key caps from the InputMap); no key names here.
+	var help_caps := KeyCapT.action_caps(&"toggle_help", KeyCapT.pad_connected())
+	help.text = ("The controls are listed in play: %s" % help_caps[0]) if not help_caps.is_empty() else ""
 	help.theme_type_variation = "SubtitleLabel"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(help)
@@ -355,10 +355,27 @@ func refresh() -> void:
 	var cam_s := String(demo.current_camera_label())
 	var pop := int(demo.npc_actors.size())
 	_title.text = "Paused — %s" % sname
-	_status.text = "%s  |  Pop: %d  |  %s  |  %s" % [mode_s, pop, day_lbl, cam_s]
+	# Lane scenes: the player's line (the developer one, with the history and population, under --dev-shortcuts).
+	var dev := bool(demo.get(&"_dev_shortcuts"))
+	_status.text = ("%s  |  Pop: %d  |  %s  |  %s" % [mode_s, pop, day_lbl, cam_s]) if dev \
+		else String(_DAY_WORDS.get(_day_phase(day_lbl), "A quiet hour"))
+	_btn_history.visible = dev
+	_btn_time.visible = dev
 	_btn_history.text = "Switch History -> Control (No Fire) [F5]" if is_ign else "Switch History -> Year-20 Fire (IGN) [F5]"
 	_btn_time.text = "Cycle Time of Day: %s [T]" % day_lbl
-	_btn_camera.text = "Camera: %s [V]" % cam_s
+	_btn_camera.text = ("Camera: %s [V]" % cam_s) if dev else "Camera: %s" % cam_s
+
+
+const _DAY_WORDS := {
+	"Morning Home": "Early morning",
+	"Morning Commute": "Morning",
+	"Work Hours": "Midday",
+	"Market Green": "Afternoon on the green",
+}
+
+
+static func _day_phase(label: String) -> String:
+	return label.get_slice(" (", 0)
 
 
 func open() -> void:

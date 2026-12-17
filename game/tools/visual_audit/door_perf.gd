@@ -124,7 +124,10 @@ func _run() -> void:
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
 	var boot := await _until_drawn(t_boot, func() -> bool: return _menu() != null)
-	_rows.append({"step": "boot -> title", "first_frame_ms": boot["first_frame_ms"]})
+	var q := load("res://polish/graphics_quality.gd")
+	var start_q := str(q.call("get_current_preset_name"))
+	q.call("apply_preset", "High", null, root)     # the brief measures on High; new worlds read the current preset
+	_rows.append({"step": "boot -> title", "first_frame_ms": boot["first_frame_ms"], "preset_at_boot": start_q})
 	await _seconds(2.0)
 	var menu := _menu()
 	if menu == null:
@@ -281,6 +284,9 @@ func _after_load(kind: String) -> void:
 	var lv := _valley() if kind == "valley" else _inn()
 	if lv == null:
 		return
+	var q := load("res://polish/graphics_quality.gd")
+	if str(q.call("get_current_preset_name")) != "High":
+		q.call("apply_preset", "High", lv, root)
 	var actor: Node3D = lv.get("player_actor") as Node3D
 	var pc: Variant = lv.get("player_ctrl")
 	if pc != null:

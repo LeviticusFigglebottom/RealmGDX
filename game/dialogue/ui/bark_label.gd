@@ -123,7 +123,9 @@ func _process(dt: float) -> void:
 	# Nor cut by the screen's edge: half a sentence is not read, it is in the way.
 	var box := _screen_box()
 	var vp_r := get_viewport().get_visible_rect().grow(-EDGE_PX)
-	var over_card := HudLayout.covers_card(box) or (box.size != Vector2.ZERO and not vp_r.encloses(box))
+	# A window smaller than the margins (minimised, headless) has no inside to be cut by.
+	var cut := box.size != Vector2.ZERO and vp_r.size.x > 0.0 and vp_r.size.y > 0.0 and not vp_r.encloses(box)
+	var over_card := HudLayout.covers_card(box) or cut
 	_card_k = move_toward(_card_k, 0.0 if over_card else 1.0, dt / 0.2)
 	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0) * _card_k
 	modulate.a = a

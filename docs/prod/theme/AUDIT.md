@@ -45,8 +45,8 @@ logic. This file lists what stops that today, ranked by how badly a prehistoric 
 
 13,117 findings in 228 files (all scopes); **10,587 in 169 files in the gated scopes** (the lint baseline).
 
-Now (`7470334e` merged, word list grown at the spot-check, fixes of this lane in): see `FINDINGS.md`;
-**10,983 in 168 files gated** (10,967 before the first-look merge, +16 owed in finding 38) (`FINDINGS.md`). The tables below are the audit-time snapshot.
+Now (`38811281` merged, word list grown at the spot-check, fixes of this lane in): see `FINDINGS.md`;
+**11,002 in 170 files gated** (10,967 before the `7470334e` and `38811281` merges; +35 owed in finding 38) (`FINDINGS.md`). The tables below are the audit-time snapshot.
 
 ### Per category
 
@@ -155,7 +155,7 @@ New ranked findings from the spot-check (the content tables the word list only p
 | 35 | S3 | `game/core/chronicle_format.gd:39-80` `TAG_LABELS` | "Crown", "Fealty" labels | rule | (finding 24) **Fixed** (`chronicle/tags.json`); the upper-case tokens are compiled chronicle ids (marked). Month names stay with 23. |
 | 36 | S2 | `game/travel/encounters/road_encounter_director.gd:77`, `game/monsters/bosses/boss_encounter_sim.gd:57`, `game/world/baths/thermal_bathhouse_sim.gd:129`, `game/world/troupes/travelling_troupe_sim.gd:75` | `ARCHETYPE_SPECS` content tables of the same shape as 33 | noun/rule | Outside the gated scopes (`game/travel`, `game/monsters`) or fantasy showcase sims (16). Same fix shape as 33 when they are themed. |
 | 37 | S2 | `game/scenes/menu/menu_format.gd:27` (PC) | a second copy of the chronicle tag labels | rule | Menu cards keep "Crown" under any theme; should call `ChronicleFormat.tag_labels()`. Owed after Phase A. |
-| 38 | S3 | merged PC-lane look: `game/ui/road_choice_panel.gd:132` (`hud_iron/` art piece, first-look), `game/world/weather/atmosphere_rig.gd` (+14 dusk colours, first-look), `game/world/grammar/voxel_craft.gd` (+1 lamp colour, first-look), `game/ui/loading_veil.gd` (+3 card colours, prod-perf) | art-kit piece name, colour literals | rule/palette | Look only. Baseline raised for exactly these (reasons in `baseline.json` "raised"). Owed after Phase A. |
+| 38 | S3 | merged PC-lane look: `game/ui/road_choice_panel.gd:132` (`hud_iron/` art piece, first-look), `game/world/weather/atmosphere_rig.gd` (+14 dusk colours, first-look), `game/world/grammar/voxel_craft.gd` (+1 lamp colour, first-look), `game/ui/loading_veil.gd` (+3 card colours, prod-perf); at `38811281`: `game/ui/hud/scene_player_hud.gd` (new: `hud_iron/` pieces, health colours), `game/ui/notice_toast_bar.gd` (+2 `hud_iron`/`steel` pieces), `game/world/dungeons/occupant_body.gd` (new: `goblin` occupant kind; its 2 palette hits are black fades, a lint false positive) | art-kit piece name, colour literals | rule/palette | Look only. Baseline raised for exactly these (reasons in `baseline.json` "raised"). Owed after Phase A. |
 
 ## What a prehistoric run would see today
 

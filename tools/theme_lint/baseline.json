@@ -95,6 +95,10 @@
       "noun": 2,
       "rule": 6
     },
+    "game/ui/hud/scene_player_hud.gd": {
+      "palette": 3,
+      "rule": 8
+    },
     "game/ui/interaction_card.gd": {
       "rule": 2
     },
@@ -125,7 +129,7 @@
     },
     "game/ui/notice_toast_bar.gd": {
       "palette": 1,
-      "rule": 2
+      "rule": 4
     },
     "game/ui/realm_travel_signpost.gd": {
       "noun": 16,
@@ -335,6 +339,10 @@
     "game/world/dungeons/mission_graph.gd": {
       "noun": 15,
       "rule": 5
+    },
+    "game/world/dungeons/occupant_body.gd": {
+      "noun": 4,
+      "palette": 2
     },
     "game/world/fauna/fauna_ecology_sim.gd": {
       "path": 1,
@@ -684,8 +692,17 @@
       "rule": 1
     }
   },
-  "total": 10983,
+  "total": 11002,
   "raised": [
+    {
+      "at": "38811281 (prod-scenes, P3 combat-feel: PC lanes)",
+      "files": {
+        "game/ui/hud/scene_player_hud.gd": "new file: rule +8 ('hud_iron/' art-kit pieces), palette +3 (health colours, backing)",
+        "game/ui/notice_toast_bar.gd": "rule +2 ('hud_iron' / 'steel' art pieces)",
+        "game/world/dungeons/occupant_body.gd": "new file: noun +4 ('goblin' occupant kind), palette +2 (black fades the lint reads as colour)"
+      },
+      "why": "merged PC-lane HUD and dungeon code; owed after Phase A (docs/prod/theme/AUDIT.md finding 38)"
+    },
     {
       "at": "7470334e (prod-first-look, PC lane)",
       "files": {
