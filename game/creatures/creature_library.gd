@@ -4,7 +4,7 @@ extends RefCounted
 ## still matching its data loads in a millisecond or two; anything else (a mod pack's species, data being edited) is
 ## built here from its JSON. `warm()` builds or loads on a worker thread ahead of need.
 
-const VERSION := 3
+const VERSION := 4
 const SAMPLES := 32
 const BAKED := "res://creatures/baked"
 const KINDS := {"matte": 0, "coat": 1, "hair": 2, "leather": 3, "metal": 4, "eye": 5, "glow": 6}
@@ -22,6 +22,10 @@ static func key_of(id: String, outfits: Array = []) -> String:
 	for o: Variant in outfits:
 		k += "+" + String(o)
 	return k
+
+
+static func baked_path(key: String) -> String:
+	return BAKED.path_join(key.replace("+", "_") + ".res")
 
 
 static func clear_cache() -> void:
@@ -53,7 +57,7 @@ static func get_model(id: String, outfits: Array = []) -> CreatureModel:
 			push_error("CreatureLibrary: no creature %s" % id)
 		else:
 			var src := source_hash(spec)
-			var path := BAKED.path_join(k.replace("+", "_") + ".res")
+			var path := baked_path(k)
 			if use_baked and ResourceLoader.exists(path):
 				var b := ResourceLoader.load(path) as CreatureModel
 				if b != null and b.source == src:
@@ -85,10 +89,11 @@ static func build(k: String, spec: Dictionary) -> CreatureModel:
 	out.bone_count = cm.bones.size()
 	for c: Variant in (spec.get("coats", {"plain": {}}) as Dictionary):
 		out.coats.append(String(c))
-		out.pixels.append(CreaturePainter.paint(cm, String(c)).get_data())
+		out.pixels.append(CreaturePainter.paint(cm, String(c)).save_png_to_buffer())
 	var mo := CreatureMotion.new(spec)
 	if mo.clip_list.size() > MAX_CLIPS:
 		push_error("CreatureLibrary: %s has more than %d clips" % [k, MAX_CLIPS])
+	var rows := PackedFloat32Array()
 	for c in mo.clip_list:
 		out.clip_names.append(c.name)
 		if c.loop:
@@ -98,6 +103,9 @@ static func build(k: String, spec: Dictionary) -> CreatureModel:
 			mo.add(c, float(i) / float(SAMPLES if c.loop else SAMPLES - 1))
 			mo.solve()
 			for x in mo.xf:
-				out.clip_rows.append_array(PackedFloat32Array([x.basis.x.x, x.basis.y.x, x.basis.z.x, x.origin.x,
+				rows.append_array(PackedFloat32Array([x.basis.x.x, x.basis.y.x, x.basis.z.x, x.origin.x,
 					x.basis.x.y, x.basis.y.y, x.basis.z.y, x.origin.y, x.basis.x.z, x.basis.y.z, x.basis.z.z, x.origin.z]))
+	var im := Image.create_from_data(out.bone_count * 3, mo.clip_list.size() * SAMPLES, false, Image.FORMAT_RGBAF, rows.to_byte_array())
+	im.convert(Image.FORMAT_RGBAH)
+	out.clip_rows = im.get_data()
 	return out

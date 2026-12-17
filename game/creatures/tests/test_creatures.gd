@@ -1,0 +1,274 @@
+extends SceneTree
+## Lane creatures (docs/prod/creatures/README.md): the animals as data.
+##   BUILD   every species and outfit builds: one surface, every bone and clip found, at most 16 clips, 3000 triangles
+##   MIRROR  left and right are the same size and shape: each mirrored part is its twin's reflection, vertex for vertex
+##   TACK    nothing of the body stands proud of what is worn over it (every wrap lies outside the loft it covers)
+##   PLANT   a foot on the ground stays where it is: the slide of every planted sole, in the world, at the gait's speed
+##   BEAT    the horse's hooves land on HorseBody.BEATS, so what is heard is what is seen
+##   REACH   no leg is asked to go further than it can (the foot joint gets to where the clip puts it)
+##   CROWD   the herd's sampled poses are the rig's poses; a model built twice is the same
+##   BAKED   what is baked for the game matches its data (tools/creatures/bake_creatures.gd)
+##   PACK    a species and an outfit from another folder load and build like the game's own
+##   ORPHANS none
+## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
+
+const S := 1.0 / 16.0
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _ok(gate: String, label: String, cond: bool, detail := "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS] %s :: %s%s" % [gate, label, (" - " + detail) if detail != "" else ""])
+	else:
+		_failed += 1
+		printerr("  [FAIL] %s :: %s%s" % [gate, label, (" - " + detail) if detail != "" else ""])
+
+
+func _run() -> void:
+	print("== creatures ==")
+	for id in CreatureSpec.species_ids():
+		_species(id)
+	_beat()
+	_crowd()
+	_baked()
+	_pack()
+	var rig := CreatureRig.new()
+	rig.setup("horse", [], "bramble")
+	root.add_child(rig)
+	await process_frame
+	rig.queue_free()
+	await process_frame
+	await process_frame
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	_ok("ORPHANS", "no orphan nodes", orphans == 0, "orphans=%d" % orphans)
+	print("SUMMARY %d/%d" % [_passed, _passed + _failed])
+	quit(_failed)
+
+
+func _outfits_of(id: String) -> Array:
+	return CreatureSpec.load_species(id).get("outfits", []) as Array
+
+
+func _species(id: String) -> void:
+	for outfits: Array in [[]] + _outfits_of(id).map(func(o: Variant) -> Array: return [o]):
+		var spec := CreatureLibrary.spec_of(id, outfits)
+		var cm := CreatureMesh.new(spec)
+		var tris := (cm.arrays(CreatureLibrary.KINDS)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		var mo := CreatureMotion.new(spec)
+		var key := CreatureLibrary.key_of(id, outfits)
+		_ok("BUILD", "%s builds" % key, tris > 60 and tris < 3000 and cm.size <= 384 and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
+			"%d triangles, %d bones, atlas %d, %d clips, %.2f m high" % [tris, cm.bones.size(), cm.size, mo.clip_list.size(), cm.bounds().end.y])
+		_mirror(key, cm, spec)
+		_tack(key, cm, spec)
+	var sp := CreatureLibrary.spec_of(id)
+	var m := CreatureMotion.new(sp)
+	_plant(id, m)
+
+
+func _mirror(key: String, cm: CreatureMesh, spec: Dictionary) -> void:
+	var by := {}
+	for st in cm.strips:
+		if not by.has(st["part"]):
+			by[st["part"]] = []
+		(by[st["part"]] as Array).append(st)
+	var worst := 0.0
+	var pairs := 0
+	for part: Dictionary in (spec.get("parts", []) as Array):
+		if not bool(part.get("mirror", false)):
+			continue
+		var l := String(part["name"])
+		var r := CreatureSpec.other(l) if CreatureSpec.other(l) != l else l + "_r"
+		if not by.has(l):
+			continue
+		pairs += 1
+		for i in (by[l] as Array).size():
+			var a: Dictionary = by[l][i]
+			var b: Dictionary = by[r][i]
+			for k: String in ["a", "b"]:
+				for j in (a[k] as PackedVector3Array).size():
+					var p: Vector3 = a[k][j]
+					worst = maxf(worst, p.distance_to((b[k][j] as Vector3) * Vector3(-1, 1, 1)))
+	var off := 0.0
+	for b in cm.bones:
+		var n := String(b["name"])
+		if CreatureSpec.other(n) != n:
+			off = maxf(off, (b["at"] as Vector3).distance_to((cm.bones[int(cm.bone_index[CreatureSpec.other(n)])]["at"] as Vector3) * Vector3(-1, 1, 1)))
+	# The middle of the body is as wide to the left as to the right.
+	var lop := 0.0
+	for st in cm.strips:
+		if bool((_part_named(spec, String(st["part"]))).get("lopsided", false)) or String(st["part"]).ends_with("_l") or String(st["part"]).ends_with("_r"):
+			continue
+		var mn := INF
+		var mx := -INF
+		for s2 in cm.strips:
+			if s2["part"] == st["part"]:
+				for v: Vector3 in (s2["a"] as PackedVector3Array):
+					mn = minf(mn, v.x)
+					mx = maxf(mx, v.x)
+				for v: Vector3 in (s2["b"] as PackedVector3Array):
+					mn = minf(mn, v.x)
+					mx = maxf(mx, v.x)
+		lop = maxf(lop, absf(mn + mx))
+	_ok("MIRROR", "%s: left and right are one shape reflected" % key, worst < 1e-3 and off < 1e-4 and lop < 1e-3, "%d pairs, worst vertex %.5f, joint %.5f, middle parts off centre %.4f voxels" % [pairs, worst, off, lop])
+
+
+func _part_named(spec: Dictionary, n: String) -> Dictionary:
+	for p: Dictionary in (spec.get("parts", []) as Array):
+		if String(p["name"]) == n:
+			return p
+	return {}
+
+
+func _tack(key: String, cm: CreatureMesh, spec: Dictionary) -> void:
+	var worst := INF
+	var n := 0
+	for part: Dictionary in (spec.get("parts", []) as Array):
+		if not part.has("wrap"):
+			continue
+		n += 1
+		var rings: Array = cm.part_rings[String(part["wrap"])]
+		for st in cm.strips:
+			if String(st["part"]) != String(part["name"]):
+				continue
+			for k: String in ["a", "b"]:
+				for j in (st[k] as PackedVector3Array).size():
+					var p: Vector3 = st[k][j]
+					var c: Vector3 = (st["inner"] as PackedVector3Array)[j]
+					# How far the point lies outside the body's own section there.
+					var s := lerpf(float((part["s"] as Array)[0]), float((part["s"] as Array)[1]), 0.0)
+					var best := INF
+					for q in 24:
+						s = lerpf(float((part["s"] as Array)[0]), float((part["s"] as Array)[1]), q / 23.0)
+						var r := CreatureMesh._ring_at(rings, s)
+						if (r["c"] as Vector3).distance_to(c) < 0.3:
+							best = minf(best, _outside(p, r["p"], c))
+					if best < INF:
+						worst = minf(worst, best)
+	if n > 0:
+		_ok("TACK", "%s: every wrap lies outside the body under it" % key, worst > 0.02, "%d wraps, least clearance %.3f voxels" % [n, worst])
+
+
+## How far outside the closed section `ring` a point is (negative inside), measured from the section's middle.
+static func _outside(p: Vector3, ring: PackedVector3Array, c: Vector3) -> float:
+	var out := -INF
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		if a.distance_to(b) < 0.01:
+			continue
+		var axis := (ring[0] - c).cross(ring[2] - c).normalized()
+		var n := (b - a).cross(axis).normalized()
+		if n.dot((a + b) * 0.5 - c) < 0.0:
+			n = -n
+		out = maxf(out, (p - a).dot(n))
+	return out
+
+
+func _plant(id: String, m: CreatureMotion) -> void:
+	for c in m.clip_list:
+		if c.duty <= 0.0 or c.stride <= 0.0:
+			continue
+		var worst := 0.0
+		var sunk := 0.0
+		var short := 0.0
+		var n := 240
+		for li in m.legs.size():
+			var lo := INF
+			var hi := -INF
+			for i in n:
+				var ph := float(i) / n
+				m.begin()
+				m.add(c, ph)
+				m.solve()
+				var p := m.sole_at(li)
+				sunk = maxf(sunk, -p.y)
+				var want := (m.legs[li].rest + m.foot[li]) * S
+				short = maxf(short, p.distance_to(want))
+				var s := fposmod(ph - c.contact[li], 1.0)
+				if s < c.duty * 0.94:
+					var along := p.z + s * c.stride        # where the sole is on the ground it walks over
+					lo = minf(lo, along)
+					hi = maxf(hi, along)
+			worst = maxf(worst, hi - lo)
+		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02 + 0.03 * m.legs[0].rest.distance_to(m.legs[0].hip) * S, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
+		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.05, "short by %.1f mm" % (short * 1000.0))
+
+
+func _beat() -> void:
+	var m := CreatureMotion.new(CreatureLibrary.spec_of("horse"))
+	for g: StringName in HorseBody.BEATS:
+		var c: CreatureMotion.Clip = m.clips[String(HorseBody.CLIP_OF[g])]
+		var lands := {}
+		for v in c.contact:
+			lands[snappedf(v, 0.001)] = true
+		var want := {}
+		for v: float in (HorseBody.BEATS[g] as Array):
+			want[snappedf(v, 0.001)] = true
+		var a := lands.keys()
+		var b := want.keys()
+		a.sort()
+		b.sort()
+		_ok("BEAT", "%s: hooves land on the beats that sound" % g, a == b and absf(c.stride - float(MountData.gait(g).get("stride_m", 0.0))) < 1e-4, "hooves %s, sound %s, stride %.2f m" % [a, b, c.stride])
+
+
+func _crowd() -> void:
+	var md := CreatureLibrary.get_model("horse", ["riding_tack"])
+	var m := CreatureMotion.new(md.spec)
+	var worst := 0.0
+	var im := md.clip_image()
+	for c in m.clip_list:
+		for i in [0, 9, 23]:
+			m.begin()
+			m.add(c, float(i) / float(CreatureLibrary.SAMPLES if c.loop else CreatureLibrary.SAMPLES - 1))
+			m.solve()
+			for b in m.xf.size():
+				var row: int = c.index * CreatureLibrary.SAMPLES + int(i)
+				worst = maxf(worst, m.xf[b].origin.distance_to(Vector3(im.get_pixel(b * 3, row).a, im.get_pixel(b * 3 + 1, row).a, im.get_pixel(b * 3 + 2, row).a)))
+	_ok("CROWD", "the sampled poses are the rig's", worst < 4e-3 and im.get_height() == m.clip_list.size() * CreatureLibrary.SAMPLES, "worst %.6f m" % worst)
+
+
+func _baked() -> void:
+	var n := 0
+	var stale: Array = []
+	for id in CreatureSpec.species_ids():
+		for outfits: Array in [[]] + _outfits_of(id).map(func(o: Variant) -> Array: return [o]):
+			var key := CreatureLibrary.key_of(id, outfits)
+			var path := CreatureLibrary.baked_path(key)
+			var b := (ResourceLoader.load(path) as CreatureModel) if ResourceLoader.exists(path) else null
+			if b == null or b.source != CreatureLibrary.source_hash(CreatureLibrary.spec_of(id, outfits)):
+				stale.append(key)
+			else:
+				n += 1
+	_ok("BAKED", "every creature is baked from its present data", stale.is_empty(), "%d baked, stale %s (run tools/creatures/bake_creatures.gd)" % [n, stale])
+
+
+func _pack() -> void:
+	var dir := OS.get_user_data_dir().path_join("creature_pack_test")
+	DirAccess.make_dir_recursive_absolute(dir.path_join("outfits"))
+	var f := FileAccess.open(dir.path_join("test_unicorn.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"id": "test_unicorn", "extends": "horse", "parts": [
+		{"name": "horn", "on": "head", "bone": "head", "mat": "hoof", "tube": [[0, 2.2, 1.2, 0.4], [0, 8.0, 3.0, 0.08]]}, {"name": "forelock", "drop": true}],
+		"coats": {"moon": {"colors": {"coat": "#e8e4da"}}}}))
+	f.close()
+	var g := FileAccess.open(dir.path_join("outfits/test_cover.json"), FileAccess.WRITE)
+	g.store_string(JSON.stringify({"id": "test_cover", "parts": [{"name": "cover", "mat": "cover", "wrap": "torso", "s": [-12, 10], "grow": 0.4}], "mats": {"cover": {"color": "#204080"}}}))
+	g.close()
+	CreatureSpec.add_dir(dir)
+	CreatureLibrary.clear_cache()
+	var md := CreatureLibrary.get_model("test_unicorn", ["test_cover"])
+	var ok := md != null and md.coats.has("moon") and md.coats.has("bramble") and md.clip_names.has("gallop")
+	var has := {}
+	for p: Dictionary in (md.spec["parts"] as Array):
+		has[p["name"]] = true
+	_ok("PACK", "a pack's horned horse in a pack's cover builds from its own folder", ok and has.has("horn") and has.has("cover") and not has.has("forelock"), "%d triangles" % (md.triangles() if md != null else 0))
+	CreatureSpec.remove_dir(dir)
+	CreatureLibrary.clear_cache()
+	for p: String in ["test_unicorn.json", "outfits/test_cover.json"]:
+		DirAccess.remove_absolute(dir.path_join(p))

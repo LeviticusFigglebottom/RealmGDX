@@ -24,9 +24,10 @@ static func make(node_name: String, species: String, outfits: Array, cap: int, s
 	c.name = node_name
 	c.model = CreatureLibrary.get_model(species, outfits)
 	var cd: Dictionary = CreatureLibrary.spec_of(species, outfits).get("clips", {}) as Dictionary
+	var k := float(CreatureLibrary.spec_of(species, outfits).get("size", 1.0))
 	for n: Variant in cd:
 		var d := cd[n] as Dictionary
-		c.motion_clips[String(n)] = {"i": c.model.clip_index(String(n)), "stride": float(d.get("stride", 0.0)), "cycle_s": float(d.get("cycle_s", 1.0)), "loop": not bool(d.get("once", false))}
+		c.motion_clips[String(n)] = {"i": c.model.clip_index(String(n)), "stride": float(d.get("stride", 0.0)) * k, "cycle_s": float(d.get("cycle_s", 1.0)), "loop": not bool(d.get("once", false))}
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

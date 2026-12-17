@@ -40,6 +40,9 @@ var _tail_v := Vector2.ZERO
 var _mane := Vector2.ZERO
 var _mane_v := Vector2.ZERO
 var _last_bob := 0.0
+var _sag := Vector3.ZERO                # a weight coming on: down, sway, roll (voxels, voxels, degrees)
+var _sag_v := Vector3.ZERO
+var pulled: Dictionary = {}             # bone -> offset (voxels) set by the owner: stirrups to feet, reins to hands
 
 
 func setup(species: String, outfits: Array = [], coat := "", p_seed := 1, visuals := true) -> CreatureRig:
@@ -63,6 +66,16 @@ func setup(species: String, outfits: Array = [], coat := "", p_seed := 1, visual
 		add_child(skin, false, Node.INTERNAL_MODE_BACK)
 	advance(0.0)
 	return self
+
+
+## Changes what the animal wears (a saddle on, a saddle off). Outfits add no bones, so the pose carries over.
+func dress(species: String, outfits: Array) -> void:
+	if skin == null:
+		return
+	model = CreatureLibrary.get_model(species, outfits)
+	skin.mesh = model.skin_mesh()
+	if skin.is_inside_tree():
+		_attach()
 
 
 func set_coat(coat: String) -> void:
@@ -160,7 +173,7 @@ func _add(c: CreatureMotion.Clip, p: float, w: float) -> void:
 	if c.stride > 0.0:
 		var going := absf(speed) + absf(turn_rate) * 0.6
 		var share := speed / going if going > 0.01 else 0.0
-		sweep = c.stride / S * c.duty * share
+		sweep = c.stride / (S * motion.size) * c.duty * share
 		turn = turn_rate * c.stride * c.duty / maxf(going, 0.3)
 	motion.add(c, p, w, sweep, turn)
 
@@ -198,6 +211,18 @@ func _live(dt: float) -> void:
 		if i >= 0:
 			motion.rot[i] += Vector3(_look.x * float(e[2]), _look.y * float(e[1]), 0.0)
 			motion.rot[i].x += droop * float(e[3] if (e as Array).size() > 3 else 0.0) * CreatureMotion.D2R
+	# A weight on her back: she gives under it and steadies.
+	var h0 := minf(dt, 0.03)
+	_sag_v += (-_sag * 60.0 - _sag_v * 8.0) * h0
+	_sag += _sag_v * h0
+	var bi := _bone(_life.get("body", "body"))
+	if bi >= 0:
+		motion.off[bi] += Vector3(_sag.y, _sag.x, 0.0)
+		motion.rot[bi].z += _sag.z * CreatureMotion.D2R
+	for b: Variant in pulled:
+		var i := _bone(b)
+		if i >= 0:
+			motion.off[i] += pulled[b] as Vector3
 	# Ears: each turns by itself to this and that, and lies back when asked.
 	var ears: Array = _life.get("ears", []) as Array
 	var flat := CreatureSpec.v3(_life.get("ears_flat", [60, 0, 0])) * CreatureMotion.D2R
@@ -231,8 +256,14 @@ func _live(dt: float) -> void:
 	for k in mb.size():
 		var i := _bone(mb[k])
 		if i >= 0:
-			var ph := 0.75 + 0.25 * sin(float(k) * 1.9)
-			motion.rot[i] += Vector3(_mane.x * ph, 0.0, clampf(_mane.x, 0.0, 0.8) * 0.35 * ph + _mane.y * ph)
+			var ph := 0.75 + 0.25 * sin(float(k >> 1) * 1.9)
+			var side := -1.0 if String(mb[k]).ends_with("_r") else 1.0      # the mane falls to both sides, never into the neck
+			motion.rot[i] += Vector3(_mane.x * ph, 0.0, side * maxf(0.0, clampf(_mane.x, 0.0, 0.8) * 0.35 * ph + side * _mane.y * ph))
+
+
+## Somebody's weight lands on her or leaves her (down and sideways, voxels per second; roll, degrees per second).
+func jolt(v: Vector3) -> void:
+	_sag_v += v
 
 
 func _spring_tail(dt: float, to: Vector2) -> void:
@@ -262,6 +293,24 @@ func point(n: String) -> Vector3:
 	var i := _bone(pd["bone"])
 	var rest := _rest_origin(i)
 	return motion.xf[i] * ((CreatureSpec.v3(pd["at"]) - rest) * S)
+
+
+## Draws a point's bone to `p` (the animal's own frame, m), at most `reach` voxels from its place: the irons to the
+## rider's feet, the reins to his hands.
+func pull(n: String, p: Vector3, reach := 14.0) -> void:
+	var pd: Dictionary = (_points().get(n, {})) as Dictionary
+	if pd.is_empty():
+		return
+	var b := String(pd["bone"])
+	var i := _bone(b)
+	var par := motion.parent[i]
+	var to := motion.xf[par].affine_inverse() * p / S      # (the inverse also undoes the species' size)
+	var rest := CreatureSpec.v3(pd["at"]) - _rest_origin(par)
+	pulled[b] = (to - rest).limit_length(reach)
+
+
+func let_go() -> void:
+	pulled.clear()
 
 
 func _points() -> Dictionary:

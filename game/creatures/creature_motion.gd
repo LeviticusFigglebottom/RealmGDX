@@ -17,6 +17,7 @@ const D2R := PI / 180.0
 const PHI_N := 56
 const PHI_LO := -0.35
 const PHI_HI := 1.85
+const SETTLE := 2.0                 # voxels
 const CH := {"rx": 0, "ry": 1, "rz": 2, "x": 3, "y": 4, "z": 5}
 
 
@@ -32,6 +33,7 @@ class Leg extends RefCounted:
 	var axis := Vector3.RIGHT
 	var dist := PackedFloat32Array()    # distance hip to foot joint for each step of flex, falling
 	var ends: Array[Vector3] = []
+	var glide := 0.0                    # how much of the foot's swing the shoulder blade (or the pelvis) goes along with
 
 
 class Clip extends RefCounted:
@@ -67,10 +69,12 @@ var off: Array[Vector3] = []
 var foot: Array[Vector3] = []
 var pitch := PackedFloat32Array()
 var attach := 0.0
+var size := 1.0                     # the species' `size`: everything, strides too, that much bigger or smaller
 var xf: Array[Transform3D] = []
 
 
 func _init(spec: Dictionary) -> void:
+	size = float(spec.get("size", 1.0))
 	var bones := CreatureSpec.bones(spec)
 	for i in bones.size():
 		names.append(String(bones[i]["name"]))
@@ -112,6 +116,7 @@ func _add_leg(d: Dictionary) -> void:
 	l.sole = (js[js.size() - 1] as Vector3) - (js[js.size() - 2] as Vector3)
 	l.rest = js[js.size() - 1]
 	l.axis = d["axis"]
+	l.glide = float(d.get("glide", 0.0))
 	var bd: Array = d["bend"]
 	for i in l.segs.size():
 		l.bend.append((float(bd[i]) if i < bd.size() else 0.0) * D2R)
@@ -159,7 +164,7 @@ func _clip(n: String, d: Dictionary) -> Clip:
 	var c := Clip.new()
 	c.name = n
 	c.loop = not bool(d.get("once", false))
-	c.stride = float(d.get("stride", 0.0))
+	c.stride = float(d.get("stride", 0.0)) * size
 	c.cycle_s = float(d.get("cycle_s", 1.0))
 	c.attach = float(d.get("attach", 0.0))
 	c.pose = _pose_list(d.get("pose", {}) as Dictionary)
@@ -223,7 +228,7 @@ func add(c: Clip, phase: float, w := 1.0, sweep := INF, turn := 0.0) -> void:
 		for i in legs.size():
 			foot[i] += c.feet[i] * w
 		return
-	var len := c.stride / S * c.duty if sweep == INF else sweep
+	var len := c.stride / (S * size) * c.duty if sweep == INF else sweep
 	for i in legs.size():
 		var s := fposmod(phase - c.contact[i], 1.0)
 		var at := 0.0                        # +0.5 at landing .. -0.5 at leaving
@@ -279,15 +284,43 @@ func solve() -> void:
 		var b := Basis.from_euler(rot[i]) if rot[i] != Vector3.ZERO else Basis.IDENTITY
 		var t := Transform3D(b, local[i] + off[i])
 		xf[i] = xf[parent[i]] * t if parent[i] >= 0 else t
+	# Legs at full stretch let the body down a little, as they do in life, rather than leave a foot short of its place.
+	if attach < 0.5 and not legs.is_empty():
+		var low := 0.0
+		for i in legs.size():
+			low = maxf(low, _short_of(legs[i], foot[i], pitch[i]))
+		low = minf(low, SETTLE) * (1.0 - attach * 2.0)
+		if low > 0.0:
+			for i in xf.size():
+				if leg_bone[i] == 0:
+					xf[i].origin.y -= low
 	for i in legs.size():
 		_solve_leg(legs[i], foot[i], pitch[i])
+	var k := S * size
 	for i in xf.size():
-		xf[i].origin *= S
+		xf[i].origin *= k
+		if size != 1.0:
+			xf[i].basis = xf[i].basis.scaled(Vector3.ONE * size)
+
+
+func _hip(l: Leg, f: Vector3) -> Vector3:
+	var px := xf[l.parent] if l.parent >= 0 else Transform3D.IDENTITY
+	return px * (l.hip + off[l.ids[0]] + Vector3(0.0, 0.0, f.z * l.glide))
+
+
+## How far down the body must come for this leg to reach its foot (voxels).
+func _short_of(l: Leg, f: Vector3, pt: float) -> float:
+	var to := l.rest + f - Basis(l.axis, pt) * l.sole - _hip(l, f)
+	var r := l.dist[0] * 0.998
+	var flat := to.x * to.x + to.z * to.z
+	if to.length_squared() <= r * r or flat >= r * r:
+		return 0.0
+	return maxf(0.0, -to.y - sqrt(r * r - flat))
 
 
 func _solve_leg(l: Leg, f: Vector3, pt: float) -> void:
 	var px := xf[l.parent] if l.parent >= 0 else Transform3D.IDENTITY
-	var hip := px * (l.hip + off[l.ids[0]])
+	var hip := _hip(l, f)
 	var want := l.rest + f
 	var fb := Basis(l.axis, pt)
 	if attach > 0.001:

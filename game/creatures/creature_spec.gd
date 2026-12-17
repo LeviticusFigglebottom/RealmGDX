@@ -205,7 +205,7 @@ static func legs(spec: Dictionary) -> Array[Dictionary]:
 			var ax := v3(l.get("axis", [1, 0, 0])).normalized()
 			out.append({"name": String(l["name"]) if m > 0 else other(String(l["name"])),
 				"parent": String(l.get("parent", "")) if m > 0 else other(String(l.get("parent", ""))),
-				"joints": js, "bend": l.get("bend", []), "axis": Vector3(ax.x, ax.y * m, ax.z * m)})
+				"joints": js, "bend": l.get("bend", []), "glide": l.get("glide", 0.0), "axis": Vector3(ax.x, ax.y * m, ax.z * m)})
 	return out
 
 

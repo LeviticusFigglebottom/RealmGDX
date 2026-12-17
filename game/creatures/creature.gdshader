@@ -93,8 +93,8 @@ void fragment() {
 		rough = 0.5;
 		spec = 0.5;
 	} else if (k == 5) {     // eye
-		rough = 0.15;
-		spec = 1.0;
+		rough = 0.55;            // the glint is painted: a mirror would show the pale sky
+		spec = 0.3;
 	}
 	if (k == 6) {            // glow
 		ALBEDO = vec3(0.0);

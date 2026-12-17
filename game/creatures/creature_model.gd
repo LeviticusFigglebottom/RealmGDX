@@ -9,12 +9,12 @@ extends Resource
 @export var arrays: Array = []
 @export var size := 64
 @export var coats: PackedStringArray = []
-@export var pixels: Array[PackedByteArray] = []      # RGBA8 per coat, size x size
+@export var pixels: Array[PackedByteArray] = []      # one PNG per coat, size x size
 @export var bounds := AABB()
 @export var bone_count := 0
 @export var clip_names: PackedStringArray = []
 @export var clip_loop := 0
-@export var clip_rows: PackedFloat32Array = []       # RGBAF, bone_count * 3 wide, clips * SAMPLES high
+@export var clip_rows: PackedByteArray = []          # half-float RGBA, bone_count * 3 wide, clips * SAMPLES high
 
 var spec: Dictionary = {}
 var _skin: ArrayMesh = null
@@ -36,12 +36,18 @@ func texture() -> Texture2DArray:
 	if _tex == null:
 		var imgs: Array[Image] = []
 		for p in pixels:
-			var im := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, p)
+			var im := Image.new()
+			im.load_png_from_buffer(p)
+			im.convert(Image.FORMAT_RGBA8)
 			im.generate_mipmaps()
 			imgs.append(im)
 		_tex = Texture2DArray.new()
 		_tex.create_from_images(imgs)
 	return _tex
+
+
+func clip_image() -> Image:
+	return Image.create_from_data(bone_count * 3, clip_names.size() * CreatureLibrary.SAMPLES, false, Image.FORMAT_RGBAH, clip_rows)
 
 
 func _material(crowd: bool) -> ShaderMaterial:
@@ -50,8 +56,7 @@ func _material(crowd: bool) -> ShaderMaterial:
 	m.set_shader_parameter(&"coats", texture())
 	m.set_shader_parameter(&"crowd", crowd)
 	if crowd:
-		var im := Image.create_from_data(bone_count * 3, clip_names.size() * CreatureLibrary.SAMPLES, false, Image.FORMAT_RGBAF, clip_rows.to_byte_array())
-		m.set_shader_parameter(&"clip_tex", ImageTexture.create_from_image(im))
+		m.set_shader_parameter(&"clip_tex", ImageTexture.create_from_image(clip_image()))
 		m.set_shader_parameter(&"samples", CreatureLibrary.SAMPLES)
 		m.set_shader_parameter(&"loop_mask", clip_loop)
 	return m
