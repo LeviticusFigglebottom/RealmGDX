@@ -12,6 +12,11 @@ test in the core list, golden digests (Linux-measured). Fourth C session: merged
 `4c7d5ffa...` came out the same). Planner output unchanged this session: still `version` 1, `planner_rev` 2.
 Gates and the merge statement: section "Gates (fourth C session)" at the end.
 
+Fifth C session (in progress): merged integration @ `0df08346` (`eded9318`; one conflict, `docs/FORK_DRIFT.md`'s
+scanned-file count, integration's side taken and regenerated: 1516). Integration holds none of this lane's files;
+D's and F's tips hold them at `da27fa6b` (planner, data, tool identical to here). Next: digests, region suite, dumps,
+answers to D and F, gates. Hand-over at the end ("Hand-over (fifth C session)").
+
 ## Changes for consumers (cloud D)
 
 The layout is unchanged: still `version` 1, no key removed, renamed or retyped. A consumer built to version 1
