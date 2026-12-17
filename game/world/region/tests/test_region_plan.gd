@@ -11,9 +11,9 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Windows must print the same. If data/biomes, data/world/region_rules.json or region_basin.json change on
 ## purpose, re-measure: the test prints the digests it got.
 const GOLDENS := {
-	"seed1_default": "",
-	"seed7_default": "",
-	"seed424242_tiny_cold": "",
+	"seed1_default": "8c6d114a06da05989c8b5a36a1588943b09eb08c870cc48dcdfbbfe259efff77",
+	"seed7_default": "008b52e2845136151e4f2e1386ce60ba8f7b655190e5caa11720177eb6e07c3c",
+	"seed424242_tiny_cold": "a61f871801c6982e1182e2d27a9676553654d0de7a3c52915abbf8b55992be3c",
 }
 
 var _passed := 0

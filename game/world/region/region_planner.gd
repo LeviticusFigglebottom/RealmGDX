@@ -376,10 +376,7 @@ func _build_elevation() -> void:
 	var bank := float(rt["bank_m"])
 	g_elev.resize(n * n)
 	g_redge.resize(n * n)
-	for j in n:
-		for i in n:
-			g_redge[j * n + i] = absf(_gx(i) - row_x[j]) - row_hw[j]
-	_stamp_river_distance(220.0)
+	_river_distance_field()
 	for j in n:
 		var z := _gx(j)
 		var sy := row_sy[j]
@@ -398,11 +395,13 @@ func _build_elevation() -> void:
 			g_elev[j * n + i] = maxf(base + bank + rise + hills + rim, base + bank)
 
 
-## Near the river the east-west distance of g_redge is replaced by the true distance to the river's edge.
-func _stamp_river_distance(reach: float) -> void:
-	var stamped := PackedFloat64Array()
-	stamped.resize(n * n)
-	stamped.fill(1.0e30)
+## Fills g_redge with the distance from every node to the river's edge (negative in the water): exact within
+## 80 m of the river, carried outward from there by a two-pass chamfer sweep (within a few percent of true).
+func _river_distance_field() -> void:
+	var reach := 80.0
+	var dist := PackedFloat64Array()
+	dist.resize(n * n)
+	dist.fill(1.0e30)
 	for s in range(r_pts.size() - 1):
 		var ax := float(r_pts[s].x)
 		var az := float(r_pts[s].y)
@@ -425,11 +424,37 @@ func _stamp_river_distance(reach: float) -> void:
 				var dx := x - (ax + bx * t)
 				var dz := z - (az + bz * t)
 				var e := sqrt(dx * dx + dz * dz) - (hw0 + (hw1 - hw0) * t)
-				if e < stamped[j * n + i]:
-					stamped[j * n + i] = e
-	for o in n * n:
-		if stamped[o] < reach:
-			g_redge[o] = stamped[o]
+				if e < dist[j * n + i]:
+					dist[j * n + i] = e
+	var diag := cell * DIAG
+	for _sweep in 2:
+		for j in n:
+			for i in n:
+				var o := j * n + i
+				var d := dist[o]
+				if i > 0:
+					d = minf(d, dist[o - 1] + cell)
+				if j > 0:
+					d = minf(d, dist[o - n] + cell)
+					if i > 0:
+						d = minf(d, dist[o - n - 1] + diag)
+					if i < n - 1:
+						d = minf(d, dist[o - n + 1] + diag)
+				dist[o] = d
+		for j in range(n - 1, -1, -1):
+			for i in range(n - 1, -1, -1):
+				var o := j * n + i
+				var d := dist[o]
+				if i < n - 1:
+					d = minf(d, dist[o + 1] + cell)
+				if j < n - 1:
+					d = minf(d, dist[o + n] + cell)
+					if i < n - 1:
+						d = minf(d, dist[o + n + 1] + diag)
+					if i > 0:
+						d = minf(d, dist[o + n - 1] + diag)
+				dist[o] = d
+	g_redge = dist
 
 
 ## Slope (rise over run) of the design ground at grid node (i, j): the steepest step to a 4-neighbour.
@@ -633,9 +658,9 @@ func _build_biomes() -> Dictionary:
 	win.resize(n * n)
 	var min_share := minf(float(rb["min_share"]), 0.6 / float(k))
 	var counts := PackedInt32Array()
+	var tally := PackedInt32Array()
+	tally.resize(k)
 	for _round in int(rb["balance_rounds"]) + 1:
-		counts = PackedInt32Array()
-		counts.resize(k)
 		for o in n * n:
 			var best := basin_idx
 			if hold[o] == 0:
@@ -648,7 +673,29 @@ func _build_biomes() -> Dictionary:
 						best_s = s
 						best = si
 			win[o] = best
-			counts[best] += 1
+		# Remove specks: a node that is nearly alone among its 8 neighbours takes their majority.
+		for _pass in int(rb["speck_passes"]):
+			var src := win.duplicate()
+			for j in range(1, n - 1):
+				for i in range(1, n - 1):
+					var o := j * n + i
+					if hold[o] == 1:
+						continue
+					tally.fill(0)
+					for dj in range(-1, 2):
+						for di in range(-1, 2):
+							tally[src[o + dj * n + di]] += 1
+					if tally[src[o]] <= 3:
+						var best := src[o]
+						for si in k:
+							if tally[si] > tally[best]:
+								best = si
+						win[o] = best
+		# A biome left without a meaningful area gets a stronger bias and the field is decided again.
+		counts = PackedInt32Array()
+		counts.resize(k)
+		for o in n * n:
+			counts[win[o]] += 1
 		var low := false
 		for si in k:
 			if float(counts[si]) / float(n * n) < min_share:
@@ -657,26 +704,53 @@ func _build_biomes() -> Dictionary:
 		if not low:
 			break
 
-	# Remove specks: a node that is nearly alone among its 8 neighbours takes their majority.
-	for _pass in int(rb["speck_passes"]):
-		var src := win.duplicate()
-		var tally := PackedInt32Array()
-		tally.resize(k)
-		for j in range(1, n - 1):
-			for i in range(1, n - 1):
+	# Guarantee: a biome that still leads on too little ground gets one coherent patch where it fits best.
+	var need := int(ceilf(min_share * float(n * n)))
+	var locked := hold.duplicate()
+	var reach_m := sqrt(float(need)) * cell
+	for _iter in 2 * k:
+		counts = PackedInt32Array()
+		counts.resize(k)
+		for o in n * n:
+			counts[win[o]] += 1
+		var poor := -1
+		for si in k:
+			if counts[si] < need and (poor < 0 or counts[si] < counts[poor]):
+				poor = si
+		if poor < 0:
+			break
+		var sc: PackedFloat64Array = scores[poor]
+		var seed_o := -1
+		var top := -1.0
+		for o in n * n:
+			if locked[o] == 0 and sc[o] > top:
+				top = sc[o]
+				seed_o = o
+		if seed_o < 0:
+			break
+		var sx := _gx(seed_o % n)
+		var sz := _gx(seed_o / n)
+		var rank := PackedFloat64Array()
+		rank.resize(n * n)
+		var open_count := 0
+		for j in n:
+			for i in n:
 				var o := j * n + i
-				if hold[o] == 1:
+				if locked[o] != 0:
+					rank[o] = 1.0e30
 					continue
-				tally.fill(0)
-				for dj in range(-1, 2):
-					for di in range(-1, 2):
-						tally[src[o + dj * n + di]] += 1
-				if tally[src[o]] <= 3:
-					var best := src[o]
-					for si in k:
-						if tally[si] > tally[best]:
-							best = si
-					win[o] = best
+				var dx := _gx(i) - sx
+				var dz := _gx(j) - sz
+				rank[o] = sqrt(dx * dx + dz * dz) / reach_m * (1.3 - 0.6 * sc[o] / maxf(top, 1.0e-9))
+				open_count += 1
+		var sorted := rank.duplicate()
+		sorted.sort()
+		var cut := sorted[mini(need, open_count) - 1]
+		for o in n * n:
+			if rank[o] <= cut:
+				win[o] = poor
+				locked[o] = 1
+		stats["biomes_patched"] = int(stats.get("biomes_patched", 0)) + 1
 
 	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
 	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))

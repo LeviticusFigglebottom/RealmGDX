@@ -219,7 +219,7 @@ func _draw(plan: Dictionary) -> void:
 	var rp: PackedVector2Array = plan["river"]["points"]
 	var rw: PackedFloat32Array = plan["river"]["half_width"]
 	for i in range(rp.size() - 1):
-		_line(_to_px(rp[i]), _to_px(rp[i + 1]), maxf(float(rw[i]) / m_per_px, 0.8), Color8(40, 90, 200))
+		_line(_to_px(rp[i]), _to_px(rp[i + 1]), maxf(float(rw[i]) / m_per_px, 1.0), Color8(40, 90, 200))
 	# Roads.
 	var road_kinds: Dictionary = {}
 	for r: Dictionary in plan["roads"]:

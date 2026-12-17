@@ -153,12 +153,17 @@ the Chronicle had too few settlements), `pos`, `radius_m` (the levelled pad a si
 node id). The hub has `pos = (0, 0)` and the basin as its ground. There are 3 or 4 other hamlets.
 
 `nodes`: `id`, `kind` (`hub`, `gate`, `hamlet`, `junction`, `edge`, `site`; names from rules), `pos`, `ref` (hamlet,
-exit or site id, or `""`).
+exit or site id, or `""`). Ids: the hub's node is `hub`; a gate node has its basin exit's id; a hamlet's or site's
+node has the hamlet's or site's id; the rest are `junction_N` (roads meet or end) and `edge_N` (a highroad
+leaves the valley there, on the bounds).
 
 `roads`: `id`, `kind` (from rules; the basin's own roads keep the kind the basin file gives them), `half_width`,
 `points`, `length_m`, `from` and `to` (node ids, `""` where a basin lane ends at no node), `basin` (bool),
 `bridges` (ids of the bridges on it). Region roads run node to node and never enter the basin square. The graph
-of roads with both ends named connects every hamlet to the hub.
+of roads with both ends named connects every hamlet to the hub. Three kinds are written outside the basin
+(names from `rules.kinds.road`): a highroad from each basin gate on to the valley's edge, lanes from hamlets to
+the nearest road and between hamlets where the way round is long, trails to dungeon sites. Points are about 10 m
+apart; on a bridge the road is straight and square to the river.
 
 `bridges`: `id`, `road` (road id), `pos` (on the river centre line), `dir` (unit vector along the deck),
 `length_m` (bank to bank plus abutments), `half_width`, `water_y`, `deck_y`, `basin` (bool). Every place a road
@@ -189,7 +194,7 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
 | `world.climate_axis` | direction of the temperature gradient (`north_south`, `radial`, `noise`) |
 | `world.rainfall` | mean rainfall |
 | `world.dungeon_density` | number of dungeon sites (`rules.dungeons.per_km2 * area * density`, rounded, capped) |
-| `settlement.density` | 3 or 4 outlying hamlets |
+| `settlement.density` | 3 outlying hamlets, or 4 when `density * (size_m / 2000)^2 >= rules.hamlets.density_for_max` |
 | `biomes.target_count` | K (0 = automatic) |
 | `biomes.enabled`, `biomes.weights` | which biomes may appear and how strongly |
 | `biomes.patch_scale_km` | size of biome regions |
@@ -208,8 +213,10 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
    allowed); the river's basin points and the basin roads equal the basin input.
 4. River: `z` increases along the points; `surface_y` never rises; it spans the valley from the north edge to the
    south edge; the upstream and downstream parts meet the basin's points exactly.
-5. Hamlets: 3 or 4 outlying hamlets (4 or 5 with the hub); pads at least `rules.hamlets.min_spacing_m` apart
-   (scaled with size), clear of the river and of the edge, on ground whose slope is within the rule.
+5. Hamlets: 3 or 4 outlying hamlets (4 or 5 with the hub); centres at least three quarters of
+   `rules.hamlets.min_spacing_m` apart (scaled down for valleys under 2 km); the whole pad clear of the river, the
+   basin and the edge; the design ground within the pad within 1.5 m of `ground_y`; `biome` is the dominant biome
+   at the centre.
 6. Roads: each has at least 2 points; the first and last point are its nodes' positions; every hamlet is
    reachable from the hub; every river crossing has a bridge and no road vertex is in the water off a bridge.
 7. Sites: count as the knob asks (fewer only if the valley has no room, which is reported in `stats`); at least
@@ -218,3 +225,12 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
    least `rules.biomes.min_share_valid`.
 
 `opts.minimal = true` skips rules 5 (count), 7 (count) and 8 (share) for skeleton plans.
+
+## 12. Who reads what
+
+| Consumer | Reads |
+|---|---|
+| Terrain (paging the valley's field) | `bounds`, `basin` (truth inside, blend over the skirt), `elevation`, `river` (carve the channel, water surface), `roads` and `bridges` (cut and deck), hamlet `pos` / `radius_m` / `ground_y` (level pads) |
+| Hamlet site plans | `hamlets` (settlement id, pad, biome, culture), the roads that end at the hamlet's node (which way the street runs), `RegionPlan.elevation_at` |
+| Biome palettes, flora, weather | `biomes.ids`, `RegionPlan.biome_weights_at`, `RegionPlan.dominant_biome_at` |
+| Caravans, map, consequences | `nodes` and `roads` as a graph (`from`, `to`, `length_m`), `bridges`, `sites` (`poi`, `seed`, `node`), hamlet `settlement_id` |
