@@ -73,6 +73,8 @@ static func counter_mult(target: Object, attacker_age := INF) -> float:
 		var age := float((fsm as Object).get("state_t"))
 		if st != ActionFSM.State.WINDUP:
 			age += float((fsm as Object).call("windup_sec"))
+		if st == ActionFSM.State.RECOVER and (fsm as Object).has_method("attack_frames"):
+			age += float(((fsm as Object).call("attack_frames") as Dictionary).get("a", 6)) * ActionFSM.FRAME
 		if age + float(ch.get("after_tell_s", 0.0)) > attacker_age:
 			return 1.0                     # his swing was already going when the tell began: a trade, not a mistake
 	return maxf(1.0, float(ch.get("mult", 1.0)))

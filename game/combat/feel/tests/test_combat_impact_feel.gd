@@ -332,10 +332,11 @@ func _run() -> void:
 	var m_idle := EncounterTuning.counter_mult(hero)
 	hero.fsm.attacking = true
 	hero.fsm.state = ActionFSM.State.RECOVER
-	var m_rec := EncounterTuning.counter_mult(hero)
+	hero.fsm.state_t = 0.2
+	var m_rec := EncounterTuning.counter_mult(hero, 0.5)          # his swing began before the tell: a trade
 	hero.fsm.state = ActionFSM.State.WINDUP
 	hero.fsm.state_t = 0.1
-	var m_swing := EncounterTuning.counter_mult(hero, 0.6)        # he began 0.5 s into a 0.6 s tell
+	var m_swing := EncounterTuning.counter_mult(hero, 0.6)        # he began 0.5 s into a 0.6 s tell (after_tell_s 0.4)
 	var m_trade := EncounterTuning.counter_mult(hero, 0.15)       # the tell began after his swing: a trade
 	hero.player = false
 	var m_npc := EncounterTuning.counter_mult(hero)
@@ -349,7 +350,7 @@ func _run() -> void:
 	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_skirmisher", "attack_id": "light_slash", "counter": true}, Vector3(0, 1, -1))
 	var hs_ctr := host._hitstop_t
 	_gate("FEEL-17", m_idle == 1.0 and m_rec == 1.0 and m_trade == 1.0 and m_swing >= 1.25 and m_npc == 1.0 and m_null == 1.0 and hs_ctr > hs_plain and bool(hooks.log[-1].get("counter", false)),
-		"Caught mid-swing: a blow on the hero while his own attack winds up or swings into a tell already showing (not a trade, not his recovery) does x counter_hit.mult and lands heavier; never on an NPC",
+		"Caught mid-swing: a blow on the hero while his own attack winds up or swings into a tell already showing (not a trade) does x counter_hit.mult and lands heavier; never on an NPC",
 		"mult idle %.2f swinging %.2f trade %.2f npc %.2f; hit-stop %d -> %d ms" % [m_idle, m_swing, m_trade, m_npc, roundi(hs_plain * 1000.0), roundi(hs_ctr * 1000.0)])
 	rig.free()
 	host.queue_free()

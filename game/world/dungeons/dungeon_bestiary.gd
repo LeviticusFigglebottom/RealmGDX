@@ -774,7 +774,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 			continue
 		# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
 		# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
-		if _token_held_by_other(rec, rows):
+		# (a body whose wind-up has been shown strikes on time: the token only stops a new wind-up starting)
+		if (rec.ai as MonsterAI).state != &"telegraph" and _token_held_by_other(rec, rows):
 			_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
 			continue
 		if _try_lunge(rec, rows):
@@ -840,7 +841,8 @@ func _consume_events(rec: Dictionary, rows: Array, out: Dictionary, reactor: Sim
 		match kind:
 			"attack_hit":
 				rec.attack_t = 0.0
-				_token_free_at = sim_time + float(EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.0))
+				_token_free_at = sim_time + float(EncounterTuning.species(String(rec.species)).get("pack_gap_s",
+					EncounterTuning.encounter("barrow").get("gap_between_attackers_s", 0.0)))
 				if actor != null and is_instance_valid(actor):
 					var info := _blow(rec, actor, float(ev.get("dmg", 10.0)))
 					(out.events as Array).append(info)
@@ -925,12 +927,16 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float) -> Dictionary:
 		return base
 	var counter := EncounterTuning.counter_mult(target, sim_time - float(rec.get("windup_at", sim_time - float(rec.windup_s))))   # P3: caught mid-swing
 	dmg *= counter
+	# P3: a pack species' blow from behind the hero's shoulders (he did not turn to the tell) bites deeper.
+	var behind := dist > 0.01 and target.global_transform.basis.z.dot(-push.normalized()) < 0.0
+	if behind:
+		dmg *= maxf(1.0, float(EncounterTuning.species(String(rec.species)).get("behind_mult", 1.0)))
 	var info := {
 		attacker = null, attacker_id = 0, target = target, target_id = target.actor_id, zone = &"torso", bone = &"",
 		point = hit_pt, local_point = target.global_transform.affine_inverse() * hit_pt, zone_gap = 0.0, from = at,
 		dir = push.normalized() if dist > 0.01 else Vector3.FORWARD, push = push,
 		swing = &"thrust", heavy = false, family = &"fist", kind = &"swing", style = &"simple", stance = &"guard",
-		from_back = false, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
+		from_back = behind, damage = dmg, dtype = "pierce" if String(rec.species) == "giant_spider" else "cut",
 		knock = 0.9, guard_break = false, poise = 12.0 * (EncounterTuning.counter_poise_mult() if counter > 1.0 else 1.0),
 		riposte = false, clip_t = 0.0, counter = counter > 1.0,
 		attack_id = "%s_strike" % String(rec.species), attacker_name = String(rec.display_name),
@@ -964,7 +970,8 @@ func nudge_target(id: String, delta: Vector3) -> void:
 ## P3: true while another occupant holds the attack token on the same player and `rec` is already near enough to
 ## strike that player. The token is held by an occupant winding up or striking within reach of that player, and for
 ## the gap after a blow lands. A pack species (barrow.species.<id>.pack_tokens > 1) shares that many tokens among its
-## own kind, ignores the gap, and only waits pack_stagger_s after another of the pack began its wind-up: pressure.
+## own kind, the second waiting pack_stagger_s after another began its wind-up, and its gap after a blow is
+## pack_gap_s: pressure, then a breath.
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	var me := cell_to_world(rec.cell)
 	var t := EncounterTuning.species(String(rec.species))
@@ -974,7 +981,7 @@ func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 		var actor := row.get("actor") as RigActor
 		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > reach:
 			continue
-		if tokens <= 1 and sim_time < _token_free_at:
+		if sim_time < _token_free_at:
 			return true
 		var busy := 0
 		for o: Dictionary in occupants:
