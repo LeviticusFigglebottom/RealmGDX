@@ -4,14 +4,16 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
+Second C session (took over 06:13 UTC after the first hit a usage limit). State as of 06:35 UTC.
+
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-verify | `claude/cloud-c-verify` | 2c8710c3 | running: `aed76ba5` core in progress, then `73719551` (INBOX 04:48), full profile, remaining tips. Report: `docs/cloud/verify/REPORT_C.md` | `3dd7b6eb`: core 111/112 (`test_combat_sys`), data_tools 55/55, overhaul_checks exit 0 with ui_layout static finding. `aed76ba5`: data_tools 55/55, core running. Tips: see Log 04:51 | none |
-| c-integ-fix | `claude/cloud-c-integ-fix` | (not pushed yet) | running: P6B-08 / P6B-09 diagnosis | - | tbd |
-| c-config | `claude/cloud-c-config` | 1a557390 | running: stores wired, misleading knobs fixed, `reach` flag and lint in; gates and integration merge next. README: `docs/slice/config/README.md` | pending full run | tbd |
-| c-region | `claude/cloud-c-region` | f9e98e4c | running: format v1, biome field, hamlets, roads, bridges, dungeon sites and PNG dump tool pushed; goldens not recorded yet | pending | none |
-| c-packs | `claude/cloud-c-packs` | 8b84181e | running: resolver plus migrations (MatterRegistry, MonsterData, PeopleData, CombatData, CcData, SgData) | pending full run | none |
-| c-theme | `claude/cloud-c-theme` | 71ec3a1a | running: audit, baselined `tools/theme_lint`, first planner fixes | pending full run | tbd |
+| c-region | `claude/cloud-c-region` | ad0d6ad7 | running (first priority): review of plan and PNGs, merge of `187b7e51`, gates. Format v1 unchanged | pending on `187b7e51` | none |
+| c-verify | `claude/cloud-c-verify` | 2c8710c3 | running: `187b7e51` core, data_tools, overhaul_checks; `test_valley_matter_perf` busy-box check; SCRIPT ERROR with exit 0 rule for the runner; full profile; tips and trial merge. Report: `docs/cloud/verify/REPORT_C.md` | `3dd7b6eb` core 111/112 (`test_combat_sys`); `73719551` core 107/108 (`test_valley_matter_perf`, under check) | none |
+| c-config | `claude/cloud-c-config` | 54f4f593 | running: redoing the lost edits (law_harshness demotion, overrides in `active_hamlet_biome()`, two failing checks), then merge of `187b7e51` and gates | pending | tbd |
+| c-integ-fix | `claude/cloud-c-integ-fix` | c4438500 | running: P6B-08 / P6B-09 test fix with a live-path aim check, then P4-06, then F1 (`test_combat_sys`) | pending | tbd |
+| c-packs | `claude/cloud-c-packs` | 8b84181e | running: security review of the resolver, remaining registries, `tools/mod_lint`, example pack, gates | pending | none |
+| c-theme | `claude/cloud-c-theme` | a17c267c | running: audit spot-check, planner and `game/core/` fixes, lint self-test, gates | data_tools 57/57 on the `73719551` merge (old session); core pending | tbd |
 
 ## Log
 
@@ -66,3 +68,11 @@ the player sets it, but the untouched default (100) still opens on the establish
 100 by default moves every default-journey digest and adds about 1 s to New Journey. Say if the default should change.
 c-config named its schema flag `reach` (live / chronicle / pending), because `live` already means something else in the
 schema and the C++ reads it.
+
+### 2026-12-17 06:35 UTC: new C session
+INBOX_C 06:12 (takeover) read. This is a fresh container: nothing of the old session's local state exists, so every lane
+continues from its pushed branch. Linux toolchain rebuilt from scratch on `187b7e51`. Six lane agents started, one
+worktree each, sharing a 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run; each pushes at least every
+20 minutes, WIP included. Order of priority for the box: c-region, c-verify, c-config, c-integ-fix, c-packs, c-theme.
+c-verify goes straight to `187b7e51` (older heads skipped, as told) and also takes prod-scenes, prod-creatures,
+prod-first-look, prod-people and prod-weapons tips when they are not WIP.
