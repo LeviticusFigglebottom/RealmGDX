@@ -222,7 +222,20 @@ keyed by its own kind and seed. Nothing this branch changes moves the default jo
 
 ## Gates
 
-GATES_PLACEHOLDER
+Measured on commit `5e2639f3` (this branch with integration `a83b52c9` merged, before the `e5dcbf03` / `aa8059c2`
+merges and the seed-worlds test made by a second session working this lane at the same time); Linux cloud box, Godot
+4.8-beta5, through `gslot`, 2026-12-17. **Not yet rerun on the branch tip**: the tip adds `test_config_seed_worlds`
+and two integration merges, so these numbers do not cover them.
+
+| gate | result |
+|---|---|
+| config suites (`game/tests/config_live/`, 7) | 7/7: menu_offer 25/25, live_people 27/27, live_quests 11/11, live_magic 9/9, live_combat 11/11, live_world 20/20, chronicle_reach 50/50 (46 knobs grown twice, 0 unchanged) |
+| `tools/config_reach` pytest + `config_reach.py check` | 10/10; 43 live, 47 chronicle, 185 pending, 88 offered, 0 errors, 35 warnings (W1, candidates) |
+| suites that drive the menu's schema config | `test_m6_integrated` PASS (before the merge; after it: see below), `test_journey_continuity` PASS, `test_flagon_door` PASS |
+| default-journey digests | not moved: `test_journey_continuity`, `test_first_ten_minutes`, `test_first_ten_minutes_stress`, `test_zero_raw_rng_determinism`, `test_release_readiness` PASS in the core list; `schema.json` without `reach`/`proof`/`reach_waits_on` equals integration's key for key and in order (no default changed, so the Chronicle's KNOB hash is the same); nothing under `gdx/` or `chronicle/` touched |
+| core list (`run_godot_headless_ci.sh`, profile core) | **120/121** in 4041 s. One failure: `test_hamlet_resident_lod` `[ratio] every resident's tick = 17.7 player ticks (max 16)`, a timing ratio under load (three Godot slots busy); rerun alone: PASS (15.3, 1/1). It passed on the baseline (`11bc98df`, 9/9). Not a c-config change (the lane does not touch the hamlet's resident ticking) |
+| `data_tools_ci.sh` | **57/57** (baseline 55/55; +2 are this lane's config_reach gates) |
+| `overhaul_checks_ci.sh` | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; gear_clearance / ground_confetti / perf_budget NEEDS_PC (by design, as on the baseline) |
 
 ## Shared files edited (for the PC lead's merge)
 
