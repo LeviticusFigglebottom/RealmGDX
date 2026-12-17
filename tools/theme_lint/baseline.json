@@ -127,7 +127,7 @@
     },
     "game/ui/loading_veil.gd": {
       "noun": 1,
-      "palette": 1
+      "palette": 4
     },
     "game/ui/notice_toast_bar.gd": {
       "palette": 1,
