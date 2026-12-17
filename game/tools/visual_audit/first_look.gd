@@ -60,7 +60,7 @@ func _run() -> void:
 		quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(String(_a.out))
-	var tmp := OS.get_user_data_dir().path_join("first_look_tmp")
+	var tmp := OS.get_user_data_dir().path_join("first_look_tmp_%d" % OS.get_process_id())   # its own: two captures may run side by side
 	DoorTest._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	root.mode = Window.MODE_WINDOWED
@@ -114,12 +114,20 @@ func _run() -> void:
 		await _walk(v)
 	if _wants("hours"):
 		await _hours(v)
+	if _wants("far"):
+		await _hours(v, true)
 	if _wants("land"):
 		await _land(v)
 	if _wants("yard"):
 		await _yard(v)
+	if _wants("faces"):
+		await _faces_valley(v)
+		await _faces_inn(v)
+	if _wants("resume"):
+		await _resume(v)
 	if _wants("talk"):
 		await _talk(v)
+	DoorTest._rm_tree(tmp)
 	print("first_look: done")
 	quit(0)
 
@@ -214,7 +222,56 @@ func _walk(v: LivingValley) -> void:
 
 
 ## Through the Flagon's door with the interact key, then Marta: the first talk as a player has it.
-func _talk(v: LivingValley) -> void:
+## Everyone in the valley who can be talked to, from a step and a half before them: the conversation's portrait.
+func _faces_valley(v: LivingValley) -> void:
+	var t := ValleyTalk.of(v)
+	for c: Dictionary in t._candidates():
+		var key := String(c.key)
+		var a: ValleyResidents.Agent = t._residents().agent(key)
+		var at: Vector3 = a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5
+		await _stand(v, at, a.pos, -0.2, 0.2)
+		t.talking_key = key
+		var id := t._person_for(c)
+		if id == 0 or t.talk_to(id).is_empty():
+			print("first_look: no talk with %s" % key)
+			continue
+		await _seconds(1.4)
+		await _save("80_valley_%s" % key, _shot_line(t.shot) + " yaw=%.2f look=%.2f head=%.2f seated=%s phase=%s kind=%s" % [a.yaw, a.talk_look, a.head_yaw, a.seated, a.phase, a.pose_kind])
+		t.close()
+		await _frames(4)
+
+
+func _faces_inn(v: LivingValley) -> void:
+	var sc := await _enter_inn(v)
+	if sc == null:
+		return
+	var b: Object = sc.get("bubble")
+	var a: RigActor = (sc.get("pc") as PlayerController).actor
+	var panel: DialoguePanel = sc.get("panel")
+	for id: int in b.get("npcs"):
+		var n: RigActor = b.get("npcs")[id]
+		if not n.is_present() or n.is_down():
+			continue
+		var nm := String(b.get("store").call(&"first_name", id))
+		a.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, 1.0, 1.5)
+		a.velocity = Vector3.ZERO
+		b.call(&"teleported", a)
+		await _seconds(0.3)
+		sc.call(&"send", &"dialogue_choice", {"npc": n.actor_id, "choice": "open"})
+		await _seconds(1.4)
+		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s" % n.sitting)
+		panel.close()
+		await _seconds(0.5)
+
+
+func _shot_line(r: Dictionary) -> String:
+	if r.is_empty():
+		return "NO SHOT"
+	return "ok=%s d=%.2f off=%.0f hidden=%d shoulders=%d clear=%s crossed=%s near=%.2f cost=%.2f" % [r.ok, r.d, r.off_face, r.hidden, r.shoulders, r.wall_clear, r.crossed, r.other_near, r.cost]
+
+
+## Through the Flagon's door; null when it does not open.
+func _enter_inn(v: LivingValley) -> Node:
 	var e := FlagonDoor.of(v).entry()
 	await _stand(v, e["outside"], e["door"], -0.1, 0.8)
 	await _save("70_at_door")
@@ -228,8 +285,61 @@ func _talk(v: LivingValley) -> void:
 		await process_frame
 	if String(_launcher.get("active_scene_id")) != "inn":
 		print("first_look: the door did not open")
-		return
+		return null
 	await _seconds(2.0)
+	return sc
+
+
+## Save, go back to the title and Continue, as the menus do it: once on the lane outdoors, once in the Flagon.
+func _resume(v: LivingValley) -> void:
+	await _stand(v, Vector3(-3.0, 0.0, 9.0), Vector3(-20.0, 0.0, 30.0), -0.14, 0.6)
+	await _save("90_outdoors_at_save", "pos=%s" % v.player_actor.global_position)
+	print("first_look: outdoor save ", bool(v.action_quick_save(true).get("ok", false)))
+	var back := await _title_and_continue(v, "91_outdoors")
+	if not back is LivingValley:
+		return
+	var sc := await _enter_inn(back as LivingValley)
+	if sc == null:
+		return
+	await _save("92_indoors_at_save")
+	print("first_look: indoor save ", bool((sc.call(&"quicksave") as Dictionary).get("ok", false)))
+	await _title_and_continue(sc, "93_indoors")
+
+
+func _title_and_continue(w: Node, shot: String) -> Node:
+	var old := w.get_instance_id()
+	if w.has_signal(&"return_to_menu_requested"):
+		w.emit_signal(&"return_to_menu_requested")
+	else:
+		w.call(&"request_return_to_menu")
+	await _seconds(3.0)
+	await _save(shot + "_title")
+	var menu := _launcher.get("menu_node") as MainMenu
+	if menu == null:
+		print("first_look: no title after leaving")
+		return null
+	menu.call(&"trigger_continue")
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 90000:
+		var up: Variant = _launcher.get("active_world")
+		if is_instance_valid(up) and (up as Node).get_instance_id() != old:
+			break
+		await process_frame
+	var veil: CanvasLayer = _launcher.call(&"loading_veil")
+	while veil != null and veil.visible and Time.get_ticks_msec() - t0 < 120000:
+		await process_frame
+	await _seconds(0.4)
+	await _save(shot + "_continued", "scene=%s" % String(_launcher.get("active_scene_id")))
+	await _seconds(6.0)
+	var now: Node = _launcher.get("active_world")
+	await _save(shot + "_continued_6s", "scene=%s pos=%s" % [String(_launcher.get("active_scene_id")), (now.get("player_actor") as Node3D).global_position if now is LivingValley else "-"])
+	return now
+
+
+func _talk(v: LivingValley) -> void:
+	var sc := await _enter_inn(v)
+	if sc == null:
+		return
 	await _save("71_inn_first")
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
@@ -261,8 +371,14 @@ func _talk(v: LivingValley) -> void:
 	await _save("73_marta_last_row")
 
 
-func _hours(v: LivingValley) -> void:
-	var views := [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
+## `only=far`: the mountains round the basin from the square, all four ways, through a long lens as the picture tools use
+## (the player's own ends at 400 m, before them).
+func _hours(v: LivingValley, far := false) -> void:
+	var s := Vector3(2.0, 0.0, 5.0)
+	var own_far := v.player_ctrl.cam.far
+	if far:
+		v.player_ctrl.cam.far = 1600.0
+	var views := [["north", s, s + Vector3(0, 0, -50)], ["east", s, s + Vector3(50, 0, 0)], ["south", s, s + Vector3(0, 0, 50)], ["west", s, s + Vector3(-50, 0, 0)]] if far else [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -270,8 +386,9 @@ func _hours(v: LivingValley) -> void:
 	for hs: String in String(_a.hours).split(","):
 		v.atmosphere_rig.set_hour(float(hs))
 		for vw: Array in views:
-			await _stand(v, vw[1], vw[2])
-			await _save("40_hour_%05.2f_%s" % [float(hs), vw[0]])
+			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
+			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
+	v.player_ctrl.cam.far = own_far
 	v.atmosphere_rig.set_hour(18.0, false)
 	v.hud.visible = true
 	if v.hud_orchestrator != null:
