@@ -242,7 +242,9 @@ func begin_death(local_dir: Vector3, weight: float) -> void:
 		topple_dir = d                                     # thrown back along the blow
 		topple_v = style.t(&"death_throw_v", 2.8)
 	else:
-		topple_dir = Vector3(d.x * 0.6, 0.0, 0.8).normalized()   # the knees go, then it pitches forward
+		# The knees go, then it pitches forward; a firmer light blow (0.8 and over) sits it back off its knees
+		# instead (combat-feel 12-17: a close kill falling forward filled the first-person lens).
+		topple_dir = Vector3(d.x * 0.6, 0.0, -0.8 if weight >= 0.8 else 0.8).normalized()
 		topple_v = 0.0
 
 
