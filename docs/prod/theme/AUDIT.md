@@ -217,6 +217,57 @@ New ranked findings:
 | 43 | S1 (merge) | `game/core/data_packs.gd:21` on `claude/cloud-c-packs` (`const DEFAULT_THEME := "fantasy"`) | the default theme id spelled a second time | path | Not on this branch: the theme lint fails (T01) on the merge of c-packs. Fix at the merge: `const DEFAULT_THEME := ThemeData.DEFAULT_ID`, or end the line with `# theme-lint: ok (default theme id, same as ThemeData.DEFAULT_ID)`. |
 | 44 | S3 | `game/quests/m5_beat_engine.gd:629,707,1206,1233`, `quest_director.gd:574,1527-1540`, `rumour_contract_engine.gd:720-723,837,919,941,2210` | "Tavern talk in...", moot solvers ("the parish elder", "a passing guild convoy"), contest prizes ("a silver cup"), "Reeve of", "Tavern whispers in...", "the overdue wagons", chronicle anchor words, issuer roles, the save envelope's `theme_id: "fantasy"` | noun/rule/path | **Fixed** this session (theme data; digest-identical under fantasy). |
 
+### Fourth-session check (at `5b5e526d`)
+
+**Integration since `11bc98df`** (23 commits, PC lanes: first-look round two, scenes, E triage) touched no planner,
+quest, chronicle or `game/core/` file. Gated findings it brought, compared file by file with the lint run on a clean
+`5b5e526d` checkout: `game/world/grammar/voxel_craft.gd:21` palette +3 (the `ember` coal group `#e8540f`,
+`#c2400e`, `#8e2c0a` under the fire ring's new flame) and `game/world/grammar/voxel_overworld.gd` palette -1 (the
+falls mist ramp left for `falls_mist.gdshader`). Both are look, part of 38, owed after Phase A; baseline 12,692 ->
+12,694 with the list in `baseline.json` "raised". This branch adds **none** in any scope (all scopes: 16,102 findings
+on integration, 15,829 here; every per-file difference is a decrease in a file this lane fixed).
+
+**Spot-check of 20 findings** (one seeded random gated hit for each of the 20 most frequent words; file:line at
+`8c2b05ac`):
+
+| Word | Hit | Verdict |
+|---|---|---|
+| `iron` | `caravan_voxel_builder.gd:722` `&"iron"` material | true (8, 9) |
+| `gold` | `salvage_voxel_builder.gd:1297` `&"gold"` material | true (8) |
+| `coin` | `cathedral_megaproject_sim.gd:671` error code `negative_start_coin` | true rule, internal id: nothing shown |
+| `brass` | `poi_registry.gd:35` "A weathered brass sky-wheel..." | true, shown text |
+| `silver` | `world_codex_model.gd:3186` codex field notes | true, shown text |
+| `crown` | `royal_mint_sim.gd:2199` save key `crown_treasury_cp` | true rule; a save key, renaming needs a migration |
+| `royal` | `menagerie_voxel_builder.gd:58` `&"velvet_royal"` | weak: a colour name (royal purple), still a fantasy material id |
+| `charter` | `maritime_shipping_sim.gd:1907` `charter_paid` | weak: ship hire, not a feudal charter; the trade is still fantasy |
+| `book` | `library_press_sim.gd:886` `book_id` | true for a theme without writing |
+| `guild` | `bathhouse_voxel_builder.gd:1214` `guild_banner` waypoint | true |
+| `inn` | `world_codex_model.gd:2819` "The Sunken Flagon Inn ..." | true, shown text |
+| `abbey` | `stone_bridge_sim.gd:1931` `used_live_abbey_sim` | true rule, internal flag |
+| `purse` | `orientation_line.gd:608` service `&"purse"` | true rule, internal service name |
+| `tavern` | `interior_kit_assembler.gd:852` `tavern_bar_kegs` | true |
+| `cathedral` | `university_scholastic_sim.gd:496` "Cathedral Town %d" | true, shown fallback |
+| `steel` | `cathedral_works_voxel_builder.gd:772` `&"steel"` material | true |
+| `crypt` | `world_codex_model.gd:2504` aliases `crypt_lore_lectern` | true |
+| `forge` | `market_screen.gd:853` art piece `forge_iron/recess` | true (38 kind: art-kit name) |
+| `copper` | `heraldry_generator.gd:180` tincture `"copper": "or"` | true |
+| `noble` | `travelling_troupe_sim.gd:1122` venue `noble_masque_hall` | true |
+
+No absurd hit: 18 true, 2 weak (another sense of the word, still in fantasy content). Tree crowns, hair and
+leaf colours among `crown`/`gold`/`book` hits: 9 of 1,288, none in the top. Two lint corrections from this check:
+
+- **False positive fixed.** The c-packs trial merge showed `letter`/`letters` (writing group) firing on id
+  validation messages ("lower-case letters, digits", "differ only by letter case": 5 T01 on
+  `game/core/packs/`). `terms.json` now has `other_senses`: narrow phrases blanked before matching. No count on
+  this branch changed (every existing `letter` hit is a written letter); self-test added.
+- **Known gap, not fixed.** `.gdshader` files are not scanned: in the gated scopes 6 shaders under
+  `game/world/grammar/` hold about 18 colour constants (water, terrain, falls, smoke). They are look (8), owed
+  with palettes as data; adding the suffix would only move the baseline. `Color(1.0 / maxf(...))` style
+  expressions that start with a number count as a palette (1 hit, `voxel_overworld.gd`): harmless.
+- **Model kinds.** Palette detection is any non-grey `#rrggbb` or numeric `Color()` literal in any file of the
+  scope; nothing reads voxel grids, palette groups or volumes, so box, low-poly and shader models are counted
+  alike (STYLE_RULES section 1).
+
 ## What a prehistoric run would see today
 
 Booting `--theme prehistoric` registers the prehistoric `ThemeRegistry` pack, swaps the UI skin, and then
