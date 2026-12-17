@@ -54,13 +54,13 @@ The report has five parts: Summary, Most drifted names, class_name collisions, C
 
 ## Summary
 
-`--check` compares only this block. It holds counts that do not depend on git, so it gives the same answer on a shallow clone, a full clone, or a machine without git.
+`--check` compares only this block. It holds counts that do not depend on git, so it gives the same answer on a shallow clone, a full clone, or a machine without git. It skips the row of GDScript files scanned, because that total moves with every new script in any one project; every shared-name and drift row is still checked. `--write-doc` writes all rows.
 
 <!-- fork_drift:summary:start -->
 | Count | What |
 |---:|---|
 | 24 | Godot projects scanned (game/ + spikes/* with project.godot) |
-| 1472 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
+| 1488 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
 | 214 | Script names copied into more than one project |
 | 796 | Copies of those names |
 | 50 | Names whose copies are all byte-identical |

@@ -151,6 +151,7 @@ func _process(dt: float) -> void:
 			neighs += 1
 			var hp := body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.9, 0.0)
 			_play(_neigh_cue, hp, 0.0, NEIGH_REACH_M, 1.0)
+			body.express("neigh")
 			_note({"cue": String(_neigh_cue), "gait": String(body.gait)})
 	var standing := (body.mode == &"idle" or body.mode == &"stabled") and absf(body.speed) < 0.05
 	# Blown (or nearly): she blows hard while she walks it off. Not in her stall: she is rubbed down there.
@@ -176,5 +177,6 @@ func _process(dt: float) -> void:
 	var lp: Variant = ctx.call(&"listener_pos") if (ctx != null and ctx.has_method(&"listener_pos")) else null
 	if lp is Vector3 and (lp as Vector3).distance_to(body.global_position) <= SNORT_NEAR_M:
 		snorts += 1
+		body.express("shake")
 		_play(&"horse_snort_1", body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.5, 0.0), -5.0, 20.0)
 		_note({"cue": "horse_snort_1", "gait": "halt"})

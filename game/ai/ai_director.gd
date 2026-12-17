@@ -17,6 +17,7 @@ var gate: AmbientBarkGate = null
 var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
+var yard: YardAnimals = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -99,6 +100,11 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wildlife.setup(world, common)
 		if combat != null and combat.has_signal(&"projectile_landed"):
 			combat.connect(&"projectile_landed", wildlife.notify_arrow_impact)
+	if bool(opts.get("ai_yard", opts.get("ai_wildlife", true))):
+		yard = YardAnimals.new()
+		yard.name = "YardAnimals"
+		add_child(yard)
+		yard.setup(world, clock, nav, common)
 	_sync_duelist()
 	_bind_sound_clock(true)
 
@@ -189,7 +195,7 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife]:
+	for n: Node in [residents, traffic, wildlife, yard]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -198,6 +204,7 @@ func teardown() -> void:
 	residents = null
 	traffic = null
 	wildlife = null
+	yard = null
 	places = null
 	nav = null
 	table = null
@@ -274,6 +281,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		_in_combat_last = fighting
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.tick(dt, threats)
+	if yard != null:
+		yard.tick(dt, threats)
 	tp = _part(parts, "wildlife", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
 	var listener := _listener()
@@ -387,7 +396,7 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
-	for n: Node3D in [residents, traffic, wildlife]:
+	for n: Node3D in [residents, traffic, wildlife, yard]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 
@@ -400,6 +409,8 @@ func drawn_mesh_count() -> int:
 		n += traffic.drawn_mesh_count()
 	if wildlife != null:
 		n += wildlife.drawn_mesh_count()
+	if yard != null:
+		n += yard.drawn_mesh_count()
 	return n
 
 
@@ -410,6 +421,7 @@ func telemetry() -> Dictionary:
 		"residents": residents.counts.duplicate() if residents != null else {},
 		"traffic": traffic.counts.duplicate() if traffic != null else {},
 		"wildlife": wildlife.counts.duplicate() if wildlife != null else {},
+		"yard": yard.counts.duplicate() if yard != null else {},
 		"captions_shown": gate.shown if gate != null else 0, "captions_dropped": gate.dropped if gate != null else 0,
 		"labels_shown": gate.labels_shown if gate != null else 0,
 		"reseats": residents.reseats if residents != null else 0,
