@@ -3,6 +3,13 @@ import os
 env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPPATH=["src/"])
 env["SHLIBPREFIX"] = ""
+# Bit-exact floating point (gdx/src/region mirrors GDScript arithmetic bit for bit, on every platform): no fused
+# multiply-add, no fast-math. These are the defaults of the compilers used here; they are stated so that a later
+# -march or /arch flag cannot change results silently.
+if env.get("is_msvc", False):
+    env.Append(CCFLAGS=["/fp:precise"])
+else:
+    env.Append(CCFLAGS=["-ffp-contract=off"])
 sources = Glob("src/*.cpp") + Glob("src/world/*.cpp") + Glob("src/stream/*.cpp")
 sources += Glob("src/nav/*.cpp")
 sources += Glob("src/region/*.cpp")

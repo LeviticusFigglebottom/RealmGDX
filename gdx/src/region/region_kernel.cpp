@@ -52,15 +52,16 @@ void RegionKernel::setup(const Dictionary &p) {
 	dg = p["dg"];
 	seed = p["seed"];
 	dx0 = p["dx0"]; dz0 = p["dz0"]; d_max = p["d_max"]; x0 = p["x0"]; z0 = p["z0"];
-	water_level = p["water_level"];
 	h = p["h"]; road = p["road"]; bed = p["bed"]; river = p["river"]; slope = p["slope"]; hw = p["hw"]; forest = p["forest"];
+	water = p["water"]; dry = p["dry"]; rock = p["rock"]; moss = p["moss"];
 	kind = p["kind"]; dir = p["dir"];
 	gi = p["cell_x"]; gj = p["cell_z"];
 }
 
-// VoxelTerrainField._material without Belorgard's hand-drawn places (the falls, the square, the town's setts, the
-// quarry, the strip fields): all of them lie inside +-256 m.
-int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh, double rd, double rv, double sl, int unit, int k, double w, int along_z, double fl) const {
+// RegionPageField._page_material: VoxelTerrainField._material without Belorgard's hand-drawn places (the falls, the
+// square, the town's setts, the quarry, the strip fields: all inside +-256 m), with the water level `wl` of the
+// cell's own stretch of river and open ground from the plan's biomes (forest floor, dryness, rock, moss).
+int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh, double rd, double rv, double sl, int unit, int k, double w, double wl, double fl, double dr, double rk, double ms) const {
 	int64_t pi = ci >> 3, pj = cj >> 3, s = seed;
 	double drift = vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401);
 	double blob = vnoise((double)pi * 0.31 + 3.0, (double)pj * 0.31 - 7.0, s + 77);
@@ -68,9 +69,9 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 	int shade = (int)((pr - 0.2) * 6.6);
 	shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
 	int mat = MEADOW;
-	bool wet = rv > 0.5 && hh < water_level + 0.1;
-	if (rv <= 0.5 && hh < water_level + 0.05) {
-		mat = hh < water_level - 1.1 ? SILT : GRAVEL;
+	bool wet = rv > 0.5 && hh < wl + 0.1;
+	if (rv <= 0.5 && hh < wl + 0.05) {
+		mat = hh < wl - 1.1 ? SILT : GRAVEL;
 		shade = 1 + (shade >> 1);
 	} else if (rd < 0.0 && rv > 0.5) {
 		double lat = rd + w;
@@ -86,8 +87,8 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 			else if (lat < 0.75 && edge < 0.34) mat = RUT;
 			else { mat = DIRT; shade = 1 + (shade >> 1); }
 		}
-	} else if (wet || (rv < 2.5 && hh < water_level + 0.6)) {
-		mat = (hh > water_level + 0.3 || blob > 0.5) ? SAND : GRAVEL;
+	} else if (wet || (rv < 2.5 && hh < wl + 0.6)) {
+		mat = (hh > wl + 0.3 || blob > 0.5) ? SAND : GRAVEL;
 		shade = 1 + (shade >> 1);
 	} else if (unit >= 4 || sl > 0.95) {
 		mat = (unit >= 6 || h2(pi >> 1, pj >> 1, s + 9) > 0.35) ? ROCK : MOSS;
@@ -95,10 +96,12 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		mat = VERGE;
 	} else {
 		double blotch = vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517);
-		if (fl > 0.3 + blotch * 0.45) mat = FOREST;
+		if (rk > 0.02 && vnoise(x * 0.09 + 21.0, z * 0.09 - 14.0, s + 531) > 1.0 - rk * 0.46) mat = h2(pi, pj, s + 13) > 0.45 ? SCREE : ROCK;
+		else if (ms > 0.02 && vnoise(x * 0.06 - 9.0, z * 0.06 + 3.0, s + 547) > 1.0 - ms * 0.5) mat = MOSS;
+		else if (fl > 0.3 + blotch * 0.45) mat = FOREST;
 		else if (sl > 0.4) mat = DRY;
-		else if (drift > 0.62) mat = LUSH;
-		else if (drift < 0.3) mat = DRY;
+		else if (drift > 0.62 + dr * 0.3) mat = LUSH;
+		else if (drift < 0.3 + dr * 0.42) mat = DRY;
 	}
 	return mat * 4 + shade;
 }
@@ -112,6 +115,7 @@ Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
 	uint8_t *mp = mm.ptrw(), *rp = rr.ptrw();
 	std::memset(rp, 0, (size_t)nw * nh);
 	const float *H = h.ptr(), *RD = road.ptr(), *BD = bed.ptr(), *RV = river.ptr(), *SL = slope.ptr(), *HW = hw.ptr(), *FO = forest.ptr();
+	const float *WA = water.ptr(), *DY = dry.ptr(), *RK = rock.ptr(), *MS = moss.ptr();
 	const uint8_t *KD = kind.ptr(), *DR = dir.ptr();
 	for (int lj = 0; lj < wh; lj++) {
 		int64_t cj = cj0 + lj - MARGIN;
@@ -129,6 +133,8 @@ Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
 			int r = iz * dg + ix;
 			auto bil = [&](const float *a) { return lerp(lerp(a[r], a[r + 1], tx), lerp(a[r + dg], a[r + dg + 1], tx), tz); };
 			double hh = bil(H), rd = bil(RD), rv = bil(RV), sl = bil(SL);
+			int nr = r + (tz > 0.5 ? dg : 0) + (tx > 0.5 ? 1 : 0);
+			double wl = (double)WA[nr];
 			int unit = 1;
 			bool on_road = false;
 			if (rd < 6.0 && rv > 2.0) {
@@ -136,16 +142,16 @@ Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
 				on_road = rd < 0.9;
 			}
 			if (!on_road) {
-				if (hh < water_level - 0.2) unit = 2;
+				if (hh < wl - 0.2) unit = 2;
 				else if (sl > 1.0) unit = 6;
 				else if (sl > 0.42) unit = 4;
 				else if (sl > 0.11) unit = 2;
 			}
 			hq[(size_t)lj * w + li] = (int)std::round(hh * 4.0 / (double)unit) * unit;
 			if (inner_j && li >= MARGIN && li < MARGIN + nw) {
-				int nr = r + (tz > 0.5 ? dg : 0) + (tx > 0.5 ? 1 : 0);
 				int o = (lj - MARGIN) * nw + (li - MARGIN);
-				mp[o] = (uint8_t)material(ci + gi, cj + gj, x, z, hh, rd, rv, sl, unit, KD[nr], HW[nr], DR[nr], bil(FO));
+				double fl = bil(FO), dr = bil(DY), rk = bil(RK), ms = bil(MS);
+				mp[o] = (uint8_t)material(ci + gi, cj + gj, x, z, hh, rd, rv, sl, unit, KD[nr], HW[nr], wl, fl, dr, rk, ms);
 				if (rd < 1.5 && rv > 2.0) rp[o] = 1;
 			}
 		}
@@ -536,7 +542,99 @@ Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const 
 	return out;
 }
 
+// --------------------------------------------------------------------------------------------------- design grids
+
+void RegionKernel::design_begin(const Ref<RegionDesignKernel> &design, int p_dg, double p_dx0, double p_dz0, int i0, int i1, int j0, int j1, double step) {
+	job_design = design;
+	job_dg = p_dg;
+	job_x0 = p_dx0;
+	job_z0 = p_dz0;
+	job_step = step;
+	job_i0 = CLAMP(i0, 0, p_dg);
+	job_i1 = CLAMP(i1, 0, p_dg);
+	job_j0 = CLAMP(j0, 0, p_dg);
+	job_j1 = CLAMP(j1, 0, p_dg);
+	const size_t total = (size_t)p_dg * p_dg;
+	for (auto &a : job_f) a.assign(total, 0.0f);
+	job_kind.assign(total, 0);
+	job_dir.assign(total, 0);
+}
+
+// RegionPageField._design_row for rows ja..jb-1.
+void RegionKernel::design_rows(int ja, int jb) {
+	if (job_design.is_null()) return;
+	const RegionDesignKernel &D = **job_design;
+	ja = MAX(ja, job_j0);
+	jb = MIN(jb, job_j1);
+	RegionDesignKernel::Out o = {};
+	for (int j = ja; j < jb; j++) {
+		const double z = (double)j * job_step + job_z0;
+		const size_t base = (size_t)j * job_dg;
+		for (int i = job_i0; i < job_i1; i++) {
+			const double x = (double)i * job_step + job_x0;
+			const size_t k = base + i;
+			job_f[0][k] = (float)D.node(x, z, o);
+			job_f[1][k] = (float)o.road;
+			job_f[2][k] = (float)o.bed;
+			job_f[3][k] = (float)(o.edge < 60.0 ? o.edge : 60.0);
+			job_f[5][k] = (float)o.rhw;
+			job_f[6][k] = (float)o.forest;
+			job_f[7][k] = (float)o.water;
+			job_f[8][k] = (float)o.dry;
+			job_f[9][k] = (float)o.rock;
+			job_f[10][k] = (float)o.moss;
+			job_kind[k] = (uint8_t)(int)o.kind;
+			job_dir[k] = (uint8_t)(int)o.dir;
+		}
+	}
+}
+
+Array RegionKernel::design_end() {
+	const int g = job_dg;
+	// Slope over a 4-node baseline inside the filled window, from the stored (32-bit) heights.
+	const std::vector<float> &H = job_f[0];
+	for (int j = job_j0; j < job_j1; j++) {
+		int ja = MAX(job_j0, j - 2), jb = MIN(job_j1 - 1, j + 2);
+		for (int i = job_i0; i < job_i1; i++) {
+			int ia = MAX(job_i0, i - 2), ib = MIN(job_i1 - 1, i + 2);
+			double gx = ((double)H[(size_t)j * g + ib] - (double)H[(size_t)j * g + ia]) / (double)(ib - ia);
+			double gz = ((double)H[(size_t)jb * g + i] - (double)H[(size_t)ja * g + i]) / (double)(jb - ja);
+			job_f[4][(size_t)j * g + i] = (float)std::sqrt(gx * gx + gz * gz);
+		}
+	}
+	PackedFloat32Array *dst[11] = { &h, &road, &bed, &river, &slope, &hw, &forest, &water, &dry, &rock, &moss };
+	Array out;
+	for (int q = 0; q < 11; q++) {
+		PackedFloat32Array a;
+		a.resize((int64_t)job_f[q].size());
+		if (!job_f[q].empty()) std::memcpy(a.ptrw(), job_f[q].data(), sizeof(float) * job_f[q].size());
+		*dst[q] = a;
+		out.push_back(a);
+		std::vector<float>().swap(job_f[q]);
+	}
+	PackedByteArray kd, dr;
+	kd.resize((int64_t)job_kind.size());
+	dr.resize((int64_t)job_dir.size());
+	if (!job_kind.empty()) {
+		std::memcpy(kd.ptrw(), job_kind.data(), job_kind.size());
+		std::memcpy(dr.ptrw(), job_dir.data(), job_dir.size());
+	}
+	kind = kd;
+	dir = dr;
+	out.push_back(kd);
+	out.push_back(dr);
+	std::vector<uint8_t>().swap(job_kind);
+	std::vector<uint8_t>().swap(job_dir);
+	dg = g;
+	job_design.unref();
+	return out;
+}
+
 void RegionKernel::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("design_begin", "design", "dg", "dx0", "dz0", "i0", "i1", "j0", "j1", "step"), &RegionKernel::design_begin, DEFVAL(1.0));
+	ClassDB::bind_method(D_METHOD("design_rows", "ja", "jb"), &RegionKernel::design_rows);
+	ClassDB::bind_method(D_METHOD("design_end"), &RegionKernel::design_end);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("abi"), &RegionKernel::abi);
 	ClassDB::bind_method(D_METHOD("setup", "params"), &RegionKernel::setup);
 	ClassDB::bind_method(D_METHOD("cells", "ci0", "cj0", "nw", "nh"), &RegionKernel::cells);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("mesh_tiles", "field", "tables", "tiles"), &RegionKernel::mesh_tiles);

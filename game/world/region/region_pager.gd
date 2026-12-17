@@ -15,6 +15,7 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const Water := preload("res://world/region/region_water.gd")
 
 var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
 var unload_m := 480.0               # ... and let go beyond this
@@ -37,6 +38,8 @@ class Page:
 	var ready := false
 	var t0 := 0
 	var blocks: Array[Block] = []
+	var busy := 0                    # blocks that are not IDLE
+	var proxy_arrays: Array = []     # per block: the stand-in's mesh arrays, made with the field
 
 
 class Block:
@@ -64,7 +67,7 @@ var design: RegionDesign = null
 var seed_val := 1
 var use_native := true
 var visuals := true
-var open_pages: Array[Vector2i] = [Vector2i(1, 0)]
+var open_pages: Array[Vector2i] = []     # every page of the plan's valley but Belorgard's (RegionDesign.open_pages)
 var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
@@ -74,6 +77,8 @@ var _last_us := 0
 var _did := 0
 var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
 var _all_blocks: Array[Block] = []
+var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block (a page's stand-ins)
 var _commit: Array[Block] = []
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
@@ -85,26 +90,38 @@ var _ring_cols := PackedColorArray()
 
 ## Opens the region round a prepared Belorgard: its design, and the strips of neighbour ground along its open borders
 ## (its own cells are untouched; only its edge meshes and edge collision nodes read the strips).
-func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int) -> void:
+func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}) -> void:
 	var t0 := Time.get_ticks_usec()
 	bel = p_bel
 	seed_val = p_seed
 	design = RegionDesign.new()
-	design.setup(bel, seed_val)
-	for p in open_pages:
-		if absi(p.x) + absi(p.y) == 1:
-			var f := RegionPageField.new()
-			f.setup_page(design, p, seed_val, use_native)
-			f.high_priority = true
-			bel.voxel_field.border[p] = f.border_strip(-p)
+	design.setup(bel, seed_val, p_plan, use_native)
+	open_pages = design.open_pages()
+	stats["design_ms"] = design.setup_ms
+	# Belorgard's eight neighbours are all open: a strip along each side, a corner at each corner.
+	var strips: Array = []
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			if sx != 0 or sz != 0:
+				strips.append(Vector2i(sx, sz))
+	var out: Array = []
+	out.resize(strips.size())
+	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		var p: Vector2i = strips[k]
+		var f := RegionPageField.new()
+		f.setup_page(design, p, seed_val, use_native)
+		f.serial = true
+		out[k] = f.border_strip(-p),
+		strips.size(), -1, true, "region border strips")
+	LoadTrace.wait_group(grp)
+	for k in strips.size():
+		bel.voxel_field.border[strips[k]] = out[k]
 	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
 
 
+## The ground a player may be on: the plan's bounds and the first rise behind them (RegionDesign.playable).
 func bounds() -> Rect2:
-	var r := RegionGrid.page_rect(Vector2i.ZERO)
-	for p in open_pages:
-		r = r.merge(RegionGrid.page_rect(p))
-	return r
+	return design.playable()
 
 
 # ------------------------------------------------------------------ in the world
@@ -115,7 +132,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	visuals = p_visuals
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
-	_water_mat = VoxelOverworld.water_material(RegionDesign.MERE_LEVEL)
+	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	for p in open_pages:
@@ -129,9 +146,6 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				b.at = Vector2i(bx, bz)
 				b.rect = RegionGrid.block_rect(p, b.at)
 				_set_fence(b, true)
-				if visuals:
-					b.proxy = _proxy(b)
-					add_child(b.proxy)
 				pg.blocks.append(b)
 				_all_blocks.append(b)
 	_build_outer_walls()
@@ -142,31 +156,45 @@ func page_field(x: float, z: float) -> RegionPageField:
 	return pg.field if pg != null and pg.ready else null
 
 
-## Ground height at a world point outside Belorgard; the design's height while the page is not built.
+## Ground height at a world point outside Belorgard; the design's height while the page is not built. A bridge's
+## deck counts as ground.
 func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
-	return f.height_at(x, z) if f != null else design.sample_height(x, z)
+	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
+	return maxf(y, design.deck_y_at(x, z))
 
 
+## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
+## down in steps), never one number for a page.
 func water_y(x: float, z: float) -> float:
-	if design._query_river_info(x, z).x > 1.5:
+	var f := page_field(x, z)
+	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
+	if w < -999.0:
 		return -INF
-	return RegionDesign.MERE_LEVEL if ground_y(x, z) < RegionDesign.MERE_LEVEL - 0.08 else -INF
+	return w if (f.height_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
 
 
 func is_walkable(x: float, z: float) -> bool:
 	var f := page_field(x, z)
-	if f == null or f.height_at(x, z) < RegionDesign.MERE_LEVEL - 0.85:
+	if f == null:
+		return false
+	if design.deck_y_at(x, z) > -INF:
+		return true
+	if f.height_at(x, z) < f.water_at(x, z) - 0.85:
 		return false
 	var hr := f.height_range(x, z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
 
 
 func ground_live(x: float, z: float) -> bool:
-	for b in _all_blocks:
-		if b.rect.has_point(Vector2(x, z)):
-			return b.ground_live
-	return false
+	var pid := RegionGrid.page_at(x, z)
+	var pg: Page = pages.get(pid)
+	if pg == null:
+		return false
+	var o := RegionGrid.page_rect(pid).position
+	var bx := clampi(int((x - o.x) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	var bz := clampi(int((z - o.y) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	return pg.blocks[bz * RegionGrid.BLOCKS + bx].ground_live
 
 
 func _exit_tree() -> void:
@@ -211,35 +239,80 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 
 
 func _want_pages(focus: Array[Vector3]) -> void:
+	_near_blocks.clear()
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
+		var d := _distance(RegionGrid.page_rect(p), focus)
+		if d < unload_m + 1.0 or pg.busy > 0:
+			_near_blocks.append_array(pg.blocks)
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
 				pg.ready = true
+				if visuals:
+					_misc_steps.append(_step_proxies.bind(pg, 0))
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
 			continue
-		var d := _distance(RegionGrid.page_rect(p), focus)
 		if pg.field == null and d < FIELD_M:
 			pg.t0 = Time.get_ticks_msec()
 			pg.field = RegionPageField.new()
 			pg.field.setup_page(design, p, seed_val, use_native)
-			for side: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-				var q := p + side
-				if q == Vector2i.ZERO:
-					pg.field.border[side] = _strip_of(bel.voxel_field, -side)
-				elif q in open_pages:
-					var nf := RegionPageField.new()
-					nf.setup_page(design, q, seed_val, use_native)
-					pg.field.border[side] = nf.border_strip(-side)
 			# The page task only hands out work and waits. It runs at high priority so that it never holds a low-priority slot
 			# its own groups need: a 4-thread machine has one such slot, and the page would wait on itself for ever.
-			pg.task = WorkerThreadPool.add_task(pg.field.build_page, true, "region page")
-		elif pg.ready and d > FIELD_DROP_M and pg.blocks.all(func(b: Block) -> bool: return b.state == IDLE):
+			pg.task = WorkerThreadPool.add_task(_page_task.bind(pg), true, "region page")
+		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
 			pg.field = null
 			pg.ready = false
+			pg.proxy_arrays = []
+			for b in pg.blocks:
+				if b.proxy != null:
+					b.proxy.queue_free()
+					b.proxy = null
 			_log("page %s field dropped" % p)
+
+
+## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), the cells,
+## then the stand-in meshes of its blocks.
+func _page_task(pg: Page) -> void:
+	var f := pg.field
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			var side := Vector2i(sx, sz)
+			var q := pg.id + side
+			if side == Vector2i.ZERO:
+				continue
+			if q == Vector2i.ZERO:
+				f.border[side] = _strip_of(bel.voxel_field, -side)
+			elif q in open_pages:
+				var nf := RegionPageField.new()
+				nf.setup_page(design, q, seed_val, use_native)
+				f.border[side] = nf.border_strip(-side)
+	f.build_page()
+	if visuals:
+		var arr: Array = []
+		for b in pg.blocks:
+			arr.append(_proxy_arrays(b, f))
+		pg.proxy_arrays = arr
+
+
+## One block's stand-in a step: the arrays were made on the page's worker.
+func _step_proxies(pg: Page, from: int) -> void:
+	if not pg.ready or pg.proxy_arrays.is_empty() or from >= pg.blocks.size():
+		return
+	var b := pg.blocks[from]
+	if b.proxy == null and not (pg.proxy_arrays[from] as Array).is_empty():
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pg.proxy_arrays[from])
+		var mi := MeshInstance3D.new()
+		mi.name = "Proxy"
+		mi.mesh = mesh
+		mi.material_override = overworld.material()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visible = b.root == null
+		b.proxy = mi
+		add_child(mi)
+	_misc_steps.append(_step_proxies.bind(pg, from + 1))
 
 
 ## A frozen page's own edge cells as the neighbour's border strip.
@@ -261,7 +334,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
 	var best: Block = null
 	var best_d := load_m
-	for b in _all_blocks:
+	for b in _near_blocks:
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
 				WorkerThreadPool.wait_for_task_completion(b.task)
@@ -282,12 +355,17 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 			_commit.append(b)
 	if best != null and busy < JOBS:
 		best.state = WORKING
+		best.page.busy += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
 		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
 
 
 func _run_steps(t0: int) -> void:
+	while not _misc_steps.is_empty():
+		(_misc_steps.pop_front() as Callable).call()
+		if Time.get_ticks_usec() - t0 > COMMIT_US:
+			return
 	while not _commit.is_empty():
 		var b := _commit[0]
 		if b.steps.is_empty():
@@ -299,9 +377,10 @@ func _run_steps(t0: int) -> void:
 				b.out = {}
 			else:
 				b.state = IDLE
+				b.page.busy -= 1
 				stats["unloaded"] += 1
 				_log("block %s %s let go" % [b.page.id, b.at])
-			stats["blocks_live"] = _all_blocks.filter(func(q: Block) -> bool: return q.state == LIVE).size()
+			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
 		var s := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
@@ -336,7 +415,8 @@ func _block_task(b: Block) -> void:
 		_ground_meshes(b, f, tiles, root)
 		mark["ground"] = (Time.get_ticks_usec() - t) / 1000.0
 		t = Time.get_ticks_usec()
-		_water_mesh(gen, tiles, root)
+		_water_mesh(f, tiles, root)
+		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	b.out["col"] = _collision_heights(f, b.at)
@@ -407,14 +487,12 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 		root.add_child(gm)
 
 
-func _water_mesh(gen: VoxelOverworld, tiles: Array[int], root: Node3D) -> void:
-	var out: Array = []
-	out.resize(F.TILES * F.TILES)
+func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
 	var batch := Kit.Batch.new()
 	for t in tiles:
-		gen._water_task(t, out)
-		if not (out[t] as Array).is_empty():
-			batch.add_arrays(out[t], Transform3D.IDENTITY)
+		var a := Water.tile(f, t)
+		if not a.is_empty():
+			batch.add_arrays(a, Transform3D.IDENTITY)
 	if batch.is_empty():
 		return
 	var mi := MeshInstance3D.new()
@@ -423,6 +501,51 @@ func _water_mesh(gen: VoxelOverworld, tiles: Array[int], root: Node3D) -> void:
 	mi.mesh = batch.commit(wm, wm)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
+
+
+## The plan's bridges whose middle lies in this block: a plank deck on trestles with a kerb each side. The road's bed
+## meets the deck at both abutments and the river runs under it (the terrain is never raised across the channel).
+## Plain work until the hamlet lane brings craft to the pages; the deck's collision is a box (_step_deck_body).
+func _bridge_decks(b: Block, root: Node3D) -> void:
+	for bg: Dictionary in _decks_of(b):
+		var p: Vector2 = bg["pos"]
+		var d: Vector2 = bg["dir"]
+		var hl := float(bg["half_len"])
+		var hw := float(bg["half_width"])
+		var top := float(bg["deck_y"])
+		var node := Node3D.new()
+		node.name = "Bridge_%s" % String(bg["id"])
+		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top, p.y))
+		var parts: Array = [[Vector3(0.0, -0.1875, 0.0), Vector3(hl * 2.0, 0.375, hw * 2.0), Color("#6b5236")],
+			[Vector3(0.0, 0.1875, hw - 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")],
+			[Vector3(0.0, 0.1875, -hw + 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")]]
+		var drop := top - float(bg["water_y"]) + 2.5
+		var n_piers := maxi(int(hl * 2.0 / 6.0), 1)
+		for k in range(1, n_piers):
+			var px := -hl + float(k) * hl * 2.0 / float(n_piers)
+			for side: float in [-1.0, 1.0]:
+				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
+			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
+		for part: Array in parts:
+			var bm := BoxMesh.new()
+			bm.size = part[1]
+			var mi := MeshInstance3D.new()
+			mi.mesh = bm
+			mi.position = part[0]
+			var sm := StandardMaterial3D.new()
+			sm.albedo_color = part[2]
+			sm.roughness = 0.9
+			mi.material_override = sm
+			node.add_child(mi)
+		root.add_child(node)
+
+
+func _decks_of(b: Block) -> Array:
+	var out: Array = []
+	for bg: Dictionary in design.bridges:
+		if b.rect.has_point(bg["pos"] as Vector2):
+			out.append(bg)
+	return out
 
 
 const NODES := 257                    # collision nodes per block side (0.5 m)
@@ -547,25 +670,30 @@ static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, c
 
 
 ## The block as the far ring would draw it: 8 m cells, 4 m steps, a skirt down each step. Shown until the block is
-## live (normally beyond the camera's reach); it holds the horizon if streaming ever falls behind.
-func _proxy(b: Block) -> MeshInstance3D:
+## live (normally beyond the camera's reach); it holds the horizon if streaming ever falls behind. Made on the page's
+## worker from the page's own cells; the main thread only wraps the arrays in a mesh (_step_proxies).
+func _proxy_arrays(b: Block, f: RegionPageField) -> Array:
 	const C := 8.0
 	const K := 16
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	var hs := PackedInt32Array()
 	hs.resize((K + 2) * (K + 2))
+	var r := RegionGrid.page_rect(b.page.id)
 	for j in K + 2:
 		for i in K + 2:
-			hs[j * (K + 2) + i] = int(floor(design.sample_height(b.rect.position.x + (float(i) - 0.5) * C, b.rect.position.y + (float(j) - 0.5) * C) / 4.0))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_uv(Vector2(0, 2))
+			var x := clampf(b.rect.position.x + (float(i) - 0.5) * C, r.position.x + 0.5, r.end.x - 0.5)
+			var z := clampf(b.rect.position.y + (float(j) - 0.5) * C, r.position.y + 0.5, r.end.y - 0.5)
+			hs[j * (K + 2) + i] = int(floor(f.height_at(x, z) / 4.0))
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
 	var quad := func(p: Array, n: Vector3, c: Color) -> void:
 		for k: int in [0, 1, 2, 0, 2, 3]:
-			st.set_normal(n)
-			st.set_color(c)
-			st.set_uv(Vector2(0, 2))
-			st.add_vertex(p[k])
+			v.append(p[k])
+			nr.append(n)
+			cl.append(c)
+			uv.append(Vector2(0, 2))
 	for j in K:
 		for i in K:
 			var h := hs[(j + 1) * (K + 2) + i + 1]
@@ -574,7 +702,7 @@ func _proxy(b: Block) -> MeshInstance3D:
 			var x1 := x0 + C
 			var z1 := z0 + C
 			var y := float(h) * 4.0
-			var c := VoxelOverworld._ring_colour(h, int((x0 + 1024.0) / C), int((z0 + 1024.0) / C), _ring_cols, haze)
+			var c := VoxelOverworld._ring_colour(h, (x0 + 1024.0) / C, (z0 + 1024.0) / C, _ring_cols, haze, 0.0)
 			quad.call([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)], Vector3.UP, c)
 			for d in 4:
 				var off: Vector2i = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][d]
@@ -587,12 +715,13 @@ func _proxy(b: Block) -> MeshInstance3D:
 					[Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)],
 					[Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]][d]
 				quad.call(q, Vector3(off.x, 0, off.y), c * 0.9)
-	var mi := MeshInstance3D.new()
-	mi.name = "Proxy"
-	mi.mesh = st.commit()
-	mi.material_override = overworld.material()
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return mi
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = cl
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	return arrays
 
 
 # ------------------------------------------------------------------ commit and release, in main-thread steps
@@ -608,6 +737,8 @@ func _plan_commit(b: Block) -> void:
 		for k in range(0, list.size(), SHAPES_PER_STEP):
 			b.steps.append(_step_flora_shapes.bind(body, list, k))
 		b.steps.append(_step_add_body.bind(b, body))
+	for bg: Dictionary in _decks_of(b):
+		b.steps.append(_step_deck_body.bind(b, bg))
 	b.steps.append(_step_show.bind(b))
 
 
@@ -645,6 +776,14 @@ func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
 
 func _step_add_body(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
+	b.bodies.append(body)
+
+
+func _step_deck_body(b: Block, bg: Dictionary) -> void:
+	var p: Vector2 = bg["pos"]
+	var d: Vector2 = bg["dir"]
+	var body := _box(Vector3(p.x, float(bg["deck_y"]) - 0.25, p.y), Vector3(float(bg["half_len"]) * 2.0, 0.5, float(bg["half_width"]) * 2.0), "Deck_%s" % String(bg["id"]))
+	body.basis = Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x))
 	b.bodies.append(body)
 
 
@@ -714,16 +853,15 @@ func _box(c: Vector3, size: Vector3, node_name: String) -> StaticBody3D:
 	return body
 
 
-## Walls along every page side that has no open page beyond it.
+## The unseen wall round the valley: four boxes just outside the playable square, in the first rise past the plan's
+## bounds, where the ground is already too steep to climb (a pass or the river's gorge is closed by the wall alone).
 func _build_outer_walls() -> void:
-	for p in open_pages:
-		var r := RegionGrid.page_rect(p)
-		var c := r.get_center()
-		for side: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
-			if p + side == Vector2i.ZERO or p + side in open_pages:
-				continue
-			var at := Vector3(c.x + float(side.x) * 257.0, 22.0, c.y + float(side.y) * 257.0)
-			_box(at, Vector3(2.0 if side.x != 0 else 516.0, FENCE_H, 2.0 if side.y != 0 else 516.0), "Wall")
+	var r := design.playable()
+	var c := r.get_center()
+	var far := r.size.x * 0.5 + 1.0
+	for side: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		var at := Vector3(c.x + float(side.x) * far, 60.0, c.y + float(side.y) * far)
+		_box(at, Vector3(2.0 if side.x != 0 else r.size.x + 4.0, 260.0, 2.0 if side.y != 0 else r.size.y + 4.0), "Wall")
 
 
 func _log(s: String) -> void:

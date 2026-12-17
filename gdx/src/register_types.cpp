@@ -33,6 +33,7 @@ static void initialize_realm(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(TerrainStreamer);
 	GDREGISTER_CLASS(PrefabCache);
 	GDREGISTER_CLASS(VoxelNav);
+	GDREGISTER_CLASS(RegionDesignKernel);
 	GDREGISTER_CLASS(RegionKernel);
 }
 static void uninitialize_realm(ModuleInitializationLevel p_level) {}

@@ -190,18 +190,33 @@ func _build_far_ring() -> void:
 	tops.resize(RING_N)
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
+	# Belorgard alone: 8 m cells out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
+	# 16 m cells from the open pages' edge to 768 m past it, hazed by distance from the valley's bounds, so the ring
+	# stands as far off as it looks from wherever in the valley it is seen.
+	var cell := RING_CELL
+	var n := RING_N
+	var half0 := 1024.0
+	var haze_from := 256.0
+	if ring_design != null and ring_design.has_method(&"extent"):
+		var ext: Rect2 = ring_design.call(&"extent")
+		cell = 16.0
+		half0 = ext.end.x + 768.0
+		n = int(half0 * 2.0 / cell)
+		haze_from = float(ring_design.get("half"))
+	rows.resize(n)
+	tops.resize(n)
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	for hx in RING_COLS:
 		cols.append(Color(hx).srgb_to_linear())
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
 		var r := PackedInt32Array()
-		r.resize(RING_N)
+		r.resize(n)
 		var tc := PackedColorArray()
-		tc.resize(RING_N)
-		var z := (float(j) + 0.5) * RING_CELL - 1024.0
-		for i in RING_N:
-			var x := (float(i) + 0.5) * RING_CELL - 1024.0
+		tc.resize(n)
+		var z := (float(j) + 0.5) * cell - half0
+		for i in n:
+			var x := (float(i) + 0.5) * cell - half0
 			var open := absf(x) < 256.0 and absf(z) < 256.0
 			for hr: Rect2 in holes:
 				open = open or hr.has_point(Vector2(x, z))
@@ -209,10 +224,11 @@ func _build_far_ring() -> void:
 				r[i] = -9999
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
-				tc[i] = _ring_colour(r[i], i, j, cols, haze)
+				var d := maxf(absf(x), absf(z))
+				tc[i] = _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
 		rows[j] = r
 		tops[j] = tc,
-		RING_N, -1, true, "voxel far ring")
+		n, -1, true, "voxel far ring")
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
@@ -229,37 +245,37 @@ func _build_far_ring() -> void:
 		cl.append_array(PackedColorArray([c, c, c, c]))
 		uv.append_array(PackedVector2Array([Vector2(0, 2), Vector2(0, 2), Vector2(0, 2), Vector2(0, 2)]))
 		ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
-	for j in RING_N:
+	for j in n:
 		var row: PackedInt32Array = rows[j]
 		var top: PackedColorArray = tops[j]
-		var z0 := float(j) * RING_CELL - 1024.0
-		var z1 := z0 + RING_CELL
+		var z0 := float(j) * cell - half0
+		var z1 := z0 + cell
 		var i := 0
-		while i < RING_N:
+		while i < n:
 			var h := row[i]
 			if h == -9999:
 				i += 1
 				continue
 			var c: Color = top[i] * 1.0
 			var i1 := i + 1
-			while i1 < RING_N and row[i1] == h and top[i1] * 1.0 == c:
+			while i1 < n and row[i1] == h and top[i1] * 1.0 == c:
 				i1 += 1
 			var y := float(h) * RING_STEP
-			var x0 := float(i) * RING_CELL - 1024.0
-			var x1 := float(i1) * RING_CELL - 1024.0
+			var x0 := float(i) * cell - half0
+			var x1 := float(i1) * cell - half0
 			quad.call(Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, c)
 			i = i1
-		for i2 in RING_N:
+		for i2 in n:
 			var h2 := row[i2]
 			if h2 == -9999:
 				continue
 			var y2 := float(h2) * RING_STEP
-			var xa := float(i2) * RING_CELL - 1024.0
-			var xb := xa + RING_CELL
+			var xa := float(i2) * cell - half0
+			var xb := xa + cell
 			var sc: Color = top[i2] * 0.9
 			var nbs: Array[int] = [
-				(row[i2 - 1] if i2 > 0 else h2), (row[i2 + 1] if i2 < RING_N - 1 else h2),
-				((rows[j - 1] as PackedInt32Array)[i2] if j > 0 else h2), ((rows[j + 1] as PackedInt32Array)[i2] if j < RING_N - 1 else h2)]
+				(row[i2 - 1] if i2 > 0 else h2), (row[i2 + 1] if i2 < n - 1 else h2),
+				((rows[j - 1] as PackedInt32Array)[i2] if j > 0 else h2), ((rows[j + 1] as PackedInt32Array)[i2] if j < n - 1 else h2)]
 			for d in 4:
 				var nh := nbs[d]
 				if nh == -9999:
@@ -292,14 +308,15 @@ func _build_far_ring() -> void:
 
 
 ## A far-ring cell's top colour (its sides are this * 0.9). Pure; the ring's worker rows call it.
-static func _ring_colour(h: int, i: int, j: int, cols: PackedColorArray, haze: Color) -> Color:
+## `fi`, `fj`: the cell on the 8 m lattice that starts at world -1024 (fractions allowed); `haze_t`: how far toward
+## the haze, 0..0.62, which the caller measures from the edge of the ground the viewer can stand on.
+static func _ring_colour(h: int, fi: float, fj: float, cols: PackedColorArray, haze: Color, haze_t: float) -> Color:
 	var y := float(h) * RING_STEP
 	# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).
-	var drift := ValleyLandscapeBuilder._vnoise(float(i) * 0.045 + 3.0, float(j) * 0.045 - 7.0, 905)
+	var drift := ValleyLandscapeBuilder._vnoise(fi * 0.045 + 3.0, fj * 0.045 - 7.0, 905)
 	var band := clampi(int((y + drift * 22.0) / 30.0), 0, RING_COLS.size() - 1)
 	var c: Color = cols[band]
-	var d := maxf(absf((float(i) + 0.5) * RING_CELL - 1024.0), absf((float(j) + 0.5) * RING_CELL - 1024.0))
-	c = c.lerp(haze, clampf((d - 256.0) / 1100.0, 0.0, 0.62))
+	c = c.lerp(haze, haze_t)
 	return c * 1.0
 
 
@@ -403,6 +420,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					"pine": vname = "pine_a" if pick < 0.4 else ("pine_b" if pick < 0.8 else "birch_a")
 					"spruce": vname = "pine_b" if pick < 0.6 else "pine_a"
 					"willow": vname = "birch_a" if pick < 0.5 else "oak_b"
+					"birch": vname = "birch_a" if pick < 0.82 else "oak_b"    # region pages only (RegionDesign)
 					_: vname = "oak_a" if pick < 0.45 else ("oak_b" if pick < 0.86 else "birch_a")
 			else:
 				var p_under := fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + float(b["rock_weight"]) * 0.05

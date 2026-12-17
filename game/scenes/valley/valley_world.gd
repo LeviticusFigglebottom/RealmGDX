@@ -260,7 +260,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
-		region.prepare(landscape, world_seed_val)
+		region.prepare(landscape, world_seed_val, RegionDesign.plan_for(session, settlement_id, world_seed_val, opts))
 		world_bounds = region.bounds()
 
 	_stage("prepare_field")
@@ -292,8 +292,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		_terrain_root.add_child(overworld)
 		if region != null:
 			overworld.ring_design = region.design
-			for rp in region.open_pages:
-				overworld.ring_holes.append(RegionGrid.page_rect(rp))
+			overworld.ring_holes.append(region.design.extent())
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
 		if region != null:
