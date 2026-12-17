@@ -70,8 +70,11 @@ func _main() -> void:
 		pc.set_view(&"fp")
 		pc.cam_yaw = -PI * 0.5
 		pc.cam_pitch = -0.04
-		await _wait(75)
-		await _film("rest", 24)
+		await _wait(60)
+		_lv.call("action_select_weapon_slot", 1)
+		await _wait(20)
+		_lv.call("action_select_weapon_slot", 2)
+		await _film("out", 24)
 		pc.input_enabled = true
 		Input.action_press(&"move_forward")
 		await _film("walk", 45)

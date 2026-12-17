@@ -20,7 +20,7 @@ const FIST := RigPhysique.FIST / 16.0         # wrist to the centre of what is g
 ## One slant for every handle: it is in VoxelGear.GRIP_FRAME, and RigPoseKit turns the hand back by it.
 const SLANT := VoxelGear.GRIP_SLANT
 ## Where the bowstring runs through the draw hand's hooked fingers, in this frame (the string itself runs along z).
-const STRING_AT := Vector3(-0.0235, -0.1285, 0.0)
+const STRING_AT := Vector3(-0.0415, -0.1165, 0.0)
 
 ## Handles: half thickness and half depth, and how loosely they are held. The forms (voxel_gear_forms.json) are drawn to
 ## these where the hands go; test_hand_grip measures the gap on the built weapons.
@@ -83,6 +83,8 @@ static func build(shape: StringName, right: bool, size: float, what: StringName,
 	h._drop = FIST / size - FIST
 	if shape == &"cuff":
 		h._cuff(coarse)
+	elif shape == &"sleeve":
+		h._long_sleeve()
 	else:
 		h._make(shape, handle, coarse, lost)
 	_lock.lock()
@@ -198,7 +200,7 @@ func _bends(shape: StringName, i: int, mid: float, handle: Dictionary, slant: fl
 		return _wrap(Vector3(mid - 0.001, -float(f.y) - _drop, f.z), f.l, float(f.z), handle, slant, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
 	if shape == &"draw":
 		# three fingers hooked under the string at their first joint, the little one folded
-		return [0.30, 1.50, 0.75] if i < 3 else [0.95, 1.55, 0.9]
+		return [0.78, 1.58, 1.10] if i < 3 else [1.20, 1.60, 1.0]
 	if shape == &"easy":
 		# half closed: a hand that waits
 		return [[0.50, 0.80, 0.45], [0.60, 0.88, 0.50], [0.70, 0.95, 0.52], [0.80, 1.00, 0.55]][i]
@@ -428,7 +430,7 @@ func _thumb(shape: StringName, handle: Dictionary, mid: float, coarse: bool, res
 		# over the fingers: past the handle on its arm side, then down across the first two, resting on them
 		var hx: float = handle.hx
 		if shape == &"bow":
-			pts = [[mid - 0.012, -0.026, 0.022], [0.002, -0.042, 0.046], [-hx - 0.006, -0.056, 0.050], [-hx - 0.016, -0.078, 0.040]]
+			pts = [[mid - 0.012, -0.026, 0.022], [-0.004, -0.040, 0.045], [-hx - 0.009, -0.054, 0.050], [-hx - 0.014, -0.090, 0.051]]        # forward, beside the bow
 		elif shape == &"thin":
 			# along the top of a rein, pressing it onto the first finger
 			pts = [[mid - 0.010, -0.026, 0.022], [0.000, -0.045, 0.043], [-0.010, -0.064, 0.050], [-0.016, -0.090, 0.046]]
@@ -438,7 +440,7 @@ func _thumb(shape: StringName, handle: Dictionary, mid: float, coarse: bool, res
 			var b := rest[1] + Vector3(-0.0100, _drop, -0.008)
 			pts = [[mid - 0.014, -0.020, 0.018], [0.000, -0.033, 0.037], [a.x, a.y, a.z], [b.x, b.y, b.z]]
 	elif shape == &"draw":
-		pts = [[mid - 0.008, -0.026, 0.022], [-0.010, -0.050, 0.038], [-0.028, -0.074, 0.030], [-0.034, -0.092, 0.012]]
+		pts = [[mid - 0.008, -0.026, 0.022], [-0.020, -0.042, 0.030], [-0.034, -0.062, 0.014], [-0.036, -0.074, -0.012]]        # folded across the palm
 	elif shape == &"cast":
 		pts = [[mid - 0.008, -0.026, 0.020], [-0.010, -0.050, 0.052], [-0.020, -0.078, 0.076], [-0.026, -0.103, 0.088]]
 	else:
@@ -497,6 +499,51 @@ func _cuff(coarse: bool) -> void:
 		return
 	_sleeve([[0.050, 0.0160, 0.0170, 0.0], [0.053, 0.0385, 0.0400, 0.0], [0.046, 0.0385, 0.0400, 0.0]], 8, 2.0, coarse)
 	_sleeve([[0.046, 0.0378, 0.0392, 0.0], [0.006, 0.0288, 0.0318, 0.0], [0.007, 0.0215, 0.0245, 0.0]], 8, 0.7, coarse)
+
+
+## First person: the whole arm behind the hand, from the wrist to out of the view, in long clean planes of one tone each.
+## `kind`: &"plate" (metal: overlapping bands), &"skin", &"cloth" with a turned hem, or &"tucked" into a glove.
+func _long_sleeve() -> void:
+	if kind == &"plate":
+		for i in 6:
+			var y := 0.030 + 0.048 * i
+			var w := 0.0330 + 0.0030 * i
+			_sleeve([[y, w - 0.004, w - 0.002, 0.0], [y, w, w + 0.002, 0.0], [y + 0.052, w + 0.0015, w + 0.0035, 0.0]], 8, 0.8 if i % 2 == 0 else 1.15, false)
+		_sleeve([[0.31, 0.047, 0.050, 0.0], [1.30, 0.064, 0.066, 0.0]], 8, 1.6, false)
+		return
+	var slim := 0.88 if kind == &"skin" else 1.0
+	if kind == &"cloth":                                # over a bare wrist; in a glove's cuff the sleeve just goes in
+		_sleeve([[0.028, 0.026, 0.028, 0.0], [0.028, 0.0345, 0.0365, 0.0], [0.050, 0.0360, 0.0380, 0.0], [0.050, 0.0330, 0.0350, 0.0]], 8, 0.45, false)
+	_sleeve([[0.005 if kind == &"skin" else 0.045, 0.0325 * slim, 0.0345 * slim, 0.0], [0.17, 0.0430 * slim, 0.0455 * slim, 0.0]], 8, 1.0, false)
+	_sleeve([[0.17, 0.0430 * slim, 0.0455 * slim, 0.0], [0.29, 0.0480 * slim, 0.0500 * slim, 0.0]], 8, 1.25, false)
+	_sleeve([[0.29, 0.0480 * slim, 0.0500 * slim, 0.0], [1.30, 0.0640 * slim, 0.0660 * slim, 0.0]], 8, 1.0, false)
+
+
+## What the sculpted forearm wears, read from its own mesh: the tone and surface that cover most of it.
+static func sleeve_of(arm: ArrayMesh) -> Dictionary:
+	var a := arm.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var area := {}
+	var sum := {}
+	for t in range(0, ix.size(), 3):
+		var w := (v[ix[t + 1]] - v[ix[t]]).cross(v[ix[t + 2]] - v[ix[t]]).length()
+		var kind_at := int(uv[ix[t]].y) & 255
+		var c := col[ix[t]]
+		area[kind_at] = float(area.get(kind_at, 0.0)) + w
+		sum[kind_at] = (sum.get(kind_at, Color(0, 0, 0, 0)) as Color) + Color(c.r * w, c.g * w, c.b * w, 0.0)
+	var most := -1
+	for k: int in area:
+		if most < 0 or float(area[k]) > float(area[most]):
+			most = k
+	var all: Color = sum[most]
+	var n := float(area[most])
+	var ramp: Array = []
+	for k: float in [1.18, 1.0, 0.80, 0.62]:
+		ramp.append(Color(all.r / n * k, all.g / n * k, all.b / n * k))
+	return {ramp = ramp, surface = float(most), kind = &"plate" if most == VoxelPalette.Surface.METAL else &"skin" if most == VoxelPalette.Surface.SKIN else &"cloth"}
 
 
 func _sleeve(rows: Array, sides: int, tone: float, coarse: bool) -> void:

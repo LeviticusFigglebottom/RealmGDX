@@ -225,14 +225,14 @@
 "recurve_bow": {
  "kind": "bow", "socket": "weapon_l", "data_row": "wpn.ranged.longbow", "hands": 2, "length_vox": 18, "cell_m": 0.0104166667,
  "doc": "Yew limbs that sweep back and turn away again at the horn ears, a leather riser, sinew bindings. The limbs keep their length as they bend and the string keeps its own.",
- "markers": {"pivot": [0, 56.25]},
- "bow": {"limb": [[0, 5], [1.2, 12], [5.6, 23], [12.6, 34], [18.75, 43.75], [18.6, 50], [13.6, 55.6]], "nock": [18.75, 43.75], "string_y": [18.75, 50], "lean": 0.7, "steps": 9, "string_r": 0.28},
+ "markers": {"pivot": [0, 51.0]},
+ "bow": {"mid": 56.25, "limb": [[0.6, 10], [1.2, 13], [5.6, 23], [12.6, 34], [18.75, 43.75], [18.6, 50], [13.6, 55.6]], "nock": [18.75, 43.75], "string_y": [18.75, 50], "lean": 0.7, "steps": 9, "string_r": 0.28},
  "bounds": [[-4, -8, -2], [4, 42, 115]],
  "parts": [
-  {"name": "limbs", "op": "limbs", "role": "yew", "mid": 56.25, "r": [[0, 1.5], [0.35, 1.05], [0.75, 0.75], [1, 0.6]], "flat": 1.7, "s": {"k": "facet", "s": [0.4, 1, 2]},
-   "tip": [{"span": [0.83, 1.0], "role": "horn", "r": 0.75, "flat": 1.2, "s": 0.6}, {"span": [0.74, 0.79], "role": "cord", "r": 0.95, "flat": 1.6, "s": 1.6}, {"span": [0.40, 0.43], "role": "cord", "r": 1.2, "flat": 1.7, "s": 1.6}, {"span": [0.16, 0.19], "role": "fitting", "r": 1.5, "flat": 1.6, "s": 0.8}]},
-  {"name": "riser", "op": "loft", "role": "leather", "r": [[48, 1.5, 1.6], [53, 1.6, 1.83], [59, 1.6, 1.83], [65, 1.5, 1.6]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
-  {"name": "arrow rest", "op": "box", "role": "horn", "x": [-2.6, -1.6], "y": [-1.2, 1.2], "z": [57, 58.2], "s": 0.8}
+  {"name": "limbs", "op": "limbs", "role": "yew", "mid": 56.25, "r": [[0, 1.25], [0.1, 1.4], [0.35, 1.05], [0.75, 0.75], [1, 0.6]], "flat": 1.7, "s": {"k": "facet", "s": [0.4, 1, 2]},
+   "tip": [{"span": [0.83, 1.0], "role": "horn", "r": 0.75, "flat": 1.2, "s": 0.6}, {"span": [0.74, 0.79], "role": "cord", "r": 0.95, "flat": 1.6, "s": 1.6}, {"span": [0.40, 0.43], "role": "cord", "r": 1.2, "flat": 1.7, "s": 1.6}, {"span": [0.0, 0.05], "role": "fitting", "r": 1.75, "flat": 1.35, "s": 0.8}]},
+  {"name": "riser", "op": "loft", "role": "leather", "r": [[44.5, 1.6, 1.8], [47, 1.6, 1.83], [57, 1.6, 1.83], [61, 1.75, 2.0], [68, 1.6, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
+  {"name": "arrow rest", "op": "box", "role": "horn", "x": [1.5, 2.6], "y": [-0.9, 0.9], "z": [55.2, 56.0], "s": 0.8}
  ]
 },
 

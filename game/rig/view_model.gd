@@ -29,7 +29,6 @@ const S := 1.0 / 16.0
 const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
 const VM_RENDER_LAYER := 1         # main camera pass render layer (drawn directly by main Camera3D)
 const VM_FOV := 62.0
-const SLEEVE_LONG := 5.0           # how many times its length the sculpted upper sleeve is drawn in first person
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
@@ -92,6 +91,7 @@ var _ride_cur := 0.0               # 0..1 the hands on the reins (smoothed)
 var _edge_w := 0.0                 # 0..1 how much the fist rolls the edge onto the blade's travel (live swing)
 var _edge_dir := Vector3.ZERO      # anchor space: where the tip is travelling
 var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
+var _out_t := 1.0                  # drawing the weapon: 0 at the hip or on the back .. 1 in the hold
 var _laid := 1.0                   # bow: the next arrow on the string (0 none .. 1 there)
 var _board := {}                   # the shield's smoothed place (ViewStances.board)
 var _tip_prev := Vector3.ZERO
@@ -221,10 +221,8 @@ func _sculpt_arms() -> void:
 
 func _arms_ready(job: FigureModel.ArmJob) -> void:
 	FigureModel.finished(job)
-	var joints: Dictionary = _desc.joints
 	for side: String in ["_r", "_l"]:
 		var arm := arm_r if side == "_r" else arm_l
-		var hand_j: Vector3 = joints[StringName("hand" + side)]
 		if not job.meshes.has(StringName("lower_arm" + side)):
 			continue
 		var fore := arm.get_node("Fore") as Node3D
@@ -244,19 +242,11 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 			cuff.mesh = job.meshes[StringName("hand%s_cuff" % side)]
 			cuff.set_surface_override_material(0, _vm_mat)
 			fore.add_child(cuff)
-		for b: String in ["lower_arm", "upper_arm"]:
-			var key := StringName(b + side)
-			if job.meshes.has(key):
-				var mi := MeshInstance3D.new()
-				mi.mesh = job.meshes[key]
-				mi.set_surface_override_material(0, _vm_mat)
-				mi.position = ((joints[key] as Vector3) - hand_j) * S
-				if b == "upper_arm":
-					# Drawn out from the elbow, so the sleeve runs off the screen and its closed end is never seen.
-					var elbow := ((joints[StringName("lower_arm" + side)] as Vector3) - hand_j).y * S
-					mi.scale.y = SLEEVE_LONG
-					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
-				fore.add_child(mi)
+		var sleeve := MeshInstance3D.new()                # from the wrist to out of the view
+		sleeve.name = "Sleeve"
+		sleeve.mesh = job.meshes[StringName("lower_arm" + side)]
+		sleeve.set_surface_override_material(0, _vm_mat)
+		fore.add_child(sleeve)
 		apply_viewmodel_shader(arm)
 
 
@@ -415,6 +405,8 @@ func set_family(f: StringName) -> void:
 ## right-hand socket and automatically applies `viewmodel_depth.gdshader` recursively.
 func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> void:
 	_ensure_built()
+	if custom_weapon != null and custom_weapon != weapon and player != null:
+		_out_t = 0.0
 	if weapon != null and weapon != custom_weapon:
 		weapon.queue_free()
 		weapon = null
@@ -483,8 +475,10 @@ func _rekit() -> void:
 
 ## How far up the haft from the butt hand's place the right hand holds it (0 for one hand).
 func _upper() -> float:
-	var gl := weapon.get_node_or_null("GripL") as Node3D if weapon != null and fp_kit in [&"two_hand", &"polearm"] else null
-	return gl.position.y + float(ViewStances.CHOKE.get(StringName(String(weapon.get_meta(&"archetype", ""))), 0.0)) if gl != null else 0.0
+	if weapon == null:
+		return 0.0
+	var gl := weapon.get_node_or_null("GripL") as Node3D if fp_kit in [&"two_hand", &"polearm"] else null
+	return (gl.position.y if gl != null else 0.0) + float(ViewStances.CHOKE.get(StringName(String(weapon.get_meta(&"archetype", ""))), 0.0))
 
 
 ## From the right fist to the weapon's end (m).
@@ -686,11 +680,21 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		target = _kit_pose(&"ready")
 
 	var draw := 0.0
+	var loosed := -1.0                   # bow: seconds since the arrow left (-1 none)
 	if fp_kit == &"bow" and weapon != null:
 		draw = clampf(float(weapon.get(&"draw_amount")), 0.0, 1.0)
+		loosed = float(player.anim._bow_rel_t) if player != null and player.get("anim") != null else -1.0
 		exact = false                    # the bow is aimed and drawn, never swung
 
+	var tipped := 0.0                    # sprinting: lowered and tipped (a hold of its own), pumping below
+	if player != null and player.get("anim") != null and not exact and state in [&"ready", &"relaxed"] and fp_kit != &"bow":
+		tipped = smoothstep(0.5, 1.0, float(player.anim.run_w)) * float(player.anim.gait_w)
+		target = _between(target, _kit_pose(&"sprint"), tipped)
 	var k := 1.0 if (exact or dt <= 0.0) else (1.0 - exp(-16.0 * dt))
+	_out_t = 1.0 if exact or dt <= 0.0 or state_override != &"" else minf(_out_t + dt / ViewStances.DRAW_T, 1.0)
+	if _out_t < 1.0 and fp_kit != &"bow":
+		target = _between(ViewStances.drawn_from(fp_kit), target, smoothstep(0.0, 1.0, _out_t))
+		k = 1.0
 	for key in [&"grip", &"blade", &"fore"]:
 		var b: Vector3 = target.get(key, ViewStances.FORE)
 		var a: Vector3 = _cur.get(key, b)
@@ -713,22 +717,20 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		grip = grip.lerp((ViewStances.RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
 		_cur.blade = (_cur.blade as Vector3).normalized().slerp((ViewStances.RIDE_R.blade as Vector3).normalized(), _ride_cur)
 	# Standing: breath. Walking: a figure of eight in time with the steps. Sprinting: lowered, tipped and pumping.
-	var tipped := 0.0
 	var bob_off := Vector3.ZERO
 	if player != null and player.get("anim") != null:
 		var anim: RigAnimator = player.anim
 		var bob := anim.gait_w * (0.75 + 0.25 * anim.run_w) * sway_strength      # the head-bob setting, 0 under motion reduction
 		bob_off = Vector3(sin(anim.phase) * 0.034, -absf(cos(anim.phase)) * 0.040, 0.0) * bob
 		bob_off += Vector3(sin(anim.t * 0.8) * 0.004, sin(anim.t * 1.6) * 0.007, 0.0) * (1.0 - 0.6 * anim.gait_w)
-		if not exact and state in [&"ready", &"relaxed"] and fp_kit != &"bow":
-			tipped = smoothstep(0.6, 1.0, anim.run_w) * anim.gait_w * (1.0 - _ride_cur)
-			bob_off += Vector3(0.02, -0.07 + 0.030 * sin(anim.phase * 2.0), 0.05 * sin(anim.phase)) * tipped * Vector3(1.0, 1.0, sway_strength)
+		if tipped > 0.0:
+			bob_off += Vector3(0.016 * sin(anim.phase), 0.050 * sin(anim.phase * 2.0), 0.070 * sin(anim.phase)) * tipped * sway_strength
 	grip += bob_off
 
 	# Apply damped mouse-look inertia lag and recoil kick
 	grip += sway_offset + recoil_offset
 	var blade_dir: Vector3 = (_cur.blade as Vector3).normalized()
-	var total_rot := sway_rot + recoil_rot + Vector3(-0.22, 0.0, 0.30) * tipped
+	var total_rot := sway_rot + recoil_rot
 	if total_rot.length_squared() > 1e-8:
 		blade_dir = (Basis.from_euler(total_rot) * blade_dir).normalized()
 
@@ -743,7 +745,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	if off != &"" and arm_l.visible:
 		var row := off if off == &"bow" else &"empty"
 		var lt := ViewStances.off(row, &"cast" if casts else &"swing" if busy else state)
-		if off == &"bow" and draw > 0.0:
+		if off == &"bow" and loosed >= 0.0 and draw <= 0.0:
+			# the arm stays out for a moment after the arrow, then the bow sinks
+			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), 1.0 - smoothstep(0.34, 0.68, loosed))
+		elif off == &"bow" and draw > 0.0:
 			lt = _mix_off(lt, ViewStances.off(&"bow", &"drawn"), smoothstep(0.0, 0.35, draw))
 		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
 		_cur_l = lt.duplicate() if _cur_l.is_empty() else _mix_off(_cur_l, lt, kl)
@@ -767,7 +772,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		arm_l.transform = Transform3D(hand, lgrip - hand * (arm_l.get_node("Socket") as Node3D).position)
 		_point_sleeve(arm_l, arm_l.position + ly)
 		if shield != null:
-			_place_board(&"swing" if exact else state, bob_off * Vector3(-1.0, 1.0, 1.0) + (sway_offset + recoil_offset) * 0.6 + _off_counter(off), dt)
+			_place_board(&"swing" if exact else state, bob_off * Vector3(-1.0, 1.0, 1.0) + sway_offset * 0.6 + recoil_offset + _off_counter(off) + Vector3(0.0, -0.6 * (1.0 - smoothstep(0.0, 1.0, _out_t)), 0.0), dt)
 
 	var string_w := 0.0
 	var on_string := Transform3D.IDENTITY
@@ -784,10 +789,12 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			on_string = Transform3D(hb, np - hb * HandMesh.string_at(true, _hand_size()))
 			string_w = smoothstep(0.0, 0.35, draw)
 	if fp_kit == &"bow" and weapon != null:
-		var gone := player != null and player.get("anim") != null and float(player.anim._bow_rel_t) >= 0.0
-		_laid = 1.0 if dt <= 0.0 else move_toward(_laid, 0.0 if gone else 1.0, dt * (30.0 if gone else 3.5))
+		var gone := loosed >= 0.0
+		_laid = (1.0 if player == null else _laid) if dt <= 0.0 else move_toward(_laid, 0.0 if gone else 1.0, dt * (30.0 if gone else 3.5))
 		weapon.set(&"laid", smoothstep(0.0, 1.0, _laid))
-		weapon.call(&"set_draw_amount", draw)
+		weapon.set(&"empty", gone and draw <= 0.0)
+		# the string and the limbs ring out
+		weapon.call(&"set_draw_amount", draw if loosed < 0.0 or draw > 0.0 else 0.16 * exp(-loosed * 9.0) * (0.5 + 0.5 * cos(loosed * 95.0)))
 	var shake := _bow_fp(grip) if fp_kit == &"bow" and weapon != null else Vector3.ZERO
 
 	_rest_edge = _rest_edge.lerp((target.get("edge", Vector3.ZERO) as Vector3) * (1.0 - _ride_cur), 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0)
@@ -930,7 +937,7 @@ func _on_anim_event(kind: StringName, info: Dictionary) -> void:
 					kick_view(Vector3(0.030, 0.0, 0.025))
 				_:
 					# Driven back into the body.
-					add_recoil(Vector3(0.0, -0.10, 0.42) * hk, Vector3(0.36, 0.0, 0.08) * hk)
+					add_recoil(Vector3(0.0, -0.12, 0.70) * hk, Vector3(0.36, 0.0, 0.08) * hk)
 					kick_view(Vector3(0.014, 0.0, 0.006) * hk)
 		&"flinch":
 			var d: Vector3 = info.get("local_dir", Vector3(0, 0, -1))
@@ -1031,16 +1038,30 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 		b = _pose_for(keys[i + 1][1], ready)
 		home = _is_ready_key(keys[i + 1][1]) and not _is_ready_key(keys[i][1])
 		f = float(seg[1])
-		if i >= 2:
-			# Past the contact the eye needs longer than the body to see the weapon leave the view: the arm runs on to
-			# the end of its arc through the first moments of the hold. The contact itself stays where it is.
-			var live := float((c.active as Array)[1]) - float(c.windup)
-			var late := (ct - float(c.windup) - live * (1.0 - pow(0.5, 1.0 / RigCombatMotion.STRIKE_POW))) / (live * 0.63 + (0.10 if fsm.heavy else 0.07))
-			var out := 1.0 - pow(1.0 - clampf(late, 0.0, 1.0), 1.6)
-			if i == 2:
-				f = out
-			else:
-				a = _between(_pose_for(keys[2][1], ready), a, out)
+		# The contact stays where the body has it; before and after it the eye needs longer than the body to read the cut: the
+		# arm sets out in the last moment of the wind-up and runs on to the end of its arc through the first of the hold.
+		var w := float(c.windup)
+		var live := float((c.active as Array)[1]) - w
+		var hit := w + live * (1.0 - pow(0.5, 1.0 / RigCombatMotion.STRIKE_POW))
+		var early := 0.0 if fsm.charging else (0.09 if fsm.heavy else 0.06)
+		if i <= 1 and ct > w - early:
+			i = 1
+			a = _pose_for(keys[1][1], ready)
+			b = _pose_for(keys[2][1], ready)
+			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.35)
+		elif i == 0:
+			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001))
+		else:
+			var late := clampf((ct - hit) / (live * 0.63 + (0.16 if fsm.heavy else 0.10)), 0.0, 1.0)
+			f = late * (1.6 - 0.6 * late)
+			if i == 3:
+				a = _between(_pose_for(keys[2][1], ready), a, f)
+		if i == 3:
+			# Home at leisure: quick while nobody sees it, slow into the hold.
+			var a1 := float((c.active as Array)[1])
+			var hold := RigCombatMotion.HOLD_HEAVY if fsm.heavy else RigCombatMotion.HOLD_LIGHT
+			var u := clampf(((ct - a1) / maxf(float(c.length) - a1, 0.0001) - hold) / (1.0 - hold), 0.0, 1.0)
+			f = 1.0 - pow(1.0 - u * u * (2.0 - u), 1.5)
 	elif ct > float(keys[0][0]):
 		a = _pose_for(keys[-1][1], ready)
 		b = a
@@ -1052,21 +1073,27 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 				f = (ct - float(keys[i][0])) / maxf(float(keys[i + 1][0]) - float(keys[i][0]), 0.0001)
 				f = f * f * (3.0 - 2.0 * f)
 				break
-	var mix := _between(a, b, f)
-	var grip: Vector3 = mix.grip
-	var fb := f
+	var out := _between(a, b, f)
 	if home:
-		# The recovery comes back low, under the target, and the blade only rises once the hand is home,
-		# so the cut crosses the middle of the screen once (at the hit) and not again on the way back.
-		grip.y -= sin(f * PI) * (0.85 if fp_kit in [&"two_hand", &"polearm"] else 0.45)
-		fb = f * f * f
-	var blade := (a.blade as Vector3).normalized().slerp((b.blade as Vector3).normalized(), fb).normalized()
-	var fore := (a.fore as Vector3).slerp(b.fore, fb).normalized()
+		# The way back runs along the bottom of the view, the fist first and the point hanging, and the blade rises only at the
+		# right: the weapon crosses the middle of the screen once (at the hit) and not again on its way home.
+		var low := ViewStances.lay(ViewStances.HOMEWARD.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.HOMEWARD.one, 1.0)
+		out = _between(_between(a, low, minf(f * 1.6, 1.0)), _between(low, b, f), f)
+	var grip: Vector3 = out.grip
 	if fsm.state == ActionFSM.State.WINDUP and fsm.charge() > 0.0:
 		var deep := fsm.charge() * 0.15
 		grip += (grip - (ready.grip as Vector3)) * deep
 	grip += _swing_body(c, fsm)
-	return {grip = grip, blade = blade, fore = fore, edge = (a.edge as Vector3).lerp(b.edge, fb)}
+	out.grip = grip
+	return out
+
+
+## Where the world's camera sees what the view model draws at `p` (a world place on it): its shader has a field of view of
+## its own, so an effect of the world that belongs on the blade has to be moved out (or in) by the ratio of the two.
+static func seen_at(cam: Camera3D, p: Vector3) -> Vector3:
+	var l := cam.global_transform.affine_inverse() * p
+	var k := tan(deg_to_rad(cam.fov) * 0.5) / tan(deg_to_rad(VM_FOV) * 0.5)
+	return cam.global_transform * Vector3(l.x * k, l.y * k, l.z)
 
 
 static func _between(a: Dictionary, b: Dictionary, f: float) -> Dictionary:
@@ -1134,7 +1161,7 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 		var other := StringName(String(gd) + String(tail).substr(cut)) if cut > 0 else tail
 		if gd != (player.fsm as ActionFSM).dir and (ViewStances.SWINGS.one as Dictionary).has(other):
 			tail = other
-	return ViewStances.key(fp_kit, tail, _length())
+	return ViewStances.key(fp_kit, tail, _length(), StringName(String(weapon.get_meta(&"archetype", ""))) if weapon != null else &"")
 
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back

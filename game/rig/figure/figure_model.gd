@@ -236,7 +236,7 @@ class Job extends RefCounted:
 ## thread when `meshes` {bone: ArrayMesh} can be used.
 class ArmJob extends Job:
 	signal ready
-	const BONES: Array[StringName] = [&"lower_arm_r", &"upper_arm_r", &"lower_arm_l", &"upper_arm_l"]
+	const BONES: Array[StringName] = [&"lower_arm_r", &"lower_arm_l"]      # the sleeves: HandMesh's long one, in what each forearm wears
 	var meshes := {}
 
 	func run() -> void:
@@ -246,7 +246,10 @@ class ArmJob extends Job:
 			for b: StringName in BONES:
 				var m := model.bone_mesh(b)
 				if m != null:
-					meshes[b] = m
+					var wear := HandMesh.sleeve_of(m)
+					if wear.kind == &"cloth" and HandMesh.wear_of(model.sculpt).kind != &"skin":
+						wear.kind = &"tucked"
+					meshes[b] = FigureModel._plain(HandMesh.build(&"sleeve", b == &"lower_arm_r", HandMesh.size_of(model.sculpt), wear.kind).arrays(wear))
 			for side: String in ["_r", "_l"]:
 				for shape: StringName in HandMesh.SHAPES.keys() + HandMesh.VIEW_SHAPES:
 					var m := model.hand_mesh(shape, side == "_r")

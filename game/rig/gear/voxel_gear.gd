@@ -68,7 +68,9 @@ static var _mesh_cache := {}
 ## Interactive bow: the limbs bend through the exported draw steps (rest to full; a step's mesh is built the
 ## first time it is shown), while the nock marker and the nocked arrow slide smoothly between them.
 class BowRig extends Node3D:
+	const ARROW_SIDE := 0.0205      # from the riser's middle to the shaft
 	var draw_amount := 0.0
+	var empty := false              # first person: the arrow has gone, only the string moves
 	var laid := 0.0                 # first person: an arrow lies ready on the undrawn bow (0 none .. 1 on the string)
 	var mesh_inst: MeshInstance3D
 	var nock: Marker3D
@@ -94,9 +96,12 @@ class BowRig extends Node3D:
 		var b: Vector3 = frames[mini(i + 1, frames.size() - 1)].nock
 		nock.position = a.lerp(b, k - float(i))
 		if arrow_node != null:
-			var on := 1.0 if draw_amount > 0.02 else laid
+			var on := 1.0 if draw_amount > 0.02 and not empty else laid
 			arrow_node.visible = on > 0.02
-			arrow_node.position = nock.position - Vector3(0.0, 0.0, 0.6 * (1.0 - on))      # it slides on from behind
+			# It lies against the bow's left side, on top of the hand, and slides on from behind.
+			var along := (Vector3(ARROW_SIDE, nock.position.y, 0.0) - nock.position).normalized()
+			arrow_node.basis = Basis(Vector3.UP.cross(along).normalized(), Vector3.UP, along)
+			arrow_node.position = nock.position - along * 0.6 * (1.0 - on)
 
 
 ## Interactive staff: the crystal's glow voxels brighten with charge (an instance parameter on the shared
