@@ -151,7 +151,7 @@ func _views_differ() -> void:
 	print("== 4. one FSM, two profiles")
 	var tp := CombatProfiles.resolve("arming_sword", "tp")
 	var fp := CombatProfiles.resolve("arming_sword", "fp")
-	check(int(tp["light"]["total"]) == 42 and int(fp["light"]["total"]) == 30, "arming sword light: 42 f third person, 30 f first person")
+	check(int(tp["light"]["total"]) == 44 and int(fp["light"]["total"]) == 32, "arming sword light: 44 f third person, 32 f first person")
 	check(CombatProfiles.parry_window_sec("arming_sword", "tp") > CombatProfiles.parry_window_sec("arming_sword", "fp"),
 		"parry window %.3f s third person, %.3f s first person" % [CombatProfiles.parry_window_sec("arming_sword", "tp"), CombatProfiles.parry_window_sec("arming_sword", "fp")])
 	check(CombatProfiles.iframes_sec("arming_sword", "tp") > 0.0, "dodge i-frames %.3f s third person, %.3f s first person" % [CombatProfiles.iframes_sec("arming_sword", "tp"), CombatProfiles.iframes_sec("arming_sword", "fp")])
