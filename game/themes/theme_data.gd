@@ -67,6 +67,10 @@ static func resolve_rel(sub: String, base_dir: String = "") -> String:
 
 
 ## Loads `<sub>` from the active theme (falling back to the default theme) via `DataRoot.load_json`.
+## THE ONE SWAP POINT for the c-packs resolver (docs/prod/theme/README.md "Meeting c-packs"): this and
+## `resolve_rel` become `DataRoot.load_json(DataPacks.theme_rel(sub))` / `DataPacks.theme_rel(sub)`, `set_active`
+## also calls `DataPacks.set_active_theme`, and `set_pack_root` becomes `DataPacks.configure({pack_dirs})` in tests.
+## Every caller (table, int_table, cached_json, dir_path) stays as it is.
 static func load_json(sub: String) -> Variant:
 	var v: Variant = null
 	var root := String(_pack_roots.get(_active, ""))
