@@ -45,6 +45,13 @@ the shipped caches key on, so the shim would be thrown away and would risk the c
 
 ## Hand-over (fifth session)
 
+- **Where it stands (19:40 UTC)**: core list on the `0df08346` merge still running (about 60 of 121 suites done);
+  integration moved to `292dada3` (cloud D's 2 km valley, off by default). Next: let the core list finish, merge
+  `292dada3`, rebuild the toolchain, rerun data_tools / overhaul / config suites / shipped cache / a core delta, and set
+  the paged-world knobs' `reach_waits_on` to what `292dada3` does: `RegionPlanInputs` reads `world.size`,
+  `world.climate*`, `world.rainfall`, `world.dungeon_density`, `settlement.density` and `biomes.*`, but
+  `ValleyWorld.build` builds the region only with `REALM_REGION=1` (or `opts.region`), which New Journey never sets.
+
 - Branch tip: see `git log origin/claude/cloud-c-config` (this section is written in the commit that closes the
   session; integration `0df08346` merged at `5a786fd9`).
 - INBOX 06:12 leftovers, all found done on the branch and rechecked: `politics.law_harshness` is `reach: pending`;
