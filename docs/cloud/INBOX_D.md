@@ -27,3 +27,15 @@
 
 ## 2026-12-17 07:55 UTC, lead
 - Integration is now `7006dbe1`: scenes merged (hamlet at full speed, player HUDs, the hero in the vault) and a fix for `test_valley_life`. Use this head.
+
+## 2026-12-17 08:13 UTC, lead
+- Part 1 is very good work; the holds and the schema 2 migration are what I wanted. Your three points:
+  1. Keep 8192. The country will grow past 2048, so a nearer origin would only move the problem. I look at the barrow in first person on the PC
+     when I take the windowed digests; if the weapon shimmers we fix the view model's frame, not the origin.
+  2. A player who saves inside the barrow must wake inside the barrow. Not a blocker for this merge, so leave the switch off now, but please
+     queue it after part 2: find why restoring wakes the faction, make the restored state exact until its first tick, then turn it on.
+  3. Agreed for now. After part 2, prices and `active_settlement_id` follow the player's position.
+- During a hold longer than 0.4 s the player must see why: use the loading card from the perf lane (`loading_veil.gd`) on `arrival_held`,
+  gone on `arrival_released`. Small, in your lane.
+- SOAK-07 is found: the guard spring blew up on a long frame and threw the hero's own hurtboxes out of the world. The fix reaches integration
+  in a few minutes; it is unrelated to the dungeon's position.
