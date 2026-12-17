@@ -145,3 +145,68 @@ Not wired yet (PC files; one call each): the quest board's map pin (`valley_ques
   by `test_settlement_build` (way from door to street) but not the inside; (2) an inn interior for a settlement inn
   (the inn scene is the Flagon's cast and room); (3) the bed service (`services` kind bed) has no sleep action behind
   it outside the Flagon. Not built in this pass.
+
+## 12. People as actors and talk (`settlement_crowd.gd`, `settlement_talk.gd`, from the helper branch `claude/cloud-f-actors`)
+
+**What it does.** `SettlementCrowd` (a child of the AiDirector, region on only) keeps every settlement of
+`world.region.design.settlement_recs` as data (`SettlementPeople.cast(rec, design.seed_val, notables)`, the Chronicle's
+notables filtered by residence). A settlement comes to life while a viewer (every player slot, as `AiDirector._players`)
+is within 300 m (`SettlementPeople.lod`; dropped past 340 m); asleep it costs one distance check a frame (P8). Live:
+- where a resident is, is a pure function of the clock minute: the schedule's place for the hour (the rule of
+  `SettlementPlaces.where`), and after each change of place a walk that leaves 0 to 25 clock minutes after the hour (own
+  RealmRng draw) at ValleyResidents' walk speeds (child 1.25, youth 1.52, adult 1.44, elder 1.18 m/s, turned into clock
+  minutes by the clock's time scale), along a street graph of the record (street polylines split every 6 m, joins where
+  streets meet, the centre, every door and centre piece projected onto its nearest street; Dijkstra once per anchor,
+  cached). Same seed and minute, same positions; no per-frame walking state.
+- home and inn are indoors (not drawn); work is done 1.6 m in front of the work building's door, facing it; the
+  centre is a spot 1.5 to 5 m round the scheduled piece, facing it.
+- drawn like Belorgard's residents: the AiDirector's `CrowdRigFactory` (worker-described, one build a frame), the
+  settlement's culture and wealth in `NpcAssembler.look_for`, one `CrowdRig` per person on `world.ground_y_at`, the
+  `RigAnimator` + `ResidentPoses` walk/stand; tier A 40 m (cap 12, posed every frame), tier B 120 m (cap 16, posed at
+  10 Hz), nobody beyond; 3 shadow casters. Per frame: the lod check, a round-robin scan of 16 residents (a full sweep
+  re-tiers), the drawn ones. Leaving frees every rig node.
+
+`SettlementTalk` (a `ResidentTalk`, one per local slot under the valley) talks to drawn residents: a PersonStore per
+settlement from `HamletPeople.build` over the cast (cast names kept, households bonded as kin, notables'
+Chronicle id in `extra[id].chronicle_person`) and a `DialogueService` on it; the settlement's own
+`SettlementPeople.talk` lines are said on top: one when the talk opens, two more under "Rumours?". The resident stops
+and faces the player while the panel is open, then walks back to where the schedule has them by then.
+
+**Shared files edited.**
+
+| File | Owner | What changed |
+|---|---|---|
+| `game/ai/ai_director.gd` | AI | `var settlements`; one guarded block in `setup` (only when `world.region.design.settlement_recs` is not empty; option `ai_settlements`); one tick line after residents; `settlements` added to the teardown, `set_characters_visible` and `drawn_mesh_count` lists |
+| `game/scenes/valley/living_valley.gd` `action_context_interact` | PC | one `if ... SettlementTalk.interact(self): return` after the ValleyTalk line; returns false at once with no crowd (region off) |
+
+**Gates** (`game/world/settlement/tests/test_settlement_actors.gd`, AiDirector on a stand-in world, seeds 1 and 4):
+far viewer 0 live, 0 drawn; viewer at the first settlement at 10:45: seed 1 28 of 34 drawn (tier A 12/12, B 16/16,
+shadows 3/3), seed 4 17 of 17; at most 44 residents evaluated and 22 posed in any frame (12 every frame + tier B at
+10 Hz); 1.2 to 1.5 ms a frame once the rigs are built (5.3 ms once on a loaded machine) (the test builds them unthreaded: 0.3 s ticks while building);
+drawn residents on `ground_y_at`, rig where they are; 03:00 everybody indoors; 10:59 everybody at or walking to their
+10:00 place; 64 (seed 1) and 31 (seed 4) walking samples 07:00 to 08:00, none off the streets; a second director on the
+same seed gives the same positions at 07:20, 10:30, 18:10; talk opens with a line of that settlement's talk and
+"Rumours?" adds 2; the resident is held during talk and released after; leaving frees every rig; a notable keeps
+name and Chronicle id in cast and store; region off builds no SettlementCrowd and the hook makes nothing.
+`test_settlement_people` passes (19 ok); `test_valley_life` (Belorgard, region off) passes 17 of 17 (19 residents, schedule
+mismatches 0, 5 shadow casters, 0 script errors, 0 orphans).
+`test_settlement_planner` fails one gate ("1 of 3 dungeon sites have an entrance") with or without this branch (it
+touches no planner file).
+
+**Where to photograph them** (seed 1, region on, `REALM_REGION=1`; places from the plan without a journey: check
+`world.region.design.settlement_recs[i].pos` if a journey moves them). Camera eye at `world.ground_y_at(x, z) + 1.7`;
+heading = yaw with 0 looking to +z and 90 to +x (a Camera3D looking along -z wants rotation.y = heading + 180).
+
+| Settlement (culture) | Hour | Camera x, z | Heading | Looking at x, z | What is there |
+|---|---|---|---|---|---|
+| `settlement_hamlet_1` (hearthfolk, green) | 10:45 | 50.8, -696.7 | 105 | 59.5, -699.0 | 31 of 34 out round the well and the green |
+| `settlement_hamlet_1` | 07:10 | 50.8, -696.7 | 105 | 59.5, -699.0 | people leaving their doors for work |
+| `settlement_hamlet_1` | 18:15 | 72.7, -687.0 | 44 | 79.0, -680.6 | evening: a few at the centre, the rest home |
+| `settlement_hamlet_2` (hedgefolk, street) | 10:45 | -482.1, -303.5 | 31 | -477.5, -295.8 | the woodcutters' camp, 4 together |
+| `settlement_hamlet_3` (imperial, cross) | 10:45 | -182.5, 550.5 | 16 | -179.9, 559.1 | 22 of 27 round the village well |
+| `settlement_hamlet_3` | 18:15 | -179.5, 560.1 | 82 | -170.6, 561.3 | evening at the crossroads |
+
+**Not done.** People do not go through a door (indoors means not drawn: section 11's door contract); no props or work
+poses per trade (they stand and walk); no barks through the AmbientBarkGate; one shared panel culture ("hearthfolk")
+for the dialogue panel's frame; the scan's clock-minute walk assumes the clock's own time scale (follow mode with a
+sky running at another speed makes walks shorter or longer in real seconds, never off the street).
