@@ -93,7 +93,7 @@ func headwear() -> void:
 				for sd: int in [-1, 1]:
 					o.tube(HEAD, g, [[sd * 2.5, h + 1.7, 0.9, 0.22], [sd * 1.4, h + 0.75, 1.9, 0.22], [0, h + 0.45, 2.3, 0.22]], {shade = 0.2})
 		"circlet":
-			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.3, shade = -0.3})      # over the hair, whatever hair it is
+			o.box(HEAD, g, v(0, 5.625, 0), Vector3(6, 0.25, 6), 0.0, {mode = FigureOps.SHELL, thick = 0.42, shade = -0.3})      # over the hair, whatever hair it is
 			o.ell(HEAD, o.mat(&"gem", [Color("#e05a5a"), Color("#a02838"), Color("#6a1624")], VoxelPalette.Surface.GLASS), v(0, 5.75, 3.0), Vector3(0.35, 0.42, 0.3))
 			if s.crown:
 				for i in 8:
@@ -235,11 +235,11 @@ func _brim(g: int, straw: bool) -> void:
 	var r := 5.1 if straw else 4.7
 	var weave := {pat = FigureOps.MAIL, pf = 1.6, ps = 0.35} if straw else {}
 	o.loft(HEAD, g, 0, 2, [[h + 5.45, 0, -0.3, r, r], [h + 5.75, 0, -0.3, r - 0.15, r - 0.15], [h + 6.2, 0, -0.35, 3.4, 3.6]], weave)
-	o.loft(HEAD, g, 0, 2, [[h + 5.4, 0, -0.3, r + 0.08, r + 0.08], [h + 5.62, 0, -0.3, r + 0.08, r + 0.08]], {shade = -0.4})
+	o.loft(HEAD, g, 0, 2, [[h + 5.38, 0, -0.3, r + 0.2, r + 0.2], [h + 5.68, 0, -0.3, r + 0.2, r + 0.2]], {shade = -0.4})
 	o.loft(HEAD, g, 0, 2, [[h + 5.9, 0, -0.35, 2.95, 3.15], [h + 7.4, 0, -0.35, 2.75, 2.95], [h + 8.4, 0, -0.4, 2.3, 2.5], [h + 8.75, 0, -0.4, 1.5, 1.6]], pat)
 	if not straw:
 		o.tube(HEAD, g, [[0, h + 8.9, 1.2, 0.4], [0, h + 8.75, -1.8, 0.4]], {mode = FigureOps.CUT, shade = 0.6})
-	_ring(m(&"trim") if b.has(&"trim") else m(&"belt"), 6.1, 6.75, 3.08, {shade = 0.1})
+	_ring(m(&"trim") if b.has(&"trim") else m(&"belt"), 6.1, 6.75, 3.24, {shade = 0.1})
 	if s.feather:
 		var fm := m(&"trim") if b.has(&"trim") else m(&"linen")
 		o.tube(HEAD, fm, [[2.7, h + 6.5, -0.4, 0.25], [3.2, h + 8.0, -1.0, 0.55], [3.3, h + 9.6, -2.2, 0.6], [2.9, h + 10.6, -3.6, 0.25]], {fx = 0.4, shade = -0.3, pat = FigureOps.ROWS, pf = 1.8, ps = 0.4})

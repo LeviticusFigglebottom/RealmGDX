@@ -2,7 +2,8 @@ extends SceneTree
 ## Cloth covers what it covers, and a collar is a collar (briefs/A_FIT.md), measured on the sculpted figures:
 ##   skin     every skin vertex of the head, neck, forearms, hands, shins and feet, in every pose and clip key of the
 ##            style: none may stand outside a garment of a neighbouring bone with that garment's cloth right under it
-##   collar   round the neck, cloth stands at most 2 cm off the skin (what is meant to stand off is in PROUD)
+##   boots    a foot that wears a boot, shoe or clog has no skin on it at all, on everybody
+##   collar   round the neck, no more than 2 cm of open air between the skin and the cloth, nor cloth further out higher up (what is meant to stand off is in PROUD)
 ## godot --headless --path game --script res://rig/figure/tests/test_cover.gd [-- pose=<name>]
 
 const S := 1.0 / 16.0
@@ -17,6 +18,8 @@ const PROUD := ["cloak", "fur_cloak", "plaid", "mantle"]
 var passed := 0
 var failed := 0
 var samples := 0
+var booted := 0
+var rims := 0                        # directions in which a collar was found and measured
 var worst_collar := 0.0
 var where := Vector3.ZERO            # the last skin point found outside, from the joint it belongs to
 
@@ -50,6 +53,10 @@ func _run() -> void:
 		_person(e[0], e[1], style, only, n % 11 == 0)
 		n += 1
 	print("skin samples: %d, worst collar: %.1f mm" % [samples, worst_collar * 1000.0])
+	check(booted > 0, "nobody here wears boots")
+	check(rims > 500, "the collar check found only %d places to measure" % rims)
+	print("collar measured in %d directions" % rims)
+	print("feet in boots: %d people" % booted)
 	print("COVER: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -60,6 +67,7 @@ func _person(who: String, d: Dictionary, style: RigStyle, only: String, posed: b
 		return
 	f.sculpt()
 	_collar(who, f)
+	_boots(who, f)
 	if not posed:
 		return
 	# the skin of each bone, and the inward direction at each point
@@ -145,6 +153,23 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 	return hits
 
 
+## The boot is the foot: nothing bare is built inside it that a pose could bring out.
+func _boots(who: String, f: FigureSculpt) -> void:
+	if not f.spec.mats.has(&"boot"):
+		return                            # barefoot
+	booted += 1
+	var bare := 0
+	for b: StringName in [&"foot_r", &"foot_l"]:
+		var arr: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(b)]), 1, PackedInt32Array(), false)
+		check(not arr.is_empty(), "%s: %s is not there" % [who, b])
+		if arr.is_empty():
+			continue
+		for uv: Vector2 in arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array:
+			if int(uv.y) == VoxelPalette.Surface.SKIN:
+				bare += 1
+	check(bare == 0, "%s: %d skin vertices on a foot in a boot" % [who, bare])
+
+
 ## A style pose (degrees, voxels) as the rig takes it.
 static func _pose(p: Dictionary) -> Dictionary:
 	var out := {}
@@ -166,8 +191,9 @@ func _collar(who: String, f: FigureSculpt) -> void:
 	var up: Vector3 = f.joints[head] - f.joints[torso]
 	var most := 0.0
 	var at := ""
-	for row in 4:
-		var y := 0.3 + 0.15 * row          # below this the shoulder itself rises to the neck
+	for row in 6:
+		var y := 0.15 * row
+		var above := y > 0.29              # below this the shoulder itself rises to the neck: there only open air counts
 		for k in 24:
 			var a := TAU * k / 24.0
 			var dir := Vector3(sin(a), 0, cos(a))
@@ -187,7 +213,15 @@ func _collar(who: String, f: FigureSculpt) -> void:
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
 				if tr[i] != 0 and tr[i] != SKIN and tr[i] != VoxelPalette.Surface.WOOD + 1:
 					cloth = i + 1
+			var gap := 0
 			if neck > 0 and cloth > int(neck):
+				rims += 1
+				while tr[int(neck) + gap] == 0:
+					gap += 1
+				if gap * 0.05 * S > most:
+					most = gap * 0.05 * S
+					at = "open air, height %.2f, %d deg" % [y, int(rad_to_deg(a))]
+			if above and neck > 0 and cloth > int(neck):
 				if (cloth - neck) * 0.05 * S > most:
 					most = (cloth - neck) * 0.05 * S
 					at = "height %.2f, %d deg, surface %d" % [y, int(rad_to_deg(a)), tr[cloth - 1] - 1]

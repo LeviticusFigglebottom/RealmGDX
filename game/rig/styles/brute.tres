@@ -555,11 +555,11 @@ poses = {
 &"head": Vector3(-6, 0, 0),
 &"hips": Vector3(-4, 0, 0),
 &"hips_offset": Vector3(0, 2, -0.4),
-&"lower_leg_l": Vector3(116, 0, 24),
-&"lower_leg_r": Vector3(116, 0, -24),
+&"lower_leg_l": Vector3(116, 0, 28),
+&"lower_leg_r": Vector3(116, 0, -28),
 &"torso": Vector3(6, 0, 0),
-&"upper_leg_l": Vector3(-100, 4, 37),
-&"upper_leg_r": Vector3(-100, -4, -37)
+&"upper_leg_l": Vector3(-100, 4, 40),
+&"upper_leg_r": Vector3(-100, -4, -40)
 },
 &"ride_gallop": {
 &"foot_l": Vector3(-53, 0, 0),
@@ -570,8 +570,8 @@ poses = {
 &"lower_leg_l": Vector3(95, 0, 25),
 &"lower_leg_r": Vector3(95, 0, -25),
 &"torso": Vector3(34, 0, 0),
-&"upper_leg_l": Vector3(-64, 30, 9),
-&"upper_leg_r": Vector3(-64, -30, -9)
+&"upper_leg_l": Vector3(-64, 30, 13),
+&"upper_leg_r": Vector3(-64, -30, -13)
 },
 &"ride_post": {
 &"foot_l": Vector3(-46, 0, 0),

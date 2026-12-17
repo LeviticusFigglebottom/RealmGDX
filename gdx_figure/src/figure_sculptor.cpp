@@ -352,6 +352,27 @@ void FigureSculptor::run(const Op &o) {
 	int x0 = std::max((int)std::floor((lo.x - margin) * res) - g.ox, 0), x1 = std::min((int)std::ceil((hi.x + margin) * res) - g.ox, g.sx);
 	int y0 = std::max((int)std::floor((lo.y - margin) * res) - g.oy, 0), y1 = std::min((int)std::ceil((hi.y + margin) * res) - g.oy, g.sy);
 	int z0 = std::max((int)std::floor((lo.z - margin) * res) - g.oz, 0), z1 = std::min((int)std::ceil((hi.z + margin) * res) - g.oz, g.sz);
+	if (o.mode == M_FILL && o.only >= 0) {
+		// under a step in one stuff (a lock that stands over the hair below it) the same stuff comes down flush: no shadowed slit
+		const uint8_t of = (uint8_t)(o.only + 1);
+		for (int y = std::min(y1, g.sy - 1) - 1; y >= y0; y--) {
+			for (int z = std::max(z0, 1); z < std::min(z1, g.sz - 1); z++) {
+				for (int x = std::max(x0, 1); x < std::min(x1, g.sx - 1); x++) {
+					const size_t i = g.at(x, y, z), up = g.at(x, y + 1, z);
+					const float wx = ((float)(x + g.ox) + 0.5f) * cell, wz = ((float)(z + g.oz) + 0.5f) * cell;
+					if (g.mat[i] || g.mat[up] != of || (g.mat[g.at(x, y, z + (wz > 0.0f ? -1 : 1))] != of && g.mat[g.at(x + (wx > 0.0f ? -1 : 1), y, z)] != of)) {
+						continue;
+					}
+					g.mat[i] = of;
+					g.lvl[i] = g.lvl[up];
+					g.rim[i] = 0;
+					g.d[i] = std::min(g.d[up], -0.3f * cell);
+					g.set_n(i, g.get_n(up));
+				}
+			}
+		}
+		return;
+	}
 	for (int y = y0; y < y1; y++) {
 		for (int z = z0; z < z1; z++) {
 			for (int x = x0; x < x1; x++) {
@@ -1118,7 +1139,13 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					n.z += 0.45f;
 				}
 			} else if ((std::fabs(n.y) < 0.75f || (visage && n.y < 0.0f)) && mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface != 4.0f) {
+				const float up = ((float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f) / (float)cell_res - joints[2].y;
+				if (visage && n.y < 0.0f && up < 3.2f) {
+					n.z += 0.4f * -n.y; // a moustache over the mouth looks forward too: straight down it would be a black gap
+				}
 				n.y *= visage ? (n.y < 0.0f ? 0.2f : 0.7f) : 0.4f;
+			} else if (visage && n.y < 0.0f && n.y > -0.85f) {
+				n.y *= 0.3f; // mail on a neck; the flat underside of a brim stays dark
 			}
 			if (hand) {
 				// a hand is small: back, palm and the two edges, or every knuckle would flicker in a low sun
@@ -1215,7 +1242,9 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					}
 				}
 				id++;
-				const bool small = (int)run_.size() < (flesh[g.mat[first]] ? least * 4 : least) && best > (hand ? -2.0f : 0.2f);
+				const float stuff = mats[std::min((size_t)(g.mat[first] - 1), mats.size() - 1)].surface;
+				const bool soft = visage && stuff != 4.0f && stuff != 3.0f; // skin, hair and cloth; a leather band or a helmet keeps its edges
+				const bool small = (int)run_.size() < (soft ? least * 3 / 2 : least) && best > (hand ? -2.0f : (soft ? -0.5f : 0.2f));
 				Vector3 n = small ? best_n : sum.normalized();
 				if (round == 2 && flesh[g.mat[first]] && n.z > 0.8f) {
 					n = Vector3(0, n.y, n.z).normalized(); // the front of a face is one plane, not two halves that meet at the nose
@@ -1548,7 +1577,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 								}
 								flat = flat.normalized();
 								// every painted cell takes the light of the plane it was cut from, so a plane is one tone and an edge is an edge
-								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > 0.2f ? face_n.normalized() : flat;
+								// (on a head nearly always: under a nose, a chin or a lock the cell itself looks at the ground and would go black)
+								// a slope is cut in steps, and the sides of the steps look every way: they take its light too, or a hat's band shows ticks
+								const bool own_light = visage && (M.surface == 8.0f || M.surface == 0.0f || M.surface == 3.0f || std::fabs(flat.y) < 0.5f);
+								const Vector3 lit = face_n != Vector3() && face_n.dot(flat) > (own_light ? (M.surface == 8.0f ? -0.8f : -0.5f) : 0.2f) ? face_n.normalized() : flat;
 								for (int k = 0; k < 4; k++) {
 									Vector3 p = ps[k], n = lit;
 									out.v.push_back((p * cell - joint) * size);

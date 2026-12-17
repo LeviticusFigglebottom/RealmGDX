@@ -7,7 +7,8 @@ extends RefCounted
 ## A primitive is added to a bone, cut from it, painted on it, laid over it as cloth (shell) or filled in round it.
 ## Options (the `o` dictionary): mode, k (how softly it melts into what is there), shade (ramp steps, + = darker),
 ## pat / pf / ps / pd (pattern, its frequency, its strength as shade, its strength as depth), only (paint and
-## shells: only over this material), thick (shells), mat2 (the pattern's second material), rot (Vector3 radians).
+## shells: only over this material; a fill with it closes the steps under an overhang of it), thick (shells), mat2 (the
+## pattern's second material), rot (Vector3 radians).
 
 enum { ELL, BOX, CONE, LOFT, TUBE, STAMP, REGION, PLATE }
 enum { ADD, CUT, PAINT, SHELL, FILL }

@@ -60,8 +60,6 @@ func build() -> void:
 	if f.hat != "bascinet":
 		_nose()
 	var loose: bool = f.get("hair_style", "") in ["long", "wild", "curls"]      # falls over the ears
-	if loose and f.hair_style != "long" and not f.hat in CLOSE_HATS:
-		_ears()
 	if not f.get("masked", false):
 		_hair()
 		if RIMS.has(f.hat):
@@ -164,18 +162,18 @@ func _skull() -> void:
 	if not fem or jut > 0.0:
 		o.ell(HEAD, skin, v(0, chin_y + 0.35, 1.95 + jut), Vector3(cr * 1.35, 0.55, 0.62), {k = 0.5})
 	for s: int in [-1, 1]:
-		o.ell(HEAD, skin, v(s * 1.62 * w, 2.95, 1.78), Vector3(0.72, 0.5, 0.82) if not fem else Vector3(0.6, 0.55, 0.66), {k = 0.45 if not fem else 0.7, shade = -0.1})
+		o.ell(HEAD, skin, v(s * 1.62 * w, 2.95, 1.78), Vector3(0.72, 0.5, 0.82) if not fem else Vector3(0.6, 0.5, 0.56), {k = 0.45 if not fem else 1.0, shade = -0.1})
 		if stout > (0.3 if not fem else 0.5):
 			o.ell(HEAD, skin, v(s * 1.55 * w, 1.95, 1.45), Vector3(0.85, 0.8, 1.0), {k = 1.0})
 		elif (stout < -0.3 or old) and f.get("beard", "") in ["", "none", "stubble", "moustache", "goatee"]:
 			o.ell(HEAD, skin, v(s * 2.05 * w, 2.05, 2.15), Vector3(0.42, 0.62, 0.55), {mode = FigureOps.CUT, k = 0.8})
 	if stout > 0.6:
 		o.ell(HEAD, skin, v(0, 0.75, 1.0), Vector3(1.65, 0.5, 1.15), {k = 0.6, shade = 0.1})
-	var ridge := 0.1 if fem or child else 0.2
+	var ridge := 0.1 if fem or child else 0.14
 	if f.get("brows", "") == "heavy" or f.get("eyes", "") == "deep":
 		ridge += 0.06
 	if not (fem or child) or ridge > 0.2:
-		o.box(HEAD, skin, v(0, 4.72, 2.25 + ridge * 0.4), Vector3(1.75 * w, 0.22, 0.3 + ridge * 0.4), 0.0, {k = 0.5})
+		o.box(HEAD, skin, v(0, 4.72, 2.25 + ridge * 0.4), Vector3(1.75 * w, 0.22, 0.3 + ridge * 0.4), 0.0, {k = 0.8})
 	# Sockets, with the white of the eye on the floor of them: nothing stands out past the temple.
 	var ez := 2.8 if f.get("eyes", "") == "deep" else 2.95
 	for s: int in [-1, 1]:
@@ -214,7 +212,7 @@ func _nose() -> void:
 	# How far it stands out is the person's own, and modest; the few who are known by their nose say so (nose_size).
 	var big := float(f.get("nose_size", 0.0))
 	if big <= 0.0:
-		big = 0.72 + 0.16 * float(posmod(int(f.get("seed", 0)) / 17, 8)) / 7.0
+		big = (0.72 + 0.16 * float(posmod(int(f.get("seed", 0)) / 17, 8)) / 7.0) * (0.8 if fem else 1.0)
 	mid.z = 2.5 + (mid.z - 2.5) * big
 	tip.z = 2.5 + (tip.z - 2.5) * big
 	tr *= 0.88 if big < 0.95 else 1.0
@@ -228,7 +226,7 @@ func _nose() -> void:
 		tr = 0.36
 		wing = 0.34
 	if f.get("crooked", false):
-		mid.x += 0.28
+		mid.x += 0.16
 		tip.x -= 0.1
 	o.cone(HEAD, skin, mid + Vector3(0, 0.1, -0.5), br, tip + Vector3(0, 0.2, -0.6), tr, {shade = -0.1})      # no daylight under a hooked bridge
 	o.cone(HEAD, skin, bridge, br, mid, br * 1.05, {k = 0.22, shade = -0.2})
@@ -247,7 +245,7 @@ func _ears() -> void:
 	for s: int in [-1, 1]:
 		var c := v(s * (2.66 * w + 0.08), 3.45, -0.2)
 		o.ell(HEAD, skin, c, Vector3(0.36, 0.86 * big, 0.62 * big), {shade = -0.2, rot = Vector3(0.12, s * -0.45, 0)})
-		o.ell(HEAD, blush, c + Vector3(s * 0.34, 0.08, 0.16), Vector3(0.28, 0.5 * big, 0.3 * big), {mode = FigureOps.PAINT, shade = 0.35})
+		o.ell(HEAD, blush, c + Vector3(s * 0.34, 0.08, 0.16), Vector3(0.28, 0.5 * big, 0.3 * big), {mode = FigureOps.PAINT, shade = 0.1})
 		if f.get("torn_ear", false) and s > 0:
 			o.ell(HEAD, skin, c + Vector3(0.2, 0.75, 0.15), Vector3(0.5, 0.42, 0.35), {mode = FigureOps.CUT})
 
@@ -313,7 +311,7 @@ func _hair() -> void:
 			if not hid:
 				for i in 11:
 					var a := -1.5 + i * 0.3
-					_lock([[sin(a) * 2.5, 4.75 + 0.3 * float(i * 5 % 3), -0.45 - cos(a) * 2.55, 0.14], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.65, 0.4], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
+					_lock([[sin(a) * 2.5, 4.5 + 0.22 * float(i * 5 % 3), -0.45 - cos(a) * 2.5, 0.4], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.6, 0.44], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
 		"receding":
 			_cap(6.3, 1.9, 0.26)
 			if not covered:
@@ -382,6 +380,9 @@ func _hair() -> void:
 				_nape(1.3)
 			if not covered:
 				_swept_fringe()
+	if not covered:
+		# the fringe comes down flush to the brow: a step in it would hold a black line of shadow
+		o.box(HEAD, hair, v(0, 6.0, 1.7), Vector3(3.4, 1.6, 1.8), 0.0, {mode = FigureOps.FILL, only = hair})
 
 
 func _tone(i: int) -> float:
@@ -413,7 +414,6 @@ func _swept_fringe() -> void:
 	for i in 5:
 		var x := -2.1 + i * 1.05
 		_lock([[side * 1.2 + x * 0.12, 7.25, 0.2 - absf(x) * 0.2, 0.42], [x, 7.0 - absf(x) * 0.25, -1.1, 0.6], [x * 1.12, 5.6, -2.6 + absf(x) * 0.3, 0.55], [x * 1.1, 4.3, -2.9 + absf(x) * 0.35, 0.2]], _tone(i + 3))
-	o.tube(HEAD, hair, [[side * 1.45, h + 7.45, 1.7, 0.16], [side * 1.4, h + 7.75, -0.2, 0.18], [side * 1.0, h + 7.5, -1.7, 0.14]], {mode = FigureOps.CUT, shade = 0.5})
 
 
 ## A centre parting: hair falling to both sides from the crown. `tuck` draws it back to a knot.
@@ -421,8 +421,8 @@ func _parting(tuck := 0.0) -> void:
 	for s: int in [-1, 1]:
 		for i in 5:
 			var t := float(i) / 4.0
-			var z0 := 1.9 - t * 3.6
-			_lock([[s * 0.14, 7.0 - absf(t - 0.4) * 0.5, z0, 0.36], [s * 1.6, 6.75 - t * 0.1, z0 + 0.25, 0.46],
+			var z0 := 1.75 - t * 3.45              # nothing stands off the brow
+			_lock([[s * 0.14, 7.0 - absf(t - 0.4) * 0.5, z0, 0.36], [s * 1.6, 6.7 - t * 0.1, z0 * 0.95 + 0.1, 0.46],
 				[s * (2.75 - tuck * 0.3), 5.3, z0 * 0.8 + 0.2, 0.42], [s * (2.75 - tuck * 0.4), 4.2, z0 * 0.65 - tuck, 0.3]], _tone(i + (2 if s > 0 else 0)))
 
 
@@ -435,10 +435,10 @@ func _combed_back() -> void:
 
 
 func _tail() -> void:
-	o.ell(HEAD, _tie(), v(0, 4.35, -3.35), Vector3(0.62, 0.5, 0.45))
 	for i in 5:
 		var x := -0.5 + i * 0.25
 		_lock([[x * 0.6, 4.4, -3.5, 0.34], [x * 1.3, 3.2, -4.0, 0.4], [x * 1.5, 1.4, -3.9, 0.34], [x * 0.8, -0.3 + 0.3 * float(i % 2), -3.55, 0.1]], _tone(i))
+	o.ell(HEAD, _tie(), v(0, 3.85, -3.75), Vector3(1.0, 0.26, 0.72))       # the cord goes round the hair, not under it
 
 
 ## Long hair: a curtain behind the shoulders, and locks in front of the ears.
@@ -462,7 +462,7 @@ func _curls(covered: bool) -> void:
 		if (p.z > 0.6 and p.y < 5.7) or (covered and p.y > 4.9):
 			continue                   # the face stays open; a hat covers the crown
 		var s := 0.52 + 0.16 * VoxelVolume.hash3(i, 3, 5)
-		o.ell(HEAD, hair, v(p.x * w, p.y, p.z), Vector3(s, s, s), {shade = _tone(i)})
+		o.ell(HEAD, hair, v(p.x * w, p.y, p.z), Vector3(s, s, s), {shade = _tone(i) * 0.6})
 
 
 func _wild(covered: bool) -> void:
@@ -528,7 +528,7 @@ func _beard() -> void:
 		o.box(HEAD, beard, v(s * 2.15, 2.1, 1.1), Vector3(1.0, 0.5, 1.5), 0.05, {mode = FigureOps.SHELL, thick = thick * 0.8, only = skin, rot = Vector3(0, 0, s * 0.6)})
 	# clear the lips and the cheek above them
 	o.ell(HEAD, skin, v(0, 2.0, 3.05), Vector3(0.85, 0.27, 0.7), {mode = FigureOps.CUT})
-	o.box(HEAD, skin, v(0, 2.0, 2.35), Vector3(0.7, 0.25, 0.36), 0.1)
+	o.box(HEAD, skin, v(0, 2.02, 2.5), Vector3(0.7, 0.27, 0.4), 0.1)       # the lips stand forward, or the moustache throws its shadow over them like an open mouth
 	_moustache(0.9 if b == "short" else 1.1)
 
 
@@ -583,12 +583,14 @@ func _skin_marks() -> void:
 			o.stamp(HEAD, 0, 0.75 if s > 0 else -1.75, h + 2.75, 4, 5, FigureOps.codes(["a...", ".a..", ".a..", "..a.", "..b."], k, s < 0), 1.5)
 	if f.get("freckles", false) or "freckles" in marks:
 		# a warm band over the nose and cheeks; single dots read as dirt at any distance
-		o.ell(HEAD, blush, v(0, 3.1, 2.4), Vector3(2.3 * w, 0.4, 1.6), {mode = FigureOps.PAINT, only = skin, shade = -0.15})
+		o.ell(HEAD, blush, v(0, 3.1, 2.4), Vector3(2.3 * w, 0.4, 1.6), {mode = FigureOps.PAINT, only = skin, shade = -0.45})
 	var sc: Color = f.get("scar_colour", Color("#d69a8c"))
 	var scar := o.mat(&"scar", [sc, sc.darkened(0.18)], SKIN)
 	var sk := {"s": FigureOps.code(scar, 0.0), "d": FigureOps.code(scar, 1.0)}
 	if "scar_cheek" in marks or f.get("scar", false):
-		o.stamp(HEAD, 0, 1.0, h + 3.25, 6, 6, FigureOps.codes([".....s", "....sd", "...sd.", "..sd..", ".sd...", ".d...."], sk), 0.5)
+		# over a beard only its upper end shows; the rest lies under the hair
+		var bearded: bool = f.get("beard", "") in ["short", "full", "long", "forked"]
+		o.stamp(HEAD, 0, 1.75 if bearded else 1.0, h + (3.75 if bearded else 3.25), 3 if bearded else 6, 4 if bearded else 6, FigureOps.codes(["..s", ".ss", "ss.", "s.."], sk) if bearded else FigureOps.codes([".....s", "....ss", "...ss.", "..ss..", ".ss...", ".s...."], sk), 0.5)
 	if "scar_brow" in marks:
 		o.stamp(HEAD, 0, 1.0, h + 5.75, 3, 5, FigureOps.codes(["..s", "..s", ".sd", ".s.", "..."], sk), 1.0)
 		o.stamp(HEAD, 0, 1.25, h + 3.25, 2, 3, FigureOps.codes(["s.", "sd", ".s"], sk), 1.0)
