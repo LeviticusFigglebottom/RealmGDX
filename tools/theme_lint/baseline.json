@@ -37,10 +37,9 @@
       "rule": 7
     },
     "game/quests/emergent/rumour_contract_engine.gd": {
-      "noun": 39,
-      "palette": 6,
+      "noun": 6,
       "path": 1,
-      "rule": 41
+      "rule": 21
     },
     "game/quests/m5_beat_engine.gd": {
       "noun": 3,
@@ -682,5 +681,5 @@
       "rule": 1
     }
   },
-  "total": 11026
+  "total": 10967
 }

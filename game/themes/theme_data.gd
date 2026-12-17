@@ -106,6 +106,42 @@ static func table(sub: String) -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## `table(sub)` with every whole-number float turned back into an int (JSON has one number type), for tables
+## that were integer-only GDScript constants: same values, same types, so their text and digests do not move.
+static func int_table(sub: String) -> Dictionary:
+	var key := "%s|%s|%s|ints" % [_active, DataRoot.dir(), sub]
+	_lock.lock()
+	var hit: Variant = _tables.get(key)
+	_lock.unlock()
+	if hit is Dictionary:
+		return hit
+	var out: Variant = ints(table(sub))
+	_lock.lock()
+	_tables[key] = out
+	_lock.unlock()
+	return out
+
+
+## A copy of `v` with whole-number floats (|x| < 2^53) as ints, through Dictionaries and Arrays.
+static func ints(v: Variant) -> Variant:
+	if v is float:
+		var f: float = v
+		if f == floorf(f) and absf(f) < 9007199254740992.0:
+			return int(f)
+		return f
+	if v is Dictionary:
+		var d := {}
+		for k: Variant in v:
+			d[k] = ints(v[k])
+		return d
+	if v is Array:
+		var a := []
+		for x: Variant in v:
+			a.append(ints(x))
+		return a
+	return v
+
+
 ## Serves theme `theme_id`'s documents from `dir` (a folder laid out like data/themes/<id>/) ahead of the
 ## data root; "" removes it. Clears the cached tables.
 static func set_pack_root(theme_id: String, dir: String) -> void:

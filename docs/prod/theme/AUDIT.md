@@ -128,6 +128,31 @@ The per-subdirectory and per-file tables are in `FINDINGS.md`.
 | 29 | `chronicle/src/knob_ids.h:411,525,1251,1257,1683` | knob ids `monsters.undead`, `magic.witch_hunts`, `dragon`, `R01_stagnant_empire` | noun | Config keys; ids, not text. Lowest priority. |
 | 30 | `game/core/game_session.gd:22,66`, `game/world/hamlet/site_source.gd:90,125` | default preset `old_empire` | rule | A preset id (data name). Accepted as is. |
 
+### Added at the 187b7e51 spot-check
+
+Grepped `game/core`, `game/economy`, `game/quests`, `game/world` and `game/ui` for the brief's words (sword, knight,
+inn, tavern, gold, king, wolf, bandit, mage, wizard, castle, iron, steel), the prehistoric pack's own
+`forbidden_fantasy_terms` and metal/wheel/armour words. The word list missed metalworking and wheeled transport
+(`forge` 109, `wagon` 75 + `wagons` 22, `cart` 42 + `carts` 4, `carriage` 13, `foundry`, `ingot`), armour
+(`armour`, `armor`, `armoury`, `armory`: 134), `throne` 36, `emperor`, and from the prehistoric pack's forbidden list
+`silver` 382, `copper` 106, `bread` 49, `church`, `mana`. They are now in `terms.json` (+587 gated findings; the
+baseline was re-measured 10,558 -> 11,145 for the grown measure, no code changed). Left out on purpose: `wolf`,
+`bandit`, `shrine`, `temple`, `market`, `tower`, `dungeon`, `brick` (a prehistoric world has them or their
+like), `spell`/`magic` (the prehistoric pack has shamanism), `grain` (also a wood/texture word in UI skins; the
+grain good id is finding 12/13), `glass` (a surface id).
+
+New ranked findings from the spot-check (the content tables the word list only partly saw):
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 31 | S2 | `game/quests/m5_beat_engine.gd:21-104` `KIND_RESOLUTION_BRANCHES` | 54 resolution branches: "Deliver Relief Grain", "Take Silver From Both Houses", "Storm the Cellar by Steel", coin rewards | noun/rule | Every quest's choices are fantasy. **Fixed** (`quests/resolution_branches.json`). |
+| 32 | S3 | `game/quests/quest_director.gd:44-111` `COMPLICATION_TITLES`, `COMPLICATION_PROSE`, `FALLBACK_BEAT_PROSE`; `"prize": "silver"` binding | stand-in quest prose with wagons, silver, steel, taverns | noun/rule | **Fixed** (`quests/director_prose.json`). The same three tables in `m5_quest_catalog.gd:297-400` stay: c-packs migrated that loader file. |
+| 33 | S2 | `game/quests/emergent/rumour_contract_engine.gd:67-281` `ARCHETYPE_SPECS`, `ARCHETYPE_CLUE_TEMPLATES` | 6 contract archetypes: reeve's warrants, armourer's debts, chapel reliquaries, counting-houses, silver drafts | noun/rule/palette | **Fixed** (`quests/emergent_contracts.json`). |
+| 34 | S2 | `game/world/hamlet/hamlet_residents.gd:16-20,263,275,405-409`, `hamlet_schedule.gd:74,704,756,857` | which building ids are a smith's/merchant's/farm (`smithy_house`, `longhouse`), cottage/spouse role draws (`bard`), `priest` benches and shrine, female name hints | noun | (finding 19) **Fixed** (`structures/hamlet_roles.json`). |
+| 35 | S3 | `game/core/chronicle_format.gd:39-80` `TAG_LABELS` | "Crown", "Fealty" labels | rule | (finding 24) **Fixed** (`chronicle/tags.json`); the upper-case tokens are compiled chronicle ids (marked). Month names stay with 23. |
+| 36 | S2 | `game/travel/encounters/road_encounter_director.gd:77`, `game/monsters/bosses/boss_encounter_sim.gd:57`, `game/world/baths/thermal_bathhouse_sim.gd:129`, `game/world/troupes/travelling_troupe_sim.gd:75` | `ARCHETYPE_SPECS` content tables of the same shape as 33 | noun/rule | Outside the gated scopes (`game/travel`, `game/monsters`) or fantasy showcase sims (16). Same fix shape as 33 when they are themed. |
+| 37 | S2 | `game/scenes/menu/menu_format.gd:27` (PC) | a second copy of the chronicle tag labels | rule | Menu cards keep "Crown" under any theme; should call `ChronicleFormat.tag_labels()`. Owed after Phase A. |
+
 ## What a prehistoric run would see today
 
 Booting `--theme prehistoric` registers the prehistoric `ThemeRegistry` pack, swaps the UI skin, and then
@@ -138,12 +163,31 @@ with a fallback to the core/fantasy file until the c-packs resolver owns layerin
 
 ## Fix order (this lane: planners, `game/core/`, UI callers)
 
+How a fix is made: the table moves verbatim to `data/themes/fantasy/<domain>/<file>.json` and is read through
+`ThemeData` (`table()`, or `int_table()` for integer-only tables, so types and text stay byte-identical); a theme
+without the file falls back to the fantasy copy; a test-only stub theme
+(`game/themes/tests/fixtures/prehistoric/`, served through `ThemeData.set_pack_root`) proves the callers change
+output with no code edit (`test_theme_data`). When the c-packs resolver lands, `ThemeData.load_json` delegates to
+`DataPacks.load_json("themes/<active>/<sub>")` and the pack root becomes one of its layers.
+
 1. **Done** (`28ea2bd7`): theme-folder reads go through `ThemeData`, which follows `GameSession.theme_id`
    (findings 1-3, 5; the planner/UI/core call sites). Byte-identical under `fantasy`.
 2. **Done**: furnish archetypes (20, `92b7e4c1`) and quest meeting-house/rival/given names (25, `71ec3a1a`) are
    theme data. Chronicle tag labels and month names (24) stay: the month names must match the compiled
    `chronicle/theme/theme.cpp` date text that `ChronicleFormat` normalises, so they move with 23.
-3. Open: material access by role with a theme-data alias table, so a palette without `iron` doesn't crash (9).
+3. **Done** at `187b7e51`: quest resolution branches (31), director prose (32), emergent contract archetypes
+   (33), hamlet building/role groups (34 = 19), chronicle tag labels (35 = 24); `crown_r` in
+   `theme_op_registry.gd` marked (a tree crown radius).
+3a. Open: material access by role with a theme-data alias table, so a palette without `iron` doesn't crash (9).
+   Not done here: `VoxelPalette` is shared with the PC model work (rig, mounts, critters, weapons), and the
+   alias belongs with palettes-as-data (8); it needs the PC lead.
 4. Open, needs design with c-packs and the PC lead: structure-type registration hook (7), palettes as data
    (8), valley site plan by role (10), sim catalog per pack (15), chronicle theme grammar in data (23, C++),
    deed goods by core token (12, caller side in `game/scenes/valley`, PC).
+5. **Owed after Phase A** (PC-owned files, audited, not edited): valley site plan and landmarks (10:
+   `valley_site_plan.gd` is the valley landscape), the inn and launcher (11, 22), `valley_deeds.gd` coin word
+   (26), HUD colours and catalog (15, 27: `world_hud_orchestrator.gd`, `game/ui/hud/*`), `calendar_season_hud.gd`
+   theme paths (3), `menu_format.gd` tag labels (37), weapon/rig/mount/critter palettes (8, model-kind neutral).
+6. **Left to c-packs** (loader files it migrated, `git diff --stat` of `claude/cloud-c-packs`): `quest_data.gd`
+   and `m5_quest_catalog.gd` good ids and stand-in tables (13, 32), `world_grammar.gd`, `monster_data.gd`,
+   `crafting_data.gd`, `people_data.gd`.

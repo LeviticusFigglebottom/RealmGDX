@@ -1,0 +1,69 @@
+{
+ "format": "realm-theme-emergent-contracts/1",
+ "theme": "prehistoric",
+ "doc": "Test-only stub of a second theme (game/themes/tests/test_theme_data.gd). Not a playable pack.",
+ "specs": {
+  "bounty_hunt": {
+   "id": "bounty_hunt",
+   "badge": "BLOOD-DEBT MARK",
+   "seal_color": "#a4471f",
+   "notice_event": "event.BountyPosted",
+   "base_escrow_cp": 7,
+   "hush_mult_bps": 14500,
+   "standing_gain": 22,
+   "reputation_gain": 18,
+   "reward_loot_id": "magistrate_signet_ring",
+   "reward_title": "Elder's Bone Toggle",
+   "reward_tags": [
+    "signet",
+    "law",
+    "provenance",
+    "bounty"
+   ],
+   "headline_tpl": "Wanted Dead or Bound: The #place# Road-Slasher",
+   "brief_tpl": "Reeve #issuer# nails a crimson warrant for the orchestrator behind violent ambushes shaking #place# under #faction# rule.",
+   "culprit_trait_idx": 7,
+   "culprit_trait_sign": 1,
+   "motive_pool": [
+    "Nursing a blood-feud against #faction# bailiffs since the last muster.",
+    "Paying off warband mercenaries with silver lifted along #place# highway.",
+    "Eliminating rivals to seize toll rights on the approaches to #place#."
+   ],
+   "alibi_pool": [
+    "Claims to have stood watch by the south mill gate all evening.",
+    "Swears three carters shared ale with them at the Hearth & Barrel.",
+    "Insists they were auditing horseshoes at the smithy until bell-ring.",
+    "Maintains they spent the night nursing a fever behind bolted shutters."
+   ]
+  }
+ },
+ "clues": {
+  "bounty_hunt": {
+   "red_herring": {
+    "title": "Drunken Tavern Boast",
+    "loc": "The Hearth & Barrel Taproom",
+    "tpl": "A tipsy drover whispers that #herring# was seen sharpening a notched blade outside #place# before the ambush."
+   },
+   "witness": {
+    "title": "South-Gate Watch Log",
+    "loc": "South Watchtower",
+    "tpl": "Gatekeeper swears #herring# never left #place# walls; the masked rider who slipped out matched the height and cloak of #culprit# or #inn2#."
+   },
+   "ledger": {
+    "title": "Armourer's Debt Tally",
+    "loc": "Town Counting-House",
+    "tpl": "Audit clears #inn2# (paid lawful garrison dues in full) while exposing unexplained silver drafts drawn by #culprit# for road-blades."
+   },
+   "physical": {
+    "title": "Snagged Wax-Stained Cloak Strip",
+    "loc": "Ambush Milestone",
+    "tpl": "Crimson weave torn on a bramble bears #culprit#'s distinctive brass clasp-mark, ruling out #inn3#'s undyed wool entirely."
+   },
+   "corroborate": {
+    "title": "Horse-Groom's Midnight Sighting",
+    "loc": "Crossroads Stables",
+    "tpl": "Stableboy confirms #culprit#'s lathered gelding returned past midnight, shattering #culprit#'s hearthside alibi."
+   }
+  }
+ }
+}

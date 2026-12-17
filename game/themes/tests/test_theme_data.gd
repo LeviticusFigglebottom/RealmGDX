@@ -129,6 +129,10 @@ func _snapshot() -> Dictionary:
 	out["ochra_sex"] = String(HamletResidents._guess_sex("Ochra Flint", 2))
 	out["furnish_pit"] = String(StructureRegistry.furnish_archetypes().get(&"pit_dwelling", &""))
 	out["furnish_tavern"] = String(StructureRegistry.furnish_archetypes().get(&"tavern", &""))
+	var bh: Dictionary = RumourContractEngine.archetype_specs().get("bounty_hunt", {})
+	out["bounty_badge"] = String(bh.get("badge", ""))
+	out["bounty_escrow"] = "%s:%d" % [type_string(typeof(bh.get("base_escrow_cp"))), int(bh.get("base_escrow_cp", -1))]
+	out["n_archetypes"] = RumourContractEngine.archetype_specs().size()
 	return out
 
 
@@ -143,6 +147,8 @@ func _second_theme_stub(gs: GameSession) -> void:
 	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
 	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
 	_check(fan["furnish_tavern"] == "tavern_common" and fan["furnish_pit"] == "", "fantasy furnish table has tavern, no pit_dwelling")
+	_check(fan["bounty_badge"] == "BOUNTY WARRANT" and fan["bounty_escrow"] == "int:240" and fan["n_archetypes"] == 6,
+		"fantasy contract archetypes unchanged (6, BOUNTY WARRANT, escrow int 240)")
 
 	ThemeData.set_pack_root("prehistoric", STUB_DIR)
 	gs.theme_id = "prehistoric"
@@ -160,11 +166,13 @@ func _second_theme_stub(gs: GameSession) -> void:
 	_check(pre["ochra_sex"] == "f", "stub theme: given-name hints come from the theme")
 	_check(pre["furnish_pit"] == "cottage_living" and pre["furnish_tavern"] == "",
 		"stub theme: StructureRegistry furnish table comes from the theme")
+	_check(pre["bounty_badge"] == "BLOOD-DEBT MARK" and pre["bounty_escrow"] == "int:7" and pre["n_archetypes"] == 1,
+		"stub theme: RumourContractEngine archetypes come from the theme (integers stay ints)")
 	var changed := 0
 	for k: String in fan:
 		if str(fan[k]) != str(pre[k]):
 			changed += 1
-	_check(changed >= 12, "stub theme changes %d of %d caller outputs with no code edit" % [changed, fan.size()])
+	_check(changed >= 15, "stub theme changes %d of %d caller outputs with no code edit" % [changed, fan.size()])
 
 	ThemeData.set_pack_root("prehistoric", "")
 	gs.theme_id = "fantasy"
