@@ -1,15 +1,16 @@
 # Lane c-config: New Journey settings govern the live world
 
 Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged integration @ `73719551`,
-`187b7e51`, `7006dbe1` and, last, @ `a83b52c9` (only conflict each time `docs/FORK_DRIFT.md`, regenerated; the c-config
-hooks in `main_menu.gd`, `living_valley.gd`, `rig_actor.gd` and `hamlet_demo.gd` re-checked after each merge, all
-still in place beside the PC edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gdx/` or
+`187b7e51`, `7006dbe1`, `a83b52c9`, `5b5e526d` and, last, @ `e5dcbf03` (shipped world caches) (only conflict each
+time `docs/FORK_DRIFT.md`, regenerated; the last two merged clean; the c-config hooks in `main_menu.gd`,
+`living_valley.gd`, `rig_actor.gd` and `hamlet_demo.gd` re-checked after each merge, all still in place beside the PC
+edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gdx/` or
 `chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
 gets, or it is not offered.**
 
 ## State
 
-Done; gates in "Gates", merge facts in "Ready to merge". Everything below is on the branch.
+Done; gates in "Gates" (proven on `e41d16c5`, integration `e5dcbf03` merged). Everything below is on the branch.
 
 1. **Default-fed stores wired** (one helper, `game/core/journey_knobs.gd`, one call per reader):
    - valley PersonStore (`ValleyDeeds.ensure`) gets the journey's overrides (`ValleyPeople.build(..., overrides)`),
@@ -37,7 +38,10 @@ Done; gates in "Gates", merge facts in "Ready to merge". Everything below is on 
      the market's biome, caravan parties and the weather after a load or on "auto" all follow it), and
      `sync_weather_to_world` puts any surface biome handed in (the Living Valley hands in the valley world's own,
      the meadow, on every weather refresh) under the climate; underground (`underdeep`) keeps its own. Before, the
-     first weather refresh in the Living Valley put the meadow back. The hamlet scene's own ambience biome
+     first weather refresh in the Living Valley put the meadow back. (Fourth session) the HUD's bind context
+     (`LivingValley._bind_hud_orchestrator`, `"biome_id"`) names the climate's biome too
+     (`ValleySession.surface_biome(world.biome_id)`), so the HUD's soundscape, herb patches and biome lines start
+     under the climate instead of the meadow until the first weather refresh. The hamlet scene's own ambience biome
      (`hamlet_demo.gd` `_resolve_hamlet_biome_id`) is still the site's: the hamlet is a second settlement off the
      valley path;
    - the hamlet scene's `SiteSource` grows its Chronicle with the journey's rule sets (`create_with`);
@@ -176,6 +180,20 @@ Already live before, now proved and kept offered: `time.day_length_min`, `start.
 - `magic.cast_variance` (test_config_live_magic): the proof tried 3.0, outside the knob's range [0, 2], so the journey
   boot refused it. Now 2.0.
 
+## Shipped world caches (integration `e5dcbf03`)
+
+The shipped caches (`core/shipped_cache.gd`) hold the default journey's voxel field (identity: seed, the valley
+landscape's `biome_id`, the site plan's pads), craft prefabs (`kind|seed`, grown by `VoxelCraft.grow_structure(kind,
+seed)` with no context) and the inn's dungeon volume (`DungeonSceneConfig.config_fingerprint`). No c-config knob
+reaches any of them: `voxel_terrain_field.gd`, `valley_landscape_builder.gd`, `valley_site_plan.gd` (`compute(landscape,
+world_seed)`), `voxel_craft_job.gd` and `dungeon.gd` read no journey override, and the valley's ground biome comes
+from `ValleyMap`'s fixed slot table. `world.climate` moves the weather only: `test_config_live_world` now checks that
+the valley's ground biome (the field identity's biome) is `temperate_meadow` under default, `frozen` and `hot`, so the
+default's shipped field is the right one under any climate (no stale world, nothing to miss). The hamlet scene's
+`SiteSource` overrides change the hamlet scene's Chronicle; that scene builds no voxel field, and any craft it grows is
+keyed by its own kind and seed. Nothing this branch changes moves the default journey's generated output:
+`tools/ci/shipped_cache_check.sh` rebakes byte-identical (see Gates); `CONTENT_VERSION` untouched.
+
 ## Gates
 
 GATES_PLACEHOLDER
@@ -190,20 +208,21 @@ GATES_PLACEHOLDER
 | `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1900 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
 | `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2412, 2415 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
 | `game/scenes/valley/living_valley.gd` | `_ready` | 490 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
+| `game/scenes/valley/living_valley.gd` | `_bind_hud_orchestrator` (ctx `"biome_id"`) | 1235 | `String(world.biome_id)` -> `session.surface_biome(String(world.biome_id))` (unchanged when the journey sets no climate) |
 | `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 176 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
 | `game/scenes/hamlet/hamlet_demo.gd` | member vars | 66 | `var hamlet_overrides: Dictionary = {}` |
-| `game/scenes/hamlet/hamlet_demo.gd` | `apply_session_config` | 411, 412 | keep `cfg["overrides"]` in `hamlet_overrides` |
-| `game/scenes/hamlet/hamlet_demo.gd` | `load_history` (SiteSource cfg) | 579 | `sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),` |
+| `game/scenes/hamlet/hamlet_demo.gd` | `apply_session_config` | 416, 417 | keep `cfg["overrides"]` in `hamlet_overrides` |
+| `game/scenes/hamlet/hamlet_demo.gd` | `load_history` (SiteSource cfg) | 584 | `sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),` |
 
-Against integration `a83b52c9` these four PC-owned files differ by 16 added and 7 changed lines in all (`git diff
-origin/claude/overhaul-integration --stat`). Line numbers are on this branch after the `a83b52c9` merge. Lane-owned edits (not on the PC lanes' list):
+Against integration `e5dcbf03` these four PC-owned files differ by 17 insertions and 8 deletions in all (`git diff
+origin/claude/overhaul-integration --stat`). Line numbers are on this branch after the `e5dcbf03` merge. Lane-owned edits (not on the PC lanes' list):
 `valley_deeds.gd` (`ensure`), `valley_quest_board.gd` (`ensure_density`), `valley_spell_caster.gd` (`bind_session`),
-`valley_session.gd` (`boot`: `apply_climate` at 486 and `apply_progression` at 499; `active_hamlet_biome` and
-`sync_weather_to_world`: the journey's climate), `site_source.gd` (`from_chronicle`: `create_with` when sets are
+`valley_session.gd` (`boot`: `apply_climate` at 493 and `apply_progression` at 506; new `surface_biome`;
+`active_hamlet_biome` and `sync_weather_to_world`: the journey's climate), `site_source.gd` (`from_chronicle`: `create_with` when sets are
 given), `schema_config.gd` (`is_offered`, `offered_keys`, `build_ui` and `apply_ui_filter` counts, `_menu_default`
 for the history row, the `combat.permadeath` label and doc, a `content.whimsy` doc), `test_m6_integrated.gd`
 (widget count = offered count), `data/config/schema.json` (only `reach`, `proof`, `reach_waits_on` added: with those
-three stripped it equals integration's `a83b52c9` schema key for key and in order), `tools/ci/data_tools_ci.sh` and
+three stripped it equals integration's `e5dcbf03` schema key for key and in order), `tools/ci/data_tools_ci.sh` and
 `run_godot_headless_ci.ps1` (the new gates).
 
 ## For c-packs
@@ -229,10 +248,7 @@ three stripped it equals integration's `a83b52c9` schema key for key and in orde
 
 ## What remains
 
-- `living_valley.gd` `_world_context` (line 1235) hands the HUD and needs the valley world's own `biome_id` (the
-  meadow), not `session.active_hamlet_biome()`; with `world.climate` set, the weather is the climate's but that
-  context's biome name is the meadow's. A one-word change in a PC-owned file (prefer `session.active_hamlet_biome()`
-  when not in the dungeon); left to the PC lead.
+- (Done in the fourth session: the HUD's bind context names the climate's biome; see State 2.)
 - `combat.permadeath` as a death (needs a death / defeat screen in the valley: PC combat lane).
 - The 16 inert Chronicle knobs need C++ draws; the bound-not-drawn set (`monsters.pressure`, `magic.prevalence`, ...)
   needs Chronicle systems that draw on them.
