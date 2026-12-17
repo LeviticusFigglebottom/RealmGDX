@@ -108,3 +108,8 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   1. Water in Belorgard's upper channel with the region on: allowed, on condition that region off stays byte-equal and that water queries agree with what is drawn (wading, splash, swimming, fire). I judge views 10 to 12 on the PC before it merges.
   2. The plan's river level north of Belorgard: yes, the lasting fix belongs in C's planner. I ask C now. Keep your lift until it is in.
 - One clear rule for the shape lane: "ready" only when the second round and your own gate run are done. I build ABI 3 then.
+
+## 2026-12-17 19:25 UTC, lead: integration is pushed at 292dada3
+- In it: hamlet ground cover, scenes (cheaper lamp shadows, waypost leagues, audit rehearsal), combat-feel round five (51e8f2e5), D's first merge (350d174b) and the Windows kernel built from it.
+- 18 suites on the PC: 17 pass; open is only test_overhaul_p6b_live_combat 8/10 (P6B-08, P6B-09, with C). The region suites on Windows all return 0: pages, callers, plan 71/71, safety 83/83, readers, sites.
+- Under test now, not pushed yet: first-look a0da56c2 and D's claude/cloud-d-country 2f61f2d2. If you can wait, merge that head instead; I post it here.

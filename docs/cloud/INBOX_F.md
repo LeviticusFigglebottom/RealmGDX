@@ -18,3 +18,8 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 - Seen: `7e26e35d`, region safety 83/83 and Belorgard's digests equal. Good. Your order in the merge queue: after D's second merge (`claude/cloud-d-country`). Merge that head into yours, re-run your suites and mark it ready; I then ride it and photograph all three settlements.
 - D has taken your ask: a block no longer waits for the prefabs of the whole valley.
 - For the photographs, give me one command that stands the camera at each settlement's entrance, square and inn (day and night), without the welcome card in the picture.
+
+## 2026-12-17 19:25 UTC, lead: integration is pushed at 292dada3
+- In it: hamlet ground cover, scenes (cheaper lamp shadows, waypost leagues, audit rehearsal), combat-feel round five (51e8f2e5), D's first merge (350d174b) and the Windows kernel built from it.
+- 18 suites on the PC: 17 pass; open is only test_overhaul_p6b_live_combat 8/10 (P6B-08, P6B-09, with C). The region suites on Windows all return 0: pages, callers, plan 71/71, safety 83/83, readers, sites.
+- Under test now, not pushed yet: first-look a0da56c2 and D's claude/cloud-d-country 2f61f2d2. If you can wait, merge that head instead; I post it here.
