@@ -294,11 +294,24 @@ def _m(p, pivot, k=1.0):
     return [round((p[a] - pivot[a]) * k / 100.0, 6) + 0.0 for a in range(3)]
 
 
+def crisp(facet):
+    """A bent quad as its two triangles, each shaded flat; a (nearly) plane one as it is."""
+    p, m = np.array(facet[0], float), facet[1]
+    if np.allclose(p[2], p[3]):
+        return [facet]
+    a, b = np.cross(p[1] - p[0], p[2] - p[0]), np.cross(p[2] - p[0], p[3] - p[0])
+    la, lb = np.linalg.norm(a), np.linalg.norm(b)
+    if la < 1e-6 or lb < 1e-6 or float(a @ b) / (la * lb) > 0.985:           # 10 degrees
+        return [facet]
+    return [([p[0], p[1], p[2], p[2]], m), ([p[0], p[2], p[3], p[3]], m)]
+
+
 def pack_facets(facets, pivot, remap, k=1.0):
     """base64 of 26 bytes a face: four points as 12 little-endian int16 (tenths of a millimetre from the pivot), then the
     material as uint16."""
     if not facets:
         return ""
+    facets = [t for f in facets for t in crisp(f)]
     out = np.zeros((len(facets), 13), "<i2")
     for i, (pts, m) in enumerate(facets):
         out[i, :12] = np.round((np.array(pts) - np.array(pivot)) * 100.0 * k).reshape(-1)
@@ -313,7 +326,7 @@ def export_volumes(data, per_metre=None, facets=True):
     for iid, item in data["items"].items():
         mk = {k: point3(v) for k, v in item["markers"].items()}
         pivot = mk["pivot"]
-        k = float(item.get("scale", data.get("scale", 1.0)))      # drawn at life size, carried this much larger
+        k = float(item.get("scale", data.get("scale", 1.0)))      # drawn at life size, carried this much larger (the hands do not grow: GripL stays)
         table, index, meshes, by_body, use = [], {}, {}, {}, {}
 
         def mat(role, shade):
@@ -333,11 +346,11 @@ def export_volumes(data, per_metre=None, facets=True):
                 body = (tuple(_m(m["origin"], pivot, k)), forge.pack(rows) if rows else "", pack_facets(m["facets"], pivot, remap, k))
                 if body not in by_body:
                     by_body[body] = "m%d" % len(meshes)
-                    meshes[by_body[body]] = {"origin": list(body[0]), "count": len(rows), "quads": body[1], "facet_count": len(m["facets"]), "facets": body[2]}
+                    meshes[by_body[body]] = {"origin": list(body[0]), "count": len(rows), "quads": body[1], "facet_count": sum(len(crisp(f)) for f in m["facets"]), "facets": body[2]}
                 keys.append(by_body[body])
             use[tier] = keys
         entry = {"kind": item["kind"], "doc": item.get("doc", ""), "socket": item.get("socket"), "cell_m": round(g * k / 100.0, 8),
-                 "markers": {n: _m(p, pivot, k) for n, p in mk.items() if n != "pivot"}, "tiers": use}
+                 "markers": {n: _m(p, pivot, 1.0 if n == "GripL" else k) for n, p in mk.items() if n != "pivot"}, "tiers": use}
         if "bow" in item:
             entry["string_material"] = mat("trim", 1)
             entry["strings"], entry["nocks"] = [], []

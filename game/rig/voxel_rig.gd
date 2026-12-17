@@ -14,7 +14,7 @@ extends Node3D
 ##                  between = on its way from the pose's own hand to it (combat-anim; was x > 0.5 = on), if it has one;
 ##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match;
 ##   z = voxels the main hand holds its weapon above the weapon's own grip: the item slides down through the
-##   fist by that much, never more than the item's own meta `grip_slide_vox` (0 for all but a staff), so a
+##   fist by that much, as far as puts the butt (meta `butt_m`, only a staff has one) on the ground, so a
 ##   walking staff's butt reaches the ground).
 ##
 ## Bind (kit figures): a figure drawn already posed (a seated patron, the hung skeleton) carries
