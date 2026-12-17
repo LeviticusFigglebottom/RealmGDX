@@ -238,6 +238,8 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 		"loading_screen_seen": seen or (veil != null and int(veil.get(&"raised")) > raised0)}
 	row["prewarm_inn_ms"] = int(_launcher.get("last_prewarm_ms"))
 	row["inn_sweep"] = _launcher.get("last_inn_sweep")
+	var sti: Variant = _launcher.get("last_staged_inn")
+	row["staged_inn"] = (sti as Dictionary).duplicate(true) if sti is Dictionary else {}
 	if veil != null:
 		var end := Time.get_ticks_msec() + 5000
 		while bool(veil.call(&"is_up")) and Time.get_ticks_msec() < end:

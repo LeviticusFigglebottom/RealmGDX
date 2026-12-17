@@ -45,5 +45,15 @@
  },
  "female_name_hints": [
   "ochra"
- ]
+ ],
+ "work_order": {
+  "knapper": [
+   "craft",
+   "yard"
+  ],
+  "gatherer": [
+   "yard",
+   "stall"
+  ]
+ }
 }

@@ -43,3 +43,10 @@ static func role_in(group: String, role: StringName) -> bool:
 static func female_name_hints() -> Array:
 	var v: Variant = _ThemeData.table(REL).get("female_name_hints", [])
 	return v if v is Array else []
+
+
+## Work-site kinds a resident of `role` goes to, in order ("barn", "stall", "farm", "craft", "yard"); `fallback`
+## when the theme does not list the role.
+static func work_order(role: StringName, fallback: Array) -> Array:
+	var v: Variant = _section("work_order").get(String(role), null)
+	return v if v is Array else fallback

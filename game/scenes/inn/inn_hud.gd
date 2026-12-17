@@ -61,6 +61,7 @@ var _log: RichTextLabel
 var _help: HelpT
 var _pin: RichTextLabel         # the opening hook + dusk line: pinned for PIN_S, above the scrolling log
 var _pin_t := -1.0
+var _pin_lines: Array = []
 var bars_top := 0.0             # screen y of the top of the bars (the dialogue panel stays above it)
 var _lines: Array = []          # [{t, text, kind}]
 var _time := 0.0
@@ -294,6 +295,8 @@ func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	_horizon_body.text = String(_horizon_data.get("text", ""))
 	_horizon_panel.visible = show_h and not _prompts_suppressed()
 	_layout_horizon()
+	if _pin != null and _pin_t >= 0.0:
+		_write_pin()
 
 
 ## "DUSK AT THE SUNKEN FLAGON · II" -> "Dusk at the Sunken Flagon · II" (labels are mixed case, UI_STYLE §4).
@@ -592,13 +595,21 @@ func is_help_visible() -> bool:
 ## The arrival lines (opening hook, dusk): pinned at the top for PIN_S so the room's first tells and barks
 ## cannot scroll them away before they are read.
 func pin_opening(lines: Array) -> void:
-	var out := []
-	for l in lines:
-		if String(l).strip_edges() != "":
-			out.append("[color=#e8d29c]%s[/color]" % String(l).replace("[", "("))
-	_pin.text = "\n".join(out)
-	_pin.visible = _pin.text != ""
+	_pin_lines = lines.duplicate()
 	_pin_t = _time
+	_write_pin()
+
+
+## A line the story card is telling is not told a second time beside it.
+func _write_pin() -> void:
+	var card := String(_horizon_data.get("text", "")) if bool(_horizon_data.get("visible", false)) else ""
+	var out := []
+	for l in _pin_lines:
+		var t := String(l).strip_edges()
+		if t != "" and not card.contains(t):
+			out.append("[color=#e8d29c]%s[/color]" % t.replace("[", "("))
+	_pin.text = "\n".join(out)
+	_pin.visible = _pin.text != "" and _time - _pin_t < PIN_S
 	_place_log.call_deferred()
 
 

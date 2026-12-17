@@ -127,6 +127,8 @@ func _snapshot() -> Dictionary:
 	out["smithy_role"] = String(HamletResidents._household_role({"type": "smithy"}, null, HamletResidents._ResDraw.new(5)))
 	out["cottage_roles"] = str(HamletThemeT.resident_roles("cottage"))
 	out["ochra_sex"] = String(HamletResidents._guess_sex("Ochra Flint", 2))
+	out["work_knapper"] = str(HamletThemeT.work_order(&"knapper", ["default"]))
+	out["work_farmer"] = str(HamletThemeT.work_order(&"farmer", ["default"]))
 	out["furnish_pit"] = String(StructureRegistry.furnish_archetypes().get(&"pit_dwelling", &""))
 	out["furnish_tavern"] = String(StructureRegistry.furnish_archetypes().get(&"tavern", &""))
 	var bh: Dictionary = RumourContractEngine.archetype_specs().get("bounty_hunt", {})
@@ -152,6 +154,8 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy shortage resolutions unchanged (4 branches, first 'Deliver Relief Grain at Fair Price', 75)")
 	_check(fan["prize"] == "silver", "fantasy contest prize binding unchanged (silver)")
 	_check(fan["smithy_role"] == "smith" and fan["knapper_role"] != "smith", "fantasy: a smithy is a smith's, a knapper_hut is not a known type")
+	_check(fan["work_farmer"] == str(["barn", "farm", "yard", "stall"]) and fan["work_knapper"] == str(["default"]),
+		"fantasy work-site order unchanged (farmer: barn, farm, yard, stall)")
 	_check(fan["furnish_tavern"] == "tavern_common" and fan["furnish_pit"] == "", "fantasy furnish table has tavern, no pit_dwelling")
 	_check(fan["bounty_badge"] == "BOUNTY WARRANT" and fan["bounty_escrow"] == "int:240" and fan["n_archetypes"] == 6,
 		"fantasy contract archetypes unchanged (6, BOUNTY WARRANT, escrow int 240)")
@@ -170,6 +174,8 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: HamletResidents reads the theme's building groups (knapper_hut is the toolmaker's)")
 	_check(pre["cottage_roles"] == str([&"gatherer", &"hunter", &"knapper"]), "stub theme: cottage role draws come from the theme")
 	_check(pre["ochra_sex"] == "f", "stub theme: given-name hints come from the theme")
+	_check(pre["work_knapper"] == str(["craft", "yard"]) and pre["work_farmer"] == str(["default"]),
+		"stub theme: HamletSchedule work-site order comes from the theme (knapper -> craft, yard)")
 	_check(pre["furnish_pit"] == "cottage_living" and pre["furnish_tavern"] == "",
 		"stub theme: StructureRegistry furnish table comes from the theme")
 	_check(pre["bounty_badge"] == "BLOOD-DEBT MARK" and pre["bounty_escrow"] == "int:7" and pre["n_archetypes"] == 1,
