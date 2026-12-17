@@ -27,10 +27,10 @@ static func _default() -> RigStyle:
 	var s := RigStyle.new()
 	s.gait = {
 		walk_speed = 1.7, run_speed = 4.6,          # m/s the cycles are authored for (blend points)
-		walk_stride = 0.95, run_stride = 1.7,       # metres per full cycle (two steps)
-		crouch_stride = 0.6,
-		leg_swing = 30.0, knee = 45.0, arm_swing = 24.0, elbow = -18.0, bob = 0.7,
-		run_leg_swing = 50.0, run_knee = 85.0, run_arm_swing = 42.0, run_elbow = -75.0, run_lean = 14.0, run_bob = 1.3,
+		walk_stride = 1.38, run_stride = 2.45,      # metres per full cycle (two steps)
+		crouch_stride = 0.9,
+		leg_swing = 25.5, knee = 42.0, arm_swing = 24.0, elbow = -18.0, bob = 0.7,
+		run_leg_swing = 43.0, run_knee = 82.0, run_arm_swing = 42.0, run_elbow = -75.0, run_lean = 14.0, run_bob = 1.3,
 		hip_roll = 4.0, hip_yaw = 7.0, torso_twist = 6.0,
 		turn_step = 0.22,                           # metres of "stepping" per radian turned on the spot
 	}

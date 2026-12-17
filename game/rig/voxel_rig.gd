@@ -42,11 +42,11 @@ extends Node3D
 
 const S := 1.0 / 16.0
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
-const GRIP_REACH := 7.75         # voxels a shoulder can put a fist from its rest joint (arm 5.5 + roll)
+const GRIP_REACH := 11.2         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
-const FIST_DROP := 1.5
+const FIST_DROP := RigPhysique.FIST
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
-const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
+const SHIELD_MOUNT := Vector3(0.75, -1.9, 0.0)
 const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # a face or hand that is not showing
 ## Every built rig is in this group, so a camera can find the figures it may need to fade (ActorFader).
 const GROUP := &"voxel_rig"
@@ -57,6 +57,7 @@ var meshes := {}         # bone -> MeshInstance3D (hidden per-bone source mesh; 
 var sockets := {}        # name -> Node3D
 var skins: Array[MeshInstance3D] = []   # the drawn meshes (one per render-layer group)
 var height := 1.625
+var leg_k := 1.0                  # leg length against the builders' board (RigPhysique): scales hips_offset
 var eye_local := Vector3.ZERO     # the eye point in head-bone space (metres)
 var desc: Dictionary
 var bind := {}           # bone -> Basis (authored orientation); empty = neutral figure
@@ -88,6 +89,7 @@ var _grip_r := false
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	desc = d
 	height = d.height
+	leg_k = float(d.get("leg_k", 1.0))
 	bind = d.get("bind", {})
 	for b: StringName in bind:
 		_bind_inv[b] = (bind[b] as Basis).inverse()
@@ -106,12 +108,9 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		(_body if parent == &"" else bones[parent] as Node3D).add_child(n)
 		bones[b] = n
 		if (d.parts as Dictionary).has(b):
-			var p: Dictionary = d.parts[b]
-			var v: VoxelVolume = p.volume
-			var sz := v.get_size()
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
-			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, p.offset)
+			mi.mesh = RigPhysique.part_mesh(d.parts[b])
 			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
@@ -486,7 +485,12 @@ func set_pose(pose: Dictionary) -> void:
 			var pb: Basis = bind.get(par, Basis.IDENTITY)
 			n.basis = pb * Basis.from_euler(r) * (_bind_inv.get(b, Basis.IDENTITY) as Basis)
 		n.position = rest[b]
-	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + (pose.get(&"hips_offset", Vector3.ZERO) as Vector3)
+	# The pose's drop is written for the builders' short legs: the same bend lowers longer ones further, but never
+	# through the floor.
+	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
+	var hy: float = (rest[&"hips"] as Vector3).y
+	ho = Vector3(ho.x, maxf(ho.y * leg_k, minf(1.4 * S - hy, ho.y)) if ho.y < 0.0 else ho.y, ho.z * leg_k)
+	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r"):
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
 	if pose.has(&"shoulder_l"):

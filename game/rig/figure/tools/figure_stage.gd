@@ -59,6 +59,8 @@ func _run() -> void:
 		verts = (arr_all[0] as PackedVector3Array).size()
 		var t3 := Time.get_ticks_usec()
 		for b in RigParts.BONES.size():
+			if a.has("only") and not String(RigParts.BONES[b]) in String(a.only).split(","):
+				continue
 			var arr: Array = f.sculptor.call(&"bake", PackedInt32Array([b]), int(a.factor), fold, false)
 			var x := Transform3D(Basis(Vector3.UP, deg_to_rad(float(a.yaw))), Vector3(-1.95 + 1.3 * (i % 4) if ds.size() > 4 else -1.65 + 1.1 * i, 0.0 if i >= 4 or ds.size() <= 4 else 2.0, 0))
 			HeadStage.add_tris(tris, arr, x * Transform3D(Basis(), f.joints[b] / 16.0))

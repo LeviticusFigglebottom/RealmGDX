@@ -48,6 +48,24 @@ var pal: VoxelPalette
 var out := {}
 
 
+## All that makes one side of a person differ from the other. None of it changes a limb: it lies on top.
+const ONE_SIDED := {
+	patches = "rags sewn on the right thigh and the left arm",
+	wounds = "a lost hand, lost fingers, a burnt forearm",
+	sash = "the sash's end hangs on the left thigh",
+	spaulders = "a soldier of fortune's single shoulder plate",
+}
+
+
+static func even(s: Dictionary) -> void:
+	s.patches = 0
+	s.wounds = {}
+	s.mats.erase(&"sash")
+	if s.pieces.get("spaulder_r", 0) != s.pieces.get("spaulder_l", 0):
+		s.pieces.erase("spaulder_r")
+		s.pieces.erase("spaulder_l")
+
+
 ## The spec of a description, its materials registered on `ops`; {} when the figure is not one this sculptor draws.
 static func from_desc(rd: Dictionary, ops: FigureOps) -> Dictionary:
 	var look: NpcLook = rd.get("look")
@@ -88,7 +106,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 	var hero: bool = look.archetype == &"hero"
 	var joints := {}
 	for b: StringName in rd.joints:
-		joints[b] = (rd.joints[b] as Vector3) - (rd.root as Vector3)
+		joints[b] = (rd.design[b] as Vector3) if rd.has("design") else (rd.joints[b] as Vector3) - (rd.root as Vector3)
 	var kit: StringName = rd.get("gear_kit", &"")
 	out = {
 		joints = joints, ty = (joints[&"upper_leg_l"] as Vector3).y + 0.5, mats = {}, pieces = {},

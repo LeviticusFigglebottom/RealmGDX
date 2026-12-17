@@ -46,6 +46,7 @@ class FigureSculptor : public RefCounted {
 
 	std::vector<Mat> mats;
 	std::vector<Vector3> joints; // per bone, figure units from the root
+	std::vector<float> scales; // per bone: mesh size against its cells
 	std::vector<Grid> grids;
 	std::vector<Region> regions;
 	int res = 4;
@@ -55,7 +56,7 @@ class FigureSculptor : public RefCounted {
 	struct Space;
 	int relax = 0;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
-	float prim(const Op &o, const Vector3 &p, float &along) const;
+	float prim(const Op &o, const Vector3 &p, float &along, float &cap) const;
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
 	float pattern(const Op &o, const Vector3 &p, float along) const;
 	void run(const Op &o);
@@ -72,6 +73,8 @@ protected:
 public:
 	void set_materials(const PackedColorArray &colors, const PackedInt32Array &counts, const PackedInt32Array &surfaces);
 	void set_joints(const PackedVector3Array &j);
+	// Size of each bone's mesh against its cells, about its joint: a head sculpted large has finer cells than a coat.
+	void set_scales(const PackedFloat32Array &s);
 	// Runs the list at `cells_per_unit` cells per figure unit (1/16 m). Returns the number of solid cells.
 	int sculpt(const PackedFloat32Array &ops, int cells_per_unit);
 	// Mesh arrays (Mesh.ARRAY_MAX) for some bones, every cell `factor` fine cells wide. `folded` = pairs

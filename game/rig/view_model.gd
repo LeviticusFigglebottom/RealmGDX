@@ -302,10 +302,8 @@ func _make_arm(side: StringName) -> Node3D:
 			var part: Dictionary = parts_dict.get(b, {})
 			if part.is_empty():
 				continue
-			var v: VoxelVolume = part.volume
-			var sz := v.get_size()
 			var mi := MeshInstance3D.new()
-			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, part.offset)
+			mi.mesh = RigPhysique.part_mesh(part)
 			for i in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(i, _vm_glow_mat if mi.mesh.surface_get_name(i) == "glow" else _vm_mat)
 			mi.position = ((joints[b] as Vector3) - hand_j + Vector3(0, float(e[1]), 0)) * S

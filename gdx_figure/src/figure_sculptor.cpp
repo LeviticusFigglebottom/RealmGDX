@@ -16,7 +16,7 @@ static const float TONES = 6.0f; // shade steps between two colours of a ramp
 enum { H_PRIM, H_BONE, H_MAT, H_MODE, H_BLEND, H_SHADE, H_PAT, H_PFREQ, H_PSHADE, H_PDEPTH, H_ONLY, H_THICK, H_MAT2, H_COUNT, HEADER };
 enum { P_ELL, P_BOX, P_CONE, P_LOFT, P_TUBE, P_STAMP, P_REGION, P_PLATE };
 enum { M_ADD, M_CUT, M_PAINT, M_SHELL, M_FILL };
-enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE };
+enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS };
 
 struct FigureSculptor::Op {
 	const float *p = nullptr;
@@ -68,6 +68,10 @@ void FigureSculptor::set_joints(const PackedVector3Array &j) {
 	for (int i = 0; i < j.size(); i++) {
 		joints[i] = j[i];
 	}
+}
+
+void FigureSculptor::set_scales(const PackedFloat32Array &s) {
+	scales.assign(s.ptr(), s.ptr() + s.size());
 }
 
 // ---------- primitives: signed distance in figure units, close to true near the surface ----------
@@ -130,9 +134,10 @@ static inline float section(float u, float v, float r1, float r2, int n) {
 	return (f - 1.0f) / std::sqrt(ga * ga + gb * gb + 1e-12f);
 }
 
-float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along) const {
+float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along, float &cap) const {
 	const float *q = o.p;
 	along = 0.0f;
+	cap = -FAR_D;
 	switch (o.prim) {
 		case P_ELL:
 		case P_BOX: {
@@ -196,6 +201,7 @@ float FigureSculptor::prim(const Op &o, const Vector3 &p, float &along) const {
 			float d = section(u - c1, v - c2, std::max(r1, 0.02f), std::max(r2, 0.02f), pw);
 			float e = std::max(t0 - t, t - t1);
 			if (e <= 0.0f) {
+				cap = e;
 				return std::max(d, e);
 			}
 			return d <= 0.0f ? e : std::sqrt(d * d + e * e);
@@ -274,18 +280,18 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 			return std::max(du, dv) > 0.40f ? 1.0f : -0.15f;
 		}
 		case T_FOLDS: {
-			float a = std::atan2(p.x, p.z);
-			float w = noise3(p.x * 0.35f + 9.0f, p.y * 0.12f, p.z * 0.35f + 4.0f) * 2.4f;
+			float a = std::atan2(std::fabs(p.x), p.z); // cloth falls the same on both sides
+			float w = noise3(std::fabs(p.x) * 0.35f + 9.0f, p.y * 0.12f, p.z * 0.35f + 4.0f) * 2.4f;
 			return std::sin(a * f + w) * (0.35f + 0.65f * along);
 		}
 		case T_PLEATS: {
 			// cloth that hangs: flat faces between ridge and valley, deeper toward the hem
-			float a = std::atan2(p.x, p.z) * f * 0.15915494f + 0.25f;
+			float a = std::atan2(std::fabs(p.x), p.z) * f * 0.15915494f + 0.25f;
 			a += (noise3(std::floor(a) * 3.7f, 2.0f, 5.0f) - 0.5f) * 0.3f;
 			return (4.0f * std::fabs(a - std::floor(a) - 0.5f) - 1.0f) * (0.15f + 0.85f * along);
 		}
 		case T_PLAID: {
-			float a = std::fabs(p.x) > std::fabs(p.z) ? p.z : p.x;
+			float a = std::fabs(p.x) > std::fabs(p.z) ? p.z : std::fabs(p.x);
 			float u = a * f - std::floor(a * f), v = p.y * f - std::floor(p.y * f);
 			return (u < 0.38f ? 1.0f : 0.0f) + (v < 0.38f ? 1.0f : 0.0f) - 1.0f;
 		}
@@ -337,7 +343,7 @@ void FigureSculptor::run(const Op &o) {
 				if (o.mode == M_PAINT && (!g.mat[i] || (o.only >= 0 && g.mat[i] != o.only + 1))) {
 					continue;
 				}
-				if ((o.mode == M_CUT && !g.mat[i]) || (o.mode == M_FILL && g.mat[i])) {
+				if (o.mode == M_FILL && g.mat[i]) {
 					continue;
 				}
 				// what is buried, or out of a cloth's reach, changes nothing anyone sees
@@ -345,9 +351,13 @@ void FigureSculptor::run(const Op &o) {
 				if (o.mode == M_SHELL ? was >= reach : was < buried) {
 					continue;
 				}
+				// a cut also moves the air beside what it takes away, or the next cloth would be laid on something gone
+				if (o.mode == M_CUT && !g.mat[i] && was >= 2.0f) {
+					continue;
+				}
 				Vector3 p(((float)(x + g.ox) + 0.5f) * cell, ((float)(y + g.oy) + 0.5f) * cell, ((float)(z + g.oz) + 0.5f) * cell);
-				float along;
-				float di = prim(o, p, along);
+				float along, cap;
+				float di = prim(o, p, along, cap);
 				if (di > margin) {
 					continue;
 				}
@@ -355,6 +365,8 @@ void FigureSculptor::run(const Op &o) {
 				if (o.pat != T_NONE && di > deep) {
 					pv = pattern(o, p, along);
 					di += pv * o.pdepth;
+					// pleats ripple the cloth, not the line it was cut along
+					di = std::max(di, cap);
 				}
 				int lv = (int)std::lround((o.shade + pv * o.pshade) * 16.0f);
 				lv = std::max(-120, std::min(120, lv));
@@ -382,10 +394,14 @@ void FigureSculptor::run(const Op &o) {
 							dn += h * h * o.k * 0.25f;
 						}
 						g.d[i] = dn;
+						if (!g.mat[i]) {
+							break;
+						}
 						if (dn >= 0.0f) {
 							g.mat[i] = 0;
 							g.lvl[i] = 0;
-						} else if (o.mat >= 0 && di < cell * 1.3f) {
+						} else if (o.mat >= 0 && di < cell * 1.3f && d0 < -0.6f * cell) {
+							// only what was inside takes the new colour: the cloth keeps its face right up to the edge
 							g.mat[i] = (uint8_t)(mat + 1);
 							g.lvl[i] = (int8_t)lv;
 						}
@@ -752,6 +768,21 @@ int FigureSculptor::sculpt(const PackedFloat32Array &ops, int p_res) {
 			run(o);
 		}
 	}
+	// a cell that touches no other is a crumb of two shapes joining, not a part of anybody
+	for (Grid &g : grids) {
+		for (int y = 1; y + 1 < g.sy; y++) {
+			for (int z = 1; z + 1 < g.sz; z++) {
+				for (int x = 1; x + 1 < g.sx; x++) {
+					size_t i = g.at(x, y, z), sy = (size_t)g.sx * g.sz;
+					if (g.mat[i] && !g.mat[i - 1] && !g.mat[i + 1] && !g.mat[i - g.sx] && !g.mat[i + g.sx] && !g.mat[i - sy] && !g.mat[i + sy]) {
+						g.mat[i] = 0;
+						g.lvl[i] = 0;
+						g.d[i] = std::max(g.d[i], 0.02f);
+					}
+				}
+			}
+		}
+	}
 	int total = 0;
 	for (Grid &g : grids) {
 		for (uint8_t m : g.mat) {
@@ -1083,7 +1114,66 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 	}
+	// One easing of the net along the surface: an edge cut slantwise through the cells is a line, not a stair. Metal and
+	// the painted face keep every corner where it was carved.
+	if (mr > 0) {
+		std::vector<uint8_t> hard(net.size(), 0);
+		for (size_t i : face) {
+			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || bone >= 15) {
+				int y = (int)(i / ((size_t)g.sx * g.sz)), z = (int)((i / g.sx) % g.sz), x = (int)(i % g.sx);
+				for (int k = 0; k < 8; k++) {
+					hard[(size_t)(x + (k & 1)) + (size_t)cx * ((size_t)(z + ((k >> 2) & 1)) + (size_t)cz * (size_t)(y + ((k >> 1) & 1)))] = 1;
+				}
+			}
+		}
+		const ptrdiff_t st[3] = { 1, (ptrdiff_t)cx * cz, cx };
+		const int dm[3] = { cx, cy, cz };
+		// Neighbours that face the same way count most: a crease is straightened along its run and stays a crease.
+		std::vector<std::pair<size_t, Vector3>> to;
+		for (int pass = 0; pass < 3; pass++) {
+			to.clear();
+			for (int y = 0; y < cy; y++) {
+				for (int z = 0; z < cz; z++) {
+					for (int x = 0; x < cx; x++) {
+						size_t i = (size_t)x + (size_t)cx * ((size_t)z + (size_t)cz * (size_t)y);
+						if (!net[i].on || hard[i]) {
+							continue;
+						}
+						const int at[3] = { x, y, z };
+						Vector3 sum;
+						float n = 0.0f;
+						for (int a = 0; a < 3; a++) {
+							for (int e = -1; e <= 1; e += 2) {
+								if (at[a] + e < 0 || at[a] + e >= dm[a]) {
+									continue;
+								}
+								const Corner &c = net[(size_t)((ptrdiff_t)i + st[a] * e)];
+								float q = c.on ? c.n.dot(net[i].n) : 0.0f;
+								if (q > 0.3f) {
+									q *= q;
+									q *= q;
+									Vector3 v = c.d;
+									v[a] += (float)e;
+									sum += v * q;
+									n += q;
+								}
+							}
+						}
+						if (n > 0.5f) {
+							to.push_back({ i, net[i].d.lerp(sum / n, 0.5f) });
+						}
+					}
+				}
+			}
+			for (const auto &e : to) {
+				Corner &c = net[e.first];
+				c.d = Vector3(clampf(e.second.x, -0.6f, 0.6f), clampf(e.second.y, -0.6f, 0.6f), clampf(e.second.z, -0.6f, 0.6f));
+				c.moved = c.d.length_squared() > 0.0009f;
+			}
+		}
+	}
 	float cell = 1.0f / (float)cell_res;
+	const float size = S * (bone < (int)scales.size() ? scales[bone] : 1.0f);
 	const float grow = 0.012f; // faces overlap their neighbours by a hair, so merged edges never let light through
 	std::vector<uint16_t> mask;
 	int dims[3] = { g.sx, g.sy, g.sz }, org[3] = { g.ox, g.oy, g.oz };
@@ -1113,6 +1203,8 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 				if (!any) {
 					continue;
 				}
+				// first the cells that lie on a curve, one by one; then what is left, flat, merged by colour
+				for (int pass = mr > 0 ? 0 : 1; pass < 2; pass++)
 				for (int b = 0; b < nw; b++) {
 					for (int a = 0; a < nu;) {
 						uint16_t t = mask[(size_t)b * nu + a];
@@ -1120,7 +1212,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							a++;
 							continue;
 						}
-						if (mr > 0) {
+						if (pass == 0) {
 							const int ku[4] = { 0, 1, 1, 0 }, kw[4] = { 0, 0, 1, 1 };
 							const Corner *cs[4];
 							int at[4][3];
@@ -1160,7 +1252,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 									if (!crisp && cs[k]->on && cs[k]->n.dot(flat) > 0.2f) {
 										n = cs[k]->n;
 									}
-									out.v.push_back((p * cell - joint) * S);
+									out.v.push_back((p * cell - joint) * size);
 									out.n.push_back(n);
 									out.c.push_back(col);
 									out.uv.push_back(Vector2(M.glow ? 1.0f : 0.0f, M.surface));
@@ -1171,14 +1263,23 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 										out.bones.push_back(0);
 									}
 								}
-								static const int CA[6] = { 0, 2, 1, 0, 3, 2 }, CB[6] = { 0, 1, 2, 0, 2, 3 };
-								const int *q = sgn > 0 ? CA : CB;
-								for (int k = 0; k < 6; k++) {
-									out.idx.push_back(base + q[k]);
+								// Split along the diagonal that folds least. The winding is always the cell face's own, so the skin
+								// stays closed whatever the corners did.
+								static const int TRI[2][6] = { { 0, 1, 2, 0, 2, 3 }, { 1, 2, 3, 1, 3, 0 } };
+								float worst[2];
+								for (int d = 0; d < 2; d++) {
+									const int *q = TRI[d];
+									worst[d] = (ps[q[1]] - ps[q[0]]).cross(ps[q[2]] - ps[q[0]]).dot((ps[q[4]] - ps[q[3]]).cross(ps[q[5]] - ps[q[3]]));
 								}
-								a++;
-								continue;
+								const int *q = TRI[worst[1] > worst[0] + 1e-5f ? 1 : 0];
+								for (int k = 0; k < 6; k += 3) {
+									out.idx.push_back(base + q[k]);
+									out.idx.push_back(base + q[k + (sgn > 0 ? 2 : 1)]);
+									out.idx.push_back(base + q[k + (sgn > 0 ? 1 : 2)]);
+								}
 							}
+							a++;
+							continue;
 						}
 						int ww = 1, hh = 1;
 						while (a + ww < nu && mask[(size_t)b * nu + a + ww] == t) {
@@ -1215,7 +1316,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 							p[axis] = pa;
 							p[u] = cu[k];
 							p[w] = cw[k];
-							out.v.push_back((p * cell - joint) * S);
+							out.v.push_back((p * cell - joint) * size);
 							out.n.push_back(nrm);
 							out.c.push_back(col);
 							out.uv.push_back(Vector2(M.glow ? 1.0f : 0.0f, M.surface));
@@ -1411,7 +1512,8 @@ AABB FigureSculptor::bone_box(int b) const {
 	Vector3 j = b < (int)joints.size() ? joints[b] : Vector3();
 	Vector3 a = Vector3((float)(lo[0] + g.ox), (float)(lo[1] + g.oy), (float)(lo[2] + g.oz)) * c - j;
 	Vector3 e = Vector3((float)(hi[0] + g.ox), (float)(hi[1] + g.oy), (float)(hi[2] + g.oz)) * c - j;
-	return AABB(a, e - a);
+	float k = b < (int)scales.size() ? scales[b] : 1.0f;
+	return AABB(a * k, (e - a) * k);
 }
 
 int FigureSculptor::cell_count(int b) const {
@@ -1447,6 +1549,7 @@ int64_t FigureSculptor::digest() const {
 void FigureSculptor::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_materials", "colors", "counts", "surfaces"), &FigureSculptor::set_materials);
 	ClassDB::bind_method(D_METHOD("set_joints", "joints"), &FigureSculptor::set_joints);
+	ClassDB::bind_method(D_METHOD("set_scales", "scales"), &FigureSculptor::set_scales);
 	ClassDB::bind_method(D_METHOD("sculpt", "ops", "cells_per_unit"), &FigureSculptor::sculpt);
 	ClassDB::bind_method(D_METHOD("bake", "bones", "factor", "folded", "skinned"), &FigureSculptor::bake);
 	ClassDB::bind_method(D_METHOD("set_relax", "times"), &FigureSculptor::set_relax);

@@ -11,7 +11,7 @@ extends RefCounted
 
 enum { ELL, BOX, CONE, LOFT, TUBE, STAMP, REGION, PLATE }
 enum { ADD, CUT, PAINT, SHELL, FILL }
-enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE }
+enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE, PLEATS }
 
 ## Skeleton bones after RigParts.BONES: the interchangeable faces and hands (VoxelRig shows one of each set).
 const EXTRA: Array[StringName] = [
@@ -29,6 +29,8 @@ var _colors := PackedColorArray()
 var _counts := PackedInt32Array()
 var _surfaces := PackedInt32Array()
 var mats := {}                     # name -> index
+var physique := {}                 # RigPhysique's numbers: recipes are written on the board and laid onto the body here
+var _arm := {}                     # bone -> kind of part (see _kind)
 
 
 static func bone_index(b: StringName) -> int:
@@ -94,6 +96,63 @@ func materials_to(s: Object) -> void:
 	s.call(&"set_materials", _colors, _counts, _surfaces)
 
 
+# ---------- from the board to the body ----------
+
+enum { TRUNK, ARM, HANDS, FACE, FOOT }
+
+
+func _kind(bone: StringName) -> int:
+	if _arm.has(bone):
+		return _arm[bone]
+	var t := String(bone)
+	var k := TRUNK
+	if t.begins_with("hand"):
+		k = HANDS
+	elif t.contains("arm_"):
+		k = ARM
+	elif t.begins_with("foot"):
+		k = FOOT
+	elif t == "head" or t.begins_with("eyes") or t.begins_with("brow") or t.begins_with("mouth"):
+		k = FACE
+	_arm[bone] = k
+	return k
+
+
+func _at(bone: StringName, p: Vector3) -> Vector3:
+	if physique.is_empty():
+		return p
+	var q := physique
+	match _kind(bone):
+		FACE:
+			return Vector3(p.x, p.y - float(q.neck[0]) + float(q.neck[1]), p.z)
+		HANDS:
+			var side := signf(p.x)
+			return Vector3(p.x - side * float(q.half) + side * float(q.half_n), p.y - float(q.wrist[0]) + float(q.wrist[1]), p.z - float(q.arm_z[0]) + float(q.arm_z[1]))
+		ARM:
+			var side := signf(p.x)
+			return Vector3(side * float(q.half_n) + (p.x - side * float(q.half)) * float(q.arm), RigPhysique.along(q.arms, p.y), float(q.arm_z[1]) + (p.z - float(q.arm_z[0])) * float(q.arm))
+		FOOT:
+			return Vector3(p.x * float(q.gx), RigPhysique.along(q.ys, p.y), p.z * (q.foot as Vector3).z)
+	return Vector3(p.x * float(q.gx), RigPhysique.along(q.ys, p.y), p.z * float(q.gz))
+
+
+## How a size at height y (reaching `half` up and down) scales on that bone. `free` keeps round things round.
+func _by(bone: StringName, y: float, half: float, free := false) -> Vector3:
+	if physique.is_empty():
+		return Vector3.ONE
+	var q := physique
+	var kind := _kind(bone)
+	if kind == FACE or kind == HANDS:
+		return Vector3.ONE
+	var knots: Array = q.arms if kind == ARM else q.ys
+	half = maxf(half, 0.05)
+	var sy := (RigPhysique.along(knots, y + half) - RigPhysique.along(knots, y - half)) / (2.0 * half)
+	if kind == ARM:
+		return Vector3(q.arm, clampf(sy, 0.8, 1.5) if free else sy, q.arm)
+	var gz: float = (q.foot as Vector3).z if kind == FOOT else q.gz
+	return Vector3(q.gx, clampf(sy, 0.75, 1.5) if free else sy, gz)
+
+
 # ---------- primitives ----------
 
 func _head(prim: int, bone: StringName, m: int, o: Dictionary, n: int) -> void:
@@ -105,6 +164,8 @@ func _head(prim: int, bone: StringName, m: int, o: Dictionary, n: int) -> void:
 func ell(bone: StringName, m: int, c: Vector3, r: Vector3, o := {}) -> void:
 	_head(ELL, bone, m, o, 10)
 	var e: Vector3 = o.get("rot", Vector3.ZERO)
+	r *= _by(bone, c.y, r.y, true)
+	c = _at(bone, c)
 	list.append_array(PackedFloat32Array([c.x, c.y, c.z, r.x, r.y, r.z, e.x, e.y, e.z, 0.0]))
 
 
@@ -112,23 +173,48 @@ func ell(bone: StringName, m: int, c: Vector3, r: Vector3, o := {}) -> void:
 func box(bone: StringName, m: int, c: Vector3, r: Vector3, round := 0.15, o := {}) -> void:
 	_head(BOX, bone, m, o, 10)
 	var e: Vector3 = o.get("rot", Vector3.ZERO)
+	var by := _by(bone, c.y, r.y)
+	if not physique.is_empty() and _kind(bone) != FACE and _kind(bone) != HANDS:
+		var lo := _at(bone, Vector3(c.x, c.y - r.y, c.z)).y
+		c = Vector3(_at(bone, c).x, lo + r.y * by.y, _at(bone, c).z)
+	else:
+		c = _at(bone, c)
+	r = (r * by).max(Vector3.ONE * minf(0.07, minf(r.x, minf(r.y, r.z))))
 	list.append_array(PackedFloat32Array([c.x, c.y, c.z, r.x, r.y, r.z, e.x, e.y, e.z, minf(round, minf(r.x, minf(r.y, r.z)))]))
 
 
 ## A limb: a rounded cone from a to b. fx / fz flatten it.
 func cone(bone: StringName, m: int, a: Vector3, ra: float, b: Vector3, rb: float, o := {}) -> void:
 	_head(CONE, bone, m, o, 10)
-	list.append_array(PackedFloat32Array([a.x, a.y, a.z, ra, b.x, b.y, b.z, rb, o.get("fx", 1.0), o.get("fz", 1.0)]))
+	var g := _by(bone, a.y, 0.1)
+	a = _at(bone, a)
+	b = _at(bone, b)
+	list.append_array(PackedFloat32Array([a.x, a.y, a.z, ra * g.x, b.x, b.y, b.z, rb * g.x, o.get("fx", 1.0), float(o.get("fz", 1.0)) * g.z / g.x]))
 
 
 ## A body of sections along an axis (0 = y, 1 = z, 2 = x). Each section: [t, c1, c2, r1, r2]; c / r are x, z for y,
-## x, y for z, and z, y for x. `power` 2 is an ellipse, 3 and 4 square it off.
+## x, y for z, and z, y for x. `power` 2 is an ellipse, 3 and 4 square it off; 8 is an
+## eight-sided plate and 9 one with a keel: flat faces, straight from section to section, for armour.
 func loft(bone: StringName, m: int, axis: int, power: int, sections: Array, o := {}) -> void:
 	_head(LOFT, bone, m, o, 2 + sections.size() * 5)
 	list.append(axis)
 	list.append(power)
 	for s: Array in sections:
-		list.append_array(PackedFloat32Array(s))
+		var at: Vector3
+		var r: Vector3
+		match axis:
+			0:
+				at = _at(bone, Vector3(s[1], s[0], s[2]))
+				r = _by(bone, s[0], 0.1)
+				list.append_array(PackedFloat32Array([at.y, at.x, at.z, float(s[3]) * r.x, float(s[4]) * r.z]))
+			1:
+				at = _at(bone, Vector3(s[1], s[2], s[0]))
+				r = _by(bone, s[2], s[4])
+				list.append_array(PackedFloat32Array([at.z, at.x, at.y, float(s[3]) * r.x, float(s[4]) * r.y]))
+			_:
+				at = _at(bone, Vector3(s[0], s[2], s[1]))
+				r = _by(bone, s[2], s[4])
+				list.append_array(PackedFloat32Array([at.x, at.z, at.y, float(s[3]) * r.z, float(s[4]) * r.y]))
 
 
 ## A strand, strap or rope through points [x, y, z, r].
@@ -137,10 +223,9 @@ func tube(bone: StringName, m: int, pts: Array, o := {}) -> void:
 	list.append(o.get("fx", 1.0))
 	list.append(o.get("fz", 1.0))
 	for p: Variant in pts:
-		if p is Vector4:
-			list.append_array(PackedFloat32Array([p.x, p.y, p.z, p.w]))
-		else:
-			list.append_array(PackedFloat32Array(p))
+		var at := _at(bone, Vector3(p[0], p[1], p[2]))
+		var r := float(p[3]) * _by(bone, p[1], 0.1).x
+		list.append_array(PackedFloat32Array([at.x, at.y, at.z, maxf(r, minf(0.13, float(p[3])))]))
 
 
 # ---------- pixel art on a surface ----------
@@ -164,6 +249,16 @@ static func codes(rows: Array, key: Dictionary, mirror := false) -> PackedFloat3
 ## `u` = left edge (x, or z for the sides), `top` = upper edge, w0..w1 = the depth range looked at.
 func stamp(bone: StringName, dir: int, u: float, top: float, cols: int, rows: int, cells: PackedFloat32Array, w0 := -99.0, w1 := 99.0, cell := CELL) -> void:
 	_head(STAMP, bone, 0, {}, 8 + cells.size())
+	if not physique.is_empty():
+		var sideways := dir >= 2
+		var a := _at(bone, Vector3(0.0 if sideways else u, top, u if sideways else 0.0))
+		var g := _by(bone, top, 0.1)
+		u = a.z if sideways else a.x
+		top = a.y
+		var deep := g.x if sideways else g.z
+		w0 *= deep
+		w1 *= deep
+		cell *= g.z if sideways else g.x
 	list.append_array(PackedFloat32Array([dir, u, top, cell, cols, rows, w0, w1]))
 	list.append_array(cells)
 
@@ -172,6 +267,7 @@ func stamp(bone: StringName, dir: int, u: float, top: float, cols: int, rows: in
 ## of the face): hair or a hat in front keeps the window shut there.
 func region(bone: StringName, id: int, u: float, top: float, cols: int, rows: int, depth: int, w0: float, own: Array) -> void:
 	_head(REGION, bone, 0, {}, 8 + own.size())
+	top = _at(bone, Vector3(0, top, 0)).y
 	list.append_array(PackedFloat32Array([id, u, top, CELL, cols, rows, depth, w0]))
 	list.append_array(PackedFloat32Array(own))
 

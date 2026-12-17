@@ -330,6 +330,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 		&"weapon_l": [&"hand_l", Vector3(b.tw + 2.0 + b.OX, b.ty + 2.5, 5.5 + b.OZ)],
 	}
 	var rd := RigParts.describe(sp, joints, b.root(), sockets, b.eye_point(), float(b.h0 + 8))
+	RigPhysique.apply(rd, String(look.recipe.get(&"sex", &"m")), String(look.recipe.get(&"age_band", &"adult")))
 	if debug.get("break_joint_offset", false):
 		# Negative control: corrupt upper_leg_r mesh offset so the thigh jams straight into the torso.
 		if rd.parts.has(&"upper_leg_r"):
@@ -467,12 +468,18 @@ static func apply_posture(anim_pose: Dictionary, look_in: Variant, sitting := fa
 				var v: Vector3 = out[ll]
 				out[ll] = Vector3(v.x * 0.55, v.y, v.z)
 	if sitting:
-		var leg_h := int(look.dim(&"leg_h", 9))
-		var ty := leg_h - 1
-		var thigh := 3 if ty >= 7 else 2
-		var off_z := -1.5 if thigh <= 2 else -2.0
-		out[&"hips_offset"] = Vector3(0.0, (seat_h_vox - float(ty)) * S, off_z * S)
+		# Seated for a rig of this look (RigPhysique): the thighs lie on the seat, the shins hang to the floor.
+		# set_pose scales hips_offset by the rig's leg_k, so divide it out here.
+		var fig := _leg_table(look)
+		out[&"hips_offset"] = Vector3(0.0, (seat_h_vox + 0.6 - fig.x) * S / fig.y, -2.0 * S / fig.y)
 	return out
+
+
+## (hip joint height in voxels, leg_k) of the body RigPhysique gives this look.
+static func _leg_table(look: NpcLook) -> Vector2:
+	var ty := float(int(look.dim(&"leg_h", 9)) - 1)
+	var tt := ty + float(int(look.dim(&"torso_h", 11)) - 1)
+	return RigPhysique.legs(ty, tt, tt + 8.0, String(look.recipe.get(&"age_band", &"adult")), ty - 2.5)
 
 
 # ================================================================== DISTANCE METRICS

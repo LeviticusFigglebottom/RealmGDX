@@ -2341,12 +2341,11 @@ static func _tight_head_aabb(part: Dictionary) -> AABB:
 				if v.get_voxel(x, y, z) != 0:
 					lo = lo.min(Vector3i(x, y, z))
 					hi = hi.max(Vector3i(x, y, z))
-	var off: Vector3 = part.offset
 	var box: AABB
 	if hi.x < lo.x:
-		box = AABB((off + Vector3(0, 1, 0)) * RigActor.S, (Vector3(sz) - Vector3(0, 1, 0)) * RigActor.S)
+		box = RigPhysique.part_box(part)
 	else:
-		box = AABB((off + Vector3(lo)) * RigActor.S, Vector3(hi - lo + Vector3i.ONE) * RigActor.S)
+		box = RigPhysique.part_box(part, Vector3(lo), Vector3(hi + Vector3i.ONE))
 	_head_aabb_cache[vid] = box
 	return box
 

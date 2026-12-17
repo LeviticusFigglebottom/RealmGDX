@@ -319,7 +319,7 @@ static func rig_desc(appearance: Dictionary, dress := "") -> Dictionary:
 	rd.gear_kit = StringName(dr)
 	rd.appearance = a
 	rd.dress = dr
-	return rd
+	return RigPhysique.apply(rd, "f" if String(look.feature(&"body", "masc")) == "fem" else "m", String(look.recipe.get(&"age_band", &"adult")))
 
 
 ## The dress a creator chunk asks for: derived.dress, else the discipline's, else the default.

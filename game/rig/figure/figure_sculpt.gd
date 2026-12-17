@@ -17,6 +17,7 @@ const SETS := {
 
 var ops := FigureOps.new()
 var spec := {}
+var scales := PackedFloat32Array()      # heads and hands are sculpted large and baked to size, so their cells are finer
 var joints := PackedVector3Array()      # every bone's joint, the extras' at their parents'
 var sculptor: RefCounted
 
@@ -34,12 +35,23 @@ static func parent_of(extra: StringName) -> StringName:
 	return &"head"
 
 
-## Writes the operation list for a description; false when this figure is not one the sculptor draws.
-func plan(rd: Dictionary) -> bool:
+## Writes the operation list for a description; false when this figure is not one the sculptor draws. `even` leaves out
+## what is worn or marked on one side only (FigureSpec.ONE_SIDED), so a test can hold the left limb against the right.
+func plan(rd: Dictionary, even := false) -> bool:
 	spec = FigureSpec.from_desc(rd, ops)
 	if spec.is_empty():
 		return false
-	var j: Dictionary = spec.joints
+	if even:
+		FigureSpec.even(spec)
+	var j := {}                        # the body's own joints; the recipes work on the board's (spec.joints)
+	for b: StringName in RigParts.BONES:
+		j[b] = (rd.joints[b] as Vector3) - (rd.root as Vector3)
+	ops.physique = rd.get("physique", {})
+	if not ops.physique.is_empty():
+		for b: StringName in RigParts.BONES:
+			scales.append(ops.physique.head if b == &"head" else (ops.physique.hand if b in [&"hand_r", &"hand_l"] else 1.0))
+		for b: StringName in FigureOps.EXTRA:
+			scales.append(ops.physique.hand if String(b).begins_with("hand") else ops.physique.head)
 	for b: StringName in RigParts.BONES:
 		joints.append(j[b])
 	for b: StringName in FigureOps.EXTRA:
@@ -61,6 +73,7 @@ func sculpt(res := RES) -> void:
 	sculptor = ClassDB.instantiate(&"FigureSculptor")
 	ops.materials_to(sculptor)
 	sculptor.call(&"set_joints", joints)
+	sculptor.call(&"set_scales", scales)
 	sculptor.call(&"sculpt", ops.list, res)
 	sculptor.call(&"set_relax", RELAX)
 
