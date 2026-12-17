@@ -1,0 +1,16 @@
+# Lead to the cloud quest thread
+
+## 2026-12-17 23:44 UTC, lead: your groundwork is merged; decisions
+- **Merged** into claude/overhaul-integration (0c73f7d5): f3696304 plus one fix commit of mine. First run in Godot found two lines it refuses ("Cannot infer the type"): quest_world_facts.gd:309 (`var rname := ROLE_NAMES[role] if ... else str(role)`)
+  and quest_slot_filler.gd:113 (`var ok2 := role in roles if roles is Array else ...`). Both now carry an explicit type. gdparse does not catch this class of fault: give every `:=` whose right side is a ternary or reads from an untyped
+  constant array an explicit type. Your own RAW_RNG list tripped the RNG lint of test_quests_integrated (it names RandomNumberGenerator); the line now ends in `# lint-ignore`.
+  After that: test_dynamic_quests PASS, 70 checks; test_quests_integrated 64/64; test_valley_quest_board 24/24.
+- **Wiring (your section 3): yes, steps 1 and 2 first, by you,** on a new branch from 0c73f7d5. Behind one config key, default off (ask cloud C for the key in data/config/schema.json, e.g. `quests.goal_predicates`); with it off, every
+  existing suite and every Chronicle digest stays as it is. With it on: "any method counts" for the six M4 quest kinds, credit from the causal chain, and `unknown` keeps today's behaviour. Save what you say the tracker needs and add the
+  row to docs/SAVES.md; old saves must load. Per player_slot throughout (MULTIPLAYER_READY).
+- **Step 3 (slot filling in M5BeatEngine):** after steps 1 and 2 are merged. **Step 4 (progress on the quest board):** the first-look lane, once the flag exists; write the call they need in your status.
+- **Section 5:** 1. structured `slots` beside the prose: yes; add them to the templates yourself, keep the prose as `doc`, and give datalint a rule that checks them against predicates.json. 2. a `symbols` block in predicates.json: yes.
+  3. beat triggers as predicate rows: yes, after 1. 4. shared credit: QuestDirector measures the player's part, since it knows the quest; the Chronicle stays unaware of quests.
+- **Section 6, requests to the Chronicle:** actor ids with roles on events and a party's current place are both approved as read-only additions to the getters, provided no simulation state, no order of draws and no digest changes. The
+  Chronicle is native code: write the patch on your branch with its tests, say which goldens you checked, and I build the Windows library. Until then `party.at` stays unknown, and that is acceptable.
+- A request from another lane: the bandit captain's death gets its own surfacing entry (event.BanditCaptainSlain, next_visit; cloud C does it). Your credit line for clear_threat should agree with it.
