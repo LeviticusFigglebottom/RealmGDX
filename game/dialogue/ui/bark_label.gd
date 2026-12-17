@@ -3,10 +3,11 @@ extends Label3D
 ## A bark above an NPC's head: billboarded, outlined, sized in screen pixels so it stays legible in the close
 ## first-person camera and the far top-down one; fades in, holds for `duration`, fades out, frees itself.
 ##   BarkLabel.spawn(parent_node3d, head_pos, text, duration, priority) -> BarkLabel
-## Crime / alarm barks (priority >= 80) are tinted red-gold; quirk tells (asterisk text) in italic grey.
+## Crime / alarm barks (priority >= 80) are tinted red-gold. Only speech floats; stage directions are left out (`spoken`).
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const EDGE_PX := 12.0
 const HudLayout := preload("res://ui/kit/hud_layout.gd")
 
 var _t := 0.0
@@ -25,7 +26,7 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	if speaker != 0:
 		_by_speaker[speaker] = l
 	l._dur = duration
-	l.text = plain(txt)
+	l.text = spoken(txt) if txt.contains("*") else plain(txt)
 	l.position = at + Vector3(0, 0.45, 0)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.fixed_size = true
@@ -34,16 +35,14 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	var body_font: Font = SkinLib.load_font(Art.FONT_BODY_SEMI)
 	if body_font != null:
 		l.font = body_font
-	l.font_size = 28
+	l.font_size = 22
 	l.outline_size = 12
 	l.outline_modulate = Color(0.03, 0.025, 0.02, 0.92)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.width = 520.0
+	l.width = 400.0
 	l.no_depth_test = true
 	l.render_priority = 10
-	if txt.begins_with("*") and txt.ends_with("*"):
-		l.modulate = Color(0.82, 0.8, 0.74)
-	elif priority >= 80:
+	if priority >= 80:
 		l.modulate = Color(1.0, 0.72, 0.5)
 	else:
 		l.modulate = Color(1.0, 0.97, 0.9)
@@ -69,6 +68,43 @@ static func set_all_visible(on: bool) -> void:
 ## A bark as plain text: a whole-line emote (*hums*) loses its asterisks; an emote inside a line
 ## ("Gods' teeth, *hums a little tune*") becomes a bracketed aside ("Gods' teeth, (hums a little tune)").
 static func plain(txt: String) -> String:
+	return _plain(txt)
+
+
+## What is said in a bark, without the stage directions (*hums*, "*rattles his dice* \"Care for a throw?\""): "" when
+## nothing is said. An action is acted by the figure and told in the room log (`told`); it never floats as a word.
+static func spoken(txt: String) -> String:
+	var re := RegEx.new()
+	re.compile("[*][^*]+[*]")
+	var t := re.sub(txt, " ", true).replace("*", "").strip_edges()
+	while t.contains("  "):
+		t = t.replace("  ", " ")
+	if t.ends_with(","):
+		t = t.trim_suffix(",") + "."            # an oath that ran into a stage direction ends there
+	if t.length() > 1 and t.begins_with("\"") and t.ends_with("\"") and t.count("\"") == 2:
+		t = t.substr(1, t.length() - 2)
+	return t
+
+
+## A bark as one line of prose for the room log: "Brannoc rattles a pair of bone dice in his cup: Care for a throw?",
+## "Wendel whittles curled pine shavings.", "Harl: Never near the water." A bare habit of one word is not worth telling: "".
+static func told(speaker: String, txt: String) -> String:
+	var said := spoken(txt)
+	var re := RegEx.new()
+	re.compile("^\\s*[*]([^*]+)[*]")
+	var m := re.search(txt)
+	if m == null:
+		return "%s: %s" % [speaker, said] if said != "" else ""
+	var act := m.get_string(1).strip_edges().trim_suffix(".")
+	if act == "":
+		return "%s: %s" % [speaker, said] if said != "" else ""
+	act = act.substr(0, 1).to_lower() + act.substr(1)
+	if said != "":
+		return "%s %s: %s" % [speaker, act, said]
+	return "%s %s." % [speaker, act] if act.contains(" ") else ""
+
+
+static func _plain(txt: String) -> String:
 	var t := txt.strip_edges()
 	if t.begins_with("*") and t.ends_with("*") and t.count("*") == 2:
 		return t.substr(1, t.length() - 2)
@@ -84,7 +120,12 @@ func _process(dt: float) -> void:
 	if _t < _dur - 0.25 and _covered_by_newer():
 		_dur = _t + 0.25
 	# Never over a HUD card (help, onboarding, story card): stand back to nothing while it would cross one (P4 ui).
-	var over_card := HudLayout.covers_card(_screen_box())
+	# Nor cut by the screen's edge: half a sentence is not read, it is in the way.
+	var box := _screen_box()
+	var vp_r := get_viewport().get_visible_rect().grow(-EDGE_PX)
+	# A window smaller than the margins (minimised, headless) has no inside to be cut by.
+	var cut := box.size != Vector2.ZERO and vp_r.size.x > 0.0 and vp_r.size.y > 0.0 and not vp_r.encloses(box)
+	var over_card := HudLayout.covers_card(box) or cut
 	_card_k = move_toward(_card_k, 0.0 if over_card else 1.0, dt / 0.2)
 	var a := clampf(_t / 0.2, 0.0, 1.0) * clampf((_dur - _t) / 0.4, 0.0, 1.0) * _card_k
 	modulate.a = a

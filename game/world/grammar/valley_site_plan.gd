@@ -20,6 +20,11 @@ const VIGNETTE_PAD := {
 
 var sites: Array[Dictionary] = []
 var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fence, pts: PackedVector2Array (1 m steps)}
+## The barrow's forecourt lies level with the trail that passes its mouth (its own hill is 1.25 m higher: the mouth
+## stood on a bank over the road). The mound is cut into the slope behind.
+const BARROW_FLOOR_Y := 10.0
+## No fence stands within this of the mouth: posts and rails crossed the only way in (m).
+const BARROW_OPEN_M := 18.0
 var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
 var decks: Array[Dictionary] = []       # walkable craft above the ground: {rect: Rect2, y} (the jetty)
 var smoke: Array[String] = []           # site ids whose chimney smokes
@@ -152,7 +157,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	_prop("waygate", "waygate", Vector2(14.0, 22.0), 0, 57, 2.0)
 	_prop("quarry_crane", "quarry_crane", Vector2(3.0, -150.0), 1, 58, 5.5, F.Mat.SCREE)
 	_prop("barrow_arch", "barrow_arch", Vector2(-14.0, 136.0), 2, 59, 0.0)
-	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, NAN, Vector2(5.5, 6.5)])
+	extra_pads.append([Vector2(-14.0, 135.0), 0.0, F.Mat.ROCK, BARROW_FLOOR_Y, Vector2(5.5, 6.5)])
 	# The three-arch bridge and the jetty are placed by height, not by the ground under them.
 	_prop("stone_bridge", "stone_bridge", ValleyLandscapeBuilder.BRIDGE_CENTER, 0, 60, 0.0)
 	sites[-1]["y"] = 0.0
