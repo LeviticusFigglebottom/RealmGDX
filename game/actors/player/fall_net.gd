@@ -26,6 +26,9 @@ var bounds := AABB()                  # the world's box (world metres); size zer
 var probe := Callable()
 ## Callable(pos: Vector3) -> bool: the spot may be used to respawn (still has a floor). Optional.
 var spot_ok := Callable()
+## Callable(body: CharacterBody3D, to: Vector3): sets a rescued body down (a world that streams holds it until the
+## ground there is live). Optional; without it the body is put at `to`.
+var place := Callable()
 var label := "FallNet"
 var disabled := false                 # control (`nonet`): count and log, but do not move the body
 var respawns := 0
@@ -129,7 +132,10 @@ func _respawn(body: CharacterBody3D, k: int, why: String) -> void:
 	_write(msg)
 	if disabled:
 		return
-	body.global_position = to + Vector3(0, 0.05, 0)
+	if place.is_valid():
+		place.call(body, to + Vector3(0, 0.05, 0))
+	else:
+		body.global_position = to + Vector3(0, 0.05, 0)
 	body.velocity = Vector3.ZERO
 	if "knock" in body:
 		body.set("knock", Vector3.ZERO)
