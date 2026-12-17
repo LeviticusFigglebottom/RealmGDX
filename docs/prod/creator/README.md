@@ -4,6 +4,62 @@ New Journey has a third step: Who You Are. It works like Bannerlord's character 
 
 Schema: `docs/slice/creator/SCHEMA.md` (v1.1). Branch: `claude/prod-creator`.
 
+## Phase A, round three (2026-12-16 evening)
+
+Merged `claude/overhaul-integration` @ `3dd7b6eb`: Cloud B's real `lifepaths.json`, `disciplines.json`, `kit.json`
+and `CreatorRules` replace the P5 stubs (theirs won everywhere), plus P4's UI kit and b-pad's `PadNav` on the creator.
+No conflicts. The creator UI and every scene hook kept working on the real data with no API change.
+
+What a player will notice:
+
+- **The discipline carries into the Sunken Flagon** (`game/people/creator/inn_discipline.gd`, finished). The inn
+  spawns the body in the discipline's family and puts slot 1 of the creator loadout in hand: a recurve bow, a spell
+  staff, an arming sword and heater shield, or a sword for Sword and spark. Bow and staff shoot (hold to draw or
+  charge, release to loose an arrow or a bolt at the crosshair; a shot that strikes is a hit the inn's witnesses,
+  crime chain and deeds see). First person holds the same weapon. Q still swaps to the inn's own blade and axe.
+  The inn HUD's stance line names the weapon in hand ("Recurve bow · Guard stance") from `InnDiscipline.hud_line()`
+  (a three-line edit in `inn_hud.gd`).
+- **The chosen voice is heard in play** (`hero_voice.gd`), mounted on the player's body in valley, inn, hamlet and
+  dungeon: an effort on every heavy swing and every third light one (no caption), a hurt grunt, a gasp when winded,
+  a cry when downed, and a greeting when a conversation opens (the inn's own talk through the body's
+  `dialogue_choice open` command, the valley's and hamlet's `ResidentTalk` for this slot, polled with back-off so the
+  dialogue code needs no hook). The hamlet's shiver barks speak in it too. All from `HeroLook.voice_notes`, seeded
+  per slot, no RNG.
+- **Words on the pages read as a book, not a key list.** Read every page with the real data for three characters at
+  1920x1080 and 2560x1080 with `tools/dump_creator_text.gd` (0 overflowing or clipped labels, 0 key-like strings):
+  - money is in the game's own crowns ("15 crowns", "2 crowns poorer"), not "150 coin" (it was the raw copper count);
+  - lifepath cards show what the choice does, with numbers, built from the option's own data
+    ("Presence +5 · Trade 10, Speech 5 · Wax tally-tablet · 4 crowns") instead of B's prose `grants_line`, which
+    named skills like keys ("Wits, tide, earth");
+  - skills use the character screen's family names and the discipline cards' school names ("Ranged 30", "Water magic
+    20", "Sanctity 5"), never `skill.magic.water`;
+  - "You carry" names the kit as the pack does ("A recurve bow, a rondel dagger; wax tally-tablet, coil of snare
+    wire, ...; and 15 crowns.");
+  - "Why you came" is the drive's own story, not its effects line;
+  - the description reads "peat hair in a braid", not "peat hair braid".
+- **Deep skins:** pale brows and beards take the hair shade nearest the skin that still stands a clear value step
+  (0.25) from it, instead of the brightest, and a pale heavy brow parts over the nose. The Elder (frost hair, ebony
+  skin) no longer reads as a white mask: two soft grey-white brows, white eyes with dark irises, a grey-white beard.
+
+Stopped on the lead's word (a new `prod-people` lane takes over faces, hair and bodies at a finer voxel size): a
+flared kirtle for feminine bodies was built, rendered (back view: it read as a stepped hoop, not cloth) and left
+out; the round-two hip and shoulder trim stays as it was. No further sculpting in `hero_builder.gd`.
+
+### P4's round-two findings (merged integration `5b0fd314` first)
+
+- **Steppers** read as one control, "‹  Masculine  ›": flat gilt chevrons (no frame, so no corner studs) right
+  beside the value, with a gilt underline on hover and focus (`_stepper()` in `character_creator.gd`; node names
+  `Prev_<id>`, `Value`, `Next_<id>` kept, so pad navigation and tests still find them). The voice-pitch row uses it.
+- **"You carry"** begins with a capital ("A spell staff, a rondel dagger; prayer beads, ...").
+- **Long columns** ("Why you came" on the summary, the brows and below on Appearance): a wine fade over the column's
+  foot with "More below ▾", shown only while there is more to scroll to.
+- **First view of the preview is the face** (the page opens on the face framing, not the full figure) and the
+  front fill light is stronger and a little from the side, so nose and brow cast on every skin. No sculpting.
+- **History lines** in the wizard's Advanced > History (`watch_mode.gd`, two function-scoped edits): the headline and
+  the cause go through `ChronicleFormat.prose()` / `format_why_prose()`, census counts "(pop 399)" and any "[Tag]"
+  are dropped, and the cause reads as a sentence: "Because in Y1 M11, the Empire of Zanilstead takes Wilaemere from
+  the Kingdom of Variaven." (was "Cause: Y1 M11 — [Capture] The Empire of ... takes Wilaemere (pop 399) from ...").
+
 ## What was built
 
 | Piece | File |
@@ -73,45 +129,52 @@ The launcher carries the creator chunk in `JOURNEY_KEYS` and registers it for th
 
 ## Evidence (real game, 256-colour PNG, `frames/`)
 
-All of these come from the real launcher (title, New Journey, Who You Are, Begin), captured by `capture_creator_game.gd`. Nothing was staged. `frames/capture_log.txt` has the draw calls and FPS for each frame.
+All from the real launcher (title, New Journey, Who You Are, Begin, then `travel_to_realm` for the other scenes),
+captured by `tools/capture_creator_game.gd` (`chars=a,b,c scenes=valley,inn,hamlet,dungeon history=1`). Nothing staged.
+Three characters: **a** Maud Fenwick (Wayfarer face, feminine, ginger braid, bow), **b** Osric Hale (Elder face on
+ebony skin, bald, long white beard, spell staff), **c** Brannoc Vey (Drover face, fair, forked ginger beard, arming
+sword and heater shield). The stale round-one frames (`b_valley_*` with the white mask, the 2000x840 pages) are gone.
 
 | Frame | What it shows |
 |---|---|
-| `p1_look_face_*`, `p1_look_body_*` | Appearance page, face and full framing, at 1920x1080 and 2000x840 |
-| `p2_lifepath_youth_*`, `p2_lifepath_drive_*` | Lifepath page, stages II and IV |
-| `p3_discipline_*` | Discipline page with "What this gives you" open for the bow |
-| `p4_summary_*` | Summary page with the name, attributes, skills, carry and the tie |
-| `a_valley_tp`, `a_valley_fp` | Maud Fenwick (Wayfarer face, ginger braid, bow) in the valley, third and first person |
-| `a_inn_tp` (face), `a_inn_tp1`, `a_inn_tp3` (back with braid and mantle), `a_inn_fp` | The same character after F7 to the Sunken Flagon |
-| `same_character_valley_vs_inn.png` | Valley and inn crops side by side |
-| `b_valley_*`, `c_valley_*`, `three_characters_side_by_side.png` | Osric Hale (Elder face: ebony, bald, long white beard, staff), Brannoc Vey (Drover face: fair, ginger, forked beard, blade and shield), next to Maud |
+| `pages/a_p1_look_face_*` (both sizes), `a_p2_lifepath_youth_1920x1080`, `a_p3_discipline_2560x1080` | Maud's pages after the P4 fixes: one-control steppers, face-first preview, effects lines with numbers, "More below" fade |
+| `pages/b_p1_look_face_1920x1080`, `b_p4_summary_1920x1080`, `c_p4_summary_1920x1080` | Osric (Elder face on ebony skin) on the first view, and the summaries ("A spell staff, ...", "An arming sword and a heater shield, ...") |
+| `pages/h_history_1920x1080` | the wizard's Advanced > History: "Because in Y1 M11, the Empire of Zanilstead takes Wilaemere from the Kingdom of Variaven." |
+| `three_characters_valley.png` | a, b, c in the valley, third person, facing the camera, side by side |
+| `<a,b,c>_valley_tp*.png` | each in the valley (face; `tp1` from behind) with the weapon of their discipline |
+| `a_inn_tp1`, `b_inn_tp`, `c_inn_tp1` | the Sunken Flagon: HUD reads "Recurve bow · Guard stance", "Spell staff · Guard stance", "Arming sword and heater shield · Guard stance" |
+| `<a,b,c>_hamlet_tp.png` | the same bodies in the hamlet |
 
-Every image was looked at. Notes on what was found and fixed:
+What the frames showed (every PNG was opened):
 
-- Fixed in the first pass:
-  - the hover tooltip appeared in the preview;
-  - the preview yaw accumulated between shots;
-  - the inn F1 help covered the player;
-  - the scar was a flat pink that read as paint on olive skin. It is now a shade of the wearer's own skin.
-- Heavy eyes lost their whites on deep skins. They keep the whites now, and the lid hoods the outer corners.
-- The Elder face (ebony skin, white heavy brows and full beard) read as a white mask. Two changes: the beard no longer covers the cheek row under the eyes, and the heavy brow juts only at its outer ends.
-- The valley and inn frames above were taken **before** these two fixes, so b_valley still shows the mask. `frames/heroes_after/` has the HeroPreview re-render after the fixes (faces_elder, faces_wayfarer, faces_fenwitch, lineup). The Elder's brows, eye whites and beard are now separate, though at lineup distance the face still reads weaker than on light skins.
+- Osric's face reads on ebony skin in the creator and the valley: grey-white brows, white eyes with dark irises,
+  grey-white beard. In the inn's orange light and at distance the brows still read as one pale bar (people lane).
+- The inn's third-person camera at the door is cramped against the frame (`a_inn_tp1`): the body fills the lower
+  middle. The HUD line is right.
+- No dungeon frames: the launcher's dungeon (`scenes/dungeon/dungeon.tscn`) has no player body; the creator's hook is
+  in `procedural_dungeon_host`, which the launcher never runs (filed in `requests/prod-creator.md`).
+- Perf: creator pages 125-189 draw calls; valley about 260; inn 328-378.
 
 ## Gates
 
+After merging integration `5b0fd314` and the P4 fixes:
+
 | Gate | Result |
 |---|---|
-| `test_hero_look.gd` | 298/298 PASS |
-| `test_character_creator.gd` (CC01–CC29, through the real launcher) | 26/26 PASS (~49 s) |
+| `test_hero_look.gd` | 301/301 PASS |
+| `test_character_creator.gd` (CC01-CC34, through the real launcher) | 31/31 PASS |
+| `test_creator_rules.gd` | PASS, 156 checks |
+| `test_creator_journey.gd` | PASS, 28 checks |
+| `tests/inn_purse/test_inn_purse.gd` | 10/10 PASS |
+| `test_pad_creator.gd` | 11/11 PASS |
+| `test_m6_integrated.gd` (watch_mode cards) | 17836 passed, 0 failed |
+| `lint_player_singleton.gd` | exit 0 |
 | `input_lint.py --strict-raw` | 0 errors, 0 raw-key matches |
 | `raw_rng_lint.py check` | 0 errors |
-| `fork_drift.py --check docs/FORK_DRIFT.md` | fresh |
-| `data_tools_ci.sh` (after merging integration 190c29a) | 55/55 passed (240 s) |
-| `overhaul_checks_ci.sh` | exit 0. rig_scale, road_vignettes and ui_layout (static) PASS; the other checks are NEEDS_PC (report only) |
-| `run_godot_headless_ci.ps1 -Profile core` | 82/82 passed (2376 s), including ws7b inn purse 10/10 |
+| `data_tools_ci.sh` | 54/55; only `fork_drift doc check` fails (FORK_DRIFT.md counts 3 scripts fewer than the tree; the lane may not commit that file) |
+| `dump_creator_text.gd` (all four pages, three characters, both sizes) | 0 overflowing, clipped or key-like labels |
 
-All Godot runs used `APPDATA=<worktree>/.userdata` (lead's rule). `.userdata/` is in `.git/info/exclude`.
-| Perf (creator pages) | 125–191 draw calls; valley 210–232; inn 716–1012 (the inn's own load) |
+All Godot runs used `APPDATA=<worktree>/.userdata` through `tools/gdrun.sh`.
 
 ## Decisions (D-rows)
 
@@ -125,12 +188,18 @@ All Godot runs used `APPDATA=<worktree>/.userdata` (lead's rule). `.userdata/` i
 - D8: A pale beard stops below the eyes and heavy brows jut only at their outer ends, so the eyes stay readable on deep skins.
 - D10: The creator's coin and kit replace the generated background's `starting_coin` and `starting_gear`. The character is who you are, and the background only supplies the family and the tie.
 - D9: The UI uses UiWindow and the theme variations directly. P4's shared components (`claude/prod-ui`) had not landed.
+- D11: Lifepath cards show the option's effects with numbers, built from its own data, not Cloud B's prose `grants_line`.
+- D12: Money is told in crowns and pennies (10 copper to the crown), as the purse is.
+- D13: The voice's effort sound has no caption (it is breath, not words); hurt, downed and greeting lines do.
+- D14: A pale brow or beard on deep skin takes the hair shade nearest the skin that still stands 0.25 luminance from
+  it, then a 0.18 value step, so the face keeps its features instead of a white mask.
+- D15: A stepper is one control: chevron, value, chevron, close together, no frame on the chevrons.
+- D16: The creator opens on the face framing; the full figure is one button away.
 
 ## Not done
 
-- Cloud B's `claude/cloud-b-classes` had not landed on origin, so it is not integrated and the stubs are still in use.
-- P4 ui shared components had not landed.
-- The inn's own combat ignores the discipline: the inn spawns `&"blade"` and its Flame/stance HUD. Only the body carries over.
-- The hamlet and dungeon bodies are hooked but have no frames of their own.
-- The voice is a preview bark only; nothing else in the game uses `voice` yet.
-- Faces on the darkest skins are still lower in contrast than on light skins, and feminine bodies differ only a little from masculine ones.
+- Dungeon: the launcher's dungeon has no player body, so the creator's look, weapon and voice cannot be seen there
+  (the hook exists in `procedural_dungeon_host`). Needs the dungeon owner.
+- The Elder's frost brows still read as a pale bar in warm, low light at distance; finer faces belong to `prod-people`.
+- The feminine kirtle was left out (in history at `601c2ad3` for `prod-people`).
+- `docs/FORK_DRIFT.md` is stale by the three new scripts (data_tools_ci 54/55); the lane rules forbid committing it.

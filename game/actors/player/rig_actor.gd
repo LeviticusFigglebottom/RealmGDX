@@ -196,6 +196,8 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
+	anim.leg_k = rig.leg_k
+	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	fsm.state_changed.connect(_on_fsm_state)
 	anim.event.connect(_on_anim_beat)
 	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),
@@ -265,10 +267,7 @@ func _build_hurtboxes() -> void:
 		var part: Dictionary = rig.desc.parts.get(b, {})
 		if part.is_empty():
 			continue
-		var v: VoxelVolume = part.volume
-		var off: Vector3 = part.offset
-		var box := AABB((off + Vector3(0, 1, 0)) * S, (Vector3(v.get_size()) - Vector3(0, 1, 0)) * S)
-		box = box.grow(0.01)
+		var box := RigPhysique.hurt_box(b, part)
 		var hb := Hurtbox.make(self, zones[b], box)
 		hb.set_meta(&"bone", b)
 		(rig.bones[b] as Node3D).add_child(hb)
