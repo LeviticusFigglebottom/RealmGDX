@@ -112,3 +112,62 @@ moving GR-03's old formula into that test (`clampi(roundi(landscape.ground_y_at(
 at the centre of the 8 x 8 voxel block) and dropping two lines of the detox test; then `_rebuild_ground_table`, its
 call and `var ground` go, and the load saves the `world.ground_table` stage (9,216 `landscape.ground_y_at` calls).
 `NX`, `NY`, `NZ`, `off`, `vox()` and `world_pos()` stay either way: they are the frame of `anchors` and `structures`.
+
+## 4. District names
+
+### What it did
+
+`ValleyWorld.get_district_at` asked `ValleyLandscapeBuilder.get_district_at`, Belorgard's hand-drawn rectangles and
+circles. They are open-ended (`x >= 52`, `z <= -95` ...), so with the region on the banner named Belorgard's districts
+anywhere in the country: 470 m past the farmlands it still said "East Terraced Farmlands".
+
+### What it does now
+
+- Region off: exactly the old answer, everywhere (the test compares 625 points over +-600 m).
+- Region on, inside Belorgard's square (`WORLD_BOUNDS`, +-256 m): exactly the old answer (441 points).
+- Region on, outside the square: `RegionNames` (`game/world/region/region_names.gd`, new) from the region plan and a
+  new table, `data/world/region_names.json`. In this order:
+  1. within 80 m of an outlying hamlet's pad: the hamlet's name (the plan's `name`, else the session roster's name
+     for its settlement id, else one drawn from the table's `hamlets` list: the plan of a world without a Chronicle has
+     unnamed, synthetic hamlets; at seed 1 they are Wrenfold, Coldharbour and Ashwick);
+  2. past the plan's bounds (`|x|` or `|z|` over `RegionDesign.half`, 1000 m at seed 1): the rise to the mountains,
+     one name per side of the valley, a different one on each side ("The Weeping Crags", "Ravenhowe Slopes" ...);
+  3. within 18 m of the river's water: its banks, one name per valley ("Banks of the Silverrun" at seed 1);
+  4. within 6 m of a highroad's bed: the highroad, one name per side of the valley ("The Salt Road" east at seed 1);
+  5. else the stretch of country: the dominant biome there (`RegionDesign.biome_at`) picks a list, and the stretch
+     picks the name in it. A stretch is the area nearest one seeded point of a jittered 400 m lattice, so edges are
+     not straight lines and a name holds over hundreds of metres.
+- Every choice is `RealmRng.draw_*` of the world seed and the place (stream `STREAM_GEN_NAME`). Same seed, same names
+  (384 points checked); seed + 1 gives other names at 295 of them.
+- **Hysteresis**: `get_district_at(pos, prev)` takes the name the banner shows now. In the country, `prev` is kept
+  while it is still the name somewhere within 40 m (eight looks on a circle), so crossing an edge changes the banner
+  once and riding along one does not flicker it. `LivingValley._sync_district_banner` passes its
+  `_last_district_name` (the one edited line). Without `prev` the answer is the plain name at that place.
+- Names are looked up at the centre of a 4 m cell and remembered by (cell, `prev`): a banner asking every frame pays
+  16 us a frame on average riding (measured, headless), a lookup with the eight looks about 330 us once per 4 m cell
+  at an edge.
+
+The table: 12 hamlet names, 6 rivers, 8 highroads, 8 rises, 3 to 7 names for each of the 36 surface biomes of
+`data/biomes/_index.json`, and 4 for a biome without a list (173 in all). In the game's tone: meadows and vales
+gentle or regal ("Buttercup Leas", "Queen's Orchard"), the deep woods, fens and dark biomes grave ("The Elder Dark",
+"Hagsthorn", "The Field of Cairns"). None is one of Belorgard's district names, none holds "Belorgard", an underscore
+or a biome id (test).
+
+Decisions: `RegionNames` reads the design through `biome_at`, `half`, and the `_query_river_info` /
+`_query_road_info` that `ValleyWorld.road_edge_at` already uses; no function was added to `region_design.gd`. The
+banner text itself is still the HUD's (`notify_district_change`), unchanged. The hub (Belorgard) is not a hamlet here:
+inside its square its own districts answer; the 54 m pad never reaches past the square.
+
+Measured rides (seed 1, 2 m steps, with the hold):
+- (0, 0) to (900, 0): Belorgard Village 0-54 m; East Terraced Farmlands 56-254 m; The Gentle Acres 256-378 m;
+  The Salt Road 380-470 m; Ghostbark Rise 472-726 m; The Gloaming Wood 728-900 m. Six names; nine changes without
+  the hold.
+- (0, 0) to (-700, 600): Belorgard Village; Belorgard Valley; West River Bend & Watermill; Belorgard Valley (all
+  inside the square, as before, including the 14 m "Belorgard Valley" sliver at 54-68 m, which is Belorgard's own
+  geometry and not changed); The Gentle Acres 338-456 m; Hazelmere Copse 458-582 m; The Tangled Chase 584-920 m.
+- Past the square, no name lasts under 60 m between two others and no name comes back within 100 m (test).
+- 1,519 points over the open pages outside the square: 41 different names, never a Belorgard name, never empty.
+
+Frames the PC owes (region on, `REALM_REGION=1`, seed 1): the banner as the player rides out of Belorgard along the
+east highroad from (240, 3, -18) heading east (+x), until it changes to "The Gentle Acres" past x = 256 and to the
+highroad's name near x = 380; and the banner on arriving at the hamlet at (-180, 560).

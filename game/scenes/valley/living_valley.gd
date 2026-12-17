@@ -3807,7 +3807,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
-	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position)
+	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name

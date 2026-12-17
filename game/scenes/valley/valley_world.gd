@@ -673,7 +673,29 @@ func get_landmarks() -> Dictionary:
 	return landscape.landmarks.duplicate(true) if landscape != null else {}
 
 
-func get_district_at(pos: Vector3) -> String:
+var _region_names: RegionNames = null   # B1 readers: the country's district names (built on first ask)
+
+
+## The district banner's name at `pos`. Belorgard's own districts inside its square (and everywhere with the region
+## off); in the country the region plan's (RegionNames: a hamlet, the river, a highroad, the rise, the stretch of
+## country). `prev`, the name shown now, is kept while it still holds within 40 m, so the banner does not flicker.
+func get_district_at(pos: Vector3, prev: String = "") -> String:
+	if region != null and region.design != null and pos.is_finite() and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		if _region_names == null or _region_names.design != region.design:
+			var hs: Array = []
+			var roster: Array = session.valley_map.hamlets if session != null and session.valley_map != null else []
+			for h: Dictionary in (region.design.plan.get("hamlets", []) as Array):
+				if bool(h.get("hub", false)):
+					continue
+				var nm := String(h.get("name", ""))
+				var sid := int(h.get("settlement_id", 0))
+				for r: Variant in roster:
+					if nm == "" and sid != 0 and r is Dictionary and int((r as Dictionary).get("settlement_id", 0)) == sid:
+						nm = String((r as Dictionary).get("name", ""))
+				hs.append({"pos": RegionPlaces.hamlet_pos(h), "radius_m": float(h.get("radius_m", 0.0)), "name": nm})
+			_region_names = RegionNames.new()
+			_region_names.setup(region.design, region.seed_val, hs)
+		return _region_names.name_near(pos.x, pos.z, prev)
 	return landscape.get_district_at(pos) if landscape != null else "Belorgard Valley"
 
 

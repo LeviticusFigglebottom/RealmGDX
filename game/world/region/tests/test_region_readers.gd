@@ -32,8 +32,10 @@ func _run() -> void:
 	var off := _build(false)
 	_surface_off(off)
 	_table_off(off)
+	_names_off(off)
 	var on := _build(true)
 	_surface_on(on)
+	_names_on(on)
 	_free(on)
 	_free(off)
 	await process_frame
@@ -300,3 +302,144 @@ static func _scan(dir: String, re: RegEx, out: Array[String]) -> void:
 				continue
 			if re.search(lines[i]) != null:
 				out.append("%s:%d: %s" % [path, i + 1, lines[i].strip_edges().left(90)])
+
+
+# ------------------------------------------------------------------ 4 district names
+
+const BEL_NAMES := ["Belorgard Village", "Watchtower Crag & Sunken Barrow", "Deepwood Glade & Standing Stones",
+	"Northern Pine Uplands & Quarry", "West River Bend & Watermill", "East Terraced Farmlands", "Belorgard Valley"]
+
+
+func _names_off(vw: ValleyWorld) -> void:
+	print("-- 4 district names, region off")
+	var bad := 0
+	var n := 0
+	for j in 25:
+		for i in 25:
+			var p := Vector3(-600.0 + 50.0 * float(i) + 0.3, 3.0, -600.0 + 50.0 * float(j) + 0.7)
+			n += 1
+			var want := vw.landscape.get_district_at(p)
+			if vw.get_district_at(p) != want or vw.get_district_at(p, "Banks of the Wendle") != want:
+				bad += 1
+	_ok(bad == 0, "region off: the banner is Belorgard's own answer at all %d points over +-600 m (%d differ)" % [n, bad])
+
+
+func _names_on(vw: ValleyWorld) -> void:
+	print("-- 4 district names, region on")
+	var d := vw.region.design
+	var bad := 0
+	var n := 0
+	for j in 21:
+		for i in 21:
+			var p := Vector3(-255.0 + 25.5 * float(i), 3.0, -255.0 + 25.5 * float(j))
+			n += 1
+			if vw.get_district_at(p) != vw.landscape.get_district_at(p) or vw.get_district_at(p, "Banks of the Wendle") != vw.landscape.get_district_at(p):
+				bad += 1
+	_ok(bad == 0, "region on, inside Belorgard's square: Belorgard's own names at all %d points" % n)
+	var rn0: Variant = vw._region_names
+	vw.get_district_at(Vector3(600.0, 0.0, 600.0))
+	var rn := vw._region_names
+	_ok(rn0 == null and rn != null, "the country's names are built on the first ask outside the square")
+	if rn == null:
+		return
+	var clash: Array[String] = []
+	for nm in rn.all_names():
+		if nm in BEL_NAMES or nm.contains("Belorgard") or nm.contains("_") or nm.strip_edges() == "":
+			clash.append(nm)
+	_ok(clash.is_empty(), "none of the %d names the table can give is Belorgard's or a developer's word %s" % [rn.all_names().size(), str(clash)])
+	# Off the square, never a Belorgard name, at 1600 points over the open pages.
+	var bel_out := 0
+	var seen := {}
+	n = 0
+	for j in 40:
+		for i in 40:
+			var x := -1270.0 + 63.5 * float(i)
+			var z := -1270.0 + 63.5 * float(j)
+			if maxf(absf(x), absf(z)) < 256.0:
+				continue
+			n += 1
+			var nm := vw.get_district_at(Vector3(x, 0.0, z))
+			seen[nm] = int(seen.get(nm, 0)) + 1
+			if nm in BEL_NAMES or nm == "":
+				bel_out += 1
+	_ok(bel_out == 0, "outside the square no Belorgard name (nor none) at %d points; %d names seen" % [n, seen.size()])
+	print("     names over the country: %s" % str(seen))
+	# Rides.
+	for ride: Array in [[Vector2.ZERO, Vector2(900.0, 0.0)], [Vector2.ZERO, Vector2(-700.0, 600.0)]]:
+		_ride(vw, ride[0], ride[1])
+	var t0 := Time.get_ticks_usec()
+	var shown := ""
+	for k in 1000:
+		shown = vw.get_district_at(Vector3(300.0 + float(k) * 0.6, 0.0, 120.0), shown)
+	var t1 := Time.get_ticks_usec()
+	for k in 200:
+		rn.name_near(300.0 + float(k) * 3.0, 120.0, "Banks of the Wendle")
+	print("     cost: %.1f us a frame riding (the name held), %.1f us at an edge (nine looks)" % [float(t1 - t0) / 1000.0, float(Time.get_ticks_usec() - t1) / 200.0])
+	# Hamlets: the name on the pad.
+	var named := 0
+	for h: Dictionary in rn.places:
+		var hp: Vector2 = h["pos"]
+		if vw.get_district_at(Vector3(hp.x, 0.0, hp.y)) == String(h["name"]) and String(h["name"]) != "":
+			named += 1
+	_ok(named == rn.places.size() and named > 0, "on each of the %d outlying hamlets' pads the banner gives its name: %s" % [rn.places.size(), str(rn.places.map(func(h: Dictionary) -> String: return String(h["name"])))])
+	# The same seed gives the same names; another seed other names somewhere.
+	var again := RegionNames.new()
+	again.setup(d, vw.region.seed_val, [])
+	var other := RegionNames.new()
+	other.setup(d, vw.region.seed_val + 1, [])
+	var plain := RegionNames.new()
+	plain.setup(d, vw.region.seed_val, [])
+	var same := 0
+	var differ := 0
+	n = 0
+	for j in 20:
+		for i in 20:
+			var x := -990.0 + 104.0 * float(i)
+			var z := -990.0 + 104.0 * float(j)
+			if maxf(absf(x), absf(z)) < 256.0:
+				continue
+			n += 1
+			if again.name_at(x, z) == plain.name_at(x, z):
+				same += 1
+			if other.name_at(x, z) != plain.name_at(x, z):
+				differ += 1
+	_ok(same == n and differ > 0, "same seed: the same name at all %d points; seed + 1: other names at %d of them" % [n, differ])
+
+
+## Rides a straight line in 2 m steps, asking as the banner does (with the name shown now), and checks the names hold.
+func _ride(vw: ValleyWorld, a: Vector2, b: Vector2) -> void:
+	var steps := int(a.distance_to(b) / 2.0)
+	var shown := ""
+	var segs: Array = []          # [name, from m, to m]
+	var raw_changes := 0
+	var raw_prev := ""
+	var bel_out := 0
+	for k in steps + 1:
+		var p := a.lerp(b, float(k) / float(steps))
+		var at := float(k) * 2.0
+		var nm := vw.get_district_at(Vector3(p.x, 0.0, p.y), shown)
+		var raw := vw.get_district_at(Vector3(p.x, 0.0, p.y))
+		if raw != raw_prev:
+			raw_changes += 1
+			raw_prev = raw
+		if maxf(absf(p.x), absf(p.y)) >= 256.5 and (nm in BEL_NAMES):
+			bel_out += 1
+		if nm != shown:
+			segs.append([nm, at, at, maxf(absf(p.x), absf(p.y)) >= 256.0])
+			shown = nm
+		(segs[segs.size() - 1] as Array)[2] = at
+	var txt := ""
+	var short := 0
+	var flicker := 0
+	for i in segs.size():
+		var sg: Array = segs[i]
+		txt += "%s [%d-%d m]; " % [sg[0], int(sg[1]), int(sg[2])]
+		if not bool(sg[3]):
+			continue                  # Belorgard's own districts, as they always were
+		if i > 0 and i < segs.size() - 1 and float(sg[2]) - float(sg[1]) < 60.0:
+			short += 1
+		if i > 1 and String((segs[i - 2] as Array)[0]) == String(sg[0]) and float((segs[i - 1] as Array)[2]) - float((segs[i - 1] as Array)[1]) < 100.0:
+			flicker += 1
+	print("     ride %s -> %s: %s" % [str(a), str(b), txt])
+	_ok(bel_out == 0 and short == 0 and flicker == 0,
+		"ride %s -> %s: %d names; past the square none under 60 m between two others, no A-B-A within 100 m, no Belorgard name past the square (%d changes without the hold)" % [str(a), str(b), segs.size(), raw_changes])
