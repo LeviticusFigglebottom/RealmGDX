@@ -45,6 +45,9 @@ logic. This file lists what stops that today, ranked by how badly a prehistoric 
 
 13,117 findings in 228 files (all scopes); **10,587 in 169 files in the gated scopes** (the lint baseline).
 
+Now (`187b7e51` merged, word list grown at the spot-check, fixes of this lane in): 13,914 findings in 228 files,
+**10,967 in 167 files gated** (`FINDINGS.md`). The tables below are the audit-time snapshot.
+
 ### Per category
 
 | Scope | Gated | noun | rule | palette | path | branch | Total |
