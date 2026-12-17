@@ -33,9 +33,11 @@ func _run() -> void:
 	_surface_off(off)
 	_table_off(off)
 	_names_off(off)
+	_herds_off(off)
 	var on := _build(true)
 	_surface_on(on)
 	_names_on(on)
+	_herds_on(on)
 	_free(on)
 	_free(off)
 	await process_frame
@@ -443,3 +445,147 @@ func _ride(vw: ValleyWorld, a: Vector2, b: Vector2) -> void:
 	print("     ride %s -> %s: %s" % [str(a), str(b), txt])
 	_ok(bel_out == 0 and short == 0 and flicker == 0,
 		"ride %s -> %s: %d names; past the square none under 60 m between two others, no A-B-A within 100 m, no Belorgard name past the square (%d changes without the hold)" % [str(a), str(b), segs.size(), raw_changes])
+
+
+# ------------------------------------------------------------------ 5 wildlife herds
+
+## The base branch's herds on Belorgard, seed 1, through the same 300 ticks (measured on the base code, a000b81b).
+const HERDS_OFF_DIGEST := "1f476b63a6034103"
+
+
+static func _herds_digest(w: WildlifeHerds) -> String:
+	var s := ""
+	for a in w.animals:
+		s += "%d|%s|%d|%.5f,%.5f,%.5f|%.4f;" % [a.id, a.species, a.herd, a.pos.x, a.pos.y, a.y, a.yaw]
+	var th := [{"pos": Vector3(60.0, 3.0, 40.0), "gait": "sprint"}, {"pos": Vector3(-120.0, 3.0, -60.0), "gait": "walk"}]
+	for k in 300:
+		w.tick(1.0 / 30.0, th)
+		var tgt: WildlifeHerds.Animal = w.animals[(k / 20 * 7) % w.animals.size()]
+		th[0]["pos"] = Vector3(tgt.home.x + 3.0, 3.0, tgt.home.y)
+	for a in w.animals:
+		s += "%d|%d|%.5f,%.5f,%.5f;" % [a.id, a.state, a.pos.x, a.pos.y, a.y]
+	return s.sha256_text().left(16)
+
+
+func _herds_off(vw: ValleyWorld) -> void:
+	print("-- 5 wildlife herds, region off")
+	var w := WildlifeHerds.new()
+	root.add_child(w)
+	w.setup(vw, {"world_seed": 1, "visuals": false})
+	var n := w.animals.size()
+	var t0 := Time.get_ticks_usec()
+	var th := [{"pos": Vector3(170.0, 3.0, -20.0), "gait": "walk"}]
+	for k in 60:
+		w.tick(1.0 / 30.0, th)
+	print("     %.0f us a tick with %d animals (region off)" % [float(Time.get_ticks_usec() - t0) / 60.0, n])
+	w.teardown()
+	root.remove_child(w)
+	w.free()
+	w = WildlifeHerds.new()
+	root.add_child(w)
+	w.setup(vw, {"world_seed": 1, "visuals": false})
+	var dg := _herds_digest(w)
+	_ok(not w.streamed and n == 116 and dg == HERDS_OFF_DIGEST and w.flee_events == 54,
+		"region off: the same %d animals, placed at setup, and the same 300 ticks as the base code (digest %s, %d bolts)" % [n, dg, w.flee_events])
+	w.teardown()
+	root.remove_child(w)
+	w.free()
+
+
+func _herds_on(vw: ValleyWorld) -> void:
+	print("-- 5 wildlife herds, region on")
+	var w := WildlifeHerds.new()
+	root.add_child(w)
+	w.setup(vw, {"world_seed": 1, "visuals": false})
+	_ok(w.streamed and w.animals.is_empty(), "region on: nothing is placed until a player comes")
+	var far_a := Vector3(620.0, 0.0, -140.0)
+	var far_b := Vector3(-560.0, 0.0, 520.0)
+	var th := [{"pos": far_a, "gait": "walk"}]
+	var t0 := Time.get_ticks_usec()
+	var ticks := 0
+	for k in 150:
+		w.tick(1.0 / 30.0, th)
+		ticks += 1
+	var per_tick := float(Time.get_ticks_usec() - t0) / float(ticks)
+	var near_a := 0
+	var ground_ok := 0
+	var area_ok := 0
+	for a: WildlifeHerds.Animal in w.animals:
+		if a.pos.distance_to(Vector2(far_a.x, far_a.z)) <= WildlifeHerds.STREAM_R_M + 64.0:
+			near_a += 1
+		if is_equal_approx(a.y, vw.ground_y_at(a.pos.x, a.pos.y)):
+			ground_ok += 1
+		if vw.world_bounds.has_point(a.pos):
+			area_ok += 1
+	var n := w.animals.size()
+	print("     at (620, -140): %d animals in %d cells; %s; %.0f us a tick over the first 5 s (placing)" % [n, w._live_cells.size(), str(w.counts), per_tick])
+	_ok(n > 20 and near_a == n and ground_ok == n and area_ok == n,
+		"a player at (620, -140), 364 m past Belorgard: %d animals round them, all on ValleyWorld.ground_y_at, all on open pages" % n)
+	# The same cell placed again is the same herd.
+	var snap := {}
+	for a: WildlifeHerds.Animal in w.animals:
+		snap[a.id] = [a.species, a.home]
+	# A second player far off: herds round both.
+	th.append({"pos": far_b, "gait": "walk"})
+	for k in 150:
+		w.tick(1.0 / 30.0, th)
+	var near_b := 0
+	for a: WildlifeHerds.Animal in w.animals:
+		if a.pos.distance_to(Vector2(far_b.x, far_b.z)) <= WildlifeHerds.STREAM_R_M + 64.0:
+			near_b += 1
+	_ok(near_b > 10 and w.animals.size() > n, "a second player at (-560, 520): herds round both (%d by the second, %d in all)" % [near_b, w.animals.size()])
+	# The first player leaves: their herds are let go, the second's stay; counts follow.
+	th = [{"pos": far_b, "gait": "walk"}]
+	for k in 8:
+		w.tick(1.0 / 30.0, th)
+	var left_a := 0
+	var tally := {}
+	for a: WildlifeHerds.Animal in w.animals:
+		tally[a.species] = int(tally.get(a.species, 0)) + 1
+		if a.pos.distance_to(Vector2(far_a.x, far_a.z)) <= 300.0:
+			left_a += 1
+	var counts_ok := true
+	for sp: String in WildlifeHerds.SPECIES:
+		counts_ok = counts_ok and int(w.counts[sp]) == int(tally.get(sp, 0))
+	_ok(left_a == 0 and counts_ok, "when the first player leaves, the herds round (620, -140) are let go and the counts follow (%s)" % str(tally))
+	# Coming back: the same herds, the same animals.
+	th = [{"pos": far_a, "gait": "walk"}]
+	for k in 150:
+		w.tick(1.0 / 30.0, th)
+	var same := 0
+	var back := 0
+	for a: WildlifeHerds.Animal in w.animals:
+		if snap.has(a.id):
+			back += 1
+			if String(snap[a.id][0]) == a.species and (snap[a.id][1] as Vector2) == a.home:
+				same += 1
+	_ok(back == snap.size() and same == back, "back at (620, -140): the same %d animals where they were (%d of %d)" % [snap.size(), same, back])
+	t0 = Time.get_ticks_usec()
+	for k in 60:
+		w.tick(1.0 / 30.0, th)
+	print("     %.0f us a tick with %d animals live and nothing to place" % [float(Time.get_ticks_usec() - t0) / 60.0, w.animals.size()])
+	# A sprinting player scares a deer in the country; it runs on the ground, inside the open pages.
+	var deer: WildlifeHerds.Animal = null
+	for a: WildlifeHerds.Animal in w.animals:
+		if a.species == "deer" and a.state == WildlifeHerds.GRAZE:
+			deer = a
+			break
+	if deer == null:
+		_ok(true, "no grazing deer near (620, -140) to scare at seed 1 (nothing to check)")
+	else:
+		var from := Vector3(deer.pos.x + 8.0, 0.0, deer.pos.y)
+		var y_ok := true
+		var start := deer.pos
+		for k in 90:
+			w.tick(1.0 / 30.0, [{"pos": from, "gait": "sprint"}])
+			if deer.species == "deer" and not is_equal_approx(deer.y, vw.ground_y_at(deer.pos.x, deer.pos.y)):
+				y_ok = false
+		_ok(deer.pos.distance_to(start) > 5.0 and y_ok and vw.world_bounds.has_point(deer.flee_to),
+			"a sprint 8 m from a deer at (%.0f, %.0f) sends it %.1f m away, on the ground all the way" % [start.x, start.y, deer.pos.distance_to(start)])
+	var bodies := 0
+	for c in w.find_children("*", "PhysicsBody3D", true, false):
+		bodies += 1
+	_ok(bodies == 0, "the herds are no physics bodies")
+	w.teardown()
+	root.remove_child(w)
+	w.free()

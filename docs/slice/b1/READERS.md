@@ -171,3 +171,46 @@ Measured rides (seed 1, 2 m steps, with the hold):
 Frames the PC owes (region on, `REALM_REGION=1`, seed 1): the banner as the player rides out of Belorgard along the
 east highroad from (240, 3, -18) heading east (+x), until it changes to "The Gentle Acres" past x = 256 and to the
 highroad's name near x = 380; and the banner on arriving at the hamlet at (-180, 560).
+
+## 5. Wildlife herds (`game/ai/wildlife_herds.gd`)
+
+### What it did
+
+Every 64 m cell over +-225 m (Belorgard's `bounds_m` in `data/ai/wildlife.json`) was placed once at setup; nothing
+outside that square, whatever the region; placement asked `world.landscape._query_river_info` / `_query_road_info`
+(Belorgard's design, blind to the country's roads and river), and a bolting animal was clamped to +-225 m.
+
+### What it does now
+
+- Region off (`world.region == null`): exactly as before. The loop body moved into `_place_cell(cx, cz)` with no
+  change of order or draws; the test runs the base code's setup and 300 ticks (a sprinting player walked from herd to
+  herd) and gets the same digest, `1f476b63a6034103`: 116 animals, 54 bolts.
+- Region on (`streamed`): nothing is placed at setup. Five times a second, `_stream_cells(threats)` places the cells
+  whose centre is within 200 m (`STREAM_R_M`) of any player (the `threats` list `AiDirector` already hands it, one per
+  slot), nearest first, three per look; and lets go of the herds of cells no player is within 264 m of. A cell's herd
+  is a pure function of the seed and the cell, so a cell let go and placed again is the same animals in the same
+  places (test: 95 of 95). Streamed, the per-species `MM_CAP` no longer caps placement (it made a cell's herd depend
+  on which other cells were placed); it still caps what is drawn, and the draw only draws within `DRAW_RADIUS_M`
+  (at most 150 m) of a player.
+- Where they may stand, streamed: inside the open pages (`world.world_bounds`) instead of +-225 m; not on an outlying
+  hamlet's pad (its radius + 20 m, from `world.hamlet_places`), besides the town, camp, den and stag keep-outs as
+  before; away from water and roads by the country's design (`region.design._query_river_info` /
+  `_query_road_info`) outside Belorgard's square and Belorgard's design inside it. Both are answers by world
+  position, the same whether a page or block is built or not. A bolt is clamped to the open pages.
+- Ground: `ValleyWorld.ground_y_at` as before (the design, or a built page's field; never a block). The animals are
+  points drawn by MultiMesh: no physics bodies (test).
+
+Measured (headless, seed 1): a player at (620, -140), 364 m past Belorgard: 95 animals in 30 cells, every one on
+`ground_y_at` and on an open page; a second player at (-560, 520) gets 94 more; when the first leaves, theirs are let
+go and the species counts follow. A sprint 8 m from a deer at (616, -159) sends it 20.8 m off, on the ground all the
+way. Cost: 223 us a tick with 95 animals live and nothing to place, 190 us averaged over the first 5 s while placing;
+Belorgard with the region off, 188 us a tick with 116 animals.
+`test_valley_life` 17/17 and `test_ai_round_three` 9/9 (both region off) pass.
+
+Not done: the country's herds use Belorgard's species mix (`data/ai/wildlife.json` names one biome); a
+moor or a deepwood has the same roll of deer, rabbits, birds, crows, boar and foxes. The keep-outs for camps and dens
+are Belorgard's; the country has none yet. The stag herd and wolves (`valley_combat_encounters.gd`) are not herds and
+were not touched.
+
+Frames the PC owes (region on, seed 1): deer and birds grazing round (620, y, -140), seen from (600, y + 2, -110)
+looking south-east; and the same spot after riding to (-560, 520) and back.
