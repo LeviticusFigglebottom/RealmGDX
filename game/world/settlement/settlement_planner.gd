@@ -539,13 +539,17 @@ class _Ctx:
 		return true
 
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
+	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
+	## (test_region_pages) and the plot sits flush with the street.
 	func level(rc: Rect2) -> Variant:
 		var c: Vector2 = hm["pos"]
 		var far := maxf(maxf(absf(rc.position.x - c.x), absf(rc.end.x - c.x)), maxf(absf(rc.position.y - c.y), absf(rc.end.y - c.y)))
 		if far * 1.415 <= level_r:
 			return float(hm["ground_y"])
-		var lo := INF
-		var hi := -INF
+		var near := Vector2(clampf(c.x, rc.position.x, rc.end.x), clampf(c.y, rc.position.y, rc.end.y)).distance_to(c)
+		var on_disc := near < level_r + 5.0
+		var lo := float(hm["ground_y"]) if on_disc else INF
+		var hi := lo if on_disc else -INF
 		var x := rc.position.x
 		while x <= rc.end.x + 0.01:
 			var z := rc.position.y
@@ -557,6 +561,8 @@ class _Ctx:
 			x += 2.0
 		if hi - lo > float(r["plots"]["relief_m"]):
 			return null
+		if on_disc:
+			return float(hm["ground_y"])
 		return snappedf((lo + hi) * 0.5, 0.25)
 
 	func dry(rc: Rect2) -> bool:
@@ -575,15 +581,15 @@ class _Ctx:
 
 ## The bed or lane level at street point `p`.
 static func _street_y(cx: _Ctx, st: Dictionary, p: Vector2) -> float:
+	var c0: Vector2 = cx.hm["pos"]
+	if p.distance_to(c0) <= cx.level_r + 5.0:
+		return float(cx.hm["ground_y"])          # on (or reaching) the level disc: its level, as the plan keeps it
 	if bool(st["real"]):
 		var o := PackedFloat64Array()
 		o.resize(RegionDesign.O_N)
 		cx.design._road(p.x, p.y, o)
 		if o[RegionDesign.O_ROAD] < 0.5:
 			return o[RegionDesign.O_BED]
-	var c: Vector2 = cx.hm["pos"]
-	if p.distance_to(c) <= cx.level_r:
-		return float(cx.hm["ground_y"])
 	return snappedf(cx.design.sample_height(p.x, p.y), 0.25)
 
 
