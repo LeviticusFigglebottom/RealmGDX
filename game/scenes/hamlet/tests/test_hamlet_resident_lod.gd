@@ -10,6 +10,10 @@ extends SceneTree
 ##   same measure with every resident forced back to the full tick (the negative control, measured in this run);
 ## - alive: residents whose schedule walks them over 3 s have moved, and far ones are still posed;
 ## - talk: a resident held by HamletTalk is on the full tick whatever its distance.
+## - work: no work site (a barn, a stall, a yard) takes more than HamletSchedule.WORK_SITE_CAP residents, and at least
+##   five sites are used (before: every working adult at the nearest of three barns, 15, 18 and 7 in rows);
+## - dress: residents are of the scene's people (the culture the session and the talk use) and wear at least six
+##   different tunic-and-overgarment pairs, none on more than a quarter of them.
 
 const RATIO_MAX := 16.0
 const SAMPLES := 24
@@ -80,6 +84,41 @@ func _run() -> void:
 	_ok("count", n_full <= cap and n_full == int(lod.get(&"full_sim")),
 		"%d of %d residents on the full physics tick (cap %d; the pass says %d)" % [n_full, npcs.size(), cap, int(lod.get(&"full_sim"))])
 	_ok("tiers", n_far_posed > 0, "%d residents stepped at a reduced rate" % n_far_posed)
+
+	# work: spread over sites, no site over the cap.
+	var sched: Dictionary = h.get("schedule_info")
+	var site_n := {}
+	for pl: Dictionary in sched.get("schedules", []):
+		var lab := String(pl.get("work_label", ""))
+		if lab.begins_with("barn_") or lab.begins_with("stall_") or lab.begins_with("farm_") or lab.begins_with("craft_"):
+			site_n[lab] = int(site_n.get(lab, 0)) + 1
+	var worst := 0
+	for k: String in site_n:
+		worst = maxi(worst, int(site_n[k]))
+	_ok("work_spread", worst <= HamletSchedule.WORK_SITE_CAP and site_n.size() >= 5,
+		"%d work sites in use, the busiest has %d (cap %d): %s" % [site_n.size(), worst, HamletSchedule.WORK_SITE_CAP, str(site_n)])
+
+	# dress: the scene's people, varied clothes.
+	var ri: Dictionary = h.get("residents_info")
+	var want := StringName(String(h.get("active_culture_id")))
+	var pairs := {}
+	var n_res := 0
+	var n_people := 0
+	for r: Dictionary in ri.get("residents", []):
+		if String(r.get("resident_id", "")).begins_with("notable_"):
+			continue
+		n_res += 1
+		if StringName(String(r.culture)) == CultureDress.resolve_id(want):
+			n_people += 1
+		var lk: NpcLook = r.look
+		var k := "%s/%s" % [String(lk.slots.get(&"tunic", "")), String(lk.slots.get(&"over", ""))]
+		pairs[k] = int(pairs.get(k, 0)) + 1
+	var top := 0
+	for k: String in pairs:
+		top = maxi(top, int(pairs[k]))
+	_ok("dress_people", n_res > 0 and n_people == n_res, "%d of %d household residents are %s" % [n_people, n_res, want])
+	_ok("dress_varied", pairs.size() >= 6 and top * 4 <= n_res,
+		"%d tunic/overgarment pairs over %d residents, the commonest on %d" % [pairs.size(), n_res, top])
 
 	# alive: who the schedule walks during the next 3 s moves; far residents' bones still change.
 	var p0: Array = []
