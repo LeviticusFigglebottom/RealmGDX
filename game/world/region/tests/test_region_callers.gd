@@ -119,7 +119,7 @@ func _region_on() -> void:
 		var m := vw.ground_mat_at(p.x, p.y)
 		if m < 0 or m > VoxelTerrainField.Mat.WET:
 			bad["mat"] = int(bad.get("mat", 0)) + 1
-		if vw.water_level_at(p.x, p.y) != RegionDesign.MERE_LEVEL:
+		if vw.water_level_at(p.x, p.y) != d.water_at(p.x, p.y):
 			bad["water_level"] = int(bad.get("water_level", 0)) + 1
 	_ok(bad.is_empty(), "page not built: every query answers from the design at %d points, closed pages and far off included %s" % [n, str(bad)])
 	var mid := Vector2.ZERO
@@ -171,7 +171,7 @@ func _region_on() -> void:
 	for p: Vector2 in _page_points(Vector2i(1, 0), 24):
 		if vw.road_edge_at(p.x, p.y) != page.road_edge_at(p.x, p.y) or vw.terrain_y_at(p.x, p.y) != page.height_at(p.x, p.y) \
 			or vw.river_edge_at(p.x, p.y) != page.river_edge_at(p.x, p.y) or vw.ground_mat_at(p.x, p.y) != page.mat_at(p.x, p.y) \
-			or vw.height_range_at(p.x, p.y, 0.5, 0.5) != page.height_range(p.x, p.y, 0.5, 0.5) or vw.water_level_at(p.x, p.y) != page.water_level:
+			or vw.height_range_at(p.x, p.y, 0.5, 0.5) != page.height_range(p.x, p.y, 0.5, 0.5) or vw.water_level_at(p.x, p.y) != page.water_at(p.x, p.y):
 			bad["any"] = int(bad.get("any", 0)) + 1
 	_ok(bad.is_empty(), "page built: every query is the page field's own %s" % str(bad))
 	_measure(page, d)

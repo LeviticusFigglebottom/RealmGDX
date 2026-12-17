@@ -16,7 +16,6 @@ const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const D := preload("res://world/region/region_design.gd")
 const Water := preload("res://world/region/region_water.gd")
-const BEL_DIGEST_SEED_1 := "6898d1fead23f9c3"
 const SIDES: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]
 
 var fails := 0
@@ -82,8 +81,12 @@ func _run() -> void:
 	var design := rg.design
 	print("     prepare %d ms (design %d ms), plan half %.0f m, pages %d..%d, %d open, playable %s, native %s" % [int(rg.stats["prepare_ms"]), design.setup_ms, design.half, design.page_min, design.page_max, rg.open_pages.size(), design.playable(), design.native != null])
 	# ---- 0 Belorgard frozen
-	if rg.seed_val == 1:
-		_ok(bel.digest() == BEL_DIGEST_SEED_1, "Belorgard's field digest with the region on is %s (%s)" % [BEL_DIGEST_SEED_1, bel.digest()])
+	# Belorgard prepared again on its own, no region: the same field, cell for cell. (A fixed golden value went stale
+	# each time integration changed Belorgard's landscape; load_digest_probe against integration is the outside check.)
+	var alone := ValleyLandscapeBuilder.new()
+	alone.prepare(rg.seed_val, vw.landscape.biome_id, true)
+	_ok(alone.voxel_field != null and bel.digest() == alone.voxel_field.digest(), "Belorgard's field digest with the region on equals Belorgard built alone (%s)" % bel.digest())
+	alone = null
 	var n_side := design.page_max - design.page_min + 1
 	_ok(rg.open_pages.size() == n_side * n_side - 1 and vw.world_bounds == design.playable() and design.extent().encloses(design.playable()), "every page of the plan's bounds is open (%d) and the world's bounds are the plan's with the first rise (%s)" % [rg.open_pages.size(), vw.world_bounds])
 	M.ensure_tables()

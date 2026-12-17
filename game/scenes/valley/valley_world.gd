@@ -636,12 +636,15 @@ func ground_mat_at(x: float, z: float) -> int:
 	return VoxelTerrainField.Mat.DIRT if road_edge_at(x, z) < 0.0 else VoxelTerrainField.Mat.MEADOW
 
 
-## The level of the water near (x, z) that the field's ground is shaped round (Belorgard's river, a page's mere).
+## The level of the water near (x, z) that the ground is shaped round: Belorgard's one river level inside it; in the
+## country the river's level at that place (it falls along its course), RegionDesign.NO_WATER (-1000) away from it.
 func water_level_at(x: float, z: float) -> float:
 	var f := terrain_field_at(x, z)
+	if f is RegionPageField:
+		return (f as RegionPageField).water_at(x, z)
 	if f != null:
 		return f.water_level
-	return RegionDesign.MERE_LEVEL if region != null else water_level
+	return region.design.water_at(x, z) if region != null else water_level
 
 
 ## Returns whether `pos` lies on walkable ground inside the playable 512 m x 512 m valley basin.
