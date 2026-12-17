@@ -139,7 +139,9 @@ static func generate(culture: String, rule: String, seed: int, entity: int) -> S
 static func _expand(rules: Dictionary, rule: String, seed: int, entity: int, attempt: int, n: Array, depth: int) -> String:
 	if depth > 6 or not rules.has(rule):
 		return ""
-	var opts: Array = rules[rule]
+	# A rule is a list of [text, weight] or a single string (docs/CULTURES.md, "Grammar"): one option of weight 1.
+	var raw: Variant = rules[rule]
+	var opts: Array = [[raw, 1]] if raw is String else (raw as Array if raw is Array else [])
 	var total := 0
 	for o: Array in opts:
 		total += int(o[1])
