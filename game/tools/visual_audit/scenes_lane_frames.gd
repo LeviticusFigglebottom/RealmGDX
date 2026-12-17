@@ -1,13 +1,14 @@
 extends SceneTree
 ## Lane scenes: frames and frame times of the hamlet and the Sunken Vault reached the player's way (title -> realm
 ## travel through the launcher), at 1920x1080 on the High preset, vsync off.
-##   godot --path game --script res://tools/visual_audit/scenes_lane_frames.gd -- out=<dir> --player-session [only=hamlet,dungeon,inn] [perf_s=20]
+##   godot --path game --script res://tools/visual_audit/scenes_lane_frames.gd -- out=<dir> --player-session [only=hamlet,dungeon,inn] [perf_s=20] [node_costs]
 ## Per scene: the start view, the prompt at a station / a resident / a door, F1 help, the pause menu, and a turn
 ## in place of perf_s seconds (frame time p50 / p99 -> 1% low FPS, draw calls max) written to <out>/scenes_perf.json.
 
 const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
 
 var _out := "user://scenes_lane"
+var _node_costs_on := false
 var _only: PackedStringArray = []
 var _perf_s := 20.0
 var _launcher: Node
@@ -22,6 +23,8 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a.begins_with("perf_s="):
 			_perf_s = float(a.substr(7))
+		elif a == "node_costs":
+			_node_costs_on = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -103,8 +106,22 @@ func _run() -> void:
 
 
 ## A turn in place over `secs` seconds: frame times and draw calls every frame.
+var _phys_t0 := 0
+
+
+func _on_phys() -> void:
+	if _phys_t0 == 0:
+		_phys_t0 = Time.get_ticks_usec()
+
+
 func _perf(label: String, turn: Callable, secs: float) -> void:
+	# the game applies the player's prefs on travel (vsync, frame cap): measure uncapped
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
 	var ft: Array[float] = []
+	var ph: Array[float] = []
+	if not physics_frame.is_connected(_on_phys):
+		physics_frame.connect(_on_phys)
 	var dc: Array[int] = []
 	var t0 := Time.get_ticks_usec()
 	var last := t0
@@ -115,6 +132,8 @@ func _perf(label: String, turn: Callable, secs: float) -> void:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		ft.append((now - last) / 1000.0)
+		ph.append((now - _phys_t0) / 1000.0 if _phys_t0 != 0 else 0.0)
+		_phys_t0 = 0
 		last = now
 		dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		var u := float(now - t0) / (secs * 1e6)
@@ -125,12 +144,22 @@ func _perf(label: String, turn: Callable, secs: float) -> void:
 	s.sort()
 	var p50: float = s[s.size() / 2]
 	var p99: float = s[mini(s.size() - 1, int(s.size() * 0.99))]
+	# physics wall time on the frames with a physics step (from the step's start to the frame's process)
+	var phs: Array = ph.filter(func(x: float) -> bool: return x > 0.0)
+	phs.sort()
+	var slow: Array = []
+	for i in ft.size():
+		if ft[i] > 16.7:
+			slow.append("%.1f(phys %.1f)" % [ft[i], ph[i]])
 	var dcs := dc.duplicate()
 	dcs.sort()
 	var row := {"label": label, "frames": ft.size(), "p50_ms": snappedf(p50, 0.01), "p99_ms": snappedf(p99, 0.01),
 		"one_pct_low_fps": snappedf(1000.0 / p99, 0.1), "avg_fps": snappedf(1000.0 * ft.size() / maxf(1.0, (last - t0) / 1000.0), 0.1),
 		"draw_calls_max": dcs[dcs.size() - 1], "draw_calls_p50": dcs[dcs.size() / 2],
-		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01)}
+		"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+		"phys_wall_p50": snappedf(float(phs[phs.size() / 2]) if not phs.is_empty() else 0.0, 0.01),
+		"phys_wall_p99": snappedf(float(phs[mini(phs.size() - 1, int(phs.size() * 0.99))]) if not phs.is_empty() else 0.0, 0.01),
+		"frames_with_phys": phs.size(), "slow_frames": slow.slice(0, 40)}
 	_rows.append(row)
 	print("scenes_lane: PERF ", JSON.stringify(row))
 
@@ -228,6 +257,8 @@ func _dungeon(w: Node) -> void:
 			w.call("_apply_look")
 			await _seconds(0.8)
 			await _save("dungeon_02_prompt_altar")
+			if _node_costs_on:
+				await _node_costs(w, "altar")
 			var yaw1 := float(w.get("_yaw"))
 			await _perf("dungeon: on foot in the hall by the altar, turning a full circle", func(u: float) -> void:
 				w.set("_yaw", yaw1 + u * TAU)
@@ -256,6 +287,41 @@ func _dungeon(w: Node) -> void:
 	w.set("_yaw", y2)
 	w.call("_apply_look")
 	await _breakdown(w, "hall")
+
+
+## Draw calls of each drawn node near the camera (hide it: its whole cost; shadow casting off: its shadow passes).
+func _node_costs(w: Node, tag: String) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var cam := root.get_viewport().get_camera_3d()
+	await _frames(6)
+	var base := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	var rows: Array = []
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree() or g.global_position.distance_to(cam.global_position) > 40.0:
+			continue
+		g.visible = false
+		await _frames(2)
+		var c1 := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		g.visible = true
+		var sh := 0
+		if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and base - c1 > 1:
+			var cs := g.cast_shadow
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			await _frames(2)
+			sh = base - int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			g.cast_shadow = cs
+		if base - c1 >= 3:
+			var surf := 0
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+				surf = (g as MeshInstance3D).mesh.get_surface_count()
+			rows.append([base - c1, sh, str(w.get_path_to(g)), g.get_class(), surf, snappedf(g.global_position.distance_to(cam.global_position), 0.1)])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	print("scenes_lane: NODECOST %s base=%d" % [tag, base])
+	for r: Array in rows.slice(0, 60):
+		print("scenes_lane: NODECOST %s %d (shadow %d) %s %s surf=%d d=%.1f" % [tag, r[0], r[1], r[2], r[3], r[4], r[5]])
+	await _frames(4)
 
 
 func _breakdown(w: Node, tag: String) -> void:

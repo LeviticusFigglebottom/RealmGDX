@@ -210,7 +210,7 @@ func _mount_player_hud() -> void:
 	vault_binder.apply_slot_to_input_map(local_slot)
 	PlayerController._ensure_actions()
 	vault_player_hud = PlayerHudT.new()
-	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": false})
+	vault_player_hud.setup(&"vault", self, local_slot, {"vitals": false, "place": PLACE_TITLE, "place_sub": PLACE_LINE})
 	add_child(vault_player_hud)
 	for m: Object in [reliquary_bridge, hazards_warden, alcove_sanctuary]:
 		if m != null and is_instance_valid(m) and "host_prompt" in m:

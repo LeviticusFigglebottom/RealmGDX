@@ -39,6 +39,7 @@ var _place_sub: Label
 var _help: HelpT
 var _blocked := false
 var _cross_wanted := true
+var _was_paused := false
 
 
 ## `opts`: vitals (bool, default true), place (String), place_sub (String). Call before adding to the tree.
@@ -55,6 +56,7 @@ func setup(p_scene_id: StringName, p_scene: Object, p_slot: int, opts: Dictionar
 
 func _ready() -> void:
 	layer = Metrics.LAYER_HUD
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = Control.new()
 	_root.name = "HudRoot"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -285,14 +287,23 @@ func set_crosshair_wanted(on: bool) -> void:
 	_sync()
 
 
+## The prompt and crosshair step aside while the game is paused (the scene's own process stops then).
+func _process(_dt: float) -> void:
+	var p := get_tree().paused
+	if p != _was_paused:
+		_was_paused = p
+		_sync()
+
+
 func _sync() -> void:
 	if _prompt_panel == null:
 		return
-	var has_txt := _prompt.text.strip_edges() != "" and not _blocked
+	var off := _blocked or (is_inside_tree() and get_tree().paused)
+	var has_txt := _prompt.text.strip_edges() != "" and not off
 	_prompt_panel.visible = has_txt
 	if has_txt:
 		_fit_prompt()
-	_cross.visible = _cross_wanted and not _blocked
+	_cross.visible = _cross_wanted and not off
 
 
 func set_place(title: String, sub: String = "") -> void:

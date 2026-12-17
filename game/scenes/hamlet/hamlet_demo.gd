@@ -656,6 +656,8 @@ func load_history(p_ignite_year: int) -> bool:
 	_mount_hamlet_stations(site)
 	_mount_hamlet_events(site)
 	_adopt_station_prompts()
+	if player_hud != null and is_instance_valid(player_hud):
+		player_hud.set_place(String(settlement_name))
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
@@ -1058,7 +1060,7 @@ func _setup_hud() -> void:
 		return
 	# Lane scenes: the player's HUD (vitals, crosshair, prompt in player words, F1 help), as in the inn and valley.
 	player_hud = PlayerHudT.new()
-	player_hud.setup(&"hamlet", self, local_slot)
+	player_hud.setup(&"hamlet", self, local_slot, {"place": String(settlement_name)})
 	add_child(player_hud)
 	# The developer status line (population, lots, stations...) is kept for `--dev-shortcuts` only.
 	_hud_layer = CanvasLayer.new()
@@ -1226,7 +1228,7 @@ func hamlet_prompt_pairs() -> Array:
 	var yaw := float(player_actor.face_yaw)
 	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
 	if not who.is_empty() and not _site_nearer_than_talk():
-		var nm := String(who.get("name", "")).strip_edges()
+		var nm := _resident_name(who)
 		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
 	var st_near := hamlet_stations.find_nearest_station(pos) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
 	var ev_near := hamlet_events.find_nearest_event(pos) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
@@ -1236,6 +1238,18 @@ func hamlet_prompt_pairs() -> Array:
 		return []
 	var id := String(near.get("id", ""))
 	return [[&"interact", String(PROMPT_WORDS.get(id, String(near.get("short_label", "Use"))))]]
+
+
+## The resident's own name, as the talk panel shows it (the stamped resident's "name" is a role, "House 16 Spouse").
+func _resident_name(cand: Dictionary) -> String:
+	var talk := HamletTalk.of(self)
+	var pid := talk._person_for(cand)
+	var st: Object = talk._store()
+	if pid > 0 and st != null:
+		var nm := String(st.call(&"display_name", pid)).strip_edges()
+		if nm != "" and nm != "someone":
+			return nm
+	return ""
 
 
 ## Lane scenes: true when a station or fair event in reach is nearer the player than the resident the interact key
