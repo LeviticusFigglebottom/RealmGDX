@@ -306,3 +306,46 @@ bow's grip offset were the weapons lane's.
 - In the right cut the edge is on the travel at the fastest frame but 40-50 degrees off two frames later.
 - Per-weapon sheets were shot with the weapons lane's `tools/visual_audit/weapon_sheet.gd`; a curated set
   is in `frames/` (`sheet_*.png`).
+
+## Round four (12-17, late): on the people lane's body
+
+Merged integration 7006dbe1 and 38811281 (the springs' 1/120 s sub-steps; the first-person camera kick now
+steps the same way), `claude/prod-weapons` 95999f8f (the `meet` check) and `claude/prod-people` 3f53c0e5 and
+fee91415 (the new body). Everything below is solved on that body.
+
+### What a player will notice
+
+- No two-handed weapon passes through the hero's head. The heavy overhead winds up beside and above the
+  head with the point high, not back across the crown.
+- Third-person cuts land edge first. Through a cut's live frames the fist rolls the weapon about its own
+  line so the edge leads the tip's travel. This is the same roll first person makes, so the tip and contact
+  do not move (`RigActor._edge_roll`).
+- Upper arms stay on their shoulders. A shoulder rolls at most 1.4 voxels toward a far grip. Past that, the
+  forward hand slides up the haft toward the rear hand. The two-handed right cut no longer grows the left
+  arm out of the chest.
+- The bow at full draw keeps both arms on the shoulders. The string comes to the jaw, and the drawing elbow
+  is back at shoulder height.
+- Out of a fight (NPCs, and the hero while sprinting), the spear, halberd, Dane axe and lucerne are carried
+  upright in the right hand like the staff: butt by the foot, head up.
+- A held enemy heavy lets its strain go over the blow instead of dropping the hips on its first tick.
+
+### Gates
+
+| test | result |
+|---|---|
+| test_weapon_fit 3P / 1P | 514/514 / 234/234 (meet 72/72 both) |
+| test_shoulder_attach (new: each upper arm within 1.6 voxels of its shoulder joint, every tick of idle, walk, guard, draw, cast and all 8 swings, every archetype and shield) | 302/302 (was 260/302) |
+| gear_clearance (overhaul check, soldier kit) | PASS, deepest 1.0 voxel (was 15 pairs, 2.5 deep into the head) |
+| the lane's other gates | test_rig 174/174, test_swing_contact 30/30, test_windup_pose_face 98/98, test_bow_draw_pose 8/8, test_figures 95/95, test_anim_events 11/11, test_npc_kits 8/8, test_enemy_telegraph 17/17, test_ride_pose 27/27, test_horse_ride 39/39, test_viewmodel_coverage 96/96 (worst 12.9 %), test_valley_mounts 99/99 |
+
+### Not done / decided
+
+- The player has no "out of a fight" state. `PlayerController` sets `anim.ready` whenever a weapon is held and
+  he is not sprinting, so the upright carry shows on the hero only while he sprints (NPCs use it whenever they
+  are not alert). Cost of a real one: a combat timer in the controller (ready = armed and (attacked, blocked,
+  locked on or was hit within ~6 s)). The animator already blends rest and ready. Every weapon would then go
+  to its carry in town, which is a feel change for the combat-feel lane to agree to. Not built.
+- In first person the rest hold is the guard hold (same reason).
+- Ceilings: upright, the tops stand at 2.02 m (spear), 2.12 m (halberd), 1.69 m (Dane axe) and 1.86 m
+  (lucerne); the staff is 1.68 m. The butts ride 0.15-0.27 m off the ground (the grip slide is clamped at
+  0.4 m). Only NPCs carry this way, and nothing yet lowers a haft under a low lintel.

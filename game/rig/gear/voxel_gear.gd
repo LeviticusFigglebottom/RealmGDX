@@ -183,8 +183,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 	elif root is StaffRig:
 		(root as StaffRig).mesh_inst = mi
 	root.set_meta(&"gear_voxel", true)
-	if arch == "spell_staff":
-		# A walking staff is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
+	if arch in ["spell_staff", "ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer"]:
+		# A walking staff (and a polearm carried at rest, combat-anim 12-17) is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
 		root.set_meta(&"butt_m", -mi.mesh.get_aabb().position.z if mi.mesh != null else 0.0)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "weapon_r"))))
 	root.set_meta(&"archetype", arch)

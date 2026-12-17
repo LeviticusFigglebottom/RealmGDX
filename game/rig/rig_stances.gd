@@ -86,7 +86,9 @@ const STANCES := {
 		# (rear fist at the belt, haft at a shallow slope): with the fist at 2.8 and the haft steeper the forward
 		# (left) hand sat before the chin and crossed the lower face from the front at a standing eye, and every
 		# heavy wind-up began from there (rig/tests/test_windup_pose_face.gd, polish-r4).
-		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-3.8, 1.8, 5.2), fwd = Vector3(0.92, 0.38, 0.08), up = Vector3(0.0, 0.0, -1.0)}},
+		# Out of a fight (12-17, the lead): carried upright in the right hand like a walking staff, butt by the
+		# foot, head up with the blade's face to the side; the level two-handed hold is for guard and combat.
+		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF},
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0),
 			r = {fist = Vector3(-2.6, 1.2, 6.0), fwd = Vector3(0.95, 0.25, 0.17), up = Vector3(0.0, 0.0, -1.0)}},
 		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),
@@ -94,7 +96,7 @@ const STANCES := {
 	},
 	&"polearm": {
 		# Side-on, the point levelled at the foe across the forward hand.
-		rest = {gear_ik = _TWO_HAND, r = {fist = Vector3(-3.8, 1.6, 5.2), fwd = Vector3(0.90, 0.42, 0.08), up = Vector3(0.0, 0.0, -1.0)}},
+		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF},   # upright, as heavy_2h rest
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -42, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 64, 0),
 			r = {fist = Vector3(-3.5, 2.6, 5.2), fwd = Vector3(0.975, 0.06, 0.21), up = Vector3(0.21, 0.03, -0.98)}},
 		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),
@@ -259,7 +261,7 @@ const ATTACKS := {
 	# Cocked back over the right shoulder, the rear fist at the right hip and the haft up behind it (combat-anim:
 	# with the fist before the chest and the haft upright the forward hand rose past the chin on the way up).
 	&"heavy_right_wind": {hips = Vector3(0, -24, 0), torso = Vector3(0, -52, 0), head = Vector3(0, 34, 0),
-		r = {fist = Vector3(-6.8, 1.0, 4.4), fwd = Vector3(-0.55, 0.62, -0.56), up = Vector3(-0.37, -0.66, -0.65)}},
+		r = {fist = Vector3(-6.8, 1.0, 4.4), fwd = Vector3(-0.72, 0.58, -0.38), up = Vector3(-0.37, -0.66, -0.65)}},
 	&"heavy_right_mid": {hips = Vector3(0, -20, 0), torso = Vector3(8, -44, 0), head = Vector3(-8, 40, 0),
 		r = {fist = Vector3(-1.8, 3.2, 6.0), fwd = Vector3(0.80, 0.16, 0.57), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_end": {torso = Vector3(14, 28, 0), head = Vector3(-10, -22, 0),
