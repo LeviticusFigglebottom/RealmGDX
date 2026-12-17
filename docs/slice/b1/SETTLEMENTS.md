@@ -349,3 +349,70 @@ camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12).
 - A held arrival at a site's block in the first ~64 s after load (headless) times out to the nearest live ground: the
   block waits for every site prefab to grow (`RegionPager._warm_task`). Pager behaviour (D's lane), seen by L.
 - The exit toast still says "Returned to <hamlet> Valley Hamlet" (Belorgard's text) at a mouth.
+
+## 16. Interiors: the plan (step 7, helper branch `claude/cloud-f-interiors`)
+
+Checked in code against section 11 (2026-12, on `7e26e35d`):
+- Homes (`cottage`, `croft`, `longhouse`, `townhouse`, `shop_house`) grow through `VoxelCraft.grow_structure` ->
+  `CottageGrammar.plan_for` (unknown types fall back to `cottage`) -> `CottageGrammar.prefab` -> `CottageBuilder`, the
+  v2 path: `cottage_interior.gd` furnishes by household wealth and role, and `_v2_openings` stands the front leaf
+  open 90 degrees into the room, so the doorway is empty voxels (2.0 m high, `_bay - 4` >= 12 voxels = 0.75 m wide).
+  The door is on the plan's front wall (local +Z, `anchors.doors[0]`), but in its own bay, not at the front's centre.
+- Work buildings and the inn (`tavern`) are the M4/M5 builders (`grow_structure` `m: 1`): v2 doorways open too
+  (`M4StructureBuilder` `_v2` cells "door"/"open" are 0); `meta.door` = `door_world_pos`, `finish_structure` gives
+  `pf.door` in prefab space. The facing is not kept.
+- Collision: `finish_structure` gives `col` = `VoxelVolume.build_collision` of the whole volume (walls, floor, stairs,
+  furniture) + `solid_slices`; `RegionSites.build` puts every part's faces into the site's one static body. Nothing
+  closes the doorway. Light and sight: the voxel mesh has its inside faces; a cottage prefab carries one warm omni at
+  (0, 1.4, 0), range 6.5 m, fading at `VoxelOverworld.LIGHT_FADE_M` (46 m); an M4 building its builder's lights.
+- The planner's `building.door` is `pos + turn(rot, (0, half.y))` from the rules' footprint: the front's centre on the
+  footprint edge, not the grown doorway (off by up to a few bays, and the real front wall stands where the prefab's
+  bbox puts it).
+- `RealmLauncher.enter_interior` returns `unknown_interior` for anything but `FlagonDoor.INTERIOR_ID`; the inn scene
+  (`InnEvening`) is the Flagon's room, builder and cast (Marta and her patrons by key); `apply_session_config` keeps
+  only `interior`, `minute` and `local_place` of a door entry.
+- The settlement inn's bed is `SettlementServices` (card at the planner door, `rent_room` + `rest`): it needs no
+  interior. `SettlementCrowd._spot` makes home and inn "indoors" at the planner door: a resident walks to that point
+  on the street side and stops being drawn.
+
+**(a) A door contract per region building.** Exists: the planner door (a point) and the cast (households, keeper,
+workers, schedules). Missing: the real doorway, its facing, what is behind it, and when it is open.
+Smallest path: `SettlementDoors` (F, new, `game/world/settlement/settlement_doors.gd`), pure over the record and the
+cast: per building {id, settlement, role, kind (house | inn | work | landmark), door (world, at the floor), out_dir,
+yaw_out, outside (a step out), inside (a step in), width, height, floor_y, source = "prefab" | "plan"} and
+`open_at(door, hour, who)` by role and hour from the cast and `doors` in `settlement_rules.json` (a home is open
+while one of its household is scheduled home and awake, locked at night to anyone else; an inn while its keeper is
+scheduled at the inn; a work building while one of its workers is at work; always open to the household or keeper).
+The doorway comes from the grown prefab when the region's kit has it (`RegionPager.sites_kit` prefab, read without
+growing), else the planner door. Hook: `VoxelCraft.grow_structure` / `finish_structure` keep the cottage's front door
+anchor (`meta.front_door`, `pf.front_door`: a new key, so Belorgard's `door`, meshes and collision are untouched).
+
+**(b) Walking into a settlement house's own volume.** Exists: the open doorway, the furnished inside, its collision,
+its light. Missing: proof that a body gets in (the plinth, the doorstep and the 0.75 m doorway against the 0.28 m
+capsule), and a way for the world to say "inside" (prompt, residents). Smallest path: no new geometry; a headless
+gate that grows a home and the inn as the region does (same part, style and transform), stands them on a flat
+ground at the plot's level and walks `RigActor` (the player's body and step-up) from the street side through the
+contract's doorway onto the inside floor. Residents: `SettlementCrowd._spot` takes the contract's inside point and
+doorway for home and inn, so a resident walks up to the door, through it and is hidden inside (F's file).
+Not needed for this: the pager or `voxel_overworld.gd` (D); a region house is walked into in the paged world.
+
+**(c) A settlement inn's interior.** Two ways: walk into the tavern's own grown volume (as (b); the bed stays the
+card), or reuse the inn scene. The inn scene is the PC's (`game/scenes/launcher.gd`, `game/scenes/inn/*`) and is the
+Flagon in every line (its builder, Marta's strongroom, the patrons by key, `ARRIVE_FLAGON` back at Belorgard's door).
+What the PC must change to reuse it, written here and not done in F's files:
+1. `RealmLauncher.enter_interior`: accept `interior_id` starting `settlement_inn:` (the door contract's id
+   `settlement_inn:<rec id>:<building id>`) besides `FlagonDoor.INTERIOR_ID`; keep `opts.door` (the contract) in
+   `active_interior`.
+2. `RealmLauncher.leave_interior`: `arrive_at` = the contract's id; `FlagonDoor.after_world_ready` (or a sibling)
+   stands the player at that contract's `outside`, `yaw_out` (`SettlementDoors.find(design, id)`), not the Flagon's.
+3. `InnEvening.apply_session_config`: keep `opts.cast` (`SettlementDoors.inn_cast(rec, seed)`: keeper name, culture,
+   wealth, the residents scheduled at the inn at that hour, the bed's rate) and replace Marta and the patrons by
+   it; skip the Flagon's own story pieces (strongroom, trader, prisoner, goblin priest) when the id is not the Flagon.
+4. A `prompt_for` / `try_interact` line in `LivingValley.action_context_interact` and `ValleyHud` for a settlement
+   inn's door (F would give `SettlementDoors.interact(valley, pos)`).
+Until then a settlement inn is walked into (b) and its bed is the card.
+
+**Owners.** F: `game/world/settlement/*`, `data/world/settlement_rules.json`, this note. Hooks (function-scoped,
+listed when made): `game/world/grammar/voxel_craft.gd` `grow_structure`, `finish_structure` (L-HAMLETS; F has edited
+it before). Not touched: `game/rig`, `game/combat`, `game/ui`, `living_valley.gd`, the inn (PC); the kernel,
+`region_pager.gd`, `voxel_overworld.gd`, `region_sites.gd` (D).
