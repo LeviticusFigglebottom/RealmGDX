@@ -251,6 +251,8 @@ Settings > Controls, and a gamepad works too.
     T                   Take what is not yours
     N                   Rest and let time pass (in the Sunken Flagon;
                         in the valley, rent a room at its door)
+    H                   Whistle for your horse (in the valley); E at
+                        her side to mount or get down
 
   BOOKS AND MAPS
     J  Journal          I  Inventory        M  Map

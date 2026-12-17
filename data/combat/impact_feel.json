@@ -107,14 +107,16 @@
       "sparks": {"count": 6, "cone_deg": 110, "speed": 4.2, "life_s": 0.34, "size_vox": 2.0, "gravity": 9.0, "colors": ["#ffe9a0", "#ffb040", "#ff7a1a"]},
       "chips":  {"count": 5, "cone_deg": 120, "speed": 2.6, "life_s": 0.55, "size_vox": 2.5, "gravity": 7.0, "colors": ["#b88450", "#8a5a2e", "#d8b07a"]},
       "shards": {"count": 5, "cone_deg": 120, "speed": 2.8, "life_s": 0.45, "size_vox": 2.0, "gravity": 8.0, "colors": ["#efe6cc", "#cfc29c", "#a89b78"]},
-      "dust":   {"count": 4, "cone_deg": 150, "speed": 1.1, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#9c8c74", "#7c6c58", "#b8a88c"]},
+      "dust":   {"count": 5, "cone_deg": 150, "speed": 1.6, "life_s": 0.42, "size_vox": 3.0, "gravity": -0.6, "colors": ["#e8dcc0", "#b8a88c", "#9c8c74"]},
       "grit":   {"count": 5, "cone_deg": 120, "speed": 2.4, "life_s": 0.4, "size_vox": 2.0, "gravity": 8.0, "colors": ["#b8b0a2", "#8c857a", "#ffd470"]},
-      "flash":  {"count": 4, "cone_deg": 100, "speed": 2.2, "life_s": 0.26, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffb060", "#3a3030"]},
+      "flash":  {"count": 5, "cone_deg": 100, "speed": 2.6, "life_s": 0.3, "size_vox": 2.0, "gravity": -1.0, "colors": ["#fff4dc", "#ffc070", "#ff8a3a"]},
       "runes":  {"count": 6, "cone_deg": 160, "speed": 1.8, "life_s": 0.4, "size_vox": 2.0, "gravity": 0.0, "colors": ["#92e0ff", "#ffe89a"]}
     },
     "streak": {"cubes": 5, "length_m": 0.55, "life_s": 0.09, "color": "#fff8e8"},
     "riposte_ring": {"cubes": 8, "radius_m": 0.5, "life_s": 0.35, "color": "#ffe7a8"},
     "stagger_ring": {"cubes": 8, "radius_m": 0.55, "life_s": 0.4, "color": "#ff9a3c"},
+    "heavy_burst": {"doc": "Round two: weight at third-person range. A heavy attack, a riposte or a kill that lands throws a second, larger burst of the material's cubes (count and size x factor) and a big flash, on top of the ordinary impact.", "heavy": 1.7, "riposte": 2.1, "kill": 1.5},
+    "ground_ring": {"doc": "A body knocked back at least min_knock_m kicks a ring of dust along the ground at its feet.", "min_knock_m": 0.3, "radius_m": 0.85, "cubes": 12, "life_s": 0.5, "size_vox": 3.0, "color": "#a8987c"},
     "opening_marker": {"doc": "Over a reeling enemy's head while it can be riposted: a gold wedge that shrinks as the opening closes.", "color": "#ffe7a8", "color_cb": "#ffffff"}
   },
   "audio": {
@@ -137,6 +139,8 @@
       "heavy": [{"cue": "land_stone", "pitch": 0.8, "vol_db": -2.0}],
       "colossal": [{"cue": "land_stone", "pitch": 0.7, "vol_db": 0.0}, {"cue": "thud_cloth", "pitch": 0.7, "vol_db": -3.0}]
     },
+    "heavy_layer": [{"cue": "spell_earth_impact", "pitch": 0.55, "vol_db": -1.0}, {"cue": "land_wood", "pitch": 0.6, "vol_db": -2.0}],
+    "heavy_layer_doc": "Under a heavy attack, a riposte or a hero caught mid-swing: a deep crunch and a body-weight thump (pitched-down earth impact and wood landing).",
     "riposte_layer": [{"cue": "combat_parry", "pitch": 0.8, "vol_db": -2.0}, {"cue": "land_stone", "pitch": 0.65, "vol_db": 0.0}],
     "kill_layer": [{"cue": "groan", "pitch": 0.9, "vol_db": -3.0}],
     "bone_kill_layer": [{"cue": "bone_rattle", "pitch": 1.0, "vol_db": 0.0}],
@@ -158,6 +162,7 @@
     "staggered": "Staggered - strike!",
     "riposte": "Riposte!",
     "kill": "Down",
-    "parry": "Parried - strike now!"
+    "parry": "Parried - strike now!",
+    "counter": "Caught mid-swing!"
   }
 }

@@ -130,6 +130,10 @@ var _last_attack_clock := -10.0
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _riposte := 0.0           # seconds left of the riposte window after a parry
+## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
+## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
+## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
+var parry_judge: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -1240,8 +1244,8 @@ func receive_hit(info: Dictionary) -> StringName:
 				matched = true
 				mode = &"assist"
 		if not needs_match or matched:
-			var pw := CombatRules.parry_window(family, stance)
-			if _block_t <= pw and not info.get("guard_break", false):
+			var in_window := bool(parry_judge.call()) if parry_judge.is_valid() else _block_t <= CombatRules.parry_window(family, stance)
+			if in_window and not info.get("guard_break", false):
 				_riposte = float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("riposte_window", 0.6))
 				noise.emit(&"parry", global_position)
 				anim.block_impact(1.2)

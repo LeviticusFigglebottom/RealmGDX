@@ -7,6 +7,8 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_valley_spell_hud.gd  (exit = failures)
 
 const _SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapT := preload("res://ui/kit/ui_keycap.gd")
+const _LayoutT := preload("res://ui/kit/hud_layout.gd")
 const TMP := "user://ws6b_spell_hud_test"
 
 var checks := 0
@@ -46,7 +48,7 @@ func _initialize() -> void:
 	_ok(touch_key != _key_name(binder, "debug_toggle_hints"), "the touch cast key (%s) is not the hints toggle's (%s)" % [touch_key, _key_name(binder, "debug_toggle_hints")])
 	var reb := binder.rebind_keys(0, "cast_touch", ["KEY_MINUS"])
 	hud._process(0.0)
-	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(OS.get_keycode_string(KEY_MINUS)) and not hud.keys_text().contains(touch_key),
+	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(_KeyCapT.event_text(InputBinder.key_token_to_event("KEY_MINUS"), false)) and not hud.keys_text().contains(touch_key),
 		"a rebind of cast_touch shows at once (\"%s\")" % hud.keys_text())
 	var upright := true
 	for l: Label in hud.labels():
@@ -88,8 +90,9 @@ static func _clean_tmp() -> void:
 static func _key_name(binder: InputBinder, action: String) -> String:
 	for t: Variant in binder.get_effective_binding(0, action).get("keys", []):
 		var ev := InputBinder.key_token_to_event(String(t))
-		if ev is InputEventKey:
-			return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
+		var txt := _KeyCapT.event_text(ev, false)
+		if txt != "":
+			return txt
 	return ""
 
 
