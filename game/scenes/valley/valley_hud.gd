@@ -300,11 +300,11 @@ func _sync_ambient_visibility() -> void:
 	var hide_ambient := _external_suppressed or is_any_overlay_open()
 	var hide_talk := hide_ambient or _dialogue_open
 	if _compass_ribbon != null:
-		_compass_ribbon.visible = not hide_ambient
+		_compass_ribbon.visible = not hide_talk
 	if _vitals_box != null:
-		_vitals_box.visible = not hide_ambient
+		_vitals_box.visible = not hide_talk
 	if _weapon_box != null:
-		_weapon_box.visible = not hide_ambient
+		_weapon_box.visible = not hide_talk
 	if _prompt_panel != null:
 		_prompt_panel.visible = (not hide_talk) and (_prompt_text.strip_edges() != "")
 	var target_on := _target_timer > 0.0 or _target_locked
@@ -313,7 +313,7 @@ func _sync_ambient_visibility() -> void:
 	if _location_banner != null:
 		# The place name and the target bar share one slot; the target wins. In a fight the place name is not
 		# news, and it would sit over the wind-up marker of the enemy in front of a first-person eye.
-		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
+		_location_banner.visible = (not hide_talk) and (_location_timer > 0.0) and not target_on and not _vitals_in_combat
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_talk) and (_status_toast_timer > 0.0)
 	if _crosshair != null:
@@ -789,7 +789,7 @@ func tick_hud_effects(dt: float) -> void:
 			elif _location_timer < LOCATION_FADE_OUT_S:
 				a = clampf(_location_timer / LOCATION_FADE_OUT_S, 0.0, 1.0)
 			_location_banner.modulate.a = a
-			_location_banner.visible = not is_ambient_suppressed() and not target_on and not _vitals_in_combat
+			_location_banner.visible = not is_ambient_suppressed() and not _dialogue_open and not target_on and not _vitals_in_combat
 
 	if _target_panel != null and not _target_locked and _target_timer > 0.0:
 		_target_timer = maxf(0.0, _target_timer - step)
@@ -1003,18 +1003,7 @@ func _banner_time_of_day(chronicle: Object) -> String:
 
 
 static func time_of_day_for_hour(hour_f: float) -> String:
-	var hour := int(floor(fposmod(hour_f, 24.0)))
-	if hour >= 5 and hour <= 7:
-		return "Early Dawn"
-	if hour >= 8 and hour <= 11:
-		return "Crisp Morning"
-	if hour >= 12 and hour <= 14:
-		return "High Sun"
-	if hour >= 15 and hour <= 17:
-		return "Golden Afternoon"
-	if hour >= 18 and hour <= 20:
-		return "Amber Dusk"
-	return "Starlit Night"
+	return AtmosphereRig.time_of_day_label_for_hour(hour_f)
 
 
 static func _poetic_time_of_day(chronicle: Object) -> String:

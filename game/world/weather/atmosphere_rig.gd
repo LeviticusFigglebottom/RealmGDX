@@ -127,23 +127,25 @@ func set_day(day: int) -> void:
 	day_index = maxi(day, 0)
 
 
-## The banner wording `ValleyHud` already uses, by the rig's hour.
+## The banner's words for the hour, by the light the sky has then (ValleyHud shows the same).
 func get_time_of_day_label() -> String:
 	return time_of_day_label_for_hour(hour_of_day)
 
 
 static func time_of_day_label_for_hour(hour_f: float) -> String:
-	var h := int(floor(fposmod(hour_f, 24.0) + 0.0001))
-	if h >= 5 and h <= 7:
+	var h := fposmod(hour_f + 0.0001, 24.0)
+	if h >= 5.0 and h < 8.0:
 		return "Early Dawn"
-	if h >= 8 and h <= 11:
+	if h >= 8.0 and h < 12.0:
 		return "Crisp Morning"
-	if h >= 12 and h <= 14:
+	if h >= 12.0 and h < 15.0:
 		return "High Sun"
-	if h >= 15 and h <= 17:
+	if h >= 15.0 and h < 17.5:
 		return "Golden Afternoon"
-	if h >= 18 and h <= 20:
-		return "Amber Dusk"
+	if h >= 17.5 and h < 19.25:
+		return "Amber Dusk"                     # the golden light: golden_factor_for_hour has half gone by 19:15
+	if h >= 19.25 and h < 20.9:
+		return "Blue Dusk"                      # the half light, with the first stars: blue_factor_for_hour is out by 20:54
 	return "Starlit Night"
 
 
