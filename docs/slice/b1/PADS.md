@@ -80,13 +80,13 @@ steps back until it is 3 m clear. Seed 1 is accepted at draw 3, beside `road_10`
 
 The hedge runs round the yard 0.75 m inside the pad's edge (160 cells). The site digest at seed 1 is
 `feed55dc29d40111`; seed 2 places it at (624.0, 77.5). Seed 3 finds no spot on page (1, 0) (relief or roads at all 160
-draws), so it has no farmstead: that search costs 773 ms in `RegionDesign.setup` (a found site costs 18-25 ms).
+draws), so it has no farmstead: that search costs 729-773 ms in `RegionDesign.setup` (a found site costs 18-25 ms).
 
 ## 4. Costs, measured headless (this container, 4 cores shared with other helpers)
 
 - Site plan at design setup: 18-25 ms when the spot is found early (seed 1, draw 3); 773 ms for a seed that finds none.
-- Worker, the owner block's task: **16-29 ms per site** with its prefabs ready (meshes, lights, hedge, collision shape).
-- Prefabs, once a world on the warm-up task: cottage 117-321 ms, longhouse 3.5-4.7 s (its grammar; the craft job's disk
+- Worker, the owner block's task: **12-29 ms per site** with its prefabs ready (meshes, lights, hedge, collision shape).
+- Prefabs, once a world on the warm-up task: cottage 116-321 ms, longhouse 3.3-4.7 s (its grammar; the craft job's disk
   cache keeps it after the first time), props 3-51 ms. If a block wants the site before the warm-up has finished, its
   task waits on that prefab's lock; the first test run, without the warm-up, took 7.2 s in the block task.
 - Main thread: **one step per site, 7-22 us** (adding one body whose shape was built on the worker). Nothing in it
@@ -97,13 +97,14 @@ draws), so it has no farmstead: that search costs 773 ms in `RegionDesign.setup`
 
 ## 5. Gates
 
-| Gate | Result |
+| Gate (head after merging cloud-d-plan 643f7514) | Result |
 |---|---|
-| test_region_sites (new) | 19 of 19 (see the report for the run on the final head) |
-| test_region_pages | 39 of 39 (one check added: Belorgard's shipped field cache) |
-| test_region_sweep, test_region_valley_build | see the lead's report |
-| Belorgard with the region off (`load_digest_probe`, every line) | equal to the base |
-| `tools/ci/shipped_cache_check.sh` | see the lead's report |
+| test_region_sites (new) | 18 of 18, PASS |
+| test_region_pages | 39 of 39, PASS (one check added: Belorgard's shipped field cache is used with the region on and off and equals a fresh build) |
+| test_region_sweep | 10 of 10, PASS |
+| test_region_valley_build | 8 of 8, PASS (one spot and one check added: the farmstead's craft drawn with visuals on, every surface with a material, no error printed) |
+| Belorgard with the region off (`load_digest_probe`, every line, `tree` included) | equal to the lines taken on 6e5d692b's code |
+| `tools/ci/shipped_cache_check.sh` | PASS: 13 files, rebaked bytes equal the shipped ones |
 
 test_region_sites checks: same seed and plan, same digest; another seed, another place; all pads allowed; kernel and
 GDScript cut the site's page alike; 0 differing border cells; Belorgard's field unchanged with the region on; the

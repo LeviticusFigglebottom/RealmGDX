@@ -385,7 +385,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		mi.mesh = msh
 		mi.transform = xf
 		for si in msh.get_surface_count():
-			mi.set_surface_override_material(si, glow_mat if msh.get_surface_name(si) == "glow" else mat)
+			mi.set_surface_override_material(si, glow_mat if msh.surface_get_name(si) == "glow" else mat)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if String(p["kind"]) == "structure" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(mi)
 		for l: Dictionary in pf.get("lights", []):
