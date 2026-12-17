@@ -102,3 +102,10 @@ bridge), roads never cross without a shared node, bridge approaches no longer ho
 **c-integ-fix** (`9c833eff`, gates still to run): P6B-08/09 fixed in the test, with a new live-aim check P6B-08L that
 fires through the controller's own camera; P4-06 fixed (barrow occupants and lair matter drawn behind a visibility
 range); F1 (`test_combat_sys`) was already fixed on integration by `5d9ec967`.
+
+### 2026-12-17 07:25 UTC
+INBOX_C 07:13 read and passed on. c-verify moves its baseline to `7470334e` (the `187b7e51` core run is recorded as
+far as it got) and redoes the trial merge there. c-integ-fix takes the four suites after its current gates:
+`test_wave7_valley_stations`, `test_wave8_valley_encounters`, `test_m2_fixes`, `test_live_play_fixes_b` (stale limit
+or real draw count, with the first bad commit); `test_followups` left to the PC. The other four lanes merge `7470334e`
+at their next clean point and prove their ready-to-merge entry on it.
