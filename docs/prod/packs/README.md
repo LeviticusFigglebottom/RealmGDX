@@ -42,6 +42,7 @@ the fingerprint are the same bytes on Windows and Linux.
 | Ids that shadow core | Override of a core id is reported (`override ... over core`). **Not shown:** `Deer` beside `deer` is a second row on every platform (ids are compared exactly), which is almost always a mistake. | Added as before, with a warning naming the twin. File paths were already lower case only. | `undo.case_twin_is_warned_about`, `test_an_id_that_differs_only_by_case_is_added_and_warned_about` |
 | What a theme layer may replace | Sound in code, written nowhere, half tested (closed folders only). | Written (`DESIGN.md` 1): rows and values of open registries as a pack may; never closed folders, the rule file, any `themes/...` document, a non-lower-case path, append-only order; no manifest, so no file removal and no priority; only `*.json` is read; a pack over the theme is not a "conflict between packs". | `theme5.*` (6 checks), `test_what_a_theme_layer_may_and_may_not_replace` |
 | A broken pack | Sound: every failure is collected, nothing throws, the layer set is built without it. Proven only pack by pack. | No code change. One test with a good pack beside four broken ones and a missing folder, through `pack_dirs` and through a mods folder with `enabled.json`, and a cut-off `enabled.json`. | `broken.*` (10 checks), `test_a_broken_pack_is_dropped_with_a_reason_and_the_rest_still_load` |
+| The game really starts | Not shown before: the suites call the resolver, not the launcher. | Run by hand, once: a mods folder (`REALM_MODS_DIR`) whose `enabled.json` names the example pack, `hostile_script` (a `.gd` and a `.tres`), `hostile_malformed`, a pack with a cut-off `pack.json` and one that is not installed; `godot --headless --path game -- --check-boot`. | `REALM_LAUNCHER_BOOT_CHECK PASS`, 0 errors in the log; `DataPacks.report_text()` in the same setting lists 2 layers (example pack, the readable part of `hostile_malformed`), 10 changes and 7 rejections, each with its pack and reason ("pack refused: data/ai/payload.gd: packs are data only; .gd files are not allowed", "pack refused: pack.json is not valid JSON", "enabled pack 'not_installed' has no folder", ...) |
 | `.tres` / `.tscn` / `.gd` / `.res` in a pack | Sound: the pack is refused whole, each file named. | No code change; the test also asks the engine that none of the four files is in the resource cache afterwards. | `broken.tres_tscn_gd_res_refuse_the_pack_each_by_name`, `broken.no_script_or_resource_of_a_pack_was_loaded` |
 | Order and platform | Re-read: every listing is sorted by code point before use (ids and data paths are ASCII by rule), no key or fingerprint holds an absolute path, hidden files are listed on every OS, links include Windows junctions (reparse points). | none | existing `order.*`, `test_listing_order_never_reaches_the_result`; `undo.same_result_for_every_hand_over_order` |
 | New data from integration | `creatures/*.json`, `creatures/outfits/*.json`, `ai/yard_animals.json`, `combat/voxel_gear_forms.json` had no rule row (the spec-coverage test failed after the merge); `combat/voxel_gear_grids.json` is gone. `CreatureSpec` read with its own `FileAccess`. | Four rule rows (lists merged by `name` for `bones` / `parts` / `legs`; the document must carry its `id`; nothing about what a part is), the dead row removed, `CreatureSpec` on the resolver. | `test_spec_covers_every_open_data_file`, `creature.*` |
@@ -165,7 +166,17 @@ to that key (one line). Granularity: any pack misses, also one that only renames
 be finer and is not worth a second code path now.
 
 This lane does not change what the field, the crafts or the dungeon generate, so `CONTENT_VERSION` is not raised
-and nothing is rebaked here. Results of `shipped_cache_check.sh` and of the trial merge: "Hand-over".
+and nothing is rebaked here.
+
+**Proof, fifth session (all on Linux, through the shared Godot limiter):**
+
+| What | Where | Result |
+|---|---|---|
+| No pack: the shipped files are still what the game generates | `tools/ci/shipped_cache_check.sh` on this branch (`53f9f63a`) | **PASS**: 13 files, 5,817,699 bytes, rebaked bytes equal the shipped ones (bake 92 s) |
+| No pack: lookups hit | `test_shipped_cache` on this branch | 4/4 (SC04: the default inn finds its file) |
+| A real pack, enabled the way a player enables it (`REALM_MODS_DIR` with `enabled.json` naming the example pack) | `test_shipped_cache` on this branch | SC04 fails as it must: `inn=` (empty), the lookup misses. 3/4; the three others do not depend on packs |
+| Trial merge with the perf lane, resolved as above | this branch `53f9f63a` + `d8167dab`, one conflicted file (`shipped_cache.gd`, two hunks) | `test_data_packs` **545/545** (all `cache.*`), the perf lane's `test_shipped_cache` **5/5** (SC05, its mod test, included; SC04 hits the perf lane's rebaked names) |
+| The same merge with the perf lane's `data_key()` left as it is | same tree | `test_data_packs` 541/545: `cache.craft_key_changes_with_a_pack`, `cache.field_key_changes_with_a_pack`, `cache.a_pack_misses_every_shipped_file` (moved=0), `cache.keys_follow_pack_content_not_pack_name`. The memo keeps the first answer, so a pack configured later changes no key. This is why the one change is needed |
 
 ## Inventory: every registry and loader under `data/`
 
@@ -278,7 +289,28 @@ is behaviour).
 `QuestData.load_all` resolves a theme's whole `quests/` folder at once; per file is better. Switch it to
 `ThemeData.resolve_rel("quests/<file>")` when the adapter lands (c-theme's note; the file is theirs to edit).
 
-THEME_TRIAL
+**Trial merge, fifth session** (throwaway worktree, not pushed): this branch at `53f9f63a` + c-theme `b9db9bca`.
+
+| File | Where | Conflict | Resolution |
+|---|---|---|---|
+| `docs/SAVES.md` | the `none:data-loader` rows after `data_root.gd` | both lanes add one row at the same line | keep both rows |
+| `tools/ci/data_tools_ci.sh` | header comment list, and the gate list after `ai_budget report --check` | both lanes add gates at the same two places | keep both blocks; renumber c-theme's header line |
+| `docs/FORK_DRIFT.md` | summary block | counts | take either side, run `fork_drift.py --root . --quiet --write-doc docs/FORK_DRIFT.md` |
+
+No code conflict. Godot in the merged tree, as merged (no adapter): `test_data_packs` **545/545** (the suite as it was
+at `53f9f63a`), `test_theme_data` **46/46**. c-theme's fourth session saw 493/494 there
+(`themedoc.pack_patches_theme_document_by_key`) and asked for a rerun: it passes now, with this branch's own
+`registries.json`. The earlier failure was not reproduced; that run used a hand-edited rule file, the one known
+difference, and its cause was not looked for further.
+
+With the adapter applied, three edits in `game/themes/theme_data.gd` (c-theme's file; not pushed anywhere):
+
+1. `set_active`: after `_active = normalize(theme_id)` add `DataPacks.set_active_theme(_active)`;
+2. `resolve_rel`: when `base_dir` is empty, `return DataPacks.theme_rel(sub)`;
+3. `load_json`: replace the last four lines by `return DataRoot.load_json(DataPacks.theme_rel(sub))`.
+
+Results: `test_data_packs` **545/545**, `test_theme_data` **46/46**, `test_theme_fantasy_digest` **PASS (4/4 sections
+identical)**. So the adapter can land with whichever of the two lanes merges second.
 
 **c-config.** `config/` is closed to packs in format 1, so no pack adds a knob today and the schema's new fields
 (`reach`, `proof`, `reach_waits_on`) never pass through the resolver. When `config/schema.json` is opened: a deep
@@ -287,11 +319,11 @@ required. Knobs registered at run time through `register_dynamic_knob` are outsi
 
 ## Gates
 
-GATES_BLOCK
-
-Progress note (WIP, 14:00 UTC): on `53d2d4c7` (integration `aa8059c2` merged) data_tools 60/60, overhaul_checks exit 0
-(pytest 67/67), mod_lint 152/152; core list running (82 of 116 done at 14:19, 0 failures; integration moved to `5c7e1292` past halfway, the run is being finished on `aa8059c2`); pack suites, shipped_cache_check and
-the trial-merge suites are queued for a Godot slot.
+WIP (18:30 UTC, fifth session): the full core list is running on `8895c493`; everything else is in "Hand-over" below
+once it ends. Until then, measured on this branch with `0df08346` merged: `data_tools_ci.sh` 60/60;
+`overhaul_checks_ci.sh` exit 0 (pytest 68/68); mod_lint pytest 158/158; `test_data_packs` 547/547 at `53f9f63a`;
+`shipped_cache_check.sh` PASS. A report-wording change (a pack's own remove-then-add prints "(after its own
+remove)") waits in the next commit until the core run has finished, so the run is of one tree.
 
 ## Shared files edited
 
