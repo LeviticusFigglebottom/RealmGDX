@@ -96,6 +96,14 @@ twice:
 - The field now drops the reference after `build()`. The grammar keeps a WeakRef after planning, because
   `get_vignette_anchors` still asks the landscape for ground heights.
 - The probe shows the landscape alone used to stay at +33 MB per copy (and +820 MB with its craft job).
+- That left 125 MB per valley. The probe's weak references showed the whole `ValleySession` graph surviving: 27
+  subsystems (chronicle, quests, needs, purse, deeds, the m8/m9/m13 hubs, the save adapters) that hold the session
+  and each other. Nulling the session's own members freed all 125 MB. `ValleySession.release()` does that, called
+  from LivingValley's PREDELETE. It is not called at teardown, because a parked valley keeps its session.
+- After the integration merge (3e2e735d) the probe ends both passes at the same +124.8 MB, so the second pass adds
+  nothing. That +124.8 MB is a one-time cost: scripts, data tables and shared materials, freed at exit.
+- wave7_perf now passes 32/32: P24 delta +124.0 MB (limit 240), reclaimed 92.4%. P32's digest is unchanged
+  (bc91fe616daae4ad).
 
 **test_settle_arson.** Two runs on this PC:
 - Run 1: settle worst 27.1 ms (passes, limit 30). note_bricks 5.30 ms against a 5.0 ms limit (fails).
