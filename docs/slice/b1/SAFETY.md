@@ -151,3 +151,125 @@ hamlets to roster indices by settlement id, then by order.
 
 Not touched: `region_design.gd`, `region_page_field.gd`, the C++ kernel, `voxel_overworld.gd`, `voxel_terrain_field.gd`,
 `launcher.gd`, `game/rig/`, `game/mounts/`.
+
+## 8. 2026-12-17, safety2: on the real plan world
+
+Branch `claude/cloud-d-safety2`, started on `claude/cloud-d-plan` 6e5d692b, merged up to the plan tip e4f9847e (plan,
+callers, readers, integration with shipped caches, pads). Items 1 to 4 of the brief are all done, so there is no
+separate safe point: the branch tip is the commit to merge (see "Gates" below).
+
+### 8.1 The merge's faults, repaired
+
+- **One option, two meanings.** This lane passed a list of hamlets as `opts.region_plan`; `RegionDesign.plan_for`
+  takes that option for a whole plan, so the design was built from a dictionary with nothing but `hamlets` in it and
+  the run printed errors without end. `ValleyWorld._region_hamlet_places` no longer reads the option at all: the
+  hamlets come from `region.design.plan`, the plan the design was really built from (from the journey's Chronicle,
+  or the seed). No new option name was needed.
+- **Hamlets by settlement id only** (cloud C's review note). `RegionPlaces.hamlet_places` used to fall back to the
+  plan hamlet's own index in the session roster when its settlement was not there, which named a plan hamlet after an
+  unrelated roster hamlet (and a synthetic one, id 0, too). Now it matches by `settlement_id` and leaves unmatched and
+  synthetic plan hamlets out. With no roster at all (a world built without a session) the plan is its own roster
+  (`idx` = plan index). New `RegionPlaces.roster_index`, `RegionPlaces.containing`.
+- **Corrected arrivals stayed off the map.** The plan world's open pages reach 1280 m, past the unseen wall at
+  `world_bounds` (1072 m), so `arrive` corrected a place 3 km out to x = 1278, where `out_of_world` said "left valley
+  basin" and the net threw the body back. `ground_can_be_at` now also requires `world_bounds`, and `nearest_ground` /
+  `nearest_live_ground` clamp into it.
+- **The callers test** asked for `road_splines["vale_highroad"]`, a road of the spike; it now walks the plan's east
+  highroad (`RegionDesign.highroad_from("gate_east")`). Every check is the same check on that road.
+
+What the real plan world means for hamlets (`test_region_safety` R2 prints it): with the valley's own Chronicle (seed
+42) the roster is the four lowest settlement ids and the plan picks the four settlements nearest the hub, and the two
+share only the hub. So today, in the real game, **no outlying roster hamlet is a place in the country**: travel to any
+of them rebuilds the world exactly as with the region off. That is right by the format (match by id, never by order);
+the cure is for `ValleyMap.build_from_chronicle` (or the session) to take its roster from `plan.inputs.settlement_ids`,
+or for the plan to be made from the roster's ids. Neither file is this lane's: **decision for the lead.**
+
+### 8.2 Checks replaced (not weakened)
+
+| Old check (spike: one open page east) | Now (plan world: 24 open pages round Belorgard) |
+|---|---|
+| W2/W5 "back home the country lets go" waited for `blocks_live == 0` from Belorgard's west edge | No place in Belorgard is out of reach of every page now. Home is Belorgard's middle; the test waits until the blocks at the three target places (all 512 m or more from home, beyond `unload_m`) are let go and their pages' fields are still built; the second rider target moved from (400, -150) to (-600, -150) for that |
+| W3 "corrected to x < 768" | corrected to the edge of the playable country: ground there, none 4 m further out |
+| W3 "north of Belorgard's closed side lands on Belorgard (z = -254)" | north is open now: lands straight south on the playable edge |
+| W5 "set down at x < 256" (Belorgard) | set down on live ground that is not where it was bound (the nearest live block may be on a page) |
+| W6 three made-up hamlets, one on a closed page | the plan's own hamlets, every one a place; an index that is no hamlet of the country is not one; an old record of such an index keeps the spawn |
+| R2 travel to roster hamlet 1 | first: a roster hamlet is a place exactly when the plan has its settlement (1 of 4 here); then the travel itself with roster hamlet 1 given plan hamlet 1's settlement, as a roster built from `plan.inputs.settlement_ids` would be |
+| W2 the horse ends within 1 m of its place | unchanged, but the rider now lets go of the reins when his horse is set down (the test pushed him on until all three bodies were down, so the horse's end point hung on timing) |
+
+### 8.3 The loading card on a long hold
+
+`game/ui/arrival_card.gd` (preloaded, no class_name), made once per Living Valley by
+`ValleyEconomyBinding.after_world_ready`. It listens to the world's `arrival_held` / `arrival_released`, keeps a clock
+per held body, and raises its own `LoadingVeil` (the perf lane's card: "The Way Ahead", a line saying the country is
+still being laid down, the nearest hamlet's name above) once any **local** player's hold has lasted 0.4 s; it is
+lowered on that player's `arrival_released`, or when the world ends the hold without a signal (another arrival set
+him down, a rebuild). It follows a new world by itself. Remote players' holds never raise it. Local = the host's
+`player_actor`, plus any body in `local_player_bodies()` should the host grow one.
+
+Split-screen limit: the card is one full-screen layer, so while one local player waits it covers every view. A
+per-view card needs one veil per viewport; nothing in the game has split viewports yet. While the card is up it
+swallows input (the veil's own rule); a hold is capped at 60 s (`arrival_timeout_s`).
+
+Measured (R1, headless 4-core box, others' tests running): the card came up 441 ms into a 2941 ms hold and was gone
+on release. Gate: `res://ui/tests/test_arrival_card.gd` (timing logic and the signal wiring, 16 checks).
+
+### 8.4 Waking inside the barrow
+
+`ValleyEconomyBinding.restore_into_dungeon` is now **true**: a player who saved inside the barrow wakes there.
+
+Why `test_ws8b_valley_barrow` L3 broke: nothing in the restore is inexact. A probe snapshotting the faction every
+frame after Continue found it byte-exact at the restore and through the first ticks (sim time 0.016 s), then changed
+at the AI's first 10 Hz step: skeletons and goblins sense the player standing among them, wake and stalk. L1/L2
+had frozen the barrow (`hold_t = 1e9` on every occupant, runtime only, not saved), so the saved faction had never
+reacted to the player in its halls; restored with the clock running, it does. Woken at the hamlet the barrow never
+ticks, which is all the old "byte-exact after settling" was proving. So L3 now compares the faction as Continue
+restored it, before its first tick (sim_time 0), checks the slot's record, checks that the player wakes inside at
+his saved place (under 1 mm), then lets the barrow run 7 frames and checks it runs with the slot's record unchanged.
+No change to the bestiary or the save format; the dungeon's generated bytes are untouched (`test_shipped_cache`).
+
+Old saves: a schema 1 record made in the barrow migrates to the same place in the barrow at x = 8192 and now loads
+there (safety R4/O4); with the switch off the old behaviour (wake at the hamlet) is still there and still tested.
+
+### 8.5 Prices and the active settlement follow the position (region on)
+
+`ValleyWorld.hamlet_containing(pos)`: Belorgard's hub anywhere on Belorgard's page (the hub's plan `radius_m` is
+nominal), another hamlet inside its plan pad, else -1 (also in a dungeon, and with the region off).
+`ValleyEconomyBinding.follow_place({slot: pos})`, every binding tick (0.25 s): per slot, the hamlet that holds the
+position, else the last one, is written to `session.slot_locations[slot]` (the per-player place the session already
+keeps). The host's own slot also moves `session.active_settlement_id` and calls `session.sync_all()` (the market's
+prices, as travel does). Arrival digests are not popped (only travel shows them). Several local players: each slot's
+place follows its own body; `active_settlement_id` and the market are one per session (`ValleySurfaces.market`), so
+they follow the host's local slot only, which is what the API allows. `LivingValley._hamlet_idx` is not moved.
+Region off: `follow_place` returns at once and nothing is read or written (safety O5).
+
+### 8.6 Shared-file edits (this section)
+
+| File | Function | Why |
+|---|---|---|
+| `scenes/valley/valley_world.gd` | `_region_hamlet_places` | hamlets from the design's plan, not `opts.region_plan` |
+| | `ground_can_be_at`, `nearest_ground`, `nearest_live_ground` | corrected arrivals stay inside `world_bounds` |
+| | new `hamlet_containing` | the hamlet whose ground holds a position |
+| `scenes/valley/valley_economy_binding.gd` | `restore_into_dungeon` (on), `apply_restored` (one message, its doc) | wake inside the barrow |
+| | `after_world_ready` (one line), `_process` (two lines), new `follow_place`, one preload const | the card; hamlet by position |
+| `world/region/region_places.gd` | `hamlet_places`; new `roster_index`, `containing` | match by settlement id only |
+| new `ui/arrival_card.gd`, `ui/tests/test_arrival_card.gd` | | the card |
+| tests | `test_region_safety`, `test_region_callers`, `test_ws8b_valley_barrow` L3 | as above |
+
+Not touched: `living_valley.gd`, `region_pager.gd`, `fall_net.gd`, `valley_economy_save.gd`, `voxel_overworld.gd`,
+`voxel_terrain_field.gd`, `region_design.gd`, `region_page_field.gd`, `gdx/`, `loading_veil.gd`.
+
+### 8.7 Gates (headless, 4-core cloud box, tree merged with plan e4f9847e, re-imported, native rebuilt)
+
+| Gate | Result |
+|---|---|
+| `world/region/tests/test_region_safety` | 83/83 (was 65/72 on the merged base) |
+| `world/region/tests/test_region_callers` | 15/15 (stopped on a script error on the merged base) |
+| `test_region_pages` / `test_region_sweep` / `test_region_valley_build` / `test_region_plan` | PASS 39 ok / PASS 10 ok / PASS 8 ok / 71/71 |
+| `test_region_sites` / `test_region_readers` (came with the merge) | PASS 18 ok / 35/35 |
+| `ui/tests/test_arrival_card` | 16/16 |
+| `scenes/valley/tests/test_ws8b_valley_barrow` | 7/7 |
+| `test_valley_spell_barrow`, `test_ws8_valley_dungeon_combat` | 6/6, 6/6 |
+| `world/dungeons/tests/` `test_ws8b_barrow_save`, `test_ws8b_ranged_spells`, `test_ws8b_species_hooks`, `test_ws8c_barrow_fire_save`, `test_ws8c_lurk_lock`, `test_ws8_dungeon_occupants` | 11/11, 8/8, 10/10, 11/11, 6/6, 11/11 |
+| `tests/prod_perf/test_shipped_cache`; `tools/ci/shipped_cache_check.sh` | 4/4; PASS (rebaked bytes equal the shipped ones: the dungeon's bytes do not change) |
+| `tools/perf/tests/test_draw_call_count` | **28/29**: "every MultiMesh of the valley has a box (17 without)" fails. The same check fails the same way on the bases 6e5d692b and e4f9847e without this lane's changes; not this lane's, not looked into |
+| `tools/perf/load_digest_probe.gd`, region off, `REALM_NO_FIELD_CACHE=1`, against e4f9847e | all 11 lines identical, `tree` and `ALL` included |
