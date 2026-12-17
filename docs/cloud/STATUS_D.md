@@ -6,8 +6,8 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: spike + integration `187b7e51` + C's region plan `ad0d6ad7` + callers | `claude/cloud-d-paging` | ccd7b8c6 | merged, conflicts settled, pushed | `test_region_pages` 20/20, `test_region_plan` 66/66 (Linux, 4 cores). Belorgard with the region off: every `load_digest_probe` line equals integration `187b7e51` (headless, cold, ALL `95ddd42d37cc5afe`) | none |
-| 1 safety (hold until ground is live, dungeon at x = 8192, world position over `hamlet_idx`) | `claude/cloud-d-safety` | - | running since 07:05 | - | - |
+| base: spike + integration `187b7e51` + C's region plan `ad0d6ad7` + callers, draw-call counter, safety | `claude/cloud-d-paging` | 40add6c2 | merged, conflicts settled, pushed | `test_region_pages` 20/20, `test_region_plan` 66/66 (Linux, 4 cores). Belorgard with the region off: every `load_digest_probe` line equals integration `187b7e51` (headless, cold, ALL `95ddd42d37cc5afe`) | none |
+| 1 safety: arrivals held until the ground is live, dungeon at x = 8192, world position over `hamlet_idx` | `claude/cloud-d-safety` (merged into `claude/cloud-d-paging` `40add6c2`) | 56b66961 | done; three points for the PC lead in the Log | `test_region_safety` 72/72; barrow save 11/11 and 11/11, spell barrow 6/6, dungeon combat 6/6, valley barrow 5/5, economy 54/54, mounts 97/97; singleton lint 0, input lint 0; `save_audit --check` OK | barrow in first person, strafing along a torch-lit wall: weapon shimmer at x = 8192; quick save and load at about (600, 100) with the region on |
 | 2 region plan as the world (`RegionDesign` from C's plan, noise in the kernel, all pages, outer rise) | `claude/cloud-d-plan` | - | running since 07:05 | - | - |
 | 3 draw calls: headless counter done; far trees per 256 m, undergrowth and far ring wait for part 2 | `claude/cloud-d-drawcalls` (merged into `claude/cloud-d-paging`) | 54d5c7ae | counter done and calibrated; the changes themselves not started | `test_draw_call_count` 29/29; what the page adds matches the PC within 2 calls on all ten views | (32, 224) heading 337 and (224, 96) heading 292, region off and on: read the counter; the ten highroad views again with sun shadows off |
 | 4 building pads, site plans per page, one farmstead | - | - | waits for part 2 (one owner of the kernel at a time) | - | - |
@@ -65,3 +65,32 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   - The far ring is already one mesh; only stand-ins of blocks that are not live add calls (0 to 3).
   - In the town views over 350, 210 to 246 of the calls are not terrain at all. Part 3 cannot bring those views under budget alone.
 - Skipped: a software-Vulkan windowed run to check the counter here was refused by the session's safety rules and was not retried.
+
+### 2026-12-17 08:05 UTC
+- **Part 1, safety, is in `claude/cloud-d-paging` `40add6c2`** (lane `claude/cloud-d-safety` `56b66961`, doc `docs/slice/b1/SAFETY.md`). On the
+  merged branch: `test_region_safety` 72/72, `test_region_callers` 14/14, `test_region_pages` 20/20, `test_draw_call_count` 29/29.
+- What it does: `ValleyWorld.arrive(body, pos)` is the one way a body is set down (teleport, load and Continue, map travel, the
+  FallNet rescue; a body that writes its own position is caught in `_physics_process`). The body hangs on `RigActor.carrier` with
+  no gravity or input until the block under it has live collision; the place is a pager focus and goes first. Measured holds:
+  4.5 to 5.6 s when the page field had to be built, 0.1 to 0.3 s when only the block was missing. After 60 s without ground the
+  body goes to the nearest live ground and that is logged. With the region off `arrive` is the old teleport.
+- Dungeon origin is (8192, 0, 0), one 512 m slot per dungeon along z, `ValleyWorld.in_dungeon(pos)`. Player records are schema 2;
+  a schema 1 position with x >= 1360 moves by +6792 m on read. Only `valley_world.gd` had the "x >= 1360" test (three places).
+- **Belorgard's digests with the region off: all equal but `tree`**, and that differs in exactly one line: the `ValleySmallDungeon`
+  node's origin, (8192, 0, 0) for (1400, 0, 0). With the constant set back to 1400 the reference digest returns.
+- **For the PC lead to decide or look at:**
+  1. **Precision at x = 8192.** A float steps 0.98 mm there against 0.12 mm at 1400. Every dungeon test holds, but nobody has
+     seen the picture: a first-person weapon may shimmer by a pixel or two. If it does, 2048 (0.24 mm) also clears the ring at 1536;
+     it is one constant, free to change before a schema 2 save ships. The brief said 8192, so 8192 it is until you say otherwise.
+  2. **A load from inside the barrow still wakes the player at the hamlet**, as the shipped game does. Restoring inside broke
+     `test_ws8b_valley_barrow` L3 (the faction's restored state is no longer byte-exact once the player wakes it). The record is
+     migrated either way; `ValleyEconomyBinding.restore_into_dungeon = true` turns it on.
+  3. **With the region on the world is always built as the hub**; `hamlet_idx` then means "the hamlet the player is at", and map
+     travel to a hamlet inside the open country arrives instead of rebuilding. Prices and `active_settlement_id` still follow
+     travel, not position.
+- Not done or weak: no HUD feedback during a hold (signals `arrival_held` / `arrival_released` exist for the HUD lane); a horse left
+  standing in the country is not held on load (she walks on `ground_y_at`, so she cannot fall); there is no respawn path in the
+  valley to route. `test_living_valley_integrated` V5 fails 28/29 on the base too (walkability tour visited 1 of 7).
+- Shared files edited: `valley_world.gd` (`build_valley`, `_setup_collision_and_fallnet`, `teleport_player`, `out_of_world`,
+  `query_water_y`, `_physics_process`, new functions), `living_valley.gd` (`action_toggle_dungeon`, `_travel_to_hamlet`),
+  `fall_net.gd` (`_respawn`: optional `place`), `valley_economy_binding.gd`, `valley_economy_save.gd`, `docs/SAVES.md`.
