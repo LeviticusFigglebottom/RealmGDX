@@ -33,6 +33,9 @@ const LANE_HW := 10.0                 # Village lane half-width (20 vox = 1.25 m
 const VERGE_W := 6.0                  # Verge width outside road/lane crown
 const PAD_BLEND := 28.0               # Smooth terrain blend skirt outside building pads (no cliffs)
 const MAX_VOLUME_VOXELS := 1100000000 # Dense single-volume safety guard (~1.1 GB; cities use chunked streaming)
+const COVER_CELL := 4                 # Ground cover: one clump chance per 4 x 4 voxel cell (0.25 m), see _cover_clump
+const COVER_CROSS: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+const COVER_CORNERS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
 
 var pal: HamletPalette
 var volume: VoxelVolume
@@ -1030,6 +1033,14 @@ func _build_terrain(geo_seed: int, biome_class: String, green_h: int, pad_specs:
 				elif h < hi_nb - 1:
 					ground[idx] = hi_nb - 1
 					changed += 1
+				elif h > hi_nb:
+					# A lone column above all four neighbours, or (next) sunk below them: the ground_confetti
+					# gate's "terrain bump". Level it with its neighbours.
+					ground[idx] = hi_nb
+					changed += 1
+				elif h < lo_nb:
+					ground[idx] = lo_nb
+					changed += 1
 		if changed == 0:
 			break
 
@@ -1446,9 +1457,11 @@ func _kitchen_garden(box: Rect2i, excl: Rect2i, gate_rect: Rect2i, wheat_plot: b
 	if gw < 18 or gd < 14:
 		return
 	var r := Rect2i(gx0, gz0, gw, gd)
+	var bed_off := func(x: int, z: int) -> bool:
+		return excl.has_point(Vector2i(x, z)) or gate_rect.has_point(Vector2i(x, z)) or _near_any_road(float(x), float(z), 6.0)
 	for z in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
-			if excl.has_point(Vector2i(x, z)) or gate_rect.has_point(Vector2i(x, z)) or _near_any_road(float(x), float(z), 6.0):
+			if bed_off.call(x, z):
 				continue
 			var g := gh(x, z)
 			var furrow := (z - r.position.y) % 5
@@ -1458,15 +1471,24 @@ func _kitchen_garden(box: Rect2i, excl: Rect2i, gate_rect: Rect2i, wheat_plot: b
 				volume.set_voxel(x, g, z, pal.pick(&"soil", x, g, z))
 				surface_kind[z * nx + x] = 6
 				if furrow == 2 or furrow == 3:
-					var h := VoxelVolume.hash3(x, slot * 7, z)
+					# One draw per 2 x 2 block (a column pair across both planted furrows), so a plant is never a
+					# lone column (the ground_confetti gate counts pieces of 1 to 4 voxels).
+					var row0 := z - (furrow - 2)
+					var x0 := x - (x - r.position.x) % 2
+					var h := VoxelVolume.hash3((x - r.position.x) / 2, slot * 7, row0)
+					# A block cut by the path, the house or a road is left bare, not planted as a speck.
+					if bed_off.call(x0, row0) or bed_off.call(x0 + 1, row0) or bed_off.call(x0, row0 + 1) \
+							or bed_off.call(x0 + 1, row0 + 1) or x0 + 1 >= r.end.x or row0 + 1 >= r.end.y:
+						continue
+					var hc := VoxelVolume.hash3(x, slot * 7, z)      # each column's own height
 					if wheat_plot:
 						if h < 0.72:
-							var th := 4 + int(h * 5.0)
+							var th := mini(7, 4 + int(hc * 4.0))
 							for yy in range(1, th + 1):
 								volume.set_voxel(x, g + yy, z, pal.pick(&"wheat", x, yy, z))
 					else:
 						if h < 0.55:
-							var ch := 2 + int(h * 3.0)
+							var ch := mini(3, 2 + int(hc * 2.0))
 							for yy in range(1, ch + 1):
 								volume.set_voxel(x, g + yy, z, pal.pick(&"crop", x, yy, z))
 
@@ -1545,38 +1567,87 @@ func _yard_shade_tree(lot: Rect2i, fence_rect: Rect2i, fp: Rect2i, walk_rect: Re
 func _gate_flowers(lot: Rect2i, door_pos: Vector3i, facing: StringName, walk_rect: Rect2i, fp: Rect2i) -> void:
 	var fdir: Vector3i = HamletPlanAdapter.FACING_DIRS[facing]
 	var lat := Vector2i(absi(fdir.z), absi(fdir.x))
-	var base := Vector2i(door_pos.x, door_pos.z) + Vector2i(fdir.x, fdir.z) * 26
+	var fwd := Vector2i(fdir.x, fdir.z)
+	var base := Vector2i(door_pos.x, door_pos.z) + fwd * 26
+	var inner := lot.grow(-6)
+	var fp3 := fp.grow(3)
+	var ok := func(x: int, z: int) -> bool:
+		var p := Vector2i(x, z)
+		return inner.has_point(p) and not walk_rect.has_point(p) and not fp3.has_point(p) \
+				and not _near_any_road(float(x), float(z), 4.0)
+	# Flower clumps along both sides of the gate path (steps 12-21 out, depths -3..3), one chance per 4 x 4 cell.
 	for side: int in [-1, 1]:
-		for step in range(12, 22):
-			for depth in range(-3, 4):
-				var p: Vector2i = base + lat * (side * step) + Vector2i(fdir.x, fdir.z) * depth
-				if not lot.grow(-6).has_point(p) or walk_rect.has_point(p) or fp.grow(3).has_point(p):
-					continue
-				if _near_any_road(float(p.x), float(p.y), 4.0):
-					continue
-				if VoxelVolume.hash3(p.x, 41, p.y) < 0.28:
-					var g := gh(p.x, p.y)
-					if volume.get_voxel(p.x, g + 1, p.y) == 0:
-						volume.set_voxel(p.x, g + 1, p.y, pal.pick(&"tuft", p.x, 1, p.y))
-						volume.set_voxel(p.x, g + 2, p.y, pal.pick(&"flower", p.x, 2, p.y))
+		for step in range(13, 22, COVER_CELL):
+			for depth: int in [-2, 2]:
+				var p: Vector2i = base + lat * (side * step) + fwd * depth
+				if VoxelVolume.hash3(p.x, 41, p.y) < 0.75:
+					var fl: Array = pal.groups[&"flower"]
+					_cover_clump(p.x, p.y, &"tuft", fl[int(VoxelVolume.hash3(p.x, 43, p.y) * 3.99) % fl.size()], 2, 45, ok)
 
 
 func _yard_weeds(box: Rect2i, excl: Rect2i, gate_rect: Rect2i, slot: int, density: float) -> void:
-	for z in range(box.position.y, box.end.y, 2):
-		for x in range(box.position.x, box.end.x, 2):
-			if excl.has_point(Vector2i(x, z)) or gate_rect.has_point(Vector2i(x, z)) or _near_any_road(float(x), float(z), 5.0):
-				continue
-			# Clumped organic weeds rather than uniform grid dots.
-			var clump := VoxelVolume.value_noise(float(x) / 14.0, float(z) / 14.0, slot * 19 + 11)
+	var ok := func(x: int, z: int) -> bool:
+		var p := Vector2i(x, z)
+		return box.has_point(p) and not excl.has_point(p) and not gate_rect.has_point(p) \
+				and not _near_any_road(float(x), float(z), 5.0)
+	# Weed clumps on a 4 x 4 grid inside patches of smooth noise (clumped organic weeds, never grid dots or lone
+	# columns). One clump holds about as many voxels as the 2 x 2 voxel cells it replaces held between them.
+	for z in range(box.position.y + 1, box.end.y - 1, COVER_CELL):
+		for x in range(box.position.x + 1, box.end.x - 1, COVER_CELL):
+			var cx := x + mini(1, int(VoxelVolume.hash3(x, slot * 19 + 7, z) * 2.0))
+			var cz := z + mini(1, int(VoxelVolume.hash3(z, slot * 19 + 9, x) * 2.0))
+			var clump := VoxelVolume.value_noise(float(cx) / 14.0, float(cz) / 14.0, slot * 19 + 11)
 			if clump < 0.45:
 				continue
-			var h := VoxelVolume.hash3(x, slot * 19 + 3, z)
-			if h < density * (0.6 + clump):
-				var g := gh(x, z)
-				if volume.get_voxel(x, g + 1, z) == 0:
-					var tall := 1 + int(VoxelVolume.hash3(x, 5, z) * 3.0)
-					for yy in range(1, tall + 1):
-						volume.set_voxel(x, g + yy, z, pal.pick(&"weed", x, yy, z))
+			var h := VoxelVolume.hash3(cx, slot * 19 + 3, cz)
+			if h < density * (0.6 + clump) * 0.8:
+				var tall := 2 + int(VoxelVolume.hash3(cx, 5, cz) * 2.0)
+				_cover_clump(cx, cz, &"weed", 0, tall, slot * 19 + 13, ok)
+
+
+## Ground cover is clumps, never single columns (VOXEL_WORLD_OVERHAUL_SPEC 3.4; the ground_confetti gate counts every
+## piece of 1 to 4 voxels on the ground). A clump stands on (cx, cz), its four side columns and each corner column the
+## hash allows. The centre is `tall` voxels high (at least 2), the sides 1 to tall - 1, the corners 1, so the smallest
+## clump holds 6 voxels and every voxel touches the centre column. Each column must pass `ok` (Callable(x, z) -> bool),
+## have air above its ground and stand within one voxel of the centre's ground. The centre and sides are placed whole
+## or not at all, so a road edge or a wall never cuts a clump down to a speck. `top_id` (0: none) replaces the top
+## voxel of the centre and of two sides (a flower head on a tuft). `patch` > 0 picks the group's shade by patches
+## (`VoxelPalette.ppick`), as the wild grass does. Returns true when the clump was placed.
+## Thread safety: reads and writes only columns cx-1..cx+1, cz-1..cz+1.
+func _cover_clump(cx: int, cz: int, group: StringName, top_id: int, tall: int, salt: int, ok: Callable, patch := 0.0) -> bool:
+	if cx < 1 or cz < 1 or cx >= nx - 1 or cz >= nz - 1:
+		return false
+	tall = maxi(tall, 2)
+	var g0 := gh(cx, cz)
+	var cols: Array[Vector3i] = []        # (x, z, height)
+	for d: Vector2i in COVER_CROSS:
+		var x := cx + d.x
+		var z := cz + d.y
+		if not _cover_col_ok(x, z, g0, ok):
+			return false
+		var hh := tall if d == Vector2i.ZERO else 1 + int(VoxelVolume.hash3(x, salt, z) * float(tall - 1))
+		cols.append(Vector3i(x, z, hh))
+	for d: Vector2i in COVER_CORNERS:
+		var x := cx + d.x
+		var z := cz + d.y
+		if VoxelVolume.hash3(x, salt + 1, z) < 0.5 and _cover_col_ok(x, z, g0, ok):
+			cols.append(Vector3i(x, z, 1))
+	for i in cols.size():
+		var c := cols[i]
+		var g := gh(c.x, c.y)
+		for yy in range(1, c.z + 1):
+			var vid := pal.ppick(group, c.x, yy, c.y, patch) if patch > 0.0 else pal.pick(group, c.x, yy, c.y)
+			if top_id != 0 and yy == c.z and (i == 0 or (i <= 4 and VoxelVolume.hash3(c.x, salt + 2, c.y) < 0.5)):
+				vid = top_id
+			volume.set_voxel(c.x, g + yy, c.y, vid)
+	return true
+
+
+func _cover_col_ok(x: int, z: int, g0: int, ok: Callable) -> bool:
+	if x < 0 or z < 0 or x >= nx or z >= nz:
+		return false
+	var g := ground[z * nx + x]
+	return absi(g - g0) <= 1 and volume.get_voxel(x, g + 1, z) == 0 and bool(ok.call(x, z))
 
 
 ## Facing-aware sacred shrine grove: cobble sanctuary ring, flowers, ferns, mossy boulders, wooden bench,
@@ -1588,6 +1659,13 @@ func _dress_shrine_lot(lot: Rect2i, fp: Rect2i, walk_rect: Rect2i, facing: Strin
 	var back := -fwd
 	var lat := Vector2i(absi(fdir.z), absi(fdir.x))
 	# Worn cobble sanctuary ring + flower/fern border around the wayside shrine.
+	var inner := lot.grow(-6)
+	var fp2 := fp.grow(2)
+	var ring_ok := func(x: int, z: int) -> bool:
+		var q := Vector2i(x, z)
+		var dq := Vector2(q - c).length()
+		return dq >= 21.0 and dq <= 29.0 and inner.has_point(q) and not fp2.has_point(q) and not walk_rect.has_point(q) \
+				and not _near_any_road(float(x), float(z), 4.0)
 	for z in range(c.y - 32, c.y + 33):
 		for x in range(c.x - 32, c.x + 33):
 			var p := Vector2i(x, z)
@@ -1599,11 +1677,10 @@ func _dress_shrine_lot(lot: Rect2i, fp: Rect2i, walk_rect: Rect2i, facing: Strin
 				if VoxelVolume.hash3(x, 59, z) < 0.65:
 					volume.set_voxel(x, g, z, pal.ppick(&"cobble", x, g, z, 4.0))
 			elif d >= 22.0 and d <= 28.0 and not fp.grow(2).has_point(p) and not walk_rect.has_point(p):
-				if VoxelVolume.hash3(x, 61, z) < 0.44:
-					var g := gh(x, z)
-					if volume.get_voxel(x, g + 1, z) == 0:
-						volume.set_voxel(x, g + 1, z, pal.pick(&"tuft", x, 1, z))
-						volume.set_voxel(x, g + 2, z, pal.pick(&"flower", x, 2, z))
+				# Flower clumps on the ring (one chance per 4 x 4 cell; a clump, never a lone column).
+				if x % COVER_CELL == 0 and z % COVER_CELL == 0 and VoxelVolume.hash3(x, 61, z) < 0.85:
+					var fl: Array = pal.groups[&"flower"]
+					_cover_clump(x, z, &"tuft", fl[int(VoxelVolume.hash3(x, 63, z) * 3.99) % fl.size()], 2, 65, ring_ok)
 	# Flanking shade trees behind and beside the shrine relative to `facing` (works for all 4 facings!).
 	var flora := Flora.new(volume, pal)
 	flora.v2 = true
@@ -2114,40 +2191,42 @@ func _dress_nature(geo_seed: int, biome_class: String, b_specs: Array) -> void:
 					flora.boulder(bx, gh(bx, bz), bz, (bx * 31 ^ bz * 19 ^ geo_seed) & 0x7FFFFFFF, 0.9 if biome_class == "mountain" else 0.7, biome_class != "mountain")
 					trunks.append([bx, bz, 9.0])
 
-	# Scattered biome undergrowth: grass tufts, wildflowers, wetland reeds (walk-through, parallel per row).
-	var tuft_row := func(z: int) -> void:
-		for x in range(4, nx - 4):
-			var i := z * nx + x
-			var k := surface_kind[i]
+	# Scattered biome undergrowth: grass tufts, wildflowers, wetland reeds (walk-through). Cover is clumps, never single
+	# columns (VOXEL_WORLD_OVERHAUL_SPEC 3.4, the ground_confetti gate): one chance per 4 x 4 cell, each clump about
+	# seven columns, so a cell's chance is the old per-column chance times 16 / 7. Parallel per band of 4 rows: a
+	# clump reaches one row either side of a centre inside its band, so no two tasks touch the same column.
+	var grass_ok := func(x: int, z: int) -> bool:
+		var kk := surface_kind[z * nx + x]
+		return kk == 0 or kk == 5
+	var bands := (nz - 8) / COVER_CELL
+	var cover_band := func(band: int) -> void:
+		var z0 := 4 + band * COVER_CELL
+		for x0 in range(4, nx - 4 - COVER_CELL + 1, COVER_CELL):
+			var cx := x0 + 1 + mini(1, int(VoxelVolume.hash3(x0, 79, z0) * 2.0))
+			var cz := z0 + 1 + mini(1, int(VoxelVolume.hash3(z0, 83, x0) * 2.0))   # hash3 can return 1.0
+			var k := surface_kind[cz * nx + cx]
 			if k != 0 and k != 5:
 				continue
-			var r := VoxelVolume.hash3(x, 77, z)
-			var h := ground[i]
-			if volume.get_voxel(x, h + 1, z) != 0:
-				continue
-			if biome_class == "wetland" and k == 0 and r < 0.065:
-				var wet := VoxelVolume.value_noise(float(x) / 24.0, float(z) / 24.0, 53)
-				if wet > 0.56 and r < 0.055:
-					var rh := 3 + int(VoxelVolume.hash3(x, 13, z) * 4.0)
-					for yy in range(1, rh + 1):
-						volume.set_voxel(x, h + yy, z, pal.pick(&"reed", x, yy, z))
-					continue
-			if r >= 0.036 and r <= 0.955:
-				continue
-			if r < 0.036:
-				var meadow := VoxelVolume.value_noise(float(x) / 30.0, float(z) / 30.0, 21)
-				if r < 0.010 + meadow * 0.022:
-					var th := 1 + int(VoxelVolume.hash3(x, 9, z) * 2.0)
-					for yy in range(1, th + 1):
-						volume.set_voxel(x, h + yy, z, pal.ppick(&"tuft", x, yy, z, 5.0))
-			elif biome_class != "mountain":
-				var bloom := _sstep(0.74, 0.88, VoxelVolume.value_noise(float(x) / 22.0, float(z) / 22.0, 33))
-				if bloom > 0.0 and r > 1.0 - 0.04 * bloom:
-					volume.set_voxel(x, h + 1, z, pal.pick(&"tuft", x, 1, z))
+			var r := VoxelVolume.hash3(cx, 77, cz)
+			if biome_class == "wetland" and k == 0 and r < 0.13:
+				var wet := VoxelVolume.value_noise(float(cx) / 24.0, float(cz) / 24.0, 53)
+				if wet > 0.56 and r < 0.12:
+					var rh := 3 + int(VoxelVolume.hash3(cx, 13, cz) * 4.0)
+					if _cover_clump(cx, cz, &"reed", 0, rh, 17, grass_ok):
+						continue
+			if r < 0.075:
+				var meadow := VoxelVolume.value_noise(float(cx) / 30.0, float(cz) / 30.0, 21)
+				if r < (0.010 + meadow * 0.022) * 2.3:
+					var th := 2 + int(VoxelVolume.hash3(cx, 9, cz) * 1.6)
+					_cover_clump(cx, cz, &"tuft", 0, th, 19, grass_ok, 5.0)
+			elif biome_class != "mountain" and r > 0.9:
+				var bloom := _sstep(0.74, 0.88, VoxelVolume.value_noise(float(cx) / 22.0, float(cz) / 22.0, 33))
+				if bloom > 0.0 and r > 1.0 - 0.092 * bloom:
 					var fl: Array = pal.groups[&"flower"]
-					volume.set_voxel(x, h + 2, z, fl[int(VoxelVolume.value_noise(float(x) / 40.0, float(z) / 40.0, 31) * 3.99)])
+					var fid: int = fl[int(VoxelVolume.value_noise(float(cx) / 40.0, float(cz) / 40.0, 31) * 3.99) % fl.size()]
+					_cover_clump(cx, cz, &"tuft", fid, 2, 23, grass_ok)
 
-	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(tuft_row, nz))
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(cover_band, bands))
 
 
 ## Pick a guaranteed clear, WalkRule-feasible spawn point on a main road near the green, or on a clear spot

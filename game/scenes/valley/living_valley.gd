@@ -26,6 +26,7 @@ const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
+const _TownName = preload("res://scenes/valley/town_name.gd")
 const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
 const _ValleyActivityStations = preload("res://scenes/valley/valley_activity_stations.gd")
 const _ValleyRoadEncounters = preload("res://scenes/valley/valley_road_encounters.gd")
@@ -511,6 +512,7 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 	_load_mark("input_prefs_session_boot")
@@ -652,6 +654,7 @@ func prepare_for_teardown() -> void:
 		return
 	_torn_down = true
 	_ready_done = false
+	_town_name = _TownName.swap(_town_name, "")
 	set_process(false)
 	set_physics_process(false)
 	set_process_unhandled_input(false)
@@ -886,7 +889,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 			)
 		var near_h := false
 		if (not _in_dungeon) and player_actor != null and is_instance_valid(player_actor) and world != null:
-			var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
+			var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 			near_h = player_actor.global_position.distance_to(hearth_w) < 4.5
 		_last_near_hearth = near_h
 		var ac_preset: StringName = SpatialAcousticsDirector.PRESET_UNDERDEEP_CRYPT if _in_dungeon else (
@@ -991,6 +994,7 @@ func _mount_hud_and_pause() -> void:
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
 	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
+	hud_orchestrator.season_almanac_toggled.connect(_on_season_almanac_toggled)
 	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -1321,6 +1325,9 @@ func _on_hub_worldline_requested(slot: int) -> void:
 		action_toggle_worldline_ledger()
 
 
+var _town_name: Translation = null   # the home town under the name players know (town_name.gd)
+
+
 func _refresh_orchestrator_context() -> void:
 	if hud_orchestrator == null or session == null:
 		return
@@ -1387,20 +1394,8 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 		return VoxelPalette.Surface.SEEP
 	if _in_dungeon:
 		return VoxelPalette.Surface.STONE
-	if world == null or world.volume == null or world.pal == null:
-		return VoxelPalette.Surface.SOIL
-	var vp := world.vox(at)
-	var vx := clampi(floori(vp.x), 0, ValleyWorld.NX - 1)
-	var vz := clampi(floori(vp.z), 0, ValleyWorld.NZ - 1)
-	var vy := clampi(floori(vp.y) - 1, 0, ValleyWorld.NY - 1)
-	var vid := world.volume.get_voxel(vx, vy, vz)
-	if vid == 0 and vy > 0:
-		vid = world.volume.get_voxel(vx, vy - 1, vz)
-	if vid > 0 and vid < world.pal._entries.size():
-		var entry: Array = world.pal._entries[vid]
-		if entry.size() > 3:
-			return int(entry[3])
-	return VoxelPalette.Surface.SOIL
+	# B1 readers: the ground's material at the foot's world position, any page (docs/slice/b1/READERS.md item 1).
+	return ValleyGround.surface_at(world, at)
 
 
 func _spawn_local_player() -> void:
@@ -1549,7 +1544,7 @@ func _process(dt: float) -> void:
 		return
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
-		var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
+		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
 		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
 		var rain_lvl := 0.0
@@ -1862,6 +1857,11 @@ func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
 	return res
 
 
+func _on_season_almanac_toggled(sl: int, open: bool) -> void:
+	if sl == local_slot and hud != null:
+		hud.set_almanac_open(open)
+
+
 func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
 	if sl != local_slot:
 		return
@@ -2092,7 +2092,9 @@ func action_perform_deed(deed_kind: String) -> void:
 		hud.show_toast("Deed skipped: " + String(res.get("error", "")))
 
 
-func action_toggle_dungeon() -> void:
+## `restoring`: a load puts the player back where the save was made, on the other side of the barrow's door; the
+## state changes as it does at the door, without the toast and without an autosave of the load itself.
+func action_toggle_dungeon(restoring := false) -> void:
 	if player_actor == null or world == null:
 		return
 	_close_activity_station_if_open()
@@ -2114,8 +2116,10 @@ func action_toggle_dungeon() -> void:
 			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
-		request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
+			if not restoring:
+				hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
+		if not restoring:
+			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
@@ -2130,7 +2134,8 @@ func action_toggle_dungeon() -> void:
 			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
+			if not restoring:
+				hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
@@ -2139,7 +2144,15 @@ func _travel_to_hamlet(next_idx: int) -> void:
 	session.active_settlement_id = int(h["settlement_id"])
 	var arrival_items := session.arrive_at_settlement(local_slot, session.active_settlement_id)
 	session.sync_all()
-	_rebuild_world_for_hamlet(_hamlet_idx)
+	# b1 safety: in the paged country a hamlet is a place, not a world of its own. Going there is an arrival (the
+	# world holds the player until the ground is live); only a hamlet outside the open country rebuilds the world.
+	if world != null and world.region != null and world.hamlet_in_country(_hamlet_idx) and player_actor != null and is_instance_valid(player_actor):
+		if _in_dungeon:
+			action_toggle_dungeon(true)
+		world.arrive(player_actor, world.hamlet_arrival(_hamlet_idx))
+		_refresh_orchestrator_context()
+	else:
+		_rebuild_world_for_hamlet(_hamlet_idx)
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
@@ -2475,7 +2488,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
 		if hud != null:
-			hud.show_toast("Quick Save disabled in Ironman mode")
+			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -2486,15 +2499,13 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
-		hud.show_toast("Quick Saved (.rlmsav v%d, hash %s)" % [
-			int(res.get("format_version", 3)),
-			String(res.get("chronicle_state_hash", "")).substr(0, 12),
-		] if bool(res.get("ok", false)) else "Save failed: " + String(res.get("error", "")))
+		hud.show_toast("Journey saved." if bool(res.get("ok", false)) else "The journey could not be saved.")
 	return res
 
 
 func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		var idx := hamlet_index_for(session.active_settlement_id)
 		if idx < 0:
@@ -2519,15 +2530,12 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
-			hud.show_toast("Loaded (.rlmsav v%d, hash %s)" % [
-				int(res.get("format_version", 3)),
-				String(res.get("chronicle_state_hash", "")).substr(0, 12),
-			])
+			hud.show_toast("Journey restored.")
 	else:
 		if not quiet:
 			push_warning("REALM Living Valley: quick load failed: " + String(res.get("error", "")))
 		if hud != null:
-			hud.show_toast("Load failed: " + String(res.get("error", "")))
+			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
 
 
@@ -2869,35 +2877,15 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	_refresh_hud_if_dirty()
 
 
-func _short_weapon_label(archetype: String) -> String:
-	match archetype:
-		"arming_sword": return "Sword"
-		"bastard_longsword": return "Longsword"
-		"falchion": return "Falchion"
-		"battle_axe": return "Battle Axe"
-		"great_dane_axe": return "Dane Axe"
-		"flanged_mace": return "Mace"
-		"lucerne_warhammer": return "Hammer"
-		"ash_spear": return "Spear"
-		"halberd": return "Halberd"
-		"rondel_dagger": return "Dagger"
-		"recurve_bow": return "Bow"
-		"spell_staff": return "Staff"
-		_: return archetype.replace("_", " ").capitalize()
-
-
 func _sync_hud_weapon_bar() -> void:
 	if hud == null or weapon_loadout == null:
 		return
 	var labels: Array[String] = []
 	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
 		var slot_d := weapon_loadout.get_slot(s)
-		labels.append(_short_weapon_label(String(slot_d.get("archetype", "arming_sword"))))
+		labels.append(HeroPlates.short_name(String(slot_d.get("archetype", "arming_sword"))))
 	var active := weapon_loadout.get_active_loadout()
-	var arch_name := String(active.get("archetype", "arming_sword")).replace("_", " ").capitalize()
-	var sh_kind := String(active.get("shield_kind", ""))
-	var full_title := ("%s & %s" % [arch_name, sh_kind.replace("_", " ").capitalize()]) if not sh_kind.is_empty() else arch_name
-	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, full_title)
+	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, HeroPlates.title_of(active))
 
 
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
@@ -3838,7 +3826,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 func _sync_district_banner(force: bool = false) -> bool:
 	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
 		return false
-	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position)
+	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position, _last_district_name)
 	if not force and dist_name == _last_district_name:
 		return false
 	_last_district_name = dist_name
@@ -3915,8 +3903,8 @@ func _run_test_sweep() -> void:
 		{name = "market_board", pos = world.world_pos(Vector3(world.anchors.market_board))},
 		{name = "tavern_door", pos = world.world_pos(Vector3(world.anchors.tavern_door))},
 		{name = "granary_yard", pos = world.world_pos(Vector3(world.anchors.granary_yard))},
-		{name = "caravan_road", pos = world.world_pos(Vector3(484.0, float(ValleyWorld.GROUND_Y + 1), 384.0))},
-		{name = "east_lane_south", pos = world.world_pos(Vector3(484.0, float(ValleyWorld.GROUND_Y + 1), 664.0))},
+		{name = "caravan_road", pos = ValleyGround.on_ground(world, Vector3i(484, 0, 384))},
+		{name = "east_lane_south", pos = ValleyGround.on_ground(world, Vector3i(484, 0, 664))},
 		{name = "dungeon_portal", pos = world.world_pos(Vector3(world.anchors.dungeon_portal))},
 	]
 
