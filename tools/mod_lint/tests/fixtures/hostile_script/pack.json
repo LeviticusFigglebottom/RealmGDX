@@ -1,0 +1,6 @@
+{
+ "format": "realm-pack/1",
+ "id": "hostile_script",
+ "name": "Carries a script and a resource",
+ "version": "1.0.0"
+}

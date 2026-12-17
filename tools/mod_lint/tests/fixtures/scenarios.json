@@ -1,0 +1,17 @@
+{
+ "doc": "Pack sets the Python resolver (tools/mod_lint) and the game's resolver (game/core/packs) must agree on. Paths are relative to tools/mod_lint/. expected.json is generated from this file by tests/gen_expected.py; the GDScript test compares its own results with it.",
+ "scenarios": [
+  {"name": "no_packs", "packs": []},
+  {"name": "example", "packs": ["examples/example_pack"]},
+  {"name": "two_packs", "packs": ["tests/fixtures/second_pack", "examples/example_pack"]},
+  {"name": "broken_rows", "packs": ["tests/fixtures/broken_rows"]},
+  {"name": "hostile_script", "packs": ["tests/fixtures/hostile_script"]},
+  {"name": "hostile_traversal", "packs": ["tests/fixtures/hostile_traversal"]},
+  {"name": "hostile_malformed", "packs": ["tests/fixtures/hostile_malformed"]},
+  {"name": "hostile_resource", "packs": ["tests/fixtures/hostile_resource"]},
+  {"name": "wrong_manifest", "packs": ["tests/fixtures/wrong_manifest"]},
+  {"name": "bad_folder_name", "packs": ["tests/fixtures/not_a_pack_ID"]},
+  {"name": "other_theme", "packs": ["tests/fixtures/prehistoric_only"]},
+  {"name": "everything", "packs": ["tests/fixtures/hostile_script", "tests/fixtures/broken_rows", "examples/example_pack", "tests/fixtures/hostile_malformed", "tests/fixtures/second_pack", "tests/fixtures/hostile_resource"]}
+ ]
+}

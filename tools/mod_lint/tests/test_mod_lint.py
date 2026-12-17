@@ -1,0 +1,498 @@
+"""Tests for the pack resolver's Python twin and the mod_lint CLI."""
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(TOOL))
+DATA = os.path.join(REPO, "data")
+FIX = os.path.join(HERE, "fixtures")
+EXAMPLE = os.path.join(TOOL, "examples", "example_pack")
+sys.path.insert(0, TOOL)
+
+from packlib import merge, resolve, scan  # noqa: E402
+from packlib.spec import Spec, match_path  # noqa: E402
+
+import gen_expected  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def spec():
+    return Spec.load(DATA)
+
+
+def events(rep, action=None, sev=None):
+    return [e for e in rep.events if (action is None or e["action"] == action) and (sev is None or e["severity"] == sev)]
+
+
+def core(rel):
+    with open(os.path.join(DATA, *rel.split("/")), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def make_pack(tmp_path, pid="tmp_pack", files=None, manifest=None):
+    root = tmp_path / pid
+    (root / "data").mkdir(parents=True)
+    m = {"format": "realm-pack/1", "id": pid, "name": "Temp", "version": "0.1.0"}
+    m.update(manifest or {})
+    (root / "pack.json").write_text(json.dumps(m), encoding="utf-8")
+    for rel, doc in (files or {}).items():
+        p = root / "data" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(doc, (bytes, bytearray)):
+            p.write_bytes(doc)
+        else:
+            p.write_text(doc if isinstance(doc, str) else json.dumps(doc), encoding="utf-8")
+    return str(root)
+
+
+# ------------------------------------------------------------------ the spec
+def test_spec_covers_every_open_data_file(spec):
+    missing = []
+    for dirpath, _, names in os.walk(DATA):
+        for fn in names:
+            if not fn.endswith(".json"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), DATA).replace(os.sep, "/")
+            if spec.is_closed(rel):
+                continue
+            if spec.registry_for(rel) is None:
+                missing.append(rel)
+    assert missing == []
+
+
+def test_spec_collections_exist_with_unique_ids(spec):
+    """Every declared collection is really there in core data, with the declared id field, ids unique."""
+    bad = []
+    for dirpath, _, names in os.walk(DATA):
+        for fn in sorted(names):
+            if not fn.endswith(".json"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), DATA).replace(os.sep, "/")
+            reg = None if spec.is_closed(rel) else spec.registry_for(rel)
+            if reg is None:
+                continue
+            doc = core(rel)
+            if merge.validate_document(doc, rel, spec):
+                bad.append((rel, merge.validate_document(doc, rel, spec)))
+            for col in reg["collections"]:
+                rows = merge.dig(doc, col["path"])
+                if rows is None and "*" in reg["match"]:
+                    continue        # optional block in a one-file-per-id registry
+                if col["kind"] == "list":
+                    ids = [r.get(col["key"]) for r in rows]
+                    if len(set(ids)) != len(ids) or not all(isinstance(i, str) for i in ids):
+                        bad.append((rel, col["path"], "ids"))
+                    pairs = [(r, r[col["key"]]) for r in rows]
+                else:
+                    pairs = [(r, k) for k, r in rows.items()]
+                for row, rid in pairs:
+                    reason = merge.validate_row(row, col, rid, spec)
+                    if reason:
+                        bad.append((rel, col["path"], rid, reason))
+    assert bad == []
+
+
+def test_datalint_reads_its_required_keys_from_the_spec(spec):
+    sys.path.insert(0, os.path.join(REPO, "tools", "datalint"))
+    from lintlib import rules_shape
+    shapes = rules_shape.load_shapes()
+    assert rules_shape.BIOME_REQUIRED == shapes["biome"]
+    assert "palette.groups" in shapes["biome"] and shapes["structure_type"] == ["id", "group", "role", "rollout"]
+    assert set(shapes) == {"biome", "culture", "theme_culture", "palette_group", "quirk", "biome_poi",
+                           "structure_type", "quest_template", "species"}
+
+
+def test_match_path():
+    assert match_path("biomes/*.json", "biomes/fen.json", "exclude")
+    assert not match_path("biomes/*.json", "biomes/_index.json", "exclude")
+    assert not match_path("biomes/*.json", "biomes/x/fen.json")
+    assert match_path("themes/*/ui/*.json", "themes/prehistoric/ui/dark.json")
+    assert not match_path("ai/wildlife.json", "ai/wildlife.json.bak")
+
+
+def test_safe_rel_and_closed(spec):
+    for bad in ["../x.json", "/etc/passwd", "a/../b.json", "a\\b.json", "C:/x.json", "a//b.json", "", "a/b.txt",
+                "a/.hidden.json", "a/b c.json", 7, None, "a/" * 9 + "x.json"]:
+        assert spec.safe_rel(bad) != "", bad
+    assert spec.safe_rel("biomes/fen.json") == ""
+    for closed in ["config/schema.json", "input/actions.json", "l10n/ui_en.json", "packs/registries.json",
+                   "themes/fantasy/overrides/ai/wildlife.json"]:
+        assert spec.is_closed(closed), closed
+    assert not spec.is_closed("themes/fantasy/ui/dark.json")
+
+
+# ------------------------------------------------------------------ no packs = core
+def test_no_packs_is_core(spec):
+    r = resolve.Resolver(DATA, spec)
+    assert r.layers == [] and r.touched() == [] and r.fingerprint() == ""
+    assert r.report().events == []
+    for rel in ["ai/wildlife.json", "combat/weapons.json", "biomes/fen.json", "themes/fantasy/ui/dark.json"]:
+        assert not r.has_overlay(rel)
+        assert r.load(rel) == core(rel)
+    assert r.load("ai/no_such_file.json") is None
+    assert r.list_json("biomes") == sorted(f for f in os.listdir(os.path.join(DATA, "biomes")) if f.endswith(".json"))
+
+
+# ------------------------------------------------------------------ merge
+def test_example_pack_add_override_remove(spec):
+    r = resolve.Resolver(DATA, spec, None, [EXAMPLE])
+    rep = r.report()
+    assert events(rep, sev="error") == [] and events(rep, sev="warn") == []
+    base, got = core("ai/wildlife.json"), r.load("ai/wildlife.json")
+    ids = [a["id"] for a in got["animals"]]
+    assert ids == [a["id"] for a in base["animals"] if a["id"] != "crow"] + ["hare"]      # order kept, add at end
+    deer = got["animals"][0]
+    assert deer["spook_dist"] == 16 and deer["flee_m"] == base["animals"][0]["flee_m"]     # deep merge
+    assert got["wary_at_flee_mult"] == 1.8
+    assert list(got.keys()) == list(base.keys())                                             # key order kept
+    rt, rt0 = r.load("ai/road_traffic.json"), core("ai/road_traffic.json")
+    assert rt["classes"]["lane"]["spacing_m"] == 360
+    assert rt["classes"]["lane"]["groups_per_km_both"] == rt0["classes"]["lane"]["groups_per_km_both"]
+    assert list(rt["classes"]) == list(rt0["classes"]) + ["drove"]
+    trav = [g for g in rt["group_types"] if g["id"] == "traveller"][0]
+    assert trav["people"] == [1, 3] and "$pack" not in trav
+    assert [g["id"] for g in rt["group_types"]] == [g["id"] for g in rt0["group_types"]]
+    assert r.load("ai/example_pack_notes.json")["schema"] == "example-pack-notes/1"
+    assert "example_pack_notes.json" in r.list_json("ai")
+    assert r.load("themes/fantasy/combat/wounds.json")["wounds"]["wound.face_scar"]["name"] == "duelling scar"
+    assert r.load("combat/weapons.json") == core("combat/weapons.json")
+    acts = sorted((e["action"], e["file"], e["id"]) for e in rep.events if e["file"] == "ai/wildlife.json")
+    assert acts == [("add", "ai/wildlife.json", "hare"), ("override", "ai/wildlife.json", "deer"),
+                    ("remove", "ai/wildlife.json", "crow"), ("set", "ai/wildlife.json", "")]
+
+
+def test_pack_order_is_priority_then_id_never_argument_order(spec):
+    second = os.path.join(FIX, "second_pack")
+    a = resolve.Resolver(DATA, spec, None, [EXAMPLE, second])
+    b = resolve.Resolver(DATA, spec, None, [second, EXAMPLE])
+    assert [l.id for l in a.layers] == [l.id for l in b.layers] == ["pack:example_pack", "pack:second_pack"]
+    assert a.load("ai/wildlife.json") == b.load("ai/wildlife.json")
+    assert a.fingerprint() == b.fingerprint() != ""
+    got = a.load("ai/wildlife.json")
+    assert got["animals"][0]["spook_dist"] == 20 and "hare" not in [x["id"] for x in got["animals"]]
+    over = [e for e in a.report().events if e["layer"] == "pack:second_pack" and e["id"] == "deer"][0]
+    assert over["action"] == "override" and over["previous"] == "pack:example_pack"
+
+
+def test_same_priority_ties_break_by_id(tmp_path, spec):
+    p1 = make_pack(tmp_path, "zeta_pack", {"ai/valley_clock.json": {"time_scale": 1}})
+    p2 = make_pack(tmp_path, "alpha_pack", {"ai/valley_clock.json": {"time_scale": 2}})
+    r = resolve.Resolver(DATA, spec, None, [p1, p2])
+    assert [l.id for l in r.layers] == ["pack:alpha_pack", "pack:zeta_pack"]
+    assert r.load("ai/valley_clock.json")["time_scale"] == 1
+    ev = [e for e in r.report().events if e["action"] == "set"]
+    assert [e["previous"] for e in ev] == ["core", "pack:alpha_pack"]
+
+
+def test_broken_rows_are_rejected_one_by_one(spec):
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "broken_rows")])
+    rep = r.report()
+    reasons = {(e["file"], e["id"], e["reason"]) for e in events(rep, "reject")}
+    assert ("ai/wildlife.json", "", "row has no string 'id'") in reasons
+    assert any(f == "ai/wildlife.json" and i == "bad id with spaces" for f, i, _ in reasons)
+    assert ("ai/wildlife.json", "deer", "a value inside the row was rejected, so the row is unchanged") in reasons
+    assert ("ai/road_traffic.json", "lane", "type mismatch: list over object") in reasons
+    assert any(f == "ai/combat_enemies.json" and "'$pack' must be one of" in why for f, _, why in reasons)
+    assert any(f == "biomes/pack_marsh.json" and "missing required key" in why for f, _, why in reasons)
+    assert any("config is closed to packs" in why for _, _, why in reasons)
+    got, base = r.load("ai/wildlife.json"), core("ai/wildlife.json")
+    assert got["animals"][0] == base["animals"][0]                       # deer untouched
+    assert got["placement"] == base["placement"]                         # type mismatch refused
+    assert [a["id"] for a in got["animals"]][-1] == "lynx"               # the good row still landed
+    assert r.load("ai/combat_enemies.json") == core("ai/combat_enemies.json")
+    assert r.load("biomes/pack_marsh.json") is None
+    assert r.load("config/schema.json") == core("config/schema.json")
+    assert r.load("ai/road_traffic.json")["classes"] == core("ai/road_traffic.json")["classes"]
+
+
+def test_row_cannot_change_its_id_or_lose_required_keys(tmp_path, spec):
+    p = make_pack(tmp_path, files={
+        "structures/types/rural.json": {"types": [
+            {"id": "pack_hut", "group": "rural"},                              # new row, missing role/rollout
+            {"id": "pack_barn", "group": "rural", "role": "store", "rollout": "M4"}]},
+        "monsters/species.json": {"species": {"pack_beast": {"size": 2}}},     # missing archetype
+        "biomes/_pois.json": {"pois": [{"id": "pack_poi"}]}})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    why = {e["id"]: e["reason"] for e in events(rep, "reject")}
+    assert why == {"pack_hut": "missing required key 'role'", "pack_beast": "missing required key 'archetype'"}
+    ids = [t["id"] for t in r.load("structures/types/rural.json")["types"]]
+    assert "pack_barn" in ids and "pack_hut" not in ids
+    assert "pack_beast" not in r.load("monsters/species.json")["species"]
+
+
+def test_whole_file_replace_remove_and_add(tmp_path, spec):
+    biome = dict(core("biomes/fen.json"), id="pack_bog", name="Pack bog")
+    p = make_pack(tmp_path, files={
+        "ai/valley_clock.json": {"$pack": "replace", "time_scale": 5},
+        "biomes/pack_bog.json": biome},
+        manifest={"remove_files": ["ai/mounts.json", "ai/never_existed.json"]})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    assert r.load("ai/valley_clock.json") == {"time_scale": 5}
+    assert r.load("ai/mounts.json") is None and "mounts.json" not in r.list_json("ai")
+    assert r.load("biomes/pack_bog.json")["id"] == "pack_bog" and "pack_bog.json" in r.list_json("biomes")
+    assert sorted(e["action"] for e in rep.events) == ["add_file", "noop", "remove_file", "replace_file"]
+
+
+def test_lists_without_ids_are_replaced_whole(tmp_path, spec):
+    p = make_pack(tmp_path, files={"monsters/spawn_rows.json": {"rows": [{"only": "row"}]}})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    assert r.load("monsters/spawn_rows.json")["rows"] == [{"only": "row"}]
+    assert [e["action"] for e in r.report().events] == ["replace_list"]
+
+
+def test_core_dollar_keys_are_not_directives(tmp_path, spec):
+    """Quest templates use '$giver'-style keys; only the exact key '$pack' is special."""
+    p = make_pack(tmp_path, files={"ai/valley_clock.json": {"$giver": {"role": "x"}, "$packs": 1}})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    got = r.load("ai/valley_clock.json")
+    assert got["$giver"] == {"role": "x"} and got["$packs"] == 1 and events(r.report(), sev="error") == []
+
+
+def test_theme_overrides_layer_sits_between_core_and_packs(tmp_path, spec):
+    import shutil
+    data = tmp_path / "data"
+    for sub in ("packs", "ai"):
+        shutil.copytree(os.path.join(DATA, sub), data / sub)
+    ov = data / "themes" / "stoneage" / "overrides" / "ai"
+    ov.mkdir(parents=True)
+    (ov / "valley_clock.json").write_text('{"time_scale": 7, "theme_only": true}', encoding="utf-8")
+    (data / "themes" / "stoneage" / "overrides" / "config").mkdir()
+    (data / "themes" / "stoneage" / "overrides" / "config" / "schema.json").write_text("{}", encoding="utf-8")
+    pack = make_pack(tmp_path, files={"ai/valley_clock.json": {"time_scale": 9}})
+    s = Spec.load(str(data))
+    assert resolve.Resolver(str(data), s).layers == []                              # default theme: no overrides
+    r = resolve.Resolver(str(data), s, "stoneage", [pack])
+    assert [l.id for l in r.layers] == ["theme:stoneage", "pack:tmp_pack"]
+    got = r.load("ai/valley_clock.json")
+    assert got["time_scale"] == 9 and got["theme_only"] is True
+    rep = r.report()
+    assert [e["previous"] for e in events(rep, "set") if e["where"] == "time_scale"] == ["core", "theme:stoneage"]
+    assert any(e["action"] == "reject" and e["file"] == "config/schema.json" for e in rep.events)
+    assert resolve.Resolver(str(data), s, "../evil").theme == "fantasy"
+
+
+# ------------------------------------------------------------------ hostile input
+def test_scripts_and_resources_refuse_the_pack(spec):
+    info = scan.scan_pack(os.path.join(FIX, "hostile_script"), spec)
+    assert not info.ok and len(info.errors) == 2
+    assert all("packs are data only" in e for e in info.errors)
+    r = resolve.Resolver(DATA, spec, None, [info])
+    assert r.layers == [] and r.load("ai/wildlife.json") == core("ai/wildlife.json")
+
+
+@pytest.mark.parametrize("ext", ["gd", "tres", "tscn", "res", "scn", "gdextension", "so", "dll", "pck", "gdshader",
+                                 "import", "cs", "GD", "TRES"])
+def test_every_code_or_resource_extension_is_forbidden(tmp_path, spec, ext):
+    p = make_pack(tmp_path, files={"ai/valley_clock.json": {"time_scale": 3}})
+    with open(os.path.join(p, "data", "ai", "thing." + ext), "w") as f:
+        f.write("x")
+    assert not scan.scan_pack(p, spec).ok
+
+
+def test_traversal_in_manifest_refuses_the_pack(spec):
+    info = scan.scan_pack(os.path.join(FIX, "hostile_traversal"), spec)
+    assert not info.ok and len(info.errors) == 4 and info.remove_files == []
+
+
+def test_symlinks_refuse_the_pack(tmp_path, spec):
+    outside = tmp_path / "outside.json"
+    outside.write_text('{"time_scale": 99}', encoding="utf-8")
+    p = make_pack(tmp_path, "link_pack", {"ai/wildlife.json": {"wary_at_flee_mult": 2}})
+    try:
+        os.symlink(str(outside), os.path.join(p, "data", "ai", "valley_clock.json"))
+        os.symlink(str(tmp_path), os.path.join(p, "data", "escape"))
+    except (OSError, NotImplementedError):
+        pytest.skip("symbolic links are not available here")
+    info = scan.scan_pack(p, spec)
+    assert not info.ok and sum("symbolic link" in e for e in info.errors) == 2 and info.files.keys() <= {"ai/wildlife.json"}
+    r = resolve.Resolver(DATA, spec, None, [info])
+    assert r.load("ai/valley_clock.json") == core("ai/valley_clock.json")
+    linked = tmp_path / "real_pack"
+    make_pack(tmp_path, "real_pack")
+    os.symlink(str(linked), str(tmp_path / "alias_pack"))
+    assert not scan.scan_pack(str(tmp_path / "alias_pack"), spec).ok
+
+
+def test_oversize_file_and_too_many_files(tmp_path, spec):
+    big = b'{"pad": "' + b"x" * (spec.limits["max_file_bytes"] + 10) + b'"}'
+    p = make_pack(tmp_path, "big_pack", {"ai/wildlife.json": big, "ai/valley_clock.json": {"time_scale": 3}})
+    info = scan.scan_pack(p, spec)
+    assert info.ok and list(info.files) == ["ai/valley_clock.json"]
+    assert [why for _, why in info.rejected if "byte limit" in why]
+    r = resolve.Resolver(DATA, spec, None, [info])
+    assert r.load("ai/wildlife.json") == core("ai/wildlife.json") and r.load("ai/valley_clock.json")["time_scale"] == 3
+    many = {"ai/f%04d.json" % i: {} for i in range(spec.limits["max_files_per_pack"] + 1)}
+    assert not scan.scan_pack(make_pack(tmp_path, "many_pack", many), spec).ok
+    assert scan.read_json_file(os.path.join(p, "data", "ai", "wildlife.json"), 100, 16)[1].endswith("byte limit")
+
+
+def test_malformed_files_are_rejected_without_crashing(spec):
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "hostile_malformed")])
+    rep = r.report()
+    why = {e["file"]: e["reason"] for e in events(rep, "reject")}
+    assert why["ai/mounts.json"] == "is not valid UTF-8"
+    assert why["ai/wildlife.json"].startswith("is not valid JSON")
+    assert why["ai/road_traffic.json"] == "nested deeper than 16 levels"
+    assert r.load("ai/wildlife.json") == core("ai/wildlife.json")
+    assert r.load("ai/valley_clock.json")["time_scale"] == 30                  # the good file still loads
+
+
+@pytest.mark.parametrize("text,needle", [
+    (b"\xef\xbb\xbf{}", "byte-order mark"),
+    (b'{"a": 1, "a": 2}', "appears twice"),
+    (b'{"a": NaN}', "not valid JSON"),
+    (b'{"a": Infinity}', "not valid JSON"),
+    (b"[" * 100000, "nested deeper"),
+    (b'{"a": "' + b"\\" * 3 + b'"}', "not valid JSON"),
+    (b"", "not valid JSON"),
+    (b"\x00\x01\x02", "not valid JSON"),
+])
+def test_read_json_file_rejects(tmp_path, text, needle):
+    f = tmp_path / "x.json"
+    f.write_bytes(text)
+    value, reason = scan.read_json_file(str(f), 1 << 21, 16)
+    assert value is None and needle in reason
+
+
+def test_content_limits(spec):
+    lim = spec.limits
+    assert "nested deeper" in merge.check_content({"a": [[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]}, spec)
+    assert "longer than" in merge.check_content({"a": "x" * (lim["max_string_chars"] + 1)}, spec)
+    assert "key is longer" in merge.check_content({"k" * (lim["max_key_chars"] + 1): 1}, spec)
+    assert "more than" in merge.check_content({"a": [0] * (lim["max_nodes_per_file"] + 1)}, spec)
+    assert "NUL" in merge.check_content({"a": "x\x00y"}, spec)
+    for bad in ["res://x.gd", " USER://mods/p/x.tres", "uid://abc", "file:///etc/passwd", "res://fonts/../x.ttf",
+                "res://fonts/a.ttf.gd"]:
+        assert "not allowed in a pack" in merge.check_content({"a": [bad]}, spec), bad
+        assert "not allowed in a pack" in merge.check_content({bad: 1}, spec), bad
+    assert merge.check_content({"a": "res://fonts/Cinzel-SemiBold.ttf", "b": "see https://example.org"}, spec) == ""
+    assert "must be one of" in merge.check_content({"$pack": "run"}, spec)
+    assert "must be one of" in merge.check_content({"$pack": ["remove"]}, spec)
+
+
+def test_resource_paths_reject_the_file(spec):
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "hostile_resource")])
+    rep = r.report()
+    assert sorted(e["file"] for e in events(rep, "reject")) == ["themes/fantasy/combat/wounds.json",
+                                                              "themes/fantasy/ui/neutral.json"]
+    assert r.load("themes/fantasy/ui/neutral.json") == core("themes/fantasy/ui/neutral.json")
+    assert r.load("themes/fantasy/ui/dark.json")["display_font"] == "res://fonts/Cinzel-SemiBold.ttf"
+
+
+def test_manifest_rules(spec):
+    info = scan.scan_pack(os.path.join(FIX, "wrong_manifest"), spec)
+    assert not info.ok and len(info.errors) == 6
+    assert not scan.scan_pack(os.path.join(FIX, "not_a_pack_ID"), spec).ok
+    assert not scan.scan_pack(os.path.join(FIX, "no_such_folder"), spec).ok
+    skipped = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "prehistoric_only")])
+    assert skipped.layers == [] and events(skipped.report(), sev="warn")
+    assert resolve.Resolver(DATA, spec, "prehistoric", [os.path.join(FIX, "prehistoric_only")]).layers
+
+
+def test_duplicate_pack_ids_and_pack_cap(tmp_path, spec):
+    a = make_pack(tmp_path / "one", "twin_pack")
+    b = make_pack(tmp_path / "two", "twin_pack")
+    r = resolve.Resolver(DATA, spec, None, [a, b])
+    assert len(r.layers) == 1 and events(r.setup, "reject")
+    many = [make_pack(tmp_path, "pack_%03d" % i) for i in range(spec.limits["max_packs"] + 2)]
+    r = resolve.Resolver(DATA, spec, None, many)
+    assert len(r.layers) == spec.limits["max_packs"] and len(events(r.setup, "reject")) == 2
+
+
+def test_discover_reads_enabled_json_only(tmp_path, spec):
+    mods = tmp_path / "mods"
+    mods.mkdir()
+    make_pack(mods, "on_pack")
+    make_pack(mods, "off_pack")
+    assert resolve.discover(str(mods), spec) == ([], [])                       # no enabled.json: nothing loads
+    (mods / "enabled.json").write_text(json.dumps(
+        {"format": "realm-pack-enabled/1", "enabled": ["on_pack", "ghost_pack", "../off_pack", 7, "on_pack"]}))
+    packs, notes = resolve.discover(str(mods), spec)
+    assert [os.path.basename(p) for p in packs] == ["on_pack"] and notes == ["enabled pack 'ghost_pack' has no folder"]
+    (mods / "enabled.json").write_text("{broken")
+    packs, notes = resolve.discover(str(mods), spec)
+    assert packs == [] and len(notes) == 1
+
+
+def test_resolver_sources_never_execute_pack_content():
+    """Packs are data only: the resolver may not reach for anything that runs or instantiates content."""
+    banned_py = ["eval(", "exec(", "pickle", "importlib", "__import__", "subprocess", "os.system", "yaml", "marshal"]
+    for fn in os.listdir(os.path.join(TOOL, "packlib")):
+        if fn.endswith(".py"):
+            src = open(os.path.join(TOOL, "packlib", fn), encoding="utf-8").read()
+            for word in banned_py:
+                assert word not in src, (fn, word)
+    banned_gd = ["load(", "ResourceLoader", "str_to_var", "bytes_to_var", "var_to_bytes", "Expression", "store_var",
+                 "get_var(", "GDScript.new", "OS.execute", "OS.create_process", "ClassDB.instantiate", "randi", "randf"]
+    gd_dir = os.path.join(REPO, "game", "core", "packs")
+    sources = [os.path.join(gd_dir, f) for f in sorted(os.listdir(gd_dir)) if f.endswith(".gd")]
+    sources.append(os.path.join(REPO, "game", "core", "data_packs.gd"))
+    assert len(sources) >= 3
+    for path in sources:
+        code = "\n".join(line.split("#", 1)[0] for line in open(path, encoding="utf-8").read().splitlines())
+        for word in banned_gd:
+            hits = [w for w in code.replace("preload(", "").split() if word in w]
+            assert hits == [], (os.path.basename(path), word)
+
+
+# ------------------------------------------------------------------ parity fixture and CLI
+def test_expected_fixture_is_current():
+    with open(os.path.join(FIX, "expected.json"), encoding="utf-8") as f:
+        assert f.read() == gen_expected.render(), "run python3 tools/mod_lint/tests/gen_expected.py"
+
+
+def run_cli(*args):
+    return subprocess.run([sys.executable, "-I", "-B", os.path.join(TOOL, "mod_lint.py"), *args],
+                          capture_output=True, text=True)
+
+
+def test_cli_example_pack_is_clean_and_merged_tree_passes_datalint(tmp_path):
+    out_json = tmp_path / "r.json"
+    merged = tmp_path / "merged"
+    p = run_cli(EXAMPLE, "--json", str(out_json), "--emit-merged", str(merged), "--strict")
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "mod_lint: 0 errors, 0 warnings" in p.stdout and "over core" in p.stdout
+    js = json.loads(out_json.read_text())
+    assert js["errors"] == 0 and js["lint_new"] == [] and len(js["fingerprint"]) == 64
+    got = json.loads((merged / "ai" / "wildlife.json").read_text())
+    assert "hare" in [a["id"] for a in got["animals"]]
+    assert (merged / "combat" / "weapons.json").read_bytes() == open(os.path.join(DATA, "combat", "weapons.json"), "rb").read()
+
+
+def test_cli_datalint_catches_a_dangling_reference(tmp_path):
+    """Reuse of the existing lint rules: a species pointing at an archetype nobody defines is datalint R111."""
+    p = make_pack(tmp_path, "dangling_pack", {"monsters/species.json": {"species": {
+        "pack_beast": {"archetype": "arch.no_such_archetype"}}}})
+    res = run_cli(p)
+    assert res.returncode == 1 and "R111" in res.stdout, res.stdout
+    assert run_cli(p, "--no-datalint").returncode == 0
+
+
+@pytest.mark.parametrize("name,code", [("hostile_script", 1), ("hostile_traversal", 1), ("hostile_malformed", 1),
+                                       ("hostile_resource", 1), ("broken_rows", 1), ("wrong_manifest", 1),
+                                       ("not_a_pack_ID", 1), ("second_pack", 0), ("prehistoric_only", 0)])
+def test_cli_exit_codes(name, code):
+    res = run_cli(os.path.join(FIX, name), "--no-datalint")
+    assert res.returncode == code, res.stdout
+    assert "Traceback" not in res.stderr
+
+
+def test_cli_strict_and_usage(tmp_path):
+    assert run_cli(os.path.join(FIX, "second_pack"), "--no-datalint", "--strict").returncode == 1
+    assert run_cli().returncode == 2
+    assert run_cli(EXAMPLE, "--data", str(tmp_path)).returncode == 2
+    assert run_cli(EXAMPLE, "--mods-dir", str(tmp_path)).returncode == 2
+    mods = tmp_path / "mods"
+    mods.mkdir()
+    import shutil
+    shutil.copytree(EXAMPLE, mods / "example_pack")
+    (mods / "enabled.json").write_text('{"format": "realm-pack-enabled/1", "enabled": ["example_pack"]}')
+    res = run_cli("--mods-dir", str(mods), "--no-datalint")
+    assert res.returncode == 0 and "pack:example_pack" in res.stdout

@@ -1,0 +1,427 @@
+"""Merge one overlay document onto a base document: add, override and remove rows by id.
+
+The rules are the ones in docs/prod/packs/DESIGN.md "Merge semantics" and are mirrored line for line by
+game/core/packs/data_pack_merge.gd. Nothing here touches the file system.
+"""
+from __future__ import annotations
+
+import copy
+
+from .spec import Spec, dig
+
+_MISSING = object()
+
+SEVERITY = {"reject": "error", "noop": "warn", "warn": "warn"}
+
+
+class Report:
+    """Every decision the resolver made, in the order it made it."""
+
+    def __init__(self, limit: int = 5000):
+        self.events: list[dict] = []
+        self.limit = limit
+        self.dropped = 0
+
+    def add(self, action, layer, rel="", where="", row_id="", prev="", reason=""):
+        if len(self.events) >= self.limit:
+            self.dropped += 1
+            return
+        self.events.append({"action": action, "severity": SEVERITY.get(action, "info"), "layer": layer,
+                            "file": rel, "where": where, "id": row_id, "previous": prev, "reason": reason})
+
+    def mark(self) -> int:
+        return len(self.events)
+
+    def rollback(self, mark: int) -> None:
+        del self.events[mark:]
+
+    def count(self, severity: str) -> int:
+        return sum(1 for e in self.events if e["severity"] == severity)
+
+
+class Ctx:
+    def __init__(self, spec: Spec, rel: str, layer: str, report: Report, owners: dict, base_owner: str):
+        self.spec = spec
+        self.rel = rel
+        self.layer = layer
+        self.report = report
+        self.owners = owners          # (collection path, row id) -> layer that last wrote the row
+        self.base_owner = base_owner  # layer that supplied the base document
+        self.took_file = False        # set when this layer added or replaced the whole file
+
+    def event(self, action, where="", row_id="", prev="", reason=""):
+        self.report.add(action, self.layer, self.rel, where, row_id, prev, reason)
+
+
+# ---------------------------------------------------------------------------------------------- content
+def check_content(doc, spec: Spec) -> str:
+    """'' when a parsed pack document is inside every limit, else the first reason it is not."""
+    lim = spec.limits
+    dkey = spec.directive_key
+    nodes = 0
+    stack = [(doc, 1)]
+    while stack:
+        node, depth = stack.pop()
+        nodes += 1
+        if nodes > lim["max_nodes_per_file"]:
+            return "more than %d values" % lim["max_nodes_per_file"]
+        if isinstance(node, dict):
+            if depth > lim["max_depth"]:
+                return "nested deeper than %d levels" % lim["max_depth"]
+            for k, v in node.items():
+                if len(k) > lim["max_key_chars"]:
+                    return "a key is longer than %d characters" % lim["max_key_chars"]
+                if k == dkey:
+                    if not isinstance(v, str) or v not in spec.directives:
+                        return "'%s' must be one of %s" % (dkey, ", ".join(sorted(spec.directives)))
+                    continue
+                reason = _check_string(k, spec)
+                if reason:
+                    return reason
+                stack.append((v, depth + 1))
+        elif isinstance(node, list):
+            if depth > lim["max_depth"]:
+                return "nested deeper than %d levels" % lim["max_depth"]
+            for v in node:
+                stack.append((v, depth + 1))
+        elif isinstance(node, str):
+            if len(node) > lim["max_string_chars"]:
+                return "a string is longer than %d characters" % lim["max_string_chars"]
+            reason = _check_string(node, spec)
+            if reason:
+                return reason
+    return ""
+
+
+def _check_string(s: str, spec: Spec) -> str:
+    if "\x00" in s:
+        return "a string holds a NUL character"
+    low = s.strip().lower()
+    for prefix in spec.forbidden_prefixes:
+        if low.startswith(prefix):
+            if any(rx.fullmatch(s) for rx in spec.allowed_resource_res):
+                return ""
+            return "resource path '%s' is not allowed in a pack" % s[:80]
+    return ""
+
+
+def _directive(v, spec: Spec):
+    if isinstance(v, dict):
+        return v.get(spec.directive_key)
+    return None
+
+
+def _strip(v, spec: Spec):
+    if isinstance(v, dict) and spec.directive_key in v:
+        return {k: x for k, x in v.items() if k != spec.directive_key}
+    return v
+
+
+def _has_directive(v, spec: Spec) -> bool:
+    stack = [v]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            if spec.directive_key in node:
+                return True
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+    return False
+
+
+def _kind(v) -> str:
+    if isinstance(v, dict):
+        return "object"
+    if isinstance(v, list):
+        return "list"
+    return "value"
+
+
+# ---------------------------------------------------------------------------------------------- rows
+def validate_row(row, col, row_id: str, spec: Spec) -> str:
+    """'' when a merged row satisfies its collection's rules."""
+    if col is None:
+        return ""
+    if not isinstance(row, dict):
+        return "row is not an object"
+    if col["kind"] == "list" and row.get(col["key"]) != row_id:
+        return "row changes its own '%s'" % col["key"]
+    for req in col.get("required") or []:
+        if dig(row, req, _MISSING) is _MISSING:
+            return "missing required key '%s'" % req
+    return ""
+
+
+def _auto_key(rows: list):
+    if not rows:
+        return None
+    seen = set()
+    for r in rows:
+        if not isinstance(r, dict) or not isinstance(r.get("id"), str) or r["id"] in seen:
+            return None
+        seen.add(r["id"])
+    return "id"
+
+
+def _join(dotted, key):
+    if dotted is None:
+        return None
+    return key if dotted == "" else dotted + "." + key
+
+
+def _where(where: str, key: str) -> str:
+    return key if where == "" else where + "." + key
+
+
+def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row):
+    """Decides one row. Returns (verdict, row): verdict is 'keep', 'set' or 'drop'."""
+    spec = ctx.spec
+    okey = (col_path, row_id)
+    prev = ctx.owners.get(okey, ctx.base_owner)
+    directive = _directive(over_row, spec)
+    exists = base_row is not _MISSING
+    if directive == "remove":
+        if not exists:
+            ctx.event("noop", where, row_id, reason="nothing to remove: no such row")
+            return "keep", None
+        ctx.owners[okey] = ctx.layer
+        ctx.event("remove", where, row_id, prev)
+        return "drop", None
+    if not exists:
+        if not spec.row_id_re.fullmatch(row_id):
+            ctx.event("reject", where, row_id, reason="id is not allowed (letters, digits, '_', '.', ':', '-')")
+            return "keep", None
+        cand = _strip(over_row, spec)
+        if _has_directive(cand, spec):
+            ctx.event("reject", where, row_id, reason="a new row cannot hold '%s' directives" % spec.directive_key)
+            return "keep", None
+        reason = validate_row(cand, col, row_id, spec)
+        if reason:
+            ctx.event("reject", where, row_id, reason=reason)
+            return "keep", None
+        ctx.owners[okey] = ctx.layer
+        ctx.event("add", where, row_id)
+        return "set", copy.deepcopy(cand)
+    if directive == "replace" or not (isinstance(base_row, dict) and isinstance(over_row, dict)):
+        if _kind(base_row) != _kind(over_row):
+            ctx.event("reject", where, row_id,
+                      reason="type mismatch: %s over %s" % (_kind(over_row), _kind(base_row)))
+            return "keep", None
+        cand = copy.deepcopy(_strip(over_row, spec))
+        if _has_directive(cand, spec):
+            ctx.event("reject", where, row_id, reason="a replaced row cannot hold '%s' directives" % spec.directive_key)
+            return "keep", None
+    else:
+        cand = copy.deepcopy(base_row)
+        if not _merge_dict(cand, over_row, None, where + "[" + row_id + "]", ctx, quiet=True):
+            ctx.event("reject", where, row_id, reason="a value inside the row was rejected, so the row is unchanged")
+            return "keep", None
+    reason = validate_row(cand, col, row_id, spec)
+    if reason:
+        ctx.event("reject", where, row_id, reason=reason)
+        return "keep", None
+    ctx.owners[okey] = ctx.layer
+    ctx.event("override", where, row_id, prev)
+    return "set", cand
+
+
+def _merge_map_rows(bmap: dict, omap: dict, col, col_path, where, ctx: Ctx) -> None:
+    for rid, orow in omap.items():
+        if rid == ctx.spec.directive_key:
+            continue
+        verdict, row = _apply_row(ctx, col, col_path, where, rid, bmap.get(rid, _MISSING), orow)
+        if verdict == "set":
+            bmap[rid] = row
+        elif verdict == "drop":
+            del bmap[rid]
+
+
+def _merge_list_rows(blist: list, olist: list, key: str, col, col_path, where, ctx: Ctx) -> None:
+    for orow in olist:
+        if not isinstance(orow, dict) or not isinstance(orow.get(key), str) or orow[key] == "":
+            ctx.event("reject", where, reason="row has no string '%s'" % key)
+            continue
+        rid = orow[key]
+        idx = -1
+        for i, brow in enumerate(blist):
+            if isinstance(brow, dict) and brow.get(key) == rid:
+                idx = i
+                break
+        verdict, row = _apply_row(ctx, col, col_path, where, rid, blist[idx] if idx >= 0 else _MISSING, orow)
+        if verdict == "set":
+            if idx >= 0:
+                blist[idx] = row
+            else:
+                blist.append(row)
+        elif verdict == "drop":
+            del blist[idx]
+
+
+def _claim(ctx: Ctx, where: str) -> str:
+    """Records that this layer now owns the value at `where`; returns the layer that owned it before."""
+    prev = ctx.owners.get(("", where), ctx.base_owner)
+    ctx.owners[("", where)] = ctx.layer
+    return prev
+
+
+def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: bool) -> bool:
+    """Merges `over` into `base` in place. `dotted` is the path from the document root while it is still
+    made of object keys only (None inside a row). Returns False when a quiet merge hit a reject."""
+    spec = ctx.spec
+    ok = True
+    for k, ov in over.items():
+        if k == spec.directive_key:
+            continue
+        child = _join(dotted, k)
+        cwhere = _where(where, k)
+        directive = _directive(ov, spec)
+        if directive == "remove":
+            if k in base:
+                del base[k]
+                if not quiet:
+                    ctx.event("remove", cwhere, prev=_claim(ctx, cwhere))
+            elif not quiet:
+                ctx.event("noop", cwhere, reason="nothing to remove: no such key")
+            continue
+        if k not in base or directive == "replace":
+            existed = k in base
+            cand = _strip(ov, spec)
+            if _has_directive(cand, spec):
+                ctx.event("reject", cwhere, reason="a new value cannot hold '%s' directives" % spec.directive_key)
+                ok = False
+                continue
+            base[k] = copy.deepcopy(cand)
+            if not quiet:
+                prev = _claim(ctx, cwhere)
+                ctx.event("set", cwhere, prev=prev if existed else "")
+            continue
+        bv = base[k]
+        if isinstance(bv, dict) and isinstance(ov, dict):
+            col = spec.collection(ctx.rel, child) if child is not None else None
+            if col is not None and col["kind"] == "map" and not quiet:
+                _merge_map_rows(bv, ov, col, child, cwhere, ctx)
+            elif not _merge_dict(bv, ov, child, cwhere, ctx, quiet):
+                ok = False
+        elif isinstance(bv, list) and isinstance(ov, list):
+            col = spec.collection(ctx.rel, child) if child is not None else None
+            key = col["key"] if col is not None and col["kind"] == "list" else _auto_key(bv)
+            if key is None:
+                if _has_directive(ov, spec):
+                    ctx.event("reject", cwhere,
+                              reason="list has no id key, so it is replaced whole and cannot hold directives")
+                    ok = False
+                    continue
+                base[k] = copy.deepcopy(ov)
+                if not quiet:
+                    ctx.event("replace_list", cwhere, prev=_claim(ctx, cwhere))
+            elif quiet:
+                sub = Ctx(spec, ctx.rel, ctx.layer, Report(ctx.report.limit), {}, ctx.base_owner)
+                _merge_list_rows(bv, ov, key, None, None, cwhere, sub)
+                for e in sub.report.events:
+                    if e["severity"] == "error":
+                        ctx.report.events.append(e)
+                        ok = False
+            else:
+                _merge_list_rows(bv, ov, key, col, child if col is not None else cwhere, cwhere, ctx)
+        elif isinstance(bv, (dict, list)) or isinstance(ov, (dict, list)):
+            ctx.event("reject", cwhere, reason="type mismatch: %s over %s" % (_kind(ov), _kind(bv)))
+            ok = False
+        else:
+            base[k] = ov
+            if not quiet:
+                ctx.event("set", cwhere, prev=_claim(ctx, cwhere))
+    return ok
+
+
+# ---------------------------------------------------------------------------------------------- documents
+def validate_document(doc, rel: str, spec: Spec) -> str:
+    """'' when a whole (new or merged) file satisfies its registry's document rules."""
+    if not isinstance(doc, dict):
+        return "the file's root is not an object"
+    reg = spec.registry_for(rel)
+    block = (reg or {}).get("document")
+    if not block:
+        return ""
+    for req in block.get("required") or []:
+        if dig(doc, req, _MISSING) is _MISSING:
+            return "missing required key '%s'" % req
+    field = block.get("id_field")
+    if field:
+        stem = rel.rsplit("/", 1)[-1][:-len(".json")]
+        if doc.get(field) != stem:
+            return "'%s' must equal the file name '%s'" % (field, stem)
+    return ""
+
+
+def prune_new_document(doc: dict, ctx: Ctx) -> None:
+    """A file no lower layer has: drop the rows of its declared collections that break the rules."""
+    spec = ctx.spec
+    reg = spec.registry_for(ctx.rel)
+    for col in (reg or {}).get("collections") or []:
+        rows = dig(doc, col["path"], _MISSING)
+        if col["kind"] == "map" and isinstance(rows, dict):
+            for rid in list(rows):
+                reason = "" if spec.row_id_re.fullmatch(rid) else "id is not allowed"
+                reason = reason or validate_row(rows[rid], col, rid, spec)
+                if reason:
+                    del rows[rid]
+                    ctx.event("reject", col["path"], rid, reason=reason)
+        elif col["kind"] == "list" and isinstance(rows, list):
+            kept, seen = [], set()
+            for row in rows:
+                rid = row.get(col["key"]) if isinstance(row, dict) else None
+                if not isinstance(rid, str) or rid == "":
+                    ctx.event("reject", col["path"], reason="row has no string '%s'" % col["key"])
+                    continue
+                reason = "" if spec.row_id_re.fullmatch(rid) else "id is not allowed"
+                reason = reason or ("id appears twice" if rid in seen else "")
+                reason = reason or validate_row(row, col, rid, spec)
+                if reason:
+                    ctx.event("reject", col["path"], rid, reason=reason)
+                    continue
+                seen.add(rid)
+                kept.append(row)
+            rows[:] = kept
+
+
+def merge_document(base, overlay, ctx: Ctx):
+    """Returns the document after `overlay` (already content-checked) is applied to `base` (None = the file
+    does not exist yet). `base` is consumed. A rejected overlay returns `base` unchanged."""
+    spec = ctx.spec
+    if not isinstance(overlay, dict):
+        ctx.event("reject", reason="the file's root is not an object")
+        return base
+    whole = base is None or _directive(overlay, spec) == "replace"
+    if _directive(overlay, spec) == "remove":
+        ctx.event("reject", reason="a file is removed with the manifest's remove_files, not with a directive")
+        return base
+    mark = ctx.report.mark()
+    owners_before = dict(ctx.owners)
+    if whole:
+        doc = copy.deepcopy(_strip(overlay, spec))
+        if _has_directive(doc, spec):
+            ctx.event("reject", reason="a new or replaced file cannot hold '%s' directives" % spec.directive_key)
+            return base
+        reason = validate_document(doc, ctx.rel, spec)
+        if reason:
+            ctx.event("reject", reason=reason)
+            return base
+        ctx.event("add_file" if base is None else "replace_file", prev="" if base is None else ctx.base_owner)
+        prune_new_document(doc, ctx)
+        ctx.owners.clear()
+        ctx.took_file = True
+        return doc
+    if not isinstance(base, dict):
+        ctx.event("reject", reason="the core file's root is not an object; replace the file whole instead")
+        return base
+    backup = copy.deepcopy(base)
+    _merge_dict(base, overlay, "", "", ctx, quiet=False)
+    reason = validate_document(base, ctx.rel, spec)
+    if reason:
+        ctx.report.rollback(mark)
+        ctx.owners.clear()
+        ctx.owners.update(owners_before)
+        ctx.event("reject", reason="after merging, " + reason)
+        return backup
+    return base

@@ -1,0 +1,2498 @@
+{
+ "schema": "realm-pack-registries/1",
+ "doc": "Shared rule source for layered data packs (docs/prod/packs/DESIGN.md). Read by the game (game/core/packs/), by tools/mod_lint and by tools/datalint (S003/S004 required keys come from the `required` lists tagged with a `shape`). A registry is every file whose path under data/ matches `match` ('*' is one path segment, '*.json' any JSON file name; `underscore` says whether '_shared' style file names count). A collection is a container of rows inside such a file: `path` is a dotted path from the document root, `kind` is 'list' (rows are objects identified by the string field `key`) or 'map' (the map's keys are the ids), `required` are dotted keys every row must have. `document.required` are keys the whole file must have, and `document.id_field` must equal the file name without '.json'. Lists not named here merge by 'id' when every row has a string 'id', otherwise a pack replaces them whole.",
+ "limits": {
+  "max_packs": 32,
+  "max_files_per_pack": 512,
+  "max_file_bytes": 2097152,
+  "max_pack_bytes": 16777216,
+  "max_depth": 16,
+  "max_nodes_per_file": 200000,
+  "max_string_chars": 65536,
+  "max_key_chars": 128,
+  "max_report_events": 5000
+ },
+ "pack": {
+  "manifest": "pack.json",
+  "format": "realm-pack/1",
+  "enabled_file": "enabled.json",
+  "enabled_format": "realm-pack-enabled/1",
+  "data_dir": "data",
+  "id_pattern": "^[a-z][a-z0-9_]{2,31}$",
+  "file_name_pattern": "^[A-Za-z0-9_][A-Za-z0-9_.\\-]{0,63}$",
+  "row_id_pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:\\-]{0,95}$",
+  "version_pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+  "priority_min": 0,
+  "priority_max": 1000,
+  "priority_default": 100,
+  "manifest_required": [
+   "format",
+   "id",
+   "name",
+   "version"
+  ],
+  "manifest_optional": [
+   "priority",
+   "description",
+   "authors",
+   "themes",
+   "remove_files",
+   "homepage",
+   "license"
+  ],
+  "forbidden_extensions": [
+   "gd",
+   "gdc",
+   "gdshader",
+   "gdshaderinc",
+   "gdextension",
+   "gdnlib",
+   "gdns",
+   "cs",
+   "tres",
+   "res",
+   "tscn",
+   "scn",
+   "import",
+   "remap",
+   "pck",
+   "zip",
+   "dll",
+   "so",
+   "dylib",
+   "exe",
+   "bat",
+   "cmd",
+   "ps1",
+   "sh",
+   "py",
+   "js",
+   "wasm",
+   "cfg",
+   "godot"
+  ],
+  "ignored_extensions": [
+   "md",
+   "txt",
+   "png",
+   "jpg",
+   "jpeg",
+   "webp",
+   "svg",
+   "license"
+  ],
+  "directive_key": "$pack",
+  "directives": [
+   "remove",
+   "replace"
+  ],
+  "forbidden_string_prefixes": [
+   "res://",
+   "user://",
+   "uid://",
+   "file://"
+  ],
+  "allowed_resource_patterns": [
+   "^res://fonts/[A-Za-z0-9_\\-]+\\.(ttf|otf)$"
+  ]
+ },
+ "theme": {
+  "default": "fantasy",
+  "dir": "themes",
+  "overrides_dir": "overrides",
+  "id_pattern": "^[a-z][a-z0-9_]{2,31}$"
+ },
+ "closed": [
+  "config/",
+  "input/",
+  "l10n/",
+  "packs/"
+ ],
+ "closed_doc": "Paths under these folders never take pack or theme overlays: config/ drives world generation in C++ and its knob ids are compiled in, input/ is the player's key bindings, l10n/ and packs/ are reserved for a later format.",
+ "registries": [
+  {
+   "id": "biomes.biome",
+   "match": "biomes/*.json",
+   "underscore": "exclude",
+   "document": {
+    "required": [
+     "id",
+     "name",
+     "family",
+     "rollout",
+     "tagline",
+     "placement",
+     "terrain",
+     "palette",
+     "palette.groups",
+     "palette.roles",
+     "flora",
+     "pois",
+     "settlement",
+     "settlement.special_buildings",
+     "settlement.max_tier",
+     "quirks",
+     "distinct_from",
+     "rng_streams"
+    ],
+    "id_field": "id",
+    "shape": "biome"
+   },
+   "collections": [
+    {
+     "path": "palette.groups",
+     "kind": "map",
+     "required": [
+      "hex",
+      "sway",
+      "glow",
+      "surface"
+     ],
+     "shape": "palette_group"
+    },
+    {
+     "path": "quirks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "doc"
+     ],
+     "shape": "quirk"
+    },
+    {
+     "path": "pois",
+     "kind": "list",
+     "key": "poi",
+     "required": [
+      "poi",
+      "weight"
+     ],
+     "shape": "biome_poi"
+    }
+   ]
+  },
+  {
+   "id": "cultures.culture",
+   "match": "cultures/*.json",
+   "underscore": "exclude",
+   "document": {
+    "required": [
+     "id",
+     "kind",
+     "rollout",
+     "language_family",
+     "theme_text",
+     "seeding",
+     "trait_means",
+     "names",
+     "architecture",
+     "settlement",
+     "faith",
+     "law",
+     "death_customs",
+     "biome_variants"
+    ],
+    "id_field": "id",
+    "shape": "culture"
+   },
+   "collections": [
+    {
+     "path": "holidays",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.cultures.culture",
+   "match": "themes/*/cultures/*.json",
+   "underscore": "exclude",
+   "document": {
+    "required": [
+     "culture",
+     "display",
+     "names"
+    ],
+    "id_field": "culture",
+    "shape": "theme_culture"
+   },
+   "collections": []
+  },
+  {
+   "id": "themes.ui.skin",
+   "match": "themes/*/ui/*.json",
+   "underscore": "exclude",
+   "collections": []
+  },
+  {
+   "id": "structures.types",
+   "match": "structures/types/*.json",
+   "collections": [
+    {
+     "path": "types",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "group",
+      "role",
+      "rollout"
+     ],
+     "shape": "structure_type"
+    }
+   ]
+  },
+  {
+   "id": "ai.ambient_barks",
+   "match": "ai/ambient_barks.json",
+   "collections": []
+  },
+  {
+   "id": "ai.belorgard_places",
+   "match": "ai/belorgard_places.json",
+   "collections": [
+    {
+     "path": "zones",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "ai.belorgard_residents",
+   "match": "ai/belorgard_residents.json",
+   "collections": [
+    {
+     "path": "residents",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.combat_enemies",
+   "match": "ai/combat_enemies.json",
+   "collections": [
+    {
+     "path": "enemies",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.mounts",
+   "match": "ai/mounts.json",
+   "collections": [
+    {
+     "path": "horses",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.road_traffic",
+   "match": "ai/road_traffic.json",
+   "collections": [
+    {
+     "path": "roads",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "classes",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "group_types",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.valley_clock",
+   "match": "ai/valley_clock.json",
+   "collections": []
+  },
+  {
+   "id": "ai.voxel_props",
+   "match": "ai/voxel_props.json",
+   "collections": [
+    {
+     "path": "models",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "ai.wildlife",
+   "match": "ai/wildlife.json",
+   "collections": [
+    {
+     "path": "animals",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "audio.sound_requests",
+   "match": "audio/sound_requests.json",
+   "collections": []
+  },
+  {
+   "id": "biomes._index",
+   "match": "biomes/_index.json",
+   "collections": [
+    {
+     "path": "biomes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "biomes._pois",
+   "match": "biomes/_pois.json",
+   "collections": [
+    {
+     "path": "pois",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "biomes._shared_palette",
+   "match": "biomes/_shared_palette.json",
+   "collections": [
+    {
+     "path": "groups",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat._index",
+   "match": "combat/_index.json",
+   "collections": []
+  },
+  {
+   "id": "combat.armour_pieces",
+   "match": "combat/armour_pieces.json",
+   "collections": [
+    {
+     "path": "constructions",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "pieces",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.combat_systems",
+   "match": "combat/combat_systems.json",
+   "collections": []
+  },
+  {
+   "id": "combat.defeat",
+   "match": "combat/defeat.json",
+   "collections": [
+    {
+     "path": "outcomes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.destruction",
+   "match": "combat/destruction.json",
+   "collections": []
+  },
+  {
+   "id": "combat.encounter_tuning",
+   "match": "combat/encounter_tuning.json",
+   "collections": [
+    {
+     "path": "encounters",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.families",
+   "match": "combat/families.json",
+   "collections": [
+    {
+     "path": "families",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.feedback",
+   "match": "combat/feedback.json",
+   "collections": []
+  },
+  {
+   "id": "combat.gear_materials",
+   "match": "combat/gear_materials.json",
+   "collections": [
+    {
+     "path": "materials",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "treatments",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "states",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "rules",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.gore",
+   "match": "combat/gore.json",
+   "collections": []
+  },
+  {
+   "id": "combat.group_fights",
+   "match": "combat/group_fights.json",
+   "collections": [
+    {
+     "path": "roles",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "formations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.hit_zones",
+   "match": "combat/hit_zones.json",
+   "collections": [
+    {
+     "path": "zones",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.impact_feel",
+   "match": "combat/impact_feel.json",
+   "collections": []
+  },
+  {
+   "id": "combat.improvised",
+   "match": "combat/improvised.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "list",
+     "key": "tag",
+     "required": [
+      "tag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.input_modes",
+   "match": "combat/input_modes.json",
+   "collections": [
+    {
+     "path": "modes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.loadouts",
+   "match": "combat/loadouts.json",
+   "collections": [
+    {
+     "path": "wealth_material",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "roles",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.movesets",
+   "match": "combat/movesets.json",
+   "collections": [
+    {
+     "path": "families",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.perks",
+   "match": "combat/perks.json",
+   "collections": [
+    {
+     "path": "perks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.personalities",
+   "match": "combat/personalities.json",
+   "collections": [
+    {
+     "path": "params",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.profiles",
+   "match": "combat/profiles.json",
+   "collections": [
+    {
+     "path": "families",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "archetypes",
+     "kind": "list",
+     "key": "key",
+     "required": [
+      "key"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.shields",
+   "match": "combat/shields.json",
+   "collections": [
+    {
+     "path": "shields",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.stances",
+   "match": "combat/stances.json",
+   "collections": [
+    {
+     "path": "stances",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "styles",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.vitals",
+   "match": "combat/vitals.json",
+   "collections": [
+    {
+     "path": "damage_types",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combat.voxel_gear_grids",
+   "match": "combat/voxel_gear_grids.json",
+   "collections": [
+    {
+     "path": "legend",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "items",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.voxel_gear_volumes",
+   "match": "combat/voxel_gear_volumes.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "combat.weapons",
+   "match": "combat/weapons.json",
+   "collections": [
+    {
+     "path": "melee",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "ranged",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "ammo",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "thrown",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting._index",
+   "match": "crafting/_index.json",
+   "collections": [
+    {
+     "path": "knobs_requested",
+     "kind": "list",
+     "key": "key",
+     "required": [
+      "key"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.alchemy",
+   "match": "crafting/alchemy.json",
+   "collections": [
+    {
+     "path": "bases",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "processes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "effects",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "crafting.cooking",
+   "match": "crafting/cooking.json",
+   "collections": [
+    {
+     "path": "methods",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "dish_templates",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "drink_templates",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "buffs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.cuisines",
+   "match": "crafting/cuisines.json",
+   "collections": [
+    {
+     "path": "cultures",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "crafting.derivation",
+   "match": "crafting/derivation.json",
+   "collections": [
+    {
+     "path": "pipeline",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "path": "alloys",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "techniques",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.examples",
+   "match": "crafting/examples.json",
+   "collections": [
+    {
+     "path": "examples",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.ingredients",
+   "match": "crafting/ingredients.json",
+   "collections": [
+    {
+     "path": "ingredients",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.inventory",
+   "match": "crafting/inventory.json",
+   "collections": [
+    {
+     "path": "containers",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.knowledge",
+   "match": "crafting/knowledge.json",
+   "collections": [
+    {
+     "path": "techniques",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.materials",
+   "match": "crafting/materials.json",
+   "collections": [
+    {
+     "path": "materials",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.npc_profiles",
+   "match": "crafting/npc_profiles.json",
+   "collections": [
+    {
+     "path": "per_biome_profiles",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "crafting.palettes",
+   "match": "crafting/palettes.json",
+   "collections": [
+    {
+     "path": "ramps",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "crafting.parts",
+   "match": "crafting/parts.json",
+   "collections": []
+  },
+  {
+   "id": "crafting.processes",
+   "match": "crafting/processes.json",
+   "collections": [
+    {
+     "path": "heat_sources",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "quench_media",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "tempers",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "stations",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "crafting.properties",
+   "match": "crafting/properties.json",
+   "collections": []
+  },
+  {
+   "id": "crafting.quirks",
+   "match": "crafting/quirks.json",
+   "collections": [
+    {
+     "path": "quirks",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cultures._eras",
+   "match": "cultures/_eras.json",
+   "collections": [
+    {
+     "path": "detectors",
+     "kind": "list",
+     "key": "kind",
+     "required": [
+      "kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cultures._index",
+   "match": "cultures/_index.json",
+   "collections": [
+    {
+     "path": "cultures",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cultures._myth",
+   "match": "cultures/_myth.json",
+   "collections": [
+    {
+     "path": "beats",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "hooks",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "value_slants",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "cultures._observances",
+   "match": "cultures/_observances.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "culture_weights",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "cultures._religion",
+   "match": "cultures/_religion.json",
+   "collections": [
+    {
+     "path": "structures",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "domains",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "cultures._settlement_identity",
+   "match": "cultures/_settlement_identity.json",
+   "collections": [
+    {
+     "path": "slots",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "cultures._shared",
+   "match": "cultures/_shared.json",
+   "collections": [
+    {
+     "path": "values",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "epithet_triggers",
+     "kind": "list",
+     "key": "tag",
+     "required": [
+      "tag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue._index",
+   "match": "dialogue/_index.json",
+   "collections": []
+  },
+  {
+   "id": "dialogue.attitudes",
+   "match": "dialogue/attitudes.json",
+   "collections": [
+    {
+     "path": "verbs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue.barks",
+   "match": "dialogue/barks.json",
+   "collections": [
+    {
+     "path": "triggers",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue.context",
+   "match": "dialogue/context.json",
+   "collections": [
+    {
+     "path": "variables",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dialogue.deed_surfacing",
+   "match": "dialogue/deed_surfacing.json",
+   "collections": [
+    {
+     "path": "freshness_ladder",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "source_framing",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue.documents",
+   "match": "dialogue/documents.json",
+   "collections": [
+    {
+     "path": "generators",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue.quirk_hooks",
+   "match": "dialogue/quirk_hooks.json",
+   "collections": []
+  },
+  {
+   "id": "dialogue.topics",
+   "match": "dialogue/topics.json",
+   "collections": [
+    {
+     "path": "topics",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dialogue.voice",
+   "match": "dialogue/voice.json",
+   "collections": [
+    {
+     "path": "trait_multipliers",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "opinion_bands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "role_multipliers",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "knob_multipliers",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "magic.budgets",
+   "match": "magic/budgets.json",
+   "collections": [
+    {
+     "path": "per_second_bubble",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "live_caps",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "magic.compose",
+   "match": "magic/compose.json",
+   "collections": []
+  },
+  {
+   "id": "magic.costs",
+   "match": "magic/costs.json",
+   "collections": []
+  },
+  {
+   "id": "magic.deeds",
+   "match": "magic/deeds.json",
+   "collections": []
+  },
+  {
+   "id": "magic.effect_ops",
+   "match": "magic/effect_ops.json",
+   "collections": [
+    {
+     "path": "ops",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.forms",
+   "match": "magic/forms.json",
+   "collections": [
+    {
+     "path": "forms",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.guilds",
+   "match": "magic/guilds.json",
+   "collections": [
+    {
+     "path": "templates",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "politics",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.interactions",
+   "match": "magic/interactions.json",
+   "collections": [
+    {
+     "path": "interactions",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.legality",
+   "match": "magic/legality.json",
+   "collections": [
+    {
+     "path": "regimes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "magic.ley",
+   "match": "magic/ley.json",
+   "collections": [
+    {
+     "path": "node_kinds",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.materials",
+   "match": "magic/materials.json",
+   "collections": [
+    {
+     "path": "materials",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "path": "requested_base_links",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "magic.modifiers",
+   "match": "magic/modifiers.json",
+   "collections": [
+    {
+     "path": "modifiers",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.npc_casters",
+   "match": "magic/npc_casters.json",
+   "collections": [
+    {
+     "path": "archetypes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.prevalence",
+   "match": "magic/prevalence.json",
+   "collections": [
+    {
+     "path": "presets",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "everyday_cantrips",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.progression",
+   "match": "magic/progression.json",
+   "collections": [
+    {
+     "path": "learn_sources",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.reagents",
+   "match": "magic/reagents.json",
+   "collections": [
+    {
+     "path": "reagents",
+     "kind": "list",
+     "key": "tag",
+     "required": [
+      "tag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.spells",
+   "match": "magic/spells.json",
+   "collections": [
+    {
+     "path": "spells",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.substances",
+   "match": "magic/substances.json",
+   "collections": [
+    {
+     "path": "substances",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "magic.surges",
+   "match": "magic/surges.json",
+   "collections": [
+    {
+     "path": "table",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "monsters._index",
+   "match": "monsters/_index.json",
+   "collections": []
+  },
+  {
+   "id": "monsters.archetypes",
+   "match": "monsters/archetypes.json",
+   "collections": [
+    {
+     "path": "archetypes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.behaviours",
+   "match": "monsters/behaviours.json",
+   "collections": [
+    {
+     "path": "behaviours",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.bodies",
+   "match": "monsters/bodies.json",
+   "collections": [
+    {
+     "path": "plans",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.ecology",
+   "match": "monsters/ecology.json",
+   "collections": []
+  },
+  {
+   "id": "monsters.lairs",
+   "match": "monsters/lairs.json",
+   "collections": [
+    {
+     "path": "classes",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "lairs",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.loot",
+   "match": "monsters/loot.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "hoards",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.materials",
+   "match": "monsters/materials.json",
+   "collections": [
+    {
+     "path": "materials",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.palette",
+   "match": "monsters/palette.json",
+   "collections": [
+    {
+     "path": "groups",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.sim_responses",
+   "match": "monsters/sim_responses.json",
+   "collections": [
+    {
+     "path": "responses",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "monsters.spawn_rows",
+   "match": "monsters/spawn_rows.json",
+   "collections": []
+  },
+  {
+   "id": "monsters.species",
+   "match": "monsters/species.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": [
+      "archetype"
+     ],
+     "shape": "species"
+    }
+   ]
+  },
+  {
+   "id": "monsters.tribes",
+   "match": "monsters/tribes.json",
+   "collections": [
+    {
+     "path": "tribes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "quests._index",
+   "match": "quests/_index.json",
+   "collections": []
+  },
+  {
+   "id": "quests.approaches",
+   "match": "quests/approaches.json",
+   "collections": [
+    {
+     "path": "approaches",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.clocks",
+   "match": "quests/clocks.json",
+   "collections": [
+    {
+     "path": "ladders",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.consequences",
+   "match": "quests/consequences.json",
+   "collections": [
+    {
+     "path": "rows",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "quests.dark_templates",
+   "match": "quests/dark_templates.json",
+   "collections": [
+    {
+     "path": "templates",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "applies_to",
+      "beats"
+     ],
+     "shape": "quest_template"
+    }
+   ]
+  },
+  {
+   "id": "quests.director",
+   "match": "quests/director.json",
+   "collections": [
+    {
+     "path": "nudges",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.job_sources",
+   "match": "quests/job_sources.json",
+   "collections": [
+    {
+     "path": "sources",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.predicates",
+   "match": "quests/predicates.json",
+   "collections": [
+    {
+     "path": "fields",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.quest_kinds_m4",
+   "match": "quests/quest_kinds_m4.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.situation_kinds",
+   "match": "quests/situation_kinds.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quests.story_templates",
+   "match": "quests/story_templates.json",
+   "collections": [
+    {
+     "path": "templates",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "applies_to",
+      "beats"
+     ],
+     "shape": "quest_template"
+    }
+   ]
+  },
+  {
+   "id": "structures._index",
+   "match": "structures/_index.json",
+   "collections": [
+    {
+     "path": "registry",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "structures._vocab",
+   "match": "structures/_vocab.json",
+   "collections": [
+    {
+     "path": "rooms",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "hours",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "player_verbs",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "fact_defaults",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "services",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "structures.examples",
+   "match": "structures/examples.json",
+   "collections": [
+    {
+     "path": "examples",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "structures.settlements",
+   "match": "structures/settlements.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "layouts",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "districts",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "structures.variation_matrix",
+   "match": "structures/variation_matrix.json",
+   "collections": [
+    {
+     "path": "biomes",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "cultures",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "government",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "faith_structure",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "temple_form",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "era",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "surfacing.channels",
+   "match": "surfacing/channels.json",
+   "collections": [
+    {
+     "path": "channels",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "deeds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "situations",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "world_events",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.combat.armour",
+   "match": "themes/*/combat/armour.json",
+   "collections": [
+    {
+     "path": "pieces",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.combat.barks",
+   "match": "themes/*/combat/barks.json",
+   "collections": [
+    {
+     "path": "rules",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.combat.styles",
+   "match": "themes/*/combat/styles.json",
+   "collections": [
+    {
+     "path": "stances",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "archetypes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.combat.weapons",
+   "match": "themes/*/combat/weapons.json",
+   "collections": [
+    {
+     "path": "nouns",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.combat.wounds",
+   "match": "themes/*/combat/wounds.json",
+   "collections": [
+    {
+     "path": "wounds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.crafting.dishes",
+   "match": "themes/*/crafting/dishes.json",
+   "collections": [
+    {
+     "path": "culture_names",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.crafting.grammar",
+   "match": "themes/*/crafting/grammar.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.ingredients",
+   "match": "themes/*/crafting/ingredients.json",
+   "collections": [
+    {
+     "path": "nouns",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.crafting.materials",
+   "match": "themes/*/crafting/materials.json",
+   "collections": [
+    {
+     "path": "nouns",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.crafting.processes",
+   "match": "themes/*/crafting/processes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.crafting.quirks",
+   "match": "themes/*/crafting/quirks.json",
+   "collections": [
+    {
+     "path": "quirks",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.cultures._eras",
+   "match": "themes/*/cultures/_eras.json",
+   "collections": []
+  },
+  {
+   "id": "themes.cultures._myth",
+   "match": "themes/*/cultures/_myth.json",
+   "collections": []
+  },
+  {
+   "id": "themes.cultures._observances",
+   "match": "themes/*/cultures/_observances.json",
+   "collections": [
+    {
+     "path": "names",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.cultures._religion",
+   "match": "themes/*/cultures/_religion.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.attitudes",
+   "match": "themes/*/dialogue/attitudes.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.barks",
+   "match": "themes/*/dialogue/barks.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.common",
+   "match": "themes/*/dialogue/common.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.deeds",
+   "match": "themes/*/dialogue/deeds.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.documents",
+   "match": "themes/*/dialogue/documents.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.greeting",
+   "match": "themes/*/dialogue/greeting.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.haggle",
+   "match": "themes/*/dialogue/haggle.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.lexicon",
+   "match": "themes/*/dialogue/lexicon.json",
+   "collections": [
+    {
+     "path": "pronouns",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "roles",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "governments",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "deeds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "events",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "goods_tags_fallback",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "site_roles",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "building_roles",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "substances",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "weapon_families",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "trait_poles",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dialogue.notices",
+   "match": "themes/*/dialogue/notices.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.quirks",
+   "match": "themes/*/dialogue/quirks.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.refusal",
+   "match": "themes/*/dialogue/refusal.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.request",
+   "match": "themes/*/dialogue/request.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.rumour",
+   "match": "themes/*/dialogue/rumour.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.smalltalk",
+   "match": "themes/*/dialogue/smalltalk.json",
+   "collections": []
+  },
+  {
+   "id": "themes.dialogue.threat",
+   "match": "themes/*/dialogue/threat.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.barks",
+   "match": "themes/*/magic/barks.json",
+   "collections": [
+    {
+     "path": "witness",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.magic.casters",
+   "match": "themes/*/magic/casters.json",
+   "collections": [
+    {
+     "path": "archetypes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.magic.guilds",
+   "match": "themes/*/magic/guilds.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.reagents",
+   "match": "themes/*/magic/reagents.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.schools",
+   "match": "themes/*/magic/schools.json",
+   "collections": [
+    {
+     "path": "schools",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "forms",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "modifiers",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.magic.spell_grammar",
+   "match": "themes/*/magic/spell_grammar.json",
+   "collections": []
+  },
+  {
+   "id": "themes.magic.spells",
+   "match": "themes/*/magic/spells.json",
+   "collections": [
+    {
+     "path": "spells",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.magic.tomes",
+   "match": "themes/*/magic/tomes.json",
+   "collections": [
+    {
+     "path": "tomes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.monsters.items",
+   "match": "themes/*/monsters/items.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.monsters.lairs",
+   "match": "themes/*/monsters/lairs.json",
+   "collections": [
+    {
+     "path": "lairs",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.monsters.names",
+   "match": "themes/*/monsters/names.json",
+   "collections": []
+  },
+  {
+   "id": "themes.monsters.species",
+   "match": "themes/*/monsters/species.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.monsters.tribes",
+   "match": "themes/*/monsters/tribes.json",
+   "collections": [
+    {
+     "path": "tribes",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.nouns",
+   "match": "themes/*/quests/nouns.json",
+   "collections": [
+    {
+     "path": "cult_doctrines",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.text_consequences",
+   "match": "themes/*/quests/text_consequences.json",
+   "collections": [
+    {
+     "path": "lines",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.text_kinds",
+   "match": "themes/*/quests/text_kinds.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "quest_kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.quests.text_templates",
+   "match": "themes/*/quests/text_templates.json",
+   "collections": [
+    {
+     "path": "templates",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.structures.heraldry",
+   "match": "themes/*/structures/heraldry.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.settlements",
+   "match": "themes/*/structures/settlements.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.types",
+   "match": "themes/*/structures/types.json",
+   "collections": [
+    {
+     "path": "types",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "world.roadside_vignettes",
+   "match": "world/roadside_vignettes.json",
+   "collections": [
+    {
+     "path": "types",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.valley_grammar_inputs",
+   "match": "world/valley_grammar_inputs.json",
+   "collections": [
+    {
+     "path": "settlements",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    },
+    {
+     "path": "keep_clear",
+     "kind": "list",
+     "key": "name",
+     "required": [
+      "name"
+     ]
+    }
+   ]
+  }
+ ]
+}

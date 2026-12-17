@@ -1,0 +1,8 @@
+{
+ "wary_at_flee_mult": 1.8,
+ "animals": [
+  {"id": "deer", "spook_dist": 16},
+  {"id": "hare", "spook_dist": 9, "flee_m": {"sneak": 3, "walk": 5, "run": 8, "sprint": 12}},
+  {"id": "crow", "$pack": "remove"}
+ ]
+}
