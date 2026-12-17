@@ -13,7 +13,7 @@ one purse) and then `190c29a` (ws7b, WS3 talk, polish-r4 waystones, docs-sync) m
 | Ride simulation | `game/mounts/horse_body.gd` (`HorseBody`), `horse_terrain.gd`, `mount_data.gd` | See "How she rides". One MeshInstance3D swapping gait frames; ticks after the actors (`process_physics_priority = 20`). |
 | The valley side | `game/scenes/valley/valley_mounts.gd` (`ValleyMounts`, one node under LivingValley) | Places the stable with the grounded-props rules, Maud Harrow and her day, the horses per slot, interact (mount / dismount / the stable's card), the whistle, buying with the one purse, the quest's earn path, stabling and saddling, the camera in the saddle, people stepping aside and remarking, combat refused in the saddle, the HUD prompt, save capture and restore. |
 | Save | `game/scenes/valley/valley_mount_save.gd` (`ValleyMountSave.Adapter`, subsystem `valley_mounts`, chunk `TRVL`, mixed scope) | Per slot: horses owned (and how: bought/earned), state `stabled` / `at_large` / `ridden`, position (whole cm, on the ground), facing (mrad), stamina (tenths). Quick save, autosave and Continue carry it. A `ridden` save puts the rider back in the saddle. |
-| Input | `data/input/actions.json` | New action `call_horse`: **Backslash** (`KEY_BACKSLASH`), pad **Touchpad**, world context, press, remappable. Mount/dismount = `interact`, gallop = `sprint` (held), collect to a walk = `crouch`, rein in/back = `move_back`. |
+| Input | `data/input/actions.json` | New action `call_horse`: **H** (`KEY_H`; Backslash until the 2026-12-16 lead decision), pad **Touchpad**, world context, press, remappable. Mount/dismount = `interact`, gallop = `sprint` (held), collect to a walk = `crouch`, rein in/back = `move_back`. |
 | Gates | `game/mounts/tests/test_horse_ride.gd`, `game/scenes/valley/tests/test_valley_mounts.gd`, `tools/ai_props/tests/test_mounts.py` | Both Godot tests are in the core list. |
 
 ### How she rides
@@ -50,8 +50,8 @@ one purse) and then `190c29a` (ws7b, WS3 talk, polish-r4 waystones, docs-sync) m
   saddle. Dismount first."). Attack, guard, dodge, shove and both casts are refused; X does not stand you up.
 - Price 150 cp: a fresh journey (120 cp) needs a little work, or the quest's earn path.
 - One horse (Bramble) per slot for this release; the data and save allow more (`horses[]`).
-- `call_horse` defaults to Backslash: every letter is taken in the world context and Caps Lock is cast_touch on
-  ws6b. Pad: Touchpad (no other world pad button is free). Remappable; the PC lead may prefer another default.
+- `call_horse` defaulted to Backslash (every letter was taken in the world context; Caps Lock is cast_touch on
+  ws6b). Since the 2026-12-16 lead decision it is H, and the dev hints toggle moved off H to Ctrl+F1. Pad: Touchpad (no other world pad button is free). Remappable; the PC lead may prefer another default.
 - The camera is driven through the controller's existing per-player fields (`tp_distance`, `tp_height`,
   `tp_fov_offset`), restored on dismount: no edit to `player_controller.gd`'s camera code. While riding the wheel
   zoom is overridden by the gait's boom. First person needs nothing: the eye rides in the seated rider's head.
@@ -178,7 +178,7 @@ debug console or a capture script: `ValleyMounts.of(v).grant_horse(0)` then `sad
 | M8 | First person from the saddle | 11:00 | Player's own camera, V to first person, trotting down the south road | Her neck and ears ahead, the reins, the road; no clipping into her head |
 | M9 | The stable | 09:00 and 20:00 | (8.0, 4.5, 46.0) -> (17.0, 3.5, 43.1) | Harrow's Stable on level ground facing the south road, rail, trough, bale; nothing floating; Bramble in her stall; Maud at the yard (09:00) or with a lantern at the stalls (20:00) |
 | M10 | The stable's card | 11:00 | Standing at the rail (15.9, 2.25, 43.0), E | "Harrow's Stable / Maud Harrow, stablemaster", "Buy Bramble (150 copper)" (disabled with 120 cp, its hint), Leave |
-| M11 | Calling the horse | 11:00 | Leave her at large 60 m away (e.g. by the green), stand at the stable rail, press Backslash; camera behind the player looking at her; 10 frames every 1 s | She sets off, gallops, slows to a trot and walk, stops within 3 m; round houses, not through them |
+| M11 | Calling the horse | 11:00 | Leave her at large 60 m away (e.g. by the green), stand at the stable rail, press H; camera behind the player looking at her; 10 frames every 1 s | She sets off, gallops, slows to a trot and walk, stops within 3 m; round houses, not through them |
 | M12 | Dismounting | 11:00 | Beside her, 4 m off; 6 frames over 0.6 s from pressing E while mounted | The rider steps down beside her onto the ground, not inside her or a wall |
 | M13 | People and deer | 11:00 | Ride a trot through the square past a stall; then gallop at the deer east of the farmland | People step aside, a caption line from a resident; deer bolt |
 

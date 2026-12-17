@@ -97,6 +97,7 @@ var build_timings: Dictionary = {}   # stage -> ms of the last build_valley (see
 ## main thread builds the valley, and _build_embedded_dungeon joins it. [plan, built, walk] once done.
 var _dungeon_task := -1
 var _dungeon_pre: Array = []
+var _dungeon_pre_mesh: Array = []   # P1 perf: [collision faces per chunk, the visual mesh] from the prefetch worker
 var _stage_t := 0
 var foliage_stats: Dictionary = {}
 
@@ -391,6 +392,7 @@ func _stage(tag: String) -> void:
 	var now := Time.get_ticks_msec()
 	build_timings[tag] = now - _stage_t
 	_stage_t = now
+	LoadTrace.tick()   # P1 perf: the loading card may draw here
 
 
 func _clear_roots() -> void:
@@ -919,7 +921,7 @@ func _build_embedded_dungeon() -> void:
 	var lt := Time.get_ticks_usec()
 	if _dungeon_task < 0:
 		_start_dungeon_prefetch()
-	WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+	LoadTrace.wait_task(_dungeon_task)
 	_dungeon_task = -1
 	LoadTrace.add("dungeon.prefetch_wait", lt)
 	lt = Time.get_ticks_usec()
@@ -953,23 +955,13 @@ func _build_embedded_dungeon() -> void:
 	d_col_body.collision_mask = 0
 	_dungeon_root.add_child(d_col_body)
 
-	var chunks: Array[Vector2i] = []
-	for cz in range(0, dsz.z, CHUNK):
-		for cx in range(0, dsz.x, CHUNK):
-			chunks.append(Vector2i(cx, cz))
-	var col_faces: Array = []
-	var vis_meshes: Array = []
-	col_faces.resize(chunks.size())
-	vis_meshes.resize(chunks.size())
+	# P1 perf: the collision chunks and the visual mesh were built by the prefetch worker (_start_dungeon_prefetch),
+	# long before this point; the visual mesh is the whole volume in one build_mesh (what merging the ~35 chunk
+	# meshes into one batched mesh made, without reading every chunk back from the GPU: 1.3-1.7 s of the load).
+	var col_faces: Array = _dungeon_pre_mesh[0]
+	var vis_mesh: ArrayMesh = _dungeon_pre_mesh[1]
+	_dungeon_pre_mesh = []
 	var want_vis := build_visuals_enabled
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		var c := chunks[i]
-		var hi := Vector2i(mini(dsz.x, c.x + CHUNK), mini(dsz.z, c.y + CHUNK))
-		col_faces[i] = dvol.build_collision(c, hi, S, d_off)
-		if want_vis:
-			vis_meshes[i] = dvol.build_mesh(c, hi, S, d_off),
-		chunks.size(), -1, true, "valley dungeon")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
 
 	var d_vis_holder: Node3D = null
 	if want_vis:
@@ -977,7 +969,7 @@ func _build_embedded_dungeon() -> void:
 		d_vis_holder.name = "DungeonVisuals"
 		_dungeon_root.add_child(d_vis_holder)
 
-	for i in chunks.size():
+	for i in col_faces.size():
 		var faces: PackedVector3Array = col_faces[i]
 		if not faces.is_empty():
 			var cs := CollisionShape3D.new()
@@ -986,18 +978,14 @@ func _build_embedded_dungeon() -> void:
 			sh.backface_collision = true
 			cs.shape = sh
 			d_col_body.add_child(cs)
-		if want_vis and d_vis_holder != null:
-			var m: ArrayMesh = vis_meshes[i]
-			if m != null and m.get_surface_count() > 0:
-				var mi := MeshInstance3D.new()
-				mi.mesh = m
-				for si in m.get_surface_count():
-					mi.set_surface_override_material(si, _glow if m.surface_get_name(si) == "glow" else _mat)
-				d_vis_holder.add_child(mi)
-
-	# Collapse all ~35 dungeon chunk meshes into 2 batched surfaces via GraphicsQuality!
-	if want_vis and d_vis_holder != null:
-		_GraphicsQualityT.merge_static_meshes(d_vis_holder)
+	if want_vis and d_vis_holder != null and vis_mesh != null and vis_mesh.get_surface_count() > 0:
+		var bmi := MeshInstance3D.new()
+		bmi.name = "BatchedStaticMesh"
+		bmi.mesh = vis_mesh
+		for si in vis_mesh.get_surface_count():
+			bmi.set_surface_override_material(si, _glow if vis_mesh.surface_get_name(si) == "glow" else _mat)
+		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
+		d_vis_holder.add_child(bmi)
 
 	LoadTrace.add("dungeon.chunks_merge", lt)
 	lt = Time.get_ticks_usec()
@@ -1046,12 +1034,26 @@ func _start_dungeon_prefetch() -> void:
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
 	var out: Array = [null, {}, {}]
 	_dungeon_pre = out
+	var mesh_out: Array = [[], null]
+	_dungeon_pre_mesh = mesh_out
+	var want_vis := build_visuals_enabled
 	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
 		var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built
-		out[2] = DungeonWalkability.lint(built, {keep_reach = true}),
+		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
+		# P1 perf: the collision chunks (the same chunks, in the same order, as before) and the visual mesh too.
+		var dvol: VoxelVolume = built["volume"]
+		var dsz := dvol.get_size()
+		var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
+		var faces: Array = []
+		for cz in range(0, dsz.z, CHUNK):
+			for cx in range(0, dsz.x, CHUNK):
+				faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
+		mesh_out[0] = faces
+		if want_vis:
+			mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
 		true, "valley dungeon prefetch")
 
 

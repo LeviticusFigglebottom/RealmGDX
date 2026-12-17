@@ -34,7 +34,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
 ## The card lives in the HUD layout's `onboarding` region (left column, above the vitals; HudLayout): it never
 ## grows past the region and is anchored to its bottom edge.
-const CARD_MAX_H := 232.0
+const CARD_MAX_H := 332.0
 
 const SCHEMA_VERSION := 1
 const MAX_SLOT := 254
@@ -158,6 +158,7 @@ var _progress_lbl: Label
 var _title_lbl: Label
 var _body_lbl: Label
 var _hint_lbl: Label
+var _choices_row: HBoxContainer
 var _next_btn: Button
 var _dismiss_btn: Button
 
@@ -823,7 +824,17 @@ func _ensure_ui() -> void:
 	_next_btn.focus_mode = Control.FOCUS_NONE
 	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_next_btn.pressed.connect(_on_next_pressed)
-	foot.add_child(_next_btn)
+	# The two choices sit on their own row under the hint (right-aligned), so the card keeps to its column's width
+	# however long the hint or the choice words are (lead capture: the card spilled 594 du into the centre).
+	var choices := HBoxContainer.new()
+	choices.name = "OnboardingChoices"
+	choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	choices.focus_mode = Control.FOCUS_NONE
+	choices.alignment = BoxContainer.ALIGNMENT_END
+	choices.add_theme_constant_override("separation", 18)
+	vb.add_child(choices)
+	_choices_row = choices
+	choices.add_child(_next_btn)
 
 	_dismiss_btn = Button.new()
 	_dismiss_btn.name = "OnboardingDismissBtn"
@@ -831,7 +842,7 @@ func _ensure_ui() -> void:
 	_dismiss_btn.focus_mode = Control.FOCUS_NONE
 	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_dismiss_btn.pressed.connect(_on_dismiss_pressed)
-	foot.add_child(_dismiss_btn)
+	choices.add_child(_dismiss_btn)
 
 
 func _refresh_theme() -> void:
@@ -879,6 +890,8 @@ func _refresh_theme() -> void:
 			Art.outline_label(lbl, 4)
 	if _next_btn != null:
 		_apply_compact_btn(_next_btn, 9, 2)
+		_next_btn.add_theme_color_override(&"font_color", Art.accent("hud_iron"))
+		_next_btn.add_theme_color_override(&"font_hover_color", Art.ink("hud_iron"))
 	if _dismiss_btn != null:
 		_apply_compact_btn(_dismiss_btn, 9, 2)
 
@@ -937,7 +950,7 @@ func _layout() -> void:
 	var vs := _effective_viewport_size()
 	var card_w: float = Layout.region(Layout.ONBOARDING, vs).size.x
 	var inner_w: float = maxf(240.0, card_w - 48.0)
-	var hint_w: float = maxf(160.0, inner_w - 165.0)
+	var hint_w: float = inner_w
 
 	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
 	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).

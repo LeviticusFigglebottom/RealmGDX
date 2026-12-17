@@ -347,6 +347,16 @@ func _combo() -> void:
 
 # ------------------------------------------------------------------ telegraphs
 
+## A field of one attack row in data/ai/combat_enemies.json.
+func _cej(enemy: String, attack: String, field: String) -> float:
+	for e_v: Variant in (AiData.load_doc("combat_enemies").get("enemies", []) as Array):
+		if String((e_v as Dictionary).get("id", "")) == enemy:
+			for a_v: Variant in ((e_v as Dictionary).get("attacks", []) as Array):
+				if String((a_v as Dictionary).get("id", "")) == attack:
+					return float((a_v as Dictionary).get(field, 0.0))
+	return -1.0
+
+
 func _telegraph() -> void:
 	print("telegraph timing")
 	var s := _sys()
@@ -354,39 +364,40 @@ func _telegraph() -> void:
 	var t0 := s.tick
 	var rec := s.begin_telegraph("bandit_a", "light_slash", 0, {"react": false})
 	var row := CombatSysData.telegraph("bandit_skirmisher", "light_slash")
-	check(bool(rec["started"]) and int(row["windup_f"]) == 27 and int(row["active_f"]) == 9 and int(row["recover_f"]) == 30, "light slash: 27 / 9 / 30 ticks (0.45 / 0.15 / 0.5 s)")
+	var W := int(row["windup_f"])     # P3 tunes the wind-up in combat_enemies.json; the timings below follow it
+	check(bool(rec["started"]) and W == CombatSysData.sec_to_ticks(_cej("bandit_skirmisher", "light_slash", "windup_s")) and int(row["active_f"]) == 9 and int(row["recover_f"]) == 30, "light slash: %d / 9 / 30 ticks (combat_enemies.json x 60)" % W)
 	var st := s.events_of("telegraph_started")
-	check(st.size() == 1 and int(st[0]["tick"]) == t0 and int(st[0]["strike_tick"]) == t0 + 27 and String(st[0]["cue"]) == "glint", "telegraph_started at once, strike on tick +27, cue glint")
-	s.step(16)
-	check(s.events_of("telegraph_cue").is_empty(), "no cue on tick +16")
+	check(st.size() == 1 and int(st[0]["tick"]) == t0 and int(st[0]["strike_tick"]) == t0 + W and String(st[0]["cue"]) == "glint", "telegraph_started at once, strike on tick +%d, cue glint" % W)
+	s.step(W - 11)
+	check(s.events_of("telegraph_cue").is_empty(), "no cue on tick +%d" % (W - 11))
 	s.step(1)
-	check(s.events_of("telegraph_cue").size() == 1 and int(s.events_of("telegraph_cue")[0]["tick"]) == t0 + 17, "the cue on tick +17 (10 before the blow)")
+	check(s.events_of("telegraph_cue").size() == 1 and int(s.events_of("telegraph_cue")[0]["tick"]) == t0 + W - 10, "the cue on tick +%d (10 before the blow)" % (W - 10))
 	s.step(9)
-	check(s.events_of("telegraph_struck").is_empty(), "no blow on tick +26")
+	check(s.events_of("telegraph_struck").is_empty(), "no blow on tick +%d" % (W - 1))
 	s.step(1)
 	var sk := s.events_of("telegraph_struck")
-	check(sk.size() == 1 and int(sk[0]["tick"]) == t0 + 27 and String(sk[0]["result"]) == "hit", "the blow lands on tick +27 (auto-resolved: hit)")
+	check(sk.size() == 1 and int(sk[0]["tick"]) == t0 + W and String(sk[0]["result"]) == "hit", "the blow lands on tick +%d (auto-resolved: hit)" % W)
 	check(s.events_of("strike_landed").size() == 1, "strike_landed fired")
 	s.step(38)
-	check(s.events_of("telegraph_ended").is_empty() and not s.telegraph_of("bandit_a").is_empty(), "still recovering on tick +65")
+	check(s.events_of("telegraph_ended").is_empty() and not s.telegraph_of("bandit_a").is_empty(), "still recovering on tick +%d" % (W + 38))
 	s.step(1)
-	check(s.events_of("telegraph_ended").size() == 1 and s.telegraph_of("bandit_a").is_empty(), "telegraph_ended on tick +66 (27 + 9 + 30)")
+	check(s.events_of("telegraph_ended").size() == 1 and s.telegraph_of("bandit_a").is_empty(), "telegraph_ended on tick +%d (%d + 9 + 30)" % [W + 39, W])
 	# Answering a telegraph: the guard raised inside the 10-tick window before the blow parries it.
 	var s2 := _sys()
 	s2.begin_telegraph("bandit_a", "light_slash", 0, {"react": false})
-	s2.step(27 - 5)
+	s2.step(W - 5)
 	s2.set_guard(0, true)
 	s2.step(5)
 	check(String(s2.events_of("telegraph_struck")[0]["result"]) == "parry" and s2.telegraph_of("bandit_a").is_empty(), "guard raised 5 ticks before the blow: parried, the telegraph is cut short")
 	var s3 := _sys()
 	s3.begin_telegraph("bandit_a", "light_slash", 0, {"react": false})
-	s3.step(27 - 12)
+	s3.step(W - 12)
 	s3.set_guard(0, true)
 	s3.step(12)
 	check(String(s3.events_of("telegraph_struck")[0]["result"]) == "blocked", "guard raised 12 ticks early: only blocked")
 	var s4 := _sys()
 	s4.begin_telegraph("bandit_a", "light_slash", 0, {"react": false})
-	s4.step(27 - 4)
+	s4.step(W - 4)
 	s4.dodge(0)
 	s4.step(4)
 	check(String(s4.events_of("telegraph_struck")[0]["result"]) == "dodged", "rolled 4 ticks before the blow: dodged")
@@ -410,7 +421,7 @@ func _telegraph() -> void:
 	# auto_resolve false: the live game reports the blow itself.
 	var s7 := _sys()
 	s7.begin_telegraph("bandit_a", "light_slash", 0, {"react": false, "auto_resolve": false})
-	s7.step(27)
+	s7.step(W)
 	check(not (s7.events_of("telegraph_struck")[0] as Dictionary).has("result") and s7.events_of("strike_landed").is_empty(), "auto_resolve false: struck fires, nothing is resolved")
 	s7.report_blow("bandit_a", 0, "parry", {"attack_id": "light_slash"})
 	check(s7.events_of("parry_success").size() == 1 and bool(s7.events_of("parry_success")[0]["reported"]), "report_blow fires parry_success for a live result")
@@ -420,6 +431,7 @@ func _telegraph() -> void:
 
 func _reactions() -> void:
 	print("AI reactions to block and dodge")
+	var W := int(CombatSysData.telegraph("bandit_skirmisher", "light_slash")["windup_f"])
 	_force_chance(1.0)
 	# Blocks twice in a row -> the skirmisher's buckler bash breaks the guard.
 	var s := _sys()
@@ -428,7 +440,7 @@ func _reactions() -> void:
 	s.step(30)                     # past the parry window: plain blocks
 	for i in 2:
 		s.begin_telegraph("bandit_a", "light_slash", 0)
-		s.step(27 + 9 + 30)
+		s.step(W + 9 + 30)
 	check(s.events_of("guard_hit").size() == 2 and s.events_of("ai_reaction").is_empty(), "two blocked slashes, no reaction yet")
 	var r := s.begin_telegraph("bandit_a", "light_slash", 0)
 	check(String(r["attack_id"]) == "buckler_bash" and bool(r["guard_break"]) and String(r["reaction"]) == "guard_break", "third attack: buckler bash, guard-breaking")
@@ -447,21 +459,21 @@ func _reactions() -> void:
 	var s2 := _sys()
 	for i in 2:
 		s2.begin_telegraph("bandit_a", "light_slash", 0)
-		s2.step(27 - 3)
+		s2.step(W - 3)
 		s2.dodge(0)
 		s2.step(3 + 9 + 30 + 20)
 	check(s2.events_of("dodge_success").size() == 2, "two rolls through the slash")
 	var t0 := s2.tick
 	var r2 := s2.begin_telegraph("bandit_a", "light_slash", 0)
-	check(String(r2["reaction"]) == "delay" and int(r2["windup_f"]) == 27 + 14 and int(r2["strike_tick"]) == t0 + 41, "third: the wind-up is held 14 ticks longer (41)")
-	s2.step(27 - 5)
+	check(String(r2["reaction"]) == "delay" and int(r2["windup_f"]) == W + 14 and int(r2["strike_tick"]) == t0 + W + 14, "third: the wind-up is held 14 ticks longer (%d)" % (W + 14))
+	s2.step(W - 5)
 	s2.dodge(0)                   # rolls on the old rhythm...
-	s2.step(41 - 22)
+	s2.step((W + 14) - (W - 5))
 	check(String(s2.events_of("telegraph_struck")[2]["result"]) == "hit", "...and the delayed blow catches the roll's end")
 	# A parry makes it wary: it backs off instead of attacking.
 	var s3 := _sys()
 	s3.begin_telegraph("bandit_a", "light_slash", 0)
-	s3.step(22)
+	s3.step(W - 5)
 	s3.set_guard(0, true)
 	s3.step(5)
 	check(s3.events_of("parry_success").size() == 1, "parried once")

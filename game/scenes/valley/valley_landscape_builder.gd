@@ -739,7 +739,7 @@ func _precompute_terrain_grid() -> void:
 	var rows: Array = []
 	rows.resize(GRID_VERTS)
 	var grp := WorkerThreadPool.add_group_task(_terrain_grid_row.bind(rows), GRID_VERTS, -1, true, "valley terrain grid")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	for iz in GRID_VERTS:
 		var r: Array = rows[iz]
 		var rh: PackedFloat64Array = r[0]

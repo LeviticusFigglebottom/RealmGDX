@@ -1124,7 +1124,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	if st_id == "none":
 		_prompt_panel.visible = false
 		return false
-	var key_hint := "E" if walking_mode else "F"
+	var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 	var prof: Dictionary = _slot_profiles.get(active_slot_id, {})
 	if st_id == "alchemy_bench":
 		var flasks := int(prof.get("torch_oil_flasks", 0)) + int(prof.get("venom_antidotes", 0)) + int(prof.get("ironbark_tinctures", 0))
@@ -1955,7 +1955,7 @@ func _build_overlay_ui() -> void:
 	_prompt_panel.visible = false
 	prompt_anchor.add_child(_prompt_panel)
 
-	_prompt_label = _make_label("[E] USE SUNKEN VAULT SANCTUARY", 14, Color("#f2e6c8"), _font_label)
+	_prompt_label = _make_label("", 14, Color("#f2e6c8"), _font_label)
 	_prompt_label.name = "AlcovePromptLabel"
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.add_child(_prompt_label)
