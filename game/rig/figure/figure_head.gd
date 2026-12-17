@@ -148,7 +148,8 @@ func _skull() -> void:
 	# Chin, cheekbones, brow ridge.
 	var cr := 0.5 if fem else 0.62
 	var jut := 0.22 if f.get("chin", "plain") == "jut" else 0.0
-	o.ell(HEAD, skin, v(0, chin_y + 0.35, 1.95 + jut), Vector3(cr * 1.35, 0.55, 0.62), {k = 0.5})
+	if not fem or jut > 0.0:
+		o.ell(HEAD, skin, v(0, chin_y + 0.35, 1.95 + jut), Vector3(cr * 1.35, 0.55, 0.62), {k = 0.5})
 	for s: int in [-1, 1]:
 		o.ell(HEAD, skin, v(s * 1.62 * w, 2.95, 1.78), Vector3(0.72, 0.5, 0.82) if not fem else Vector3(0.6, 0.55, 0.66), {k = 0.45 if not fem else 0.7, shade = -0.1})
 		if stout > (0.3 if not fem else 0.5):
@@ -216,7 +217,7 @@ func _nose() -> void:
 		o.ell(HEAD, skin, tip + Vector3(s * wing, -0.12, -0.32), Vector3(0.3, 0.27, 0.34), {k = 0.12, shade = 0.1})
 	o.ell(HEAD, blush, tip + Vector3(0, 0, 0.1), Vector3(0.45, 0.34, 0.5), {mode = FigureOps.PAINT, only = skin, shade = -0.2})
 	# the underside with its nostrils, and the groove beside the nose
-	o.box(HEAD, -1, tip + Vector3(0, -tr - 0.02, -0.2), Vector3(wing + 0.35, 0.16, 0.6), 0.0, {mode = FigureOps.PAINT, shade = 0.7})
+	o.box(HEAD, -1, tip + Vector3(0, -tr - 0.02, -0.2), Vector3(wing + 0.2, 0.16, 0.6), 0.0, {mode = FigureOps.PAINT, shade = 0.3})
 	for s: int in [-1, 1]:
 		o.box(HEAD, -1, v(s * 0.62, 3.6, 2.5), Vector3(0.16, 0.6, 0.35), 0.0, {mode = FigureOps.PAINT, shade = 0.3})
 
@@ -747,6 +748,8 @@ func _mouth(own: Array) -> void:
 			rest = [no, "..n......n..", "...nuuuun...", "....mmmm....", "....wwww....", "....ssss...."]
 		_:
 			rest = [no, no, "...nuuuun...", "...mmmmmm...", "....wwww....", "....ssss...."]
+	if not f.get("beard", "") in ["", "none", "stubble"]:
+		rest = [no, no, "...wwwwww...", "...nnnnnn...", "....wwww....", no]        # closed lips in the beard, no dark notch
 	if child:
 		rest = [no, no, "...nuuuun...", "....mmmm....", "....wwww....", no]
 	var sets := {

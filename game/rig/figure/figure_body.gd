@@ -45,7 +45,7 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	old = s.age == "elder"
 	st = float(s.stout)
 	kw = 1.0 + (half - 5.5) * 0.15
-	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.88 if fem else 1.0) * (0.84 if child else 1.0)
+	limb = clampf(1.0 + st * 0.09 + (half - 5.5) * 0.07, 0.8, 1.2) * (0.94 if fem else 1.0) * (0.84 if child else 1.0)
 
 
 func m(role: StringName) -> int:
@@ -329,14 +329,14 @@ func _cut_of_cloth(cm: int) -> void:
 	var paint := {mode = FigureOps.PAINT, only = cm}
 	match int(s.cut) % 3:
 		0:
-			o.box(TORSO, cm, Vector3(0, tt, 0), Vector3(9, 2.0, 9), 0.0, paint.merged({shade = 0.55}))
+			o.box(TORSO, cm, Vector3(0, tt, 0), Vector3(9, 2.0, 9), 0.0, paint.merged({shade = 0.9}))
 			o.box(TORSO, band, Vector3(0, tt - 2.125, 0), Vector3(9, 0.125, 9), 0.0, paint.merged({shade = lift}))
 		1:
 			for side: int in [-1, 1]:
 				for bone: StringName in [TORSO, HIPS]:
-					o.box(bone, cm, Vector3(side * (5.0 + 2.5 * kw), (tt + ty) * 0.5, 0), Vector3(5.0, 8.0, 9), 0.0, paint.merged({shade = 0.6}))
+					o.box(bone, cm, Vector3(side * (5.0 + 2.5 * kw), (tt + ty) * 0.5, 0), Vector3(5.0, 8.0, 9), 0.0, paint.merged({shade = 0.85}))
 		_:
-			o.box(TORSO, cm, Vector3(0, (tt + ty) * 0.5, 5.0), Vector3(0.875, 8.0, 5.0), 0.0, paint.merged({shade = 0.5}))
+			o.box(TORSO, cm, Vector3(0, (tt + ty) * 0.5, 5.0), Vector3(0.875, 8.0, 5.0), 0.0, paint.merged({shade = 0.8}))
 			for side: int in [-1, 1]:
 				o.box(TORSO, band, Vector3(side * 0.875, (tt + ty) * 0.5, 5.0), Vector3(0.125, 8.0, 5.0), 0.0, paint.merged({shade = lift}))
 
@@ -433,7 +433,7 @@ func _arms() -> void:
 ## The hand itself: wrist and palm on the hand bone, and two sets of fingers (closed on a grip, hanging open) as
 ## interchangeable bones. A grip runs along z through the point 1.5 below the wrist, where VoxelRig holds things.
 func _hands() -> void:
-	var r := (0.9 if fem and not child else 1.0) * (0.92 if child else 1.0)
+	var r := (0.97 if fem and not child else 1.0) * (0.92 if child else 1.0)
 	var glove: int = int(s.mats.get(&"glove", m(&"skin")))
 	var plated: bool = piece("plate", false)
 	for side: int in [-1, 1]:
