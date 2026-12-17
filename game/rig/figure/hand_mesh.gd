@@ -26,7 +26,7 @@ const STRING_AT := Vector3(-0.0235, -0.1285, 0.0)
 ## these where the hands go; test_hand_grip measures the gap on the built weapons.
 const SHAPES := {
 	&"open": {},
-	&"grip": {handle = {hx = 0.0145, hy = 0.0190}},
+	&"grip": {handle = {hx = 0.0145, hy = 0.0168}},
 	&"haft": {handle = {hx = 0.0175, hy = 0.0205}},
 	&"thin": {handle = {hx = 0.0085, hy = 0.0095}},
 	&"bow": {handle = {hx = 0.0180, hy = 0.0205}, loose = 0.22},
@@ -39,9 +39,9 @@ const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"g
 ## Fingers from the first to the little one: place across the palm, knuckle's distance from the wrist, the three
 ## segments, width. Real proportions, the whole a little large for the arm, the tips a little blunter.
 const FINGERS := [
-	{z = 0.0345, y = 0.0985, l = [0.0430, 0.0270, 0.0235], w = 0.0222},
-	{z = 0.0115, y = 0.1015, l = [0.0475, 0.0300, 0.0245], w = 0.0228},
-	{z = -0.0115, y = 0.0975, l = [0.0440, 0.0285, 0.0240], w = 0.0222},
+	{z = 0.0345, y = 0.0985, l = [0.0430, 0.0285, 0.0245], w = 0.0222},
+	{z = 0.0115, y = 0.1015, l = [0.0475, 0.0315, 0.0255], w = 0.0228},
+	{z = -0.0115, y = 0.0975, l = [0.0440, 0.0300, 0.0250], w = 0.0222},
 	{z = -0.0338, y = 0.0895, l = [0.0355, 0.0220, 0.0215], w = 0.0205},
 ]
 const THICK := 0.0215                          # a finger, back to pad
@@ -179,7 +179,13 @@ func _make(shape: StringName, given: Dictionary, coarse: bool, lost: int) -> voi
 		var bends := _bends(shape, i, mid, handle, slant, sh)
 		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else 0.0)
 		_finger(root_p, l, bends, fan, f.w, i, coarse)
-	_thumb(shape, handle, slant, mid, coarse)
+	# where the first two fingers lie, for the thumb to lie on
+	var rest: Array[Vector3] = []
+	if holds and shape != &"thin" and shape != &"bow":
+		for i in 2:
+			var f: Dictionary = FINGERS[i]
+			rest.append(_outside(Vector3(mid - 0.001, -float(f.y) - _drop, f.z), f.l, _bends(shape, i, mid, handle, slant, sh), 0.55 - 0.45 * i))
+	_thumb(shape, handle, mid, coarse, rest)
 	_wrist(mid, coarse)
 
 
@@ -232,6 +238,18 @@ static func _clear(p: Vector2, d: Vector2, l: float, t: float, c: Vector2, hx: f
 		if Vector2(q.x / (hx + t), q.y / (hy + t)).length_squared() < 1.0:
 			return false
 	return true
+
+
+## The middle of a finger's outer face, `part` of the way along its last segment.
+func _outside(at: Vector3, l: Array, bends: Array, part: float) -> Vector3:
+	var turn := 0.0
+	var p := at
+	var d := Vector3.DOWN
+	for s in l.size():
+		turn += float(bends[s])
+		d = Vector3(-sin(turn), -cos(turn), 0.0)
+		p += d * float(l[s]) * (part if s == l.size() - 1 else 1.0)
+	return p + Vector3(d.y, -d.x, 0.0) * -THICK * 0.46
 
 
 func _finger(at: Vector3, l: Array, bends: Array, fan: float, w: float, i: int, coarse: bool) -> void:
@@ -399,19 +417,21 @@ func _nail(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone
 	_face(PackedVector3Array([m0, m1, c, d]), inside, NAIL + tone)
 
 
-func _thumb(shape: StringName, handle: Dictionary, slant: float, mid: float, coarse: bool) -> void:
+func _thumb(shape: StringName, handle: Dictionary, mid: float, coarse: bool, rest: Array[Vector3]) -> void:
 	var pts: Array
 	if not handle.is_empty():
 		# over the fingers: past the handle on its arm side, then down across the first two, resting on them
 		var hx: float = handle.hx
-		var front := -hx - THICK - 0.0095
 		if shape == &"bow":
 			pts = [[mid - 0.012, -0.026, 0.022], [0.002, -0.042, 0.046], [-hx - 0.006, -0.056, 0.050], [-hx - 0.016, -0.078, 0.040]]
 		elif shape == &"thin":
 			# along the top of a rein, pressing it onto the first finger
 			pts = [[mid - 0.010, -0.026, 0.022], [0.000, -0.045, 0.043], [-0.010, -0.064, 0.050], [-0.016, -0.090, 0.046]]
 		else:
-			pts = [[mid - 0.014, -0.022, 0.018], [-0.003, -0.036, 0.040], [front + 0.004, -0.053, 0.040], [front, -0.078, 0.008]]
+			# pressed onto the first two fingers, where they are: nothing is left open between
+			var a := rest[0] + Vector3(-0.0095, _drop, 0.004)
+			var b := rest[1] + Vector3(-0.0100, _drop, -0.008)
+			pts = [[mid - 0.014, -0.020, 0.018], [0.000, -0.033, 0.037], [a.x, a.y, a.z], [b.x, b.y, b.z]]
 	elif shape == &"draw":
 		pts = [[mid - 0.008, -0.026, 0.022], [-0.010, -0.050, 0.038], [-0.028, -0.074, 0.030], [-0.034, -0.092, 0.012]]
 	elif shape == &"cast":
@@ -452,20 +472,26 @@ func _thumb(shape: StringName, handle: Dictionary, slant: float, mid: float, coa
 
 ## The wrist goes up into the sleeve or the cuff; a glove has a turned cuff of its own.
 func _wrist(mid: float, coarse: bool) -> void:
-	var rows := [[0.030, 0.0185, 0.0230, 0.0], [0.006, 0.0190, 0.0245, mid * 0.2], [-0.012, 0.0185, 0.0270, mid * 0.45]]
+	# round about the joint, so a bent wrist stays shut in the cuff's mouth and no stub comes out at its side
+	var rows := [[0.024, 0.0110, 0.0130, 0.0], [0.015, 0.0215, 0.0235, 0.0], [0.001, 0.0240, 0.0270, 0.0], [-0.013, 0.0205, 0.0275, mid * 0.4]]
 	_sleeve(rows, 8, 1.1, coarse)
 
 
 ## The turned cuff of a glove, or a gauntlet's flared one. It sits on the end of the SLEEVE (the forearm's bone), so it
 ## stays on the wrist while the hand turns in it. Same frame as the hand: the wrist joint.
 func _cuff(coarse: bool) -> void:
+	# the mouth is closed behind the wrist: at a bend one looks into it
+	var mouth := PackedVector3Array()
+	for s in 8:
+		mouth.append(Vector3(cos(TAU * (s + 0.5) / 8) * 0.0285, 0.009, sin(TAU * (s + 0.5) / 8) * 0.0315))
+	_cap(mouth, Vector3(0.0, 0.04, 0.0), 2.0)
 	if kind == &"plate":
-		_sleeve([[0.080, 0.0385, 0.0405, 0.0], [0.082, 0.0465, 0.0485, 0.0], [0.074, 0.0455, 0.0475, 0.0]], 8, -0.8, coarse)
-		_sleeve([[0.074, 0.0440, 0.0460, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, coarse)
-		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.010, 0.0285, 0.0325, 0.0], [0.009, 0.0200, 0.0250, 0.0]], 8, 1.2, coarse)
+		_sleeve([[0.094, 0.0440, 0.0460, 0.0], [0.098, 0.0560, 0.0580, 0.0], [0.090, 0.0560, 0.0580, 0.0]], 8, -1.2, coarse)
+		_sleeve([[0.090, 0.0545, 0.0565, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, coarse)
+		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.005, 0.0290, 0.0320, 0.0], [0.006, 0.0215, 0.0245, 0.0]], 8, 1.2, coarse)
 		return
-	_sleeve([[0.050, 0.0290, 0.0300, 0.0], [0.051, 0.0345, 0.0360, 0.0], [0.044, 0.0345, 0.0360, 0.0]], 8, 2.0, coarse)
-	_sleeve([[0.044, 0.0340, 0.0355, 0.0], [0.012, 0.0288, 0.0322, 0.0], [0.011, 0.0200, 0.0250, 0.0]], 8, 0.7, coarse)
+	_sleeve([[0.052, 0.0290, 0.0300, 0.0], [0.053, 0.0385, 0.0400, 0.0], [0.046, 0.0385, 0.0400, 0.0]], 8, 2.0, coarse)
+	_sleeve([[0.046, 0.0378, 0.0392, 0.0], [0.006, 0.0288, 0.0318, 0.0], [0.007, 0.0215, 0.0245, 0.0]], 8, 0.7, coarse)
 
 
 func _sleeve(rows: Array, sides: int, tone: float, coarse: bool) -> void:

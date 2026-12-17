@@ -25,6 +25,7 @@ const OV_HEAD := 34                      # the line with the item's name
 var _out := "user://weapon_sheets"
 var _cols := COLS                  # strip=1: ten moments in a row through the blow itself, to see what passes through what
 var _hands := false
+var _eyes := false
 var _only: PackedStringArray = []
 var _kit := "soldier"
 var _dir := &"right"
@@ -44,6 +45,10 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a == "hands=1":            # <item>.png: his own eyes, and his hands from two sides, in four poses, large
 			_hands = true
+			_cols = ["idle", "guard", "wind", "contact"]
+		elif a == "eyes=1":             # <item>.png: the same four poses through his own eyes only, two by two
+			_hands = true
+			_eyes = true
 			_cols = ["idle", "guard", "wind", "contact"]
 		elif a.begins_with("kit="):
 			_kit = a.substr(4)
@@ -232,7 +237,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 						_tick(actor, vm, 1, item, vitem, 0.0)
 					_tick(actor, vm, 2, item, vitem, 0.0)
 		if _hands:
-			for r in 3:
+			for r in (1 if _eyes else 3):
 				if r == 0:
 					_aim(cam, actor, vm, 2)
 				else:
@@ -243,7 +248,8 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 				await RenderingServer.frame_post_draw
 				var im := root.get_texture().get_image()
 				im.convert(Image.FORMAT_RGB8)
-				im.resize(HANDS_CELL.x, HANDS_CELL.y, Image.INTERPOLATE_LANCZOS)
+				if not _eyes:
+					im.resize(HANDS_CELL.x, HANDS_CELL.y, Image.INTERPOLATE_LANCZOS)
 				shots.append(im)
 			continue
 		if _overview:
@@ -271,9 +277,11 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	for i in 120:
 		_tick(actor, vm, 1, item, vitem, 0.0)
 	if _hands:
-		var all := Image.create(HANDS_CELL.x * _cols.size(), HANDS_CELL.y * 3, false, Image.FORMAT_RGB8)
+		var cell := shots[0].get_size()
+		var grid := Vector2i(2, 2) if _eyes else Vector2i(_cols.size(), 3)
+		var all := Image.create(cell.x * grid.x, cell.y * grid.y, false, Image.FORMAT_RGB8)
 		for i in shots.size():
-			all.blit_rect(shots[i], Rect2i(Vector2i.ZERO, HANDS_CELL), Vector2i(i / 3, i % 3) * HANDS_CELL)
+			all.blit_rect(shots[i], Rect2i(Vector2i.ZERO, cell), (Vector2i(i % 2, i / 2) if _eyes else Vector2i(i / 3, i % 3)) * cell)
 		all.save_png("%s/%s.png" % [_out, name])
 	elif _overview:
 		_rows.append(await _overview_row(name, shots, boxes, eyes, left, left_box))

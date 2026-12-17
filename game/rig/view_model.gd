@@ -37,7 +37,7 @@ const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const SHOULDER_R := Vector3(0.80, -1.30, -0.10)   # where the right arm comes from (off-screen, low right)
 const SHOULDER_L := Vector3(-0.80, -1.30, -0.10)
 ## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
-const WRIST_MAX := 0.96             # radians (55 degrees): how far the sleeve leaves the hand's line
+const WRIST_MAX := 1.31             # radians (75 degrees): how far the sleeve leaves the hand's line
 const FP_KITS: Array[StringName] = [&"one_hand", &"shield", &"two_hand", &"polearm", &"bow", &"staff", &"dagger"]
 
 ## Viewmodel poses (anchor space). Blade family; the heavy family uses the same keys moved down (HEAVY_OFF).
@@ -105,7 +105,8 @@ const KIT_POSES := {
 		lowered = {grip = Vector3(0.66, -0.46, -0.9), blade = Vector3(-0.05, 0.90, -0.43)},
 	},
 	&"dagger": {
-		ready = {grip = Vector3(0.43, -0.324, -0.9), blade = Vector3(-0.30, 0.35, -0.89)},
+		# short, so it lies across the view: pointed away from the eye it was a fist with a stub
+		ready = {grip = Vector3(0.36, -0.30, -0.82), blade = Vector3(-0.56, 0.64, -0.52)},
 		block = {grip = Vector3(0.30, -0.28, -0.95), blade = Vector3(-0.90, 0.40, -0.15)},
 		lowered = {grip = Vector3(0.50, -0.44, -0.85), blade = Vector3(-0.2, 0.1, -0.97)},
 	},
@@ -115,6 +116,17 @@ const KIT_POSES := {
 		block = {grip = Vector3(0.50, -0.56, -0.85), blade = Vector3(-0.25, 0.25, -0.94)},
 		lowered = {grip = Vector3(0.55, -0.62, -0.8), blade = Vector3(-0.2, 0.1, -0.97)},
 	},
+}
+
+## Heads that have a shape of their own are carried upright before the right side of the view with the flat toward the
+## eye: along the view a Dane axe showed its edge only and passed for a sword. `edge`: where the fist rolls the edge to
+## (its length: how far), instead of where the shoulder would have it.
+const ITEM_POSES := {
+	&"bastard_longsword": {ready = {grip = Vector3(0.50, -0.46, -0.88), blade = Vector3(-0.34, 0.58, -0.74), edge = Vector3(-0.80, 0.0, 0.0)}},
+	&"ash_spear": {ready = {grip = Vector3(0.40, -0.40, -0.85), blade = Vector3(-0.32, 0.30, -0.90), edge = Vector3(-0.70, 0.0, 0.0)}},
+	&"great_dane_axe": {ready = {grip = Vector3(0.44, -0.50, -0.95), blade = Vector3(-0.30, 0.68, -0.67), edge = Vector3(-0.85, 0.0, 0.0)}},
+	&"halberd": {ready = {grip = Vector3(0.44, -0.52, -0.95), blade = Vector3(-0.30, 0.62, -0.72), edge = Vector3(-0.85, 0.0, 0.0)}},
+	&"lucerne_warhammer": {ready = {grip = Vector3(0.44, -0.50, -0.95), blade = Vector3(-0.30, 0.68, -0.67), edge = Vector3(-0.85, 0.0, 0.0)}},
 }
 
 ## The off hand: `grip` the fist, `up` the hand's +z (a shield's top edge, a bow's upper limb), `elbow` the
@@ -212,6 +224,7 @@ var _events_bound := false
 var _ride_cur := 0.0               # 0..1 the hands on the reins (smoothed)
 var _edge_w := 0.0                 # 0..1 how much the fist rolls the edge onto the blade's travel (live swing)
 var _edge_dir := Vector3.ZERO      # anchor space: where the tip is travelling
+var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
 var _tip_prev := Vector3.ZERO
 var _tip_ok := false
 
@@ -877,7 +890,9 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			string_w = smoothstep(0.0, 0.35, draw)
 	var shake := _bow_fp(grip) if fp_kit == &"bow" and weapon != null else Vector3.ZERO
 
-	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, _edge_lead(grip, blade_dir, dt))
+	_rest_edge = _rest_edge.lerp((target.get("edge", Vector3.ZERO) as Vector3) * (1.0 - _ride_cur), 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0)
+	var lead := _edge_lead(grip, blade_dir, dt)
+	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, lead + _rest_edge * (1.0 - minf(lead.length(), 1.0)))
 	if string_w > 0.0:
 		on_string.origin += shake
 		arm_r.transform = arm_r.transform.interpolate_with(on_string, string_w)
@@ -1068,6 +1083,9 @@ static func _mix_off(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 ## A rest / guard / driven-back pose of the current kit (a copy).
 func _kit_pose(kind: StringName) -> Dictionary:
 	var rows: Dictionary = KIT_POSES.get(fp_kit, KIT_POSES[&"one_hand"])
+	var own: Dictionary = ITEM_POSES.get(StringName(String(weapon.get_meta(&"archetype", ""))), {}) if weapon != null else {}
+	if own.has(kind):
+		return (own[kind] as Dictionary).duplicate()
 	return (rows.get(kind, rows[&"ready"]) as Dictionary).duplicate()
 
 
