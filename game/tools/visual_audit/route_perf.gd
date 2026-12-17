@@ -22,6 +22,9 @@ var _do_rollover := true
 ## P1 perf (long=<seconds>): the square walked for that long at 1920x1080 and the valley (highroad then Deepwood)
 ## for as long again, no 2560 row and no combat row: the worst frames over minutes, not 30 s.
 var _long_s := 0.0
+## P1 perf (exp=1): the square walk for 20 s under several conditions (as is, a smaller window, no sun shadows, the
+## AI director paused, residents hidden) to find where the frame time between draw start and the next frame goes.
+var _exp := false
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
@@ -32,7 +35,8 @@ var _perf: Array = []
 var _res := Vector2i(1920, 1080)
 var _last_nodes := 0
 # Per-frame phase stamps (usec): physics_frame, process_frame, frame_pre_draw, frame_post_draw.
-var _st := {&"phys": 0, &"proc": 0, &"pend": 0, &"pre": 0, &"post": 0}
+var _st := {&"phys": 0, &"phend": 0, &"proc": 0, &"pend": 0, &"pre": 0, &"post": 0}
+var _phys_n := 0   # physics ticks since the last sampled frame
 var _prev_proc_us := 0
 var _st_prev := {&"phys": 0, &"proc": 0, &"pre": 0, &"post": 0}
 
@@ -40,6 +44,8 @@ var _st_prev := {&"phys": 0, &"proc": 0, &"pre": 0, &"post": 0}
 func _stamp(k: StringName) -> void:
 	if k == &"phys" and _st[&"phys"] <= _st[&"post"]:
 		_st_prev = _st.duplicate()
+	if k == &"phys":
+		_phys_n += 1
 	_st[k] = Time.get_ticks_usec()
 
 
@@ -68,6 +74,8 @@ func _initialize() -> void:
 		elif a.begins_with("only="):  # scenes_only: a subset, e.g. only=hamlet,inn
 			for nm in a.substr(5).split(",", false):
 				_only_scenes.append(nm)
+		elif a == "exp=1":
+			_exp = true
 		elif a.begins_with("long="):
 			_long_s = float(a.substr(5))
 		elif a == "rollover=0":     # skip the WS4 day-rollover row
@@ -347,6 +355,10 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	var slow_ms := 0.0
 	var slow_u := 0.0
 	var over_33: Array[String] = []
+	# P1 perf: every frame's phases (ms): process (scripts), process end -> draw start, draw (RenderingServer.draw:
+	# scene update, culling, shadows, the viewports, canvas, present), draw end -> the next frame's process start
+	# (audio, OS events, physics sync and the physics ticks).
+	var ph := {"proc": [], "to_draw": [], "draw": [], "after_draw": []}
 	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
 	if not physics_frame.is_connected(_stamp):
 		physics_frame.connect(_stamp.bind(&"phys"))
@@ -363,6 +375,16 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 		tail.process_priority = 1 << 30
 		tail.set(&"cb", _stamp.bind(&"pend"))
 		get_root().add_child(tail)
+		# P1 perf: and one that runs last in the physics pass (the end of the scripts' _physics_process).
+		var gd2 := GDScript.new()
+		gd2.source_code = "extends Node\nvar cb: Callable\nfunc _physics_process(_d: float) -> void:\n\tcb.call()\n"
+		gd2.reload()
+		var ptail := Node.new()
+		ptail.set_script(gd2)
+		ptail.name = "RoutePerfPhysTail"
+		ptail.process_physics_priority = 1 << 30
+		ptail.set(&"cb", _stamp.bind(&"phend"))
+		get_root().add_child(ptail)
 	var ai: Object = _ai_director()
 	if ai != null:
 		ai.call(&"perf_reset")
@@ -407,9 +429,10 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			]
 			# Since the previous process_frame (ms): when drawing started and ended, when physics and process ran.
-			why += "; since last proc: proc_end %.1f pre %.1f post %.1f phys %.1f proc %.1f" % [
+			why += "; since last proc: proc_end %.1f pre %.1f post %.1f phys %.1f phys_end %.1f proc %.1f (ticks %d) pipes draw %d spec %d" % [
 				(_st[&"pend"] - _prev_proc_us) / 1000.0, (_st[&"pre"] - _prev_proc_us) / 1000.0, (_st[&"post"] - _prev_proc_us) / 1000.0,
-				(_st[&"phys"] - _prev_proc_us) / 1000.0, (_st[&"proc"] - _prev_proc_us) / 1000.0]
+				(_st[&"phys"] - _prev_proc_us) / 1000.0, (_st[&"phend"] - _prev_proc_us) / 1000.0, (_st[&"proc"] - _prev_proc_us) / 1000.0, _phys_n,
+				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)), int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))]
 			if ai != null and is_instance_valid(ai):
 				var lp: Dictionary = ai.get(&"last_parts")
 				var ai_us := 0
@@ -418,7 +441,13 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 				why += "; ai %.1f ms" % (ai_us / 1000.0)
 			over_33.append("%.1f ms at u=%.3f%s [%s]" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else "", why])
 		_last_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		if _prev_proc_us > 0 and _st[&"post"] > _st[&"pre"] and _st[&"pre"] >= _st[&"pend"] and _st[&"pend"] > _prev_proc_us:
+			(ph["proc"] as Array).append((_st[&"pend"] - _prev_proc_us) / 1000.0)
+			(ph["to_draw"] as Array).append((_st[&"pre"] - _st[&"pend"]) / 1000.0)
+			(ph["draw"] as Array).append((_st[&"post"] - _st[&"pre"]) / 1000.0)
+			(ph["after_draw"] as Array).append((_st[&"proc"] - _st[&"post"]) / 1000.0)
 		_prev_proc_us = _st[&"proc"]
+		_phys_n = 0
 		prims = maxi(prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if frames.size() > 10:
 		frames = frames.slice(5)   # drop the first frames after the teleport
@@ -443,6 +472,13 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	row["worst_calls_at_u"] = snappedf(worst_u, 0.001)
 	row["slowest_frame_at_u"] = snappedf(slow_u, 0.001)
 	row["frames_over_33ms"] = over_33.size()
+	var phs := {}
+	for k: String in ph:
+		var a: Array = (ph[k] as Array).duplicate()
+		a.sort()
+		if a.size() > 10:
+			phs[k] = [snappedf(float(a[a.size() / 2]), 0.1), snappedf(float(a[int(a.size() * 0.95)]), 0.1), snappedf(float(a[int(a.size() * 0.99)]), 0.1), snappedf(float(a[a.size() - 1]), 0.1)]
+	row["phases_ms_p50_p95_p99_max"] = phs
 	row["frames_over_33ms_where"] = over_33.slice(0, 12)
 	if ai != null and is_instance_valid(ai):
 		# The AI director's own share (AiDirector.tick by part): its worst tick and the ticks over 6 ms.
@@ -518,6 +554,9 @@ func _valley_perf(lv: Node) -> void:
 	relight.call()
 	await _set_res(Vector2i(1920, 1080))
 	var path_s := _long_s if _long_s > 0.0 else PATH_SECONDS
+	if _exp:
+		await _square_experiments(lv, square)
+		return
 	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", path_s, square)
 	if _long_s <= 0.0:
 		await _set_res(Vector2i(2560, 1080))
@@ -564,6 +603,46 @@ func _valley_perf(lv: Node) -> void:
 	await _seconds(1.0)
 	if _do_rollover:
 		await _rollover_perf(lv)
+
+
+func _square_experiments(lv: Node, square: Callable) -> void:
+	var lbl := "Square exp: "
+	await _sample(lbl + "as is", 20.0, square)
+	await _set_res(Vector2i(1280, 720))
+	await _sample(lbl + "1280x720 window", 20.0, square)
+	await _set_res(Vector2i(1920, 1080))
+	var suns: Array = []
+	for l: Node in root.find_children("*", "DirectionalLight3D", true, false):
+		if (l as Light3D).shadow_enabled:
+			suns.append(l)
+			(l as Light3D).shadow_enabled = false
+	await _sample(lbl + "sun shadows off", 20.0, square)
+	for l: Light3D in suns:
+		l.shadow_enabled = true
+	var ai: Variant = lv.get("ai_director")
+	if ai is Node:
+		(ai as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		await _sample(lbl + "AI director paused", 20.0, square)
+		(ai as Node).process_mode = Node.PROCESS_MODE_INHERIT
+	var env: Environment = root.get_viewport().get_camera_3d().get_world_3d().environment if root.get_viewport().get_camera_3d() != null else null
+	if env == null:
+		for we: Node in root.find_children("*", "WorldEnvironment", true, false):
+			env = (we as WorldEnvironment).environment
+	if env != null:
+		var vf := env.volumetric_fog_enabled
+		var ss := env.ssao_enabled
+		var sl := env.sdfgi_enabled
+		var gl := env.glow_enabled
+		env.volumetric_fog_enabled = false
+		env.ssao_enabled = false
+		env.sdfgi_enabled = false
+		env.glow_enabled = false
+		await _sample(lbl + "fog/ssao/sdfgi/glow off", 20.0, square)
+		env.volumetric_fog_enabled = vf
+		env.ssao_enabled = ss
+		env.sdfgi_enabled = sl
+		env.glow_enabled = gl
+	await _sample(lbl + "as is (again)", 20.0, square)
 
 
 ## WS4: the frame cost of the living clock's day rollover. The Chronicle is moved to 23:00 and the sky set running

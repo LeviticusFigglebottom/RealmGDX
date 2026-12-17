@@ -91,7 +91,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 		tiles_r.resize(TILES * TILES)
 		t1 = Time.get_ticks_msec()
 		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
-		WorkerThreadPool.wait_for_group_task_completion(grp)
+		LoadTrace.wait_group(grp)
 		build_steps["tiles_ms"] = Time.get_ticks_msec() - t1
 		t1 = Time.get_ticks_msec()
 		_fix_bumps()
@@ -390,7 +390,7 @@ func collision_heights() -> PackedFloat32Array:
 			row[ni] = float(sum) * (CELL * 0.25)
 		rows[nj] = row,
 		NODES, -1, true, "voxel terrain collision")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	for nj in NODES:
 		var row: PackedFloat32Array = rows[nj]
 		var base := nj * NODES
@@ -451,7 +451,7 @@ func _find_bumps(only: Array = []) -> Array:
 					out.append(Vector3i(ti * TILE + i, cj, mini(mini(a, b), mini(d, e))))
 		found[k] = out,
 		ids.size(), -1, true, "voxel terrain bumps")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	var all: Array = []
 	for k in ids.size():
 		all.append_array(found[k] as Array)
@@ -531,7 +531,7 @@ func _build_design_grids() -> void:
 	var rows: Array = []
 	rows.resize(DG)
 	var grp := WorkerThreadPool.add_group_task(_design_row_task.bind(rows), DG, -1, true, "voxel terrain design")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.wait_group(grp)
 	d_h.resize(DG * DG)
 	d_road.resize(DG * DG)
 	d_bed.resize(DG * DG)

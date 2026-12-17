@@ -66,6 +66,13 @@ static func report(sys: CombatSys, slot: int, event_info: Dictionary) -> void:
 	var res := String(event_info.get("result", ""))
 	var target := int(event_info.get("target_slot", slot))
 	sys.report_blow(String(event_info.get("attacker_id", "")), target if target >= 0 else slot, res, event_info)
+	# P3 ruling (docs/prod/combat-feel/README.md "One authority per rule"): live, the riposte is CombatFeelHooks'
+	# (impact_feel.json riposte: window, x damage, x poise, reeling targets too). The mirror's window is set to the same
+	# length so its combo_step `riposte` flag tells the same story; the mirror applies no damage of its own.
+	if res in ["parry", "parried"]:
+		var f := sys.player(target if target >= 0 else slot)
+		if f != null:
+			f.riposte_until = sys.tick + CombatSysData.sec_to_ticks(float(CombatImpactFeel.riposte_rule().get("riposte_window_s", 1.25)))
 
 
 ## An enemy row entered its wind-up (LivingValley._tick_combat_feedback, once per wind-up).

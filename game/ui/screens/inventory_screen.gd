@@ -20,6 +20,7 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const SwimLib := preload("res://surfaces/swim_controller.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 const SWIM_WEIGHT_THRESHOLD_KG: float = SwimLib.HEAVY_ARMOUR_KG  # 15.0 kg (GAPS G-12)
 const FILTER_ORDER: Array[StringName] = [&"all", &"weapons", &"armour", &"provisions", &"curios"]
@@ -960,7 +961,7 @@ func _render_item_card() -> void:
 	_card_box.add_child(nm)
 
 	_card_box.add_child(Page.line("By %s · %s · Year %d" % [
-		it.maker_name if it.maker_name != "" else "an unknown hand",
+		PlayerWords.humanize(it.maker_name, player_slot) if it.maker_name != "" else "an unknown hand",
 		it.origin_settlement if it.origin_settlement != "" else "the Realm",
 		it.crafted_year,
 	], "SubtitleLabel"))
@@ -1024,7 +1025,7 @@ func _render_item_card() -> void:
 			_card_box.add_child(Page.line("Year %d · %s: %s" % [
 				int(ev.get("year", it.crafted_year)),
 				String(ev.get("kind", "event")).capitalize(),
-				String(ev.get("details", "")),
+				provenance_words(PlayerWords.humanize(String(ev.get("details", "")), player_slot)),
 			], "SubtitleLabel"))
 
 	# Actions
@@ -1054,3 +1055,29 @@ func _render_item_card() -> void:
 	pack_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pack_btn.pressed.connect(func() -> void: store_selected_in_pack())
 	btn_row.add_child(pack_btn)
+
+
+## A provenance line in words for the player (the stored record keeps its numbers): "q=161 fine" -> "fine work",
+## "q=90" -> "plain work", "harmony=0.82" -> "in fine harmony".
+static func provenance_words(details: String) -> String:
+	var out := details
+	var re_q := RegEx.new()
+	re_q.compile("\\bq=(\\d+)(?:\\s+([A-Za-z]+))?")
+	var m := re_q.search(out)
+	while m != null:
+		var band := m.get_string(2).to_lower()
+		var word := band
+		if word == "":
+			var q := m.get_string(1).to_int()
+			word = "crude" if q < 64 else ("plain" if q < 112 else ("sound" if q < 160 else ("fine" if q < 208 else "masterly")))
+		var rep := "%s work" % word
+		out = out.substr(0, m.get_start()) + rep + out.substr(m.get_end())
+		m = re_q.search(out, m.get_start() + rep.length())
+	var re_h := RegEx.new()
+	re_h.compile("\\bharmony=([0-9.]+)")
+	var mh := re_h.search(out)
+	if mh != null:
+		var h := mh.get_string(1).to_float()
+		var hw := "in fine harmony" if h >= 0.7 else ("in fair harmony" if h >= 0.4 else "out of harmony")
+		out = out.substr(0, mh.get_start()) + hw + out.substr(mh.get_end())
+	return out
