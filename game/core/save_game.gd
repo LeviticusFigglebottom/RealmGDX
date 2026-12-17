@@ -1054,6 +1054,15 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	return {"ok": true, "code": "", "error": "", "path": abs_p, "envelope": check["envelope"]}
 
 
+## P1 perf: the last file validate_file read whole and found good, keyed by its path and an MD5 of its bytes. A
+## Continue read the same save three times (the title's save list, the launcher, the session load), about a second
+## each for a 6 MB save; a hit costs the MD5 and a deep copy (~0.1 s). Same bytes, same result: a changed file
+## (or other migrations) misses. Callers get their own deep copy and may change it.
+static var _memo_key := ""
+static var _memo: Dictionary = {}
+static var _memo_mutex := Mutex.new()
+
+
 static func validate_file(path: String, migrations: Dictionary = {}) -> Dictionary:
 	var abs_p := _abs_path(path)
 	if not FileAccess.file_exists(abs_p):
@@ -1062,12 +1071,31 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 	var data := FileAccess.get_file_as_bytes(abs_p)
 	if data.is_empty():
 		return {"ok": false, "path": abs_p, "code": "truncated", "error": "empty file", "envelope": {}, "mtime": mtime, "serial": -1}
+	var key := ""
+	if migrations.is_empty():
+		var hc := HashingContext.new()
+		hc.start(HashingContext.HASH_MD5)
+		hc.update(data)
+		key = "%s|%d|%s" % [abs_p, data.size(), hc.finish().hex_encode()]
+		_memo_mutex.lock()
+		var hit: Dictionary = _memo.duplicate(true) if key == _memo_key else {}
+		_memo_mutex.unlock()
+		if not hit.is_empty():
+			hit["mtime"] = mtime
+			return hit
 	var res := read_envelope(data, migrations)
 	if not bool(res["ok"]):
 		return {"ok": false, "path": abs_p, "code": String(res["code"]), "error": String(res["error"]), "envelope": {}, "mtime": mtime, "serial": -1}
 	var env: Dictionary = res["envelope"]
 	var serial := int((env["header"] as Dictionary).get("save_serial", -1))
-	return {"ok": true, "path": abs_p, "code": "", "error": "", "envelope": env, "mtime": mtime, "serial": serial}
+	var out := {"ok": true, "path": abs_p, "code": "", "error": "", "envelope": env, "mtime": mtime, "serial": serial}
+	if key != "":
+		var keep := out.duplicate(true)
+		_memo_mutex.lock()
+		_memo_key = key
+		_memo = keep
+		_memo_mutex.unlock()
+	return out
 
 
 ## Loads and validates a save file; if primary is corrupt or truncated, automatically recovers from .bak
