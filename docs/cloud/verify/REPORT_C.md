@@ -1,5 +1,15 @@
 # Cloud C verify lane: full headless gates on Linux
 
+## Summary (session 5, from 17:35 UTC 2026-12-17)
+
+Integration `0df08346` merged into this branch (clean). Every row is this session's own run.
+
+| Head / tip | core (N/M) | data_tools | overhaul_checks | delta / other | Notes |
+|---|---|---|---|---|---|
+| integration `0df08346` + this branch | pending (toolchain rebuild after the box restart) | **56/56** | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | | |
+
+Trial merge of the unmerged tips onto `0df08346`: F14.
+
 ## Summary (session 4, from 12:27 UTC 2026-12-17; this session's own runs unless marked)
 
 Rows marked *(helper)* came from the older helper of session 3 (commit `da80c78c` and before); all other rows in this
@@ -393,3 +403,44 @@ then every pair (`git merge-tree` on integration + A, then B).
   platform-independent here (float formatting, ordering and compression all agree between Windows and Linux).
 - Recheck on `e5dcbf03` (13:00 UTC tips: people `79815131`, combat-anim `80fc3e66`, weapons `30b0d8c5`; prod-perf
   `10e5a20c` is now contained): the same files conflict, the same pairs. Nothing new.
+
+## Session 5 findings
+
+### F14. Trial merge of the unmerged PC tips onto integration `0df08346` (tips fetched 17:40 UTC)
+
+Tips ahead of integration (`git rev-list --count`): people `debff8c3` (2), creatures (5; tip `825bf9e8` is WIP, so its
+newest non-WIP commit `c3c86513` was used), combat-feel `a0f7740d` (8), weapons `e419ea4a` (8), perf `a6be8e39` (5),
+scenes `a2516ca7` (5), first-look `aa2dc8aa` (9), and `project-thread-izc7iu` `4d8c51cd` (1, hamlet ground cover, which
+the lead names as heading for integration). combat-anim, creator, ui, mount-b and the other project threads are 0
+ahead; `project-thread-vx9ycs-{combat-anim,perf,weapons}` are already contained in weapons / perf. Each tip alone onto
+integration, all of them in sequence in a throwaway worktree (never pushed), and every pair (`git merge-tree`).
+
+- Clean alone, in sequence and pairwise: **people, creatures, combat-feel, weapons, perf, scenes, izc7iu**. The F12
+  conflicts (horse_body.gd, STYLE_RULES.md, the rig pose tables) are gone: people, weapons and combat-anim landed in
+  `38439304` and creatures in `5c7e1292`.
+- **One conflict: `prod-first-look` x integration, `game/scenes/inn/inn_hud.gd`, `update_from(a, delta)`** (and so
+  first-look x every other tip). Integration (`b9469847`, P5 creator round three, CC33-CC34) still draws the inn's own
+  bars (`_set_bar("hp"/"st"/"will")`) and passes the discipline's weapon to the spell line:
+  `_set_spell(int(scene.spell), String(a.stance), String(disc.call(&"hud_line")) if disc != null else "")` with
+  `disc := a.get_node_or_null(^"InnDiscipline")`. first-look (`2543d461`, "One HUD from the valley into the Flagon")
+  replaced the bars with the valley's `HeroPlates` (`_plates.feed(...)`), syncs the weapons every 0.25 s and fades the
+  spell panel when magic is not in use (`_magic_s`), calling `_set_spell(int(scene.spell), String(a.stance))`.
+  The rest of the file merges by itself: `_set_spell(idx, stance, weapon := "")` keeps integration's third parameter
+  and signature key `"%d|%s|%s"`, plus first-look's `_magic_s = MAGIC_SHOW_S` on a change; first-look deleted
+  `_set_bar`/`_bars`, so integration's three `_set_bar` lines must go.
+  Suggested resolution: first-look's block, with integration's discipline line folded into its `_set_spell` call:
+  ```
+  var wl := float(w.cur) / maxf(1.0, float(w.max))
+  _plates.feed(delta, a.vitals.hp / maxf(1.0, a.vitals.max_hp), a.vitals.stamina / maxf(1.0, a.vitals.max_stamina), wl, false)
+  _loadout_t -= delta
+  if _loadout_t <= 0.0:
+      _loadout_t = 0.25
+      _sync_weapons(a)
+  var disc := a.get_node_or_null(^"InnDiscipline")   # P5 creator: the discipline's weapon named over the stance
+  _set_spell(int(scene.spell), String(a.stance), String(disc.call(&"hud_line")) if disc != null else "")
+  _magic_s = MAGIC_SHOW_S if wl < 0.99 else maxf(0.0, _magic_s - delta)
+  _spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
+  ```
+  Design point for the owner of the inn HUD: the discipline's weapon now sits on a panel that fades out when magic
+  is not in use, so it is seen only while casting (a sword discipline might want it in the weapons plate instead).
+  Gate to rerun after the merge: `test_character_creator` (CC33-CC34) and first-look's `test_flagon_first_minute`.
