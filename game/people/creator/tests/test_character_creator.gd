@@ -12,6 +12,7 @@ extends SceneTree
 ##              and the inn's player has the same face; the save round-trips the chunk.
 ##   CC30-CC32  round two: the inn puts the discipline's bow in hand and it shoots (a shot that strikes a patron is a
 ##              hit the inn sees); a hit on the player barks in the creator's voice.
+##   CC33-CC34  round three: the inn HUD names the discipline's weapon; efforts and greetings in the creator's voice.
 ##   godot --headless --path game --script res://people/creator/tests/test_character_creator.gd [-- unit]
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
@@ -309,6 +310,25 @@ func _integration() -> void:
 		var want_notes: Array = HeroLook.voice_notes(hv.appearance, int((bark_row.get("notes", []) as Array).size())).notes
 		bark_ok = String(bark_row.get("kind", "")) == "hurt" and (bark_row.notes as Array) == want_notes and float(bark_row.stream_len) > 0.1
 	_gate("CC32", bark_ok, "a hit on the player barks in the creator's voice (its notes, a real stream)", bark_row)
+	# Round three: the HUD names the discipline's weapon; heavy swings carry an effort and talk opens with a greeting.
+	var hud_line := String(disc.hud_line()) if disc != null else ""
+	var stance_lbl: Label = inn.find_child("Stance", true, false) as Label if inn != null else null
+	var ihud: Variant = inn.get("hud") if inn != null else null
+	if ihud != null and inn_player is RigActor:
+		ihud.call(&"update_from", inn_player, 0.0)
+	_gate("CC33", hud_line == "Recurve bow" and (stance_lbl == null or stance_lbl.text.begins_with("Recurve bow")),
+		"the inn HUD names the discipline's weapon over the stance", [hud_line, stance_lbl.text if stance_lbl != null else "(no hud)"])
+	var kinds_before := hv.spoken.size() if hv != null else 0
+	var greet_ok := false
+	var effort_ok := false
+	if hv != null:
+		hv._effort_cool = 0.0
+		(inn_player as RigActor).fsm.swing_started.emit(&"down", true)
+		effort_ok = hv.spoken.size() == kinds_before + 1 and String((hv.spoken.back() as Dictionary).kind) == "effort"
+		(inn_player as RigActor).executed.emit(GameCommand.make((inn_player as RigActor).actor_id, &"dialogue_choice", {"npc": 1, "choice": "open"}, 0))
+		greet_ok = String((hv.spoken.back() as Dictionary).kind) == "greet" and String((hv.spoken.back() as Dictionary).text) != ""
+	_gate("CC34", effort_ok and greet_ok, "a heavy swing carries an effort and opening a conversation greets, in the creator's voice",
+		hv.spoken.slice(kinds_before).map(func(r: Dictionary) -> String: return String(r.kind)) if hv != null else [])
 	launcher.return_to_menu()
 	await _frames(3)
 

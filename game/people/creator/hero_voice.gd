@@ -2,17 +2,25 @@ class_name HeroVoice
 extends Node
 ## P5 creator, round two: the character's chosen voice (appearance.voice: id and pitch, HeroLook.voice_notes) is the
 ## voice of the player's own barks in play. One node per player body (no singletons): it listens to its RigActor
-## (a hurt grunt on hit_taken, a gasp when winded, a cry when downed) and speaks lines the scene hands it (the
-## hamlet's shiver barks). Each bark is ProceduralFoley.synthesize_bark from the voice's notes, played from the body
+## (an effort on every heavy swing and every third light one, a hurt grunt on hit_taken, a gasp when winded, a cry
+## when downed), greets whoever this slot starts talking to (the inn's own dialogue through the body's commands, a
+## scene's ResidentTalk for this slot), and speaks lines the scene hands it (the hamlet's shiver barks). Each bark is ProceduralFoley.synthesize_bark from the voice's notes, played from the body
 ## (AudioStreamPlayer3D on the Voice bus); its words go to the scene's SoundBank caption path when one is given.
 ## Deterministic: the seed is the appearance seed, the slot and a per-node bark count (no RNG).
 
 const HURT_COOLDOWN := 0.9
+const EFFORT_COOLDOWN := 0.45
+const GREET_COOLDOWN := 4.0
+const LIGHT_EFFORT_EVERY := 3
 const LINES := {
+	&"effort": ["Hah!", "Hup!", "Hyah!"],
 	&"hurt": ["Hngh!", "Agh!", "Ngh!"],
 	&"winded": ["Hah... hah..."],
 	&"downed": ["Ahh...!"],
+	&"greet": ["Well met.", "Good day to you.", "A word, if you've time."],
 }
+## Kinds that are breath, not words: no caption (a caption line per swing would bury the log).
+const NO_CAPTION := [&"effort"]
 
 var actor: RigActor
 var slot := 0
@@ -23,6 +31,13 @@ var spoken: Array = []           # every bark: {kind, text, notes, cadence, seed
 var _player: AudioStreamPlayer3D
 var _count := 0
 var _cool := 0.0
+var _effort_cool := 0.0
+var _greet_cool := 0.0
+var _light_swings := 0
+var _talks: Array = []            # this slot's ResidentTalk controllers (weak refs), found lazily
+var _talk_scan := 0.0
+var _talk_scan_every := 1.0
+var _was_talking := false
 
 
 ## Mounts a voice on `player_actor` when `slot_id` has a creator (null otherwise: the scene is as before).
@@ -52,6 +67,36 @@ func _ready() -> void:
 		actor.hit_taken.connect(_on_hit_taken)
 		actor.downed.connect(_on_downed)
 		actor.noise.connect(_on_noise)
+		actor.executed.connect(_on_executed)
+		if actor.fsm != null:
+			actor.fsm.swing_started.connect(_on_swing_started)
+
+
+func _on_swing_started(_dir: StringName, heavy: bool) -> void:
+	if not heavy:
+		_light_swings += 1
+		if _light_swings % LIGHT_EFFORT_EVERY != 1:
+			return
+	if _effort_cool > 0.0:
+		return
+	_effort_cool = EFFORT_COOLDOWN
+	speak(&"effort")
+
+
+## The inn's own talk goes through the body's commands: the opening choice of a conversation is a greeting.
+func _on_executed(cmd: GameCommand) -> void:
+	if cmd == null or cmd.op != &"dialogue_choice":
+		return
+	if String((cmd.args as Dictionary).get("choice", "")) == "open":
+		greet()
+
+
+## Greets (once per GREET_COOLDOWN): the character's own voice when a conversation opens.
+func greet() -> Dictionary:
+	if _greet_cool > 0.0:
+		return {}
+	_greet_cool = GREET_COOLDOWN
+	return speak(&"greet")
 
 
 func _on_downed(_info: Dictionary) -> void:
@@ -66,6 +111,33 @@ func _on_noise(kind: StringName, _at: Vector3) -> void:
 
 func _process(dt: float) -> void:
 	_cool = maxf(0.0, _cool - dt)
+	_effort_cool = maxf(0.0, _effort_cool - dt)
+	_greet_cool = maxf(0.0, _greet_cool - dt)
+	_watch_talk(dt)
+
+
+## A scene's ResidentTalk (valley, hamlet) for this slot: a conversation opening is a greeting. Polled, so the
+## dialogue code needs no hook. The controllers are looked up under the scene root, backing off (1 s doubling to
+## 30 s) until found.
+func _watch_talk(dt: float) -> void:
+	_talk_scan -= dt
+	if _talks.is_empty() and _talk_scan <= 0.0 and is_inside_tree():
+		_talk_scan_every = minf(_talk_scan_every * 2.0, 30.0)
+		_talk_scan = _talk_scan_every
+		var scene_root: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
+		for n: Node in scene_root.find_children("*", "Node", true, false):
+			if n is ResidentTalk and int((n as ResidentTalk).player_slot) == slot:
+				_talks.append(weakref(n))
+	var now := false
+	for w: WeakRef in _talks:
+		var t := w.get_ref() as ResidentTalk
+		if t != null and t.talking != 0:
+			now = true
+	if now and not _was_talking:
+		greet()
+	_was_talking = now
+	if not _talks.is_empty() and _talks.all(func(w: WeakRef) -> bool: return w.get_ref() == null):
+		_talks.clear()
 
 
 func _on_hit_taken(info: Dictionary) -> void:
@@ -100,7 +172,7 @@ func speak(kind: StringName, text := "") -> Dictionary:
 		_player.play()
 	if (sound_bank == null or not is_instance_valid(sound_bank)) and actor != null:
 		sound_bank = _find_bank()
-	if sound_bank != null and is_instance_valid(sound_bank) and line != "":
+	if sound_bank != null and is_instance_valid(sound_bank) and line != "" and not kind in NO_CAPTION:
 		sound_bank.emit_bark_caption(slot, StringName("bark_player_%s" % kind), line, character_name, SoundBank.BUS_VOICE)
 	var row := {"kind": kind, "text": line, "notes": vn.notes, "cadence": float(vn.cadence), "seed": bark_seed,
 		"stream_len": wav.get_length() if wav != null else 0.0}

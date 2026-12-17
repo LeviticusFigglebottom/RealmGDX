@@ -14,6 +14,12 @@ const STAFF := "spell_staff"
 const BOW_SPEED := 52.0
 const BOLT_SPEED := 34.0
 const BOLT_GRAVITY := 1.2
+## What the HUD calls the weapon in hand (player words, not ids).
+const WEAPON_WORDS := {
+	"arming_sword": "Arming sword", "recurve_bow": "Recurve bow", "spell_staff": "Spell staff",
+	"rondel_dagger": "Rondel dagger", "great_dane_axe": "Dane axe", "bearded_axe": "Bearded axe",
+}
+const SHIELD_WORDS := {"heater_shield": "heater shield", "buckler": "buckler", "round_shield": "round shield"}
 
 var actor: RigActor
 var slot := 0
@@ -84,6 +90,16 @@ func equip(creator: Dictionary) -> void:
 ## True while the discipline's weapon is the one in hand (Q to the inn's blade or axe ends it).
 func in_hand() -> bool:
 	return _wpn != null and is_instance_valid(_wpn) and actor != null and actor.weapon == _wpn
+
+
+## The weapon in hand as the HUD names it ("Arming sword and heater shield"); "" once Q has swapped it away.
+func hud_line() -> String:
+	if not in_hand():
+		return ""
+	var w := String(WEAPON_WORDS.get(archetype, archetype.replace("_", " ").capitalize()))
+	if shield != "":
+		w += " and " + String(SHIELD_WORDS.get(shield, shield.replace("_", " ")))
+	return w
 
 
 func is_ranged() -> bool:
