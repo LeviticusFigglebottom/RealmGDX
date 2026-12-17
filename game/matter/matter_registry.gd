@@ -122,7 +122,7 @@ var _core_only := false   # read the three material files without any data pack 
 
 
 func _doc(rel: String) -> Variant:
-	return DataRoot.load_json(rel) if _core_only else read_json(rel)
+	return DataRoot.load_core_json(rel) if _core_only else read_json(rel)
 
 
 static func _packs_touch_materials() -> bool:

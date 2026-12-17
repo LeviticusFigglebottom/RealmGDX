@@ -7,7 +7,7 @@ extends RefCounted
 ##   1  theme   <data>/themes/<active>/overrides/<rel>         (only if the theme ships that folder)
 ##   2+ packs   <mods>/<pack id>/data/<rel>                    sorted by (priority, id)
 ##
-## With no theme overrides and no enabled pack, `load_json(rel)` IS `DataRoot.load_json(rel)` and
+## With no theme overrides and no enabled pack, `load_json(rel)` IS `DataRoot.load_core_json(rel)` and
 ## `has_overlay(rel)` is false for every path, so loaders behave exactly as they did before packs existed.
 ##
 ## Packs are opt-in data: only ids listed in <mods>/enabled.json load (<mods> = user://mods or REALM_MODS_DIR;
@@ -69,9 +69,15 @@ static func active_theme() -> String:
 
 
 ## "themes/<active theme>/<sub>": the address of one of the active theme's own documents.
+## A file the active theme does not ship is answered with the default theme's copy, so a partial theme boots.
 static func theme_rel(sub: String) -> String:
 	_ensure()
-	return "themes/%s/%s" % [_theme, sub]
+	var want := "%s/%s/%s" % [THEME_DIR, _theme, sub]
+	if _theme != DEFAULT_THEME:
+		var full := DataRoot.path(want)
+		if not file_exists(full) and not DirAccess.dir_exists_absolute(full):
+			return "%s/%s/%s" % [THEME_DIR, DEFAULT_THEME, sub]
+	return want
 
 
 static func mods_dir() -> String:
@@ -136,7 +142,7 @@ static func _build() -> void:
 	var no_mods := bool(_cfg.get("no_mods", false)) or OS.get_environment("REALM_NO_MODS").strip_edges() == "1"
 	if not _may_layer(_theme, no_mods):
 		return
-	_spec = DataPackSpec.from_doc(DataRoot.load_json(DataPackSpec.SPEC_REL))
+	_spec = DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
 	if _spec == null:
 		# A data folder without usable pack rules: nothing can be layered, core data is served as is.
 		_setup.add("reject", "mods", "", "", "", "", "the pack rules (data/%s) are missing; no pack is loaded"
@@ -289,6 +295,59 @@ static func rel_of(abs_path: String) -> String:
 	return p.substr(root.length() + 1)
 
 
+## For a loader that opens files itself: "" when the file at `abs_path` is to be read exactly as before (it is
+## not under the data root, or no layer touches it), otherwise its path under data/, to read with `load_json`.
+static func overlaid_rel(abs_path: String) -> String:
+	_ensure()
+	if _layers.is_empty():
+		return ""
+	var rel := rel_of(abs_path)
+	return rel if rel != "" and has_overlay(rel) else ""
+
+
+## For a loader that lists a folder itself: true when a layer adds or removes a JSON file directly in the
+## folder at `abs_dir`, so the loader must ask `list_json(rel_of(abs_dir))` instead of the file system.
+static func lists_differ(abs_dir: String) -> bool:
+	_ensure()
+	if _layers.is_empty():
+		return false
+	var rel := rel_of(abs_dir)
+	if rel == "":
+		return false
+	for touched_rel: String in touched():
+		if touched_rel.get_base_dir() == rel:
+			return true
+	return false
+
+
+## `FileAccess.file_exists(abs_path)` after every layer: a pack can add a file under data/ or remove one.
+## With nothing layered, or for a path no layer touches, it is the plain file check.
+static func file_exists(abs_path: String) -> bool:
+	var rel := overlaid_rel(abs_path)
+	if rel != "":
+		return load_json(rel) != null
+	return FileAccess.file_exists(abs_path)
+
+
+## `DirAccess.get_files_at(abs_dir)` after every layer. When no layer adds or removes a JSON file in that folder
+## the engine's own listing is returned untouched; otherwise the folder's other files plus `list_json`, sorted.
+static func files_at(abs_dir: String) -> PackedStringArray:
+	var plain := DirAccess.get_files_at(abs_dir)
+	if not lists_differ(abs_dir):
+		return plain
+	var names := {}
+	for fn: String in plain:
+		if not fn.ends_with(".json"):
+			names[fn] = true
+	for fn: String in list_json(rel_of(abs_dir)):
+		names[fn] = true
+	var out := PackedStringArray()
+	for fn: Variant in names:
+		out.append(String(fn))
+	out.sort()
+	return out
+
+
 ## True when anything at all is layered over core data.
 static func is_active() -> bool:
 	_ensure()
@@ -296,16 +355,20 @@ static func is_active() -> bool:
 
 
 ## The merged document at `rel` (a path under data/), or null when no layer has it.
-## Identical to `DataRoot.load_json(rel)` whenever `has_overlay(rel)` is false.
+## Identical to `DataRoot.load_core_json(rel)` whenever `has_overlay(rel)` is false.
 static func load_json(rel: String) -> Variant:
 	_ensure()
 	if _layers.is_empty() or not has_overlay(rel):
-		return DataRoot.load_json(rel)
-	return _resolve(rel, DataPackMerge.Report.new(_setup.limit))
+		return DataRoot.load_core_json(rel)
+	# Only reached with a layer over this file. One merge at a time: loaders call in from worker threads.
+	_mutex.lock()
+	var out: Variant = _resolve(rel, DataPackMerge.Report.new(_setup.limit))
+	_mutex.unlock()
+	return out
 
 
 static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
-	var doc: Variant = DataRoot.load_json(rel)
+	var doc: Variant = DataRoot.load_core_json(rel)
 	var owner := CORE if doc != null else ""
 	if _spec == null or _spec.safe_rel(rel) != "" or _spec.is_closed(rel):
 		return doc
@@ -430,8 +493,10 @@ static func report() -> Dictionary:
 	_ensure()
 	var rep := DataPackMerge.Report.new(_setup.limit)
 	rep.events.append_array(_setup.events)
+	_mutex.lock()
 	for rel: String in touched():
 		_resolve(rel, rep)
+	_mutex.unlock()
 	return {
 		"schema": "realm-pack-report/1", "layers": layers(), "fingerprint": fingerprint(),
 		"events": rep.events, "dropped": rep.dropped,

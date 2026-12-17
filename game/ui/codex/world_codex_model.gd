@@ -299,6 +299,10 @@ static func _read_json_abs(data_dir: String, rel_path: String) -> Variant:
 	if data_dir.strip_edges() == "":
 		return DataRoot.load_json(rel_path)
 	var full := data_dir.path_join(rel_path)
+	var layered := DataPacks.overlaid_rel(full)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		return DataPacks.load_json(layered)
 	if not FileAccess.file_exists(full):
 		return null
 	return JSON.parse_string(FileAccess.get_file_as_string(full))
