@@ -21,10 +21,14 @@ const SIM_RADIUS := 7.0
 const SIM_HYST := 2.0
 const POSE_FULL_M := 10.0
 const POSE_NEAR_M := 24.0
-const POSE_NEAR_HZ := 30.0
+const POSE_NEAR_HZ := 20.0         # was 30: the 10-24 m band was the residents' largest share (physics probe, round seven)
 const POSE_FAR_M := 40.0
 const POSE_MID_HZ := 15.0
 const POSE_FAR_HZ := 5.0
+## Past this a kinematic resident leaves the physics world (collision layer and mask 0): no player can bump it from
+## there, and 50 bodies moved every pose kept ~110 broadphase pairs alive (physics probe: 114 pairs, 1 with them still).
+const COLLIDE_M := 12.0
+const COLLIDE_HYST := 2.0
 
 var world: HamletWorld
 var actors: Array = []          # HamletNpcActor
@@ -88,6 +92,7 @@ func refresh() -> void:
 				# every fourth tick); the phase comes from the resident's place in the list (golden-ratio spread).
 				a.set("_pose_accum", fposmod(float(order[i][2]) * 0.618034, 1.0) * every)
 			a.set("pose_every", every)
+			_collide(a, sim or d_i <= COLLIDE_M + (COLLIDE_HYST if bool(a.get_meta(&"lod_collides", true)) else 0.0))
 		var was := _on.has(a.get_instance_id())
 		var lim := RADIUS + (HYST if was else 0.0)
 		var rank_ok := n < NEAREST or (was and i < NEAREST + 2)
@@ -99,6 +104,22 @@ func refresh() -> void:
 	_on = on
 	casting = n
 	full_sim = n_sim
+
+
+## The resident's body in or out of the physics world (its own layer and mask kept in metas while out).
+static func _collide(a: Node3D, on: bool) -> void:
+	if not (a is CollisionObject3D) or bool(a.get_meta(&"lod_collides", true)) == on:
+		return
+	var co := a as CollisionObject3D
+	if on:
+		co.collision_layer = int(co.get_meta(&"lod_layer", co.collision_layer))
+		co.collision_mask = int(co.get_meta(&"lod_mask", co.collision_mask))
+	else:
+		co.set_meta(&"lod_layer", co.collision_layer)
+		co.set_meta(&"lod_mask", co.collision_mask)
+		co.collision_layer = 0
+		co.collision_mask = 0
+	co.set_meta(&"lod_collides", on)
 
 
 static func _apply(a: Node3D, casts: bool) -> void:

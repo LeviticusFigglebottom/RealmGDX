@@ -5,6 +5,57 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round six, second half (2026-12-17)
+
+### The interact key goes to what the player looks at
+`game/core/interact_pick.gd` (InteractPick, one per player slot): in reach, then in view (people within 70 degrees,
+fixed things within 100, or anything at the elbow), then the lowest score: degrees from the centre of the view plus
+6 per metre. A fixed thing (board, post, stall, hearth) near the centre takes 20 off, so a resident who stops in front
+of the notice board no longer takes the key from it; the last choice takes 8 off, so a small turn does not flicker
+the prompt. The hamlet's prompt and key both call it. `core/tests/test_interact_pick.gd` 12/12; wave 7 is back at its
+old standing place, facing the board, with a resident put between the player and the board (W7H-08b), 31/31.
+
+The valley and the Flagon do not share this code yet. The valley runs a fixed order (combat props in a 3.2 m cone,
+carts and kiosks, the Flagon door, then talk by ResidentTalk's nearest-in-cone, then deeds), so a resident never
+beats a kiosk but can beat a deed board. The Flagon scores NPCs and doors by facing minus 0.15 per metre, then lets
+the strongbox override, with props only when nothing else is in reach; neither has stickiness. Both could call
+InteractPick with their own candidate lists; living_valley.gd is shared, so that waits for the lead's word.
+
+### The travel post clear of the hearth
+The hamlet's stations keep 4 m from the post (`RealmTravelWaypost3D.hamlet_post_cell`, used by the post and by the
+stations' placement). The wayfarer's hearth moved off the green's edge; all four arms read from the green:
+`frames/r7_hamlet_waypost_clear_of_hearth.png`.
+
+### The vault's skeletons, first part
+`scenes/dungeon/vault_fight.gd` (VaultFight) puts two or three skeletons (RealmRng, vault seed: three) as bones on the
+hall floor 3 to 7.5 m from the reliquary altar, through the barrow's own DungeonBestiary with a skeleton-only roster
+(`DungeonOccupants.plan` and `DungeonBestiary.setup` take an optional roster; the barrow keeps its own). The first
+seal set at the altar wakes them: a second of stirring with `bone_rattle` (DungeonBestiary.STIR_S, the `stirring`
+signal), then they stand at full health with their one reassembly kept for later, none within 3 m of a hero. Health,
+damage, wind-up and recovery are EncounterTuning's skeleton; the vault writes no numbers of its own.
+- It is mounted only by `Dungeon.mount_vault_fight()` (the frame tool and the test) until the hero's swing reaches
+  them through DungeonFight; the split of files with combat-feel is proposed in `requests/prod-combat-feel.md`.
+- `scenes/dungeon/tests/test_vault_fight.gd` 13/13; barrow suites unchanged (ws8 occupants 11/11, ws8b hooks 10/10,
+  ws8b save 11/11, ws8c lurk 6/6, barrow halls 10/10, valley barrow 7/7).
+- Frames: `r7_vault_bones_before_seal.png` (the bones are small and dull on the floor beyond the brazier: hard to see),
+  `r7_vault_opening_after_seal.png` (two up behind the brazier, a third rising), `r7_vault_skeleton.png`. There is one
+  skeleton look: the bestiary draws one mesh per species.
+
+### The hamlet's physics step
+`tools/visual_audit/physics_probe.gd` (headless; each state between two all-on runs). The hamlet has 50 resident
+character bodies, 561 areas (none monitoring), 573 static bodies, 1188 shapes; the valley 5 bodies and 55 areas.
+- Steady physics frame: hamlet about 6 ms, valley about 1.5 ms (spikes of 15 to 70 ms in some runs came and went
+  with other lanes' Godot runs on the same PC: the all-on rows around them moved as much).
+- Residents stopped: about 2 ms. Residents' bodies out of collision (scripts running), all areas off, animals off (the
+  hamlet has none): no change. The cost is the residents' own scripts, not the physics server.
+- One tick of every resident, timed: 1.2 ms (2.4 ms on a loaded PC). Two full-sim residents 120 us each; five posed
+  every tick within 10 m, 59 us each; the 10 to 24 m band was the largest share; a posed step is anim 24 us + rig
+  pose 17 us + schedule 2 us.
+- Done: that band now poses at 20 Hz (was 30), and residents past 12 m leave the physics world (collision layer and
+  mask 0, back within 12 m with 2 m of hysteresis): pairs 114 to 32, islands 23 to 9. The frame time did not move
+  beyond the noise; the rest of the ~4 ms the residents cost when running lies below their tick (their child nodes),
+  which the probe does not split yet.
+
 ## Round five (2026-12-17)
 
 ### Dual-paraboloid lamp shadows, switched on

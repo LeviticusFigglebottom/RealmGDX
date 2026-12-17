@@ -12,6 +12,8 @@ extends SceneTree
 
 const PHYS_FRAMES := 240
 const SETTLE_FRAMES := 40
+const SETTLE_S := 20.0
+const FAR_M := 25.0                   # "far away" for the residents_far_still state
 
 var _out := "user://physics_probe"
 var _only: PackedStringArray = []
@@ -166,21 +168,19 @@ func _measure(sc: String, state: String) -> Dictionary:
 
 
 func _probe(sc: String, w: Node) -> void:
-	await _phys_frames(SETTLE_FRAMES)
+	await _seconds(SETTLE_S)                  # the load's own settling (paths, first plans) is not the steady state
 	var g := _groups(w)
 	var counts := _counts(sc, g)
 	print("physics_probe: COUNTS ", JSON.stringify(counts))
 	_rows.append(counts)
+	var player: Node3D = g.player as Node3D
+	# Each state is measured between two all-on measurements, so a cost that drifts with time shows as drift.
 	await _measure(sc, "all_on")
-
-	var keep: Array = []
-	for n: Node in g.residents:
-		keep.append(n.process_mode)
-		n.process_mode = Node.PROCESS_MODE_DISABLED
-	await _measure(sc, "residents_still")
-	for i in (g.residents as Array).size():
-		(g.residents[i] as Node).process_mode = keep[i]
-
+	await _with_off(sc, "residents_still", g.residents, func(n: Node) -> bool: return true)
+	await _measure(sc, "all_on")
+	await _with_off(sc, "residents_far_still", g.residents, func(n: Node) -> bool:
+		return player != null and (n as Node3D).global_position.distance_to(player.global_position) > FAR_M)
+	await _measure(sc, "all_on")
 	var layers: Array = []
 	for n: CollisionObject3D in g.residents:
 		layers.append([n.collision_layer, n.collision_mask])
@@ -190,7 +190,7 @@ func _probe(sc: String, w: Node) -> void:
 	for i in (g.residents as Array).size():
 		(g.residents[i] as CollisionObject3D).collision_layer = layers[i][0]
 		(g.residents[i] as CollisionObject3D).collision_mask = layers[i][1]
-
+	await _measure(sc, "all_on")
 	var am: Array = []
 	for a: Area3D in g.areas:
 		am.append([a.monitoring, a.monitorable])
@@ -200,13 +200,67 @@ func _probe(sc: String, w: Node) -> void:
 	for i in (g.areas as Array).size():
 		(g.areas[i] as Area3D).set_deferred(&"monitoring", am[i][0])
 		(g.areas[i] as Area3D).set_deferred(&"monitorable", am[i][1])
+	await _measure(sc, "all_on")
+	await _with_off(sc, "animals_off", g.animals, func(n: Node) -> bool: return true)
+	await _measure(sc, "all_on")
+	if not (g.residents as Array).is_empty():
+		_resident_costs(sc, g.residents)
 
-	var ak: Array = []
-	for n: Node in g.animals:
-		ak.append(n.process_mode)
-		n.process_mode = Node.PROCESS_MODE_DISABLED
-	await _measure(sc, "animals_off")
-	for i in (g.animals as Array).size():
-		(g.animals[i] as Node).process_mode = ak[i]
 
-	await _measure(sc, "all_on_again")
+## Where one resident's physics tick goes: each resident's own tick timed as it runs now (its tier), then the parts
+## of a posed kinematic step (schedule sample, animator, rig pose) timed on their own. Microseconds per call.
+func _resident_costs(sc: String, residents: Array) -> void:
+	var tiers := {}
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	for a: Node in residents:
+		var tier := "full_sim" if bool(a.get("full_sim")) else ("kin_every_tick" if float(a.get("pose_every")) <= 0.0 else "kin_%dhz" % roundi(1.0 / float(a.get("pose_every"))))
+		a.set_physics_process(false)
+		var t0 := Time.get_ticks_usec()
+		for i in 30:
+			a.call(&"tick", dt)
+		var us := float(Time.get_ticks_usec() - t0) / 30.0
+		a.set_physics_process(true)
+		var e: Dictionary = tiers.get(tier, {"n": 0, "us": 0.0})
+		e.n = int(e.n) + 1
+		e.us = float(e.us) + us
+		tiers[tier] = e
+	var total := 0.0
+	for k: String in tiers:
+		var e: Dictionary = tiers[k]
+		total += float(e.us)
+		e["us_each"] = snappedf(float(e.us) / float(e.n), 0.1)
+		e.us = snappedf(float(e.us), 0.1)
+	var a0: Node = residents[0]
+	var parts := {}
+	var t1 := Time.get_ticks_usec()
+	for i in 50:
+		HamletSchedule.sample_at(a0.get("schedule_plan"), fposmod(float(a0.get("day_t")), 1.0))
+	parts["schedule_sample_us"] = snappedf(float(Time.get_ticks_usec() - t1) / 50.0, 0.1)
+	var anim: Object = a0.get("anim")
+	var pose: Dictionary = {}
+	t1 = Time.get_ticks_usec()
+	for i in 50:
+		pose = anim.call(&"evaluate", dt)
+	parts["anim_evaluate_us"] = snappedf(float(Time.get_ticks_usec() - t1) / 50.0, 0.1)
+	t1 = Time.get_ticks_usec()
+	for i in 50:
+		a0.call(&"_pose", pose)
+	parts["rig_pose_us"] = snappedf(float(Time.get_ticks_usec() - t1) / 50.0, 0.1)
+	var row := {"scene": sc, "state": "resident_costs", "tiers": tiers, "sum_us_per_tick": snappedf(total, 0.1), "parts": parts}
+	print("physics_probe: ROW ", JSON.stringify(row))
+	_rows.append(row)
+
+
+## Stops (process off) the nodes of `pool` that `pick` accepts, measures, and restores them.
+func _with_off(sc: String, state: String, pool: Array, pick: Callable) -> void:
+	var off: Array = []
+	var keep: Array = []
+	for n: Node in pool:
+		if pick.call(n):
+			off.append(n)
+			keep.append(n.process_mode)
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+	var row := await _measure(sc, state)
+	row["stopped"] = off.size()
+	for i in off.size():
+		(off[i] as Node).process_mode = keep[i]

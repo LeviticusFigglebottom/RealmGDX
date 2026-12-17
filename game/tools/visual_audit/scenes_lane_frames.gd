@@ -624,13 +624,28 @@ func _vault_fight_frames(w: Node) -> void:
 			best.cell_to_world(rec.cell as Vector3).distance_to(hero.global_position)])
 	mid /= maxf(1.0, float(best.occupants.size()))
 	var cam: Camera3D = hpc.get("cam")
+	# A camera over the hero's shoulder, turned to the bones: the first spot around the hero (behind it first) with
+	# a clear line from the hero's head and to the bones, so no pillar or the hero's own shield fills the frame.
+	hpc.call(&"set_view", &"tp")
 	hpc.set("camera_override", true)
+	var space := (hero as Node3D).get_world_3d().direct_space_state
 	var from_hero := func() -> void:
 		var d := mid - hero.global_position
 		d.y = 0.0
 		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
-		cam.global_position = hero.global_position - d * 2.6 + Vector3(0, 2.1, 0)
-		cam.look_at(mid + Vector3(0, 0.6, 0), Vector3.UP)
+		var head := hero.global_position + Vector3(0, 1.6, 0)
+		var pick := head - d * 1.5 + Vector3(0, 0.8, 0)
+		for k in 12:
+			var ang := (float(k + 1) / 2) * 0.45 * (1.0 if k % 2 == 0 else -1.0)
+			var back := (-d).rotated(Vector3.UP, ang)
+			var c := head + back * 2.4 + Vector3(0, 0.9, 0)
+			var q1 := PhysicsRayQueryParameters3D.create(head, c)
+			var q2 := PhysicsRayQueryParameters3D.create(c, mid + Vector3(0, 0.6, 0))
+			if space.intersect_ray(q1).is_empty() and space.intersect_ray(q2).is_empty():
+				pick = c
+				break
+		cam.global_position = pick
+		cam.look_at(mid + Vector3(0, 0.5, 0), Vector3.UP)
 	from_hero.call()
 	await _frames(12)
 	await _save("vault_fight_01_bones")
