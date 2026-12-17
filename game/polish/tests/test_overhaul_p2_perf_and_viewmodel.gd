@@ -392,6 +392,13 @@ func _run_preset_sweep() -> Dictionary:
 		GraphicsQualityT.ULTRA: 220.0,
 	}
 
+	# A second environment that opted into volumetric fog keeps it on High and Ultra and loses it on Low and Medium.
+	var we_vol := WorldEnvironment.new()
+	we_vol.environment = Environment.new()
+	we_vol.environment.volumetric_fog_enabled = true
+	var vol_holder := Node.new()
+	vol_holder.add_child(we_vol)
+	scene.add_child(vol_holder)
 	for pid: int in [GraphicsQualityT.LOW, GraphicsQualityT.MEDIUM, GraphicsQualityT.HIGH, GraphicsQualityT.ULTRA]:
 		var res := GraphicsQualityT.apply_to_scene(scene, pid, vp)
 		var pname := GraphicsQualityT.preset_name(pid)
@@ -405,7 +412,9 @@ func _run_preset_sweep() -> Dictionary:
 		_check(we.environment.ssao_enabled == bool(cfg["ssao_enabled"]), "gq.%s_ssao" % pname)
 		_check(we.environment.sdfgi_enabled == bool(cfg["sdfgi_enabled"]), "gq.%s_sdfgi" % pname)
 		_check(we.environment.glow_enabled == bool(cfg["glow_enabled"]), "gq.%s_glow" % pname)
-		_check(we.environment.volumetric_fog_enabled == bool(cfg["volumetric_fog_enabled"]), "gq.%s_vol_fog" % pname)
+		# The scene authored no volumetric fog, so no preset turns it on (it would be Godot's default white volume).
+		_check(not we.environment.volumetric_fog_enabled, "gq.%s_vol_fog_not_invented" % pname)
+		_check(we_vol.environment.volumetric_fog_enabled == bool(cfg["volumetric_fog_enabled"]), "gq.%s_vol_fog_authored" % pname)
 
 		var all_fade_on := true
 		var shadowed_count := 0

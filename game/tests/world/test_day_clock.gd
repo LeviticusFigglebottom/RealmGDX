@@ -332,11 +332,11 @@ func _test_labels() -> void:
 	print("\n-- 6. get_time_of_day_label --")
 	var want := {
 		0.0: "Starlit Night", 4.99: "Starlit Night", 5.0: "Early Dawn", 8.5: "Crisp Morning", 12.0: "High Sun",
-		16.0: "Golden Afternoon", 19.5: "Amber Dusk", 21.0: "Starlit Night", 23.99: "Starlit Night",
+		16.0: "Golden Afternoon", 18.0: "Amber Dusk", 19.0: "Amber Dusk", 19.5: "Blue Dusk", 20.0: "Blue Dusk", 21.0: "Starlit Night", 23.99: "Starlit Night",
 	}
 	var all_ok := true
 	for h: float in want.keys():
 		if AtmosphereRigT.time_of_day_label_for_hour(h) != String(want[h]):
 			all_ok = false
 			print("    %.2f -> %s (want %s)" % [h, AtmosphereRigT.time_of_day_label_for_hour(h), String(want[h])])
-	_ok("LABEL", all_ok, "the label follows the hour with the banner's existing wording (9 hours checked)", "ok=%s" % str(all_ok))
+	_ok("LABEL", all_ok, "the label follows the hour with the banner's existing wording (12 hours checked)", "ok=%s" % str(all_ok))

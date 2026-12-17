@@ -38,6 +38,7 @@ var _shadow_used := {}             # species -> slots written at the last refres
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
+var fires: Array = []                # open flames: [place, size]
 var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
@@ -180,6 +181,8 @@ func _build_terrain() -> void:
 const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0
+const RING_LEAN := 0.05      # a step's side is lit as the slope it belongs to: lit as a wall, every step turned from
+                             # the sun was a dark dash, row upon row across the mountain
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
@@ -272,7 +275,7 @@ func _build_far_ring() -> void:
 			var y2 := float(h2) * RING_STEP
 			var xa := float(i2) * cell - half0
 			var xb := xa + cell
-			var sc: Color = top[i2] * 0.9
+			var sc: Color = top[i2] * 0.985
 			var nbs: Array[int] = [
 				(row[i2 - 1] if i2 > 0 else h2), (row[i2 + 1] if i2 < n - 1 else h2),
 				((rows[j - 1] as PackedInt32Array)[i2] if j > 0 else h2), ((rows[j + 1] as PackedInt32Array)[i2] if j < n - 1 else h2)]
@@ -284,10 +287,10 @@ func _build_far_ring() -> void:
 					continue
 				var yb := float(nh) * RING_STEP
 				match d:
-					0: quad.call(Vector3(xa, y2, z0), Vector3(xa, y2, z1), Vector3(xa, yb, z1), Vector3(xa, yb, z0), Vector3.LEFT, sc)
-					1: quad.call(Vector3(xb, y2, z1), Vector3(xb, y2, z0), Vector3(xb, yb, z0), Vector3(xb, yb, z1), Vector3.RIGHT, sc)
-					2: quad.call(Vector3(xb, y2, z0), Vector3(xa, y2, z0), Vector3(xa, yb, z0), Vector3(xb, yb, z0), Vector3.FORWARD, sc)
-					3: quad.call(Vector3(xa, y2, z1), Vector3(xb, y2, z1), Vector3(xb, yb, z1), Vector3(xa, yb, z1), Vector3.BACK, sc)
+					0: quad.call(Vector3(xa, y2, z0), Vector3(xa, y2, z1), Vector3(xa, yb, z1), Vector3(xa, yb, z0), (Vector3.UP + Vector3.LEFT * RING_LEAN).normalized(), sc)
+					1: quad.call(Vector3(xb, y2, z1), Vector3(xb, y2, z0), Vector3(xb, yb, z0), Vector3(xb, yb, z1), (Vector3.UP + Vector3.RIGHT * RING_LEAN).normalized(), sc)
+					2: quad.call(Vector3(xb, y2, z0), Vector3(xa, y2, z0), Vector3(xa, yb, z0), Vector3(xb, yb, z0), (Vector3.UP + Vector3.FORWARD * RING_LEAN).normalized(), sc)
+					3: quad.call(Vector3(xa, y2, z1), Vector3(xb, y2, z1), Vector3(xb, yb, z1), Vector3(xa, yb, z1), (Vector3.UP + Vector3.BACK * RING_LEAN).normalized(), sc)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -307,7 +310,7 @@ func _build_far_ring() -> void:
 	LoadTrace.add("far_ring.quads_mesh", lt)
 
 
-## A far-ring cell's top colour (its sides are this * 0.9). Pure; the ring's worker rows call it.
+## A far-ring cell's top colour (its sides are this * 0.985). Pure; the ring's worker rows call it.
 ## `fi`, `fj`: the cell on the 8 m lattice that starts at world -1024 (fractions allowed); `haze_t`: how far toward
 ## the haze, 0..0.62, which the caller measures from the edge of the ground the viewer can stand on.
 static func _ring_colour(h: int, fi: float, fj: float, cols: PackedColorArray, haze: Color, haze_t: float) -> Color:
@@ -824,7 +827,41 @@ func _cover_task(t: int, out: Array) -> void:
 				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
 				(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
 			(fam[vname] as Array).append(xf)
+	_kerb_grass(ti, tj, low_set, fam, tints)
 	out[t] = [fam, tints]
+
+
+## Grass that leans over the village's kerbs in clumps, so the lawn's border is broken turf and not a flight of cell
+## steps. The tile's own low forms: no mesh and no draw call more.
+func _kerb_grass(ti: int, tj: int, low_set: Array, fam: Dictionary, tints: Dictionary) -> void:
+	const STEP := 0.625
+	const PER_TILE := 103
+	var s := world_seed
+	for pj in PER_TILE:
+		for pi in PER_TILE:
+			var gi := ti * PER_TILE + pi
+			var gj := tj * PER_TILE + pj
+			var x := snappedf(-256.0 + float(ti) * 64.0 + (float(pi) + 0.25 + 0.5 * _h2(gi, gj, s + 141)) * STEP, 1.0 / 16.0)
+			var z := snappedf(-256.0 + float(tj) * 64.0 + (float(pj) + 0.25 + 0.5 * _h2(gi, gj, s + 142)) * STEP, 1.0 / 16.0)
+			if x * x + z * z > (F.TOWN_R + 4.0) * (F.TOWN_R + 4.0):
+				continue
+			var road := field.road_edge_at(x, z)
+			if road < 0.06 or road > 0.62 or field.square_weight(x, z) > 0.0:
+				continue
+			var mat := field.mat_at(x, z)
+			if mat != F.Mat.VERGE and mat != F.Mat.MEADOW and mat != F.Mat.LUSH:
+				continue
+			if _h2(gi, gj, s + 143) > 0.28 + 1.1 * F._sstep(0.36, 0.60, ValleyLandscapeBuilder._vnoise(x * 0.33 + 1.0, z * 0.33 - 3.0, s + 619)):
+				continue
+			if not field.is_flat(x, z, 0.5, 0.5) or not _clear_of_keepouts(x, z, 0.4):
+				continue
+			var vname := String(low_set[int(_h2(gi, gj, s + 144) * 2.99)])
+			var big := 0.55 + 0.35 * _h2(gi, gj, s + 145)
+			(fam[vname] as Array).append(Transform3D(Basis(Vector3.UP, float(int(_h2(gi, gj, s + 146) * 4.0)) * PI * 0.5).scaled(Vector3.ONE * big),
+					Vector3(x, field.height_at(x, z), z)))
+			var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
+			var k := 1.04 + 0.12 * _h2(gi, gj, s + 147)
+			(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
 
 
 func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = []) -> MultiMeshInstance3D:
@@ -1155,6 +1192,8 @@ func _build_dressing() -> void:
 			wmi.visibility_range_end = 160.0
 			root.add_child(wmi)
 			mill_wheel = wmi
+		for fl: Dictionary in pf.get("flames", []):
+			fires.append([xf * (fl["pos"] as Vector3), float(fl["size"])])
 		if visuals:
 			for l: Dictionary in pf["lights"]:
 				var ol := OmniLight3D.new()
@@ -1348,6 +1387,7 @@ func _build_dressing() -> void:
 			root.add_child(bbody)
 	if visuals:
 		_build_smoke(root)
+		_build_fires(root)
 	stats["t_commit"] = Time.get_ticks_msec() - tt
 
 
@@ -1393,6 +1433,40 @@ func _build_smoke(root: Node3D) -> void:
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
 	root.add_child(mmi)
 	stats["chimneys"] = chimneys.size()
+
+
+## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
+## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
+func _build_fires(root: Node3D) -> void:
+	if fires.is_empty():
+		return
+	var counts: Array = fires.map(func(f: Array) -> int: return 8 if float(f[1]) < 0.5 else 42)
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE / 16.0
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://rendering/voxel_fire.gdshader")
+	cube.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = cube
+	mm.instance_count = int(counts.reduce(func(a: int, b: int) -> int: return a + b, 0))
+	var i := 0
+	for fi in fires.size():
+		var n: int = counts[fi]
+		for k in n:
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, fires[fi][0]))
+			mm.set_instance_custom_data(i, Color(fposmod(float(k) / float(n) + _h2(fi, k, 23) * 0.05, 1.0),
+					0.0 if n < 10 or k % 2 == 0 else (0.5 if k % 4 == 1 else 1.0), _h2(fi, 3, 29), float(fires[fi][1]) / 4.0))
+			i += 1
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "ValleyFires"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
+	root.add_child(mmi)
+	stats["fires"] = fires.size()
+
 
 # ------------------------------------------------------------------ water
 
@@ -1560,8 +1634,8 @@ static func water_material(level: float) -> ShaderMaterial:
 	return wm
 
 
-## Where the falls land: drops thrown up, and a slow soft mist that drifts off the pool. Two particle systems (two draw
-## calls), drawn only near enough to see them. Both take the sun's colour.
+## Where the falls land: drops thrown up (particles), a slow soft mist that drifts off the pool, and the rocks at the
+## sheet's two sides. Three draw calls; the first two are drawn only near enough to see them.
 func _build_falls_spray() -> void:
 	var at := Vector3((FALLS_X0 + FALLS_X1) * 0.5, field.water_level + 0.1, float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]))
 	var half := (FALLS_X1 - FALLS_X0) * 0.5 - 2.0
@@ -1578,25 +1652,69 @@ func _build_falls_spray() -> void:
 	drops.color_ramp = _fade_ramp(Color(0.95, 0.98, 1.0), 0.0, 0.9)
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * 0.07
-	box.material = _spray_material(false)
+	box.material = _spray_material()
 	_falls_particles("FallsSpray", drops, box, 260, 0.95, at, 90.0)
-	var mist := ParticleProcessMaterial.new()
-	mist.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	mist.emission_box_extents = Vector3(half, 0.3, 0.8)
-	mist.direction = Vector3(0.0, 0.7, 1.0)
-	mist.spread = 25.0
-	mist.initial_velocity_min = 0.35
-	mist.initial_velocity_max = 0.9
-	mist.gravity = Vector3(0.0, 0.05, 0.0)
-	mist.scale_min = 0.7
-	mist.scale_max = 1.5
-	mist.angle_min = -180.0
-	mist.angle_max = 180.0
-	mist.color_ramp = _fade_ramp(Color(0.93, 0.97, 1.0), 0.25, 0.17)
-	var puff := QuadMesh.new()
-	puff.size = Vector2(3.6, 3.0)
-	puff.material = _spray_material(true)
-	_falls_particles("FallsMist", mist, puff, 30, 5.0, at + Vector3(0.0, 0.7, 0.3), 160.0)
+	_build_falls_mist(at, half)
+	_build_falls_rocks()
+
+
+## Soft drifting mist: one MultiMesh of wide cards (falls_mist.gdshader), most along the pool, some on the two ledges.
+func _build_falls_mist(at: Vector3, half: float) -> void:
+	const CARDS := 46
+	var quad := QuadMesh.new()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://world/grammar/falls_mist.gdshader")
+	sm.render_priority = 2                            # after the sheet
+	quad.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = CARDS
+	for k in CARDS:
+		var from := Vector3(lerpf(-half - 0.6, half - 1.2, (float(k) + _h2(k, 1, 31)) / float(CARDS)), 0.0, 0.0)
+		var big := 1.0
+		if k % 4 == 3:
+			var d: Array = FALLS_DROPS[(k / 4) % 2]
+			from.y = float(d[2]) - at.y
+			from.z = float(d[0]) + float(d[3]) - at.z
+			big = 0.6
+		mm.set_instance_transform(k, Transform3D(Basis.IDENTITY, from))
+		mm.set_instance_custom_data(k, Color(_h2(k, 2, 37), big * (0.8 + 0.4 * _h2(k, 3, 41)), _h2(k, 4, 43), _h2(k, 5, 47)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "FallsMist"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.custom_aabb = AABB(Vector3(-14.0, -2.0, -11.0), Vector3(28.0, 18.0, 22.0))
+	mmi.visibility_range_end = 170.0
+	mmi.position = at
+	add_child(mmi)
+
+
+## Wet boulders where the sheet meets the cliff, at the foot and on each ledge, so water ends among rock and not along a
+## cut edge. [x, z, scale, quarter turns]; each sits in the ground or the water under it. One draw call, no collision
+## (they stand in the falls, behind the pool).
+const FALLS_ROCKS: Array = [[-77.6, -164.7, 1.0, 0], [-79.3, -164.2, 0.62, 1], [-78.2, -168.9, 0.8, 2], [-77.9, -172.9, 0.75, 3],
+	[-91.6, -164.8, 0.95, 2], [-90.2, -164.1, 0.55, 3], [-91.4, -168.8, 0.75, 1], [-91.5, -172.8, 0.7, 0], [-85.2, -164.0, 0.5, 1]]
+
+
+func _build_falls_rocks() -> void:
+	var rock: Mesh = Craft.new().build_prop("falls_rock", 1)["mesh"]
+	for si in rock.get_surface_count():
+		rock.surface_set_material(si, material())
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = rock
+	mm.instance_count = FALLS_ROCKS.size()
+	for i in FALLS_ROCKS.size():
+		var r: Array = FALLS_ROCKS[i]
+		var bed := float(field.cell_h(int(floor((float(r[0]) + 256.0) * 4.0)), int(floor((float(r[1]) + 256.0) * 4.0)))) * 0.25
+		var y := maxf(minf(bed, 8.0), field.water_level - 0.9)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(r[3]) * PI * 0.5).scaled(Vector3.ONE * float(r[2])), Vector3(r[0], y - 0.15, r[1])))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "FallsRocks"
+	mmi.multimesh = mm
+	add_child(mmi)
 
 
 static func _fade_ramp(col: Color, peak_at: float, alpha: float) -> GradientTexture1D:
@@ -1610,29 +1728,12 @@ static func _fade_ramp(col: Color, peak_at: float, alpha: float) -> GradientText
 	return t
 
 
-static func _spray_material(soft: bool) -> StandardMaterial3D:
+static func _spray_material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	m.vertex_color_use_as_albedo = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	if soft:
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		m.billboard_keep_scale = true
-		m.proximity_fade_enabled = true
-		m.proximity_fade_distance = 1.2
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 1))
-		g.set_color(1, Color(1, 1, 1, 0))
-		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
-		var t := GradientTexture2D.new()
-		t.gradient = g
-		t.fill = GradientTexture2D.FILL_RADIAL
-		t.fill_from = Vector2(0.5, 0.5)
-		t.fill_to = Vector2(0.5, 0.0)
-		t.width = 64
-		t.height = 64
-		m.albedo_texture = t
 	return m
 
 
