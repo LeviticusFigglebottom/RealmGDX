@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow,draws
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
@@ -115,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "feet", "herd", "wolf", "yard", "pens", "road", "pack", "barrow"]:
+	for part: String in ["turn", "gaits", "feet", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -461,3 +461,29 @@ func _barrow() -> void:
 			cam.global_position = at + Vector3(sin(yaw2), 0.0, cos(yaw2)) * 2.6 + Vector3(0, 0.8, 0)
 			cam.look_at(at + Vector3(0, 0.4, 0))
 			await _shot("barrow_%s_%d" % [act, i])
+
+
+## Draw calls from eye height, eight headings a place: with the tame animals and their pens, and with them hidden.
+func _draws() -> void:
+	var yard := lv.ai_director.yard
+	for id: String in ["village_well", "harrows_paddock", "cow_field", "sheep_fold"]:
+		var at: Vector3 = lv.world.get_landmarks()[id] if not yard.pens.pens.has(id) else Vector3.ZERO
+		if yard.pens.pens.has(id):
+			var pen: Dictionary = yard.pens.pens[id]
+			at = Vector3((pen["centre"] as Vector2).x, 0.0, (pen["centre"] as Vector2).y + (pen["half"] as Vector2).y + 5.0)
+		_stand(at)
+		await _frames(40)
+		var sum := [0, 0]
+		var worst := [0, 0]
+		for i in 8:
+			var yaw := TAU * i / 8.0
+			cam.global_position = _ground(at.x, at.z) + Vector3(0.0, 1.7, 0.0)
+			cam.look_at(cam.global_position + Vector3(sin(yaw), -0.08, cos(yaw)))
+			for k in 2:
+				yard.visible = k == 0
+				await _frames(4)
+				var n := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+				sum[k] += n
+				worst[k] = maxi(worst[k], n)
+		yard.visible = true
+		print("draws %s: mean %.0f worst %d; without the stock and pens %.0f, %d" % [id, sum[0] / 8.0, worst[0], sum[1] / 8.0, worst[1]])

@@ -72,6 +72,13 @@ func _run() -> void:
 				through.append("%s at (%.1f, %.1f)" % [id, k.x, k.y])
 	_ok("PENS", "every pen of the data stands whole", y.pens.pens.size() == rows.size() and gaps == 0, "%d of %d, %d gaps" % [y.pens.pens.size(), rows.size(), gaps])
 	_ok("PENS", "no rail runs through a rick, a cart or a stall", through.is_empty(), str(through))
+	var before := _terrain(lv)
+	var again := StockPens.new()
+	root.add_child(again)
+	again.setup(lv.world, rows, lv.world.get_landmarks(), TownNav.new(), Callable(), false)
+	_ok("PENS", "building them moves no terrain digest", again.pens.size() == rows.size() and int(again.counts["pieces"]) > 300 and _terrain(lv) == before, "%d pieces, terrain %s" % [int(again.counts["pieces"]), before.left(12)])
+	root.remove_child(again)
+	again.free()
 	var out_of: Array[String] = []
 	for b in y.beasts:
 		if b.pen != "" and not y.pens.inside(b.pen, b.pos):
@@ -195,3 +202,16 @@ func _walled(y: YardAnimals) -> Array:
 		if not y._open(b.pos) and y.nav.box_index_at(b.pos, 0.1) >= 0:
 			out.append("%s %s" % [b.species, b.pos])
 	return out
+
+
+## Hash of the ground as it stands: the world's digest, the field's own, and every height, material and road cell.
+func _terrain(lv: LivingValley) -> String:
+	var f: Variant = lv.world.landscape.voxel_field
+	var c := HashingContext.new()
+	c.start(HashingContext.HASH_SHA256)
+	c.update(("%s|%s" % [lv.world.landscape_digest, f.digest()]).to_utf8_buffer())
+	for t in f.TILES * f.TILES:
+		c.update((f.tiles_h[t] as PackedInt32Array).to_byte_array())
+		c.update(f.tiles_m[t] as PackedByteArray)
+		c.update(f.tiles_r[t] as PackedByteArray)
+	return c.finish().hex_encode()

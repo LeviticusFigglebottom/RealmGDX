@@ -90,8 +90,9 @@ func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
 ## Who uses what
 
 - **Bramble** (`game/mounts/horse_body.gd`): gait phase comes from the ride's own stride, so `footfall` and the hooves
-  agree. The irons are drawn to the rider's soles and the reins to his hands wherever his limbs are, so a change of leg
-  length needs no change here. The rest places are data (`points`).
+  agree. The treads go to the balls of the rider's feet and the reins to his grip sockets, in the same frame, wherever his
+  limbs are. The sole comes from his own rest pose, so a change of leg or boot needs no change here. The rest places are
+  data (`points`). `hoof_dust.gd` throws grit in the colour of the ground; on setts that is stone, with the stone hoof.
 - **Wolves**: `prowl` circling with eyes on the quarry; `crouch` through the wind-up on the attack's own clock (he
   drops, sinks back on his haunches with ears flat and hackles up, and rocks back once more before he goes); `lunge`,
   `recover`, `hurt`, `howl`. The rules turn a circling wolf to face its quarry; it is drawn walking the way it goes.
@@ -103,46 +104,44 @@ func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
 - **Tame animals**: cattle, goats and sheep keep to grass (`grass_only`), nobody stands in a tree, one dog greets at a
   time, and a rider is greeted from beside the horse (horses are in the group `horses`).
 
+## Voices
+
+`CreatureVoices` (`game/creatures/creature_voices.gd`) listens for the animals near the local player and asks for a sound;
+`WorldAudioBridge` plays it at the animal, on the effects bus, and the caption goes through `SoundBank` like every other.
+
+- **Calls are data:** `data/ai/animal_voices.json` has a row per species: `idle`, `clip` (the cockerel's crow goes with its clip),
+  `greet`, `alarm`, `foot`, each with its cues, reach, pauses and caption.
+- **Quiet by rule:** 4 s at least between any two idle calls, never the same take twice running, no two of one species together, and
+  a caption only within 28 m.
+- **Level:** `tools/audio_synth/voice_levels.py` sets every `db` from the measured loudness; `--check` fails if one has drifted.
+- **Bramble** nickers when her rider comes back to her and neighs when a fight starts within 25 m (`game/mounts/horse_voice.gd`).
+- **Dungeon rats and bats** keep the cues they had. The wolves' and spiders' hurt and wind-up sounds are asked of combat-feel.
+
 ## Standing on stepped ground
 
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-17, with integration aa8059c2 merged in)
+## Gates (2026-12-17, with integration 0df08346 merged in)
 
-| Gate | Result |
-| --- | --- |
-| `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, hoofbeats, mod pack) | 157/157 |
-| `ai/tests/test_yard_animals.gd` (grass, level feet, greeting, night, draws) | 13/13 |
-| test_horse_ride, test_valley_mounts | 39/39, 98/98 |
-| test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
-| ws8 occupants, species hooks, lurk lock, ranged spells, valley barrow; ws9b casters | 11, 10, 6, 8, 5; 27, all pass |
-| raw RNG suite (12/12), player singleton lint, shipped caches (4/4) | pass |
-| raw RNG lint, input lint on `game`, save audit, ai_props (run on 38342b39) | clean |
-| test_overhaul_p6b_live_combat | 8/10: P6B-08 and P6B-09, listed as older failures in `docs/prod/combat-feel/README.md` |
-| data_tools_ci (run on 38342b39) | 54/55: the count in `docs/FORK_DRIFT.md` needs `fork_drift.py --write-doc`, left to the merge |
+@@GATES@@
 
-Draw calls, mean and worst of eight headings, on foot (integration 38342b39, then with this lane and its 35 tame animals; not
-measured again after the aa8059c2 merge):
+Draw calls from eye height, mean and worst of eight headings, with the tame animals and their fences and with them hidden:
 
-| Place | Before | Now |
-| --- | --- | --- |
-| Square | 224 / 260 | 223 / 259 |
-| Farm | 229 / 293 | 227 / 294 |
-| Smithy | 234 / 296 | 230 / 297 |
-| Deer wood | 217 / 293 | 199 / 277 |
-| South road | 230 / 277 | 219 / 264 |
+@@DRAWS@@
 
 ## Frames
 
-In `frames/`: `before_and_after`, `bramble_turnaround`, `bramble_at_ease`, `gaits`, `herd`, `wolf_attack`, `barrow_spider`,
-`village_and_farm`. The barrow is lit by a lamp the tool brings.
+In `frames/`: `before_and_after`, `bramble_turnaround`, `bramble_at_ease`, `irons_and_dust` (feet on the treads from both sides at
+halt, walk, trot, gallop; then the dust), `gaits`, `herd`, `wolf_attack`, `barrow_spider`, `village_and_farm`, `pens`,
+`rats_bats_mules`. The barrow and some of the dungeon frames are lit by a lamp the tool brings.
 
-`game/tools/creatures/creature_frames.gd` takes them in the live valley:
-`godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road,barrow`
+`game/tools/creatures/creature_frames.gd` takes them in the live valley, `vermin_frames.gd` in the dungeon:
+`godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow`.
+Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the draw counts.
 
 ## Still open
 
-- The rider is the old one; prod-people's longer legs come in a second merge (notes in the lane's requests file).
-- Rats and bats are on the kit and pass its tests, but were not photographed in play. No pack mule was caught on the road.
-- The tame animals have no voices yet.
+- **Canopies** can hide the circling wolves. The proposal for one shared fade rule is in combat-feel's requests file and has no answer yet.
+- **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat.
+- **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.
