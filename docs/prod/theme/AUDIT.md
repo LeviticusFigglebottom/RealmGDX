@@ -268,6 +268,14 @@ leaf colours among `crown`/`gold`/`book` hits: 9 of 1,288, none in the top. Two 
   scope; nothing reads voxel grids, palette groups or volumes, so box, low-poly and shader models are counted
   alike (STYLE_RULES section 1).
 
+**Later heads.** `e5dcbf03` (shipped world caches) added no gated finding (audit-only: `game/scenes/launcher.gd` rule
++2, `game/scenes/inn/inn_evening.gd` noun +32). `aa8059c2` (prod-scenes round four) rewrote hamlet work-site picking;
+the merge kept this lane's `workplace_first` group in the new `_work_at_yard` and brought one new finding:
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 45 | S2 | `game/world/hamlet/hamlet_schedule.gd:25-42` `WORK_ORDER` / `WORK_ORDER_DEFAULT` (integration `aa8059c2`) | which trade works at which site kind (`smith`, `innkeep`, `bard`, `baker`... -> barn, stall, farm, craft, yard); the lint sees only `bard` | rule | A theme's trades (`flint_knapper`, `gatherer`) get the default order; its sites are fine (kinds are neutral). Move the table verbatim to `structures/hamlet_roles.json` (`work_order`, `work_order_default`) read by `HamletTheme`, with the fixture theme given the keys. Owed (PC lane code hours old; baselined +1). |
+
 ## What a prehistoric run would see today
 
 Booting `--theme prehistoric` registers the prehistoric `ThemeRegistry` pack, swaps the UI skin, and then
