@@ -658,3 +658,16 @@ func _test_migrated_loaders() -> void:
 	AiData.clear_cache()
 	_check(_json(AiData.load_doc("wildlife")) == core_wild, "loader.ai.core_again_without_pack")
 	AiData.clear_cache()
+
+	# WorldGrammar (data/world/*.json) reads its two documents through DataPacks.
+	var vig0 := DataRoot.load_json(WorldGrammar.CATALOGUE_REL) as Dictionary
+	var first_type := String(vig0["types"][0]["name"])
+	var vig_pack := _make_pack("loaders", "vignette_pack", {"world/roadside_vignettes.json": {"types": [
+		{"name": first_type, "$pack": "remove"}]}})
+	DataPacks.configure({"pack_dirs": [vig_pack]})
+	var vig := DataPacks.load_json(WorldGrammar.CATALOGUE_REL) as Dictionary
+	_check((vig["types"] as Array).size() == (vig0["types"] as Array).size() - 1
+			and String(vig["types"][0]["name"]) != first_type, "loader.world_grammar.keyed_by_name")
+	_check(FileAccess.get_file_as_string("res://world/grammar/world_grammar.gd").contains("DataPacks.load_json(CATALOGUE_REL)"),
+			"loader.world_grammar.reads_through_resolver")
+	DataPacks.reset()
