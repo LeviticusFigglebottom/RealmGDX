@@ -8,6 +8,7 @@ extends SceneTree
 ##   FL06  the Flagon's lamp hangs over its door, dark at noon, lit at dusk, one light and no shadow
 ##   FL07  stage directions read as prose, and nothing but speech floats
 ##   FL08  a save's place line carries no preset or trigger id
+##   FL09  a journey resumed at a wall opens on the nearest open view
 ##   godot --headless --path game --script res://tests/world/test_first_look.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -51,6 +52,39 @@ func _words() -> void:
 		and BarkLabel.spoken("Gods' teeth, *hums*") == "Gods' teeth.", "barks as prose", told.keys().map(func(k: String) -> String: return BarkLabel.told("Wendel", k)))
 	_gate("FL08", MainMenu.place_line("Galormar (old_empire)") == "Galormar" and MainMenu.place_line("Ulorford (Autosave)") == "Ulorford"
 		and MainMenu.place_line("Ulorford — Tavern Rest") == "Ulorford — Tavern Rest", "place lines")
+
+
+## A continued journey that was saved at a wall: the hero a step from the Flagon's front, the lens looking into it.
+func _resumed(v: LivingValley, door: Vector3) -> void:
+	var out := FlagonDoor.of(v).entry()["out_dir"] as Vector3
+	var at := door + out * 1.6 + out.cross(Vector3.UP) * 2.5        # beside the doorway, not in it
+	at.y = v.world.landscape.ground_y_at(at.x, at.z) + 0.1
+	v.player_actor.global_position = at
+	v.player_actor.velocity = Vector3.ZERO
+	var into := atan2(out.x, out.z)
+	v.player_ctrl.cam_yaw = into
+	var old := v.get_node_or_null("ValleyArrival")
+	if old != null:
+		old.free()
+	var mode := String(v.session_config.get("mode", ""))
+	v.session_config["mode"] = "continue"
+	for _i in 4:
+		await physics_frame
+	var space := v.player_actor.get_world_3d().direct_space_state
+	var skip: Array[RID] = [v.player_actor.get_rid()]
+	var eye := v.player_actor.global_position + Vector3.UP * 1.5
+	var was := ValleyArrival._clear(space, eye, Vector3(-sin(into), 0.0, -cos(into)), ValleyArrival.OPEN_FRONT_M, skip)
+	ValleyArrival.of(v).after_world_ready()
+	for _i in 8:
+		await physics_frame
+	var yaw := v.player_ctrl.cam_yaw
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	eye = v.player_actor.global_position + Vector3.UP * 1.5
+	var front := ValleyArrival._clear(space, eye, fwd, ValleyArrival.OPEN_FRONT_M, skip)
+	var back := ValleyArrival._clear(space, eye, -fwd, ValleyArrival.OPEN_BACK_M, skip)
+	_gate("FL09", was < 4.0 and front >= ValleyArrival.OPEN_FRONT_M and back >= ValleyArrival.OPEN_BACK_M and v.get_node_or_null("ValleyArrival") == null,
+		"Continue opens on an open view", "wall ahead at %.1f m; turned %.0f deg to %.1f m ahead, %.1f m behind" % [was, rad_to_deg(angle_difference(into, yaw)), front, back])
+	v.session_config["mode"] = mode
 
 
 func _run() -> void:
@@ -99,6 +133,7 @@ func _run() -> void:
 		await process_frame
 	_gate("FL04", not ValleyOrientation.is_asking(v) and v.player_ctrl.input_enabled and not o.line().offer_pending(v.local_slot) and not o.line().is_active(v.local_slot),
 		"the second key answers", "asking=%s input=%s pending=%s" % [ValleyOrientation.is_asking(v), v.player_ctrl.input_enabled, o.line().offer_pending(v.local_slot)])
+	await _resumed(v, e["door"] as Vector3)
 	var rig: AtmosphereRig = v.atmosphere_rig
 	var dirs := {}
 	for h: float in [7.0, 12.0, 17.5]:
