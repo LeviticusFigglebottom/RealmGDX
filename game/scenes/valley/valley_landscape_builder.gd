@@ -1078,6 +1078,9 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 		[Vector3(0.0, wall_y, -half - wt * 0.5), Vector3(PLAYABLE_SIZE + 2.0 * wt, wall_h, wt)],
 		[Vector3(0.0, wall_y, half + wt * 0.5), Vector3(PLAYABLE_SIZE + 2.0 * wt, wall_h, wt)],
 	]:
+		var wp := spec[0] as Vector3
+		if voxel_field.border.has(Vector2i(int(signf(wp.x)), int(signf(wp.z)))):
+			continue                  # an open border: the region's pager fences what is not loaded (RegionPager)
 		var wcs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
 		box.size = spec[1] as Vector3

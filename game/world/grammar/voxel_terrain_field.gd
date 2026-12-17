@@ -46,6 +46,8 @@ var dg := DG
 var dx0 := -HALF
 var dz0 := -HALF
 var d_max := 511.999
+var design_i0 := 0                     # design columns to fill: all, or the few under a border strip
+var design_i1 := 1 << 30
 ## Cells past the page's border, as the neighbour page has them: Vector2i(side x, side z) -> [heights, road flags],
 ## APRON cells deep (docs/slice/b1/PAGING.md). A side with no entry clamps, as a closed border always has.
 const APRON := 8
@@ -650,7 +652,7 @@ func _design_row_task(j: int, rows: Array) -> void:
 	rv.resize(dg)
 	var z := float(j) + dz0
 	var buckets: Dictionary = landscape._road_buckets
-	for i in dg:
+	for i in range(design_i0, mini(design_i1, dg)):
 		var x := float(i) + dx0
 		rh[i] = landscape.sample_height(x, z)
 		rv[i] = minf(landscape._query_river_info(x, z).x, 60.0)

@@ -45,6 +45,7 @@ const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builde
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
 const _GraphicsQualityT := preload("res://polish/graphics_quality.gd")
 const _VoxelOverworldT := preload("res://world/grammar/voxel_overworld.gd")
+const _RegionPagerT := preload("res://world/region/region_pager.gd")
 
 const SURFACE_STREAM_BIOMES := [
 	"temperate_meadow",
@@ -67,6 +68,7 @@ var legacy_no_collision := false     # Negative control: omit collision to prove
 var landscape: ValleyLandscapeBuilder
 var water_level: float = _LandscapeBuilderT.WATER_LEVEL
 var world_bounds: Rect2 = _LandscapeBuilderT.WORLD_BOUNDS
+var region: RegionPager = null      # the streamed country round Belorgard (world/region), null when off
 var player_spawn: Vector3 = Vector3.ZERO
 var spawn_point: Vector3 = Vector3.ZERO
 var npc_spawns: Array[Vector3] = []
@@ -251,6 +253,14 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
+	# B1 S0: the country beyond Belorgard, off unless asked for (opts.region or REALM_REGION=1).
+	region = null
+	if landscape.voxel_field != null and bool(opts.get("region", OS.get_environment("REALM_REGION") == "1")):
+		region = _RegionPagerT.new()
+		region.name = "RegionPager"
+		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
+		region.prepare(landscape, world_seed_val)
+		world_bounds = region.bounds()
 
 	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.
@@ -279,8 +289,16 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		overworld.name = "VoxelOverworld"
 		overworld.focus_fn = _overworld_focus_points
 		_terrain_root.add_child(overworld)
+		if region != null:
+			overworld.ring_design = region.design
+			for rp in region.open_pages:
+				overworld.ring_holes.append(RegionGrid.page_rect(rp))
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel
+		if region != null:
+			region.focus_fn = _overworld_focus_points
+			_terrain_root.add_child(region)
+			region.start(self, overworld, build_visuals_enabled)
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
 		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split
@@ -394,6 +412,7 @@ func _clear_roots() -> void:
 	_dungeon_root = null
 	mill_wheel = null
 	overworld = null
+	region = null
 	if terrain_streamer != null:
 		terrain_streamer.clear()
 		terrain_streamer = null
@@ -514,6 +533,8 @@ func _populate_world_anchors_and_structures() -> void:
 
 ## Authoritative walkable ground elevation at (x, z) across the 512 m x 512 m valley (including bridge deck!).
 func ground_y_at(x: float, z: float) -> float:
+	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+		return region.ground_y(x, z)
 	if landscape != null:
 		return landscape.ground_y_at(x, z)
 	return float(GROUND_Y + 1) * S
@@ -525,6 +546,8 @@ func is_walkable(pos: Vector3) -> bool:
 		return false
 	if not world_bounds.has_point(Vector2(pos.x, pos.z)):
 		return false
+	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		return region.is_walkable(pos.x, pos.z)
 	if is_finite(landscape.sample_bridge_deck_y(pos.x, pos.z)):
 		return true
 	if landscape.site_plan != null:
@@ -673,7 +696,7 @@ func _setup_collision_and_fallnet() -> void:
 
 	fall_net = _FallNetT.new("ValleyWorld")
 	fall_net.kill_y = kill_y
-	fall_net.bounds = AABB(Vector3(-256.0, -24.0, -256.0), Vector3(512.0, 140.0, 512.0))
+	fall_net.bounds = AABB(Vector3(world_bounds.position.x, -24.0, world_bounds.position.y), Vector3(world_bounds.size.x, 140.0, world_bounds.size.y))
 	fall_net.probe = out_of_world
 	fall_net.spot_ok = spot_ok
 	for a in players:
@@ -741,6 +764,10 @@ func out_of_world(w: Vector3) -> String:
 	if w.y < kill_y:
 		return "fell below kill_y"
 	var terr_y := landscape.sample_grid_height(w.x, w.z) if landscape != null else 0.0
+	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w.x, w.z)):
+		if not region.ground_live(w.x, w.z):
+			return "in country that is not loaded"
+		terr_y = region.ground_y(w.x, w.z)
 	if w.y < terr_y - 2.0:
 		return "%.2f m under ground" % (terr_y - w.y)
 	return ""
@@ -771,6 +798,8 @@ func query_water_y(w_pos: Vector3) -> float:
 		return -INF
 	if landscape == null or not world_bounds.has_point(Vector2(w_pos.x, w_pos.z)):
 		return -INF
+	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
+		return region.water_y(w_pos.x, w_pos.z)
 	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
 	if rinfo.x > 1.5:
 		return -INF

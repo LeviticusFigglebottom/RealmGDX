@@ -14,6 +14,7 @@
 #include "voxel_jobs.h"
 #include "terrain_streamer.h"
 #include "nav/voxel_nav.h"
+#include "region/region_kernel.h"
 
 using namespace godot;
 
@@ -32,6 +33,7 @@ static void initialize_realm(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(TerrainStreamer);
 	GDREGISTER_CLASS(PrefabCache);
 	GDREGISTER_CLASS(VoxelNav);
+	GDREGISTER_CLASS(RegionKernel);
 }
 static void uninitialize_realm(ModuleInitializationLevel p_level) {}
 

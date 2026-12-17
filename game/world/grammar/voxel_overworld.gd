@@ -40,6 +40,10 @@ var keep_rects: Array = []          # [Rect2] lots and yards flora and cover sta
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
 var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
+## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
+var ring_design: ValleyLandscapeBuilder = null
+var ring_holes: Array = []
+var _page := false                  # scatters a region page instead of Belorgard (setup_page)
 var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
 var _tuft_inv := Color(1, 1, 1, 1)
@@ -150,7 +154,7 @@ func _build_terrain() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_terrain_root.add_child(mi)
 			# A cliff's shadow matters where the player is near it; _process turns it on within RELIEF_SHADOW_M.
-			_relief_tiles.append({"mi": mi, "centre": Vector3((float(t % F.TILES) + 0.5) * F.TILE_M - 256.0, 0.0, (float(t / F.TILES) + 0.5) * F.TILE_M - 256.0), "half": F.TILE_M * 0.5})
+			_relief_tiles.append({"mi": mi, "centre": Vector3((float(t % F.TILES) + 0.5) * F.TILE_M + field.x0, 0.0, (float(t / F.TILES) + 0.5) * F.TILE_M + field.z0), "half": F.TILE_M * 0.5})
 			block_n += 1
 		else:
 			var bk := Vector2i((t % F.TILES) / 2, (t / F.TILES) / 2)
@@ -182,7 +186,8 @@ func _build_far_ring() -> void:
 	rows.resize(RING_N)
 	var tops: Array = []                # b-load: each cell's top colour, made on the worker with its row
 	tops.resize(RING_N)
-	var L := landscape
+	var L := ring_design if ring_design != null else landscape
+	var holes := ring_holes
 	var cols := PackedColorArray()
 	var haze := Color("#b9cbd8").srgb_to_linear()
 	for hx in RING_COLS:
@@ -195,7 +200,10 @@ func _build_far_ring() -> void:
 		var z := (float(j) + 0.5) * RING_CELL - 1024.0
 		for i in RING_N:
 			var x := (float(i) + 0.5) * RING_CELL - 1024.0
-			if absf(x) < 256.0 and absf(z) < 256.0:
+			var open := absf(x) < 256.0 and absf(z) < 256.0
+			for hr: Rect2 in holes:
+				open = open or hr.has_point(Vector2(x, z))
+			if open:
 				r[i] = -9999
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
@@ -329,28 +337,21 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(sx, field.height_at(sx, sz) - sink, sz))
 
 
-func _build_flora() -> void:
-	var lt := Time.get_ticks_usec()
-	if bank == null:
-		bank = Bank.new()
-	bank.start()
-	bank.finish(material())
-	LoadTrace.add("overworld.flora_bank", lt)
-	var root := Node3D.new()
-	root.name = "VoxelFlora"
-	add_child(root)
+const SCATTER_M := 3.0               # one tree or shrub candidate per cell of this lattice (cell 0 starts at world -256)
+
+
+## Trees and undergrowth for the lattice cells `cells`, kept to those standing `within`: adds to `buckets`
+## ("rx|rz|variant" -> [Transform3D]) and returns (trees, undergrowth).
+func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector2i:
+	const G := SCATTER_M
 	var s := world_seed
-	# ---- trees and undergrowth, bucketed per 128 m region and variant
-	var buckets := {}
 	var tree_n := 0
 	var under_n := 0
-	const G := 3.0
-	var n := int(512.0 / G)
-	for gj in n:
-		for gi in n:
+	for gj in range(cells.position.y, cells.end.y):
+		for gi in range(cells.position.x, cells.end.x):
 			var x := -256.0 + (float(gi) + 0.15 + 0.7 * _h2(gi, gj, s + 1)) * G
 			var z := -256.0 + (float(gj) + 0.15 + 0.7 * _h2(gi, gj, s + 2)) * G
-			if absf(x) > 253.0 or absf(z) > 253.0:
+			if x < within.position.x or z < within.position.y or x > within.end.x or z > within.end.y:
 				continue
 			var b: Dictionary = landscape.sample_biome(x, z)
 			if not bool(b["building_clear"]):
@@ -417,6 +418,62 @@ func _build_flora() -> void:
 			else:
 				under_n += 1
 				_count(x, z, "undergrowth")
+	return Vector2i(tree_n, under_n)
+
+
+# ---- what RegionPager uses of this class: a page block's scatter, cover and water are Belorgard's own code over the
+# page's field; the trees that cast shadows are one set for the whole region.
+
+## Makes this (off-tree, never built) instance the scatter of one region page.
+func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverworld, p_seed: int) -> void:
+	landscape = p_design
+	field = p_field
+	bank = from.bank
+	_tuft_inv = from._tuft_inv
+	world_seed = p_seed
+	_page = true
+
+
+func scatter_flora(buckets: Dictionary, r: Rect2) -> Vector2i:
+	var c0 := Vector2i(int(floor((r.position.x + 256.0) / SCATTER_M)), int(floor((r.position.y + 256.0) / SCATTER_M)))
+	var c1 := Vector2i(int(ceil((r.end.x + 256.0) / SCATTER_M)), int(ceil((r.end.y + 256.0) / SCATTER_M)))
+	# Half open, so a tree on a block edge belongs to one block.
+	return _scatter_flora(buckets, Rect2i(c0, c1 - c0), Rect2(r.position, r.size - Vector2(0.001, 0.001)))
+
+
+## A block's trees (32 m cell -> [Transform3D]; a cell lies in one block) join or leave the shadow set.
+func add_shadow_trees(species: String, cells: Dictionary) -> void:
+	if not _tree_shadow.has(species):
+		return
+	(_tree_hash[species] as Dictionary).merge(cells, true)
+	_shadow_focus.clear()
+
+
+func remove_shadow_trees(species: String, cells: Dictionary) -> void:
+	if not _tree_shadow.has(species):
+		return
+	for k: Vector2i in cells:
+		(_tree_hash[species] as Dictionary).erase(k)
+
+
+func _build_flora() -> void:
+	var lt := Time.get_ticks_usec()
+	if bank == null:
+		bank = Bank.new()
+	bank.start()
+	bank.finish(material())
+	LoadTrace.add("overworld.flora_bank", lt)
+	var root := Node3D.new()
+	root.name = "VoxelFlora"
+	add_child(root)
+	var s := world_seed
+	# ---- trees and undergrowth, bucketed per 128 m region and variant
+	var buckets := {}
+	var tree_n := 0
+	var under_n := 0
+	var counts := _scatter_flora(buckets, Rect2i(0, 0, int(512.0 / SCATTER_M), int(512.0 / SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+	tree_n += counts.x
+	under_n += counts.y
 	# Trees planted by hand (the square's three, each in its kerbed bed).
 	var plan_t: RefCounted = landscape.site_plan
 	if plan_t != null:
@@ -556,9 +613,13 @@ func release_flora_collision() -> void:
 		return
 	for b: Node in croot.get_children():
 		if b is CollisionObject3D:
-			var rid := (b as CollisionObject3D).get_rid()
-			for i in range(PhysicsServer3D.body_get_shape_count(rid) - 1, -1, -1):
-				PhysicsServer3D.body_remove_shape(rid, i)
+			release_shapes(b as CollisionObject3D)
+
+
+static func release_shapes(b: CollisionObject3D) -> void:
+	var rid := b.get_rid()
+	for i in range(PhysicsServer3D.body_get_shape_count(rid) - 1, -1, -1):
+		PhysicsServer3D.body_remove_shape(rid, i)
 
 
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared
@@ -619,9 +680,9 @@ func _cover_task(t: int, out: Array) -> void:
 		for pi in 32:
 			var gi := ti * 32 + pi
 			var gj := tj * 32 + pj
-			var x := snappedf(-256.0 + (float(gi) + 0.2 + 0.6 * _h2(gi, gj, s + 34)) * 2.0, 1.0 / 16.0)
-			var z := snappedf(-256.0 + (float(gj) + 0.2 + 0.6 * _h2(gi, gj, s + 35)) * 2.0, 1.0 / 16.0)
-			if absf(x) > 254.5 or absf(z) > 254.5:
+			var x := snappedf(field.x0 + (float(gi) + 0.2 + 0.6 * _h2(gi, gj, s + 34)) * 2.0, 1.0 / 16.0)
+			var z := snappedf(field.z0 + (float(gj) + 0.2 + 0.6 * _h2(gi, gj, s + 35)) * 2.0, 1.0 / 16.0)
+			if not _page and (absf(x) > 254.5 or absf(z) > 254.5):
 				continue
 			var mat := field.mat_at(x, z)
 			var p := 0.0
@@ -698,7 +759,7 @@ func _cover_task(t: int, out: Array) -> void:
 					vname = String(low_set[pk % 3])
 				else:
 					vname = String([low_set[0], tall_set[0], low_set[1], low_set[0], tall_set[1], low_set[1]][pk % 6])
-				var gc := M.top_color(field.cell_m(int(floor((x + F.HALF) * F.INV_CELL)), int(floor((z + F.HALF) * F.INV_CELL))))
+				var gc := M.top_color(field.cell_m(int(floor((x - field.x0) * F.INV_CELL)), int(floor((z - field.z0) * F.INV_CELL))))
 				# Nine tenths of the way to the ground's own colour, a touch brighter so blades still catch light.
 				var k := 1.10 + 0.10 * _h2(gi, gj, s + 36)
 				(tints[vname] as Array).append(Color(lerpf(1.0, gc.r * _tuft_inv.r, 0.9) * k, lerpf(1.0, gc.g * _tuft_inv.g, 0.9) * k, lerpf(1.0, gc.b * _tuft_inv.b, 0.9) * k, 1.0))
@@ -1276,10 +1337,7 @@ func _build_water() -> void:
 			batch.add_arrays(a, Transform3D.IDENTITY)
 	if batch.is_empty():
 		return
-	var wm := ShaderMaterial.new()
-	wm.shader = load("res://world/grammar/voxel_water.gdshader")
-	wm.set_shader_parameter(&"pool_y", field.water_level)
-	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
+	var wm := water_material(field.water_level)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
@@ -1287,6 +1345,15 @@ func _build_water() -> void:
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
 	_build_falls_spray()
+
+
+## The water material for a body of water at `level`.
+static func water_material(level: float) -> ShaderMaterial:
+	var wm := ShaderMaterial.new()
+	wm.shader = load("res://world/grammar/voxel_water.gdshader")
+	wm.set_shader_parameter(&"pool_y", level)
+	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
+	return wm
 
 
 ## Spray at the plunge pool: white voxels thrown up where the falls land, one particle system (one draw call),
@@ -1334,7 +1401,7 @@ func _build_falls_spray() -> void:
 
 ## Water surface height (m) at a world point, or -1000 where the water mesh has no cell.
 func water_top_at(x: float, z: float) -> float:
-	return _water_top(int(floor((x + 256.0) * 2.0)), int(floor((z + 256.0) * 2.0)))
+	return _water_top(int(floor((x - field.x0) * 2.0)), int(floor((z - field.z0) * 2.0)))
 
 
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
@@ -1346,8 +1413,8 @@ func _water_top(li: int, lj: int) -> float:
 			var h := field.cell_h(li * 2 + di, lj * 2 + dj)
 			lo = mini(lo, h)
 			hi = maxi(hi, h)
-	var x := (float(li) + 0.5) * 0.5 - 256.0
-	var z := (float(lj) + 0.5) * 0.5 - 256.0
+	var x := (float(li) + 0.5) * 0.5 + field.x0
+	var z := (float(lj) + 0.5) * 0.5 + field.z0
 	var ground_lo := float(lo) * 0.25
 	if z < FALLS_FOOT_Z and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
 		var re := field.river_edge_at(x, z)
@@ -1369,8 +1436,8 @@ func _water_task(t: int, out: Array) -> void:
 	var mn := 1 << 30
 	for k in range(0, th.size(), 5):
 		mn = mini(mn, th[k])
-	var tx0 := float(ti) * 64.0 - 256.0
-	var tz0 := float(tj) * 64.0 - 256.0
+	var tx0 := float(ti) * 64.0 + field.x0
+	var tz0 := float(tj) * 64.0 + field.z0
 	var near_falls := tz0 < FALLS_FOOT_Z + 1.0 and tx0 < ValleyLandscapeBuilder.WATERFALL_CENTER.x + 41.0 and tx0 + 64.0 > ValleyLandscapeBuilder.WATERFALL_CENTER.x - 41.0
 	if float(mn) * 0.25 > field.water_level + 0.75 and not near_falls:
 		out[t] = []
@@ -1406,14 +1473,14 @@ func _water_task(t: int, out: Array) -> void:
 		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
 	var wl := field.water_level
 	for j in L:
-		var z0 := float(tj * L + j) * 0.5 - 256.0
+		var z0 := float(tj * L + j) * 0.5 + field.z0
 		var i := 0
 		while i < L:
 			var w: float = tops[(j + 1) * (L + 2) + i + 1]
 			if w < -999.0:
 				i += 1
 				continue
-			var x0 := float(ti * L + i) * 0.5 - 256.0
+			var x0 := float(ti * L + i) * 0.5 + field.x0
 			var zc := z0 + 0.25
 			var falls := w > wl + 0.01 and w < UPPER_WATER_Y - 0.01 or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
 			var churn := 0.0
