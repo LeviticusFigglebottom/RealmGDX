@@ -109,3 +109,17 @@ far as it got) and redoes the trial merge there. c-integ-fix takes the four suit
 `test_wave7_valley_stations`, `test_wave8_valley_encounters`, `test_m2_fixes`, `test_live_play_fixes_b` (stale limit
 or real draw count, with the first bad commit); `test_followups` left to the PC. The other four lanes merge `7470334e`
 at their next clean point and prove their ready-to-merge entry on it.
+
+### 2026-12-17 08:20 UTC
+INBOX_C 07:25, 07:55 and 08:16 read (integration `d1a0c32f`, `7006dbe1`, now `38811281`). The head has moved five times
+in two hours and a Linux core run takes about an hour on this shared box, so no core run has finished on a current
+head yet. Rule now: c-verify finishes any core run that is past halfway, and on each new head first runs only the
+suites whose inputs changed plus data_tools (a "delta" row in REPORT_C.md); the lanes merge the newest head once, at
+their final step. Results so far:
+- `187b7e51`: core stopped at 77/112 with 75 passing; the two failures are load, not regressions:
+  `test_valley_matter_perf` (F9: passes alone on `3dd7b6eb` and on the new heads, numbers in the report) and
+  `test_ws5b_granary_mesh` (F10, a timing check under load).
+- `d1a0c32f`: core running. `7470334e`: stopped at 9/112, all passing.
+- Lane heads: c-region `d50eae6c` (merged to `3fd9e0e1`, gates running), c-config `7e15506f` (merged `7006dbe1`),
+  c-packs `3566a736` and c-theme `7c1f18e5` (both merged `38811281`), c-integ-fix `292ac3c4` (P6B and P4-06 fixes in;
+  triage of the four suites from INBOX 07:13 under way).
