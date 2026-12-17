@@ -26,6 +26,7 @@ var _launcher: RealmLauncher
 var _log: Array[String] = []
 var _chars: PackedStringArray = ["a", "b", "c"]
 var _scenes: PackedStringArray = ["valley", "inn", "hamlet", "dungeon"]
+var _history := false
 
 
 func _initialize() -> void:
@@ -35,7 +36,9 @@ func _initialize() -> void:
 		elif a.begins_with("chars="):
 			_chars = a.substr(6).split(",")
 		elif a.begins_with("scenes="):
-			_scenes = a.substr(7).split(",")
+			_scenes = a.substr(7).split(",", false)
+		elif a == "history=1":
+			_history = true
 	call_deferred("_run")
 
 
@@ -73,7 +76,7 @@ func _save(shot: String) -> void:
 	if native != _res:
 		img.resize(_res.x, _res.y, Image.INTERPOLATE_LANCZOS)
 	var path := "%s/%s_%dx%d.png" % [_out, shot, _res.x, _res.y]
-	if _res == Vector2i(1920, 1080) and not "_p" in shot:
+	if _res == Vector2i(1920, 1080) and not "_p" in shot and not shot.begins_with("h_"):
 		path = "%s/%s.png" % [_out, shot]
 	var err := img.save_png(path)
 	var line := "capture_creator_game: %s %s (rendered %dx%d, draw_calls=%d, fps=%d)" % ["saved" if err == OK else "FAILED", path,
@@ -182,6 +185,16 @@ func _run() -> void:
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate() as RealmLauncher
 	root.add_child(_launcher)
 	await _seconds(4.0)
+	if _history:
+		# The New Journey wizard's Advanced > History page (the realm's years before you step in).
+		var m: MainMenu = _launcher.menu_node
+		m.start_new_game_flow(MainMenu.STEP_HISTORY)
+		await _seconds(8.0)
+		await _save("h_history")
+		await _set_res(Vector2i(2560, 1080))
+		await _seconds(1.0)
+		await _save("h_history")
+		await _set_res(Vector2i(1920, 1080))
 	var first := true
 	for ci in CHARACTERS.size():
 		var ch: Dictionary = CHARACTERS[ci]
@@ -205,6 +218,12 @@ func _run() -> void:
 			var w := _launcher.active_world
 			_log.append("capture_creator_game: %s -> %s %s (active %s)" % [ch.tag, sc, str(r.get("ok", r)), _launcher.active_scene_id])
 			var pc := _player_ctrl(w)
+			for _t in 30:                     # a dungeon joins its player after its own build: wait up to 15 s more
+				if pc != null and pc.actor != null:
+					break
+				await _seconds(0.5)
+				w = _launcher.active_world
+				pc = _player_ctrl(w)
 			var ihud: Variant = w.get("hud") if w != null and &"hud" in w else null
 			if ihud != null and ihud.get("_help") != null and bool((ihud.get("_help") as CanvasItem).visible):
 				ihud.call("toggle_help")

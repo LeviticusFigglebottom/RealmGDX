@@ -85,6 +85,8 @@ var _voice_player: AudioStreamPlayer
 var _rand_counter := 0
 var _name_idx := 0
 var _focus_after_build := true
+var _scroll: ScrollContainer
+var _more: Control
 
 
 func _ready() -> void:
@@ -110,6 +112,8 @@ func open(seed_val: int, names: Array = [], keep: Dictionary = {}) -> void:
 		creator = CreatorRules.finalize(creator)
 	page = "look"
 	stage_idx = 0
+	if preview != null:
+		preview.set_framing(&"face")
 	if is_inside_tree():
 		_refresh_preview(true)
 		_rebuild_page()
@@ -143,12 +147,22 @@ func _build() -> void:
 	row.add_theme_constant_override(&"separation", 18)
 	window.content().add_child(row)
 	# Left: the page's choices, scrolling.
+	# The column is a stack: the scroll, and over its foot a fade with "More below" while there is more to read
+	# (round three, P4's finding: "Why you came" ran under the edge with no hint).
+	var stack := Control.new()
+	stack.name = "CreatorLeftStack"
+	stack.custom_minimum_size = Vector2(LEFT_W, 0)
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.clip_contents = true
+	row.add_child(stack)
 	var scroll := ScrollContainer.new()
 	scroll.name = "CreatorScroll"
-	scroll.custom_minimum_size = Vector2(LEFT_W, 0)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.add_child(scroll)
+	stack.add_child(scroll)
+	_scroll = scroll
+	_more = _more_hint()
+	stack.add_child(_more)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pad.add_theme_constant_override(&"margin_right", 14)
@@ -174,6 +188,7 @@ func _build() -> void:
 	right.add_child(frame)
 	preview = HeroPreview.new()
 	preview.name = "HeroPreview"
+	preview.framing = &"face"           # the first view a new player gets is the face
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.custom_minimum_size = Vector2(360, 420)
@@ -215,6 +230,49 @@ func _build() -> void:
 	_attach_pad_nav()
 
 
+## The fade at the column's foot: transparent to the window's wine, and "More below" in small italic.
+func _more_hint() -> Control:
+	var fade := TextureRect.new()
+	fade.name = "MoreBelowFade"
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g := Gradient.new()
+	g.set_color(0, Color(Color("#2e0c0f"), 0.0))
+	g.set_color(1, Color(Color("#2e0c0f"), 0.96))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 8
+	gt.height = 64
+	fade.texture = gt
+	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.anchor_left = 0.0
+	fade.anchor_right = 1.0
+	fade.anchor_top = 1.0
+	fade.anchor_bottom = 1.0
+	fade.offset_top = -64.0
+	fade.offset_right = -14.0
+	var l := _label("More below  ▾", &"SubtitleLabel", false, 15)
+	l.name = "MoreBelowLabel"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.add_child(l)
+	fade.visible = false
+	return fade
+
+
+func _process(_dt: float) -> void:
+	if _scroll == null or _more == null:
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	var more := bar.max_value - bar.page > bar.value + 4.0
+	if _more.visible != more:
+		_more.visible = more
+
+
 func _button(node_name: String, text: String, tip: String, on_press: Callable) -> Button:
 	var b := Button.new()
 	b.name = node_name
@@ -249,7 +307,7 @@ func set_page(p: String) -> void:
 		window.select_tab(p, false)
 	_rebuild_page()
 	if p == "look":
-		preview.set_framing(&"body")
+		preview.set_framing(&"face")      # the first view a player sees is the face they are making
 	_refresh_preview(true)
 
 
@@ -484,17 +542,15 @@ func _build_look() -> void:
 	pl.custom_minimum_size = Vector2(150, 0)
 	prow.add_child(pl)
 	var pitch := int(_look_value("voice.pitch"))
-	prow.add_child(_button("Prev_voice_pitch", "‹", "Lower", func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) - 1, -2, 2))))
-	var pv := _label(["Lowest", "Low", "Middle", "High", "Highest"][pitch + 2], &"", false, 17)
-	pv.custom_minimum_size = Vector2(150, 0)
-	pv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prow.add_child(pv)
-	prow.add_child(_button("Next_voice_pitch", "›", "Higher", func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) + 1, -2, 2))))
+	prow.add_child(_stepper("voice_pitch", ["Lowest", "Low", "Middle", "High", "Highest"][pitch + 2], "Lower", "Higher",
+		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) - 1, -2, 2)),
+		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) + 1, -2, 2))))
 	prow.add_child(_button("HearVoiceButton", "Hear it", "A few words in this voice.", func() -> void: play_voice()))
 	_left.add_child(prow)
 
 
-## A row: label, ‹ value ›. Cycles through the table's ids.
+## A row: label, then one compact stepper "‹  Lean  ›" (round three, P4's finding: the framed buttons drew as
+## ": ‹ ‹ :" with the value far off in the middle of the row). Cycles through the table's ids.
 func _selector(title: String, table: String, path: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Row_%s" % path.replace(".", "_")
@@ -505,16 +561,43 @@ func _selector(title: String, table: String, path: String) -> HBoxContainer:
 	var ids := HeroLook.ids(table)
 	var cur := String(_look_value(path))
 	var idx := maxi(ids.find(cur), 0)
-	row.add_child(_button("Prev_%s" % path.replace(".", "_"), "‹", "Previous %s" % title.to_lower(), func() -> void:
-		set_look(path, ids[posmod(idx - 1, ids.size())])))
-	var v := _label(HeroLook.label(table, cur), &"", false, 17)
-	v.name = "Value"
-	v.custom_minimum_size = Vector2(200, 0)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_child(v)
-	row.add_child(_button("Next_%s" % path.replace(".", "_"), "›", "Next %s" % title.to_lower(), func() -> void:
-		set_look(path, ids[posmod(idx + 1, ids.size())])))
+	row.add_child(_stepper(path.replace(".", "_"), HeroLook.label(table, cur), "Previous %s" % title.to_lower(), "Next %s" % title.to_lower(),
+		func() -> void: set_look(path, ids[posmod(idx - 1, ids.size())]),
+		func() -> void: set_look(path, ids[posmod(idx + 1, ids.size())])))
 	return row
+
+
+## One stepper control: a flat chevron, the value, a flat chevron, close together. The chevrons are plain glyph
+## buttons (no frame, so no corner studs); hover and focus show a gilt underline. Node names keep "Prev_<id>",
+## "Value", "Next_<id>" for tests and pad navigation.
+func _stepper(id: String, value: String, prev_tip: String, next_tip: String, on_prev: Callable, on_next: Callable) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.name = "Stepper_%s" % id
+	box.add_theme_constant_override(&"separation", 2)
+	var chevron := func(node_name: String, glyph: String, tip: String, cb: Callable) -> Button:
+		var b := _button(node_name, glyph, tip, cb)
+		b.custom_minimum_size = Vector2(36, 36)
+		b.add_theme_font_size_override(&"font_size", Metrics.font(24, text_scale, Metrics.FLOOR_BODY))
+		var none := StyleBoxEmpty.new()
+		for st: StringName in [&"normal", &"pressed", &"disabled", &"hover_pressed"]:
+			b.add_theme_stylebox_override(st, none)
+		var hover := StyleBoxFlat.new()
+		hover.bg_color = Color(0.91, 0.78, 0.42, 0.10)
+		hover.border_color = Color("#e8c66a")
+		hover.border_width_bottom = 2
+		b.add_theme_stylebox_override(&"hover", hover)
+		b.add_theme_stylebox_override(&"focus", hover)
+		b.add_theme_color_override(&"font_color", Color("#e8c66a"))
+		b.add_theme_color_override(&"font_hover_color", Color("#fff1c4"))
+		return b
+	box.add_child(chevron.call("Prev_%s" % id, "‹", prev_tip, on_prev))
+	var v := _label(value, &"", false, 17)
+	v.name = "Value"
+	v.custom_minimum_size = Vector2(96, 0)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(v)
+	box.add_child(chevron.call("Next_%s" % id, "›", next_tip, on_next))
+	return box
 
 
 ## A row of colour swatches; `shade` picks the ramp entry shown (-1 = the entry is a single colour key).
