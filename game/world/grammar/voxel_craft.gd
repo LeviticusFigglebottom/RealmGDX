@@ -18,6 +18,7 @@ var _cache := {}
 
 func _init() -> void:
 	pal = VoxelPalette.new()
+	pal.register_group(&"ember", ["#e8540f", "#c2400e", "#8e2c0a"], 0.0, true)        # coals: the flame over them is the bright part
 
 
 # ------------------------------------------------------------------ pen
@@ -30,6 +31,7 @@ class Pen:
 	var cz: int
 	var gy := 8                 # ground level inside the volume (first air voxel); below it is footing
 	var lights: Array = []
+	var flames: Array = []              # {pos, size}: an open fire (VoxelOverworld._build_fires)
 	var hooks: Array = []
 	var sd := 0
 
@@ -138,6 +140,10 @@ class Pen:
 	func light(x: int, y: int, z: int, col: Color, energy := 1.6, rng := 6.0) -> void:
 		lights.append({"pos": Vector3(float(x) + 0.5, float(y) + 0.5, float(z) + 0.5) * (1.0 / 16.0), "color": col, "energy": energy, "range": rng})
 
+	## An open flame standing on voxel (x, y, z) in prop coords; size 1 = a torch basket's.
+	func flame(x: float, y: float, z: float, size_v: float) -> void:
+		flames.append({"pos": Vector3(x + cx, y + gy, z + cz) * (1.0 / 16.0), "size": size_v})
+
 	func hook(kind: String, x: int, z: int) -> void:
 		hooks.append({"kind": kind, "pos": Vector3(float(x), 0.0, float(z)) * (1.0 / 16.0)})
 
@@ -209,7 +215,7 @@ func _finish(p: Pen, _with_collision := true) -> Dictionary:
 		col = faces
 	solid_slices(p.vol, off, col)
 	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
-		"gy": p.gy}
+		"gy": p.gy, "flames": p.flames.map(func(f: Dictionary) -> Dictionary: return {"pos": (f["pos"] as Vector3) + off, "size": f["size"]})}
 
 
 ## Pen lights are written in volume voxels; a prefab's are in metres from its origin.
@@ -405,6 +411,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"hitching_rail": out = _hitching_rail(seed_v)
 		"waygate": out = _waygate(seed_v)
 		"quarry_crane": out = _quarry_crane(seed_v)
+		"falls_rock": out = _falls_rock(seed_v)
 		"barrow_arch": out = _barrow_arch(seed_v)
 		"jetty": out = _jetty(seed_v)
 		"stone_bridge": out = _bridge(seed_v)
@@ -584,7 +591,8 @@ func _fire_ring(p: Pen, x: int, z: int) -> void:
 	p.drum(&"dark", x, z, 0, 0, 4.5)
 	p.beam(&"trunk", Vector3(x - 3, 1, z - 2), Vector3(x + 3, 4, z + 2), 2)
 	p.beam(&"trunk", Vector3(x + 3, 1, z - 3), Vector3(x - 2, 4, z + 3), 2)
-	p.box(&"lamp", x - 1, 2, z - 1, x, 4, z)
+	p.box(&"ember", x - 2, 2, z - 2, x + 1, 2, z + 1)
+	p.flame(x, 3.0, z, 1.5)
 	p.light(x + p.cx, 6 + p.gy, z + p.cz, Color(1.0, 0.56, 0.22), 2.2, 8.0)
 
 
@@ -928,6 +936,18 @@ func _lean_to(sd: int) -> Dictionary:
 	return _finish(p)
 
 
+func _falls_rock(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 64, 52, 56, sd)
+	for b: Array in [[-6, 0, 34, 13.0], [8, 3, 25, 11.0], [-17, 5, 17, 8.0], [17, -6, 15, 8.0], [2, 13, 11, 8.0]]:
+		for y in int(b[2]):
+			var t := float(y) / float(b[2])
+			var rr: float = float(b[3]) * pow(1.0 - t * t * t, 0.5) + 0.5 * sin(float(y) * 0.45 + float(b[0]))
+			# Dark where the water keeps it wet, moss on the crown.
+			p.drum(&"dark" if t < 0.3 else (&"dstone" if t < 0.85 else &"stone"), int(b[0]) + int(t * 2.0), int(b[1]), y, y, maxf(rr, 1.5))
+		p.drum(&"moss", int(b[0]) + 2, int(b[1]), int(b[2]) - 1, int(b[2]) - 1, float(b[3]) * 0.45)
+	return _finish(p)
+
+
 func _stones(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 176, 72, 176, sd)
 	for i in 7:
@@ -1187,7 +1207,9 @@ func _forge_yard(sd: int) -> Dictionary:
 	# Hearth block with the fire bed, hood and stack (the smith tends it from the west side).
 	p.slab(&"stone", 38, 0, -28, 60, 13, -2, 4)
 	p.fill(p.one(&"dark", 0), 40, 13, -24, 54, 13, -6)
-	p.fill(p.one(&"lamp", 0), 43, 13, -20, 50, 14, -10)
+	p.box(&"ember", 43, 13, -20, 50, 14, -10)
+	p.flame(45.5, 15.0, -17.0, 0.9)
+	p.flame(48.5, 15.0, -13.0, 0.75)
 	p.slab(&"stone", 54, 14, -28, 60, 40, -2, 4)
 	p.slab(&"stone", 38, 34, -28, 53, 40, -2, 3)
 	p.slab(&"stone", 44, 41, -24, 58, 46, -6, 3)
@@ -1485,7 +1507,8 @@ func _waygate(sd: int) -> Dictionary:
 		var bx := x0 + (19 if side > 0 else -7)
 		p.fill(p.one(&"iron", 0), mini(bx, x0 + 8), 30, -1, maxi(bx + 3, x0 + 8), 30, 0)
 		p.fill(p.one(&"iron", 1), bx, 31, -2, bx + 3, 31, 1)
-		p.fill(p.one(&"lamp", 0), bx, 32, -2, bx + 3, 34, 1)
+		p.box(&"ember", bx, 32, -2, bx + 3, 32, 1)
+		p.flame(bx + 2.0, 33.0, 0.0, 1.0)
 		p.light(p.cx + bx + 2, 34 + p.gy, p.cz, Color(1.0, 0.56, 0.20), 2.0, 8.0)
 	p.slab(&"ashlar", -40, 44, -7, 39, 51, 6, 4)
 	p.slab(&"stone", -6, 44, -8, 5, 53, 7, 5)
@@ -1595,13 +1618,13 @@ func _barrow_arch(sd: int) -> Dictionary:
 		_orthostat(p, fx, 92, 4, 4, 14, side + 1)
 		p.drum(&"iron", fx, 92, 15, 15, 4.0)
 		p.drum(&"iron", fx, 92, 16, 17, 6.0)
-		p.drum(&"lamp", fx, 92, 18, 19, 4.0)
-		p.drum(&"lamp", fx, 92, 20, 22, 2.0)
+		p.drum(&"ember", fx, 92, 18, 18, 4.5)
+		p.flame(fx + 0.5, 19.0, 92.5, 2.3)
 		p.light(p.cx + fx, 26 + p.gy, p.cz + 92, Color(1.0, 0.58, 0.22), 1.5, 8.5)
 		for c: Array in [[23, 30, 5], [20, 33, 3], [23, 8, 4], [22, -14, 6], [19, -11, 3]]:
 			var cx2 := side * int(c[0]) + (2 if side < 0 else 0)
 			p.fill(p.one(&"straw", 0), cx2, 0, c[1], cx2 + 1, int(c[2]) - 1, int(c[1]) + 1)
-			p.fill(p.one(&"lamp", 0), cx2, c[2], c[1], cx2, int(c[2]) + 1, c[1])
+			p.flame(cx2 + 1.0, float(c[2]), float(c[1]) + 1.0, 0.36)
 	p.light(p.cx, 14 + p.gy, p.cz, Color(1.0, 0.66, 0.34), 0.9, 4.0)
 	# A dead thorn on the crown.
 	p.beam(&"deadwood", Vector3(-22, 88, -34), Vector3(-17, 116, -30), 4)
@@ -1900,9 +1923,9 @@ func _tavern_hall(sd: int) -> Dictionary:
 	p.slab(&"trunk", -10, 1, -64, 9, 3, -61, 9)
 	p.slab(&"trunk", -6, 4, -63, 5, 5, -61, 9)
 	for k in 7:
-		var fx := -9 + k * 3
-		var fh := 3 + int(p.r(k) * 5.0)
-		p.fill(p.one(&"lamp", 0), fx, 3, -63, fx + 1, 3 + fh, -62)
+		p.box(&"ember", -9 + k * 3, 3, -63, -8 + k * 3, 3 + int(p.r(k) * 1.6), -62)
+	for hf: Array in [[-6.0, 1.15], [0.5, 1.7], [6.5, 1.3]]:
+		p.flame(hf[0], 5.0, -61.5, hf[1])
 	p.light(p.cx, 8 + p.gy, p.cz - 60, Color(1.0, 0.56, 0.28), 2.6, 11.0)
 	p.fill(p.one(&"iron", 0), -4, 20, -63, 3, 21, -62)
 	p.fill(p.one(&"iron", 1), -1, 12, -63, 0, 19, -62)
@@ -2181,7 +2204,8 @@ func _smith_stock(sd: int) -> Dictionary:
 		p.box(&"iron", 2 + int(lg[0]) * 4, 0, 12 + int(lg[1]) * 4, 2 + int(lg[0]) * 4, 9, 12 + int(lg[1]) * 4)
 	p.drum(&"iron", 2, 12, 10, 13, 6.0, 4.8)
 	p.drum(&"iron", 2, 12, 10, 10, 5.0)
-	p.drum(&"lamp", 2, 12, 11, 12, 4.6)
+	p.drum(&"ember", 2, 12, 11, 12, 4.6)
+	p.flame(2.5, 13.0, 12.5, 1.15)
 	p.fill(p.one(&"dark", 0), -1, 13, 10, 0, 13, 12)
 	p.fill(p.one(&"dark", 0), 3, 13, 13, 4, 13, 14)
 	p.light(p.cx + 2, 16 + p.gy, p.cz + 12, Color(1.0, 0.5, 0.2), 1.4, 5.0)

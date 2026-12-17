@@ -1,8 +1,10 @@
 extends SceneTree
 ## M2 follow-ups from the recheck (docs/BACKLOG.md "M2 follow-ups"), each as a gate, in the real scene with the
 ## window's own player (headless):
-##   F1 dialogue camera  a conversation is framed as a two-shot: the camera stands >= 1.9 m from the speaker's head
-##                       (the first-person view was ~1.3 m: the head filled the screen) with BOTH heads in frame
+##   F1 dialogue camera  a conversation shows who speaks: the camera stands >= 1.9 m from the speaker's head (the
+##                       first-person view was ~1.3 m: the head filled the screen), at eye level, with the whole face
+##                       and both shoulders in clear sight above the talk panel (until 2026-12-17 it asked for both
+##                       heads in frame, and passed a shot of the top of Marta's hat over the bar)
 ##   F2 gibbet gore      the full-gore leavings lie where the inn-door view (capture 04) sees them: every one in the
 ##                       frame and in clear sight, so off / low / full read differently from the door
 ##   F3 paused prompts   the world prompt ("Lift Marta's purse") is hidden while the pause menu is up, and while a
@@ -108,13 +110,23 @@ func _go() -> void:
 	a.global_position = marta.global_position + Vector3(-2.0, 0.1, -0.2)     # in front of the bar counter
 	a.velocity = Vector3.ZERO
 	b.teleported(a)
+	# Harl's post is this very spot before the bar, and the prompt would be his: he steps aside.
+	var harl: RigActor = b.npcs[b.store.person_by_key(&"harl")]
+	harl.call(&"place_at_seat", marta.global_position + Vector3(-4.5, 0.0, -2.5), 0.0, &"", true)
 	await frames(4)
 	var to_m := marta.global_position + Vector3(0, 1.3, 0) - (a.global_position + Vector3(0, 1.55, 0))
 	pc.cam_yaw = atan2(-to_m.x, -to_m.z)
 	pc.cam_pitch = atan2(to_m.y, Vector2(to_m.x, to_m.z).length())
 	await frames(6)
-	await process_frame
+	for i in 4:                                        # the lens, then the prompt that reads it, then the label
+		await process_frame
 	var prompt: Label = sc.hud.get("_prompt")
+	# Harl stands at the bar beside this spot (about 0.4 m away), so the prompt can name him for a few frames
+	# before it settles on Marta. Wait for Marta's prompt (up to a second) rather than reading the first frame.
+	for _w in 60:
+		if prompt.text.contains("Marta"):
+			break
+		await process_frame
 	var before := prompt.text
 	var bark: Label3D = BarkLabel.spawn(b, marta.global_position + Vector3(0, 1.7, 0), "Gods' teeth, *hums a little tune*", 8.0, 20, marta.actor_id)
 	await process_frame
@@ -129,7 +141,7 @@ func _go() -> void:
 	var bark_after := bark.visible
 	if is_instance_valid(bark):
 		bark.queue_free()
-	ok(before.contains("Marta") and paused_hidden and prompt.visible, "F3 the world prompt hides while paused and comes back after", "'%s'" % before)
+	ok(before.contains("Marta") and paused_hidden and prompt.visible, "F3 the world prompt hides while paused and comes back after", "'%s' %s" % [before, sc.interaction()])
 	ok(bark_before and bark_paused_hidden and bark_after, "F3 floating 3D barks hide while paused and come back after", "before %s paused_hidden %s after %s" % [bark_before, bark_paused_hidden, bark_after])
 
 	# F1: the dialogue two-shot
@@ -141,10 +153,16 @@ func _go() -> void:
 	var dc: Camera3D = sc.dialogue_cam
 	var cur := root.get_viewport().get_camera_3d()
 	var mh := marta.global_position + Vector3(0, 1.45, 0)
-	var ph := a.global_position + Vector3(0, 1.45, 0)
 	var d := dc.global_position.distance_to(mh) if dc != null else 0.0
-	ok(dc != null and cur == dc and d >= 1.9 and dc.is_position_in_frustum(mh) and dc.is_position_in_frustum(ph),
-		"F1 a conversation is a two-shot: both heads in frame, the camera back from the speaker", "%.2f m (first person was %.2f m)" % [d, fp_dist])
+	var q: Dictionary = sc.shot_quality(dc.global_position, Vector3.ZERO, Vector3.ZERO, a, marta) if dc != null else {}
+	var level := absf(dc.global_position.y - sc.face_point(marta).y) if dc != null else 99.0
+	ok(dc != null and cur == dc and d >= 1.9 and dc.is_position_in_frustum(mh) and q.in_frame and int(q.hidden) == 0 and int(q.shoulders) == 2 and q.front_facing and level < 0.45,
+		"F1 a conversation shows the speaker: whole face and shoulders over the panel, at eye level, the camera back from her",
+		"%.2f m (first person was %.2f m), %.2f m off eye level, %.0f deg off her face, hidden %s shoulders %s in_frame %s head %s shoulders at %.2f" % [d, fp_dist, level, q.off_face, q.hidden, q.shoulders, q.in_frame, q.head_box, q.shoulders_y])
+	var drawn := 0
+	for g: Node in a.rig.find_children("*", "GeometryInstance3D", true, false):
+		drawn += 1 if (g as GeometryInstance3D).is_visible_in_tree() and ((g as GeometryInstance3D).layers & dc.cull_mask) != 0 else 0
+	ok(drawn == 0 and dc.cull_mask & ViewModel.VM_LAYER == 0 and not pc.vm.enabled, "F1 the listener's own figure, weapon and hands are not in the picture", "%d parts drawn" % drawn)
 	ok(prompt.text == "", "F3 no world prompt over a conversation", "'%s'" % prompt.text)
 	sc.send(&"dialogue_choice", {"npc": marta.actor_id, "choice": "farewell"})
 	await frames(3)
@@ -152,6 +170,10 @@ func _go() -> void:
 	sc.panel.visible = false
 	await frames(3)
 	await process_frame
+	var back := 0
+	for g2: Node in a.rig.find_children("*", "GeometryInstance3D", true, false):
+		back += 1 if (g2 as GeometryInstance3D).layers != 0 else 0
+	ok(back > 0, "F1 and the figure is drawn again afterwards", "%d parts" % back)
 	ok(root.get_viewport().get_camera_3d() == pc.cam, "F1 the player's own view comes back when the conversation closes", "%s panel %s" % [root.get_viewport().get_camera_3d(), sc.panel.visible])
 	print("FOLLOW-UPS %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
 	quit(fails)

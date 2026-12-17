@@ -422,7 +422,7 @@ func _test_atmosphere_rig_fog_and_sun() -> void:
 # ------------------------------------------------------------------------------
 
 func _test_valley_architecture_and_draw_calls() -> void:
-	print("\n-- 7. Enriched Belorgard Half-Timber Architecture, Draw Calls <= 180 & 0 Floating --")
+	print("\n-- 7. Enriched Belorgard Half-Timber Architecture, Voxel Scene Budget & 0 Floating --")
 	var sess := ValleySession.new()
 	sess.boot({preset = "old_empire", seed = 42, jump_in_year = 2, player_slots = [0]})
 	var vw := ValleyWorld.new()
@@ -447,38 +447,36 @@ func _test_valley_architecture_and_draw_calls() -> void:
 		if fmin > tmin - 0.5 or not bool(rec.get("grounded", false)):
 			floating += 1
 
-	# Confirm PBR recessed window_glow material is NOT unshaded neon sticker (emission_energy <= 1.0)
-	var win_mi := vw.find_child("ValleyEmissive_window_glow", true, false) as MeshInstance3D
-	var win_mat := win_mi.mesh.surface_get_material(0) as StandardMaterial3D if (win_mi != null and win_mi.mesh != null) else null
-	var win_ok := (
-		win_mat != null
-		and win_mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED
-		and win_mat.emission_energy_multiplier <= 1.0
-	)
-
-	# Confirm enriched half-timber dark_beam + dressed_ashlar mesh richness
-	var beam_mi := vw.find_child("ValleyArch_dark_beam", true, false) as MeshInstance3D
-	var ashlar_mi := vw.find_child("ValleyArch_dressed_ashlar", true, false) as MeshInstance3D
-	var beam_verts := 0
-	var ashlar_verts := 0
-	if beam_mi != null and beam_mi.mesh != null and beam_mi.mesh.get_surface_count() > 0:
-		beam_verts = (beam_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-	if ashlar_mi != null and ashlar_mi.mesh != null and ashlar_mi.mesh.get_surface_count() > 0:
-		ashlar_verts = (ashlar_mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	# The world track (6eb8c239) replaced the batched half-timber kit (ValleyArch_dark_beam / _dressed_ashlar /
+	# ValleyEmissive_window_glow) with voxel craft: one craft chunk per 64 m and one for the town. Hold the same
+	# scene budget test_overhaul_p4_valley_world P4-06 holds (mesh surfaces vs MultiMesh nodes), not the old 180 total.
+	var mesh_surfaces := 0
+	var multimeshes := 0
+	var stack: Array[Node] = [vw]
+	while not stack.is_empty():
+		var cur := stack.pop_back() as Node
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.visible and mi.mesh != null:
+				mesh_surfaces += mi.mesh.get_surface_count()
+		elif cur is MultiMeshInstance3D:
+			var mmi := cur as MultiMeshInstance3D
+			if mmi.visible and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
+				multimeshes += 1
+		for ch in cur.get_children():
+			stack.append(ch)
 
 	var ok_arch := (
-		dc <= 180
+		mesh_surfaces <= 120
+		and multimeshes <= 560
 		and bldgs.size() >= 14
 		and floating == 0
-		and win_ok
-		and beam_verts >= 8000
-		and ashlar_verts >= 4000
 	)
 	_ok("ARCH", ok_arch,
-		"Enriched Belorgard architecture stays <= 180 draw calls (dc=%d, structures=%d, floating=%d, beam_verts=%d, ashlar_verts=%d, pbr_windows=%s)" % [
-			dc, bldgs.size(), floating, beam_verts, ashlar_verts, str(win_ok)
+		"Belorgard architecture: voxel scene budget (<= 120 mesh surfaces, <= 560 MultiMeshes), >= 14 structures, 0 floating (dc=%d, mesh_surfaces=%d, multimeshes=%d, structures=%d, floating=%d)" % [
+			dc, mesh_surfaces, multimeshes, bldgs.size(), floating
 		],
-		"dc=%d|b=%d|f=%d|bv=%d|av=%d" % [dc, bldgs.size(), floating, beam_verts, ashlar_verts])
+		"ms=%d|mm=%d|b=%d|f=%d" % [mesh_surfaces, multimeshes, bldgs.size(), floating])
 
 	vw.queue_free()
 	await _settle(4)
