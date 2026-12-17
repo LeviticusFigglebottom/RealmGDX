@@ -4,7 +4,7 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Fifth C session (started 17:32 UTC after the account limit reset; the fourth went quiet near 14:06 to 14:19). State as of 17:45 UTC.
+Fifth C session (started 17:32 UTC after the account limit reset; the fourth went quiet near 14:06 to 14:19). State as of 18:25 UTC.
 
 **Ready to merge: nothing yet.** Every tip below is the fourth session's last push, WIP, and 142 commits behind
 integration `0df08346`. Each lane merges `0df08346` and reruns its gates before a "READY" log entry.
@@ -12,12 +12,12 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | 9e0f8b48 | restarting: merge `0df08346`, P6B-08/09, P4-06 and the cart fix proven, gates | pending | tbd |
-| c-config | `claude/cloud-c-config` | 5f4cac7a | restarting: merge `0df08346`, the five owner-visible groups, gates | pending | tbd |
-| c-theme | `claude/cloud-c-theme` | e9075a15 | restarting: merge `0df08346`, gates, trial merge with c-packs | pending | tbd |
-| c-region | `claude/cloud-c-region` | b2441e0e | restarting: merge `0df08346`, digests unchanged, gates. Format v1 / planner_rev 2 | pending | none |
-| c-verify | `claude/cloud-c-verify` | 7fa005c3 | restarting on `0df08346`: core, data_tools, overhaul_checks, cloud I's five suites into the CI tables, tips, trial merge | `e5dcbf03` core 101/114 run, no failure | none |
-| c-packs | `claude/cloud-c-packs` | 25f10cd8 | restarting from the pushed tip: merge `0df08346`, cache key agreed with the perf lane, gates | core 82/116 run, no failure (on `aa8059c2`) | none |
+| c-integ-fix | `claude/cloud-c-integ-fix` | a5f3ff6e | merged `0df08346`; the three fixes pass alone there; core list running | pending | tbd |
+| c-config | `claude/cloud-c-config` | 97c5487e | merged `0df08346`; core list running | pending | tbd |
+| c-theme | `claude/cloud-c-theme` | 9ae8085b | merged `0df08346`; theme suites and shipped cache check pass; core list running | pending | tbd |
+| c-region | `claude/cloud-c-region` | 814f295d | merged `0df08346`; region suite 71/71, goldens unchanged; core list to run. Format v1 / planner_rev 2 | pending | none |
+| c-verify | `claude/cloud-c-verify` | 800cbd14 | on `0df08346`: core running; CI rows, runner rule, tips and trial merge in hand | `0df08346` data_tools 56/56, overhaul_checks ok | none |
+| c-packs | `claude/cloud-c-packs` | 8895c493 | merged `0df08346`; resolver review and README (caller API, cache hook, registry table) in; Godot suites to run | pending | none |
 
 ## Log
 
@@ -178,3 +178,12 @@ Linux toolchain is being rebuilt from scratch. Integration head seen here: `0df0
 - c-verify also takes: cloud I's five repaired suites into the CI tables (grand_full_game_e2e in the full profile), and
   a view on which of the other 168 clean suites deserve a row.
 - Opus runs the well-specified lanes; Fable only the c-packs resolver design. Every lane pushes at least every 20 minutes.
+
+### 2026-12-17 18:25 UTC
+No new INBOX_C entry since 17:31; integration still `0df08346`. Linux toolchain built cleanly at 17:59. All six lanes
+have merged `0df08346` and push every 20 minutes; tips are in "Now". Ready: none yet (core lists are running; six
+lanes share three Godot slots, integ-fix first).
+- c-verify on `0df08346`: data_tools 56/56, overhaul_checks ok; trial merge finding F14 (first-look x integration in
+  `inn_hud.gd`), details in `docs/cloud/verify/REPORT_C.md` on `claude/cloud-c-verify`.
+- c-integ-fix: P6B-08/09, P4-06 and the cart fix pass alone on the merged head; hand-over text is in its README.
+- c-region: suite 71/71 on the merged head, golden digests unchanged (no format or output change for D and F).
