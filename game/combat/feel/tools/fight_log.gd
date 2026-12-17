@@ -456,6 +456,16 @@ func _fight(policy: String, run: int) -> Dictionary:
 var _relock_at := 0.0
 
 
+## How far off the hero's facing this foe stands, degrees.
+func _off_hero(id: String) -> float:
+	var a: Node3D = _lv.player_actor
+	for r: Dictionary in _foes():
+		if String(r.get("id", "")) == id:
+			var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+			return snappedf(rad_to_deg(angle_difference(a.rotation.y, atan2(p.x - a.global_position.x, p.z - a.global_position.z))), 1.0)
+	return 999.0
+
+
 func _last_contact_t() -> float:
 	for i in range(_events.size() - 1, -1, -1):
 		var k := String(_events[i].kind)
@@ -532,7 +542,7 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					res = "guard_broken"
 				if res in ["downed", "killed"]:
 					res = "hit"
-				_event("blow", {"attacker": h.attacker, "result": res, "counter": bool(h.get("counter", false)), "damage": snappedf(float(h.damage), 0.1),
+				_event("blow", {"off_deg": _off_hero(String(h.attacker)), "guard": int(_lv.player_actor.fsm.state) == ActionFSM.State.BLOCK, "attacker": h.attacker, "result": res, "counter": bool(h.get("counter", false)), "damage": snappedf(float(h.damage), 0.1),
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"audio": h.audio})
 				if _frames and res == "parry":

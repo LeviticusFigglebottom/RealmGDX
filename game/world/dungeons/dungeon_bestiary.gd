@@ -999,13 +999,17 @@ func nudge_target(id: String, delta: Vector3) -> void:
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	var me := cell_to_world(rec.cell)
 	var t := EncounterTuning.species(String(rec.species))
-	var tokens := maxi(1, int(t.get("pack_tokens", 1)))
+	var tokens_fair := maxi(1, int(t.get("pack_tokens", 1)))
+	var tokens := tokens_fair
 	var reach := 2.2 + float(t.get("lunge_m", 0.0))
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
 		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > reach:
 			continue
-		if sim_time < _token_free_at:
+		var greedy := _is_greedy(actor, t)
+		if greedy:
+			tokens = maxi(tokens_fair, int(t.get("greed_tokens", tokens_fair)))
+		if sim_time < _token_free_at and not greedy:
 			return true
 		var busy := 0
 		for o: Dictionary in occupants:
@@ -1015,20 +1019,38 @@ func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 				if tokens <= 1 or String(o.species) != String(rec.species):
 					return true
 				busy += 1
-				if sim_time - float(o.get("windup_at", -INF)) < float(t.get("pack_stagger_s", 0.3)):
+				if sim_time - float(o.get("windup_at", -INF)) < float(t.get("pack_stagger_s", 0.3)) * (0.4 if greedy else 1.0):
 					return true
 		if busy >= tokens:
 			return true
 	return false
 
 
-const FLANK_RAD := 1.35
-const BACK_RAD := 1.95               # past this off his facing is behind him
+const FLANK_RAD := 0.8
+const BACK_RAD := 1.0                # past this off his facing a guard (60 degrees either way) would not cover it
 
 
-## P3: a pack species strikes from behind only a hero who is busy swinging; from one who watches and guards it holds
-## off until it has come round to his side. So the answer to a pack is to keep turning and reading, and the price of
-## mashing is a blade in the back.
+## P3: the pack and a greedy hero. Swinging on and on without a pause (GREED_PAUSE_S) for barrow.species.<id>.greed_s
+## draws the rest in: greed_tokens of them may strike at once, with no breath between, and from anywhere. Until then the pack fights fair.
+const GREED_PAUSE_S := 0.2
+var _swings_by_actor: Dictionary = {}        # actor_id -> [since, last], sim seconds
+
+func _is_greedy(actor: RigActor, t: Dictionary) -> bool:
+	var limit := float(t.get("greed_s", 0.0))
+	if limit <= 0.0:
+		return false
+	var sw: Array = _swings_by_actor.get(actor.actor_id, [sim_time, -INF])
+	if sim_time - float(sw[1]) > GREED_PAUSE_S:
+		sw = [sim_time, -INF]
+	if actor.fsm.is_attack():
+		sw[1] = sim_time
+	_swings_by_actor[actor.actor_id] = sw
+	return float(sw[1]) > 0.0 and sim_time - float(sw[0]) >= limit
+
+
+## P3: a pack species never begins a blow from outside the arc the hero's guard covers: it holds off until it has come
+## round to his side, so every blow of the pack can be read and answered. Who lets one behind him has it in his back
+## only if he turned away after it began.
 func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
 	if not bool(EncounterTuning.species(String(rec.species)).get("flank", false)):
 		return false
@@ -1041,7 +1063,8 @@ func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
 		var from := me - actor.global_position
 		facing.y = 0.0
 		from.y = 0.0
-		return from.length() > 0.05 and facing.angle_to(from) > BACK_RAD and not actor.fsm.is_attack()
+		var greedy := _is_greedy(actor, EncounterTuning.species(String(rec.species)))
+		return from.length() > 0.05 and facing.angle_to(from) > BACK_RAD and not greedy
 	return false
 
 
