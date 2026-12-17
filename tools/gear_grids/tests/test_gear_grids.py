@@ -99,7 +99,7 @@ def test_blade_facets_close_on_a_true_edge_and_point(data):
     assert tip[2] == pytest.approx(item["markers"]["Tip"][1]) and abs(tip[0]) < 0.1
     at = pts[np.abs(pts[:, 2] - 46.0) < 1e-6]
     assert abs(at[at[:, 1].argmin()][0]) < 1e-6, "the edge must be sharp"
-    assert 0.5 < np.ptp(at[:, 0]) < 1.4
+    assert 0.9 < np.ptp(at[:, 0]) < 1.7
 
 
 def test_facets_face_outward(data):

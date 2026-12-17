@@ -126,10 +126,12 @@ const OFF_POSES := {
 		block = {grip = Vector3(-0.42, -0.36, -0.95), up = Vector3(0.20, 0.55, -0.80), elbow = Vector3(-0.30, -0.75, 0.60)},
 		lowered = {grip = Vector3(-0.55, -0.52, -0.85), up = Vector3(0.25, 0.25, -0.93), elbow = Vector3(-0.30, -0.75, 0.60)},
 	},
+	# The bow is canted across the view at rest, so its curve and the string read; drawn, it comes up beside the
+	# sight line with the arrow running in toward the crosshair, seen a third from the side (weapons lane).
 	&"bow": {
-		ready = {grip = Vector3(-0.457, -0.40, -0.95), up = Vector3(0.50, 0.78, -0.38), elbow = Vector3(-0.15, -0.35, 0.92)},
-		drawn = {grip = Vector3(-0.31, -0.28, -1.1), up = Vector3(0.22, 0.97, -0.08), elbow = Vector3(0.05, -0.12, 0.99)},
-		lowered = {grip = Vector3(-0.50, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.15, -0.35, 0.92)},
+		ready = {grip = Vector3(-0.40, -0.36, -0.98), up = Vector3(0.42, 0.84, -0.34), elbow = Vector3(-0.74, -0.30, 0.60)},
+		drawn = {grip = Vector3(-0.42, -0.27, -1.12), up = Vector3(-0.06, 0.99, -0.05), elbow = Vector3(-0.27, -0.14, 0.95)},
+		lowered = {grip = Vector3(-0.48, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.60, -0.30, 0.74)},
 	},
 }
 

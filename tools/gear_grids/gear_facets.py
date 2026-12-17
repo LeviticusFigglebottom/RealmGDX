@@ -75,6 +75,8 @@ def loft(f, c, p):
         return flanges(f, c, p)
     z0, z1 = p.get("z", [r[0][0], r[-1][0]])
     sm = p.get("smooth", False)
+    # a long haft darkens where hands and weather work on it: under the head and at the foot
+    worn = p.get("worn", 0.7 if p["role"] == "wood" and z1 - z0 > 40 else 0.0)
     path = p.get("path", [[0, 0, 0]])
     big = max(max(k[1:]) for k in r)
     sec = section(p.get("shape", "round"), p.get("sides", 8 if big < 2.9 else 12))
@@ -105,6 +107,9 @@ def loft(f, c, p):
                     ring, cx, cy = rings[k]
                     mid = (ring[i] + ring[j] + rings[k + 1][0][i] + rings[k + 1][0][j]) / 4
                     s = shade_at(f, c, spec, mid[0], mid[1], mid[2], cx, cy)
+                    if worn:
+                        edge = min(mid[2] - z0, z1 - mid[2]) + 5.0 * float(f.hash01(i, int(mid[2] / 3.0)))
+                        s = round(min(s + (worn if edge < 9.0 else (worn * 0.5 if edge < 17.0 else 0.0)), 3.0), 2)
                 if s != prev:
                     if prev is not None:
                         a, b = rings[run][0], rings[k][0]
@@ -167,13 +172,13 @@ def blade(f, c, p):
     if fu:
         cuts |= {fu["z"][0], fu["z"][1], fu["z"][0] + 1.5, fu["z"][1] - 1.5}
     cuts = sorted(z for z in cuts if z0 <= z <= z1)
-    thick = p.get("body", [[z0, 1.15], [z0 + (z1 - z0) * 0.8, 0.8], [z1, 0.12]])
+    thick = p.get("body", [[z0, 1.6], [z0 + (z1 - z0) * 0.8, 1.1], [z1, 0.14]])
 
     def row(z):
         lo, hi = edges(z)
         w = hi - lo
         t = float(f.profile(thick, np.array([z]))[0]) * 0.5
-        bv = min(p.get("grind", 1.15), w * 0.32)
+        bv = min(p.get("grind", 1.75), w * 0.32)
         m = (lo + hi) * 0.5
         fw = 0.0
         if fu and fu["z"][0] < z < fu["z"][1]:
@@ -184,9 +189,9 @@ def blade(f, c, p):
         elif fu and "from_back" in fu:
             m = hi - min(fu["from_back"], w * 0.4)
         deep = t * (0.7 if fw > 0 else 1.0)
-        tb = t * (0.72 if two else 0.9)
+        tb = t * (0.84 if two else 0.9)
         back = hi - (bv if two else 0.0)
-        return [(lo, 0.0), (lo + bv, t * 0.72), (m - fw, t), (m, deep), (m + fw, t), (back, tb), (hi, 0.0 if two else tb)]
+        return [(lo, 0.0), (lo + bv, t * 0.84), (m - fw, t), (m, deep), (m + fw, t), (back, tb), (hi, 0.0 if two else tb)]
     fs = float(fu.get("s", 3)) if fu else 0.0
     shades = [s[0], s[1], max(fs - 0.5, 0), fs + 0.2, s[2], p.get("back_edge", s[0])]
     roles = [p["role"]] * 6
