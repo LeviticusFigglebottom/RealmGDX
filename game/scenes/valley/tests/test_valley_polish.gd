@@ -366,7 +366,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	# - F8 is `open_worldline` for a player (WS4: the live Worldline page, opened and closed by the same key), and the
 	#   `debug_worldline` divergence viewer only with --dev-shortcuts in a debug build;
 	# - the chronicle book opens through the scene's action and the pause key closes it;
-	# - H toggles hints; F1 is Help, so the burn deed is `debug_deed_burn` (F2) and only with --dev-shortcuts; E interacts.
+	# - Ctrl+F1 toggles the dev hints (with --dev-shortcuts), H is call_horse; F1 is Help, so the burn deed is
+	#   `debug_deed_burn` (F2) and only with --dev-shortcuts; E at the forge works a smithy shift; E at the old market
+	#   board does nothing (WS3: the stall's card sells grain).
 	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("W", false, false))
 	var plain_w_ignored := not sc.hud.is_any_overlay_open()
@@ -392,7 +394,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var esc_closed_book := (not sc.hud.is_any_overlay_open()) and (not sc.pause_menu.visible) and sc.player_ctrl.input_enabled
 	var hints_before := sc.hud.show_hints
 	sc._unhandled_input(_make_key_event("H", false, false))
-	var hints_toggled := sc.hud.show_hints != hints_before
+	var h_left_hints := sc.hud.show_hints == hints_before  # H is call_horse now (lead decision 2026-12-16)
+	sc._unhandled_input(_make_key_event("F1", false, true))
+	var hints_toggled := h_left_hints and sc.hud.show_hints != hints_before
 	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("F1", false, false))
 	sc._unhandled_input(_make_key_event("F2", false, false))
@@ -401,6 +405,8 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	sc._unhandled_input(_make_key_event("F2", false, false))
 	var f1_burned := player_keys_burn_nothing and bool(sc.session.get_structure_state().get("granary_burned", false))
 	sc._dev_shortcuts = false
+	# The smithy's work is at the forge (prod-ui: the old green anchor offered it mid-square).
+	sc.world.teleport_player(sc.player_actor, sc.world.smithy_pos + Vector3(0.0, 0.2, 5.0))
 	var shifts_before := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
 	sc._unhandled_input(_make_action_event(&"interact"))
 	var shifts_after := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
@@ -409,9 +415,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	sc._unhandled_input(_make_action_event(&"interact"))
 	var grain_after := int(sc.session.surfaces.player_state(sc.local_slot).get("inventory", {}).get(&"grain", 0))
 	var input_ok := plain_w_ignored and shift_w_opened and f8_closed and b_opened and esc_closed_book \
-		and hints_toggled and f1_burned and shifts_after == shifts_before + 1 and grain_after == grain_before + 1
+		and hints_toggled and f1_burned and shifts_after == shifts_before + 1 and grain_after == grain_before
 	_ok("INPUT", "zero_raw_key_inputmap_action_routing_verified", input_ok,
-		"player_keys_open_nothing=%s dev_f8_opens=%s f8_closes=%s book=%s esc=%s H=%s dev_f2_only_burns=%s E_shift=%d->%d E_grain=%d->%d" % [
+		"player_keys_open_nothing=%s dev_f8_opens=%s f8_closes=%s book=%s esc=%s ctrl_f1_hints=%s dev_f2_only_burns=%s E_shift=%d->%d E_grain=%d->%d" % [
 			str(plain_w_ignored), str(shift_w_opened), str(f8_closed), str(b_opened),
 			str(esc_closed_book), str(hints_toggled), str(f1_burned), shifts_before, shifts_after, grain_before, grain_after
 		],

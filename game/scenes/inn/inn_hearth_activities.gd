@@ -29,6 +29,7 @@ signal activity_action_performed(slot_id: int, station_id: String, action_id: St
 
 const DeterministicRng := preload("res://core/rng.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const CampcraftSimT := preload("res://travel/campcraft/campcraft_hearth_sim.gd")
 const RumourEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
@@ -1704,7 +1705,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseHearthActivityButton"
-	_modal_close_btn.text = "Close [Esc]"
+	_modal_close_btn.text = "Close [%s]" % _KeyCapKit.action_text(&"menu_back")
 	_modal_close_btn.custom_minimum_size = Vector2(98.0, 26.0)
 	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_modal_close_btn.rotation = 0.0

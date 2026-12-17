@@ -274,6 +274,19 @@ func journey_state() -> Dictionary:
 	return out
 
 
+## prod-ui: pages show the hero's name, never the simulations' "Slot_0" handle (PlayerWords).
+func _register_hero_name() -> void:
+	var nm := ""
+	if session != null:
+		var cr: Variant = session.journey.get("creator", {})
+		if cr is Dictionary and (cr as Dictionary).get("name") is String:
+			nm = String((cr as Dictionary)["name"]).strip_edges()
+		var bg: Variant = session.journey.get("background", {})
+		if nm == "" and bg is Dictionary:
+			nm = String((bg as Dictionary).get("character_name", "")).strip_edges()
+	preload("res://ui/kit/player_words.gd").set_hero_name(local_slot, nm)
+
+
 ## Writes the whole live session (Chronicle included) to `path` so a realm-travel return resumes it exactly.
 func export_travel_snapshot(path: String) -> Dictionary:
 	if session == null or session.chronicle == null:
@@ -447,6 +460,7 @@ func _rt_mark(phase: StringName) -> void:
 	if phase != &"":
 		ready_timings[phase] = (now - _rt_last_us) / 1000
 	_rt_last_us = now
+	LoadTrace.tick()   # P1 perf: the loading card may draw here
 
 
 func _ready() -> void:
@@ -1255,6 +1269,7 @@ func _bind_hud_orchestrator() -> void:
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
+	_register_hero_name()
 	hud_orchestrator.bind_world(ctx)
 	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
@@ -2398,13 +2413,14 @@ func action_context_interact() -> void:
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
-	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
+	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
+	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
 		action_rest_tavern()
-	elif pos.distance_to(smithy_w) < 8.0:
+	elif Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length() < ValleyHUD.SMITHY_REACH_M + 0.5:
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
 		if hud_orchestrator != null:
@@ -2541,6 +2557,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
+	elif _dev_shortcuts and OS.is_debug_build() and _action_pressed(event, &"debug_toggle_hints", true):
+		# Ctrl+F1, a developer chord: checked before toggle_help, whose F1 would also match the press.
+		if hud != null:
+			hud.show_hints = not hud.show_hints
+			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	elif _action_pressed(event, &"toggle_help"):
 		if hud != null:
 			hud.toggle_help()
@@ -2587,10 +2608,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_quick_save()
 	elif _action_pressed(event, &"quick_load"):
 		action_quick_load()
-	elif _action_pressed(event, &"debug_toggle_hints"):
-		if hud != null:
-			hud.show_hints = not hud.show_hints
-			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -3688,7 +3705,7 @@ func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
 		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").capitalize()
 		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").capitalize()
-		hud.show_toast("Dropped: %s (%s) — Press [E] to equip" % [arch, tier])
+		hud.show_toast("Dropped: %s (%s). Press %s to take it up." % [arch, tier, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:

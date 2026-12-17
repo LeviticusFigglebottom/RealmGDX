@@ -117,6 +117,26 @@ func _test_inputmap_and_rebinding() -> void:
 		"PlayerController/InputBinder registers all 127 canonical actions into InputMap",
 		"registered=%d/%d" % [registered_count, ib.action_count()])
 
+	# Lead input decision (2026-12-16): call_horse on H (pad Touchpad), the dev hints toggle on the chord Ctrl+F1.
+	var horse_ev := InputBinder.key_token_to_event(String(ib.get_effective_binding(s0, "call_horse")["keys"][0])) as InputEventKey
+	var hints_tok := String(ib.get_effective_binding(s0, "debug_toggle_hints")["keys"][0])
+	var hints_ev := InputBinder.key_token_to_event(hints_tok) as InputEventKey
+	ok(horse_ev != null and horse_ev.physical_keycode == KEY_H and not horse_ev.ctrl_pressed
+			and String(ib.get_effective_binding(s0, "call_horse")["gamepad"]) == "JOY_BUTTON_TOUCHPAD",
+		"call_horse defaults to H and keeps the pad Touchpad", ib.get_effective_binding(s0, "call_horse"))
+	ok(hints_ev != null and hints_ev.physical_keycode == KEY_F1 and hints_ev.ctrl_pressed and InputBinder.event_to_token(hints_ev) == hints_tok,
+		"debug_toggle_hints is the chord Ctrl+F1, and the chord token round-trips (%s)" % hints_tok)
+	var plain_f1 := _key_ev(KEY_F1, true)
+	var plain_h := _key_ev(KEY_H, true)
+	ok(InputMap.event_is_action(plain_h, &"call_horse") and not InputMap.event_is_action(plain_h, &"debug_toggle_hints")
+			and not InputMap.event_is_action(plain_f1, &"debug_toggle_hints") and InputMap.event_is_action(plain_f1, &"toggle_help"),
+		"H calls the horse only; F1 alone opens the help and never the dev hints toggle")
+	var chord := _key_ev(KEY_F1, true)
+	chord.ctrl_pressed = true
+	ok(InputMap.event_is_action(chord, &"debug_toggle_hints", true), "Ctrl+F1 matches debug_toggle_hints exactly")
+	ok(InputBinder.key_token_to_event("KEY_F1+KEY_CTRL") == null and InputBinder.key_token_to_event("KEY_CTRL+KEY_CTRL+KEY_F1") == null,
+		"malformed chord tokens are refused")
+
 	# Rebind move_forward from W -> U on slot 0 and verify live key events via Input.parse_input_event!
 	var reb := ib.rebind_keys(s0, "move_forward", ["KEY_SLASH"])
 	ok(bool(reb.get("ok", false)), "InputBinder.rebind_keys(0, move_forward -> KEY_SLASH) succeeds", reb)

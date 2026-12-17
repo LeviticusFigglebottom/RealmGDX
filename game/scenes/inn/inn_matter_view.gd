@@ -166,7 +166,7 @@ func _finish_batch(wait := false) -> void:
 		return
 	if not wait and not WorkerThreadPool.is_group_task_completed(_job):
 		return
-	WorkerThreadPool.wait_for_group_task_completion(_job)
+	LoadTrace.wait_group(_job)
 	_job = -1
 	for i in _job_tiles.size():
 		_apply_tile(int(_job_tiles[i]), _job_out[i][0], _job_out[i][1])

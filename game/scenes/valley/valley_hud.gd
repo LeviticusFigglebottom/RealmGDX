@@ -28,6 +28,7 @@ const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
 const _Layout = preload("res://ui/kit/hud_layout.gd")
 const _HelpT = preload("res://ui/hud/controls_help.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
 const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
@@ -38,6 +39,8 @@ const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
 const LOCATION_FADE_OUT_S := 0.85
 const PROXIMITY_PROMPT_RADIUS_M := 3.0
+## Reach of the smithy's work, from the forge's centre (the building is about 10 x 7 m).
+const SMITHY_REACH_M := 6.5
 
 const INK := Color("#f2e8d2")
 const INK_MUTED := Color("#d8ccb0")
@@ -114,6 +117,9 @@ var _weapon_slots: Array[_WeaponSlot] = []
 var _last_weapon_bar_sig: String = ""
 var _weapon_name: String = "Arming Sword"
 var _weapons_alpha: float = CALM_WEAPONS_ALPHA
+## Seconds the weapon strip stays at full strength after a weapon change, so the new name is read.
+var _weapon_show_s: float = 0.0
+const WEAPON_SHOW_S := 2.5
 
 var _target_panel: PanelContainer
 var _target_name_lbl: Label
@@ -263,8 +269,8 @@ func has_permanent_price_board() -> bool:
 
 
 func vitals_opacity() -> float:
-	if _vitals_box != null:
-		return _vitals_box.modulate.a
+	if _health_bar != null:
+		return _health_bar.modulate.a
 	return _vitals_alpha
 
 
@@ -380,7 +386,9 @@ func _apply_prompt(raw: String) -> void:
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
-				key = words.substr(1, close - 1).strip_edges()
+				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
+				# the player has bound to it, never the marker's letter.
+				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = words
 		_prompt_lbl.tooltip_text = _prompt_text
@@ -439,6 +447,8 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 		return
 	_last_weapon_bar_sig = sig
 	if active_title.strip_edges() != "":
+		if _weapon_name != active_title.strip_edges():
+			_weapon_show_s = WEAPON_SHOW_S
 		_weapon_name = active_title.strip_edges()
 		if _weapon_lbl != null:
 			_weapon_lbl.text = _weapon_name
@@ -561,9 +571,72 @@ func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1
 func refuse_stamina() -> void:
 	if _stamina_bar != null:
 		_stamina_bar.refuse()
+	# A soft darkening at the screen's edges with the refusal (P3 asked for it); none under reduced motion.
+	if _stamina_vignette != null and not steady_cues:
+		_stamina_vignette_t = VIGNETTE_S
 	_vitals_alpha = ACTIVE_VITALS_ALPHA
 	if _vitals_box != null:
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
+
+
+const VIGNETTE_S := 0.55
+const VIGNETTE_PEAK := 0.55
+var _stamina_vignette: TextureRect = null
+var _stamina_vignette_t := 0.0
+
+
+## The stamina-refused vignette: a warm umber shade falling in from the screen's edges, the middle untouched. It is
+## drawn under every HUD piece and never takes input.
+func _build_stamina_vignette() -> void:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0.10, 0.04, 0.02, 0.0), Color(0.10, 0.04, 0.02, 0.0), Color(0.10, 0.04, 0.02, 0.85)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.08, 1.08)
+	tex.width = 256
+	tex.height = 256
+	_stamina_vignette = TextureRect.new()
+	_stamina_vignette.name = "StaminaVignette"
+	_stamina_vignette.texture = tex
+	_stamina_vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	_stamina_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_stamina_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: a screen-edge vignette, drawn with no input
+	_stamina_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stamina_vignette.modulate.a = 0.0
+	_stamina_vignette.visible = false
+	_root.add_child(_stamina_vignette)
+
+
+## True while the refusal vignette shows (tests).
+## The strip's calm fade goes on the crest and the three bars, not on the cluster: the condition word ("Chilled")
+## is read at full strength while it lasts (at a third of its ink it was a smudge over the paving). Empty, it keeps
+## its row (the bars do not jump) unseen.
+func _apply_vitals_alpha() -> void:
+	for c: CanvasItem in [_crest, _health_bar, _stamina_bar, _focus_bar]:
+		if c != null:
+			c.modulate.a = _vitals_alpha
+	if _condition_lbl != null:
+		_condition_lbl.self_modulate.a = 0.0 if _condition_lbl.text == "" else 1.0
+
+
+func is_stamina_vignette_on() -> bool:
+	return _stamina_vignette != null and _stamina_vignette.visible and _stamina_vignette.modulate.a > 0.01
+
+
+func _tick_stamina_vignette(step: float) -> void:
+	if _stamina_vignette == null:
+		return
+	if steady_cues:
+		_stamina_vignette_t = 0.0
+	_stamina_vignette_t = maxf(0.0, _stamina_vignette_t - step)
+	var k := _stamina_vignette_t / VIGNETTE_S
+	# Quick in (the first fifth), slow out.
+	var a := (1.0 - k) / 0.2 if k > 0.8 else k / 0.8
+	_stamina_vignette.modulate.a = clampf(a, 0.0, 1.0) * VIGNETTE_PEAK
+	_stamina_vignette.visible = _stamina_vignette_t > 0.0
 
 
 ## The hero's stamina, 0..1, every frame (RigActor vitals; P3: swings, guards and dodges spend it). The groove
@@ -636,12 +709,10 @@ func set_vitals(
 		var clean_cond := condition_tag.strip_edges()
 		if _condition_lbl.text != clean_cond:
 			_condition_lbl.text = clean_cond
-		# Keeps its row when empty so the bars do not jump.
-		_condition_lbl.self_modulate.a = 1.0 if clean_cond != "" else 0.0
 	var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
 	_vitals_alpha = target_a
 	if _vitals_box != null:
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
 
 
 func update_state(state: Dictionary) -> void:
@@ -698,6 +769,7 @@ static func _humanize_toast(raw: String) -> String:
 
 func tick_hud_effects(dt: float) -> void:
 	var step := maxf(0.0, dt)
+	_tick_stamina_vignette(step)
 	if _status_toast_timer > 0.0:
 		_status_toast_timer = maxf(0.0, _status_toast_timer - step)
 		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
@@ -736,12 +808,17 @@ func tick_hud_effects(dt: float) -> void:
 		var target_a := CALM_VITALS_ALPHA if calm else ACTIVE_VITALS_ALPHA
 		var speed := 5.5 if target_a > _vitals_alpha else 2.2
 		_vitals_alpha = move_toward(_vitals_alpha, target_a, speed * step)
-		_vitals_box.modulate.a = _vitals_alpha
+		_apply_vitals_alpha()
 	if _weapon_box != null:
-		var wa := CALM_WEAPONS_ALPHA if (calm and not target_on) else 1.0
+		_weapon_show_s = maxf(0.0, _weapon_show_s - step)
+		var wa := CALM_WEAPONS_ALPHA if (calm and not target_on and _weapon_show_s <= 0.0) else 1.0
 		var wspeed := 5.5 if wa > _weapons_alpha else 2.2
 		_weapons_alpha = move_toward(_weapons_alpha, wa, wspeed * step)
 		_weapon_box.modulate.a = _weapons_alpha
+		# The name is legible or gone, never a ghost over the paving (lead capture 07): it fades out with the
+		# strip's calm and is back at full strength in a fight or for a moment after a weapon change.
+		if _weapon_lbl != null:
+			_weapon_lbl.self_modulate.a = clampf((_weapons_alpha - CALM_WEAPONS_ALPHA) / (1.0 - CALM_WEAPONS_ALPHA), 0.0, 1.0)
 	if _health_bar != null:
 		_health_bar.tick(step)
 		_stamina_bar.tick(step)
@@ -756,6 +833,11 @@ func _process(dt: float) -> void:
 	_update_lock_marker()
 
 
+## Clockwise bearing in radians (0 north, PI/2 east) of something `delta` metres away.
+static func compass_bearing(delta: Vector3) -> float:
+	return atan2(delta.x, -delta.z)
+
+
 func _sync_compass_and_prompt_from_parent() -> void:
 	var p := get_parent()
 	if p == null or not is_instance_valid(p):
@@ -768,9 +850,11 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	var face_v: Variant = actor.get("face_yaw")
 	if face_v is float or face_v is int:
 		yaw = float(face_v)
+	# The ribbon speaks the camera's convention (0 looks down -z, north). A body's yaw looks down +z at 0.
+	yaw = wrapf(yaw + PI, -PI, PI)
 	var pctrl_v: Variant = p.get("player_ctrl")
 	if pctrl_v != null and is_instance_valid(pctrl_v):
-		var cyaw_v: Variant = pctrl_v.get("yaw")
+		var cyaw_v: Variant = pctrl_v.get("cam_yaw")
 		if cyaw_v is float or cyaw_v is int:
 			yaw = float(cyaw_v)
 
@@ -781,12 +865,12 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var anchors_v: Variant = world_v.get("anchors")
 		if anchors_v is Dictionary and world_v.has_method(&"world_pos"):
 			var ad: Dictionary = anchors_v as Dictionary
-			for ak: String in ["tavern_door", "smithy_yard", "market_board", "dungeon_portal"]:
+			for ak: String in ["tavern_door", "smithy_yard", "dungeon_portal"]:
 				if ad.has(ak):
-					var wp: Vector3 = world_v.call(&"world_pos", Vector3(ad[ak]))
+					var wp: Vector3 = _anchor_point(world_v, ad, ak)
 					var delta := wp - actor.global_position
 					if Vector2(delta.x, delta.z).length() > 4.0:
-						var bearing := atan2(-delta.x, -delta.z)
+						var bearing := compass_bearing(delta)
 						landmarks.append({"bearing": bearing, "kind": ak})
 	if _compass_ribbon != null:
 		_compass_ribbon.set_heading(yaw, landmarks)
@@ -864,23 +948,37 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 		var anchors_v: Variant = world_v.get("anchors")
 		if anchors_v is Dictionary:
 			var ad: Dictionary = anchors_v as Dictionary
+			# The market board had no act behind it (WS3: the stall's card sells grain), so it offers none.
 			var anchor_prompts := [
 				["tavern_door", "[E] Rest at the Tavern"],
 				["smithy_yard", "[E] Work at the Smithy"],
-				["market_board", "[E] Inspect Market Board"],
 				["dungeon_portal", "[E] Descend into Hollowbone Barrow"],
 			]
 			for ap: Array in anchor_prompts:
 				var k := String(ap[0])
 				if ad.has(k):
-					var wp: Vector3 = world_v.call(&"world_pos", Vector3(ad[k]))
+					var wp: Vector3 = _anchor_point(world_v, ad, k)
 					if k == "tavern_door":
 						wp = FlagonDoor.rest_point_for(parent_scene, wp)  # WS2: the rest is offered at the Flagon's door
 					var d := Vector2(player_pos.x - wp.x, player_pos.z - wp.z).length()
+					# The smithy is a building: its work is offered anywhere along its front, not at one point.
+					if k == "smithy_yard":
+						d = maxf(0.0, d - (SMITHY_REACH_M - PROXIMITY_PROMPT_RADIUS_M))
 					if d <= best_d:
 						best_d = d
 						best_txt = String(ap[1])
 	return best_txt
+
+
+## Where a legacy anchor's act really happens. "smithy_yard" was a point on the green 4 m south of its centre with
+## no smithy near it (lead capture 07/12: "Work at the Smithy" offered mid-square); the smithy's work is at the
+## forge itself (ValleyWorld.smithy_pos), as living_valley.action_context_interact now has it too.
+static func _anchor_point(world_v: Object, ad: Dictionary, key: String) -> Vector3:
+	if key == "smithy_yard":
+		var sp: Variant = world_v.get("smithy_pos")
+		if sp is Vector3 and (sp as Vector3) != Vector3.ZERO:
+			return sp as Vector3
+	return world_v.call(&"world_pos", Vector3(ad[key]))
 
 
 ## The banner's time of day comes from the sky the player is standing under: the scene's atmosphere rig
@@ -961,6 +1059,7 @@ func _build_hud() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_root)
+	_build_stamina_vignette()
 	_frame = Control.new()
 	_frame.name = "HudFrame"
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1044,7 +1143,6 @@ func _build_hud() -> void:
 	_vitals_box = HBoxContainer.new()
 	_vitals_box.name = "VitalsCluster"
 	_vitals_box.add_theme_constant_override(&"separation", 6)
-	_vitals_box.modulate.a = _vitals_alpha
 	_holder(_Layout.VITALS).add_child(_vitals_box)
 	_pin(_vitals_box, 0.0, 1.0, Vector2.ZERO)
 	_crest = _ArtPiece.new("hud_iron/crest", 0.9, false)
@@ -1055,7 +1153,8 @@ func _build_hud() -> void:
 	bars.add_theme_constant_override(&"separation", 2)
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vitals_box.add_child(bars)
-	_condition_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	# 16 du: at 14 the italic hairlines of "Chilled" read as a grey smudge over the yard (my walk, 2560x1080).
+	_condition_lbl = _hud_label(16, _Art.FONT_BODY_ITALIC)
 	_condition_lbl.name = "Condition"
 	_condition_lbl.self_modulate.a = 0.0
 	bars.add_child(_condition_lbl)
@@ -1068,6 +1167,7 @@ func _build_hud() -> void:
 	bars.add_child(_stamina_bar)
 	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
 	bars.add_child(_focus_bar)
+	_apply_vitals_alpha()
 
 	# 5. Weapon strip, bottom right: four diamond sockets on a rail, the weapon in hand named under them
 	_weapon_box = VBoxContainer.new()
@@ -1189,7 +1289,9 @@ func _apply_skins() -> void:
 		lbl.add_theme_color_override(&"font_color", ink)
 	_location_title_lbl.add_theme_color_override(&"font_color", gilt)
 	_target_name_lbl.add_theme_color_override(&"font_color", gilt)
-	_condition_lbl.add_theme_color_override(&"font_color", INK_MUTED if not dark else INK_DARK_PLACE)
+	# The condition word sits on the bare world with no wash behind it: full ink, not the muted one (my walk: a
+	# muted "Chilled" was unreadable over the yard at every resolution).
+	_condition_lbl.add_theme_color_override(&"font_color", ink)
 	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
 	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
 	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
@@ -1678,6 +1780,10 @@ class _CompassRibbon extends Control:
 		size = custom_minimum_size
 		queue_redraw()
 
+	## Compass degrees (0 north = -z, 90 east = +x) of a camera yaw.
+	static func compass_degrees(cam_yaw_rad: float) -> float:
+		return fposmod(rad_to_deg(-cam_yaw_rad), 360.0)
+
 	func set_heading(yaw_rad: float, p_landmarks: Array = []) -> void:
 		var changed := absf(yaw_rad - heading_rad) > 0.002 or p_landmarks.size() != landmarks.size()
 		heading_rad = yaw_rad
@@ -1693,7 +1799,7 @@ class _CompassRibbon extends Control:
 		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
 		var blade_y := sz.y - 5.5 * _s
-		var heading_deg := fposmod(rad_to_deg(-heading_rad), 360.0)
+		var heading_deg := compass_degrees(heading_rad)
 		var px_per_deg := sz.x / 170.0
 		var edge := 26.0 * _s
 		var dark := Color(0.03, 0.025, 0.02, 0.9)
