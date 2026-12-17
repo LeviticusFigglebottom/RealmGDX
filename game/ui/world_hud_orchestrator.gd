@@ -2328,6 +2328,7 @@ func _sync_suppression() -> void:
 		onboarding_overlay.set_suppressed_reason(&"modal", scr_open)
 		onboarding_overlay.set_suppressed_reason(&"dev_console", _dev_console_open)
 		onboarding_overlay.set_suppressed_reason(&"photo_mode", _photo_mode_open)
+		onboarding_overlay.set_suppressed_reason(&"almanac", calendar_season_hud != null and is_instance_valid(calendar_season_hud) and calendar_season_hud.almanac_expanded)
 		onboarding_overlay.set_suppressed_reason(&"codex", _codex_open)
 		onboarding_overlay.set_suppressed_reason(&"notice_board", _notice_board_open)
 		onboarding_overlay.set_suppressed_reason(&"atlas", _atlas_open)
