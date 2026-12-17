@@ -418,6 +418,9 @@ func _face_step() -> void:
 func _hands_step() -> void:
 	var main := held(&"weapon_r")
 	var off := held(&"weapon_l")
+	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
+		off = main                       # a bow: carried in the main slot, held in the left fist
+		main = null
 	var right := HandMesh.shape_for(main)
 	if main == null and reins:
 		right = &"thin"

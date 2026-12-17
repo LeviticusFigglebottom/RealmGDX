@@ -353,7 +353,7 @@ func _first_person(stage: Node3D) -> void:
 			actor.fsm.set_block(pose == "guard")
 			_tick_vm(actor, vm, 90)
 			var label := "%s %s" % [name, pose]
-			_grip("1p", label, item, _vm_fist(vm, arch == "recurve_bow"))
+			_grip("1p", label, item, _vm_fist(vm, arch == "recurve_bow"), _held_at(item, arch))
 			if arch == "spell_staff":
 				_check(item.global_transform.basis.orthonormalized().y.y > 0.6, "1p", "staff", "%s: head up %.2f (0.6)" % [label, item.global_transform.basis.orthonormalized().y.y])
 			if sh != null:
@@ -394,6 +394,16 @@ func _tick_vm(actor: RigActor, vm: ViewModel, n: int) -> void:
 	for i in n:
 		_tick(actor, 1)
 		vm.update_pose(DT)
+
+
+## Where on the item the first-person fist belongs (m from the pivot): a long haft is carried at its forward hold, with the
+## hand further up towards the head. Never on the head itself.
+func _held_at(item: Node3D, arch: String) -> float:
+	var gl := item.get_node_or_null("GripL") as Node3D
+	var two: bool = int(item.get_meta(&"hands", 1)) >= 2 and gl != null and arch != "spell_staff" and arch != "recurve_bow"
+	var at: float = (gl.position.y if two else 0.0) + float(ViewStances.CHOKE.get(StringName(arch), 0.0))
+	_check(at < (item.get_node("Tip") as Node3D).position.y * 0.75, "1p", "grip", "%s: the fist is on the haft, clear of the head" % arch)
+	return at
 
 
 ## The first-person fist: the hand's box under the wrist joint, as the body has it.

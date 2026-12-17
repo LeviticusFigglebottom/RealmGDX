@@ -51,9 +51,9 @@ const HOLDS := {
 		lowered = {fist = [0.74, 1.12, 0.52], tip = [1.00, 0.34], edge = Vector3(-0.85, 0.50, 0.0), fore = Vector3(0.50, -0.72, 0.46)},
 	},
 	&"polearm": {
-		ready = {fist = [0.70, 0.95, 0.55], tip = [0.58, 0.56], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
-		sprint = {fist = [0.82, 1.02, 0.55], tip = [0.66, 0.66], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
-		relaxed = {fist = [0.78, 1.00, 0.55], tip = [0.72, 0.45], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		ready = {fist = [0.86, 0.92, 0.42], tip = [0.60, 0.40], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		sprint = {fist = [0.88, 0.96, 0.44], tip = [0.54, 0.64], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
+		relaxed = {fist = [0.92, 0.99, 0.44], tip = [0.72, 0.34], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
 		block = {fist = [0.64, 0.82, 0.60], blade = Vector3(-0.93, 0.33, -0.15), edge = Vector3(0.30, 0.90, -0.30), fore = Vector3(0.45, -0.72, 0.50)},
 		lowered = {fist = [0.80, 1.10, 0.55], tip = [0.70, 0.75], edge = Vector3(-0.60, 0.60, 0.0), fore = Vector3(0.50, -0.62, 0.60)},
 	},
@@ -61,7 +61,7 @@ const HOLDS := {
 		ready = {fist = [0.78, 0.92, 0.62], tip = [0.87, 0.02], fore = Vector3(0.45, -0.70, 0.55)},
 		sprint = {fist = [0.84, 1.02, 0.60], tip = [0.72, 0.36], fore = Vector3(0.45, -0.70, 0.55)},
 		relaxed = {fist = [0.82, 1.02, 0.62], tip = [0.90, 0.12], fore = Vector3(0.45, -0.70, 0.55)},
-		block = {fist = [0.72, 0.84, 0.62], tip = [0.30, 0.30], fore = Vector3(0.45, -0.70, 0.55)},
+		block = {fist = [0.70, 0.84, 0.62], tip = [0.42, 0.20], fore = Vector3(0.45, -0.70, 0.55)},
 		lowered = {fist = [0.86, 1.12, 0.62], tip = [0.92, 0.25], fore = Vector3(0.45, -0.70, 0.55)},
 	},
 	# the string hand, waiting below the view; drawn, it is on the string (ViewModel)
@@ -101,7 +101,7 @@ const SWINGS := {
 		&"left_end": {fist = [0.95, 0.90, 0.50], blade = Vector3(0.90, -0.10, -0.42), fore = Vector3(0.35, -0.75, 0.56)},
 		&"overhead_wind": {fist = [0.70, 0.04, 0.50], blade = Vector3(0.05, 0.86, 0.45), fore = Vector3(0.40, -0.70, 0.60)},
 		&"overhead_mid": {fist = [0.66, 0.62, 0.48], blade = Vector3(-0.30, 0.52, -0.80), fore = Vector3(0.32, -0.80, 0.50)},
-		&"overhead_end": {fist = [0.42, 1.00, 0.50], blade = Vector3(-0.25, -0.50, -0.83), fore = Vector3(0.40, -0.60, 0.69)},
+		&"overhead_end": {fist = [0.42, 0.92, 0.50], blade = Vector3(-0.25, -0.38, -0.89), fore = Vector3(0.40, -0.60, 0.69)},
 		&"thrust_wind": {fist = [0.84, 1.05, 0.36], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_mid": {fist = [0.62, 0.74, 0.74], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_end": {fist = [0.55, 0.655, 1.15], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
@@ -117,7 +117,7 @@ const SWINGS := {
 		&"left_end": {fist = [0.92, 0.97, 0.50], blade = Vector3(0.78, -0.02, -0.62), fore = Vector3(0.35, -0.78, 0.52)},
 		&"overhead_wind": {fist = [0.70, 0.18, 0.46], blade = Vector3(0.30, 0.70, 0.64), fore = Vector3(0.26, -0.86, 0.44)},
 		&"overhead_mid": {fist = [0.62, 0.62, 0.46], blade = Vector3(-0.32, 0.56, -0.76), fore = Vector3(0.32, -0.82, 0.47)},
-		&"overhead_end": {fist = [0.46, 1.00, 0.50], blade = Vector3(-0.20, -0.48, -0.85), fore = Vector3(0.40, -0.62, 0.68)},
+		&"overhead_end": {fist = [0.46, 0.90, 0.50], blade = Vector3(-0.20, -0.34, -0.92), fore = Vector3(0.40, -0.62, 0.68)},
 		&"thrust_wind": {fist = [0.80, 1.08, 0.34], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_mid": {fist = [0.62, 0.76, 0.70], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_end": {fist = [0.56, 0.67, 1.05], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
@@ -135,8 +135,8 @@ const SWINGS := {
 
 ## The lowest place of the way back to the hold, along the bottom of the view.
 const HOMEWARD := {
-	one = {fist = [0.80, 1.02, 0.50], blade = Vector3(0.10, -0.42, -0.90), fore = FORE},
-	two = {fist = [0.66, 1.00, 0.50], blade = Vector3(0.18, -0.42, -0.89), fore = Vector3(0.50, -0.72, 0.46)},
+	one = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.10, -0.30, -0.95), fore = FORE},
+	two = {fist = [0.66, 0.91, 0.50], blade = Vector3(0.18, -0.28, -0.94), fore = Vector3(0.50, -0.72, 0.46)},
 }
 
 ## The off hand. `grip` the fist, `up` the hand's +z (a bow's upper limb), `elbow` the way the forearm leaves the fist, `aim`
@@ -241,7 +241,7 @@ static func key(kit: StringName, tail: StringName, length: float, item := &"") -
 	if AWAY.has(item) and not row.has("edge"):
 		# one working side: it goes first, from the coil to the end of the arc
 		var t := String(tail)
-		out.edge = Vector3(-1.0, -0.2, 0.0) if t.begins_with("right") else Vector3(1.0, -0.2, 0.0) if t.begins_with("left") else Vector3(0.0, -1.0, -0.4)
+		out.edge = Vector3(-1.0, -0.2, 0.0) if t.begins_with("right") else Vector3(1.0, -0.2, 0.0) if t.begins_with("left") else Vector3(-0.45, -1.0, -0.4)
 	return out
 
 

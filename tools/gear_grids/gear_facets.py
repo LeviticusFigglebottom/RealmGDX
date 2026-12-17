@@ -495,7 +495,7 @@ def board(f, c, p):
             lay &= d > t["inset"]
         ts = t.get("s", 1)
         front = np.where(lay, np.where(seam, ink(t["role"], ts + 0.5), ink(t["role"], ts)), front)
-    keep = f.inside(out, a, b) & (d > 0.8)
+    keep = f.inside(out, a, b) & (d > 1.1)         # no corner of a texel comes through the rim
     for grid, off, o in ((front, p["thick"], 1), (back, 0.0, -1)):
         key = np.where(keep, grid, 0)
         done = np.zeros(key.shape, bool)
@@ -509,8 +509,9 @@ def board(f, c, p):
             while i + w < key.shape[0] and pi[i + w, j] == pi[i, j] and (key[i + w, j:j + h] == k).all() and not done[i + w, j:j + h].any():
                 w += 1
             done[i:i + w, j:j + h] = True
-            x0, x1 = c.X[i] - g / 2, c.X[i + w - 1] + g / 2
-            y0, y1 = c.Y[j] - g / 2, c.Y[j + h - 1] + g / 2
+            lap = g / 2 + 0.03                     # a hair over the neighbour: no sky through the seams
+            x0, x1 = c.X[i] - lap, c.X[i + w - 1] + lap
+            y0, y1 = c.Y[j] - lap, c.Y[j + h - 1] + lap
             za, zb = zat(x0) + off, zat(x1) + off
             c.facets.append((np.array([(x0, y0, za), (x1, y0, zb), (x1, y1, zb), (x0, y1, za)][::o]), int(k)))
     rim(f, c, p, out, zat)
@@ -591,7 +592,7 @@ def rim(f, c, p, q, zat):
     area = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
     hw, hh = r["w"] * 0.5 + 0.15, p["thick"] * 0.5 + r.get("bead", 0.45)
     cy = p.get("cy", 0.0)
-    sec = [(1, -.45), (1, .45), (.45, 1), (-.6, 1), (-1, .6), (-1, -.6), (-.6, -1), (.45, -1)]
+    sec = [(1, -.45), (1, .45), (.45, 1), (-.8, 1), (-1.25, .6), (-1.25, -.6), (-.8, -1), (.45, -1)]
     rings = []
     for k in range(n):
         e = q[(k + 1) % n] - q[k - 1]
