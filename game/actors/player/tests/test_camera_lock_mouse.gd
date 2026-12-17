@@ -323,6 +323,38 @@ func _camera() -> void:
 	# The aim ray is the screen centre in both views.
 	var ar := pc.aim_ray()
 	check((ar["forward"] as Vector3).is_equal_approx(-cam.global_basis.z) and (ar["origin"] as Vector3).is_equal_approx(cam.global_position), "aim_ray() is the lens through the screen centre")
+
+	# P3 round five: the interior view. The lens stands outside a wall that is only cut from sight: the lock must still
+	# take and hold a foe inside, and the lens come off the hero-foe line.
+	foe.alive = true
+	pc.cam_yaw = p.face_yaw + PI
+	foe.global_position = p.global_position + Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.4
+	pc.enter_interior(InteriorView.new())
+	for i in 30:
+		pc.update_camera(1.0 / 60.0)
+	var wall_in := StaticBody3D.new()
+	wall_in.collision_layer = 1
+	var cs_in := CollisionShape3D.new()
+	var box_in := BoxShape3D.new()
+	box_in.size = Vector3(12.0, 12.0, 0.4)
+	cs_in.shape = box_in
+	wall_in.add_child(cs_in)
+	arena.add_child(wall_in)
+	wall_in.global_position = p.global_position - Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.5
+	wall_in.look_at(wall_in.global_position + Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)), Vector3.UP)
+	await _frames(3)
+	var q_in := PhysicsRayQueryParameters3D.create(cam.global_position, foe.lock_on_point(), 1, [p.get_rid()])
+	check(not p.get_world_3d().direct_space_state.intersect_ray(q_in).is_empty(), "interior: the cut wall stands between the lens and the foe")
+	pc.press_lock_on()
+	check(pc.is_locked(), "interior: the lock takes a foe inside though the lens is outside the wall")
+	for i in 150:
+		pc.lock.update(1.0 / 60.0, self, p.global_position, pc._lock_eye(), p.get_world_3d().direct_space_state, [p.get_rid()])
+		pc.update_camera(1.0 / 60.0)
+	var to_foe := foe.global_position - p.global_position
+	var off_line := absf(rad_to_deg(angle_difference(pc.cam_yaw, atan2(-to_foe.x, -to_foe.z))))
+	check(pc.is_locked() and off_line > 30.0, "interior: 2.5 s on it still holds, and the lens stands %.0f degrees off their line" % off_line)
+	pc.enter_interior(null)
+	wall_in.queue_free()
 	foe.queue_free()
 	arena.queue_free()
 	await _frames(3)
