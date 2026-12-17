@@ -146,7 +146,7 @@ and world are identical. Only `tree` differs, and it differs between two runs of
 
 ### Saves
 World positions, plus deltas keyed by (page, block) when terraforming and fire come. Field caches are keyed by page, seed and
-design version. **A load or teleport must hold the player until the block under them is live.** The pager does not do that yet (section 6).
+design version. **A load or teleport must hold the player until the block under them is live.** `ValleyWorld.arrive` does that now (SAFETY.md).
 
 ### AI and navigation
 Simulate by world position. Off live ground, use the design (`ground_y_at`) and do not move bodies there with physics.
@@ -155,7 +155,7 @@ Roads between hamlets come from the region's splines. `TownNav` stays local to e
 ### Dungeons
 `DUNGEON_WORLD_OFFSET` is (1400, 0, 0) and "x >= 1360" means "in a dungeon". The world's playable ground ends at 1024 and its ring
 at 1536 when the outer pages are open, so **it must move to x = 8192**, one 512 m slot per dungeon along z, and the test must
-become `ValleyWorld.in_dungeon(pos)`. The spike did not move it: a page to x = 768 does not reach it.
+become `ValleyWorld.in_dungeon(pos)`. The spike did not move it: a page to x = 768 does not reach it. Moved since (SAFETY.md section 3).
 
 ## 4. What each +-256 m assumption becomes
 
@@ -198,6 +198,7 @@ In this order; sizes are guesses.
 1. `RegionDesign` from the region plan instead of constants: heights, roads, rivers, water levels, woods and biomes per page. Keep
    its interface. Port its noise to the kernel when the pages multiply: the design pass is the largest cost left. Large.
 2. Saves and travel: hold the player until the ground is live, the dungeon offset, `hamlet_idx`. Medium, and it blocks play.
+   Done on `claude/cloud-d-safety`: SAFETY.md.
 3. Pads in the kernel, then site plans, craft and boundaries per page. Large, shared with the hamlet lane.
 4. Draw calls: far trees per 256 m, then Belorgard's own views toward the town. Medium, and needed before a second page opens.
    The far ring from the region's edge. Small.

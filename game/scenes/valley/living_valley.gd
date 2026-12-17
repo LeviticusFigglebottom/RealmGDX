@@ -2086,7 +2086,9 @@ func action_perform_deed(deed_kind: String) -> void:
 		hud.show_toast("Deed skipped: " + String(res.get("error", "")))
 
 
-func action_toggle_dungeon() -> void:
+## `restoring`: a load puts the player back where the save was made, on the other side of the barrow's door; the
+## state changes as it does at the door, without the toast and without an autosave of the load itself.
+func action_toggle_dungeon(restoring := false) -> void:
 	if player_actor == null or world == null:
 		return
 	_close_activity_station_if_open()
@@ -2106,8 +2108,10 @@ func action_toggle_dungeon() -> void:
 			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
-		request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
+			if not restoring:
+				hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
+		if not restoring:
+			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
@@ -2122,7 +2126,8 @@ func action_toggle_dungeon() -> void:
 			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
-			hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
+			if not restoring:
+				hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
@@ -2131,7 +2136,15 @@ func _travel_to_hamlet(next_idx: int) -> void:
 	session.active_settlement_id = int(h["settlement_id"])
 	var arrival_items := session.arrive_at_settlement(local_slot, session.active_settlement_id)
 	session.sync_all()
-	_rebuild_world_for_hamlet(_hamlet_idx)
+	# b1 safety: in the paged country a hamlet is a place, not a world of its own. Going there is an arrival (the
+	# world holds the player until the ground is live); only a hamlet outside the open country rebuilds the world.
+	if world != null and world.region != null and world.hamlet_in_country(_hamlet_idx) and player_actor != null and is_instance_valid(player_actor):
+		if _in_dungeon:
+			action_toggle_dungeon(true)
+		world.arrive(player_actor, world.hamlet_arrival(_hamlet_idx))
+		_refresh_orchestrator_context()
+	else:
+		_rebuild_world_for_hamlet(_hamlet_idx)
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
