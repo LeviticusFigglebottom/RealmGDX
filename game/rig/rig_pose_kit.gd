@@ -33,7 +33,7 @@ const SHOULDER := Vector3(3.85, 4.75, 0.3)   # left; the right is mirrored in x
 const UPPER := 4.4
 const LOWER := 3.9
 const FIST := RigPhysique.FIST               # wrist joint to fist centre (VoxelRig.FIST_DROP)
-const MAX_PROTRACT := 2.5                    # how far a shoulder may roll toward a far target (voxels)
+const MAX_PROTRACT := 1.4                    # how far a shoulder may roll toward a far target (voxels; test_shoulder_attach)
 const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
 
 

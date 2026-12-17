@@ -623,6 +623,9 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		# The strain of a held heavy coil (deeper and trembling); a light coil is held still, poised.
 		heavy_body = telegraph_heavy or fsm.heavy
 		charge = 0.55 + 0.45 * _tele_hold(c) if telegraph_heavy else 0.0
+	elif telegraph and telegraph_heavy and fsm.state == ActionFSM.State.ACTIVE:
+		# The held strain is let go over the drive (with the hold's sink), not dropped on the blow's first tick.
+		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
 	var tc := _tele_carry(c)
