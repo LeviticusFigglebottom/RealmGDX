@@ -4,7 +4,8 @@
 
 | Commit | What | core | data_tools | overhaul_checks | full | Failures |
 |---|---|---|---|---|---|---|
-| `187b7e51` | integration head | running | pending | pending | pending | |
+| `7470334e` | integration head (first-look merged); new baseline per PC lead 07:13 | running | queued | queued | queued (full additions) | |
+| `187b7e51` | previous integration head | stopped at 77/112 (75/77 passed) when 7470334e arrived | not run | not run | not run (moved to 7470334e) | test_valley_matter_perf (load, F9), test_ws5b_granary_mesh (timing under load, F10) |
 | `b0765c27` | prod-combat-feel | queued | 54/55 | - | - | fork_drift doc (F6) |
 | `e1f296b8` | prod-creator | queued | 54/55 | - | - | fork_drift doc (F6) |
 | `79d8806f` | prod-combat-anim | queued | 55/55 | - | - | |
@@ -15,7 +16,7 @@
 | `9caa1959` | prod-people | queued | 52/55 | - | - | fork_drift doc, save_audit x2 (F6) |
 | `e114fad4` | prod-weapons | queued | 54/55 | - | - | fork_drift doc (F6) |
 
-Trial merge of the 9 unmerged tips onto `187b7e51`: 5 conflicting pairs, see "Trial merge (session 2)" (F7).
+Trial merge: on `187b7e51` 5 conflicting pairs (F7); redone on `7470334e` for the 8 remaining tips (F7b).
 Runner change (task 3): `run_godot_headless_ci.sh/.ps1` fail a suite that exits 0 after a script error (F8).
 
 
@@ -196,3 +197,28 @@ worktree, never pushed.
    rewrote it LF (`git diff --stat` 843 lines, with `--ignore-cr-at-eol` 59). With `-Xignore-cr-at-eol` both pairs
    merge with no conflict. Suggested: prod-weapons restores CRLF on `voxel_rig.gd` (no other file on any tip
    has this problem), or the merger uses `-Xignore-cr-at-eol` and keeps CRLF.
+
+### F7b. Trial merge on `7470334e` (tips fetched 07:20 UTC)
+
+Tips: combat-feel `5c6602a3`, creator `e1f296b8`, combat-anim `8f811005` (contains a prod-weapons merge), perf
+`42c2b83f`, scenes `825e1c2e`, creatures `122a9830`, people `73580324`, weapons `d36be726`. Each tip alone onto
+`7470334e`, and every pair (`git merge-tree`). Never pushed.
+
+- **combat-feel x integration**: the F7.1 conflict, now against integration itself since first-look landed:
+  `cartography_sim.gd` `explore_step()` (three discovery toasts) and `notice_toast_bar.gd` `_category_label()`.
+  Same suggested resolution as F7.1. combat-feel has to merge integration and settle it on its branch.
+- **scenes x integration**: the F7.2 conflict (inn barks as prose, two implementations): `inn_bubble.gd` `_on_bark()`,
+  `inn_evening.gd` `_build_local_player()`, `inn_hud.gd` `add_caption()`. Same suggestion: keep scenes' `InnCaptions`
+  helper and port first-look's `float_barks` (no bark floating twice) onto it. scenes must merge integration.
+- creator, perf, creatures merge cleanly alone and with each other.
+- **creatures x weapons** (and so creatures x combat-anim, which carries weapons): `game/mounts/horse_body.gd`.
+  `_set_frame()`: creatures only stores the frame name (the creature builder draws the horse); weapons swaps
+  `AiVoxelModels.mesh(MODEL + "_" + f)` per frame. `_place_rider()`: creatures takes `seat_world()` as is ("her back
+  carries the seat: it rises and pitches with the gait"); weapons reads the rider's hip height from the rig's rest
+  pose (`_hip_h`) and adds its own saddle bob `_bob`. Suggested: creatures' `_set_frame` (no mesh swap; keep the early
+  return on an unchanged frame), weapons' `_hip_h` measurement, and drop weapons' `_bob` if creatures' seat already
+  rises with the gait (else the rider bounces twice). Needs a riding frame check on the PC.
+- **weapons / combat-anim / people / perf in `game/rig/voxel_rig.gd`**: weapons (and combat-anim through it) still
+  store the file LF while integration, perf, people, creatures keep CRLF (`* -text`), so every pair with weapons or
+  combat-anim conflicts on the whole file; with `-Xignore-cr-at-eol` only the real hunks are left. people x perf:
+  `sync_skin()`, as F7.3. Per the PC lead these three land together and are being settled on the PC: note only.
