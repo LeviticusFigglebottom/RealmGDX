@@ -1,8 +1,9 @@
 # Chronicle CI
 
-`.github/workflows/chronicle.yml` runs Chronicle's portable Linux gates on GitHub's Ubuntu runners on every
-push and pull request that touches `chronicle/**`, `data/config/**`, `tools/ci/**`, `tools/config_fuzz/**` or the
-workflow itself (and by hand from the Actions tab). The goldens were blessed on the lead's PC (WSL), so a green
+`.github/workflows/chronicle.yml` runs Chronicle's portable Linux gates on GitHub's Ubuntu runners on pushes to
+`main` and on pull requests that touch `chronicle/**`, `data/config/**`, `tools/ci/**`, `tools/config_fuzz/**` or
+the workflow itself. Other branches run it by hand: `gh workflow run chronicle --ref <branch>` or the Actions tab.
+(Lane branches no longer run it on every push, to keep within the monthly Actions minutes.) The goldens were blessed on the lead's PC (WSL), so a green
 run on a different CPU, compiler build and OS image is an independent cross-machine determinism check, which
 multiplayer lockstep depends on.
 

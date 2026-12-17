@@ -36,7 +36,8 @@ got no probe data. Each check also runs alone, e.g.
 `python3 tools/overhaul_checks/gear_clearance.py <folder>/gear_clearance.json`.
 
 CI (`.github/workflows/overhaul_checks.yml`, `tools/ci/overhaul_checks_ci.sh`) runs the unit tests as a
-blocking gate and the checks report-only. Set the repository variable `OVERHAUL_CHECKS_STRICT=1` to make a
+blocking gate and the checks report-only, on pushes to `main`, on pull requests and by hand
+(`gh workflow run overhaul_checks --ref <branch>`); lane branches run the script locally. Set the repository variable `OVERHAUL_CHECKS_STRICT=1` to make a
 FAIL fail the job. The probe checks show NEEDS_PC in CI because the game's GDExtensions are Windows-only.
 
 ## Conventions the overhaul should keep

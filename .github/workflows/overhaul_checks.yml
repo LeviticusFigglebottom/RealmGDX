@@ -4,12 +4,23 @@ name: overhaul_checks
 # block. The gates are report-only until the repository variable OVERHAUL_CHECKS_STRICT is set to 1, which
 # turns any FAIL into a failed job. Checks that need a Godot probe run on the Windows PC report NEEDS_PC here.
 
+# Triggers kept small on purpose (Actions minutes are a monthly budget): pushes to main, pull requests, and by
+# hand from the Actions tab (gh workflow run <name> --ref <branch>). Lane and mailbox branches (claude/*) rely
+# on the local gates in tools/ci/ and do not run this on every push.
+
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  # A newer push to the same branch or PR cancels the run still in progress.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   overhaul_checks:
@@ -46,3 +57,4 @@ jobs:
             ${{ runner.temp }}/overhaul_checks/summary.md
             ${{ runner.temp }}/overhaul_checks/summary.json
           if-no-files-found: ignore
+          retention-days: 7

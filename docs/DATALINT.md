@@ -137,8 +137,9 @@ row to the table above.
 
 ## Data tools CI (tools/ci/data_tools_ci.sh)
 
-`.github/workflows/data_tools.yml` runs the other Python data gates on every push and pull request, through
-`tools/ci/data_tools_ci.sh`. Run the same thing locally (Python 3.11+, about 25 seconds):
+`.github/workflows/data_tools.yml` runs the other Python data gates on pushes to `main`, on pull requests and by
+hand (`gh workflow run data_tools --ref <branch>`), through `tools/ci/data_tools_ci.sh`; lane branches run it
+locally instead of on every push. Run the same thing locally (Python 3.11+, about 25 seconds):
 
 ```
 python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt

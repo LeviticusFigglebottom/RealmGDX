@@ -4,12 +4,23 @@ name: data_tools
 # variety floor, m4_check tests + --strict audit. All gates live in tools/ci/data_tools_ci.sh so they run
 # the same locally (docs/DATALINT.md).
 
+# Triggers kept small on purpose (Actions minutes are a monthly budget): pushes to main, pull requests, and by
+# hand from the Actions tab (gh workflow run <name> --ref <branch>). Lane and mailbox branches (claude/*) rely
+# on the local gates in tools/ci/ and do not run this on every push.
+
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  # A newer push to the same branch or PR cancels the run still in progress.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   data_tools:
@@ -51,3 +62,4 @@ jobs:
             ${{ runner.temp }}/data_tools/biome_sheets/overview.png
             ${{ runner.temp }}/data_tools/biome_sheets/similarity.png
           if-no-files-found: ignore
+          retention-days: 7

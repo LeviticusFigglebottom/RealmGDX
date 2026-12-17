@@ -2,8 +2,13 @@ name: chronicle
 
 # Chronicle's portable Linux gates on GitHub's Ubuntu runners: an independent cross-machine determinism
 # check of the goldens plus the config_fuzz suite (see docs/CHRONICLE_CI.md).
+# Triggers kept small on purpose (Actions minutes are a monthly budget): pushes to main, pull requests, and by
+# hand from the Actions tab (gh workflow run <name> --ref <branch>). Lane and mailbox branches (claude/*) rely
+# on the local gates in tools/ci/ and do not run this on every push.
+
 on:
   push:
+    branches: [main]
     paths:
       - "chronicle/**"
       - "data/config/**"
@@ -21,6 +26,11 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  # A newer push to the same branch or PR cancels the run still in progress.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   chronicle:
@@ -43,3 +53,4 @@ jobs:
             chronicle/tests/out
             /tmp/chronicle_fuzz.json
           if-no-files-found: ignore
+          retention-days: 7
