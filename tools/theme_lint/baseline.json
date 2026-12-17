@@ -1,0 +1,697 @@
+{
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json) when the lint was added at 3dd7b6eb (docs/prod/theme/AUDIT.md). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "files": {
+    "chronicle/gdx/src/chronicle_gd.cpp": {
+      "rule": 1
+    },
+    "chronicle/src/knob_ids.h": {
+      "noun": 4,
+      "rule": 1
+    },
+    "chronicle/src/m4_views.cpp": {
+      "noun": 1
+    },
+    "chronicle/src/save.cpp": {
+      "path": 1
+    },
+    "chronicle/src/sites.cpp": {
+      "noun": 4
+    },
+    "game/core/chronicle_format.gd": {
+      "rule": 6
+    },
+    "game/core/game_session.gd": {
+      "path": 1,
+      "rule": 2
+    },
+    "game/economy/mint/royal_mint_sim.gd": {
+      "path": 1,
+      "rule": 167
+    },
+    "game/economy/mint/royal_mint_voxel_builder.gd": {
+      "noun": 4,
+      "palette": 167,
+      "rule": 141
+    },
+    "game/quests/density_director.gd": {
+      "rule": 6
+    },
+    "game/quests/emergent/notice_board_view.gd": {
+      "palette": 65,
+      "rule": 4
+    },
+    "game/quests/emergent/rumour_contract_engine.gd": {
+      "noun": 37,
+      "palette": 6,
+      "path": 1,
+      "rule": 27
+    },
+    "game/quests/m5_beat_engine.gd": {
+      "noun": 11,
+      "rule": 83
+    },
+    "game/quests/m5_quest_catalog.gd": {
+      "noun": 12,
+      "path": 1,
+      "rule": 18
+    },
+    "game/quests/orientation/orientation_line.gd": {
+      "rule": 11
+    },
+    "game/quests/quest_data.gd": {
+      "path": 1,
+      "rule": 2
+    },
+    "game/quests/quest_director.gd": {
+      "noun": 4,
+      "rule": 1
+    },
+    "game/themes/theme_op_registry.gd": {
+      "rule": 1
+    },
+    "game/ui/calendar_hud.gd": {
+      "palette": 13,
+      "rule": 7
+    },
+    "game/ui/chronicle_book.gd": {
+      "noun": 1,
+      "palette": 81,
+      "rule": 2
+    },
+    "game/ui/codex/world_codex_model.gd": {
+      "noun": 105,
+      "palette": 152,
+      "path": 6,
+      "rule": 81
+    },
+    "game/ui/codex/world_codex_screen.gd": {
+      "noun": 3,
+      "palette": 35,
+      "rule": 6
+    },
+    "game/ui/dev_console.gd": {
+      "palette": 3
+    },
+    "game/ui/hud/atlas_compass_overlay.gd": {
+      "noun": 3,
+      "palette": 35,
+      "rule": 2
+    },
+    "game/ui/hud/calendar_season_hud.gd": {
+      "noun": 2,
+      "palette": 44,
+      "path": 2
+    },
+    "game/ui/hud/controls_help.gd": {
+      "noun": 2,
+      "rule": 6
+    },
+    "game/ui/interaction_card.gd": {
+      "rule": 1
+    },
+    "game/ui/kit/hud_layout.gd": {
+      "palette": 1
+    },
+    "game/ui/kit/ui_art.gd": {
+      "palette": 35,
+      "rule": 12
+    },
+    "game/ui/kit/ui_keycap.gd": {
+      "palette": 2,
+      "rule": 1
+    },
+    "game/ui/kit/ui_nine_slice.gd": {
+      "palette": 1
+    },
+    "game/ui/kit/ui_window.gd": {
+      "palette": 1
+    },
+    "game/ui/l10n_runtime_bridge.gd": {
+      "palette": 6
+    },
+    "game/ui/loading_veil.gd": {
+      "noun": 1,
+      "palette": 1
+    },
+    "game/ui/notice_toast_bar.gd": {
+      "palette": 1,
+      "rule": 2
+    },
+    "game/ui/realm_travel_signpost.gd": {
+      "noun": 16,
+      "palette": 50,
+      "path": 2,
+      "rule": 3
+    },
+    "game/ui/realm_travel_waypost_3d.gd": {
+      "noun": 3,
+      "palette": 31
+    },
+    "game/ui/screens/crafting_screen.gd": {
+      "rule": 14
+    },
+    "game/ui/screens/hub_page.gd": {
+      "rule": 4
+    },
+    "game/ui/screens/inventory_screen.gd": {
+      "noun": 3,
+      "rule": 3
+    },
+    "game/ui/screens/map_screen.gd": {
+      "noun": 1,
+      "palette": 8
+    },
+    "game/ui/screens/market_screen.gd": {
+      "palette": 5,
+      "rule": 16
+    },
+    "game/ui/screens/onboarding_overlay.gd": {
+      "noun": 1,
+      "palette": 1,
+      "rule": 10
+    },
+    "game/ui/screens/player_screens_host.gd": {
+      "rule": 5
+    },
+    "game/ui/screens_m7/banking_council_screen.gd": {
+      "rule": 11
+    },
+    "game/ui/screens_m7/character_screen.gd": {
+      "rule": 1
+    },
+    "game/ui/screens_m7/crime_status_screen.gd": {
+      "noun": 5,
+      "rule": 7
+    },
+    "game/ui/settings_window.gd": {
+      "noun": 4,
+      "rule": 1
+    },
+    "game/ui/ui_materials.gd": {
+      "palette": 12,
+      "rule": 4
+    },
+    "game/ui/ui_skin.gd": {
+      "noun": 8,
+      "palette": 88,
+      "path": 1,
+      "rule": 17
+    },
+    "game/ui/valley_spell_hud.gd": {
+      "palette": 4
+    },
+    "game/ui/world_hud_orchestrator.gd": {
+      "noun": 66,
+      "palette": 8,
+      "path": 5,
+      "rule": 72
+    },
+    "game/ui/worldline_ledger.gd": {
+      "palette": 6
+    },
+    "game/ui/worldline_view.gd": {
+      "palette": 78,
+      "rule": 3
+    },
+    "game/world/archaeology/archaeology_voxel_builder.gd": {
+      "palette": 144,
+      "rule": 59
+    },
+    "game/world/archaeology/excavation_sim.gd": {
+      "noun": 1,
+      "path": 1,
+      "rule": 30
+    },
+    "game/world/astronomy/astronomy_omens_sim.gd": {
+      "noun": 16,
+      "path": 1,
+      "rule": 14
+    },
+    "game/world/astronomy/observatory_voxel_builder.gd": {
+      "noun": 3,
+      "palette": 165,
+      "rule": 68
+    },
+    "game/world/baths/bathhouse_voxel_builder.gd": {
+      "palette": 169,
+      "rule": 81
+    },
+    "game/world/baths/thermal_bathhouse_sim.gd": {
+      "path": 1,
+      "rule": 60
+    },
+    "game/world/bedroom_kit.gd": {
+      "noun": 2,
+      "rule": 24
+    },
+    "game/world/botany/flora_voxel_builder.gd": {
+      "noun": 1,
+      "palette": 118,
+      "rule": 7
+    },
+    "game/world/botany/herbalism_sim.gd": {
+      "noun": 1,
+      "path": 1
+    },
+    "game/world/bridges/bridge_voxel_builder.gd": {
+      "noun": 9,
+      "palette": 134,
+      "rule": 57
+    },
+    "game/world/bridges/stone_bridge_sim.gd": {
+      "noun": 57,
+      "path": 1,
+      "rule": 70
+    },
+    "game/world/caravans/caravan_route_sim.gd": {
+      "noun": 5,
+      "path": 1,
+      "rule": 29
+    },
+    "game/world/caravans/caravan_voxel_builder.gd": {
+      "palette": 37,
+      "rule": 80
+    },
+    "game/world/cathedrals/cathedral_megaproject_sim.gd": {
+      "noun": 127,
+      "path": 1,
+      "rule": 35
+    },
+    "game/world/cathedrals/cathedral_works_voxel_builder.gd": {
+      "noun": 5,
+      "palette": 136,
+      "rule": 67
+    },
+    "game/world/cottage_interior.gd": {
+      "rule": 10
+    },
+    "game/world/door_builder.gd": {
+      "rule": 9
+    },
+    "game/world/dungeon_builder.gd": {
+      "noun": 3,
+      "rule": 15
+    },
+    "game/world/dungeon_chapel.gd": {
+      "palette": 5,
+      "rule": 10
+    },
+    "game/world/dungeon_inn.gd": {
+      "noun": 1,
+      "rule": 12
+    },
+    "game/world/dungeon_kit.gd": {
+      "noun": 3,
+      "rule": 25
+    },
+    "game/world/dungeon_prison.gd": {
+      "rule": 24
+    },
+    "game/world/dungeon_shop.gd": {
+      "noun": 1,
+      "rule": 16
+    },
+    "game/world/dungeon_undercroft.gd": {
+      "noun": 1,
+      "rule": 2
+    },
+    "game/world/dungeons/dungeon_barrow_save.gd": {
+      "noun": 9
+    },
+    "game/world/dungeons/dungeon_bestiary.gd": {
+      "noun": 13,
+      "palette": 5,
+      "rule": 6
+    },
+    "game/world/dungeons/dungeon_grammar.gd": {
+      "noun": 12,
+      "rule": 13
+    },
+    "game/world/dungeons/dungeon_occupants.gd": {
+      "noun": 3
+    },
+    "game/world/dungeons/mission_dungeon_builder.gd": {
+      "noun": 2,
+      "rule": 66
+    },
+    "game/world/dungeons/mission_graph.gd": {
+      "noun": 15,
+      "rule": 5
+    },
+    "game/world/fauna/fauna_ecology_sim.gd": {
+      "path": 1,
+      "rule": 12
+    },
+    "game/world/fauna/fauna_voxel_builder.gd": {
+      "palette": 93,
+      "rule": 1
+    },
+    "game/world/festivals/festival_tourney_sim.gd": {
+      "noun": 53,
+      "path": 1,
+      "rule": 120
+    },
+    "game/world/festivals/festival_voxel_builder.gd": {
+      "noun": 7,
+      "palette": 132,
+      "rule": 105
+    },
+    "game/world/foliage/organic_foliage_scatter.gd": {
+      "palette": 35
+    },
+    "game/world/foliage/organic_prop_materials.gd": {
+      "palette": 53,
+      "rule": 8
+    },
+    "game/world/grammar/cottage_grammar.gd": {
+      "noun": 9,
+      "rule": 1
+    },
+    "game/world/grammar/valley_site_plan.gd": {
+      "noun": 15,
+      "rule": 2
+    },
+    "game/world/grammar/voxel_craft.gd": {
+      "noun": 6,
+      "palette": 18,
+      "rule": 74
+    },
+    "game/world/grammar/voxel_overworld.gd": {
+      "palette": 14
+    },
+    "game/world/grammar/voxel_terrain_mesher.gd": {
+      "palette": 102
+    },
+    "game/world/hamlet/cottage_adapter.gd": {
+      "noun": 8
+    },
+    "game/world/hamlet/grammar_adapter.gd": {
+      "noun": 1
+    },
+    "game/world/hamlet/hamlet_palette.gd": {
+      "palette": 23,
+      "rule": 1
+    },
+    "game/world/hamlet/hamlet_realizer.gd": {
+      "rule": 3
+    },
+    "game/world/hamlet/hamlet_residents.gd": {
+      "noun": 6,
+      "rule": 2
+    },
+    "game/world/hamlet/hamlet_schedule.gd": {
+      "noun": 9
+    },
+    "game/world/hamlet/hamlet_stamper.gd": {
+      "noun": 1,
+      "rule": 4
+    },
+    "game/world/hamlet/hamlet_world.gd": {
+      "palette": 11
+    },
+    "game/world/hamlet/plan_adapter.gd": {
+      "noun": 1,
+      "rule": 1
+    },
+    "game/world/hamlet/site_source.gd": {
+      "rule": 2
+    },
+    "game/world/heraldry/heraldry_generator.gd": {
+      "noun": 1,
+      "palette": 52,
+      "path": 2,
+      "rule": 40
+    },
+    "game/world/inn_rooms.gd": {
+      "noun": 2,
+      "rule": 5
+    },
+    "game/world/innkeeper_builder.gd": {
+      "noun": 1,
+      "rule": 3
+    },
+    "game/world/interiors/furniture_ops.gd": {
+      "noun": 15,
+      "rule": 56
+    },
+    "game/world/interiors/interior_kit_assembler.gd": {
+      "noun": 27,
+      "rule": 14
+    },
+    "game/world/land_plan/land_plan.gd": {
+      "noun": 1,
+      "palette": 18,
+      "rule": 1
+    },
+    "game/world/land_plan/mobile_settlement.gd": {
+      "noun": 1,
+      "palette": 16,
+      "path": 1,
+      "rule": 4
+    },
+    "game/world/land_plan/monster_architecture.gd": {
+      "noun": 36,
+      "palette": 19,
+      "path": 1,
+      "rule": 7
+    },
+    "game/world/land_plan/settlement_signage.gd": {
+      "noun": 25,
+      "palette": 1,
+      "path": 1,
+      "rule": 14
+    },
+    "game/world/land_plan/staged_construction.gd": {
+      "noun": 1,
+      "palette": 11,
+      "rule": 27
+    },
+    "game/world/libraries/library_press_sim.gd": {
+      "noun": 4,
+      "path": 1,
+      "rule": 23
+    },
+    "game/world/libraries/library_press_voxel_builder.gd": {
+      "noun": 20,
+      "palette": 162,
+      "rule": 64
+    },
+    "game/world/maritime/maritime_shipping_sim.gd": {
+      "noun": 3,
+      "path": 1,
+      "rule": 40
+    },
+    "game/world/maritime/maritime_voxel_builder.gd": {
+      "palette": 53,
+      "rule": 57
+    },
+    "game/world/menagerie/menagerie_voxel_builder.gd": {
+      "palette": 174,
+      "rule": 112
+    },
+    "game/world/menagerie/royal_menagerie_sim.gd": {
+      "noun": 5,
+      "path": 1,
+      "rule": 45
+    },
+    "game/world/monasteries/monastic_abbey_sim.gd": {
+      "noun": 143,
+      "path": 1,
+      "rule": 37
+    },
+    "game/world/monasteries/monastic_abbey_voxel_builder.gd": {
+      "noun": 18,
+      "palette": 152,
+      "rule": 45
+    },
+    "game/world/pageants/pageant_fireworks_sim.gd": {
+      "noun": 23,
+      "path": 1,
+      "rule": 75
+    },
+    "game/world/pageants/pageant_voxel_builder.gd": {
+      "noun": 14,
+      "palette": 137,
+      "rule": 99
+    },
+    "game/world/patron_builder.gd": {
+      "noun": 1
+    },
+    "game/world/plans/building_plan.gd": {
+      "rule": 1
+    },
+    "game/world/plans/dungeon_plan.gd": {
+      "noun": 5
+    },
+    "game/world/plans/npc_look.gd": {
+      "noun": 4,
+      "rule": 2
+    },
+    "game/world/pois/backlog_pois_builder.gd": {
+      "noun": 1,
+      "palette": 43,
+      "rule": 9
+    },
+    "game/world/pois/poi_registry.gd": {
+      "path": 1,
+      "rule": 7
+    },
+    "game/world/prisoner_builder.gd": {
+      "rule": 2
+    },
+    "game/world/region_structures.gd": {
+      "rule": 7
+    },
+    "game/world/salvage/salvage_voxel_builder.gd": {
+      "noun": 3,
+      "palette": 191,
+      "rule": 68
+    },
+    "game/world/salvage/shipwreck_salvage_sim.gd": {
+      "noun": 1,
+      "path": 1,
+      "rule": 77
+    },
+    "game/world/shipyards/shipyard_armada_sim.gd": {
+      "path": 1,
+      "rule": 64
+    },
+    "game/world/shipyards/shipyard_voxel_builder.gd": {
+      "noun": 6,
+      "palette": 190,
+      "rule": 37
+    },
+    "game/world/slice_builder.gd": {
+      "rule": 1
+    },
+    "game/world/streaming/biome_loader.gd": {
+      "palette": 1
+    },
+    "game/world/structures/fire_damage_pass.gd": {
+      "palette": 10
+    },
+    "game/world/structures/m12_craft_civic_builder.gd": {
+      "noun": 19,
+      "rule": 42
+    },
+    "game/world/structures/m12_craft_civic_ops.gd": {
+      "noun": 4,
+      "rule": 44
+    },
+    "game/world/structures/m12_grand_sacred_builder.gd": {
+      "noun": 50,
+      "rule": 44
+    },
+    "game/world/structures/m12_grand_sacred_ops.gd": {
+      "noun": 6,
+      "rule": 39
+    },
+    "game/world/structures/m4_biome_data.gd": {
+      "noun": 3,
+      "palette": 205,
+      "rule": 5
+    },
+    "game/world/structures/m4_ops.gd": {
+      "rule": 30
+    },
+    "game/world/structures/m4_structure_builder.gd": {
+      "noun": 29,
+      "rule": 53
+    },
+    "game/world/structures/m5_dark_builders.gd": {
+      "noun": 3,
+      "rule": 20
+    },
+    "game/world/structures/m5_ops.gd": {
+      "noun": 2,
+      "rule": 25
+    },
+    "game/world/structures/m5_structure_builder.gd": {
+      "noun": 55,
+      "palette": 12,
+      "rule": 37
+    },
+    "game/world/structures/m7_biome_data.gd": {
+      "noun": 6,
+      "palette": 8
+    },
+    "game/world/structures/m7_civic_builders.gd": {
+      "noun": 13,
+      "rule": 5
+    },
+    "game/world/structures/m7_ops.gd": {
+      "rule": 36
+    },
+    "game/world/structures/m7_seat_builders.gd": {
+      "noun": 12,
+      "rule": 11
+    },
+    "game/world/structures/m7_structure_builder.gd": {
+      "noun": 39,
+      "rule": 12
+    },
+    "game/world/structures/m8_city_ops.gd": {
+      "noun": 5,
+      "rule": 30
+    },
+    "game/world/structures/m8_city_structure_builder.gd": {
+      "noun": 78,
+      "palette": 2,
+      "rule": 49
+    },
+    "game/world/structures/m8_town_ops.gd": {
+      "noun": 3,
+      "rule": 34
+    },
+    "game/world/structures/m8_town_structure_builder.gd": {
+      "noun": 67,
+      "rule": 31
+    },
+    "game/world/structures/m9_structures.gd": {
+      "noun": 10,
+      "palette": 8,
+      "rule": 4
+    },
+    "game/world/structures/structure_registry.gd": {
+      "noun": 19,
+      "rule": 4
+    },
+    "game/world/trader_builder.gd": {
+      "rule": 4
+    },
+    "game/world/troupes/travelling_troupe_sim.gd": {
+      "noun": 10,
+      "path": 1,
+      "rule": 91
+    },
+    "game/world/troupes/troupe_theatre_voxel_builder.gd": {
+      "noun": 1,
+      "palette": 145,
+      "rule": 139
+    },
+    "game/world/universities/university_scholastic_sim.gd": {
+      "noun": 46,
+      "path": 1,
+      "rule": 61
+    },
+    "game/world/universities/university_voxel_builder.gd": {
+      "noun": 18,
+      "palette": 149,
+      "rule": 58
+    },
+    "game/world/voxel_palette.gd": {
+      "noun": 9,
+      "palette": 801,
+      "rule": 6
+    },
+    "game/world/weather/atmosphere_rig.gd": {
+      "palette": 117
+    },
+    "game/world/weather/weather_climate_sim.gd": {
+      "palette": 4,
+      "path": 1,
+      "rule": 1
+    }
+  },
+  "total": 10587
+}

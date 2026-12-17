@@ -4,7 +4,7 @@ Branch `claude/cloud-c-theme` (from `claude/overhaul-integration` @ `3dd7b6eb`),
 
 ## State
 
-Audit done (`AUDIT.md`, machine counts in `FINDINGS.md`). Lint and fixes: in progress.
+Audit done (`AUDIT.md`, machine counts in `FINDINGS.md`). Lint `tools/theme_lint/` done and wired into `tools/ci/data_tools_ci.sh` (2 gates). Fixes: in progress.
 
 ## Decisions
 
@@ -32,7 +32,7 @@ Not run yet on this branch.
 
 ## Shared files edited
 
-None yet.
+- `tools/ci/data_tools_ci.sh`: 2 gates added (theme_lint tests, theme_lint check).
 
 ## For c-packs
 

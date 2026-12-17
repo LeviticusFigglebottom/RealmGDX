@@ -10,6 +10,7 @@ when a file gains one, so the count can only go down.
     python3 -I -B tools/theme_lint/theme_lint.py report --out docs/prod/theme/FINDINGS.md
     python3 -I -B tools/theme_lint/theme_lint.py shrink
     python3 -I -B tools/theme_lint/theme_lint.py json --out findings.json
+    python3 -I -B tools/theme_lint/theme_lint.py init      (rebaseline: only when a scope or term group is added)
 
 Categories:
   noun     a fantasy noun from terms.json (structure, role, item, species) inside a string literal
@@ -368,6 +369,7 @@ def main(argv=None) -> int:
     j = sub.add_parser("json")
     j.add_argument("--out", type=Path)
     sub.add_parser("shrink")
+    sub.add_parser("init", help="write today's counts as the baseline (only when adding a scope or term group)")
     args = ap.parse_args(argv)
     terms = load_terms(args.terms)
     if args.cmd in ("report", "json"):
@@ -387,7 +389,9 @@ def main(argv=None) -> int:
     now = counts(found)
     data = json.loads(args.baseline.read_text(encoding="utf-8"))
     grew, shrank = compare(now, data["files"])
-    if args.cmd == "shrink":
+    if args.cmd == "init":
+        grew = []
+    if args.cmd in ("shrink", "init"):
         if grew:
             for rel, k, b, n in grew:
                 print(f"ERROR   T01 {rel}: {n} {k} findings, baseline {b}")
