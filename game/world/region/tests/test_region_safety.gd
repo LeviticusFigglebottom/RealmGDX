@@ -8,7 +8,9 @@ extends SceneTree
 ##   R   the whole Living Valley with the region on: a save made out in the country loads there, held until live;
 ##       a roster hamlet is a place exactly when the plan has its settlement, and travel to one does not rebuild the world; a schema 1 record made in the barrow (x = 1400)
 ##       is read as the same place in the barrow (and loads there when ValleyEconomyBinding.restore_into_dungeon is set).
-##   O   the whole Living Valley with the region off: teleport, the barrow's door and a load behave as they did.
+##       R5: the hamlet the player is at (active settlement, his slot's place, prices) follows where he stands.
+##   O   the whole Living Valley with the region off: teleport, the barrow's door and a load behave as they did, and
+##       the hamlet does not follow the position.
 ## godot --headless --path game --script res://world/region/tests/test_region_safety.gd      (two to four minutes)
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -108,6 +110,7 @@ class Watch extends RefCounted:
 	var frames := 0
 	var released := false
 	var ms := 0
+	var card_ms := -1        # when the loading card (ui/arrival_card.gd) was first up, ms into the hold
 
 
 func _actor(vw: ValleyWorld, id: int) -> RigActor:
@@ -135,6 +138,9 @@ func _watch(vw: ValleyWorld, bodies: Array) -> Array:
 			if not vw.is_held(b):
 				w.released = true
 				w.ms = Time.get_ticks_msec() - t0
+				var r: Variant = b.get(&"rider")
+				if r is RigActor:
+					(r as RigActor).move_dir = Vector3.ZERO   # set down: the rider lets go of the reins (the others may wait on)
 				continue
 			waiting = true
 			w.frames += 1
@@ -360,8 +366,11 @@ func _boot(tag: String) -> LivingValley:
 func _held_out(lv: LivingValley) -> Watch:
 	var w := Watch.new()
 	var t0 := Time.get_ticks_msec()
+	var card: Node = lv.get_node_or_null("ArrivalCard")
 	while Time.get_ticks_msec() - t0 < WAIT_MS and lv.world.is_held(lv.player_actor):
 		var p := lv.player_actor.global_position
+		if w.card_ms < 0 and card != null and bool(card.call(&"is_showing")):
+			w.card_ms = Time.get_ticks_msec() - t0
 		w.frames += 1
 		w.margin = minf(w.margin, p.y - lv.world.region.design.sample_height(p.x, p.z))
 		await physics_frame
@@ -389,6 +398,9 @@ func _valley_gates(region_on: bool) -> void:
 		var stood := lv.player_actor.global_position
 		_ok(w0.frames > 0 and w0.released and w0.margin >= -0.02 and absf(stood.y - vw.ground_y_at(stood.x, stood.z)) < 0.6 and vw.respawns == 0,
 			"R1 a teleport into the country is held (%d frames, least %.3f m over the design) and set down on live ground (%s)" % [w0.frames, w0.margin, stood])
+		var card: Node = lv.get_node_or_null("ArrivalCard")
+		_ok(card != null and (w0.ms < 450 or (w0.card_ms >= 380 and w0.card_ms < 700)) and not bool(card.call(&"is_showing")),
+			"R1 the loading card came up %d ms into the %d ms hold and is gone once he is set down" % [w0.card_ms, w0.ms])
 		var sv := lv.action_quick_save(true)
 		var rec: Dictionary = lv.session.player_save.to_dict(slot)
 		_ok(bool(sv.get("ok", false)) and String(rec.get("frame", "")) == "country" and int(rec.get("schema_version", 0)) == 2 and ValleyEconomySave.player_pos(rec).distance_to(stood) < 0.002,
@@ -438,6 +450,30 @@ func _valley_gates(region_on: bool) -> void:
 		await _held_out(lv)
 		await _frames(30)
 		_ok(lv.world == vw and vw.overworld.get_instance_id() == ow_id and vw.hamlet_index_at(lv.player_actor.global_position) == 0, "R2 and back to Belorgard, the same world still")
+		# R5: the hamlet the player is at, and its prices, follow where he stands (no travel).
+		var hub_sid := int(lv.session.valley_map.hamlets[0]["settlement_id"])
+		var bind := ValleyEconomyBinding.of(lv)
+		bind.follow_place({slot: lv.player_actor.global_position})
+		_ok(lv.session.active_settlement_id == hub_sid and int(lv.session.slot_locations.get(slot, 0)) == hub_sid, "R5 on Belorgard the player is at the hub")
+		vw.teleport_player(lv.player_actor, vw.hamlet_arrival(to) + Vector3(4.0, 0.0, 3.0))
+		await _held_out(lv)
+		await _frames(30)                    # the binding's own tick (0.25 s) does it, nobody calls it here
+		_ok(vw.hamlet_containing(lv.player_actor.global_position) == to and lv.session.active_settlement_id == int(plan_ids[1])
+				and int(lv.session.slot_locations.get(slot, 0)) == int(plan_ids[1]) and int(lv.session.price_board().get("settlement_id", 0)) == int(plan_ids[1]),
+			"R5 walked onto hamlet %d's pad, the player is at it: active settlement, his slot's place and the price board follow" % to)
+		var hpad: Dictionary = RegionPlaces.by_idx(vw.hamlet_places, to)
+		var between := (hpad["pos"] as Vector2) * 0.5      # halfway home: on no pad and off Belorgard's page
+		if absf(between.x) < 300.0 and absf(between.y) < 300.0:
+			between = (hpad["pos"] as Vector2).normalized() * ((hpad["pos"] as Vector2).length() - float(hpad["radius_m"]) - 30.0)
+		var bp := Vector3(between.x, vw.ground_y_at(between.x, between.y) + 0.3, between.y)
+		var ch := bind.follow_place({slot: bp})
+		_ok(vw.hamlet_containing(bp) == -1 and ch.is_empty() and lv.session.active_settlement_id == int(plan_ids[1]), "R5 between hamlets (%s) he is still at the last one" % bp)
+		var ch2 := bind.follow_place({slot: Vector3(10.0, 5.0, 10.0), 3: Vector3((hpad["pos"] as Vector2).x, 9.0, (hpad["pos"] as Vector2).y)})
+		_ok(int(ch2.get(slot, 0)) == hub_sid and lv.session.active_settlement_id == hub_sid and int(ch2.get(3, 0)) == int(plan_ids[1]) and int(lv.session.slot_locations.get(3, 0)) == int(plan_ids[1]),
+			"R5 back on Belorgard he is at the hub again; another slot's place follows its own position and leaves the session's hamlet alone")
+		lv.session.slot_locations.erase(3)
+		vw.teleport_player(lv.player_actor, vw.hamlet_arrival(0))
+		await _frames(10)
 		lv.session.valley_map.hamlets[to]["settlement_id"] = old_sid
 		vw.hamlet_places = vw._region_hamlet_places({})
 	else:
@@ -466,6 +502,16 @@ func _valley_gates(region_on: bool) -> void:
 		_ok(bool(ld.get("ok", false)) and at.distance_to(stood) < 0.002 and not vw.is_held(lv.player_actor), "O2 the load puts the player where he saved, at once (%.4f m off)" % at.distance_to(stood))
 		await _frames(60)
 		_ok(lv.player_actor.global_position.distance_to(stood) < 0.3 and vw.respawns == 0, "O2 and he stands there")
+		# O5: with the region off where the player stands changes no hamlet, as before.
+		var sid0 := lv.session.active_settlement_id
+		var loc0: Variant = lv.session.slot_locations.get(slot)
+		var ch := ValleyEconomyBinding.of(lv).follow_place({slot: Vector3(300.0, 12.0, 0.0)})
+		vw.teleport_player(lv.player_actor, Vector3(-60.0, vw.ground_y_at(-60.0, 40.0) + 0.3, 40.0))
+		await _frames(30)
+		_ok(ch.is_empty() and vw.hamlet_containing(lv.player_actor.global_position) == -1 and lv.session.active_settlement_id == sid0 and lv.session.slot_locations.get(slot) == loc0,
+			"O5 the hamlet and its prices do not follow the position")
+		vw.teleport_player(lv.player_actor, stood)
+		await _frames(10)
 	# The barrow's door, and a schema 1 record made inside (both modes).
 	var surface := lv.player_actor.global_position
 	lv.action_toggle_dungeon()

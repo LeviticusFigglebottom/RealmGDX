@@ -1135,6 +1135,20 @@ func hamlet_arrival(idx: int) -> Vector3:
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
 
+## The hamlet (roster index) whose ground holds a world position: Belorgard (the hub) anywhere on its own page, another
+## hamlet inside its plan pad (`radius_m`); -1 between hamlets, in a dungeon, or with the region off.
+func hamlet_containing(pos: Vector3) -> int:
+	if region == null or hamlet_places.is_empty() or not pos.is_finite() or in_dungeon(pos):
+		return -1
+	if _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		return built_hamlet_idx if not RegionPlaces.by_idx(hamlet_places, built_hamlet_idx).is_empty() else -1
+	var others: Array[Dictionary] = []
+	for p in hamlet_places:
+		if int(p["idx"]) != built_hamlet_idx:
+			others.append(p)
+	return int(RegionPlaces.containing(others, pos.x, pos.z).get("idx", -1))
+
+
 ## Where a loaded player record (ValleyEconomySave, already migrated) puts its player in this world.
 ## `host_hamlet_idx` is the hamlet the scene holds as current. Returns {ok, pos, in_dungeon, why}: not ok means the
 ## player keeps the arrival spawn. The world position is the truth; `hamlet_idx` only says which valley an old
