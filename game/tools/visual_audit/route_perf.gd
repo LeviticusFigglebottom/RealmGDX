@@ -615,50 +615,56 @@ func _valley_perf(lv: Node) -> void:
 
 func _resident_experiments(lv: Node, square: Callable, put: Callable) -> void:
 	var lbl := "Square exp2: "
-	await _sample(lbl + "as is", 30.0, square)
-	ValleyResidents.pose_stagger = false
-	await _sample(lbl + "pose stagger off", 30.0, square)
-	ValleyResidents.pose_stagger = true
+	# A B A B: the PC is shared, so each case is sampled twice, interleaved.
 	var ai: Variant = lv.get("ai_director")
-	if ai is Node:
-		(ai as Node).process_mode = Node.PROCESS_MODE_DISABLED
-		await _sample(lbl + "AI director paused", 20.0, square)
-		(ai as Node).process_mode = Node.PROCESS_MODE_INHERIT
-	await _sample(lbl + "as is (again)", 30.0, square)
+	for rep in 2:
+		await _sample(lbl + "as is", 30.0, square)
+		ValleyResidents.pose_stagger = false
+		await _sample(lbl + "pose stagger off", 30.0, square)
+		ValleyResidents.pose_stagger = true
+		if ai is Node:
+			# Really paused: LivingValley calls AiDirector.tick itself, so the reference is taken away as well
+			# (exp=1's "paused" only stopped the director's children: its tick still ran).
+			(ai as Node).process_mode = Node.PROCESS_MODE_DISABLED
+			lv.set("ai_director", null)
+			await _sample(lbl + "AI director detached (no tick, no rigs)", 20.0, square)
+			lv.set("ai_director", ai)
+			(ai as Node).process_mode = Node.PROCESS_MODE_INHERIT
 	# Film strips: stand still at the square's south side looking north, find walkers at two distance bands.
 	put.call(0.0, 12.0, Vector2(0, -1))
 	await _seconds(2.0)
-	for band: Vector2 in [Vector2(20.0, 30.0), Vector2(30.0, 45.0), Vector2(6.0, 20.0)]:
-		await _strip(ai, band)
+	# Nothing moves but the world: is the cost in the camera's motion (culling, streaming) or always there?
+	await _sample(lbl + "standing still, looking north", 20.0, func(_u: float, _t: float) -> void: pass)
+	for every in [2, 3, 1]:
+		await _strip(ai, every)
 
 
-## Eight consecutive drawn frames of one walking resident whose distance to the camera is in `band`, cropped and set
-## side by side: `strip_<near>_<far>m.png`. Stepping would show as limbs frozen while the body slides.
-func _strip(ai: Variant, band: Vector2) -> void:
+## Eight consecutive drawn frames of one walking resident posed every `every` frames, cropped and set side by side:
+## `strip_every<n>.png`. Stepping would show as limbs frozen while the body slides.
+func _strip(ai: Variant, every: int) -> void:
 	var res: Variant = (ai as Object).get("residents") if ai is Object else null
 	var cam := root.get_viewport().get_camera_3d()
 	if res == null or cam == null:
 		print("route_perf: strip: no residents or camera")
 		return
 	var pick: Variant = null
-	for t in 240:
+	for t in 1800:
 		for a: Variant in (res as Object).get("agents"):
 			var rig: Variant = a.get("rig")
 			if rig == null or not (rig as Node3D).visible or float(a.get("speed_now")) <= 0.0:
 				continue
 			var p: Vector3 = (rig as Node3D).global_position + Vector3(0, 0.9, 0)
-			var d := p.distance_to(cam.global_position)
-			if d >= band.x and d <= band.y and cam.is_position_in_frustum(p):
+			if int(a.get("pose_every")) == every and cam.is_position_in_frustum(p):
 				pick = a
 				break
 		if pick != null:
 			break
 		await process_frame
 	if pick == null:
-		print("route_perf: strip %d-%d m: no walker found" % [int(band.x), int(band.y)])
+		print("route_perf: strip every %d: no walker found" % every)
 		return
 	var tiles: Array[Image] = []
-	var every: Array = []
+	var seen_every: Array = []
 	for f in 8:
 		await RenderingServer.frame_post_draw
 		var rig3 := pick.get("rig") as Node3D
@@ -667,19 +673,20 @@ func _strip(ai: Variant, band: Vector2) -> void:
 		var vp_sz := root.get_viewport().get_visible_rect().size
 		var img := root.get_texture().get_image()
 		var k := float(img.get_width()) / vp_sz.x
-		var h := int(clampf(2200.0 / maxf(p3.distance_to(cam.global_position), 1.0), 60.0, 400.0) * k)
+		var px_m := absf(cam.unproject_position(rig3.global_position).y - cam.unproject_position(rig3.global_position + Vector3(0, 1.0, 0)).y)
+		var h := int(clampf(px_m * 2.6, 40.0, 600.0) * k)   # the whole figure (about 1.8 m) with a margin
 		var w := int(h * 0.6)
 		var r := Rect2i(int(sp.x * k) - w / 2, int(sp.y * k) - h / 2, w, h).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 		var tile := img.get_region(r)
 		tile.resize(120, 200, Image.INTERPOLATE_LANCZOS)
 		tiles.append(tile)
-		every.append(int(pick.get("pose_every")))
+		seen_every.append(int(pick.get("pose_every")))
 	var strip := Image.create(120 * tiles.size(), 200, false, tiles[0].get_format())
 	for i in tiles.size():
 		strip.blit_rect(tiles[i], Rect2i(0, 0, 120, 200), Vector2i(120 * i, 0))
-	var nm := "strip_%d_%dm" % [int(band.x), int(band.y)]
+	var nm := "strip_every%d" % every
 	strip.save_png("%s/%s.png" % [_out, nm])
-	print("route_perf: saved %s resident %s pose_every %s" % [nm, String(pick.get("key")), str(every)])
+	print("route_perf: saved %s resident %s pose_every %s" % [nm, String(pick.get("key")), str(seen_every)])
 
 
 func _square_experiments(lv: Node, square: Callable) -> void:

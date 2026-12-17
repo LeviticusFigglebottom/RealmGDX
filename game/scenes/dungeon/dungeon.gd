@@ -711,6 +711,28 @@ func _build_meshes() -> void:
 		root.add_child(mi)
 
 
+## P1 perf: the visual tiles' meshing, started on worker threads as soon as the volume is final (InnEvening calls
+## this right after bake_sky, so the meshing runs under its materials and MatterSim region); _build_meshes_tiled
+## waits for it. Nothing may write the volume in between.
+var _tiles_pre := {}
+
+
+func start_visual_tiles() -> void:
+	var cfg := _ensure_scene_config()
+	if visual_chunk_voxels <= cfg.chunk_size or not _tiles_pre.is_empty():
+		return
+	var vol := builder.volume
+	var sc := cfg.voxel_scale
+	var off := cfg.voxel_offset
+	var tiles := _xz_tiles(vol.get_size(), visual_chunk_voxels)
+	var meshes: Array = []
+	meshes.resize(tiles.size())
+	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
+		tiles.size(), -1, true, "dungeon visual tiles")
+	_tiles_pre = {"grp": grp, "meshes": meshes}
+
+
 ## WS9: the same voxels, meshed in visual_chunk_voxels tiles (one MeshInstance3D per tile, the same materials)
 ## and collided in the config's chunk_size columns exactly as build_chunks makes them (the same faces, the same
 ## shape count). Both run on worker threads in the engine.
@@ -719,12 +741,11 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 	var sz := vol.get_size()
 	var sc := cfg.voxel_scale
 	var off := cfg.voxel_offset
-	var tiles := _xz_tiles(sz, visual_chunk_voxels)
-	var meshes: Array = []
-	meshes.resize(tiles.size())
-	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
-		tiles.size(), -1, true, "dungeon visual tiles")
+	if _tiles_pre.is_empty():
+		start_visual_tiles()
+	var meshes: Array = _tiles_pre["meshes"]
+	var grp: int = _tiles_pre["grp"]
+	_tiles_pre = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("dungeon.tiles_wait", lt)
