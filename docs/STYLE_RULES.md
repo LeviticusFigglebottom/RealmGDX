@@ -31,7 +31,21 @@ The tone (§8 #3) is **whimsical fantasy visuals with dark-fantasy places and ev
 ## 1. Scale conventions
 
 **1 voxel = 1/16 m = 6.25 cm** ("Barony scale", `slice_builder.gd:4`). `VOXEL := 1.0 / 16.0` in `actors/voxel_npc.gd:15`, `scenes/dungeon/dungeon.gd:8` and `scenes/dungeon/dungeon_door.gd:8`.
-Critters use finer grids: rat 1/64, bat 1/128, bug 1/160 (`actors/critters/critter_models.gd:19-21`). Small creatures may do this. People, buildings and terrain may not.
+Critters use finer grids: rat 1/64, bat 1/128, bug 1/160 (`actors/critters/critter_models.gd:19-21`).
+
+**Detail follows importance (owner decision, 2026-12-16; replaces "people may not use finer grids").** The owner: "not
+every voxel has to be the same size/detail, people and faces should be more detailed/graphically compelling, alongside
+weapon models and other important aspects; current weapons look too bulky and awkward, they should retain their stylistic
+nature but be more natural and aesthetically pleasing." So:
+
+- 1/16 m stays the grid for buildings, large props and dungeon craft; terrain keeps its 0.25 m macro voxels.
+- People, faces, hands, weapons, shields, worn gear, mounts and hero props use finer grids (1/32 to 1/64 m, finer where
+  a thing is held near the camera). The exact sizes are chosen from renders in the game and recorded here as they land.
+- Still voxels: hard cubic facets, the palette and the depth rules below. No smooth meshes, no textures standing in for
+  shape. Finer voxels buy truer proportion, silhouette and expression, not noise: large calm areas, detail where the eye
+  goes.
+- Real proportion first. A sword blade is about 4 to 6 cm wide and under 1 cm thick, not three 6 cm voxels.
+- Cost stays bounded: one mesh and one material per figure and per held item, and a coarser mesh at distance.
 
 ### 1.1 Grids
 

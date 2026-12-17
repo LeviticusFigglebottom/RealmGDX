@@ -1,5 +1,6 @@
 class_name ValleyPillarHub
 extends Node3D
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 ## Walkable Living-World Guild & Civic Notice Waystones / Steward Shrines inside LivingValley.
 ##
 ## Places 5 grounded, reachable architectural Waystones around the open Village Green plaza:
@@ -292,7 +293,7 @@ func _build_waystone_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		lbl.text = "%s\n[E] Read Notices" % String(rec["short_label"])
+		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", "Read Notices")]
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

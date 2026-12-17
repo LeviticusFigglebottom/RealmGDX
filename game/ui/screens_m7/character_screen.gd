@@ -19,6 +19,7 @@ signal rank_verb_invoked(player_slot: int, faction_id: String, verb_id: String, 
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
 const Page := preload("res://ui/screens/hub_page.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"factions", &"honours"]
@@ -72,6 +73,11 @@ var apply_local_actions: bool = true
 var active_skin_id: String = "clanfolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
+## Set by the hub window (PlayerScreensHost): the realm material of its page ground, and whether this page wears
+## its culture skin instead. Alone (tests, tools) both are unset and the page wears its culture skin as before.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 var active_spec: Dictionary = {}
 
 var _prog: ProgressionWorld = null
@@ -250,8 +256,11 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	# The page is drawn on the hub's page ground (parchment or forge iron): its words and buttons take that
+	# material's theme, so a culture skin's pale inks never sit on parchment (lead capture x10_hub_council).
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
+	_frame.theme = _page_theme
 	_frame.rotation = 0.0
 	_update_header_text()
 	_render_current_view()
@@ -362,7 +371,7 @@ func refresh() -> void:
 	_cached_skills.clear()
 	_cached_factions.clear()
 	_cached_honours.clear()
-	_cached_display_name = "Slot %d" % player_slot
+	_cached_display_name = PlayerWords.name_for(player_slot)
 
 	if player_slot < 0:
 		set_error("Invalid player slot %d." % player_slot)
@@ -373,7 +382,7 @@ func refresh() -> void:
 	if _prog != null and _prog.has_slot(player_slot):
 		var slot_dict: Dictionary = _prog.to_dict(player_slot)
 		var meta: Dictionary = slot_dict.get("meta", {})
-		_cached_display_name = String(meta.get("display_name", "Slot %d" % player_slot))
+		_cached_display_name = PlayerWords.name_for(player_slot, String(meta.get("display_name", "")))
 
 		# 1. Weapon Skills across all 6 canonical families
 		var ws: WeaponSkills = _prog.weapon_skills
@@ -568,14 +577,14 @@ func _clear_container(box: Node) -> void:
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
-	if active_theme == null:
+	if _ui_theme() == null:
 		return
 	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
 	px_h = maxi(px_h, 12)
 	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
+		var sb: StyleBox = _ui_theme().get_stylebox(st, vtype)
 		if sb != null:
 			var dup: StyleBox = sb.duplicate()
 			dup.content_margin_left = px_h
@@ -586,9 +595,9 @@ func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
 
 
 func _apply_compact_recess(panel: PanelContainer, pad: int = 8) -> void:
-	if active_theme == null:
+	if _ui_theme() == null:
 		return
-	var sb: StyleBox = active_theme.get_stylebox("panel", "InnerRecessPanel")
+	var sb: StyleBox = _ui_theme().get_stylebox("panel", "InnerRecessPanel")
 	if sb != null:
 		var dup: StyleBox = sb.duplicate()
 		dup.content_margin_left = pad
@@ -761,8 +770,8 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 	lbl.text = txt
 	if variation != "":
 		lbl.theme_type_variation = variation
-	if active_theme != null and variation == "":
-		var sz := maxi(12, active_theme.default_font_size + font_delta)
+	if _ui_theme() != null and variation == "":
+		var sz := maxi(12, _ui_theme().default_font_size + font_delta)
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -814,8 +823,8 @@ func _render_current_view() -> void:
 
 func _render_skill_list(compact: bool) -> void:
 	_left_sec_lbl.text = tr_key("ui.char.sec_skills")
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
+	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 	for s: Dictionary in _cached_skills:
 		var fam := String(s["family"])
 		var is_sel := (fam == _selected_family)
@@ -959,8 +968,8 @@ func _render_skills_tab() -> void:
 
 func _render_factions_tab() -> void:
 	_left_sec_lbl.text = tr_key("ui.char.sec_factions")
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
+	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 
 	if _cached_factions.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel")))
@@ -1051,7 +1060,21 @@ func _render_honours_tab() -> void:
 	r_sec.text = "SWORN STANDING SUMMARY"
 	_right_box.add_child(r_sec)
 	_right_box.add_child(_make_small_label(
-		"%d Personal Honours recorded for %s (Slot %d)." % [_cached_honours.size(), _cached_display_name, player_slot],
+		"%d personal honours recorded for %s." % [_cached_honours.size(), _cached_display_name],
 		"", -1
 	))
 	_right_box.add_child(_make_small_label(tr_key("ui.char.dummy_cap_hint"), "SubtitleLabel", -2))
+
+
+## The theme the page's own widgets copy styles from: the page theme inside the hub, else the culture skin.
+func _ui_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+## The hub's line under the page title. The title already carries the hero's name, so this says what they have
+## earned (the hub's own badge flattening would lower-case the name: "Maud fenwick · 0 perks").
+func page_subtitle() -> String:
+	var n: int = get_unlocked_perk_ids().size()
+	if n == 0:
+		return "No perks earned yet"
+	return "%d perk%s earned" % [n, "" if n == 1 else "s"]

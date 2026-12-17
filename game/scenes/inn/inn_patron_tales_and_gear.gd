@@ -31,6 +31,7 @@ signal station_closed(slot_id: int, station_id: String)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const CaravanSimT := preload("res://world/caravans/caravan_route_sim.gd")
 const FestivalSimT := preload("res://world/festivals/festival_tourney_sim.gd")
@@ -1671,7 +1672,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_close_btn = Button.new()
 	_modal_close_btn.name = "CloseTalesGearButton"
-	_modal_close_btn.text = "Close [Esc]"
+	_modal_close_btn.text = "Close [%s]" % _KeyCapKit.action_text(&"menu_back")
 	_modal_close_btn.custom_minimum_size = Vector2(98.0, 26.0)
 	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_modal_close_btn.rotation = 0.0
