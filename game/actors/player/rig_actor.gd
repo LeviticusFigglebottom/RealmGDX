@@ -894,6 +894,9 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
+	var off := rig.held(&"weapon_l")
+	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
