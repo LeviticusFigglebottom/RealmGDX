@@ -241,12 +241,14 @@ func _run() -> void:
 	_check(String(p_shuf["digest"]) == String(plan["digest"]), "[RGN-D4] the order of the settlement records does not matter")
 
 	# ---------------------------------------------------------------- E. seeds
+	var swept: Array = [["seed1", plan], ["seed7", p7], ["seed424242 tiny cold", p_tiny]]
 	var seeds_ok := true
 	var seed_detail := ""
 	var untrailed := ""
 	for sv: int in [2, 3, 4, 5, 6, 7, 8, 99, 123456789, 0x7FFFFFFFFFFF]:
 		var mp := _plan(sv)
 		var r2 := _valid(mp[0], mp[1])
+		swept.append(["seed %d" % sv, mp[0]])
 		if not bool(r2["ok"]):
 			seeds_ok = false
 			seed_detail += "seed %d: %s " % [sv, str(r2["errors"])]
@@ -287,6 +289,7 @@ func _run() -> void:
 		var fresh := not digests.has(String(kp.get("digest", "")))
 		digests[String(kp.get("digest", ""))] = String(kc[0])
 		by_name[String(kc[0])] = kp
+		swept.append([String(kc[0]), kp])
 		_check(bool(kr["ok"]) and fresh, "[RGN-F1] %s: a valid plan that differs from the others" % String(kc[0]),
 				"" if bool(kr["ok"]) else str(kr["errors"]))
 	_check(float(by_name["world.size tiny"]["bounds"]["size_m"]) == 1600.0 and float(by_name["world.size huge"]["bounds"]["size_m"]) == 2800.0
@@ -326,6 +329,7 @@ func _run() -> void:
 			var focus := int((setls[0] as Dictionary)["id"])
 			var ci := RegionPlanInputs.build(1, setls, focus, {})
 			var cp := RegionPlanner.plan(ci)
+			swept.append(["chronicle old_empire", cp])
 			var cr := _valid(cp, ci)
 			_check(bool(cr["ok"]), "[RGN-G2] a plan from the Chronicle's own settlements is valid", str(cr["errors"]))
 			var names := {}
@@ -347,9 +351,29 @@ func _run() -> void:
 	_check(bool(er["ok"]) and bool(empty["hamlets"][1]["synthetic"]) and int(empty["hamlets"][1]["settlement_id"]) == 0,
 			"[RGN-G5] with no settlements the hamlets are marked synthetic and the plan is still valid", str(er["errors"]))
 
+	swept.append(["no settlements", empty])
+
+	# ---------------------------------------------------------------- I. what the paged world (cloud D) relies on
+	var contract := ""
+	for sw: Array in swept:
+		var why := _consumer_contract(sw[1], inputs["rules"])
+		if why != "":
+			contract += "%s: %s; " % [String(sw[0]), why]
+	var cut_hr := plan.duplicate(true)
+	for rd: Dictionary in cut_hr["roads"]:
+		if not bool(rd["basin"]) and String(rd["kind"]) == String(inputs["rules"]["kinds"]["road"]["trunk"]):
+			rd["kind"] = String(inputs["rules"]["kinds"]["road"]["link"])
+	cut_hr["digest"] = RegionPlan.compute_digest(cut_hr)
+	var hr_errs: Array = _valid(cut_hr, inputs)["errors"]
+	var hr_hit := false
+	for e: Variant in hr_errs:
+		hr_hit = hr_hit or String(e).contains("not on the valley's edge")
+	_check(_consumer_contract(cut_hr, inputs["rules"]) != "" and hr_hit, "[RGN-I2] the check and validator rule 6c bite: highroads turned to lanes are refused", str(hr_errs))
+	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
+
 	# ---------------------------------------------------------------- H. purity of the sources
 	var forbidden := RegEx.new()
-	forbidden.compile("\\b(randf|randi|randf_range|randi_range|randomize|sin|cos|tan|asin|acos|atan|atan2|pow|exp|log|var_to_bytes|store_var|get_tree)\\s*\\(|\\b(RandomNumberGenerator|Time|OS|Engine|FileAccess|DirAccess|Input)\\.")
+	forbidden.compile("\\b(randf|randi|randf_range|randi_range|randomize|sin|cos|tan|asin|acos|atan|atan2|pow|exp|log|var_to_bytes|store_var|get_tree)\\s*\\(|\\b(add_child|get_node|instantiate)\\s*\\(|\\b(RandomNumberGenerator|Time|OS|Engine|FileAccess|DirAccess|Input|ResourceLoader|ClassDB)\\.")
 	var nouns: Array = []
 	for b: Dictionary in inputs["biomes"]:
 		nouns.append(String(b["id"]))
@@ -367,12 +391,75 @@ func _run() -> void:
 		for noun: String in nouns:
 			if code.contains("\"" + noun + "\""):
 				hits += "%s:noun '%s' " % [file, noun]
-	_check(hits == "", "[RGN-H1] planner sources: no raw RNG, clock, OS, files, C-library maths or registry nouns", hits)
+	_check(hits == "", "[RGN-H1] planner sources: no raw RNG, clock, OS, files, scene tree, C-library maths or registry nouns", hits)
 
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) - baseline_orphans
 	_check(orphans == 0, "[RGN-H2] zero orphan nodes", str(orphans))
 	print("REGION_PLAN: %d passed, %d failed, %d ms" % [_passed, _failed, Time.get_ticks_msec() - t0])
 	quit(0 if _failed == 0 else 1)
+
+
+## The parts of the plan the paged world reads beyond the validator's rules (PLAN_FORMAT section 8, "Guarantees
+## consumers use"). "" when they hold, else what broke.
+func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
+	var kinds: Dictionary = rules["kinds"]
+	var trunk := String(kinds["road"]["trunk"])
+	var edge_kind := String(kinds["node"]["edge"])
+	var gate_kind := String(kinds["node"]["gate"])
+	var out := ""
+	var gates := {}
+	for ex: Dictionary in plan["basin"]["exits"]:
+		if String(ex["kind"]) == "road":
+			gates[String(ex["id"])] = true
+	var edges := {}
+	for nd: Dictionary in plan["nodes"]:
+		var id := String(nd["id"])
+		var k := String(nd["kind"])
+		if (k == edge_kind) != id.begins_with("edge_"):
+			out += "node %s kind %s; " % [id, k]
+		if k == edge_kind:
+			edges[id] = true
+		if k == gate_kind and not gates.has(id):
+			out += "gate node %s is no road exit; " % id
+	for rd: Dictionary in plan["roads"]:
+		if not bool(rd["basin"]) and (gates.has(String(rd["from"])) or gates.has(String(rd["to"]))) and String(rd["kind"]) != trunk:
+			out += "road %s at a gate is a %s; " % [String(rd["id"]), String(rd["kind"])]
+	# Walk the highroads from each gate as the paged world does (RegionDesign.highroad_from): it must end on an
+	# edge node, and each gate on its own one.
+	var reached := {}
+	for g: String in gates.keys():
+		var node := g
+		var used := {}
+		for _hop in 64:
+			var nxt := ""
+			for rd: Dictionary in plan["roads"]:
+				if bool(rd["basin"]) or used.has(String(rd["id"])) or String(rd["kind"]) != trunk:
+					continue
+				if String(rd["from"]) == node:
+					nxt = String(rd["to"])
+				elif String(rd["to"]) == node:
+					nxt = String(rd["from"])
+				else:
+					continue
+				used[String(rd["id"])] = true
+				break
+			if nxt == "":
+				break
+			node = nxt
+			if edges.has(node):
+				break
+		if not edges.has(node):
+			out += "highroad from %s ends at %s, not on the edge; " % [g, node]
+		elif reached.has(node):
+			out += "highroads from %s and %s share edge %s; " % [g, String(reached[node]), node]
+		else:
+			reached[node] = g
+	if edges.size() != gates.size():
+		out += "%d edge nodes for %d gates; " % [edges.size(), gates.size()]
+	for h: Dictionary in plan["hamlets"]:
+		if bool(h["synthetic"]) != (int(h["settlement_id"]) == 0):
+			out += "hamlet %s synthetic %s with settlement_id %d; " % [String(h["id"]), str(h["synthetic"]), int(h["settlement_id"])]
+	return out
 
 
 ## Number of biome samples that are a blend (no single weight is 255).
