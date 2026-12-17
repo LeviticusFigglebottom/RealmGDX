@@ -107,6 +107,10 @@ func begin(p_spec: Dictionary) -> bool:
 	if not fsm.begin_attack(StringName(String(p_spec.get("dir", "right"))), ranged and is_ranged(), heavy):
 		return false
 	spec = p_spec
+	# combat-anim: the wind-up reads from the body alone (RigAnimator.telegraph): a two-handed fighter's or a
+	# heavy blow's coil is the deep, slow, straining one.
+	anim.telegraph = not (ranged and is_ranged())
+	anim.telegraph_heavy = heavy or family == &"heavy"
 	windup_clock = 0.0
 	_lunge_left = 0.0
 	return true
