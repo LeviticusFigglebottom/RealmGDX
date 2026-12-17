@@ -698,7 +698,8 @@ func update_from(a: RigActor, delta: float) -> void:
 	if _loadout_t <= 0.0:
 		_loadout_t = 0.25
 		_sync_weapons(a)
-	_set_spell(int(scene.spell), String(a.stance))
+	var disc := a.get_node_or_null(^"InnDiscipline")   # P5 creator: the discipline's weapon named over the stance
+	_set_spell(int(scene.spell), String(a.stance), String(disc.call(&"hud_line")) if disc != null else "")
 	_magic_s = MAGIC_SHOW_S if wl < 0.99 else maxf(0.0, _magic_s - delta)
 	_spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
 	var st = b.store
@@ -751,11 +752,11 @@ func update_from(a: RigActor, delta: float) -> void:
 	_sync_cards()
 
 
-func _set_spell(idx: int, stance: String) -> void:
+func _set_spell(idx: int, stance: String, weapon := "") -> void:
 	var spells: Array = scene.SPELLS if scene != null else []
 	var gilt := Art.accent("hud_iron")
 	var ink := Art.ink("hud_iron")
-	var sig := "%d|%s" % [idx, stance]
+	var sig := "%d|%s|%s" % [idx, stance, weapon]
 	if _spell_panel.get_meta(&"sig", "") == sig:
 		return
 	if _spell_panel.has_meta(&"sig"):
@@ -772,6 +773,8 @@ func _set_spell(idx: int, stance: String) -> void:
 		l.add_theme_color_override(&"font_color", gilt if chosen else Color(ink, 0.78))
 	_spell = _spell_names[clampi(idx, 0, _spell_names.size() - 1)]
 	_stance.text = "%s stance" % stance.capitalize() if stance != "" else ""
+	if weapon != "":
+		_stance.text = weapon + ("  ·  " + _stance.text if _stance.text != "" else "")
 	_layout_spell()
 
 

@@ -115,6 +115,7 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 		"family": String(arch["family"]),
 		"profile": profile,
 		"reach_m": arch.get("reach_m", null),
+		"thrust_reach_m": arch.get("thrust_reach_m", null),
 	}
 	if fam.has("arc_deg"):
 		out["arc_deg"] = fam["arc_deg"]
