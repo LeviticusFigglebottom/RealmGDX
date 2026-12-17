@@ -325,6 +325,7 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	res["placed"] = _stand_outside()
 	res["ok"] = true
 	last_arrival = res
+	ValleyOrientation.on_flagon_return(host, elapsed_min)
 	return res
 
 

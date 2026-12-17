@@ -72,7 +72,7 @@ func _run() -> void:
 	for key: Variant in (led.slot_state(0).get("commodities", {}) as Dictionary):
 		if String(key).begins_with("kit."):
 			stacks.append(String(key))
-	u.check(stacks.is_empty() and String(s.journey.get("background_start", {}).get("kit", [])) != "[]",
+	u.check(stacks.is_empty() and str(s.journey.get("background_start", {}).get("kit", [])) != "[]",
 		"CJ03 the background's kit stacks became the creator's items (no double kit)", stacks)
 	var gam: ItemModel = null
 	for it: ItemModel in led.list_items(0):

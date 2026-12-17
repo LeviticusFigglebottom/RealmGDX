@@ -57,6 +57,29 @@ static func of(valley: Node) -> ValleyOrientation:
 
 # ------------------------------------------------------------------ hooks called from LivingValley
 
+## The door-out hook (FlagonDoor.arrive_from_interior): runs on both a rebuilt valley and a parked valley
+## (RealmLauncher.park_valley_at_door) so walking back out of the Sunken Flagon always counts Marta's welcome and any
+## full night slept inside.
+static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
+	if valley == null or not is_instance_valid(valley):
+		return
+	var s: Object = valley.get(&"session") as Object
+	if s == null:
+		return
+	var o := of(valley)
+	if o._session_ref == null or o._session_ref.get_ref() != s:
+		o._session_ref = weakref(s)
+		o._booted = false
+	if not o._booted:
+		o._boot()
+	o._event("at_flagon")
+	o._event("welcomed")
+	if elapsed_min >= NIGHT_INSIDE_MIN:
+		o._event("rested")
+	o._poll_facts()
+	o._sync_card()
+
+
 ## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
 ## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
 ## orientation counts the night. Returns the clock move.

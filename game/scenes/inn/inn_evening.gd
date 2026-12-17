@@ -2642,6 +2642,7 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	var jp := InnJourneyPurse.find(self)
 	if jp != null and cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
 		jp.seed_from(cfg["journey_purse"] as Dictionary, item_ledger, bubble.store, jp.person, local_slot)
+	OrientationInteriorCard.reset(self)
 	var a: RigActor = pc.actor if pc != null else null
 	if a != null and is_instance_valid(a):
 		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(SPAWN_V) + Vector3(0, 0.05, 0)

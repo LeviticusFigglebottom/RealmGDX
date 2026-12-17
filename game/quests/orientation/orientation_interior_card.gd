@@ -24,6 +24,20 @@ static func tick(interior: Node) -> void:
 	(n as OrientationInteriorCard)._sync()
 
 
+## P1 perf: a prewarmed or parked inn is walked into again via `InnEvening.reenter_interior`; reset the one-shot
+## latch so the card reads the valley's latest orientation step on every entry.
+static func reset(interior: Node) -> void:
+	var n := interior.get_node_or_null(NODE_NAME)
+	if n is OrientationInteriorCard:
+		var c := n as OrientationInteriorCard
+		c._done = false
+		c.beat = {}
+	var orch: Variant = interior.get(&"world_hud") if interior != null else null
+	if orch != null and is_instance_valid(orch) and (orch as Object).get(&"onboarding_overlay") != null:
+		var slot := int(interior.get(&"local_slot")) if interior.get(&"local_slot") != null else 0
+		((orch as Object).get(&"onboarding_overlay") as Object).call(&"set_quest_beat", slot, {})
+
+
 func _sync() -> void:
 	if _done or host == null:
 		return
@@ -34,10 +48,20 @@ func _sync() -> void:
 	var launcher := FlagonDoor.launcher_of(host)
 	if launcher == null:
 		return
-	var aj: Variant = launcher.get(&"active_journey")
-	var snap: Dictionary = (aj as Dictionary).get("valley_snapshot", {}) if aj is Dictionary and (aj as Dictionary).get("valley_snapshot") is Dictionary else {}
 	var slot := int(host.get(&"local_slot")) if host.get(&"local_slot") != null else 0
-	var d := LineT.read_slot_from_save(String(snap.get("path", "")), slot)
+	var d: Dictionary = {}
+	# P1 perf parks the valley in memory at the door instead of writing a travel snapshot; read the live line first.
+	var parked: Variant = launcher.get(&"_parked_valley")
+	if parked is Node and is_instance_valid(parked):
+		var ps: Variant = (parked as Node).get(&"session")
+		if ps is Object:
+			var pl := LineT.of(ps as Object)
+			if pl != null and pl.has_slot(slot):
+				d = pl.to_dict(slot)
+	if d.is_empty():
+		var aj: Variant = launcher.get(&"active_journey")
+		var snap: Dictionary = (aj as Dictionary).get("valley_snapshot", {}) if aj is Dictionary and (aj as Dictionary).get("valley_snapshot") is Dictionary else {}
+		d = LineT.read_slot_from_save(String(snap.get("path", "")), slot)
 	if d.is_empty():
 		return
 	var l := LineT.new()
