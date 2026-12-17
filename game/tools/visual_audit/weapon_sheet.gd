@@ -75,7 +75,10 @@ func _stage() -> Node3D:
 
 
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(_out)
+	if DirAccess.make_dir_recursive_absolute(_out) != OK:
+		push_error("weapon_sheet: cannot make %s" % _out)
+		quit(1)
+		return
 	DisplayServer.window_set_size(CELL)
 	root.size = CELL
 	var stage := _stage()
