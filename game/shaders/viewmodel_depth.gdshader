@@ -30,10 +30,16 @@ uniform float micro_specular : hint_range(0.0, 1.0) = 0.18;
 uniform vec3 emission_color : source_color = vec3(0.0, 0.0, 0.0);
 uniform float emission_energy : hint_range(0.0, 16.0) = 0.0;
 
+// Merged gear carries its glow voxels in the one surface (UV.x flags them, rig_voxel.gdshader): a staff's
+// crystal shines in the hand as it does on the body, and brightens with the charge.
+uniform float glow_energy = 1.7;
+instance uniform float glow_boost = 1.0;
+varying float v_glow;
 varying float v_surface_kind;
 
 void vertex() {
 	v_surface_kind = UV.y;
+	v_glow = UV.x;
 	vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (viewmodel_fov > 1.0) {
 		float cam_cot_y = abs(PROJECTION_MATRIX[1][1]);
@@ -85,7 +91,10 @@ void fragment() {
 	METALLIC = clamp(eff_metal, 0.0, 1.0);
 	ROUGHNESS = clamp(eff_rough - fresnel_micro * 0.14, 0.04, 1.0);
 	SPECULAR = clamp(eff_spec + fresnel_micro * 0.35, 0.0, 1.0);
-	if (emission_energy > 0.0001) {
+	if (use_voxel_surface_pbr && v_glow > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = COLOR.rgb * glow_energy * glow_boost;
+	} else if (emission_energy > 0.0001) {
 		EMISSION = (use_vertex_color ? COLOR.rgb : vec3(1.0)) * emission_color * emission_energy;
 	}
 }

@@ -143,8 +143,9 @@ def rule_content_tokens(repo, reg):
         if key in SPECIES_KEYS and ".flora[" not in path and not (rel in ("monsters/species.json", "themes/fantasy/monsters/species.json")
                                         and path == "$.species"):
             for t in _idents(val, dict_keys=True):
-                if t not in reg.species and t not in SENTINELS:
-                    out.append(Finding("R108", "error", rel, f"species:{t}", f"unknown species token '{t}'", path))
+                if t not in reg.species and t not in reg.animal_bodies and t not in SENTINELS:
+                    out.append(Finding("R108", "error", rel, f"species:{t}", f"unknown species token '{t}' (not in "
+                                       "monsters/species.json nor a data/creatures/<id>.json body)", path))
         if key in ("lair", "lair_kind", "lairs") and not (rel in ("monsters/lairs.json", "themes/fantasy/monsters/lairs.json")
                                                          and path == "$.lairs"):
             for t in _idents(val, dict_keys=True):

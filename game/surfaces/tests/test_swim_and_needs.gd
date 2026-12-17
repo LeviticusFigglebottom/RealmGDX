@@ -285,7 +285,7 @@ func _test_swimming_physics_and_controls() -> void:
 	var local_cmd_ok := absf(a_pc.swim_vertical - (-0.75)) < 0.001
 	a_pc.set_swim_controller(null)
 	_check(local_cmd_ok and a_pc.swim_controller == null and not a_pc.is_swimming and not a_pc.in_water
-		and absf(a_pc.swim_vertical) < 0.001 and absf(a_pc.floor_snap_length - 5.0 * S) < 0.001,
+		and absf(a_pc.swim_vertical) < 0.001 and absf(a_pc.floor_snap_length - RigActor.FLOOR_SNAP_LEN) < 0.001,
 		"swim.local_command_and_detach_reset")
 	a_pc.set_swim_controller(swim)
 

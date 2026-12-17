@@ -1417,6 +1417,7 @@ func _spawn_local_player() -> void:
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
+	HeroVoice.mount(player_actor, local_slot)   # P5: the character's voice for the player's barks
 
 	player_ctrl = PlayerController.new()
 	player_ctrl.cameras = true
