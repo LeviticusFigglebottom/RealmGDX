@@ -649,6 +649,13 @@ func _exit_tree() -> void:
 	prepare_for_teardown()
 
 
+func _notification(what: int) -> void:
+	# P1 perf (round five, wave7 P24): the session's subsystems refer to each other in cycles; break them when the
+	# valley itself goes (not at teardown: a parked valley keeps its session).
+	if what == NOTIFICATION_PREDELETE and session != null:
+		session.release()
+
+
 ## Clean idempotent teardown hook called both by RealmLauncher.return_to_menu() and _exit_tree().
 ## Disconnects all audio/HUD/autosave hooks and drains background workers -> 0 orphan nodes / 0 leaks.
 func prepare_for_teardown() -> void:

@@ -66,6 +66,12 @@ func _collect(o: Object, path: String, refs: Dictionary, depth: int) -> void:
 			_collect(v, key, refs, depth - 1)
 
 
+func _label(o: Object) -> String:
+	if o == null:
+		return "null"
+	return String((o.get_script() as Script).resource_path).get_file() if o.get_script() != null else o.get_class()
+
+
 func _run() -> void:
 	if OS.get_environment("REALM_MEM_LAND") != "":   # the valley's landscape alone (field, site plan, craft), n times
 		var b0 := _mb()
@@ -133,6 +139,8 @@ func _run() -> void:
 						continue
 					for pr: Dictionary in o.get_property_list():
 						if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and o.get(pr["name"]) is Object and int(pr["type"]) == TYPE_OBJECT:
+							if n < 40:
+								print("REALM_MEM cleared %s.%s -> %s" % [name, pr["name"], _label(o.get(pr["name"]))])
 							o.set(pr["name"], null)
 							n += 1
 				await _frames(4)
