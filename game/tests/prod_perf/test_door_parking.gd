@@ -12,6 +12,11 @@ extends SceneTree
 ##   DP07  with parking off (park_valley_at_door = false) the old rebuild path still runs (a new valley node)
 ##   DP08  prewarm_inn (behind a New Journey's loading card) builds the inn parked; the first door-in walks into it,
 ##         at the valley's minute, and the valley stays the live scene until then (its camera current)
+##   DP09  the staged inn (built behind play, a step a frame): parked and out of the groups while it builds, the
+##         valley's camera current throughout, no frame's share of steps over 250 ms here (headless, shared PC), and
+##         the first door-in walks into it
+##   DP10  a staged inn still building when the player reaches the door: the door finishes it and walks in; one
+##         still building at a return to the title is finished and freed (0 orphan nodes)
 ##
 ##   godot --headless --path game --script res://tests/prod_perf/test_door_parking.gd
 
@@ -213,7 +218,78 @@ func _run() -> void:
 		"the inn built ahead behind the loading card is the one the first door-in walks into",
 		"prewarm %d ms, valley live=%s camera=%s same inn=%s inn minute %d valley %d" % [pre_ms, str(still_valley), str(cam_ok),
 			str(inn8 == pre_inn), st8, m8])
+	await _staged_gates(launcher)
 	_finish(launcher)
+
+
+func _staged_gates(launcher: RealmLauncher) -> void:
+	# ---- DP09: built behind play, a step a frame.
+	launcher.return_to_menu()
+	await _frames(4)
+	var orphans0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var j: Dictionary = DoorTestT.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
+	await _frames(6)
+	var v := launcher.active_world as LivingValley
+	var ok := bool(j.get("ok", false)) and v != null and launcher.get("_parked_inn") == null
+	if ok:
+		launcher.call(&"_start_staged_inn")
+	var inn: Node = launcher.get("_inn_build")
+	ok = ok and inn != null and WorldParkingT.is_parked(inn)
+	var frames := 0
+	var cam_ok := true
+	var groups_ok := true
+	while ok and launcher.get("_inn_build") != null and frames < 4000:
+		await process_frame
+		frames += 1
+		var cam := get_root().get_viewport().get_camera_3d()
+		cam_ok = cam_ok and cam != null and v.is_ancestor_of(cam)
+		if frames % 25 == 0:
+			for a: Node in get_nodes_in_group(&"rig_actors"):
+				groups_ok = groups_ok and not inn.is_ancestor_of(a)
+	var st: Dictionary = launcher.get("last_staged_inn")
+	var done: bool = ok and launcher.get("_inn_build") == null and launcher.get("_parked_inn") == inn and bool(inn.get("build_done"))
+	var worst := float(st.get("worst_frame_ms", 0.0))
+	if done:
+		await _door_in(launcher, v)
+		await _frames(4)
+	_gate("DP09", done and cam_ok and groups_ok and worst < 250.0 and launcher.active_world == inn,
+		"the staged inn builds parked behind play and the first door-in walks into it",
+		"frames %d, worst frame share %.1f ms, main %.0f ms, camera kept=%s groups clean=%s, same inn=%s, steps %s" % [frames,
+			worst, float(st.get("main_ms", 0.0)), str(cam_ok), str(groups_ok), str(launcher.active_world == inn),
+			JSON.stringify(st.get("steps", {}))])
+	# ---- DP10: the door reached while it builds; a return to the title while it builds.
+	if launcher.active_world == inn:
+		await _door_out(launcher, inn)
+		await _frames(4)
+	launcher.return_to_menu()
+	await _frames(4)
+	var j2: Dictionary = DoorTestT.wizard_journey(launcher, "old_empire", 11, 0, "market_craft")
+	await _frames(6)
+	var v2 := launcher.active_world as LivingValley
+	var ok10 := bool(j2.get("ok", false)) and v2 != null
+	if ok10:
+		launcher.call(&"_start_staged_inn")
+	var inn2: Node = launcher.get("_inn_build")
+	await _frames(3)
+	ok10 = ok10 and inn2 != null and launcher.get("_inn_build") != null
+	if ok10:
+		await _door_in(launcher, v2)
+		await _frames(4)
+	var walked: bool = ok10 and launcher.active_world == inn2 and bool(inn2.get("build_done"))
+	var how := String((launcher.get("last_staged_inn") as Dictionary).get("finished", ""))
+	if walked:
+		await _door_out(launcher, inn2)
+		await _frames(4)
+	launcher.call(&"_drop_parked_inn")     # the inn parked on the way out: a new one is built behind play
+	launcher.call(&"_start_staged_inn")
+	var building := launcher.get("_inn_build") != null
+	await _frames(2)
+	launcher.return_to_menu()
+	await _frames(6)
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - orphans0
+	_gate("DP10", walked and how == "door" and building and launcher.get("_inn_build") == null and launcher.get("_parked_inn") == null
+		and orphans <= 0, "a half-built inn is finished by the door's card, and finished and freed at a return to the title",
+		"walked in=%s finished by %s, built at title=%s, orphans %+d" % [str(walked), how, str(building), orphans])
 
 
 func _finish(launcher: RealmLauncher) -> void:

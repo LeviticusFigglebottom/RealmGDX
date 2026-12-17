@@ -675,6 +675,10 @@ func _start_and_prewarm(job: Callable) -> void:
 		DungeonSceneT.prefetch_generate(DungeonSceneConfig.reference_default())
 	job.call()
 	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
+		if staged_inn_on_start:
+			# P1 perf (fourth pass): the valley is shown now; the inn is built behind play, a step a frame.
+			_inn_build_at = Time.get_ticks_msec() + inn_build_delay_ms
+			return
 		if _veil != null and is_instance_valid(_veil):
 			_veil.call(&"set_progress", 0.75)
 		if prewarm_inn() > 0:
@@ -709,6 +713,176 @@ func _prewarm_inn_pipelines() -> void:
 	if is_instance_valid(v):
 		WorldParkingT.unpark(v)
 	last_inn_sweep = {"draw_compiles": n, "ms": Time.get_ticks_msec() - t0, "sweep": _veil.get(&"last_sweep")}
+	_inn_swept = inn
+
+
+## P1 perf (fourth pass): a New Journey or a Continue shows the valley as soon as it is ready; the Sunken Flagon is
+## then built behind play (InnEvening.staged_build): its steps run from _process, a few milliseconds a frame, while
+## the half-built inn stays parked (WorldParking.park_added parks every node a step adds). The steps that wait for
+## worker threads (the inn's volume, its MatterSim region, its tiles) are polled, never waited on. Reaching the door
+## first, its card finishes the build (finish_build) and sweeps the inn's pipelines before going in.
+var staged_inn_on_start: bool = true
+var inn_build_budget_us: int = 3000         # per frame
+var inn_build_delay_ms: int = 1500          # after the valley's card, before the first step
+var last_staged_inn: Dictionary = {}        # door_perf: steps, frames, the longest step, how it finished
+var _inn_build: Node = null
+var _inn_build_at: int = 0
+var _inn_build_cam: Camera3D = null
+var _inn_build_new: Array = []
+var _inn_build_hook: Callable = Callable()
+var _inn_swept: Node = null
+
+
+func _process(_delta: float) -> void:
+	if _inn_build_at > 0 and Time.get_ticks_msec() >= _inn_build_at and not _veiled_busy and not _transitioning:
+		_inn_build_at = 0
+		_start_staged_inn()
+	if _inn_build != null:
+		_step_staged_inn()
+
+
+func _start_staged_inn() -> void:
+	if _inn_build != null or not park_valley_at_door or _parked_inn_ok() or active_scene_id != SCENE_VALLEY \
+			or active_world == null or not is_instance_valid(active_world) or WorldParkingT.is_parked(active_world) \
+			or not scene_exists(PATH_INN):
+		return
+	var t0 := Time.get_ticks_usec()
+	var v := active_world
+	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+	var s: Variant = v.get("session")
+	if s != null and (s as Object).has_method(&"settlement_name"):
+		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
+	if s != null:
+		opts["journey_purse"] = JourneyPurse.capture(s as Object, slot)
+	_capture_journey_from_world(v, slot, false)
+	var cfg := {"mode": "realm_travel", "scene": SCENE_INN, "from_scene": SCENE_VALLEY, "theme_id": active_theme_id, "slot": slot,
+		"force": false, "prewarmed": true}
+	for k: String in opts:
+		cfg[k] = opts[k]
+	_apply_journey_to_travel_cfg(cfg, opts, SCENE_INN, active_theme_id)
+	var packed := ResourceLoader.load(PATH_INN) as PackedScene
+	if packed == null:
+		return
+	_inn_build_cam = get_viewport().get_camera_3d() if get_viewport() != null else null
+	var inn := packed.instantiate()
+	_configure_world_before_tree(inn, SCENE_INN, cfg, slot)
+	if not (&"staged_build" in inn):
+		inn.free()
+		return
+	inn.set(&"staged_build", true)
+	_inn_build_new = []
+	_inn_build_hook = func(n: Node) -> void: _inn_build_new.append(n)
+	get_tree().node_added.connect(_inn_build_hook)
+	_world_host.add_child(inn)
+	_attach_world_return_hook(inn)
+	WorldParkingT.park(inn)
+	_inn_build_new.clear()
+	_inn_build = inn
+	_restore_valley_view()
+	last_staged_inn = {"start_ms": (Time.get_ticks_usec() - t0) / 1000, "frames": 0, "main_ms": 0.0, "worst_frame_ms": 0.0,
+		"started_at_ms": Time.get_ticks_msec(), "finished": ""}
+
+
+func _step_staged_inn() -> void:
+	var inn := _inn_build
+	if inn == null or not is_instance_valid(inn):
+		_inn_build = null
+		return
+	if active_scene_id != SCENE_VALLEY or active_world == null or WorldParkingT.is_parked(active_world) or _transitioning:
+		return
+	var t0 := Time.get_ticks_usec()
+	var mouse := _mouse_snapshot()
+	var done := false
+	while true:
+		var left := int(inn.call(&"build_steps_left"))
+		done = bool(inn.call(&"build_step"))
+		if done or int(inn.call(&"build_steps_left")) == left or Time.get_ticks_usec() - t0 >= inn_build_budget_us:
+			break                # finished, waiting on a worker, or this frame's share is spent
+	_park_inn_build_nodes()
+	_mouse_restore(mouse)
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	last_staged_inn["frames"] = int(last_staged_inn.get("frames", 0)) + 1
+	last_staged_inn["main_ms"] = float(last_staged_inn.get("main_ms", 0.0)) + ms
+	last_staged_inn["worst_frame_ms"] = maxf(float(last_staged_inn.get("worst_frame_ms", 0.0)), ms)
+	if done:
+		_end_staged_inn("frames")
+
+
+func _park_inn_build_nodes() -> void:
+	if _inn_build_new.is_empty() or _inn_build == null:
+		return
+	WorldParkingT.park_added(_inn_build, _inn_build_new)
+	_inn_build_new.clear()
+	_restore_valley_view()
+
+
+## The cursor as the valley's play left it: an inn step (its player, its HUD) must not capture or free it.
+func _mouse_snapshot() -> Array:
+	var o := MouseCaptureOwner.of(self, slot)
+	return [] if o == null else [o, o.gameplay_wants_capture, bool(o.get(&"_needs_click"))]
+
+
+func _mouse_restore(snap: Array) -> void:
+	if snap.is_empty() or not is_instance_valid(snap[0]):
+		return
+	var o: MouseCaptureOwner = snap[0]
+	if o.gameplay_wants_capture != bool(snap[1]) or bool(o.get(&"_needs_click")) != bool(snap[2]):
+		o.gameplay_wants_capture = bool(snap[1])
+		o.set(&"_needs_click", bool(snap[2]))
+		o.call(&"_apply")
+
+
+func _restore_valley_view() -> void:
+	if _inn_build_cam != null and is_instance_valid(_inn_build_cam) and _inn_build_cam.is_inside_tree() \
+			and not _inn_build_cam.current:
+		_inn_build_cam.make_current()
+
+
+func _end_staged_inn(how: String) -> void:
+	var inn := _inn_build
+	_inn_build = null
+	if _inn_build_hook.is_valid() and get_tree().node_added.is_connected(_inn_build_hook):
+		get_tree().node_added.disconnect(_inn_build_hook)
+	_inn_build_hook = Callable()
+	_inn_build_new.clear()
+	if inn == null or not is_instance_valid(inn):
+		return
+	_parked_inn = inn
+	_restore_valley_view()
+	last_staged_inn["finished"] = how
+	last_staged_inn["total_ms"] = Time.get_ticks_msec() - int(last_staged_inn.get("started_at_ms", 0))
+	var sm: Variant = inn.get(&"build_step_ms")
+	if sm is Dictionary:
+		last_staged_inn["steps"] = (sm as Dictionary).duplicate()
+	last_prewarm_ms = int(float(last_staged_inn.get("main_ms", 0.0)))
+
+
+## The rest of a staged inn build at once (the door's card is up, or the valley is going away).
+func _finish_staged_inn(how: String) -> void:
+	_inn_build_at = 0
+	var inn := _inn_build
+	if inn == null or not is_instance_valid(inn):
+		_inn_build = null
+		return
+	var t0 := Time.get_ticks_usec()
+	var mouse := _mouse_snapshot()
+	inn.call(&"finish_build")
+	_park_inn_build_nodes()
+	_mouse_restore(mouse)
+	last_staged_inn["finish_ms"] = (Time.get_ticks_usec() - t0) / 1000
+	_end_staged_inn(how)
+
+
+## FlagonDoor's job behind its card: an inn still being built is finished here, and one never swept has its
+## pipelines compiled here, before the door swaps the worlds.
+func _enter_interior_after_build(interior_id: String, opts: Dictionary) -> void:
+	if _inn_build != null:
+		_finish_staged_inn("door")
+	if _parked_inn_ok() and _inn_swept != _parked_inn and _veil != null and is_instance_valid(_veil) \
+			and DisplayServer.get_name() != "headless":
+		await _prewarm_inn_pipelines()
+	enter_interior(interior_id, opts)
 
 
 ## P1 perf: builds the Sunken Flagon now and parks it (kept warm), so the first walk through the Flagon's door is
@@ -790,7 +964,7 @@ func enter_interior_veiled(interior_id: String, opts: Dictionary = {}) -> void:
 	if _veiled_busy or _transitioning:
 		return
 	_veiled("The Sunken Flagon", "Warmth, noise and woodsmoke close round you as the door swings shut.",
-		String(opts.get("local_place", "")), enter_interior.bind(interior_id, opts))
+		String(opts.get("local_place", "")), _enter_interior_after_build.bind(interior_id, opts))
 
 
 ## The inn's door back out (deferred): into the valley behind the card.
@@ -1704,6 +1878,9 @@ func _parked_inn_ok() -> bool:
 
 
 func _drop_parked_inn() -> void:
+	_inn_build_at = 0
+	if _inn_build != null:
+		_finish_staged_inn("dropped")     # a half-built inn is finished before it is freed (its teardown expects it whole)
 	var w := _parked_inn
 	_parked_inn = null
 	if w != null and is_instance_valid(w):
