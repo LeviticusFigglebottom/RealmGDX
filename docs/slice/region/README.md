@@ -10,13 +10,12 @@ test in the core list, golden digests (Linux-measured). Fourth C session: merged
 @ `5b5e526d` and then @ `e5dcbf03` (shipped world caches); the golden digests did not move with either merge
 (neither changed a `data/` file, `gdx/` or the Chronicle; the three goldens and the Chronicle-fed digest
 `4c7d5ffa...` came out the same). Planner output unchanged this session: still `version` 1, `planner_rev` 2.
-Gates and the merge statement: section "Gates (fourth C session)" at the end.
+(The fourth session's "Gates (fourth C session)" section was never written; its session ended first.)
 
-Fifth C session (in progress): merged integration @ `0df08346` (`eded9318`; one conflict, `docs/FORK_DRIFT.md`'s
-scanned-file count, integration's side taken and regenerated: 1516). Integration holds none of this lane's files;
-D's and F's tips hold them at `da27fa6b` (planner, data, tool identical to here). Next: digests, region suite, dumps,
-answers to D and F, gates. Hand-over at the end ("Hand-over (fifth C session)"). Done so far: suite 71/71, goldens
-unchanged, dumps reviewed, D and F answered, data tools 55/55, overhaul checks OK; core list running.
+Fifth C session: merged integration @ `0df08346` (`eded9318`), goldens unchanged there; then, on the lead's
+request (INBOX_C 18:58, cloud D's PLAN_WORLD.md 8a), **planner revision 3** (`493e7cc4`: the river covers Belorgard's
+own bed above its falls); then merged integration @ `292dada3` (`f55f7405`), which carries cloud D's valley and
+this lane's revision-2 files. Hand-over at the end ("Hand-over (fifth C session)").
 
 ## Changes for consumers (cloud D)
 
@@ -34,6 +33,7 @@ needs no change. What did change:
 | `2d900ce6` | Validator rules 6b, 7b (a trailed site is reachable from the hub), 9 (`planner_rev` range) | stricter `validate()`; every plan the test and the sweep make passes |
 | `ab654911` | Validator rule 6c: a region road at a basin gate is a highroad, and the highroads from each gate run on through the junctions to an edge node of their own. No output change, goldens unchanged | stricter `validate()` with `inputs`; it states what `RegionDesign.highroad_from` already assumes. All 34 plans of the suite pass |
 | fourth C session | PLAN_FORMAT section 8 "Walking the highroads": the walk order (first unused region highroad in `roads` order, the same as rule 6c and `RegionDesign.highroad_from`) and that an edge node lies exactly on the bounds; test RGN-I1 now checks the latter on all 34 plans. No output change, goldens unchanged | nothing to change |
+| **`493e7cc4`** | **Planner revision 3** (`planner_rev` 3). The river's `surface_y` covers Belorgard's own bed above its falls: from the north edge to the falls every point is at least `rules.river.reach_depth_m` (0.95 m) over the highest bed from its latitude down to the falls, rounded up to 1/16 m, and never rises downstream; the upstream river climbs from that level at the old grade. The bed comes from the new input `basin_reach` (`RegionPlanInputs.basin_reach(seed, basin, rules)`: Belorgard's design ground, `ValleyLandscapeBuilder.sample_height`, for the seed, highest within 1.5 m of the river's middle, every 0.5 m, rounded to 0.25 m). Seed 1: bed 18.0 m at the border (D measured 18.0 m on the built field), river 19.0 m there (was 10.9375); seed 7 19.25 m, seed 42 19.75 m. Inside the basin above the falls `surface_y` now stands over the basin's 10.95 upper water (12.25 m at the lip at seed 1, where the bed is 11.25 m), then falls to -1.6 as before | **D: remove the lift** in `cloud-d-shape` (`RegionDesign`, the block after `_setup_bel_reach()`): its test compares Belorgard's bed with `VoxelOverworld.UPPER_WATER_Y`, not with the plan's level, so it would still fire and flatten the plan's in-basin levels to its own `top` (18.95 at seed 1, under the plan's 19.0). `bel_reach` itself (the water level the region draws in Belorgard's channel) can stay or read the plan's in-basin `surface_y` instead; `_s_in` (`sy[first]`) is now 19.0 at seed 1, not 10.9375. The upstream river, the elevation lattice beside it (it follows the river's level), hamlet `ground_y`, bridge `deck_y`/`water_y` and some routes move. Golden digests: seed1 `38f2c583...`, seed7 `4ac182b2...`, seed424242 tiny cold `7b210d7e...`, Chronicle-fed `21b35ab9...`; any pin from revision 2 must be re-taken. Format `version` 1, no key removed, renamed or retyped; `basin_reach` is an input only (not echoed into the plan, not in `data_digest`); rules gain `river.reach_depth_m`, `reach_step_m`, `reach_probe_m` (changes `inputs.data_digest`). Validator rule 3b; tests RGN-C7 to C11 |
 | `da27fa6b` | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
 
 ## For cloud F (fifth C session: `STATUS_F.md` on `claude/cloud-hub` as of 17:45 UTC, tip `159cf84b`)
@@ -45,6 +45,18 @@ needs no change. What did change:
   which is what the table below guarantees (a site's trail ends at its `pos`); every outlying hamlet becomes a
   settlement keyed by `settlement_id` (right; synthetic hamlets have id 0 and no name, so key those by hamlet `id`
   within one plan, never across plans).
+
+- **Revision 3 for D (PLAN_WORLD.md 8a, item 1), `493e7cc4`**: done in the planner, see "Changes for consumers".
+  Items 2 (ground beside the river not under its surface within 150 m) and 3 (a say in the shoulders) are not done:
+  item 2 changes the elevation lattice everywhere along the upper river (another revision), listed under "Open
+  items" (4); item 3 is D's design.
+- **Integration `292dada3` against this branch** (merged as `f55f7405`): integration's copies of the planner,
+  inputs, validator, `region_plan.gd`, the dump tool and both data files are byte-identical to `da27fa6b`, which is
+  this branch's revision 2. The test, PLAN_FORMAT and this README on integration are older copies of this branch's
+  (they lack RGN-I1's bounds check and the walk-order sentence). So nothing D shipped differs from this lane's
+  revision 2; this branch's revision 3 is the only output change on top. D's files (`region_design.gd`, pager,
+  sites, places, names, water, grid, page field, the native kernel, their tests and `dump_region_world.gd`) are
+  untouched here.
 
 ## For cloud F (settlements; from `docs/cloud/CLOUD_BRIEF_F.md` on `claude/cloud-hub`, no format change)
 
@@ -218,6 +230,7 @@ a grey square with its skirt dotted, dungeon sites as red diamonds.
 17. No `sin`/`cos`/`pow`/`exp` anywhere in the planner (only `+ - * /`, `sqrt`, `floor`, `round`), so Windows and Linux agree bit for bit.
 18. Plans hold `Vector2` and packed arrays in memory; `to_json_text` / `from_json_text` are the lossless JSON form (every int tagged, since a seed can pass 2^53).
 19. `scenes/valley/valley_map.gd` is left alone (the audit gave it to this lane, the lane brief says do not wire).
+20. Revision 3: Belorgard's bed comes from the live builder's design height (`sample_height`, seed-dependent), read by the inputs builder (the planner stays pure); not from the built voxel field, which needs a full Belorgard build. At seed 1 both give 18.0 m at the border. Rounded up to 1/16 m so the water is never shallower than `reach_depth_m`.
 
 ## Knobs honoured
 
@@ -267,7 +280,7 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
   seed 11 dense: a lane down the basin skirt's east side and a trail running due west to a site). Correct and valid,
   but it reads as drawn rather than grown; softening it would change output (a `planner_rev` 3), so it is left.
 
-## Open items (each would change output, so each is a `planner_rev` 3; none done, none judged worth breaking D and F for now)
+## Open items (each would change output, so each is another `planner_rev`; none done, none judged worth breaking D and F for now)
 
 1. The rim is square: `_build_elevation` raises the outer 240 m by Chebyshev distance. A rounded or broken rim
    (distance mixed with noise, gaps where the highroads and the river leave) would help D's "picture frame".
@@ -275,7 +288,10 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
    nodes) but caps no grade, and D measured up to 18 % over 10 m on highroads. A cap or a steeper-than-linear
    climb cost would move highroads and lanes.
 3. Straight runs of lanes and trails along the routing grid's axes (see "Known limits").
-4. Roster and plan hamlets differ with a real Chronicle: not a planner item (answer under "For cloud D", fifth
+4. Ground beside the upper river can lie under the river's surface (D, PLAN_WORLD.md 8a item 2: 2 m under at
+   (24, -328)); the lattice's base follows a smoothed river level. A floor that never dips under the river's
+   surface within 150 m would move the elevation (another revision).
+5. Roster and plan hamlets differ with a real Chronicle: not a planner item (answer under "For cloud D", fifth
    session); listed here so it is not lost.
 
 ## Review of the dumps (fifth C session, on `eded9318` = integration `0df08346` merged, output unchanged)
