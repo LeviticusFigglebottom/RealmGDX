@@ -460,8 +460,11 @@ func _spot(tw: Town, a: Agent, ri: int, kind: String, id: String, bmap: Dictiona
 			var pick: int = cand[RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 100 + i, 0, 0, cand.size() - 1)]
 			var pp: Vector2 = pieces[pick]["pos"]
 			var dirs := SettlementPlanner.dodecagon()
-			var d: Vector2 = dirs[RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 200 + i, 0, 0, dirs.size() - 1)]
-			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.4, 2.6)
+			# Round the piece: one of 24 directions (a dodecagon and its half steps), 1.5 to 5 m out, so a busy centre
+			# reads as a gathering rather than one knot.
+			var di := RealmRng.draw_int_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 200 + i, 0, 0, dirs.size() * 2 - 1)
+			var d: Vector2 = dirs[di >> 1] if di % 2 == 0 else (dirs[di >> 1] + dirs[((di >> 1) + 1) % dirs.size()]).normalized()
+			var rad := RealmRng.draw_float_range(seed_val, ent * 1000 + ri, RealmRng.STREAM_PPL_SCHEDULE, 300 + i, 0, 1.5, 5.0)
 			var pt := pp + d * rad
 			return {"anchor": "piece:%d" % pick, "apt": pp, "pt": pt, "yaw": atan2(-d.x, -d.y), "indoors": false, "kind": kind}
 		return {"anchor": "centre", "apt": c, "pt": c, "yaw": 0.0, "indoors": false, "kind": kind}
