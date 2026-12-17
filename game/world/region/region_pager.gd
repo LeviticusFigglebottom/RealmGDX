@@ -410,8 +410,21 @@ func _process(_dt: float) -> void:
 			ov["worst_by"] = "%s %d us" % [_frame_top[0], _frame_top[1]]
 
 
-## A step's time: the run's worst step and this frame's longest.
+## A step's time: the run's worst step, this frame's longest, and each step's distribution.
 func _note_step(step_name: String, us: int) -> void:
+	# Per step: [count, worst us, total us, histogram in 250 us bins up to 10 ms] (STREAM_COST.md, the tests).
+	var per: Dictionary = stats.get_or_add("steps", {})
+	if not per.has(step_name):
+		var h := PackedInt32Array()
+		h.resize(41)
+		per[step_name] = [0, 0, 0, h]
+	var rec: Array = per[step_name]
+	rec[0] = int(rec[0]) + 1
+	rec[1] = maxi(int(rec[1]), us)
+	rec[2] = int(rec[2]) + us
+	var hist: PackedInt32Array = rec[3]
+	hist[mini(us / 250, 40)] += 1
+	rec[3] = hist
 	if us > int(stats["commit_us_max"]):
 		stats["commit_us_max"] = us
 		stats["step_max"] = step_name

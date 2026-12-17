@@ -75,6 +75,8 @@ func _run() -> void:
 		["corner to corner", Vector3(ext.position.x + 12.0, 5.0, ext.position.y + 12.0), Vector3(ext.end.x - 12.0, 5.0, ext.end.y - 12.0)],
 	]
 	var peak_mem := mem0
+	var frame_ms := PackedFloat32Array()    # the pager's main-thread time in each frame of the legs (STREAM_COST.md)
+	rg.stats["commit_us_max"] = 0
 	for leg: Array in legs:
 		var a: Vector3 = leg[1]
 		var b: Vector3 = leg[2]
@@ -100,6 +102,7 @@ func _run() -> void:
 			var p := a + dir * gone
 			at[0] = p
 			await process_frame
+			frame_ms.append(rg.frame_us / 1000.0)
 			if Time.get_ticks_msec() - last_sample < 200:
 				continue
 			last_sample = Time.get_ticks_msec()
@@ -136,7 +139,10 @@ func _run() -> void:
 	var nodes1 := _count_nodes(rg)
 	_ok(int(rg.stats["blocks_live"]) == 0 and nodes1 == nodes0, "after the sweep everything is let go: %d blocks live, %d nodes under the pager (%d before)" % [int(rg.stats["blocks_live"]), nodes1, nodes0])
 	_ok(absf(float(mem1 - mem0)) < 48.0 * 1048576.0, "static memory is back where it began: %.0f MB before, %.0f MB at the peak of the sweep, %.0f MB after" % [mem0 / 1048576.0, peak_mem / 1048576.0, mem1 / 1048576.0])
-	print("     worst main-thread step %d us (%s); %d blocks loaded in all" % [rg.stats["commit_us_max"], rg.stats["step_max"], int(rg.stats["loaded"])])
+	var fs := frame_ms.duplicate()
+	fs.sort()
+	print("     the pager's main-thread time a frame on the legs (%d frames): worst %.2f ms, 99th percentile %.2f ms, median %.2f ms; worst step %d us (%s); %d blocks loaded in all" % [
+		fs.size(), fs[fs.size() - 1] if not fs.is_empty() else 0.0, fs[int(fs.size() * 0.99)] if not fs.is_empty() else 0.0, fs[fs.size() / 2] if not fs.is_empty() else 0.0, rg.stats["commit_us_max"], rg.stats["step_max"], int(rg.stats["loaded"])])
 	var jobs: Array = rg.stats["block_job_ms"]
 	if not jobs.is_empty():
 		var sorted := jobs.duplicate()
