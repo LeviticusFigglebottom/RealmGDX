@@ -273,9 +273,15 @@ func _faces_inn(v: LivingValley) -> void:
 				var h: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(shot.at, f + off, 1, [a.get_rid(), n.get_rid()]))
 				if not h.is_empty():
 					print("first_look: before %s at %.2f m of %.2f: %s %s" % [nm, (shot.at as Vector3).distance_to(h.position), (shot.at as Vector3).distance_to(f), (h.collider as Node).get_path(), h.position])
-		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s" % n.sitting)
+		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s gaze=%.0f" % [n.sitting, _gaze_off(n.rig)])
 		panel.close()
 		await _seconds(0.5)
+
+
+## How far a speaker really looks past the lens, deg.
+func _gaze_off(rig: VoxelRig) -> float:
+	var d := root.get_camera_3d().global_position - TalkLens.face_of(rig)
+	return rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(d.x, d.z)))
 
 
 func _shot_line(r: Dictionary) -> String:
@@ -289,6 +295,10 @@ func _enter_inn(v: LivingValley) -> Node:
 	var e := FlagonDoor.of(v).entry()
 	await _stand(v, e["outside"], e["door"], -0.1, 0.8)
 	await _save("70_at_door")
+	if _wants("save"):
+		v.action_quick_save()
+		await _seconds(0.6)
+		await _save("69_quick_save")
 	await _key(&"interact")
 	var t0 := Time.get_ticks_msec()
 	while String(_launcher.get("active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:
@@ -357,12 +367,13 @@ func _talk(v: LivingValley) -> void:
 	await _save("71_inn_first")
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
-		for va: Array in [[344.5, 0.0, 0.0], [344.5, 0.18, 0.0], [356.5, 0.0, 0.0], [372.5, 0.0, 0.0], [372.5, 0.3, 0.0], [388.5, 0.2, 0.0], [404.5, 0.35, 0.0], [420.5, 0.35, 0.0]]:
-			pc0.actor.global_position = sc.call(&"vpos", Vector3(200.5, 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
+		for va: Array in [[404.5, 0.5, 200.5], [404.5, 0.5, 190.5], [404.5, 0.7, 186.5], [412.5, 0.5, 186.5], [412.5, 0.3, 190.5], [420.5, 0.5, 180.5], [412.5, -0.3, 214.5], [420.5, -0.5, 214.5], [404.5, 0.6, 210.5], [420.5, 0.0, 200.5]]:
+			pc0.actor.global_position = sc.call(&"vpos", Vector3(va[2], 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
 			pc0.cam_yaw = float(va[1]) + PI
 			pc0.actor.face_yaw = float(va[1])
 			await _seconds(1.0)
-			await _save("75_inncam_%03d_%02d" % [int(va[0]), int(float(va[1]) * 100.0)])
+			print("first_look: hero at %s, lens %s, %s" % [pc0.actor.global_position / 0.0625, pc0.cam.global_position / 0.0625, (sc.get("bubble").get("npcs") as Dictionary).values().map(func(n: RigActor) -> String: return "%s %s" % [n.name, (n.global_position / 0.0625).round()]) if float(va[1]) == 0.0 else ""])
+			await _save("75_inncam_%03d_%03d_%02d" % [int(va[0]), int(va[2]), int(float(va[1]) * 100.0)])
 	var b: Object = sc.get("bubble")
 	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
 	var pc: PlayerController = sc.get("pc")
@@ -383,6 +394,10 @@ func _talk(v: LivingValley) -> void:
 		panel.move_selection(1)
 	await _seconds(0.5)
 	await _save("73_marta_last_row")
+	for ch: int in [1, 3]:                              # answers: the panel grows with them
+		await _key(StringName("dialogue_choice_%d" % ch))
+		await _seconds(1.5)
+		await _save("74_answer_%d" % ch)
 
 
 ## `only=far`: the mountains round the basin from the square, all four ways, as the player sees them (`dist=400`: as far

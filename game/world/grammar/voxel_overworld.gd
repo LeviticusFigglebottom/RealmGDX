@@ -1619,6 +1619,7 @@ func _build_falls_rocks() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "FallsRocks"
 	mmi.multimesh = mm
+	mmi.visibility_range_end = 400.0
 	add_child(mmi)
 
 

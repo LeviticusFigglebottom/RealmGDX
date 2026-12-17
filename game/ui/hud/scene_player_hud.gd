@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Lane scenes: the player's HUD for the places a journey reaches outside the valley (the hamlet, the Sunken Vault),
 ## built from the same pieces as the inn's and the valley's (docs/prod/ui/README.md): `hud_iron` vitals in the
-## HudLayout VITALS region, a small crosshair, the interact prompt as key caps and the player's words in PROMPT, an
+## HudLayout VITALS region and the weapons at bottom right (HeroPlates, as in the valley and the inn), a small crosshair, the interact prompt as key caps and the player's words in PROMPT, an
 ## optional place plate in CLOCK (for a scene with no calendar), and the per-scene ControlsHelp (F1) in HELP.
 ## Nothing here prints developer state; the scene feeds it vitals and prompt words.
 ## One per player slot (the scene holds it); no player singletons, no RNG, text upright.
@@ -12,10 +12,6 @@ const Layout := preload("res://ui/kit/hud_layout.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
-const VH := preload("res://scenes/valley/valley_hud.gd")
-
-const COL_HEALTH := Color("#c23a30")
-const COL_STAMINA := Color("#6aa84a")
 
 var player_slot := 0
 var scene_id: StringName = &"hamlet"
@@ -26,8 +22,8 @@ var place_title := ""
 var place_sub := ""
 
 var _root: Control
-var _vitals_panel: VBoxContainer
-var _bars := {}
+var _vitals_panel: Control
+var _plates: HeroPlates
 var _cross: Control
 var _prompt_panel: PanelContainer
 var _prompt_row: HBoxContainer
@@ -68,29 +64,11 @@ func _ready() -> void:
 	var ink := Art.ink("hud_iron")
 	var muted: Color = Art.palette("hud_iron")["muted"]
 
-	# Vitals, bottom left: enamel bars with glyph studs, each named (colour is never the only signal).
-	_vitals_panel = VBoxContainer.new()
-	_vitals_panel.name = "VitalsPlate"
-	_vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_vitals_panel.add_theme_constant_override(&"separation", 3)
-	_vitals_panel.alignment = BoxContainer.ALIGNMENT_END
-	_vitals_panel.visible = show_vitals
-	_root.add_child(_vitals_panel)
-	for b: Array in [["hp", COL_HEALTH, "hud_iron/stud_heart", "Health", 250.0, 18.0],
-			["st", COL_STAMINA, "hud_iron/stud_chevron", "Stamina", 214.0, 16.0]]:
-		var row := HBoxContainer.new()
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override(&"separation", 10)
-		_vitals_panel.add_child(row)
-		var bar = VH._VitalBar.new(b[1], b[2], float(b[4]), float(b[5]))
-		bar.name = "Bar_%s" % String(b[0])
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(bar)
-		var lab := _label(String(b[3]), 14.0, Art.FONT_LABEL, muted, Metrics.FLOOR_LABEL)
-		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(lab)
-		_bars[b[0]] = bar
-	Layout.tag(_vitals_panel, Layout.VITALS)
+	# Vitals and weapons: the valley's own (HeroPlates).
+	_plates = HeroPlates.new()
+	_plates.mount(_root, text_scale)
+	_vitals_panel = _plates.vitals
+	_plates.show(show_vitals)
 
 	# Crosshair: a small ivory cross on a dark backing, readable on light and dark stone.
 	_cross = Control.new()
@@ -191,7 +169,7 @@ func _layout() -> void:
 	if _root == null:
 		return
 	var vs := _viewport_size()
-	Layout.place(_vitals_panel, Layout.VITALS, vs, Vector2(0.0, 1.0))
+	_plates.layout(vs)
 	_cross.position = (vs * 0.5).round()
 	_fit_prompt()
 	_place_panel.reset_size()
@@ -206,17 +184,19 @@ func _fit_prompt() -> void:
 
 # ------------------------------------------------------------------ feeding the HUD
 
-## Health and stamina from the slot's own body (RigActor vitals); ticks the bars' easing.
+## Health and stamina from the slot's own body (RigActor vitals); ticks the bars' easing. No magic is spent here.
 func update_actor(a: Node, delta: float) -> void:
-	for k: String in _bars:
-		_bars[k].tick(delta)
 	if a == null or not is_instance_valid(a):
 		return
 	var v: Variant = a.get(&"vitals")
 	if v == null:
 		return
-	_bars["hp"].set_ratio(float(v.hp) / maxf(1.0, float(v.max_hp)))
-	_bars["st"].set_ratio(float(v.stamina) / maxf(1.0, float(v.max_stamina)))
+	_plates.feed(delta, float(v.hp) / maxf(1.0, float(v.max_hp)), float(v.stamina) / maxf(1.0, float(v.max_stamina)), 1.0, false)
+
+
+## The weapons the hero carries here (the sockets at bottom right); `keys`: the scene answers the weapon keys.
+func set_loadout(lo: WeaponLoadoutController, keys: bool) -> void:
+	_plates.set_loadout(lo, keys)
 
 
 ## The prompt: up to two [action, words] pairs, each a key cap (read from the InputMap) and the player's words.

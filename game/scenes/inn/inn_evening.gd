@@ -2534,9 +2534,7 @@ func _turn_speakers(n: RigActor) -> void:
 	var off := angle_difference(n.rotation.y, float(_shot.face_yaw))
 	if n.sitting == &"":
 		n.rig.rotation.y = wrapf(rotate_toward(n.rig.rotation.y, off, TALK_TURN_RAD_S * dt), -PI, PI)
-		n.anim.look_yaw = clampf(angle_difference(n.rig.rotation.y, off), -1.0, 1.0)
-	else:
-		n.anim.look_yaw = clampf(off, -SEATED_TURN, SEATED_TURN)
+	n.anim.look_yaw = TalkLens.turn_neck(n.rig, n.anim.look_yaw, float(_shot.face_yaw), 1.0 if n.sitting == &"" else SEATED_TURN, dt)
 
 
 ## The middle of a body's face.

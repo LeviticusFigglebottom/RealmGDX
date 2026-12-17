@@ -329,7 +329,7 @@ func _test_3_full_three_world_roundtrip_and_saves() -> void:
 		and valley.autosave_manager != null \
 		and valley.autosave_root == tmp_saves
 	_ok("ROUNDTRIP", valley_mounted, "New Game Wizard (5 steps -> Enter World) launches live Living Valley with full WorldHudOrchestrator & saves_root",
-		"scene=%s tabs=%d" % [launcher.active_scene_id, valley.hud_orchestrator.screens_host.get_tab_order().size() if (valley != null and valley.hud_orchestrator != null) else 0])
+		"scene=%s spawn_step=%s menu=%s saves=%s tabs=%d" % [launcher.active_scene_id, on_spawn_step, menu.visible, valley != null and valley.autosave_root == tmp_saves, valley.hud_orchestrator.screens_host.get_tab_order().size() if (valley != null and valley.hud_orchestrator != null) else 0])
 
 	# Open Journal & DevConsole inside Living Valley
 	var j_opened := valley.hud_orchestrator.open_screen(&"journal")

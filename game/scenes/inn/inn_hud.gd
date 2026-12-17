@@ -4,10 +4,10 @@ extends CanvasLayer
 ## nothing here can sit on anything else, at 16:9 or 21:9:
 ##   captions (top left)    the pinned opening hook and dusk line over the caption log (barks, deeds, the world)
 ##   story card (left)      the Arrival Horizon card ("Dusk at the Sunken Flagon")
-##   vitals (bottom left)   health, stamina and will
+##   vitals (bottom left)   the crest, health, stamina and will; weapons (bottom right): HeroPlates, as in the valley
 ##   prompt (bottom centre) the interact prompt: a key cap and the player's words ("Read the bounty notices")
 ##   help (right)           the controls help, F1: the keys that work in the inn, as key caps (ControlsHelp)
-##   spell (bottom right)   the three substances with the chosen one marked, and the stance
+##   spell (over the weapons)  the three substances with the chosen one marked, and the stance, while magic is in use
 ##   toasts                 the per-slot NoticeToastBar (the WorldHudOrchestrator's calendar takes the clock slot)
 ## The onboarding card is the WorldHudOrchestrator's and sits in its own region above the vitals.
 ## The dialogue panel is its own CanvasLayer (game/dialogue/ui). Reads state; never writes it.
@@ -19,13 +19,12 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const HelpT := preload("res://ui/hud/controls_help.gd")
-const VH := preload("res://scenes/valley/valley_hud.gd")
 
 const PIN_S := 45.0
 const LOG_LINES := 5
-const COL_HEALTH := Color("#c23a30")
-const COL_STAMINA := Color("#6aa84a")
-const COL_WILL := Color("#4f82c4")
+const MAGIC_SHOW_S := 4.0
+const ASIDE_LINES := 2              # stage directions on the screen at a time
+const ASIDE_KINDS := ["bark", "tell"]
 
 var scene: Node
 var player_slot := 0
@@ -46,7 +45,10 @@ var _horizon_title: Label
 var _horizon_body: Label
 var _horizon_data: Dictionary = {}
 var _horizon_skin_id := "hud_iron"
-var _bars := {}
+var _plates: HeroPlates
+var _magic_s := 0.0                  # seconds the spell bar still shows
+var _loadout: WeaponLoadoutController = null
+var _loadout_t := 0.0
 var _cross: Control
 var _prompt: Label                  # the prompt's words (tests read .text and .visible)
 var _prompt_panel: PanelContainer
@@ -91,35 +93,18 @@ func _ready() -> void:
 	var ink := Art.ink("hud_iron")
 	var muted: Color = Art.palette("hud_iron")["muted"]
 
-	# 1. Vitals, bottom left: three enamel bars with glyph studs, each named (colour is never the only signal)
-	_vitals_panel = VBoxContainer.new()
-	_vitals_panel.name = "VitalsPlate"
-	_vitals_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_vitals_panel.add_theme_constant_override(&"separation", 3)
-	_vitals_panel.alignment = BoxContainer.ALIGNMENT_END
-	_root.add_child(_vitals_panel)
-	for b: Array in [["hp", COL_HEALTH, "hud_iron/stud_heart", "Health", 250.0, 18.0],
-			["st", COL_STAMINA, "hud_iron/stud_chevron", "Stamina", 214.0, 16.0],
-			["will", COL_WILL, "hud_iron/stud_star", "Will", 214.0, 16.0]]:
-		var row := HBoxContainer.new()
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override(&"separation", 10)
-		_vitals_panel.add_child(row)
-		var bar = VH._VitalBar.new(b[1], b[2], float(b[4]), float(b[5]))
-		bar.name = "Bar_%s" % String(b[0])
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(bar)
-		var lab := _hud_label(String(b[3]), 14.0, Art.FONT_LABEL, muted, Metrics.FLOOR_LABEL)
-		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(lab)
-		_bars[b[0]] = [bar, bar, lab]
-	Layout.tag(_vitals_panel, Layout.VITALS)
+	# 1. Vitals bottom left and weapons bottom right: the valley's own, so a door does not lead into another game
+	_plates = HeroPlates.new()
+	_plates.mount(_root, text_scale)
+	_vitals_panel = _plates.vitals
 
-	# 2. Spell bar, bottom right: Flame / Tide / Storm with the chosen one in gilt and a diamond, and the stance
+	# 2. Spell bar, above the weapons: Flame / Tide / Storm with the chosen one in gilt and a diamond, and the stance.
+	# Shown while the hero's magic is in use and for a moment after the school or the stance changes.
 	_spell_panel = PanelContainer.new()
 	_spell_panel.name = "SpellPlate"
 	_spell_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_spell_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(24.0, 6.0, 24.0, 8.0)}))
+	_spell_panel.modulate.a = 0.0
 	_root.add_child(_spell_panel)
 	var sp_col := VBoxContainer.new()
 	sp_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -407,8 +392,7 @@ func _layout() -> void:
 	var vh := int(round(vs.y))
 	_fs = SkinLib.body_font_size(vh, 1.0)
 
-	var vr := Layout.place(_vitals_panel, Layout.VITALS, vs, Vector2(0.0, 1.0))
-	bars_top = vr.position.y - 10.0
+	bars_top = _plates.layout(vs) - 10.0
 	_layout_spell()
 	_cross.position = (vs * 0.5).round()
 	_fit_prompt()
@@ -630,7 +614,8 @@ func _place_log() -> void:
 func dialogue_open(on: bool) -> void:
 	_in_talk = on
 	_write_pin()
-	_vitals_panel.visible = not on       # nobody is hurt by talk: the panel has the bottom of the screen
+	_captions.visible = not on           # nor is anything told over it: only the speaker's words
+	_plates.show(not on)                 # nobody is hurt by talk: the panel has the bottom of the screen
 	_spell_panel.visible = not on
 	if on:
 		_prompt.visible = false
@@ -664,7 +649,13 @@ func add_caption(text: String, kind: String) -> void:
 
 func _render_log() -> void:
 	var out := []
-	for l: Dictionary in _lines:
+	var asides := 0
+	for li in range(_lines.size() - 1, -1, -1):
+		var l: Dictionary = _lines[li]
+		if String(l.kind) in ASIDE_KINDS:
+			asides += 1
+			if asides > ASIDE_LINES:
+				continue
 		var col: String = {
 			"bark": "#f2e8d2",
 			"tell": "#d8ccb0",
@@ -680,7 +671,7 @@ func _render_log() -> void:
 		var alpha := clampf(1.0 - (age - 9.0) / 3.0, 0.0, 1.0)
 		if alpha <= 0.0:
 			continue
-		out.append("[color=%s%02x]%s[/color]" % [col, int(alpha * 255.0), String(l.text).replace("[", "(")])
+		out.push_front("[color=%s%02x]%s[/color]" % [col, int(alpha * 255.0), String(l.text).replace("[", "(")])
 	_log.text = "\n".join(out)
 	_log.visible = _log.text != ""
 	_place_log()
@@ -697,14 +688,17 @@ func update_from(a: RigActor, delta: float) -> void:
 				if age >= PIN_S:
 					_pin.visible = false
 					_place_log()
-		for k: String in _bars.keys():
-			(_bars[k][0]).tick(delta)
 	var b = scene.bubble
 	var w: Dictionary = b.magic.will_of(a.actor_id)
-	_set_bar("hp", a.vitals.hp / maxf(1.0, a.vitals.max_hp))
-	_set_bar("st", a.vitals.stamina / maxf(1.0, a.vitals.max_stamina))
-	_set_bar("will", float(w.cur) / maxf(1.0, float(w.max)))
+	var wl := float(w.cur) / maxf(1.0, float(w.max))
+	_plates.feed(delta, a.vitals.hp / maxf(1.0, a.vitals.max_hp), a.vitals.stamina / maxf(1.0, a.vitals.max_stamina), wl, false)
+	_loadout_t -= delta
+	if _loadout_t <= 0.0:
+		_loadout_t = 0.25
+		_sync_weapons(a)
 	_set_spell(int(scene.spell), String(a.stance))
+	_magic_s = MAGIC_SHOW_S if wl < 0.99 else maxf(0.0, _magic_s - delta)
+	_spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
 	var st = b.store
 	var t: int = st.tick
 	_clock.text = "Day %d  %02d:%02d\nthe Sunken Flagon" % [st.day_of(t), st.hour_of(t), t % 60]
@@ -758,6 +752,8 @@ func _set_spell(idx: int, stance: String) -> void:
 	var sig := "%d|%s" % [idx, stance]
 	if _spell_panel.get_meta(&"sig", "") == sig:
 		return
+	if _spell_panel.has_meta(&"sig"):
+		_magic_s = MAGIC_SHOW_S
 	_spell_panel.set_meta(&"sig", sig)
 	for i in _spell_names.size():
 		var l := _spell_names[i]
@@ -773,6 +769,30 @@ func _set_spell(idx: int, stance: String) -> void:
 	_layout_spell()
 
 
-func _set_bar(k: String, f: float) -> void:
-	var e: Array = _bars[k]
-	e[0].set_ratio(f)
+## The four weapons the hero came in with (the journey's valley waits at the door with them; without a journey the
+## creator's own), the one in hand lit. The room has no weapon keys, so the sockets show none.
+func _sync_weapons(a: RigActor) -> void:
+	if _loadout == null:
+		var keeper: Node = FlagonDoor.launcher_of(scene)
+		var v: Variant = keeper.get("_parked_valley") if keeper != null else null
+		if is_instance_valid(v) and (v as Node).get("weapon_loadout") is WeaponLoadoutController:
+			_loadout = (v as Node).get("weapon_loadout")
+		else:
+			var cr := HeroLook.creator_for_slot(player_slot)
+			if not cr.get("derived") is Dictionary:
+				_loadout_t = 2.0
+				return
+			_loadout = WeaponLoadoutController.new(player_slot)
+			CreatorJourney.apply_loadout(_loadout, cr)
+	_plates.set_loadout(_loadout, false, _socket_in_hand(a))
+
+
+## The socket to light: the loadout's own, unless the body holds the other kind (the room's blade or axe, swapped in).
+func _socket_in_hand(a: RigActor) -> int:
+	var two := a.family == &"heavy"
+	var on := _loadout.get_active_slot()
+	for n: int in [on, 1, 2, 3, 4]:
+		var arch := String(_loadout.get_slot(n).get("archetype", ""))
+		if (int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)) >= 2) == two:
+			return n
+	return on

@@ -2858,35 +2858,15 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	_refresh_hud_if_dirty()
 
 
-func _short_weapon_label(archetype: String) -> String:
-	match archetype:
-		"arming_sword": return "Sword"
-		"bastard_longsword": return "Longsword"
-		"falchion": return "Falchion"
-		"battle_axe": return "Battle Axe"
-		"great_dane_axe": return "Dane Axe"
-		"flanged_mace": return "Mace"
-		"lucerne_warhammer": return "Hammer"
-		"ash_spear": return "Spear"
-		"halberd": return "Halberd"
-		"rondel_dagger": return "Dagger"
-		"recurve_bow": return "Bow"
-		"spell_staff": return "Staff"
-		_: return archetype.replace("_", " ").capitalize()
-
-
 func _sync_hud_weapon_bar() -> void:
 	if hud == null or weapon_loadout == null:
 		return
 	var labels: Array[String] = []
 	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
 		var slot_d := weapon_loadout.get_slot(s)
-		labels.append(_short_weapon_label(String(slot_d.get("archetype", "arming_sword"))))
+		labels.append(HeroPlates.short_name(String(slot_d.get("archetype", "arming_sword"))))
 	var active := weapon_loadout.get_active_loadout()
-	var arch_name := String(active.get("archetype", "arming_sword")).replace("_", " ").capitalize()
-	var sh_kind := String(active.get("shield_kind", ""))
-	var full_title := ("%s & %s" % [arch_name, sh_kind.replace("_", " ").capitalize()]) if not sh_kind.is_empty() else arch_name
-	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, full_title)
+	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, HeroPlates.title_of(active))
 
 
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
