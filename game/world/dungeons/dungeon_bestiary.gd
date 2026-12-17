@@ -354,6 +354,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 			# A living creature of the animal kit (game/creatures): moves instead of one frozen pose.
 			var crowd := CreatureCrowd.make("Occupants_%s" % String(sid), String(sid), [], int(count_by[sid]), true)
 			crowd.visibility_range_end = draw_range   # a crowd is a MultiMesh too (P4-06)
+			crowd.layers |= InteriorView.BODY_LAYER        # lit at the rim in the interior view, like the rest
 			add_child(crowd)
 			_crowds[String(sid)] = crowd
 			continue
@@ -367,6 +368,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		mm.instance_count = int(count_by[sid])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Occupants_%s" % String(sid)
+		mmi.layers |= InteriorView.BODY_LAYER              # lit at the rim in the interior view
 		mmi.multimesh = mm
 		mmi.visibility_range_end = draw_range
 		add_child(mmi)
@@ -791,7 +793,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
 	# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
 	# (a body whose wind-up has been shown strikes on time: the token only stops a new wind-up starting)
-	if (rec.ai as MonsterAI).state != &"telegraph" and _token_held_by_other(rec, rows):
+	if (rec.ai as MonsterAI).state != &"telegraph" and (_token_held_by_other(rec, rows) or _behind_a_watchful(rec, rows)):
 		_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
 		return false
 	if _try_lunge(rec, rows):
@@ -1013,13 +1015,17 @@ func nudge_target(id: String, delta: Vector3) -> void:
 func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	var me := cell_to_world(rec.cell)
 	var t := EncounterTuning.species(String(rec.species))
-	var tokens := maxi(1, int(t.get("pack_tokens", 1)))
+	var tokens_fair := maxi(1, int(t.get("pack_tokens", 1)))
+	var tokens := tokens_fair
 	var reach := 2.2 + float(t.get("lunge_m", 0.0))
 	for row: Dictionary in rows:
 		var actor := row.get("actor") as RigActor
 		if actor == null or not is_instance_valid(actor) or actor.global_position.distance_to(me) > reach:
 			continue
-		if sim_time < _token_free_at:
+		var greedy := _is_greedy(actor, t)
+		if greedy:
+			tokens = maxi(tokens_fair, int(t.get("greed_tokens", tokens_fair)))
+		if sim_time < _token_free_at and not greedy:
 			return true
 		var busy := 0
 		for o: Dictionary in occupants:
@@ -1029,15 +1035,61 @@ func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 				if tokens <= 1 or String(o.species) != String(rec.species):
 					return true
 				busy += 1
-				if sim_time - float(o.get("windup_at", -INF)) < float(t.get("pack_stagger_s", 0.3)):
+				if sim_time - float(o.get("windup_at", -INF)) < float(t.get("pack_stagger_s", 0.3)) * (0.4 if greedy else 1.0):
 					return true
 		if busy >= tokens:
 			return true
 	return false
 
 
-## P3: a pack species (barrow.species.<id>.flank) waiting on the token circles toward the hero's side and back,
-## at flank_m, so the next blow comes from where his guard is not.
+const FLANK_RAD := 0.8
+const BACK_RAD := 1.0                # past this off his facing a guard (60 degrees either way) would not cover it
+
+
+## P3: the pack and a greedy hero. barrow.species.<id>.greed_swings blows in a row, without a guard, a dodge or a
+## pause (GREED_PAUSE_S) between them, draw the rest in: greed_tokens of them may strike at once, with no breath
+## between, and from anywhere. Until then the pack fights fair.
+const GREED_PAUSE_S := 0.5
+var _swings_by_actor: Dictionary = {}        # actor_id -> [blows in a row, the last one's swing_id, sim time it was seen]
+
+func _is_greedy(actor: RigActor, t: Dictionary) -> bool:
+	var limit := int(t.get("greed_swings", 0))
+	if limit <= 0:
+		return false
+	var sw: Array = _swings_by_actor.get(actor.actor_id, [0, -1, -INF])
+	if actor.fsm.is_attack():
+		if int(sw[1]) != actor.fsm.swing_id:
+			sw[0] = int(sw[0]) + 1 if sim_time - float(sw[2]) <= GREED_PAUSE_S else 1
+			sw[1] = actor.fsm.swing_id
+		sw[2] = sim_time
+	elif actor.fsm.state in [ActionFSM.State.BLOCK, ActionFSM.State.DODGE] or sim_time - float(sw[2]) > GREED_PAUSE_S:
+		sw[0] = 0
+	_swings_by_actor[actor.actor_id] = sw
+	return int(sw[0]) >= limit
+
+
+## P3: a pack species never begins a blow from outside the arc the hero's guard covers: it holds off until it has come
+## round to his side, so every blow of the pack can be read and answered. Who lets one behind him has it in his back
+## only if he turned away after it began.
+func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
+	if not bool(EncounterTuning.species(String(rec.species)).get("flank", false)):
+		return false
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or actor.is_down() or actor.global_position.distance_to(me) > 4.0:
+			continue
+		var facing := actor.global_transform.basis.z
+		var from := me - actor.global_position
+		facing.y = 0.0
+		from.y = 0.0
+		var greedy := _is_greedy(actor, EncounterTuning.species(String(rec.species)))
+		return from.length() > 0.05 and facing.angle_to(from) > BACK_RAD and not greedy
+	return false
+
+
+## P3: a pack species (barrow.species.<id>.flank) waiting on the token circles to the hero's side, at flank_m, so the
+## next blow comes from the edge of his guard.
 func _flank_step(rec: Dictionary, rows: Array) -> void:
 	var t := EncounterTuning.species(String(rec.species))
 	if not bool(t.get("flank", false)):
@@ -1054,9 +1106,10 @@ func _flank_step(rec: Dictionary, rows: Array) -> void:
 			return
 		var facing := actor.global_transform.basis.z
 		facing.y = 0.0
-		# Turn the bearing away from the hero's facing (toward his flank), one step a tick, out at flank_m.
+		# Turn the bearing toward the hero's flank (FLANK_RAD off his facing: the edge of his guard, not his back),
+		# one step a tick, out at flank_m.
 		var side := signf(facing.cross(from).y) if absf(facing.cross(from).y) > 0.01 else (1.0 if int(rec.get("mm_index", 0)) % 2 == 0 else -1.0)
-		var ang := 0.0 if facing.normalized().dot(from.normalized()) < -0.2 else side * 0.35
+		var ang := side * clampf(FLANK_RAD - facing.angle_to(from), -0.35, 0.35)
 		var r := float(t.get("flank_m", 1.6))
 		var want := hp + from.normalized().rotated(Vector3.UP, ang) * r
 		var step := Vector3(want.x - me.x, 0.0, want.z - me.z)
@@ -1579,7 +1632,8 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
-const SAVE_SCHEMA := 2                # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
+const SAVE_SCHEMA := 3                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
+const SAVE_SCHEMA_HALLS := 3          # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
 const SAVE_SCHEMA_MIN := 1            # a WS8b save (no fire, no awareness) still loads: calm and cold
 ## Lair matter kept in a save (cells by material).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
@@ -1670,7 +1724,11 @@ func validate_state(d: Dictionary) -> String:
 	var ver := int(d.get("schema_version", 0))
 	if ver < SAVE_SCHEMA_MIN or ver > SAVE_SCHEMA:
 		return "barrow state schema %s is not %d..%d" % [str(d.get("schema_version", "?")), SAVE_SCHEMA_MIN, SAVE_SCHEMA]
-	if String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
+	# A save from before the halls were widened is the same barrow (seed, bodies, loot) on another floor plan.
+	if ver < SAVE_SCHEMA_HALLS:
+		if int(d.get("dungeon_seed", -1)) != dungeon_seed:
+			return "barrow state is for another barrow (seed %s)" % str(d.get("dungeon_seed", "?"))
+	elif String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
 	if not (occ is Array) or (occ as Array).size() != occupants.size():
@@ -1692,12 +1750,13 @@ func restore_state(d: Dictionary) -> String:
 	if err != "":
 		return err
 	var occ: Array = d.occupants
+	var moved := int(d.get("schema_version", 0)) < SAVE_SCHEMA_HALLS
 	for i in occupants.size():
 		var rec: Dictionary = occupants[i]
 		var o: Dictionary = occ[i]
 		var ai: MonsterAI = rec.ai
 		var cl: Array = o.cell
-		rec.cell = Vector3(float(cl[0]), float(cl[1]), float(cl[2]))
+		rec.cell = Vector3(rec.home) if moved else Vector3(float(cl[0]), float(cl[1]), float(cl[2]))
 		ai.cell_pos = Vector3(rec.cell)
 		rec.yaw = float(o.get("yaw_mrad", 0)) / 1000.0
 		ai.hp = clampf(float(o.get("hp_milli", 0)) / 1000.0, 0.0, ai.max_hp)
@@ -1723,8 +1782,9 @@ func restore_state(d: Dictionary) -> String:
 			rec.corpse_t = -1.0
 		if ai.hp < ai.max_hp:
 			ai.state = &"idle"
-		_restore_awareness(rec, o)
-	var ar: Dictionary = d.get("arenas", {})
+		if not moved:
+			_restore_awareness(rec, o)
+	var ar: Dictionary = {} if moved else d.get("arenas", {})     # the webs and straw lie in other places now
 	for rid: Variant in ar.keys():
 		var a: Dictionary = arenas.get(String(rid), {})
 		var sa: Variant = ar[rid]

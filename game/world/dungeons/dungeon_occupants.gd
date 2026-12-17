@@ -67,6 +67,13 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 	for rid: Variant in rids:
 		(cells_by_room[rid] as Array[Vector3i]).sort_custom(_cell_less)
 
+	var chosen: Dictionary = {}          # BarrowHalls names the lairs it built; a plain plan has none
+	var burrows: Array = []
+	var bp: Variant = built.get("plan", null)
+	if bp is DungeonGrammar.Plan:
+		chosen = (bp as DungeonGrammar.Plan).lairs
+		burrows = (bp as DungeonGrammar.Plan).burrows
+
 	# Which room each roster line takes.
 	var hero_rid: Variant = null
 	var side: Array = []
@@ -87,6 +94,8 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 		var rid: Variant = null
 		if String(line.where) == "hero_room":
 			rid = hero_rid
+		elif chosen.has(String(line.species)):
+			rid = chosen[String(line.species)]
 		else:
 			var free: Array = side.filter(func(x: Variant) -> bool: return not taken.has(x) and x != hero_rid)
 			if free.is_empty():
@@ -136,7 +145,9 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 				hoard = _hoard_of(res)
 		for k in n:
 			var cell := Vector3i(-1, -1, -1)
-			for t in MAX_TRIES:
+			if sid == "goblin_tribe" and k < burrows.size():
+				cell = _nearest_stand(reach, burrows[k].home as Vector3i)     # it comes out of its hole
+			for t in (MAX_TRIES if cell.x < 0 else 0):
 				var ci := RealmRng.draw_int_range(world_seed, FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 1000 + next_id, t, 0, cells.size() - 1)
 				var cand: Vector3i = cells[ci]
 				if Vector3(cand).distance_to(Vector3(ent)) < ENTRANCE_CLEAR_VOX:
@@ -217,6 +228,21 @@ static func _has_clearance(reach: Dictionary, p: Vector3i) -> bool:
 		if not is_reachable(reach, p + d):
 			return false
 	return true
+
+
+## The stand cell with clearance nearest `c` within 10 voxels, or (-1, -1, -1).
+static func _nearest_stand(reach: Dictionary, c: Vector3i) -> Vector3i:
+	var best := Vector3i(-1, -1, -1)
+	var bd := INF
+	for dz in range(-10, 11):
+		for dx in range(-10, 11):
+			for dy in range(-2, 3):
+				var p := c + Vector3i(dx, dy, dz)
+				var d := Vector3(dx, dy * 2, dz).length()
+				if d < bd and reach.has(p) and _has_clearance(reach, p):
+					bd = d
+					best = p
+	return best
 
 
 static func _biggest(rids: Array, cells_by_room: Dictionary) -> Variant:

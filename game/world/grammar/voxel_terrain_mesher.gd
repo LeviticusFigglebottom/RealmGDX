@@ -206,8 +206,8 @@ static func build_tile(field: F, t: int) -> Array:
 	var hh := _padded_heights(field, t)
 	var own_m: PackedByteArray = field.tiles_m[t]
 	var buf := _Buf.new()
-	var x_org := float(gi0) * F.CELL - F.HALF
-	var z_org := float(gj0) * F.CELL - F.HALF
+	var x_org := float(gi0) * F.CELL + field.x0
+	var z_org := float(gj0) * F.CELL + field.z0
 	var cs := F.CELL
 	# Road grade: cells on a road bed whose window holds a 0.25 m step get their own sloped top (corner heights
 	# averaged over the road cells round each corner), so a road climbs as a ramp instead of a stair.

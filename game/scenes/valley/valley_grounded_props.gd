@@ -352,13 +352,12 @@ func _tree_near(x: float, z: float) -> bool:
 
 ## Why a world point cannot be under a prop ("" when it can).
 func _blocked(p: Vector2, spec: Dictionary) -> String:
-	var f := world.landscape.voxel_field
 	if not world.world_bounds.grow(-6.0).has_point(p):
 		return "edge"
-	var road := f.road_edge_at(p.x, p.y)
+	var road := world.road_edge_at(p.x, p.y)
 	if road < float(spec.get("road_min", 2.0)):
 		return "road"
-	if f.river_edge_at(p.x, p.y) < 2.0 or f.height_at(p.x, p.y) < f.water_level + 0.4:
+	if world.river_edge_at(p.x, p.y) < 2.0 or world.terrain_y_at(p.x, p.y) < world.water_level_at(p.x, p.y) + 0.4:
 		return "water"
 	for k: Vector3 in _keep:
 		if (p.x - k.x) * (p.x - k.x) + (p.y - k.y) * (p.y - k.y) < k.z * k.z:
@@ -391,9 +390,8 @@ func _yaw_for(spec: Dictionary, at: Vector2) -> float:
 
 ## The direction (unit) toward the nearest road from `at`, by the road-edge field's slope.
 func _toward_road(at: Vector2) -> Vector2:
-	var f := world.landscape.voxel_field
 	var e := 0.75
-	var g := Vector2(f.road_edge_at(at.x + e, at.y) - f.road_edge_at(at.x - e, at.y), f.road_edge_at(at.x, at.y + e) - f.road_edge_at(at.x, at.y - e))
+	var g := Vector2(world.road_edge_at(at.x + e, at.y) - world.road_edge_at(at.x - e, at.y), world.road_edge_at(at.x, at.y + e) - world.road_edge_at(at.x, at.y - e))
 	return -g.normalized() if g.length() > 1e-4 else Vector2(0.0, 1.0)
 
 
@@ -414,29 +412,28 @@ static func _samples(fp: Rect2, at: Vector2, yaw: float) -> Array[Vector2]:
 
 ## Tries `at`: {} when the prop cannot stand there, else {y, flat, low_share}.
 func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
-	var f := world.landscape.voxel_field
 	var pts := _samples(fp, at, yaw)
 	var lo := INF
 	var hi := -INF
 	for p in pts:
 		if _blocked(p, spec) != "":
 			return {}
-		var h := f.height_at(p.x, p.y)
+		var h := world.terrain_y_at(p.x, p.y)
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
 	if spec.has("road_max"):
 		var u := at + Vector2((Basis(Vector3.UP, yaw) * use_l).x, (Basis(Vector3.UP, yaw) * use_l).z)
-		if f.road_edge_at(u.x, u.y) > float(spec["road_max"]):
+		if world.road_edge_at(u.x, u.y) > float(spec["road_max"]):
 			return {}
 	if hi - lo > STEP_M + 0.001:
 		return {}
 	var low := 0
 	for p in pts:
-		if f.height_at(p.x, p.y) <= lo + 0.001:
+		if world.terrain_y_at(p.x, p.y) <= lo + 0.001:
 			low += 1
 	var u2 := Basis(Vector3.UP, yaw) * use_l
 	# The ground under the prop's origin and its use point is the lowest: it rests there, nothing floats.
-	if f.height_at(at.x, at.y) > lo + 0.001 or f.height_at(at.x + u2.x, at.y + u2.z) > lo + 0.001:
+	if world.terrain_y_at(at.x, at.y) > lo + 0.001 or world.terrain_y_at(at.x + u2.x, at.y + u2.z) > lo + 0.001:
 		return {}
 	return {"y": lo, "flat": hi - lo < 0.001, "low_share": float(low) / float(pts.size())}
 
@@ -481,10 +478,9 @@ func _place(spec: Dictionary) -> Dictionary:
 func _record(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, fit: Dictionary, use_l: Vector3) -> Dictionary:
 	var pos := Vector3(at.x, float(fit["y"]), at.y)
 	var b := Basis(Vector3.UP, yaw)
-	var f := world.landscape.voxel_field
 	var samples: Array[Vector3] = []
 	for p in _samples(fp, at, yaw):
-		samples.append(Vector3(p.x, f.height_at(p.x, p.y), p.y))
+		samples.append(Vector3(p.x, world.terrain_y_at(p.x, p.y), p.y))
 	return {"id": String(spec["id"]), "kind": String(spec["kind"]), "mech": String(spec["mech"]), "prop": String(spec["prop"]),
 		"pos": pos, "yaw": yaw, "use": pos + b * use_l, "footprint": fp, "samples": samples,
 		"moved_m": at.distance_to(spec["want"] as Vector2), "flat": bool(fit["flat"])}
@@ -572,10 +568,9 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 		if int(r["id"]) == int(p["traffic_id"]):
 			at = r["pos"]
 			yaw = float(r.get("yaw", 0.0))
-	var f := world.landscape.voxel_field
 	var a2 := Vector2(at.x, at.z)
 	var out := _toward_road(a2) * -1.0                   # away from the road's middle, toward its nearer verge
-	var e := f.road_edge_at(a2.x, a2.y)
+	var e := world.road_edge_at(a2.x, a2.y)
 	var spot := a2 + out * maxf(0.0, -e + VERGE_M)
 	# The cart lies along the road with its spill (local -x) on the side away from the road.
 	var fwd := Vector2(sin(yaw), cos(yaw))
@@ -593,15 +588,15 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 		var along := float((k + 1) / 2) * 0.5 * (1.0 if k % 2 == 0 else -1.0)
 		for o: float in [0.0, 0.5, 1.0]:
 			var c := spot + fwd * along + out * o
-			if f.road_edge_at(c.x, c.y) < VERGE_M - 0.3:
+			if world.road_edge_at(c.x, c.y) < VERGE_M - 0.3:
 				continue
 			var lo := INF
 			var hi := -INF
 			for sp in _samples(fp, c, yaw):
-				var h := f.height_at(sp.x, sp.y)
+				var h := world.terrain_y_at(sp.x, sp.y)
 				lo = minf(lo, h)
 				hi = maxf(hi, h)
-			var at_low := f.height_at(c.x, c.y) <= lo + 0.001
+			var at_low := world.terrain_y_at(c.x, c.y) <= lo + 0.001
 			if at_low and hi - lo < 0.001:
 				best = c
 				best_lo = lo
@@ -615,7 +610,7 @@ func _wreck_spot(p: Dictionary, raw: Array) -> Dictionary:
 	if not is_finite(best_lo):
 		best_lo = INF
 		for sp2 in _samples(fp, spot, yaw):
-			best_lo = minf(best_lo, f.height_at(sp2.x, sp2.y))
+			best_lo = minf(best_lo, world.terrain_y_at(sp2.x, sp2.y))
 	return {"x_mm": roundi(best.x * 1000.0), "y_mm": roundi(best_lo * 1000.0), "z_mm": roundi(best.y * 1000.0), "yaw_mrad": roundi(fposmod(yaw, TAU) * 1000.0)}
 
 
