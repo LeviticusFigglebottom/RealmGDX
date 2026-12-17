@@ -7,10 +7,10 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | 1 design note `docs/slice/b1/SETTLEMENTS.md` | `claude/cloud-f-settlements` | current | done, kept up to date | - | - |
-| 2-3 planner + three settlements a valley (profile, form, streets, plots, landmark, dungeon entrances, arrival point) | `claude/cloud-f-settlements` | see log | running: gates on the head | `test_settlement_planner` 18/18 on 9ee08529; Belorgard `load_digest_probe` (region off, cold) all 11 lines equal to base e4f9847e; `test_region_pages` 1 fail (hamlet pads level, 143 cells) fixed in the head, re-running | after `test_settlement_build` |
-| 4 people (cast, households, stalls, prices, talk, lod) | `claude/cloud-f-people` (merged) | ee124f22 | done as data; not mounted as actors | `test_settlement_people` 19/19 (helper's run) | - |
-| 5 reasons to go: `SettlementPlaces`, `ValleyWorld.place_of`, entrances | `claude/cloud-f-settlements` | 1f919b30 | data done; quest board, contracts, caravans and the dungeon swap not wired (PC files) | `test_settlement_places` queued | - |
-| 6 start at any settlement | `claude/cloud-f-settlements` | f067ef51 | `start.place` wired (`ValleyWorld.start_place`, one arrival in `LivingValley._ready`); test owed | - | - |
+| 2-3 planner + three settlements a valley (profile, form, streets, plots, landmark, dungeon entrances, arrival point) | `claude/cloud-f-settlements` | c193021a | gates on the merged head (D plan d8989a1b + integration 0df08346) | `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_region_sites` PASS on 6a1b-fix head; pages, safety, callers, Belorgard digest running | after `test_settlement_build` |
+| 4 people: cast, prices, talk, lod; **drawn actors and talk** | `claude/cloud-f-actors` 1fe9efaf, merged | c193021a | actors live within 300 m of a viewer, talk through ResidentTalk | `test_settlement_actors` 36/36 (seeds 1, 4), `test_settlement_people` 19/19, `test_valley_life` 17/17 (Belorgard unchanged) | people in three settlements, SETTLEMENTS.md section 12 |
+| 5 reasons to go: places, entrances; pins, contracts, caravans, dungeon swap | `claude/cloud-f-reasons` (helper) | - | places + entrances done; wiring running | `test_settlement_places` PASS | - |
+| 6 start at any settlement; shops and inn beds | `claude/cloud-f-services` (helper) | - | `start.place` wired; stalls, beds and tests running | `test_settlement_places` start checks PASS | - |
 | 7 interiors | - | - | listed in SETTLEMENTS.md section 11, not built | - | - |
 
 ## Log
@@ -59,3 +59,17 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 - Container was new: Linux toolchain rebuilding (now three extensions, `realm_figure` included). Gates on the head follow.
 - Next: gates on the head, `test_settlement_places`, then two helpers: people mounted as actors with talk; a shop and a bed in each
   place plus a test of `start.place`.
+
+### 2026-12-17 18:35 UTC
+- Gates on the merged head, first pass: `test_settlement_people` PASS, `test_settlement_build` PASS, `test_settlement_planner` 1 FAIL,
+  `test_settlement_places` 1 FAIL. Causes: (1) in the new plan the trail ends exactly at the dungeon site, so the gate's "mouth nearer
+  the trail than the centre" could never hold (the entrance did face its trail); the gate now compares the mouth with the point
+  behind the arch. (2) hamlet_1's street inside stops 40 m out, radius 51.5 m, so the arrival fell inside the settlement; the arrival
+  now walks the plan's own road past the edge (57 m). After: planner PASS, places PASS, `test_region_sites` PASS. Commit 9f-fix in
+  `c193021a`'s parent.
+- People as actors and talk (helper, `claude/cloud-f-actors` `1fe9efaf`, merged as `c193021a`): `SettlementCrowd` (AiDirector, one
+  guarded block, one tick line) and `SettlementTalk` (ResidentTalk, one line in `living_valley.gd` `action_context_interact`).
+  Rigs through the director's `CrowdRigFactory` (the figure path). Caps 12 near / 16 far / 3 shadows; asleep a settlement costs one
+  distance check. Not yet: walking in through doors, work props, barks; draw calls not measured. Camera places in section 12.
+- Helpers running: services (stalls at that place's prices, inn beds, `start.place` test), reasons (pins, contracts, caravans,
+  dungeon entrance swap).
