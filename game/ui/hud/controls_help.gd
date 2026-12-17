@@ -200,9 +200,9 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"interact"], "Open, use"])
 			rows.append([[&"pause"], "Pause and settings"])
 		&"vault":
-			# Lane scenes: the Sunken Vault's walker (no weapon, no third person): only what it answers.
+			# Lane scenes: the Sunken Vault's hero (first or third person; no fight in the vault yet): what it answers.
 			rows.clear()
-			rows.append_array(ROWS_MOVE.slice(0, 4))
+			rows.append_array(ROWS_MOVE)
 			rows.append([[&"interact"], "Open, light, use"])
 			rows.append([[&"pause"], "Pause and settings"])
 		&"hamlet":

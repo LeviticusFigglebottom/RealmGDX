@@ -83,6 +83,13 @@ func _run() -> void:
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
 	await _seconds(4.0)
+	# A created hero for slot 0 when no journey registered one (a forced travel skips New Journey): the scenes
+	# then show a player's own character, as after the creator.
+	if not (HeroLook.creator_for_slot(0).get("appearance") is Dictionary):
+		var cr: Dictionary = CreatorRules.default_creator()
+		cr["name"] = "Edda Thornwood"
+		cr["appearance"] = HeroLook.random_appearance(2412)
+		HeroLook.set_creator_for_slot(0, cr)
 	for sc: String in ["hamlet", "dungeon", "inn"]:
 		if not _only.is_empty() and not (sc in _only):
 			continue
@@ -185,10 +192,23 @@ func _hamlet(w: Node) -> void:
 	pc.set("input_enabled", false)
 	await _save("hamlet_01_start")
 	var yaw0 := float(pc.get("cam_yaw"))
+	# One unmeasured turn first: the first sight of each material compiles its pipeline (a load hitch, not the
+	# steady frame rate this measures).
+	var t_w := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_w < 5000:
+		pc.set("cam_yaw", yaw0 + float(Time.get_ticks_msec() - t_w) / 5000.0 * TAU)
+		await process_frame
 	await _perf("hamlet: first person, turning a full circle where the journey arrives", func(u: float) -> void:
 		pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
 	pc.set("cam_yaw", yaw0)
 	await _frames(4)
+	# The hero from behind where the journey arrives, on the open green.
+	pc.call("set_view", &"tp")
+	pc.set("cam_pitch", -0.25)
+	await _seconds(0.8)
+	await _save("hamlet_05_third_person")
+	pc.call("set_view", &"fp")
+	pc.set("cam_pitch", 0.0)
 	# A resident in reach: walk the hero up to the nearest one standing still in the open.
 	# (the first one whose prompt is a talk prompt: one by a station gives way to the station, nearer wins)
 	var npcs: Array = (w.get("npc_actors") as Array).filter(func(n: Node3D) -> bool: return n.is_visible_in_tree())
@@ -208,12 +228,6 @@ func _hamlet(w: Node) -> void:
 		if pairs.is_empty() or not String((pairs[0] as Array)[1]).begins_with("Talk"):
 			continue
 		await _save("hamlet_02_talk_prompt")
-		pc.call("set_view", &"tp")
-		pc.set("cam_yaw", yaw + PI + 0.5)
-		pc.set("cam_pitch", -0.2)
-		await _seconds(0.8)
-		await _save("hamlet_05_third_person")
-		pc.call("set_view", &"fp")
 		break
 	# A station: the notice board.
 	var st: Object = w.get("hamlet_stations")

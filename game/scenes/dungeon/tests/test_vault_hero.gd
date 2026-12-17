@@ -75,6 +75,23 @@ func _run() -> void:
 	var cap: CollisionShape3D = d.get("_capsule_node")
 	_ok("no_double_body", cap != null and cap.disabled, "the walker's capsule no longer collides")
 	_ok("vitals", (d.get("vault_player_hud") as Node) != null, "the player HUD is mounted")
+	# The interact key at the altar, from where the hero stands.
+	var ap: Vector3 = d.call("get_reliquary_altar_position")
+	var sp: Dictionary = d.call("dungeon_safe_spawn", ap + Vector3(1.2, 0.4, 0.6))
+	if bool(sp.get("ok", false)):
+		hero.global_position = sp["position"]
+		for i in 6:
+			await process_frame
+		var ev := InputEventAction.new()
+		ev.action = &"interact"
+		ev.pressed = true
+		d.call("_unhandled_input", ev)
+		for i in 3:
+			await process_frame
+		_ok("interact", bool(d.call("is_reliquary_open")), "the interact key opens the reliquary altar from the hero's place (%.2f m)" % hero.global_position.distance_to(ap))
+		d.call("action_close_reliquary")
+	else:
+		_ok("interact", false, "no safe spot by the altar")
 	_ok("no_mannequins", d.get_node_or_null(^"ScaleFigure_0") == null, "no scale figures in a player's session")
 	_finish()
 

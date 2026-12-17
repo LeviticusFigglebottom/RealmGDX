@@ -1583,9 +1583,21 @@ func _build_life() -> void:
 	critters.name = "Critters"
 	add_child(critters)
 	critters.setup(CritterWorld.new(builder.volume, cfg.voxel_scale, cfg.voxel_offset, _mat_voxel, player_position), builder.anchors)
+	# Scenes lane: rats, bugs and spiders cast no shadow. A hand-sized creature's shadow under the vault's lamps is
+	# a smudge no one sees, and each one was a draw in every cube face of every shadowed lamp near it (about 30
+	# in the hall). Again a moment later for any the critters add once they wake.
+	_critter_shadows_off(critters)
+	get_tree().create_timer(2.0).timeout.connect(func() -> void: _critter_shadows_off(critters))
 	critters.noise.connect(func(kind: StringName, at: Vector3) -> void:
 		if _audio != null:
 			_audio.play(kind, at, SMALL_SOUNDS.get(kind, -6.0), 10.0, 0.25))
+
+
+func _critter_shadows_off(critters: Node) -> void:
+	if critters == null or not is_instance_valid(critters):
+		return
+	for g: Node in critters.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # ---------- sound ----------

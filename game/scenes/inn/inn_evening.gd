@@ -1355,6 +1355,11 @@ func _build_local_player() -> void:
 		if plain_t == "":
 			return
 		var who := String(bl[1])
+		if who == "":
+			# A gesture ("Wendel fidgets.") is a sentence with its subject: the room log, not a speaker's pill
+			# (the pill labels a line with no speaker "NPC").
+			hud.add_caption(plain_t, "bark")
+			return
 		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
 		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, who, SoundBank.BUS_VOICE)
 		if not pill:
