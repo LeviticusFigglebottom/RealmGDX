@@ -47,6 +47,20 @@ const OPTION_ART := {
 	"drive.rival": ["arid steppe", "#b0803a", "WAR", 2, false],
 	"drive.heirloom": ["river lake", "#c9a24a", "CHARTER", 2, false],
 }
+## Player words for skill ids (the summary reads as a page of a book, not a key list); the weapon families as the
+## character screen names them, the magic skills by school as the discipline cards do.
+const SKILL_WORDS := {
+	"blade": "Blade", "short": "Short blades", "heavy": "Heavy weapons", "polearm": "Polearm", "ranged": "Ranged",
+	"unarmed": "Unarmed", "skill.magic.heat": "Heat magic", "skill.magic.cold": "Cold magic",
+	"skill.magic.charge": "Storm magic", "skill.magic.water": "Water magic", "skill.magic.earth": "Earth magic",
+	"skill.magic.sanctity": "Sanctity", "athletics": "Athletics", "stealth": "Stealth", "speech": "Speech",
+	"trade": "Trade", "craft": "Craft", "lore": "Lore", "riding": "Riding",
+}
+## Player words for the weapons a discipline puts in the pack.
+const WEAPON_WORDS := {
+	"arming_sword": "an arming sword", "recurve_bow": "a recurve bow", "spell_staff": "a spell staff",
+	"rondel_dagger": "a rondel dagger", "great_dane_axe": "a Dane axe", "heater_shield": "a heater shield",
+}
 const FALLBACK_NAMES: Array[String] = ["Wynn Ashby", "Maud Fenwick", "Hale Corrow", "Tamsin Reed", "Osric Vane",
 	"Elsabet Marr", "Brannock Hythe", "Ysolde Penn"]
 
@@ -71,6 +85,8 @@ var _voice_player: AudioStreamPlayer
 var _rand_counter := 0
 var _name_idx := 0
 var _focus_after_build := true
+var _scroll: ScrollContainer
+var _more: Control
 
 
 func _ready() -> void:
@@ -96,6 +112,8 @@ func open(seed_val: int, names: Array = [], keep: Dictionary = {}) -> void:
 		creator = CreatorRules.finalize(creator)
 	page = "look"
 	stage_idx = 0
+	if preview != null:
+		preview.set_framing(&"face")
 	if is_inside_tree():
 		_refresh_preview(true)
 		_rebuild_page()
@@ -129,12 +147,22 @@ func _build() -> void:
 	row.add_theme_constant_override(&"separation", 18)
 	window.content().add_child(row)
 	# Left: the page's choices, scrolling.
+	# The column is a stack: the scroll, and over its foot a fade with "More below" while there is more to read
+	# (round three, P4's finding: "Why you came" ran under the edge with no hint).
+	var stack := Control.new()
+	stack.name = "CreatorLeftStack"
+	stack.custom_minimum_size = Vector2(LEFT_W, 0)
+	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.clip_contents = true
+	row.add_child(stack)
 	var scroll := ScrollContainer.new()
 	scroll.name = "CreatorScroll"
-	scroll.custom_minimum_size = Vector2(LEFT_W, 0)
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.add_child(scroll)
+	stack.add_child(scroll)
+	_scroll = scroll
+	_more = _more_hint()
+	stack.add_child(_more)
 	var pad := MarginContainer.new()
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pad.add_theme_constant_override(&"margin_right", 14)
@@ -160,6 +188,7 @@ func _build() -> void:
 	right.add_child(frame)
 	preview = HeroPreview.new()
 	preview.name = "HeroPreview"
+	preview.framing = &"face"           # the first view a new player gets is the face
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	preview.custom_minimum_size = Vector2(360, 420)
@@ -201,6 +230,49 @@ func _build() -> void:
 	_attach_pad_nav()
 
 
+## The fade at the column's foot: transparent to the window's wine, and "More below" in small italic.
+func _more_hint() -> Control:
+	var fade := TextureRect.new()
+	fade.name = "MoreBelowFade"
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var g := Gradient.new()
+	g.set_color(0, Color(Color("#2e0c0f"), 0.0))
+	g.set_color(1, Color(Color("#2e0c0f"), 0.96))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 8
+	gt.height = 64
+	fade.texture = gt
+	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.anchor_left = 0.0
+	fade.anchor_right = 1.0
+	fade.anchor_top = 1.0
+	fade.anchor_bottom = 1.0
+	fade.offset_top = -64.0
+	fade.offset_right = -14.0
+	var l := _label("More below  ▾", &"SubtitleLabel", false, 15)
+	l.name = "MoreBelowLabel"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.add_child(l)
+	fade.visible = false
+	return fade
+
+
+func _process(_dt: float) -> void:
+	if _scroll == null or _more == null:
+		return
+	var bar := _scroll.get_v_scroll_bar()
+	var more := bar.max_value - bar.page > bar.value + 4.0
+	if _more.visible != more:
+		_more.visible = more
+
+
 func _button(node_name: String, text: String, tip: String, on_press: Callable) -> Button:
 	var b := Button.new()
 	b.name = node_name
@@ -235,7 +307,7 @@ func set_page(p: String) -> void:
 		window.select_tab(p, false)
 	_rebuild_page()
 	if p == "look":
-		preview.set_framing(&"body")
+		preview.set_framing(&"face")      # the first view a player sees is the face they are making
 	_refresh_preview(true)
 
 
@@ -297,7 +369,49 @@ func _sync_chrome() -> void:
 	_next_btn.theme_type_variation = &"PrimaryButton" if last else &""
 	var der: Dictionary = CreatorRules.resolve(creator)
 	var disc := CreatorRules.discipline(String(creator.get("discipline", "")))
-	_status.text = "%s · %s · %d coin" % [String(creator.get("name", "")), String(disc.get("title", "")), int(der.get("coin_cp", 0))]
+	_status.text = "%s · %s · %s" % [String(creator.get("name", "")), String(disc.get("title", "")), coin_words(int(der.get("coin_cp", 0)))]
+
+
+## A purse in the game's own money: crowns (10 pennies each), as the inn and the ledger count it.
+static func coin_words(cp: int) -> String:
+	var crowns := cp / 10
+	var pence := cp % 10
+	if crowns == 0 and pence == 0:
+		return "an empty purse"
+	var out := ("%d crown%s" % [crowns, "" if crowns == 1 else "s"]) if crowns != 0 else ""
+	if pence != 0:
+		out += ("%s%d penn%s" % [" and " if out != "" else "", pence, "y" if pence == 1 else "ies"])
+	return out
+
+
+## A lifepath option's effects in player words with their numbers ("Wits +5 · Lore 10, Holy magic 5 · Prayer
+## beads · 4 crowns"), built from the option's own data so the line always says what the choice does.
+static func effects_line(o: Dictionary) -> String:
+	var parts: Array[String] = []
+	var at: Dictionary = o.get("attributes", {}) if o.get("attributes") is Dictionary else {}
+	var at_s: Array[String] = []
+	for k: Variant in at:
+		at_s.append("%s %+d" % [String(k).capitalize(), int(at[k])])
+	if not at_s.is_empty():
+		parts.append(", ".join(at_s))
+	var sk: Dictionary = o.get("skills", {}) if o.get("skills") is Dictionary else {}
+	var sk_s: Array[String] = []
+	for k: Variant in sk:
+		sk_s.append("%s %d" % [skill_word(String(k)), int(sk[k])])
+	if not sk_s.is_empty():
+		parts.append(", ".join(sk_s))
+	for k: Variant in o.get("kit", []):
+		parts.append(String(CreatorRules.kit_item(String(k)).get("name", String(k).replace("_", " "))))
+	var cp := int(o.get("coin_cp", 0))
+	if cp > 0:
+		parts.append(coin_words(cp))
+	elif cp < 0:
+		parts.append("%s poorer" % coin_words(-cp))
+	return "  ·  ".join(parts) if not parts.is_empty() else String(o.get("grants_line", ""))
+
+
+static func skill_word(id: String) -> String:
+	return String(SKILL_WORDS.get(id, id.replace("skill.magic.", "").replace("_", " ").capitalize()))
 
 
 ## Lane b-pad: keyboard / gamepad reach. Focus lands on the page's first choice (never the name field); LB / RB
@@ -428,17 +542,15 @@ func _build_look() -> void:
 	pl.custom_minimum_size = Vector2(150, 0)
 	prow.add_child(pl)
 	var pitch := int(_look_value("voice.pitch"))
-	prow.add_child(_button("Prev_voice_pitch", "‹", "Lower", func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) - 1, -2, 2))))
-	var pv := _label(["Lowest", "Low", "Middle", "High", "Highest"][pitch + 2], &"", false, 17)
-	pv.custom_minimum_size = Vector2(150, 0)
-	pv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prow.add_child(pv)
-	prow.add_child(_button("Next_voice_pitch", "›", "Higher", func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) + 1, -2, 2))))
+	prow.add_child(_stepper("voice_pitch", ["Lowest", "Low", "Middle", "High", "Highest"][pitch + 2], "Lower", "Higher",
+		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) - 1, -2, 2)),
+		func() -> void: set_look("voice.pitch", clampi(int(_look_value("voice.pitch")) + 1, -2, 2))))
 	prow.add_child(_button("HearVoiceButton", "Hear it", "A few words in this voice.", func() -> void: play_voice()))
 	_left.add_child(prow)
 
 
-## A row: label, ‹ value ›. Cycles through the table's ids.
+## A row: label, then one compact stepper "‹  Lean  ›" (round three, P4's finding: the framed buttons drew as
+## ": ‹ ‹ :" with the value far off in the middle of the row). Cycles through the table's ids.
 func _selector(title: String, table: String, path: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "Row_%s" % path.replace(".", "_")
@@ -449,16 +561,43 @@ func _selector(title: String, table: String, path: String) -> HBoxContainer:
 	var ids := HeroLook.ids(table)
 	var cur := String(_look_value(path))
 	var idx := maxi(ids.find(cur), 0)
-	row.add_child(_button("Prev_%s" % path.replace(".", "_"), "‹", "Previous %s" % title.to_lower(), func() -> void:
-		set_look(path, ids[posmod(idx - 1, ids.size())])))
-	var v := _label(HeroLook.label(table, cur), &"", false, 17)
-	v.name = "Value"
-	v.custom_minimum_size = Vector2(200, 0)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_child(v)
-	row.add_child(_button("Next_%s" % path.replace(".", "_"), "›", "Next %s" % title.to_lower(), func() -> void:
-		set_look(path, ids[posmod(idx + 1, ids.size())])))
+	row.add_child(_stepper(path.replace(".", "_"), HeroLook.label(table, cur), "Previous %s" % title.to_lower(), "Next %s" % title.to_lower(),
+		func() -> void: set_look(path, ids[posmod(idx - 1, ids.size())]),
+		func() -> void: set_look(path, ids[posmod(idx + 1, ids.size())])))
 	return row
+
+
+## One stepper control: a flat chevron, the value, a flat chevron, close together. The chevrons are plain glyph
+## buttons (no frame, so no corner studs); hover and focus show a gilt underline. Node names keep "Prev_<id>",
+## "Value", "Next_<id>" for tests and pad navigation.
+func _stepper(id: String, value: String, prev_tip: String, next_tip: String, on_prev: Callable, on_next: Callable) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.name = "Stepper_%s" % id
+	box.add_theme_constant_override(&"separation", 2)
+	var chevron := func(node_name: String, glyph: String, tip: String, cb: Callable) -> Button:
+		var b := _button(node_name, glyph, tip, cb)
+		b.custom_minimum_size = Vector2(36, 36)
+		b.add_theme_font_size_override(&"font_size", Metrics.font(24, text_scale, Metrics.FLOOR_BODY))
+		var none := StyleBoxEmpty.new()
+		for st: StringName in [&"normal", &"pressed", &"disabled", &"hover_pressed"]:
+			b.add_theme_stylebox_override(st, none)
+		var hover := StyleBoxFlat.new()
+		hover.bg_color = Color(0.91, 0.78, 0.42, 0.10)
+		hover.border_color = Color("#e8c66a")
+		hover.border_width_bottom = 2
+		b.add_theme_stylebox_override(&"hover", hover)
+		b.add_theme_stylebox_override(&"focus", hover)
+		b.add_theme_color_override(&"font_color", Color("#e8c66a"))
+		b.add_theme_color_override(&"font_hover_color", Color("#fff1c4"))
+		return b
+	box.add_child(chevron.call("Prev_%s" % id, "‹", prev_tip, on_prev))
+	var v := _label(value, &"", false, 17)
+	v.name = "Value"
+	v.custom_minimum_size = Vector2(96, 0)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(v)
+	box.add_child(chevron.call("Next_%s" % id, "›", next_tip, on_next))
+	return box
 
 
 ## A row of colour swatches; `shade` picks the ramp entry shown (-1 = the entry is a single colour key).
@@ -619,7 +758,7 @@ func _build_lifepath() -> void:
 		var body := _label(String(o.get("text", "")), &"", true, 16)
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(body)
-		var g := _label(String(o.get("grants_line", "")), &"SubtitleLabel", true)
+		var g := _label(effects_line(o), &"SubtitleLabel", true)
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(g)
 		var pick := Button.new()
@@ -777,21 +916,30 @@ func _build_summary() -> void:
 	var keys := sk.keys()
 	keys.sort_custom(func(x: Variant, y: Variant) -> bool: return int(sk[x]) > int(sk[y]))
 	for k: Variant in keys:
-		sk_parts.append("%s %d" % [String(k).replace("skill.magic.", "").capitalize(), int(sk[k])])
+		sk_parts.append("%s %d" % [skill_word(String(k)), int(sk[k])])
 	_left.add_child(_label("Skills", &"SectionLabel"))
 	_left.add_child(_label(", ".join(sk_parts), &"", true, 16))
 	var kit_names: Array[String] = []
 	for k: Variant in der.get("kit", []):
-		kit_names.append(String(k).replace("_", " "))
+		var item := CreatorRules.kit_item(String(k))
+		kit_names.append(String(item.get("name", String(k).replace("_", " "))).to_lower())
 	var lo_names: Array[String] = []
-	for r: Variant in der.get("loadout", []):
-		lo_names.append(String((r as Array)[0]).replace("_", " "))
+	var d_rows: Array = disc.get("loadout", [])
+	for r: Variant in d_rows:
+		var ra: Array = r
+		var w := String(WEAPON_WORDS.get(String(ra[0]), "a " + String(ra[0]).replace("_", " ")))
+		if ra.size() > 2 and String(ra[2]) != "":
+			w += " and " + String(WEAPON_WORDS.get(String(ra[2]), "a " + String(ra[2]).replace("_", " ")))
+		lo_names.append(w)
 	_left.add_child(_label("You carry", &"SectionLabel"))
-	_left.add_child(_label("%s; %s; %d coin." % [", ".join(lo_names.slice(0, 2)), ", ".join(kit_names) if not kit_names.is_empty() else "little else", int(der.get("coin_cp", 0))], &"", true, 16))
+	var carry := ", ".join(lo_names)
+	if not kit_names.is_empty():
+		carry += "; " + ", ".join(kit_names)
+	_left.add_child(_label("%s; and %s." % [carry.left(1).to_upper() + carry.substr(1), coin_words(int(der.get("coin_cp", 0)))], &"", true, 16))
 	var spells: Array = der.get("spells", [])
 	if not spells.is_empty():
 		_left.add_child(_label("You know %s." % " and ".join(PackedStringArray(spells)), &"", true, 16))
 	var drive := CreatorRules.option(String(lp.get("drive", "")))
 	if not drive.is_empty():
 		_left.add_child(_label("Why you came", &"SectionLabel"))
-		_left.add_child(_label(String(drive.get("grants_line", "")), &"", true, 16))
+		_left.add_child(_label(String(drive.get("text", drive.get("title", ""))), &"", true, 16))

@@ -16,6 +16,8 @@ var _casts := true
 static func from_desc(desc: Dictionary, mat: Material, glow: Material) -> CrowdRig:
 	var out := CrowdRig.new()
 	out.build(desc, mat, glow)
+	# kneeling: the knees, not the ankles, come to the ground
+	out.leg_drop_m = (((desc.joints[&"lower_leg_l"] as Vector3) - (desc.root as Vector3)).y - 1.0) * S / out.leg_k
 	return out
 
 

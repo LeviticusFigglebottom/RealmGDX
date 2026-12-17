@@ -10,6 +10,9 @@ extends SceneTree
 ##              journey.creator saved, the player's body built from the appearance, the discipline's weapon in
 ##              slot 1, the purse from the lifepath, the drive's OPENING tie; the creator travels to the inn (F7)
 ##              and the inn's player has the same face; the save round-trips the chunk.
+##   CC30-CC32  round two: the inn puts the discipline's bow in hand and it shoots (a shot that strikes a patron is a
+##              hit the inn sees); a hit on the player barks in the creator's voice.
+##   CC33-CC34  round three: the inn HUD names the discipline's weapon; efforts and greetings in the creator's voice.
 ##   godot --headless --path game --script res://people/creator/tests/test_character_creator.gd [-- unit]
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
@@ -276,6 +279,56 @@ func _integration() -> void:
 	if inn_player is RigActor:
 		face_inn = _head_colours((inn_player as RigActor).rig.desc)
 	_gate("CC29", launcher.active_scene_id == "inn" and face_inn != "" and face_inn == face_valley, "F7 to the inn: the inn's player has the same face", launcher.active_scene_id)
+	# Round two: the inn honours the discipline (a bow in hand that shoots; a shot that lands is a hit).
+	var disc: InnDiscipline = inn_player.find_child("InnDiscipline", false, false) as InnDiscipline if inn_player != null else null
+	var bow_ok := disc != null and disc.archetype == "recurve_bow" and disc.in_hand() and disc.is_ranged()
+	var proj: RangedArrowProjectile = disc.shoot(1.0) if bow_ok else null
+	_gate("CC30", bow_ok and proj != null and disc.shots.size() == 1, "the inn puts the bow in hand and the attack looses an arrow",
+		disc.archetype if disc != null else "no InnDiscipline")
+	var victim: RigActor = null
+	for n: Node in inn.find_children("*", "", true, false):
+		if n is RigActor and n != inn_player and not (n as RigActor).is_down():
+			victim = n
+			break
+	var hb: Hurtbox = null
+	if victim != null:
+		for h: Node in victim.find_children("*", "", true, false):
+			if h is Hurtbox and (h as Hurtbox).zone == &"torso":
+				hb = h
+				break
+	if bow_ok and hb != null:
+		disc._on_impact({"collider": hb, "position": victim.global_position + Vector3(0, 1.1, 0), "damage": 24.0})
+	_gate("CC31", bow_ok and hb != null and disc.hits.size() == 1 and (victim.last_hit as Dictionary).get("ranged", false),
+		"an arrow that strikes a patron is a hit the inn sees (receive_hit, hit_dealt)", disc.hits if disc != null else [])
+	# Round two: the player's barks are in the character's voice.
+	var hv: HeroVoice = inn_player.get_node_or_null(^"HeroVoice") as HeroVoice if inn_player != null else null
+	var bark_ok := false
+	var bark_row := {}
+	if hv != null:
+		(inn_player as RigActor).hit_taken.emit({"damage": 6.0})
+		bark_row = hv.spoken.back() if not hv.spoken.is_empty() else {}
+		var want_notes: Array = HeroLook.voice_notes(hv.appearance, int((bark_row.get("notes", []) as Array).size())).notes
+		bark_ok = String(bark_row.get("kind", "")) == "hurt" and (bark_row.notes as Array) == want_notes and float(bark_row.stream_len) > 0.1
+	_gate("CC32", bark_ok, "a hit on the player barks in the creator's voice (its notes, a real stream)", bark_row)
+	# Round three: the HUD names the discipline's weapon; heavy swings carry an effort and talk opens with a greeting.
+	var hud_line := String(disc.hud_line()) if disc != null else ""
+	var stance_lbl: Label = inn.find_child("Stance", true, false) as Label if inn != null else null
+	var ihud: Variant = inn.get("hud") if inn != null else null
+	if ihud != null and inn_player is RigActor:
+		ihud.call(&"update_from", inn_player, 0.0)
+	_gate("CC33", hud_line == "Recurve bow" and (stance_lbl == null or stance_lbl.text.begins_with("Recurve bow")),
+		"the inn HUD names the discipline's weapon over the stance", [hud_line, stance_lbl.text if stance_lbl != null else "(no hud)"])
+	var kinds_before := hv.spoken.size() if hv != null else 0
+	var greet_ok := false
+	var effort_ok := false
+	if hv != null:
+		hv._effort_cool = 0.0
+		(inn_player as RigActor).fsm.swing_started.emit(&"down", true)
+		effort_ok = hv.spoken.size() == kinds_before + 1 and String((hv.spoken.back() as Dictionary).kind) == "effort"
+		(inn_player as RigActor).executed.emit(GameCommand.make((inn_player as RigActor).actor_id, &"dialogue_choice", {"npc": 1, "choice": "open"}, 0))
+		greet_ok = String((hv.spoken.back() as Dictionary).kind) == "greet" and String((hv.spoken.back() as Dictionary).text) != ""
+	_gate("CC34", effort_ok and greet_ok, "a heavy swing carries an effort and opening a conversation greets, in the creator's voice",
+		hv.spoken.slice(kinds_before).map(func(r: Dictionary) -> String: return String(r.kind)) if hv != null else [])
 	launcher.return_to_menu()
 	await _frames(3)
 

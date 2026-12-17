@@ -183,11 +183,13 @@ func _move(dt: float) -> void:
 	if mode in [&"seat", &"stand", &"talk"] and not is_down() and fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
 		global_position = seat_pos if mode != &"talk" or sitting != &"" else global_position
 		velocity = Vector3.ZERO
+		held_still = true                  # people lane: on its feet (or its bench), not falling: no arms thrown out
 		if sitting == &"" :
 			rotation.y = rotate_toward(rotation.y, face_yaw, turn_rate * dt)
 		_yaw_rate = 0.0
 		_prev_yaw = rotation.y
 		return
+	held_still = false
 	var t0 := Time.get_ticks_usec()
 	super._move(dt)
 	move_ms = (Time.get_ticks_usec() - t0) / 1000.0
