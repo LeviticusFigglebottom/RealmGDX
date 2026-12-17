@@ -463,15 +463,17 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ interaction (carts and re-hosted props)
 
 ## The interact key's hook: a cart on the road or a re-hosted prop within reach. True when it handled the key.
-func try_interact(pos: Vector3) -> bool:
+## `within_m`: only take a cart or re-hosted prop closer than this (the caller passes the distance of a nearer
+## interactable it would otherwise open, e.g. a legacy waystone kiosk the player stands at).
+func try_interact(pos: Vector3, within_m: float = INF) -> bool:
 	if session == null:
 		return false
 	if caravans != null:
-		var p := caravans.nearest(pos)
+		var p := caravans.nearest(pos, minf(ValleyCaravanParties.MEET_RADIUS_M, within_m))
 		if not p.is_empty():
 			open_caravan_card(int(p["traffic_id"]))
 			return true
-	var rh := nearest_rehost(pos)
+	var rh := nearest_rehost(pos, minf(REHOST_RADIUS_M, within_m))
 	if not rh.is_empty():
 		return open_rehost(rh)
 	return false

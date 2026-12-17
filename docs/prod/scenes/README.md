@@ -5,6 +5,67 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round three (2026-12-17)
+
+### The beige haze (fixed at the source)
+
+The lane's round-two hamlet frames were buried in a dense beige haze; the lead's capture had a blue sky. Dumped in
+every live viewport (`scenes_lane_frames.gd env_dump`, `direct`, `no_preset`; same hour, 1920x1080):
+
+| capture | the hamlet's environment in force |
+|---|---|
+| through the title, then GraphicsQuality High (what the frames tool did, and what the settings window does when a player picks a quality in play) | the hamlet's own blue environment (fog 0.0018, sky 4780cc) with **volumetric fog on at Godot's default density 0.05, white albedo**: the haze (`r3_hamlet_haze_before_preset_vfog`) |
+| through the title, no preset | the same environment, volumetric fog off: blue |
+| the hamlet scene on its own (`direct`) | identical: blue (`r3_hamlet_direct_no_title`) |
+
+No other environment, camera environment, compositor, camera attributes or FogVolume was in force in the game's
+viewport; the title's and the hero preview's WorldEnvironments live in their own worlds. The cause was
+`polish/graphics_quality.gd`: High and Ultra set `volumetric_fog_enabled = true` on every WorldEnvironment, also in
+scenes tuned only for exponential fog (the hamlet; the vault and the inn author their own volume), which turns on Godot's default volume.
+Now a preset never invents volumetric fog: the scene's own setting, seen the first time a preset touches its
+environment, is the ceiling (Low and Medium still turn it off). The valley's AtmosphereRig and
+`rendering/atmosphere.gd` author theirs and keep it. Gate: `test_overhaul_p2_perf_and_viewmodel` 166 / 166 (the
+synthetic scene with no authored volume stays off on every preset; one with an authored volume is on for High
+and Ultra, off for Low and Medium).
+
+The title backdrop is **not** drawing under play: Godot's `SubViewportContainer` sets its SubViewport to
+UPDATE_DISABLED whenever the container is hidden (a probe: shown 4, menu hidden 0, shown again 4, its CanvasLayer
+hidden 0), and every dump in play read update 0. The draw counts my round-two probe printed were the viewport's
+last frame. What it would cost if it did draw (forced ALWAYS, same turn, same run): frame p50 7.84 -> 9.26 ms,
+draw calls p50 172 -> 242, max 290 -> 350. Nothing to fix there.
+
+### Presets in the other scenes
+
+- Title: the game boots the menu with the preset on the current scene (the launcher), which held the title
+  backdrop's WorldEnvironment, so before the fix the title had the same white volume over its green. Dumped after
+  the menu's own High call (`title_dump`): volumetric fog off, the warm exponential fog only (`r3_title_after_high_preset`).
+- Vault and inn: `dungeon_scene_config.gd` authors its own volume (density 0.008, blue-grey albedo), so the preset
+  keeps it on High exactly as before.
+- Valley: the AtmosphereRig sets the volume itself on every relight (0.25 s), so the preset never decided it there.
+  The hamlet now has the same rig (below).
+
+### The hamlet under the valley's sky
+
+`hamlet_demo.gd` mounts the valley's AtmosphereRig (procedural sky, sun by the hour and season, exponential and
+volumetric fog by the weather, fill light, the day clock) fed by a WeatherClimateSim on the hamlet's seed and
+biome. Its clock starts at 08:30, as a journey's does, and runs at the game's day length. The static sky
+(`HamletWorld.build_environment`) is only used by its tests now. Frames: `r3_hamlet_atmosphere_rig_0830_*` (the
+low morning sun, long shadows across the green). Same run, `gdrun.sh -m`, 1920x1080 High:
+
+| sky | avg FPS | 1% low | p50 / p99 ms | draw calls p50 / max |
+|---|---|---|---|---|
+| AtmosphereRig | 147.2 | 68.8 | 6.11 / 14.54 | 146 / 329 |
+| old static sky | 146.1 | 70.1 | 6.42 / 14.27 | 176 / 287 |
+
+The residents' day phases (`_day_t`) still run on the hamlet's own schedule; the sky does not drive them.
+
+### Third-person lens through drawn voxels (combat-feel's camera)
+
+`stall_probe` puts the hero beside each market stall at 16 headings in third person and tests the lens against the
+voxel volume. 2 of 32 positions put the lens in a tree canopy beside stall 0 (`r3_tp_lens_in_canopy_by_stall0`;
+the positions are in `requests/prod-scenes.md`). The spring arm probes collision layer 1 only, which canopies
+(and the round-two awning) do not have.
+
 ## What a player notices
 
 | was | now |

@@ -37,6 +37,7 @@ var errors: Array[String] = []
 var _plan: Dictionary = {}
 var _half := 0.0
 var _basin_half := 0.0
+var _minimal := false
 
 
 static func validate(plan: Dictionary, inputs: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
@@ -88,6 +89,7 @@ static func _cheb(p: Vector2) -> float:
 func run(plan: Dictionary, inputs: Dictionary, opts: Dictionary) -> Dictionary:
 	_plan = plan
 	var minimal := bool(opts.get("minimal", false))
+	_minimal = minimal
 	if not _shape(plan, TOP_KEYS, "plan"):
 		return {"ok": false, "errors": errors}
 	if String(plan["format"]) != P.FORMAT:
@@ -423,6 +425,9 @@ func _check_roads(inputs: Dictionary) -> void:
 		if st is Dictionary and String((st as Dictionary).get("node", "")) != "" and not reached.has(String((st as Dictionary)["node"])):
 			_err("site '%s' has a trail that does not reach the hub" % String((st as Dictionary).get("id", "")))
 	_check_road_crossings(roads)
+	var kinds: Dictionary = (inputs.get("rules", {}) as Dictionary).get("kinds", {})
+	if kinds.has("road") and kinds.has("node") and not _minimal:
+		_check_highroads(nodes, roads, exits, String(kinds["road"]["trunk"]), String(kinds["node"]["edge"]))
 	# The basin's own roads are the basin's.
 	if inputs.has("basin"):
 		var bd: Dictionary = inputs["basin"]
@@ -431,6 +436,57 @@ func _check_roads(inputs: Dictionary) -> void:
 			var have := P.find_by_id(roads, String((brd as Dictionary)["id"]))
 			if have.is_empty() or not bool(have["basin"]) or (have["points"] as PackedVector2Array) != want:
 				_err("basin road '%s' is missing or changed" % String((brd as Dictionary)["id"]))
+
+
+## Rule 6c (additive, no output change; PLAN_FORMAT section 8 "Walking the highroads"): every region road with a
+## basin road exit at an end is a highroad, and following region highroads from each such exit through the junctions
+## ends on an edge node of its own (one edge node per exit). The paged world walks them this way.
+func _check_highroads(nodes: Array, roads: Array, exits: Array, trunk: String, edge_kind: String) -> void:
+	var gates := {}
+	for e: Variant in exits:
+		if e is Dictionary and String((e as Dictionary).get("kind", "")) == "road":
+			gates[String((e as Dictionary).get("id", ""))] = true
+	var edges := {}
+	for nd: Variant in nodes:
+		if nd is Dictionary and String((nd as Dictionary).get("kind", "")) == edge_kind:
+			edges[String((nd as Dictionary).get("id", ""))] = true
+	var region: Array = []
+	for rd: Variant in roads:
+		if rd is Dictionary and (rd as Dictionary).has_all(["id", "kind", "from", "to", "basin"]) and not bool((rd as Dictionary)["basin"]):
+			region.append(rd)
+	for rd: Dictionary in region:
+		if (gates.has(String(rd["from"])) or gates.has(String(rd["to"]))) and String(rd["kind"]) != trunk:
+			_err("road '%s': it leaves a basin gate but is a %s, not a %s" % [String(rd["id"]), String(rd["kind"]), trunk])
+	var owner := {}
+	var gate_ids: Array = gates.keys()
+	gate_ids.sort()
+	for g: String in gate_ids:
+		var node := g
+		var used := {}
+		for _hop in 256:
+			var nxt := ""
+			for rd: Dictionary in region:
+				if used.has(String(rd["id"])) or String(rd["kind"]) != trunk:
+					continue
+				if String(rd["from"]) == node:
+					nxt = String(rd["to"])
+				elif String(rd["to"]) == node:
+					nxt = String(rd["from"])
+				else:
+					continue
+				used[String(rd["id"])] = true
+				break
+			if nxt == "":
+				break
+			node = nxt
+			if edges.has(node):
+				break
+		if not edges.has(node):
+			_err("the highroad from gate '%s' stops at '%s', not on the valley's edge" % [g, node])
+		elif owner.has(node):
+			_err("the highroads from gates '%s' and '%s' end on the same edge node '%s'" % [String(owner[node]), g, node])
+		else:
+			owner[node] = g
 
 
 ## Rule 6b (additive, planner_rev 2): two roads, at least one of them a region road, never cross except where they

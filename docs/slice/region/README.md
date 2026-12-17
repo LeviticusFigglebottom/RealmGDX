@@ -6,8 +6,9 @@ Linux container, Godot 4.8-beta5 headless. Nothing here is wired into the live g
 ## State
 
 Done: plan format version 1 (`PLAN_FORMAT.md`), planner (revision 2), inputs builder, validator, PNG dump tool,
-test in the core list, golden digests (Linux-measured). Merged `claude/overhaul-integration` @ `187b7e51`.
-Gates: see "Gates" below. Ready to merge: see the last section.
+test in the core list, golden digests (Linux-measured). Merged `claude/overhaul-integration` @ `11bc98df`
+(third C session); the golden digests did not move with the merge (no `data/` file the plan reads changed).
+Ready to merge: see the last section.
 
 ## Changes for consumers (cloud D)
 
@@ -23,6 +24,25 @@ needs no change. What did change:
 | `2d900ce6` | Roads never cross without a shared node (planner guard + validator rule 6b); a road ending near a river crossing stops its straight bridge approach short of the node instead of overshooting and hooking back; spline vertices turning more than 90 degrees are dropped | fewer, cleaner road points near some junctions |
 | `2d900ce6` | `data/world/region_rules.json`: `dungeons.trail_attempts` (6) | changes `inputs.data_digest` |
 | `2d900ce6` | Validator rules 6b, 7b (a trailed site is reachable from the hub), 9 (`planner_rev` range) | stricter `validate()`; every plan the test and the sweep make passes |
+| `ab654911` | Validator rule 6c: a region road at a basin gate is a highroad, and the highroads from each gate run on through the junctions to an edge node of their own. No output change, goldens unchanged | stricter `validate()` with `inputs`; it states what `RegionDesign.highroad_from` already assumes. All 34 plans of the suite pass |
+| this session | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
+
+## For cloud D (read-only review of `cloud-d-plan` `1b01f14f`, `cloud-d-paging` `0bb26f87`, `cloud-d-callers` `2e27e668`)
+
+- D's branches change none of this lane's files; they are on planner revision 1 (`ad0d6ad7`). Merging revision 2
+  moves sites and some road points (table above); D's tests pin no plan digest, so none should need re-taking.
+- Every plan key D reads is in the format: `version`, `bounds.half_m`, `basin.skirt_m`/`exits`/`biome`,
+  `elevation.*`, `biomes.*`, `river.*` (with `basin_range`), hamlet `hub`/`pos`/`radius_m`/`ground_y`/`settlement_id`,
+  node `id`, road `id`/`kind`/`from`/`to`/`basin`/`points`/`half_width`, bridge `pos`/`dir`/`length_m`/`half_width`/
+  `deck_y`/`water_y`/`road`/`basin`. Two readings were true but unstated; now written down and checked (rule 6c,
+  test RGN-I1): edge nodes found by the `edge_` id prefix, and the highroad walk from a gate to the edge.
+- To change on D's side: `RegionPlaces.hamlet_places` (on `cloud-d-paging`) falls back to the plan hamlet's index
+  in the session roster when its `settlement_id` is not in the roster. The plan picks the settlements nearest the
+  hub; `ValleyMap.build_from_chronicle` picks the lowest ids, so with a real Chronicle the outlying hamlets usually
+  differ and the fallback names a plan hamlet after an unrelated roster hamlet (and a synthetic one, id 0, too).
+  Either build the roster from `plan.inputs.settlement_ids`, or leave unmatched plan hamlets out.
+- Revision 2 trails can carry a footbridge (`half_width` trail + 0.5 m); `RegionDesign` handles every bridge alike,
+  so it will deck it like a road bridge.
 
 ## Files
 
@@ -139,6 +159,9 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
   described beyond nominal widths and two surface levels.
 - No tributaries, lakes or fords (`world.river_density`, `world.lake_density` not read).
 - A trail that crosses the river (last resort only) gets a bridge as wide as the trail plus 0.5 m: a footbridge.
+- Lanes and trails sometimes run as long straight lines along the 20 m routing grid's axes (seen this session in
+  seed 11 dense: a lane down the basin skirt's east side and a trail running due west to a site). Correct and valid,
+  but it reads as drawn rather than grown; softening it would change output (a `planner_rev` 3), so it is left.
 
 ## Review of the dumps (this session, `2d900ce6`, 13 seeds x default/tiny/cold/dense at 360 to 720 px)
 
@@ -153,6 +176,28 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
   warm, cold, dense, tiny, huge, mountainous), and all 48 pass the validator including the new rules.
 - Defect found by the new rule 6b and fixed: seed 1 warm, a lane ending 20 m past a bridge ran past its junction
   and hooked back across a trail.
+
+## Review of the dumps (third C session, `ab654911`, output unchanged)
+
+Six fresh dumps at 600 px (seeds 1, 3, 11, each `cold` and dense) looked at one by one: the river runs unbroken
+from the north edge to the south edge and joins the basin's; every hamlet ring has a lane, both gates go on as
+highroads to the edge, each crossing has a white bridge square to the water, no hamlet ring touches the river, the
+basin square sits at the centre, six biomes in soft patches. No defect found; the committed PNGs were not
+regenerated (output did not change).
+
+## Tests added this session
+
+- RGN-I1: on all 34 plans the suite makes (golden seeds, ten sweep seeds, every knob case, the Chronicle plan, the
+  empty-settlement plan): gate roads are highroads; the highroads from each gate reach an edge node of their own;
+  edge ids match their kind; `synthetic` iff `settlement_id` 0. RGN-I2: a plan with its highroads turned to lanes
+  is refused (test and validator rule 6c).
+- RGN-H1 also refuses `add_child`, `get_node`, `instantiate`, `ResourceLoader.` and `ClassDB.` in the planner,
+  `region_plan.gd` and the validator.
+- Requirements against tests: each knob gives a plan of its own (RGN-F1, 19 cases incl. `world.size`,
+  `world.climate`, `settlement.density`, `world.dungeon_density`, `biomes.target_count`) and its effect is checked
+  (F2 to F10); determinism in one process (D1, D4, G4) and across processes and sessions (D3: digests measured in
+  earlier processes, matched again in every run); purity (H1 source scan); 3 to 5 hamlets from the Chronicle's own
+  settlements (B2, G2, G3 on a real `old_empire` Chronicle).
 
 ## Shared files edited
 

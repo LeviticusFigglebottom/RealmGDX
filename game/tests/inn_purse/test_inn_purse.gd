@@ -9,7 +9,7 @@ extends SceneTree
 ##         Market), the player's Person (crowns), the hearth and the peddler; the satchel is the valley's
 ##   IP04  an ale for X and a peddler's flint kit for Y come out of that purse; the kit is in the inn's ledger
 ##   IP05  a theft in the inn (Tobble's purse) adds its crowns, in pennies, to the purse
-##   IP06  a save made inside keeps the purse and satchel: a stew bought after it is undone by the load
+##   IP06  a save made inside is the journey's own quick save, purse and satchel with it: a stew bought after it is undone by the load
 ##   IP07  back out through the door: the valley purse is 117 - X - Y + theft on all six readings, and the peddler's
 ##         kit and the background kit are in the valley's ledger
 ##   IP09  the theft reaches Belorgard's people: a day after the walk out a resident has a second-hand line about it
@@ -295,15 +295,17 @@ func _run() -> void:
 
 	# ---- IP06: a save made inside.
 	var qs: Dictionary = inn.call(&"quicksave", "inn purse", true)
+	var parked := launcher.get("_parked_valley") as LivingValley        # the save is the journey itself, with what was won inside in it
+	var journey_saved: bool = parked != null and String(qs.get("path", "")) == parked.quick_save_path() and parked.session.purse.coin(slot) == after_theft
 	var stew: Dictionary = ha.call(&"perform_action", "taproom_hearth", "eat_mutton_stew", slot)
 	await _frames(2)
 	var after_stew := jp.reconcile()
 	var ql: Dictionary = inn.call(&"quickload")
 	await _frames(2)
 	var r4 := inn_readings(inn, slot)
-	_gate("IP06", bool(qs.get("ok", false)) and bool(stew.get("ok", false)) and after_stew == after_theft - int(stew.get("cost_silver", 0))
+	_gate("IP06", bool(qs.get("ok", false)) and journey_saved and bool(stew.get("ok", false)) and after_stew == after_theft - int(stew.get("cost_silver", 0))
 		and bool(ql.get("ok", false)) and all_equal(r4, after_theft, 7) and stack_count(inn_led, slot, flint_key) == 1,
-		"a save made inside keeps the journey purse and satchel (the stew after it is undone by the load)",
+		"a save made inside is the journey's, with its purse and satchel (the stew after it is undone by the load)",
 		"saved %d, stew -> %d, loaded %s" % [after_theft, after_stew, JSON.stringify(r4)])
 
 	# ---- IP07: back out through the door.

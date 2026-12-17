@@ -162,12 +162,21 @@ depth at the centre line outside the basin).
 Chronicle id, 0 if none was available), `name` (the Chronicle's name, `""` if none), `synthetic` (bool: true when
 the Chronicle had too few settlements), `pos`, `radius_m` (the levelled pad a site plan may fill), `ground_y`,
 `biome` (dominant biome at `pos`), `culture` (passed through or `""`), `population`, `tier`, `node` (its road
-node id). The hub has `pos = (0, 0)` and the basin as its ground. There are 3 or 4 other hamlets.
+node id). The hub has `pos = (0, 0)` and the basin as its ground (its `radius_m` and `ground_y` are nominal: the
+basin's own design is the truth there). There are 3 or 4 other hamlets.
+- Which settlements: the hub is `focus_settlement_id` (0 = the lowest id); the others are the Chronicle settlements
+  nearest to it on the Chronicle's map. This is not the rule `ValleyMap.build_from_chronicle` uses
+  today (focus, then the lowest ids), so a plan hamlet and the session roster's hamlet at the same index are in
+  general different settlements. Match them by `settlement_id`, never by order; `inputs.settlement_ids` lists the
+  plan's, hub first.
+- `synthetic` is true exactly when `settlement_id` is 0: such a hamlet stands for no Chronicle settlement and must
+  not be matched to a roster entry.
 
 `nodes`: `id`, `kind` (`hub`, `gate`, `hamlet`, `junction`, `edge`, `site`; names from rules), `pos`, `ref` (hamlet,
 exit or site id, or `""`). Ids: the hub's node is `hub`; a gate node has its basin exit's id; a hamlet's or site's
 node has the hamlet's or site's id; the rest are `junction_N` (roads meet or end) and `edge_N` (a highroad
-leaves the valley there, on the bounds).
+leaves the valley there, on the bounds). A node's `kind` is the rules' edge kind exactly when its id starts with
+`edge_`; there are as many edge nodes as road exits.
 
 `roads`: `id`, `kind` (from rules; the basin's own roads keep the kind the basin file gives them), `half_width`,
 `points`, `length_m`, `from` and `to` (node ids, `""` where a basin lane ends at no node), `basin` (bool),
@@ -176,6 +185,14 @@ of roads with both ends named connects every hamlet to the hub. Three kinds are 
 (names from `rules.kinds.road`): a highroad from each basin gate on to the valley's edge, lanes from hamlets to
 the nearest road and between hamlets where the way round is long, trails to dungeon sites. Points are about 10 m
 apart; on a bridge the road is straight and square to the river.
+- `from` and `to` carry no direction: a road may be written either way round (a highroad's `from` can be the
+  junction and its `to` the gate).
+- Walking the highroads: a highroad is cut into several roads wherever another road joins it (at a `junction_N`
+  node). Every region road with a basin road exit's id at an end is a highroad, and following region highroads from
+  that gate through the junctions ends on an `edge` node; each gate reaches an edge node of its own (rule 6c). The
+  paged world relies on this (`RegionDesign.highroad_from`).
+- Lanes join a highroad only at a node, never at a gate. A trail (planner revision 2) may carry a bridge (a
+  footbridge: `half_width` is the trail's plus 0.5 m).
 
 `bridges`: `id`, `road` (road id), `pos` (on the river centre line), `dir` (unit vector along the deck),
 `length_m` (bank to bank plus abutments), `half_width`, `water_y`, `deck_y`, `basin` (bool). Every place a road
@@ -234,6 +251,9 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
    reachable from the hub; every river crossing has a bridge and no road vertex is in the water off a bridge.
    6b. (planner revision 2) No two roads cross except at a shared point, i.e. a node; at least one of the pair
    must be a region road (the basin's own lanes are the basin's business).
+   6c. (added after planner revision 2; no output change, every plan the planner made already met it) Every region
+   road with a basin road exit at an end is a highroad (`rules.kinds.road.trunk`), and following region highroads
+   from each such exit ends on an edge node of its own. Needs `inputs.rules`; skipped with `opts.minimal`.
 7. Sites: count as the knob asks (fewer only if the valley has no room, which is reported in `stats`); at least
    `rules.dungeons.min_spacing_m` apart; clear of hamlet pads, river and basin; `poi` is in the registry input.
    7b. (planner revision 2) A site whose `node` is set is reachable from the hub by road.
@@ -241,7 +261,7 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
    least `rules.biomes.min_share_valid`.
 9. (planner revision 2) `planner_rev`, when present, is an int from 1 to `RegionPlan.PLANNER_REV`.
 
-`opts.minimal = true` skips rules 5 (count), 7 (count) and 8 (share) for skeleton plans.
+`opts.minimal = true` skips rules 5 (count), 6c, 7 (count) and 8 (share) for skeleton plans.
 
 ## 12. Who reads what
 
