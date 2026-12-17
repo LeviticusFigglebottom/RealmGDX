@@ -238,6 +238,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if not _loop_prewarm.is_empty():          # P1 perf: never leave the soundscape worker running past us
+		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+		_loop_prewarm = {}
 	prepare_for_teardown()
 
 
@@ -689,11 +692,17 @@ func bind_world(ctx: Dictionary) -> void:
 	if req_theme == "":
 		req_theme = "fantasy"
 	_pm("bw.dev_console")
-	var defer_parts := bool(ctx.get("defer_acoustics", false))
+	# P1 perf: ctx "defer_acoustics" true leaves the theme, the soundscape and the season ribbon to
+	# finish_deferred_bind() (the caller runs them, one a call); "auto" leaves only the soundscape, run by our own
+	# _process a few frames on (nothing the player sees waits on it).
+	var defer_mode: Variant = ctx.get("defer_acoustics", false)
+	var auto_defer := defer_mode is String and String(defer_mode) == "auto"
+	var defer_parts := defer_mode is bool and bool(defer_mode)
 	_deferred_parts = []
+	_deferred_auto = 0
 	if defer_parts:
 		var reg := theme_registry
-		_deferred_parts.append(func() -> void: bind_theme_registry(reg, req_theme))
+		_deferred_parts.append(["theme", func() -> void: bind_theme_registry(reg, req_theme)])
 	else:
 		bind_theme_registry(theme_registry, req_theme)
 	_pm("bw.theme")
@@ -732,8 +741,15 @@ func bind_world(ctx: Dictionary) -> void:
 	# 9. Live 37-Biome SpatialAcousticsDirector (bound to ClientPrefsStore + CaptionStrip + WeatherClimateSim)
 	# P1 perf: the soundscape (about 0.16 s) can follow a frame later: ctx "defer_acoustics" leaves it to
 	# finish_deferred_bind() (InnEvening's staged build runs it as a step of its own).
-	if defer_parts:
-		_deferred_parts.append(func() -> void: _bind_acoustics(ctx, dark_on, place_name, place_kind, sb))
+	if defer_parts or auto_defer:
+		_deferred_parts.append(["acoustics_setup", func() -> void:
+			_bind_acoustics_setup(ctx, sb)
+			_start_loop_prewarm(ctx, dark_on, place_name, place_kind)])
+		_deferred_parts.append(["acoustics_sync", func() -> Variant:
+			if not _take_loop_prewarm():
+				return false
+			_bind_acoustics_sync(ctx, dark_on, place_name, place_kind)
+			return true])
 	else:
 		_bind_acoustics(ctx, dark_on, place_name, place_kind, sb)
 	# Update preferred Codex skin from world culture / dark-place context
@@ -755,10 +771,12 @@ func bind_world(ctx: Dictionary) -> void:
 	# 12. Wave 5 Live G-48 CalendarSeasonHud binding & refresh
 	_pm("bw.codex_photo_atlas")
 	if defer_parts:
-		_deferred_parts.append(func() -> void: sync_season_calendar_hud(true))
+		_deferred_parts.append(["season_hud", func() -> void: sync_season_calendar_hud(true)])
 	else:
 		sync_season_calendar_hud(true)
 	_pm("bw.season_hud")
+	if auto_defer and not _deferred_parts.is_empty():
+		_deferred_auto = 10
 
 	# 13. Wave 7/8 Live PerfTelemetryHud per-slot binding & realm tags (hidden by default)
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
@@ -798,21 +816,33 @@ func bind_world(ctx: Dictionary) -> void:
 ## ribbon: 40-160 ms each), one per call. True while more are left.
 func finish_deferred_bind() -> bool:
 	if not _deferred_parts.is_empty():
-		var c: Callable = _deferred_parts.pop_front()
-		c.call()
+		var part: Array = _deferred_parts[0]
+		var t := Time.get_ticks_usec()
+		var r: Variant = (part[1] as Callable).call()
+		if not (r is bool and not bool(r)):     # false: not ready yet (a worker is still on it), call again
+			_deferred_parts.pop_front()
+			var k := "dp." + String(part[0])
+			build_ms[k] = maxf(float(build_ms.get(k, 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
 	return not _deferred_parts.is_empty()
 
 
 ## All of them at once (a door's card, a test).
 func finish_deferred_bind_all() -> void:
+	_deferred_flush = true
 	while finish_deferred_bind():
 		pass
+	_deferred_flush = false
 
 
 var _deferred_parts: Array = []
 
 
 func _bind_acoustics(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String, sb: SoundBank) -> void:
+	_bind_acoustics_setup(ctx, sb)
+	_bind_acoustics_sync(ctx, dark_on, place_name, place_kind)
+
+
+func _bind_acoustics_setup(ctx: Dictionary, sb: SoundBank) -> void:
 	var cstrip: CaptionStrip = ctx.get("caption_strip", null) as CaptionStrip
 	if cstrip == null and get_parent() != null and get_parent().get("caption_strip") is CaptionStrip:
 		cstrip = get_parent().get("caption_strip") as CaptionStrip
@@ -821,14 +851,10 @@ func _bind_acoustics(ctx: Dictionary, dark_on: bool, place_name: String, place_k
 	_setup_acoustics_preserving_mute(sb, _prefs_store, player_slot, snd_seed)
 	if _caption_strip != null and is_instance_valid(_caption_strip) and acoustics_director != null and is_instance_valid(acoustics_director):
 		acoustics_director.attach_caption_strip(_caption_strip, player_slot)
-	var init_biome := String(ctx.get("biome_id", "")).strip_edges().to_lower()
-	if init_biome == "":
-		if weather_sim != null:
-			init_biome = weather_sim.biome_id
-		elif dark_on or bool(ctx.get("in_dungeon", false)):
-			init_biome = "underdeep"
-		else:
-			init_biome = "temperate_meadow"
+
+
+func _bind_acoustics_sync(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String) -> void:
+	var init_biome := _acoustics_init_biome(ctx, dark_on)
 	_active_biome_id = init_biome
 	_soundscape_biome_override = ""
 	_soundscape_preset_override = &""
@@ -840,6 +866,72 @@ func _bind_acoustics(ctx: Dictionary, dark_on: bool, place_name: String, place_k
 		_soundscape_has_hearth,
 		false
 	)
+
+
+func _acoustics_init_biome(ctx: Dictionary, dark_on: bool) -> String:
+	var init_biome := String(ctx.get("biome_id", "")).strip_edges().to_lower()
+	if init_biome == "":
+		if weather_sim != null:
+			init_biome = weather_sim.biome_id
+		elif dark_on or bool(ctx.get("in_dungeon", false)):
+			init_biome = "underdeep"
+		else:
+			init_biome = "temperate_meadow"
+	return init_biome
+
+
+## P1 perf: a deferred bind makes the soundscape's procedural loops (the bed and the overlays, 20-40 ms each in
+## GDScript) on a worker, then hands them to the synth's cache, so its first sync does not make them in a frame.
+func _start_loop_prewarm(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String) -> void:
+	if not _loop_prewarm.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+	_loop_prewarm = {}
+	if acoustics_director == null or not is_instance_valid(acoustics_director) or not acoustics_director.prefer_procedural:
+		return
+	var biome := _acoustics_init_biome(ctx, dark_on)
+	var ac := _infer_acoustics_context_from_bind(ctx, dark_on, place_name, place_kind, biome)
+	biome = String(ac.get("biome_id", biome))
+	var layers: Array[StringName] = [BiomeSoundscapeSynth.BIOME_TO_BED_FAMILY.get(biome, &"meadow_breeze_birds") as StringName]
+	layers.append_array(BiomeSoundscapeSynth.WEATHER_OVERLAYS)
+	layers.append_array(BiomeSoundscapeSynth.DIURNAL_OVERLAYS)
+	var seed_v := acoustics_director.soundscape_seed
+	var out := {}
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for lid: StringName in layers:
+			out[lid] = BiomeSoundscapeSynth.synthesize_layer(lid, seed_v, BiomeSoundscapeSynth.DEFAULT_LOOP_SEC), false,
+		"soundscape loops")
+	_loop_prewarm = {"task": task, "out": out, "seed": seed_v}
+
+
+## True once the worker's loops are in the synth (or there were none); false while it is still making them.
+func _take_loop_prewarm() -> bool:
+	if _loop_prewarm.is_empty():
+		return true
+	var task := int(_loop_prewarm["task"])
+	if not WorkerThreadPool.is_task_completed(task) and not _deferred_flush:
+		return false
+	WorkerThreadPool.wait_for_task_completion(task)
+	var lp := _loop_prewarm
+	_loop_prewarm = {}
+	if acoustics_director != null and is_instance_valid(acoustics_director):
+		var synth := acoustics_director.get_synth()
+		var out: Dictionary = lp["out"]
+		for lid: StringName in out:
+			synth.adopt_procedural(lid, int(lp["seed"]), out[lid] as AudioStreamWAV)
+	return true
+
+
+var _loop_prewarm := {}
+var _deferred_flush := false
+var _deferred_auto := 0      # frames to wait before _process runs the deferred parts (0: the caller runs them)
+
+
+func _process(_dt: float) -> void:
+	if _deferred_auto <= 0:
+		return
+	_deferred_auto -= 1
+	if _deferred_auto == 0 and finish_deferred_bind():
+		_deferred_auto = 1
 
 
 ## Convenience passthrough to wire M9/M11/M13 live coordinators into WorldHudOrchestrator.

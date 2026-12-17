@@ -490,6 +490,7 @@ func _ready() -> void:
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
+	var lt_boot := Time.get_ticks_usec()
 	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
@@ -502,8 +503,11 @@ func _ready() -> void:
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return
 
+	LoadTrace.add("session.boot", lt_boot)
 	if _initial_load_path != "" and FileAccess.file_exists(_initial_load_path):
+		lt_boot = Time.get_ticks_usec()
 		var init_ld := session.load_valley(_initial_load_path)
+		LoadTrace.add("session.load_valley", lt_boot)
 		if bool(init_ld.get("ok", false)):
 			var loaded_idx := hamlet_index_for(session.active_settlement_id)
 			if loaded_idx >= 0:
@@ -964,10 +968,13 @@ func _mount_autosave() -> void:
 
 
 func _mount_hud_and_pause() -> void:
+	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	hud = _ValleyHUD.new()
 	hud.name = "ValleyHUD"
 	hud.active_slot = local_slot
 	add_child(hud)
+	LoadTrace.add("hud.valley_hud", lt)
+	lt = Time.get_ticks_usec()
 
 	hud_orchestrator = WorldHudOrchestrator.new()
 	hud_orchestrator.name = "WorldHudOrchestrator"
@@ -979,12 +986,18 @@ func _mount_hud_and_pause() -> void:
 	# while ValleyHUD stacks its Draidor Market Slate cleanly below the top-left Status Card.
 	hud.set_external_orchestrator_active(true)
 
+	LoadTrace.add("hud.orchestrator_built", lt)
+	lt = Time.get_ticks_usec()
 	pause_menu = _ValleyPauseMenu.new()
 	pause_menu.name = "ValleyPauseMenu"
 	pause_menu.scene = self
 	add_child(pause_menu)
+	LoadTrace.add("hud.pause_menu", lt)
+	lt = Time.get_ticks_usec()
 
 	_bind_hud_orchestrator()
+	LoadTrace.add("hud.orchestrator_bind", lt)
+	lt = Time.get_ticks_usec()
 	hud_orchestrator.connect_pause_menu(pause_menu)
 	if not pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
@@ -994,6 +1007,7 @@ func _mount_hud_and_pause() -> void:
 	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	LoadTrace.add("hud.spell_refresh", lt)
 
 
 func _bind_activity_stations() -> void:
@@ -1244,6 +1258,7 @@ func _bind_hud_orchestrator() -> void:
 		"valley_session": session,
 		"weather": String(_current_calendar_weather_extra().get("weather", "")),
 		"in_dungeon": _in_dungeon,
+		"defer_acoustics": "auto" if not _ready_done else false,  # P1 perf: the soundscape a few frames after load
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),

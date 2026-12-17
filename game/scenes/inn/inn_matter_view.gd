@@ -42,6 +42,8 @@ var tiled := true                    # WS9b: false = the per-chunk path (also th
 var caster_sets: Node3D = null       # world/light_caster_sets.gd of the scene (set before bind), or null
 var tile_batches := 0                # tile rebuild batches swapped in (tests)
 var pal_for_clone: VoxelPalette = null
+## P1 perf: the snapshot already made (InnEvening's staged build copies and sky-bakes it on a worker), or null.
+var pre_clone: VoxelVolume = null
 var _clone: VoxelVolume
 var _tiles: Array[Rect2i] = []       # cell rects
 var _tile_vis: Array = []            # MeshInstance3D or null
@@ -111,8 +113,12 @@ func _wants_chunk_meshes() -> bool:
 func _make_clone() -> bool:
 	if pal_for_clone == null:
 		return false
-	_clone = CollisionStreamT.copy_of(region.volume, pal_for_clone)
-	_clone.bake_sky()
+	if pre_clone != null:
+		_clone = pre_clone
+		pre_clone = null
+	else:
+		_clone = CollisionStreamT.copy_of(region.volume, pal_for_clone)
+		_clone.bake_sky()
 	var off := Vector3(region.origin) + region.voxel_offset
 	var g: Vector2i = region.sim.get_chunk_grid()
 	for c: int in [0, (g.x * g.y) / 2, g.x * g.y - 1]:

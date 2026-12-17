@@ -384,9 +384,26 @@ func _build_steps() -> Array:
 			_life_critters()])
 	st.append(["inn.patrons", _build_patrons])
 	st.append(["inn.sound_sources", _build_sound_sources])
-	st.append(["inn.matter_view", func() -> void:
+	st.append(["inn.matter_clone", func() -> void:
+		# P1 perf: staged, the matter view's snapshot of the region (a copy and its sky bake) is made on a worker
+		if staged_build and region != null:
+			var vol: VoxelVolume = region.volume
+			var pal: VoxelPalette = builder.pal
+			var out: Array = [null]
+			_clone_job = {"out": out, "task": WorkerThreadPool.add_task(func() -> void:
+				var c := ViewT.CollisionStreamT.copy_of(vol, pal)
+				c.bake_sky()
+				out[0] = c, false, "inn matter clone")}])
+	st.append(["inn.matter_view", func() -> Variant:
+		if not _clone_job.is_empty():
+			if staged_build and not WorkerThreadPool.is_task_completed(int(_clone_job["task"])):
+				return false
+			WorkerThreadPool.wait_for_task_completion(int(_clone_job["task"]))
+			_pre_clone = (_clone_job["out"] as Array)[0]
+			_clone_job = {}
 		_stream_split = staged_build
-		_build_matter_view()])
+		_build_matter_view()
+		return true])
 	st.append(["inn.matter_stream", func() -> void:
 		if _stream_split:
 			_build_matter_stream()])
@@ -1132,6 +1149,8 @@ func _build_matter_view() -> void:
 	mview.mat_voxel.set_shader_parameter(&"sky_floor", 0.5)
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
 	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
+	mview.pre_clone = _pre_clone                  # P1 perf: made on a worker by the staged build (inn.matter_clone)
+	_pre_clone = null
 	mview.caster_sets = light_caster_sets
 	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
@@ -1466,6 +1485,8 @@ func _build_bubble() -> void:
 var _npc_queue: Array = []
 var _npcs_staged := false
 var _life_split := false
+var _clone_job := {}
+var _pre_clone: VoxelVolume = null
 var _dress_split := false
 var _col_split := false
 var _stream_split := false

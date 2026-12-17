@@ -58,6 +58,9 @@ const SCREEN_TYPES := {
 	&"crafting": CraftingScreenT, &"chronicle": ChronicleViewerScreenT, &"character": CharacterScreenT,
 	&"companions": CompanionsPropertyScreenT, &"council": BankingCouncilScreenT, &"crime": CrimeStatusScreenT,
 }
+const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
+## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
+const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
@@ -215,6 +218,14 @@ func _exit_tree() -> void:
 		tree.node_added.disconnect(_on_tree_node_added)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for n: Variant in _pre_made.values():     # prebuilt pages never added: freed with us (0 orphans)
+			if is_instance_valid(n):
+				(n as Node).free()
+		_pre_made.clear()
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -310,8 +321,12 @@ func _scr(sid: StringName) -> Control:
 		return _screens[sid] as Control
 	if not SCREEN_TYPES.has(sid):
 		return null
+	var t0 := Time.get_ticks_usec()
 	_ensure_ui()
-	var scr: Control = (SCREEN_TYPES[sid] as Script).new()
+	var scr: Control = _pre_made.get(sid, null) as Control
+	_pre_made.erase(sid)
+	if scr == null:
+		scr = (SCREEN_TYPES[sid] as Script).new()
 	_screens[sid] = scr
 	if "page_material" in scr:
 		scr.set("page_material", String(SCREEN_MATERIALS[sid]))
@@ -321,6 +336,16 @@ func _scr(sid: StringName) -> Control:
 	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scr.visible = false
 	scr.rotation = 0.0
+	var calls: Array = _pending.get(sid, [])
+	_pending.erase(sid)
+	if sid in BIND_BEFORE_TREE:
+		# The Crafting page's _ready loads a CraftingData of its own when it has none yet (about 0.1 s): bound
+		# first, it uses the ledger's.
+		for c: Callable in calls:
+			c.call(scr)
+		calls = []
+	var tp := Time.get_ticks_usec()
+	page_build_ms[String(sid) + ".pre"] = (tp - t0) / 1000.0
 	_content_stack.add_child(scr)
 	var at := 0
 	for o: StringName in SCREEN_ORDER:
@@ -332,15 +357,47 @@ func _scr(sid: StringName) -> Control:
 	_adopt_page(sid)
 	_wire_page(sid, scr)
 	scr.set("viewport_h_override", viewport_h_override)
-	var calls: Array = _pending.get(sid, [])
-	_pending.erase(sid)
+	page_build_ms[String(sid) + ".tree"] = (Time.get_ticks_usec() - tp) / 1000.0
+	tp = Time.get_ticks_usec()
 	for c: Callable in calls:
 		c.call(scr)
+	page_build_ms[String(sid) + ".calls"] = (Time.get_ticks_usec() - tp) / 1000.0
 	_apply_skin_one(sid)
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
 	_floor_dirty = true
+	page_build_ms[sid] = (Time.get_ticks_usec() - t0) / 1000.0
 	return scr
+
+
+## P1 perf: the pages not opened yet are built behind play, a half page a step (the node, then the page in the
+## tree, bound and skinned) every PREBUILD_EVERY frames once PREBUILD_AFTER frames have passed, so that no first
+## opening builds one. True when every page is built.
+func prebuild_step() -> bool:
+	for sid: StringName in PREBUILD_ORDER:
+		if _screens.has(sid):
+			continue
+		if not _pre_made.has(sid):
+			var t := Time.get_ticks_usec()
+			var scr: Control = (SCREEN_TYPES[sid] as Script).new()
+			if sid in UI_BEFORE_TREE:
+				scr.call(&"_ensure_ui")
+			_pre_made[sid] = scr
+			page_build_ms[String(sid) + ".node"] = (Time.get_ticks_usec() - t) / 1000.0
+		else:
+			_scr(sid)
+		return false
+	return true
+
+
+const PREBUILD_AFTER := 180
+const PREBUILD_EVERY := 4
+const PREBUILD_ORDER: Array[StringName] = [&"journal", &"inventory", &"map", &"character", &"market", &"chronicle",
+	&"companions", &"council", &"crime", &"crafting"]
+var prebuild_idle := true          # false: pages are built only when first used
+var page_build_ms := {}            # page -> ms its build took (and "<page>.node" for the prebuilt node)
+var _pre_made := {}                # page -> its node, made by prebuild_step and not in the tree yet
+var _pb_frames := 0
 
 
 ## Runs `call` on the page now if it is built, else when it is.
@@ -1165,6 +1222,10 @@ func _sync_visibility() -> void:
 
 
 func _process(_dt: float) -> void:
+	if prebuild_idle and _pb_frames >= 0:
+		_pb_frames += 1
+		if _pb_frames >= PREBUILD_AFTER and _pb_frames % PREBUILD_EVERY == 0 and prebuild_step():
+			_pb_frames = -1
 	if not _open:
 		return
 	_sync_window_titles()
