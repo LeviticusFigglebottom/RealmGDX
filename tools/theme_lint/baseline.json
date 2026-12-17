@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -426,6 +426,9 @@
     "game/world/hamlet/hamlet_residents.gd": {
       "rule": 1
     },
+    "game/world/hamlet/hamlet_schedule.gd": {
+      "noun": 1
+    },
     "game/world/hamlet/hamlet_stamper.gd": {
       "noun": 1,
       "rule": 4
@@ -711,6 +714,13 @@
   },
   "raised": [
     {
+      "at": "aa8059c2 (prod-scenes round four, PC lane; merged into this lane with the hamlet_schedule.gd conflict resolved)",
+      "files": {
+        "game/world/hamlet/hamlet_schedule.gd": "noun +1 (line 41: &\"bard\" in the new WORK_ORDER trade -> work-site table; the table's other role ids are not in terms.json)"
+      },
+      "why": "merged integration code (12694 -> 12695); this lane adds none; owed: WORK_ORDER belongs in data/themes/<theme>/structures/hamlet_roles.json next to resident_roles (docs/prod/theme/AUDIT.md finding 45)"
+    },
+    {
       "at": "5b5e526d (prod-first-look round two, PC lane; merged into this lane at 8c2b05ac)",
       "files": {
         "game/world/grammar/voxel_craft.gd": "palette +3 (line 21: the 'ember' coal group #e8540f, #c2400e, #8e2c0a under the fire ring's flame)",
@@ -744,7 +754,7 @@
       "why": "merged integration code; owed (finding 38)"
     }
   ],
-  "total": 12694,
+  "total": 12695,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -854,6 +864,7 @@
     "game/world/hamlet/hamlet_palette.gd": {"palette:#120e0b": 1, "palette:#1c1612": 1, "palette:#2a201a": 1, "palette:#3a352f": 1, "palette:#4a443c": 1, "palette:#4e5e26": 1, "palette:#57534e": 1, "palette:#5a6a2c": 1, "palette:#66783a": 1, "palette:#686258": 1, "palette:#6a645a": 1, "palette:#6a6660": 1, "palette:#6e7a2e": 1, "palette:#7a7468": 1, "palette:#7a756c": 1, "palette:#7c7872": 1, "palette:#86643f": 1, "palette:#8a8478": 1, "palette:#8a8a3a": 1, "palette:#8c867a": 1, "palette:#9a7650": 1, "palette:#a09444": 1, "palette:#aa8660": 1, "rule:iron": 1},
     "game/world/hamlet/hamlet_realizer.gd": {"rule:iron": 3},
     "game/world/hamlet/hamlet_residents.gd": {"rule:noble": 1},
+    "game/world/hamlet/hamlet_schedule.gd": {"noun:bard": 1},
     "game/world/hamlet/hamlet_stamper.gd": {"noun:longhouse": 1, "rule:iron": 4},
     "game/world/hamlet/hamlet_world.gd": {"palette:color(0.28, 0.33, 0.24)": 1, "palette:color(0.28, 0.50, 0.80)": 1, "palette:color(0.64, 0.71, 0.64)": 1, "palette:color(0.74, 0.81, 0.88)": 1, "palette:color(0.74, 0.82, 0.90)": 1, "palette:color(0.76, 0.84, 0.96)": 1, "palette:color(1.0, 0.78, 0.48)": 1, "palette:color(1.0, 0.82, 0.54)": 1, "palette:color(1.0, 0.87, 0.66)": 1, "palette:color(1.0, 0.89, 0.70)": 1, "palette:color(1.0, 0.95, 0.86)": 1},
     "game/world/hamlet/plan_adapter.gd": {"noun:goblin": 1, "rule:noble": 1},

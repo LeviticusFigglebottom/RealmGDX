@@ -20,6 +20,27 @@ const DAY_SECONDS := 480.0        # 8-minute canonical cycle so realistic 1.18-1
 const VOX_PER_M := 16.0
 const STAND_MIN_SEP := 13.0       # >= 13 vox keeps 9-vox capsules + shoulders cleanly separated
 const CROSS_PHASE_SEP := 11.0
+## At most this many residents share one work site (one barn, one stall, one yard).
+const WORK_SITE_CAP := 4
+## Where each trade works, in order of preference ("yard" = any farmstead or craft yard).
+const WORK_ORDER := {
+	&"farmer": ["barn", "farm", "yard", "stall"],
+	&"herder": ["barn", "farm", "yard", "stall"],
+	&"woodcutter": ["yard", "barn", "stall"],
+	&"hunter": ["yard", "barn", "stall"],
+	&"fisher": ["stall", "yard", "barn"],
+	&"baker": ["stall", "craft", "yard", "barn"],
+	&"merchant": ["stall", "craft", "yard", "barn"],
+	&"trader": ["stall", "craft", "yard", "barn"],
+	&"weaver": ["stall", "craft", "yard", "barn"],
+	&"tailor": ["stall", "craft", "yard", "barn"],
+	&"innkeep": ["stall", "craft", "yard", "barn"],
+	&"artisan": ["craft", "stall", "yard", "barn"],
+	&"smith": ["craft", "stall", "yard", "barn"],
+	&"healer": ["craft", "yard", "stall", "barn"],
+	&"bard": ["stall", "yard", "barn"],
+}
+const WORK_ORDER_DEFAULT := ["yard", "stall", "barn"]
 
 
 static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: Dictionary,
@@ -137,6 +158,7 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 
 	# Pass 2a: resolve ALL Work stands first (clear of res_work + res_home) so no later worker ever lands on an earlier market spot!
 	var work_data: Array[Dictionary] = []
+	var work_load := {}                      # work label -> residents already sent there (WORK_SITE_CAP)
 	for ri in n_res:
 		var r: Dictionary = res_list[ri]
 		var hd: Dictionary = home_data[ri]
@@ -145,7 +167,8 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 			excl_w.append_array(res_work)
 			excl_w.append_array(res_home)
 		var work := _pick_work_target(hamlet, nav, r, hd.home_rec as Dictionary, active_barns, active_farms, active_crafts,
-				ruined_slots, shrine_rec, hub, green_focus, agent, ri, excl_w, avoid_rects, reserve_stands)
+				ruined_slots, shrine_rec, hub, green_focus, agent, ri, excl_w, avoid_rects, reserve_stands, work_load)
+		work_load[String(work.label)] = int(work_load.get(String(work.label), 0)) + 1
 		if reserve_stands:
 			res_work.append(work.pos as Vector3)
 		work_data.append(work)
@@ -747,7 +770,8 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, home_rec: Dictionary,
 		active_barns: Array[Dictionary], active_farms: Array[Dictionary], active_crafts: Array[Dictionary],
 		ruined_slots: Array[Dictionary], shrine_rec: Dictionary, hub: Vector3, green_focus: Vector3,
-		agent: Dictionary, idx: int, excl_w: Array, avoid_rects: Array, reserve_stands: bool) -> Dictionary:
+		agent: Dictionary, idx: int, excl_w: Array, avoid_rects: Array, reserve_stands: bool,
+		site_load: Dictionary = {}) -> Dictionary:
 	var role: StringName = r.role
 	var home_slot := int(r.home_slot)
 	var home_c := Vector2((home_rec.lot as Rect2i).get_center()) if home_rec.has("lot") else Vector2(hub.x, hub.z)
@@ -811,68 +835,28 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 						face_target = HamletNav.find_facing_target(cr, 0, cp),
 					}
 
-	# 4. Working adults/youth:
-	#    a) Prefer nearest ACTIVE (non-abandoned!) barn if the settlement has one.
-	if not active_barns.is_empty():
-		var sorted_barns := active_barns.duplicate()
-		sorted_barns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))
-			var db := home_c.distance_squared_to(Vector2((b.lot as Rect2i).get_center()))
-			return da < db if absf(da - db) > 1.0 else int(a.slot) < int(b.slot))
-		for br: Dictionary in sorted_barns:
-			var bp := HamletNav.pick_building_stand(nav, br, 0, hub, idx, agent, excl_w, sep, true)
-			if bp == Vector3.INF:
-				bp = HamletNav.pick_exterior_stand(nav, br, hub, idx, agent, excl_w, sep, avoid_rects)
-			if bp != Vector3.INF:
-				return {
-					slot = int(br.slot),
-					label = "barn_slot_%d" % int(br.slot),
-					pos = bp,
-					face_target = HamletNav.find_facing_target(br, 0, bp),
-				}
-
-	#    b) Active market stalls for traders/bakers/weavers/merchants (clear of stall boxes).
-	var stalls: Array = hamlet.anchors.get("stalls", [])
-	if not stalls.is_empty() and (role in [&"merchant", &"baker", &"weaver", &"trader", &"innkeep", &"tailor"] or idx % 5 == 0):
-		var si := idx % stalls.size()
-		var st_v: Vector3i = stalls[si]
-		var mp := HamletNav.pick_near_point(nav, st_v, hub, [26, 32, 38, 22], agent, excl_w, sep, avoid_rects, idx)
-		if mp != Vector3.INF:
-			return {
-				slot = 0,
-				label = "stall_work_%d" % si,
-				pos = mp,
-				face_target = Vector3(float(st_v.x) + 0.5, mp.y, float(st_v.z) + 0.5),
-			}
-
-	#    c) Nearest OTHER active occupied farmstead or craft/dwelling yard (never abandoned buildings!).
-	#       Uses exterior yard/craft approach so workers never overlap another family's interior home stand.
-	var craft_pool: Array[Dictionary] = []
-	for cr: Dictionary in active_farms:
-		if int(cr.slot) != home_slot:
-			craft_pool.append(cr)
-	for cr: Dictionary in active_crafts:
-		if int(cr.slot) != home_slot and not craft_pool.has(cr):
-			craft_pool.append(cr)
-	var first_types := _HamletTheme.building_group("workplace_first")
-	craft_pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var a_farm := 0 if String(a.get("type", "")) in first_types else 1
-		var b_farm := 0 if String(b.get("type", "")) in first_types else 1
-		if a_farm != b_farm:
-			return a_farm < b_farm
-		var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))
-		var db := home_c.distance_squared_to(Vector2((b.lot as Rect2i).get_center()))
-		return da < db if absf(da - db) > 1.0 else int(a.slot) < int(b.slot))
-	for cr: Dictionary in craft_pool:
-		var cp := HamletNav.pick_exterior_stand(nav, cr, hub, idx, agent, excl_w, sep, avoid_rects)
-		if cp != Vector3.INF:
-			var prefix := "farm_slot_%d" if String(cr.get("type", "")) == "farmstead" else "craft_slot_%d"
-			return {
-				slot = int(cr.slot),
-				label = prefix % int(cr.slot),
-				pos = cp,
-				face_target = HamletNav.find_facing_target(cr, 0, cp),
-			}
+	# 4. Working adults/youth go where their trade is, and no work site takes more than WORK_SITE_CAP of them
+	#    (before this, every working adult went to the nearest barn: 15, 18 and 7 people stood in rows at three barns).
+	#    farmers/herders: barns, then farmsteads; sellers: the market stalls; makers: the craft yards; the rest: any.
+	var cx := {hamlet = hamlet, nav = nav, home_c = home_c, home_slot = home_slot, hub = hub, idx = idx,
+			agent = agent, excl_w = excl_w, sep = sep, avoid_rects = avoid_rects, site_load = site_load}
+	var order: Array = WORK_ORDER.get(role, WORK_ORDER_DEFAULT)
+	var none: Array[Dictionary] = []
+	for kind: String in order:
+		var got := {}
+		match kind:
+			"barn":
+				got = _work_at_barn(cx, active_barns)
+			"stall":
+				got = _work_at_stall(cx)
+			"farm":
+				got = _work_at_yard(cx, active_farms, none)
+			"craft":
+				got = _work_at_yard(cx, none, active_crafts)
+			"yard":
+				got = _work_at_yard(cx, active_farms, active_crafts)
+		if not got.is_empty():
+			return got
 
 	# 5. Fallback: spaced stand on the village green/road hub.
 	var hub_v := Vector3i(roundi(hub.x), roundi(hub.y), roundi(hub.z))
@@ -880,6 +864,80 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 	if fb == Vector3.INF:
 		fb = hub
 	return {slot = 0, label = "green_work", pos = fb, face_target = green_focus}
+
+
+static func _site_free(cx: Dictionary, label: String) -> bool:
+	return int((cx.site_load as Dictionary).get(label, 0)) < WORK_SITE_CAP
+
+
+## The nearest active barn with room, a stand inside it (or by its doors) facing into it.
+static func _work_at_barn(cx: Dictionary, active_barns: Array[Dictionary]) -> Dictionary:
+	if active_barns.is_empty():
+		return {}
+	var home_c: Vector2 = cx.home_c
+	var sorted_barns := active_barns.duplicate()
+	sorted_barns.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))
+		var db := home_c.distance_squared_to(Vector2((b.lot as Rect2i).get_center()))
+		return da < db if absf(da - db) > 1.0 else int(a.slot) < int(b.slot))
+	for br: Dictionary in sorted_barns:
+		var label := "barn_slot_%d" % int(br.slot)
+		if not _site_free(cx, label):
+			continue
+		var bp := HamletNav.pick_building_stand(cx.nav, br, 0, cx.hub, cx.idx, cx.agent, cx.excl_w, cx.sep, true)
+		if bp == Vector3.INF:
+			bp = HamletNav.pick_exterior_stand(cx.nav, br, cx.hub, cx.idx, cx.agent, cx.excl_w, cx.sep, cx.avoid_rects)
+		if bp != Vector3.INF:
+			return {slot = int(br.slot), label = label, pos = bp, face_target = HamletNav.find_facing_target(br, 0, bp)}
+	return {}
+
+
+## A market stall with room (starting from this resident's own turn through the stalls), facing the stall.
+static func _work_at_stall(cx: Dictionary) -> Dictionary:
+	var stalls: Array = (cx.hamlet as Dictionary).anchors.get("stalls", [])
+	for k in stalls.size():
+		var si := (int(cx.idx) + k) % stalls.size()
+		var label := "stall_work_%d" % si
+		if not _site_free(cx, label):
+			continue
+		var st_v: Vector3i = stalls[si]
+		var mp := HamletNav.pick_near_point(cx.nav, st_v, cx.hub, [26, 32, 38, 22], cx.agent, cx.excl_w, cx.sep,
+				cx.avoid_rects, cx.idx)
+		if mp != Vector3.INF:
+			return {slot = 0, label = label, pos = mp, face_target = Vector3(float(st_v.x) + 0.5, mp.y, float(st_v.z) + 0.5)}
+	return {}
+
+
+## The nearest other occupied farmstead or craft yard with room (never an abandoned building, never the worker's own
+## home), an exterior stand facing the building.
+static func _work_at_yard(cx: Dictionary, farms: Array[Dictionary], crafts: Array[Dictionary]) -> Dictionary:
+	var home_slot := int(cx.home_slot)
+	var home_c: Vector2 = cx.home_c
+	var pool: Array[Dictionary] = []
+	for cr: Dictionary in farms:
+		if int(cr.slot) != home_slot:
+			pool.append(cr)
+	for cr: Dictionary in crafts:
+		if int(cr.slot) != home_slot and not pool.has(cr):
+			pool.append(cr)
+	var first_types := _HamletTheme.building_group("workplace_first")
+	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_farm := 0 if String(a.get("type", "")) in first_types else 1
+		var b_farm := 0 if String(b.get("type", "")) in first_types else 1
+		if a_farm != b_farm:
+			return a_farm < b_farm
+		var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))
+		var db := home_c.distance_squared_to(Vector2((b.lot as Rect2i).get_center()))
+		return da < db if absf(da - db) > 1.0 else int(a.slot) < int(b.slot))
+	for cr: Dictionary in pool:
+		var prefix := "farm_slot_%d" if String(cr.get("type", "")) == "farmstead" else "craft_slot_%d"
+		var label := prefix % int(cr.slot)
+		if not _site_free(cx, label):
+			continue
+		var cp := HamletNav.pick_exterior_stand(cx.nav, cr, cx.hub, cx.idx, cx.agent, cx.excl_w, cx.sep, cx.avoid_rects)
+		if cp != Vector3.INF:
+			return {slot = int(cr.slot), label = label, pos = cp, face_target = HamletNav.find_facing_target(cr, 0, cp)}
+	return {}
 
 
 static func _polyline_len(pts: PackedVector3Array) -> float:

@@ -40,6 +40,12 @@ static func populate(hamlet: Dictionary, opts := {}) -> Dictionary:
 	var placed: Array = hamlet.get("placed", [])
 	var raw_bldgs: Array = site.get("buildings", [])
 	var site_cult_sn: StringName = CultureDress.resolve_id(String(HamletPlanAdapter.culture_id(site.get("culture", 0))))
+	# The scene may name the settlement's people (opts.culture: the culture the session, the talk and the HUD use, the
+	# valley's own people). Then every household without its own authored culture string is of that people, so the
+	# hamlet's residents dress from the same culture data as the valley's (data/cultures/<id>.json dress tiers).
+	var people_override := String(opts.get("culture", "")).strip_edges()
+	if people_override != "":
+		site_cult_sn = CultureDress.resolve_id(people_override)
 	var site_biome := StringName(String(site.get("biome", "temperate_meadow")))
 	var site_wealth := clampi(int(site.get("wealth_tier", 1)), 0, 3)
 	var gore_mode := String(opts.get("gore", "low"))
@@ -149,6 +155,8 @@ static func populate(hamlet: Dictionary, opts := {}) -> Dictionary:
 		var hrng := _ResDraw.new(hh_id)
 		var sc_raw: Variant = raw_b.get("style_culture", site.get("culture", 0))
 		var b_cult := CultureDress.resolve_id(String(HamletPlanAdapter.culture_id(sc_raw)))
+		if people_override != "" and not (raw_b.get("style_culture", null) is String):
+			b_cult = site_cult_sn
 		var b_wealth := clampi(CottageGrammar.plan_wealth(plan) if plan != null else site_wealth, 0, 3)
 		var wealth_sn: StringName = WEALTH_NAMES[b_wealth]
 		var head_role := _household_role(rec, plan, hrng, site_biome)
