@@ -38,7 +38,10 @@ const DATA_FILE := "combat/voxel_gear_volumes.json"
 const DEFAULT_TIER := "steel"
 const SURFACES := {"MATTE": 0, "LEAF": 1, "STONE": 2, "WOOD": 3, "METAL": 4, "GLASS": 5, "SOIL": 6, "CLOTH": 7, "SKIN": 8}
 const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
-const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+## A handle lies slanted across the palm (HandMesh): GRIP_FRAME turned by this about the bone's x, blade end away from
+## the forearm. RigPoseKit and ViewModel turn the hand back by it, so a pose still says where the weapon points.
+const GRIP_SLANT := 0.26
+const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, -0.25708055, 0.96638998), Vector3(0, -0.96638998, -0.25708055))
 const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 ## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
 ## 0.5 / 0.68 / 0.84: at a centimetre a voxel the world's values draw a black line round every ring and rivet.

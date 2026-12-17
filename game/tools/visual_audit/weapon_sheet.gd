@@ -13,6 +13,7 @@ extends SceneTree
 const DT := 1.0 / 60.0
 const WINDOW := Vector2i(1280, 720)
 const CELL := Vector2i(480, 576)         # the two outside views: cut from the middle of the window, never squeezed
+const HANDS_CELL := Vector2i(800, 450)
 const FP_CELL := Vector2i(480, 270)      # his own eyes: the whole 16:9 view
 const COLS: Array[String] = ["idle", "guard", "wind", "contact", "follow"]
 const WIDE := 1500                       # overview: the square picture the cells are cut from, in pixels ...
@@ -23,6 +24,7 @@ const OV_HEAD := 34                      # the line with the item's name
 
 var _out := "user://weapon_sheets"
 var _cols := COLS                  # strip=1: ten moments in a row through the blow itself, to see what passes through what
+var _hands := false
 var _only: PackedStringArray = []
 var _kit := "soldier"
 var _dir := &"right"
@@ -40,6 +42,9 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",")
+		elif a == "hands=1":            # <item>.png: his own eyes, and his hands from two sides, in four poses, large
+			_hands = true
+			_cols = ["idle", "guard", "wind", "contact"]
 		elif a.begins_with("kit="):
 			_kit = a.substr(4)
 		elif a.begins_with("dir="):
@@ -160,7 +165,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.set_shield(WeaponKit.make_shield(shield, _tier) if shield != "" else null)
 	vm.attach_to_camera(cam, true)
 	for i in 600:                   # the sculpted arms take the place of the coarse four-piece ones when they are ready
-		if vm.arm_r != null and vm.arm_r.find_children("*", "MeshInstance3D", false, false).size() <= 3:
+		if vm._hand_meshes.size() == 2:
 			break
 		vm.update_pose(DT)
 		await process_frame
@@ -226,6 +231,21 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 							break
 						_tick(actor, vm, 1, item, vitem, 0.0)
 					_tick(actor, vm, 2, item, vitem, 0.0)
+		if _hands:
+			for r in 3:
+				if r == 0:
+					_aim(cam, actor, vm, 2)
+				else:
+					_aim(cam, actor, vm, 0)
+					_aim_hands(cam, actor, Vector3(-0.7, 0.35, 1.0) if r == 1 else Vector3(0.9, 0.25, 0.6))
+				for i in 3:
+					await process_frame
+				await RenderingServer.frame_post_draw
+				var im := root.get_texture().get_image()
+				im.convert(Image.FORMAT_RGB8)
+				im.resize(HANDS_CELL.x, HANDS_CELL.y, Image.INTERPOLATE_LANCZOS)
+				shots.append(im)
+			continue
 		if _overview:
 			_aim(cam, actor, vm, 0)
 			await _shoot_wide(35.0 if shield != "" else -35.0, shots, boxes)
@@ -250,13 +270,29 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * CELL.x, r * CELL.y))
 	for i in 120:
 		_tick(actor, vm, 1, item, vitem, 0.0)
-	if _overview:
+	if _hands:
+		var all := Image.create(HANDS_CELL.x * _cols.size(), HANDS_CELL.y * 3, false, Image.FORMAT_RGB8)
+		for i in shots.size():
+			all.blit_rect(shots[i], Rect2i(Vector2i.ZERO, HANDS_CELL), Vector2i(i / 3, i % 3) * HANDS_CELL)
+		all.save_png("%s/%s.png" % [_out, name])
+	elif _overview:
 		_rows.append(await _overview_row(name, shots, boxes, eyes, left, left_box))
 	else:
 		sheet.save_png("%s/%s.png" % [_out, name])
 	print("sheet ", name)
 	vm.queue_free()
 	await process_frame
+
+
+## Close on his hands: both, when both hold something.
+func _aim_hands(cam: Camera3D, actor: RigActor, from: Vector3) -> void:
+	var r: Vector3 = (actor.rig.bones[&"hand_r"] as Node3D).global_transform * Vector3(0, -0.08, 0)
+	var l: Vector3 = (actor.rig.bones[&"hand_l"] as Node3D).global_transform * Vector3(0, -0.08, 0)
+	var near := r.distance_to(l) < 0.75
+	var at := (r + l) * 0.5 if near else r
+	cam.fov = 30.0
+	cam.global_position = at + from.normalized() * (1.6 if near else 1.0)
+	cam.look_at(at)
 
 
 ## Points the overview's camera at him from `yaw` degrees beside straight ahead (- = his right).

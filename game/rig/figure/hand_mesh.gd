@@ -17,19 +17,24 @@ extends RefCounted
 const FIST := RigPhysique.FIST / 16.0         # wrist to the centre of what is gripped
 ## A handle lies across the palm from the heel of the hand to the first finger's knuckle, not square to the forearm:
 ## so a blade continues the arm with a wrist that is nearly straight. Radians about x, the blade end away from the arm.
-const SLANT := 0.30
-const STRING := 0.126                          # wrist to the bowstring in the draw hand's fingers
+## One slant for every handle: it is in VoxelGear.GRIP_FRAME, and RigPoseKit turns the hand back by it.
+const SLANT := VoxelGear.GRIP_SLANT
+## Where the bowstring runs through the draw hand's hooked fingers, in this frame (the string itself runs along z).
+const STRING_AT := Vector3(-0.0235, -0.1285, 0.0)
 
-const HEFT := {hx = 0.0175, hy = 0.0235}       # a sword's grip
+## Handles: half thickness and half depth, and how loosely they are held. The forms (voxel_gear_forms.json) are drawn to
+## these where the hands go; test_hand_grip measures the gap on the built weapons.
 const SHAPES := {
 	&"open": {},
-	&"grip": {handle = HEFT, slant = SLANT},
-	&"haft": {handle = {hx = 0.0215, hy = 0.0255}, slant = SLANT * 0.6},
-	&"thin": {handle = {hx = 0.0085, hy = 0.0095}, slant = SLANT * 0.5},
-	&"bow": {handle = {hx = 0.0215, hy = 0.0245}, slant = 0.12, loose = 0.30},
+	&"grip": {handle = {hx = 0.0145, hy = 0.0190}},
+	&"haft": {handle = {hx = 0.0175, hy = 0.0205}},
+	&"thin": {handle = {hx = 0.0085, hy = 0.0095}},
+	&"bow": {handle = {hx = 0.0180, hy = 0.0205}, loose = 0.22},
 	&"draw": {},
 	&"cast": {},
 }
+## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
+const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip"}
 
 ## Fingers from the first to the little one: place across the palm, knuckle's distance from the wrist, the three
 ## segments, width. Real proportions, the whole a little large for the arm, the tips a little blunter.
@@ -39,56 +44,106 @@ const FINGERS := [
 	{z = -0.0115, y = 0.0975, l = [0.0440, 0.0285, 0.0240], w = 0.0222},
 	{z = -0.0338, y = 0.0895, l = [0.0355, 0.0220, 0.0215], w = 0.0205},
 ]
-const THICK := 0.0200                          # a finger, back to pad
-const PALM_T := 0.0270                         # the palm, back to face
+const THICK := 0.0215                          # a finger, back to pad
+const PALM_T := 0.0310                         # the palm, back to face
 const SOFT := 0.35
 const GAP := 0.0006                            # what a finger keeps from what it holds
 
-## What the hand wears: {ramp: Array[Color] linear light to dark, surface: float, kind: &"skin" | &"glove" | &"plate",
-## trim: ramp of the cuff or the plates, trim_surface}.
-var dress := {}
+## &"skin", &"glove" or &"plate": what decides the planes. The colours come later (arrays), so one hand serves everybody.
+var kind := &"skin"
 var verts := PackedVector3Array()
 var norms := PackedVector3Array()
-var cols := PackedColorArray()
-var uvs := PackedVector2Array()
+var tones := PackedFloat32Array()              # per corner, in ramp steps; NAIL and above: a nail of tone - NAIL
 var idx := PackedInt32Array()
 var pads: Array[Vector3] = []                  # the middle of every holding face of every finger segment (tests)
 var _mirror := false
 var _k := 1.0
+var _drop := 0.0                               # a small hand has the grip where a large one has it: its palm starts lower
 
 
-## The arrays of one hand (Mesh.ARRAY_*, unskinned, at the wrist joint). `handle` {hx, hy} replaces the shape's own.
-static func build(shape: StringName, right: bool, size: float, wear: Dictionary, handle := {}, coarse := false, lost := 0) -> HandMesh:
-	var h := HandMesh.new()
-	h.dress = wear
+const NAIL := 100.0
+static var _made := {}
+static var _lock := Mutex.new()
+
+
+## One hand, made once per shape, side, size and kind. `handle` {hx, hy} replaces the shape's own (tests).
+static func build(shape: StringName, right: bool, size: float, what: StringName, coarse := false, lost := 0, handle := {}) -> HandMesh:
+	var key := [shape, right, snappedf(size, 0.001), what, coarse, lost, handle].hash()
+	_lock.lock()
+	var h: HandMesh = _made.get(key)
+	_lock.unlock()
+	if h != null:
+		return h
+	h = HandMesh.new()
+	h.kind = what
 	h._mirror = right
 	h._k = size
+	h._drop = FIST / size - FIST
 	if shape == &"cuff":
 		h._cuff(coarse)
 	else:
 		h._make(shape, handle, coarse, lost)
+	_lock.lock()
+	_made[key] = h
+	_lock.unlock()
 	return h
 
 
-## What a person's hands wear, from his sculpting plan; `bare` leaves the gloves off.
-static func wear_of(sc: FigureSculpt, bare := false) -> Dictionary:
+## What a person's hands wear, from his sculpting plan.
+static func wear_of(sc: FigureSculpt) -> Dictionary:
 	var skin: int = sc.spec.mats.get(&"skin", 0)
-	var on: int = skin if bare else int(sc.spec.mats.get(&"glove", skin))
+	var on: int = int(sc.spec.mats.get(&"glove", skin))
 	var ramp := sc.ops.ramp_of(on)
 	var surface := float(sc.ops._surfaces[on] & 255)
 	if on == skin:
 		return {ramp = ramp, surface = surface, kind = &"skin"}
 	if int(surface) == VoxelPalette.Surface.METAL:
-		return {ramp = ramp, trim = ramp, surface = surface, kind = &"plate"}
+		return {ramp = ramp, surface = surface, kind = &"plate"}
 	# leather worn soft: the boots' own dark hide, brought up and warmed, for a hand is seen close and in the light
 	var c: Color = ramp[0]
 	var worn: Array = []
 	for k: float in [2.2, 1.42, 0.86, 0.5]:
 		worn.append(Color(c.r * k, c.g * k * 1.02, c.b * k * 0.92))
-	return {ramp = worn, trim = worn, surface = surface, kind = &"glove"}
+	return {ramp = worn, surface = surface, kind = &"glove"}
 
 
-func arrays() -> Array:
+## A person's hand against the one drawn here. A child's is small for its arm's sake, not only by its height.
+static func size_of(sc: FigureSculpt) -> float:
+	return float(sc.ops.physique.get("hand", RigPhysique.HAND)) / RigPhysique.HAND * (0.82 if sc.spec.age == "child" else 1.0)
+
+
+## STRING_AT for a hand of this size.
+static func string_at(right: bool, size: float) -> Vector3:
+	return Vector3(STRING_AT.x * (-size if right else size), STRING_AT.y * size - (FIST - FIST * size), 0.0)
+
+
+## The shape a hand takes round an item: its own "hand_shape", or by what it is.
+static func shape_for(item: Node3D) -> StringName:
+	if item == null:
+		return &"open"
+	if item.has_meta(&"hand_shape"):
+		return item.get_meta(&"hand_shape")
+	if item.has_method(&"set_draw_amount"):
+		return &"bow"
+	if item.get_meta(&"gear_mount", &"") == &"shield_l":
+		return &"thin"                           # the strap
+	return &"haft" if int(item.get_meta(&"hands", 1)) == 2 and item.get_meta(&"archetype", "") != "bastard_longsword" else &"grip"
+
+
+## Mesh arrays (Mesh.ARRAY_*, unskinned, about the wrist joint) in somebody's colours (wear_of).
+func arrays(wear: Dictionary) -> Array:
+	var ramp: Array = wear.ramp
+	var seen := {}
+	var cols := PackedColorArray()
+	cols.resize(tones.size())
+	for i in tones.size():
+		var t := tones[i]
+		if not seen.has(t):
+			seen[t] = shade(ramp, t) if t < NAIL * 0.5 else shade(ramp, t - NAIL).lerp(Color(0.86, 0.66, 0.58), 0.45)
+		cols[i] = seen[t]
+	var uvs := PackedVector2Array()
+	uvs.resize(tones.size())
+	uvs.fill(Vector2(0.0, wear.surface))
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts
@@ -103,39 +158,48 @@ func arrays() -> Array:
 
 func _make(shape: StringName, given: Dictionary, coarse: bool, lost: int) -> void:
 	var sh: Dictionary = SHAPES.get(shape, {})
-	var handle: Dictionary = given if not given.is_empty() else sh.get("handle", {})
+	var handle: Dictionary = (given if not given.is_empty() else sh.get("handle", {})).duplicate()
 	var holds := not handle.is_empty()
-	var slant: float = sh.get("slant", 0.0)
+	var slant := SLANT if holds else 0.0
+	for key: String in handle:
+		handle[key] = float(handle[key]) / _k
 	# the palm's face lies against the handle; an empty hand's palm is about the arm's own middle
 	var face: float = float(handle.hx) if holds else -PALM_T * 0.5
 	var mid := face + PALM_T * 0.5
 	_palm(mid, shape, coarse)
-	for i in 4:
+	if coarse:
+		# from afar four fingers are one block with three dark lines in it
+		_finger(Vector3(mid - 0.001, -0.0985 - _drop, 0.0), [0.0440, 0.0280, 0.0240], _bends(shape, 1, mid, handle, slant, sh), 0.0, 0.0900, 1, true)
+	for i in (0 if coarse else 4):
 		var f: Dictionary = FINGERS[i]
 		var l: Array = f.l
-		if lost > 0 and i < lost:
+		if lost > 0 and i >= 4 - lost:
 			l = [float(l[0]) * 0.45]
-		var root_p := Vector3(mid - 0.001, -float(f.y), f.z)
-		var bends: Array = []
-		if holds:
-			bends = _wrap(root_p, l, float(f.z), handle, slant, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
-		elif shape == &"draw":
-			# three fingers hooked under the string at their first joint, the little one folded
-			bends = [0.30, 1.50, 0.75] if i < 3 else [0.95, 1.55, 0.9]
-		elif shape == &"cast":
-			bends = [[0.10, 0.25, 0.15], [0.02, 0.18, 0.12], [0.12, 0.30, 0.20], [0.25, 0.42, 0.25]][i]
-		else:
-			bends = [[0.22, 0.34, 0.20], [0.28, 0.40, 0.24], [0.34, 0.46, 0.26], [0.40, 0.52, 0.28]][i]
+		var root_p := Vector3(mid - 0.001, -float(f.y) - _drop, f.z)
+		var bends := _bends(shape, i, mid, handle, slant, sh)
 		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else 0.0)
 		_finger(root_p, l, bends, fan, f.w, i, coarse)
 	_thumb(shape, handle, slant, mid, coarse)
 	_wrist(mid, coarse)
 
 
-## Bends (radians, toward the palm) that lay each segment on the handle: the furthest each can turn before its pad
+## How far each segment of finger i bends (radians, toward the palm).
+func _bends(shape: StringName, i: int, mid: float, handle: Dictionary, slant: float, sh: Dictionary) -> Array:
+	var f: Dictionary = FINGERS[i]
+	if not handle.is_empty():
+		return _wrap(Vector3(mid - 0.001, -float(f.y) - _drop, f.z), f.l, float(f.z), handle, slant, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
+	if shape == &"draw":
+		# three fingers hooked under the string at their first joint, the little one folded
+		return [0.30, 1.50, 0.75] if i < 3 else [0.95, 1.55, 0.9]
+	if shape == &"cast":
+		return [[0.10, 0.25, 0.15], [0.02, 0.18, 0.12], [0.12, 0.30, 0.20], [0.25, 0.42, 0.25]][i]
+	return [[0.22, 0.34, 0.20], [0.28, 0.40, 0.24], [0.34, 0.46, 0.26], [0.40, 0.52, 0.28]][i]
+
+
+## Bends that lay each segment on the handle: the furthest each can turn before its pad
 ## would enter it.
 func _wrap(at: Vector3, l: Array, z: float, handle: Dictionary, slant: float, loose: float) -> Array:
-	var c := Vector2(0.0, -FIST - z * tan(slant))
+	var c := Vector2(0.0, -FIST - _drop - z * tan(slant))
 	var hx := float(handle.hx) + GAP
 	var hy := float(handle.hy) / cos(slant) + GAP
 	var out: Array = []
@@ -210,22 +274,28 @@ func _finger(at: Vector3, l: Array, bends: Array, fan: float, w: float, i: int, 
 		if last:
 			c -= d * 0.005
 		rings.append(_ring(c, side, back, hw, proud, flat, coarse))
-		if last:
+		if last and not coarse:
 			rings.append(_ring(pts[j], side, back, hw * 0.66, ht * 0.55, ht * 0.72, coarse))
 	var n: int = (rings[0] as PackedVector3Array).size()
 	for j in rings.size() - 1:
 		var a: PackedVector3Array = rings[j]
 		var b: PackedVector3Array = rings[j + 1]
 		var mid := (_mean(a) + _mean(b)) * 0.5
-		if dress.kind == &"plate" and not coarse:
-			a = _swell(a, 1.13)                       # each lame stands out over the next
+		if kind == &"plate" and not coarse:
+			a = _swell(a, 1.16)                       # each lame stands out over the next
 		for s in n:
 			var t := (s + 1) % n
 			var tone := _finger_tone(s, n, j, i, rings.size())
-			if s == 4 and j == rings.size() - 3 and n == 8 and dress.kind == &"skin" and l.size() == 3:
+			if n == 4 and (s == 2 or s == 0) and j > 0:
+				for q in 4:
+					var dark := 0.0 if q % 2 == 0 else 0.35
+					_quad(a[s].lerp(a[t], q / 4.0), a[s].lerp(a[t], (q + 1) / 4.0), b[s].lerp(b[t], (q + 1) / 4.0), b[s].lerp(b[t], q / 4.0), mid, tone + dark)
+			elif kind == &"plate" and not coarse and s in [3, 4, 5]:
+				_lame(a[s], a[t], b[t], b[s], mid, tone)
+			elif s == 4 and j == rings.size() - 3 and n == 8 and kind == &"skin" and l.size() == 3:
 				_nail(a[s], a[t], b[t], b[s], mid, tone)
 			else:
-				_quad(a[s], a[t], b[t], b[s], mid, tone, dress.ramp)
+				_quad(a[s], a[t], b[t], b[s], mid, tone)
 		if j > 0 and j <= l.size():
 			var db := (backs[j] + backs[mini(j + 1, backs.size() - 1)]).normalized()
 			pads.append(mid - db * THICK * 0.5 * (1.0 - 0.07 * (j - 0.5)))
@@ -285,7 +355,7 @@ func _palm(mid: float, shape: StringName, coarse: bool) -> void:
 		# the end of the palm runs along the knuckles, not square
 		var lean := 0.0105 if float(r[0]) > 0.09 else (0.004 if float(r[0]) > 0.06 else 0.0)
 		for q: Array in ([[z0 + 0.007, -1.0], [z1 - 0.007, -1.0], [z1, -0.4], [z1, 0.35], [z1 - 0.010, 0.92], [0.0, 1.10], [z0 + 0.010, 0.88], [z0, 0.3], [z0, -0.4]] if not coarse else [[z0, -1.0], [z1, -1.0], [z1, 0.8], [z0, 0.8]]):
-			ring.append(Vector3(float(r[4]) + float(q[1]) * ht, -float(r[0]) - lean * (float(q[0]) / 0.045 + (0.15 if absf(float(q[0])) < 0.02 else 0.0)), q[0]))
+			ring.append(Vector3(float(r[4]) + float(q[1]) * ht, -float(r[0]) - (_drop if float(r[0]) > 0.01 else 0.0) - lean * (float(q[0]) / 0.045 + (0.15 if absf(float(q[0])) < 0.02 else 0.0)), q[0]))
 		rings.append(ring)
 	var n: int = (rings[0] as PackedVector3Array).size()
 	for j in rings.size() - 1:
@@ -299,10 +369,10 @@ func _palm(mid: float, shape: StringName, coarse: bool) -> void:
 				tone += [0.5, 0.25, 0.0, 0.4][s]
 			else:
 				tone += [0.55, 0.45, 0.25, 0.1, -0.12, -0.05, 0.15, 0.45, 0.6][s]
-			if not coarse and (s == 4 or s == 5) and j > 0 and dress.kind == &"glove":
+			if not coarse and (s == 4 or s == 5) and j > 0 and kind == &"glove":
 				_seamed(a[s], a[u], b[u], b[s], mid_p, tone, 0.34 if s == 4 else 0.64)
 			else:
-				_quad(a[s], a[u], b[u], b[s], mid_p, tone, dress.ramp)
+				_quad(a[s], a[u], b[u], b[s], mid_p, tone)
 	_cap(rings[-1], _mean(rings[-2]), 1.5)
 
 
@@ -310,41 +380,48 @@ func _palm(mid: float, shape: StringName, coarse: bool) -> void:
 func _seamed(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone: float, at: float) -> void:
 	var cut: Array[float] = [0.0, at, at + 0.055, 1.0]
 	for i in 3:
-		_quad(a.lerp(b, cut[i]), a.lerp(b, cut[i + 1]), d.lerp(c, cut[i + 1]), d.lerp(c, cut[i]), inside, tone + (1.35 if i == 1 else 0.0), dress.ramp)
+		_quad(a.lerp(b, cut[i]), a.lerp(b, cut[i + 1]), d.lerp(c, cut[i + 1]), d.lerp(c, cut[i]), inside, tone + (1.35 if i == 1 else 0.0))
+
+
+## A gauntlet's plate: a bright lip where it overlaps the one before, its own face, the dark under the next.
+func _lame(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone: float) -> void:
+	var cut: Array[float] = [0.0, 0.16, 0.86, 1.0]
+	var tones: Array[float] = [-0.9, 0.0, 1.5]
+	for i in 3:
+		_quad(a.lerp(d, cut[i]), b.lerp(c, cut[i]), b.lerp(c, cut[i + 1]), a.lerp(d, cut[i + 1]), inside, tone + tones[i])
 
 
 ## The last plane of a bare finger's back carries the nail.
 func _nail(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone: float) -> void:
 	var m0 := a.lerp(d, 0.42)
 	var m1 := b.lerp(c, 0.42)
-	_quad(a, b, m1, m0, inside, tone, dress.ramp)
-	_face(PackedVector3Array([m0, m1, c, d]), inside, shade(dress.ramp, tone).lerp(Color(0.86, 0.66, 0.58), 0.45))
+	_quad(a, b, m1, m0, inside, tone)
+	_face(PackedVector3Array([m0, m1, c, d]), inside, NAIL + tone)
 
 
 func _thumb(shape: StringName, handle: Dictionary, slant: float, mid: float, coarse: bool) -> void:
 	var pts: Array
 	if not handle.is_empty():
-		# over the fingers: past the handle on its arm side, then down across the first two
+		# over the fingers: past the handle on its arm side, then down across the first two, resting on them
 		var hx: float = handle.hx
-		var front := -hx - THICK * 1.02
-		var thin := hx < 0.012
+		var front := -hx - THICK - 0.0095
 		if shape == &"bow":
-			pts = [[mid - 0.010, -0.026, 0.026], [0.004, -0.044, 0.050], [-hx * 0.9 - 0.004, -0.058 , 0.058], [-hx - 0.016, -0.078, 0.046]]
-		elif thin:
+			pts = [[mid - 0.012, -0.026, 0.022], [0.002, -0.042, 0.046], [-hx - 0.006, -0.056, 0.050], [-hx - 0.016, -0.078, 0.040]]
+		elif shape == &"thin":
 			# along the top of a rein, pressing it onto the first finger
-			pts = [[mid - 0.008, -0.026, 0.026], [0.000, -0.047, 0.047], [-0.010, -0.066, 0.056], [-0.016, -0.090, 0.050]]
+			pts = [[mid - 0.010, -0.026, 0.022], [0.000, -0.045, 0.043], [-0.010, -0.064, 0.050], [-0.016, -0.090, 0.046]]
 		else:
-			pts = [[mid - 0.012, -0.024, 0.024], [-0.004, -0.038, 0.047], [front - 0.002, -0.054, 0.046], [front - 0.0085, -0.083, 0.021]]
+			pts = [[mid - 0.014, -0.022, 0.018], [-0.003, -0.036, 0.040], [front + 0.004, -0.053, 0.040], [front, -0.078, 0.008]]
 	elif shape == &"draw":
-		pts = [[mid - 0.006, -0.026, 0.026], [-0.010, -0.050, 0.040], [-0.028, -0.074, 0.030], [-0.034, -0.092, 0.012]]
+		pts = [[mid - 0.008, -0.026, 0.022], [-0.010, -0.050, 0.038], [-0.028, -0.074, 0.030], [-0.034, -0.092, 0.012]]
 	elif shape == &"cast":
-		pts = [[mid - 0.004, -0.026, 0.026], [-0.012, -0.050, 0.056], [-0.020, -0.078, 0.076], [-0.026, -0.103, 0.088]]
+		pts = [[mid - 0.008, -0.026, 0.020], [-0.010, -0.050, 0.052], [-0.020, -0.078, 0.076], [-0.026, -0.103, 0.088]]
 	else:
-		pts = [[mid - 0.004, -0.026, 0.026], [-0.012, -0.052, 0.050], [-0.020, -0.082, 0.058], [-0.026, -0.109, 0.055]]
-	var w := [0.0190, 0.0150, 0.0126, 0.0110]
+		pts = [[mid - 0.008, -0.026, 0.020], [-0.010, -0.052, 0.046], [-0.020, -0.082, 0.058], [-0.026, -0.109, 0.055]]
+	var w := [0.0215, 0.0172, 0.0132, 0.0114]
 	var p: Array[Vector3] = []
 	for q: Array in pts:
-		p.append(Vector3(q[0], q[1], q[2]))
+		p.append(Vector3(q[0], float(q[1]) - _drop, q[2]))
 	# the nail looks away from the fist (held) or out to the side (open)
 	var out_way := Vector3(-0.55, 0.15, 1.0) if not handle.is_empty() and shape != &"thin" else Vector3(0.75, 0.1, 0.8)
 	var rings: Array = []
@@ -369,29 +446,29 @@ func _thumb(shape: StringName, handle: Dictionary, slant: float, mid: float, coa
 		var mid_p := (_mean(a) + _mean(b)) * 0.5
 		for s in n:
 			var t := (s + 1) % n
-			_quad(a[s], a[t], b[t], b[s], mid_p, _finger_tone(s, n, j + 1, 0, rings.size()) - 0.05, dress.ramp)
+			_quad(a[s], a[t], b[t], b[s], mid_p, _finger_tone(s, n, j + 1, 0, rings.size()) - 0.05)
 	_cap(rings[-1], _mean(rings[-2]), 0.95)
 
 
 ## The wrist goes up into the sleeve or the cuff; a glove has a turned cuff of its own.
 func _wrist(mid: float, coarse: bool) -> void:
 	var rows := [[0.030, 0.0185, 0.0230, 0.0], [0.006, 0.0190, 0.0245, mid * 0.2], [-0.012, 0.0185, 0.0270, mid * 0.45]]
-	_sleeve(rows, 8, 1.1, dress.ramp, coarse)
+	_sleeve(rows, 8, 1.1, coarse)
 
 
 ## The turned cuff of a glove, or a gauntlet's flared one. It sits on the end of the SLEEVE (the forearm's bone), so it
 ## stays on the wrist while the hand turns in it. Same frame as the hand: the wrist joint.
 func _cuff(coarse: bool) -> void:
-	if dress.kind == &"plate":
-		_sleeve([[0.080, 0.0385, 0.0405, 0.0], [0.081, 0.0435, 0.0455, 0.0], [0.074, 0.0430, 0.0450, 0.0]], 8, 0.3, dress.trim, coarse)
-		_sleeve([[0.074, 0.0425, 0.0445, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, dress.trim, coarse)
-		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.010, 0.0285, 0.0325, 0.0], [0.009, 0.0200, 0.0250, 0.0]], 8, 1.2, dress.trim, coarse)
+	if kind == &"plate":
+		_sleeve([[0.080, 0.0385, 0.0405, 0.0], [0.082, 0.0465, 0.0485, 0.0], [0.074, 0.0455, 0.0475, 0.0]], 8, -0.8, coarse)
+		_sleeve([[0.074, 0.0440, 0.0460, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, coarse)
+		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.010, 0.0285, 0.0325, 0.0], [0.009, 0.0200, 0.0250, 0.0]], 8, 1.2, coarse)
 		return
-	_sleeve([[0.050, 0.0290, 0.0300, 0.0], [0.051, 0.0345, 0.0360, 0.0], [0.044, 0.0345, 0.0360, 0.0]], 8, 2.0, dress.trim, coarse)
-	_sleeve([[0.044, 0.0340, 0.0355, 0.0], [0.012, 0.0288, 0.0322, 0.0], [0.011, 0.0200, 0.0250, 0.0]], 8, 0.7, dress.trim, coarse)
+	_sleeve([[0.050, 0.0290, 0.0300, 0.0], [0.051, 0.0345, 0.0360, 0.0], [0.044, 0.0345, 0.0360, 0.0]], 8, 2.0, coarse)
+	_sleeve([[0.044, 0.0340, 0.0355, 0.0], [0.012, 0.0288, 0.0322, 0.0], [0.011, 0.0200, 0.0250, 0.0]], 8, 0.7, coarse)
 
 
-func _sleeve(rows: Array, sides: int, tone: float, ramp: Array, coarse: bool) -> void:
+func _sleeve(rows: Array, sides: int, tone: float, coarse: bool) -> void:
 	var n := 6 if coarse else sides
 	var rings: Array = []
 	for r: Array in rows:
@@ -404,7 +481,7 @@ func _sleeve(rows: Array, sides: int, tone: float, ramp: Array, coarse: bool) ->
 		var mid_p := (_mean(rings[j]) + _mean(rings[j + 1])) * 0.5
 		for s in n:
 			var t := (s + 1) % n
-			_quad(rings[j][s], rings[j][t], rings[j + 1][t], rings[j + 1][s], mid_p, tone, ramp)
+			_quad(rings[j][s], rings[j][t], rings[j + 1][t], rings[j + 1][s], mid_p, tone)
 
 
 # ---------- faces ----------
@@ -418,21 +495,23 @@ static func _mean(p: PackedVector3Array) -> Vector3:
 
 ## A tone on the ramp: 0 its lightest, 1 the working tone.
 static func shade(ramp: Array, tone: float) -> Color:
+	if tone < 0.0:
+		return (ramp[0] as Color).lerp(Color(1, 1, 1), -0.35 * tone)      # a bright lip
 	var t := clampf(tone, 0.0, ramp.size() - 1.0)
 	var i := mini(int(t), ramp.size() - 2) if ramp.size() > 1 else 0
 	return (ramp[i] as Color).lerp(ramp[mini(i + 1, ramp.size() - 1)], t - i)
 
 
 ## One flat face, turned to look away from `inside`.
-func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone: float, ramp: Array) -> void:
-	_face(PackedVector3Array([a, b, c, d]), inside, shade(ramp, tone))
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, inside: Vector3, tone: float) -> void:
+	_face(PackedVector3Array([a, b, c, d]), inside, tone)
 
 
 func _cap(ring: PackedVector3Array, inside: Vector3, tone: float) -> void:
-	_face(ring, inside, shade(dress.ramp, tone))
+	_face(ring, inside, tone)
 
 
-func _face(p: PackedVector3Array, inside: Vector3, col: Color) -> void:
+func _face(p: PackedVector3Array, inside: Vector3, tone: float) -> void:
 	var m := _mean(p)
 	var n := Vector3.ZERO
 	for i in p.size():
@@ -451,8 +530,7 @@ func _face(p: PackedVector3Array, inside: Vector3, col: Color) -> void:
 	for q: Vector3 in p:
 		verts.append(Vector3(-q.x if _mirror else q.x, q.y, q.z) * _k)
 		norms.append(n)
-		cols.append(col)
-		uvs.append(Vector2(0.0, dress.get("surface", 8.0)))
+		tones.append(tone)
 	for i in range(1, p.size() - 1):
 		# Godot's front faces run clockwise seen from outside
 		idx.append_array(PackedInt32Array([base, base + i, base + i + 1] if flip else [base, base + i + 1, base + i]))

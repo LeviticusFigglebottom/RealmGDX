@@ -36,10 +36,8 @@ const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const SHOULDER_R := Vector3(0.80, -1.30, -0.10)   # where the right arm comes from (off-screen, low right)
 const SHOULDER_L := Vector3(-0.80, -1.30, -0.10)
-## The wrist: 0 = the forearm stands square to the weapon (a rigid fist), 1 = it points straight back at the
-## shoulder whatever the weapon does. In between, the forearm rises from the corner and the blade still
-## points where the pose says.
-const WRIST_FLEX := 0.55
+## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
+const WRIST_MAX := 0.96             # radians (55 degrees): how far the sleeve leaves the hand's line
 const FP_KITS: Array[StringName] = [&"one_hand", &"shield", &"two_hand", &"polearm", &"bow", &"staff", &"dagger"]
 
 ## Viewmodel poses (anchor space). Blade family; the heavy family uses the same keys moved down (HEAVY_OFF).
@@ -172,8 +170,8 @@ var attached_camera: Camera3D      # main Camera3D currently driving this viewmo
 var anchor: Node3D
 var arm_r: Node3D                  # origin = the right fist's wrist joint; -y along the forearm to the fist
 var arm_l: Node3D
-var _fist_l: MeshInstance3D         # the sculpted left hand, closed and open (one of them shows)
-var _open_l: MeshInstance3D
+var _hand_shape := {}              # what each hand shows, or will when its meshes are in
+var _hand_meshes := {}             # "_r" / "_l" -> {shape: ArrayMesh}
 var weapon: Node3D
 var shield: Node3D                 # the off-hand shield (set_shield), on the left forearm or fist
 var family := &""
@@ -345,12 +343,26 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 	for side: String in ["_r", "_l"]:
 		var arm := arm_r if side == "_r" else arm_l
 		var hand_j: Vector3 = joints[StringName("hand" + side)]
-		if not job.meshes.has(StringName("hand" + side)):
+		if not job.meshes.has(StringName("lower_arm" + side)):
 			continue
-		for c: Node in arm.get_children():
+		var fore := arm.get_node("Fore") as Node3D
+		for c: Node in arm.get_children() + fore.get_children():
 			if c is MeshInstance3D:
 				c.free()
-		for b: String in ["hand", "lower_arm", "upper_arm"]:
+		var shapes := {}
+		for shape: StringName in HandMesh.SHAPES:
+			shapes[shape] = job.meshes.get(StringName("hand%s_%s" % [side, shape]))
+		_hand_meshes[side] = shapes
+		var hand := MeshInstance3D.new()
+		hand.name = "Hand"
+		arm.add_child(hand)
+		_set_hand(side, _hand_shape.get(side, &"open"))
+		if job.meshes.has(StringName("hand%s_cuff" % side)):
+			var cuff := MeshInstance3D.new()
+			cuff.mesh = job.meshes[StringName("hand%s_cuff" % side)]
+			cuff.set_surface_override_material(0, _vm_mat)
+			fore.add_child(cuff)
+		for b: String in ["lower_arm", "upper_arm"]:
 			var key := StringName(b + side)
 			if job.meshes.has(key):
 				var mi := MeshInstance3D.new()
@@ -362,22 +374,31 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 					var elbow := ((joints[StringName("lower_arm" + side)] as Vector3) - hand_j).y * S
 					mi.scale.y = SLEEVE_LONG
 					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
-				arm.add_child(mi)
-				if key == &"hand_l":
-					_fist_l = mi
-		if side == "_l" and job.meshes.has(&"hand_l_open"):
-			_open_l = MeshInstance3D.new()
-			_open_l.mesh = job.meshes[&"hand_l_open"]
-			_open_l.set_surface_override_material(0, _vm_mat)
-			_open_l.visible = false
-			arm.add_child(_open_l)
+				fore.add_child(mi)
 		apply_viewmodel_shader(arm)
+
+
+## Shows one shape of hand (HandMesh.SHAPES); nothing to do until the sculpted arms are in.
+func _set_hand(side: String, shape: StringName) -> void:
+	_hand_shape[side] = shape
+	var arm := arm_r if side == "_r" else arm_l
+	var hand := arm.get_node_or_null("Hand") as MeshInstance3D
+	if hand == null or not _hand_meshes.has(side):
+		return
+	var m: ArrayMesh = _hand_meshes[side].get(shape)
+	if hand.mesh != m:
+		hand.mesh = m
+		if m != null:
+			hand.set_surface_override_material(0, _vm_mat)
 
 
 func _make_arm(side: StringName) -> Node3D:
 	var arm := Node3D.new()
 	arm.name = "Arm" + String(side)
 	anchor.add_child(arm)
+	var fore := Node3D.new()                         # the sleeve: it turns about the wrist toward the shoulder
+	fore.name = "Fore"
+	arm.add_child(fore)
 	var joints: Dictionary = _desc.get("joints", {}) as Dictionary
 	var parts_dict: Dictionary = _desc.get("parts", {}) as Dictionary
 	var hand_key := StringName("hand" + String(side))
@@ -397,7 +418,7 @@ func _make_arm(side: StringName) -> Node3D:
 			for i in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(i, _vm_glow_mat if mi.mesh.surface_get_name(i) == "glow" else _vm_mat)
 			mi.position = ((joints[b] as Vector3) - hand_j + Vector3(0, float(e[1]), 0)) * S
-			arm.add_child(mi)
+			(arm if e[0] == &"hand" else fore).add_child(mi)
 	var sock := Node3D.new()
 	sock.name = "Socket"
 	sock.basis = VoxelGear.GRIP_FRAME
@@ -411,7 +432,7 @@ func _make_arm(side: StringName) -> Node3D:
 		var fore_j: Vector3 = joints.get(&"lower_arm_l", hand_j + Vector3(0, 2, 0))
 		_shield_mount.position = ((fore_j - hand_j) + VoxelRig.SHIELD_MOUNT) * S
 		_shield_mount.basis = VoxelGear.FOREARM_FRAME
-		arm.add_child(_shield_mount)
+		fore.add_child(_shield_mount)
 	apply_viewmodel_shader(arm)
 	return arm
 
@@ -809,11 +830,10 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 
 	# The off hand first (a bow in it decides where the string hand goes).
 	var off := _off_kit()
-	if is_instance_valid(_open_l) and is_instance_valid(_fist_l):
-		# an empty hand hangs open; it closes on a bow, a shield's strap, a haft or the reins
-		var closed := off != &"empty" or shield != null or _ride_cur > 0.5
-		_fist_l.visible = closed
-		_open_l.visible = not closed
+	var main_shape := HandMesh.shape_for(weapon)
+	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
+		else &"thin" if _ride_cur > 0.5 else &"cast" if fp_kit == &"staff" else &"open")
+	_set_hand("_r", (&"draw" if draw > 0.02 else &"open") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
 		var rows: Dictionary = OFF_POSES[off]
 		var lt: Dictionary = rows.get(state, rows[&"ready"])
@@ -831,32 +851,42 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var lz := (_cur_l.up as Vector3) - ly * (_cur_l.up as Vector3).dot(ly)
 		lz = lz.normalized() if lz.length_squared() > 0.0001 else Vector3.UP
 		var lbas := Basis(ly.cross(lz).normalized(), ly, lz)
-		var hold := Basis.IDENTITY
+		# the fist: square to what it holds (a strapped shield's hand just continues the arm)
+		var hand := lbas
 		if _cur_l.has("aim"):
 			var hy := -(_cur_l.aim as Vector3).normalized()
 			var hz := (_cur_l.up as Vector3) - hy * (_cur_l.up as Vector3).dot(hy)
 			hz = hz.normalized() if hz.length_squared() > 0.0001 else lz
-			hold = lbas.inverse() * Basis(hy.cross(hz), hy, hz)
-		(arm_l.get_node("Socket") as Node3D).basis = hold * VoxelGear.GRIP_FRAME
-		arm_l.transform = Transform3D(lbas, lgrip - lbas * (arm_l.get_node("Socket") as Node3D).position)
+			hand = Basis(hy.cross(hz), hy, hz) * RigPoseKit.UNSLANT
+		arm_l.transform = Transform3D(hand, lgrip - hand * (arm_l.get_node("Socket") as Node3D).position)
+		_point_sleeve(arm_l, arm_l.position + ly)
 
+	var string_w := 0.0
+	var on_string := Transform3D.IDENTITY
 	if fp_kit == &"bow" and weapon != null and draw > 0.02:
 		# The string hand takes the string where the bow has it, the forearm coming from the right shoulder.
 		var nock := weapon.get_node_or_null("StringNock") as Node3D
 		if nock != null:
-			var np: Vector3 = arm_l.transform * (arm_l.get_node("Socket") as Node3D).transform * weapon.transform * nock.position
-			var aim: Vector3 = (arm_l.transform.basis * (arm_l.get_node("Socket") as Node3D).basis).z.normalized()   # item +Z: where it shoots
-			grip = grip.lerp(np, smoothstep(0.0, 0.35, draw))
-			blade_dir = blade_dir.slerp((aim + Vector3(0, 0.6, 0)).normalized(), smoothstep(0.0, 0.35, draw)).normalized()
-	if fp_kit == &"bow" and weapon != null:
-		grip += _bow_fp(grip)
+			var bow_at := arm_l.transform * (arm_l.get_node("Socket") as Node3D).transform * weapon.transform
+			var np := bow_at * nock.position
+			var up := bow_at.basis.y.normalized()
+			var y := SHOULDER_R - np
+			y = (y - up * y.dot(up)).normalized()
+			var hb := Basis(y.cross(up), y, up)                # the string across the fingers, the thumb up
+			on_string = Transform3D(hb, np - hb * HandMesh.string_at(true, _hand_size()))
+			string_w = smoothstep(0.0, 0.35, draw)
+	var shake := _bow_fp(grip) if fp_kit == &"bow" and weapon != null else Vector3.ZERO
 
-	_place(arm_r, grip, blade_dir, SHOULDER_R, true, _edge_lead(grip, blade_dir, dt))
+	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, _edge_lead(grip, blade_dir, dt))
+	if string_w > 0.0:
+		on_string.origin += shake
+		arm_r.transform = arm_r.transform.interpolate_with(on_string, string_w)
+		_point_sleeve(arm_r, SHOULDER_R)
 	if off == &"" and weapon != null and arm_l.visible:
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
 			var gl_anchor: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform * gl.position
-			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L, false)
+			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L)
 
 
 ## Single-edged gear: the edge must lead. The rest of the edged gear may lead with either edge (or face).
@@ -1170,10 +1200,8 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back
-## toward `shoulder`. The hand's own frame is square to the weapon; the forearm is turned WRIST_FLEX of the
-## way from there toward the shoulder (the wrist bends), and the socket is turned back by the same amount
-## so the weapon points exactly along `blade`.
-func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, holds := true, lead := Vector3.ZERO) -> void:
+## toward `shoulder`. The weapon lies slanted in the hand (VoxelGear.GRIP_SLANT) and never turns in it; the wrist bends.
+func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead := Vector3.ZERO) -> void:
 	var z := blade.normalized()
 	var back := (shoulder - grip).normalized()       # fist -> elbow: the hand's +y
 	var y := back - z * back.dot(z)
@@ -1191,16 +1219,24 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, holds
 			y = y.slerp(-e.normalized(), minf(w, 1.0)).normalized()
 			y = (y - z * y.dot(z)).normalized()
 	var x := y.cross(z).normalized()
-	var hold := Basis(x, y, z)                       # the rigid fist: what the weapon is held in
-	var sock := arm.get_node("Socket") as Node3D
-	var ay := back if not holds else y.slerp(back, WRIST_FLEX).normalized()
-	var az := z - ay * z.dot(ay)
-	if az.length_squared() < 0.0004:
-		az = hold.x.cross(ay)
-	az = az.normalized()
-	var bas := Basis(ay.cross(az).normalized(), ay, az)
-	sock.basis = ((bas.inverse() * hold) if holds else Basis.IDENTITY) * VoxelGear.GRIP_FRAME
-	arm.transform = Transform3D(bas, grip - bas * sock.position)
+	var bas := Basis(x, y, z) * RigPoseKit.UNSLANT    # the weapon lies slanted in the rigid fist
+	arm.transform = Transform3D(bas, grip - bas * (arm.get_node("Socket") as Node3D).position)
+	_point_sleeve(arm, shoulder)
+
+
+## Turns the sleeve about the wrist toward `to` (anchor space), no further than a wrist bends.
+func _point_sleeve(arm: Node3D, to: Vector3) -> void:
+	var y := arm.transform.basis.y.normalized()
+	var back := (to - arm.position).normalized()
+	var a := y.cross(back)
+	var turn := Basis.IDENTITY
+	if a.length_squared() > 1e-6:
+		turn = Basis(a.normalized(), minf(y.angle_to(back), WRIST_MAX))
+	(arm.get_node("Fore") as Node3D).basis = arm.transform.basis.inverse() * turn * arm.transform.basis
+
+
+func _hand_size() -> float:
+	return float((_desc.get("physique", {}) as Dictionary).get("hand", RigPhysique.HAND)) / RigPhysique.HAND
 
 
 ## Screen coverage of the viewmodel (fraction of the screen, 0..1) rasterised on a coarse grid from the

@@ -51,18 +51,18 @@ func _run() -> void:
 		var pivot := Node3D.new()
 		stage.add_child(pivot)
 		var wear := HandMesh.wear_of(model.sculpt)
-		var h := HandMesh.build(StringName(row[0]), right, 1.0, wear)
+		var h := HandMesh.build(StringName(row[0]), right, 1.0, wear.kind)
 		var mi := MeshInstance3D.new()
 		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h.arrays())
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, h.arrays(wear))
 		m.surface_set_material(0, RigBake.material())
 		mi.mesh = m
 		pivot.add_child(mi)
 		print(r, " triangles ", h.idx.size() / 3)
-		if wear.has("trim"):
+		if wear.kind != &"skin":
 			var cuff := MeshInstance3D.new()
 			var cm := ArrayMesh.new()
-			cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, HandMesh.build(&"cuff", right, 1.0, wear).arrays())
+			cm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, HandMesh.build(&"cuff", right, 1.0, wear.kind).arrays(wear))
 			cm.surface_set_material(0, RigBake.material())
 			cuff.mesh = cm
 			pivot.add_child(cuff)
@@ -73,8 +73,7 @@ func _run() -> void:
 		pivot.add_child(fore)
 		if row[1] != "":
 			var item: Node3D = VoxelGear.build_weapon(row[1])
-			var slant: float = HandMesh.SHAPES[StringName(row[0])].get("slant", 0.0)
-			item.transform = Transform3D(Basis(Vector3.RIGHT, slant) * VoxelGear.GRIP_FRAME, Vector3(0, -HandMesh.FIST, 0))
+			item.transform = Transform3D(VoxelGear.GRIP_FRAME, Vector3(0, -HandMesh.FIST, 0))
 			pivot.add_child(item)
 		for s in SIDES.size():
 			var dir: Vector3 = SIDES[s]

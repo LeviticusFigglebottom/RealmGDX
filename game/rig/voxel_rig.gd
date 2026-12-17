@@ -87,6 +87,7 @@ var _flash := &""        # a mood that passes (a blow taken), until _flash_ms
 var _flash_ms := 0
 var _talk_ms := 0
 var _actor: Node         # the RigActor this is the body of, once found
+var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 
@@ -415,10 +416,26 @@ func _face_step() -> void:
 
 
 func _hands_step() -> void:
-	var slot_r := held(&"weapon_r") != null
-	var slot_l := held(&"weapon_l") != null
-	_show(&"hand_r", &"hand_r_grip" if slot_r or _grip_r else &"hand_r_open")
-	_show(&"hand_l", &"hand_l_grip" if slot_l or _grip_l else &"hand_l_open")
+	var main := held(&"weapon_r")
+	var off := held(&"weapon_l")
+	var right := HandMesh.shape_for(main)
+	if main == null and reins:
+		right = &"thin"
+	elif main == null and off != null and off.has_method(&"set_draw_amount"):
+		right = &"draw" if _grip_r else &"open"
+	var left := HandMesh.shape_for(off)
+	if off == null:
+		if reins:
+			left = &"thin"
+		elif _grip_l:
+			left = right
+		elif main != null and float(main.get(&"charge_amount") if main.get(&"charge_amount") != null else 0.0) > 0.05:
+			left = &"cast"
+	if not _full:
+		right = HandMesh.FAR[right]
+		left = HandMesh.FAR[left]
+	_show(&"hand_r", StringName("hand_r_" + right))
+	_show(&"hand_l", StringName("hand_l_" + left))
 
 
 func _show(part: StringName, bone: StringName) -> void:
@@ -527,6 +544,7 @@ func set_pose(pose: Dictionary) -> void:
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
+	reins = pose.has(&"reins")
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
@@ -577,14 +595,46 @@ func _gear_ik(g: Vector3) -> void:
 				var fk_fist := hand_l.global_position + (hand_l.global_position - elbow).normalized() * FIST_DROP * S
 				target = fk_fist.lerp(target, g.x)
 				pole = elbow.lerp(pole, g.x)
-			reach(&"_l", target, pole, FIST_DROP * S, 1.4 * S)
+			# A hand that lies on the haft reaches less far than a straight one: slide it on until it is really there.
+			var least := minf(GRIP_MIN * S, y_full)
+			while _take(&"_l", target, main.global_transform.basis.y, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true) > 0.003 \
+					and g.x > 0.999 and grip.position.y > least + 0.001:
+				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
+				target = grip.global_position
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.9, 0.1, -0.35), FIST_DROP * S, 1.4 * S)
+			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * Vector3(-0.9, 0.1, -0.35), 1.0,
+				HandMesh.string_at(true, float((desc.get("physique", {}) as Dictionary).get("hand", RigPhysique.HAND)) / RigPhysique.HAND), false)
+
+
+## Puts a hand ON something long: `at` (world) comes to the point `hook` of the hand, the thing's direction `axis` lies
+## across the palm with the thumb toward its head, and round it the hand turns the way that bends the wrist least. The
+## arm then reaches for that wrist. `w` = how far the hand has left the way the pose held it. `slant`: lies as a
+## handle does (VoxelGear.GRIP_SLANT); a bowstring lies straight across the fingers. Returns by how much (m) the arm was
+## too short.
+func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float, hook: Vector3, slant: bool) -> float:
+	var hand: Node3D = bones[StringName("hand" + side)]
+	var lo: Node3D = bones[StringName("lower_arm" + side)]
+	var size := global_transform.basis.get_scale().y
+	var was := hand.global_transform.basis.orthonormalized()
+	axis = axis.normalized()
+	var turned := was
+	for i in 3:
+		var back := (lo.global_position - at).normalized()
+		var y := back - axis * back.dot(axis)
+		y = y.normalized() if y.length_squared() > 0.001 else (was.y - axis * was.y.dot(axis)).normalized()
+		turned = Basis(y.cross(axis), y, axis)
+		if slant:
+			turned = turned * RigPoseKit.UNSLANT
+		if w < 0.999:
+			turned = was.slerp(turned, w)
+		reach(side, at - turned * hook * size, pole, 0.0, 1.4 * S)
+	hand.global_basis = turned.scaled(Vector3.ONE * size) * (_bind_inv.get(StringName("hand" + side), Basis.IDENTITY) as Basis)
+	return hand.global_position.distance_to(at - turned * hook * size)
 
 
 func _held_with(method: StringName) -> Node3D:

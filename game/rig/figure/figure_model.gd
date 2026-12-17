@@ -88,7 +88,7 @@ func bake_base(groups: Array) -> void:
 		if base.has(k):
 			continue
 		var set_b := _with_extras(bones, false)
-		base[k] = _mesh([s.call(&"bake", set_b, 2, _rest_face(), true), s.call(&"bake", set_b, 4, _rest_face(), true)], [EDGE_UNIT])
+		base[k] = _mesh([_handed(s.call(&"bake", set_b, 2, _rest_face(), true), bones, true), _handed(s.call(&"bake", set_b, 4, _rest_face(), true), bones, true)], [EDGE_UNIT])
 
 
 func bake_full(groups: Array) -> void:
@@ -98,8 +98,70 @@ func bake_full(groups: Array) -> void:
 		if full.has(k):
 			continue
 		var set_b := _with_extras(bones, false)
-		full[k] = _mesh([s.call(&"bake", _with_extras(bones, true), 1, PackedInt32Array(), true),
-			s.call(&"bake", set_b, 2, _rest_face(), true), s.call(&"bake", set_b, 4, _rest_face(), true)], [EDGE_HALF, EDGE_UNIT])
+		full[k] = _mesh([_handed(s.call(&"bake", _with_extras(bones, true), 1, PackedInt32Array(), true), bones, false),
+			_handed(s.call(&"bake", set_b, 2, _rest_face(), true), bones, true, true), _handed(s.call(&"bake", set_b, 4, _rest_face(), true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
+
+
+## Adds the hands (HandMesh) and the gloves' cuffs of a group's bones to its baked arrays. `far` draws the plain ones; the
+## far levels of a near mesh have every shape, for there a hand may be showing one the base mesh does not know.
+func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Array:
+	for side: String in ["_r", "_l"]:
+		var hand := FigureOps.bone_index(StringName("hand" + side))
+		if bones.has(hand):
+			for shape: StringName in HandMesh.SHAPES:
+				if not far or every or HandMesh.FAR[shape] == shape:
+					a = _join(a, hand_arrays(shape, side == "_r", far), FigureOps.bone_index(StringName("hand%s_%s" % [side, shape])), Vector3.ZERO)
+		var fore := FigureOps.bone_index(StringName("lower_arm" + side))
+		if bones.has(fore):
+			a = _join(a, hand_arrays(&"cuff", side == "_r", far), fore, (sculpt.joints[hand] - sculpt.joints[fore]) / 16.0)
+	return a
+
+
+## One hand of this person in a shape, or the cuff of his glove (&"cuff": none for bare hands); empty where a hand is lost.
+func hand_arrays(shape: StringName, right: bool, far := false) -> Array:
+	var wear := HandMesh.wear_of(sculpt)
+	var wounds: Dictionary = sculpt.spec.wounds
+	if (right and wounds.get("lost_hand", false)) or (shape == &"cuff" and wear.kind == &"skin"):
+		return []
+	var lost := 2 if right and wounds.get("lost_fingers", false) else 0
+	return HandMesh.build(shape, right, HandMesh.size_of(sculpt), wear.kind, far, lost).arrays(wear)
+
+
+static func _join(a: Array, b: Array, bone: int, at: Vector3) -> Array:
+	if b.is_empty():
+		return a
+	var v: PackedVector3Array = b[Mesh.ARRAY_VERTEX]
+	var n := v.size()
+	if at != Vector3.ZERO:
+		v = Transform3D(Basis.IDENTITY, at) * v
+	var on := PackedInt32Array()
+	on.resize(n * 4)
+	on.fill(bone)
+	var w := PackedFloat32Array()
+	w.resize(n * 4)
+	for i in n:
+		w[i * 4] = 1.0
+	var first := 0
+	if a.is_empty():
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_INDEX] = b[Mesh.ARRAY_INDEX]
+		for c: int in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
+			a[c] = b[c]
+		a[Mesh.ARRAY_BONES] = on
+		a[Mesh.ARRAY_WEIGHTS] = w
+		return a
+	first = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var idx: PackedInt32Array = (b[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+	for i in idx.size():
+		idx[i] += first
+	a[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX] + v
+	a[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX] + idx
+	for c: int in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
+		a[c] = a[c] + b[c]
+	a[Mesh.ARRAY_BONES] = a[Mesh.ARRAY_BONES] + on
+	a[Mesh.ARRAY_WEIGHTS] = a[Mesh.ARRAY_WEIGHTS] + w
+	return a
 
 
 ## One surface: the first arrays are drawn near, the rest are its LODs (their vertices follow in the same buffers).
@@ -126,9 +188,17 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 	return m
 
 
-## Unskinned mesh of one bone with its hand closed or open, in the bone's own space: the first-person arms.
-func bone_mesh(bone: StringName, grip := true) -> ArrayMesh:
-	var arr: Array = _grids().call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(grip, grip), false)
+## Unskinned mesh of one bone in the bone's own space: the first-person sleeves.
+func bone_mesh(bone: StringName) -> ArrayMesh:
+	return _plain(_grids().call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(), false))
+
+
+## Unskinned mesh of one hand in a shape, or of the cuff (about the wrist joint).
+func hand_mesh(shape: StringName, right: bool) -> ArrayMesh:
+	return _plain(hand_arrays(shape, right))
+
+
+static func _plain(arr: Array) -> ArrayMesh:
 	if arr.is_empty():
 		return null
 	var m := ArrayMesh.new()
@@ -162,11 +232,11 @@ class Job extends RefCounted:
 		model.release()
 
 
-## The hands and sleeves of one person for the first-person view, sculpted in the background; `ready` comes on the main
+## The hands and sleeves of one person for the first-person view, every shape of hand, made in the background; `ready` comes on the main
 ## thread when `meshes` {bone: ArrayMesh} can be used.
 class ArmJob extends Job:
 	signal ready
-	const BONES: Array[StringName] = [&"hand_r", &"lower_arm_r", &"upper_arm_r", &"hand_l", &"lower_arm_l", &"upper_arm_l"]
+	const BONES: Array[StringName] = [&"lower_arm_r", &"upper_arm_r", &"lower_arm_l", &"upper_arm_l"]
 	var meshes := {}
 
 	func run() -> void:
@@ -174,12 +244,14 @@ class ArmJob extends Job:
 		if model.sculpt.plan(rd):
 			model.ok = true
 			for b: StringName in BONES:
-				var m := model.bone_mesh(b, true)
+				var m := model.bone_mesh(b)
 				if m != null:
 					meshes[b] = m
-			var open := model.bone_mesh(&"hand_l", false)
-			if open != null:
-				meshes[&"hand_l_open"] = open
+			for side: String in ["_r", "_l"]:
+				for shape: StringName in HandMesh.SHAPES.keys() + [&"cuff"]:
+					var m := model.hand_mesh(shape, side == "_r")
+					if m != null:
+						meshes[StringName("hand%s_%s" % [side, shape])] = m
 			model.release()
 		emit_signal.call_deferred(&"ready")
 

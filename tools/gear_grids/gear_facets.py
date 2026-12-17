@@ -1,6 +1,6 @@
 """Faceted forms for the gear forge: the parts whose stepped edge would look false (blades, axe bits, hafts, bow
-limbs, shield faces) as low-poly geometry with crisp planes, painted in texels of the item's own grid. Parts that are
-carved (pommels, guards, bosses, rivets, ornament) stay voxels; both end in one mesh (gear_forge.cut).
+limbs, shield faces, guards, pommels) as low-poly geometry with crisp planes, painted in texels of the item's own grid.
+A part can ask to stay voxels (`"facet": false`); both end in one mesh (gear_forge.cut).
 
 Same part fields as the voxel ops in gear_forge.py. A face is four points (cm) and a material; a triangle repeats its
 last point. Docs: tools/gear_grids/README.md.
@@ -9,7 +9,6 @@ import math
 
 import numpy as np
 
-CARVED_ROLES = {"fitting", "inlay", "gem"}      # guards, rings and inlaid plates in these stay voxels unless they ask (`"facet": {}`)
 FACET_OPS = {}
 
 
@@ -19,7 +18,7 @@ def wants(p):
         return False
     if f is not None:
         return True
-    return p["op"] in FACET_OPS and (p["op"] == "loft" or p["role"] not in CARVED_ROLES)
+    return p["op"] in FACET_OPS
 
 
 def face(c, pts, role, shade, out):
@@ -214,6 +213,70 @@ def along(pts, n=None, at=None):
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
     t = np.linspace(0, d[-1], n) if at is None else np.clip(at, 0, d[-1])
     return np.stack([np.interp(t, d, pts[:, k]) for k in range(pts.shape[1])], 1)
+
+
+def flat_shade(s):
+    return float(s) if not isinstance(s, (dict, list)) else float((s["s"] if isinstance(s, dict) else s)[0])
+
+
+def ball(f, c, p):
+    """A knob cut like a stone, or a wheel pommel: flat faces across its thinnest way, a bevel, a rim of plane sides."""
+    o, r = np.array(p["at"], float), np.array(p["r"], float)
+    ax = int(np.argmin(r))
+    u, v = [k for k in range(3) if k != ax]
+    n = p.get("sides", 6 if max(r) < 1.2 else (8 if max(r) < 2.8 else 12))
+    s = flat_shade(p.get("s", 1))
+    sec = [(math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+    rings = []
+    for x, k in ((-1.0, 0.62), (-0.5, 1.03), (0.5, 1.03), (1.0, 0.62)):
+        ring = []
+        for a, b in sec:
+            q = o.copy()
+            q[ax] += x * r[ax]
+            q[u] += a * k * r[u]
+            q[v] += b * k * r[v]
+            ring.append(q)
+        rings.append(ring)
+    for k, dark in enumerate((0.45, 0.8, 0.45)):
+        for i in range(n):
+            j = (i + 1) % n
+            q = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            face(c, q, p["role"], s + dark, sum(q) / 4 - o)
+    for k, d in ((0, -1.0), (3, 1.0)):
+        out = np.zeros(3)
+        out[ax] = d
+        cap(c, rings[k], p["role"], s, out)
+
+
+def box(f, c, p):
+    """A block with its long edges planed off."""
+    lo = np.array([min(p[k]) for k in "xyz"], float)
+    hi = np.array([max(p[k]) for k in "xyz"], float)
+    ax = int(np.argmax(hi - lo))
+    u, v = [k for k in range(3) if k != ax]
+    h, o = (hi - lo) / 2, (hi + lo) / 2
+    b = min(0.22 * min(h[u], h[v]) * 2, 0.5)
+    s = flat_shade(p.get("s", 1))
+    sec = [(h[u], -h[v] + b), (h[u], h[v] - b), (h[u] - b, h[v]), (-h[u] + b, h[v]),
+           (-h[u], h[v] - b), (-h[u], -h[v] + b), (-h[u] + b, -h[v]), (h[u] - b, -h[v])]
+    rings = []
+    for x in (-h[ax], h[ax]):
+        ring = []
+        for a, e in sec:
+            q = o.copy()
+            q[ax] += x
+            q[u] += a
+            q[v] += e
+            ring.append(q)
+        rings.append(ring)
+    for i in range(8):
+        j = (i + 1) % 8
+        q = [rings[0][i], rings[0][j], rings[1][j], rings[1][i]]
+        face(c, q, p["role"], s + (0.0 if i % 2 == 0 else 0.35), sum(q) / 4 - o)
+    for k, d in ((0, -1.0), (1, 1.0)):
+        out = np.zeros(3)
+        out[ax] = d
+        cap(c, rings[k], p["role"], s + 0.2, out)
 
 
 def plate(f, c, p):
@@ -487,4 +550,4 @@ def rim(f, c, p, q, zat):
 
 
 FACET_OPS.update({"loft": loft, "blade": blade, "plate": plate, "tube": tube, "helix": helix, "limbs": limbs,
-                  "crystal": crystal, "board": board})
+                  "crystal": crystal, "board": board, "ball": ball, "box": box})

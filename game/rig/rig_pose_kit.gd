@@ -33,6 +33,7 @@ const SHOULDER := Vector3(3.85, 4.75, 0.3)   # left; the right is mirrored in x
 const UPPER := 4.4
 const LOWER := 3.9
 const FIST := RigPhysique.FIST               # wrist joint to fist centre (VoxelRig.FIST_DROP)
+const UNSLANT := Basis(Vector3(1, 0, 0), Vector3(0, 0.96638998, -0.25708055), Vector3(0, 0.25708055, 0.96638998))   # about x by -VoxelGear.GRIP_SLANT
 const MAX_PROTRACT := 1.4                    # how far a shoulder may roll toward a far target (voxels; test_shoulder_attach)
 const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
 
@@ -71,8 +72,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 		if y.length_squared() < 1e-6:
 			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
 		y = y.normalized()
-		hand = Basis(y.cross(z), y, z)
-		wrist = to_body(spec.fist) + y * FIST
+		hand = Basis(y.cross(z), y, z) * UNSLANT          # the weapon lies slanted in the palm: the hand turns, it does not
+		wrist = to_body(spec.fist) + hand.y * FIST
 	else:
 		wrist = to_body(spec.wrist)
 	var to := wrist - s0
@@ -108,7 +109,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	out[StringName("hand" + sfx)] = _deg((fb.inverse() * hand).get_euler())
 	out[StringName("shoulder" + sfx)] = roll + shift
 	out["reach"] = miss
-	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = hand.z, up = hand.y, pole = pole, out = fb.x, shoulder = roll}
+	var gear := hand * UNSLANT.inverse()
+	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = gear.z, up = gear.y, pole = pole, out = fb.x, shoulder = roll}
 	return out
 
 

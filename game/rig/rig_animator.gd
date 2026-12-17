@@ -458,6 +458,7 @@ func _base(dt: float) -> Dictionary:
 		_blend_into(p, sp, sit_w, false)
 		if ride_w > 0.5:
 			p[&"gear_ik"] = Vector3.ZERO           # in the saddle the off hand has the reins, not a haft
+			p[&"reins"] = Vector3.ONE              # and an empty hand closes on them (VoxelRig)
 	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
 		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)
