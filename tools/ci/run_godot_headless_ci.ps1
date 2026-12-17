@@ -257,6 +257,23 @@ Write-Host "====================================================================
 
 $results = New-Object System.Collections.Generic.List[object]
 $failed = 0
+
+# Script errors (same rule as run_godot_headless_ci.sh; untested on Windows when added): a Godot suite that exits 0
+# but logged SCRIPT ERROR / Parse Error / Failed to load script fails, unless tools/ci/script_error_allowlist.txt
+# ("suite<TAB>regex<TAB>reason" per row) allows that line for that suite. Godot writes its log with --log-file.
+$sePattern = 'SCRIPT ERROR|Parse Error|Failed to load script'
+$seAllow = @()
+$seAllowPath = Join-Path $PSScriptRoot "script_error_allowlist.txt"
+if (Test-Path -LiteralPath $seAllowPath) {
+    foreach ($line in @(Get-Content -LiteralPath $seAllowPath)) {
+        if (-not $line -or $line.StartsWith("#")) { continue }
+        $f = @($line -split "`t")
+        if ($f.Count -lt 3 -or -not $f[1] -or -not $f[2]) { throw "bad row in ${seAllowPath}: $line" }
+        $seAllow += ,@($f[0], $f[1])
+    }
+}
+$seLogDir = Join-Path ([System.IO.Path]::GetTempPath()) ("realmgdx_ci_" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $seLogDir | Out-Null
 $totalSw = [System.Diagnostics.Stopwatch]::StartNew()
 
 Push-Location $repoRoot
@@ -281,17 +298,32 @@ try {
             $sw = [System.Diagnostics.Stopwatch]::StartNew()
             Write-Host ""
             Write-Host "== [GODOT] $($s.Name) ($($s.Script))"
-            & $godot --headless --path $gameDir --script $s.Script
+            $seLog = Join-Path $seLogDir (($s.Name -replace '[^A-Za-z0-9_.-]', '_') + ".log")
+            & $godot --headless --path $gameDir --script $s.Script --log-file $seLog
             $rc = $LASTEXITCODE
             $sw.Stop()
-            $ok = ($rc -eq 0)
+            $seBad = @()
+            if (Test-Path -LiteralPath $seLog) {
+                foreach ($m in @(Select-String -LiteralPath $seLog -Pattern $sePattern -CaseSensitive)) {
+                    $allowed = $false
+                    foreach ($a in $seAllow) { if ($a[0] -eq $s.Name -and $m.Line -cmatch $a[1]) { $allowed = $true; break } }
+                    if (-not $allowed) { $seBad += $m.Line }
+                }
+            }
+            if ($seBad.Count -gt 0) {
+                Write-Host "-- script error(s) not in the allow-list:"
+                $seBad | Select-Object -First 5 | ForEach-Object { Write-Host "   ! $_" }
+            }
+            $ok = ($rc -eq 0) -and ($seBad.Count -eq 0)
             if (-not $ok) { $failed++ }
-            $results.Add([PSCustomObject]@{ Kind = "GODOT"; Name = $s.Name; Status = $(if ($ok) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1) })
+            $status = $(if ($ok) { "PASS" } elseif ($rc -eq 0) { "FAIL (script error)" } else { "FAIL" })
+            $results.Add([PSCustomObject]@{ Kind = "GODOT"; Name = $s.Name; Status = $status; ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1) })
             if (-not $ok -and $FailFast) { break }
         }
     }
 } finally {
     Pop-Location
+    Remove-Item -LiteralPath $seLogDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 $totalSw.Stop()

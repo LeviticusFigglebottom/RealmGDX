@@ -1,0 +1,11 @@
+# Script-error allow-list for tools/ci/run_godot_headless_ci.sh and .ps1.
+#
+# A Godot suite that exits 0 but whose output has a line matching
+#   SCRIPT ERROR | Parse Error | Failed to load script
+# FAILS, unless a row here allows that line for that suite. Only for suites that print such a line on purpose
+# (a negative test that loads a broken script, a guard that is expected to trip). Never add a row to hide a real
+# compile error: fix the script instead.
+#
+# One row per line, three TAB-separated fields:
+#   suite name (as in the runner's tables) <TAB> extended regex matched against the error line <TAB> reason
+# Rows with a missing reason are rejected by the runner.

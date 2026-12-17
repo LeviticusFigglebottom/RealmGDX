@@ -7,7 +7,10 @@
 #
 # Pass/fail criteria are the .ps1's: a Godot suite passes when
 #   godot --headless --path game --script <res://...>
-# exits 0, a Python check passes when `python3 <args>` (run from the repo root) exits 0.
+# exits 0 AND its output has no script-error line (SCRIPT ERROR / Parse Error / Failed to load script) that
+# tools/ci/script_error_allowlist.txt does not allow for that suite (a script that fails to compile can leave a
+# suite running fewer checks and still exiting 0). A Python check passes when `python3 <args>` (run from the repo
+# root) exits 0.
 # The .ps1 has no timeout; this runner adds a hang guard (--timeout, default 900 s per test) that
 # counts as FAIL (exit 124).
 #
@@ -102,6 +105,30 @@ for kind, start in blocks:
 PYEOF
 }
 
+# Script errors: a Godot suite that exits 0 but printed one of these lines fails, unless the allow-list
+# (tools/ci/script_error_allowlist.txt: "suite<TAB>ERE<TAB>reason" per line) allows that line for that suite.
+SE_PAT='SCRIPT ERROR|Parse Error|Failed to load script'
+SE_ALLOW="$SCRIPT_DIR/script_error_allowlist.txt"
+AL_SUITE=() AL_RE=()
+if [ -f "$SE_ALLOW" ]; then
+  while IFS=$'\t' read -r a_suite a_re a_reason; do
+    case "$a_suite" in ''|'#'*) continue ;; esac
+    [ -n "$a_re" ] && [ -n "$a_reason" ] || { echo "bad row in $SE_ALLOW (need suite, regex, reason): $a_suite" >&2; exit 2; }
+    AL_SUITE+=("$a_suite"); AL_RE+=("$a_re")
+  done < "$SE_ALLOW"
+fi
+# Prints the script-error lines of log $1 that suite $2 is not allowed to have.
+script_errors() {
+  local line j ok
+  grep -E -- "$SE_PAT" "$1" 2>/dev/null | while IFS= read -r line; do
+    ok=0
+    for j in "${!AL_SUITE[@]}"; do
+      if [ "${AL_SUITE[$j]}" = "$2" ] && printf '%s\n' "$line" | grep -qE -- "${AL_RE[$j]}"; then ok=1; break; fi
+    done
+    [ $ok = 1 ] || printf '%s\n' "$line"
+  done
+}
+
 TABLE="$(parse_ps1)" || { echo "failed to parse $PS1" >&2; exit 2; }
 
 KINDS=() NAMES=() PAYLOADS=()
@@ -161,6 +188,7 @@ echo "==========================================================================
 
 declare -a R_STATUS R_RC R_SECS
 failed=0
+SE_REPORT=()
 T0=$(date +%s.%N)
 cd "$REPO"
 for i in "${!NAMES[@]}"; do
@@ -182,8 +210,16 @@ for i in "${!NAMES[@]}"; do
     "${cmd[@]}" < /dev/null 2>&1 | tee "$log"; rc=${PIPESTATUS[0]}
   fi
   secs=$(awk -v a="$t0" -v b="$(date +%s.%N)" 'BEGIN{printf "%.1f", b-a}')
-  if [ $rc -eq 0 ]; then st=PASS; else st=FAIL; failed=$((failed + 1)); fi
+  se=""
+  [ "$kind" != py ] && se="$(script_errors "$log" "$name")"
+  if [ $rc -eq 0 ] && [ -z "$se" ]; then st=PASS; else st=FAIL; failed=$((failed + 1)); fi
   [ $rc -eq 124 ] && st="FAIL (timeout ${TIMEOUT}s)"
+  if [ -n "$se" ]; then
+    [ $rc -eq 0 ] && st="FAIL (script error, exit 0)"
+    n_se=$(printf '%s\n' "$se" | wc -l)
+    SE_REPORT+=("$name (exit $rc, $n_se line(s)): $(printf '%s\n' "$se" | head -1)")
+    echo "-- script error(s) not in the allow-list:"; printf '%s\n' "$se" | head -5 | sed 's/^/   ! /'
+  fi
   R_STATUS[$i]="$st"; R_RC[$i]=$rc; R_SECS[$i]=$secs
   echo "-- $st: $name (exit $rc, ${secs}s)"
   if [ "$st" != PASS ] && [ $QUIET = 1 ]; then tail -25 "$log" | sed 's/^/   | /'; fi
@@ -202,5 +238,10 @@ for i in "${!R_STATUS[@]}"; do
   k=GODOT; [ "${KINDS[$i]}" = py ] && k=PY
   printf '%-6s %-42s %-8s %6s %8s\n' "$k" "${NAMES[$i]}" "${R_STATUS[$i]%% *}" "${R_RC[$i]}" "${R_SECS[$i]}"
 done
+if [ ${#SE_REPORT[@]} -gt 0 ]; then
+  echo ""
+  echo "Script errors (not allowed by tools/ci/script_error_allowlist.txt):"
+  printf '  %s\n' "${SE_REPORT[@]}"
+fi
 echo "$passed/$total passed"
 [ $failed -eq 0 ]
