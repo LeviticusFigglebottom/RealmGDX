@@ -1,0 +1,804 @@
+extends RefCounted
+## Draw calls of a view, calculated from the scene (no GPU needed). docs/slice/b1/DRAW_CALLS.md has the model, the
+## calibration against the PC and what it leaves out.
+##
+##   var dc := preload("res://tools/perf/draw_call_count.gd").new()
+##   dc.collect(root)                      # once, and again whenever nodes come or go (a block goes live)
+##   var r := dc.count(dc.camera(pos, basis, 52.0, 16.0 / 9.0, 0.05, 400.0))
+##   r.total, r.by_cat {ground, flora_near, far_trees, undergrowth, cover, water, far_ring, buildings, actors, other}
+##
+## The rules are Godot 4.8 Forward+'s (renderer_scene_cull.cpp, render_forward_clustered.cpp at 4.8-beta5):
+## - an instance is drawn when it is visible in the tree, its layers meet the camera's cull mask, its world AABB
+##   (custom AABB if set, grown by extra_cull_margin; a MultiMesh's box of all its instances) meets the frustum, and
+##   the distance from the camera to the AABB's centre passes visibility_range_begin/end, with the margins when the
+##   fade mode is not "disabled";
+## - each such instance adds one element per surface (MeshInstance3D: its mesh's surfaces; MultiMeshInstance3D: its
+##   mesh's surfaces, nothing when instance_count or visible_instance_count is 0), plus one per next_pass material
+##   and one per surface for material_overlay;
+## - the renderer's counter (RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME) counts a draw per run of consecutive
+##   equal elements after sorting: plain meshes that share a surface and material are drawn instanced as one, a
+##   MultiMesh or skinned mesh never merges. The depth prepass reuses the opaque list and is not counted again;
+##   shadow passes and the 2D canvas are (shadows are estimated separately here, the canvas is not modelled).
+
+const CATS: Array[String] = ["ground", "flora_near", "far_trees", "undergrowth", "cover", "water", "far_ring", "buildings", "actors", "other"]
+const CAT_SHADOW_ONLY := 10           # shadow-only instances (the tree shadow set): never in the colour pass
+
+const F_MULTIMESH := 1
+const F_REGION := 2                   # under the RegionPager
+const F_TRANSPARENT := 4              # every surface's material draws in the alpha pass
+const F_CAST := 8                     # cast_shadow on (or shadows only)
+const F_SHADOW_ONLY := 16
+const F_NO_MERGE := 32                # skinned / blend shapes: never drawn instanced
+const F_PROXY := 64                   # a pager block's stand-in (shown while the block is not live)
+const F_FADE := 128                   # visibility range fade mode is not "disabled"
+
+# One row per GeometryInstance3D, in packed columns (the search runs thousands of views over them).
+var names: Array[String] = []
+var paths: Array[NodePath] = []
+var nodes: Array = []                 # weak references for the shadow rules that read a node's live state
+var cat := PackedInt32Array()
+var flags := PackedInt32Array()
+var layers := PackedInt32Array()
+var draws := PackedInt32Array()       # elements this instance adds per pass (surfaces, next passes, overlay)
+var box_lo := PackedVector3Array()
+var box_hi := PackedVector3Array()
+var centre := PackedVector3Array()
+var reach := PackedFloat32Array()     # half the box's diagonal: a quick distance cull
+var vr := PackedVector4Array()        # visibility range: begin, end, begin margin, end margin
+var block := PackedInt32Array()       # index in `blocks` for a pager block's nodes, else -1
+var species := PackedInt32Array()     # index in `species_names` for trees, else -1
+var shown := PackedByteArray()        # visible in the tree when collected
+var key_from := PackedInt32Array()    # merge keys of the instance's elements: keys[key_from[i] .. key_from[i] + draws[i]]
+var keys := PackedInt32Array()        # -1: an element that cannot merge (or shares its key with nothing)
+var shadow_reach := PackedFloat32Array()   # > 0: casts only while a camera is this near its box (relief tiles, craft cells)
+var shadow_box := PackedVector4Array()     # x, z centre and half size of that box
+
+var blocks: Array[String] = []        # "Block_px_pz_bx_bz"
+var block_rects: Array[Rect2] = []
+var species_names: Array[String] = []
+var unknown_aabb: Array[String] = []  # MultiMeshes whose box could not be found (counted as always in the frustum)
+var hinted := 0                       # MultiMeshes boxed from the overworld's own records (headless builds)
+var tree_shadow := {}                 # species -> {pos: PackedVector3Array, lo, hi (mesh box, scaled), draws}
+var sun_basis := Basis.IDENTITY
+var has_sun := false
+var shadow_max_distance := 150.0      # the High preset (polish/graphics_quality.gd)
+var shadow_splits := PackedFloat32Array([0.1, 0.2, 0.5])
+var shadow_cascades := 4
+
+const TREE_SHADOW_REACH := 50.0       # VoxelOverworld.TREE_SHADOW_M + SHADOW_REFRESH_M
+const TREE_SHADOW_CAP := 640
+
+
+## A camera description. `basis`: the camera's global basis (looks down -Z). `fov`: vertical, degrees.
+static func camera(pos: Vector3, basis: Basis, fov: float, aspect: float, near: float, far: float, cull_mask: int = 0xFFFFF) -> Dictionary:
+	return {"pos": pos, "basis": basis.orthonormalized(), "fov": fov, "aspect": aspect, "near": near, "far": far, "cull_mask": cull_mask}
+
+
+## A camera at `pos` looking along the horizontal heading `yaw` (radians, 0 = -Z, PI/2 = -X) pitched by `pitch`.
+static func camera_heading(pos: Vector3, yaw: float, pitch: float, fov: float, aspect: float = 16.0 / 9.0, near: float = 0.05, far: float = 400.0) -> Dictionary:
+	return camera(pos, Basis.from_euler(Vector3(pitch, yaw, 0.0)), fov, aspect, near, far)
+
+
+# ------------------------------------------------------------------ collecting
+
+## Collects every GeometryInstance3D under `root` that is visible in the tree, and the pager's proxies whether
+## shown or not (count(live_m) decides them). Pager blocks' nodes, proxies and Belorgard's MultiMeshes are
+## recognised by the names voxel_overworld.gd and region_pager.gd give them. Visibility is read here: collect
+## again after anything is shown, hidden, added or freed. `include_hidden`: rows for every hidden node too
+## (count() still skips them unless live_m decides).
+func collect(root: Node, include_hidden := false) -> void:
+	names.clear(); paths.clear(); nodes.clear(); blocks.clear(); block_rects.clear(); species_names.clear()
+	unknown_aabb.clear(); tree_shadow.clear()
+	hinted = 0
+	cat = PackedInt32Array(); flags = PackedInt32Array(); layers = PackedInt32Array(); draws = PackedInt32Array()
+	block = PackedInt32Array(); species = PackedInt32Array(); key_from = PackedInt32Array(); keys = PackedInt32Array()
+	shown = PackedByteArray()
+	box_lo.clear(); box_hi.clear(); centre.clear(); reach.clear(); vr.clear(); shadow_reach.clear(); shadow_box.clear()
+	var hints := {}
+	var dyn := {}                     # node instance id -> [reach, centre, half]
+	for ow: Node in _find_all(root, func(n: Node) -> bool: return n.get_script() != null and n.has_method(&"scatter_flora") and n.get(&"_tree_hash") != null):
+		hints.merge(overworld_hints(ow))
+		for pair: Array in [[ow.get(&"_relief_tiles"), 48.0], [ow.get(&"_craft_cells"), 60.0]]:
+			for rec: Dictionary in (pair[0] as Array):
+				var mi: Node = rec.get("mi")
+				if is_instance_valid(mi):
+					dyn[mi.get_instance_id()] = [pair[1], rec["centre"], float(rec["half"])]
+		_collect_tree_shadow(ow)
+	var sun := _find_sun(root)
+	has_sun = sun != null
+	if sun != null:
+		sun_basis = sun.global_transform.basis.orthonormalized()
+		shadow_max_distance = sun.directional_shadow_max_distance
+		shadow_cascades = [1, 2, 4][int(sun.directional_shadow_mode)]
+		shadow_splits = PackedFloat32Array([sun.directional_shadow_split_1, sun.directional_shadow_split_2, sun.directional_shadow_split_3])
+	var key_ids := {}
+	var key_uses := {}
+	var raw_keys: Array = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if not (n is GeometryInstance3D):
+			continue
+		var gi := n as GeometryInstance3D
+		var vis := gi.is_visible_in_tree()
+		if not vis and not include_hidden and not (String(gi.name) == "Proxy" and _where(gi)["region"]):
+			continue
+		var row := _row(gi, hints)
+		if row.is_empty():
+			continue
+		var i := names.size()
+		names.append(String(gi.name))
+		paths.append(root.get_path_to(gi))
+		nodes.append(weakref(gi))
+		var where := _where(gi)
+		var fl := int(row["flags"])
+		if where["region"]:
+			fl |= F_REGION
+		if String(gi.name) == "Proxy" and where["region"]:
+			fl |= F_PROXY
+		var bi := -1
+		var bname: String = where["block"]
+		if bname != "":
+			bi = blocks.find(bname)
+			if bi < 0:
+				bi = blocks.size()
+				blocks.append(bname)
+				block_rects.append(_block_rect(bname))
+		if fl & F_PROXY:
+			bi = _proxy_block((row["lo"] as Vector3 + row["hi"] as Vector3) * 0.5)
+		shown.append(1 if vis else 0)
+		var c := category_of(gi, where)
+		cat.append(c)
+		flags.append(fl)
+		layers.append(gi.layers)
+		draws.append(int(row["draws"]))
+		box_lo.append(row["lo"])
+		box_hi.append(row["hi"])
+		centre.append((row["lo"] as Vector3 + row["hi"] as Vector3) * 0.5)
+		reach.append(((row["hi"] as Vector3) - (row["lo"] as Vector3)).length() * 0.5)
+		vr.append(Vector4(gi.visibility_range_begin, gi.visibility_range_end, gi.visibility_range_begin_margin, gi.visibility_range_end_margin))
+		block.append(bi)
+		var sp := -1
+		if c == 1 or c == 2 or c == CAT_SHADOW_ONLY:
+			var sn := species_of(String(gi.name), bname != "")
+			sp = species_names.find(sn)
+			if sp < 0:
+				sp = species_names.size()
+				species_names.append(sn)
+		species.append(sp)
+		key_from.append(keys.size())
+		for k: String in (row["keys"] as Array):
+			raw_keys.append(k)
+			key_uses[k] = int(key_uses.get(k, 0)) + 1
+		keys.resize(keys.size() + (row["keys"] as Array).size())
+		var d: Array = dyn.get(gi.get_instance_id(), [])
+		shadow_reach.append(float(d[0]) if not d.is_empty() else 0.0)
+		shadow_box.append(Vector4((d[1] as Vector3).x, (d[1] as Vector3).z, float(d[2]), 0.0) if not d.is_empty() else Vector4())
+	# Keys used by one element only can never merge: mark them -1 so count() skips the bookkeeping.
+	for j in raw_keys.size():
+		var k2: String = raw_keys[j]
+		if k2 == "" or int(key_uses[k2]) < 2:
+			keys[j] = -1
+		else:
+			if not key_ids.has(k2):
+				key_ids[k2] = key_ids.size()
+			keys[j] = int(key_ids[k2])
+
+
+func size() -> int:
+	return names.size()
+
+
+static func _find_all(root: Node, pred: Callable) -> Array[Node]:
+	var out: Array[Node] = []
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if pred.call(n):
+			out.append(n)
+		for c in n.get_children():
+			stack.append(c)
+	return out
+
+
+static func _find_sun(root: Node) -> DirectionalLight3D:
+	for n: Node in _find_all(root, func(q: Node) -> bool: return q is DirectionalLight3D and (q as DirectionalLight3D).shadow_enabled and (q as DirectionalLight3D).is_visible_in_tree()):
+		return n as DirectionalLight3D
+	return null
+
+
+## {region: bool, block: "Block_.." or ""} from the node's ancestors.
+static func _where(n: Node) -> Dictionary:
+	var out := {"region": false, "block": ""}
+	var p := n.get_parent()
+	while p != null:
+		if String(p.name).begins_with("Block_") and p.get_parent() != null and p.get_parent().get_script() != null and p.get_parent().has_method(&"ground_live"):
+			out["block"] = String(p.name)
+		if p.get_script() != null and p.has_method(&"ground_live") and p.has_method(&"page_field"):
+			out["region"] = true
+			break
+		p = p.get_parent()
+	return out
+
+
+## "Block_px_pz_bx_bz" -> its 128 m rectangle (RegionGrid: page (px, pz) centred on 512 px, 512 pz).
+static func _block_rect(bname: String) -> Rect2:
+	var p := bname.split("_")
+	var px := int(p[1])
+	var pz := int(p[2])
+	return Rect2(512.0 * px - 256.0 + 128.0 * int(p[3]), 512.0 * pz - 256.0 + 128.0 * int(p[4]), 128.0, 128.0)
+
+
+## A proxy stands in for the block under its box's centre (registers the block if no live node named it yet).
+func _proxy_block(c: Vector3) -> int:
+	var bx := int(floor((c.x + 256.0) / 128.0))
+	var bz := int(floor((c.z + 256.0) / 128.0))
+	var px := int(floor(float(bx) / 4.0))
+	var pz := int(floor(float(bz) / 4.0))
+	var bname := "Block_%d_%d_%d_%d" % [px, pz, bx - px * 4, bz - pz * 4]
+	var bi := blocks.find(bname)
+	if bi < 0:
+		bi = blocks.size()
+		blocks.append(bname)
+		block_rects.append(_block_rect(bname))
+	return bi
+
+
+## Category index (into CATS; CAT_SHADOW_ONLY for the shadow-only tree set) from the names the builders give.
+static func category_of(n: Node, where: Dictionary = {}) -> int:
+	if where.is_empty():
+		where = _where(n)
+	var nm := String(n.name)
+	var pn := String(n.get_parent().name) if n.get_parent() != null else ""
+	var in_block: bool = where["block"] != ""
+	if nm == "MountainHorizonVista2km" or (nm == "Proxy" and where["region"]):
+		return 6
+	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
+		return 0
+	if nm == "VoxelWater" or (in_block and nm == "Water"):
+		return 5
+	if pn == "VoxelFlora" or in_block:
+		if nm.ends_with("_shadow"):
+			return CAT_SHADOW_ONLY
+		if nm.contains("_far"):
+			return 2
+		if nm.begins_with("under") or nm == "Under":
+			return 3
+		if _is_cover(nm):
+			return 4
+		if n is MultiMeshInstance3D:
+			return 1
+		return 9
+	var p := n.get_parent()
+	while p != null:
+		var pnm := String(p.name)
+		if pnm == "VoxelDressing" or pnm == "ValleyTerrain" and nm.begins_with("Craft"):
+			return 7
+		if p is CharacterBody3D or p.has_method(&"get_rig") or pnm.contains("Actor") or pnm.contains("Npc") or pnm.contains("NPC"):
+			return 8
+		p = p.get_parent()
+	if nm.begins_with("Craft") or nm.begins_with("Boundary") or nm == "MillWheel" or nm == "ChimneySmoke":
+		return 7
+	return 9
+
+
+static func _is_cover(nm: String) -> bool:
+	var at := nm.rfind("_c")
+	return at > 0 and at + 2 < nm.length() and nm.substr(at + 2).is_valid_int()
+
+
+## Tree species from a flora node's name: Belorgard "oak_a_1_2" / "oak_a_far_1_2", a block's "oak_a" / "oak_a_far".
+static func species_of(nm: String, in_block: bool) -> String:
+	if nm.ends_with("_shadow"):
+		return nm.trim_suffix("_shadow")
+	var f := nm.find("_far")
+	if f > 0:
+		return nm.substr(0, f)
+	if in_block:
+		return nm
+	var p := nm.split("_")
+	return "_".join(p.slice(0, p.size() - 2)) if p.size() > 2 else nm
+
+
+## The row of one instance: {lo, hi (world box), draws, flags, keys}; {} when it draws nothing.
+func _row(gi: GeometryInstance3D, hints: Dictionary) -> Dictionary:
+	var mesh: Mesh = null
+	var local := AABB()
+	var fl := 0
+	var mm_ok := true
+	if gi is MeshInstance3D:
+		mesh = (gi as MeshInstance3D).mesh
+		if mesh == null:
+			return {}
+		local = mesh.get_aabb()
+		if (gi as MeshInstance3D).skeleton != NodePath() and (gi as MeshInstance3D).skin != null:
+			fl |= F_NO_MERGE
+		if mesh is ArrayMesh and (mesh as ArrayMesh).get_blend_shape_count() > 0:
+			fl |= F_NO_MERGE
+	elif gi is MultiMeshInstance3D:
+		var mm := (gi as MultiMeshInstance3D).multimesh
+		if mm == null or mm.mesh == null or mm.instance_count == 0 or mm.visible_instance_count == 0:
+			return {}
+		mesh = mm.mesh
+		fl |= F_MULTIMESH
+		local = _multimesh_aabb(mm, hints)
+		mm_ok = local.size != Vector3.ZERO or local.position != Vector3.ZERO
+	elif gi is GPUParticles3D:
+		var gp := gi as GPUParticles3D
+		var n := 0
+		for k in gp.draw_passes:
+			var m: Mesh = gp.get_draw_pass_mesh(k)
+			if m != null:
+				n += m.get_surface_count()
+		if n == 0:
+			return {}
+		local = gp.visibility_aabb
+		var wb := gi.global_transform * local
+		return {"lo": wb.position, "hi": wb.end, "draws": n, "flags": fl | F_NO_MERGE | (F_CAST if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0), "keys": _blank(n)}
+	elif gi is CPUParticles3D:
+		var cm := (gi as CPUParticles3D).mesh
+		if cm == null:
+			return {}
+		mesh = cm
+		fl |= F_MULTIMESH
+		local = gi.get_aabb()
+	else:
+		# Sprite3D, Label3D, CSG and the like: one element, their own box.
+		local = gi.get_aabb()
+		var wb2 := gi.global_transform * local
+		return {"lo": wb2.position, "hi": wb2.end, "draws": 1, "flags": fl | F_NO_MERGE, "keys": [""]}
+	if gi.custom_aabb.size != Vector3.ZERO:
+		local = gi.custom_aabb
+		mm_ok = true
+	if not mm_ok and gi.is_visible_in_tree():
+		unknown_aabb.append(String(gi.get_path()))
+	local = local.grow(gi.extra_cull_margin)
+	var wb3 := gi.global_transform * local
+	if not mm_ok:
+		wb3 = AABB(Vector3(-1e6, -1e6, -1e6), Vector3(2e6, 2e6, 2e6))
+	var surf := mesh.get_surface_count()
+	var ks: Array = []
+	var all_alpha := true
+	var mirror := gi.global_transform.basis.determinant() < 0.0
+	var mi := gi as MeshInstance3D
+	for s in surf:
+		var mat: Material = null
+		if gi.material_override != null:
+			mat = gi.material_override
+		elif mi != null and mi.get_surface_override_material(s) != null:
+			mat = mi.get_surface_override_material(s)
+		else:
+			mat = mesh.surface_get_material(s)
+		if not _is_transparent(mat):
+			all_alpha = false
+		var base := "" if (fl & (F_MULTIMESH | F_NO_MERGE)) else "%d:%d:%d:%d" % [mesh.get_rid().get_id(), s, mat.get_rid().get_id() if mat != null else 0, int(mirror)]
+		ks.append(base)
+		var np: Material = mat.next_pass if mat != null else null
+		var depth := 0
+		while np != null and depth < 8:
+			ks.append("" if base == "" else base + "|np%d" % np.get_rid().get_id())
+			np = np.next_pass
+			depth += 1
+		if gi.material_overlay != null:
+			ks.append("" if base == "" else base + "|ov%d" % gi.material_overlay.get_rid().get_id())
+	if surf == 0:
+		return {}
+	if all_alpha:
+		fl |= F_TRANSPARENT
+	if gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		fl |= F_CAST
+	if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		fl |= F_SHADOW_ONLY
+	if gi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+		fl |= F_FADE
+	return {"lo": wb3.position, "hi": wb3.end, "draws": ks.size(), "flags": fl, "keys": ks}
+
+
+static func _blank(n: int) -> Array:
+	var a: Array = []
+	a.resize(n)
+	a.fill("")
+	return a
+
+
+static func _is_transparent(mat: Material) -> bool:
+	if mat == null:
+		return false
+	if mat is BaseMaterial3D:
+		return (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+	if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null:
+		var code := (mat as ShaderMaterial).shader.code
+		var rx := RegEx.create_from_string("\\bALPHA\\s*=[^=]")
+		return rx.search(code) != null and not code.contains("ALPHA_SCISSOR_THRESHOLD") and not code.contains("depth_prepass_alpha")
+	return false
+
+
+## The MultiMesh's box in its node's space: from its buffer when the server keeps one (it does headless only for
+## buffers written whole), else from `hints` (MultiMesh instance id -> AABB), else an empty AABB.
+func _multimesh_aabb(mm: MultiMesh, hints: Dictionary) -> AABB:
+	if mm.custom_aabb.size != Vector3.ZERO:
+		return mm.custom_aabb
+	var mb := mm.mesh.get_aabb()
+	var stride := 12 if mm.transform_format == MultiMesh.TRANSFORM_3D else 8
+	if mm.use_colors:
+		stride += 4
+	if mm.use_custom_data:
+		stride += 4
+	var buf := mm.buffer
+	if buf.size() >= mm.instance_count * stride and mm.transform_format == MultiMesh.TRANSFORM_3D:
+		var lo := Vector3(INF, INF, INF)
+		var hi := -lo
+		var mc := mb.get_center()
+		var me := mb.size * 0.5
+		for i in mm.instance_count:
+			var o := i * stride
+			var bx := Vector3(buf[o], buf[o + 4], buf[o + 8])
+			var by := Vector3(buf[o + 1], buf[o + 5], buf[o + 9])
+			var bz := Vector3(buf[o + 2], buf[o + 6], buf[o + 10])
+			var org := Vector3(buf[o + 3], buf[o + 7], buf[o + 11])
+			var c := org + bx * mc.x + by * mc.y + bz * mc.z
+			var e := Vector3(absf(bx.x) * me.x + absf(by.x) * me.y + absf(bz.x) * me.z,
+				absf(bx.y) * me.x + absf(by.y) * me.y + absf(bz.y) * me.z,
+				absf(bx.z) * me.x + absf(by.z) * me.y + absf(bz.z) * me.z)
+			lo = lo.min(c - e)
+			hi = hi.max(c + e)
+		return AABB(lo, hi - lo)
+	var h: Variant = hints.get(mm.get_instance_id())
+	if h is AABB:
+		hinted += 1
+		return h
+	return AABB()
+
+
+static func _xf_box(mb: AABB, xf: Transform3D, lo: Vector3, hi: Vector3) -> Array:
+	var w := xf * mb
+	return [lo.min(w.position), hi.max(w.end)]
+
+
+## Boxes of a VoxelOverworld's MultiMeshes that were filled one instance at a time (a headless server keeps no
+## per-instance data): trees from `_tree_hash` (by 128 m region and species), cover from `ground_layer` (by 64 m
+## tile and variant). A hint is used only when it holds as many instances as the MultiMesh.
+static func overworld_hints(ow: Node) -> Dictionary:
+	var out := {}
+	var flora: Node = ow.get_node_or_null("VoxelFlora")
+	if flora == null:
+		return out
+	var tree_hash: Dictionary = ow.get(&"_tree_hash")
+	var ground_layer: Array = ow.get(&"ground_layer")
+	var fld: Object = ow.get(&"field")
+	var x0 := float(fld.get(&"x0")) if fld != null else -256.0
+	var z0 := float(fld.get(&"z0")) if fld != null else -256.0
+	var tiles := 8
+	# Trees: region (rx, rz) of a world position as voxel_overworld.gd buckets them.
+	var by_region := {}               # "species|rx|rz" -> Array[Transform3D] (world)
+	for sp: String in tree_hash:
+		var cells: Dictionary = tree_hash[sp]
+		for ck: Vector2i in cells:
+			for tx: Transform3D in (cells[ck] as Array):
+				if absf(tx.origin.x) > 256.0 or absf(tx.origin.z) > 256.0:
+					continue      # a pager block's trees
+				var k := "%s|%d|%d" % [sp, int((tx.origin.x + 256.0) / 128.0), int((tx.origin.z + 256.0) / 128.0)]
+				if not by_region.has(k):
+					by_region[k] = []
+				(by_region[k] as Array).append(tx)
+	var by_tile := {}                 # "variant|t" -> Array[Transform3D]
+	for rec: Array in ground_layer:
+		var tx2: Transform3D = rec[1]
+		var t := int((tx2.origin.z - z0) / 64.0) * tiles + int((tx2.origin.x - x0) / 64.0)
+		var k2 := "%s|%d" % [String(rec[0]), t]
+		if not by_tile.has(k2):
+			by_tile[k2] = []
+		(by_tile[k2] as Array).append(tx2)
+	for n: Node in flora.get_children():
+		if not (n is MultiMeshInstance3D) or (n as MultiMeshInstance3D).multimesh == null:
+			continue
+		var mm := (n as MultiMeshInstance3D).multimesh
+		var nm := String(n.name)
+		var list: Array = []
+		var origin := (n as Node3D).position
+		if _is_cover(nm):
+			var at := nm.rfind("_c")
+			list = by_tile.get("%s|%s" % [nm.substr(0, at), nm.substr(at + 2)], [])
+		elif not nm.ends_with("_shadow"):
+			var p := nm.split("_")
+			if p.size() < 3:
+				continue
+			list = by_region.get("%s|%s|%s" % [species_of(nm, false), p[p.size() - 2], p[p.size() - 1]], [])
+		if list.size() != mm.instance_count or mm.mesh == null:
+			continue
+		var mb := mm.mesh.get_aabb()
+		var lo := Vector3(INF, INF, INF)
+		var hi := -lo
+		for tx3: Transform3D in list:
+			var r := _xf_box(mb, Transform3D(tx3.basis, tx3.origin - origin), lo, hi)
+			lo = r[0]
+			hi = r[1]
+		out[mm.get_instance_id()] = AABB(lo, hi - lo)
+	return out
+
+
+## The shadow-only tree set (one MultiMesh per species, refilled with the trees near the cameras): positions of
+## every tree by species, so a view can fill it as VoxelOverworld._refresh_tree_shadows would.
+func _collect_tree_shadow(ow: Node) -> void:
+	var th: Dictionary = ow.get(&"_tree_hash")
+	var ts: Dictionary = ow.get(&"_tree_shadow")
+	for sp: String in ts:
+		var smi: MultiMeshInstance3D = ts[sp]
+		if smi == null or smi.multimesh == null or smi.multimesh.mesh == null:
+			continue
+		var pos := PackedVector3Array()
+		var cells: Dictionary = th.get(sp, {})
+		for ck: Vector2i in cells:
+			for tx: Transform3D in (cells[ck] as Array):
+				pos.append(tx.origin)
+		var mb := smi.multimesh.mesh.get_aabb()
+		# Trees are scaled (Bank.TREE_SCALE) in their transforms: take the scale of the first one.
+		var sc := 1.0
+		for ck2: Vector2i in cells:
+			sc = ((cells[ck2] as Array)[0] as Transform3D).basis.get_scale().x
+			break
+		tree_shadow[sp] = {"pos": pos, "lo": mb.position * sc, "hi": mb.end * sc, "draws": smi.multimesh.mesh.get_surface_count()}
+
+
+# ------------------------------------------------------------------ counting
+
+## Planes of a perspective frustum, inward normals: inside when n.dot(p) + d >= 0 for all. Also its 8 corners.
+static func frustum(cam: Dictionary, near_override := -1.0, far_override := -1.0) -> Dictionary:
+	var b: Basis = cam["basis"]
+	var pos: Vector3 = cam["pos"]
+	var fwd := -b.z.normalized()
+	var right := b.x.normalized()
+	var up := b.y.normalized()
+	var ty := tan(deg_to_rad(float(cam["fov"])) * 0.5)
+	var tx := ty * float(cam["aspect"])
+	var zn := float(cam["near"]) if near_override < 0.0 else near_override
+	var zf := float(cam["far"]) if far_override < 0.0 else far_override
+	var ns: Array[Vector3] = [fwd, -fwd, (right + fwd * tx).normalized(), (-right + fwd * tx).normalized(), (up + fwd * ty).normalized(), (-up + fwd * ty).normalized()]
+	var ds := PackedFloat32Array([-fwd.dot(pos + fwd * zn), fwd.dot(pos + fwd * zf), 0, 0, 0, 0])
+	for k in range(2, 6):
+		ds[k] = -ns[k].dot(pos)
+	var pts := PackedVector3Array()
+	for z: float in [zn, zf]:
+		for sx: float in [-1.0, 1.0]:
+			for sy: float in [-1.0, 1.0]:
+				pts.append(pos + fwd * z + right * (sx * z * tx) + up * (sy * z * ty))
+	return {"n": ns, "d": ds, "pts": pts}
+
+
+static func box_in(fr: Dictionary, lo: Vector3, hi: Vector3) -> bool:
+	var ns: Array[Vector3] = fr["n"]
+	var ds: PackedFloat32Array = fr["d"]
+	for k in ns.size():
+		var n := ns[k]
+		var p := Vector3(hi.x if n.x >= 0.0 else lo.x, hi.y if n.y >= 0.0 else lo.y, hi.z if n.z >= 0.0 else lo.z)
+		if n.dot(p) + ds[k] < 0.0:
+			return false
+	# The frustum's corners against the box's own axes (AABB.intersects_convex_shape does the same).
+	var pts: PackedVector3Array = fr["pts"]
+	for ax in 3:
+		var all_lo := true
+		var all_hi := true
+		for p2 in pts:
+			if p2[ax] >= lo[ax]:
+				all_lo = false
+			if p2[ax] <= hi[ax]:
+				all_hi = false
+		if all_lo or all_hi:
+			return false
+	return true
+
+
+## Whether row i passes its visibility range for a camera at `cp` (state-free: margins widen fading ranges only).
+func _in_range(i: int, cp: Vector3) -> bool:
+	var r := vr[i]
+	if r.x <= 0.0 and r.y <= 0.0:
+		return true
+	var dist := cp.distance_to(centre[i])
+	var fade := (flags[i] & F_FADE) != 0
+	var end_off := r.w if fade else 0.0
+	var begin_off := -r.z if fade else 0.0
+	if r.y > 0.0 and dist > r.y + end_off:
+		return false
+	if r.x > 0.0 and dist < r.x + begin_off:
+		return false
+	return true
+
+
+## The draws of one view. `opts`:
+##   hide_region (bool)   the pager hidden, as the PC's "without the page" column;
+##   live_m (float)       > 0: pager blocks count as live within this distance of the camera (their proxies hidden)
+##                        and as not live beyond it (their nodes hidden, proxies shown), whatever the tree holds now;
+##   detail (bool)        also return rows: [[path, cat, draws, block, species]] of what was drawn;
+##   shadows (bool)       also estimate the directional shadow passes (default true).
+## Returns {total, opaque, by_cat {name: n}, by_block {name: n}, by_block_cat {block: {cat: n}}, by_species_far {sp: n},
+##          merged (elements saved by instancing), shadow [per cascade], shadow_total, rows?}.
+func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	var hide_region := bool(opts.get("hide_region", false))
+	var live_m := float(opts.get("live_m", 0.0))
+	var detail := bool(opts.get("detail", false))
+	var cp: Vector3 = cam["pos"]
+	var far := float(cam["far"])
+	var mask := int(cam.get("cull_mask", 0xFFFFF))
+	var fr := frustum(cam)
+	var by_cat := PackedInt32Array()
+	by_cat.resize(CATS.size())
+	var by_block := {}
+	var by_block_cat := {}
+	var by_sp_far := {}
+	var seen := {}
+	var merged := 0
+	var rows: Array = []
+	var live := _block_live(cp, live_m)
+	var n := names.size()
+	for i in n:
+		var c := cat[i]
+		var fl := flags[i]
+		if c == CAT_SHADOW_ONLY or (fl & F_SHADOW_ONLY):
+			continue
+		if not _shown(i, fl, hide_region, live, live_m):
+			continue
+		if (layers[i] & mask) == 0:
+			continue
+		if cp.distance_to(centre[i]) - reach[i] > far:
+			continue
+		if not _in_range(i, cp):
+			continue
+		if not box_in(fr, box_lo[i], box_hi[i]):
+			continue
+		var d := 0
+		var k0 := key_from[i]
+		for e in draws[i]:
+			var k := keys[k0 + e]
+			if k >= 0 and not (fl & F_TRANSPARENT):
+				if seen.has(k):
+					merged += 1
+					continue
+				seen[k] = true
+			d += 1
+		by_cat[c] += d
+		var bi := block[i]
+		if bi >= 0:
+			var bn := blocks[bi]
+			by_block[bn] = int(by_block.get(bn, 0)) + d
+			if not by_block_cat.has(bn):
+				by_block_cat[bn] = {}
+			by_block_cat[bn][CATS[c]] = int(by_block_cat[bn].get(CATS[c], 0)) + d
+			if c == 2:
+				var spk := species_names[species[i]]
+				by_sp_far[spk] = int(by_sp_far.get(spk, 0)) + d
+		if detail:
+			rows.append([String(paths[i]), CATS[c], d, blocks[bi] if bi >= 0 else "", species_names[species[i]] if species[i] >= 0 else ""])
+	var total := 0
+	var bc := {}
+	for k2 in CATS.size():
+		total += by_cat[k2]
+		bc[CATS[k2]] = by_cat[k2]
+	var out := {"total": total, "opaque": total, "by_cat": bc, "by_block": by_block, "by_block_cat": by_block_cat,
+		"by_species_far": by_sp_far, "merged": merged}
+	if bool(opts.get("shadows", true)):
+		var sh := shadow_draws(cam, opts)
+		out["shadow"] = sh
+		var st := 0
+		for v: int in sh:
+			st += v
+		out["shadow_total"] = st
+	if detail:
+		out["rows"] = rows
+	return out
+
+
+## Block index -> live, for `live_m` > 0 (else empty: the tree's own state is used).
+func _block_live(cp: Vector3, live_m: float) -> PackedByteArray:
+	var live := PackedByteArray()
+	if live_m <= 0.0:
+		return live
+	live.resize(blocks.size())
+	for b in blocks.size():
+		var r := block_rects[b]
+		var dx := maxf(maxf(r.position.x - cp.x, cp.x - r.end.x), 0.0)
+		var dz := maxf(maxf(r.position.y - cp.z, cp.z - r.end.y), 0.0)
+		live[b] = 1 if dx * dx + dz * dz < live_m * live_m else 0
+	return live
+
+
+func _shown(i: int, fl: int, hide_region: bool, live: PackedByteArray, live_m: float) -> bool:
+	if hide_region and (fl & F_REGION):
+		return false
+	if live_m > 0.0 and block[i] >= 0:
+		var is_live := live[block[i]] == 1
+		return not is_live if (fl & F_PROXY) else is_live
+	return shown[i] == 1
+
+
+## Directional shadow draws per cascade for the view: casters (cast_shadow on, or the relief tiles and craft
+## cells while a camera is within their reach, and the tree shadow set filled round the camera) whose box meets
+## the cascade's light-space box, which reaches without limit towards the sun. Visibility ranges apply as in the
+## colour pass. tighter_shadow_caster_culling is off in project.godot, so the engine culls no further.
+func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
+	if not has_sun:
+		return []
+	var hide_region := bool(opts.get("hide_region", false))
+	var live_m := float(opts.get("live_m", 0.0))
+	var cp: Vector3 = cam["pos"]
+	var live := _block_live(cp, live_m)
+	var zn := float(cam["near"])
+	var max_d := minf(shadow_max_distance, float(cam["far"])) if shadow_max_distance > 0.0 else float(cam["far"])
+	var dist := PackedFloat32Array([zn])
+	for k in shadow_cascades:
+		dist.append(zn + (shadow_splits[k] if k < shadow_cascades - 1 else 1.0) * (max_d - zn))
+	dist[shadow_cascades] = max_d
+	var xv := sun_basis.x
+	var yv := sun_basis.y
+	var zv := sun_basis.z
+	# Casters for this view, once.
+	var casters: Array = []          # [lo, hi, draws, keys from, flags]
+	for i in names.size():
+		var fl := flags[i]
+		var sr := shadow_reach[i]
+		var casts := (fl & F_CAST) != 0
+		if sr > 0.0:
+			var sb := shadow_box[i]
+			var dx := maxf(absf(cp.x - sb.x) - sb.z, 0.0)
+			var dz := maxf(absf(cp.z - sb.y) - sb.z, 0.0)
+			casts = dx * dx + dz * dz < sr * sr
+		if not casts or cat[i] == CAT_SHADOW_ONLY or (fl & F_TRANSPARENT):
+			continue
+		if not _shown(i, fl, hide_region, live, live_m) or not _in_range(i, cp):
+			continue
+		casters.append([box_lo[i], box_hi[i], draws[i], key_from[i]])
+	for sp: String in tree_shadow:
+		var ts: Dictionary = tree_shadow[sp]
+		var lo := cp
+		var hi := cp
+		var m := 0
+		for p: Vector3 in (ts["pos"] as PackedVector3Array):
+			if absf(p.x - cp.x) > TREE_SHADOW_REACH or absf(p.z - cp.z) > TREE_SHADOW_REACH:
+				continue
+			if Vector2(p.x - cp.x, p.z - cp.z).length() > TREE_SHADOW_REACH:
+				continue
+			if hide_region and (absf(p.x) > 256.0 or absf(p.z) > 256.0):
+				continue
+			lo = lo.min(p + (ts["lo"] as Vector3))
+			hi = hi.max(p + (ts["hi"] as Vector3))
+			m += 1
+			if m >= TREE_SHADOW_CAP:
+				break
+		if m > 0:
+			casters.append([lo, hi, int(ts["draws"]), -1])
+	var out: Array = []
+	for k2 in shadow_cascades:
+		var sub := frustum(cam, dist[k2], dist[k2 + 1])
+		var pts: PackedVector3Array = sub["pts"]
+		var xmn := INF; var xmx := -INF; var ymn := INF; var ymx := -INF; var zmn := INF
+		for p2 in pts:
+			xmn = minf(xmn, xv.dot(p2)); xmx = maxf(xmx, xv.dot(p2))
+			ymn = minf(ymn, yv.dot(p2)); ymx = maxf(ymx, yv.dot(p2))
+			zmn = minf(zmn, zv.dot(p2))
+		var seen := {}
+		var nd := 0
+		for c: Array in casters:
+			var lo2: Vector3 = c[0]
+			var hi2: Vector3 = c[1]
+			if not _box_in_slab(lo2, hi2, xv, xmn, xmx) or not _box_in_slab(lo2, hi2, yv, ymn, ymx) or not _box_in_slab(lo2, hi2, zv, zmn, INF):
+				continue
+			var k0: int = c[3]
+			for e in int(c[2]):
+				var key := keys[k0 + e] if k0 >= 0 else -1
+				if key >= 0:
+					if seen.has(key):
+						continue
+					seen[key] = true
+				nd += 1
+		out.append(nd)
+	return out
+
+
+## Whether the box's extent along `axis` meets [a, b].
+static func _box_in_slab(lo: Vector3, hi: Vector3, axis: Vector3, a: float, b: float) -> bool:
+	var c := (lo + hi) * 0.5
+	var e := (hi - lo) * 0.5
+	var m := axis.dot(c)
+	var r := absf(axis.x) * e.x + absf(axis.y) * e.y + absf(axis.z) * e.z
+	return m + r >= a and m - r <= b
