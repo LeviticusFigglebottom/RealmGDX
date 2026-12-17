@@ -20,6 +20,7 @@ extends Node
 const NODE_NAME := "ValleyEconomyBinding"
 const TICK_S := 0.25
 const REHOST_RADIUS_M := 2.6
+const ArrivalCardT := preload("res://ui/arrival_card.gd")   # b1 safety: the card over a long arrival hold
 const BANDIT_HOARD := "camp_loot"
 
 ## Q5: legacy mechanics re-hosted on grounded voxel props that already stand in the valley.
@@ -275,6 +276,7 @@ func after_world_ready() -> void:
 	apply_restored()
 	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
+	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
 
@@ -303,6 +305,34 @@ func _process(dt: float) -> void:
 	if caravans != null and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
 			_toast(_outcome_line(out))
+	if actor is Node3D and is_instance_valid(actor):
+		follow_place({slot: (actor as Node3D).global_position})
+
+
+## b1 safety (region on only): where a player stands says which hamlet he is at. Per slot `pos_by_slot` ({slot: world
+## position}): the hamlet whose ground holds the position (ValleyWorld.hamlet_containing: Belorgard's page, or a
+## hamlet's plan pad), else the last one; written to `session.slot_locations[slot]`. The host's own slot also moves
+## `session.active_settlement_id` and the market's prices with it (one market a session: see SAFETY.md). With the
+## region off nothing is read or written, as before. Returns {slot: settlement_id} for the slots whose hamlet changed.
+func follow_place(pos_by_slot: Dictionary) -> Dictionary:
+	var changed := {}
+	var w := host.get("world") as ValleyWorld if host != null else null
+	if w == null or w.region == null or session == null or session.valley_map == null:
+		return changed
+	var roster: Array = session.valley_map.hamlets
+	for slot: int in pos_by_slot.keys():
+		var idx := w.hamlet_containing(pos_by_slot[slot] as Vector3)
+		if idx < 0 or idx >= roster.size():
+			continue                              # between hamlets, or in the barrow: still at the last one
+		var sid := int((roster[idx] as Dictionary).get("settlement_id", 0))
+		if sid == 0 or (int(session.slot_locations.get(slot, 0)) == sid and (slot != _slot() or session.active_settlement_id == sid)):
+			continue
+		session.slot_locations[slot] = sid
+		changed[slot] = sid
+		if slot == _slot() and session.active_settlement_id != sid:
+			session.active_settlement_id = sid
+			session.sync_all()                     # the market's prices are this hamlet's now (as travel does)
+	return changed
 
 
 # ------------------------------------------------------------------ skills from use
@@ -699,14 +729,15 @@ func capture_shared() -> Dictionary:
 	return out
 
 
-## b1 safety: a record made in the barrow knows its place there (schema 1 records are migrated to it), but a load has
-## always woken the player at the hamlet and the barrow's saved faction state is restored untouched by him. True puts
-## him back at the saved place inside instead (proved by test_region_safety R4/O4); a design call, off until made.
-static var restore_into_dungeon := false
+## b1 safety: a record made in the barrow (schema 1 records are migrated to the same place) wakes the player at the
+## saved place inside it. The barrow's faction is restored byte-exact (DungeonBarrowSave) and stays so until it first
+## steps (its AI runs at 10 Hz): only then does it sense a player standing in its halls, as the running game would.
+## False is the old behaviour (wake at the hamlet), kept for tools and tests (test_region_safety R4/O4).
+static var restore_into_dungeon := true
 
 
-## Puts back what the last load restored: roadside state, loadout, then the player's place (only on the surface
-## of the hamlet the save was made in; otherwise the player keeps the arrival spawn).
+## Puts back what the last load restored: roadside state, loadout, then the player's place (ValleyWorld.restore_place:
+## the barrow, the hamlet's surface, or the country; where the record does not fit, the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
 	var res := {"shared": false, "loadout": false, "position": false}
 	if session == null or session.player_save == null:
@@ -746,7 +777,7 @@ func apply_restored() -> Dictionary:
 		"pos": ValleyEconomySave.player_pos(d), "in_dungeon": false, "why": ""}
 	if bool(place["ok"]) and bool(place["in_dungeon"]) and not restore_into_dungeon:
 		place["ok"] = false
-		place["why"] = "it was made in the barrow: the player wakes at the hamlet, as he always has"
+		place["why"] = "it was made in the barrow and restore_into_dungeon is off: the player wakes at the hamlet"
 	if bool(place["ok"]) and bool(place["in_dungeon"]) != bool(host.get("_in_dungeon")):
 		if host.has_method(&"action_toggle_dungeon"):
 			host.call(&"action_toggle_dungeon", true)

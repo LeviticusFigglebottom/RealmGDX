@@ -914,12 +914,13 @@ func ground_live_at(x: float, z: float) -> bool:
 	return region.collision_live(x, z)
 
 
-## True where there is, or can come to be, ground: Belorgard, an open page, or (with the region off) anywhere at all,
-## as before.
+## True where there is, or can come to be, ground: Belorgard, or an open page inside the playable country (the
+## open pages reach past the unseen wall: `world_bounds`, where out_of_world sends the net), or (with the region off)
+## anywhere at all, as before.
 func ground_can_be_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return true
-	return region.is_open(x, z)
+	return region.is_open(x, z) and world_bounds.has_point(Vector2(x, z))
 
 
 ## The nearest place to `p` that has, or can come to have, ground (region on).
@@ -928,7 +929,10 @@ func nearest_ground(p: Vector3) -> Vector3:
 	var q := Vector2(clampf(p.x, b.position.x, b.end.x), clampf(p.z, b.position.y, b.end.y)) if p.is_finite() else Vector2(player_spawn.x, player_spawn.z)
 	if region != null and p.is_finite():
 		var o := region.nearest_open(p.x, p.z)
-		if o != Vector2.INF and o.distance_squared_to(Vector2(p.x, p.z)) < q.distance_squared_to(Vector2(p.x, p.z)):
+		if o != Vector2.INF:
+			var w := world_bounds.grow(-2.0)
+			o = Vector2(clampf(o.x, w.position.x, w.end.x), clampf(o.y, w.position.y, w.end.y))
+		if o != Vector2.INF and ground_can_be_at(o.x, o.y) and o.distance_squared_to(Vector2(p.x, p.z)) < q.distance_squared_to(Vector2(p.x, p.z)):
 			q = o
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
 
@@ -939,6 +943,11 @@ func nearest_live_ground(p: Vector3) -> Vector3:
 	var q := Vector2(clampf(p.x, b.position.x, b.end.x), clampf(p.z, b.position.y, b.end.y))
 	if region != null:
 		var o := region.nearest_live(p.x, p.z)
+		if o != Vector2.INF:
+			var w := world_bounds.grow(-2.0)     # a live block past the unseen wall is no place to stand
+			o = Vector2(clampf(o.x, w.position.x, w.end.x), clampf(o.y, w.position.y, w.end.y))
+			if not ground_live_at(o.x, o.y):
+				o = Vector2.INF
 		if o != Vector2.INF and o.distance_squared_to(Vector2(p.x, p.z)) < q.distance_squared_to(Vector2(p.x, p.z)):
 			q = o
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
@@ -1114,9 +1123,11 @@ func _rescue_place(body: CharacterBody3D, to: Vector3) -> void:
 
 # ===================================================================== Hamlets are places (docs/slice/b1/SAFETY.md)
 
-func _region_hamlet_places(opts: Dictionary) -> Array[Dictionary]:
+## The country's hamlets, from the plan the design was built from (opts.region_plan is that whole plan, read by
+## RegionDesign.plan_for), matched to the session's roster by settlement id (RegionPlaces.hamlet_places).
+func _region_hamlet_places(_opts: Dictionary) -> Array[Dictionary]:
 	var roster: Array = session.valley_map.hamlets if session != null and session.valley_map != null else []
-	var plan: Variant = opts.get("region_plan", region.design.get(&"plan") if region != null and region.design != null else null)
+	var plan: Variant = region.design.get(&"plan") if region != null and region.design != null else null
 	if plan is Dictionary and (plan as Dictionary).get("hamlets") is Array:
 		return RegionPlaces.hamlet_places((plan as Dictionary)["hamlets"] as Array, roster)
 	return RegionPlaces.hamlet_places(roster, roster)
@@ -1180,6 +1191,20 @@ func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
 		return Vector3.INF
 	var p: Vector2 = w["pos"]
 	return Vector3(p.x, float(w["y"]), p.y)
+
+
+## The hamlet (roster index) whose ground holds a world position: Belorgard (the hub) anywhere on its own page, another
+## hamlet inside its plan pad (`radius_m`); -1 between hamlets, in a dungeon, or with the region off.
+func hamlet_containing(pos: Vector3) -> int:
+	if region == null or hamlet_places.is_empty() or not pos.is_finite() or in_dungeon(pos):
+		return -1
+	if _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z)):
+		return built_hamlet_idx if not RegionPlaces.by_idx(hamlet_places, built_hamlet_idx).is_empty() else -1
+	var others: Array[Dictionary] = []
+	for p in hamlet_places:
+		if int(p["idx"]) != built_hamlet_idx:
+			others.append(p)
+	return int(RegionPlaces.containing(others, pos.x, pos.z).get("idx", -1))
 
 
 ## Where a loaded player record (ValleyEconomySave, already migrated) puts its player in this world.
