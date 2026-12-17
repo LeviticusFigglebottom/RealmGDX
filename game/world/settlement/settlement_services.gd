@@ -20,6 +20,7 @@ const NODE_NAME := "SettlementServices"
 var host: Node = null
 var _points: Array = []
 var _points_design: Object = null
+var _points_ms := 0
 var _card: InteractionCardPresenter = null
 var _card_ctx: Dictionary = {}
 
@@ -45,6 +46,14 @@ static func of(p_host: Node) -> SettlementServices:
 
 
 ## The region's design under a host (host.world.region.design), or null with the region off.
+## The region's grown prefabs (RegionPager.sites_kit), or null.
+static func kit_of(p_host: Object) -> Object:
+	var w: Variant = p_host.get(&"world") if p_host != null else null
+	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
+	var k: Variant = (r as Object).get(&"sites_kit") if r is Object and is_instance_valid(r) else null
+	return k as Object if k is Object else null
+
+
 static func design_of(p_host: Object) -> RegionDesign:
 	if p_host == null:
 		return null
@@ -81,9 +90,11 @@ func try_interact(pos: Vector3) -> bool:
 	var s := _session()
 	if d == null or s == null or s.get(&"surfaces") == null:
 		return false
-	if _points_design != d:
-		_points = points_of(d)
+	# Again every few seconds: a building's door moves from the plan's to its grown prefab's doorway once it has grown.
+	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000:
+		_points = points_of(d, kit_of(host))
 		_points_design = d
+		_points_ms = Time.get_ticks_msec()
 	var pt := nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
 	if pt.is_empty():
 		return false
@@ -97,8 +108,9 @@ func try_interact(pos: Vector3) -> bool:
 # ------------------------------------------------------------------ where (pure)
 
 ## Every stall and bed of the design's settlements: [{kind: "stall"|"bed", settlement (rec id), pos: Vector3, rec,
-## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others at their building's door.
-static func points_of(design: RegionDesign) -> Array:
+## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others a step outside their
+## building's door (SettlementDoors: the grown prefab's doorway when `kit` has grown it, else the planner's door).
+static func points_of(design: RegionDesign, kit: Object = null) -> Array:
 	var out: Array = []
 	if design == null:
 		return out
@@ -116,7 +128,7 @@ static func points_of(design: RegionDesign) -> Array:
 			else:
 				var b := _building(rec, String(st.get("building", "")))
 				if not b.is_empty():
-					at = Vector3((b["door"] as Vector2).x, float(b["y"]), (b["door"] as Vector2).y)
+					at = SettlementDoors.door_of(rec, b, SettlementDoors.part_of(design, b), kit)["outside"]
 			if at.is_finite() and not tradable(st.get("goods", []), rec).is_empty():
 				out.append({"kind": "stall", "id": String(st["id"]), "settlement": String(rec["id"]), "pos": at, "rec": rec,
 					"stall": st, "seller": String(names.get(String(st.get("seller", "")), ""))})
@@ -127,7 +139,7 @@ static func points_of(design: RegionDesign) -> Array:
 			if ib.is_empty():
 				continue
 			out.append({"kind": "bed", "id": String(sv["building"]), "settlement": String(rec["id"]),
-				"pos": Vector3((ib["door"] as Vector2).x, float(ib["y"]), (ib["door"] as Vector2).y), "rec": rec,
+				"pos": SettlementDoors.door_of(rec, ib, SettlementDoors.part_of(design, ib), kit)["outside"], "rec": rec,
 				"service": sv, "seller": String(names.get(String(sv.get("keeper", "")), ""))})
 	return out
 
