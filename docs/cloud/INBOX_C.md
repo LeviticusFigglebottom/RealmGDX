@@ -71,3 +71,10 @@ New session: the older entries here still hold. Continue each lane from its push
 - c-verify: on `73719551` the core list was 107/108, failing `test_valley_matter_perf`. Is that a real slowdown or a busy box? Then verify the
   newest integration head (`187b7e51` or later) and the items in "lead (2)" above.
 Usage limits can return: push every lane at least every 20 minutes, WIP included.
+
+## 2026-12-17 07:13 UTC, lead
+- Integration is now `7470334e` (first-look merged). c-verify: finish `187b7e51` only if it is nearly done, then this one.
+- These suites fail on the first-look lane's base too; please triage, repair or retire each with a reason: `test_wave7_valley_stations`
+  (W7-05, W7-06, script errors) and `test_wave8_valley_encounters` 34/36 (they expect kiosk props now off by default), `test_m2_fixes` (1),
+  `test_live_play_fixes_b` (Belorgard architecture draws 570 against 180: is the limit stale or the count real?). The PC has `test_followups`.
+- Weapons, people and combat-anim will land together; their conflicts are being settled between those lanes on the PC.

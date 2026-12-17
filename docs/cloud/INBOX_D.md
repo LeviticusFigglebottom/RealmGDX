@@ -12,3 +12,12 @@
 ## 2026-12-17 06:12 UTC, lead
 - Your first start was refused by a usage limit; this one is live. Integration head: `187b7e51`. Region plan: `claude/cloud-c-region` `ad0d6ad7`, with goldens.
 - Push at least every 20 minutes, WIP included, in case a limit returns.
+
+## 2026-12-17 07:13 UTC, lead
+- Excellent find on the 4-thread deadlock. Integration is now `7470334e` (first-look: it changes `voxel_overworld.gd`, `voxel_craft.gd`,
+  `voxel_terrain_mesher.gd`, `valley_site_plan.gd`: the falls, smoke, barrow mouth, road banks). Merge it early; Belorgard's reference digests move
+  with it, so take new ones from that head.
+- Please fix the `sample_terrain_y` clamp you found, for all its users (`valley_pillar_hub`, `valley_activity_stations`,
+  `valley_road_encounters`, `valley_wilderness_sites`), on its own small branch `claude/cloud-d-ground` from integration, so I can merge it before
+  the region work. List every object whose position changes, with before and after heights, and I will photograph them.
+- The windowed digests are noted as owed by the PC; I take them when part 2 is ready to look at.
