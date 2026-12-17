@@ -223,3 +223,23 @@ Tips: combat-feel `5c6602a3`, creator `e1f296b8`, combat-anim `8f811005` (contai
   store the file LF while integration, perf, people, creatures keep CRLF (`* -text`), so every pair with weapons or
   combat-anim conflicts on the whole file; with `-Xignore-cr-at-eol` only the real hunks are left. people x perf:
   `sync_skin()`, as F7.3. Per the PC lead these three land together and are being settled on the PC: note only.
+
+### F9. test_valley_matter_perf: load-sensitive, no regression found (task 2)
+
+Gate: `main-thread matter cost per frame through the fire: p95 <= 4 ms` (budgets.json `site_ladder.main_ms_target`),
+plus n > 600 frames, >= 300 steps, > 3000 burning cells at peak (all of those always passed). Each run alone
+(one test, `--only`), three rounds alternating the commits, 07:00-08:00 UTC. The box was never quiet: other agents
+held the other Godot slots and Python gates; 1-min load average 5 to 19 on 4 cores during the runs.
+
+| Commit | p95 ms per run (load avg before run) | Result |
+|---|---|---|
+| `3dd7b6eb` | 2.173 (11.7), 3.721 (15.1), 1.334 (12.2) | 3/3 pass |
+| `73719551` | 2.259 (10.2), 1.933 (19.4), 2.191 (7.9) | 3/3 pass (the earlier failure did not reproduce) |
+| `187b7e51` | 1.217 (13.7), **4.974** (15.3), 2.197 (5.1); and **5.574** inside the 187b7e51 core run | 2/4 pass |
+
+Medians 0.08-0.14 ms on every commit; the matter work itself is identical (1501 steps, peak 58.7k-60.1k burning
+cells, 16 % of the house lost, same burn hash). The p95 swings 1.2 -> 5.6 ms on the same commit with the load, and
+3dd7b6eb reached 3.7 ms under load 15. Verdict: **busy box, not a real slowdown**: the gate measures wall-clock main
+thread time per frame, which a 3-4x oversubscribed shared box inflates. A failure here on the cloud box means
+"rerun alone"; the PC's number is the one to trust. (If wanted: the cloud runner could rerun a perf-labelled failure
+once before calling it, but that is the owner's call; not changed here.)
