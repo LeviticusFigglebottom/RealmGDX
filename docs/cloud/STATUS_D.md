@@ -6,11 +6,11 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base of everything below: part 2 + safety + callers + counter + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 6e5d692b | merged and pushed 12:25, **not yet compiled or tested here** (the toolchain is still building in the new container); two lane tests still need repair (next row). Do not merge yet | at `a000b81b`: `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69 | none yet |
-| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | restarted 12:26 (the 12:07 run died with its container, nothing of it was pushed) | - | as in the 07:45 entry |
-| 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | - | restarted 12:26 (as above, nothing survived) | - | - |
-| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | df9d35e8 | pads in the cell pass and the kernel pushed 12:18 by the old helper; taken up again once that tip is 20 minutes quiet | - | - |
-| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | 3666ce04 | footsteps pushed 12:21 by the old helper; taken up again once that tip is 20 minutes quiet | - | - |
+| base of everything below: part 2 + safety + callers + counter + readers + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 14678867 | compiled and tested 13:07. **Do not merge yet**: safety tests are being repaired (next row) | `test_region_pages` PASS (33 ok), `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_region_plan` 71/71, `test_region_readers` exit 0, **`test_draw_call_count` 28/29** (17 new MultiMeshes without a box since first-look round two; with the draw-call lane). Belorgard, region off, against integration `5b5e526d`: 9 of 11 digest lines equal; `tree` and `ALL` differ (the dungeon node at 8192, as before; not read line by line again this time) | none yet |
+| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | 4532ec47 (12:50, WIP) | running since 12:26 | - | as in the 07:45 entry |
+| 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | 65403338 (12:51, WIP) | running since 12:26 | - | - |
+| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | df9d35e8 | pads in the cell pass and kernel done by the old helper; site plans, craft, boundaries and the farmstead running since 12:42 | - | - |
+| 5 remaining readers: footstep surface, anchors, district names, herds | `claude/cloud-d-readers` | 93946de5 | **done by the old helper at 12:56 and merged into `claude/cloud-d-plan`** (clean merge). Doc `docs/slice/b1/READERS.md`, shared files in its section 8 | its own run: `test_region_readers` 35/35 and the list in READERS.md section 7; on the merged base the test exits 0 | none (sound only; a walk to listen to is in READERS.md) |
 
 ## Log
 
@@ -139,3 +139,17 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   again at 12:41 and continue them from whatever is there.
 - From C's review, given to the safety lane: `RegionPlaces.hamlet_places` must match plan hamlets by `settlement_id`, never by
   roster index.
+
+### 2026-12-17 13:08 UTC
+- Toolchain built cleanly in the new container (Godot 4.8-beta5, both extensions). INBOX_D 12:25 read: integration `5b5e526d` is in the base.
+- **`claude/cloud-d-plan` `14678867`** = `6e5d692b` + the readers lane `93946de5` (the old helper finished it at 12:56; clean merge).
+  Gates on it are in the table. Two things to know:
+  - `test_draw_call_count` fails 28/29 on the merged base: 17 MultiMeshes of the valley have no box record. It was 29/29 before
+    `5b5e526d`, so they are probably the new flames, falls mist or smoke; the draw-call lane is finding out and fixing the counter.
+  - After a merge that brings new `class_name` scripts (here `TalkLens`), a worktree imported before the merge fails to compile
+    `living_valley.gd` and the `tree` digest moves for that reason alone. Re-import first. My first digest run had this fault;
+    the figures above are from the run after a fresh import.
+- Readers, from READERS.md: footsteps now hear the ground's material everywhere (they answered SOIL at every step before, inside
+  +-24 m too, because the lookup read an empty volume: so the sound inside the town changes, on purpose); the 768 table has no game
+  reader left; district names come from the plan outside Belorgard; herds read world positions with the region on.
+- Running: safety (Opus), draw calls and the far country (Fable), pads and the farmstead (Opus). Each pushes WIP to its own branch.
