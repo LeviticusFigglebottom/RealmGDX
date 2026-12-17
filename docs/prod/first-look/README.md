@@ -21,6 +21,14 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 6. **Fewer lines at the top left**. Two stage directions at most, and nothing but the speaker's words during a talk.
 7. **Saving in plain words**: "Journey saved.", "Journey restored.", "Evening saved.".
 
+8. **The town is Belorgard on every screen**: the New Journey page, the loading card, the HUD, the pause menu, saves, the
+   journal's pages and the codex. The Chronicle's own name for it ("recorded_name" in `valley_map.gd`) stays in ids,
+   saves, digests and the ledger. `scenes/valley/town_name.gd` is a Translation that shows the one for the other wherever
+   a Control draws text, so quests, rumours, annals and makers' marks follow without being rewritten.
+9. **The valley's pause menu** offers Photo Mode, as the hamlet's and the Flagon's do, and leads to the codex (until
+   now only a waystone did) and to the almanac, which nothing reached. Back or pause folds the almanac away; the first-evening card steps
+   aside for it.
+
 ### Cost (gdrun `-m`, High, 1920x1080, vsync off, switched back and forth four times)
 
 | What | Frame p50 | GPU | Draws |
@@ -88,7 +96,22 @@ Round three, on the tree of `f9ac08cd`:
 | test_inn_purse, test_orientation_live | 10/10, 16/16 |
 | Lints: input, raw RNG, mouse capture | 0 hits each |
 | test_overhaul_p4_valley_world | 9/10: P4-06, four MultiMeshes of `DungeonBestiary` have no visibility range (not this lane's; the test names them now) |
-| test_unified_playable_audit | 27/28: it expects wizard step 4 after four presses of Next, and the wizard is no longer there (not this lane's) |
+| **After the merge of `0df08346` (new figures):** test_first_look, with FL13 photo mode, FL14 the town's name | 14/14 |
+| test_unified_playable_audit, test_unified_m9_m14_playable, wave 4 wiring, wave 5 integrated | 28/28, 32/32, 29/29, 36/36 |
+| test_flagon_first_minute, test_followups, test_m2_fixes, test_m2_ux_and_knobs, test_opening_g32_scene_gate | 5/5, pass, pass, pass, 28/28 |
+| test_playable_slice_release, test_overhaul_p1_ui_detox, test_valley_polish, test_living_valley_integrated | 36/36, 20/20, 21/21, 29/29 |
+| test_hud_layout, test_ui_safe_zone, test_vault_hero, test_m6_integrated | 124/124, 382/382, 11/11, 17890/0 |
+| test_first_ten_minutes, test_flagon_door, test_door_parking, test_orientation_live, test_inn_purse | 9/9, 12/12, 10/10, 16/16, 10/10 |
+| The four ws3 talk suites, test_creator_journey, test_mouse_capture_modals, test_m14_ship_quality | 8, 5, 19, 11; 28; 19; 235; none failed |
+| wave 7 hamlet, wave 8 encounters, wave 8 inn, wave 9 wilderness | 30/30, 36/36, 36/36, 38/38 |
+| test_wave7_valley_stations | 36/36 twice; one earlier run ended in a crash of the engine (139) after W7-23, not explained |
+| test_overhaul_p4_valley_world | 9/10, P4-06 as above |
+
+Tests whose meaning changed in round three's last part: the sky line and the season ribbon are checked as off while walking,
+then shown on request with every old check (wave 4 G02, G07, G26; wave 5 W5-04 to 06, 32, 33). The ribbon must clear everything
+on today's HUD, where the old test knew one card. The village green has its own music, so the m9-m14 suite walks out of
+it before it expects the road's. The audit's wizard goes realm, Advanced (rules, history), origin, who you are. The
+speaker's head may fill 20 % of the frame, not 25 %: the new heads are smaller, and the too-close control must still fail.
 
 Draw calls in the arrival shot: at most 240 (limit 350). Round two's results follow.
 
@@ -124,18 +147,19 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 
 | Frame | What it shows |
 |---|---|
-| 01, 02, 03 | The arrival at 4.5 s; 02 (staff) and 03 (the choice, bow) are from round one |
+| 01, 02, 03 | The arrival at 4.5 s, with the new figures; 02 (staff) and 03 (the choice, bow) are from round one |
 | 04, 05 | The falls at 09:00 and 20:00 |
 | 06, 07 | The barrow's mouth and the stable at 20:00, "Blue Dusk". The hero's head hides the stable's lantern |
-| 08, 09 | The yard and the Flagon's door; from round one |
+| 08, 09 | The yard, from round one, and the Flagon's door, round three |
 | 10 | The first view inside, round three. Stone still takes the right third; the bar and the fireplace are out of the picture |
-| 11 | Marta's first talk, round three. Her skin shows pale and dark stripes: that is her figure, not the light |
-| 12 | All 26 speakers, round three. Somebody stands close behind Rowan Ash. Old Wendel still holds his tankard |
+| 11 | Marta's first talk, round three. The people lane's new figure and face |
+| 12 | All 26 speakers with the people lane's new faces. Old Wendel no longer holds a tankard |
 | 13, 14 | Continue from a save made on the lane, and from one made inside the Flagon |
 | 15 | The far mountain at 10:00 through a 1600 m lens (round two) |
 | 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
 | 17 | A long answer: the panel grows, every choice stays in sight |
 | 18 | The vault with the valley's HUD |
+| 19 | Belorgard on the New Journey page, the pause menu with its new ways, the annals, the almanac |
 
 The "before" frames on the second sheet were stored with 256 colours, which adds banding of its own. The mountain's
 "before" is the people lane's picture, from another camera.
@@ -145,8 +169,11 @@ The "before" frames on the second sheet were stored with 256 colours, which adds
 - **The bar and the fireplace are not in the first frame.** They stand at opposite ends of the room, about 100 degrees apart
   from the door. Only a lens inside the door holds both, and there Tobble's head fills the left of the picture, which gate
   F4 of test_followups forbids. Moving his seat would solve it; the plan of the room was not mine to change.
-- Wendel's tankard is part of his old figure's hand. The people lane's new figure has none; look again when it lands.
-  The same goes for a retake of frame 12 with the new faces.
+- The New Journey page still offers other settlements to begin in. The valley is the same place whichever is chosen, so
+  such a journey arrives in Belorgard too.
+- A save made before this round keeps the town's old name in its line on the title page.
+- The codex and the photo card, reachable again, still carry builders' words ("[M9]", "144x156x128 vox", "SLOT 0").
+- The almanac counts its year from 1 ("Year 6") where the pause menu reads the Chronicle's ("Year 5").
 - Split screen: the game has none to play yet. In half-screen shapes the talk is good at 800x900; at 1600x450 a neighbour's
   face can stand large at the edge. A real split needs layers per player: the listener is hidden for every lens.
 - The barrow's HUD was not photographed this round; it is the valley's own, unchanged.
