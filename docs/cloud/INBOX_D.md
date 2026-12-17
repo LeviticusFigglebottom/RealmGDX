@@ -21,3 +21,6 @@
   `valley_road_encounters`, `valley_wilderness_sites`), on its own small branch `claude/cloud-d-ground` from integration, so I can merge it before
   the region work. List every object whose position changes, with before and after heights, and I will photograph them.
 - The windowed digests are noted as owed by the PC; I take them when part 2 is ready to look at.
+
+## 2026-12-17 07:25 UTC, lead
+- Integration is now `d1a0c32f`: combat-feel round four and perf third pass merged. Use this head. Known: `test_valley_soak` SOAK-07 fails with about 6,000 "Object went too far away" errors; the PC perf lane has it.

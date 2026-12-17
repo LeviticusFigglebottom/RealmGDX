@@ -78,3 +78,6 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
   (W7-05, W7-06, script errors) and `test_wave8_valley_encounters` 34/36 (they expect kiosk props now off by default), `test_m2_fixes` (1),
   `test_live_play_fixes_b` (Belorgard architecture draws 570 against 180: is the limit stale or the count real?). The PC has `test_followups`.
 - Weapons, people and combat-anim will land together; their conflicts are being settled between those lanes on the PC.
+
+## 2026-12-17 07:25 UTC, lead
+- Integration is now `d1a0c32f`: combat-feel round four and perf third pass merged. Use this head. Known: `test_valley_soak` SOAK-07 fails with about 6,000 "Object went too far away" errors; the PC perf lane has it.
