@@ -402,15 +402,20 @@ func _slide_off_heads() -> void:
 		# resting on another body from above (on its head or the round of its shoulders, on the floor or perched
 		# on a contact too steep to count as floor: such a body was left wedged 1.4 m up beside the other's head)
 		var under: RigActor = null
+		var floor_contact := false
 		for i in a.get_slide_collision_count():
 			var k := a.get_slide_collision(i)
 			var o = k.get_collider()
+			if k.get_normal().y > 0.2:
+				floor_contact = true
 			if k.get_normal().y > 0.2 and o is RigActor and o != a and a.global_position.y > (o as RigActor).global_position.y + 0.6:
 				under = o
 				break
-		# wedged between a head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel
-		# 49) the frame's only reported contact is the ceiling: ask what is right under the feet
-		if under == null and a.is_on_floor() and a.get_slide_collision_count() > 0:
+		# No floor contact reported but on the floor: ask what is right under the feet. Two cases: wedged between a
+		# head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel 49) the frame's
+		# only contact is the ceiling; and a body at rest on a head (velocity 0, kept there by floor snap, which
+		# reports no slide collision: a player dropped on seated Brannoc stayed 1.6 m up for good).
+		if under == null and a.is_on_floor() and not floor_contact:
 			var kc := KinematicCollision3D.new()
 			if a.test_move(a.global_transform, Vector3(0, -0.05, 0), kc):
 				var o2 = kc.get_collider()
