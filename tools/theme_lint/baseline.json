@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -395,11 +395,11 @@
     },
     "game/world/grammar/voxel_craft.gd": {
       "noun": 6,
-      "palette": 19,
+      "palette": 22,
       "rule": 80
     },
     "game/world/grammar/voxel_overworld.gd": {
-      "palette": 14
+      "palette": 13
     },
     "game/world/grammar/voxel_terrain_mesher.gd": {
       "palette": 102
@@ -711,6 +711,14 @@
   },
   "raised": [
     {
+      "at": "5b5e526d (prod-first-look round two, PC lane; merged into this lane at 8c2b05ac)",
+      "files": {
+        "game/world/grammar/voxel_craft.gd": "palette +3 (line 21: the 'ember' coal group #e8540f, #c2400e, #8e2c0a under the fire ring's flame)",
+        "game/world/grammar/voxel_overworld.gd": "palette -1 (the falls mist ramp Color(0.93, 0.97, 1.0) left for falls_mist.gdshader)"
+      },
+      "why": "merged integration code (net +2, 12692 -> 12694); this lane adds none; owed after Phase A (docs/prod/theme/AUDIT.md finding 38)"
+    },
+    {
       "at": "38811281 (prod-scenes, P3 combat-feel: PC lanes)",
       "files": {
         "game/ui/hud/scene_player_hud.gd": "new file: rule +8 ('hud_iron/' art-kit pieces), palette +3 (health colours, backing)",
@@ -736,7 +744,7 @@
       "why": "merged integration code; owed (finding 38)"
     }
   ],
-  "total": 12692,
+  "total": 12694,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -836,8 +844,8 @@
     "game/world/foliage/organic_prop_materials.gd": {"palette:color(0.07, 0.21, 0.28)": 1, "palette:color(0.08, 0.18, 0.12)": 1, "palette:color(0.08, 0.23, 0.18)": 1, "palette:color(0.10, 0.21, 0.13)": 1, "palette:color(0.11, 0.23, 0.09)": 1, "palette:color(0.11, 0.27, 0.20)": 1, "palette:color(0.12, 0.31, 0.15)": 1, "palette:color(0.15, 0.27, 0.10)": 1, "palette:color(0.16, 0.29, 0.10)": 1, "palette:color(0.16, 0.29, 0.58)": 1, "palette:color(0.16, 0.35, 0.15)": 1, "palette:color(0.16, 0.39, 0.21)": 1, "palette:color(0.18, 0.26, 0.11)": 1, "palette:color(0.18, 0.31, 0.16)": 1, "palette:color(0.18, 0.42, 0.19)": 1, "palette:color(0.18, 0.45, 0.44)": 1, "palette:color(0.19, 0.34, 0.20)": 1, "palette:color(0.20, 0.36, 0.13)": 1, "palette:color(0.22, 0.38, 0.18)": 1, "palette:color(0.22, 0.40, 0.25)": 1, "palette:color(0.24, 0.17, 0.12)": 1, "palette:color(0.24, 0.36, 0.19)": 1, "palette:color(0.24, 0.39, 0.21)": 1, "palette:color(0.28, 0.29, 0.31)": 1, "palette:color(0.30, 0.50, 0.18)": 1, "palette:color(0.31, 0.35, 0.40)": 1, "palette:color(0.32, 0.43, 0.20)": 1, "palette:color(0.36, 0.22, 0.13)": 1, "palette:color(0.38, 0.54, 0.19)": 1, "palette:color(0.39, 0.39, 0.37)": 1, "palette:color(0.39, 0.54, 0.19)": 1, "palette:color(0.44, 0.39, 0.24)": 1, "palette:color(0.45, 0.31, 0.19)": 1, "palette:color(0.45, 0.58, 0.30)": 1, "palette:color(0.46, 0.64, 0.22)": 1, "palette:color(0.48, 0.64, 0.24)": 1, "palette:color(0.48, 0.70, 0.90)": 1, "palette:color(0.49, 0.47, 0.43)": 1, "palette:color(0.49, 0.56, 0.24)": 1, "palette:color(0.54, 0.58, 0.28)": 1, "palette:color(0.55, 0.44, 0.26)": 1, "palette:color(0.56, 0.50, 0.18)": 1, "palette:color(0.62, 0.14, 0.15)": 1, "palette:color(0.64, 0.52, 0.28)": 1, "palette:color(0.64, 0.56, 0.24)": 1, "palette:color(0.66, 0.59, 0.22)": 1, "palette:color(0.67, 0.64, 0.58)": 1, "palette:color(0.68, 0.71, 0.75)": 1, "palette:color(0.76, 0.59, 0.36)": 1, "palette:color(0.78, 0.64, 0.27)": 1, "palette:color(0.84, 0.67, 0.29)": 1, "palette:color(0.84, 0.79, 0.69)": 1, "palette:color(0.96, 0.79, 0.52)": 1, "rule:brass": 2, "rule:bronze": 2, "rule:gold": 2, "rule:iron": 2, "rule:royal": 2, "rule:steel": 2},
     "game/world/grammar/cottage_grammar.gd": {"noun:goblin": 2, "noun:longhouse": 3, "noun:smithy": 4, "rule:copper": 1, "rule:noble": 1},
     "game/world/grammar/valley_site_plan.gd": {"noun:barrow": 2, "noun:smithy": 5, "noun:tavern": 6, "noun:watchtower": 2, "rule:cart": 1, "rule:forge": 2, "rule:wagon": 4, "rule:watermill": 2},
-    "game/world/grammar/voxel_craft.gd": {"noun:ale": 2, "noun:barrow": 1, "noun:tavern": 3, "palette:color(1.0, 0.5, 0.2)": 1, "palette:color(1.0, 0.54, 0.20)": 1, "palette:color(1.0, 0.56, 0.20)": 1, "palette:color(1.0, 0.56, 0.22)": 1, "palette:color(1.0, 0.56, 0.28)": 1, "palette:color(1.0, 0.58, 0.22)": 1, "palette:color(1.0, 0.66, 0.34)": 1, "palette:color(1.0, 0.7, 0.4)": 1, "palette:color(1.0, 0.70, 0.38)": 1, "palette:color(1.0, 0.72, 0.4)": 1, "palette:color(1.0, 0.72, 0.42)": 1, "palette:color(1.0, 0.74, 0.40)": 1, "palette:color(1.0, 0.74, 0.44)": 1, "palette:color(1.0, 0.76, 0.42)": 3, "palette:color(1.0, 0.78, 0.46)": 2, "palette:color(1.0, 0.80, 0.44)": 1, "rule:cart": 3, "rule:forge": 2, "rule:iron": 73, "rule:wagon": 1, "rule:waterwheel": 1},
-    "game/world/grammar/voxel_overworld.gd": {"palette:#344c28": 1, "palette:#3a4a30": 1, "palette:#3c5624": 1, "palette:#456226": 1, "palette:#4c6a28": 1, "palette:#56584c": 1, "palette:#6e6a62": 1, "palette:#86827a": 1, "palette:#a8a49c": 1, "palette:#b9cbd8": 1, "palette:#d0d0cc": 1, "palette:color(0.93, 0.97, 1.0)": 1, "palette:color(0.95, 0.98, 1.0)": 1, "palette:color(1.0 / maxf(tuft_mean.r, 0.001)": 1},
+    "game/world/grammar/voxel_craft.gd": {"noun:ale": 2, "noun:barrow": 1, "noun:tavern": 3, "palette:#8e2c0a": 1, "palette:#c2400e": 1, "palette:#e8540f": 1, "palette:color(1.0, 0.5, 0.2)": 1, "palette:color(1.0, 0.54, 0.20)": 1, "palette:color(1.0, 0.56, 0.20)": 1, "palette:color(1.0, 0.56, 0.22)": 1, "palette:color(1.0, 0.56, 0.28)": 1, "palette:color(1.0, 0.58, 0.22)": 1, "palette:color(1.0, 0.66, 0.34)": 1, "palette:color(1.0, 0.7, 0.4)": 1, "palette:color(1.0, 0.70, 0.38)": 1, "palette:color(1.0, 0.72, 0.4)": 1, "palette:color(1.0, 0.72, 0.42)": 1, "palette:color(1.0, 0.74, 0.40)": 1, "palette:color(1.0, 0.74, 0.44)": 1, "palette:color(1.0, 0.76, 0.42)": 3, "palette:color(1.0, 0.78, 0.46)": 2, "palette:color(1.0, 0.80, 0.44)": 1, "rule:cart": 3, "rule:forge": 2, "rule:iron": 73, "rule:wagon": 1, "rule:waterwheel": 1},
+    "game/world/grammar/voxel_overworld.gd": {"palette:#344c28": 1, "palette:#3a4a30": 1, "palette:#3c5624": 1, "palette:#456226": 1, "palette:#4c6a28": 1, "palette:#56584c": 1, "palette:#6e6a62": 1, "palette:#86827a": 1, "palette:#a8a49c": 1, "palette:#b9cbd8": 1, "palette:#d0d0cc": 1, "palette:color(0.95, 0.98, 1.0)": 1, "palette:color(1.0 / maxf(tuft_mean.r, 0.001)": 1},
     "game/world/grammar/voxel_terrain_mesher.gd": {"palette:#232724": 1, "palette:#2b2a26": 1, "palette:#2f3428": 1, "palette:#32302c": 1, "palette:#33402a": 1, "palette:#393731": 1, "palette:#3a3935": 1, "palette:#3a421c": 1, "palette:#3c3a35": 1, "palette:#3c5a22": 1, "palette:#3e2c1a": 1, "palette:#3e3628": 1, "palette:#40481f": 1, "palette:#406227": 1, "palette:#423c2e": 1, "palette:#443a2c": 1, "palette:#44622a": 1, "palette:#46443f": 1, "palette:#465022": 1, "palette:#466a2a": 1, "palette:#4a3420": 1, "palette:#4a4030": 1, "palette:#4a4434": 1, "palette:#4a6a28": 1, "palette:#4c5626": 1, "palette:#4c722d": 1, "palette:#4d672a": 1, "palette:#503a26": 1, "palette:#524c3a": 1, "palette:#527a30": 1, "palette:#536e2c": 1, "palette:#553a20": 1, "palette:#56402a": 1, "palette:#564a38": 1, "palette:#567a2e": 1, "palette:#59752f": 1, "palette:#5a5440": 1, "palette:#5c3f24": 2, "palette:#5c6a2c": 1, "palette:#5f7c31": 1, "palette:#62702f": 1, "palette:#644526": 1, "palette:#64722f": 1, "palette:#68645e": 1, "palette:#687632": 1, "palette:#6b4a2b": 2, "palette:#6c7a32": 1, "palette:#6e7c36": 1, "palette:#746452": 1, "palette:#748235": 1, "palette:#775a38": 1, "palette:#7a5533": 1, "palette:#7a5c3a": 1, "palette:#7a7670": 1, "palette:#7c6a54": 2, "palette:#7c8a38": 1, "palette:#7d5f3c": 1, "palette:#807870": 3, "palette:#836440": 2, "palette:#857460": 1, "palette:#8a6a44": 1, "palette:#8a867c": 4, "palette:#8c6e48": 1, "palette:#8c7a64": 3, "palette:#8c877c": 4, "palette:#8e8a82": 1, "palette:#94826a": 3, "palette:#96774f": 1, "palette:#96918a": 1, "palette:#9a8a76": 8, "palette:#9c7c34": 1, "palette:#a08236": 1, "palette:#a29c92": 1, "palette:#a88a3a": 1, "palette:#a89058": 1, "palette:#b0903e": 1, "palette:#b39a60": 1, "palette:#b8a066": 1, "palette:#c2a86c": 1},
     "game/world/grammar/world_grammar.gd": {"rule:cart": 2},
     "game/world/hamlet/cottage_adapter.gd": {"noun:longhouse": 3, "noun:smithy": 5},
