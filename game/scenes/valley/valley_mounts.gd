@@ -60,6 +60,40 @@ var _cam_saved: Dictionary = {}      # slot -> {dist, height, fov}
 var _saved_layers: Dictionary = {}   # actor instance id -> [layer, mask]
 var _master_anim: RigAnimator = null
 var _exec_cb: Dictionary = {}        # actor instance id -> the bound executed handler
+## mount-b: the stable's collision (StaticBody3D on the world layer), the hooves' dust, Maud's walk and talk.
+var stable_body: StaticBody3D = null
+var dust_node: HoofDust = null
+var master_path: Array[Vector3] = [] # the waypoints (world, on the ground) Maud is walking now
+var talk_asked: Dictionary = {}      # "slot:topic" -> times asked (which of her lines comes next)
+var _master_goal := ""
+var _last_surface := -1
+
+## mount-b: collision for the stable from its own voxels (as polish-r4's grounded props): every voxel standing between
+## STABLE_SOLID_LO and STABLE_SOLID_HI voxels above its floor, in columns of STABLE_SOLID_COL x STABLE_SOLID_COL
+## voxels, one box per column from the ground up. The trodden floor, the straw and the loose hay (lower) stay
+## walkable; the roof (higher) is out of reach anyway. Walls, posts, the partition, the mangers, the trough, the rail
+## and the bale are solid; the stalls and the yard are open.
+const STABLE_SOLID_LO := 3
+const STABLE_SOLID_HI := 30
+const STABLE_SOLID_COL := 6
+## Where she stands at the trough (stable frame, voxels): at the west end of the yard, by the trough's end.
+const TROUGH_AT := Vector3(-27.0, 0.0, 9.5)
+## Where she stands bedding down Bramble's stall (stable frame, voxels): beside the horse, between her and the
+## partition (the stall marker is where the horse herself stands).
+const GROOM_AT := Vector3(7.0, 0.0, -21.0)
+## The yard line between the stall fronts (posts and the lantern bracket reach z 4) and the rail (z 14) (stable frame,
+## voxels z): Maud walks along it between the stalls and the yard.
+const YARD_Z := 9.0
+## The gaps between the stall front's posts (stable frame, voxels x): the ways into the stalls.
+const STALL_DOORS: Array[float] = [-23.0, -7.0, 9.0, 25.0]
+## Just inside the stall front (stable frame, voxels z).
+const STALL_IN_Z := -5.0
+## The hitching rings Bramble is tied at when saddled (stable frame, voxels): on the road side of the rail, facing it;
+## the right-hand ring first, then the left, then a little further out from each (the first her body fits at).
+const TIE_SPOTS: Array[Vector3] = [Vector3(19.0, 0.0, 33.0), Vector3(-22.0, 0.0, 33.0), Vector3(19.0, 0.0, 37.0),
+	Vector3(-22.0, 0.0, 37.0), Vector3(0.0, 0.0, 34.0)]
+const MASTER_KEY := "maud_harrow"
+static var _stable_boxes: Array[AABB] = []
 
 
 static func of(p_host: Node) -> ValleyMounts:
@@ -111,6 +145,11 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		terrain = HorseTerrain.new(world)
 		_place_stable()
 		_build_master()
+		dust_node = HoofDust.new()
+		add_child(dust_node)
+		for pair: Array in [[mounted, _on_mounted_voice], [horse_called, _on_called_voice]]:
+			if not (pair[0] as Signal).is_connected(pair[1]):
+				(pair[0] as Signal).connect(pair[1])
 		_ensure_bodies(_slot())
 	if ad != null and ad.load_seq != _seen_load:
 		_seen_load = ad.load_seq
@@ -127,6 +166,9 @@ func _clear() -> void:
 	bodies.clear()
 	stable.clear()
 	_stable_node = null
+	stable_body = null
+	dust_node = null
+	master_path.clear()
 	master_rig = null
 	_card = null
 
@@ -166,6 +208,9 @@ func _place_stable() -> void:
 		var m: Array = mk.get(k, [0, 0, 0])
 		var w3 := xf * (Vector3(float(m[0]), 0.0, float(m[2])) * S)
 		stable[k] = Vector3(w3.x, terrain.ground_y(w3.x, w3.z), w3.z)
+	stable["trough"] = _stable_point(TROUGH_AT)
+	stable["stall_r_groom"] = _stable_point(GROOM_AT)
+	stable_body = _make_stable_body(xf)
 	# Later props and the residents' make-way keep off it.
 	var c := xf * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
 	gp._keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
@@ -178,6 +223,67 @@ func _place_stable() -> void:
 			_stable_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_stable_node.transform = xf
 			add_child(_stable_node)
+
+
+## A point of the stable's frame (voxels) in the world, on the ground there.
+func _stable_point(local_vox: Vector3) -> Vector3:
+	var xf: Transform3D = stable.get("xf", Transform3D.IDENTITY)
+	var w := xf * (Vector3(local_vox.x, 0.0, local_vox.z) * S)
+	return Vector3(w.x, terrain.ground_y(w.x, w.z), w.z)
+
+
+## The stable's collision boxes in its own frame (metres), from its voxels (see STABLE_SOLID_*). Cached: one pass over
+## the model per process.
+static func stable_boxes() -> Array[AABB]:
+	if not _stable_boxes.is_empty():
+		return _stable_boxes
+	var by_cell: Dictionary = {}
+	var half := Vector3.ONE * (S * 0.5)
+	var col := S * float(STABLE_SOLID_COL)
+	for p: Dictionary in ValleyGroundedProps.parts_of(STABLE_ANCHOR):
+		var m := AiVoxelModels.model(String(p["model"]))
+		var o: Array = m.get("origin", [0, 0, 0])
+		var xf: Transform3D = p["xf"]
+		var oy := int(o[1])
+		for v_v: Variant in (m.get("voxels", []) as Array):
+			var v: Array = v_v
+			var vy := int(v[1]) - oy
+			if vy < STABLE_SOLID_LO or vy > STABLE_SOLID_HI:
+				continue
+			var c := xf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(vy) + 0.5, float(v[2]) - float(o[2]) + 0.5) * S)
+			var key := Vector2i(floori(c.x / col), floori(c.z / col))
+			var cube := AABB(c - half, half * 2.0)
+			by_cell[key] = (by_cell[key] as AABB).merge(cube) if by_cell.has(key) else cube
+	var keys := by_cell.keys()
+	keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+	var out: Array[AABB] = []
+	for k: Vector2i in keys:
+		var a: AABB = by_cell[k]
+		out.append(AABB(Vector3(a.position.x, 0.0, a.position.z), Vector3(a.size.x, a.end.y, a.size.z)))
+	_stable_boxes = out
+	return out
+
+
+## One static body of the stable's boxes on the world layer (1), built headless too (the player, the dismount test and
+## the horse's wall ray all see it).
+func _make_stable_body(xf: Transform3D) -> StaticBody3D:
+	var boxes := stable_boxes()
+	if boxes.is_empty():
+		return null
+	var b := StaticBody3D.new()
+	b.name = "StableBody"
+	b.collision_layer = 1
+	b.collision_mask = 0
+	b.transform = xf
+	for i in boxes.size():
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = boxes[i].size
+		cs.shape = box
+		cs.position = boxes[i].get_center()
+		b.add_child(cs)
+	add_child(b)
+	return b
 
 
 ## The stable's use point on the ground (the hitching rail): the quest's map pin.
@@ -195,6 +301,9 @@ func _ensure_bodies(slot: int) -> Dictionary:
 			hb.name = "Horse_%s_%d" % [hid, slot]
 			add_child(hb)
 			hb.setup(hid, terrain, visuals)
+			var hv := HorseVoice.new()           # mount-b: hoofbeats, breath, snort, neigh, dust
+			hb.add_child(hv)
+			hv.setup(hb, self, slot, _world_seed())
 			hb.owner_slot = slot if (owned.get(slot, {}) as Dictionary).has(hid) else -1
 			_stall(hb)
 			d[hid] = hb
@@ -203,6 +312,77 @@ func _ensure_bodies(slot: int) -> Dictionary:
 
 func body(slot: int, horse_id: String = "bramble") -> HorseBody:
 	return (_ensure_bodies(slot).get(horse_id) as HorseBody) if terrain != null else null
+
+
+func voice(slot: int, horse_id: String = "bramble") -> HorseVoice:
+	var hb := body(slot, horse_id)
+	return hb.get_node_or_null("Voice") as HorseVoice if hb != null else null
+
+
+func _world_seed() -> int:
+	var s := _session()
+	return int(s.get(&"world_seed")) if s != null and s.get(&"world_seed") != null else 1
+
+
+# ------------------------------------------------------------------ mount-b: what HorseVoice asks of the valley
+
+## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
+## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
+func ground_kind(p: Vector3, on_road := false) -> StringName:
+	var s := int(VoxelPalette.Surface.SOIL)
+	if host != null and host.has_method(&"_resolve_valley_surface"):
+		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
+	_last_surface = s
+	match s:
+		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:
+			return &"dirt" if on_road else &"turf"
+		VoxelPalette.Surface.STONE, VoxelPalette.Surface.METAL, VoxelPalette.Surface.GLASS:
+			return &"stone"
+		VoxelPalette.Surface.WOOD:
+			return &"wood"
+		VoxelPalette.Surface.SEEP:
+			return &"water"
+	return &"dirt"
+
+
+## Wet ground raises no dust: water, mud, or rain (or snow) falling now.
+func ground_wet(_p: Vector3, kind: StringName) -> bool:
+	if kind == &"water" or _last_surface == VoxelPalette.Surface.MUD:
+		return true
+	var s := _session()
+	var ws: Variant = s.get(&"weather_sim") if s != null else null
+	if ws is WeatherClimateSim:
+		var w := ws as WeatherClimateSim
+		return w.weather_state in ["rain", "storm", "snow", "blizzard"] or w.precipitation_bps >= 1500
+	return false
+
+
+func listener_pos() -> Vector3:
+	var a := _actor(_slot())
+	return a.global_position if a != null else Vector3.INF
+
+
+func play_mount(cue: StringName, p: Vector3, slot: int, db: float, reach: float, pitch := 1.0) -> Dictionary:
+	var br: Variant = host.get("audio_bridge") if host != null else null
+	if br is WorldAudioBridge and is_instance_valid(br):
+		return (br as WorldAudioBridge).on_mount_sound(cue, p, slot, db, reach, pitch)
+	return {}
+
+
+func dust() -> HoofDust:
+	return dust_node
+
+
+func _on_mounted_voice(slot: int, horse_id: String) -> void:
+	var hv := voice(slot, horse_id)
+	if hv != null:
+		hv.neigh(&"mount")
+
+
+func _on_called_voice(slot: int, horse_id: String) -> void:
+	var hv := voice(slot, horse_id)
+	if hv != null:
+		hv.neigh(&"call")
 
 
 func _stall(hb: HorseBody) -> void:
@@ -507,12 +687,31 @@ func saddle_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		return {"ok": false, "error": "not_owned"}
 	if hb.mode != &"stabled":
 		return {"ok": false, "error": "not_stabled"}
+	# mount-b: tied at the rail's right-hand ring, on the road side, her nose over the rail (it stands lower than her
+	# head) and her body clear of the stable, the trough and the bale. (She used to be put 2.2 m to the side across
+	# the rail's end, through the stable's side wall and the bale.)
 	var yaw := float(stable.get("yaw", 0.0))
-	var side := Basis(Vector3.UP, yaw) * Vector3(1.0, 0.0, 0.0)
-	var p: Vector3 = stable_anchor() + side * 2.2 - Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 1.4)
 	hb.mode = &"idle"
-	hb.place(p, yaw + PI * 0.5)
+	for at: Vector3 in TIE_SPOTS:
+		hb.place(_stable_point(at), yaw + PI)
+		if _clear_for(hb):
+			break
+	if not _clear_for(hb):
+		hb.place(_stable_point(TIE_SPOTS[0]), yaw + PI)
 	return {"ok": true, "error": ""}
+
+
+## Whether her body stands clear of the world's collision where she is (the valley's dressing can sit by the road).
+func _clear_for(hb: HorseBody) -> bool:
+	if not hb.is_inside_tree():
+		return true
+	var q := PhysicsShapeQueryParameters3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = HorseBody.SOLID_BODY.size - Vector3(0.0, 0.1, 0.0)
+	q.shape = bx
+	q.collision_mask = 1
+	q.transform = hb.global_transform * Transform3D(Basis.IDENTITY, HorseBody.SOLID_BODY.get_center() + Vector3(0.0, 0.05, 0.0))
+	return hb.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
 # ------------------------------------------------------------------ interact, input, prompts
@@ -525,17 +724,104 @@ func try_interact(slot: int) -> bool:
 	if riding.has(slot):
 		dismount(slot)
 		return true
+	var t := interact_target(slot)
+	match String(t.get("kind", "")):
+		"mount":
+			mount(slot, String(t["horse"]))
+			return true
+		"card":
+			open_stable_card(slot)
+			return true
+		"maud":
+			return talk_to_master(slot)
+	return false
+
+
+## mount-b: what the interact key reaches from where `slot` stands: {"kind": "mount" (with "horse"), "card" (the
+## rail) or "maud", "distance_m"}, {} for nothing. The nearest wins, so a horse tied at the rail no longer hides the
+## card from someone standing at the rail; Maud is talked to only when she is clearly nearer than the rail (the rail
+## is where business is done), awake and in the yard.
+func interact_target(slot: int) -> Dictionary:
 	var a := _actor(slot)
-	if a == null:
-		return false
+	if a == null or terrain == null:
+		return {}
+	var best := {}
+	var best_d := INF
 	for hid: String in (owned.get(slot, {}) as Dictionary).keys():
 		if bool(can_mount(slot, hid)["ok"]):
-			mount(slot, hid)
-			return true
-	if not stable.is_empty() and Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length() <= STABLE_REACH_M:
-		open_stable_card(slot)
-		return true
-	return false
+			var d := _reach(a.global_position, body(slot, hid))
+			if d < best_d:
+				best_d = d
+				best = {"kind": "mount", "horse": hid, "distance_m": d}
+	if not stable.is_empty():
+		var dc := Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length()
+		if dc <= STABLE_REACH_M and dc < best_d:
+			best_d = dc
+			best = {"kind": "card", "distance_m": dc}
+		if master_awake():
+			var dm := Vector2(a.global_position.x - master_pos.x, a.global_position.z - master_pos.z).length()
+			if dm <= ResidentTalk.TALK_REACH_M and absf(a.global_position.y - master_pos.y) < 2.5 and dm + 0.5 < best_d:
+				best = {"kind": "maud", "distance_m": dm}
+	return best
+
+
+## mount-b: opens a conversation with Maud through the valley's talk (WS3 ValleyTalk on Belorgard's people): her
+## greeting by what she is doing, her own topics (data/ai/mounts.json stablemaster.talk), and the trade, which
+## opens the stable's card. False when she is asleep or the valley has no talk.
+func talk_to_master(slot: int) -> bool:
+	if host == null or not master_awake() or slot != int(host.get(&"local_slot")):
+		return false
+	var t := ValleyTalk.of(host)
+	var id := t.maud_person()
+	if id == 0:
+		return false
+	t.talking_key = MASTER_KEY
+	return not t.talk_to(id).is_empty()
+
+
+## Maud's opening line by what her schedule has her doing now.
+func master_greeting() -> String:
+	var talk: Dictionary = MountData.master().get("talk", {})
+	var act := String(master_entry_at(_clock_minute()).get("activity", ""))
+	return String((talk.get("greet", {}) as Dictionary).get(act, "Harrow's Stable. What can I do for you?"))
+
+
+## Her topics as menu rows (ids "maud:<topic>").
+func master_topics() -> Array:
+	var out: Array = []
+	for t: Dictionary in (MountData.master().get("talk", {}) as Dictionary).get("topics", []):
+		out.append({"id": "maud:" + String(t.get("id", "")), "label": String(t.get("label", ""))})
+	return out
+
+
+## Her answer to topic `topic` for `slot`: {"lines": [String], "trade": bool}. Lines are taken in turn as the topic is
+## asked again; "earn" is about the orientation's step (it takes the offer, as the card's "earn" does).
+func master_answer(slot: int, topic: String) -> Dictionary:
+	var talk: Dictionary = MountData.master().get("talk", {})
+	if topic == "trade":
+		return {"lines": [_topic_line(slot, talk, "trade")], "trade": true}
+	if topic == "earn":
+		var earn: Dictionary = talk.get("earn", {})
+		if (owned.get(slot, {}) as Dictionary).has("bramble"):
+			return {"lines": [String(earn.get("owned", ""))], "trade": false}
+		choose(slot, "earn")
+		var got := (owned.get(slot, {}) as Dictionary).has("bramble")
+		return {"lines": [String(earn.get("given" if got else "how", ""))], "trade": false, "earned": got}
+	return {"lines": [_topic_line(slot, talk, topic)], "trade": false}
+
+
+func _topic_line(slot: int, talk: Dictionary, topic: String) -> String:
+	for t: Dictionary in talk.get("topics", []):
+		if String(t.get("id", "")) != topic:
+			continue
+		var lines: Array = t.get("lines", [])
+		if lines.is_empty():
+			return ""
+		var k := "%d:%s" % [slot, topic]
+		var n := int(talk_asked.get(k, 0))
+		talk_asked[k] = n + 1
+		return String(lines[n % lines.size()])
+	return ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -575,14 +861,13 @@ func _toast(line: String) -> void:
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
 		return "[@interact] %s" % MountData.prompt("dismount")
-	var a := _actor(slot)
-	if a == null or terrain == null:
-		return ""
-	for hid: String in (owned.get(slot, {}) as Dictionary).keys():
-		if bool(can_mount(slot, hid)["ok"]):
+	match String(interact_target(slot).get("kind", "")):
+		"mount":
 			return "[@interact] %s" % MountData.prompt("mount")
-	if not stable.is_empty() and Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length() <= STABLE_REACH_M:
-		return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
+		"card":
+			return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
+		"maud":
+			return "[@interact] %s" % MountData.prompt("talk_maud")
 	return ""
 
 
@@ -624,26 +909,36 @@ func open_stable_card(slot: int) -> void:
 		host.call(&"sync_modal_input_state", true)
 
 
+## mount-b: whether Maud is up and about (her schedule has her somewhere in the yard, not asleep in the loft). She
+## trades only then.
+func master_awake() -> bool:
+	return String(master_entry_at(_clock_minute()).get("at", "")) != ""
+
+
 func card_choices(slot: int) -> Array:
 	var hid := "bramble"
 	var hname := String(MountData.horse(hid).get("name", "Bramble"))
 	var price := price_cp(hid)
 	var out: Array = []
+	var awake := master_awake()
+	var shut := MountData.line("shut_hint")
 	if not (owned.get(slot, {}) as Dictionary).has(hid):
 		var sess := _session()
 		var have := sess.surfaces.coin_of(slot) if (sess != null and sess.surfaces != null and sess.surfaces.has_player(slot)) else 0
 		out.append({"id": "buy", "text": "Buy %s (%d copper)" % [hname, price],
-			"hint": ("Your purse holds %d copper." % have) if have >= price else ("Your purse holds %d copper; she costs %d." % [have, price]),
-			"enabled": have >= price})
+			"hint": shut if not awake else (("Your purse holds %d copper." % have) if have >= price else ("Your purse holds %d copper; she costs %d." % [have, price])),
+			"enabled": awake and have >= price})
 		if quest_offer.has(slot):
-			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her", "enabled": true})
+			out.append({"id": "earn", "text": String(quest_offer[slot]), "hint": "Maud may have work that would pay for her" if awake else shut, "enabled": awake})
 	else:
 		var hb := body(slot, hid)
 		if hb != null and hb.mode == &"stabled":
-			out.append({"id": "saddle", "text": "Saddle %s" % hname, "hint": "She is led out to the rail beside you", "enabled": true})
+			out.append({"id": "saddle", "text": "Saddle %s" % hname, "hint": "She is led out to the rail beside you" if awake else "You lead her out yourself; Maud sleeps on", "enabled": true})
 		else:
 			var near := hb != null and hb.global_position.distance_to(stable_anchor()) <= STABLE_NEAR_M
-			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": "Maud rubs her down and feeds her" if near else "Bring her to the yard first", "enabled": near})
+			out.append({"id": "stable", "text": "Stable %s" % hname, "hint": ("Maud rubs her down and feeds her" if awake else "You bed her down yourself; Maud sleeps on") if near else "Bring her to the yard first", "enabled": near})
+	if awake:
+		out.append({"id": "talk", "text": "Talk with %s" % String(MountData.master().get("name", "Maud")), "hint": "", "enabled": true})
 	out.append({"id": "leave", "text": "Leave", "hint": "", "enabled": true})
 	return out
 
@@ -651,6 +946,7 @@ func card_choices(slot: int) -> Array:
 func _present_card(notice: Dictionary) -> void:
 	var slot := _card_slot
 	var hid := "bramble"
+	master_entry = master_entry_at(_clock_minute())
 	var body_line := MountData.line("asleep") if String(master_entry.get("at", "x")) == "" else \
 		(MountData.line("sell") if not (owned.get(slot, {}) as Dictionary).has(hid) else MountData.line("greet"))
 	_card.present({
@@ -668,6 +964,8 @@ func _present_card(notice: Dictionary) -> void:
 
 func choose(slot: int, choice_id: String) -> Dictionary:
 	var out: Dictionary = {}
+	if choice_id in ["buy", "earn"] and not master_awake():
+		return {"ok": false, "error": "closed", "line": MountData.line("asleep")}
 	match choice_id:
 		"buy":
 			out = buy_horse(slot)
@@ -687,6 +985,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 func _on_card_choice(choice_id: String) -> void:
 	if choice_id == "leave" or choice_id == "":
 		_card.dismiss()
+		return
+	if choice_id == "talk":
+		_card.dismiss()
+		talk_to_master(_card_slot)
 		return
 	var out := choose(_card_slot, choice_id)
 	if choice_id == "earn" or (bool(out.get("ok", false)) and choice_id in ["saddle", "stable"]):
@@ -749,17 +1051,77 @@ func _build_master() -> void:
 	_master_anim.on_floor = true
 
 
+## mount-b: the way from `from` to `to` (world) that keeps to the open front: out of a stall by the gap between its
+## front posts nearest her, along the yard line, in by the gap nearest where she is going; never through a post, a wall
+## or the partition. Waypoints on the ground, `to` last.
+func master_route(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var xf: Transform3D = stable.get("xf", Transform3D.IDENTITY)
+	var inv := xf.affine_inverse()
+	var a := inv * from / S
+	var b := inv * to / S
+	var a_in := a.z < 0.0 and absf(a.x) < 34.0
+	var b_in := b.z < 0.0 and absf(b.x) < 34.0
+	if a_in and b_in and signf(a.x) == signf(b.x):
+		out.append(to)                   # within one stall (the partition is the only wall inside)
+		return out
+	if a_in:
+		var da := _door_x(a.x)
+		out.append(_stable_point(Vector3(da, 0.0, STALL_IN_Z)))
+		out.append(_stable_point(Vector3(da, 0.0, YARD_Z)))
+	elif a.z < 14.0:
+		out.append(_stable_point(Vector3(a.x, 0.0, YARD_Z)))   # onto the yard line first (clear of the posts)
+	if b_in:
+		var db := _door_x(b.x)
+		out.append(_stable_point(Vector3(db, 0.0, YARD_Z)))
+		out.append(_stable_point(Vector3(db, 0.0, STALL_IN_Z)))
+	elif b.z < 14.0:
+		out.append(_stable_point(Vector3(b.x, 0.0, YARD_Z)))
+	out.append(to)
+	return out
+
+
+## The gap into the stall on `x`'s side of the partition nearest `x`.
+static func _door_x(x: float) -> float:
+	var best := INF
+	for d: float in STALL_DOORS:
+		if (d < 0.0) == (x < 0.0) and absf(d - x) < absf(best - x):
+			best = d
+	return best
+
+
 func _tick_master(dt: float) -> void:
 	master_entry = master_entry_at(_clock_minute())
 	var at := String(master_entry.get("at", ""))
-	var target: Vector3 = stable.get(at if at != "" else "stall_l", master_pos)
-	var to := Vector3(target.x - master_pos.x, 0.0, target.z - master_pos.z)
+	var goal := at if at != "" else "stall_l"
+	var target: Vector3 = stable.get(goal + "_groom", stable.get(goal, master_pos))
+	if goal != _master_goal or master_path.is_empty():
+		_master_goal = goal
+		master_path = master_route(master_pos, target)
 	var spd := 0.0
-	if to.length() > 0.15:
+	var to := Vector3.ZERO
+	# She stops what she is doing to talk (and faces the player, below).
+	var vt := host.get_node_or_null(ValleyTalk.NODE_NAME) as ValleyTalk if host != null else null
+	var held := vt != null and vt.is_open() and vt.talking_key == MASTER_KEY
+	var left := 0.0 if held else dt * 1.3
+	while not master_path.is_empty() and left > 0.0:
+		var wp: Vector3 = master_path[0]
+		to = Vector3(wp.x - master_pos.x, 0.0, wp.z - master_pos.z)
+		if to.length() <= 0.15:
+			if master_path.size() == 1:
+				break
+			master_path.remove_at(0)
+			continue
 		spd = 1.3
-		var step := minf(to.length(), spd * dt)
+		var step := minf(to.length(), left)
 		master_pos += to.normalized() * step
+		left -= step
 		master_pos.y = terrain.ground_y(master_pos.x, master_pos.z)
+	if at == "":
+		# Asleep in the loft: she is not drawn and goes straight to where she wakes.
+		master_pos = target
+		master_path.clear()
+		spd = 0.0
 	if master_rig == null:
 		return
 	master_rig.visible = at != ""

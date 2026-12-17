@@ -12,6 +12,10 @@ extends SceneTree
 ##   ROAD     a road bed adds the road bonus
 ##   CALL     called from 60 m over rolling ground she comes within call_arrive_m in under 15 s, round a cliff in the way
 ##   PERF     a tick costs well under 0.1 ms
+##   BEATS    (mount-b) hoofbeats fall on the gait's own beats (walk 4, trot 2, canter 3, gallop 4 a stride), each
+##            in the frame it is drawn in: the first beat of a stride on the swap to the `_a` frame
+##   SOLID    (mount-b) standing, she blocks a walker's body (actor layer) but not the camera's world probe; she
+##            never turns solid round someone inside her and never moves them; moving or ridden she is not solid
 ## Exit code = failures. Run: godot --headless --path game --script res://mounts/tests/test_horse_ride.gd
 
 const DT := 1.0 / 60.0
@@ -76,6 +80,109 @@ func _horse(kind: String) -> HorseBody:
 	hb.mode = &"idle"
 	hb.place(Vector3.ZERO, PI * 0.5)        # facing +x
 	return hb
+
+
+## mount-b BEATS: ten seconds at each gait, every footfall's place in the stride and the frame drawn then.
+func _gate_beats() -> void:
+	var g0 := Ground.new()
+	var hb := HorseBody.new()
+	root.add_child(hb)
+	hb.set_physics_process(false)
+	hb.setup("bramble", g0, true)
+	hb.mode = &"idle"
+	hb.place(Vector3.ZERO, PI * 0.5)
+	var log: Array = []
+	hb.footfall.connect(func(b: int, g: StringName) -> void: log.append([b, g, fposmod(hb.stride_phase(), 1.0), hb.frame()]))
+	var want_n := {&"walk": 4, &"trot": 2, &"canter": 3, &"gallop": 4}
+	for g: StringName in [&"walk", &"trot", &"canter", &"gallop"]:
+		log.clear()
+		hb.gait = g
+		hb.speed = MountData.gait_speed(g)
+		var stride := float(MountData.gait(g).get("stride_m", 1.5))
+		var step := hb.speed * DT / stride
+		var p0 := hb.stride_phase()
+		for _i in 600:
+			hb._apply_frame(DT)
+		var p1 := hb.stride_phase()
+		var pat: Array = HorseBody.BEATS[g]
+		var expect := 0
+		for cyc in range(floori(p0), floori(p1) + 1):
+			for b: float in pat:
+				if float(cyc) + b > p0 and float(cyc) + b <= p1:
+					expect += 1
+		var on_beat := true
+		var in_frame := true
+		var first_on_a := true
+		var bad := ""
+		for e: Array in log:
+			var lag := fposmod(float(e[2]) - float(pat[int(e[0])]), 1.0)
+			if lag >= step + 0.0001:
+				on_beat = false
+				bad = str(e)
+			var fr := String(e[3])
+			if not fr.ends_with("_a" if float(e[2]) < 0.5 else "_b"):
+				in_frame = false
+				bad = str(e)
+			if int(e[0]) == 0 and not fr.ends_with("_a"):
+				first_on_a = false
+		var strides := p1 - p0
+		_ok("BEATS", "%s: %d hoofbeats a stride, each on its beat, in the frame drawn then" % [g, want_n[g]],
+			log.size() == expect and pat.size() == want_n[g] and absf(float(log.size()) / strides - float(want_n[g])) < 0.5 and on_beat and in_frame and first_on_a,
+			"%d beats over %.2f strides (want %d), %s" % [log.size(), strides, expect, bad])
+	hb.queue_free()
+
+
+## mount-b SOLID: a walker's body (RigActor's layers and size) beside a standing horse.
+func _gate_solid() -> void:
+	var hs := _horse("flat")
+	hs.place(Vector3.ZERO, 0.0)              # facing +z
+	var walker := CharacterBody3D.new()
+	walker.collision_layer = RigActor.ACTOR_LAYER
+	walker.collision_mask = 1 | RigActor.ACTOR_LAYER
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = RigActor.RADIUS
+	cap.height = RigActor.HEIGHT
+	cs.shape = cap
+	cs.position = Vector3(0.0, RigActor.HEIGHT * 0.5, 0.0)
+	walker.add_child(cs)
+	root.add_child(walker)
+	walker.global_position = Vector3(1.5, 0.0, 0.0)
+	await _settle(hs, 30)
+	_ok("SOLID", "standing still with nobody near, she is solid within half a second", hs.solid)
+	var col := walker.move_and_collide(Vector3(-3.0, 0.0, 0.0), true)
+	_ok("SOLID", "a walker stepping into her side is stopped by her body", col != null and col.get_collider() == hs.get_node_or_null("SolidBody")
+		and col.get_travel().length() < 1.3, "travel %.2f m" % (col.get_travel().length() if col != null else -1.0))
+	walker.global_position = Vector3(0.0, 0.0, 3.0)
+	var col_f := walker.move_and_collide(Vector3(0.0, 0.0, -3.0), true)
+	_ok("SOLID", "and walking into her chest and head from in front", col_f != null and col_f.get_collider() == hs.get_node_or_null("SolidBody"), "")
+	var ray := PhysicsRayQueryParameters3D.create(Vector3(-3.0, 1.2, 0.0), Vector3(3.0, 1.2, 0.0), 1)
+	_ok("SOLID", "the camera's world probe (layer 1) passes through her", hs.get_world_3d().direct_space_state.intersect_ray(ray).is_empty())
+	# No trap: put the walker where she stands, set her down again; she must not close round him.
+	walker.global_position = Vector3(0.1, 0.0, 0.2)
+	hs.place(Vector3.ZERO, 0.0)
+	await _settle(hs, 60)
+	_ok("SOLID", "with someone inside her she stays open (no trap) and moves nobody (no shove)", not hs.solid
+		and walker.global_position.distance_to(Vector3(0.1, 0.0, 0.2)) < 0.001)
+	walker.global_position = Vector3(1.5, 0.0, 0.0)
+	await _settle(hs, 30)
+	_ok("SOLID", "once they step clear she is solid again", hs.solid)
+	for _i in 30:
+		hs._step(Vector3(1, 0, 0), false, false, DT, true)
+		hs._update_solid(DT)
+	_ok("SOLID", "on the move she is not solid", not hs.solid and hs.speed > 0.5, "%.2f m/s" % hs.speed)
+	hs.mode = &"called"
+	hs.speed = 0.0
+	hs._update_solid(DT)
+	_ok("SOLID", "called (coming to the player) she is not solid", not hs.solid)
+	walker.queue_free()
+	hs.queue_free()
+
+
+func _settle(hs: HorseBody, n: int) -> void:
+	for _i in n:
+		hs.tick(DT)
+		await physics_frame
 
 
 func _drive(hb: HorseBody, secs: float, dir: Vector3, sprint := false, collect := false) -> void:
@@ -245,6 +352,8 @@ func _run() -> void:
 	var per := float(Time.get_ticks_usec() - t0) / 2000.0
 	_ok("PERF", "a ridden tick costs under 100 us", per < 100.0, "%.1f us" % per)
 	hb.queue_free()
+	_gate_beats()
+	await _gate_solid()
 	await process_frame
 	await process_frame
 	_ok("ORPHANS", "no orphan nodes", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) == 0,

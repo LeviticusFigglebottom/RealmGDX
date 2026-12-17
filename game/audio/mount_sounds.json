@@ -1,0 +1,245 @@
+{
+  "_doc": "Mount cues (lane prod-mount-b, docs/prod/mount-b/README.md): Bramble's hoofbeats by ground, her gallop breath, an idle snort and her neigh. Same schema and pipeline as sounds.json (tools/audio_synth/generate_sfx_pack.py --sounds game/audio/mount_sounds.json); the MP3s live in game/audio/sfx/. Kept out of sounds.json so the pinned 146-cue catalog other systems verify against is unchanged; SoundBank plays these by name from disk, and audio_audit reads this manifest beside sounds.json.",
+  "sounds": [
+    {
+      "name": "hoof_turf_1",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof landing in soft meadow turf, a heavy muffled thud with grass giving underfoot, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:turf"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_turf_2",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof landing in soft meadow turf, a heavy muffled thud with grass giving underfoot, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:turf"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_turf_3",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof landing in soft meadow turf, a heavy muffled thud with grass giving underfoot, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:turf"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_dirt_1",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof striking a packed earth yard, a firm thud with a dry crunch of grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:dirt"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_dirt_2",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof striking a packed earth yard, a firm thud with a dry crunch of grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:dirt"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_dirt_3",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One shod horse hoof striking a packed earth yard, a firm thud with a dry crunch of grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:dirt"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_stone_1",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One iron-shod horse hoof on a stone road, a hollow clop with a faint ring of the shoe and grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:stone"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_stone_2",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One iron-shod horse hoof on a stone road, a hollow clop with a faint ring of the shoe and grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:stone"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_stone_3",
+      "kind": "sfx",
+      "seconds": 0.35,
+      "prompt": "One iron-shod horse hoof on a stone road, a hollow clop with a faint ring of the shoe and grit, close, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:stone"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_wood_1",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof on a plank bridge deck, a hollow wooden boom and the knock of the board, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:wood"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_wood_2",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof on a plank bridge deck, a hollow wooden boom and the knock of the board, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:wood"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_wood_3",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof on a plank bridge deck, a hollow wooden boom and the knock of the board, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:wood"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_water_1",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof stamping through shallow water, a slap, spray and a few bubbles, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:water"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_water_2",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof stamping through shallow water, a slap, spray and a few bubbles, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:water"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "hoof_water_3",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "One horse hoof stamping through shallow water, a slap, spray and a few bubbles, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:hoof:water"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "horse_breath_1",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "A galloping horse's hard exhale through the nostrils, one huff in stride, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:breath"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "horse_breath_2",
+      "kind": "sfx",
+      "seconds": 0.45,
+      "prompt": "A galloping horse's hard exhale through the nostrils, one huff in stride, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:breath"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "horse_snort_1",
+      "kind": "sfx",
+      "seconds": 1.0,
+      "prompt": "A horse standing at ease blows a long loose fluttering snort through its nose, then a short sniff, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:snort"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "horse_neigh_1",
+      "kind": "sfx",
+      "seconds": 2.0,
+      "prompt": "A riding mare answers a whistle with a high shaking whinny that falls into a low nicker, outdoors, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:neigh"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    },
+    {
+      "name": "horse_neigh_2",
+      "kind": "sfx",
+      "seconds": 1.5,
+      "prompt": "A riding mare's short greeting whinny and low nicker as her rider settles in the saddle, outdoors, no music",
+      "category": "mount",
+      "priority": 2,
+      "covers": [
+        "mount:neigh"
+      ],
+      "generator": "tools/audio_synth/generate_sfx_pack.py"
+    }
+  ]
+}
