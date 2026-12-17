@@ -135,6 +135,7 @@ func _run() -> void:
 	_ok(off == 0, "nothing floats or sinks: the ground at %d corners, the door and the gateway is the yard's level %.2f m (%d off, worst %.2f m) %s" % [RegionSites.check_points(st).size(), y, off, worst, str(lines)])
 	var trk := _track_profile(st, built)
 	_ok(float(trk[0]) <= 0.26 and float(trk[1]) <= RegionSites.TRACK_GRADE + 0.05 and int(trk[2]) == 0, "the track: largest step %.2f m, mean grade %.1f %%, %d places too steep to walk (road bed %.2f m to the yard %.2f m over %.1f m)" % [trk[0], float(trk[1]) * 100.0, trk[2], trk[3], y, _track_len(st)])
+	_design_vs_field(d, st, built)
 	# ---- 4 streamed
 	await _streamed(vw, st)
 	print("REGION SITES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -161,6 +162,76 @@ func _page(d: RegionDesign, p: Vector2i, native_pads: bool) -> RegionPageField:
 	RegionPager.close_corners(f.border)
 	f.build_page()
 	return f
+
+
+## Off a built page the world answers from the design (ValleyWorld.terrain_y_at, RegionPager.ground_y): over the site
+## it must agree with the built field as the field levels the pads (PADS.md section 9). Points off the cell lattice:
+## the yard, its apron, the track and 1 m either side of it, and a ring 2 to 10 m past the apron. "before" is the
+## design's own height (RegionDesign.design_height, what sample_height answered before), "after" sample_height.
+func _design_vs_field(d: RegionDesign, st: Dictionary, built: Dictionary) -> void:
+	var c: Vector2 = st["pos"]
+	var hf: Vector2 = st["half"]
+	var groups := {"yard": [], "apron": [], "track": [], "ring": []}
+	var k := 0
+	var x := c.x - hf.x - 14.0 + 0.37
+	while x < c.x + hf.x + 14.0:
+		var z := c.y - hf.y - 14.0 + 0.61
+		while z < c.y + hf.y + 14.0:
+			var ox := maxf(absf(x - c.x) - hf.x, 0.0)
+			var oz := maxf(absf(z - c.y) - hf.y, 0.0)
+			var dd := sqrt(ox * ox + oz * oz)
+			if dd == 0.0 and absf(x - c.x) < hf.x - 0.5 and absf(z - c.y) < hf.y - 0.5:
+				groups["yard"].append(Vector2(x, z))
+			elif dd > 0.5 and dd < RegionSites.FARM_APRON:
+				groups["apron"].append(Vector2(x, z))
+			elif dd > RegionSites.FARM_APRON + 2.0 and dd < RegionSites.FARM_APRON + 10.0:
+				groups["ring"].append(Vector2(x, z))
+			z += 1.13
+		x += 1.07
+	var tr: PackedVector2Array = st["track"]
+	var front := RegionSites.SitePlan.turn(int(st["rot"]), Vector2(0.0, 1.0))
+	var side := Vector2(front.y, -front.x)
+	for q in range(1, tr.size()):
+		for s in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			groups["track"].append(tr[q] + side * s + front * 0.13)
+	var yard_mat := 0
+	var yard_n := 0
+	var all_before := 0.0
+	var all_after := 0.0
+	var n_all := 0
+	var worst_after := 0.0
+	var yard_worst := 0.0
+	for g: String in ["yard", "apron", "track", "ring"]:
+		var sb := 0.0
+		var sa := 0.0
+		var wb := 0.0
+		var wa := 0.0
+		var n := 0
+		for v: Vector2 in groups[g]:
+			var f: RegionPageField = built.get(RegionGrid.page_at(v.x, v.y))
+			if f == null:
+				continue
+			var fh := f.height_at(v.x, v.y)
+			var eb := absf(d.design_height(v.x, v.y) - fh)
+			var ea := absf(d.sample_height(v.x, v.y) - fh)
+			sb += eb
+			sa += ea
+			wb = maxf(wb, eb)
+			wa = maxf(wa, ea)
+			n += 1
+			if g == "yard":
+				yard_n += 1
+				if d.pads_mat(v.x, v.y) == f.mat_at(v.x, v.y):
+					yard_mat += 1
+		all_before += sb
+		all_after += sa
+		n_all += n
+		worst_after = maxf(worst_after, wa)
+		if g == "yard":
+			yard_worst = wa
+		print("     design against the built field, %s (%d points): before mean %.3f m, worst %.3f m; after mean %.3f m, worst %.3f m" % [g, n, sb / maxf(n, 1), wb, sa / maxf(n, 1), wa])
+	_ok(yard_worst < 0.01 and worst_after <= 0.78 and yard_mat == yard_n,
+		"off a built page the design levels the site's pads: on the yard %.3f m off at worst, everywhere round it %.3f m (CALLERS.md's 0.78 m), mean %.3f m (was %.3f); the yard's material %d of %d points" % [yard_worst, worst_after, all_after / maxf(n_all, 1), all_before / maxf(n_all, 1), yard_mat, yard_n])
 
 
 static func _track_len(st: Dictionary) -> float:
@@ -212,9 +283,62 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	var owner := rg.block_at(c.x, c.y)
 	var before := _count_nodes(rg)
 	var body_name := "SiteCollision_%s" % String(st["id"])
+	# Arrivals on the site before its block is in (a load, a teleport): one in front of the house door, one in the yard
+	# by the gateway, one at a yard corner bound for a place under the ground. Each must be held over the yard's level,
+	# then set down standing on the yard, in nothing solid.
+	var door0: Vector2 = st["door"]
+	var hp0: Vector2 = (st["parts"] as Array)[0]["pos"]
+	var front0 := RegionSites.SitePlan.turn(int(st["rot"]), Vector2(0.0, 1.0))
+	var places: Array[Vector3] = [Vector3(door0.x, y, door0.y) + Vector3((door0 - hp0).normalized().x, 0.0, (door0 - hp0).normalized().y) * 1.0,
+		Vector3(c.x + front0.x * 6.0, y, c.y + front0.y * 6.0),
+		Vector3(c.x - (st["half"] as Vector2).x + 2.0, y - 3.0, c.y - (st["half"] as Vector2).y + 2.0)]
+	var arrivals: Array[CharacterBody3D] = []
+	var held_at: Array[String] = []
+	var all_held := owner.state != RegionPager.LIVE
+	for k in places.size():
+		var cb := CharacterBody3D.new()
+		cb.name = "SiteArrival%d" % k
+		var cs := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.35
+		cap.height = 1.8
+		cs.shape = cap
+		cs.position.y = 0.9
+		cb.add_child(cs)
+		vw.add_child(cb)
+		arrivals.append(cb)
+		var r: Dictionary = vw.arrive(cb, places[k])
+		all_held = all_held and bool(r["held"]) and vw.is_held(cb)
+		held_at.append("%.2f" % (r["at"] as Vector3).y)
+	_ok(all_held and absf(float(held_at[0]) - (y + ValleyWorld.ARRIVAL_LIFT)) < 0.01 and absf(float(held_at[2]) - (y + ValleyWorld.ARRIVAL_LIFT)) < 0.01,
+		"arrivals on the site before its block is in are held over the yard's level %.2f m (held at %s)" % [y, str(held_at)])
 	var t := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 600000 and owner.state != RegionPager.LIVE:
 		await process_frame
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 10000 and arrivals.any(func(cb: CharacterBody3D) -> bool: return vw.is_held(cb)):
+		await physics_frame
+	await physics_frame
+	var space0 := vw.get_world_3d().direct_space_state
+	var bad: Array[String] = []
+	for k in arrivals.size():
+		var cb := arrivals[k]
+		var p := cb.global_position
+		var qp := PhysicsShapeQueryParameters3D.new()
+		qp.shape = (cb.get_child(0) as CollisionShape3D).shape
+		qp.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 0.9 + 0.02, 0.0))
+		qp.collision_mask = 1
+		qp.exclude = [cb.get_rid()]
+		var inside: Array[String] = []
+		for hit: Dictionary in space0.intersect_shape(qp, 8):
+			inside.append(String((hit["collider"] as Node).name))
+		var under := _ray(space0, p + Vector3(0.0, 0.5, 0.0), p + Vector3(0.0, -2.0, 0.0))
+		var on_yard := not under.is_empty() and _name(under).begins_with("Ground_") and absf((under["position"] as Vector3).y - y) < 0.01
+		if vw.is_held(cb) or absf(p.y - (y + ValleyWorld.ARRIVAL_LIFT)) > 0.02 or not inside.is_empty() or not on_yard:
+			bad.append("%s at %s: held %s, in %s, under it %s" % [cb.name, p, vw.is_held(cb), str(inside), _name(under)])
+	_ok(bad.is_empty(), "the arrivals are set down %d ms after the block is live, standing on the yard (%.2f m) in nothing solid: %s" % [Time.get_ticks_msec() - t_wait, y + ValleyWorld.ARRIVAL_LIFT, str(bad) if not bad.is_empty() else "all %d" % arrivals.size()])
+	for cb in arrivals:
+		cb.queue_free()
 	# Every block the site's pads reach, live as well (the ground under its hedge and track).
 	var reach: Array = rg._all_blocks.filter(func(b: RegionPager.Block) -> bool: return b.rect.grow(2.0).intersects(Rect2(c - (st["half"] as Vector2) - Vector2(45, 45), (st["half"] as Vector2) * 2.0 + Vector2(90, 90))))
 	while Time.get_ticks_msec() - t < 600000 and reach.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.LIVE):

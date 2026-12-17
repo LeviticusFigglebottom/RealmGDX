@@ -79,6 +79,7 @@ static func plan(design: RegionDesign) -> void:
 	if not st.is_empty():
 		design.sites.append(st)
 		design.site_pads.append_array(st["pads"])
+	design.index_site_pads()
 
 
 ## SHA-256 prefix of every site and pad: the same seed and plan give the same digest.
@@ -115,6 +116,8 @@ static func farmstead(design: RegionDesign, page: Vector2i, why := {}) -> Dictio
 	why["candidates"] = every.size()
 	if every.is_empty():
 		return {}
+	var clear := {}                         # Vector3(centre, rot) -> _road_clearance, for this search
+	var refused := {}                       # spots _try_farm refused
 	for n in TRIES:
 		var cands: Array = lanes if n < TRIES / 2 and not lanes.is_empty() else every
 		var c: Array = cands[mini(int(RealmRng.draw_f01(s, FARM_ENTITY, 1, n, 0) * float(cands.size())), cands.size() - 1)]
@@ -129,11 +132,21 @@ static func farmstead(design: RegionDesign, page: Vector2i, why := {}) -> Dictio
 		var centre := (poly[q] - front * (FARM_HALF.y + gap)).snapped(Vector2(0.5, 0.5))
 		# A yard turned square to a slanting road comes nearer it at one corner: step back until it is clear.
 		for _back in 8:
-			var near := _road_clearance(design, centre, rot)
+			var key := Vector3(centre.x, centre.y, float(rot))
+			if not clear.has(key):
+				clear[key] = _road_clearance(design, centre, rot)
+			var near: float = clear[key]
 			if near >= ROAD_CLEAR_M:
 				break
 			centre = (centre - front * (ROAD_CLEAR_M - near + 0.5)).snapped(Vector2(0.5, 0.5))
+		# A spot already refused is refused again (whether it passes depends on the spot alone, not on the draw).
+		var spot := Vector3(centre.x, centre.y, float(rot))
+		if refused.has(spot):
+			why["again"] = int(why.get("again", 0)) + 1
+			continue
 		var st := _try_farm(design, centre, rot, s, n, why)
+		if st.is_empty():
+			refused[spot] = true
 		if not st.is_empty():
 			st["road"] = String(c[0])
 			st["try"] = n
@@ -141,49 +154,152 @@ static func farmstead(design: RegionDesign, page: Vector2i, why := {}) -> Dictio
 	return {}
 
 
-## The least distance (m) from the yard (and 2 m round it) to a road's edge.
+## The least distance (m) from the yard (and 2 m round it, on a 2 m grid) to a road's edge: exactly what the least of
+## RegionDesign._road over those points is when that is under ROAD_CLEAR_M, else some value of at least ROAD_CLEAR_M
+## (INF with no road near). The same per-segment arithmetic as `_road`, over only the segments that can come within
+## ROAD_CLEAR_M of the grid: a segment that near a point is in that point's bucket (a bucket holds every segment
+## within its half width + 14 m), and one in no bucket of the grid is more than 14 m off every point of it. So the
+## site search takes the same steps as when it asked `_road` at every point, at a fraction of the cost (PADS.md 9).
 static func _road_clearance(design: RegionDesign, centre: Vector2, rot: int) -> float:
 	var half := FARM_HALF if (rot & 1) == 0 else Vector2(FARM_HALF.y, FARM_HALF.x)
+	var x0 := centre.x - half.x - 2.0
+	var z0 := centre.y - half.y - 2.0
+	var x1 := centre.x + half.x + 2.0
+	var z1 := centre.y + half.y + 2.0
+	var segs := _segments_near(design, x0, z0, x1, z1, ROAD_CLEAR_M)
+	if segs.is_empty():
+		return INF
+	var sax := design._sax
+	var saz := design._saz
+	var sbx := design._sbx
+	var sbz := design._sbz
+	var shw := design._shw
+	var gx := _walk(x0, x1)
+	var gz := _walk(z0, z1)
+	var ni := gx.size() - 1
+	var nj := gz.size() - 1
 	var best := INF
-	var x := centre.x - half.x - 2.0
-	while x <= centre.x + half.x + 2.0:
-		var z := centre.y - half.y - 2.0
-		while z <= centre.y + half.y + 2.0:
-			best = minf(best, _road_at(design, x, z).x)
-			z += 2.0
-		x += 2.0
+	for i in segs:
+		var ax := sax[i]
+		var az := saz[i]
+		var abx := sbx[i] - ax
+		var abz := sbz[i] - az
+		var ll := maxf(abx * abx + abz * abz, 0.000001)
+		var hw := shw[i]
+		# Only a grid point nearer the segment's line than its half width + ROAD_CLEAR_M matters, and only one nearer
+		# than the best so far (the grid point next to the segment's middle is counted first): all inside the segment's box
+		# grown by the least of those distances.
+		var m := hw + minf(ROAD_CLEAR_M, best)
+		var mx := ax + abx * 0.5
+		var mz := az + abz * 0.5
+		var px := gx[clampi(int(roundf((mx - x0) / 2.0)), 0, ni)]
+		var pz := gz[clampi(int(roundf((mz - z0) / 2.0)), 0, nj)]
+		var tm := clampf(((px - ax) * abx + (pz - az) * abz) / ll, 0.0, 1.0)
+		var dmx := px - (ax + abx * tm)
+		var dmz := pz - (az + abz * tm)
+		var dm := sqrt(dmx * dmx + dmz * dmz)
+		if dm - hw < best:
+			best = dm - hw
+		m = minf(m, dm)
+		var i0 := maxi(int(ceil((minf(ax, sbx[i]) - m - x0) / 2.0)), 0)
+		var i1 := mini(int(floor((maxf(ax, sbx[i]) + m - x0) / 2.0)), ni)
+		var j0 := maxi(int(ceil((minf(az, sbz[i]) - m - z0) / 2.0)), 0)
+		var j1 := mini(int(floor((maxf(az, sbz[i]) + m - z0) / 2.0)), nj)
+		for gi in range(i0, i1 + 1):
+			var x := gx[gi]
+			for gj in range(j0, j1 + 1):
+				var z := gz[gj]
+				var t := clampf(((x - ax) * abx + (z - az) * abz) / ll, 0.0, 1.0)
+				var dx := x - (ax + abx * t)
+				var dz := z - (az + abz * t)
+				var edge := sqrt(dx * dx + dz * dz) - hw
+				if edge < best:
+					best = edge
 	return best
+
+
+## The points a walk from `a` to `b` in steps of 2 m takes (`a`, `a + 2.0`, ... while not past `b`), bit for bit.
+static func _walk(a: float, b: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var v := a
+	while v <= b:
+		out.append(v)
+		v += 2.0
+	return out
+
+
+## The road segments of the design's buckets over the rectangle whose bed can come within `within` m of it.
+static func _segments_near(design: RegionDesign, x0: float, z0: float, x1: float, z1: float, within: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var start := design._sb_start
+	var items := design._sb_items
+	var sax := design._sax
+	var saz := design._saz
+	var sbx := design._sbx
+	var sbz := design._sbz
+	var shw := design._shw
+	for bz in range(design._bucket(z0), design._bucket(z1) + 1):
+		for bx in range(design._bucket(x0), design._bucket(x1) + 1):
+			var key := bz * design._bkn + bx
+			for q in range(start[key], start[key + 1]):
+				var i := items[q]
+				var m := shw[i] + within
+				if minf(sax[i], sbx[i]) - m <= x1 and maxf(sax[i], sbx[i]) + m >= x0 \
+						and minf(saz[i], sbz[i]) - m <= z1 and maxf(saz[i], sbz[i]) + m >= z0 and not out.has(i):
+					out.append(i)
+	return out
 
 
 static func _try_farm(design: RegionDesign, centre: Vector2, rot: int, s: int, n: int, why := {}) -> Dictionary:
 	var half := FARM_HALF if (rot & 1) == 0 else Vector2(FARM_HALF.y, FARM_HALF.x)
-	# The ground under the yard and round it: no road, no water, not too much relief; clear of hamlets and bridges.
-	var lo := INF
-	var hi := -INF
-	var x := centre.x - half.x - 2.0
-	while x <= centre.x + half.x + 2.0:
-		var z := centre.y - half.y - 2.0
-		while z <= centre.y + half.y + 2.0:
-			if _road_at(design, x, z).x < ROAD_CLEAR_M:
-				why["road"] = int(why.get("road", 0)) + 1
-				return {}
-			if design._query_river_info(x, z).x < 12.0 or design.water_at(x, z) > RegionDesign.NO_WATER:
-				why["water"] = int(why.get("water", 0)) + 1
-				return {}
-			var h := design.sample_height(x, z)
-			lo = minf(lo, h)
-			hi = maxf(hi, h)
-			z += 2.0
-		x += 2.0
-	if hi - lo > YARD_RELIEF_M:
-		why["relief"] = int(why.get("relief", 0)) + 1
-		return {}
+	# Clear of hamlets and bridges; the ground under the yard and round it: not too much relief, no road, no water.
+	# Every one of these must pass, so they are asked cheapest first (what fails most, the relief, is one kernel call).
 	for hm: Dictionary in design.hamlets:
 		if (hm["pos"] as Vector2).distance_to(centre) < float(hm["radius_m"]) + 60.0:
 			why["hamlet"] = int(why.get("hamlet", 0)) + 1
 			return {}
 	for bg: Dictionary in design.bridges:
 		if (bg["pos"] as Vector2).distance_to(centre) < 50.0:
+			return {}
+	var gx := _walk(centre.x - half.x - 2.0, centre.x + half.x + 2.0)
+	var gz := _walk(centre.y - half.y - 2.0, centre.y + half.y + 2.0)
+	# The relief on nine of the grid's points first (its corners, the middles of its sides and its middle): when they
+	# already rise and fall too much, so do all of them.
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	for i in [0, gx.size() / 2, gx.size() - 1]:
+		for j in [0, gz.size() / 2, gz.size() - 1]:
+			xs.append(gx[i])
+			zs.append(gz[j])
+	var hs := design.design_heights(xs, zs)
+	var lo := INF
+	var hi := -INF
+	for h in hs:
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	if hi - lo <= YARD_RELIEF_M:
+		xs.resize(0)
+		zs.resize(0)
+		for x in gx:
+			for z in gz:
+				xs.append(x)
+				zs.append(z)
+		hs = design.design_heights(xs, zs)
+		lo = INF
+		hi = -INF
+		for h in hs:
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	if hi - lo > YARD_RELIEF_M:
+		why["relief"] = int(why.get("relief", 0)) + 1
+		return {}
+	if _road_clearance(design, centre, rot) < ROAD_CLEAR_M:
+		why["road"] = int(why.get("road", 0)) + 1
+		return {}
+	for k in xs.size():
+		# (The river's water reaches 12 m from its edge: the edge test holds the water test too.)
+		if design._query_river_info(xs[k], zs[k]).x < 12.0:
+			why["water"] = int(why.get("water", 0)) + 1
 			return {}
 	var y := snappedf((lo + hi) * 0.5, 0.25)
 	var front := SitePlan.turn(rot, Vector2(0.0, 1.0))
@@ -203,7 +319,7 @@ static func _try_farm(design: RegionDesign, centre: Vector2, rot: int, s: int, n
 	if is_nan(end_bed):
 		why["track"] = int(why.get("track", 0)) + 1
 		return {}
-	var end_y := snappedf(design.sample_height(gate.x + front.x * walk, gate.y + front.y * walk), 0.25)
+	var end_y := snappedf(design.design_height(gate.x + front.x * walk, gate.y + front.y * walk), 0.25)
 	if absf(end_y - y) > walk * TRACK_GRADE:
 		why["grade"] = int(why.get("grade", 0)) + 1
 		return {}
