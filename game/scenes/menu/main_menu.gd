@@ -30,6 +30,7 @@ const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
+const TownNameT := preload("res://scenes/valley/town_name.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
@@ -261,6 +262,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_town_name = TownNameT.swap(_town_name, "")
 	_teardown_3d_backdrop()
 	teardown_coop_lobby_session()
 	teardown_codex_view()
@@ -356,9 +358,14 @@ func ensure_initialized() -> void:
 	_refresh_credits_view()
 	show_screen(SCREEN_TITLE)
 
+var _town_name: Translation = null   # the first town on offer under the name players know (town_name.gd)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _initialized:
 		_apply_responsive_title_sizing()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not visible:
+		_town_name = TownNameT.swap(_town_name, "")   # the valley tells its own
 
 
 ## Text size helper: `base` du at the player's text scale, never under `floor_du`.
@@ -2185,6 +2192,7 @@ func _build_origin_page() -> void:
 		_wizard_body.add_child(_label("This realm could not be prepared: %s" % String(prep.get("error", "")), &"", true))
 		return
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	_town_name = TownNameT.swap(_town_name, String(roster[0].get("name", "")) if not roster.is_empty() else "")
 	var st := spawn_picker.get_slot_state(player_slot)
 	var sel_sid := int(st.get("settlement_id", 0))
 	var sel_bg := String(st.get("selected_bg_id", ""))

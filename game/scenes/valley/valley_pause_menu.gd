@@ -31,6 +31,9 @@ var _btn_resume: Button
 var _btn_journal_map: Button
 var _btn_settings: Button
 var _btn_save: Button
+var _btn_photo: Button
+var _btn_codex: Button
+var _btn_almanac: Button
 var _btn_main_menu: Button
 var _btn_quit: Button
 var _sep_top: HSeparator
@@ -148,6 +151,23 @@ func _build() -> void:
 	_main_view.add_child(_btn_journal_map)
 	_menu_buttons.append(_btn_journal_map)
 
+	# The way to the codex and to the almanac: neither has a key or a page of its own.
+	_btn_codex = _make_button("Codex", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"action_open_codex"):
+			scene.call(&"action_open_codex"))
+	_btn_codex.name = "CodexMenuButton"
+	_main_view.add_child(_btn_codex)
+	_menu_buttons.append(_btn_codex)
+
+	_btn_almanac = _make_button("Almanac", func() -> void:
+		close(true)
+		if scene != null and scene.has_method(&"action_toggle_season_almanac"):
+			scene.call(&"action_toggle_season_almanac", true))
+	_btn_almanac.name = "AlmanacMenuButton"
+	_main_view.add_child(_btn_almanac)
+	_menu_buttons.append(_btn_almanac)
+
 	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(not is_settings_open()))
 	_btn_settings.name = "SettingsMenuButton"
 	_main_view.add_child(_btn_settings)
@@ -161,6 +181,14 @@ func _build() -> void:
 	_btn_save.name = "QuickSaveMenuButton"
 	_main_view.add_child(_btn_save)
 	_menu_buttons.append(_btn_save)
+
+	_btn_photo = _make_button("Photo Mode", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"action_toggle_photo_mode"):
+			scene.call(&"action_toggle_photo_mode", true))
+	_btn_photo.name = "PhotoModeButton"
+	_main_view.add_child(_btn_photo)
+	_menu_buttons.append(_btn_photo)
 
 	_sep_exit = HSeparator.new()
 	_sep_exit.name = "PauseExitRule"
@@ -523,6 +551,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			(orch_pre as WorldHudOrchestrator).exit_photo_mode()
 			if scene.has_method(&"sync_modal_input_state"):
 				scene.call(&"sync_modal_input_state", true)
+			get_viewport().set_input_as_handled()
+			return
+	# The almanac stands over the world while the player walks: Back (or pause) folds it away.
+	if not visible and orch_pre is WorldHudOrchestrator and not (orch_pre as WorldHudOrchestrator).is_any_modal_open():
+		var csh: CalendarSeasonHud = (orch_pre as WorldHudOrchestrator).calendar_season_hud
+		if csh != null and is_instance_valid(csh) and csh.almanac_expanded and csh.visible \
+				and (event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause")):
+			(orch_pre as WorldHudOrchestrator).toggle_season_almanac(false)
 			get_viewport().set_input_as_handled()
 			return
 	var want_toggle := false

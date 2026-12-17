@@ -13,6 +13,9 @@ extends SceneTree
 ##   FL11  under a face the talk panel fits its words: low and narrow for a short talk, taller for a long one, the name
 ##         whole, every choice in sight up to twelve, at three window shapes
 ##   FL12  a quick save and a quick load say so in plain words
+##   FL13  the pause menu offers photo mode, and Back gives the game back
+##   FL14  the town is Belorgard on the HUD, the pause menu, a save's line and every page of the journal, whatever the
+##         Chronicle calls it; the Chronicle, the save and the map's digest keep their own name
 ##   godot --headless --path game --script res://tests/world/test_first_look.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -161,6 +164,69 @@ func _save_words(v: LivingValley) -> void:
 	_gate("FL12", a == "Journey saved." and b == "Journey restored.", "the save and the load in plain words", [a, b])
 
 
+func _photo(v: LivingValley) -> void:
+	v.pause_menu.open()
+	await process_frame
+	var b := v.pause_menu.find_child("PhotoModeButton", true, false) as Button
+	var offered := b != null and b.is_visible_in_tree() and not b.disabled
+	if offered:
+		b.pressed.emit()
+	await process_frame
+	var on := v.hud_orchestrator.is_photo_mode_open() and not v.pause_menu.visible
+	await _key(&"menu_back")
+	await process_frame
+	_gate("FL13", offered and on and not v.hud_orchestrator.is_photo_mode_open() and not v.pause_menu.visible and v.player_ctrl.input_enabled,
+		"photo mode from the pause menu and back", "offered %s, on %s, off %s, input %s" % [offered, on, not v.hud_orchestrator.is_photo_mode_open(), v.player_ctrl.input_enabled])
+
+
+## Every text in sight that still says `word`: [node name, text].
+func _says(word: String) -> Array:
+	var out := []
+	for n: Node in root.find_children("*", "Control", true, false):
+		if not (n is Label or n is RichTextLabel or n is Button) or not (n as Control).is_visible_in_tree():
+			continue
+		var t := (n as RichTextLabel).get_parsed_text() if n is RichTextLabel else n.atr(String(n.get("text")))   # what it draws
+		if t.contains(word):
+			out.append([n.name, t.substr(maxi(0, t.find(word) - 30), 80)])
+	return out
+
+
+func _town(v: LivingValley) -> void:
+	var s := v.session
+	var rec := s.recorded_name()
+	var known := ""
+	for d: Dictionary in s.chronicle.call(&"get_settlements"):
+		if int(d["id"]) == s.active_settlement_id:
+			known = String(d["name"])
+	v.pause_menu.open()
+	await process_frame
+	var title: String = v.pause_menu._title.text
+	var bad := _says(rec)
+	v.pause_menu.close()
+	await process_frame
+	bad.append_array(_says(rec))
+	var pages := 0
+	for id: StringName in v.hud_orchestrator.screens_host.get_tab_order():
+		if v.action_open_realm_hub(id):
+			pages += 1
+			for _i in 6:
+				await process_frame
+			for b: Array in _says(rec):
+				bad.append([id] + b)
+			v.hud_orchestrator.close_screens()
+			await process_frame
+	if bool(v.action_open_codex().get("ok", false)):
+		pages += 1
+		for _i in 6:
+			await process_frame
+		for b: Array in _says(rec):
+			bad.append([&"codex"] + b)
+		v.action_close_codex()
+	_gate("FL14", rec == known and rec != ValleyMap.HOME_NAME and title == ValleyMap.HOME_NAME and s.settlement_name() == ValleyMap.HOME_NAME
+			and MainMenu.place_line("%s (quick)" % s.settlement_name()) == ValleyMap.HOME_NAME and pages >= 11 and bad.is_empty(),
+		"one name for the town", "the Chronicle says %s, the pause menu %s; %d pages; still said: %s" % [known, title, pages, bad])
+
+
 func _run() -> void:
 	_words()
 	await _panel()
@@ -232,6 +298,8 @@ func _run() -> void:
 		"the Flagon's lamp", "noon=%.2f dusk=%.2f lights=%d" % [noon, lamp.night if lamp != null else -1.0, omnis.size()])
 	_view(v)
 	_save_words(v)
+	await _photo(v)
+	await _town(v)
 	_end(launcher)
 
 

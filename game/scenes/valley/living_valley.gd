@@ -26,6 +26,7 @@ const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
+const _TownName = preload("res://scenes/valley/town_name.gd")
 const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
 const _ValleyActivityStations = preload("res://scenes/valley/valley_activity_stations.gd")
 const _ValleyRoadEncounters = preload("res://scenes/valley/valley_road_encounters.gd")
@@ -511,6 +512,7 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 	_load_mark("input_prefs_session_boot")
@@ -652,6 +654,7 @@ func prepare_for_teardown() -> void:
 		return
 	_torn_down = true
 	_ready_done = false
+	_town_name = _TownName.swap(_town_name, "")
 	set_process(false)
 	set_physics_process(false)
 	set_process_unhandled_input(false)
@@ -1319,6 +1322,9 @@ func _on_hub_book_requested(slot: int) -> void:
 func _on_hub_worldline_requested(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_worldline_ledger()
+
+
+var _town_name: Translation = null   # the home town under the name players know (town_name.gd)
 
 
 func _refresh_orchestrator_context() -> void:
@@ -2487,6 +2493,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 
 func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		var idx := hamlet_index_for(session.active_settlement_id)
 		if idx < 0:

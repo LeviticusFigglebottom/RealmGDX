@@ -30,6 +30,10 @@ const ALL_13_STRUCTURES: Array[StringName] = [
 	&"bridge",
 ]
 
+## The town a journey arrives in is Belorgard wherever a player reads its name, whatever the Chronicle of this world
+## calls it ("recorded_name": ids, saves, digests and the ledger keep that one).
+const HOME_NAME := "Belorgard"
+
 ## Canonical 2x2 km placement of the 4 valley hamlets + 2 wilderness/dungeon biome zones.
 const HAMLET_SLOTS := [
 	{
@@ -178,7 +182,8 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"key": String(slot_def.key),
 			"kind": "hamlet",
 			"settlement_id": sid,
-			"name": sname,
+			"name": HOME_NAME if i == 0 else sname,
+			"recorded_name": sname,
 			"pos_m": slot_def.pos_m,
 			"biome": slot_def.biome,
 			"culture": slot_def.culture,
@@ -481,7 +486,7 @@ func map_state_hash() -> String:
 		for s: Dictionary in h["active_situations"]:
 			sit_parts.append("%d:%s:%s:%d" % [int(s["id"]), String(s["kind"]), String(s["stage"]), int(s["days_remaining"])])
 		lines.append("H|%d|%s|%.3f|%s|fam=%s|burn=%s|clr=%s|res=%s|unr=%.3f|fs=%.3f|b=[%s]|s=[%s]" % [
-			int(h["settlement_id"]), String(h["name"]), float(h["grain_price"]), String(h["grain_band"]),
+			int(h["settlement_id"]), String(h["recorded_name"]), float(h["grain_price"]), String(h["grain_band"]),
 			str(bool(h["famine"])), str(bool(h["burned_granary"])), str(bool(h["bandits_cleared"])),
 			str(bool(h["granary_resupplied"])), float(h["unrest"]), float(h["food_security"]),
 			badges_s, ";".join(sit_parts),
@@ -526,7 +531,7 @@ func to_dict() -> Dictionary:
 	for h in hamlets:
 		hs.append({
 			"settlement_id": int(h["settlement_id"]),
-			"name": String(h["name"]),
+			"name": String(h["recorded_name"]),
 			"key": String(h["key"]),
 		})
 	return {

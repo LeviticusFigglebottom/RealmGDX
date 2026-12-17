@@ -78,6 +78,8 @@ func _run() -> void:
 	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
 		menu.set_wizard_step(st)
 		await _seconds(0.4 if st != MainMenu.STEP_HISTORY else 2.0)
+	if _wants("pause"):
+		await _save("origin_page")
 	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
 	await _seconds(0.8)
 	var cc: CharacterCreator = menu._creator_view
@@ -110,6 +112,8 @@ func _run() -> void:
 		v.set_live_weather(String(_a.weather))
 	if _wants("choice"):
 		await _choice(v)
+	if _wants("pause"):
+		await _pause_ways(v)
 	if _wants("walk"):
 		await _walk(v)
 	if _wants("hours"):
@@ -162,6 +166,23 @@ func _choice(v: LivingValley) -> void:
 	await _key(&"dialogue_choice_1")
 	await _seconds(1.0)
 	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
+
+
+## `only=choice,pause`: the pause menu and what it opens (the annals, the codex, the almanac, photo mode).
+func _pause_ways(v: LivingValley) -> void:
+	v.pause_menu.open()
+	await _seconds(0.6)
+	await _save("pause_menu")
+	v.pause_menu.close()
+	for part: Array in [["annals", func() -> void: v.action_open_realm_hub(&"chronicle"), func() -> void: v.hud_orchestrator.close_screens()],
+			["codex", func() -> void: v.action_open_codex(), func() -> void: v.action_close_codex()],
+			["almanac", func() -> void: v.action_toggle_season_almanac(true), func() -> void: v.action_toggle_season_almanac(false)],
+			["photo", func() -> void: v.action_toggle_photo_mode(true), func() -> void: v.action_toggle_photo_mode(false)]]:
+		(part[1] as Callable).call()
+		await _seconds(0.8)
+		await _save("pause_%s" % part[0])
+		(part[2] as Callable).call()
+		await _seconds(0.3)
 
 
 func _key(action: StringName) -> void:
