@@ -363,9 +363,9 @@ func _try_hit(r: Dictionary, fam: Dictionary, seg: Array, _space: PhysicsDirectS
 	var result := target.receive_hit(info)
 	info.result = result
 	info.hp_lost = maxf(0.0, hp_before - target.hp)
-	if result == &"parried":
-		stagger_for(float((CombatData.vitals().get("parry", {}).get("result", {}) as Dictionary).get("attacker_recoil", 0.45)))
-	elif result != &"dodged" and result != &"dead":
+	# A parried fighter's reel is the encounter's to set (ValleyCombatEncounters._report_blow: impact_feel.json
+	# stagger.parry_s, one authority, P3); no generic recoil here first.
+	if result != &"parried" and result != &"dodged" and result != &"dead":
 		fsm.hitstop = _hitstop_for(result, fsm.heavy)
 	hit_dealt.emit(info)
 	return fsm.hitstop > 0.0

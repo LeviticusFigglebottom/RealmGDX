@@ -308,6 +308,10 @@ func _build_training_yard(anchor: Dictionary) -> void:
 	_encounters_root.add_child(ty_root)
 
 	var center: Vector3 = anchor["center"] as Vector3
+	# P3: each post stands on one of the yard prefab's three straw men (VoxelCraft._training_yard: posts at x = -54,
+	# -12, 30 and z = -51 voxels from the site at (34.75, 16.5), ValleySitePlan), so the straw man the hero sees is the
+	# one he hits. Before, they stood 0.5-1.0 m in front of / behind them and the prefab's world collision hid the post
+	# from a swing out of +Z (seed 11: test_dummy_sightline).
 	var dummy_specs: Array[Dictionary] = [
 		{
 			"id": "dummy_timber",
@@ -315,7 +319,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 			"armor_type": "wood",
 			"armor_dr": 0.0,
 			"impact_material": "wood",
-			"offset": Vector3(-2.6, 0.0, -3.2),
+			"offset": Vector3(-2.625, 0.0, -2.6875),
 		},
 		{
 			"id": "dummy_mail",
@@ -323,7 +327,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 			"armor_type": "mail",
 			"armor_dr": 0.25,
 			"impact_material": "metal",
-			"offset": Vector3(0.0, 0.0, -3.7),
+			"offset": Vector3(0.0, 0.0, -2.6875),
 		},
 		{
 			"id": "dummy_plate",
@@ -331,7 +335,7 @@ func _build_training_yard(anchor: Dictionary) -> void:
 			"armor_type": "plate",
 			"armor_dr": 0.45,
 			"impact_material": "metal",
-			"offset": Vector3(2.6, 0.0, -3.2),
+			"offset": Vector3(2.625, 0.0, -2.6875),
 		},
 	]
 

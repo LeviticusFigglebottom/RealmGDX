@@ -2965,7 +2965,8 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 			continue
 		if dist > 0.25 and (to / dist).dot(face) < arc_cos:
 			continue
-		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl):
+		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
+		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
 			continue
 		if String(row["id"]) == locked_id:
 			return row
@@ -3059,7 +3060,16 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
-		player_actor.notify_contact(&"hit", feet + Vector3(0.0, 1.1, 0.0), String(res.get("target_id", "")))   # combat-anim beat
+		# The rig's contact beat (P2 combat-anim), on the frame the blow is decided, with what it met.
+		var contact_res := &"hit"
+		if bool(res.get("guard_broken", false)):
+			contact_res = &"guard_break"
+		elif bool(res.get("blocked", false)):
+			contact_res = &"blocked"
+		elif bool(res.get("defeated", false)):
+			contact_res = &"killed"
+		var contact_at: Vector3 = res.get("spark_pos", feet + Vector3(0.0, 1.1, 0.0))
+		player_actor.notify_contact(contact_res, contact_at, String(res.get("target_id", "")))
 		if combat_feel != null:
 			# Hit-stop (both sides hold the frame, spec 4.4 item 4), kick, shake, impact VFX, layered audio, knockback
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
@@ -3350,6 +3360,8 @@ func _tick_live_combat(dt: float) -> void:
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
 	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
+	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
+	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
 	_was_blocking = is_blocking
 
 	if player_actor.anim != null:
@@ -3443,6 +3455,11 @@ func _tick_live_combat(dt: float) -> void:
 	elif _in_dungeon and _dungeon_foes() != null:
 		_tick_dungeon_foes(dt, frozen)
 		_tick_combat_feedback(dt)
+
+
+## RigActor.parry_judge for the local hero: is this slot's CombatSys parry window open (one authority, P3)?
+func _player_parry_open() -> bool:
+	return combat_sys != null and combat_sys.parry_open(local_slot)
 
 
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
