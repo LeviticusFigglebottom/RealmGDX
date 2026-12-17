@@ -62,50 +62,55 @@ like, but every fps figure is a lower bound for a quiet PC.
 
 ## Loads, before and after (ms)
 
-`base2` is the lane's base, warm. `pump2` is after items 1 to 5. Both warm, CPU 41% and 50% on average.
+`base2` is the lane's base, warm. `pump2` is after items 1 to 5; `pump3` after all of them (the last commit's code).
+All warm; CPU 41%, 50% and 37% on average.
 
-| Transition | base2: first frame / longest frozen frame | pump2: first frame / longest frozen frame | Card down | Target |
+| Transition | base2: first frame / longest frozen | pump2: first / frozen / card down | pump3: first / frozen / card down | Target |
 |---|---|---|---|---|
-| New Journey → valley | 25 268 / **25 021** | 43 397 / **2 245** | 43 952 | – |
-| Valley → Flagon, first time | 436 / 236 | 565 / 231 | 1 450 | ≤ 1 500 |
-| Inn → valley | 333 / 113 | 441 / 107 | 554 | ≤ 1 500 |
-| Valley → Flagon, second time | 350 / 79 | 439 / 94 | 638 | ≤ 1 500 |
-| Inn → valley, second time | 305 / 105 | 466 / 107 | 565 | ≤ 1 500 |
-| Title → Continue → valley | 25 173 / **24 088** | 22 301 / **2 184** | 22 831 | ≤ 12 000 warm |
+| New Journey → valley | 25 268 / **25 021** | 43 397 / 2 245 / 43 952 | 22 111 / **1 659** / 22 606 | – |
+| Valley → Flagon, first time | 436 / 236 | 565 / 231 / 1 450 | 385 / 189 / **1 288** | ≤ 1 500 |
+| Inn → valley | 333 / 113 | 441 / 107 / 554 | 372 / 144 / 507 | ≤ 1 500 |
+| Valley → Flagon, second time | 350 / 79 | 439 / 94 / 638 | 248 / 49 / 368 | ≤ 1 500 |
+| Inn → valley, second time | 305 / 105 | 466 / 107 / 565 | 325 / 101 / 420 | ≤ 1 500 |
+| Title → Continue → valley | 25 173 / **24 088** | 22 301 / 2 184 / 22 831 | **21 300** / **1 570** / 21 784 | ≤ 12 000 warm |
 
 - "First frame" is the first frame of the new place, under the fading card. "Card down" is when the card has gone and
   the player can play.
-- **New Journey is slower in pump2** (43.4 s against 25.3 s). Its valley `ready` was 34.2 s against 16.7 s, with
+- **New Journey was slower in pump2** (43.4 s against 25.3 s). Its valley `ready` was 34.2 s against 16.7 s, with
   every prefab in the dressing at 5–20 s: the craft cache was cold in that run (`t_grow` 8 850 ms against 12 ms on
   Continue), and pump1, same code less the inn sweep, took 37.3 s. The New Journey number swings with the craft cache
   and the CPU load and is not a fair before/after. Continue, which reads the same warm cache in both runs, is.
-- **Warm Continue: 22.3 s, down from 25.2 s. The 12 s target is not met.** Where the 22.2 s job goes (pump2):
+- In pump3 the craft cache was warm again and New Journey took 22.1 s.
+- **Warm Continue: 21.3 s, down from 25.2 s. The 12 s target is not met.** pump3: valley `ready` 13.5 s (was 15.3 in
+  pump2 and 16.2 in base2), `world_build` 9.6 s (flora 0.92 s, was 1.75), inn prewarm 7.2 s, inn sweep 0.33 s.
+  Where the 22.2 s job went in pump2, in detail:
   - valley `ready` 15.3 s: overworld 9.9 s (dressing 4.3, terrain 2.4, flora 1.7, far ring 0.9, water 0.5),
     hud_and_pause 1.25, economy_binding 1.07, session_boot_and_load 0.87, prepare_field 0.72, terrain collision 0.42;
   - inn prewarm 6.3 s: `inn.meshes` 2.8 (of which `dungeon.tiles_wait` 1.8 on workers), `inn.people` 1.5,
     `inn.region` 0.64, `inn.sound_matter_view` 0.57, `inn.generate` 0.31;
   - inn pipeline sweep 0.39 s.
-- **The Flagon door meets 1.5 s**: the card is down by 1 450 ms on the first entry and 554–638 ms after. The first
-  entry still spends 702 ms in the door's own sweep (9 frames with 1 compile). The frames are slow, not the compiles;
+- **The Flagon door meets 1.5 s**: the card is down by 1 288–1 450 ms on the first entry and 368–638 ms after. The
+  first entry still spends 652–702 ms in the door's own sweep (9 frames with 1 compile). The frames are slow, not the compiles;
   the second entry's sweep is 133 ms.
 
-## Frames over 100 ms after a load (pump2, 10 s walks)
+## Frames over 100 ms after a load (10 s walks)
 
-| After | 1% low fps | Worst ms | > 100 ms | Draw calls |
-|---|---|---|---|---|
-| New Journey (valley) | 23.3 | 102.9 | 1, at 0.1 s | 235 |
-| First door-in (inn) | 32.5 | 36.5 | 0 | 361 |
-| Door-out (valley) | 20.1 | 82.3 | 0 | 243 |
-| Second door-in (inn) | 18.6 | 103.7 | 1, first frame | 344 |
-| Second door-out | 27.8 | 60.4 | 0 | 242 |
-| Continue (valley) | 23.5 | 53.6 | 0 | 242 |
+| After | pump2: 1% low / worst ms / > 100 ms | pump3: 1% low / worst ms / > 100 ms | Draw calls (pump3) |
+|---|---|---|---|
+| New Journey (valley) | 23.3 / 102.9 / 1, at 0.1 s | 36.1 / 51.1 / **0** | 233 |
+| First door-in (inn) | 32.5 / 36.5 / 0 | 40.5 / 26.9 / **0** | 360 |
+| Door-out (valley) | 20.1 / 82.3 / 0 | 38.3 / 42.0 / **0** | 243 |
+| Second door-in (inn) | 18.6 / 103.7 / 1, first frame | 18.0 / 72.0 / **0** | 329 |
+| Second door-out | 27.8 / 60.4 / 0 | 28.4 / 39.8 / **0** | 243 |
+| Continue (valley) | 23.5 / 53.6 / 0 | 35.2 / 55.8 / **0** | 242 |
 
 - base2's first door-in had 4 frames over 100 ms (123, 103, 296, 142) and a 1% low of 7.4 fps. pump2 has none on the
   first entry.
-- The two 103–104 ms frames left are in the first 0.1 s, under the fading card. Neither changed a pipeline count. The
+- pump3 had no frame over 100 ms after any load. pump2's two 103–104 ms frames were in the first 0.1 s, under the
+  fading card. Neither changed a pipeline count. The
   New Journey one added 36 nodes; the door-in one did not. Not explained.
-- **Draw calls are within 350 everywhere measured after loads**: valley 235–245, inn 341–361. The inn's old 905 is
-  gone since ws9b. The first door-in's 361 is just over.
+- **Draw calls are within 350 everywhere measured after loads**: valley 235–245, inn 329–361. The inn's old 905 is
+  gone since ws9b. The first door-in's 360–361 is just over.
 
 ## The valley's frame time, and the 1% lows
 
@@ -190,7 +195,7 @@ All headless through `gdrun`:
 
 ## Not finished
 
-- **Warm Continue ≤ 12 s: not met (22.3 s).** The obvious next steps, in size order:
+- **Warm Continue ≤ 12 s: not met (21.3 s).** The obvious next steps, in size order:
   - build the inn after the valley is shown, in slices behind play (6.3 s off the load); the people (1.5 s) and the
     dungeon tile wait (1.8 s) are the big parts;
   - an in-process cache of the overworld across a return to the title, keyed by seed and biome (about 9 s), minding
