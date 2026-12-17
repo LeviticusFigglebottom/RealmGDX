@@ -40,7 +40,8 @@ func _run() -> void:
 	bel = vw.landscape.voxel_field
 	var d := rg.design
 	# ---- 1 the plan of sites
-	_ok(d.sites.size() == 1, "the design holds %d site(s)" % d.sites.size())
+	var farms := d.sites.filter(func(x: Dictionary) -> bool: return String(x["kind"]) == "farmstead")
+	_ok(farms.size() == 1 and String(d.sites[0]["kind"]) == "farmstead", "the design holds one farmstead, first of %d site(s) (the rest are settlements, SETTLEMENTS.md)" % d.sites.size())
 	if d.sites.is_empty():
 		print("REGION SITES: %d FAILED" % (fails + 1))
 		quit(1)

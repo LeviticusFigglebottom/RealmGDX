@@ -1,0 +1,232 @@
+extends SceneTree
+## Gates for the outlying settlements' planner (docs/slice/b1/SETTLEMENTS.md):
+##   1 the same seed and plan give the same settlements and sites (digest); every outlying hamlet has one;
+##   2 a site plan a builder can stand on: footprints apart, off every road and street, dry, every pad allowed, every
+##     site within reach of its centre (PADS.md 2), every front door facing a street it can walk to;
+##   3 no two settlements of a valley share a form, none has the hub's, and every pair is unlike by measurement,
+##     over a sweep of seeds;
+##   4 the settlement settings are obeyed: settlement.density (how many), rural_spread (how spread), max_wealth,
+##     identity_strength 0 (no chaos: still valid), a Chronicle culture (the buildings' style follows it);
+##   5 cost: the planner's main-thread time per settlement.
+## godot --headless --path game --script res://world/settlement/tests/test_settlement_planner.gd
+
+const D := preload("res://world/region/region_design.gd")
+const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
+const MIN_FORM_DISTANCE := 1.5
+
+var fails := 0
+var bel: ValleyLandscapeBuilder
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if not c:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _design(seed_v: int, overrides := {}, knobs := {}, facts := {}) -> RegionDesign:
+	var d := RegionDesign.new()
+	d.settlement_knobs = knobs
+	d.settlement_facts = facts
+	d.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides), true)
+	return d
+
+
+static func digest(d: RegionDesign) -> String:
+	var c := HashingContext.new()
+	c.start(HashingContext.HASH_SHA256)
+	for rec: Dictionary in d.settlement_recs:
+		var r2 := rec.duplicate()
+		r2.erase("fit")
+		c.update(JSON.stringify(_plain(r2), "", true, true).to_utf8_buffer())
+	c.update(d.site_pads.to_byte_array())
+	return c.finish().hex_encode().substr(0, 16)
+
+
+static func _plain(v: Variant) -> Variant:
+	if v is Dictionary:
+		var o := {}
+		for k: Variant in v:
+			o[str(k)] = _plain(v[k])
+		return o
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> Variant: return _plain(x))
+	if v is Vector2:
+		return [snappedf((v as Vector2).x, 1.0 / 64.0), snappedf((v as Vector2).y, 1.0 / 64.0)]
+	if v is PackedVector2Array:
+		return _plain(Array(v))
+	if v is Rect2:
+		return _plain([(v as Rect2).position, (v as Rect2).size])
+	if v is float:
+		return snappedf(v, 1.0 / 64.0)
+	return v
+
+
+func _road_edge(d: RegionDesign, p: Vector2) -> float:
+	var o := PackedFloat64Array()
+	o.resize(RegionDesign.O_N)
+	d._road(p.x, p.y, o)
+	return o[RegionDesign.O_ROAD]
+
+
+## Section 2 for one design: returns the number of faults found (printed).
+func _check_plan(d: RegionDesign, label: String) -> int:
+	var bad := 0
+	var said := 0
+	var say := func(t: String) -> void:
+		if said < 6:
+			print("       %s: %s" % [label, t])
+		said += 1
+	for rec: Dictionary in d.settlement_recs:
+		var bs: Array = rec["buildings"]
+		if bs.size() < 4:
+			bad += 1
+			say.call("%s has only %d buildings" % [rec["id"], bs.size()])
+		var rects: Array[Rect2] = []
+		for b: Dictionary in bs:
+			var wh: Vector2 = b["half"]
+			rects.append(Rect2((b["pos"] as Vector2) - wh, wh * 2.0))
+		for i in rects.size():
+			for j in range(i + 1, rects.size()):
+				if rects[i].grow(0.5).intersects(rects[j]):
+					bad += 1
+					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
+			var rc := rects[i]
+			var x := rc.position.x
+			while x <= rc.end.x:
+				var z := rc.position.y
+				while z <= rc.end.y:
+					if _road_edge(d, Vector2(x, z)) < 0.5:
+						bad += 1
+						say.call("%s stands on a road at (%.1f, %.1f)" % [bs[i]["id"], x, z])
+						z = INF
+						x = INF
+						break
+					for st: Dictionary in rec["streets"]:
+						if not bool(st["real"]) and SettlementPlanner.poly_dist(Vector2(x, z), st["points"]) < float(st["half_width"]):
+							bad += 1
+							say.call("%s stands on a lane" % bs[i]["id"])
+							z = INF
+							x = INF
+							break
+					z += 1.0
+				x += 1.0
+			# The door faces a street: the nearest street point is nearer the door than the building's centre.
+			var door: Vector2 = bs[i]["door"]
+			var st2: Dictionary = rec["streets"][int(bs[i]["street"])]
+			var dd := SettlementPlanner.poly_dist(door, st2["points"])
+			var dc := SettlementPlanner.poly_dist(bs[i]["pos"], st2["points"])
+			if not (dd < dc) or dd > float(st2["half_width"]) + 12.0:
+				bad += 1
+				say.call("%s's door does not face its street (door %.1f m, centre %.1f m)" % [bs[i]["id"], dd, dc])
+			if d._query_river_info(door.x, door.y).x < 4.0:
+				bad += 1
+				say.call("%s's door is at the river" % bs[i]["id"])
+	for st3: Dictionary in d.sites:
+		if String(st3.get("kind", "")) != "settlement":
+			continue
+		var pads: PackedFloat64Array = st3["pads"]
+		for p in range(0, pads.size(), 8):
+			if not RegionSites.pad_allowed(d, pads, p):
+				bad += 1
+				say.call("%s has a pad the site rule refuses" % st3["id"])
+		if float(st3["reach"]) > 64.0:
+			bad += 1
+			say.call("%s reaches %.0f m from its centre" % [st3["id"], float(st3["reach"])])
+	return bad
+
+
+func _run() -> void:
+	bel = ValleyLandscapeBuilder.new()
+	bel.prepare(1)
+	# ---- 1 determinism
+	var t0 := Time.get_ticks_usec()
+	var d1 := _design(1)
+	var setup_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	var d1b := _design(1)
+	_ok(digest(d1) == digest(d1b) and d1.settlement_recs.size() > 0, "the same seed gives the same settlements (digest %s)" % digest(d1))
+	_ok(d1.settlement_recs.size() == d1.hamlets.size(), "every outlying hamlet is a settlement (%d of %d)" % [d1.settlement_recs.size(), d1.hamlets.size()])
+	var d2 := _design(2)
+	_ok(digest(d2) != digest(d1), "another seed, other settlements")
+	var farm := 0
+	for st: Dictionary in d1.sites:
+		if String(st.get("kind", "")) == "farmstead":
+			farm += 1
+	_ok(farm == 1, "the proof farmstead still stands beside them")
+	# ---- 2 and 3 over the sweep
+	var faults := 0
+	var min_d := INF
+	var shared := 0
+	var hub_form := 0
+	var forms := {}
+	var hub: Dictionary = SettlementPlanner.rules()["hub_form"]
+	var total_b := 0
+	var n_set := 0
+	var plan_ms := 0.0
+	for sv in SEEDS:
+		var d := d1 if sv == 1 else d2 if sv == 2 else _design(sv)
+		faults += _check_plan(d, "seed %d" % sv)
+		var recs := d.settlement_recs
+		var seen := {}
+		for i in recs.size():
+			var sg: Dictionary = recs[i]["signature"]
+			var fk := "%s|%s" % [sg["pattern"], sg["centre"]]
+			forms[fk] = int(forms.get(fk, 0)) + 1
+			if seen.has(fk):
+				shared += 1
+			seen[fk] = true
+			if String(sg["pattern"]) == String(hub["pattern"]) and String(sg["centre"]) == String(hub["centre"]):
+				hub_form += 1
+			total_b += int(sg["buildings"])
+			n_set += 1
+			for j in range(i + 1, recs.size()):
+				min_d = minf(min_d, SettlementPlanner.form_distance(sg, recs[j]["signature"]))
+		var t1 := Time.get_ticks_usec()
+		d.sites = []
+		d.site_pads = PackedFloat64Array()
+		SettlementPlanner.plan_all(d)
+		plan_ms = maxf(plan_ms, (Time.get_ticks_usec() - t1) / 1000.0 / maxf(float(recs.size()), 1.0))
+	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
+	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
+	_ok(min_d >= MIN_FORM_DISTANCE, "every pair of a valley is unlike by measurement: least form distance %.2f (gate %.1f)" % [min_d, MIN_FORM_DISTANCE])
+	_ok(total_b >= n_set * 5, "on average %.1f buildings a settlement" % (float(total_b) / maxf(float(n_set), 1.0)))
+	# ---- 4 settings
+	var dense := _design(1, {"settlement.density": 3.0})
+	_ok(dense.settlement_recs.size() == 4 and d1.settlement_recs.size() == 3, "settlement.density 3: %d settlements (default %d)" % [dense.settlement_recs.size(), d1.settlement_recs.size()])
+	var wide := _design(1, {}, {"rural_spread": 2.0})
+	var nn0 := 0.0
+	var nn1 := 0.0
+	for k in d1.settlement_recs.size():
+		nn0 += float(d1.settlement_recs[k]["signature"]["mean_nn"])
+		nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
+	_ok(nn1 > nn0 * 1.2, "rural_spread 2 spreads the plots (mean nearest neighbour %.1f m, default %.1f m)" % [nn1 / 3.0, nn0 / 3.0])
+	var poor := _design(1, {}, {"max_wealth": 0})
+	var all_poor := true
+	for rec: Dictionary in poor.settlement_recs:
+		all_poor = all_poor and int(rec["wealth"]) == 0
+	_ok(all_poor, "max_wealth 0: every settlement is poor")
+	var calm := _design(1, {}, {"identity_strength": 0.0})
+	_ok(_check_plan(calm, "calm") == 0 and digest(calm) == digest(_design(1, {}, {"identity_strength": 0.0})), "identity_strength 0: valid and repeatable")
+	var sid := int(d1.hamlets[0].get("settlement_id", 0))
+	var facts := {sid: {"culture": "fjordfolk"}}
+	var told := _design(1, {}, {}, facts)
+	var styled := 0
+	var structures := 0
+	for st4: Dictionary in told.sites:
+		if String(st4.get("settlement", "")) != String(told.settlement_recs[0]["id"]):
+			continue
+		for p: Dictionary in st4["parts"]:
+			if String(p["kind"]) == "structure":
+				structures += 1
+				if String((p.get("style", {}) as Dictionary).get("culture", "")) == "fjordfolk":
+					styled += 1
+	_ok(String(told.settlement_recs[0]["culture"]) == "fjordfolk" and styled == structures and structures > 0, "a Chronicle culture is obeyed: %d of %d buildings styled fjordfolk" % [styled, structures])
+	# ---- 5 cost
+	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
+	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
+	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)

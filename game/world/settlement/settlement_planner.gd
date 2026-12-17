@@ -1,0 +1,917 @@
+class_name SettlementPlanner
+extends RefCounted
+## The valley's outlying settlements, each its own place (docs/slice/b1/SETTLEMENTS.md).
+##
+## For every outlying hamlet of the region plan: a profile (culture, wealth, trade, centre, street pattern) from the
+## plan, the biome and culture registries, `data/world/settlement_rules.json` and, when a journey gives them, the
+## Chronicle's facts; then a site plan in PADS.md terms (docs/slice/b1/PADS.md section 2): streets that follow the
+## real roads into the hamlet, a centre, plots with their front door to the street, yards, fields, lamps.
+## Pure: reads the design, the data and the seed; every draw is RealmRng; only + - * / sqrt floor (no trig), so
+## Linux and Windows agree. Called by RegionSites.plan before any page field is built.
+##
+## A settlement record (design.settlement_recs):
+##   {id, hamlet_id, settlement_id, name, pos, radius, ground_y, culture, biome, wealth, trade, centre, pattern,
+##    roads (count), fit {..}, buildings [{id, type, role, pos, rot, y, half, door, street, site}], centre_pieces [..],
+##    lamps [Vector2], streets [{points, half_width, real}], fields [Rect2], sites [site ids], signature {..}}
+
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const RegionPlan := preload("res://world/region/region_plan.gd")
+const RULES_REL := "world/settlement_rules.json"
+const CULTURES_REL := "cultures/_index.json"
+
+## Streams of the RealmRng draws (entity = rules.entity_base + hamlet index).
+enum { S_PROFILE = 1, S_PATTERN, S_PLOTS, S_MIX, S_PROPS, S_CULTURE }
+
+static var _rules_cache: Dictionary = {}
+static var _biome_cache: Dictionary = {}
+static var _culture_cache: Dictionary = {}
+static var _cache_mutex := Mutex.new()
+
+
+# ------------------------------------------------------------------ data
+
+static func rules() -> Dictionary:
+	_cache_mutex.lock()
+	var key := DataRoot.path(RULES_REL)
+	var r: Variant = _rules_cache.get(key)
+	_cache_mutex.unlock()
+	if r is Dictionary:
+		return r
+	var v: Variant = DataRoot.load_json(RULES_REL)
+	var d: Dictionary = v if v is Dictionary else {}
+	_cache_mutex.lock()
+	_rules_cache[key] = d
+	_cache_mutex.unlock()
+	return d
+
+
+static func clear_cache() -> void:
+	_cache_mutex.lock()
+	_rules_cache.clear()
+	_biome_cache.clear()
+	_culture_cache.clear()
+	_cache_mutex.unlock()
+
+
+## A biome's `settlement` block from the registry ({} when the biome has none).
+static func biome_settlement(biome_id: String) -> Dictionary:
+	_cache_mutex.lock()
+	var hit: Variant = _biome_cache.get(biome_id)
+	_cache_mutex.unlock()
+	if hit is Dictionary:
+		return hit
+	var out := {}
+	var p := DataRoot.biomes_dir().path_join(biome_id + ".json")
+	if FileAccess.file_exists(p):
+		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+		if v is Dictionary and (v as Dictionary).get("settlement") is Dictionary:
+			out = (v as Dictionary)["settlement"]
+	_cache_mutex.lock()
+	_biome_cache[biome_id] = out
+	_cache_mutex.unlock()
+	return out
+
+
+## The people cultures of the registry: [{id, top_biomes, default_weight, layout}] in registry order.
+static func cultures() -> Array:
+	_cache_mutex.lock()
+	var hit: Variant = _culture_cache.get("_all")
+	_cache_mutex.unlock()
+	if hit is Array:
+		return hit
+	var out: Array = []
+	var idx: Variant = DataRoot.load_json(CULTURES_REL)
+	if idx is Dictionary:
+		for c: Variant in (idx as Dictionary).get("cultures", []):
+			if not (c is Dictionary) or String((c as Dictionary).get("kind", "")) != "people":
+				continue
+			var cd: Dictionary = c
+			var layout := {}
+			var full: Variant = DataRoot.load_json("cultures/%s.json" % String(cd["id"]))
+			if full is Dictionary and (full as Dictionary).get("settlement") is Dictionary:
+				var lay: Variant = ((full as Dictionary)["settlement"] as Dictionary).get("layout")
+				if lay is Dictionary:
+					layout = lay
+			out.append({"id": String(cd["id"]), "top_biomes": cd.get("top_biomes", []),
+				"default_weight": float(cd.get("default_weight", 1.0)), "layout": layout})
+	_cache_mutex.lock()
+	_culture_cache["_all"] = out
+	_cache_mutex.unlock()
+	return out
+
+
+# ------------------------------------------------------------------ geometry helpers (no trig)
+
+## Point and unit tangent at arc length `s` along `poly` (clamped to its ends).
+static func poly_at(poly: PackedVector2Array, s: float) -> Array:
+	var acc := 0.0
+	for i in range(1, poly.size()):
+		var a := poly[i - 1]
+		var b := poly[i]
+		var l := a.distance_to(b)
+		if l <= 0.0:
+			continue
+		if acc + l >= s or i == poly.size() - 1:
+			var t := clampf((s - acc) / l, 0.0, 1.0)
+			return [a + (b - a) * t, (b - a) / l]
+		acc += l
+	if poly.size() >= 2:
+		return [poly[poly.size() - 1], (poly[poly.size() - 1] - poly[poly.size() - 2]).normalized()]
+	return [poly[0] if poly.size() > 0 else Vector2.ZERO, Vector2(1, 0)]
+
+
+static func poly_len(poly: PackedVector2Array) -> float:
+	var l := 0.0
+	for i in range(1, poly.size()):
+		l += poly[i - 1].distance_to(poly[i])
+	return l
+
+
+static func seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var l2 := ab.dot(ab)
+	var t := 0.0 if l2 <= 0.0 else clampf((p - a).dot(ab) / l2, 0.0, 1.0)
+	return p.distance_to(a + ab * t)
+
+
+static func poly_dist(p: Vector2, poly: PackedVector2Array) -> float:
+	var best := INF
+	for i in range(1, poly.size()):
+		best = minf(best, seg_dist(p, poly[i - 1], poly[i]))
+	return best
+
+
+## The 12 unit directions of a regular dodecagon, made with sqrt only.
+static func dodecagon() -> Array[Vector2]:
+	var c := sqrt(3.0) * 0.5
+	return [Vector2(1, 0), Vector2(c, 0.5), Vector2(0.5, c), Vector2(0, 1), Vector2(-0.5, c), Vector2(-c, 0.5),
+		Vector2(-1, 0), Vector2(-c, -0.5), Vector2(-0.5, -c), Vector2(0, -1), Vector2(0.5, -c), Vector2(c, -0.5)]
+
+
+static func _snap(v: Vector2) -> Vector2:
+	return v.snapped(Vector2(0.5, 0.5))
+
+
+static func _world_half(half: Vector2, rot: int) -> Vector2:
+	return half if (rot & 1) == 0 else Vector2(half.y, half.x)
+
+
+# ------------------------------------------------------------------ profiles
+
+## Local facts of a hamlet's place: how near the river, how rough, how wooded, how many roads meet, how near a site.
+static func fit_of(design: RegionDesign, hm: Dictionary, r: Dictionary) -> Dictionary:
+	var f: Dictionary = r.get("fit", {})
+	var c: Vector2 = hm["pos"]
+	var river := float(RegionPlan.river_at(design.plan, c.x, c.y)["edge_m"])
+	var probe := float(f.get("relief_probe_m", 60.0))
+	var lo := INF
+	var hi := -INF
+	var woods := 0.0
+	var dirs := dodecagon()
+	for k in range(0, 12, 3):
+		var p := c + dirs[k] * probe
+		var h := design.sample_height(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+		var p2 := c + dirs[k] * (probe + 40.0)
+		woods += design.woods(p2.x, p2.y)
+	woods /= 4.0
+	var roads := road_arms(design, hm).size()
+	var site_d := INF
+	for st: Dictionary in design.plan.get("sites", []):
+		site_d = minf(site_d, (st["pos"] as Vector2).distance_to(c))
+	var near := float(f.get("river_near_m", 150.0))
+	var far := float(f.get("river_far_m", 320.0))
+	var relief := clampf((hi - lo) / float(f.get("relief_m", 6.0)), 0.0, 1.5)
+	return {
+		"river_m": snappedf(river, 0.5),
+		"river": clampf((far - river) / maxf(far - near, 1.0), 0.0, 1.0),
+		"relief": snappedf(relief, 1.0 / 64.0),
+		"flat": snappedf(clampf(1.0 - relief, 0.0, 1.0), 1.0 / 64.0),
+		"woods": snappedf(clampf(woods / float(f.get("woods_near", 0.35)), 0.0, 1.5), 1.0 / 64.0),
+		"roads": clampf(float(roads - 1) / maxf(float(f.get("roads_meet", 3)) - 1.0, 1.0), 0.0, 1.0),
+		"road_count": roads,
+		"site": clampf(1.0 - site_d / float(f.get("site_near_m", 420.0)), 0.0, 1.0),
+	}
+
+
+static func _economy(bs: Dictionary, good: String) -> float:
+	var eco: Dictionary = bs.get("economy", {})
+	if eco.has(good):
+		return float(eco[good])
+	var ext: Dictionary = eco.get("extended", {})
+	return float(ext.get(good, 0.5))
+
+
+## Culture of a hamlet: the Chronicle's when known, else a people culture whose home biomes hold this biome.
+static func culture_of(hm: Dictionary, facts: Dictionary, s: int, ent: int) -> String:
+	if String(facts.get("culture", "")) != "":
+		return String(facts["culture"])
+	if String(hm.get("culture", "")) != "":
+		return String(hm["culture"])
+	var cs := cultures()
+	if cs.is_empty():
+		return ""
+	var biome := String(hm.get("biome", ""))
+	var weights: Array = []
+	var any := false
+	for c: Dictionary in cs:
+		var tb: Array = c["top_biomes"]
+		var at := tb.find(biome)
+		var w := 0.0 if at < 0 else float(3 - mini(at, 2)) * float(c["default_weight"])
+		any = any or w > 0.0
+		weights.append(w)
+	if not any:
+		weights = []
+		for c2: Dictionary in cs:
+			weights.append(float(c2["default_weight"]))
+	var i := RealmRng.pick_weighted_index(weights, s, ent, S_CULTURE, 0)
+	return String(cs[clampi(i, 0, cs.size() - 1)]["id"])
+
+
+## The profile of every outlying hamlet of the design, chosen together so that no two share a trade or a form.
+## `facts`: settlement id -> Chronicle facts ({culture, prosperity, ...}); `knobs`: settlement knobs (resolved).
+static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictionary = {}) -> Array:
+	var r := rules()
+	if r.is_empty():
+		return []
+	var s := design.seed_val
+	var trades: Array = r["trades"]
+	var hub_form: Dictionary = r.get("hub_form", {})
+	var chaos := clampf(float(knobs.get("identity_strength", 1.0)), 0.0, 2.0)
+	var max_tier := int(knobs.get("max_wealth", 3))
+	var out: Array = []
+	for i in design.hamlets.size():
+		var hm: Dictionary = design.hamlets[i]
+		var ent := int(r.get("entity_base", 4300)) + i
+		var fx: Dictionary = facts.get(int(hm.get("settlement_id", 0)), {})
+		var fit := fit_of(design, hm, r)
+		var bs := biome_settlement(String(hm.get("biome", "")))
+		var wl: Dictionary = r["wealth"]
+		var tb: Array = wl["tier_base"]
+		var w := int(tb[clampi(int(hm.get("tier", 0)), 0, tb.size() - 1)])
+		var pop := int(hm.get("population", 0))
+		if pop >= int(wl["pop_rich"]):
+			w += 1
+		elif pop > 0 and pop <= int(wl["pop_poor"]):
+			w -= 1
+		if fx.has("prosperity"):
+			var pr := float(fx["prosperity"])
+			if pr >= float(wl["prosperity_rich"]):
+				w += 1
+			elif pr <= float(wl["prosperity_poor"]):
+				w -= 1
+		if int(hm.get("settlement_id", 0)) == 0 and pop <= 0:
+			w = int(RealmRng.draw_f01(s, ent, S_PROFILE, 900) * 3.0)      # a synthetic hamlet: no Chronicle to ask
+		w = clampi(w, 0, mini(3, max_tier))
+		var scores: Array = []
+		for t: Dictionary in trades:
+			var sc := _economy(bs, String(t["economy"]))
+			var gain := 1.0
+			var tf: Dictionary = t.get("fit", {})
+			for k: String in tf:
+				gain += float(tf[k]) * float(fit.get(k, 0.0))
+			var needs: Dictionary = t.get("needs", {})
+			for k2: String in needs:
+				if float(fit.get(k2, 0.0)) < float(needs[k2]):
+					gain = 0.0
+			var jitter := 1.0 + (RealmRng.draw_f01(s, ent, S_PROFILE, scores.size()) - 0.5) * 2.0 * float(r["fit"].get("draw", 0.12)) * chaos
+			scores.append(sc * gain * jitter)
+		out.append({"index": i, "hamlet": hm, "entity": ent, "fit": fit, "wealth": w, "scores": scores,
+			"culture": culture_of(hm, fx, s, ent), "layout_bias": String(bs.get("layout_bias", "")), "facts": fx})
+	# Trades: the best (hamlet, trade) pair first, each trade once while trades last.
+	var taken_t := {}
+	var left := range(out.size())
+	while not left.is_empty():
+		var best := -1.0
+		var bi := -1
+		var bt := -1
+		for i in left:
+			var sc: Array = out[i]["scores"]
+			for t in sc.size():
+				if taken_t.has(t) and taken_t.size() < trades.size():
+					continue
+				if float(sc[t]) > best:
+					best = float(sc[t])
+					bi = i
+					bt = t
+		out[bi]["trade"] = String(trades[bt]["id"])
+		out[bi]["trade_rec"] = trades[bt]
+		taken_t[bt] = true
+		left.erase(bi)
+	# Centre and pattern, hamlet by hamlet: centres differ, (pattern, centre) differs from the hub's and each other's.
+	var used_c := {}
+	var used_p := {}
+	var used_f := {String(hub_form.get("pattern", "")) + "|" + String(hub_form.get("centre", "")): true}
+	var pats: Dictionary = r["patterns"]
+	for pf: Dictionary in out:
+		var cl: Array = (pf["trade_rec"] as Dictionary).get("centres", [])
+		var centre := ""
+		for c: Variant in cl:
+			if not used_c.has(String(c)):
+				centre = String(c)
+				break
+		if centre == "":
+			for c2: String in (r["centres"] as Dictionary).keys():
+				if not used_c.has(c2):
+					centre = c2
+					break
+		if centre == "":
+			centre = String(cl[0])
+		used_c[centre] = true
+		var lb: Dictionary = (r["layout_bias"] as Dictionary).get(String(pf["layout_bias"]), (r["layout_bias"] as Dictionary).get("", {}))
+		var cult_lay := {}
+		for c3: Dictionary in cultures():
+			if String(c3["id"]) == String(pf["culture"]):
+				cult_lay = c3["layout"]
+		var best_p := ""
+		var best_w := -1.0
+		var pnames: Array = pats.keys()
+		pnames.sort()
+		for k in pnames.size():
+			var pn := String(pnames[k])
+			var wv := float(lb.get(pn, 0.15))
+			for lay: String in cult_lay:
+				var cl2: Dictionary = (r["culture_layout"] as Dictionary).get(lay, {})
+				wv += float(cl2.get(pn, 0.0)) * float(cult_lay[lay]) * 0.25
+			if used_p.has(pn):
+				wv *= 0.3
+			if used_f.has(pn + "|" + centre):
+				continue
+			wv *= 1.0 + RealmRng.draw_f01(s, int(pf["entity"]), S_PATTERN, k) * 0.25 * chaos
+			if wv > best_w:
+				best_w = wv
+				best_p = pn
+		pf["centre"] = centre
+		pf["pattern"] = best_p
+		used_p[best_p] = true
+		used_f[best_p + "|" + centre] = true
+	return out
+
+
+# ------------------------------------------------------------------ streets
+
+## The roads that end at the hamlet's node, each as a polyline from the centre outward: [{id, points, half_width}].
+static func road_arms(design: RegionDesign, hm: Dictionary) -> Array:
+	var node_id := String(hm.get("node", hm.get("id", "")))
+	var out: Array = []
+	for rd: Dictionary in design.plan.get("roads", []):
+		var pts: PackedVector2Array = rd["points"]
+		if pts.size() < 2:
+			continue
+		if String(rd.get("from", "")) == node_id:
+			out.append({"id": String(rd["id"]), "points": pts, "half_width": float(rd["half_width"])})
+		elif String(rd.get("to", "")) == node_id:
+			var rev := PackedVector2Array()
+			for i in range(pts.size() - 1, -1, -1):
+				rev.append(pts[i])
+			out.append({"id": String(rd["id"]), "points": rev, "half_width": float(rd["half_width"])})
+	return out
+
+
+static func _cut(poly: PackedVector2Array, length: float) -> PackedVector2Array:
+	var out := PackedVector2Array([poly[0]])
+	var acc := 0.0
+	for i in range(1, poly.size()):
+		var l := poly[i - 1].distance_to(poly[i])
+		if acc + l >= length:
+			out.append(poly[i - 1] + (poly[i] - poly[i - 1]) * ((length - acc) / maxf(l, 0.001)))
+			return out
+		acc += l
+		out.append(poly[i])
+	return out
+
+
+## The streets of a pattern: [{points (from the centre outward), half_width, real, ring}].
+static func streets(design: RegionDesign, hm: Dictionary, pattern: Dictionary, lane_hw: float) -> Array:
+	var c: Vector2 = hm["pos"]
+	var arm_m := float(pattern.get("arm_m", 60.0))
+	var arms := road_arms(design, hm)
+	var out: Array = []
+	for a: Dictionary in arms:
+		out.append({"points": _cut(a["points"], arm_m), "half_width": float(a["half_width"]), "real": true, "ring": false, "road": a["id"]})
+	var first := Vector2(1, 0)
+	if not arms.is_empty():
+		var pa: PackedVector2Array = arms[0]["points"]
+		first = (poly_at(pa, 12.0)[0] - c).normalized()
+	var mode := String(pattern.get("arms", "through"))
+	var want: Array[Vector2] = []
+	match mode:
+		"through", "roads":
+			if arms.size() < 2:
+				want.append(-first)
+		"four":
+			for d: Vector2 in [first, -first, Vector2(-first.y, first.x), Vector2(first.y, -first.x)]:
+				want.append(d)
+		"ring":
+			var rr := float(pattern.get("ring_m", 20.0))
+			var ring := PackedVector2Array()
+			for d2 in dodecagon():
+				ring.append(c + d2 * rr)
+			ring.append(ring[0])
+			out.append({"points": ring, "half_width": lane_hw, "real": false, "ring": true})
+	for d3: Vector2 in want:
+		var covered := false
+		for a2: Dictionary in arms:
+			var pa2: PackedVector2Array = a2["points"]
+			if (poly_at(pa2, 12.0)[0] - c).normalized().dot(d3) > 0.7:
+				covered = true
+		if covered:
+			continue
+		var l := arm_m * (1.0 if mode != "four" else 0.8)
+		var pts := PackedVector2Array()
+		var k := 0.0
+		while k <= l:
+			pts.append(c + d3 * k)
+			k += 10.0
+		out.append({"points": pts, "half_width": lane_hw, "real": false, "ring": false})
+	return out
+
+
+# ------------------------------------------------------------------ the plan of one settlement
+
+class _Ctx:
+	extends RefCounted
+	var design: RegionDesign
+	var hm: Dictionary
+	var r: Dictionary
+	var s := 0
+	var ent := 0
+	var occupied: Array[Rect2] = []
+	var streets: Array = []
+	var items: Array = []          # {group, kind: part|pad, ...}
+	var level_r := 0.0
+	var why := {}
+
+	func miss(k: String) -> void:
+		why[k] = int(why.get(k, 0)) + 1
+
+	func free_rect(rc: Rect2) -> bool:
+		for o in occupied:
+			if o.intersects(rc):
+				return false
+		return true
+
+	func street_clear(rc: Rect2, margin: float, skip := -1) -> bool:
+		var x := rc.position.x
+		while x <= rc.end.x + 0.01:
+			var z := rc.position.y
+			while z <= rc.end.y + 0.01:
+				var p := Vector2(x, z)
+				for i in streets.size():
+					if i == skip:
+						continue
+					var st: Dictionary = streets[i]
+					if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) + margin:
+						return false
+				var o := PackedFloat64Array()
+				o.resize(RegionDesign.O_N)
+				design._road(x, z, o)
+				if o[RegionDesign.O_ROAD] < margin:
+					return false
+				z += minf(1.5, maxf(rc.size.y, 0.5))
+			x += minf(1.5, maxf(rc.size.x, 0.5))
+		return true
+
+	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
+	func level(rc: Rect2) -> Variant:
+		var c: Vector2 = hm["pos"]
+		var far := maxf(maxf(absf(rc.position.x - c.x), absf(rc.end.x - c.x)), maxf(absf(rc.position.y - c.y), absf(rc.end.y - c.y)))
+		if far * 1.415 <= level_r:
+			return float(hm["ground_y"])
+		var lo := INF
+		var hi := -INF
+		var x := rc.position.x
+		while x <= rc.end.x + 0.01:
+			var z := rc.position.y
+			while z <= rc.end.y + 0.01:
+				var h := design.sample_height(x, z)
+				lo = minf(lo, h)
+				hi = maxf(hi, h)
+				z += 2.0
+			x += 2.0
+		if hi - lo > float(r["plots"]["relief_m"]):
+			return null
+		return snappedf((lo + hi) * 0.5, 0.25)
+
+	func dry(rc: Rect2) -> bool:
+		var m := float(r["plots"]["river_clear_m"])
+		for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
+			if design._query_river_info(p.x, p.y).x < m or design.water_at(p.x, p.y) > RegionDesign.NO_WATER:
+				return false
+		return true
+
+	func pads_ok(pads: PackedFloat64Array) -> bool:
+		for p in range(0, pads.size(), 8):
+			if not RegionSites.pad_allowed(design, pads, p):
+				return false
+		return true
+
+
+## The bed or lane level at street point `p`.
+static func _street_y(cx: _Ctx, st: Dictionary, p: Vector2) -> float:
+	if bool(st["real"]):
+		var o := PackedFloat64Array()
+		o.resize(RegionDesign.O_N)
+		cx.design._road(p.x, p.y, o)
+		if o[RegionDesign.O_ROAD] < 0.5:
+			return o[RegionDesign.O_BED]
+	var c: Vector2 = cx.hm["pos"]
+	if p.distance_to(c) <= cx.level_r:
+		return float(cx.hm["ground_y"])
+	return snappedf(cx.design.sample_height(p.x, p.y), 0.25)
+
+
+static func _group(cx: _Ctx, p: Vector2, street_i: int, s_along: float) -> String:
+	var c: Vector2 = cx.hm["pos"]
+	if p.distance_to(c) <= float(cx.r["sites"]["centre_m"]):
+		return "c"
+	return "s%d_%d" % [street_i, int(floor(s_along / 44.0))]
+
+
+static func _part(cx: _Ctx, group: String, pid: String, kind: String, type: String, pos: Vector2, rot: int, sd: int, y: float, style: Dictionary) -> Dictionary:
+	var p := {"id": pid, "kind": kind, "type": type, "pos": pos, "rot": rot & 3, "seed": sd, "y": y}
+	if kind == "structure" and not style.is_empty():
+		p["style"] = style.duplicate()
+	cx.items.append({"group": group, "part": p})
+	return p
+
+
+static func _pad(cx: _Ctx, group: String, pads: PackedFloat64Array) -> void:
+	cx.items.append({"group": group, "pads": pads})
+
+
+## Plans one settlement from its profile. Returns {record, sites}.
+static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {}) -> Dictionary:
+	var r := rules()
+	var hm: Dictionary = pf["hamlet"]
+	var cx := _Ctx.new()
+	cx.design = design
+	cx.hm = hm
+	cx.r = r
+	cx.s = design.seed_val
+	cx.ent = int(pf["entity"])
+	cx.level_r = float(hm["radius_m"]) - 2.0
+	for other: Dictionary in design.sites:            # the farmstead and settlements planned before this one
+		for kr: Rect2 in other.get("keep_rects", []):
+			cx.occupied.append(kr)
+	var c: Vector2 = hm["pos"]
+	var gy := float(hm["ground_y"])
+	var wealth := int(pf["wealth"])
+	var pat: Dictionary = r["patterns"][String(pf["pattern"])]
+	var cen: Dictionary = r["centres"][String(pf["centre"])]
+	var tr: Dictionary = pf["trade_rec"]
+	var lanes: Dictionary = r["lanes"]
+	var plots: Dictionary = r["plots"]
+	var spread := clampf(float(knobs.get("rural_spread", 1.0)), 0.5, 2.0)
+	var style := {"culture": String(pf["culture"]), "biome": String(hm.get("biome", "")), "wealth": wealth}
+	var sid := "settlement_%s" % String(hm["id"])
+	cx.streets = streets(design, hm, pat, float(lanes["half_width"]))
+	var lane_mat := int(F.Mat.get(String((lanes["ground"] as Array)[wealth]), F.Mat.DIRT))
+	# ---- the centre: an open pad of its ground, its pieces turned to face the first road.
+	var rc := float(cen["radius"])
+	var crot := 0
+	if not cx.streets.is_empty() and not bool(cx.streets[0]["ring"]):
+		crot = SitePlan.quarter(poly_at(cx.streets[0]["points"], 12.0)[0] - c)
+	var cmat := int(F.Mat.get(String(cen.get("ground", "")), -1)) if String(cen.get("ground", "")) != "" else -1
+	_pad(cx, "c", PackedFloat64Array([c.x, c.y, rc, gy, float(cmat), 0.0, 0.0, 2.0]))
+	cx.occupied.append(Rect2(c - Vector2(rc, rc), Vector2(rc, rc) * 2.0))
+	var pieces: Array = []
+	var n := 0
+	for pc: Array in cen["pieces"]:
+		var lp := Vector2(float(pc[1]), float(pc[2]))
+		var wp := _snap(c + SitePlan.turn(crot, lp))
+		var type := String(pc[0])
+		var kind := "structure" if r["footprints"].has(type) else "prop"
+		_part(cx, "c", "%s_c%d" % [sid, n], kind, type, wp, crot, 31 + n * 7 + cx.s % 97, gy, style)
+		pieces.append({"type": type, "pos": wp})
+		n += 1
+	# ---- streets: synthetic lanes become pads (real roads keep their beds).
+	for si in cx.streets.size():
+		var st: Dictionary = cx.streets[si]
+		if bool(st["real"]):
+			continue
+		var pts: PackedVector2Array = st["points"]
+		var L := poly_len(pts)
+		var k := 0.0
+		while k <= L:
+			var at: Vector2 = poly_at(pts, k)[0]
+			var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), float(st["half_width"]), _street_y(cx, st, at), float(lane_mat), 0.0, 0.0, float(lanes["apron_m"])])
+			if cx.pads_ok(pad):
+				_pad(cx, _group(cx, at, si, k), pad)
+			k += float(lanes["step_m"])
+	# ---- plots along the frontages, round-robin over the streets so every street grows.
+	var target := int((plots["count"] as Array)[wealth])
+	var pop := int(hm.get("population", 0))
+	if pop > 0:
+		target = clampi(int(round(float(target) * clampf(float(pop) / 100.0, 0.6, 1.4))), 4, 22)
+	var spacing := lerpf(float(pat["spacing"][0]), float(pat["spacing"][1]), float(wealth) / 3.0) * spread
+	var setback := lerpf(float(pat["setback"][0]), float(pat["setback"][1]), float(wealth) / 3.0)
+	var sides := int(pat.get("sides", 2))
+	var strand_side := 1.0 if RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 999) < 0.5 else -1.0
+	var cursors: Array = []
+	for st2: Dictionary in cx.streets:
+		cursors.append(0.0 if bool(st2["ring"]) else rc + 3.0)
+	var work: Array = (tr.get("work", []) as Array).duplicate()
+	var road_count := int(pf["fit"].get("road_count", 0))
+	if road_count >= int(plots["inn_roads"]) and wealth >= 1 and not work.has("tavern"):
+		work.insert(1 if not work.is_empty() else 0, "tavern")
+	var homes: Array = (tr.get("homes", ["cottage"]) as Array).duplicate()
+	if wealth >= 3 and not homes.has("townhouse"):
+		homes.append("townhouse")
+	if wealth == 0:
+		homes.erase("townhouse")
+		homes.erase("shop_house")
+	var buildings: Array = []
+	var fields: Array = []
+	var lamps: Array = []
+	var tries := 0
+	var open := range(cx.streets.size())
+	while buildings.size() < target and not open.is_empty() and tries < 400:
+		tries += 1
+		var si2: int = open[tries % open.size()]
+		var st3: Dictionary = cx.streets[si2]
+		var pts2: PackedVector2Array = st3["points"]
+		var L2 := poly_len(pts2)
+		var s_at: float = cursors[si2]
+		if s_at > L2 - 2.0:
+			open.erase(si2)
+			continue
+		cursors[si2] = s_at + spacing * (0.5 if sides == 2 else 1.0)
+		var pa: Array = poly_at(pts2, s_at)
+		var p0: Vector2 = pa[0]
+		var tg: Vector2 = pa[1]
+		var side := 1.0
+		if sides == 2:
+			side = 1.0 if int(round(s_at / maxf(spacing * 0.5, 0.1))) % 2 == 0 else -1.0
+		elif bool(st3["ring"]):
+			side = 1.0 if Vector2(-tg.y, tg.x).dot(p0 - c) > 0.0 else -1.0
+		else:
+			side = strand_side
+		var nrm := Vector2(-tg.y, tg.x) * side
+		var role := "home"
+		var type2 := ""
+		if not work.is_empty():
+			type2 = String(work[0])
+			role = "inn" if type2 == "tavern" else "work"
+		else:
+			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes.size()), homes.size() - 1)
+			type2 = String(homes[hi])
+		var fp: Array = r["footprints"].get(type2, [3.6, 4.2])
+		var half := Vector2(float(fp[0]), float(fp[1]))
+		var rot := SitePlan.quarter(-nrm)
+		var wh := _world_half(half, rot)
+		var e := absf(nrm.x) * wh.x + absf(nrm.y) * wh.y
+		var bc := _snap(p0 + nrm * (float(st3["half_width"]) + setback + e))
+		var foot := Rect2(bc - wh, wh * 2.0)
+		var grown := foot.grow(float(plots["gap_m"]))
+		if not cx.free_rect(grown):
+			cx.miss("taken")
+			continue
+		if not cx.street_clear(foot.grow(float(plots["road_clear_m"])), 0.0):
+			cx.miss("street")
+			continue
+		if not cx.dry(foot):
+			cx.miss("wet")
+			continue
+		var y: Variant = cx.level(foot.grow(1.0))
+		if y == null:
+			cx.miss("relief")
+			continue
+		var door := bc + SitePlan.turn(rot, Vector2(0.0, half.y))
+		var edge := p0 + nrm * float(st3["half_width"])
+		var sy := _street_y(cx, st3, edge)
+		var plen := door.distance_to(edge)
+		if absf(float(y) - sy) > maxf(plen, 1.0) * float(plots["path_grade"]) + 0.25:
+			cx.miss("grade")
+			continue
+		var pads := PackedFloat64Array()
+		var steps := maxi(1, int(ceil(plen / 1.0)))
+		for k2 in range(1, steps + 1):
+			var t := float(k2) / float(steps)
+			var pp := door.lerp(edge, t)
+			pads.append_array(PackedFloat64Array([snappedf(pp.x, 0.25), snappedf(pp.y, 0.25), 0.75, snappedf(lerpf(float(y), sy, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, 0.75]))
+		var bmat := float(F.Mat.YARD) if role != "home" else -1.0
+		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + 1.0, wh.y + 1.0, 2.5]))
+		if not cx.pads_ok(pads):
+			cx.miss("pad")
+			continue
+		var g := _group(cx, bc, si2, s_at)
+		var bid := "%s_b%d" % [sid, buildings.size()]
+		_pad(cx, g, pads)
+		_part(cx, g, bid, "structure", type2, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), style)
+		cx.occupied.append(grown)
+		if not work.is_empty():
+			work.remove_at(0)
+		buildings.append({"id": bid, "type": type2, "role": role, "pos": bc, "rot": rot, "y": float(y), "half": wh,
+			"door": door, "street": si2, "group": g})
+		# A yard piece beside the house, and a field behind it for farming trades on the outer half.
+		var yard: Array = tr.get("yard", [])
+		if not yard.is_empty():
+			var yt := String(yard[buildings.size() % yard.size()])
+			var yside := Vector2(-nrm.y, nrm.x) * (1.0 if buildings.size() % 2 == 0 else -1.0)
+			var yp := _snap(bc + yside * (absf(yside.x) * wh.x + absf(yside.y) * wh.y + 2.5))
+			var yr := Rect2(yp - Vector2(1.75, 1.75), Vector2(3.5, 3.5))
+			if cx.free_rect(yr) and cx.street_clear(yr, 0.75) and cx.dry(yr):
+				var yy: Variant = cx.level(yr)
+				if yy != null:
+					var ypad := PackedFloat64Array([yp.x, yp.y, 1.75, float(yy), -1.0, 0.0, 0.0, 1.0])
+					if cx.pads_ok(ypad):
+						_pad(cx, g, ypad)
+						_part(cx, g, bid + "_yard", "prop", yt, yp, rot, 7 + buildings.size(), float(yy), {})
+						cx.occupied.append(yr)
+		if bool(tr.get("fields", false)) and bc.distance_to(c) > rc + 18.0:
+			var fs: Array = plots["field"]
+			var fh := Vector2(float(fs[0]), float(fs[1])) * 0.5
+			var fwh := _world_half(fh, rot)
+			var fe := absf(nrm.x) * fwh.x + absf(nrm.y) * fwh.y
+			var fc := _snap(bc + nrm * (e + float(plots["yard_depth_m"]) + fe))
+			var fr := Rect2(fc - fwh, fwh * 2.0)
+			if cx.free_rect(fr) and cx.street_clear(fr, 1.0) and cx.dry(fr):
+				var fy: Variant = cx.level(Rect2(fc - Vector2(1.5, 1.5), Vector2(3, 3)))
+				if fy != null:
+					fields.append(fr)
+					cx.occupied.append(fr)
+					var ft := "field_corner_scarecrow" if fields.size() % 2 == 1 else "hay_rick_and_wain"
+					var fpad := PackedFloat64Array([fc.x, fc.y, 2.0, float(fy), -1.0, 0.0, 0.0, 1.5])
+					if cx.pads_ok(fpad):
+						_pad(cx, g, fpad)
+						_part(cx, g, bid + "_field", "prop", ft, fc, rot, 3 + fields.size(), float(fy), {})
+	# ---- lamps on the streets (not in a poor place), every so many metres, kept off the plots.
+	if wealth >= int(plots["lamp_from"]):
+		for si3 in cx.streets.size():
+			var st4: Dictionary = cx.streets[si3]
+			var pts3: PackedVector2Array = st4["points"]
+			var L3 := poly_len(pts3)
+			var k3 := rc + 4.0 if not bool(st4["ring"]) else 3.0
+			var alt := 1.0
+			while k3 < minf(L3, 60.0):
+				var pa3: Array = poly_at(pts3, k3)
+				var tg3: Vector2 = pa3[1]
+				var lp2 := _snap((pa3[0] as Vector2) + Vector2(-tg3.y, tg3.x) * alt * (float(st4["half_width"]) + 0.9))
+				var lr := Rect2(lp2 - Vector2(0.5, 0.5), Vector2(1, 1))
+				if cx.free_rect(lr) and cx.dry(lr) and cx.street_clear(lr, 0.2):
+					var ly: Variant = cx.level(lr)
+					if ly != null:
+						var lpad := PackedFloat64Array([lp2.x, lp2.y, 0.75, float(ly), -1.0, 0.0, 0.0, 0.75])
+						if cx.pads_ok(lpad):
+							var g3 := _group(cx, lp2, si3, k3)
+							_pad(cx, g3, lpad)
+							_part(cx, g3, "%s_l%d" % [sid, lamps.size()], "prop", "lamp_post", lp2, 0, 1 + lamps.size(), float(ly), {})
+							lamps.append(lp2)
+							cx.occupied.append(lr)
+				alt = -alt
+				k3 += float(plots["lamp_every_m"])
+	# ---- group the parts and pads into sites (PADS.md 2: each within reach of its centre, owned by its block).
+	var groups := {}
+	for it: Dictionary in cx.items:
+		var gk := String(it["group"])
+		if not groups.has(gk):
+			groups[gk] = {"parts": [], "pads": PackedFloat64Array(), "pts": PackedVector2Array()}
+		var gd: Dictionary = groups[gk]
+		var gpts: PackedVector2Array = gd["pts"]
+		if it.has("part"):
+			(gd["parts"] as Array).append(it["part"])
+			gpts.append(it["part"]["pos"])
+		else:
+			var pp2: PackedFloat64Array = it["pads"]
+			var gpads: PackedFloat64Array = gd["pads"]
+			gpads.append_array(pp2)
+			gd["pads"] = gpads
+			for q in range(0, pp2.size(), 8):
+				gpts.append(Vector2(pp2[q], pp2[q + 1]))
+		gd["pts"] = gpts
+	var sites: Array = []
+	var keys: Array = groups.keys()
+	keys.sort()
+	var max_reach := 0.0
+	for gk2: String in keys:
+		var gd2: Dictionary = groups[gk2]
+		var pts4: PackedVector2Array = gd2["pts"]
+		if pts4.is_empty():
+			continue
+		var sum := Vector2.ZERO
+		for p4 in pts4:
+			sum += p4
+		var gc := c if gk2 == "c" else _snap(sum / float(pts4.size()))
+		var reach := 0.0
+		var lo := gc
+		var hi2 := gc
+		for p5 in pts4:
+			reach = maxf(reach, p5.distance_to(gc))
+			lo = Vector2(minf(lo.x, p5.x), minf(lo.y, p5.y))
+			hi2 = Vector2(maxf(hi2.x, p5.x), maxf(hi2.y, p5.y))
+		max_reach = maxf(max_reach, reach)
+		var keep_rects: Array = []
+		var keep_clear: Array = []
+		for pr: Dictionary in gd2["parts"]:
+			if String(pr["kind"]) == "structure":
+				var fpp: Array = r["footprints"].get(String(pr["type"]), [3.6, 4.2])
+				var whp := _world_half(Vector2(float(fpp[0]), float(fpp[1])), int(pr["rot"]))
+				keep_rects.append(Rect2((pr["pos"] as Vector2) - whp - Vector2(1, 1), whp * 2.0 + Vector2(2, 2)))
+			else:
+				keep_clear.append(Vector3((pr["pos"] as Vector2).x, (pr["pos"] as Vector2).y, 2.0))
+		var pads2: PackedFloat64Array = gd2["pads"]
+		for q2 in range(0, pads2.size(), 8):
+			var rad := pads2[q2 + 2]
+			if pads2[q2 + 5] > 0.0:
+				keep_rects.append(Rect2(Vector2(pads2[q2] - pads2[q2 + 5], pads2[q2 + 1] - pads2[q2 + 6]), Vector2(pads2[q2 + 5], pads2[q2 + 6]) * 2.0))
+			else:
+				keep_clear.append(Vector3(pads2[q2], pads2[q2 + 1], rad + 0.5))
+		for fr2: Rect2 in fields:
+			if fr2.has_point(gc) or gc.distance_to(fr2.get_center()) < 40.0:
+				keep_rects.append(fr2)
+		var door2 := gc
+		for b: Dictionary in buildings:
+			if String(b["group"]) == gk2:
+				door2 = b["door"]
+				break
+		sites.append({"id": "%s_%s" % [sid, gk2], "kind": "settlement", "settlement": sid, "pos": gc, "rot": 0,
+			"seed": cx.s ^ (cx.ent * 7919 + sites.size()), "y": gy, "half": (hi2 - lo) * 0.5,
+			"parts": gd2["parts"], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": gc,
+			"track": PackedVector2Array(), "door": door2, "keep_rects": keep_rects, "keep_clear": keep_clear,
+			"pads": pads2, "road": "", "reach": reach})
+	var street_recs: Array = []
+	var street_len := 0.0
+	for st5: Dictionary in cx.streets:
+		street_recs.append({"points": st5["points"], "half_width": st5["half_width"], "real": st5["real"], "ring": st5["ring"]})
+		street_len += poly_len(st5["points"])
+	var rec := {"id": sid, "hamlet_id": String(hm["id"]), "settlement_id": int(hm.get("settlement_id", 0)),
+		"name": String(hm.get("name", "")), "pos": c, "radius": float(hm["radius_m"]), "ground_y": gy,
+		"culture": String(pf["culture"]), "biome": String(hm.get("biome", "")), "wealth": wealth,
+		"trade": String(pf["trade"]), "goods": tr.get("goods", []), "centre": String(pf["centre"]),
+		"pattern": String(pf["pattern"]), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
+		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
+		"max_reach": max_reach, "misses": cx.why}
+	rec["signature"] = signature(rec)
+	return {"record": rec, "sites": sites}
+
+
+# ------------------------------------------------------------------ the whole valley
+
+## Plans every outlying settlement and adds their sites and pads to the design (RegionSites.plan calls it).
+## Returns the settlement records (also stored in design.settlement_recs).
+static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictionary = {}) -> Array:
+	var recs: Array = []
+	for pf: Dictionary in profiles(design, facts, knobs):
+		var out := plan_one(design, pf, knobs)
+		recs.append(out["record"])
+		for st: Dictionary in out["sites"]:
+			design.sites.append(st)
+			design.site_pads.append_array(st["pads"])
+	return recs
+
+
+## A form signature (SETTLEMENTS.md section 3): what a level designer would call its shape, as numbers.
+static func signature(rec: Dictionary) -> Dictionary:
+	var c: Vector2 = rec["pos"]
+	var bs: Array = rec["buildings"]
+	var dsum := 0.0
+	var orient := [0, 0, 0, 0]
+	var lo := c
+	var hi := c
+	for b: Dictionary in bs:
+		var p: Vector2 = b["pos"]
+		dsum += p.distance_to(c)
+		orient[int(b["rot"]) & 3] += 1
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var nn := 0.0
+	for i in bs.size():
+		var best := INF
+		for j in bs.size():
+			if i != j:
+				best = minf(best, (bs[i]["pos"] as Vector2).distance_to(bs[j]["pos"]))
+		if best < INF:
+			nn += best
+	var ext := hi - lo
+	var types := {}
+	for b2: Dictionary in bs:
+		types[String(b2["type"])] = int(types.get(String(b2["type"]), 0)) + 1
+	var slen := 0.0
+	for st: Dictionary in rec["streets"]:
+		slen += poly_len(st["points"])
+	return {"pattern": rec["pattern"], "centre": rec["centre"], "trade": rec["trade"], "buildings": bs.size(),
+		"mean_dist": snappedf(dsum / maxf(float(bs.size()), 1.0), 0.5),
+		"mean_nn": snappedf(nn / maxf(float(bs.size()), 1.0), 0.5),
+		"aspect": snappedf(maxf(ext.x, ext.y) / maxf(minf(ext.x, ext.y), 1.0), 0.05),
+		"orient": orient, "types": types, "street_m": snappedf(slen, 1.0), "streets": (rec["streets"] as Array).size()}
+
+
+## How unlike two signatures are (0 = the same shape): pattern and centre count 1 each, then the numbers.
+static func form_distance(a: Dictionary, b: Dictionary) -> float:
+	var d := 0.0
+	d += 1.0 if a["pattern"] != b["pattern"] else 0.0
+	d += 1.0 if a["centre"] != b["centre"] else 0.0
+	d += 0.5 if a["trade"] != b["trade"] else 0.0
+	d += absf(float(a["mean_nn"]) - float(b["mean_nn"])) / maxf(float(a["mean_nn"]) + float(b["mean_nn"]), 1.0)
+	d += absf(float(a["mean_dist"]) - float(b["mean_dist"])) / maxf(float(a["mean_dist"]) + float(b["mean_dist"]), 1.0)
+	d += absf(float(a["aspect"]) - float(b["aspect"])) / maxf(float(a["aspect"]) + float(b["aspect"]), 1.0)
+	var oa: Array = a["orient"]
+	var ob: Array = b["orient"]
+	var na := maxf(float(int(oa[0]) + int(oa[1]) + int(oa[2]) + int(oa[3])), 1.0)
+	var nb := maxf(float(int(ob[0]) + int(ob[1]) + int(ob[2]) + int(ob[3])), 1.0)
+	for k in 4:
+		d += 0.25 * absf(float(oa[k]) / na - float(ob[k]) / nb)
+	return d

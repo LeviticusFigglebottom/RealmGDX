@@ -79,6 +79,8 @@ static func plan(design: RegionDesign) -> void:
 	if not st.is_empty():
 		design.sites.append(st)
 		design.site_pads.append_array(st["pads"])
+	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's.
+	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 
 
 ## SHA-256 prefix of every site and pad: the same seed and plan give the same digest.

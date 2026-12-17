@@ -97,6 +97,11 @@ var setup_ms := 0
 ## world data: every page field takes its pads from here, so both sides of a border level the same cells.
 var sites: Array = []
 var site_pads := PackedFloat64Array()
+## The outlying settlements (SettlementPlanner records, SETTLEMENTS.md), planned with the sites.
+var settlement_recs: Array = []
+## Set before setup when a journey has them: settlement id -> Chronicle facts; resolved settlement.* knobs.
+var settlement_facts := {}
+var settlement_knobs := {}
 
 
 ## A plan for `seed_v` from default inputs (no session), or from a journey's settlements and overrides.

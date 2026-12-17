@@ -291,9 +291,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			var dw := Vector3i(res["door_world_pos"])
 			meta["door"] = [dw.x, dw.y, dw.z]
 		return {"vol": vol, "meta": meta}
-	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+	var cctx := {culture = String(culture), biome = String(biome)}
+	if ctx.has("wealth"):
+		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
+	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
-		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo

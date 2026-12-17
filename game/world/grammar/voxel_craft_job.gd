@@ -25,7 +25,17 @@ var _hits_mutex := Mutex.new()
 
 
 static func key_of(site: Dictionary) -> String:
-	return "%s|%s|%d" % [site["kind"], site["type"], int(site["seed"])]
+	return "%s|%s|%d%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site)]
+
+
+## A part may carry `style` {culture, biome, wealth} (region settlements, SETTLEMENTS.md): it goes into the grammar's
+## ctx and into the keys. A part without one (all of Belorgard's) keys and grows exactly as before.
+static func style_tag(site: Dictionary) -> String:
+	var st: Variant = site.get("style")
+	if not (st is Dictionary) or (st as Dictionary).is_empty():
+		return ""
+	var d: Dictionary = st
+	return "|%s|%s|%d" % [String(d.get("culture", "")), String(d.get("biome", "")), int(d.get("wealth", 1))]
 
 
 func start(sites: Array) -> void:
@@ -53,19 +63,22 @@ func _grow(i: int) -> void:
 	if String(st["kind"]) == "structure" and String(st["type"]) not in Craft.PEN_STRUCTURES:
 		var kind := String(st["type"])
 		var sd := int(st["seed"])
-		var path := _cache_path(kind, sd)
-		var g := _cache_read(path, kind) if path != "" else {}
+		var tag := style_tag(st)
+		var ctx: Dictionary = st.get("style", {}) if tag != "" else {}
+		var path := _cache_path(kind, sd, tag)
+		var g := _cache_read(path, kind, ctx) if path != "" else {}
 		var ship_id := "%s|%d" % [kind, sd]
-		if g.is_empty() and path != "":
+		if g.is_empty() and path != "" and tag == "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
 			var shipped := _Shipped.find("craft", ship_id)
 			if shipped != "":
 				g = _cache_read(shipped, kind)
 		if g.is_empty():
-			g = craft.grow_structure(kind, sd)
+			g = craft.grow_structure(kind, sd, ctx)
 			if path != "":
 				_cache_write(path, g)
-				_Shipped.bake_copy("craft", ship_id, path)
+				if tag == "":
+					_Shipped.bake_copy("craft", ship_id, path)
 		else:
 			_hits_mutex.lock()
 			cache_hits += 1
@@ -151,18 +164,18 @@ static func _collect(dir_path: String, ext: String, out: Array[String]) -> void:
 			_collect(dir_path.path_join(sub), ext, out)
 
 
-func _cache_path(kind: String, sd: int) -> String:
+func _cache_path(kind: String, sd: int, tag := "") -> String:
 	if _src_hash == "":
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|%s|%d" % [_src_hash, kind, sd]).to_utf8_buffer())
+	ctx.update(("%s|%s|%d%s" % [_src_hash, kind, sd, tag]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
 ## {} on a miss or a file that does not read back whole. The palette is not stored: it is put back from the same
 ## source the grammar used (the cottage kit, or the M4 biome profile bound to a fresh volume).
-func _cache_read(path: String, kind: String) -> Dictionary:
+func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -178,7 +191,8 @@ func _cache_read(path: String, kind: String) -> Dictionary:
 	var vol := VoxelVolume.new()
 	vol.create(size)
 	if int(meta.get("m", 0)) == 1:
-		var prof := M4BiomeData.profile(&"temperate_meadow", &"hearthfolk", "")
+		var prof := M4BiomeData.profile(StringName(String(style.get("biome", "temperate_meadow"))),
+				StringName(String(style.get("culture", "hearthfolk"))), "")
 		M4BiomeData.bind_palette_to_volume(vol, prof)
 	else:
 		VoxelPalette.new(&"cottage").apply_to(vol)
