@@ -111,7 +111,8 @@ def main(argv=None) -> int:
     warnings = report.count("warn") + lint_warns
     title = "mod_lint: %d pack folder(s), %d loaded, theme %s" % (len(packs), len(resolver.packs), resolver.theme)
     text = render.render_text(layers, report, lint_new, title)
-    text += "\n\nmod_lint: %d errors, %d warnings" % (errors, warnings)
+    text += "\n\nmod_lint: %d errors, %d warnings, %d conflicts between packs" % (
+        errors, warnings, len(render.conflicts(report.events)))
     print(text)
     if a.out:
         with open(a.out, "w", encoding="utf-8", newline="\n") as f:

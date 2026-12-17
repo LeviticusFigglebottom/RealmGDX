@@ -89,7 +89,7 @@ Where the rows are an object keyed by id instead of a list, the key is the id:
 have no ids is replaced whole.
 
 **Add a file.** A file the game does not have is added as it is (a new biome, culture or skin). One-file-per-id
-folders (`biomes/`, `cultures/`, `structures/types/`) need the file name to equal the `id` inside.
+folders (`biomes/`, `cultures/`, a theme's `cultures/`) need the file name to equal the id inside.
 
 **Replace a file whole.** Put `"$pack": "replace"` at the top of the file. **Remove a file** with
 `remove_files` in the manifest.

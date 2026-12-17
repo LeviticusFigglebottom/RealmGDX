@@ -586,6 +586,13 @@ def test_two_packs_adding_the_same_new_id_is_a_reported_conflict(tmp_path, spec)
         assert [(e["layer"], e["previous"]) for e in c] == [("pack:bbb_pack", "pack:aaa_pack")]
 
 
+def test_cli_prints_the_conflict_report(tmp_path):
+    res = run_cli(EXAMPLE, os.path.join(FIX, "second_pack"), "--json", str(tmp_path / "r.json"))
+    assert res.returncode == 0, res.stdout
+    assert "Conflicts between packs (2):" in res.stdout and "2 conflicts between packs" in res.stdout
+    assert json.loads((tmp_path / "r.json").read_text())["conflicts"] == 2
+
+
 # ------------------------------------------------------------------ parity fixture and CLI
 def test_expected_fixture_is_current():
     with open(os.path.join(FIX, "expected.json"), encoding="utf-8") as f:
@@ -621,7 +628,8 @@ def test_cli_datalint_catches_a_dangling_reference(tmp_path):
 
 @pytest.mark.parametrize("name,code", [("hostile_script", 1), ("hostile_traversal", 1), ("hostile_malformed", 1),
                                        ("hostile_resource", 1), ("broken_rows", 1), ("wrong_manifest", 1),
-                                       ("not_a_pack_ID", 1), ("second_pack", 0), ("prehistoric_only", 0)])
+                                       ("not_a_pack_ID", 1), ("second_pack", 0), ("prehistoric_only", 0),
+                                       ("hostile_strings", 1), ("append_only_breaker", 1)])
 def test_cli_exit_codes(name, code):
     res = run_cli(os.path.join(FIX, name), "--no-datalint")
     assert res.returncode == code, res.stdout
