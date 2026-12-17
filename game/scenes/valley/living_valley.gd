@@ -1387,20 +1387,8 @@ func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
 		return VoxelPalette.Surface.SEEP
 	if _in_dungeon:
 		return VoxelPalette.Surface.STONE
-	if world == null or world.volume == null or world.pal == null:
-		return VoxelPalette.Surface.SOIL
-	var vp := world.vox(at)
-	var vx := clampi(floori(vp.x), 0, ValleyWorld.NX - 1)
-	var vz := clampi(floori(vp.z), 0, ValleyWorld.NZ - 1)
-	var vy := clampi(floori(vp.y) - 1, 0, ValleyWorld.NY - 1)
-	var vid := world.volume.get_voxel(vx, vy, vz)
-	if vid == 0 and vy > 0:
-		vid = world.volume.get_voxel(vx, vy - 1, vz)
-	if vid > 0 and vid < world.pal._entries.size():
-		var entry: Array = world.pal._entries[vid]
-		if entry.size() > 3:
-			return int(entry[3])
-	return VoxelPalette.Surface.SOIL
+	# B1 readers: the ground's material at the foot's world position, any page (docs/slice/b1/READERS.md item 1).
+	return ValleyGround.surface_at(world, at)
 
 
 func _spawn_local_player() -> void:
