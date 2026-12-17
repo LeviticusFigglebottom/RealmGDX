@@ -65,6 +65,7 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
 var _ready := {}                       # key -> true once its surfaces are all read
 
 
@@ -528,7 +529,7 @@ func read_surface(key: String, si: int) -> void:
 func mark_key_ready(key: String) -> void:
 	_mutex.lock()
 	_ready[key] = true
-	if _prefabs.has(key) and _surfs.has(key):
+	if drop_meshes and _prefabs.has(key) and _surfs.has(key):
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
 
@@ -634,7 +635,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	elif visuals and not hedge.is_empty():
 		var bmi := MeshInstance3D.new()
 		bmi.name = "Hedge"
-		bmi.mesh = hedge.commit(mat, glow_mat)
+		RegionPager.pend_mesh(bmi, RegionPager.batch_surfaces(hedge, mat, glow_mat), ups)
+		draws += RegionPager.batch_surfaces(hedge, mat, glow_mat).size()
 		bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bmi.visibility_range_end = VoxelOverworld.BOUNDARY_RANGE_M
 		bmi.visibility_range_end_margin = 10.0

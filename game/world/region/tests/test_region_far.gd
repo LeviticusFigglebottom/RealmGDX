@@ -203,7 +203,8 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var sd: Array = rg.stats.get("site_draws", [])
 	var steps: Array = rg.stats.get("site_step_us", [])
 	var masks: Array = rg.stats.get("site_mask_us", [])
-	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= 2 and not sd.is_empty() and int(sd[-1]) > 0,
+	var want_draws := 2 if rg.merge_sites else d_old
+	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= want_draws and not sd.is_empty() and (int(sd[-1]) > 0) == rg.merge_sites,
 		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
 	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
 		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
@@ -212,15 +213,15 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	# The views close by, counted with the site merged and again with it as before (each part its own mesh).
 	var near := ["1 the way in", "2 the yard", "4 from 60 m"]
 	var after := _count_views(rg.get_parent(), views, near)
-	var old2 := rg.sites_kit.build(st, true, rg.overworld.material(), rg.overworld.glow_material(), false)
+	var old2 := rg.sites_kit.build(st, true, rg.overworld.material(), rg.overworld.glow_material(), not rg.merge_sites)
 	sn.visible = false
 	owner.root.add_child(old2["node"] as Node)
-	(old2["node"] as Node).name = "Site_before"
+	(old2["node"] as Node).name = "Site_other"
 	var before := _count_views(rg.get_parent(), views, near)
 	(old2["node"] as Node).free()
 	(old2["body"] as Node).free()
 	sn.visible = true
-	print("     counted, the farmstead live (total, sites {live, far, smoke}, shadow passes): before %s; after %s" % [str(before), str(after)])
+	print("     counted, the farmstead live (total, sites {live, far, smoke}, shadow passes): as built (%s) %s; %s %s" % ["merged" if rg.merge_sites else "each part its own mesh, the prefabs' shared", str(after), "each part its own mesh" if rg.merge_sites else "merged per material (merge_sites)", str(before)])
 	var worst_step := 0
 	var shapes: Array = rg.stats.get("site_shape_us", [])
 	var shape_sum := 0

@@ -141,6 +141,13 @@ func _run() -> void:
 	print("     ride east to west (%.0f m at %.0f m/s, %d frames): the pager's main-thread time a frame: worst %.2f ms, 99th percentile %.2f ms, median %.2f ms; worst step %d us (%s); over budget: %s" % [
 		length, speed, ride.size(), _pct(ride, 1.0), _pct(ride, 0.99), _pct(ride, 0.5), int(rg.stats["commit_us_max"]), rg.stats["step_max"], str(rg.stats.get("over", {}))])
 	print("     the most the region held on the ride, at (%.0f, %.0f): %s" % [worst_at.x, worst_at.z, _table(worst)])
+	# The site prefabs' own meshes stay on the card while the world lives, drawn or not (the tree walk sees them only
+	# under a live site): count them all here once.
+	var kit_bytes := 0
+	for pf: Dictionary in rg.sites_kit._prefabs.values():
+		if pf.get("mesh") != null:
+			kit_bytes += VC.mesh_bytes(pf["mesh"])
+	print("     site prefabs held by the pager (all of them, drawn or not): %s" % VC.mb(kit_bytes))
 	var bb: Dictionary = worst["by_block"]
 	var big := 0
 	for k: String in bb:
@@ -148,7 +155,8 @@ func _run() -> void:
 	print("     %d blocks live there; the largest block %s" % [bb.size(), VC.mb(big)])
 	_ok(load_p99 <= FRAME_MS and _pct(ride, 0.99) <= FRAME_MS, "the pager's main-thread time a frame, 99th percentile: %.2f ms at the cold load, %.2f ms on the ride (budget %.1f ms)" % [load_p99, _pct(ride, 0.99), FRAME_MS])
 	_ok(maxi(step_load, int(rg.stats["commit_us_max"])) <= 2500, "no single step over 2.5 ms headless (worst %d us %s at the load, %d us %s on the ride)" % [step_load, step_load_name, int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
-	_ok(float(worst["region"]) <= BUDGET_GB * 1073741824.0, "the region's buffers stay within %.1f GB over Belorgard's: at most %s on the ride (Belorgard's own %s)" % [BUDGET_GB, VC.mb(int(worst["region"])), VC.mb(int(worst["by_cat"]["belorgard"]))])
+	var region_most := int(worst["region"]) - int(worst["by_cat"]["sites"]) + kit_bytes
+	_ok(float(region_most) <= BUDGET_GB * 1073741824.0, "the region's buffers stay within %.1f GB over Belorgard's: at most %s on the ride, its site prefabs counted whole (Belorgard's own %s)" % [BUDGET_GB, VC.mb(region_most), VC.mb(int(worst["by_cat"]["belorgard"]))])
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 120000 and rg._all_blocks.any(func(bk: RegionPager.Block) -> bool: return bk.state != RegionPager.IDLE):

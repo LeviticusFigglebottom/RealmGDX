@@ -41,6 +41,8 @@ const QUAD_M := 256.0
 var far_tree_m := 416.0             # a quad's far trees are wanted inside this distance (of its rectangle) ...
 const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
 var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
+var merge_sites := false             # true: a site's parts merged into one mesh per material (2 calls a site, but its
+                                    # buffers made again at every load and held per site; STREAM_COST.md)
 var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
                                     # of buffers a block more; STREAM_COST.md)
 
@@ -124,6 +126,9 @@ var _did := 0
 var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": [],
 	"over": {"frames": 0, "worst_ms": 0.0, "worst_by": ""}}
 var _frame_bytes := 0                 # buffers uploaded this frame
+var _up_batch: Array = []             # this frame's uploads
+var _up_task := -1                    # the last frame's uploads, at work on a worker
+const _WAITS_UPLOAD: Array[StringName] = [&"_step_upload", &"_step_show", &"_step_quad_show", &"_step_site_upload", &"_step_site_commit"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
@@ -227,6 +232,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	if visuals:
 		_start_far_ground()
 	_assign_sites()
+	sites_kit.drop_meshes = merge_sites
 
 
 func page_field(x: float, z: float) -> RegionPageField:
@@ -335,6 +341,9 @@ func _exit_tree() -> void:
 	for gj: Array in _grow:
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
+	if _up_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_up_task)
+		_up_task = -1
 	for run in site_runs:
 		if run.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(run.task)
@@ -390,6 +399,7 @@ func _process(_dt: float) -> void:
 	_want_far(focus)
 	_note_step("_want_far", Time.get_ticks_usec() - t_far)
 	_run_steps(t0)
+	_dispatch_uploads()
 	frame_us = Time.get_ticks_usec() - t0
 	if frame_us > frame_budget_us:
 		var ov: Dictionary = stats["over"]
@@ -567,6 +577,8 @@ func _run_steps(t0: int) -> void:
 		if ran > 0 and (Time.get_ticks_usec() - t0 > frame_budget_us or _frame_bytes >= upload_budget_bytes):
 			return
 		if not _misc_steps.is_empty():
+			if (_misc_steps[0] as Callable).get_method() in _WAITS_UPLOAD and (_uploading() or _frame_bytes >= upload_budget_bytes):
+				return
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
@@ -590,6 +602,8 @@ func _run_steps(t0: int) -> void:
 				_log("block %s %s let go" % [b.page.id, b.at])
 			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
+		if (b.steps[0] as Callable).get_method() in _WAITS_UPLOAD and (_uploading() or _frame_bytes >= upload_budget_bytes):
+			return
 		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
 		step.call()
@@ -736,7 +750,7 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
 func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 	var ups: Array = []
-	run.out = sites_kit.build(run.st, visuals, mat, glow, true, ups)
+	run.out = sites_kit.build(run.st, visuals, mat, glow, merge_sites, ups)
 	run.out["uploads"] = ups
 
 
@@ -1250,9 +1264,7 @@ func _start_far_ground() -> void:
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	var t0 := Time.get_ticks_usec()
 	var arrays := far_ground_arrays(design, p, _ring_cols)
-	var ups: Array = []
-	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO, ups)
-	slot["ups"] = ups
+	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	slot["node"] = mi
@@ -1416,8 +1428,6 @@ func _want_far(focus: Array[Vector3]) -> void:
 			_far_jobs.remove_at(k)
 			var slot: Dictionary = job[1]
 			var mi: MeshInstance3D = slot["node"]
-			for up: Array in slot.get("ups", []):
-				_step_upload(up)
 			add_child(mi)
 			far_ground[job[2]] = mi
 			far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
@@ -1650,9 +1660,32 @@ func _step_ground_shape(b: Block, body: StaticBody3D) -> void:
 ## on a worker they would all reach it in the next frame's flush at once). [MeshInstance3D, [[arrays, material]],
 ## bytes] or [MultiMesh, instance count, buffer, bytes].
 func _step_upload(up: Array) -> void:
-	upload(up)
+	_up_batch.append(up)
 	_frame_bytes += int(up[up.size() - 1])
 	stats["upload_bytes"] = int(stats.get("upload_bytes", 0)) + int(up[up.size() - 1])
+
+
+## This frame's uploads, made on a worker (the mesh arrays packed into the renderer's format there): the rendering
+## server takes them in the next frame's flush, at most upload_budget_bytes (and one mesh) a frame.
+func _dispatch_uploads() -> void:
+	if _up_batch.is_empty():
+		return
+	var batch := _up_batch
+	_up_batch = []
+	_up_task = WorkerThreadPool.add_task(func() -> void:
+		for up: Array in batch:
+			upload(up), true, "region uploads")
+
+
+## True while an upload task is at work: a step that uploads or shows waits for it.
+func _uploading() -> bool:
+	if _up_task < 0:
+		return false
+	if not WorkerThreadPool.is_task_completed(_up_task):
+		return true
+	WorkerThreadPool.wait_for_task_completion(_up_task)
+	_up_task = -1
+	return false
 
 
 static func upload(up: Array) -> void:
