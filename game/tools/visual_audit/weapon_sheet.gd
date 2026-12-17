@@ -5,12 +5,18 @@ extends SceneTree
 ## Armed the way the valley arms him; a plain stage in the valley's noon light. Needs a window (hold the render lock).
 ## godot --path game --script res://tools/visual_audit/weapon_sheet.gd -- out=<dir> [only=a,b] [kit=soldier] [dir=right] [heavy=1] [tier=steel]
 ## Writes <dir>/<item>.png: rows front / side / first person, columns the five poses.
+## overview=1: writes ONE <dir>/overview.jpg instead, every item in two rows: the five poses from the front three-quarter,
+## cut close round the man and his weapon (one zoom per item, so nothing runs out of its cell), and first person below.
 
 const DT := 1.0 / 60.0
 const WINDOW := Vector2i(1280, 720)
 const CELL := Vector2i(480, 576)         # the two outside views: cut from the middle of the window, never squeezed
 const FP_CELL := Vector2i(480, 270)      # his own eyes: the whole 16:9 view
 const COLS: Array[String] = ["idle", "guard", "wind", "contact", "follow"]
+const WIDE := 1500                       # overview: the square picture the cells are cut from, in pixels ...
+const WIDE_M := 5.2                      # ... and how many metres of him and his weapon it shows
+const OV_CELL := Vector2i(480, 440)
+const OV_HEAD := 34                      # the line with the item's name
 
 var _out := "user://weapon_sheets"
 var _cols := COLS                  # strip=1: ten moments in a row through the blow itself, to see what passes through what
@@ -19,6 +25,9 @@ var _kit := "soldier"
 var _dir := &"right"
 var _heavy := false
 var _tier := "steel"
+var _overview := false
+var _wide: SubViewport                   # overview: the second camera, on the same stage
+var _rows: Array[Image] = []
 
 
 func _initialize() -> void:
@@ -35,6 +44,8 @@ func _initialize() -> void:
 			_tier = a.substr(5)
 		elif a == "strip=1":
 			_cols = ["wind", "s", "s", "s", "s", "s", "s", "s", "s", "s"]
+		elif a == "overview=1":
+			_overview = true
 		elif a == "heavy=1":
 			_heavy = true
 	_run.call_deferred()
@@ -89,6 +100,13 @@ func _run() -> void:
 	var cam := Camera3D.new()
 	stage.add_child(cam)
 	cam.make_current()
+	if _overview:
+		_wide = SubViewport.new()
+		_wide.size = Vector2i(WIDE, WIDE)
+		_wide.msaa_3d = Viewport.MSAA_4X
+		_wide.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(_wide)
+		_wide.add_child(Camera3D.new())
 	var desc := GearLayers.hero_desc(StringName(_kit))
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, RigBake.material(), null, desc)
 	actor.standalone = false
@@ -104,6 +122,9 @@ func _run() -> void:
 		if not _only.is_empty() and not name in _only:
 			continue
 		await _sheet(stage, cam, actor, desc, e[0], e[1], name)
+	if _overview:
+		_save_overview()
+		_wide.queue_free()
 	stage.queue_free()
 	await process_frame
 	print("weapon sheets done: ", _out)
@@ -134,6 +155,9 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.attach_to_camera(cam, true)
 	var sheet := Image.create(CELL.x * _cols.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
+	var shots: Array[Image] = []     # overview: one wide picture per pose, and what he and his gear cover in it
+	var boxes: Array[Rect2] = []
+	var eyes: Array[Image] = []
 	var live := 0                   # ticks into the live frames at which the cut meets its mark
 	for c in _cols.size():
 		var draw := 0.0
@@ -184,7 +208,14 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 							break
 						_tick(actor, vm, 1, item, vitem, 0.0)
 					_tick(actor, vm, 2, item, vitem, 0.0)
-		for r in 3:
+		if _overview:
+			_aim(cam, actor, vm, 0)
+			boxes.append(_aim_wide(actor, 35.0 if shield != "" else -35.0))
+			for i in 2:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			shots.append(_wide.get_texture().get_image())
+		for r in ([2] if _overview else [0, 1, 2]):
 			_aim(cam, actor, vm, r)
 			for i in 2:
 				await process_frame
@@ -197,13 +228,98 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 			var cut := Vector2i(int(cell.x * k), int(cell.y * k))
 			im = im.get_region(Rect2i((got - cut) / 2, cut))
 			im.resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
+			if _overview:
+				eyes.append(im)
+				continue
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, cell), Vector2i(c * CELL.x, r * CELL.y))
 	for i in 120:
 		_tick(actor, vm, 1, item, vitem, 0.0)
-	sheet.save_png("%s/%s.png" % [_out, name])
+	if _overview:
+		_rows.append(await _overview_row(name, shots, boxes, eyes))
+	else:
+		sheet.save_png("%s/%s.png" % [_out, name])
 	print("sheet ", name)
 	vm.queue_free()
 	await process_frame
+
+
+## Points the overview's camera at him from `yaw` degrees beside straight ahead (- = his right) and gives the rectangle,
+## in its picture, that he and everything he holds cover.
+func _aim_wide(actor: RigActor, yaw: float) -> Rect2:
+	var cam := _wide.get_child(0) as Camera3D
+	const FAR := 7.5
+	cam.fov = rad_to_deg(2.0 * atan(WIDE_M * 0.5 / FAR))
+	var at := Vector3(0, 1.25, 0.4)
+	cam.global_position = at + Vector3(0, 0.12, 1).normalized().rotated(Vector3.UP, deg_to_rad(yaw)) * FAR
+	cam.look_at(at)
+	var box := Rect2()
+	for n: Node in actor.rig.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var bb := mi.get_aabb()
+		for i in 8:
+			var p := cam.unproject_position(mi.global_transform * bb.get_endpoint(i))
+			box = Rect2(p, Vector2.ZERO) if box.size == Vector2.ZERO and box.position == Vector2.ZERO else box.expand(p)
+	return box
+
+
+## One item: its name, the five poses at one zoom, each centred on what he and the weapon cover, and his own eyes below.
+func _overview_row(name: String, shots: Array[Image], boxes: Array[Rect2], eyes: Array[Image]) -> Image:
+	var k := 0.0                     # picture pixels per cell pixel
+	for b: Rect2 in boxes:
+		k = maxf(k, maxf(b.size.x / (OV_CELL.x - 24.0), b.size.y / (OV_CELL.y - 24.0)))
+	var out := Image.create(OV_CELL.x * _cols.size(), OV_HEAD + OV_CELL.y + FP_CELL.y, false, Image.FORMAT_RGB8)
+	var head := Label.new()
+	head.text = name.replace("_", " ").capitalize()
+	head.add_theme_font_size_override(&"font_size", 22)
+	head.position = Vector2(12, 1)
+	var strip := SubViewport.new()
+	strip.size = Vector2i(out.get_width(), OV_HEAD)
+	strip.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	strip.add_child(head)
+	const SAYS := {"idle": "at rest", "guard": "guard", "wind": "wind-up", "contact": "contact", "follow": "follow-through"}
+	const BOW := ["at rest", "nock", "half draw", "full draw", "after the loose"]
+	for c in _cols.size():
+		var l := Label.new()
+		l.text = BOW[c] if name == "recurve_bow" and c < BOW.size() else String(SAYS.get(_cols[c], ""))
+		l.add_theme_font_size_override(&"font_size", 16)
+		l.modulate = Color(0.75, 0.78, 0.82)
+		l.size = Vector2(OV_CELL.x - 12, OV_HEAD)
+		l.position = Vector2(OV_CELL.x * c, 6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		strip.add_child(l)
+	root.add_child(strip)
+	for i in 2:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var im := strip.get_texture().get_image()
+	im.convert(Image.FORMAT_RGB8)
+	out.blit_rect(im, Rect2i(Vector2i.ZERO, im.get_size()), Vector2i.ZERO)
+	strip.queue_free()
+	for c in shots.size():
+		var cut := Vector2i(Vector2(OV_CELL) * k)
+		var from := Vector2i(boxes[c].get_center()) - cut / 2
+		from = from.clamp(Vector2i.ZERO, (Vector2i(WIDE, WIDE) - cut).max(Vector2i.ZERO))
+		var shot := shots[c].get_region(Rect2i(from, cut.min(Vector2i(WIDE, WIDE))))
+		shot.convert(Image.FORMAT_RGB8)
+		shot.resize(OV_CELL.x, OV_CELL.y, Image.INTERPOLATE_LANCZOS)
+		out.blit_rect(shot, Rect2i(Vector2i.ZERO, OV_CELL), Vector2i(c * OV_CELL.x, OV_HEAD))
+		out.blit_rect(eyes[c], Rect2i(Vector2i.ZERO, FP_CELL), Vector2i(c * FP_CELL.x, OV_HEAD + OV_CELL.y))
+	return out
+
+
+func _save_overview() -> void:
+	if _rows.is_empty():
+		return
+	var h := _rows[0].get_height()
+	var all := Image.create(_rows[0].get_width(), h * _rows.size(), false, Image.FORMAT_RGB8)
+	for i in _rows.size():
+		all.blit_rect(_rows[i], Rect2i(Vector2i.ZERO, _rows[i].get_size()), Vector2i(0, h * i))
+	for q: float in [0.9, 0.85, 0.8, 0.7, 0.6]:           # the owner opens it on any device: keep it under 3 MB
+		all.save_jpg(_out.path_join("overview.jpg"), q)
+		if FileAccess.open(_out.path_join("overview.jpg"), FileAccess.READ).get_length() < 3000000:
+			break
 
 
 ## Plays the swing once unseen: how many ticks into the live frames the tip is farthest ahead of him,
