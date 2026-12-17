@@ -23,8 +23,9 @@ var page := Vector2i.ZERO
 var native: Object = null
 var native_design := true                 # false: the design grids from GDScript even with the kernel (A/B runs)
 var native_bumps := true                  # false: the bump scan from GDScript even with the kernel (A/B runs)
-var serial := false                       # true: the design rows run in this thread (a strip built inside a group task
-                                          # must not wait for a group of its own: every pool thread may be waiting)
+var serial := false                       # true: design rows (and, with the kernel, the cells) run in the calling thread:
+                                          # a strip built inside a group task must not wait for a group of its own, and
+                                          # the pager's page task with the kernel needs no slot of the pool at all
 var timings := {}
 var cell_x := 0                         # the region cell of this page's cell 0 (shade fields run on region cells)
 var cell_z := 0
@@ -92,12 +93,35 @@ func build_page() -> void:
 	tiles_r.resize(TILES * TILES)
 	if native != null:
 		_native_setup()
-	var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, false, "region page cells")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	if native != null and serial:
+		# With the kernel a page is half a second of one thread: done here, it waits for no slot of the pool.
+		for t in TILES * TILES:
+			_tile_task(t)
+	else:
+		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, false, "region page cells")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
 	timings["cells_ms"] = (Time.get_ticks_usec() - t0) / 1000
 	t0 = Time.get_ticks_usec()
 	_fix_bumps()
 	timings["bumps_ms"] = (Time.get_ticks_usec() - t0) / 1000
+
+
+## Lets go of what only the build needed (the pager calls it once the page stands): the design grids the cells were
+## cut from. What the flora scatter, the water and the queries read stays: road and river edges, slope, woods, water
+## level. About 7 MB of a page's 38.
+func trim() -> void:
+	d_h = PackedFloat32Array()
+	d_bed = PackedFloat32Array()
+	d_hw = PackedFloat32Array()
+	d_dry = PackedFloat32Array()
+	d_rock = PackedFloat32Array()
+	d_moss = PackedFloat32Array()
+	d_kind = PackedByteArray()
+	d_dir = PackedByteArray()
+	if native != null:
+		native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
+			"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river, "slope": d_slope, "hw": d_hw, "dir": d_dir,
+			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
 
 
 func _find_bumps(only: Array = []) -> Array:

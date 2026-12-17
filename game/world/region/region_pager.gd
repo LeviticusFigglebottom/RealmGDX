@@ -300,12 +300,14 @@ func _page_task(pg: Page) -> void:
 				nf.serial = true                      # a strip's few rows: not worth a group
 				f.border[side] = nf.border_strip(-side)
 	close_corners(f.border)
+	f.serial = f.native != null
 	f.build_page()
 	if visuals:
 		var arr: Array = []
 		for b in pg.blocks:
 			arr.append(_proxy_arrays(b, f))
 		pg.proxy_arrays = arr
+	f.trim()
 
 
 ## One block's stand-in a step: the arrays were made on the page's worker.

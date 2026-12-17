@@ -494,6 +494,23 @@ func _setup_roads() -> void:
 			for q in range(1, n - 1):
 				if pin[q] == 0:
 					hs[q] = prev[q - 1] * 0.25 + prev[q] * 0.5 + prev[q + 1] * 0.25
+		# No stretch steeper than a cart can take (a highroad 1 in 6, a lane or trail 1 in 4): where the ground is
+		# steeper the road cuts into it or is banked up, as roads are.
+		var grade := 0.165 if k == 1 else 0.25
+		for _pass in 12:
+			for q in range(1, n - 1):
+				if pin[q] == 0:
+					var reach := grade * float(poly[q].distance_to(poly[q - 1]))
+					hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
+			for q in range(n - 2, 0, -1):
+				if pin[q] == 0:
+					var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
+					hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
+		for _pass in 2:
+			var prev2 := hs.duplicate()
+			for q in range(1, n - 1):
+				if pin[q] == 0:
+					hs[q] = prev2[q - 1] * 0.25 + prev2[q] * 0.5 + prev2[q + 1] * 0.25
 		for q in n - 1:
 			var a := poly[q]
 			var b := poly[q + 1]
@@ -917,6 +934,35 @@ func _query_road_info(x: float, z: float) -> Vector2:
 
 func road_bucket_key(x: float, z: float) -> int:
 	return _bucket(z) * _bkn + _bucket(x)
+
+
+## The highroad from a basin gate (a plan exit id such as "gate_east") out to where it leaves the valley and on up
+## its pass: the region's highroads joined end to end, as one polyline that starts on the gate.
+func highroad_from(gate_id: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var node := gate_id
+	var used := {}
+	for _hop in 64:
+		var found := false
+		for rd: Dictionary in plan["roads"]:
+			var id := String(rd["id"])
+			if bool(rd["basin"]) or used.has(id) or int(road_kinds.get(id, 0)) != 1:
+				continue
+			if String(rd["from"]) != node and String(rd["to"]) != node:
+				continue
+			var poly: PackedVector2Array = (road_splines[id] as PackedVector2Array).duplicate()
+			if String(rd["to"]) == node:
+				poly.reverse()
+				node = String(rd["from"])
+			else:
+				node = String(rd["to"])
+			used[id] = true
+			out.append_array(poly if out.is_empty() else poly.slice(1))
+			found = true
+			break
+		if not found or node.begins_with("edge_"):
+			break
+	return out
 
 
 ## Deck height (m) of a region bridge over a point, or -INF.

@@ -96,7 +96,7 @@ func _run() -> void:
 			pts = pts.slice(1)
 		if _rg != null:
 			pts = pts.slice(0, pts.size() - 4)
-			pts.append_array((_rg.design.road_splines["vale_highroad"] as PackedVector2Array).slice(0, -2))
+			pts.append_array(_rg.design.highroad_from("gate_east").slice(0, -2))
 		else:
 			pts = pts.slice(0, pts.size() - 2)
 		var vm := ValleyMounts.of(lv)
@@ -185,8 +185,8 @@ func _run() -> void:
 
 func _road_z(world: ValleyWorld, x: float) -> float:
 	var best := Vector2(INF, 0.0)
-	for id: Array in [[world.landscape, "east_caravan_highroad"], [_rg.design, "vale_highroad"]]:
-		for p: Vector2 in ((id[0] as ValleyLandscapeBuilder).road_splines[id[1]] as PackedVector2Array):
+	for poly: PackedVector2Array in [world.landscape.road_splines["east_caravan_highroad"], _rg.design.highroad_from("gate_east")]:
+		for p: Vector2 in poly:
 			if absf(p.x - x) < best.x:
 				best = Vector2(absf(p.x - x), p.y)
 	return best.y
