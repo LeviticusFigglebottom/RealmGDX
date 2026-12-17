@@ -15,7 +15,8 @@ Gates and the merge statement: section "Gates (fourth C session)" at the end.
 Fifth C session (in progress): merged integration @ `0df08346` (`eded9318`; one conflict, `docs/FORK_DRIFT.md`'s
 scanned-file count, integration's side taken and regenerated: 1516). Integration holds none of this lane's files;
 D's and F's tips hold them at `da27fa6b` (planner, data, tool identical to here). Next: digests, region suite, dumps,
-answers to D and F, gates. Hand-over at the end ("Hand-over (fifth C session)").
+answers to D and F, gates. Hand-over at the end ("Hand-over (fifth C session)"). Done so far: suite 71/71, goldens
+unchanged, dumps reviewed, D and F answered, data tools 55/55, overhaul checks OK; core list running.
 
 ## Changes for consumers (cloud D)
 
