@@ -32,6 +32,18 @@ var _cull_t := 0.0
 var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_SYS_DIAG, RealmRng.hash_string("dungeon_audio"))
 
 
+## P1 perf: starts loading every sound on worker threads (ResourceLoader.load_threaded_request), so setup()'s load()
+## calls find them done. The launcher's staged inn build calls it a few frames before the inn's audio step.
+static func prefetch() -> void:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(LIST))
+	if not (doc is Dictionary):
+		return
+	for e: Dictionary in (doc as Dictionary).get("sounds", []):
+		var path := "res://audio/%s/%s.mp3" % [FOLDER[e.kind], e.name]
+		if ResourceLoader.exists(path) and not ResourceLoader.has_cached(path):
+			ResourceLoader.load_threaded_request(path, "", false, ResourceLoader.CACHE_MODE_REUSE)
+
+
 func setup(zones: Array, listener: Callable) -> void:
 	_zones = zones
 	_listener = listener

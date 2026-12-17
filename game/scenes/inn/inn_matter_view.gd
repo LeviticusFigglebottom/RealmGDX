@@ -89,7 +89,23 @@ func bind(r: MatterRegion) -> void:
 		for t in _tiles.size():
 			_tile_dirty[t] = true
 		_start_batch()
-		_finish_batch(true)
+		if bind_wait:
+			_finish_batch(true)
+
+
+## P1 perf: bind() normally waits for the first tiles; InnEvening's staged build sets bind_wait = false and polls
+## bind_done() once a frame instead. In tiled mode the region is drawn by the tiles, so bind() no longer meshes each
+## chunk only for _set_voxel to drop the mesh (56 meshes, about a third of the view's build).
+var bind_wait := true
+
+
+func bind_done() -> bool:
+	_finish_batch(false)
+	return _job < 0
+
+
+func _wants_chunk_meshes() -> bool:
+	return not (tiled and not _tiles.is_empty())
 
 
 func _make_clone() -> bool:

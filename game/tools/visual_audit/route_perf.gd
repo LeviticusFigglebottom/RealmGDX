@@ -28,6 +28,9 @@ var _exp := false
 ## P1 perf (exp=2): the resident fix measured: square as is, the pose stagger off, the AI director paused, as is
 ## again (30/30/20/30 s), plus film strips of residents walking 20-30 m and 30-45 m away (8 consecutive frames).
 var _exp2 := false
+## P1 perf (exp=3): the square's draw calls by part: the peak view of 12 around the square, then each big part hidden
+## (and, apart, kept but cast no shadow) for 4 frames; the drop is that part's share. Writes drawcalls.json.
+var _exp3 := false
 var _hide: Array[String] = []
 var _pause: Array[String] = []
 var _lv_for_breakdown: Node = null
@@ -81,6 +84,8 @@ func _initialize() -> void:
 			_exp = true
 		elif a == "exp=2":
 			_exp2 = true
+		elif a == "exp=3":
+			_exp3 = true
 		elif a.begins_with("long="):
 			_long_s = float(a.substr(5))
 		elif a == "rollover=0":     # skip the WS4 day-rollover row
@@ -565,6 +570,9 @@ func _valley_perf(lv: Node) -> void:
 	if _exp2:
 		await _resident_experiments(lv, square, put)
 		return
+	if _exp3:
+		await _drawcall_census(lv, square)
+		return
 	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", path_s, square)
 	if _long_s <= 0.0:
 		await _set_res(Vector2i(2560, 1080))
@@ -611,6 +619,88 @@ func _valley_perf(lv: Node) -> void:
 	await _seconds(1.0)
 	if _do_rollover:
 		await _rollover_perf(lv)
+
+
+func _dc_median(n := 5) -> int:
+	var v: Array[int] = []
+	for i in n:
+		await process_frame
+		v.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
+	v.sort()
+	return v[n / 2]
+
+
+func _geo_count(n: Node) -> int:
+	return n.find_children("*", "GeometryInstance3D", true, false).size() + (1 if n is GeometryInstance3D else 0)
+
+
+func _drawcall_census(lv: Node, square: Callable) -> void:
+	# The peak view: 12 stops round the square's circle.
+	var best_u := 0.0
+	var best := -1
+	var stops: Array = []
+	for i in 12:
+		var u := float(i) / 12.0
+		square.call(u, 0.0)
+		await _frames(6)
+		var dc: int = await _dc_median()
+		stops.append([snappedf(u, 0.01), dc])
+		if dc > best:
+			best = dc
+			best_u = u
+	square.call(best_u, 0.0)
+	await _frames(10)
+	var base: int = await _dc_median(7)
+	# The parts: the valley's children, the world's, and one level below any part with many meshes.
+	var parts: Array[Node] = []
+	var world: Node = lv.get("world") as Node
+	for c in lv.get_children():
+		if c is Node3D and c != world and _geo_count(c) > 0:
+			parts.append(c)
+	if world != null:
+		for c in world.get_children():
+			if c is Node3D and _geo_count(c) > 0:
+				parts.append(c)
+				if _geo_count(c) > 60:
+					for g in c.get_children():
+						if g is Node3D and _geo_count(g) > 8:
+							parts.append(g)
+	var rows: Array = []
+	for p: Node in parts:
+		var n3 := p as Node3D
+		if not n3.visible:
+			continue
+		n3.visible = false
+		var hid: int = await _dc_median()
+		n3.visible = true
+		var geos := p.find_children("*", "GeometryInstance3D", true, false)
+		if p is GeometryInstance3D:
+			geos.append(p)
+		var was: Array = []
+		for g: GeometryInstance3D in geos:
+			was.append(g.cast_shadow)
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var noshadow: int = await _dc_median()
+		for i in geos.size():
+			(geos[i] as GeometryInstance3D).cast_shadow = was[i]
+		rows.append({"part": str(lv.get_path_to(p)), "geos": geos.size(), "hidden_drop": base - hid, "shadow_drop": base - noshadow})
+		print("route_perf: DC %s geos=%d hidden_drop=%d shadow_drop=%d" % [lv.get_path_to(p), geos.size(), base - hid, base - noshadow])
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["hidden_drop"]) > int(b["hidden_drop"]))
+	# The sun's shadow as a whole.
+	var sun: DirectionalLight3D = null
+	for l: Node in lv.find_children("*", "DirectionalLight3D", true, false):
+		if (l as DirectionalLight3D).shadow_enabled and (l as DirectionalLight3D).visible:
+			sun = l
+			break
+	var no_sun := -1
+	if sun != null:
+		sun.shadow_enabled = false
+		no_sun = await _dc_median()
+		sun.shadow_enabled = true
+	await _save("drawcalls_peak_view")
+	_write("drawcalls.json", {"stops": stops, "peak_u": best_u, "base": base, "sun_shadow_drop": base - no_sun if no_sun >= 0 else -1,
+		"sun": str(sun.get_path()) if sun != null else "", "splits": sun.directional_shadow_mode if sun != null else -1,
+		"shadow_max_distance": sun.directional_shadow_max_distance if sun != null else -1.0, "parts": rows})
 
 
 func _resident_experiments(lv: Node, square: Callable, put: Callable) -> void:
