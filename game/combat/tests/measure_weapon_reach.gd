@@ -6,13 +6,15 @@ extends SceneTree
 ## (x = his left, z = forward, origin between the feet).
 ##   tip_len_m   fist to Tip along the weapon
 ##   reach_m     farthest the Tip gets from the hero's axis, flat, during ACTIVE, inside AIM_DEG of straight ahead: the
-##               reach a player judges his distance by, and the number data/combat/profiles.json must match (P07)
+##               reach a player judges his distance by, and the number data/combat/profiles.json must match (P07). Cuts
+##               only (right, left, overhead)
+##   thrust_reach_m  the same for the thrusts, light and heavy: a lunge carries the point much further than a cut does
 ##   side_reach_m  the same outside AIM_DEG: how far the cut swings out beside him. Information only; whether something
 ##               there is hit is decided by the edge's own contact (game/combat/feel/melee_contact.gd)
 ##   fwd_m       farthest the Tip gets straight ahead (z) during ACTIVE
 ##   arc_deg     [min, max] bearing of the Tip from straight ahead while it is at least 60% of reach_m out
 ##               (+ = the hero's left)
-## The numbers in data/combat/profiles.json (reach_m, arc_deg) are set from this table.
+## The numbers in data/combat/profiles.json (reach_m, thrust_reach_m, arc_deg) are set from this table.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://combat/tests/measure_weapon_reach.gd [-- out=<json>]
 
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
@@ -65,6 +67,7 @@ func _run() -> void:
 		for d: StringName in CombatData.simple_chain(fam):
 			(row["chain"] as Array).append(String(d))
 		var best := 0.0
+		var best_thrust := 0.0
 		var best_fwd := 0.0
 		var best_side := 0.0
 		var lo_b := 999.0
@@ -114,18 +117,21 @@ func _run() -> void:
 						b1 = maxf(b1, b)
 				(row["swings"] as Dictionary)["%s_%s" % ["heavy" if heavy else "light", d]] = {"frames": pts.size(), "reach_m": snappedf(ahead, 0.01), "side_reach_m": snappedf(side, 0.01),
 					"fwd_m": snappedf(f, 0.01), "arc_deg": [snappedf(b0, 1.0), snappedf(b1, 1.0)]}
-				if String(d) in (row["chain"] as Array) or (heavy and d == &"overhead"):
+				if d == &"thrust":
+					best_thrust = maxf(best_thrust, ahead)
+				elif String(d) in (row["chain"] as Array) or (heavy and d == &"overhead"):
 					best = maxf(best, ahead)
 					best_side = maxf(best_side, side)
 					best_fwd = maxf(best_fwd, f)
 					lo_b = minf(lo_b, b0)
 					hi_b = maxf(hi_b, b1)
 		row["reach_m"] = snappedf(best, 0.01) if best > 0.0 else null
+		row["thrust_reach_m"] = snappedf(best_thrust, 0.01) if best_thrust > 0.0 else null
 		row["side_reach_m"] = snappedf(best_side, 0.01) if best > 0.0 else null
 		row["fwd_m"] = snappedf(best_fwd, 0.01) if best > 0.0 else null
 		row["arc_deg"] = [snappedf(lo_b, 1.0), snappedf(hi_b, 1.0)] if best > 0.0 else null
 		rows[arch] = row
-		print("%-18s %-6s len %.2f  reach %.2f  side %.2f  fwd %.2f  arc %s  chain %s" % [arch, fam, row["tip_len_m"], best, best_side, best_fwd, str(row["arc_deg"]), str(row["chain"])])
+		print("%-18s %-6s len %.2f  reach %.2f  thrust %.2f  side %.2f  fwd %.2f  arc %s  chain %s" % [arch, fam, row["tip_len_m"], best, best_thrust, best_side, best_fwd, str(row["arc_deg"]), str(row["chain"])])
 		if arch == "recurve_bow":
 			row["swings"] = {}
 		for k: String in row["swings"]:

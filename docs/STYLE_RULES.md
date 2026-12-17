@@ -604,3 +604,34 @@ Defaults are the schema defaults, which are the Old Empire preset (CONFIG_SCHEMA
 | `magic.fire_spread_in_towns`, `sim.fire_response` | on, `organised` | | §8 |
 
 Every preset must keep the reference plan reachable: the reference plans (`CottagePlan.reference`, `RegionPlan.reference`, `DungeonPlan.reference`, which carry their own fixed seeds per GAME_PLAN §3.3) built with `content.variety = 0`, `content.age_bias = 0`, `culture.style_spread = 0` must reproduce G-COT, G-REG and G-DUN under any preset.
+
+## 14. Animals (chosen 2026-12-17, lane creatures)
+
+Compared in Belorgard square at player distances: the old stacked-voxel Bramble, a jointed box model with a painted
+coat, and the same sculpt in 1/48 m voxels (`docs/prod/creatures/concept.png`). The box model is the rule for every animal:
+
+- **Form.** Few, large, tapering boxes with cut corners on real joints: the silhouette does the work. The fine-voxel version
+  broke up into shimmer at 10 m, hid the eye and cost 110,000 triangles against 2,000.
+- **Coat.** Painted pixels, 1/32 m on big animals and 1/64 m on those smaller than a fox; matte, nearest filtering.
+- **Proportion.** From life: no stubby legs, hooves and paws sized to carry the body, head and neck as long as the real animal's.
+- **Symmetry.** Left and right are one shape mirrored, manes and markings too (`test_creatures.gd` MIRROR). Only a pied or spotted
+  coat may differ side to side.
+- **Tack** is wrapped from the body it lies on, so nothing pokes through (TACK). Seat, stirrups and reins are data points.
+- **Motion** is continuous and solved to the ground: a planted foot does not slide (PLANT), and hoofbeats sound as hooves land (BEAT).
+
+## 15. People (chosen 2026-12-17, lane people)
+Sheet: `docs/prod/people/concept.png`. People, Bramble and the village are one family: flat planes with clean edges,
+matte painted tones. Code: `game/rig/figure/` (what a person is made of) and `gdx_figure/` (the sculptor).
+
+- **Grid 1/64 m, cut in flat planes.** No shape is round: a ball is a block with its edges cut, a limb and a trunk have
+  eight sides. One light to a plane. Cloth leans up or down less than it turns round the body, and no part of a face looks
+  at the ground, so the sun never turns a small facet black. Scraps of plane join the larger one beside them.
+- **Faces: two or three clean tones**, painted eyes with one texel of light, one brow stroke, closed lips at rest. What
+  tells people apart is bone (jaw, brow, nose, cheek), age and hair, never speckle.
+- **Hair is locks**: flat blades that lie on the skull and end in a point, with a parting; each is rooted in the hair below.
+- **Cloth has a cut of its own**: a yoke and band, side panels or a placket, a hem one tone darker, a few woven texels.
+- **Worn things grow from what is under them** (`FigureOps.SHELL`): belt, buckle, badge, brooch, beads, buttons, jerkin.
+  Never place one at a fixed depth: it floats on one chest and sinks into another.
+- **Proportions** are in `game/rig/rig_physique.gd` and nowhere else: 6 to 6.5 heads, legs about 47 % of the height,
+  fingertips at mid-thigh, a child's own table. Left and right are the same numbers.
+- Hair, skin and cloth are matte (`rig_voxel.gdshader`); metal mirrors the sky.

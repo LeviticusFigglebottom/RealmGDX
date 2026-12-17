@@ -8,6 +8,7 @@ extends RefCounted
 ## mesh and collision are still built from the volume. REALM_NO_FIELD_CACHE=1 turns it off.
 
 const Craft := preload("res://world/grammar/voxel_craft.gd")
+const _Shipped := preload("res://core/shipped_cache.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
@@ -54,10 +55,17 @@ func _grow(i: int) -> void:
 		var sd := int(st["seed"])
 		var path := _cache_path(kind, sd)
 		var g := _cache_read(path, kind) if path != "" else {}
+		var ship_id := "%s|%d" % [kind, sd]
+		if g.is_empty() and path != "":
+			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
+			var shipped := _Shipped.find("craft", ship_id)
+			if shipped != "":
+				g = _cache_read(shipped, kind)
 		if g.is_empty():
 			g = craft.grow_structure(kind, sd)
 			if path != "":
 				_cache_write(path, g)
+				_Shipped.bake_copy("craft", ship_id, path)
 		else:
 			_hits_mutex.lock()
 			cache_hits += 1
@@ -76,13 +84,21 @@ func wait() -> void:
 		_prune()
 
 
+## wait() for an owner being freed (maybe at shutdown, when LoadTrace's static vars may already be gone).
+func wait_quiet() -> void:
+	if _grp >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		_grp = -1
+
+
 ## Last resort for a job dropped before wait(): its owner must wait (ValleyLandscapeBuilder does, in its own
 ## PREDELETE). Here the tasks not yet started find no instance and do nothing, but those already inside _grow are
 ## running on this object: wait for them before its memory goes, and reclaim the pool's group.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
-		LoadTrace.wait_group(_grp)
+		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
+		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
 
 

@@ -88,7 +88,9 @@ func _report(tag: String, s: Array, beats: Array, windup_s: float, reach_max: fl
 	var jump := 0.0
 	for i in range(maxi(n - 3, 1), mini(n + 6, s.size())):
 		jump = maxf(jump, absf(float((s[i] as Dictionary).hips) - float((s[i - 1] as Dictionary).hips)))
-	check(jump < 0.02, "SMOOTH %s: the hips move %.4f m at most per tick from the hold into the blow" % [tag, jump])
+	# 0.02 m on the board's short legs; the same bend of the knee moves the hips further on longer ones (leg_k)
+	var most := 0.02 * float(RigParts.villager().get("leg_k", 1.0))
+	check(jump < most, "SMOOTH %s: the hips move %.4f m at most per tick from the hold into the blow" % [tag, jump])
 	var kinds: Array = beats.map(func(e: Array) -> StringName: return e[0])
 	var wf := kinds.find(&"windup_full")
 	var full_at := float(beats[wf][2]) / windup_s if wf >= 0 else 9.0

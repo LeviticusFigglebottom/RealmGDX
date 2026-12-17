@@ -81,6 +81,16 @@ def test_reach_follows_the_measured_tip():
     assert "P07" in _codes(_check(doc))
 
 
+def test_thrust_reach_is_compared_with_the_thrusts_and_not_the_cuts():
+    doc = _doc()
+    sword = next(a for a in doc["archetypes"] if a["key"] == "arming_sword")
+    assert sword["thrust_reach_m"] > sword["reach_m"] + 0.1
+    sword["thrust_reach_m"] = sword["reach_m"]
+    assert "P07" in _codes(_check(doc))
+    del sword["thrust_reach_m"]
+    assert "P07" in _codes(_check(doc))
+
+
 def test_unknown_weapon_is_an_error():
     doc = _doc()
     doc["archetypes"][0]["weapon_id"] = "wpn.blade.nonesuch"

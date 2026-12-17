@@ -30,6 +30,7 @@ const S := 1.0 / 16.0
 const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
 const VM_RENDER_LAYER := 1         # main camera pass render layer (drawn directly by main Camera3D)
 const VM_FOV := 62.0
+const SLEEVE_LONG := 5.0           # how many times its length the sculpted upper sleeve is drawn in first person
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
@@ -179,6 +180,8 @@ var attached_camera: Camera3D      # main Camera3D currently driving this viewmo
 var anchor: Node3D
 var arm_r: Node3D                  # origin = the right fist's wrist joint; -y along the forearm to the fist
 var arm_l: Node3D
+var _fist_l: MeshInstance3D         # the sculpted left hand, closed and open (one of them shows)
+var _open_l: MeshInstance3D
 var weapon: Node3D
 var shield: Node3D                 # the off-hand shield (set_shield), on the left forearm or fist
 var family := &""
@@ -362,7 +365,20 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 				mi.mesh = job.meshes[key]
 				mi.set_surface_override_material(0, _vm_mat)
 				mi.position = ((joints[key] as Vector3) - hand_j) * S
+				if b == "upper_arm":
+					# Drawn out from the elbow, so the sleeve runs off the screen and its closed end is never seen.
+					var elbow := ((joints[StringName("lower_arm" + side)] as Vector3) - hand_j).y * S
+					mi.scale.y = SLEEVE_LONG
+					mi.position.y = elbow + (mi.position.y - elbow) * SLEEVE_LONG
 				arm.add_child(mi)
+				if key == &"hand_l":
+					_fist_l = mi
+		if side == "_l" and job.meshes.has(&"hand_l_open"):
+			_open_l = MeshInstance3D.new()
+			_open_l.mesh = job.meshes[&"hand_l_open"]
+			_open_l.set_surface_override_material(0, _vm_mat)
+			_open_l.visible = false
+			arm.add_child(_open_l)
 		apply_viewmodel_shader(arm)
 
 
@@ -803,6 +819,11 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 
 	# The off hand first (a bow in it decides where the string hand goes).
 	var off := _off_kit()
+	if is_instance_valid(_open_l) and is_instance_valid(_fist_l):
+		# an empty hand hangs open; it closes on a bow, a shield's strap, a haft or the reins
+		var closed := off != &"empty" or shield != null or _ride_cur > 0.5
+		_fist_l.visible = closed
+		_open_l.visible = not closed
 	if off != &"" and arm_l.visible:
 		var rows: Dictionary = OFF_POSES[off]
 		var lt: Dictionary = rows.get(&"lowered" if state == &"relaxed" else state, rows[&"ready"])   # relaxed: the off hand hangs low

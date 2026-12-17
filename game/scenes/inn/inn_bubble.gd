@@ -219,12 +219,24 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 
 ## Spawns every inn regular as a RigActor (hidden when the schedule says they are away).
 func spawn_npcs(mat: Material, glow: Material) -> void:
-	var ids: Array = store.persons.keys()
+	for id: int in npc_ids():
+		spawn_npc(id, mat, glow)
+	refresh_schedule(true)
+
+
+## P1 perf: the regulars one at a time (the launcher's staged inn build spawns one a frame; then refresh_schedule).
+func npc_ids() -> Array:
+	var ids: Array = []
+	for id: int in store.persons.keys():
+		if not store.is_player(id):
+			ids.append(id)
 	ids.sort()
+	return ids
+
+
+func spawn_npc(id: int, mat: Material, glow: Material) -> void:
 	var seats := Layout.seats()
-	for id: int in ids:
-		if store.is_player(id):
-			continue
+	if true:
 		var ex: Dictionary = store.extra.get(id, {})
 		var look := StringName(ex.get("look", ""))
 		var desc := InnGuest.desc(_key_of(id))          # people lane: a body and face like everybody else's
@@ -252,7 +264,6 @@ func spawn_npcs(mat: Material, glow: Material) -> void:
 		host.add_actor(npc)
 		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
 		npc.go_away()
-	refresh_schedule(true)
 
 
 func _key_of(id: int) -> StringName:
@@ -402,15 +413,20 @@ func _slide_off_heads() -> void:
 		# resting on another body from above (on its head or the round of its shoulders, on the floor or perched
 		# on a contact too steep to count as floor: such a body was left wedged 1.4 m up beside the other's head)
 		var under: RigActor = null
+		var floor_contact := false
 		for i in a.get_slide_collision_count():
 			var k := a.get_slide_collision(i)
 			var o = k.get_collider()
+			if k.get_normal().y > 0.2:
+				floor_contact = true
 			if k.get_normal().y > 0.2 and o is RigActor and o != a and a.global_position.y > (o as RigActor).global_position.y + 0.6:
 				under = o
 				break
-		# wedged between a head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel
-		# 49) the frame's only reported contact is the ceiling: ask what is right under the feet
-		if under == null and a.is_on_floor() and a.get_slide_collision_count() > 0:
+		# No floor contact reported but on the floor: ask what is right under the feet. Two cases: wedged between a
+		# head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel 49) the frame's
+		# only contact is the ceiling; and a body at rest on a head (velocity 0, kept there by floor snap, which
+		# reports no slide collision: a player dropped on seated Brannoc stayed 1.6 m up for good).
+		if under == null and a.is_on_floor() and not floor_contact:
 			var kc := KinematicCollision3D.new()
 			if a.test_move(a.global_transform, Vector3(0, -0.05, 0), kc):
 				var o2 = kc.get_collider()

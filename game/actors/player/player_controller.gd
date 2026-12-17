@@ -588,9 +588,10 @@ func _update_vm(dt: float) -> void:
 			_layer_all(actor.weapon, FP_HIDE_LAYER)
 		if vm.family != actor.family:
 			vm.set_family(actor.family)
-	# combat-anim: in the saddle the hands are on the reins (shown); hidden while climbing on or off.
-	vm.set_shown(view == &"fp" and not actor.is_down() and (actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5))
-		and not actor.anim.mount_active() and not actor.yielded)
+	# combat-anim: in the saddle the hands are on the reins (shown); hidden while climbing on or off. And only before the
+	# player's own lens: in a talk another one looks, and their hands would hang in its corner.
+	vm.set_shown(view == &"fp" and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
+		and (actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)) and not actor.anim.mount_active() and not actor.yielded)
 	vm.update(cam, dt)
 
 
@@ -953,7 +954,7 @@ func _update_actor_fade(dt: float) -> void:
 	if is_locked():
 		keep.append(lock.current().get("node", null))
 	var chest := actor.global_position + Vector3(0.0, 1.0 * body_scale, 0.0)
-	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree(), cam.global_position, chest, actor.rig, keep)
+	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree() and cam.is_current(), cam.global_position, chest, actor.rig, keep)
 
 
 func _exit_tree() -> void:

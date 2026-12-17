@@ -1,7 +1,8 @@
 class_name HorseBody
 extends Node3D
-## A rideable horse (lane prod-mount, docs/slice/prod-mount/README.md): one voxel model in gait frames
-## (data/ai/voxel_props.json horse_*), moved over the valley's ground by its own little simulation.
+## A rideable horse (lane prod-mount, docs/slice/prod-mount/README.md), moved over the valley's ground by its own
+## little simulation and drawn as a living animal (CreatureRig, data/creatures/horse.json; docs/prod/creatures/):
+## jointed legs that keep their hooves where they land, a mane and tail that swing, ears and eyes of her own.
 ##
 ## Riding: the rider's commands (RigActor.move_dir / sprint / want_crouch, which the PlayerController sends as it
 ## always does) are the reins. Forward asks for a trot, sprint for a canter that breaks into a gallop when held,
@@ -24,11 +25,14 @@ signal arrived
 signal footfall(beat: int, gait: StringName)
 
 const S := 1.0 / 16.0
-const MODEL := "horse"
 const BODY_HALF := 1.1               # m from the middle of the body to the chest
 const PROBE_NEAR := 0.6
 const PROBE_FAR := 1.5
 const WALL_RAY_Y := 0.9
+const FOOT_SOLE := Vector3(0.0, -2.0, 0.8)      # the ball of the rider's foot and the middle of his fist, voxels from
+const FIST := Vector3(0.0, -1.5, 0.4)           # the foot and hand bones
+const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
+const REIN_REACH := 9.0
 const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated hips, until it is measured
 ## mount-b: when in the stride (phase 0..1, one `_a`/`_b` frame pair) each hoof lands. Beat 0 is on the swap to the
 ## `_a` frame. Walk: four even beats; trot: two diagonal pairs, one on each frame; canter: three beats close
@@ -40,9 +44,13 @@ const BEATS := {&"walk": [0.0, 0.25, 0.5, 0.75], &"trot": [0.0, 0.5], &"canter":
 const SOLID_BODY := AABB(Vector3(-0.3, 0.25, -1.05), Vector3(0.6, 1.4, 2.0))
 const SOLID_HEAD := AABB(Vector3(-0.2, 1.2, 0.9), Vector3(0.4, 1.0, 0.55))
 const SOLID_RECHECK_S := 0.25
+const FAR_M := 90.0                  # beyond this nobody sees her breathe
+const CLIP_OF := {&"walk": "walk", &"trot": "trot", &"canter": "canter", &"gallop": "gallop"}
 
 var horse_id := "bramble"
 var horse_name := "Bramble"
+var species := "horse"
+var tack: Array = []
 var owner_slot := -1
 var terrain: HorseTerrain = null
 var visuals := true
@@ -70,14 +78,20 @@ var idle_t := 0.0
 var solid := false
 var footfalls := 0
 
-var _mesh: MeshInstance3D = null
+var rig: CreatureRig = null          # her body (posed without visuals too: the seat moves with her back)
+var _dressed := true                 # wearing her tack
+var _idle_clip := "stand"
+var _idle_left := 4.0
+var _idle_n := 0
+var _turning := false
 var _solid_body: StaticBody3D = null
 var _solid_wait := 0.0
 var _frame := ""
 var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
-var _bob := 0.0
+var _friend: Node3D = null
+var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
 var _last_grade := 0.0
@@ -90,6 +104,7 @@ var _detour_clear := 0.0
 
 
 func _init() -> void:
+	add_to_group(&"horses")              # YardAnimals keeps the dogs out from under her
 	process_physics_priority = 20        # after the actors (RigActor ticks at 0): the rider is placed last
 
 
@@ -98,16 +113,16 @@ func setup(p_id: String, p_terrain: HorseTerrain, p_visuals: bool) -> void:
 	horse_name = String(MountData.horse(p_id).get("name", p_id.capitalize()))
 	terrain = p_terrain
 	visuals = p_visuals
-	var mk: Dictionary = AiVoxelModels.model(MODEL + "_stand").get("markers", {})
-	var sd: Array = mk.get("saddle", [0, 28, -1])
-	_seat = Vector3(float(sd[0]) + 0.5, float(sd[1]), float(sd[2]) + 0.5) * S
+	var hd := MountData.horse(p_id)
+	species = String(hd.get("species", "horse"))
+	tack = hd.get("tack", []) as Array
+	rig = CreatureRig.new()
+	rig.name = "Horse"
+	rig.setup(species, tack, String(hd.get("coat", "")), absi(p_id.hash()) % 9973 + 1, visuals)
+	add_child(rig)
+	_seat = rig.point("seat")
 	stamina = MountData.rf("stamina_max", 100.0)
-	if visuals:
-		_mesh = MeshInstance3D.new()
-		_mesh.name = "HorseMesh"
-		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		add_child(_mesh)
-		_set_frame("stand")
+	_set_frame("stand")
 
 
 func forward() -> Vector3:
@@ -132,7 +147,7 @@ func place(p: Vector3, yaw: float) -> void:
 
 ## The saddle's seat in the world (where the rider's hips sit).
 func seat_world() -> Vector3:
-	return global_transform * _seat
+	return global_transform * (rig.point("seat") if rig != null else _seat)
 
 
 func velocity() -> Vector3:
@@ -143,6 +158,7 @@ func velocity() -> Vector3:
 
 func _physics_process(dt: float) -> void:
 	tick(dt)
+	animate(dt)
 
 
 func tick(dt: float) -> void:
@@ -181,8 +197,7 @@ func _rest(dt: float) -> void:
 	yaw_rate = 0.0
 	gait = &"halt"
 	_stamina(dt)
-	if visuals:
-		_set_frame("stand")
+	_set_frame("stand")
 
 
 ## Sets her off toward `target` (the caller), on her own legs over the ground.
@@ -392,7 +407,7 @@ func _apply_frame(dt: float) -> void:
 	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
 	var fr := String(gd.get("frame", "stand"))
 	if fr == "stand":
-		_set_frame("graze" if (idle_t > 6.0 and fmod(idle_t, 14.0) > 6.0 and mode == &"idle") else "stand")
+		_set_frame("graze" if _idle_clip == "graze" else "stand")
 	else:
 		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
 	_beats(was, _phase)                  # mount-b: after the swap, so a hoof lands on the frame it is drawn in
@@ -414,19 +429,129 @@ func _apply_visual(dt := 0.0) -> void:
 
 
 func _set_frame(f: String) -> void:
-	if f == _frame:
-		return
-	_frame = f                           # kept without visuals too: the rider's tests read which frame she is in
-	if _mesh != null:
-		_mesh.mesh = AiVoxelModels.mesh(MODEL + "_" + f)
+	_frame = f
 
 
+## Where in her stride she is, in words: "stand", "graze", or a gait's first or second half ("walk_a", "run_b").
 func frame() -> String:
 	return _frame
 
 
 func draw_meshes() -> int:
-	return 1 if (_mesh != null and _mesh.visible and visible and _mesh.mesh != null) else 0
+	return 1 if (rig != null and rig.skin != null and rig.skin.visible and visible) else 0
+
+
+## Moves her body: the gait on its beats, or what a horse does with her time when nothing is asked of her.
+func animate(dt: float) -> void:
+	if rig == null:
+		return
+	if not visuals and rider == null:
+		return
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if rider == null and cam != null and cam.global_position.distance_squared_to(global_position) > FAR_M * FAR_M:
+		return
+	if visuals and _dressed != (mode != &"stabled"):
+		_dressed = mode != &"stabled"
+		rig.dress(species, tack if _dressed else [])
+	if rider != _had_rider:
+		_had_rider = rider
+		if rider != null:
+			befriend(rider)
+			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
+		else:
+			rig.let_go()
+			rig.jolt(Vector3(5.0, 3.0, -16.0))
+		_idle_left = 2.5
+	rig.speed = speed
+	rig.turn_rate = yaw_rate
+	var winded := clampf(1.0 - stamina / maxf(1.0, MountData.rf("blown_until", 35.0)), 0.0, 1.0)
+	rig.droop = winded if gait in [&"halt", &"walk"] else 0.0
+	rig.ears_back = 0.55 if gait == &"gallop" else (0.8 if refusal != &"" else winded * 0.4)
+	rig.rein = Vector3(-0.12 if speed < -0.05 else 0.0, yaw_rate * 0.28, 0.0)
+	var moving := CLIP_OF.has(gait) and speed > 0.0
+	_turning = not moving and (absf(yaw_rate) > 0.12 or absf(speed) > 0.1)
+	if moving:
+		rig.play(String(CLIP_OF[gait]), 0.3, _phase)
+		rig.set_phase(_phase)
+		_idle_clip = "stand"
+		_idle_left = 3.0
+	elif _turning:
+		rig.play("walk", 0.25)
+	else:
+		_idle(dt, cam)
+	rig.advance(dt, moving)
+	if rider != null and is_instance_valid(rider) and mode == &"ridden":
+		_place_rider()
+		_meet_rider()
+
+
+## Standing: she looks about, rests a hind leg, crops the grass when she is loose, shakes herself, and puts her nose
+## out to somebody she knows who stands by her head.
+func _idle(dt: float, cam: Camera3D) -> void:
+	rig.look_at_point = Vector3.INF
+	var near := 1e9
+	if cam != null and rider == null:
+		var who := _friend if _friend != null and is_instance_valid(_friend) else null
+		if who != null:
+			near = who.global_position.distance_to(global_position + forward() * 1.5)
+			if near < 7.0 and _idle_clip != "graze":
+				rig.look_at_point = who.global_position + Vector3(0.0, 1.35, 0.0)
+	_idle_left -= dt
+	if _idle_left <= 0.0:
+		_idle_n += 1
+		var r := CreaturePainter.hash01(owner_slot + 7, _idle_n, 517)
+		var next := "stand"
+		_idle_left = 4.0 + r * 4.0
+		if rider != null:
+			next = "shake" if r > 0.82 else ("paw" if r < 0.12 else "stand")
+		elif near < 1.5 and _idle_clip != "nuzzle":
+			next = "nuzzle"
+		elif mode == &"idle" and idle_t > 6.0 and near > 2.5 and r < 0.5:
+			next = "graze"
+			_idle_left = 7.0 + r * 10.0
+		elif r > 0.9:
+			next = "shake"
+		elif r > 0.6:
+			next = "rest"
+			_idle_left = 9.0
+		_idle_clip = next
+		if next in ["shake", "paw", "nuzzle"]:
+			rig.play(next, 0.2, -1.0, true)
+			return
+	if _idle_clip in ["shake", "paw", "nuzzle", "neigh"]:
+		if not rig.done():
+			return
+		_idle_clip = "stand"
+	rig.play(_idle_clip, 0.9 if _idle_clip in ["graze", "rest"] or rig.clip() in ["graze", "rest"] else 0.4)
+	_set_frame("graze" if _idle_clip == "graze" else "stand")
+
+
+## Something she does once, in time with her voice: "neigh", "shake". Only while she stands.
+func express(what: String) -> void:
+	if rig == null or absf(speed) > 0.1 or not rig.motion.clips.has(what):
+		return
+	_idle_clip = what
+	_idle_left = 4.0
+	rig.play(what, 0.15, -1.0, true)
+
+
+## Whoever rode her last, or owns her: she watches for him.
+func befriend(a: Node3D) -> void:
+	_friend = a
+
+
+## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
+func _meet_rider() -> void:
+	if rider.rig == null:
+		return
+	var inv := rig.global_transform.affine_inverse()
+	for sd: String in ["l", "r"]:
+		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
+		if f is Node3D:
+			rig.pull("stirrup_" + sd, inv * ((f as Node3D).global_transform * (FOOT_SOLE * S)), STIRRUP_REACH)
+		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
+		if h is Node3D:
+			rig.pull("rein_" + sd, inv * ((h as Node3D).global_transform * (FIST * S)), REIN_REACH)
 
 
 # ------------------------------------------------------------------ mount-b: footfalls, a solid body
@@ -540,11 +665,7 @@ func _place_rider() -> void:
 		var h := (par.global_transform * (rider.rig.rest[&"hips"] as Vector3)).y - rider.global_position.y
 		if h > 0.1 and h < 1.2:
 			_hip_h = h
-	# The saddle's bounce under the rider, up off the seat and back (her frames do not move the saddle, so he never
-	# goes below it); the trot's is small (the rider posts), at the gallop his knees take most of it.
-	var amp := {&"trot": 0.02, &"canter": 0.045, &"gallop": 0.03}.get(gait, 0.0) as float
-	_bob = (0.5 + 0.5 * sin(_phase * TAU * 2.0)) * amp
-	var seat := seat_world() + Vector3(0.0, _bob, 0.0)
+	var seat := seat_world()                 # her back carries the seat: it rises and pitches with the gait
 	rider.global_transform = Transform3D(Basis(Vector3.UP, heading), seat - Vector3(0.0, _hip_h, 0.0))
 	rider.velocity = velocity()
 	rider.face_yaw = heading
