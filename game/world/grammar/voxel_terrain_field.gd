@@ -59,6 +59,10 @@ var build_steps := {}              # design_ms, tiles_ms, bumps_ms of the last b
 ## half extents is a rectangle (radius is then unused). Given to build().
 var pads: Array = []
 var _tile_pads: Array = []
+## P1 perf: the cache file this field's tiles are ("ship:<name>" or "user:<name>"; "" uncached), and its shipped
+## identity: the terrain mesh cache (VoxelOverworld) is keyed on them.
+var source_key := ""
+var ship_identity := ""
 
 var _seg_a := PackedVector2Array()
 var _seg_b := PackedVector2Array()
@@ -81,10 +85,13 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	build_steps = {"cached": false}
 	# P1 perf: on a miss, the copy shipped in the package for the default world (keyed by content, not scripts).
 	var ship_id := _ship_identity(pad_list)
+	ship_identity = ship_id
+	source_key = "user:" + cache_path.get_file() if cache_path != "" else ""
 	var shipped := _Shipped.find("field", ship_id) if cache_path != "" else ""
 	if shipped != "" and (cache_path == "" or not FileAccess.file_exists(cache_path)) and _cache_read(shipped):
 		build_steps["cached"] = true
 		build_steps["shipped"] = true
+		source_key = "ship:" + shipped.get_file()
 	elif cache_path == "" or _Shipped.baking() or not _cache_read(cache_path):
 		var t1 := Time.get_ticks_msec()
 		_build_design_grids()

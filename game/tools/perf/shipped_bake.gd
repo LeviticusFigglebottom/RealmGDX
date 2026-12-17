@@ -1,6 +1,6 @@
 extends RefCounted
 ## P1 perf: bakes the caches shipped in the package (core/shipped_cache.gd) for the default New Journey: the valley
-## of seed 1 (voxel field and every craft prefab) and the inn's dungeon volume, into REALM_BAKE_SHIPPED. While it is
+## of seed 1 (voxel field, its terrain meshes and every craft prefab) and the inn's dungeon volume, into REALM_BAKE_SHIPPED. While it is
 ## set the loaders skip their user:// caches, build, and copy what they wrote. Writes manifest.json last.
 ## Used by tools/perf/bake_shipped_cache.gd (tools/ci/shipped_cache_check.sh) and tests/prod_perf/test_shipped_cache_fresh.gd.
 
@@ -54,7 +54,7 @@ static func bake(tree: SceneTree) -> Dictionary:
 	var f := FileAccess.open(dir.path_join(_Shipped.MANIFEST), FileAccess.WRITE)
 	f.store_string(JSON.stringify(man, "\t", true) + "\n")
 	f.close()
-	var ok := kinds.has("field") and kinds.has("craft") and kinds.has("dungeon")
+	var ok := kinds.has("field") and kinds.has("terrain") and kinds.has("craft") and kinds.has("dungeon")
 	return {"ok": ok, "files": files, "bytes": total, "kinds": kinds, "ms": Time.get_ticks_msec() - t0,
 		"error": "" if ok else "a kind is missing: %s" % str(kinds)}
 

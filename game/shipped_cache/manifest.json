@@ -1,5 +1,5 @@
 {
-	"bytes": 5817699,
+	"bytes": 30771978,
 	"content_version": 1,
 	"files": {
 		"craft_12a2c0a303383c2cdbfd1695.bin": {
@@ -53,6 +53,10 @@
 		"field_da489c2ab6eabc5b91cd9630.bin": {
 			"bytes": 3423650,
 			"sha256": "d22faa3386dc5df77d76ffba7c2a3144b68bf6fe7ce30e69b13b4a47ff78112b"
+		},
+		"terrain_21fd13269db647623197c1e9.bin": {
+			"bytes": 24954279,
+			"sha256": "1f65f879e350cea94c4c91405e87d9da84c1272feb868996d9b4e6f2f0705d13"
 		}
 	},
 	"seed": 1

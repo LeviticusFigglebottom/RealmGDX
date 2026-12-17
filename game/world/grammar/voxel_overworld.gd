@@ -11,6 +11,7 @@ const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
+const _Shipped := preload("res://core/shipped_cache.gd")
 const CELL_M := 64.0
 const ALBEDO_GAIN := 0.5
 
@@ -87,6 +88,8 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
 	bank = Bank.new()
 	if not visuals:
+		if _Shipped.baking():
+			_bake_terrain()           # P1 perf: a headless bake still makes the terrain mesh cache it ships
 		bank.start()
 		_build_dressing()
 		_build_flora()
@@ -95,6 +98,7 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# P1 perf: the far ring's rows start on workers now (they read only the landscape), and the craft prefabs' meshes
 	# are read back while the main thread waits on the terrain's workers (LoadTrace.idle).
 	_start_far_rows()
+	_start_terrain_read()
 	_reads_job = landscape.craft_job
 	if _reads_job != null:
 		LoadTrace.idle.append(_read_ready_prefab)
@@ -107,16 +111,20 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	_build_dressing(func() -> void:
 		var tb := Time.get_ticks_msec()
 		var lt := Time.get_ticks_usec()
-		_build_far_ring()
+		_start_far_quads()                    # P1 perf: the ring's quads on a worker while the water is built
 		LoadTrace.add("overworld.far_ring", lt)
 		var tw := Time.get_ticks_msec()
 		_build_water()
 		stats["water_ms"] = Time.get_ticks_msec() - tw
+		lt = Time.get_ticks_usec()
+		_finish_far_ring()
+		LoadTrace.add("overworld.far_ring_finish", lt)
 		between_ms[0] = Time.get_ticks_msec() - tb)
 	stats["dressing_ms"] = Time.get_ticks_msec() - t0 - int(between_ms[0])
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
+	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
 	return stats
 
 
@@ -127,25 +135,20 @@ func _build_terrain() -> void:
 	add_child(_terrain_root)
 	var n := F.TILES * F.TILES
 	var out: Array = []
-	out.resize(n)
-	var fld := field
 	var relief := PackedFloat32Array()
-	relief.resize(n)
-	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
-		var a: Array = M.build_tile(fld, t)
-		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
-		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-		var lo := INF
-		var hi := -INF
-		for k in range(0, vv.size(), 7):
-			lo = minf(lo, vv[k].y)
-			hi = maxf(hi, vv[k].y)
-		relief[t] = hi - lo if not vv.is_empty() else 0.0
-		out[t] = a,
-		n, -1, true, "voxel terrain mesh")
 	var lt := Time.get_ticks_usec()
-	LoadTrace.wait_group(grp)
-	LoadTrace.add("overworld.terrain_mesh_wait", lt)
+	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
+	LoadTrace.add("overworld.terrain_cache_read", lt)
+	if not hit.is_empty():
+		out = hit["out"]
+		relief = hit["relief"]
+		stats["terrain_cache"] = String(hit["from"])
+	else:
+		out.resize(n)
+		relief.resize(n)
+		_mesh_terrain(out, relief)
+		stats["terrain_cache"] = "built"
+		_start_terrain_write(out, relief)
 	lt = Time.get_ticks_usec()
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
@@ -201,6 +204,182 @@ func _build_terrain() -> void:
 	stats["terrain_tiles"] = n
 
 
+## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
+func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
+	var fld := field
+	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
+		var a: Array = M.build_tile(fld, t)
+		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
+		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var lo := INF
+		var hi := -INF
+		for k in range(0, vv.size(), 7):
+			lo = minf(lo, vv[k].y)
+			hi = maxf(hi, vv[k].y)
+		relief[t] = hi - lo if not vv.is_empty() else 0.0
+		out[t] = a,
+		out.size(), -1, true, "voxel terrain mesh")
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_group(grp)
+	LoadTrace.add("overworld.terrain_mesh_wait", lt)
+
+
+# ------------------------------------------------------------------ terrain mesh cache
+# P1 perf: the terrain's mesh arrays (64 tiles, about 1.8 s of worker time) are kept on disk beside the field they
+# were made from. The key is the field's own cache file (its name already carries the field's inputs: scripts, or the
+# shipped content version, identity and data hash), the mesher's source and TERRAIN_CACHE_VERSION. A field read from
+# the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
+# user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
+
+const TERRAIN_CACHE_VERSION := 1
+const TERRAIN_MAGIC := 0x56544D31       # "VTM1"
+const TERRAIN_CACHE_PREFIX := "voxel_terrain_"
+const TERRAIN_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
+	Mesh.ARRAY_INDEX]
+const MESHER_SCRIPT := "res://world/grammar/voxel_terrain_mesher.gd"
+
+var _terrain_read := {}
+var _terrain_write := -1
+
+
+## The user cache file for this field's terrain, or "" (no field cache).
+func terrain_cache_path() -> String:
+	var src := String(field.get("source_key")) if field != null else ""
+	if src == "" or OS.get_environment("REALM_NO_FIELD_CACHE") != "":
+		return ""
+	var mb := F.script_key_bytes(MESHER_SCRIPT)
+	if mb.size() < 64:
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("terrain v%d|%s|%s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src]).to_utf8_buffer())
+	ctx.update(mb)
+	return "%s/%s%s.bin" % [F.CACHE_DIR, TERRAIN_CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+func _start_terrain_read() -> void:
+	_terrain_read = {}
+	var path := terrain_cache_path()
+	if path == "" or _Shipped.baking():
+		return
+	var paths: Array[String] = [path]
+	var from: Array[String] = ["user"]
+	if String(field.get("source_key")).begins_with("ship:"):
+		var sp := _Shipped.find("terrain", String(field.get("ship_identity")))
+		if sp != "":
+			paths.push_front(sp)
+			from.push_front("shipped")
+	var out: Array = [{}]
+	var n := F.TILES * F.TILES
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for k in paths.size():
+			var got := _terrain_file_read(paths[k], n)
+			if not got.is_empty():
+				got["from"] = from[k]
+				out[0] = got
+				return, true, "voxel terrain cache read")
+	_terrain_read = {"task": task, "out": out}
+
+
+func _take_terrain_read() -> Dictionary:
+	if _terrain_read.is_empty():
+		return {}
+	LoadTrace.wait_task(int(_terrain_read["task"]))
+	var got: Dictionary = (_terrain_read["out"] as Array)[0]
+	_terrain_read = {}
+	return got
+
+
+## {out, relief} from one cache file, or {} (missing, short or not this format). Pure (a worker runs it).
+static func _terrain_file_read(path: String, n: int) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
+		return {}
+	var out: Array = []
+	out.resize(n)
+	var relief := PackedFloat32Array()
+	relief.resize(n)
+	for t in n:
+		relief[t] = f.get_float()
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		for slot: int in TERRAIN_SLOTS:
+			var sz := f.get_32()
+			var b := f.get_buffer(sz)
+			if b.size() != sz:
+				return {}
+			match slot:
+				Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL: a[slot] = b.to_vector3_array()
+				Mesh.ARRAY_COLOR: a[slot] = b.to_color_array()
+				Mesh.ARRAY_TEX_UV: a[slot] = b.to_vector2_array()
+				Mesh.ARRAY_INDEX: a[slot] = b.to_int32_array()
+		out[t] = a
+	if f.get_32() != TERRAIN_MAGIC:
+		return {}
+	return {"out": out, "relief": relief}
+
+
+## Written on a worker beside its final name and renamed (two processes cannot tear it); copied in while baking.
+func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
+	var path := terrain_cache_path()
+	if path == "":
+		return
+	var ship_id := String(field.get("ship_identity"))
+	var n := out.size()
+	_terrain_write = WorkerThreadPool.add_task(func() -> void:
+		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
+		var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
+		var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+		if f == null:
+			return
+		f.store_32(TERRAIN_MAGIC)
+		f.store_32(TERRAIN_CACHE_VERSION)
+		f.store_32(n)
+		for t in n:
+			f.store_float(relief[t])
+			var a: Array = out[t]
+			for slot: int in TERRAIN_SLOTS:
+				var b: PackedByteArray = a[slot].to_byte_array() if a[slot] != null else PackedByteArray()
+				f.store_32(b.size())
+				f.store_buffer(b)
+		f.store_32(TERRAIN_MAGIC)
+		f.close()
+		var dir := DirAccess.open(F.CACHE_DIR)
+		if dir == null:
+			return
+		if dir.rename(tmp.get_file(), path.get_file()) != OK:
+			dir.remove(tmp.get_file())
+			return
+		_Shipped.bake_copy("terrain", ship_id, path)
+		var olds: Array = []
+		for fname in dir.get_files():
+			if fname.begins_with(TERRAIN_CACHE_PREFIX) and fname.ends_with(".bin"):
+				olds.append([FileAccess.get_modified_time(F.CACHE_DIR + "/" + fname), fname])
+		olds.sort()
+		for k in maxi(olds.size() - F.CACHE_KEEP, 0):
+			dir.remove(String(olds[k][1])), true, "voxel terrain cache write")
+
+
+func _finish_terrain_write() -> void:
+	if _terrain_write >= 0:
+		WorkerThreadPool.wait_for_task_completion(_terrain_write)
+		_terrain_write = -1
+
+
+## A headless bake (no visuals) meshes the terrain only to write its cache.
+func _bake_terrain() -> void:
+	M.ensure_tables()
+	var out: Array = []
+	out.resize(F.TILES * F.TILES)
+	var relief := PackedFloat32Array()
+	relief.resize(out.size())
+	_mesh_terrain(out, relief)
+	_start_terrain_write(out, relief)
+	_finish_terrain_write()
+
+
 # ------------------------------------------------------------------ far ring (256 m .. 1024 m): 8 m cells, 4 m steps
 
 const RING_CELL := 8.0
@@ -213,6 +392,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 
 ## P1 perf: the far ring's rows (heights and top colours) are computed on workers from the start of build().
 var _far := {}
+var _far_q := {}
 
 
 func _start_far_rows() -> void:
@@ -245,6 +425,12 @@ func _start_far_rows() -> void:
 
 
 func _build_far_ring() -> void:
+	_start_far_quads()
+	_finish_far_ring()
+
+
+## P1 perf: waits for the ring's rows, then makes its quads on a worker (_far_quads); _finish_far_ring adds the mesh.
+func _start_far_quads() -> void:
 	if _far.is_empty():
 		_start_far_rows()
 	var grp: int = _far["grp"]
@@ -254,7 +440,32 @@ func _build_far_ring() -> void:
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops), true, "voxel far ring quads")
+	_far_q = {"task": task, "out": out}
+
+
+func _finish_far_ring() -> void:
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_task(int(_far_q["task"]))
+	var arrays: Array = (_far_q["out"] as Array)[0]
+	_far_q = {}
+	LoadTrace.add("far_ring.quads_wait", lt)
 	lt = Time.get_ticks_usec()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, material())
+	var mi := MeshInstance3D.new()
+	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	stats["ring_verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	LoadTrace.add("far_ring.quads_mesh", lt)
+
+
+## The ring's top and side quads as mesh arrays, from its rows. Pure (a worker runs it).
+static func _far_quads(rows: Array, tops: Array) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -317,16 +528,7 @@ func _build_far_ring() -> void:
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material())
-	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	stats["ring_verts"] = v.size()
-	LoadTrace.add("far_ring.quads_mesh", lt)
+	return arrays
 
 
 ## A far-ring cell's top colour (its sides are this * 0.985). Pure; the ring's worker rows call it.

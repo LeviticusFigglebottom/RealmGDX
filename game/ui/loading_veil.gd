@@ -365,6 +365,8 @@ func prewarm_pipelines() -> int:
 	sc.make_current()
 	var frames := 0
 	var tree := get_tree()
+	var per: Array[String] = []          # each frame: ms, process ms, physics ms (door_perf reads them)
+	var tf := Time.get_ticks_usec()
 	for h in SWEEP_HEADINGS:
 		var yaw := yaw0 + TAU * float(h) / float(SWEEP_HEADINGS)
 		var pitch := -0.25 if h % 2 == 0 else 0.1
@@ -373,6 +375,10 @@ func prewarm_pipelines() -> int:
 			var before := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
 			await RenderingServer.frame_post_draw
 			frames += 1
+			var now := Time.get_ticks_usec()
+			per.append("%d/%d/%d" % [(now - tf) / 1000, int(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0),
+				int(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)])
+			tf = now
 			if int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) == before:
 				break
 		if frames >= SWEEP_MAX_FRAMES:
@@ -382,7 +388,7 @@ func prewarm_pipelines() -> int:
 	sc.queue_free()
 	await tree.process_frame
 	var n := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) - d0
-	last_sweep = {"frames": frames, "draw_compiles": n, "ms": Time.get_ticks_msec() - t0}
+	last_sweep = {"frames": frames, "draw_compiles": n, "ms": Time.get_ticks_msec() - t0, "per_frame": per}
 	return n
 
 
