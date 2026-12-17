@@ -156,25 +156,6 @@ static func _strip_comments_and_strings(src: String) -> String:
 	return out
 
 
-## A spot 1.4 m from `center` on the side with the most room from residents, the hero turned to face it.
-func _clear_side(h: HamletDemo, center: Vector3) -> Vector3:
-	var best := center + Vector3(0.0, 0.1, 1.4)
-	var best_room := -1.0
-	for k in 8:
-		var a := TAU * float(k) / 8.0
-		var p := center + Vector3(sin(a) * 1.4, 0.1, cos(a) * 1.4)
-		var room := INF
-		for n: Variant in h.npc_actors:
-			if n is Node3D and is_instance_valid(n):
-				room = minf(room, Vector2(p.x, p.z).distance_to(Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z)))
-		if room > best_room:
-			best_room = room
-			best = p
-	var d := center - best
-	h.player_actor.set("face_yaw", atan2(d.x, d.z))
-	return best
-
-
 func _run() -> void:
 	print("==========================================================================")
 	print("WAVE 7 BELORGARD HAMLET LIVE INTERACTIVE STATIONS VERIFICATION SUITE")
@@ -320,9 +301,25 @@ func _run() -> void:
 
 	# Move player beside Notice Board and press canonical `interact` InputMap action!
 	var nb_pos: Vector3 = stations.get_station("hamlet_notice_board")["world_pos"] as Vector3
-	# Residents work at the market now (lane scenes, round four): stand on a side of the board with no resident
-	# nearer than the board, facing it, so `interact` means the board (the nearer thing wins, as the prompt says).
-	hamlet_node.player_actor.global_position = _clear_side(hamlet_node, nb_pos)
+	hamlet_node.player_actor.global_position = nb_pos + Vector3(0.0, 0.1, 1.4)
+	hamlet_node.player_actor.face_yaw = PI  # looking at the board (it stands 1.4 m to -z)
+	# A resident who stops right in front of the board, between it and the player, must not take the key from it
+	# (lane scenes: the key goes to what the player looks at, and a fixed board beats a passer-by at the centre).
+	var by_board: HamletNpcActor = null
+	for n_v: Variant in hamlet_node.npc_actors:
+		if n_v is HamletNpcActor and is_instance_valid(n_v) and (n_v as HamletNpcActor).is_visible_in_tree():
+			by_board = n_v
+			break
+	if by_board != null:
+		by_board.global_position = nb_pos + Vector3(0.3, 0.0, 0.6)
+	var aim := hamlet_node.interact_target()
+	_gate(
+		"W7H-08b",
+		by_board != null and String(aim.get("site_id", "")) == "hamlet_notice_board"
+		and String(hamlet_node.hamlet_prompt_pairs()[0][1]).find("notice board") >= 0,
+		"A resident standing in front of the Notice Board does not take the interact key or the prompt from it",
+		"resident=%s target=%s" % [by_board != null, String(aim.get("id", ""))]
+	)
 	var prox := stations.update_proximity(hamlet_node.player_actor.global_position, false)
 	var prompt_vis := stations.get_prompt_panel() != null and stations.get_prompt_panel().visible
 	_gate(

@@ -39,6 +39,9 @@ const SCHEMA_FORMAT := "realm_hamlet_activity_stations/1"
 const SCHEMA_VERSION := 1
 const SOUNDS_CATALOG_PATH := "res://audio/sounds.json"
 const INTERACT_RADIUS_M := 4.2
+## Least distance (voxels, 1/16 m) from a station's centre to the travel post: 4 m, so the hearth's apron and the
+## post's arms stand about 2.5 m apart.
+const POST_CLEAR_VOX := 64.0
 const MAX_SLOT_ID := 254
 const MAX_AUDIO_RECEIPTS := 96
 
@@ -758,6 +761,9 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 
 	var road_segs: Array = hamlet.get("road_segs", []) as Array
 	var chosen_vox: Array[Vector2i] = []
+	# The travel post stands by the spawn (RealmTravelWaypost3D): no station within POST_CLEAR_VOX of it, so its
+	# arms read from the green (the wayfarer's hearth stood against it, lane scenes round six).
+	var post_cell := RealmTravelWaypost3D.hamlet_post_cell(sp)
 
 	for st_id: String in STATION_ORDER:
 		var def: Dictionary = STATION_DEFS[st_id]
@@ -770,7 +776,8 @@ func build_stations(world: HamletWorld, hamlet: Dictionary, build_visuals: bool 
 			house_rects,
 			prop_rects,
 			road_segs,
-			chosen_vox
+			chosen_vox,
+			Vector2(float(post_cell.x), float(post_cell.y))
 		)
 		chosen_vox.append(picked)
 
@@ -827,7 +834,8 @@ func _find_clear_square_spot(
 	house_rects: Array[Rect2i],
 	prop_rects: Array[Rect2i],
 	road_segs: Array,
-	existing_spots: Array[Vector2i]
+	existing_spots: Array[Vector2i],
+	post_v2: Vector2 = Vector2(-1.0e9, -1.0e9)
 ) -> Vector2i:
 	# Candidate search radiating smoothly from preferred quadrant around Belorgard's village green.
 	# Radius 44..94 vox = 2.75m..5.88m from well center (right around the open village square!).
@@ -849,6 +857,8 @@ func _find_clear_square_spot(
 				if p2.distance_to(Vector2(float(gc.x), float(gc.z))) < 34.0:
 					continue
 				if p2.distance_to(spawn_v2) < 28.0:
+					continue
+				if p2.distance_to(post_v2) < POST_CLEAR_VOX:
 					continue
 				# 2. Well spaced from already-placed stations (min 36 vox = 2.25m apart)
 				var too_close_st := false
@@ -1222,6 +1232,16 @@ func find_nearest_station(world_pos: Vector3, max_dist_m: float = INTERACT_RADIU
 			best = s.duplicate(true)
 			best["distance_m"] = d
 	return best
+
+
+## The stations as InteractPick candidates (fixed things, reach INTERACT_RADIUS_M).
+func pick_sites() -> Array:
+	var out: Array = []
+	for s: Dictionary in _stations:
+		out.append({"id": "station:" + String(s["id"]), "kind": "station", "site_id": String(s["id"]),
+			"short_label": String(s.get("short_label", "")), "pos": s["world_pos"] as Vector3,
+			"reach": INTERACT_RADIUS_M, "fixed": true})
+	return out
 
 
 func get_prompt_panel() -> PanelContainer:

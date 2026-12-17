@@ -119,8 +119,9 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 						base_sp = anch["spawn_road"] as Vector3i
 				var hnx := int(hw.get("nx")) if hw.get("nx") != null else 512
 				var hnz := int(hw.get("nz")) if hw.get("nz") != null else 512
-				var hx := clampi(base_sp.x + 22, 16, maxi(16, hnx - 16))
-				var hz := clampi(base_sp.z + 18, 16, maxi(16, hnz - 16))
+				var hcell := hamlet_post_cell(base_sp)
+				var hx := clampi(hcell.x, 16, maxi(16, hnx - 16))
+				var hz := clampi(hcell.y, 16, maxi(16, hnz - 16))
 				var hy := base_sp.y
 				var hground: Variant = hw.get("ground")
 				if hground is PackedInt32Array and not (hground as PackedInt32Array).is_empty():
@@ -196,6 +197,11 @@ func build_waypost(
 		"arm_count": WAYPOST_ARMS.size(),
 		"visuals_built": build_visuals,
 	}
+
+
+## The hamlet post's cell (x, z) beside the road's spawn point; the hamlet's stations keep clear of it.
+static func hamlet_post_cell(spawn_road: Vector3i) -> Vector2i:
+	return Vector2i(spawn_road.x + 22, spawn_road.z + 18)
 
 
 ## Returns true if `query_pos` is within interaction reach of the grounded Waypost.

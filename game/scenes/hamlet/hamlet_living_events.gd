@@ -1644,6 +1644,21 @@ func update_proximity(world_pos: Vector3, suppressed: bool = false) -> Dictionar
 	return near
 
 
+## The fair's sites as InteractPick candidates. The crier walks his round: he is reached where he stands (or at
+## his post, whichever is nearer `from`) and is not a fixed thing; the rest are.
+func pick_sites(from: Vector3) -> Array:
+	var out: Array = []
+	for e: Dictionary in _events:
+		var eid := String(e["id"])
+		var wp: Vector3 = e["world_pos"] as Vector3
+		var live := get_event_world_pos(eid)
+		var moving := live.distance_to(wp) > 0.5
+		var at := live if (moving and Vector2(from.x - live.x, from.z - live.z).length() < Vector2(from.x - wp.x, from.z - wp.z).length()) else wp
+		out.append({"id": "event:" + eid, "kind": "event", "site_id": eid, "short_label": String(e.get("short_label", "")),
+			"pos": at, "reach": INTERACT_RADIUS_M, "fixed": not moving})
+	return out
+
+
 func try_interact_nearest(world_pos: Vector3, slot_id: int = -1) -> Dictionary:
 	var sid := local_slot if slot_id < 0 else clampi(slot_id, 0, MAX_SLOT_ID)
 	if _is_pause_open():

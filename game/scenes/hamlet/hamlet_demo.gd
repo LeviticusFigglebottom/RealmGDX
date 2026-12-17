@@ -114,6 +114,8 @@ var _hud_layer: CanvasLayer
 var player_hud: PlayerHudT           # lane scenes: the player's HUD (ui/hud/scene_player_hud.gd)
 var _dev_shortcuts := false
 var _prompt_accum := 0.0
+## What the interact key means (the thing looked at; InteractPick), this slot's own memory of its last choice.
+var _interact_pick := InteractPick.new()
 var _hud_panel: PanelContainer
 var _hud_title: Label
 var _hud_stats: Label
@@ -1045,29 +1047,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if world_hud != null and world_hud.is_dialogue_open():
 		return  # WS3: the talk panel has the keys
 	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
-		# WS3: talk to the resident in front -- unless a station or fair event is nearer (lane scenes: the nearer
-		# thing wins, the same rule as the HUD prompt, so the key does what the prompt says)
-		if not _site_nearer_than_talk() and HamletTalk.of(self).interact_from_player():
+		# The thing the player looks at (InteractPick): the same choice the HUD prompt shows, so the key does what
+		# the prompt says; a resident passing in front of the notice board does not take the key from it.
+		if use_interact_target(interact_target()):
 			get_viewport().set_input_as_handled()
 			return
-		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
-		var ev_near := hamlet_events.find_nearest_event(player_actor.global_position) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
-		var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
-		if prefer_event and hamlet_events != null and is_instance_valid(hamlet_events):
-			var eres := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(eres.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
-		if hamlet_stations != null and is_instance_valid(hamlet_stations):
-			var ires := hamlet_stations.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(ires.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
-		if hamlet_events != null and is_instance_valid(hamlet_events):
-			var eres2 := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(eres2.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
 	if InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help") and player_hud != null:
 		player_hud.toggle_help()
 		get_viewport().set_input_as_handled()
@@ -1231,8 +1215,8 @@ func _update_hud() -> void:
 		_hud_hints.text = "Developer keys: T time of day · F5 fire history · H this line"
 
 
-## Lane scenes: vitals every frame; the prompt (talk first, then the nearer of a station or a fair event, as the
-## interact key decides in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
+## Lane scenes: vitals every frame; the prompt (what the player looks at, InteractPick, the same choice the
+## interact key makes in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
 func _update_player_hud(dt: float) -> void:
 	if player_hud == null or not is_instance_valid(player_hud):
 		return
@@ -1258,20 +1242,56 @@ func hamlet_prompt_pairs() -> Array:
 		return []
 	if player_actor.is_down():
 		return [[&"", "You are down."]]
-	var pos := player_actor.global_position
-	var yaw := float(player_actor.face_yaw)
-	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
-	if not who.is_empty() and not _site_nearer_than_talk():
-		var nm := _resident_name(who)
-		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
-	var st_near := hamlet_stations.find_nearest_station(pos) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
-	var ev_near := hamlet_events.find_nearest_event(pos) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
-	var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
-	var near := ev_near if prefer_event else st_near
-	if near.is_empty():
+	var t := interact_target()
+	if t.is_empty():
 		return []
-	var id := String(near.get("id", ""))
-	return [[&"interact", String(PROMPT_WORDS.get(id, String(near.get("short_label", "Use"))))]]
+	if String(t.get("kind", "")) == "talk":
+		var nm := _resident_name(t)
+		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
+	var id := String(t.get("site_id", ""))
+	return [[&"interact", String(PROMPT_WORDS.get(id, String(t.get("short_label", "Use"))))]]
+
+
+## Where the player looks, flat: the camera in third person (the hero may face elsewhere), the hero's facing in
+## first person (the view turns the hero).
+func interact_forward() -> Vector3:
+	if player_ctrl != null and player_ctrl.view == &"tp" and player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
+		var f := -player_ctrl.cam.global_basis.z
+		if Vector2(f.x, f.z).length() > 0.01:
+			return Vector3(f.x, 0.0, f.z).normalized()
+	var yaw := float(player_actor.face_yaw)
+	return Vector3(sin(yaw), 0.0, cos(yaw))
+
+
+## Everything the interact key can reach here: residents (HamletTalk), the stations and the fair's sites.
+func interact_candidates() -> Array:
+	var out: Array = HamletTalk.of(self).pick_candidates()
+	if hamlet_stations != null and is_instance_valid(hamlet_stations):
+		out.append_array(hamlet_stations.pick_sites())
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		out.append_array(hamlet_events.pick_sites(player_actor.global_position))
+	return out
+
+
+## What the interact key would use now ({} when nothing): kind "talk" (key, name), "station" or "event" (site_id).
+func interact_target() -> Dictionary:
+	if not is_instance_valid(player_actor) or player_actor.is_down():
+		return {}
+	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
+
+
+## Uses `t` (from interact_target); true when something opened.
+func use_interact_target(t: Dictionary) -> bool:
+	match String(t.get("kind", "")):
+		"talk":
+			return HamletTalk.of(self).talk_to_key(String(t.get("key", "")))
+		"station":
+			return hamlet_stations != null and is_instance_valid(hamlet_stations) \
+				and bool(hamlet_stations.open_station(String(t.get("site_id", "")), local_slot).get("ok", false))
+		"event":
+			return hamlet_events != null and is_instance_valid(hamlet_events) \
+				and bool(hamlet_events.open_event(String(t.get("site_id", "")), local_slot).get("ok", false))
+	return false
 
 
 ## The resident's own name, as the talk panel shows it (the stamped resident's "name" is a role, "House 16 Spouse").
@@ -1284,24 +1304,6 @@ func _resident_name(cand: Dictionary) -> String:
 		if nm != "" and nm != "someone":
 			return nm
 	return ""
-
-
-## Lane scenes: true when a station or fair event in reach is nearer the player than the resident the interact key
-## would talk to (then the key, and the prompt, go to the station or event).
-func _site_nearer_than_talk() -> bool:
-	if not is_instance_valid(player_actor):
-		return false
-	var pos := player_actor.global_position
-	var yaw := float(player_actor.face_yaw)
-	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
-	if who.is_empty():
-		return false
-	var site_d := INF
-	if hamlet_stations != null and is_instance_valid(hamlet_stations):
-		site_d = minf(site_d, float(hamlet_stations.find_nearest_station(pos).get("distance_m", INF)))
-	if hamlet_events != null and is_instance_valid(hamlet_events):
-		site_d = minf(site_d, float(hamlet_events.find_nearest_event(pos).get("distance_m", INF)))
-	return site_d < float(who.get("distance_m", INF))
 
 
 ## Lane scenes: the stations' and the fair's own prompt cards and floating "[E] ..." signs give way to the player's

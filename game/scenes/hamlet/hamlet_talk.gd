@@ -100,6 +100,29 @@ func interact_from_player() -> bool:
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
 
 
+## The residents in talking reach of anyone, as InteractPick candidates (HamletDemo.interact_candidates).
+func pick_candidates() -> Array:
+	var out: Array = []
+	for c: Dictionary in _candidates():
+		out.append({"id": "talk:" + String(c.key), "kind": "talk", "key": String(c.key), "name": String(c.name),
+			"pos": c.pos, "reach": TALK_REACH_M, "fixed": false})
+	return out
+
+
+## Talks to the resident `key` (chosen by InteractPick). True when a conversation opened or one is open.
+func talk_to_key(key: String) -> bool:
+	if is_open():
+		return true
+	for c: Dictionary in _candidates():
+		if String(c.key) == key:
+			var id := _person_for(c)
+			if id == 0:
+				return false
+			talking_key = key
+			return not talk_to(id).is_empty()
+	return false
+
+
 # ------------------------------------------------------------------ the portrait (TalkLens)
 
 func _speaker() -> Dictionary:
