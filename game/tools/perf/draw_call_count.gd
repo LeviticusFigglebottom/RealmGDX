@@ -123,7 +123,7 @@ func collect(root: Node, include_hidden := false) -> void:
 			continue
 		var gi := n as GeometryInstance3D
 		var vis := gi.is_visible_in_tree()
-		if not vis and not include_hidden and not (String(gi.name) == "Proxy" and _where(gi)["region"]):
+		if not vis and not include_hidden and not _where(gi)["proxy"]:
 			continue
 		var row := _row(gi, hints)
 		if row.is_empty():
@@ -136,7 +136,7 @@ func collect(root: Node, include_hidden := false) -> void:
 		var fl := int(row["flags"])
 		if where["region"]:
 			fl |= F_REGION
-		if String(gi.name) == "Proxy" and where["region"]:
+		if where["proxy"]:
 			fl |= F_PROXY
 		var bi := -1
 		var bname: String = where["block"]
@@ -187,6 +187,16 @@ func collect(root: Node, include_hidden := false) -> void:
 			keys[j] = int(key_ids[k2])
 
 
+## Overrides the shadowed sun read by collect() (the live game lights the valley with AtmosphereRig's sun, not the
+## static one ValleyWorld builds; the graphics preset sets its distance and splits).
+func set_sun(basis: Basis, max_distance: float, cascades: int, splits := PackedFloat32Array([0.1, 0.2, 0.5])) -> void:
+	has_sun = true
+	sun_basis = basis.orthonormalized()
+	shadow_max_distance = max_distance
+	shadow_cascades = cascades
+	shadow_splits = splits
+
+
 func size() -> int:
 	return names.size()
 
@@ -209,18 +219,25 @@ static func _find_sun(root: Node) -> DirectionalLight3D:
 	return null
 
 
-## {region: bool, block: "Block_.." or ""} from the node's ancestors.
+## {region: bool, block: "Block_.." or "", proxy: bool} from the node's ancestors. A proxy is a mesh the pager
+## holds directly (its siblings share the name "Proxy", so most are auto-named).
 static func _where(n: Node) -> Dictionary:
-	var out := {"region": false, "block": ""}
+	var out := {"region": false, "block": "", "proxy": false}
 	var p := n.get_parent()
+	if n is MeshInstance3D and _is_pager(p):
+		out["proxy"] = true
 	while p != null:
-		if String(p.name).begins_with("Block_") and p.get_parent() != null and p.get_parent().get_script() != null and p.get_parent().has_method(&"ground_live"):
+		if String(p.name).begins_with("Block_") and _is_pager(p.get_parent()):
 			out["block"] = String(p.name)
-		if p.get_script() != null and p.has_method(&"ground_live") and p.has_method(&"page_field"):
+		if _is_pager(p):
 			out["region"] = true
 			break
 		p = p.get_parent()
 	return out
+
+
+static func _is_pager(p: Node) -> bool:
+	return p != null and p.get_script() != null and p.has_method(&"ground_live") and p.has_method(&"page_field")
 
 
 ## "Block_px_pz_bx_bz" -> its 128 m rectangle (RegionGrid: page (px, pz) centred on 512 px, 512 pz).
@@ -253,7 +270,7 @@ static func category_of(n: Node, where: Dictionary = {}) -> int:
 	var nm := String(n.name)
 	var pn := String(n.get_parent().name) if n.get_parent() != null else ""
 	var in_block: bool = where["block"] != ""
-	if nm == "MountainHorizonVista2km" or (nm == "Proxy" and where["region"]):
+	if nm == "MountainHorizonVista2km" or where["proxy"]:
 		return 6
 	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
 		return 0
@@ -539,7 +556,15 @@ func _collect_tree_shadow(ow: Node) -> void:
 		for ck2: Vector2i in cells:
 			sc = ((cells[ck2] as Array)[0] as Transform3D).basis.get_scale().x
 			break
-		tree_shadow[sp] = {"pos": pos, "lo": mb.position * sc, "hi": mb.end * sc, "draws": smi.multimesh.mesh.get_surface_count()}
+		var grid := {}                # 32 m cell -> PackedVector3Array, as the game's own hash
+		for p in pos:
+			var ck3 := Vector2i(int(floor(p.x / 32.0)), int(floor(p.z / 32.0)))
+			if not grid.has(ck3):
+				grid[ck3] = PackedVector3Array()
+			var arr: PackedVector3Array = grid[ck3]
+			arr.append(p)
+			grid[ck3] = arr
+		tree_shadow[sp] = {"grid": grid, "lo": mb.position * sc, "hi": mb.end * sc, "draws": smi.multimesh.mesh.get_surface_count()}
 
 
 # ------------------------------------------------------------------ counting
@@ -619,7 +644,9 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var live_m := float(opts.get("live_m", 0.0))
 	var detail := bool(opts.get("detail", false))
 	var cp: Vector3 = cam["pos"]
-	var far := float(cam["far"])
+	# The far plane is a plane: its corners lie this far from the eye (a quick reject before the frustum test).
+	var ty := tan(deg_to_rad(float(cam["fov"])) * 0.5)
+	var far := float(cam["far"]) * sqrt(1.0 + ty * ty + ty * ty * float(cam["aspect"]) * float(cam["aspect"]))
 	var mask := int(cam.get("cull_mask", 0xFFFFF))
 	var fr := frustum(cam)
 	var by_cat := PackedInt32Array()
@@ -715,7 +742,8 @@ func _shown(i: int, fl: int, hide_region: bool, live: PackedByteArray, live_m: f
 ## Directional shadow draws per cascade for the view: casters (cast_shadow on, or the relief tiles and craft
 ## cells while a camera is within their reach, and the tree shadow set filled round the camera) whose box meets
 ## the cascade's light-space box, which reaches without limit towards the sun. Visibility ranges apply as in the
-## colour pass. tighter_shadow_caster_culling is off in project.godot, so the engine culls no further.
+## colour pass. The tree shadow set belongs to the overworld, not the pager: hide_region leaves it as it is (as
+## hiding the pager node does in the game). tighter_shadow_caster_culling is off in project.godot, so the engine culls no further.
 func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 	if not has_sun:
 		return []
@@ -753,18 +781,22 @@ func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 		var lo := cp
 		var hi := cp
 		var m := 0
-		for p: Vector3 in (ts["pos"] as PackedVector3Array):
-			if absf(p.x - cp.x) > TREE_SHADOW_REACH or absf(p.z - cp.z) > TREE_SHADOW_REACH:
-				continue
-			if Vector2(p.x - cp.x, p.z - cp.z).length() > TREE_SHADOW_REACH:
-				continue
-			if hide_region and (absf(p.x) > 256.0 or absf(p.z) > 256.0):
-				continue
-			lo = lo.min(p + (ts["lo"] as Vector3))
-			hi = hi.max(p + (ts["hi"] as Vector3))
-			m += 1
-			if m >= TREE_SHADOW_CAP:
-				break
+		var grid: Dictionary = ts["grid"]
+		var c0 := Vector2i(int(floor((cp.x - TREE_SHADOW_REACH) / 32.0)), int(floor((cp.z - TREE_SHADOW_REACH) / 32.0)))
+		var c1 := Vector2i(int(floor((cp.x + TREE_SHADOW_REACH) / 32.0)), int(floor((cp.z + TREE_SHADOW_REACH) / 32.0)))
+		for cj in range(c0.y, c1.y + 1):
+			for ci in range(c0.x, c1.x + 1):
+				var cell: Variant = grid.get(Vector2i(ci, cj))
+				if cell == null:
+					continue
+				for p: Vector3 in (cell as PackedVector3Array):
+					if m >= TREE_SHADOW_CAP or Vector2(p.x - cp.x, p.z - cp.z).length() > TREE_SHADOW_REACH:
+						continue
+					if live_m > 0.0 and (absf(p.x) > 256.0 or absf(p.z) > 256.0) and not _point_live(p, cp, live_m):
+						continue
+					lo = lo.min(p + (ts["lo"] as Vector3))
+					hi = hi.max(p + (ts["hi"] as Vector3))
+					m += 1
 		if m > 0:
 			casters.append([lo, hi, int(ts["draws"]), -1])
 	var out: Array = []
@@ -793,6 +825,15 @@ func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 				nd += 1
 		out.append(nd)
 	return out
+
+
+## Whether the pager block under world point `p` counts as live for a camera at `cp` (live_m rule).
+func _point_live(p: Vector3, cp: Vector3, live_m: float) -> bool:
+	var bx := floorf((p.x + 256.0) / 128.0) * 128.0 - 256.0
+	var bz := floorf((p.z + 256.0) / 128.0) * 128.0 - 256.0
+	var dx := maxf(maxf(bx - cp.x, cp.x - bx - 128.0), 0.0)
+	var dz := maxf(maxf(bz - cp.z, cp.z - bz - 128.0), 0.0)
+	return dx * dx + dz * dz < live_m * live_m
 
 
 ## Whether the box's extent along `axis` meets [a, b].
