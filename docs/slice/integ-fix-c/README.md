@@ -264,4 +264,11 @@ an interact filter. A PC look at the falls from beyond 170 m (rocks should fade 
 **Shipped caches:** `shipped_cache_check.sh` not run: nothing here changes what the field, crafts or dungeon generate
 (visibility ranges are node properties set after generation; no cached data or CONTENT_VERSION input changed).
 
+### Gates on the `0df08346` merge
+
+- `data_tools_ci.sh`: 55/55 passed.
+- `overhaul_checks_ci.sh`: exit 0 (pytest 68 passed; rig_scale and road_vignettes PASS; gear_clearance, ground_confetti,
+  perf_budget, ui_layout NEEDS_PC as everywhere on Linux).
+- Core list: running (WIP; `test_ai_round_three` R3-PERF-02 failed under load at 44 of ~114, to rerun alone).
+
 GATES_SECTION
