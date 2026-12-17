@@ -5,7 +5,15 @@
 | Commit | What | core | data_tools | overhaul_checks | full | Failures |
 |---|---|---|---|---|---|---|
 | `187b7e51` | integration head | running | pending | pending | pending | |
-| tips | 9 unmerged prod tips | queued | running | - | - | combat-feel, creator: fork_drift doc stale (F6) |
+| `b0765c27` | prod-combat-feel | queued | 54/55 | - | - | fork_drift doc (F6) |
+| `e1f296b8` | prod-creator | queued | 54/55 | - | - | fork_drift doc (F6) |
+| `79d8806f` | prod-combat-anim | queued | 55/55 | - | - | |
+| `cc09169e` | prod-perf | queued | 55/55 | - | - | |
+| `baac027c` | prod-scenes | queued | 54/55 | - | - | fork_drift doc (F6) |
+| `7e3d35d6` | prod-creatures | queued | 52/55 | - | - | fork_drift doc, save_audit x2 (F6) |
+| `c409e0af` | prod-first-look | queued | 54/55 | - | - | fork_drift doc (F6) |
+| `9caa1959` | prod-people | queued | 52/55 | - | - | fork_drift doc, save_audit x2 (F6) |
+| `e114fad4` | prod-weapons | queued | 54/55 | - | - | fork_drift doc (F6) |
 
 Trial merge of the 9 unmerged tips onto `187b7e51`: 5 conflicting pairs, see "Trial merge (session 2)" (F7).
 Runner change (task 3): `run_godot_headless_ci.sh/.ps1` fail a suite that exits 0 after a script error (F8).
@@ -125,12 +133,25 @@ Trial merges were made in a scratch detached worktree and never pushed.
 
 ## Session 2 findings
 
-### F6. Tips: docs/FORK_DRIFT.md stale (data_tools `fork_drift doc check (--no-git)`), same pattern as F3-F5
+### F6. Tips: data_tools failures (docs not regenerated on the branches; none environmental)
 
-- Not environmental: the doc's "GDScript files scanned" count is behind the branch's own tree.
-- `prod-combat-feel` `b0765c27`: `1450` -> `1452`; first bad commit `93dffad3` (first commit after merge-base `0e1e62cb`).
-- `prod-creator` `e1f296b8`: `1452` -> `1455`; first bad `05cadf41` (F3, never regenerated since).
-- Fix on the branch, or at merge time: `python3 -I -B tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md`.
+All bisected with the single gate command on each first-parent commit since the merge-base (Python only).
+
+| Tip | data_tools | Failing gates | First bad commit |
+|---|---|---|---|
+| combat-feel `b0765c27` | 54/55 | fork_drift doc (1450 -> 1452) | `93dffad3` |
+| creator `e1f296b8` | 54/55 | fork_drift doc (1452 -> 1455) | `05cadf41` (F3) |
+| combat-anim `79d8806f` | 55/55 | - | - |
+| perf `cc09169e` | 55/55 | - | - |
+| scenes `baac027c` | 54/55 | fork_drift doc (1455 -> 1460); its F5 save_audit row is fixed since `0b7ce4a7` | `39a29d5f` (F5) |
+| creatures `7e3d35d6` | 52/55 | fork_drift doc (1450 -> 1463; already stale on its base, mount-b `7460c522`); save_audit tests + mapping: `UNMAPPED entry point: game/tools/creatures/creature_dump.gd::_initialize (line 6, write, json-text)` | save_audit: `0cf58bd0` |
+| first-look `c409e0af` | 54/55 | fork_drift doc (1455 -> 1459) | `01d8afe2` |
+| people `9caa1959` | 52/55 | fork_drift doc (1452 -> 1466); save_audit tests + mapping: `UNMAPPED entry point: game/rig/figure/tools/figure_stage.gd::_run (line 13, write, binary)` and `game/rig/figure/tools/head_stage.gd::_run (line 22, write, binary)` | fork_drift: `05cadf41` (from creator); save_audit: `5c476322` |
+| weapons `e114fad4` | 54/55 | fork_drift doc (1455 -> 1457) | `6347ce44` |
+
+Fixes: regenerate the doc (`python3 -I -B tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md`,
+which the merger has to do anyway since every tip changes the count); map the new tool writes in docs/SAVES.md as
+tooling (as prod-ui did in `6b89bf9f` and prod-scenes in `0b7ce4a7`).
 
 ### F7. Trial merge (session 2): the 9 unmerged tips onto `187b7e51`
 
