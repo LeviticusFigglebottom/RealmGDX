@@ -22,6 +22,7 @@ const KERNEL_ABI := 2                     # RegionKernel::abi() of the kernel th
 var page := Vector2i.ZERO
 var native: Object = null
 var native_design := true                 # false: the design grids from GDScript even with the kernel (A/B runs)
+var native_pads := true                   # false: padded rectangles from GDScript even with the kernel (A/B runs)
 var native_bumps := true                  # false: the bump scan from GDScript even with the kernel (A/B runs)
 var serial := false                       # true: design rows (and, with the kernel, the cells) run in the calling thread:
                                           # a strip built inside a group task must not wait for a group of its own, and
@@ -35,6 +36,12 @@ var d_dry := PackedFloat32Array()         # -1 lush .. 1 dry turf
 var d_rock := PackedFloat32Array()        # 0..1 outcrops
 var d_moss := PackedFloat32Array()        # 0..1 moss patches
 var _window := Rect2i(0, 0, 1 << 20, 1 << 20)   # design nodes to fill (a border strip needs a few hundred)
+## Level pads under this page's sites, as world data (docs/slice/b1/PADS.md): 8 numbers a pad, [x, z, radius,
+## height (m), material or -1, half x, half z, apron (m)], in the world's order (a later pad is laid over an earlier
+## one). Every pad that can reach this page or the strip a neighbour reads of it is here, whichever page its centre
+## is on: a cell is a pure function of world position, so both sides of a border level it alike.
+var world_pads := PackedFloat64Array()
+const PAD_N := 8
 
 
 ## True when the loaded library's kernel is the one this script was written against (an older library, such as a
@@ -60,9 +67,34 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	cell_x = p.x * N
 	cell_z = p.y * N
 	high_priority = false
+	set_world_pads(design.site_pads)
 	if use_native and kernel_ok():
 		native = ClassDB.instantiate(_Kernel)
 	native_design = use_native
+
+
+## True when the library's kernel levels pads (a library built before the pads lane does not: its padded rectangles
+## are then cut by the GDScript, which gives the same cells).
+static func kernel_pads_ok() -> bool:
+	return ClassDB.class_has_method(_Kernel, &"cells_padded")
+
+
+## The world's pads this page can feel: those within reach of its rectangle (apron, the 4-cell margin of the
+## neighbour passes). `list` is the whole world's, 8 numbers a pad.
+func set_world_pads(list: PackedFloat64Array) -> void:
+	world_pads = pads_in(list, x0, z0, x0 + float(N) * CELL, z0 + float(N) * CELL)
+
+
+## The pads of `list` that can change a cell of the rectangle (world metres), in the list's order.
+static func pads_in(list: PackedFloat64Array, ax: float, az: float, bx: float, bz: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	for p in range(0, list.size(), PAD_N):
+		var reach := maxf(list[p + 2], 0.0) + list[p + 7] + float(MARGIN) * CELL + 1.0
+		var hx := list[p + 5] + reach
+		var hz := list[p + 6] + reach
+		if list[p] + hx > ax and list[p] - hx < bx and list[p + 1] + hz > az and list[p + 1] - hz < bz:
+			out.append_array(list.slice(p, p + PAD_N))
+	return out
 
 
 ## The roads' beds are the design's own (RegionDesign._setup_roads): a page has nothing to prepare.
@@ -291,16 +323,22 @@ func _design_row(j: int, i0: int, i1: int) -> Array:
 
 # ------------------------------------------------------------------ the cells (reference for RegionKernel.cells)
 
-func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
+func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
+	var pd := PackedFloat64Array()
+	if not world_pads.is_empty():
+		pd = pads_in(world_pads, x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, x0 + float(ci0 + nw) * CELL, z0 + float(cj0 + nh) * CELL)
 	if native != null:
-		return native.call(&"cells", ci0, cj0, nw, nh)
-	return _cells_gd(ci0, cj0, nw, nh, my_pads)
+		if pd.is_empty():
+			return native.call(&"cells", ci0, cj0, nw, nh)
+		if native_pads and kernel_pads_ok():
+			return native.call(&"cells_padded", ci0, cj0, nw, nh, pd)
+	return _cells_gd(ci0, cj0, nw, nh, pd)
 
 
 ## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level
-## read per cell, and the page's own ground materials. Pads are not built yet (`my_pads` is the place for them, here
-## and in the kernel: docs/slice/b1/PAGING.md section 3).
-func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
+## read per cell, and the page's own ground materials. `pd`: the pads that reach the rectangle (8 numbers each, see
+## world_pads), levelled exactly as Belorgard's field levels its own; a road keeps its bed across a pad.
+func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = PackedFloat64Array()) -> Array:
 	var w := nw + MARGIN * 2
 	var wh := nh + MARGIN * 2
 	var hq := PackedInt32Array()
@@ -344,6 +382,29 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 					unit = 4
 				elif slope > 0.11:
 					unit = 2
+			var pad_mat := -1
+			var padded := false
+			for p in range(0, pd.size(), PAD_N):
+				# Distance on a 0.5 m lattice, so a pad's rim is square-stepped like everything else.
+				var pdx := (floorf(x * 2.0) + 0.5) * 0.5 - pd[p]
+				var pdz := (floorf(z * 2.0) + 0.5) * 0.5 - pd[p + 1]
+				var dd := 0.0
+				var pr := pd[p + 2]
+				if pd[p + 5] > 0.0:
+					var ox := maxf(absf(pdx) - pd[p + 5], 0.0)
+					var oz := maxf(absf(pdz) - pd[p + 6], 0.0)
+					dd = sqrt(ox * ox + oz * oz)
+					pr = 0.0
+				else:
+					dd = sqrt(pdx * pdx + pdz * pdz)
+				var ap := pd[p + 7]
+				if dd < pr + ap and not on_road:
+					padded = true
+					h = lerpf(pd[p + 3], h, _sstep(pr, pr + ap, dd))
+					if dd <= pr:
+						unit = 1
+						if dd <= pr - 0.5 or pr == 0.0:
+							pad_mat = int(pd[p + 4])
 			var q := int(round(h * INV_CELL / float(unit))) * unit
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
@@ -351,8 +412,12 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 				var dry := lerpf(lerpf(d_dry[r], d_dry[r + 1], tx), lerpf(d_dry[r + dg], d_dry[r + dg + 1], tx), tz)
 				var rock := lerpf(lerpf(d_rock[r], d_rock[r + 1], tx), lerpf(d_rock[r + dg], d_rock[r + dg + 1], tx), tz)
 				var moss := lerpf(lerpf(d_moss[r], d_moss[r + 1], tx), lerpf(d_moss[r + dg], d_moss[r + dg + 1], tx), tz)
-				mm[(lj - MARGIN) * nw + (li - MARGIN)] = _page_material(ci + cell_x, cj + cell_z, x, z, h, road, river, slope, unit, d_kind[nr], d_hw[nr], wl, forest, dry, rock, moss)
-				if road < 1.5 and river > 2.0:
+				var mb := _page_material(ci + cell_x, cj + cell_z, x, z, h, road, river, slope, unit, d_kind[nr], d_hw[nr], wl, forest, dry, rock, moss)
+				if pad_mat >= 0 and road > 0.4:
+					var paved := pad_mat == Mat.COBBLE or pad_mat == Mat.COBBLE_Z or pad_mat == Mat.FLAG or pad_mat == Mat.KERB
+					mb = pad_mat * 4 + (0 if paved else (mb & 3))
+				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
+				if road < 1.5 and river > 2.0 and not padded:
 					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
