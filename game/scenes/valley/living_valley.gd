@@ -886,7 +886,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 			)
 		var near_h := false
 		if (not _in_dungeon) and player_actor != null and is_instance_valid(player_actor) and world != null:
-			var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
+			var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 			near_h = player_actor.global_position.distance_to(hearth_w) < 4.5
 		_last_near_hearth = near_h
 		var ac_preset: StringName = SpatialAcousticsDirector.PRESET_UNDERDEEP_CRYPT if _in_dungeon else (
@@ -1536,7 +1536,7 @@ func _process(dt: float) -> void:
 		return
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
-		var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
+		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
 		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
 		var rain_lvl := 0.0
@@ -3884,8 +3884,8 @@ func _run_test_sweep() -> void:
 		{name = "market_board", pos = world.world_pos(Vector3(world.anchors.market_board))},
 		{name = "tavern_door", pos = world.world_pos(Vector3(world.anchors.tavern_door))},
 		{name = "granary_yard", pos = world.world_pos(Vector3(world.anchors.granary_yard))},
-		{name = "caravan_road", pos = world.world_pos(Vector3(484.0, float(ValleyWorld.GROUND_Y + 1), 384.0))},
-		{name = "east_lane_south", pos = world.world_pos(Vector3(484.0, float(ValleyWorld.GROUND_Y + 1), 664.0))},
+		{name = "caravan_road", pos = ValleyGround.on_ground(world, Vector3i(484, 0, 384))},
+		{name = "east_lane_south", pos = ValleyGround.on_ground(world, Vector3i(484, 0, 664))},
 		{name = "dungeon_portal", pos = world.world_pos(Vector3(world.anchors.dungeon_portal))},
 	]
 

@@ -63,3 +63,52 @@ rectangles).
 
 Frames the PC owes: none (sound only). Worth a listen: walk from the green (0, 0) onto the square (0, -10), then out
 along the east highroad to (120, -11.5), into the river shallows west of the bridge, and over the bridge at (-66, 6).
+
+## 2. `living_valley.gd` anchors
+
+No line of `living_valley.gd` reads the 768 table (`ValleyWorld.ground`). `GROUNDING.md` (helper E) named "the
+`living_valley.gd` anchors" next to the footstep lookup; the footstep lookup was item 1 (it read the stub volume
+through the 768 frame, not the table), and `world.anchors` are already on the ground (`_vox_anchor_at` reads
+`landscape.ground_y_at`). What `living_valley.gd` did still have is three points at the fixed legacy height
+`GROUND_Y + 1` voxels (2.3125 m), which is 0.9375 m under the green. Those now stand on `ValleyWorld.ground_y_at`
+through `ValleyGround.on_ground(world, vox)` (new, `valley_ground.gd`, E's pattern):
+
+| Line (after the edit) | Point | Before (x, y, z) m | After (x, y, z) m |
+|---|---|---|---|
+| 889, `apply_live_weather_to_scene` | the swim hearth (`SWIM_HEARTH_VOX`), for "near the hearth" (3D distance < 4.5 m) | (-6.125, 2.3125, 17.500) | (-6.125, 3.2500, 17.500) |
+| 1539, `_process` | the same hearth, for the needs tick | (-6.125, 2.3125, 17.500) | (-6.125, 3.2500, 17.500) |
+| 3887, `_run_test_sweep` | waypoint `caravan_road` | (6.250, 2.3125, 0.000) | (6.250, 3.2500, 0.000) |
+| 3888, `_run_test_sweep` | waypoint `east_lane_south` | (6.250, 2.3125, 17.500) | (6.250, 3.2500, 17.500) |
+
+Effect: none of these is drawn, so there is nothing to photograph. The hearth test measures a 3D distance from a
+player's feet: with the hearth 0.94 m under the ground, "near the hearth" reached 4.40 m across the ground instead of
+4.5 m; now 4.5 m. The sweep steers by x and z only, so its waypoints' height changes nothing.
+
+Left as they are, listed: line 862 (`base_y`, a floor of `GROUND_Y` m - 1 m under the weather volume's centre, not an
+anchor); line 2079 (the granary's fallback voxel when `anchors` has no `granary_yard`, which `build_valley` always
+writes); line 1165 `_player_atlas_grid_coords` (see section 6).
+
+## 3. The 768 ground table: still built, no game reader left
+
+```
+grep -rnE "\b(world|_world|vw|w|valley_world)\.ground\b[^_(]|\b(world|_world|vw|w|valley_world)\.ground$|_rebuild_ground_table" game tools --include=*.gd --include=*.py
+game/scenes/valley/valley_world.gd:290:	_rebuild_ground_table()
+game/scenes/valley/valley_world.gd:477:func _rebuild_ground_table() -> void:
+game/tests/test_overhaul_p1_ui_detox.gd:530:	world.ground.resize(ValleyWorld.NX * ValleyWorld.NZ)
+game/tests/test_overhaul_p1_ui_detox.gd:531:	world.ground.fill(ValleyWorld.GROUND_Y)
+game/tests/world/test_valley_grounding.gd:36:	if not world.ground.is_empty():
+game/tests/world/test_valley_grounding.gd:37:		var sy := int(world.ground[gz * ValleyWorld.NX + gx])
+```
+
+(plus this lane's own test, which holds the pattern). `sample_terrain_y` survives by name in
+`valley_road_encounters.gd` and `valley_wilderness_sites.gd`, but both now return `ValleyGround.height_at`
+(E's fix). `test_region_readers` scans every game script but tests and tools for the same pattern and finds only
+`valley_world.gd`'s own fill.
+
+**The table is not removed**, because two tests read it: `test_valley_grounding.gd` computes the pre-fix answer
+from it (gate GR-03 compares each placed record with that formula; with the table empty it would read `GROUND_Y`
+everywhere and fail), and `test_overhaul_p1_ui_detox.gd` fills it on a world it never builds. Removing it means
+moving GR-03's old formula into that test (`clampi(roundi(landscape.ground_y_at(cx, cz) / S) - 1, GROUND_Y, NY - 5)`
+at the centre of the 8 x 8 voxel block) and dropping two lines of the detox test; then `_rebuild_ground_table`, its
+call and `var ground` go, and the load saves the `world.ground_table` stage (9,216 `landscape.ground_y_at` calls).
+`NX`, `NY`, `NZ`, `off`, `vox()` and `world_pos()` stay either way: they are the frame of `anchors` and `structures`.

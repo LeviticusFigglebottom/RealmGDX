@@ -76,6 +76,13 @@ static func height_at(world: ValleyWorld, x: float, z: float) -> float:
 	return world.ground_y_at(x, z)
 
 
+## The world position of the legacy voxel `vox` (x and z used, y ignored), standing on the ground there
+## (ValleyWorld.ground_y_at). For anchors that used to sit at the fixed legacy height GROUND_Y + 1 (2.3125 m).
+static func on_ground(world: ValleyWorld, vox: Vector3i) -> Vector3:
+	var p := world.world_pos(Vector3(float(vox.x), 0.0, float(vox.z)))
+	return Vector3(p.x, world.ground_y_at(p.x, p.z), p.z)
+
+
 ## Grounds the legacy voxel `vox` (x and z used, y ignored) at the centre of its column.
 ## Returns {voxel: Vector3i (y = first air voxel above ground, as before), world_pos: Vector3 (y = exact ground),
 ## ground_y_vox: int (top solid voxel, as before)}.

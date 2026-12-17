@@ -31,6 +31,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var off := _build(false)
 	_surface_off(off)
+	_table_off(off)
 	var on := _build(true)
 	_surface_on(on)
 	_free(on)
@@ -250,3 +251,52 @@ static func _highroad_point(d: RegionDesign, near: Vector2, inside: Rect2) -> Ve
 			if inside.has_point(p) and (best == Vector2.INF or p.distance_to(near) < best.distance_to(near)):
 				best = p
 	return best
+
+
+# ------------------------------------------------------------------ 2 and 3 the legacy ground table
+
+func _table_off(vw: ValleyWorld) -> void:
+	print("-- 2 legacy anchors and the 768 ground table, region off")
+	var moved: Array = [["hearth (SWIM_HEARTH_VOX)", ValleyWorld.SWIM_HEARTH_VOX], ["sweep: caravan_road", Vector3i(484, ValleyWorld.GROUND_Y + 1, 384)],
+		["sweep: east_lane_south", Vector3i(484, ValleyWorld.GROUND_Y + 1, 664)]]
+	var all_on := true
+	for m: Array in moved:
+		var v: Vector3i = m[1]
+		var before := vw.world_pos(Vector3(v))
+		var after := ValleyGround.on_ground(vw, v)
+		print("     %s: before (%.3f, %.4f, %.3f), after (%.3f, %.4f, %.3f), %+.4f m" % [m[0], before.x, before.y, before.z, after.x, after.y, after.z, after.y - before.y])
+		all_on = all_on and after.x == before.x and after.z == before.z and after.y == vw.ground_y_at(after.x, after.z)
+	_ok(all_on, "the hearth and the sweep's two lane waypoints stand on ValleyWorld.ground_y_at, same x and z")
+	# Nothing in the game (tests and tools aside) reads the table.
+	var re := RegEx.create_from_string("(\\b(world|_world|vw|w|valley_world|host\\.world)\\.ground\\b(?!\\s*[_(])|_rebuild_ground_table|\\bsample_terrain_y\\b)")
+	var hits: Array[String] = []
+	_scan("res://", re, hits)
+	var readers: Array[String] = []
+	for h in hits:
+		if not (h.begins_with("res://scenes/valley/valley_world.gd") or h.contains("sample_terrain_y")):
+			readers.append(h)
+	print("     sources naming the table or sample_terrain_y (tests and tools left out): %d" % hits.size())
+	for h in hits:
+		print("       " + h)
+	_ok(readers.is_empty(), "no game script reads ValleyWorld.ground but valley_world.gd's own fill %s" % str(readers))
+
+
+static func _scan(dir: String, re: RegEx, out: Array[String]) -> void:
+	var da := DirAccess.open(dir)
+	if da == null:
+		return
+	for d in da.get_directories():
+		if d.begins_with(".") or d == "tests" or d == "tools" or d == "addons":
+			continue
+		_scan(dir.path_join(d), re, out)
+	for f in da.get_files():
+		if not f.ends_with(".gd"):
+			continue
+		var path := dir.path_join(f)
+		var lines := FileAccess.get_file_as_string(path).split("\n")
+		for i in lines.size():
+			var ln := lines[i].strip_edges()
+			if ln.begins_with("#"):
+				continue
+			if re.search(lines[i]) != null:
+				out.append("%s:%d: %s" % [path, i + 1, lines[i].strip_edges().left(90)])
