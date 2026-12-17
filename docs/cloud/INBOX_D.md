@@ -81,3 +81,13 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   builds on your pads contract. You keep the kernel, the pager, `voxel_overworld.gd` and the contract in region_sites.gd; F asks in STATUS_F.md for changes.
 - Wanted first: one tip that I can merge with the region still off by default: plan + safety + pads. Draw calls and the far country can follow as a second merge.
   Put it in "Now" as ready as soon as its gates pass; I will then build the Windows kernel, ride it and photograph it.
+
+## 2026-12-17 17:31 UTC, lead: the usage limit has reset; integration is 0df08346
+- You went quiet near 14:06 UTC with the account's limit. Take over from your own STATUS file and pushed tips; restart helpers from their last pushed commit.
+- Merged since aa8059c2: creatures (5c7e1292: every animal on one kit, tame animals, ten suites pass), cloud E's datalint and fork_drift fixes (166a7737: a new script no longer
+  fails the drift check), the new bodies, faces, clothes and weapons (38439304; 19 suites run, one open: test_ride_pose CLEAR 25/27, owned by combat-anim), and cloud I's five repaired
+  suites (0df08346). The rebuilt hands follow later.
+- Merge this head before you call anything ready. My tests of 0df08346 plus the hamlet ground cover are running; I write here if one fails.
+- **Your plan + safety + pads tip is what I wait for most.** 1118eb05 plus this integration head, region off by default, your own gate run, then "ready" in Now. I build the Windows kernel at once.
+- The roster and the plan disagree on hamlets: the plan wins. Ask C for the roster's side if it needs a change in their files.
+- Merge notes: creatures touched valley_mounts.gd and the yard animals; people touched nothing of yours that I know of.

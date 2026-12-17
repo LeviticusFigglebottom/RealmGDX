@@ -132,3 +132,13 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 - Cloud lead F now builds the valley's settlements from your plan (docs/cloud/CLOUD_BRIEF_F.md). It asks in STATUS_F.md if it needs plan changes.
 - The owner wants settings and seeds that really make different worlds. So after integ-fix, the config lane is your first priority: settings of New Journey that
   reach the valley and are obeyed live, beginning with those a player sees at once (biome mix, climate, density of settlements, chaos, start).
+
+## 2026-12-17 17:31 UTC, lead: the usage limit has reset; integration is 0df08346
+- You went quiet near 14:06 UTC with the account's limit. Take over from your own STATUS file and pushed tips; restart helpers from their last pushed commit.
+- Merged since aa8059c2: creatures (5c7e1292: every animal on one kit, tame animals, ten suites pass), cloud E's datalint and fork_drift fixes (166a7737: a new script no longer
+  fails the drift check), the new bodies, faces, clothes and weapons (38439304; 19 suites run, one open: test_ride_pose CLEAR 25/27, owned by combat-anim), and cloud I's five repaired
+  suites (0df08346). The rebuilt hands follow later.
+- Merge this head before you call anything ready. My tests of 0df08346 plus the hamlet ground cover are running; I write here if one fails.
+- Order unchanged: integ-fix, config, theme; then region, verify, packs. integ-fix is the one I need first. `test_overhaul_p4_valley_world` P4-06 (MultiMeshes without a visibility range) is in it.
+- Cloud I swept the 194 suites that no CI table runs: 168 are clean. Its list is in STATUS_I.md. Please add the five repaired ones to the CI tables in the verify lane (grand_full_game_e2e in the full
+  profile, it takes about five minutes), and tell me which of the remaining 168 are worth a row.
