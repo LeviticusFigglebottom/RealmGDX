@@ -75,12 +75,11 @@ func _shape_body() -> void:
 		for z in range(2, 6):
 			v.set_voxel(1, ty + 1, z, belt[1])
 			v.set_voxel(11, ty + 1, z, belt[1])
-		# Round three (D13): the hips' width is carried by the kirtle (HeroLook._kirtle) below the hem, so the hem
-		# itself no longer juts; a soft bust, one voxel proud over two rows under the collar, reads in profile.
-		for x in range(4, 9):
-			v.set_voxel(x, tt - 3, 7, tunic[1] if x != 4 and x != 8 else tunic[2])
-			if x != 4 and x != 8:
-				v.set_voxel(x, tt - 4, 7, tunic[2])
+			v.set_voxel(0, ty, z, tunic[2])
+			v.set_voxel(12, ty, z, tunic[2])
+		for x in range(3, 10):
+			v.set_voxel(x, ty, 0, tunic[2])
+			v.set_voxel(x, ty, 7, tunic[2])
 	match build:
 		&"lean":
 			for y in range(ty + 3, tt):

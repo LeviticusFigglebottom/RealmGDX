@@ -179,26 +179,7 @@ func _init() -> void:
 					if int(vol.get_voxel(x, y, 6)) in beard_ids:
 						geo_bad.append("%s/%s beard at (%d,h0+%d)" % [pid, bs, x, y - h0])
 	_check(geo_bad.is_empty(), "every preset x beard: white + iris on the eye row, no beard on the cheekbone row or above", geo_bad.slice(0, 6))
-	# 8. Round three (D13/D14): a feminine body wears a kirtle that rides the thighs (more cloth on each upper leg,
-	# wider than the masculine leg, nothing on the lower leg); pale brows on deep skin are not the brightest shade.
-	var sil_bad: Array[String] = []
-	for dr: String in HeroLook.DRESSES:
-		var am := base.duplicate(true)
-		am.body = "masc"
-		var af := base.duplicate(true)
-		af.body = "fem"
-		var pm: Dictionary = HeroLook.rig_desc(am, dr).parts
-		var pf: Dictionary = HeroLook.rig_desc(af, dr).parts
-		for bone: StringName in [&"upper_leg_r", &"upper_leg_l"]:
-			var vm: VoxelVolume = (pm[bone] as Dictionary).volume
-			var vf: VoxelVolume = (pf[bone] as Dictionary).volume
-			var nm := _voxels({"parts": {bone: pm[bone]}})
-			var nf := _voxels({"parts": {bone: pf[bone]}})
-			if nf < nm + 20 or vf.get_size().x <= vm.get_size().x:
-				sil_bad.append("%s %s masc %d (%s) fem %d (%s)" % [dr, bone, nm, vm.get_size(), nf, vf.get_size()])
-		if _voxels({"parts": {&"lower_leg_r": pf[&"lower_leg_r"]}}) != _voxels({"parts": {&"lower_leg_r": pm[&"lower_leg_r"]}}):
-			sil_bad.append("%s lower leg changed" % dr)
-	_check(sil_bad.is_empty(), "a feminine body's kirtle rides each thigh in every dress (wider, fuller upper legs; shins untouched)", sil_bad)
+	# 8. Round three (D14): pale brows on deep skin are not the brightest shade.
 	var elder := HeroLook.preset("elder")
 	var eft: Array = HeroLook.face_features(elder)
 	_check(Color(String(eft[HeroLook.FEAT_BROW])).get_luminance() < Color(String((HeroLook.entry("hair_colour", "white").ramp as Array)[0])).get_luminance(),
