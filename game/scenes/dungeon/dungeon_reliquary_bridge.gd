@@ -401,7 +401,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool) -> bool:
 		var v := puzzle_engine.get_master_vault_state()
 		var engaged := int(v.get("locks_engaged_count", 0))
 		var req := int(v.get("locks_required_count", 5))
-		var key_hint := "E" if walking_mode else "F"
+		var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 		var status_s := "UNSEALED · 10,650p" if bool(v.get("vault_unlocked", false)) else ("%d/%d SEALS" % [engaged, req])
 		_prompt_label.text = "[%s] INSPECT SUNKEN RELIQUARY PUZZLE ALTAR  ·  %s" % [key_hint, status_s]
 	return near
@@ -1272,7 +1272,7 @@ func _build_overlay_ui() -> void:
 	_prompt_panel.visible = false
 	prompt_anchor.add_child(_prompt_panel)
 
-	_prompt_label = _make_label("[E] INSPECT SUNKEN RELIQUARY PUZZLE ALTAR  ·  0/5 SEALS", 14, Color("#f2e4c4"), _font_label)
+	_prompt_label = _make_label("", 14, Color("#f2e4c4"), _font_label)
 	_prompt_label.name = "ReliquaryPromptLabel"
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.add_child(_prompt_label)
