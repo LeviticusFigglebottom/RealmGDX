@@ -27,6 +27,7 @@ hamlet site plans, biome palettes and flora, caravans) builds its own representa
   |---|---|---|
   | 1 (no key) | `ad0d6ad7` | first plans |
   | 2 | `2d900ce6` | every dungeon site gets a trail (cells with a dry way to a road are preferred, a failed cell is refused and the next tried, last resort a trail with a bridge); roads never cross without a shared node; a road ending near a river crossing no longer overshoots its node and hooks back |
+| 3 | fifth C session (README "Changes for consumers") | the river's `surface_y` covers Belorgard's own bed above its falls (input `basin_reach`, section 4): from the basin's north border to the falls each point is at least `rules.river.reach_depth_m` over the highest bed from there down to the falls, rounded up to 1/16 m, and the upstream river climbs from that level. The river's levels, and the elevation, hamlet `ground_y`, bridge levels and routes that follow them, move |
 - A plan is never edited after `RegionPlanner.plan()` returns. Treat it as read-only; `duplicate(true)` before
   changing anything for an experiment.
 
@@ -85,6 +86,7 @@ overrides)` makes it from the journey's data and the registries under `data/`:
 | `pois` | `data/biomes/_pois.json` reduced to `id`, `tags` |
 | `rules` | `data/world/region_rules.json`: every tunable of the planner, and the kind names it writes |
 | `basin` | `data/world/region_basin.json`: the Belorgard basin's extent, river and road control points, bridge, exits |
+| `basin_reach` | (planner revision 3; optional, absent = no lift) Belorgard's river bed above its falls for this `seed`: `{z, bed}` (`PackedFloat64Array`s, `z` rising downstream), stations every `rules.river.reach_step_m` along the basin's river from its north border to the first `surface_steps` boundary, `bed` the highest ground within `reach_probe_m` of the river's middle, rounded to 0.25 m, from the live `ValleyLandscapeBuilder.sample_height` (Belorgard's ground depends on the seed). It stops early where the channel is already under the basin's upper water. Not echoed into the plan and not in `data_digest` |
 
 Every name the planner writes into a plan (biome ids, POI ids, road kinds, site kinds, node kinds) comes from
 these inputs. The planner has no theme branch and no built-in noun.
@@ -95,7 +97,7 @@ these inputs. The planner has no theme branch and no built-in noun.
 |---|---|---|
 | `format` | String | `"realm-region-plan"` |
 | `version` | int | 1 |
-| `planner_rev` | int | optional; planner revision (section 1). 2 today; absent means 1 |
+| `planner_rev` | int | optional; planner revision (section 1). 3 today; absent means 1 |
 | `seed` | int | the world seed |
 | `inputs` | Dictionary | echo: `knobs` (resolved), `focus_settlement_id`, `settlement_ids` (Chronicle ids used, hub first), `data_digest` (SHA-256 of the canonical text of `biomes`, `pois`, `rules`, `basin` as given) |
 | `bounds` | Dictionary | `size_m`, `half_m`. The valley is the square `[-half_m, +half_m]` on both axes |
@@ -153,7 +155,9 @@ K floats: the fraction of samples where that biome has the largest weight).
 
 `river`: `id`, `points` (north to south: a later index is downstream, and in version 1 every point has a larger
 `z` than the one before), `half_width` and `surface_y` (`PackedFloat32Array`, one per point; `surface_y` never
-rises going downstream), `basin_range` (`[first, last]` indices of the basin's own points), `depth_m` (water
+rises going downstream; from planner revision 3 it also covers Belorgard's own bed above its falls by
+`rules.river.reach_depth_m`, so in-basin `surface_y` above the falls can stand over the basin's `surface_steps` level),
+`basin_range` (`[first, last]` indices of the basin's own points), `depth_m` (water
 depth at the centre line outside the basin).
 - `RegionPlan.river_at(plan, x, z)` returns `{edge_m, half_width, surface_y, index}`; `edge_m` is negative in the
   water. In-basin widths and surfaces are nominal (the basin's builder knows the millpond and the falls).
@@ -262,6 +266,9 @@ Values are the resolved numbers (`RegionPlanInputs` reads enum values from `data
 8. Biomes: `ids` has K entries; every sample adds up to 255; with K of 6 or more every biome's `share` is at
    least `rules.biomes.min_share_valid`.
 9. (planner revision 2) `planner_rev`, when present, is an int from 1 to `RegionPlan.PLANNER_REV`.
+3b. (planner revision 3; with `inputs.basin_reach` and `planner_rev` 3 or more) every river point down to the last
+   reach station has `surface_y` at least the highest `bed` from its latitude down to the falls plus
+   `rules.river.reach_depth_m` (1/32 m tolerance).
 
 `opts.minimal = true` skips rules 5 (count), 6c, 7 (count) and 8 (share) for skeleton plans.
 

@@ -10,12 +10,16 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Golden digests, measured on Linux (Godot 4.8-beta5, x86_64). The planner uses only IEEE-exact arithmetic, so
 ## Windows must print the same. If data/biomes, data/world/region_rules.json or region_basin.json change on
 ## purpose, re-measure: the test prints the digests it got.
-## planner_rev 2 (format version 1 unchanged). The planner_rev 1 goldens (ad0d6ad7) were seed1 8c6d114a..., seed7
+## planner_rev 3 (format version 1 unchanged): the river's surface covers Belorgard's own bed above its falls (cloud
+## D's request, PLAN_WORLD.md 8a), which moves the river's levels and the elevation, hamlet heights and bridges
+## that follow them. Also depends on Belorgard's design ground (valley_landscape_builder.gd sample_height), which
+## the inputs sample for the seed. planner_rev 2 goldens (2d900ce6 to the fifth session's merge): seed1 56768f31...,
+## seed7 edf9d108..., seed424242_tiny_cold b8d57b97...; planner_rev 1 (ad0d6ad7): seed1 8c6d114a..., seed7
 ## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
 const GOLDENS := {
-	"seed1_default": "56768f317bd984d7bd2aec501859cd2b354206c96cbe66e25ea4a77ae73018e4",
-	"seed7_default": "edf9d108b27f5e5ca277eb289e1f5594236359f701031baf94c0f0e4d6dcfc25",
-	"seed424242_tiny_cold": "b8d57b9757355a9fadf33cac3f95a9b3d6463d10d23530b627597d2f87c78469",
+	"seed1_default": "38f2c583b9a56001417dec440ec2e32226d7825311e220d59cd65b312f2c0a3e",
+	"seed7_default": "4ac182b221a3cc6d7cc2a158039cea5beeaa14f397eb327806f006d14c21c680",
+	"seed424242_tiny_cold": "7b210d7ee886902fb31c5d17b5589955ce3a546e5a03987c4ab3c09e91d4a845",
 }
 
 var _passed := 0
@@ -221,6 +225,60 @@ func _run() -> void:
 	var sy: PackedFloat32Array = plan["river"]["surface_y"]
 	_check(sy[0] > sy[b0] and sy[b0] > sy[b1] and sy[b1] > sy[sy.size() - 1], "[RGN-C6] the river falls all the way: north edge > basin in > basin out > south edge",
 			"%.2f %.2f %.2f %.2f" % [sy[0], sy[b0], sy[b1], sy[sy.size() - 1]])
+	# planner_rev 3: the water covers Belorgard's own bed along its reach above the falls (cloud D, PLAN_WORLD.md 8a).
+	var reach: Dictionary = inputs.get("basin_reach", {})
+	var rz := PackedFloat64Array(reach.get("z", []))
+	var rbed := PackedFloat64Array(reach.get("bed", []))
+	var steps0: Dictionary = (inputs["basin"]["river"]["surface_steps"] as Array)[0]
+	_check(rz.size() > 100 and rz.size() == rbed.size() and rz[0] < -250.0 and rz[rz.size() - 1] < float(steps0["z_below"]),
+			"[RGN-C7] the inputs carry Belorgard's bed from its north border down to the falls",
+			"%d stations, %s to %s" % [rz.size(), str(rz[0]) if rz.size() > 0 else "-", str(rz[rz.size() - 1]) if rz.size() > 0 else "-"])
+	var depth_r := float(inputs["rules"]["river"]["reach_depth_m"])
+	var top_bed := -INF
+	for v: float in rbed:
+		top_bed = maxf(top_bed, v)
+	# Seed 1: cloud D measured Belorgard's built field at the border, highest cell by the river's middle 18.0 m.
+	_check(int(plan["seed"]) == 1 and is_equal_approx(top_bed, 18.0) and float(sy[b0]) == 19.0,
+			"[RGN-C8] seed 1: the river comes into Belorgard at 19.0 m, its bed at the border (18.0 m, as D measured) + 0.95 m rounded up to 1/16 m",
+			"bed %.2f surface %.2f" % [top_bed, sy[b0]])
+	var covered := true
+	var cover_detail := ""
+	for i in range(b0, b1 + 1):
+		var need := -INF
+		for k in rz.size():
+			if rz[k] >= rpts[i].y:
+				need = maxf(need, rbed[k] + depth_r)
+		if sy[i] < need - 1.0 / 32.0 or (i > 0 and sy[i] > sy[i - 1]):
+			covered = false
+			cover_detail = "point %d z %.1f surface %.2f needs %.2f" % [i, rpts[i].y, sy[i], need]
+			break
+	_check(covered,
+			"[RGN-C9] along the reach the surface covers every bed below it by the depth and never rises downstream", cover_detail)
+	var made42 := _plan(42)
+	var p42: Dictionary = made42[0]
+	var bed42 := PackedFloat64Array((made42[1] as Dictionary)["basin_reach"]["bed"])
+	var top42 := -INF
+	for v: float in bed42:
+		top42 = maxf(top42, v)
+	var sy42: PackedFloat32Array = p42["river"]["surface_y"]
+	var b42 := int(p42["river"]["basin_range"][0])
+	_check(float(sy42[b42]) == ceilf((top42 + depth_r) * 16.0) / 16.0 and top42 != top_bed and _valid(p42, made42[1])["ok"],
+			"[RGN-C10] the level follows the seed's own ground (seed 42 has another bed, and its plan is valid)",
+			"seed 42 bed %.2f surface %.2f (seed 1 bed %.2f)" % [top42, sy42[b42], top_bed])
+	var low := plan.duplicate(true)
+	var low_sy: PackedFloat32Array = (low["river"]["surface_y"] as PackedFloat32Array).duplicate()
+	for i in range(0, b0 + 1):
+		low_sy[i] = minf(low_sy[i], RegionPlan.q16(float(steps0["surface_y"])) + float(b0 - i) * 0.0625)
+	for i in range(b0 + 1, b1 + 1):
+		low_sy[i] = minf(low_sy[i], RegionPlan.q16(float(steps0["surface_y"])))
+	low["river"]["surface_y"] = low_sy
+	low["digest"] = RegionPlan.compute_digest(low)
+	var low_errs: Array = _valid(low, inputs)["errors"]
+	var low_hit := false
+	for e: Variant in low_errs:
+		low_hit = low_hit or String(e).contains("does not cover Belorgard's bed")
+	_check(low_hit, "[RGN-C11] a plan whose river enters at Belorgard's upper water level (under the bed) is refused",
+			str(low_errs.slice(0, 3)))
 	builder = null
 
 	# ---------------------------------------------------------------- D. determinism
