@@ -162,7 +162,7 @@ centre; the visibility ranges measure from the centre of each MultiMesh's or mes
 
 The far trees of the visible distant blocks are the five species almost everywhere: at x 0 looking east the page
 shows 38 far-tree calls from 8 blocks (oak_a 8, oak_b 8, birch_a 8, pine_a 7, pine_b 7 over the whole view, Belorgard
-included). Ground is 8-14 of a facing view's page calls, undergrowth 0-5, water 0-2.
+included). Of a facing view's page calls, ground is 12-22, undergrowth 0-6, water 0-3.
 
 ### Far trees per 256 m, undergrowth as MultiMeshes, the far ring as one mesh
 
@@ -202,7 +202,7 @@ The same changes on the PC's measured totals:
   its far trees at all, so near trees must cover that ring (or the near/far switch move to the 128 m pieces).
 - **Undergrowth as one MultiMesh per variant per block costs more calls, not fewer**: each block holds 2-3 variants
   (`undergrowth_variant_draws`: every page block and every Belorgard region has 2 or 3), so a block's 1 call becomes 2-3
-  and a view's 5 become 14-18 (+9 to +12). It is worth doing for video memory (PAGING.md section 6, item 5), not
+  and a view's 4-6 become 11-18 (+7 to +12). It is worth doing for video memory (PAGING.md section 6, item 5), not
   for draw calls, and only if its range keeps it to the same 150-250 m.
 - **The far ring is already one mesh** (`MountainHorizonVista2km`, 1 call). What is not one mesh is the pager's proxies,
   one per block that is not live: 0 in most views, 2-3 where the view reaches past the live blocks (x 240 east, the
@@ -230,7 +230,7 @@ to them):
   south rim, (32, 224) and (96, 224) looking north, and from (224, 96) looking west-north-west: 175-200, against 115
   and 144 for the PC's two. **With the median town residual (185) 38 of them pass 350 with the region off and 104 with it
   on; with the largest (246) nearly all do.** Their largest categories: far trees 47-70, ground 28-35, buildings
-  23-29, cover 11-22, shadows 27-37. Far trees per 256 m takes 31-40 off each of them (e.g. 200 -> 162 at (32, 224)).
+  23-29, cover 11-22, shadows 27-37. Far trees per 256 m takes 30-40 off each of them (e.g. 200 -> 162 at (32, 224)).
 - Which residual applies to a view is not known without the PC: it depends on who is standing in the square. The
   next measurement to make is the PC's own breakdown at those views
   (`tools/visual_audit/draw_breakdown.gd`, `route_perf.gd breakdown=1`), which splits the residual into HUD, hero
