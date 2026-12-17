@@ -314,7 +314,9 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	var q := Marshalls.base64_to_raw(String(src.get("quads", "")))
 	var rods: Array = (it["strings"] as Array)[frame] if it.has("strings") else []
 	var n := q.size() / 8
-	var total := n + rods.size() * 4
+	var fq := Marshalls.base64_to_raw(String(src.get("facets", "")))
+	var nf := fq.size() / 26
+	var total := n + nf + rods.size() * 4
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
@@ -378,6 +380,29 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 			idx[t + 5] = v + 2 + s
 		v += 4
 		t += 6
+	# The ground, bent and turned parts (gear_facets.py): flat faces at any angle, a triangle repeats its last point.
+	for i in nf:
+		var o := i * 26
+		for k in 4:
+			verts[v + k] = Vector3(fq.decode_s16(o + k * 6), fq.decode_s16(o + k * 6 + 2), fq.decode_s16(o + k * 6 + 4)) * 0.0001
+		var m := fq.decode_u16(o + 24)
+		var tri := verts[v + 3] == verts[v + 2]
+		var fn := ((verts[v + 1] - verts[v]).cross(verts[v + 2] - verts[v]) if tri
+				else (verts[v + 2] - verts[v]).cross(verts[v + 3] - verts[v + 1])).normalized()
+		for k in 4:
+			normals[v + k] = fn
+			colors[v + k] = cols[m]
+			uvs[v + k] = uvs_of[m]
+		idx[t] = v
+		idx[t + 1] = v + 2
+		idx[t + 2] = v + 1
+		t += 3
+		if not tri:
+			idx[t] = v
+			idx[t + 1] = v + 3
+			idx[t + 2] = v + 2
+			t += 3
+		v += 4
 	# The bowstring: straight rods, drawn as rods (a staircase of voxels would crawl as the string comes back).
 	for rod: Array in rods:
 		var a := _v3(rod[0])
@@ -406,6 +431,7 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 				idx[t + j] = v + ([0, 1, 2, 0, 2, 3] if cw else [0, 2, 1, 0, 3, 2])[j]
 			v += 4
 			t += 6
+	idx.resize(t)
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
@@ -417,7 +443,7 @@ static func _mesh(name: String, tier: String, frame := 0, heraldry_seed := 0) ->
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	mesh.surface_set_name(0, "voxel")
 	mesh.surface_set_material(0, RigBake.material())
-	mesh.set_meta(&"triangles", total * 2)
+	mesh.set_meta(&"triangles", t / 3)
 	_mesh_cache[key] = mesh
 	return mesh
 

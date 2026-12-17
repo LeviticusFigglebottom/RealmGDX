@@ -11,6 +11,7 @@ import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import gear_facets  # noqa: E402
 import gear_forge as forge  # noqa: E402
 import gear_grids as gg  # noqa: E402
 
@@ -64,7 +65,7 @@ def rebuild(qs, shape):
 
 
 def test_quads_cover_every_open_face_once(data):
-    m, _ = gg.cut_item(data["items"]["battle_axe"], "steel")
+    m, _ = gg.cut_item(data["items"]["battle_axe"], "steel", facets=False)
     v = m["cells"]
     got = rebuild(m["quads"], v.shape)
     pad = np.pad(v, 1)
@@ -77,7 +78,7 @@ def test_quads_cover_every_open_face_once(data):
 
 
 def test_merging_pays(data):
-    m, _ = gg.cut_item(data["items"]["arming_sword"], "steel")
+    m, _ = gg.cut_item(data["items"]["arming_sword"], "steel", facets=False)
     assert len(m["quads"]) < 0.5 * len(rebuild(m["quads"], m["cells"].shape))
 
 
@@ -86,6 +87,37 @@ def test_pack_round_trips():
     raw = base64.b64decode(forge.pack(rows))
     assert len(raw) == 16
     assert [list(raw[i:i + 8]) for i in (0, 8)] == rows
+
+
+# --- the faceted parts ---
+
+def test_blade_facets_close_on_a_true_edge_and_point(data):
+    item = data["items"]["arming_sword"]
+    m, _ = gg.cut_item(item, "steel")
+    pts = np.vstack([p for p, i in m["facets"] if m["mats"][i - 1][0] == "blade"])
+    tip = pts[pts[:, 2].argmax()]
+    assert tip[2] == pytest.approx(item["markers"]["Tip"][1]) and abs(tip[0]) < 0.1
+    at = pts[np.abs(pts[:, 2] - 46.0) < 1e-6]
+    assert abs(at[at[:, 1].argmin()][0]) < 1e-6, "the edge must be sharp"
+    assert 0.5 < np.ptp(at[:, 0]) < 1.4
+
+
+def test_facets_face_outward(data):
+    """The volume under the faces of a closed faceted part is positive (signed tetrahedra)."""
+    form = {"parts": [{"op": "loft", "role": "wood", "r": [[0, 2, 2], [10, 2, 2]], "s": {"k": "grain", "s": [0, 1]}}]}
+    m = forge.cut(form, "steel", 1.0417, [[-4, -4, -1], [4, 4, 11]])
+    vol = 0.0
+    for p, _ in m["facets"]:
+        for a, b, c in ((0, 1, 2), (0, 2, 3)):
+            vol += np.dot(p[a], np.cross(p[b], p[c])) / 6
+    assert 100 < vol < 140
+
+
+def test_earclip_covers_a_concave_outline():
+    q = np.array([[0, 0], [4, 0], [4, 4], [2, 1], [0, 4]], float)
+    tris = gear_facets.earclip(q)
+    area = sum(abs((q[b] - q[a])[0] * (q[c] - q[a])[1] - (q[b] - q[a])[1] * (q[c] - q[a])[0]) / 2 for a, b, c in tris)
+    assert len(tris) == 3 and area == pytest.approx(10.0)
 
 
 # --- the shipped forms ---
@@ -100,7 +132,7 @@ def test_shipped_forms_have_no_errors(data):
 
 def test_blades_taper_and_are_thin(data):
     for name, zs in {"arming_sword": (36, 60, 80), "bastard_longsword": (48, 80, 104), "rondel_dagger": (34, 44, 52.6)}.items():
-        m, g = gg.cut_item(data["items"][name], "steel")
+        m, g = gg.cut_item(data["items"][name], "steel", facets=False)
         w = [width(m, g, z) for z in zs]
         assert w[0] > w[1] > w[2], (name, w)
         assert width(m, g, zs[1], 0) <= gg.MAX_BLADE_THICK, name
@@ -108,7 +140,7 @@ def test_blades_taper_and_are_thin(data):
 
 def test_axe_bits_thin_to_the_edge(data):
     for name, z in {"battle_axe": 70, "great_dane_axe": 112}.items():
-        m, g = gg.cut_item(data["items"][name], "steel")
+        m, g = gg.cut_item(data["items"][name], "steel", facets=False)
         k = int((z - m["origin"][2]) / g)
         sl = m["cells"][:, :, k] != 0
         ys = np.where(sl.any(0))[0]
@@ -142,7 +174,7 @@ def test_bow_limbs_keep_their_length_and_the_string_holds_them(data):
 
 def test_shields_have_a_boss_and_bend_round_the_arm(data):
     for name in ("heater_shield", "kite_shield"):
-        m, g = gg.cut_item(data["items"][name], "steel")
+        m, g = gg.cut_item(data["items"][name], "steel", facets=False)
         v = m["cells"]
         front = [np.where(v[x, v.shape[1] // 2] != 0)[0].max() for x in (2, v.shape[0] // 2)]
         assert front[1] > front[0], name
@@ -201,7 +233,9 @@ def test_export_fields(volumes):
                 m = it["meshes"][k]
                 raw = base64.b64decode(m["quads"])
                 assert len(raw) == 8 * m["count"]
-                assert max(raw[6::8]) < len(it["materials"])
+                assert max(raw[6::8], default=0) < len(it["materials"])
+                fac = np.frombuffer(base64.b64decode(m["facets"]), "<i2").reshape(-1, 13)
+                assert len(fac) == m["facet_count"] and (len(fac) == 0 or fac[:, 12].max() < len(it["materials"]))
         for mat in it["materials"]:
             assert set(mat["colors"]) == set(volumes["tiers"])
             assert mat["surface"] in ("METAL", "WOOD", "CLOTH", "STONE", "GLASS", "MATTE")

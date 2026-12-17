@@ -41,9 +41,11 @@ nature but be more natural and aesthetically pleasing." So:
 - 1/16 m stays the grid for buildings, large props and dungeon craft; terrain keeps its 0.25 m macro voxels.
 - People, faces, hands, weapons, shields, worn gear, mounts and hero props use finer grids (1/32 to 1/64 m, finer where
   a thing is held near the camera). The exact sizes are chosen from renders in the game and recorded here as they land.
-- Still voxels: hard cubic facets, the palette and the depth rules below. No smooth meshes, no textures standing in for
-  shape. Finer voxels buy truer proportion, silhouette and expression, not noise: large calm areas, detail where the eye
-  goes.
+- Voxels are the base and the family resemblance, not a constraint (the owner, 2026-12-16: "Not everything has to be
+  blocky/voxel ... stylistic graphics on a voxel base (but not restricted)"). Where a stepped edge looks clumsy or false use
+  angled low-poly forms with crisp facets and painted, grid-aligned texels; where carving gives character use fine voxels.
+  One palette, one light, matte surfaces, no photo textures. Detail buys truer proportion, silhouette and expression, not
+  noise: large calm areas, detail where the eye goes.
 - Real proportion first. A sword blade is about 4 to 6 cm wide and under 1 cm thick, not three 6 cm voxels.
 - **Chosen for held gear (weapons lane, 2026-12-16, from `docs/prod/weapons/concept.png`): weapons, arrows and the
   quiver 1/96 m (1.04 cm), shields 1/64 m (1.56 cm).** At 1/32 m a blade is still a plank and cannot taper; at 1/64 m

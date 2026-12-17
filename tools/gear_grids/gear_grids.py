@@ -15,6 +15,7 @@ Usage (from anywhere):
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 import os
@@ -131,9 +132,10 @@ def draws(item):
     return [k / (n - 1.0) for k in range(n)] if n > 1 else [0.0]
 
 
-def cut_item(item, tier, draw=0.0, per_metre=None):
+def cut_item(item, tier, draw=0.0, per_metre=None, facets=True):
+    """One mesh and its cell (cm). An item with `"facets": false`, or any item on request, is cut in voxels only."""
     g = 100.0 / per_metre if per_metre else item["cell_m"] * 100.0
-    return forge.cut(item, tier, g, item["bounds"], draw), g
+    return forge.cut(item, tier, g, item["bounds"], draw, facets and item.get("facets", True)), g
 
 
 def rgb_table(data, item, tier, mats, resolve):
@@ -219,7 +221,8 @@ def validate(data, weapons=None, shields=None):
         looks = {}
         for tier in tiers:
             try:
-                m, g = cut_item(item, tier)
+                m, g = cut_item(item, tier, facets=False)      # the voxel cut stands in for the solid
+                fm, _ = cut_item(item, tier)
             except (ValueError, KeyError) as e:
                 err("%s: %s" % (tier, e))
                 continue
@@ -233,10 +236,11 @@ def validate(data, weapons=None, shields=None):
                 if r not in data["roles"]:
                     err("role %s has no surface" % r)
             looks[tier] = (cols, len(m["quads"]), v.shape)
+            total = len(fm["quads"]) + len(fm["facets"])
             if max(v.shape) > 255:
                 err("%s: %s cells; an axis must stay under 256" % (tier, v.shape))
-            if len(m["quads"]) > MAX_QUADS:
-                err("%s: %d quads (limit %d)" % (tier, len(m["quads"]), MAX_QUADS))
+            if total > MAX_QUADS:
+                err("%s: %d faces (limit %d)" % (tier, total, MAX_QUADS))
             loose = forge.floating(v)
             glow = {i + 1 for i, (r, _) in enumerate(m["mats"]) if r in data["glow_roles"]}
             loose = [k for k in loose if v[k] not in glow]
@@ -290,7 +294,19 @@ def _m(p, pivot):
     return [round((p[a] - pivot[a]) / 100.0, 6) + 0.0 for a in range(3)]
 
 
-def export_volumes(data, per_metre=None):
+def pack_facets(facets, pivot, remap):
+    """base64 of 26 bytes a face: four points as 12 little-endian int16 (tenths of a millimetre from the pivot), then the
+    material as uint16."""
+    if not facets:
+        return ""
+    out = np.zeros((len(facets), 13), "<i2")
+    for i, (pts, m) in enumerate(facets):
+        out[i, :12] = np.round((np.array(pts) - np.array(pivot)) * 100.0).reshape(-1)
+        out[i, 12] = remap[m]
+    return base64.b64encode(out.tobytes()).decode("ascii")
+
+
+def export_volumes(data, per_metre=None, facets=True):
     resolve = load_palettes()
     tiers = list(data["role_ramps"]["tiers"])
     items = {}
@@ -310,13 +326,13 @@ def export_volumes(data, per_metre=None):
         for tier in tiers:
             keys = []
             for dr in draws(item):
-                m, g = cut_item(item, tier, dr, per_metre)
+                m, g = cut_item(item, tier, dr, per_metre, facets)
                 remap = [0] + [mat(r, s) for r, s in m["mats"]]
                 rows = [q[:6] + [remap[q[6]], q[7]] for q in m["quads"]]
-                body = (tuple(_m(m["origin"], pivot)), forge.pack(rows))
+                body = (tuple(_m(m["origin"], pivot)), forge.pack(rows) if rows else "", pack_facets(m["facets"], pivot, remap))
                 if body not in by_body:
                     by_body[body] = "m%d" % len(meshes)
-                    meshes[by_body[body]] = {"origin": list(body[0]), "count": len(rows), "quads": body[1]}
+                    meshes[by_body[body]] = {"origin": list(body[0]), "count": len(rows), "quads": body[1], "facet_count": len(m["facets"]), "facets": body[2]}
                 keys.append(by_body[body])
             use[tier] = keys
         entry = {"kind": item["kind"], "doc": item.get("doc", ""), "socket": item.get("socket"), "cell_m": round(g / 100.0, 8),
@@ -342,7 +358,9 @@ def export_volumes(data, per_metre=None):
                 "strap point), in the item's own frame: weapons z up the item, -y the striking edge, x the thickness; shields x across, y up, z out of the face. "
                 "cell_m: the item's voxel. tiers[tier]: the mesh keys of its frames (one; the bow has one per draw step, rest to full). "
                 "meshes[key]: origin (the low corner of cell 0, 0, 0), count, quads (base64, 8 bytes a quad: cell x, y, z, width, height, face 0..5 = +x -x +y -y +z -z, "
-                "index into materials, corner occlusion 4 x 2 bits). Width and height run along the face's two other axes in x, y, z order. "
+                "index into materials, corner occlusion 4 x 2 bits), facet_count and facets (base64, 26 bytes a face: four points as 12 int16, tenths of a "
+                "millimetre from the pivot, anticlockwise seen from outside, a triangle repeats its last; the material as uint16). Width and height of a "
+                "quad run along the face's two other axes in x, y, z order. "
                 "materials[i]: role, shade, glow, surface (a VoxelPalette.Surface name) and the resolved sRGB colour per tier. "
                 "strings / nocks (the bow): per draw step, the string's rods [from, to, half thickness] and the nock point."),
         "tiers": tiers,
@@ -439,10 +457,10 @@ WEAPON_VIEWS = [((0.35, 1, 0), (0, 0, 1)), ((1, -0.15, 0), (0, 0, 1))]          
 SHIELD_VIEWS = [((1, 0, -0.45), (0.12, 1, 0.1)), ((-1, 0, -0.35), (0.1, 1, -0.1))]   # the face, then the back
 
 
-def item_images(data, iid, tier, px, resolve, draw=0.0, per_metre=None):
+def item_images(data, iid, tier, px, resolve, draw=0.0, per_metre=None, facets=True):
     from PIL import Image
     item = data["items"][iid]
-    m, g = cut_item(item, tier, draw, per_metre)
+    m, g = cut_item(item, tier, draw, per_metre, facets)
     cols = rgb_table(data, item, tier, m["mats"], resolve)
     views = SHIELD_VIEWS if item["kind"] == "shield" else WEAPON_VIEWS
     return [Image.fromarray(forge.render_mesh(m, cols, g, forge.view_basis(*v), px)) for v in views]
@@ -501,6 +519,7 @@ def main(argv=None):
     ex.add_argument("--check", action="store_true", help="exit 1 if the exported file is stale")
     ex.add_argument("--out", default=VOLUMES)
     ex.add_argument("--per-metre", type=float, default=None, help="cut every item at this many voxels a metre instead of its own cell_m")
+    ex.add_argument("--voxels", action="store_true", help="no faceted parts: the all-voxel cut (comparisons)")
     rd = sub.add_parser("render", help="previews without Godot")
     rd.add_argument("out_dir")
     rd.add_argument("--tier", default="steel")
@@ -520,7 +539,7 @@ def main(argv=None):
         return 1 if errs else 0
     if args.cmd == "export":
         try:
-            txt = dump(export_volumes(data, args.per_metre))
+            txt = dump(export_volumes(data, args.per_metre, not args.voxels))
         except (OSError, KeyError, ValueError) as e:
             print(f"EXPORT FAILED: {e}", file=sys.stderr)
             return 1

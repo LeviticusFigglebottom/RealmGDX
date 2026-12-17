@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import math
+import sys
 import re
 
 import numpy as np
@@ -140,6 +141,7 @@ class Canvas:
         self.Y = (np.arange(n[1]) + self.i0[1]) * g
         self.Z = (np.arange(n[2]) + self.i0[2] + 0.5) * g
         self.mats = []          # (role, shade, glow)
+        self.facets = []        # (four points in cm, material): gear_facets.py
         self.index = {}
 
     def mat(self, role, shade):
@@ -387,7 +389,7 @@ def op_tube(c, p):
     c.put(m, p["role"], sh, p)
 
 
-def op_helix(c, p):
+def op_helix(c, p, draw=None):
     """Tendrils that climb round the axis: `n` of them, `turns` over z0..z1, distance from the axis `r` keys
     [[z, cm]], thickness `t` (radius keys over 0..1)."""
     z0, z1 = p["z"]
@@ -398,7 +400,7 @@ def op_helix(c, p):
             a = 2 * math.pi * (p.get("phase", 0.0) + q / p.get("n", 3) + p.get("turns", 0.5) * k / 16.0)
             rr = float(profile(p["r"], np.array([zz]), 1, True)[0])
             pts.append([p.get("at", [0, 0])[0] + rr * math.cos(a), p.get("at", [0, 0])[1] + rr * math.sin(a), zz])
-        op_tube(c, dict(p, op="tube", pts=pts, r=p["t"], steps=4))
+        (draw or op_tube)(c, dict(p, op="tube", pts=pts, r=p["t"], steps=4))
 
 
 def bow_limb(t, b):
@@ -458,7 +460,7 @@ def op_crystal(c, p):
     c.put(m, p["role"], np.broadcast_to(sh.astype(float), c.v.shape), p)
 
 
-def op_board(c, p):
+def op_board(c, p, carved_only=False):
     """A shield board from its outline path (x y pairs): `curve` bends it back round the arm (z falls by curve *
     x^2 + curve_y * y^2), `z` the back of its middle, `thick` the board, `rim` its binding, `paint` the face."""
     x, y, z = _grid(c)
@@ -475,6 +477,8 @@ def op_board(c, p):
     on = m2[:, :, None]
     rim = p.get("rim")
     planks = p.get("planks")
+    if carved_only:                        # gear_facets made the board and its rim: only rivets and boss here
+        on, planks = on & False, None
     bx = np.broadcast_to(a[:, :, None], c.v.shape)
     if planks:
         pw = planks["w"]
@@ -484,7 +488,8 @@ def op_board(c, p):
         sh = np.where(seam, float(planks["s"][2]), sh)
         c.put(on & (k >= 0) & (k < th), planks["role"], sh, p)
     front = on & (k == th - 1)
-    c.put(front, p["role"], p.get("s", 1), p)
+    if not carved_only:
+        c.put(front, p["role"], p.get("s", 1), p)
     for t2 in p.get("paint", []):
         lay = np.zeros(a.shape, bool)
         paths = t2["path"] if isinstance(t2["path"], list) else [t2["path"]]
@@ -536,18 +541,25 @@ OPS = {"loft": op_loft, "blade": op_blade, "plate": op_plate, "ball": op_ball, "
 # forms -> voxels
 # ---------------------------------------------------------------------------
 
-def parts_for(form, tier, draw=0.0):
-    """The parts of a form at one tier: `tiers` / `not` filters, then `at_<tier>` overrides. `draw` bends a bow."""
+def parts_for(form, tier, draw=0.0, facets=True):
+    """The parts of a form at one tier: `tiers` / `not` filters, then `at_<tier>` overrides, then those in the part's
+    `facet`. `draw` bends a bow. `facets` = False gives the all-voxel look of the same form (validation, comparisons)."""
     out = []
+
+    def at(q, src):
+        q.update({k: v for k, v in src.items() if not k.startswith("at_")})
+        for k, v in src.items():
+            if k.startswith("at_") and tier in k[3:].split("+"):
+                q.update(v)
     for p in form["parts"]:
         if "tiers" in p and tier not in p["tiers"]:
             continue
-        if tier in p.get("not", []):
+        if tier in p.get("not", []) or p.get("only") == ("voxel" if facets else "facet"):
             continue
-        q = dict(p)
-        for k, v in p.items():
-            if k.startswith("at_") and tier in k[3:].split("+"):
-                q.update(v)
+        q = {}
+        at(q, p)
+        if facets and isinstance(p.get("facet"), dict):
+            at(q, p["facet"])
         if q["op"] == "limbs":
             q = dict(form["bow"], **q)
             q["t"] = draw
@@ -565,11 +577,15 @@ def bow_string(form, draw):
             [pt, [0.0, float(nock[0]), mid - float(nock[1])], b["string_r"]]], pt
 
 
-def build(parts, g, bounds):
+def build(parts, g, bounds, facets=True):
+    import gear_facets
     c = Canvas(g, bounds[0], bounds[1])
     for p in parts:
         try:
-            OPS[p["op"]](c, p)
+            if facets and gear_facets.wants(p):
+                gear_facets.FACET_OPS[p["op"]](sys.modules[__name__], c, p)
+            else:
+                OPS[p["op"]](c, p)
         except Exception as e:
             raise ValueError("part %r: %s" % (p.get("name", p.get("op")), e)) from e
     return c
@@ -674,12 +690,12 @@ def unpack(s):
     return np.frombuffer(base64.b64decode(s), np.uint8).reshape(-1, 8).astype(int)
 
 
-def cut(form, tier, g, bounds, draw=0.0):
-    """One mesh of a form: {cells (array), origin (cm, the low corner), mats, quads}."""
-    c = build(parts_for(form, tier, draw), g, bounds)
+def cut(form, tier, g, bounds, draw=0.0, facets=True):
+    """One mesh of a form: {cells (array), origin (cm, the low corner), mats, quads, facets}."""
+    c = build(parts_for(form, tier, draw, facets), g, bounds, facets)
     v, lo = crop(c.v)
     org = [(c.i0[0] + int(lo[0]) - 0.5) * g, (c.i0[1] + int(lo[1]) - 0.5) * g, (c.i0[2] + int(lo[2])) * g]
-    return {"cells": v, "origin": org, "mats": c.mats, "quads": quads(v)}
+    return {"cells": v, "origin": org, "mats": c.mats, "quads": quads(v) if (v != 0).any() else [], "facets": c.facets}
 
 
 # ---------------------------------------------------------------------------
@@ -711,55 +727,52 @@ def view_basis(right, up):
     return np.array([r, u, np.cross(r, u)])     # third row points at the viewer
 
 
-def render_mesh(mesh, colors, g, basis, px_per_cm, light=(0.35, 0.75, 0.55), pad=8, size=None, centre=None):
+def render_mesh(mesh, colors, g, basis, px_per_cm, light=(0.35, 0.75, 0.55), pad=8):
     """RGBA image (uint8 array) of one cut form. colors: material number -> (r, g, b) 0..1 or with a 4th 'glow'."""
-    org = mesh["origin"]
     lv = np.array(light, float)
     lv /= np.linalg.norm(lv)
-    faces = []
-    for q in mesh["quads"]:
-        pts, ao = quad_corners(q, g, org)
-        ax, sg, _, _ = FACES[q[5]]
-        n = basis[:, ax] * sg
+    faces = [quad_corners(q, g, mesh["origin"]) + (q[6], FACES[q[5]]) for q in mesh["quads"]]
+    faces += [(p, [1.0] * 4, m, None) for p, m in mesh.get("facets", [])]
+    tris = []
+    for p, ao, mat, ax in faces:
+        p = np.array(p)
+        four = np.linalg.norm(p[3] - p[2]) > 1e-6
+        n = np.cross(p[2] - p[0], p[3] - p[1]) if four else np.cross(p[1] - p[0], p[2] - p[0])
+        if ax is not None:
+            n = np.eye(3)[ax[0]] * ax[1]
+        n = basis @ (n / max(np.linalg.norm(n), 1e-9))
+        col = colors[mat]
+        e = p @ basis.T
         if n[2] <= 1e-6:
             continue
-        col = colors[q[6]]
-        lam = max(0.0, float(n @ lv))
-        k = 1.25 if len(col) > 3 and col[3] else 0.42 + 0.68 * lam
-        faces.append((np.array([basis @ p for p in pts]), [a * k for a in ao], col))
-    if not faces:
+        k = 1.25 if len(col) > 3 and col[3] else 0.42 + 0.68 * max(0.0, float(n @ lv))
+        tris.append((e[[0, 1, 2]], [ao[0] * k, ao[1] * k, ao[2] * k], col))
+        if four:
+            tris.append((e[[0, 2, 3]], [ao[0] * k, ao[2] * k, ao[3] * k], col))
+    if not tris:
         return np.zeros((4, 4, 4), np.uint8)
-    allp = np.vstack([f[0] for f in faces])
-    if size is None:
-        lo, hi = allp.min(0), allp.max(0)
-        W, H = int((hi[0] - lo[0]) * px_per_cm) + 2 * pad, int((hi[1] - lo[1]) * px_per_cm) + 2 * pad
-        ox, oy = pad - lo[0] * px_per_cm, pad + hi[1] * px_per_cm
-    else:
-        W, H = size
-        c = basis @ np.array(centre, float)
-        ox, oy = W / 2 - c[0] * px_per_cm, H / 2 + c[1] * px_per_cm
+    allp = np.vstack([t[0] for t in tris])
+    lo, hi = allp.min(0), allp.max(0)
+    W, H = int((hi[0] - lo[0]) * px_per_cm) + 2 * pad, int((hi[1] - lo[1]) * px_per_cm) + 2 * pad
+    ox, oy = pad - lo[0] * px_per_cm, pad + hi[1] * px_per_cm
     img = np.zeros((H, W, 4), np.uint8)
     zb = np.full((H, W), -1e9)
-    for p, k, col in faces:
+    for p, k, col in tris:
         sx, sy = ox + p[:, 0] * px_per_cm, oy - p[:, 1] * px_per_cm
         x0, x1 = max(int(sx.min()), 0), min(int(sx.max()) + 2, W)
         y0, y1 = max(int(sy.min()), 0), min(int(sy.max()) + 2, H)
-        if x0 >= x1 or y0 >= y1:
+        det = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sy[1] - sy[0]) * (sx[2] - sx[0])
+        if x0 >= x1 or y0 >= y1 or abs(det) < 1e-9:
             continue
-        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
-        e1, e2 = np.array([sx[1] - sx[0], sy[1] - sy[0]]), np.array([sx[3] - sx[0], sy[3] - sy[0]])
-        det = e1[0] * e2[1] - e1[1] * e2[0]
-        if abs(det) < 1e-9:
-            continue
-        dx, dy = gx - sx[0], gy - sy[0]
-        u, v = (dx * e2[1] - dy * e2[0]) / det, (dy * e1[0] - dx * e1[1]) / det
-        z = p[0, 2] + u * (p[1, 2] - p[0, 2]) + v * (p[3, 2] - p[0, 2])
-        m = (u >= -1e-3) & (u <= 1 + 1e-3) & (v >= -1e-3) & (v <= 1 + 1e-3) & (z > zb[y0:y1, x0:x1])
+        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5 - sx[0], np.arange(y0, y1) + 0.5 - sy[0])
+        u = (gx * (sy[2] - sy[0]) - gy * (sx[2] - sx[0])) / det
+        v = (gy * (sx[1] - sx[0]) - gx * (sy[1] - sy[0])) / det
+        z = p[0, 2] + u * (p[1, 2] - p[0, 2]) + v * (p[2, 2] - p[0, 2])
+        m = (u >= -1e-3) & (v >= -1e-3) & (u + v <= 1 + 1e-3) & (z > zb[y0:y1, x0:x1])
         if not m.any():
             continue
-        s = (k[0] * (1 - u) * (1 - v) + k[1] * u * (1 - v) + k[2] * u * v + k[3] * (1 - u) * v)[m]
+        s = (k[0] * (1 - u - v) + k[1] * u + k[2] * v)[m]
+        rgb = np.clip(np.array(col[:3])[None] * s[:, None], 0, 1) * 255
+        img[y0:y1, x0:x1][m] = np.concatenate([rgb, np.full((len(rgb), 1), 255)], 1).astype(np.uint8)
         zb[y0:y1, x0:x1][m] = z[m]
-        rgb = np.clip(np.outer(s, np.array(col[:3])), 0, 1)
-        sub = img[y0:y1, x0:x1]
-        sub[m] = np.hstack([(rgb * 255).astype(np.uint8), np.full((m.sum(), 1), 255, np.uint8)])
     return img

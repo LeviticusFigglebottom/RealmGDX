@@ -1,12 +1,13 @@
 # Voxel gear forge
 
-The 12 weapons, 3 shields, the arrow and the quiver of `docs/VOXEL_GEAR_SPEC.md` section 4 as parametric forms. The forge cuts them on a fine voxel grid, merges the faces and writes the file `game/rig/gear/voxel_gear.gd` reads.
+The 12 weapons, 3 shields, the arrow and the quiver of `docs/VOXEL_GEAR_SPEC.md` section 4 as parametric forms. The forge builds each part in the way that suits it, voxels where carving gives character and crisp low-poly facets where a stepped edge would look false, and writes the file `game/rig/gear/voxel_gear.gd` reads.
 
 | File | What it is |
 |---|---|
 | `data/combat/voxel_gear_forms.json` | Source. Each item is a list of parts in centimetres, its markers and its voxel size, plus the role-to-ramp map per material tier. Edit this one. |
 | `data/combat/voxel_gear_volumes.json` | Generated (version 3): merged quads per item and tier. Never edit by hand. |
 | `tools/gear_grids/gear_forge.py` | The part ops, the greedy mesher with baked crease shading, the preview renderer. |
+| `tools/gear_grids/gear_facets.py` | The same ops as faceted geometry: ground blades, axe bits, turned hafts, bow limbs, curved shield boards with texel paint. |
 | `tools/gear_grids/gear_grids.py` | `check`, `export`, `render`. |
 | `docs/gear-grids/contact_sheet.png` | Preview of every item at steel tier; `contact_sheet_masterwork_gilt.png` the same at the gilt tier. |
 
@@ -15,7 +16,7 @@ pip install -r tools/gear_grids/requirements.txt
 python3 tools/gear_grids/gear_grids.py check
 python3 tools/gear_grids/gear_grids.py export             # after editing the forms
 python3 tools/gear_grids/gear_grids.py export --check     # CI: fails if the volumes file is stale
-python3 tools/gear_grids/gear_grids.py export --per-metre 64 --out FILE    # every item on another grid, to compare
+python3 tools/gear_grids/gear_grids.py export --per-metre 64 --out FILE [--voxels]   # another grid, or no facets, to compare
 python3 tools/gear_grids/gear_grids.py render OUT_DIR --tier steel --scale 5 [--only falchion,buckler]
 python3 -m pytest tools/gear_grids/tests -q
 ```
@@ -23,6 +24,10 @@ python3 -m pytest tools/gear_grids/tests -q
 ## Frames
 
 Centimetres. Weapons: z runs up the weapon from the butt, -y is the striking edge, x the thickness. Shields: x across as seen from the front, y up, z out of the face. `pivot` is where the fist (or the strap arm) holds it and becomes the origin of the built node; `GripL` the second hand; `Base` and `Tip` the hitting segment; a marker is `[y, z]` on weapons, `[x, y, z]` elsewhere.
+
+## Voxels or facets
+
+`loft`, `blade`, `plate`, `tube`, `helix`, `limbs`, `crystal` and `board` are faceted; `ball`, `box` and any `tube` or `plate` in the roles fitting, inlay and gem (guards, ornament) are voxels. A part says otherwise with `"facet": false` (stay voxels), `"facet": {}` (facets) or `"facet": {...}` (facets, with these fields instead), and `"only": "voxel"` / `"only": "facet"` leaves it out of the other look. Windings, grain and heraldry are painted on the facets in texels of the item's own voxel size. Facet fields: `sides` of a loft or tube; a blade's `grind` (bevel width), `body` (thickness keys), `front_path` / `back_path`, a fuller's `role`, `rs` and `from_back`; an axe bit's `cols`.
 
 ## Parts
 
@@ -45,8 +50,8 @@ A data pack adds a weapon by adding a form; no code changes unless it needs a ne
 
 ## What `check` enforces
 
-Length from `reach_m` (x 0.95, polearms x 0.8; `trim_tip` forgives a dagger's last 2 cm); cell between 1/128 and 1/48 m; under 256 cells an axis and 2,600 quads; nothing floating; pivot, `GripL` and `Tip` on the item; a hold no thicker than 5.2 x 6.0 cm; every role has a ramp at every tier; no two tiers alike.
+Length from `reach_m` (x 0.95, polearms x 0.8; `trim_tip` forgives a dagger's last 2 cm); cell between 1/128 and 1/48 m; under 256 cells an axis and 2,600 faces; nothing floating; pivot, `GripL` and `Tip` on the item; a hold no thicker than 5.2 x 6.0 cm; every role has a ramp at every tier; no two tiers alike.
 
 ## Export, version 3
 
-Lengths in metres from the pivot. Per item: `kind`, `socket`, `cell_m`, `markers`, `tiers` (mesh keys per tier; the bow has nine, rest to full draw), `materials[i]` (`role`, `shade`, `glow`, `surface`, `colors` per tier) and `meshes[key]` (`origin`, `count`, `quads`). `quads` is base64, 8 bytes a quad: cell x, y, z, width, height, face (0..5 = +x -x +y -y +z -z), material index, corner occlusion (4 x 2 bits, 3 = open). Width and height run along the face's other two axes in x, y, z order. The bow adds `strings` (rods per draw step) and `nocks`. Tiers with the same shape share a mesh.
+Lengths in metres from the pivot. Per item: `kind`, `socket`, `cell_m`, `markers`, `tiers` (mesh keys per tier; the bow has nine, rest to full draw), `materials[i]` (`role`, `shade`, `glow`, `surface`, `colors` per tier) and `meshes[key]` (`origin`, `count`, `quads`). `quads` is base64, 8 bytes a quad: cell x, y, z, width, height, face (0..5 = +x -x +y -y +z -z), material index, corner occlusion (4 x 2 bits, 3 = open). Width and height run along the face's other two axes in x, y, z order. `facets` is base64, 26 bytes a face: four points as 12 int16 in tenths of a millimetre from the pivot, anticlockwise from outside (a triangle repeats its last point), then the material as uint16. The bow adds `strings` (rods per draw step) and `nocks`. Tiers with the same shape share a mesh.
