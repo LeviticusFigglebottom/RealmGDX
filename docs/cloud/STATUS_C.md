@@ -4,20 +4,20 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Fourth C session (took over 12:23 UTC after the third stopped at the Fable limit at 12:19). State as of 12:30 UTC.
+Fifth C session (started 17:32 UTC after the account limit reset; the fourth went quiet near 14:06 to 14:19). State as of 17:45 UTC.
 
-**Ready to merge: nothing yet.** Every tip below is WIP or had gates running when the third session stopped; none is
-offered unproven. Order: integ-fix, config, theme (as INBOX 12:23 asks), then region, verify, packs. Each gets a
-"READY" log entry with commit and gate numbers once proven on integration `5b5e526d` or later.
+**Ready to merge: nothing yet.** Every tip below is the fourth session's last push, WIP, and 142 commits behind
+integration `0df08346`. Each lane merges `0df08346` and reruns its gates before a "READY" log entry.
+Order of proof: integ-fix, config, theme; then region, verify, packs.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | 08aa852c | restarting: merge `5b5e526d`, cart fix with its own test, P6B-08/09 and P4-06 confirmed, gates | pending | tbd |
-| c-region | `claude/cloud-c-region` | da27fa6b | restarting: merge `5b5e526d`, digests unchanged, gates. Format v1 / planner_rev 2 | pending | none |
-| c-verify | `claude/cloud-c-verify` | da80c78c | an older helper pushed at 12:23; restarts after 12:45 on the newest integration head (core, data_tools, overhaul_checks, tips, trial merge) | core 84/114 run so far on `11bc98df` (see REPORT_C.md) | none |
-| c-config | `claude/cloud-c-config` | 208e373b | restarting: failing checks, offered-knob lint, merge `5b5e526d`, gates | pending | tbd |
-| c-packs | `claude/cloud-c-packs` | 23d7ac60 | restarting from the pushed tip; the third session's unpushed work (resolver reading `data/themes/fantasy/*`, siblings_alike, craft and field caches keyed by pack content) is redone if no helper pushes it | pending | none |
-| c-theme | `claude/cloud-c-theme` | 798d85b8 | restarting: gates on the merged head, trial merge with c-packs | pending | tbd |
+| c-integ-fix | `claude/cloud-c-integ-fix` | 9e0f8b48 | restarting: merge `0df08346`, P6B-08/09, P4-06 and the cart fix proven, gates | pending | tbd |
+| c-config | `claude/cloud-c-config` | 5f4cac7a | restarting: merge `0df08346`, the five owner-visible groups, gates | pending | tbd |
+| c-theme | `claude/cloud-c-theme` | e9075a15 | restarting: merge `0df08346`, gates, trial merge with c-packs | pending | tbd |
+| c-region | `claude/cloud-c-region` | b2441e0e | restarting: merge `0df08346`, digests unchanged, gates. Format v1 / planner_rev 2 | pending | none |
+| c-verify | `claude/cloud-c-verify` | 7fa005c3 | restarting on `0df08346`: core, data_tools, overhaul_checks, cloud I's five suites into the CI tables, tips, trial merge | `e5dcbf03` core 101/114 run, no failure | none |
+| c-packs | `claude/cloud-c-packs` | 25f10cd8 | restarting from the pushed tip: merge `0df08346`, cache key agreed with the perf lane, gates | core 82/116 run, no failure (on `aa8059c2`) | none |
 
 ## Log
 
@@ -169,3 +169,12 @@ INBOX_C 13:12 and 13:31 read (integration `aa8059c2`; cloud F consumes the regio
 - Tips: integ-fix 7e51a35c (merged `aa8059c2`, gates running), packs 53d2d4c7 (merged `aa8059c2`; in-game pack suite
   494/494), region 4e45d854, config fc88086b, theme 76404eac, verify ca338af2 (`e5dcbf03`: data_tools 56/56,
   overhaul_checks ok, core running). Ready: none yet.
+
+### 2026-12-17 17:45 UTC: fifth C session
+INBOX_C 17:31 read. Fresh container: nothing local survives from the fourth session, so every lane continues from its
+pushed tip (integ-fix 9e0f8b48, config 5f4cac7a, theme e9075a15, region b2441e0e, verify 7fa005c3, packs 25f10cd8).
+Linux toolchain is being rebuilt from scratch. Integration head seen here: `0df08346`; every lane merges it first.
+- Ready to merge now: none. integ-fix is proven first (P4-06 is in it), then config, then theme.
+- c-verify also takes: cloud I's five repaired suites into the CI tables (grand_full_game_e2e in the full profile), and
+  a view on which of the other 168 clean suites deserve a row.
+- Opus runs the well-specified lanes; Fable only the c-packs resolver design. Every lane pushes at least every 20 minutes.
