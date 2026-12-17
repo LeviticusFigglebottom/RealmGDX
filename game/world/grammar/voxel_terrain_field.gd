@@ -151,7 +151,7 @@ func _cache_path(pad_list: Array) -> String:
 		ctx.update(bytes)
 	# Data packs and a non-default theme change what the grammars read: their content is part of the key
 	# ("" for the game as shipped, so its keys are what they were).
-	var pack_key := DataPacks.content_key()
+	var pack_key := _Shipped.data_key()
 	if pack_key != "":
 		ctx.update(("packs %s\n" % pack_key).to_utf8_buffer())
 	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())

@@ -27,6 +27,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://core/tests/test_data_packs.gd
 
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
+const Shipped := preload("res://core/shipped_cache.gd")
 
 var _passed := 0
 var _failed := 0
@@ -1389,6 +1390,18 @@ func _test_cache_keys() -> void:
 	field.seed_val = 7
 	DataPacks.reset()
 	_check(DataPacks.content_key() == "", "cache.no_pack_key_is_empty")
+	# The caches shipped in the package: with nothing layered their names are the plain formula (kind, content
+	# version, identity), so every shipped file still hits.
+	var ship0 := {}
+	var plain_names := 0
+	for kind: String in ["field", "craft", "dungeon"]:
+		ship0[kind] = Shipped.file_name(kind, "some|identity|7")
+		var h := HashingContext.new()
+		h.start(HashingContext.HASH_SHA256)
+		h.update(("%s|v%d|%s" % [kind, Shipped.CONTENT_VERSION, "some|identity|7"]).to_utf8_buffer())
+		if String(ship0[kind]) == "%s_%s.bin" % [kind, h.finish().hex_encode().substr(0, 24)]:
+			plain_names += 1
+	_check(Shipped.data_key() == "" and plain_names == 3, "cache.shipped_names_unchanged_without_a_pack", "plain=%d" % plain_names)
 	var craft0 := CraftJob._sources_hash()
 	var field0 := field._cache_path([])
 	if craft0 == "" or field0 == "":
@@ -1404,6 +1417,13 @@ func _test_cache_keys() -> void:
 	_check(key_a.length() == 64 and key_a == DataPacks.content_key(), "cache.pack_key_is_stable")
 	_check(craft_a != "" and craft_a != craft0, "cache.craft_key_changes_with_a_pack")
 	_check(field_a != "" and field_a != field0, "cache.field_key_changes_with_a_pack")
+	var ship_a := {}
+	var ship_moved := 0
+	for kind: String in ["field", "craft", "dungeon"]:
+		ship_a[kind] = Shipped.file_name(kind, "some|identity|7")
+		if String(ship_a[kind]) != String(ship0[kind]) and not FileAccess.file_exists(Shipped.DIR.path_join(String(ship_a[kind]))):
+			ship_moved += 1
+	_check(Shipped.data_key() == key_a and ship_moved == 3, "cache.a_pack_misses_every_shipped_file", "moved=%d" % ship_moved)
 	# The same pack id and version with one byte of data changed: another key.
 	DataPacks.configure({"pack_dirs": [pack_b]})
 	_check(DataPacks.content_key() != key_a and CraftJob._sources_hash() != craft_a and field._cache_path([]) != field_a,
@@ -1414,6 +1434,7 @@ func _test_cache_keys() -> void:
 	# No pack again: exactly the keys the game had before packs existed.
 	DataPacks.reset()
 	_check(CraftJob._sources_hash() == craft0 and field._cache_path([]) == field0, "cache.no_pack_keys_are_the_old_keys")
+	_check(Shipped.file_name("field", "some|identity|7") == String(ship0["field"]), "cache.shipped_names_are_the_old_names_again")
 
 	# Another theme is other data even with no layer; its key follows the bytes of its documents.
 	var data := _tmp.path_join("data_cache")

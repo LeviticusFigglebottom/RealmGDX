@@ -125,7 +125,7 @@ static func _sources_hash() -> String:
 	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
 	# Data packs and a non-default theme change what the grammars read (docs/prod/packs/README.md "Caches"):
 	# their content is part of the key. "" for the game as shipped, so its keys are what they were.
-	var pack_key := DataPacks.content_key()
+	var pack_key := _Shipped.data_key()
 	if pack_key != "":
 		ctx.update(("packs %s\n" % pack_key).to_utf8_buffer())
 	for f: String in files:

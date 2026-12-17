@@ -18,11 +18,24 @@ const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 
 
+## What layered design data adds to the key of every world cache, shipped or in user:// (lane c-packs,
+## docs/prod/packs/README.md "Caches"): "" for the game as shipped (default theme, no theme overrides, no enabled
+## data pack), else a SHA-256 of the active theme, its documents and the ordered packs' bytes
+## (DataPacks.content_key). THE one place world caches learn about packs: `file_name` below folds it into the
+## identity, and the loaders' own user:// keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add
+## the same value. With "" nothing is added anywhere, so every key and every shipped file name is unchanged.
+static func data_key() -> String:
+	return DataPacks.content_key()
+
+
 ## The file name for one item: its kind and a hash of its identity and the content version.
 static func file_name(kind: String, identity: String) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(("%s|v%d|%s" % [kind, CONTENT_VERSION, identity]).to_utf8_buffer())
+	var layered := data_key()
+	if layered != "":
+		ctx.update(("|data %s" % layered).to_utf8_buffer())   # a pack or another theme: never a shipped file
 	return "%s_%s.bin" % [kind, ctx.finish().hex_encode().substr(0, 24)]
 
 
