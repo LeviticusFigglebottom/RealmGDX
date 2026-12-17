@@ -71,7 +71,7 @@ func _grow(i: int) -> void:
 
 func wait() -> void:
 	if _grp >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		LoadTrace.wait_group(_grp)
 		_grp = -1
 		_prune()
 
@@ -82,7 +82,7 @@ func wait() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
-		WorkerThreadPool.wait_for_group_task_completion(_grp)
+		LoadTrace.wait_group(_grp)
 		_grp = -1
 
 

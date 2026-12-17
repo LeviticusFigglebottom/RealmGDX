@@ -349,7 +349,9 @@ def test_real_repo_passes_strict(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    assert payload["summary"]["existing_on_disk"] == 146
+    # sounds.json's 146 plus the sibling mount_sounds.json cues (lane prod-mount-b), all on disk
+    assert payload["summary"]["extra_sounds"] == 20
+    assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["missing_assets"] == 0
     assert payload["summary"]["orphan_assets"] == 0
     assert payload["summary"]["requested_sounds"] == 0
@@ -371,7 +373,9 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
     assert payload["summary"]["existing_sounds"] == 146
-    assert payload["summary"]["existing_on_disk"] == 146
+    # sounds.json's 146 plus the sibling mount_sounds.json cues (lane prod-mount-b), all on disk
+    assert payload["summary"]["extra_sounds"] == 20
+    assert payload["summary"]["existing_on_disk"] == 146 + payload["summary"]["extra_sounds"]
     assert payload["summary"]["requested_sounds"] == 0
     assert payload["coverage"]["weapon_phases"]["uncovered"] == 0
     assert payload["coverage"]["armour_materials"]["uncovered"] == 0

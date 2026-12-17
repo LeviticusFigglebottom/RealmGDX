@@ -31,6 +31,7 @@ signal station_action_performed(slot_id: int, station_id: String, action_id: Str
 
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const CampcraftSimT := preload("res://travel/campcraft/campcraft_hearth_sim.gd")
 const HorsemanshipSimT := preload("res://travel/horsemanship/horsemanship_stables_sim.gd")
 
@@ -1171,7 +1172,7 @@ func _build_station_visual(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "StationLabel3D"
-		lbl.text = "%s\n[E] %s" % [String(rec["short_label"]), String(rec["prompt_verb"])]
+		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", String(rec["prompt_verb"]))]
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1246,11 +1247,7 @@ func update_proximity(world_pos: Vector3, suppressed: bool = false) -> Dictionar
 		var show_prompt := (not suppressed) and (not _modal_open) and (_nearest_station_id != "") and not _is_pause_open()
 		_prompt_panel.visible = show_prompt
 		if show_prompt and _prompt_label != null:
-			_prompt_label.text = "[E] %s · %s (%.1fm)" % [
-				String(near["short_label"]),
-				String(near["prompt_verb"]),
-				_nearest_distance_m,
-			]
+			_prompt_label.text = _KeyCapKit.prompt_line(&"interact", "%s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
 	return near
 
 
@@ -2263,7 +2260,7 @@ func _refresh_modal() -> void:
 				btn_label = "Sell 1 %s (+%d silver)" % [active_sk.capitalize(), int(qm["sell_silver"])]
 		_modal_action_buttons[i].text = "%s  ·  %s" % [btn_label, String(ad["hint"])]
 
-	_modal_footer_label.text = "Slot %d · Actions: %d · [Esc] Close Station" % [_active_slot_id, int(st["actions_taken"])]
+	_modal_footer_label.text = "Actions taken: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
 
 
 func hud_status_summary(slot_id: int = -1) -> String:

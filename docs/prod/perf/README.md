@@ -1,161 +1,230 @@
-# P1 perf: loads, the Flagon's door, the loading card, the square
+# P1 perf: loads, the Flagon's door, the loading card, the valley's frames
 
-Lane `claude/prod-perf`. It starts from integration `f82d09c` and has merged `900cf90` and `190c29a`. It answers the
-owner's playtest note: "it lagged really long on world load/entering tavern, which caused more ui issues and was a
-little crowded (waypost in the middle too?)".
+Lane `claude/prod-perf`, based on integration `3dd7b6eb`. The first part of this file covers the second pass
+(December 16, against the A_perf brief). The first pass (door parking, kept-warm inn, card, declutter) is kept
+below under "First pass".
 
-Every number here comes from the real game, windowed at 1920x1080 on the High preset, on an AMD Radeon RX 9070 XT,
-using `tools/visual_audit/door_perf.gd` and `route_perf.gd`. Other lanes were running headless jobs on the same PC at
-the same time, so treat the fps figures as lower bounds.
+Every number comes from the real game, windowed at 1920x1080 on the High preset, on an AMD Radeon RX 9070 XT, through
+`tools/visual_audit/door_perf.gd` and `route_perf.gd`. The PC was shared with 6 to 15 other lanes' Godot jobs all
+evening. Each run records the other jobs (`ctx.txt`) and the total CPU load sampled every 5 s (`cpu.csv`). The runs
+compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
+like, but every fps figure is a lower bound for a quiet PC.
 
-## What changed
+## What changed (second pass)
 
-1. **The valley is parked, not rebuilt, behind the Flagon's door** (`scenes/world_parking.gd`, `RealmLauncher`
-   `park_valley_at_door`).
-   - When the player walks in, the valley stays in the tree, made inert:
-     - process DISABLED, so its bodies leave the physics space;
-     - hidden;
-     - its WorldEnvironment detached;
-     - its cameras and listeners un-current;
-     - its navigation disabled;
-     - its nodes taken out of their groups.
-   - Walking back out unparks the same valley. FlagonDoor then moves its clock on by the minutes spent inside and
-     stands the player on the forecourt, as a rebuilt valley does.
-   - No travel snapshot is written on the way in. That write took 3.1 s.
-2. **The inn is kept warm.**
-   - After the first visit the Sunken Flagon is parked too. Each later entry calls `InnEvening.reenter_interior`,
-     which brings the clock, spawn and camera up to date and re-seeds the journey's purse (ws7b).
-   - `prewarm_inn` builds the inn behind the New Journey / Continue loading card, so even the first door-in needs no
-     build.
-3. **Freeing a valley no longer costs 2.5 s.** `VoxelOverworld` frees its FloraCollision shapes from the last index
-   down, so the cost is linear instead of O(N²). The valley's teardown went from 2.55 s to 106 ms.
-4. **A loading card** (`ui/loading_veil.gd`):
-   - **When it shows:** before every player-facing swap: New Journey, Continue/Load, the door both ways, and carriage
-     travel. Each of these takes more than 1 s, so the player sees the card instead of a frozen frame.
-   - **Look:** the menu_gilt palette on a dark ground with a warm vignette. The title (IM Fell English SC) sits
-     between gilt rules, with the place line, an italic line or one of 8 tips, and a gilt progress rule.
-   - **Input:** while the card is up, it swallows input. When it lowers, it flushes buffered events and releases held
-     actions, so nothing opens twice from keys pressed during a hitch.
-   - Headless runs stay synchronous and never see the card.
-5. **Declutter:**
-   - The Realm Travel waypost has moved from the crossroads centre, at world (-1.5, 1.5), to the north verge of the
-     East Caravan Highroad at the square's east edge, (23.5, -7.75). That is where the road leaves the village.
-   - There is no waypost inside the Sunken Flagon any more. Its placement returns `travel_by_door`; F7 still opens
-     the routes.
-   - Four pieces of filler have left the square: `handcart_n`, `crates_square`, `crates_stall_e` and `bunting_64`.
-     This opens the line from the Flagon's door to the fountain and the north half of the square. The stalls,
-     vendors, fountain and the other bunting stay. The removed props are still planned and are dropped at the end of
-     `ValleySitePlan.compute()`, so every other seed and clearance is as before.
-6. **Measuring:**
-   - `living_valley.ready_timings`, `valley_world.build_timings` (now including `ow_terrain/water/dressing/flora_ms`)
-     and `launcher.last_swap_timings`.
-   - `door_perf.gd` takes these options: `walk=`, `doors=`, `cont=`, `shots=`, `freeprobe=1` and `square=1`.
-   - `route_perf.gd` has a new `long=<s>` option: the square for that many seconds, then the highroad and Deepwood for
-     as long again.
+1. **The loading card moves while the game loads** (`ui/loading_veil.gd`, `core/load_trace.gd`).
+   - The long loads block the main thread for 15 to 35 s, so before this the card was a still picture.
+   - `LoadTrace.pump` is set by `RealmLauncher._veiled` while a veiled job runs. Every LoadTrace span and stage
+     mark, and every wait on worker threads (`LoadTrace.wait_group` / `wait_task`, which replace the plain
+     `WorkerThreadPool.wait_*` in the overworld, terrain field, flora bank, landscape builder, craft job, site draw,
+     dungeon, inn matter view and valley world), calls `LoadingVeil.pump_frame()`.
+   - `pump_frame` draws one frame with `RenderingServer.force_draw` at most every 50 ms, and lets Windows have its
+     events every 250 ms (so the window never shows "Not responding").
+   - While the card is opaque, the 3D world is switched off (`viewport.disable_3d`), so a pumped frame costs about a
+     millisecond.
+   - The fill and a gilt glint travel along the progress rule. Both are moved by position only, which reaches the
+     renderer without a process frame. The fill creeps towards 92% on a 9 s time constant between real progress
+     marks and never goes backwards.
+   - New Journey pumped 389 to 461 frames, Continue 151. The longest frame the player sees during New Journey fell from
+     about 25 000 ms (one frozen frame) to 1 852 to 2 245 ms (one long GDScript stretch with no span in it).
+2. **Shader pipelines are compiled behind the card.**
+   - `LoadingVeil.prewarm_pipelines()`: before the card fades, a temporary camera copies the player's camera and turns
+     through 8 headings at two pitches. It stays on a heading while Godot's DRAW pipeline-compile counter is still
+     rising (at most 40 frames).
+   - `RealmLauncher._prewarm_inn_pipelines()`: after the inn prewarm, the valley is parked for a moment, the parked
+     inn is shown with its processing off and swept the same way, then both are put back as they were. Nothing in
+     either world's state changes (test_door_parking 8/8, test_flagon_door 12/12).
+   - The first Flagon door-in now compiles 1 pipeline instead of 12.
+3. **The barrow inside the valley is meshed on the worker that already prefetches it.**
+   `ValleyWorld._start_dungeon_prefetch` now also builds the collision faces and one whole-volume visual mesh. The
+   main thread only adds one MeshInstance (`DungeonVisuals/BatchedStaticMesh`, materials by surface name, glow
+   apart). `dungeon.chunks_merge` went from 1 374–1 746 ms to 47–55 ms. This took away the GPU read-back that
+   `merge_static_meshes` did on the main thread. ws9 census valley (17/17) and test_ws8b_valley_barrow (5/5) pass.
+4. **`SaveGame.validate_file` is memoized** by path, size and MD5. A 5.9 MB save took 975–1 063 ms to validate and
+   Continue validated it three times. MD5 costs 9 ms. A hit returns a deep copy (100 ms).
+5. **Continue does not scan the saves twice** (`scenes/menu/main_menu.gd`, the UI lane's file, one function-scoped
+   change). `trigger_continue` reuses the discovery from the title screen when the saves' `path|mtime|md5` stamp is
+   unchanged. The card now rises 14–15 ms after the click (it used to be about 2.4 s).
+6. **Two more pieces of the valley build moved to worker threads** (`world/grammar/voxel_overworld.gd`):
+   - the flora grid scan, one row per task, folded back in row order (it was 1.0 s on the main thread);
+   - each craft cell's mesh commit, on the cell's merge worker; the glow faces still join the one valley glow mesh in
+     cell order on the main thread.
+   test_world_grammar 49/49 and test_valley_ground 16/16 hold the goldens.
+7. **Measuring.**
+   - LoadTrace spans inside the inn build (`inn.*`), the dungeon tiles (`dungeon.*`), the flora and far ring and terrain
+     merge (`flora.*`, `far_ring.*`, `terrain.merge_nodes`).
+   - `door_perf.gd`: all five pipeline monitors per drawn frame, the LoadTrace snapshot per transition, the veil's
+     timings (`raise_after_trigger_ms`, `card_drawn_ms`, `job_ms`, `lower_ms`), pumped frames, both sweeps, and inn
+     bubble diagnostics on every frame over 100 ms. With `shots=1` every 20th pumped frame is saved.
+   - `route_perf.gd`: per-frame phases (process, to draw, draw, after draw) as p50/p95/p99/max, a physics-tail stamp,
+     and `exp=1`, which runs the square for 20 s six ways (as is, 1280x720, no sun shadows, AI paused, fog/SSAO/SDFGI/
+     glow off, as is again).
 
-## Before and after, per transition
+## Loads, before and after (ms)
 
-Time to the first frame of the new place, in ms.
+`base2` is the lane's base, warm. `pump2` is after items 1 to 5; `pump3` after all of them (the last commit's code).
+All warm; CPU 41%, 50% and 37% on average.
 
-- Before: `perf_prod/before_doors1` and `before_doors2`, both cold shader caches.
-- After: `after4` is the cold run, the first in the lane's own APPDATA. `after5` is warm, and its numbers are the ones
-  to quote.
+| Transition | base2: first frame / longest frozen | pump2: first / frozen / card down | pump3: first / frozen / card down | Target |
+|---|---|---|---|---|
+| New Journey → valley | 25 268 / **25 021** | 43 397 / 2 245 / 43 952 | 22 111 / **1 659** / 22 606 | – |
+| Valley → Flagon, first time | 436 / 236 | 565 / 231 / 1 450 | 385 / 189 / **1 288** | ≤ 1 500 |
+| Inn → valley | 333 / 113 | 441 / 107 / 554 | 372 / 144 / 507 | ≤ 1 500 |
+| Valley → Flagon, second time | 350 / 79 | 439 / 94 / 638 | 248 / 49 / 368 | ≤ 1 500 |
+| Inn → valley, second time | 305 / 105 | 466 / 107 / 565 | 325 / 101 / 420 | ≤ 1 500 |
+| Title → Continue → valley | 25 173 / **24 088** | 22 301 / 2 184 / 22 831 | **21 300** / **1 570** / 21 784 | ≤ 12 000 warm |
 
-| Transition | Before (frozen game frame) | After, warm (behind the card) | Target |
+- "First frame" is the first frame of the new place, under the fading card. "Card down" is when the card has gone and
+  the player can play.
+- **New Journey was slower in pump2** (43.4 s against 25.3 s). Its valley `ready` was 34.2 s against 16.7 s, with
+  every prefab in the dressing at 5–20 s: the craft cache was cold in that run (`t_grow` 8 850 ms against 12 ms on
+  Continue), and pump1, same code less the inn sweep, took 37.3 s. The New Journey number swings with the craft cache
+  and the CPU load and is not a fair before/after. Continue, which reads the same warm cache in both runs, is.
+- In pump3 the craft cache was warm again and New Journey took 22.1 s.
+- **Warm Continue: 21.3 s, down from 25.2 s. The 12 s target is not met.** pump3: valley `ready` 13.5 s (was 15.3 in
+  pump2 and 16.2 in base2), `world_build` 9.6 s (flora 0.92 s, was 1.75), inn prewarm 7.2 s, inn sweep 0.33 s.
+  Where the 22.2 s job went in pump2, in detail:
+  - valley `ready` 15.3 s: overworld 9.9 s (dressing 4.3, terrain 2.4, flora 1.7, far ring 0.9, water 0.5),
+    hud_and_pause 1.25, economy_binding 1.07, session_boot_and_load 0.87, prepare_field 0.72, terrain collision 0.42;
+  - inn prewarm 6.3 s: `inn.meshes` 2.8 (of which `dungeon.tiles_wait` 1.8 on workers), `inn.people` 1.5,
+    `inn.region` 0.64, `inn.sound_matter_view` 0.57, `inn.generate` 0.31;
+  - inn pipeline sweep 0.39 s.
+- **The Flagon door meets 1.5 s**: the card is down by 1 288–1 450 ms on the first entry and 368–638 ms after. The
+  first entry still spends 652–702 ms in the door's own sweep (9 frames with 1 compile). The frames are slow, not the compiles;
+  the second entry's sweep is 133 ms.
+
+## Frames over 100 ms after a load (10 s walks)
+
+| After | pump2: 1% low / worst ms / > 100 ms | pump3: 1% low / worst ms / > 100 ms | Draw calls (pump3) |
 |---|---|---|---|
-| New Journey → valley | 18 235–19 030 | 29 377 (22 175 valley + 6 395 inn prewarm) | ≤30 000 cold |
-| Valley → Flagon door → inn, first time | 11 515–17 384 | **552** (swap 25) | ≤1 500 |
-| Inn → door → valley | 16 731–16 756 | **462** (swap 83, unpark 17) | ≤1 500 |
-| Valley → inn, second time | 10 141–10 418 | **390** (swap 22) | ≤1 500 |
-| Inn → valley, second time | 16 951–17 047 | **533** | ≤1 500 |
-| Title → Continue → valley | 19 484 | 25 337 (18 014 valley + 4 880 inn prewarm) | ≤12 000 warm (**not met**) |
+| New Journey (valley) | 23.3 / 102.9 / 1, at 0.1 s | 36.1 / 51.1 / **0** | 233 |
+| First door-in (inn) | 32.5 / 36.5 / 0 | 40.5 / 26.9 / **0** | 360 |
+| Door-out (valley) | 20.1 / 82.3 / 0 | 38.3 / 42.0 / **0** | 243 |
+| Second door-in (inn) | 18.6 / 103.7 / 1, first frame | 18.0 / 72.0 / **0** | 329 |
+| Second door-out | 27.8 / 60.4 / 0 | 28.4 / 39.8 / **0** | 243 |
+| Continue (valley) | 23.5 / 53.6 / 0 | 35.2 / 55.8 / **0** | 242 |
 
-- **Cold run** (`after4`): New Journey 30 813, door in 734, out 501, in 390–505, out 676, Continue 30 926.
-- **Where the time went, before:**
-  - The door-in was the inn build (10.6 s cold / 4.7 s warm), plus freeing the valley (about 5.4 s, 2.5 s of it
-    flora collision), plus the snapshot write (3.1 s).
-  - The door-out was a full valley rebuild.
-- **Valley build now** (warm, `after5` New Journey), 16.4 s in all:
-  - prepare_field 1 454
-  - terrain_collision 525
-  - overworld_and_nav_boxes 9 325 (dressing 4 038, terrain 2 107, flora 2 120, water 410)
-  - environment_lighting_dungeon 3 748
-  - Outside world_build: session_boot_and_load 1 616, hud_and_pause 1 456, economy_binding 288.
-  - These are the costs left for a ≤12 s warm load (see "Not finished").
-- **The inn build** (behind the card now): 4.8–6.0 s. Of that, world_mesh is 2.0–2.2 s and people 1.3–1.4 s.
+- base2's first door-in had 4 frames over 100 ms (123, 103, 296, 142) and a 1% low of 7.4 fps. pump2 has none on the
+  first entry.
+- pump3 had no frame over 100 ms after any load. pump2's two 103–104 ms frames were in the first 0.1 s, under the
+  fading card. Neither changed a pipeline count. The
+  New Journey one added 36 nodes; the door-in one did not. Not explained.
+- **Draw calls are within 350 everywhere measured after loads**: valley 235–245, inn 329–361. The inn's old 905 is
+  gone since ws9b. The first door-in's 360–361 is just over.
 
-## Frames after loads (10 s walk samples, warm `after5`)
+## The valley's frame time, and the 1% lows
 
-- **Valley after each load:**
-  - 1% low 20.9–37.2 fps
-  - max frame 31–90 ms
-  - 0 frames >100 ms
-  - 190–197 draw calls
-- **Inn:**
-  - 1% low 13–14 fps
-  - about 905 draw calls
-  - 1 frame >100 ms after each entry: 106 ms at 4.0 s on the first entry, 132 ms on the first frame of the second.
-    Both show `pipelines 4/0/74`, which points to shader pipelines still compiling, not to the build.
-- **Cold run:** 7 frames over 100 ms in the first 5 s of the first door-in, 112 ms at the New Journey's first frame.
-  All of them were pipeline compiles.
+`rbase1`, route_perf `long=300` on the base, CPU 46% on average:
 
-## Five-minute walks (`perf_prod/long1`, route_perf `long=300`, 1920x1080 High)
-
-| Walk | Seconds | fps avg | 1% low | p95 ms | Worst ms | >33 ms | Draw calls p50 / max |
+| Walk | s | fps avg | 1% low | p95 ms | Worst ms | > 33 ms | Draw calls p50 / max |
 |---|---|---|---|---|---|---|---|
-| Belorgard square (circle, camera orbiting) | 300 | 86.4 | 36.5 | 16.2 | 57.4 | 48 | **237 / 331** |
-| East highroad at 8 m/s | 150 | 104.5 | 31.9 | 13.1 | 97.7 | 46 | 156 / 262 |
-| Deepwood trail | 150 | 81.7 | 30.6 | 19.7 | 133.9 | 31 | 183 / 220 |
+| Title screen | 30 | 132.9 | 41.4 | 16.9 | 31.0 | 0 | 91 / 94 |
+| Belorgard square | 300 | 70.0 | 25.9 | 24.2 | 72.2 | 208 | 282 / **379** |
+| East highroad | 150 | 88.7 | 33.2 | 18.1 | 61.3 | 27 | 208 / 305 |
+| Deepwood trail | 150 | 90.0 | 40.5 | 17.1 | 39.4 | 5 | 224 / 267 |
 
-- The worst frames read as "since last proc: post 31–46, phys 34–55". The time goes between the end of drawing and
-  the next physics step. GPU time is only 8–10 ms and process time is 15–22 ms.
-- The 1% lows of 30–37 fps miss the 60 fps target.
+**What the "post/phys" time is.** The first pass read the slow frames as time "between the end of drawing and the next
+physics step". The new stamps say otherwise. In every slow frame (33–52 ms) the time is inside `RenderingServer`'s
+draw, between `frame_pre_draw` and `frame_post_draw`: 15–28 ms, while the measured render CPU time of the viewport is
+1–3.6 ms and its GPU time 8–10 ms. Physics after the draw is 1–5 ms; process is 8–15 ms. So the time is a wait inside
+the draw call that is neither the viewport's measured CPU nor its GPU work.
+
+`route_perf exp=1` (run `exp1`, after all the changes here, CPU 47% average) then held the square for 20 s six ways:
+
+| Square, 20 s | fps avg | 1% low | Worst ms | > 33 ms | draw phase p99 / max ms | Draw calls p50 / max |
+|---|---|---|---|---|---|---|
+| As is | 84.1 | 28.7 | 57.7 | 6 | 12.9 / 32.7 | 280 / 372 |
+| 1280x720 window | 87.5 | 30.8 | 44.3 | 6 | 13.6 / 21.7 | 270 / 369 |
+| Sun shadows off | 82.7 | 34.0 | 48.4 | 4 | 11.3 / 22.5 | 203 / 265 |
+| **AI director paused** | 89.0 | **47.1** | **27.7** | **0** | **9.8 / 14.9** | 279 / 369 |
+| Fog, SSAO, SDFGI, glow off | 78.0 | 26.3 | 61.4 | 8 | 13.0 / 21.1 | 282 / 365 |
+| As is, again | 73.5 | 30.1 | 45.2 | 5 | 12.7 / 21.9 | 282 / 369 |
+
+- Resolution and the environment effects change nothing, so the GPU is not the limit. Sun shadows cut 75–100 draw
+  calls and help a little.
+- **Pausing the AI director is the only change that removes the spikes.** With it paused (`process_mode` DISABLED,
+  which also stops every resident rig's `_process`), no frame went over 33 ms and the 1% low rose from 29–30 to 47 fps.
+- The residents are `VoxelRig`s, skinned on the GPU through a RenderingServer skeleton. `VoxelRig._process` calls
+  `sync_skin()` every frame for every visible rig, which sets every bone's transform whether it moved or not. Each set
+  makes the skeleton dirty, and Godot re-skins dirty skeletons inside the draw call. That matches the measurements:
+  the time is in draw but not in the viewport's own CPU or GPU figures. The director's own tick was 7–10 ms in the
+  spike frames (residents' `pose_us` about 6 ms), and its worst tick 10–16 ms.
+- I have not changed the rigs: `rig/voxel_rig.gd` and `ai/*` are other lanes' files, and one 20 s sample per case
+  is not proof. The cheap next test is to skip `skeleton_bone_set_transform` for bones whose transform did not
+  change, and to pose and skin distant residents every second or third frame. Filed in `requests/perf.md`.
+- The title screen, which draws 91 calls and has no residents, also dropped to a 1% low of 41 fps in `rbase1`
+  (74 in `exp1`), so CPU contention from the other lanes moves these numbers by a wide margin.
+
+The square's worst moment has 379 draw calls, over the 350 budget.
 
 ## Frames
 
-- `after_card_new_journey.png`, `after_card_door_in.png`: the loading card.
-- `after_door_in_first_frame.png`, `after_door_out_first_frame.png`: the card fading out over the new place.
-- `before_town_map_waypost_centre.png`: the town map before; the red dot is the waypost at the crossroads.
-- `after_waypost_by_the_road.png`: the waypost on the highroad's verge at the square's east edge.
-- `after_square_from_flagon.png`, `after_square_from_east.png`: the square after the declutter.
+Under `frames/`, 960x540, 256 colours. Taken by door_perf `shots=1` in pump2.
 
-## Determinism
+- `card_pumped_new_journey_early.png`: a pumped frame early in New Journey. The card reads "A new journey /
+  Galormar / The road ends at dusk, at a village with its lamps already lit." The fill is short and the glint is on it.
+- `card_pumped_new_journey_late.png`: 200 pumped frames later, the same card with the fill at about three quarters.
+  The animation is real.
+- `card_pumped_continue_late.png`: Continue, near its end: "Galormar (old_empire) / The Living Valley / The Flagon's
+  door is always open...". The fill is about four fifths. **Still wrong:** the place line shows the internal preset id
+  `(old_empire)`; that string comes from the title screen's Continue (UI lane).
+- `continue_card_over_valley.png`: the card fading over the first valley frame after Continue: the HUD (compass,
+  "Belorgard Village / Amber Dusk", quest card "A Night Under the Flagon's Roof", two "Spelldiscovered" notices) shows
+  through. **Possibly wrong:** behind the card the view is timber beams, windows and a stair close to the camera, as
+  if the Continue camera starts inside or against a building; I cannot tell which from this frame alone. The notices
+  read "World · SPELLDISCOVERED", which looks like an unformatted category id.
+- `door_in_card_over_inn.png`: the Sunken Flagon card fading over the first inn frame: dialogue lines top left, a
+  quest card, the stance strip, "Wendel: Fidgets" bubble, warm interior. Nothing pops in.
 
-- **Unchanged:** the Chronicle, people and travel goldens.
-  - test_world_grammar 49/49 (the golden plan)
-  - test_wave9_realm_travel 36/36
-  - test_flagon_door 12/12
-  - test_valley_ground 16/16
-  - test_landmarks_dry 55/55
-  - test_tavern_interior 60/60
-- **Changed on purpose:** the town's craft and dressing. Four props have left the square, so the town chunk's mesh, and
-  with it any digest of the dressing, differs from `f82d09c`. This is the owner's declutter. The site plan's seeds and
-  clearances for everything else are unchanged.
-- **The waypost** is not part of any landscape digest.
-- **Census budgets:**
-  - The inn census no longer expects a waypost: `min_baked_parts` is now 200 (the waypost's 70 parts are gone), and
-    the waypost's focus keys are dropped.
-  - The valley census passes, 17/17.
+I did not take a frame that shows the barrow's new single mesh from inside the valley. Its geometry is the same voxel
+volume meshed in one piece rather than per chunk, and the census and barrow tests pass, but **it has not been checked
+by eye**.
 
-## Gates
+## Determinism and tests
 
-Each gate lists its numbers; see the lead report for the last run.
+All headless through `gdrun`:
+
+- test_world_grammar 49/49, test_valley_ground 16/16, test_flagon_door 12/12, test_journey_continuity 18/18,
+  test_valley_load_stress 6/6 (0 orphans).
+- test_ws9b_casters 27/27; ws9 census valley 17/17, inn 11/11, dungeon 16/16, hamlet 16/16.
+- test_ws8b_valley_barrow 5/5, test_door_parking 8/8, test_step0_core 508/0, test_m6_integrated 17 704/0 (digest
+  unchanged).
+- test_living_valley_integrated 28/29: the one failure, V5 `live_valley_walkability_zero_fall_tour` (visited 1/7), is
+  pre-existing and recorded in `docs/slice/ws7-economy/README.md`.
+- `tools/ci/data_tools_ci.sh`: 55/55.
 
 ## Not finished
 
-- **Warm load ≤12 s (Continue): not met. It is 25.3 s.**
-  - The obvious next step is an in-process cache of the VoxelOverworld and the landscape builder across a return to
-    the title, keyed by seed and biome. That would save about 9–10 s. It carries a mutation risk from CraftCellPatch
-    (the burnt granary).
-  - Next would be the 3.7 s of environment and lighting, and hud_and_pause at 1.2–1.5 s.
-- **The inn prewarm adds 4.9–6.4 s to New Journey and Continue.** It keeps New Journey under 30 s (29.4 s warm) but
-  only just (30.8 s on the cold run).
-- **The card is static during the blocking build.** The main thread is busy, so the progress rule does not move. It is
-  a styled card, not a frozen game frame, but it is not animated.
-- **1% lows ≥60 fps at 1080p High: not met.**
-  - Valley: 30–37 fps over 5 minutes.
-  - Inn: 13–27 fps, at about 905 draw calls.
-  - The gap between draw end and the next physics step needs a profiler pass.
-- **Frames >100 ms right after a load** are pipeline compiles (see above). The second door-in still compiles 74
-  surface pipelines. A pipeline prewarm behind the card has not been done.
-- **Rig and resident builds** are not yet spread across frames. With the inn kept warm they no longer sit on the door.
+- **Warm Continue ≤ 12 s: not met (21.3 s).** The obvious next steps, in size order:
+  - build the inn after the valley is shown, in slices behind play (6.3 s off the load); the people (1.5 s) and the
+    dungeon tile wait (1.8 s) are the big parts;
+  - an in-process cache of the overworld across a return to the title, keyed by seed and biome (about 9 s), minding
+    CraftCellPatch's burnt granary, which mutates the town cell;
+  - hud_and_pause 1.25 s and economy_binding 1.07 s.
+- **1% lows toward 60 fps: not met.** Valley 28–38 fps after loads in pump3 (20–36 in pump2), 26–41 over the long walks; inn 18–40.
+  The time is inside the renderer's draw call and goes away with the AI director paused (above); the rig fix
+  belongs to the rig and AI lanes.
+- **`route_perf long=300` was not re-run after the changes.** The render lock had 10 to 15 windowed jobs waiting for
+  most of the evening (`exp1` waited 70 minutes for it). The after-change valley numbers are the `exp1` square rows.
+- **New Journey is 37–43 s** behind a moving card, with the craft cache cold. It is longer than before.
+- **The first door-in's own sweep still takes 0.7 s** behind its card, for 1 compile.
+- **No PNG of the barrow mesh** (above).
+
+## First pass (kept for the record)
+
+Lane started from integration `f82d09c`, merged `900cf90` and `190c29a`, answering the playtest note: "it lagged really
+long on world load/entering tavern, which caused more ui issues and was a little crowded (waypost in the middle too?)".
+
+1. **The valley is parked, not rebuilt, behind the Flagon's door** (`scenes/world_parking.gd`,
+   `RealmLauncher.park_valley_at_door`): process DISABLED, hidden, WorldEnvironment detached, cameras and listeners
+   un-current, navigation disabled, nodes out of their groups. No travel snapshot is written on the way in (3.1 s).
+2. **The inn is kept warm**: parked after the first visit, `InnEvening.reenter_interior` on later entries;
+   `prewarm_inn` builds it behind the New Journey / Continue card.
+3. **Freeing a valley no longer costs 2.5 s**: FloraCollision shapes are freed from the last index down.
+4. **A loading card** before every player-facing swap: menu_gilt palette, IM Fell English SC title between gilt rules,
+   place line, italic line or tip, gilt progress rule. It swallows input while up and flushes it when it lowers.
+5. **Declutter**: the Realm Travel waypost moved to the highroad's north verge at the square's east edge (23.5, -7.75);
+   no waypost inside the Flagon; `handcart_n`, `crates_square`, `crates_stall_e` and `bunting_64` left the square.
+
+First-pass frames are the PNGs in this folder (`after_card_*`, `after_door_*_first_frame`, `before_town_map_waypost_
+centre`, `after_waypost_by_the_road`, `after_square_from_*`).

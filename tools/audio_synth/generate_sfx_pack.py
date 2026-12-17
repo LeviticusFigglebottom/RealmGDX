@@ -711,6 +711,109 @@ def add_ice_creak(buf: np.ndarray, t0: float, rng: np.random.Generator, gain: fl
 # Tailored Physical-Modeling Recipes for ALL 75 Batch-1 Sounds
 # ==============================================================================
 
+def _nostril_flutter(dur_s: float, f_lo: float, f_hi: float, flutter_hz: float, depth: float,
+                     rng: np.random.Generator, attack: float = 0.06, release: float = 0.6) -> np.ndarray:
+    """A horse blowing through its nostrils: band-limited breath noise, amplitude-fluttered by the soft
+    nostril flaps (a snort is a fast flutter, a gallop's exhale a short hard huff). Mono, normalised."""
+    n = max(64, int(round(dur_s * SR)))
+    t = np.arange(n, dtype=np.float64) / SR
+    air = sos_filter(colored_noise(n, "pink", rng), f_lo, f_hi, order=2)
+    wob = 1.0 + 0.12 * sos_filter(rng.standard_normal(n), None, 6.0, order=1) * 8.0
+    flut = 1.0 - depth * (0.5 + 0.5 * np.sin(TWO_PI * flutter_hz * wob.clip(0.6, 1.4) * t))
+    sig = air * flut * smooth_env(n, attack, release, 1.4)
+    mx = float(np.max(np.abs(sig)))
+    return sig / mx if mx > 1e-9 else sig
+
+
+def _horse_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[float, float, float]:
+    """Bramble (docs/prod/mount-b/README.md). Each hoof cue is ONE footfall (the game plays them on the gait's
+    beats); variants differ in strike, weight and grit so a walk's four beats never sound stamped out.
+    Returns (target_dbfs, reverb_room, reverb_wet)."""
+    var = int(name.rsplit("_", 1)[1]) if name.rsplit("_", 1)[-1].isdigit() else 1
+    k = 1.0 + 0.07 * (var - 2)                       # small pitch/weight spread across variants
+    if name.startswith("hoof_turf"):
+        # Hoof into meadow turf: a soft, heavy, muffled thud with the grass giving under it.
+        add_mono(buf, impact_thud(0.16, 112.0 * k, 52.0 * k, drive=1.3, noise_mix=0.35, rng=rng), 0.004, gain=0.95)
+        brush = sos_filter(stereo_colored_noise(int(0.18 * SR), "pink", rng, 0.4), 350.0, 2600.0, order=2)
+        brush *= smooth_env(brush.shape[0], 0.06, 0.7, 1.6)[:, None]
+        add_stereo(buf, brush, 0.006, gain=0.42)
+        scatter_grains(buf, 0.01, 0.09, 6, 900.0, 3800.0, 0.008, 0.16, rng, sharpness=1.2, spread=0.3)
+        return -2.6, 0.18, 0.06
+    if name.startswith("hoof_dirt"):
+        # Shod hoof on a packed earth yard or track: firmer, with a dry crunch of grit.
+        add_mono(buf, impact_thud(0.13, 150.0 * k, 64.0 * k, drive=1.6, noise_mix=0.45, rng=rng), 0.003, gain=0.9)
+        crunch = sos_filter(stereo_colored_noise(int(0.12 * SR), "white", rng, 0.5), 1200.0, 6200.0, order=2)
+        crunch *= np.exp(-np.arange(crunch.shape[0]) / (0.028 * SR))[:, None]
+        add_stereo(buf, crunch, 0.004, gain=0.34)
+        scatter_grains(buf, 0.006, 0.07, 11, 1600.0, 6400.0, 0.006, 0.26, rng, sharpness=2.0, spread=0.35)
+        return -2.0, 0.2, 0.07
+    if name.startswith("hoof_stone"):
+        # Iron-shod hoof on a road bed of packed stone and cobble: the hollow horn "clop" (two short wooden
+        # resonances), a faint ring of the shoe, and grit underfoot.
+        clop = modal_bank_stereo(0.16, [520.0 * k, 1010.0 * k, 1720.0 * k, 2650.0 * k], [1.0, 0.72, 0.36, 0.16],
+                                 [0.030, 0.020, 0.012, 0.008], rng, detune_hz=3.0, strike_click=0.55, spread=0.15)
+        add_stereo(buf, clop, 0.002, gain=0.95)
+        shoe = modal_bank_stereo(0.22, [3150.0 * k, 4720.0 * k], [0.5, 0.3], [0.045, 0.03], rng, detune_hz=6.0,
+                                 strike_click=0.0, spread=0.2)
+        add_stereo(buf, shoe, 0.003, gain=0.10)
+        add_mono(buf, impact_thud(0.09, 180.0 * k, 90.0, drive=1.4, noise_mix=0.2, rng=rng), 0.002, gain=0.55)
+        scatter_grains(buf, 0.004, 0.05, 7, 2200.0, 7800.0, 0.005, 0.20, rng, sharpness=2.2, spread=0.3)
+        return -1.6, 0.24, 0.09
+    if name.startswith("hoof_wood"):
+        # A hoof on a plank bridge deck: a hollow boom of the span under it and the knock of the board.
+        boom = modal_bank_stereo(0.34, [118.0 * k, 205.0 * k, 410.0 * k, 860.0 * k], [1.0, 0.62, 0.40, 0.25],
+                                 [0.11, 0.07, 0.035, 0.018], rng, detune_hz=1.5, strike_click=0.42, spread=0.2)
+        add_stereo(buf, boom, 0.002, gain=0.95)
+        add_mono(buf, impact_thud(0.10, 210.0 * k, 96.0, drive=1.5, noise_mix=0.3, rng=rng), 0.002, gain=0.5)
+        return -1.8, 0.3, 0.12
+    if name.startswith("hoof_water"):
+        # A hoof stamping through shallow water: a slap, the spray and a few bubbles.
+        add_mono(buf, impact_thud(0.12, 140.0 * k, 70.0, drive=1.2, noise_mix=0.5, rng=rng), 0.003, gain=0.6)
+        spray = sos_filter(stereo_colored_noise(int(0.30 * SR), "white", rng, 0.7), 500.0, 7000.0, order=2)
+        spray *= smooth_env(spray.shape[0], 0.03, 0.8, 2.2)[:, None]
+        add_stereo(buf, spray, 0.006, gain=0.55)
+        scatter_bubbles(buf, 0.03, 0.22, 9, 350.0, 1400.0, 0.35, rng, spread=0.5)
+        return -2.2, 0.2, 0.08
+    if name.startswith("horse_breath"):
+        # The gallop's exhale, one per stride (a galloping horse breathes in step): a hard nasal huff.
+        dur = 0.30 if var == 1 else 0.36
+        huff = _nostril_flutter(dur, 260.0, 2300.0, 26.0 + 4.0 * var, 0.35, rng, attack=0.05, release=0.75)
+        add_mono(buf, huff, 0.004, pan=-0.05, gain=1.0)
+        low = sos_filter(colored_noise(int(dur * SR), "brown", rng), 70.0, 320.0, order=2)
+        low *= smooth_env(low.size, 0.05, 0.7, 1.6)
+        add_mono(buf, low / max(1e-9, float(np.max(np.abs(low)))), 0.004, gain=0.35)
+        return -2.4, 0.16, 0.05
+    if name.startswith("horse_snort"):
+        # Standing at ease: a long, loose fluttering blow through the nose ("brrrh"), then a short sniff.
+        blow = _nostril_flutter(0.62, 180.0, 2600.0, 31.0, 0.85, rng, attack=0.08, release=0.55)
+        add_mono(buf, blow, 0.01, gain=1.0)
+        sniff = _nostril_flutter(0.14, 600.0, 3600.0, 12.0, 0.2, rng, attack=0.35, release=0.4)
+        add_mono(buf, sniff, 0.78, gain=0.35)
+        return -2.6, 0.2, 0.08
+    if name.startswith("horse_neigh"):
+        # A mare's whinny: a high, shaking call that falls (strong vibrato, nasal formants), then the low
+        # rumbling "huh-huh-huh" of the nicker under it. _1 the long answer to a whistle, _2 a shorter greeting.
+        long_call = var == 1
+        d1 = 0.95 if long_call else 0.62
+        call = vocal_formant(
+            d1, 760.0 * k, 430.0 * k,
+            [(1050.0, 520.0, 1.0), (2300.0, 700.0, 0.62), (3500.0, 900.0, 0.22)],
+            breathiness=0.22, growl_hz=0.0, rng=rng, vibrato_hz=9.5, vibrato_depth=0.07,
+        )
+        add_mono(buf, call, 0.02, pan=0.04, gain=0.95)
+        lead = vocal_formant(0.16, 540.0, 820.0, [(1000.0, 500.0, 1.0), (2200.0, 600.0, 0.5)],
+                             breathiness=0.3, growl_hz=0.0, rng=rng, vibrato_hz=6.0, vibrato_depth=0.02)
+        add_mono(buf, lead, 0.0, gain=0.45)
+        pulses = 4 if long_call else 3
+        for i in range(pulses):
+            nick = vocal_formant(0.13, 118.0 - 6.0 * i, 96.0 - 5.0 * i, [(380.0, 260.0, 1.0), (900.0, 340.0, 0.45)],
+                                 breathiness=0.45, growl_hz=24.0, rng=rng, vibrato_hz=4.0, vibrato_depth=0.01)
+            add_mono(buf, nick, d1 - 0.05 + i * 0.12, gain=0.55 - 0.08 * i)
+        add_mono(buf, _nostril_flutter(0.3, 220.0, 2000.0, 28.0, 0.6, rng), d1 + pulses * 0.12, gain=0.3)
+        return -1.5, 0.42, 0.2
+    raise ValueError(f"No synthesis recipe defined for mount cue '{name}'")
+
+
 def synthesize_sound(name: str, kind: str, seconds: float) -> tuple[np.ndarray, float]:
     """Synthesizes stereo 44.1 kHz float64 audio + target peak dBFS for `name`."""
     is_loop = kind in ("amb", "loop")
@@ -1751,6 +1854,12 @@ def synthesize_sound(name: str, kind: str, seconds: float) -> tuple[np.ndarray, 
             t0 = 1.0 + k * (seconds / 9.4) + rng.uniform(-0.4, 0.4)
             add_bird_phrase(buf, t0, rng.uniform(1450.0, 3200.0), int(rng.integers(2, 4)), rng, 0.18)
         reverb_room, reverb_wet = 0.38, 0.18
+
+    # ==================================================================
+    # MOUNTS (lane prod-mount-b): Bramble's hooves by ground, her breath, snort and neigh
+    # ==================================================================
+    elif name.startswith("hoof_") or name.startswith("horse_"):
+        target_dbfs, reverb_room, reverb_wet = _horse_cue(name, buf, rng)
 
     else:
         raise ValueError(f"No synthesis recipe defined for cue '{name}'")
