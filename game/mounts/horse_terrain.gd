@@ -28,6 +28,8 @@ func water_y(p: Vector3) -> float:
 func on_road(x: float, z: float) -> bool:
 	if world == null:
 		return false
+	if world.has_method(&"road_edge_at"):            # ValleyWorld: the field of the page under (x, z)
+		return float(world.call(&"road_edge_at", x, z)) <= 0.0
 	var ls: Variant = world.get(&"landscape")
 	if ls == null:
 		return false

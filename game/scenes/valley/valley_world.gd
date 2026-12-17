@@ -542,6 +542,76 @@ func ground_y_at(x: float, z: float) -> float:
 	return float(GROUND_Y + 1) * S
 
 
+# B1 callers (docs/slice/b1/CALLERS.md): the voxel ground's answers by world position, right on any page. Inside
+# Belorgard, and everywhere with the region off, they are Belorgard's field's own; outside it the page's field once that
+# is built, else the region's design (an answer for any position, loaded or not: simulation never waits on blocks).
+
+## The voxel field that holds (x, z): Belorgard's inside it (or with the region off), the page's outside once its field
+## is built; null where none is.
+func terrain_field_at(x: float, z: float) -> VoxelTerrainField:
+	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
+		return region.page_field(x, z)
+	return landscape.voxel_field if landscape != null else null
+
+
+## Top of the voxel ground (m) at (x, z): VoxelTerrainField.height_at, else the design's height.
+func terrain_y_at(x: float, z: float) -> float:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.height_at(x, z)
+	return region.design.sample_height(x, z) if region != null else ground_y_at(x, z)
+
+
+## Distance (m) to the nearest road's edge, negative on its bed; 99 with no road near (the field's cap).
+func road_edge_at(x: float, z: float) -> float:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.road_edge_at(x, z)
+	return minf(region.design._query_road_info(x, z).x, 99.0) if region != null else 99.0
+
+
+## Distance (m) to open water's edge, negative in it; 60 with none near (the field's cap).
+func river_edge_at(x: float, z: float) -> float:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.river_edge_at(x, z)
+	return minf(region.design._query_river_info(x, z).x, 60.0) if region != null else 60.0
+
+
+## Lowest and highest ground (m) under a rectangle (centre, half extents), as Vector2(min, max). Without a field: the
+## design's height at the rectangle's centre and corners.
+func height_range_at(x: float, z: float, hx: float, hz: float) -> Vector2:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.height_range(x, z, hx, hz)
+	var lo := INF
+	var hi := -INF
+	for o: Vector2 in [Vector2.ZERO, Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(-hx, hz), Vector2(hx, hz)]:
+		var h := terrain_y_at(x + o.x, z + o.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	return Vector2(lo, hi)
+
+
+## The ground's material (VoxelTerrainField.Mat) at (x, z). Without a field a coarse guess from the design: gravel under
+## water, dirt on a road bed, meadow elsewhere.
+func ground_mat_at(x: float, z: float) -> int:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.mat_at(x, z)
+	if river_edge_at(x, z) <= 0.5:
+		return VoxelTerrainField.Mat.GRAVEL
+	return VoxelTerrainField.Mat.DIRT if road_edge_at(x, z) < 0.0 else VoxelTerrainField.Mat.MEADOW
+
+
+## The level of the water near (x, z) that the field's ground is shaped round (Belorgard's river, a page's mere).
+func water_level_at(x: float, z: float) -> float:
+	var f := terrain_field_at(x, z)
+	if f != null:
+		return f.water_level
+	return RegionDesign.MERE_LEVEL if region != null else water_level
+
+
 ## Returns whether `pos` lies on walkable ground inside the playable 512 m x 512 m valley basin.
 func is_walkable(pos: Vector3) -> bool:
 	if not pos.is_finite() or landscape == null:
