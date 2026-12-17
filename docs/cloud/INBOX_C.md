@@ -26,3 +26,9 @@ before you build on it. Decisions by the PC lead:
   `docs/slice/region/PLAN_FORMAT.md`. Push the format first: three later lanes build to it. Include a top-down PNG
   dump tool so a person can judge whether the map looks like a place, and look at the PNGs yourself.
 Order if capacity is short: c-verify, c-config, c-region, c-packs, c-theme.
+
+## 2026-12-17 03:41 UTC
+Integration is now `0e1e62cb` (+combat-feel rounds two and three; the only change since `3dd7b6eb`). Verify this head
+once your baseline is done. New PC branches to watch: `claude/prod-scenes` (hamlet speed, demo HUDs) and
+`claude/b1-s0-paging` (spike, no need to test). `test_overhaul_p6b_live_combat` is 8/10 here (P6B-08, P6B-09) and was
+on the older base too: please find the cause of both, and fix them on `claude/cloud-c-integ-fix` if they are real bugs.
