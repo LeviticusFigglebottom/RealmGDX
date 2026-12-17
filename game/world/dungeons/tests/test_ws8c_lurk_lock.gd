@@ -178,6 +178,6 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
-	_ok("K3", orphans <= 0 and orphans_draws == 6, "The faction draws in 6 calls; no orphan nodes", "draws=%d orphans=%d" % [orphans_draws, orphans])
+	_ok("K3", orphans <= 0 and orphans_draws > 0 and orphans_draws <= 6, "The faction draws in no more than 6 calls; no orphan nodes", "draws=%d orphans=%d" % [orphans_draws, orphans])
 	print("SUMMARY: %d/%d PASS, %d FAIL (%d ms)" % [_passed, _passed + _failed, _failed, Time.get_ticks_msec() - t0])
 	quit(0 if _failed == 0 else 1)

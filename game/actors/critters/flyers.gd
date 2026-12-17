@@ -8,6 +8,7 @@ extends Node3D
 
 const MOTH_ACTIVE := 18.0           # metres
 const ROOST_SCARE := 7.0            # metres
+const BAT_HANG_M := 0.0825          # from the bat's middle up to its feet (data/creatures/bat.json: foot at 6.6 x size 0.2)
 const BAT_FLIGHT := Vector2(7.0, 12.0)   # seconds aloft
 
 ## A sound-worthy moment (kind names a sound in audio/sounds.json), at a scene position.
@@ -17,7 +18,7 @@ var _world: CritterWorld
 var _moths: Array[Dictionary] = []
 var _moth_mm: Array[MultiMeshInstance3D] = []
 var _roosts: Array[Dictionary] = []
-var _bat_mm: Array[MultiMeshInstance3D] = []
+var _bat_crowd: CreatureCrowd
 var _bats := 0
 var _t := 0.0
 var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("flyers"))
@@ -39,19 +40,17 @@ func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> v
 		add_child(mmi)
 		_moth_mm.append(mmi)
 	# Bats.
-	var bat_frames := models.flipbook(&"bat", 5)
 	for r: Dictionary in roosts:
 		var bats: Array[Dictionary] = []
 		for s: Vector3 in r.spots:
-			var hang := world.to_scene(s) - Vector3(0, 7.5 * CritterModels.BAT_VOXEL, 0)
+			var hang := world.to_scene(s) - Vector3(0, BAT_HANG_M, 0)
 			bats.append({hang = hang, pos = hang, vel = Vector3.ZERO, state = 0, timer = 0.0, flap = _rng.next_f01() * 4.0,
-					stretch = _rng.next_range(3.0, 12.0), goal = hang})
+					stretch = _rng.next_range(3.0, 12.0), goal = hang, play = CreatureCrowd.Play.new()})
 			_bats += 1
 		_roosts.append({bats = bats, lo = world.to_scene(r.lo), hi = world.to_scene(r.hi), centre = world.to_scene((r.lo + r.hi) * 0.5)})
-	for f in 5:
-		var mmi := world.multimesh(bat_frames[f], _bats)
-		add_child(mmi)
-		_bat_mm.append(mmi)
+	if _bats > 0:
+		_bat_crowd = CreatureCrowd.make("BatCrowd", "bat", [], _bats)
+		add_child(_bat_crowd)
 	for p: Vector3 in flies:
 		add_child(_fly_cloud(world.to_scene(p)))
 
@@ -108,7 +107,9 @@ static func _face(pos: Vector3, fwd: Vector3, up: Vector3) -> Transform3D:
 # ---------- bats ----------
 
 func _update_bats(eye: Vector3, delta: float) -> void:
-	var lists: Array = [[], [], [], [], []]
+	if _bat_crowd == null:
+		return
+	_bat_crowd.begin()
 	for r: Dictionary in _roosts:
 		var near := eye.distance_to(r.centre) < ROOST_SCARE * 2.5 and _any_close(r, eye)
 		if near and not r.get("alarmed", false):
@@ -154,18 +155,15 @@ func _update_bats(eye: Vector3, delta: float) -> void:
 				var sway := sin(_t * 0.9 + b.flap) * 0.08
 				var stretch: bool = b.stretch < 0.0
 				var t := Transform3D(Basis(Vector3(1, 0, 0), PI * 0.5).rotated(Vector3.UP, b.flap + sway), b.hang)
-				(lists[1 if stretch else 4] as Array).append(t)
+				_bat_crowd.advance(b.play, "stretch" if stretch else "hang", delta, 0.0, 0.25)
+				_bat_crowd.add(t, b.play)
 			else:
-				var f := int(b.flap) % 4
 				var v: Vector3 = b.vel
 				var bank := clampf(v.cross(Vector3.UP).dot(b.get("acc", Vector3.ZERO)) * 0.2, -0.6, 0.6)
-				(lists[f] as Array).append(_face(b.pos, v, Vector3.UP.rotated(v.normalized() if v.length() > 0.01 else Vector3.FORWARD, bank)))
-	for f in 5:
-		var mm := _bat_mm[f].multimesh
-		var l: Array = lists[f]
-		mm.visible_instance_count = l.size()
-		for i in l.size():
-			mm.set_instance_transform(i, l[i])
+				# Climbing it beats hard; dropping or turning in it spreads its wings a moment longer.
+				_bat_crowd.advance(b.play, "fly", delta * clampf(1.0 + v.y * 0.15, 0.7, 1.4), 0.0, 0.15)
+				_bat_crowd.add(_face(b.pos, v, Vector3.UP.rotated(v.normalized() if v.length() > 0.01 else Vector3.FORWARD, bank)), b.play)
+	_bat_crowd.finish()
 
 
 func _any_close(r: Dictionary, eye: Vector3) -> bool:

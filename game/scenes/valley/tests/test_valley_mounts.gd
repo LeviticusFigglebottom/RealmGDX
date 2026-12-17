@@ -831,16 +831,22 @@ func _gate_perf(_sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	print("    live average %.1f us/tick over %d ticks (riding, calling, standing); ridden gallop %.1f us; idle %.1f us" % [live, hb.ticks, ridden, idle])
 	var per := ridden
 	_ok("PERF", "a ridden horse tick costs under 100 us in the valley, a standing one under 10 us", per < 100.0 and idle < 10.0, "ridden %.1f us, idle %.1f us, live average %.1f us" % [per, idle, live])
+	var anim := INF
+	for _b in 3:
+		var t_a := Time.get_ticks_usec()
+		for _i in 200:
+			hb.rig.advance(1.0 / 60.0, true)
+		anim = minf(anim, float(Time.get_ticks_usec() - t_a) / 200.0)
+	_ok("PERF", "posing her whole body (37 joints, four legs solved to the ground) costs under 0.4 ms a tick", anim < 400.0, "%.0f us" % anim)
 	var draws := 0
-	for f: String in ["stand", "walk_a", "trot_a", "canter_a", "run_a", "graze"]:
-		var me := AiVoxelModels.mesh("horse_" + f)
-		draws = maxi(draws, me.get_surface_count() if me != null else 99)
+	for outfit: Array in [[], ["riding_tack"]]:
+		draws = maxi(draws, CreatureLibrary.get_model("horse", outfit).skin_mesh().get_surface_count())
 	var probe := HorseBody.new()
 	vm.add_child(probe)
 	probe.setup("bramble", vm.terrain, true)
 	var mis := 0
-	for c in probe.get_children():
+	for c in probe.rig.get_children(true):
 		if c is MeshInstance3D:
 			mis += 1
-	_ok("PERF", "the horse is one MeshInstance3D of one surface in every frame (one draw call, plus its shadow)", draws == 1 and mis == 1 and probe.draw_meshes() == 1)
+	_ok("PERF", "the horse is one MeshInstance3D of one surface, with her tack or without (one draw call, plus its shadow)", draws == 1 and mis == 1 and probe.draw_meshes() == 1)
 	probe.queue_free()
