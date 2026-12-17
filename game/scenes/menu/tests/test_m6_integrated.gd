@@ -271,7 +271,10 @@ func _test_schema_config() -> void:
 	root.add_child(host)
 	var ui := cfg.build_ui(host, {"default_tier": "basic"})
 	var reg: Dictionary = ui["widget_registry"]
-	_check(reg.size() == 275, "schema_ui_275_widgets", "got %d" % reg.size())
+	# c-config: every rule the menu offers (schema `reach` live / chronicle, not hidden) has a widget, and no other.
+	var offered := cfg.offered_keys()
+	_check(reg.size() == offered.size() and offered.all(func(k: String) -> bool: return reg.has(k)) and offered.size() >= 80,
+		"schema_ui_offered_widgets", "got %d of %d offered" % [reg.size(), offered.size()])
 	host.queue_free()
 
 	var dyn_cfg := cfg.clone_model()
@@ -491,7 +494,7 @@ func _test_main_menu_scene() -> void:
 	menu.select_preset("free_cities")
 	menu.set_world_seed(7)
 	menu.set_wizard_step(2)
-	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == 275, "menu_wizard_275_knobs")
+	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == menu.schema_config.offered_keys().size(), "menu_wizard_offered_knobs")
 	menu.set_wizard_step(3)
 	_check(M6WatchMode._is_live_chronicle(menu.watch_mode.ch), "menu_wizard_watch_live")
 	menu.set_wizard_step(4)

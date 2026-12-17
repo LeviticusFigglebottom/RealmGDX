@@ -237,6 +237,29 @@ func register_dynamic_knob(raw_def: Dictionary) -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+## Lane c-config: the menu offers a rule only when something the player meets reads it. Schema `reach`: "live" (the
+## walkable world: valley, inn, hamlet, combat, the menu's own history), "chronicle" (the realm's history, which the
+## player reads in the Chronicle, the map and the people), "pending" (nothing yet). Hidden (dev/perf) rules are never
+## offered. A rule that is not offered keeps its value and still travels with a journey (presets, imported configs).
+## Rules registered at run time (register_dynamic_knob) come from the system that reads them, so they are offered.
+func is_offered(key: String) -> bool:
+	var kd: Dictionary = knobs_by_key.get(key, {})
+	if kd.is_empty():
+		return false
+	if _dynamic_keys.has(key):
+		return true
+	return String(kd.get("tier", "advanced")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"]
+
+
+## Keys of every rule the menu offers, in schema order.
+func offered_keys() -> Array[String]:
+	var out: Array[String] = []
+	for kd: Dictionary in knobs_ordered:
+		if is_offered(String(kd["key"])):
+			out.append(String(kd["key"]))
+	return out
+
+
 func clone_model() -> M6SchemaConfig:
 	var copy: M6SchemaConfig = (get_script() as Script).new()
 	copy.schema_version = schema_version
@@ -972,12 +995,16 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	root_box.add_child(filter_row)
 
 	var basic_count := 0
+	var offered_count := 0
 	for kd_b: Dictionary in knobs_ordered:
+		if not is_offered(String(kd_b["key"])):
+			continue
+		offered_count += 1
 		if String(kd_b.get("tier", "")) == "basic":
 			basic_count += 1
 	var tier_opt := OptionButton.new()
 	tier_opt.name = "TierFilter"
-	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % knobs_ordered.size(), "Changed by you", "Outside tried range"]:
+	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % offered_count, "Changed by you", "Outside tried range"]:
 		tier_opt.add_item(t_lbl)
 	tier_opt.tooltip_text = "Which rules to list."
 	tier_opt.add_theme_font_size_override(&"font_size", 14)
@@ -1084,6 +1111,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		group_seq.append(String(gd0["id"]))
 		grouped[String(gd0["id"])] = []
 	for kd: Dictionary in knobs_ordered:
+		if not is_offered(String(kd["key"])):
+			continue                     # c-config: nothing the player meets reads it yet (schema `reach`)
 		var gid := String(kd.get("group", ""))
 		if not grouped.has(gid):
 			grouped[gid] = []
@@ -1496,7 +1525,7 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 	for gid in heads.keys():
 		(heads[gid] as Control).visible = group_shown.has(String(gid))
 
-	(ui_handle["count_label"] as Label).text = "%d of %d shown" % [matched_count, knobs_ordered.size()]
+	(ui_handle["count_label"] as Label).text = "%d of %d shown" % [matched_count, reg.size()]
 
 
 func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:

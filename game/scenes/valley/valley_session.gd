@@ -17,6 +17,7 @@ const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
+const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -472,6 +473,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
 	_rebuild_subsystems(world_seed)
+	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)

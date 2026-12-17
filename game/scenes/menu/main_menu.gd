@@ -35,6 +35,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const DevGateT := preload("res://core/dev_gate.gd")
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")   # c-config: history years, watch first, stale watch world
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -844,9 +845,9 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 ## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
 func prepare_spawn_picker() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
@@ -866,9 +867,9 @@ func prepare_spawn_picker() -> Dictionary:
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 
@@ -1872,7 +1873,7 @@ func _build_new_game_view() -> void:
 			else:
 				_begin_journey()
 		else:
-			set_wizard_step(STEP_ORIGIN))
+			set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(schema_config) and current_wizard_step != STEP_HISTORY else STEP_ORIGIN))
 	foot.add_child(_wizard_next_btn)
 
 	_wizard_quick_begin_btn = Button.new()
@@ -2383,10 +2384,11 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 		var needs_boot := (not M6WatchMode._is_live_chronicle(watch_mode.ch)
 			or _slot_already_joined_in_watch()
 			or watch_mode.active_preset_id != schema_config.active_preset_id
-			or watch_mode.active_seed != schema_config.active_seed)
+			or watch_mode.active_seed != schema_config.active_seed
+			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
-			var booted := start_watch_world(5)
+			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 			if not bool(booted.get("ok", false)):
 				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
 				return

@@ -65,6 +65,16 @@ $godotSuites = @(
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
+    # Lane c-config (docs/slice/config/README.md): New Journey's rules govern the live world. The menu offers only rules
+    # something reads (schema `reach`); each live rule's two values give two results on the valley path; each Chronicle
+    # rule grows a different realm (about 2-7 min, 46 knobs x 20 years); the hamlet takes the journey's rules too.
+    @{ Name = "test_config_menu_offer"; Script = "res://tests/config_live/test_config_menu_offer.gd" },
+    @{ Name = "test_config_live_people"; Script = "res://tests/config_live/test_config_live_people.gd" },
+    @{ Name = "test_config_live_quests"; Script = "res://tests/config_live/test_config_live_quests.gd" },
+    @{ Name = "test_config_live_magic"; Script = "res://tests/config_live/test_config_live_magic.gd" },
+    @{ Name = "test_config_live_combat"; Script = "res://tests/config_live/test_config_live_combat.gd" },
+    @{ Name = "test_config_live_world"; Script = "res://tests/config_live/test_config_live_world.gd" },
+    @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },

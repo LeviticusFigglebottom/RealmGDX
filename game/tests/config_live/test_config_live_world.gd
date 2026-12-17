@@ -1,0 +1,100 @@
+extends SceneTree
+## Lane c-config gate: the valley-wide journey knobs, each set alone against a journey without it, on a real
+## ValleySession boot (the Living Valley's session) unless noted:
+##   world.climate            the weather the valley lives under: ValleySession.boot now puts its WeatherClimateSim under
+##                            the climate's biome (JourneyKnobs.apply_climate: frozen -> tundra ... hot -> jungle); the
+##                            temperatures and weather of the first twenty days differ, and a temperate journey keeps
+##                            the meadow's
+##   player.needs             the needs the player must mind (ValleySession.player_needs_mode)
+##   combat.permadeath        the save becomes ironman (no quicksave; AutosaveManager.is_ironman_session)
+##   start.near_holiday_days  how many days before a holiday the journey opens (the OPENING start)
+##   time.day_length_min      how long a day lasts under the valley's sky (ValleyClockHooks.bind_rig -> AtmosphereRig;
+##                            a stand-in valley node carries the validation the Living Valley keeps)
+##   godot --headless --path game --script res://tests/config_live/test_config_live_world.gd   (exit = failures)
+
+const U := preload("res://people/tests/t_util.gd")
+const ClockHooks := preload("res://world/clock/valley_clock_hooks.gd")
+
+
+func _initialize() -> void:
+	var u = U.new("config_live_world")
+	var schema: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.schema_path()))
+	var defs := {}
+	for kd: Dictionary in schema.get("knobs", []):
+		defs[String(kd["key"])] = kd
+	for k: String in ["world.climate", "player.needs", "combat.permadeath", "start.near_holiday_days", "time.day_length_min"]:
+		u.check(String((defs[k] as Dictionary).get("reach", "")) == "live", "%s is offered as live" % k)
+
+	var base := _boot({})
+	var cold := _boot({"world.climate": "frozen"})
+	var hot := _boot({"world.climate": "hot"})
+	var temperate := _boot({"world.climate": "temperate"})
+	print("weather: default %s | frozen %s | hot %s" % [base.biome, cold.biome, hot.biome])
+	u.check(String(base.biome) == "temperate_meadow" and String(cold.biome) == "tundra" and String(hot.biome) == "jungle",
+		"world.climate: the valley's weather climate follows it", [base.biome, cold.biome, hot.biome])
+	u.check(String(cold.weather) != String(base.weather) and String(hot.weather) != String(base.weather) and float(cold.mean_c) < float(base.mean_c) and float(hot.mean_c) > float(base.mean_c),
+		"world.climate: twenty days of frozen weather are colder, and of hot weather warmer, than the meadow's",
+		[snappedf(float(cold.mean_c), 0.1), snappedf(float(base.mean_c), 0.1), snappedf(float(hot.mean_c), 0.1)])
+	u.check(String(temperate.weather) == String(base.weather), "world.climate: a temperate journey keeps the valley's own weather")
+
+	var needs_off := _boot({"player.needs": "off"})
+	u.check(String(needs_off.needs) != String(base.needs) and String(needs_off.needs) == "off",
+		"player.needs: off against wet_cold changes what the player must mind", [base.needs, needs_off.needs])
+	var iron := _boot({"combat.permadeath": true})
+	u.check(bool(iron.ironman) and not bool(base.ironman), "combat.permadeath: the journey's saves become ironman (no quicksave)", [base.ironman, iron.ironman])
+
+	var near0 := _boot({}, true)
+	var near6 := _boot({"start.near_holiday_days": 6}, true)
+	u.check(int(near0.days_before) != int(near6.days_before) and int(near6.days_before) == 6,
+		"start.near_holiday_days: 6 against 2 opens the journey six days before the holiday", [near0.days_before, near6.days_before])
+
+	var dl0 := _day_length({})
+	var dl1 := _day_length({"time.day_length_min": 60.0})
+	u.check(not is_equal_approx(dl0, dl1) and is_equal_approx(dl1, 60.0), "time.day_length_min: 60 against 30 makes the valley's days twice as long", [dl0, dl1])
+	quit(u.finish())
+
+
+func _boot(ov: Dictionary, opening := false) -> Dictionary:
+	var s := ValleySession.new()
+	var opts := {"seed": 4, "player_slots": [0], "jump_in_year": 1, "config_overrides": ov}
+	if opening:
+		opts["opening_start"] = true
+	var r := s.boot(opts)
+	if not bool(r.get("ok", false)):
+		return {"biome": "boot failed: " + String(r.get("error", "")), "weather": "", "mean_c": 0.0, "needs": "", "ironman": false, "days_before": -1}
+	var w: WeatherClimateSim = s.weather_sim
+	var temps := 0.0
+	var states: Array = []
+	for d in 20:
+		w.step_hours(12)
+		var snap: Dictionary = w.get_snapshot()
+		states.append(String(snap.get("weather_state", "")))
+		temps += float(snap.get("ambient_temp_dc", 0)) / 10.0
+	var start: Dictionary = s.journey.get("start", {}) if s.journey.get("start") is Dictionary else {}
+	return {
+		"biome": w.biome_id, "weather": str(states), "mean_c": temps / 20.0,
+		"needs": String(s.player_needs_mode), "ironman": AutosaveManager.is_ironman_session(s.game_session),
+		"days_before": int(start.get("days_before", -1)),
+	}
+
+
+func _day_length(validated: Dictionary) -> float:
+	var vs := GDScript.new()
+	vs.source_code = "extends Node\nvar atmosphere_rig: Object = null\nvar last_config_validation: Dictionary = {}\n"
+	vs.reload()
+	var valley := Node.new()
+	valley.set_script(vs)
+	var rig := AtmosphereRig.new()
+	valley.set(&"atmosphere_rig", rig)
+	valley.set(&"last_config_validation", {"validated_world_overrides": validated})
+	var cs := GDScript.new()
+	cs.source_code = "extends Node\nvar rig: Object = null\nfunc bind_rig(r: Object) -> void:\n\trig = r\n"
+	cs.reload()
+	var clock := Node.new()
+	clock.set_script(cs)
+	ClockHooks.bind_rig(valley, clock)
+	var out := float(rig.day_length_min)
+	clock.free()
+	valley.free()
+	rig.free()
+	return out

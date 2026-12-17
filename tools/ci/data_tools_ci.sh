@@ -3,6 +3,7 @@
 # Runs the Linux-verifiable Python data/tooling gates that used to be run by hand:
 #   (1) tools/config_lint.py            0 errors, <= 2 warnings
 #   (2) tools/config_docs.py --check    docs/CONFIG_SCHEMA.md sections 11-13 match data/config/schema.json
+#   (2b) config_reach tests + check     every rule New Journey offers has a reader (schema `reach`, lane c-config)
 #   (3) biome_sheets pytest suite
 #   (4) biome_sheets render audit       0 look-alike / feature-twin pairs, <= 2 palette-twin pairs,
 #                                       0 contradicted distinct_from claims, 0 cross-biome ramp duplicates,
@@ -225,6 +226,8 @@ PY
 
 gate "config_lint (0 errors, <= 2 warnings)"                     config_lint
 gate "config_docs --check"                                        config_docs
+gate "config_reach tests"                                         pytest_suite tools/config_reach/tests
+gate "config_reach check (the menu offers no rule nothing reads)"  $PY -I -B tools/config_reach/config_reach.py check --json "$OUT/config_reach.json"
 gate "biome_sheets tests"                                         pytest_suite tools/biome_sheets/tests
 gate "biome_sheets render audit"                                  biome_audit
 gate "textgen_preview tests"                                      pytest_suite tools/textgen_preview/tests

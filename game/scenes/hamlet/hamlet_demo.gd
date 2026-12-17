@@ -51,6 +51,7 @@ const DAY_LABELS := ["Morning Home", "Morning Commute", "Work Hours", "Market Gr
 @export var hamlet_settlement := 4
 @export var hamlet_preset := "old_empire"
 @export var hamlet_years := 40
+var hamlet_overrides: Dictionary = {}   # c-config: the journey's world overrides (launcher / apply_session_config)
 
 var world: HamletWorld
 var hamlet: Dictionary = {}
@@ -391,6 +392,8 @@ func prepare_for_teardown() -> void:
 
 
 func apply_session_config(cfg: Dictionary) -> void:
+	if cfg.get("overrides") is Dictionary:
+		hamlet_overrides = (cfg["overrides"] as Dictionary).duplicate(true)
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 
@@ -557,6 +560,7 @@ func load_history(p_ignite_year: int) -> bool:
 		years = hamlet_years,
 		ignite_year = ignite_year,
 		auto_hamlet = not _settlement_explicit,
+		sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),
 	}
 	if ignite_year >= 0:
 		cfg["intensity"] = 200

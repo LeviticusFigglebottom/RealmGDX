@@ -37,6 +37,8 @@ signal site_removed(site: ValleyMatterSite)
 ## The degrade ladder moved (ws6b; ValleyMatterLadder): rung id "full", "ease", "strain" or "overload".
 signal ladder_changed(rung_id: String, info: Dictionary)
 
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+
 ## The inn's three substances (scenes/inn/inn_evening.gd SPELLS); `element` is the staff tracer colour key and
 ## the audio school key.
 const SPELLS := [
@@ -133,6 +135,7 @@ func setup(opts: Dictionary = {}) -> ValleySpellCaster:
 func bind_session(session: Object) -> void:
 	if session == null:
 		return
+	_JourneyKnobs.apply_caster(knobs, _JourneyKnobs.overrides_of(session))   # the journey's magic and fire knobs (c-config)
 	settlement_id = int(session.get("active_settlement_id"))
 	deed_submit = func(player_slot: int, action: String, params: Dictionary) -> Dictionary:
 		var qd: Object = session.get("quest_director")
