@@ -97,7 +97,13 @@ class Resolver:
         for info in usable:
             layer = Layer("pack", "pack:" + info.id, info.priority, info.version)
             layer.files = dict(info.files)
-            layer.remove_files = list(info.remove_files)
+            # A file the game ships is never removed. Decided here, once, so that folder lists, `has_overlay`
+            # and the fingerprint all agree with what `load` answers.
+            for rel in info.remove_files:
+                if os.path.isfile(self._core_path(rel)):
+                    self.setup.add("reject", layer.id, rel, reason=merge.CORE_FILE_REASON)
+                else:
+                    layer.remove_files.append(rel)
             self.layers.append(layer)
             self.packs.append(info)
 
@@ -134,6 +140,8 @@ class Resolver:
             if rel in layer.remove_files:
                 if doc is None:
                     rep.add("noop", layer.id, rel, reason="nothing to remove: no such file")
+                elif owner == CORE:
+                    rep.add("reject", layer.id, rel, reason=merge.CORE_FILE_REASON)
                 elif self.spec.append_only_collections(rel):
                     rep.add("reject", layer.id, rel, reason=merge.APPEND_ONLY_REASON)
                 else:
@@ -150,10 +158,29 @@ class Resolver:
                 rep.add("reject", layer.id, rel, reason=reason)
                 continue
             ctx = merge.Ctx(self.spec, rel, layer.id, rep, owners, owner)
+            if doc is None:
+                ctx.reference = self._reference_doc(rel)
             doc = merge.merge_document(doc, overlay, ctx)
             if ctx.took_file:
                 owner = layer.id
         return doc
+
+    def _reference_doc(self, rel: str):
+        """For a file no lower layer has, in a registry of many files (biomes/<id>.json): the first core file
+        of that registry by name, so the new file can be held to the same kinds of value. Else None."""
+        if not self.spec.is_one_file_per_id(rel):
+            return None
+        reg = self.spec.registry_for(rel)
+        folder = rel.rsplit("/", 1)[0]
+        core = os.path.join(self.data_root, *folder.split("/"))
+        if not os.path.isdir(core):
+            return None
+        for fn in sorted(os.listdir(core)):
+            other = folder + "/" + fn
+            if fn.endswith(".json") and self.spec.registry_for(other) is reg and os.path.isfile(self._core_path(other)):
+                with open(self._core_path(other), encoding="utf-8") as f:
+                    return json.load(f)
+        return None
 
     def list_json(self, dir_rel: str) -> list:
         """Sorted names of the JSON files directly in data/<dir_rel>/ after every layer."""

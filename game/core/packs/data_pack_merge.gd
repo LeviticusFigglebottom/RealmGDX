@@ -6,7 +6,36 @@ extends RefCounted
 ## Pure data in, data out: this file never touches the file system and never instantiates anything.
 
 const SEVERITY := {"reject": "error", "noop": "warn", "warn": "warn"}
-const APPEND_ONLY_REASON := "rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
+const APPEND_ONLY_REASON := "rows of this registry cannot be removed or reordered: saves, built-in tables or the game's own code refer to them"
+const CORE_FILE_REASON := "a file the game ships cannot be removed; change or remove rows inside it instead"
+const STRUCTURE_REASON := "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
+const MAX_REPORT_FIELD := 300
+
+
+## True for a character that would let pack text forge or reorder report lines: controls, line and paragraph
+## separators, and the direction marks and overrides.
+static func _unsafe_code(c: int) -> bool:
+	return c < 32 or c == 0x7F or c == 0x85 or c == 0x2028 or c == 0x2029 or c == 0x200E or c == 0x200F \
+			or c == 0x061C or c == 0xFEFF or (c >= 0x202A and c <= 0x202E) or (c >= 0x2066 and c <= 0x2069)
+
+
+## Pack text as it may appear in a report: one line, bounded, nothing that hides or reorders characters.
+static func plain(text: String) -> String:
+	var clean := text.length() <= MAX_REPORT_FIELD
+	if clean:
+		for i: int in text.length():
+			if _unsafe_code(text.unicode_at(i)):
+				clean = false
+				break
+	if clean:
+		return text
+	var out := PackedStringArray()
+	for i: int in mini(text.length(), MAX_REPORT_FIELD):
+		var c := text.unicode_at(i)
+		out.append(("\\u%04x" % c) if _unsafe_code(c) else String.chr(c))
+	if text.length() > MAX_REPORT_FIELD:
+		out.append("...")
+	return "".join(out)
 
 
 ## Every decision the resolver made, in the order it made it.
@@ -23,8 +52,9 @@ class Report extends RefCounted:
 			dropped += 1
 			return
 		events.append({
-			"action": action, "severity": String(SEVERITY.get(action, "info")), "layer": layer,
-			"file": rel, "where": where, "id": row_id, "previous": prev, "reason": reason,
+			"action": action, "severity": String(SEVERITY.get(action, "info")), "layer": DataPackMerge.plain(layer),
+			"file": DataPackMerge.plain(rel), "where": DataPackMerge.plain(where), "id": DataPackMerge.plain(row_id),
+			"previous": prev, "reason": DataPackMerge.plain(reason),
 		})
 
 	func mark() -> int:
@@ -49,6 +79,7 @@ class Ctx extends RefCounted:
 	var owners: Dictionary = {}    # "<collection path>\n<row id>" -> layer that last wrote the row
 	var base_owner := ""           # layer that supplied the base document
 	var took_file := false         # set when this layer added or replaced the whole file
+	var reference: Variant = null  # a core file of the same registry, to compare a brand-new file with
 
 	func _init(p_spec: DataPackSpec, p_rel: String, p_layer: String, p_report: Report, p_owners: Dictionary,
 			p_base_owner: String) -> void:
@@ -128,11 +159,25 @@ static func _check_string(s: String, spec: DataPackSpec) -> String:
 			return "resource path '%s' is not allowed in a pack" % s.substr(0, 80)
 	if _looks_absolute(s):
 		return "absolute file path '%s' is not allowed in a pack" % s.substr(0, 80)
+	if _names_a_resource_file(s, spec):
+		return "file name '%s' is not allowed in a pack" % s.substr(0, 80)
 	if low.contains(".."):
 		for seg: String in s.replace("\\", "/").split("/"):
 			if seg.strip_edges() == "..":
 				return "path with '..' is not allowed in a pack: '%s'" % s.substr(0, 80)
 	return ""
+
+
+## One word that ends in a script, scene, resource, library or font extension: a loader that takes a file name
+## from data would open it.
+static func _names_a_resource_file(s: String, spec: DataPackSpec) -> bool:
+	var dot := s.rfind(".")
+	if dot < 0 or not spec.resource_extensions.has(s.substr(dot + 1).to_lower()):
+		return false
+	for i: int in s.length():
+		if s.unicode_at(i) <= 32:
+			return false
+	return true
 
 
 ## "/x", "\\x" or "C:/x": a string that an OS would read as a path from the root of a drive.
@@ -183,7 +228,91 @@ static func _kind(v: Variant) -> String:
 		return "object"
 	if v is Array:
 		return "list"
-	return "value"
+	if v is String:
+		return "text"
+	if v is bool:
+		return "true/false"
+	if v is int or v is float:
+		return "number"
+	return "null"
+
+
+## A value keeps the kind the loader was written for. Only a null in the lower layer accepts any plain value.
+static func _same_kind(base: Variant, over: Variant) -> bool:
+	var kb := _kind(base)
+	var ko := _kind(over)
+	return kb == ko or (kb == "null" and ko != "object" and ko != "list")
+
+
+## {key: {kind: true}} over the rows a collection already has.
+static func _row_kinds(rows: Array) -> Dictionary:
+	var out := {}
+	for row: Variant in rows:
+		if row is Dictionary:
+			for k: Variant in (row as Dictionary):
+				if not out.has(k):
+					out[k] = {}
+				(out[k] as Dictionary)[_kind((row as Dictionary)[k])] = true
+	return out
+
+
+static func _kind_names(have: Dictionary) -> String:
+	var names: Array = have.keys()
+	names.sort()
+	return " or ".join(PackedStringArray(names))
+
+
+## "" when every key of a new row that the existing rows also have holds a kind they use.
+static func _kinds_reason(cand: Variant, kinds: Dictionary) -> String:
+	if not (cand is Dictionary):
+		return ""
+	for k: Variant in (cand as Dictionary):
+		if not kinds.has(k):
+			continue
+		var have := kinds[k] as Dictionary
+		var kind := _kind((cand as Dictionary)[k])
+		if not have.is_empty() and not have.has(kind):
+			return "'%s' is %s; the rows already there have %s" % [String(k), kind, _kind_names(have)]
+	return ""
+
+
+## "" when a list replaced whole holds only the kinds of value it held before.
+static func _list_kinds_reason(base: Array, over: Array) -> String:
+	var have := {}
+	for v: Variant in base:
+		have[_kind(v)] = true
+	if have.is_empty():
+		return ""
+	for v: Variant in over:
+		if not have.has(_kind(v)):
+			return "the list held %s, the pack puts %s in it" % [_kind_names(have), _kind(v)]
+	return ""
+
+
+## "" when `doc` has every top-level key of `base` with the same kind (a file replaced whole).
+static func _shape_reason(base: Variant, doc: Variant) -> String:
+	if not (base is Dictionary) or not (doc is Dictionary):
+		return ""
+	for k: Variant in (base as Dictionary):
+		if not (doc as Dictionary).has(k):
+			return "the replacement drops the key '%s'" % String(k)
+		if not _same_kind((base as Dictionary)[k], (doc as Dictionary)[k]):
+			return "'%s' is %s, it was %s" % [String(k), _kind((doc as Dictionary)[k]), _kind((base as Dictionary)[k])]
+	return ""
+
+
+## "" when a brand-new file agrees with a core file of its registry on the kind of every key both have.
+static func _reference_reason(reference: Variant, doc: Variant) -> String:
+	if not (reference is Dictionary) or not (doc is Dictionary):
+		return ""
+	for k: Variant in (doc as Dictionary):
+		if not (reference as Dictionary).has(k):
+			continue
+		var want := _kind((reference as Dictionary)[k])
+		var kind := _kind((doc as Dictionary)[k])
+		if want != "null" and kind != want:
+			return "'%s' is %s; the game's own files of this kind have %s" % [String(k), kind, want]
+	return ""
 
 
 static func _copy(v: Variant) -> Variant:
@@ -241,7 +370,7 @@ static func _claim(ctx: Ctx, where: String) -> String:
 
 ## Decides one row. Returns {"verdict": "keep" | "set" | "drop", "row": Variant}.
 static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, row_id: String, exists: bool,
-		base_row: Variant, over_row: Variant) -> Dictionary:
+		base_row: Variant, over_row: Variant, rows: Array) -> Dictionary:
 	var spec := ctx.spec
 	var okey := _owner_key(col_path, row_id)
 	var prev := String(ctx.owners.get(okey, ctx.base_owner))
@@ -267,6 +396,8 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 			ctx.event("reject", where, row_id, "", "a new row cannot hold '%s' directives" % spec.directive_key)
 			return keep
 		var new_reason := validate_row(cand, col, row_id, spec)
+		if new_reason == "":
+			new_reason = _kinds_reason(cand, _row_kinds(rows))
 		if new_reason != "":
 			ctx.event("reject", where, row_id, "", new_reason)
 			return keep
@@ -281,6 +412,10 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 		if _has_directive(cand, spec):
 			ctx.event("reject", where, row_id, "",
 					"a replaced row cannot hold '%s' directives" % spec.directive_key)
+			return keep
+		var kinds_reason := _kinds_reason(cand, _row_kinds(rows))
+		if kinds_reason != "":
+			ctx.event("reject", where, row_id, "", kinds_reason)
 			return keep
 	else:
 		cand = _copy(base_row)
@@ -303,7 +438,7 @@ static func _merge_map_rows(bmap: Dictionary, omap: Dictionary, col: Variant, co
 		if rid == ctx.spec.directive_key:
 			continue
 		var exists := bmap.has(rid_v)
-		var res := _apply_row(ctx, col, col_path, where, rid, exists, bmap.get(rid_v), omap[rid_v])
+		var res := _apply_row(ctx, col, col_path, where, rid, exists, bmap.get(rid_v), omap[rid_v], bmap.values())
 		if String(res["verdict"]) == "set":
 			bmap[rid_v] = res["row"]
 		elif String(res["verdict"]) == "drop":
@@ -326,7 +461,7 @@ static func _merge_list_rows(blist: Array, olist: Array, key: String, col: Varia
 				if have is String and (have as String) == rid:
 					idx = i
 					break
-		var res := _apply_row(ctx, col, col_path, where, rid, idx >= 0, blist[idx] if idx >= 0 else null, orow)
+		var res := _apply_row(ctx, col, col_path, where, rid, idx >= 0, blist[idx] if idx >= 0 else null, orow, blist)
 		if String(res["verdict"]) == "set":
 			if idx >= 0:
 				blist[idx] = res["row"]
@@ -352,18 +487,29 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 		var ov: Variant = over[k_v]
 		var directive := _directive(ov, spec)
 		if directive == "remove":
-			if base.has(k_v):
+			if not quiet:
+				# Outside a row every key is something a loader reads by name: it can change, never vanish.
+				if base.has(k_v):
+					ctx.event("reject", cwhere, "", "", STRUCTURE_REASON)
+					ok = false
+				else:
+					ctx.event("noop", cwhere, "", "", "nothing to remove: no such key")
+			elif base.has(k_v):
 				base.erase(k_v)
-				if not quiet:
-					ctx.event("remove", cwhere, "", _claim(ctx, cwhere))
-			elif not quiet:
-				ctx.event("noop", cwhere, "", "", "nothing to remove: no such key")
 			continue
 		if not base.has(k_v) or directive == "replace":
 			var existed := base.has(k_v)
 			var cand: Variant = _strip(ov, spec)
 			if _has_directive(cand, spec):
 				ctx.event("reject", cwhere, "", "", "a new value cannot hold '%s' directives" % spec.directive_key)
+				ok = false
+				continue
+			if existed and not _same_kind(base[k_v], cand):
+				ctx.event("reject", cwhere, "", "", "type mismatch: %s over %s" % [_kind(cand), _kind(base[k_v])])
+				ok = false
+				continue
+			if existed and _shape_reason(base[k_v], cand) != "":
+				ctx.event("reject", cwhere, "", "", _shape_reason(base[k_v], cand))
 				ok = false
 				continue
 			base[k_v] = _copy(cand)
@@ -388,6 +534,11 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 							"list has no id key, so it is replaced whole and cannot hold directives")
 					ok = false
 					continue
+				var list_reason := _list_kinds_reason(bv as Array, ov as Array)
+				if list_reason != "":
+					ctx.event("reject", cwhere, "", "", list_reason)
+					ok = false
+					continue
 				base[k_v] = _copy(ov)
 				if not quiet:
 					ctx.event("replace_list", cwhere, "", _claim(ctx, cwhere))
@@ -400,7 +551,7 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 						ok = false
 			else:
 				_merge_list_rows(bv as Array, ov as Array, key, lcol, child if lcol != null else cwhere, cwhere, ctx)
-		elif bv is Dictionary or bv is Array or ov is Dictionary or ov is Array:
+		elif not _same_kind(bv, ov):
 			ctx.event("reject", cwhere, "", "", "type mismatch: %s over %s" % [_kind(ov), _kind(bv)])
 			ok = false
 		else:
@@ -523,6 +674,8 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 					"a new or replaced file cannot hold '%s' directives" % spec.directive_key)
 			return base
 		var new_reason := validate_document(doc, ctx.rel, spec)
+		if new_reason == "":
+			new_reason = _reference_reason(ctx.reference, doc) if base == null else _shape_reason(base, doc)
 		if new_reason != "":
 			ctx.event("reject", "", "", "", new_reason)
 			return base

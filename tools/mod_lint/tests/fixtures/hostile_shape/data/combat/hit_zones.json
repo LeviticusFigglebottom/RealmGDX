@@ -1,0 +1,13 @@
+{
+ "zones": [
+  {
+   "id": "head",
+   "$pack": "remove"
+  },
+  {
+   "id": "torso",
+   "mult": "double"
+  }
+ ],
+ "version": null
+}

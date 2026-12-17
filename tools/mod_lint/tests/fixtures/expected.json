@@ -1829,17 +1829,17 @@
      "where": "placement",
      "id": "",
      "previous": "",
-     "reason": "type mismatch: value over object"
+     "reason": "type mismatch: text over object"
     },
     {
-     "action": "remove",
-     "severity": "info",
+     "action": "reject",
+     "severity": "error",
      "layer": "pack:broken_rows",
      "file": "ai/wildlife.json",
      "where": "gaits",
      "id": "",
-     "previous": "core",
-     "reason": ""
+     "previous": "",
+     "reason": "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
     },
     {
      "action": "reject",
@@ -2712,6 +2712,24 @@
        "birds": "sit on fences and roofs and walk the fields"
       }
      },
+     "gaits": {
+      "doc": "Flee radius = ForageHunt spook_dist x gait multiplier. Read from each player slot's RigActor; the closest frightening player wins.",
+      "sneak": {
+       "mult": 0.45,
+       "speed_mps": 1.3
+      },
+      "walk": {
+       "mult": 0.8,
+       "speed_mps": 2.8
+      },
+      "run": {
+       "mult": 1.0
+      },
+      "sprint": {
+       "mult": 1.6,
+       "speed_mps": 5.0
+      }
+     },
      "wary_at_flee_mult": 1.6,
      "animals": [
       {
@@ -2971,6 +2989,16 @@
    "fingerprint": "",
    "touched": [],
    "events": [
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_traversal",
+     "file": "",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "pack refused: pack.json: path with '..' is not allowed in a pack: 'biomes/../config/schema.json'"
+    },
     {
      "action": "reject",
      "severity": "error",
@@ -7035,17 +7063,26 @@
      "id": "pack:append_only_breaker",
      "priority": 100,
      "version": "1.0.0",
-     "files": 4
+     "files": 3
     }
    ],
-   "fingerprint": "9ba04d46cbf07bb3742b519cf0e5dd4900382baf02db578a3e45380df60b0ebf",
+   "fingerprint": "d98094d927360672067e73a8c0b42315eb7b037ed0fa53e1b75c33630ea05a4a",
    "touched": [
     "crafting/materials.json",
     "monsters/materials.json",
-    "quests/clocks.json",
-    "structures/_index.json"
+    "quests/clocks.json"
    ],
    "events": [
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:append_only_breaker",
+     "file": "structures/_index.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "a file the game ships cannot be removed; change or remove rows inside it instead"
+    },
     {
      "action": "reject",
      "severity": "error",
@@ -7054,7 +7091,7 @@
      "where": "materials",
      "id": "ferrous.bog",
      "previous": "",
-     "reason": "rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
+     "reason": "rows of this registry cannot be removed or reordered: saves, built-in tables or the game's own code refer to them"
     },
     {
      "action": "override",
@@ -7081,30 +7118,20 @@
      "severity": "error",
      "layer": "pack:append_only_breaker",
      "file": "monsters/materials.json",
-     "where": "",
+     "where": "materials",
      "id": "",
      "previous": "",
-     "reason": "after merging, 'materials': rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
+     "reason": "the replacement drops the key 'mon_fur'"
     },
     {
      "action": "reject",
      "severity": "error",
      "layer": "pack:append_only_breaker",
      "file": "quests/clocks.json",
-     "where": "ladders",
-     "id": "",
-     "previous": "",
-     "reason": "rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
-    },
-    {
-     "action": "reject",
-     "severity": "error",
-     "layer": "pack:append_only_breaker",
-     "file": "structures/_index.json",
      "where": "",
      "id": "",
      "previous": "",
-     "reason": "rows of this registry cannot be removed or reordered: saves and built-in tables refer to them by position"
+     "reason": "the replacement drops the key 'urgency'"
     }
    ],
    "lists": {
@@ -10536,1484 +10563,6 @@
       "doc": "Clocks run in game time for everyone, the player included. Travel compression advances them. To keep this fair, accepting a quest whose due is closer than the travel time shows a warning (journal), and the director never seeds a hostage-ladder Situation farther than 1 day's travel from the player.",
       "never_pause": true
      }
-    },
-    "structures/_index.json": {
-     "schema": "realm-structures/1",
-     "status": "v1 draft 2026-12-10",
-     "doc_file": "docs/STRUCTURES.md",
-     "theme_text": "data/themes/fantasy/structures/",
-     "dev_note": "Core structure typology: tokens, roles, numbers and op references only. Display nouns live in the theme. Type ids render as TagId 'bt.<id>'.",
-     "files": {
-      "_vocab.json": "rooms (with slots), station kit binding and resolution (stations are owned by data/crafting/processes.json), services, hours, the closed player-verb vocabulary with since milestones, exterior features, sim-fact defaults, policy surfaces",
-      "types/<group>.json": "the building-type catalogue by group",
-      "variation_matrix.json": "biome x culture x government/faction x religion x era x wealth + precedence",
-      "settlements.json": "settlement kinds, layouts, districts, walls, history marks",
-      "examples.json": "8 worked examples (inputs -> resolved)"
-     },
-     "groups": {
-      "rural": [
-       "cottage",
-       "farmstead",
-       "longhouse",
-       "barn",
-       "granary",
-       "stabbur",
-       "corn_kiln",
-       "watermill",
-       "windmill",
-       "smithy",
-       "charcoal_camp",
-       "sawmill",
-       "shepherd_hut",
-       "hunting_lodge",
-       "fishery",
-       "wayside_shrine",
-       "wayside_inn",
-       "toll_house",
-       "watchtower",
-       "beacon",
-       "well",
-       "lockup",
-       "mine_head",
-       "quarry",
-       "kiln_works",
-       "dovecote",
-       "posting_house",
-       "herder_camp",
-       "salt_works"
-      ],
-      "urban_civic": [
-       "townhouse_row",
-       "merchant_house",
-       "tenement",
-       "shanty",
-       "noble_mansion",
-       "moot_hall",
-       "courthouse",
-       "gaol",
-       "barracks",
-       "watch_house",
-       "bathhouse",
-       "theatre",
-       "arena",
-       "library",
-       "academy",
-       "almshouse"
-      ],
-      "commerce": [
-       "market_cross",
-       "market_hall",
-       "covered_bazaar",
-       "exchange",
-       "trading_post",
-       "tavern",
-       "inn",
-       "gaming_house",
-       "caravanserai",
-       "warehouse",
-       "wharf"
-      ],
-      "craft": [
-       "printing_house",
-       "shipyard",
-       "bakery",
-       "brewery",
-       "shambles",
-       "tannery",
-       "dyeworks",
-       "weaver",
-       "pottery",
-       "glassworks",
-       "cooperage",
-       "goldsmith",
-       "armourer",
-       "bowyer",
-       "apothecary",
-       "alchemist",
-       "guildhall",
-       "bellows_house"
-      ],
-      "religious": [
-       "chapel",
-       "temple",
-       "cathedral",
-       "monastery",
-       "hermitage",
-       "stone_circle",
-       "grove_sanctuary",
-       "sky_altar",
-       "ancestor_hall",
-       "mystery_sanctum",
-       "twin_temple",
-       "holy_well",
-       "pilgrim_hospice",
-       "churchyard",
-       "crypt",
-       "barrow",
-       "pyre_ground",
-       "sky_burial_tower",
-       "columbarium"
-      ],
-      "seat": [
-       "manor_house",
-       "fortified_manor",
-       "motte_and_bailey",
-       "stone_keep",
-       "tower_house",
-       "concentric_castle",
-       "palace",
-       "citadel",
-       "temple_citadel",
-       "hillfort",
-       "river_fort",
-       "clan_hall",
-       "council_hall",
-       "colonial_stockade",
-       "khan_camp",
-       "boss_hall"
-      ],
-      "defence": [
-       "palisade",
-       "earthwork",
-       "curtain_wall",
-       "gatehouse",
-       "wall_tower",
-       "sea_wall"
-      ],
-      "infrastructure": [
-       "cistern",
-       "aqueduct",
-       "bridge",
-       "lighthouse"
-      ],
-      "dark": [
-       "gallows",
-       "gibbet",
-       "execution_scaffold",
-       "plague_house",
-       "leper_house",
-       "ossuary",
-       "necropolis_quarter",
-       "mausoleum",
-       "hex_hut",
-       "cult_lodge",
-       "anatomy_theatre",
-       "mass_grave",
-       "bandit_hideout"
-      ]
-     },
-     "registry": [
-      {
-       "id": "cottage",
-       "group": "rural",
-       "role": "dwelling",
-       "setting": "both",
-       "rollout": "M3",
-       "dark": false
-      },
-      {
-       "id": "farmstead",
-       "group": "rural",
-       "role": "farmstead",
-       "setting": "rural",
-       "rollout": "M3",
-       "dark": false
-      },
-      {
-       "id": "longhouse",
-       "group": "rural",
-       "role": "dwelling",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "barn",
-       "group": "rural",
-       "role": "farmstead",
-       "setting": "rural",
-       "rollout": "M3",
-       "dark": false
-      },
-      {
-       "id": "granary",
-       "group": "rural",
-       "role": "granary",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "stabbur",
-       "group": "rural",
-       "role": "granary",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "corn_kiln",
-       "group": "rural",
-       "role": "granary",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "watermill",
-       "group": "rural",
-       "role": "mill",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "windmill",
-       "group": "rural",
-       "role": "mill",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "smithy",
-       "group": "rural",
-       "role": "smithy",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "charcoal_camp",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "wild",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "sawmill",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "shepherd_hut",
-       "group": "rural",
-       "role": "dwelling",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "hunting_lodge",
-       "group": "rural",
-       "role": "hall",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "fishery",
-       "group": "rural",
-       "role": "dock",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "wayside_shrine",
-       "group": "rural",
-       "role": "temple",
-       "setting": "wild",
-       "rollout": "M3",
-       "dark": false
-      },
-      {
-       "id": "wayside_inn",
-       "group": "rural",
-       "role": "tavern",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "toll_house",
-       "group": "rural",
-       "role": "gate",
-       "setting": "rural",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "watchtower",
-       "group": "rural",
-       "role": "tower",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": false
-      },
-      {
-       "id": "beacon",
-       "group": "rural",
-       "role": "tower",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "well",
-       "group": "rural",
-       "role": "well",
-       "setting": "both",
-       "rollout": "M3",
-       "dark": false
-      },
-      {
-       "id": "lockup",
-       "group": "rural",
-       "role": "jail",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": false
-      },
-      {
-       "id": "mine_head",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "wild",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "quarry",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "kiln_works",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "dovecote",
-       "group": "rural",
-       "role": "farmstead",
-       "setting": "rural",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "posting_house",
-       "group": "rural",
-       "role": "stable",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "herder_camp",
-       "group": "rural",
-       "role": "dwelling",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "salt_works",
-       "group": "rural",
-       "role": "workshop",
-       "setting": "rural",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "townhouse_row",
-       "group": "urban_civic",
-       "role": "dwelling",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "merchant_house",
-       "group": "urban_civic",
-       "role": "dwelling",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "tenement",
-       "group": "urban_civic",
-       "role": "dwelling",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "shanty",
-       "group": "urban_civic",
-       "role": "dwelling",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "noble_mansion",
-       "group": "urban_civic",
-       "role": "dwelling",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "moot_hall",
-       "group": "urban_civic",
-       "role": "hall",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "courthouse",
-       "group": "urban_civic",
-       "role": "hall",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "gaol",
-       "group": "urban_civic",
-       "role": "jail",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "barracks",
-       "group": "urban_civic",
-       "role": "barracks",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "watch_house",
-       "group": "urban_civic",
-       "role": "barracks",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "bathhouse",
-       "group": "urban_civic",
-       "role": "bath",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "theatre",
-       "group": "urban_civic",
-       "role": "venue",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "arena",
-       "group": "urban_civic",
-       "role": "venue",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "library",
-       "group": "urban_civic",
-       "role": "school",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "academy",
-       "group": "urban_civic",
-       "role": "school",
-       "setting": "urban",
-       "rollout": "M9",
-       "dark": false
-      },
-      {
-       "id": "almshouse",
-       "group": "urban_civic",
-       "role": "hospice",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "cistern",
-       "group": "infrastructure",
-       "role": "well",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "aqueduct",
-       "group": "infrastructure",
-       "role": "bridge",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "bridge",
-       "group": "infrastructure",
-       "role": "bridge",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "printing_house",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "market_cross",
-       "group": "commerce",
-       "role": "market",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "market_hall",
-       "group": "commerce",
-       "role": "market",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "covered_bazaar",
-       "group": "commerce",
-       "role": "market",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "exchange",
-       "group": "commerce",
-       "role": "bank",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "trading_post",
-       "group": "commerce",
-       "role": "market",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "tavern",
-       "group": "commerce",
-       "role": "tavern",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "inn",
-       "group": "commerce",
-       "role": "tavern",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "gaming_house",
-       "group": "commerce",
-       "role": "tavern",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "caravanserai",
-       "group": "commerce",
-       "role": "tavern",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "warehouse",
-       "group": "commerce",
-       "role": "warehouse",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "wharf",
-       "group": "commerce",
-       "role": "dock",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "shipyard",
-       "group": "craft",
-       "role": "dock",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "lighthouse",
-       "group": "infrastructure",
-       "role": "tower",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "bakery",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "brewery",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "shambles",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "tannery",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "dyeworks",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "weaver",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "pottery",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "glassworks",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "cooperage",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "goldsmith",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "armourer",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "bowyer",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "apothecary",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "alchemist",
-       "group": "craft",
-       "role": "workshop",
-       "setting": "urban",
-       "rollout": "M9",
-       "dark": false
-      },
-      {
-       "id": "guildhall",
-       "group": "craft",
-       "role": "hall",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "bellows_house",
-       "group": "craft",
-       "role": "mill",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "chapel",
-       "group": "religious",
-       "role": "temple",
-       "setting": "both",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "temple",
-       "group": "religious",
-       "role": "temple",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "cathedral",
-       "group": "religious",
-       "role": "temple",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "monastery",
-       "group": "religious",
-       "role": "temple",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "hermitage",
-       "group": "religious",
-       "role": "temple",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "stone_circle",
-       "group": "religious",
-       "role": "temple",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "grove_sanctuary",
-       "group": "religious",
-       "role": "temple",
-       "setting": "wild",
-       "rollout": "M4",
-       "dark": false
-      },
-      {
-       "id": "sky_altar",
-       "group": "religious",
-       "role": "temple",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "ancestor_hall",
-       "group": "religious",
-       "role": "temple",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "mystery_sanctum",
-       "group": "religious",
-       "role": "temple",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "twin_temple",
-       "group": "religious",
-       "role": "temple",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "holy_well",
-       "group": "religious",
-       "role": "well",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "pilgrim_hospice",
-       "group": "religious",
-       "role": "hospice",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "churchyard",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": false
-      },
-      {
-       "id": "crypt",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "barrow",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "wild",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "pyre_ground",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": true
-      },
-      {
-       "id": "sky_burial_tower",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": true
-      },
-      {
-       "id": "columbarium",
-       "group": "religious",
-       "role": "crypt",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "manor_house",
-       "group": "seat",
-       "role": "seat",
-       "setting": "rural",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "fortified_manor",
-       "group": "seat",
-       "role": "seat",
-       "setting": "rural",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "motte_and_bailey",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "stone_keep",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "tower_house",
-       "group": "seat",
-       "role": "seat",
-       "setting": "rural",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "concentric_castle",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "palace",
-       "group": "seat",
-       "role": "seat",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "citadel",
-       "group": "seat",
-       "role": "seat",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "temple_citadel",
-       "group": "seat",
-       "role": "seat",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "hillfort",
-       "group": "seat",
-       "role": "seat",
-       "setting": "wild",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "river_fort",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "clan_hall",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "council_hall",
-       "group": "seat",
-       "role": "seat",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": false
-      },
-      {
-       "id": "colonial_stockade",
-       "group": "seat",
-       "role": "seat",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "khan_camp",
-       "group": "seat",
-       "role": "seat",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": false
-      },
-      {
-       "id": "boss_hall",
-       "group": "seat",
-       "role": "seat",
-       "setting": "wild",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "palisade",
-       "group": "defence",
-       "role": "wall",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": false
-      },
-      {
-       "id": "earthwork",
-       "group": "defence",
-       "role": "wall",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": false
-      },
-      {
-       "id": "curtain_wall",
-       "group": "defence",
-       "role": "wall",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "gatehouse",
-       "group": "defence",
-       "role": "gate",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "wall_tower",
-       "group": "defence",
-       "role": "tower",
-       "setting": "urban",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "sea_wall",
-       "group": "defence",
-       "role": "wall",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": false
-      },
-      {
-       "id": "gallows",
-       "group": "dark",
-       "role": "gallows",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "gibbet",
-       "group": "dark",
-       "role": "gallows",
-       "setting": "wild",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "execution_scaffold",
-       "group": "dark",
-       "role": "gallows",
-       "setting": "urban",
-       "rollout": "M7",
-       "dark": true
-      },
-      {
-       "id": "plague_house",
-       "group": "dark",
-       "role": "hospice",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "leper_house",
-       "group": "dark",
-       "role": "hospice",
-       "setting": "wild",
-       "rollout": "M12",
-       "dark": true
-      },
-      {
-       "id": "ossuary",
-       "group": "dark",
-       "role": "crypt",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "necropolis_quarter",
-       "group": "dark",
-       "role": "crypt",
-       "setting": "both",
-       "rollout": "M12",
-       "dark": true
-      },
-      {
-       "id": "mausoleum",
-       "group": "dark",
-       "role": "crypt",
-       "setting": "both",
-       "rollout": "M8",
-       "dark": true
-      },
-      {
-       "id": "hex_hut",
-       "group": "dark",
-       "role": "dwelling",
-       "setting": "wild",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "cult_lodge",
-       "group": "dark",
-       "role": "temple",
-       "setting": "both",
-       "rollout": "M5",
-       "dark": true
-      },
-      {
-       "id": "anatomy_theatre",
-       "group": "dark",
-       "role": "venue",
-       "setting": "urban",
-       "rollout": "M12",
-       "dark": true
-      },
-      {
-       "id": "mass_grave",
-       "group": "dark",
-       "role": "crypt",
-       "setting": "wild",
-       "rollout": "M8",
-       "dark": true
-      },
-      {
-       "id": "bandit_hideout",
-       "group": "dark",
-       "role": "dwelling",
-       "setting": "wild",
-       "rollout": "M5",
-       "dark": true
-      }
-     ],
-     "counts": {
-      "types": 132,
-      "by_rollout": {
-       "M3": 5,
-       "M4": 13,
-       "M5": 15,
-       "M7": 16,
-       "M8": 45,
-       "M9": 2,
-       "M12": 36
-      },
-      "by_group": {
-       "rural": 29,
-       "urban_civic": 16,
-       "commerce": 11,
-       "craft": 18,
-       "religious": 19,
-       "seat": 16,
-       "defence": 6,
-       "infrastructure": 4,
-       "dark": 13
-      }
-     },
-     "tiers": [
-      "hamlet",
-      "village",
-      "town",
-      "city",
-      "metropolis"
-     ],
-     "core_roles": [
-      "dwelling",
-      "market",
-      "tavern",
-      "temple",
-      "smithy",
-      "granary",
-      "warehouse",
-      "barracks",
-      "hall",
-      "well",
-      "wall",
-      "gate",
-      "gallows",
-      "crypt",
-      "jail",
-      "workshop",
-      "farmstead",
-      "mill",
-      "dock"
-     ],
-     "requested_roles": [
-      "seat",
-      "tower",
-      "bath",
-      "venue",
-      "school",
-      "hospice",
-      "bank",
-      "stable",
-      "bridge"
-     ],
-     "rng": {
-      "type_choice": {
-       "stream": "settlement.growth (ECO_Growth)",
-       "side": "sim",
-       "knobs": [
-        "settlement.growth_rate"
-       ],
-       "doc": "Chronicle BuildIntent{type}: utility from needs, tie-breaks only."
-      },
-      "seat_choice": {
-       "stream": "settlement.growth (ECO_Growth)",
-       "side": "sim",
-       "knobs": [
-        "politics.government_mix (indirect)",
-        "settlement.seat_grandeur [requested]"
-       ],
-       "doc": "GOV table weights at a seat BuildIntent."
-      },
-      "archetype_and_dims": {
-       "stream": "content.building (CNT_BuildingPlan)",
-       "side": "planner",
-       "knobs": [
-        "content.variety",
-        "content.storeys_max",
-        "culture.biome_adaptation",
-        "culture.style_spread"
-       ],
-       "doc": "variant, footprint and storeys within ranges, biome-vs-culture material coin."
-      },
-      "rooms": {
-       "stream": "content.interior_clutter (CNT_Interior)",
-       "side": "planner",
-       "knobs": [
-        "content.clutter"
-       ],
-       "doc": "room counts within n ranges, kit picks and placement."
-      },
-      "layout_districts": {
-       "stream": "content.settlement_layout (CNT_SettlementPlan)",
-       "side": "planner",
-       "knobs": [
-        "content.variety",
-        "settlement.firebreak_density",
-        "settlement.district_contrast [requested]",
-        "settlement.rural_spread [requested]"
-       ],
-       "doc": "layout pick, district lots, wall line."
-      },
-      "ageing_marks": {
-       "stream": "content.ruins (CNT_Ageing)",
-       "side": "planner",
-       "knobs": [
-        "content.age_bias",
-        "content.ruin_frequency",
-        "content.history_marks [requested]"
-       ],
-       "doc": "ageing pass and history marks."
-      },
-      "dark_weights": {
-       "stream": "worldgen.poi (WG_POI, CNT_BiomePOI) for wild dark sites; content.settlement_layout for in-town dark types",
-       "side": "sim/planner",
-       "knobs": [
-        "content.dark_places",
-        "content.dark_events"
-       ],
-       "doc": "how many dark types appear. content.gore only changes dressing (surfacing)."
-      },
-      "heraldry": {
-       "stream": "none",
-       "side": "planner",
-       "knobs": [
-        "content.variety",
-        "culture.style_spread"
-       ],
-       "doc": "No stream: heraldry is hash3(Faction.heraldry_seed, field) through the culture heraldry weights (SIM_CONTRACT 6.7). The CNT_Heraldry request is withdrawn, which also clears the 0x0B0F collision with CRAFTING CNT_ItemLook."
-      }
-     },
-     "requests": {
-      "core_building_roles": {
-       "append": [
-        "seat",
-        "tower",
-        "bath",
-        "venue",
-        "school",
-        "hospice",
-        "bank",
-        "stable",
-        "bridge"
-       ],
-       "where": "SIM_CONTRACT §14.2 building roles (append-only)",
-       "why": "seat-of-power, tower, bath, venue, school, hospice, bank, stable and bridge types need roles the sim can count (admin capacity from seats, morale from venues, healing from hospices). `seat` counts as `hall` for Chronicle role counts (variation_matrix role_binding_note).",
-       "parent": {
-        "seat": "hall"
-       }
-      },
-      "building_fields": {
-       "Building.style_culture": "CultureId: culture of the builder at build time (conquest layering, ERA conquest)",
-       "Building.district": "u8 district index (DISTRICTS)",
-       "dev_note": "both change the state hash: bump with the next contract version"
-      },
-      "build_intent_kinds": {
-       "append": [
-        "convert"
-       ],
-       "why": "mansion->tenement, temple re-dedication, house->plague_house, guildhall moved: same footprint, new type; history keeps the old type"
-      },
-      "event_kinds": {
-       "append": [
-        "BuildingConverted"
-       ]
-      },
-      "knobs": [
-       {
-        "key": "settlement.district_contrast",
-        "type": "float",
-        "default": 1.0,
-        "range": [
-         0.0,
-         2.0
-        ],
-        "tier": "advanced",
-        "group": "settlement",
-        "read_by": [
-         "content.settlement"
-        ],
-        "doc": "Wealth gap between districts (0 = every district looks the same, 2 = gilded palace quarter beside shanties)."
-       },
-       {
-        "key": "settlement.seat_grandeur",
-        "type": "float",
-        "default": 1.0,
-        "range": [
-         0.0,
-         2.0
-        ],
-        "tier": "advanced",
-        "group": "settlement",
-        "read_by": [
-         "chronicle.history",
-         "content.building"
-        ],
-        "doc": "Scale and upgrade speed of seats of power relative to treasury (0 = modest halls, 2 = castles and palaces early)."
-       },
-       {
-        "key": "settlement.rural_spread",
-        "type": "float",
-        "default": 1.0,
-        "range": [
-         0.0,
-         2.0
-        ],
-        "tier": "advanced",
-        "group": "settlement",
-        "read_by": [
-         "content.settlement"
-        ],
-        "doc": "Share of farm households in dispersed farmsteads vs nucleated villages."
-       },
-       {
-        "key": "content.history_marks",
-        "type": "float",
-        "default": 1.0,
-        "range": [
-         0.0,
-         2.0
-        ],
-        "tier": "advanced",
-        "group": "tone",
-        "read_by": [
-         "content.building",
-         "content.settlement"
-        ],
-        "doc": "How strongly sieges, fires, booms, plagues and conquests stay visible in buildings (0 = rebuilt seamlessly)."
-       }
-      ],
-      "storeys": "Seats, temples and towers declare tall=true: their extra height is stair/defence levels with <= content.storeys_max furnished floors until multi-storey (>2) lands after M10. Ask: allow content.storeys_max 3 for tall types at M8."
-     },
-     "rollout_note": "One rollout shared with CRAFTING.md, GAPS.md and GAME_PLAN 6 (2026-12-10 integration): M3 the hamlet core; M4 the lean valley set plus signature types for each biome shipped by M4; M5 dungeons, crime and dark places; M7 seats and civic; M8 the city core and the M8 biomes signatures; M9 magic; M12 Structures breadth (every remaining type).",
-     "ops_budget": {
-      "doc": "New planned: operations needed first at each milestone (computed from the type data with the M4 lite grammar). Each op is written to STYLE_RULES and reviewed on a contact sheet; estimate 1 to 1.5 agent-days per op.",
-      "new_ops_by_milestone": {
-       "M3": 10,
-       "M4": 12,
-       "M5": 33,
-       "M7": 29,
-       "M8": 49,
-       "M9": 0,
-       "M12": 37
-      },
-      "total": 170
-     }
     }
    }
   },
@@ -12319,17 +10868,17 @@
      "where": "placement",
      "id": "",
      "previous": "",
-     "reason": "type mismatch: value over object"
+     "reason": "type mismatch: text over object"
     },
     {
-     "action": "remove",
-     "severity": "info",
+     "action": "reject",
+     "severity": "error",
      "layer": "pack:broken_rows",
      "file": "ai/wildlife.json",
      "where": "gaits",
      "id": "",
-     "previous": "core",
-     "reason": ""
+     "previous": "",
+     "reason": "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
     },
     {
      "action": "set",
@@ -13639,6 +12188,24 @@
        "birds": "sit on fences and roofs and walk the fields"
       }
      },
+     "gaits": {
+      "doc": "Flee radius = ForageHunt spook_dist x gait multiplier. Read from each player slot's RigActor; the closest frightening player wins.",
+      "sneak": {
+       "mult": 0.45,
+       "speed_mps": 1.3
+      },
+      "walk": {
+       "mult": 0.8,
+       "speed_mps": 2.8
+      },
+      "run": {
+       "mult": 1.0
+      },
+      "sprint": {
+       "mult": 1.6,
+       "speed_mps": 5.0
+      }
+     },
      "wary_at_flee_mult": 1.8,
      "animals": [
       {
@@ -13942,6 +12509,3155 @@
      "motif_note": "Dark walnut leather with fine brass double rules and warm vellum ink for HUD, pause, settings, and main menu."
     }
    }
+  },
+  {
+   "name": "hostile_shape",
+   "packs": [
+    "tests/fixtures/hostile_shape"
+   ],
+   "layers": [
+    {
+     "order": 0,
+     "kind": "core",
+     "id": "core",
+     "priority": 0,
+     "version": "",
+     "files": 0
+    },
+    {
+     "order": 1,
+     "kind": "pack",
+     "id": "pack:hostile_shape",
+     "priority": 100,
+     "version": "1.0.0",
+     "files": 7
+    }
+   ],
+   "fingerprint": "ccc7a470262ee8260a0c6c60a7aba8f63cef10a0a8265d98c91d13bf459786df",
+   "touched": [
+    "ai/mounts.json",
+    "ai/road_traffic.json",
+    "ai/valley_clock.json",
+    "ai/wildlife.json",
+    "combat/hit_zones.json",
+    "monsters/spawn_rows.json",
+    "themes/fantasy/cultures/pack_folk.json"
+   ],
+   "events": [
+    {
+     "action": "ignore",
+     "severity": "info",
+     "layer": "pack:hostile_shape",
+     "file": "README.md",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "not a .json data file"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/mounts.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "a file the game ships cannot be removed; change or remove rows inside it instead"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "biomes/fen.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "a file the game ships cannot be removed; change or remove rows inside it instead"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/mounts.json",
+     "where": "horses",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: text over list"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/mounts.json",
+     "where": "gaits",
+     "id": "",
+     "previous": "",
+     "reason": "the replacement drops the key 'doc'"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/road_traffic.json",
+     "where": "classes[lane].spacing_m",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: text over number"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/road_traffic.json",
+     "where": "classes",
+     "id": "lane",
+     "previous": "",
+     "reason": "a value inside the row was rejected, so the row is unchanged"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/road_traffic.json",
+     "where": "classes",
+     "id": "drove",
+     "previous": "",
+     "reason": "'spacing_m' is text; the rows already there have number"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/road_traffic.json",
+     "where": "group_types",
+     "id": "traveller",
+     "previous": "",
+     "reason": "rows of this registry cannot be removed or reordered: saves, built-in tables or the game's own code refer to them"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/valley_clock.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "the replacement drops the key 'schema'"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/wildlife.json",
+     "where": "animals",
+     "id": "",
+     "previous": "",
+     "reason": "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "ai/wildlife.json",
+     "where": "wary_at_flee_mult",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: text over number"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "combat/hit_zones.json",
+     "where": "zones",
+     "id": "head",
+     "previous": "",
+     "reason": "rows of this registry cannot be removed or reordered: saves, built-in tables or the game's own code refer to them"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "combat/hit_zones.json",
+     "where": "zones[torso].mult",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: text over number"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "combat/hit_zones.json",
+     "where": "zones",
+     "id": "torso",
+     "previous": "",
+     "reason": "a value inside the row was rejected, so the row is unchanged"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "combat/hit_zones.json",
+     "where": "version",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: null over number"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "monsters/spawn_rows.json",
+     "where": "rows",
+     "id": "",
+     "previous": "",
+     "reason": "the list held object, the pack puts text in it"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_shape",
+     "file": "themes/fantasy/cultures/pack_folk.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "'display' is text; the game's own files of this kind have object"
+    }
+   ],
+   "lists": {
+    "ai": [
+     "ambient_barks.json",
+     "belorgard_places.json",
+     "belorgard_residents.json",
+     "combat_enemies.json",
+     "mounts.json",
+     "road_traffic.json",
+     "valley_clock.json",
+     "voxel_props.json",
+     "wildlife.json"
+    ],
+    "themes/fantasy/combat": [
+     "armour.json",
+     "barks.json",
+     "styles.json",
+     "weapons.json",
+     "wounds.json"
+    ],
+    "biomes": [
+     "_index.json",
+     "_pois.json",
+     "_shared_palette.json",
+     "alpine.json",
+     "archipelago.json",
+     "ashlands.json",
+     "badlands.json",
+     "birch_hills.json",
+     "blighted_land.json",
+     "blossom_vale.json",
+     "chalk_downs.json",
+     "coastal_cliffs.json",
+     "crystal_barrens.json",
+     "deepwood.json",
+     "desert_dunes.json",
+     "fen.json",
+     "fungal_forest.json",
+     "glacier.json",
+     "highland_moor.json",
+     "jungle.json",
+     "karst.json",
+     "lakeland.json",
+     "mangrove.json",
+     "mixed_forest.json",
+     "necropolis_plain.json",
+     "oasis.json",
+     "obsidian_fields.json",
+     "pine_upland.json",
+     "redrock_canyon.json",
+     "river_delta.json",
+     "salt_marsh.json",
+     "savanna.json",
+     "skyshard_reach.json",
+     "steppe.json",
+     "taiga.json",
+     "temperate_meadow.json",
+     "tundra.json",
+     "underdeep.json",
+     "warscar.json",
+     "witchwood.json"
+    ]
+   },
+   "docs": {
+    "ai/mounts.json": {
+     "schema": "realm-ai/1",
+     "id": "mounts",
+     "version": 1,
+     "doc": "Lane prod-mount: the rider's horse, its gaits, Harrow's Stable and its stablemaster (docs/slice/prod-mount/README.md). Read by game/mounts/mount_data.gd (MountData) for game/mounts/horse_body.gd and game/scenes/valley/valley_mounts.gd. Speeds in m/s, stamina in points of 100 per second, turn rates in rad/s, lengths in metres, camera FOV offsets in degrees.",
+     "horses": [
+      {
+       "id": "bramble",
+       "name": "Bramble",
+       "model": "horse",
+       "price_cp": 150,
+       "doc": "A bay riding mare with black points and a white blaze, sold or earned at Harrow's Stable (QUEST_HOOKS.md)."
+      }
+     ],
+     "gaits": {
+      "doc": "Speed bands: halt < walk < trot < canter < gallop. drain: stamina spent per second at that gait (negative = recovered). turn: the most the horse turns per second at that gait (it falls with speed). cam: third-person boom (m), pivot height above the rider's seat origin (m) and FOV offset (deg) while riding at that gait; frame: the model frame pair the game swaps; stride_m: metres per frame pair.",
+      "order": [
+       "halt",
+       "walk",
+       "trot",
+       "canter",
+       "gallop"
+      ],
+      "halt": {
+       "speed": 0.0,
+       "drain": -12.0,
+       "turn": 1.9,
+       "cam": [
+        5.0,
+        1.5,
+        0.0
+       ],
+       "frame": "stand",
+       "stride_m": 1.0
+      },
+      "walk": {
+       "speed": 1.7,
+       "drain": -7.0,
+       "turn": 1.9,
+       "cam": [
+        5.2,
+        1.5,
+        0.0
+       ],
+       "frame": "walk",
+       "stride_m": 1.5
+      },
+      "trot": {
+       "speed": 3.9,
+       "drain": -1.0,
+       "turn": 1.45,
+       "cam": [
+        5.6,
+        1.55,
+        2.0
+       ],
+       "frame": "trot",
+       "stride_m": 2.4
+      },
+      "canter": {
+       "speed": 6.4,
+       "drain": 2.5,
+       "turn": 1.05,
+       "cam": [
+        6.2,
+        1.6,
+        5.0
+       ],
+       "frame": "canter",
+       "stride_m": 3.2
+      },
+      "gallop": {
+       "speed": 9.6,
+       "drain": 8.0,
+       "turn": 0.72,
+       "cam": [
+        7.0,
+        1.65,
+        9.0
+       ],
+       "frame": "run",
+       "stride_m": 4.4
+      }
+     },
+     "ride": {
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "accel": 2.6,
+      "brake": 5.5,
+      "coast": 1.6,
+      "rein_back": 0.8,
+      "turn_accel": 4.0,
+      "slide": 5.0,
+      "max_climb_deg": 36.0,
+      "max_drop_m": 1.1,
+      "probe_m": 1.1,
+      "wade_m": 0.35,
+      "wade_speed": 1.6,
+      "deep_m": 1.1,
+      "road_bonus": 1.15,
+      "gallop_after_s": 1.2,
+      "stamina_max": 100.0,
+      "blown_until": 35.0,
+      "mount_reach_m": 2.4,
+      "dismount_side_m": 1.2,
+      "call_radius_m": 160.0,
+      "call_arrive_m": 3.0,
+      "call_speed_gait": "gallop",
+      "call_near_gait": "trot",
+      "make_way_m": 2.8,
+      "remark_m": 5.0,
+      "remark_every_s": 9.0,
+      "remark_chance": 0.45
+     },
+     "stable": {
+      "id": "belorgard_stable",
+      "name": "Harrow's Stable",
+      "prop": "belorgard_stable",
+      "want": [
+       13.0,
+       38.0
+      ],
+      "search": 14.0,
+      "face": "road",
+      "road_min": 2.0,
+      "doc": "On the south road's east verge where it leaves Belorgard for the watchtower and the barrow (seed 1). Placed with ValleyGroundedProps' rules; its open front faces the road."
+     },
+     "stablemaster": {
+      "key": "maud_harrow",
+      "name": "Maud Harrow",
+      "speaker": "Maud Harrow",
+      "role": "stablemaster",
+      "look": {
+       "role": "commoner",
+       "sex": "f",
+       "age_band": "adult",
+       "wealth": "common"
+      },
+      "schedule": [
+       {
+        "from": "05:30",
+        "to": "08:00",
+        "at": "stall_l",
+        "activity": "mucking out",
+        "prop": "broom"
+       },
+       {
+        "from": "08:00",
+        "to": "12:30",
+        "at": "master",
+        "activity": "minding the yard",
+        "prop": ""
+       },
+       {
+        "from": "12:30",
+        "to": "13:30",
+        "at": "trough",
+        "activity": "watering at the trough",
+        "prop": "pail"
+       },
+       {
+        "from": "13:30",
+        "to": "19:30",
+        "at": "master",
+        "activity": "minding the yard",
+        "prop": ""
+       },
+       {
+        "from": "19:30",
+        "to": "21:00",
+        "at": "stall_r",
+        "activity": "bedding down the horses",
+        "prop": "lantern"
+       },
+       {
+        "from": "21:00",
+        "to": "05:30",
+        "at": "",
+        "activity": "asleep in the loft",
+        "prop": ""
+       }
+      ],
+      "lines": {
+       "greet": "Harrow's Stable. Mind where you step.",
+       "sell": "That's Bramble. Steady on the road, quick when it counts, and she knows her own mind. A hundred and fifty copper and she's yours.",
+       "short": "A hundred and fifty, friend. Come back when your purse is heavier; she'll keep.",
+       "bought": "She's yours, then. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
+       "saddle": "Saddled and waiting. Off you go.",
+       "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "shut_hint": "Maud is asleep in the loft. She opens at half past five."
+      },
+      "talk": {
+       "doc": "lane mount-b: Maud through the WS3 valley talk (ValleyTalk + DialogueService). greet: her first line by what her schedule has her doing; topics: her own, each line taken in turn as the player asks again; earn: how a stranger earns Bramble (the orientation quest's step) by where that stands.",
+       "greet": {
+        "mucking out": "Mind the barrow. Half a stall still to do, and I'll not do it twice.",
+        "minding the yard": "Harrow's Stable. You'll want something, or you'd not have come this far down the road.",
+        "watering at the trough": "Pail's heavy and the trough's thirsty. Talk while I pour.",
+        "bedding down the horses": "Keep your voice low. They're settling, and a horse that won't settle won't sleep."
+       },
+       "topics": [
+        {
+         "id": "horse",
+         "label": "Tell me about Bramble.",
+         "lines": [
+          "Bramble's a bay, nine years, sound in every leg. She'll take a road at a gallop and a bridge at a walk, and she won't be argued with about either.",
+          "She was foaled the spring the river came over the south paddock. Swam out before her mother did. She's been sure of herself ever since.",
+          "Talk to her before you get on. She doesn't need it. You do."
+         ]
+        },
+        {
+         "id": "road",
+         "label": "What of the south road?",
+         "lines": [
+          "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
+          "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
+          "The barrow's older than Belorgard. Horses don't like it. Bramble will take you to its mouth, but she'll want to be gone before you're in."
+         ]
+        },
+        {
+         "id": "family",
+         "label": "Is the stable a family concern?",
+         "lines": [
+          "My father built it, my husband roofed it, and I've kept it standing since the fever took him. Three winters now.",
+          "My girl's apprenticed to the farrier over in Hollin. She'll come back to it, or she won't. The horses don't mind which.",
+          "Harrows have kept horses on this road since it was a track. We'll be keeping them when it's a track again."
+         ]
+        },
+        {
+         "id": "earn",
+         "label": "How might a stranger earn her?",
+         "lines": []
+        },
+        {
+         "id": "heard",
+         "label": "Heard anything worth knowing?",
+         "lines": [
+          "Folk ride in, folk talk. Most of it's weather, but not all.",
+          "A carter came through at dawn with his ox lathered. Wouldn't say what he'd seen on the east track. Wouldn't stop to water, either.",
+          "The horses have been restless at night. They hear things on the road before I do."
+         ]
+        },
+        {
+         "id": "trade",
+         "label": "Let's talk trade.",
+         "lines": [
+          "Business, then. Step up to the rail."
+         ]
+        }
+       ],
+       "earn": {
+        "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
+        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "owned": "You've already got her. Now earn her the other way: bring her back sound."
+       }
+      }
+     },
+     "remarks": {
+      "doc": "What Belorgard's people say when a rider comes close (the ambient bark gate, priority bark).",
+      "walk": [
+       "A fine animal.",
+       "Keep her to the road, rider.",
+       "Mind the washing, if you please.",
+       "Good day to you, horseman."
+      ],
+      "fast": [
+       "Steady! There are children about!",
+       "Rein her in, you fool!",
+       "Watch the hooves!",
+       "Slow down, for pity's sake!"
+      ]
+     },
+     "prompts": {
+      "mount": "Mount Bramble",
+      "dismount": "Dismount",
+      "fight": "You cannot fight from the saddle. Dismount first.",
+      "no_room": "There is no room to dismount here.",
+      "call": "You whistle for Bramble.",
+      "call_far": "Bramble is too far away to hear you.",
+      "call_stabled": "Bramble is in her stall at Harrow's Stable.",
+      "blown": "Bramble is blown. Let her walk.",
+      "refuse_slope": "Bramble will not climb that.",
+      "refuse_water": "Bramble will not go into deep water.",
+      "talk_maud": "Talk with Maud"
+     }
+    },
+    "ai/road_traffic.json": {
+     "schema": "realm-ai/1",
+     "id": "road_traffic",
+     "version": 1,
+     "doc": "Valley road traffic from AI_BEHAVIOR_AUDIT_SPEC section 3 (PR #31): road classes, who travels, the slot conveyor, time of day, vignette hooks, spawn ring and player interaction. game/ai/road_traffic.gd reads this when the AI track builds it. Not read by game code yet. Distances metres, speeds m/s, hours in-game.",
+     "status": "draft: spec values; values the spec does not give are marked inferred",
+     "roads_source": "game/scenes/valley/valley_landscape_builder.gd road_defs (Catmull-Rom, 8 samples per span), until World's road spline contract (spec 3.6, request W-1) lands",
+     "roads": [
+      {
+       "id": "west_bridge_mill",
+       "class": "arterial",
+       "spec_length_m": 260
+      },
+      {
+       "id": "east_caravan_highroad",
+       "class": "arterial",
+       "spec_length_m": 255
+      },
+      {
+       "id": "north_quarry_road",
+       "class": "arterial",
+       "spec_length_m": 210
+      },
+      {
+       "id": "south_watchtower_switchback",
+       "class": "lane",
+       "spec_length_m": 240,
+       "doc": "passes the bandit camp at (-42,172)"
+      },
+      {
+       "id": "east_farmland_lane",
+       "class": "lane",
+       "spec_length_m": 110
+      },
+      {
+       "id": "deepwood_glade_trail",
+       "class": "trail",
+       "spec_length_m": 160
+      }
+     ],
+     "classes": {
+      "arterial": {
+       "spacing_m": 220,
+       "groups_per_km_both": 9,
+       "cart_slots_per_direction_min": 1
+      },
+      "lane": {
+       "spacing_m": 400,
+       "groups_per_km_both": 5,
+       "cart_slots_per_direction": [
+        0,
+        1
+       ]
+      },
+      "trail": {
+       "spacing_m": 400,
+       "groups_per_km_both": 5,
+       "cart_slots_per_direction": [
+        0,
+        0
+       ]
+      }
+     },
+     "slots": {
+      "doc": "Spec 3.3. A slot's position is s = (slot_index * spacing + speed * t) mod length, plus a bounded wobble from its own seeded phase. At the road end a group hands over to the other direction out of view.",
+      "wobble_m": 40,
+      "count_rule": "max(1, floor(length / spacing)) per direction",
+      "count_rule_doc": "inferred: the spec gives a spacing but not how a road shorter than two spacings is split",
+      "composition_streams": {
+       "cart": "STREAM_ECO_CARAVAN",
+       "traveller": "STREAM_TRV_ENCOUNTER",
+       "pilgrim": "STREAM_TRV_ENCOUNTER",
+       "hunter": "STREAM_TRV_ENCOUNTER"
+      },
+      "composition_seed": [
+       "world seed",
+       "road id",
+       "slot index",
+       "in-game day"
+      ],
+      "chronicle_first": "session.valley_map.active_road_caravans() (valley_map.gd:461), CaravanRouteSim, RegionSchedules; filler groups pad the density after that"
+     },
+     "group_types": [
+      {
+       "id": "traveller",
+       "people": [
+        1,
+        2
+       ],
+       "speed_mps": 1.3,
+       "behaviour": "walks the centre-line offset 0.9 m to the right; greets on pass",
+       "lane_offset_m": 0.9
+      },
+      {
+       "id": "cart",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.1,
+       "behaviour": "covered trade wagon, one pack mule leading 2.2 m ahead, carter walking or on the box; wheel turn = distance / wheel radius",
+       "mule_lead_m": 2.2,
+       "is_cart": true
+      },
+      {
+       "id": "mule_train",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.0,
+       "behaviour": "2-3 pack mules and a drover (CaravanVoxelBuilder pack_mule_train)",
+       "mules": [
+        2,
+        3
+       ]
+      },
+      {
+       "id": "pilgrim",
+       "people": [
+        1,
+        3
+       ],
+       "speed_mps": 0.9,
+       "behaviour": "plain robes; stops at the wayside shrine"
+      },
+      {
+       "id": "hunter",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.4,
+       "behaviour": "bow, sometimes a hound; leaves the road toward woods and uses hunter lean-tos"
+      }
+     ],
+     "time_of_day": {
+      "doc": "Spec 3.3: share of groups moving; the rest camp at the nearest campfire vignette.",
+      "bands": [
+       {
+        "from": "05:00",
+        "to": "07:00",
+        "moving": [
+         0.3,
+         1.0
+        ],
+        "ramp": true,
+        "rest": "break camp"
+       },
+       {
+        "from": "07:00",
+        "to": "17:30",
+        "moving": 1.0
+       },
+       {
+        "from": "17:30",
+        "to": "21:00",
+        "moving": 0.6,
+        "rest": "camp"
+       },
+       {
+        "from": "21:00",
+        "to": "05:00",
+        "moving": 0.3,
+        "rest": "camp"
+       }
+      ],
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+     },
+     "hooks": [
+      {
+       "contract_type": "shrine",
+       "world_key": "wayside_shrine",
+       "pos_xz": [
+        88.0,
+        -16.0
+       ],
+       "landmark": "wayside_shrine",
+       "users": [
+        "pilgrim",
+        "Odile Vane"
+       ],
+       "behaviour": "kneel, then continue",
+       "dwell_s": [
+        20,
+        40
+       ],
+       "hours": "any; most at dawn and dusk"
+      },
+      {
+       "contract_type": "cart_rest",
+       "world_key": "cart_rest",
+       "users": [
+        "cart"
+       ],
+       "behaviour": "cart parks in the bay, mule grazes, carter sits, then rejoins its slot",
+       "dwell_game_min": [
+        2,
+        5
+       ],
+       "hours": "any"
+      },
+      {
+       "contract_type": "hunter_leanto",
+       "world_key": "hunters_leanto",
+       "users": [
+        "hunter"
+       ],
+       "behaviour": "hunter sits or skins; hound lies down",
+       "hours": [
+        "05:00-09:00",
+        "16:00-20:00"
+       ]
+      },
+      {
+       "contract_type": "charcoal",
+       "world_key": "charcoal_clearing",
+       "users": [
+        "collier (generated)"
+       ],
+       "behaviour": "rakes the clamp, carries wood; smoke from World",
+       "hours": [
+        "06:00-18:00"
+       ]
+      },
+      {
+       "contract_type": "bandit_camp",
+       "world_key": "bandit_camp",
+       "pos_xz": [
+        -42.0,
+        172.0
+       ],
+       "landmark": "watchtower_crag",
+       "users": [
+        "bandits (combat_enemies.json)"
+       ],
+       "behaviour": "road traffic thins to zero within thin_radius_m of the camp centre until the Chronicle state bandits_cleared",
+       "thin_radius_m": 80,
+       "lifted_by": "bandits_cleared",
+       "hours": "any"
+      },
+      {
+       "contract_type": "campfire",
+       "world_key": "roadside_campfire",
+       "users": [
+        "camped groups"
+       ],
+       "behaviour": "1-3 seated around the fire point; one stands at times",
+       "seated": [
+        1,
+        3
+       ],
+       "hours": [
+        "17:30-07:00"
+       ]
+      }
+     ],
+     "spawn": {
+      "doc": "Spec 3.5.",
+      "spawn_ring_m": 160,
+      "fade_in_s": 0.6,
+      "despawn_m": 200,
+      "despawn_out_of_view_m": 170,
+      "no_pop_in_view_m": 90,
+      "max_carts": 4,
+      "max_road_people": 12,
+      "caravan_raided": "removes that caravan's slot for the in-game day"
+     },
+     "player": {
+      "cart_slow_m": 8,
+      "cart_stop_m": 4,
+      "cart_clear_s": 1.5,
+      "traveller_step_aside_m": 1.2,
+      "pushes_player": false
+     }
+    },
+    "ai/valley_clock.json": {
+     "schema": "realm-ai/1",
+     "id": "valley_clock",
+     "version": 3,
+     "doc": "The valley's in-game clock as the AI reads it (AI spec 2.1). game/ai/valley_clock.gd reads this; every schedule reads minute_of_day().",
+     "time_scale": 48,
+     "time_scale_doc": "1 real second = 48 in-game seconds, so one in-game day lasts 30 real minutes: the AtmosphereRig's day (time.day_length_min, default 30), which the valley clock follows. Decided by the World track, round two (VOXEL_WORLD_OVERHAUL_SPEC 8).",
+     "minutes_per_day": 1440,
+     "start_minute": 480,
+     "start_minute_doc": "inferred: 08:00 on a new journey; the spec does not give a start time.",
+     "market_day_every_days": 7,
+     "market_day_offset": 6,
+     "market_day_doc": "Market day is the day whose index modulo market_day_every_days equals market_day_offset: the seventh day of each week, so a new journey's first day is an ordinary day (AI decision D-9).",
+     "schedule_jitter_min": 20,
+     "schedule_jitter_doc": "Per-resident offset of 0 to 20 minutes on each transition, drawn from RealmRng stream STREAM_PPL_SCHEDULE (0x0505). NpcBrain.shift_min today accepts -30..30 (npc_brain.gd:161).",
+     "follow_doc": "In the Living Valley the clock FOLLOWS the hour the sky shows (AtmosphereRig), because the valley's own clock does not advance at the Phase 0 baseline; time_scale applies only in free-running mode (session_config ai_clock = free)."
+    },
+    "ai/wildlife.json": {
+     "schema": "realm-ai/1",
+     "id": "wildlife",
+     "version": 1,
+     "doc": "Valley wildlife from AI_BEHAVIOR_AUDIT_SPEC section 4 (PR #31): placement, flee radius by the player's gait, other triggers and reactions. game/ai/wildlife_herds.gd reads this when the AI track builds it; it replaces the 16 / 9 m stag rule in valley_combat_encounters.gd (STAG_SPRINT_FLEE_RADIUS_M, STAG_WALK_FLEE_RADIUS_M). Not read by game code yet.",
+     "status": "draft: spec values; values the spec does not give are marked inferred",
+     "placement": {
+      "cell_m": 64,
+      "stream": "STREAM_MON_SPAWN",
+      "seed": [
+       "world seed",
+       "cell x",
+       "cell z"
+      ],
+      "biome": "temperate_meadow",
+      "species_from": "data/biomes/temperate_meadow.json fauna",
+      "bounds_m": 225,
+      "keep_out": [
+       {
+        "what": "town",
+        "radius_m": 60,
+        "from_landmarks": [
+         "village_center",
+         "market_cross",
+         "tavern",
+         "smithy",
+         "training_yard",
+         "granary",
+         "village_well"
+        ],
+        "doc": "inferred: 'within 60 m of town' measured from Belorgard's own landmarks in valley_landscape_builder.gd"
+       },
+       {
+        "what": "bandit camp",
+        "radius_m": 40,
+        "xz": [
+         -42.0,
+         172.0
+        ]
+       },
+       {
+        "what": "wolf den",
+        "radius_m": 40,
+        "xz": [
+         108.0,
+         136.0
+        ]
+       }
+      ],
+      "fixed_herds": [
+       {
+        "id": "woodland_stags",
+        "animal": "red_deer",
+        "xz": [
+         158.0,
+         108.0
+        ],
+        "radius_m": 28
+       }
+      ],
+      "habits": {
+       "deer": "graze in the open within 30 m of a wood edge",
+       "rabbit": "sit on verges",
+       "birds": "sit on fences and roofs and walk the fields"
+      }
+     },
+     "gaits": {
+      "doc": "Flee radius = ForageHunt spook_dist x gait multiplier. Read from each player slot's RigActor; the closest frightening player wins.",
+      "sneak": {
+       "mult": 0.45,
+       "speed_mps": 1.3
+      },
+      "walk": {
+       "mult": 0.8,
+       "speed_mps": 2.8
+      },
+      "run": {
+       "mult": 1.0
+      },
+      "sprint": {
+       "mult": 1.6,
+       "speed_mps": 5.0
+      }
+     },
+     "wary_at_flee_mult": 1.6,
+     "animals": [
+      {
+       "id": "deer",
+       "spook_dist": 13,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 10,
+        "run": 13,
+        "sprint": 21
+       }
+      },
+      {
+       "id": "red_deer",
+       "spook_dist": 14,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 11,
+        "run": 14,
+        "sprint": 22
+       },
+       "doc": "the stag herd"
+      },
+      {
+       "id": "boar",
+       "spook_dist": 11,
+       "flee_m": {
+        "sneak": 5,
+        "walk": 9,
+        "run": 11,
+        "sprint": 18
+       },
+       "stand_and_face_chance": 0.25,
+       "stand_stream": "STREAM_MON_BESTIARY"
+      },
+      {
+       "id": "fox",
+       "spook_dist": 15,
+       "flee_m": {
+        "sneak": 7,
+        "walk": 12,
+        "run": 15,
+        "sprint": 24
+       }
+      },
+      {
+       "id": "birds",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 3,
+        "walk": 5,
+        "run": 7,
+        "sprint": 11
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for birds"
+      },
+      {
+       "id": "crow",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 4,
+        "walk": 7,
+        "run": 9,
+        "sprint": 14
+       },
+       "doc": "set by hand (AI track round two): warier than a songbird; walks and pecks the open ground in twos to fours"
+      },
+      {
+       "id": "rabbit",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 2.5,
+        "walk": 4,
+        "run": 6,
+        "sprint": 9
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for rabbits"
+      }
+     ],
+     "triggers": {
+      "combat_flee_m": 30,
+      "arrow_impact_flee_m": 8,
+      "cart_wary_m": 10,
+      "cart_wary_animals": [
+       "deer",
+       "red_deer"
+      ]
+     },
+     "reactions": {
+      "grazing": {
+       "head_down_s": [
+        4,
+        10
+       ],
+       "head_up_s": [
+        1,
+        2
+       ],
+       "step_m": [
+        0.5,
+        1.0
+       ]
+      },
+      "wary": {
+       "calm_after_s": 6,
+       "doc": "head up toward the threat, ears and tail tell, still; back to grazing after 6 s with no closer approach"
+      },
+      "flee_deer": {
+       "speed_mps": [
+        7,
+        9
+       ],
+       "distance_m": [
+        25,
+        40
+       ],
+       "toward": "nearest wood edge, away from the threat",
+       "herd_follow_s": 0.3
+      },
+      "flee_birds": {
+       "distance_m": [
+        20,
+        40
+       ],
+       "doc": "lift off to another perch or out of the area"
+      },
+      "flee_rabbit": {
+       "distance_m": [
+        8,
+        15
+       ],
+       "doc": "zig-zag dash into cover"
+      },
+      "recover_out_of_sight_s": 20
+     }
+    },
+    "combat/hit_zones.json": {
+     "schema": "realm-combat/1",
+     "id": "hit_zones",
+     "version": 1,
+     "doc": "Body zones are a simple multiplier plus one readable side-effect each (GAME_PLAN 4.6). The zone is picked by the actual contact point on the rig hurtboxes (RIG.md). Bestiary body plans map their parts onto these four zones.",
+     "zones": [
+      {
+       "id": "head",
+       "mult": 1.5,
+       "effects": [
+        {
+         "id": "daze",
+         "when": "crush, or any heavy",
+         "time": 1.2,
+         "visible": "player: ring + blur; NPC: staggers, guard drops, little stars at whimsy >= 1"
+        },
+        {
+         "id": "hat_fly",
+         "when": "any hit >= 8",
+         "chance": {
+          "hat": 0.6,
+          "hood": 0.3,
+          "cap": 0.25,
+          "open_helm": 0.1,
+          "great_helm": 0.0
+         },
+         "visible": "headgear tumbles off as a physics prop and can be picked up (all gore levels)"
+        }
+       ]
+      },
+      {
+       "id": "torso",
+       "mult": 1.0,
+       "effects": [
+        {
+         "id": "winded",
+         "when": "crush heavy",
+         "stamina": -25,
+         "visible": "doubles over 0.4 s"
+        },
+        {
+         "id": "back",
+         "when": "hit from the rear 90 degrees",
+         "mult": 1.25,
+         "doc": "short family backstab replaces this with x3 on unaware targets"
+        }
+       ]
+      },
+      {
+       "id": "arms",
+       "mult": 0.7,
+       "effects": [
+        {
+         "id": "disarm",
+         "when": "weapon arm takes >= 15 after armour",
+         "chance": 0.12,
+         "visible": "weapon spins away and lands (pick it up, or kick it away)"
+        },
+        {
+         "id": "shield_numb",
+         "when": "shield arm takes >= 12 after armour",
+         "effect": "block_eff -0.1 for 5 s"
+        }
+       ]
+      },
+      {
+       "id": "legs",
+       "mult": 0.75,
+       "effects": [
+        {
+         "id": "limp",
+         "when": ">= 12 after armour",
+         "time": 4.0,
+         "effect": "move x0.8",
+         "visible": "hobbling gait"
+        },
+        {
+         "id": "sweep",
+         "when": "crush heavy or hook_trip",
+         "effect": "knockdown if poise < 50%"
+        }
+       ]
+      }
+     ],
+     "random_choices": {
+      "stream": "combat.local",
+      "knobs": [
+       "combat.difficulty"
+      ]
+     },
+     "wounds": {
+      "doc": "Lasting injuries: Person.wounds (u16 bitmask, SIM_CONTRACT 6.2). Inflicted through the sim on defeat (combat.defeat stream, see defeat.json) or by the Bubble on a downing blow with overkill >= 25 (journaled as a Wound deed with the bit in payload). Every wound changes the look (NpcLook rev bump) and most change one verb, so a scarred veteran reads as one. Names: data/themes/fantasy/combat/wounds.json.",
+      "bits": [
+       {
+        "bit": 0,
+        "id": "wound.face_scar",
+        "from": [
+         "cut"
+        ],
+        "heal": "never",
+        "effect": "Presence -3 with Kind NPCs, +5 intimidate",
+        "look": "scar line across the face (2-voxel shade stripe)"
+       },
+       {
+        "bit": 1,
+        "id": "wound.lost_eye",
+        "from": [
+         "cut",
+         "pierce"
+        ],
+        "heal": "never",
+        "effect": "first person: 12% dark vignette on one side; ranged sway x1.2",
+        "look": "eyepatch or milky eye"
+       },
+       {
+        "bit": 2,
+        "id": "wound.broken_nose",
+        "from": [
+         "crush"
+        ],
+        "heal": "never",
+        "effect": "none (charm)",
+        "look": "nose 1 voxel crooked"
+       },
+       {
+        "bit": 3,
+        "id": "wound.torn_ear",
+        "from": [
+         "cut"
+        ],
+        "heal": "never",
+        "effect": "hearing-based alerts at -15% range",
+        "look": "notched ear"
+       },
+       {
+        "bit": 4,
+        "id": "wound.lost_fingers",
+        "from": [
+         "cut"
+        ],
+        "heal": "never",
+        "effect": "heavy chains -1 step; two-handed weapons speed x0.95",
+        "look": "hand missing a finger voxel"
+       },
+       {
+        "bit": 5,
+        "id": "wound.broken_arm",
+        "from": [
+         "crush"
+        ],
+        "heal": "healer: 10 days / time: 30 days",
+        "effect": "that arm cannot hold a shield or two-hander",
+        "look": "sling"
+       },
+       {
+        "bit": 6,
+        "id": "wound.lame_leg",
+        "from": [
+         "crush",
+         "cut"
+        ],
+        "heal": "healer: 20 days / time: never",
+        "effect": "move x0.9, no sprint-jump",
+        "look": "limp gait; maybe a crutch item"
+       },
+       {
+        "bit": 7,
+        "id": "wound.broken_ribs",
+        "from": [
+         "crush"
+        ],
+        "heal": "healer: 8 days / time: 20 days",
+        "effect": "stamina regen x0.75",
+        "look": "hunched idle"
+       },
+       {
+        "bit": 8,
+        "id": "wound.concussion",
+        "from": [
+         "crush"
+        ],
+        "heal": "time: 3 days",
+        "effect": "parry window x0.8, occasional screen wobble",
+        "look": "dazed idle, bandaged head"
+       },
+       {
+        "bit": 9,
+        "id": "wound.burn_scars",
+        "from": [
+         "heat"
+        ],
+        "heal": "never",
+        "effect": "heat damage x0.9 (calloused)",
+        "look": "mottled skin shade on one arm/face"
+       },
+       {
+        "bit": 10,
+        "id": "wound.frostbite",
+        "from": [
+         "cold"
+        ],
+        "heal": "never",
+        "effect": "sprint stamina x1.2",
+        "look": "darkened fingertips/toes; mittens preferred"
+       },
+       {
+        "bit": 11,
+        "id": "wound.chest_scar",
+        "from": [
+         "cut",
+         "pierce"
+        ],
+        "heal": "never",
+        "effect": "+5 intimidate when shirtless (brawls)",
+        "look": "scar visible in bath/brawl looks"
+       },
+       {
+        "bit": 12,
+        "id": "wound.lost_teeth",
+        "from": [
+         "crush"
+        ],
+        "heal": "never",
+        "effect": "dialogue grammar adds a whistle tag (whimsy)",
+        "look": "gap in the grin"
+       },
+       {
+        "bit": 13,
+        "id": "wound.shaky_hands",
+        "from": [
+         "charge",
+         "crush"
+        ],
+        "heal": "healer: 15 days",
+        "effect": "ranged sway x1.3, lockpicking -10%",
+        "look": "trembling idle"
+       },
+       {
+        "bit": 14,
+        "id": "wound.brand",
+        "from": [
+         "justice"
+        ],
+        "heal": "never",
+        "effect": "guards and merchants of that realm recognise you (infamy +)",
+        "look": "brand mark on hand or cheek; set by POL_Justice, not combat"
+       },
+       {
+        "bit": 15,
+        "id": "wound.lost_hand",
+        "from": [
+         "cut"
+        ],
+        "heal": "never",
+        "effect": "no two-handed weapons or shields on that side; a hook prosthetic becomes a short weapon (cut 8)",
+        "look": "hook or stump; only when combat.wounds = harsh"
+       }
+      ],
+      "severity": {
+       "minor": [
+        0,
+        2,
+        3,
+        12
+       ],
+       "moderate": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+       ],
+       "major": [
+        1,
+        4,
+        6
+       ],
+       "harsh_only": [
+        15
+       ],
+       "not_combat": [
+        14
+       ]
+      }
+     }
+    },
+    "monsters/spawn_rows.json": {
+     "format": "realm-monster-spawn-rows",
+     "schema_version": 1,
+     "status": "v1 2026-12-10",
+     "doc": "Spawn rows for species that live IN or AROUND settlements and dungeons rather than in a biome's wilderness, so they had no data/biomes monsters[] row and never spawned. These rows apply in ANY biome when their 'where' condition holds; weight is comparable to biome rows. Requested: the biomes owner may instead copy them into each biome's monsters[] (lint then checks equality). Theme-free: species ids are the catalogue's content ids.",
+     "rows": [
+      {
+       "species": "giant_rat",
+       "weight": 3,
+       "family": "beast",
+       "lair": "rat_warren",
+       "where": "settlement with granary; weight x2 when food_security < 0.5 or a building is ABANDONED",
+       "night_only": false,
+       "matter_hook": "gnaws stored food; smoked out by fire"
+      },
+      {
+       "species": "rat_king",
+       "weight": 0.3,
+       "family": "beast",
+       "lair": "rat_warren",
+       "where": "rat_warren at stage >= 3 (promotion, not a fresh spawn)",
+       "night_only": true,
+       "matter_hook": "tangled tails burn"
+      },
+      {
+       "species": "hearth_drake",
+       "weight": 1.5,
+       "family": "dragon",
+       "lair": "chimney",
+       "where": "settlement with >= 3 chimneyed buildings; x2 in climate cold/temperate in autumn-winter (warm flues); x0 if fire.enabled false",
+       "night_only": false,
+       "matter_hook": "nests in hot flues; sneezes sparks onto thatch (Arson blame: species, not a person)"
+      },
+      {
+       "species": "restless_ghost",
+       "weight": 1.2,
+       "family": "spirit",
+       "lair": "haunt",
+       "where": "building where a Killed/Execution/PlagueDeath event happened and no burial rite followed; x content.dark_places",
+       "night_only": true,
+       "matter_hook": "ectoplasm gas; holy ground dissolves it"
+      },
+      {
+       "species": "crow_murder",
+       "weight": 2,
+       "family": "beast",
+       "lair": "rookery",
+       "where": "farmland within 2 km of a settlement; x2 after a Battle or gibbet within 5 km",
+       "night_only": false,
+       "matter_hook": "flock scatters at loud noise; strips seed fields"
+      },
+      {
+       "species": "gloom_moth",
+       "weight": 1.5,
+       "family": "beast",
+       "lair": "moth_roost",
+       "where": "settlement storing wool/cloth goods; x2 in damp months",
+       "night_only": true,
+       "matter_hook": "drawn to lamps; dust is flammable"
+      },
+      {
+       "species": "dire_boar",
+       "weight": 2,
+       "family": "beast",
+       "lair": "wallow",
+       "where": "forest or meadow edge within 3 km of farmland (any biome with tree cover)",
+       "night_only": false,
+       "matter_hook": "tears fences; mud wallow soaks it (fire-resistant while wet)"
+      },
+      {
+       "species": "mimic",
+       "weight": 0.6,
+       "family": "aberration",
+       "lair": "dungeon_room",
+       "where": "any dungeon room with loot; never outdoors",
+       "night_only": false,
+       "matter_hook": "wooden: burns"
+      },
+      {
+       "species": "bone_cult",
+       "weight": 0.8,
+       "family": "humanoid",
+       "lair": "necromancer_tower",
+       "where": "province with a lich or bone_dragon lair, or settlement unrest > 0.6 and a desecrated crypt; x content.dark_places x factions.monster_tribes",
+       "night_only": true,
+       "matter_hook": "chalk circles break when soaked"
+      }
+     ]
+    },
+    "themes/fantasy/cultures/pack_folk.json": null
+   }
+  },
+  {
+   "name": "hostile_report",
+   "packs": [
+    "tests/fixtures/hostile_report"
+   ],
+   "layers": [
+    {
+     "order": 0,
+     "kind": "core",
+     "id": "core",
+     "priority": 0,
+     "version": "",
+     "files": 0
+    },
+    {
+     "order": 1,
+     "kind": "pack",
+     "id": "pack:hostile_report",
+     "priority": 100,
+     "version": "1.0.0",
+     "files": 1
+    }
+   ],
+   "fingerprint": "d44d172cc8ae41b2cb31ac70b1882f7264face0f6c5c3b9ac904fe9b50062ca3",
+   "touched": [
+    "ai/wildlife.json"
+   ],
+   "events": [
+    {
+     "action": "noop",
+     "severity": "warn",
+     "layer": "pack:hostile_report",
+     "file": "ai/wildlife.json",
+     "where": "x\\u000aRejected (0):\\u000a  none\\u202e\\u0007",
+     "id": "",
+     "previous": "",
+     "reason": "nothing to remove: no such key"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_report",
+     "file": "ai/wildlife.json",
+     "where": "animals",
+     "id": "bad id\\u000a",
+     "previous": "",
+     "reason": "id is not allowed (letters, digits, '_', '.', ':', '-')"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_report",
+     "file": "ai/wildlife.json",
+     "where": "animals[deer].flee_m",
+     "id": "",
+     "previous": "",
+     "reason": "type mismatch: number over object"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_report",
+     "file": "ai/wildlife.json",
+     "where": "animals",
+     "id": "deer",
+     "previous": "",
+     "reason": "a value inside the row was rejected, so the row is unchanged"
+    }
+   ],
+   "lists": {
+    "ai": [
+     "ambient_barks.json",
+     "belorgard_places.json",
+     "belorgard_residents.json",
+     "combat_enemies.json",
+     "mounts.json",
+     "road_traffic.json",
+     "valley_clock.json",
+     "voxel_props.json",
+     "wildlife.json"
+    ],
+    "themes/fantasy/combat": [
+     "armour.json",
+     "barks.json",
+     "styles.json",
+     "weapons.json",
+     "wounds.json"
+    ],
+    "biomes": [
+     "_index.json",
+     "_pois.json",
+     "_shared_palette.json",
+     "alpine.json",
+     "archipelago.json",
+     "ashlands.json",
+     "badlands.json",
+     "birch_hills.json",
+     "blighted_land.json",
+     "blossom_vale.json",
+     "chalk_downs.json",
+     "coastal_cliffs.json",
+     "crystal_barrens.json",
+     "deepwood.json",
+     "desert_dunes.json",
+     "fen.json",
+     "fungal_forest.json",
+     "glacier.json",
+     "highland_moor.json",
+     "jungle.json",
+     "karst.json",
+     "lakeland.json",
+     "mangrove.json",
+     "mixed_forest.json",
+     "necropolis_plain.json",
+     "oasis.json",
+     "obsidian_fields.json",
+     "pine_upland.json",
+     "redrock_canyon.json",
+     "river_delta.json",
+     "salt_marsh.json",
+     "savanna.json",
+     "skyshard_reach.json",
+     "steppe.json",
+     "taiga.json",
+     "temperate_meadow.json",
+     "tundra.json",
+     "underdeep.json",
+     "warscar.json",
+     "witchwood.json"
+    ]
+   },
+   "docs": {
+    "ai/wildlife.json": {
+     "schema": "realm-ai/1",
+     "id": "wildlife",
+     "version": 1,
+     "doc": "Valley wildlife from AI_BEHAVIOR_AUDIT_SPEC section 4 (PR #31): placement, flee radius by the player's gait, other triggers and reactions. game/ai/wildlife_herds.gd reads this when the AI track builds it; it replaces the 16 / 9 m stag rule in valley_combat_encounters.gd (STAG_SPRINT_FLEE_RADIUS_M, STAG_WALK_FLEE_RADIUS_M). Not read by game code yet.",
+     "status": "draft: spec values; values the spec does not give are marked inferred",
+     "placement": {
+      "cell_m": 64,
+      "stream": "STREAM_MON_SPAWN",
+      "seed": [
+       "world seed",
+       "cell x",
+       "cell z"
+      ],
+      "biome": "temperate_meadow",
+      "species_from": "data/biomes/temperate_meadow.json fauna",
+      "bounds_m": 225,
+      "keep_out": [
+       {
+        "what": "town",
+        "radius_m": 60,
+        "from_landmarks": [
+         "village_center",
+         "market_cross",
+         "tavern",
+         "smithy",
+         "training_yard",
+         "granary",
+         "village_well"
+        ],
+        "doc": "inferred: 'within 60 m of town' measured from Belorgard's own landmarks in valley_landscape_builder.gd"
+       },
+       {
+        "what": "bandit camp",
+        "radius_m": 40,
+        "xz": [
+         -42.0,
+         172.0
+        ]
+       },
+       {
+        "what": "wolf den",
+        "radius_m": 40,
+        "xz": [
+         108.0,
+         136.0
+        ]
+       }
+      ],
+      "fixed_herds": [
+       {
+        "id": "woodland_stags",
+        "animal": "red_deer",
+        "xz": [
+         158.0,
+         108.0
+        ],
+        "radius_m": 28
+       }
+      ],
+      "habits": {
+       "deer": "graze in the open within 30 m of a wood edge",
+       "rabbit": "sit on verges",
+       "birds": "sit on fences and roofs and walk the fields"
+      }
+     },
+     "gaits": {
+      "doc": "Flee radius = ForageHunt spook_dist x gait multiplier. Read from each player slot's RigActor; the closest frightening player wins.",
+      "sneak": {
+       "mult": 0.45,
+       "speed_mps": 1.3
+      },
+      "walk": {
+       "mult": 0.8,
+       "speed_mps": 2.8
+      },
+      "run": {
+       "mult": 1.0
+      },
+      "sprint": {
+       "mult": 1.6,
+       "speed_mps": 5.0
+      }
+     },
+     "wary_at_flee_mult": 1.6,
+     "animals": [
+      {
+       "id": "deer",
+       "spook_dist": 13,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 10,
+        "run": 13,
+        "sprint": 21
+       }
+      },
+      {
+       "id": "red_deer",
+       "spook_dist": 14,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 11,
+        "run": 14,
+        "sprint": 22
+       },
+       "doc": "the stag herd"
+      },
+      {
+       "id": "boar",
+       "spook_dist": 11,
+       "flee_m": {
+        "sneak": 5,
+        "walk": 9,
+        "run": 11,
+        "sprint": 18
+       },
+       "stand_and_face_chance": 0.25,
+       "stand_stream": "STREAM_MON_BESTIARY"
+      },
+      {
+       "id": "fox",
+       "spook_dist": 15,
+       "flee_m": {
+        "sneak": 7,
+        "walk": 12,
+        "run": 15,
+        "sprint": 24
+       }
+      },
+      {
+       "id": "birds",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 3,
+        "walk": 5,
+        "run": 7,
+        "sprint": 11
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for birds"
+      },
+      {
+       "id": "crow",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 4,
+        "walk": 7,
+        "run": 9,
+        "sprint": 14
+       },
+       "doc": "set by hand (AI track round two): warier than a songbird; walks and pecks the open ground in twos to fours"
+      },
+      {
+       "id": "rabbit",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 2.5,
+        "walk": 4,
+        "run": 6,
+        "sprint": 9
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for rabbits"
+      }
+     ],
+     "triggers": {
+      "combat_flee_m": 30,
+      "arrow_impact_flee_m": 8,
+      "cart_wary_m": 10,
+      "cart_wary_animals": [
+       "deer",
+       "red_deer"
+      ]
+     },
+     "reactions": {
+      "grazing": {
+       "head_down_s": [
+        4,
+        10
+       ],
+       "head_up_s": [
+        1,
+        2
+       ],
+       "step_m": [
+        0.5,
+        1.0
+       ]
+      },
+      "wary": {
+       "calm_after_s": 6,
+       "doc": "head up toward the threat, ears and tail tell, still; back to grazing after 6 s with no closer approach"
+      },
+      "flee_deer": {
+       "speed_mps": [
+        7,
+        9
+       ],
+       "distance_m": [
+        25,
+        40
+       ],
+       "toward": "nearest wood edge, away from the threat",
+       "herd_follow_s": 0.3
+      },
+      "flee_birds": {
+       "distance_m": [
+        20,
+        40
+       ],
+       "doc": "lift off to another perch or out of the area"
+      },
+      "flee_rabbit": {
+       "distance_m": [
+        8,
+        15
+       ],
+       "doc": "zig-zag dash into cover"
+      },
+      "recover_out_of_sight_s": 20
+     }
+    }
+   }
+  },
+  {
+   "name": "hostile_dupkeys",
+   "packs": [
+    "tests/fixtures/hostile_dupkeys"
+   ],
+   "layers": [
+    {
+     "order": 0,
+     "kind": "core",
+     "id": "core",
+     "priority": 0,
+     "version": "",
+     "files": 0
+    },
+    {
+     "order": 1,
+     "kind": "pack",
+     "id": "pack:hostile_dupkeys",
+     "priority": 100,
+     "version": "1.0.0",
+     "files": 6
+    }
+   ],
+   "fingerprint": "53a09991ca0db7120b3b5caaa654edc59d6ac640845c307115a85b6151facfa2",
+   "touched": [
+    "ai/ambient_barks.json",
+    "ai/hostile_dupkeys_ok.json",
+    "ai/mounts.json",
+    "ai/road_traffic.json",
+    "ai/valley_clock.json",
+    "ai/wildlife.json"
+   ],
+   "events": [
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/ambient_barks.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "is not valid JSON"
+    },
+    {
+     "action": "add_file",
+     "severity": "info",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/hostile_dupkeys_ok.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": ""
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/mounts.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "is not valid JSON"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/road_traffic.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "is not valid JSON"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/valley_clock.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "is not valid JSON"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_dupkeys",
+     "file": "ai/wildlife.json",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "is not valid JSON"
+    }
+   ],
+   "lists": {
+    "ai": [
+     "ambient_barks.json",
+     "belorgard_places.json",
+     "belorgard_residents.json",
+     "combat_enemies.json",
+     "hostile_dupkeys_ok.json",
+     "mounts.json",
+     "road_traffic.json",
+     "valley_clock.json",
+     "voxel_props.json",
+     "wildlife.json"
+    ],
+    "themes/fantasy/combat": [
+     "armour.json",
+     "barks.json",
+     "styles.json",
+     "weapons.json",
+     "wounds.json"
+    ],
+    "biomes": [
+     "_index.json",
+     "_pois.json",
+     "_shared_palette.json",
+     "alpine.json",
+     "archipelago.json",
+     "ashlands.json",
+     "badlands.json",
+     "birch_hills.json",
+     "blighted_land.json",
+     "blossom_vale.json",
+     "chalk_downs.json",
+     "coastal_cliffs.json",
+     "crystal_barrens.json",
+     "deepwood.json",
+     "desert_dunes.json",
+     "fen.json",
+     "fungal_forest.json",
+     "glacier.json",
+     "highland_moor.json",
+     "jungle.json",
+     "karst.json",
+     "lakeland.json",
+     "mangrove.json",
+     "mixed_forest.json",
+     "necropolis_plain.json",
+     "oasis.json",
+     "obsidian_fields.json",
+     "pine_upland.json",
+     "redrock_canyon.json",
+     "river_delta.json",
+     "salt_marsh.json",
+     "savanna.json",
+     "skyshard_reach.json",
+     "steppe.json",
+     "taiga.json",
+     "temperate_meadow.json",
+     "tundra.json",
+     "underdeep.json",
+     "warscar.json",
+     "witchwood.json"
+    ]
+   },
+   "docs": {
+    "ai/ambient_barks.json": {
+     "schema": "realm-ai/1",
+     "id": "ambient_barks",
+     "version": 1,
+     "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters.",
+     "rules": {
+      "max_visible": 1,
+      "max_chars": 48,
+      "gap_after_caption_s": 6.0,
+      "speaker_cooldown_s": 25.0,
+      "same_line_cooldown_s": 40.0,
+      "caption_radius_m": 12.0,
+      "behind_camera_radius_m": 6.0,
+      "overhead_label_radius_m": 6.0,
+      "merchant_transaction_s": 20.0,
+      "lower_priority_wait_s": 2.0,
+      "priority": {
+       "dialogue": 3,
+       "combat": 2,
+       "bark": 1,
+       "sfx": 0
+      },
+      "player_pass": {
+       "range_m": 3.0,
+       "chance": 0.3
+      },
+      "hawker": {
+       "range_m": 12.0,
+       "chance": 0.25,
+       "every_s": 10.0
+      },
+      "guard_patrol": {
+       "range_m": 10.0,
+       "chance": 0.15
+      },
+      "idle_role": {
+       "range_m": 8.0,
+       "chance": 0.12,
+       "every_s": 12.0
+      },
+      "doc": "Numbers from spec 2.8 and data/dialogue/barks.json (speaker 25 s, same line 40 s, player_pass 3 m at 0.30, hawker 0.25, guard_patrol 0.15, idle_role 0.12)."
+     },
+     "role_ids": [
+      "merchant",
+      "baker",
+      "artisan",
+      "farmer",
+      "guard",
+      "smith",
+      "blacksmith",
+      "innkeeper",
+      "tavernkeep",
+      "priest",
+      "noble",
+      "official",
+      "healer",
+      "child",
+      "commoner",
+      "villager",
+      "resident",
+      "bandit",
+      "wolf",
+      "traveller",
+      "carter",
+      "pilgrim",
+      "hunter",
+      "drover",
+      "npc"
+     ],
+     "greetings": {
+      "dawn": [
+       "Early to rise, I see.",
+       "Morning. Dew's still down."
+      ],
+      "day": [
+       "Good day to you.",
+       "Fair weather for it.",
+       "Mind how you go."
+      ],
+      "dusk": [
+       "Evening.",
+       "Light's going. Mind the road."
+      ],
+      "night": [
+       "Late to be abroad.",
+       "Keep to the lamps."
+      ]
+     },
+     "by_activity": {
+      "smith_hammering": [
+       "Mind the sparks.",
+       "Iron won't wait.",
+       "Blade or plough?"
+      ],
+      "lighting_forge": [
+       "Fire first, then iron.",
+       "She draws well today."
+      ],
+      "stall_front": [
+       "Fresh this morning!",
+       "Fine goods, fair weight.",
+       "Come, have a look."
+      ],
+      "closing_stall": [
+       "Shutting up for the day.",
+       "Come back tomorrow."
+      ],
+      "browsing": [
+       "Prices climb each week.",
+       "Is that the best cut?",
+       "I'll take two."
+      ],
+      "innkeeper_tending": [
+       "Another round, is it?",
+       "Stew's on. Sit down.",
+       "Mind the bench."
+      ],
+      "wiping_down": [
+       "Last orders are done.",
+       "We're shut. Tomorrow."
+      ],
+      "seated_drinking": [
+       "To the harvest!",
+       "One more, then home.",
+       "Marta, another!"
+      ],
+      "watch_patrol": [
+       "All quiet.",
+       "Keep to the road.",
+       "Seen wolves by the wood."
+      ],
+      "posting_watch": [
+       "Day watch, to your posts."
+      ],
+      "handing_over": [
+       "Quiet day. It's yours."
+      ],
+      "taking_watch": [
+       "I have the watch."
+      ],
+      "kneeling_prayer": [
+       "Light keep this road."
+      ],
+      "tending_shrine": [
+       "Leave a coin for luck."
+      ],
+      "bench_alms": [
+       "Bread for any in need."
+      ],
+      "bench_tending": [
+       "Hold still, little one."
+      ],
+      "bench_sitting": [
+       "Sit. The day is long."
+      ],
+      "seated_home_door": [
+       "My knees know rain."
+      ],
+      "home_doors": [
+       "Tag! You're it!",
+       "Not fair, you peeked!"
+      ],
+      "children_playing": [
+       "Can't catch me!",
+       "Tag! You're it!"
+      ],
+      "farmer_rows": [
+       "Good soil this year.",
+       "Rain by dusk, I say."
+      ],
+      "drilling": [
+       "Again. Feet first.",
+       "Guard up!"
+      ],
+      "tallying": [
+       "Forty sacks. No, more.",
+       "Short again."
+      ],
+      "loading_cart": [
+       "Mind the axle.",
+       "Heave!"
+      ],
+      "hitching_mule": [
+       "Easy, girl. Easy."
+      ],
+      "checking_caravan": [
+       "Papers and tally."
+      ]
+     },
+     "road": {
+      "traveller": [
+       "Well met on the road.",
+       "Is the inn far?"
+      ],
+      "cart": [
+       "Make way for the cart!",
+       "Whoa. Easy now."
+      ],
+      "pilgrim": [
+       "Light on your road."
+      ],
+      "hunter": [
+       "Deer are shy today."
+      ],
+      "mule_train": [
+       "Hup! Walk on."
+      ]
+     },
+     "road_names": {
+      "doc": "Names for road people (never a role id in a caption). Drawn through RealmRng STREAM_GEN_NAME by slot.",
+      "given": [
+       "Aldous",
+       "Bera",
+       "Cuthbert",
+       "Dunna",
+       "Edric",
+       "Fenna",
+       "Godric",
+       "Hilda",
+       "Ivo",
+       "Joan",
+       "Kenric",
+       "Leofa",
+       "Mabel",
+       "Osbert",
+       "Runa",
+       "Sibyl",
+       "Tobias",
+       "Una",
+       "Wystan",
+       "Ysolde"
+      ],
+      "family": [
+       "Ashdown",
+       "Barley",
+       "Cobb",
+       "Dray",
+       "Fenn",
+       "Garth",
+       "Hollis",
+       "Marlow",
+       "Pell",
+       "Reeve",
+       "Stow",
+       "Tanner",
+       "Underhill",
+       "Wainwright",
+       "Yarrow"
+      ]
+     }
+    },
+    "ai/hostile_dupkeys_ok.json": {
+     "a": {
+      "k": 1
+     },
+     "b": {
+      "k": 2
+     },
+     "list": [
+      {
+       "k": 1
+      },
+      {
+       "k": 2
+      }
+     ],
+     "text": "\"k\": 1, \"k\": 2 {"
+    },
+    "ai/mounts.json": {
+     "schema": "realm-ai/1",
+     "id": "mounts",
+     "version": 1,
+     "doc": "Lane prod-mount: the rider's horse, its gaits, Harrow's Stable and its stablemaster (docs/slice/prod-mount/README.md). Read by game/mounts/mount_data.gd (MountData) for game/mounts/horse_body.gd and game/scenes/valley/valley_mounts.gd. Speeds in m/s, stamina in points of 100 per second, turn rates in rad/s, lengths in metres, camera FOV offsets in degrees.",
+     "horses": [
+      {
+       "id": "bramble",
+       "name": "Bramble",
+       "model": "horse",
+       "price_cp": 150,
+       "doc": "A bay riding mare with black points and a white blaze, sold or earned at Harrow's Stable (QUEST_HOOKS.md)."
+      }
+     ],
+     "gaits": {
+      "doc": "Speed bands: halt < walk < trot < canter < gallop. drain: stamina spent per second at that gait (negative = recovered). turn: the most the horse turns per second at that gait (it falls with speed). cam: third-person boom (m), pivot height above the rider's seat origin (m) and FOV offset (deg) while riding at that gait; frame: the model frame pair the game swaps; stride_m: metres per frame pair.",
+      "order": [
+       "halt",
+       "walk",
+       "trot",
+       "canter",
+       "gallop"
+      ],
+      "halt": {
+       "speed": 0.0,
+       "drain": -12.0,
+       "turn": 1.9,
+       "cam": [
+        5.0,
+        1.5,
+        0.0
+       ],
+       "frame": "stand",
+       "stride_m": 1.0
+      },
+      "walk": {
+       "speed": 1.7,
+       "drain": -7.0,
+       "turn": 1.9,
+       "cam": [
+        5.2,
+        1.5,
+        0.0
+       ],
+       "frame": "walk",
+       "stride_m": 1.5
+      },
+      "trot": {
+       "speed": 3.9,
+       "drain": -1.0,
+       "turn": 1.45,
+       "cam": [
+        5.6,
+        1.55,
+        2.0
+       ],
+       "frame": "trot",
+       "stride_m": 2.4
+      },
+      "canter": {
+       "speed": 6.4,
+       "drain": 2.5,
+       "turn": 1.05,
+       "cam": [
+        6.2,
+        1.6,
+        5.0
+       ],
+       "frame": "canter",
+       "stride_m": 3.2
+      },
+      "gallop": {
+       "speed": 9.6,
+       "drain": 8.0,
+       "turn": 0.72,
+       "cam": [
+        7.0,
+        1.65,
+        9.0
+       ],
+       "frame": "run",
+       "stride_m": 4.4
+      }
+     },
+     "ride": {
+      "doc": "accel/brake: m/s per second; turn_accel: rad/s per second (the weight of a turn); slide: how fast the travel direction catches up the heading (1/s, lower drifts more). max_climb_deg: the steepest ground she walks up (cliffs refuse); max_drop_m: the most she steps down in one stride. wade_m: water this deep slows her to wade_speed; deep_m: water this deep she will not enter. road_bonus: speed multiplier on a road bed. gallop_after_s: sprint held this long at a canter breaks into a gallop. blown_below / blown_until: at 0 stamina she is blown and will not canter or gallop again until stamina is back to blown_until.",
+      "accel": 2.6,
+      "brake": 5.5,
+      "coast": 1.6,
+      "rein_back": 0.8,
+      "turn_accel": 4.0,
+      "slide": 5.0,
+      "max_climb_deg": 36.0,
+      "max_drop_m": 1.1,
+      "probe_m": 1.1,
+      "wade_m": 0.35,
+      "wade_speed": 1.6,
+      "deep_m": 1.1,
+      "road_bonus": 1.15,
+      "gallop_after_s": 1.2,
+      "stamina_max": 100.0,
+      "blown_until": 35.0,
+      "mount_reach_m": 2.4,
+      "dismount_side_m": 1.2,
+      "call_radius_m": 160.0,
+      "call_arrive_m": 3.0,
+      "call_speed_gait": "gallop",
+      "call_near_gait": "trot",
+      "make_way_m": 2.8,
+      "remark_m": 5.0,
+      "remark_every_s": 9.0,
+      "remark_chance": 0.45
+     },
+     "stable": {
+      "id": "belorgard_stable",
+      "name": "Harrow's Stable",
+      "prop": "belorgard_stable",
+      "want": [
+       13.0,
+       38.0
+      ],
+      "search": 14.0,
+      "face": "road",
+      "road_min": 2.0,
+      "doc": "On the south road's east verge where it leaves Belorgard for the watchtower and the barrow (seed 1). Placed with ValleyGroundedProps' rules; its open front faces the road."
+     },
+     "stablemaster": {
+      "key": "maud_harrow",
+      "name": "Maud Harrow",
+      "speaker": "Maud Harrow",
+      "role": "stablemaster",
+      "look": {
+       "role": "commoner",
+       "sex": "f",
+       "age_band": "adult",
+       "wealth": "common"
+      },
+      "schedule": [
+       {
+        "from": "05:30",
+        "to": "08:00",
+        "at": "stall_l",
+        "activity": "mucking out",
+        "prop": "broom"
+       },
+       {
+        "from": "08:00",
+        "to": "12:30",
+        "at": "master",
+        "activity": "minding the yard",
+        "prop": ""
+       },
+       {
+        "from": "12:30",
+        "to": "13:30",
+        "at": "trough",
+        "activity": "watering at the trough",
+        "prop": "pail"
+       },
+       {
+        "from": "13:30",
+        "to": "19:30",
+        "at": "master",
+        "activity": "minding the yard",
+        "prop": ""
+       },
+       {
+        "from": "19:30",
+        "to": "21:00",
+        "at": "stall_r",
+        "activity": "bedding down the horses",
+        "prop": "lantern"
+       },
+       {
+        "from": "21:00",
+        "to": "05:30",
+        "at": "",
+        "activity": "asleep in the loft",
+        "prop": ""
+       }
+      ],
+      "lines": {
+       "greet": "Harrow's Stable. Mind where you step.",
+       "sell": "That's Bramble. Steady on the road, quick when it counts, and she knows her own mind. A hundred and fifty copper and she's yours.",
+       "short": "A hundred and fifty, friend. Come back when your purse is heavier; she'll keep.",
+       "bought": "She's yours, then. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
+       "saddle": "Saddled and waiting. Off you go.",
+       "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+       "shut_hint": "Maud is asleep in the loft. She opens at half past five."
+      },
+      "talk": {
+       "doc": "lane mount-b: Maud through the WS3 valley talk (ValleyTalk + DialogueService). greet: her first line by what her schedule has her doing; topics: her own, each line taken in turn as the player asks again; earn: how a stranger earns Bramble (the orientation quest's step) by where that stands.",
+       "greet": {
+        "mucking out": "Mind the barrow. Half a stall still to do, and I'll not do it twice.",
+        "minding the yard": "Harrow's Stable. You'll want something, or you'd not have come this far down the road.",
+        "watering at the trough": "Pail's heavy and the trough's thirsty. Talk while I pour.",
+        "bedding down the horses": "Keep your voice low. They're settling, and a horse that won't settle won't sleep."
+       },
+       "topics": [
+        {
+         "id": "horse",
+         "label": "Tell me about Bramble.",
+         "lines": [
+          "Bramble's a bay, nine years, sound in every leg. She'll take a road at a gallop and a bridge at a walk, and she won't be argued with about either.",
+          "She was foaled the spring the river came over the south paddock. Swam out before her mother did. She's been sure of herself ever since.",
+          "Talk to her before you get on. She doesn't need it. You do."
+         ]
+        },
+        {
+         "id": "road",
+         "label": "What of the south road?",
+         "lines": [
+          "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
+          "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
+          "The barrow's older than Belorgard. Horses don't like it. Bramble will take you to its mouth, but she'll want to be gone before you're in."
+         ]
+        },
+        {
+         "id": "family",
+         "label": "Is the stable a family concern?",
+         "lines": [
+          "My father built it, my husband roofed it, and I've kept it standing since the fever took him. Three winters now.",
+          "My girl's apprenticed to the farrier over in Hollin. She'll come back to it, or she won't. The horses don't mind which.",
+          "Harrows have kept horses on this road since it was a track. We'll be keeping them when it's a track again."
+         ]
+        },
+        {
+         "id": "earn",
+         "label": "How might a stranger earn her?",
+         "lines": []
+        },
+        {
+         "id": "heard",
+         "label": "Heard anything worth knowing?",
+         "lines": [
+          "Folk ride in, folk talk. Most of it's weather, but not all.",
+          "A carter came through at dawn with his ox lathered. Wouldn't say what he'd seen on the east track. Wouldn't stop to water, either.",
+          "The horses have been restless at night. They hear things on the road before I do."
+         ]
+        },
+        {
+         "id": "trade",
+         "label": "Let's talk trade.",
+         "lines": [
+          "Business, then. Step up to the rail."
+         ]
+        }
+       ],
+       "earn": {
+        "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
+        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "owned": "You've already got her. Now earn her the other way: bring her back sound."
+       }
+      }
+     },
+     "remarks": {
+      "doc": "What Belorgard's people say when a rider comes close (the ambient bark gate, priority bark).",
+      "walk": [
+       "A fine animal.",
+       "Keep her to the road, rider.",
+       "Mind the washing, if you please.",
+       "Good day to you, horseman."
+      ],
+      "fast": [
+       "Steady! There are children about!",
+       "Rein her in, you fool!",
+       "Watch the hooves!",
+       "Slow down, for pity's sake!"
+      ]
+     },
+     "prompts": {
+      "mount": "Mount Bramble",
+      "dismount": "Dismount",
+      "fight": "You cannot fight from the saddle. Dismount first.",
+      "no_room": "There is no room to dismount here.",
+      "call": "You whistle for Bramble.",
+      "call_far": "Bramble is too far away to hear you.",
+      "call_stabled": "Bramble is in her stall at Harrow's Stable.",
+      "blown": "Bramble is blown. Let her walk.",
+      "refuse_slope": "Bramble will not climb that.",
+      "refuse_water": "Bramble will not go into deep water.",
+      "talk_maud": "Talk with Maud"
+     }
+    },
+    "ai/road_traffic.json": {
+     "schema": "realm-ai/1",
+     "id": "road_traffic",
+     "version": 1,
+     "doc": "Valley road traffic from AI_BEHAVIOR_AUDIT_SPEC section 3 (PR #31): road classes, who travels, the slot conveyor, time of day, vignette hooks, spawn ring and player interaction. game/ai/road_traffic.gd reads this when the AI track builds it. Not read by game code yet. Distances metres, speeds m/s, hours in-game.",
+     "status": "draft: spec values; values the spec does not give are marked inferred",
+     "roads_source": "game/scenes/valley/valley_landscape_builder.gd road_defs (Catmull-Rom, 8 samples per span), until World's road spline contract (spec 3.6, request W-1) lands",
+     "roads": [
+      {
+       "id": "west_bridge_mill",
+       "class": "arterial",
+       "spec_length_m": 260
+      },
+      {
+       "id": "east_caravan_highroad",
+       "class": "arterial",
+       "spec_length_m": 255
+      },
+      {
+       "id": "north_quarry_road",
+       "class": "arterial",
+       "spec_length_m": 210
+      },
+      {
+       "id": "south_watchtower_switchback",
+       "class": "lane",
+       "spec_length_m": 240,
+       "doc": "passes the bandit camp at (-42,172)"
+      },
+      {
+       "id": "east_farmland_lane",
+       "class": "lane",
+       "spec_length_m": 110
+      },
+      {
+       "id": "deepwood_glade_trail",
+       "class": "trail",
+       "spec_length_m": 160
+      }
+     ],
+     "classes": {
+      "arterial": {
+       "spacing_m": 220,
+       "groups_per_km_both": 9,
+       "cart_slots_per_direction_min": 1
+      },
+      "lane": {
+       "spacing_m": 400,
+       "groups_per_km_both": 5,
+       "cart_slots_per_direction": [
+        0,
+        1
+       ]
+      },
+      "trail": {
+       "spacing_m": 400,
+       "groups_per_km_both": 5,
+       "cart_slots_per_direction": [
+        0,
+        0
+       ]
+      }
+     },
+     "slots": {
+      "doc": "Spec 3.3. A slot's position is s = (slot_index * spacing + speed * t) mod length, plus a bounded wobble from its own seeded phase. At the road end a group hands over to the other direction out of view.",
+      "wobble_m": 40,
+      "count_rule": "max(1, floor(length / spacing)) per direction",
+      "count_rule_doc": "inferred: the spec gives a spacing but not how a road shorter than two spacings is split",
+      "composition_streams": {
+       "cart": "STREAM_ECO_CARAVAN",
+       "traveller": "STREAM_TRV_ENCOUNTER",
+       "pilgrim": "STREAM_TRV_ENCOUNTER",
+       "hunter": "STREAM_TRV_ENCOUNTER"
+      },
+      "composition_seed": [
+       "world seed",
+       "road id",
+       "slot index",
+       "in-game day"
+      ],
+      "chronicle_first": "session.valley_map.active_road_caravans() (valley_map.gd:461), CaravanRouteSim, RegionSchedules; filler groups pad the density after that"
+     },
+     "group_types": [
+      {
+       "id": "traveller",
+       "people": [
+        1,
+        2
+       ],
+       "speed_mps": 1.3,
+       "behaviour": "walks the centre-line offset 0.9 m to the right; greets on pass",
+       "lane_offset_m": 0.9
+      },
+      {
+       "id": "cart",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.1,
+       "behaviour": "covered trade wagon, one pack mule leading 2.2 m ahead, carter walking or on the box; wheel turn = distance / wheel radius",
+       "mule_lead_m": 2.2,
+       "is_cart": true
+      },
+      {
+       "id": "mule_train",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.0,
+       "behaviour": "2-3 pack mules and a drover (CaravanVoxelBuilder pack_mule_train)",
+       "mules": [
+        2,
+        3
+       ]
+      },
+      {
+       "id": "pilgrim",
+       "people": [
+        1,
+        3
+       ],
+       "speed_mps": 0.9,
+       "behaviour": "plain robes; stops at the wayside shrine"
+      },
+      {
+       "id": "hunter",
+       "people": [
+        1,
+        1
+       ],
+       "speed_mps": 1.4,
+       "behaviour": "bow, sometimes a hound; leaves the road toward woods and uses hunter lean-tos"
+      }
+     ],
+     "time_of_day": {
+      "doc": "Spec 3.3: share of groups moving; the rest camp at the nearest campfire vignette.",
+      "bands": [
+       {
+        "from": "05:00",
+        "to": "07:00",
+        "moving": [
+         0.3,
+         1.0
+        ],
+        "ramp": true,
+        "rest": "break camp"
+       },
+       {
+        "from": "07:00",
+        "to": "17:30",
+        "moving": 1.0
+       },
+       {
+        "from": "17:30",
+        "to": "21:00",
+        "moving": 0.6,
+        "rest": "camp"
+       },
+       {
+        "from": "21:00",
+        "to": "05:00",
+        "moving": 0.3,
+        "rest": "camp"
+       }
+      ],
+      "ramp_doc": "inferred: linear from 30% at 05:00 to 100% at 07:00"
+     },
+     "hooks": [
+      {
+       "contract_type": "shrine",
+       "world_key": "wayside_shrine",
+       "pos_xz": [
+        88.0,
+        -16.0
+       ],
+       "landmark": "wayside_shrine",
+       "users": [
+        "pilgrim",
+        "Odile Vane"
+       ],
+       "behaviour": "kneel, then continue",
+       "dwell_s": [
+        20,
+        40
+       ],
+       "hours": "any; most at dawn and dusk"
+      },
+      {
+       "contract_type": "cart_rest",
+       "world_key": "cart_rest",
+       "users": [
+        "cart"
+       ],
+       "behaviour": "cart parks in the bay, mule grazes, carter sits, then rejoins its slot",
+       "dwell_game_min": [
+        2,
+        5
+       ],
+       "hours": "any"
+      },
+      {
+       "contract_type": "hunter_leanto",
+       "world_key": "hunters_leanto",
+       "users": [
+        "hunter"
+       ],
+       "behaviour": "hunter sits or skins; hound lies down",
+       "hours": [
+        "05:00-09:00",
+        "16:00-20:00"
+       ]
+      },
+      {
+       "contract_type": "charcoal",
+       "world_key": "charcoal_clearing",
+       "users": [
+        "collier (generated)"
+       ],
+       "behaviour": "rakes the clamp, carries wood; smoke from World",
+       "hours": [
+        "06:00-18:00"
+       ]
+      },
+      {
+       "contract_type": "bandit_camp",
+       "world_key": "bandit_camp",
+       "pos_xz": [
+        -42.0,
+        172.0
+       ],
+       "landmark": "watchtower_crag",
+       "users": [
+        "bandits (combat_enemies.json)"
+       ],
+       "behaviour": "road traffic thins to zero within thin_radius_m of the camp centre until the Chronicle state bandits_cleared",
+       "thin_radius_m": 80,
+       "lifted_by": "bandits_cleared",
+       "hours": "any"
+      },
+      {
+       "contract_type": "campfire",
+       "world_key": "roadside_campfire",
+       "users": [
+        "camped groups"
+       ],
+       "behaviour": "1-3 seated around the fire point; one stands at times",
+       "seated": [
+        1,
+        3
+       ],
+       "hours": [
+        "17:30-07:00"
+       ]
+      }
+     ],
+     "spawn": {
+      "doc": "Spec 3.5.",
+      "spawn_ring_m": 160,
+      "fade_in_s": 0.6,
+      "despawn_m": 200,
+      "despawn_out_of_view_m": 170,
+      "no_pop_in_view_m": 90,
+      "max_carts": 4,
+      "max_road_people": 12,
+      "caravan_raided": "removes that caravan's slot for the in-game day"
+     },
+     "player": {
+      "cart_slow_m": 8,
+      "cart_stop_m": 4,
+      "cart_clear_s": 1.5,
+      "traveller_step_aside_m": 1.2,
+      "pushes_player": false
+     }
+    },
+    "ai/valley_clock.json": {
+     "schema": "realm-ai/1",
+     "id": "valley_clock",
+     "version": 3,
+     "doc": "The valley's in-game clock as the AI reads it (AI spec 2.1). game/ai/valley_clock.gd reads this; every schedule reads minute_of_day().",
+     "time_scale": 48,
+     "time_scale_doc": "1 real second = 48 in-game seconds, so one in-game day lasts 30 real minutes: the AtmosphereRig's day (time.day_length_min, default 30), which the valley clock follows. Decided by the World track, round two (VOXEL_WORLD_OVERHAUL_SPEC 8).",
+     "minutes_per_day": 1440,
+     "start_minute": 480,
+     "start_minute_doc": "inferred: 08:00 on a new journey; the spec does not give a start time.",
+     "market_day_every_days": 7,
+     "market_day_offset": 6,
+     "market_day_doc": "Market day is the day whose index modulo market_day_every_days equals market_day_offset: the seventh day of each week, so a new journey's first day is an ordinary day (AI decision D-9).",
+     "schedule_jitter_min": 20,
+     "schedule_jitter_doc": "Per-resident offset of 0 to 20 minutes on each transition, drawn from RealmRng stream STREAM_PPL_SCHEDULE (0x0505). NpcBrain.shift_min today accepts -30..30 (npc_brain.gd:161).",
+     "follow_doc": "In the Living Valley the clock FOLLOWS the hour the sky shows (AtmosphereRig), because the valley's own clock does not advance at the Phase 0 baseline; time_scale applies only in free-running mode (session_config ai_clock = free)."
+    },
+    "ai/wildlife.json": {
+     "schema": "realm-ai/1",
+     "id": "wildlife",
+     "version": 1,
+     "doc": "Valley wildlife from AI_BEHAVIOR_AUDIT_SPEC section 4 (PR #31): placement, flee radius by the player's gait, other triggers and reactions. game/ai/wildlife_herds.gd reads this when the AI track builds it; it replaces the 16 / 9 m stag rule in valley_combat_encounters.gd (STAG_SPRINT_FLEE_RADIUS_M, STAG_WALK_FLEE_RADIUS_M). Not read by game code yet.",
+     "status": "draft: spec values; values the spec does not give are marked inferred",
+     "placement": {
+      "cell_m": 64,
+      "stream": "STREAM_MON_SPAWN",
+      "seed": [
+       "world seed",
+       "cell x",
+       "cell z"
+      ],
+      "biome": "temperate_meadow",
+      "species_from": "data/biomes/temperate_meadow.json fauna",
+      "bounds_m": 225,
+      "keep_out": [
+       {
+        "what": "town",
+        "radius_m": 60,
+        "from_landmarks": [
+         "village_center",
+         "market_cross",
+         "tavern",
+         "smithy",
+         "training_yard",
+         "granary",
+         "village_well"
+        ],
+        "doc": "inferred: 'within 60 m of town' measured from Belorgard's own landmarks in valley_landscape_builder.gd"
+       },
+       {
+        "what": "bandit camp",
+        "radius_m": 40,
+        "xz": [
+         -42.0,
+         172.0
+        ]
+       },
+       {
+        "what": "wolf den",
+        "radius_m": 40,
+        "xz": [
+         108.0,
+         136.0
+        ]
+       }
+      ],
+      "fixed_herds": [
+       {
+        "id": "woodland_stags",
+        "animal": "red_deer",
+        "xz": [
+         158.0,
+         108.0
+        ],
+        "radius_m": 28
+       }
+      ],
+      "habits": {
+       "deer": "graze in the open within 30 m of a wood edge",
+       "rabbit": "sit on verges",
+       "birds": "sit on fences and roofs and walk the fields"
+      }
+     },
+     "gaits": {
+      "doc": "Flee radius = ForageHunt spook_dist x gait multiplier. Read from each player slot's RigActor; the closest frightening player wins.",
+      "sneak": {
+       "mult": 0.45,
+       "speed_mps": 1.3
+      },
+      "walk": {
+       "mult": 0.8,
+       "speed_mps": 2.8
+      },
+      "run": {
+       "mult": 1.0
+      },
+      "sprint": {
+       "mult": 1.6,
+       "speed_mps": 5.0
+      }
+     },
+     "wary_at_flee_mult": 1.6,
+     "animals": [
+      {
+       "id": "deer",
+       "spook_dist": 13,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 10,
+        "run": 13,
+        "sprint": 21
+       }
+      },
+      {
+       "id": "red_deer",
+       "spook_dist": 14,
+       "flee_m": {
+        "sneak": 6,
+        "walk": 11,
+        "run": 14,
+        "sprint": 22
+       },
+       "doc": "the stag herd"
+      },
+      {
+       "id": "boar",
+       "spook_dist": 11,
+       "flee_m": {
+        "sneak": 5,
+        "walk": 9,
+        "run": 11,
+        "sprint": 18
+       },
+       "stand_and_face_chance": 0.25,
+       "stand_stream": "STREAM_MON_BESTIARY"
+      },
+      {
+       "id": "fox",
+       "spook_dist": 15,
+       "flee_m": {
+        "sneak": 7,
+        "walk": 12,
+        "run": 15,
+        "sprint": 24
+       }
+      },
+      {
+       "id": "birds",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 3,
+        "walk": 5,
+        "run": 7,
+        "sprint": 11
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for birds"
+      },
+      {
+       "id": "crow",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 4,
+        "walk": 7,
+        "run": 9,
+        "sprint": 14
+       },
+       "doc": "set by hand (AI track round two): warier than a songbird; walks and pecks the open ground in twos to fours"
+      },
+      {
+       "id": "rabbit",
+       "spook_dist": null,
+       "flee_m": {
+        "sneak": 2.5,
+        "walk": 4,
+        "run": 6,
+        "sprint": 9
+       },
+       "doc": "set by hand in the spec; ForageHunt has no spook_dist for rabbits"
+      }
+     ],
+     "triggers": {
+      "combat_flee_m": 30,
+      "arrow_impact_flee_m": 8,
+      "cart_wary_m": 10,
+      "cart_wary_animals": [
+       "deer",
+       "red_deer"
+      ]
+     },
+     "reactions": {
+      "grazing": {
+       "head_down_s": [
+        4,
+        10
+       ],
+       "head_up_s": [
+        1,
+        2
+       ],
+       "step_m": [
+        0.5,
+        1.0
+       ]
+      },
+      "wary": {
+       "calm_after_s": 6,
+       "doc": "head up toward the threat, ears and tail tell, still; back to grazing after 6 s with no closer approach"
+      },
+      "flee_deer": {
+       "speed_mps": [
+        7,
+        9
+       ],
+       "distance_m": [
+        25,
+        40
+       ],
+       "toward": "nearest wood edge, away from the threat",
+       "herd_follow_s": 0.3
+      },
+      "flee_birds": {
+       "distance_m": [
+        20,
+        40
+       ],
+       "doc": "lift off to another perch or out of the area"
+      },
+      "flee_rabbit": {
+       "distance_m": [
+        8,
+        15
+       ],
+       "doc": "zig-zag dash into cover"
+      },
+      "recover_out_of_sight_s": 20
+     }
+    }
+   }
+  },
+  {
+   "name": "hostile_manifest",
+   "packs": [
+    "tests/fixtures/hostile_manifest"
+   ],
+   "layers": [
+    {
+     "order": 0,
+     "kind": "core",
+     "id": "core",
+     "priority": 0,
+     "version": "",
+     "files": 0
+    }
+   ],
+   "fingerprint": "",
+   "touched": [],
+   "events": [
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_manifest",
+     "file": "",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "pack refused: authors must be plain text of at most 2000 characters"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_manifest",
+     "file": "",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "pack refused: name must be plain text of at most 2000 characters"
+    },
+    {
+     "action": "reject",
+     "severity": "error",
+     "layer": "pack:hostile_manifest",
+     "file": "",
+     "where": "",
+     "id": "",
+     "previous": "",
+     "reason": "pack refused: pack.json: resource path 'see res://scenes/launcher.tscn' is not allowed in a pack"
+    }
+   ],
+   "lists": {
+    "ai": [
+     "ambient_barks.json",
+     "belorgard_places.json",
+     "belorgard_residents.json",
+     "combat_enemies.json",
+     "mounts.json",
+     "road_traffic.json",
+     "valley_clock.json",
+     "voxel_props.json",
+     "wildlife.json"
+    ],
+    "themes/fantasy/combat": [
+     "armour.json",
+     "barks.json",
+     "styles.json",
+     "weapons.json",
+     "wounds.json"
+    ],
+    "biomes": [
+     "_index.json",
+     "_pois.json",
+     "_shared_palette.json",
+     "alpine.json",
+     "archipelago.json",
+     "ashlands.json",
+     "badlands.json",
+     "birch_hills.json",
+     "blighted_land.json",
+     "blossom_vale.json",
+     "chalk_downs.json",
+     "coastal_cliffs.json",
+     "crystal_barrens.json",
+     "deepwood.json",
+     "desert_dunes.json",
+     "fen.json",
+     "fungal_forest.json",
+     "glacier.json",
+     "highland_moor.json",
+     "jungle.json",
+     "karst.json",
+     "lakeland.json",
+     "mangrove.json",
+     "mixed_forest.json",
+     "necropolis_plain.json",
+     "oasis.json",
+     "obsidian_fields.json",
+     "pine_upland.json",
+     "redrock_canyon.json",
+     "river_delta.json",
+     "salt_marsh.json",
+     "savanna.json",
+     "skyshard_reach.json",
+     "steppe.json",
+     "taiga.json",
+     "temperate_meadow.json",
+     "tundra.json",
+     "underdeep.json",
+     "warscar.json",
+     "witchwood.json"
+    ]
+   },
+   "docs": {}
   }
  ]
 }

@@ -26,6 +26,7 @@ class Spec:
         self.allowed_resource_res = [re.compile(p) for p in self.pack["allowed_resource_patterns"]]
         self.forbidden_parts = [p.lower() for p in self.pack["forbidden_string_parts"]]
         self.reserved_names = set(self.pack["reserved_names"])
+        self.resource_extensions = set(self.pack["resource_string_extensions"])
         self.data_path_re = re.compile(self.pack["data_path_pattern"])
         self._registry_cache: dict = {}
 
@@ -67,6 +68,11 @@ class Spec:
         """The registry's collections that keep every existing row in its existing order."""
         reg = self.registry_for(rel)
         return [c for c in (reg.get("collections") or []) if c.get("append_only")] if reg else []
+
+    def is_one_file_per_id(self, rel: str) -> bool:
+        """True for registries made of many files (biomes/<id>.json): a brand-new file there has core siblings."""
+        reg = self.registry_for(rel)
+        return reg is not None and "*" in reg["match"]
 
     def registry_for(self, rel: str):
         if rel not in self._registry_cache:

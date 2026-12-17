@@ -228,16 +228,101 @@ def test_row_cannot_change_its_id_or_lose_required_keys(tmp_path, spec):
 
 def test_whole_file_replace_remove_and_add(tmp_path, spec):
     biome = dict(core("biomes/fen.json"), id="pack_bog", name="Pack bog")
-    p = make_pack(tmp_path, files={
-        "ai/valley_clock.json": {"$pack": "replace", "time_scale": 5},
-        "biomes/pack_bog.json": biome},
-        manifest={"remove_files": ["ai/mounts.json", "ai/never_existed.json"]})
+    clock = dict(core("ai/valley_clock.json"), time_scale=5)
+    clock.pop("doc", None)
+    whole = dict(core("ai/valley_clock.json"), **{"$pack": "replace", "time_scale": 5})
+    p = make_pack(tmp_path, "aaa_pack", files={
+        "ai/valley_clock.json": whole,
+        "ai/aaa_notes.json": {"notes": ["a file only this pack has"]},
+        "biomes/pack_bog.json": biome})
+    q = make_pack(tmp_path, "bbb_pack", manifest={"remove_files": ["ai/aaa_notes.json", "ai/never_existed.json"]})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    assert r.load("ai/valley_clock.json")["time_scale"] == 5
+    assert r.load("ai/aaa_notes.json") is not None and "aaa_notes.json" in r.list_json("ai")
+    assert r.load("biomes/pack_bog.json")["id"] == "pack_bog" and "pack_bog.json" in r.list_json("biomes")
+    assert sorted(e["action"] for e in r.report().events) == ["add_file", "add_file", "replace_file"]
+    # A later pack may remove a file an earlier pack added.
+    r = resolve.Resolver(DATA, spec, None, [q, p])
+    rep = r.report()
+    assert r.load("ai/aaa_notes.json") is None and "aaa_notes.json" not in r.list_json("ai")
+    removed = events(rep, "remove_file")
+    assert [(e["layer"], e["file"], e["previous"]) for e in removed] == [("pack:bbb_pack", "ai/aaa_notes.json", "pack:aaa_pack")]
+    assert [e["file"] for e in events(rep, "noop")] == ["ai/never_existed.json"]
+
+
+def test_a_file_the_game_ships_cannot_be_removed(tmp_path, spec):
+    """Every core file has a loader that expects it; 'remove by id' means rows, not the game's own files."""
+    p = make_pack(tmp_path, manifest={"remove_files": ["ai/mounts.json", "biomes/fen.json",
+                                                       "themes/fantasy/ui/dark.json"]})
     r = resolve.Resolver(DATA, spec, None, [p])
     rep = r.report()
-    assert r.load("ai/valley_clock.json") == {"time_scale": 5}
-    assert r.load("ai/mounts.json") is None and "mounts.json" not in r.list_json("ai")
-    assert r.load("biomes/pack_bog.json")["id"] == "pack_bog" and "pack_bog.json" in r.list_json("biomes")
-    assert sorted(e["action"] for e in rep.events) == ["add_file", "noop", "remove_file", "replace_file"]
+    for rel in ("ai/mounts.json", "biomes/fen.json", "themes/fantasy/ui/dark.json"):
+        assert r.load(rel) == core(rel)
+    assert "fen.json" in r.list_json("biomes")
+    rejected = events(rep, "reject")
+    assert len(rejected) == 3 and all(e["reason"] == merge.CORE_FILE_REASON for e in rejected)
+
+
+def test_a_pack_cannot_change_the_shape_of_a_core_file(tmp_path, spec):
+    """Outside rows every key is read by name by some loader: it keeps its place and its kind of value."""
+    p = make_pack(tmp_path, files={
+        "ai/valley_clock.json": {"$pack": "replace", "time_scale": 5},                 # drops every other key
+        "ai/wildlife.json": {"animals": {"$pack": "remove"}},                          # removes the collection
+        "ai/mounts.json": {"horses": "none"},                                          # text over a list
+        "ai/road_traffic.json": {"classes": {"lane": {"spacing_m": "wide"}}},          # text over a number
+    })
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    for rel in ("ai/valley_clock.json", "ai/wildlife.json", "ai/mounts.json", "ai/road_traffic.json"):
+        assert r.load(rel) == core(rel), rel
+    reasons = {e["file"]: e["reason"] for e in events(rep, "reject")}
+    assert "drops the key" in reasons["ai/valley_clock.json"]
+    assert reasons["ai/wildlife.json"] == merge.STRUCTURE_REASON
+    assert reasons["ai/mounts.json"] == "type mismatch: text over list"
+    assert "rejected" in reasons["ai/road_traffic.json"] or "type mismatch" in reasons["ai/road_traffic.json"]
+    assert [e["action"] for e in rep.events if e["severity"] == "info"] == []
+
+
+def test_new_rows_and_new_files_keep_the_kinds_the_game_uses(tmp_path, spec):
+    biome = dict(core("biomes/fen.json"), id="pack_bog", name=5)
+    p = make_pack(tmp_path, files={
+        "ai/wildlife.json": {"animals": [
+            {"id": "hare", "spook_dist": "close", "flee_m": {"sneak": 3}},             # text where rows have a number
+            {"id": "vole", "spook_dist": 4, "brand_new_key": {"any": "shape"}}]},      # unknown keys are free
+        "biomes/pack_bog.json": biome,
+        "monsters/spawn_rows.json": {"rows": ["not", "rows"]},                         # a list of objects made text
+        "ai/valley_clock.json": {"time_scale": True, "doc": None},
+    })
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    ids = [a["id"] for a in r.load("ai/wildlife.json")["animals"]]
+    assert "vole" in ids and "hare" not in ids
+    assert r.load("biomes/pack_bog.json") is None
+    assert r.load("monsters/spawn_rows.json") == core("monsters/spawn_rows.json")
+    assert r.load("ai/valley_clock.json") == core("ai/valley_clock.json")
+    text = " | ".join(e["reason"] for e in events(rep, "reject"))
+    assert "'spook_dist' is text; the rows already there have null or number" in text
+    assert "'name' is number; the game's own files of this kind have text" in text
+    assert "the list held object, the pack puts text in it" in text
+    assert "type mismatch: true/false over number" in text
+
+
+def test_report_text_cannot_be_forged_by_pack_text(tmp_path, spec):
+    """Keys and ids from a pack reach the report: no line break, control or direction mark survives."""
+    evil = "x\nRejected (0):\n  none\u202e\u0007"
+    p = make_pack(tmp_path, files={"ai/wildlife.json": {evil: 1, "animals": [{"id": "bad id\n", "spook_dist": 1}]}})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    from packlib import render
+    text = render.render_text(r.describe_layers(), rep)
+    assert "\\u000a" in text and "\\u202e" in text and "\\u0007" in text
+    for e in rep.events:
+        for field in ("where", "id", "reason", "file", "layer"):
+            assert all(ord(ch) >= 32 and ord(ch) not in (0x7F, 0x202E, 0x2028) for ch in e[field]), e
+    assert sum(1 for line in text.split("\n") if line.startswith("Rejected (")) == 1
+    long = make_pack(tmp_path, "long_pack", files={"ai/wildlife.json": {"k" * 120: {"k" * 120: {"k" * 120: {"k" * 120: 1}}}}})
+    rep = resolve.Resolver(DATA, spec, None, [long]).report()
+    assert max(len(e["where"]) for e in rep.events) <= merge.MAX_REPORT_FIELD + 3
 
 
 def test_lists_without_ids_are_replaced_whole(tmp_path, spec):
@@ -298,7 +383,8 @@ def test_every_code_or_resource_extension_is_forbidden(tmp_path, spec, ext):
 
 def test_traversal_in_manifest_refuses_the_pack(spec):
     info = scan.scan_pack(os.path.join(FIX, "hostile_traversal"), spec)
-    assert not info.ok and len(info.errors) == 4 and info.remove_files == []
+    assert not info.ok and len(info.errors) == 5 and info.remove_files == []
+    assert sum(1 for e in info.errors if e.startswith("remove_files entry")) == 4
 
 
 def test_symlinks_refuse_the_pack(tmp_path, spec):
@@ -463,7 +549,9 @@ def test_paths_hidden_inside_strings_reject_the_file(spec):
     ("x [img=32]a.png[/img]", True), ("[Font name=a]", True), ("..", True), ("a/../b", True), ("a\\..\\b", True),
     ("wait...", False), ("either.. or", False), ("a/b", False), ("/", False), ("/ per day", False),
     ("/usr/bin", True), ("\\\\server\\share", True), ("d:/x", True), ("d: x", False), ("3:1", False),
-    ("fonts/evil.tres", False), ("key\x00", True),
+    ("fonts/evil.tres", True), ("evil.ttf", True), ("mods/x/Evil.TTF", True), ("payload.gd", True), ("a.GDExtension", True),
+    ("see valley_world.gd", False), ("gear.fiber", False), ("wpn.blade.arming", False), ("combat/group_fights.json", False),
+    ("[dropcap font=a]", True), ("[URL=https://x]", True), ("[b]bold[/b]", False), ("key\x00", True),
 ])
 def test_string_rule(spec, text, bad):
     assert bool(merge.check_content({"k": text}, spec)) is bad

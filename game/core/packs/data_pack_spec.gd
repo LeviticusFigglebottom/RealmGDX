@@ -15,6 +15,8 @@ var directive_key := "$pack"
 var directives: Array = []
 var forbidden_parts: Array = []
 var reserved_names: Array = []
+var resource_extensions: Array = []
+var manifest_text: Array = []
 
 var _pack_id_re: RegEx
 var _theme_id_re: RegEx
@@ -46,6 +48,8 @@ static func from_doc(doc: Variant) -> DataPackSpec:
 	for p: Variant in s.pack["forbidden_string_parts"]:
 		s.forbidden_parts.append(String(p).to_lower())
 	s.reserved_names = s.pack["reserved_names"]
+	s.resource_extensions = s.pack.get("resource_string_extensions", [])
+	s.manifest_text = s.pack.get("manifest_text", [])
 	s._data_path_re = RegEx.create_from_string(String(s.pack["data_path_pattern"]))
 	s._pack_id_re = RegEx.create_from_string(String(s.pack["id_pattern"]))
 	s._theme_id_re = RegEx.create_from_string(String(s.theme["id_pattern"]))
@@ -154,6 +158,12 @@ func append_only_collections(rel: String) -> Array:
 		if bool((col_v as Dictionary).get("append_only", false)):
 			out.append(col_v)
 	return out
+
+
+## True for registries made of many files (biomes/<id>.json): a brand-new file there has core siblings.
+func is_one_file_per_id(rel: String) -> bool:
+	var reg: Variant = registry_for(rel)
+	return reg != null and String((reg as Dictionary)["match"]).contains("*")
 
 
 func registry_for(rel: String) -> Variant:

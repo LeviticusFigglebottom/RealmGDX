@@ -12,8 +12,26 @@ from .spec import Spec, dig, row_ids
 _MISSING = object()
 
 SEVERITY = {"reject": "error", "noop": "warn", "warn": "warn"}
-APPEND_ONLY_REASON = ("rows of this registry cannot be removed or reordered: saves and built-in tables refer to "
-                      "them by position")
+APPEND_ONLY_REASON = ("rows of this registry cannot be removed or reordered: saves, built-in tables or the "
+                      "game's own code refer to them")
+CORE_FILE_REASON = "a file the game ships cannot be removed; change or remove rows inside it instead"
+STRUCTURE_REASON = "only rows can be removed; this key is part of the file's structure (set it to a new value instead)"
+MAX_REPORT_FIELD = 300
+# Characters that would let pack text forge or reorder report lines: controls, line and paragraph separators,
+# and the direction marks and overrides.
+_UNSAFE_CODES = frozenset(list(range(0, 32)) + [0x7F, 0x85, 0x2028, 0x2029, 0x200E, 0x200F, 0x061C, 0xFEFF]
+                          + list(range(0x202A, 0x202F)) + list(range(0x2066, 0x206A)))
+
+
+def plain(text: str) -> str:
+    """Pack text as it may appear in a report: one line, bounded, nothing that hides or reorders characters."""
+    out = []
+    for ch in text[:MAX_REPORT_FIELD]:
+        code = ord(ch)
+        out.append("\\u%04x" % code if code in _UNSAFE_CODES else ch)
+    if len(text) > MAX_REPORT_FIELD:
+        out.append("...")
+    return "".join(out)
 
 
 class Report:
@@ -28,8 +46,9 @@ class Report:
         if len(self.events) >= self.limit:
             self.dropped += 1
             return
-        self.events.append({"action": action, "severity": SEVERITY.get(action, "info"), "layer": layer,
-                            "file": rel, "where": where, "id": row_id, "previous": prev, "reason": reason})
+        self.events.append({"action": action, "severity": SEVERITY.get(action, "info"), "layer": plain(layer),
+                            "file": plain(rel), "where": plain(where), "id": plain(row_id), "previous": prev,
+                            "reason": plain(reason)})
 
     def mark(self) -> int:
         return len(self.events)
@@ -50,6 +69,7 @@ class Ctx:
         self.owners = owners          # (collection path, row id) -> layer that last wrote the row
         self.base_owner = base_owner  # layer that supplied the base document
         self.took_file = False        # set when this layer added or replaced the whole file
+        self.reference = None         # a core file of the same registry, to compare a brand-new file with
 
     def event(self, action, where="", row_id="", prev="", reason=""):
         self.report.add(action, self.layer, self.rel, where, row_id, prev, reason)
@@ -109,11 +129,22 @@ def _check_string(s: str, spec: Spec) -> str:
             return "resource path '%s' is not allowed in a pack" % s[:80]
     if _looks_absolute(s):
         return "absolute file path '%s' is not allowed in a pack" % s[:80]
+    if _names_a_resource_file(s, spec):
+        return "file name '%s' is not allowed in a pack" % s[:80]
     if ".." in low:
         for seg in s.replace("\\", "/").split("/"):
             if _strip_edges(seg) == "..":
                 return "path with '..' is not allowed in a pack: '%s'" % s[:80]
     return ""
+
+
+def _names_a_resource_file(s: str, spec: Spec) -> bool:
+    """One word that ends in a script, scene, resource, library or font extension: a loader that takes a file
+    name from data would open it."""
+    dot = s.rfind(".")
+    if dot < 0 or s[dot + 1:].lower() not in spec.resource_extensions:
+        return False
+    return not any(ord(ch) <= 32 for ch in s)
 
 
 def _strip_edges(s: str) -> str:
@@ -166,7 +197,73 @@ def _kind(v) -> str:
         return "object"
     if isinstance(v, list):
         return "list"
-    return "value"
+    if isinstance(v, str):
+        return "text"
+    if isinstance(v, bool):
+        return "true/false"
+    if isinstance(v, (int, float)):
+        return "number"
+    return "null"
+
+
+def _same_kind(base, over) -> bool:
+    """A value keeps the kind the loader was written for. Only a null in the lower layer accepts any plain value."""
+    kb, ko = _kind(base), _kind(over)
+    return kb == ko or (kb == "null" and ko not in ("object", "list"))
+
+
+def _row_kinds(rows) -> dict:
+    """{key: set of kinds} over the rows a collection already has."""
+    out: dict = {}
+    for row in rows:
+        if isinstance(row, dict):
+            for k, v in row.items():
+                out.setdefault(k, set()).add(_kind(v))
+    return out
+
+
+def _kinds_reason(cand, kinds: dict) -> str:
+    """'' when every key of a new row that the existing rows also have holds a kind they use."""
+    if not isinstance(cand, dict):
+        return ""
+    for k, v in cand.items():
+        have = kinds.get(k)
+        if have and _kind(v) not in have:
+            return "'%s' is %s; the rows already there have %s" % (k, _kind(v), " or ".join(sorted(have)))
+    return ""
+
+
+def _list_kinds_reason(base: list, over: list) -> str:
+    """'' when a list replaced whole holds only the kinds of value it held before."""
+    have = {_kind(v) for v in base}
+    if not have:
+        return ""
+    for v in over:
+        if _kind(v) not in have:
+            return "the list held %s, the pack puts %s in it" % (" or ".join(sorted(have)), _kind(v))
+    return ""
+
+
+def _shape_reason(base, doc) -> str:
+    """'' when `doc` has every top-level key of `base` with the same kind (a file replaced whole)."""
+    if not isinstance(base, dict) or not isinstance(doc, dict):
+        return ""
+    for k, bv in base.items():
+        if k not in doc:
+            return "the replacement drops the key '%s'" % k
+        if not _same_kind(bv, doc[k]):
+            return "'%s' is %s, it was %s" % (k, _kind(doc[k]), _kind(bv))
+    return ""
+
+
+def _reference_reason(reference, doc) -> str:
+    """'' when a brand-new file agrees with a core file of its registry on the kind of every key both have."""
+    if not isinstance(reference, dict) or not isinstance(doc, dict):
+        return ""
+    for k, v in doc.items():
+        if k in reference and _kind(reference[k]) != "null" and _kind(v) != _kind(reference[k]):
+            return "'%s' is %s; the game's own files of this kind have %s" % (k, _kind(v), _kind(reference[k]))
+    return ""
 
 
 # ---------------------------------------------------------------------------------------------- rows
@@ -205,7 +302,7 @@ def _where(where: str, key: str) -> str:
     return key if where == "" else where + "." + key
 
 
-def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row):
+def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows):
     """Decides one row. Returns (verdict, row): verdict is 'keep', 'set' or 'drop'."""
     spec = ctx.spec
     okey = (col_path, row_id)
@@ -230,7 +327,7 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row):
         if _has_directive(cand, spec):
             ctx.event("reject", where, row_id, reason="a new row cannot hold '%s' directives" % spec.directive_key)
             return "keep", None
-        reason = validate_row(cand, col, row_id, spec)
+        reason = validate_row(cand, col, row_id, spec) or _kinds_reason(cand, _row_kinds(rows))
         if reason:
             ctx.event("reject", where, row_id, reason=reason)
             return "keep", None
@@ -245,6 +342,10 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row):
         cand = copy.deepcopy(_strip(over_row, spec))
         if _has_directive(cand, spec):
             ctx.event("reject", where, row_id, reason="a replaced row cannot hold '%s' directives" % spec.directive_key)
+            return "keep", None
+        kinds_reason = _kinds_reason(cand, _row_kinds(rows))
+        if kinds_reason:
+            ctx.event("reject", where, row_id, reason=kinds_reason)
             return "keep", None
     else:
         cand = copy.deepcopy(base_row)
@@ -264,7 +365,7 @@ def _merge_map_rows(bmap: dict, omap: dict, col, col_path, where, ctx: Ctx) -> N
     for rid, orow in omap.items():
         if rid == ctx.spec.directive_key:
             continue
-        verdict, row = _apply_row(ctx, col, col_path, where, rid, bmap.get(rid, _MISSING), orow)
+        verdict, row = _apply_row(ctx, col, col_path, where, rid, bmap.get(rid, _MISSING), orow, bmap.values())
         if verdict == "set":
             bmap[rid] = row
         elif verdict == "drop":
@@ -282,7 +383,7 @@ def _merge_list_rows(blist: list, olist: list, key: str, col, col_path, where, c
             if isinstance(brow, dict) and brow.get(key) == rid:
                 idx = i
                 break
-        verdict, row = _apply_row(ctx, col, col_path, where, rid, blist[idx] if idx >= 0 else _MISSING, orow)
+        verdict, row = _apply_row(ctx, col, col_path, where, rid, blist[idx] if idx >= 0 else _MISSING, orow, blist)
         if verdict == "set":
             if idx >= 0:
                 blist[idx] = row
@@ -311,18 +412,27 @@ def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: boo
         cwhere = _where(where, k)
         directive = _directive(ov, spec)
         if directive == "remove":
-            if k in base:
+            if not quiet:
+                # Outside a row every key is something a loader reads by name: it can change, never vanish.
+                ctx.event("reject" if k in base else "noop", cwhere,
+                          reason=STRUCTURE_REASON if k in base else "nothing to remove: no such key")
+                ok = ok and k not in base
+            elif k in base:
                 del base[k]
-                if not quiet:
-                    ctx.event("remove", cwhere, prev=_claim(ctx, cwhere))
-            elif not quiet:
-                ctx.event("noop", cwhere, reason="nothing to remove: no such key")
             continue
         if k not in base or directive == "replace":
             existed = k in base
             cand = _strip(ov, spec)
             if _has_directive(cand, spec):
                 ctx.event("reject", cwhere, reason="a new value cannot hold '%s' directives" % spec.directive_key)
+                ok = False
+                continue
+            if existed and not _same_kind(base[k], cand):
+                ctx.event("reject", cwhere, reason="type mismatch: %s over %s" % (_kind(cand), _kind(base[k])))
+                ok = False
+                continue
+            if existed and _shape_reason(base[k], cand):
+                ctx.event("reject", cwhere, reason=_shape_reason(base[k], cand))
                 ok = False
                 continue
             base[k] = copy.deepcopy(cand)
@@ -346,6 +456,11 @@ def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: boo
                               reason="list has no id key, so it is replaced whole and cannot hold directives")
                     ok = False
                     continue
+                list_reason = _list_kinds_reason(bv, ov)
+                if list_reason:
+                    ctx.event("reject", cwhere, reason=list_reason)
+                    ok = False
+                    continue
                 base[k] = copy.deepcopy(ov)
                 if not quiet:
                     ctx.event("replace_list", cwhere, prev=_claim(ctx, cwhere))
@@ -358,7 +473,7 @@ def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: boo
                         ok = False
             else:
                 _merge_list_rows(bv, ov, key, col, child if col is not None else cwhere, cwhere, ctx)
-        elif isinstance(bv, (dict, list)) or isinstance(ov, (dict, list)):
+        elif not _same_kind(bv, ov):
             ctx.event("reject", cwhere, reason="type mismatch: %s over %s" % (_kind(ov), _kind(bv)))
             ok = False
         else:
@@ -457,6 +572,7 @@ def merge_document(base, overlay, ctx: Ctx):
             ctx.event("reject", reason="a new or replaced file cannot hold '%s' directives" % spec.directive_key)
             return base
         reason = validate_document(doc, ctx.rel, spec)
+        reason = reason or (_reference_reason(ctx.reference, doc) if base is None else _shape_reason(base, doc))
         if reason:
             ctx.event("reject", reason=reason)
             return base

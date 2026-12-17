@@ -9,6 +9,7 @@ extends RefCounted
 
 const MANIFEST_MAX_BYTES := 65536
 const MAX_DIR_DEPTH := 8
+const MANIFEST_TEXT_MAX := 2000
 
 
 ## What `scan_pack` learned about one pack folder.
@@ -60,6 +61,10 @@ static func read_json_file(path: String, max_bytes: int, max_depth: int) -> Dict
 	var text := raw.get_string_from_utf8()
 	if _bracket_depth(text, max_depth):
 		return {"value": null, "reason": "nested deeper than %d levels" % max_depth}
+	# The engine's parser keeps the last of two equal keys without a word; which one a reader meant is a guess.
+	var twice := _duplicate_key(text)
+	if twice != "":
+		return {"value": null, "reason": "is not valid JSON: key '%s' appears twice in one object" % twice.substr(0, 80)}
 	var parser := JSON.new()
 	if parser.parse(text) != OK:
 		return {"value": null, "reason": "is not valid JSON: %s" % parser.get_error_message().substr(0, 160)}
@@ -136,6 +141,56 @@ static func _bracket_depth(text: String, limit: int) -> bool:
 	return false
 
 
+## The first key that one object holds twice, or "" (also "" for text that is not JSON: the parser reports that).
+## Read off the text before parsing, because the parsed value no longer shows it.
+static func _duplicate_key(text: String) -> String:
+	var stack: Array = []          # one entry per open bracket: the object's keys so far, or null for a list
+	var expect_key := false
+	var i := 0
+	var n := text.length()
+	while i < n:
+		var ch := text.unicode_at(i)
+		if ch == 34:
+			var j := i + 1
+			var escaped := false
+			while j < n:
+				var c := text.unicode_at(j)
+				if c == 92:
+					escaped = true
+					j += 2
+					continue
+				if c == 34:
+					break
+				j += 1
+			if expect_key and not stack.is_empty() and stack.back() != null:
+				var key := text.substr(i + 1, j - i - 1)
+				if escaped:
+					var parser := JSON.new()
+					if parser.parse("\"" + key + "\"") == OK and parser.data is String:
+						key = parser.data as String
+				var seen := stack.back() as Dictionary
+				if seen.has(key):
+					return key
+				seen[key] = true
+				expect_key = false
+			i = j + 1
+			continue
+		if ch == 123:
+			stack.append({})
+			expect_key = true
+		elif ch == 91:
+			stack.append(null)
+			expect_key = false
+		elif ch == 125 or ch == 93:
+			if not stack.is_empty():
+				stack.pop_back()
+			expect_key = false
+		elif ch == 44:
+			expect_key = not stack.is_empty() and stack.back() != null
+		i += 1
+	return ""
+
+
 static func _pair_less(a: Array, b: Array) -> bool:
 	if String(a[0]) != String(b[0]):
 		return String(a[0]) < String(b[0])
@@ -170,7 +225,12 @@ static func scan_pack(root: String, spec: DataPackSpec) -> PackInfo:
 				+ "3 to 32 characters, starting with a letter)") % info.dir_name)
 		return info
 
-	var got := read_json_file(info.root.path_join(String(pk["manifest"])), MANIFEST_MAX_BYTES, 4)
+	# The manifest must be spelled exactly: a disk that ignores case would otherwise open 'Pack.json' here and a
+	# case-sensitive one would not.
+	var got := {"value": null, "reason": "cannot read: No such file or directory"}
+	var top := DirAccess.open(info.root)
+	if top != null and Array(top.get_files()).has(String(pk["manifest"])):
+		got = read_json_file(info.root.path_join(String(pk["manifest"])), MANIFEST_MAX_BYTES, 4)
 	if String(got["reason"]) != "":
 		info.errors.append("%s %s" % [String(pk["manifest"]), String(got["reason"])])
 	else:
@@ -210,6 +270,16 @@ static func _walk(info: PackInfo, spec: DataPackSpec, sub: String, depth: int, s
 		info.errors.append("more than %d files and folders" % spec.limit("max_entries_per_pack"))
 		state["stop"] = true
 		return
+	# Two names that differ only by letter case are one file on Windows and two here: refuse, do not guess.
+	var folded := {}
+	for name_v: Variant in names:
+		var low := String(name_v).to_lower()
+		if folded.has(low):
+			var first := String(folded[low])
+			info.errors.append("%s and %s differ only by letter case" % [
+					first if sub == "" else sub + "/" + first, String(name_v) if sub == "" else sub + "/" + String(name_v)])
+		else:
+			folded[low] = name_v
 	var forbidden := pk["forbidden_extensions"] as Array
 	var manifest_name := String(pk["manifest"])
 	var prefix := String(pk["data_dir"]) + "/"
@@ -281,6 +351,25 @@ static func _read_manifest(info: PackInfo, m_v: Variant, spec: DataPackSpec) -> 
 		return
 	var m := m_v as Dictionary
 	info.manifest = m
+	# Manifest text is shown to the player by the mod list: it obeys the same string rules as data.
+	var content := DataPackMerge.check_content(m, spec)
+	if content != "":
+		info.errors.append("%s: %s" % [mname, content])
+	for key_v: Variant in spec.manifest_text:
+		var key := String(key_v)
+		var v: Variant = m.get(key, "")
+		var texts: Array = (v as Array) if key == "authors" and v is Array else [v]
+		var text_ok := true
+		for t: Variant in texts:
+			if not (t is String) or (t as String).length() > MANIFEST_TEXT_MAX:
+				text_ok = false
+				break
+			for i: int in (t as String).length():
+				var c := (t as String).unicode_at(i)
+				if c < 32 or c == 127:
+					text_ok = false
+		if not text_ok:
+			info.errors.append("%s must be plain text of at most %d characters" % [key, MANIFEST_TEXT_MAX])
 	var required := pk["manifest_required"] as Array
 	var optional := pk["manifest_optional"] as Array
 	for key: Variant in required:

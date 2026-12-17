@@ -362,23 +362,43 @@ func _test_merge_semantics() -> void:
 	# Whole-file replace, remove and add; lists without ids are replaced whole; '$giver' is not a directive.
 	var biome := (DataRoot.load_core_json("biomes/fen.json") as Dictionary).duplicate(true)
 	biome["id"] = "pack_bog"
+	var core_clock := DataRoot.load_core_json("ai/valley_clock.json") as Dictionary
+	var new_clock := core_clock.duplicate(true)
+	new_clock.erase("doc")
+	new_clock["doc"] = "replaced whole"
+	new_clock["time_scale"] = 5
+	new_clock["$giver"] = {"role": "x"}
+	new_clock["$pack"] = "replace"
 	var whole := _make_pack("whole", "whole_pack", {
-		"ai/valley_clock.json": {"$pack": "replace", "time_scale": 5, "$giver": {"role": "x"}},
+		"ai/valley_clock.json": new_clock,
+		"ai/whole_notes.json": {"notes": ["a file only this pack has"]},
 		"biomes/pack_bog.json": biome,
 		"monsters/spawn_rows.json": {"rows": [{"only": "row"}]},
-	}, {"remove_files": ["ai/mounts.json", "ai/never_existed.json"]})
-	DataPacks.configure({"pack_dirs": [whole]})
+	})
+	var sweeper := _make_pack("whole", "zzz_sweeper", {}, {"remove_files": ["ai/whole_notes.json", "ai/never_existed.json",
+			"ai/mounts.json", "biomes/fen.json"]})
+	DataPacks.configure({"pack_dirs": [sweeper, whole]})
 	var clock := DataPacks.load_json("ai/valley_clock.json") as Dictionary
-	_check(clock.size() == 2 and float(clock["time_scale"]) == 5.0 and clock.has("$giver"), "whole.replace_file", _json(clock))
-	_check(DataPacks.load_json("ai/mounts.json") == null and not DataPacks.list_json("ai").has("mounts.json"),
-			"whole.remove_file")
+	_check(clock.size() == core_clock.size() + 1 and float(clock["time_scale"]) == 5.0 and clock.has("$giver")
+			and String(clock["doc"]) == "replaced whole", "whole.replace_file", _json(clock))
+	_check(DataPacks.load_json("ai/whole_notes.json") == null and not DataPacks.list_json("ai").has("whole_notes.json"),
+			"whole.remove_file_of_an_earlier_pack")
+	# A file the game ships is never removed: the loader that expects it still finds it, and the lists agree.
+	_check(_json(DataPacks.load_json("ai/mounts.json")) == _json(DataRoot.load_core_json("ai/mounts.json"))
+			and DataPacks.list_json("ai").has("mounts.json") and DataPacks.list_json("biomes").has("fen.json")
+			and not DataPacks.has_overlay("ai/mounts.json") and not DataPacks.has_overlay("biomes/fen.json"),
+			"whole.core_file_cannot_be_removed")
+	var core_refusals := _events(DataPacks.report(), "reject").filter(func(e: Dictionary) -> bool:
+		return String(e["reason"]) == DataPackMerge.CORE_FILE_REASON and String(e["layer"]) == "pack:zzz_sweeper")
+	_check(core_refusals.size() == 2, "whole.core_file_refusal_is_reported", str(core_refusals.size()))
 	_check(DataPacks.list_json("biomes").has("pack_bog.json")
 			and String((DataPacks.load_json("biomes/pack_bog.json") as Dictionary)["id"]) == "pack_bog", "whole.add_biome_file")
 	_check(_json((DataPacks.load_json("monsters/spawn_rows.json") as Dictionary)["rows"]) == _json([{"only": "row"}]),
 			"whole.idless_list_replaced")
 	var actions: Array = (DataPacks.report()["events"] as Array).map(func(e: Dictionary) -> String: return String(e["action"]))
 	actions.sort()
-	_check(actions == ["add_file", "noop", "remove_file", "replace_file", "replace_list"], "whole.report_actions", str(actions))
+	_check(actions == ["add_file", "add_file", "noop", "reject", "reject", "remove_file", "replace_file", "replace_list"],
+			"whole.report_actions", str(actions))
 
 	# Rows that break a registry rule are rejected alone.
 	var rules := _make_pack("rules", "rules_pack", {
@@ -431,7 +451,7 @@ func _test_untrusted_input() -> void:
 
 	# Traversal in the manifest refuses the pack.
 	info = DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/hostile_traversal"), spec)
-	_check(not info.ok and info.errors.size() == 4 and info.remove_files.is_empty(), "hostile.traversal_refused", str(info.errors))
+	_check(not info.ok and info.errors.size() == 5 and info.remove_files.is_empty(), "hostile.traversal_refused", str(info.errors))
 
 	# Symbolic links: a file link, a folder link that escapes, and a linked pack folder.
 	_write(_tmp.path_join("outside.json"), "{\"time_scale\": 99}")
@@ -742,11 +762,16 @@ func _test_migrated_loaders() -> void:
 	PeopleData._cache.clear()
 	var topics0 := _json(PeopleData.data("dialogue/topics.json"))
 	_check(topics0 == _json(DataRoot.load_core_json("dialogue/topics.json")), "loader.people.core_identical")
+	var first_bark := String(((DataRoot.load_core_json("dialogue/barks.json") as Dictionary)["triggers"] as Array)[0]["id"])
 	var first_topic := String(((DataRoot.load_core_json("dialogue/topics.json") as Dictionary)["topics"] as Array)[0]["id"])
-	var talk_pack := _make_pack("loaders", "talk_pack", {"dialogue/topics.json": {"topics": [{"id": first_topic, "$pack": "remove"}]}})
+	var talk_pack := _make_pack("loaders", "talk_pack", {
+		"dialogue/barks.json": {"triggers": [{"id": first_bark, "$pack": "remove"}]},
+		"dialogue/topics.json": {"topics": [{"id": first_topic, "$pack": "remove"}]}})
 	DataPacks.configure({"pack_dirs": [talk_pack]})
 	PeopleData._cache.clear()
-	_check(not _ids((PeopleData.data("dialogue/topics.json") as Dictionary)["topics"]).has(first_topic), "loader.people.sees_pack_removal")
+	_check(not _ids((PeopleData.data("dialogue/barks.json") as Dictionary)["triggers"]).has(first_bark), "loader.people.sees_pack_removal")
+	# Conversation topics are named one by one in the game's code: that list only grows.
+	_check(_ids((PeopleData.data("dialogue/topics.json") as Dictionary)["topics"]).has(first_topic), "loader.people.fixed_rows_stay")
 	_check(_json(PeopleData.data("dialogue/voice.json")) == _json(DataRoot.load_core_json("dialogue/voice.json")),
 			"loader.people.untouched_file_identical")
 	DataPacks.reset()
@@ -861,8 +886,10 @@ func _test_hardening() -> void:
 
 	# Paths hidden inside strings (twin of test_string_rule in tools/mod_lint/tests).
 	var bad := ["RES://x.gd", " res://x", "a uid://b", "x [img=32]a.png[/img]", "[Font name=a]", "..", "a/../b",
-			"a\\..\\b", "/usr/bin", "\\\\server\\share", "d:/x", "user://mods/p/x.json", "file:///etc/passwd"]
-	var good := ["res://fonts/Cinzel-Regular.ttf", "wait...", "either.. or", "a/b", "/", "/ per day", "d: x", "3:1", "fonts/evil.tres"]
+			"a\\..\\b", "/usr/bin", "\\\\server\\share", "d:/x", "user://mods/p/x.json", "file:///etc/passwd",
+			"fonts/evil.tres", "evil.ttf", "mods/x/Evil.TTF", "payload.gd", "a.GDExtension", "[dropcap font=a]", "[URL=https://x]"]
+	var good := ["res://fonts/Cinzel-Regular.ttf", "wait...", "either.. or", "a/b", "/", "/ per day", "d: x", "3:1", "see valley_world.gd", "gear.fiber",
+			"wpn.blade.arming", "combat/group_fights.json", "[b]bold[/b]"]
 	var str_ok := true
 	for t: String in bad:
 		if _reason_of({"k": t}, spec) == "" or _reason_of({t: 1}, spec) == "":

@@ -13,6 +13,7 @@ from .spec import Spec
 
 MANIFEST_MAX_BYTES = 65536
 MAX_DIR_DEPTH = 8
+MANIFEST_TEXT_MAX = 2000
 
 
 class PackInfo:
@@ -130,7 +131,14 @@ def scan_pack(root: str, spec: Spec) -> PackInfo:
                            "3 to 32 characters, starting with a letter)" % info.dir_name)
         return info
 
-    manifest, reason = read_json_file(os.path.join(root, pk["manifest"]), MANIFEST_MAX_BYTES, 4)
+    # The manifest must be spelled exactly: a disk that ignores case would otherwise open 'Pack.json' here and
+    # a case-sensitive one would not.
+    try:
+        listed = pk["manifest"] in os.listdir(root)
+    except OSError:
+        listed = False
+    manifest, reason = (None, "cannot read: No such file or directory") if not listed else \
+        read_json_file(os.path.join(root, pk["manifest"]), MANIFEST_MAX_BYTES, 4)
     if reason:
         info.errors.append("%s %s" % (pk["manifest"], reason))
     else:
@@ -161,6 +169,15 @@ def _walk(info: PackInfo, spec: Spec, sub: str, depth: int, state: dict) -> None
         info.errors.append("more than %d files and folders" % lim["max_entries_per_pack"])
         state["stop"] = True
         return
+    # Two names that differ only by letter case are one file on Windows and two here: refuse, do not guess.
+    folded: dict = {}
+    for name in names:
+        low = name.lower()
+        if low in folded:
+            info.errors.append("%s and %s differ only by letter case" % (
+                folded[low] if sub == "" else sub + "/" + folded[low], name if sub == "" else sub + "/" + name))
+        else:
+            folded[low] = name
     for name in names:
         if state["stop"]:
             return
@@ -230,6 +247,17 @@ def _read_manifest(info: PackInfo, m, spec: Spec) -> None:
         info.errors.append("%s is not a JSON object" % pk["manifest"])
         return
     info.manifest = m
+    # Manifest text is shown to the player by the mod list: it obeys the same string rules as data.
+    from . import merge
+    content = merge.check_content(m, spec)
+    if content:
+        info.errors.append("%s: %s" % (pk["manifest"], content))
+    for key in pk["manifest_text"]:
+        v = m.get(key, "")
+        texts = v if key == "authors" and isinstance(v, list) else [v]
+        if any(not isinstance(t, str) or len(t) > MANIFEST_TEXT_MAX or any(ord(ch) < 32 or ord(ch) == 127 for ch in t)
+               for t in texts):
+            info.errors.append("%s must be plain text of at most %d characters" % (key, MANIFEST_TEXT_MAX))
     for key in pk["manifest_required"]:
         if key not in m:
             info.errors.append("%s is missing '%s'" % (pk["manifest"], key))
@@ -241,7 +269,7 @@ def _read_manifest(info: PackInfo, m, spec: Spec) -> None:
         info.errors.append("format is %s, this build reads '%s'" % (_q(m["format"]), pk["format"]))
     if "id" in m and m["id"] != info.dir_name:
         info.errors.append("id %s does not match the folder name '%s'" % (_q(m["id"]), info.dir_name))
-    if "name" in m and (not isinstance(m["name"], str) or not m["name"].strip() or len(m["name"]) > 80):
+    if "name" in m and (not isinstance(m["name"], str) or not merge._strip_edges(m["name"]) or len(m["name"]) > 80):
         info.errors.append("name must be 1 to 80 characters of text")
     version = m.get("version", "")
     if "version" in m and (not isinstance(version, str) or not spec.version_re.fullmatch(version)):

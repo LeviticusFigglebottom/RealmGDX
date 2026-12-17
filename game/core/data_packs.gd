@@ -270,7 +270,13 @@ static func _add_packs(dirs: Array) -> void:
 			continue
 		var layer := _new_layer("pack", "pack:" + info.id, info.priority, info.version)
 		layer["files"] = info.files.duplicate()
-		layer["remove_files"] = info.remove_files.duplicate()
+		# A file the game ships is never removed. Decided here, once, so that folder lists, `has_overlay` and
+		# the fingerprint all agree with what `load_json` answers.
+		for rel_v: Variant in info.remove_files:
+			if FileAccess.file_exists(DataRoot.path(String(rel_v))):
+				_setup.add("reject", String(layer["id"]), String(rel_v), "", "", "", DataPackMerge.CORE_FILE_REASON)
+			else:
+				(layer["remove_files"] as Array).append(rel_v)
 		_layers.append(layer)
 
 
@@ -381,6 +387,8 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 		if (layer["remove_files"] as Array).has(rel):
 			if doc == null:
 				rep.add("noop", lid, rel, "", "", "", "nothing to remove: no such file")
+			elif owner == CORE:
+				rep.add("reject", lid, rel, "", "", "", DataPackMerge.CORE_FILE_REASON)
 			elif not _spec.append_only_collections(rel).is_empty():
 				rep.add("reject", lid, rel, "", "", "", DataPackMerge.APPEND_ONLY_REASON)
 			else:
@@ -398,10 +406,31 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 			rep.add("reject", lid, rel, "", "", "", reason)
 			continue
 		var ctx := DataPackMerge.Ctx.new(_spec, rel, lid, rep, owners, owner)
+		if doc == null:
+			ctx.reference = _reference_doc(rel)
 		doc = DataPackMerge.merge_document(doc, got["value"], ctx)
 		if ctx.took_file:
 			owner = lid
 	return doc
+
+
+## For a file no lower layer has, in a registry of many files (biomes/<id>.json): the first core file of that
+## registry by name, so the new file can be held to the same kinds of value. Else null.
+static func _reference_doc(rel: String) -> Variant:
+	if not _spec.is_one_file_per_id(rel):
+		return null
+	var reg: Variant = _spec.registry_for(rel)
+	var folder := rel.get_base_dir()
+	var da := DirAccess.open(DataRoot.path(folder))
+	if da == null:
+		return null
+	var names: Array = Array(da.get_files())
+	names.sort()
+	for fn_v: Variant in names:
+		var other := folder + "/" + String(fn_v)
+		if String(fn_v).ends_with(".json") and is_same(_spec.registry_for(other), reg):
+			return DataRoot.load_core_json(other)
+	return null
 
 
 ## Sorted names of the JSON files directly in data/<dir_rel>/ after every layer.

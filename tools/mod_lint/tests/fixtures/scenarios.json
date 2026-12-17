@@ -14,6 +14,10 @@
   {"name": "other_theme", "packs": ["tests/fixtures/prehistoric_only"]},
   {"name": "hostile_strings", "packs": ["tests/fixtures/hostile_strings"]},
   {"name": "append_only", "packs": ["tests/fixtures/append_only_breaker"]},
-  {"name": "everything", "packs": ["tests/fixtures/hostile_script", "tests/fixtures/broken_rows", "examples/example_pack", "tests/fixtures/hostile_malformed", "tests/fixtures/second_pack", "tests/fixtures/hostile_resource"]}
+  {"name": "everything", "packs": ["tests/fixtures/hostile_script", "tests/fixtures/broken_rows", "examples/example_pack", "tests/fixtures/hostile_malformed", "tests/fixtures/second_pack", "tests/fixtures/hostile_resource"]},
+  {"name": "hostile_shape", "packs": ["tests/fixtures/hostile_shape"]},
+  {"name": "hostile_report", "packs": ["tests/fixtures/hostile_report"]},
+  {"name": "hostile_dupkeys", "packs": ["tests/fixtures/hostile_dupkeys"]},
+  {"name": "hostile_manifest", "packs": ["tests/fixtures/hostile_manifest"]}
  ]
 }
