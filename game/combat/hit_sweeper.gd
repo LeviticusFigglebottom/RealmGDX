@@ -99,6 +99,14 @@ func overlap_sphere(space: PhysicsDirectSpaceState3D, at: Vector3, radius: float
 
 
 ## True if the world blocks the straight line between two points (a swing does not cut through walls).
-static func world_blocks(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID] = []) -> bool:
+## `own_radius` > 0: `to` is the middle of a body that is itself drawn and collided as world (a straw man in a yard
+## prefab): a world surface within that horizontal distance of `to` is the target's own body, not a wall in front.
+static func world_blocks(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID] = [], own_radius := 0.0) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER, exclude)
-	return not space.intersect_ray(q).is_empty()
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	if own_radius > 0.0:
+		var p: Vector3 = hit.position
+		return Vector2(p.x - to.x, p.z - to.z).length() > own_radius
+	return true

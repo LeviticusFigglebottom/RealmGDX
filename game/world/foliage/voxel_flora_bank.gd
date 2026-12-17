@@ -81,7 +81,7 @@ func start() -> void:
 func finish(mat: Material) -> void:
 	if _grp < 0:
 		return
-	WorkerThreadPool.wait_for_group_task_completion(_grp)
+	LoadTrace.wait_group(_grp)
 	_grp = -1
 	for i in _names.size():
 		var res: Array = _out[i]

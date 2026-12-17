@@ -140,6 +140,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"kill": ev.kill, "staggered": ev.staggered, "material": ev.material, "damage": float(hit_info.get("damage", 0.0)),
 		"hp": float(hit_info.get("hp", 0.0)), "hitstop_ms": roundi(float(feel.hitstop_s) * 1000.0), "kick_deg": feel.kick_deg,
 		"shake": feel.shake, "fov_punch": feel.fov_punch, "knock_m": feel.knock_m, "vfx": (feel.vfx as Dictionary).get("class", ""),
+		"burst": float((feel.vfx as Dictionary).get("burst", 1.0)),
 		"audio": _cues(feel.audio), "word": feel.word})
 	return feel
 
@@ -185,9 +186,10 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 		return {}
 	var attacker := String(event_info.get("attacker_id", ""))
 	var weight := CombatImpactFeel.enemy_weight(attacker if attacker != "" else String(event_info.get("species", "")))
+	var counter := kind == "hit_taken" and bool(event_info.get("counter", false))   # caught mid-swing
 	var ev := {
 		"kind": kind, "weight": weight,
-		"heavy": String(event_info.get("attack_id", "")) in ["overhead_chop"],
+		"heavy": counter or String(event_info.get("attack_id", "")) in ["overhead_chop"],
 		"material": shield_material if kind != "hit_taken" else "leather",
 		"reduced_motion": reduced_motion(), "hit_stop_scale": _hit_stop_scale(),
 	}
@@ -212,8 +214,11 @@ func on_enemy_blow(event_info: Dictionary, at: Vector3, shield_material := "meta
 		var cls := "dust"
 		vfx.call("spawn_impact", at, _toward_camera(at), cls, (vd2.get("classes", {}) as Dictionary).get(cls, {}),
 			float((feel.vfx as Dictionary).get("scale", 1.0)), Vector3.ZERO, {}, attacker)
+	if counter:
+		_show_word(String(event_info.get("attacker_name", "")), -1.0,
+			String((CombatImpactFeel.doc().get("words", {}) as Dictionary).get("counter", "Caught mid-swing!")))
 	_play(feel.audio, at)
-	_note({"ev": "enemy_blow", "attacker": attacker, "result": res, "kind": kind, "weight": weight,
+	_note({"ev": "enemy_blow", "attacker": attacker, "result": res, "kind": kind, "weight": weight, "counter": counter,
 		"damage": float(event_info.get("damage_applied", event_info.get("damage", 0.0))),
 		"hitstop_ms": roundi(float(feel.hitstop_s) * 1000.0), "kick_deg": feel.kick_deg, "shake": feel.shake,
 		"fov_punch": feel.fov_punch, "audio": _cues(feel.audio)})
@@ -345,6 +350,15 @@ func _spawn_vfx(feel: Dictionary, at: Vector3, tid: String, swing_dir: Vector3) 
 		sd = Vector3.RIGHT
 	vfx.call("spawn_impact", at, _toward_camera(at), cls, (vd.get("classes", {}) as Dictionary).get(cls, {}),
 		float(v.get("scale", 1.0)), sd, streak, src)
+	if float(v.get("burst", 1.0)) > 1.0 and vfx.has_method(&"spawn_heavy_burst"):
+		vfx.call("spawn_heavy_burst", at, _toward_camera(at), (vd.get("classes", {}) as Dictionary).get(cls, {}),
+			float(v.get("burst", 1.0)), src)
+	var gr: Dictionary = vd.get("ground_ring", {})
+	if float(feel.get("knock_m", 0.0)) >= float(gr.get("min_knock_m", INF)) and vfx.has_method(&"spawn_ground_ring"):
+		var row: Dictionary = _rows_by_id.get(tid, {})
+		var feet: Vector3 = row.get("feet", row.get("pos", at - Vector3(0.0, 1.0, 0.0)))
+		vfx.call("spawn_ground_ring", feet, float(gr.get("radius_m", 0.85)), Color.html(String(gr.get("color", "#a8987c"))),
+			int(gr.get("cubes", 12)), float(gr.get("life_s", 0.5)), float(gr.get("size_vox", 3.0)), src)
 	var ring := String(v.get("ring", ""))
 	if ring != "":
 		var rr: Dictionary = vd.get(ring + "_ring", {})

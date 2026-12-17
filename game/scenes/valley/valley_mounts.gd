@@ -856,17 +856,18 @@ func _toast(line: String) -> void:
 		(h as Object).call(&"show_toast", line)
 
 
-## The prompt the local player should read now ("" none): "[E] Dismount", "[E] Mount Bramble", "[E] Harrow's Stable".
+## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
+## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
-		return "[E] %s" % MountData.prompt("dismount")
+		return "[@interact] %s" % MountData.prompt("dismount")
 	match String(interact_target(slot).get("kind", "")):
 		"mount":
-			return "[E] %s" % MountData.prompt("mount")
+			return "[@interact] %s" % MountData.prompt("mount")
 		"card":
-			return "[E] %s" % String(MountData.stable().get("name", "The Stable"))
+			return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
 		"maud":
-			return "[E] %s" % MountData.prompt("talk_maud")
+			return "[@interact] %s" % MountData.prompt("talk_maud")
 	return ""
 
 

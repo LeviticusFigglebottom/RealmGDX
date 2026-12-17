@@ -44,7 +44,7 @@ func _run() -> void:
 	vfx.clear_all()
 	# Bursts.
 	var n_block := vfx.spawn_block_spark(Vector3(0, 1, 0), Vector3.UP, false, "a")
-	check(n_block == CombatFeedbackVfx.BLOCK_SPARK_CUBES + 1 and vfx.live_cube_count() == n_block, "block spark: 6 cubes and a contact flash (%d)" % n_block)
+	check(n_block == CombatFeedbackVfx.BLOCK_SPARK_CUBES + 1 and vfx.live_cube_count() == n_block, "block spark: %d motes and a contact flash (%d)" % [CombatFeedbackVfx.BLOCK_SPARK_CUBES, n_block])
 	var n_parry := vfx.spawn_parry_spark(Vector3(0, 1, 0), Vector3.UP, "a")
 	check(n_parry == 7, "parry spark: 6 cubes and a contact flash (%d)" % n_parry)
 	var n_hit := vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "flesh", "a")
@@ -113,7 +113,16 @@ func _run() -> void:
 	var far_max := 0.0
 	for row: Dictionary in vfx.debug_drawn_cubes():
 		far_max = maxf(far_max, float(row["size"]))
-	check(is_equal_approx(far_max, 4.0 * CombatFeedbackVfx.VOXEL), "from 4.2 m the contact flash is still 4 voxels across (%.3f m)" % far_max)
+	check(is_equal_approx(far_max, 2.0 * CombatFeedbackVfx.VOXEL), "from 4.2 m the largest spark mote is 2 voxels across, never a blob (%.3f m)" % far_max)
+	# P3 (lead review: the block spark read as one flat yellow blob): the motes fly apart at once, on a hot ramp.
+	for i in 4:
+		vfx.step(1.0 / 60.0)
+	var cells := {}
+	var shades := {}
+	for row: Dictionary in vfx.debug_drawn_cubes():
+		cells[str(row["pos"])] = true
+		shades[(row["color"] as Color).to_html(false)] = true
+	check(cells.size() >= 7 and shades.size() >= 3, "4 frames after a block: %d separate motes in %d shades (not one blob)" % [cells.size(), shades.size()])
 	# A dying cube cools to ember; it never darkens to brown.
 	vfx.clear_all()
 	vfx.spawn_block_spark(Vector3(0, 0, -6.0), Vector3.UP, false, "cool")
@@ -138,7 +147,7 @@ func _run() -> void:
 			lit += 1
 	check(parts.size() == CombatFeedbackVfx.TELEGRAPH_CUBES and lit == 6,
 		"half way through a light windup: %d boxes, 6 of 9 arc segments lit (%d)" % [parts.size(), lit])
-	check(lowest > 0.1, "the arc is above the head (lowest segment %.2f m over the head top)" % lowest)
+	check(lowest > 0.03, "the arc is above the head (lowest segment %.2f m over the head top)" % lowest)
 	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, true)
 	vfx.step(1.0 / 60.0)
 	check(vfx.debug_drawn_cubes().size() == CombatFeedbackVfx.TELEGRAPH_CUBES_HEAVY, "a heavy blow adds a second chevron (%d boxes)" % vfx.debug_drawn_cubes().size())
@@ -154,9 +163,10 @@ func _run() -> void:
 		var marker := vfx.debug_drawn_cubes()
 		var to_lens := (-feet_at * Vector3(1, 0, 1)).normalized()
 		var lens_right := Vector3.UP.cross(to_lens).normalized()
-		var arc_centre := feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M, 0.0)
-		var rad := CombatFeedbackVfx.ARC_RADIUS_VOX * CombatFeedbackVfx.VOXEL
-		var vx := CombatFeedbackVfx.VOXEL
+		var ms := vfx.marker_scale(feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M, 0.0))
+		var arc_centre := feet_at + Vector3(0.0, 1.7 + CombatFeedbackVfx.ARC_LIFT_M * ms, 0.0)
+		var rad := CombatFeedbackVfx.ARC_RADIUS_VOX * CombatFeedbackVfx.VOXEL * ms
+		var vx := CombatFeedbackVfx.VOXEL * ms
 		var angles: Array[float] = []
 		var band_ok := true
 		for i in CombatFeedbackVfx.ARC_SEGMENTS:
@@ -186,6 +196,23 @@ func _run() -> void:
 			"seen from %.0f deg: an arc, not a disc (band %s, open %.0f deg below at %.0f, middle %.0f%% filled, flat to the lens %s)" % [
 			rad_to_deg(float(view[0])), str(band_ok), widest, gap_mid, fill * 100.0, str(flat_ok)])
 	cam.rotation = Vector3.ZERO
+	# P3 (lead review: in first person the arc was huge and covered the compass): the marker's extent on screen is
+	# capped, near or far.
+	var worst_marker := 0.0
+	for dist: float in [1.0, 1.5, 2.5, 4.0, 8.0]:
+		vfx.clear_all()
+		vfx.set_telegraph("cap", Vector3(0, -1.7, -dist), 0.5, true)
+		vfx.step(1.0 / 60.0)
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		var parts_c := vfx.debug_drawn_cubes()
+		for k in CombatFeedbackVfx.ARC_SEGMENTS * 2 + CombatFeedbackVfx.CHEVRON_PARTS * 2:
+			var pp: Vector3 = parts_c[k]["pos"]
+			lo = Vector2(minf(lo.x, pp.x), minf(lo.y, pp.y))
+			hi = Vector2(maxf(hi.x, pp.x), maxf(hi.y, pp.y))
+		var view_h := 2.0 * dist * tan(deg_to_rad(cam.fov) * 0.5)
+		worst_marker = maxf(worst_marker, maxf(hi.x - lo.x, hi.y - lo.y) / view_h)
+	check(worst_marker <= CombatFeedbackVfx.MARKER_SCREEN_CAP + 0.01, "a wind-up marker 1 to 8 m away spans at most %.1f%% of the screen height (cap %.1f%%; it was about 17%% in third person)" % [worst_marker * 100.0, CombatFeedbackVfx.MARKER_SCREEN_CAP * 100.0])
 	vfx.clear_all()
 	vfx.set_telegraph("marker", Vector3(0, -1.7, -3.0), 0.5, true)
 	vfx.step(1.0 / 60.0)

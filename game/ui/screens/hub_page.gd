@@ -63,8 +63,120 @@ static func culture_page_theme(culture: Theme) -> Theme:
 		for item: String in th.get_font_size_list(type):
 			if th.get_font_size(item, type) < floor_du:
 				th.set_font_size(item, type, floor_du)
+	_hold_inks(th)
+	# Section headings: 13 du hairline capitals washed out on parchment in the lead's capture; 15 du at least.
+	if th.get_font_size("font_size", "SectionLabel") < SECTION_MIN_PX:
+		th.set_font_size("font_size", "SectionLabel", SECTION_MIN_PX)
 	_culture_pages[culture] = th
 	return th
+
+
+## Text colours a culture page needs to stay readable on its own ground (WCAG 4.5:1 with a margin for the small
+## anti-aliased capitals): the lead's capture of the council page measured section headings at 2.5-2.9:1 and body
+## text in the recessed docket at 3:1 (pixel measures of hairline text), because a skin's inks were chosen for its window, not for its recessed
+## wells. Each ink is pulled toward the dark (on a light ground) or the light (on a dark one) until it holds.
+const INK_TARGET := 5.2
+const SECTION_INK_TARGET := 6.0
+const SECTION_MIN_PX := 15
+
+
+static func _hold_inks(th: Theme) -> void:
+	var page_grounds: Array[Color] = []
+	var page_g: Variant = _ground_of(th.get_stylebox("panel", "PanelContainer")) if th.has_stylebox("panel", "PanelContainer") else null
+	if page_g != null:
+		page_grounds.append(page_g as Color)
+		# The recessed wells (docket, detail panes) are a tinted rim over the same ground; measured on the lead's
+		# council capture they sit about a fifth darker than the page (177 vs 220 of 255).
+		page_grounds.append((page_g as Color).darkened(0.2))
+	if not page_grounds.is_empty():
+		for t: String in ["Label", "SectionLabel", "SubtitleLabel", "TitleLabel", "HeadingLabel"]:
+			if th.has_color("font_color", t):
+				# Section headings are 13 du capitals with hairline serifs: they need more than body text to read.
+				var target: float = SECTION_INK_TARGET if t == "SectionLabel" else INK_TARGET
+				th.set_color("font_color", t, hold_ink(th.get_color("font_color", t), page_grounds, target))
+		if th.has_color("default_color", "RichTextLabel"):
+			th.set_color("default_color", "RichTextLabel", hold_ink(th.get_color("default_color", "RichTextLabel"), page_grounds))
+	for t: String in ["Button", "PrimaryButton", "TabButton", "TabButtonActive"]:
+		for pair: Array in [["font_color", "normal"], ["font_pressed_color", "pressed"], ["font_hover_color", "hover"], ["font_focus_color", "focus"]]:
+			if not th.has_color(pair[0], t) or not th.has_stylebox(pair[1], t):
+				continue
+			var bg: Variant = _ground_of(th.get_stylebox(pair[1], t))
+			if bg != null:
+				th.set_color(pair[0], t, hold_ink(th.get_color(pair[0], t), [bg as Color]))
+
+
+## `ink` moved toward black or ivory until it reads at INK_TARGET over every ground in `grounds`.
+static func hold_ink(ink: Color, grounds: Array, target: float = INK_TARGET) -> Color:
+	if grounds.is_empty():
+		return ink
+	var mean_l := 0.0
+	for g: Color in grounds:
+		mean_l += _lum(g)
+	mean_l /= float(grounds.size())
+	var toward := Color(0.07, 0.045, 0.03, ink.a) if mean_l > 0.18 else Color(0.97, 0.93, 0.84, ink.a)
+	var c := ink
+	for i: int in 21:
+		var worst := INF
+		for g: Color in grounds:
+			worst = minf(worst, contrast(c, g))
+		if worst >= target:
+			return c
+		c = ink.lerp(toward, float(i + 1) / 20.0)
+	return c
+
+
+static func contrast(a: Color, b: Color) -> float:
+	var la := _lum(a)
+	var lb := _lum(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _lum(c: Color) -> float:
+	return 0.2126 * _lin(c.r) + 0.7152 * _lin(c.g) + 0.0722 * _lin(c.b)
+
+
+static func _lin(v: float) -> float:
+	return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+
+
+## The colour a stylebox paints behind its text: a flat box's fill, or the mean of a texture's centre.
+static func _ground_of(sb: StyleBox) -> Variant:
+	if sb == null:
+		return null
+	var gc: Variant = sb.get(&"ground_color")
+	if gc is Color and (gc as Color).a > 0.5:
+		return gc
+	# The culture art slices are pale textures tinted by their modulate: the tint is the colour behind the words.
+	var mc: Variant = sb.get(&"modulate_color")
+	if not (sb is StyleBoxTexture) and mc is Color and not (mc as Color).is_equal_approx(Color.WHITE):
+		return Color(mc.r, mc.g, mc.b, 1.0)
+	if sb is StyleBoxFlat:
+		var f := sb as StyleBoxFlat
+		return f.bg_color if f.bg_color.a > 0.5 else null
+	if sb is StyleBoxTexture:
+		var st := sb as StyleBoxTexture
+		if st.texture == null:
+			return null
+		var img: Image = st.texture.get_image()
+		if img == null or img.is_empty():
+			return null
+		if img.is_compressed() and img.decompress() != OK:
+			return null
+		var w := img.get_width()
+		var h := img.get_height()
+		var acc := Color(0, 0, 0, 0)
+		var n := 0
+		for yi: int in 9:
+			for xi: int in 9:
+				var px := img.get_pixel(int(w * (0.3 + 0.05 * xi)), int(h * (0.3 + 0.05 * yi)))
+				if px.a > 0.5:
+					acc += px
+					n += 1
+		if n == 0:
+			return null
+		var m := acc / float(n)
+		return Color(m.r * st.modulate_color.r, m.g * st.modulate_color.g, m.b * st.modulate_color.b, 1.0)
+	return null
 
 
 static func _alias(th: Theme, variation: String, base: String, source: String) -> void:
