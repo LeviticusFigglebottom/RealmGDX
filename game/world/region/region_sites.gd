@@ -48,6 +48,7 @@ const BYRE_AT := Vector2(6.0, -5.5)
 ## of FAR_GRID m, from the parts' own tops down to FAR_BASE under the yard; its yard lies FAR_YARD_SINK under the
 ## yard's level, so that while the block is live and the site still to come it stays under the live yard.
 const FAR_GRID := 0.5
+const SHAPE_TRIS := 256                # a site's collision triangles per main-thread step (about 2 us each to build)
 const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
 const FAR_YARD_SINK := 0.25
 const FAR_YARD := "#8c6e48"            # the YARD ground's second shade (voxel_terrain_mesher.gd), the stand-in's yard
@@ -627,18 +628,22 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	for ch in node.get_children():
 		if ch is MeshInstance3D:
 			draws += ((ch as MeshInstance3D).mesh as ArrayMesh).get_surface_count()
-	# One body for the whole site; its shape is made here, off the main thread (a step only adds the body).
+	# One body for the whole site, without its shapes: a concave shape's tree is built where the physics server runs
+	# (the main thread, whichever thread asks), so RegionPager adds the faces in steps of SHAPE_TRIS triangles.
 	var body := StaticBody3D.new()
 	body.name = "SiteCollision_%s" % String(st["id"])
 	body.collision_layer = 1
 	body.collision_mask = 0
+	return {"node": node, "body": body, "faces": faces, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+
+
+## Main thread: one concave shape of `faces[from .. from + SHAPE_TRIS * 3)` on a site's body (its tree is built here).
+static func add_shape(body: StaticBody3D, faces: PackedVector3Array, from: int) -> void:
 	var sh := ConcavePolygonShape3D.new()
 	sh.backface_collision = true
-	sh.set_faces(faces)
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	body.add_child(cs)
-	return {"node": node, "body": body, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+	sh.set_faces(faces.slice(from, mini(from + SHAPE_TRIS * 3, faces.size())))
+	var o := body.create_shape_owner(body)
+	body.shape_owner_add_shape(o, sh)
 
 
 ## The hedge (Belorgard's boundary pieces along `hedge`, its 1-in-23 gaps) and the gateway's posts, standing on the

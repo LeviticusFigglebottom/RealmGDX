@@ -661,6 +661,9 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				var faces: PackedVector3Array = run2.out["faces"]
+				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
+					_misc_steps.append(_step_site_shape.bind(run2, k4))
 				_misc_steps.append(_step_site_commit.bind(run2))
 			else:
 				working += 1
@@ -704,8 +707,17 @@ func _step_key_ready(key: String) -> void:
 	sites_kit.mark_key_ready(key)
 
 
-## One step: the site's node under its block's root, its body, its fence gone and its stand-in folded away, all in
-## the same frame. A block let go (or asked for again) since the task began drops the result.
+## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
+## folded away, all in the same frame. A block let go (or asked for again) since the task began drops the result.
+## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body (not yet in the tree).
+func _step_site_shape(run: SiteRun, from: int) -> void:
+	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
+		return
+	var t := Time.get_ticks_usec()
+	RegionSites.add_shape(run.out["body"], run.out["faces"], from)
+	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
 func _step_site_commit(run: SiteRun) -> void:
 	var b := run.block
 	if b.state != LIVE or b.gen != run.gen or b.root == null:
