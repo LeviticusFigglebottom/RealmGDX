@@ -594,7 +594,7 @@ Status of these lines on `claude/overhaul-gear`:
 | ID | Status |
 |---|---|
 | G-1 | Pass. Probe: 0 Craft_* nodes. The builders are deleted. |
-| G-2 | Pass. Probe: 0 smooth meshes; every held item has `gear_voxel`. |
+| G-2 | Pass when written: 0 smooth meshes. Since 2026-12-17 facets are allowed on gear; the probe now gates on crisp shading (0 soft triangles) and 3,000 triangles an item. |
 | G-3 | Pass. `rig_scale` probe reads 1.0; the scale line is deleted. |
 | G-4 | Pass. Deepest 1.0 vox, 0 shield-against-torso pairs. |
 | G-5 | Part. The hero is the reference villager body (`VillagerBuilder`) in a `GearLayers` kit, drawn with the same rig shader as every other rig. He is not built by `NpcAssembler`; that file is not Gear's. |
