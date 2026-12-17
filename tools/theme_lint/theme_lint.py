@@ -16,7 +16,7 @@ Categories:
   noun     a fantasy noun from terms.json (structure, role, item, species) inside a string literal
   rule     a fantasy rule word from terms.json (currency, feudal, tech) inside a string literal
   palette  a colour literal: Color(r, g, b), Color8(), Color.html(), Color.from_hsv(), or a "#rrggbb[aa]" string
-           (voxel palette ramps, skin colours). Greys are skipped: they carry no theme look. Each Color("#hex")
+           (material ramps of any model kind: voxel, box, low-poly or shader; skin colours). Greys are skipped: they carry no theme look. Each Color("#hex")
            counts once (as hex).
   path     a hardcoded theme folder or id: a literal holding "themes/fantasy" or exactly "fantasy"
   branch   code that compares a theme id: theme == ..., theme_id != ..., or == "fantasy" / "prehistoric" ...

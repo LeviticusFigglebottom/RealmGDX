@@ -6,7 +6,8 @@ Title -> New Journey -> Live World on unchanged core and planners, with no `if t
 logic. This file lists what stops that today, ranked by how badly a prehistoric run would break.
 
 - Machine-made counts and the per-file table: `docs/prod/theme/FINDINGS.md`
-  (`python3 -I -B tools/theme_lint/theme_lint.py report --out docs/prod/theme/FINDINGS.md`).
+  (`python3 -I -B tools/theme_lint/theme_lint.py report --out docs/prod/theme/FINDINGS.md`). FINDINGS.md is
+  regenerated as fixes land; the counts below are the audit-time snapshot at `3dd7b6eb`.
 - The word list is data: `tools/theme_lint/terms.json`. The lint (`check`) gates the core, planner and UI
   scopes against `tools/theme_lint/baseline.json`.
 - Text that lives in `data/themes/fantasy/**` (or other theme data) is fine and is not a finding.
@@ -137,10 +138,12 @@ with a fallback to the core/fantasy file until the c-packs resolver owns layerin
 
 ## Fix order (this lane: planners, `game/core/`, UI callers)
 
-1. Route theme-folder reads through one accessor that follows `GameSession.theme_id` (findings 1-3, 5).
-   Byte-identical under `fantasy`.
-2. Move planner noun tables to theme data: furnish archetypes (20), quest tavern/rival names (25), chronicle
-   tag labels and month names (24).
-3. Material access by role with a theme-data alias table, so a palette without `iron` doesn't crash (9).
-4. Larger, needs design with c-packs and the PC lead: structure-type registration hook (7), palettes as data
-   (8), valley site plan by role (10), sim catalog per pack (15), chronicle theme grammar in data (23, C++).
+1. **Done** (`28ea2bd7`): theme-folder reads go through `ThemeData`, which follows `GameSession.theme_id`
+   (findings 1-3, 5; the planner/UI/core call sites). Byte-identical under `fantasy`.
+2. **Done**: furnish archetypes (20, `92b7e4c1`) and quest meeting-house/rival/given names (25, `71ec3a1a`) are
+   theme data. Chronicle tag labels and month names (24) stay: the month names must match the compiled
+   `chronicle/theme/theme.cpp` date text that `ChronicleFormat` normalises, so they move with 23.
+3. Open: material access by role with a theme-data alias table, so a palette without `iron` doesn't crash (9).
+4. Open, needs design with c-packs and the PC lead: structure-type registration hook (7), palettes as data
+   (8), valley site plan by role (10), sim catalog per pack (15), chronicle theme grammar in data (23, C++),
+   deed goods by core token (12, caller side in `game/scenes/valley`, PC).
