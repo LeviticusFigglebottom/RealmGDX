@@ -112,6 +112,8 @@ func _main() -> void:
 		want_ride = want_ride or _only.has(r)
 	if want_ride:
 		await _ride()
+	if _only.is_empty() or _only.has("enemy_windups"):
+		await _enemy_windups()
 	_note("done")
 	quit()
 
@@ -366,7 +368,7 @@ func _open_heading(p: Vector3) -> float:
 		var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 		var prev := float(world.call("ground_y_at", p.x, p.z))
 		var n := 0
-		for k in range(1, 21):
+		for k in range(1, 36):
 			var q := p + fwd * (2.0 * k)
 			var gy := float(world.call("ground_y_at", q.x, q.z))
 			if absf(gy - prev) > 0.7 or not bool(world.call("is_walkable", Vector3(q.x, gy, q.z))):
@@ -400,7 +402,8 @@ func _ride() -> void:
 		mounts.call("saddle_horse", 0)
 	_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", "heater_shield")
 	_lv.call("action_select_weapon_slot", 1)
-	var start := _home + Vector3(4.0, 0.0, 4.0)
+	# Out on the open road south of the stable (test_valley_mounts' ride), heading down it.
+	var start: Vector3 = (mounts.call("stable_anchor") as Vector3) + Vector3(-6.0, 0.0, 12.0)
 	var yaw := _open_heading(start)
 	hb.call("place", start, yaw)
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
@@ -414,7 +417,7 @@ func _ride() -> void:
 		if _view == &"tp":
 			var c := hb.global_position
 			var f := (hb.call("forward") as Vector3)
-			var side := Vector3(f.z, 0.0, -f.x)
+			var side := Vector3(f.z, 0.0, -f.x) * _cam_side
 			_cam.global_position = c + side * 6.5 + Vector3(0, 1.7, 0) + f * 0.3
 			_cam.look_at(c + Vector3(0, 1.45, 0) + f * 0.3)
 			_cam.make_current()
@@ -427,6 +430,7 @@ func _ride() -> void:
 				main.make_current()
 	# mount
 	_mounts = mounts
+	_pick_cam_side(hb)
 	await _ride_strip("ride_mount", 36, shots_cam, _ride_drive.bind("mount"))
 	# walk (crouch collects her), trot (forward), canter (sprint, under 1.2 s), gallop (sprint held)
 	await _ride_go(a, hb, false, true, 1.5, shots_cam)
@@ -466,6 +470,79 @@ func _ride() -> void:
 var _mounts: Variant = null
 
 
+## Two valley fighters side by side, 4.5 m from the lens, wind up together: the sword's light slash (0.6 s) on the
+## left of the picture, the great axe's overhead chop (0.85 s) on the right, the wind-ups of
+## data/ai/combat_enemies.json. What a player reads from their bodies alone (RigAnimator.telegraph).
+func _enemy_windups() -> void:
+	var world: Variant = _lv.get("world")
+	var c := _home + Vector3(0.0, 0.0, 8.0)
+	var gy := float(world.call("ground_y_at", c.x, c.z))
+	var style := load("res://rig/styles/default.tres") as RigStyle
+	var mk := func(arch: String, x: float, id: int) -> EncounterActor:
+		var e := EncounterActor.new()
+		_lv.add_child(e)
+		var look: NpcLook = NpcAssembler.look_for({person_seed = 700 + id, lineage_seed = (700 + id) / 3, culture = &"hearthfolk",
+			role = &"guard", gear_kit = &"outlaw", wealth = &"common", sex = &"m", age_band = &"adult"},
+			{culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+		e.setup_fighter(NpcAssembler.build_rig_desc(look), style, arch, "steel", "", id)
+		e.place(Vector3(c.x + x, float(world.call("ground_y_at", c.x + x, c.z)), c.z), 0.0)
+		return e
+	var light: EncounterActor = mk.call("arming_sword", 0.75, 9101)
+	var heavy: EncounterActor = mk.call("great_dane_axe", -0.75, 9102)
+	# The hero out of the picture, behind the lens.
+	_place_hero(c + Vector3(0, 0, 9.0), PI)
+	_cam.global_position = Vector3(c.x, gy + 1.55, c.z + 4.5)
+	_cam.look_at(Vector3(c.x, gy + 1.05, c.z))
+	_cam.make_current()
+	_lv.get("player_ctrl").set("camera_override", true)
+	for i in 20:
+		light.encounter_tick(1.0 / 30.0)
+		heavy.encounter_tick(1.0 / 30.0)
+		await process_frame
+	var shots: Array[Image] = []
+	var centres: Array[Vector2] = []
+	var beats: Array[String] = []
+	for f in 48:
+		if f == 2:
+			heavy.begin({id = "overhead_chop", windup_s = 0.85, active_s = 0.2, recover_s = 1.3, dir = "overhead", heavy = true, guard_break = true})
+		if f == 9:                     # so both blows land together: 0.85 - 0.6 s = 7.5 frames later
+			light.begin({id = "light_slash", windup_s = 0.6, active_s = 0.15, recover_s = 0.5, dir = "right", heavy = false})
+		for e: EncounterActor in [light, heavy]:
+			var was := e.fsm.state
+			e.encounter_tick(1.0 / 30.0)
+			if was != e.fsm.state:
+				beats.append("%d:%s>%d" % [f, "light" if e == light else "heavy", e.fsm.state])
+		await process_frame
+		await RenderingServer.frame_post_draw
+		shots.append(root.get_texture().get_image())
+		if f == 0:
+			var cam := root.get_camera_3d()
+			var top := cam.unproject_position(Vector3(c.x, gy + 3.0, c.z))
+			var bot := cam.unproject_position(Vector3(c.x, gy - 0.2, c.z))
+			var k := Vector2(shots[0].get_size()) / root.get_visible_rect().size
+			centres.append(Vector2((top.x + bot.x) * 0.5, (top.y + bot.y) * 0.5) * k)
+			centres.append(Vector2(0, absf(bot.y - top.y) * k.y))
+	_note("enemy_windups states: %s" % " ".join(beats))
+	_save_sheet("enemy_windups", shots, centres, true)
+	_lv.get("player_ctrl").set("camera_override", false)
+	light.queue_free()
+	heavy.queue_free()
+var _cam_side := 1.0           # 1: the camera on her left (the mounting side); -1 her right
+
+
+## Before a strip: the side-on camera goes on her left unless something (a wall, a passer-by) stands between.
+func _pick_cam_side(hb: Node3D) -> void:
+	var space := hb.get_world_3d().direct_space_state
+	var c := hb.global_position + Vector3(0, 1.5, 0)
+	var f := (hb.call("forward") as Vector3)
+	var side := Vector3(f.z, 0.0, -f.x)
+	var blocked := func(s: float) -> bool:
+		var q := PhysicsRayQueryParameters3D.create(c + side * s * 1.4, c + side * s * 6.8 + Vector3(0, 0.2, 0))
+		q.collide_with_areas = false
+		return not space.intersect_ray(q).is_empty()
+	_cam_side = 1.0 if not blocked.call(1.0) or blocked.call(-1.0) else -1.0
+
+
 func _ride_drive(f: int, what: String) -> void:
 	if f == 3:
 		_note("ride: %s -> %s" % [what, str(_mounts.call(what, 0))])
@@ -492,6 +569,9 @@ func _ride_strip(name: String, n: int, cam_fn: Callable, drive: Callable) -> voi
 	var on_beat := func(kind: StringName, _info: Dictionary) -> void: beats.append("%d:%s" % [beat_frame[0], kind])
 	if a.has_signal(&"anim_event"):
 		a.connect(&"anim_event", on_beat)
+	var carrier: Variant = a.get("carrier")
+	if carrier != null and _view == &"tp":
+		_pick_cam_side(carrier as Node3D)
 	for f in n:
 		beat_frame[0] = f
 		if drive.is_valid():

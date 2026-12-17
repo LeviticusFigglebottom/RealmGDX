@@ -65,6 +65,13 @@ var shield_raised := false    # true when an offhand shield is raised into shiel
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
 var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
+## An AI fighter's wind-up reads from its body alone (combat-anim r2): the coil is reached early in the wind-up and
+## held to the blow. A light one snaps to a compact coil at the shoulder and waits; a heavy one heaves up slowly into
+## a deep, high coil and keeps straining deeper while it holds. The wind-up's length is the host's (the table's).
+var telegraph := false
+var telegraph_heavy := false
+const TELE_REACH_LIGHT := 0.5     # share of the wind-up spent reaching the coil
+const TELE_REACH_HEAVY := 0.58
 var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
@@ -550,7 +557,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 			if name == &"dodge" and _dodge_kind != &"hop":
 				_dodge_layer(p, c)
 			else:
-				var cp := _sample(c, fsm.clip_t)
+				var cp := _sample(c, _tele_t(c))
 				if cp.has(&"free_l"):
 					var keep := 1.0 - clampf((cp[&"free_l"] as Vector3).x, 0.0, 1.0)
 					cp.erase(&"free_l")
@@ -559,6 +566,13 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 				# A held (charged) swing winds deeper.
 				if fsm.is_attack() and fsm.charge() > 0.0 and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.001:
 					cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()))
+				else:
+					# The held coil: a heavy draws back deeper through the hold, a light one settles a touch (let go
+					# over the first of the drive, so the blow starts from where the hold left it).
+					var tc := _tele_carry(c)
+					if tc.z > 0.0 and tc.y > 0.0:
+						var deeper := 0.22 * smoothstep(0.0, 1.0, tc.y) if telegraph_heavy else 0.05 * sin(tc.y * PI * 0.5)
+						cp = _scaled(cp, 1.0 + deeper * tc.z)
 				var fade := float(c.get("fade", 0.0))
 				var w := 1.0
 				if fade > 0.0 and name != &"death":
@@ -589,13 +603,30 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 	var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
 	if _last_weapon_stance == &"staff_channel":
 		charge = maxf(charge, cast_charge if fsm.state == ActionFSM.State.WINDUP else 0.0)
+	var heavy_body := fsm.heavy or charge > 0.6
+	if _tele_on():
+		# The strain of a held heavy coil (deeper and trembling); a light coil is held still, poised.
+		heavy_body = telegraph_heavy or fsm.heavy
+		charge = 0.55 + 0.45 * _tele_hold(c) if telegraph_heavy else 0.0
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
-	var bp := RigCombatMotion.attack_body(c, fsm.clip_t, dir, fsm.heavy or charge > 0.6, charge, t, legs, scale)
+	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	var tc := _tele_carry(c)
+	if tc.z > 0.0:
+		var u := tc.x * tc.z
+		var hold := tc.y * tc.z
+		# The held moment's shape: a heavy sinks and rears back over its weapon, a light one leans in, ready.
+		if telegraph_heavy:
+			_add(p, &"hips_offset", Vector3(0.0, -0.9 * u - 0.5 * hold, -0.4 * u) * S)
+			_add(p, &"torso", Vector3(-8.0 * u - 4.0 * hold, 0.0, 0.0))
+			_add(p, &"head", Vector3(6.0 * u + 3.0 * hold, 0.0, 0.0))
+		else:
+			_add(p, &"hips_offset", Vector3(0.0, -0.35 * u, 0.15 * u) * S)
+			_add(p, &"torso", Vector3(5.0 * u, 0.0, 0.0))
 	for b in bp:
 		_add(p, b, (bp[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
 	if dt <= 0.0:
 		return
-	if fsm.state == ActionFSM.State.WINDUP and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.0005 and _beat_windup_id != fsm.swing_id:
+	if fsm.state == ActionFSM.State.WINDUP and _tele_t(c) >= float(c.get("windup", 0.0)) - 0.0005 and _beat_windup_id != fsm.swing_id:
 		_beat_windup_id = fsm.swing_id
 		event.emit(&"windup_full", {charging = fsm.charging})
 	if fsm.charging and fsm.hold >= ActionFSM.HOLD_T and _beat_heavy_id != fsm.swing_id:
@@ -607,6 +638,42 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 			event.emit(&"charge_full", {spell = spell_gesture})
 		elif cast_charge < 0.5:
 			_charge_beat = false
+
+
+func _tele_on() -> bool:
+	return telegraph and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.is_attack() and not fsm.charging
+
+
+## The clip time the wind-up is posed at: for a telegraphing fighter the coil is reached at TELE_REACH of the
+## wind-up (a light one fast out of guard, a heavy one heaving up) and held there; otherwise the FSM's clock.
+func _tele_t(c: Dictionary) -> float:
+	if not _tele_on():
+		return fsm.clip_t
+	var w := maxf(float(c.get("windup", 0.2)), 0.001)
+	var x := clampf(fsm.clip_t / w / (TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT), 0.0, 1.0)
+	var k := smoothstep(0.0, 1.0, x) if telegraph_heavy else 1.0 - pow(1.0 - x, 3.0)
+	return w * k
+
+
+## A telegraphing swing's coil share x (0..1), hold y (0..1) and weight z: 1 through the wind-up, let go over the
+## first 60 % of the live edge. Zero for anyone else.
+func _tele_carry(c: Dictionary) -> Vector3:
+	if not telegraph or fsm == null or not fsm.is_attack() or fsm.charging:
+		return Vector3.ZERO
+	var w := maxf(float(c.get("windup", 0.2)), 0.001)
+	if fsm.state == ActionFSM.State.WINDUP:
+		return Vector3(_tele_t(c) / w, _tele_hold(c), 1.0)
+	var a1 := float((c.get("active", [w, w + 0.1]) as Array)[1])
+	return Vector3(1.0, 1.0, 1.0 - smoothstep(w, w + (a1 - w) * 0.6, fsm.clip_t))
+
+
+## 0..1 through the held moment (0 until the coil is reached).
+func _tele_hold(c: Dictionary) -> float:
+	if not _tele_on():
+		return 0.0
+	var w := maxf(float(c.get("windup", 0.2)), 0.001)
+	var r := TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT
+	return clampf((fsm.clip_t / w - r) / (1.0 - r), 0.0, 1.0)
 
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.

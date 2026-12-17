@@ -3,7 +3,7 @@ extends SceneTree
 ## wrap her barrel (every point of the leg's bone line clear of her) with the feet at the stirrups, the same
 ## stirrup place for the seated, posting and forward-seat poses (the feet stay in the irons; the knees work).
 ## Prints the angles to paste into rig_style_defaults.gd (left leg; the right is its mirror).
-## Run: godot --headless --path game --script res://tools/combat_anim/ride_fit.gd
+## Run: godot --headless --path game --script res://mounts/tests/ride_fit.gd
 
 const S := 1.0 / 16.0
 ## Feet (ankle joints) in her frame, voxels from the saddle marker's centre (+x her left, +y up, +z forward).

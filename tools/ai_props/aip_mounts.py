@@ -127,7 +127,7 @@ def _tack(s, sp, pose):
                 s.put(side * (widths[y] + 1), y, z, "leather")
         # Stirrup leather and iron hanging from the skirt, short (combat-anim round two): the rider's legs are
         # Barony-short, so the irons hang where his feet are when he sits astride (heels in the irons).
-        # The irons ride just outside the skirt, level with its hem (game/tools/combat_anim/ride_fit.gd).
+        # The irons ride just outside the skirt, level with its hem (game/mounts/tests/ride_fit.gd).
         x = side * (widths[top - 3] + 2)
         s.put(x, top, 1, "leather_d")
         s.box(x, top - 2, 0, x, top - 2, 2, "iron")
