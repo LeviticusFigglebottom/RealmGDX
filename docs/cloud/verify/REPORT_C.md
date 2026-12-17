@@ -8,13 +8,19 @@ and the session-3 log/baseline files outside git were lost, so session-3 numbers
 
 | Head / tip | core (N/M) | data_tools | overhaul_checks | full | Notes |
 |---|---|---|---|---|---|
-| integration `e5dcbf03` (baseline) | running since 12:50 | pending | pending | after steps 1-4 | shipped_cache_check PASS, 13/13 files byte-identical to a Linux bake (F13) |
+| integration `e5dcbf03` (baseline) | running since 12:50: 24 done at 13:01, 0 failures | **56/56** (55 + the new script_error_check gate) | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | after steps 1-4 | shipped_cache_check PASS, 13/13 files byte-identical to a Linux bake (F13) |
 | integration `5b5e526d` | not run (integration moved to e5dcbf03 before the toolchain rebuild finished) | **56/56** (55 + the new script_error_check gate) | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | after steps 1-4 | runner with the script-error rule (F8) |
 | integration `11bc98df` *(helper)* | 84/114 done, 0 exit failures; 1 script-error failure (test_valley_load_stress, F11) | 55/55 | exit 0, pytest 67/67 | - | superseded by 5b5e526d |
 | prod-combat-feel `184b168b` | - | 54/55 | - | - | fork_drift doc (1461 -> 1463) |
+| prod-creator `e1f296b8` (unchanged since session 2) | - | 54/55 | - | - | fork_drift doc (1452 -> 1455), as F3 |
+| prod-creatures `9925c8f8` | queued | 54/55 | - | - | fork_drift doc (1468 -> 1484) |
+| prod-people `79815131` | - | 52/55 | - | - | fork_drift doc (1469 -> 1491); save_audit tests + mapping: `figure_stage.gd::_run` and `head_stage.gd::_run` binary writes unmapped (F6, still open) |
+| prod-weapons `30b0d8c5` | - | 52/55 | - | - | fork_drift doc; save_audit x2: the same two people tools (weapons merged people's work through combat-anim) |
+| prod-combat-anim `1abcc06f` (tip moved to `80fc3e66`, rerun queued) | - | 52/55 | - | - | fork_drift doc (1466 -> 1488); save_audit x2: same two people tools |
+| prod-perf `bc09d726` (now contained in integration via `10e5a20c`) | - | 52/55 | - | - | fork_drift doc; save_audit x2 (`shipped_cache.gd::bake_copy`, `bake_shipped_cache.gd::_run` unmapped); **fixed** by `10e5a20c` "SAVES rows for the shipped caches", integration e5dcbf03 data_tools 56/56 |
 
-Trial merge on `5b5e526d`: see "F12" below (7 unmerged tips; prod-ui, prod-mount-b, prod-scenes, prod-first-look are
-contained in integration).
+Trial merge on `5b5e526d`, rechecked on `e5dcbf03` with the 13:00 tips: see F12 (prod-perf is now contained too; same conflicts).
+Data_tools on a tip is "N/55" because the tips do not carry this lane's new script_error_check gate.
 
 ## Summary (session 3, 2026-12-17, newest first)
 
@@ -383,3 +389,5 @@ then every pair (`git merge-tree` on integration + A, then B).
 
   content_version 1 both sides; no file missing or extra. No mismatch, so no offsets to give. The bake is
   platform-independent here (float formatting, ordering and compression all agree between Windows and Linux).
+- Recheck on `e5dcbf03` (13:00 UTC tips: people `79815131`, combat-anim `80fc3e66`, weapons `30b0d8c5`; prod-perf
+  `10e5a20c` is now contained): the same files conflict, the same pairs. Nothing new.
