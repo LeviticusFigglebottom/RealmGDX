@@ -177,7 +177,7 @@ func _build_terrain() -> void:
 const RING_CELL := 8.0
 const RING_N := 256
 const RING_STEP := 4.0
-const RING_LEAN := 0.35      # a step's side is lit as the slope it belongs to: lit as a wall, every step turned from
+const RING_LEAN := 0.05      # a step's side is lit as the slope it belongs to: lit as a wall, every step turned from
                              # the sun was a dark dash, row upon row across the mountain
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
@@ -251,7 +251,7 @@ func _build_far_ring() -> void:
 			var y2 := float(h2) * RING_STEP
 			var xa := float(i2) * RING_CELL - 1024.0
 			var xb := xa + RING_CELL
-			var sc: Color = top[i2] * 0.96
+			var sc: Color = top[i2] * 0.985
 			var nbs: Array[int] = [
 				(row[i2 - 1] if i2 > 0 else h2), (row[i2 + 1] if i2 < RING_N - 1 else h2),
 				((rows[j - 1] as PackedInt32Array)[i2] if j > 0 else h2), ((rows[j + 1] as PackedInt32Array)[i2] if j < RING_N - 1 else h2)]
@@ -286,7 +286,7 @@ func _build_far_ring() -> void:
 	LoadTrace.add("far_ring.quads_mesh", lt)
 
 
-## A far-ring cell's top colour (its sides are this * 0.96). Pure; the ring's worker rows call it.
+## A far-ring cell's top colour (its sides are this * 0.985). Pure; the ring's worker rows call it.
 static func _ring_colour(h: int, i: int, j: int, cols: PackedColorArray, haze: Color) -> Color:
 	var y := float(h) * RING_STEP
 	# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).

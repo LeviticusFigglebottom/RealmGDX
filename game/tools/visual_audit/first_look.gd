@@ -60,7 +60,7 @@ func _run() -> void:
 		quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(String(_a.out))
-	var tmp := OS.get_user_data_dir().path_join("first_look_tmp")
+	var tmp := OS.get_user_data_dir().path_join("first_look_tmp_%d" % OS.get_process_id())   # its own: two captures may run side by side
 	DoorTest._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	root.mode = Window.MODE_WINDOWED
@@ -127,6 +127,7 @@ func _run() -> void:
 		await _resume(v)
 	if _wants("talk"):
 		await _talk(v)
+	DoorTest._rm_tree(tmp)
 	print("first_look: done")
 	quit(0)
 
