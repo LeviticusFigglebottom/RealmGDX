@@ -488,3 +488,24 @@ izc7iu, creator and the vx9ycs threads are contained. Alone, in sequence and eve
   1.4/1.0/0.7 m for one where the board is nearer than any resident), scenes `8c5c8471` calls its own `_clear_side()`
   helper (auto-merged further down). Resolution: one of them; scenes owns the hamlet, so its `_clear_side()` line,
   dropping cloud I's loop, then run the suite twice (it is a core row on this branch now).
+
+### F8b. Script-error rule: finished, in both runners (task 3, INBOX 05:02)
+
+- One implementation, `tools/script_error_check/script_error_check.py`, called by both runners:
+  `tools/ci/run_godot_headless_ci.sh` (greps the suite's captured output) and `tools/ci/run_godot_headless_ci.ps1`
+  (passes `--log-file <tmp>` to Godot and checks that file; the .ps1 prints `FAIL (script error)` and fails the run).
+  A Godot suite that exits 0 but logged `SCRIPT ERROR` / `Parse Error` / `Failed to load script` / `Compile Error`
+  fails unless `tools/ci/script_error_allowlist.txt` has a row for that suite (suite TAB regex TAB reason; no
+  wildcard, a row without a reason stops the run). The checker's pytest suite is a data_tools gate (56 gates on this
+  branch, 55 on integration).
+- Verified on Linux with real Godot: `tools/script_error_check/selftest_godot.sh` **7/7** on `0df08346` (parse error +
+  exit 0 fails; runtime error + exit 0 fails; clean passes; exit 1 fails; a row lets its own suite pass; a row does not
+  cover another suite; a row without a reason stops the runner). This session gave the self-test a `SELFTEST_TIMEOUT`
+  (default 900 s): its fixed 120 s guard expired while the slot wrapper was still waiting for a slot.
+- **The .ps1 half is untested on Windows** (no PowerShell here). Note for the PC: the rule needs Python even with
+  `-SkipPython` (it runs `python -I -B` per suite; the runner stops at the start if the allow-list check cannot run).
+- **Suites that need the allow-list today: none.** No script-error line in any log of this session: the 54 core suites
+  on `0df08346`, the people / creatures / scenes tip deltas, and (as they come) the `292dada3` runs. F11
+  (`test_valley_load_stress`, a static torn down under a worker at exit) did not recur on e5dcbf03 or 0df08346; it
+  was intermittent, so a recurrence will now show as `FAIL (script error, exit 0)`: the owner (prod-perf) should fix
+  the exit race rather than allow-list it. The allow-list therefore ships with its header only.

@@ -10,7 +10,8 @@
 # then reruns se_probe_parse with an allow-list row for it (-> PASS) and se_probe_runtime with the same row
 # (another suite: -> still FAIL), proving a row is pinned to its suite.
 #
-# Usage: bash tools/script_error_check/selftest_godot.sh [--godot PATH]      (on the cloud box: through gslot)
+# Usage: bash tools/script_error_check/selftest_godot.sh [--godot PATH]      (on the cloud box: through the slot wrapper)
+# SELFTEST_TIMEOUT (default 900 s) is the per-run guard; it includes the time a slot wrapper waits for a slot.
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -66,7 +67,7 @@ runner() {  # runner OUT_NAME SUITE...
   local out="$WORK/$1.txt"; shift
   local ex=() s
   for s in "$@"; do ex+=(--extra "$s=$RES/$s.gd"); done
-  bash "$RUNNER" "${GODOT_ARGS[@]}" -q --timeout 120 --logs "$WORK/logs_$RANDOM" "${ex[@]}" > "$out" 2>&1
+  bash "$RUNNER" "${GODOT_ARGS[@]}" -q --timeout "${SELFTEST_TIMEOUT:-900}" --logs "$WORK/logs_$RANDOM" "${ex[@]}" > "$out" 2>&1
 }
 
 # Rename probes to their suite names so --extra NAME=res://.../NAME.gd lines up.
