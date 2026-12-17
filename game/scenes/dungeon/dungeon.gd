@@ -85,6 +85,7 @@ var dungeon_collision_shape_count := 0
 var dungeon_backface_shape_count := 0
 var local_slot: int = 0
 var reliquary_bridge: DungeonReliquaryBridge = null
+var vault_fight: VaultFight = null              # lane scenes: the skeletons (mount_vault_fight)
 var hazards_warden: DungeonHazardsWarden = null
 var alcove_sanctuary: DungeonAlchemyAlcove = null
 var mount_vault_hud := true                    # WS8: the shared WorldHudOrchestrator (DungeonWorldHud)
@@ -466,6 +467,16 @@ func _build_reliquary_bridge() -> void:
 		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
 	})
 	reliquary_bridge.panel_closed.connect(_on_reliquary_panel_closed)
+
+
+## Lane scenes: the vault's skeletons (VaultFight), mounted only when asked until the hero's swing reaches them
+## (DungeonFight, next): the frame tools and tests call this. Returns VaultFight.setup's summary.
+func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
+	if vault_fight != null and is_instance_valid(vault_fight):
+		return vault_fight.summary
+	vault_fight = VaultFight.new()
+	add_child(vault_fight)
+	return vault_fight.setup(self, DungeonReliquaryBridge.DEFAULT_SEED, build_visuals)
 
 
 func is_reliquary_open() -> bool:

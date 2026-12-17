@@ -227,6 +227,9 @@ static func _dead(rec: Dictionary, b: Dictionary, dt: float, now: float, corpse_
 		var f := clampf(u, 0.0, 1.0)
 		if waiting and float(rec.rise_at) - now < 2.5 and t > 1.0:
 			f -= absf(sin(now * 9.0 + float(rec.uid))) * 0.012          # the bones twitch: they will rise
+		if bool(rec.get("waking", false)) and float(rec.rise_at) - now < 1.0:
+			# Woken bones (the vault): a second of plain stirring before they stand, the warning the player gets
+			f -= absf(sin(now * 13.0 + float(rec.uid) * 2.1)) * 0.09 * (1.0 - clampf(float(rec.rise_at) - now, 0.0, 1.0) * 0.5)
 		return [Transform3D(basis * Basis(Vector3.RIGHT, float(b.lean)), pos), Color(float(b.arm), float(b.twist), 0.0, f)]
 	var over := minf(u * u, 1.0)
 	if u > 1.0:

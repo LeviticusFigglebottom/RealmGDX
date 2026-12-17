@@ -42,6 +42,7 @@ var _dp_ab := false
 var _headings := false
 ## waypost: in the hamlet (through the launcher), a frame of the waypost from 4 m, its arms readable.
 var _waypost := false
+var _vault_fight := false
 var _rows: Array = []
 
 
@@ -77,6 +78,8 @@ func _initialize() -> void:
 			_headings = true
 		elif a == "waypost":
 			_waypost = true
+		elif a == "vault_fight":
+			_vault_fight = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -492,6 +495,9 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	if _vault_fight:
+		await _vault_fight_frames(w)
+		return
 	var hero: Node3D = w.get("vault_hero")
 	var hpc: Object = w.get("vault_hero_pc")
 	if hpc != null:
@@ -590,6 +596,68 @@ func _dungeon(w: Node) -> void:
 	w.set("_yaw", y2)
 	w.call("_apply_look")
 	await _breakdown(w, "hall")
+
+
+## The vault's skeletons (VaultFight): the bones lying, the first seal set at the altar, the stirring, the rise, the
+## opening of the fight, then each skeleton up close. The camera is placed by hand (camera_override).
+func _vault_fight_frames(w: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	var summ: Dictionary = w.call("mount_vault_fight", true)
+	print("scenes_lane: VAULT_FIGHT mount ms=%d %s" % [Time.get_ticks_msec() - t0, str(summ).left(400)])
+	var vf: Node = w.get("vault_fight")
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if vf == null or hero == null or hpc == null:
+		print("scenes_lane: VAULT_FIGHT not mounted")
+		return
+	hpc.set("input_enabled", false)
+	var best: DungeonBestiary = vf.get("bestiary")
+	var ap: Vector3 = w.call("get_reliquary_altar_position")
+	var sp: Dictionary = w.call("dungeon_safe_spawn", ap + Vector3(1.0, 0.4, 0.9))
+	if bool(sp.get("ok", false)):
+		hero.global_position = sp["position"]
+		w.call("notify_body_teleported", hero, hero.global_position)
+	var mid := Vector3.ZERO
+	for rec: Dictionary in best.occupants:
+		mid += best.cell_to_world(rec.cell as Vector3)
+		print("scenes_lane: VAULT_FIGHT bones %s at %s, %.1f m from the hero" % [String(rec.id), str(best.cell_to_world(rec.cell as Vector3)),
+			best.cell_to_world(rec.cell as Vector3).distance_to(hero.global_position)])
+	mid /= maxf(1.0, float(best.occupants.size()))
+	var cam: Camera3D = hpc.get("cam")
+	hpc.set("camera_override", true)
+	var from_hero := func() -> void:
+		var d := mid - hero.global_position
+		d.y = 0.0
+		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+		cam.global_position = hero.global_position - d * 2.6 + Vector3(0, 2.1, 0)
+		cam.look_at(mid + Vector3(0, 0.6, 0), Vector3.UP)
+	from_hero.call()
+	await _frames(12)
+	await _save("vault_fight_01_bones")
+	var rb: Object = w.get("reliquary_bridge")
+	rb.call("action_inspect_rune_obelisk", 0)
+	rb.call("action_turn_rune_ring", 0, 0, 1)
+	rb.call("action_align_rune_obelisk", 0)
+	print("scenes_lane: VAULT_FIGHT seal %s state %s" % [str(rb.call("get_puzzle_progress").get("locks_engaged")), str(vf.call("state"))])
+	await _seconds(0.5)
+	from_hero.call()
+	await _save("vault_fight_02_stirring")
+	await _seconds(0.9)
+	await _save("vault_fight_03_rising")
+	await _seconds(1.6)
+	from_hero.call()
+	await _save("vault_fight_04_opening")
+	print("scenes_lane: VAULT_FIGHT after %s hero_hp=%s" % [str(vf.call("state")), str(hero.get("vitals").get("hp") if hero.get("vitals") != null else "?")])
+	var k := 0
+	for rec: Dictionary in best.occupants:
+		var at: Vector3 = rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3))
+		var yaw := float(rec.get("drawn_yaw", rec.yaw))
+		cam.global_position = at + Vector3(sin(yaw) * 1.9, 1.25, cos(yaw) * 1.9)
+		cam.look_at(at + Vector3(0, 0.95, 0), Vector3.UP)
+		await _frames(4)
+		await _save("vault_fight_05_skeleton_%d" % k)
+		k += 1
+	hpc.set("camera_override", false)
 
 
 ## Draw calls of each drawn node near the camera (hide it: its whole cost; shadow casting off: its shadow passes).
