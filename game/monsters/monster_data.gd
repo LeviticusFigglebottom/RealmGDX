@@ -51,6 +51,15 @@ var load_errors: Array[String] = []
 
 static func _read_json(rel_path: String) -> Dictionary:
 	var full := _DataRoot.dir().path_join(rel_path)
+	if DataPacks.has_overlay(rel_path):
+		# A theme override or a data pack touches this file: take the layered document
+		# (docs/prod/packs/DESIGN.md). Untouched files are read below exactly as before.
+		var merged: Variant = DataPacks.load_json(rel_path)
+		if merged == null:
+			return {"_error": "cannot_open:" + full}
+		if typeof(merged) != TYPE_DICTIONARY:
+			return {"_error": "json_root_not_dict:" + rel_path}
+		return merged
 	var f := FileAccess.open(full, FileAccess.READ)
 	if f == null:
 		return {"_error": "cannot_open:" + full}

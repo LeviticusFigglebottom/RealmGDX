@@ -708,3 +708,59 @@ func _test_migrated_loaders() -> void:
 	DataPacks.reset()
 	var reg2 := MatterRegistry.new().load_all()
 	_check(not reg2.has("pack_glass") and reg2.count() == count_before, "loader.matter.core_again_without_pack")
+
+	# MonsterData (data/monsters/*.json)
+	var md0 := MonsterData.new()
+	var md0_res := md0.load_all()
+	var species0 := md0.species.size()
+	var sp_doc := DataRoot.load_json("monsters/species.json") as Dictionary
+	var first_species := String((sp_doc["species"] as Dictionary).keys()[0])
+	var beast := ((sp_doc["species"] as Dictionary)[first_species] as Dictionary).duplicate(true)
+	var mon_pack := _make_pack("loaders", "monster_pack", {"monsters/species.json": {"species": {"pack_beast": beast}}})
+	DataPacks.configure({"pack_dirs": [mon_pack]})
+	var md1 := MonsterData.new()
+	var md1_res := md1.load_all()
+	_check(bool(md1_res["ok"]) == bool(md0_res["ok"]) and md1.species.has("pack_beast") and md1.species.size() == species0 + 1,
+			"loader.monsters.sees_pack_species", "%d vs %d" % [md1.species.size(), species0])
+	_check(_json(md1.lairs) == _json(md0.lairs), "loader.monsters.untouched_file_identical")
+	DataPacks.reset()
+	var md2 := MonsterData.new()
+	md2.load_all()
+	_check(_json(md2.species) == _json(md0.species), "loader.monsters.core_again_without_pack")
+
+	# PeopleData.data (data/dialogue/*.json and the theme's dialogue and culture files)
+	PeopleData._cache.clear()
+	var topics0 := _json(PeopleData.data("dialogue/topics.json"))
+	_check(topics0 == _json(DataRoot.load_json("dialogue/topics.json")), "loader.people.core_identical")
+	var first_topic := String(((DataRoot.load_json("dialogue/topics.json") as Dictionary)["topics"] as Array)[0]["id"])
+	var talk_pack := _make_pack("loaders", "talk_pack", {"dialogue/topics.json": {"topics": [{"id": first_topic, "$pack": "remove"}]}})
+	DataPacks.configure({"pack_dirs": [talk_pack]})
+	PeopleData._cache.clear()
+	_check(not _ids((PeopleData.data("dialogue/topics.json") as Dictionary)["topics"]).has(first_topic), "loader.people.sees_pack_removal")
+	_check(_json(PeopleData.data("dialogue/voice.json")) == _json(DataRoot.load_json("dialogue/voice.json")),
+			"loader.people.untouched_file_identical")
+	DataPacks.reset()
+	PeopleData._cache.clear()
+	_check(_json(PeopleData.data("dialogue/topics.json")) == topics0, "loader.people.core_again_without_pack")
+	PeopleData._cache.clear()
+
+	# CombatData.file (data/combat/*.json)
+	CombatData._cache.clear()
+	var perks0 := _json(CombatData.combat("perks"))
+	_check(perks0 == _json(DataRoot.load_json("combat/perks.json")), "loader.combat.core_identical")
+	var first_perk := String(((DataRoot.load_json("combat/perks.json") as Dictionary)["perks"] as Array)[0]["id"])
+	var perk_pack := _make_pack("loaders", "perk_pack", {
+		"combat/perks.json": {"perks": [{"id": first_perk, "pack_note": "tuned"}, {"id": "perk.pack.extra", "family": "blade"}]},
+		"config/schema.json": {"knobs": []},
+	})
+	DataPacks.configure({"pack_dirs": [perk_pack]})
+	CombatData._cache.clear()
+	var perks := CombatData.combat("perks")["perks"] as Array
+	_check(String(_row(perks, first_perk).get("pack_note", "")) == "tuned" and _ids(perks).back() == "perk.pack.extra",
+			"loader.combat.sees_pack_rows")
+	_check(_json(CombatData.file("config/schema.json")) == _json(DataRoot.load_json("config/schema.json")),
+			"loader.combat.config_stays_closed")
+	DataPacks.reset()
+	CombatData._cache.clear()
+	_check(_json(CombatData.combat("perks")) == perks0, "loader.combat.core_again_without_pack")
+	CombatData._cache.clear()
