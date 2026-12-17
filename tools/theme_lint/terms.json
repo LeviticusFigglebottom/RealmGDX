@@ -1,5 +1,5 @@
 {
-  "doc": "Fantasy theme vocabulary the theme lint looks for in string literals of core code, planners and UI (docs/prod/theme/AUDIT.md). One group per kind of assumption; 'category' is noun or rule. Terms match whole words inside a literal, where '_', '-', '/', '.', digits and spaces separate words, case-insensitive. Add terms here, not in the script. Words that are also plain English or Godot API (keep, mail, plate, press, mint, realm, lord, light, guard, bank, sir, scroll) are left out on purpose: they would drown the signal.",
+  "doc": "Fantasy theme vocabulary the theme lint looks for in string literals of core code, planners and UI (docs/prod/theme/AUDIT.md). One group per kind of assumption; 'category' is noun or rule. Terms match whole words inside a literal, where '_', '-', '/', '.', digits and spaces separate words, case-insensitive. Add terms here, not in the script. Words that are also plain English or Godot API (keep, mail, plate, press, mint, realm, lord, light, guard, bank, sir, scroll) are left out on purpose: they would drown the signal. Grown at the 187b7e51 spot-check (docs/prod/theme/AUDIT.md 'Spot-check'): metalworking and wheeled transport (forge, foundry, ingot, wagon, cart, carriage), armour, the prehistoric pack's forbidden_fantasy_terms that were missing (copper, silver, bread, church, mana), emperor and throne. Left out as theme-neutral or present in a prehistoric world: wolf, bandit, shrine, temple, market, tower, dungeon, brick, glass (a surface id), grain (also a material and texture word; the grain good id is AUDIT finding 12), spell and magic (the prehistoric pack has shamanism).",
   "groups": {
     "structure": {
       "category": "noun",
@@ -39,7 +39,9 @@
         "keep_tower",
         "curtain_wall",
         "almshouse",
-        "mint_house"
+        "mint_house",
+        "church",
+        "churches"
       ]
     },
     "role": {
@@ -115,7 +117,12 @@
         "staff_of",
         "musket",
         "horseshoe",
-        "parchment"
+        "parchment",
+        "armour",
+        "armor",
+        "armoury",
+        "armory",
+        "bread"
       ]
     },
     "species": {
@@ -178,7 +185,9 @@
         "mortgage",
         "coppers",
         "bankers",
-        "counting_house"
+        "counting_house",
+        "copper",
+        "silver"
       ]
     },
     "feudal": {
@@ -211,7 +220,10 @@
         "chivalric",
         "papal",
         "diocese",
-        "parish"
+        "parish",
+        "emperor",
+        "emperors",
+        "throne"
       ]
     },
     "tech": {
@@ -232,7 +244,26 @@
         "cannons",
         "stained_glass",
         "ironwork",
-        "wrought"
+        "wrought",
+        "forge",
+        "forges",
+        "foundry",
+        "ingot",
+        "ingots",
+        "wagon",
+        "wagons",
+        "cart",
+        "carts",
+        "carriage",
+        "carriages"
+      ]
+    },
+    "magic": {
+      "category": "rule",
+      "terms": [
+        "mana",
+        "spellbook",
+        "spellbooks"
       ]
     }
   },
