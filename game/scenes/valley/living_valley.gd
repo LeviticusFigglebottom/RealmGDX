@@ -2441,6 +2441,8 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
 		return
+	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
