@@ -224,6 +224,10 @@ required. Knobs registered at run time through `register_dynamic_knob` are outsi
 
 GATES_BLOCK
 
+Progress note (WIP, 14:00 UTC): on `53d2d4c7` (integration `aa8059c2` merged) data_tools 60/60, overhaul_checks exit 0
+(pytest 67/67), mod_lint 152/152; core list running (36 of 116 done, 0 failures); pack suites, shipped_cache_check and
+the trial-merge suites are queued for a Godot slot.
+
 ## Shared files edited
 
 This session:
