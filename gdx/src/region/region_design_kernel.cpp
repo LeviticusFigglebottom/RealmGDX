@@ -33,7 +33,7 @@ inline double vnoise(double x, double z, int64_t s) {
 	return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0;
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0;
 constexpr int NP = 9;
 
 } // namespace
@@ -157,8 +157,9 @@ void RegionDesignKernel::road(double x, double z, Out &o) const {
 }
 
 void RegionDesignKernel::country(double x, double z, Out &o) const {
-	double wx = x + (vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed + 641) - 0.5) * 36.0;
-	double wz = z + (vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed + 643) - 0.5) * 36.0;
+	double amp = 36.0 + maxd(maxd(std::fabs(x), std::fabs(z)) - half, 0.0) * 0.9;
+	double wx = x + (vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed + 641) - 0.5) * amp;
+	double wz = z + (vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed + 643) - 0.5) * amp;
 	const int n = bn, k = bk;
 	const uint8_t *B = bio.ptr();
 	const double *P = bparam.ptr();
@@ -187,34 +188,46 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 	o.rough = acc[8];
 }
 
-double RegionDesignKernel::rise(double x, double z, double out) const {
-	if (out <= 0.0) return 0.0;
+double RegionDesignKernel::rise(double x, double z) const {
+	double qx = maxd(std::fabs(x) - (half - CORNER_M), 0.0);
+	double qz = maxd(std::fabs(z) - (half - CORNER_M), 0.0);
+	double out = std::sqrt(qx * qx + qz * qz) - CORNER_M;
+	if (out <= -80.0) return 0.0;
+	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
+	double o2 = out + 30.0 + wander;
+	if (o2 <= 0.0) return 0.0;
 	double gap = 0.0;
 	const double *G = gaps.ptr();
 	for (int g = 0; g < (int)gaps.size(); g += 7) {
 		double rx_ = x - G[g], rz_ = z - G[g + 1];
 		double along = rx_ * G[g + 2] + rz_ * G[g + 3];
 		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2]);
-		double v = (1.0 - ss(G[g + 4], G[g + 5], lat)) * ss(-80.0, -20.0, along) * G[g + 6];
+		double v = (1.0 - ss(G[g + 4], G[g + 5], lat)) * ss(-140.0, -60.0, along) * G[g + 6];
 		if (v > gap) gap = v;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
-	double first = ss(16.0, 118.0, out) * (40.0 + n1 * 30.0);
+	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
+	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
-	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 48.0;
-	double alpine = ss(110.0, 720.0, out) * (58.0 + ridged);
+	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
+	double alpine = ss(110.0, 720.0, o2) * (58.0 + ridged);
 	return (first + alpine) * (1.0 - gap);
 }
 
 double RegionDesignKernel::height(double x, double z, Out &o) const {
-	double cheb = maxd(std::fabs(x), std::fabs(z));
-	double t = ss(0.0, skirt, cheb - HALF_B);
-	o.t = t;
 	river(x, z, o);
 	country(x, z, o);
 	double edge = o.edge;
 	double h = elev(x, z);
+	double t = 1.0, bh = 0.0;
+	double bdx = maxd(std::fabs(x) - HALF_B, 0.0), bdz = maxd(std::fabs(z) - HALF_B, 0.0);
+	double bd = std::sqrt(bdx * bdx + bdz * bdz);
+	if (bd < BLEND_MAX_M) {
+		bh = bel_height(x, z);
+		t = ss(0.0, clampd(std::fabs(bh - h) * 7.0, skirt, BLEND_MAX_M), bd);
+	}
+	o.t = t;
 	double meso = fb(x * 0.0071 + 41.0, z * 0.0071 - 23.0, 3, 211) - 0.5;
 	double med = fb(x * 0.019 + 7.4, z * 0.019 - 5.2, 3, 229) - 0.5;
 	double fine = fb(x * 0.048 - 1.8, z * 0.048 + 9.1, 2, 253) - 0.5;
@@ -236,8 +249,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	}
 	o.pad = pad;
 	h += det * (1.0 - pad);
-	if (pad > 0.0) h = h + (pad_y - h) * pad;
-	double rs_ = rise(x, z, cheb - half);
+	double rs_ = rise(x, z);
 	o.rise = rs_;
 	h += rs_;
 	o.water = NO_WATER;
@@ -255,11 +267,11 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		}
 	}
 	if (t < 1.0) {
-		double bh = bel_height(x, z);
 		double tr = t;
-		if (edge < 18.0) tr = t + (ss(0.0, 14.0, cheb - HALF_B) - t) * (1.0 - ss(BANK_M, 18.0, edge));
+		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
 		h = bh + (h - bh) * tr;
 	}
+	if (pad > 0.0) h = h + (pad_y - h) * pad;
 	return h;
 }
 
@@ -300,6 +312,11 @@ PackedFloat64Array RegionDesignKernel::heights(const PackedFloat64Array &xs, con
 	return out;
 }
 
+double RegionDesignKernel::height_at(double x, double z) const {
+	Out tmp;
+	return height(x, z, tmp);
+}
+
 PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	Out o = {};
 	double h = node(x, z, o);
@@ -315,4 +332,5 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("setup", "data"), &RegionDesignKernel::setup);
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
+	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
 }

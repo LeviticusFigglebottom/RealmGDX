@@ -35,6 +35,7 @@ class View:
 	var mat := PackedByteArray()         # material byte
 	var wat := PackedFloat32Array()      # water top or -1000
 	var tree := PackedByteArray()        # 1 oak, 2 birch, 3 pine, 4 undergrowth
+	var count := [0, 0, 0, 0, 0]
 
 
 func _initialize() -> void:
@@ -235,11 +236,16 @@ func _trees(v: View, pfld: RegionPageField, pr: Rect2) -> void:
 				code = 2
 			elif vname.begins_with("pine"):
 				code = 3
+			var blob := 1 if v.m >= 1.5 or code == 4 else int(round(1.5 / v.m))     # a crown some 3 m across
 			for xf: Transform3D in buckets[key]:
 				var i := int(floor((xf.origin.x - v.rect.position.x) / v.m))
 				var j := int(floor((xf.origin.z - v.rect.position.y) / v.m))
 				if i >= 0 and j >= 0 and i < v.w and j < v.h:
-					v.tree[j * v.w + i] = code
+					v.count[code] += 1
+				for dj in range(-blob + 1, blob):
+					for di in range(-blob + 1, blob):
+						if i + di >= 0 and j + dj >= 0 and i + di < v.w and j + dj < v.h and absi(di) + absi(dj) < blob * 2 - 1:
+							v.tree[(j + dj) * v.w + i + di] = code
 
 
 func _shade(v: View, i: int, j: int) -> float:
@@ -256,7 +262,7 @@ func _write(v: View, out_dir: String) -> void:
 	M.ensure_tables()
 	var ground := Image.create(v.w, v.h, false, Image.FORMAT_RGB8)
 	var relief := Image.create(v.w, v.h, false, Image.FORMAT_RGB8)
-	var tree_col := [Color.BLACK, Color8(28, 74, 30), Color8(150, 170, 60), Color8(14, 48, 40), Color8(92, 84, 60)]
+	var tree_col := [Color.BLACK, Color8(34, 92, 36), Color8(178, 196, 72), Color8(10, 44, 52), Color8(92, 84, 60)]
 	var lo := INF
 	var hi := -INF
 	for k in v.hgt.size():
@@ -310,7 +316,14 @@ func _write(v: View, out_dir: String) -> void:
 			_line(relief, v, cs[q], cs[(q + 1) % 4], sq[1])
 	ground.save_png(out_dir.path_join(v.name + "_ground.png"))
 	relief.save_png(out_dir.path_join(v.name + "_relief.png"))
-	print("view %s: %d x %d px at %.2f m, heights %.1f .. %.1f m" % [v.name, v.w, v.h, v.m, lo, hi])
+	var mats := {}
+	for k in v.mat.size():
+		mats[v.mat[k] >> 2] = int(mats.get(v.mat[k] >> 2, 0)) + 1
+	var shares: Array = []
+	for mk: int in mats:
+		if int(mats[mk]) * 200 > v.mat.size():
+			shares.append("%s %d%%" % [F.Mat.keys()[mk], int(mats[mk]) * 100 / v.mat.size()])
+	print("view %s: %d x %d px at %.2f m, heights %.1f .. %.1f m; trees oak %d, birch %d, pine %d, undergrowth %d; ground %s" % [v.name, v.w, v.h, v.m, lo, hi, v.count[1], v.count[2], v.count[3], v.count[4], ", ".join(shares)])
 
 
 static func _line(img: Image, v: View, a: Vector2, b: Vector2, col: Color) -> void:

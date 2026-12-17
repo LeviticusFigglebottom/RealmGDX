@@ -48,7 +48,7 @@ public:
 	void river(double x, double z, Out &o) const;
 	void road(double x, double z, Out &o) const;
 	void country(double x, double z, Out &o) const;
-	double rise(double x, double z, double out) const;
+	double rise(double x, double z) const;
 	double height(double x, double z, Out &o) const;
 	double node(double x, double z, Out &o) const;
 
@@ -56,6 +56,7 @@ public:
 	// (the height, then RegionDesign's O_* in order).
 	PackedFloat64Array heights(const PackedFloat64Array &xs, const PackedFloat64Array &zs) const;
 	PackedFloat64Array node_values(double x, double z) const;
+	double height_at(double x, double z) const;
 };
 
 } // namespace godot

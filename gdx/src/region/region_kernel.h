@@ -48,6 +48,10 @@ public:
 	static Array mesh_tiles(const Dictionary &field, const Dictionary &tables, const PackedInt32Array &tiles);
 	static PackedFloat32Array node_heights(const Dictionary &field, int ni0, int nj0, int nw, int nh, double mul);
 	static double vnoise(double x, double z, int64_t s);
+	// VoxelTerrainField._find_bumps for a page (RegionPageField): single cells standing above or sunk below all four
+	// neighbours in the tiles `ids`, never within `apron` cells of the page's border; flat [ci, cj, new height, ...]
+	// in the GDScript's order (tile by tile as listed, row by row).
+	static PackedInt32Array find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron);
 	// The version of this kernel's contract with the scripts (RegionPageField.KERNEL_ABI). Raise both together.
 	static int abi() { return 2; }
 

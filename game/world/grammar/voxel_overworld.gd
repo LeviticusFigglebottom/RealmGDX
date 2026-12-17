@@ -405,6 +405,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 			if fw < 0.3:
 				# Open country: trees gather in copses and along the road's far verge, not one by one.
 				p_tree = 0.42 if copse > 0.74 else (0.10 if (road > 5.0 and road < 9.0 and copse > 0.5) else 0.004)
+				if b.has("copse"):                       # region pages only: barer biomes keep fewer copses
+					p_tree *= float(b["copse"])
 			var roll := _h2(gi, gj, s + 3)
 			var mat := field.mat_at(x, z)
 			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB or mat == F.Mat.WET:

@@ -22,6 +22,7 @@ const KERNEL_ABI := 2                     # RegionKernel::abi() of the kernel th
 var page := Vector2i.ZERO
 var native: Object = null
 var native_design := true                 # false: the design grids from GDScript even with the kernel (A/B runs)
+var native_bumps := true                  # false: the bump scan from GDScript even with the kernel (A/B runs)
 var serial := false                       # true: the design rows run in this thread (a strip built inside a group task
                                           # must not wait for a group of its own: every pool thread may be waiting)
 var timings := {}
@@ -100,6 +101,16 @@ func build_page() -> void:
 
 
 func _find_bumps(only: Array = []) -> Array:
+	if native != null and native_bumps:
+		var ids := PackedInt32Array(only)
+		if ids.is_empty():
+			ids = PackedInt32Array(range(TILES * TILES))
+		var flat: PackedInt32Array = native.call(&"find_bumps", tiles_h, ids, APRON)
+		var out: Array = []
+		out.resize(flat.size() / 3)
+		for k in out.size():
+			out[k] = Vector3i(flat[k * 3], flat[k * 3 + 1], flat[k * 3 + 2])
+		return out
 	return super._find_bumps(only).filter(func(b: Vector3i) -> bool:
 		return b.x >= APRON and b.y >= APRON and b.x < N - APRON and b.y < N - APRON)
 
@@ -398,7 +409,9 @@ func _page_material(ci: int, cj: int, x: float, z: float, h: float, road: float,
 		mat = Mat.SAND if (h > wl + 0.3 or blob > 0.5) else Mat.GRAVEL
 		shade = 1 + (shade >> 1)
 	elif unit >= 4 or slope > 0.95:
-		mat = Mat.ROCK if (unit >= 6 or _h2(pi >> 1, pj >> 1, s + 9) > 0.35) else Mat.MOSS
+		# Steep ground: rock, with moss in broad patches (Belorgard draws these per 4 m block; over a whole
+		# mountainside that reads as a chequer).
+		mat = Mat.ROCK if (unit >= 6 or ValleyLandscapeBuilder._vnoise(x * 0.083 + 5.0, z * 0.083 - 11.0, s + 9) > 0.44) else Mat.MOSS
 	elif road < 0.9 and river > 0.5:
 		mat = Mat.VERGE
 	else:

@@ -91,7 +91,7 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 		mat = (hh > wl + 0.3 || blob > 0.5) ? SAND : GRAVEL;
 		shade = 1 + (shade >> 1);
 	} else if (unit >= 4 || sl > 0.95) {
-		mat = (unit >= 6 || h2(pi >> 1, pj >> 1, s + 9) > 0.35) ? ROCK : MOSS;
+		mat = (unit >= 6 || vnoise(x * 0.083 + 5.0, z * 0.083 - 11.0, s + 9) > 0.44) ? ROCK : MOSS;
 	} else if (rd < 0.9 && rv > 0.5) {
 		mat = VERGE;
 	} else {
@@ -542,6 +542,36 @@ Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const 
 	return out;
 }
 
+PackedInt32Array RegionKernel::find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron) {
+	std::vector<PackedInt32Array> keep;
+	const int32_t *hp[TILES * TILES];
+	keep.reserve(TILES * TILES);
+	for (int t = 0; t < TILES * TILES; t++) {
+		keep.push_back(tiles_h[t]);
+		hp[t] = keep.back().ptr();
+	}
+	auto H = [&](int ci, int cj) { return hp[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)]; };
+	std::vector<int32_t> out;
+	for (int k = 0; k < (int)ids.size(); k++) {
+		const int t = ids[k], ti = t % TILES, tj = t / TILES;
+		for (int j = 0; j < T; j++) {
+			const int cj = tj * T + j;
+			if (cj < apron || cj >= N - apron || cj == 0 || cj == N - 1) continue;
+			for (int i = 0; i < T; i++) {
+				const int ci = ti * T + i;
+				if (ci < apron || ci >= N - apron || ci == 0 || ci == N - 1) continue;
+				const int h = H(ci, cj), a = H(ci - 1, cj), b = H(ci + 1, cj), d = H(ci, cj - 1), e = H(ci, cj + 1);
+				if (h > a && h > b && h > d && h > e) {
+					out.push_back(ci); out.push_back(cj); out.push_back(MAX(MAX(a, b), MAX(d, e)));
+				} else if (h < a && h < b && h < d && h < e) {
+					out.push_back(ci); out.push_back(cj); out.push_back(MIN(MIN(a, b), MIN(d, e)));
+				}
+			}
+		}
+	}
+	return packed<PackedInt32Array>(out);
+}
+
 // --------------------------------------------------------------------------------------------------- design grids
 
 void RegionKernel::design_begin(const Ref<RegionDesignKernel> &design, int p_dg, double p_dx0, double p_dz0, int i0, int i1, int j0, int j1, double step) {
@@ -635,6 +665,7 @@ void RegionKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("design_rows", "ja", "jb"), &RegionKernel::design_rows);
 	ClassDB::bind_method(D_METHOD("design_end"), &RegionKernel::design_end);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("abi"), &RegionKernel::abi);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("find_bumps", "tiles_h", "ids", "apron"), &RegionKernel::find_bumps);
 	ClassDB::bind_method(D_METHOD("setup", "params"), &RegionKernel::setup);
 	ClassDB::bind_method(D_METHOD("cells", "ci0", "cj0", "nw", "nh"), &RegionKernel::cells);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("mesh_tiles", "field", "tables", "tiles"), &RegionKernel::mesh_tiles);

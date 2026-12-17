@@ -26,6 +26,8 @@ const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past 
 const WALL_M := 72.0                  # the unseen wall stands this far past the bounds, in the first rise
 const NO_WATER := -1000.0
 const RIVER_REACH_M := 40.0           # river buckets answer this far from the bank
+const CORNER_M := 260.0               # the climb past the bounds turns the valley's corners on this radius
+const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
 const COUNTRY_REL := "world/region_country.json"
 const NP := 9                         # numbers per biome in `bparam`
@@ -593,7 +595,10 @@ func _bel_height(x: float, z: float) -> float:
 
 ## 0 at Belorgard's border, 1 where the region's own design holds alone (the plan's skirt).
 func own_weight(x: float, z: float) -> float:
-	return _ss(0.0, skirt, maxf(absf(x), absf(z)) - HALF_B)
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_height(x, z, o)
+	return o[O_T]
 
 
 ## The water level of the stretch of river whose surface the plan puts at `s`: the river comes down in 0.25 m
@@ -664,8 +669,11 @@ func _road(x: float, z: float, o: PackedFloat64Array) -> void:
 ## What the biomes make of the place: o[O_FOREST] .. o[O_ROUGH] and the tree mix o[O_OAK] .. o[O_SPRUCE]. The plan's
 ## weights are read a little off the point (a slow wander), so biome borders do not follow the 20 m lattice.
 func _country(x: float, z: float, o: PackedFloat64Array) -> void:
-	var wx := x + (_vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed_val + 641) - 0.5) * 36.0
-	var wz := z + (_vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed_val + 643) - 0.5) * 36.0
+	# Past the bounds the plan has no samples (its edge value would streak straight outward): the wander widens with
+	# the distance, so the foothills carry the valley's biomes on in broken patches.
+	var amp := 36.0 + maxf(maxf(absf(x), absf(z)) - half, 0.0) * 0.9
+	var wx := x + (_vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed_val + 641) - 0.5) * amp
+	var wz := z + (_vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed_val + 643) - 0.5) * amp
 	var n := _bn
 	var k := _bk
 	var gx := clampf((wx - _borg) / _bcell, 0.0, float(n - 1))
@@ -714,10 +722,18 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	o[O_ROUGH] = acc8
 
 
-## How far the ground has climbed toward the mountains at a point `out` metres past the bounds (0 inside them).
-## A pass where a highroad leaves and a gorge where the river does stay low: `_gaps`.
-func _rise(x: float, z: float, out: float) -> float:
-	if out <= 0.0:
+## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
+## side of the plan's bounds (a square with rounded corners), in spurs and re-entrants rather than as a straight bank,
+## and is steep by the unseen wall. A pass where a highroad leaves and a gorge where the river does stay low: `_gaps`.
+func _rise(x: float, z: float) -> float:
+	var qx := maxf(absf(x) - (half - CORNER_M), 0.0)
+	var qz := maxf(absf(z) - (half - CORNER_M), 0.0)
+	var out := sqrt(qx * qx + qz * qz) - CORNER_M
+	if out <= -80.0:
+		return 0.0
+	var wander := (_fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0
+	var o2 := out + 30.0 + wander
+	if o2 <= 0.0:
 		return 0.0
 	var gap := 0.0
 	for g in range(0, _gaps.size(), 7):
@@ -725,27 +741,37 @@ func _rise(x: float, z: float, out: float) -> float:
 		var rz := z - _gaps[g + 1]
 		var along := rx * _gaps[g + 2] + rz * _gaps[g + 3]
 		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2])
-		var v := (1.0 - _ss(_gaps[g + 4], _gaps[g + 5], lat)) * _ss(-80.0, -20.0, along) * _gaps[g + 6]
+		var v := (1.0 - _ss(_gaps[g + 4], _gaps[g + 5], lat)) * _ss(-140.0, -60.0, along) * _gaps[g + 6]
 		if v > gap:
 			gap = v
 	var n1 := _fb(x * 0.0045, z * 0.0045, 3, 73)
-	var first := _ss(16.0, 118.0, out) * (40.0 + n1 * 30.0)
+	var spur := _fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347)
+	var first := _ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0)
 	var r1 := 1.0 - absf(_fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0)
 	var r2 := 1.0 - absf(_fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0)
-	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 48.0
-	var alpine := _ss(110.0, 720.0, out) * (58.0 + ridged)
+	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 40.0
+	var alpine := _ss(110.0, 720.0, o2) * (58.0 + ridged)
 	return (first + alpine) * (1.0 - gap)
 
 
 ## The region's design height at a point outside Belorgard's square. Fills o[O_EDGE .. O_T] on the way.
 func _height(x: float, z: float, o: PackedFloat64Array) -> float:
-	var cheb := maxf(absf(x), absf(z))
-	var t := _ss(0.0, skirt, cheb - HALF_B)
-	o[O_T] = t
 	_river(x, z, o)
 	_country(x, z, o)
 	var edge := o[O_EDGE]
 	var h := _elev(x, z)
+	# The blend from Belorgard's border value: over the plan's skirt, or wider where Belorgard's border stands far
+	# above or below the plan's ground, so that the join is never steeper than about 1 in 7 (the plan's own skirt
+	# would make a 20 m bank of Belorgard's west hills).
+	var t := 1.0
+	var bh := 0.0
+	var bdx := maxf(absf(x) - HALF_B, 0.0)
+	var bdz := maxf(absf(z) - HALF_B, 0.0)
+	var bd := sqrt(bdx * bdx + bdz * bdz)              # distance outside Belorgard's square (round at its corners)
+	if bd < BLEND_MAX_M:
+		bh = _bel_height(x, z)
+		t = _ss(0.0, clampf(absf(bh - h) * 7.0, skirt, BLEND_MAX_M), bd)
+	o[O_T] = t
 	# Detail under the lattice: rolling ground some 140 m and 50 m across, and a ripple; calmer by the river.
 	var meso := _fb(x * 0.0071 + 41.0, z * 0.0071 - 23.0, 3, 211) - 0.5
 	var med := _fb(x * 0.019 + 7.4, z * 0.019 - 5.2, 3, 229) - 0.5
@@ -768,10 +794,8 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				pad_y = _pads[p + 3]
 	o[O_PAD] = pad
 	h += det * (1.0 - pad)
-	if pad > 0.0:
-		h = h + (pad_y - h) * pad
 	# The climb to the mountains past the bounds.
-	var rise := _rise(x, z, cheb - half)
+	var rise := _rise(x, z)
 	o[O_RISE] = rise
 	h += rise
 	# The river: banks never under its surface, then the channel.
@@ -791,11 +815,12 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
 		# holds to within 14 m of the border (Belorgard's north rim stands over its own river: the stream ends at a
 		# rock step at the rim's foot rather than in sixty metres of dry gully).
-		var bh := _bel_height(x, z)
 		var tr := t
 		if edge < 18.0:
-			tr = t + (_ss(0.0, 14.0, cheb - HALF_B) - t) * (1.0 - _ss(BANK_M, 18.0, edge))
+			tr = t + (_ss(0.0, 14.0, bd) - t) * (1.0 - _ss(BANK_M, 18.0, edge))
 		h = bh + (h - bh) * tr
+	if pad > 0.0:
+		h = h + (pad_y - h) * pad
 	return h
 
 
@@ -856,6 +881,8 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 func sample_height(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return bel.sample_height(x, z)
+	if native != null:
+		return native.call(&"height_at", x, z)
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	return _height(x, z, o)
@@ -948,8 +975,9 @@ func sample_biome(x: float, z: float) -> Dictionary:
 		rock = lerpf(float(b["rock_weight"]), rock, t)
 		if _hash2(int(floor(x * 4.0)), int(floor(z * 4.0)), seed_val + 29) > t:
 			sp = String(b["tree_species"])
+	# Open country gathers its few trees in copses; how many of those stand follows the woods (a moor has few).
 	return {"forest_weight": forest, "rock_weight": rock, "tree_species": sp, "road_clear": rd > 1.8 and r_edge > 0.4,
-		"building_clear": o[O_PAD] < 0.5, "grass_weight": grass, "flower_weight": flower, "reed_weight": reed}
+		"copse": lerpf(1.0, clampf(w * 6.0, 0.04, 1.0), t), "building_clear": o[O_PAD] < 0.5, "grass_weight": grass, "flower_weight": flower, "reed_weight": reed}
 
 
 ## The dominant biome's id at a point (the plan's own sampling; the HUD and later lanes ask).

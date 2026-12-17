@@ -222,6 +222,7 @@ func _run() -> void:
 	_ok(float_bad == 0 and bank_bad == 0 and wet_cells > 0 and mid_bad == 0 and mid_n > 0, "water lies in its bed: %d wet cells, %d with no ground under the water, %d standing more than 0.5 m over a dry neighbour; along the river's middle the water is %.2f m deep at least (%d of %d places dry or under 0.5 m)" % [wet_cells, float_bad, bank_bad, mid_min, mid_bad, mid_n])
 	print("     known fault: north of Belorgard the river meets Belorgard's rim; over the skirt its middle is dry at %d of %d places" % [skirt_dry, skirt_n])
 	_river_and_edge(design)
+	_other_sizes(vw.landscape)
 	# ---- 4 streaming
 	await _streaming(vw)
 	print("REGION PAGES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -321,6 +322,10 @@ func _parity(design: RegionDesign) -> void:
 				bad += 1
 				print("     cells differ: tile %d part %d" % [tile, k])
 	_ok(bad == 0, "native cells equal GDScript's (7 tiles of the river page: native %.1f ms, GDScript %.0f ms a tile)" % [tn / 7000.0, tg / 7000.0])
+	var page_b := _page_with_borders(Vector2i(-1, 1), true)
+	page_b.native_bumps = false
+	page_b.build_page()
+	_ok(page.digest() == page_b.digest(), "the native bump scan leaves the page the GDScript's does (%s; scan and fix %d ms native, %d ms GDScript)" % [page.digest(), int(page.timings["bumps_ms"]), int(page_b.timings["bumps_ms"])])
 	var tables := {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	bad = 0
 	for who: Array in [[bel, [0, 7, 18, 27, 31, 36, 39, 63]], [page, [0, 24, 32, 36, 40, 7]]]:
@@ -506,32 +511,39 @@ func _river_and_edge(design: RegionDesign) -> void:
 			top = maxf(top, w)
 			bottom = minf(bottom, w)
 	_ok(rises == 0 and steps > 4, "the river never rises going downstream: from %.2f m down to %.2f m in %d steps (%d rises)" % [top, bottom, steps, rises])
-	# The bounds: all round, the ground at the unseen wall stands well above the ground at the bounds, except in a pass
-	# or the river's gorge; no flat wall of blocks (the first rise is a slope, not one step).
+	# The bounds: all round, somewhere between 80 m inside them and the unseen wall the ground climbs too steeply to
+	# walk (0.42 over 12 m: 1 m terraces), except in a pass or the river's gorge, which the wall alone closes; and it
+	# climbs as a slope, never as one wall of blocks.
 	var half := design.half
-	var low := 0
+	var open_ways := 0
 	var n := 0
+	var in_gap := 0
 	var worst_step := 0.0
-	var gaps := 0
+	var climb_sum := 0.0
 	for side in 4:
-		for k in range(-int(half), int(half) + 1, 16):
+		for k in range(-int(half) + 8, int(half), 16):
 			var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
 			var base := dir * half + Vector2(dir.y, dir.x).abs() * float(k)
-			var h0 := design.sample_height(base.x, base.y)
-			var at_wall := base + dir * D.WALL_M
-			var h1 := design.sample_height(at_wall.x, at_wall.y)
+			var gap := false
+			for g in range(0, design._gaps.size(), 7):
+				if base.distance_to(Vector2(design._gaps[g], design._gaps[g + 1])) < 170.0:
+					gap = true
+			if gap:
+				in_gap += 1
+				continue
 			n += 1
-			if h1 - h0 < 10.0:
-				low += 1
-			var before := h0
-			for d in range(2, 121, 2):
+			var hs: Array[float] = []
+			for d in range(-80, int(D.WALL_M) + 13, 2):
 				var q := base + dir * float(d)
-				var hq := design.sample_height(q.x, q.y)
-				worst_step = maxf(worst_step, absf(hq - before))
-				before = hq
-	for g in range(0, design._gaps.size(), 7):
-		gaps += 1
-	_ok(low * 5 < n and worst_step < 6.0, "the bounds are closed by a rise: at %d of %d places round them the ground at the wall is under 10 m above the bounds (%d passes and gorges); steepest 2 m of the first 120 m climbs %.1f m (no wall of blocks)" % [low, n, gaps, worst_step])
+				hs.append(design.sample_height(q.x, q.y))
+			var steep := 0.0
+			for q in hs.size() - 6:
+				steep = maxf(steep, (hs[q + 6] - hs[q]) / 12.0)
+				worst_step = maxf(worst_step, absf(hs[q + 1] - hs[q]))
+			if steep < 0.42:
+				open_ways += 1
+			climb_sum += hs[hs.size() - 7] - hs[0]
+	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass or gorge) the ground never gets too steep to walk before the unseen wall; mean climb to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, climb_sum / float(maxi(n, 1)), worst_step])
 	# Each highroad that leaves the valley climbs a pass: its bed rises past the bounds and stays rideable.
 	var passes := 0
 	var steep := 0.0
@@ -557,6 +569,50 @@ func _river_and_edge(design: RegionDesign) -> void:
 		if String(nd["id"]).begins_with("edge_"):
 			edge_nodes += 1
 	_ok(passes >= edge_nodes and edge_nodes > 0 and steep < 0.3 and climb_min > 1.0, "each of the %d highroads that leave the valley runs up a pass: the bed climbs at least %.1f m in its first 120 m past the bounds, never steeper than %.0f%%" % [edge_nodes, climb_min, steep * 100.0])
+
+
+## The smallest and the largest valley the plan can ask for: pages follow the bounds, borders still agree.
+func _other_sizes(landscape: ValleyLandscapeBuilder) -> void:
+	for size: String in ["tiny", "huge"]:
+		var plan := D.make_plan(rg.seed_val, [], 0, {"world.size": size})
+		var d := RegionDesign.new()
+		d.setup(landscape, rg.seed_val, plan, rg.use_native)
+		var open := d.open_pages()
+		var bad := 0
+		var n := 0
+		for p: Vector2i in [Vector2i(d.page_max, d.page_max), Vector2i(d.page_min, 0), Vector2i(1, d.page_min)]:
+			var f := RegionPageField.new()
+			f.setup_page(d, p, rg.seed_val, rg.use_native)
+			f.high_priority = true
+			for side in SIDES:
+				if (p + side) in open:
+					var nf := RegionPageField.new()
+					nf.setup_page(d, p + side, rg.seed_val, rg.use_native)
+					nf.high_priority = true
+					f.border[side] = nf.border_strip(-side)
+			RegionPager.close_corners(f.border)
+			f.build_page()
+			for side in SIDES:
+				var lone := RegionPageField.new()
+				lone.setup_page(d, p, rg.seed_val, rg.use_native)
+				lone.high_priority = true
+				var ls: Array = lone.border_strip(side)
+				var own: Array = RegionPager._strip_of(f, side)
+				n += 1
+				if ls[0] != own[0] or ls[1] != own[1]:
+					bad += 1
+		var rises := 0
+		var prev := INF
+		for q in d.river_spline.size():
+			var pt := d.river_spline[q]
+			if maxf(absf(pt.x), absf(pt.y)) <= 256.0:
+				continue
+			var w := d.water_at(pt.x, pt.y)
+			if w > prev + 0.0001:
+				rises += 1
+			prev = w
+		var side_n := d.page_max - d.page_min + 1
+		_ok(bad == 0 and rises == 0 and open.size() == side_n * side_n - 1 and d.ext >= d.half + D.EDGE_MARGIN_M, "a %s valley (%.0f m): pages %d..%d, open to %.0f m; %d of %d strips of three outer pages differ; the river rises %d times" % [size, d.half * 2.0, d.page_min, d.page_max, d.ext, bad, n, rises])
 
 
 # ------------------------------------------------------------------ 4 streaming
