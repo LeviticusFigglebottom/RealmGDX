@@ -522,11 +522,26 @@ func read_surface(key: String, si: int) -> void:
 	_mutex.unlock()
 
 
-## Main thread, after a prefab's last read: sites that need it may merge it from now on.
+## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
+## buffers on the card): every site merges from the surfaces read back, kept in memory for the next time a site's
+## block comes (STREAM_COST.md).
 func mark_key_ready(key: String) -> void:
 	_mutex.lock()
 	_ready[key] = true
+	if _prefabs.has(key) and _surfs.has(key):
+		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
+
+
+## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
+func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
+	if pf.get("mesh") != null:
+		return pf["mesh"]
+	var m := ArrayMesh.new()
+	for sf: Array in _surfaces(key):
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+		m.surface_set_name(m.get_surface_count() - 1, "glow" if bool(sf[1]) else "solid")
+	return m
 
 
 ## True when every prefab of `st` has grown and been read back.
@@ -559,7 +574,7 @@ static func part_xf(p: Dictionary) -> Transform3D:
 ## material: "SiteMesh" (the voxel material, casting shadows) and "SiteGlow" (the glow material, no shadows), 2 draw
 ## calls a site whatever its size. Before that (a block wanted before the warm-up and its reads are done) each part is
 ## its own MeshInstance3D sharing the prefab's mesh, and the hedge one more, as before.
-func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, merge := true) -> Dictionary:
+func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, merge := true, ups: Variant = null) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
@@ -580,7 +595,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			for sf: Array in _surfaces(CraftJob.key_of(p)):
 				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		else:
-			var msh: ArrayMesh = pf["mesh"]
+			var msh := _mesh_of(CraftJob.key_of(p), pf)
 			var mi := MeshInstance3D.new()
 			mi.name = String(p["id"])
 			mi.mesh = msh
@@ -604,20 +619,18 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var craft := Craft.new()
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
+	var draws := 0
 	if merged and not batch.is_empty():
-		var gm := batch.take_glow(glow_mat)
-		if not batch.is_empty():
+		# Its buffers are made now, or (`ups`, RegionPager) in upload steps on the main thread.
+		var surfs := RegionPager.batch_surfaces(batch, mat, glow_mat)
+		for sf: Array in surfs:
+			var glow: bool = sf[2]
 			var smi := MeshInstance3D.new()
-			smi.name = "SiteMesh"
-			smi.mesh = batch.commit(mat, glow_mat)
-			smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			smi.name = "SiteGlow" if glow else "SiteMesh"
+			smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if glow else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			RegionPager.pend_mesh(smi, [sf], ups)
 			node.add_child(smi)
-		if gm != null:
-			var gmi := MeshInstance3D.new()
-			gmi.name = "SiteGlow"
-			gmi.mesh = gm
-			gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			node.add_child(gmi)
+			draws += 1
 	elif visuals and not hedge.is_empty():
 		var bmi := MeshInstance3D.new()
 		bmi.name = "Hedge"
@@ -626,9 +639,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		bmi.visibility_range_end = VoxelOverworld.BOUNDARY_RANGE_M
 		bmi.visibility_range_end_margin = 10.0
 		node.add_child(bmi)
-	var draws := 0
 	for ch in node.get_children():
-		if ch is MeshInstance3D:
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
 			draws += ((ch as MeshInstance3D).mesh as ArrayMesh).get_surface_count()
 	# One body for the whole site, without its shapes: a concave shape's tree is built where the physics server runs
 	# (the main thread, whichever thread asks), so RegionPager adds the faces in steps of SHAPE_TRIS triangles.

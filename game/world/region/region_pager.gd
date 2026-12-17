@@ -6,7 +6,7 @@ extends Node3D
 ## Who does what:
 ##   worker tasks   the page field, then one task per block: ground and water meshes, flora and cover MultiMeshes, the
 ##                  collision heights, all as an off-tree branch (no physics, no scene tree);
-##   main thread    `_process` hands finished branches to the tree and builds collision in steps, COMMIT_US a frame.
+##   main thread    `_process` hands finished branches to the tree and builds collision in steps, frame_budget_us a frame.
 ## The fence: a block whose collision is not live is a solid box (`_fences`), so no body can ever reach ground that
 ## is not there. At a gallop the load radius keeps it some 400 m ahead of the rider.
 ## Per player slot: every local player's position is a focus point; nothing here knows "the" player.
@@ -21,7 +21,9 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
-const COMMIT_US := 1500             # main-thread budget a frame (one step may overrun it)
+var frame_budget_us := 2000         # all the pager's main-thread work a frame (STREAM_COST.md); one step may overrun it
+var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
+const SHAPES_PER_BODY := 64         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
 const SHAPES_PER_STEP := 48
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
@@ -39,7 +41,8 @@ const QUAD_M := 256.0
 var far_tree_m := 416.0             # a quad's far trees are wanted inside this distance (of its rectangle) ...
 const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
 var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
-var under_instanced := false        # true: a block's undergrowth is a MultiMesh per variant instead of one merged mesh
+var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
+                                    # of buffers a block more; STREAM_COST.md)
 
 enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
 
@@ -118,7 +121,10 @@ var frame_us := 0                     # main-thread time of the last _process
 var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
 var _last_us := 0
 var _did := 0
-var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
+var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": [],
+	"over": {"frames": 0, "worst_ms": 0.0, "worst_by": ""}}
+var _frame_bytes := 0                 # buffers uploaded this frame
+var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
@@ -375,12 +381,31 @@ func _process(_dt: float) -> void:
 	_last_us = t0
 	if not _commit.is_empty():
 		_did = 2
+	_frame_bytes = 0
+	_frame_top = ["", 0]
 	_want_sites(focus)
 	_want_pages(focus)
 	_want_blocks(focus)
+	var t_far := Time.get_ticks_usec()
 	_want_far(focus)
+	_note_step("_want_far", Time.get_ticks_usec() - t_far)
 	_run_steps(t0)
 	frame_us = Time.get_ticks_usec() - t0
+	if frame_us > frame_budget_us:
+		var ov: Dictionary = stats["over"]
+		ov["frames"] = int(ov["frames"]) + 1
+		if frame_us / 1000.0 > float(ov["worst_ms"]):
+			ov["worst_ms"] = frame_us / 1000.0
+			ov["worst_by"] = "%s %d us" % [_frame_top[0], _frame_top[1]]
+
+
+## A step's time: the run's worst step and this frame's longest.
+func _note_step(step_name: String, us: int) -> void:
+	if us > int(stats["commit_us_max"]):
+		stats["commit_us_max"] = us
+		stats["step_max"] = step_name
+	if us > int(_frame_top[1]):
+		_frame_top = [step_name, us]
 
 
 func _distance(r: Rect2, focus: Array[Vector3]) -> float:
@@ -533,12 +558,23 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
 
 
+## Main-thread steps until the frame's budget is spent (time, or bytes handed to the rendering server): the misc steps
+## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. At least one step a
+## frame, so the work always moves; the overrun is counted (stats["over"]).
 func _run_steps(t0: int) -> void:
-	while not _misc_steps.is_empty():
-		(_misc_steps.pop_front() as Callable).call()
-		if Time.get_ticks_usec() - t0 > COMMIT_US:
+	var ran := 0
+	while true:
+		if ran > 0 and (Time.get_ticks_usec() - t0 > frame_budget_us or _frame_bytes >= upload_budget_bytes):
 			return
-	while not _commit.is_empty():
+		if not _misc_steps.is_empty():
+			var ms := Time.get_ticks_usec()
+			var mstep: Callable = _misc_steps.pop_front()
+			mstep.call()
+			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
+			ran += 1
+			continue
+		if _commit.is_empty():
+			return
 		var b := _commit[0]
 		if b.steps.is_empty():
 			_commit.pop_front()
@@ -554,15 +590,11 @@ func _run_steps(t0: int) -> void:
 				_log("block %s %s let go" % [b.page.id, b.at])
 			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
-		var s := Time.get_ticks_usec()
+		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
 		step.call()
-		var us := Time.get_ticks_usec() - s
-		if us > int(stats["commit_us_max"]):
-			stats["commit_us_max"] = us
-			stats["step_max"] = str(step.get_method())
-		if Time.get_ticks_usec() - t0 > COMMIT_US:
-			return
+		_note_step(str(step.get_method()), Time.get_ticks_usec() - s0)
+		ran += 1
 
 
 # ------------------------------------------------------------------ a block, on a worker
@@ -586,22 +618,24 @@ func _block_task(b: Block) -> void:
 	gen.keep_clear = ko[1]
 	var mark := {}
 	var t := Time.get_ticks_usec()
+	var ups: Array = []
+	b.out["uploads"] = ups
 	if visuals:
-		_ground_meshes(b, f, tiles, root)
+		_ground_meshes(b, f, tiles, root, ups)
 		mark["ground"] = (Time.get_ticks_usec() - t) / 1000.0
 		t = Time.get_ticks_usec()
-		_water_mesh(f, tiles, root)
+		_water_mesh(f, tiles, root, ups)
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	b.out["col"] = _collision_heights(f, b.at)
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	_flora(b, gen, root)
+	_flora(b, gen, root, ups)
 	mark["flora"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	if visuals:
-		_cover(gen, tiles, root, b)
+		_cover(gen, tiles, root, b, ups)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
 	b.out["root"] = root
@@ -661,6 +695,8 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				WorkerThreadPool.wait_for_task_completion(run2.task)
 				run2.task = -1
 				run2.state = COMMITTING
+				for up: Array in run2.out.get("uploads", []):
+					_misc_steps.append(_step_site_upload.bind(run2, up))
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 					_misc_steps.append(_step_site_shape.bind(run2, k4))
@@ -699,7 +735,9 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
 func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
-	run.out = sites_kit.build(run.st, visuals, mat, glow)
+	var ups: Array = []
+	run.out = sites_kit.build(run.st, visuals, mat, glow, true, ups)
+	run.out["uploads"] = ups
 
 
 func _step_key_ready(key: String) -> void:
@@ -709,6 +747,11 @@ func _step_key_ready(key: String) -> void:
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
 ## folded away, all in the same frame. A block let go (or asked for again) since the task began drops the result.
+func _step_site_upload(run: SiteRun, up: Array) -> void:
+	if run.block.state == LIVE and run.block.gen == run.gen and not run.out.is_empty():
+		_step_upload(up)
+
+
 ## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body (not yet in the tree).
 func _step_site_shape(run: SiteRun, from: int) -> void:
 	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
@@ -931,19 +974,16 @@ func _field_dict(f: RegionPageField) -> Dictionary:
 	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
 
 
-func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3) -> MeshInstance3D:
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, mat)
+func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
-	mi.mesh = mesh
+	pend_mesh(mi, [[arrays, mat]], ups)
 	mi.position = origin
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
 
-func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var mat := overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
@@ -963,7 +1003,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 				lo = minf(lo, v[k].y)
 				hi = maxf(hi, v[k].y)
 		if hi - lo > RELIEF_M:
-			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO)
+			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO, ups)
 			root.add_child(mi)
 			b.relief.append({"mi": mi, "half": F.TILE_M * 0.5, "centre": Vector3(f.x0 + (float(t % F.TILES) + 0.5) * F.TILE_M, 0.0, f.z0 + (float(t / F.TILES) + 0.5) * F.TILE_M)})
 		elif f.native != null:
@@ -971,16 +1011,16 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 		else:
 			batch.add_arrays(arrays, Transform3D.IDENTITY)
 	if not flat.is_empty():
-		root.add_child(_mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO))
+		root.add_child(_mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups))
 	elif not batch.is_empty():
 		var gm := MeshInstance3D.new()
 		gm.name = "Ground"
-		gm.mesh = batch.commit(mat, mat)
+		pend_mesh(gm, batch_surfaces(batch, mat, mat), ups)
 		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gm)
 
 
-func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var batch := Kit.Batch.new()
 	for t in tiles:
 		var a := Water.tile(f, t)
@@ -991,7 +1031,7 @@ func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	var wm := _water_mat
-	mi.mesh = batch.commit(wm, wm)
+	pend_mesh(mi, batch_surfaces(batch, wm, wm), ups)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 
@@ -1055,7 +1095,7 @@ func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
-func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
+func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
@@ -1097,18 +1137,18 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 				hash[vname][hk] = []
 			(hash[vname][hk] as Array).append(xf3)
 			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
-		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel)
+		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel, [], ups)
 		near.position = centre
 		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
 		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
-			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel)
+			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel, [], ups)
 			far.position = centre
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
 	# more draws a block than the merged mesh, for about half a page's video memory).
 	var inst := 0
 	for vname2: String in under_n:
-		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array)
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array, [], ups)
 		um.position = centre
 		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
 		um.visibility_range_end_margin = 12.0
@@ -1121,7 +1161,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 		b.out["under_verts"] = under.v.size()
 		var umi := MeshInstance3D.new()
 		umi.name = "Under"
-		umi.mesh = under.commit(overworld.material(), overworld.glow_material())
+		pend_mesh(umi, batch_surfaces(under, overworld.material(), overworld.glow_material()), ups)
 		umi.position = centre
 		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		umi.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
@@ -1132,7 +1172,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 	b.out["hash"] = hash
 
 
-func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> void:
+func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block, ups: Array) -> void:
 	var out: Array = []
 	out.resize(F.TILES * F.TILES)
 	var n := 0
@@ -1145,7 +1185,7 @@ func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> v
 			if list.is_empty():
 				continue
 			n += list.size()
-			var mmi := _mmi(root, "%s_c%d" % [vname, t], overworld.bank.meshes[vname] as Mesh, list, tints.get(vname, []) as Array)
+			var mmi := _mmi(root, "%s_c%d" % [vname, t], overworld.bank.meshes[vname] as Mesh, list, tints.get(vname, []) as Array, ups)
 			mmi.visibility_range_end = VoxelOverworld.COVER_RANGE_M
 			mmi.visibility_range_end_margin = 10.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -1154,12 +1194,11 @@ func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> v
 
 ## A MultiMesh node filled by one buffer write (a call per instance would queue thousands of commands for the main
 ## thread).
-static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = []) -> MultiMeshInstance3D:
+static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = [], ups: Variant = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = not colours.is_empty()
 	mm.mesh = mesh
-	mm.instance_count = xforms.size()
 	var w := 16 if mm.use_colors else 12
 	var buf := PackedFloat32Array()
 	buf.resize(xforms.size() * w)
@@ -1173,7 +1212,11 @@ static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, c
 		if mm.use_colors:
 			var c: Color = colours[i]
 			buf[o + 12] = c.r; buf[o + 13] = c.g; buf[o + 14] = c.b; buf[o + 15] = c.a
-	mm.buffer = buf
+	var up := [mm, xforms.size(), buf, buf.size() * 4]
+	if ups == null:
+		upload(up)
+	else:
+		(ups as Array).append(up)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
@@ -1207,7 +1250,9 @@ func _start_far_ground() -> void:
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	var t0 := Time.get_ticks_usec()
 	var arrays := far_ground_arrays(design, p, _ring_cols)
-	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
+	var ups: Array = []
+	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO, ups)
+	slot["ups"] = ups
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	slot["node"] = mi
@@ -1371,6 +1416,8 @@ func _want_far(focus: Array[Vector3]) -> void:
 			_far_jobs.remove_at(k)
 			var slot: Dictionary = job[1]
 			var mi: MeshInstance3D = slot["node"]
+			for up: Array in slot.get("ups", []):
+				_step_upload(up)
 			add_child(mi)
 			far_ground[job[2]] = mi
 			far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
@@ -1402,14 +1449,13 @@ func _want_far(focus: Array[Vector3]) -> void:
 			return
 		WorkerThreadPool.wait_for_task_completion(q.task)
 		q.task = -1
-		q.page.busy -= 1
 		_quad_busy = null
-		q.root = q.out["root"]
 		far_stats["quad_ms_max"] = maxf(float(far_stats.get("quad_ms_max", 0.0)), float(q.out["ms"]))
 		far_stats["quads"] = int(far_stats.get("quads", 0)) + 1
-		q.out = {}
-		q.state = LIVE
-		add_child(q.root)
+		q.state = COMMITTING
+		for up: Array in q.out.get("uploads", []):
+			_misc_steps.append(_step_upload.bind(up))
+		_misc_steps.append(_step_quad_show.bind(q))
 	var best: Quad = null
 	var best_d := far_tree_m
 	for q2 in _quads:
@@ -1428,6 +1474,15 @@ func _want_far(focus: Array[Vector3]) -> void:
 		best.page.busy += 1
 		_quad_busy = best
 		best.task = WorkerThreadPool.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
+
+
+## A quad's far trees go into the tree once their buffers are uploaded (the page stays busy until then).
+func _step_quad_show(q: Quad) -> void:
+	q.page.busy -= 1
+	q.root = q.out["root"]
+	q.out = {}
+	q.state = LIVE
+	add_child(q.root)
 
 
 ## True when every quad within reach of `focus` has its far trees in the tree (tests and the draw-call report wait).
@@ -1476,6 +1531,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var qc := Vector3(q.rect.get_center().x, 0.0, q.rect.get_center().y)
 	var names := per.keys()
 	names.sort()
+	var ups: Array = []
+	q.out["uploads"] = ups
 	for vname2: String in names:
 		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
 		var mb: AABB = _far_boxes[vname2]
@@ -1506,13 +1563,13 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 			var rel: Array = []
 			for xf2: Transform3D in list2:
 				rel.append(Transform3D(xf2.basis, xf2.origin - bc))
-			var mid := _mmi(root, "%s_far_b%d" % [vname2, bi4], mesh, rel)
+			var mid := _mmi(root, "%s_far_b%d" % [vname2, bi4], mesh, rel, [], ups)
 			mid.position = bc
 			mid.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 			if used > 1:
 				mid.visibility_range_end = VoxelOverworld.TREE_NEAR_M + 2.0 * reach + 4.0
 		if used > 1:
-			var far := _mmi(root, "%s_far" % vname2, mesh, all)
+			var far := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)
 			far.position = qc
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
 	q.out["root"] = root
@@ -1521,42 +1578,134 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 
 # ------------------------------------------------------------------ commit and release, in main-thread steps
 
+## A block's commit, in steps that each stay near a millisecond: its ground collision a quarter a step (a height map's
+## tree is built where the physics server runs, the main thread), then the body; its flora boxes SHAPES_PER_STEP a
+## step on bodies of at most SHAPES_PER_BODY boxes, each body added in a step of its own; its decks; its meshes'
+## buffers, one mesh or MultiMesh a step within the frame's upload budget; then the root shown in one step.
 func _plan_commit(b: Block) -> void:
-	b.steps = [_step_ground_shape.bind(b)]
+	var ground := StaticBody3D.new()
+	ground.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
+	ground.collision_layer = 1
+	ground.collision_mask = 0
+	ground.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+	b.steps = []
+	for q in 4:
+		b.steps.append(_step_ground_quarter.bind(b, ground, q))
+	b.steps.append(_step_ground_shape.bind(b, ground))
 	var boxes: Dictionary = b.out["boxes"]
-	for tk: int in boxes:
+	var tks := boxes.keys()
+	tks.sort()
+	for tk: int in tks:
 		var list: Array = boxes[tk]
-		var body := StaticBody3D.new()
-		body.name = "Flora_%d" % tk
-		body.collision_mask = 0
-		for k in range(0, list.size(), SHAPES_PER_STEP):
-			b.steps.append(_step_flora_shapes.bind(body, list, k))
-		b.steps.append(_step_add_body.bind(b, body))
+		for c0 in range(0, list.size(), SHAPES_PER_BODY):
+			var body := StaticBody3D.new()
+			body.name = "Flora_%d_%d" % [tk, c0 / SHAPES_PER_BODY]
+			body.collision_mask = 0
+			var part := list.slice(c0, mini(c0 + SHAPES_PER_BODY, list.size()))
+			for k in range(0, part.size(), SHAPES_PER_STEP):
+				b.steps.append(_step_flora_shapes.bind(body, part, k))
+			b.steps.append(_step_add_body.bind(b, body))
 	for bg: Dictionary in _decks_of(b):
 		b.steps.append(_step_deck_body.bind(b, bg))
+	for up: Array in b.out.get("uploads", []):
+		b.steps.append(_step_upload.bind(up))
 	b.steps.append(_step_show.bind(b))
 
 
-func _step_ground_shape(b: Block) -> void:
+## A quarter of the block's ground collision (129 x 129 nodes, sharing its edge rows with its neighbours): the same
+## heights as one 257 x 257 map, so the same ground to a ray or a body.
+func _step_ground_quarter(b: Block, body: StaticBody3D, q: int) -> void:
+	const HALF := (NODES - 1) / 2
+	var col: PackedFloat32Array = b.out["col"]
+	var qx := q % 2
+	var qz := q / 2
+	var data := PackedFloat32Array()
+	data.resize((HALF + 1) * (HALF + 1))
+	for j in HALF + 1:
+		var row := (qz * HALF + j) * NODES + qx * HALF
+		for i in HALF + 1:
+			data[j * (HALF + 1) + i] = col[row + i]
 	var shape := HeightMapShape3D.new()
-	shape.map_width = NODES
-	shape.map_depth = NODES
-	shape.map_data = b.out["col"]
-	var body := StaticBody3D.new()
-	body.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
-	body.collision_layer = 1
-	body.collision_mask = 0
+	shape.map_width = HALF + 1
+	shape.map_depth = HALF + 1
+	shape.map_data = data
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	cs.scale = Vector3(0.5, 0.5, 0.5)
+	# Its centre, in the body's frame: a quarter of the block either way (nodes are 0.5 m apart).
+	cs.position = Vector3((float(qx) - 0.5) * float(HALF) * 0.5, 0.0, (float(qz) - 0.5) * float(HALF) * 0.5)
 	body.add_child(cs)
-	body.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+
+
+func _step_ground_shape(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
 	b.bodies.append(body)
 	b.ground_live = true
 	_set_fence(b, false)
 	for run in b.runs:
 		_site_fence(run)
+
+
+## One mesh's or MultiMesh's buffers to the rendering server, here on the main thread within the frame's budget (made
+## on a worker they would all reach it in the next frame's flush at once). [MeshInstance3D, [[arrays, material]],
+## bytes] or [MultiMesh, instance count, buffer, bytes].
+func _step_upload(up: Array) -> void:
+	upload(up)
+	_frame_bytes += int(up[up.size() - 1])
+	stats["upload_bytes"] = int(stats.get("upload_bytes", 0)) + int(up[up.size() - 1])
+
+
+static func upload(up: Array) -> void:
+	if up[0] is MeshInstance3D:
+		var mesh := ArrayMesh.new()
+		for sf: Array in up[1]:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
+		(up[0] as MeshInstance3D).mesh = mesh
+	else:
+		var mm: MultiMesh = up[0]
+		mm.instance_count = int(up[1])
+		mm.buffer = up[2]
+
+
+## Buffer bytes of mesh arrays, roughly as the renderer stores them (position 12, normal 4, colour 4, UVs 8 each,
+## indices 4): what the upload budget counts.
+static func arrays_bytes(a: Array) -> int:
+	var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var per := 12 + 4 + (4 if a[Mesh.ARRAY_COLOR] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV2] != null else 0)
+	var ni := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0
+	return nv * per + ni * 4
+
+
+## `mi`'s mesh, from `surfaces` ([[arrays, material]]), made now (`ups` null) or in an upload step (`ups` collects it).
+static func pend_mesh(mi: MeshInstance3D, surfaces: Array, ups: Variant) -> void:
+	var bytes := 0
+	for sf: Array in surfaces:
+		bytes += arrays_bytes(sf[0] as Array)
+	var up := [mi, surfaces, bytes]
+	if ups == null:
+		upload(up)
+	else:
+		(ups as Array).append(up)
+
+
+## A Kit.Batch's surfaces as commit() would make them: [[opaque arrays, mat, false], [glow arrays, glow_mat, true]].
+static func batch_surfaces(bt: Kit.Batch, mat: Material, glow_mat: Material) -> Array:
+	var out: Array = []
+	for g in 2:
+		var v: PackedVector3Array = bt.gv if g == 1 else bt.v
+		if v.is_empty():
+			continue
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = bt.gn if g == 1 else bt.n
+		a[Mesh.ARRAY_COLOR] = bt.gc if g == 1 else bt.c
+		a[Mesh.ARRAY_TEX_UV] = bt.guv if g == 1 else bt.uv
+		a[Mesh.ARRAY_TEX_UV2] = bt.guv2 if g == 1 else bt.uv2
+		a[Mesh.ARRAY_INDEX] = bt.gix if g == 1 else bt.ix
+		out.append([a, glow_mat if g == 1 else mat, g == 1])
+	return out
 
 
 func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
@@ -1615,7 +1764,7 @@ func _step_hide(b: Block) -> void:
 	for rec: Dictionary in b.relief:
 		overworld._relief_tiles.erase(rec)
 	b.relief = []
-	b.root.queue_free()
+	b.root.free()                          # here, in the step, not at the end of the frame: its cost is counted
 	b.root = null
 	for run in b.runs:
 		if run.state == LIVE:
