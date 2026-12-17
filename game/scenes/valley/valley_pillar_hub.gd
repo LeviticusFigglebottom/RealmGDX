@@ -129,15 +129,9 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 
 	for spec: Dictionary in WAYSTONE_SPECS:
 		var vox: Vector3i = spec["voxel"] as Vector3i
-		var gy: int = ValleyWorld.GROUND_Y
-		if not world.ground.is_empty():
-			var gx := clampi(vox.x, 0, ValleyWorld.NX - 1)
-			var gz := clampi(vox.z, 0, ValleyWorld.NZ - 1)
-			var sample_y := int(world.ground[gz * ValleyWorld.NX + gx])
-			if sample_y > 0 and sample_y < ValleyWorld.NY - 4:
-				gy = sample_y
-		var grounded_vox := Vector3i(vox.x, gy + 1, vox.z)
-		var wpos := world.world_pos(Vector3(float(grounded_vox.x) + 0.5, float(grounded_vox.y), float(grounded_vox.z) + 0.5))
+		var g_info := ValleyGround.grounded_voxel(world, vox)
+		var grounded_vox: Vector3i = g_info["voxel"] as Vector3i
+		var wpos: Vector3 = g_info["world_pos"] as Vector3
 		var rec: Dictionary = {
 			"id": String(spec["id"]),
 			"title": String(spec["title"]),
@@ -150,7 +144,7 @@ func build_waystones(world: ValleyWorld, build_visuals: bool = true) -> Array[Di
 			"accent_hex": String(spec["accent_hex"]),
 			"roof_hex": String(spec["roof_hex"]),
 			"motto": String(spec["motto"]),
-			"grounded": wpos.is_finite() and gy >= ValleyWorld.GROUND_Y - 2,
+			"grounded": wpos.is_finite(),
 			"kiosk_pos": wpos,   # where the legacy kiosk stands; `world_pos` moves onto the waystone's stone
 		}
 		_waystones.append(rec)
