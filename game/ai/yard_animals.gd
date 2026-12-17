@@ -21,6 +21,7 @@ class Beast extends RefCounted:
 	var coat := 0
 	var habit: Dictionary = {}
 	var home := Vector2.ZERO
+	var pen := ""                   # the pen it is kept in (StockPens), if any
 	var radius := 5.0
 	var pos := Vector2.ZERO
 	var y := 0.0
@@ -42,6 +43,7 @@ var clock: ValleyClock = null
 var nav: TownNav = null
 var world_seed := 1
 var visuals := true
+var pens: StockPens = null         # the fences they are kept in
 var beasts: Array[Beast] = []
 var counts := {"placed": 0, "drawn": 0, "greeting": 0, "asleep": 0}
 var greetings := 0
@@ -69,11 +71,27 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 	var nt: Array = _doc.get("night", ["20:30", "05:30"]) as Array
 	_night = [AiData.parse_hm(String(nt[0])), AiData.parse_hm(String(nt[1]))]
 	var lm: Dictionary = world.call(&"get_landmarks") if world != null and world.has_method(&"get_landmarks") else {}
+	# A settlement may bring its own stock: world.get_stock() -> {"flocks": [...], "pens": [...]}, rows as in the data.
+	var stock: Dictionary = world.call(&"get_stock") if world != null and world.has_method(&"get_stock") else _doc
+	var flocks: Array = stock.get("flocks", []) as Array
+	var rows: Array = stock.get("pens", []) as Array
+	if not rows.is_empty():
+		pens = StockPens.new()
+		pens.name = "StockPens"
+		add_child(pens)
+		for r_v: Variant in rows:
+			var rat: Variant = lm.get(String((r_v as Dictionary)["near"]), null)
+			if rat is Vector3:
+				_find_trunks(Vector2((rat as Vector3).x, (rat as Vector3).z) + AiData.v2((r_v as Dictionary).get("offset", [0, 0])), AiData.v2((r_v as Dictionary).get("half", [6, 6])).length() + 2.0)
+		pens.setup(world, rows, lm, nav, _fence_taken, visuals)
 	var cap: Dictionary = {}
-	for f_v: Variant in (_doc.get("flocks", []) as Array):
+	for f_v: Variant in flocks:
 		cap[String((f_v as Dictionary)["species"])] = int(cap.get(String((f_v as Dictionary)["species"]), 0)) + int((f_v as Dictionary).get("n", 1))
-	for f_v: Variant in (_doc.get("flocks", []) as Array):
+	for f_v: Variant in flocks:
 		var f := f_v as Dictionary
+		if pens != null and pens.pens.has(String(f.get("pen", ""))):
+			_place(f, pens.pens[String(f["pen"])]["centre"] as Vector2)
+			continue
 		var at: Variant = lm.get(String(f["near"]), null)
 		if not (at is Vector3) or not CreatureLibrary.has(String(f["species"])):
 			continue
@@ -105,13 +123,16 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 			_shadow_of[b.species] = float(habit["shadow_m"])
 		b.home = centre
 		b.radius = float(f.get("radius_m", 5.0))
+		if pens != null and pens.pens.has(String(f.get("pen", ""))):
+			b.pen = String(f["pen"])
+			b.radius = (pens.pens[b.pen]["half"] as Vector2).length()
 		if not coats.is_empty():
 			(habit["_coats"] as Dictionary)[b.id] = String(coats[i % coats.size()])
 		var ok := false
 		for _try in 90:
 			var ang := _draw_f(b, 0.0, TAU)
 			b.pos = centre + Vector2(cos(ang), sin(ang)) * b.radius * sqrt(_draw_f(b, 0.0, 1.0))
-			if _open(b.pos) and _grass(b, b.pos) and _apart(b, b.pos):
+			if _at_home(b, b.pos) and _open(b.pos) and _grass(b, b.pos) and _apart(b, b.pos):
 				ok = true
 				break
 		if not ok:
@@ -148,6 +169,7 @@ func teardown() -> void:
 	if _torn_down:
 		return
 	_torn_down = true
+	pens = null
 	beasts.clear()
 	_crowds.clear()
 	for c in get_children():
@@ -194,6 +216,23 @@ func _grass(b: Beast, p: Vector2) -> bool:
 	return f == null or int((f as Object).call(&"mat_at", p.x, p.y)) in GRASS
 
 
+## No fence through a trunk or a wall.
+func _fence_taken(p: Vector2) -> bool:
+	if nav != null and nav.box_index_at(p, 0.1) >= 0:
+		return true
+	for t in _trunks:
+		if t.distance_squared_to(p) < 0.6 * 0.6:
+			return true
+	return false
+
+
+## Penned stock stays a body's width inside its fence.
+func _at_home(b: Beast, p: Vector2) -> bool:
+	if b.pen != "":
+		return pens.inside(b.pen, p, 1.5 if not (b.habit.get("body", []) as Array).is_empty() else 0.9)
+	return p.distance_to(b.home) <= b.radius
+
+
 func _open(p: Vector2) -> bool:
 	if nav != null and nav.box_index_at(p) >= 0:
 		return false
@@ -215,7 +254,7 @@ func _apart(b: Beast, p: Vector2) -> bool:
 ## Where near `p` this animal can stand with level feet: [place, heading], or empty.
 func _level(b: Beast, p: Vector2, yaw: float) -> Array:
 	return CreatureGround.settle(b.species, func(x: float, z: float) -> float: return _ground(Vector2(x, z)), p, yaw,
-		func(q: Vector2) -> bool: return _open(q) and _grass(b, q) and _apart(b, q))
+		func(q: Vector2) -> bool: return (b.pen == "" or _at_home(b, q)) and _open(q) and _grass(b, q) and _apart(b, q))
 
 
 func _is_night() -> bool:
@@ -254,7 +293,7 @@ func _walk_somewhere(b: Beast) -> void:
 		if lv.is_empty():
 			continue
 		p = lv[0]
-		if p.distance_to(b.home) <= b.radius and _can_go(b, p) and _apart(b, p):
+		if _at_home(b, p) and _can_go(b, p) and _apart(b, p):
 			b.goal = p
 			b.stand_yaw = float(lv[1])
 			b.mode = Mode.GO
@@ -278,7 +317,7 @@ func _run_from(b: Beast, from: Vector2) -> void:
 	var away := (b.pos - from).normalized() if b.pos.distance_to(from) > 0.05 else Vector2(sin(b.yaw), cos(b.yaw))
 	for k in 6:
 		var p := b.pos + away.rotated((float(k / 2) + 0.4 * _draw_f(b, 0.0, 1.0)) * 0.55 * (1.0 if k % 2 == 0 else -1.0)) * _draw_f(b, float(fl[0]), float(fl[1]))
-		if _can_go(b, p):
+		if (b.pen == "" or _at_home(b, p)) and _can_go(b, p):
 			b.goal = p
 			b.mode = Mode.FLEE
 			return
