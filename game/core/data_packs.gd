@@ -216,6 +216,16 @@ static func has_overlay(rel: String) -> bool:
 	return false
 
 
+## The path under data/ for an absolute path inside the data root, or "" when it is not inside it.
+## For loaders that build absolute paths themselves.
+static func rel_of(abs_path: String) -> String:
+	var root := DataRoot.dir().simplify_path()
+	var p := abs_path.simplify_path()
+	if root == "" or not p.begins_with(root + "/"):
+		return ""
+	return p.substr(root.length() + 1)
+
+
 ## True when anything at all is layered over core data.
 static func is_active() -> bool:
 	_ensure()

@@ -764,3 +764,53 @@ func _test_migrated_loaders() -> void:
 	CombatData._cache.clear()
 	_check(_json(CombatData.combat("perks")) == perks0, "loader.combat.core_again_without_pack")
 	CombatData._cache.clear()
+
+	# The crafting / quests family: CraftingData, CcData, SgData, QuestData, M5QuestCatalog.
+	_check(DataPacks.rel_of(DataRoot.path("crafting/materials.json")) == "crafting/materials.json"
+			and DataPacks.rel_of("/etc/passwd") == "" and DataPacks.rel_of(DataRoot.dir() + "/../x.json") == "",
+			"loader.rel_of")
+	var mats := (DataRoot.load_json("crafting/materials.json") as Dictionary)["materials"] as Array
+	var first_mat := String(mats[0]["id"])
+	var new_mat := (mats[0] as Dictionary).duplicate(true)
+	new_mat["id"] = "pack_alloy"
+	new_mat.erase("matter")
+	var templates := (DataRoot.load_json("quests/story_templates.json") as Dictionary)["templates"] as Array
+	var last_template := String(templates.back()["id"])
+	var craft_pack := _make_pack("loaders", "craft_pack", {
+		"crafting/materials.json": {"materials": [new_mat, {"id": first_mat, "pack_note": "tuned"}]},
+		"quests/story_templates.json": {"templates": [{"id": last_template, "$pack": "remove"}]},
+	})
+	var cd0 := CraftingData.new()
+	var cc0 := CcData.new()
+	var sg0 := SgData.new()
+	sg0.load_all()
+	var qd0 := QuestData.new()
+	qd0.load_all()
+	var qc0 := M5QuestCatalog.new()
+	qc0.load_all()
+	DataPacks.configure({"pack_dirs": [craft_pack]})
+	var cd1 := CraftingData.new()
+	_check(cd1.materials.has("pack_alloy") and cd1.materials.size() == cd0.materials.size() + 1
+			and String((cd1.materials[first_mat] as Dictionary).get("pack_note", "")) == "tuned", "loader.crafting.sees_pack_rows")
+	_check(_json(cd1.ingredients) == _json(cd0.ingredients), "loader.crafting.untouched_file_identical")
+	var cc1 := CcData.new()
+	_check(cc1.materials.has("pack_alloy") and cc1.materials.size() == cc0.materials.size() + 1, "loader.crime.sees_pack_rows")
+	var sg1 := SgData.new()
+	sg1.load_all()
+	_check(sg1.materials_by_id.has("pack_alloy") and sg1.materials_by_id.size() == sg0.materials_by_id.size() + 1,
+			"loader.gather.sees_pack_rows")
+	var qd1 := QuestData.new()
+	qd1.load_all()
+	_check(qd0.story_templates.has(last_template) and not qd1.story_templates.has(last_template)
+			and qd1.story_templates.size() == qd0.story_templates.size() - 1, "loader.quests.sees_pack_removal")
+	_check(_json(qd1.dark_templates) == _json(qd0.dark_templates), "loader.quests.untouched_file_identical")
+	var qc1 := M5QuestCatalog.new()
+	qc1.load_all()
+	_check(qc0.story_templates.has(last_template) and not qc1.story_templates.has(last_template)
+			and qc1.story_templates.size() == qc0.story_templates.size() - 1, "loader.quest_catalog.sees_pack_removal")
+	DataPacks.reset()
+	_check(_json(CraftingData.new().materials) == _json(cd0.materials), "loader.crafting.core_again_without_pack")
+	_check(_json(CcData.new().materials) == _json(cc0.materials), "loader.crime.core_again_without_pack")
+	var qd2 := QuestData.new()
+	qd2.load_all()
+	_check(_json(qd2.story_templates) == _json(qd0.story_templates), "loader.quests.core_again_without_pack")
