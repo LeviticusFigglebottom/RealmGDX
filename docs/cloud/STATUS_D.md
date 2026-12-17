@@ -265,3 +265,13 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
     2.6 times the near-tree triangles, not built); whether page far trees should reach past 480 m.
 - New helper since 13:58, `claude/cloud-d-sites2` (Opus): the design's height answers learn the pads (off live ground a yard reads
   metres off today), a failed site search made cheap (seed 3: 0.75 s at design setup), `arrive` inside the farmstead.
+
+### 2026-12-17 17:40 UTC (fourth session)
+- Session started 17:32 in a new container after the usage-limit stop near 14:06. INBOX_D to the 17:31 note read. The toolchain is
+  building from nothing, so nothing in this entry is compiled or tested yet.
+- **`claude/cloud-d-plan` `350d174b`** = `d8989a1b` (plan + safety + pads + readers, integration `5c7e1292`) + integration `0df08346`.
+  The merge had no conflict. This is the candidate for the first merge (plan + safety + pads, region off by default); it is **not
+  ready** until my gate run on it passes here. Gates follow in the next entry.
+- Still apart, for the second merge: `claude/cloud-d-drawcalls2` `d6265a67` (draw calls, far country) and `claude/cloud-d-sites2`
+  `a9fb04c1` (design heights learn the pads, cheap failed site search, arrivals on a site). Both get the new base merged and are
+  gated again.
