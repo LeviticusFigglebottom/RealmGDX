@@ -1,0 +1,333 @@
+class_name BarrowHalls
+extends RefCounted
+## P3 combat-feel round five: the Hollowbone Barrow's halls, big enough to fight in.
+##
+## DungeonGrammar lays a barrow of 3.5 m rooms: too small for a pack, a hero and a camera. `plan_for` takes the same
+## seeded plan and spreads it: the goblins' warren and the spider's hollow become 9 m chambers with 4.2 m of headroom,
+## the crypt 5.5 m wide, the rest 4.7 m, with the same rooms, doors, stairs and passages in the same places relative
+## to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
+## gets side burrows its goblins come out of, and each lair has its own pools of light (`plan.lair_lights`).
+## Pure data and seeded (RealmRng through DungeonGrammar); safe on a worker thread.
+
+const LAIR_HALF := 72                # 9 m square
+const LAIR_HEAD := 68                # 4.25 m
+const HERO_HALF := 44
+const ROOM_HALF := 38
+const GAP := 36                      # wall to wall between neighbouring rooms of full width
+const MARGIN := 44
+const BURROW_W := 22                 # 1.4 m wide, 2.4 m high, 1.5 m deep
+const BURROW_H := 38
+const BURROW_D := 24
+const BURROWS := 4
+const FACTION_ENTITY := 0x0B0B
+
+
+static func plan_for(seed_v: int, biome: StringName, theme: StringName, gore: StringName = &"low") -> DungeonGrammar.Plan:
+	return widen(DungeonGrammar.generate(seed_v, biome, theme, gore), seed_v)
+
+
+static func build(seed_v: int, biome: StringName, theme: StringName) -> Dictionary:
+	return DungeonGrammar.build(plan_for(seed_v, biome, theme), null, Vector3i.ZERO)
+
+
+## Spreads a DungeonGrammar plan in place and names its lairs.
+static func widen(plan: DungeonGrammar.Plan, seed_v: int) -> DungeonGrammar.Plan:
+	plan.lairs = _choose_lairs(plan, seed_v)
+	var lair_ids: Array = plan.lairs.values()
+	var old_rooms := {}
+	for rid: StringName in plan.rooms:
+		old_rooms[rid] = (plan.rooms[rid] as Dictionary).duplicate(true)
+
+	# How far the rooms of each column and row reach from its centre, and the new centres.
+	var half_x: Array[int] = [ROOM_HALF, ROOM_HALF, ROOM_HALF]
+	var half_z: Array[int] = [ROOM_HALF, ROOM_HALF, ROOM_HALF]
+	for rid: StringName in plan.rooms:
+		var h := LAIR_HALF if rid in lair_ids else (HERO_HALF if rid == &"hero_room" else ROOM_HALF)
+		for g: Vector2i in plan.rooms[rid].grid:
+			half_x[g.x] = maxi(half_x[g.x], h)
+			half_z[g.y] = maxi(half_z[g.y], h)
+	var at_x := _centres(half_x)
+	var at_z := _centres(half_z)
+	plan.size = Vector3i(_round_up(at_x[2] + half_x[2] + MARGIN), plan.size.y, _round_up(at_z[2] + half_z[2] + MARGIN))
+
+	for rid: StringName in plan.rooms:
+		var r: Dictionary = plan.rooms[rid]
+		var cells: Array = r.grid
+		if cells.is_empty():
+			continue
+		var h := LAIR_HALF if rid in lair_ids else (HERO_HALF if rid == &"hero_room" else ROOM_HALF)
+		var lo_g := Vector2i(3, 3)
+		var hi_g := Vector2i(-1, -1)
+		for g: Vector2i in cells:
+			lo_g = lo_g.min(g)
+			hi_g = hi_g.max(g)
+		var top: int = r.hi.y
+		if rid in lair_ids:
+			top = int(r.floor_y) + LAIR_HEAD
+			r.ceiling_h = LAIR_HEAD
+			r.ceiling_style = &"rock"
+			r.floor_style = &"dirt"
+			r.wall_style = &"cobble"
+		r.lo = Vector3i(at_x[lo_g.x] - h, r.lo.y, at_z[lo_g.y] - h)
+		r.hi = Vector3i(at_x[hi_g.x] + h, top, at_z[hi_g.y] + h)
+
+	# The alcove keeps its size and slides with its host's wall.
+	for rid: StringName in plan.rooms:
+		var r: Dictionary = plan.rooms[rid]
+		if r.kind != &"alcove":
+			continue
+		var host: Dictionary = plan.rooms[r.host]
+		var d: Vector2i = r.dir
+		var mid := _mid(host)
+		var deep := Vector3i(22, 44, 28) if d.x != 0 else Vector3i(28, 44, 22)
+		var lo := Vector3i(mid.x - 14, r.lo.y, mid.y - 14)
+		if d.x != 0:
+			lo.x = host.hi.x if d.x > 0 else host.lo.x - 22
+		else:
+			lo.z = host.hi.z if d.y > 0 else host.lo.z - 22
+		r.lo = lo
+		r.hi = lo + deep
+		r.exits = [Vector3i(lo.x + deep.x / 2, r.floor_y, lo.z + deep.z / 2)]
+
+	# Passages run between the same two walls; their width and their offset from the cell's centre line stay.
+	var mid_shift := {}
+	for c: Dictionary in plan.corridors:
+		var along_x := int(c.axis) == 0
+		var a: Dictionary = plan.rooms[c.from]
+		var b: Dictionary = plan.rooms[c.to]
+		if (along_x and a.lo.x > b.lo.x) or (not along_x and a.lo.z > b.lo.z):
+			var t := a
+			a = b
+			b = t
+		var old_mid := Vector3i((c.lo.x + c.hi.x) / 2, 0, (c.lo.z + c.hi.z) / 2)
+		var lo: Vector3i = c.lo
+		var hi: Vector3i = c.hi
+		if along_x:
+			var dz := at_z[_cell_of(old_mid.z)] - _old_centre(old_mid.z)
+			lo = Vector3i(a.hi.x, lo.y, lo.z + dz)
+			hi = Vector3i(b.lo.x, hi.y, hi.z + dz)
+		else:
+			var dx := at_x[_cell_of(old_mid.x)] - _old_centre(old_mid.x)
+			lo = Vector3i(lo.x + dx, lo.y, a.hi.z)
+			hi = Vector3i(hi.x + dx, hi.y, b.lo.z)
+		c.lo = lo
+		c.hi = hi
+		mid_shift[c.id] = Vector3i((lo.x + hi.x) / 2, 0, (lo.z + hi.z) / 2) - old_mid
+	for dr: Dictionary in plan.doors:
+		dr.base = (dr.base as Vector3i) + (mid_shift[dr.corridor_id] as Vector3i)
+	for st: Dictionary in plan.stair_links:
+		for c: Dictionary in plan.corridors:
+			if c.id == st.corridor_id:
+				st.corr_lo = c.lo
+				st.corr_hi = c.hi
+
+	# Where passages and the alcove open into each room.
+	for rid: StringName in plan.rooms:
+		var r: Dictionary = plan.rooms[rid]
+		if r.kind == &"alcove":
+			continue
+		var was: Dictionary = old_rooms[rid]
+		var ex_out: Array = []
+		for e: Vector3i in was.exits:
+			var p := Vector3i(at_x[_cell_of(e.x)] + e.x - _old_centre(e.x), e.y, at_z[_cell_of(e.z)] + e.z - _old_centre(e.z))
+			if e.x == was.lo.x or e.x == was.hi.x:
+				p.x = r.lo.x if e.x == was.lo.x else r.hi.x
+			elif e.z == was.lo.z or e.z == was.hi.z:
+				p.z = r.lo.z if e.z == was.lo.z else r.hi.z
+			ex_out.append(p)
+		r.exits = ex_out
+
+	var ent := _mid(plan.rooms[plan.entrance_room_id])
+	plan.entrance_pos = Vector3i(ent.x, plan.entrance_pos.y, ent.y)
+	var hero: Dictionary = plan.rooms[&"hero_room"]
+	var hm := _mid(hero)
+	plan.hero_room_pos = Vector3i(hm.x, plan.hero_room_pos.y, hm.y)
+	hero.ossuary_end = DungeonGrammar._pick_intact_short_end(hero)
+	plan.loot_anchors.clear()
+	plan.dark_anchors.clear()
+	DungeonGrammar._plan_anchors(plan, seed_v)
+	_plan_burrows(plan)
+	return plan
+
+
+## Which side room each lodger took (the alcove is nobody's lair). The same counter-based draw as DungeonOccupants.
+static func _choose_lairs(plan: DungeonGrammar.Plan, seed_v: int) -> Dictionary:
+	var free: Array = []
+	for rid: StringName in plan.rooms:
+		if not (plan.rooms[rid].kind in [&"hero_room", &"vestibule", &"alcove"]):
+			free.append(rid)
+	free.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
+	var out := {}
+	var side_i := 0
+	for li in DungeonOccupants.ROSTER.size():
+		var line: Dictionary = DungeonOccupants.ROSTER[li]
+		if String(line.where) == "hero_room" or free.is_empty():
+			continue
+		var pick := RealmRng.draw_int_range(seed_v, FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 100 + li, side_i, 0, free.size() - 1)
+		out[String(line.species)] = free[pick]
+		free.remove_at(pick)
+		side_i += 1
+	return out
+
+
+## The warren's side burrows: short dark holes in walls that no passage, alcove or neighbour uses.
+static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
+	plan.burrows = []
+	if not plan.lairs.has("goblin_tribe"):
+		return
+	var r: Dictionary = plan.rooms[plan.lairs["goblin_tribe"]]
+	var mid := _mid(r)
+	var fy: int = r.floor_y
+	for off: int in [-44, 44, 0]:
+		for side in 4:
+			if plan.burrows.size() >= BURROWS:
+				return
+			var n: Vector3i = [Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 0), Vector3i(0, 0, -1)][side]
+			var lat := off if side % 2 == 0 else -off
+			var lo: Vector3i
+			var hi: Vector3i
+			if n.x != 0:
+				lo = Vector3i(r.hi.x if n.x > 0 else r.lo.x - BURROW_D, fy, mid.y + lat - BURROW_W / 2)
+				hi = lo + Vector3i(BURROW_D, BURROW_H, BURROW_W)
+			else:
+				lo = Vector3i(mid.x + lat - BURROW_W / 2, fy, r.hi.z if n.z > 0 else r.lo.z - BURROW_D)
+				hi = lo + Vector3i(BURROW_W, BURROW_H, BURROW_D)
+			if lo.x < 8 or lo.z < 8 or hi.x > plan.size.x - 8 or hi.z > plan.size.z - 8:
+				continue
+			var clear := true
+			for o: Variant in plan.rooms.values() + plan.corridors:
+				if o != r and lo.x - 5 < o.hi.x and hi.x + 5 > o.lo.x and lo.z - 5 < o.hi.z and hi.z + 5 > o.lo.z:
+					clear = false
+					break
+			if not clear:
+				continue
+			plan.burrows.append({lo = lo, hi = hi, n = n, home = Vector3i((lo.x + hi.x) / 2, fy, (lo.z + hi.z) / 2)})
+			(r.exits as Array).append(Vector3i((lo.x + hi.x) / 2 - n.x * BURROW_D / 2, fy, (lo.z + hi.z) / 2 - n.z * BURROW_D / 2))
+
+
+# ------------------------------------------------------------------ dressing (called by DungeonGrammar.build)
+
+static func furnish(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary) -> bool:
+	if r.id == plan.lairs.get("goblin_tribe", &""):
+		_warren(b, k, plan, r)
+		return true
+	if r.id == plan.lairs.get("giant_spider", &""):
+		_web_hollow(b, k, plan, r)
+		return true
+	return false
+
+
+static func _warren(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary) -> void:
+	var lo: Vector3i = r.lo
+	var hi: Vector3i = r.hi
+	var fy: int = r.floor_y
+	for i in plan.burrows.size():
+		var u: Dictionary = plan.burrows[i]
+		b.carve(u.lo, u.hi)
+		b.dress_m4({lo = u.lo, hi = u.hi}, &"dirt", &"rock", &"cobble", 0.1)
+		# A crooked timber mouth, and a torch beside every other one.
+		var n: Vector3i = u.n
+		var side := Vector3i(absi(n.z), 0, absi(n.x))
+		var mouth: Vector3i = (u.home as Vector3i) - n * (BURROW_D / 2 - 1)
+		for s: int in [-BURROW_W / 2, BURROW_W / 2 - 3]:
+			var p := mouth + side * s
+			b.box(p - side * 0, p + side * 3 + Vector3i(absi(n.x), 0, absi(n.z)) * 3 + Vector3i(0, BURROW_H, 0), &"dtimber")
+		var l := mouth - side * (BURROW_W / 2 + 2) + Vector3i(0, BURROW_H - 4 + i % 2, 0)
+		b.box(l, l + side * (BURROW_W + 4) + Vector3i(absi(n.x), 0, absi(n.z)) * 3 + Vector3i(0, 4, 0), &"dtimber")
+		if i % 2 == 0:
+			var t := mouth - n * 1 + side * (BURROW_W / 2 + 6) + Vector3i(0, 30, 0)
+			if b.solid(t.x + n.x, t.y, t.z + n.z) and not b.solid(t.x, t.y, t.z):
+				b.torch(t, -n)
+	# The smoke hole: cold daylight on the middle of the floor, fire in the corners.
+	var m := _mid(r)
+	_pool(plan, Vector3(m.x, fy + 54, m.y), Color(0.58, 0.70, 0.96), 2.8, 5.6)
+	# Plunder heaped along the walls; nothing stands in the middle.
+	for q: Array in _corners(lo, hi):
+		var c: Vector2i = q[0]
+		var sx: int = q[1]
+		var sz: int = q[2]
+		if not DungeonGrammar._clear_of_exits(r, Vector3i(c.x - 9, fy, c.y - 9), Vector3i(c.x + 9, fy, c.y + 9), 4):
+			continue
+		match int(q[3]):
+			0:
+				b.brazier_at(c.x, c.y, fy)
+				_pool(plan, Vector3(c.x + sx * 3, fy + 22, c.y + sz * 3), Color(1.0, 0.52, 0.20), 4.2, 6.5)
+			1:
+				k.crate(Vector3i(c.x - 8, fy, c.y - 8), Vector3i(9, 9, 9))
+				k.crate(Vector3i(c.x + 2, fy, c.y - 6), Vector3i(7, 7, 7))
+				k.sack(Vector3i(c.x - 3, fy, c.y + 6), 3)
+			2:
+				k.barrel(Vector3i(c.x - 4, fy, c.y - 3), 4, 11)
+				k.barrel(Vector3i(c.x + 5, fy, c.y - 4), 4, 10)
+				k.sack(Vector3i(c.x, fy, c.y + 6), 3)
+			3:
+				k.crate(Vector3i(c.x - 6, fy, c.y - 4), Vector3i(10, 8, 8))
+				k.barrel(Vector3i(c.x - 2, fy, c.y + 8), 4, 11)
+
+
+static func _web_hollow(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary) -> void:
+	var lo: Vector3i = r.lo
+	var hi: Vector3i = r.hi
+	var fy: int = r.floor_y
+	for q: Array in _corners(lo, hi):
+		var c: Vector2i = q[0]
+		var sx: int = q[1]
+		var sz: int = q[2]
+		var wx := lo.x if sx > 0 else hi.x - 1
+		var wz := lo.z if sz > 0 else hi.z - 1
+		for y: int in [hi.y - 1, fy + 50]:
+			k.cobweb(Vector3i(wx, y, wz), Vector3i(sx, 0, 0), Vector3i(0, 0, sz), 22 if y > fy + 40 else 14)
+		if not DungeonGrammar._clear_of_exits(r, Vector3i(c.x - 9, fy, c.y - 9), Vector3i(c.x + 9, fy, c.y + 9), 4):
+			continue
+		if int(q[3]) % 2 == 0:
+			b.fungus(c.x - sx * 2, c.y - sz * 2, fy, 8)
+			_pool(plan, Vector3(c.x + sx * 2, fy + 14, c.y + sz * 2), Color(0.30, 0.86, 0.80), 2.6, 5.0)
+		else:
+			_cocoon(b, Vector3i(c.x, fy, c.y), 1.5)
+			_cocoon(b, Vector3i(c.x + sx * 11, fy, c.y - sz * 4), 1.0)
+	# Moonlight through a crack in the roof: the one clear pool, over the middle of the floor.
+	var m := _mid(r)
+	_pool(plan, Vector3(m.x, fy + 56, m.y), Color(0.56, 0.68, 0.95), 3.4, 6.0)
+
+
+static func _cocoon(b: DungeonBuilder, c: Vector3i, size: float) -> void:
+	var rad := Vector3(3.2, 6.0, 3.2) * size
+	for dy in range(0, int(rad.y * 2.0)):
+		for dz in range(-int(rad.z) - 1, int(rad.z) + 2):
+			for dx in range(-int(rad.x) - 1, int(rad.x) + 2):
+				if Vector3(dx / rad.x, (dy - rad.y + 0.5) / rad.y, dz / rad.z).length() <= 1.0:
+					b.put(c.x + dx, c.y + dy, c.z + dz, &"linen", 1 + int(VoxelVolume.hash3((dx + dy) / 2, dy / 3, dz) * 1.99))
+
+
+static func _pool(plan: DungeonGrammar.Plan, at: Vector3, color: Color, energy: float, range_m: float) -> void:
+	plan.lair_lights.append({pos = at, color = color, energy = energy, range = range_m})
+
+
+## [corner point 13 voxels in from both walls, direction into the room (x, z), index]
+static func _corners(lo: Vector3i, hi: Vector3i) -> Array:
+	return [
+		[Vector2i(lo.x + 13, lo.z + 13), 1, 1, 0], [Vector2i(hi.x - 13, lo.z + 13), -1, 1, 1],
+		[Vector2i(hi.x - 13, hi.z - 13), -1, -1, 2], [Vector2i(lo.x + 13, hi.z - 13), 1, -1, 3],
+	]
+
+
+static func _mid(r: Dictionary) -> Vector2i:
+	return Vector2i((r.lo.x + r.hi.x) / 2, (r.lo.z + r.hi.z) / 2)
+
+
+static func _centres(half: Array[int]) -> Array[int]:
+	var a := MARGIN + half[0]
+	var b := a + half[0] + GAP + half[1]
+	return [a, b, b + half[1] + GAP + half[2]]
+
+
+static func _cell_of(v: int) -> int:
+	return clampi(roundi(float(v - DungeonGrammar.ORIGIN_XZ) / DungeonGrammar.PITCH), 0, 2)
+
+
+static func _old_centre(v: int) -> int:
+	return DungeonGrammar.ORIGIN_XZ + _cell_of(v) * DungeonGrammar.PITCH
+
+
+static func _round_up(v: int) -> int:
+	return ceili(v / 16.0) * 16

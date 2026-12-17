@@ -1,0 +1,712 @@
+#include "region_kernel.h"
+
+#include <godot_cpp/classes/mesh.hpp>
+#include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/variant/packed_color_array.hpp>
+#include <godot_cpp/variant/packed_vector2_array.hpp>
+#include <godot_cpp/variant/packed_vector3_array.hpp>
+#include <godot_cpp/variant/vector2i.hpp>
+
+#include <cmath>
+#include <cstring>
+#include <vector>
+
+using namespace godot;
+
+namespace {
+
+constexpr int T = 256, N = 2048, TILES = 8, MARGIN = 4, APRON = 8;
+constexpr double CELL = 0.25;
+enum Mat { MEADOW, LUSH, DRY, FOREST, DIRT, RUT, VERGE, COBBLE, FLAG, GRAVEL, SAND, SILT, ROCK, SCREE, SOIL, STUBBLE, MUD, YARD, MOSS, COBBLE_Z, KERB, WET };
+
+inline int64_t wrap(uint64_t v) { return (int64_t)v; }
+inline int64_t mix(int64_t n) {
+	n = wrap((uint64_t)(n ^ (n >> 13)) * 1274126177ull);
+	return n ^ (n >> 16);
+}
+inline double h01(int64_t n) { return (double)(mix(n) & 0x7FFFFFFF) / 2147483647.0; }
+inline double lerp(double a, double b, double t) { return a + (b - a) * t; }
+inline double clampd(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
+inline double sstep(double e0, double e1, double x) {
+	double t = clampd((x - e0) / (e1 - e0), 0.0, 1.0);
+	return t * t * (3.0 - 2.0 * t);
+}
+inline double h2(int64_t ix, int64_t iz, int64_t s) {
+	return h01(wrap((uint64_t)ix * 374761393ull + (uint64_t)iz * 668265263ull + (uint64_t)s * 1442695041ull));
+}
+
+} // namespace
+
+double RegionKernel::vnoise(double x, double z, int64_t s) {
+	int64_t ix = (int64_t)std::floor(x), iz = (int64_t)std::floor(z);
+	double fx = x - (double)ix, fz = z - (double)iz;
+	double ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0);
+	double uz = fz * fz * fz * (fz * (fz * 6.0 - 15.0) + 10.0);
+	uint64_t hx0 = (uint64_t)ix * 374761393ull, hx1 = (uint64_t)(ix + 1) * 374761393ull;
+	uint64_t hz0 = (uint64_t)iz * 668265263ull + (uint64_t)s * 1442695041ull, hz1 = (uint64_t)(iz + 1) * 668265263ull + (uint64_t)s * 1442695041ull;
+	double a = h01(wrap(hx0 + hz0)), b = h01(wrap(hx1 + hz0)), c = h01(wrap(hx0 + hz1)), d = h01(wrap(hx1 + hz1));
+	return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
+}
+
+void RegionKernel::setup(const Dictionary &p) {
+	dg = p["dg"];
+	seed = p["seed"];
+	dx0 = p["dx0"]; dz0 = p["dz0"]; d_max = p["d_max"]; x0 = p["x0"]; z0 = p["z0"];
+	h = p["h"]; road = p["road"]; bed = p["bed"]; river = p["river"]; slope = p["slope"]; hw = p["hw"]; forest = p["forest"];
+	water = p["water"]; dry = p["dry"]; rock = p["rock"]; moss = p["moss"];
+	kind = p["kind"]; dir = p["dir"];
+	gi = p["cell_x"]; gj = p["cell_z"];
+}
+
+// RegionPageField._page_material: VoxelTerrainField._material without Belorgard's hand-drawn places (the falls, the
+// square, the town's setts, the quarry, the strip fields: all inside +-256 m), with the water level `wl` of the
+// cell's own stretch of river and open ground from the plan's biomes (forest floor, dryness, rock, moss).
+int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh, double rd, double rv, double sl, int unit, int k, double w, double wl, double fl, double dr, double rk, double ms) const {
+	int64_t pi = ci >> 3, pj = cj >> 3, s = seed;
+	double drift = vnoise(x * 0.035 + 11.0, z * 0.035 - 5.0, s + 401);
+	double blob = vnoise((double)pi * 0.31 + 3.0, (double)pj * 0.31 - 7.0, s + 77);
+	double pr = blob * 0.7 + drift * 0.3;
+	int shade = (int)((pr - 0.2) * 6.6);
+	shade = shade < 0 ? 0 : (shade > 3 ? 3 : shade);
+	int mat = MEADOW;
+	bool wet = rv > 0.5 && hh < wl + 0.1;
+	if (rv <= 0.5 && hh < wl + 0.05) {
+		mat = hh < wl - 1.1 ? SILT : GRAVEL;
+		shade = 1 + (shade >> 1);
+	} else if (rd < 0.0 && rv > 0.5) {
+		double lat = rd + w;
+		double edge = vnoise(x * 0.33 + 2.0, z * 0.33 - 9.0, s + 61);
+		if (k == 1) {
+			double worn = vnoise(x * 0.11, z * 0.11, s + 909);
+			if (rd > -0.25 - 0.7 * edge * edge) mat = VERGE;
+			else if (std::fabs(lat - 1.0) < 0.26) mat = RUT;
+			else if (lat < 0.5 && worn > 0.40) mat = VERGE;
+			else { mat = DIRT; shade = 1 + (shade >> 1); }
+		} else {
+			if (rd > -0.5 - 0.6 * edge) mat = VERGE;
+			else if (lat < 0.75 && edge < 0.34) mat = RUT;
+			else { mat = DIRT; shade = 1 + (shade >> 1); }
+		}
+	} else if (wet || (rv < 2.5 && hh < wl + 0.6)) {
+		mat = (hh > wl + 0.3 || blob > 0.5) ? SAND : GRAVEL;
+		shade = 1 + (shade >> 1);
+	} else if (unit >= 4 || sl > 0.95) {
+		mat = (unit >= 6 || vnoise(x * 0.083 + 5.0, z * 0.083 - 11.0, s + 9) > 0.44) ? ROCK : MOSS;
+	} else if (rd < 0.9 && rv > 0.5) {
+		mat = VERGE;
+	} else {
+		double blotch = vnoise(x * 0.07 - 3.0, z * 0.07 + 8.0, s + 517);
+		if (rk > 0.02 && vnoise(x * 0.09 + 21.0, z * 0.09 - 14.0, s + 531) > 1.0 - rk * 0.46) mat = h2(pi, pj, s + 13) > 0.45 ? SCREE : ROCK;
+		else if (ms > 0.02 && vnoise(x * 0.06 - 9.0, z * 0.06 + 3.0, s + 547) > 1.0 - ms * 0.5) mat = MOSS;
+		else if (fl > 0.3 + blotch * 0.45) mat = FOREST;
+		else if (sl > 0.4) mat = DRY;
+		else if (drift > 0.62 + dr * 0.3) mat = LUSH;
+		else if (drift < 0.3 + dr * 0.42) mat = DRY;
+	}
+	return mat * 4 + shade;
+}
+
+Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
+	return cells_padded(ci0, cj0, nw, nh, PackedFloat64Array());
+}
+
+// RegionPageField._cells_gd with its pads: 8 numbers a pad, [x, z, radius, height, material or -1, half x, half z,
+// apron], laid in order (VoxelTerrainField.cells_of's pad loop; a road keeps its bed across a pad).
+Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedFloat64Array &pads) const {
+	const double *PD = pads.ptr();
+	const int pad_n = (int)(pads.size() / 8) * 8;
+	const int w = nw + MARGIN * 2, wh = nh + MARGIN * 2;
+	std::vector<int32_t> hq((size_t)w * wh);
+	PackedByteArray mm, rr;
+	mm.resize(nw * nh);
+	rr.resize(nw * nh);
+	uint8_t *mp = mm.ptrw(), *rp = rr.ptrw();
+	std::memset(rp, 0, (size_t)nw * nh);
+	const float *H = h.ptr(), *RD = road.ptr(), *BD = bed.ptr(), *RV = river.ptr(), *SL = slope.ptr(), *HW = hw.ptr(), *FO = forest.ptr();
+	const float *WA = water.ptr(), *DY = dry.ptr(), *RK = rock.ptr(), *MS = moss.ptr();
+	const uint8_t *KD = kind.ptr(), *DR = dir.ptr();
+	for (int lj = 0; lj < wh; lj++) {
+		int64_t cj = cj0 + lj - MARGIN;
+		double z = ((double)cj + 0.5) * CELL + z0;
+		double fz = clampd(z - dz0, 0.0, d_max);
+		int iz = (int)fz;
+		double tz = fz - (double)iz;
+		bool inner_j = lj >= MARGIN && lj < MARGIN + nh;
+		for (int li = 0; li < w; li++) {
+			int64_t ci = ci0 + li - MARGIN;
+			double x = ((double)ci + 0.5) * CELL + x0;
+			double fx = clampd(x - dx0, 0.0, d_max);
+			int ix = (int)fx;
+			double tx = fx - (double)ix;
+			int r = iz * dg + ix;
+			auto bil = [&](const float *a) { return lerp(lerp(a[r], a[r + 1], tx), lerp(a[r + dg], a[r + dg + 1], tx), tz); };
+			double hh = bil(H), rd = bil(RD), rv = bil(RV), sl = bil(SL);
+			int nr = r + (tz > 0.5 ? dg : 0) + (tx > 0.5 ? 1 : 0);
+			double wl = (double)WA[nr];
+			int unit = 1;
+			bool on_road = false;
+			if (rd < 6.0 && rv > 2.0) {
+				hh = lerp(bil(BD), hh, sstep(0.9, 6.0, rd));
+				on_road = rd < 0.9;
+			}
+			if (!on_road) {
+				if (hh < wl - 0.2) unit = 2;
+				else if (sl > 1.0) unit = 6;
+				else if (sl > 0.42) unit = 4;
+				else if (sl > 0.11) unit = 2;
+			}
+			int pad_mat = -1;
+			bool padded = false;
+			for (int p = 0; p < pad_n; p += 8) {
+				double pdx = (std::floor(x * 2.0) + 0.5) * 0.5 - PD[p], pdz = (std::floor(z * 2.0) + 0.5) * 0.5 - PD[p + 1];
+				double dd, pr = PD[p + 2];
+				if (PD[p + 5] > 0.0) {
+					double ox = std::fabs(pdx) - PD[p + 5], oz = std::fabs(pdz) - PD[p + 6];
+					ox = ox > 0.0 ? ox : 0.0;
+					oz = oz > 0.0 ? oz : 0.0;
+					dd = std::sqrt(ox * ox + oz * oz);
+					pr = 0.0;
+				} else {
+					dd = std::sqrt(pdx * pdx + pdz * pdz);
+				}
+				double ap = PD[p + 7];
+				if (dd < pr + ap && !on_road) {
+					padded = true;
+					hh = lerp(PD[p + 3], hh, sstep(pr, pr + ap, dd));
+					if (dd <= pr) {
+						unit = 1;
+						if (dd <= pr - 0.5 || pr == 0.0) pad_mat = (int)PD[p + 4];
+					}
+				}
+			}
+			hq[(size_t)lj * w + li] = (int)std::round(hh * 4.0 / (double)unit) * unit;
+			if (inner_j && li >= MARGIN && li < MARGIN + nw) {
+				int o = (lj - MARGIN) * nw + (li - MARGIN);
+				double fl = bil(FO), dr = bil(DY), rk = bil(RK), ms = bil(MS);
+				int mb = material(ci + gi, cj + gj, x, z, hh, rd, rv, sl, unit, KD[nr], HW[nr], wl, fl, dr, rk, ms);
+				if (pad_mat >= 0 && rd > 0.4) {
+					bool paved = pad_mat == COBBLE || pad_mat == COBBLE_Z || pad_mat == FLAG || pad_mat == KERB;
+					mb = pad_mat * 4 + (paved ? 0 : (mb & 3));
+				}
+				mp[o] = (uint8_t)mb;
+				if (rd < 1.5 && rv > 2.0 && !padded) rp[o] = 1;
+			}
+		}
+	}
+	std::vector<int32_t> src;
+	for (int pass = 0; pass < MARGIN - 1; pass++) {
+		src = hq;
+		for (int lj = 1; lj < wh - 1; lj++) {
+			const int32_t *s0 = &src[(size_t)lj * w];
+			int32_t *d0 = &hq[(size_t)lj * w];
+			for (int li = 1; li < w - 1; li++) {
+				int c = s0[li], a = s0[li - 1], b = s0[li + 1], d = s0[li - w], e = s0[li + w];
+				if (c > a && c > b) {
+					int m1 = MAX(a, b);
+					c = (c > d && c > e) ? MAX(m1, MAX(d, e)) : m1;
+				} else if (c > d && c > e) c = MAX(d, e);
+				else if (c < a && c < b) {
+					int m2 = MIN(a, b);
+					c = (c < d && c < e) ? MIN(m2, MIN(d, e)) : m2;
+				} else if (c < d && c < e) c = MIN(d, e);
+				d0[li] = c;
+			}
+		}
+	}
+	PackedInt32Array out;
+	out.resize(nw * nh);
+	int32_t *op = out.ptrw();
+	for (int j = 0; j < nh; j++) std::memcpy(op + (size_t)j * nw, &hq[(size_t)(j + MARGIN) * w + MARGIN], sizeof(int32_t) * nw);
+	Array res;
+	res.push_back(out);
+	res.push_back(mm);
+	res.push_back(rr);
+	return res;
+}
+
+// --------------------------------------------------------------------------------------------------- mesher
+
+namespace {
+
+constexpr double AO_LEVEL[4] = { 0.52, 0.70, 0.86, 1.0 };
+constexpr double KIND_STONE = 2.0, KIND_SOIL = 6.0, KIND_GRASS = 10.0;
+constexpr int GR = 6; // VoxelTerrainMesher.GRADE_R
+constexpr int W = T + 2, CW = W + 1;
+
+struct Grid {
+	const int32_t *h[TILES * TILES] = {};
+	const uint8_t *r[TILES * TILES] = {};
+	const int32_t *bh[9] = {};
+	const uint8_t *br[9] = {};
+	std::vector<Array> keep;
+	bool has_r = true;
+
+	static int side(int c) { return c < 0 ? 0 : (c >= N ? 2 : 1); }
+	// Index into a border strip (VoxelTerrainField.apron_rect / _apron_at).
+	static int at(int kx, int kz, int ci, int cj) {
+		int ox = kx == 0 ? -APRON : (kx == 2 ? N : 0), oz = kz == 0 ? -APRON : (kz == 2 ? N : 0);
+		int sx = kx == 1 ? N : APRON, sz = kz == 1 ? N : APRON;
+		return CLAMP(cj - oz, 0, sz - 1) * sx + CLAMP(ci - ox, 0, sx - 1);
+	}
+	inline int H(int ci, int cj) const {
+		if ((unsigned)ci >= (unsigned)N || (unsigned)cj >= (unsigned)N) {
+			int kx = side(ci), kz = side(cj), k = kz * 3 + kx;
+			if (bh[k]) return bh[k][at(kx, kz, ci, cj)];
+			ci = CLAMP(ci, 0, N - 1);
+			cj = CLAMP(cj, 0, N - 1);
+		}
+		return h[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)];
+	}
+	inline int R(int ci, int cj) const {
+		if ((unsigned)ci >= (unsigned)N || (unsigned)cj >= (unsigned)N) {
+			int kx = side(ci), kz = side(cj), k = kz * 3 + kx;
+			if (br[k]) return br[k][at(kx, kz, ci, cj)];
+			ci = CLAMP(ci, 0, N - 1);
+			cj = CLAMP(cj, 0, N - 1);
+		}
+		return r[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)];
+	}
+};
+
+struct Buf {
+	std::vector<Vector3> v, n;
+	std::vector<Color> c;
+	std::vector<Vector2> uv;
+	std::vector<int32_t> ix;
+	void quad(const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nr, const Color &c0, const Color &c1, const Color &c2, const Color &c3, double kind, bool flip, int mb = 0) {
+		int32_t b = (int32_t)v.size();
+		v.push_back(p0); v.push_back(p1); v.push_back(p2); v.push_back(p3);
+		for (int k = 0; k < 4; k++) { n.push_back(nr); uv.push_back(Vector2((float)mb, (float)kind)); }
+		c.push_back(c0); c.push_back(c1); c.push_back(c2); c.push_back(c3);
+		if (flip) for (int k : { 1, 2, 3, 1, 3, 0 }) ix.push_back(b + k);
+		else for (int k : { 0, 1, 2, 0, 2, 3 }) ix.push_back(b + k);
+	}
+};
+
+inline Color scale(const Color &c, double l) { return Color((float)(c.r * l), (float)(c.g * l), (float)(c.b * l), 1.0f); }
+inline Vector3 V(double x, double y, double z) { return Vector3((float)x, (float)y, (float)z); }
+inline int floordiv2(int a) { return (int)std::floor((double)a / 2.0); }
+inline int posmod(int a, int b) { int m = a % b; return m < 0 ? m + b : m; }
+
+void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col) {
+	Vector3 cr = (p1 - p0).cross(p2 - p0);
+	if ((double)cr.length_squared() < 1e-10) cr = (p2 - p0).cross(p3 - p0);
+	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, KIND_SOIL, false);
+	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, KIND_SOIL, false);
+}
+
+struct Tables {
+	PackedColorArray top, strata, earth, wet;
+	PackedFloat32Array kind;
+	PackedByteArray cls;
+};
+
+// VoxelTerrainMesher._road_grade. Returns false when no cell is graded (sm is then all zero and ch unused).
+bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh, std::vector<uint8_t> &sm, std::vector<float> &ch) {
+	const uint8_t *tr = g.r[(gj0 >> 8) * TILES + (gi0 >> 8)];
+	bool any = false;
+	for (int k = 0; k < T * T && !any; k++) any = tr[k] != 0;
+	for (int k = -1; k <= T && !any; k++)
+		any = g.R(gi0 + k, gj0 - 1) || g.R(gi0 + k, gj0 + T) || g.R(gi0 - 1, gj0 + k) || g.R(gi0 + T, gj0 + k);
+	if (!any) return false;
+	const int P = T + 2 * GR + 2, oi = gi0 - GR - 1, oj = gj0 - GR - 1, P1 = P + 1;
+	std::vector<float> sh((size_t)P1 * P1, 0.0f);
+	std::vector<int32_t> sf((size_t)P1 * P1, 0);
+	for (int j = 0; j < P; j++) {
+		double rs = 0.0;
+		int rf = 0;
+		for (int i = 0; i < P; i++) {
+			int gi = oi + i, gj = oj + j;
+			if (g.R(gi, gj)) { rs += (double)g.H(gi, gj); rf++; }
+			sh[(size_t)(j + 1) * P1 + i + 1] = (float)((double)sh[(size_t)j * P1 + i + 1] + rs);
+			sf[(size_t)(j + 1) * P1 + i + 1] = sf[(size_t)j * P1 + i + 1] + rf;
+		}
+	}
+	ch.assign((size_t)CW * CW, 0.0f);
+	for (int cj = 0; cj < CW; cj++)
+		for (int ci = 0; ci < CW; ci++) {
+			int a0 = cj * P1 + ci, a1 = a0 + 2 * GR, b0 = (cj + 2 * GR) * P1 + ci, b1 = b0 + 2 * GR;
+			int n = sf[b1] - sf[a1] - sf[b0] + sf[a0];
+			ch[cj * CW + ci] = n > 0 ? (float)(((double)sh[b1] - sh[a1] - sh[b0] + sh[a0]) / (double)n) : NAN;
+		}
+	for (int j = 0; j < W; j++)
+		for (int i = 0; i < W; i++) {
+			if (!g.R(gi0 - 1 + i, gj0 - 1 + j)) continue;
+			double c = (double)hh[(size_t)j * W + i];
+			bool ok = true, differs = false;
+			for (int q : { j * CW + i, j * CW + i + 1, (j + 1) * CW + i, (j + 1) * CW + i + 1 }) {
+				double v = ch[q];
+				if (std::isnan(v) || std::fabs(v - c) > 1.0) { ok = false; break; }
+				if (std::fabs(v - c) > 0.02) differs = true;
+			}
+			if (ok && differs) sm[(size_t)j * W + i] = 1;
+		}
+	return true;
+}
+
+void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo) {
+	int pi = i + 1, pj = j + 1;
+	double y00 = ch[pj * CW + pi] * CELL, y10 = ch[pj * CW + pi + 1] * CELL, y01 = ch[(pj + 1) * CW + pi] * CELL, y11 = ch[(pj + 1) * CW + pi + 1] * CELL;
+	double x0 = xo + (double)i * CELL, x1 = x0 + CELL, z0 = zo + (double)j * CELL, z1 = z0 + CELL;
+	const Color col = tb.top[mb];
+	Vector3 nrm = V(-((y10 + y11) - (y00 + y01)) * 0.5 / CELL, 1.0, -((y01 + y11) - (y00 + y10)) * 0.5 / CELL).normalized();
+	buf.quad(V(x0, y00, z0), V(x1, y10, z0), V(x1, y11, z1), V(x0, y01, z1), nrm, col, col, col, col, tb.kind[mb >> 2], std::fabs(y00 - y11) > std::fabs(y10 - y01), mb);
+	const Color seam = scale(col, 0.82);
+	int p = pj * W + pi;
+	struct E { int nb; Vector3 a, b, out; };
+	const E edges[4] = { { -1, V(x0, y00, z0), V(x0, y01, z1), Vector3(-1, 0, 0) }, { 1, V(x1, y10, z0), V(x1, y11, z1), Vector3(1, 0, 0) },
+		{ -W, V(x0, y00, z0), V(x1, y10, z0), Vector3(0, 0, -1) }, { W, V(x0, y01, z1), V(x1, y11, z1), Vector3(0, 0, 1) } };
+	for (const E &e : edges) {
+		if (sm[p + e.nb]) continue;
+		double ny = (double)hh[p + e.nb] * CELL, da = (double)e.a.y - ny, db = (double)e.b.y - ny;
+		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
+		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
+		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
+		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+		else {
+			quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
+			quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
+		}
+	}
+}
+
+void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo) {
+	const Color top = tb.top[mb];
+	int y_hi = c;
+	bool first = true;
+	while (y_hi > nh) {
+		int y_lo = nh;
+		Color col;
+		double kind = KIND_SOIL;
+		int band = floordiv2(y_hi - 1);
+		if (cls == 0 && first) {
+			y_lo = MAX(nh, c - 1);
+			col = scale(top, 0.74);
+			kind = KIND_GRASS;
+		} else if (cls == 3) {
+			y_lo = MAX(nh, band * 2);
+			col = tb.wet[posmod(band * 3 + (band >> 1), (int)tb.wet.size())];
+			kind = KIND_STONE;
+		} else if (cls == 2 || c - nh >= 4) {
+			y_lo = MAX(nh, band * 2);
+			col = tb.strata[posmod(band * 5 + (band >> 2), (int)tb.strata.size())];
+			kind = KIND_STONE;
+		} else {
+			y_lo = MAX(nh, band * 2);
+			col = tb.earth[posmod(band, (int)tb.earth.size())];
+		}
+		first = false;
+		Color lo = y_lo == nh ? scale(col, 0.70) : col;
+		double yt = (double)y_hi * CELL, yb = (double)y_lo * CELL;
+		if (dir < 2) {
+			double x = xo + (double)(a + dir) * CELL, za = zo + (double)b0 * CELL, zb = zo + (double)b1 * CELL;
+			if (dir == 0) buf.quad(V(x, yt, za), V(x, yt, zb), V(x, yb, zb), V(x, yb, za), Vector3(-1, 0, 0), col, col, lo, lo, kind, false);
+			else buf.quad(V(x, yt, zb), V(x, yt, za), V(x, yb, za), V(x, yb, zb), Vector3(1, 0, 0), col, col, lo, lo, kind, false);
+		} else {
+			double z = zo + (double)(a + dir - 2) * CELL, xa = xo + (double)b0 * CELL, xb = xo + (double)b1 * CELL;
+			if (dir == 2) buf.quad(V(xb, yt, z), V(xa, yt, z), V(xa, yb, z), V(xb, yb, z), Vector3(0, 0, -1), col, col, lo, lo, kind, false);
+			else buf.quad(V(xa, yt, z), V(xb, yt, z), V(xb, yb, z), V(xa, yb, z), Vector3(0, 0, 1), col, col, lo, lo, kind, false);
+		}
+		y_hi = y_lo;
+	}
+}
+
+void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb, int t, double fx0, double fz0) {
+	const int gi0 = (t % TILES) * T, gj0 = (t / TILES) * T;
+	const double xo = (double)gi0 * CELL + fx0, zo = (double)gj0 * CELL + fz0;
+	std::vector<int32_t> hh((size_t)W * W);
+	for (int j = 0; j < W; j++)
+		for (int i = 0; i < W; i++) hh[(size_t)j * W + i] = g.H(gi0 + i - 1, gj0 + j - 1);
+	std::vector<uint8_t> sm((size_t)W * W, 0);
+	std::vector<float> ch;
+	bool graded = g.has_r && road_grade(g, gi0, gj0, hh, sm, ch);
+	std::vector<int64_t> keys((size_t)T * T);
+	std::vector<uint8_t> done((size_t)T * T, 0);
+	for (int j = 0; j < T; j++) {
+		int r = (j + 1) * W + 1;
+		for (int i = 0; i < T; i++) {
+			int p = r + i, c = hh[p], ao = 255;
+			int w = hh[p - 1] > c, e = hh[p + 1] > c, n = hh[p - W] > c, s = hh[p + W] > c;
+			int nw = hh[p - W - 1] > c, ne = hh[p - W + 1] > c, sw = hh[p + W - 1] > c, se = hh[p + W + 1] > c;
+			if (w | e | n | s | nw | ne | sw | se) {
+				int a0 = (w && n) ? 0 : 3 - w - n - nw, a1 = (e && n) ? 0 : 3 - e - n - ne;
+				int a2 = (w && s) ? 0 : 3 - w - s - sw, a3 = (e && s) ? 0 : 3 - e - s - se;
+				ao = a0 | (a1 << 2) | (a2 << 4) | (a3 << 6);
+			}
+			keys[(size_t)j * T + i] = ((int64_t)(c + 4096) << 16) | ((int64_t)own_m[j * T + i] << 8) | ao;
+		}
+	}
+	if (graded)
+		for (int j = 0; j < T; j++)
+			for (int i = 0; i < T; i++)
+				if (sm[(size_t)(j + 1) * W + i + 1]) {
+					done[(size_t)j * T + i] = 1;
+					emit_graded(buf, tb, i, j, ch, own_m[j * T + i], hh, sm, xo, zo);
+				}
+	const Vector3 up(0, 1, 0);
+	for (int j = 0; j < T; j++)
+		for (int i = 0; i < T; i++) {
+			int k0 = j * T + i;
+			if (done[k0]) continue;
+			int64_t key = keys[k0];
+			int wd = 1, dp = 1;
+			while (i + wd < T && !done[k0 + wd] && keys[k0 + wd] == key) wd++;
+			while (j + dp < T) {
+				int rr = (j + dp) * T + i, q = 0;
+				while (q < wd && !done[rr + q] && keys[rr + q] == key) q++;
+				if (q < wd) break;
+				dp++;
+			}
+			for (int dj = 0; dj < dp; dj++) std::memset(&done[(size_t)(j + dj) * T + i], 1, wd);
+			int mb = (int)((key >> 8) & 255), ao = (int)(key & 255);
+			double y = (double)((int)(key >> 16) - 4096) * CELL;
+			double x0 = xo + (double)i * CELL, x1 = x0 + (double)wd * CELL, z0 = zo + (double)j * CELL, z1 = z0 + (double)dp * CELL;
+			const Color col = tb.top[mb];
+			double kd = tb.kind[mb >> 2];
+			if (ao == 255) buf.quad(V(x0, y, z0), V(x1, y, z0), V(x1, y, z1), V(x0, y, z1), up, col, col, col, col, kd, false, mb);
+			else {
+				double l0 = AO_LEVEL[ao & 3], l1 = AO_LEVEL[(ao >> 2) & 3], l2 = AO_LEVEL[(ao >> 4) & 3], l3 = AO_LEVEL[(ao >> 6) & 3];
+				buf.quad(V(x0, y, z0), V(x1, y, z0), V(x1, y, z1), V(x0, y, z1), up, scale(col, l0), scale(col, l1), scale(col, l3), scale(col, l2), kd, l0 + l3 < l1 + l2, mb);
+			}
+		}
+	for (int dir = 0; dir < 4; dir++) {
+		bool along_x = dir >= 2;
+		int nb = dir == 0 ? -1 : (dir == 1 ? 1 : (dir == 2 ? -W : W));
+		for (int a = 0; a < T; a++) {
+			int start = -1, rc = 0, rn = 0, rcls = 0, rmb = 0;
+			for (int b = 0; b <= T; b++) {
+				int c = 0, nh = 0, cls = 0, mb = 0;
+				bool has = false;
+				if (b < T) {
+					int i = along_x ? b : a, j = along_x ? a : b, p = (j + 1) * W + (i + 1);
+					c = hh[p];
+					nh = hh[p + nb];
+					if (nh < c && !sm[p] && !sm[p + nb]) {
+						has = true;
+						mb = own_m[j * T + i];
+						cls = tb.cls[mb >> 2];
+					}
+				}
+				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || (cls == 0 && mb != rmb))) {
+					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo);
+					start = -1;
+				}
+				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; }
+			}
+		}
+	}
+}
+
+template <class P, class E> P packed(const std::vector<E> &v) {
+	P out;
+	out.resize((int64_t)v.size());
+	if (!v.empty()) std::memcpy((void *)out.ptrw(), (const void *)v.data(), sizeof(E) * v.size());
+	return out;
+}
+
+} // namespace
+
+namespace {
+// A field's arrays, held while their raw pointers are in use.
+struct Held {
+	std::vector<PackedInt32Array> kh, bh;
+	std::vector<PackedByteArray> kr, km, br;
+	Grid g;
+	explicit Held(const Dictionary &f);
+};
+
+Held::Held(const Dictionary &f) {
+	Array th = f["tiles_h"], tr = f["tiles_r"], tm = f["tiles_m"];
+	g.has_r = tr.size() == TILES * TILES;
+	for (int t = 0; t < TILES * TILES; t++) {
+		kh.push_back(th[t]);
+		km.push_back(tm[t]);
+		if (g.has_r) kr.push_back(tr[t]);
+	}
+	for (int t = 0; t < TILES * TILES; t++) {
+		g.h[t] = kh[t].ptr();
+		if (g.has_r) g.r[t] = kr[t].ptr();
+	}
+	Dictionary border = f["border"];
+	bh.reserve(8);
+	br.reserve(8);
+	Array bk = border.keys();
+	for (int i = 0; i < bk.size(); i++) {
+		Vector2i k = bk[i];
+		Array s = border[k];
+		bh.push_back(s[0]);
+		br.push_back(s[1]);
+		int q = (k.y + 1) * 3 + (k.x + 1);
+		g.bh[q] = bh.back().ptr();
+		g.br[q] = br.back().ptr();
+	}
+}
+} // namespace
+
+// VoxelTerrainField.node_height over a rectangle of 0.5 m nodes, times `mul`.
+PackedFloat32Array RegionKernel::node_heights(const Dictionary &f, int ni0, int nj0, int nw, int nh, double mul) {
+	Held hd(f);
+	PackedFloat32Array out;
+	out.resize(nw * nh);
+	float *o = out.ptrw();
+	for (int j = 0; j < nh; j++)
+		for (int i = 0; i < nw; i++) {
+			int a = (ni0 + i) * 2, b = (nj0 + j) * 2;
+			o[j * nw + i] = (float)((double)(hd.g.H(a - 1, b - 1) + hd.g.H(a, b - 1) + hd.g.H(a - 1, b) + hd.g.H(a, b)) * (CELL * 0.25) * mul);
+		}
+	return out;
+}
+
+Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const PackedInt32Array &tiles) {
+	Tables tb;
+	tb.top = tt["top"]; tb.strata = tt["strata"]; tb.earth = tt["earth"]; tb.wet = tt["wet"]; tb.kind = tt["kind"]; tb.cls = tt["cls"];
+	Held hd(f);
+	Buf buf;
+	for (int i = 0; i < tiles.size(); i++) build_tile(buf, hd.g, hd.km[tiles[i]].ptr(), tb, tiles[i], f["x0"], f["z0"]);
+	double lo = 1e9, hi = -1e9;
+	for (const Vector3 &p : buf.v) { lo = MIN(lo, (double)p.y); hi = MAX(hi, (double)p.y); }
+	Array a;
+	a.resize(Mesh::ARRAY_MAX);
+	a[Mesh::ARRAY_VERTEX] = packed<PackedVector3Array>(buf.v);
+	a[Mesh::ARRAY_NORMAL] = packed<PackedVector3Array>(buf.n);
+	a[Mesh::ARRAY_COLOR] = packed<PackedColorArray>(buf.c);
+	a[Mesh::ARRAY_TEX_UV] = packed<PackedVector2Array>(buf.uv);
+	a[Mesh::ARRAY_INDEX] = packed<PackedInt32Array>(buf.ix);
+	Array out;
+	out.push_back(a);
+	out.push_back(lo);
+	out.push_back(hi);
+	return out;
+}
+
+PackedInt32Array RegionKernel::find_bumps(const Array &tiles_h, const PackedInt32Array &ids, int apron) {
+	std::vector<PackedInt32Array> keep;
+	const int32_t *hp[TILES * TILES];
+	keep.reserve(TILES * TILES);
+	for (int t = 0; t < TILES * TILES; t++) {
+		keep.push_back(tiles_h[t]);
+		hp[t] = keep.back().ptr();
+	}
+	auto H = [&](int ci, int cj) { return hp[(cj >> 8) * TILES + (ci >> 8)][(cj & 255) * T + (ci & 255)]; };
+	std::vector<int32_t> out;
+	for (int k = 0; k < (int)ids.size(); k++) {
+		const int t = ids[k], ti = t % TILES, tj = t / TILES;
+		for (int j = 0; j < T; j++) {
+			const int cj = tj * T + j;
+			if (cj < apron || cj >= N - apron || cj == 0 || cj == N - 1) continue;
+			for (int i = 0; i < T; i++) {
+				const int ci = ti * T + i;
+				if (ci < apron || ci >= N - apron || ci == 0 || ci == N - 1) continue;
+				const int h = H(ci, cj), a = H(ci - 1, cj), b = H(ci + 1, cj), d = H(ci, cj - 1), e = H(ci, cj + 1);
+				if (h > a && h > b && h > d && h > e) {
+					out.push_back(ci); out.push_back(cj); out.push_back(MAX(MAX(a, b), MAX(d, e)));
+				} else if (h < a && h < b && h < d && h < e) {
+					out.push_back(ci); out.push_back(cj); out.push_back(MIN(MIN(a, b), MIN(d, e)));
+				}
+			}
+		}
+	}
+	return packed<PackedInt32Array>(out);
+}
+
+// --------------------------------------------------------------------------------------------------- design grids
+
+void RegionKernel::design_begin(const Ref<RegionDesignKernel> &design, int p_dg, double p_dx0, double p_dz0, int i0, int i1, int j0, int j1, double step) {
+	job_design = design;
+	job_dg = p_dg;
+	job_x0 = p_dx0;
+	job_z0 = p_dz0;
+	job_step = step;
+	job_i0 = CLAMP(i0, 0, p_dg);
+	job_i1 = CLAMP(i1, 0, p_dg);
+	job_j0 = CLAMP(j0, 0, p_dg);
+	job_j1 = CLAMP(j1, 0, p_dg);
+	const size_t total = (size_t)p_dg * p_dg;
+	for (auto &a : job_f) a.assign(total, 0.0f);
+	job_kind.assign(total, 0);
+	job_dir.assign(total, 0);
+}
+
+// RegionPageField._design_row for rows ja..jb-1.
+void RegionKernel::design_rows(int ja, int jb) {
+	if (job_design.is_null()) return;
+	const RegionDesignKernel &D = **job_design;
+	ja = MAX(ja, job_j0);
+	jb = MIN(jb, job_j1);
+	RegionDesignKernel::Out o = {};
+	for (int j = ja; j < jb; j++) {
+		const double z = (double)j * job_step + job_z0;
+		const size_t base = (size_t)j * job_dg;
+		for (int i = job_i0; i < job_i1; i++) {
+			const double x = (double)i * job_step + job_x0;
+			const size_t k = base + i;
+			job_f[0][k] = (float)D.node(x, z, o);
+			job_f[1][k] = (float)o.road;
+			job_f[2][k] = (float)o.bed;
+			job_f[3][k] = (float)(o.edge < 60.0 ? o.edge : 60.0);
+			job_f[5][k] = (float)o.rhw;
+			job_f[6][k] = (float)o.forest;
+			job_f[7][k] = (float)o.water;
+			job_f[8][k] = (float)o.dry;
+			job_f[9][k] = (float)o.rock;
+			job_f[10][k] = (float)o.moss;
+			job_kind[k] = (uint8_t)(int)o.kind;
+			job_dir[k] = (uint8_t)(int)o.dir;
+		}
+	}
+}
+
+Array RegionKernel::design_end() {
+	const int g = job_dg;
+	// Slope over a 4-node baseline inside the filled window, from the stored (32-bit) heights.
+	const std::vector<float> &H = job_f[0];
+	for (int j = job_j0; j < job_j1; j++) {
+		int ja = MAX(job_j0, j - 2), jb = MIN(job_j1 - 1, j + 2);
+		for (int i = job_i0; i < job_i1; i++) {
+			int ia = MAX(job_i0, i - 2), ib = MIN(job_i1 - 1, i + 2);
+			double gx = ((double)H[(size_t)j * g + ib] - (double)H[(size_t)j * g + ia]) / (double)(ib - ia);
+			double gz = ((double)H[(size_t)jb * g + i] - (double)H[(size_t)ja * g + i]) / (double)(jb - ja);
+			job_f[4][(size_t)j * g + i] = (float)std::sqrt(gx * gx + gz * gz);
+		}
+	}
+	PackedFloat32Array *dst[11] = { &h, &road, &bed, &river, &slope, &hw, &forest, &water, &dry, &rock, &moss };
+	Array out;
+	for (int q = 0; q < 11; q++) {
+		PackedFloat32Array a;
+		a.resize((int64_t)job_f[q].size());
+		if (!job_f[q].empty()) std::memcpy(a.ptrw(), job_f[q].data(), sizeof(float) * job_f[q].size());
+		*dst[q] = a;
+		out.push_back(a);
+		std::vector<float>().swap(job_f[q]);
+	}
+	PackedByteArray kd, dr;
+	kd.resize((int64_t)job_kind.size());
+	dr.resize((int64_t)job_dir.size());
+	if (!job_kind.empty()) {
+		std::memcpy(kd.ptrw(), job_kind.data(), job_kind.size());
+		std::memcpy(dr.ptrw(), job_dir.data(), job_dir.size());
+	}
+	kind = kd;
+	dir = dr;
+	out.push_back(kd);
+	out.push_back(dr);
+	std::vector<uint8_t>().swap(job_kind);
+	std::vector<uint8_t>().swap(job_dir);
+	dg = g;
+	job_design.unref();
+	return out;
+}
+
+void RegionKernel::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("design_begin", "design", "dg", "dx0", "dz0", "i0", "i1", "j0", "j1", "step"), &RegionKernel::design_begin, DEFVAL(1.0));
+	ClassDB::bind_method(D_METHOD("design_rows", "ja", "jb"), &RegionKernel::design_rows);
+	ClassDB::bind_method(D_METHOD("design_end"), &RegionKernel::design_end);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("abi"), &RegionKernel::abi);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("find_bumps", "tiles_h", "ids", "apron"), &RegionKernel::find_bumps);
+	ClassDB::bind_method(D_METHOD("setup", "params"), &RegionKernel::setup);
+	ClassDB::bind_method(D_METHOD("cells", "ci0", "cj0", "nw", "nh"), &RegionKernel::cells);
+	ClassDB::bind_method(D_METHOD("cells_padded", "ci0", "cj0", "nw", "nh", "pads"), &RegionKernel::cells_padded);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("mesh_tiles", "field", "tables", "tiles"), &RegionKernel::mesh_tiles);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("node_heights", "field", "ni0", "nj0", "nw", "nh", "mul"), &RegionKernel::node_heights);
+	ClassDB::bind_static_method("RegionKernel", D_METHOD("vnoise", "x", "z", "s"), &RegionKernel::vnoise);
+}
