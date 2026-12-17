@@ -33,6 +33,8 @@ const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at m
 const FOOT_CELL_M := 40.0             # the lattice of `_foot`
 const GAP_STEP_M := 16.0              # a pass's or gorge's table: an entry every 16 m along it,
 const GAP_NT := 128                   # ... out past the far ring's corners
+const COVER_NEAR_M := 36.0            # Belorgard's ground cover and woods run on outside its border at least this far,
+const COVER_FAR_M := 150.0            # ... and this far at most (`node`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
@@ -42,7 +44,7 @@ const COUNTRY_REL := "world/region_country.json"
 const NP := 9                         # numbers per biome in `bparam`
 enum { P_FOREST, P_OAK, P_BIRCH, P_PINE, P_SPRUCE, P_ROCK, P_DRY, P_MOSS, P_ROUGH }
 ## What `node()` writes into its scratch array.
-enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_N }
+enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_COVER, O_N }
 
 var bel: ValleyLandscapeBuilder
 var plan := {}
@@ -269,7 +271,7 @@ func _setup_pads() -> void:
 			continue
 		var p: Vector2 = h["pos"]
 		# Where the valley floor was lifted with the river (`_lift_ground`) the pad rises with the ground under it.
-		var up := _lattice(_lift, _en, _eorg, _ecell, float(p.x), float(p.y)) if not _lift.is_empty() else 0.0
+		var up := roundf(_lattice(_lift, _en, _eorg, _ecell, float(p.x), float(p.y)) * 4.0) * 0.25 if not _lift.is_empty() else 0.0
 		if up > 0.0:
 			h = h.duplicate()
 			h["ground_y"] = float(h["ground_y"]) + up
@@ -535,6 +537,23 @@ func _lift_ground(pts: PackedVector2Array, sy: PackedFloat32Array, s2: Array[flo
 				var i1 := mini(i + 1, n - 1)
 				lift[j * n + i] = (float(src[j0 * n + i0]) + float(src[j0 * n + i1]) + float(src[j1 * n + i0]) + float(src[j1 * n + i1])) * 0.0625 \
 					+ (float(src[j0 * n + i]) + float(src[j1 * n + i]) + float(src[j * n + i0]) + float(src[j * n + i1])) * 0.125 + float(src[j * n + i]) * 0.25
+	# Under a hamlet the lift is one number, a whole count of 0.25 m cells: the pad and the ground round it rise
+	# together, so the pad keeps the fit the plan gave it.
+	for h: Dictionary in plan["hamlets"]:
+		if bool(h["hub"]):
+			continue
+		var c: Vector2 = h["pos"]
+		var up := roundf(_lattice(lift, n, _eorg, _ecell, float(c.x), float(c.y)) * 4.0) * 0.25
+		var r0 := float(h["radius_m"]) + 60.0
+		for j in n:
+			var dz := _eorg + float(j) * _ecell - float(c.y)
+			if absf(dz) > r0 + 80.0:
+				continue
+			for i in n:
+				var dx := _eorg + float(i) * _ecell - float(c.x)
+				var dd := sqrt(dx * dx + dz * dz)
+				if dd < r0 + 80.0:
+					lift[j * n + i] = up + (float(lift[j * n + i]) - up) * _ss(r0, r0 + 80.0, dd)
 	var el2 := _el.duplicate()
 	for k in n * n:
 		el2[k] = float(_el[k]) + float(lift[k])
@@ -1141,6 +1160,9 @@ func _rise(x: float, z: float) -> float:
 	var n1 := _fb(x * 0.0045, z * 0.0045, 3, 73)
 	var spur := _fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347)
 	var first := _ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0)
+	# Behind a shoulder the ground steps up once more where the foot would stand without it: a shoulder is a bench
+	# before the mountain's own front, and the unseen wall stands on a slope there as everywhere.
+	first += _ss(0.0, 96.0, o2 - foot) * 45.0 * _ss(20.0, 120.0, foot)
 	var r1 := 1.0 - absf(_fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0)
 	var r2 := 1.0 - absf(_fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0)
 	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 40.0
@@ -1231,14 +1253,23 @@ func node(x: float, z: float, o: PackedFloat64Array) -> float:
 	var bare := _ss(50.0, 170.0, o[O_RISE])
 	w = w * (1.0 - bare) * (1.0 - o[O_PAD])
 	var rock := clampf(o[O_ROCK] + bare * 0.5, 0.0, 1.0)
-	# Over the skirt the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's.
-	var t := o[O_T]
-	if t < 1.0:
-		var bf := _bel_floor(x, z)
-		w = bf + (w - bf) * t
-		rock *= t
-		o[O_DRY] = o[O_DRY] * t
-		o[O_MOSS] = o[O_MOSS] * t
+	# Outside Belorgard the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's
+	# over a distance that changes from place to place, COVER_NEAR_M to COVER_FAR_M: Belorgard's woods end in tongues
+	# and bays out in the country, not along a line beside its border. o[O_COVER]: 0 on the border, 1 where the
+	# region's own cover holds alone (the flora scatter eases by it too).
+	var bdx := maxf(absf(x) - HALF_B, 0.0)
+	var bdz := maxf(absf(z) - HALF_B, 0.0)
+	var bd := sqrt(bdx * bdx + bdz * bdz)
+	var tc := 1.0
+	if bd < COVER_FAR_M:
+		tc = _ss(0.0, COVER_NEAR_M + (COVER_FAR_M - COVER_NEAR_M) * _ss(0.3, 0.7, _fb(x * 0.011 + 31.0, z * 0.011 - 47.0, 2, 461)), bd)
+		if tc < 1.0:
+			var bf := _bel_floor(x, z)
+			w = bf + (w - bf) * tc
+			rock *= tc
+			o[O_DRY] = o[O_DRY] * tc
+			o[O_MOSS] = o[O_MOSS] * tc
+	o[O_COVER] = tc
 	o[O_FOREST] = w
 	o[O_ROCK] = rock
 	return h
@@ -1488,7 +1519,7 @@ func sample_biome(x: float, z: float) -> Dictionary:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	node(x, z, o)
-	var t := o[O_T]
+	var t := o[O_COVER]
 	var r_edge := o[O_EDGE]
 	var rd := o[O_ROAD]
 	var w := o[O_FOREST]

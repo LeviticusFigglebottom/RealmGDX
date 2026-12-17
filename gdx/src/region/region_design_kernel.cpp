@@ -33,7 +33,7 @@ inline double vnoise(double x, double z, int64_t s) {
 	return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0;
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0;
 constexpr int NP = 9;
 
 } // namespace
@@ -230,6 +230,7 @@ double RegionDesignKernel::rise(double x, double z) const {
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
 	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
 	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
+	first += ss(0.0, 96.0, o2 - ft) * 45.0 * ss(20.0, 120.0, ft);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
@@ -308,18 +309,24 @@ double RegionDesignKernel::node(double x, double z, Out &o) const {
 	double bare = ss(50.0, 170.0, o.rise);
 	w = w * (1.0 - bare) * (1.0 - o.pad);
 	double rock = clampd(o.rock + bare * 0.5, 0.0, 1.0);
-	double t = o.t;
-	if (t < 1.0) {
-		double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
-		double n = ss(-85.0, -140.0, z) * 0.85;
-		double ww = ss(-115.0, -165.0, x) * 0.8;
-		double m = dw > n ? dw : n;
-		double bf = m > ww ? m : ww;
-		w = bf + (w - bf) * t;
-		rock *= t;
-		o.dry = o.dry * t;
-		o.moss = o.moss * t;
+	double bdx = maxd(std::fabs(x) - HALF_B, 0.0), bdz = maxd(std::fabs(z) - HALF_B, 0.0);
+	double bd = std::sqrt(bdx * bdx + bdz * bdz);
+	double tc = 1.0;
+	if (bd < COVER_FAR_M) {
+		tc = ss(0.0, COVER_NEAR_M + (COVER_FAR_M - COVER_NEAR_M) * ss(0.3, 0.7, fb(x * 0.011 + 31.0, z * 0.011 - 47.0, 2, 461)), bd);
+		if (tc < 1.0) {
+			double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
+			double n = ss(-85.0, -140.0, z) * 0.85;
+			double ww = ss(-115.0, -165.0, x) * 0.8;
+			double m = dw > n ? dw : n;
+			double bf = m > ww ? m : ww;
+			w = bf + (w - bf) * tc;
+			rock *= tc;
+			o.dry = o.dry * tc;
+			o.moss = o.moss * tc;
+		}
 	}
+	o.cover = tc;
 	o.forest = w;
 	o.rock = rock;
 	return h;
@@ -345,10 +352,10 @@ PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	Out o = {};
 	double h = node(x, z, o);
 	PackedFloat64Array out;
-	out.resize(22);
+	out.resize(23);
 	double *p = out.ptrw();
-	const double v[22] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce };
-	for (int k = 0; k < 22; k++) p[k] = v[k];
+	const double v[23] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce, o.cover };
+	for (int k = 0; k < 23; k++) p[k] = v[k];
 	return out;
 }
 

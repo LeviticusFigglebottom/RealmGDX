@@ -567,15 +567,23 @@ func _river_and_edge(design: RegionDesign) -> void:
 			top = maxf(top, w)
 			bottom = minf(bottom, w)
 	_ok(rises == 0 and steps > 4, "the river never rises going downstream: from %.2f m down to %.2f m in %d steps (%d rises)" % [top, bottom, steps, rises])
-	# The bounds: all round, somewhere between 80 m inside them and the unseen wall the ground climbs too steeply to
-	# walk (0.42 over 12 m: 1 m terraces), except in a pass or the river's gorge, which the wall alone closes; and it
-	# climbs as a slope, never as one wall of blocks.
+	# The bounds: all round, somewhere between the mountains' foot and the unseen wall the ground climbs too steeply to
+	# walk (0.42 over 12 m: 1 m terraces), except in a pass, the river's gorge or a blind side valley, which the wall
+	# alone closes; and it climbs as a slope, never as one wall of blocks. The foot is where the design's rise begins on
+	# the way out: by the bounds, or up to FOOT_MAX_M inside them where a shoulder stands (the plan's own slopes inside
+	# the foot do not count).
 	var half := design.half
 	var open_ways := 0
 	var n := 0
 	var in_gap := 0
 	var worst_step := 0.0
 	var climb_sum := 0.0
+	var foot_in := 0.0
+	var foot_sum := 0.0
+	var foot_n := 0
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var from := -int(D.FOOT_MAX_M + 112.0)
 	for side in 4:
 		for k in range(-int(half) + 8, int(half), 16):
 			var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
@@ -589,17 +597,27 @@ func _river_and_edge(design: RegionDesign) -> void:
 				continue
 			n += 1
 			var hs: Array[float] = []
-			for d in range(-80, int(D.WALL_M) + 13, 2):
+			var foot := -1
+			for d in range(from, int(D.WALL_M) + 13, 2):
 				var q := base + dir * float(d)
 				hs.append(design.sample_height(q.x, q.y))
+				if foot < 0:
+					design.node(q.x, q.y, o)
+					if o[D.O_RISE] > 0.0:
+						foot = hs.size() - 1
+						if absi(k) <= int(half) - 420:        # clear of the corners, where the ray runs along the next side's rise
+							foot_in = maxf(foot_in, -float(d))
+							foot_sum += -float(d)
+							foot_n += 1
+			foot = maxi(foot - 6, 0) if foot >= 0 else hs.size()
 			var steep := 0.0
-			for q in hs.size() - 6:
+			for q in range(foot, hs.size() - 6):
 				steep = maxf(steep, (hs[q + 6] - hs[q]) / 12.0)
 				worst_step = maxf(worst_step, absf(hs[q + 1] - hs[q]))
 			if steep < 0.42:
 				open_ways += 1
-			climb_sum += hs[hs.size() - 7] - hs[0]
-	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass or gorge) the ground never gets too steep to walk before the unseen wall; mean climb to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, climb_sum / float(maxi(n, 1)), worst_step])
+			climb_sum += hs[hs.size() - 7] - hs[mini(foot, hs.size() - 7)]
+	_ok(open_ways * 25 <= n and worst_step < 6.0 and in_gap > 0, "the bounds are closed by a rise: at %d of %d places round them (%d more lie in a pass, gorge or side valley) the ground never gets too steep to walk between the mountains' foot and the unseen wall; away from the corners the foot stands %.0f m inside the bounds on average and up to %.0f m; mean climb from the foot to the wall %.0f m; steepest 2 m climbs %.1f m (a slope, not a wall of blocks)" % [open_ways, n, in_gap, foot_sum / float(maxi(foot_n, 1)), foot_in, climb_sum / float(maxi(n, 1)), worst_step])
 	# Each highroad that leaves the valley climbs a pass: its bed rises past the bounds and stays rideable.
 	var passes := 0
 	var steep := 0.0
