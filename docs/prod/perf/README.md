@@ -142,18 +142,53 @@ the draw call that is neither the viewport's measured CPU nor its GPU work.
 
 - Resolution and the environment effects change nothing, so the GPU is not the limit. Sun shadows cut 75–100 draw
   calls and help a little.
-- **Pausing the AI director is the only change that removes the spikes.** With it paused (`process_mode` DISABLED,
-  which also stops every resident rig's `_process`), no frame went over 33 ms and the 1% low rose from 29–30 to 47 fps.
-- The residents are `VoxelRig`s, skinned on the GPU through a RenderingServer skeleton. `VoxelRig._process` calls
-  `sync_skin()` every frame for every visible rig, which sets every bone's transform whether it moved or not. Each set
-  makes the skeleton dirty, and Godot re-skins dirty skeletons inside the draw call. That matches the measurements:
-  the time is in draw but not in the viewport's own CPU or GPU figures. The director's own tick was 7–10 ms in the
-  spike frames (residents' `pose_us` about 6 ms), and its worst tick 10–16 ms.
-- I have not changed the rigs: `rig/voxel_rig.gd` and `ai/*` are other lanes' files, and one 20 s sample per case
-  is not proof. The cheap next test is to skip `skeleton_bone_set_transform` for bones whose transform did not
-  change, and to pose and skin distant residents every second or third frame. Filed in `requests/perf.md`.
-- The title screen, which draws 91 calls and has no residents, also dropped to a 1% low of 41 fps in `rbase1`
-  (74 in `exp1`), so CPU contention from the other lanes moves these numbers by a wide margin.
+- **Correction (third pass):** the "AI director paused" row above is wrong as evidence. It only disabled the
+  director node; LivingValley calls `AiDirector.tick` itself, so the residents still thought and walked. Only their
+  rigs' `_process` stopped. The good row was a quiet moment on a shared PC. See exp2 below.
+
+### exp=2: the residents, measured properly (third pass, `gdrun.sh -m`)
+
+`route_perf exp=2` samples the square A/B/A/B: as is, the distant-resident pose stagger off, and the AI director
+truly detached (no tick, no rig `_process`). Then it samples 20 s standing still. Two runs:
+
+| Square | exp2b: CPU 47% (p90 72%), 1% low / > 33 ms / worst | exp2c: CPU 28% (p90 38%), 1% low / > 33 ms / worst |
+|---|---|---|
+| As is (two samples) | 24.4, 23.4 / 20, 24 / 72, 58 | **52.1, 48.2 / 0, 0 / 24, 30** |
+| Pose stagger off | 25.0, 26.6 / 19, 13 / 64, 60 | 49.9, 63.4 / 0, 0 / 25, 21 |
+| AI director detached | (exp2b only stopped the node) | 54.8, 67.0 / 0, 0 / 22, 18 |
+| Standing still, looking north | – | 67.5 / 0 / 17 |
+| Title screen | 65.0 / 0 / 21 | 55.5 / 0 / 30 |
+
+- **The square's spikes are the other lanes' load on the CPU, not the residents.** On the quieter PC (exp2c) the
+  square as is had no frame over 33 ms (worst 24–30 ms) and a 1% low of 48–52 fps, up from 23–26 at 47% CPU. The
+  draw phase's p99 fell from 13–15 ms to 9–10 ms with no change in the game.
+- **The residents cost about 2 ms a frame** (process p50 4.1 ms as is against 1.9 ms detached). Detaching them raised
+  the 1% low by 3–4 fps. Stagger on and off cannot be told apart in these samples.
+- **60 fps 1% lows in the square: close, not met** (48–63 as is on the quieter PC; 67 standing still). The square
+  also peaks at 365–384 draw calls, over the 350 budget.
+- **What changed for the residents anyway (lead's request):**
+  - `VoxelRig.sync_skin()` sets only bones whose transform changed, and none when the pose did not change. A full
+    set still happens after attach, rebake, or a bone-count change. Tier-B residents (posed at 10 Hz) no longer
+    re-skin on the frames in between.
+  - Distant residents are posed every 2nd frame beyond 20 m and every 3rd beyond 30 m from every local eye (each
+    player body and each viewport's camera). The skipped frames are staggered by eid, and the body still moves every
+    frame. Held residents (talk, fire crew) and anyone within 20 m are posed every frame. Residents never fight or
+    get ridden; combat actors are not ValleyResidents.
+  - Tier-B 10 Hz poses now start staggered by eid.
+- **Strips** (`frames/resident_strip_every{1,2,3}.png`): 8 consecutive drawn frames (about 10 ms apart) of one
+  walking resident, cropped.
+  - every1: Dain Copper, near, legs and arms moving each frame.
+  - every2: Maelis Coin, 20–30 m, partly behind a seated figure; the limbs change every second frame, the body
+    every frame.
+  - every3: Torwald Reed, the spear watchman, beyond 30 m; the leg swing advances in steps of three frames, each step
+    a few pixels.
+
+  At 90–100 fps that is a 30–50 Hz limb update at a distance where a figure is 60–120 px tall. I could not see
+  stepping in the strips, but a still strip is weak proof of motion. A short video at 60 fps would be better, and I
+  did not make one.
+- The director's worst ticks are still 11–25 ms. They are rig builds, `CrowdRig.from_desc` at 12–13 ms for one
+  resident or one cart: `RigBake.merge` reads each part mesh back from the GPU. That is the people lane's code
+  (`requests/perf.md`). Thinking (schedules, paths) is not the peak, so I did not spread it over frames.
 
 The square's worst moment has 379 draw calls, over the 350 budget.
 
@@ -201,9 +236,9 @@ All headless through `gdrun`:
   - an in-process cache of the overworld across a return to the title, keyed by seed and biome (about 9 s), minding
     CraftCellPatch's burnt granary, which mutates the town cell;
   - hud_and_pause 1.25 s and economy_binding 1.07 s.
-- **1% lows toward 60 fps: not met.** Valley 28–38 fps after loads in pump3 (20–36 in pump2), 26–41 over the long walks; inn 18–40.
-  The time is inside the renderer's draw call and goes away with the AI director paused (above); the rig fix
-  belongs to the rig and AI lanes.
+- **1% lows toward 60 fps: not met.** Square 48–63 on a quieter PC (exp2c), 23–26 at 47% CPU. After loads (10 s
+  walks): valley 28–38, inn 18–40. Most of the gap on this PC is other lanes' CPU load. The rest is about 2 ms of
+  residents, 365–384 draw calls in the square, and rig-build spikes.
 - **`route_perf long=300` was not re-run after the changes.** The render lock had 10 to 15 windowed jobs waiting for
   most of the evening (`exp1` waited 70 minutes for it). The after-change valley numbers are the `exp1` square rows.
 - **New Journey is 37–43 s** behind a moving card, with the craft cache cold. It is longer than before.

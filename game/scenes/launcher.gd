@@ -48,6 +48,7 @@ const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
 const FlagonDoorT := preload("res://scenes/valley/flagon_door.gd")
 const WorldParkingT := preload("res://scenes/world_parking.gd")
 const LoadingVeilT := preload("res://ui/loading_veil.gd")
+const DungeonSceneT := preload("res://scenes/dungeon/dungeon.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -669,6 +670,9 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 
 ## A valley start behind the card, then the Sunken Flagon built behind the same card (prewarm_inn).
 func _start_and_prewarm(job: Callable) -> void:
+	# P1 perf: the Flagon's voxels (its cache read, or a 7 s cold build) generate on a worker under the valley build.
+	if prewarm_inn_on_start and park_valley_at_door and DisplayServer.get_name() != "headless" and not _parked_inn_ok():
+		DungeonSceneT.prefetch_generate(DungeonSceneConfig.reference_default())
 	job.call()
 	if prewarm_inn_on_start and active_scene_id == SCENE_VALLEY and DisplayServer.get_name() != "headless":
 		if _veil != null and is_instance_valid(_veil):

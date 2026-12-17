@@ -548,12 +548,39 @@ func _alcove_is_closest_interactable(probe_pos: Vector3) -> bool:
 ## fingerprinted by generator scripts + DungeonSceneConfig: editing a builder or config regenerates cleanly.
 func _generate() -> void:
 	var cfg := _ensure_scene_config()
-	var plan := cfg.build_dungeon_plan()
-	builder = DungeonBuilder.new(plan)
 	_dungeon_solid_tab.clear()
-	var cfg_fp := cfg.config_fingerprint()
-	var key := _generator_key() + "|" + cfg_fp
-	if use_disk_cache and FileAccess.file_exists(CACHE):
+	# P1 perf: RealmLauncher may have started this very generate on a worker thread at the start of the New Journey
+	# or Continue load (prefetch_generate); a cold build is about 7 s.
+	if use_disk_cache and not _gen_pre.is_empty() and String(_gen_pre["key"]) == _generator_key_for(cfg) + "|" + cfg.config_fingerprint():
+		var pre := _gen_pre
+		_gen_pre = {}
+		LoadTrace.wait_task(int(pre["task"]))
+		builder = (pre["out"] as Array)[0]
+		return
+	builder = _generate_builder(cfg, use_disk_cache)
+
+
+## P1 perf: the generate step for `cfg` started on a worker thread; _generate takes it when its key matches. Pure:
+## the dungeon builder only fills its own volume (no RNG, no nodes); the cache file is read, or written once.
+static var _gen_pre := {}
+
+
+static func prefetch_generate(cfg: DungeonSceneConfig) -> void:
+	if not _gen_pre.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_gen_pre["task"]))
+		_gen_pre = {}
+	var key := _generator_key_for(cfg) + "|" + cfg.config_fingerprint()   # file reads: here, not on the worker
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void:
+		out[0] = _generate_builder(cfg, true, key), false, "dungeon prefetch generate")
+	_gen_pre = {"key": key, "task": task, "out": out}
+
+
+static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_key := "") -> DungeonBuilder:
+	var plan := cfg.build_dungeon_plan()
+	var builder := DungeonBuilder.new(plan)
+	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()
+	if use_cache and FileAccess.file_exists(CACHE):
 		var f := FileAccess.open(CACHE, FileAccess.READ)
 		if f != null and f.get_length() > 16:
 			var hdr_len := int(f.get_32())
@@ -572,10 +599,10 @@ func _generate() -> void:
 							builder.volume.set_data(raw.decompress(raw_sz, FileAccess.COMPRESSION_ZSTD))
 							builder.anchors = _decode_anchors(head.get("anchors", {}))
 							print("Dungeon: loaded from cache")
-							return
+							return builder
 	builder.build()
-	if not use_disk_cache:
-		return
+	if not use_cache:
+		return builder
 	var data := builder.volume.get_data()
 	var packed := data.compress(FileAccess.COMPRESSION_ZSTD)
 	var hdr_json := RealmRng.canonical_json({
@@ -590,6 +617,7 @@ func _generate() -> void:
 		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
 		w.store_buffer(packed)
+	return builder
 
 
 static func _encode_anchors(val: Variant) -> Variant:
@@ -657,7 +685,10 @@ static func _decode_anchors(val: Variant) -> Variant:
 
 
 func _generator_key() -> String:
-	var cfg := _ensure_scene_config()
+	return _generator_key_for(_ensure_scene_config())
+
+
+static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
 	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
