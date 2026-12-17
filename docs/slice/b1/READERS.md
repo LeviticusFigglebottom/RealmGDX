@@ -214,3 +214,36 @@ were not touched.
 
 Frames the PC owes (region on, seed 1): deer and birds grazing round (620, y, -140), seen from (600, y + 2, -110)
 looking south-east; and the same spot after riding to (-560, 520) and back.
+
+## 6. Sweep: other readers of Belorgard-only data
+
+Searched under `game/`, leaving out tests, `game/tools`, `*/tools/` and the region code (`game/world/region`), for
+`landscape.voxel_field`, `landscape.sample_*`, `world.landscape` / `get(&"landscape")`, `WORLD_BOUNDS`, +-256 m and
++-225 m literals, `hamlet_idx` / `_hamlet_idx` / `active_hamlet_*`, and the green's centre used as "in the town".
+Belorgard's own builders (`game/world/grammar/*`, `valley_landscape_builder.gd`, `valley_site_plan.gd`) read
+Belorgard's design on purpose and are not listed. Fixed in this lane: items 1 to 5.
+
+| Where | What it reads | Verdict |
+|---|---|---|
+| `valley_world.gd` `ground_y_at`, `terrain_field_at`, `is_walkable`, `query_water_y`, `out_of_world`, `ground_live_at`, `ground_can_be_at`, `nearest_ground`, `nearest_live_ground`, `restore_place` | `WORLD_BOUNDS` as "inside Belorgard", then the region | fine as it is: the routing itself |
+| `valley_world.gd` `build_valley` | `landscape.voxel_field` for the overworld and the digest | fine: Belorgard's own build |
+| `valley_ground.gd` `surface_at` (new) | `WORLD_BOUNDS` to pick Belorgard's bridge and jetty | fine (item 1) |
+| `wildlife_herds.gd` `_place_ok`, `_place_all` | `WORLD_BOUNDS` to pick Belorgard's or the country's design | fixed (item 5) |
+| `horse_terrain.gd` `on_road`, `inside` | `road_edge_at`; `world_bounds` | fine (CALLERS.md) |
+| `valley_grounded_props.gd`, `valley_waystone_stones.gd` `build` guard, `_gather_keepouts`, anchors | Belorgard's field exists; its site plan and anchors | fine: they place Belorgard's own props |
+| `valley_grounded_props.gd` `_blocked` | `world.world_bounds.grow(-6)` | fine: the open country's bounds with the region on |
+| `valley_combat_encounters.gd:2724` (stag herd's bolt) | `absf(x) > 225 or absf(z) > 225`: turn home | fine as it is: the stag herd lives at (158, 108) inside Belorgard and turns back at Belorgard's old edge; with the region on that edge is an invisible line in open country, 31 m inside the square. Should read `world.world_bounds` when the stags are placed in the country; not done, it is the combat lane's file |
+| `game/ai/road_traffic.gd` `_build_roads`, `_build_stops` | `landscape.road_splines`, `site_plan` vignettes, landmarks | should change: carts and walkers use Belorgard's roads only, none on the region's highroads. Not done: it is the traffic schedule (stops, slots, the bandit camp), not a reader fix; the region's splines are `region.design.road_splines` with kinds in `road_kinds` |
+| `game/ai/belorgard_places.gd` | `landscape.building_records`, `doors` | fine: Belorgard's residents' own places |
+| `living_valley.gd` `_build_valley_music_context` | "in the settlement" = within 55 m of Belorgard's green | should change when hamlets in the country have streets: then within a hamlet's pad (`world.hamlet_places`). Today the pads are empty ground, so "in the settlement" there would be wrong; left |
+| `living_valley.gd` `_player_atlas_grid_coords` | the atlas cell from `_hamlet_idx` plus the player's offset in the 768 frame, clamped to +-8 (+-32 m) | should change: with the region on, every place more than 32 m from the green maps to the same few cells. The fix is a mapping of world metres to `CartographySim` cells, which is the atlas's decision; not done |
+| `living_valley.gd` `apply_live_weather_to_scene` (line 852), `_refresh_orchestrator_context` (line 1234) | weather biome `world.biome_id` (the hub's) | should change: in the country the weather and soundscape could follow `region.design.biome_at` at the player. Not done: changing a `WeatherClimateSim`'s biome rebuilds it, which needs its own hysteresis and a test of the weather lane |
+| `living_valley.gd` `_build_orchestrator_market_state` (1141), `valley_economy_binding.gd:167` | `merchant_id` from `_hamlet_idx` | should change with the item below |
+| `valley_session.gd` `active_hamlet_biome`, `active_settlement_id`; `valley_economy_binding.gd:387` (bandit loot biome), `valley_caravan_parties.gd:324` | the hamlet last travelled to | should change: with the region on, riding to another hamlet's pad does not make it the active settlement (only fast travel does). The answer is `world.hamlet_index_at(pos)`, which exists (SAFETY.md); who switches the active settlement, and when, is the travel and economy lanes' decision. Not done |
+| `valley_economy_binding.gd` `capture_player`, `restore_player` | `_hamlet_idx` | fine: already the world position with the region on (SAFETY.md) |
+| `living_valley.gd` combat encounter seeds (2183, 2672, 2708), `_on_map_travel_requested`, `_travel_to_hamlet`, `action_quick_load` | `_hamlet_idx` as "which hamlet was asked for" | fine: travel targets and per-world seeds, not where someone stands |
+| `valley_map.gd` `HALF_EXTENT_M` 1000 | the map's extent | fine: holds 2 x 2 km |
+| `valley_matter_site.gd:332` `hot_spots(256)` | a count, not metres | fine |
+
+No small safe fix was left over: every "should change" above is a decision of another lane (combat, AI traffic,
+atlas, weather, economy and travel), so none was made here.
