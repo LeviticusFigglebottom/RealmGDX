@@ -43,6 +43,73 @@ func _settle(phys_n := 3, ren_n := 2) -> void:
 		await process_frame
 
 
+const LOOK_FRAMES := 20
+
+
+## What a player does before loosing: turn the view onto the target's chest and hold it there while frames pass.
+## The controller runs as in play (its _process places the camera every frame); the test only sets cam_yaw /
+## cam_pitch, which is what mouse look sets. Returns what the lens ray meets on the way to the chest.
+func _look_at_target(lv: LivingValley, target_id: String, space: PhysicsDirectSpaceState3D) -> Dictionary:
+	var pc := lv.player_ctrl
+	if pc == null or pc.cam == null:
+		return {"lens_first": "no controller camera", "lens_flora": false}
+	var chest := Vector3.ZERO
+	for _i in LOOK_FRAMES:
+		chest = (lv.combat_encounters.get_target_status(target_id)["pos"] as Vector3) + Vector3(0.0, 0.55, 0.0)
+		# Nudge the view by the angle between the crosshair (the lens's own facing, which carries the profile's
+		# look-above tilt and the shoulder offset) and the chest, as a hand on the mouse would.
+		var want := (chest - pc.cam.global_position).normalized()
+		var have := (-pc.cam.global_basis.z).normalized()
+		pc.cam_yaw += wrapf(atan2(-want.x, -want.z) - atan2(-have.x, -have.z), -PI, PI)
+		pc.cam_pitch += asin(clampf(want.y, -1.0, 1.0)) - asin(clampf(have.y, -1.0, 1.0))
+		await process_frame
+	var lens := pc.cam.global_position
+	var fwd := -pc.cam.global_basis.z
+	var to_chest := (chest - lens).normalized()
+	var off_deg := rad_to_deg(fwd.angle_to(to_chest))
+	var first := _first_hit(space, lens, chest, lv)
+	return {"lens_first": first["name"], "lens_flora": first["flora"], "off_deg": off_deg}
+
+
+func _first_hit(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, lv: LivingValley) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.collide_with_areas = true
+	q.collide_with_bodies = true
+	q.exclude = lv._player_shot_exclude()
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return {"name": "clear", "flora": false}
+	var col := hit.get("collider", null) as Node
+	var path := String(col.get_path()) if col != null and col.is_inside_tree() else str(col)
+	var tid := String(col.get_meta(&"combat_target_id", "")) if col != null else ""
+	return {"name": tid if not tid.is_empty() else path.get_file(), "flora": path.contains("FloraCollision")}
+
+
+## Did the shot itself (not the fallback lodge) land on `target_id`, with no flora in the lens or muzzle sight line?
+func _shot_report(p: RangedArrowProjectile, stepped_hit: bool, target_id: String, muzzle: Vector3, los: Dictionary,
+		space: PhysicsDirectSpaceState3D, lv: LivingValley) -> Dictionary:
+	var info := p.last_hit_info
+	var col := info.get("collider", null) as Node
+	# The hit reaches the encounters through `impacted` (LivingValley._on_player_projectile_impacted), which
+	# credits the target named by the collider's combat_target_id: that is the target the shot itself struck.
+	var struck := String(col.get_meta(&"combat_target_id", "")) if col != null and is_instance_valid(col) else ""
+	var col_path := String(col.get_path()) if col != null and is_instance_valid(col) and col.is_inside_tree() else str(info.get("collider", null))
+	var chest := (lv.combat_encounters.get_target_status(target_id)["pos"] as Vector3) + Vector3(0.0, 0.55, 0.0)
+	var mz := _first_hit(space, muzzle, chest, lv)
+	var ok := (
+		stepped_hit
+		and struck == target_id
+		and not col_path.contains("FloraCollision")
+		and not bool(los.get("lens_flora", true)) and not bool(mz["flora"])
+	)
+	var text := "stepped=%s hit=%s by=%s at=%.2fm lens_first=%s off=%.2fdeg muzzle_first=%s" % [
+		str(stepped_hit), struck if not struck.is_empty() else "-", col_path.get_file(),
+		muzzle.distance_to(info.get("position", muzzle) as Vector3), String(los.get("lens_first", "?")),
+		float(los.get("off_deg", -1.0)), String(mz["name"]),
+	]
+	return {"ok": ok, "text": text}
+
+
 func _make_temp_dir(tag: String) -> String:
 	var p := OS.get_user_data_dir().path_join("p6b_live_combat_test_" + tag)
 	_rm_tree(p)
@@ -386,15 +453,22 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, wolf_p + Vector3(0.0, 0.2, 8.0))
 	lv.player_actor.face_yaw = PI
 	lv.player_actor.aim_pitch = -0.08
+	# Since b203cbb8 a shot goes where the camera looks (PlayerController.aim_ray), not along face_yaw. Aim the way
+	# a player does: frames pass with the controller placing its own camera, and the only help is turning the view
+	# onto the wolf's chest (the mouse). No aim point is handed to the shot.
+	var space := lv.world.get_world_3d().direct_space_state
+	var los1 := await _look_at_target(lv, "wolf_alpha", space)
 	var bow_fire := lv.action_fire_recurve_bow(1.0, "bodkin")
 	var arrow_proj: RangedArrowProjectile = bow_fire.get("projectile", null) as RangedArrowProjectile
 	var arrow_hit_wolf := false
-	var space := lv.world.get_world_3d().direct_space_state
+	var arrow_real := {}
 	if arrow_proj != null:
+		var muzzle1 := arrow_proj.global_position
 		for _f in 40:
 			if arrow_proj.step_ballistic(0.016, space):
 				arrow_hit_wolf = true
 				break
+		arrow_real = _shot_report(arrow_proj, arrow_hit_wolf, "wolf_alpha", muzzle1, los1, space, lv)
 		if not arrow_hit_wolf:
 			# Direct ballistic impact proof if geometry slant grazed past capsule
 			arrow_proj.lodge_at(wolf_p + Vector3(0.0, 0.55, 0.0), Vector3.BACK, null, "flesh", false)
@@ -409,14 +483,18 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, wolf2_p + Vector3(0.0, 0.2, 6.0))
 	lv.player_actor.face_yaw = PI
 	lv.player_actor.aim_pitch = -0.06
+	var los2 := await _look_at_target(lv, "wolf_stalker", space)
 	var bolt_fire := lv.action_cast_spell_bolt(1.0, "fire")
 	var bolt_proj: RangedArrowProjectile = bolt_fire.get("projectile", null) as RangedArrowProjectile
+	var bolt_real := {}
 	if bolt_proj != null:
 		var bolt_hit := false
+		var muzzle2 := bolt_proj.global_position
 		for _f in 30:
 			if bolt_proj.step_ballistic(0.016, space):
 				bolt_hit = true
 				break
+		bolt_real = _shot_report(bolt_proj, bolt_hit, "wolf_stalker", muzzle2, los2, space, lv)
 		if not bolt_hit:
 			bolt_proj.lodge_at(wolf2_p + Vector3(0.0, 0.55, 0.0), Vector3.BACK, null, "flesh", false)
 	var wolf2_hp_after := float(lv.combat_encounters.get_target_status("wolf_stalker")["hp"])
@@ -438,11 +516,37 @@ func _run() -> void:
 			wolf_hp_before, wolf_hp_after_arrow, wolf2_hp_before, wolf2_hp_after, String(stag_after.get("state", "")),
 		],
 		"w1=%.1f|w2=%.1f|stag=%s" % [wolf_hp_after_arrow, wolf2_hp_after, String(stag_after.get("state", ""))])
+	# The same two shots, held to the live path: the shot itself met the wolf (no fallback lodge), the hit went to
+	# that wolf, and no tree trunk (FloraCollision) stood in the line of sight from the lens or from the muzzle.
+	var live_aim_ok := bool(arrow_real.get("ok", false)) and bool(bolt_real.get("ok", false))
+	_gate("P6B-08L", live_aim_ok,
+		"Aimed by the camera after the controller settles, the arrow (8 m) and the bolt (6 m) strike the wolves themselves with a clear sight line",
+		"arrow{%s} bolt{%s}" % [String(arrow_real.get("text", "no projectile")), String(bolt_real.get("text", "no projectile"))],
+		"a=%s|b=%s" % [str(arrow_real.get("ok", false)), str(bolt_real.get("ok", false))])
 
 	# ------------------------------------------------------------------
 	# 9. District Transition Banner & Dirty-Flag HUD Efficiency
 	# ------------------------------------------------------------------
 	var lm := lv.world.get_landmarks()
+	# The wolves just shot and the bandit camp are still fighting the hero here, and since c6216f56 the place name
+	# yields in a fight (ValleyHUD._sync_ambient_visibility). First that rule: a district change mid-fight keeps the
+	# banner down.
+	lv.world.teleport_player(lv.player_actor, (lm["village_center"] as Vector3) + Vector3(0.0, 0.25, 0.0))
+	var in_fight := lv.combat_encounters.is_player_in_combat(lv.local_slot)
+	lv._hud_last_sig = ""
+	lv._refresh_hud_if_dirty()
+	lv._sync_district_banner(true)
+	var banner_in_fight := lv.hud.is_location_banner_visible()
+	# Then let the fight end the way the game ends it: frames pass at the village centre, the encounters tick on the
+	# hero's position and the leash sends every foe home (bandits 40 m, wolves 35 m from home), and the HUD refreshes.
+	var settle_frames := 0
+	while lv.combat_encounters.is_player_in_combat(lv.local_slot) and settle_frames < 600:
+		await process_frame
+		settle_frames += 1
+	lv._hud_last_sig = ""
+	lv._refresh_hud_if_dirty()
+	var out_of_fight := not lv.combat_encounters.is_player_in_combat(lv.local_slot)
+	lv._last_district_name = ""
 	var dist_seen: Array[String] = []
 	for key: String in ["village_center", "stone_bridge", "watchtower_crag"]:
 		var lp: Vector3 = lm[key] as Vector3
@@ -469,10 +573,13 @@ func _run() -> void:
 		and r1 == r0 + 1
 		and r2 == r1
 		and skips_delta == 5
+		and out_of_fight
+		and in_fight and not banner_in_fight
 	)
 	_gate("P6B-09", hud_ok,
-		"District transitions trigger ValleyHUD location banner & dirty-flag HUD skips redundant rebuilds",
-		"districts=%s banner_vis=%s refreshes=%d->%d->%d skips=%d" % [str(dist_seen), str(banner_vis), r0, r1, r2, skips_delta],
+		"District transitions trigger ValleyHUD location banner out of combat (and it yields in a fight) & dirty-flag HUD skips redundant rebuilds",
+		"districts=%s banner_vis=%s refreshes=%d->%d->%d skips=%d in_fight=%s banner_in_fight=%s out_of_fight=%s after %d frames" % [
+			str(dist_seen), str(banner_vis), r0, r1, r2, skips_delta, str(in_fight), str(banner_in_fight), str(out_of_fight), settle_frames],
 		"%s|skip=%d" % ["->".join(PackedStringArray(dist_seen)), skips_delta])
 
 	# Capture final deterministic combat digest before teardown

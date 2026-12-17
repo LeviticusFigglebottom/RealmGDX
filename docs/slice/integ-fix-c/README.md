@@ -77,6 +77,51 @@ wolf pack 35 m from the den), and the next HUD refresh lets the banner through.
 the player at the village centre until `is_player_in_combat` is false (bounded), refresh the HUD vitals, and record
 in the gate that the player is out of combat. The banner assertion itself is unchanged.
 
+## Item 1 result: fixed in the test, no aiming fault in play
+
+Branch merged `origin/claude/overhaul-integration` `187b7e51` first (clean merge). Before the fix, on the merge:
+`--profile full --only test_overhaul_p6b_live_combat` **8/10** (P6B-08, P6B-09 as above).
+
+**P6B-08 fix.** The test now aims as a player does: after the teleport it holds the view on the wolf's chest
+(`_look_at_target`): for 20 frames the controller runs as in play (`PlayerController._process` ->
+`update_camera(delta)` places the camera), and each frame the test only nudges `cam_yaw` / `cam_pitch` by the angle
+between the crosshair (the lens's own facing) and the chest, which is what mouse look does. No aim point is handed to
+the shot; `_solve_shot` takes it from `aim_ray()` as in play. The P6B-08 assertion is unchanged.
+
+A first try that set `cam_pitch` to the lens-to-chest angle missed by 5.7 degrees: the third-person lens is tilted
+by the profile's `look_above` (`cam.rotation.x`, `update_camera` step 8) and the shoulder offset, so the crosshair is
+not `cam_pitch`. That shot went over the wolf and lodged in `FloraCollision/Flora_2_2` 24 m out, behind the wolf, i.e.
+a tree only stopped an arrow that had already missed. With the crosshair itself on the chest the error is 0.00 deg.
+
+**Live-path check (new gate P6B-08L, the PC lead's question).** Same two shots, held to the live path: the
+projectile's own step hits (no fallback `lodge_at`), the collider it struck carries that wolf's `combat_target_id`,
+and neither the lens-to-chest ray nor the muzzle-to-chest ray meets a FloraCollision body:
+
+```
+[PASS] [P6B-08L] ... arrow{stepped=true hit=wolf_alpha by=HitBody_wolf_alpha at=7.07m lens_first=wolf_alpha off=0.00deg muzzle_first=wolf_alpha}
+                     bolt{stepped=true hit=wolf_stalker by=HitBody_wolf_stalker at=5.04m lens_first=wolf_stalker off=0.00deg muzzle_first=wolf_stalker}
+[PASS] [P6B-08] ... wolf1_hp 58.0->0.7 wolf2_hp 46.0->0.7 stag_state=fleeing
+```
+
+So at 8 m (bow) and 6 m (staff) with the controller placing the camera normally, the shot lands on the wolf, and the
+flora colliders are not in a clear line of sight. Conclusion: no real aiming fault; the old test aimed with a camera
+the controller had never moved.
+
+**P6B-09 fix (confirmed cause).** At the start of section 9 the hero is still in a fight (`in_fight=true`: the wolves
+just shot plus the bandit camp). The test now first asserts the rule from `c6216f56`: teleport to the village centre
+mid-fight, refresh the HUD, force the district banner: the banner stays down (`banner_in_fight=false`). Then frames
+pass at the village centre until the encounters' own leash ends the fight (bounded at 600 frames; it takes about
+190-210), the HUD refreshes, and the original district tour runs. The original assertions (three different districts,
+banner visible, one refresh then five skips) are unchanged and now also require `in_fight`, `not banner_in_fight` and
+`out_of_fight`:
+
+```
+[PASS] [P6B-09] ... banner_vis=true refreshes=22->23->23 skips=5 in_fight=true banner_in_fight=false out_of_fight=true after 207 frames
+```
+
+After: **11/11** (10 original gates + P6B-08L), exit 0. Files edited: `game/scenes/valley/tests/test_overhaul_p6b_live_combat.gd` only
+(test-side; no game or PC-owned file).
+
 ## Status
 
-Diagnosis pushed first; fix, first-bad-commit search and gate numbers follow below.
+Item 1 done. Items 2 and 3 follow below.
