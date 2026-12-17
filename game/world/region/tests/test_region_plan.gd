@@ -10,10 +10,12 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Golden digests, measured on Linux (Godot 4.8-beta5, x86_64). The planner uses only IEEE-exact arithmetic, so
 ## Windows must print the same. If data/biomes, data/world/region_rules.json or region_basin.json change on
 ## purpose, re-measure: the test prints the digests it got.
+## planner_rev 2 (format version 1 unchanged). The planner_rev 1 goldens (ad0d6ad7) were seed1 8c6d114a..., seed7
+## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
 const GOLDENS := {
-	"seed1_default": "8c6d114a06da05989c8b5a36a1588943b09eb08c870cc48dcdfbbfe259efff77",
-	"seed7_default": "008b52e2845136151e4f2e1386ce60ba8f7b655190e5caa11720177eb6e07c3c",
-	"seed424242_tiny_cold": "a61f871801c6982e1182e2d27a9676553654d0de7a3c52915abbf8b55992be3c",
+	"seed1_default": "56768f317bd984d7bd2aec501859cd2b354206c96cbe66e25ea4a77ae73018e4",
+	"seed7_default": "edf9d108b27f5e5ca277eb289e1f5594236359f701031baf94c0f0e4d6dcfc25",
+	"seed424242_tiny_cold": "b8d57b9757355a9fadf33cac3f95a9b3d6463d10d23530b627597d2f87c78469",
 }
 
 var _passed := 0
@@ -144,6 +146,29 @@ func _run() -> void:
 	broken["river"]["points"] = rp
 	broken["digest"] = RegionPlan.compute_digest(broken)
 	_check(not bool(_valid(broken, inputs)["ok"]), "[RGN-B13] a moved basin river point is refused")
+	# B14: a region road laid across another without a shared node.
+	broken = plan.duplicate(true)
+	var victim: Dictionary = {}
+	for r: Dictionary in broken["roads"]:
+		if not bool(r["basin"]) and (r["points"] as PackedVector2Array).size() >= 6:
+			victim = r
+			break
+	var vp: PackedVector2Array = victim.get("points", PackedVector2Array())
+	if vp.size() >= 6:
+		var mid := (vp[2] + vp[3]) * 0.5
+		var along := (vp[3] - vp[2]).normalized()
+		var across := Vector2(-along.y, along.x) * 15.0
+		(broken["roads"] as Array).append({"id": "road_x", "kind": String(victim["kind"]), "half_width": 2.5,
+				"points": PackedVector2Array([RegionPlan.qv(mid - across), RegionPlan.qv(mid + across)]), "length_m": 30.0,
+				"from": String(victim["from"]), "to": String(victim["from"]), "basin": false, "bridges": []})
+	broken["digest"] = RegionPlan.compute_digest(broken)
+	var cross_errs: Array = _valid(broken, inputs)["errors"]
+	var cross_hit := false
+	for e: Variant in cross_errs:
+		cross_hit = cross_hit or String(e).contains("without a shared node")
+	_check(vp.size() >= 6 and cross_hit, "[RGN-B14] two roads crossing without a shared node are refused", str(cross_errs))
+	_check(int(plan.get("planner_rev", 0)) == RegionPlan.PLANNER_REV and RegionPlan.VERSION == 1,
+			"[RGN-B15] the plan carries planner_rev %d and format version 1" % RegionPlan.PLANNER_REV, str(plan.get("planner_rev")))
 
 	# ---------------------------------------------------------------- C. the basin is untouched
 	var builder := ValleyLandscapeBuilder.new()
@@ -218,13 +243,18 @@ func _run() -> void:
 	# ---------------------------------------------------------------- E. seeds
 	var seeds_ok := true
 	var seed_detail := ""
+	var untrailed := ""
 	for sv: int in [2, 3, 4, 5, 6, 7, 8, 99, 123456789, 0x7FFFFFFFFFFF]:
 		var mp := _plan(sv)
 		var r2 := _valid(mp[0], mp[1])
 		if not bool(r2["ok"]):
 			seeds_ok = false
 			seed_detail += "seed %d: %s " % [sv, str(r2["errors"])]
+		for st: Dictionary in mp[0]["sites"]:
+			if String(st["node"]) == "":
+				untrailed += "seed %d %s; " % [sv, String(st["id"])]
 	_check(seeds_ok, "[RGN-E1] ten more seeds all give valid plans", seed_detail)
+	_check(untrailed == "", "[RGN-E2] every dungeon site on those seeds has a trail to the roads", untrailed)
 
 	# ---------------------------------------------------------------- F. knobs
 	var knob_cases := [

@@ -5,8 +5,24 @@ Linux container, Godot 4.8-beta5 headless. Nothing here is wired into the live g
 
 ## State
 
-Done: plan format version 1 (`PLAN_FORMAT.md`), planner, inputs builder, validator, PNG dump tool, test in the
-core list, golden digests (Linux-measured). Gates: see "Gates" below.
+Done: plan format version 1 (`PLAN_FORMAT.md`), planner (revision 2), inputs builder, validator, PNG dump tool,
+test in the core list, golden digests (Linux-measured). Merged `claude/overhaul-integration` @ `187b7e51`.
+Gates: see "Gates" below. Ready to merge: see the last section.
+
+## Changes for consumers (cloud D)
+
+The layout is unchanged: still `version` 1, no key removed, renamed or retyped. A consumer built to version 1
+needs no change. What did change:
+
+| Commit | Change | What a consumer sees |
+|---|---|---|
+| `2d900ce6` | New optional top-level key `planner_rev` (int, 2). `RegionPlan.PLANNER_REV` | ignore it, or show it. A plan without it is revision 1 |
+| `2d900ce6` | PLAN_FORMAT section 1: output changes for the same inputs now raise `planner_rev`, not `version` | `version` stays 1, so nothing refuses the new plans |
+| `2d900ce6` | Golden digests moved (every digest moves: the new key is in the canonical text). seed1 `56768f31...`, seed7 `edf9d108...`, seed424242 tiny cold `b8d57b97...` | any digest pinned from `ad0d6ad7` must be re-taken |
+| `2d900ce6` | Dungeon sites: placed where a trail can reach a road; a failed cell is refused and the next tried; last resort a trail that crosses the river on a bridge. `node` is set for every site in the 48-plan sweep (at `ad0d6ad7` 8 of 17 dumped plans had a site with `""`) | sites move in many seeds; a trail can now carry a bridge; `stats.sites_untrailed` counts any left without |
+| `2d900ce6` | Roads never cross without a shared node (planner guard + validator rule 6b); a road ending near a river crossing stops its straight bridge approach short of the node instead of overshooting and hooking back; spline vertices turning more than 90 degrees are dropped | fewer, cleaner road points near some junctions |
+| `2d900ce6` | `data/world/region_rules.json`: `dungeons.trail_attempts` (6) | changes `inputs.data_digest` |
+| `2d900ce6` | Validator rules 6b, 7b (a trailed site is reachable from the hub), 9 (`planner_rev` range) | stricter `validate()`; every plan the test and the sweep make passes |
 
 ## Files
 
@@ -114,14 +130,29 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
 
 ## Known limits
 
-- Two roads can cross on the 20 m grid without sharing a node (an X of two diagonals). Not seen in the dumps;
-  the validator does not look for it.
-- A road that starts within about 30 m of a river crossing gets a kinked bridge approach.
+- Closed in revision 2: roads crossing without a shared node (planner guard and validator rule 6b); the kinked
+  bridge approach of a road whose end node is within about 30 m of a crossing (the approach now stops short);
+  dungeon sites without a trail (the 48-plan sweep has none).
 - Roads must go round the basin square, so a hamlet south or north of it reaches a gate by a lane that passes
-  the basin's corner.
-- Trails never cross the river; a site with no dry way to a road within 420 m has `node: ""`.
+  the basin's corner (looks fine in the dumps: the lane hugs the skirt).
 - The upstream river is drawn from the basin's falls level upward; the basin's own falls and millpond are not
   described beyond nominal widths and two surface levels.
+- No tributaries, lakes or fords (`world.river_density`, `world.lake_density` not read).
+- A trail that crosses the river (last resort only) gets a bridge as wide as the trail plus 0.5 m: a footbridge.
+
+## Review of the dumps (this session, `2d900ce6`, 13 seeds x default/tiny/cold/dense at 360 to 720 px)
+
+- The river is continuous from the north edge to the south edge, widens downstream, and meets the basin's river
+  without a gap; it meanders without loops.
+- Every hamlet has a lane to the road net; both basin gates continue as highroads to the valley's edge; every
+  road crossing the river has a bridge (white) square to the water.
+- Biomes form patches of a few hundred metres with soft edges; the basin square keeps its own biome; no single
+  speckled samples.
+- Defect found and fixed: at `ad0d6ad7` many dungeon sites had no trail: default seed 7 two of three, default
+  seed 3 one, and one each in the tiny or dense variants of seeds 2, 4, 5, 9 and 11 (8 of 17 plans dumped). At `2d900ce6` none in a 48-plan sweep (12 default seeds, 6 seeds each of
+  warm, cold, dense, tiny, huge, mountainous), and all 48 pass the validator including the new rules.
+- Defect found by the new rule 6b and fixed: seed 1 warm, a lane ending 20 m past a bridge ran past its junction
+  and hooked back across a trail.
 
 ## Shared files edited
 

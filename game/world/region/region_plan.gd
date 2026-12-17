@@ -5,6 +5,9 @@ extends RefCounted
 
 const FORMAT := "realm-region-plan"
 const VERSION := 1
+## Planner revision (additive key `planner_rev`, PLAN_FORMAT.md section 1): goes up when the planner's output for the
+## same inputs changes while the layout (VERSION) stays the same. 1 = plans without the key (commit ad0d6ad7).
+const PLANNER_REV := 2
 
 ## Quantisation steps (PLAN_FORMAT.md section 3).
 const Q_POS := 16.0        # positions, lengths, heights: 1/16 m

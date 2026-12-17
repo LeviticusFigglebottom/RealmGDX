@@ -1100,6 +1100,9 @@ func _route(source: int, targets: PackedByteArray, water: bool, net_only: bool, 
 			else:
 				if g_block[nb] != 0 and targets[nb] == 0:
 					continue
+				# Never cross an existing road's diagonal without a shared node (planner_rev 2).
+				if (d & 1) == 1 and edges.has(_edge_key(cj * n + i, j * n + ci)):
+					continue
 				var wet := g_water[nb] != 0
 				if wet and not water:
 					continue
@@ -1429,70 +1432,124 @@ func _place_sites(biome_field: Dictionary, hamlets: Array, _net: Dictionary) -> 
 			if rdist[j * n + i] > rdist[cur] + 1:
 				rdist[j * n + i] = rdist[cur] + 1
 				queue.append(j * n + i)
+	# Dry reach (planner_rev 2): grid steps to the nearest road without entering the river band or a blocked cell.
+	# A trail can only be laid where this is within trail_max_m (a path of N steps is at least N * cell long).
+	var ddist := PackedInt32Array()
+	ddist.resize(total)
+	ddist.fill(1 << 20)
+	queue = PackedInt32Array()
+	for o in total:
+		if g_net[o] != 0:
+			ddist[o] = 0
+			queue.append(o)
+	head = 0
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		for d in 8:
+			var i := cur % n + int(DI[d])
+			var j := cur / n + int(DJ[d])
+			if i < 0 or j < 0 or i >= n or j >= n:
+				continue
+			var o2 := j * n + i
+			if g_water[o2] != 0 or g_block[o2] != 0:
+				continue
+			if ddist[o2] > ddist[cur] + 1:
+				ddist[o2] = ddist[cur] + 1
+				queue.append(o2)
+	var trail_max := float(dr["trail_max_m"])
 	var spacing := float(dr["min_spacing_m"])
 	var used_poi := {}
 	var placed: Array[Vector2] = []
+	var refused := {}
 	for k in want:
-		var best := -1
-		var best_s := -1.0e30
-		for j in n:
-			var z := _gx(j)
-			for i in n:
-				var x := _gx(i)
-				var o := j * n + i
-				var cheb := maxf(absf(x), absf(z))
-				if cheb > half - float(dr["edge_margin_m"]) or cheb < basin_half + float(dr["basin_clear_m"]):
+		# Try the best reachable cells first; a cell whose trail cannot be laid is refused and the next best tried.
+		# After trail_attempts refusals (or with no reachable cell left) the best cell is taken without a trail.
+		var attempt := 0
+		var tries := maxi(int(dr["trail_attempts"]), 1)
+		while true:
+			var fallback := attempt >= tries
+			var best := -1
+			var best_s := -1.0e30
+			for j in n:
+				var z := _gx(j)
+				for i in n:
+					var x := _gx(i)
+					var o := j * n + i
+					var cheb := maxf(absf(x), absf(z))
+					if cheb > half - float(dr["edge_margin_m"]) or cheb < basin_half + float(dr["basin_clear_m"]):
+						continue
+					if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0:
+						continue
+					var road_m := float(rdist[o]) * cell
+					if road_m < float(dr["road_clear_m"]):
+						continue
+					if not fallback and (refused.has(o) or float(ddist[o]) * cell > trail_max):
+						continue
+					var ok := true
+					for hi in range(1, hamlets.size()):
+						var hp: Vector2 = hamlets[hi]["pos"]
+						var lim := float(hamlets[hi]["radius_m"]) + float(dr["hamlet_clear_m"])
+						if (float(hp.x) - x) * (float(hp.x) - x) + (float(hp.y) - z) * (float(hp.y) - z) < lim * lim:
+							ok = false
+							break
+					if not ok:
+						continue
+					for pp: Vector2 in placed:
+						if (pp.x - x) * (pp.x - x) + (pp.y - z) * (pp.y - z) < spacing * spacing:
+							ok = false
+							break
+					if not ok:
+						continue
+					var def: Dictionary = sel_defs[g_dom[o]]
+					var s := 0.8 * minf(_slope(i, j) / 0.15, 1.0) \
+							+ 0.6 * (1.0 - float(def.get("habitability", 0.5))) \
+							- maxf(road_m - float(dr["road_far_m"]), 0.0) / 400.0 \
+							+ _f01(RealmRng.STREAM_WG_LAIRS, k + 1, 100 + o)
+					if s > best_s:
+						best_s = s
+						best = o
+			if best < 0:
+				if not fallback:
+					attempt = tries
 					continue
-				if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0:
-					continue
-				var road_m := float(rdist[o]) * cell
-				if road_m < float(dr["road_clear_m"]):
-					continue
-				var ok := true
-				for hi in range(1, hamlets.size()):
-					var hp: Vector2 = hamlets[hi]["pos"]
-					var lim := float(hamlets[hi]["radius_m"]) + float(dr["hamlet_clear_m"])
-					if (float(hp.x) - x) * (float(hp.x) - x) + (float(hp.y) - z) * (float(hp.y) - z) < lim * lim:
-						ok = false
-						break
-				if not ok:
-					continue
-				for pp: Vector2 in placed:
-					if (pp.x - x) * (pp.x - x) + (pp.y - z) * (pp.y - z) < spacing * spacing:
-						ok = false
-						break
-				if not ok:
-					continue
-				var def: Dictionary = sel_defs[g_dom[o]]
-				var s := 0.8 * minf(_slope(i, j) / 0.15, 1.0) \
-						+ 0.6 * (1.0 - float(def.get("habitability", 0.5))) \
-						- maxf(road_m - float(dr["road_far_m"]), 0.0) / 400.0 \
-						+ _f01(RealmRng.STREAM_WG_LAIRS, k + 1, 100 + o)
-				if s > best_s:
-					best_s = s
-					best = o
-		if best < 0:
-			stats["sites_unplaced"] = want - out.size()
+				stats["sites_unplaced"] = want - out.size()
+				break
+			var sid := "site_%d" % (out.size() + 1)
+			# A trail to the nearest road, if one can be had without a bridge.
+			var node_id := ""
+			var trail := _route(best, g_net, false, false, false, trail_max * 3.0)
+			if trail.size() >= 2 and _path_length(trail) <= trail_max:
+				_add_path(trail, RANK_TRAIL)
+				special[best] = {"id": sid, "kind": "site", "ref": sid}
+				node_id = sid
+			elif not fallback:
+				refused[best] = true
+				attempt += 1
+				continue
+			else:
+				# Last resort: a longer trail that may cross the river (it gets a bridge like any road).
+				trail = _route(best, g_net, true, false, false, trail_max * 6.0)
+				if trail.size() >= 2 and _path_length(trail) <= trail_max * 2.0:
+					_add_path(trail, RANK_TRAIL)
+					special[best] = {"id": sid, "kind": "site", "ref": sid}
+					node_id = sid
+				else:
+					stats["sites_untrailed"] = int(stats.get("sites_untrailed", 0)) + 1
+			var pos := Vector2(_gx(best % n), _gx(best / n))
+			placed.append(pos)
+			var def2: Dictionary = sel_defs[g_dom[best]]
+			var poi := _pick_poi(def2, k, used_poi)
+			used_poi[poi] = true
+			out.append({
+				"id": sid, "kind": kind, "poi": poi, "pos": pos, "ground_y": P.q16(g_elev[best]),
+				"biome": String(ids[g_dom[best]]),
+				"seed": RealmRng.draw_int_range(seed, k + 1, RealmRng.STREAM_WG_LAIRS, 1, 0, 1, 0x7FFFFFFE),
+				"node": node_id, "basin": false,
+			})
 			break
-		var pos := Vector2(_gx(best % n), _gx(best / n))
-		placed.append(pos)
-		var def2: Dictionary = sel_defs[g_dom[best]]
-		var poi := _pick_poi(def2, k, used_poi)
-		used_poi[poi] = true
-		var sid := "site_%d" % (out.size() + 1)
-		# A trail to the nearest road, if one can be had without a bridge.
-		var node_id := ""
-		var trail := _route(best, g_net, false, false, false, float(dr["trail_max_m"]) * 3.0)
-		if trail.size() >= 2 and _path_length(trail) <= float(dr["trail_max_m"]):
-			_add_path(trail, RANK_TRAIL)
-			special[best] = {"id": sid, "kind": "site", "ref": sid}
-			node_id = sid
-		out.append({
-			"id": sid, "kind": kind, "poi": poi, "pos": pos, "ground_y": P.q16(g_elev[best]),
-			"biome": String(ids[g_dom[best]]),
-			"seed": RealmRng.draw_int_range(seed, k + 1, RealmRng.STREAM_WG_LAIRS, 1, 0, 1, 0x7FFFFFFE),
-			"node": node_id, "basin": false,
-		})
+		if out.size() < k + 1:
+			break
 	return out
 
 
@@ -1583,6 +1640,17 @@ func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: Stri
 			q = pos[m - 1] if chain[m - 1] >= total else P.qv(pos[m - 1])
 		if pts.is_empty() or pts[pts.size() - 1] != q:
 			pts.append(q)
+	# planner_rev 2: a spline can overshoot a node it ends on and hook back; a road never turns more than a right
+	# angle at one vertex, so such vertices go (ends kept).
+	var k := 1
+	while k < pts.size() - 1:
+		var din := pts[k] - pts[k - 1]
+		var dout := pts[k + 1] - pts[k]
+		if float(din.x) * float(dout.x) + float(din.y) * float(dout.y) < 0.0:
+			pts.remove_at(k)
+			k = maxi(k - 1, 1)
+		else:
+			k += 1
 	var hw := P.q16(float(rr["half_width"].get(kind, 2.5)))
 	var bridge_ids: Array = []
 	pts = _bridge_crossings(net, id, pts, hw, rr, bridge_ids)
@@ -1652,7 +1720,15 @@ func _bridge_crossings(net: Dictionary, road_id: String, pts_in: PackedVector2Ar
 		var out := PackedVector2Array()
 		for i in range(0, lo_i + 1):
 			out.append(pts[i])
-		var line := [-reach, -span_half, 0.0, span_half, reach]
+		# planner_rev 2: when a road's end node lies within reach of the crossing, the straight line stops short of
+		# it instead of running past the node and hooking back.
+		var e_lo := (float(pts[0].x) - float(centre.x)) * normal.x + (float(pts[0].y) - float(centre.y)) * normal.y
+		var e_hi := (float(pts[pts.size() - 1].x) - float(centre.x)) * normal.x + (float(pts[pts.size() - 1].y) - float(centre.y)) * normal.y
+		var line := []
+		for off: float in [-reach, -span_half, 0.0, span_half, reach]:
+			if absf(off) > span_half and ((off < 0.0 and lo_i == 0 and off <= e_lo + 2.0) or (off > 0.0 and hi_i == pts.size() - 1 and off >= e_hi - 2.0)):
+				continue
+			line.append(off)
 		for off: float in line:
 			var q := P.qv(Vector2(float(centre.x) + normal.x * off, float(centre.y) + normal.y * off))
 			if out[out.size() - 1] != q:
@@ -1696,6 +1772,7 @@ func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net:
 	var plan := {
 		"format": P.FORMAT,
 		"version": P.VERSION,
+		"planner_rev": P.PLANNER_REV,
 		"seed": seed,
 		"inputs": {
 			"knobs": knobs.duplicate(true),
