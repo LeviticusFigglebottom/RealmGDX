@@ -23,6 +23,7 @@ const FIELD_DROP_M := 700.0
 const COMMIT_US := 1500             # main-thread budget a frame (one step may overrun it)
 const JOBS := 2                     # block tasks in flight
 const SHAPES_PER_STEP := 48
+const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
 const RELIEF_M := 10.0              # a tile with more relief than this is its own mesh and casts a shadow
 const FENCE_H := 90.0
 
@@ -68,6 +69,9 @@ var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
+var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
+var _last_us := 0
+var _did := 0
 var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
 var _all_blocks: Array[Block] = []
 var _commit: Array[Block] = []
@@ -187,6 +191,12 @@ func _process(_dt: float) -> void:
 	if focus.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
+	if _did > 0:                          # the frame that just ended: it carried steps, or their uploads
+		commit_frames.append((t0 - _last_us) / 1000.0)
+		_did -= 1
+	_last_us = t0
+	if not _commit.is_empty():
+		_did = 2
 	_want_pages(focus)
 	_want_blocks(focus)
 	_run_steps(t0)
@@ -283,7 +293,7 @@ func _run_steps(t0: int) -> void:
 			if b.state == COMMITTING:
 				b.state = LIVE
 				stats["loaded"] += 1
-				_log("block %s %s live: job %.0f ms, %d ms after it was asked for" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0])
+				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0))])
 				b.out = {}
 			else:
 				b.state = IDLE
@@ -432,7 +442,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 	gen.scatter_flora(buckets, b.rect)
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
-	var boxes := {}                      # tile index -> Array of [shape key, size, transform]
+	var boxes := {}                      # 32 m cell index -> Array of [shape key, size, transform]
 	var hash := {}
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
@@ -440,7 +450,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 		var is_tree := vname in Bank.TREES
 		var sc := Bank.TREE_SCALE if is_tree else 1.0
 		for xf: Transform3D in list:
-			var tk := int((xf.origin.z - b.rect.position.y) / F.TILE_M) * 2 + int((xf.origin.x - b.rect.position.x) / F.TILE_M)
+			var tk := int((xf.origin.z - b.rect.position.y) / FLORA_BODY_M) * 4 + int((xf.origin.x - b.rect.position.x) / FLORA_BODY_M)
 			if not boxes.has(tk):
 				boxes[tk] = []
 			var rot := xf.basis.orthonormalized()
@@ -470,6 +480,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 		far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	if not under.is_empty():
 		under.shift(-centre)
+		b.out["under_verts"] = under.v.size()
 		var umi := MeshInstance3D.new()
 		umi.name = "Under"
 		umi.mesh = under.commit(overworld.material(), overworld.glow_material())

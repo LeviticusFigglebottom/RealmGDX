@@ -89,5 +89,11 @@ func _initialize() -> void:
 			m_us += Time.get_ticks_usec() - t
 		q["cells_tile_ms"] = c_us / 16000.0
 		q["mesh_tile_ms"] = m_us / 16000.0
+		if native:                            # what a page's ground weighs
+			var page_verts := 0
+			for k in 64:
+				var arrs: Array = (pg.native.call(&"mesh_tiles", fd, tables, PackedInt32Array([k])) as Array)[0]
+				page_verts += (arrs[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			q["ground_verts"] = page_verts
 		print("page_bench ", JSON.stringify(q))
 	quit()

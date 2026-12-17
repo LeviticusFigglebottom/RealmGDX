@@ -1,14 +1,15 @@
 extends "res://tools/visual_audit/route_perf.gd"
 ## B1 S0: the streamed page measured and looked at in the real game (launcher, New Journey, High, 1920x1080, vsync off).
 ##   REALM_REGION=1 godot --path game --script res://tools/region/region_ride.gd -- out=<dir> --saves-root=<dir>
-##     --prefs-dir=<dir> [shots=1] [ride=1] [control=1]
+##     --prefs-dir=<dir> [shots=0] [ride=0] [control=1]
 ## ride: the horse is mounted and galloped (9.6 m/s) down the highroad from the crossroads into the page and back, the
-## page loading as she goes; control: the same ride with every block already live, so the streaming's own cost shows.
+## page loading as she goes; control=1: instead, the same ride with every block already live, so the streaming's own
+## cost shows.
 ## With REALM_REGION unset it only rides Belorgard's own road (the basin without any of this).
 
 var _shots := true
 var _ride := true
-var _control := true
+var _control := false
 var _rg: RegionPager = null
 var _log: Array = []
 var _horse: HorseBody = null
@@ -23,8 +24,8 @@ func _run() -> void:
 			_shots = false
 		elif a == "ride=0":
 			_ride = false
-		elif a == "control=0":
-			_control = false
+		elif a == "control=1":
+			_control = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -88,7 +89,7 @@ func _run() -> void:
 		vm.grant_horse(0)
 		_horse = vm.body(0)
 		physics_frame.connect(_drive)
-		for lap in (2 if _control and _rg != null else 1):
+		for lap: int in [1 if _control and _rg != null else 0]:
 			if lap == 1:
 				_rg.load_m = 4000.0
 				_rg.unload_m = 5000.0
@@ -112,7 +113,7 @@ func _run() -> void:
 				length += pts[i].distance_to(pts[i + 1])
 			var what := "Basin road only, region off" if _rg == null else ("streaming" if lap == 0 else "control: every block already live")
 			var top := [0.0]
-			await _sample("Gallop east, %s" % what, length / 9.6 + 4.0, func(_u: float, _t: float) -> void:
+			await _sample("Gallop east, %s" % what, length / 10.0 + 3.0, func(_u: float, _t: float) -> void:
 				var f := _horse.forward()
 				pc.set("cam_yaw", atan2(-f.x, -f.z))
 				top[0] = maxf(top[0], _horse.speed))
@@ -120,9 +121,12 @@ func _run() -> void:
 			if lap == 0 and _rg != null:
 				pts = pts.duplicate()
 				pts.reverse()
+				# Turned round by hand: a horse asked to go straight back reins back instead of turning.
+				var bd := (pts[2] - pts[0]).normalized()
+				_horse.place(_horse.global_position, atan2(bd.x, bd.y))
 				_path = pts
 				_goal = 1
-				await _sample("Gallop back west, streaming", length / 9.6 + 4.0, func(_u: float, _t: float) -> void:
+				await _sample("Gallop back west, streaming", length / 10.0 + 3.0, func(_u: float, _t: float) -> void:
 					var f := _horse.forward()
 					pc.set("cam_yaw", atan2(-f.x, -f.z)))
 				_note("back", {"at": str(_horse.global_position)})
@@ -181,6 +185,10 @@ func _note(what: String, more: Dictionary) -> void:
 		r["commit_step_us_max"] = _rg.stats["commit_us_max"]
 		r["step_max"] = _rg.stats["step_max"]
 		_rg.stats["commit_us_max"] = 0
+		var cf := _rg.commit_frames.duplicate()
+		cf.sort()
+		r["commit_frames"] = {"n": cf.size(), "p50": cf[cf.size() / 2] if not cf.is_empty() else 0.0, "max": cf[cf.size() - 1] if not cf.is_empty() else 0.0}
+		_rg.commit_frames.clear()
 	r.merge(more)
 	_log.append(r)
 	print("region_ride: NOTE ", JSON.stringify(r))
