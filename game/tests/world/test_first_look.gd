@@ -48,7 +48,10 @@ func _words() -> void:
 		"*Fidgets*": "",
 	}
 	var ok := told.keys().all(func(k: String) -> bool: return BarkLabel.told("Wendel", k) == String(told[k]))
-	_gate("FL07", ok and BarkLabel.spoken("*Fidgets*") == "" and BarkLabel.spoken("*Rattles his dice* \"Care for a throw?\"") == "Care for a throw?"
+	_gate("FL07", ok and BarkLabel.spoken("*Fidgets*") == ""
+		and BarkLabel.spoken("Truly, truly, *rattles his dice* Mind, that's worth a penny.") == "Truly, truly. Mind, that's worth a penny."
+		and BarkLabel.spoken("Truly, *hums* I never.") == "Truly, I never."
+		and BarkLabel.known_as("Old Wendel Marsh") == "Wendel" and BarkLabel.known_as("Sister Odile Vane") == "Odile" and BarkLabel.known_as("Ser Aldric of Belorgard") == "Ser Aldric" and BarkLabel.known_as("Marta Quillfeather") == "Marta" and BarkLabel.spoken("*Rattles his dice* \"Care for a throw?\"") == "Care for a throw?"
 		and BarkLabel.spoken("Gods' teeth, *hums*") == "Gods' teeth.", "barks as prose", told.keys().map(func(k: String) -> String: return BarkLabel.told("Wendel", k)))
 	_gate("FL08", MainMenu.place_line("Galormar (old_empire)") == "Galormar" and MainMenu.place_line("Ulorford (Autosave)") == "Ulorford"
 		and MainMenu.place_line("Ulorford — Tavern Rest") == "Ulorford — Tavern Rest", "place lines")

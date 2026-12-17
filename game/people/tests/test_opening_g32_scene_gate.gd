@@ -362,6 +362,7 @@ func _test_live_inn_scene_and_first_10_minutes() -> void:
 		var ok_n := bool(qm.get("ok", false)) and not bool(qm.get("wall", true)) and float(qm.get("npc_head_frac", 1.0)) < InnT.TWO_SHOT_SPEAKER_HEAD_FRAC
 		if not ok_n:
 			multi_cam_ok = false
+			print("      %s: hidden %s shoulders %s in_frame %s crown %.2f shoulders at %.2f head %.2f crossed %s near %.2f off %.0f clear %s" % [n_name, qm.hidden, qm.shoulders, qm.in_frame, qm.crown_y, qm.shoulders_y, qm.npc_head_frac, qm.bystander_ray, qm.bystander_near, qm.off_face, qm.wall_clear])
 		cam_summary[n_name] = snappedf(float(qm.get("d_npc", 0.0)), 0.01)
 	gate("G16", multi_cam_ok, "Dialogue camera cleanly frames all sampled tavern notables without clipping", cam_summary)
 
