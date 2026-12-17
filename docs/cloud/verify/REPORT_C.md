@@ -1,6 +1,17 @@
 # Cloud C verify lane: full headless gates on Linux
 
-## Summary (session 2, newest first)
+## Summary (session 3, 2026-12-17, newest first)
+
+| Time (UTC) | Head / tip | Gate | Result | Failures |
+|---|---|---|---|---|
+| 11:45- | integration `11bc98df` | core (114 = 5 Py + 109 Godot) | running | |
+| 11:47 | integration `11bc98df` | data_tools | **55/55** | none |
+| 11:50 | integration `11bc98df` | overhaul_checks | exit 0, pytest 67/67; ui_layout static clean (F2 fixed) | none |
+| 11:53 | `claude/cloud-c-verify` | script-error rule self-test (real Godot, 7 cases) | **7/7** | none |
+
+Baseline files for the other lanes: `<wt>/baseline/11bc98df/` (`core.txt`, `data_tools.txt`, `overhaul.txt`, `SUMMARY.md`).
+
+## Summary (session 2)
 
 | Commit | What | core | data_tools | overhaul_checks | full | Failures |
 |---|---|---|---|---|---|---|
