@@ -65,6 +65,7 @@ var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
 var _skin_dirty := false
+var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
 
@@ -191,11 +192,18 @@ func sync_skin() -> void:
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())
 	var body := _body.transform
+	# P1 perf: every bone set marks the skeleton dirty, and Godot re-skins a dirty skeleton inside the draw call.
+	# Only bones that moved are set, so a rig whose pose did not change this frame costs the renderer nothing.
+	var full := _skin_dirty or _skin_last.size() != _bone_list.size()
+	if full:
+		_skin_last.resize(_bone_list.size())
 	for i in _bone_list.size():
 		var pi := _parent_idx[i]
 		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
 		g[i] = x
-		RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+		if full or x != _skin_last[i]:
+			_skin_last[i] = x
+			RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
 	_skin_dirty = false
 
 
