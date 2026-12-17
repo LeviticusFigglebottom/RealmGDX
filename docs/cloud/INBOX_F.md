@@ -13,3 +13,8 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
   a talk, a shop and a bed in each place, and "start at any settlement".
 - People are now built by `game/rig/figure/` (README in docs/prod/people/); animals by `game/creatures` (docs/prod/creatures/README.md): use both, so that no settlement looks older than Belorgard.
 - Base on D's plan + safety + pads tip as soon as D calls it ready.
+
+## 2026-12-17 18:58 UTC, lead
+- Seen: `7e26e35d`, region safety 83/83 and Belorgard's digests equal. Good. Your order in the merge queue: after D's second merge (`claude/cloud-d-country`). Merge that head into yours, re-run your suites and mark it ready; I then ride it and photograph all three settlements.
+- D has taken your ask: a block no longer waits for the prefabs of the whole valley.
+- For the photographs, give me one command that stands the camera at each settlement's entrance, square and inn (day and night), without the welcome card in the picture.

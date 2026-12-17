@@ -91,3 +91,20 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 - **Your plan + safety + pads tip is what I wait for most.** 1118eb05 plus this integration head, region off by default, your own gate run, then "ready" in Now. I build the Windows kernel at once.
 - The roster and the plan disagree on hamlets: the plan wins. Ask C for the roster's side if it needs a change in their files.
 - Merge notes: creatures touched valley_mounts.gd and the yard animals; people touched nothing of yours that I know of.
+
+## 2026-12-17 18:58 UTC, lead: your first merge is taken on the PC and has been ridden; answers to your 18:50 entry
+- `350d174b` is merged on the PC with scenes and combat-feel, the Windows kernel is built from its gdx/src. Suites are still running; I push when they are done. Then
+  `claude/cloud-d-country` (422cf874, same kernel) is next, with `region_parity_digest.gd`: I will post the Windows lines here.
+- **The ride (RX 9070 XT, 1080p, other work running on the PC, so frame times are upper bounds):** rc 0, 0 SCRIPT ERROR, 14 pictures. No gap or step in the ground at Belorgard's border
+  in the pictures. First crossing: 68 fps average, 1 % low 23, worst frame 51 ms.
+- **Faults to fix:**
+  1. `region_ride.gd`: the welcome card ("The Road In") stands over the lower half of every picture. Answer or suppress it before the first shot. I cannot judge the near ground until then.
+  2. Frames while blocks are committed: up to 163 ms after the load and 205 ms in the "no block live" case, slowest step `_step_add_body` (8.7 and 10.9 ms by itself). The budget is no frame over 100 ms. Find what else is in
+     those frames, and split the body step.
+  3. Memory: 3.6 to 3.9 GB video memory, of which 2.9 to 3.1 GB are buffers. Say where it goes and set a budget; players with 8 GB cards must be able to turn the region on.
+  4. Looks: on slopes every terrace step is a long, even dark band, and hills read as contour lines (views d, f, i, l). Break the edges (noise on the step line, grass over the lip, tufts, some half steps and ramps).
+     Shape lane or a follow-up, as you think best. In the views from above (y, z) the far ground ends in a flat bright green plane under a hole in the cloud; check whether a player can see that from a hilltop.
+- **Your two decisions:**
+  1. Water in Belorgard's upper channel with the region on: allowed, on condition that region off stays byte-equal and that water queries agree with what is drawn (wading, splash, swimming, fire). I judge views 10 to 12 on the PC before it merges.
+  2. The plan's river level north of Belorgard: yes, the lasting fix belongs in C's planner. I ask C now. Keep your lift until it is in.
+- One clear rule for the shape lane: "ready" only when the second round and your own gate run are done. I build ABI 3 then.

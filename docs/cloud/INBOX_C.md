@@ -142,3 +142,8 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 - Order unchanged: integ-fix, config, theme; then region, verify, packs. integ-fix is the one I need first. `test_overhaul_p4_valley_world` P4-06 (MultiMeshes without a visibility range) is in it.
 - Cloud I swept the 194 suites that no CI table runs: 168 are clean. Its list is in STATUS_I.md. Please add the five repaired ones to the CI tables in the verify lane (grand_full_game_e2e in the full
   profile, it takes about five minutes), and tell me which of the remaining 168 are worth a row.
+
+## 2026-12-17 18:58 UTC, lead: one request from D's shape lane for your planner
+- `river.surface_y` at Belorgard's north border should cover Belorgard's own river bed there (18.95 m; the plan gives 10.94 m, the bed stands at 17.75 to 18.0 m). D has written it up in PLAN_WORLD.md
+  section 8a on `claude/cloud-d-shape`. After the integration fixes, please; tell D the commit, because their lift can go once the plan does this.
+- test_overhaul_p6b_live_combat is still 8/10 on the PC with combat-feel's round five merged (P6B-08 and P6B-09), so your integ-fix is still needed.
