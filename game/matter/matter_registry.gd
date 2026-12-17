@@ -42,6 +42,13 @@ static func data_root() -> String:
 
 static func read_json(path: String) -> Variant:
 	var p := path if path.begins_with("res://") or path.is_absolute_path() else data_root().path_join(path)
+	if p != path and DataPacks.has_overlay(path):
+		# A path under data/ that a theme override or a data pack touches: take the layered document
+		# (docs/prod/packs/DESIGN.md). Everything else is read below exactly as before.
+		var merged: Variant = DataPacks.load_json(path)
+		if merged == null:
+			push_error("MatterRegistry: cannot open %s" % p)
+		return merged
 	var f := FileAccess.open(p, FileAccess.READ)
 	if f == null:
 		push_error("MatterRegistry: cannot open %s" % p)

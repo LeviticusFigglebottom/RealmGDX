@@ -686,3 +686,25 @@ func _test_migrated_loaders() -> void:
 	DataPacks.reset()
 	var feed2 := NoticeFeed.new()
 	_check(int(feed2.load_channels()["count"]) == count0, "loader.notice_feed.core_again_without_pack")
+
+	# MatterRegistry.read_json (magic, monsters and crafting materials; data/magic/* through MagicData)
+	var reg0 := MatterRegistry.new().load_all()
+	var count_before := reg0.count()
+	var stone := ((DataRoot.load_json("magic/materials.json") as Dictionary)["materials"] as Array)[0] as Dictionary
+	var glass := stone.duplicate(true)
+	glass["name"] = "pack_glass"
+	var mat_pack := _make_pack("loaders", "matter_pack", {
+		"magic/materials.json": {"materials": [glass]},
+		"magic/spells.json": {"spells": [{"id": "kindle", "will_cost": 7}]},
+	})
+	DataPacks.configure({"pack_dirs": [mat_pack]})
+	var reg1 := MatterRegistry.new().load_all()
+	_check(reg1.has("pack_glass") and reg1.count() == count_before + 1, "loader.matter.sees_pack_material",
+			"%d vs %d" % [reg1.count(), count_before])
+	var spells := (MatterRegistry.read_json("magic/spells.json") as Dictionary)["spells"] as Array
+	_check(float(_row(spells, "kindle")["will_cost"]) == 7.0, "loader.matter.read_json_layered")
+	_check(_json(MatterRegistry.read_json("magic/forms.json")) == _json(DataRoot.load_json("magic/forms.json")),
+			"loader.matter.untouched_file_identical")
+	DataPacks.reset()
+	var reg2 := MatterRegistry.new().load_all()
+	_check(not reg2.has("pack_glass") and reg2.count() == count_before, "loader.matter.core_again_without_pack")
