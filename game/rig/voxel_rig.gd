@@ -80,6 +80,7 @@ var _mood := &"rest"
 var _flash := &""        # a mood that passes (a blow taken), until _flash_ms
 var _flash_ms := 0
 var _talk_ms := 0
+var _actor: Node         # the RigActor this is the body of, once found
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 
@@ -140,6 +141,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	_look_tick = int(get_instance_id() % 16)
 	if FigureModel.usable():
 		figure = d.get("figure_model")
+		child_entered_tree.connect(_on_child)
 	_rebake()
 
 
@@ -345,12 +347,45 @@ const MOODS := {
 }
 
 
+## How long a mouth moves over a line (about fifteen letters a second).
+static func speech_secs(txt: String) -> float:
+	return clampf(txt.length() / 15.0, 0.5, 6.0)
+
+
+## A bark hung over this figure's head is this figure speaking ("*...*" is something they do, not say).
+func _on_child(n: Node) -> void:
+	if n is BarkLabel and not (n as BarkLabel).text.begins_with("*"):
+		talk(speech_secs((n as BarkLabel).text))
+
+
+## The fighter this rig is the body of wears its fight on its face: RigActor's own beats, listened to from here.
+func _watch_actor() -> void:
+	var a := get_parent()
+	if a == _actor or a == null or not a.has_signal(&"anim_event"):
+		return
+	_actor = a
+	a.connect(&"anim_event", _on_beat)
+
+
+func _on_beat(kind: StringName, extra: Variant = null, _c: Variant = null) -> void:
+	match kind:
+		&"flinch":
+			set_mood(&"hurt", 0.35 + 0.25 * float((extra as Dictionary).get("strength", 0.5) if extra is Dictionary else 0.5))
+		&"windup_start", &"block_raise":
+			if _flash != &"hurt":
+				set_mood(&"angry", 2.5)        # the look of somebody fighting
+
+
 ## Which face and hands show this frame. Blinks and the beat of speech come from the clock and the rig's own id.
 func _face_step() -> void:
 	var now := Time.get_ticks_msec()
 	if _flash != &"" and now > _flash_ms:
 		_flash = &""
-	var m: Array = MOODS.get(_flash if _flash != &"" else _mood, MOODS[&"rest"])
+	_watch_actor()
+	var mood := _flash if _flash != &"" else _mood
+	if _actor != null and is_instance_valid(_actor) and _actor.has_method(&"is_down") and _actor.call(&"is_down"):
+		mood = &"asleep"
+	var m: Array = MOODS.get(mood, MOODS[&"rest"])
 	var eyes: StringName = m[0]
 	var mouth: StringName = m[2]
 	var id := int(get_instance_id() % 9973)

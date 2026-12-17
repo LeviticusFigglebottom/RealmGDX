@@ -52,6 +52,7 @@ class FigureSculptor : public RefCounted {
 	struct Op;
 	struct Out;
 	struct Space;
+	int relax = 0;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
 	float prim(const Op &o, const Vector3 &p, float &along) const;
 	void bounds(const Op &o, Vector3 &lo, Vector3 &hi) const;
@@ -62,7 +63,7 @@ class FigureSculptor : public RefCounted {
 	void plate(const Op &o);
 	static Grid downsample(const Grid &g, int f);
 	static Grid laid(const Grid &to, const Grid &from);
-	void mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, Out &out, bool skinned) const;
+	void mesh(const Grid &g, int cell_res, const Vector3 &joint, int bone, const Space &all, const Space &whole, Out &out, bool skinned) const;
 
 protected:
 	static void _bind_methods();
@@ -74,6 +75,9 @@ public:
 	int sculpt(const PackedFloat32Array &ops, int cells_per_unit);
 	// Mesh arrays (Mesh.ARRAY_MAX) for some bones, every cell `factor` fine cells wide. `folded` = pairs
 	// [from, to]: those bones' cells are first laid over another bone's (the resting face onto the head).
+	// 0: every cell is a cube. 1 or more: the painted cells stay, but the surface they lie on is drawn out onto the
+	// curve the steps stand for (a surface net, relaxed this many times).
+	void set_relax(int p_relax) { relax = p_relax; }
 	Array bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const;
 	// The box of a bone's solid cells, figure units relative to the bone's joint.
 	AABB bone_box(int bone) const;

@@ -241,6 +241,11 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 	# 6. Visible wounds (SIM_CONTRACT §6.2 / data/combat/hit_zones.json).
 	_apply_wounds(look, wounds, gore, culture, role, wealth, prng)
 
+	# A named person's own face lies over what the seed drew (looks only).
+	var named := NamedFaces.of(String(person.get("named", "")))
+	if not named.is_empty():
+		look.face[&"sculpt"] = named
+
 	# 7. Store clean introspection/posture metadata in recipe.
 	look.recipe = {
 		&"culture": culture,

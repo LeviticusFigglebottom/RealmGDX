@@ -164,7 +164,7 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 		var y0 := maxf(hem, knee - 0.2)
 		var rows: Array = [at.call(y0), at.call((y0 + ty) * 0.5), at.call(ty), [ty + 1.3, 0.0, -0.05, rx - 0.35, rz - 0.3]]
 		o.loft(up, mat, 0, 2, rows, op)
-		o.loft(up, mat, 0, 2, [[y0 - 0.5, 0, -0.1, rx + flare - 0.5, rz + flare * 0.85 - 0.5], [y0 + minf(1.6, (ty - y0) * 0.6), 0, 0, rx - 0.6, rz - 0.6]], {mode = FigureOps.CUT, shade = 1.5})
+		o.loft(up, mat, 0, 2, [[y0 - 0.5, 0, -0.1, float(at.call(y0)[3]) - 0.5, float(at.call(y0)[4]) - 0.5], [y0 + minf(1.6, (ty - y0) * 0.6), 0, 0, rx - 0.6, rz - 0.6]], {mode = FigureOps.CUT, shade = 1.5})
 		o.box(up, mat, cut, Vector3(10.0, 12.0, 12.0), 0.0, {mode = FigureOps.CUT, shade = 1.3})
 		_hem(up, y0, hem >= knee - 0.2)
 		if hem < knee - 0.2:

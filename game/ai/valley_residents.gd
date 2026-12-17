@@ -768,6 +768,7 @@ func _rig_id(a: Agent) -> String:
 func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
 	return {
+		named = a.key,
 		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,

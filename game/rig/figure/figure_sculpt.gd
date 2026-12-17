@@ -4,6 +4,7 @@ extends RefCounted
 ## rendering calls), so worker threads run it; FigureSkin turns the arrays into what is drawn.
 
 const RES := 4                     # cells per 1/16 m: 1/64 m, the size people are sculpted at
+const RELAX := 1                   # the painted cells lie on drawn-out curves, not on stairs (0: plain cubes)
 const FAR := 2                     # the coarser mesh: every cell this many fine ones wide
 ## Groups of EXTRA bones of which one shows at a time; the first is the resting one (folded into the far mesh).
 const SETS := {
@@ -61,6 +62,7 @@ func sculpt(res := RES) -> void:
 	ops.materials_to(sculptor)
 	sculptor.call(&"set_joints", joints)
 	sculptor.call(&"sculpt", ops.list, res)
+	sculptor.call(&"set_relax", RELAX)
 
 
 ## The resting face and the given hands laid onto their own bones: [from, to, ...] for FigureSculptor.bake.

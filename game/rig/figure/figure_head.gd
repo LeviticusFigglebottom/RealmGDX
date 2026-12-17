@@ -446,6 +446,12 @@ func _beard() -> void:
 	if b == "moustache":
 		_moustache(1.0)
 		return
+	if b == "goatee":
+		_moustache(0.8)
+		o.ell(HEAD, beard, v(0, 0.95, 2.35), Vector3(0.85, 0.75, 0.7), {k = 0.2, shade = 0.1})
+		for i in 3:
+			_lock([[(i - 1) * 0.5, 1.1, 2.7, 0.34], [(i - 1) * 0.4, 0.2, 3.05, 0.34], [(i - 1) * 0.15, -0.7, 3.1, 0.1]], _tone(i), beard)
+		return
 	# the beard's skin: jaw and chin, up in front of the ears, below the cheekbone
 	o.loft(HEAD, beard, 0, 3, [[h + 0.1, 0, 1.4, 2.5, 1.9], [h + 1.6, 0, 1.55, 3.0, 1.9], [h + 2.3, 0, 1.2, 3.0, 2.0]],
 		{mode = FigureOps.SHELL, thick = 0.28 if b == "short" else 0.42, only = skin, pat = FigureOps.STRANDS, pf = 4.6, ps = 0.5})

@@ -136,6 +136,7 @@ func _add_generated(cand: Dictionary) -> int:
 func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 	var out := ValleyOpening.of(host).enrich(player_slot, resp)
 	var npc := int(out.get("npc", 0))
+	_speak(npc, out.get("lines", []))
 	if npc == 0 or bool(out.get("closed", false)):
 		return out
 	if opening:
@@ -155,6 +156,23 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	return out
+
+
+## The resident's face says the line: the mouth moves as long as it would take to say, and the brow follows how they
+## feel about the player's company.
+func _speak(npc: int, lines: Array) -> void:
+	var r := _residents()
+	var a := r.agent(_resident_key(npc)) if r != null and npc != 0 else null
+	if a == null or a.rig == null or not is_instance_valid(a.rig):
+		return
+	var said := 0.0
+	for l: Dictionary in lines:
+		if int(l.get("who", 0)) == npc:
+			said += VoxelRig.speech_secs(String(l.get("text", "")))
+	var rig := a.rig as VoxelRig
+	rig.talk(minf(said, 9.0))
+	var mood := int((_store().call(&"person", npc) as Dictionary).get("mood", 0)) if _store().has_method(&"person") else 0
+	rig.set_mood(&"pleased" if mood >= 15 else (&"stern" if mood <= -15 else &"rest"), said + 2.0)
 
 
 func _is_giver(npc: int) -> bool:

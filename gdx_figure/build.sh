@@ -18,5 +18,9 @@ for t in $T; do
   scons -j${JOBS:-6} platform=$P $EXTRA target=$t custom_api_file=extension_api.json 2>&1 | tail -15
 done
 if [ "$P" = windows ]; then x86_64-w64-mingw32-strip out/*.dll; fi
-cp -f out/realm_figure.*.dll out/realm_figure.*.so "$SRC/../game/bin/" 2>/dev/null || true
-ls -la "$SRC/../game/bin/"
+# Only the libraries of this run's platform and targets. A copy that fails (Godot has the file open) must be seen.
+EXT=so; [ "$P" = windows ] && EXT=dll
+for t in $T; do
+  cp -f "out/realm_figure.$P.$t.x86_64.$EXT" "$SRC/../game/bin/" || { echo "error: could not replace game/bin/realm_figure.$P.$t (in use?)"; exit 1; }
+done
+ls -la "$SRC/../game/bin/" | grep realm_figure

@@ -191,6 +191,11 @@ func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 
 func _face(look: NpcLook, hero: bool) -> void:
 	var seed_v: int = absi(look.seed)
+	var own: Dictionary = look.feature(&"sculpt", {})
+	if own.has("stout"):
+		out.stout = float(own.stout)
+	if own.has("hat") and not String(look.recipe.get(&"gear_kit", "")) in ["watch", "sergeant"]:
+		out.hat = String(own.hat)
 	var f := {sex = out.sex, age = out.age, stout = out.stout, seed = seed_v, hat = out.hat, marks = [], beard_rings = bool(look.acc(&"beard_rings", false)), tattoo = out.tattoo, soot = out.soot}
 	var sk := _colours(look.slot(&"skin"), int(look.feature(&"skin_shift", 0)))
 	if sk.is_empty():
@@ -200,6 +205,13 @@ func _face(look: NpcLook, hero: bool) -> void:
 	f.hair = FigureOps.full_ramp(hr if not hr.is_empty() else ["#7a4e2a", "#5e3a1e", "#432914"])
 	var br := _colours(look.slot(&"beard")) if look.slots.has(&"beard") else []
 	f.beard_ramp = FigureOps.full_ramp(br if not br.is_empty() else f.hair)
+	for k: String in ["skin", "hair", "beard_ramp"]:
+		if own.has(k):
+			f[k] = FigureOps.full_ramp(own[k])
+	if own.has("hair") and not own.has("beard_ramp"):
+		f.beard_ramp = f.hair
+	elif own.has("beard_ramp") and not own.has("hair"):
+		f.hair = f.beard_ramp
 	var eye := _colours(look.slot(&"eye"))
 	f.iris = eye[0] if not eye.is_empty() else Color("#4a2e1a")
 	f.hair_style = String(look.feature(&"hair_style", &"short"))
@@ -233,13 +245,14 @@ func _face(look: NpcLook, hero: bool) -> void:
 		if f.mouth == "neutral":
 			f.mouth = (["neutral", "full", "full", "thin"] if out.sex == "f" else ["neutral", "thin", "wide", "neutral"])[(seed_v / 13) % 4]
 	var bc: Color = (f.hair[1] as Color).darkened(0.12)
-	if f.hair_style == "bald" or out.age == "elder":
+	if String(own.get("hair_style", f.hair_style)) == "bald" or out.age == "elder":
 		bc = f.beard_ramp[1]
 	f.brow_colour = HeroLook.value_step(bc, f.skin[1], 0.14)
 	f.scar_colour = (f.skin[1] as Color).lerp(Color("#d98a7c") if (f.skin[1] as Color).get_luminance() > 0.3 else Color("#b07a66"), 0.5)
 	f.masked = out.hat in ["exec_hood", "bascinet"]
-	var own: Dictionary = look.feature(&"sculpt", {})
 	for k: Variant in own:
+		if String(k) in ["skin", "hair", "beard_ramp", "hat"]:
+			continue
 		var val: Variant = own[k]
 		if String(k) in ["iris", "lip", "brow_colour"]:
 			val = Color(String(val))

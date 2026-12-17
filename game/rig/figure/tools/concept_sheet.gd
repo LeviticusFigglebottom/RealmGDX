@@ -9,7 +9,7 @@ const SHOTS := {                   # name: [camera distance, look-at height, fov
 	"third": [4.5, 0.85, 50.0, 1.05],
 	"across": [11.0, 0.9, 50.0, 1.05],
 }
-const VERSIONS := {"today": 0, "v16": 4, "v32": 2, "v64": 1}
+const VERSIONS := {"today": 0, "v32": 2, "v64": 1, "c32": -2, "c64": -1}   # cells per side; c = painted cells on curves
 
 
 func _initialize() -> void:
@@ -32,6 +32,8 @@ static func model_at(rd: Dictionary, factor: int) -> FigureModel:
 		return null
 	m.ok = true
 	m.sculpt.sculpt()
+	m.sculpt.sculptor.call(&"set_relax", 1 if factor < 0 else 0)
+	factor = absi(factor)
 	var all := PackedInt32Array(range(RigParts.BONES.size()))
 	var arr: Array = m.sculpt.sculptor.call(&"bake", FigureModel._with_extras(all, factor == 1), factor,
 		PackedInt32Array() if factor == 1 else FigureModel._rest_face(), true)
@@ -58,7 +60,7 @@ func _run() -> void:
 		var rigs: Array[VoxelRig] = []
 		FigureModel.enabled = true
 		for rd: Dictionary in people():
-			if VERSIONS[v] > 0:
+			if VERSIONS[v] != 0:
 				var m := model_at(rd, VERSIONS[v])
 				if m != null:
 					rd["figure_model"] = m

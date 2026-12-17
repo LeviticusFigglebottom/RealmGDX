@@ -26,6 +26,14 @@ func _run() -> void:
 				ds.append(GearLayers.hero_desc(k))
 			for k: StringName in [&"watch", &"sergeant", &"outlaw", &"outlaw", &"outlaw"]:
 				ds.append(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = sd + ds.size(), role = &"guard" if k != &"outlaw" else &"commoner", gear_kit = k, age_band = &"adult"})))
+		"named", "named2":
+			var cast := [[&"tavernkeep", &"f", &"adult", &"marta_quillfeather"], [&"noble", &"m", &"adult", &"ser_aldric"], [&"commoner", &"f", &"adult", &"maud_harrow"], [&"smith", &"m", &"adult", &"orin_forge"],
+				[&"bandit", &"m", &"adult", &"bandit_cleaver"], [&"bandit", &"m", &"youth", &"bandit_skirmisher"], [&"bandit", &"f", &"adult", &"bandit_marksman"], [&"farmer", &"m", &"elder", &"wendel_marsh"],
+				[&"guard", &"m", &"adult", &"torwald_reed"], [&"guard", &"m", &"adult", &"garren_pike"], [&"guard", &"f", &"adult", &"lyra_fenwick"], [&"priest", &"f", &"adult", &"odile_vane"],
+				[&"merchant", &"f", &"adult", &"maelis_coin"], [&"scholar", &"m", &"adult", &"rowan_ash"], [&"commoner", &"f", &"elder", &"edyth_barrow"], [&"commoner", &"f", &"adult", &"vela_loom"]]
+			for c: Array in (cast.slice(0, 8) if a.set == "named" else cast.slice(8)):
+				ds.append(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 7919 + ds.size() * 13, role = c[0], sex = c[1], age_band = c[2], named = c[3],
+					gear_kit = &"outlaw" if c[0] == &"bandit" else &""})))
 		"ages":
 			for ag: StringName in [&"child", &"child", &"youth", &"youth", &"adult", &"adult", &"elder", &"elder"]:
 				ds.append(NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = sd + ds.size(), age_band = ag, sex = &"f" if ds.size() % 2 == 0 else &"m"})))
@@ -42,6 +50,7 @@ func _run() -> void:
 			continue
 		var t1 := Time.get_ticks_usec()
 		f.sculpt(int(a.res))
+		f.sculptor.call(&"set_relax", int(a.get("relax", str(FigureSculpt.RELAX))))
 		var t2 := Time.get_ticks_usec()
 		var verts := 0
 		var fold := FigureSculpt.folded(a.grip == "1", a.grip == "1")
