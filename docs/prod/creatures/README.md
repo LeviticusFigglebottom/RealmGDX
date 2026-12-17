@@ -35,7 +35,11 @@ Lengths are world voxels (1/16 m): x to the animal's left, y up from the ground,
   `wrap` (a skin laid `grow` voxels over another part: girths, cloths, bridles, barding).
 - `mats` the kind of each surface (`coat`, `hair`, `matte`, `leather`, `metal`, `eye`, `glow`); `colors`; `finish`.
 - `paint` markings in order, by where a texel is on the animal; `coats` change colours and add markings.
-- `points` named places for the game: `seat`, `stirrup_l/r`, `rein_l/r`, `muzzle`.
+  `"mode": "fringe"` cuts each column of texels off somewhere along z: the ends of manes and tails.
+- `life` how it lives on a rig: which bones look, flick, swish and stream, and `life.points`, the named places for the
+  game: `seat`, `stirrup_l/r`, `rein_l/r`, `muzzle`.
+- `look` for beasts of the dark woods: `rim` (the sky pales the edges that face it, as a share of the light there is)
+  and `eye_shine`.
 - `clips` a held `pose`, `osc` swings, stepping `legs` with a `stride` in metres, or one-shot `keys`. At most 16.
 - `extends` takes another species and changes only what is named; `"drop": true` removes a named thing. The mule is a
   horse with other ears, crest, tail and coat.
@@ -56,10 +60,16 @@ A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.js
 - **Bramble** (`game/mounts/horse_body.gd`): gait phase comes from the ride's own stride, so `footfall` and the hooves
   agree. The irons are drawn to the rider's soles and the reins to his hands wherever his limbs are, so a change of leg
   length needs no change here. The rest places are data (`points`).
-- **Wolves**: `prowl` circling with eyes on the quarry, `crouch` through the wind-up on the attack's own clock, `lunge`,
+- **Wolves**: `prowl` circling with eyes on the quarry; `crouch` through the wind-up on the attack's own clock (he
+  drops, sinks back on his haunches with ears flat and hackles up, and rocks back once more before he goes); `lunge`,
   `recover`, `hurt`, `howl`. The rules turn a circling wolf to face its quarry; it is drawn walking the way it goes.
-- **Barrow spider**: `rear` through the wind-up (fore legs high, fangs open), `strike`, `hurt`, `lurk` on the ceiling.
+- **Barrow spider**: `rear` through the wind-up (fore legs high, fangs open); the last `OccupantBody.STRIKE_S` of it is
+  the first part of `strike` (higher still, then down), so the fangs land as the rules resolve the blow; `hurt`, `lurk`
+  on the ceiling, `dead`.
   Its height for hits still comes from `MonsterRigBuilder`.
+
+- **Tame animals**: cattle, goats and sheep keep to grass (`grass_only`), nobody stands in a tree, one dog greets at a
+  time, and a rider is greeted from beside the horse (horses are in the group `horses`).
 
 ## Frames
 

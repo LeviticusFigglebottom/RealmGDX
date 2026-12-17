@@ -356,7 +356,10 @@ func _barrow() -> void:
 	for act: String in ["rear", "strike", "dead"]:
 		for i in 4:
 			sp.hold_t = best._cur_windup(sp) * (1.0 - float(i + 1) / 4.0) + 0.001 if act == "rear" else 0.0
-			sp.attack_t = 0.35 * float(i) / 4.0 if act == "strike" else -1.0
+			sp.attack_t = -1.0
+			if act == "strike":                # the last of the wind-up is the drop; the blow lands between 1 and 2
+				sp.hold_t = [0.10, 0.04, 0.0, 0.0][i]
+				sp.attack_t = [-1.0, -1.0, 0.0, 0.2][i]
 			if act == "dead":
 				sp.alive = false
 				sp.corpse_t = 0.25 * float(i)

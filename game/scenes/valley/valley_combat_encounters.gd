@@ -1025,6 +1025,8 @@ func apply_player_melee_hit(
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 
 	var hit_pos := (best_target["pos"] as Vector3) + Vector3(0.0, float(best_target.get("height", 1.4)) * 0.62, 0.0)
+	if moveset.get("contact_point", null) is Vector3:
+		hit_pos = moveset["contact_point"]           # P3: where the edge met the body
 	var is_crit := origin.y >= (best_target["pos"] as Vector3).y + float(best_target.get("head_y", 1.35)) * 0.92
 	return _apply_damage_to_target(best_target, {
 		"raw_damage": raw_dmg,
@@ -1033,6 +1035,7 @@ func apply_player_melee_hit(
 		"guard_break": guard_break,
 		"hit_stop_ms": hit_stop_ms,
 		"hit_pos": hit_pos,
+		"heavy": bool(moveset.get("heavy", false)),
 		"hit_dir": fwd,
 		"is_headshot": is_crit,
 		"source": "melee",
@@ -1230,6 +1233,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 			target["corpse_t"] = _CORPSE_S
 			if body != null:
 				# The body topples where it stood and lies a while before it is taken off the field.
+				# A heavy blow throws him back; so does any blow from arm's reach (he would crumple into the lens).
+				var near := params.get("attacker_pos", null) is Vector3 and _flat_dist(params["attacker_pos"], target["pos"]) < 1.7
+				if (bool(params.get("heavy", false)) or near) and body.anim != null:
+					body.anim.last_hit_strength = maxf(body.anim.last_hit_strength, 1.2)
 				body.fall(Vector3(hit_dir.x, 0.0, hit_dir.z))
 			if kind == "bandit" and not bool(target.get("loot_dropped", false)):
 				target["loot_dropped"] = true
@@ -1588,6 +1595,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"point": pos + Vector3(0.0, h * 0.68, 0.0),
 			"height": h,
 			"valid": bool(t.get("alive", false)) and present and state != "yielded",
+			"fallen": state == "defeated" and float(t.get("corpse_t", -1.0)) > 0.0,
 			"kind": kind,
 			"name": String(t.get("display_name", kind.capitalize())),
 			"hp": float(t.get("hp", 0.0)),
@@ -1799,7 +1807,10 @@ func _tick_corpse(f: Dictionary, dt: float) -> void:
 		return
 	actor.targets = []
 	actor.move_speed_now = 0.0
-	actor.encounter_tick(dt)
+	if t > _CORPSE_S - _CORPSE_STILL_S:
+		actor.encounter_tick(dt)
+	elif t < _CORPSE_LEAVE_S:
+		actor.global_position.y = (f["pos"] as Vector3).y - smoothstep(0.0, 1.0, 1.0 - maxf(t, 0.0) / _CORPSE_LEAVE_S) * 0.6
 	if t <= 0.0:
 		actor.visible = false
 
@@ -1813,10 +1824,12 @@ const _ATTACK_DAMAGE_MULT := {
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
 }
 ## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
-const _MIN_GAP_M := 0.85
+const _MIN_GAP_M := 1.2
 ## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
 const _NIP_HOP_M := 0.7
-const _CORPSE_S := 7.0
+const _CORPSE_S := 40.0             # P3: a fallen fighter lies this long (its loot beside it), then fades into the ground
+const _CORPSE_STILL_S := 3.0        # after this the fall is over: the body is left as it lies
+const _CORPSE_LEAVE_S := 2.5        # the last of it: it sinks away
 
 
 ## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
@@ -1969,6 +1982,28 @@ func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
 	f["swings"] = int(f.get("swings", 0)) + 1
 	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
 	return true
+
+
+## P3: which way round the player `f` should move to stand clear of the nearest other melee fighter (its sign), and
+## how badly (its size, 0..1): 0 when they are at least _APART_RAD apart as the player sees them.
+const _APART_RAD := 1.15
+const _FLANK_MAX_RAD := 1.5
+
+func _bearing_push(f: Dictionary, pos: Vector3, player_pos: Vector3) -> float:
+	var mine := atan2(pos.x - player_pos.x, pos.z - player_pos.z)
+	var out := 0.0
+	for o: Dictionary in _fighters:
+		if o == f or not bool(o["alive"]) or bool(o.get("ranged", false)) or not (bool(o.get("aggro", false)) or bool(o.get("spar_active", false))):
+			continue
+		var op: Vector3 = o["pos"]
+		if _flat_dist(op, player_pos) > 5.0:
+			continue
+		var a := wrapf(mine - atan2(op.x - player_pos.x, op.z - player_pos.z), -PI, PI)
+		if absf(a) < _APART_RAD:
+			var k := 1.0 - absf(a) / _APART_RAD
+			if k > absf(out):
+				out = k * (1.0 if a > 0.0 or (a == 0.0 and (int(f["eid"]) & 1) == 0) else -1.0)
+	return out
 
 
 func _brain_separate(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> Vector3:
@@ -2171,35 +2206,42 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 				if float(f["strafe_t"]) <= 0.0:
 					f["strafe_t"] = RealmRng.draw_float_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 5, int(sim_time * 10.0) & 0xFFFF, 2.0, 4.0)
 					f["strafe_sign"] = -float(f["strafe_sign"])
-				var ready := float(f["cooldown_t"]) <= 0.0
+				# P3: one at a time leaves the ring to strike; whoever waits keeps his distance and his own side of the
+				# player, so every fighter is a separate figure and the one stepping in is the one to watch.
+				var ready := float(f["cooldown_t"]) <= 0.0 and pool.may_step_in(id, sim_time)
+				var apart := _bearing_push(f, pos, player_pos)
+				# Nobody waits behind the player's back, where he reads as nothing (or stands in the lens): round to a flank.
+				var hero := row.get("actor", null) as RigActor
+				if hero != null and is_instance_valid(hero) and absf(apart) < 0.5:
+					var off := angle_difference(hero.rotation.y, atan2(pos.x - player_pos.x, pos.z - player_pos.z))
+					if absf(off) > _FLANK_MAX_RAD:
+						apart = -signf(off) * 0.5
 				if ready and dist <= _attack_start_m(f):
 					if not _brain_begin_windup(f, pool):
-						# No token: hold the ring and wait, never attack.
 						f["cooldown_t"] = 0.25
 				elif ready:
-					pos += dir_p * speed * dt
+					pos += (dir_p + Vector3(-dir_p.z, 0.0, dir_p.x) * apart * 0.5).normalized() * speed * dt
 					move_speed_actual = speed
 					closing = true
-				elif pushes or kind == "duelist":
-					# The cleaver keeps the pressure on: he closes and stands in the player's face.
-					if dist > reach + 0.1:
-						pos += dir_p * speed * (0.7 if pushes else 1.0) * dt
-						move_speed_actual = speed * (0.7 if pushes else 1.0)
-					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > (0.0 if kind == "duelist" else 0.25):
-						f["blocking"] = true        # P3: the teacher keeps his shield up for the whole of his wait
 				else:
-					# Between attacks: back to strafing range, circle, shield up.
+					# Between attacks: back to his ring, circle, shield up. The cleaver and the teacher wait closer in.
 					var lo := float(strafe[0])
 					var hi := float(strafe[1])
+					if pushes or kind == "duelist":
+						lo = reach + 0.55
+						hi = reach + 1.0
 					var radial := 0.0
-					var pace := 0.6
+					var pace := 0.45
 					if dist < lo:
-						# Out of the pocket first (a swing is started from the weapon's own reach, well inside the
-						# ring), then the circling.
 						radial = -1.6
 						pace = 0.9
 					elif dist > hi:
-						radial = 0.9
+						radial = 1.2
+						pace = 0.8
+					if apart != 0.0:
+						f["strafe_sign"] = signf(apart)
+						tangent = Vector3(-dir_p.z, 0.0, dir_p.x) * signf(apart)
+						pace = maxf(pace, 0.8)
 					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
 					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():

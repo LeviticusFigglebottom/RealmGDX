@@ -21,6 +21,13 @@ const SEAT_ARRIVE_M := 0.45
 const ARRIVE_M := 0.18
 const MAKE_WAY_M := 1.25
 const HEAD_LOOK_M := 6.0
+## P1 perf: a drawn resident nearer than this to every local eye (player or camera), or held (talk, fire crew), is
+## posed every frame; beyond it every 2nd frame, beyond POSE_THIRD_M every 3rd, staggered by eid. The body itself
+## still moves every frame; only the limbs' pose waits.
+const POSE_FULL_M := 20.0
+const POSE_THIRD_M := 30.0
+## Measuring tools switch the distance stagger off to compare (route_perf exp=2). Always true in play.
+static var pose_stagger := true
 const HEAD_YAW_MAX := deg_to_rad(70.0)
 const HEAD_SLEW := 4.0
 const WALK_SPEED := {"child": 1.25, "youth": 1.52, "adult": 1.44, "elder": 1.18}
@@ -75,6 +82,7 @@ class Agent extends RefCounted:
 	var look_hold := 0.0
 	var look_cool := 0.0
 	var pose_accum := 0.0
+	var pose_every := 1           # P1 perf: tier A beyond POSE_FULL_M is posed every 2nd or 3rd frame (see tick)
 	var near_last := false
 	var bark_t := 0.0
 	var draws := 0
@@ -535,6 +543,8 @@ func tick(dt: float, players: Array = []) -> void:
 		_tier_t = 0.0
 		_assign_tiers(pts)
 	var night := clock.is_night()
+	var eyes := _eye_points(pts)
+	var frame := Engine.get_process_frames()
 	for a: Agent in agents:
 		_tick_agent(a, dt, pts)
 		if not visuals:
@@ -551,12 +561,57 @@ func tick(dt: float, players: Array = []) -> void:
 				a.rig.visible = want_draw
 			a.drawn = want_draw
 			if want_draw:
+				a.pose_every = _pose_every(a, eyes)
+				if a.pose_every > 1 and (frame + a.eid) % a.pose_every != 0:
+					a.pose_accum += dt              # this frame's time joins the next pose
+					a.rig.position = a.pos
+					a.rig.rotation.y = a.yaw
+					continue
 				var tq := Time.get_ticks_usec()
 				_pose_agent(a, dt, pts, night)
 				_fs["pose"] = int(_fs["pose"]) + 1
 				_fs["pose_us"] = int(_fs["pose_us"]) + Time.get_ticks_usec() - tq
 		else:
 			a.drawn = false
+
+
+## Every local eye: each player slot's body and every current camera (the root viewport's and each viewport's
+## that a player lives in), so split screen measures from the nearest of them, never from one camera.
+func _eye_points(pts: Array) -> Array:
+	var out: Array = pts.duplicate()
+	var seen := {}
+	var vps: Array = []
+	var tree := get_tree() if is_inside_tree() else null
+	if tree != null:
+		vps.append(tree.root)
+	if world != null:
+		var ps: Variant = world.get(&"players")
+		if ps is Array:
+			for p_v: Variant in (ps as Array):
+				if p_v is Node3D and is_instance_valid(p_v) and (p_v as Node3D).is_inside_tree():
+					vps.append((p_v as Node3D).get_viewport())
+	for vp_v: Variant in vps:
+		var vp := vp_v as Viewport
+		if vp == null or seen.has(vp.get_instance_id()):
+			continue
+		seen[vp.get_instance_id()] = true
+		var cam := vp.get_camera_3d()
+		if cam != null and cam.is_inside_tree():
+			out.append(cam.global_position)
+	return out
+
+
+## How often this frame's drawn resident is posed: 1 = every frame. Held (talk, fire crew) or near: always 1.
+func _pose_every(a: Agent, eyes: Array) -> int:
+	if not pose_stagger or a.tier != TIER_A or external_hold.has(a.eid) or eyes.is_empty():
+		return 1
+	var d := INF
+	for p_v: Variant in eyes:
+		var p := p_v as Vector3
+		d = minf(d, Vector2(a.pos.x - p.x, a.pos.z - p.z).length())
+	if d <= POSE_FULL_M:
+		return 1
+	return 2 if d <= POSE_THIRD_M else 3
 
 
 func _tick_agent(a: Agent, dt: float, pts: Array) -> void:
@@ -813,6 +868,7 @@ func _build_rig(a: Agent) -> void:
 	a.rig = rig
 	a.anim = RigAnimator.new(_style)
 	a.anim.on_floor = true
+	a.pose_accum = float(a.eid % 6) * 0.016   # P1 perf: 10 Hz (tier B) poses start staggered, not all on one frame
 	a.anim.ready = false
 	a.held_r = &""
 	a.held_l = &""
