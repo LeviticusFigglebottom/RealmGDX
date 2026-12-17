@@ -1,13 +1,20 @@
-# B1: draw calls of Belorgard and the streamed page, calculated
+# B1: draw calls of Belorgard and the paged valley, calculated
+
+**Sections 1 to 4 are the calculator and its calibration against the spike's one page (2026-12-16). Sections 5 to 9
+are the paged 2 x 2 km valley as it stands on `claude/cloud-d-drawcalls2` (2026-12-17): what was built, and every
+table calculated again. Nothing in this file was measured on a GPU since the spike.**
 
 A headless calculator of the draw calls a view costs, built because the cloud machines have no GPU. It counts what
 Godot 4.8 Forward+ would draw from the scene itself, and it is calibrated against the PC's numbers in
 `PAGING.md` section 2. Budget: 350 draw calls a frame.
 
 - `game/tools/perf/draw_call_count.gd`: the counter (collect a scene once, then count any number of views).
-- `game/tools/perf/draw_call_report.gd`: builds the valley with its visuals, region off and on, counts a fixed list
-  of views and a coarse search, prints the tables below and writes JSON.
+- `game/tools/perf/draw_call_report.gd`: builds the valley with its visuals in six configurations (section 5), stands
+  the pager at each viewpoint, counts a fixed list of views and a coarse search, prints the tables and writes JSON.
 - `game/tools/perf/tests/test_draw_call_count.gd`: the counter's rules on small scenes, and a smoke run on the valley.
+- `game/tools/perf/visual_digest_probe.gd`: a digest of what the overworld draws, headless (the far ring's arrays byte
+  for byte; every mesh and MultiMesh by name, place, sizes and visibility range). `load_digest_probe.gd` hashes
+  meshes only in a windowed run, so this is the headless proof that Belorgard's drawing did not change.
 
 ## 1. In short
 
@@ -19,17 +26,18 @@ Godot 4.8 Forward+ would draw from the scene itself, and it is calibrated agains
   the HUD (the counter includes the 2D canvas), the hero, the residents and the rest of the living valley. Section 4.
 - A distant block costs **ground 1 (plus 1 per steep 64 m tile), far trees 1 per species (5 in nearly every block),
   water 1 where there is a mere**: 6 to 10, usually 6 or 7. Between 150 m and about 250 m add 1 for its undergrowth.
-- Far trees per 256 m instead of per 128 m saves **28 to 40 calls in every view that faces the page** (section 5).
+- The spike's forecast "far trees per 256 m saves 28 to 40 calls in every view that faces the page" **did not hold
+  once built**: it saves 1 to 17 at today's 400 m far plane (section 6 says why and when it pays).
 
 ## 2. How to run
 
 ```
-# the test (synthetic rules + the valley, region off): 29 checks, about 40 s
+# the test (synthetic rules + the valley, region off): 32 checks, about 90 s
 godot --headless --path game --script res://tools/perf/tests/test_draw_call_count.gd
-# the report, region off then on: about 60 s on the cloud box (valley builds 13-35 s each)
+# the report, all six configurations: about 25 minutes and up to 4 GB on the cloud box
 DRAW_CALL_JSON=/tmp/dc.json godot --headless --path game --script res://tools/perf/draw_call_report.gd
-# only one of them
-godot --headless --path game --script res://tools/perf/draw_call_report.gd -- region=0   # or region=1
+# some of them, without the search (about 2 minutes each with the region on, 4 with the search)
+godot --headless --path game --script res://tools/perf/draw_call_report.gd -- configs=off,on search=0
 ```
 
 `DRAW_CALL_TEST_SYNTHETIC_ONLY=1` runs only the synthetic checks (a second). The JSON holds every view with its
@@ -46,9 +54,9 @@ var r := dc.count(DC.camera(pos, basis, 52.0, 16.0 / 9.0, 0.05, 400.0), {"hide_r
 # r.total, r.by_cat, r.by_block_cat, r.by_species_far, r.merged, r.shadow (per cascade), r.shadow_total
 ```
 
-`live_m = 416` counts the pager's blocks as live within the pager's own load distance of the camera and their
-proxies as shown beyond it, whatever the tree holds; the search uses it over a valley with all 16 blocks live. On
-the ten PC views it gives exactly what pointing the real pager at the camera and waiting gives.
+`live_m = 416` counts the pager's blocks as live within the pager's own load distance of the camera, whatever the
+tree holds (the spike's search used it over a valley with all 16 blocks of its one page live). With 24 pages that is
+no longer possible, and the report no longer uses it: it points the real pager at every viewpoint and waits.
 
 ## 3. The model
 
@@ -72,7 +80,9 @@ sharing one mesh and material: 1) agrees with each of these.
 **Categories** come from the names the builders give: ground (`VoxelTerrain/*`, a block's `Ground` and `Tile_*`),
 flora near and far trees (Belorgard's `<species>_<rx>_<rz>` and `<species>_far_<rx>_<rz>`, a block's `<species>`
 and `<species>_far`), undergrowth (`under_*`, `Under`), cover (`<variant>_c<tile>`), water (`VoxelWater`, `Water`),
-far ring (`MountainHorizonVista2km` and the pager's proxies: every mesh the pager holds directly), buildings and
+far ring (`MountainHorizonVista2km` and the pager's far ground, `FarGround_<px>_<pz>`), far trees also a quad's
+(`FarTrees_<px>_<pz>_<qx>_<qz>/<species>_far` and `<species>_far_b<k>`) and Belorgard's 256 m groups
+(`<species>_far256_<qx>_<qz>`), undergrowth also a block's instanced `Under_<variant>`, buildings and
 props (everything under `VoxelDressing`: craft cells, glow, boundaries, mill wheel, chimney smoke), actors, other.
 
 **Shadows (estimated, reported apart).** One shadowed sun: AtmosphereRig's at 12:00 (elevation 55.9 degrees, yaw
@@ -86,9 +96,14 @@ shadows come to 0 to 37 calls.
 **Headless meshes.** With `build_visuals: true` a headless build makes real `ArrayMesh` resources with AABBs and
 surface counts. MultiMeshes are the exception: the headless server keeps a buffer written whole (the pager's) but
 drops `set_instance_transform` (Belorgard's flora and cover), so their boxes would be empty. The counter rebuilds
-those 461 boxes from the overworld's own records (`_tree_hash` for trees by 128 m region and species,
-`ground_layer` for cover by 64 m tile and variant) and uses one only when it holds as many instances as the
-MultiMesh: all 461 match, 0 are left without a box.
+those 462 boxes from the overworld's own records and uses one only when it holds as many instances as the
+MultiMesh: trees from `_tree_hash` by 128 m region and species; cover from `ground_layer`, each cover MultiMesh
+taking the next run of its variant's records in the order they were made; the nine rocks in the falls' pool from
+`FALLS_ROCKS` and the field. 0 are left without a box, and the test fails if one is.
+
+(After integration `5b5e526d` 17 had no box and were counted as always in view: 16 cover MultiMeshes of the eight
+town tiles, because grass sown along a kerb can stand a step inside the next tile and the boxes were matched by
+position, and the new `FallsRocks`. Fixed in the counter; no node of the game was changed.)
 
 ### Not counted, and why
 
@@ -143,144 +158,187 @@ What could not be checked: the shadow estimate on its own (the PC's numbers carr
 together, and the page adds no shadow calls to separate them by). A run that measures the counter on the PC with
 the sun's shadows switched off, at the same ten views, would calibrate it.
 
-## 5. Facts for the next task (calculated, not implemented)
+## 5. The paged valley: what was built (2026-12-17)
 
-All colour-pass draws from the model (region on, the pager's 416 m rule). "On the PC" applies the model's change
-to the PC's measured total for the same view, which is right as far as the differences are (section 4).
+The region is now 24 open pages round Belorgard (pages -2..2 on both axes, 2560 m across; the plan's bounds are
++-1000 m and the unseen wall stands at +-1072 m). `PLAN_WORLD.md` section 6 describes the far country; in short:
 
-### What a block costs
+| | before (spike, and `cloud-d-plan` `6e5d692b`) | now |
+|---|---|---|
+| A page's far trees | one MultiMesh per species per 128 m block, beyond 150 m, built with the block | per 256 m quad, built from the page's field by its own worker job (`RegionPager._quad_task`): per species one MultiMesh for the quad, drawn far off, and one per block, drawn at the middle distance. Switch `RegionPager.far_trees_256` (on; off gives the old way) |
+| Belorgard's far trees | per species per 128 m region | the same; the 256 m grouping is behind `VoxelOverworld.far_trees_256` / `REALM_FAR_TREES_256=1`, **off** (it adds 20 MultiMeshes and sets `visibility_range_end` on 66 (`visual_digest_probe.gd`: 570 -> 590 nodes), so Belorgard's MultiMesh digest moves) |
+| Ground not yet live | a stand-in per block, only for pages whose field was built (within 560 m); nothing further out | one far-ground mesh per page for all 24 pages, from the design, always drawn, lying under the live ground: 1 draw call a page in view |
+| Far ring | 16 m cells from +-1280 to +-2048, baked haze from the plan's bounds (0.25 already at its inner edge) | the same mesh, hazed from its own inner edge (0 where it meets the pages) |
+| A block's undergrowth | one merged mesh | the same; a MultiMesh per variant behind `RegionPager.under_instanced`, **off** (section 7) |
 
-From the five highroad views looking east (`by_block_cat` in the JSON). Distance is from the camera to the block's
-centre; the visibility ranges measure from the centre of each MultiMesh's or mesh's own box.
+The report's configurations (one valley build each; `draw_call_report.gd -- configs=...`):
 
-| distance | ground | far trees | near trees | undergrowth | cover | water | a block, total |
-|---|---|---|---|---|---|---|---|
-| beyond about 250 m | 1, +1 per steep 64 m tile (up to 4) | 1 per species: 5 (3 in one block) | 0 | 0 | 0 | 1 with a mere | **6-10, usually 6-7** |
-| 150 to about 250 m | same | 5 | 0 | 1 | 0 | same | 7-8 |
-| under 150 m | same | 0-5 (a species' box centre still beyond 150 m) | 1 per species, up to 5 | 1 | 3-10 within 76 m (per 64 m tile and variant) | same | 8-18 |
-| not live (beyond 416 m) | | | | | | | 1 (its proxy) |
+| name | region | pages' far trees | Belorgard's far trees | pages' undergrowth |
+|---|---|---|---|---|
+| `off` | off | - | per 128 m | - |
+| `off_bel256` | off | - | **per 256 m** | - |
+| `on_before` | on | per 128 m block | per 128 m | merged |
+| `on` (as it stands) | on | **per 256 m quad** | per 128 m | merged |
+| `on_bel256` | on | per 256 m quad | **per 256 m** | merged |
+| `on_under` | on | per 256 m quad | per 128 m | **a MultiMesh per variant** |
 
-The far trees of the visible distant blocks are the five species almost everywhere: at x 0 looking east the page
-shows 38 far-tree calls from 8 blocks (oak_a 8, oak_b 8, birch_a 8, pine_a 7, pine_b 7 over the whole view, Belorgard
-included). Of a facing view's page calls, ground is 12-22, undergrowth 0-6, water 0-3.
+## 6. The tables (calculated, headless; far plane 400 m)
 
-### Far trees per 256 m, undergrowth as MultiMeshes, the far ring as one mesh
+Each cell: colour pass + estimated shadow passes (far trees, undergrowth of the colour pass). The pager was stood at
+each viewpoint until every block within 416 m, every quad of far trees and all far ground were in the tree. The ten
+highroad views are the PC's third-person camera of section 4; the rest are an eye 1.7 m over the ground, FOV 62.
 
-| view (region on) | now | far trees per 256 m everywhere (far: now -> then) | only the page's per 256 m | undergrowth one MultiMesh per variant per block | far ring one mesh | far trees per 256 m + ring |
+| view | off | off_bel256 | on_before | on | on_bel256 | on_under |
 |---|---|---|---|---|---|---|
-| highroad x 0 east | 126 | 90 (56 -> 20) | 98 (38 -> 10) | 136 (5 -> 15) | 126 | 90 |
-| highroad x 80 east | 113 | 79 (52 -> 18) | 83 (40 -> 10) | 123 (5 -> 15) | 113 | 79 |
-| highroad x 160 east | 118 | 78 (60 -> 20) | 78 (60 -> 20) | 128 (5 -> 15) | 118 | 78 |
-| highroad x 240 east | 111 | 80 (51 -> 20) | 80 (51 -> 20) | 121 (5 -> 15) | 109 (3 -> 1) | 78 |
-| highroad x 320 east | 115 | 80 (54 -> 19) | 80 (54 -> 19) | 126 (6 -> 17) | 115 | 80 |
-| crossroads looking E | 135 | 91 (64 -> 20) | 107 (38 -> 10) | 145 | 135 | 91 |
-| highroad x 80 west | 100 | 81 (29 -> 10) | 100 | 109 | 100 | 81 |
-| highroad x 160 west | 127 | 106 (37 -> 16) | 127 | 139 | 127 | 106 |
-| highroad x 240 west | 127 | 99 (48 -> 20) | 127 | 137 | 127 | 99 |
-| highroad x 320 west | 133 | 104 (49 -> 20) | 133 | 143 | 133 | 104 |
-| worst toward the town, (32, 224) heading 22 | 164 | 126 (66 -> 28) | 154 (20 -> 10) | 174 | 161 (4 -> 1) | 123 |
+| highroad x 0 looking east | 82 + 15 (18, 5) | 82 + 15 (18, 5) | 141 + 15 (55, 5) | 135 + 15 (49, 5) | 135 + 15 (49, 5) | 135 + 15 (49, 5) |
+| highroad x 0 looking west | 78 + 13 (14, 5) | 78 + 13 (14, 5) | 152 + 13 (59, 5) | 139 + 13 (46, 5) | 139 + 13 (46, 5) | 139 + 13 (46, 5) |
+| highroad x 80 looking east | 60 + 15 (12, 4) | 60 + 15 (12, 4) | 126 + 15 (51, 5) | 122 + 15 (47, 5) | 122 + 15 (47, 5) | 124 + 15 (47, 7) |
+| **highroad x 80 looking west** | **103 + 15 (29, 5)** | **110 + 15 (36, 5)** | 167 + 15 (63, 5) | 161 + 15 (57, 5) | 168 + 15 (64, 5) | 161 + 15 (57, 5) |
+| highroad x 160 looking east | 38 + 11 (0, 2) | 38 + 11 (0, 2) | 118 + 11 (47, 5) | 117 + 11 (46, 5) | 117 + 11 (46, 5) | 119 + 11 (46, 7) |
+| **highroad x 160 looking west** | **130 + 17 (37, 6)** | **125 + 17 (32, 6)** | 154 + 17 (48, 6) | 152 + 17 (46, 6) | 147 + 17 (41, 6) | 152 + 17 (46, 6) |
+| highroad x 240 looking east | 15 + 4 (0, 0) | 15 + 4 (0, 0) | 104 + 13 (39, 4) | 96 + 13 (31, 4) | 96 + 13 (31, 4) | 101 + 13 (31, 9) |
+| highroad x 240 looking west | 130 + 15 (48, 5) | 117 + 15 (35, 5) | 166 + 15 (66, 5) | 160 + 15 (60, 5) | 147 + 15 (47, 5) | 160 + 15 (60, 5) |
+| highroad x 320 looking east | 2 + 0 (0, 0) | 2 + 0 (0, 0) | 104 + 14 (47, 5) | 96 + 14 (39, 5) | 96 + 14 (39, 5) | 100 + 14 (39, 9) |
+| highroad x 320 looking west | 107 + 0 (49, 3) | 107 + 0 (49, 3) | 160 + 12 (68, 4) | 161 + 12 (69, 4) | 161 + 12 (69, 4) | 161 + 12 (69, 4) |
+| crossroads looking N (-z) | 83 + 20 (18, 5) | 83 + 20 (18, 5) | 175 + 20 (78, 5) | 158 + 20 (61, 5) | 158 + 20 (61, 5) | 158 + 20 (61, 5) |
+| crossroads looking NE | 78 + 22 (17, 5) | 78 + 22 (17, 5) | 154 + 22 (68, 5) | 144 + 22 (58, 5) | 144 + 22 (58, 5) | 144 + 22 (58, 5) |
+| crossroads looking E (+x) | 87 + 12 (26, 5) | 87 + 12 (26, 5) | 176 + 12 (83, 5) | 162 + 12 (69, 5) | 162 + 12 (69, 5) | 162 + 12 (69, 5) |
+| crossroads looking SE | 79 + 22 (21, 5) | 79 + 22 (21, 5) | 148 + 22 (64, 5) | 135 + 22 (51, 5) | 135 + 22 (51, 5) | 135 + 22 (51, 5) |
+| crossroads looking S (+z) | 86 + 17 (24, 5) | 86 + 17 (24, 5) | 169 + 17 (69, 5) | 159 + 17 (59, 5) | 159 + 17 (59, 5) | 159 + 17 (59, 5) |
+| crossroads looking SW | 82 + 20 (15, 6) | 82 + 20 (15, 6) | 161 + 20 (63, 6) | 150 + 20 (52, 6) | 150 + 20 (52, 6) | 150 + 20 (52, 6) |
+| crossroads looking W (-x) | 78 + 13 (19, 4) | 78 + 13 (19, 4) | 166 + 13 (72, 4) | 156 + 13 (62, 4) | 156 + 13 (62, 4) | 156 + 13 (62, 4) |
+| crossroads looking NW | 75 + 19 (16, 4) | 75 + 19 (16, 4) | 162 + 19 (71, 4) | 149 + 19 (58, 4) | 149 + 19 (58, 4) | 149 + 19 (58, 4) |
+| east border (x 248) to the town | 145 + 15 (56, 4) | 132 + 15 (43, 4) | 197 + 15 (84, 4) | 191 + 15 (78, 4) | 178 + 15 (65, 4) | 191 + 15 (78, 4) |
+| west border (x -248) to the town | 138 + 22 (55, 4) | 119 + 22 (36, 4) | 186 + 22 (87, 4) | 174 + 22 (75, 4) | 155 + 22 (56, 4) | 174 + 22 (75, 4) |
+| north border (z -248) to the town | 141 + 21 (60, 4) | 123 + 21 (42, 4) | 173 + 23 (78, 4) | 172 + 23 (77, 4) | 154 + 23 (59, 4) | 172 + 23 (77, 4) |
+| south border (z 248) to the town | 134 + 28 (53, 4) | 115 + 28 (34, 4) | 180 + 28 (83, 4) | 167 + 28 (70, 4) | 148 + 28 (51, 4) | 167 + 28 (70, 4) |
+| east highroad (512, 113) looking E | - | - | 131 + 12 (62, 5) | 120 + 12 (51, 5) | 120 + 12 (51, 5) | 128 + 12 (51, 13) |
+| east highroad (512, 113) looking W | - | - | 154 + 10 (75, 4) | 153 + 10 (74, 4) | 138 + 10 (59, 4) | 158 + 10 (74, 9) |
+| east highroad (768, 367) looking E | - | - | 123 + 13 (45, 5) | 114 + 13 (36, 5) | 114 + 13 (36, 5) | 120 + 13 (36, 11) |
+| east highroad (768, 367) looking W | - | - | 119 + 17 (46, 6) | 115 + 17 (42, 6) | 115 + 17 (42, 6) | 125 + 17 (42, 16) |
+| east highroad (1000, 460) looking E | - | - | 71 + 16 (12, 4) | 73 + 16 (14, 4) | 73 + 16 (14, 4) | 78 + 16 (14, 9) |
+| east highroad (1000, 460) looking W | - | - | 112 + 12 (54, 5) | 100 + 12 (42, 5) | 100 + 12 (42, 5) | 109 + 12 (42, 14) |
 
-The same changes on the PC's measured totals:
+What the tables say:
 
-| view | PC now | far trees per 256 m | only the page's | far trees + ring |
-|---|---|---|---|---|
-| x 0 east | 350 | **314** | 322 | 314 |
-| x 80 east | 283 | 249 | 253 | 249 |
-| x 160 east | 256 | 216 | 216 | 216 |
-| x 240 east | 239 | 208 | 208 | 206 |
-| x 320 east | 244 | 209 | 209 | 209 |
-| x 80 west | 359 | **340** | 359 | 340 |
-| x 160 west | 354 | **333** | 354 | 333 |
-| x 240 west | 328 | 300 | 328 | 300 |
-| x 320 west | 324 | 295 | 324 | 295 |
+- **The region round Belorgard costs far more than the spike's one page did.** With pages on every side, every
+  view from the town now faces open country: the crossroads views go from 75-87 to 135-162 (+56 to +83), and the
+  views back toward the town from 103-145 to 152-191. Far trees are the largest part of it (46-78 of a view).
+- **Far trees per 256 m on the pages saves 1 to 17 calls a view at this far plane, not 28 to 40** (`on_before` to
+  `on`: -17 at the crossroads looking north, -13 or -14 in five views, -1 looking east from x 160, +1 in one view,
+  +2 in one). The forecast in the spike's section 5 assumed a quad's MultiMesh would simply take the place of its
+  four. It cannot: a block's near trees stop 150 m from the block's own box, a quad's centre is some 90 m from a
+  block's, so the quad's far trees may only begin about 240 m out or a tree would be drawn as two different meshes,
+  and until then the blocks need far trees of their own (to about 330 m) or trees would be missing. With the far
+  plane at 400 m most far trees in a view lie inside that band. `test_region_far` checks the two rules on every
+  species of every live quad (55 checked: no tree undrawn, none as two meshes at any distance).
+- **It pays as the view grows** (next table): beyond 330 m a quad is 1 call a species where blocks were 4.
+- **Belorgard's own regrouping (the switch), at the two views asked for:** x 80 looking west **103 -> 110 (+7)**,
+  x 160 looking west **130 -> 125 (-5)**, region off. With the region on: 161 -> 168 and 152 -> 147. It is worth
+  -13 to -19 from the four borders looking in, 0 from the crossroads (every region of the town is within the middle
+  band there). At x 80 the groups' MultiMeshes come on top of the regions' own, which are still within 330 m.
+  Recommendation: leave it off at a 400 m far plane; turn it on when the far plane grows (next table).
+- **The two PC views that were over budget are not cured by regrouping far trees.** On the PC's measured totals
+  (PC + the model's change, section 4's method), region off: x 80 west 359-361 -> about 366-368 with the switch,
+  x 160 west 354 -> about 349. What would cure them is in the residual (210-246 calls of HUD, hero and town life)
+  or in the middle band (below).
 
-- **Far trees per species per 256 m** (four 128 m MultiMeshes of a species become one) brings every measured view under
-  350, Belorgard's two over-budget town views included, but only if Belorgard's own far trees are regrouped too;
-  the page's alone leave those two at 359 and 354. It saves 28-40 calls in a facing view. A 256 m far-tree
-  MultiMesh would be drawn whenever any of its four would be; the count assumes that. Its visibility range would
-  then measure from the 256 m group's centre: a group whose centre is within 150 m of the camera would not draw
-  its far trees at all, so near trees must cover that ring (or the near/far switch move to the 128 m pieces).
-- **Undergrowth as one MultiMesh per variant per block costs more calls, not fewer**: each block holds 2-3 variants
-  (`undergrowth_variant_draws`: every page block and every Belorgard region has 2 or 3), so a block's 1 call becomes 2-3
-  and a view's 4-6 become 11-18 (+7 to +12). It is worth doing for video memory (PAGING.md section 6, item 5), not
-  for draw calls, and only if its range keeps it to the same 150-250 m.
-- **The far ring is already one mesh** (`MountainHorizonVista2km`, 1 call). What is not one mesh is the pager's proxies,
-  one per block that is not live: 0 in most views, 2-3 where the view reaches past the live blocks (x 240 east, the
-  north and south borders, the worst views). Folding them into the ring saves 0-3.
+### A longer view
 
-### Belorgard's own views back toward the town
+The same views with the far plane further out (colour pass; in brackets the far ground and ring / far trees):
 
-The PC measured two over 350, both on the highroad looking west, both with the page shown or not (the page adds 0
-to them):
+| view | config | 400 m | 800 m | 1600 m | 3200 m |
+|---|---|---|---|---|---|
+| crossroads looking E | on | 162 (6 / 69) | 174 (13 / 70) | 174 (13 / 70) | 174 (13 / 70) |
+| crossroads looking S | on | 159 (6 / 59) | 184 (13 / 61) | 184 (13 / 61) | 184 (13 / 61) |
+| east border (x 248) to the town | on | 191 (3 / 78) | 209 (8 / 78) | 214 (13 / 78) | 214 (13 / 78) |
+| | on_bel256 | 178 (3 / 65) | 196 (8 / 65) | 201 (13 / 65) | 201 (13 / 65) |
+| highroad x 320 looking west | on | 161 (4 / 69) | 195 (7 / 83) | 202 (14 / 83) | 202 (14 / 83) |
+| | on_bel256 | 161 (4 / 69) | 181 (7 / 69) | 188 (14 / 69) | 188 (14 / 69) |
+| east highroad (512, 113) looking W | on_before | 154 (5 / 75) | 239 (10 / 106) | 245 (16 / 106) | 245 (16 / 106) |
+| | on | 153 (5 / 74) | 238 (10 / 105) | 244 (16 / 105) | 244 (16 / 105) |
+| | on_bel256 | 138 (5 / 59) | 202 (10 / 69) | 208 (16 / 69) | 208 (16 / 69) |
+| east highroad (768, 367) looking W | on_before | 119 (4 / 46) | 237 (7 / 107) | 288 (17 / 121) | 288 (17 / 121) |
+| | on | 115 (4 / 42) | 230 (7 / 100) | 281 (17 / 114) | 281 (17 / 114) |
+| | on_bel256 | 115 (4 / 42) | 198 (7 / 68) | 235 (17 / 68) | 235 (17 / 68) |
+| east highroad (1000, 460) looking W | on | 100 (6 / 42) | 136 (10 / 62) | 252 (16 / 110) | 257 (21 / 110) |
+| | on_bel256 | 100 (6 / 42) | 128 (10 / 54) | 206 (16 / 64) | 211 (21 / 64) |
 
-| view | PC | model (colour + shadow) | largest categories in the model | not in the model (residual) |
-|---|---|---|---|---|
-| x 80 looking west | 359 / 361 | 115 (100 + 15) | far trees 29, ground 23, cover 21, buildings 13 | **244-246** |
-| x 160 looking west | 354 / 354 | 144 (127 + 17) | far trees 37, ground 32, buildings 25, flora near 15 | **210** |
-| x 240 looking west | 328 | 143 (127 + 16) | far trees 48, ground 27, buildings 25 | 185 |
-| x 320 looking west | 324 (296 without the page) | 146 (133 + 13) | far trees 49, ground 27, buildings 23 | 178 |
+- **The far ground and ring cost 3 to 6 calls at 400 m and at most 21 at any distance**: one per page whose box
+  meets the view (24 pages) plus the ring. From the town it is 9 to 13; 21 is the whole valley seen from its east
+  edge. Nothing else of the far country draws: no stand-ins, no per-block pieces.
+- **What a longer view really costs is Belorgard seen from outside.** Its far trees have no end distance, so from
+  the east highroad looking back all 16 regions x up to 5 species draw: far trees 42 -> 114 at (768, 367), and the
+  town's craft, ground and water come with them (the frame 115 -> 281). **With the far plane past 800 m the
+  Belorgard switch is worth 36 to 46 calls in those views** (281 -> 235, 244 -> 208, 252 -> 206). That is the case
+  for turning it on, and the PC lead's decision to take with the longer view.
+- The pages' far trees do not grow with the far plane beyond 480 m: a quad's far trees are kept only within
+  416 m (`far_tree_m`) of a player. Past that the far ground carries the woods as a tint. Raising `far_tree_m`
+  costs 5 calls a quad in view.
 
-- **The largest part of these views is not the world.** In the two over budget, 210-246 of the 354-361 calls are what
-  the model does not build: the HUD and the hero (about 114 anywhere) and 96-132 more with the town in view
-  (residents, market, stations, carts and props of the living valley). Of the world, far trees are the largest
-  category (29-49), then ground (23-32) and the town's craft cells (13-25).
-- The search finds the town-facing views heavier than the two the PC measured: 488 eye-height views from 64 m points
-  in Belorgard with the town within 45 degrees of the heading have a world part of 104-178 (median 145) with the region
-  off and 104-200 (median 152) with it on (the page behind the town from the south-east). The heaviest are from the
-  south rim, (32, 224) and (96, 224) looking north, and from (224, 96) looking west-north-west: 175-200, against 115
-  and 144 for the PC's two. **With the median town residual (185) 38 of them pass 350 with the region off and 104 with it
-  on; with the largest (246) nearly all do.** Their largest categories: far trees 47-70, ground 28-35, buildings
-  23-29, cover 11-22, shadows 27-37. Far trees per 256 m takes 30-40 off each of them (e.g. 200 -> 162 at (32, 224)).
-- Which residual applies to a view is not known without the PC: it depends on who is standing in the square. The
-  next measurement to make is the PC's own breakdown at those views
-  (`tools/visual_audit/draw_breakdown.gd`, `route_perf.gd breakdown=1`), which splits the residual into HUD, hero
-  and town.
+### The search
 
-## 6. The views (region off / on)
+64 m points, 16 headings, eye 1.7 and 2.6 m, colour + shadow. Region off: 2,016 views from 64 points. Region on:
+3,040 views from 96 points (Belorgard's 64 and 32 on a strip east to x 736), the pager stood at each.
 
-Eye views: a player's eye 1.7 m over the ground (2.6 m mounted gives the same numbers to a call), looking level,
-vertical FOV 62 (the first-person default; the third-person 52 of section 4 sees less). Colour pass, then the
-estimated shadow passes per cascade.
+| | region off | region on |
+|---|---|---|
+| worst view | (224, 96) heading 292: 154 + 27 = **181** | (160, 160) heading 337: 182 + 30 = **212** |
+| next | (32, 224) heading 337: 141 + 37 = 178; (160, 160) heading 315: 147 + 30 = 177 | (96, 224) heading 337: 177 + 32 = 209; (160, 96) heading 270: 188 + 20 = 208 |
+| Belorgard views toward the town (488) | 108-181, median 148 | 155-212, median 184 |
+| of them over 350 with +114 (HUD, hero) | 0 | 0 |
+| with the town's median overhead (+185) | 62 | **460** |
+| with its largest (+246) | 488 | 488 |
+| views from the country east (1,024) | - | 100-200, median 138; the worst + 114 = 314 |
 
-| view | region off | region on (without the page) | shadow | largest |
-|---|---|---|---|---|
-| crossroads looking N | 79 | 83 (79) | 19 [5, 5, 5, 4] | ground 21, far trees 21, flora near 13 |
-| crossroads looking NE | 74 | 113 (74) | 22 [5, 5, 6, 6] | far trees 45, ground 24, buildings 16 |
-| crossroads looking E | 85 | 135 (85) | 12 [5, 4, 3, 0] | far trees 64, ground 25, buildings 18 |
-| crossroads looking SE | 74 | 112 (74) | 22 [5, 5, 6, 6] | far trees 49, ground 21, buildings 17 |
-| crossroads looking S | 83 | 89 (83) | 17 [4, 4, 5, 4] | far trees 29, ground 20, buildings 14 |
-| crossroads looking SW | 76 | 76 (76) | 20 [4, 4, 6, 6] | ground 19, far trees 15, buildings 15 |
-| crossroads looking W | 77 | 77 (77) | 12 [4, 4, 4, 0] | ground 20, far trees 19, flora near 11 |
-| crossroads looking NW | 67 | 67 (67) | 18 [4, 4, 5, 5] | ground 19, far trees 16, buildings 10 |
-| east border (x 248) to the town | 142 | 142 (142) | 15-16 | far trees 56, ground 31, buildings 27 |
-| west border (x -248) to the town | 135 | 135 (135) | 21 | far trees 55, ground 32, buildings 26 |
-| north border (z -248) to the town | 138 | 153 (138) | 19 | far trees 70, ground 31, buildings 27 |
-| south border (z 248) to the town | 133 | 148 (133) | 28 | far trees 63, ground 32, buildings 25 |
+- **Budget, honestly: with the region on, the views across the town are over 350 by the model** whenever the town's
+  life costs what the PC measured at x 160-320 looking west (+178 to +210): 184 + 185 = 369 at the median, 212 + 185
+  = 397 at the worst. Out in the country every view is under (at most 200 + 114 = 314). Region off, the picture is
+  the spike's (worst 181, was 178).
+- The overheads are the spike's calibration, taken with one page and before two integrations; they need taking
+  again on the PC (section 9).
+- In the worst region-on views far trees are 53-73, ground 38-46 (the pages' blocks add 6-13 ground meshes),
+  buildings 23-27, near trees 7-20, shadows 20-38. "other 14" at (160, 96) heading 270 is new since the spike and
+  was not looked into (it came with integration, not with this lane).
 
-The worst views of the search (64 m points, 16 headings, eye 1.7 and 2.6 m; ranked by colour + shadow):
+## 7. Undergrowth as instances: a switch, off
 
-| region | view | colour + shadow | largest |
-|---|---|---|---|
-| off | (224, 96) heading 292 (toward the town) | 151 + 27 = 178 | far trees 50, ground 32, buildings 26, cover 22 |
-| off | (32, 224) heading 337 | 139 + 37 = 176 | far trees 47, ground 33, buildings 24 |
-| off | (96, 224) heading 337 | 143 + 32 = 175 | far trees 50, ground 31, buildings 26 |
-| off | (160, 160) heading 315 | 144 + 30 = 174 | far trees 43, buildings 29, ground 28, flora near 20 |
-| off | (-96, 224) heading 22 | 137 + 35 = 172 | far trees 55, ground 31, buildings 25 |
-| on | (32, 224) heading 22 | 164 + 36 = 200 | far trees 66, ground 30, buildings 26, cover 19 |
-| on | (224, 224) heading 0 | 162 + 30 = 192 | far trees 79, ground 32, buildings 16 |
-| on | (96, 224) heading 0 | 161 + 30 = 191 | far trees 68, ground 31, buildings 25 |
-| on | (224, 224) heading 337 | 160 + 31 = 191 | far trees 70, ground 34, buildings 23 |
-| on | (96, 160) heading 0 | 160 + 29 = 189 | far trees 55, ground 35, buildings 24, flora near 20 |
+`RegionPager.under_instanced = true` makes a block's thickets, rocks and deadfall a MultiMesh per variant
+(`Under_<variant>`, same 150 m + 91 m range and fade as the merged mesh).
 
-Headings: 0 = -z (north), 90 = +x (east). Every worst view looks across or toward the town from the south or east
-rim: the town's craft and Belorgard's far trees together, with the page's far trees at the side when it is open.
-On the PC these are the views to try first (add 114 to 246, section 4).
+| | merged (default) | instanced |
+|---|---|---|
+| draw calls, the 28 views of section 6 | 0-6 of a view | the same in 18 views; **+2 to +10** in the 10 that look over open country (x 80 to 320 east: +2, +2, +5, +4; the east highroad: +8, +5, +6, +10, +5, +9) |
+| undergrowth data over the 215 blocks the report loaded | 40,402,300 vertices: 187,900 a block, 3.0 M a page | 7,982 instances: 37 a block at 48 bytes, plus each variant's mesh once |
+| video memory | 6.4 MB a block, about 100 MB a page, at the 34 bytes a vertex PAGING.md's figures imply (calculated; the PC measured 170 MB on the spike's wooded page) | a few kB a block (calculated) |
 
-## 7. For a person with a GPU
+It is off because the budget is already broken in the calculated views with the region on (section 6): the brief's
+rule was to turn it on only if it stays inside 350. The cost is real and small where the town is in view (0) and
+largest on the open road (+10 at (768, 367) looking west: 115 -> 125 colour). **The saving is about a third of a
+page's video memory. For the PC lead to decide**; if video memory matters more than 10 calls in open country, turn
+it on: nothing else changes. Not measured: the instanced path's frame time and its fade (the merged mesh fades as
+one; a MultiMesh fades the same way by its range).
 
-1. Stand at (32, 224) and at (224, 96) on Belorgard's south and east rims, face the town (headings 337 and 292),
-   region off and on: the model's heaviest town views (world part 175-200). Read the counter, and the breakdown
-   (`draw_breakdown.gd`) to split the residual into HUD, hero and town life.
-2. The ten highroad views again with the sun's shadows switched off: that separates the shadow estimate (section 3)
-   from the rest of the residual.
-3. After far trees go to 256 m: x 0 east should read about 314, x 80 west about 340, x 160 west about 333.
+## 8. What else changed in cost
+
+- **Far-tree quads are a second scatter of the same ground.** A quad job runs the flora scatter over its four
+  blocks (on a worker, low priority): 636 to 1,411 ms for the slowest of 63 jobs in each of five runs on this shared
+  4-core box; the blocks scatter again for their near trees and collision. One quad job at a time. Sharing the
+  scatter between a quad and its blocks would halve that; not done.
+- **Far ground: 24 meshes, 727,964 vertices, about 37 MB** of vertex and index data (calculated: 48 + 6 bytes a
+  vertex), built once after the valley on low-priority workers: 43 to 65 ms a page with the native design kernel,
+  330 to 400 ms from GDScript; all 24 are in the tree about a second after the build on this box. One enters a frame.
+- The per-block stand-ins and their 16 main-thread steps a page are gone.
+
+## 9. For a person with a GPU
+
+1. The frame, region on, at the model's worst views: (160, 160) heading 337 and (96, 224) heading 337 (toward the
+   town from the south-east), and the crossroads looking east. Read the counter and `draw_breakdown.gd`. The model
+   says world part 209-212 and 174; the frame is that plus HUD, hero and town life, which only the PC can split.
+2. The ten highroad views again, region on, for a new calibration: the model's "with" column of section 6 (`on`)
+   is what to compare with.
+3. With the longer far plane: the east highroad at (768, 367) looking west, `REALM_FAR_TREES_256` off and on. The
+   model says the colour pass falls by 46 at 1600 m. That, and whether Belorgard's trees show a seam where its
+   256 m groups take over (240 to 330 m out), decides the switch.
+4. `RegionPager.under_instanced` on and off, standing at (768, 367): video memory and the frame.
+5. Still open from the spike: the ten views with the sun's shadows off, to calibrate the shadow estimate alone.
