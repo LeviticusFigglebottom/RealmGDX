@@ -34,7 +34,7 @@ const GROUND_Y := 36
 const KILL_BELOW := 4.0
 ## Dungeons stand far east of the country (its ground ends at x = 1024, its mountain ring at 1536): one 512 m slot
 ## each along z from this origin, slot 0 the Hollowbone Barrow. Ask `in_dungeon(pos)`; never test x against a number.
-const DUNGEON_WORLD_OFFSET := Vector3(1400.0, 0.0, 0.0)
+const DUNGEON_WORLD_OFFSET := Vector3(8192.0, 0.0, 0.0)
 const DUNGEON_SLOT_M := 512.0
 const DUNGEON_WORLD_OFFSET_V1 := Vector3(1400.0, 0.0, 0.0)   # where player records of schema 1 have the barrow
 const ARRIVAL_LIFT := 0.05
