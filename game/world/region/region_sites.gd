@@ -10,10 +10,12 @@ extends RefCounted
 ##    hedge: PackedVector2Array (0.5 m lattice cell centres, in chain order), posts: PackedVector2Array,
 ##    gate: Vector2, track: PackedVector2Array (gate to road), door: Vector2 (the house's front, mid wall),
 ##    keep_rects: [Rect2], keep_clear: [Vector3(x, z, r)], pads: PackedFloat64Array (8 numbers a pad), road: String}
-## Its pads go into RegionDesign.site_pads, so every page field levels the same cells. Its craft is built by the
-## block that holds `pos` (RegionPager), on that block's worker, and freed with it: a site on a border is whole and
-## built once.
-## An instance holds the prefabs grown so far (one per world: RegionPager.sites_kit), shared by the block tasks.
+## Its pads go into RegionDesign.site_pads, so every page field levels the same cells. Its craft belongs to the block
+## that holds `pos` (RegionPager): built by a task of its own once that block is live and the prefabs it needs have
+## grown, committed in steps, freed with the block: a site on a border is whole and built once. From afar a page's
+## sites are one stand-in mesh (far_arrays) built from the same prefabs.
+## An instance holds the prefabs grown so far (one per world: RegionPager.sites_kit), shared by the site tasks, and
+## their surfaces once read back (merging and stand-ins).
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -485,8 +487,8 @@ func prefab(part: Dictionary) -> Dictionary:
 	return out
 
 
-## Grows every prefab of `sites` (RegionPager.start runs it as one low-priority task, so a site's block finds its
-## buildings ready instead of growing them while the rider waits at the fence).
+## Grows every prefab of `sites` in plan order (tools and tests; RegionPager grows them one at a time by need,
+## RegionPager._want_sites).
 func warm(sites: Array) -> void:
 	for st: Dictionary in sites:
 		for p: Dictionary in st["parts"]:

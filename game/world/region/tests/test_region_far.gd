@@ -12,6 +12,7 @@ extends SceneTree
 
 const D := preload("res://world/region/region_design.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const DC := preload("res://tools/perf/draw_call_count.gd")
 
 var fails := 0
 var passes := 0
@@ -77,6 +78,35 @@ static func _mm_box(mmi: MultiMeshInstance3D) -> AABB:
 
 
 ## Surfaces of the MeshInstance3Ds under a site's node: its draw calls in the colour pass.
+## The farmstead's views (PADS.md section 8, and two from afar), counted: [name, eye, looking at, far plane].
+static func _views(rg: RegionPager, st: Dictionary) -> Array:
+	var y := float(st["y"])
+	var c: Vector2 = st["pos"]
+	var door: Vector2 = st["door"]
+	var d := rg.design
+	return [["1 the way in", Vector3(695.5, y - 0.5 + 1.7, 186.5), Vector3(695.5, y + 2.0, 218.0), 400.0],
+		["2 the yard", Vector3(695.5, y + 1.7, 208.5), Vector3(door.x, y + 1.5, door.y), 400.0],
+		["4 from 60 m", Vector3(740.0, d.design_height(740.0, 170.0) + 1.7, 170.0), Vector3(c.x, y + 2.0, c.y), 400.0],
+		["far 450 m", Vector3(250.0, d.design_height(250.0, 150.0) + 1.7, 150.0), Vector3(c.x, y + 2.0, c.y), 2000.0],
+		["far 1.2 km", Vector3(-500.0, d.design_height(-500.0, 218.0) + 1.7, 218.0), Vector3(c.x, y + 2.0, c.y), 2000.0]]
+
+
+func _count_views(root_n: Node, views: Array, only: Array) -> Dictionary:
+	var dc := DC.new()
+	dc.collect(root_n)
+	var out := {}
+	for v: Array in views:
+		if not String(v[0]) in only:
+			continue
+		var eye: Vector3 = v[1]
+		var dir: Vector3 = (v[2] as Vector3) - eye
+		var yaw := atan2(-dir.x, -dir.z)
+		var pitch := atan2(dir.y, Vector2(dir.x, dir.z).length())
+		var r := dc.count(DC.camera_heading(eye, yaw, pitch, 52.0, 16.0 / 9.0, 0.05, float(v[3])))
+		out[v[0]] = [int(r["total"]), r["sites"], int(r.get("shadow_total", 0))]
+	return out
+
+
 static func _site_draws(n: Node) -> int:
 	var d := 0
 	for ch in n.get_children():
@@ -130,6 +160,10 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var a1 := rg.sites_kit.far_arrays([st], bits)
 	var a2 := rg.sites_kit.far_arrays([st], bits)
 	_ok(_sha(a1) == _sha(a2) and (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == fv, "the stand-in is the same made twice (%s)" % _sha(a1))
+	var views := _views(rg, st)
+	var far_views := _count_views(rg.get_parent(), views, ["far 450 m", "far 1.2 km"])
+	print("     counted, block not live (total, sites {live, far, smoke}, shadow passes): %s" % str(far_views))
+	_ok(int(far_views["far 450 m"][1]["far"]) == 1 and int(far_views["far 1.2 km"][1]["far"]) == 1, "from 450 m and 1.2 km the farmstead is its stand-in: 1 draw call for the page")
 	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
 	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
 	# Before and after: the same site built with each part its own mesh (as before) and merged per material.
@@ -173,6 +207,20 @@ func _sites(rg: RegionPager, at: Array) -> void:
 		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
 	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
 		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
+	if sn == null:
+		return
+	# The views close by, counted with the site merged and again with it as before (each part its own mesh).
+	var near := ["1 the way in", "2 the yard", "4 from 60 m"]
+	var after := _count_views(rg.get_parent(), views, near)
+	var old2 := rg.sites_kit.build(st, true, rg.overworld.material(), rg.overworld.glow_material(), false)
+	sn.visible = false
+	owner.root.add_child(old2["node"] as Node)
+	(old2["node"] as Node).name = "Site_before"
+	var before := _count_views(rg.get_parent(), views, near)
+	(old2["node"] as Node).free()
+	(old2["body"] as Node).free()
+	sn.visible = true
+	print("     counted, the farmstead live (total, sites {live, far, smoke}, shadow passes): before %s; after %s" % [str(before), str(after)])
 	var worst_step := 0
 	var shapes: Array = rg.stats.get("site_shape_us", [])
 	var shape_sum := 0
