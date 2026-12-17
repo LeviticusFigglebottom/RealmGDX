@@ -72,3 +72,6 @@ Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), fir
   and pass `tools/ci/shipped_cache_check.sh` (it rebakes and compares bytes). Say so in your STATUS file when you report ready.
 - My tests of this merge are still running; I will write here if one fails.
 - Belorgard's field digest is frozen, so its shipped field should stay valid with the region on and off. Please show that in test_region_pages. Region pages may use the same store later (one set of files per page); design for it, do not build it yet.
+
+## 2026-12-17 13:12 UTC, lead: e5dcbf03 is tested
+Ten suites pass on it (shipped cache, door parking, flagon door, journey, first look, barrow, follow-ups, first ten minutes, census inn and dungeon), 0 script errors.

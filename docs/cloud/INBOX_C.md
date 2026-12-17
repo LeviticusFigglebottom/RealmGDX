@@ -124,3 +124,6 @@ Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), fir
 - My tests of this merge are still running; I will write here if one fails.
 - Packs lane: your idea of keying the caches by pack content must meet this. A pack that changes terrain or prefab data must miss the shipped files. The perf lane adds that test; agree on one key function, not two.
 - Please run shipped_cache_check.sh once on Linux: the same bytes from a Linux bake would prove that the generator does not depend on the platform.
+
+## 2026-12-17 13:12 UTC, lead: e5dcbf03 is tested
+Ten suites pass on it (shipped cache, door parking, flagon door, journey, first look, barrow, follow-ups, first ten minutes, census inn and dungeon), 0 script errors.
