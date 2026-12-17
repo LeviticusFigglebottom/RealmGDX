@@ -118,3 +118,7 @@ changes where things stand, so it is not a no-change removal.
   map and a point 7 km out; inside Belorgard the field's own; with page (1, 0) built, a horse is on the highroad at
   (430, 10) (old: off) and at (604, -27), and off it 30 m beside each, and off it at (400, -18) (old: on); every query is
   the page field's own; the measurements of section 2.
+- Run with it (headless, seed 1): `test_region_callers` 14/14, `test_region_pages` 20/20, `test_grounded_props` 54/54,
+  `test_waystone_stones` 37/37, `test_prop_collision` 35/35, `test_review_props_travel` 4/4, `test_valley_mounts`
+  97/97, `mounts/tests/test_horse_ride` 39/39. `tools/perf/load_digest_probe.gd` with the region off and
+  `REALM_NO_FIELD_CACHE=1`: every line, `tree` and `ALL` included, identical to the base branch's.
