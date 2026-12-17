@@ -34,6 +34,7 @@ extends Node3D
 
 const DeterministicRng := preload("res://core/rng.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
+const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 
 signal panel_opened(station_id: String, slot_id: int)
 signal panel_closed(slot_id: int)
@@ -1113,7 +1114,14 @@ func find_nearest_station(world_pos: Vector3) -> Dictionary:
 	return best
 
 
+## Lane scenes: when the scene draws one player HUD (ScenePlayerHud), it sets `host_prompt` and shows `prompt_words`
+## (the player's words; the key is drawn as a key cap) instead of this module's own prompt card.
+var host_prompt := false
+var prompt_words := ""
+
+
 func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed: bool = false) -> bool:
+	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
 	if is_panel_open or suppressed:
@@ -1129,15 +1137,18 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	if st_id == "alchemy_bench":
 		var flasks := int(prof.get("torch_oil_flasks", 0)) + int(prof.get("venom_antidotes", 0)) + int(prof.get("ironbark_tinctures", 0))
 		_prompt_label.text = "[%s] USE ALCHEMIST'S ALEMBIC BENCH  ·  %d BREWS CRAFTED" % [key_hint, flasks]
+		prompt_words = "Work at the alchemist's bench"
 	elif st_id == "sanctified_font":
 		var vitals := _resolve_live_vitals(active_slot_id)
 		_prompt_label.text = "[%s] DRINK / ANOINT AT SANCTIFIED FONT  ·  HP %d/%d" % [
 			key_hint, int(vitals["hp_milli"]) / 1000, int(vitals["max_hp_milli"]) / 1000
 		]
+		prompt_words = "Drink from the sanctified font"
 	else:
 		var disc_n := (prof.get("discovered_tablets", []) as Array).size()
 		_prompt_label.text = "[%s] READ CRYPT LORE LECTERN  ·  TABLETS %d/%d" % [key_hint, disc_n, TABLET_ORDER.size()]
-	_prompt_panel.visible = true
+		prompt_words = "Read the crypt lectern · %d of %d tablets found" % [disc_n, TABLET_ORDER.size()]
+	_prompt_panel.visible = not host_prompt
 	return true
 
 
@@ -1532,6 +1543,7 @@ func _build_3d_sanctuary_props() -> void:
 	_build_sanctified_font(_station_positions["sanctified_font"] as Vector3)
 	_build_crypt_lectern(_station_positions["crypt_lectern"] as Vector3)
 	PropBakerT.bake_owned(_world_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
+	GlowShadowsT.off(_world_root)   # scenes lane: glowing parts cast no shadow
 
 
 func _build_alchemy_bench(world_pos: Vector3) -> void:
