@@ -423,6 +423,10 @@ func _must_wait(item: Dictionary) -> bool:
 func set_held(on: bool) -> void:
 	if held and not on:
 		_backlog_gap = 1.0                # a breath after the last blow before anything speaks
+	elif on and not held:
+		for rec: Dictionary in _active_toasts:          # what is up when the fight starts clears the view
+			if not (String(rec["entry_key"]) in URGENT_IN_FIGHT):
+				rec["age"] = maxf(float(rec["age"]), toast_duration_s)
 	held = on
 
 

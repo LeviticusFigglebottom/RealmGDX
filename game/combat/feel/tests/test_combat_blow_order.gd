@@ -9,6 +9,7 @@ extends SceneTree
 ##   BO-06  a swing that is broken off before the steel arrives does no damage
 ##   BO-07  a barrow skeleton's blow falls with its weapon arm at the end of its strike, and not before
 ##   BO-08  a bandit's blade is touching the hero in the tick his blow is decided
+##   BO-09  a fallen fighter lies a while before he leaves, and the lock stays on the fall for a moment
 ##   godot --headless --fixed-fps 60 --path game --script res://combat/feel/tests/test_combat_blow_order.gd
 
 var _passed := 0
@@ -197,6 +198,31 @@ func _run() -> void:
 		if gaps.size() >= 3:
 			break
 	_gate("BO-08", gaps.size() >= 3 and float(gaps.max()) <= 0.15, "a bandit's blade is on the hero when his blow is decided (m)", gaps)
+
+	# ---- a kill has an ending: the body falls, lies by its loot, then leaves; the locked view stays on the fall
+	var body := sks["actor"] as EncounterActor
+	var targeter := LockOnTargeter.new(0)
+	var tgt_rows := func(_slot: int) -> Array:
+		return _lv.combat_encounters.get_lock_on_candidates(0).filter(func(r: Dictionary) -> bool: return String(r.id) == "bandit_skirmisher")
+	targeter.add_provider(tgt_rows)
+	for r: Dictionary in tgt_rows.call(0):
+		targeter._set_target(r)
+	_lv.combat_encounters._apply_damage_to_target(sks, {"raw_damage": 9999.0, "source": "melee", "hit_dir": Vector3.FORWARD, "hit_pos": sks["pos"]})
+	targeter.update(0.3, null, a.global_position, a.global_position, null, [] as Array[RID])
+	var lingers := targeter.has_target()
+	targeter.update(0.3, null, a.global_position, a.global_position, null, [] as Array[RID])
+	targeter.update(0.3, null, a.global_position, a.global_position, null, [] as Array[RID])
+	var lets_go := not targeter.has_target()
+	var seen_s := 0.0
+	var low := 0.0
+	for i in 1000:
+		_lv.combat_encounters._tick_corpse(sks, 0.05)
+		if body.visible:
+			seen_s += 0.05
+			if float(sks["corpse_t"]) > 3.0:
+				low = minf(low, body.global_position.y - (sks["pos"] as Vector3).y)
+	_gate("BO-09", lingers and lets_go and seen_s > 25.0 and not body.visible and low > -0.3 and body.dead,
+		"a fallen fighter lies where he fell, then leaves; the lock lingers on the fall and lets go", {"seen_s": seen_s, "lingers": lingers, "lets_go": lets_go, "low": low})
 
 	# ---- the barrow
 	await _physics(30)
