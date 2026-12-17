@@ -526,6 +526,9 @@ func set_pose(pose: Dictionary) -> void:
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
+	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
+	if plant > 0.001 and rr == Vector3.ZERO:
+		plant_feet(plant)
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
@@ -534,6 +537,119 @@ func set_pose(pose: Dictionary) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+
+
+## A bone's transform in the body's frame with every joint at rest (the bind pose).
+func _rest_in_body(b: StringName) -> Transform3D:
+	var par: StringName = RigParts.PARENT[b]
+	var pb: Basis = bind.get(par, Basis.IDENTITY)
+	var local := Transform3D(pb * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
+	return local if par == &"" else _rest_in_body(par) * local
+
+
+## Feet on the ground (combat-anim, the owner's 12-17 direction: soles on flat ground on every tick of every stance
+## and blow). The poses bend the knees by rule of thumb and lower the hips by their own numbers, so a deep guard or
+## a lunge left the soles in the floor or above it. This bends each leg (two bones, the knee kept on the side the
+## pose bent it) so that the ankle stands at its rest height where the pose put it over the ground, and lays the
+## foot flat, keeping the way it points. `w` 0..1: how much (the animator gives 0 for a foot meant to be in the
+## air: walking, jumping, rolling, kicking, riding, sitting, falling dead).
+func plant_feet(w: float) -> void:
+	var to_body := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
+	# A foot the straight leg cannot bring down to the ground (the hips turned or shifted over the other one) lowers the
+	# hips until it can: the body sinks onto the leg instead of the sole hanging in the air.
+	var gb := Transform3D(to_body.basis, to_body.origin) if is_inside_tree() else Transform3D.IDENTITY
+	var drop := 0.0
+	for sd: String in ["_r", "_l"]:
+		var hip0 := gb * _global_of(bones[StringName("upper_leg" + sd)] as Node3D)
+		var knee0 := gb * _global_of(bones[StringName("lower_leg" + sd)] as Node3D)
+		var ank0 := gb * _global_of(bones[StringName("foot" + sd)] as Node3D)
+		var leg := (hip0.distance_to(knee0) + knee0.distance_to(ank0)) * 0.995
+		var ty := _rest_in_body(StringName("foot" + sd)).origin.y
+		var horiz := Vector2(ank0.x - hip0.x, ank0.z - hip0.z).length()
+		if horiz < leg:
+			drop = maxf(drop, (hip0.y - ty) - sqrt(leg * leg - horiz * horiz))
+	if drop > 0.0:
+		var hips_n := bones[&"hips"] as Node3D
+		hips_n.position.y -= drop * w
+	for sd: String in ["_r", "_l"]:
+		var up_n := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo_n := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft_n := bones[StringName("foot" + sd)] as Node3D
+		var rest_ft := _rest_in_body(StringName("foot" + sd))
+		var g := Transform3D(to_body.basis, to_body.origin) if is_inside_tree() else Transform3D.IDENTITY
+		var hip := g * _global_of(up_n)
+		var knee := g * _global_of(lo_n)
+		var ankle := g * _global_of(ft_n)
+		var target := Vector3(ankle.x, rest_ft.origin.y, ankle.z)
+		target = ankle.lerp(target, w)
+		var l1 := hip.distance_to(knee)
+		var l2 := knee.distance_to(ankle)
+		var to := target - hip
+		var d := clampf(to.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.0005)
+		var dir := to.normalized()
+		# The knee goes over the toes: it bends the way the foot points (a little out with it), as a real knee does.
+		var toes := (g.basis * _gbasis_of(ft_n)).orthonormalized() * (rest_ft.basis.orthonormalized().inverse() * Vector3(0, 0, 1))
+		toes.y = 0.0
+		if toes.length_squared() < 1e-4:
+			toes = Vector3(0, 0, 1)
+		var bend := toes.normalized() - dir * toes.normalized().dot(dir)
+		if bend.length_squared() < 1e-6:
+			bend = (knee - hip) - dir * (knee - hip).dot(dir)
+		bend = bend.normalized()
+		var a := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
+		var knee_new := hip + (dir * cos(a) + bend * sin(a)) * l1
+		var ankle_new := hip + dir * d
+		_turn_bone(up_n, g, knee - hip, knee_new - hip)
+		var knee_now := g * _global_of(lo_n)
+		_turn_bone(lo_n, g, (g * _global_of(ft_n)) - knee_now, ankle_new - knee_now)
+		# Flat: the foot as at rest, turned only about the vertical to where the pose pointed it.
+		var fb := (g.basis * _gbasis_of(ft_n)).orthonormalized()
+		var rest_fwd := rest_ft.basis.orthonormalized()
+		var cur := fb * (rest_fwd.inverse() * Vector3(0, 0, 1))
+		var yaw := atan2(cur.x, cur.z) if Vector2(cur.x, cur.z).length() > 0.05 else 0.0
+		var flat := Basis(Vector3.UP, yaw) * rest_fwd
+		var want := fb.slerp(flat, w) if fb.is_conformal() else flat
+		_set_gbasis(ft_n, g.basis.inverse() * want)
+
+
+func _global_of(n: Node3D) -> Vector3:
+	return n.global_position if n.is_inside_tree() else _body_space(n).origin
+
+
+func _gbasis_of(n: Node3D) -> Basis:
+	return n.global_basis if n.is_inside_tree() else _body_space(n).basis
+
+
+func _set_gbasis(n: Node3D, b: Basis) -> void:
+	if n.is_inside_tree():
+		var sc := n.global_basis.get_scale()
+		n.global_basis = b.orthonormalized().scaled_local(sc)
+	else:
+		var par := n.get_parent() as Node3D
+		n.basis = _body_space(par).basis.inverse() * b if par != _body else b
+
+
+func _body_space(n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var cur := n
+	while cur != null and cur != _body:
+		t = cur.transform * t
+		cur = cur.get_parent() as Node3D
+	return t
+
+
+## Turns a bone (about its own origin, in the body's frame) so that `from` (body frame) comes to lie along `to`.
+func _turn_bone(n: Node3D, g: Transform3D, from: Vector3, to: Vector3) -> void:
+	if from.length_squared() < 1e-10 or to.length_squared() < 1e-10:
+		return
+	var f := from.normalized()
+	var t := to.normalized()
+	var ax := f.cross(t)
+	if ax.length_squared() < 1e-12:
+		return
+	var rot := Basis(ax.normalized(), f.signed_angle_to(t, ax.normalized()))
+	var cur := (g.basis * _gbasis_of(n))
+	_set_gbasis(n, g.basis.inverse() * (rot * cur))
 
 
 ## Hands that must meet the gear they hold (the pose asks, the held items decide; see set_pose).

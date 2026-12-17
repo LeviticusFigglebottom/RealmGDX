@@ -58,6 +58,7 @@ var fp := false               # seen from the 1st-person camera (lift the arms i
 var stance := &""             # &"guard" | &"flow" | &"press" | &"" (none)
 var authored := {}            # bone -> Vector3 radians: the figure as its builder drew it (RigParts authored_pose)
 var authored_w := 0.0         # 1 = stand exactly as authored (kit figures at rest)
+var plant_w := 0.0            # how far the feet are set flat on the ground this tick (VoxelRig.plant_feet)
 # ---- Phase 5/6 locomotion feel & upper-body stance inputs ----
 var move_bank_rad := 0.0      # lateral lean/banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
@@ -325,6 +326,13 @@ func evaluate(dt: float) -> Dictionary:
 		_act(p)
 	if dead:
 		_death(p, dt)
+	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
+	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
+	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
+	standing *= (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w)
+	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
+	if plant_w > 0.001:
+		p[&"plant"] = Vector3(plant_w, 0.0, 0.0)
 	_last = p
 	return _to_radians(p)
 
@@ -556,7 +564,12 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# bow's draw. Always present under a weapon stance, so a free hand stays free.
 	# z = how far up the haft the main hand holds it (voxels, from the stance; a swing takes its own grip).
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
-	p[&"gear_ik"] = Vector3(1.0 if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
+	# The off hand is on a two-handed haft as far as the stance says (a carry out of the fight may leave it free:
+	# the greatsword on the shoulder, the spear upright); a stance that does not say holds it.
+	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0)
+	if fsm != null and fsm.is_attack():
+		two = 1.0
+	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
 		_bow_string() if ws == &"bow_draw" else 0.0, slide)
 	if ws == &"bow_draw":
 		_bow_tremble(p)
@@ -834,6 +847,13 @@ func _key_spec(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		return _stance_arms
+	var cls: String = RigStances.CLASS_SWINGS.get(_last_weapon_stance, "")
+	if cls != "" and not (_last_weapon_stance == &"shield_guard" and not shield_raised and weapon_stance != &"shield_guard"):
+		# A blow drawn for this weapon class: "<family>_<dir>_<part>" -> "<class>_<dir>_<part>".
+		var n := String(name)
+		var c := RigStances.attack_spec(StringName(cls + n.substr(n.find("_"))))
+		if not c.is_empty():
+			return c
 	var own: String = RigStances.STANCE_SWINGS.get(_last_weapon_stance, "")
 	if own != "":
 		var part := String(name).get_slice("_", String(name).get_slice_count("_") - 1)
@@ -1394,7 +1414,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
