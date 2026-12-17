@@ -189,6 +189,8 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return resp
 	var said: Dictionary = b["said"]
 	var lines: Array = resp.get("lines", [])
+	if opening:
+		lines.append_array(_news(npc, b))
 	var start := RealmRng.draw_int_range(crowd().seed_val, AiData.key_id(talking_key), RealmRng.STREAM_CNT_TEXT, said.size(), 0, 0, pool.size() - 1)
 	for k in pool.size():
 		if want <= 0:
@@ -201,6 +203,29 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		want -= 1
 	resp["lines"] = lines
 	return resp
+
+
+## Section 14: the work done here is heard here. The first resident talked to after a quest, contract, caravan or deed
+## of this settlement closed says it (SettlementReasons.news_for: the board's proclamations, the slot's rumours).
+func _news(npc: int, b: Dictionary) -> Array:
+	var out: Array = []
+	var sess: Variant = host.get(&"session") if host != null and is_instance_valid(host) else null
+	var sc := crowd()
+	var tw: SettlementCrowd.Town = null
+	if sc != null:
+		for t: SettlementCrowd.Town in sc.towns:
+			if String(t.rec["id"]) == _cur:
+				tw = t
+	if not (sess is Object) or tw == null:
+		return out
+	if not b.has("news_said"):
+		b["news_said"] = {}
+	for line: String in SettlementReasons.news_for(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0))):
+		if not (b["news_said"] as Dictionary).has(line):
+			(b["news_said"] as Dictionary)[line] = true
+			out.append({"who": npc, "text": line, "kind": "news", "place": _cur})
+			break
+	return out
 
 
 func _modal_changed(_open: bool) -> void:

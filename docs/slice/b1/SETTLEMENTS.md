@@ -132,7 +132,7 @@ dungeon site's entrance mouth. `ValleyWorld.place_of(settlement_id, person_id, h
 function, region on only). Every dungeon site of the plan with ground calm enough gets an entrance (`barrow_arch` by
 default, `entrances.by_poi` in the rules), turned to its trail.
 
-Not wired yet (PC files; one call each): the quest board's map pin (`valley_quest_board.gd` `_pin` uses ValleyMap's
+Wired in section 14 (was: not wired yet, PC files, one call each): the quest board's map pin (`valley_quest_board.gd` `_pin` uses ValleyMap's
 4-slot roster), the contract and caravan targets, and the dungeon swap at an entrance's mouth.
 
 ## 11. Interiors: what exists, what is missing
@@ -265,3 +265,87 @@ Camera places for the PC lead (region on, seed 1, `REALM_REGION=1`, hour 10):
   z -285.0, y 37.2 (1.7 m over the ground), yaw 180 (looking south, +Z), at the door x 618.5 z -278.0.
 - **Inn**: none on seed 1's plan (no hamlet has two roads), so there is no inn to photograph; with a plan where roads
   meet the inn's door is `points_of(design)` kind `bed`.
+## 14. Reasons to go, wired (`settlement_reasons.gd`, `settlement_entrances.gd`, from the helper branch `claude/cloud-f-reasons`)
+
+**What is built.** Region on only; region off nothing below runs (no bind, no node, the same pins and digests).
+
+- `SettlementReasons.bind(session, world)`: `ValleyWorld.build_valley` says it is the session's country (a weak ref
+  in a session meta; region off it unbinds). Every answer is read when asked; nothing is stored or saved.
+- **Pins and waypoint.** A quest (Chronicle or M5), a contract, a caravan escort or a deed whose settlement is one of
+  the region's outlying settlements is pinned at `ValleyWorld.place_of(settlement, person, hour)`: the giver's (quest)
+  or issuer's (contract) spot at the Chronicle's hour (its ticks are clock minutes), else the centre. The pin's `pos`
+  is world x, z in metres (OrientationLine's convention); the 4-slot roster encoding (hamlet index, n) stays for
+  everything else. The roster is not changed: its `hamlet_by_settlement` knows none of the 3 outlying settlements on
+  seeds 1 and 2, so the pins go round it. `SettlementReasons.waypoint(session, slot)` is the slot's pinned quest's
+  place now (the giver walks through the day); nothing draws it yet (see below).
+- **Results show there**, through what exists: the notice board's proclamations (quest closed, failed, moot) and the
+  slot's PlayerQuestLog rumours of that settlement (deeds already write one; a closed contract writes one,
+  `rumor_id` `contract_<id>_<status>`) are its news (`news_for`, newest first, at most 3); the first resident talked
+  to there after says the newest unsaid one before the place's own line (`SettlementTalk._news`, `kind` "news").
+  Prices: a deed at the settlement goes through the Chronicle, and `SettlementPeople.prices_for` (its stalls) reads
+  them. The pin's label says how it ended ("Settled:", "Too late:", "Hushed:").
+- **Caravans.** Escort start pins where the caravan is bound; escort done and a plundered raid are deeds at the
+  destination when it is an outlying settlement (journal, pin, rumour there); otherwise as before.
+- **Entrances.** `SettlementEntrances.interact(valley, pos)`: within 3.5 m (and 4 m of height) of an entrance's mouth
+  the interact key goes through `action_toggle_dungeon`, the portal's own door, into the barrow (slot 0: the only
+  dungeon built). The way out (`way_back`) sets the player down 1.5 m out of that mouth, away from the arch; any other
+  interact outside forgets the mouth, so Belorgard's portal still comes out at the portal. Per local slot (one node
+  under the valley, keyed by slot); not saved: a load inside after a mouth comes out at the portal.
+- Fixed on the way: `SettlementPlanner.facts_from` stopped at `String(founding_reason)` (an int) with a real
+  Chronicle, so a journey's settlements never got the Chronicle's culture or prosperity; now `str()`.
+
+**Shared files edited** (each a line or two, inside the named function).
+
+| File | Owner | Function | What changed |
+|---|---|---|---|
+| `game/scenes/valley/living_valley.gd` | PC | `action_context_interact` | `if not _in_dungeon and SettlementEntrances.interact(self, pos): return` after the SettlementTalk line |
+| | PC | `action_toggle_dungeon` | the way out teleports to `SettlementEntrances.way_back(self, <the portal point as before>)` |
+| `game/scenes/valley/valley_world.gd` | PC | `build_valley` | `SettlementReasons.bind(session, self if region != null else null)` after `hamlet_places` |
+| `game/scenes/valley/valley_quest_board.gd` | PC | `_pin`, `accept` | `_pin` takes an optional person and first tries `SettlementReasons.pin`; `accept` passes the quest's `giver_id` |
+| `game/scenes/valley/valley_session.gd` | PC | `perform_deed` | the deed pin's `pos` through `SettlementReasons.pin_pos(self, sid, <old pos>)` |
+| `game/scenes/valley/valley_caravan_parties.gd` | PC | `begin_escort`, `_finish_escort`, `raid` | pin the destination; the deed's `settlement_id` = destination when outlying |
+| `game/ui/world_hud_orchestrator.gd` | PC | `_on_notice_board_command_requested` | `SettlementReasons.on_contract(_valley_session_ref, sl, rumour_engine, op_name, cid)` after the op |
+| `game/world/settlement/settlement_talk.gd` | F | `_decorate`, new `_news` | the news line on opening |
+| `game/world/settlement/settlement_planner.gd` | F | `facts_from` | `str()` for `founding_reason` |
+
+**Gates** (`game/world/settlement/tests/test_settlement_reasons.gd`; P and E on seeds 1 and 2, L on seed 1; 49 ok):
+- P: 3 outlying settlements per seed stand for Chronicle settlements, the roster knows 0 of them; a settlement alone
+  leads to its centre, the same as `place_of`; 19 (seed 1) and 22 (seed 2) Chronicle notables lead to their spot for the
+  hour (6 each are elsewhere at 09:00 than at 03:00); seed 2: a board quest of an outlying settlement is pinned at its
+  giver's spot (200, -740) and the pinned quest's waypoint is that spot (seed 1 posts none there: the board's `_pin` is
+  gated directly); `_pin` pins the centre, not the roster slot; a closed quest is the settlement's news; the accepted
+  quest failing pins "Too late: ..." there; a deed there is pinned there, moves 2 (seed 1) and 3 (seed 2) of its 8
+  Chronicle prices and is its newest news; seed 2: escorting caravan bound for an outlying settlement pins its
+  destination (540, -160), and done, is pinned and heard there (seed 1 has no caravan bound there that day); a contract
+  there (made there when none is synthesized there) is pinned at its issuer's spot when taken, "Hushed: ..." when
+  covered up, heard there, pinned once when told twice; a resident there opens with the news line.
+- O (region off): nothing bound; the board pins (hamlet index, 100 + n) as before; `pin_pos` returns the old pos;
+  no pin, news or waypoint; the entrance hook makes no node and the way out is the portal.
+- E: 1 of 1 entrances per seed (the plan's other dungeon sites are too rough for one): in at the mouth, out 1.5 m past
+  it; 8 m away the key does not go in; through Belorgard's portal the way out is the portal even after a mouth.
+- L (the whole Living Valley, region on, seed 1): the player set down at `entrance_site_1`'s mouth (held 0.8 s once the
+  site prefabs have grown, 64 s after the valley is up headless); the interact key enters the barrow (in_dungeon); the
+  way out sets him down 1.5 m from that mouth (held 0.7 s, no rescue); Belorgard's portal still in and out at the portal.
+- Rerun: `test_settlement_places` PASS (8 ok), `test_settlement_planner` PASS (now also "1 of 3 dungeon sites have an
+  entrance"), `test_settlement_actors` PASS (37, talk path touched), `test_valley_quest_board` PASS (24 checks, region off: the
+  board's pins unchanged). The test ends with the engine's leak notes of the freed Living Valley (55 objects, 38 bodies).
+
+**Where to photograph** (seed 1, region on, `REALM_REGION=1`, a new journey: these come from the journey's plan;
+camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12).
+
+| What | Hour | Camera x, z | Heading | Looking at x, z | What is there |
+|---|---|---|---|---|---|
+| a pin's place: settlement `hamlet_1` (Fenunmere, fenfolk, timber) centre | 10:45 | -335.0, -510.0 | 124 | -320.0, -520.0 | where a quest, deed or contract there is pinned; its people say the news |
+| a contract issuer's spot in `hamlet_1` (made-there contract, seed 1) | 00:00 | -335.0, -505.0 | 220 | -346.0, -518.0 | the issuer's pin (their door at that hour) |
+| entrance `entrance_site_1` (haunted_manor arch) | 10:00 | 782.0, 120.0 | 90 | 800.0, 120.0 | the arch; the mouth at 791, 120 (y 43.5); E there enters the barrow, the way out stands at 789.5, 120 |
+
+**Not done, and why.**
+- Nothing draws `map_pins` (ValleySurfaces keeps them and the save carries them; no map screen or HUD reads them), and
+  there is no waypoint marker in the HUD: `waypoint()` is ready for the PC lane's compass or map (one call).
+- The ValleyMap roster stays 4 slots (its caravan dots use its own 2 km layout); pins go round it instead of
+  changing it, which kept the PC's map file untouched.
+- Every entrance leads into the one barrow built (dungeon slot 0); a dungeon per entrance (slots 1+) needs the
+  dungeon build per slot. The mouth gone in by is not saved.
+- A held arrival at a site's block in the first ~64 s after load (headless) times out to the nearest live ground: the
+  block waits for every site prefab to grow (`RegionPager._warm_task`). Pager behaviour (D's lane), seen by L.
+- The exit toast still says "Returned to <hamlet> Valley Hamlet" (Belorgard's text) at a mouth.

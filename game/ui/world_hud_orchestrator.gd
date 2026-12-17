@@ -1992,6 +1992,7 @@ func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, r
 			rumour_engine.cover_up(sl, cid, _chronicle_ref)
 		&"emergent_claim_bounty":
 			rumour_engine.claim_bounty(sl, cid, ledger)
+	SettlementReasons.on_contract(_valley_session_ref, sl, rumour_engine, op_name, cid)  # B1: region on, pinned where it is
 	if notice_board_view != null and is_instance_valid(notice_board_view):
 		notice_board_view.refresh()
 	_queue_text_floor_pass()

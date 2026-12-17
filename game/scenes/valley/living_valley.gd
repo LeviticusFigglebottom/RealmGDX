@@ -2112,7 +2112,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
+		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2443,6 +2443,8 @@ func action_context_interact() -> void:
 	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
 		return
 	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		return
+	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
