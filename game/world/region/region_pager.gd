@@ -23,9 +23,9 @@ const FIELD_M := 560.0              # a page's field is started inside this dist
 const FIELD_DROP_M := 700.0
 var frame_budget_us := 2000         # all the pager's main-thread work a frame (STREAM_COST.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
-const SHAPES_PER_BODY := 64         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
+const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
-const SHAPES_PER_STEP := 48
+const SHAPES_PER_STEP := 32
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
 const RELIEF_M := 10.0              # a tile with more relief than this is its own mesh and casts a shadow
 const FENCE_H := 90.0
@@ -128,7 +128,8 @@ var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0,
 var _frame_bytes := 0                 # buffers uploaded this frame
 var _up_batch: Array = []             # this frame's uploads
 var _up_task := -1                    # the last frame's uploads, at work on a worker
-const _WAITS_UPLOAD: Array[StringName] = [&"_step_upload", &"_step_show", &"_step_quad_show", &"_step_site_upload", &"_step_site_commit"]
+const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
+const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
@@ -574,11 +575,9 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 func _run_steps(t0: int) -> void:
 	var ran := 0
 	while true:
-		if ran > 0 and (Time.get_ticks_usec() - t0 > frame_budget_us or _frame_bytes >= upload_budget_bytes):
+		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
 			return
-		if not _misc_steps.is_empty():
-			if (_misc_steps[0] as Callable).get_method() in _WAITS_UPLOAD and (_uploading() or _frame_bytes >= upload_budget_bytes):
-				return
+		if not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
@@ -602,7 +601,7 @@ func _run_steps(t0: int) -> void:
 				_log("block %s %s let go" % [b.page.id, b.at])
 			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
-		if (b.steps[0] as Callable).get_method() in _WAITS_UPLOAD and (_uploading() or _frame_bytes >= upload_budget_bytes):
+		if _must_wait(b.steps[0]):
 			return
 		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
@@ -1675,6 +1674,17 @@ func _dispatch_uploads() -> void:
 	_up_task = WorkerThreadPool.add_task(func() -> void:
 		for up: Array in batch:
 			upload(up), true, "region uploads")
+
+
+## An upload waits while the last frame's are at work or this frame's budget is spent; a step that shows waits until
+## every upload before it is made (this frame's are made after the steps, on a worker).
+func _must_wait(step: Callable) -> bool:
+	var m := step.get_method()
+	if m in _UPLOADS:
+		return _uploading() or _frame_bytes >= upload_budget_bytes
+	if m in _SHOWS:
+		return _uploading() or not _up_batch.is_empty()
+	return false
 
 
 ## True while an upload task is at work: a step that uploads or shows waits for it.

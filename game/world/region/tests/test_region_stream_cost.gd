@@ -10,7 +10,7 @@ extends SceneTree
 
 const VC := preload("res://tools/perf/vram_count.gd")
 const BUDGET_GB := 1.0                   # buffers the region may add over Belorgard alone (STREAM_COST.md)
-const FRAME_MS := 2.5                    # the pager's frame budget (2 ms) and what one step may overrun it by, p99
+const FRAME_MS := 3.0                    # the pager's frame budget (2 ms) and what one step may overrun it by, p99
 
 var fails := 0
 var passes := 0

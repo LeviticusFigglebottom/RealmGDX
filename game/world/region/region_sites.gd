@@ -515,7 +515,9 @@ func read_surface(key: String, si: int) -> void:
 	if pf.is_empty() or pf.get("mesh") == null:
 		return
 	var msh: ArrayMesh = pf["mesh"]
-	var rec := [msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"]
+	# Merging needs the whole arrays (decoded by the rendering server, here); the stand-ins need only positions,
+	# normals and colours, which a worker reads from the raw buffers (far cheaper here: a copy, no decoding).
+	var rec := [msh.surface_get_arrays(si) if drop_meshes else {"raw": RenderingServer.mesh_get_surface(msh.get_rid(), si)}, msh.surface_get_name(si) == "glow"]
 	_mutex.lock()
 	if not _surfs.has(key):
 		_surfs[key] = []
@@ -580,7 +582,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
 	var faces := PackedVector3Array()
-	var merged := visuals and merge and site_ready(st)
+	var merged := visuals and merge and drop_meshes and site_ready(st)
 	var batch := Kit.Batch.new()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -726,7 +728,11 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 		for p: Dictionary in st["parts"]:
 			var xf := part_xf(p)
 			for sf: Array in _surfaces(CraftJob.key_of(p)):
-				if not bool(sf[1]):
+				if bool(sf[1]):
+					continue
+				if sf[0] is Dictionary:
+					_rasterise_raw((sf[0] as Dictionary)["raw"], xf, cells, top, tc, sc)
+				else:
 					_rasterise(sf[0] as Array, xf, cells, top, tc, sc)
 		var hb := Kit.Batch.new()
 		_boundaries(st, craft, hb, PackedVector3Array())
@@ -817,6 +823,50 @@ static func _rasterise(a: Array, xf: Transform3D, cells: Dictionary, top: Packed
 						tc[k] += Color(col.r, col.g, col.b, 1.0)
 				else:
 					sc[k] += Color(col.r, col.g, col.b, 1.0)
+
+
+## _rasterise from a surface's raw buffers (RenderingServer.mesh_get_surface): positions, the normal of each quad's
+## first vertex (octahedral, 16 bits a component) and its colour (RGBA8), at the offsets the renderer reports.
+static func _rasterise_raw(raw: Dictionary, xf: Transform3D, cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray) -> void:
+	var n := int(raw["vertex_count"])
+	var fmt := int(raw["format"])
+	var vd: PackedByteArray = raw["vertex_data"]
+	var ad: PackedByteArray = raw.get("attribute_data", PackedByteArray())
+	var off_n := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_NORMAL)
+	var nts := RenderingServer.mesh_surface_get_format_normal_tangent_stride(fmt, n)
+	var vs := RenderingServer.mesh_surface_get_format_vertex_stride(fmt, n)
+	var off_c := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_COLOR)
+	var ast := RenderingServer.mesh_surface_get_format_attribute_stride(fmt, n)
+	if vs != 12 or n < 4 or ad.is_empty():
+		return                             # not the voxel meshers' layout: nothing to read
+	var pos := vd.slice(0, n * 12).to_float32_array()
+	var v := PackedVector3Array()
+	v.resize(n)
+	var nr := PackedVector3Array()
+	nr.resize(n)
+	var cl := PackedColorArray()
+	cl.resize(n)
+	for q in range(0, n - 3, 4):
+		for k in 4:
+			var i := (q + k) * 3
+			v[q + k] = Vector3(pos[i], pos[i + 1], pos[i + 2])
+		var o := off_n + q * nts
+		var ox := float(vd.decode_u16(o)) / 65535.0 * 2.0 - 1.0
+		var oy := float(vd.decode_u16(o + 2)) / 65535.0 * 2.0 - 1.0
+		var nv := Vector3(ox, oy, 1.0 - absf(ox) - absf(oy))
+		if nv.z < 0.0:
+			nv = Vector3((1.0 - absf(oy)) * signf(ox), (1.0 - absf(ox)) * signf(oy), nv.z)
+		nr[q] = nv.normalized()
+		var co := off_c + q * ast
+		var c := Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, 1.0)
+		for k2 in 4:
+			cl[q + k2] = c
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_COLOR] = cl
+	_rasterise(a, xf, cells, top, tc, sc)
 
 
 static func _q(c: Color) -> Color:

@@ -180,9 +180,9 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	for ch2 in (new["node"] as Node).get_children():
 		if ch2 is MeshInstance3D and (ch2 as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			shadow_new += (ch2 as MeshInstance3D).mesh.get_surface_count()
-	_ok(bool(new["merged"]) and d_new <= 2 and d_new < d_old and (new["body"] as StaticBody3D) != null,
-		"the farmstead live: %d draw calls merged per material (%d meshes; %d of them cast shadows, a draw per cascade each), was %d (%d meshes, %d casting); built in %.1f ms on the worker merged, %.1f ms as before" % [
-		d_new, (new["node"] as Node).get_child_count(), shadow_new, d_old, (old["node"] as Node).get_child_count(), shadow_old, float(new["ms"]), float(old["ms"])])
+	_ok((not rg.merge_sites or (bool(new["merged"]) and d_new <= 2 and d_new < d_old)) and (new["body"] as StaticBody3D) != null,
+		"the farmstead live (merge_sites %s): %d draw calls if merged per material (%d meshes; %d of them cast shadows, a draw per cascade each), %d each part its own mesh (%d meshes, %d casting); built in %.1f ms on the worker merged, %.1f ms per part" % [
+		rg.merge_sites, d_new, (new["node"] as Node).get_child_count(), shadow_new, d_old, (old["node"] as Node).get_child_count(), shadow_old, float(new["ms"]), float(old["ms"])])
 	for r: Dictionary in [old, new]:
 		(r["node"] as Node).free()
 		(r["body"] as Node).free()
