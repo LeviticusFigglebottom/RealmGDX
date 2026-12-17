@@ -49,7 +49,7 @@ func _valley_shots() -> void:
 		return
 	for v: String in _vols:
 		VoxelGear.clear_cache()
-		VoxelGear.set(&"data_path", v)
+		VoxelGear.data_path = v
 		await _all_kits("_" + v.get_file().get_basename() + _tag)
 
 

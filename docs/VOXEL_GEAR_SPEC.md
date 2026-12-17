@@ -287,13 +287,13 @@ Tone (feel pass): every ramp is a dull, road-worn material, authored dark and gr
 
 ### 4.1 Conventions (revision 3, 2026-12-16: the weapons lane)
 
-The owner found the 1/16 m weapons "too bulky and awkward": a blade had to be three voxels, 19 cm, wide. They are now **parametric forms cut at 1/96 m** (shields 1/64 m) at real proportions, still plain cubes.
+The owner found the 1/16 m weapons "too bulky and awkward": a blade had to be three voxels, 19 cm, wide. They are now **parametric forms at real proportions**: crisp low-poly facets for what is ground, turned or bent (blades, bits, hafts, limbs, boards), voxels of 1/96 m (shields 1/64 m) for what is carved (guards, pommels, bosses), and paint in texels of the same grid.
 
 - **Source.** `data/combat/voxel_gear_forms.json` (parts in centimetres, markers, roles per tier); `tools/gear_grids/` cuts it, merges the faces, bakes the crease shading and writes `data/combat/voxel_gear_volumes.json` (version 3), which `game/rig/gear/voxel_gear.gd` reads. Ops, fields and checks: `tools/gear_grids/README.md`.
 - **One mesh, one material** (`RigBake.material()`) and one draw call per held item. The quiver that comes with a bow is one more.
 - **Axes.** z along the weapon (butt at z 0), -y the striking edge, x the thickness. The built node's origin is the centre of the fist that holds it. Markers as before: `Base`, `Tip` (the hitting segment), `BaseSocket`, `TipSocket`, `GripL`, `Mesh`; `ShieldCenter`; `StringNock`.
 - **Length.** round(reach_m x 16 x 0.95) in 1/16 m, x 0.8 for polearms, as in `parts.json`. Reach, pivots, `GripL`, `Base` and `Tip` stayed where they were, so combat numbers and poses did not move.
-- **Proportion.** Blades one voxel (1 cm) thick and 4 to 8 cm wide, tapering to a one-voxel point, with a lit edge and a fuller. Axe bits thin from a 4 cm socket to a one-voxel edge. Hafts and grips 3 to 5 cm.
+- **Proportion.** Blades about 1 cm thick and 4 to 8 cm wide, ground to a true edge and point, with a sunk fuller. Axe bits thin from a 4 cm socket to a true edge. Hafts and grips 3 to 5 cm.
 - **Tiers** change more than colour: iron is blackened with a plain grip and no ornament; steel has bronze pommel bosses; bronze shows verdigris; silvered has blued steel, indigo grips and pale stones; masterwork_gilt has gold fittings, a gold line in the fuller, madder grips and dark bog oak.
 
 ### 4.2 Sizes (as built, metres)
