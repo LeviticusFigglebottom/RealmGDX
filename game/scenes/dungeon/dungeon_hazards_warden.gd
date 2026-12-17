@@ -1454,7 +1454,7 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 	if kind == "none":
 		_prompt_panel.visible = false
 		return false
-	var key_hint := "E" if walking_mode else "F"
+	var key_hint := preload("res://ui/kit/ui_keycap.gd").action_text(&"interact" if walking_mode else &"shove")
 	if kind == "brazier":
 		var bid := String(hit["id"])
 		var b: Dictionary = _braziers[bid]
@@ -2389,7 +2389,7 @@ func _build_overlay_ui() -> void:
 	_prompt_panel.visible = false
 	prompt_anchor.add_child(_prompt_panel)
 
-	_prompt_label = _make_label("[E] INTERACT WITH SUNKEN VAULT", 14, Color("#f2e4c4"), _font_label)
+	_prompt_label = _make_label("", 14, Color("#f2e4c4"), _font_label)
 	_prompt_label.name = "HazardsPromptLabel"
 	_prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.add_child(_prompt_label)

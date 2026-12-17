@@ -433,12 +433,12 @@
       "label": "Call Horse",
       "group": "world",
       "context": "world",
-      "default_keys": ["KEY_BACKSLASH"],
+      "default_keys": ["KEY_H"],
       "gamepad": "JOY_BUTTON_TOUCHPAD",
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Whistle for your horse: she comes to you over the ground from up to 160 m away, unless she is stabled (lane prod-mount, scenes/valley/valley_mounts.gd). Mounting and dismounting are interact; galloping is sprint."
+      "doc": "Whistle for your horse: she comes to you over the ground from up to 160 m away, unless she is stabled (lane prod-mount, scenes/valley/valley_mounts.gd). Mounting and dismounting are interact; galloping is sprint. Default H (lead decision 2026-12-16; was Backslash, which many layouts lack or hide)."
     },
     {
       "id": "steal",
@@ -937,12 +937,12 @@
       "label": "Toggle Demo HUD Hints",
       "group": "debug",
       "context": "debug",
-      "default_keys": ["KEY_H"],
+      "default_keys": ["KEY_CTRL+KEY_F1"],
       "gamepad": null,
       "mode": "toggle",
       "allow_toggle": false,
       "remappable": false,
-      "doc": "Show or hide the bottom controls hint line in HamletDemo (replaces raw KEY_H in spikes/hamlet/scenes/hamlet_demo.gd; kept in debug context; cast_touch moved to Caps Lock so H is the hints toggle's alone)."
+      "doc": "Show or hide the developer hint line (HamletDemo, the valley HUD). A chord, Ctrl+F1, live only in a debug build started with --dev-shortcuts; H belongs to call_horse (lead decision 2026-12-16)."
     },
     {
       "id": "debug_freecam_toggle",

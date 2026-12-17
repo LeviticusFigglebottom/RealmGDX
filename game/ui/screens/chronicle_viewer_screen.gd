@@ -266,7 +266,7 @@ func inspect_why(event_id: int) -> Array[String]:
 	var raw_why: Variant = view.why(event_id)
 	if raw_why is Array:
 		for line in (raw_why as Array):
-			var formatted := FormatLib.format_why_line(String(line))
+			var formatted := FormatLib.format_why_prose(String(line))
 			if formatted != "":
 				out.append(formatted)
 	return out
@@ -467,7 +467,7 @@ func _populate_chapters_from_book_data() -> void:
 		var e: Dictionary = e_v
 		var eid := int(e.get("id", 0))
 		var tlbl := String(e.get("tag_label", "Annals"))
-		var body_s := String(e.get("body", e.get("text", "")))
+		var body_s := String(e.get("prose", e.get("body", e.get("text", ""))))
 		var date_s := String(e.get("date", ""))
 		var pname := String(e.get("place_name", focus_name))
 		var is_wl := bool(e.get("worldline", false))
@@ -1048,7 +1048,8 @@ func _render_entry_list() -> void:
 		var btn := Button.new()
 		btn.name = "ChronRow_%d" % i
 		Page.list_row(btn, page_theme(), text_scale, is_sel)
-		btn.text = "%s%s%s" % [wl_mark, (Page.plain_name(tag_s) + ": ") if tag_s != "" else "", title_s]
+		# The title reads as the chronicler's line; the kind of entry is named in the inspector, not as a prefix.
+		btn.text = "%s%s" % [wl_mark, title_s if title_s != "" else Page.plain_name(tag_s)]
 		btn.pressed.connect(select_entry_by_id.bind(rid))
 		_left_list.add_child(btn)
 

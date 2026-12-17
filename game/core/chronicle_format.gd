@@ -254,6 +254,42 @@ static func format_why_line(raw: String) -> String:
 	return String(parse_event_line(raw)["display"])
 
 
+## A why() line as a chronicler would set it down: "Y1 M06 — The threat to Draidor is ended" (no "[Cleared]" state
+## tag, situation states told in words). For the player-facing Chronicle pages; `format_why_line` keeps the tags.
+static func format_why_prose(raw: String) -> String:
+	var p := parse_event_line(raw)
+	var line := prose(String(p["tag"]), String(p["body"]))
+	return ("%s — %s" % [String(p["date"]), line]) if String(p["date"]) != "" else line
+
+
+## The Chronicle's state words told as prose. Situation states ("threat opens in Draidor", "feud moot in Draidor")
+## become sentences; counters in brackets ("(strike 1)") go; the body is never prefixed with its tag.
+static func prose(tag: String, body: String) -> String:
+	var b := collapse_spaces(body.strip_edges())
+	var re_strike := RegEx.new()
+	re_strike.compile("\\s*\\((?:strike|step|stage|round)\\s*\\d+\\)\\s*$")
+	b = re_strike.sub(b, "")
+	var re_sit := RegEx.new()
+	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired)\\s+in\\s+(.+)$")
+	var m := re_sit.search(b)
+	if m != null and (tag == "SITUATION" or tag == ""):
+		var kind := _humanize_situation_event_body(m.get_string(1).strip_edges()).to_lower()
+		var place := m.get_string(3).strip_edges()
+		var art := "an" if kind.substr(0, 1) in ["a", "e", "i", "o", "u"] else "a"
+		match m.get_string(2).to_lower():
+			"opens":
+				b = "%s %s troubles %s" % [art, kind, place]
+			"moot":
+				b = "the %s in %s comes to nothing" % [kind, place]
+			"resolved":
+				b = "the %s in %s is laid to rest" % [kind, place]
+			"expired":
+				b = "the %s in %s is left to fade" % [kind, place]
+	elif tag == "FEUD" and b.to_lower().ends_with(" escalates"):
+		b = b.substr(0, b.length() - " escalates".length()) + " grows more bitter"
+	return capitalize_first(b)
+
+
 static func _humanize_situation_event_body(body: String) -> String:
 	var out := body
 	out = out.replace("missing_person", "missing person")

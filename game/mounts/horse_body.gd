@@ -19,6 +19,9 @@ extends Node3D
 
 signal refused(reason: StringName)
 signal arrived
+## mount-b: a hoof meets the ground. `beat` is the footfall's place in the gait's pattern (0 = the stride's first
+## beat, on the swap to the `_a` frame); HorseVoice plays the hoof, the breath and the dust from it.
+signal footfall(beat: int, gait: StringName)
 
 const S := 1.0 / 16.0
 const MODEL := "horse"
@@ -27,6 +30,16 @@ const PROBE_NEAR := 0.6
 const PROBE_FAR := 1.5
 const WALL_RAY_Y := 0.9
 const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated hips, until it is measured
+## mount-b: when in the stride (phase 0..1, one `_a`/`_b` frame pair) each hoof lands. Beat 0 is on the swap to the
+## `_a` frame. Walk: four even beats; trot: two diagonal pairs, one on each frame; canter: three beats close
+## together, then the moment of suspension; gallop: four beats in a quick roll, then suspension.
+const BEATS := {&"walk": [0.0, 0.25, 0.5, 0.75], &"trot": [0.0, 0.5], &"canter": [0.0, 0.14, 0.28],
+	&"gallop": [0.0, 0.1, 0.21, 0.31]}
+## mount-b: a standing horse is solid to people walking (RigActor.ACTOR_LAYER: actors collide with it, the camera's
+## world probe and the horse's own wall ray do not). Her barrel and legs, and her neck and head, in her frame (m).
+const SOLID_BODY := AABB(Vector3(-0.3, 0.25, -1.05), Vector3(0.6, 1.4, 2.0))
+const SOLID_HEAD := AABB(Vector3(-0.2, 1.2, 0.9), Vector3(0.4, 1.0, 0.55))
+const SOLID_RECHECK_S := 0.25
 
 var horse_id := "bramble"
 var horse_name := "Bramble"
@@ -53,8 +66,13 @@ var exclude: Array[RID] = []
 var ticks := 0
 var tick_usec := 0                   # total, for the perf gate
 var idle_t := 0.0
+## mount-b: true while her body blocks walkers (standing still, nobody in the saddle, nobody inside her).
+var solid := false
+var footfalls := 0
 
 var _mesh: MeshInstance3D = null
+var _solid_body: StaticBody3D = null
+var _solid_wait := 0.0
 var _frame := ""
 var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
@@ -102,6 +120,8 @@ func place(p: Vector3, yaw: float) -> void:
 	speed = 0.0
 	yaw_rate = 0.0
 	_settled = true
+	_set_solid(false)                    # mount-b: re-checked where she now stands before she blocks anyone
+	_solid_wait = SOLID_RECHECK_S
 	travel = forward()
 	var y := terrain.ground_y(p.x, p.z) if terrain != null else p.y
 	global_position = Vector3(p.x, y, p.z) if is_inside_tree() else Vector3.ZERO
@@ -152,6 +172,7 @@ func tick(dt: float) -> void:
 				_step(Vector3.ZERO, false, false, dt, false)
 	if mode == &"ridden" and rider != null:
 		_place_rider()
+	_update_solid(dt)
 	tick_usec += Time.get_ticks_usec() - t0
 
 
@@ -367,12 +388,14 @@ func _blocked_along(d: Vector3, reach: float) -> StringName:
 
 func _apply_frame(dt: float) -> void:
 	var gd := MountData.gait(gait)
+	var was := _phase
 	_phase += absf(speed) * dt / maxf(float(gd.get("stride_m", 1.5)), 0.1)
 	var fr := String(gd.get("frame", "stand"))
 	if fr == "stand":
 		_set_frame("graze" if (idle_t > 6.0 and fmod(idle_t, 14.0) > 6.0 and mode == &"idle") else "stand")
 	else:
 		_set_frame(fr + ("_a" if fposmod(_phase, 1.0) < 0.5 else "_b"))
+	_beats(was, _phase)                  # mount-b: after the swap, so a hoof lands on the frame it is drawn in
 
 
 func _apply_visual(dt := 0.0) -> void:
@@ -403,6 +426,92 @@ func frame() -> String:
 
 func draw_meshes() -> int:
 	return 1 if (_mesh != null and _mesh.visible and visible and _mesh.mesh != null) else 0
+
+
+# ------------------------------------------------------------------ mount-b: footfalls, a solid body
+
+## Emits `footfall` for every beat of the current gait the stride phase crossed between `was` and `now`.
+func _beats(was: float, now: float) -> void:
+	if now <= was:
+		return
+	var pat: Variant = BEATS.get(gait)
+	if not (pat is Array):
+		return
+	var b0 := floori(was)
+	for cyc in range(b0, floori(now) + 1):
+		for i in (pat as Array).size():
+			var at := float(cyc) + float((pat as Array)[i])
+			if at > was and at <= now:
+				footfalls += 1
+				footfall.emit(i, gait)
+
+
+## The stride phase (frame pairs travelled); its fraction picks the `_a` / `_b` frame.
+func stride_phase() -> float:
+	return _phase
+
+
+## Her body blocks walkers only while she stands: not ridden, not walking or called, and never switched on around
+## someone already inside her (no shove, no trap: she waits until they have stepped clear).
+func _update_solid(dt: float) -> void:
+	var want := rider == null and (mode == &"idle" or mode == &"stabled") and absf(speed) < 0.05 and is_inside_tree()
+	if not want:
+		_solid_wait = SOLID_RECHECK_S
+		if solid:
+			_set_solid(false)
+		return
+	if solid:
+		return
+	_solid_wait -= dt
+	if _solid_wait > 0.0:
+		return
+	_solid_wait = SOLID_RECHECK_S
+	_ensure_solid_body()
+	if not _someone_inside():
+		_set_solid(true)
+
+
+func _ensure_solid_body() -> void:
+	if _solid_body != null:
+		return
+	_solid_body = StaticBody3D.new()
+	_solid_body.name = "SolidBody"
+	_solid_body.collision_layer = 0
+	_solid_body.collision_mask = 0
+	for box: AABB in [SOLID_BODY, SOLID_HEAD]:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = box.size
+		cs.shape = sh
+		cs.position = box.get_center()
+		_solid_body.add_child(cs)
+	add_child(_solid_body)
+
+
+func _set_solid(on: bool) -> void:
+	solid = on
+	if _solid_body != null:
+		_solid_body.collision_layer = RigActor.ACTOR_LAYER if on else 0
+
+
+## Whether an actor's body (a walker on ACTOR_LAYER) overlaps where her solid boxes would be.
+func _someone_inside() -> bool:
+	var space := get_world_3d().direct_space_state if is_inside_tree() else null
+	if space == null:
+		return false
+	for box: AABB in [SOLID_BODY, SOLID_HEAD]:
+		var sh := BoxShape3D.new()
+		sh.size = box.size + Vector3(0.04, 0.0, 0.04)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = sh
+		q.collision_mask = RigActor.ACTOR_LAYER
+		q.transform = global_transform * Transform3D(Basis.IDENTITY, box.get_center())
+		if _solid_body != null:
+			q.exclude = [_solid_body.get_rid()]
+		for hit: Dictionary in space.intersect_shape(q, 4):
+			if hit.get("collider") is CharacterBody3D:
+				return true
+	return false
 
 
 # ------------------------------------------------------------------ the rider

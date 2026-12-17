@@ -833,7 +833,10 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
 		tiles.size(), -1, true, "dungeon visual tiles")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_group(grp)
+	LoadTrace.add("dungeon.tiles_wait", lt)
+	lt = Time.get_ticks_usec()
 	for m: ArrayMesh in meshes:
 		if m == null or m.get_surface_count() == 0:
 			continue
@@ -855,8 +858,13 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 	var cgrp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
 		cols.size(), -1, true, "dungeon collision")
-	WorkerThreadPool.wait_for_group_task_completion(cgrp)
+	LoadTrace.add("dungeon.tiles_add", lt)
+	lt = Time.get_ticks_usec()
+	LoadTrace.wait_group(cgrp)
+	LoadTrace.add("dungeon.collision_wait", lt)
+	lt = Time.get_ticks_usec()
 	_build_shadow_soups(root, sz, cols, faces, sc, off)
+	LoadTrace.add("dungeon.shadow_soups", lt)
 	if not cfg.collision_enabled:
 		return
 	for f: PackedVector3Array in faces:

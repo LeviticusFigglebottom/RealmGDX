@@ -38,7 +38,7 @@
     "schedule": [
       {"from": "05:30", "to": "08:00", "at": "stall_l", "activity": "mucking out", "prop": "broom"},
       {"from": "08:00", "to": "12:30", "at": "master", "activity": "minding the yard", "prop": ""},
-      {"from": "12:30", "to": "13:30", "at": "use", "activity": "watering at the trough", "prop": "pail"},
+      {"from": "12:30", "to": "13:30", "at": "trough", "activity": "watering at the trough", "prop": "pail"},
       {"from": "13:30", "to": "19:30", "at": "master", "activity": "minding the yard", "prop": ""},
       {"from": "19:30", "to": "21:00", "at": "stall_r", "activity": "bedding down the horses", "prop": "lantern"},
       {"from": "21:00", "to": "05:30", "at": "", "activity": "asleep in the loft", "prop": ""}
@@ -50,7 +50,42 @@
       "bought": "She's yours, then. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
       "stable": "I'll rub her down and see she's fed. She'll be here when you want her.",
       "saddle": "Saddled and waiting. Off you go.",
-      "asleep": "The stable is shut for the night. A sleepy voice from the loft: \"Come back at first light.\""
+      "asleep": "From the loft, thick with sleep: \"We're shut, whoever you are. Bramble's asleep, and so was I. Come back at first light; I open at half past five.\"",
+      "shut_hint": "Maud is asleep in the loft. She opens at half past five."
+    },
+    "talk": {
+      "doc": "lane mount-b: Maud through the WS3 valley talk (ValleyTalk + DialogueService). greet: her first line by what her schedule has her doing; topics: her own, each line taken in turn as the player asks again; earn: how a stranger earns Bramble (the orientation quest's step) by where that stands.",
+      "greet": {
+        "mucking out": "Mind the barrow. Half a stall still to do, and I'll not do it twice.",
+        "minding the yard": "Harrow's Stable. You'll want something, or you'd not have come this far down the road.",
+        "watering at the trough": "Pail's heavy and the trough's thirsty. Talk while I pour.",
+        "bedding down the horses": "Keep your voice low. They're settling, and a horse that won't settle won't sleep."
+      },
+      "topics": [
+        {"id": "horse", "label": "Tell me about Bramble.", "lines": [
+          "Bramble's a bay, nine years, sound in every leg. She'll take a road at a gallop and a bridge at a walk, and she won't be argued with about either.",
+          "She was foaled the spring the river came over the south paddock. Swam out before her mother did. She's been sure of herself ever since.",
+          "Talk to her before you get on. She doesn't need it. You do."]},
+        {"id": "road", "label": "What of the south road?", "lines": [
+          "The south road runs past the watchtower to the old barrow. Good going in the dry, and nobody with sense rides it after dark.",
+          "There's a stretch under the crag where the road narrows. That's where they wait, when anyone waits. Keep to a trot there and keep your eyes up.",
+          "The barrow's older than Belorgard. Horses don't like it. Bramble will take you to its mouth, but she'll want to be gone before you're in."]},
+        {"id": "family", "label": "Is the stable a family concern?", "lines": [
+          "My father built it, my husband roofed it, and I've kept it standing since the fever took him. Three winters now.",
+          "My girl's apprenticed to the farrier over in Hollin. She'll come back to it, or she won't. The horses don't mind which.",
+          "Harrows have kept horses on this road since it was a track. We'll be keeping them when it's a track again."]},
+        {"id": "earn", "label": "How might a stranger earn her?", "lines": []},
+        {"id": "heard", "label": "Heard anything worth knowing?", "lines": [
+          "Folk ride in, folk talk. Most of it's weather, but not all.",
+          "A carter came through at dawn with his ox lathered. Wouldn't say what he'd seen on the east track. Wouldn't stop to water, either.",
+          "The horses have been restless at night. They hear things on the road before I do."]},
+        {"id": "trade", "label": "Let's talk trade.", "lines": ["Business, then. Step up to the rail."]}
+      ],
+      "earn": {
+        "how": "Coin's one way. The other is to do this valley a turn I can't pay you for in coin. The crag-rats on the south road took two of my colts. Put an end to that, and we'll talk.",
+        "given": "Then she's yours, and gladly. Treat her kindly and she'll carry you anywhere a road goes, and some places it doesn't.",
+        "owned": "You've already got her. Now earn her the other way: bring her back sound."
+      }
     }
   },
   "remarks": {
@@ -68,6 +103,7 @@
     "call_stabled": "Bramble is in her stall at Harrow's Stable.",
     "blown": "Bramble is blown. Let her walk.",
     "refuse_slope": "Bramble will not climb that.",
-    "refuse_water": "Bramble will not go into deep water."
+    "refuse_water": "Bramble will not go into deep water.",
+    "talk_maud": "Talk with Maud"
   }
 }

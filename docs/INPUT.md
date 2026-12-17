@@ -50,6 +50,11 @@ Every action entry in `actions[]` declares:
 - `group` — UI grouping (`movement`, `camera`, `combat`, `magic`, `world`, `ui`, `dialogue`, `menu`, `debug`).
 - `context` — one of `"world" | "dialogue" | "menu" | "debug"` or a list of those contexts.
 - `default_keys` — non-empty list of Godot 4 `KEY_*` / `MOUSE_BUTTON_*` constant names.
+  A token may also be a **chord**: one or more held modifiers (`KEY_CTRL`, `KEY_SHIFT`, `KEY_ALT`, `KEY_META`), then
+  one non-modifier key, joined by `+` (`"KEY_CTRL+KEY_F1"`). `InputBinder.key_token_to_event` sets the modifier flags
+  on the `InputEventKey` and `event_to_token` writes the chord back; `input_lint` E06 accepts only well-formed chords;
+  `UiKeyCap` draws it as "Ctrl+F1". A plain-key action (F1) still matches a chord press unless matched exactly, so a
+  scene checks the chord action first (`living_valley._unhandled_input`). Chords are for developer shortcuts.
 - `gamepad` — Godot 4 `JOY_BUTTON_*` / `JOY_AXIS_*` token (using `_NEG` / `_POS` suffixes for signed stick directions),
   or `null` when accessed on gamepad via radial menu or modal tabs.
 - `mode` — `"press"` (edge-triggered), `"hold"` (continuous state / timed charge), or `"toggle"` (flips state on press).
@@ -112,7 +117,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell (Bolt / Ranged) | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | Replaces raw `KEY_G` in `inn_evening.gd` |
-| `cast_touch` | Cast Spell (Touch / Close) | `KEY_CAPSLOCK` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd`; default moved from `KEY_H` to `KEY_CAPSLOCK` (ws6b) so H is `debug_toggle_hints` alone |
+| `cast_touch` | Cast Spell (Touch / Close) | `KEY_CAPSLOCK` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd`; default moved from `KEY_H` to `KEY_CAPSLOCK` (ws6b); H is now `call_horse` |
 | `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
 | `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
 | `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
@@ -123,7 +128,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `interact` | Interact / Talk | `KEY_E` | `JOY_BUTTON_X` | `press` | no | yes | Talk to NPC, open door, use object (`inn_evening.gd`) |
-| `call_horse` | Call Horse | `KEY_BACKSLASH` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Mount/dismount = `interact`, gallop = `sprint` |
+| `call_horse` | Call Horse | `KEY_H` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Default H since the 2026-12-16 lead decision (was Backslash). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |
@@ -193,7 +198,7 @@ Every action entry in `actions[]` declares:
 | `debug_render_overlay` | Render Feature Overlay | `world`, `debug` | `KEY_F12` | `toggle` | no | `game/rendering/feature_overlay.gd:40` |
 | `debug_cycle_time` | Cycle Time of Day (Debug/Demo) | `debug` | `KEY_T` | `press` | no | `spikes/hamlet/scenes/hamlet_demo.gd:453`, `slice.gd:488` |
 | `debug_toggle_history` | Toggle Fire History (Hamlet Demo) | `debug` | `KEY_F5` | `toggle` | no | `spikes/hamlet/scenes/hamlet_demo.gd:456` |
-| `debug_toggle_hints` | Toggle Demo HUD Hints | `debug` | `KEY_H` | `toggle` | no | `spikes/hamlet/scenes/hamlet_demo.gd:459` |
+| `debug_toggle_hints` | Toggle Demo HUD Hints | `debug` | `KEY_CTRL+KEY_F1` (chord) | `toggle` | no | `hamlet_demo.gd`, `living_valley.gd`; debug builds with `--dev-shortcuts` only |
 | `debug_freecam_toggle` | Toggle Walk / Free-Fly Camera | `debug` | `KEY_TAB` | `toggle` | no | `game/scenes/dungeon/dungeon.gd:796` |
 | `debug_weather_cycle` | Cycle Weather Front (Debug) | `debug` | `KEY_R` | `press` | no | `game/scenes/slice/slice.gd:490` |
 | `debug_wind_cycle` | Cycle Wind Strength (Debug) | `debug` | `KEY_G` | `press` | no | `game/scenes/slice/slice.gd:489` |
