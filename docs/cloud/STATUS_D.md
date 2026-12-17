@@ -6,12 +6,11 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base of everything below: part 2 + safety + callers + counter + integration `11bc98df` + C's plan `d50eae6c` | `claude/cloud-d-plan` | a000b81b | merged and pushed 12:02; two lane tests need repair (next row) | `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69. Belorgard with the region off: every `load_digest_probe` line equals integration `11bc98df` but `tree` (the dungeon node at 8192) | none yet |
-| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | running since 12:07. On the base `test_region_safety` is 65/72 and `test_region_callers` stops on a script error: both tests still describe the one-page spike | - | as in the 07:45 entry |
-| 2 region plan as the world | `claude/cloud-d-plan` (finishing on `claude/cloud-d-drawcalls2`) | a000b81b | built; its doc `PLAN_WORLD.md`, the far ring's haze and a look at the dumps are being finished | as the base row | to come with the doc |
-| 3 draw calls: far trees per 256 m, far ground, undergrowth as instances | `claude/cloud-d-drawcalls2` | - | running since 12:07 | - | - |
-| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | - | running since 12:07 | - | - |
-| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | - | running since 12:07 | - | - |
+| base of everything below: part 2 + safety + callers + counter + integration `5b5e526d` + C's plan `da27fa6b` | `claude/cloud-d-plan` | 6e5d692b | merged and pushed 12:25, **not yet compiled or tested here** (the toolchain is still building in the new container); two lane tests still need repair (next row). Do not merge yet | at `a000b81b`: `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69 | none yet |
+| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | restarted 12:26 (the 12:07 run died with its container, nothing of it was pushed) | - | as in the 07:45 entry |
+| 3 draw calls: far trees per 256 m, far ground seen from 400 m to the horizon, undergrowth as instances; `PLAN_WORLD.md` | `claude/cloud-d-drawcalls2` | - | restarted 12:26 (as above, nothing survived) | - | - |
+| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | df9d35e8 | pads in the cell pass and the kernel pushed 12:18 by the old helper; taken up again once that tip is 20 minutes quiet | - | - |
+| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | 3666ce04 | footsteps pushed 12:21 by the old helper; taken up again once that tip is 20 minutes quiet | - | - |
 
 ## Log
 
@@ -125,3 +124,18 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   dungeon node's origin (8192 for 1400). Windowed mesh and MultiMesh digests are still owed by the PC.
 - Four agents started, one worktree each (table above). `voxel_overworld.gd` is split by function between two of them: flora, far
   trees and far ring (draw calls) and craft, boundaries and site plans (pads); the kernel has one owner (pads).
+
+### 2026-12-17 12:27 UTC (third session)
+- Session started 12:23 in a new container. INBOX_D to the 12:23 takeover note read. The toolchain is building from nothing
+  (godot-cpp, both extensions), so nothing below is compiled or tested yet.
+- **`claude/cloud-d-plan` `6e5d692b`** = `a000b81b` + integration `5b5e526d` + `claude/cloud-c-region` `da27fa6b`. Conflicts:
+  - `voxel_overworld.gd`, far ring: the region's extent and haze arguments kept, with integration's new side shade (0.985 for 0.9)
+    and its `_ring_colour` comment; `water_material()` kept beside the new falls spray comment. With the region off the ring's
+    arithmetic is `i * 8 - 1024` as on integration, to be proved by the digest once Godot runs here.
+  - `docs/FORK_DRIFT.md`: integration's copy kept.
+- `claude/cloud-d-safety2` and `claude/cloud-d-drawcalls2` never reached the remote, so both lanes restart from `6e5d692b`:
+  safety on Opus, draw calls and the far ring on Fable. The far ring is now designed to be seen from 400 m to the horizon
+  (12:23 note). `claude/cloud-d-pads` (12:18) and `claude/cloud-d-readers` (12:21) have fresh tips from the old helpers; I look
+  again at 12:41 and continue them from whatever is there.
+- From C's review, given to the safety lane: `RegionPlaces.hamlet_places` must match plan hamlets by `settlement_id`, never by
+  roster index.
