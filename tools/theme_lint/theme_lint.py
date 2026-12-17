@@ -58,14 +58,16 @@ BRANCH_LIT = re.compile(r"(?:==|!=)\s*&?\"(" + "|".join(THEME_IDS) + r")\"|&?\"(
 
 
 def load_terms(path: Path = TERMS) -> dict:
-    """{'groups': {name: (category, compiled regex)}, 'scopes': {...}, 'report_only': {...}}"""
+    """{'groups': {name: (category, compiled regex)}, 'scopes': {...}, 'report_only': {...}, 'other_senses': [regex]}"""
     doc = json.loads(path.read_text(encoding="utf-8"))
     groups = {}
     for name, g in doc["groups"].items():
         words = sorted({t.lower() for t in g["terms"]}, key=lambda s: (-len(s), s))
         rx = re.compile(r"(?<![a-z])(" + "|".join(re.escape(w) for w in words) + r")(?![a-z])")
         groups[name] = (g["category"], rx)
-    return {"groups": groups, "scopes": doc.get("scopes", {}), "report_only": doc.get("report_only", {})}
+    senses = [re.compile(s) for s in doc.get("other_senses", {}).get("patterns", [])]
+    return {"groups": groups, "scopes": doc.get("scopes", {}), "report_only": doc.get("report_only", {}),
+            "other_senses": senses}
 
 
 def split_line_gd(line: str, state: dict) -> tuple[str, list[str]]:
@@ -186,6 +188,8 @@ def scan_text(text: str, suffix: str = ".gd", terms: dict | None = None) -> list
             if lit.startswith("#") and HEX_LIT.fullmatch(lit) and not _grey_hex(lit):
                 hits.append((n, "palette", "hex", lit))
                 continue
+            for rx in terms.get("other_senses", ()):
+                low = rx.sub(" ", low)   # a listed word in another sense ("lower-case letters") is not the theme's word
             seen = set()
             for gname, (cat, rx) in terms["groups"].items():
                 for m in rx.finditer(low):

@@ -1,11 +1,15 @@
 # Lane c-theme: theme audit, theme lint, theme-data callers (B5 / M10)
 
-Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Third session (the first two were cut off by usage
-limits). Contains `claude/overhaul-integration` @ `11bc98df`.
+Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Fourth session (the earlier ones were cut off by usage
+limits or a lost container). Contains `claude/overhaul-integration` @ `aa8059c2`.
 
 ## State
 
-Done for this round. Audit (`AUDIT.md`, machine counts in `FINDINGS.md`) spot-checked a second time at `11bc98df`
+Done for this round. Fourth session: merged integration `5b5e526d`, `e5dcbf03` and `aa8059c2` (one conflict,
+`hamlet_schedule.gd`, below), re-measured the lint against each head (this branch adds no finding in any scope;
+integration added palette +3/-1 and noun +1, listed in `baseline.json` "raised"), checked the lint (planted noun,
+model kinds, 20-hit spot-check, one word-sense false positive fixed), reran the fantasy digest on the new head
+(identical), ran the gates below and a trial merge with c-packs. Third session: Audit (`AUDIT.md`, machine counts in `FINDINGS.md`) spot-checked a second time at `11bc98df`
 and grown (findings 39-44); lint (`tools/theme_lint/`) names each new case as `file:line` with what to do instead and
 ratchets (a lower count must be locked in); planner and quest-director text moved to theme data with a digest test
 that proves fantasy output is byte-identical to integration; a fixture theme proves the moved tables' output carries
@@ -37,6 +41,13 @@ no fantasy word.
   "a prize", "%s: %s"), never fantasy words.
 - (this session) Hamlet non-home types (`well`, `wayside_shrine`, `barn`; finding 40) are left until a theme can
   place its own building types at all (finding 7): moving them alone changes nothing a theme can reach.
+- (fourth session) `terms.json` "other_senses": narrow phrases where a listed word has a neutral sense ("lower-case
+  letters, digits", "letter case") are blanked before matching. Found at the c-packs trial merge (5 false T01 on its
+  id validation messages); no count on this branch moved.
+- (third session, at its `aa8059c2` merge, after the fourth session's commits were merged in) Integration's new
+  hamlet `WORK_ORDER` table (trade -> work site, `d2a5bfab`) is **moved** verbatim to `structures/hamlet_roles.json`
+  (`work_order`) and read through `HamletTheme.work_order(role, fallback)`; `WORK_ORDER_DEFAULT` stays in code
+  (site kinds only, no theme word). Finding 45 fixed; the +1 `bard` raised at the merge is back to 0.
 - (this session) Commit trailers name the model that wrote them (Claude Opus 5.5), per the session's attribution
   instruction, instead of the "Fable 5.2" line in `LANE_RULES.md`; the `Claude-Session` line is the same.
 
@@ -45,15 +56,24 @@ no fantasy word.
 | Severity | Ranked findings | Fixed | Owed in PC-owned files | Owed later (design / other lanes / C++) | Accepted |
 |---|---|---|---|---|---|
 | S1 | 11 (1-9, 39, 43) | 4 (1, 2, 3 except the PC HUD file, 5) | 0 (the HUD half of 3 is listed under PC lead) | 7 (4 c-packs, 6, 7, 8, 9, 39, 43 at the c-packs merge) | 0 |
-| S2 | 18 (10-22, 31, 33, 36, 37, 40; 19 = 34) | 4 (19/34 residents and schedule, 20, 31, 33) | 5 (10, 11, 15, 22, 37) | 9 (12, 13, 14, 16, 17, 18, 21, 36, 40) | 0 |
+| S2 | 19 (10-22, 31, 33, 36, 37, 40, 45; 19 = 34) | 5 (19/34 residents and schedule, 20, 31, 33, 45) | 5 (10, 11, 15, 22, 37) | 9 (12, 13, 14, 16, 17, 18, 21, 36, 40) | 0 |
 | S3 | 13 (23-30, 32, 38, 41, 42, 44; 24 = 35) | 4 (24/35 tag labels, 25, 32 director part, 44) | 3 (26, 27, 38) | 5 (23 and the month names of 24, 28, 29, 41, 42) | 1 (30) |
-| **all** | **42** | **12** | **8** | **21** | **1** |
+| **all** | **43** | **13** | **8** | **21** | **1** |
 
 - Lint (gated scopes): 10,587 at the lint's start (`3dd7b6eb`) -> 11,002 at the end of the second session (merges and
   one word-list growth) -> 10,986 after this session's fixes -> **12,692** after the word-list growth (measure, not
-  code) -> unchanged by the `11bc98df` merge. All scopes: 15,822 findings in 239 files.
+  code) -> unchanged by the `11bc98df` merge -> **12,694** at `5b5e526d` (integration: palette +3 in
+  `voxel_craft.gd:21` ember coals, -1 in `voxel_overworld.gd` falls mist) -> unchanged by `e5dcbf03` -> **12,695** at
+  `aa8059c2` (integration: noun +1, `hamlet_schedule.gd:41` `&"bard"` in `WORK_ORDER`) -> **12,694** with `WORK_ORDER`
+  moved to theme data (45). All scopes: 15,863 findings
+  in 240 files here; 16,137 on a clean `aa8059c2` checkout. Per file and category this branch is never above
+  integration (checked at all three heads).
 - New hardcoded findings brought by integration merges into this branch: `7470334e` and `38811281` (second session,
-  finding 38, listed in `baseline.json` "raised"); `11bc98df`: **none** (its code is in `game/scenes`, audit-only).
+  finding 38, listed in `baseline.json` "raised"); `11bc98df`: **none** (its code is in `game/scenes`, audit-only);
+  `5b5e526d`: `game/world/grammar/voxel_craft.gd:21` palette +3 (`#e8540f`, `#c2400e`, `#8e2c0a`, the `ember` coal
+  group), `game/world/grammar/voxel_overworld.gd` palette -1; `e5dcbf03`: none gated (`game/scenes/launcher.gd` rule +2,
+  `game/scenes/inn/inn_evening.gd` noun +32, audit-only); `aa8059c2`: `game/world/hamlet/hamlet_schedule.gd:41` noun +1.
+  For the PC lanes: all of these are look or trade tables in PC-lane work, owed after Phase A (finding 38; 45 was moved to theme data at the merge).
 
 ## Fixes
 
@@ -81,13 +101,13 @@ no fantasy word.
     `claude/overhaul-integration` @ `11bc98df`** (before any move of this lane), with the same script; the branch
     produces the same four hashes, and the dumps were also compared byte for byte (3.8 MB). The first and second
     sessions' moves (31-33, 25) are covered by the same digest.
-  - `res://themes/tests/test_theme_data.gd` (core list): 44 checks. New this session: under the prehistoric fixture
+  - `res://themes/tests/test_theme_data.gd` (core list): 46 checks (two for the hamlet work-site order). New this session: under the prehistoric fixture
     theme, 584 strings the callers make from the moved tables (QuestDirector complications, fallback beats and
     world-settled causes; M5 resolution options for all 14 kinds, moot solvers and callbacks; every contract
     archetype's shown text, clues, rumour line and issuer fallback; chronicle tag labels; quest names; hamlet groups;
     furnish table) contain **no word of `tools/theme_lint/terms.json`**; the same scan finds them under fantasy.
     The fixture (`game/themes/tests/fixtures/prehistoric/`) now has every key the callers read.
-  - `tools/theme_lint/tests` (20): self-tests on scratch copies of real gated files: a new noun fails with
+  - `tools/theme_lint/tests` (21): self-tests on scratch copies of real gated files: a new noun fails with
     `file:line`, the word and what to do instead; the same words in a comment, a doc comment or behind the pragma
     pass; removing a baselined finding fails with "run shrink", and putting it back after the shrink fails again;
     theme data (`data/themes/<theme>/`, `game/themes/<theme>/`), fixtures and test files are not read; the
@@ -135,6 +155,35 @@ Read at `origin/claude/cloud-c-packs` @ `3566a736` (`game/core/data_packs.gd`, `
      `themes.structures.furnish_archetypes` (map `types`), `themes.structures.hamlet_roles` (maps
      `building_groups`, `resident_roles`), `themes.chronicle.tags` (map `labels`). Lists in these files are
      seeded-pick pools: order is behaviour.
+- **Trial merge, fourth session** (scratch worktree, not pushed): c-packs `6b078d18` into this branch at `76404eac`
+  (integration `e5dcbf03`); rechecked with `git merge-tree` against c-packs `53d2d4c7` (integration `aa8059c2`) at
+  `6b9dd067`: the same three files.
+  - Textual conflicts, all "both appended here": `docs/SAVES.md` (keep both `none:data-loader` rows, ours
+    `theme_data.gd`, theirs `data_packs.gd`); `tools/ci/data_tools_ci.sh` (keep both header blocks and both gate
+    blocks; renumber ours `(21) theme_lint` to `(23)`, theirs are `(21) datalint`, `(22) mod_lint`);
+    `docs/FORK_DRIFT.md` (take either, then `fork_drift.py --root . --write-doc docs/FORK_DRIFT.md`). Every code file
+    merges cleanly (`quest_data.gd`, `m5_quest_catalog.gd`, `structure_registry.gd`, `ui_skin.gd`,
+    `world_codex_model.gd`, the `.ps1`).
+  - Earlier semantic conflict 1 (finding 43, `data_packs.gd:21`) is **gone**: c-packs marked the line itself.
+    Earlier conflict 2 (registry rows for this lane's 7 theme documents) is **half done**: c-packs added the rows, but
+    six of them (`themes.quests.names`, `.resolution_branches`, `.director_prose`, `themes.structures.furnish_archetypes`,
+    `.hamlet_roles`, `themes.chronicle.tags`) have no `"collections"` key, and `tools/mod_lint/tests/test_mod_lint.py`
+    `test_spec_collections_exist_with_unique_ids` reads `reg["collections"]`: in the merged tree it fails with
+    `KeyError: 'collections'` (in c-packs alone those files do not exist, so it passes). **Fix at the merge**: give the
+    six rows `"collections": []` (their values are strings or lists, not object rows, so no map collection fits; only
+    `emergent_contracts` has object rows, and its row already lists `specs`, `clues`, `anchors`). With that: mod_lint
+    tests 152/152, parity fixture up to date, datalint tests 122/122, theme_lint check 0 errors (12,694 at that head),
+    theme_lint tests 21/21.
+  - New false positive found and fixed on this branch: `letter`/`letters` fired 5 T01 on c-packs' id validation
+    messages in `game/core/packs/` ("lower-case letters, digits"); `terms.json` "other_senses" now blanks them.
+  - Godot in the merged tree (imported, `run_godot_headless_ci.sh --only`): `test_theme_data` PASS,
+    `test_theme_fantasy_digest` PASS (4/4 sections identical through the layered `DataRoot`), `test_data_packs`
+    **493/494**: `themedoc.pack_patches_theme_document_by_key` fails (a pack's key patch of
+    `themes/stoneage/quests/nouns.json` under theme `stoneage`). Not explained yet: that check copies
+    `data/themes/fantasy/quests/` (which on this branch has 4 more documents) and `data/packs/` into a scratch data
+    root; the run used the `"collections": []` rows above. A rerun with c-packs' own `registries.json` waited 30+ min
+    for a Godot slot and was stopped. Owed by the merger (or c-packs): rerun `test_data_packs` alone in the merged
+    tree; if it still fails, the merge must not land until it is understood.
 - Not duplicated here: no layering, pack discovery or validation in `ThemeData`; its JSON read is the one
   `DataRoot.load_json` call above.
 

@@ -45,6 +45,15 @@ def test_word_boundaries_and_separators():
     assert cats('var a := "inn2"\n') == [(1, "noun")]  # digits separate
 
 
+def test_other_senses_blank_only_the_neutral_phrase():
+    # 'letter' as in the alphabet (c-packs' id validation messages) is not the theme's written letter
+    assert cats('var e := "pack id: lower-case letters, digits and \'_\', starting with a letter"\n') == []
+    assert cats('var e := "%s and %s differ only by letter case"\n') == []
+    assert cats('var e := "id is not allowed (letters, digits, \'_\')"\n') == []
+    # the theme's sense still counts, also next to a blanked phrase
+    assert cats('var e := "A half-burned letter naming folk"\n') == [(1, "rule")]
+    assert cats('var e := "a letter of marque, upper-case letters only"\n') == [(1, "rule")]
+
 def test_res_paths_only_checked_for_theme_path():
     assert cats('const S := preload("res://world/dungeon_inn.gd")\n') == []
     assert cats('const S := "res://themes/fantasy/fantasy_adapter.gd"\n') == [(1, "path")]

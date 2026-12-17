@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -711,11 +711,19 @@
   },
   "raised": [
     {
-      "at": "aa8059c2 merge (b84273c2 prod-first-look round two, PC lane)",
+      "at": "aa8059c2 (prod-scenes round four, PC lane; merged into this lane with the hamlet_schedule.gd conflict resolved)",
       "files": {
-        "game/world/grammar/voxel_craft.gd": "palette +3 (the 'ember' coal ramp, line 21)"
+        "game/world/hamlet/hamlet_schedule.gd": "noun +1 (line 41: &\"bard\" in the new WORK_ORDER trade -> work-site table; the table's other role ids are not in terms.json); then moved verbatim to structures/hamlet_roles.json work_order (AUDIT finding 45, fixed): back to 0"
       },
-      "why": "new player-facing look from a PC lane merge; owed after Phase A (docs/prod/theme/AUDIT.md finding 38). Same merge: voxel_overworld.gd palette -1 (196681c3); hamlet_schedule.gd's new WORK_ORDER (d2a5bfab, noun 'bard') moved to structures/hamlet_roles.json at the merge."
+      "why": "merged integration code (12694 -> 12695); this lane adds none; owed: WORK_ORDER belongs in data/themes/<theme>/structures/hamlet_roles.json next to resident_roles (docs/prod/theme/AUDIT.md finding 45)"
+    },
+    {
+      "at": "5b5e526d (prod-first-look round two, PC lane; merged into this lane at 8c2b05ac)",
+      "files": {
+        "game/world/grammar/voxel_craft.gd": "palette +3 (line 21: the 'ember' coal group #e8540f, #c2400e, #8e2c0a under the fire ring's flame)",
+        "game/world/grammar/voxel_overworld.gd": "palette -1 (the falls mist ramp Color(0.93, 0.97, 1.0) left for falls_mist.gdshader)"
+      },
+      "why": "merged integration code (net +2, 12692 -> 12694); this lane adds none; owed after Phase A (docs/prod/theme/AUDIT.md finding 38)"
     },
     {
       "at": "38811281 (prod-scenes, P3 combat-feel: PC lanes)",
