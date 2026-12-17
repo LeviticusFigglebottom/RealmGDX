@@ -1,5 +1,20 @@
 # Cloud C verify lane: full headless gates on Linux
 
+## Summary (session 4, from 12:27 UTC 2026-12-17; this session's own runs unless marked)
+
+Rows marked *(helper)* came from the older helper of session 3 (commit `da80c78c` and before); all other rows in this
+table are this session's runs. The box rebooted at about 12:23 UTC: the shared toolchain cache was rebuilt from scratch
+and the session-3 log/baseline files outside git were lost, so session-3 numbers stand only as written below.
+
+| Head / tip | core (N/M) | data_tools | overhaul_checks | full | Notes |
+|---|---|---|---|---|---|
+| integration `5b5e526d` (baseline) | waiting for the toolchain rebuild | **56/56** (55 + the new script_error_check gate) | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | after steps 1-4 | runner with the script-error rule (F8) |
+| integration `11bc98df` *(helper)* | 84/114 done, 0 exit failures; 1 script-error failure (test_valley_load_stress, F11) | 55/55 | exit 0, pytest 67/67 | - | superseded by 5b5e526d |
+| prod-combat-feel `184b168b` | - | 54/55 | - | - | fork_drift doc (1461 -> 1463) |
+
+Trial merge on `5b5e526d`: see "F12" below (7 unmerged tips; prod-ui, prod-mount-b, prod-scenes, prod-first-look are
+contained in integration).
+
 ## Summary (session 3, 2026-12-17, newest first)
 
 | Time (UTC) | Head / tip | Gate | Result | Failures |
@@ -299,3 +314,42 @@ once before calling it, but that is the owner's call; not changed here.)
   | test_valley_load_stress | 187b7e51, d1a0c32f | `SCRIPT ERROR: Static variable does not exist anymore. ...` at `LoadTrace.wait_group (res://core/load_trace.gd:28)` (F11) |
 
   (Updated as the baseline core and full runs finish.)
+
+## Session 4 findings
+
+### F12. Trial merge of the unmerged PC tips onto integration `5b5e526d` (tips fetched 12:28 UTC)
+
+Already contained in integration (`git merge-base --is-ancestor`): prod-ui `07f8be36`, prod-mount-b `7460c522`,
+prod-scenes `e1295387`, prod-first-look `a0727cc2`. Unmerged: combat-feel `184b168b`, creator `e1f296b8`, perf
+`bc09d726`, creatures `9925c8f8`, people `7d280d6c`, combat-anim `1abcc06f`, weapons `38514ecc`.
+Sequential merge in that order in a throwaway detached worktree (never pushed), a conflicting tip aborted and skipped;
+then every pair (`git merge-tree` on integration + A, then B).
+
+- Clean, alone and in sequence: **combat-feel, creator, perf, creatures** (on top of each other too). The F7/F7b
+  conflicts (cartography toasts, notice headings, inn barks, the voxel_rig.gd CRLF rewrite) are gone: those tips have
+  since merged integration, and voxel_rig.gd no longer conflicts with any tip.
+- **creatures x people** (and so creatures x combat-anim and x weapons, which carry the same horse change); detail
+  because creatures is not in the land-together group:
+  1. `game/mounts/horse_body.gd`, `_set_frame(f)`: creatures only stores `_frame = f` (her body is drawn by the
+     creature builder, no mesh per frame); people/weapons return early on an unchanged frame and swap
+     `_mesh.mesh = AiVoxelModels.mesh(MODEL + "_" + f)`. Suggested: creatures' body (no mesh swap, `_mesh` is gone on
+     creatures) and keep the early return `if f == _frame: return`.
+  2. `game/mounts/horse_body.gd`, `_place_rider()`: creatures takes `seat_world()` as is ("her back carries the seat:
+     it rises and pitches with the gait") and afterwards eases `_hip_h` toward the *posed* hips' height; people/weapons
+     measure `_hip_h` from the rig's *rest* pose before placing ("not the posed hips: the rise of the posting trot ...
+     must not be undone") and add their own saddle bounce `_bob` per gait. Suggested: people's rest-pose `_hip_h`
+     (creatures' posed-hips lerp would flatten the posting trot the animator draws), creatures' plain `seat_world()`
+     and no `_bob` (creatures' seat already moves with the gait; both would bounce the rider twice). Needs a riding
+     frame check on the PC (trot and gallop, side view).
+  3. `docs/STYLE_RULES.md`, end of file: creatures adds `## 14. Animals`, people adds `## 15. People` at the same
+     place. Suggested: keep both, 14 then 15.
+- **Land-together group (weapons, people, combat-anim), being settled on the PC; brief:**
+  - integration x combat-anim and x weapons: `game/actors/player/player_controller.gd` `_update_vm()`, the
+    `vm.set_shown(...)` condition. Integration (`b84273c2`, first-look round two) added
+    `(cam.is_current() or not cam.is_inside_tree())` (hands only before the player's own lens, not in a talk lens);
+    combat-anim/weapons added the riding case (`actor.is_riding()`, hidden while `actor.anim.mount_active()`).
+    Resolution: one condition with both terms.
+  - people x combat-anim: `game/rig/rig_animator.gd` (hunks near `_bow_tremble()` and `_mirror()`),
+    `game/rig/rig_stances.gd` (`ATTACKS`), `game/rig/styles/brute.tres` and `default.tres` (pose values, e.g.
+    `heavy_overhead_wind` hand_r / lower_arm_r). people x weapons: the same minus rig_stances.gd. Pose tables
+    are data both sides retuned: take one side's poses and re-check the frames.
