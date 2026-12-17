@@ -155,6 +155,8 @@ func _turn() -> void:
 	_look(at + Vector3(0, -0.1, 0), hb.heading + PI * 0.5, 2.0, 0.1, 45.0)
 	await _frames(3)
 	await _shot("turn_tack")
+	ValleyMounts.of(lv).dismount(lv.local_slot, true)      # on foot for whatever part comes next
+	await _frames(10)
 
 
 ## Every gait, ridden with the real keys along the south road, from a camera that keeps beside her.

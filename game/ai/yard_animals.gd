@@ -51,6 +51,7 @@ var _crowds: Dictionary = {}       # species -> CreatureCrowd
 var _night := [0, 0]
 var _draw_m := 110.0
 var _shadow_m := 28.0
+var _shadow_of: Dictionary = {}     # species -> metres, where its habit says otherwise ("shadow_m")
 var _trunks := PackedVector2Array()
 var _horses := PackedVector2Array()  # every horse standing in the world (group "horses")
 var _torn_down := false
@@ -100,6 +101,8 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 		b.id = AiData.key_id("%s/%d" % [String(f["id"]), i])
 		b.species = String(f["species"])
 		b.habit = habit
+		if habit.has("shadow_m"):
+			_shadow_of[b.species] = float(habit["shadow_m"])
 		b.home = centre
 		b.radius = float(f.get("radius_m", 5.0))
 		if not coats.is_empty():
@@ -319,7 +322,7 @@ func tick(dt: float, threats: Array) -> void:
 	for sp: String in _crowds:
 		var c := _crowds[sp] as CreatureCrowd
 		total += c.finish()
-		var casts := float(near_of.get(sp, INF)) < _shadow_m
+		var casts := float(near_of.get(sp, INF)) < float(_shadow_of.get(sp, _shadow_m))
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	counts["drawn"] = total
 	counts["greeting"] = greeting
