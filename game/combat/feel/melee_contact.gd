@@ -18,6 +18,7 @@ extends RefCounted
 const BITE_M := 0.06            # how deep the edge is in the body when the blow lands (the pose the hit-stop holds)
 const SAMPLES := 6              # poses tested per physics tick of the strike
 const PASSED_M := 0.04          # the edge has drawn this much away from its closest pass: it has gone by
+const MISS_M := 0.45            # a strike whose edge never came nearer than this is a miss, whatever the reach rule says
 const FP_MID := 0.5             # share of the strike's arc (RigCombatMotion.key_at) at the middle key
 const FP_THRUST := 0.8          # ... a thrust lands near full extension
 
@@ -112,6 +113,10 @@ static func step(actor: RigActor, rec: Dictionary, row: Dictionary, t0: float, t
 			break
 	if not last:
 		actor._pose_at(tb)
+		return false
+	if float(rec.gap) > MISS_M:
+		actor._pose_at(tb)
+		rec.over = true
 		return false
 	rec.ct = best_ct if best_ct >= 0.0 else ta       # closest pass on an earlier tick: hold the pose nearest to it
 	actor._pose_at(float(rec.ct))

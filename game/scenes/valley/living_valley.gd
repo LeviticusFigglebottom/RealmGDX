@@ -2942,7 +2942,10 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 		return {}
 	var hero := player_actor.global_position
 	var chest := hero + Vector3(0.0, 1.10, 0.0)
-	var face := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+	# Where the blade goes: the way the body points during its strike (the aim, before that).
+	var striking := player_actor.fsm != null and player_actor.fsm.state == ActionFSM.State.ACTIVE
+	var yaw := player_actor.rotation.y if striking else player_actor.face_yaw
+	var face := Vector3(sin(yaw), 0.0, cos(yaw))
 	var fp := player_ctrl != null and player_ctrl.view == &"fp"
 	if fp:
 		var cf: Vector3 = _player_aim_ray()["forward"]
@@ -3006,6 +3009,11 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if MeleeContact.step(actor, _swing_rec, row, t0, t1, a1, fp):
 		last_melee_swing["contact_gap_m"] = float(_swing_rec["gap"])
 		last_melee_swing["contact_clip_t"] = float(_swing_rec["ct"])
+		if not row.is_empty():
+			var t_feet: Vector3 = row.get("feet", row["point"])
+			var off := Vector2(t_feet.x - actor.global_position.x, t_feet.z - actor.global_position.z)
+			last_melee_swing["contact_dist_m"] = off.length()
+			last_melee_swing["contact_off_deg"] = rad_to_deg(angle_difference(actor.rotation.y, atan2(off.x, off.y)))
 		_land_melee_swing(_swing_ctx, row, _swing_rec["point"] as Vector3)
 
 

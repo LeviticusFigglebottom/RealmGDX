@@ -1596,6 +1596,7 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"point": pos + Vector3(0.0, h * 0.68, 0.0),
 			"height": h,
 			"valid": bool(t.get("alive", false)) and present and state != "yielded",
+			"fallen": state == "defeated" and float(t.get("corpse_t", -1.0)) > 0.0,
 			"kind": kind,
 			"name": String(t.get("display_name", kind.capitalize())),
 			"hp": float(t.get("hp", 0.0)),
@@ -1824,7 +1825,7 @@ const _ATTACK_DAMAGE_MULT := {
 	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
 }
 ## A fighter never walks into the body it is fighting: it stops this far from its target's feet.
-const _MIN_GAP_M := 1.0
+const _MIN_GAP_M := 1.2
 ## A nip is a short snap forward from the flank (the lunge's 2.5 m is in combat_enemies.json).
 const _NIP_HOP_M := 0.7
 const _CORPSE_S := 40.0             # P3: a fallen fighter lies this long (its loot beside it), then fades into the ground

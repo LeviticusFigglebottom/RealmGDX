@@ -410,6 +410,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"point": pos + Vector3(0.0, h * 0.6, 0.0),
 			"height": h,
 			"valid": bool(rec.alive) and not lurking,
+			"fallen": not bool(rec.alive),
 			"lurking": lurking,
 			"telegraph_valid": bool(rec.alive) and winding,
 			"kind": String(rec.species),

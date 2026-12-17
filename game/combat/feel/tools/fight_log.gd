@@ -21,6 +21,7 @@ extends SceneTree
 ##             openings (recover, reeling) and ripostes every parry.
 ## The fight ends in a win (every foe down; Ser Aldric yields), a loss (the hero is downed) or a loss on time.
 
+const AIM_RATE := 9.0
 const DT := 1.0 / 60.0
 const STRIP_PRE := 7              # frames of a strip before its event (0.23 s: the coil and the strike)
 const STRIP_FRAMES := 20          # frames per strip, every STRIP_STEP rendered frames (30 a second)
@@ -43,6 +44,9 @@ var _summary: Array[Dictionary] = []
 var _tmp_root := ""
 
 # per run
+var _aim := 0.0
+var _aim_hold := 0.0
+var _aim_n := 0
 var _t := 0.0
 var _events: Array[Dictionary] = []
 var _prev_state: Dictionary = {}
@@ -504,6 +508,9 @@ func _pull_hooks(hooks: CombatFeelHooks) -> void:
 					"hitstop_ms": int(h.hitstop_ms), "kick": snappedf(float(h.kick_deg), 0.01), "shake": snappedf(float(h.shake), 0.01),
 					"vfx": h.vfx, "audio": h.audio, "word": h.word, "hit_kind": h.kind,
 					"gap_cm": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_gap_m", 9.0)) * 100.0, 0.1),
+					"dist": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_dist_m", -1.0)), 0.01),
+					"off_deg": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_off_deg", 0.0)), 1.0),
+					"dir": String(_lv.player_actor.fsm.dir),
 					"clip_t": snappedf(float((_lv.get("last_melee_swing") as Dictionary).get("contact_clip_t", -1.0)), 0.001)})
 				if _frames:
 					var k := "kill" if bool(h.kill) else ("riposte" if bool(h.riposte) else ("stagger" if bool(h.staggered) else ("heavy_hit" if bool(h.heavy) else "hit")))
@@ -562,7 +569,16 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 	if policy != "careless" and not threat.is_empty():
 		var thp: Vector3 = threat.get("feet", threat.get("pos", hero))
 		face = Vector3(thp.x - hero.x, 0.0, thp.z - hero.z)
-	a.call("command", &"look", {"yaw": atan2(face.x, face.z)})
+	# A hand turns the view, it does not cut: at most AIM_RATE, and a beat on whoever just fell.
+	var want := atan2(face.x, face.z)
+	if alive.size() < _aim_n:
+		_aim_hold = 0.4
+	_aim_n = alive.size()
+	_aim_hold -= DT
+	if _aim_hold <= 0.0:
+		_aim = wrapf(_aim + clampf(angle_difference(_aim, want), -AIM_RATE * DT, AIM_RATE * DT), -PI, PI) if _t > 0.1 else want
+	face = Vector3(sin(_aim), 0.0, cos(_aim))
+	a.call("command", &"look", {"yaw": _aim})
 	if _view == &"fp":
 		var pcv: Variant = _lv.get("player_ctrl")
 		pcv.set("cam_yaw", atan2(face.x, face.z) + PI)      # first person: the eye looks where the hero faces

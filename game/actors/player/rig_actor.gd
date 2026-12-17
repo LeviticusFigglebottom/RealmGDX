@@ -619,6 +619,8 @@ func _move(dt: float) -> void:
 	if not is_down() and sitting == &"" and not yielded:
 		var yaw_err := angle_difference(rotation.y, face_yaw)
 		var omega := clampf(turn_rate * 1.15, 4.0, 48.0)
+		if strike_host.is_valid() and fsm != null and fsm.state == ActionFSM.State.WINDUP:
+			omega = maxf(omega, 30.0)           # P3: the hero has turned to his aim before the strike leaves
 		var x := -yaw_err
 		var e := exp(-omega * dt)
 		var c1 := x
