@@ -155,6 +155,7 @@ def resolve_one(doc: dict, arch: dict, prof: str) -> dict:
         "family": arch["family"],
         "profile": prof,
         "reach_m": arch["reach_m"],
+        "thrust_reach_m": arch.get("thrust_reach_m"),
     }
     if "arc_deg" in fam:
         out["arc_deg"] = fam["arc_deg"]
@@ -390,14 +391,24 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
             rep.add("error", "P07", "%s: a melee archetype needs reach_m" % a["key"])
             continue
         if m is not None:
-            if abs(a["reach_m"] - m["reach_m"]) > REACH_TOLERANCE_M + 1e-9:
-                rep.add("error", "P07", "%s: reach %.2f m, the voxel weapon's tip was measured at %.2f m (within %.2f)"
-                        % (a["key"], a["reach_m"], m["reach_m"], REACH_TOLERANCE_M))
+            # Cuts against cuts, thrusts against thrusts: a lunge carries the point much further than a cut.
+            for field, what in (("reach_m", "cuts"), ("thrust_reach_m", "thrusts")):
+                have, want = a.get(field), m.get(field)
+                if have is None:
+                    rep.add("error", "P07", "%s: a melee archetype needs %s" % (a["key"], field))
+                elif want is None:
+                    rep.add("warning", "P07", "%s: no %s in measured_reach.json" % (a["key"], field))
+                elif abs(have - want) > REACH_TOLERANCE_M + 1e-9:
+                    rep.add("error", "P07", "%s: %s %.2f m, the voxel weapon's tip was measured at %.2f m in its %s within 30 degrees of the aim (tolerance %.2f)"
+                            % (a["key"], field, have, want, what, REACH_TOLERANCE_M))
+            if m.get("side_reach_m") is not None and m["side_reach_m"] > m["reach_m"] + REACH_TOLERANCE_M:
+                rep.add("info", "P07", "%s: side reach %.2f m, beyond its %.2f m ahead (contact decides side hits)"
+                        % (a["key"], m["side_reach_m"], m["reach_m"]))
             arc = fam.get("arc_deg")
             if isinstance(arc, (int, float)) and m.get("arc_deg"):
                 lo, hi = m["arc_deg"]
                 swept = 2.0 * max(abs(lo), abs(hi))
-                if arc > swept + 10.0:
+                if arc > max(swept + 10.0, 30.0):      # 30 is the narrowest cone there is: a push sweeps less
                     rep.add("error", "P07", "%s: family cone %d degrees is wider than the tip sweeps (%.0f measured)"
                             % (a["key"], arc, swept))
         w = weapons.get(wid)
@@ -481,6 +492,8 @@ def markdown_table(res: dict) -> str:
             dodge = "%d f (%d ms), %.1f m %s" % (r["dodge"]["iframes_f"], r["dodge"]["iframes_ms"],
                                                 r["dodge"]["distance_m"], r["dodge"]["kind"])
             reach = "%.2f m" % r["reach_m"] if r["reach_m"] is not None else "n/a"
+            if r.get("thrust_reach_m") is not None:
+                reach += ", thrust %.2f m" % r["thrust_reach_m"]
             if prof == "fp" and r["reach_m"] is not None:
                 reach += " + 0.15"
             lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"

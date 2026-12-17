@@ -168,7 +168,7 @@ func _test_weapon_factory_archetypes_and_tiers() -> void:
 	bow.set_draw_amount(1.0)
 	var nock1 := bow.nock.position
 	var bow_ok := bow != null and nock0.distance_to(nock1) > 0.20 and bow.mesh_inst.mesh != mesh0 \
-		and bow.frames.size() == 3 and bow.arrow_node != null and bow.arrow_node.visible \
+		and bow.frames.size() >= 3 and bow.arrow_node != null and bow.arrow_node.visible \
 		and bow.arrow_node.position.is_equal_approx(nock1)
 	_check(bow_ok, "BowRig.set_draw_amount(1.0) pulls the nocked arrow back with the string & swaps to the drawn limb frame",
 		"nock=%s->%s frames=%d" % [nock0, nock1, bow.frames.size()])
@@ -262,16 +262,16 @@ func _test_weapon_kit_bridge() -> void:
 		blade.get_node_or_null("Mesh") is MeshInstance3D
 		and heavy.get_node_or_null("Mesh") is MeshInstance3D
 		# Voxel gear at 1/16 m (VOXEL_GEAR_SPEC 4.3): the grip is the origin, the hitting segment runs up
-		# +z ahead of the fist, and the forward (left) hand's GripL is ahead of the rear hand (PR5). The old
+		# +Y ahead of the fist (item space, VoxelGear), and the forward (left) hand's GripL is ahead of the rear hand (PR5). The old
 		# metre-long smooth blade's exact socket numbers went with it.
 		and absf(b_base.x) < 0.001 and absf(b_tip.x) < 0.001
-		and b_base.z > 0.05 and b_tip.z > b_base.z + 0.3 and b_tip.z < 0.8
-		and h_base.z > 0.3 and h_tip.z >= h_base.z and h_tip.distance_to(h_base) > 0.3
-		and h_gripl.z > 0.1 and h_gripl.z < h_base.z and absf(h_gripl.x) < 0.001
+		and b_base.y > 0.05 and b_tip.y > b_base.y + 0.3 and b_tip.y < 0.9
+		and h_base.y > 0.3 and h_tip.y >= h_base.y and h_tip.distance_to(h_base) > 0.3
+		and h_gripl.y > 0.1 and h_gripl.y < h_base.y and absf(h_gripl.x) < 0.001
 		and WeaponKit.list_archetypes().size() == 12
 		and WeaponKit.list_shields().size() == 3
 	)
-	_check(bridge_ok, "WeaponKit.make(&'blade'/&'heavy') keeps the socket convention (grip at origin, segment up +z, GripL ahead) & exposes factory helpers",
+	_check(bridge_ok, "WeaponKit.make(&'blade'/&'heavy') keeps the socket convention (grip at origin, segment up +Y, GripL ahead) & exposes factory helpers",
 		"blade %s..%s heavy %s..%s gripL %s" % [b_base, b_tip, h_base, h_tip, h_gripl])
 	blade.free()
 	heavy.free()

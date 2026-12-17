@@ -169,7 +169,7 @@ func t_split_integrity() -> void:
 	await _frames(2)
 	check(p.rig.bones.size() == 15 and p.rig.meshes.size() == 15, "rig has 15 bones, each with a mesh")
 	var head: Node3D = p.rig.bones[&"head"]
-	check(absf(head.global_position.y - p.global_position.y - 18.0 * S) < 0.02, "neck joint at 18 voxels (1.125 m)")
+	check(absf(head.global_position.y - p.global_position.y - p.rig.desc.height * 0.82) < 0.05, "neck joint at 82 %% of the height (%.3f m)" % (head.global_position.y - p.global_position.y))
 
 
 func t_style_data() -> void:

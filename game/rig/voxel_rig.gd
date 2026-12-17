@@ -14,7 +14,7 @@ extends Node3D
 ##                  between = on its way from the pose's own hand to it (combat-anim; was x > 0.5 = on), if it has one;
 ##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match;
 ##   z = voxels the main hand holds its weapon above the weapon's own grip: the item slides down through the
-##   fist by that much, never more than the item's own meta `grip_slide_vox` (0 for all but a staff), so a
+##   fist by that much, as far as puts the butt (meta `butt_m`, only a staff has one) on the ground, so a
 ##   walking staff's butt reaches the ground).
 ##
 ## Bind (kit figures): a figure drawn already posed (a seated patron, the hung skeleton) carries
@@ -34,14 +34,23 @@ extends Node3D
 ## clearance probe; they are never drawn. Parts moved to other render layers (set_part_layers: the local
 ## player's head, chest and arms, hidden from the 1st-person camera) bake into a second skin mesh, so the
 ## local player is two draws and everybody else one.
+##
+## The sculpted figure (game/rig/figure, FigureModel): what is drawn on that skeleton is the person sculpted in fine
+## voxels, when the sculptor knows the figure; the coarse part meshes are drawn otherwise, and stay the source of
+## hurt boxes and clearance. Faces and hands are interchangeable bones of the same mesh: set_mood(), talk(), and
+## hands that close on what they hold. Looks only: nothing in the simulation reads any of it.
 
 const S := 1.0 / 16.0
 ## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
-const GRIP_REACH := 7.75         # voxels a shoulder can put a fist from its rest joint (arm 5.5 + roll)
+const GRIP_REACH := 10.9         # voxels a shoulder can put a fist from its rest joint (arm 9.5 + roll 1.4)
+const PLANT_FULL := 2.5          # gear_ik.z at which a staff is wholly planted (RigStances._STAFF_PLANTED)
 const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
-const FIST_DROP := 1.5
+const QUIVER_AT := Vector3(-4.1, 1.4, -0.6)     # vox from the hips joint: the quiver's mouth, right hip
+const QUIVER_LEAN := 24.0                       # degrees
+const FIST_DROP := RigPhysique.FIST
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
-const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
+const SHIELD_MOUNT := Vector3(0.75, -1.9, 0.0)
+const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # a face or hand that is not showing
 ## Every built rig is in this group, so a camera can find the figures it may need to fade (ActorFader).
 const GROUP := &"voxel_rig"
 
@@ -51,6 +60,7 @@ var meshes := {}         # bone -> MeshInstance3D (hidden per-bone source mesh; 
 var sockets := {}        # name -> Node3D
 var skins: Array[MeshInstance3D] = []   # the drawn meshes (one per render-layer group)
 var height := 1.625
+var leg_k := 1.0                  # leg length against the builders' board (RigPhysique): scales hips_offset
 var eye_local := Vector3.ZERO     # the eye point in head-bone space (metres)
 var desc: Dictionary
 var bind := {}           # bone -> Basis (authored orientation); empty = neutral figure
@@ -65,11 +75,26 @@ var _skin_dirty := false
 var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
+var figure: FigureModel  # the sculpted body (null: the coarse meshes are drawn)
+var _job: FigureModel.Job
+var _full := false       # the 1/64 m meshes are the ones on the skins
+var _look_tick := 0
+var _shown_last := {}    # set -> the skeleton bone last placed for it
+var _shown := {}         # set (FigureSculpt.SETS) -> the bone showing
+var _hide: Array[int] = []              # skeleton bones to fold away at the next sync
+var _mood := &"rest"
+var _flash := &""        # a mood that passes (a blow taken), until _flash_ms
+var _flash_ms := 0
+var _talk_ms := 0
+var _actor: Node         # the RigActor this is the body of, once found
+var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
+var _grip_r := false
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
 	desc = d
 	height = d.height
+	leg_k = float(d.get("leg_k", 1.0))
 	bind = d.get("bind", {})
 	for b: StringName in bind:
 		_bind_inv[b] = (bind[b] as Basis).inverse()
@@ -88,12 +113,9 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		(_body if parent == &"" else bones[parent] as Node3D).add_child(n)
 		bones[b] = n
 		if (d.parts as Dictionary).has(b):
-			var p: Dictionary = d.parts[b]
-			var v: VoxelVolume = p.volume
-			var sz := v.get_size()
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
-			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, p.offset)
+			mi.mesh = RigPhysique.part_mesh(d.parts[b])
 			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
@@ -106,12 +128,15 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		if fist_grip and (s == &"weapon_r" or s == &"weapon_l"):
 			# One grip point for every builder (spec 5.1): the centre of the fist.
 			sn.position = Vector3(0.0, -FIST_DROP * S, 0.0)
+		if s == &"weapon_r" or s == &"weapon_l":
+			sn.basis = VoxelGear.GRIP_FRAME
 		(bones[sd[0]] as Node3D).add_child(sn)
 		sockets[s] = sn
 	if not sockets.has(&"shield_l") and bones.has(&"lower_arm_l"):
 		var sh := Node3D.new()
 		sh.name = "shield_l"
 		sh.position = SHIELD_MOUNT * S
+		sh.basis = VoxelGear.FOREARM_FRAME
 		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
 		sockets[&"shield_l"] = sh
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
@@ -120,13 +145,21 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		_parent_idx.append(RigParts.BONES.find(RigParts.PARENT[b]))
 	process_priority = 1000          # after everything that poses this frame
 	add_to_group(GROUP)
+	_look_tick = int(get_instance_id() % 16)
+	if FigureModel.usable():
+		figure = d.get("figure_model")
+		child_entered_tree.connect(_on_child)
 	_rebake()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and _skeleton.is_valid():
-		RenderingServer.free_rid(_skeleton)
-		_skeleton = RID()
+	if what == NOTIFICATION_PREDELETE:
+		if _job != null:
+			FigureModel.abandon(_job)
+			_job = null
+		if _skeleton.is_valid():
+			RenderingServer.free_rid(_skeleton)
+			_skeleton = RID()
 
 
 ## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
@@ -138,7 +171,12 @@ func _rebake() -> void:
 	skins.clear()
 	if not _skeleton.is_valid():
 		_skeleton = RenderingServer.skeleton_create()
-		RenderingServer.skeleton_allocate_data(_skeleton, RigParts.BONES.size())
+		RenderingServer.skeleton_allocate_data(_skeleton, FigureOps.bone_count())
+	_full = false
+	if figure != null and _figure_skins():
+		_show_all()
+		sync_skin()
+		return
 	var groups := {}                 # layers -> [parts]
 	for i in RigParts.BONES.size():
 		var b: StringName = RigParts.BONES[i]
@@ -152,19 +190,254 @@ func _rebake() -> void:
 		var sk := MeshInstance3D.new()
 		sk.name = "Skin" if skins.is_empty() else "Skin%d" % skins.size()
 		sk.mesh = RigBake.merge(groups[layers], true)
-		sk.layers = layers
-		sk.skeleton = NodePath("")
-		# A posed limb can reach about 0.6 m past the rest box (an overhead swing, a topple): pad the cull box.
-		sk.extra_cull_margin = 0.75
-		add_child(sk, false, Node.INTERNAL_MODE_BACK)
-		skins.append(sk)
-		# MeshInstance3D detaches any skeleton when it enters the tree, so attach after that, every time.
-		sk.tree_entered.connect(_attach_skeleton.bind(sk))
-		if sk.is_inside_tree():
-			_attach_skeleton(sk)
-		if fade > 0.0:
-			sk.set_instance_shader_parameter(&"fade", fade)
+		_add_skin(sk, layers)
 	sync_skin()
+
+
+func _add_skin(sk: MeshInstance3D, layers: int) -> void:
+	sk.layers = layers
+	sk.skeleton = NodePath("")
+	# A posed limb can reach about 0.6 m past the rest box (an overhead swing, a topple): pad the cull box.
+	sk.extra_cull_margin = 0.75
+	add_child(sk, false, Node.INTERNAL_MODE_BACK)
+	skins.append(sk)
+	# MeshInstance3D detaches any skeleton when it enters the tree, so attach after that, every time.
+	sk.tree_entered.connect(_attach_skeleton.bind(sk))
+	if sk.is_inside_tree():
+		_attach_skeleton(sk)
+	if fade > 0.0:
+		sk.set_instance_shader_parameter(&"fade", fade)
+
+
+# ---------- the sculpted figure ----------
+
+## Bone indices per render layer, in RigParts.BONES order.
+func _layer_groups() -> Dictionary:
+	var out := {}
+	for i in RigParts.BONES.size():
+		var mi: MeshInstance3D = meshes.get(RigParts.BONES[i], null)
+		var l: int = mi.layers if mi != null else 1
+		if not out.has(l):
+			out[l] = PackedInt32Array()
+		var a: PackedInt32Array = out[l]
+		a.append(i)
+		out[l] = a
+	return out
+
+
+## Draws the sculpted meshes; false when a group has none yet.
+func _figure_skins() -> bool:
+	var groups := _layer_groups()
+	for l: int in groups:
+		if not figure.base.has(FigureModel.key(groups[l])):
+			return false
+	for l: int in groups:
+		var m: ArrayMesh = figure.base[FigureModel.key(groups[l])]
+		if m == null:
+			continue
+		var sk := MeshInstance3D.new()
+		sk.name = "Skin" if skins.is_empty() else "Skin%d" % skins.size()
+		sk.mesh = m
+		sk.set_meta(&"group", FigureModel.key(groups[l]))
+		_add_skin(sk, l)
+	_use_full(true)
+	return true
+
+
+## Puts the full (or the base) meshes on the skins when they exist.
+func _use_full(on: bool) -> void:
+	if figure == null or on == _full:
+		return
+	var from: Dictionary = figure.full if on else figure.base
+	for sk in skins:
+		if not from.has(sk.get_meta(&"group", -1)):
+			return
+	for sk in skins:
+		sk.mesh = from[sk.get_meta(&"group")]
+		_attach_skeleton(sk)
+	_full = on
+
+
+## Called from _process: gets the figure made, and its full meshes when a camera is near.
+func _figure_step() -> void:
+	if _job != null:
+		if not FigureModel.finished(_job):
+			return
+		var j := _job
+		_job = null
+		if j.model == null or not j.model.ok:
+			desc["no_figure"] = true
+			return
+		figure = j.model
+		desc["figure_model"] = figure
+		_rebake()
+		return
+	if desc.get("no_figure", false):
+		return
+	if figure == null:
+		var j := _new_job(true)
+		if (desc.get("look") as NpcLook) != null and (desc.look as NpcLook).archetype == &"hero":
+			j.run()                      # somebody is looking at this one, always: no frame of the coarse figure
+			desc["no_figure"] = j.model == null or not j.model.ok
+			if not desc["no_figure"]:
+				figure = j.model
+				desc["figure_model"] = figure
+				_rebake()
+		elif FigureModel.start(j):
+			_job = j
+		return
+	_look_tick += 1
+	if _look_tick % 16 != 0:
+		return
+	var d := _eye_distance()
+	if d < FigureModel.NEAR_M and not _full:
+		_use_full(true)
+		if not _full:
+			var j := _new_job(true)
+			if FigureModel.start(j):
+				_job = j
+			else:
+				_look_tick -= 1              # no room: ask again next frame
+	elif d > FigureModel.DROP_M and (_full or not figure.full.is_empty()):
+		_use_full(false)
+		figure.full.clear()
+
+
+func _new_job(with_full: bool) -> FigureModel.Job:
+	var j := FigureModel.Job.new()
+	j.rd = desc
+	j.model = figure
+	j.groups = _layer_groups().values()
+	j.want_full = with_full
+	return j
+
+
+func _eye_distance() -> float:
+	var best := INF
+	var at := global_position
+	for c: Vector3 in FigureModel.eyes(get_tree()):
+		best = minf(best, c.distance_to(at))
+	var own := get_viewport().get_camera_3d()         # a preview's own world
+	if own != null:
+		best = minf(best, own.global_position.distance_to(at))
+	return best
+
+
+## The figure's face until something changes it: &"rest", &"pleased", &"angry", &"sad", &"surprised", &"hurt".
+## `secs` > 0 shows it for that long and then goes back to what it was.
+func set_mood(mood: StringName, secs := 0.0) -> void:
+	if secs > 0.0:
+		_flash = mood
+		_flash_ms = Time.get_ticks_msec() + int(secs * 1000.0)
+	else:
+		_mood = mood
+
+
+## Moves the mouth as in speech for `secs`.
+func talk(secs: float) -> void:
+	_talk_ms = maxi(_talk_ms, Time.get_ticks_msec() + int(secs * 1000.0))
+
+
+func stop_talking() -> void:
+	_talk_ms = 0
+
+
+const MOODS := {
+	&"rest": [&"eyes_open", &"brow_rest", &"mouth_rest"],
+	&"pleased": [&"eyes_open", &"brow_up", &"mouth_smile"],
+	&"angry": [&"eyes_half", &"brow_angry", &"mouth_grim"],
+	&"stern": [&"eyes_open", &"brow_angry", &"mouth_rest"],
+	&"sad": [&"eyes_half", &"brow_sad", &"mouth_rest"],
+	&"surprised": [&"eyes_open", &"brow_up", &"mouth_talk"],
+	&"hurt": [&"eyes_shut", &"brow_sad", &"mouth_shout"],
+	&"asleep": [&"eyes_shut", &"brow_rest", &"mouth_rest"],
+}
+
+
+## How long a mouth moves over a line (about fifteen letters a second).
+static func speech_secs(txt: String) -> float:
+	return clampf(txt.length() / 15.0, 0.5, 6.0)
+
+
+## A bark hung over this figure's head is this figure speaking ("*...*" is something they do, not say).
+func _on_child(n: Node) -> void:
+	if n is BarkLabel and not (n as BarkLabel).text.begins_with("*"):
+		talk(speech_secs((n as BarkLabel).text))
+
+
+## The fighter this rig is the body of wears its fight on its face: RigActor's own beats, listened to from here.
+func _watch_actor() -> void:
+	var a := get_parent()
+	if a == _actor or a == null or not a.has_signal(&"anim_event"):
+		return
+	_actor = a
+	a.connect(&"anim_event", _on_beat)
+
+
+func _on_beat(kind: StringName, extra: Variant = null, _c: Variant = null) -> void:
+	match kind:
+		&"flinch":
+			set_mood(&"hurt", 0.35 + 0.25 * float((extra as Dictionary).get("strength", 0.5) if extra is Dictionary else 0.5))
+		&"windup_start", &"block_raise":
+			if _flash != &"hurt":
+				set_mood(&"angry", 2.5)        # the look of somebody fighting
+
+
+## Which face and hands show this frame. Blinks and the beat of speech come from the clock and the rig's own id.
+func _face_step() -> void:
+	var now := Time.get_ticks_msec()
+	if _flash != &"" and now > _flash_ms:
+		_flash = &""
+	_watch_actor()
+	var mood := _flash if _flash != &"" else _mood
+	if _actor != null and is_instance_valid(_actor) and _actor.has_method(&"is_down") and _actor.call(&"is_down"):
+		mood = &"asleep"
+	var m: Array = MOODS.get(mood, MOODS[&"rest"])
+	var eyes: StringName = m[0]
+	var mouth: StringName = m[2]
+	var id := int(get_instance_id() % 9973)
+	if eyes != &"eyes_shut":
+		var beat := 2600 + (id * 37) % 2300
+		var t := (now + id * 131) % beat
+		if t < 130:
+			eyes = &"eyes_shut" if t > 40 and t < 100 else &"eyes_half"
+	if now < _talk_ms and _flash == &"":
+		match ((now / 95) * 7 + id + (now / 310) * 3) % 5:
+			0, 3:
+				mouth = &"mouth_talk"
+			1:
+				mouth = &"mouth_shout" if _mood == &"angry" else &"mouth_talk"
+			_:
+				mouth = &"mouth_rest"
+	_show(&"eyes", eyes)
+	_show(&"brow", m[1])
+	_show(&"mouth", mouth)
+
+
+func _hands_step() -> void:
+	var slot_r := held(&"weapon_r") != null
+	var slot_l := held(&"weapon_l") != null
+	_show(&"hand_r", &"hand_r_grip" if slot_r or _grip_r else &"hand_r_open")
+	_show(&"hand_l", &"hand_l_grip" if slot_l or _grip_l else &"hand_l_open")
+
+
+func _show(part: StringName, bone: StringName) -> void:
+	var was: StringName = _shown.get(part, &"")
+	if was == bone:
+		return
+	if was != &"":
+		_hide.append(FigureOps.bone_index(was))
+	_shown[part] = bone
+
+
+func _show_all() -> void:
+	_shown.clear()
+	_hide.clear()
+	for part: StringName in FigureSculpt.SETS:
+		for b: StringName in FigureSculpt.SETS[part]:
+			_hide.append(FigureOps.bone_index(b))
+	_hands_step()
+	_face_step()
 
 
 func _attach_skeleton(sk: MeshInstance3D) -> void:
@@ -174,8 +447,15 @@ func _attach_skeleton(sk: MeshInstance3D) -> void:
 
 
 func _process(_dt: float) -> void:
-	if is_visible_in_tree():
-		sync_skin()
+	if not is_visible_in_tree():
+		return
+	if FigureModel.enabled and FigureModel.usable():
+		_figure_step()
+		if figure != null:
+			_hands_step()
+			if _full:
+				_face_step()
+	sync_skin()
 
 
 ## Copies the bone nodes' transforms (relative to the rig) into the skin skeleton. Runs once a frame after
@@ -191,14 +471,32 @@ func sync_skin() -> void:
 	var full := _skin_dirty or _skin_last.size() != _bone_list.size()
 	if full:
 		_skin_last.resize(_bone_list.size())
+	var moved := 0
 	for i in _bone_list.size():
 		var pi := _parent_idx[i]
 		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
 		g[i] = x
 		if full or x != _skin_last[i]:
 			_skin_last[i] = x
+			moved |= 1 << i
 			RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+	if figure != null:
+		for i in _hide:
+			RenderingServer.skeleton_bone_set_transform(_skeleton, i, GONE)
+		_hide.clear()
+		# a face or a hand rides on its bone: it is set when that bone moved, or when another one took its place
+		for part: StringName in _shown:
+			var b := FigureOps.bone_index(_shown[part])
+			var on := FigureOps.bone_index(FigureSculpt.parent_of(_shown[part]))
+			if moved & (1 << on) or _shown_last.get(part, -1) != b:
+				_shown_last[part] = b
+				RenderingServer.skeleton_bone_set_transform(_skeleton, b, g[on])
 	_skin_dirty = false
+
+
+## A pose's hips_offset (metres, written for the builders' short legs) on legs `k` times as long whose hips rest at `at`.
+static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
+	return Vector3(ho.x, maxf(ho.y * k, minf(1.4 * S - at, ho.y)) if ho.y < 0.0 else ho.y, ho.z * k)
 
 
 ## Applies a pose; bones missing from it go back to rest.
@@ -213,7 +511,13 @@ func set_pose(pose: Dictionary) -> void:
 			var pb: Basis = bind.get(par, Basis.IDENTITY)
 			n.basis = pb * Basis.from_euler(r) * (_bind_inv.get(b, Basis.IDENTITY) as Basis)
 		n.position = rest[b]
-	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + (pose.get(&"hips_offset", Vector3.ZERO) as Vector3)
+	# The pose's drop is written for the builders' short legs: the same bend lowers longer ones further, but never
+	# through the floor.
+	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
+	var hy: float = (rest[&"hips"] as Vector3).y
+	if not pose.has(&"hips_abs"):           # a pose with it has measured the hips on this rig already
+		ho = real_hips(ho, leg_k, hy)
+	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r"):
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
 	if pose.has(&"shoulder_l"):
@@ -224,6 +528,8 @@ func set_pose(pose: Dictionary) -> void:
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	_hands_posed = pose.has(&"gear_ik")
+	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
+	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
 	if _hands_posed:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
@@ -237,7 +543,15 @@ func _gear_ik(g: Vector3) -> void:
 	var torso: Node3D = bones[&"torso"]
 	var carried := held(&"weapon_r")
 	if carried != null and carried.get_parent() == sockets.get(&"weapon_r", null):
-		carried.position = Vector3(0.0, 0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S)
+		# The hand takes the haft where the butt stands on the ground, whatever its height (PLANT_FULL = wholly so).
+		var slide := 0.0
+		if g.z > 0.001 and carried.has_meta(&"butt_m"):
+			var sock := (carried.get_parent() as Node3D).global_transform
+			var up := sock.basis.y.normalized().dot(global_transform.basis.y.normalized())
+			if up > 0.5:
+				var hand_h := (global_transform.affine_inverse() * sock.origin).y
+				slide = clampf(float(carried.get_meta(&"butt_m")) - hand_h / up, -0.4, 0.4) * minf(g.z / PLANT_FULL, 1.0)
+		carried.position = Vector3(0.0, slide, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
@@ -246,12 +560,12 @@ func _gear_ik(g: Vector3) -> void:
 			# than GRIP_MIN): hands move on a haft, and these arms are short. The marker moves with it, so
 			# anything else that reads "GripL" sees where the hand really is.
 			var sh: Vector3 = (bones[&"upper_arm_l"] as Node3D).get_parent().global_transform * (rest[&"upper_arm_l"] as Vector3)
-			var z_full := float(main.get_meta(&"grip_l_z", grip.position.z))
-			var z := z_full
+			var y_full := float(main.get_meta(&"grip_l_y", grip.position.y))
+			var y := y_full
 			var limit := (GRIP_REACH * S) * global_transform.basis.get_scale().y
-			while z > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, 0, z)) > limit:
-				z -= 0.5 * S
-			grip.position = Vector3(0, 0, maxf(z, minf(GRIP_MIN * S, z_full)))
+			while y > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, y, 0)) > limit:
+				y -= 0.5 * S
+			grip.position = Vector3(0, maxf(y, minf(GRIP_MIN * S, y_full)), 0)
 			var target := grip.global_position
 			var pole := torso.global_transform * Vector3(0.35, -0.3, -0.2)
 			if g.x < 0.999:
@@ -263,14 +577,14 @@ func _gear_ik(g: Vector3) -> void:
 				var fk_fist := hand_l.global_position + (hand_l.global_position - elbow).normalized() * FIST_DROP * S
 				target = fk_fist.lerp(target, g.x)
 				pole = elbow.lerp(pole, g.x)
-			reach(&"_l", target, pole, FIST_DROP * S, 2.5 * S)
+			reach(&"_l", target, pole, FIST_DROP * S, 1.4 * S)
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.5, 0.2, -0.35), FIST_DROP * S, 2.5 * S)
+			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.6, 0.05, -0.7), FIST_DROP * S, 1.4 * S)
 
 
 func _held_with(method: StringName) -> Node3D:
@@ -324,7 +638,9 @@ static func _fade_tree(n: Node, amount: float) -> void:
 ## Attaches a held item (a Node3D, e.g. a weapon) to a socket, replacing what was there.
 ## A hand slot (&"weapon_r" = main hand, &"weapon_l" = off hand) holds one item, but the item says where it
 ## is carried: gear built by VoxelGear has meta `gear_mount` (a bow goes to the left fist whichever hand slot
-## it was given to; a strapped shield goes to the forearm mount &"shield_l").
+## it was given to; a strapped shield goes to the forearm mount &"shield_l") and is built in item space, which the
+## socket's frame turns into the hand (VoxelGear.GRIP_FRAME). Anything else (a tool, a book, a lantern) is modelled
+## in the hand bone's axes and is stood back into them here.
 func hold(socket: StringName, item: Node3D) -> void:
 	for c in _slot_items(socket):
 		c.get_parent().remove_child(c)
@@ -334,9 +650,38 @@ func hold(socket: StringName, item: Node3D) -> void:
 		if not sockets.has(mount):
 			mount = socket
 		item.set_meta(&"held_slot", socket)
+		if not item.has_meta(&"gear_voxel"):
+			item.transform = Transform3D((sockets[mount] as Node3D).basis.inverse(), Vector3.ZERO) * item.transform
 		(sockets[mount] as Node3D).add_child(item)
 		if fade > 0.0:
 			_fade_tree(item, fade)
+	_hang_quiver()
+
+
+## A bow comes with its quiver at the right hip, where the string hand goes for the next shaft
+## (RigStances.BOW_NOCK); it goes when the bow does.
+func _hang_quiver() -> void:
+	var hips := bones.get(&"hips") as Node3D
+	if hips == null:
+		return
+	var bow := _held_with(&"set_draw_amount")
+	var have := hips.get_node_or_null("Quiver") as Node3D
+	var tier := String(bow.get_meta(&"material_tier", "steel")) if bow != null else ""
+	if have != null and String(have.get_meta(&"material_tier", "")) == tier:
+		return
+	if have != null:
+		hips.remove_child(have)
+		have.queue_free()
+	if bow == null:
+		return
+	var q := VoxelGear.build_quiver(tier)
+	q.set_meta(&"material_tier", tier)
+	q.position = QUIVER_AT * S
+	# Mouth up and forward, foot trailing behind the leg.
+	q.basis = Basis(Vector3.RIGHT, deg_to_rad(QUIVER_LEAN))
+	hips.add_child(q)
+	if fade > 0.0:
+		_fade_tree(q, fade)
 
 
 func held(socket: StringName) -> Node3D:
