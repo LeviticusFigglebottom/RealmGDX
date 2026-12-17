@@ -5,7 +5,8 @@ extends SceneTree
 ##       player's slot.
 ##   L2  After a fight (a goblin killed, the spider wounded) the quick save carries the barrow (DUNG).
 ##   L3  Continue (a new LivingValley from that save; ValleyWorld mounts the barrow and the bind line applies it):
-##       the faction and the slot's spoils are byte-exact.
+##       the player wakes inside where he saved; the faction (before its first tick) and the slot's spoils are
+##       byte-exact; then the barrow runs on.
 ##   L4  Both valleys tear down with no orphan nodes.
 ## Run: godot --headless --path game --script res://scenes/valley/tests/test_ws8b_valley_barrow.gd
 
@@ -144,6 +145,7 @@ func _run() -> void:
 	var path := saves.path_join("ws8b_continue.rlmsav")
 	lv.quick_save_base = path
 	var before := _snap(best, slot)
+	var saved_at := lv.player_actor.global_position
 	var qs := lv.action_quick_save(true)
 	var env := SaveGame.validate_file(path)
 	var tags: Array = []
@@ -154,14 +156,24 @@ func _run() -> void:
 	await _free(lv)
 
 	# ---------------------------------------------------------------- L3 Continue
+	# The save was made inside, so the player wakes inside (ValleyEconomyBinding.restore_into_dungeon). The faction is
+	# compared as Continue restored it, before its first step: from then on it is running with a player in its halls
+	# (in L1-L2 the test froze it, hold_t, which is not saved), and its AI senses him on its first 10 Hz step. Before
+	# b1 safety2 the player woke at the hamlet, the barrow never ticked, and the same comparison was made after settling.
 	var lv2 := _spawn(saves, prefs, {"save_path": path, "enable_autosave": false})
-	await _settle(4, 3)
 	var best2: DungeonBestiary = lv2.world.dungeon_bestiary if lv2.world != null else null
 	var after := _snap(best2, slot) if best2 != null else {}
-	_ok("L3", best2 != null and String(after.get("shared", "")) == String(before.shared),
-		"Continue: the barrow's faction is byte-exact", "%d vs %d chars" % [String(before.shared).length(), String(after.get("shared", "")).length()])
+	var t_first := best2.sim_time if best2 != null else -1.0
+	_ok("L3", best2 != null and t_first == 0.0 and String(after.get("shared", "")) == String(before.shared),
+		"Continue: the barrow's faction is byte-exact as restored, before its first tick", "%d vs %d chars, sim_time %.3f" % [String(before.shared).length(), String(after.get("shared", "")).length(), t_first])
 	_ok("L3", best2 != null and String(after.get("slot", "")) == String(before.slot) and String(before.slot) != "{}",
 		"Continue: the slot's kills and hoards are byte-exact", String(after.get("slot", "")).substr(0, 140))
+	_ok("L3", lv2._in_dungeon and lv2.player_actor.global_position.distance_to(saved_at) < 0.01 and not lv2.world.is_held(lv2.player_actor),
+		"Continue: the player wakes inside the barrow where he saved", "%s vs %s" % [lv2.player_actor.global_position, saved_at])
+	await _settle(4, 3)
+	var later := _snap(best2, slot) if best2 != null else {}
+	_ok("L3", best2 != null and best2.sim_time > 0.0 and String(later.get("slot", "")) == String(before.slot) and best2.alive_count() > 0,
+		"Continue: the barrow then runs on, the slot's record unchanged", "sim_time %.3f" % (best2.sim_time if best2 != null else -1.0))
 	await _free(lv2)
 
 	WeaponMeshFactory.clear_cache()

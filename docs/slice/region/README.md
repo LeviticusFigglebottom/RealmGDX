@@ -1,0 +1,210 @@
+# Lane c-region: the region plan for the 2 x 2 km Living Valley
+
+Branch `claude/cloud-c-region` (from `claude/overhaul-integration` @ `3dd7b6eb`). Milestone B1, lane L-REGION.
+Linux container, Godot 4.8-beta5 headless. Nothing here is wired into the live game.
+
+## State
+
+Done: plan format version 1 (`PLAN_FORMAT.md`), planner (revision 2), inputs builder, validator, PNG dump tool,
+test in the core list, golden digests (Linux-measured). Merged `claude/overhaul-integration` @ `11bc98df`
+(third C session); the golden digests did not move with the merge (no `data/` file the plan reads changed).
+Ready to merge: see the last section.
+
+## Changes for consumers (cloud D)
+
+The layout is unchanged: still `version` 1, no key removed, renamed or retyped. A consumer built to version 1
+needs no change. What did change:
+
+| Commit | Change | What a consumer sees |
+|---|---|---|
+| `2d900ce6` | New optional top-level key `planner_rev` (int, 2). `RegionPlan.PLANNER_REV` | ignore it, or show it. A plan without it is revision 1 |
+| `2d900ce6` | PLAN_FORMAT section 1: output changes for the same inputs now raise `planner_rev`, not `version` | `version` stays 1, so nothing refuses the new plans |
+| `2d900ce6` | Golden digests moved (every digest moves: the new key is in the canonical text). seed1 `56768f31...`, seed7 `edf9d108...`, seed424242 tiny cold `b8d57b97...` | any digest pinned from `ad0d6ad7` must be re-taken |
+| `2d900ce6` | Dungeon sites: placed where a trail can reach a road; a failed cell is refused and the next tried; last resort a trail that crosses the river on a bridge. `node` is set for every site in the 48-plan sweep (at `ad0d6ad7` 8 of 17 dumped plans had a site with `""`) | sites move in many seeds; a trail can now carry a bridge; `stats.sites_untrailed` counts any left without |
+| `2d900ce6` | Roads never cross without a shared node (planner guard + validator rule 6b); a road ending near a river crossing stops its straight bridge approach short of the node instead of overshooting and hooking back; spline vertices turning more than 90 degrees are dropped | fewer, cleaner road points near some junctions |
+| `2d900ce6` | `data/world/region_rules.json`: `dungeons.trail_attempts` (6) | changes `inputs.data_digest` |
+| `2d900ce6` | Validator rules 6b, 7b (a trailed site is reachable from the hub), 9 (`planner_rev` range) | stricter `validate()`; every plan the test and the sweep make passes |
+| `ab654911` | Validator rule 6c: a region road at a basin gate is a highroad, and the highroads from each gate run on through the junctions to an edge node of their own. No output change, goldens unchanged | stricter `validate()` with `inputs`; it states what `RegionDesign.highroad_from` already assumes. All 34 plans of the suite pass |
+| this session | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
+
+## For cloud D (read-only review of `cloud-d-plan` `1b01f14f`, `cloud-d-paging` `0bb26f87`, `cloud-d-callers` `2e27e668`)
+
+- D's branches change none of this lane's files; they are on planner revision 1 (`ad0d6ad7`). Merging revision 2
+  moves sites and some road points (table above); D's tests pin no plan digest, so none should need re-taking.
+- Every plan key D reads is in the format: `version`, `bounds.half_m`, `basin.skirt_m`/`exits`/`biome`,
+  `elevation.*`, `biomes.*`, `river.*` (with `basin_range`), hamlet `hub`/`pos`/`radius_m`/`ground_y`/`settlement_id`,
+  node `id`, road `id`/`kind`/`from`/`to`/`basin`/`points`/`half_width`, bridge `pos`/`dir`/`length_m`/`half_width`/
+  `deck_y`/`water_y`/`road`/`basin`. Two readings were true but unstated; now written down and checked (rule 6c,
+  test RGN-I1): edge nodes found by the `edge_` id prefix, and the highroad walk from a gate to the edge.
+- To change on D's side: `RegionPlaces.hamlet_places` (on `cloud-d-paging`) falls back to the plan hamlet's index
+  in the session roster when its `settlement_id` is not in the roster. The plan picks the settlements nearest the
+  hub; `ValleyMap.build_from_chronicle` picks the lowest ids, so with a real Chronicle the outlying hamlets usually
+  differ and the fallback names a plan hamlet after an unrelated roster hamlet (and a synthetic one, id 0, too).
+  Either build the roster from `plan.inputs.settlement_ids`, or leave unmatched plan hamlets out.
+- Revision 2 trails can carry a footbridge (`half_width` trail + 0.5 m); `RegionDesign` handles every bridge alike,
+  so it will deck it like a road bridge.
+
+## Files
+
+| File | What |
+|---|---|
+| `docs/slice/region/PLAN_FORMAT.md` | The frozen format (version 1). The later lanes build to this |
+| `game/world/region/region_plan.gd` | `FORMAT`, `VERSION`, pure sampling (`biome_weights_at`, `dominant_biome_at`, `elevation_at`, `river_at`), digest, JSON codec |
+| `game/world/region/region_planner.gd` | `plan(inputs)`: pure, no scene tree, no files |
+| `game/world/region/region_plan_inputs.gd` | `build(seed, settlements, focus_settlement_id, overrides)`: the only script that reads `data/` |
+| `game/world/region/region_plan_validator.gd` | `validate(plan, inputs, opts)` |
+| `game/world/region/tools/dump_region_plan.gd` | top-down PNG of a plan |
+| `game/world/region/tests/test_region_plan.gd` | the suite (core list row `test_region_plan`) |
+| `data/world/region_rules.json` | every tunable of the planner and every kind name it writes |
+| `data/world/region_basin.json` | the Belorgard basin as the planner sees it (control points, bridge, exits) |
+| `docs/slice/region/plan_*.png` | six 360 px dumps: seeds 1 and 7 at defaults, seed 5 as `tiny`, `cold` and dense (`settlement.density` 2, `world.dungeon_density` 2), and seed 1 from a real `old_empire` Chronicle |
+
+None of the scripts has a `class_name` (a new global class needs an editor import before a headless `--script`
+run can see it). Use `preload`.
+
+## How to run
+
+```bash
+G=/home/user/.cache/realmgdx-cloud/godot/godot
+# the suite
+$G --headless --path game --script res://world/region/tests/test_region_plan.gd
+# one PNG (demo settlements), or from a real Chronicle, or with New Journey overrides
+$G --headless --path game --script res://world/region/tools/dump_region_plan.gd -- seed=7 out=/abs/plan.png
+$G --headless --path game --script res://world/region/tools/dump_region_plan.gd -- seed=1 chronicle=old_empire out=/abs/p.png
+$G --headless --path game --script res://world/region/tools/dump_region_plan.gd -- seed=5 world.size=tiny world.climate=cold out=/abs/p.png
+# several in one process: writes <out>_s<seed>[_<variant>].png
+$G --headless --path game --script res://world/region/tools/dump_region_plan.gd -- seeds=1,3,7 px=360 out=/abs/plan.png \
+    "variants=cold:world.climate:cold;dense:settlement.density:2,world.dungeon_density:2"
+```
+
+In code:
+
+```gdscript
+const RegionPlan := preload("res://world/region/region_plan.gd")
+const RegionPlanner := preload("res://world/region/region_planner.gd")
+const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
+var inputs := RegionPlanInputs.build(seed, chronicle.get_settlements(), hub_settlement_id, config_overrides)
+var plan := RegionPlanner.plan(inputs)           # about 0.5 s for 2 km; {"error": ...} if data is missing
+var w := RegionPlan.biome_weights_at(plan, x, z) # K floats, order of plan.biomes.ids
+```
+
+The PNG: biomes as colours (legend printed to stdout and drawn as swatches top left, in `plan.biomes.ids` order;
+the colours are just distinct, they do not mean anything), relief as shading with a contour line every 10 m, river
+blue to scale, highroads dark, lanes tan, trails dotted, bridges white, hamlet pads as ochre rings, the basin as
+a grey square with its skirt dotted, dungeon sites as red diamonds.
+
+## Decisions (one line each)
+
+1. Valley extent from `world.size`: `1200 m + 200 m per km`, so the default `medium` is the 2 x 2 km of B1, `tiny` 1600 m, `huge` 2800 m (the schema's own km are the Chronicle's abstract map, where medium is 4 km).
+2. Frame: metres, origin at the Belorgard crossroads, `x` east, `z` south, heights in the basin's own vertical frame.
+3. Hamlets: 3 or 4 outlying plus the hub (4 or 5 in all), which satisfies "3 to 5 hamlets" whether or not the hub is counted.
+4. Which settlements: the hub is `focus_settlement_id` (0 = lowest id, as `ValleySession` picks today); the others are the Chronicle settlements nearest to it on the Chronicle map, each placed in the direction it lies from the hub.
+5. Too few Chronicle settlements: the missing hamlets are still planned and marked `synthetic` with `settlement_id` 0 and no name.
+6. The river runs north to south through the whole valley and `z` increases along it (the basin fixes both ends); no tributaries or lakes in version 1.
+7. The `elevation` lattice (20 m) is bank-level design ground; the consumer carves the channel from the `river` record.
+8. Inside the basin square the existing builder is the truth; the plan repeats its river and six roads point for point and marks them `basin`; its own `elevation` and `biomes` samples there are approximations.
+9. Only two basin roads reach the basin's edge (west and east), so every region road leaves through those two gates; each gate also gets a highroad on to the valley's edge.
+10. Biome count: automatic is 6 (the schema's formula gives 5 for 4 km2, under the B1 target); an explicit `biomes.target_count` is obeyed even below 6.
+11. A biome that would lead on under 6 % of the valley gets one coherent patch where it fits best, so every listed biome has real ground.
+12. Climate is compressed ("storybook"): 1 m of valley relief counts as 6 m of altitude for the biome envelopes, so 6 biomes fit in 2 km.
+13. Coast-required biomes are left out (an inland valley); the basin's own biome is always in.
+14. Dungeon sites: `0.75 per km2 x world.dungeon_density` (3 on the default valley); the schema's 3.75 per km2 counts every lair of a world map and would put 15 in 2 km.
+15. Dungeon site kinds are POI ids from the local biome's POI table that carry the tag `dungeon_entry` (rules file), never names in code.
+16. Numbers are snapped to 1/16 m (heights too) before storing; the digest is SHA-256 over a canonical text with floats as `round(v * 1024)`.
+17. No `sin`/`cos`/`pow`/`exp` anywhere in the planner (only `+ - * /`, `sqrt`, `floor`, `round`), so Windows and Linux agree bit for bit.
+18. Plans hold `Vector2` and packed arrays in memory; `to_json_text` / `from_json_text` are the lossless JSON form (every int tagged, since a seed can pass 2^53).
+19. `scenes/valley/valley_map.gd` is left alone (the audit gave it to this lane, the lane brief says do not wire).
+
+## Knobs honoured
+
+| Knob | How |
+|---|---|
+| `world.size`, `world.size_km` | extent, decision 1 |
+| `world.mountainousness` | relief amplitude (`0.3 + 0.7 x value`) and the upstream river's fall |
+| `world.climate` | mean temperature from the schema's `values` table: which biomes fit |
+| `world.climate_spread` | size of the temperature and rainfall variation |
+| `world.climate_axis` | `north_south` (north colder), `radial` (edges colder), `noise` |
+| `world.rainfall` | mean rainfall multiplier |
+| `world.dungeon_density` | number of dungeon sites, decision 14 (0 gives none; cap 12) |
+| `settlement.density` | 4 outlying hamlets when `density x (size / 2000)^2 >= 1.25`, else 3 |
+| `biomes.target_count` | number of biomes (0 = 6) |
+| `biomes.enabled`, `biomes.weights` | eligibility and weight per biome |
+| `biomes.patch_scale_km` | wavelength of the patchwork noise |
+| `biomes.climate_fidelity` | lerp between patchwork noise and climate fit |
+| `biomes.edge_blend_m` | blur radius of the weight field |
+
+Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `biomes.overlay_rate`,
+`world.poi_density`, `world.aspect`, `world.landmass`.
+
+## Audit claims checked
+
+- "Six roads" of the basin (audit section 4): true, but only `west_bridge_mill` (ends at (-254, 56)) and
+  `east_caravan_highroad` (ends at (254, -18)) reach the edge. `north_quarry_road` ends at the quarry (18, -206),
+  the switchback at the watchtower, the two lanes inside. So the basin has two road exits, not six.
+- `biomes.target_count` automatic (audit appendix, schema doc): `clamp(area / (patch^2 x 1.5), 5, enabled)` is 5 for
+  the valley, one short of the B1 target. Not wrong, but it cannot be used as is (decision 10).
+- 37 registry biomes (audit section 2): confirmed (4 overlays, 1 underground, 5 coast-required, 27 eligible here).
+- `world.size` resizes only the Chronicle map (audit 1a): confirmed; the valley builder's constants are fixed.
+- Chronicle settlement records carry `id, name, x, z, population, tier` but no culture or biome
+  (`chronicle/gdx/src/chronicle_gd.cpp:115`), so the plan's `culture` is `""` unless the caller adds one.
+
+## Known limits
+
+- Closed in revision 2: roads crossing without a shared node (planner guard and validator rule 6b); the kinked
+  bridge approach of a road whose end node is within about 30 m of a crossing (the approach now stops short);
+  dungeon sites without a trail (the 48-plan sweep has none).
+- Roads must go round the basin square, so a hamlet south or north of it reaches a gate by a lane that passes
+  the basin's corner (looks fine in the dumps: the lane hugs the skirt).
+- The upstream river is drawn from the basin's falls level upward; the basin's own falls and millpond are not
+  described beyond nominal widths and two surface levels.
+- No tributaries, lakes or fords (`world.river_density`, `world.lake_density` not read).
+- A trail that crosses the river (last resort only) gets a bridge as wide as the trail plus 0.5 m: a footbridge.
+- Lanes and trails sometimes run as long straight lines along the 20 m routing grid's axes (seen this session in
+  seed 11 dense: a lane down the basin skirt's east side and a trail running due west to a site). Correct and valid,
+  but it reads as drawn rather than grown; softening it would change output (a `planner_rev` 3), so it is left.
+
+## Review of the dumps (this session, `2d900ce6`, 13 seeds x default/tiny/cold/dense at 360 to 720 px)
+
+- The river is continuous from the north edge to the south edge, widens downstream, and meets the basin's river
+  without a gap; it meanders without loops.
+- Every hamlet has a lane to the road net; both basin gates continue as highroads to the valley's edge; every
+  road crossing the river has a bridge (white) square to the water.
+- Biomes form patches of a few hundred metres with soft edges; the basin square keeps its own biome; no single
+  speckled samples.
+- Defect found and fixed: at `ad0d6ad7` many dungeon sites had no trail: default seed 7 two of three, default
+  seed 3 one, and one each in the tiny or dense variants of seeds 2, 4, 5, 9 and 11 (8 of 17 plans dumped). At `2d900ce6` none in a 48-plan sweep (12 default seeds, 6 seeds each of
+  warm, cold, dense, tiny, huge, mountainous), and all 48 pass the validator including the new rules.
+- Defect found by the new rule 6b and fixed: seed 1 warm, a lane ending 20 m past a bridge ran past its junction
+  and hooked back across a trail.
+
+## Review of the dumps (third C session, `ab654911`, output unchanged)
+
+Six fresh dumps at 600 px (seeds 1, 3, 11, each `cold` and dense) looked at one by one: the river runs unbroken
+from the north edge to the south edge and joins the basin's; every hamlet ring has a lane, both gates go on as
+highroads to the edge, each crossing has a white bridge square to the water, no hamlet ring touches the river, the
+basin square sits at the centre, six biomes in soft patches. No defect found; the committed PNGs were not
+regenerated (output did not change).
+
+## Tests added this session
+
+- RGN-I1: on all 34 plans the suite makes (golden seeds, ten sweep seeds, every knob case, the Chronicle plan, the
+  empty-settlement plan): gate roads are highroads; the highroads from each gate reach an edge node of their own;
+  edge ids match their kind; `synthetic` iff `settlement_id` 0. RGN-I2: a plan with its highroads turned to lanes
+  is refused (test and validator rule 6c).
+- RGN-H1 also refuses `add_child`, `get_node`, `instantiate`, `ResourceLoader.` and `ClassDB.` in the planner,
+  `region_plan.gd` and the validator.
+- Requirements against tests: each knob gives a plan of its own (RGN-F1, 19 cases incl. `world.size`,
+  `world.climate`, `settlement.density`, `world.dungeon_density`, `biomes.target_count`) and its effect is checked
+  (F2 to F10); determinism in one process (D1, D4, G4) and across processes and sessions (D3: digests measured in
+  earlier processes, matched again in every run); purity (H1 source scan); 3 to 5 hamlets from the Chronicle's own
+  settlements (B2, G2, G3 on a real `old_empire` Chronicle).
+
+## Shared files edited
+
+- `tools/ci/run_godot_headless_ci.ps1`: one core row, `test_region_plan`.
+- `docs/FORK_DRIFT.md`: the generated "GDScript files scanned" count, 1450 to 1455 (five new scripts); the
+  `fork_drift doc check` gate fails without it. Other lanes that add scripts will touch the same line.
+
+## Frames owed
+
+None: no visuals change. The PNGs here are the tool's own output, not game frames.
