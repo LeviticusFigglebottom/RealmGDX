@@ -128,6 +128,8 @@ var lock_toggle := true           # false: hold lock_on to stay locked (pref cam
 var aim_assist := 1.0             # scales the soft-lock angles (pref gameplay.aim_assist)
 var interior: InteriorView          # the built place the hero is in, when it has its own camera (enter_interior)
 var _body_light_t := 0.0
+var _group := {"shift": Vector3.ZERO, "back": 0.0}      # the interior lens: how the foes about him draw it
+var _group_t := 0.0
 var ranged_aiming := false        # a host sets this while the bow is drawn or the staff charges
 var probe_exclude: Array[RID] = []   # bodies the spring arm ignores (a host lists fighters that sit on layer 1)
 var host_owns_weapon_swap := false   # a host with a weapon loadout handles swap_weapon itself
@@ -1052,14 +1054,20 @@ func _update_interior_camera(feet: Vector3, eff_dt: float, snap: bool, shake_off
 			err = signf(err) * maxf(0.0, absf(err) - 0.22)
 			var step := interior.yaw_rate * eff_dt
 			cam_yaw += clampf(err * minf(1.0, 5.0 * eff_dt), -step, step)
-			want_at += flat / dist * minf(dist * interior.lean, 1.3)
-			want_dist += clampf(dist - 2.5, 0.0, 2.5) * 0.5
 		cam_pitch = lerpf(cam_pitch, interior.pitch, 1.0 - exp(-4.0 * eff_dt))
 	elif _recentre_t > 0.0 and eff_dt > 0.0:
 		var k_re := clampf(eff_dt / _recentre_t, 0.0, 1.0)
 		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
 		cam_pitch = lerpf(cam_pitch, interior.pitch, k_re)
 		_recentre_t = maxf(0.0, _recentre_t - eff_dt)
+	# Frame the fight, not only the foe he watches: whoever stands near draws the lens toward the middle of them all,
+	# and back far enough to hold them.
+	_group_t -= eff_dt
+	if _group_t <= 0.0 and lock != null and is_inside_tree():
+		_group_t = 0.1
+		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id)
+	want_at += _group["shift"] as Vector3
+	want_dist += float(_group["back"])
 	cam_pitch = clampf(cam_pitch, interior.pitch_min, interior.pitch_max)
 	if snap or want_at.distance_to(_tp_pivot_pos) > 4.0:
 		_tp_pivot_pos = want_at

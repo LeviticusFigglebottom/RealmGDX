@@ -110,8 +110,9 @@ func _camera() -> void:
 			for rest: float in [-0.22, 0.0, 0.22]:             # the dead zone either way
 				var foe := Vector3(0.0, 0.0, -dist)
 				var yaw := (v.side_angle + rest) * side
-				var at := Vector3(0.0, 1.05, 0.0) + Vector3(0.0, 0.0, -1.0) * minf(dist * v.lean, 1.3)
-				var boom := v.boom + clampf(dist - 2.5, 0.0, 2.5) * 0.5
+				var g := v.frame_group(Vector3.ZERO, [{"id": "a", "feet": foe}], "a")
+				var at: Vector3 = Vector3(0.0, 1.05, 0.0) + g.shift
+				var boom: float = v.boom + float(g.back)
 				var basis := Basis.from_euler(Vector3(v.pitch, yaw, 0.0))
 				var xf := Transform3D(basis, at + basis * Vector3(0.0, 0.0, boom))
 				var th := tan(deg_to_rad(v.fov * 0.5))
@@ -132,6 +133,22 @@ func _camera() -> void:
 				if dist >= 1.5:
 					worst_gap = minf(worst_gap, Vector2(f.x * asp, f.y).distance_to(c) / wide)
 	cam.free()
+	# Three foes round him at 2.2 m: every one of them in the picture, whichever he watches.
+	var lost := 0
+	var three: Array = []
+	for k in 3:
+		three.append({"id": str(k), "feet": Vector3(sin(TAU * k / 3.0), 0.0, cos(TAU * k / 3.0)) * 2.2})
+	for k in 3:
+		var foe_k: Vector3 = three[k].feet
+		var g3 := v.frame_group(Vector3.ZERO, three, str(k))
+		var b3 := Basis.from_euler(Vector3(v.pitch, atan2(-foe_k.x, -foe_k.z) + v.side_angle, 0.0))
+		var x3 := Transform3D(b3, Vector3(0.0, 1.05, 0.0) + (g3.shift as Vector3) + b3 * Vector3(0.0, 0.0, v.boom + float(g3.back)))
+		var t3 := tan(deg_to_rad(v.fov * 0.5))
+		for r3: Dictionary in three:
+			var l3 := x3.affine_inverse() * ((r3.feet as Vector3) + Vector3(0.0, 0.7, 0.0))
+			if absf(l3.x / (-l3.z * t3 * asp)) > 0.95 or absf(l3.y / (-l3.z * t3)) > 0.95:
+				lost += 1
+	_ok("C4", lost == 0, "Set upon by three at 2.2 m, he and all of them are in frame", "%d out of frame" % lost)
 	_ok("C1", cut_off == 0, "Locked on a foe 1 to 4.5 m off, the hero is whole in frame", "%d corners out of frame" % cut_off)
 	_ok("C2", worst_gap > 0.9, "He never covers a foe 1.5 m off or farther", "nearest foe chest %.2f half-metres from his axis" % worst_gap)
 	_ok("C3", v.pitch_max < -0.3 and v.pitch_min > -1.2, "It always looks down into the room, never from straight above", "%.2f to %.2f rad" % [v.pitch_min, v.pitch_max])

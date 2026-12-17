@@ -380,9 +380,9 @@ func _fight(policy: String, run: int) -> Dictionary:
 			outcome = "win"
 			break
 		elif not _pending_rise() and _t - _last_contact_t() > 15.0 and alive.all(func(r: Dictionary) -> bool:
-				return float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
+				return (float(r.get("hp", 0.0)) >= float(r.get("max_hp", 1.0)) - 0.01 or String(r.get("state", "")) == "flee") and not (String(r.get("state", "")) in ["windup", "active", "attack", "telegraph"])):
 			# Whoever is left never joined the fight (an occupant of the next chamber, beyond a wall the hero cannot
-			# see or strike through): the fight in front of him is won.
+			# see or strike through), or has run from it: the fight in front of him is won.
 			outcome = "win"
 			_event("unengaged_left", {"ids": alive.map(func(r: Dictionary) -> String: return String(r.get("id", "")))})
 			break

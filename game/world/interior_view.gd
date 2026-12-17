@@ -52,7 +52,7 @@ func glow_material() -> ShaderMaterial:
 ## where walls are cut away). `host` owns them.
 func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void:
 	_rim = _body_light(host, "InteriorRim", Color(0.66, 0.78, 1.0), 5.0, 9.0)
-	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.6, 12.0)
+	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 3.2, 12.0)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(half, half) * 2.0
 	var sh := Shader.new()
@@ -91,6 +91,31 @@ static func light_body(n: Node, on: bool) -> void:
 		g.layers = (g.layers | BODY_LAYER) if on else (g.layers & ~BODY_LAYER)
 	for c in n.get_children():
 		light_body(c, on)
+
+
+const GROUP_M := 4.8             # foes this near the hero are part of the picture
+
+
+## Where the lens centres for the foes about the hero (lock-on candidate rows) and how far back it stands. The foe he
+## is locked on counts double. {shift: Vector3 (from the hero), back: metres}
+func frame_group(hero: Vector3, rows: Array, locked_id: String) -> Dictionary:
+	var sum := Vector3.ZERO
+	var w := 0.0
+	var far := 0.0
+	for r: Dictionary in rows:
+		if not bool(r.get("valid", true)):
+			continue
+		var p: Vector3 = r.get("feet", r.get("point", hero))
+		var to := Vector3(p.x - hero.x, 0.0, p.z - hero.z)
+		if to.length() > GROUP_M or absf(p.y - hero.y) > 2.0:
+			continue
+		var k := 2.0 if String(r.get("id", "")) == locked_id else 1.0
+		sum += to * k
+		w += k
+		far = maxf(far, to.length())
+	if w <= 0.0:
+		return {"shift": Vector3.ZERO, "back": 0.0}
+	return {"shift": (sum / w * lean).limit_length(1.3), "back": clampf(far - 2.0, 0.0, 2.5) * 0.6}
 
 
 ## `on`: the lens is in this view now. The walls fade out and in over about 0.2 s (dt <= 0: at once).

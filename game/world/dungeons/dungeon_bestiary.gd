@@ -777,7 +777,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
 	# already in reach holds its ground instead of starting a wind-up of its own (data: encounter_tuning barrow).
 	# (a body whose wind-up has been shown strikes on time: the token only stops a new wind-up starting)
-	if (rec.ai as MonsterAI).state != &"telegraph" and _token_held_by_other(rec, rows):
+	if (rec.ai as MonsterAI).state != &"telegraph" and (_token_held_by_other(rec, rows) or _behind_a_watchful(rec, rows)):
 		_flank_step(rec, rows)            # a pack species circles to the hero's side while it waits
 		return false
 	if _try_lunge(rec, rows):
@@ -1022,8 +1022,31 @@ func _token_held_by_other(rec: Dictionary, rows: Array) -> bool:
 	return false
 
 
-## P3: a pack species (barrow.species.<id>.flank) waiting on the token circles toward the hero's side and back,
-## at flank_m, so the next blow comes from where his guard is not.
+const FLANK_RAD := 1.35
+const BACK_RAD := 1.95               # past this off his facing is behind him
+
+
+## P3: a pack species strikes from behind only a hero who is busy swinging; from one who watches and guards it holds
+## off until it has come round to his side. So the answer to a pack is to keep turning and reading, and the price of
+## mashing is a blade in the back.
+func _behind_a_watchful(rec: Dictionary, rows: Array) -> bool:
+	if not bool(EncounterTuning.species(String(rec.species)).get("flank", false)):
+		return false
+	var me := cell_to_world(rec.cell)
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor == null or not is_instance_valid(actor) or actor.is_down() or actor.global_position.distance_to(me) > 4.0:
+			continue
+		var facing := actor.global_transform.basis.z
+		var from := me - actor.global_position
+		facing.y = 0.0
+		from.y = 0.0
+		return from.length() > 0.05 and facing.angle_to(from) > BACK_RAD and not actor.fsm.is_attack()
+	return false
+
+
+## P3: a pack species (barrow.species.<id>.flank) waiting on the token circles to the hero's side, at flank_m, so the
+## next blow comes from the edge of his guard.
 func _flank_step(rec: Dictionary, rows: Array) -> void:
 	var t := EncounterTuning.species(String(rec.species))
 	if not bool(t.get("flank", false)):
@@ -1040,9 +1063,10 @@ func _flank_step(rec: Dictionary, rows: Array) -> void:
 			return
 		var facing := actor.global_transform.basis.z
 		facing.y = 0.0
-		# Turn the bearing away from the hero's facing (toward his flank), one step a tick, out at flank_m.
+		# Turn the bearing toward the hero's flank (FLANK_RAD off his facing: the edge of his guard, not his back),
+		# one step a tick, out at flank_m.
 		var side := signf(facing.cross(from).y) if absf(facing.cross(from).y) > 0.01 else (1.0 if int(rec.get("mm_index", 0)) % 2 == 0 else -1.0)
-		var ang := 0.0 if facing.normalized().dot(from.normalized()) < -0.2 else side * 0.35
+		var ang := side * clampf(FLANK_RAD - facing.angle_to(from), -0.35, 0.35)
 		var r := float(t.get("flank_m", 1.6))
 		var want := hp + from.normalized().rotated(Vector3.UP, ang) * r
 		var step := Vector3(want.x - me.x, 0.0, want.z - me.z)
