@@ -135,11 +135,11 @@ rays, before (the base `422cf874`) and after.
 | | Before | After |
 |---|---|---|
 | Foot (rise reaches 10 m) on 16 rays from the centre | 976 to 1,324 m | 720 to 1,356 m |
-| Foot against the bounds, on lines square to the sides away from the corners | 388 m outside to 52 m inside, standard deviation 70 m | FOOT_AFTER |
-| Crest on the 16 rays (to +-2,048 m) | 193 to 387 m, standard deviation 44 m | CREST_AFTER |
-| Height where the pages end (+-1,280 m) on the 16 rays | 17.9 (a gorge) to 299 m, standard deviation 61 m | EXT_AFTER |
+| Foot against the bounds, on lines square to the sides away from the corners | 388 m outside to 52 m inside, standard deviation 70 m | 320 m outside to 352 m inside, standard deviation 139 m |
+| Crest on the 16 rays (to +-2,048 m) | 193 to 387 m, standard deviation 44 m | 161 to 552 m, standard deviation 115 m |
+| Height where the pages end (+-1,280 m) on the 16 rays | 17.9 (a gorge) to 299 m, standard deviation 61 m | 17.9 (a gorge) to 438 m, standard deviation 114 m |
 | Highest ground inside +-1,280 m | 299 m | 464 m |
-| A pass | straight, 16 to 96 m wide all the way | winds up to 80 m off its ray, 9 to 26 m by 53 to 158 m wide |
+| A pass | straight, 16 to 96 m wide all the way | winds up to 80 m off its ray; its widths may run from 9 to 26 m (inner) and 53 to 158 m (outer) |
 
 The player's ground still ends at an unseen wall 72 m past the bounds (+-1072 m); the open pages run on to
 +-1280 m and the far ring carries the same function from 1280 to 2048 m, so the pages' outer edge meets the ring
@@ -148,7 +148,7 @@ without a step (it is one function), and no page ends in a flat wall.
 The test now measures the closing slope from the mountains' foot (where the rise begins on the way out, up to
 412 m inside the bounds) to the wall, not from 80 m inside the bounds, since the foot can stand further in:
 at 0 of 352 places round the bounds (148 more lie within 170 m of a gap) the ground never gets too steep to walk
-before the wall; away from the corners the foot stands FOOT_TEST; the steepest 2 m climbs STEP_TEST m. Each of
+before the wall; away from the corners the foot stands 160 m inside the bounds on average and up to 366 m (where the rise begins at all; it reaches 10 m some 80 m further out); the mean climb from the foot to the wall is 81 m (the old check, from 80 m inside the bounds, found 52 m); the steepest 2 m climbs 5.5 m. Each of
 the 2 highroads that leave runs up its pass, the bed never steeper than 15 %.
 
 ### 5a. The river at Belorgard
@@ -175,8 +175,9 @@ Now (`RegionDesign._setup_bel_reach`, `_setup_river`, `_lift_ground`; no Belorga
   surface was raised at the nearest point of its course (7.9 m at the border, 0.2 m at the north bound), in full
   within 120 m of the river and not at all 440 m away, smoothed. Under a hamlet the lift is one number, a whole
   count of 0.25 m cells, so the pad keeps the plan's fit to its ground: at seed 1 the hamlet at (60, -700) stands
-  1.0 m higher than the plan says (21.94 m) and the one at (-480, -300) 0.5 m higher (12.75 m). A bridge over the
-  lifted river would be raised with the water (none there at seed 1).
+  4.25 m higher than the plan says (21.94 m against 17.69) and the one at (-480, -300) 0.5 m higher (12.75 m). A
+  bridge over the lifted river is raised with the water (none there at seed 1; at seed 3 the bridge at
+  (-80, -460) has its deck at 21.70 m over water at 19.45 m).
 - The south end needed nothing: Belorgard's bed there is -4.0 m under its water at -1.6 m, and the region carries
   both on (bed -3.85 m, water -1.60 m).
 
@@ -296,6 +297,17 @@ view, 21 at most** (all of the valley seen from one edge; DRAW_CALLS.md section 
 | Belorgard, region off, `tools/perf/visual_digest_probe.gd` (the ring's arrays byte for byte; 570 meshes and MultiMeshes by name, place, sizes, ranges) | all 7 lines equal (`ring 9a18c27863f3db16`, 435,208 vertices; `ALL ea9920d850cdb097`) |
 | `tools/ci/shipped_cache_check.sh` | PASS: 13 files, 5,817,699 bytes, rebaked bytes equal the shipped ones |
 
+On `claude/cloud-d-shape` (the shape lane, Linux, kernel built from this source): `test_region_pages` 41 of 41
+(two new checks: the river wet to Belorgard's border, and the river through Belorgard's upper channel; the
+closing-rise check measures from the mountains' foot, section 5), `test_region_sweep` 10 of 10,
+`test_region_valley_build` 8 of 8, `test_region_far -- all=1` 35 of 35, `test_region_sites` 21 of 21 (the farmstead
+where it was, (695.5, 218.0), digest `feed55dc29d40111`), `test_region_plan` 71 of 71, `test_region_safety` 83 of
+83, `test_region_callers` 15 of 15, `test_region_readers` 35 of 35, `shipped_cache_check.sh` PASS (13 files,
+5,817,699 bytes), and `load_digest_probe` with the region off equal to the base in all 11 lines. No script errors;
+the engine's own complaints at exit (the PagedAllocator line after `test_region_pages` and `test_region_sites`,
+leaked physics RIDs after `test_region_safety`) are there as before.
+
+The paragraph below is the far-country lane's, as it stood before:
 `world/region/tests/test_region_sites` (the pads lane's) also passes here, 18 of 18. `test_region_safety`,
 `test_region_callers` and `test_region_readers` were not run (the first two known broken on the base, all another
 lane's). The draw-call tables of DRAW_CALLS.md were calculated on `643f7514`, before the farmstead came: views that
@@ -319,7 +331,7 @@ profiles; `dump_region_plan.gd` draws the plan itself and was not run again here
   that was never cut for water, in a chute that falls 6.25 m in 28 m as a stair of 0.25 to 1 m steps, and it meets
   Belorgard's own water at the lip with a 1 m step. Nobody has seen it on a screen. The game's water query
   (`ValleyWorld.query_water_y`) does not know it: no wading or swimming there, no splash.
-- **Shoulders take ground from the valley.** The foot stands FOOT_TEST_SHORT inside the bounds; the plan's roads,
+- **Shoulders take ground from the valley.** The foot stands 160 m inside the bounds on average (not measured before; the old line wandered some 50 m either side of them); the plan's roads,
   hamlets, sites and river keep their level ground, but open country between them near the bounds is now
   hillside. Sites placed by `RegionSites` did not move at seed 1 or 2.
 - **Behind a shoulder the unseen wall crosses a bench.** A slope too steep to walk lies between the foot and the
