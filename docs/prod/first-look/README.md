@@ -1,7 +1,35 @@
 # First look: the first minutes of a new journey
 
 Lane `claude/prod-first-look`. Frames are from the real New Journey flow, windowed, through
-`tools/visual_audit/first_look.gd`. Sheets: `before_and_after.png` (round one), `before_and_after_2.jpg` (round two).
+`tools/visual_audit/first_look.gd`. Sheets: `before_and_after.png` (round one), `before_and_after_2.jpg` (round two),
+`before_and_after_3.jpg` (round three; before on the left).
+
+## What changed, round three
+
+1. **Mountains**. The player's view reaches 1900 m on every preset (`GraphicsQuality.VIEW_FAR_M`, was 400 m), also for
+   the photo, talk and loading lenses, so the far ring stands round the valley at every hour without a cut edge.
+   Low keeps the same reach: shorter views cut crests off (at 1300 m, 6 % of all directions), and the ring is one draw.
+2. **The talk panel fits its words** (`dialogue/ui/dialogue_panel.gd`). Low and narrow for a short talk, taller for a long
+   one, more than five choices in two columns, no scrolling up to twelve. Under a face it has no medallion.
+3. **Every speaker looks at the hero** (`dialogue/talk_lens.gd`, `inn_evening.gd`). The neck is steered by where the head
+   really points, so a bench or a bowed pose no longer leaves a profile: at most 22 degrees off the lens for all eight.
+4. **One HUD** (`ui/hud/hero_plates.gd`). The valley's crest, quiet bars and four weapon sockets in the Flagon and the
+   vault. Schools of magic and the stance show while will is spent and for 4 s after a change. The barrow under the
+   valley already has the valley's HUD. The hamlet has the bars; its scene carries no weapon sockets.
+5. **Into the Flagon**. The hero stands in the doorway, 2.8 m nearer the room. The door's two torches light back and floor,
+   and the fire lights the far end. Nobody's purse is offered before the first step or 6 s.
+6. **Fewer lines at the top left**. Two stage directions at most, and nothing but the speaker's words during a talk.
+7. **Saving in plain words**: "Journey saved.", "Journey restored.", "Evening saved.".
+
+### Cost (gdrun `-m`, High, 1920x1080, vsync off, switched back and forth four times)
+
+| What | Frame p50 | GPU | Draws |
+|---|---|---|---|
+| View 400 to 1900 m: road | 10.89 to 10.96 ms | 9.66 to 9.82 | 367 to 366 |
+| ... looking north / south | 10.41 to 10.49 / 9.74 to 10.10 | 8.97 to 9.16 / 8.51 to 8.70 | 288 to 287 / 302 to 305 |
+| ... from the valley's far corner | 10.22 to 10.80 | 8.81 to 9.53 | 342 to 369 |
+| Fires, mist by the falls | within noise | at most 0.01 | +1, +7 |
+| Camera search at the start of a talk | median 0.58 ms, worst 0.91 ms (once a talk, 12 speakers) | | |
 
 ## What changed, round two
 
@@ -46,6 +74,24 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 
 ## Gates
 
+Round three, on the tree of `f9ac08cd`:
+
+| Check | Result |
+|---|---|
+| test_flagon_first_minute (new): FF01 one HUD, FF02 the spell bar, FF03 the feed, FF04 every face, FF05 coming in | 5/5 |
+| test_first_look, with FL10 view, FL11 panel, FL12 save words | 12/12 |
+| test_followups, test_m2_fixes, test_m2_ux_and_knobs, test_opening_g32_scene_gate | all pass; 28/28 |
+| test_first_ten_minutes, test_flagon_door, test_door_parking (before the last merge) | 9/9, 12/12, 10/10 |
+| test_hud_layout, test_ui_safe_zone, test_vault_hero | 124/124, 382/382, 11/11 |
+| test_ws3_dialogue_s09, valley_talk_live, hamlet_talk_live, ws3_talk | 8/8, 11/11, 5/5, 19/19 |
+| test_wave8_inn_activities, test_inn_captions_prose, test_m14_ship_quality | 36/36, 10/10, 235/0 |
+| test_inn_purse, test_orientation_live | 10/10, 16/16 |
+| Lints: input, raw RNG, mouse capture | 0 hits each |
+| test_overhaul_p4_valley_world | 9/10: P4-06, four MultiMeshes of `DungeonBestiary` have no visibility range (not this lane's; the test names them now) |
+| test_unified_playable_audit | 27/28: it expects wizard step 4 after four presses of Next, and the wizard is no longer there (not this lane's) |
+
+Draw calls in the arrival shot: at most 240 (limit 350). Round two's results follow.
+
 | Check | Result |
 |---|---|
 | test_first_look | 9/9 |
@@ -81,17 +127,26 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 01, 02, 03 | The arrival at 4.5 s; 02 (staff) and 03 (the choice, bow) are from round one |
 | 04, 05 | The falls at 09:00 and 20:00 |
 | 06, 07 | The barrow's mouth and the stable at 20:00, "Blue Dusk". The hero's head hides the stable's lantern |
-| 08, 09, 10 | The yard, the Flagon's door, the first view inside; from round one |
-| 11 | Marta's first talk. Her skin shows pale and dark stripes: that is her figure, not the light |
-| 12 | All 26 speakers. In the inn, Old Wendel's tankard stands before the corner of his beard |
+| 08, 09 | The yard and the Flagon's door; from round one |
+| 10 | The first view inside, round three. Stone still takes the right third; the bar and the fireplace are out of the picture |
+| 11 | Marta's first talk, round three. Her skin shows pale and dark stripes: that is her figure, not the light |
+| 12 | All 26 speakers, round three. Somebody stands close behind Rowan Ash. Old Wendel still holds his tankard |
 | 13, 14 | Continue from a save made on the lane, and from one made inside the Flagon |
-| 15 | The far mountain at 10:00 through a 1600 m lens |
+| 15 | The far mountain at 10:00 through a 1600 m lens (round two) |
+| 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
+| 17 | A long answer: the panel grows, every choice stays in sight |
+| 18 | The vault with the valley's HUD |
 
 The "before" frames on the second sheet were stored with 256 colours, which adds banding of its own. The mountain's
 "before" is the people lane's picture, from another camera.
 
 ## Not done, not verified
 
-- Wendel's tankard (frame 12): the test's places are clear, the place the capture tool talks from is not.
-- Cost in milliseconds of the new flames, mist and camera search was not measured; CPU and GPU were shared.
-- The talk lens was not tried in split screen.
+- **The bar and the fireplace are not in the first frame.** They stand at opposite ends of the room, about 100 degrees apart
+  from the door. Only a lens inside the door holds both, and there Tobble's head fills the left of the picture, which gate
+  F4 of test_followups forbids. Moving his seat would solve it; the plan of the room was not mine to change.
+- Wendel's tankard is part of his old figure's hand. The people lane's new figure has none; look again when it lands.
+  The same goes for a retake of frame 12 with the new faces.
+- Split screen: the game has none to play yet. In half-screen shapes the talk is good at 800x900; at 1600x450 a neighbour's
+  face can stand large at the edge. A real split needs layers per player: the listener is hidden for every lens.
+- The barrow's HUD was not photographed this round; it is the valley's own, unchanged.
