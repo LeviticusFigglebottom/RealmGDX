@@ -7,8 +7,8 @@ extends Node3D
 ## make-way), and attaches a multiplayer-ready RigActor + PlayerController (slot 0, zero player singletons).
 ##
 ## Hotkeys: WASD move, Mouse look, Shift sprint, Space jump, C crouch, V 1st/3rd person,
-##          T cycle time-of-day (Morning Home / Commute / Work / Market Green),
-##          F5 toggle Control vs Year-20 Fire history, H toggle HUD hints, Esc pause/help menu.
+##          E talk / use, F1 controls help, Esc pause menu. With `--dev-shortcuts` (debug builds) only: T cycle
+##          time-of-day, F5 toggle Control vs Year-20 Fire history, H the developer status line.
 ##
 ## CLI flags (after `--`):
 ##   --test-sweep          Deterministic live-player tour + frame-time & safety audit (exit 0 PASS / 1 FAIL).
@@ -31,6 +31,18 @@ const CaptionStripT := preload("res://audio/caption_strip.gd")
 const HamletShadowCastersT := preload("res://world/hamlet/hamlet_shadow_casters.gd")
 const ActivityStationsT := preload("res://scenes/hamlet/hamlet_activity_stations.gd")
 const LivingEventsT := preload("res://scenes/hamlet/hamlet_living_events.gd")
+const PlayerHudT := preload("res://ui/hud/scene_player_hud.gd")
+const _DevGate := preload("res://core/dev_gate.gd")
+const DEV_SHORTCUT_ARG := "--dev-shortcuts"
+## Lane scenes: what the interact key does at each station and fair event, in the player's words.
+const PROMPT_WORDS := {
+	"hamlet_notice_board": "Read the notice board",
+	"hamlet_blacksmith_anvil": "Work at the smithy anvil",
+	"hamlet_market_stall": "Trade at the market stall",
+	"hamlet_wayfarer_hearth": "Warm yourself at the wayfarer's hearth",
+	"village_crier": "Hear the town crier",
+	"archery_butts": "Shoot at the fair butts",
+}
 const HAMLET_REQUIRED_DATA := [
 	"cultures/",
 	"biomes/",
@@ -94,6 +106,9 @@ var _npc_glow: ShaderMaterial
 var _style: RigStyle
 var _npc_root: Node3D
 var _hud_layer: CanvasLayer
+var player_hud: PlayerHudT           # lane scenes: the player's HUD (ui/hud/scene_player_hud.gd)
+var _dev_shortcuts := false
+var _prompt_accum := 0.0
 var _hud_panel: PanelContainer
 var _hud_title: Label
 var _hud_stats: Label
@@ -104,7 +119,7 @@ var _loading_sub: Label
 var _preset_idx := 1
 var _day_t := 0.22
 var _ready_done := false
-var _show_hints := true
+var _show_hints := false
 var _rebuilding := false
 var _hud_refresh_accum := 0.0
 var _last_calendar_tick := -1
@@ -265,6 +280,7 @@ func _show_error_modal(title_txt: String, msg: String, exit_code := 2) -> void:
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_parse_cli_args(args)
+	_dev_shortcuts = _DevGate.dev_tools_enabled() and (args.has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 
 	var prereq_err := _check_startup_prereqs()
 	if prereq_err != "":
@@ -643,6 +659,9 @@ func load_history(p_ignite_year: int) -> bool:
 	_bind_world_hud_to_hamlet(site)
 	_mount_hamlet_stations(site)
 	_mount_hamlet_events(site)
+	_adopt_station_prompts()
+	if player_hud != null and is_instance_valid(player_hud):
+		player_hud.set_place(String(settlement_name))
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
@@ -950,6 +969,7 @@ func _process(dt: float) -> void:
 			hamlet_stations.update_proximity(player_actor.global_position, base_suppressed or ev_open or prefer_event)
 		if hamlet_events != null and is_instance_valid(hamlet_events):
 			hamlet_events.update_proximity(player_actor.global_position, base_suppressed or st_open or (not prefer_event))
+	_update_player_hud(dt)
 	_hud_refresh_accum += dt
 	if _hud_refresh_accum >= 0.25:
 		_hud_refresh_accum = 0.0
@@ -996,7 +1016,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if world_hud != null and world_hud.is_dialogue_open():
 		return  # WS3: the talk panel has the keys
 	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
-		if HamletTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+		# WS3: talk to the resident in front -- unless a station or fair event is nearer (lane scenes: the nearer
+		# thing wins, the same rule as the HUD prompt, so the key does what the prompt says)
+		if not _site_nearer_than_talk() and HamletTalk.of(self).interact_from_player():
 			get_viewport().set_input_as_handled()
 			return
 		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
@@ -1017,6 +1039,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if bool(eres2.get("ok", false)):
 				get_viewport().set_input_as_handled()
 				return
+	if InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help") and player_hud != null:
+		player_hud.toggle_help()
+		get_viewport().set_input_as_handled()
+		return
+	if not _dev_shortcuts:
+		return       # T (time of day), F5 (fire history) and H (status line) are developer keys
 	if event.is_action_pressed(&"debug_cycle_time"):
 		cycle_time_of_day()
 		get_viewport().set_input_as_handled()
@@ -1035,9 +1063,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _setup_hud() -> void:
 	if _sweep_mode:
 		return
+	# Lane scenes: the player's HUD (vitals, crosshair, prompt in player words, F1 help), as in the inn and valley.
+	player_hud = PlayerHudT.new()
+	player_hud.setup(&"hamlet", self, local_slot, {"place": String(settlement_name)})
+	add_child(player_hud)
+	# The developer status line (population, lots, stations...) is kept for `--dev-shortcuts` only.
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "DemoHUD"
 	_hud_layer.layer = 10
+	_hud_layer.visible = _dev_shortcuts
 	add_child(_hud_layer)
 
 	_hud_panel = PanelContainer.new()
@@ -1165,7 +1199,95 @@ func _update_hud() -> void:
 	]
 	_hud_hints.visible = _show_hints
 	if _show_hints:
-		_hud_hints.text = "WASD Move · E Village Station · Shift Sprint · Space Jump · V Camera · T Time · F5 Fire · H Hints · Esc Menu"
+		_hud_hints.text = "Developer keys: T time of day · F5 fire history · H this line"
+
+
+## Lane scenes: vitals every frame; the prompt (talk first, then the nearer of a station or a fair event, as the
+## interact key decides in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
+func _update_player_hud(dt: float) -> void:
+	if player_hud == null or not is_instance_valid(player_hud):
+		return
+	player_hud.update_actor(player_actor, dt)
+	var st_open := hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open()
+	var ev_open := hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
+	var blocked := _is_station_prompt_suppressed() or st_open or ev_open
+	if world_hud != null and is_instance_valid(world_hud):
+		blocked = blocked or world_hud.is_dialogue_open() or world_hud.is_hud_suppressed() or world_hud.is_interaction_card_open()
+	player_hud.set_blocked(blocked)
+	if player_ctrl != null:
+		player_hud.set_crosshair_wanted(player_ctrl.view != &"tp")
+	_prompt_accum += dt
+	if _prompt_accum < 1.0 / 15.0 or blocked:
+		return
+	_prompt_accum = 0.0
+	player_hud.set_prompt(hamlet_prompt_pairs())
+
+
+## What the interact key would do now, as [[action, words]] (empty: nothing in reach).
+func hamlet_prompt_pairs() -> Array:
+	if not is_instance_valid(player_actor):
+		return []
+	if player_actor.is_down():
+		return [[&"", "You are down."]]
+	var pos := player_actor.global_position
+	var yaw := float(player_actor.face_yaw)
+	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
+	if not who.is_empty() and not _site_nearer_than_talk():
+		var nm := _resident_name(who)
+		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
+	var st_near := hamlet_stations.find_nearest_station(pos) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
+	var ev_near := hamlet_events.find_nearest_event(pos) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
+	var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
+	var near := ev_near if prefer_event else st_near
+	if near.is_empty():
+		return []
+	var id := String(near.get("id", ""))
+	return [[&"interact", String(PROMPT_WORDS.get(id, String(near.get("short_label", "Use"))))]]
+
+
+## The resident's own name, as the talk panel shows it (the stamped resident's "name" is a role, "House 16 Spouse").
+func _resident_name(cand: Dictionary) -> String:
+	var talk := HamletTalk.of(self)
+	var pid := talk._person_for(cand)
+	var st: Object = talk._store()
+	if pid > 0 and st != null:
+		var nm := String(st.call(&"display_name", pid)).strip_edges()
+		if nm != "" and nm != "someone":
+			return nm
+	return ""
+
+
+## Lane scenes: true when a station or fair event in reach is nearer the player than the resident the interact key
+## would talk to (then the key, and the prompt, go to the station or event).
+func _site_nearer_than_talk() -> bool:
+	if not is_instance_valid(player_actor):
+		return false
+	var pos := player_actor.global_position
+	var yaw := float(player_actor.face_yaw)
+	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
+	if who.is_empty():
+		return false
+	var site_d := INF
+	if hamlet_stations != null and is_instance_valid(hamlet_stations):
+		site_d = minf(site_d, float(hamlet_stations.find_nearest_station(pos).get("distance_m", INF)))
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		site_d = minf(site_d, float(hamlet_events.find_nearest_event(pos).get("distance_m", INF)))
+	return site_d < float(who.get("distance_m", INF))
+
+
+## Lane scenes: the stations' and the fair's own prompt cards and floating "[E] ..." signs give way to the player's
+## HUD prompt (their panels keep their state for scripts; only their layers and the signs are hidden).
+func _adopt_station_prompts() -> void:
+	if player_hud == null:
+		return
+	for host: Node in [hamlet_stations, hamlet_events]:
+		if host == null or not is_instance_valid(host):
+			continue
+		for n: Node in host.find_children("*", "CanvasLayer", true, false):
+			if String(n.name).ends_with("PromptLayer"):
+				(n as CanvasLayer).visible = false
+		for n: Node in host.find_children("*", "Label3D", true, false):
+			(n as Label3D).visible = false
 
 
 func get_hud_stats_text() -> String:

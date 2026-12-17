@@ -40,7 +40,7 @@ const PatronTalesGearT := preload("res://scenes/inn/inn_patron_tales_and_gear.gd
 
 const REGION_LO := Vector3i(112, 40, 384)
 const REGION_HI := Vector3i(368, 176, 600)      # exclusive; includes the inn ceiling, so the region bakes enclosed
-const SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 344.5)       # tunnel C, a few steps outside the inn door, facing in
+const SPAWN_V := Vector3(194.5, DungeonBuilder.FY, 344.5)       # tunnel C, a few steps outside the inn door, facing in
 const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside the entrance (arrivals)
 ## The arrival view: into the inn, turned 20 degrees toward the bar and the room's middle. Straight ahead put Tobble's
 ## back (his seat is the world plan's "sleeper", at the near end of the long table) in the centre of the first frame
@@ -48,7 +48,9 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## M2 recheck 12-11: at 0.35 from z 360.5 his back still covered 36% of the frame's centre (the middle 30% x 30%) at
 ## 3.5 m; from a metre further out (z 344.5) at 0.5 he covers 11% at 4.2 m, under 5% of the frame
 ## (gate: test_followups F4, control `oldspawn`).
-const SPAWN_YAW := 0.5
+## First look 12-17: the hero stands a little right of the middle and turns a little right, which puts the lens behind him
+## in the middle of the passage with the door frame round the whole room, and Tobble to the left.
+const SPAWN_YAW := -0.19    # at 0.5 the lens behind the hero was jammed between the door posts
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
 const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
@@ -237,6 +239,7 @@ func _ready() -> void:
 	LoadTrace.add("inn.dress", lt)
 	lt = Time.get_ticks_usec()
 	builder.volume.bake_sky()
+	start_visual_tiles()   # P1 perf: the tiles mesh on workers under the materials and the region
 	_make_materials()
 	_make_region()
 	var t2 := Time.get_ticks_msec()
@@ -263,21 +266,26 @@ func _ready() -> void:
 	LoadTrace.add("inn.patrons", lt)
 	lt = Time.get_ticks_usec()
 	_build_sound_sources()
+	LoadTrace.add("inn.sound_sources", lt)
 	_build_matter_view()
 	var t4 := Time.get_ticks_msec()
 	LoadTrace.add("inn.sound_matter_view", lt)
 	lt = Time.get_ticks_usec()
 	_build_bubble()
+	LoadTrace.add("inn.p.bubble", lt)
 	bubble.settle_legacy = control_oldsettle
 	_sync_interior_clock()
 	bubble.people_hold = is_interior()
 	mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
 	_build_audio_bridge()
 	_start_collision()
+	LoadTrace.add("inn.p.to_collision", lt)
 	_edge_walls()
 	_build_stair_ramp()
 	_build_hearth_activities()
+	LoadTrace.add("inn.p.to_hearth", lt)
 	_build_patron_tales_gear()
+	LoadTrace.add("inn.p.to_tales_gear", lt)
 	if auto_local_player:
 		_build_local_player()
 	LoadTrace.add("inn.people", lt)
@@ -1345,14 +1353,26 @@ func _build_local_player() -> void:
 	hud.scene = self
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
-	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
+	panel.sits_low = true                                                       # which leave for the talk (hud.dialogue_open)
+	bubble.caption.connect(func(t: String, k: String) -> void:
+		# "(Pip: sing)" is a cue for the figure, which acts it; only what reads as prose goes into the log.
+		if not (k == "tell" and t.begins_with("(")):
+			hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		var speaker_name: String = bubble.store.first_name(sid)
-		var plain_t := BarkLabel.plain(t)
+		var said := BarkLabel.spoken(t)
+		bubble.float_barks = true
+		if t.contains("*"):
+			var line := BarkLabel.told(speaker_name, t)
+			if line != "":
+				hud.add_caption(line, "bark")
+			bubble.float_barks = said != ""
+			return
 		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
-		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE)
+		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", said, speaker_name, SoundBank.BUS_VOICE)
+		bubble.float_barks = not pill
 		if not pill:
-			hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark"))
+			hud.add_caption("%s: %s" % [speaker_name, said], "bark"))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and is_inn_activity_open():
 			action_close_inn_activity()
@@ -2149,12 +2169,22 @@ func _dialogue_camera(talking: bool) -> void:
 		dialogue_cam.near = 0.03
 		dialogue_cam.top_level = true
 		add_child(dialogue_cam)
+		var key := OmniLight3D.new()          # a soft candle by the lens: the one who speaks has a face in the darkest corner
+		key.name = "TalkKey"
+		key.light_color = Color(1.0, 0.80, 0.58)
+		key.light_energy = 0.7
+		key.light_specular = 0.0
+		key.omni_range = 3.4
+		key.shadow_enabled = false
+		key.position = Vector3(0.0, 0.5, 0.0)
+		dialogue_cam.add_child(key)
 	if not dialogue_cam.current:
 		_view_before_talk = pc.view
 		pc.set_view(&"tp")                         # the player's own body is in the shot
 		dialogue_cam.make_current()
 	var t := two_shot(pc.actor, n)
-	dialogue_cam.global_transform = t
+	# The panel has the lower part of the screen: the lens tips down so both heads stand in the part above it.
+	dialogue_cam.global_transform = t.rotated_local(Vector3.RIGHT, -deg_to_rad(TALK_TIP_DEG))
 
 
 ## The two-shot camera transform for a player body and the one it talks to.
@@ -2164,6 +2194,7 @@ func _dialogue_camera(talking: bool) -> void:
 ## in frame, and sees the speaker past the player's head. In a corner the old camera was pulled in along its ray
 ## to 0.85 of the wall's distance, which put it in the back of the player's own head (M2 verifier: 8 of 64 spots
 ## round the regulars closer than 0.9 m, capture 06).
+const TALK_TIP_DEG := 13.0                        # the talk lens tips down by this, to lift the pair above the panel
 const TWO_SHOT_MIN := 0.9                        # m: the camera keeps at least this far from both heads
 const TWO_SHOT_PORTRAIT_MIN := 1.35              # m: G-32 comfortable eye-level portrait floor (never clipped into face)
 const TWO_SHOT_PORTRAIT_MAX := 2.40              # m: G-32 comfortable eye-level portrait ceiling (clear background context)

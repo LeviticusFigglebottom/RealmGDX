@@ -24,6 +24,7 @@ const ACQUIRE_HALF_ANGLE_DEG := 35.0
 const BREAK_RANGE_M := 20.0
 const LOS_BREAK_SEC := 1.5
 const RETARGET_RANGE_M := 8.0
+const FELL_HOLD_SEC := 0.55       # P3: the view stays on a foe that falls this long before it turns to the next one
 const SWITCH_FLICK_PX := 120.0
 const SWITCH_FLICK_SEC := 0.15
 const SWITCH_STICK_ON := 0.7      # right stick past this to one side asks for a switch
@@ -39,6 +40,7 @@ var providers: Array[Callable] = []
 var side_sign := 1.0             # which side the locked camera sits on (kept for the whole lock)
 var _current: Dictionary = {}
 var _los_lost_t := 0.0
+var _fell_t := 0.0
 var _flick_x := 0.0
 var _flick_t := 0.0
 var _switch_cool := 0.0
@@ -164,6 +166,7 @@ func _set_target(row: Dictionary) -> void:
 	target_id = String(row["id"])
 	_current = row
 	_los_lost_t = 0.0
+	_fell_t = 0.0
 	target_changed.emit(slot, target_id)
 
 
@@ -242,6 +245,10 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 		if String(r["id"]) == target_id:
 			row = r
 			break
+	if not row.is_empty() and bool(row.get("fallen", false)) and _fell_t < FELL_HOLD_SEC:
+		_fell_t += dt
+		_current = row
+		return
 	if row.is_empty() or not bool(row.get("valid", true)):
 		# Dead, downed or gone: take the nearest valid one within 8 m, else release.
 		var near: Dictionary = {}

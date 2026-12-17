@@ -135,6 +135,10 @@ var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## sets it (LivingValley: CombatSys.parry_open for this slot: profiles.json frames x stance, no re-raise mashing),
 ## receive_hit asks it instead of the stance window below. Unset (NPC duels, rig tests): CombatRules.parry_window.
 var parry_judge: Callable = Callable()
+## A host that resolves this body's melee blows itself (the valley's hero, P3 combat-feel MeleeContact): called on every
+## physics tick of the strike's active frames with (actor, clip time before, clip time now, end of the active frames),
+## so the blow is decided when the blade gets there and the hit-stop holds that pose. Unset: nothing.
+var strike_host: Callable = Callable()
 var _stance_switch := 0.0     # seconds left of a stance change (no attacks)
 var _pending_knock := Vector3.ZERO
 var _pending_react := []      # [local_dir, strength] applied when the hit-stop ends
@@ -617,6 +621,8 @@ func _move(dt: float) -> void:
 	if not is_down() and sitting == &"" and not yielded:
 		var yaw_err := angle_difference(rotation.y, face_yaw)
 		var omega := clampf(turn_rate * 1.15, 4.0, 48.0)
+		if strike_host.is_valid() and fsm != null and fsm.state == ActionFSM.State.WINDUP:
+			omega = maxf(omega, 30.0)           # P3: the hero has turned to his aim before the strike leaves
 		var x := -yaw_err
 		var e := exp(-omega * dt)
 		var c1 := x
@@ -914,6 +920,8 @@ func _combat(_dt: float) -> void:
 					_pose_at(t1)
 			else:
 				_sweep_legacy_tick(space)
+			if strike_host.is_valid() and fsm.hitstop <= 0.0:
+				strike_host.call(self, t0, t1, a1)
 	elif fsm.state == ActionFSM.State.SHOVE and fsm.is_active():
 		var sh := CombatData.shove()
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))

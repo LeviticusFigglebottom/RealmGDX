@@ -1085,9 +1085,7 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(cres.get("ok", false)) and not bool(cres.get("already_discovered", false)):
 					codex_unlocked.append(String(cres["entry_id"]))
-			_emit_discovery_toast(player_slot, 0, "Charted Biome: %s (%s)." % [
-				bid.replace("_", " ").capitalize(), String(sight["vantage_label"])
-			])
+			_emit_discovery_toast(player_slot, 0, "New country on your map: %s." % bid.replace("_", " "))
 
 	var disc_lms: Dictionary = sl["discovered_landmarks"]
 	var disc_pois: Dictionary = sl["discovered_pois"]
@@ -1106,7 +1104,7 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(pres.get("ok", false)) and not bool(pres.get("already_discovered", false)):
 					codex_unlocked.append(String(pres["entry_id"]))
-			_emit_discovery_toast(player_slot, 0, "Landmark Unveiled: %s at (%d, %d)!" % [String(lm["name"]), lx, lz])
+			_emit_discovery_toast(player_slot, 0, "You have found %s. It is marked on your map." % String(lm["name"]))
 
 	var disc_setls: Dictionary = sl["discovered_settlements"]
 	for sid: int in _sorted_int_keys(settlements):
@@ -1123,7 +1121,7 @@ func explore_step(player_slot: int, gx: int, gz: int, opts: Dictionary = {}) -> 
 				)
 				if bool(hres.get("ok", false)) and not bool(hres.get("already_discovered", false)):
 					codex_unlocked.append(String(hres["entry_id"]))
-			_emit_discovery_toast(player_slot, sid, "Settlement Charted: %s (%d souls)!" % [
+			_emit_discovery_toast(player_slot, sid, "%s is on your map now. Some %d souls live there." % [
 				String(st_d["name"]), int(st_d.get("population", 0))
 			])
 
