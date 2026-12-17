@@ -5,6 +5,90 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round four (2026-12-17)
+
+### The rows of residents by the barns
+**Cause.** The cause was the shared work spot. It was not the far residents' kinematic schedule. In
+`HamletSchedule._pick_work_target`, every working adult or youth went first to "the nearest active barn". The
+stalls and craft yards were only reached when no barn had a stand, so a baker or a healer went to a barn too. In
+the shipped hamlet that sent 40 of 50 residents to three barns: 15 to barn 3, 18 to barn 7 and 7 to barn 22. They
+stood on the barns' stand grids 13 voxels apart, which is the rows in `r3_hamlet_atmosphere_rig_0830_talk.png`.
+
+**Fix** (`world/hamlet/hamlet_schedule.gd`). Each trade has an order of work sites (`WORK_ORDER`):
+- farmers and herders: barn, farmstead, any yard;
+- bakers, merchants, weavers and other sellers: the market stalls;
+- artisans and smiths: the craft yards;
+- healers: the yards.
+
+No site takes more than `WORK_SITE_CAP` = 4 people. Each resident still faces the building or stall they work at.
+Same hamlet, after the fix (a census of the work labels):
+- barns 3, 7 and 22: 4 each;
+- stalls 0 and 1: 4 each;
+- farmsteads 2, 4, 6 and 21: 4 each; farmstead 10: 2; farmstead 16: 1;
+- the shrine, the play spots and the guards' patrols as before.
+
+### The same clothes
+Every household resolved the site's numeric culture through `HamletPlanAdapter.CULTURE_ORDER`, which made them
+`imperial`. The imperial "common" dress is plain linen or undyed tunics, usually without an overgarment. Yet the
+scene itself, the session (`settlement_culture`) and the talk system all treat this hamlet as hearthfolk. The
+valley's residents are hearthfolk too (`ai/valley_residents.gd`).
+
+`HamletResidents.populate` now takes `opts.culture`, and the hamlet passes its own culture. A household without
+its own authored culture string is then of the scene's people, and dresses from the same culture data as the
+valley (`data/cultures/hearthfolk.json` tiers and role dress). The bodies, the body builder and the assembler are
+not touched.
+
+After the fix the census counts 26 tunic and overgarment pairs over 50 residents, the commonest on 6:
+- tunics: wool, mustard, linen, plum, madder, canvas and black;
+- overgarments: coats, aprons, canvas and linen.
+
+**For the world lane:** the buildings still take their style from `CULTURE_ORDER[site.culture]` (imperial), so
+hearthfolk people now live in imperial-styled houses. Should the site's numeric culture and the scene's culture
+agree at the source?
+
+### Lamp shadows: cube against dual paraboloid (prod-people has not answered on gear shadows)
+`scenes_lane_frames.gd dp_ab` runs in the vault's hall by the altar. It measures the four shadowed lamps first as
+the light pool makes them (cube shadows, six passes each), then switched to dual paraboloid (two passes each).
+Each look gets the same still frame and the same 12 s turn. The run used `gdrun.sh -m` at 1920x1080 on High:
+
+| lamps | draw calls p50 / max | avg FPS | 1% low |
+|---|---|---|---|
+| cube (as shipped) | 340 / 377 | 109.6 | 66.6 |
+| dual paraboloid | 283 / 323 | 93.6 | 33.9 |
+
+- **Draw calls:** dual paraboloid takes 57 off the median and 54 off the peak. That brings the hall's peak under
+  the 350 budget.
+- **Frame rate:** the FPS columns are not a result. Other lanes' gates were running on the machine, and the
+  vault's first turn in the same run measured a 1% low of 38.8 with nothing changed.
+- **The look:** `r4_vault_lamps_cube_shadows.png` and `r4_vault_lamps_dual_paraboloid_shadows.png` are close to
+  indistinguishable. The shadows under the statue and the pillar keep their shape, and neither picture shows a
+  seam.
+- **Next step:** if the perf lane agrees, the switch is one line in `rendering/light_pool.gd` (their file):
+  `omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID` for the pooled omnis. The request is filed with them.
+
+### One dungeon fight for the barrow and the vault
+The design is in `DUNGEON_FIGHT.md`, and the questions are with combat-feel in `requests/prod-scenes.md`. No code
+has moved: their round five edits the same functions.
+
+### Gates, round four (run by name through `gdrun.sh`)
+- **`test_hamlet_resident_lod`: 12 passed, 0 failed.** It has three new checks:
+  - `work_spread`: 11 sites in use, the busiest at 4.
+  - `dress_people`: 47 of 47 household residents are hearthfolk.
+  - `dress_varied`: 23 pairs, the commonest on 6.
+  - The census taken before the fix (18 at barn 7, imperial dress) would fail `work_spread` and `dress_people`.
+    I did not run the test itself on the old code.
+- **`test_ws3_hamlet_talk_live`: 5 of 5.**
+  - It failed once on H3 after the fix. Residents now work by the market stalls, so the test's second try stood
+    nearer the notice board. The nearer thing wins, so the key opened the board's card, and the test never closed
+    it.
+  - The test now closes a station's card after a try the station took, and goes on to the next resident.
+- **The rest:**
+  - `test_hamlet_integration`: 61 of 61.
+  - `test_ws9_census_hamlet`: 16 of 16 (in play 203 of 226, worst heading 273 of 322).
+  - `test_vault_hero`: 11 of 11.
+  - `input_lint --strict-raw`: no raw keys in `game/`. Its 4 hits are in `spikes/hamlet`, which was there before.
+  - `raw_rng_lint`: 0.
+
 ## Round three (2026-12-17)
 
 ### The beige haze (fixed at the source)
@@ -152,6 +236,9 @@ play 238. In the window the hall by the altar still peaks at 379 (p50 337): see 
 | before_hamlet_1920x1080 | lead capture: the debug strip, "[E] Wayfarer Hearth · Simmer Stew & Tend Steed (2.8m)", floating station labels |
 | before_dungeon_1920x1080 | lead capture: "WALK MODE / MAIN MENU" box, developer key list, no body |
 | before_inn_1920x1080 | lead capture: "(Pip: sing)", "(Mags: stare)", "Wendel: (Whittles...)", a floating "Fidgets" |
+| r4_hamlet_barn7_four_at_work | round four: barn 7 at 08:30 from 7 m. A guard in blue with a shield, a resident in a green coat and hat, and two inside the doorway. The 18 who stood in rows here (r3_hamlet_atmosphere_rig_0830_talk) are now spread over 11 sites |
+| r4_hamlet_market_varied_dress | round four: the arrival by the market hearth. Residents in mustard, green, plum and blue, with aprons and coats, instead of rows of pale linen |
+| r4_vault_lamps_cube_shadows / r4_vault_lamps_dual_paraboloid_shadows | round four: the vault hall by the altar, the same frame with cube and with dual-paraboloid lamp shadows. Near identical; dual paraboloid cuts 57 draw calls off the median |
 | after_hamlet_01_talk_prompt | first person at the hearth: "E Talk to Pru Churchcroft", vitals, place plate |
 | after_hamlet_02_station_prompt | "E Read the notice board" |
 | after_hamlet_03_help | F1 help: Move, Sprint, Jump, Crouch, First or third person, Talk/use, Journal/satchel/map, Pause |

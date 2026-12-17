@@ -1357,30 +1357,12 @@ func _build_dressing() -> void:
 				continue
 			if hr.y - hr.x >= 0.75 or Vector2(wx + 14.0, wz - 136.0).length() < preload("res://world/grammar/valley_site_plan.gd").BARROW_OPEN_M:
 				continue                  # a fence hung on a cliff's face, or across the barrow's mouth
-			var hsh := int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0)
-			var arr: Array
-			var rot := 0
-			var solid_h := 0.9
-			match type:
-				"wall":
-					arr = craft.boundary_piece("wall_cap" if hsh % 5 == 0 else "wall", hsh % 6)
-				"hedge":
-					if hsh % 23 == 0:
-						continue
-					arr = craft.boundary_piece("hedge", hsh % 4)
-					solid_h = 0.8
-				_:
-					var along_x := true
-					if k + 1 < chain.size():
-						along_x = chain[k + 1].x != c2.x
-					elif k > 0:
-						along_x = chain[k - 1].x != c2.x
-					var turn := k > 0 and k + 1 < chain.size() and (chain[k - 1].x != c2.x) != (chain[k + 1].x != c2.x)
-					if k % 4 == 0 or turn:
-						arr = craft.boundary_piece("fence_post", 0)
-					else:
-						arr = craft.boundary_piece("fence_rail_x", hsh % 2)
-						rot = 0 if along_x else 1
+			var pick := boundary_pick(craft, type, chain, k, int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0))
+			if pick.is_empty():
+				continue
+			var arr: Array = pick[0]
+			var rot: int = pick[1]
+			var solid_h: float = pick[2]
 			var key2 := clampi(int((wz + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((wx + 256.0) / REGION_M), 0, 3)
 			if not b_batches.has(key2):
 				b_batches[key2] = Kit.Batch.new()
@@ -1445,6 +1427,29 @@ func _build_dressing() -> void:
 		_build_smoke(root)
 		_build_fires(root)
 	stats["t_commit"] = Time.get_ticks_msec() - tt
+
+
+## The boundary piece at `chain[k]` (cells of the 0.5 m lattice, in order along a run): [mesh arrays, quarter turn,
+## solid height (m)], or [] where a hedge leaves a gap. Belorgard's runs and a region site's hedge (RegionSites.build,
+## on a worker with a craft of its own) both choose their pieces here. `hsh`: the cell's hash, 0..999.
+static func boundary_pick(p_craft: Craft, type: String, chain: Array[Vector2i], k: int, hsh: int) -> Array:
+	match type:
+		"wall":
+			return [p_craft.boundary_piece("wall_cap" if hsh % 5 == 0 else "wall", hsh % 6), 0, 0.9]
+		"hedge":
+			if hsh % 23 == 0:
+				return []
+			return [p_craft.boundary_piece("hedge", hsh % 4), 0, 0.8]
+	var c2 := chain[k]
+	var along_x := true
+	if k + 1 < chain.size():
+		along_x = chain[k + 1].x != c2.x
+	elif k > 0:
+		along_x = chain[k - 1].x != c2.x
+	var turn := k > 0 and k + 1 < chain.size() and (chain[k - 1].x != c2.x) != (chain[k + 1].x != c2.x)
+	if k % 4 == 0 or turn:
+		return [p_craft.boundary_piece("fence_post", 0), 0, 0.9]
+	return [p_craft.boundary_piece("fence_rail_x", hsh % 2), 0 if along_x else 1, 0.9]
 
 
 ## Four walls and a lid (no floor), as collision triangles.

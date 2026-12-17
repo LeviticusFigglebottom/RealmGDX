@@ -107,6 +107,14 @@ int RegionKernel::material(int64_t ci, int64_t cj, double x, double z, double hh
 }
 
 Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
+	return cells_padded(ci0, cj0, nw, nh, PackedFloat64Array());
+}
+
+// RegionPageField._cells_gd with its pads: 8 numbers a pad, [x, z, radius, height, material or -1, half x, half z,
+// apron], laid in order (VoxelTerrainField.cells_of's pad loop; a road keeps its bed across a pad).
+Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedFloat64Array &pads) const {
+	const double *PD = pads.ptr();
+	const int pad_n = (int)(pads.size() / 8) * 8;
 	const int w = nw + MARGIN * 2, wh = nh + MARGIN * 2;
 	std::vector<int32_t> hq((size_t)w * wh);
 	PackedByteArray mm, rr;
@@ -147,12 +155,41 @@ Array RegionKernel::cells(int ci0, int cj0, int nw, int nh) const {
 				else if (sl > 0.42) unit = 4;
 				else if (sl > 0.11) unit = 2;
 			}
+			int pad_mat = -1;
+			bool padded = false;
+			for (int p = 0; p < pad_n; p += 8) {
+				double pdx = (std::floor(x * 2.0) + 0.5) * 0.5 - PD[p], pdz = (std::floor(z * 2.0) + 0.5) * 0.5 - PD[p + 1];
+				double dd, pr = PD[p + 2];
+				if (PD[p + 5] > 0.0) {
+					double ox = std::fabs(pdx) - PD[p + 5], oz = std::fabs(pdz) - PD[p + 6];
+					ox = ox > 0.0 ? ox : 0.0;
+					oz = oz > 0.0 ? oz : 0.0;
+					dd = std::sqrt(ox * ox + oz * oz);
+					pr = 0.0;
+				} else {
+					dd = std::sqrt(pdx * pdx + pdz * pdz);
+				}
+				double ap = PD[p + 7];
+				if (dd < pr + ap && !on_road) {
+					padded = true;
+					hh = lerp(PD[p + 3], hh, sstep(pr, pr + ap, dd));
+					if (dd <= pr) {
+						unit = 1;
+						if (dd <= pr - 0.5 || pr == 0.0) pad_mat = (int)PD[p + 4];
+					}
+				}
+			}
 			hq[(size_t)lj * w + li] = (int)std::round(hh * 4.0 / (double)unit) * unit;
 			if (inner_j && li >= MARGIN && li < MARGIN + nw) {
 				int o = (lj - MARGIN) * nw + (li - MARGIN);
 				double fl = bil(FO), dr = bil(DY), rk = bil(RK), ms = bil(MS);
-				mp[o] = (uint8_t)material(ci + gi, cj + gj, x, z, hh, rd, rv, sl, unit, KD[nr], HW[nr], wl, fl, dr, rk, ms);
-				if (rd < 1.5 && rv > 2.0) rp[o] = 1;
+				int mb = material(ci + gi, cj + gj, x, z, hh, rd, rv, sl, unit, KD[nr], HW[nr], wl, fl, dr, rk, ms);
+				if (pad_mat >= 0 && rd > 0.4) {
+					bool paved = pad_mat == COBBLE || pad_mat == COBBLE_Z || pad_mat == FLAG || pad_mat == KERB;
+					mb = pad_mat * 4 + (paved ? 0 : (mb & 3));
+				}
+				mp[o] = (uint8_t)mb;
+				if (rd < 1.5 && rv > 2.0 && !padded) rp[o] = 1;
 			}
 		}
 	}
@@ -668,6 +705,7 @@ void RegionKernel::_bind_methods() {
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("find_bumps", "tiles_h", "ids", "apron"), &RegionKernel::find_bumps);
 	ClassDB::bind_method(D_METHOD("setup", "params"), &RegionKernel::setup);
 	ClassDB::bind_method(D_METHOD("cells", "ci0", "cj0", "nw", "nh"), &RegionKernel::cells);
+	ClassDB::bind_method(D_METHOD("cells_padded", "ci0", "cj0", "nw", "nh", "pads"), &RegionKernel::cells_padded);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("mesh_tiles", "field", "tables", "tiles"), &RegionKernel::mesh_tiles);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("node_heights", "field", "ni0", "nj0", "nw", "nh", "mul"), &RegionKernel::node_heights);
 	ClassDB::bind_static_method("RegionKernel", D_METHOD("vnoise", "x", "z", "s"), &RegionKernel::vnoise);
