@@ -8,7 +8,8 @@ and the session-3 log/baseline files outside git were lost, so session-3 numbers
 
 | Head / tip | core (N/M) | data_tools | overhaul_checks | full | Notes |
 |---|---|---|---|---|---|
-| integration `5b5e526d` (baseline) | waiting for the toolchain rebuild | **56/56** (55 + the new script_error_check gate) | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | after steps 1-4 | runner with the script-error rule (F8) |
+| integration `e5dcbf03` (baseline) | running since 12:50 | pending | pending | after steps 1-4 | shipped_cache_check PASS, 13/13 files byte-identical to a Linux bake (F13) |
+| integration `5b5e526d` | not run (integration moved to e5dcbf03 before the toolchain rebuild finished) | **56/56** (55 + the new script_error_check gate) | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | after steps 1-4 | runner with the script-error rule (F8) |
 | integration `11bc98df` *(helper)* | 84/114 done, 0 exit failures; 1 script-error failure (test_valley_load_stress, F11) | 55/55 | exit 0, pytest 67/67 | - | superseded by 5b5e526d |
 | prod-combat-feel `184b168b` | - | 54/55 | - | - | fork_drift doc (1461 -> 1463) |
 
@@ -353,3 +354,32 @@ then every pair (`git merge-tree` on integration + A, then B).
     `game/rig/rig_stances.gd` (`ATTACKS`), `game/rig/styles/brute.tres` and `default.tres` (pose values, e.g.
     `heavy_overhead_wind` hand_r / lower_arm_r). people x weapons: the same minus rig_stances.gd. Pose tables
     are data both sides retuned: take one side's poses and re-check the frames.
+
+### F13. Shipped world caches: a Linux bake gives the same bytes as the shipped (Windows-baked) files (PC lead request)
+
+- Run 12:50-12:54 UTC on integration `e5dcbf03` (this worktree: `e5dcbf03` merged, `game/` identical), under the slot
+  limiter: `GODOT=<godot 4.8-beta5 linux> bash tools/ci/shipped_cache_check.sh`. Exit 0:
+  `BAKE: 13 files ({ "craft": 11, "dungeon": 1, "field": 1 }), 5817699 bytes, 132.9 s` and
+  `shipped_cache_check: PASS (rebaked bytes equal the shipped ones)`.
+- The script compares the rebaked manifest's SHA-256 per file with the shipped `game/shipped_cache/manifest.json`.
+  To close the loop I also hashed the shipped `.bin` files on disk against that manifest: all 13 match. So
+  Linux bake = shipped manifest = shipped files, per file:
+
+  | File | Bytes | Linux bake vs shipped |
+  |---|---|---|
+  | craft_146553aad6456b2052eeb3c3.bin | 48600 | identical |
+  | craft_17fdc30e7dccd14c4275a958.bin | 20088 | identical |
+  | craft_1e3fbef9ef523b349e5cdaa6.bin | 90411 | identical |
+  | craft_3dc58546ba3541ca8d949cf1.bin | 99853 | identical |
+  | craft_4f4574fe59dc61f469a257e8.bin | 90411 | identical |
+  | craft_507c2910ce7524c1043875e6.bin | 42966 | identical |
+  | craft_7c0410e0d2a1a60d3015f002.bin | 46623 | identical |
+  | craft_c082d814a87bae8a504cc16c.bin | 63845 | identical |
+  | craft_c6e2fd2099848d4e1d1ee56b.bin | 83492 | identical |
+  | craft_f16ad3f2b06f6cf7b7986c3c.bin | 72813 | identical |
+  | craft_fdabca8507f362ba6cb195db.bin | 72905 | identical |
+  | dungeon_5cb9665501bb8d892383ddd9.bin | 1662042 | identical |
+  | field_51731df61bdee8845874e982.bin | 3423650 | identical |
+
+  content_version 1 both sides; no file missing or extra. No mismatch, so no offsets to give. The bake is
+  platform-independent here (float formatting, ordering and compression all agree between Windows and Linux).
