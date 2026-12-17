@@ -336,10 +336,10 @@ static func _spots(rec: Dictionary, pen: Dictionary, crot: int, seed_v: int, ent
 	var out: Array = []
 	match String(pen.get("at", "centre")):
 		"centre":
-			# The middle first; round it at the pen's own radius when the middle is taken (a fold there).
+			# The middle first; round it, a little past the pen's own radius, when the middle is taken (a fold there).
 			out.append({"c": rec["pos"] as Vector2, "dirs": [], "mid": false, "streets_ok": true})
 			for d: Vector2 in SettlementPlanner.dodecagon():
-				out.append({"c": (rec["pos"] as Vector2) + d * float(pen.get("radius_m", 3.0)), "dirs": [], "mid": false, "streets_ok": true})
+				out.append({"c": (rec["pos"] as Vector2) + d * float(pen.get("radius_m", 3.0)) * 1.6, "dirs": [], "mid": false, "streets_ok": true})
 		"piece":
 			var off := SitePlan.turn(crot, AiData.v2(pen.get("offset", [0, 0])))
 			for p: Dictionary in rec.get("centre_pieces", []):

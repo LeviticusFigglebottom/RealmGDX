@@ -242,16 +242,22 @@ func _run() -> void:
 		var max_ani := 0
 		var max_dc := 0
 		var anim_us := 0
-		for i in 60:
+		var anim_sum := 0
+		var wake_us := 0
+		for i in 70:
 			var t2 := Time.get_ticks_usec()
 			dm.tick(0.05)
+			var dt_us := Time.get_ticks_usec() - t2
 			if i >= 10:
-				anim_us = maxi(anim_us, Time.get_ticks_usec() - t2)
+				anim_us = maxi(anim_us, dt_us)
+				anim_sum += dt_us
+			else:
+				wake_us = maxi(wake_us, dt_us)
 			max_with = maxi(max_with, int(dm.settlement_animals.counts["with_animals"]))
 			max_ani = maxi(max_ani, int(dm.settlement_animals.counts["animals"]))
 			max_dc = maxi(max_dc, dm.settlement_animals.drawn_mesh_count())
 		_ok(int(dm.settlement_animals.counts["live"]) == recs.size() and max_with <= cap_live and max_ani <= cap_live * cap_n and max_dc <= cap_live * cap_sp,
-			"seed %d: a viewer in each of %d settlements (own lod, no crowd): %d live, at most %d with animals (cap %d), %d animals (cap %d), %d crowds drawn (cap %d); slowest tick with only the animals %.2f ms" % [s, recs.size(), dm.settlement_animals.counts["live"], max_with, cap_live, max_ani, cap_live * cap_n, max_dc, cap_live * cap_sp, anim_us / 1000.0])
+			"seed %d: a viewer in each of %d settlements (own lod, no crowd): %d live, at most %d with animals (cap %d), %d animals (cap %d), %d crowds drawn (cap %d); a tick with only the animals %.2f ms mean, %.2f ms slowest (waking a settlement's animals %.1f ms)" % [s, recs.size(), dm.settlement_animals.counts["live"], max_with, cap_live, max_ani, cap_live * cap_n, max_dc, cap_live * cap_sp, anim_sum / 60000.0, anim_us / 1000.0, wake_us / 1000.0])
 		_free(dm, wm)
 		# ---- the viewer leaves: no animal, no node.
 		v.position = Vector3(c.x + 5000.0, 0.0, c.y + 5000.0)
