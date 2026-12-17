@@ -346,10 +346,10 @@ func _build_lights() -> void:
 	var anc: Dictionary = built.get("anchors", {})
 	for p: Vector3 in anc.get("torches", []):
 		lights.add(LightPool.Kind.TORCH, vpos(p + Vector3(0, 1.5, 0)), scene_config.torch_energy_scale)
-		_spawn_flame(p, 0.55, 8)
+		_spawn_flame(p, 0.55, 13)
 	for p: Vector3 in anc.get("braziers", []):
 		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 5.5, 0)), scene_config.brazier_energy_scale)
-		_spawn_flame(p, 1.4, 16)
+		_spawn_flame(p, 1.4, 28)
 	for p: Vector3 in anc.get("fungus", []):
 		lights.add(LightPool.Kind.FUNGUS, vpos(p))
 	for p: Vector3 in anc.get("lamps", []):
