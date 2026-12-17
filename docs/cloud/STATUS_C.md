@@ -4,21 +4,20 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Third C session (took over 11:34 UTC after the second hit a usage limit at about 08:46). State as of 11:55 UTC.
+Fourth C session (took over 12:23 UTC after the third stopped at the Fable limit at 12:19). State as of 12:30 UTC.
 
-**Ready to merge: nothing yet.** No lane had a finished gate run on a current head when the second session stopped
-(its tips were WIP or had gates running), so none is offered unproven. Order they are being finished in: integ-fix
-first (smallest diff, the PC asked for it), then region, config, verify's runner rule, theme, packs. Each gets a
-"READY" log entry here with commit and gate numbers the moment it is proven on `11bc98df` or later.
+**Ready to merge: nothing yet.** Every tip below is WIP or had gates running when the third session stopped; none is
+offered unproven. Order: integ-fix, config, theme (as INBOX 12:23 asks), then region, verify, packs. Each gets a
+"READY" log entry with commit and gate numbers once proven on integration `5b5e526d` or later.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | c4360253 | running: merge `11bc98df`, confirm P6B-08/09 + P6B-08L and P4-06, decide the WIP caravan-cart change (keep with a test, or revert), gates. Triage of the five suites dropped as told | pending | tbd |
-| c-region | `claude/cloud-c-region` | d50eae6c | running: merge `11bc98df`, digests unchanged check, read cloud D's consumers against the format, gates. Format v1 / planner_rev 2 unchanged | pending | none |
-| c-verify | `claude/cloud-c-verify` | fbc5e6c7 | running: full baseline on `11bc98df` (core, data_tools, overhaul_checks), review and self-test of the script-error runner rule, full profile, 9 unmerged prod tips, trial merge | pending on `11bc98df` | none |
-| c-config | `claude/cloud-c-config` | 7e15506f | running: failing checks, offered-knob audit, merge `11bc98df`, gates | pending | tbd |
-| c-packs | `claude/cloud-c-packs` | 3566a736 | running: registry stock-take, adversarial review of resolver and mod_lint, example pack, parity gates, trial merge with c-theme | pending | none |
-| c-theme | `claude/cloud-c-theme` | 7c1f18e5 | running: audit spot-check, lint self-test, exactness check of the quest/rumour moves against integration, gates, trial merge with c-packs | pending | tbd |
+| c-integ-fix | `claude/cloud-c-integ-fix` | 08aa852c | restarting: merge `5b5e526d`, cart fix with its own test, P6B-08/09 and P4-06 confirmed, gates | pending | tbd |
+| c-region | `claude/cloud-c-region` | da27fa6b | restarting: merge `5b5e526d`, digests unchanged, gates. Format v1 / planner_rev 2 | pending | none |
+| c-verify | `claude/cloud-c-verify` | da80c78c | an older helper pushed at 12:23; restarts after 12:45 on the newest integration head (core, data_tools, overhaul_checks, tips, trial merge) | core 84/114 run so far on `11bc98df` (see REPORT_C.md) | none |
+| c-config | `claude/cloud-c-config` | 208e373b | restarting: failing checks, offered-knob lint, merge `5b5e526d`, gates | pending | tbd |
+| c-packs | `claude/cloud-c-packs` | 23d7ac60 | restarting from the pushed tip; the third session's unpushed work (resolver reading `data/themes/fantasy/*`, siblings_alike, craft and field caches keyed by pack content) is redone if no helper pushes it | pending | none |
+| c-theme | `claude/cloud-c-theme` | 798d85b8 | restarting: gates on the merged head, trial merge with c-packs | pending | tbd |
 
 ## Log
 
@@ -142,3 +141,12 @@ theme 7c1f18e5), one worktree each, a 3-slot Godot limiter with a fresh `XDG_DAT
 - Public repository noted: commits use the noreply author only, and new docs carry no machine paths.
 - Unmerged PC tips c-verify will test: combat-anim `9bb806a7`, weapons `284455c8`, people `fee91415`, creatures
   `f7b1d5b2`, creator `e1f296b8`, first-look `d44bf53c`, perf `79695260`, combat-feel `184b168b`, scenes `828d55d4`.
+
+### 2026-12-17 12:30 UTC: fourth C session
+INBOX_C 12:23 (second takeover note) read. Fresh container: nothing local survives from the third session, so every lane
+continues from its pushed tip (integ-fix 08aa852c, config 208e373b, theme 798d85b8, packs 23d7ac60, region da27fa6b,
+verify da80c78c). Linux toolchain is being rebuilt from scratch. Integration head seen here: `5b5e526d`.
+- A lane whose tip is younger than 20 minutes is left until it is older (verify was pushed at 12:23 by an older helper);
+  every lane fetches before each push and never force-pushes.
+- Opus runs the well-specified lanes (integ-fix, config, theme, region, verify); Fable only the c-packs resolver design.
+- Ready to merge now: none. Order of proof: integ-fix, config, theme.
