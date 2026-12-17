@@ -1345,6 +1345,11 @@ func _build_smoke(root: Node3D) -> void:
 	stats["chimneys"] = chimneys.size()
 
 
+## The fires' set is measured from the middle of its valley-wide box (the origin), so this keeps every flame drawn from
+## anywhere in the 512 m basin (its far corner is ~362 m out) and drops the set only from beyond it (the barrow).
+const FIRES_RANGE_M := 400.0
+
+
 ## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
 ## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
 func _build_fires(root: Node3D) -> void:
@@ -1374,6 +1379,7 @@ func _build_fires(root: Node3D) -> void:
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
+	mmi.visibility_range_end = FIRES_RANGE_M  # integ-fix-c (P4-06): every drawn set has a range; this one spans the valley
 	root.add_child(mmi)
 	stats["fires"] = fires.size()
 
@@ -1618,6 +1624,7 @@ func _build_falls_rocks() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "FallsRocks"
 	mmi.multimesh = mm
+	mmi.visibility_range_end = 170.0  # integ-fix-c (P4-06): as the falls mist
 	add_child(mmi)
 
 
