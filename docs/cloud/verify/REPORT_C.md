@@ -2,13 +2,19 @@
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
-Integration `0df08346` merged into this branch (clean). Every row is this session's own run.
+Integration `0df08346` merged into this branch (clean), then `292dada3` (19:45). Every row is this session's own run.
+Tip rows test the tip **merged onto integration** (what will land), not the tip alone; data_tools on a tip is N/55
+because tips do not carry this lane's script_error_check gate.
 
 | Head / tip | core (N/M) | data_tools | overhaul_checks | delta / other | Notes |
 |---|---|---|---|---|---|
-| integration `0df08346` + this branch | pending (toolchain rebuild after the box restart) | **56/56** | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | | |
+| integration `292dada3` + this branch (current head) | pending (toolchain rebuild for RegionKernel) | pending | pending | pending | merge clean except the CI table (both sides added rows at the end of core: kept both) |
+| integration `0df08346` + this branch | **stopped at 54/120, 54 passed, 0 failed** (integration moved to 292dada3 before halfway; stopped per the 19:30 policy). No script-error line in any of the 54 logs | **56/56** | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | shipped_cache_check PASS (F13b); script-error self-test 7/7 | |
+| people `debff8c3` (+ 0df08346) | - | 55/55 | - | delta **6/6**: test_rig, test_village, test_npc_kits, test_figures, test_headgear, test_figure_sculpt | superseded by 32a989b8 |
+| creatures `c3c86513` (+ 0df08346; newest non-WIP then) | - | 55/55 | - | delta 8/9: test_audio_bank, test_audio_pack_146, test_world_audio_bridge, test_ai_round_three, test_valley_mounts, test_world_furnished_inn, test_creatures, test_yard_animals PASS; **test_creature_voices 13/14** (F16) | superseded by 6d90f446 |
+| scenes `a2516ca7` (+ 0df08346) | - | 55/55 | - | delta **5/5**: test_zero_raw_rng_determinism, test_ws9_census_dungeon/_valley/_hamlet, test_ws9b_casters | merged into 292dada3 (e0f2a7f8) |
 
-Trial merge of the unmerged tips onto `0df08346`: F14.
+Trial merge of the unmerged tips onto `0df08346`: F14; onto `292dada3`: F15.
 
 ## Summary (session 4, from 12:27 UTC 2026-12-17; this session's own runs unless marked)
 
@@ -454,3 +460,31 @@ integration, all of them in sequence in a throwaway worktree (never pushed), and
   to their manifest rows. So nothing merged since e5dcbf03 changed what the field, crafts or dungeon generate, and a
   Linux bake equals the Windows bake. (prod-perf's round five ships a new set of caches, terrain included: checked
   with its delta below.)
+
+### F15. Trial merge of the unmerged PC tips onto integration `292dada3` (tips fetched 19:40 UTC)
+
+Ahead of integration: people `32a989b8` (4), creatures `6d90f446` (11), weapons `27783717` (18), perf `4e13b6f0` (6),
+first-look `a0da56c2` (14), combat-anim (5; tip `fcf1b1d5` and `54c3eb86` are WIP, newest non-WIP `23e54e92`, which
+weapons already contains), and, although the lead dropped them from the test list as merged, combat-feel `f4c907f6`
+(2) and scenes `8c5c8471` (2) have newer commits, so they were put through the (git-only) trial merge too.
+izc7iu, creator and the vx9ycs threads are contained. Alone, in sequence and every pair, in a throwaway worktree.
+
+- Clean: **people, creatures, weapons, first-look, combat-anim, combat-feel**, also with each other. first-look has
+  merged integration and settled F14's `inn_hud.gd` itself.
+- **perf x integration** (and so perf x every tip), two files:
+  1. `game/scenes/valley/valley_economy_binding.gd`, `after_world_ready()`: integration (`0cfc9984`, cloud D
+     safety2) added `ArrivalCardT.of(host).call(&"watch", host.get("world"))` after `ValleyMounts.of(host).build(...)`;
+     perf added `LoadTrace.add("economy.mounts", lt)` at the same line (with its other load-trace spans). Resolution:
+     keep both, perf's `LoadTrace.add("economy.mounts", lt)` first (it closes the mounts span), then the arrival card.
+  2. `game/world/grammar/voxel_overworld.gd`, end of `_start_far_rows()` / the new `_start_far_quads()`: integration
+     (`322c9af9`, cloud D region) ends the rows call with a local `n` (`var n := RING_N`, same value) and changed the
+     ring colour to world-position arguments (that line merges by itself); perf splits `_build_far_ring()` into
+     `_start_far_rows()` (rows on a worker, stored in `_far`), `_start_far_quads()` and `_finish_far_ring()`.
+     Resolution: perf's side of the hunk (`RING_N, -1, true, "voxel far ring")` and the new functions), keeping
+     integration's `_ring_colour(...)` line; `n` and `RING_N` are equal there. After the merge run test_shipped_cache,
+     test_valley_site_draw and shipped_cache_check (perf ships new cache files, terrain included) on the result.
+- **scenes x integration**: `game/tests/wave7_hamlet/test_wave7_hamlet_stations.gd`, `_run()`, where the player stands
+  by the notice board. Both repaired the same check: integration carries cloud I's `caff4421` (search 8 spots at
+  1.4/1.0/0.7 m for one where the board is nearer than any resident), scenes `8c5c8471` calls its own `_clear_side()`
+  helper (auto-merged further down). Resolution: one of them; scenes owns the hamlet, so its `_clear_side()` line,
+  dropping cloud I's loop, then run the suite twice (it is a core row on this branch now).
