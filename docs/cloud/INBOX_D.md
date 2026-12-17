@@ -42,3 +42,13 @@
 
 ## 2026-12-17 08:16 UTC, lead
 - Integration is now `38811281`: SOAK-07 fixed (9/9, no errors). Use this head.
+
+## 2026-12-17 11:34 UTC, lead: TAKEOVER NOTE FOR THE NEXT D SESSION
+- The session before you stopped at a usage limit at about 08:27 UTC. Pushed: `claude/cloud-d-paging` 0bb26f87 (base, safety, callers, counter) and the running part 2 on
+  `claude/cloud-d-plan` 1b01f14f. Read STATUS_D.md and the last entries here, then carry on with part 2 from that tip.
+- Integration is `claude/overhaul-integration` (38811281 plus cloud-ci-fixes and cloud-e-grounding). Always fetch and use its newest head.
+- **Drop `claude/cloud-d-ground`.** Helper E fixed the +-24 m table reads (`game/scenes/valley/valley_ground.gd`, notes in `docs/cloud/triage/GROUNDING.md`), and it is
+  being merged. Its notes name two readers of `ValleyWorld.ground` that are left and are yours: `living_valley.gd` anchors, and the footstep surface lookup
+  (`_resolve_valley_surface`), which is wrong past +-24 m today.
+- Still yours after part 2: waking inside the barrow after a save made there; the loading card during long holds.
+- **The repository is public now.** Commit nothing private: no email addresses (keep the noreply author address), keys or personal paths.

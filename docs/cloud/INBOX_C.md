@@ -87,3 +87,13 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
 
 ## 2026-12-17 08:16 UTC, lead
 - Integration is now `38811281`: SOAK-07 fixed (9/9, no errors). Use this head.
+
+## 2026-12-17 11:34 UTC, lead: TAKEOVER NOTE FOR THE NEXT C SESSION
+- The session before you stopped at a usage limit at about 08:46 UTC. Everything it pushed is on the `claude/cloud-c-*` branches: region d50eae6c,
+  verify fbc5e6c7, config 7e15506f, integ-fix c4360253, packs 3566a736, theme 7c1f18e5. Read STATUS_C.md and REPORT_C.md, then finish the lanes from
+  those tips. Say in STATUS_C first which ones are ready to merge: the PC wants to take finished ones now, starting with integ-fix.
+- Integration is `claude/overhaul-integration` (38811281 plus cloud-ci-fixes and cloud-e-grounding). Always fetch and use its newest head.
+- **Dropped from your list:** triage of `test_live_play_fixes_b`, `test_followups`, `test_m2_fixes`, wave7 and wave8. Another cloud helper (E) did it; its branch is
+  `claude/cloud-e-triage`.
+- GitHub Actions: every `claude/*` run that failed within seconds between Dec 10 and 17 ran out of minutes and tested nothing. Ignore those.
+- **The repository is public now.** Commit nothing private: no email addresses (keep the noreply author address), keys or personal paths.
