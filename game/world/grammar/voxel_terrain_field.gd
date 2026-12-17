@@ -124,6 +124,10 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	min_h = float(lo) * CELL - 1.0
 	max_h = float(hi) * CELL + 1.0
 	build_ms = Time.get_ticks_msec() - t0
+	# P1 perf (round five, wave7 P24): the landscape owns this field, so a field that kept its landscape made a
+	# reference cycle and every valley's landscape and field (about 158 MB) outlived the valley. It is only read
+	# while building.
+	landscape = null
 
 
 # ------------------------------------------------------------------ disk cache

@@ -308,7 +308,9 @@ func lower(hold_frames: int = 3) -> void:
 	set_progress(1.0)
 	_hide_3d(false)
 	if is_inside_tree():
-		for i in hold_frames:
+		# P1 perf (round five): the sweep's own frames are drawn frames of the new place too, so one hold frame is
+		# enough before it (three, then eight sweep frames, kept the card up about 0.2 s longer at the door).
+		for i in (mini(hold_frames, 1) if sweep_on_lower else hold_frames):
 			await get_tree().process_frame
 		if sweep_on_lower:
 			await prewarm_pipelines()
@@ -333,6 +335,8 @@ func lower(hold_frames: int = 3) -> void:
 ## all. The player's camera is current again before the card fades. Returns the pipelines compiled.
 const SWEEP_HEADINGS := 8
 const SWEEP_MAX_FRAMES := 40
+const SWEEP_ORDER: Array[int] = [0, 4, 2, 6, 1, 5, 3, 7]
+const SWEEP_MIN_HEADINGS := 4
 var sweep_on_lower := true
 ## The last sweep: frames drawn, pipelines compiled at draw time, ms (door_perf reads it).
 var last_sweep := {}
@@ -367,9 +371,14 @@ func prewarm_pipelines() -> int:
 	var tree := get_tree()
 	var per: Array[String] = []          # each frame: ms, process ms, physics ms (door_perf reads them)
 	var tf := Time.get_ticks_usec()
-	for h in SWEEP_HEADINGS:
+	for i in SWEEP_HEADINGS:
+		# P1 perf (round five): the four quarters first (0, 180, 90, 270 degrees, then the diagonals); a place whose
+		# first SWEEP_MIN_HEADINGS headings compiled nothing new (a parked or prebuilt place) stops there.
+		if i >= SWEEP_MIN_HEADINGS and int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) == d0:
+			break
+		var h: int = SWEEP_ORDER[i] if i < SWEEP_ORDER.size() else i
 		var yaw := yaw0 + TAU * float(h) / float(SWEEP_HEADINGS)
-		var pitch := -0.25 if h % 2 == 0 else 0.1
+		var pitch := -0.25 if i % 2 == 0 else 0.1
 		sc.look_at_from_position(pos, pos + Vector3(sin(yaw), pitch, cos(yaw)), Vector3.UP)
 		while frames < SWEEP_MAX_FRAMES:
 			var before := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))

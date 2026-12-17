@@ -23,6 +23,88 @@ structures, world, themes, magic) and of any data pack or non-default theme. A m
 prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
 data makes `test_shipped_cache_fresh` fail until someone rebakes.
 
+## Round five (December 17): Continue under 12 s, door-in, what the spikes are made of, P24
+
+Every number is from the real windowed game at 1920x1080 on the High preset, through `gdrun.sh -m`. Other lanes'
+headless jobs ran beside every run (3 to 4 other slots busy). CPU load (total, sampled every 5 s) is given as
+avg / p10 / p90. Load times would be shorter on a quiet PC. Spike *shares* (which part of a long frame dominates)
+should hold on a quiet PC. Absolute 1% lows would not: they are lower bounds.
+
+**Loads and doors (door_perf).** Times are ms from the click to the first frame / to the card fully down.
+
+| Run | CPU | Continue | New Journey | Door-in 1 | Door-in 2 | Door-out 1 |
+|---|---|---|---|---|---|---|
+| r5m1 (HUD parts lazy) | 52 / 37 / 74 | 13 456 / 13 873 | 14 462 / – | 1 066 / 1 911 | 404 / 524 | – |
+| r5m2 (+ terrain cache, far ring on a worker) | 63 / 42 / 91 | 13 101 / 13 455 | 15 142 / – | 1 207 / 2 162 | – / 621 | – |
+| r5m3 (+ finished-prefab user cache) | 49 / 35 / 65 | **10 720 / 11 128** | 13 274 / 13 605 | 891 / 1 615 | 424 / 607 | 682 / 888 |
+| r5m4 (+ shorter card hold and sweep) | 47 / 36 / 62 | **10 394 / 10 626** | 13 784 / 14 108 | 911 / **1 539** | 410 / **465** | 447 / 552 |
+
+- Continue's world_build fell from 8 790 ms (r5m1) to 6 455 ms (r5m3).
+  - The terrain tile meshes are cached: shipped for the default world, user cache otherwise. terrain_ms went from
+    2 120 to 731–945.
+  - The far ring's quads are built on a worker.
+  - The finished craft prefabs (their mesh surfaces) are kept in `user://cache/craftpf_*.bin`, so a warm Continue
+    neither grows them nor reads them back. t_read went from 796–868 ms to 1 ms.
+  - craftpf is not shipped: the 130 prefabs come to 74 MB, over the 40 MB budget.
+- Shipped caches now total 14 files, 30 771 978 bytes: field 1, terrain 1 (+24 954 279 bytes), craft 11, dungeon 1.
+  test_shipped_cache SC06 checks that four shipped terrain tiles equal a fresh mesh of the shipped field.
+- **Door-in.**
+  - The card is held one frame before the pipeline sweep, not three, because the sweep's frames are frames of the
+    new place too.
+  - The sweep turns through the four quarters first, and stops after them when nothing compiled. A parked inn
+    compiles nothing: 0 draw-time compiles in every door run.
+  - The first door-in is 1 539 ms at 47% CPU, against the 1.5 s target. Its remaining cost is the inn's first live
+    frames, 113 to 196 ms each. It is not the card or the sweep. The second door-in is 465 ms.
+- **Frames over 100 ms in play** (10 s after each load, r5m4):
+  - New Journey has 3: inn.matter_view 93 ms and inn.p.to_tales_gear 98 ms, both staged inn steps behind play, and
+    one 144 ms frame at 3.0 s.
+  - Continue has 1: 150 ms at 3.5 s, with process 49 and physics 43.
+  - Door-out (2) has 1: 103 ms on its first frame.
+  - Both door-ins have 0.
+  - The staged inn steps are the remaining work for the "no frame over 100 ms" goal.
+
+**What the spikes are made of.** route_perf now records, for the worst 1% of frames of each path, which part
+dominates each frame:
+- **scripts:** process.
+- **physics_etc:** from draw end to the next process, so the physics ticks.
+- **render_cpu:** culling and draw submission.
+- **gpu.**
+- **sync.**
+
+`tools/perf/spike_ablation.gd` turns each script's processing off in turn, headless, and names the scripts. Its
+per-script numbers are noisy on a shared PC (±3 ms), so only the large ones are quoted. Runs: r5s2 (scenes, CPU
+60 / 46 / 71) and r5v (valley, CPU 51 / 40 / 70).
+
+| Scene | Avg fps / 1% low | Top three causes of the worst 1% |
+|---|---|---|
+| Valley square, first circle after load | 65.2 / 11.0 | 1. The Flagon's staged build steps behind play (scripts 150–161 ms in the five worst frames). 2. AI director peaks (ai 157 ms in the worst frame). 3. New nodes entering (+63 to +194 per frame). |
+| Valley square, later / highroad / Deepwood | 72–79 / 28–38 | 1. Render CPU (culling and draw submission) 25–33 ms. 2. Process scripts 13–37 ms: atmosphere_rig, waystone stones, caption strip and living clock, about 4–5 ms each. 3. Physics scripts up to 18 ms (player_controller physics 4.3 ms on average, 23.5 ms at worst). |
+| Hamlet (standing) | 80.8 / 27.2 | 1. Physics ticks and physics scripts (18.2 ms, 12.1 of it scripts; hamlet_world physics). 2. Render CPU 15.5 ms. 3. voxel_rig across 51 villagers (6 ms at worst). GPU about 5.8 ms. |
+| Inn (standing) | 70.5 / 19.7 | 1. Physics, 28.5 ms, 25.5 of it scripts: 103 voxel_flame nodes, voxel_rig, voxel_npc and dungeon doors. 2. Process scripts 12.8 ms: flames, light_pool, the notice and toast bar, dungeon_audio. 3. Render CPU 9 ms. GPU 6.6 ms. |
+| Dungeon (standing) | 91.5 / 38.3 | 1. Process scripts 14.1 ms: crawlers, flyers (35.7 ms at worst) and the caption strip (42 ms at worst). 2. Render CPU 9.7 ms. 3. The 103 voxel flames (4.4 ms, 9 ms at worst). |
+
+The GPU never dominates a spike frame. The lead's targets for these frames, 60 fps 1% lows at 1080p High, are not
+met on this shared PC. The causes are CPU-side scripts and physics in each scene's own systems. They are owned by
+the scene lanes, and the per-script numbers above are where to start.
+
+**wave7_perf P24 (memory +280 MB) was a leak.** `tools/perf/realm_memory_probe.gd` does P24's four round trips
+twice:
+- The second valley added another 157.8 MB, each further valley visit added the same again, and nothing else grew.
+- The valley's landscape owned its field and site plan. The field held the landscape (`VoxelTerrainField.landscape`)
+  and so did the grammar (`WorldGrammar._landscape`), making two reference cycles. Every valley's landscape, field
+  and grammar outlived the valley.
+- The field now drops the reference after `build()`. The grammar keeps a WeakRef after planning, because
+  `get_vignette_anchors` still asks the landscape for ground heights.
+- The probe shows the landscape alone used to stay at +33 MB per copy (and +820 MB with its craft job).
+
+**test_settle_arson.** Two runs on this PC:
+- Run 1: settle worst 27.1 ms (passes, limit 30). note_bricks 5.30 ms against a 5.0 ms limit (fails).
+- Run 2: settle worst 41.0 ms, note_bricks 32.6 ms. Both fail.
+- Medians were 4.0 ms with p99 10.1 ms in both.
+
+The worst frames are outliers on a busy PC. The test's wall-clock limits are not stable under shared load. It should
+be judged on a quiet PC, or on p99.
+
 ## Fourth pass (December 17): SOAK-07, shipped caches, the inn built behind play, draw calls
 
 Windowed runs here used `gdrun.sh -m` (door_perf, `ship1`, `ship2`) or `-w` (route_perf `exp=3`, `dc2`). Other

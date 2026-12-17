@@ -42,6 +42,9 @@ var dark_places: bool = true
 var load_error: String = ""
 
 var _landscape: ValleyLandscapeBuilder = null
+## P1 perf (round five, wave7 P24): the landscape owns its site plan, which owns this grammar, so after planning the
+## grammar holds its landscape weakly (a strong reference made a cycle that kept every valley's landscape alive).
+var _landscape_ref: WeakRef = null
 var _cat: Dictionary = {}
 var _p: Dictionary = {}
 var _types: Array = []
@@ -150,6 +153,8 @@ static func plan_for(landscape: ValleyLandscapeBuilder, p_world_seed: int, opts 
 	if g._load_inputs():
 		g._run()
 	g._publish()
+	g._landscape_ref = weakref(landscape) if landscape != null else null
+	g._landscape = null
 	return g
 
 
@@ -893,8 +898,11 @@ func road_ids() -> Array[String]:
 
 func _ground(x: float, z: float) -> Vector3:
 	var y := 0.0
-	if _landscape != null:
-		y = _landscape.ground_y_at(x, z)
+	var land: ValleyLandscapeBuilder = _landscape
+	if land == null and _landscape_ref != null:
+		land = _landscape_ref.get_ref() as ValleyLandscapeBuilder
+	if land != null:
+		y = land.ground_y_at(x, z)
 	return Vector3(x, y, z)
 
 
