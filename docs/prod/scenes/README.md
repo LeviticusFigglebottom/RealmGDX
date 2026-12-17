@@ -41,14 +41,33 @@ post's own place, and the HERE arm shows no distance. Checked by building the po
 labels: hamlet: valley 3, Flagon 4, vault 7; inn: valley 2, hamlet 4, vault 6; vault: valley 5, hamlet 7, Flagon 6;
 valley: unchanged (3, 2, 5). Not yet seen in a game frame.
 
-On the names: the hamlet and the valley's town are two scenes 3 leagues apart, and both are called Belorgard. The
-valley shows "Belorgard Village" in its place banner (contact sheet 13a), the travel post says "Belorgard Hamlet",
-and the hamlet's label and stations take "Belorgard" from the Chronicle site (old_empire, seed 1, settlement 4) and
-the faction ledger (settlement 1002). The valley's pause menu and telemetry say "Draidor" (settlement 1001, the
-active settlement id there). So the data treats the hamlet as Belorgard itself, and the valley town has two names.
-I did not rename anything: giving the hamlet a new name means a new name in the Chronicle site, the ledger, the
-deeds and the travel post together, and the valley's Belorgard/Draidor split is not in my files. It needs one
-decision: which place is Belorgard, and what the other is called.
+**Names (Lead ruling, later the same day): the valley's town is Belorgard; the hamlet is Halungard.** The name
+follows the Chronicle's own pattern for imperial settlements (Bel-or-gard, Brame-gard, Ale-gard: a stem from its
+list, Hal- as in Halorford, -un- as in Fenunmere, -gard) and is used nowhere else in the repository or by the 40
+settlements of old_empire seed 1. It is one field, `RealmTravelSignpost.HAMLET_PLACE_NAME` (with `HAMLET_TITLE`,
+"Halungard Hamlet"), read by the travel post, the waypost's hamlet arm, the hamlet's place label, HUD, pause title,
+its walk quest, its stations and notices, its fair, its people's talk, the codex's hamlet entries, the realm tools'
+quick button and `HOW_TO_PLAY.txt`. Ids and keys keep the Chronicle site's name: `hamlet_demo.settlement_name` is
+still "Belorgard", so the world id (`hamlet_belorgard_1`, where its saves live), the people key ("belorgard") and
+the ledger's settlement 1002 do not move. A stations state saved before the change imports cleanly and the live
+name stays (`scenes/hamlet/tests/test_hamlet_place_name.gd`, 13/13). The valley's travel line now says "Belorgard
+Crossroads" (was "Draidor Crossroads"); the pause menu's "Draidor" is first-look's. Frame:
+`r5_hamlet_waypost_halungard.png` (the post in the hamlet: "HALUNGARD HAMLET [HERE]", "THE SUNKEN FLAGON, 4 Leagues",
+label "HALUNGARD").
+
+### Shot 08 and the hamlet's slow headings
+
+Shot 08's camera now stands 5 m from the Flagon's door, not 8: from 8 m the lens stood against a bunting pole, and a
+step to the side puts it under a stall's awning. Frame: `r5_shot08_flagon_clear_of_pole.png`.
+
+The hamlet's slow headings (225 and 315 in the perf probe, up to 44 ms) are not something drawn there.
+`scenes_lane_frames.gd -- direct headings` repeats the probe's poses with a free camera, twice, on a quieter PC:
+GPU time is 4 to 9 ms at every heading (the overhead pass is the most), the renderer's CPU time about 1 ms, draw
+calls 89 to 285; frame p99 16 to 28 ms. The slow frames follow the physics step (5 to 15 ms each; a frame that
+runs two steps is the 20 to 35 ms frame), and the worst were at 180 and 225 in both runs, the same moment after
+load each time, so time and heading are not yet separated. Stopping each child of the scene in turn for 90 frames
+(the HUDs, stations, fair, talk, atmosphere, every resident) moves frame time by under 1 ms each: no one script is
+the cost. Next: the physics step itself (what is awake in it as the residents' day moves on).
 
 ### Phase A audit rehearsal
 

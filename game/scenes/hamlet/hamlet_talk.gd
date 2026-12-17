@@ -36,8 +36,9 @@ func bind_people() -> void:
 	var site: Dictionary = host.get(&"site_data") if host.get(&"site_data") is Dictionary else {}
 	var tick := int(host.call(&"_compute_hamlet_tick")) if host.has_method(&"_compute_hamlet_tick") else 0
 	var seed := int(host.get(&"hamlet_seed")) * 7919 + 0x4A31
+	var shown: Variant = host.get(&"place_name")
 	store = HamletPeople.build(seed, tick, info.get("residents", []) as Array, site, String(host.get(&"settlement_name")),
-		String(host.get(&"active_culture_id")))
+		String(host.get(&"active_culture_id")), String(shown) if shown != null else "")
 	dialogue = SvcT.new(store)
 	player_person = int(store.call(&"player_join", player_slot, "the wayfarer", {"location": store.get(&"venue")}))
 	store.call(&"advance_ticks", 0)

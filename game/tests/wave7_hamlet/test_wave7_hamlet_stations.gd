@@ -156,6 +156,25 @@ static func _strip_comments_and_strings(src: String) -> String:
 	return out
 
 
+## A spot 1.4 m from `center` on the side with the most room from residents, the hero turned to face it.
+func _clear_side(h: HamletDemo, center: Vector3) -> Vector3:
+	var best := center + Vector3(0.0, 0.1, 1.4)
+	var best_room := -1.0
+	for k in 8:
+		var a := TAU * float(k) / 8.0
+		var p := center + Vector3(sin(a) * 1.4, 0.1, cos(a) * 1.4)
+		var room := INF
+		for n: Variant in h.npc_actors:
+			if n is Node3D and is_instance_valid(n):
+				room = minf(room, Vector2(p.x, p.z).distance_to(Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z)))
+		if room > best_room:
+			best_room = room
+			best = p
+	var d := center - best
+	h.player_actor.set("face_yaw", atan2(d.x, d.z))
+	return best
+
+
 func _run() -> void:
 	print("==========================================================================")
 	print("WAVE 7 BELORGARD HAMLET LIVE INTERACTIVE STATIONS VERIFICATION SUITE")
@@ -301,7 +320,9 @@ func _run() -> void:
 
 	# Move player beside Notice Board and press canonical `interact` InputMap action!
 	var nb_pos: Vector3 = stations.get_station("hamlet_notice_board")["world_pos"] as Vector3
-	hamlet_node.player_actor.global_position = nb_pos + Vector3(0.0, 0.1, 1.4)
+	# Residents work at the market now (lane scenes, round four): stand on a side of the board with no resident
+	# nearer than the board, facing it, so `interact` means the board (the nearer thing wins, as the prompt says).
+	hamlet_node.player_actor.global_position = _clear_side(hamlet_node, nb_pos)
 	var prox := stations.update_proximity(hamlet_node.player_actor.global_position, false)
 	var prompt_vis := stations.get_prompt_panel() != null and stations.get_prompt_panel().visible
 	_gate(
@@ -338,7 +359,7 @@ func _run() -> void:
 		"W7H-10",
 		bool(nb_b0.get("ok", false)) and String(nb_b0.get("cue_id", "")) == "page_turn"
 		and int(st_after_nb.get("gossip_checked_count", 0)) == 1
-		and String(st_after_nb.get("last_gossip_line", "")).find("Belorgard") >= 0,
+		and String(st_after_nb.get("last_gossip_line", "")).find(RealmTravelSignpost.HAMLET_PLACE_NAME) >= 0,
 		"Notice Board [0] Inspect Chronicle Gossip mutates state & emits verified `page_turn` SFX",
 		"gossip_n=%d" % int(st_after_nb.get("gossip_checked_count", 0))
 	)

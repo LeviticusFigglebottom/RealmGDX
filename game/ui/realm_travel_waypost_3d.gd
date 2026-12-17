@@ -29,7 +29,7 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 	},
 	{
 		"scene_id": "hamlet",
-		"title": "BELORGARD HAMLET",
+		"title": "",  # filled from RealmTravelSignpost.HAMLET_TITLE by _arm_title()
 		"sub": "3 Leagues · Village Green",
 		"y": 2.14,
 		"yaw_deg": 28.0,
@@ -406,7 +406,7 @@ func _build_fingerpost_arm(
 
 	# Crisp double-sided upright Label3D carved into front (+Z) & back (-Z) faces of plank
 	var badge_suffix := " [HERE]" if is_here else ""
-	var label_txt := "%s%s\n%s" % [String(spec["title"]), badge_suffix, _arm_sub(spec)]
+	var label_txt := "%s%s\n%s" % [_arm_title(spec), badge_suffix, _arm_sub(spec)]
 	for side_sign: float in [1.0, -1.0]:
 		var lbl := Label3D.new()
 		lbl.name = "ArmLabel_%s_%s" % [arm_id, "F" if side_sign > 0.0 else "B"]
@@ -429,6 +429,13 @@ func _build_fingerpost_arm(
 
 ## The arm's second line with the distance counted from where this post stands (RealmTravelSignpost's road legs),
 ## not from the valley: in the hamlet the Flagon is 4 leagues off; the arm of the place itself (marked [HERE]) gives no distance.
+## The hamlet's arm takes its name from the one field in RealmTravelSignpost; the others carry their own.
+func _arm_title(spec: Dictionary) -> String:
+	if String(spec["scene_id"]) == "hamlet":
+		return RealmTravelSignpost.HAMLET_TITLE.to_upper()
+	return String(spec["title"])
+
+
 func _arm_sub(spec: Dictionary) -> String:
 	var sub := String(spec["sub"])
 	var parts := sub.split(" · ", true, 1)

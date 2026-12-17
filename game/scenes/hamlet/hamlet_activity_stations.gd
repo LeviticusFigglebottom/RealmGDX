@@ -110,7 +110,7 @@ const CONTRACT_TEMPLATES: Array[Dictionary] = [
 		"title": "Timber-Wolf Bounty along the Pine Rim",
 		"kind": "bounty",
 		"reward_silver": 28,
-		"objective": "Drive back the grey pack stalking Belorgard's north pasture and bring tallies to the reeve.",
+		"objective": ("Drive back the grey pack stalking " + RealmTravelSignpost.HAMLET_PLACE_NAME + "'s north pasture and bring tallies to the reeve."),
 		"cause": "Sheep losses on the upland verge have raised smoked meat prices.",
 	},
 	{
@@ -139,7 +139,7 @@ const STATION_DEFS := {
 		"subtitle": "Pinned Chronicle bulletins, harvest tallies, wolf bounties & staple price causes.",
 		"preferred_angle_deg": 42.0,
 		"actions": [
-			{"id": "inspect_gossip", "label": "Inspect Chronicle Gossip", "hint": "Live Belorgard news & rumours"},
+			{"id": "inspect_gossip", "label": "Inspect Chronicle Gossip", "hint": ("Live " + RealmTravelSignpost.HAMLET_PLACE_NAME + " news & rumours")},
 			{"id": "accept_contract", "label": "Accept Village Contract", "hint": "Wolf-bounty & harvest work"},
 			{"id": "check_price_causes", "label": "Check Hamlet Price Causes", "hint": "Audit live supply & demand"},
 		],
@@ -160,7 +160,7 @@ const STATION_DEFS := {
 		"title": "Canopied Market Stall & Grain Slate",
 		"short_label": "Market Stall",
 		"prompt_verb": "Trade Local Staples",
-		"subtitle": "Belorgard grain, pine timber, venison, raw wool & forge iron with live demand tags.",
+		"subtitle": (RealmTravelSignpost.HAMLET_PLACE_NAME + " grain, pine timber, venison, raw wool & forge iron with live demand tags."),
 		"preferred_angle_deg": -138.0,
 		"actions": [
 			{"id": "buy_staple", "label": "Buy Local Staple", "hint": "Purchase 1 unit from stall"},
@@ -183,7 +183,7 @@ const STATION_DEFS := {
 }
 
 var hamlet_seed: int = 1
-var settlement_name: String = "Belorgard"
+var settlement_name: String = RealmTravelSignpost.HAMLET_PLACE_NAME
 var settlement_serial: int = 4
 var settlement_id: int = 0
 var ignite_year: int = -1
@@ -280,7 +280,9 @@ func setup_for_hamlet(
 
 	if demo != null:
 		hamlet_seed = int(demo.get("hamlet_seed")) if demo.get("hamlet_seed") != null else 1
-		settlement_name = String(demo.get("settlement_name")) if demo.get("settlement_name") != null else "Belorgard"
+		# The name the player reads (the hamlet's own name; RealmTravelSignpost.HAMLET_PLACE_NAME), not the Chronicle key.
+		var shown: Variant = demo.get("place_name") if demo.get("place_name") != null else demo.get("settlement_name")
+		settlement_name = String(shown) if shown != null else RealmTravelSignpost.HAMLET_PLACE_NAME
 		settlement_serial = int(demo.get("hamlet_settlement")) if demo.get("hamlet_settlement") != null else 4
 		ignite_year = int(demo.get("ignite_year")) if demo.get("ignite_year") != null else -1
 		local_slot = int(demo.get("local_slot")) if demo.get("local_slot") != null else 0
@@ -663,7 +665,7 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"actions_taken": 0,
 		"last_station_id": "",
 		"last_action_id": "",
-		"last_action_summary": "Ready at Belorgard Village Square.",
+		"last_action_summary": ("Ready at " + RealmTravelSignpost.HAMLET_PLACE_NAME + " Village Square."),
 		"last_cue_id": "",
 		"audio_receipts": [],
 	}
@@ -2346,7 +2348,9 @@ func import_state_dict_checked(d: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "invalid_schema_format"}
 
 	hamlet_seed = int(root_d.get("hamlet_seed", hamlet_seed))
-	settlement_name = String(root_d.get("settlement_name", settlement_name))
+	# The live scene's name wins over a saved one: a save from before the hamlet had its own name says "Belorgard".
+	if settlement_name.is_empty():
+		settlement_name = String(root_d.get("settlement_name", settlement_name))
 	settlement_serial = int(root_d.get("settlement_serial", settlement_serial))
 	settlement_id = int(root_d.get("settlement_id", settlement_id))
 	ignite_year = int(root_d.get("ignite_year", ignite_year))

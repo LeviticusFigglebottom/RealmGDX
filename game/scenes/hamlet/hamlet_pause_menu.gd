@@ -142,7 +142,7 @@ func _build() -> void:
 
 	_title = Label.new()
 	_title.name = "HamletPauseTitle"
-	_title.text = "Paused — Belorgard"
+	_title.text = ("Paused — " + RealmTravelSignpost.HAMLET_PLACE_NAME)
 	_title.theme_type_variation = "TitleLabel"
 	v.add_child(_title)
 

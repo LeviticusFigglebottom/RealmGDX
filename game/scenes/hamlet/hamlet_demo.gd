@@ -75,7 +75,10 @@ var local_slot := 0
 var prefs_store: ClientPrefsStore
 var input_binder: InputBinder
 var npc_actors: Array[HamletNpcActor] = []
-var settlement_name := "Belorgard"
+var settlement_name := "Belorgard"   # the Chronicle site's name: world id, save keys, the people key
+## What the player reads: the travel network's hamlet name (RealmTravelSignpost.HAMLET_PLACE_NAME), or the stamped
+## site's own name when a settlement was chosen explicitly (settlement=<n>).
+var place_name := RealmTravelSignpost.HAMLET_PLACE_NAME
 var pause_menu: CanvasLayer
 var data_error_modal: CanvasLayer
 var sound_bank: SoundBank
@@ -589,6 +592,7 @@ func load_history(p_ignite_year: int) -> bool:
 	if site.has("settlement_serial"):
 		hamlet_settlement = int(site.get("settlement_serial", hamlet_settlement))
 	settlement_name = String(site.get("name", "Belorgard"))
+	place_name = settlement_name if _settlement_explicit else RealmTravelSignpost.HAMLET_PLACE_NAME
 	active_biome_id = _resolve_hamlet_biome_id(site)
 	active_culture_id = _resolve_hamlet_culture_id(site)
 	hamlet = HamletStamper.new().stamp(site)
@@ -662,7 +666,7 @@ func load_history(p_ignite_year: int) -> bool:
 	_mount_hamlet_events(site)
 	_adopt_station_prompts()
 	if player_hud != null and is_instance_valid(player_hud):
-		player_hud.set_place(String(settlement_name))
+		player_hud.set_place(String(place_name))
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
@@ -787,20 +791,20 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"quest_kind": "rumour",
 		"situation_kind": "settlement_visit",
 		"settlement_id": setl_id,
-		"settlement_name": settlement_name,
-		"giver_name": settlement_name,
+		"settlement_name": place_name,
+		"giver_name": place_name,
 		"state": "active",
 		"state_token": "open",
 		"clock": {"clock_kind": "standard", "days_remaining": 3, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.25},
 		"surfaces": {
-			"title": "Walk the Lanes of %s" % settlement_name,
-			"objective": "Explore %s (%d residents) and compare its history." % [settlement_name, npc_actors.size()],
+			"title": "Walk the Lanes of %s" % place_name,
+			"objective": "Explore %s (%d residents) and compare its history." % [place_name, npc_actors.size()],
 		},
 	}, cur_tick)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, hamlet_seed, setl_id, cur_tick)
-	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", settlement_name, active_culture_id, 60)
+	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", place_name, active_culture_id, 60)
 
 	var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
 	world_hud.bind_world({
@@ -816,17 +820,17 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"origin_culture": active_culture_id,
 		"settlement_culture": active_culture_id,
 		"settlement_id": setl_id,
-		"place_name": settlement_name,
+		"place_name": place_name,
 		"sites": [{
 			"id": setl_id,
-			"name": settlement_name,
+			"name": place_name,
 			"kind": "hamlet",
 			"culture": active_culture_id,
 			"x": 0.0,
 			"y": 0.0,
 			"discovered": true,
 		}],
-		"opening_hook": "%s stirs under the upland sky (%d residents)." % [settlement_name, npc_actors.size()],
+		"opening_hook": "%s stirs under the upland sky (%d residents)." % [place_name, npc_actors.size()],
 		"tick": cur_tick,
 		"weather": mode_tag,
 		"save_dir": saves_root,
@@ -919,7 +923,7 @@ func _rebuild_history_async(next_ignite: int) -> void:
 	if player_ctrl != null:
 		player_ctrl.input_enabled = false
 	var target_s := "Year-20 Fire History (IGN)" if next_ignite >= 0 else "Control History — No Fire (CTL)"
-	_show_loading("Rebuilding %s..." % settlement_name, "Switching to %s — stamping cottages, villagers & routes" % target_s)
+	_show_loading("Rebuilding %s..." % place_name, "Switching to %s — stamping cottages, villagers & routes" % target_s)
 	if DisplayServer.get_name() != "headless":
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -1004,7 +1008,7 @@ func _process(dt: float) -> void:
 			if cur_tick != _last_calendar_tick:
 				_last_calendar_tick = cur_tick
 				var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
-				world_hud.update_calendar_from_tick(cur_tick, settlement_name, {"weather": mode_tag})
+				world_hud.update_calendar_from_tick(cur_tick, place_name, {"weather": mode_tag})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1090,7 +1094,7 @@ func _setup_hud() -> void:
 		return
 	# Lane scenes: the player's HUD (vitals, crosshair, prompt in player words, F1 help), as in the inn and valley.
 	player_hud = PlayerHudT.new()
-	player_hud.setup(&"hamlet", self, local_slot, {"place": String(settlement_name)})
+	player_hud.setup(&"hamlet", self, local_slot, {"place": String(place_name)})
 	add_child(player_hud)
 	# The developer status line (population, lots, stations...) is kept for `--dev-shortcuts` only.
 	_hud_layer = CanvasLayer.new()
@@ -1212,7 +1216,7 @@ func _update_hud() -> void:
 		return
 	var mode_s := "IGN — Year-20 Fire" if ignite_year >= 0 else "CTL — No Fire"
 	var bldgs := (hamlet.get("placed", []) as Array).size()
-	_hud_title.text = "%s  ·  %s" % [settlement_name, mode_s]
+	_hud_title.text = "%s  ·  %s" % [place_name, mode_s]
 	var station_suffix := ""
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		station_suffix = "  |  %s" % hamlet_stations.hud_status_summary(local_slot)

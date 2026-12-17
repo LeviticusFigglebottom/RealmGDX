@@ -36,6 +36,12 @@ var _sky_ab := false
 ## dp_ab: in the vault's hall, the lamps' shadows as the pool makes them (cube, six passes each) and then as dual
 ## paraboloid (two passes each), the same turn and the same still frame for each, for the gear-shadow cost question.
 var _dp_ab := false
+## headings: the hamlet loaded on its own (as perf_probe.gd loads it), a free camera at the hero turned to the
+## probe's 8 headings and its overhead pass; per heading frame ms, CPU and GPU render ms, process and physics ms,
+## draw calls and primitives, then a draw breakdown and the costliest nodes at the slowest headings.
+var _headings := false
+## waypost: in the hamlet (through the launcher), a frame of the waypost from 4 m, its arms readable.
+var _waypost := false
 var _rows: Array = []
 
 
@@ -67,6 +73,10 @@ func _initialize() -> void:
 			_sky_ab = true
 		elif a == "dp_ab":
 			_dp_ab = true
+		elif a == "headings":
+			_headings = true
+		elif a == "waypost":
+			_waypost = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -124,6 +134,10 @@ func _run() -> void:
 		if not _no_preset:
 			load("res://polish/graphics_quality.gd").call("apply_preset", "High", hd, root)
 			await _seconds(1.5)
+		if _headings:
+			await _heading_profile(hd)
+			quit()
+			return
 		_dump_env("hamlet direct")
 		await _save("hamlet_direct")
 		quit()
@@ -351,6 +365,8 @@ func _hamlet(w: Node) -> void:
 		await _probe_stalls(w, pc, pa)
 		return
 	await _save("hamlet_01_start")
+	if _waypost:
+		await _waypost_frame(w, pc)
 	var yaw0 := float(pc.get("cam_yaw"))
 	# One unmeasured turn first: the first sight of each material compiles its pipeline (a load hitch, not the
 	# steady frame rate this measures).
@@ -658,6 +674,144 @@ func _breakdown(w: Node, tag: String) -> void:
 		li.shadow_enabled = true
 		print("scenes_lane: SHADOW %s %s %s saves %d" % [tag, li.get_class(), w.get_path_to(li), base - c])
 	await _frames(4)
+
+
+## The probe's poses (tests/overhaul_checks/perf_probe.gd): eye 1.6 m above the hero, looking 10 m out at 1.4 m.
+func _heading_profile(w: Node) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var vp_rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var pa: Node3D = w.get("player_actor")
+	var focus := pa.global_position
+	var cam := Camera3D.new()
+	cam.name = "HeadingProfileCamera"
+	cam.fov = 70.0
+	root.add_child(cam)
+	cam.make_current()
+	var poses: Array = []
+	for k in 8:
+		var yaw := TAU * float(k) / 8.0
+		poses.append({name = "heading_%d" % (k * 45), pos = focus + Vector3(0, 1.6, 0), look = focus + Vector3(sin(yaw) * 10.0, 1.4, cos(yaw) * 10.0)})
+	poses.append({name = "overhead", pos = focus + Vector3(0, 40, -40), look = focus})
+	var worst: Array = []
+	for rep in 2:   # the first pass compiles pipelines; the second is the one that counts
+		for p: Dictionary in poses:
+			cam.global_position = p.pos
+			cam.look_at(p.look, Vector3.UP)
+			var ft: Array = []
+			var cpu: Array = []
+			var gpu: Array = []
+			var prc: Array = []
+			var phy: Array = []
+			var dcs: Array = []
+			var prims: Array = []
+			var last := Time.get_ticks_usec()
+			for f in 120:
+				await process_frame
+				var now := Time.get_ticks_usec()
+				ft.append((now - last) / 1000.0)
+				last = now
+				cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp_rid))
+				prc.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+				phy.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+				dcs.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+				prims.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+			if rep == 0:
+				continue
+			var row := {"pose": p.name, "frame": _stats(ft), "render_cpu": _stats(cpu), "render_gpu": _stats(gpu),
+				"process": _stats(prc), "physics": _stats(phy), "draw_calls": _stats(dcs), "primitives_m": snappedf(float(_stats(prims)["p50"]) / 1e6, 0.01)}
+			print("scenes_lane: HEADING ", JSON.stringify(row))
+			_rows.append(row)
+			worst.append([float(row["frame"]["p99"]), p])
+	worst.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for wp: Array in worst.slice(0, 2):
+		var p: Dictionary = wp[1]
+		cam.global_position = p.pos
+		cam.look_at(p.look, Vector3.UP)
+		await _frames(10)
+		await _save("hamlet_heading_" + String(p.name).trim_prefix("heading_"))
+		await _breakdown(w, String(p.name))
+		if _node_costs_on:
+			await _node_costs(w, String(p.name))
+	await _cpu_by_child(w, cam, poses[0])
+	var f := FileAccess.open(_out.path_join("hamlet_headings.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "rows": _rows}, "  "))
+	f.close()
+
+
+## Where the main thread goes: each direct child of the scene (and the residents together) stopped in turn for
+## 90 frames, against the same pose with everything running; the drop in frame, process and physics ms is its cost.
+func _cpu_by_child(w: Node, cam: Camera3D, pose: Dictionary) -> void:
+	cam.global_position = pose.pos
+	cam.look_at(pose.look, Vector3.UP)
+	var groups: Array = [["(all running)", []]]
+	for c: Node in w.get_children():
+		if c is Node and c.process_mode != Node.PROCESS_MODE_DISABLED:
+			groups.append([String(c.name), [c]])
+	var res: Array = []
+	for n: Variant in w.get("npc_actors"):
+		if n is Node:
+			res.append(n)
+	groups.append(["(every resident)", res])
+	var base := {}
+	for g: Array in groups:
+		var nodes: Array = g[1]
+		var keep: Array = []
+		for n: Node in nodes:
+			keep.append(n.process_mode)
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+		await _frames(20)
+		var fr := 0.0
+		var pr := 0.0
+		var ph := 0.0
+		var last := Time.get_ticks_usec()
+		for i in 90:
+			await process_frame
+			var now := Time.get_ticks_usec()
+			fr += (now - last) / 1000.0
+			last = now
+			pr += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+			ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		for i in nodes.size():
+			(nodes[i] as Node).process_mode = keep[i]
+		var row := {"stopped": g[0], "frame_ms": snappedf(fr / 90.0, 0.01), "process_ms": snappedf(pr / 90.0, 0.01), "physics_ms": snappedf(ph / 90.0, 0.01)}
+		if base.is_empty():
+			base = row
+		else:
+			row["saves_frame"] = snappedf(float(base["frame_ms"]) - float(row["frame_ms"]), 0.01)
+			row["saves_process"] = snappedf(float(base["process_ms"]) - float(row["process_ms"]), 0.01)
+			row["saves_physics"] = snappedf(float(base["physics_ms"]) - float(row["physics_ms"]), 0.01)
+		print("scenes_lane: CPU ", JSON.stringify(row))
+	await _frames(20)
+
+
+func _stats(a: Array) -> Dictionary:
+	var s := a.duplicate()
+	s.sort()
+	return {"p50": snappedf(float(s[s.size() / 2]), 0.01), "p99": snappedf(float(s[mini(s.size() - 1, int(s.size() * 0.99))]), 0.01),
+		"max": snappedf(float(s[s.size() - 1]), 0.01)}
+
+
+## The waypost where the hamlet's travel arrives, from 4 m in front of it, a little above eye height.
+func _waypost_frame(w: Node, pc: Object) -> void:
+	var wp: Variant = _launcher.call("get_realm_travel_waypost") if _launcher != null else null
+	if not (wp is Node3D) or not is_instance_valid(wp):
+		print("scenes_lane: WAYPOST none in the hamlet")
+		return
+	var post := wp as Node3D
+	var cam: Camera3D = pc.get("cam")
+	var keep := cam.global_transform
+	pc.set("camera_override", true)
+	for k in 2:
+		var yaw := deg_to_rad(post.rotation_degrees.y) + PI * 0.25 + PI * float(k)
+		cam.global_position = post.global_position + Vector3(sin(yaw) * 4.0, 2.2, cos(yaw) * 4.0)
+		cam.look_at(post.global_position + Vector3(0, 2.0, 0), Vector3.UP)
+		await _frames(8)
+		await _save("hamlet_08_waypost_%d" % k)
+	cam.global_transform = keep
+	pc.set("camera_override", false)
 
 
 # ------------------------------------------------------------------ inn (captions)

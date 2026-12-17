@@ -60,7 +60,7 @@ const EVENT_ORDER: Array[String] = [
 
 const EVENT_DEFS := {
 	"village_crier": {
-		"title": "Belorgard Town Crier & Proclamation Bell",
+		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Town Crier & Proclamation Bell"),
 		"short_label": "Town Crier",
 		"prompt_verb": "Hear Proclamation & Fair News",
 		"subtitle": "Oyez! Seasonal fairground decrees, regional price rumours & Harvest Charity Box.",
@@ -71,7 +71,7 @@ const EVENT_DEFS := {
 		],
 	},
 	"archery_butts": {
-		"title": "Belorgard Archery Butts & Fairground Shoot",
+		"title": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Archery Butts & Fairground Shoot"),
 		"short_label": "Archery Butts",
 		"prompt_verb": "Shoot at the Fair Butts",
 		"subtitle": "3-Arrow village green challenge backed by Shire Militia ballistics & Marksman Ribbons.",
@@ -93,14 +93,14 @@ const WIND_PROFILES: Array[Dictionary] = [
 ]
 
 const GOODWILL_TIERS: Array[Dictionary] = [
-	{"min_pts": 90, "title": "Patron of Belorgard"},
+	{"min_pts": 90, "title": ("Patron of " + RealmTravelSignpost.HAMLET_PLACE_NAME)},
 	{"min_pts": 45, "title": "Hearthfolk Benefactor"},
 	{"min_pts": 15, "title": "Friend of the Green"},
 	{"min_pts": 0,  "title": "Passing Wayfarer"},
 ]
 
 var hamlet_seed: int = 1
-var settlement_name: String = "Belorgard"
+var settlement_name: String = RealmTravelSignpost.HAMLET_PLACE_NAME
 var settlement_serial: int = 4
 var settlement_id: int = 0
 var ignite_year: int = -1
@@ -229,7 +229,9 @@ func setup_for_hamlet(
 
 	if demo != null:
 		hamlet_seed = int(demo.get("hamlet_seed")) if demo.get("hamlet_seed") != null else 1
-		settlement_name = String(demo.get("settlement_name")) if demo.get("settlement_name") != null else "Belorgard"
+		# The name the player reads (the hamlet's own name; RealmTravelSignpost.HAMLET_PLACE_NAME), not the Chronicle key.
+		var shown: Variant = demo.get("place_name") if demo.get("place_name") != null else demo.get("settlement_name")
+		settlement_name = String(shown) if shown != null else RealmTravelSignpost.HAMLET_PLACE_NAME
 		settlement_serial = int(demo.get("hamlet_settlement")) if demo.get("hamlet_settlement") != null else 4
 		ignite_year = int(demo.get("ignite_year")) if demo.get("ignite_year") != null else -1
 		local_slot = int(demo.get("local_slot")) if demo.get("local_slot") != null else 0
@@ -561,12 +563,12 @@ func register_slot(slot_id: int, config: Dictionary = {}) -> Dictionary:
 		"archery_silver_won_total": 0,
 		"archery_rounds_completed": 0,
 		"archery_ribbons_won": [],
-		"archery_last_shot_summary": "Pay 5 silver to enter the 3-Arrow Belorgard Fair Shoot.",
+		"archery_last_shot_summary": ("Pay 5 silver to enter the 3-Arrow " + RealmTravelSignpost.HAMLET_PLACE_NAME + " Fair Shoot."),
 		# General telemetry
 		"actions_taken": 0,
 		"last_event_id": "",
 		"last_action_id": "",
-		"last_action_summary": "Belorgard Fairground rings with bell & bowstring.",
+		"last_action_summary": (RealmTravelSignpost.HAMLET_PLACE_NAME + " Fairground rings with bell & bowstring."),
 		"last_cue_id": "",
 		"audio_receipts": [],
 	}
@@ -2265,7 +2267,7 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 			st["archery_wind_dkts"] = int(wprof["dkts"])
 			st["archery_wind_label"] = String(wprof["label"])
 			st["archery_round_shots"] = []
-			var summary := "Entered 3-Arrow Belorgard Fair Shoot (-%ds, pouch %ds) — Wind: %s (%d dkts)." % [
+			var summary := ("Entered 3-Arrow " + RealmTravelSignpost.HAMLET_PLACE_NAME + " Fair Shoot (-%ds, pouch %ds) — Wind: %s (%d dkts).") % [
 				ARCHERY_ENTRY_SILVER, int(st["silver_coins"]), String(wprof["label"]), int(wprof["dkts"])
 			]
 			st["archery_last_shot_summary"] = summary
@@ -2451,7 +2453,7 @@ func _act_archery_butts(sid: int, st: Dictionary, act: String, params: Dictionar
 				"shire_id": _archery_shire_id,
 				"action": "practice_butts",
 			})
-			var summary := "Claimed %s (+%d silver purse, score %d pts) — Belorgard Yeoman Levy drilled!" % [
+			var summary := ("Claimed %s (+%d silver purse, score %d pts) — " + RealmTravelSignpost.HAMLET_PLACE_NAME + " Yeoman Levy drilled!") % [
 				ribbon_name, purse_silver, rscore
 			]
 			st["archery_last_shot_summary"] = summary
@@ -2497,7 +2499,7 @@ func _refresh_modal() -> void:
 		"village_crier":
 			var proc_s := String(st["last_proclamation_text"])
 			if proc_s == "":
-				proc_s = "Ring the bell below to hear today's Belorgard fairground proclamation."
+				proc_s = ("Ring the bell below to hear today's " + RealmTravelSignpost.HAMLET_PLACE_NAME + " fairground proclamation.")
 			var rum_s := String(st["last_rumour_text"])
 			if rum_s == "":
 				rum_s = "Ask the Crier for highland prices, caravan routes & village rumours."
