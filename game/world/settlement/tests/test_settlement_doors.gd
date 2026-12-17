@@ -16,6 +16,9 @@ const D := preload("res://world/region/region_design.gd")
 const Inputs := preload("res://world/region/region_plan_inputs.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 
+## Through the doorway: the body's centre this far past the door's outer plane (its back clear of a 3-voxel wall).
+const MIN_DEPTH_M := 0.55
+
 var fails := 0
 var _mat := StandardMaterial3D.new()
 
@@ -191,6 +194,7 @@ func _seed(seed: int) -> void:
 	var walked := 0
 	var worst := 0.0
 	var slowest := 0
+	var shallow := INF
 	var said := 0
 	for pair: Array in homes_inns:
 		var rec2: Dictionary = pair[0]
@@ -200,11 +204,12 @@ func _seed(seed: int) -> void:
 		if bool(r["ok"]):
 			walked += 1
 			worst = maxf(worst, float(r["off"]))
+			shallow = minf(shallow, float(r["depth"]))
 			slowest = maxi(slowest, int(r["frames"]))
 		elif said < 6:
 			said += 1
 			print("       %s (%s, %s): %s; door %s outside %s inside %s" % [dr2["id"], (rec2["id"]), g[0]["type"], r, dr2["door"], dr2["outside"], dr2["inside"]])
-	_ok(walked == homes_inns.size(), "seed %d: the player's body walks in through %d of %d doorways and stands on the floor inside (worst %.2f m off the floor line, slowest %d frames)" % [seed, walked, homes_inns.size(), worst, slowest])
+	_ok(walked == homes_inns.size(), "seed %d: the player's body walks in through %d of %d doorways and stands on the floor inside, at least %.2f m in (worst %.2f m off the floor line, slowest %d frames)" % [seed, walked, homes_inns.size(), shallow, worst, slowest])
 	# ---- C: residents go in by the door.
 	_crowd(d, seed)
 
@@ -231,16 +236,27 @@ func _walk_in(part: Dictionary, pf: Dictionary, dr: Dictionary) -> Dictionary:
 	a.slot = 0
 	a.step_over = true
 	var target: Vector3 = dr["inside"]
-	var res := {"ok": false, "frames": 0, "off": INF}
+	var door: Vector3 = dr["door"]
+	var res := {"ok": false, "frames": 0, "off": INF, "depth": 0.0}
+	var best := INF
+	var still := 0
 	for f in 420:
 		var p := a.global_position
 		var to := Vector2(target.x - p.x, target.z - p.z)
-		if to.length() < 0.3:
+		if to.length() < best - 0.01:
+			best = to.length()
+			still = 0
+		else:
+			still += 1
+		# There, or stopped by something inside (a bench or a stair past the step in): judge where the body stands.
+		if to.length() < 0.3 or still > 45:
 			a.move_dir = Vector3.ZERO
 			for _j in 20:
 				await physics_frame
-			var off := absf(a.global_position.y - float(dr["floor_y"]))
-			res = {"ok": a.is_on_floor() and off < 0.15, "frames": f, "off": off, "y": a.global_position.y, "floor_y": dr["floor_y"]}
+			var q := a.global_position
+			var depth := -Vector2(q.x - door.x, q.z - door.z).dot(Vector2(od.x, od.z))
+			var off := absf(q.y - float(dr["floor_y"]))
+			res = {"ok": a.is_on_floor() and off < 0.15 and depth >= MIN_DEPTH_M, "frames": f, "off": off, "depth": depth, "at": q}
 			break
 		a.move_dir = Vector3(to.x, 0.0, to.y).normalized()
 		await physics_frame
