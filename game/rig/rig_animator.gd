@@ -70,8 +70,13 @@ var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills
 ## a deep, high coil and keeps straining deeper while it holds. The wind-up's length is the host's (the table's).
 var telegraph := false
 var telegraph_heavy := false
-const TELE_REACH_LIGHT := 0.5     # share of the wind-up spent reaching the coil
-const TELE_REACH_HEAVY := 0.58
+const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held coil
+const TELE_REACH_HEAVY := 0.55
+## The held coil is this far into the clip's wind-up (the weapon up beside or over the head, in sight from the
+## front); the last TELE_TRIGGER of the wind-up draws it the rest of the way back, the hitch before the blow.
+const TELE_HELD_LIGHT := 0.78
+const TELE_HELD_HEAVY := 0.72
+const TELE_TRIGGER := 0.14
 var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
@@ -571,7 +576,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 					# over the first of the drive, so the blow starts from where the hold left it).
 					var tc := _tele_carry(c)
 					if tc.z > 0.0 and tc.y > 0.0:
-						var deeper := 0.22 * smoothstep(0.0, 1.0, tc.y) if telegraph_heavy else 0.05 * sin(tc.y * PI * 0.5)
+						var deeper := 0.1 * smoothstep(0.0, 1.0, tc.y) if telegraph_heavy else 0.04 * sin(tc.y * PI * 0.5)
 						cp = _scaled(cp, 1.0 + deeper * tc.z)
 				var fade := float(c.get("fade", 0.0))
 				var w := 1.0
@@ -626,7 +631,10 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		_add(p, b, (bp[b] as Vector3) * (S if b == &"hips_offset" else 1.0))
 	if dt <= 0.0:
 		return
-	if fsm.state == ActionFSM.State.WINDUP and _tele_t(c) >= float(c.get("windup", 0.0)) - 0.0005 and _beat_windup_id != fsm.swing_id:
+	var coiled := fsm.clip_t >= float(c.get("windup", 0.0)) - 0.0005
+	if _tele_on():
+		coiled = fsm.clip_t / maxf(float(c.get("windup", 0.2)), 0.001) >= (TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT)
+	if fsm.state == ActionFSM.State.WINDUP and coiled and _beat_windup_id != fsm.swing_id:
 		_beat_windup_id = fsm.swing_id
 		event.emit(&"windup_full", {charging = fsm.charging})
 	if fsm.charging and fsm.hold >= ActionFSM.HOLD_T and _beat_heavy_id != fsm.swing_id:
@@ -650,9 +658,12 @@ func _tele_t(c: Dictionary) -> float:
 	if not _tele_on():
 		return fsm.clip_t
 	var w := maxf(float(c.get("windup", 0.2)), 0.001)
-	var x := clampf(fsm.clip_t / w / (TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT), 0.0, 1.0)
+	var u := fsm.clip_t / w
+	var x := clampf(u / (TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT), 0.0, 1.0)
+	var held := TELE_HELD_HEAVY if telegraph_heavy else TELE_HELD_LIGHT
 	var k := smoothstep(0.0, 1.0, x) if telegraph_heavy else 1.0 - pow(1.0 - x, 3.0)
-	return w * k
+	var trig := smoothstep(1.0 - TELE_TRIGGER, 1.0, u)
+	return w * (held * k + (1.0 - held) * trig)
 
 
 ## A telegraphing swing's coil share x (0..1), hold y (0..1) and weight z: 1 through the wind-up, let go over the
@@ -673,7 +684,7 @@ func _tele_hold(c: Dictionary) -> float:
 		return 0.0
 	var w := maxf(float(c.get("windup", 0.2)), 0.001)
 	var r := TELE_REACH_HEAVY if telegraph_heavy else TELE_REACH_LIGHT
-	return clampf((fsm.clip_t / w - r) / (1.0 - r), 0.0, 1.0)
+	return clampf((fsm.clip_t / w - r) / (1.0 - TELE_TRIGGER - r), 0.0, 1.0)
 
 
 ## A third-person roll or a first-person step (RigCombatMotion.dodge_body) instead of the old hop clip.

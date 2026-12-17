@@ -1,7 +1,7 @@
 extends SceneTree
 ## combat-anim r2: an enemy's wind-up reads from its body alone (RigAnimator.telegraph).
-##   REACH  the coil is reached early (by 60 % of the wind-up for a light, 65 % for a heavy)
-##   HOLD   then held: a light coil barely moves to the blow; a heavy one keeps drawing back, slowly
+##   REACH  the held coil is reached early (by 55 % of the wind-up for a light, 62 % for a heavy)
+##   HOLD   then held, weapon in sight (a heavy one straining a little deeper); HITCH the last 14 % draws it back
 ##   SHAPE  light and heavy differ at a distance: the heavy's weapon is higher and further back, its hips lower
 ##   TIME   the wind-up lasts what data/ai/combat_enemies.json gives it (light_slash 0.6 s, overhead_chop 0.85 s)
 ##   SMOOTH no jump from the held coil into the blow (the hold is let go over the drive)
@@ -65,9 +65,11 @@ func _report(tag: String, s: Array, beats: Array, windup_s: float, reach_max: fl
 	var wind: Array = s.filter(func(r: Dictionary) -> bool: return r.state == ActionFSM.State.WINDUP)
 	var n := wind.size()
 	var guard: Vector3 = (s[0] as Dictionary).tip
-	var coil: Vector3 = (wind[n - 1] as Dictionary).tip
+	# The held coil: where the tip is at 84 % of the wind-up (the last 14 % is the hitch back before the blow).
+	var h1 := int(n * 0.84)
+	var coil: Vector3 = (wind[h1] as Dictionary).tip
 	var full := guard.distance_to(coil)
-	# The first tick within 15 % of the final coil.
+	# The first tick within 15 % of the held coil.
 	var reach_i := n
 	for i in n:
 		if ((wind[i] as Dictionary).tip as Vector3).distance_to(coil) <= 0.15 * full:
@@ -75,10 +77,12 @@ func _report(tag: String, s: Array, beats: Array, windup_s: float, reach_max: fl
 			break
 	var reach_u := float(reach_i + 1) / float(n)
 	check(reach_u <= reach_max, "REACH %s: the coil is reached at %.0f %% of the wind-up (<= %.0f %%), coil %.2f m from guard" % [tag, reach_u * 100.0, reach_max * 100.0, full])
-	# How far the tip moves over the last 35 % of the wind-up (the held moment), against the coil's size.
-	var h0 := int(n * 0.65)
+	# How far the tip moves from 62 % to 84 % of the wind-up (the held moment), against the coil's size.
+	var h0 := int(n * 0.62)
 	var travel := ((wind[h0] as Dictionary).tip as Vector3).distance_to(coil)
-	check(travel <= hold_max * full, "HOLD %s: over the last 35 %% the tip moves %.3f m (<= %.0f %% of the coil)" % [tag, travel, hold_max * 100.0])
+	check(travel <= hold_max * full, "HOLD %s: through the held moment the tip moves %.3f m (<= %.0f %% of the coil)" % [tag, travel, hold_max * 100.0])
+	var last: Vector3 = (wind[n - 1] as Dictionary).tip
+	check(last.distance_to(coil) > 0.1, "HITCH %s: the last of the wind-up draws the weapon back %.2f m before the blow" % [tag, last.distance_to(coil)])
 	var wsec := float(n) / 60.0
 	check(absf(wsec - windup_s) <= 2.5 / 60.0, "TIME %s: the wind-up lasts %.3f s (table %.2f s)" % [tag, wsec, windup_s])
 	var jump := 0.0
@@ -90,8 +94,8 @@ func _report(tag: String, s: Array, beats: Array, windup_s: float, reach_max: fl
 	var full_at := float(beats[wf][2]) / windup_s if wf >= 0 else 9.0
 	check(wf >= 0 and kinds.find(&"windup_start") < wf and wf < kinds.find(&"strike") and full_at < reach_max + 0.08,
 		"BEATS %s: windup_start, windup_full (at %.0f %% of the wind-up), strike: %s" % [tag, full_at * 100.0, kinds])
-	var head_move := ((s[0] as Dictionary).head as Vector3).distance_to((wind[n - 1] as Dictionary).head)
-	return {coil = coil, hips = float((wind[n - 1] as Dictionary).hips), guard = guard, full = full, head = head_move}
+	var head_move := ((s[0] as Dictionary).head as Vector3).distance_to((wind[h1] as Dictionary).head)
+	return {coil = coil, hips = float((wind[h1] as Dictionary).hips), guard = guard, full = full, head = head_move}
 
 
 func _run() -> void:
@@ -110,8 +114,8 @@ func _run() -> void:
 	if light.is_empty() or heavy.is_empty():
 		_end(stage)
 		return
-	var L := _report("light", light, _logs["light_slash"], light_w, 0.6, 0.12)
-	var H := _report("heavy", heavy, _logs["overhead_chop"], heavy_w, 0.66, 0.4)
+	var L := _report("light", light, _logs["light_slash"], light_w, 0.55, 0.12)
+	var H := _report("heavy", heavy, _logs["overhead_chop"], heavy_w, 0.62, 0.3)
 	# Seen from 4-5 m: the heavy's weapon is high over and behind the head, the light's cocked at the shoulder.
 	var lc: Vector3 = L.coil
 	var hc: Vector3 = H.coil

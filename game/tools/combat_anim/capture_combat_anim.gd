@@ -450,6 +450,10 @@ func _ride() -> void:
 		if absf(float(hb.get("speed"))) < 0.05:
 			break
 	await _frames(20)
+	# The camera on the side he steps down to.
+	var spot: Vector3 = mounts.call("dismount_spot", 0)
+	var hf := (hb.call("forward") as Vector3)
+	_cam_side = 1.0 if (spot - hb.global_position).dot(Vector3(hf.z, 0.0, -hf.x)) >= 0.0 else -1.0
 	await _ride_strip("ride_dismount", 36, shots_cam, _ride_drive.bind("dismount"))
 	# the whistle: she is sent 30 m off, the hero calls her
 	pc.set("camera_override", false)
@@ -570,7 +574,7 @@ func _ride_strip(name: String, n: int, cam_fn: Callable, drive: Callable) -> voi
 	if a.has_signal(&"anim_event"):
 		a.connect(&"anim_event", on_beat)
 	var carrier: Variant = a.get("carrier")
-	if carrier != null and _view == &"tp":
+	if carrier != null and _view == &"tp" and name != "ride_dismount":
 		_pick_cam_side(carrier as Node3D)
 	for f in n:
 		beat_frame[0] = f
