@@ -5,6 +5,7 @@ extends SceneTree
 ##   dresses.png          one appearance in each dress
 ##   face_grid.png        every preset's face (columns) in the lightest, a middle and the darkest skin (rows)
 ##   body_grid.png        the same 8 x 3, full figure
+##   lineup_back.png, lineup_side.png   the lineup from behind (the third-person view) and in profile
 ## godot --path game --script res://people/creator/tools/capture_heroes.gd -- out=<dir> [only=faces,lineup,dresses]
 
 var out_dir := "user://creator_caps"
@@ -145,6 +146,16 @@ func _run() -> void:
 			entries.append([pr.appearance, ["man_at_arms", "ranger", "hedge_mage", "spellblade"][entries.size() % 4]])
 		p.set_lineup(entries)
 		await _shot(p, "lineup.png")
+	for turned: Array in [["lineup_back", PI], ["lineup_side", -PI * 0.5]]:
+		if not _want(String(turned[0])):
+			continue
+		var entries: Array = []
+		for pr: Dictionary in HeroLook.presets():
+			entries.append([pr.appearance, ["man_at_arms", "ranger", "hedge_mage", "spellblade"][entries.size() % 4]])
+		p.set_lineup(entries)
+		for r: Node3D in p._rigs:
+			r.rotation.y += float(turned[1])
+		await _shot(p, "%s.png" % turned[0])
 	if _want("dresses"):
 		var entries: Array = []
 		for d: String in HeroLook.DRESSES:

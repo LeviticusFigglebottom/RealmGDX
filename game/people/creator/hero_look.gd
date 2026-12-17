@@ -256,14 +256,21 @@ static func face_features(appearance: Dictionary) -> Array:
 	var lid := value_step(skin.darkened(0.18), skin, 0.09)
 	var lip := value_step(skin.lerp(Color("#8c4638"), 0.45), skin, 0.10)
 	var line := value_step(skin.lerp(Color("#2e140f"), 0.68), skin, 0.18)   # the mouth line: always darker
-	# The brow and the beard take the hair shade furthest in value from the skin, then a step more if needed.
+	# The brow and the beard take the hair shade nearest in value to the skin that still stands a clear step (0.25)
+	# from it, else the furthest, then a step more if needed. Round three (D14): the nearest clear shade, not the
+	# furthest, so frost-white on deep skin is a soft grey-white, not a white mask over the face.
 	var pick := func(ramp: Array) -> Color:
+		var sl := skin.get_luminance()
 		var best := Color(String(ramp[0]))
+		var clear := Color(0, 0, 0, 0)
 		for h: Variant in ramp:
 			var c := Color(String(h))
-			if absf(c.get_luminance() - skin.get_luminance()) > absf(best.get_luminance() - skin.get_luminance()):
+			var d := absf(c.get_luminance() - sl)
+			if d > absf(best.get_luminance() - sl):
 				best = c
-		return value_step(best, skin, 0.18)
+			if d >= 0.25 and (clear.a == 0.0 or d < absf(clear.get_luminance() - sl)):
+				clear = c
+		return value_step(clear if clear.a > 0.0 else best, skin, 0.18)
 	var brow: Color = pick.call(hr)
 	var beard: Color = pick.call(br)
 	var white := Color(String(options().get("eye_white", "#efe8da")))
@@ -294,6 +301,8 @@ static func rig_desc(appearance: Dictionary, dress := "") -> Dictionary:
 	g._classify = RigParts.villager_classifier(g._ty, g._tt)
 	g._begin()
 	_dress(g, dr)
+	if a.body == "fem":
+		_kirtle(g, dr)
 	hb.overlays()                     # a braid and a long beard lie over whatever the dress put on the trunk
 	var tagged := g.tags
 	var base := g._classify
@@ -380,8 +389,9 @@ static func describe(appearance: Dictionary) -> String:
 	if a.build != "average":
 		shape.append(String(a.build))
 	parts.append(("A %s %s" % [", ".join(shape), who]) if not shape.is_empty() else ("A %s of middle height" % who))
-	var hair_desc := "bald" if a.hair.style == "bald" else "%s hair %s" % [label("hair_colour", String(a.hair.colour)).to_lower(),
-			label("hair_style", String(a.hair.style)).to_lower()]
+	var hair_phrase := {"cropped": "%s hair cropped close", "short": "short %s hair", "long": "long %s hair",
+		"tied": "%s hair tied back", "braid": "%s hair in a braid", "topknot": "%s hair in a topknot", "wild": "wild %s hair"}
+	var hair_desc := "bald" if a.hair.style == "bald" else String(hair_phrase.get(String(a.hair.style), "%s hair")) % label("hair_colour", String(a.hair.colour)).to_lower()
 	parts.append(hair_desc)
 	if a.beard.style != "none":
 		parts.append(label("beard_style", String(a.beard.style)).to_lower() + (" beard" if not a.beard.style in ["stubble", "moustache"] else ""))
@@ -392,6 +402,37 @@ static func describe(appearance: Dictionary) -> String:
 
 
 # ---------- dresses ----------
+
+## The cloth a feminine body's kirtle is cut from, per dress (the dress's own outer cloth).
+const KIRTLE_CLOTH := {"man_at_arms": &"gear_madder", "ranger": &"gear_undyed", "hedge_mage": &"gear_undyed",
+	"spellblade": &"gear_leather", "plain": &"gear_undyed"}
+
+
+## A feminine body's silhouette below the belt (round three, D13): the dress's cloth falls past the hem to the knee
+## as a kirtle split at the centre, one panel riding each thigh (so it walks with the leg and never cuts through
+## it). Each panel wraps the thigh a voxel out on every side but the slit, as wide as the torso, its last row a
+## shade darker. Seen from behind at third-person distance the figure is a skirt over boots, not hose.
+static func _kirtle(g: GearLayers, dress: String) -> void:
+	var ty := g._ty
+	var grp: StringName = KIRTLE_CLOTH.get(dress, &"gear_undyed")
+	var n: int = (g.pal.groups[g._grp(grp)] as Array).size()
+	var knee := ty - 3
+	g._paint(GearLayers.UPPER_LEGS, grp, knee, ty - 1, 0, func(p: Vector3i, shade: float, _src: StringName) -> int:
+		return mini(int(round(shade * float(n - 2))) + (1 if p.y == knee else 0), n - 1))
+	for side: Array in [[1, 5, 1, &"upper_leg_r"], [7, 11, 11, &"upper_leg_l"]]:
+		var x0: int = side[0]
+		var x1: int = side[1]
+		var xo: int = side[2]
+		var bone: StringName = side[3]
+		for y in range(ty - 1, knee - 1, -1):
+			for z in range(0, 7):
+				for x in range(x0, x1 + 1):
+					if x == xo and (z == 0 or z == 6):
+						continue                      # rounded outer corners
+					var lvl := 0 if z == 6 else (2 if z == 0 or x == xo else 1)
+					if y == knee:
+						lvl += 1
+					g._add(x, y, z, grp, mini(lvl, n - 1), bone, y == ty - 1)
 
 ## Voxel clothing per discipline, built from GearLayers' own pieces (every rule of VOXEL_GEAR_SPEC holds: repaints
 ## keep the form shade, added shells are one voxel and stop short of other bones). All leave the head bare, so

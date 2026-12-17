@@ -47,6 +47,19 @@ const OPTION_ART := {
 	"drive.rival": ["arid steppe", "#b0803a", "WAR", 2, false],
 	"drive.heirloom": ["river lake", "#c9a24a", "CHARTER", 2, false],
 }
+## Player words for skill ids (the summary reads as a page of a book, not a key list).
+const SKILL_WORDS := {
+	"blade": "Blade", "short": "Short blade", "heavy": "Heavy weapons", "polearm": "Polearm", "ranged": "Archery",
+	"unarmed": "Brawling", "skill.magic.heat": "Fire magic", "skill.magic.cold": "Frost magic",
+	"skill.magic.charge": "Storm magic", "skill.magic.water": "Water magic", "skill.magic.earth": "Earth magic",
+	"skill.magic.sanctity": "Holy magic", "athletics": "Athletics", "stealth": "Stealth", "speech": "Speech",
+	"trade": "Trade", "craft": "Craft", "lore": "Lore", "riding": "Riding",
+}
+## Player words for the weapons a discipline puts in the pack.
+const WEAPON_WORDS := {
+	"arming_sword": "an arming sword", "recurve_bow": "a recurve bow", "spell_staff": "a spell staff",
+	"rondel_dagger": "a rondel dagger", "great_dane_axe": "a Dane axe", "heater_shield": "a heater shield",
+}
 const FALLBACK_NAMES: Array[String] = ["Wynn Ashby", "Maud Fenwick", "Hale Corrow", "Tamsin Reed", "Osric Vane",
 	"Elsabet Marr", "Brannock Hythe", "Ysolde Penn"]
 
@@ -297,7 +310,49 @@ func _sync_chrome() -> void:
 	_next_btn.theme_type_variation = &"PrimaryButton" if last else &""
 	var der: Dictionary = CreatorRules.resolve(creator)
 	var disc := CreatorRules.discipline(String(creator.get("discipline", "")))
-	_status.text = "%s · %s · %d coin" % [String(creator.get("name", "")), String(disc.get("title", "")), int(der.get("coin_cp", 0))]
+	_status.text = "%s · %s · %s" % [String(creator.get("name", "")), String(disc.get("title", "")), coin_words(int(der.get("coin_cp", 0)))]
+
+
+## A purse in the game's own money: crowns (10 pennies each), as the inn and the ledger count it.
+static func coin_words(cp: int) -> String:
+	var crowns := cp / 10
+	var pence := cp % 10
+	if crowns == 0 and pence == 0:
+		return "an empty purse"
+	var out := ("%d crown%s" % [crowns, "" if crowns == 1 else "s"]) if crowns != 0 else ""
+	if pence != 0:
+		out += ("%s%d penn%s" % [" and " if out != "" else "", pence, "y" if pence == 1 else "ies"])
+	return out
+
+
+## A lifepath option's effects in player words with their numbers ("Wits +5 · Lore 10, Holy magic 5 · Prayer
+## beads · 4 crowns"), built from the option's own data so the line always says what the choice does.
+static func effects_line(o: Dictionary) -> String:
+	var parts: Array[String] = []
+	var at: Dictionary = o.get("attributes", {}) if o.get("attributes") is Dictionary else {}
+	var at_s: Array[String] = []
+	for k: Variant in at:
+		at_s.append("%s %+d" % [String(k).capitalize(), int(at[k])])
+	if not at_s.is_empty():
+		parts.append(", ".join(at_s))
+	var sk: Dictionary = o.get("skills", {}) if o.get("skills") is Dictionary else {}
+	var sk_s: Array[String] = []
+	for k: Variant in sk:
+		sk_s.append("%s %d" % [skill_word(String(k)), int(sk[k])])
+	if not sk_s.is_empty():
+		parts.append(", ".join(sk_s))
+	for k: Variant in o.get("kit", []):
+		parts.append(String(CreatorRules.kit_item(String(k)).get("name", String(k).replace("_", " "))))
+	var cp := int(o.get("coin_cp", 0))
+	if cp > 0:
+		parts.append(coin_words(cp))
+	elif cp < 0:
+		parts.append("%s poorer" % coin_words(-cp))
+	return "  ·  ".join(parts) if not parts.is_empty() else String(o.get("grants_line", ""))
+
+
+static func skill_word(id: String) -> String:
+	return String(SKILL_WORDS.get(id, id.replace("skill.magic.", "").replace("_", " ").capitalize()))
 
 
 ## Lane b-pad: keyboard / gamepad reach. Focus lands on the page's first choice (never the name field); LB / RB
@@ -619,7 +674,7 @@ func _build_lifepath() -> void:
 		var body := _label(String(o.get("text", "")), &"", true, 16)
 		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(body)
-		var g := _label(String(o.get("grants_line", "")), &"SubtitleLabel", true)
+		var g := _label(effects_line(o), &"SubtitleLabel", true)
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(g)
 		var pick := Button.new()
@@ -777,21 +832,30 @@ func _build_summary() -> void:
 	var keys := sk.keys()
 	keys.sort_custom(func(x: Variant, y: Variant) -> bool: return int(sk[x]) > int(sk[y]))
 	for k: Variant in keys:
-		sk_parts.append("%s %d" % [String(k).replace("skill.magic.", "").capitalize(), int(sk[k])])
+		sk_parts.append("%s %d" % [skill_word(String(k)), int(sk[k])])
 	_left.add_child(_label("Skills", &"SectionLabel"))
 	_left.add_child(_label(", ".join(sk_parts), &"", true, 16))
 	var kit_names: Array[String] = []
 	for k: Variant in der.get("kit", []):
-		kit_names.append(String(k).replace("_", " "))
+		var item := CreatorRules.kit_item(String(k))
+		kit_names.append(String(item.get("name", String(k).replace("_", " "))).to_lower())
 	var lo_names: Array[String] = []
-	for r: Variant in der.get("loadout", []):
-		lo_names.append(String((r as Array)[0]).replace("_", " "))
+	var d_rows: Array = disc.get("loadout", [])
+	for r: Variant in d_rows:
+		var ra: Array = r
+		var w := String(WEAPON_WORDS.get(String(ra[0]), "a " + String(ra[0]).replace("_", " ")))
+		if ra.size() > 2 and String(ra[2]) != "":
+			w += " and " + String(WEAPON_WORDS.get(String(ra[2]), "a " + String(ra[2]).replace("_", " ")))
+		lo_names.append(w)
 	_left.add_child(_label("You carry", &"SectionLabel"))
-	_left.add_child(_label("%s; %s; %d coin." % [", ".join(lo_names.slice(0, 2)), ", ".join(kit_names) if not kit_names.is_empty() else "little else", int(der.get("coin_cp", 0))], &"", true, 16))
+	var carry := ", ".join(lo_names)
+	if not kit_names.is_empty():
+		carry += "; " + ", ".join(kit_names)
+	_left.add_child(_label("%s; and %s." % [carry.left(1).to_upper() + carry.substr(1), coin_words(int(der.get("coin_cp", 0)))], &"", true, 16))
 	var spells: Array = der.get("spells", [])
 	if not spells.is_empty():
 		_left.add_child(_label("You know %s." % " and ".join(PackedStringArray(spells)), &"", true, 16))
 	var drive := CreatorRules.option(String(lp.get("drive", "")))
 	if not drive.is_empty():
 		_left.add_child(_label("Why you came", &"SectionLabel"))
-		_left.add_child(_label(String(drive.get("grants_line", "")), &"", true, 16))
+		_left.add_child(_label(String(drive.get("text", drive.get("title", ""))), &"", true, 16))
