@@ -26,7 +26,7 @@ func _initialize() -> void:
 	_ok("gesture", B.told("Mags", "*Peers at your gear*"), "Mags peers at your gear.")
 	_ok("gesture_not_floated", B.spoken("*fidgets*"), "")
 	_ok("aside_dropped", B.spoken("Truly, truly, *fidgets* Mind, that's worth a penny, that is."),
-		"Truly, truly, Mind, that's worth a penny, that is.")
+		"Truly, truly. Mind, that's worth a penny, that is.")
 	_ok("aside_end", B.spoken("Gods' teeth, *hums a little tune*"), "Gods' teeth.")
 	_ok("sing_kept", B.spoken("*sings* Tra-la, tra-lee..."), "Tra-la, tra-lee...")
 	_ok("plain", B.told("Hari", "...Not near the water."), "Hari: ...Not near the water.")

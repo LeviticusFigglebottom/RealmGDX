@@ -2338,6 +2338,25 @@ func action_toggle_season_almanac(force_state: Variant = null) -> Dictionary:
 	return hud_orchestrator.toggle_season_almanac(force_state)
 
 
+## Distance on the ground plane to the nearest legacy kiosk interactable (station, waystone, road encounter or
+## wilderness site), or INF.
+func _nearest_legacy_kiosk_m(pos: Vector3) -> float:
+	var best := INF
+	var finds: Array[Dictionary] = []
+	if pillar_hub != null and is_instance_valid(pillar_hub):
+		finds.append(pillar_hub.find_nearest_waystone(pos))
+	if activity_stations != null and is_instance_valid(activity_stations):
+		finds.append(activity_stations.find_nearest_station(pos))
+	if road_encounters != null and is_instance_valid(road_encounters):
+		finds.append(road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M))
+	if wilderness_sites != null and is_instance_valid(wilderness_sites):
+		finds.append(wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M))
+	for f: Dictionary in finds:
+		if not f.is_empty():
+			best = minf(best, float(f.get("distance_m", INF)))
+	return best
+
+
 func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
@@ -2362,7 +2381,10 @@ func action_context_interact() -> void:
 					_hud_last_sig = ""
 					_refresh_hud_if_dirty()
 				return
-		if ValleyEconomyBinding.of(self).try_interact(pos):  # WS7/Q5: caravan carts and re-hosted props
+		# WS7/Q5: caravan carts and re-hosted props, unless a legacy kiosk the player stands at is nearer (a cart
+		# passing within its 6 m meet radius used to take the key from a waystone 1 m away).
+		var kiosk_d := _nearest_legacy_kiosk_m(pos) if show_legacy_kiosk_props else INF
+		if ValleyEconomyBinding.of(self).try_interact(pos, kiosk_d):
 			return
 
 		if show_legacy_kiosk_props:
