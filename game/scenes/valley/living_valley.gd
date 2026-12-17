@@ -1232,7 +1232,7 @@ func _bind_hud_orchestrator() -> void:
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
-		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
+		"biome_id": "underdeep" if _in_dungeon else (session.surface_biome(String(world.biome_id)) if world != null else session.active_hamlet_biome()),   # c-config: the journey's climate
 		"has_hearth": _last_near_hearth,
 		"theme_id": active_theme_id,
 		"theme_registry": theme_registry,
