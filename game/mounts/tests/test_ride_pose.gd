@@ -45,7 +45,7 @@ func _ok(gate: String, label: String, cond: bool, detail: String = "") -> void:
 func _barrel(hb: HorseBody) -> Array[PackedVector3Array]:
 	var rig := hb.rig
 	if _tri_v.is_empty():
-		var arr: Array = CreatureMesh.new(rig.model.spec).arrays({})
+		var arr: Array = CreatureMesh.new(CreatureLibrary.spec_of(hb.species, hb.tack)).arrays({})
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
 		var keep := {}
@@ -128,6 +128,7 @@ func _ride(a: RigActor, hb: HorseBody, secs: float, dir: Vector3, sprint := fals
 	for i in int(round(secs / DT)):
 		a.tick(DT)
 		hb.tick(DT)
+		hb.animate(DT)                    # as HorseBody's own physics tick does: her back and the irons move too
 		if each.is_valid():
 			each.call()
 		if i % 6 == 0:
@@ -255,7 +256,7 @@ func _run() -> void:
 				st.pitch = maxf(st.pitch, rad_to_deg(acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))))
 				st.gap = maxf(st.gap, h.y - sy)
 		await _ride(a, hb, 1.2 if name != "canter" else 0.25, fwd, bool(gait[1]), bool(gait[2]), each)
-		_ok("CLEAR", "%s: no point of the legs inside her" % name, int(bad[0]) == 0,
+		_ok("CLEAR", "%s: no point of the legs inside her" % name, int(bad[0]) == 0 and _tri_keep.size() > 100,
 			"%d of %d samples' points deeper than %.1f voxel; deepest %.2f (gait %s)" % [bad[0], int(bad[1]) * 30, PRESS, _deepest, stats.gait])
 		_ok("STIRRUP", "%s: both feet stay on their treads" % name, off[0] < 0.15, "worst %.2f voxels" % off[0])
 	_ok("POST", "at the trot the rider rises and sits", st.post_hi - st.post_lo > 0.1 and st.post_lo < 0.18, "hips over the seat %.3f .. %.3f m" % [st.post_lo, st.post_hi])

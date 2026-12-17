@@ -310,8 +310,10 @@ func pull(n: String, p: Vector3, reach := 14.0) -> void:
 
 
 ## Puts the pulled bones where this frame's `pull`s want them, after the body has been posed: no frame behind.
-func meet() -> void:
+## `w` 0 to 1: how far of the way they have come.
+func meet(w := 1.0) -> void:
 	for b: Variant in pulled:
+		pulled[b] = (pulled[b] as Vector3) * w
 		var i := _bone(b)
 		if i < 0 or motion.parent[i] < 0:
 			continue

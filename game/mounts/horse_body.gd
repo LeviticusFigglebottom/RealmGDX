@@ -91,6 +91,7 @@ var _phase := 0.0
 var _seat := Vector3(0.5, 28.0, -0.5) * S
 var _hip_h := SEAT_FALLBACK
 var _friend: Node3D = null
+var _met := 0.0                     # 0 the irons hang .. 1 they are at his feet
 var _had_rider: RigActor = null
 var _pitch := 0.0
 var _detour_side := 1.0
@@ -460,6 +461,7 @@ func animate(dt: float) -> void:
 			rig.jolt(Vector3(-11.0, 5.0, -30.0))     # he swings up from her left: she gives, and steadies
 		else:
 			rig.let_go()
+			_met = 0.0
 			rig.jolt(Vector3(5.0, 3.0, -16.0))
 		_idle_left = 2.5
 	rig.speed = speed
@@ -482,7 +484,7 @@ func animate(dt: float) -> void:
 	rig.advance(dt, moving)
 	if rider != null and is_instance_valid(rider) and mode == &"ridden":
 		_place_rider()
-		_meet_rider()
+		_meet_rider(dt)
 
 
 ## Standing: she looks about, rests a hind leg, crops the grass when she is loose, shakes herself, and puts her nose
@@ -541,9 +543,10 @@ func befriend(a: Node3D) -> void:
 
 
 ## The irons come to the rider's feet and the reins to his hands, whatever the length of his legs.
-func _meet_rider() -> void:
+func _meet_rider(dt: float) -> void:
 	if rider.rig == null:
 		return
+	_met = minf(1.0, _met + dt / 0.35)           # as he swings up they come to him, not in one frame
 	var inv := rig.global_transform.affine_inverse()
 	for sd: String in ["l", "r"]:
 		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
@@ -553,7 +556,7 @@ func _meet_rider() -> void:
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D
 			rig.pull("rein_" + sd, inv * (grip.global_position if grip != null else (h as Node3D).global_transform * (FIST * S)), REIN_REACH)
-	rig.meet()
+	rig.meet(smoothstep(0.0, 1.0, _met))
 
 
 ## The ball of the rider's foot on its sole, from his foot bone (metres). The sole is as far under the ankle as his own

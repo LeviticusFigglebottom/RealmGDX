@@ -1,7 +1,7 @@
 class_name HoofDust
 extends Node3D
-## Dust kicked up by hooves (lane prod-mount-b, docs/prod/mount-b/README.md): small puffs of crumbs, the largest a
-## fifth of a hoof across, pooled in ONE MultiMesh (one draw call, no shadow), the way CombatFeedbackVfx pools its bursts. Kept
+## Dust kicked up by hooves (lane prod-mount-b, docs/prod/mount-b/README.md): small puffs of crumbs, the largest an
+## eighth of a hoof across, pooled in ONE MultiMesh (one draw call, no shadow), the way CombatFeedbackVfx pools its bursts. Kept
 ## apart from the combat pool so a gallop never eats the cubes a fight needs.
 ##
 ## A puff is a spray of crumbs thrown low and back from a hoof, slowing in the air (drag), drifting up a little and
@@ -12,16 +12,18 @@ extends Node3D
 
 const VOXEL := 1.0 / 16.0
 const MAX_CUBES := 256
-const PUFF_MAX := 20
+const PUFF_MAX := 26
 const GOLDEN_ANGLE := 2.39996323
 const GRID := VOXEL * 0.25
-## The overworld draws its voxels at half their palette's light; loose dust a little above that.
-const GAIN := 0.62
+## The overworld draws its voxels at half their palette's light, with their own shade; loose crumbs have no shade of
+## their own, so they take a little less, and lose some of their colour to the air.
+const GAIN := 0.42
+const PALE := 0.45
 ## Per ground kind: [colours (hex), crumbs per puff, size in voxels, speed m/s, life s, lift m/s].
 const KINDS := {
-	&"dirt": [["#8a6a44", "#7d5f3c", "#96774f", "#8c8478"], 16, 1.1, 1.5, 0.6, 0.75],
-	&"stone": [["#6e6a62", "#7e7a70", "#8e887c"], 10, 0.9, 1.3, 0.45, 0.6],
-	&"turf": [["#4a3420", "#56402a", "#4f6e26"], 9, 1.0, 1.6, 0.5, 1.2],
+	&"dirt": [["#8a6a44", "#7d5f3c", "#96774f", "#8c8478"], 20, 0.65, 1.5, 0.55, 0.8],
+	&"stone": [["#6e6a62", "#7e7a70", "#8e887c"], 14, 0.5, 1.3, 0.42, 0.65],
+	&"turf": [["#4a3420", "#56402a", "#4f6e26"], 12, 0.7, 1.6, 0.5, 1.2],
 }
 
 var puffs := 0
@@ -85,7 +87,8 @@ func puff(at: Vector3, back: Vector3, kind: StringName, strength := 1.0) -> int:
 
 static func _tone(c: Color) -> Color:
 	var l := c.srgb_to_linear()
-	return Color(l.r * GAIN, l.g * GAIN, l.b * GAIN).linear_to_srgb()
+	var grey := l.get_luminance()
+	return Color(lerpf(l.r, grey, PALE) * GAIN, lerpf(l.g, grey, PALE) * GAIN, lerpf(l.b, grey, PALE) * GAIN).linear_to_srgb()
 
 
 func live_cubes() -> int:

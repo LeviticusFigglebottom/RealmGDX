@@ -1,5 +1,5 @@
 extends SceneTree
-## Lane creatures: where the new rider's feet and fists are, for HorseBody's FOOT_SOLE and FIST. Prints the foot and
+## Lane creatures: where the new rider's feet and fists are, for HorseBody's _ball_of. Prints the foot and
 ## hand meshes' bounds in their bones' axes (voxels) and, at each gait, the sole against the iron's tread.
 ##   godot --headless --path game --script res://tools/creatures/ride_probe.gd
 
@@ -71,6 +71,7 @@ func _run() -> void:
 		for i in 300:
 			a.tick(DT)
 			hb.tick(DT)
+			hb.animate(DT)
 			await process_frame
 			if i < 150:
 				continue
