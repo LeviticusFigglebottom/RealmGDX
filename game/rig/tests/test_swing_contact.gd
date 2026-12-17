@@ -128,8 +128,8 @@ func _run() -> void:
 		[&"blade", &"overhead", true, 1.05, &"head"],
 		[&"blade", &"overhead", false, 1.05, &"head"],
 		[&"heavy", &"overhead", true, 1.15, &"head"],
-		[&"heavy", &"right", true, 1.15, &"torso"],
-		[&"heavy", &"left", true, 1.15, &"torso"],
+		[&"heavy", &"right", true, 1.15, &"torso", &"arm"],
+		[&"heavy", &"left", true, 1.15, &"torso", &"arm"],
 	]
 	for c: Array in cases:
 		var fam: StringName = c[0]
@@ -139,7 +139,8 @@ func _run() -> void:
 		var want_zone: StringName = c[4]
 		var label := "%s %s%s" % [fam, dir, " heavy" if heavy else " light"]
 		var r := await _measure_swing(fam, dir, heavy, dist, true)
-		check(r.hit and r.zone == want_zone, "%s (substep=on): hits %s at %.2f m (got %s)" % [label, want_zone, dist, r.zone])
+		# a side cut meets the arm that hangs at that side, or the chest before it
+		check(r.hit and r.zone in c.slice(4), "%s (substep=on): hits %s at %.2f m (got %s)" % [label, want_zone, dist, r.zone])
 		check(int(r.max_sub) >= 2, "%s (substep=on): arc sub-stepped (max %d sub-steps)" % [label, r.max_sub])
 		var worst_on := 0.0
 		var worst_on_d := 0.0

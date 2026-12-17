@@ -34,6 +34,8 @@ func _init(p_threaded := true, culture: StringName = &"hearthfolk") -> void:
 	NpcAssembler.look_for({person_seed = 1, lineage_seed = 1, culture = culture, role = &"commoner", wealth = &"common",
 		sex = &"m", age_band = &"adult"}, {culture = culture, wealth = &"common", variety = 1.0, gore = "off"})
 	GearLayers.register_groups(VillagerPalette.shared(), GearLayers.NPC_GROUPS)
+	RigBake.material()
+	FigureOps.bone_index(&"hips")
 
 
 ## Call once at the top of each AI tick: resets the per-frame build budget and keeps the worker fed.
@@ -151,4 +153,12 @@ func _work() -> void:
 
 static func _describe(person: Dictionary, ctx: Dictionary) -> Dictionary:
 	var look := NpcAssembler.look_for(person, ctx)
-	return {"look": look, "desc": NpcAssembler.build_rig_desc(look)}
+	var desc := NpcAssembler.build_rig_desc(look)
+	if FigureModel.usable():
+		# the sculpted body is made here too, so a person is never seen without it
+		var m := FigureModel.make(desc)
+		if m != null:
+			desc["figure_model"] = m
+		else:
+			desc["no_figure"] = true
+	return {"look": look, "desc": desc}

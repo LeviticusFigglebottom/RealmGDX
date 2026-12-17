@@ -11,7 +11,7 @@ Forward+), taken with `game/tools/visual_audit/capture_contact_sheet.gd`. Design
 - **The hero is the villagers' size.** The `Vector3(1.26, 1.36, 1.26)` stretch is deleted; rig scale is 1.0 and he
   stands 1.625 m, like everyone else.
 - **Weapons and shields are voxels.** 12 weapons, 3 shields and the arrow are sculpted as grids in
-  `data/combat/voxel_gear_grids.json` and built by `game/rig/gear/voxel_gear.gd`. The smooth smithy in
+  `data/combat/voxel_gear_forms.json (since 2026-12-16; ASCII grids before)` and built by `game/rig/gear/voxel_gear.gd`. The smooth smithy in
   `weapon_mesh_factory.gd` is deleted.
 - **Nothing clips.** Stances and swings are authored as fist targets and solved by IK each frame
   (`rig_pose_kit.gd`, `rig_stances.gd`): one-handed low guard, shield strapped to the forearm clear of the torso,

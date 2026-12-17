@@ -785,11 +785,26 @@ func _run_walk_tour(legacy_no_col: bool) -> Dictionary:
 		vw.world_pos(Vector3(484.0, float(ValleyWorld.GROUND_Y + 1), 664.0)),
 		vw.world_pos(Vector3(vw.anchors.dungeon_portal)),
 	]
+	# The walker goes in straight lines. The market fountain now stands on the
+	# straight line from the green to the notice board, so the walk steps round
+	# its east side by two via-points. Via-points are not waypoints and do not
+	# count toward visited or total.
+	var green_w: Vector3 = waypoints[0]
+	var board_w: Vector3 = waypoints[1]
+	var route: Array[Dictionary] = []
+	for i in waypoints.size():
+		if i == 1:
+			route.append({p = Vector3(board_w.x + 3.0, green_w.y, green_w.z), reach = 1.35, counts = false})
+			route.append({p = Vector3(board_w.x + 3.0, board_w.y, board_w.z), reach = 1.35, counts = false})
+		# The portal's stone frame is solid, so its anchor can only be walked to
+		# about 1.5 m. 2.0 m is still well inside the 6 m portal use range.
+		route.append({p = waypoints[i], reach = 2.0 if i == waypoints.size() - 1 else 1.35, counts = true})
 	var space := vw.get_world_3d().direct_space_state
 	var falls := 0
 	var missing_rays := 0
 	var wp_i := 0
-	var max_frames := 300 if legacy_no_col else 2400
+	var route_i := 0
+	var max_frames := 300 if legacy_no_col else 3000   # 2400 before the fountain detour added about 6 m of walking
 
 	for _f in max_frames:
 		var pos := actor.global_position
@@ -799,10 +814,13 @@ func _run_walk_tour(legacy_no_col: bool) -> Dictionary:
 			Vector3(pos.x, pos.y + 1.5, pos.z), Vector3(pos.x, vw.kill_y - 4.0, pos.z), 1))
 		if hit.is_empty():
 			missing_rays += 1
-		if wp_i < waypoints.size():
-			var to := Vector2(waypoints[wp_i].x - pos.x, waypoints[wp_i].z - pos.z)
-			if to.length() < 1.35:
-				wp_i += 1
+		if route_i < route.size():
+			var tgt: Vector3 = route[route_i].p
+			var to := Vector2(tgt.x - pos.x, tgt.z - pos.z)
+			if to.length() < float(route[route_i].reach):
+				if bool(route[route_i].counts):
+					wp_i += 1
+				route_i += 1
 			else:
 				var d := to.normalized()
 				actor.command(&"move", {dir = Vector3(d.x, 0.0, d.y), speed = 5.4, sprint = true, yaw = atan2(d.x, d.y)})

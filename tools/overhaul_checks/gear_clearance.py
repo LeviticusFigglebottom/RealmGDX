@@ -12,12 +12,13 @@ Gates (config gear_clearance):
   - deepest penetration of any item into a gated bone (arms, torso, head) <= max_penetration_vox (1 voxel),
     with per-pair overrides (shield into torso: 0) and exemptions (the gripping hand, the strapped forearm)
   - every required scenario was sampled for at least one item
-  - no smooth gear on the default path: every held item and every Craft_* overlay has a smooth-triangle
-    share (faces whose normal is not axis-aligned in the mesh's own frame) <= max_smooth_triangle_share,
-    and the default body carries 0 Craft_* overlay meshes
+  - crisp gear only: no held item has a soft triangle (a vertex normal more than 15 degrees off its face) and none
+    costs more than MAX_TRIANGLES; the default body carries 0 Craft_* overlay meshes. Until 2026-12-17 this gate
+    asked for axis-aligned faces only; the owner's art direction allows facets on gear (docs/STYLE_RULES.md 1), so
+    smooth_share is now reported, not judged. A probe without soft_share is judged by the old rule.
 
 Probe JSON: {"rows": [{"item", "item_kind", "socket", "scenario", "bone", "min_clearance_vox", "worst_frame"}],
-             "items": [{"item", "item_kind", "triangles", "smooth_share"}], "craft_meshes": n,
+             "items": [{"item", "item_kind", "triangles", "smooth_share", "soft_share"}], "craft_meshes": n,
              "scenarios": [...], "rig_scale": [x, y, z], "voxel_m": 0.0625}
 
 Usage:  python3 tools/overhaul_checks/gear_clearance.py PROBE.json [--json out.json]
@@ -33,7 +34,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import overhaul_common as oc  # noqa: E402
 
 CHECK = "gear_clearance"
-MAX_SMOOTH_SHARE = 0.0
+MAX_SOFT_SHARE = 0.0
+MAX_TRIANGLES = 3000
 
 
 def _matches(rule: dict, row: dict) -> bool:
@@ -69,27 +71,32 @@ def evaluate(probe: dict | None, cfg: dict, probe_name: str = "probe") -> oc.Che
     missing = [s for s in gc["required_scenarios"] if s not in sampled]
     for s in missing:
         findings.append(f"scenario not sampled: {s}")
-    smooth = [i for i in probe.get("items", []) if float(i.get("smooth_share", 0.0)) > MAX_SMOOTH_SHARE]
+    def soft_share(i: dict) -> float:
+        return float(i.get("soft_share", i.get("smooth_share", 0.0)))
+    smooth = [i for i in probe.get("items", []) if soft_share(i) > MAX_SOFT_SHARE]
     for i in smooth:
-        findings.append(f"smooth mesh on the default path: {i['item']} ({i.get('item_kind')}), "
-                        f"{100 * float(i['smooth_share']):.0f}% of {i.get('triangles', '?')} triangles not axis-aligned")
+        findings.append(f"soft-shaded mesh on the default path: {i['item']} ({i.get('item_kind')}), "
+                        f"{100 * soft_share(i):.1f}% of {i.get('triangles', '?')} triangles")
+    heavy = [i for i in probe.get("items", []) if int(i.get("triangles", 0)) > MAX_TRIANGLES]
+    for i in heavy:
+        findings.append(f"too many triangles: {i['item']} has {i['triangles']} (limit {MAX_TRIANGLES})")
     craft = int(probe.get("craft_meshes", 0))
     if craft:
         findings.append(f"{craft} Craft_* overlay meshes on the default player body")
     deepest = max((-float(r["min_clearance_vox"]) for r in probe.get("rows", [])
                    if r.get("bone") in gated and not any(_matches(e, r) for e in gc["exempt"])), default=0.0)
     items = {r["item"] for r in probe.get("rows", [])}
-    status = oc.FAIL if (worst or missing or smooth or craft) else oc.PASS
+    status = oc.FAIL if (worst or missing or smooth or heavy or craft) else oc.PASS
     return oc.CheckResult(
         check=CHECK,
         status=status,
         summary=(f"{len(worst)} item/bone pairs clip past the limit (deepest {max(deepest, 0.0):.1f} voxels); "
-                 f"{len(smooth)} smooth meshes; {craft} Craft_* overlays; {len(missing)} scenarios missing"),
+                 f"{len(smooth)} soft-shaded and {len(heavy)} too heavy meshes; {craft} Craft_* overlays; {len(missing)} scenarios missing"),
         metrics={"items_tested": len(items), "rows": len(probe.get("rows", [])), "clipping_pairs": len(worst),
-                 "deepest_penetration_vox": round(max(deepest, 0.0), 2), "smooth_items": len(smooth),
+                 "deepest_penetration_vox": round(max(deepest, 0.0), 2), "smooth_items": len(smooth), "heavy_items": len(heavy),
                  "craft_meshes": craft, "missing_scenarios": missing, "rig_scale": probe.get("rig_scale")},
         limits={"max_penetration_vox": default_limit, "pair_limits": gc["pair_limits"],
-                "max_smooth_triangle_share": MAX_SMOOTH_SHARE, "craft_meshes": 0},
+                "max_soft_triangle_share": MAX_SOFT_SHARE, "max_triangles": MAX_TRIANGLES, "craft_meshes": 0},
         findings=findings,
         source="probe:" + probe_name,
     )

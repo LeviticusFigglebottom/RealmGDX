@@ -244,6 +244,7 @@ func _cells(mesh: Mesh) -> Dictionary:
 		var arr := mesh.surface_get_arrays(s)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var n := idx.size() if not idx.is_empty() else v.size()
 		for t in range(0, n - 2, 3):
 			var p0 := v[idx[t]] if not idx.is_empty() else v[t]
@@ -334,22 +335,28 @@ func _note_item(item_name: String, kind: String, item: Node3D) -> void:
 	_seen_items[item_name] = true
 	var tris := 0
 	var smooth := 0
+	var soft := 0
 	for mi: MeshInstance3D in _meshes_under(item):
 		var r := _face_stats(mi.mesh)
 		tris += r[0]
 		smooth += r[1]
+		soft += r[2]
 	_items.append({"item": item_name, "item_kind": kind, "triangles": tris,
-		"smooth_share": snappedf(float(smooth) / float(maxi(tris, 1)), 0.001)})
+		"smooth_share": snappedf(float(smooth) / float(maxi(tris, 1)), 0.001),
+		"soft_share": snappedf(float(soft) / float(maxi(tris, 1)), 0.001)})
 
 
-## [triangles, triangles whose face normal is not axis-aligned in the mesh's own frame]
+## [triangles, triangles whose face normal is not axis-aligned in the mesh's own frame, soft triangles: a vertex
+## normal more than 15 degrees off the face, so the facet is shaded round instead of crisp]
 func _face_stats(mesh: Mesh) -> Array:
 	var tris := 0
 	var smooth := 0
+	var soft := 0
 	for s in mesh.get_surface_count():
 		var arr := mesh.surface_get_arrays(s)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var n := idx.size() if idx.size() > 0 else v.size()
 		var k := 0
 		while k + 2 < n:
@@ -362,8 +369,12 @@ func _face_stats(mesh: Mesh) -> Array:
 				tris += 1
 				if maxf(absf(nn.x), maxf(absf(nn.y), absf(nn.z))) < 0.999:
 					smooth += 1
+				for j in 3:
+					if absf(nn.dot(nrm[idx[k + j] if idx.size() > 0 else k + j])) < 0.966:
+						soft += 1
+						break
 			k += 3
-	return [tris, smooth]
+	return [tris, smooth, soft]
 
 
 func _meshes_under(n: Node) -> Array[MeshInstance3D]:

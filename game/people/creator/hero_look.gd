@@ -181,7 +181,7 @@ static func to_npc_look(appearance: Dictionary, pal: VoxelPalette = null) -> Npc
 	l.accessories = {buckle = true, collar = &"open", apron = &"", hat = &""}
 	l.slots = {tunic = &"tunic", trous = &"trous", boot = &"boot", belt = &"belt", skin = &"skin_hero",
 			hair = &"hero_hair", beard = &"hero_beard", eye = &"eye_hero", buckle = &"iron",
-			mark_scar = &"skin_scar", mark_woad = &"skin_woad", mark_kohl = &"skin_kohl"}
+			mark_scar = &"skin_scar", mark_woad = &"skin_woad", mark_kohl = &"skin_kohl", feat = &"skin_feat"}
 	if pal != null:
 		register_ramps(a, pal)
 	return l
@@ -203,8 +203,82 @@ static func register_ramps(appearance: Dictionary, pal: VoxelPalette) -> void:
 	var sk: Array = _ramp("skin", String(a.skin))
 	var scar := Color(String(sk[1] if sk.size() > 1 else sk[0])).lerp(Color(String(mc.get("scar", "#e0b4a4"))), 0.45)
 	pal.register_group(&"skin_scar", [scar.to_html(false)], 0.0, false, VoxelPalette.Surface.SKIN)
+	pal.register_group(&"skin_feat", face_features(a), 0.0, false, VoxelPalette.Surface.SKIN)
 	pal.register_group(&"skin_woad", [String(mc.get("woad", "#34507e"))], 0.0, false, VoxelPalette.Surface.SKIN)
 	pal.register_group(&"skin_kohl", [String(mc.get("kohl", "#1a1614"))], 0.0, false, VoxelPalette.Surface.SKIN)
+
+
+## Minimum luminance step between a face feature and the skin around it (Color.get_luminance, 0..1). The face
+## reads by value, not hue: a brow, a lid, a lip line or a beard a step lighter or darker than the skin.
+const FEATURE_STEP := 0.13
+## Indices into the `feat` group HeroBuilder draws the face with (FEAT_*).
+const FEAT_LID := 0
+const FEAT_LIP := 1
+const FEAT_LINE := 2
+const FEAT_BROW := 3
+const FEAT_BEARD := 4
+const FEAT_WHITE := 5
+const FEAT_BROW_SOFT := 6
+const FEAT_STUBBLE := 7
+const FEAT_BEARD_EDGE := 8
+
+
+## `c` moved away from `ground` in value until they differ by `step` (darker when it starts darker or when it
+## cannot get lighter, else lighter); hue kept.
+static func value_step(c: Color, ground: Color, step := FEATURE_STEP) -> Color:
+	var lg := ground.get_luminance()
+	var out := c
+	var darker := c.get_luminance() <= lg or lg > 0.6
+	for _i in 24:
+		if absf(out.get_luminance() - lg) >= step:
+			break
+		out = out.darkened(0.12) if darker else out.lightened(0.12)
+	if absf(out.get_luminance() - lg) < step and darker:
+		out = c
+		for _i in 24:
+			if absf(out.get_luminance() - lg) >= step:
+				break
+			out = out.lightened(0.12)
+	return out
+
+
+## The face's feature colours for an appearance, each a value step from the skin (FEAT_* order): lid line, lip,
+## mouth line, brow, beard on the face, eye white, soft brow, stubble, beard edge.
+static func face_features(appearance: Dictionary) -> Array:
+	var a := normalize(appearance)
+	var sk: Array = _ramp("skin", String(a.skin))
+	var skin := Color(String(sk[1]))
+	var hr: Array = _ramp("hair_colour", String(a.hair.colour))
+	var bc: String = String(a.beard.colour) if String(a.beard.colour) != "" else String(a.hair.colour)
+	var br: Array = _ramp("hair_colour", bc)
+	# The lid line is a half step (it shapes the eye; the brow above it is the strong mark): two stacked dark rows
+	# read as spectacles (round-two grid, D11).
+	var lid := value_step(skin.darkened(0.18), skin, 0.09)
+	var lip := value_step(skin.lerp(Color("#8c4638"), 0.45), skin, 0.10)
+	var line := value_step(skin.lerp(Color("#2e140f"), 0.68), skin, 0.18)   # the mouth line: always darker
+	# The brow and the beard take the hair shade nearest in value to the skin that still stands a clear step (0.25)
+	# from it, else the furthest, then a step more if needed. Round three (D14): the nearest clear shade, not the
+	# furthest, so frost-white on deep skin is a soft grey-white, not a white mask over the face.
+	var pick := func(ramp: Array) -> Color:
+		var sl := skin.get_luminance()
+		var best := Color(String(ramp[0]))
+		var clear := Color(0, 0, 0, 0)
+		for h: Variant in ramp:
+			var c := Color(String(h))
+			var d := absf(c.get_luminance() - sl)
+			if d > absf(best.get_luminance() - sl):
+				best = c
+			if d >= 0.25 and (clear.a == 0.0 or d < absf(clear.get_luminance() - sl)):
+				clear = c
+		return value_step(clear if clear.a > 0.0 else best, skin, 0.18)
+	var brow: Color = pick.call(hr)
+	var beard: Color = pick.call(br)
+	var white := Color(String(options().get("eye_white", "#efe8da")))
+	if white.get_luminance() - skin.get_luminance() < 0.12:
+		white = Color("#fbf8f2")        # pale skins: the brightest white there is, so the eye still opens
+	return [lid.to_html(false), lip.to_html(false), line.to_html(false), brow.to_html(false), beard.to_html(false),
+		white.to_html(false), brow.lerp(skin, 0.45).to_html(false), beard.lerp(skin, 0.55).to_html(false),
+		value_step(Color(String(br[2])), skin).to_html(false)]
 
 
 ## The dressed hero as a RigParts description (RigActor.setup / RigWorld.spawn_actor take it). `dress` is one of
@@ -245,7 +319,7 @@ static func rig_desc(appearance: Dictionary, dress := "") -> Dictionary:
 	rd.gear_kit = StringName(dr)
 	rd.appearance = a
 	rd.dress = dr
-	return rd
+	return RigPhysique.apply(rd, "f" if String(look.feature(&"body", "masc")) == "fem" else "m", String(look.recipe.get(&"age_band", &"adult")))
 
 
 ## The dress a creator chunk asks for: derived.dress, else the discipline's, else the default.
@@ -313,8 +387,9 @@ static func describe(appearance: Dictionary) -> String:
 	if a.build != "average":
 		shape.append(String(a.build))
 	parts.append(("A %s %s" % [", ".join(shape), who]) if not shape.is_empty() else ("A %s of middle height" % who))
-	var hair_desc := "bald" if a.hair.style == "bald" else "%s hair %s" % [label("hair_colour", String(a.hair.colour)).to_lower(),
-			label("hair_style", String(a.hair.style)).to_lower()]
+	var hair_phrase := {"cropped": "%s hair cropped close", "short": "short %s hair", "long": "long %s hair",
+		"tied": "%s hair tied back", "braid": "%s hair in a braid", "topknot": "%s hair in a topknot", "wild": "wild %s hair"}
+	var hair_desc := "bald" if a.hair.style == "bald" else String(hair_phrase.get(String(a.hair.style), "%s hair")) % label("hair_colour", String(a.hair.colour)).to_lower()
 	parts.append(hair_desc)
 	if a.beard.style != "none":
 		parts.append(label("beard_style", String(a.beard.style)).to_lower() + (" beard" if not a.beard.style in ["stubble", "moustache"] else ""))

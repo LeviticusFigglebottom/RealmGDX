@@ -17,9 +17,15 @@ instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal br
 instance uniform float fade = 0.0;
 uniform float metal_rough = 0.62;
 uniform float metal_spec = 0.32;
+// How much of METAL is the sky and ground it mirrors instead of its own paint: without it a pale blade in the
+// sun is a white cut-out. The first-person shader does the same (shaders/viewmodel_depth.gdshader).
+uniform float metal_mirror = 0.58;
+uniform float metal_polish = 0.36;        // roughness of that reflection
 
 const float KIND_METAL = 4.0;
 const float KIND_GLASS = 5.0;
+const float KIND_CLOTH = 7.0;
+const float KIND_SKIN = 8.0;
 
 varying vec3 world_pos;
 varying float kind;
@@ -43,22 +49,29 @@ void fragment() {
 	}
 	float rough = 0.92;
 	float spec = 0.25;
+	float mirror = 0.0;
 	if (abs(kind - KIND_METAL) < 0.5) {
 		rough = metal_rough;
 		spec = metal_spec;
+		mirror = metal_mirror;
 	} else if (abs(kind - KIND_GLASS) < 0.5) {
 		rough = 0.3;
 		spec = 0.7;
+	} else if (kind < 0.5 || abs(kind - KIND_CLOTH) < 0.5 || abs(kind - KIND_SKIN) < 0.5) {
+		spec = 0.04;        // hair, cloth and skin are matte: a sheen over a whole flat plane washes its colour out
 	}
 	if (glow > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = COLOR.rgb * glow_energy * glow_boost;
 		rough = 1.0;
 		spec = 0.0;
+		mirror = 0.0;
 	} else {
-		ALBEDO = COLOR.rgb;
+		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
+		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
 	}
-	ROUGHNESS = rough;
+	METALLIC = mirror;
+	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;
 	SPECULAR = spec;
 	v_spec = spec;
 	v_rough = rough;
