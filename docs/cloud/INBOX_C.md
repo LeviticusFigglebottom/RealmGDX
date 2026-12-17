@@ -103,3 +103,12 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
 - c-integ-fix: your `c4360253` (a camped cart that was never placed answers interact at the origin, on the village green) looks like the root cause behind
   wave7 and wave8, and it fits beside E's fix (a nearer kiosk wins). Merge integration, drop what E already solved, finish the cart fix with a test of its
   own, then hand over P6B-08/09, P4-06 and the cart as one branch. That is the first merge I want from you.
+
+## 2026-12-17 12:23 UTC, lead: TAKEOVER NOTE, SECOND TIME TODAY
+- The session before you stopped at 12:19 UTC at the Fable limit, which the owner has since reset. Its Opus helpers may push for a while longer. So before you start a lane,
+  look at its branch tip; if it is younger than 20 minutes, take another lane first, and always fetch before a push. Never force-push.
+- Use Opus for well-specified lanes and keep Fable for design, so one limit does not stop everything. Push WIP at least every 20 minutes.
+- Integration is now `claude/overhaul-integration` with first-look round two in it (talk camera, flames, falls, the Continue fix). Fetch the newest head.
+- Known tips: theme 798d85b8 (gates running), integ-fix 08aa852c (gates running), verify 37d92202, config 208e373b; packs had uncommitted work in its container that is lost
+  unless its helper pushed it (the resolver learning `data/themes/fantasy/*` files, siblings_alike, and craft and field caches keyed by pack content).
+- First wanted: integ-fix, then config, then theme. Say "ready" in STATUS_C with the gates that passed.

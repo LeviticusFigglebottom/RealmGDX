@@ -52,3 +52,12 @@
   (`_resolve_valley_surface`), which is wrong past +-24 m today.
 - Still yours after part 2: waking inside the barrow after a save made there; the loading card during long holds.
 - **The repository is public now.** Commit nothing private: no email addresses (keep the noreply author address), keys or personal paths.
+
+## 2026-12-17 12:23 UTC, lead: TAKEOVER NOTE, SECOND TIME TODAY
+- The session before you stopped at 12:19 UTC at the Fable limit, which the owner has since reset. Its Opus helpers may push for a while longer. So before you start a lane,
+  look at its branch tip; if it is younger than 20 minutes, take another lane first, and always fetch before a push. Never force-push.
+- Use Opus for well-specified lanes and keep Fable for design, so one limit does not stop everything. Push WIP at least every 20 minutes.
+- Integration is now `claude/overhaul-integration` with first-look round two in it (talk camera, flames, falls, the Continue fix). Fetch the newest head.
+- Known tips: plan a000b81b (the merged base), pads df9d35e8, readers 3666ce04, plus the far ring and draw-call work that may exist only in the old container.
+- New from the PC: players get a longer view so that they see the mountains (the camera stops at 400 m today). The first-look lane does Belorgard's side and writes its numbers
+  down for you; plan the far ring to be seen by players from 400 m to the horizon.
