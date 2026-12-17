@@ -6,13 +6,14 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| 1 design note `docs/slice/b1/SETTLEMENTS.md` (sections 1 to 14) | `claude/cloud-f-settlements` | 7e26e35d | done, kept up to date | - | - |
-| 2-3 planner + three settlements a valley (form, streets, plots, landmark, inn, entrances, arrival) | `claude/cloud-f-settlements` | 7e26e35d | done; head = D plan d8989a1b + integration 0df08346 + all F lanes | on 7e26e35d: `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_settlement_places` PASS; `test_region_sites` PASS, `test_region_pages` PASS, `test_region_callers` 15/15 (on 97ecec5f); `test_region_safety` 83/83; Belorgard `load_digest_probe` (region off, cold) all 11 lines equal to the base (D plan d8989a1b + integration 0df08346), ALL 72e70338b79e3118 | settlement plans: SETTLEMENTS.md 12 to 14 |
-| 4 people: drawn actors, talk, schedules | `claude/cloud-f-actors` 1fe9efaf, merged | 7e26e35d | done headless | `test_settlement_actors` PASS (36, seeds 1 and 4), `test_settlement_people` PASS, `test_valley_life` 17/17 (helper) | SETTLEMENTS.md 12 |
-| 4 stalls at that place's prices, an inn and a bed in every settlement | `claude/cloud-f-services` ca9e7de6, merged | 7e26e35d | done headless | `test_settlement_services` PASS (seeds 1, 2), economy suites m4/ws5b/ws5c/ws7 pass (helper) | SETTLEMENTS.md 13 |
-| 5 reasons to go: pins, contracts, caravans, deeds, news, dungeon entrances | `claude/cloud-f-reasons` 0c81407b, merged | 7e26e35d | done headless; pins stored, not drawn | `test_settlement_reasons` PASS (49), `test_valley_quest_board` 24 (helper) | SETTLEMENTS.md 14 |
-| 6 start at any settlement | `claude/cloud-f-settlements` | 7e26e35d | wired, tested; **cannot be chosen yet**: `start.place` is not in `data/config/schema.json` (C's) | `test_settlement_start` PASS (30, seeds 1, 2) | - |
-| 7 interiors | - | - | listed in SETTLEMENTS.md 11, not built | - | - |
+| whole lane, merged with D's second merge `claude/cloud-d-country` 54d94425 | `claude/cloud-f-settlements` | c0f6835b | **gating on the merged head**; on acfbd155 (before D's merge) every suite below passed | acfbd155: 16 suites + doors pass, 0 script errors, Belorgard digest ALL 72e70338b79e3118 = base | all, by `settlement_photos.gd` (below) |
+| 1 design note `docs/slice/b1/SETTLEMENTS.md` (sections 1 to 17) | same | c0f6835b | done | - | - |
+| 2-3 planner, three settlements, uneven plots, an inn in each | same | c0f6835b | done | planner, build, places PASS | entrance, square, inn of each |
+| 4 people: actors, talk, schedules; animals by trade on the creature kit | same (helpers `cloud-f-actors`, `cloud-f-animals` merged) | c0f6835b | done headless | actors 36, people 19, animals 40, valley_life 17/17, yard_animals 13/13 | people and animals in each |
+| 4 stalls at that place's prices, inn beds | same (`cloud-f-services`) | c0f6835b | done headless; stalls and beds now at the real doorway | services 106 | stall and inn of each |
+| 5 reasons to go: pins, contracts, caravans, deeds, news, entrances | same (`cloud-f-reasons`) | c0f6835b | done headless; pins stored, not drawn (PC) | reasons 49 | entrance arch |
+| 6 start at any settlement | same | c0f6835b | wired, tested; not choosable until C adds `start.place` to the schema | start 30 | - |
+| 7 doors and walking into houses and inns; the inn scene for settlement inns | same (`cloud-f-interiors`) | c0f6835b | doors and walk-in done; inn scene path is PC's (four changes in SETTLEMENTS.md 16) | doors PASS (15 of 15 doorways a seed) | - |
 
 ## Log
 
@@ -103,3 +104,28 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
   runs on 4 cores; alone they pass. The D ask about site prefabs holding a block stays (seen by the reasons helper's full-valley gate).
 - Next: settlement animals on the creature kit (folds, yards, stables by trade) and the door contract for settlement houses and
   inns (step 7); plan pictures and a draw-call count in a settlement with D's counter.
+
+### 2026-12-17 21:40 UTC
+- INBOX_F 18:58 read. Merged `claude/cloud-d-country` `54d94425` into `claude/cloud-f-settlements` (`c0f6835b`). One conflict,
+  `region_sites.gd` `plan()`: the settlements are planned after the farmstead and before D's new `index_site_pads()`, so they
+  plan on the design's own heights and every pad is indexed. No native source differs (only `gdx_figure`, already built).
+- Merged since 19:55: animals (`claude/cloud-f-animals` `1b2efca2`: `data/world/settlement_animals.json`, YardAnimals per live
+  settlement, at most 24 animals and 8 species a settlement, 2 settlements with animals at once) and doors and walk-in
+  (`claude/cloud-f-interiors` `c03d7662`: `SettlementDoors`, the grown prefab's own doorway; people go in and out by it; open or
+  locked by the cast's hours, data only). Mine: uneven plot steps and setbacks (the ring was a clock face), stalls and inn beds
+  a step outside the real doorway, headless draw calls inside settlements (worst 212 of 350 with the people cap; SETTLEMENTS.md 17).
+- On `acfbd155` (all lanes, before D's merge), 0 script errors: settlement planner, build, places, people, services, start, actors,
+  reasons, animals, doors PASS; `test_region_sites`, `_pages`, `_safety` 83/83, `_callers` PASS; `test_valley_life`,
+  `test_yard_animals` PASS; Belorgard `load_digest_probe` cold, region off: ALL `72e70338b79e3118`, equal to the base.
+- Shared files added since 19:55: `game/ai/yard_animals.gd` (`setup` opts `flocks`, `habits`, `keep_out`, `trunks`; `_in_pen`;
+  only with those opts), `game/ai/ai_director.gd` (`settlement_animals`: one guarded block, one tick line, teardown lists),
+  `game/world/grammar/voxel_craft.gd` (`grow_structure`, `finish_structure`: new keys `front_door`, `door_n`; nothing else changes).
+- **Photographs, one command** (the PC's 18:58 ask). Pictures from a free eye 1.7 m up, the player 3 m behind it so the
+  people, animals and pages wake; The Road In answered and its card aside; each waits for live ground at both ends:
+  `REALM_REGION=1 godot --path game --script res://world/settlement/tools/settlement_photos.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [hours=12,21] [only=hamlet_1]`
+  Per settlement and hour: `<hamlet>_<hh>_a_entrance` (arrival on its road, looking at the centre), `_b_square` (looking at
+  the landmark), `_c_inn` (9 m from the inn door). Writes `photos.json` with each picture's place and draw calls. Not run here
+  (no GPU); written on D's `region_ride.gd` harness, it may need a fix on first run.
+- The doors helper found the rules' footprints larger than the grown buildings (doors 2.3 to 3.9 m into the yard on the plan);
+  the people, stalls and beds now use the grown doorway. Plots still keep the larger spacing.
+- Next, once the gates on `c0f6835b` pass: mark READY here; then the inn scene asks for the PC, and `start.place` for C.
