@@ -598,7 +598,7 @@ func load_history(p_ignite_year: int) -> bool:
 	hamlet = HamletStamper.new().stamp(site)
 	if hamlet.is_empty() or bool(hamlet.get("refused", false)):
 		return false
-	residents_info = HamletResidents.populate(hamlet)
+	residents_info = HamletResidents.populate(hamlet, {"culture": active_culture_id})
 	nav_info = HamletNav.build_for_hamlet(hamlet, 4)
 	schedule_info = HamletSchedule.plan_day(hamlet, residents_info, nav_info, 4)
 
