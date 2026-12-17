@@ -48,9 +48,9 @@ static var _shared: Object = null
 
 
 ## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
-static func shared(theme: String = "fantasy") -> Object:
+static func shared(theme: String = "") -> Object:
 	if _shared == null:
-		_shared = load("res://dialogue/text_grammar.gd").new(theme)
+		_shared = load("res://dialogue/text_grammar.gd").new(theme if theme != "" else DataPacks.active_theme())
 	return _shared
 
 

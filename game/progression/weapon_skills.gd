@@ -173,7 +173,7 @@ func load_data() -> Dictionary:
 	var fam_raw: Variant = DataRoot.load_json("combat/families.json")
 	var wpn_raw: Variant = DataRoot.load_json("combat/weapons.json")
 	var prk_raw: Variant = DataRoot.load_json("combat/perks.json")
-	var sty_raw: Variant = DataRoot.load_json("themes/fantasy/combat/styles.json")
+	var sty_raw: Variant = DataRoot.load_json(DataPacks.theme_rel("combat/styles.json"))
 	var sch_raw: Variant = DataRoot.load_json("config/schema.json")
 
 	if not (fam_raw is Dictionary) or not (wpn_raw is Dictionary) or not (prk_raw is Dictionary):

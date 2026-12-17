@@ -366,7 +366,7 @@ func _load_reference_data() -> void:
 	var shared: Variant = DataRoot.load_json("cultures/_shared.json")
 	if shared is Dictionary and (shared as Dictionary).get("policy_tags") is Dictionary:
 		_culture_policy_tags = ((shared as Dictionary)["policy_tags"] as Dictionary).duplicate(true)
-	var doc_theme: Variant = DataRoot.load_json("themes/fantasy/dialogue/documents.json")
+	var doc_theme: Variant = DataRoot.load_json(DataPacks.theme_rel("dialogue/documents.json"))
 	if doc_theme is Dictionary and (doc_theme as Dictionary).get("symbols") is Dictionary:
 		_doc_symbols = ((doc_theme as Dictionary)["symbols"] as Dictionary).duplicate(true)
 

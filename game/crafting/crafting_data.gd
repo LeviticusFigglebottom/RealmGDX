@@ -154,7 +154,7 @@ func reload() -> void:
 		if parsed.ok:
 			raw_crafting[stem] = parsed.data
 	for stem: String in THEME_CRAFTING_FILES:
-		var parsed := _load_json("themes/fantasy/crafting/%s.json" % stem)
+		var parsed := _load_json(DataPacks.theme_rel("crafting/%s.json" % stem))
 		if parsed.ok:
 			raw_theme[stem] = parsed.data
 

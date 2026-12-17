@@ -110,13 +110,13 @@ func load_all() -> Dictionary:
 	var sr_doc := _load_required("monsters/sim_responses.json")
 	sim_responses = sr_doc.get("responses", {})
 
-	var tsp := _read_json("themes/fantasy/monsters/species.json")
+	var tsp := _read_json(DataPacks.theme_rel("monsters/species.json"))
 	if not tsp.has("_error"):
 		theme_species = tsp.get("species", {})
-	var tl := _read_json("themes/fantasy/monsters/lairs.json")
+	var tl := _read_json(DataPacks.theme_rel("monsters/lairs.json"))
 	if not tl.has("_error"):
 		theme_lairs = tl.get("lairs", {})
-	var tt := _read_json("themes/fantasy/monsters/tribes.json")
+	var tt := _read_json(DataPacks.theme_rel("monsters/tribes.json"))
 	if not tt.has("_error"):
 		theme_tribes = tt.get("tribes", {})
 
