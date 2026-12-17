@@ -4,7 +4,10 @@
 
 | Time (UTC) | Head / tip | Gate | Result | Failures |
 |---|---|---|---|---|
-| 11:45- | integration `11bc98df` | core (114 = 5 Py + 109 Godot) | running | |
+| 12:13 | integration moved to `38342b39` (cloud-E triage + two prod-scenes merges; 9 game files) | data_tools + delta + full additions | queued behind the 11bc98df core run (more than half done, not interrupted) | |
+| 11:45- | integration `11bc98df` | core (114 = 5 Py + 109 Godot) | running: 84/114 done at 12:25, 0 failures so far; rule ON (logs re-checked): 1 new failure, test_valley_load_stress (F11) | |
+| 12:00 | prod-combat-anim `7eb96ed5` | data_tools | 52/55 | fork_drift doc (1466 -> 1488), save_audit tests + mapping (people's figure_stage/head_stage writes unmapped, F6) |
+| 12:10 | prod-weapons `232832e4` | data_tools | 52/55 | same three as combat-anim |
 | 11:47 | integration `11bc98df` | data_tools | **55/55** | none |
 | 11:50 | integration `11bc98df` | overhaul_checks | exit 0, pytest 67/67; ui_layout static clean (F2 fixed) | none |
 | 11:53 | `claude/cloud-c-verify` | script-error rule self-test (real Godot, 7 cases) | **7/7** | none |
