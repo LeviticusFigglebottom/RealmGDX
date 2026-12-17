@@ -22,7 +22,7 @@ const CASES := {
 	"magic.cost_scale": [3.0, "cost"],
 	"magic.will_regen": [3.0, "regen"],
 	"magic.backlash": [0.0, "backlash"],
-	"magic.cast_variance": [3.0, "dirs"],
+	"magic.cast_variance": [2.0, "dirs"],     # the edge of its range (3.0 is refused by the validator)
 	"sim.fire_response": ["none", "fire"],
 	"sim.fire_response_delay_s": [90.0, "fire"],
 }
