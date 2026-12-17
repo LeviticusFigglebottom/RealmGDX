@@ -363,6 +363,7 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 	var rises := 0
 	var prev_w := INF
 	var float_min := INF
+	var float_at := Vector2.ZERO
 	for q in samples.size():
 		var s: Array = samples[q]
 		if is_nan(float(s[3])):
@@ -379,7 +380,9 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 				if float(s[5]) > prev_w + 0.001:
 					rises += 1
 				prev_w = float(s[5])
-				float_min = minf(float_min, float(s[5]) - float(s[3]))
+				if float(s[5]) - float(s[3]) < float_min:
+					float_min = float(s[5]) - float(s[3])
+					float_at = Vector2(float(s[1]), float(s[2]))
 	if lo == INF:
 		return
 	var w := samples.size()
@@ -412,5 +415,5 @@ func _write_profile(id: String, samples: Array, out_dir: String) -> void:
 	img.save_png(out_dir.path_join("profile_%s.png" % id))
 	var extra := ""
 	if id == "river":
-		extra = "; water rises going downstream at %d samples; least depth of water over its bed %.2f m" % [rises, float_min]
+		extra = "; water rises going downstream at %d samples; least depth of water over its bed %.2f m at (%.1f, %.1f)" % [rises, float_min, float_at.x, float_at.y]
 	print("profile %s: %d m long, ground %.1f .. %.1f m, steepest 10 m stretch %.0f%% at %.0f m%s" % [id, int(float(samples[w - 1][0])), lo, hi, steep * 100.0, steep_at, extra])

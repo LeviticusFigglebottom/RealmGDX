@@ -646,6 +646,11 @@ func water_level_at(x: float, z: float) -> float:
 	if f is RegionPageField:
 		return (f as RegionPageField).water_at(x, z)
 	if f != null:
+		if region != null:
+			# Belorgard's own upper channel, where the region runs water (RegionDesign.bel_reach).
+			var reach := region.design.bel_reach_level(x, z)
+			if reach > -999.0:
+				return reach
 		return f.water_level
 	return region.design.water_at(x, z) if region != null else water_level
 
@@ -667,6 +672,8 @@ func is_walkable(pos: Vector3) -> bool:
 	var h := landscape.sample_grid_height(pos.x, pos.z)
 	if h < water_level - 0.85:
 		return false
+	if region != null and h < region.reach_water_y(pos.x, pos.z) - 0.85:
+		return false             # too deep to wade in the region's water down Belorgard's upper channel
 	# Walkable: not a cliff (the voxel ground rises less than 1 m across the 1 m around the spot).
 	var hr := landscape.voxel_field.height_range(pos.x, pos.z, 0.5, 0.5)
 	return hr.y - hr.x <= 1.0
@@ -1283,6 +1290,11 @@ func query_water_y(w_pos: Vector3) -> float:
 		return -INF
 	if region != null and not _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(w_pos.x, w_pos.z)):
 		return region.water_y(w_pos.x, w_pos.z)
+	if region != null:
+		# The region's water in Belorgard's own upper channel (drawn by RegionPager._start_bel_reach).
+		var reach := region.reach_water_y(w_pos.x, w_pos.z)
+		if reach > -INF:
+			return reach
 	var rinfo := landscape._query_river_info(w_pos.x, w_pos.z)
 	if rinfo.x > 1.5:
 		return -INF

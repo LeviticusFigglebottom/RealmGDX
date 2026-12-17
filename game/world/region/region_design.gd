@@ -117,6 +117,7 @@ var bridges: Array = []               # the plan's region bridges: {pos, dir, ha
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
 var road_kinds := {}                  # id -> 1 highroad, 2 lane or trail
 var setup_ms := 0
+var setup_split := {}                 # ms of setup's parts: foot, river (its lift and Belorgard's reach in it), roads, sites
 ## The sites that stand outside Belorgard (RegionSites, docs/slice/b1/PADS.md) and the level pads under them, as
 ## world data: every page field takes its pads from here, so both sides of a border level the same cells.
 var sites: Array = []
@@ -162,10 +163,16 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_gap_rays = []
 	_gtab = PackedFloat64Array()
 	road_beds = {}
+	var t1 := Time.get_ticks_usec()
 	_setup_foot()
+	setup_split["foot"] = (Time.get_ticks_usec() - t1) / 1000.0
+	t1 = Time.get_ticks_usec()
 	_setup_river()
+	setup_split["river"] = (Time.get_ticks_usec() - t1) / 1000.0
 	_setup_pads()
+	t1 = Time.get_ticks_usec()
 	_setup_roads()
+	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
 	data = {"seed": seed_val, "half": half, "skirt": skirt, "depth": depth,
 		"el": _el, "en": _en, "ecell": _ecell, "eorg": _eorg,
 		"bio": _bio, "bn": _bn, "bcell": _bcell, "borg": _borg, "bk": _bk, "bparam": bparam, "bel_h": _bel_h,
@@ -179,7 +186,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 		native = ClassDB.instantiate(&"RegionDesignKernel")
 		native.call(&"setup", data)
 	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
+	t1 = Time.get_ticks_usec()
 	RegionSites.plan(self)
+	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
 	setup_ms = Time.get_ticks_msec() - t0
 
 

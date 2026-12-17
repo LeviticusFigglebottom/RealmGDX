@@ -210,6 +210,16 @@ func ground_y(x: float, z: float) -> float:
 	return maxf(y, design.deck_y_at(x, z))
 
 
+## The surface of the region's water in Belorgard's own upper channel over a point (RegionDesign.bel_reach), or -INF
+## where its mesh draws none: the same rule the mesh is made by (RegionWater.reach_top), by world position.
+func reach_water_y(x: float, z: float) -> float:
+	if design.bel_reach.is_empty() or not (design.bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+		return -INF
+	var f: VoxelTerrainField = bel.voxel_field
+	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+	return w if w > -999.0 else -INF
+
+
 ## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
 ## down in steps), never one number for a page.
 func water_y(x: float, z: float) -> float:
