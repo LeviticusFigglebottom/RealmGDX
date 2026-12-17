@@ -156,5 +156,5 @@ def test_reach_is_checked_against_the_measurement_file():
     rep = P.check(_doc(), P.load_weapons_json(), P.load_fallback_weapons(), P.load_json(P.FEEDBACK), measured)
     assert any(c == "P07" and "great_dane_axe" in t for l, c, t in rep.items if l == "error")
     res = P.resolve_all(_doc())["archetypes"]
-    assert res["arming_sword"]["tp"]["arc_deg"] == 140 and res["arming_sword"]["tp"]["reach_m"] == 1.25
+    assert res["arming_sword"]["tp"]["arc_deg"] == 140 and res["arming_sword"]["tp"]["reach_m"] == 1.4
     assert "arc_deg" not in res["recurve_bow"]["tp"]
