@@ -22,6 +22,7 @@ const FAR := 400.0
 const LOAD_M := 416.0       # RegionPager.load_m
 const OVERHEAD_FIXED := 114 # calibration: PC minus model where the world is nearly empty (x 240-320 looking east, page hidden)
 const OVERHEAD_TOWN := 246  # calibration: the largest PC minus model, the town in view (x 80 looking west)
+const OVERHEAD_TOWN_MEDIAN := 185  # calibration: the median of the five views looking west (147, 178, 185, 210, 246)
 const SHADOW_MAX_M := 150.0 # polish/graphics_quality.gd, High: 4 splits to 150 m
 
 
@@ -416,9 +417,12 @@ class Runner extends RefCounted:
 			var over_lo := back.filter(func(w5: Dictionary) -> bool: return int(w5["world"]) + OVERHEAD_FIXED > BUDGET).size()
 			var over_hi := back.filter(func(w5: Dictionary) -> bool: return int(w5["world"]) + OVERHEAD_TOWN > BUDGET).size()
 			part["back_to_town"] = back.slice(0, 40)
-			part["back_to_town_counts"] = {"views": back.size(), "over_with_fixed_overhead": over_lo, "over_with_town_overhead": over_hi}
-			say("  Belorgard views toward the town: %d; over %d with the fixed overhead (+%d): %d; with the town's (+%d): %d" % [
-				back.size(), BUDGET, OVERHEAD_FIXED, over_lo, OVERHEAD_TOWN, over_hi])
+			var worlds: Array = back.map(func(w7: Dictionary) -> int: return int(w7["world"]))
+			var over_med := back.filter(func(w5: Dictionary) -> bool: return int(w5["world"]) + OVERHEAD_TOWN_MEDIAN > BUDGET).size()
+			part["back_to_town_counts"] = {"views": back.size(), "over_with_fixed_overhead": over_lo, "over_with_town_overhead": over_hi,
+				"over_with_median_town_overhead": over_med, "world_max": worlds.max(), "world_min": worlds.min(), "world_median": worlds[worlds.size() / 2]}
+			say("  Belorgard views toward the town: %d (world part %d..%d, median %d); over %d with the fixed overhead (+%d): %d; with the town's median (+%d): %d; with its largest (+%d): %d" % [
+				back.size(), worlds.min(), worlds.max(), worlds[worlds.size() / 2], BUDGET, OVERHEAD_FIXED, over_lo, OVERHEAD_TOWN_MEDIAN, over_med, OVERHEAD_TOWN, over_hi])
 			for w3: Dictionary in back.slice(0, 12):
 				say("    %-40s world %4d (colour %d + shadow %d) -> frame %d..%d  [%s]" % [w3["name"], int(w3["world"]), int(w3["total"]),
 					int(w3["shadow_total"]), int(w3["world"]) + OVERHEAD_FIXED, int(w3["world"]) + OVERHEAD_TOWN, top_cats(w3["by_cat"], 4)])
