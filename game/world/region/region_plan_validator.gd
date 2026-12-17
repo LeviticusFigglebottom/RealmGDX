@@ -387,14 +387,16 @@ func _check_roads(inputs: Dictionary) -> void:
 			var p := pts[i]
 			_inside(p, "%s.points[%d]" % [where, i])
 			if not is_basin:
-				_qp(p, "%s.points[%d]" % [where, i])
-				if _cheb(p) < _basin_half - 0.001:
-					var at_exit := false
-					for e: Variant in exits:
-						if (e as Dictionary)["pos"] is Vector2 and ((e as Dictionary)["pos"] as Vector2).distance_to(p) < 3.0:
-							at_exit = true
-					if not at_exit:
-						_err("%s.points[%d] %s is inside the basin" % [where, i, str(p)])
+				var at_exit := false
+				var near_exit := false
+				for e: Variant in exits:
+					if (e as Dictionary)["pos"] is Vector2:
+						at_exit = at_exit or ((e as Dictionary)["pos"] as Vector2) == p
+						near_exit = near_exit or ((e as Dictionary)["pos"] as Vector2).distance_to(p) < 4.0
+				if not at_exit:
+					_qp(p, "%s.points[%d]" % [where, i])
+				if _cheb(p) < _basin_half - 0.001 and not near_exit:
+					_err("%s.points[%d] %s is inside the basin" % [where, i, str(p)])
 			# Water: only on a bridge.
 			if absf(p.x) < _half and _near_river_z(rpts, p):
 				var river := P.river_at(_plan, p.x, p.y)

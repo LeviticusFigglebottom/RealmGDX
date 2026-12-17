@@ -157,6 +157,18 @@ static func reduce_settlements(settlements: Array) -> Array:
 	return out
 
 
+## Six made-up settlement records for tools and tests that have no Chronicle at hand.
+static func demo_settlements() -> Array:
+	return [
+		{"id": (3 << 56) | 1, "name": "Demo Hub", "x": 100, "z": 100, "population": 240, "tier": 2},
+		{"id": (3 << 56) | 2, "name": "Demo East", "x": 160, "z": 90, "population": 80, "tier": 1},
+		{"id": (3 << 56) | 3, "name": "Demo North-west", "x": 70, "z": 40, "population": 120, "tier": 1},
+		{"id": (3 << 56) | 4, "name": "Demo South-west", "x": 60, "z": 170, "population": 60, "tier": 0},
+		{"id": (3 << 56) | 5, "name": "Demo South-east", "x": 150, "z": 190, "population": 300, "tier": 2},
+		{"id": (3 << 56) | 6, "name": "Demo Far", "x": 400, "z": 400, "population": 900, "tier": 3},
+	]
+
+
 ## Builds the planner's inputs. `settlements` is Chronicle.get_settlements() (or any array of such records);
 ## `overrides` holds schema keys ("world.size": "tiny"). Returns {"error": "..."} when a data file is missing.
 static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, overrides: Dictionary = {}) -> Dictionary:

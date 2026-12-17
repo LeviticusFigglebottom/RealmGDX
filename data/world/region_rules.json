@@ -11,7 +11,7 @@
     "site": {"dungeon": "dungeon"}
   },
   "river": {
-    "ctrl_step_m": 120.0, "meander_m": 85.0, "max_abs_x_frac": 0.55,
+    "ctrl_step_m": 120.0, "meander_m": 105.0, "max_abs_x_frac": 0.55,
     "grade_up": 0.013, "grade_down": 0.004,
     "half_width_north_edge": 4.0, "half_width_south_edge": 11.0,
     "depth_m": 2.25
@@ -30,10 +30,10 @@
     "rain_mean": 0.62, "rain_noise": 0.2, "rain_gradient": 0.1, "rain_orographic": 0.08
   },
   "biomes": {
-    "auto_count": 6, "min_share": 0.06, "min_share_valid": 0.02,
+    "auto_count": 6, "patch_wavelength_frac": 0.45, "speck_passes": 2, "min_share": 0.06, "min_share_valid": 0.02,
     "river_required_m": 110.0, "river_prefer_m": 140.0, "river_prefer_gain": 0.35,
     "balance_rounds": 10, "balance_gain": 1.3,
-    "basin_hold": 6.0
+    "basin_core_frac": 0.5, "basin_reach_frac": 1.3, "basin_gain": 3.0
   },
   "hamlets": {
     "min_outlying": 3, "max_outlying": 4, "density_for_max": 1.25,
@@ -44,7 +44,7 @@
   },
   "roads": {
     "half_width": {"highroad": 3.5, "lane": 2.5, "trail": 1.5},
-    "slope_cost": 14.0, "river_cost_m": 700.0, "edge_margin_m": 60.0,
+    "slope_cost": 14.0, "river_cost_m": 220.0, "river_band_m": 14.0, "edge_margin_m": 60.0, "pad_cost_m": 250.0, "network_discount": 0.6, "wander_cost": 2.2, "wander_wavelength_m": 150.0, "basin_shy_m": 120.0, "basin_shy_cost": 1.5, "relax_passes": 8,
     "ctrl_every": 3, "samples_per_span": 6,
     "link_ratio": 1.7, "max_links": 2,
     "bridge_abutment_m": 5.0, "bridge_approach_m": 16.0, "bridge_clearance_m": 2.25
