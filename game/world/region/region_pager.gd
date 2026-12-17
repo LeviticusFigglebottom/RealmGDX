@@ -494,7 +494,7 @@ func _run_steps(t0: int) -> void:
 			if b.state == COMMITTING:
 				b.state = LIVE
 				stats["loaded"] += 1
-				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0))])
+				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts, %d instances" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0)), int(b.out.get("under_instances", 0))])
 				b.out = {}
 			else:
 				b.state = IDLE
