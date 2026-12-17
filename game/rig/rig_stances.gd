@@ -277,7 +277,7 @@ const ATTACKS := {
 	# With arms this short no two-handed grip can be raised clear of the face (combat-anim; the old key held the
 	# fists before the chin and crossed the face from the left three-quarter).
 	&"heavy_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
-		r = {fist = Vector3(-11.0, 8.6, -2.0), fwd = Vector3(-0.3, 0.85, -0.4), up = Vector3(-0.02, -0.43, -0.90)},
+		r = {fist = Vector3(-11.0, 8.6, -1.0), fwd = Vector3(-0.4, 0.8, 0.45), up = Vector3(-0.2, 0.4, -0.89)},
 		l = {wrist = Vector3(7.6, 0.8, 0.6), out = Vector3(1.0, 0.0, 0.3)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-1.8, 4.6, 5.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.5, 0.0, -0.87)}},
