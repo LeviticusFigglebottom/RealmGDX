@@ -40,7 +40,7 @@ const MAX_PROTRACT := 1.4                    # how far a shoulder may roll towar
 ## than it must, to keep the wrist within both.
 const WRIST_FOLD := 72.0
 const WRIST_SIDE := 31.0
-const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
+const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset", "feet"]   # feet: VoxelRig.plant_feet
 
 
 ## Near the shoulder a height keeps its place against the face and chest; the further down a hand hangs on the board's
@@ -191,7 +191,7 @@ static func reach_miss(spec: Dictionary) -> float:
 static func unwrap(prev: Dictionary, next: Dictionary) -> Dictionary:
 	var out := next.duplicate()
 	for b in next:
-		if b == &"hips_offset" or b == &"gear_ik" or String(b).begins_with("shoulder"):
+		if b == &"hips_offset" or b == &"gear_ik" or b == &"feet" or String(b).begins_with("shoulder"):
 			continue
 		var v: Vector3 = next[b]
 		var p: Vector3 = prev.get(b, Vector3.ZERO)

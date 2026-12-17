@@ -528,7 +528,7 @@ func set_pose(pose: Dictionary) -> void:
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
 	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
 	if plant > 0.001 and rr == Vector3.ZERO:
-		plant_feet(plant)
+		plant_feet(plant, pose.get(&"feet", Vector3.ZERO))
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
@@ -553,46 +553,67 @@ func _rest_in_body(b: StringName) -> Transform3D:
 ## pose bent it) so that the ankle stands at its rest height where the pose put it over the ground, and lays the
 ## foot flat, keeping the way it points. `w` 0..1: how much (the animator gives 0 for a foot meant to be in the
 ## air: walking, jumping, rolling, kicking, riding, sitting, falling dead).
-func plant_feet(w: float) -> void:
-	var to_body := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
-	# A foot the straight leg cannot bring down to the ground (the hips turned or shifted over the other one) lowers the
-	# hips until it can: the body sinks onto the leg instead of the sole hanging in the air.
-	var gb := Transform3D(to_body.basis, to_body.origin) if is_inside_tree() else Transform3D.IDENTITY
+func plant_feet(w: float, feet := Vector3.ZERO) -> void:
+	var g := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
+	# Where each sole goes: under where the pose put the ankle, or, when the pose gives a stance (`feet`, voxels: x half
+	# the spread added outward on each side, y the split, the left (front) foot forward and the right back by half each,
+	# z degrees the back foot turns out), there, in the body's own frame: a fighter's feet stay put while the hips turn.
+	var targets := {}
+	var yaws := {}
+	for sd: String in ["_r", "_l"]:
+		var rest_ft := _rest_in_body(StringName("foot" + sd))
+		var ankle := g * _global_of(bones[StringName("foot" + sd)] as Node3D)
+		var t := Vector3(ankle.x, rest_ft.origin.y, ankle.z)
+		if feet != Vector3.ZERO:
+			var out := signf(rest_ft.origin.x) if absf(rest_ft.origin.x) > 1e-4 else (1.0 if sd == "_l" else -1.0)
+			var front := 1.0 if sd == "_l" else -1.0
+			t = Vector3(rest_ft.origin.x + out * feet.x * S, rest_ft.origin.y, rest_ft.origin.z + front * feet.y * 0.5 * S)
+			yaws[sd] = deg_to_rad(-feet.z) if sd == "_r" else deg_to_rad(feet.z * 0.25)
+		targets[sd] = ankle.lerp(t, w)
+	# A foot the straight leg cannot bring down to its place lowers the hips until it can: the body sinks onto the leg.
 	var drop := 0.0
 	for sd: String in ["_r", "_l"]:
-		var hip0 := gb * _global_of(bones[StringName("upper_leg" + sd)] as Node3D)
-		var knee0 := gb * _global_of(bones[StringName("lower_leg" + sd)] as Node3D)
-		var ank0 := gb * _global_of(bones[StringName("foot" + sd)] as Node3D)
+		var hip0 := g * _global_of(bones[StringName("upper_leg" + sd)] as Node3D)
+		var knee0 := g * _global_of(bones[StringName("lower_leg" + sd)] as Node3D)
+		var ank0 := g * _global_of(bones[StringName("foot" + sd)] as Node3D)
 		var leg := (hip0.distance_to(knee0) + knee0.distance_to(ank0)) * 0.995
-		var ty := _rest_in_body(StringName("foot" + sd)).origin.y
-		var horiz := Vector2(ank0.x - hip0.x, ank0.z - hip0.z).length()
+		var t: Vector3 = targets[sd]
+		var horiz := Vector2(t.x - hip0.x, t.z - hip0.z).length()
+		var reach := leg * 0.92
+		if horiz > reach:
+			# Past the leg's reach (the body has lunged on over it): the foot steps after it, along the ground.
+			var h := Vector2(t.x - hip0.x, t.z - hip0.z) * (reach / horiz)
+			t = Vector3(hip0.x + h.x, t.y, hip0.z + h.y)
+			targets[sd] = t
+			horiz = reach
 		if horiz < leg:
-			drop = maxf(drop, (hip0.y - ty) - sqrt(leg * leg - horiz * horiz))
+			drop = maxf(drop, (hip0.y - t.y) - sqrt(leg * leg - horiz * horiz))
 	if drop > 0.0:
-		var hips_n := bones[&"hips"] as Node3D
-		hips_n.position.y -= drop * w
+		(bones[&"hips"] as Node3D).position.y -= drop * w
 	for sd: String in ["_r", "_l"]:
 		var up_n := bones[StringName("upper_leg" + sd)] as Node3D
 		var lo_n := bones[StringName("lower_leg" + sd)] as Node3D
 		var ft_n := bones[StringName("foot" + sd)] as Node3D
 		var rest_ft := _rest_in_body(StringName("foot" + sd))
-		var g := Transform3D(to_body.basis, to_body.origin) if is_inside_tree() else Transform3D.IDENTITY
+		var rest_fwd := rest_ft.basis.orthonormalized()
 		var hip := g * _global_of(up_n)
 		var knee := g * _global_of(lo_n)
 		var ankle := g * _global_of(ft_n)
-		var target := Vector3(ankle.x, rest_ft.origin.y, ankle.z)
-		target = ankle.lerp(target, w)
+		var target: Vector3 = targets[sd]
 		var l1 := hip.distance_to(knee)
 		var l2 := knee.distance_to(ankle)
 		var to := target - hip
 		var d := clampf(to.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.0005)
 		var dir := to.normalized()
-		# The knee goes over the toes: it bends the way the foot points (a little out with it), as a real knee does.
-		var toes := (g.basis * _gbasis_of(ft_n)).orthonormalized() * (rest_ft.basis.orthonormalized().inverse() * Vector3(0, 0, 1))
-		toes.y = 0.0
-		if toes.length_squared() < 1e-4:
-			toes = Vector3(0, 0, 1)
-		var bend := toes.normalized() - dir * toes.normalized().dot(dir)
+		# The foot's heading: the stance's, or where the pose pointed it.
+		var fb := (g.basis * _gbasis_of(ft_n)).orthonormalized()
+		var cur := fb * (rest_fwd.inverse() * Vector3(0, 0, 1))
+		var yaw := atan2(cur.x, cur.z) if Vector2(cur.x, cur.z).length() > 0.05 else 0.0
+		if yaws.has(sd):
+			yaw = lerp_angle(yaw, float(yaws[sd]), w)
+		# The knee goes over the toes, as a real knee does.
+		var toes := Vector3(sin(yaw), 0.0, cos(yaw))
+		var bend := toes - dir * toes.dot(dir)
 		if bend.length_squared() < 1e-6:
 			bend = (knee - hip) - dir * (knee - hip).dot(dir)
 		bend = bend.normalized()
@@ -602,14 +623,10 @@ func plant_feet(w: float) -> void:
 		_turn_bone(up_n, g, knee - hip, knee_new - hip)
 		var knee_now := g * _global_of(lo_n)
 		_turn_bone(lo_n, g, (g * _global_of(ft_n)) - knee_now, ankle_new - knee_now)
-		# Flat: the foot as at rest, turned only about the vertical to where the pose pointed it.
-		var fb := (g.basis * _gbasis_of(ft_n)).orthonormalized()
-		var rest_fwd := rest_ft.basis.orthonormalized()
-		var cur := fb * (rest_fwd.inverse() * Vector3(0, 0, 1))
-		var yaw := atan2(cur.x, cur.z) if Vector2(cur.x, cur.z).length() > 0.05 else 0.0
+		# Flat, turned only about the vertical.
+		fb = (g.basis * _gbasis_of(ft_n)).orthonormalized()
 		var flat := Basis(Vector3.UP, yaw) * rest_fwd
-		var want := fb.slerp(flat, w) if fb.is_conformal() else flat
-		_set_gbasis(ft_n, g.basis.inverse() * want)
+		_set_gbasis(ft_n, g.basis.inverse() * (fb.slerp(flat, w) if fb.is_conformal() else flat))
 
 
 func _global_of(n: Node3D) -> Vector3:

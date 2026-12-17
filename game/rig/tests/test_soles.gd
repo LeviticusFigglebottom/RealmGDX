@@ -83,6 +83,12 @@ func _run() -> void:
 						break
 				_tick(actor, 20, m)                 # and settled back on guard
 				_report("%s %s %s" % [name, "heavy" if heavy else "light", dir], m)
+	# Cost per figure (Player-Deep, NPC-Cheap): the leg solve alone, on a posed figure.
+	var t0 := Time.get_ticks_usec()
+	for i in 2000:
+		actor.rig.plant_feet(1.0, Vector3(1.6, 5.0, 40.0))
+	var each := float(Time.get_ticks_usec() - t0) / 2000.0
+	print("SOLES cost: plant_feet %.1f us per figure per tick" % each)
 	actor.queue_free()
 	stage.queue_free()
 	await process_frame

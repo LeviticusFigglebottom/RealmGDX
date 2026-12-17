@@ -59,6 +59,7 @@ var stance := &""             # &"guard" | &"flow" | &"press" | &"" (none)
 var authored := {}            # bone -> Vector3 radians: the figure as its builder drew it (RigParts authored_pose)
 var authored_w := 0.0         # 1 = stand exactly as authored (kit figures at rest)
 var plant_w := 0.0            # how far the feet are set flat on the ground this tick (VoxelRig.plant_feet)
+var plant_on := true          # Player-Deep, NPC-Cheap: a far villager posed at a low rate skips the leg solve
 # ---- Phase 5/6 locomotion feel & upper-body stance inputs ----
 var move_bank_rad := 0.0      # lateral lean/banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
@@ -329,7 +330,7 @@ func evaluate(dt: float) -> Dictionary:
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
-	standing *= (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w)
+	standing *= (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
 	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		p[&"plant"] = Vector3(plant_w, 0.0, 0.0)
@@ -556,6 +557,8 @@ func _stance(p: Dictionary, dt: float) -> void:
 			_add(p, &"torso", v * body_w * gait_w)
 		elif b == &"hips_offset":
 			_add(p, b, v * S * body_w)
+		elif b == &"feet":
+			_add(p, b, v * free_w)                   # the stance's footing holds through a blow; a blow adds its step
 		elif b == &"gear_ik":
 			pass
 		else:
@@ -581,8 +584,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _ws_xfrom[b], xk)
 	# Stance silhouettes: additive, blended toward the current stance over the switch time.
 	for sid: StringName in [&"guard", &"flow", &"press"]:
-		var target := 1.0 if stance == sid and ready else 0.0
-		var w := lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
+		var target := 1.0 if stance == sid and (ready or attacking) else 0.0
+		# A blow from the relaxed carry stands exactly as a blow from guard (CombatReadiness: no cost, the same blade).
+		var w := target if attacking else lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
 		stance_w[sid] = w
 		if w > 0.001:
 			var sp := style.pose(StringName("stance_%s" % sid))
@@ -1414,7 +1418,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

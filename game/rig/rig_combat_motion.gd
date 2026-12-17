@@ -28,8 +28,8 @@ const EVENTS: Array[StringName] = [&"windup_start", &"windup_full", &"heavy_comm
 
 const KNOCKDOWN_T := 1.35       # a stagger this long or longer is a knockdown (vitals knockdown 1.4 s); a 1.2 s parry/guard-break reel stays on its feet (the riposte opening, P3)
 const STRIKE_POW := 1.5       # the strike is explosive out of the coil and slows into the end of its arc
-const HOLD_LIGHT := 0.16       # share of the recovery the arm sticks at the end of its arc
-const HOLD_HEAVY := 0.30
+const HOLD_LIGHT := 0.06       # share of the recovery the arm sticks at the end of its arc (short: the lead, 12-17)
+const HOLD_HEAVY := 0.14
 const HEAVY_K := 1.5           # a heavy's body moves this much more
 const DRIVE_LIVE := 0.4        # share of the drive reached by the end of the active frames
 const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
@@ -90,7 +90,10 @@ static func key_at(c: Dictionary, ct: float, heavy := false) -> Array:
 	if ct < w:
 		return [0, smootherstep(ct / w)]
 	if ct < a1:
-		var s := 1.0 - pow(1.0 - clampf((ct - w) / maxf(a1 - w, 0.0001), 0.0, 1.0), STRIKE_POW)
+		# The sweep fills the live frames (the lead, 12-17: the blade crossed in one or two of six): a firm start, the
+		# blade before the body at the middle of the window (the mid key), and on to the end of the arc at its close.
+		var x := clampf((ct - w) / maxf(a1 - w, 0.0001), 0.0, 1.0)
+		var s := lerpf(x, 1.0 - pow(1.0 - x, STRIKE_POW), 0.35)
 		return [1, s * 2.0] if s < 0.5 else [2, (s - 0.5) * 2.0]
 	if ct < length:
 		var u := (ct - a1) / maxf(length - a1, 0.0001)
