@@ -13,7 +13,7 @@ func _run() -> void:
 	var mat := StandardMaterial3D.new()
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	actor.standalone = false
-	for e: Array in [["arming_sword", ""], ["bastard_longsword", ""], ["recurve_bow", ""], ["arming_sword", "kite_shield"], ["arming_sword", "buckler"]]:
+	for e: Array in [["ash_spear", ""], ["rondel_dagger", ""], ["arming_sword", ""], ["recurve_bow", ""]]:
 		var arch: String = e[0]
 		var mv := WeaponLoadoutController.get_moveset_profile(arch, "", e[1] != "", "steel")
 		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
