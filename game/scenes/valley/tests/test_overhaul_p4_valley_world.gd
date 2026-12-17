@@ -71,6 +71,7 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 					shadow_sets += 1
 				elif mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
 					unranged_multimeshes += 1
+					print("  unranged: %s (%d)" % [mmi.get_path() if mmi.is_inside_tree() else mmi.name, mmi.multimesh.instance_count])
 		elif cur is OmniLight3D:
 			var ol := cur as OmniLight3D
 			omni_total += 1

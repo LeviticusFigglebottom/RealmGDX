@@ -1,0 +1,1802 @@
+extends RefCounted
+## The region planner: (seed, Chronicle settlements, knobs, registries) -> one frozen region plan.
+## Format and rules: docs/slice/region/PLAN_FORMAT.md. Inputs: region_plan_inputs.gd.
+##
+## Pure and deterministic. No scene tree, no clock, no files, no global RNG: every random choice is a RealmRng
+## draw. Double arithmetic is limited to + - * /, sqrt, floor and round so that Windows and Linux agree bit for
+## bit (no sin/cos/pow/exp/atan2). Every name written into the plan comes from the inputs.
+##
+## Use: const RegionPlanner := preload("res://world/region/region_planner.gd"); RegionPlanner.plan(inputs).
+
+const P := preload("res://world/region/region_plan.gd")
+
+var seed: int = 1
+var knobs: Dictionary = {}
+var rules: Dictionary = {}
+var basin: Dictionary = {}
+var biome_defs: Array = []
+var poi_defs: Array = []
+var settlements: Array = []
+var focus_id: int = 0
+
+var size_m: float = 2000.0
+var half: float = 1000.0
+var cell: float = 20.0
+var n: int = 101                      # samples per side
+var basin_half: float = 256.0
+var relief: float = 1.0               # from world.mountainousness
+
+# River (north to south), quantised.
+var r_pts := PackedVector2Array()
+var r_hw := PackedFloat32Array()
+var r_sy := PackedFloat32Array()
+var r_basin_first: int = 0
+var r_basin_last: int = 0
+# Per grid row j: the river's x, half width and surface at that row's z.
+var row_x := PackedFloat64Array()
+var row_hw := PackedFloat64Array()
+var row_sy := PackedFloat64Array()
+var row_sy_smooth := PackedFloat64Array()
+
+# Grids (n * n, index j * n + i).
+var g_elev := PackedFloat64Array()
+var g_redge := PackedFloat64Array()   # horizontal distance to the river's edge (negative in the water)
+
+var g_t := PackedFloat64Array()        # climate per node: temperature (C), rainfall (0..1), effective altitude (m)
+var g_r := PackedFloat64Array()
+var g_e := PackedFloat64Array()
+var g_dom := PackedInt32Array()        # index into sel_defs of the leading biome per node
+var sel_defs: Array = []               # the plan's biomes (registry records), sorted by id
+var hamlet_nodes := PackedInt32Array() # grid node of each outlying hamlet, in plan order
+
+# Road planning: the grid graph.
+var g_block := PackedByteArray()       # 1 = no road may pass (basin, edge margin)
+var g_water := PackedByteArray()       # 1 = river band
+var g_pad := PackedFloat64Array()      # extra cost on hamlet pads
+var g_mul := PackedFloat64Array()      # step cost multiplier (seeded wander, shyness of the basin's border)
+var g_net := PackedByteArray()         # 1 = a road passes here
+var edges: Dictionary = {}             # edge key -> rank
+var adj: Dictionary = {}               # node -> Array of neighbour nodes
+var special: Dictionary = {}           # node -> {id, kind, ref}: graph nodes that have a name
+var v_pos: Array[Vector2] = []         # virtual nodes (gates, edge ends): id = n * n + index
+var v_dir: Array[Vector2] = []
+var portals := PackedInt32Array()      # grid nodes joined to each other through the basin's own roads
+var portal_cost: float = 0.0
+var edge_count: int = 0
+var _hc := PackedFloat64Array()
+var _hn := PackedInt32Array()
+var _pop_c: float = 0.0
+var _pop_n: int = 0
+var _route_cost: float = 0.0
+
+var stats: Dictionary = {}
+
+
+## Plans one valley. Returns the frozen plan, or {"error": "..."} when the inputs are unusable.
+static func plan(inputs: Dictionary) -> Dictionary:
+	var script: GDScript = load("res://world/region/region_planner.gd")
+	var planner: RefCounted = script.new()
+	return planner.call("run", inputs)
+
+
+func run(inputs: Dictionary) -> Dictionary:
+	if inputs.has("error") and String(inputs["error"]) != "":
+		return {"error": String(inputs["error"])}
+	for key: String in ["knobs", "rules", "basin", "biomes"]:
+		if not inputs.has(key):
+			return {"error": "inputs.%s missing" % key}
+	seed = int(inputs.get("seed", 1))
+	knobs = inputs["knobs"]
+	rules = inputs["rules"]
+	basin = inputs["basin"]
+	biome_defs = inputs["biomes"]
+	poi_defs = inputs.get("pois", [])
+	settlements = inputs.get("settlements", [])
+	focus_id = int(inputs.get("focus_settlement_id", 0))
+
+	_setup_extent()
+	_build_river()
+	_build_elevation()
+	var biome_field := _build_biomes()
+	var hamlets := _place_hamlets(biome_field)
+	var net := _build_roads(hamlets)
+	var sites := _place_sites(biome_field, hamlets, net)
+	_finish_roads(net)
+	return _assemble(inputs, biome_field, hamlets, net, sites)
+
+
+# ===================================================================== Helpers
+
+func _f01(stream: int, entity: int, key: int, idx: int = 0) -> float:
+	return RealmRng.draw_f01(seed, entity, stream, key, idx)
+
+
+static func _sstep(e0: float, e1: float, x: float) -> float:
+	if e1 == e0:
+		return 1.0 if x >= e1 else 0.0
+	var t := clampf((x - e0) / (e1 - e0), 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+static func _v2(a: Variant) -> Vector2:
+	return Vector2(float(a[0]), float(a[1]))
+
+
+static func _v2a(list: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for e: Variant in list:
+		out.append(_v2(e))
+	return out
+
+
+static func _unit(dx: float, dz: float) -> Vector2:
+	var l := sqrt(dx * dx + dz * dz)
+	if l < 1.0e-9:
+		return Vector2(1.0, 0.0)
+	return Vector2(dx / l, dz / l)
+
+
+func _gx(i: int) -> float:
+	return -half + float(i) * cell
+
+
+## Seeded value noise on a lattice of `wavelength` metres, in 0..1. Lattice values are RealmRng draws, kept in a
+## table so that a sample costs four reads.
+class LatticeNoise extends RefCounted:
+	var origin: float
+	var inv: float
+	var w: int
+	var vals := PackedFloat64Array()
+
+	func _init(p_seed: int, stream: int, entity: int, half_m: float, wavelength: float) -> void:
+		origin = -half_m - wavelength
+		inv = 1.0 / wavelength
+		w = int(ceilf((2.0 * half_m) / wavelength)) + 4
+		vals.resize(w * w)
+		for j in w:
+			for i in w:
+				vals[j * w + i] = RealmRng.draw_f01(p_seed, entity, stream, j * 4096 + i)
+
+	func at(x: float, z: float) -> float:
+		var gx := clampf((x - origin) * inv, 0.0, float(w) - 1.001)
+		var gz := clampf((z - origin) * inv, 0.0, float(w) - 1.001)
+		var i0 := int(gx)
+		var j0 := int(gz)
+		var fx := gx - float(i0)
+		var fz := gz - float(j0)
+		var ux := fx * fx * (3.0 - 2.0 * fx)
+		var uz := fz * fz * (3.0 - 2.0 * fz)
+		var o := j0 * w + i0
+		var a := vals[o] + (vals[o + 1] - vals[o]) * ux
+		var b := vals[o + w] + (vals[o + w + 1] - vals[o + w]) * ux
+		return a + (b - a) * uz
+
+
+# ===================================================================== Extent
+
+func _setup_extent() -> void:
+	var rs: Dictionary = rules["size"]
+	var km := float(knobs.get("size_km", 4.0))
+	var raw := clampf(float(rs["base_m"]) + float(rs["per_km_m"]) * km, float(rs["min_m"]), float(rs["max_m"]))
+	var snap := float(rs["snap_m"])
+	size_m = roundf(raw / snap) * snap
+	half = size_m * 0.5
+	cell = float(rules["grid"]["cell_m"])
+	n = int(roundf(size_m / cell)) + 1
+	basin_half = float(basin["half_m"])
+	relief = 0.3 + 0.7 * clampf(float(knobs.get("mountainousness", 1.0)), 0.0, 3.0)
+
+
+# ===================================================================== River
+
+func _basin_step(steps: Array, z: float, key: String) -> float:
+	for s: Variant in steps:
+		if z < float((s as Dictionary)["z_below"]):
+			return float((s as Dictionary)[key])
+	return float((steps[steps.size() - 1] as Dictionary)[key])
+
+
+func _build_river() -> void:
+	var br: Dictionary = basin["river"]
+	var rr: Dictionary = rules["river"]
+	var segs := int(basin["segs_per_span"])
+	var bpts := P.catmull_rom(_v2a(br["ctrl"]), segs)
+	var step := float(rr["ctrl_step_m"])
+	var meander := float(rr["meander_m"])
+	var max_x := half * float(rr["max_abs_x_frac"])
+
+	# Upstream control points, walked north from the basin's first point. The first one is straight along the
+	# basin river's own heading so the join has no kink.
+	var first := bpts[0]
+	var head_in := _unit(float(bpts[1].x) - float(first.x), float(bpts[1].y) - float(first.y))
+	var up: Array[Vector2] = []
+	var x := float(first.x) - head_in.x * step * 0.5
+	var z := float(first.y) - head_in.y * step * 0.5
+	up.append(Vector2(x, z))
+	var drift := 0.0
+	var k := 0
+	while z > -half - step:
+		z -= step
+		drift = drift * 0.5 + (_f01(RealmRng.STREAM_WG_RIVERS, 1, k) * 2.0 - 1.0) * meander
+		x = clampf(x + drift, -max_x, max_x)
+		up.append(Vector2(x, z))
+		k += 1
+	var up_ctrl := PackedVector2Array()
+	for i in range(up.size() - 1, -1, -1):
+		up_ctrl.append(up[i])
+	up_ctrl.append(first)
+	var up_pts := P.catmull_rom(up_ctrl, segs)
+	up_pts.remove_at(up_pts.size() - 1)          # the basin's own first point follows
+
+	# Downstream, walked south from the basin's last point along its heading.
+	var last := bpts[bpts.size() - 1]
+	var prev := bpts[bpts.size() - 2]
+	var head_out := _unit(float(last.x) - float(prev.x), float(last.y) - float(prev.y))
+	var down_ctrl := PackedVector2Array()
+	down_ctrl.append(last)
+	x = float(last.x) + head_out.x * step * 0.5
+	z = float(last.y) + head_out.y * step * 0.5
+	down_ctrl.append(Vector2(x, z))
+	drift = head_out.x * step * 0.5
+	k = 0
+	while z < half + step:
+		z += step
+		drift = drift * 0.5 + (_f01(RealmRng.STREAM_WG_RIVERS, 2, k) * 2.0 - 1.0) * meander
+		x = clampf(x + drift, -max_x, max_x)
+		down_ctrl.append(Vector2(x, z))
+		k += 1
+	var down_pts := P.catmull_rom(down_ctrl, segs)
+	down_pts.remove_at(0)                        # the basin's own last point precedes
+
+	# Clip both tails at the valley's edge and quantise them (the basin's points stay as the builder makes them).
+	var up_q := PackedVector2Array()
+	for i in up_pts.size():
+		var p := up_pts[i]
+		if float(p.y) <= -half:
+			if i + 1 < up_pts.size() and float(up_pts[i + 1].y) > -half:
+				var q := up_pts[i + 1]
+				var t := (-half - float(p.y)) / (float(q.y) - float(p.y))
+				up_q.append(Vector2(P.q16(float(p.x) + (float(q.x) - float(p.x)) * t), -half))
+			continue
+		var pq := P.qv(p)
+		if up_q.is_empty() or float(pq.y) > float(up_q[up_q.size() - 1].y):
+			up_q.append(pq)
+	while up_q.size() > 0 and float(up_q[up_q.size() - 1].y) >= float(first.y):
+		up_q.remove_at(up_q.size() - 1)
+	var down_q := PackedVector2Array()
+	var last_z := float(last.y)
+	for i in down_pts.size():
+		var p := down_pts[i]
+		if float(p.y) >= half:
+			var q := down_pts[i - 1] if i > 0 else last
+			var t := (half - float(q.y)) / (float(p.y) - float(q.y))
+			down_q.append(Vector2(P.q16(float(q.x) + (float(p.x) - float(q.x)) * t), half))
+			break
+		var pq := P.qv(p)
+		if float(pq.y) > last_z:
+			down_q.append(pq)
+			last_z = float(pq.y)
+
+	r_pts = PackedVector2Array()
+	r_pts.append_array(up_q)
+	r_basin_first = r_pts.size()
+	r_pts.append_array(bpts)
+	r_basin_last = r_pts.size() - 1
+	r_pts.append_array(down_q)
+
+	# Half width and water surface per point.
+	var hw_steps: Array = br["half_width_steps"]
+	var sy_steps: Array = br["surface_steps"]
+	var hw_first := _basin_step(hw_steps, float(first.y), "half_width")
+	var hw_last := _basin_step(hw_steps, float(last.y), "half_width")
+	var sy_first := _basin_step(sy_steps, float(first.y), "surface_y")
+	var sy_last := _basin_step(sy_steps, float(last.y), "surface_y")
+	var grade_up := float(rr["grade_up"]) * relief
+	var grade_down := float(rr["grade_down"])
+	r_hw.resize(r_pts.size())
+	r_sy.resize(r_pts.size())
+	for i in r_pts.size():
+		var pz := float(r_pts[i].y)
+		if i < r_basin_first:
+			var t := clampf((float(first.y) - pz) / maxf(float(first.y) + half, 1.0), 0.0, 1.0)
+			r_hw[i] = P.q16(hw_first + (float(rr["half_width_north_edge"]) - hw_first) * t)
+			r_sy[i] = P.q16(sy_first + grade_up * (float(first.y) - pz))
+		elif i <= r_basin_last:
+			r_hw[i] = P.q16(_basin_step(hw_steps, pz, "half_width"))
+			r_sy[i] = P.q16(_basin_step(sy_steps, pz, "surface_y"))
+		else:
+			var t := clampf((pz - float(last.y)) / maxf(half - float(last.y), 1.0), 0.0, 1.0)
+			r_hw[i] = P.q16(hw_last + (float(rr["half_width_south_edge"]) - hw_last) * t)
+			r_sy[i] = P.q16(sy_last - grade_down * (pz - float(last.y)))
+
+	# The river at each grid row.
+	row_x.resize(n)
+	row_hw.resize(n)
+	row_sy.resize(n)
+	var seg := 0
+	for j in n:
+		var gz := _gx(j)
+		var info := _river_at_z(gz, seg)
+		seg = int(info[3])
+		row_x[j] = info[0]
+		row_hw[j] = info[1]
+		row_sy[j] = info[2]
+	# A smoothed surface for the ground away from the water (the falls are a step in the river, not in the hills).
+	row_sy_smooth = row_sy.duplicate()
+	for _pass in 2:
+		var src := row_sy_smooth.duplicate()
+		for j in n:
+			var total := 0.0
+			var count := 0
+			for d in range(-8, 9):
+				var jj := clampi(j + d, 0, n - 1)
+				total += src[jj]
+				count += 1
+			row_sy_smooth[j] = total / float(count)
+
+
+## [x, half_width, surface_y, segment] of the river where it crosses latitude `z` (z rises along the river).
+func _river_at_z(z: float, from_seg: int = 0) -> Array:
+	var last := r_pts.size() - 2
+	var s := clampi(from_seg, 0, last)
+	while s < last and float(r_pts[s + 1].y) < z:
+		s += 1
+	while s > 0 and float(r_pts[s].y) > z:
+		s -= 1
+	var az := float(r_pts[s].y)
+	var bz := float(r_pts[s + 1].y)
+	var t := 0.0
+	if bz > az:
+		t = clampf((z - az) / (bz - az), 0.0, 1.0)
+	return [
+		float(r_pts[s].x) + (float(r_pts[s + 1].x) - float(r_pts[s].x)) * t,
+		float(r_hw[s]) + (float(r_hw[s + 1]) - float(r_hw[s])) * t,
+		float(r_sy[s]) + (float(r_sy[s + 1]) - float(r_sy[s])) * t,
+		s,
+	]
+
+
+# ===================================================================== Elevation
+
+func _build_elevation() -> void:
+	var rt: Dictionary = rules["terrain"]
+	var wl := float(rt["hill_wavelength_m"])
+	var hill1 := LatticeNoise.new(seed, RealmRng.STREAM_WG_HEIGHT, 1, half, wl)
+	var hill2 := LatticeNoise.new(seed, RealmRng.STREAM_WG_HEIGHT, 2, half, wl * 0.5)
+	var hill3 := LatticeNoise.new(seed, RealmRng.STREAM_WG_HEIGHT, 3, half, wl * 0.25)
+	var rim_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_HEIGHT, 4, half, 340.0)
+	var floor_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_HEIGHT, 5, half, 400.0)
+	var floor_min := float(rt["floor_min_m"])
+	var floor_max := float(rt["floor_max_m"])
+	var side := float(rt["side_rise_m"]) * relief
+	var side_far := float(rt["side_rise_far_m"]) * relief
+	var hill_amp := float(rt["hill_amp_m"]) * relief
+	var rim_rise := float(rt["rim_rise_m"]) * relief
+	var rim_w := float(rt["rim_width_m"])
+	var bank := float(rt["bank_m"])
+	g_elev.resize(n * n)
+	g_redge.resize(n * n)
+	_river_distance_field()
+	for j in n:
+		var z := _gx(j)
+		var sy := row_sy[j]
+		var sys := row_sy_smooth[j]
+		for i in n:
+			var x := _gx(i)
+			var d := maxf(g_redge[j * n + i], 0.0)
+			var base := sy + (sys - sy) * _sstep(4.0, 90.0, d)
+			var floor_w := floor_min + (floor_max - floor_min) * floor_n.at(x, z)
+			var rise := side * _sstep(floor_w, 480.0, d) + side_far * _sstep(380.0, 1000.0, d)
+			var fbm := (hill1.at(x, z) * 4.0 + hill2.at(x, z) * 2.0 + hill3.at(x, z)) / 7.0
+			var away := _sstep(30.0, 240.0, d)
+			var hills := hill_amp * (fbm * 2.0 - 1.0) * away
+			var cheb := maxf(absf(x), absf(z))
+			var rim := rim_rise * _sstep(half - rim_w, half, cheb) * (0.4 + 0.6 * rim_n.at(x, z)) * away
+			g_elev[j * n + i] = maxf(base + bank + rise + hills + rim, base + bank)
+
+
+## Fills g_redge with the distance from every node to the river's edge (negative in the water): exact within
+## 80 m of the river, carried outward from there by a two-pass chamfer sweep (within a few percent of true).
+func _river_distance_field() -> void:
+	var reach := 80.0
+	var dist := PackedFloat64Array()
+	dist.resize(n * n)
+	dist.fill(1.0e30)
+	for s in range(r_pts.size() - 1):
+		var ax := float(r_pts[s].x)
+		var az := float(r_pts[s].y)
+		var bx := float(r_pts[s + 1].x) - ax
+		var bz := float(r_pts[s + 1].y) - az
+		var l2 := bx * bx + bz * bz
+		if l2 < 1.0e-9:
+			continue
+		var i0 := maxi(int(floorf((minf(ax, ax + bx) - reach + half) / cell)), 0)
+		var i1 := mini(int(ceilf((maxf(ax, ax + bx) + reach + half) / cell)), n - 1)
+		var j0 := maxi(int(floorf((minf(az, az + bz) - reach + half) / cell)), 0)
+		var j1 := mini(int(ceilf((maxf(az, az + bz) + reach + half) / cell)), n - 1)
+		var hw0 := float(r_hw[s])
+		var hw1 := float(r_hw[s + 1])
+		for j in range(j0, j1 + 1):
+			var z := _gx(j)
+			for i in range(i0, i1 + 1):
+				var x := _gx(i)
+				var t := clampf(((x - ax) * bx + (z - az) * bz) / l2, 0.0, 1.0)
+				var dx := x - (ax + bx * t)
+				var dz := z - (az + bz * t)
+				var e := sqrt(dx * dx + dz * dz) - (hw0 + (hw1 - hw0) * t)
+				if e < dist[j * n + i]:
+					dist[j * n + i] = e
+	var diag := cell * DIAG
+	for _sweep in 2:
+		for j in n:
+			for i in n:
+				var o := j * n + i
+				var d := dist[o]
+				if i > 0:
+					d = minf(d, dist[o - 1] + cell)
+				if j > 0:
+					d = minf(d, dist[o - n] + cell)
+					if i > 0:
+						d = minf(d, dist[o - n - 1] + diag)
+					if i < n - 1:
+						d = minf(d, dist[o - n + 1] + diag)
+				dist[o] = d
+		for j in range(n - 1, -1, -1):
+			for i in range(n - 1, -1, -1):
+				var o := j * n + i
+				var d := dist[o]
+				if i < n - 1:
+					d = minf(d, dist[o + 1] + cell)
+				if j < n - 1:
+					d = minf(d, dist[o + n] + cell)
+					if i < n - 1:
+						d = minf(d, dist[o + n + 1] + diag)
+					if i > 0:
+						d = minf(d, dist[o + n - 1] + diag)
+				dist[o] = d
+	g_redge = dist
+
+
+## Slope (rise over run) of the design ground at grid node (i, j): the steepest step to a 4-neighbour.
+func _slope(i: int, j: int) -> float:
+	var h := g_elev[j * n + i]
+	var m := 0.0
+	if i > 0:
+		m = maxf(m, absf(h - g_elev[j * n + i - 1]))
+	if i < n - 1:
+		m = maxf(m, absf(h - g_elev[j * n + i + 1]))
+	if j > 0:
+		m = maxf(m, absf(h - g_elev[(j - 1) * n + i]))
+	if j < n - 1:
+		m = maxf(m, absf(h - g_elev[(j + 1) * n + i]))
+	return m / cell
+
+
+# ===================================================================== Biomes
+
+## Score of one biome at every `stride`-th node: lerp(patchwork noise, climate fit, fidelity) x weight.
+## Writes into `into` when given (stride 1); returns the mean.
+func _biome_scores(d: Dictionary, w: float, fidelity: float, patch_wl: float, stride: int, into: Variant) -> float:
+	var rb: Dictionary = rules["biomes"]
+	var req_m := float(rb["river_required_m"])
+	var pref_m := float(rb["river_prefer_m"])
+	var pref_gain := float(rb["river_prefer_gain"])
+	var patch := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, RealmRng.hash_string(String(d["id"])), half, patch_wl)
+	var tr: Array = d["temperature_c"]
+	var rr: Array = d["rainfall"]
+	var er: Array = d["elevation_m"]
+	var t_lo := float(tr[0])
+	var t_hi := float(tr[1])
+	var r_lo := float(rr[0])
+	var r_hi := float(rr[1])
+	var e_lo := float(er[0])
+	var e_hi := float(er[1])
+	var t_fall := 0.15 * (t_hi - t_lo) + 0.0001
+	var r_fall := 0.15 * (r_hi - r_lo) + 0.0001
+	var e_fall := 0.15 * (e_hi - e_lo) + 0.0001
+	var river_mode := String(d.get("river", "any"))
+	var mode := 1 if river_mode == "required" else (2 if river_mode == "prefer" else 0)
+	var out: PackedFloat64Array = into if into != null else PackedFloat64Array()
+	var total := 0.0
+	var count := 0
+	for j in range(0, n, stride):
+		var z := _gx(j)
+		for i in range(0, n, stride):
+			var o := j * n + i
+			var fit := 1.0
+			var v := g_t[o]
+			if v < t_lo:
+				fit = 1.0 / (1.0 + 3.0 * ((t_lo - v) / t_fall) * ((t_lo - v) / t_fall))
+			elif v > t_hi:
+				fit = 1.0 / (1.0 + 3.0 * ((v - t_hi) / t_fall) * ((v - t_hi) / t_fall))
+			v = g_r[o]
+			if v < r_lo:
+				fit *= 1.0 / (1.0 + 3.0 * ((r_lo - v) / r_fall) * ((r_lo - v) / r_fall))
+			elif v > r_hi:
+				fit *= 1.0 / (1.0 + 3.0 * ((v - r_hi) / r_fall) * ((v - r_hi) / r_fall))
+			v = g_e[o]
+			if v < e_lo:
+				fit *= 1.0 / (1.0 + 3.0 * ((e_lo - v) / e_fall) * ((e_lo - v) / e_fall))
+			elif v > e_hi:
+				fit *= 1.0 / (1.0 + 3.0 * ((v - e_hi) / e_fall) * ((v - e_hi) / e_fall))
+			if mode == 1:
+				var q := maxf(g_redge[o], 0.0) / req_m
+				fit *= 1.0 / (1.0 + q * q)
+			elif mode == 2:
+				var q2 := maxf(g_redge[o], 0.0) / pref_m
+				fit *= 1.0 + pref_gain / (1.0 + q2 * q2)
+			var sb := patch.at(_gx(i), z)
+			var s := (sb + (fit - sb) * fidelity) * w
+			if into != null:
+				out[o] = s
+			total += s
+			count += 1
+	return total / float(maxi(count, 1))
+
+
+func _build_biomes() -> Dictionary:
+	var rb: Dictionary = rules["biomes"]
+	var rc: Dictionary = rules["climate"]
+	var basin_biome := String(basin["biome"])
+	var enabled: Array = knobs.get("biomes_enabled", ["*"])
+	var all := enabled.has("*")
+	var user_w: Dictionary = knobs.get("biome_weights", {})
+
+	# Eligible biomes (registry order = sorted by id). An inland valley has no coast.
+	var elig: Array = []
+	var elig_w := PackedFloat64Array()
+	for def: Variant in biome_defs:
+		var d: Dictionary = def
+		var id := String(d["id"])
+		var w := float(d["default_weight"]) * clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
+		var is_basin := id == basin_biome
+		if String(d.get("coast", "any")) == "required" and not is_basin:
+			continue
+		if is_basin:
+			elig.append(d)
+			elig_w.append(maxf(w, 0.5))
+		elif (all or enabled.has(id)) and w > 0.0:
+			elig.append(d)
+			elig_w.append(w)
+	if elig.is_empty():
+		var data1 := PackedByteArray()
+		data1.resize(n * n)
+		data1.fill(P.WEIGHT_SUM)
+		g_dom.resize(n * n)
+		g_dom.fill(0)
+		sel_defs = [{"id": basin_biome, "habitability": 1.0, "pois": []}]
+		return {"ids": [basin_biome], "cell_m": cell, "n": n, "origin": -half, "data": data1, "share": [1.0]}
+
+	# Climate per node.
+	var spread := clampf(float(knobs.get("climate_spread", 1.0)), 0.0, 3.0)
+	var mean_c := float(knobs.get("climate_c", 9.0))
+	var axis := String(knobs.get("climate_axis", "north_south"))
+	var rain_mul := clampf(float(knobs.get("rainfall", 1.0)), 0.0, 3.0)
+	var fidelity := clampf(float(knobs.get("biome_climate_fidelity", 0.75)), 0.0, 1.0)
+	var alt_base := float(rc["altitude_base_m"])
+	var alt_scale := float(rc["altitude_scale"])
+	var lapse := float(rc["lapse_c_per_km"])
+	var temp_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 1, half, 700.0)
+	var rain_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_CLIMATE, 2, half, 600.0)
+	var h_ref := float(r_sy[r_sy.size() - 1])
+	g_t.resize(n * n)
+	g_r.resize(n * n)
+	g_e.resize(n * n)
+	for j in n:
+		var z := _gx(j)
+		for i in n:
+			var x := _gx(i)
+			var o := j * n + i
+			var e := alt_base + maxf(g_elev[o] - h_ref, 0.0) * alt_scale
+			var g := z / half
+			if axis == "radial":
+				g = 1.0 - 2.0 * minf(sqrt(x * x + z * z) / half, 1.0)
+			elif axis == "noise":
+				g = temp_n.at(z, x) * 2.0 - 1.0
+			g_e[o] = e
+			g_t[o] = mean_c + spread * (float(rc["gradient_c"]) * g + float(rc["noise_c"]) * (temp_n.at(x, z) * 2.0 - 1.0)) \
+					- lapse * (e - alt_base) / 1000.0
+			g_r[o] = clampf(float(rc["rain_mean"]) * rain_mul
+					+ spread * (float(rc["rain_noise"]) * (rain_n.at(x, z) * 2.0 - 1.0) - float(rc["rain_gradient"]) * x / half)
+					+ float(rc["rain_orographic"]) * clampf((e - alt_base) / 600.0, 0.0, 1.0), 0.0, 1.0)
+
+	# Score of every eligible biome at every node: lerp(patchwork noise, climate fit, fidelity) x weight.
+	var patch_wl := clampf(float(knobs.get("biome_patch_scale_km", 1.0)), 0.25, 8.0) * 1000.0 * float(rb["patch_wavelength_frac"])
+	var ne := elig.size()
+	var mean := PackedFloat64Array()
+	mean.resize(ne)
+	for b in ne:
+		mean[b] = _biome_scores(elig[b], elig_w[b], fidelity, patch_wl, 3, null)
+
+	# Which K biomes: the best mean scores; the basin's own biome is always in.
+	var want := int(knobs.get("biome_target_count", 0))
+	if want <= 0:
+		want = int(rb["auto_count"])
+	var k := clampi(want, 1, ne)
+	var order: Array = []
+	for b in ne:
+		order.append(b)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var ba := String(elig[a]["id"]) == basin_biome
+		var bb := String(elig[b]["id"]) == basin_biome
+		if ba != bb:
+			return ba
+		if mean[a] != mean[b]:
+			return mean[a] > mean[b]
+		return a < b)
+	var sel: Array = order.slice(0, k)
+	sel.sort()
+	sel_defs = []
+	var basin_idx := 0
+	var scores: Array = []                 # PackedFloat64Array per chosen biome
+	for si in k:
+		sel_defs.append(elig[int(sel[si])])
+		if String(elig[int(sel[si])]["id"]) == basin_biome:
+			basin_idx = si
+		var sc := PackedFloat64Array()
+		sc.resize(n * n)
+		_biome_scores(elig[int(sel[si])], elig_w[int(sel[si])], fidelity, patch_wl, 1, sc)
+		scores.append(sc)
+
+	# Winner per node, with a bias raised for biomes that would otherwise have no meaningful area.
+	var hold := PackedByteArray()          # 1 where the basin's own look rules
+	hold.resize(n * n)
+	var hold_gain := PackedFloat64Array()  # the basin's biome is favoured out to a little beyond the basin
+	hold_gain.resize(n * n)
+	var hold_r := basin_half * float(rb["basin_core_frac"])
+	var hold_out := basin_half * float(rb["basin_reach_frac"])
+	var hold_n := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, 0, half, 180.0)
+	for j in n:
+		for i in n:
+			var rad_m := sqrt(_gx(i) * _gx(i) + _gx(j) * _gx(j))
+			hold[j * n + i] = 1 if rad_m < hold_r else 0
+			hold_gain[j * n + i] = 1.0 + float(rb["basin_gain"]) * (1.0 - _sstep(hold_r, hold_out * (0.8 + 0.4 * hold_n.at(_gx(i), _gx(j))), rad_m))
+	var bias := PackedFloat64Array()
+	bias.resize(k)
+	bias.fill(1.0)
+	var win := PackedInt32Array()
+	win.resize(n * n)
+	var min_share := minf(float(rb["min_share"]), 0.6 / float(k))
+	var counts := PackedInt32Array()
+	var tally := PackedInt32Array()
+	tally.resize(k)
+	for _round in int(rb["balance_rounds"]) + 1:
+		for o in n * n:
+			var best := basin_idx
+			if hold[o] == 0:
+				var best_s := -1.0
+				for si in k:
+					var s := float((scores[si] as PackedFloat64Array)[o]) * bias[si]
+					if si == basin_idx:
+						s *= hold_gain[o]
+					if s > best_s:
+						best_s = s
+						best = si
+			win[o] = best
+		# Remove specks: a node that is nearly alone among its 8 neighbours takes their majority.
+		for _pass in int(rb["speck_passes"]):
+			var src := win.duplicate()
+			for j in range(1, n - 1):
+				for i in range(1, n - 1):
+					var o := j * n + i
+					if hold[o] == 1:
+						continue
+					tally.fill(0)
+					for dj in range(-1, 2):
+						for di in range(-1, 2):
+							tally[src[o + dj * n + di]] += 1
+					if tally[src[o]] <= 3:
+						var best := src[o]
+						for si in k:
+							if tally[si] > tally[best]:
+								best = si
+						win[o] = best
+		# A biome left without a meaningful area gets a stronger bias and the field is decided again.
+		counts = PackedInt32Array()
+		counts.resize(k)
+		for o in n * n:
+			counts[win[o]] += 1
+		var low := false
+		for si in k:
+			if float(counts[si]) / float(n * n) < min_share:
+				bias[si] *= float(rb["balance_gain"])
+				low = true
+		if not low:
+			break
+
+	# Guarantee: a biome that still leads on too little ground gets one coherent patch where it fits best.
+	var need := int(ceilf(min_share * float(n * n)))
+	var locked := hold.duplicate()
+	var reach_m := sqrt(float(need)) * cell
+	for _iter in 2 * k:
+		counts = PackedInt32Array()
+		counts.resize(k)
+		for o in n * n:
+			counts[win[o]] += 1
+		var poor := -1
+		for si in k:
+			if counts[si] < need and (poor < 0 or counts[si] < counts[poor]):
+				poor = si
+		if poor < 0:
+			break
+		var sc: PackedFloat64Array = scores[poor]
+		var seed_o := -1
+		var top := -1.0
+		for o in n * n:
+			if locked[o] == 0 and sc[o] > top:
+				top = sc[o]
+				seed_o = o
+		if seed_o < 0:
+			break
+		var sx := _gx(seed_o % n)
+		var sz := _gx(seed_o / n)
+		var rank := PackedFloat64Array()
+		rank.resize(n * n)
+		var open_count := 0
+		for j in n:
+			for i in n:
+				var o := j * n + i
+				if locked[o] != 0:
+					rank[o] = 1.0e30
+					continue
+				var dx := _gx(i) - sx
+				var dz := _gx(j) - sz
+				rank[o] = sqrt(dx * dx + dz * dz) / reach_m * (1.3 - 0.6 * sc[o] / maxf(top, 1.0e-9))
+				open_count += 1
+		var sorted := rank.duplicate()
+		sorted.sort()
+		var cut := sorted[mini(need, open_count) - 1]
+		for o in n * n:
+			if rank[o] <= cut:
+				win[o] = poor
+				locked[o] = 1
+		stats["biomes_patched"] = int(stats.get("biomes_patched", 0)) + 1
+
+	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
+	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))
+	var acc := PackedFloat64Array()
+	acc.resize(n * n * k)
+	var tmp := PackedInt32Array()
+	tmp.resize(n * n * k)
+	for j in n:
+		for i in n:
+			var o := (j * n + i) * k
+			for d in range(-rad, rad + 1):
+				tmp[o + win[j * n + clampi(i + d, 0, n - 1)]] += 1
+	for j in n:
+		for i in n:
+			var o := (j * n + i) * k
+			for d in range(-rad, rad + 1):
+				var so := (clampi(j + d, 0, n - 1) * n + i) * k
+				for si in k:
+					acc[o + si] += float(tmp[so + si])
+	var data := PackedByteArray()
+	data.resize(n * n * k)
+	g_dom.resize(n * n)
+	var lead := PackedInt32Array()
+	lead.resize(k)
+	var full := (2 * rad + 1) * (2 * rad + 1)
+	for o in n * n:
+		var base := o * k
+		var used := 0
+		var best := 0
+		for si in k:
+			var wv := int(acc[base + si]) * P.WEIGHT_SUM / full
+			data[base + si] = wv
+			used += wv
+			if acc[base + si] > acc[base + best]:
+				best = si
+		data[base + best] = int(data[base + best]) + (P.WEIGHT_SUM - used)
+		g_dom[o] = best
+		lead[best] += 1
+	var ids: Array = []
+	var share: Array = []
+	for si in k:
+		ids.append(String(sel_defs[si]["id"]))
+		share.append(P.q1024(float(lead[si]) / float(n * n)))
+	return {"ids": ids, "cell_m": cell, "n": n, "origin": -half, "data": data, "share": share}
+
+
+# ===================================================================== Hamlets
+
+func _place_hamlets(biome_field: Dictionary) -> Array:
+	var kinds: Dictionary = rules["kinds"]
+	var hr: Dictionary = rules["hamlets"]
+	var ids: Array = biome_field["ids"]
+
+	# The hub and the Chronicle settlements nearest to it.
+	var focus := {}
+	for s: Variant in settlements:
+		if int((s as Dictionary)["id"]) == focus_id:
+			focus = s
+	if focus.is_empty() and not settlements.is_empty():
+		focus = settlements[0]
+		for s: Variant in settlements:
+			if int((s as Dictionary)["id"]) < int(focus["id"]):
+				focus = s
+	focus_id = int(focus.get("id", 0))
+	var others: Array = []
+	for s: Variant in settlements:
+		if int((s as Dictionary)["id"]) != focus_id:
+			others.append(s)
+	var fx := int(focus.get("x", 0))
+	var fz := int(focus.get("z", 0))
+	others.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da := (int(a["x"]) - fx) * (int(a["x"]) - fx) + (int(a["z"]) - fz) * (int(a["z"]) - fz)
+		var db := (int(b["x"]) - fx) * (int(b["x"]) - fx) + (int(b["z"]) - fz) * (int(b["z"]) - fz)
+		if da != db:
+			return da < db
+		return int(a["id"]) < int(b["id"]))
+	var area_factor := (size_m / 2000.0) * (size_m / 2000.0)
+	var count := int(hr["min_outlying"])
+	if float(knobs.get("settlement_density", 1.0)) * area_factor >= float(hr["density_for_max"]):
+		count = int(hr["max_outlying"])
+
+	var out: Array = [{
+		"id": "hub", "kind": String(kinds["hamlet"]), "hub": true, "settlement_id": focus_id,
+		"name": String(focus.get("name", "")), "synthetic": focus_id == 0, "pos": Vector2.ZERO,
+		"radius_m": P.q16(float(basin.get("hub_radius_m", 54.0))), "ground_y": P.q16(float(basin.get("hub_ground_y", 0.0))),
+		"biome": String(ids[g_dom[(n >> 1) * n + (n >> 1)]]), "culture": String(focus.get("culture", "")),
+		"population": int(focus.get("population", 0)), "tier": int(focus.get("tier", 0)), "node": "hub",
+	}]
+
+	var scale := minf(1.0, half / 1000.0)
+	var spacing := float(hr["min_spacing_m"]) * scale
+	var max_slope := float(hr["max_slope"])
+	var edge_margin := float(hr["edge_margin_m"]) * scale
+	var basin_clear := float(hr["basin_clear_m"]) * scale
+	var river_clear := float(hr["river_clear_m"])
+	var used_biomes := {}
+	var placed_pos: Array[Vector2] = []
+	var unplaced := 0
+	for hk in count:
+		var rec: Dictionary = others[hk] if hk < others.size() else {}
+		var radius := P.q16(clampf(float(hr["radius_base_m"]) + float(hr["radius_per_tier_m"]) * float(int(rec.get("tier", 0)))
+				+ sqrt(float(maxi(int(rec.get("population", 0)), 0))) * 0.5, float(hr["radius_base_m"]), float(hr["radius_max_m"])))
+		var bx := float(int(rec.get("x", 0)) - fx)
+		var bz := float(int(rec.get("z", 0)) - fz)
+		if rec.is_empty() or (bx == 0.0 and bz == 0.0):
+			bx = _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 1) * 2.0 - 1.0
+			bz = _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 2) * 2.0 - 1.0
+		var bearing := _unit(bx, bz)
+		var ring := float(hr["ring_frac"]) * half * (1.0 + float(hr["ring_jitter_frac"]) * (_f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 3) * 2.0 - 1.0))
+		var best := -1
+		var best_s := -1.0e30
+		var relax := 1.0
+		for _try in 4:
+			for j in n:
+				var z := _gx(j)
+				for i in n:
+					var x := _gx(i)
+					var cheb := maxf(absf(x), absf(z))
+					if cheb + radius + edge_margin > half or cheb - radius < basin_half + basin_clear:
+						continue
+					var o := j * n + i
+					if g_redge[o] < radius + river_clear:
+						continue
+					if _slope(i, j) > max_slope * relax:
+						continue
+					var near := false
+					for pp: Vector2 in placed_pos:
+						if (pp.x - x) * (pp.x - x) + (pp.y - z) * (pp.y - z) < spacing * spacing / (relax * relax):
+							near = true
+							break
+					if near:
+						continue
+					var rough := _pad_range(i, j, radius) / (2.0 * radius)
+					if rough > max_slope * relax:
+						continue
+					var r := sqrt(x * x + z * z)
+					var def: Dictionary = sel_defs[g_dom[o]]
+					var wet := g_redge[o] - radius - river_clear
+					var water := 1.0 if wet <= 200.0 else 1.0 / (1.0 + ((wet - 200.0) / 200.0) * ((wet - 200.0) / 200.0))
+					var s := 1.6 * (x * bearing.x + z * bearing.y) / maxf(r, 1.0) \
+							- 2.0 * absf(r - ring) / half \
+							- 0.8 * rough / max_slope \
+							+ 0.5 * water \
+							+ 0.6 * float(def.get("habitability", 0.5)) \
+							+ (0.0 if used_biomes.has(g_dom[o]) else 0.5) \
+							+ 0.25 * _f01(RealmRng.STREAM_WG_SITE_FOUNDING, hk + 1, 100 + o)
+					if s > best_s:
+						best_s = s
+						best = o
+			if best >= 0:
+				break
+			relax *= 1.5
+		if best < 0:
+			unplaced += 1
+			continue
+		var bi := best % n
+		var bj := best / n
+		var pos := Vector2(_gx(bi), _gx(bj))
+		var ground := P.q16(_level_pad(bi, bj, radius))
+		placed_pos.append(pos)
+		used_biomes[g_dom[best]] = true
+		var hid := "hamlet_%d" % (out.size())
+		out.append({
+			"id": hid, "kind": String(kinds["hamlet"]), "hub": false, "settlement_id": int(rec.get("id", 0)),
+			"name": String(rec.get("name", "")), "synthetic": int(rec.get("id", 0)) == 0, "pos": pos, "radius_m": radius,
+			"ground_y": ground, "biome": String(ids[g_dom[best]]), "culture": String(rec.get("culture", "")),
+			"population": int(rec.get("population", 0)), "tier": int(rec.get("tier", 0)), "node": hid,
+		})
+		hamlet_nodes.append(best)
+	if unplaced > 0:
+		stats["hamlets_unplaced"] = unplaced
+	return out
+
+
+## Highest minus lowest design ground among the grid nodes within `radius` of node (i, j).
+func _pad_range(i: int, j: int, radius: float) -> float:
+	var reach := int(ceilf(radius / cell))
+	var lo := 1.0e30
+	var hi := -1.0e30
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			if float(di * di + dj * dj) * cell * cell > radius * radius:
+				continue
+			var h := g_elev[clampi(j + dj, 0, n - 1) * n + clampi(i + di, 0, n - 1)]
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	return hi - lo
+
+
+## Levels the design ground under a hamlet pad to its mean height and feathers it out; returns that height.
+func _level_pad(i: int, j: int, radius: float) -> float:
+	var reach := int(ceilf(radius / cell))
+	var total := 0.0
+	var count := 0
+	for dj in range(-reach, reach + 1):
+		for di in range(-reach, reach + 1):
+			if float(di * di + dj * dj) * cell * cell <= radius * radius:
+				total += g_elev[clampi(j + dj, 0, n - 1) * n + clampi(i + di, 0, n - 1)]
+				count += 1
+	var ground := roundf(total / float(maxi(count, 1)) * P.Q_POS) / P.Q_POS
+	var feather := 3.0 * cell
+	var reach2 := int(ceilf((radius + feather) / cell))
+	for dj in range(-reach2, reach2 + 1):
+		for di in range(-reach2, reach2 + 1):
+			var jj := j + dj
+			var ii := i + di
+			if ii < 0 or jj < 0 or ii >= n or jj >= n:
+				continue
+			var d := sqrt(float(di * di + dj * dj)) * cell
+			var t := 1.0 - _sstep(radius, radius + feather, d)
+			if t > 0.0:
+				var o := jj * n + ii
+				g_elev[o] = g_elev[o] + (ground - g_elev[o]) * t
+	return ground
+
+
+# ===================================================================== Roads
+
+const RANK_TRUNK := 0
+const RANK_LINK := 1
+const RANK_TRAIL := 2
+const DI := [1, 1, 0, -1, -1, -1, 0, 1]
+const DJ := [0, 1, 1, 1, 0, -1, -1, -1]
+const DIAG := 1.4142135623730951
+
+
+func _node_pos(id: int) -> Vector2:
+	if id >= n * n:
+		return v_pos[id - n * n]
+	return Vector2(_gx(id % n), _gx(id / n))
+
+
+func _edge_key(a: int, b: int) -> int:
+	return mini(a, b) * 4194304 + maxi(a, b)
+
+
+func _nearest_open_node(p: Vector2) -> int:
+	var ci := clampi(int(roundf((float(p.x) + half) / cell)), 0, n - 1)
+	var cj := clampi(int(roundf((float(p.y) + half) / cell)), 0, n - 1)
+	var best := -1
+	var best_d := 1.0e30
+	for dj in range(-3, 4):
+		for di in range(-3, 4):
+			var i := ci + di
+			var j := cj + dj
+			if i < 0 or j < 0 or i >= n or j >= n or g_block[j * n + i] != 0 or g_water[j * n + i] != 0:
+				continue
+			var dx := _gx(i) - float(p.x)
+			var dz := _gx(j) - float(p.y)
+			var d := dx * dx + dz * dz
+			if d < best_d:
+				best_d = d
+				best = j * n + i
+	return best
+
+
+func _heap_push(c: float, node: int) -> void:
+	_hc.append(c)
+	_hn.append(node)
+	var i := _hc.size() - 1
+	while i > 0:
+		var p := (i - 1) >> 1
+		if _hc[p] < c or (_hc[p] == c and _hn[p] <= node):
+			break
+		_hc[i] = _hc[p]
+		_hn[i] = _hn[p]
+		i = p
+	_hc[i] = c
+	_hn[i] = node
+
+
+func _heap_pop() -> void:
+	# Leaves the popped entry in _pop_c / _pop_n.
+	_pop_c = _hc[0]
+	_pop_n = _hn[0]
+	var last := _hc.size() - 1
+	var c := _hc[last]
+	var node := _hn[last]
+	_hc.remove_at(last)
+	_hn.remove_at(last)
+	if last == 0:
+		return
+	var i := 0
+	while true:
+		var l := 2 * i + 1
+		if l >= last:
+			break
+		var r := l + 1
+		var m := l
+		if r < last and (_hc[r] < _hc[l] or (_hc[r] == _hc[l] and _hn[r] < _hn[l])):
+			m = r
+		if _hc[m] < c or (_hc[m] == c and _hn[m] < node):
+			_hc[i] = _hc[m]
+			_hn[i] = _hn[m]
+			i = m
+		else:
+			break
+	_hc[i] = c
+	_hn[i] = node
+
+
+## Cheapest path over the grid from `source` to the first node with targets[node] != 0.
+## water: may cross the river band (at a cost). net_only: walk existing road edges only (path length).
+## discount: existing road edges are cheap. Returns the node list source..target, or empty.
+func _route(source: int, targets: PackedByteArray, water: bool, net_only: bool, discount: bool, limit: float) -> PackedInt32Array:
+	var rr: Dictionary = rules["roads"]
+	var slope_cost := float(rr["slope_cost"])
+	var river_cost := float(rr["river_cost_m"])
+	var disc := float(rr["network_discount"])
+	var total := n * n
+	var dist := PackedFloat64Array()
+	dist.resize(total)
+	dist.fill(1.0e30)
+	var prev := PackedInt32Array()
+	prev.resize(total)
+	prev.fill(-1)
+	_hc = PackedFloat64Array()
+	_hn = PackedInt32Array()
+	dist[source] = 0.0
+	_heap_push(0.0, source)
+	var found := -1
+	while not _hc.is_empty():
+		_heap_pop()
+		var cur := _pop_n
+		var cc := _pop_c
+		if cc > dist[cur]:
+			continue
+		if targets[cur] != 0 and cur != source:
+			found = cur
+			break
+		if cc > limit:
+			break
+		var ci := cur % n
+		var cj := cur / n
+		var ch := g_elev[cur]
+		for d in 8:
+			var i := ci + int(DI[d])
+			var j := cj + int(DJ[d])
+			if i < 0 or j < 0 or i >= n or j >= n:
+				continue
+			var nb := j * n + i
+			var step := cell if (d & 1) == 0 else cell * DIAG
+			var c := step
+			if net_only:
+				if not edges.has(_edge_key(cur, nb)):
+					continue
+			else:
+				if g_block[nb] != 0 and targets[nb] == 0:
+					continue
+				# Never cross an existing road's diagonal without a shared node (planner_rev 2).
+				if (d & 1) == 1 and edges.has(_edge_key(cj * n + i, j * n + ci)):
+					continue
+				var wet := g_water[nb] != 0
+				if wet and not water:
+					continue
+				c = step * g_mul[nb] + slope_cost * absf(g_elev[nb] - ch) + g_pad[nb]
+				if wet:
+					c += river_cost
+				if discount and edges.has(_edge_key(cur, nb)):
+					c = step * disc
+			var nc := cc + c
+			if nc < dist[nb]:
+				dist[nb] = nc
+				prev[nb] = cur
+				_heap_push(nc, nb)
+		if net_only and portals.has(cur):
+			for other: int in portals:
+				if other != cur and cc + portal_cost < dist[other]:
+					dist[other] = cc + portal_cost
+					prev[other] = cur
+					_heap_push(cc + portal_cost, other)
+	var path := PackedInt32Array()
+	if found < 0:
+		return path
+	var at := found
+	while at >= 0:
+		path.append(at)
+		at = prev[at]
+	path.reverse()
+	_route_cost = dist[found]
+	return path
+
+
+func _path_length(path: PackedInt32Array) -> float:
+	var total := 0.0
+	for i in range(path.size() - 1):
+		total += _node_pos(path[i]).distance_to(_node_pos(path[i + 1]))
+	return total
+
+
+func _add_path(path: PackedInt32Array, rank: int) -> void:
+	for i in range(path.size() - 1):
+		var key := _edge_key(path[i], path[i + 1])
+		if not edges.has(key):
+			edges[key] = rank
+			for id: int in [path[i], path[i + 1]]:
+				if not adj.has(id):
+					adj[id] = []
+			(adj[path[i]] as Array).append(path[i + 1])
+			(adj[path[i + 1]] as Array).append(path[i])
+	for id: int in path:
+		if id < n * n:
+			g_net[id] = 1
+
+
+## The basin's own roads, bridge and exits, as plan records.
+func _basin_network() -> Dictionary:
+	var kinds: Dictionary = rules["kinds"]["node"]
+	var segs := int(basin["segs_per_span"])
+	var nodes: Array = [{"id": "hub", "kind": String(kinds["hub"]), "pos": Vector2.ZERO, "ref": "hub"}]
+	var roads: Array = []
+	var exits: Array = []
+	for rd: Variant in basin["roads"]:
+		var d: Dictionary = rd
+		var pts := P.catmull_rom(_v2a(d["ctrl"]), segs)
+		roads.append({
+			"id": String(d["id"]), "kind": String(d["kind"]), "half_width": P.q16(float(d["half_width"])),
+			"points": pts, "length_m": P.q16(P.polyline_length(pts)), "from": String(d["from"]), "to": String(d["to"]),
+			"basin": true, "bridges": [],
+		})
+	var bridges: Array = []
+	for bd: Variant in basin["bridges"]:
+		var d: Dictionary = bd
+		bridges.append({
+			"id": String(d["id"]), "road": String(d["road"]), "pos": P.qv(_v2(d["pos"])), "dir": P.qdir(_v2(d["dir"])),
+			"length_m": P.q16(float(d["length_m"])), "half_width": P.q16(float(d["half_width"])),
+			"water_y": P.q16(float(d["water_y"])), "deck_y": P.q16(float(d["deck_y"])), "basin": true,
+		})
+		(P.find_by_id(roads, String(d["road"]))["bridges"] as Array).append(String(d["id"]))
+	for ed: Variant in basin["exits"]:
+		var d: Dictionary = ed
+		var kind := String(d["kind"])
+		var pos := Vector2.ZERO
+		var dir := Vector2(1.0, 0.0)
+		if kind == "road":
+			var pts: PackedVector2Array = P.find_by_id(roads, String(d["ref"]))["points"]
+			pos = pts[pts.size() - 1]
+			var back := pts[pts.size() - 2]
+			dir = _unit(float(pos.x) - float(back.x), float(pos.y) - float(back.y))
+			nodes.append({"id": String(d["id"]), "kind": String(kinds["gate"]), "pos": pos, "ref": String(d["id"])})
+		elif kind == "river_in":
+			pos = r_pts[r_basin_first]
+			var nxt := r_pts[r_basin_first + 1]
+			dir = _unit(float(pos.x) - float(nxt.x), float(pos.y) - float(nxt.y))
+		else:
+			pos = r_pts[r_basin_last]
+			var back := r_pts[r_basin_last - 1]
+			dir = _unit(float(pos.x) - float(back.x), float(pos.y) - float(back.y))
+		exits.append({"id": String(d["id"]), "kind": kind, "pos": pos, "dir": P.qdir(dir), "ref": String(d["ref"])})
+	return {"nodes": nodes, "roads": roads, "bridges": bridges, "exits": exits}
+
+
+func _prepare_road_grids(hamlets: Array) -> void:
+	var rr: Dictionary = rules["roads"]
+	var margin := float(rr["edge_margin_m"])
+	var band := float(rr["river_band_m"])
+	var pad_cost := float(rr["pad_cost_m"])
+	var total := n * n
+	g_block.resize(total)
+	g_water.resize(total)
+	g_pad.resize(total)
+	g_net.resize(total)
+	g_net.fill(0)
+	g_mul.resize(total)
+	var wander := LatticeNoise.new(seed, RealmRng.STREAM_WG_ROADS, 1, half, float(rr["wander_wavelength_m"]))
+	var shy_m := float(rr["basin_shy_m"])
+	for j in n:
+		for i in n:
+			var o := j * n + i
+			var cheb := maxf(absf(_gx(i)), absf(_gx(j)))
+			g_mul[o] = 1.0 + float(rr["wander_cost"]) * wander.at(_gx(i), _gx(j)) \
+					+ float(rr["basin_shy_cost"]) * (1.0 - _sstep(0.0, shy_m, cheb - basin_half - cell))
+			g_block[o] = 1 if (cheb < basin_half + cell + 0.5 or cheb > half - margin + 0.5) else 0
+			g_water[o] = 1 if g_redge[o] < band else 0
+			g_pad[o] = 0.0
+	for hi in range(1, hamlets.size()):
+		var h: Dictionary = hamlets[hi]
+		var centre := hamlet_nodes[hi - 1]
+		var reach := int(ceilf(float(h["radius_m"]) / cell))
+		for dj in range(-reach, reach + 1):
+			for di in range(-reach, reach + 1):
+				var i := centre % n + di
+				var j := centre / n + dj
+				if i < 0 or j < 0 or i >= n or j >= n or (di == 0 and dj == 0):
+					continue
+				if float(di * di + dj * dj) * cell * cell <= float(h["radius_m"]) * float(h["radius_m"]):
+					g_pad[j * n + i] = pad_cost
+
+
+func _build_roads(hamlets: Array) -> Dictionary:
+	var net := _basin_network()
+	var rr: Dictionary = rules["roads"]
+	_prepare_road_grids(hamlets)
+	var total := n * n
+	var margin := float(rr["edge_margin_m"])
+
+	# Gates: a virtual node at each road exit, joined to the nearest open grid node ahead of it. Then a trunk
+	# road from each gate on to the valley's edge, the way its basin road was heading.
+	var basin_through := 0.0
+	for e: Variant in net["exits"]:
+		var ex: Dictionary = e
+		if String(ex["kind"]) != "road":
+			continue
+		var pos: Vector2 = ex["pos"]
+		var dir: Vector2 = ex["dir"]
+		var start := _nearest_open_node(Vector2(float(pos.x) + float(dir.x) * cell * 2.2, float(pos.y) + float(dir.y) * cell * 2.2))
+		if start < 0:
+			continue
+		var vid := total + v_pos.size()
+		v_pos.append(pos)
+		v_dir.append(dir)
+		special[vid] = {"id": String(ex["id"]), "kind": "gate", "ref": String(ex["id"])}
+		_add_path(PackedInt32Array([vid, start]), RANK_TRUNK)
+		portals.append(start)
+		basin_through += float(P.find_by_id(net["roads"], String(ex["ref"]))["length_m"]) + cell * 2.2
+		var targets := PackedByteArray()
+		targets.resize(total)
+		var along_x := absf(float(dir.x)) >= absf(float(dir.y))
+		var edge_idx := int(roundf(margin / cell))
+		for t in n:
+			var o := -1
+			if along_x:
+				o = t * n + ((n - 1 - edge_idx) if float(dir.x) > 0.0 else edge_idx)
+			else:
+				o = (((n - 1 - edge_idx) if float(dir.y) > 0.0 else edge_idx)) * n + t
+			if g_water[o] == 0 and absf(_gx(t)) < half - margin - 0.5:
+				targets[o] = 1
+		var trunk := _route(start, targets, true, false, false, 1.0e30)
+		if trunk.size() >= 2:
+			_add_path(trunk, RANK_TRUNK)
+			var endn := trunk[trunk.size() - 1]
+			var ep := _node_pos(endn)
+			var edge_pos := Vector2((half if float(dir.x) > 0.0 else -half), ep.y) if along_x else Vector2(ep.x, (half if float(dir.y) > 0.0 else -half))
+			var eid := total + v_pos.size()
+			v_pos.append(edge_pos)
+			v_dir.append(Vector2.ZERO)
+			special[eid] = {"id": "edge_%d" % (edge_count + 1), "kind": "edge", "ref": ""}
+			edge_count += 1
+			_add_path(PackedInt32Array([endn, eid]), RANK_TRUNK)
+	portal_cost = basin_through
+
+	# Each hamlet joins the nearest road, closest hamlet first.
+	var order: Array = []
+	for hi in range(1, hamlets.size()):
+		order.append(hi)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var da := (hamlets[a]["pos"] as Vector2).length_squared()
+		var db := (hamlets[b]["pos"] as Vector2).length_squared()
+		if da != db:
+			return da < db
+		return a < b)
+	for hi: int in order:
+		var node := hamlet_nodes[hi - 1]
+		special[node] = {"id": String(hamlets[hi]["id"]), "kind": "hamlet", "ref": String(hamlets[hi]["id"])}
+		if g_net[node] != 0:
+			continue
+		var path := _route(node, g_net, true, false, false, 1.0e30)
+		if path.size() >= 2:
+			_add_path(path, RANK_LINK)
+		else:
+			stats["hamlets_unroaded"] = int(stats.get("hamlets_unroaded", 0)) + 1
+
+	# Link lanes: where the way round by road between two hamlets is much longer than a direct lane would be.
+	var cands: Array = []
+	for a in range(1, hamlets.size()):
+		for b in range(a + 1, hamlets.size()):
+			var na := hamlet_nodes[a - 1]
+			var nb := hamlet_nodes[b - 1]
+			var tgt := PackedByteArray()
+			tgt.resize(total)
+			tgt[nb] = 1
+			var by_road := _route(na, tgt, true, true, false, 1.0e30)
+			if by_road.is_empty():
+				continue
+			var road_len := _route_cost
+			var direct := (hamlets[a]["pos"] as Vector2).distance_to(hamlets[b]["pos"] as Vector2)
+			cands.append([road_len / maxf(direct, 1.0), a, b, direct])
+	cands.sort_custom(func(x: Array, y: Array) -> bool:
+		if float(x[3]) != float(y[3]):
+			return float(x[3]) < float(y[3])
+		return int(x[1]) * 16 + int(x[2]) < int(y[1]) * 16 + int(y[2]))
+	var links := 0
+	for c: Array in cands:
+		if links >= int(rr["max_links"]):
+			break
+		var na := hamlet_nodes[int(c[1]) - 1]
+		var nb := hamlet_nodes[int(c[2]) - 1]
+		var tgt := PackedByteArray()
+		tgt.resize(total)
+		tgt[nb] = 1
+		var by_road := _route(na, tgt, true, true, false, 1.0e30)
+		if by_road.is_empty():
+			continue
+		var road_len := _route_cost
+		var path := _route(na, tgt, true, false, true, 1.0e30)
+		if path.size() < 2:
+			continue
+		if road_len / maxf(_path_length(path), 1.0) < float(rr["link_ratio"]):
+			continue
+		_add_path(path, RANK_LINK)
+		links += 1
+	return net
+
+
+# ===================================================================== Sites
+
+func _pick_poi(def: Dictionary, k: int, used: Dictionary) -> String:
+	var tags: Array = rules["dungeons"]["poi_tags"]
+	var tagged := {}
+	for p: Variant in poi_defs:
+		for t: Variant in (p as Dictionary)["tags"]:
+			if tags.has(String(t)):
+				tagged[String((p as Dictionary)["id"])] = true
+	var names: Array = []
+	var weights: Array = []
+	for e: Variant in def.get("pois", []):
+		var id := String((e as Dictionary)["poi"])
+		if tagged.has(id):
+			names.append(id)
+			weights.append(float((e as Dictionary)["weight"]) * (0.25 if used.has(id) else 1.0))
+	var fresh := false
+	for nm: Variant in names:
+		fresh = fresh or not used.has(String(nm))
+	if not fresh:
+		# Nothing new in this biome's table: look in the tables of the valley's other biomes, then the registry.
+		for other: Variant in sel_defs:
+			for e: Variant in (other as Dictionary).get("pois", []):
+				var id := String((e as Dictionary)["poi"])
+				if tagged.has(id) and not used.has(id) and not names.has(id):
+					names.append(id)
+					weights.append(float((e as Dictionary)["weight"]))
+	if names.is_empty():
+		for p: Variant in poi_defs:
+			var id := String((p as Dictionary)["id"])
+			if tagged.has(id):
+				names.append(id)
+				weights.append(0.25 if used.has(id) else 1.0)
+	if names.is_empty():
+		return ""
+	var total := 0.0
+	for w: float in weights:
+		total += w
+	var roll := _f01(RealmRng.STREAM_WG_LAIRS, k + 1, 2) * total
+	for i in names.size():
+		roll -= float(weights[i])
+		if roll < 0.0:
+			return String(names[i])
+	return String(names[names.size() - 1])
+
+
+func _place_sites(biome_field: Dictionary, hamlets: Array, _net: Dictionary) -> Array:
+	var dr: Dictionary = rules["dungeons"]
+	var kind := String(rules["kinds"]["site"]["dungeon"])
+	var ids: Array = biome_field["ids"]
+	var area_km2 := (size_m / 1000.0) * (size_m / 1000.0)
+	var want := mini(int(roundf(float(dr["per_km2"]) * area_km2 * clampf(float(knobs.get("dungeon_density", 1.0)), 0.0, 4.0))), int(dr["max"]))
+	var out: Array = []
+	if want <= 0:
+		return out
+	var total := n * n
+	# Distance to the nearest road (grid steps, 8-connected), by breadth-first flood from the road nodes.
+	var rdist := PackedInt32Array()
+	rdist.resize(total)
+	rdist.fill(1 << 20)
+	var queue := PackedInt32Array()
+	for o in total:
+		if g_net[o] != 0:
+			rdist[o] = 0
+			queue.append(o)
+	var head := 0
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		for d in 8:
+			var i := cur % n + int(DI[d])
+			var j := cur / n + int(DJ[d])
+			if i < 0 or j < 0 or i >= n or j >= n:
+				continue
+			if rdist[j * n + i] > rdist[cur] + 1:
+				rdist[j * n + i] = rdist[cur] + 1
+				queue.append(j * n + i)
+	# Dry reach (planner_rev 2): grid steps to the nearest road without entering the river band or a blocked cell.
+	# A trail can only be laid where this is within trail_max_m (a path of N steps is at least N * cell long).
+	var ddist := PackedInt32Array()
+	ddist.resize(total)
+	ddist.fill(1 << 20)
+	queue = PackedInt32Array()
+	for o in total:
+		if g_net[o] != 0:
+			ddist[o] = 0
+			queue.append(o)
+	head = 0
+	while head < queue.size():
+		var cur := queue[head]
+		head += 1
+		for d in 8:
+			var i := cur % n + int(DI[d])
+			var j := cur / n + int(DJ[d])
+			if i < 0 or j < 0 or i >= n or j >= n:
+				continue
+			var o2 := j * n + i
+			if g_water[o2] != 0 or g_block[o2] != 0:
+				continue
+			if ddist[o2] > ddist[cur] + 1:
+				ddist[o2] = ddist[cur] + 1
+				queue.append(o2)
+	var trail_max := float(dr["trail_max_m"])
+	var spacing := float(dr["min_spacing_m"])
+	var used_poi := {}
+	var placed: Array[Vector2] = []
+	var refused := {}
+	for k in want:
+		# Try the best reachable cells first; a cell whose trail cannot be laid is refused and the next best tried.
+		# After trail_attempts refusals (or with no reachable cell left) the best cell is taken without a trail.
+		var attempt := 0
+		var tries := maxi(int(dr["trail_attempts"]), 1)
+		while true:
+			var fallback := attempt >= tries
+			var best := -1
+			var best_s := -1.0e30
+			for j in n:
+				var z := _gx(j)
+				for i in n:
+					var x := _gx(i)
+					var o := j * n + i
+					var cheb := maxf(absf(x), absf(z))
+					if cheb > half - float(dr["edge_margin_m"]) or cheb < basin_half + float(dr["basin_clear_m"]):
+						continue
+					if g_redge[o] < float(dr["river_clear_m"]) or g_water[o] != 0:
+						continue
+					var road_m := float(rdist[o]) * cell
+					if road_m < float(dr["road_clear_m"]):
+						continue
+					if not fallback and (refused.has(o) or float(ddist[o]) * cell > trail_max):
+						continue
+					var ok := true
+					for hi in range(1, hamlets.size()):
+						var hp: Vector2 = hamlets[hi]["pos"]
+						var lim := float(hamlets[hi]["radius_m"]) + float(dr["hamlet_clear_m"])
+						if (float(hp.x) - x) * (float(hp.x) - x) + (float(hp.y) - z) * (float(hp.y) - z) < lim * lim:
+							ok = false
+							break
+					if not ok:
+						continue
+					for pp: Vector2 in placed:
+						if (pp.x - x) * (pp.x - x) + (pp.y - z) * (pp.y - z) < spacing * spacing:
+							ok = false
+							break
+					if not ok:
+						continue
+					var def: Dictionary = sel_defs[g_dom[o]]
+					var s := 0.8 * minf(_slope(i, j) / 0.15, 1.0) \
+							+ 0.6 * (1.0 - float(def.get("habitability", 0.5))) \
+							- maxf(road_m - float(dr["road_far_m"]), 0.0) / 400.0 \
+							+ _f01(RealmRng.STREAM_WG_LAIRS, k + 1, 100 + o)
+					if s > best_s:
+						best_s = s
+						best = o
+			if best < 0:
+				if not fallback:
+					attempt = tries
+					continue
+				stats["sites_unplaced"] = want - out.size()
+				break
+			var sid := "site_%d" % (out.size() + 1)
+			# A trail to the nearest road, if one can be had without a bridge.
+			var node_id := ""
+			var trail := _route(best, g_net, false, false, false, trail_max * 3.0)
+			if trail.size() >= 2 and _path_length(trail) <= trail_max:
+				_add_path(trail, RANK_TRAIL)
+				special[best] = {"id": sid, "kind": "site", "ref": sid}
+				node_id = sid
+			elif not fallback:
+				refused[best] = true
+				attempt += 1
+				continue
+			else:
+				# Last resort: a longer trail that may cross the river (it gets a bridge like any road).
+				trail = _route(best, g_net, true, false, false, trail_max * 6.0)
+				if trail.size() >= 2 and _path_length(trail) <= trail_max * 2.0:
+					_add_path(trail, RANK_TRAIL)
+					special[best] = {"id": sid, "kind": "site", "ref": sid}
+					node_id = sid
+				else:
+					stats["sites_untrailed"] = int(stats.get("sites_untrailed", 0)) + 1
+			var pos := Vector2(_gx(best % n), _gx(best / n))
+			placed.append(pos)
+			var def2: Dictionary = sel_defs[g_dom[best]]
+			var poi := _pick_poi(def2, k, used_poi)
+			used_poi[poi] = true
+			out.append({
+				"id": sid, "kind": kind, "poi": poi, "pos": pos, "ground_y": P.q16(g_elev[best]),
+				"biome": String(ids[g_dom[best]]),
+				"seed": RealmRng.draw_int_range(seed, k + 1, RealmRng.STREAM_WG_LAIRS, 1, 0, 1, 0x7FFFFFFE),
+				"node": node_id, "basin": false,
+			})
+			break
+		if out.size() < k + 1:
+			break
+	return out
+
+
+# ===================================================================== Road geometry
+
+## Turns the grid edges into road records (node to node), bridges and graph nodes, appended to `net`.
+func _finish_roads(net: Dictionary) -> void:
+	var rr: Dictionary = rules["roads"]
+	var kinds: Dictionary = rules["kinds"]
+	var rank_kind := [String(kinds["road"]["trunk"]), String(kinds["road"]["link"]), String(kinds["road"]["trail"])]
+	var total := n * n
+	# Key nodes: named ones and every node where the road does not simply pass through.
+	var keys: Array = adj.keys()
+	keys.sort()
+	var junctions := 0
+	for id: int in keys:
+		if special.has(id):
+			continue
+		if (adj[id] as Array).size() != 2:
+			junctions += 1
+			special[id] = {"id": "junction_%d" % junctions, "kind": "junction", "ref": ""}
+	var node_kinds: Dictionary = kinds["node"]
+	for id: int in keys:
+		if special.has(id):
+			var sp: Dictionary = special[id]
+			if String(sp["kind"]) == "gate":
+				continue                      # the basin network already has the gate nodes
+			(net["nodes"] as Array).append({"id": String(sp["id"]), "kind": String(node_kinds[String(sp["kind"])]),
+					"pos": P.qv(_node_pos(id)), "ref": String(sp["ref"])})
+	# Chains between key nodes.
+	var done := {}
+	var road_no := 0
+	for id: int in keys:
+		if not special.has(id):
+			continue
+		var nbrs: Array = adj[id]
+		for first: int in nbrs:
+			if done.has(_edge_key(id, first)):
+				continue
+			var chain := PackedInt32Array([id])
+			var rank := RANK_TRAIL
+			var prev := id
+			var cur := first
+			while true:
+				var key := _edge_key(prev, cur)
+				done[key] = true
+				rank = mini(rank, int(edges[key]))
+				chain.append(cur)
+				if special.has(cur):
+					break
+				var nx: Array = adj[cur]
+				var nxt := int(nx[0]) if int(nx[0]) != prev else int(nx[1])
+				prev = cur
+				cur = nxt
+			road_no += 1
+			_emit_road(net, "road_%d" % road_no, chain, rank_kind[rank], rr)
+
+
+func _emit_road(net: Dictionary, id: String, chain: PackedInt32Array, kind: String, rr: Dictionary) -> void:
+	var total := n * n
+	var m := chain.size()
+	var pos: Array[Vector2] = []
+	for c: int in chain:
+		pos.append(_node_pos(c))
+	# Relax the staircase of grid steps (ends fixed).
+	for _pass in int(rr["relax_passes"]):
+		var src := pos.duplicate()
+		for i in range(1, m - 1):
+			pos[i] = (src[i - 1] + src[i] * 2.0 + src[i + 1]) * 0.25
+	var ctrl := PackedVector2Array()
+	var every := int(rr["ctrl_every"])
+	ctrl.append(pos[0])
+	if chain[0] >= total and v_dir[chain[0] - total] != Vector2.ZERO:
+		ctrl.append(pos[0] + v_dir[chain[0] - total] * (cell * 1.1))
+	for i in range(1, m - 1):
+		if i % every == 0 and i < m - 2 and i > 1:
+			ctrl.append(pos[i])
+	if chain[m - 1] >= total and v_dir[chain[m - 1] - total] != Vector2.ZERO:
+		ctrl.append(pos[m - 1] + v_dir[chain[m - 1] - total] * (cell * 1.1))
+	ctrl.append(pos[m - 1])
+	var raw := P.catmull_rom(ctrl, int(rr["samples_per_span"])) if ctrl.size() > 2 else ctrl
+	var pts := PackedVector2Array()
+	for i in raw.size():
+		var q := P.qv(raw[i])
+		if i == 0:
+			q = pos[0] if chain[0] >= total else P.qv(pos[0])
+		elif i == raw.size() - 1:
+			q = pos[m - 1] if chain[m - 1] >= total else P.qv(pos[m - 1])
+		if pts.is_empty() or pts[pts.size() - 1] != q:
+			pts.append(q)
+	# planner_rev 2: a spline can overshoot a node it ends on and hook back; a road never turns more than a right
+	# angle at one vertex, so such vertices go (ends kept).
+	var k := 1
+	while k < pts.size() - 1:
+		var din := pts[k] - pts[k - 1]
+		var dout := pts[k + 1] - pts[k]
+		if float(din.x) * float(dout.x) + float(din.y) * float(dout.y) < 0.0:
+			pts.remove_at(k)
+			k = maxi(k - 1, 1)
+		else:
+			k += 1
+	var hw := P.q16(float(rr["half_width"].get(kind, 2.5)))
+	var bridge_ids: Array = []
+	pts = _bridge_crossings(net, id, pts, hw, rr, bridge_ids)
+	(net["roads"] as Array).append({
+		"id": id, "kind": kind, "half_width": hw, "points": pts, "length_m": P.q16(P.polyline_length(pts)),
+		"from": String(special[chain[0]]["id"]), "to": String(special[chain[m - 1]]["id"]), "basin": false,
+		"bridges": bridge_ids,
+	})
+
+
+## Finds where a road polyline crosses the river's centre line, straightens the road square across the water
+## there and records a bridge. Returns the reshaped polyline.
+func _bridge_crossings(net: Dictionary, road_id: String, pts_in: PackedVector2Array, hw: float, rr: Dictionary, bridge_ids: Array) -> PackedVector2Array:
+	var pts := pts_in
+	var guard := 0
+	var from_i := 1
+	while guard < 6:
+		guard += 1
+		var hit := -1
+		var hit_p := Vector2.ZERO
+		var hit_seg := 0
+		for i in range(from_i, pts.size()):
+			var a := pts[i - 1]
+			var b := pts[i]
+			var lo := minf(a.y, b.y)
+			var hi := maxf(a.y, b.y)
+			var s := int(_river_at_z(lo)[3])
+			while s < r_pts.size() - 1 and float(r_pts[s].y) <= hi:
+				var c := r_pts[s]
+				var d := r_pts[s + 1]
+				var rx := float(b.x) - float(a.x)
+				var rz := float(b.y) - float(a.y)
+				var sx := float(d.x) - float(c.x)
+				var sz := float(d.y) - float(c.y)
+				var den := rx * sz - rz * sx
+				if absf(den) > 1.0e-9:
+					var t := ((float(c.x) - float(a.x)) * sz - (float(c.y) - float(a.y)) * sx) / den
+					var u := ((float(c.x) - float(a.x)) * rz - (float(c.y) - float(a.y)) * rx) / den
+					if t >= 0.0 and t <= 1.0 and u >= 0.0 and u <= 1.0:
+						hit = i
+						hit_seg = s
+						hit_p = Vector2(float(c.x) + sx * u, float(c.y) + sz * u)
+						break
+				s += 1
+			if hit >= 0:
+				break
+		if hit < 0:
+			break
+		var c0 := r_pts[hit_seg]
+		var c1 := r_pts[hit_seg + 1]
+		var tangent := _unit(float(c1.x) - float(c0.x), float(c1.y) - float(c0.y))
+		var normal := Vector2(tangent.y, -tangent.x)
+		var travel := pts[hit] - pts[hit - 1]
+		if travel.x * normal.x + travel.y * normal.y < 0.0:
+			normal = -normal
+		var info := _river_at_z(float(hit_p.y), hit_seg)
+		var span_half := float(info[1]) + float(rr["bridge_abutment_m"])
+		var reach := span_half + float(rr["bridge_approach_m"])
+		var centre := P.qv(hit_p)
+		# Drop the road's points within reach of the crossing and lay the straight bridge line in their place.
+		var lo_i := hit - 1
+		while lo_i > 0 and pts[lo_i].distance_to(hit_p) < reach + 4.0:
+			lo_i -= 1
+		var hi_i := hit
+		while hi_i < pts.size() - 1 and pts[hi_i].distance_to(hit_p) < reach + 4.0:
+			hi_i += 1
+		var out := PackedVector2Array()
+		for i in range(0, lo_i + 1):
+			out.append(pts[i])
+		# planner_rev 2: when a road's end node lies within reach of the crossing, the straight line stops short of
+		# it instead of running past the node and hooking back.
+		var e_lo := (float(pts[0].x) - float(centre.x)) * normal.x + (float(pts[0].y) - float(centre.y)) * normal.y
+		var e_hi := (float(pts[pts.size() - 1].x) - float(centre.x)) * normal.x + (float(pts[pts.size() - 1].y) - float(centre.y)) * normal.y
+		var line := []
+		for off: float in [-reach, -span_half, 0.0, span_half, reach]:
+			if absf(off) > span_half and ((off < 0.0 and lo_i == 0 and off <= e_lo + 2.0) or (off > 0.0 and hi_i == pts.size() - 1 and off >= e_hi - 2.0)):
+				continue
+			line.append(off)
+		for off: float in line:
+			var q := P.qv(Vector2(float(centre.x) + normal.x * off, float(centre.y) + normal.y * off))
+			if out[out.size() - 1] != q:
+				out.append(q)
+		from_i = out.size()
+		for i in range(hi_i, pts.size()):
+			if out[out.size() - 1] != pts[i]:
+				out.append(pts[i])
+		pts = out
+		var bid := "bridge_%d" % ((net["bridges"] as Array).size())
+		(net["bridges"] as Array).append({
+			"id": bid, "road": road_id, "pos": centre, "dir": P.qdir(normal), "length_m": P.q16(2.0 * span_half),
+			"half_width": P.q16(hw + 0.5), "water_y": P.q16(float(info[2])),
+			"deck_y": P.q16(float(info[2]) + float(rr["bridge_clearance_m"])), "basin": false,
+		})
+		bridge_ids.append(bid)
+	return pts
+
+
+# ===================================================================== Assembly
+
+func _assemble(inputs: Dictionary, biome_field: Dictionary, hamlets: Array, net: Dictionary, sites: Array) -> Dictionary:
+	var elev := PackedFloat32Array()
+	elev.resize(n * n)
+	var lo := 1.0e30
+	var hi := -1.0e30
+	for i in n * n:
+		var h := P.q16(g_elev[i])
+		elev[i] = h
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	var used_ids: Array = []
+	for h: Variant in hamlets:
+		used_ids.append(int((h as Dictionary)["settlement_id"]))
+	var data_digest := P._sha256_hex(P.canonical_text([inputs["biomes"], inputs.get("pois", []), rules, basin]).to_utf8_buffer())
+	stats["hamlets"] = hamlets.size()
+	stats["roads"] = (net["roads"] as Array).size()
+	stats["bridges"] = (net["bridges"] as Array).size()
+	stats["sites"] = sites.size()
+	stats["biomes"] = (biome_field["ids"] as Array).size()
+	var plan := {
+		"format": P.FORMAT,
+		"version": P.VERSION,
+		"planner_rev": P.PLANNER_REV,
+		"seed": seed,
+		"inputs": {
+			"knobs": knobs.duplicate(true),
+			"focus_settlement_id": focus_id,
+			"settlement_ids": used_ids,
+			"data_digest": data_digest,
+		},
+		"bounds": {"size_m": size_m, "half_m": half},
+		"basin": {
+			"id": String(basin["id"]), "half_m": basin_half, "skirt_m": float(basin["skirt_m"]),
+			"biome": String(basin["biome"]), "exits": net["exits"],
+		},
+		"elevation": {"cell_m": cell, "n": n, "origin": -half, "min_y": lo, "max_y": hi, "data": elev},
+		"biomes": biome_field,
+		"river": {
+			"id": String(basin["river"]["id"]), "points": r_pts, "half_width": r_hw, "surface_y": r_sy,
+			"basin_range": [r_basin_first, r_basin_last], "depth_m": P.q16(float(rules["river"]["depth_m"])),
+		},
+		"hamlets": hamlets,
+		"nodes": net["nodes"],
+		"roads": net["roads"],
+		"bridges": net["bridges"],
+		"sites": sites,
+		"stats": stats,
+	}
+	plan["digest"] = P.compute_digest(plan)
+	return plan

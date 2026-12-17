@@ -325,7 +325,7 @@ func _setup_cameras() -> void:
 	cam = Camera3D.new()
 	cam.fov = _effective_cam_fov()
 	cam.near = FP_NEAR
-	cam.far = 400.0
+	GraphicsQuality.see_far(cam)
 	_cam_root.add_child(cam)
 	if cam.is_inside_tree():
 		cam.make_current()
