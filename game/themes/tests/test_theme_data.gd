@@ -139,6 +139,12 @@ func _snapshot() -> Dictionary:
 func _second_theme_stub(gs: GameSession) -> void:
 	_check(DirAccess.dir_exists_absolute(STUB_DIR), "second-theme stub fixture exists")
 	var fan := _snapshot()
+	var fan_words := _fantasy_words(_moved_table_output())
+	var distinct := {}
+	for h in fan_words:
+		distinct[h.get_slice("\t", 0)] = true
+	_check(fan_words.size() >= 20, "the fantasy-word scan is live: %d hits, %d words in the same output under fantasy (%s...)" % [
+		fan_words.size(), distinct.size(), ", ".join(PackedStringArray(distinct.keys().slice(0, 10)))])
 	# Fantasy values: what the code used to hardcode.
 	_check(fan["crown_label"] == "Crown" and fan["fealty_label"] == "Fealty" and fan["recognise_label"] == "Treaty",
 		"fantasy chronicle tag labels unchanged (Crown, Fealty, Treaty)")
@@ -168,6 +174,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: StructureRegistry furnish table comes from the theme")
 	_check(pre["bounty_badge"] == "BLOOD-DEBT MARK" and pre["bounty_escrow"] == "int:7" and pre["n_archetypes"] == 1,
 		"stub theme: RumourContractEngine archetypes come from the theme (integers stay ints)")
+	_theme_words_check(_moved_table_output(), "stub theme")
 	var changed := 0
 	for k: String in fan:
 		if str(fan[k]) != str(pre[k]):
@@ -179,3 +186,146 @@ func _second_theme_stub(gs: GameSession) -> void:
 	var back := _snapshot()
 	_check(str(back) == str(fan), "back under fantasy every caller output is as before")
 	StructureRegistry.clear_cache()
+
+
+## The fantasy words of tools/theme_lint/terms.json (the theme lint's list), as one whole-word pattern.
+func _terms_regex() -> RegEx:
+	var path := DataRoot.dir().get_base_dir().path_join("tools/theme_lint/terms.json")
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var words: Array[String] = []
+	if doc is Dictionary:
+		for g: Variant in ((doc as Dictionary).get("groups", {}) as Dictionary).values():
+			for w: Variant in (g as Dictionary).get("terms", []):
+				words.append(String(w).to_lower())
+	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	var esc: Array[String] = []
+	for w in words:
+		esc.append(w.replace(".", "\\.").replace("-", "\\-"))
+	var rx := RegEx.new()
+	rx.compile("(?<![a-z])(" + "|".join(esc) + ")(?![a-z])")
+	return rx
+
+
+## Each "word<TAB>text" hit of a fantasy word in the strings.
+func _fantasy_words(texts: Array[String]) -> Array[String]:
+	var rx := _terms_regex()
+	var out: Array[String] = []
+	for t in texts:
+		for m in rx.search_all(t.to_lower()):
+			out.append("%s\t%s" % [m.get_string(1), t])
+	return out
+
+
+func _theme_words_check(texts: Array[String], label: String) -> void:
+	var hits := _fantasy_words(texts)
+	for h in hits.slice(0, 12):
+		print("       fantasy word under %s: %s" % [label, h])
+	_check(texts.size() >= 150 and hits.is_empty(),
+		"%s: no fantasy word in %d strings the planners and quest directors make from theme tables" % [label, texts.size()])
+
+
+## What the callers make from the tables this lane moved to theme data, through the callers' own code paths:
+## QuestDirector complications, fallback beats and world-settled causes; M5BeatEngine resolution options, moot
+## solvers and callback lines; RumourContractEngine archetype text, clues, rumour line and issuer fallback;
+## chronicle tag labels; quest names; hamlet role and building groups; furnish table. Place and person names come
+## from the test's own context, so they carry no theme.
+func _moved_table_output() -> Array[String]:
+	var out: Array[String] = []
+	var qdata := QuestDataT.new()
+	qdata.load_all()
+	var ctx := {
+		"settlement_names": {101: "Riverbend", 102: "Stonecliff", 103: "Ashmoor"},
+		"settlements_by_id": {101: {"id": 101, "name": "Riverbend", "famine": true, "unrest": 0.35, "ruined": 1}},
+		"notables_by_id": {201: {"id": 201, "name": "Tor", "role": "official", "residence": 101},
+			202: {"id": 202, "name": "Ochra", "role": "merchant", "residence": 101},
+			203: {"id": 203, "name": "Ash-Hand", "role": "farmer", "residence": 101}},
+		"notables_by_settlement": {101: [{"id": 201, "name": "Tor", "role": "official", "residence": 101},
+			{"id": 202, "name": "Ochra", "role": "merchant", "residence": 101},
+			{"id": 203, "name": "Ash-Hand", "role": "farmer", "residence": 101}]},
+		"caravans_by_id": {301: {"id": 301, "origin": 102, "destination": 101, "status": "trade", "progress": 420}},
+	}
+	var kinds := [["shortage", [101]], ["threat", [101, 203]], ["caravan_missing", [301]], ["feud", [202, 203]],
+		["debt", [203, 202]], ["missing_person", [203]]]
+	for seed_i in range(1, 4):
+		var dir := QuestDirector.new(qdata, seed_i)
+		for ki in kinds.size():
+			for st: String in ["open", "moot"]:
+				var q := dir.materialize_situation({"id": 7000 + seed_i * 20 + ki * 2 + (1 if st == "moot" else 0),
+					"kind_token": kinds[ki][0], "state_token": st, "place": 101, "created": 1000000,
+					"clock_start": 1000000, "due": 1008640, "days_remaining": 3, "ticks_remaining": 4320,
+					"ladder_token": "standard", "clock_stage_token": "crisis", "urgency": 0.7, "subkind": 0,
+					"wanting": [201], "subjects": kinds[ki][1]}, ctx, 1005760)
+				for c: Variant in q.get("complications", []):
+					for k: String in ["title", "summary", "beat_line"]:
+						out.append(String((c as Dictionary).get(k, "")))
+				if st == "moot":
+					out.append(String(q.get("moot_cause", "")))
+	for k: Variant in ["shortage", "threat", "feud", "debt", "missing_person", "caravan_missing", "heresy"]:
+		out.append(QuestDirector._extract_cause_summary([], "moot", String(k), "Riverbend"))
+	for v: Variant in (QuestDirector._prose("fallback_beat_prose") as Dictionary).values():
+		out.append(String(v))
+	out.append(String(QuestDirector._prose("bindings").get("prize", "")))
+	# M5: resolution options for every kind, and quests the world settles alone.
+	var cat := M5QuestCatalog.new()
+	cat.load_all()
+	var m5_ctx := {"settlement_names": {1001: "Riverbend", 1002: "Stonecliff"}, "notables_by_id": {}, "notables_by_settlement": {}}
+	var all_kinds: Array[String] = []
+	all_kinds.append_array(M5QuestCatalog.CORE_12_SITUATION_KINDS)
+	all_kinds.append_array(M5QuestCatalog.EXTENDED_SITUATION_KINDS)
+	for seed_i in range(1, 4):
+		var eng := M5BeatEngine.new(cat, seed_i)
+		for ki in all_kinds.size():
+			var opts: Array = eng.call("_build_resolution_options", all_kinds[ki], 300 + ki,
+				{"place": "Riverbend", "giver": "Tor", "rival": "Ash-Hand", "tavern": "Long Fire"}, {})
+			for o: Variant in opts:
+				out.append(String((o as Dictionary).get("label", "")))
+				out.append(String((o as Dictionary).get("hook", "")))
+			eng.materialize_quest({"id": 400000 + seed_i * 100 + ki, "kind_token": all_kinds[ki], "place": 1001,
+				"state_token": "open", "created": 1440 * 30, "stakes": 0.6}, m5_ctx, 1440 * 32)
+		for q: Dictionary in eng.get_all_quests():
+			eng.tick_quest(String(q["quest_id"]), 1440 * 400)
+		for q: Dictionary in eng.get_all_quests():
+			if String(q.get("state", "")) == "moot":
+				out.append(String(q.get("moot_cause", "")))
+				out.append(String((q.get("resolution", {}) as Dictionary).get("callback_summary", "")))
+	# Rumour contracts: every archetype's shown text, its clues, the rumour line and the issuer fallback.
+	var b := {"place": "Riverbend", "faction": "the River Kin", "issuer": "Tor", "culprit": "Ochra", "herring": "Ash-Hand",
+		"inn2": "Tor", "inn3": "Ochra"}  # theme-lint: ok (clue binding keys)
+	for spec: Variant in RumourContractEngine.archetype_specs().values():
+		var sd: Dictionary = spec
+		for k: String in ["badge", "reward_title"]:
+			out.append(String(sd.get(k, "")))
+		for k: String in ["headline_tpl", "brief_tpl"]:
+			out.append(RumourContractEngine._render_tpl(String(sd.get(k, "")), b))
+		for k: String in ["motive_pool", "alibi_pool"]:
+			for line: Variant in sd.get(k, []):
+				out.append(RumourContractEngine._render_tpl(String(line), b))
+	for clues: Variant in RumourContractEngine.archetype_clue_templates().values():
+		for cl: Variant in (clues as Dictionary).values():
+			out.append(String((cl as Dictionary).get("title", "")))
+			out.append(String((cl as Dictionary).get("loc", "")))
+			out.append(RumourContractEngine._render_tpl(String((cl as Dictionary).get("tpl", "")), b))
+	var rp: Dictionary = RumourContractEngine.archetype_text("prose")
+	out.append(String(rp.get("rumour_line", "%s %s")) % ["Riverbend", "a raid"])
+	out.append(String(rp.get("issuer_fallback", "%s")) % "Riverbend")
+	# Chronicle tag labels, quest names, hamlet groups, furnish table.
+	for tag: String in ChronicleFormat.CLI_TAGS:
+		out.append(String(ChronicleFormat.parse_event_line("%s Riverbend" % tag).get("tag_label", "")))
+	for lst: Array in [QuestNamesT.meeting_house_names(), QuestNamesT.rival_names(), QuestNamesT.male_given_names(),
+			QuestNamesT.female_given_names()]:
+		for n: Variant in lst:
+			out.append(String(n))
+	for g: String in ["cottage", "spouse", "rank_up", "bench", "shrine_keeper"]:
+		for r: Variant in HamletThemeT.resident_roles(g):
+			out.append(String(r))
+	for g: String in ["smith", "merchant", "farm", "workplace", "workplace_first", "notable_home_fallback"]:
+		for t: Variant in HamletThemeT.building_group(g):
+			out.append(String(t))
+	var fa := StructureRegistry.furnish_archetypes()
+	for k: Variant in fa:
+		out.append("%s %s" % [String(k), String(fa[k])])
+	var kept: Array[String] = []
+	for t in out:
+		if not t.strip_edges().is_empty():
+			kept.append(t)
+	return kept

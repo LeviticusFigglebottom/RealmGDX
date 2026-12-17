@@ -5,6 +5,14 @@
  "labels": {
   "CROWN": "Chief's Staff",
   "FEALTY": "Kin-Bond",
-  "WAR": "War"
+  "WAR": "War",
+  "CHARTER": "Hunting Right",
+  "COURT": "Elders' Circle",
+  "GALLOWS": "Cast Out",
+  "ORE": "Stone",
+  "PRICES": "Trade",
+  "CARAVAN": "Trade Band",
+  "PLAYER": "Wanderer",
+  "BUCKETS": "Fire Watch"
  }
 }

@@ -12,58 +12,83 @@
    "hush_mult_bps": 14500,
    "standing_gain": 22,
    "reputation_gain": 18,
-   "reward_loot_id": "magistrate_signet_ring",
+   "reward_loot_id": "elder_bone_toggle",
    "reward_title": "Elder's Bone Toggle",
    "reward_tags": [
-    "signet",
-    "law",
+    "toggle",
+    "kin",
     "provenance",
-    "bounty"
+    "blood_debt"
    ],
-   "headline_tpl": "Wanted Dead or Bound: The #place# Road-Slasher",
-   "brief_tpl": "Reeve #issuer# nails a crimson warrant for the orchestrator behind violent ambushes shaking #place# under #faction# rule.",
+   "headline_tpl": "Blood Owed: Who Ambushes the Hunters of #place#?",
+   "brief_tpl": "Elder #issuer# paints a red hand on the speaking stone: someone among #faction# leads the ambushes on #place#'s hunters.",
    "culprit_trait_idx": 7,
    "culprit_trait_sign": 1,
    "motive_pool": [
-    "Nursing a blood-feud against #faction# bailiffs since the last muster.",
-    "Paying off warband mercenaries with silver lifted along #place# highway.",
-    "Eliminating rivals to seize toll rights on the approaches to #place#."
+    "Holds an old blood-feud against #faction#'s hunters.",
+    "Trades stolen hides beyond the ridge.",
+    "Wants the ford's fishing rights for their own hearth."
    ],
    "alibi_pool": [
-    "Claims to have stood watch by the south mill gate all evening.",
-    "Swears three carters shared ale with them at the Hearth & Barrel.",
-    "Insists they were auditing horseshoes at the smithy until bell-ring.",
-    "Maintains they spent the night nursing a fever behind bolted shutters."
+    "Says they sat by the north fire all night.",
+    "Swears they were knapping flint at the river bank.",
+    "Claims a fever kept them under the hides.",
+    "Says they tracked deer two valleys away."
    ]
   }
  },
  "clues": {
   "bounty_hunt": {
    "red_herring": {
-    "title": "Drunken Tavern Boast",
-    "loc": "The Hearth & Barrel Taproom",
-    "tpl": "A tipsy drover whispers that #herring# was seen sharpening a notched blade outside #place# before the ambush."
+    "title": "Fireside Boast",
+    "loc": "The Long Fire",
+    "tpl": "A boaster says #herring# was seen grinding a spear point outside #place# before the ambush."
    },
    "witness": {
-    "title": "South-Gate Watch Log",
-    "loc": "South Watchtower",
-    "tpl": "Gatekeeper swears #herring# never left #place# walls; the masked rider who slipped out matched the height and cloak of #culprit# or #inn2#."
+    "title": "Lookout's Word",
+    "loc": "The Ridge Lookout",
+    "tpl": "The lookout swears #herring# never left #place#; the masked hunter matched #culprit# or #inn2#."
    },
    "ledger": {
-    "title": "Armourer's Debt Tally",
-    "loc": "Town Counting-House",
-    "tpl": "Audit clears #inn2# (paid lawful garrison dues in full) while exposing unexplained silver drafts drawn by #culprit# for road-blades."
+    "title": "Tally-Stick Count",
+    "loc": "The Elders' Hut",
+    "tpl": "The tally sticks clear #inn2# and show #culprit# took more hides than any hunt explains."
    },
    "physical": {
-    "title": "Snagged Wax-Stained Cloak Strip",
-    "loc": "Ambush Milestone",
-    "tpl": "Crimson weave torn on a bramble bears #culprit#'s distinctive brass clasp-mark, ruling out #inn3#'s undyed wool entirely."
+    "title": "Torn Hide Strip",
+    "loc": "The Ambush Rocks",
+    "tpl": "A strip of hide on a thorn bush carries #culprit#'s ochre mark, not #inn3#'s."
    },
    "corroborate": {
-    "title": "Horse-Groom's Midnight Sighting",
-    "loc": "Crossroads Stables",
-    "tpl": "Stableboy confirms #culprit#'s lathered gelding returned past midnight, shattering #culprit#'s hearthside alibi."
+    "title": "Night Sighting",
+    "loc": "The Ford",
+    "tpl": "A child saw #culprit# come back wet from the ford past moonset."
    }
   }
+ },
+ "anchors": {
+  "bounty_hunt": {
+   "situation_kinds": [
+    "threat",
+    "feud"
+   ],
+   "keywords": [
+    "raid",
+    "hunt",
+    "blood",
+    "kill",
+    "feud",
+    "threat"
+   ]
+  }
+ },
+ "issuer_roles": [
+  "elder",
+  "shaman",
+  "official"
+ ],
+ "prose": {
+  "rumour_line": "Fireside talk in %s ties recent trouble (%s) to a hidden hand.",
+  "issuer_fallback": "Elder of %s"
  }
 }

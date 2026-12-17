@@ -31,5 +31,20 @@
     "hook": "The ford is open again."
    }
   ]
+ },
+ "prose": {
+  "callback_summary": "Fireside talk in %s recalls how %s ended the trouble before you came down the valley.",
+  "moot_solvers": [
+   "the elders",
+   "a hunting party",
+   "a wandering band"
+  ],
+  "contest_prizes": [
+   "a mammoth-ivory bead",
+   "a flint blade"
+  ],
+  "official_fallback": [
+   "elder"
+  ]
  }
 }

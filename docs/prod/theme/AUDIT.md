@@ -45,8 +45,10 @@ logic. This file lists what stops that today, ranked by how badly a prehistoric 
 
 13,117 findings in 228 files (all scopes); **10,587 in 169 files in the gated scopes** (the lint baseline).
 
-Now (`38811281` merged, word list grown at the spot-check, fixes of this lane in): see `FINDINGS.md`;
-**11,002 in 170 files gated** (10,967 before the `7470334e` and `38811281` merges; +35 owed in finding 38) (`FINDINGS.md`). The tables below are the audit-time snapshot.
+Then (`38811281` merged, word list grown at the first spot-check, fixes in): **11,002 in 170 files gated**.
+Now (`11bc98df` merged, word list grown again at the third-session spot-check, this session's fixes in): **12,692 in 175
+files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). The tables below are the audit-time
+snapshot.
 
 ### Per category
 
@@ -156,6 +158,64 @@ New ranked findings from the spot-check (the content tables the word list only p
 | 36 | S2 | `game/travel/encounters/road_encounter_director.gd:77`, `game/monsters/bosses/boss_encounter_sim.gd:57`, `game/world/baths/thermal_bathhouse_sim.gd:129`, `game/world/troupes/travelling_troupe_sim.gd:75` | `ARCHETYPE_SPECS` content tables of the same shape as 33 | noun/rule | Outside the gated scopes (`game/travel`, `game/monsters`) or fantasy showcase sims (16). Same fix shape as 33 when they are themed. |
 | 37 | S2 | `game/scenes/menu/menu_format.gd:27` (PC) | a second copy of the chronicle tag labels | rule | Menu cards keep "Crown" under any theme; should call `ChronicleFormat.tag_labels()`. Owed after Phase A. |
 | 38 | S3 | merged PC-lane look: `game/ui/road_choice_panel.gd:132` (`hud_iron/` art piece, first-look), `game/world/weather/atmosphere_rig.gd` (+14 dusk colours, first-look), `game/world/grammar/voxel_craft.gd` (+1 lamp colour, first-look), `game/ui/loading_veil.gd` (+3 card colours, prod-perf); at `38811281`: `game/ui/hud/scene_player_hud.gd` (new: `hud_iron/` pieces, health colours), `game/ui/notice_toast_bar.gd` (+2 `hud_iron`/`steel` pieces), `game/world/dungeons/occupant_body.gd` (new: `goblin` occupant kind; its 2 palette hits are black fades, a lint false positive) | art-kit piece name, colour literals | rule/palette | Look only. Baseline raised for exactly these (reasons in `baseline.json` "raised"). Owed after Phase A. |
+
+### Third-session spot-check (at `11bc98df`)
+
+25 entries checked against the code at the tip (file:line, claim, rank). "Moved" means the claim was true and the
+line numbers drifted; the text above keeps the audit-time numbers and this table has today's.
+
+| # | Checked | Result |
+|---|---|---|
+| 1 | `heraldry_generator.gd:521,539`, `settlement_signage.gd:168`, `monster_architecture.gd:153` | fixed: all go through `ThemeData`; only comments still spell `themes/fantasy/` |
+| 2 | `quest_data.gd:63-70`, `m5_quest_catalog.gd` | fixed: `theme_name ""` reads the active theme |
+| 3 | `ui_skin.gd:135`, `world_codex_model.gd`; `calendar_season_hud.gd:509,528` | fixed, except the PC HUD file (still literal) |
+| 4 | the c-packs loaders | true on this branch; c-packs moved them to `DataPacks.theme_rel` on its branch (not merged) |
+| 5 | `game_session.gd:21` | fixed: the `theme_id` setter drives `ThemeData` |
+| 6 | two pack formats | true |
+| 7 | `structure_registry.gd` | moved: dispatch built in `_ensure_dispatch()` at 98-126 |
+| 8 | `voxel_palette.gd:75,107,232,257,271` | true |
+| 9 | `hamlet_realizer.gd:376,542`, `hamlet_stamper.gd:1925,1930`, `region_structures.gd:112,117,350,369` | true; 517 `pal.groups[&"..."]` reads now |
+| 10 | `valley_site_plan.gd:73,79,87,152,159` | moved; true (PC) |
+| 11 | `launcher.gd:56` (`SCENE_INN`) | true (PC) |
+| 12 | `chronicle_gd.cpp:560-568` | true (unknown good id still becomes index 0) |
+| 13 | `quest_data.gd:30,38`, `m5_quest_catalog.gd:52,60` | moved; true |
+| 14 | `royal_mint_sim.gd` (2,335 lines) | true |
+| 15 | `world_hud_orchestrator.gd:5903` | true (PC) |
+| 16 | 18 showcase sims with `"theme_id": "fantasy"` (`cathedral_megaproject_sim.gd:1972`) | true; rank fair (they are fantasy content and say so) |
+| 17 | `density_director.gd:489,600,1542`, `poi_registry.gd:99` | true |
+| 18 | `sites.cpp:621-623`, `m4_views.cpp:438` | true |
+| 19 | `hamlet_residents.gd`, `hamlet_schedule.gd` | fixed (34). Rest of the claim (`cottage_grammar.gd:13-15,35,525,1042`, `cottage_adapter.gd`) is the builder's own type list: belongs with 7, not 19 |
+| 21 | `dungeon_plan.gd:148-157` | true |
+| 22 | `main_menu.gd:543`, `launcher.gd:844` | moved; true (PC) |
+| 23 | `theme.cpp:8-9,27` | moved; true |
+| 24 | `chronicle_format.gd:16-19` month names | true; now counted by the lint (`calendar` group). Tag labels fixed (35) |
+| 26 | `valley_deeds.gd:39` | true (PC) |
+| 31-33 | the three moved tables | fixed; **proved byte-identical** by `test_theme_fantasy_digest` against a clean `11bc98df` checkout (915 generated quests and contracts, 48 tag labels) |
+| 37 | `menu_format.gd:27` | true (PC) |
+
+Ranks: all fair. 16 could be argued down to S3 (the sims are honest fantasy content); kept S2 because they run
+under any theme.
+
+**Misses found by grepping for the words the list did not know** (now in `terms.json`, +1,706 gated findings; the
+baseline was re-measured 10,986 -> 12,692 with no code change): church and civic offices (`magistrate` 22, `bailiff`
+23, `clergy` 19, `mayor` 11, `alderman`, `burgher`, `nun`, `friar`, `cleric`, `chaplain`, `inquisitor`, `guildmaster`),
+`mercenary`/`sellsword`, precious-metal crafts (`goldsmith` 21, `jeweller`), `royal` 209, `sovereign` 53, `regent`,
+`monarch`, `guild` 160, `brass` 611 (almost all mint and showcase builders), `pewter`, `belfry`, horses and tack
+(`horse`, `warhorse`, `stirrup`, `mule`), written documents (`book` 183, `letter`, `quill`, `writ`, `warrant`,
+`charter` 191) and the ten fantasy month names. Left out on purpose: `ink`/`paper` (UI skin colour roles), `ledger`
+(the core `ItemLedger`), `lantern`/`candle`, `bell`, `seal`, `wax`, roof and wall surfaces (`slate`, `shingle`,
+`mortar`, `thatch`, `tile`: palette work, 8), `count`.
+
+New ranked findings:
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 39 | S1 | `data/` outside `data/themes/` (the core layer): `structures` 1,044 fantasy words, `combat` 703, `monsters` 506, `crafting` 397, `cultures` 334, `ai` 258, `biomes` 256, `magic` 208, `quests` 197 (`story_templates.json`, `situation_kinds.json`, `consequences.json`...), `surfacing`, `dialogue`, `l10n`, `config` | fantasy prose and ids in the theme-neutral layer | noun/rule | c-packs layers `core -> data/themes/<t>/overrides/ -> packs`. With fantasy text in core, a prehistoric theme must override nearly every core file to say nothing fantasy; quest beats from `data/quests/story_templates.json` show "tavern", "reeve", "purse" under any theme. Needs a content split (core = neutral ids, words in the theme) with c-packs; the lint scans code only and does not gate data. |
+| 40 | S2 | `game/world/hamlet/`: `hamlet_nav.gd:65,149,220,328,391,577`, `hamlet_residents.gd:53,264`, `grammar_adapter.gd:91`, `hamlet_realizer.gd:642-647`, `hamlet_world.gd:429`, `hamlet_schedule.gd:64`, `hamlet_stamper.gd:397-410,550,755,1156,1184,1674`, `cottage_adapter.gd:81,98`, `plan_adapter.gd:110`, `structure_registry.gd:956` | which type ids are not homes (`well`, `wayside_shrine`, `barn`) and which is the water source (`well`) | rule | A theme's `spring` or `fire_pit` would be treated as a house (beds, residents, setbacks). Not caught by the word list (the ids are neutral words). Same fix shape as 34 (`building_groups` in `hamlet_roles.json`), but only useful once a theme can place its own types at all (7): left open with 7. |
+| 41 | S3 | `game/world/land_plan/settlement_signage.gd:20-60,146,315-330` | shop kinds `smithy`, `bakery`, `alchemist`; sign words "Forge & Anvil", "Alembic & Vial"; `TAVERN_ADJECTIVES` "Golden", "Silver", "Iron"; glyphs keyed by shop | noun | Showcase-only builder (`capture_m12_showcase.gd`); signs say smithy and alchemist. Table move to `structures/signage.json` when signage enters the live world. |
+| 42 | S3 | `game/world/structures/m4_structure_builder.gd:1500` (`stype_has_flowers`: `tavern`, `trading_post`, `watermill`) and the per-type branches of the m3-m12 builders | look rules keyed by fantasy type ids | rule | Part of 7: a theme type gets no flowers, porch or chimney rule without a builder edit. |
+| 43 | S1 (merge) | `game/core/data_packs.gd:21` on `claude/cloud-c-packs` (`const DEFAULT_THEME := "fantasy"`) | the default theme id spelled a second time | path | Not on this branch: the theme lint fails (T01) on the merge of c-packs. Fix at the merge: `const DEFAULT_THEME := ThemeData.DEFAULT_ID`, or end the line with `# theme-lint: ok (default theme id, same as ThemeData.DEFAULT_ID)`. |
+| 44 | S3 | `game/quests/m5_beat_engine.gd:629,707,1206,1233`, `quest_director.gd:574,1527-1540`, `rumour_contract_engine.gd:720-723,837,919,941,2210` | "Tavern talk in...", moot solvers ("the parish elder", "a passing guild convoy"), contest prizes ("a silver cup"), "Reeve of", "Tavern whispers in...", "the overdue wagons", chronicle anchor words, issuer roles, the save envelope's `theme_id: "fantasy"` | noun/rule/path | **Fixed** this session (theme data; digest-identical under fantasy). |
 
 ## What a prehistoric run would see today
 
