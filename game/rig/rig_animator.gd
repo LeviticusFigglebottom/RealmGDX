@@ -636,7 +636,7 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		var hold := tc.y * tc.z
 		# The held moment's shape: a heavy sinks and rears back over its weapon, a light one leans in, ready.
 		if telegraph_heavy:
-			_add(p, &"hips_offset", Vector3(0.0, -0.58 * u - 0.32 * hold, -0.26 * u) * S)
+			_add(p, &"hips_offset", Vector3(0.0, -0.9 * u - 0.5 * hold, -0.4 * u) * S)
 			_add(p, &"torso", Vector3(-8.0 * u - 4.0 * hold, 0.0, 0.0))
 			_add(p, &"head", Vector3(6.0 * u + 3.0 * hold, 0.0, 0.0))
 		else:

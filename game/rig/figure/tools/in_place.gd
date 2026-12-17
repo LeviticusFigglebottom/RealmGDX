@@ -11,6 +11,11 @@ func _run() -> void:
 	_res = Vector2i(1600, 900)
 	DisplayServer.window_set_size(_res)
 	AudioServer.set_bus_mute(0, true)
+	if "fps" in _only:
+		for on: bool in [true, false]:
+			await _cost(on)
+		quit()
+		return
 	if _want("inn"):
 		await _inn()
 	if _want("square"):
@@ -87,3 +92,38 @@ func _inn() -> void:
 	sc.queue_free()
 	_cam = null
 	await _frames(5)
+
+
+## The square at ten in the morning with sculpted people and with the old parts: frame times at 1080p High, vsync off.
+## Only under the measuring lock (gdrun -m), alone on the machine.
+func _cost(on: bool) -> void:
+	FigureModel.enabled = on
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	_lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
+	root.add_child(_lv)
+	await _seconds(6.0)
+	_lv.get("player_ctrl").set("input_enabled", false)
+	_lv.call("set_live_weather", "clear")
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", _lv, root)
+	await _place(0.0, 7.0, Vector2(0.0, -6.0))
+	await _set_hour(10.0)
+	await _seconds(12.0)
+	var ms: Array[float] = []
+	var last := Time.get_ticks_usec()
+	while ms.size() < 1500:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		ms.append((now - last) / 1000.0)
+		last = now
+	ms.sort()
+	var sum := 0.0
+	for m in ms:
+		sum += m
+	var worst := 0.0
+	for m: float in ms.slice(1485):
+		worst += m / 15.0
+	_note("COST sculpted=%s: mean %.2f ms (%.0f fps), 1%% low %.1f fps, draw calls %.0f, triangles %.0f" % [on, sum / 1500.0, 1500000.0 / sum, 1000.0 / worst,
+		await _draw_calls(), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	_lv.queue_free()
+	await _frames(10)

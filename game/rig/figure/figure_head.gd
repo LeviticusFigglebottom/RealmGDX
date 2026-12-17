@@ -134,7 +134,7 @@ func _skull() -> void:
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
 	var nr := neck_r(fem, child, stout)
-	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.74, nr * 0.5, nr * 0.68), {shade = 0.35})
+	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.66, nr * 0.34, nr * 0.6), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h, 0, -0.3, nr * 0.74, nr * 0.68], [h + 0.7, 0, -0.33, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	# Cranium, then the mask of the face melted into it.
 	o.ell(HEAD, skin, v(0, 4.75, -0.35), Vector3(2.62 * w, 2.5, 2.85))

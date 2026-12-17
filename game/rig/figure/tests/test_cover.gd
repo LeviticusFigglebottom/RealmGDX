@@ -101,7 +101,7 @@ func _person(who: String, d: Dictionary, style: RigStyle, only: String, posed: b
 ## Where a garment ends for the limb that leaves it, measured from the joint back into the garment: the collar's rim and
 ## the cuff's, and one cell for the edge itself. Skin past that line has come out of the opening, as a neck and a wrist do; skin short of it has come
 ## through the cloth.
-const OPENING := {&"torso": 0.38, &"lower_arm_r": 0.55, &"lower_arm_l": 0.55, &"upper_arm_r": 0.3, &"upper_arm_l": 0.3, &"upper_leg_r": 0.3, &"upper_leg_l": 0.3, &"lower_leg_r": 0.3, &"lower_leg_l": 0.3}
+const OPENING := {&"torso": 0.38, &"lower_arm_r": 0.7, &"lower_arm_l": 0.7, &"upper_arm_r": 0.3, &"upper_arm_l": 0.3, &"upper_leg_r": 0.3, &"upper_leg_l": 0.3, &"lower_leg_r": 0.3, &"lower_leg_l": 0.3}
 
 
 ## Skin points that are outside every neighbour's solid while that neighbour's cloth lies just beneath them.
@@ -131,12 +131,14 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 		var rim: float = OPENING[o]
 		# a knee bent past 80 degrees presses the bare calf into the back of a kilt: that is a touch, not a hole
 		var folded := String(o).begins_with("upper_leg") and to.basis.y.y < 0.18
+		# and an elbow bent past a right angle lays the bare forearm on the front of its own sleeve
+		var shut := String(o).begins_with("upper_arm") and to.basis.y.y < -0.1
 		var a: PackedInt32Array = f.sculptor.call(&"surface_at", bi, up)
 		var b: PackedInt32Array = f.sculptor.call(&"surface_at", bi, under)
 		var c: PackedInt32Array = f.sculptor.call(&"surface_at", bi, under2)
 		for i in n:
 			if (at[i].y - to.origin.y) * back > rim and a[i] == 0 and (b[i] if b[i] != 0 else c[i]) not in [0, SKIN]:
-				if folded and at[i].z < -0.8:
+				if (folded and at[i].z < -0.8) or (shut and at[i].z > 0.5):
 					continue
 				hits += 1
 				where = at[i] - to.origin
@@ -165,7 +167,7 @@ func _collar(who: String, f: FigureSculpt) -> void:
 	var most := 0.0
 	var at := ""
 	for row in 4:
-		var y := 0.15 + 0.15 * row
+		var y := 0.3 + 0.15 * row          # below this the shoulder itself rises to the neck
 		for k in 24:
 			var a := TAU * k / 24.0
 			var dir := Vector3(sin(a), 0, cos(a))
