@@ -201,6 +201,21 @@ Read at `origin/claude/cloud-c-packs` @ `3566a736` (`game/core/data_packs.gd`, `
     root; the run used the `"collections": []` rows above. A rerun with c-packs' own `registries.json` waited 30+ min
     for a Godot slot and was stopped. Owed by the merger (or c-packs): rerun `test_data_packs` alone in the merged
     tree; if it still fails, the merge must not land until it is understood.
+- **Trial merge, fifth session** (throwaway worktree, removed; not pushed): c-packs into this branch at `2b444077`
+  (integration `0df08346`), twice.
+  - c-packs `25f10cd8` (did not yet contain `0df08346`): the same three textual conflicts as before, resolved the same
+    way (`docs/SAVES.md` keep both rows; `tools/ci/data_tools_ci.sh` keep both, ours renumbered `(23)`;
+    `docs/FORK_DRIFT.md` regenerated). Code merged cleanly. theme_lint check 0 errors (12,694), theme_lint 21/21,
+    datalint 124/124, but mod_lint 150/152 and `test_data_packs` 470/494: all 26 uncovered files
+    (`data/creatures/*.json`, `data/creatures/outfits/*`, `data/combat/voxel_gear_forms.json`,
+    `data/ai/yard_animals.json`) and the stale parity fixture (`ai/mounts.json` changed) come from integration
+    `0df08346`, none from this lane; with `gen_expected.py` rerun `test_data_packs` was 494/494.
+  - c-packs **`8895c493`** (its newest tip, with `0df08346` merged): the same three textual conflicts, nothing else.
+    theme_lint check 0 errors (12,694; c-packs' gated files add none), theme_lint 21/21, mod_lint **158/158**, parity
+    fixture up to date, datalint 124/124. Godot in the merged tree (imported): `test_data_packs` **548/548**,
+    `test_theme_data` 46/46, `test_theme_fantasy_digest` PASS (4/4 identical). The fourth session's open
+    `themedoc.pack_patches_theme_document_by_key` failure and the `"collections"` KeyError are gone.
+  - For the merger: resolve the three files as above; no semantic conflict left at these tips.
 - Not duplicated here: no layering, pack discovery or validation in `ThemeData`; its JSON read is the one
   `DataRoot.load_json` call above.
 
