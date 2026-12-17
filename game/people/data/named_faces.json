@@ -20,6 +20,11 @@
   "maud_harrow": {"jaw": "square", "nose": "broad", "eyes": "narrow", "brows": "thick", "mouth": "wide", "hair_style": "braid", "hair": ["#8f8170", "#706455", "#52493d", "#39322a"], "iris": "#6a4a24", "wrinkles": true, "freckles": true, "stout": 0.4},
   "bandit_cleaver": {"jaw": "square", "nose": "broad", "eyes": "deep", "brows": "heavy", "brow_set": "furrow", "mouth": "grim", "hair_style": "bald", "beard": "long", "beard_ramp": ["#3e332c", "#2c241f", "#1e1815", "#13100e"], "scar": true, "crooked": true, "torn_ear": true, "iris": "#7a6a3a", "stout": 0.8, "bare_face": true, "hat": ""},
   "bandit_skirmisher": {"jaw": "narrow", "nose": "straight", "eyes": "wide", "brows": "thick", "mouth": "thin", "hair_style": "wild", "hair": ["#c98a3e", "#a66c2a", "#7d4f1c", "#573611"], "beard": "stubble", "freckles": true, "iris": "#4f86a0", "stout": -0.6, "bare_face": true, "hat": ""},
-  "bandit_marksman": {"jaw": "narrow", "nose": "hooked", "eyes": "narrow", "brows": "arched", "mouth": "stern", "hair_style": "tied", "hair": ["#39313a", "#28222a", "#1b171d", "#110f12"], "iris": "#8a7a2a", "scar": true, "stout": -0.4, "bare_face": true}
+  "bandit_marksman": {"jaw": "narrow", "nose": "hooked", "eyes": "narrow", "brows": "arched", "mouth": "stern", "hair_style": "tied", "hair": ["#39313a", "#28222a", "#1b171d", "#110f12"], "iris": "#8a7a2a", "scar": true, "stout": -0.4, "bare_face": true},
+    "brannoc_ashby": {"jaw": "square", "nose": "broad", "crooked": true, "eyes": "narrow", "brows": "thick", "mouth": "smile", "hair_style": "short", "beard": "full", "hair": ["#c0642a", "#9c4a1c", "#743312", "#4e210b"], "iris": "#5a6e3a", "stout": 0.5, "rosy": true},
+    "pip_larkspur": {"jaw": "narrow", "nose": "button", "eyes": "wide", "brows": "arched", "mouth": "smile", "hair_style": "long", "beard": "", "hair": ["#e2c26e", "#c09c48", "#92702e", "#634a1c"], "iris": "#3f78a0", "freckles": true},
+    "mags_thornbury": {"jaw": "round", "nose": "broad", "eyes": "level", "brows": "soft", "mouth": "wide", "hair_style": "bun", "hair": ["#c8c0b4", "#a89f92", "#80786d", "#58524a"], "iris": "#5c4630", "stout": 0.5, "wrinkles": true},
+    "tobble_brask": {"jaw": "round", "nose": "broad", "eyes": "heavy", "brows": "soft", "mouth": "neutral", "hair_style": "wild", "beard": "stubble", "iris": "#5a4028", "stout": 0.4},
+    "rusk_hallam": {"jaw": "square", "nose": "hooked", "eyes": "deep", "brows": "thick", "mouth": "stern", "hair_style": "cropped", "beard": "moustache", "hair": ["#6e6a66", "#55514d", "#3c3936", "#272523"], "iris": "#6a7a84", "scar": true}
  }
 }

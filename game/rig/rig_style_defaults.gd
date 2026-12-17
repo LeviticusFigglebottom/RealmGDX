@@ -60,17 +60,17 @@ static func _default() -> RigStyle:
 	# forward, the knees bent so the shins hug her sides, heels down in the stirrups; seated deep and upright.
 	# The arms come from RigStances.RIDE (rein fists at the pommel), not from here.
 	p[&"ride"] = {hips_offset = _v(0, 2.0, -0.4), hips = _v(-4), torso = _v(6), head = _v(-6),
-		upper_leg_r = _v(-56, -9, -48), lower_leg_r = _v(50, 0, 9), foot_r = _v(-48, 0, -4),
-		upper_leg_l = _v(-56, 9, 48), lower_leg_l = _v(50, 0, -9), foot_l = _v(-48, 0, 4)}
+		upper_leg_r = _v(-100, -4, -37), lower_leg_r = _v(116, 0, -24), foot_r = _v(-22, 0, 0),
+		upper_leg_l = _v(-100, 4, 37), lower_leg_l = _v(116, 0, 24), foot_l = _v(-22, 0, 0)}
 	# The rise of the posting trot: up out of the saddle and forward over the knee on every other beat.
 	p[&"ride_post"] = {hips_offset = _v(0, 4.6, 1.0), hips = _v(8), torso = _v(16), head = _v(-14),
-		upper_leg_r = _v(-23, 6, -30), lower_leg_r = _v(20, 0, 0), foot_r = _v(-50, 0, -4),
-		upper_leg_l = _v(-23, -6, 30), lower_leg_l = _v(20, 0, 0), foot_l = _v(-50, 0, 4)}
+		upper_leg_r = _v(-67, 17, -53), lower_leg_r = _v(105, 0, -4), foot_r = _v(-46, 0, 0),
+		upper_leg_l = _v(-67, -17, 53), lower_leg_l = _v(105, 0, 4), foot_l = _v(-46, 0, 0)}
 	# The gallop's forward seat (two-point): seat off the saddle, the trunk folded low over her withers, the
 	# stirrups short (knees well bent), the head up looking between her ears.
 	p[&"ride_gallop"] = {hips_offset = _v(0, 4.0, 1.6), hips = _v(14), torso = _v(34), head = _v(-34),
-		upper_leg_r = _v(-29, 4, -36), lower_leg_r = _v(25, 0, 5), foot_r = _v(-64, 0, -4),
-		upper_leg_l = _v(-29, -4, 36), lower_leg_l = _v(25, 0, -5), foot_l = _v(-64, 0, 4)}
+		upper_leg_r = _v(-64, -30, -9), lower_leg_r = _v(95, 0, -25), foot_r = _v(-53, 0, 0),
+		upper_leg_l = _v(-64, 30, 9), lower_leg_l = _v(95, 0, 25), foot_l = _v(-53, 0, 0)}
 	# Mounting from her left side (mirrored from the right): the left foot up into the stirrup, both hands to the
 	# pommel, leaning in; then standing in the stirrup with the right leg swung high over her croup.
 	p[&"mount_a"] = {torso = _v(18, -16, 10), head = _v(-14, 12, 0),

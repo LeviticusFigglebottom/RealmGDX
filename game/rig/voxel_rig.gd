@@ -494,6 +494,11 @@ func sync_skin() -> void:
 	_skin_dirty = false
 
 
+## A pose's hips_offset (metres, written for the builders' short legs) on legs `k` times as long whose hips rest at `at`.
+static func real_hips(ho: Vector3, k: float, at: float) -> Vector3:
+	return Vector3(ho.x, maxf(ho.y * k, minf(1.4 * S - at, ho.y)) if ho.y < 0.0 else ho.y, ho.z * k)
+
+
 ## Applies a pose; bones missing from it go back to rest.
 func set_pose(pose: Dictionary) -> void:
 	for b: StringName in RigParts.BONES:
@@ -510,7 +515,8 @@ func set_pose(pose: Dictionary) -> void:
 	# through the floor.
 	var ho: Vector3 = pose.get(&"hips_offset", Vector3.ZERO)
 	var hy: float = (rest[&"hips"] as Vector3).y
-	ho = Vector3(ho.x, maxf(ho.y * leg_k, minf(1.4 * S - hy, ho.y)) if ho.y < 0.0 else ho.y, ho.z * leg_k)
+	if not pose.has(&"hips_abs"):           # a pose with it has measured the hips on this rig already
+		ho = real_hips(ho, leg_k, hy)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r"):
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)

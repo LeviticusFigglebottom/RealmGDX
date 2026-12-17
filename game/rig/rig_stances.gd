@@ -151,7 +151,7 @@ const BOW_NOCK := {hips = Vector3(0, -30, 0), torso = Vector3(0, -26, 0), head =
 ## body stays side-on (the follow-through).
 const BOW_LOOSED := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 66, 0),
 	l = {fist = Vector3(8.4, 6.5, 4.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.961, 0.0, -0.276), out = Vector3(1.0, 0.0, 0.0)},
-	r = {wrist = Vector3(-7.8, 7.6, 1.4), out = Vector3(0.0, 0.0, 1.0), pole = Vector3(-0.8, -0.3, -0.5)}}
+	r = {wrist = Vector3(-8.2, 6.8, -0.4), out = Vector3(0.0, 0.0, 1.0), pole = Vector3(-0.8, -0.3, -0.5)}}
 
 ## Riding (combat-anim round two; RigAnimator._ride_pose): the rein fists low before the belt over the pommel,
 ## close together, knuckles forward. What the right hand holds is carried low along her off shoulder, point
@@ -277,14 +277,14 @@ const ATTACKS := {
 	# With arms this short no two-handed grip can be raised clear of the face (combat-anim; the old key held the
 	# fists before the chin and crossed the face from the left three-quarter).
 	&"heavy_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
-		r = {fist = Vector3(-8.0, 10.2, 1.0), fwd = Vector3(-0.3, 0.6, -0.74), up = Vector3(-0.46, -0.77, -0.44)},
+		r = {fist = Vector3(-8.4, 10.0, -0.2), fwd = Vector3(-0.3, 0.6, -0.74), up = Vector3(-0.46, -0.77, -0.44)},
 		l = {wrist = Vector3(7.6, 0.8, 0.6), out = Vector3(1.0, 0.0, 0.3)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-1.8, 4.6, 5.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.29, 0.67, -0.68)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
 		r = {fist = Vector3(-3.0, 4.2, 5.4), fwd = Vector3(0.94, -0.10, 0.30), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_thrust_wind": {hips = Vector3(0, -18, 0), torso = Vector3(0, -38, 0), head = Vector3(0, 48, 0),
-		r = {fist = Vector3(-5.2, 3.6, 5.2), fwd = Vector3(0.985, 0.10, 0.15), up = Vector3(0.0, 1.0, 0.0)}},
+		r = {fist = Vector3(-5.2, 2.9, 5.0), fwd = Vector3(0.985, 0.06, 0.15), up = Vector3(0.0, 1.0, 0.0)}},
 	&"heavy_thrust_mid": {hips = Vector3(0, -18, 0), torso = Vector3(4, -36, 0), head = Vector3(-2, 46, 0),
 		r = {fist = Vector3(-3.2, 3.7, 5.4), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(-0.1, 0.8, -0.6)}},
 	&"heavy_thrust_end": {hips_offset = Vector3(0, -0.5, 1.2), hips = Vector3(0, -18, 0), torso = Vector3(8, -34, 0), head = Vector3(-6, 44, 0),

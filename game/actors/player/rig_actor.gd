@@ -196,6 +196,8 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
+	anim.leg_k = rig.leg_k
+	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	fsm.state_changed.connect(_on_fsm_state)
 	anim.event.connect(_on_anim_beat)
 	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),

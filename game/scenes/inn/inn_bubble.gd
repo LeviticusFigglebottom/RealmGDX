@@ -226,7 +226,9 @@ func spawn_npcs(mat: Material, glow: Material) -> void:
 			continue
 		var ex: Dictionary = store.extra.get(id, {})
 		var look := StringName(ex.get("look", ""))
-		var desc := _figure_for(look)
+		var desc := InnGuest.desc(_key_of(id))          # people lane: a body and face like everybody else's
+		if desc.is_empty():
+			desc = _figure_for(look)
 		var npc: RigActor = NpcT.new()
 		npc.actor_id = id
 		npc.name = "Npc_%s" % store.first_name(id)

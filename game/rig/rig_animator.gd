@@ -82,6 +82,8 @@ var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by R
 var death_weight := 0.6       # the felling blow's weight: < 1 crumples at the knees, >= 1 throws the body back
 var last_hit_strength := 0.6  # the last hit_react strength
 # ---- riding inputs (combat-anim round two; HorseBody sets them each tick while carrying the rider) ----
+var leg_k := 1.0              # this body's legs against the board's, and its hips at rest (m): RigActor sets them
+var hips_rest := 0.5625
 var ride := false             # astride a mount: the ride pose takes the seat (not `sit`: a rider is not sitting)
 var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | gallop | back
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
@@ -1051,7 +1053,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 	# The limbs: the clip over everything (its first key fades in from what the body was doing, its last hands over
 	# to the seat or to standing, which the layers beneath already hold).
 	var w := smoothstep(0.0, 0.08, _mclip_t) * (1.0 - smoothstep(length - 0.12, length, _mclip_t))
-	var base_hips: Vector3 = p.get(&"hips_offset", Vector3.ZERO)
+	var base_hips := VoxelRig.real_hips(p.get(&"hips_offset", Vector3.ZERO), leg_k, hips_rest)
 	_blend_into(p, kp, w, false)
 	# The hips' own arc (metres): mounting they wait for the foot in the stirrup, then rise above the seat and
 	# settle; dismounting they rise off it, swing over and drop to standing.
@@ -1070,6 +1072,7 @@ func _mount_layer(p: Dictionary, dt: float) -> void:
 		lift = sin(clampf(u / 0.55, 0.0, 1.0) * PI) * 0.1
 	var hip := Vector3(lerpf(_mclip_from.x, base_hips.x, ax), lerpf(_mclip_from.y, base_hips.y, ay), lerpf(_mclip_from.z, base_hips.z, ax))
 	p[&"hips_offset"] = hip + Vector3(0, lift, 0)
+	p[&"hips_abs"] = Vector3.ONE            # metres on this very rig (VoxelRig.set_pose)
 	if _mclip_t >= length:
 		event.emit(&"mount_seated" if _mclip == &"mount" else &"dismount_land", {})
 		_mclip = &""
