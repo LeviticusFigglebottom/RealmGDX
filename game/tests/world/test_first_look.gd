@@ -6,6 +6,8 @@ extends SceneTree
 ##   FL04  its second key answers it: the line is set aside, the panel goes, play goes on
 ##   FL05  the sun rises in the east and sets in the west; golden before blue, and neither at noon or midnight
 ##   FL06  the Flagon's lamp hangs over its door, dark at noon, lit at dusk, one light and no shadow
+##   FL07  stage directions read as prose, and nothing but speech floats
+##   FL08  a save's place line carries no preset or trigger id
 ##   godot --headless --path game --script res://tests/world/test_first_look.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -37,7 +39,22 @@ func _key(action: StringName) -> void:
 		await process_frame
 
 
+func _words() -> void:
+	var told := {
+		"*Whittles curled pine shavings*": "Wendel whittles curled pine shavings.",
+		"*Rattles his dice* \"Care for a throw?\"": "Wendel rattles his dice: Care for a throw?",
+		"Never near the water.": "Wendel: Never near the water.",
+		"*Fidgets*": "",
+	}
+	var ok := told.keys().all(func(k: String) -> bool: return BarkLabel.told("Wendel", k) == String(told[k]))
+	_gate("FL07", ok and BarkLabel.spoken("*Fidgets*") == "" and BarkLabel.spoken("*Rattles his dice* \"Care for a throw?\"") == "Care for a throw?"
+		and BarkLabel.spoken("Gods' teeth, *hums*") == "Gods' teeth", "barks as prose", told.keys().map(func(k: String) -> String: return BarkLabel.told("Wendel", k)))
+	_gate("FL08", MainMenu.place_line("Galormar (old_empire)") == "Galormar" and MainMenu.place_line("Ulorford (Autosave)") == "Ulorford"
+		and MainMenu.place_line("Ulorford — Tavern Rest") == "Ulorford — Tavern Rest", "place lines")
+
+
 func _run() -> void:
+	_words()
 	ValleyArrival.ask_without_window = true
 	var tmp := OS.get_user_data_dir().path_join("first_look_test_tmp")
 	DoorTest._rm_tree(tmp)

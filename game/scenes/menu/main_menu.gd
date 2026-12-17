@@ -1814,7 +1814,7 @@ func _refresh_title_continue_state() -> void:
 		if l10n_bridge != null:
 			l10n_bridge.unbind_control(_continue_sub_lbl)
 		if has_valid:
-			var lbl := String(latest_valid_save.get("label", "Belorgard")).strip_edges()
+			var lbl := place_line(String(latest_valid_save.get("label", "Belorgard")))
 			if lbl == "":
 				lbl = "Belorgard"
 			var tick_v := int(latest_valid_save.get("tick", 0))
@@ -1830,6 +1830,14 @@ func _refresh_title_continue_state() -> void:
 			_load_btn.text = "Load Journey"
 		elif l10n_bridge != null:
 			l10n_bridge.bind_control(player_slot, _load_btn, "menu.load_game")
+
+
+## A save's label as a player reads it: the place, without the preset or trigger id an autosave files it under
+## ("Galormar (old_empire)" is Galormar).
+static func place_line(label: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\s*\\((?:[a-z0-9_]+|Autosave)\\)\\s*$")
+	return re.sub(label.strip_edges(), "")
 
 
 func _refresh_title_card() -> void:
@@ -2546,7 +2554,7 @@ func _rebuild_load_list_ui() -> void:
 		cvb.add_theme_constant_override(&"separation", 2)
 		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(cvb)
-		var title_s := String(e.get("label", "")).strip_edges()
+		var title_s := place_line(String(e.get("label", "")))
 		if title_s == "":
 			title_s = String(e.get("filename", "Journey")).get_basename()
 		if not ok:

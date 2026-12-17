@@ -22,6 +22,8 @@ const OFF_YAW := 0.30
 const OFF_PITCH := -0.20
 const OFF_DIST := 5.0
 const HURRY_LOOK_PX := 6.0
+const OPEN_BACK_M := 4.5
+const OPEN_FRONT_M := 7.0
 
 ## Without a window nobody can answer the panel, and scripted journeys would stand still before it: there the choice stays
 ## on the card and in the journal. test_first_look.gd sets this to play the whole arrival headless.
@@ -62,7 +64,10 @@ static func is_arriving(valley: Node) -> bool:
 func after_world_ready() -> void:
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	if not is_new_arrival(cfg):
-		queue_free()
+		if String(cfg.get("arrive_at", "")) == "":
+			_open_view.call_deferred()      # a continued journey: the save keeps where the hero stood, not where the lens did
+		else:
+			queue_free()
 		return
 	_clear_evening()
 	placed = _stand()
@@ -74,6 +79,46 @@ func after_world_ready() -> void:
 		settled = false
 		_left = 1.0
 		_offset(ctrl, 1.0)
+
+
+## Turns the lens of a resumed journey to the nearest way that is not against a wall: OPEN_BACK_M clear behind the hero for
+## the boom and OPEN_FRONT_M before him. The yaw it already has wins when it is open.
+func _open_view() -> void:
+	set_process(false)
+	for _i in 3:
+		await get_tree().physics_frame       # the town's bodies are in the space from the next step on
+		if not is_inside_tree():
+			return
+	var ctrl := _ctrl()
+	var a_v: Variant = host.get(&"player_actor")
+	if ctrl != null and a_v is RigActor and is_instance_valid(a_v) and not bool(host.get(&"_in_dungeon")):
+		var a := a_v as RigActor
+		ctrl.cam_yaw = open_yaw(a.get_world_3d().direct_space_state, a.global_position + Vector3.UP * 1.5, ctrl.cam_yaw, [a.get_rid()])
+	queue_free()
+
+
+static func open_yaw(space: PhysicsDirectSpaceState3D, eye: Vector3, want: float, skip: Array[RID]) -> float:
+	var best := want
+	var best_score := -INF
+	for k in 16:
+		var off := float((k + 1) / 2) * (1.0 if k % 2 == 1 else -1.0) * TAU / 16.0
+		var yaw := want + off
+		var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+		var back := _clear(space, eye, -fwd, OPEN_BACK_M, skip)
+		var front := _clear(space, eye, fwd, OPEN_FRONT_M, skip)
+		if back >= OPEN_BACK_M and front >= OPEN_FRONT_M:
+			return wrapf(yaw, -PI, PI)
+		var score := back / OPEN_BACK_M + front / OPEN_FRONT_M - absf(off) * 0.05
+		if score > best_score:
+			best_score = score
+			best = yaw
+	return wrapf(best, -PI, PI)
+
+
+static func _clear(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float, skip: Array[RID]) -> float:
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * reach, 1, skip)
+	var hit := space.intersect_ray(q)
+	return reach if hit.is_empty() else from.distance_to(hit["position"])
 
 
 ## The way from here to the Flagon's door, for a walk that keeps to the road (captures and tests).

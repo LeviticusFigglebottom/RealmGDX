@@ -1345,14 +1345,25 @@ func _build_local_player() -> void:
 	hud.scene = self
 	add_child(hud)
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
-	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
+	bubble.caption.connect(func(t: String, k: String) -> void:
+		# "(Pip: sing)" is a cue for the figure, which acts it; only what reads as prose goes into the log.
+		if not (k == "tell" and t.begins_with("(")):
+			hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		var speaker_name: String = bubble.store.first_name(sid)
-		var plain_t := BarkLabel.plain(t)
+		var said := BarkLabel.spoken(t)
+		bubble.float_barks = true
+		if t.contains("*"):
+			var line := BarkLabel.told(speaker_name, t)
+			if line != "":
+				hud.add_caption(line, "bark")
+			bubble.float_barks = said != ""
+			return
 		# One written copy of a bark: the caption pill when bark captions are on, else the room log (P4 ui).
-		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE)
+		var pill := sound_bank != null and sound_bank.emit_bark_caption(local_slot, &"bark_npc", said, speaker_name, SoundBank.BUS_VOICE)
+		bubble.float_barks = not pill
 		if not pill:
-			hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark"))
+			hud.add_caption("%s: %s" % [speaker_name, said], "bark"))
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and is_inn_activity_open():
 			action_close_inn_activity()

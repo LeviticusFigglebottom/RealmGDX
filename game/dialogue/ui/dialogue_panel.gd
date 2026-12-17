@@ -529,7 +529,10 @@ func show_response(resp: Dictionary) -> void:
 		var t := String(l.text)
 		var safe := t.replace("[", "(")
 		if safe.begins_with("*") and safe.ends_with("*") and safe.count("*") == 2:
-			_history.append({"kind": "emote", "text": safe.trim_prefix("*").trim_suffix("*")})
+			# "Marta hums tunelessly.", not a bare "Hums tunelessly"; a one-word habit is left to the figure to act.
+			var told := BarkLabel.told(_name.text.get_slice(" ", 0), safe)
+			if told != "":
+				_history.append({"kind": "emote", "text": told})
 		else:
 			_history.append({"kind": "line", "text": safe})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))

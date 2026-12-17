@@ -1270,14 +1270,13 @@ static func _box_faces(out: PackedVector3Array, lo: Vector3, hi: Vector3) -> voi
 		out.append(c[q[0]]); out.append(c[q[2]]); out.append(c[q[3]])
 
 
-## Chimney smoke: every chimney's puffs are one MultiMesh of voxel cubes that voxel_smoke.gdshader lifts, drifts
-## with the wind and shrinks away (1 draw call, no shadows, no transparency).
+## Chimney smoke: every chimney's puffs are one MultiMesh of soft cards that voxel_smoke.gdshader lifts, drifts
+## with the wind and thins away (1 draw call, no shadows).
 func _build_smoke(root: Node3D) -> void:
 	if chimneys.is_empty():
 		return
-	const PUFFS := 7
-	var box := BoxMesh.new()
-	box.size = Vector3(0.25, 0.25, 0.25)
+	const PUFFS := 14
+	var box := QuadMesh.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
 	box.material = sm

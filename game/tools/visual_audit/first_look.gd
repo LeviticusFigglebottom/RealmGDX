@@ -231,6 +231,14 @@ func _talk(v: LivingValley) -> void:
 		return
 	await _seconds(2.0)
 	await _save("71_inn_first")
+	if _wants("inncam"):
+		var pc0: PlayerController = sc.get("pc")
+		for va: Array in [[344.5, 0.0, 0.0], [344.5, 0.18, 0.0], [356.5, 0.0, 0.0], [372.5, 0.0, 0.0], [372.5, 0.3, 0.0], [388.5, 0.2, 0.0], [404.5, 0.35, 0.0], [420.5, 0.35, 0.0]]:
+			pc0.actor.global_position = sc.call(&"vpos", Vector3(200.5, 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
+			pc0.cam_yaw = float(va[1]) + PI
+			pc0.actor.face_yaw = float(va[1])
+			await _seconds(1.0)
+			await _save("75_inncam_%03d_%02d" % [int(va[0]), int(float(va[1]) * 100.0)])
 	var b: Object = sc.get("bubble")
 	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
 	var pc: PlayerController = sc.get("pc")
