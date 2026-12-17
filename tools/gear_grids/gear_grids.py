@@ -562,11 +562,35 @@ def main(argv=None):
             cur = open(args.out, encoding="utf-8").read() if os.path.exists(args.out) else ""
             if cur != txt:
                 print(f"STALE: {args.out} differs; run: python3 tools/gear_grids/gear_grids.py export")
-                dbg = os.environ.get("DATA_TOOLS_CI_OUT")
-                if dbg:
-                    os.makedirs(dbg, exist_ok=True)
-                    with open(os.path.join(dbg, "gear_export_debug.json"), "w", encoding="utf-8", newline="\n") as f:
-                        f.write(txt)
+                import re, struct
+                a_l, b_l = cur.splitlines(), txt.splitlines()
+                print(f"DEBUG lines file={len(a_l)} ci={len(b_l)}")
+                item = "?"
+                for ln, (x, y) in enumerate(zip(a_l, b_l)):
+                    m_ = re.match(r'^  "([a-z_]+)": \{$', y)
+                    if m_:
+                        item = m_.group(1)
+                    if x == y:
+                        continue
+                    print(f"DEBUG line {ln} item {item}: file[:100]={x[:100]!r}")
+                    print(f"DEBUG line {ln} item {item}:   ci[:100]={y[:100]!r}")
+                    for key, size in (("facets", 26), ("quads", 8)):
+                        ma, mb = re.search(r'"%s": "([^"]*)"' % key, x), re.search(r'"%s": "([^"]*)"' % key, y)
+                        if not (ma and mb):
+                            continue
+                        ra, rb = base64.b64decode(ma.group(1)), base64.b64decode(mb.group(1))
+                        print(f"DEBUG   {key}: file {len(ra) // size} ci {len(rb) // size}")
+                        shown = 0
+                        for r in range(min(len(ra), len(rb)) // size):
+                            pa, pb = ra[r * size:(r + 1) * size], rb[r * size:(r + 1) * size]
+                            if pa != pb and shown < 6:
+                                fmt = "<12hH" if size == 26 else "<8B"
+                                print(f"DEBUG   {key} #{r}: file {struct.unpack(fmt, pa)} ci {struct.unpack(fmt, pb)}")
+                                shown += 1
+                    for f_, (xa, ya) in enumerate(zip(re.split(r'(?<=,) ', x), re.split(r'(?<=,) ', y))):
+                        if xa != ya and len(xa) < 300:
+                            print(f"DEBUG   part {f_}: file {xa!r} ci {ya!r}")
+                            break
                 return 1
             print(f"OK: {os.path.relpath(args.out, ROOT)} is current")
             return 0
