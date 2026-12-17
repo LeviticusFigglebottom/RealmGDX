@@ -28,6 +28,7 @@ var _tier := "steel"
 var _overview := false
 var _wide: SubViewport                   # overview: the second camera, on the same stage
 var _rows: Array[Image] = []
+var _floor: MeshInstance3D
 
 
 func _initialize() -> void:
@@ -87,6 +88,7 @@ func _stage() -> Node3D:
 	pm.material = fm
 	fl.mesh = pm
 	stage.add_child(fl)
+	_floor = fl
 	return stage
 
 
@@ -153,6 +155,11 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	vm.set_weapon(vitem, vitem.get_meta(&"family", &"blade"))
 	vm.set_shield(WeaponKit.make_shield(shield, _tier) if shield != "" else null)
 	vm.attach_to_camera(cam, true)
+	for i in 600:                   # the sculpted arms take the place of the coarse four-piece ones when they are ready
+		if vm.arm_r != null and vm.arm_r.find_children("*", "MeshInstance3D", false, false).size() <= 3:
+			break
+		vm.update_pose(DT)
+		await process_frame
 	var sheet := Image.create(CELL.x * _cols.size(), CELL.y * 2 + FP_CELL.y, false, Image.FORMAT_RGB8)
 	var bow := arch == "recurve_bow"
 	var shots: Array[Image] = []     # overview: one wide picture per pose, and what he and his gear cover in it
@@ -210,11 +217,16 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 					_tick(actor, vm, 2, item, vitem, 0.0)
 		if _overview:
 			_aim(cam, actor, vm, 0)
-			boxes.append(_aim_wide(actor, 35.0 if shield != "" else -35.0))
-			for i in 2:
-				await process_frame
-			await RenderingServer.frame_post_draw
-			shots.append(_wide.get_texture().get_image())
+			_aim_wide(35.0 if shield != "" else -35.0)
+			for floor_on: bool in [false, true]:      # without the floor: what stands out from the plain sky is him
+				_floor.visible = floor_on
+				for i in 2:
+					await process_frame
+				await RenderingServer.frame_post_draw
+				if floor_on:
+					shots.append(_wide.get_texture().get_image())
+				else:
+					boxes.append(_covered(_wide.get_texture().get_image()))
 		for r in ([2] if _overview else [0, 1, 2]):
 			_aim(cam, actor, vm, r)
 			for i in 2:
@@ -243,24 +255,28 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	await process_frame
 
 
-## Points the overview's camera at him from `yaw` degrees beside straight ahead (- = his right) and gives the rectangle,
-## in its picture, that he and everything he holds cover.
-func _aim_wide(actor: RigActor, yaw: float) -> Rect2:
+## Points the overview's camera at him from `yaw` degrees beside straight ahead (- = his right).
+func _aim_wide(yaw: float) -> void:
 	var cam := _wide.get_child(0) as Camera3D
 	const FAR := 7.5
 	cam.fov = rad_to_deg(2.0 * atan(WIDE_M * 0.5 / FAR))
 	var at := Vector3(0, 1.25, 0.4)
 	cam.global_position = at + Vector3(0, 0.12, 1).normalized().rotated(Vector3.UP, deg_to_rad(yaw)) * FAR
 	cam.look_at(at)
+
+
+## The rectangle, in picture pixels, that differs from the plain sky in the corner.
+func _covered(im: Image) -> Rect2:
+	const STEP := 3
+	var sky := im.get_pixel(2, 2)
 	var box := Rect2()
-	for n: Node in actor.rig.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		if mi.mesh == null or not mi.is_visible_in_tree():
-			continue
-		var bb := mi.get_aabb()
-		for i in 8:
-			var p := cam.unproject_position(mi.global_transform * bb.get_endpoint(i))
-			box = Rect2(p, Vector2.ZERO) if box.size == Vector2.ZERO and box.position == Vector2.ZERO else box.expand(p)
+	var any := false
+	for y in range(0, im.get_height(), STEP):
+		for x in range(0, im.get_width(), STEP):
+			var c := im.get_pixel(x, y)
+			if absf(c.r - sky.r) + absf(c.g - sky.g) + absf(c.b - sky.b) > 0.06:
+				box = box.expand(Vector2(x, y)) if any else Rect2(x, y, 0, 0)
+				any = true
 	return box
 
 

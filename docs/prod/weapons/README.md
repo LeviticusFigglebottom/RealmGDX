@@ -40,7 +40,7 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 ## Tools
 
 - `game/rig/tests/test_weapon_fit.gd`: every weapon and shield in idle, walk, guard, draw and every swing, third and first person. Run with `--fixed-fps 60`; `only=`, `view=3p|1p`, `out=<json>`. It checks grip to palm (2 cm), edge to motion (25 degrees, at the fastest live frame and again where the cut meets somebody in front), thrust line, shield facing, bow aim, staff head up, ground, crossing a shield, and wrist bend (80 degrees, a limit this lane chose and combat-anim's poses meet).
-- `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame.
+- `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the one picture with every item.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
 ## Gates, on this branch with the new body (people fee91415) and poses (combat-anim 7eb96ed5)
@@ -58,6 +58,7 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 ## Frames (`frames/`)
 
+- `overview.jpg` (beside this file): **the owner's picture**, all 15 items in five poses from the front three-quarter with first person below.
 - `sheets/<item>.png`: one per weapon and shield, for the owner. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
 - `halberd_heavy_overhead.png`: the heavy overhead frame by frame; the haft passes beside the head.
 - `valley_third_person.png`, `valley_first_person.png`: sword and shield, halberd, bow at rest and bow drawn, in the live valley.
