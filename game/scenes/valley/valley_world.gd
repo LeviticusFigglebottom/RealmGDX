@@ -284,6 +284,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.

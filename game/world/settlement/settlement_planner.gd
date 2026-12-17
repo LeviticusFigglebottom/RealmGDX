@@ -133,7 +133,7 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 			continue
 		var d: Dictionary = st
 		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
-			"founding_reason": String(d.get("founding_reason", ""))}
+			"founding_reason": str(d.get("founding_reason", ""))}
 		if chronicle.has_method(&"get_site_descriptor"):
 			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
 			if sd is Dictionary and (sd as Dictionary).has("culture"):

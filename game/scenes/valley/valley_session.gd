@@ -1024,7 +1024,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			body = String(body_map.get(deed_kind, "")),
 		})
 		surfaces.submit(player_slot, &"add_map_pin", {
-			pos = Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1),
+			pos = SettlementReasons.pin_pos(self, sid, Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1)),  # B1: region on, the settlement's place
 			label = String(title_map.get(deed_kind, deed_kind)),
 			confidence = 100,
 		})
