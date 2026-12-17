@@ -16,7 +16,8 @@ Schema error codes (always exit 1):
   E03  duplicate action id
   E04  invalid group or context (or duplicate context entry)
   E05  invalid mode or allow_toggle=true on a non-hold action
-  E06  invalid or duplicate default_keys token (must be valid Godot 4 KEY_* / MOUSE_BUTTON_*)
+  E06  invalid or duplicate default_keys token (must be valid Godot 4 KEY_* / MOUSE_BUTTON_*, or a chord
+       of held modifiers and one key: "KEY_CTRL+KEY_F1")
   E07  invalid gamepad token (must be null or valid Godot 4 JOY_BUTTON_* / JOY_AXIS_*)
   E08  two actions in the same context share a default_keys token
   E09  two actions in the same context share a non-null gamepad token
@@ -187,6 +188,21 @@ VALID_MOUSE_BUTTONS: frozenset[str] = frozenset({
 })
 
 VALID_KEY_TOKENS: frozenset[str] = VALID_KEYS | VALID_MOUSE_BUTTONS
+# A chord: one or more held modifiers, then one key, joined by "+" ("KEY_CTRL+KEY_F1"). Loaded by
+# InputBinder.key_token_to_event (modifier flags on the InputEventKey). Used for developer shortcuts.
+CHORD_MODIFIERS: frozenset[str] = frozenset({"KEY_CTRL", "KEY_SHIFT", "KEY_ALT", "KEY_META"})
+
+
+def is_valid_key_token(tok: object) -> bool:
+    """A plain KEY_* / MOUSE_BUTTON_* token, or a chord of distinct modifiers plus one non-modifier key."""
+    if not isinstance(tok, str):
+        return False
+    if "+" not in tok:
+        return tok in VALID_KEY_TOKENS
+    parts = tok.split("+")
+    mods, key = parts[:-1], parts[-1]
+    return (bool(mods) and len(set(mods)) == len(mods) and all(m in CHORD_MODIFIERS for m in mods)
+            and key in VALID_KEYS and key not in CHORD_MODIFIERS)
 
 # Standard Godot 4 @GlobalScope.JoyButton and JoyAxis (plus directional _NEG / _POS axis forms).
 VALID_GAMEPAD_TOKENS: frozenset[str] = frozenset({
@@ -433,7 +449,7 @@ def validate_actions(data: Any, initial_errors: list[SchemaError] | None = None)
             else:
                 seen_local_keys: set[str] = set()
                 for k in dkeys:
-                    if not isinstance(k, str) or k not in VALID_KEY_TOKENS:
+                    if not is_valid_key_token(k):
                         errors.append(SchemaError("E06", label_ref, f"invalid key/mouse token {k!r}"))
                     elif k in seen_local_keys:
                         errors.append(SchemaError("E06", label_ref, f"duplicate key token {k!r} in default_keys"))

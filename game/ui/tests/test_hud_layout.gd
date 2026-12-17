@@ -13,7 +13,8 @@ extends SceneTree
 ##   L8  a floating 3D bark's screen box is reported as crossing a visible HUD card (help / onboarding / story),
 ##       and not once the card hides or the box moves clear (BarkLabel stands back while it crosses one)
 ##   L9  P3 combat feel in the valley HUD: the locked target's bar shows its poise and stays inside the compass
-##       region; a word-only update keeps the poise, a new target clears it; stamina under 25% breathes, above not
+##       region; a word-only update keeps the poise, a new target clears it; stamina under 25% breathes, above not;
+##       a stamina refusal brings a short edge vignette, none under reduced motion
 ##   L10 the valley spell bar (ValleySpellHud, ws6b) sits whole in the spell slot at every test canvas and at the
 ##       smallest and largest HUD text scale, its words and key caps drawn whole, clear of the weapons, the help and
 ##       the vitals; beside the real ValleyHUD the layout audit reports no overlap
@@ -260,6 +261,18 @@ func _run() -> void:
 	vh.call("set_vitals", 1.0, 0.8, 1.0)
 	await _frames(2)
 	ok(low and not bool(vh.call("is_stamina_low")), "L9 stamina at 15% breathes; at 80% it does not", low)
+	vh.call("refuse_stamina")
+	vh.call("tick_hud_effects", 0.05)
+	var vig_on := bool(vh.call("is_stamina_vignette_on"))
+	vh.call("tick_hud_effects", 1.0)
+	var vig_gone := not bool(vh.call("is_stamina_vignette_on"))
+	vh.set("steady_cues", true)
+	vh.call("refuse_stamina")
+	vh.call("tick_hud_effects", 0.05)
+	var vig_steady_off := not bool(vh.call("is_stamina_vignette_on"))
+	vh.set("steady_cues", false)
+	ok(vig_on and vig_gone and vig_steady_off, "L9 a refused action shades the screen edges briefly; never under reduced motion",
+		[vig_on, vig_gone, vig_steady_off])
 	vh.queue_free()
 	await _frames(2)
 

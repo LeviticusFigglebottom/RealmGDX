@@ -570,18 +570,19 @@ func _toast(line: String) -> void:
 		(h as Object).call(&"show_toast", line)
 
 
-## The prompt the local player should read now ("" none): "[E] Dismount", "[E] Mount Bramble", "[E] Harrow's Stable".
+## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
+## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
 	if riding.has(slot):
-		return "[E] %s" % MountData.prompt("dismount")
+		return "[@interact] %s" % MountData.prompt("dismount")
 	var a := _actor(slot)
 	if a == null or terrain == null:
 		return ""
 	for hid: String in (owned.get(slot, {}) as Dictionary).keys():
 		if bool(can_mount(slot, hid)["ok"]):
-			return "[E] %s" % MountData.prompt("mount")
+			return "[@interact] %s" % MountData.prompt("mount")
 	if not stable.is_empty() and Vector2(a.global_position.x - stable_anchor().x, a.global_position.z - stable_anchor().z).length() <= STABLE_REACH_M:
-		return "[E] %s" % String(MountData.stable().get("name", "The Stable"))
+		return "[@interact] %s" % String(MountData.stable().get("name", "The Stable"))
 	return ""
 
 

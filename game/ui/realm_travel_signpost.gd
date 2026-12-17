@@ -29,6 +29,7 @@ signal overlay_closed(slot_id: int, current_scene: String)
 signal journey_recorded(slot_id: int, entry: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 ## The waypost folio is a docked card, never a full-screen form (docs/UI_GODOT_AUDIT_SPEC.md S23): at most this
@@ -752,7 +753,7 @@ func _ensure_ui_built() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.name = "CloseTravelButton"
-	_close_btn.text = "Close [Esc]"
+	_close_btn.text = "Close [%s]" % _KeyCapKit.action_text(&"menu_back")
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
 	_close_btn.add_theme_font_size_override(&"font_size", 12)

@@ -33,6 +33,7 @@ signal event_action_performed(slot_id: int, event_id: String, action_id: String,
 
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 const ArcherySimT := preload("res://combat/archery/archery_militia_sim.gd")
 
 const SCHEMA_FORMAT := "realm_hamlet_living_events/1"
@@ -1224,7 +1225,7 @@ func _build_archery_butts_visual(rec: Dictionary) -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "ArcheryButtsLabel3D"
-		lbl.text = "Archery Butts\n[E] 3-Arrow Fair Shoot"
+		lbl.text = "Archery Butts\n" + _KeyCapKit.prompt_line(&"interact", "3-Arrow Fair Shoot")
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1359,7 +1360,7 @@ func _build_crier_actor_visual() -> Node3D:
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
 		lbl.name = "TownCrierLabel3D"
-		lbl.text = "Town Crier\n[E] Proclamations & Fair News"
+		lbl.text = "Town Crier\n" + _KeyCapKit.prompt_line(&"interact", "Proclamations & Fair News")
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0038
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -1637,11 +1638,7 @@ func update_proximity(world_pos: Vector3, suppressed: bool = false) -> Dictionar
 		var show_prompt := (not suppressed) and (not _modal_open) and (_nearest_event_id != "") and not _is_pause_open()
 		_prompt_panel.visible = show_prompt
 		if show_prompt and _prompt_label != null:
-			_prompt_label.text = "[E] %s · %s (%.1fm)" % [
-				String(near["short_label"]),
-				String(near["prompt_verb"]),
-				_nearest_distance_m,
-			]
+			_prompt_label.text = _KeyCapKit.prompt_line(&"interact", "%s · %s" % [String(near["short_label"]), String(near["prompt_verb"])])
 	return near
 
 
@@ -2583,7 +2580,7 @@ func _refresh_modal() -> void:
 			_modal_action_ids[i] = ""
 			abtn.visible = false
 
-	_modal_footer_label.text = "Slot %d · Fair Actions: %d · [Esc] Close" % [_active_slot_id, int(st["actions_taken"])]
+	_modal_footer_label.text = "Fair actions: %d · [%s] Close" % [int(st["actions_taken"]), _KeyCapKit.action_text(&"menu_back")]
 
 
 func hud_status_summary(slot_id: int = -1) -> String:

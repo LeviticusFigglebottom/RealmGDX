@@ -146,7 +146,12 @@ static func event_text(ev: InputEvent, pad: bool = false) -> String:
 		var k := ev as InputEventKey
 		var code := k.physical_keycode if int(k.physical_keycode) != 0 else k.keycode
 		var txt := OS.get_keycode_string(code)
-		return String(KEYCAP_WORDS.get(txt, txt))
+		txt = String(KEYCAP_WORDS.get(txt, txt))
+		# A chord (a developer shortcut such as Ctrl+F1) names its held modifiers first.
+		for m: Array in [[k.meta_pressed, "Meta"], [k.alt_pressed, "Alt"], [k.shift_pressed, "Shift"], [k.ctrl_pressed, "Ctrl"]]:
+			if bool(m[0]) and txt != m[1]:
+				txt = "%s+%s" % [m[1], txt]
+		return txt
 	if ev is InputEventMouseButton:
 		return String(MOUSE_TOKENS.get(int((ev as InputEventMouseButton).button_index), ""))
 	return ""
