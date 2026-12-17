@@ -369,7 +369,7 @@ func _run() -> void:
 	for e: Variant in hr_errs:
 		hr_hit = hr_hit or String(e).contains("not on the valley's edge")
 	_check(_consumer_contract(cut_hr, inputs["rules"]) != "" and hr_hit, "[RGN-I2] the check and validator rule 6c bite: highroads turned to lanes are refused", str(hr_errs))
-	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
+	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node on the bounds, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
 
 	# ---------------------------------------------------------------- H. purity of the sources
 	var forbidden := RegEx.new()
@@ -412,6 +412,7 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 		if String(ex["kind"]) == "road":
 			gates[String(ex["id"])] = true
 	var edges := {}
+	var half := float(plan["bounds"]["half_m"])
 	for nd: Dictionary in plan["nodes"]:
 		var id := String(nd["id"])
 		var k := String(nd["kind"])
@@ -419,6 +420,10 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 			out += "node %s kind %s; " % [id, k]
 		if k == edge_kind:
 			edges[id] = true
+			# RegionDesign runs a highroad on out of the valley square to the side its edge node lies on (within 1 m).
+			var p: Vector2 = nd["pos"]
+			if absf(absf(p.x) - half) > 0.01 and absf(absf(p.y) - half) > 0.01:
+				out += "edge node %s at %s is not on the bounds; " % [id, str(p)]
 		if k == gate_kind and not gates.has(id):
 			out += "gate node %s is no road exit; " % id
 	for rd: Dictionary in plan["roads"]:

@@ -190,7 +190,9 @@ apart; on a bridge the road is straight and square to the river.
 - Walking the highroads: a highroad is cut into several roads wherever another road joins it (at a `junction_N`
   node). Every region road with a basin road exit's id at an end is a highroad, and following region highroads from
   that gate through the junctions ends on an `edge` node; each gate reaches an edge node of its own (rule 6c). The
-  paged world relies on this (`RegionDesign.highroad_from`).
+  paged world relies on this (`RegionDesign.highroad_from`). The walk takes, at each node, the first unused region
+  highroad in `roads` order that ends there; rule 6c walks the same way. An edge node lies exactly on the bounds
+  (`|x|` or `|z|` equals `bounds.half_m`); the paged world runs the highroad on outward from it (test RGN-I1).
 - Lanes join a highroad only at a node, never at a gate. A trail (planner revision 2) may carry a bridge (a
   footbridge: `half_width` is the trail's plus 0.5 m).
 
