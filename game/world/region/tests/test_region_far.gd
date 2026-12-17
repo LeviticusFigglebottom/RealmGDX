@@ -97,7 +97,10 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var c: Vector2 = st["pos"]
 	var y := float(st["y"])
 	var owner := rg.block_at(c.x, c.y)
-	var bit := 1 << (owner.at.y * RegionGrid.BLOCKS + owner.at.x)
+	var run: RegionPager.SiteRun = owner.runs[0]
+	var folded := func(m: ShaderMaterial) -> bool:
+		var lm: PackedInt32Array = m.get_shader_parameter(&"live_mask")
+		return lm.size() == 4 and (lm[run.slot >> 5] >> (run.slot & 31)) & 1 != 0
 	var fs: MeshInstance3D = rg.far_sites.get(owner.page.id)
 	var fmat: ShaderMaterial = fs.mesh.surface_get_material(0) if fs != null else null
 	var fv := (fs.mesh as ArrayMesh).surface_get_array_len(0) if fs != null else 0
@@ -108,7 +111,7 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	for u: int in reads:
 		read_max = maxi(read_max, u)
 		read_sum += u
-	_ok(fs != null and fs.visible and fs.is_inside_tree() and owner.state == RegionPager.IDLE and int(fmat.get_shader_parameter(&"live_mask")) & bit == 0,
+	_ok(fs != null and fs.visible and fs.is_inside_tree() and owner.state == RegionPager.IDLE and not folded.call(fmat),
 		"the farmstead's stand-in %s is in the tree %d ms after the far ground, before its block is live (block %s; %d vertices, box %s to %s, %.0f ms on a worker; prefab surfaces read back in %d main-thread steps, %d us at most, %d us in all)" % [
 		fs.name if fs != null else "-", Time.get_ticks_msec() - t0, owner.state, fv, box.position, box.end, float(rg.far_stats.get("site_ms", 0.0)), reads.size(), read_max, read_sum])
 	# Massing: the stand-in rises over the yard to the buildings' roofs and its top at the yard is the yard's level.
@@ -118,12 +121,12 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var na: PackedVector3Array = (fs.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL] if fs != null else PackedVector3Array()
 	var hp: Vector2 = (st["parts"] as Array)[0]["pos"]
 	for k in va.size():
-		if na[k] == Vector3.UP and Vector2(va[k].x, va[k].z).distance_to(hp) < 3.0:
+		if na[k].y > 0.99 and Vector2(va[k].x, va[k].z).distance_to(hp) < 3.0:
 			hi_house = maxf(hi_house, va[k].y)
-		if na[k] == Vector3.UP and absf(va[k].y - y) < 0.001:
+		if na[k].y > 0.99 and absf(va[k].y - (y - RegionSites.FAR_YARD_SINK)) < 0.001:
 			at_yard += 1
-	_ok(hi_house > y + 3.0 and at_yard > 0, "the stand-in stands up to %.2f m over the house (%.2f m over the yard) and lies at the yard's level (%.2f m) over the yard (%d vertices)" % [hi_house, hi_house - y, y, at_yard])
-	var bits := PackedInt32Array([owner.at.y * RegionGrid.BLOCKS + owner.at.x])
+	_ok(hi_house > y + 3.0 and at_yard > 0, "the stand-in stands up to %.2f m over the house (%.2f m over the yard) and lies %.2f m under the yard's level (%.2f m) over the yard (%d vertices)" % [hi_house, hi_house - y, RegionSites.FAR_YARD_SINK, y, at_yard])
+	var bits := PackedInt32Array([run.slot])
 	var a1 := rg.sites_kit.far_arrays([st], bits)
 	var a2 := rg.sites_kit.far_arrays([st], bits)
 	_ok(_sha(a1) == _sha(a2) and (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == fv, "the stand-in is the same made twice (%s)" % _sha(a1))
@@ -149,34 +152,36 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	for r: Dictionary in [old, new]:
 		(r["node"] as Node).free()
 		(r["body"] as Node).free()
-	# Live: the block's site is merged, its stand-in folded away in the same step; let go: the stand-in is back.
+	# Live: the site is merged, its stand-in folded away in the step that commits it; let go: the stand-in is back.
 	at[0] = Vector3(c.x, y + 2.0, c.y)
 	t0 = Time.get_ticks_msec()
 	var both := 0                            # frames with the site drawn live and its stand-in unfolded
 	var none := 0                            # frames with neither
-	while Time.get_ticks_msec() - t0 < 600000 and owner.state != RegionPager.LIVE:
+	var sname := NodePath("Site_%s" % String(st["id"]))
+	while Time.get_ticks_msec() - t0 < 600000 and run.state != RegionPager.LIVE:
 		await process_frame
-		var live := owner.root != null and owner.root.is_inside_tree()
-		var shown := fs.visible and int(fmat.get_shader_parameter(&"live_mask")) & bit == 0
+		var live := owner.root != null and owner.root.get_node_or_null(sname) != null
+		var shown: bool = fs.visible and not folded.call(fmat)
 		both += 1 if live and shown else 0
 		none += 1 if not live and not shown else 0
-	var sn := owner.root.get_node_or_null(NodePath("Site_%s" % String(st["id"]))) if owner.root != null else null
+	var t_site := Time.get_ticks_msec() - t0
+	var sn := owner.root.get_node_or_null(sname) if owner.root != null else null
 	var sd: Array = rg.stats.get("site_draws", [])
 	var steps: Array = rg.stats.get("site_step_us", [])
 	var masks: Array = rg.stats.get("site_mask_us", [])
 	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= 2 and not sd.is_empty() and int(sd[-1]) > 0,
-		"the live farmstead draws %d call(s) (%s; per block task %s, negative: not merged)" % [_site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
-	_ok(both == 0 and none == 0 and (int(fmat.get_shader_parameter(&"live_mask")) & bit) != 0 and not fs.visible,
-		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site body steps %s us, stand-in steps %s us" % [both, none, str(steps), str(masks)])
+		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
+	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
+		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
 	var worst_step := 0
 	for u2: int in steps + masks:
 		worst_step = maxi(worst_step, u2)
 	_ok(worst_step < 1000, "the site's main-thread steps stay in microseconds (worst %d us)" % worst_step)
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 120000 and (owner.state != RegionPager.IDLE or not rg._commit.is_empty()):
+	while Time.get_ticks_msec() - t0 < 120000 and (rg._all_blocks.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.IDLE) or not rg._commit.is_empty()):
 		await process_frame
-	_ok(owner.state == RegionPager.IDLE and fs.visible and int(fmat.get_shader_parameter(&"live_mask")) & bit == 0, "let go: the stand-in is back (visible %s, mask %d)" % [fs.visible, int(fmat.get_shader_parameter(&"live_mask"))])
+	_ok(owner.state == RegionPager.IDLE and fs.visible and not folded.call(fmat), "let go: the stand-in is back (visible %s, mask %s)" % [fs.visible, str(fmat.get_shader_parameter(&"live_mask"))])
 
 
 func _run() -> void:

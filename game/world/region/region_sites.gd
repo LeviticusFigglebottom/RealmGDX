@@ -45,9 +45,11 @@ const HOUSE_AT := Vector2(-5.5, -5.0)
 const BYRE_AT := Vector2(6.0, -5.5)
 
 ## The far stand-in of a site (PADS.md section 9): a coloured height field of everything the site stands up, in cells
-## of FAR_GRID m, from the yard's level (or the parts' own tops) down to FAR_BASE under it.
+## of FAR_GRID m, from the parts' own tops down to FAR_BASE under the yard; its yard lies FAR_YARD_SINK under the
+## yard's level, so that while the block is live and the site still to come it stays under the live yard.
 const FAR_GRID := 0.5
 const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
+const FAR_YARD_SINK := 0.25
 const FAR_YARD := "#8c6e48"            # the YARD ground's second shade (voxel_terrain_mesher.gd), the stand-in's yard
 
 var _prefabs := {}                     # "kind|type|seed" -> prefab (VoxelCraft), shared by the block tasks
@@ -55,11 +57,12 @@ var _mutex := Mutex.new()
 var _key_locks := {}                   # key -> Mutex held while that prefab grows
 var _src_hash := "-"                   # the craft cache's source hash ("-": not read yet)
 var grow_ms := {}                      # key -> worker ms it took to grow or read (PADS.md)
+var grow_delay_ms := 0                 # tests only: every growth takes this much longer
 ## The prefabs' surfaces as mesh arrays, read back once a world on the main thread (reading a mesh goes through the
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
-var _ready := false
+var _ready := {}                       # key -> true once its surfaces are all read
 
 
 ## How far a pad can change a cell from its centre along each axis (m): its extent, its apron, the cell pass's
@@ -469,6 +472,8 @@ func prefab(part: Dictionary) -> Dictionary:
 	job._specs = [part.duplicate(true)]
 	job.built.resize(1)
 	job._grow(0)
+	if grow_delay_ms > 0:
+		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	var out: Dictionary = job.built[0]
 	_mutex.lock()
 	_src_hash = src
@@ -487,21 +492,14 @@ func warm(sites: Array) -> void:
 			prefab(p)
 
 
-## Main thread: the surface reads still to do, one [key, surface index] a step, for every prefab grown so far (in
-## key order). RegionPager runs them as steps once the warm-up task has grown the plan's prefabs.
-func read_plan() -> Array:
-	var out: Array = []
+## Surfaces of a grown prefab's mesh (0 when it has none): RegionPager reads each in a main-thread step.
+func surface_count(key: String) -> int:
 	_mutex.lock()
-	var ks := _prefabs.keys()
-	ks.sort()
-	for k: String in ks:
-		var pf: Dictionary = _prefabs[k]
-		if _surfs.has(k) or pf.is_empty() or pf.get("mesh") == null:
-			continue
-		for si in (pf["mesh"] as ArrayMesh).get_surface_count():
-			out.append([k, si])
+	var pf: Dictionary = _prefabs.get(key, {})
 	_mutex.unlock()
-	return out
+	if pf.is_empty() or pf.get("mesh") == null:
+		return 0
+	return (pf["mesh"] as ArrayMesh).get_surface_count()
 
 
 ## Main thread only: reads one surface of a prefab back from the rendering server. Its cost is that of the prefab's
@@ -521,16 +519,19 @@ func read_surface(key: String, si: int) -> void:
 	_mutex.unlock()
 
 
-## Main thread, after the last read: from now on block tasks merge their sites.
-func mark_ready() -> void:
+## Main thread, after a prefab's last read: sites that need it may merge it from now on.
+func mark_key_ready(key: String) -> void:
 	_mutex.lock()
-	_ready = true
+	_ready[key] = true
 	_mutex.unlock()
 
 
-func is_ready() -> bool:
+## True when every prefab of `st` has grown and been read back.
+func site_ready(st: Dictionary) -> bool:
 	_mutex.lock()
-	var r := _ready
+	var r := true
+	for p: Dictionary in st["parts"]:
+		r = r and _ready.has(CraftJob.key_of(p))
 	_mutex.unlock()
 	return r
 
@@ -551,7 +552,7 @@ static func part_xf(p: Dictionary) -> Transform3D:
 ## it (buildings, props, hedge and posts). Safe on a worker: it reads only the site, its prefabs and a craft of its
 ## own. Returns {node, body, tris, ms, merged, draws}; the caller hangs `node` under the block's root and commits `body`
 ## in a step.
-## Once the prefabs' surfaces are read (`is_ready`) and `merge` is on, every part and the hedge go into one mesh per
+## Once the prefabs' surfaces are read (`site_ready`) and `merge` is on, every part and the hedge go into one mesh per
 ## material: "SiteMesh" (the voxel material, casting shadows) and "SiteGlow" (the glow material, no shadows), 2 draw
 ## calls a site whatever its size. Before that (a block wanted before the warm-up and its reads are done) each part is
 ## its own MeshInstance3D sharing the prefab's mesh, and the hedge one more, as before.
@@ -560,7 +561,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
 	var faces := PackedVector3Array()
-	var merged := visuals and merge and is_ready()
+	var merged := visuals and merge and site_ready(st)
 	var batch := Kit.Batch.new()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -686,8 +687,8 @@ func chimneys(st: Dictionary) -> Array[Vector3]:
 ## FAR_GRID cells of everything it stands up (its parts' own faces and its hedge, read from their meshes: the top
 ## of each cell and its colour, the colour of the walls in it), its yard at the yard's level in the YARD ground's
 ## colour, and sides down to FAR_BASE under the yard. Any kind of site: it reads only the contract's parts, hedge,
-## posts, pos, half and y. UV.x carries `bidx[i]`, the index in its page of the block that owns site i (4 * bz + bx),
-## for far_site.gdshader to fold the site away while that block is live. Needs `is_ready()`; deterministic.
+## posts, pos, half and y. UV.x carries `bidx[i]`, site i's slot among its page's sites (0..127), for far_site.gdshader
+## to fold the site away while it is live. Needs `site_ready` for every site; deterministic.
 func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
@@ -726,11 +727,11 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 				if k < 0:
 					k = top.size()
 					cells[key] = k
-					top.append(y)
+					top.append(y - FAR_YARD_SINK)
 					tc.append(Color(yard.r, yard.g, yard.b, 1.0))
 					sc.append(Color(0, 0, 0, 0))
 				elif top[k] <= y + 0.05:
-					top[k] = y
+					top[k] = y - FAR_YARD_SINK
 					tc[k] = Color(yard.r, yard.g, yard.b, 1.0)
 		_far_mesh(cells, top, tc, sc, y - FAR_BASE, float(bidx[si]), v, nr, cl, uv, ix)
 	var arrays: Array = []
@@ -861,7 +862,7 @@ static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColo
 			var z0 := float(j) * g
 			var z1 := z0 + g
 			for s4 in 4:
-				var nk := key + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4]
+				var nk: Vector2i = key + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4]
 				var yb := float(tops[nk][0]) if tops.has(nk) else base
 				if yb >= y - 0.001:
 					continue
