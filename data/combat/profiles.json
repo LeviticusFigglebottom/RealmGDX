@@ -731,7 +731,7 @@
       "poise_mult": 1.0,
       "parry_mult": 1.0,
       "reach_m": 1.55,
-      "thrust_reach_m": 1.75,
+      "thrust_reach_m": 1.7,
       "note": "Family baseline; default slot 2."
     },
     {
@@ -742,7 +742,7 @@
       "frame_mult": 1.08,
       "poise_mult": 0.97,
       "parry_mult": 1.1,
-      "reach_m": 1.7,
+      "reach_m": 1.75,
       "thrust_reach_m": 1.85,
       "note": "AP 0.45. Two-handed pole-hammer (polearm row, heavy timing)."
     },
@@ -754,7 +754,7 @@
       "frame_mult": 0.78,
       "poise_mult": 0.65,
       "parry_mult": 2.0,
-      "reach_m": 1.35,
+      "reach_m": 1.4,
       "thrust_reach_m": 1.5,
       "note": "The quick end of the family: two-handed sword timing."
     },
@@ -767,7 +767,7 @@
       "poise_mult": 1.0,
       "parry_mult": 1.0,
       "reach_m": 1.85,
-      "thrust_reach_m": 2.0,
+      "thrust_reach_m": 1.95,
       "note": "Family baseline."
     },
     {
@@ -778,7 +778,7 @@
       "frame_mult": 1.15,
       "poise_mult": 1.7,
       "parry_mult": 0.85,
-      "reach_m": 1.95,
+      "reach_m": 2.0,
       "thrust_reach_m": 2.1
     },
     {

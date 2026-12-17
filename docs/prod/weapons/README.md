@@ -43,16 +43,16 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the one picture with every item.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
-## Gates, on this branch with the new body (people fee91415) and poses (combat-anim 7eb96ed5)
+## Gates, on this branch with the new body (people fee91415) and poses (combat-anim 80fc3e66)
 
 | Gate | Result |
 |---|---|
-| `test_weapon_fit` | 747 of 748; left: great Dane axe light thrust, point 25 degrees off its motion (limit 25) |
+| `test_weapon_fit` | 748/748, third and first person |
+| `test_shoulder_attach` (combat-anim's) | 302/302 |
 | gear clearance (`kit=soldier`) | 1 pair past the limit (22 before): longsword 1.5 voxels into the right upper arm, light swing frame 4 |
+| `test_swing_contact`, `test_rig` | 30/30, 174/174 |
 | `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
-| `test_swing_contact` | 29 of 30: heavy right passes 5.7 cm from the mark at 1.00 m (limit 5) |
-| `test_rig` hit zones | 2 fail: heavy right 14 cm from the torso box, heavy thrust lands on the leg box |
-| `profiles.py check`, its pytest | 0 errors, 19/19 |
+| `profiles.py check`, its pytest, `test_combat_profiles` | 0 errors, 19/19, 41/41 |
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
@@ -65,7 +65,5 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 ## Known faults in the sheets
 
-- Two-handed weapons, wind-up of the right cut: the left arm comes out of the chest, not the shoulder (arm reach and pose: combat-anim with people).
-- Bow at full draw and loosing, from the side: the upper arms sit off the shoulders.
-- Halberd, spear and warhammer at rest in first person show a small head, edge on.
+- Halberd, spear and warhammer at rest are carried level, and in first person show a small head, edge on (combat-anim is making an upright carry).
 - In first person the two-handers leave the view at the follow-through.

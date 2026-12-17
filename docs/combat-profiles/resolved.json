@@ -459,7 +459,7 @@
         "family": "two_hand_heavy",
         "profile": "tp",
         "reach_m": 1.55,
-        "thrust_reach_m": 1.75,
+        "thrust_reach_m": 1.7,
         "arc_deg": 150,
         "light": {
           "w": 26,
@@ -520,7 +520,7 @@
         "family": "two_hand_heavy",
         "profile": "fp",
         "reach_m": 1.55,
-        "thrust_reach_m": 1.75,
+        "thrust_reach_m": 1.7,
         "arc_deg": 150,
         "light": {
           "w": 19,
@@ -576,7 +576,7 @@
         "weapon_id": "wpn.polearm.lucerne",
         "family": "two_hand_heavy",
         "profile": "tp",
-        "reach_m": 1.7,
+        "reach_m": 1.75,
         "thrust_reach_m": 1.85,
         "arc_deg": 150,
         "light": {
@@ -637,7 +637,7 @@
         "weapon_id": "wpn.polearm.lucerne",
         "family": "two_hand_heavy",
         "profile": "fp",
-        "reach_m": 1.7,
+        "reach_m": 1.75,
         "thrust_reach_m": 1.85,
         "arc_deg": 150,
         "light": {
@@ -694,7 +694,7 @@
         "weapon_id": "wpn.blade.long",
         "family": "two_hand_heavy",
         "profile": "tp",
-        "reach_m": 1.35,
+        "reach_m": 1.4,
         "thrust_reach_m": 1.5,
         "arc_deg": 150,
         "light": {
@@ -755,7 +755,7 @@
         "weapon_id": "wpn.blade.long",
         "family": "two_hand_heavy",
         "profile": "fp",
-        "reach_m": 1.35,
+        "reach_m": 1.4,
         "thrust_reach_m": 1.5,
         "arc_deg": 150,
         "light": {
@@ -813,7 +813,7 @@
         "family": "polearm",
         "profile": "tp",
         "reach_m": 1.85,
-        "thrust_reach_m": 2.0,
+        "thrust_reach_m": 1.95,
         "arc_deg": 150,
         "light": {
           "w": 20,
@@ -868,7 +868,7 @@
         "family": "polearm",
         "profile": "fp",
         "reach_m": 1.85,
-        "thrust_reach_m": 2.0,
+        "thrust_reach_m": 1.95,
         "arc_deg": 150,
         "light": {
           "w": 14,
@@ -924,7 +924,7 @@
         "weapon_id": "wpn.polearm.halberd",
         "family": "polearm",
         "profile": "tp",
-        "reach_m": 1.95,
+        "reach_m": 2.0,
         "thrust_reach_m": 2.1,
         "arc_deg": 150,
         "light": {
@@ -979,7 +979,7 @@
         "weapon_id": "wpn.polearm.halberd",
         "family": "polearm",
         "profile": "fp",
-        "reach_m": 1.95,
+        "reach_m": 2.0,
         "thrust_reach_m": 2.1,
         "arc_deg": 150,
         "light": {
