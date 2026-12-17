@@ -85,6 +85,15 @@ func _initialize() -> void:
 			"out": _out = kv[1]
 			"frames": _frames = kv[1] == "1"
 			"timeout": _timeout_s = float(kv[1])
+			"gate": _face_gate = kv[1] == "1"
+			"set":                       # try a number without touching the data: set=one_hand_shield.tp.stamina.light:16,...
+				for one: String in kv[1].split(",", false):
+					var at := (CombatProfiles.doc().get("families", {}) as Dictionary)
+					var path := one.get_slice(":", 0).split(".")
+					for i in path.size() - 1:
+						at = at[path[i]] as Dictionary
+					at[path[path.size() - 1]] = float(one.get_slice(":", 1))
+					_note("set %s" % one)
 			"wall": _wall_s = float(kv[1])
 			"view":
 				_views = kv[1].split(",", false)
@@ -455,6 +464,8 @@ func _fight(policy: String, run: int) -> Dictionary:
 
 
 var _relock_at := 0.0
+const FACE_RAD := 0.7
+var _face_gate := true           # gate=0: the script as it was before round six
 
 
 ## How far off the hero's facing this foe stands, degrees.
@@ -721,6 +732,9 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			var safe := threat.is_empty() or float(threat.get("windup_sec", 0.5)) * (1.0 - float(threat.get("windup_frac", 0.0))) > 0.6
 			go = safe and (opening or (calm and _rand(run, 6) < 0.06) or (calm and bool(tgt.get("ranged_foe", false)))) and stam > 25.0
 			heavy = st == "staggered" or (opening and stam > 60.0 and _rand(run, 7) < 0.3)
+	# Nobody who looks at his foe cuts at one behind his back: new and skilled wait until the body has come round.
+	if _face_gate and policy != "careless" and absf(angle_difference((a as Node3D).rotation.y, atan2(to.x, to.z))) > FACE_RAD:
+		go = false
 	if not go:
 		return
 	a.call("command", &"attack_press", {"dir": &"auto"})

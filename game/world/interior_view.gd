@@ -4,23 +4,23 @@ extends RefCounted
 ## Hollowbone Barrow, usable by any merged voxel interior whose material comes from here).
 ##
 ## A host that owns an interior makes one, draws the interior's mesh with `material()` / `glow_material()`, and sets
-## PlayerController.interior to it while the hero is inside (null again when he leaves). The controller then stands
-## the lens above and behind him, looking down into the room, without the wall probes of the open-air camera, and
-## calls `follow` every frame; the materials drop the walls in between. First person and aiming are as everywhere.
+## PlayerController.interior to it while the hero is inside (null again when he leaves). The controller then keeps its
+## usual third-person camera on this view's shorter boom and calls `follow` every frame; the materials drop the post or
+## beam that stands between the lens and the fight. Where a narrow place leaves no room behind him the controller raises
+## the lens, and only then are the near walls cut away. First person and aiming are as everywhere.
 ## One view per material: two third-person heroes in one interior would need a material each.
 
 const SHADER := preload("res://world/interior_cut.gdshader")
 const RATE := 8.0
 
-var boom := 6.6                  # metres
-var fov := 48.0                  # a longer lens than outdoors: upright walls stay upright in the frame
-var pitch := -0.66               # radians; the resting look down
-var pitch_min := -1.05
-var pitch_max := -0.42
-var side_angle := 0.85           # a locked fight: radians off the hero-foe line
+var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
+var raised_boom := 5.6           # the last resort in a narrow passage: above him, looking down
+var raised_pitch := -0.88        # radians
+var side_angle := 0.85           # the raised view in a locked fight: radians off the hero-foe line
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
+var high := 0.0                  # 0 the usual view .. 1 raised: how much of the near walls is cut away
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
 ## a cold one behind the fight for the rim, a faint warm one from the lens. The room itself stays dark.
@@ -133,7 +133,7 @@ func frame_group(hero: Vector3, rows: Array, locked_id: String, face_yaw := INF)
 
 
 ## `on`: the lens is in this view now. The walls fade out and in over about 0.2 s (dt <= 0: at once).
-func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe: Vector3 = Vector3.INF) -> void:
+func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe: Vector3 = Vector3.INF, raised := false) -> void:
 	for n: Node3D in [_rim, _fill, _key, _under]:
 		if is_instance_valid(n):
 			n.visible = on
@@ -145,14 +145,33 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 	_track_room(hero_feet, dt)
 	var want := 1.0 if on else 0.0
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
+	var up := 1.0 if raised else 0.0
+	high = move_toward(high, up, 4.0 * dt) if dt > 0.0 else up
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:
 			m.set_shader_parameter(&"cut", cut)
+			m.set_shader_parameter(&"high", high)
 			if not rooms.is_empty():
 				m.set_shader_parameter(&"room_lo", Vector2(_room.position.x, _room.position.z))
 				m.set_shader_parameter(&"room_hi", Vector2(_room.end.x, _room.end.z))
 			m.set_shader_parameter(&"hero", hero_feet)
 			m.set_shader_parameter(&"foe", foe if foe.is_finite() else hero_feet + Vector3(0.0, 1.0, 0.0))
+
+
+## True when the hero at `feet` stands in an open room (false in a passage or a burrow's mouth).
+func in_room(feet: Vector3) -> bool:
+	for r: AABB in rooms:
+		if r.grow(0.1).has_point(feet + Vector3(0.0, 0.5, 0.0)):
+			return true
+	return false
+
+
+## True when `p` stands in the open room the hero at `feet` is in (never in a passage, never in the next room).
+func same_room(feet: Vector3, p: Vector3) -> bool:
+	for r: AABB in rooms:
+		if r.grow(0.1).has_point(feet + Vector3(0.0, 0.5, 0.0)):
+			return r.grow(-0.15).has_point(p)
+	return false
 
 
 ## The lit box glides from room to room as he walks; in a passage it is the passage about him and the rooms it joins

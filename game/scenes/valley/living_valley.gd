@@ -3103,6 +3103,8 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
 	if tuned.get("reach_m", null) != null:
 		reach = float(tuned["reach_m"])
+	if swing_dir == &"thrust" and tuned.get("thrust_reach_m", null) != null:
+		reach = float(tuned["thrust_reach_m"])     # a thrust reaches farther than a cut (measure_weapon_reach.gd)
 	reach += float(rules.get("forgiveness_capsule_m", 0.0))
 	# Third person: the hero steps into the swing (lunge_m) during ACTIVE; half of that step is reach.
 	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0

@@ -225,7 +225,7 @@ static func _warren(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan,
 		var u: Dictionary = plan.burrows[i]
 		b.carve(u.lo, u.hi)
 		b.dress_m4({lo = u.lo, hi = u.hi}, &"dirt", &"rock", &"cobble", 0.1)
-		# A crooked timber mouth, and a torch beside every other one.
+		# A crooked timber mouth with a torch beside it, and the torch's glow on whoever comes out.
 		var n: Vector3i = u.n
 		var side := Vector3i(absi(n.z), 0, absi(n.x))
 		var mouth: Vector3i = (u.home as Vector3i) - n * (BURROW_D / 2 - 1)
@@ -234,10 +234,12 @@ static func _warren(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan,
 			b.box(p - side * 0, p + side * 3 + Vector3i(absi(n.x), 0, absi(n.z)) * 3 + Vector3i(0, BURROW_H, 0), &"dtimber")
 		var l := mouth - side * (BURROW_W / 2 + 2) + Vector3i(0, BURROW_H - 4 + i % 2, 0)
 		b.box(l, l + side * (BURROW_W + 4) + Vector3i(absi(n.x), 0, absi(n.z)) * 3 + Vector3i(0, 4, 0), &"dtimber")
-		if i % 2 == 0:
-			var t := mouth - n * 1 + side * (BURROW_W / 2 + 6) + Vector3i(0, 30, 0)
+		for s2: int in [1, -1]:
+			var t := mouth - n * 1 + side * s2 * (BURROW_W / 2 + 6) + Vector3i(0, 30, 0)
 			if b.solid(t.x + n.x, t.y, t.z + n.z) and not b.solid(t.x, t.y, t.z):
 				b.torch(t, -n)
+				_pool(plan, Vector3(t) - Vector3(n) * 10.0 - Vector3(0.0, 8.0, 0.0), Color(1.0, 0.55, 0.22), 2.6, 4.2)
+				break
 	# The smoke hole: cold daylight on the middle of the floor, fire in the corners.
 	var m := _mid(r)
 	_pool(plan, Vector3(m.x, fy + 54, m.y), Color(0.58, 0.70, 0.96), 2.8, 5.6)
@@ -257,9 +259,10 @@ static func _warren(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan,
 				k.crate(Vector3i(c.x + 2, fy, c.y - 6), Vector3i(7, 7, 7))
 				k.sack(Vector3i(c.x - 3, fy, c.y + 6), 3)
 			2:
-				k.barrel(Vector3i(c.x - 4, fy, c.y - 3), 4, 11)
-				k.barrel(Vector3i(c.x + 5, fy, c.y - 4), 4, 10)
-				k.sack(Vector3i(c.x, fy, c.y + 6), 3)
+				# The second fire, across the room from the first: wherever they fight, one of the two is behind them.
+				b.brazier_at(c.x + 4, c.y, fy)
+				_pool(plan, Vector3(c.x + sx * 3, fy + 22, c.y + sz * 3), Color(1.0, 0.52, 0.20), 3.6, 6.0)
+				k.barrel(Vector3i(c.x + 7, fy, c.y - 13), 4, 11)
 			3:
 				k.crate(Vector3i(c.x - 6, fy, c.y - 4), Vector3i(10, 8, 8))
 				k.barrel(Vector3i(c.x - 2, fy, c.y + 8), 4, 11)

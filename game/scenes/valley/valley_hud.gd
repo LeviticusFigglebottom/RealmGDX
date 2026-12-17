@@ -880,6 +880,8 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
+	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
+		_apply_prompt("")               # what stood beside him above ground does not follow him down
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
