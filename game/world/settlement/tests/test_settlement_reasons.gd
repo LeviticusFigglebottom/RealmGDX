@@ -10,7 +10,7 @@ extends SceneTree
 ##   L  (seed 1, the whole Living Valley, region on) the interact key at an entrance's mouth enters the barrow; the way
 ##      out sets the player down at that mouth; Belorgard's portal still comes out at the portal.
 ## godot --headless --path game --script res://world/settlement/tests/test_settlement_reasons.gd   (two to four minutes)
-## REASONS_LIVE=0 skips L.
+## REASONS_LIVE=0 skips L; REASONS_ONLY_LIVE=1 runs L alone.
 
 const SEEDS: Array[int] = [1, 2]
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -74,9 +74,10 @@ class FakeValley extends Node:
 
 
 func _run() -> void:
-	for s: int in SEEDS:
-		await _seed(s)
-	_region_off()
+	if OS.get_environment("REASONS_ONLY_LIVE") != "1":
+		for s: int in SEEDS:
+			await _seed(s)
+		_region_off()
 	if OS.get_environment("REASONS_LIVE") != "0":
 		await _live(1)
 	for d in _tmp_dirs:
@@ -452,12 +453,23 @@ func _live(sd: int) -> void:
 		return
 	var e: Dictionary = d.entrances[0]
 	var mouth: Vector2 = e["mouth"]
+	# The sites' prefabs (every settlement building and the arches) grow once on a worker; a site's block waits for
+	# them, and a held arrival gives up after 60 s. Wait for them here, as a player on the road would.
+	var tw := Time.get_ticks_msec()
+	while vw.region._warm_task >= 0 and Time.get_ticks_msec() - tw < 600000:
+		await physics_frame
+	print("     site prefabs grown %d ms after the valley was up" % (Time.get_ticks_msec() - tw))
 	var stand := SettlementEntrances.exit_point(e, vw)
 	vw.teleport_player(lv.player_actor, stand)
 	var ms := await _held(lv)
 	for _i in 30:
 		await physics_frame
 	var here := lv.player_actor.global_position
+	if Vector2(here.x, here.z).distance_to(mouth) >= SettlementEntrances.REACH_M:
+		var b: Variant = vw.region.block_at(stand.x, stand.z)
+		print("     the mouth's block: %s; page ready %s; stats %s" % [str(b.state) if b != null else "none", str((b.page.ready if b != null else false)), JSON.stringify(vw.region.stats).left(600)])
+		for l: String in vw.region.log_lines.slice(-12):
+			print("     pager: " + l)
 	_ok(Vector2(here.x, here.z).distance_to(mouth) < SettlementEntrances.REACH_M, "L1 the player stands at %s's mouth (%.2f m off, held %d ms)" % [e["id"], Vector2(here.x, here.z).distance_to(mouth), ms])
 	lv.action_context_interact()
 	for _i in 10:
