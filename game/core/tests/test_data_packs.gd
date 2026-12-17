@@ -1543,6 +1543,19 @@ func _test_fifth_review() -> void:
 	_check(_events(DataPacks.report(), "override").size() == 1 and _events(DataPacks.report(), "reject").is_empty(),
 			"undo.the_same_pack_alone_is_a_plain_override")
 
+	# A change inside a value another pack replaced whole is a change over that pack.
+	var spawn := ((DataRoot.load_core_json("ai/road_traffic.json") as Dictionary)["spawn"] as Dictionary).duplicate(true)
+	var spawn_key := String(spawn.keys()[0])
+	var whole := spawn.duplicate(true)
+	whole["$pack"] = "replace"
+	var wa := _make_pack("whole", "aaa_pack", {"ai/road_traffic.json": {"spawn": whole}})
+	var wb := _make_pack("whole", "bbb_pack", {"ai/road_traffic.json": {"spawn": {spawn_key: spawn[spawn_key]}}})
+	for pair: Array in [[wa, wb], [wb, wa]]:
+		DataPacks.configure({"pack_dirs": pair})
+		_check(_conflict_rows(DataPacks.report()) == ["ai/road_traffic.json||set|pack:bbb_pack|pack:aaa_pack"],
+				"conflict.inside_a_value_another_pack_replaced", str(_conflict_rows(DataPacks.report())))
+	DataPacks.reset()
+
 	# --- what a theme layer may and may not replace
 	var data := _tmp.path_join("data_theme5")
 	for area: String in ["packs", "ai", "quests"]:

@@ -1055,3 +1055,22 @@ def test_a_broken_pack_is_dropped_with_a_reason_and_the_rest_still_load(tmp_path
     assert why["pack:not_there"] == ["pack refused: not a folder"]
     # Refused packs add nothing to the fingerprint: the data is exactly what the good pack alone gives.
     assert r.fingerprint() == resolve.Resolver(DATA, spec, None, [good]).fingerprint()
+
+
+def test_a_change_inside_what_another_pack_replaced_whole_is_a_conflict(tmp_path, spec):
+    from packlib import render
+    traffic = core("ai/road_traffic.json")
+    road = dict(traffic["roads"][0])
+    scalar = next(k for k, v in traffic.items() if isinstance(v, dict) and k not in ("classes",)
+                  and all(not isinstance(x, (dict, list)) for x in v.values()))
+    inner = next(iter(traffic[scalar]))
+    whole = dict(traffic[scalar])
+    whole["$pack"] = "replace"
+    a = make_pack(tmp_path, "aaa_pack", files={"ai/road_traffic.json": {scalar: whole, "roads": [dict(road, **{"$pack": "replace"})]}})
+    b = make_pack(tmp_path, "bbb_pack", files={"ai/road_traffic.json": {scalar: {inner: traffic[scalar][inner]}}})
+    for order in ([a, b], [b, a]):
+        r = resolve.Resolver(DATA, spec, None, order)
+        got = [(e["where"], e["action"], e["layer"], e["previous"]) for e in render.conflicts(r.report().events)]
+        assert got == [(scalar + "." + inner, "set", "pack:bbb_pack", "pack:aaa_pack")]
+    alone = resolve.Resolver(DATA, spec, None, [b])
+    assert [e["previous"] for e in alone.report().events] == ["core"]

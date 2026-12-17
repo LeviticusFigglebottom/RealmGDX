@@ -366,7 +366,7 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
     """Decides one row. Returns (verdict, row): verdict is 'keep', 'set' or 'drop'."""
     spec = ctx.spec
     okey = (col_path, row_id)
-    prev = ctx.owners.get(okey, ctx.base_owner)
+    prev = ctx.owners[okey] if okey in ctx.owners else _owner_at(ctx, where)
     directive = _directive(over_row, spec)
     exists = base_row is not _MISSING
     # The rows as this layer found them: a pack is held to what was there, not to what it has just written.
@@ -508,9 +508,22 @@ def _merge_list_rows(blist: list, olist: list, key: str, col, col_path, where, c
             del blist[idx]
 
 
+def _owner_at(ctx: Ctx, where: str) -> str:
+    """The layer that last wrote the value at `where`: its own claim, else the claim on the nearest value around
+    it that a layer set or replaced whole, else the layer that supplied the file."""
+    at = where
+    while True:
+        if ("", at) in ctx.owners:
+            return ctx.owners[("", at)]
+        dot = at.rfind(".")
+        if dot < 0:
+            return ctx.base_owner
+        at = at[:dot]
+
+
 def _claim(ctx: Ctx, where: str) -> str:
     """Records that this layer now owns the value at `where`; returns the layer that owned it before."""
-    prev = ctx.owners.get(("", where), ctx.base_owner)
+    prev = _owner_at(ctx, where)
     ctx.owners[("", where)] = ctx.layer
     return prev
 

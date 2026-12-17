@@ -1,35 +1,25 @@
 # Lane c-packs: layered data packs
 
-Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `e5dcbf03`. Fourth session (the third
-session's uncommitted work was lost with its container; its three items were redone here on their merits).
-
-## Fifth session, work in progress (remove this block when the hand-over section is written)
-
-On integration `0df08346` (merged in `68886e89`). Done and pushed so far: rule rows for the data that arrived
-(`creatures/*.json`, `creatures/outfits/*.json`, `ai/yard_animals.json`, `combat/voxel_gear_forms.json`); the fifth
-design review's code (a row or file put back after another pack removed it is reported as a conflict, a part of a
-removed row is warned about or refused, ids that differ only by letter case are warned about) in both twins with
-fixtures `remover_pack`, `undo_pack`, `undo_again` and scenario `remove_then_add`; `CreatureSpec` reads through the
-resolver; `ShippedCache.data_key()` moved to where the perf lane defines its own (see the merge note in the file);
-pytest 157/157. **Not yet run in Godot**: `test_data_packs` section 12 (`_test_fifth_review`) and the changed
-`cache.*` checks were written before the toolchain was free. Next: run them, trial merge with
-`origin/claude/project-thread-vx9ycs-perf`, gates, then rewrite this README.
+Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `0df08346`. Fifth session; the hand-over is
+the last section.
 
 ## State
 
-Done for this round; see "Gates" and "Ready to merge".
+Done for this round; see "Hand-over".
 
 - **Resolver** `game/core/data_packs.gd` + `game/core/packs/` (spec, scan, merge): `core -> theme -> packs`, add /
   override / remove by id, validation from the shared rule file `data/packs/registries.json`, conflict report,
   fingerprint, cache key.
-- **Python twin and lint** `tools/mod_lint/` (`packlib/`, `mod_lint.py`, 152 pytest cases), in
+- **Python twin and lint** `tools/mod_lint/` (`packlib/`, `mod_lint.py`, 158 pytest cases), in
   `tools/ci/data_tools_ci.sh` (3 gates: tests, example pack `--strict`, parity fixture `--check`).
-- **Example pack** `tools/mod_lint/examples/example_pack/`; 14 deliberately bad fixture packs and 2 clean ones under
+- **Example pack** `tools/mod_lint/examples/example_pack/`; 14 deliberately bad fixture packs and 5 clean ones under
   `tools/mod_lint/tests/fixtures/`. Hostile cases that cannot live in git (symbolic links, mixed-case twins, device
-  names, floods, oversize and deep files) are built in a temp folder by the tests.
-- **In-game suite** `game/core/tests/test_data_packs.gd` (494 checks, core list). It compares the game's resolver with
-  the Python one on 19 pack sets (`tests/fixtures/expected.json`).
-- **Docs**: `docs/MODDING.md` (for modders), `DESIGN.md` (rules and reasons), `REGISTRY_MAP.md` (the before-state).
+  names, floods, oversize and deep files, `.tres` / `.tscn` / `.gd` / `.res` files) are built in a temp folder by the
+  tests.
+- **In-game suite** `game/core/tests/test_data_packs.gd` (core list). It compares the game's resolver with the
+  Python one on 20 pack sets (`tests/fixtures/expected.json`).
+- **Docs**: `docs/MODDING.md` (for modders), `DESIGN.md` (rules and reasons), `REGISTRY_MAP.md` (the before-state,
+  not kept current: the table below is).
 
 ## Merge order (total, and where it is written)
 
@@ -40,6 +30,22 @@ an overridden row keeps its place, a new row goes to the end. No step reads a di
 on the order `enabled.json` or the caller lists packs in (tested: both hand-over orders in the game, reversed
 `listdir`/`walk` in Python). Paths are lower case with `/`, and `.gitattributes` is `* -text`, so the fixtures and
 the fingerprint are the same bytes on Windows and Linux.
+
+## Design review, fifth session: what was wrong, what changed
+
+| Point checked | Finding | Change | Test |
+|---|---|---|---|
+| Remove, then add (two packs) | **Wrong report.** Pack A removes a row, pack B (written against the game) names the same id: B's row was added as a plain `add` with no hint that it undid A, and it was absent from "Conflicts between packs". | A row that arrives after another layer removed it is a new row (validated as one, appended at the end), its event carries the remover as `previous`, and `add` / `add file` with another pack as `previous` are conflicts. `DESIGN.md` 3.12. | fixtures `remover_pack`, `undo_pack`, `undo_again`, parity scenario `remove_then_add`; `undo.*` (game); `test_putting_back_what_another_pack_removed_is_a_reported_conflict` (all 6 hand-over orders give one report) |
+| Override of a removed row | **Weak.** B's partial override (`{"id": "fox", "spook_dist": 4}`) of a row A removed became a stub row: legal where the collection requires only its id, and silent. | Not merged onto a hidden copy of the core row (which pack's intent wins must not depend on one). Where keys are required the row is refused and the reason names the remover; elsewhere it is added with a warning that names the keys every other row has and it lacks. A second remove is a no-op that names the first remover. | `undo.part_of_a_removed_row_*`, `undo.second_remove_names_the_first`, `test_a_part_of_a_row_cannot_stand_in_for_a_row_another_pack_removed` |
+| Remove and add of one id in one pack | Sound, undocumented: `remove` then `add`, the row moves to the end, no conflict; in an append-only collection the remove is refused and the second row is an override. | Written down (`DESIGN.md` 3.12, `MODDING.md`). | `undo.remove_then_add_in_one_pack_is_no_conflict` |
+| Conflicts between two packs | **Weak.** Owners were tracked per row and per exact key path: B changing `spawn.rate` after A replaced `spawn` whole was reported as a change over core. | The owner of a value is its own claim, else the nearest value around it that a layer set or replaced. | `conflict.inside_a_value_another_pack_replaced`, `test_a_change_inside_what_another_pack_replaced_whole_is_a_conflict` |
+| Ids that shadow core | Override of a core id is reported (`override ... over core`). **Not shown:** `Deer` beside `deer` is a second row on every platform (ids are compared exactly), which is almost always a mistake. | Added as before, with a warning naming the twin. File paths were already lower case only. | `undo.case_twin_is_warned_about`, `test_an_id_that_differs_only_by_case_is_added_and_warned_about` |
+| What a theme layer may replace | Sound in code, written nowhere, half tested (closed folders only). | Written (`DESIGN.md` 1): rows and values of open registries as a pack may; never closed folders, the rule file, any `themes/...` document, a non-lower-case path, append-only order; no manifest, so no file removal and no priority; only `*.json` is read; a pack over the theme is not a "conflict between packs". | `theme5.*` (6 checks), `test_what_a_theme_layer_may_and_may_not_replace` |
+| A broken pack | Sound: every failure is collected, nothing throws, the layer set is built without it. Proven only pack by pack. | No code change. One test with a good pack beside four broken ones and a missing folder, through `pack_dirs` and through a mods folder with `enabled.json`, and a cut-off `enabled.json`. | `broken.*` (10 checks), `test_a_broken_pack_is_dropped_with_a_reason_and_the_rest_still_load` |
+| `.tres` / `.tscn` / `.gd` / `.res` in a pack | Sound: the pack is refused whole, each file named. | No code change; the test also asks the engine that none of the four files is in the resource cache afterwards. | `broken.tres_tscn_gd_res_refuse_the_pack_each_by_name`, `broken.no_script_or_resource_of_a_pack_was_loaded` |
+| Order and platform | Re-read: every listing is sorted by code point before use (ids and data paths are ASCII by rule), no key or fingerprint holds an absolute path, hidden files are listed on every OS, links include Windows junctions (reparse points). | none | existing `order.*`, `test_listing_order_never_reaches_the_result`; `undo.same_result_for_every_hand_over_order` |
+| New data from integration | `creatures/*.json`, `creatures/outfits/*.json`, `ai/yard_animals.json`, `combat/voxel_gear_forms.json` had no rule row (the spec-coverage test failed after the merge); `combat/voxel_gear_grids.json` is gone. `CreatureSpec` read with its own `FileAccess`. | Four rule rows (lists merged by `name` for `bones` / `parts` / `legs`; the document must carry its `id`; nothing about what a part is), the dead row removed, `CreatureSpec` on the resolver. | `test_spec_covers_every_open_data_file`, `creature.*` |
+| Shipped caches (INBOX 12:44) | The perf lane wrote its own `ShippedCache.data_key()` after this lane's. Two versions of one function. | One function, the perf lane's; see "Caches". | `cache.*` (hold under either version), trial merge below |
 
 ## Design review, fourth session: what was weak, what changed
 
@@ -101,34 +107,65 @@ Not defended here (stated): a pack can still make the game *play* badly with leg
 and references are datalint's job on the merged tree (`mod_lint` runs it), not the resolver's. Saves and co-op peers do
 not yet record `DataPacks.fingerprint()` (B8).
 
-## Caches
+## Caches (INBOX 12:44): the hook agreed with the perf lane
 
 Two kinds of world cache exist: files in `user://cache` keyed by script hashes (`VoxelTerrainField`, `VoxelCraftJob`,
-the dungeon volume), and since `e5dcbf03` the 13 files shipped in `game/shipped_cache/`, keyed by `CONTENT_VERSION` and
-the world's identity. **The hook (for the perf lane to agree to):**
+the dungeon volume) and the 13 files shipped in `game/shipped_cache/`, keyed by `CONTENT_VERSION` and the world's
+identity.
 
-- `game/core/shipped_cache.gd`, new `static func data_key() -> String`: returns `DataPacks.content_key()`.
-  That is `""` for the game as shipped (default theme, no theme `overrides/`, no enabled pack); otherwise a SHA-256
-  over the active theme id, the bytes of that theme's documents (non-default theme only) and `DataPacks.fingerprint()`
-  (ordered layers, each file's SHA-256).
-- `ShippedCache.file_name(kind, identity)`: after hashing `"<kind>|v<CONTENT_VERSION>|<identity>"` it adds
-  `"|data <data_key>"` **only when `data_key()` is not empty** (3 lines). With no pack nothing is added, so every
-  shipped file name is unchanged and still hits; with a pack or another theme every name moves, so `find` misses all
-  13 files (field, craft, dungeon) and a bake under a pack cannot overwrite a shipped name.
-- `VoxelTerrainField._cache_path` and `VoxelCraftJob._sources_hash` (the `user://` keys) add `"packs <data_key>\n"`
-  under the same condition (5 lines each), through the same `ShippedCache.data_key()`. One key function, three users.
-- Not touched: `game/scenes/dungeon/dungeon.gd` (PC-owned). Its shipped lookup goes through `file_name`, so it misses
-  under a pack; its `user://` key (`_generator_key_for` + `config_fingerprint`) does not hold `data_key()`.
-  `DungeonBuilder` reads no file under `data/`, so nothing is stale today; if it starts to, add
-  `_Shipped.data_key()` to that key (one line).
-- Granularity: any pack misses, also one that only renames a wound. A per-registry key would be finer and is not
-  worth a second code path now.
+**The hook is one function, `ShippedCache.data_key()` in `game/core/shipped_cache.gd`, and its pack part is
+`DataPacks.content_key()`.** Nothing else keys a world cache on packs.
 
-Proof with no pack: `bash tools/ci/shipped_cache_check.sh` under gslot on `6920adc7`: **PASS, 13 files, 5,817,699
-bytes, rebaked bytes equal the shipped ones**. So the field, the crafts and the dungeon generate the same bytes with
-this lane merged. Proof with a pack: `cache.*` in `test_data_packs` (names are the plain formula without a pack; all
-three kinds move with a pack and no such file is shipped; two packs with the same id and one byte of difference get
-different keys; without the pack the old keys are back; another theme has its own key that follows its bytes).
+- `DataPacks.content_key() -> String` (this lane's side of the contract; static, cheap, memoised, safe from worker
+  threads): `""` for the game as shipped (default theme, no theme `overrides/`, no enabled pack, also when an
+  enabled pack was refused); otherwise a SHA-256 over the active theme id, the bytes of that theme's documents
+  (non-default theme only) and `DataPacks.fingerprint()` (the ordered layers, each file's SHA-256).
+- `ShippedCache.data_key()` is what callers use: `ShippedCache.file_name` folds it into every shipped name, and
+  `VoxelTerrainField._cache_path` and `VoxelCraftJob._sources_hash` add it to their `user://` keys (5 lines each,
+  this lane's edits, unchanged by the perf lane's branch).
+
+**Both lanes wrote that function.** State of the two branches:
+
+| | this branch | perf (`origin/claude/project-thread-vx9ycs-perf` `d8167dab`; `origin/claude/prod-perf` holds the same) |
+|---|---|---|
+| `data_key()` | `DataPacks.content_key()`: `""` without a pack | SHA-256 of the JSON under `DATA_DIRS` (biomes, cultures, structures, world, themes, magic), plus `DataPacks.content_key()` looked up by name; never `""`; memoised per data folder |
+| `file_name` | adds `"|data <key>"` only when the key is not `""`, so the 13 names on integration are unchanged | always adds it; the 13 files were rebaked under new names |
+| its test | `cache.*` in `test_data_packs` | `SC05` in `test_shipped_cache` (a copied data folder with two changed files misses) |
+
+**Agreed shape (the perf lane's version wins; it is their file):** when the two branches meet, git reports two
+conflict hunks in `shipped_cache.gd` (this branch keeps its function at the place the perf lane put its own, so the
+clash is visible instead of leaving two functions of one name). Take the perf lane's side of both, then make one
+change inside its `data_key()`: ask for the pack part on every call instead of inside the memo.
+
+```gdscript
+		_data_key = ctx.finish().hex_encode().substr(0, 32)     # core data only: memoised per data folder
+		_data_key_dir = root
+	var out := _data_key
+	_data_mutex.unlock()
+	var packs := DataPacks.content_key()                        # "" as shipped; memoised by DataPacks
+	return out if packs == "" else (out + packs).sha256_text().substr(0, 32)
+```
+
+and delete `_pack_key()` (the lookup by name is not needed once `DataPacks` exists). Reason for the change: the perf
+lane's memo is keyed by the data folder alone, so a theme set after the first lookup (`ThemeData.set_active` calling
+`DataPacks.set_active_theme`), or a test that configures a pack, would go on getting the key of the game without
+it. With no pack the value, and so every name the perf lane baked, is exactly what its own version gives.
+`cache.*` fails on the unchanged perf version for this reason (it switches packs without `reset_data_key()`), which
+is the fault it is there to catch.
+
+`cache.*` holds under either version: with no pack the key is stable and the default inn finds its shipped file;
+with a pack the key and all three kinds of name move, no such file is shipped and the inn misses; two packs with
+one id and one byte of difference get different keys; a pack that is enabled and refused changes nothing; without
+the pack the old key, names and hit are back; another theme has its own key that follows its bytes.
+
+Not touched: `game/scenes/dungeon/dungeon.gd` (PC-owned). Its shipped lookup goes through `file_name`, so it misses
+under a pack; its `user://` key (`_generator_key_for` + `config_fingerprint`) does not hold `data_key()`.
+`DungeonBuilder` reads no file under `data/`, so nothing is stale today; if it starts to, add `_Shipped.data_key()`
+to that key (one line). Granularity: any pack misses, also one that only renames a wound. A per-registry key would
+be finer and is not worth a second code path now.
+
+This lane does not change what the field, the crafts or the dungeon generate, so `CONTENT_VERSION` is not raised
+and nothing is rebaked here. Results of `shipped_cache_check.sh` and of the trial merge: "Hand-over".
 
 ## Inventory: every registry and loader under `data/`
 
@@ -138,15 +175,16 @@ sites in 50 scripts at once, PC-owned callers included, without touching their f
 
 | Area (files) | Loader script(s) | Migrated | How / why not |
 |---|---|---|---|
-| `ai/` (9) | `game/ai/ai_data.gd` (`AiData.load_doc`; `AiVoxelModels` reads through it) | yes | `has_overlay`, then `DataPacks.load_json` |
+| `ai/` (10) | `game/ai/ai_data.gd` (`AiData.load_doc`; `AiVoxelModels` and `YardAnimals` read through it) | yes | `has_overlay`, then `DataPacks.load_json` |
 | `audio/sound_requests.json` (1) | `game/audio/sound_bank.gd` | yes | through DataRoot. `res://audio/sounds.json` is not under `data/` and is not layered |
 | `biomes/` (40) | `game/world/streaming/biome_loader.gd`; `game/world/structures/m4_biome_data.gd` | yes | own readers ask `overlaid_rel`; `has_biome` and the culture fallback ask `DataPacks.file_exists` |
 | `biomes/` second readers | `spawn_picker.gd`, `poi_registry.gd`, `weather_climate_sim.gd`, `fauna_ecology_sim.gd`, `herbalism_sim.gd`, `world_silhouettes.gd`, `biome_soundscape_synth.gd`, `backlog_pois_builder.gd` | yes | through DataRoot |
-| `biomes/` in the valley | `game/scenes/valley/valley_world.gd` (inner `_json`, own reader) | **no** | not migrated: PC-owned until Phase A merges. A two-line change then (`DataPacks.overlaid_rel`) |
+| `biomes/` in the valley | `game/scenes/valley/valley_world.gd` (`_StreamBiomeLoader._json`) | yes (fifth session) | `overlaid_rel`, then `DataPacks.load_json`; 5 lines in a PC-owned file, the old read when nothing is layered |
 | `combat/` (26) | `game/combat/combat_data.gd` (`CombatData.file`) | yes | function-scoped edit in a PC-owned folder (9 lines; see "Shared files") |
 | `combat/` second readers | `WeaponSkills`, `M9ArmourMaterials`, `M9DirectionalCombat`, `WeaponLoadoutController`, `CombatProfiles`, `CombatSysData`, `EncounterTuning` | yes | through DataRoot or `CombatData`; no edit in `game/combat/` |
-| `combat/voxel_gear_volumes.json` | `game/rig/gear/voxel_gear.gd` (own reader) | **no** | not migrated: PC-owned until Phase A merges (`game/rig/`). Generated mesh data; the rule file sets no shape for it |
-| `combat/voxel_gear_grids.json` | Python only (`tools/gear_grids`) | n/a | source for the generator, never read by the game |
+| `combat/voxel_gear_volumes.json` | `game/rig/gear/voxel_gear.gd` (`VoxelGear.data`) | yes (fifth session) | `overlaid_rel`, then `DataPacks.load_json`; 4 lines in a PC-owned file. Generated mesh data; the rule row names the `items` map only |
+| `combat/voxel_gear_forms.json` | Python only (`tools/gear_grids`) | n/a | source for the generator, never read by the game; a pack that changes it changes nothing until the volumes are regenerated |
+| `creatures/` (21) and `creatures/outfits/` (3) | `game/creatures/creature_spec.gd` (`_read`, `species_ids`) | yes (fifth session) | `overlaid_rel` + `DataPacks.files_at`; 8 lines. `CreatureSpec.add_dir` folders are outside the data root and are read as before (tests and tools only: no pack path is ever handed to it) |
 | `config/` (10) | Chronicle C++, `SchemaConfig`, `ConfigOverrideValidator`, `ClientPrefsStore`, `SiteSource`, `GameSession` | closed | by design: knob ids are compiled into C++; `has_overlay` is false for every `config/` path |
 | `crafting/` (16) | `game/crafting/crafting_data.gd`; `CcData`, `SgData`, `CulinaryBrewingSim` | yes | `has_overlay` / through DataRoot |
 | `cultures/` (18) | `game/people/villagers/culture_dress.gd` (lists the folder); `CottageGrammar`; `M4BiomeData`; `UiSkin` (`_shared.json`) | yes | `DataPacks.files_at`, `overlaid_rel` |
@@ -171,6 +209,7 @@ sites in 50 scripts at once, PC-owned callers included, without touching their f
 | `themes/fantasy/structures/` (3) | `HeraldryGenerator`, `SettlementSignage`, `MonsterArchitecture`, `WorldCodexModel` | yes | through DataRoot (the paths are c-theme's) |
 | `themes/fantasy/ui/` (13) | `game/ui/ui_skin.gd` (lists and reads) | yes | `DataPacks.file_exists`, `overlaid_rel` |
 | Theme manifests in `res://themes/*/data/` | `ThemeRegistry` | n/a | not under `data/`; `res://` paths are never layered |
+| `res://people/data/named_faces.json`, `res://audio/sounds.json` | `game/people/`, `SoundBank` | n/a | shipped inside the game package, not under `data/`; not layered |
 | `spikes/hamlet/` copies of loaders | frozen spike | no | left alone on purpose |
 | Python tools (`datalint`, `config_lint`, `m4_check`, `ai_*`, `gear_grids`, `textgen_preview`...) | read core `data/` | n/a | they lint core data; `mod_lint --emit-merged` gives them a merged tree |
 
@@ -183,11 +222,24 @@ In-memory caches: every loader caches what it read (`AiData`, `CultureDress`, `U
 Disk caches: see "Caches" below.
 
 
-Registries **not** on the resolver, and why: `config/`, `input/`, `l10n/`, `packs/` (closed by design in format 1);
-`valley_world.gd`'s own biome reader and `voxel_gear.gd` (PC-owned files with their own `FileAccess` readers; two lines
-each when their owners allow); `res://audio/sounds.json` and theme manifests under `res://themes/` (not under
-`data/`); the frozen spikes. No registry was moved in this session: the remaining ones are in PC-owned files, and the
-session went to the proof and the three redone items instead.
+### On the resolver, and not
+
+**On it:** every registry under `data/` that format 1 opens: `ai`, `audio`, `biomes`, `combat`, `crafting`,
+`creatures`, `cultures`, `dialogue`, `magic`, `monsters`, `quests`, `structures`, `surfacing`, `world` and every
+`themes/<theme>/` document. After this session no game script reads an open file under `data/` with a plain
+`FileAccess` call that the resolver does not stand in front of (checked by listing every script that uses
+`DataRoot.dir()` / `DataRoot.path()` and reading what it does with the path).
+
+**Not on it, with the reason and the order to open them in:**
+
+| Registry | Why not yet | Order |
+|---|---|---|
+| `l10n/` (string tables) | closed in format 1. A pack that adds content needs words for it, so this is the first one B8 needs. Needs its own merge rule (key -> text per language, no rows) and a rule that a pack may add keys and not change the game's | 1 |
+| `res://audio/sounds.json`, `res://people/data/named_faces.json` | not under `data/` at all; a pack cannot reach `res://`. Move the documents under `data/` first (their owners' call), then they are on the resolver through `DataRoot` with no further work | 2 |
+| `config/` (world-generation knobs, the New Journey schema) | closed by design: knob ids are compiled into the Chronicle C++ and c-config's `live` flag ties each to code. Opening it means "a pack may change defaults and ranges of existing knobs, never add one"; do it with c-config, after its lane merges | 3 |
+| `input/` (key bindings) | closed by design: the player's bindings are the player's. A pack should never ship them; keep closed | never |
+| `packs/registries.json` | the rule file itself; a pack that could change the rules could switch them off | never |
+| `spikes/hamlet/` copies of loaders | frozen spike code | never |
 
 ## Coordination with c-theme (`claude/cloud-c-theme`) and c-config
 

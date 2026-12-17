@@ -463,11 +463,26 @@ static func _list_ids(rows: Array, key: String) -> Array:
 	return out
 
 
+## The layer that last wrote the value at `where`: its own claim, else the claim on the nearest value around it
+## that a layer set or replaced whole (a pack that replaced "classes" wrote "classes.lane" too), else the layer
+## that supplied the file.
+static func _owner_at(ctx: Ctx, where: String) -> String:
+	var at := where
+	while true:
+		var key := _owner_key("", at)
+		if ctx.owners.has(key):
+			return String(ctx.owners[key])
+		var dot := at.rfind(".")
+		if dot < 0:
+			return ctx.base_owner
+		at = at.substr(0, dot)
+	return ctx.base_owner
+
+
 ## Records that this layer now owns the value at `where`; returns the layer that owned it before.
 static func _claim(ctx: Ctx, where: String) -> String:
-	var key := _owner_key("", where)
-	var prev := String(ctx.owners.get(key, ctx.base_owner))
-	ctx.owners[key] = ctx.layer
+	var prev := _owner_at(ctx, where)
+	ctx.owners[_owner_key("", where)] = ctx.layer
 	return prev
 
 
@@ -476,7 +491,7 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 		base_row: Variant, over_row: Variant, rows: Array) -> Dictionary:
 	var spec := ctx.spec
 	var okey := _owner_key(col_path, row_id)
-	var prev := String(ctx.owners.get(okey, ctx.base_owner))
+	var prev := String(ctx.owners[okey]) if ctx.owners.has(okey) else _owner_at(ctx, where)
 	var directive := _directive(over_row, spec)
 	var keep := {"verdict": "keep", "row": null}
 	# The rows as this layer found them: a pack is held to what was there, not to what it has just written.
