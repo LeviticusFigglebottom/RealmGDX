@@ -295,6 +295,30 @@ func _gate_caravans(sc: LivingValley, econ: ValleyEconomyBinding, sess: ValleySe
 	_ok("CARAV", "every cart on the road is a caravan Party (walkers are not)", ps.size() == 3, "parties=%d" % ps.size())
 	var near := cv.nearest(base + Vector3(2, 0, 1))
 	_ok("CARAV", "the interact range finds the cart beside the player", int(near.get("traffic_id", 0)) == 101)
+	# integ-fix-c: a camped cart is neither drawn nor placed, so RoadTraffic leaves its pos where it last rolled, or
+	# at the origin (the village green) if it has camped since the load; it must not answer the key there. A raided
+	# cart's wreck is not moving either, but stands by the verge (fix_roster marks it), so it still answers.
+	var green := Vector3.ZERO
+	_fake_roster.append({"id": 105, "type": "cart", "pos": green, "s": 0.0, "road": "east_road", "wagon": false, "names": ["Abel Camp"], "moving": false})
+	_fake_roster.append({"id": 106, "type": "cart", "pos": base + Vector3(0, 0, -40), "s": 70.0, "road": "east_road", "wagon": false, "names": ["Wat Wreck"], "moving": false, "wreck": true})
+	var camped_hit := cv.nearest(green + Vector3(1, 0, 1))
+	var wreck_hit := cv.nearest(base + Vector3(1, 0, -39))
+	_ok("CARAV", "a camped cart (not placed, pos at the origin) does not answer the interact key on the village green",
+		camped_hit.is_empty(), "nearest=%d" % int(camped_hit.get("traffic_id", 0)))
+	_ok("CARAV", "a raided cart's wreck by the verge still answers it", int(wreck_hit.get("traffic_id", 0)) == 106,
+		"nearest=%d" % int(wreck_hit.get("traffic_id", 0)))
+	_fake_roster.resize(4)
+	# The same in the live valley: no camped cart answers where it was left.
+	var camped := 0
+	var answered: Array[int] = []
+	for r: Dictionary in econ._traffic_roster():
+		if String(r.get("type", "")) in ValleyCaravanParties.CART_TYPES and not bool(r.get("moving", true)) and not bool(r.get("wreck", false)):
+			camped += 1
+			var hit := econ.caravans.nearest(r["pos"] as Vector3)
+			if int(hit.get("traffic_id", 0)) == int(r["id"]):
+				answered.append(int(r["id"]))
+	_ok("CARAV", "live valley: no camped cart answers the key at the spot it was left", answered.is_empty(),
+		"camped carts=%d answered=%s" % [camped, str(answered)])
 
 	var met := cv.meet(slot, 101)
 	_ok("CARAV", "meet: the carters give news of cargo, destination and guards",

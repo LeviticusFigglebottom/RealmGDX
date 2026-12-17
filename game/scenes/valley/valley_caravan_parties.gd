@@ -130,14 +130,16 @@ func get_party(traffic_id: int) -> Dictionary:
 
 
 ## The nearest cart within `radius_m` of `pos` (on the ground plane), or {}.
-## Only a cart on the road can be met: a camped cart (RoadTraffic `moving` false, off the hour's moving share) is not
-## placed, so its `pos` is stale or still the origin (the village green), and it must not answer the key there.
+## Only a cart that stands where the player sees it can be met: one rolling on the road, or a raided cart's wreck by
+## the verge (ValleyGroundedProps.fix_roster marks it `wreck`). A camped cart (RoadTraffic `moving` false, off the
+## hour's moving share) is not drawn and not placed, so its `pos` is stale, or the origin (the village green) when it
+## has camped since the valley loaded, and it must not answer the key there.
 func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := radius_m
 	var on_road: Dictionary = {}
 	for g: Variant in _roster():
-		if g is Dictionary and bool((g as Dictionary).get("moving", true)):
+		if g is Dictionary and (bool((g as Dictionary).get("moving", true)) or bool((g as Dictionary).get("wreck", false))):
 			on_road[int((g as Dictionary).get("id", 0))] = true
 	for p: Dictionary in parties():
 		if not on_road.has(int(p["traffic_id"])):
