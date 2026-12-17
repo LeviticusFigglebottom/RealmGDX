@@ -38,7 +38,7 @@ func _gate(gid: String, cond: bool, title: String, detail := "", token := "") ->
 
 
 static func _build(seed_v: int) -> Dictionary:
-	var plan := DungeonGrammar.generate(seed_v, &"lakeland", &"reliquary", &"low")
+	var plan := BarrowHalls.plan_for(seed_v, &"lakeland", &"reliquary")      # as ValleyWorld builds it
 	var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 	var walk := DungeonWalkability.lint(built, {keep_reach = true})
 	return {built = built, walk = walk}

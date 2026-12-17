@@ -356,7 +356,7 @@ func refresh() -> void:
 	var pop := int(demo.npc_actors.size())
 	_title.text = "Paused — %s" % sname
 	# Lane scenes: the player's line (the developer one, with the history and population, under --dev-shortcuts).
-	var dev := bool(demo.get(&"_dev_shortcuts"))
+	var dev: bool = demo.get(&"_dev_shortcuts") == true   # a stub or older host without the field reads as false
 	_status.text = ("%s  |  Pop: %d  |  %s  |  %s" % [mode_s, pop, day_lbl, cam_s]) if dev \
 		else String(_DAY_WORDS.get(_day_phase(day_lbl), "A quiet hour"))
 	_btn_history.visible = dev

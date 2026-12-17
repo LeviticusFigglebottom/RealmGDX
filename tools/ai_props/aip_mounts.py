@@ -125,12 +125,14 @@ def _tack(s, sp, pose):
         for y in range(top - 3, top + 1):
             for z in range(z0 + 2, z1 - 1):
                 s.put(side * (widths[y] + 1), y, z, "leather")
-        # Stirrup leather and iron hanging from the skirt.
-        x = side * (widths[top - 3] + 1)
-        s.box(x, top - 12, 1, x, top - 3, 1, "leather_d")
-        s.box(x, top - 14, 0, x, top - 13, 2, "iron")
-        s.put(x, top - 12, 0, "iron")
-        s.put(x, top - 12, 2, "iron")
+        # Stirrup leather and iron hanging from the skirt, short (combat-anim round two): the rider's legs are
+        # Barony-short, so the irons hang where his feet are when he sits astride (heels in the irons).
+        # The irons ride just outside the skirt, level with its hem (game/mounts/tests/ride_fit.gd).
+        x = side * (widths[top - 3] + 2)
+        s.put(x, top, 1, "leather_d")
+        s.box(x, top - 2, 0, x, top - 2, 2, "iron")
+        s.put(x, top - 1, 0, "iron")
+        s.put(x, top - 1, 2, "iron")
     # Reins: from the bit at each corner of the mouth back to the pommel.
     bands = [k for k, m in s.cells.items() if m == "leather" and k[2] > z1 + 4]
     if bands:
