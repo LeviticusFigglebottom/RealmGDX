@@ -35,6 +35,7 @@ extends Node3D
 
 const DeterministicRng := preload("res://core/rng.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
+const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 
 signal panel_opened(mode: String, target_id: String, slot_id: int)
 signal panel_closed(slot_id: int)
@@ -1435,7 +1436,14 @@ func find_nearest_interactable(world_pos: Vector3) -> Dictionary:
 	return best
 
 
+## Lane scenes: when the scene draws one player HUD (ScenePlayerHud), it sets `host_prompt` and shows `prompt_words`
+## (the player's words; the key is drawn as a key cap) instead of this module's own prompt card.
+var host_prompt := false
+var prompt_words := ""
+
+
 func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed: bool = false) -> bool:
+	prompt_words = ""
 	if not is_instance_valid(_prompt_panel) or not is_instance_valid(_prompt_label):
 		return false
 	if is_panel_open or suppressed:
@@ -1457,6 +1465,8 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 			String(b["label"]).to_upper(),
 			st_s,
 		]
+		prompt_words = ("Look at the %s · %d of 4 lit" if bool(b["lit"]) else "Light the %s · %d of 4 lit") % [
+			String(b["label"]).to_lower(), get_lit_brazier_count()]
 	elif kind == "trap":
 		var tid := String(hit["id"])
 		var tr: Dictionary = _traps[tid]
@@ -1465,11 +1475,14 @@ func update_proximity_prompt(viewer_pos: Vector3, walking_mode: bool, suppressed
 			String(tr["label"]).to_upper(),
 			String(tr["state"]).to_upper(),
 		]
+		var tst := String(tr["state"])
+		prompt_words = ("Look at the %s · made safe" if tst == "disarmed" else "Disarm the %s") % String(tr["label"]).to_lower()
 	else:
 		var duel := get_warden_duel_state(active_slot_id)
 		var tag := "IRON SEAL EARNED" if bool(duel.get("iron_seal_awarded", false)) else "CRYPT SENTINEL DUEL"
 		_prompt_label.text = "[%s] CHALLENGE VAULT WARDEN  ·  %s" % [key_hint, tag]
-	_prompt_panel.visible = true
+		prompt_words = "Face the vault warden again" if bool(duel.get("iron_seal_awarded", false)) else "Challenge the vault warden"
+	_prompt_panel.visible = not host_prompt
 	return true
 
 
@@ -1829,6 +1842,7 @@ func _build_3d_world_props() -> void:
 
 	_build_vault_warden(_warden_position)
 	PropBakerT.bake_owned(_world_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
+	GlowShadowsT.off(_world_root)   # scenes lane: glowing parts cast no shadow
 
 
 func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:

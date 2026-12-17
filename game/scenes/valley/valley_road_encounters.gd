@@ -482,36 +482,15 @@ func clear_encounters() -> void:
 # Terrain Height Grounding & 3D Roadside Encounter Construction
 # ==============================================================================
 
-## Queries exact grounded world terrain height at (world_x, world_z) via ValleyWorld's height table.
+## Ground height at world (x, z): ValleyWorld.ground_y_at, right anywhere in the valley (ValleyGround).
 static func sample_terrain_y(world: ValleyWorld, world_x: float, world_z: float) -> float:
 	if world == null:
 		return 0.0
-	var vp := world.vox(Vector3(world_x, 0.0, world_z))
-	var gx := clampi(floori(vp.x), 0, ValleyWorld.NX - 1)
-	var gz := clampi(floori(vp.z), 0, ValleyWorld.NZ - 1)
-	var gy: int = ValleyWorld.GROUND_Y
-	if not world.ground.is_empty():
-		var sample_y := int(world.ground[gz * ValleyWorld.NX + gx])
-		if sample_y > 0 and sample_y < ValleyWorld.NY - 4:
-			gy = sample_y
-	return world.world_pos(Vector3(vp.x, float(gy + 1), vp.z)).y
+	return ValleyGround.height_at(world, world_x, world_z)
 
 
 static func _grounded_world_pos_for_voxel(world: ValleyWorld, vox: Vector3i) -> Dictionary:
-	var gy: int = ValleyWorld.GROUND_Y
-	if world != null and not world.ground.is_empty():
-		var gx := clampi(vox.x, 0, ValleyWorld.NX - 1)
-		var gz := clampi(vox.z, 0, ValleyWorld.NZ - 1)
-		var sample_y := int(world.ground[gz * ValleyWorld.NX + gx])
-		if sample_y > 0 and sample_y < ValleyWorld.NY - 4:
-			gy = sample_y
-	var grounded_vox := Vector3i(vox.x, gy + 1, vox.z)
-	var wpos := world.world_pos(Vector3(float(grounded_vox.x) + 0.5, float(grounded_vox.y), float(grounded_vox.z) + 0.5)) if world != null else Vector3.ZERO
-	return {
-		"voxel": grounded_vox,
-		"world_pos": wpos,
-		"ground_y_vox": gy,
-	}
+	return ValleyGround.grounded_voxel(world, vox)
 
 
 ## Grounds and mounts all 3 Belongard Valley roadside encounters on `world`.
@@ -534,7 +513,6 @@ func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[D
 		var g_info := _grounded_world_pos_for_voxel(world, vox)
 		var grounded_vox: Vector3i = g_info["voxel"] as Vector3i
 		var wpos: Vector3 = g_info["world_pos"] as Vector3
-		var gy := int(g_info["ground_y_vox"])
 
 		var rec: Dictionary = {
 			"id": enc_id,
@@ -547,7 +525,7 @@ func build_encounters(world: ValleyWorld, build_visuals: bool = true) -> Array[D
 			"trim_hex": String(spec["trim_hex"]),
 			"motto": String(spec["motto"]),
 			"actions": (spec["actions"] as Array).duplicate(true),
-			"grounded": wpos.is_finite() and gy >= ValleyWorld.GROUND_Y - 2,
+			"grounded": wpos.is_finite(),
 		}
 		_encounters.append(rec)
 		_by_id[enc_id] = rec
