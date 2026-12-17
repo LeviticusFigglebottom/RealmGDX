@@ -179,6 +179,14 @@ func reload() -> void:
 
 func _load_json(rel: String) -> Dictionary:
 	var full := data_dir.path_join(rel)
+	# Layered read (docs/prod/packs/DESIGN.md): with the canonical data root, a file that a theme override or a
+	# data pack touches comes from DataPacks; an override_dir and untouched files are read below as before.
+	if data_dir == _DataRoot.dir() and DataPacks.has_overlay(rel):
+		var merged: Variant = DataPacks.load_json(rel)
+		if not (merged is Dictionary):
+			load_errors.append("missing file: %s" % rel)
+			return {"ok": false, "data": {}}
+		return {"ok": true, "data": merged}
 	if not FileAccess.file_exists(full):
 		load_errors.append("missing file: %s" % rel)
 		return {"ok": false, "data": {}}
