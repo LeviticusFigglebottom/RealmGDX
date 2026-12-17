@@ -280,8 +280,10 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
 	store.advance_ticks(0)
 	var pos := spawn_at + spawn_offset(slot) if at == Vector3.INF else at
-	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, CreatorJourney.slot_desc_or(slot, RigParts.villager(RigWorld.look(0))), &"blade", pid)
+	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, CreatorJourney.slot_desc_or(slot, RigParts.villager(RigWorld.look(0))), InnDiscipline.spawn_family(slot), pid)
 	a.name = "Player%d" % slot
+	HeroVoice.mount(a, slot)   # P5: the character's voice for the player's barks
+	InnDiscipline.mount(a, slot)   # P5: the character's discipline weapon in hand (bow and staff shoot); none without a creator
 	var s := host.join_player(a, slot)
 	actors_by_id[pid] = a
 	_bind_actor(a)

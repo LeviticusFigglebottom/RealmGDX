@@ -950,6 +950,7 @@ func join_player(slot: int, opts: Dictionary = {}) -> Dictionary:
 		actor_id
 	)
 	actor.name = "DungeonExplorer_%d" % slot
+	HeroVoice.mount(actor, slot)   # P5: the character's voice for the player's barks
 	actor.step_over = true
 	actor_host.join_player(actor, slot)
 	_bind_dungeon_command_handlers(actor, slot)

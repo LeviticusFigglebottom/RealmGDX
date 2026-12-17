@@ -53,7 +53,7 @@ func _build_stage() -> void:
 	env.ambient_light_color = Color("#8a7d70")
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 0.95
 	env.glow_enabled = false
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -61,7 +61,7 @@ func _build_stage() -> void:
 	var key := DirectionalLight3D.new()
 	key.name = "Key"
 	key.light_color = Color("#ffe2bc")
-	key.light_energy = 1.45
+	key.light_energy = 1.25
 	key.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(28.0), 0.0)
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 8.0
@@ -72,10 +72,18 @@ func _build_stage() -> void:
 	rim.light_energy = 0.55
 	rim.rotation = Vector3(deg_to_rad(-20.0), deg_to_rad(200.0), 0.0)
 	_vp.add_child(rim)
+	# A soft neutral light from the camera's side: every skin tone gets the same light on the face plane, so the
+	# darkest reads as well as the lightest (the warm key alone left deep skins in murk).
+	var front := DirectionalLight3D.new()
+	front.name = "Front"
+	front.light_color = Color("#fff4e6")
+	front.light_energy = 0.4
+	front.rotation = Vector3(deg_to_rad(-8.0), 0.0, 0.0)
+	_vp.add_child(front)
 	var fill := OmniLight3D.new()
 	fill.name = "Hearth"
 	fill.light_color = Color("#ff9a52")
-	fill.light_energy = 0.9
+	fill.light_energy = 0.55
 	fill.omni_range = 4.0
 	fill.position = Vector3(-1.4, 0.6, 1.2)
 	_vp.add_child(fill)

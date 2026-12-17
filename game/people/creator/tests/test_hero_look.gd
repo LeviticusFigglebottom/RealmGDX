@@ -141,6 +141,44 @@ func _init() -> void:
 	_check(_head_sig(HeroLook.rig_desc_for({}, 0)) != _head_sig(HeroLook.rig_desc_for({}, 1)), "slot 0 and slot 1 bodies differ")
 	_check(HeroLook.creator_for_slot(2).is_empty(), "an unset slot has no creator")
 	HeroLook.clear_slots()
+	# 7. Faces read by value (lead's face brief): for every skin x hair colour the lid line, the brows, the beard
+	# and the eye's white-or-iris stand a value step from the skin; built faces keep white + iris on the eye row,
+	# the lid line over it, and no beard voxel on the cheekbone row or above.
+	var weak: Array[String] = []
+	for sk: String in HeroLook.ids("skin"):
+		for hc: String in HeroLook.ids("hair_colour"):
+			var a := base.duplicate(true)
+			a.skin = sk
+			a.hair.colour = hc
+			var ft: Array = HeroLook.face_features(a)
+			var skin_l := Color(String((HeroLook.entry("skin", sk).ramp as Array)[1])).get_luminance()
+			var dl := func(i: int) -> float: return absf(Color(String(ft[i])).get_luminance() - skin_l)
+			var iris_l := Color(String(HeroLook.entry("eye_colour", "brown").get("iris", "#000"))).get_luminance()
+			var eye_dl := maxf(absf(Color(String(ft[HeroLook.FEAT_WHITE])).get_luminance() - skin_l), absf(iris_l - skin_l))
+			if dl.call(HeroLook.FEAT_LID) < 0.08 or dl.call(HeroLook.FEAT_BROW) < 0.12 or dl.call(HeroLook.FEAT_BEARD) < 0.12 or eye_dl < 0.2:
+				weak.append("%s/%s lid %.2f brow %.2f beard %.2f eye %.2f" % [sk, hc, dl.call(0), dl.call(3), dl.call(4), eye_dl])
+	_check(weak.is_empty(), "lid, brow, beard and eye stand a value step from every skin under every hair colour (72 pairs)", weak)
+	var geo_bad: Array[String] = []
+	for pid: String in HeroLook.presets().map(func(p: Dictionary) -> String: return String(p.id)):
+		for bs: String in HeroLook.ids("beard_style"):
+			var a: Dictionary = HeroLook.preset(pid)
+			a.beard.style = bs
+			var pal := VoxelPalette.new(&"people")
+			var lk := HeroLook.to_npc_look(a, pal)
+			var hb := HeroBuilder.new(pal, lk)
+			var vol := hb.build()
+			var h0: int = hb._hb
+			var ft: Array = pal.groups[&"skin_feat"]
+			var ey: Array = pal.groups[&"eye_hero"]
+			var bd: Array = pal.groups[&"hero_beard"]
+			var beard_ids := [int(ft[HeroLook.FEAT_BEARD]), int(ft[HeroLook.FEAT_STUBBLE]), int(ft[HeroLook.FEAT_BEARD_EDGE])] + bd
+			if int(vol.get_voxel(4, h0 + 3, 6)) != int(ft[HeroLook.FEAT_WHITE]) or int(vol.get_voxel(5, h0 + 3, 6)) != int(ey[0]):
+				geo_bad.append("%s/%s eye row" % [pid, bs])
+			for x in range(4, 9):
+				for y in range(h0 + 2, h0 + 6):
+					if int(vol.get_voxel(x, y, 6)) in beard_ids:
+						geo_bad.append("%s/%s beard at (%d,h0+%d)" % [pid, bs, x, y - h0])
+	_check(geo_bad.is_empty(), "every preset x beard: white + iris on the eye row, no beard on the cheekbone row or above", geo_bad.slice(0, 6))
 	# Voice.
 	var vn := HeroLook.voice_notes({"voice": {"id": "deep", "pitch": -2}})
 	var vb := HeroLook.voice_notes({"voice": {"id": "bright", "pitch": 2}})
