@@ -306,7 +306,7 @@ static func person_store_event_row(ev: Dictionary, player_ids: Array = []) -> Di
 	for a in ev.get("actors", []):
 		var pid := int(a[0])
 		var role := int(a[1])
-		var rname := ROLE_NAMES[role] if role >= 0 and role < ROLE_NAMES.size() else str(role)
+		var rname: String = ROLE_NAMES[role] if role >= 0 and role < ROLE_NAMES.size() else str(role)
 		if not roles.has(rname):
 			roles[rname] = pid
 		if role == _E.R_AGENT and actor == 0:

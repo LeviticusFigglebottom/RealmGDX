@@ -110,7 +110,7 @@ static func check_condition(cond: Dictionary, person: Dictionary, bindings: Dict
 	if cond.has("role"):
 		var roles: Variant = cond["role"]
 		var role := String(person.get("role", ""))
-		var ok2 := role in roles if roles is Array else role == String(roles)
+		var ok2: bool = (role in roles) if roles is Array else role == String(roles)
 		return {"value": ok2, "strong": 0}
 	if cond.has("bond"):
 		if not person.has("bonds"):

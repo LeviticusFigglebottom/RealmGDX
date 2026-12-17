@@ -32,7 +32,7 @@ const NEW_FILES := [
 	"res://quests/dynamic/quest_goal_tracker.gd",
 ]
 const RAW_RNG := [r'(?<!\.)\brandi\s*\(', r'(?<!\.)\brandf\s*\(', r'(?<!\.)\brandi_range\s*\(',
-	r'(?<!\.)\brandf_range\s*\(', r'\brandomize\s*\(', r'RandomNumberGenerator']
+	r'(?<!\.)\brandf_range\s*\(', r'\brandomize\s*\(', r'RandomNumberGenerator'] # lint-ignore
 
 
 ## A stand-in for the Chronicle GDExtension's read-only getters (same dict shapes as chronicle_gd.cpp).
