@@ -18,7 +18,7 @@ class RegionDesignKernel : public RefCounted {
 
 	int64_t seed = 1;
 	double half = 1000, skirt = 64, depth = 2.25;
-	PackedFloat32Array el, bel_h, foot;
+	PackedFloat32Array el, bel_h, foot, floor_;
 	int en = 0;
 	double ecell = 20, eorg = -1000;
 	PackedByteArray bio, skind;
@@ -62,6 +62,7 @@ public:
 	PackedFloat64Array heights(const PackedFloat64Array &xs, const PackedFloat64Array &zs) const;
 	PackedFloat64Array node_values(double x, double z) const;
 	double height_at(double x, double z) const;
+	PackedFloat64Array height_values(double x, double z) const;
 };
 
 } // namespace godot

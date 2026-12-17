@@ -33,7 +33,7 @@ inline double vnoise(double x, double z, int64_t s) {
 	return lerp(lerp(a, b, ux), lerp(c, d, ux), uz);
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0;
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0;
 constexpr int NP = 9;
 
 } // namespace
@@ -53,6 +53,7 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	pads = p["pads"]; gaps = p["gaps"];
 	gtab = p["gtab"]; gnt = p["gnt"]; gstep = p["gstep"];
 	foot = p["foot"]; fn = p["fn"]; forg = p["forg"]; fcell = p["fcell"]; foot_max = p["foot_max"];
+	floor_ = p["floor"];
 }
 
 double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) const {
@@ -203,8 +204,8 @@ double RegionDesignKernel::rise(double x, double z) const {
 	if (out + ft <= -100.0) return 0.0;
 	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
 	double o2 = out + 30.0 + wander + ft;
-	if (o2 <= 0.0) return 0.0;
-	double gap = 0.0;
+	if (o2 <= 0.0 && out <= SCARP_M - 10.0) return 0.0;
+	double gap = 0.0, open = 0.0;
 	const double *G = gaps.ptr();
 	const double *T = gtab.ptr();
 	int gi = 0;
@@ -224,21 +225,25 @@ double RegionDesignKernel::rise(double x, double z) const {
 		double outer = T[b0 + 2] + (T[b1 + 2] - T[b0 + 2]) * f;
 		double strength = T[b0 + 3] + (T[b1 + 3] - T[b0 + 3]) * f;
 		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
-		double v = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along) * strength;
+		double wide = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along);
+		double v = wide * strength;
 		if (v > gap) gap = v;
+		if (G[g + 6] > 0.0 && wide > open) open = wide;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
 	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
 	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
 	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
 	double back = 150.0 * ss(0.3, 0.7, bay), mid = ft * 0.6;
-	first += ss(0.0, 96.0, o2 - ft + (back < mid ? back : mid)) * (30.0 + 40.0 * spur) * ss(20.0, 120.0, ft);
+	first += ss(0.0, 96.0, o2 - ft + (back < mid ? back : mid)) * (28.0 + 26.0 * spur) * ss(20.0, 120.0, ft);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
 	double crest = fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359);
 	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
-	return (first + alpine) * (1.0 - gap);
+	double sc0 = SCARP_M + wander * 0.1;
+	double scarp = ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open);
+	return (first + alpine) * (1.0 - gap) + scarp;
 }
 
 double RegionDesignKernel::height(double x, double z, Out &o) const {
@@ -278,6 +283,11 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	double rs_ = rise(x, z);
 	o.rise = rs_;
 	h += rs_;
+	double fl = -200.0;
+	if (floor_.size() > 0) {
+		fl = lattice(floor_.ptr(), en, eorg, ecell, x, z);
+		if (h < fl) h = fl;
+	}
 	o.water = NO_WATER;
 	if (edge < RIVER_REACH_M) {
 		double s = o.s;
@@ -296,6 +306,10 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
 		h = bh + (h - bh) * tr;
+		if (edge >= BANK_M) {
+			double fs = bh + (fl - bh) * t;
+			if (h < fs) h = fs;
+		}
 	}
 	if (pad > 0.0) h = h + (pad_y - h) * pad;
 	return h;
@@ -344,6 +358,17 @@ PackedFloat64Array RegionDesignKernel::heights(const PackedFloat64Array &xs, con
 	return out;
 }
 
+// The height and what RegionDesign._setup_roads reads beside it: [h, river edge, river surface, pad weight].
+PackedFloat64Array RegionDesignKernel::height_values(double x, double z) const {
+	Out o = {};
+	double h = height(x, z, o);
+	PackedFloat64Array out;
+	out.resize(4);
+	double *p = out.ptrw();
+	p[0] = h; p[1] = o.edge; p[2] = o.s; p[3] = o.pad;
+	return out;
+}
+
 double RegionDesignKernel::height_at(double x, double z) const {
 	Out tmp;
 	return height(x, z, tmp);
@@ -365,4 +390,5 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
 	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
+	ClassDB::bind_method(D_METHOD("height_values", "x", "z"), &RegionDesignKernel::height_values);
 }

@@ -240,6 +240,7 @@ func _run() -> void:
 	_ok(skirt_n > 0 and skirt_dry == 0, "north of Belorgard the river runs wet to Belorgard's border: over the skirt its middle is under 0.5 m deep at %d of %d places" % [skirt_dry, skirt_n])
 	_bel_reach(design)
 	_river_and_edge(design)
+	_wall_walk(design)
 	_other_sizes(vw.landscape)
 	_pads(vw.landscape)
 	# ---- 4 streaming
@@ -541,6 +542,85 @@ func _bel_reach(design: RegionDesign) -> void:
 	var verts := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if not arrays.is_empty() else 0
 	_ok(rises == 0 and shallow == 0 and dry == 0 and absf(outside - float(r["top"])) < 0.001 and foot > 0.0 and verts > 0,
 		"the river runs on through Belorgard's upper channel: %d stations from %.2f m at the border (the page's water there %.2f m) down to %.2f m, %.2f m over Belorgard's own water at the lip; %d rises, %d of them under 0.5 m deep (least %.2f m), %d dry; %d vertices" % [sx.size(), float(r["top"]), outside, lv[lv.size() - 1], foot, rises, shallow, least, dry, verts])
+
+
+## Walks to the unseen wall. The design's ground on a 2 m grid out to the wall; a place is too steep to walk where
+## its slope over 4 m is more than 0.42 (where the field cuts 1 m terraces: the measure of its `d_slope`). From
+## Belorgard, over every place that is not too steep, to wherever that leads: the wall may be reached only inside a
+## pass or a gorge (RegionDesign.pass_at), where a road or the river leaves and the wall alone ends the way.
+func _wall_walk(design: RegionDesign) -> void:
+	var lim := design.half + D.WALL_M
+	var c := 2.0
+	var n := int(lim * 2.0 / c)
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	var at := PackedInt32Array()
+	for j in range(-2, n + 2):
+		var z := -lim + (float(j) + 0.5) * c
+		for i in range(-2, n + 2):
+			var x := -lim + (float(i) + 0.5) * c
+			if maxf(absf(x), absf(z)) > 258.0:
+				xs.append(x)
+				zs.append(z)
+				at.append((j + 2) * (n + 4) + i + 2)
+	var hs := design.design_heights(xs, zs)
+	var w := n + 4
+	var h := PackedFloat32Array()
+	h.resize(w * w)
+	for k in at.size():
+		h[at[k]] = hs[k]
+	var open := PackedByteArray()          # 1: can be walked, 2: reached
+	open.resize(w * w)
+	for j in range(2, n + 2):
+		for i in range(2, n + 2):
+			var k := j * w + i
+			var x := -lim + (float(i - 2) + 0.5) * c
+			var z := -lim + (float(j - 2) + 0.5) * c
+			if maxf(absf(x), absf(z)) < 262.0:
+				open[k] = 1                    # Belorgard and its border: its own ground
+				continue
+			var gx := (h[k + 1] - h[k - 1]) / (2.0 * c)
+			var gz := (h[k + w] - h[k - w]) / (2.0 * c)
+			if gx * gx + gz * gz <= 0.42 * 0.42:
+				open[k] = 1
+	var queue := PackedInt32Array([(n / 2 + 2) * w + n / 2 + 2])
+	open[queue[0]] = 2
+	var head := 0
+	while head < queue.size():
+		var k := queue[head]
+		head += 1
+		for d: int in [1, -1, w, -w]:
+			if open[k + d] == 1:
+				open[k + d] = 2
+				queue.append(k + d)
+	var in_pass := 0
+	var leaks := 0
+	var first_leak := Vector2.ZERO
+	var by_gap := {}
+	for j in range(2, n + 2):
+		for i in range(2, n + 2):
+			if open[j * w + i] != 2 or (i > 2 and i < n + 1 and j > 2 and j < n + 1):
+				continue
+			var x := -lim + (float(i - 2) + 0.5) * c
+			var z := -lim + (float(j - 2) + 0.5) * c
+			if design.pass_at(x, z) > 0.0:
+				in_pass += 1
+				var best := -1
+				var bd := INF
+				for g in range(0, design._gaps.size(), 7):
+					var dd := Vector2(x, z).distance_to(Vector2(design._gaps[g], design._gaps[g + 1]))
+					if dd < bd:
+						bd = dd
+						best = g / 7
+				by_gap[best] = int(by_gap.get(best, 0)) + 1
+			else:
+				leaks += 1
+				if leaks == 1:
+					first_leak = Vector2(x, z)
+	var widths: Array[String] = []
+	for g: int in by_gap:
+		widths.append("%d m at the gap from (%.0f, %.0f)" % [int(by_gap[g]) * 2, design._gaps[g * 7], design._gaps[g * 7 + 1]])
+	_ok(leaks == 0 and in_pass > 0, "the unseen wall is reached on foot only inside a pass or gorge: of %d places walked to from Belorgard (2 m grid, %d of them the wall's own line), %d m of the wall lie outside every pass and gorge (the first at %s); inside them: %s" % [queue.size(), in_pass + leaks, leaks * 2, first_leak, ", ".join(widths)])
 
 
 func _river_and_edge(design: RegionDesign) -> void:

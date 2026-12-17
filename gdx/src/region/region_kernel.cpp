@@ -231,6 +231,7 @@ namespace {
 constexpr double AO_LEVEL[4] = { 0.52, 0.70, 0.86, 1.0 };
 constexpr double KIND_STONE = 2.0, KIND_SOIL = 6.0, KIND_GRASS = 10.0;
 constexpr int GR = 6; // VoxelTerrainMesher.GRADE_R
+constexpr double GRADE_TOLERANCE = 3.0; // VoxelTerrainMesher.GRADE_TOLERANCE
 constexpr int W = T + 2, CW = W + 1;
 
 struct Grid {
@@ -288,11 +289,11 @@ inline Vector3 V(double x, double y, double z) { return Vector3((float)x, (float
 inline int floordiv2(int a) { return (int)std::floor((double)a / 2.0); }
 inline int posmod(int a, int b) { int m = a % b; return m < 0 ? m + b : m; }
 
-void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col) {
+void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL) {
 	Vector3 cr = (p1 - p0).cross(p2 - p0);
 	if ((double)cr.length_squared() < 1e-10) cr = (p2 - p0).cross(p3 - p0);
-	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, KIND_SOIL, false);
-	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, KIND_SOIL, false);
+	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false);
+	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false);
 }
 
 struct Tables {
@@ -336,12 +337,47 @@ bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 			bool ok = true, differs = false;
 			for (int q : { j * CW + i, j * CW + i + 1, (j + 1) * CW + i, (j + 1) * CW + i + 1 }) {
 				double v = ch[q];
-				if (std::isnan(v) || std::fabs(v - c) > 1.0) { ok = false; break; }
+				if (std::isnan(v) || std::fabs(v - c) > GRADE_TOLERANCE) { ok = false; break; }
 				if (std::fabs(v - c) > 0.02) differs = true;
 			}
 			if (ok && differs) sm[(size_t)j * W + i] = 1;
 		}
 	return true;
+}
+
+// VoxelTerrainMesher._bank_seam: a seam taller than SEAM_M beside a graded road, in a lip of turf and courses of
+// earth or rock.
+constexpr double SEAM_M = 0.3;
+void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col) {
+	const double ay = (double)a.y, by = (double)b.y;
+	bool above = ny > ay;
+	double hi = above ? ny : (ay < by ? ay : by);
+	double lo = above ? (ay > by ? ay : by) : ny;
+	bool rock = std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
+	double y = hi;
+	bool first = true;
+	Color col = tb.earth[0];
+	while (y > lo + 0.001) {
+		int band = (int)std::floor((y - 0.001) / (2.0 * CELL));
+		double yl = (double)band * 2.0 * CELL;
+		if (yl < lo) yl = lo;
+		double kind = rock ? KIND_STONE : KIND_SOIL;
+		if (first && turf) {
+			yl = y - CELL;
+			if (yl < lo) yl = lo;
+			col = scale(top_col, 0.74);
+			kind = KIND_GRASS;
+		} else {
+			col = rock ? tb.strata[posmod(band * 5 + (band >> 2), (int)tb.strata.size())] : tb.earth[posmod(band, (int)tb.earth.size())];
+		}
+		first = false;
+		quad_facing(buf, V(a.x, y, a.z), V(b.x, y, b.z), V(b.x, yl, b.z), V(a.x, yl, a.z), nrm, col, kind);
+		y = yl;
+	}
+	if (std::fabs(ay - by) > 0.001) {
+		double lev = above ? lo : hi;
+		quad_facing(buf, V(a.x, lev, a.z), V(b.x, lev, b.z), b, a, nrm, col, rock ? KIND_STONE : KIND_SOIL);
+	}
 }
 
 void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo) {
@@ -361,6 +397,10 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 		double ny = (double)hh[p + e.nb] * CELL, da = (double)e.a.y - ny, db = (double)e.b.y - ny;
 		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
 		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
+		if ((std::fabs(da) < std::fabs(db) ? std::fabs(da) : std::fabs(db)) > SEAM_M && (da > 0.0) == (db > 0.0)) {
+			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col);
+			continue;
+		}
 		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
 		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
 		else {
