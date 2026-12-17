@@ -442,14 +442,9 @@ func _rebuild_all(viewers: Array) -> void:
 		if tw.live:
 			_all.append_array(tw.agents)
 	_scan_i = 0
-	var minute := clock.minute_f()
-	# A settlement that has just come to life is placed and tiered at once (one pass, on the frame it wakes; routes
-	# not yet searched leave a walker at the place they left until the scan reaches them).
-	for a: Agent in _all:
-		if not a.drawn:
-			_eval(a, minute, true)
-		a.dist = _dist(a, viewers)
-	_assign_tiers()
+	# A settlement that has just come to life stands where _wake put everyone (their place for the hour); the scan
+	# walks them and tiers them within a sweep (residents / SCAN_PER_FRAME frames).
+	_count(0)
 
 
 ## Where a resident is for a schedule entry: {anchor, pt, yaw, indoors, kind}.
