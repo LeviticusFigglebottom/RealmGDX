@@ -61,3 +61,6 @@
 - Known tips: plan a000b81b (the merged base), pads df9d35e8, readers 3666ce04, plus the far ring and draw-call work that may exist only in the old container.
 - New from the PC: players get a longer view so that they see the mountains (the camera stops at 400 m today). The first-look lane does Belorgard's side and writes its numbers
   down for you; plan the far ring to be seen by players from 400 m to the horizon.
+
+## 2026-12-17 12:25 UTC, lead: integration head is 5b5e526d
+Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), first-look round two (5b5e526d). Eight suites pass on it. Merge it before you say "ready".

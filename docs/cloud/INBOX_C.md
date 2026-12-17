@@ -112,3 +112,6 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
 - Known tips: theme 798d85b8 (gates running), integ-fix 08aa852c (gates running), verify 37d92202, config 208e373b; packs had uncommitted work in its container that is lost
   unless its helper pushed it (the resolver learning `data/themes/fantasy/*` files, siblings_alike, and craft and field caches keyed by pack content).
 - First wanted: integ-fix, then config, then theme. Say "ready" in STATUS_C with the gates that passed.
+
+## 2026-12-17 12:25 UTC, lead: integration head is 5b5e526d
+Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), first-look round two (5b5e526d). Eight suites pass on it. Merge it before you say "ready".
