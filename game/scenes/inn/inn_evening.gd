@@ -50,7 +50,11 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## (gate: test_followups F4, control `oldspawn`).
 ## First look 12-17: the hero stands a little right of the middle and turns a little right, which puts the lens behind him
 ## in the middle of the passage with the door frame round the whole room, and Tobble to the left.
-const SPAWN_YAW := -0.19    # at 0.5 the lens behind the hero was jammed between the door posts
+## 12-17, round three: in from the cold. The hero stands at the doorway, 2.8 m nearer than the threshold (SPAWN_V, from
+## where the way back out is offered), the lens behind him past the first posts, and the torches of the passage are on
+## his back and the floor (_light_the_way_in).
+const ARRIVE_V := Vector3(190.0, DungeonBuilder.FY, 390.0)
+const SPAWN_YAW := -0.17
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
 const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
@@ -348,7 +352,9 @@ func _build_steps() -> Array:
 		return true])
 	st.append(["inn.environment", _build_environment])
 	st.append(["inn.audio", _build_audio])
-	st.append(["inn.lights", _build_lights])
+	st.append(["inn.lights", func() -> void:
+		_build_lights()
+		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
 	st.append(["inn.trader", _build_trader])
 	st.append(["inn.doors", _build_doors])
@@ -1402,7 +1408,7 @@ func _build_bubble() -> void:
 	bubble = BubbleT.new()
 	bubble.name = "InnBubble"
 	add_child(bubble)
-	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else SPAWN_V) + Vector3(0, 0.05, 0)
+	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else ARRIVE_V) + Vector3(0, 0.05, 0)
 	bubble.door_at = vpos(DOOR_IN_V) + Vector3(0, 0.05, 0)
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
@@ -2900,7 +2906,7 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	OrientationInteriorCard.reset(self)
 	var a: RigActor = pc.actor if pc != null else null
 	if a != null and is_instance_valid(a):
-		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(SPAWN_V) + Vector3(0, 0.05, 0)
+		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(ARRIVE_V) + Vector3(0, 0.05, 0)
 		a.global_position = at
 		a.velocity = Vector3.ZERO
 		a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
@@ -2919,9 +2925,25 @@ func interior_elapsed_minutes() -> int:
 	return maxi(0, int(bubble.store.tick) - _interior_start_tick)
 
 
-## At the threshold the player arrived on, turned toward the way out.
+## The two torches by the door light whoever comes in: their own flames, a little off the wall, so that the light falls on
+## a back and on the floor and not only on the stones behind them.
+func _light_the_way_in() -> void:
+	var way := vpos(ARRIVE_V)
+	for p: Vector3 in builder.anchors.get("torches", []):
+		var at := vpos(p)
+		var off := way - at
+		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
+			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
+	for h: Vector3 in builder.anchors.get("hearth", []):
+		var fire := vpos(h)
+		if fire.distance_to(way) < 9.0:
+			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+
+
+## Between the threshold and the doorway the player arrived in, turned toward the way out.
 func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
-	var ex := vpos(SPAWN_V)
+	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(ARRIVE_V))
 	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
 		return false
 	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3

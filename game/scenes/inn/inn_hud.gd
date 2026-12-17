@@ -23,6 +23,7 @@ const HelpT := preload("res://ui/hud/controls_help.gd")
 const PIN_S := 45.0
 const LOG_LINES := 5
 const MAGIC_SHOW_S := 4.0
+const STILL_S := 6.0                # a hero who only stands at the door is offered the prompts after this
 const ASIDE_LINES := 2              # stage directions on the screen at a time
 const ASIDE_KINDS := ["bark", "tell"]
 
@@ -46,6 +47,7 @@ var _horizon_body: Label
 var _horizon_data: Dictionary = {}
 var _horizon_skin_id := "hud_iron"
 var _plates: HeroPlates
+var _stepped := false
 var _magic_s := 0.0                  # seconds the spell bar still shows
 var _loadout: WeaponLoadoutController = null
 var _loadout_t := 0.0
@@ -727,6 +729,10 @@ func update_from(a: RigActor, delta: float) -> void:
 			pairs = [[&"interact", verb]]
 		"flagon_exit":
 			pairs = [[&"interact", "Step back out into %s" % (nm if nm != "" else "the night")]]
+	if not _stepped:                     # the room first: nobody's purse is offered to a hero who has only just come in
+		_stepped = a.global_position.distance_to(b.spawn_at) > 0.4 or _time > STILL_S
+		if String(it.get("kind", "")) == "npc":
+			pairs = []
 	if a.is_down():
 		pairs = [[&"", "You are down."]]
 	# World prompts, reticle, story card, help and notice toasts are for the world: never while paused or in a modal.

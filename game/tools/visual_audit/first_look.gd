@@ -367,13 +367,14 @@ func _talk(v: LivingValley) -> void:
 	await _save("71_inn_first")
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
-		for va: Array in [[404.5, 0.5, 200.5], [404.5, 0.5, 190.5], [404.5, 0.7, 186.5], [412.5, 0.5, 186.5], [412.5, 0.3, 190.5], [420.5, 0.5, 180.5], [412.5, -0.3, 214.5], [420.5, -0.5, 214.5], [404.5, 0.6, 210.5], [420.5, 0.0, 200.5]]:
+		for va: Array in [[384.0, -0.17, 190.0, 0.0], [390.0, -0.08, 188.0, 0.0]]:
+			pc0.tp_fov_offset = float(va[3])
 			pc0.actor.global_position = sc.call(&"vpos", Vector3(va[2], 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
 			pc0.cam_yaw = float(va[1]) + PI
 			pc0.actor.face_yaw = float(va[1])
 			await _seconds(1.0)
 			print("first_look: hero at %s, lens %s, %s" % [pc0.actor.global_position / 0.0625, pc0.cam.global_position / 0.0625, (sc.get("bubble").get("npcs") as Dictionary).values().map(func(n: RigActor) -> String: return "%s %s" % [n.name, (n.global_position / 0.0625).round()]) if float(va[1]) == 0.0 else ""])
-			await _save("75_inncam_%03d_%03d_%02d" % [int(va[0]), int(va[2]), int(float(va[1]) * 100.0)])
+			await _save("75_inncam_%03d_%03d_%02d_%02d" % [int(va[0]), int(va[2]), int(float(va[1]) * 100.0), int(va[3])])
 	var b: Object = sc.get("bubble")
 	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
 	var pc: PlayerController = sc.get("pc")
