@@ -354,6 +354,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		mm.instance_count = int(count_by[sid])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "Occupants_%s" % String(sid)
+		mmi.layers |= InteriorView.BODY_LAYER              # lit at the rim in the interior view
 		mmi.multimesh = mm
 		add_child(mmi)
 		_species_mm[String(sid)] = mmi
@@ -1564,7 +1565,8 @@ func _visual_pos(rec: Dictionary) -> Vector3:
 
 # ------------------------------------------------------------------ WS8b: the faction's save state (DungeonBarrowSave)
 
-const SAVE_SCHEMA := 2                # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
+const SAVE_SCHEMA := 3                # 3: the barrow has halls (BarrowHalls); an older save's bodies go to their new places
+const SAVE_SCHEMA_HALLS := 3          # 2 (WS8c): + each arena's fire and heat, + each occupant's awareness
 const SAVE_SCHEMA_MIN := 1            # a WS8b save (no fire, no awareness) still loads: calm and cold
 ## Lair matter kept in a save (cells by material).
 const SAVE_MATS := ["mon_web", "thatch", "ash", "char"]
@@ -1655,7 +1657,11 @@ func validate_state(d: Dictionary) -> String:
 	var ver := int(d.get("schema_version", 0))
 	if ver < SAVE_SCHEMA_MIN or ver > SAVE_SCHEMA:
 		return "barrow state schema %s is not %d..%d" % [str(d.get("schema_version", "?")), SAVE_SCHEMA_MIN, SAVE_SCHEMA]
-	if String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
+	# A save from before the halls were widened is the same barrow (seed, bodies, loot) on another floor plan.
+	if ver < SAVE_SCHEMA_HALLS:
+		if int(d.get("dungeon_seed", -1)) != dungeon_seed:
+			return "barrow state is for another barrow (seed %s)" % str(d.get("dungeon_seed", "?"))
+	elif String(d.get("layout_hash", "")) != String(layout.get("layout_hash", "")):
 		return "barrow state is for another barrow (layout %s)" % String(d.get("layout_hash", "")).substr(0, 12)
 	var occ: Variant = d.get("occupants", null)
 	if not (occ is Array) or (occ as Array).size() != occupants.size():
@@ -1677,12 +1683,13 @@ func restore_state(d: Dictionary) -> String:
 	if err != "":
 		return err
 	var occ: Array = d.occupants
+	var moved := int(d.get("schema_version", 0)) < SAVE_SCHEMA_HALLS
 	for i in occupants.size():
 		var rec: Dictionary = occupants[i]
 		var o: Dictionary = occ[i]
 		var ai: MonsterAI = rec.ai
 		var cl: Array = o.cell
-		rec.cell = Vector3(float(cl[0]), float(cl[1]), float(cl[2]))
+		rec.cell = Vector3(rec.home) if moved else Vector3(float(cl[0]), float(cl[1]), float(cl[2]))
 		ai.cell_pos = Vector3(rec.cell)
 		rec.yaw = float(o.get("yaw_mrad", 0)) / 1000.0
 		ai.hp = clampf(float(o.get("hp_milli", 0)) / 1000.0, 0.0, ai.max_hp)
@@ -1708,8 +1715,9 @@ func restore_state(d: Dictionary) -> String:
 			rec.corpse_t = -1.0
 		if ai.hp < ai.max_hp:
 			ai.state = &"idle"
-		_restore_awareness(rec, o)
-	var ar: Dictionary = d.get("arenas", {})
+		if not moved:
+			_restore_awareness(rec, o)
+	var ar: Dictionary = {} if moved else d.get("arenas", {})     # the webs and straw lie in other places now
 	for rid: Variant in ar.keys():
 		var a: Dictionary = arenas.get(String(rid), {})
 		var sa: Variant = ar[rid]

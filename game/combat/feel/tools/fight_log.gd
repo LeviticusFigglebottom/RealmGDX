@@ -244,7 +244,13 @@ func _reset(run: int) -> Vector3:
 		c2 /= maxf(1.0, float(group.size()))
 		# Stand a few metres from the group, on a walkable cell.
 		var cell := Vector3i(roundi(c2.x), roundi(c2.y), roundi(c2.z))
-		var st := _stand_near(best, cell, 70)
+		var away := 70
+		var dplan: Variant = (world.get("dungeon_built") as Dictionary).get("plan")
+		if _enc == "goblins" and dplan != null and dplan.lairs.has("goblin_tribe"):
+			var lr: Dictionary = dplan.rooms[dplan.lairs["goblin_tribe"]]     # they come out of their burrows at him
+			cell = Vector3i((lr.lo.x + lr.hi.x) / 2, lr.floor_y, (lr.lo.z + lr.hi.z) / 2)
+			away = 12
+		var st := _stand_near(best, cell, away)
 		stand = best.call("cell_to_world", Vector3(st)) + Vector3(0.0, 0.05, 0.0)
 	world.call("teleport_player", a, stand)
 	return stand

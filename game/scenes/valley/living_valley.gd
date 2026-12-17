@@ -2098,6 +2098,8 @@ func action_toggle_dungeon() -> void:
 	_close_road_encounter_if_open()
 	_close_wilderness_site_if_open()
 	_in_dungeon = not _in_dungeon
+	if player_ctrl != null:
+		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
 	if _in_dungeon:
 		world.teleport_player(player_actor, world.dungeon_entrance_world())
 		if audio_bridge != null and is_instance_valid(audio_bridge):
@@ -2153,6 +2155,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
+	if player_ctrl != null:
+		player_ctrl.enter_interior(null)
 	world.build_valley(session, _hamlet_idx, {
 		build_visuals = DisplayServer.get_name() != "headless",
 		enable_streamer = true,
@@ -3037,6 +3041,9 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 		_land_melee_swing(_swing_ctx, row, _swing_rec["point"] as Vector3)
 
 
+const LUNGE_TO_FOE_M := 0.3
+
+
 ## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
 ## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. Reach and cone
 ## are what the voxel weapon's tip was measured to cover (profiles.json reach_doc), so a swing that visibly connects
@@ -3087,7 +3094,8 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 		if not row.is_empty():
 			var t_feet: Vector3 = row.get("feet", row["point"])
 			var gap := Vector2(t_feet.x - player_actor.global_position.x, t_feet.z - player_actor.global_position.z).length()
-			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge)
+			# A foe at the edge of reach draws the hero a little further in: the steel must meet the body.
+			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge + LUNGE_TO_FOE_M)
 		if step_m > 0.01:
 			player_actor.knock += Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) * (step_m / 0.19)
 			last_melee_swing["lunge_m"] = step_m
