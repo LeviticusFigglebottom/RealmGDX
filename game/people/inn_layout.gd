@@ -16,11 +16,18 @@ const EXTRA := {
 }
 
 
+## Seats that differ from the reference, so that the first look from the door goes past them to the fire: the sleeper at the
+## far end of the long bench (the bard a step further off, so that he still hears no whisper there), and the armchair ten voxels toward the door (InnEvening._shift_armchair moves the chair).
+const CHAIR_SHIFT := -10
+const MOVED := {&"sleeper": Vector2(178.5, 414.5), &"pipe_elder": Vector2(154.5, 443.5 + CHAIR_SHIFT),
+	&"bard": Vector2(172.5, 481.5)}
+
+
 ## seat name -> {pos: Vector3 (voxels, floor level), yaw, facing: Vector3}
 static func seats() -> Dictionary:
 	var out := {}
 	for e: Dictionary in DungeonPlanT.inn_patrons_reference():
-		var seat: Vector2 = e.seat
+		var seat: Vector2 = MOVED.get(StringName(e.name), e.seat)
 		var yaw: float = atan2(e.face.x - seat.x, e.face.y - seat.y) if e.has("face") else float(e.yaw)
 		out[StringName(e.name)] = _spot(seat, yaw, 60 if e.get("deck", false) else 0)
 	for k: StringName in EXTRA:

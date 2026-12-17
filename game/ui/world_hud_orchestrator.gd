@@ -1842,8 +1842,7 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 func _refresh_codex_window_title() -> void:
 	if _codex_overlay == null or not is_instance_valid(_codex_overlay) or codex_model == null:
 		return
-	var seen := codex_model.get_slot_discovered_ids(player_slot).size()
-	_codex_overlay.call(&"set_title", "Codex", "%d of %d entries recorded" % [seen, codex_model.total_entry_count()])
+	_codex_overlay.call(&"set_title", "Codex", codex_screen.pages_line() if codex_screen != null else "")
 
 
 func _set_codex_visible_internal(open_now: bool) -> void:
