@@ -227,12 +227,7 @@ func _twoshot() -> void:
 				var good: bool = q.ok and float(q.head_frac) < 0.2 and float(q.face_hidden) <= 0.1
 				if not good and res.size() < 10:
 					res.append("%s@%s d %.2f/%.2f frame %s past %.2f wall %s head %.0f%% face hidden %.0f%%" % [nm, vox(st), q.d_player, q.d_npc, q.in_frame, q.sees_past, q.wall, 100.0 * float(q.head_frac), 100.0 * float(q.face_hidden)])
-					var why := {}
-					for c: Vector3 in sc._two_shot_places(ph, nh):
-						var r: Dictionary = sc.shot_quality(c, ph, nh, a0, npc)
-						var why_k := "wall" if r.wall else ("near" if minf(r.d_player, r.d_npc) < sc.TWO_SHOT_MIN else ("frame" if not r.in_frame else ("past" if r.sees_past < 0.25 else "ok")))
-						why[why_k] = int(why.get(why_k, 0)) + 1
-					print("      bad spot: player head %s, %s's head %s (sitting %s), places %s" % [ph, nm, nh, npc.sitting, why])
+					print("      bad spot: player head %s, %s's head %s (sitting %s), off face %.0f deg, hidden %s, shoulders %s, bystander %s, crown %.2f, shoulders %.2f, clear %s, near %.2f, speaker's head %.2f of the frame" % [ph, nm, nh, npc.sitting, q.off_face, q.hidden, q.shoulders, q.bystander_ray, q.crown_y, q.shoulders_y, q.wall_clear, q.bystander_near, q.npc_head_frac])
 					var sp: PhysicsDirectSpaceState3D = sc.get_world_3d().direct_space_state
 					for from: Vector3 in [ph, nh]:
 						var hits := []

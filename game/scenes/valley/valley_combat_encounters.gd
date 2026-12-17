@@ -185,8 +185,28 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 
 	if visuals_built:
 		_sync_wildlife_multimeshes()
+		_limit_draw_range()
 
 	return get_encounter_summary()
+
+
+## P1 perf: the camps' meshes (tents, palisade, fighters, their gear) drew from anywhere in the valley: from the
+## square the bandit outpost, 170 m off in the haze, cost 67 of 340 draw calls (45 of them in the sun's shadow
+## passes). Each mesh now stops drawing past ENCOUNTER_DRAW_M (it is a speck in the haze there); the herds are
+## MultiMeshes spread over the valley and keep their own culling.
+const ENCOUNTER_DRAW_M := 130.0
+
+
+func _limit_draw_range() -> void:
+	if _encounters_root == null:
+		return
+	for g: Node in _encounters_root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if gi is MultiMeshInstance3D or gi.visibility_range_end > 0.0:
+			continue
+		gi.visibility_range_end = ENCOUNTER_DRAW_M
+		gi.visibility_range_end_margin = 10.0
+		gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 
 func prepare_for_teardown() -> void:

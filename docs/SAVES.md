@@ -392,6 +392,7 @@ folders) to a chunk.
 | `**/world/plans/dungeon_plan.gd` | `none:plan-cache` | - | §15.4 |
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
+| `game/core/shipped_cache.gd` | `none:cache` | - | P1 perf: copies a freshly written field, craft or dungeon cache into the export's `res://shipped_cache/` (bake mode only, `REALM_BAKE_SHIPPED`); read-only in the game |
 | `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
@@ -407,6 +408,7 @@ folders) to a chunk.
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
+| `game/tools/perf/bake_shipped_cache.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (`tools/ci/shipped_cache_check.sh`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
