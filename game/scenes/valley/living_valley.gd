@@ -135,6 +135,8 @@ var combat_sys: CombatSys = null
 var _combat_sys_accum := 0.0
 var _hitstop_t := 0.0
 var _last_swing_id_resolved := -1
+var _swing_ctx: Dictionary = {}      # P3: the melee swing in flight (_begin_melee_swing) ...
+var _swing_rec: Dictionary = {}      # ... and where its blade is (MeleeContact.record)
 var _bow_draw_t := 0.0
 var _staff_charge_t := 0.0
 var _slot_swap_frame := -100
@@ -2976,21 +2978,59 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	return best
 
 
-## One melee swing against the valley's encounter targets, resolved on the first ACTIVE frame. Reach, the hit
-## cone, the lunge, poise damage and hit-stop come from data/combat/profiles.json for the weapon and the view;
-## walls block it. Reach and cone are what the voxel weapon's tip was measured to cover (profiles.json
-## reach_doc), so a swing that visibly connects hits and one that visibly falls short does not.
+## One melee swing against the valley's encounter targets, begun and landed in one call (tools and tests that have no
+## swing playing). In play the two halves are apart: `_on_hero_strike` begins the swing on the strike's first frame
+## and lands it when the blade meets the body (MeleeContact).
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
-	if player_actor == null or weapon_loadout == null or _melee_foes() == null:
+	var sw := _begin_melee_swing(heavy)
+	if sw.is_empty():
 		return {"hit": false}
+	var row := _pick_melee_target(float(sw["reach"]), float(sw["arc_cos"]))
+	return _land_melee_swing(sw, row, (row.get("point", Vector3.ZERO) as Vector3) if not row.is_empty() else Vector3.ZERO)
+
+
+## RigActor.strike_host: one physics tick of the hero's strike (P3 combat-feel). The whoosh, the trail and the step in
+## belong to the first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
+func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
+	if actor != player_actor or weapon_loadout == null or _active_archetype() in ["recurve_bow", "spell_staff"]:
+		return
+	var fsm := actor.fsm
+	if fsm.swing_id != _last_swing_id_resolved:
+		_last_swing_id_resolved = fsm.swing_id
+		_swing_ctx = _begin_melee_swing(fsm.heavy)
+		_swing_rec = MeleeContact.record(fsm.swing_id, fsm.heavy)
+	if _swing_ctx.is_empty() or int(_swing_rec.get("swing_id", -1)) != fsm.swing_id or bool(_swing_rec["landed"]) or bool(_swing_rec["over"]):
+		return
+	var row := _pick_melee_target(float(_swing_ctx["reach"]), float(_swing_ctx["arc_cos"]))
+	var fp := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
+	if MeleeContact.step(actor, _swing_rec, row, t0, t1, a1, fp):
+		last_melee_swing["contact_gap_m"] = float(_swing_rec["gap"])
+		last_melee_swing["contact_clip_t"] = float(_swing_rec["ct"])
+		_land_melee_swing(_swing_ctx, row, _swing_rec["point"] as Vector3)
+
+
+## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
+## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. Reach and cone
+## are what the voxel weapon's tip was measured to cover (profiles.json reach_doc), so a swing that visibly connects
+## hits and one that visibly falls short does not. {} = no weapon or nobody to fight.
+func _begin_melee_swing(heavy: bool) -> Dictionary:
+	if player_actor == null or weapon_loadout == null or _melee_foes() == null:
+		return {}
 	var mv := weapon_loadout.get_active_moveset()
 	var step := weapon_loadout.advance_combo()
 	CombatSysLiveBridge.swing(combat_sys, local_slot, heavy, step)
 	var swing_mv := mv.duplicate(true)
 	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
 	var swing_dir := StringName(String(step.get("direction", "right")))
+	if player_actor.fsm != null and player_actor.fsm.is_attack():
+		swing_dir = player_actor.fsm.dir           # the cut the body is playing
 
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
+		var in_hand := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
+		weapon_trail_vfx.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
+		var steel := _equipped_vm_weapon if in_hand else _equipped_world_weapon
+		if is_instance_valid(steel):
+			weapon_trail_vfx.attach_to_weapon(steel)      # the one this view shows
 		weapon_trail_vfx.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
@@ -3010,8 +3050,6 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0
 	reach += lunge * 0.5
 	var arc_cos := cos(deg_to_rad(float(tuned.get("arc_deg", 120.0)) * 0.5))
-	var kind := "heavy" if heavy else "light"
-	var hit_stop_ms := int((tuned.get("hitstop_ms", {}) as Dictionary).get(kind, mv.get("hit_stop_ms", 60)))
 	var row := _pick_melee_target(reach, arc_cos)
 	last_melee_swing = {"hit": false, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
 	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
@@ -3025,9 +3063,24 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 		if step_m > 0.01:
 			player_actor.knock += Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) * (step_m / 0.19)
 			last_melee_swing["lunge_m"] = step_m
+	return {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
+		"reach": reach, "arc_cos": arc_cos}
+
+
+## A swing's second half: the blow lands on `row` (a lock-on candidate; {} = air) with the edge at `contact`.
+func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
 	if row.is_empty():
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
-
+	var heavy := bool(sw["heavy"])
+	var mv: Dictionary = sw["mv"]
+	var swing_mv: Dictionary = sw["swing_mv"]
+	var swing_dir: StringName = sw["swing_dir"]
+	var tuned: Dictionary = sw["tuned"]
+	var prof := String(sw["prof"])
+	var arch := String(sw["arch"])
+	var reach := float(sw["reach"])
+	var kind := "heavy" if heavy else "light"
+	var hit_stop_ms := int((tuned.get("hitstop_ms", {}) as Dictionary).get(kind, mv.get("hit_stop_ms", 60)))
 	var hero := player_actor.global_position
 	var feet: Vector3 = row.get("feet", row["point"])
 	var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
@@ -3058,6 +3111,8 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["target_id"] = String(row["id"])
 	swing_mv["reach_total_m"] = reach
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
+	swing_mv["contact_point"] = contact
+	swing_mv["heavy"] = heavy
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
 		# The rig's contact beat (P2 combat-anim), on the frame the blow is decided, with what it met.
@@ -3362,6 +3417,7 @@ func _tick_live_combat(dt: float) -> void:
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
+	player_actor.strike_host = _on_hero_strike
 	_was_blocking = is_blocking
 
 	if player_actor.anim != null:
@@ -3382,14 +3438,13 @@ func _tick_live_combat(dt: float) -> void:
 			_staff_charge_t = clampf(_staff_charge_t + dt * 2.2, 0.0, 1.0)
 			_set_staff_rig_charge(_staff_charge_t)
 
-		if fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
+		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
+			# (a melee strike is the body's own physics ticks': _on_hero_strike)
 			_last_swing_id_resolved = fsm.swing_id
 			if active_arch == "recurve_bow":
 				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
-			elif active_arch == "spell_staff":
-				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
 			else:
-				action_perform_melee_swing(fsm.heavy)
+				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
 		elif fsm.state != ActionFSM.State.ACTIVE and weapon_trail_vfx != null and weapon_trail_vfx.emitting:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
@@ -3481,6 +3536,11 @@ func _player_parry_open() -> bool:
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
 func _tick_combat_feedback(dt: float) -> void:
 	var rows: Array = _melee_foes().get_lock_on_candidates(local_slot, false)
+	# P3: notices that can wait do, while this player fights (NoticeToastBar.held).
+	var fighting := bool(_melee_foes().is_player_in_combat(local_slot))
+	for bar: Variant in [hud_orchestrator.notice_toast_bar if hud_orchestrator != null else null, hud.toast_bar if hud != null else null]:
+		if bar is NoticeToastBar and is_instance_valid(bar) and (bar as NoticeToastBar).held != fighting:
+			(bar as NoticeToastBar).set_held(fighting)
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}

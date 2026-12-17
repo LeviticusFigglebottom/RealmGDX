@@ -30,7 +30,7 @@
     "recent_damage_s": 5.0,
     "hitstun_s": 0.28,
     "stagger_min_s": 1.2,
-    "separation_m": 0.9,
+    "separation_m": 1.4,
     "offscreen_attacks": false,
     "offscreen_archer_shots": 1,
     "offscreen_doc": "enemies off screen hold the ring or move into view; an archer already firing may loose one shot from off screen with the draw sound still at its full windup"
@@ -112,7 +112,7 @@
       "kind": "bandit",
       "weapon": "falchion",
       "shield": "buckler",
-      "behaviour": {"strafe_m": [3.0, 4.0], "attacks_in_pairs": true, "blocks": "often"},
+      "behaviour": {"strafe_m": [2.9, 3.7], "attacks_in_pairs": true, "blocks": "often"},
       "pattern": ["light_slash", "combo_second"],
       "attacks": [
         {"id": "light_slash", "windup_s": 0.6, "active_s": 0.15, "recover_s": 0.5, "token": "melee", "directions": ["left", "right", "overhead"]},

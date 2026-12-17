@@ -70,6 +70,15 @@ const LOCK_YAW_RATE := 6.0       # rad/s cap while the locked camera follows
 const TP_GROUND_CLEAR := 0.40      # the lens stays this far above the ground under it (m)
 const LOCK_SIDE_ANGLE := 0.50    # rad the locked camera sits off the hero-target line
 const LOCK_PITCH := -0.30
+## P3 combat-feel: a locked fight in a tight room (a barrow chamber). The usual angle puts the lens in a wall, the boom
+## collapses and the foe fills the frame. When the room leaves less than LOCK_ROOM_M behind the usual angle, the camera
+## looks round the hero-target line for the angle with the most room (steeper too), takes it, and keeps it until the
+## usual one has room again. In the open the usual angle always has room, so nothing changes there.
+const LOCK_ROOM_M := 2.7
+const LOCK_ROOM_EVERY_S := 0.2
+const LOCK_ROOM_ANGLES: Array[float] = [0.50, 0.15, 0.95, 1.40, 1.85]
+const LOCK_ROOM_PITCHES: Array[float] = [-0.30, -0.62, -0.88]
+const LOCK_ROOM_FOV_ADD := 9.0
 const LOCK_PITCH_MIN := -0.60
 const LOCK_PITCH_MAX := 0.35
 const FP_AIM_ZOOM_DEG := -8.0
@@ -155,6 +164,11 @@ var _tp_look_above_cur := TP_LOOK_ABOVE
 var _tp_clear_t := 0.0
 var _tp_tight_t := 0.0
 var _tp_aim_t := 0.0
+var _lock_angle := LOCK_SIDE_ANGLE        # P3: the locked camera's angle off the hero-target line now (unsigned side, eased)
+var _lock_side := 1.0                     # ... and which side of it the chosen angle is on
+var _lock_pitch_add := 0.0
+var _lock_room_t := 0.0
+var lock_tight := false                   # the room is too small for the usual angle
 var _tp_head_hidden := false
 var _tp_guard_shape: SphereShape3D
 var _tp_guard_query: PhysicsShapeQueryParameters3D
@@ -967,14 +981,63 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var dist := flat.length()
 	if dist < 0.2:
 		return
-	var look := (flat / dist).rotated(Vector3.UP, LOCK_SIDE_ANGLE * lock.side_sign)
+	_find_lock_room(body_origin, flat / dist, eff_dt)
+	var look := (flat / dist).rotated(Vector3.UP, _lock_angle * _lock_side)
 	var want_yaw := atan2(-look.x, -look.z)
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
 	var step := LOCK_YAW_RATE * eff_dt
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
-	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX)
+	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
 	cam_pitch = lerpf(cam_pitch, want_pitch, 1.0 - exp(-6.0 * eff_dt)) if eff_dt > 0.0 else want_pitch
+
+
+## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
+func _find_lock_room(body_origin: Vector3, to_foe: Vector3, eff_dt: float) -> void:
+	_lock_room_t -= eff_dt
+	if _lock_room_t > 0.0 and eff_dt > 0.0:
+		return
+	_lock_room_t = LOCK_ROOM_EVERY_S
+	var usual := _lock_room(body_origin, to_foe, LOCK_SIDE_ANGLE * lock.side_sign, LOCK_PITCH)
+	if usual >= LOCK_ROOM_M + (0.5 if lock_tight else 0.0):
+		lock_tight = false
+		_lock_angle = LOCK_SIDE_ANGLE
+		_lock_side = lock.side_sign
+		_lock_pitch_add = 0.0
+		return
+	var kept := _lock_angle * _lock_side
+	var kept_pitch := LOCK_PITCH + _lock_pitch_add
+	var best := kept
+	var best_pitch := kept_pitch
+	var best_score := minf(_lock_room(body_origin, to_foe, kept, kept_pitch), TP_DISTANCE) + 0.6 if lock_tight else -INF
+	for p: float in LOCK_ROOM_PITCHES:
+		for a: float in LOCK_ROOM_ANGLES:
+			for side: float in [lock.side_sign, -lock.side_sign]:
+				var room := minf(_lock_room(body_origin, to_foe, a * side, p), TP_DISTANCE)
+				# Room first; then the usual angle, a level look and no swing to the other side.
+				var score := room - absf(a - LOCK_SIDE_ANGLE) * 0.45 - absf(p - LOCK_PITCH) * 1.1 - absf(a * side - kept) * 0.15
+				if score > best_score:
+					best_score = score
+					best = a * side
+					best_pitch = p
+	lock_tight = true
+	_lock_side = 1.0 if best >= 0.0 else -1.0
+	_lock_angle = absf(best)
+	_lock_pitch_add = best_pitch - LOCK_PITCH
+
+
+## Metres the lens can stand behind the hero when it looks along the hero-foe line turned by `ang`, at `pitch`.
+func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float) -> float:
+	_ensure_probe()
+	var look := to_foe.rotated(Vector3.UP, ang)
+	var back := Basis.from_euler(Vector3(pitch, atan2(-look.x, -look.z), 0.0)).z
+	var excl: Array[RID] = [actor.get_rid()]
+	excl.append_array(probe_exclude)
+	_tp_probe_query.exclude = excl
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0))
+	_tp_probe_query.motion = back * TP_DISTANCE
+	var r := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
+	return TP_DISTANCE * (float(r[0]) if r.size() == 2 else 1.0)
 
 
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
@@ -1020,7 +1083,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if tp_profile == &"aim":
 		want_shoulder = float(prof["shoulder"]) * (signf(tp_shoulder) if absf(tp_shoulder) > 0.01 else 1.0)
 	elif tp_profile == &"locked":
-		want_shoulder = float(prof["shoulder"]) * lock.side_sign
+		want_shoulder = float(prof["shoulder"]) * lock.side_sign if not lock_tight else 0.0
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
 	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
@@ -1033,7 +1096,8 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_pivot_h_cur = lerpf(_tp_pivot_h_cur, want_pivot_h, kb)
 	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
 	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
-	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, float(prof["fov_add"]), kb)
+	var locked_tight := tp_profile == &"locked" and lock_tight
+	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, LOCK_ROOM_FOV_ADD if locked_tight else float(prof["fov_add"]), kb)
 	_tp_look_above_cur = lerpf(_tp_look_above_cur, float(prof["look_above"]), kb)
 
 	# 2. Who turns the camera: the locked target, a recentre, or the player (already applied to cam_yaw).
