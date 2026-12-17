@@ -2490,6 +2490,7 @@ func _sync_suppression() -> void:
 		onboarding_overlay.set_suppressed_reason(&"modal", scr_open)
 		onboarding_overlay.set_suppressed_reason(&"dev_console", _dev_console_open)
 		onboarding_overlay.set_suppressed_reason(&"photo_mode", _photo_mode_open)
+		onboarding_overlay.set_suppressed_reason(&"almanac", calendar_season_hud != null and is_instance_valid(calendar_season_hud) and calendar_season_hud.almanac_expanded)
 		onboarding_overlay.set_suppressed_reason(&"codex", _codex_open)
 		onboarding_overlay.set_suppressed_reason(&"notice_board", _notice_board_open)
 		onboarding_overlay.set_suppressed_reason(&"atlas", _atlas_open)
@@ -3581,7 +3582,7 @@ func _ensure_post_m14_for_console(need_epoch: bool = false) -> PostM14Session:
 
 	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
 		var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
-		var sname := _last_place_name if _last_place_name != "" else "Draidor"
+		var sname := _last_place_name if _last_place_name != "" else "Belorgard"
 		var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
 		if _chronicle_ref != null:
 			post_m14.religion.seed_from_chronicle(_chronicle_ref)
@@ -4223,7 +4224,7 @@ func _register_wave3_console_commands() -> void:
 
 func _ensure_festivals_for_console() -> FestivalTourneySim:
 	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1001
-	var sname := _last_place_name if _last_place_name != "" else "Draidor"
+	var sname := _last_place_name if _last_place_name != "" else "Belorgard"
 	var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
 	if festival_sim == null:
 		festival_sim = FestivalTourneySim.new(_world_seed_for_sims(), _current_tick_for_sims())
@@ -4276,7 +4277,7 @@ func _ensure_caravans_for_console() -> CaravanRouteSim:
 			caravan_sim.sync_from_chronicle(_chronicle_ref)
 		if caravan_sim.settlements.size() < 2:
 			caravan_sim.settlements[1] = {
-				"id": 1, "name": _last_place_name if _last_place_name != "" else "Draidor",
+				"id": 1, "name": _last_place_name if _last_place_name != "" else "Belorgard",
 				"x_m": 0, "z_m": 0, "tier": 2, "population": 240, "owner_faction": 1,
 				"merchant_wealth_cp": 2600, "deliveries_received": 0, "caravans_lost_inbound": 0,
 				"stock": {"grain": 60, "timber": 50, "iron": 40, "wool": 45, "salt": 35, "spice": 25},
@@ -4704,7 +4705,7 @@ func _cmd_heraldry(args: Array[String], _c: DevConsole) -> Dictionary:
 		sample_arms.append(facs[i] as Dictionary)
 	if sample_arms.is_empty():
 		sample_arms.append(HeraldryGenerator.generate_arms(_world_seed_for_sims(), 101 + player_slot, scult, {
-			"entity_kind": "realm", "entity_name": _last_place_name if _last_place_name != "" else "Draidor",
+			"entity_kind": "realm", "entity_name": _last_place_name if _last_place_name != "" else "Belorgard",
 		}))
 	var lines: Array[String] = [
 		"Heraldry [slot %d]: %d Chronicle realms | %d noble dynasties | local culture=%s" % [
@@ -4730,7 +4731,7 @@ func _cmd_heraldry(args: Array[String], _c: DevConsole) -> Dictionary:
 func _cmd_festivals(args: Array[String], _c: DevConsole) -> Dictionary:
 	var fsim := _ensure_festivals_for_console()
 	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1001
-	var sname := _last_place_name if _last_place_name != "" else "Draidor"
+	var sname := _last_place_name if _last_place_name != "" else "Belorgard"
 	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
 	match sub:
 		"tourney":
@@ -5424,7 +5425,7 @@ func _ensure_estate_for_console() -> ManorEstateSim:
 		estate_sim.join_slot(player_slot, (0x46 << 56) | (player_slot + 1), "Freeholder_%d" % player_slot, 2400, _current_culture_for_sims())
 	var my_estates: Array = (estate_sim.get_slot_state(player_slot).get("owned_estate_ids", []) as Array)
 	if my_estates.is_empty():
-		var p_name := _last_place_name if _last_place_name != "" else "Draidor"
+		var p_name := _last_place_name if _last_place_name != "" else "Belorgard"
 		var deed := estate_sim.purchase_deed(player_slot, "rustic_cottage", 0, "%s Hearthstead" % p_name)
 		if bool(deed.get("ok", false)):
 			var eid := int(deed.get("estate_id", 0))

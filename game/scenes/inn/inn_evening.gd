@@ -50,7 +50,11 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## (gate: test_followups F4, control `oldspawn`).
 ## First look 12-17: the hero stands a little right of the middle and turns a little right, which puts the lens behind him
 ## in the middle of the passage with the door frame round the whole room, and Tobble to the left.
-const SPAWN_YAW := -0.19    # at 0.5 the lens behind the hero was jammed between the door posts
+## 12-17, round three: in from the cold. The hero stands at the doorway, 2.8 m nearer than the threshold (SPAWN_V, from
+## where the way back out is offered), the lens behind him past the first posts, and the torches of the passage are on
+## his back and the floor (_light_the_way_in).
+const ARRIVE_V := Vector3(190.0, DungeonBuilder.FY, 390.0)
+const SPAWN_YAW := -0.17
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
 const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
@@ -361,7 +365,9 @@ func _build_steps() -> Array:
 		return true])
 	st.append(["inn.environment", _build_environment])
 	st.append(["inn.audio", _build_audio])
-	st.append(["inn.lights", _build_lights])
+	st.append(["inn.lights", func() -> void:
+		_build_lights()
+		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
 	st.append(["inn.trader", _build_trader])
 	st.append(["inn.doors", _build_doors])
@@ -1447,7 +1453,7 @@ func _build_bubble() -> void:
 	bubble = BubbleT.new()
 	bubble.name = "InnBubble"
 	add_child(bubble)
-	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else SPAWN_V) + Vector3(0, 0.05, 0)
+	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else ARRIVE_V) + Vector3(0, 0.05, 0)
 	bubble.door_at = vpos(DOOR_IN_V) + Vector3(0, 0.05, 0)
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
@@ -2269,9 +2275,9 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 		_save_room()
 		if hud != null:
 			if bool(last_quicksave_result.get("ok", false)):
-				hud.add_caption("Your journey is recorded.", "ui")
+				hud.add_caption("Journey saved.", "ui")
 			else:
-				hud.add_caption("Could not save here: %s" % String(last_quicksave_result.get("error", "step outside and try again")), "refusal")
+				hud.add_caption("This journey keeps itself: there is no quick save in Ironman." if String(last_quicksave_result.get("code", "")) == "ironman" else "The journey could not be saved here. Step outside and try again.", "refusal")
 		return last_quicksave_result
 	if autosave_manager == null or game_session == null:
 		last_quicksave_result = {"ok": false, "code": "not_ready", "saved": false, "error": "autosave manager not initialized"}
@@ -2282,11 +2288,11 @@ func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) ->
 	last_quicksave_result = res
 	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
 		if hud != null:
-			hud.add_caption("Quick-saved the evening.", "ui")
+			hud.add_caption("Evening saved.", "ui")
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_notice_chime", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("Could not quick-save: %s" % String(res.get("error", "blocked")), "refusal")
+		hud.add_caption("The evening could not be saved.", "refusal")
 	return res
 
 
@@ -2335,7 +2341,7 @@ func quickload() -> Dictionary:
 		if sound_bank != null:
 			sound_bank.play_ui(&"ui_panel_open", 0x5EED, local_slot)
 	elif hud != null:
-		hud.add_caption("Could not quick-load: %s" % String(res.get("error", "no save found")), "refusal")
+		hud.add_caption("There is no saved evening to go back to.", "refusal")
 	return res
 
 
@@ -2584,9 +2590,7 @@ func _turn_speakers(n: RigActor) -> void:
 	var off := angle_difference(n.rotation.y, float(_shot.face_yaw))
 	if n.sitting == &"":
 		n.rig.rotation.y = wrapf(rotate_toward(n.rig.rotation.y, off, TALK_TURN_RAD_S * dt), -PI, PI)
-		n.anim.look_yaw = clampf(angle_difference(n.rig.rotation.y, off), -1.0, 1.0)
-	else:
-		n.anim.look_yaw = clampf(off, -SEATED_TURN, SEATED_TURN)
+	n.anim.look_yaw = TalkLens.turn_neck(n.rig, n.anim.look_yaw, float(_shot.face_yaw), 1.0 if n.sitting == &"" else SEATED_TURN, dt)
 
 
 ## The middle of a body's face.
@@ -2621,7 +2625,7 @@ const TWO_SHOT_MIN := 0.9                        # m: the camera keeps at least 
 const TWO_SHOT_PORTRAIT_MIN := TalkLens.NEAR_M
 const TWO_SHOT_PORTRAIT_MAX := TalkLens.FAR_M
 const TWO_SHOT_CLEARANCE := TalkLens.CLEAR_M     # m: sphere clearance around camera from solid world geometry
-const TWO_SHOT_SPEAKER_HEAD_FRAC := 0.25         # speaker's tight head+hat box must stay under 25% of frame
+const TWO_SHOT_SPEAKER_HEAD_FRAC := 0.20         # speaker's tight head+hat box must stay under 20% of frame (25% for the old, larger heads)
 const TWO_SHOT_BYSTANDER_FRAC := 0.10            # no third-party NPC head fills more than 10% of the frame
 const TWO_SHOT_BYSTANDER_MIN := 0.90             # m: keep camera clear of bystander heads
 const TWO_SHOT_CLOSE_CONTROL := 0.55             # negative control `oldclose`: pre-fix close-up right in speaker's face
@@ -2677,12 +2681,11 @@ static func _tight_head_aabb(part: Dictionary) -> AABB:
 				if v.get_voxel(x, y, z) != 0:
 					lo = lo.min(Vector3i(x, y, z))
 					hi = hi.max(Vector3i(x, y, z))
-	var off: Vector3 = part.offset
 	var box: AABB
 	if hi.x < lo.x:
-		box = AABB((off + Vector3(0, 1, 0)) * RigActor.S, (Vector3(sz) - Vector3(0, 1, 0)) * RigActor.S)
+		box = RigPhysique.part_box(part)
 	else:
-		box = AABB((off + Vector3(lo)) * RigActor.S, Vector3(hi - lo + Vector3i.ONE) * RigActor.S)
+		box = RigPhysique.part_box(part, Vector3(lo), Vector3(hi + Vector3i.ONE))
 	_head_aabb_cache[vid] = box
 	return box
 
@@ -2952,7 +2955,7 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 	OrientationInteriorCard.reset(self)
 	var a: RigActor = pc.actor if pc != null else null
 	if a != null and is_instance_valid(a):
-		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(SPAWN_V) + Vector3(0, 0.05, 0)
+		var at: Vector3 = bubble.spawn_at if bubble != null and bubble.spawn_at is Vector3 else vpos(ARRIVE_V) + Vector3(0, 0.05, 0)
 		a.global_position = at
 		a.velocity = Vector3.ZERO
 		a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
@@ -2971,9 +2974,25 @@ func interior_elapsed_minutes() -> int:
 	return maxi(0, int(bubble.store.tick) - _interior_start_tick)
 
 
-## At the threshold the player arrived on, turned toward the way out.
+## The two torches by the door light whoever comes in: their own flames, a little off the wall, so that the light falls on
+## a back and on the floor and not only on the stones behind them.
+func _light_the_way_in() -> void:
+	var way := vpos(ARRIVE_V)
+	for p: Vector3 in builder.anchors.get("torches", []):
+		var at := vpos(p)
+		var off := way - at
+		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
+			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
+	for h: Vector3 in builder.anchors.get("hearth", []):
+		var fire := vpos(h)
+		if fire.distance_to(way) < 9.0:
+			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+
+
+## Between the threshold and the doorway the player arrived in, turned toward the way out.
 func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
-	var ex := vpos(SPAWN_V)
+	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(ARRIVE_V))
 	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
 		return false
 	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3

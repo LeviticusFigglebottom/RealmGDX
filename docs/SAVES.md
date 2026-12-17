@@ -342,7 +342,7 @@ folders) to a chunk.
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`) |
-| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state) |
+| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md) |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
 | `game/scenes/valley/valley_mount_save.gd` | `TRVL` | mixed | prod-mount valley adapter `valley_mounts` (typed canonical JSON, no `var_to_bytes`): per slot the horses owned, each one's state (`stabled` / `at_large` / `ridden`), position (whole cm) and facing (mrad), stamina (tenths); live capture `ValleyMounts.capture_slot`, applied after the world is ready |
@@ -401,6 +401,8 @@ folders) to a chunk.
 | `game/scenes/inn/player_prefs.gd` | `none:client-prefs` | - | MULTIPLAYER_READY rule 10 |
 | `game/combat/feel/tools/fight_log.gd` | `none:tooling` | - | P3 fight log text and JSON summary under the out folder; temp saves and prefs, never the player's |
 | `game/people/creator/tools/capture_creator_game.gd` | `none:tooling` | - | P5 creator evidence: the capture log beside its frames; saves and prefs go to the folders given |
+| `game/rig/figure/tools/figure_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
+| `game/rig/figure/tools/head_stage.gd` | `none:tooling` | - | people lane: numbers beside its pictures, under the out folder |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |

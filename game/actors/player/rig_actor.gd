@@ -115,6 +115,10 @@ var substeps_log: Array = []  # per active tick: sub-steps used (tests)
 var rng := RandomNumberGenerator.new()   # combat.local: seeded from actor_id, never the global stream
 var _hurt_rids: Array[RID] = []
 var _seg_prev := []           # [base, tip] last tick
+var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed clip time, for the edge roll
+var _edge_ct := -1.0
+var _edge_clip := &""
+var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -155,6 +159,7 @@ var turn_velocity := 0.0      # angular velocity (rad/s) of critically-damped ya
 var move_bank_rad := 0.0      # subtle lateral banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
 var _jumped_this_air := false
+var held_still := false       # kept on its spot without move_and_slide (a seated regular): never "in the air"
 var _peak_fall_speed := 0.0
 var _landing_dip_v := 0.0
 var _landing_absorb_t := 0.0
@@ -196,6 +201,8 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
+	anim.leg_k = rig.leg_k
+	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
 	fsm.state_changed.connect(_on_fsm_state)
 	anim.event.connect(_on_anim_beat)
 	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),
@@ -265,10 +272,7 @@ func _build_hurtboxes() -> void:
 		var part: Dictionary = rig.desc.parts.get(b, {})
 		if part.is_empty():
 			continue
-		var v: VoxelVolume = part.volume
-		var off: Vector3 = part.offset
-		var box := AABB((off + Vector3(0, 1, 0)) * S, (Vector3(v.get_size()) - Vector3(0, 1, 0)) * S)
-		box = box.grow(0.01)
+		var box := RigPhysique.hurt_box(b, part)
 		var hb := Hurtbox.make(self, zones[b], box)
 		hb.set_meta(&"bone", b)
 		(rig.bones[b] as Node3D).add_child(hb)
@@ -303,7 +307,7 @@ func execute(cmd: GameCommand) -> void:
 		&"crouch":
 			want_crouch = bool(a.get("on", false))
 		&"sit":
-			if not is_down():
+			if not is_down() and not is_riding():      # a rider is astride, not sitting (dismount to sit)
 				sitting = StringName(a.get("pose", &""))
 		&"attack_press":
 			_press_attack(StringName(a.get("dir", &"auto")))
@@ -859,9 +863,10 @@ func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
-	anim.on_floor = is_on_floor() or carrier != null
+	anim.on_floor = is_on_floor() or carrier != null or held_still
 	anim.crouch = crouched
 	anim.sit = sitting
+	anim.ride = is_riding()
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -874,9 +879,88 @@ func _animate(dt: float) -> void:
 	_pose(pose)
 
 
+## Astride a mount (lane prod-mount's carrier). Not `sitting`: a rider claims no bench and is posed by the
+## animator's ride layer (combat-anim round two).
+func is_riding() -> bool:
+	return carrier != null and is_instance_valid(carrier)
+
+
+## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
+## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
+func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
+	if rig == null or anim == null:
+		return
+	var hips := rig.bones[&"hips"] as Node3D
+	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
+	anim.begin_mount(kind, from)
+
+
+## A one-off gesture on the body (`whistle`), relayed as the anim_event of the same name.
+func play_gesture(kind: StringName) -> void:
+	if anim != null and not is_down() and not dead:
+		anim.play_gesture(kind)
+
+
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	_edge_roll()
+	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
+	var off := rig.held(&"weapon_l")
+	anim.buckler = off != null and String(off.get_meta(&"shield_kind", "")) == "buckler"
+
+
+## Gear without an edge to lead with, and gear with one true edge (the rest lead with whichever is nearer).
+const EDGE_NONE: Array[String] = ["flanged_mace", "spell_staff", "recurve_bow"]
+const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd"]
+
+
+## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
+## (item +Z onto the travel; weapons lane 12-17, the same roll the first-person `_place` makes). The hand turns
+## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged. The travel is
+## taken against clip time, so a sub-stepped or re-posed tick reads the same direction as the frame.
+func _edge_roll() -> void:
+	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
+		_edge_ct = -1.0
+		return
+	var tip_n := weapon.get_node_or_null("Tip") as Node3D
+	var sock := rig.sockets.get(&"weapon_r", null) as Node3D
+	if tip_n == null or sock == null or weapon.get_parent() != sock:
+		return
+	var arch := String(weapon.get_meta(&"archetype", ""))
+	if arch in EDGE_NONE:
+		return
+	var tip := global_transform.affine_inverse() * tip_n.global_position
+	var ct := fsm.clip_t
+	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
+		var v := (tip - _edge_tip) / (ct - _edge_ct)
+		if v.length() > 0.05:
+			_edge_dir = v.normalized()
+	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
+		_edge_tip = tip
+		_edge_ct = ct
+		_edge_clip = fsm.clip
+	var c := style.clip(fsm.clip)
+	var a0 := float(c.active[0])
+	var a1 := float(c.active[1])
+	var ramp := maxf(0.02, (a1 - a0) * 0.2)
+	var w := smoothstep(a0 - ramp, a0, ct) * (1.0 - smoothstep(a1, a1 + ramp * 2.0, ct))
+	if w <= 0.001 or _edge_dir == Vector3.ZERO:
+		return
+	var b := weapon.global_transform.basis.orthonormalized()
+	var axis := b.y
+	var want := global_transform.basis * _edge_dir
+	want -= axis * want.dot(axis)
+	if want.length_squared() < 1e-4:
+		return
+	want = want.normalized()
+	var ang := b.z.signed_angle_to(want, axis)
+	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
+		ang -= signf(ang) * PI                     # two edges: lead with the nearer
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var p := sock.global_position
+	var r := Transform3D(Basis(axis, ang * w), Vector3.ZERO)
+	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the

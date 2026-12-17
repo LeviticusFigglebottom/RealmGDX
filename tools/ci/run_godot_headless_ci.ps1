@@ -103,6 +103,7 @@ $godotSuites = @(
     @{ Name = "test_npc_kits"; Script = "res://rig/tests/test_npc_kits.gd" },
     # combat-anim: the anim_event hooks P3 drives feel from, hit-stop pose freeze, reel vs knockdown (P2).
     @{ Name = "test_anim_events"; Script = "res://rig/tests/test_anim_events.gd" },
+    @{ Name = "test_enemy_telegraph"; Script = "res://rig/tests/test_enemy_telegraph.gd" },
     @{ Name = "test_figures"; Script = "res://rig/tests/test_figures.gd" },
     # WS8: the Hollowbone Barrow's occupants (reachability lint, spawn, MatterSim, combat both ways, loot, determinism).
     @{ Name = "test_ws8_dungeon_occupants"; Script = "res://world/dungeons/tests/test_ws8_dungeon_occupants.gd" },
@@ -160,6 +161,7 @@ $godotSuites = @(
     # tick cost); and in the valley: Harrow's Stable, buying with the one purse or earning her, mount/ride/dismount,
     # people and deer reacting, no fighting from the saddle, the whistle, stabling, save -> Continue, perf, orphans.
     @{ Name = "test_horse_ride"; Script = "res://mounts/tests/test_horse_ride.gd" },
+    @{ Name = "test_ride_pose"; Script = "res://mounts/tests/test_ride_pose.gd" },
     @{ Name = "test_valley_mounts"; Script = "res://scenes/valley/tests/test_valley_mounts.gd" },
     # Vertical slice WS2: the Flagon's door (valley -> inn interior -> valley), the OPENING scene half from New Journey
     # (two runs, about 6 min), and no AI furniture inside the world-furnished hall.
@@ -219,7 +221,10 @@ $godotSuites = @(
     @{ Name = "test_review_props_travel"; Script = "res://scenes/valley/tests/test_review_props_travel.gd" },
     @{ Name = "test_review_spells_rebuild"; Script = "res://scenes/valley/tests/test_review_spells_rebuild.gd" },
     @{ Name = "test_review_loot_provenance_text"; Script = "res://crafting/tests/test_review_loot_provenance_text.gd" },
-    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" }
+    @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" },
+    # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
+    # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
+    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" }
 )
 
 if ($Profile -eq "full") {
