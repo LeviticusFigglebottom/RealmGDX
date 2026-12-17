@@ -124,10 +124,31 @@ draw, between `frame_pre_draw` and `frame_post_draw`: 15–28 ms, while the meas
 1–3.6 ms and its GPU time 8–10 ms. Physics after the draw is 1–5 ms; process is 8–15 ms. So the time is a wait inside
 the draw call that is neither the viewport's measured CPU nor its GPU work.
 
-That points to the swap chain or the worker threads the renderer uses for culling, not to scripts or physics. The
-title screen, which draws 91 calls, also has a 1% low of 41 fps with the same CPU load, which supports CPU contention
-from the other lanes' jobs. `route_perf exp=1` was written to separate the cases (resolution, shadows, AI,
-environment effects). See "Not finished" for whether it ran.
+`route_perf exp=1` (run `exp1`, after all the changes here, CPU 47% average) then held the square for 20 s six ways:
+
+| Square, 20 s | fps avg | 1% low | Worst ms | > 33 ms | draw phase p99 / max ms | Draw calls p50 / max |
+|---|---|---|---|---|---|---|
+| As is | 84.1 | 28.7 | 57.7 | 6 | 12.9 / 32.7 | 280 / 372 |
+| 1280x720 window | 87.5 | 30.8 | 44.3 | 6 | 13.6 / 21.7 | 270 / 369 |
+| Sun shadows off | 82.7 | 34.0 | 48.4 | 4 | 11.3 / 22.5 | 203 / 265 |
+| **AI director paused** | 89.0 | **47.1** | **27.7** | **0** | **9.8 / 14.9** | 279 / 369 |
+| Fog, SSAO, SDFGI, glow off | 78.0 | 26.3 | 61.4 | 8 | 13.0 / 21.1 | 282 / 365 |
+| As is, again | 73.5 | 30.1 | 45.2 | 5 | 12.7 / 21.9 | 282 / 369 |
+
+- Resolution and the environment effects change nothing, so the GPU is not the limit. Sun shadows cut 75–100 draw
+  calls and help a little.
+- **Pausing the AI director is the only change that removes the spikes.** With it paused (`process_mode` DISABLED,
+  which also stops every resident rig's `_process`), no frame went over 33 ms and the 1% low rose from 29–30 to 47 fps.
+- The residents are `VoxelRig`s, skinned on the GPU through a RenderingServer skeleton. `VoxelRig._process` calls
+  `sync_skin()` every frame for every visible rig, which sets every bone's transform whether it moved or not. Each set
+  makes the skeleton dirty, and Godot re-skins dirty skeletons inside the draw call. That matches the measurements:
+  the time is in draw but not in the viewport's own CPU or GPU figures. The director's own tick was 7–10 ms in the
+  spike frames (residents' `pose_us` about 6 ms), and its worst tick 10–16 ms.
+- I have not changed the rigs: `rig/voxel_rig.gd` and `ai/*` are other lanes' files, and one 20 s sample per case
+  is not proof. The cheap next test is to skip `skeleton_bone_set_transform` for bones whose transform did not
+  change, and to pose and skin distant residents every second or third frame. Filed in `requests/perf.md`.
+- The title screen, which draws 91 calls and has no residents, also dropped to a 1% low of 41 fps in `rbase1`
+  (74 in `exp1`), so CPU contention from the other lanes moves these numbers by a wide margin.
 
 The square's worst moment has 379 draw calls, over the 350 budget.
 
@@ -176,9 +197,10 @@ All headless through `gdrun`:
     CraftCellPatch's burnt granary, which mutates the town cell;
   - hud_and_pause 1.25 s and economy_binding 1.07 s.
 - **1% lows toward 60 fps: not met.** Valley 18–33 fps after loads, 26–41 over the long walks; inn 18.6–32.5.
-  The time is inside the renderer's draw call (see above); I could not finish isolating it on this shared PC.
-- **`route_perf long=300` and `exp=1` after the changes**: see the lead report for whether the queued runs finished.
-  The render lock had 15 windowed jobs waiting for most of the evening.
+  The time is inside the renderer's draw call and goes away with the AI director paused (above); the rig fix
+  belongs to the rig and AI lanes.
+- **`route_perf long=300` was not re-run after the changes.** The render lock had 10 to 15 windowed jobs waiting for
+  most of the evening (`exp1` waited 70 minutes for it). The after-change valley numbers are the `exp1` square rows.
 - **New Journey is 37–43 s** behind a moving card, with the craft cache cold. It is longer than before.
 - **The first door-in's own sweep still takes 0.7 s** behind its card, for 1 compile.
 - **No PNG of the barrow mesh** (above).
