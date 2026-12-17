@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-resolutions/1",
  "theme": "fantasy",
- "doc": "How each quest situation kind can be resolved (M5BeatEngine._build_resolution_options): per kind, 3+ branches across the diplomatic, violent, dark and lawful categories. label and hook are #token# templates; coin is the reward in the theme's purse unit; deed is a chronicle deed kind; consequence a quests/consequences id. Order matters (seeded picks index it). Moved out of game/quests/m5_beat_engine.gd (docs/prod/theme/AUDIT.md finding 31).",
+ "doc": "How each quest situation kind can be resolved (M5BeatEngine._build_resolution_options): per kind, 3+ branches across the diplomatic, violent, dark and lawful categories. label and hook are #token# templates; coin is the reward in the theme's purse unit; deed is a chronicle deed kind; consequence a quests/consequences id. Order matters (seeded picks index it). Moved out of game/quests/m5_beat_engine.gd (docs/prod/theme/AUDIT.md finding 31). prose: the callback line (place, solver as %s), who settles a quest nobody took (moot_solvers), contest prizes, and the official used when the quest nouns name none; seeded picks index the lists.",
  "kinds": {
   "shortage": [
    {
@@ -732,6 +732,23 @@
     "rep": -16,
     "hook": "Weighted odds at the #tavern# fill your purse at #rival#'s expense in #place#."
    }
+  ]
+ },
+ "prose": {
+  "callback_summary": "Tavern talk in %s recalls how %s handled the trouble before you reached the gate.",
+  "moot_solvers": [
+   "the town watch",
+   "a passing guild convoy",
+   "a rival adventurer",
+   "the parish elder"
+  ],
+  "contest_prizes": [
+   "a prize ram",
+   "a silver cup",
+   "a champion's purse"
+  ],
+  "official_fallback": [
+   "reeve"
   ]
  }
 }

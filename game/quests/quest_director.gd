@@ -571,7 +571,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	else:
 		var occ_pool: Array = occ_nouns.get("BanditCompany", ["bandits"])
 		occupant_name = _pick_from(occ_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 11)
-	var official_name := _pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_CNT_TEXT, 12)
+	var official_name := _pick_from(roles_nouns.get("official", _prose("bindings").get("official_fallback", ["elder"])), world_seed, sid, _Rng.STREAM_CNT_TEXT, 12)
 	var tavern_name := _pick_from(_QuestNames.meeting_house_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 13)
 	var rival_name := _pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 14)
 	var cart_units: Dictionary = data.nouns.get("cart_unit", {})
@@ -1525,21 +1525,8 @@ static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind
 		return _ChronicleFormat.format_why_line(raw)
 	if state_tok == "moot":
 		var where := " in %s" % place_name if not place_name.is_empty() else ""
-		match sit_kind:
-			"missing_person":
-				return "Resolved organically%s — the missing person was found or returned home without player intervention" % where
-			"shortage":
-				return "Resolved organically%s — local trade or stores eased the shortage without player intervention" % where
-			"threat":
-				return "Resolved organically%s — the local watch or shifting conditions ended the threat without player intervention" % where
-			"feud":
-				return "Resolved organically%s — the feuding households settled or parted ways without player intervention" % where
-			"debt":
-				return "Resolved organically%s — the debt was cleared or forgiven without player intervention" % where
-			"caravan_missing":
-				return "Resolved organically%s — the overdue wagons reached safety without player intervention" % where
-			_:
-				return "Resolved organically%s without player intervention" % where
+		var organic: Dictionary = _prose("organic_resolution")
+		return String(organic.get(sit_kind, organic.get("_", "%s"))) % where
 	if not why_chain.is_empty():
 		var first := String(why_chain[0]).strip_edges()
 		if not first.is_empty() and not (first.find("SITUATION ") != -1 and first.find(" opens ") != -1):

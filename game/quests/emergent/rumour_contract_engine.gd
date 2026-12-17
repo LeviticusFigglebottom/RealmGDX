@@ -78,6 +78,16 @@ static func archetype_specs() -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## A section of the active theme's contract text beyond specs/clues: "anchors" (per archetype: the chronicle
+## situation kinds and event words that seed it), "issuer_roles" (notable roles preferred as issuer), "prose"
+## (rumour line and issuer fallback, `%s` formats). Shared; do not change it.
+static func archetype_text(section: String) -> Variant:
+	var v: Variant = _ThemeData.table(CONTRACTS_REL).get(section, {})
+	if section == "issuer_roles":
+		return v if v is Array else []
+	return v if v is Dictionary else {}
+
+
 ## The active theme's clue templates per archetype (shared; do not change them).
 static func archetype_clue_templates() -> Dictionary:
 	var v: Variant = _ThemeData.int_table(CONTRACTS_REL).get("clues", {})
@@ -711,25 +721,12 @@ func _pick_chronicle_anchor(
 ) -> Dictionary:
 	var preferred_sit_kinds: Array[String] = []
 	var keywords: Array[String] = []
-	match archetype:
-		"bounty_hunt":
-			preferred_sit_kinds = ["threat", "feud"]
-			keywords = ["raid", "war", "battle", "kill", "feud", "threat"]
-		"caravan_relief":
-			preferred_sit_kinds = ["caravan_missing", "shortage"]
-			keywords = ["caravan", "wagon", "shortage", "price", "famine", "trade"]
-		"stolen_relic_inquest":
-			preferred_sit_kinds = ["lost_item", "debt", "succession"]
-			keywords = ["heir", "crown", "succession", "debt", "theft", "lost", "built"]
-		"smuggling_intercept":
-			preferred_sit_kinds = ["shortage", "plot_forming", "debt"]
-			keywords = ["price", "plot", "tax", "tariff", "debt", "shortage", "seizure"]
-		"heresy_inquiry":
-			preferred_sit_kinds = ["heresy", "plot_forming"]
-			keywords = ["heresy", "omen", "plague", "shrine", "plot", "crisis", "revolt"]
-		"predator_cull":
-			preferred_sit_kinds = ["threat", "missing_person"]
-			keywords = ["monster", "wolf", "beast", "threat", "raid", "missing", "famine"]
+	# Which chronicle situations and event words feed each archetype: theme data ("anchors"), since the words
+	# follow the chronicle text the theme writes.
+	var anchor_def: Variant = (archetype_text("anchors") as Dictionary).get(archetype, {})
+	if anchor_def is Dictionary:
+		preferred_sit_kinds.assign((anchor_def as Dictionary).get("situation_kinds", []))
+		keywords.assign((anchor_def as Dictionary).get("keywords", []))
 
 	# 1. Try matching a real live Chronicle Situation first
 	for sk: String in preferred_sit_kinds:
@@ -832,9 +829,10 @@ func _select_issuer_and_suspects(settlement_id: int, faction_id: int, archetype:
 	# Pick issuer (prefer local official / faction leader / first local notable)
 	var issuer_id := 0
 	var fac: Dictionary = factions.get(faction_id, {})
+	var issuer_roles: Array = archetype_text("issuer_roles")
 	for nid: int in local_nids:
 		var role := String((notables[nid] as Dictionary).get("role", "")).to_lower()
-		if role in ["lord", "official", "reeve", "steward", "priest", "guildmaster", "merchant"]:
+		if role in issuer_roles:
 			issuer_id = nid
 			break
 	if issuer_id == 0 and not local_nids.is_empty():
@@ -916,7 +914,7 @@ func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escal
 	if suspect_ids.size() < 3 or culprit_id == 0:
 		return {"ok": false, "error": "insufficient_chronicle_notables"}
 
-	var issuer_nd: Dictionary = notables.get(issuer_id, {"name": "Reeve of " + place_name, "role": "official"})
+	var issuer_nd: Dictionary = notables.get(issuer_id, {"name": String(archetype_text("prose").get("issuer_fallback", "%s")) % place_name, "role": "official"})
 	var issuer_name := String(issuer_nd["name"])
 
 	var pressure_score := int(anchor.get("pressure_score", 500))
@@ -938,7 +936,7 @@ func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escal
 	if is_escalation:
 		title = "[ESCALATED] " + title
 	var brief := _render_tpl(String(spec["brief_tpl"]), bindings)
-	var rumour_line := "Tavern whispers in %s link recent trouble (%s) to a hand behind the scenes." % [
+	var rumour_line := String(archetype_text("prose").get("rumour_line", "%s: %s")) % [
 		place_name, String(anchor.get("source_summary", "local unrest"))
 	]
 
@@ -1090,8 +1088,8 @@ func _build_investigation_case(
 		"faction": faction_name,
 		"culprit": culprit_name,
 		"herring": herring_name,
-		"inn2": inn2_name,
-		"inn3": inn3_name,
+		"inn2": inn2_name,  # theme-lint: ok (clue template binding keys, not shown)
+		"inn3": inn3_name,  # theme-lint: ok (clue template binding keys, not shown)
 	}
 	var c_tpls: Dictionary = archetype_clue_templates()[archetype]
 
@@ -2207,7 +2205,7 @@ func pack_format3_envelope(active_slots: Array = [0, 1], ledger: ItemLedger = nu
 	var header := {
 		"world_seed": world_seed,
 		"tick": current_tick,
-		"theme_id": "fantasy",
+		"theme_id": _ThemeData.active_id(),
 		"registry_hash": RealmRng.hash_string(SCHEMA_FORMAT),
 		"game_build": "realmgdx-emergent-contracts",
 		"schema_version": SCHEMA_VERSION,

@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-director-prose/1",
  "theme": "fantasy",
- "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32).",
+ "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32). organic_resolution: the cause line of a quest the world settled alone, per situation kind ('_' for any other; %s is ' in <place>' or ''). bindings.official_fallback: the official named when the quest nouns have none.",
  "complication_titles": {
   "shortage:feud": "Accusations of Hoarding",
   "shortage:heresy": "Doomsday Preacher",
@@ -69,6 +69,18 @@
   "gibbet_debt.choice": "At the crossroads outside #place#, you can settle the balance, cut down the dead under cover of dark, shame the creditor publicly, or petition the lord for mercy."
  },
  "bindings": {
-  "prize": "silver"
+  "prize": "silver",
+  "official_fallback": [
+   "reeve"
+  ]
+ },
+ "organic_resolution": {
+  "missing_person": "Resolved organically%s — the missing person was found or returned home without player intervention",
+  "shortage": "Resolved organically%s — local trade or stores eased the shortage without player intervention",
+  "threat": "Resolved organically%s — the local watch or shifting conditions ended the threat without player intervention",
+  "feud": "Resolved organically%s — the feuding households settled or parted ways without player intervention",
+  "debt": "Resolved organically%s — the debt was cleared or forgiven without player intervention",
+  "caravan_missing": "Resolved organically%s — the overdue wagons reached safety without player intervention",
+  "_": "Resolved organically%s without player intervention"
  }
 }

@@ -626,7 +626,7 @@ func resolve_moot(quest_id: String, solver_label: String, cause_summary: String,
 		"chronicle_line": String((q.get("surfaces", {}) as Dictionary).get("giver_moot", clean_cause)),
 		"worldline_hook": clean_cause,
 		"callback_days": 5,
-		"callback_summary": "Tavern talk in %s recalls how %s handled the trouble before you reached the gate." % [String(q.get("settlement_name", "town")), clean_solver],
+		"callback_summary": String(beat_prose().get("callback_summary", "%s: %s")) % [String(q.get("settlement_name", "town")), clean_solver],
 	}
 
 	q["state"] = "moot"
@@ -704,7 +704,7 @@ func tick_quest(quest_id: String, current_tick: int, world_stress: float = 0.0, 
 
 		var sid := int(q.get("situation_id", 0))
 		if moot_enabled and _Rng.draw_chance(world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 9, 0.55):
-			var solver := String(_Rng.pick_from(["the town watch", "a passing guild convoy", "a rival adventurer", "the parish elder"], world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 10))
+			var solver := String(_Rng.pick_from(_prose_list("moot_solvers", ["a neighbour"]), world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 10))
 			var mres := resolve_moot(quest_id, solver, "%s resolved the trouble in %s on their own." % [solver, String(q.get("settlement_name", "town"))], current_tick)
 			return {"ok": bool(mres["ok"]), "transition": "moot", "prev_stage": prev_stage, "stage": "closed", "stage_changed": true}
 		else:
@@ -1110,6 +1110,18 @@ static func resolution_branches() -> Dictionary:
 	return k if k is Dictionary else {}
 
 
+## The active theme's beat-engine prose beside the branches (same file, "prose"): the callback line (`%s` place,
+## solver), who settles a quest left alone, contest prizes, the fallback official. Shared; do not change it.
+static func beat_prose() -> Dictionary:
+	var v: Variant = _ThemeData.table(RESOLUTION_BRANCHES_REL).get("prose", {})
+	return v if v is Dictionary else {}
+
+
+static func _prose_list(key: String, fallback: Array) -> Array:
+	var v: Variant = beat_prose().get(key, fallback)
+	return v if v is Array and not (v as Array).is_empty() else fallback
+
+
 func _build_resolution_options(sit_kind: String, sid: int, bindings: Dictionary, bundle: Dictionary) -> Array[Dictionary]:
 	var kinds: Dictionary = resolution_branches()
 	var defs_v: Variant = kinds.get(sit_kind, kinds.get("shortage", []))
@@ -1203,7 +1215,7 @@ func _build_bindings(
 	if occ_pool.is_empty():
 		occ_pool = ["wolves"] if (sit_kind == "threat" and subkind == 1) else ["bandits"]
 	var occupant_name := String(_Rng.pick_from(occ_pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 6, 0))
-	var official_name := String(_Rng.pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
+	var official_name := String(_Rng.pick_from(roles_nouns.get("official", _prose_list("official_fallback", ["elder"])), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
 	var tavern_name := String(_Rng.pick_from(_QuestNames.meeting_house_names_bare(), world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
 	var rival_name := String(_Rng.pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 9, 0))
 	var cart_units: Dictionary = catalog.nouns.get("cart_unit", {}) if catalog.nouns.get("cart_unit") is Dictionary else {}
@@ -1230,7 +1242,7 @@ func _build_bindings(
 		cult_symbol = String(cd.get("symbol", cult_symbol))
 
 	var site_name := ("The Wolf Ridge above %s" % place_name) if (sit_kind == "threat" and subkind == 1) else ("%s Outskirts" % place_name)
-	var prize_name := String(_Rng.pick_from(["a prize ram", "a silver cup", "a champion's purse"], world_seed, sid, _Rng.STREAM_QST_BEAT, 25, 0))
+	var prize_name := String(_Rng.pick_from(_prose_list("contest_prizes", ["a prize"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 25, 0))
 
 	return {
 		"place": place_name,

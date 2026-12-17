@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-emergent-contracts/1",
  "theme": "fantasy",
- "doc": "Emergent rumour-contract archetypes (RumourContractEngine): per archetype its notice badge, seal colour, escrow and gains, reward, #token# headline/brief templates, culprit trait, motive and alibi pools (specs), and the five clue templates (clues). Numbers are integers. Order matters: seeded picks index the pools. Moved out of game/quests/emergent/rumour_contract_engine.gd (docs/prod/theme/AUDIT.md finding 33).",
+ "doc": "Emergent rumour-contract archetypes (RumourContractEngine): per archetype its notice badge, seal colour, escrow and gains, reward, #token# headline/brief templates, culprit trait, motive and alibi pools (specs), and the five clue templates (clues). Numbers are integers. Order matters: seeded picks index the pools. Moved out of game/quests/emergent/rumour_contract_engine.gd (docs/prod/theme/AUDIT.md finding 33). anchors: per archetype the chronicle situation kinds and event words (as the chronicle writes them) that seed it; issuer_roles: notable roles preferred as the issuer, in order; prose: the rumour line (place, source) and the issuer fallback (place), as %s formats.",
  "specs": {
   "bounty_hunt": {
    "id": "bounty_hunt",
@@ -365,5 +365,110 @@
     "tpl": "Tanner admits #culprit# quietly pre-sold wolf pelts from the ridge den, collapsing their alibi."
    }
   }
+ },
+ "anchors": {
+  "bounty_hunt": {
+   "situation_kinds": [
+    "threat",
+    "feud"
+   ],
+   "keywords": [
+    "raid",
+    "war",
+    "battle",
+    "kill",
+    "feud",
+    "threat"
+   ]
+  },
+  "caravan_relief": {
+   "situation_kinds": [
+    "caravan_missing",
+    "shortage"
+   ],
+   "keywords": [
+    "caravan",
+    "wagon",
+    "shortage",
+    "price",
+    "famine",
+    "trade"
+   ]
+  },
+  "stolen_relic_inquest": {
+   "situation_kinds": [
+    "lost_item",
+    "debt",
+    "succession"
+   ],
+   "keywords": [
+    "heir",
+    "crown",
+    "succession",
+    "debt",
+    "theft",
+    "lost",
+    "built"
+   ]
+  },
+  "smuggling_intercept": {
+   "situation_kinds": [
+    "shortage",
+    "plot_forming",
+    "debt"
+   ],
+   "keywords": [
+    "price",
+    "plot",
+    "tax",
+    "tariff",
+    "debt",
+    "shortage",
+    "seizure"
+   ]
+  },
+  "heresy_inquiry": {
+   "situation_kinds": [
+    "heresy",
+    "plot_forming"
+   ],
+   "keywords": [
+    "heresy",
+    "omen",
+    "plague",
+    "shrine",
+    "plot",
+    "crisis",
+    "revolt"
+   ]
+  },
+  "predator_cull": {
+   "situation_kinds": [
+    "threat",
+    "missing_person"
+   ],
+   "keywords": [
+    "monster",
+    "wolf",
+    "beast",
+    "threat",
+    "raid",
+    "missing",
+    "famine"
+   ]
+  }
+ },
+ "issuer_roles": [
+  "lord",
+  "official",
+  "reeve",
+  "steward",
+  "priest",
+  "guildmaster",
+  "merchant"
+ ],
+ "prose": {
+  "rumour_line": "Tavern whispers in %s link recent trouble (%s) to a hand behind the scenes.",
+  "issuer_fallback": "Reeve of %s"
  }
 }

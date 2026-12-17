@@ -52,6 +52,9 @@ $godotSuites = @(
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
     # c-theme (B5): theme data paths follow GameSession.theme_id, byte-identical under fantasy, fallback for partial packs.
     @{ Name = "test_theme_data"; Script = "res://themes/tests/test_theme_data.gd" },
+    # c-theme: quest, rumour-contract and chronicle-tag text under fantasy is byte-identical to the producers before their
+    # tables moved to data/themes/fantasy/ (digests taken on integration 11bc98df; ~1 min, boots a Chronicle).
+    @{ Name = "test_theme_fantasy_digest"; Script = "res://themes/tests/test_theme_fantasy_digest.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
