@@ -469,6 +469,19 @@ func _test_untrusted_input() -> void:
 		_write(p.path_join("data/ai/thing." + ext), "x")
 		_check(not DataPackScan.scan_pack(p, spec).ok, "hostile.forbidden_extension", ext)
 
+	# The whole deny-list of the rule file, as written and in upper case.
+	var deny := spec.pack["forbidden_extensions"] as Array
+	var let_in: Array = []
+	for i: int in deny.size():
+		for upper: bool in [false, true]:
+			var dp := _make_pack("deny_%d_%s" % [i, "u" if upper else "l"], "deny_pack", {"ai/valley_clock.json": {"time_scale": 3}})
+			var dext := String(deny[i]).to_upper() if upper else String(deny[i])
+			_write(dp.path_join("data/ai/thing." + dext), "x")
+			if DataPackScan.scan_pack(dp, spec).ok:
+				let_in.append(dext)
+	_check(let_in.is_empty() and deny.size() >= 80 and deny.has("escn") and deny.has("gde") and deny.has("tres")
+			and deny.has("tscn") and deny.has("gd") and deny.has("res"), "hostile.whole_deny_list_refuses_the_pack", str(let_in))
+
 	# Traversal in the manifest refuses the pack.
 	info = DataPackScan.scan_pack(_tool_dir.path_join("tests/fixtures/hostile_traversal"), spec)
 	_check(not info.ok and info.errors.size() == 5 and info.remove_files.is_empty(), "hostile.traversal_refused", str(info.errors))
@@ -1521,7 +1534,8 @@ func _test_fifth_review() -> void:
 	var text := DataPacks.report_text()
 	_check(text.contains("Conflicts between packs (4):")
 			and text.contains("ai/wildlife.json  animals  fox: pack:undo_pack wins over pack:remover_pack (add)")
-			and text.contains("ai/remover_notes.json  (whole file): pack:undo_again wins over pack:undo_pack (add file)"),
+			and text.contains("ai/remover_notes.json  (whole file): pack:undo_again wins over pack:undo_pack (add file)")
+			and text.contains("pack:undo_pack (after its own remove)") and not text.contains("pack:undo_pack over pack:undo_pack"),
 			"undo.report_text_lists_them", text)
 
 	# A part of a row where the rules ask for more: refused, and the reason names the pack that removed the row.

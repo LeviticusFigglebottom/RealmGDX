@@ -665,7 +665,11 @@ static func report_text() -> String:
 		if String(e["file"]) != last:
 			last = String(e["file"])
 			lines.append("  " + last)
-		var won := String(e["layer"]) + ((" over " + String(e["previous"])) if String(e["previous"]) != "" else "")
+		var won := String(e["layer"])
+		if String(e["previous"]) == String(e["layer"]):
+			won += " (after its own remove)"
+		elif String(e["previous"]) != "":
+			won += " over " + String(e["previous"])
 		var subject := _subject(e)
 		lines.append("    %-12s %-44s %s" % [String(VERB[e["action"]]), subject if subject != "" else "(whole file)", won])
 	if changes.is_empty():

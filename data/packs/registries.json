@@ -106,7 +106,26 @@
    "pl",
    "rb",
    "lua",
-   "gdscript"
+   "gdscript",
+   "escn",
+   "gde",
+   "phymat",
+   "shape",
+   "lmbake",
+   "multimesh",
+   "occ",
+   "fontdata",
+   "ctex",
+   "stex",
+   "oggvorbisstr",
+   "sample",
+   "tar",
+   "gz",
+   "xz",
+   "7z",
+   "rar",
+   "apk",
+   "ipa"
   ],
   "ignored_extensions": [
    "md",
@@ -180,7 +199,9 @@
    "woff2",
    "dll",
    "dylib",
-   "exe"
+   "exe",
+   "escn",
+   "gde"
   ],
   "manifest_text": [
    "name",

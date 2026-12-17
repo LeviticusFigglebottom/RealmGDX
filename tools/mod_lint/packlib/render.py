@@ -37,7 +37,11 @@ def render_text(layers, report, lint_new=None, title="mod_lint") -> str:
         if e["file"] != last:
             last = e["file"]
             lines.append("  " + last)
-        won = e["layer"] + (" over " + e["previous"] if e["previous"] else "")
+        won = e["layer"]
+        if e["previous"] == e["layer"]:
+            won += " (after its own remove)"
+        elif e["previous"]:
+            won += " over " + e["previous"]
         lines.append("    %-12s %-44s %s" % (VERB[e["action"]], _subject(e) or "(whole file)", won))
     if not changes:
         lines.append("  none")

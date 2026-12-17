@@ -382,6 +382,33 @@ def test_every_code_or_resource_extension_is_forbidden(tmp_path, spec, ext):
     assert not scan.scan_pack(p, spec).ok
 
 
+def test_the_whole_deny_list_refuses_a_pack_in_any_letter_case(tmp_path, spec):
+    """Every extension the rule file forbids, as written, in upper case and after a second dot."""
+    exts = spec.pack["forbidden_extensions"]
+    assert len(exts) == len(set(exts)) and all(e == e.lower() for e in exts)
+    for must in ("gd", "gdc", "gde", "tres", "res", "tscn", "scn", "escn", "gdshader", "gdextension", "import",
+                 "remap", "pck", "dll", "so", "dylib", "exe"):
+        assert must in exts
+    allowed = []
+    for i, ext in enumerate(exts):
+        for name in ("thing." + ext, "THING." + ext.upper(), "thing.json." + ext):
+            p = make_pack(tmp_path / ("p%d_%d" % (i, len(allowed))), files={"ai/valley_clock.json": {"time_scale": 3}})
+            with open(os.path.join(p, "data", "ai", name), "w") as f:
+                f.write("x")
+            info = scan.scan_pack(p, spec)
+            if info.ok or not any("packs are data only" in e for e in info.errors):
+                allowed.append(name)
+            allowed.append(None)
+    assert [n for n in allowed if n] == []
+    # The extension is what counts, not the place: at the top of the pack and deep inside it.
+    for where in ("", "data", "data/ai/deep/er"):
+        p = make_pack(tmp_path / ("w" + where.replace("/", "_")), files={"ai/valley_clock.json": {"time_scale": 3}})
+        os.makedirs(os.path.join(p, where), exist_ok=True)
+        with open(os.path.join(p, where, "payload.tscn"), "w") as f:
+            f.write("[gd_scene format=3]")
+        assert not scan.scan_pack(p, spec).ok
+
+
 def test_traversal_in_manifest_refuses_the_pack(spec):
     info = scan.scan_pack(os.path.join(FIX, "hostile_traversal"), spec)
     assert not info.ok and len(info.errors) == 5 and info.remove_files == []
@@ -936,6 +963,9 @@ def test_putting_back_what_another_pack_removed_is_a_reported_conflict(spec):
     # Remove and add of one id inside one pack is that pack's own business: listed, never a conflict.
     boar = [(e["action"], e["previous"]) for e in rep.events if e["id"] == "boar"]
     assert boar == [("remove", "core"), ("add", "pack:undo_pack")]
+    r = resolve.Resolver(DATA, spec, None, UNDO)
+    text = render.render_text(r.describe_layers(), r.report())
+    assert "pack:undo_pack (after its own remove)" in text and "pack:undo_pack over pack:undo_pack" not in text
 
 
 def test_a_part_of_a_row_cannot_stand_in_for_a_row_another_pack_removed(tmp_path, spec):
