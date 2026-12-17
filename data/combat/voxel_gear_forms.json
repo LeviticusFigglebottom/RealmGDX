@@ -29,60 +29,53 @@
 "arming_sword": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.arming", "hands": 1, "length_vox": 14, "cell_m": 0.0104166667,
  "doc": "The knight's companion: a straight tapering blade, a long fuller, quillons that lift toward the point, a wheel pommel.",
- "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [0, 87.5]},
+ "markers": {"pivot": [0, 15.625], "Base": [0, 25.45], "Tip": [0, 87.5]},
  "bounds": [[-4, -14, -3], [4, 14, 88]],
  "parts": [
-  {"name": "grip", "op": "loft", "role": "leather", "r": [[4, 1.3, 1.6], [13, 1.6, 2.2], [27, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
-  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 1.2], "r": [1.7, 3.3, 3.4], "p": 2.4, "s": {"k": "lit", "s": [0, 0.8, 1.8], "dir": 1}},
-  {"name": "pommel boss", "op": "ball", "role": "inlay", "at": [0, 0, 1.2], "r": [2.3, 1.4, 1.4], "s": 1, "at_masterwork_gilt+silvered": {"role": "gem", "s": 0.6}, "not": ["iron"]},
-  {"name": "blade", "op": "blade", "role": "blade", "z": [28, 87.5], "w": [[28, 7.8], [46, 7.1], [70, 5.9], [79, 4.5], [87.5, 0.4]], "thick": 1, "s": [0, 1.1, 1.7],
-   "fuller": {"z": [30, 66], "w": [[30, 1.6], [60, 1.2], [66, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [30, 48], "w": 1, "s": 2}}, "at_masterwork_gilt": {"fuller": {"z": [30, 66], "w": 1, "s": 3, "role": "inlay"}}},
-  {"name": "gold in the fuller", "only": "voxel", "op": "blade", "role": "inlay", "z": [32, 60], "w": [[32, 0.6], [60, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
-  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -12.4, 31.2], [0, -8, 29.0], [0, 0, 28.0], [0, 8, 29.0], [0, 12.4, 31.2]], "r": [[0, 1.5], [0.12, 1.0], [0.5, 1.35], [0.88, 1.0], [1, 1.5]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
-  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 28.6], "r": [1.6, 2.4, 2.6], "p": 3, "s": 0.6},
-  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 28.6], "r": [2.2, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[9.9, 1.3, 1.6], [14.43, 1.6, 2.2], [21.2, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 7.1], "r": [1.7, 3.3, 3.4], "p": 2.4, "s": {"k": "lit", "s": [0, 0.8, 1.8], "dir": 1}},
+  {"name": "pommel boss", "op": "ball", "role": "inlay", "at": [0, 0, 7.1], "r": [2.3, 1.4, 1.4], "s": 1, "at_masterwork_gilt+silvered": {"role": "gem", "s": 0.6}, "not": ["iron"]},
+  {"name": "blade", "op": "blade", "role": "blade", "z": [22.2, 87.5], "w": [[22.2, 7.8], [41.5, 7.1], [68.1, 5.9], [78.08, 4.5], [87.5, 0.4]], "thick": 1, "s": [0, 1.1, 1.7], "fuller": {"z": [24.2, 63.67], "w": [[24.2, 1.6], [57.02, 1.2], [63.67, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [24.2, 43.72], "w": 1, "s": 2}}, "at_masterwork_gilt": {"fuller": {"z": [24.2, 63.67], "w": 1, "s": 3, "role": "inlay"}}},
+  {"name": "gold in the fuller", "only": "voxel", "op": "blade", "role": "inlay", "z": [26.2, 57.02], "w": [[26.2, 0.6], [57.02, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
+  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -12.4, 25.4], [0, -8, 23.2], [0, 0, 22.2], [0, 8, 23.2], [0, 12.4, 25.4]], "r": [[0, 1.5], [0.12, 1.0], [0.5, 1.35], [0.88, 1.0], [1, 1.5]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
+  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 22.8], "r": [1.6, 2.4, 2.6], "p": 3, "s": 0.6},
+  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 22.8], "r": [2.2, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
  ]
 },
 
 "bastard_longsword": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.long", "hands": 2, "length_vox": 17, "cell_m": 0.0104166667,
  "doc": "Regal beside the arming sword: a long two-hand grip with a riser between the hands, a scent-stopper pommel, a wide guard with flared ends, a narrow blade with a plain ricasso.",
- "markers": {"pivot": [0, 9.375], "GripL": [0, 28.125], "Base": [0, 43.75], "Tip": [0, 106.25]},
+ "markers": {"pivot": [0, 9.375], "GripL": [0, 21.5], "Base": [0, 31.15], "Tip": [0, 106.25]},
  "bounds": [[-4, -16, -4], [4, 16, 107]],
  "parts": [
-  {"name": "lower grip", "op": "loft", "role": "leather", "r": [[3, 1.2, 1.6], [12, 1.5, 2.0], [20, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
-  {"name": "upper grip", "op": "loft", "role": "leather", "r": [[20, 1.4, 1.8], [30, 1.7, 2.3], [40, 1.4, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
-  {"name": "riser", "op": "loft", "role": "fitting", "r": [[19.4, 1.7, 2.2], [21.4, 1.7, 2.2]], "s": 0.8},
-  {"name": "pommel", "op": "loft", "role": "fitting", "r": [[-3, 1.3, 1.6], [-1, 1.9, 2.8], [1, 1.8, 2.6], [4.2, 1.2, 1.6]], "smooth": true, "s": {"k": "facet", "s": [0, 0.8, 1.8]}},
-  {"name": "pommel band", "op": "loft", "role": "inlay", "r": [[-0.4, 2.1, 3.0], [0.7, 2.1, 3.0]], "s": 0.8, "not": ["iron"]},
-  {"name": "blade", "op": "blade", "role": "blade", "z": [41, 106.25], "w": [[41, 7.6], [60, 6.9], [88, 5.4], [98, 4.1], [106.25, 0.4]], "thick": 1, "s": [0, 1.1, 1.7],
-   "fuller": {"z": [49, 86], "w": [[49, 1.6], [78, 1.2], [86, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [46, 62], "w": 1, "s": 2}}, "at_masterwork_gilt": {"fuller": {"z": [49, 86], "w": [[49, 1.6], [78, 1.2], [86, 0.4]], "s": 2.6, "role": "inlay"}}},
-  {"name": "ricasso", "only": "voxel", "op": "blade", "role": "blade", "z": [42, 47.5], "w": [[42, 4.4], [47.5, 4.4]], "thick": 1, "s": [1.4, 1.4, 1.6]},
-  {"name": "gold in the fuller", "only": "voxel", "op": "blade", "role": "inlay", "z": [51, 80], "w": [[51, 0.6], [80, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
-  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -14.4, 43.6], [0, -9, 41.6], [0, 0, 41.2], [0, 9, 41.6], [0, 14.4, 43.6]], "r": [[0, 1.7], [0.08, 1.4], [0.2, 0.95], [0.5, 1.4], [0.8, 0.95], [0.92, 1.4], [1, 1.7]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
-  {"name": "ecusson", "op": "plate", "role": "fitting", "path": "M -2.6 39.5 L 2.6 39.5 L 2.2 43 L 0 46 L -2.2 43 Z", "thick": 3.2, "s": 0.5},
-  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 41.6], "r": [2.4, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
+  {"name": "lower grip", "op": "loft", "role": "leather", "r": [[3.5, 1.2, 1.6], [11.07, 1.5, 2.0], [16.25, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "upper grip", "op": "loft", "role": "leather", "r": [[16.25, 1.4, 1.8], [22.39, 1.7, 2.3], [27.4, 1.4, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "riser", "op": "loft", "role": "fitting", "r": [[15.86, 1.7, 2.2], [17.15, 1.7, 2.2]], "s": 0.8},
+  {"name": "pommel", "op": "loft", "role": "fitting", "r": [[-2.5, 1.3, 1.6], [-0.5, 1.9, 2.8], [1.5, 1.8, 2.6], [4.7, 1.2, 1.6]], "smooth": true, "s": {"k": "facet", "s": [0, 0.8, 1.8]}},
+  {"name": "pommel band", "op": "loft", "role": "inlay", "r": [[0.1, 2.1, 3.0], [1.2, 2.1, 3.0]], "s": 0.8, "not": ["iron"]},
+  {"name": "blade", "op": "blade", "role": "blade", "z": [28.4, 106.25], "w": [[28.4, 7.6], [50.33, 6.9], [84.18, 5.4], [96.27, 4.1], [106.25, 0.4]], "thick": 1, "s": [0, 1.1, 1.7], "fuller": {"z": [37.03, 81.77], "w": [[37.03, 1.6], [72.09, 1.2], [81.77, 0.4]], "s": 2.6}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": {"z": [33.4, 52.75], "w": 1, "s": 2}}, "at_masterwork_gilt": {"fuller": {"z": [37.03, 81.77], "w": [[37.03, 1.6], [72.09, 1.2], [81.77, 0.4]], "s": 2.6, "role": "inlay"}}},
+  {"name": "ricasso", "only": "voxel", "op": "blade", "role": "blade", "z": [29.4, 35.21], "w": [[29.4, 4.4], [35.21, 4.4]], "thick": 1, "s": [1.4, 1.4, 1.6]},
+  {"name": "gold in the fuller", "only": "voxel", "op": "blade", "role": "inlay", "z": [39.45, 74.51], "w": [[39.45, 0.6], [74.51, 0.4]], "thick": 1, "s": [1, 1, 1], "tiers": ["masterwork_gilt"]},
+  {"name": "quillons", "op": "tube", "role": "fitting", "pts": [[0, -14.4, 31.0], [0, -9, 29.0], [0, 0, 28.6], [0, 9, 29.0], [0, 14.4, 31.0]], "r": [[0, 1.7], [0.08, 1.4], [0.2, 0.95], [0.5, 1.4], [0.8, 0.95], [0.92, 1.4], [1, 1.7]], "s": [[0.1, 0], [0.9, 1], [1, 0]]},
+  {"name": "ecusson", "op": "plate", "role": "fitting", "path": "M -2.6 26.9 L 2.6 26.9 L 2.2 30.4 L 0 33.4 L -2.2 30.4 Z", "thick": 3.2, "s": 0.5},
+  {"name": "guard gem", "op": "ball", "role": "gem", "at": [0, 0, 29.0], "r": [2.4, 1.1, 1.1], "s": 0.5, "tiers": ["masterwork_gilt", "silvered"]}
  ]
 },
 
 "falchion": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.blade.curved", "hands": 1, "length_vox": 14, "cell_m": 0.0104166667,
  "doc": "A woodsman's answer to a sword: one edge that swells toward the tip, a clipped back, a forward quillon that curls up and a rear one that curls down.",
- "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [-5.2, 87.5]},
+ "markers": {"pivot": [0, 15.625], "Base": [0, 25.45], "Tip": [-5.2, 87.5]},
  "bounds": [[-4, -14, -3], [4, 14, 88]],
  "parts": [
-  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.3, 1.9], [14, 1.5, 2.0], [27, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
-  {"name": "beak pommel", "op": "plate", "role": "fitting", "path": "M -2 5.5 L 2.4 5.5 Q 4.6 3 4.4 -1.6 Q 1 -2.4 -2.4 0 Z", "thick": 3.1, "s": 0.9},
-  {"name": "pommel rivet", "op": "ball", "role": "inlay", "at": [0, 0.6, 2.2], "r": [2.2, 0.9, 0.9], "s": 0.8, "not": ["iron"]},
-  {"name": "blade", "op": "plate", "role": "blade",
-   "facet": {"op": "blade", "z": [27, 87.5], "edges": 1, "grind": 2.1, "s": [0, 1.0, 1.6],
-    "front_path": "M -5.2 87.5 Q -7.6 80 -6.7 70 Q -5.4 58 -3.6 48 Q -2.8 38 -2.9 27", "back_path": "M 2.3 27 L 2.9 50 L 2.9 68 Q 1.6 73 1.0 77 Q -1.4 83 -5.2 87.5",
-    "fuller": {"z": [31, 68], "w": 1.3, "from_back": 1.9, "s": 2.4}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": null},
-    "at_masterwork_gilt": {"fuller": {"z": [31, 68], "w": 1.1, "from_back": 1.9, "s": 2.4, "role": "inlay"}}}, "path": "M -2.9 27 L 2.3 27 L 2.9 50 L 2.9 68 Q 1.6 73 1.0 77 Q -1.4 83 -5.2 87.5 Q -7.6 80 -6.7 70 Q -5.4 58 -3.6 48 Q -2.8 38 -2.9 27 Z",
-   "edge": "M -5.2 87.5 Q -7.6 80 -6.7 70 Q -5.4 58 -3.6 48 Q -2.8 38 -2.9 27", "thick": 1, "s": [[1.0, 0], [3.0, 0.8], [99, 1.5]], "at_iron": {"s": [[1.0, 0.3], [2.6, 1.0], [99, 1.7]]}},
-  {"name": "back fuller", "only": "voxel", "op": "plate", "role": "blade", "path": "M 0.4 31 L 1.5 31 L 1.5 64 L 0.4 66 Z", "thick": 1, "s": 2.6, "not": ["iron"], "at_masterwork_gilt": {"role": "inlay", "s": 1}},
-  {"name": "guard", "op": "tube", "role": "fitting", "pts": [[0, -8.4, 33.6], [0, -9.2, 30.4], [0, -5, 28.2], [0, 0, 28.0], [0, 5, 27.8], [0, 9.4, 25.8], [0, 10, 23.4]], "r": [[0, 1.3], [0.2, 1.0], [0.5, 1.4], [0.8, 1.0], [1, 1.3]], "s": [[0.1, 0], [0.9, 1], [1, 0.4]]},
-  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 28.2], "r": [1.6, 2.4, 2.1], "p": 3, "s": 0.6}
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[8.0, 1.3, 1.9], [13.75, 1.5, 2.0], [21.2, 1.3, 1.7]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "beak pommel", "op": "plate", "role": "fitting", "path": "M -2 10.5 L 2.4 10.5 Q 4.6 8 4.4 3.4 Q 1 2.6 -2.4 5 Z", "thick": 3.1, "s": 0.9},
+  {"name": "pommel rivet", "op": "ball", "role": "inlay", "at": [0, 0.6, 7.2], "r": [2.2, 0.9, 0.9], "s": 0.8, "not": ["iron"]},
+  {"name": "blade", "op": "plate", "role": "blade", "facet": {"op": "blade", "z": [21.2, 87.5], "edges": 1, "grind": 2.1, "s": [0, 1.0, 1.6], "front_path": "M -5.2 87.5 Q -7.6 79.19 -6.7 68.1 Q -5.4 54.8 -3.6 43.72 Q -2.8 32.63 -2.9 21.2", "back_path": "M 2.3 21.2 L 2.9 45.93 L 2.9 65.89 Q 1.6 71.43 1.0 75.86 Q -1.4 82.51 -5.2 87.5", "fuller": {"z": [25.2, 65.89], "w": 1.3, "from_back": 1.9, "s": 2.4}, "at_iron": {"s": [0.3, 1, 1.6], "fuller": null}, "at_masterwork_gilt": {"fuller": {"z": [25.2, 65.89], "w": 1.1, "from_back": 1.9, "s": 2.4, "role": "inlay"}}}, "path": "M -2.9 21.2 L 2.3 21.2 L 2.9 45.93 L 2.9 65.89 Q 1.6 71.43 1.0 75.86 Q -1.4 82.51 -5.2 87.5 Q -7.6 79.19 -6.7 68.1 Q -5.4 54.8 -3.6 43.72 Q -2.8 32.63 -2.9 21.2 Z", "edge": "M -5.2 87.5 Q -7.6 79.19 -6.7 68.1 Q -5.4 54.8 -3.6 43.72 Q -2.8 32.63 -2.9 21.2", "thick": 1, "s": [[1.0, 0], [3.0, 0.8], [99, 1.5]], "at_iron": {"s": [[1.0, 0.3], [2.6, 1.0], [99, 1.7]]}},
+  {"name": "back fuller", "only": "voxel", "op": "plate", "role": "blade", "path": "M 0.4 25.2 L 1.5 25.2 L 1.5 61.45 L 0.4 63.67 Z", "thick": 1, "s": 2.6, "not": ["iron"], "at_masterwork_gilt": {"role": "inlay", "s": 1}},
+  {"name": "guard", "op": "tube", "role": "fitting", "pts": [[0, -8.4, 27.8], [0, -9.2, 24.6], [0, -5, 22.4], [0, 0, 22.2], [0, 5, 22.0], [0, 9.4, 20.0], [0, 10, 17.6]], "r": [[0, 1.3], [0.2, 1.0], [0.5, 1.4], [0.8, 1.0], [1, 1.3]], "s": [[0.1, 0], [0.9, 1], [1, 0.4]]},
+  {"name": "ecusson", "op": "ball", "role": "fitting", "at": [0, 0, 22.4], "r": [1.6, 2.4, 2.1], "p": 3, "s": 0.6}
  ]
 },
 
@@ -92,12 +85,11 @@
  "markers": {"pivot": [0, 15.625], "Base": [-17.8, 54], "Tip": [-19.5, 81]},
  "bounds": [[-4, -24, -1], [4, 7, 82]],
  "parts": [
-  {"name": "haft", "op": "loft", "role": "wood", "z": [0, 79], "r": [[0, 1.7, 2.6], [4, 1.5, 2.0], [16, 1.6, 2.2], [40, 1.4, 1.8], [79, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}},
-  {"name": "grip wrap", "op": "loft", "role": "leather", "r": [[6, 1.8, 2.5], [33, 1.75, 2.35]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
+  {"name": "haft", "op": "loft", "role": "wood", "z": [5.2, 79], "r": [[5.2, 1.7, 2.6], [9.2, 1.5, 2.0], [14.64, 1.6, 2.2], [33.24, 1.4, 1.8], [79, 1.3, 1.7]], "smooth": true, "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}},
+  {"name": "grip wrap", "op": "loft", "role": "leather", "r": [[10.6, 1.8, 2.5], [21.5, 1.75, 2.35]], "s": {"k": "wrap", "pitch": 3.4, "s": [0.6, 2.2]}},
   {"name": "thong", "op": "loft", "role": "cord", "r": [[57, 1.7, 2.1], [61.5, 1.7, 2.1]], "s": {"k": "wrap", "pitch": 2.1, "s": [1.4, 2.6]}},
-  {"name": "butt ring", "op": "loft", "role": "fitting", "r": [[1.5, 2.1, 2.9], [3.2, 2.0, 2.7]], "s": 0.8, "not": ["iron"]},
-  {"name": "bit", "op": "plate", "role": "dark", "path": "M 2.6 67 L 2.6 77 L -3 76.4 Q -10 75 -14.5 78 L -19 82.4 Q -23.4 69 -17.6 53.5 Q -15 55.5 -13 61.5 Q -10.4 68 -3 68 Z",
-   "edge": "M -19 82.4 Q -23.4 69 -17.6 53.5", "thick": [[0, 1], [5, 1], [14, 3], [17, 4.3]], "s": [[1.1, 0, "blade"], [4.2, 0.8, "blade"], [5.3, 1.8, "blade"], [99, 1]]},
+  {"name": "butt ring", "op": "loft", "role": "fitting", "r": [[6.7, 2.1, 2.9], [8.4, 2.0, 2.7]], "s": 0.8, "not": ["iron"]},
+  {"name": "bit", "op": "plate", "role": "dark", "path": "M 2.6 67 L 2.6 77 L -3 76.4 Q -10 75 -14.5 78 L -19 82.4 Q -23.4 69 -17.6 53.5 Q -15 55.5 -13 61.5 Q -10.4 68 -3 68 Z", "edge": "M -19 82.4 Q -23.4 69 -17.6 53.5", "thick": [[0, 1], [5, 1], [14, 3], [17, 4.3]], "s": [[1.1, 0, "blade"], [4.2, 0.8, "blade"], [5.3, 1.8, "blade"], [99, 1]]},
   {"name": "socket", "op": "loft", "role": "dark", "r": [[65.4, 2.2, 2.7], [78, 2.2, 2.7]], "shape": "oct", "s": 1.5},
   {"name": "hammer poll", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [2.6, 4.6], "z": [69, 75], "s": 0.8},
   {"name": "bit inlay", "op": "plate", "role": "inlay", "path": "M -13 72.8 Q -9 74.6 -4 73.6 L -4 70.4 Q -9 70.4 -13 72.8 Z", "thick": [[0, 2.2], [3, 3.4]], "s": 1, "tiers": ["masterwork_gilt", "silvered"], "at_silvered": {"s": 0}},
@@ -130,11 +122,11 @@
  "markers": {"pivot": [0, 15.625], "Base": [0, 50], "Tip": [0, 75]},
  "bounds": [[-9, -9, -2], [9, 9, 76]],
  "parts": [
-  {"name": "haft", "op": "loft", "role": "wood", "z": [26, 52], "r": [[26, 1.5, 1.5], [52, 1.3, 1.3]], "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}, "at_steel+silvered+masterwork_gilt": {"role": "dark", "s": 1.2}},
-  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.5, 1.8], [14, 1.8, 2.2], [26, 1.5, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
-  {"name": "wrist stop", "op": "loft", "role": "fitting", "r": [[26, 2.6, 2.6], [27.4, 2.6, 2.6]], "s": 0.7},
-  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 1.4], "r": [2.6, 2.6, 2.4], "s": {"k": "lit", "s": [0, 0.9, 1.8]}},
-  {"name": "mid ring", "op": "loft", "role": "fitting", "r": [[38, 1.9, 1.9], [39.2, 1.9, 1.9]], "s": 0.6},
+  {"name": "haft", "op": "loft", "role": "wood", "z": [21.0, 52], "r": [[21.0, 1.5, 1.5], [52, 1.3, 1.3]], "s": {"k": "grain", "rate": 0.62, "s": [1.4, 2.0, 2.8]}, "at_steel+silvered+masterwork_gilt": {"role": "dark", "s": 1.2}},
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[9.6, 1.5, 1.8], [15.27, 1.8, 2.2], [21.0, 1.5, 1.8]], "smooth": true, "s": {"k": "wrap", "pitch": 3.2, "s": [0.6, 2.2]}},
+  {"name": "wrist stop", "op": "loft", "role": "fitting", "r": [[21.0, 2.6, 2.6], [22.4, 2.6, 2.6]], "s": 0.7},
+  {"name": "pommel", "op": "ball", "role": "fitting", "at": [0, 0, 8.0], "r": [2.6, 2.6, 2.4], "s": {"k": "lit", "s": [0, 0.9, 1.8]}},
+  {"name": "mid ring", "op": "loft", "role": "fitting", "r": [[38.0, 1.9, 1.9], [39.2, 1.9, 1.9]], "s": 0.6},
   {"name": "collar", "op": "loft", "role": "fitting", "r": [[48.4, 2.2, 2.2], [51, 2.6, 2.6]], "s": 0.6},
   {"name": "flanges", "op": "loft", "shape": "star", "n": 8, "t": 1.1, "core": 2.4, "role": "blade", "r": [[51, 2.4], [54, 4.0], [56, 4.2], [59.5, 7.2], [62.5, 7.2], [66, 4.0], [69.5, 2.6]], "s": 1.0},
   {"name": "flange lips", "only": "voxel", "op": "loft", "shape": "star", "n": 8, "t": 1.1, "core": 0, "inner": 5.4, "role": "blade", "r": [[59.5, 7.2], [62.5, 7.2]], "s": 0},
@@ -217,16 +209,16 @@
 "rondel_dagger": {
  "kind": "weapon", "socket": "weapon_r", "data_row": "wpn.short.dagger", "hands": 1, "length_vox": 8, "trim_tip": true, "cell_m": 0.0104166667,
  "doc": "Two discs and a needle: a stiff narrow blade with a ridge, a turned grip between steel rondels.",
- "markers": {"pivot": [0, 15.625], "Base": [0, 31.25], "Tip": [0, 53.125]},
+ "markers": {"pivot": [0, 15.625], "Base": [0, 26.87], "Tip": [0, 50.92]},
  "bounds": [[-6, -6, -1], [6, 6, 56]],
  "parts": [
-  {"name": "blade", "op": "blade", "role": "blade", "z": [27, 53.2], "w": [[27, 5.2], [40, 4.4], [49, 3.0], [53.2, 0.2]], "thick": 1, "s": [0, 1.0, 1.7]},
-  {"name": "ridge", "only": "voxel", "op": "loft", "shape": "diamond", "role": "blade", "r": [[27, 1.3, 0.8], [46, 0.9, 0.5]], "s": 2},
-  {"name": "grip", "op": "loft", "role": "leather", "r": [[3, 1.4, 1.4], [14, 1.8, 1.9], [25, 1.3, 1.3]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
-  {"name": "guard rondel", "op": "loft", "role": "fitting", "r": [[25.4, 4.7, 4.7], [27.6, 4.7, 4.7]], "s": 0.8},
-  {"name": "guard cup", "op": "loft", "role": "inlay", "r": [[27.6, 2.6, 2.6], [28.8, 1.8, 1.8]], "s": 0.6},
-  {"name": "pommel rondel", "op": "loft", "role": "fitting", "r": [[0.6, 4.2, 4.2], [2.8, 4.2, 4.2]], "s": 0.8},
-  {"name": "pommel nut", "op": "loft", "role": "inlay", "r": [[-0.6, 1.6, 1.6], [0.6, 2.0, 2.0]], "s": 0.4, "at_masterwork_gilt+silvered": {"role": "gem"}}
+  {"name": "blade", "op": "blade", "role": "blade", "z": [22.4, 51.0], "w": [[22.4, 5.2], [36.49, 4.4], [46.38, 3.0], [51.0, 0.2]], "thick": 1, "s": [0, 1.0, 1.7]},
+  {"name": "ridge", "only": "voxel", "op": "loft", "shape": "diamond", "role": "blade", "r": [[22.4, 1.3, 0.8], [43.09, 0.9, 0.5]], "s": 2},
+  {"name": "grip", "op": "loft", "role": "leather", "r": [[10.49, 1.4, 1.4], [15.55, 1.8, 1.9], [20.62, 1.3, 1.3]], "smooth": true, "s": {"k": "wrap", "pitch": 3.0, "s": [0.6, 2.2]}},
+  {"name": "guard rondel", "op": "loft", "role": "fitting", "r": [[20.8, 4.7, 4.7], [23.0, 4.7, 4.7]], "s": 0.8},
+  {"name": "guard cup", "op": "loft", "role": "inlay", "r": [[23.0, 2.6, 2.6], [24.2, 1.8, 1.8]], "s": 0.6},
+  {"name": "pommel rondel", "op": "loft", "role": "fitting", "r": [[8.2, 4.2, 4.2], [10.4, 4.2, 4.2]], "s": 0.8},
+  {"name": "pommel nut", "op": "loft", "role": "inlay", "r": [[7.0, 1.6, 1.6], [8.2, 2.0, 2.0]], "s": 0.4, "at_masterwork_gilt+silvered": {"role": "gem"}}
  ]
 },
 

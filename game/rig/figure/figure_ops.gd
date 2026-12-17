@@ -92,6 +92,14 @@ static func full_ramp(src: Array) -> Array:
 	return r
 
 
+## A material's shades (linear, lit to dark).
+func ramp_of(i: int) -> Array:
+	var at := 0
+	for k in i:
+		at += _counts[k]
+	return Array(_colors.slice(at, at + _counts[i]))
+
+
 func materials_to(s: Object) -> void:
 	s.call(&"set_materials", _colors, _counts, _surfaces)
 

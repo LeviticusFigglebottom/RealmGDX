@@ -401,10 +401,10 @@ func _arms() -> void:
 		if s.rolled and not bare and kind == "" and int(piece("bracers", -1)) < 0:
 			fore = m(&"skin")
 			fop = {}
-		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else 0.95, 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
+		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else 0.55, 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
 		if fore != m(&"skin") and not s.wounds.get("lost_hand", false):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.5 * limb, wr + Vector3(0, 0.1, 0), 0.5 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
@@ -417,7 +417,7 @@ func _arms() -> void:
 			# a robe's sleeve opens toward the hand
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.5 * limb, wr + Vector3(0, 0.1, 0), 0.5 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		elif kind == "":
 			# the cuff
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
@@ -699,9 +699,6 @@ func _armour() -> void:
 			o.loft(lo, br, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [elbow - 0.35, x, az, 0.94 * r, 0.96 * r]], {shade = 0.0})
 			for i in 2:
 				o.loft(lo, br, 0, 2, [[wrist + 0.45 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07], [wrist + 0.7 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07]], {shade = 0.8})
-		elif s.mats.has(&"glove") and not piece("plate", false):
-			# the glove's cuff
-			o.cone(lo, m(&"glove"), Vector3(x, wrist + 0.72, az), 0.74 * r, Vector3(x, wrist + 1.1, az), 0.98 * r, {shade = 0.1})
 		if piece("mail_sleeve", false):
 			o.cone(StringName("upper_arm" + b), m(&"mail"), Vector3(x - side * 0.8, tt - 2.0, az * 0.4), 1.06 * r, Vector3(x - side * 0.25, elbow + 0.75, az), 0.98 * r, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		var grade: int = piece("spaulder_r" if side < 0 else "spaulder_l", 0)
