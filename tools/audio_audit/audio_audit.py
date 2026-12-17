@@ -23,7 +23,7 @@ Errors (fail --strict):
   E12 invalid or unknown coverage tag in `covers` (or non-ambience covering a biome family)
 
 Warnings (reported, never fail):
-  W01 orphan audio file on disk under --assets not listed in sounds.json
+  W01 orphan audio file on disk under --assets not listed in sounds.json (or a sibling *_sounds.json)
   W02 sound_requests.json is not ordered in non-decreasing priority (1 -> 2 -> 3)
   W03 requested sound name collides with a variant base cue in sounds.json
 
@@ -387,7 +387,24 @@ def _check_prompt_hygiene(rep: Report, name: str, kind: str, prompt: str) -> Non
             rep.err("E06", name, "sound_requests prompt for kind 'music' must specify seamless looping")
 
 
-def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report) -> dict:
+def sibling_manifests(sounds_path: str) -> dict[str, dict]:
+    """`*_sounds.json` files beside sounds.json (sorted by name), parsed; unreadable ones are skipped."""
+    out: dict[str, dict] = {}
+    d = os.path.dirname(os.path.abspath(sounds_path))
+    if not os.path.isdir(d):
+        return out
+    for fn in sorted(os.listdir(d)):
+        if fn.endswith("_sounds.json") and fn != os.path.basename(sounds_path):
+            try:
+                doc = load_json(os.path.join(d, fn))
+            except InputError:
+                continue
+            if isinstance(doc, dict):
+                out[fn] = doc
+    return out
+
+
+def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report, extra_docs: dict | None = None) -> dict:
     """Validate game/audio/sounds.json and cross-check on-disk files under --assets."""
     raw_sounds = sounds_doc.get("sounds")
     if not isinstance(raw_sounds, list):
@@ -440,6 +457,37 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report) -> dict
             missing_assets.append(rel_expected)
             rep.err("E01", name, f"missing on-disk audio asset: {rel_expected}")
 
+    # Sibling cue manifests (`*_sounds.json` beside sounds.json, e.g. mount_sounds.json): their own cues, kept out of
+    # the pinned sounds.json catalog. Same schema checks; their files are expected on disk (not orphans).
+    extra_names: dict[str, str] = {}
+    for doc_name, doc in (extra_docs or {}).items():
+        raw_extra = doc.get("sounds") if isinstance(doc, dict) else None
+        if not isinstance(raw_extra, list):
+            rep.err("E04", doc_name, "sibling manifest must contain a 'sounds' list")
+            continue
+        for idx, entry in enumerate(raw_extra):
+            name = entry.get("name") if isinstance(entry, dict) else None
+            kind = entry.get("kind") if isinstance(entry, dict) else None
+            if not isinstance(name, str) or not NAME_RE.match(name):
+                rep.err("E04", f"{doc_name}[{idx}]", f"invalid name {name!r}")
+                continue
+            if name in by_name or name in extra_names:
+                rep.err("E02", name, f"duplicate sound name ({doc_name})")
+                continue
+            if kind not in KIND_FOLDER:
+                rep.err("E04", name, f"{doc_name}: invalid kind {kind!r}")
+                continue
+            _check_seconds(rep, doc_name, name, kind, entry.get("seconds"))
+            prompt = entry.get("prompt")
+            if not isinstance(prompt, str) or not prompt.strip():
+                rep.err("E04", name, f"{doc_name}: prompt must be a non-empty string")
+            extra_names[name] = doc_name
+            rel_expected = f"{KIND_FOLDER[kind]}/{name}.mp3"
+            expected_files.add(rel_expected)
+            if not os.path.isfile(os.path.join(assets_dir, KIND_FOLDER[kind], f"{name}.mp3")):
+                missing_assets.append(rel_expected)
+                rep.err("E01", name, f"missing on-disk audio asset: {rel_expected} ({doc_name})")
+
     # Walk --assets to detect orphan audio files
     on_disk: set[str] = set()
     if os.path.isdir(assets_dir):
@@ -474,6 +522,7 @@ def scan_existing_assets(sounds_doc: dict, assets_dir: str, rep: Report) -> dict
         "on_disk_count": len(on_disk),
         "missing_assets": sorted(missing_assets),
         "orphan_assets": orphans,
+        "extra_entries": extra_names,
     }
 
 
@@ -971,6 +1020,7 @@ def build_json_payload(src: dict, existing: dict, requests: dict, cov: dict, rep
             "existing_sounds": len(existing["entries"]),
             "existing_base_cues": len(existing["base_to_names"]),
             "existing_on_disk": existing["on_disk_count"],
+            "extra_sounds": len(existing.get("extra_entries", {})),
             "missing_assets": len(existing["missing_assets"]),
             "orphan_assets": len(existing["orphan_assets"]),
             "requested_sounds": len(requests["entries"]),
@@ -1023,7 +1073,7 @@ def main(argv: list[str] | None = None) -> int:
 
     rep = Report()
     try:
-        existing = scan_existing_assets(sounds_doc, args.assets, rep)
+        existing = scan_existing_assets(sounds_doc, args.assets, rep, sibling_manifests(args.sounds))
         requests = validate_requests(requests_doc, existing, src, rep)
     except InputError as e:
         print(f"audio_audit: {e}", file=sys.stderr)

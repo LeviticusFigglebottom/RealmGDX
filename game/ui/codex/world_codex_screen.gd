@@ -17,6 +17,7 @@ extends Control
 ##     ZERO raw keys (`KEY_*`/`MOUSE_BUTTON_*`), ZERO raw RNG, ZERO `to_dict`/`from_dict`,
 ##     ZERO orphan nodes on teardown.
 
+const _KeyCapKit := preload("res://ui/kit/ui_keycap.gd")
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
 const MAX_INDEX_ROWS := 64
 
@@ -1246,7 +1247,8 @@ func _refresh_detail_folio() -> void:
 	_notes_header_lbl.visible = not compact_inset_mode
 	_notes_rtl.visible = not compact_inset_mode
 	_notes_header_lbl.text = "ILLUMINATED FIELD NOTES (UNLOCKED)" if disc else "FOG OF LORE — RUMOURS & FIELD HINTS"
-	_notes_rtl.text = String(entry.get("visible_field_notes", ""))
+	# The notes were written with "[E]"; the reader sees the key bound to interact now (prod-ui).
+	_notes_rtl.text = String(entry.get("visible_field_notes", "")).replace("[E]", "[%s]" % _KeyCapKit.action_text(&"interact")).replace("Press E ", "Press %s " % _KeyCapKit.action_text(&"interact"))
 
 
 func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:

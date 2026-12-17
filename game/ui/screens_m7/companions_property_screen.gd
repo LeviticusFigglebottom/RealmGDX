@@ -69,6 +69,11 @@ var apply_local_actions: bool = true
 var active_skin_id: String = "hearthfolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
+## Set by the hub window (PlayerScreensHost): the realm material of its page ground, and whether this page wears
+## its culture skin instead. Alone (tests, tools) both are unset and the page wears its culture skin as before.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 var active_spec: Dictionary = {}
 
 var _prog: ProgressionWorld = null
@@ -252,8 +257,11 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	# The page is drawn on the hub's page ground (parchment or forge iron): its words and buttons take that
+	# material's theme, so a culture skin's pale inks never sit on parchment (lead capture x10_hub_council).
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
+	_frame.theme = _page_theme
 	_frame.rotation = 0.0
 	_update_header_text()
 	_render_current_view()
@@ -612,14 +620,14 @@ func _clear_container(box: Node) -> void:
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 7, px_v: int = 3) -> void:
-	if active_theme == null:
+	if _ui_theme() == null:
 		return
 	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
 	px_h = maxi(px_h, 12)
 	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
+		var sb: StyleBox = _ui_theme().get_stylebox(st, vtype)
 		if sb != null:
 			var dup: StyleBox = sb.duplicate()
 			dup.content_margin_left = px_h
@@ -630,9 +638,9 @@ func _apply_compact_btn(btn: Button, px_h: int = 7, px_v: int = 3) -> void:
 
 
 func _apply_compact_recess(panel: PanelContainer, pad: int = 8) -> void:
-	if active_theme == null:
+	if _ui_theme() == null:
 		return
-	var sb: StyleBox = active_theme.get_stylebox("panel", "InnerRecessPanel")
+	var sb: StyleBox = _ui_theme().get_stylebox("panel", "InnerRecessPanel")
 	if sb != null:
 		var dup: StyleBox = sb.duplicate()
 		dup.content_margin_left = pad
@@ -799,8 +807,8 @@ func _make_small_label(txt: String, variation: String = "", font_delta: int = -1
 	lbl.text = txt
 	if variation != "":
 		lbl.theme_type_variation = variation
-	if active_theme != null and variation == "":
-		var sz := maxi(12, active_theme.default_font_size + font_delta)
+	if _ui_theme() != null and variation == "":
+		var sz := maxi(12, _ui_theme().default_font_size + font_delta)
 		lbl.add_theme_font_size_override("font_size", sz)
 	if wrap:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -851,8 +859,8 @@ func _render_current_view() -> void:
 func _render_companion_rows(include_orders: bool) -> void:
 	var cap: int = _prog.companion_party.companion_cap
 	_left_sec_lbl.text = "%s (%d/%d)" % [tr_key("ui.cp.sec_companions"), _cached_party.size(), cap]
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
+	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 
 	if _cached_party.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel")))
@@ -927,8 +935,8 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
 		return
 
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
+	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 	var upkeep_mult: float = _prog.property_deeds.property_upkeep_mult
 
 	for d: Dictionary in _cached_deeds:
@@ -1040,8 +1048,8 @@ func _render_properties_tab() -> void:
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
 		return
 
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	var body_font: Font = _ui_theme().get_font("font", "Label") if _ui_theme() != null else null
+	var body_sz: int = maxi(12, _ui_theme().default_font_size - 2) if _ui_theme() != null else 13
 	for d: Dictionary in _cached_deeds:
 		var bid := int(d["building_id"])
 		var btn := Button.new()
@@ -1087,3 +1095,8 @@ func _render_properties_tab() -> void:
 		"Chest (%s): %s" % [String(sel["storage_chest_id"]), ", ".join(stash_parts) if not stash_parts.is_empty() else "Empty"],
 		"", -2
 	))
+
+
+## The theme the page's own widgets copy styles from: the page theme inside the hub, else the culture skin.
+func _ui_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme

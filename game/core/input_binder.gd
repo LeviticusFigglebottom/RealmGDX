@@ -310,8 +310,14 @@ func get_toggleable_hold_actions() -> Array[String]:
 
 # ---- Token <-> InputEvent conversion (ZERO raw KEY_* / MOUSE_BUTTON_* identifiers) ----
 
+## Held modifiers a chord token may name before its key ("KEY_CTRL+KEY_F1"; docs/INPUT.md "Chords").
+const CHORD_MODIFIERS := ["KEY_CTRL", "KEY_SHIFT", "KEY_ALT", "KEY_META"]
+
+
 static func key_token_to_event(token: String) -> InputEvent:
 	var t := token.strip_edges()
+	if t.contains("+"):
+		return _chord_token_to_event(t)
 	if _MOUSE_TOKEN_MAP.has(t):
 		var ev_m := InputEventMouseButton.new()
 		ev_m.button_index = int(_MOUSE_TOKEN_MAP[t]) as MouseButton
@@ -328,6 +334,37 @@ static func key_token_to_event(token: String) -> InputEvent:
 	ev_k.physical_keycode = kc as Key
 	ev_k.keycode = kc as Key
 	return ev_k
+
+
+## "KEY_CTRL+KEY_F1": the key's event with its modifier flags set. Null unless every part before the last is a
+## distinct modifier and the last is a plain key that is not itself a modifier.
+static func _chord_token_to_event(t: String) -> InputEvent:
+	var parts := t.split("+")
+	if parts.size() < 2:
+		return null
+	var key_tok := parts[parts.size() - 1].strip_edges()
+	if key_tok in CHORD_MODIFIERS:
+		return null
+	var ev := key_token_to_event(key_tok)
+	if not (ev is InputEventKey):
+		return null
+	var k := ev as InputEventKey
+	var seen := {}
+	for i in parts.size() - 1:
+		var m := parts[i].strip_edges()
+		if not (m in CHORD_MODIFIERS) or seen.has(m):
+			return null
+		seen[m] = true
+		match m:
+			"KEY_CTRL":
+				k.ctrl_pressed = true
+			"KEY_SHIFT":
+				k.shift_pressed = true
+			"KEY_ALT":
+				k.alt_pressed = true
+			"KEY_META":
+				k.meta_pressed = true
+	return k
 
 
 static func _resolve_keycode(suffix: String) -> int:
@@ -396,6 +433,26 @@ static func event_to_token(ev: InputEvent) -> String:
 		var code: Key = ke.physical_keycode if ke.physical_keycode != 0 else ke.keycode
 		if code == 0:
 			return ""
+		if ke.ctrl_pressed or ke.shift_pressed or ke.alt_pressed or ke.meta_pressed:
+			var plain := ke.duplicate() as InputEventKey
+			plain.ctrl_pressed = false
+			plain.shift_pressed = false
+			plain.alt_pressed = false
+			plain.meta_pressed = false
+			var base := event_to_token(plain)
+			if base == "" or base in CHORD_MODIFIERS:
+				return base
+			var mods := PackedStringArray()
+			if ke.ctrl_pressed:
+				mods.append("KEY_CTRL")
+			if ke.shift_pressed:
+				mods.append("KEY_SHIFT")
+			if ke.alt_pressed:
+				mods.append("KEY_ALT")
+			if ke.meta_pressed:
+				mods.append("KEY_META")
+			mods.append(base)
+			return "+".join(mods)
 		var s := OS.get_keycode_string(code)
 		if s == "":
 			return ""

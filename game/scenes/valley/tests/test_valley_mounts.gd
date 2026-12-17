@@ -17,6 +17,16 @@ extends SceneTree
 ##   SAVE     save -> Continue gives back the horse byte-exact (owned, at large, position, stamina); a quick save with
 ##            her stabled loads back stabled
 ##   PERF     a horse tick costs well under 0.1 ms; the horse is one mesh of one surface, the stable one more
+## lane mount-b (docs/prod/mount-b/README.md):
+##   SOLID    the stable's walls, partition, mangers, trough, rail and bale stop a walker; the stalls, the yard and the
+##            way in from the road stay open; Maud's walk never crosses them; saddled, Bramble stands clear of them
+##            at the ring; standing, she stops a walking player and never closes round one
+##   SOUND    riding plays hoofbeats by gait and ground through the audio bridge, breath at the gallop, dust at the
+##            canter and gallop on dry ground and none in the rain; a neigh on the whistle and on the first mount only
+##   NIGHT    asleep in the loft, Maud does not trade: the card says so in her voice, buy and earn are refused; her
+##            horse can still be led out
+##   MAUD     the interact key beside her opens the valley talk: her greeting, her topics (the horse, the road, her
+##            family, earning Bramble, what she has heard, trade), lines in turn; trade opens the card; she holds still
 ##   ORPHANS  none
 ## Exit code = failures. Run: godot --headless --path game --script res://scenes/valley/tests/test_valley_mounts.gd
 
@@ -157,6 +167,10 @@ func _run() -> void:
 	await _gate_dismount(sc, vm, slot)
 	await _gate_call(sc, vm, slot)
 	await _gate_stabling(sc, vm, slot)
+	await _gate_solid(sc, vm, slot)
+	await _gate_sound(sc, vm, slot)
+	await _gate_night(sc, vm, slot)
+	await _gate_maud(sc, vm, slot)
 	var before := await _prepare_save(sc, vm, slot, saves.path_join("mounts_continue.rlmsav"))
 	_gate_perf(sc, vm, slot)
 	await _teardown(sc)
@@ -485,6 +499,272 @@ func _gate_stabling(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	await _frames(2)
 
 
+# ------------------------------------------------------------------ SOLID (mount-b)
+
+## A walker's capsule (RigActor's size) swept from stable-frame voxel point `a` to `b` against the world layer (1):
+## the fraction of the way it gets before it touches anything.
+func _sweep(sc: LivingValley, vm: ValleyMounts, a: Vector3, b: Vector3, radius := RigActor.RADIUS) -> float:
+	var pa := vm._stable_point(a)
+	var pb := vm._stable_point(b)
+	pb.y = pa.y
+	var cap := CapsuleShape3D.new()
+	cap.radius = radius
+	cap.height = RigActor.HEIGHT - 0.3            # its feet step over a 0.3 m sill (the straw, the yard's lip)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 1
+	q.exclude = [sc.player_actor.get_rid()]
+	q.transform = Transform3D(Basis.IDENTITY, pa + Vector3(0.0, 0.3 + cap.height * 0.5, 0.0))
+	q.motion = pb - pa
+	var space := sc.player_actor.get_world_3d().direct_space_state
+	var r := space.cast_motion(q)
+	var f := float(r[0]) if r.size() == 2 else 1.0
+	if f < 1.0:
+		q.transform.origin += q.motion * float(r[1])
+		q.motion = Vector3.ZERO
+		var info := space.get_rest_info(q)
+		var obj: Variant = instance_from_id(int(info.get("collider_id", 0))) if not info.is_empty() else null
+		var at := (vm.stable["xf"] as Transform3D).affine_inverse() * (info.get("point", Vector3.ZERO) as Vector3) / ValleyMounts.S
+		print("      sweep %s -> %s stops at %.2f on %s at %s vox" % [a, b, f, (obj as Node).name if obj is Node else "?", at.snapped(Vector3.ONE * 0.1)])
+	return f
+
+
+func _gate_solid(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
+	var sb := vm.stable_body
+	var n := sb.get_child_count() if sb != null else 0
+	print("    stable collision: %d boxes" % n)
+	_ok("SOLID", "the stable has collision on the world layer, from its voxels", sb != null and sb.collision_layer == 1 and n > 20 and n < 400, "%d boxes" % n)
+	await _frames(2)
+	var into_back := _sweep(sc, vm, Vector3(-7, 0, 9), Vector3(-7, 0, -60))
+	var stop_z := 9.0 - 69.0 * into_back
+	_ok("SOLID", "walking into the left stall between its front posts: past its middle, stopped at the manger and the back wall", stop_z < -24.0 and stop_z > -47.0, "stopped at z %.1f vox" % stop_z)
+	var through := _sweep(sc, vm, Vector3(-16, 0, -20), Vector3(16, 0, -20))
+	var stop_x := -16.0 + 32.0 * through
+	_ok("SOLID", "the partition stands between the stalls", through < 1.0 and stop_x < 0.0 and stop_x > -10.0, "stopped at x %.1f vox" % stop_x)
+	_ok("SOLID", "the side wall stops a walker", _sweep(sc, vm, Vector3(-20, 0, -20), Vector3(-50, 0, -20)) < 1.0)
+	_ok("SOLID", "the rail stops a walker coming straight off the road", _sweep(sc, vm, Vector3(0, 0, 30), Vector3(0, 0, 0)) < 1.0)
+	_ok("SOLID", "the trough stops a walker", _sweep(sc, vm, Vector3(-39, 0, 18), Vector3(-39, 0, -2)) < 1.0)
+	_ok("SOLID", "the bale stops a walker", _sweep(sc, vm, Vector3(42, 0, 6), Vector3(42, 0, -16)) < 1.0)
+	_ok("SOLID", "the yard is open from end to end", _sweep(sc, vm, Vector3(-26, 0, 9), Vector3(44, 0, 9)) >= 1.0)
+	var way_in := [_sweep(sc, vm, Vector3(44, 0, 30), Vector3(44, 0, 9)), _sweep(sc, vm, Vector3(44, 0, 9), Vector3(9, 0, 9)),
+		_sweep(sc, vm, Vector3(9, 0, 9), Vector3(9, 0, -24))]
+	_ok("SOLID", "the way in from the road (round the rail's end) reaches her stall", way_in[0] >= 1.0 and way_in[1] >= 1.0 and way_in[2] >= 1.0, str(way_in))
+	var route_ok := true
+	for pair: Array in [["stall_l", "master"], ["master", "stall_r_groom"], ["stall_r_groom", "trough"], ["trough", "stall_l"]]:
+		var pts: Array[Vector3] = [vm.stable[pair[0]]]
+		pts.append_array(vm.master_route(vm.stable[pair[0]], vm.stable[pair[1]]))
+		var inv := (vm.stable["xf"] as Transform3D).affine_inverse()
+		for i in pts.size() - 1:
+			var f := _sweep(sc, vm, inv * pts[i] / ValleyMounts.S, inv * pts[i + 1] / ValleyMounts.S, 0.22)
+			if f < 1.0:
+				route_ok = false
+				print("    route %s -> %s blocked on leg %d (%.2f)" % [pair[0], pair[1], i, f])
+	_ok("SOLID", "Maud's walk (her body, 0.22 m) between the stalls, the yard and the trough goes round posts and walls, never through", route_ok)
+	# Saddled at the ring she stands clear of the stable, the rail and the bale.
+	var hb := vm.body(slot)
+	if hb.mode != &"stabled":
+		hb.place(vm.stable_anchor() + Vector3(2.0, 0.0, 3.0), 0.0)
+		vm.stable_horse(slot)
+	vm.saddle_horse(slot)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = HorseBody.SOLID_BODY.size
+	q.shape = bx
+	q.collision_mask = 1
+	q.transform = hb.global_transform * Transform3D(Basis.IDENTITY, HorseBody.SOLID_BODY.get_center())
+	var touching := sc.player_actor.get_world_3d().direct_space_state.intersect_shape(q, 4)
+	for t: Dictionary in touching:
+		print("      saddled horse touches ", t.get("collider"), " ", (t.get("collider") as Node).get_parent() if t.get("collider") is Node else null)
+	_ok("SOLID", "saddled, she stands at the ring clear of every wall, the rail and the bale", touching.is_empty() and hb.global_position.distance_to(vm.stable_anchor()) < 2.4,
+		"%d contacts, %.2f m from the rail" % [touching.size(), hb.global_position.distance_to(vm.stable_anchor())])
+	# A standing horse blocks a walker, and never closes round one.
+	var a := sc.player_actor
+	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.6)
+	await _frames(40)
+	var col := KinematicCollision3D.new()
+	var lift := a.global_transform.translated(Vector3(0.0, 0.3, 0.0))
+	var aim := Vector3(hb.global_position.x - a.global_position.x, 0.0, hb.global_position.z - a.global_position.z)
+	if not a.test_move(lift, aim, col):
+		col = null
+	_ok("SOLID", "standing, she stops the player walking into her", hb.solid and col != null and col.get_collider() == hb.get_node_or_null("SolidBody"),
+		"solid %s, hit %s" % [hb.solid, col.get_collider() if col != null else null])
+	hb.place(hb.global_position, hb.heading)
+	_stand(sc, hb.global_position)
+	var p_in := a.global_position
+	await _frames(40)
+	_ok("SOLID", "with the player standing in her place she stays open and moves nobody", not hb.solid and Vector2(a.global_position.x - p_in.x, a.global_position.z - p_in.z).length() < 0.05)
+	_stand(sc, hb.global_position + hb.forward().rotated(Vector3.UP, PI * 0.5) * 1.6)
+	await _frames(40)
+	_ok("SOLID", "once the player steps clear she is solid again", hb.solid)
+	_ok("SOLID", "the camera's world probe does not see her (she is on the actor layer only)", (hb.get_node("SolidBody") as StaticBody3D).collision_layer == RigActor.ACTOR_LAYER
+		and PlayerController.TP_PROBE_MASK & RigActor.ACTOR_LAYER == 0)
+
+
+# ------------------------------------------------------------------ SOUND (mount-b)
+
+func _bridge(sc: LivingValley) -> WorldAudioBridge:
+	return sc.get("audio_bridge") as WorldAudioBridge
+
+
+func _ride(hb: HorseBody, secs: float, sprint: bool, collect := false) -> void:
+	for _i in int(secs * 60.0):
+		hb._step(hb.forward(), sprint, collect, 1.0 / 60.0, true)
+	await _frames(1)
+
+
+func _gate_sound(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
+	var hb := vm.body(slot)
+	var hv := vm.voice(slot)
+	_ok("SOUND", "Bramble has her voice", hv != null and hv.body == hb)
+	if hv == null:
+		return
+	_ok("SOUND", "the ride before played her hooves and her first-mount neigh", hv.hoofbeats > 20 and hv.greeted, "%d hoofbeats, greeted %s" % [hv.hoofbeats, hv.greeted])
+	var ws := sc.session.weather_sim
+	ws.weather_state = "clear"
+	ws.precipitation_bps = 0
+	var br := _bridge(sc)
+	br.clear_event_log()
+	hv.heard.clear()
+	hb.mode = &"idle"
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	var dust0 := hv.dust_puffs
+	var hooves0 := hv.hoofbeats
+	await _ride(hb, 4.0, false, true)
+	var walk_hooves := hv.hoofbeats - hooves0
+	_ok("SOUND", "at the walk: hoofbeats and no dust", hb.gait == &"walk" and walk_hooves >= 8 and hv.dust_puffs == dust0, "%s, %d hoofbeats" % [hb.gait, walk_hooves])
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	var breaths0 := hv.breaths
+	await _ride(hb, 6.0, true)
+	var kinds := {}
+	var cues_ok := true
+	for e: Dictionary in hv.heard:
+		if String(e.get("cue", "")).begins_with("hoof_"):
+			kinds[String(e.get("kind", ""))] = true
+			cues_ok = cues_ok and ResourceLoader.exists("res://audio/sfx/%s.mp3" % String(e["cue"]))
+	var mount_events := 0
+	for ev: Dictionary in br.event_log():
+		if StringName(ev.get("category", &"")) == &"mount":
+			mount_events += 1
+	_ok("SOUND", "galloping: hoofbeats by the ground under her, each a cue on disk, through the audio bridge", hb.gait == &"gallop" and cues_ok and mount_events > 20
+		and kinds.keys().all(func(k: String) -> bool: return k in ["turf", "dirt", "stone", "wood", "water"]), "%s, kinds %s, %d bridge events" % [hb.gait, kinds.keys(), mount_events])
+	_ok("SOUND", "she breathes with the gallop, once a stride", hv.breaths - breaths0 >= 8, "%d breaths" % (hv.breaths - breaths0))
+	var dry_puffs := hv.dust_puffs - dust0
+	await _frames(2)
+	_ok("SOUND", "dust at the gallop on dry ground", dry_puffs >= 6 and vm.dust_node.puffs > 0, "%d puffs, %d cubes alive" % [dry_puffs, vm.dust_node.live_cubes()])
+	ws.weather_state = "rain"
+	ws.precipitation_bps = 4000
+	var wet0 := hv.dust_puffs
+	var wet_hooves0 := hv.hoofbeats
+	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 12.0), PI)
+	await _ride(hb, 6.0, true)
+	_ok("SOUND", "in the rain: the hooves still sound, no dust", hv.hoofbeats - wet_hooves0 > 20 and hv.dust_puffs == wet0, "%d hoofbeats, %d puffs" % [hv.hoofbeats - wet_hooves0, hv.dust_puffs - wet0])
+	ws.weather_state = "clear"
+	ws.precipitation_bps = 0
+	await _ride(hb, 3.0, false, true)
+	for _i in 240:
+		hb._step(Vector3.ZERO, false, false, 1.0 / 60.0, true)
+	# The whistle: she answers with the long neigh; a second mount is not greeted again.
+	var neighs0 := hv.neighs
+	hb.place(sc.player_actor.global_position + Vector3(0.0, 0.0, 40.0), 0.0)
+	vm.call_horse(slot)
+	await _frames(45)
+	var called := false
+	for e: Dictionary in hv.heard:
+		called = called or String(e.get("cue", "")) == "horse_neigh_1"
+	_ok("SOUND", "whistled for, she neighs from where she is", called and hv.neighs == neighs0 + 1)
+	hb.mode = &"idle"
+	hb.speed = 0.0
+	hb.place(sc.player_actor.global_position + Vector3(1.2, 0.0, 0.0), 0.0)
+	var n1 := hv.neighs
+	vm.mount(slot, "bramble")
+	await _frames(30)
+	_ok("SOUND", "the first mount of a session is greeted, a second is not", hv.greeted and hv.neighs == n1 and vm.is_mounted(slot))
+	vm.dismount(slot)
+	await _frames(4)
+
+
+# ------------------------------------------------------------------ NIGHT (mount-b)
+
+func _gate_night(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
+	var hb := vm.body(slot)
+	if hb.mode != &"stabled":
+		hb.place(vm.stable_anchor() + Vector3(2.0, 0.0, 3.0), 0.0)
+		vm.stable_horse(slot)
+	var h0 := float(sc.ai_director.clock.minute_of_day()) / 60.0
+	sc.ai_director.set_hour(23.0)
+	await _frames(8)
+	_ok("NIGHT", "at 23:00 Maud is asleep in the loft, not in the yard", not vm.master_awake() and (vm.master_rig == null or not vm.master_rig.visible))
+	_stand(sc, vm.stable_anchor())
+	await _frames(2)
+	_ok("NIGHT", "the rail still opens the card", vm.try_interact(slot) and vm._card != null and vm._card.is_open())
+	var line := MountData.line("asleep")
+	_ok("NIGHT", "the card says she is shut, in her voice", line.contains("We're shut") and line.contains("first light"), line)
+	var ch := vm.card_choices(slot)
+	var ids := ch.map(func(c: Dictionary) -> String: return String(c["id"]))
+	_ok("NIGHT", "her horse can still be led out (saddle enabled), there is no talk", ids.has("saddle") and bool(ch[ids.find("saddle")]["enabled"]) and not ids.has("talk"), str(ids))
+	vm.apply_restored(slot, {})
+	vm.set_quest_offer(slot, true, "Ask Maud how a stranger might earn her")
+	_set_purse(sc, 500)
+	ch = vm.card_choices(slot)
+	_ok("NIGHT", "buying and earning are offered but shut, with the reason", not bool(ch[0]["enabled"]) and not bool(ch[1]["enabled"])
+		and String(ch[0]["hint"]) == MountData.line("shut_hint"), str(ch.slice(0, 2)))
+	var r := vm.choose(slot, "buy")
+	_ok("NIGHT", "buy at night is refused and nothing moves", not bool(r["ok"]) and String(r["error"]) == "closed" and not vm.owns_horse(slot) and sc.session.surfaces.coin_of(slot) == 500)
+	vm._card.dismiss()
+	sc.ai_director.set_hour(10.0)
+	await _frames(8)
+	ch = vm.card_choices(slot)
+	_ok("NIGHT", "by day she trades again", vm.master_awake() and bool(ch[0]["enabled"]) and bool(ch[1]["enabled"]))
+	vm.set_quest_offer(slot, false)
+	vm.grant_horse(slot, "bramble", "bought")
+	_set_purse(sc, 50)
+	print("    (clock was %.1f h)" % h0)
+
+
+# ------------------------------------------------------------------ MAUD (mount-b)
+
+func _gate_maud(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
+	sc.ai_director.set_hour(10.0)
+	for _i in 900:                                   # let her walk to where the morning has her
+		await _frames(1)
+		if vm.master_path.size() <= 1 and vm.stablemaster_pos().distance_to(vm.stable.get(String(vm.master_entry.get("at", "master")), Vector3.ZERO)) < 0.3:
+			break
+	var mp := vm.stablemaster_pos()
+	_stand(sc, mp + (vm.stable_anchor() - mp).normalized() * 0.7)
+	await _frames(2)
+	_ok("MAUD", "beside her (not at the rail) the prompt is to talk with her", String(vm.interact_target(slot).get("kind", "")) == "maud"
+		and vm.prompt_for(slot).contains(MountData.prompt("talk_maud")), vm.prompt_for(slot))
+	var vt := ValleyTalk.of(sc)
+	_ok("MAUD", "interact opens the valley talk with her", vm.try_interact(slot) and vt.is_open() and vt.talking != 0)
+	var r0 := vt.last_response
+	var greet := false
+	for l: Dictionary in r0.get("lines", []):
+		greet = greet or String(l.get("text", "")) == vm.master_greeting()
+	var ids: Array = (r0.get("menu", []) as Array).map(func(m: Dictionary) -> String: return String(m["id"]))
+	_ok("MAUD", "she greets by what she is doing and offers her own topics", greet and ids.has("maud:horse") and ids.has("maud:road") and ids.has("maud:family")
+		and ids.has("maud:earn") and ids.has("maud:heard") and ids.has("maud:trade") and ids.has("farewell") and not ids.has("attitude:bribe"), str(ids))
+	_ok("MAUD", "she is one of Belorgard's people, by name", String(r0.get("speaker", "")).contains("Maud") or String(sc.session.deeds.store.call(&"display_name", vt.talking)).contains("Maud"),
+		String(r0.get("speaker", "")))
+	var p_hold := vm.stablemaster_pos()
+	var a1 := vt.choose("maud:road")
+	var a2 := vt.choose("maud:road")
+	var t1 := String((a1.get("lines", [{}]) as Array)[0].get("text", ""))
+	var t2 := String((a2.get("lines", [{}]) as Array)[0].get("text", ""))
+	_ok("MAUD", "asked again, she tells more (lines in turn)", t1 != "" and t2 != "" and t1 != t2, "%s | %s" % [t1.left(40), t2.left(40)])
+	var fam := vt.choose("maud:family")
+	var heard := vt.choose("maud:heard")
+	var earn := vt.choose("maud:earn")
+	_ok("MAUD", "family, what she has heard, and (owning her) how to earn her", not (fam.get("lines", []) as Array).is_empty() and not (heard.get("lines", []) as Array).is_empty()
+		and String((earn.get("lines", [{}]) as Array)[0].get("text", "")) == String(MountData.master()["talk"]["earn"]["owned"]))
+	await _frames(20)
+	_ok("MAUD", "she holds still while she talks", vm.stablemaster_pos().distance_to(p_hold) < 0.01)
+	var tr := vt.choose("maud:trade")
+	await _frames(3)
+	_ok("MAUD", "trade closes the talk and opens the stable's card", bool(tr.get("closed", false)) and not vt.is_open() and vm._card != null and vm._card.is_open())
+	vm._card.dismiss()
+	await _frames(2)
+
+
 # ------------------------------------------------------------------ SAVE
 
 func _prepare_save(sc: LivingValley, vm: ValleyMounts, slot: int, path: String) -> Dictionary:
@@ -537,6 +817,16 @@ func _gate_perf(_sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 		ter.on_road(10.0 + i * 0.01, 40.0)
 	var c_r := float(Time.get_ticks_usec() - bt) / 1000.0
 	print("    per call: ground %.2f us, water %.2f us, road %.2f us" % [c_g, c_w, c_r])
+	# mount-b: what one footfall costs (the ground under the hoof, the cue through the bridge).
+	bt = Time.get_ticks_usec()
+	for i in 200:
+		vm.ground_kind(hb.global_position + Vector3(i * 0.07, 0.0, 0.0), false)
+	var c_k := float(Time.get_ticks_usec() - bt) / 200.0
+	bt = Time.get_ticks_usec()
+	for i in 200:
+		vm.play_mount(StringName("hoof_dirt_%d" % (1 + i % 3)), hb.global_position, slot, -6.0, 30.0)
+	var c_p := float(Time.get_ticks_usec() - bt) / 200.0
+	print("    per footfall: ground kind %.1f us, hoof cue %.1f us" % [c_k, c_p])
 	var live := float(hb.tick_usec) / maxf(1.0, float(hb.ticks))
 	hb.mode = &"idle"
 	hb.place(vm.stable_anchor() + Vector3(-6.0, 0.0, 14.0), PI)
