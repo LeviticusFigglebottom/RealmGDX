@@ -223,7 +223,10 @@ $godotSuites = @(
     @{ Name = "test_wave7_hamlet_stations"; Script = "res://tests/wave7_hamlet/test_wave7_hamlet_stations.gd" },
     @{ Name = "test_swim_and_needs"; Script = "res://surfaces/tests/test_swim_and_needs.gd" },
     @{ Name = "test_input_and_prefs_wiring"; Script = "res://actors/player/tests/test_input_and_prefs_wiring.gd" },
-    @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" }
+    @{ Name = "test_living_valley_integrated"; Script = "res://scenes/valley/tests/test_living_valley_integrated.gd" },
+    # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
+    # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
+    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" }
 )
 
 if ($Profile -eq "full") {

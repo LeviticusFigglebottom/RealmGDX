@@ -6,7 +6,7 @@ const SEED := 4001
 
 
 static func build(seed_v: int = SEED) -> Dictionary:
-	var plan := DungeonGrammar.generate(seed_v, &"lakeland", &"reliquary", &"low")
+	var plan := BarrowHalls.plan_for(seed_v, &"lakeland", &"reliquary")      # as ValleyWorld builds it
 	var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 	var walk := DungeonWalkability.lint(built, {keep_reach = true})
 	return {built = built, reach = walk.get("reach", {}), seed = seed_v}
