@@ -9,6 +9,9 @@ extends SceneTree
 
 const U := preload("res://people/tests/t_util.gd")
 const DAYS := 14
+## A moot (someone else settles the trouble) can only happen when a deadline runs out, so quests.moot_enabled is
+## watched over a longer stretch: the first fortnight's deadlines all fell on draws that would have failed anyway.
+const LONG_DAYS := {"quests.moot_enabled": 40}
 
 const CASES := {
 	"quests.density": 3.0,
@@ -45,15 +48,19 @@ func _initialize() -> void:
 		"the valley's director takes the journey's density, strength and opening hook", [d.density_knob, d.director_strength_name, d.opening_hook] if d != null else [])
 	for k: String in CASES:
 		var kd: Dictionary = defs.get(k, {})
-		var got := _run(s, {k: CASES[k]})
-		u.check(String(kd.get("reach", "")) == "live" and got != base, "%s: %s against %s changes the valley's quests over %d days" % [k, str(CASES[k]), str(kd.get("default")), DAYS],
+		var days := int(LONG_DAYS.get(k, DAYS))
+		var ref := base if days == DAYS else _run(s, {}, days)
+		var got := _run(s, {k: CASES[k]}, days)
+		u.check(String(kd.get("reach", "")) == "live" and got != ref, "%s: %s against %s changes the valley's quests over %d days" % [k, str(CASES[k]), str(kd.get("default")), days],
 			got.substr(0, 160))
 	s.game_session.config_overrides = {}
 	quit(u.finish())
 
 
-## The work a fresh valley director posts over DAYS days under `ov` (the live path: ValleyQuestBoard.ensure_density).
-func _run(s: ValleySession, ov: Dictionary) -> String:
+## The work a fresh valley director posts over `days` days under `ov` (the live path: ValleyQuestBoard.ensure_density):
+## each quest's kind, state, clock stage, beat, twist, the complication that has broken out (if any) and when, darkness, start,
+## and who settled it.
+func _run(s: ValleySession, ov: Dictionary, days: int = DAYS) -> String:
 	s.game_session.config_overrides = ov.duplicate(true)
 	var bd := ValleyQuestBoard.new(s)
 	var d: Object = bd.ensure_density()
@@ -62,7 +69,7 @@ func _run(s: ValleySession, ov: Dictionary) -> String:
 	d.join_player(0, int(s.active_settlement_id), "")
 	var nudges := 0
 	var spawned := 0
-	for i in DAYS:
+	for i in days:
 		var r: Dictionary = d.step_day()
 		spawned += int(r.get("spawned", r.get("spawned_today", 0)))
 	nudges = int(d._total_nudges)
@@ -71,5 +78,7 @@ func _run(s: ValleySession, ov: Dictionary) -> String:
 		var clock: Dictionary = q.get("clock", {}) if q.get("clock") is Dictionary else {}
 		rows.append([String(q.get("situation_kind", "")), String(q.get("state", "")), String(clock.get("stage", "")),
 			int(q.get("current_beat_idx", 0)), String(q.get("twist_template_id", "")), (q.get("complications", []) as Array).size() if q.get("complications") is Array else 0,
-			bool(q.get("is_dark", false)), int(q.get("materialized_tick", 0))])
+			bool(q.get("is_dark", false)), int(q.get("materialized_tick", 0)),
+			str((q.get("active_complication", {}) as Dictionary).get("kind", ""), "@", (q.get("active_complication", {}) as Dictionary).get("surfaced_tick", -1)) if q.get("active_complication") is Dictionary else "",
+			String((q.get("resolution", {}) as Dictionary).get("category", "")) if q.get("resolution") is Dictionary else ""])
 	return "%d quests, %d nudges, %d spawned: %s" % [rows.size(), nudges, spawned, str(rows)]
