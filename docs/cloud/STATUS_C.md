@@ -187,3 +187,15 @@ lanes share three Godot slots, integ-fix first).
   `inn_hud.gd`), details in `docs/cloud/verify/REPORT_C.md` on `claude/cloud-c-verify`.
 - c-integ-fix: P6B-08/09, P4-06 and the cart fix pass alone on the merged head; hand-over text is in its README.
 - c-region: suite 71/71 on the merged head, golden digests unchanged (no format or output change for D and F).
+
+### 2026-12-17 19:32 UTC
+INBOX_C 18:58 read and passed on: c-region does the `river.surface_y` change (surface above Belorgard's bed at its
+north border) after the integration fixes, with `planner_rev` raised, and will name the commit for cloud D here.
+c-integ-fix knows P6B-08/09 still fail on the PC with combat-feel round five.
+Integration seen at `292dada3` (19:25 UTC; scenes, combat-feel round five, cloud G, cloud D's 2 km valley with new
+native code). No lane is ready yet: core lists on the `0df08346` merges were still running (six lanes, three Godot
+slots, about an hour a list). Each lane now finishes a list that is past halfway, merges `292dada3`, rebuilds the
+native extension and runs data_tools, overhaul_checks, its own suites and a delta of core suites there; "READY" will
+name which gate ran on which head. Tips: integ-fix 13960149, config 97c5487e, theme dfd3702f, region 01306860,
+verify 3558033c (`0df08346` core 40/120, no failure), packs df056c78.
+
