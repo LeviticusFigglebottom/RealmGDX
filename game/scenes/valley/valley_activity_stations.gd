@@ -31,6 +31,7 @@ signal station_closed(slot_id: int, station_id: String)
 signal station_action_executed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
 const SCHEMA_FORMAT := "realm_valley_activity_stations/1"
 const SCHEMA_VERSION := 1
@@ -660,7 +661,7 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 
 		var lbl := Label3D.new()
 		lbl.name = "ProximityBillboard"
-		lbl.text = "%s\n[E] Approach" % String(rec["short_label"])
+		lbl.text = "%s\n%s" % [String(rec["short_label"]), _KeyCapKit.prompt_line(&"interact", "Approach")]
 		lbl.font_size = 28
 		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y

@@ -67,7 +67,7 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_root)
 	_ground = ColorRect.new()
-	_ground.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ground.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: the loading veil hides the whole screen while a place loads
 	_ground.color = (pal["ground"] as Color).darkened(0.35)
 	_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_ground)

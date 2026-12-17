@@ -50,6 +50,29 @@ class FakeHost:
 		return Vector3.UP
 
 
+## A stand-in hero for the counter-hit rule: is_player() and an fsm with is_attack().
+class FakeFsm:
+	extends RefCounted
+	var attacking := false
+	var state := ActionFSM.State.IDLE
+	var state_t := 0.0
+
+	func windup_sec() -> float:
+		return 0.3
+
+	func is_attack() -> bool:
+		return attacking
+
+
+class FakeHero:
+	extends RefCounted
+	var player := true
+	var fsm := FakeFsm.new()
+
+	func is_player() -> bool:
+		return player
+
+
 ## A body with P2's rig timing signal (combat-anim `RigActor.anim_event`).
 class FakeRig:
 	extends Node
@@ -277,6 +300,58 @@ func _run() -> void:
 			and String(hooks.log[n0].ev) == "enemy_windup" and String(hooks.log[-1].ev) == "enemy_strike",
 		"Hooks: P2's anim_event (windup_start, strike) drives the tell and whoosh; the state edge does not repeat them",
 		"log %d -> %d -> %d -> %d" % [n0, after_sig, after_edge, hooks.log.size()])
+	# Round two: weight at third-person range (a second burst, a ground ring, a heavy audio layer).
+	var f_rip := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "riposte": true, "material": "metal"})
+	var f_hvy := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "heavy": true, "material": "metal"})
+	var f_lt := CombatImpactFeel.resolve({"kind": "hit_dealt", "weight": "medium", "material": "metal"})
+	var cues_of := func(f: Dictionary) -> Array:
+		var o: Array = []
+		for l: Dictionary in f.audio:
+			o.append(String(l.cue))
+		return o
+	var heavy_cue := String((CombatImpactFeel.doc().audio.heavy_layer as Array)[0].cue)
+	vfx.clear_all()
+	var n_imp := vfx.spawn_impact(Vector3(0, 1, -4), Vector3.UP, "sparks", cls["sparks"], 1.0, Vector3.ZERO, {}, "w_a")
+	var n_hb := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_rip.vfx.burst), "w_b")
+	var n_gr := vfx.spawn_ground_ring(Vector3(0, 0, -4), 0.85, Color("#a8987c"), 12, 0.5, 3.0, "w_c")
+	var n_none := vfx.spawn_heavy_burst(Vector3(0, 1, -4), Vector3.UP, cls["sparks"], float(f_lt.vfx.burst), "w_d")
+	vfx.clear_all()
+	var before_c := vfx.live_cube_count()
+	hooks.on_player_hit({"hit": true, "target_id": "b2", "damage": 30.0, "max_hp": 100.0, "hp": 60.0, "impact_material": "metal",
+		"spark_pos": Vector3(0, 1, -3)}, {"archetype": "arming_sword", "riposte": false, "heavy": true, "dir": Vector3.FORWARD})
+	var hook_cubes := vfx.live_cube_count() - before_c
+	_gate("FEEL-16", float(f_rip.vfx.burst) > float(f_hvy.vfx.burst) and float(f_hvy.vfx.burst) > 1.0 and float(f_lt.vfx.burst) == 1.0
+			and n_hb > n_imp and n_hb <= CombatFeedbackVfx.MAX_HEAVY_CUBES and n_gr == 12 and n_none == 0
+			and (cues_of.call(f_hvy) as Array).has(heavy_cue) and (cues_of.call(f_rip) as Array).has(heavy_cue) and not (cues_of.call(f_lt) as Array).has(heavy_cue)
+			and hook_cubes > n_imp + 12,
+		"Heavy blows and ripostes: a second, larger burst, a ground dust ring on a hard knockback, and a deeper audio layer; a light blow has none",
+		"burst riposte %.2f heavy %.2f light %.2f; cubes impact %d, heavy burst %d, ground ring %d; heavy hook spawned %d" % [
+			float(f_rip.vfx.burst), float(f_hvy.vfx.burst), float(f_lt.vfx.burst), n_imp, n_hb, n_gr, hook_cubes])
+	# Round two: caught mid-swing. A blow on the hero while his own attack runs does more and feels heavier.
+	var hero := FakeHero.new()
+	var m_idle := EncounterTuning.counter_mult(hero)
+	hero.fsm.attacking = true
+	hero.fsm.state = ActionFSM.State.RECOVER
+	hero.fsm.state_t = 0.2
+	var m_rec := EncounterTuning.counter_mult(hero, 0.5)          # his swing began before the tell: a trade
+	hero.fsm.state = ActionFSM.State.WINDUP
+	hero.fsm.state_t = 0.1
+	var m_swing := EncounterTuning.counter_mult(hero, 0.6)        # he began 0.5 s into a 0.6 s tell (after_tell_s 0.4)
+	var m_trade := EncounterTuning.counter_mult(hero, 0.15)       # the tell began after his swing: a trade
+	hero.player = false
+	var m_npc := EncounterTuning.counter_mult(hero)
+	var rd := RefCounted.new()
+	var m_null := EncounterTuning.counter_mult(rd)
+	host._hitstop_t = 0.0
+	ctrl.motion_reduction = false
+	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_skirmisher", "attack_id": "light_slash"}, Vector3(0, 1, -1))
+	var hs_plain := host._hitstop_t
+	host._hitstop_t = 0.0
+	hooks.on_enemy_blow({"result": "hit", "attacker_id": "bandit_skirmisher", "attack_id": "light_slash", "counter": true}, Vector3(0, 1, -1))
+	var hs_ctr := host._hitstop_t
+	_gate("FEEL-17", m_idle == 1.0 and m_rec == 1.0 and m_trade == 1.0 and m_swing >= 1.25 and m_npc == 1.0 and m_null == 1.0 and hs_ctr > hs_plain and bool(hooks.log[-1].get("counter", false)),
+		"Caught mid-swing: a blow on the hero while his own attack winds up or swings into a tell already showing (not a trade) does x counter_hit.mult and lands heavier; never on an NPC",
+		"mult idle %.2f swinging %.2f trade %.2f npc %.2f; hit-stop %d -> %d ms" % [m_idle, m_swing, m_trade, m_npc, roundi(hs_plain * 1000.0), roundi(hs_ctr * 1000.0)])
 	rig.free()
 	host.queue_free()
 	ctrl.queue_free()

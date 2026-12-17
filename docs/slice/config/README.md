@@ -1,6 +1,6 @@
 # Lane c-config: New Journey settings govern the live world
 
-Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`). Cloud lead C. Rule from the PC
+Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged `origin/claude/overhaul-integration` @ `73719551`, only conflict docs/FORK_DRIFT.md, regenerated). Nothing under `game/rig/`, `game/mounts/` or `game/actors/critters/` is edited. Cloud lead C. Rule from the PC
 lead: **a knob the menu offers must change what the player gets, or it is not offered.**
 
 ## State
@@ -130,9 +130,9 @@ Pending the first full run on this branch (numbers will be filled in at the next
 | `game/scenes/menu/main_menu.gd` | `prepare_spawn_picker` | 848, 850 | `or JourneyKnobsT.watch_world_stale(...)`; `start_watch_world(JourneyKnobsT.prologue_years(schema_config))` |
 | `game/scenes/menu/main_menu.gd` | `launch_new_world` | 870, 872 | same two |
 | `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1876 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
-| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2390-2392 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
-| `game/scenes/valley/living_valley.gd` | `_ready` | 474 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
-| `game/actors/player/rig_actor.gd` | consts; `setup` | 29, 168 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
+| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2388, 2391 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
+| `game/scenes/valley/living_valley.gd` | `_ready` | 487 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
+| `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 172 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
 
 Lane-owned edits (not on the PC lanes' list): `valley_deeds.gd` (`ensure`), `valley_quest_board.gd`
 (`ensure_density`), `valley_spell_caster.gd` (`bind_session`), `valley_session.gd` (`boot`: `apply_climate`),

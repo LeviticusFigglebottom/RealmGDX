@@ -33,7 +33,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
 const COLUMN_W := 460.0
 ## The controls help is wider than the right column: it reaches into the centre column's empty middle band
-## (y 312..644, where the centre holds only world), so its two key-cap columns fit without crowding.
+## (y 302..624, where the centre holds only world), so its two key-cap columns fit without crowding.
 const HELP_W := 640.0
 const GAP := 12.0
 
@@ -63,15 +63,18 @@ const ALL: Array[StringName] = [CAPTIONS, STORY_CARD, ONBOARDING, VITALS, COMPAS
 ## Frame-local rows (du from the frame's top; the frame is 836 du tall at every size). [y, height]
 const _LEFT := {
 	CAPTIONS: [0.0, 200.0],
-	STORY_CARD: [212.0, 260.0],
-	ONBOARDING: [484.0, 232.0],
+	# The story card is a heading and a line or two (about 100 du); the orientation card needs a column-wide
+	# paragraph, its hint and two choices (about 300 du at 460 wide), so the card row starts higher (round two).
+	STORY_CARD: [212.0, 160.0],
+	ONBOARDING: [384.0, 332.0],
 	VITALS: [728.0, 108.0],
 }
 const _RIGHT := {
 	CLOCK: [0.0, 104.0],
 	TOASTS: [116.0, 174.0],
-	HELP: [302.0, 346.0],
-	SPELL: [656.0, 64.0],
+	HELP: [302.0, 322.0],
+	# 84 du: the spell bar (two rows: substances, cast key caps) stays whole up to the largest HUD text scale.
+	SPELL: [636.0, 84.0],
 	WEAPONS: [728.0, 108.0],
 }
 const _CENTRE := {
