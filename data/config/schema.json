@@ -224,7 +224,7 @@
       "unit": "km",
       "owner_decision": 7,
       "reach": "pending",
-      "reach_waits_on": "the paged world (lane c-region)"
+      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
     },
     {
       "key": "world.size_km",
@@ -250,7 +250,7 @@
       "step": 0.5,
       "owner_decision": 7,
       "reach": "pending",
-      "reach_waits_on": "the paged world (lane c-region)"
+      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
     },
     {
       "key": "world.aspect",
@@ -426,7 +426,7 @@
         2.0
       ],
       "reach": "pending",
-      "reach_waits_on": "more than one valley climate (lane c-region)"
+      "reach_waits_on": "more than one valley climate: lane c-region's plan, paged by cloud D (integration 0df08346 reads none of it)"
     },
     {
       "key": "world.climate_axis",
@@ -528,7 +528,7 @@
         2.5
       ],
       "reach": "pending",
-      "reach_waits_on": "the paged world (lane c-region)"
+      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
     },
     {
       "key": "world.poi_density",
@@ -622,7 +622,7 @@
         24
       ],
       "reach": "pending",
-      "reach_waits_on": "the paged world (lane c-region)"
+      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
     },
     {
       "key": "biomes.patch_scale_km",
