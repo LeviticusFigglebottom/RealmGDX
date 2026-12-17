@@ -273,7 +273,8 @@ sky running at another speed makes walks shorter or longer in real seconds, neve
   site prefabs have grown, 64 s after the valley is up headless); the interact key enters the barrow (in_dungeon); the
   way out sets him down 1.5 m from that mouth (held 0.7 s, no rescue); Belorgard's portal still in and out at the portal.
 - Rerun: `test_settlement_places` PASS (8 ok), `test_settlement_planner` PASS (now also "1 of 3 dungeon sites have an
-  entrance"), `test_settlement_actors` and `test_valley_quest_board` (both touched paths) see the reply.
+  entrance"), `test_settlement_actors` PASS (37, talk path touched), `test_valley_quest_board` PASS (24 checks, region off: the
+  board's pins unchanged). The test ends with the engine's leak notes of the freed Living Valley (55 objects, 38 bodies).
 
 **Where to photograph** (seed 1, region on, `REALM_REGION=1`, a new journey: these come from the journey's plan;
 camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12).
