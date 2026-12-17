@@ -277,6 +277,19 @@ Not read: `world.river_density`, `world.lake_density` (one river, no lakes), `bi
 4. Roster and plan hamlets differ with a real Chronicle: not a planner item (answer under "For cloud D", fifth
    session); listed here so it is not lost.
 
+## Review of the dumps (fifth C session, on `eded9318` = integration `0df08346` merged, output unchanged)
+
+Seven dumps at 520 px, each opened and looked at: seeds 3, 8, 15 as `cold` and dense (`settlement.density` 2,
+`world.dungeon_density` 2), and seed 8 from a real `old_empire` Chronicle (hub Noriaholt; Zanarthas, Evoias,
+Ashilstead). All seven `valid=true`, no error; 6 biomes in each; 3 sites (cold, Chronicle) or 6 (dense).
+- The river runs unbroken from the north edge to the south edge, widening downstream, through the basin square.
+- Both gates go on as highroads to the west and east edges; every hamlet ring has a lane; every red diamond has a
+  dotted trail; lanes crossing the river have white bridges (seed 3 dense, seed 8 Chronicle, seed 15 cold).
+- Biomes in soft patches that follow the relief; `cold` shows the taiga and pine upland swap.
+- Seen again, known (Open items 1 and 3): contours bunch into an even band along all four edges (the square rim),
+  and some trails run as straight north-south lines on the routing grid (seed 15 cold west sites, seed 8 dense
+  east sites and the north-west hamlet's lane). No new defect; the committed PNGs were not regenerated.
+
 ## Review of the dumps (this session, `2d900ce6`, 13 seeds x default/tiny/cold/dense at 360 to 720 px)
 
 - The river is continuous from the north edge to the south edge, widens downstream, and meets the basin's river
