@@ -931,7 +931,10 @@ func launch_new_world() -> Dictionary:
 
 func trigger_continue() -> Dictionary:
 	ensure_initialized()
-	refresh_save_discovery()
+	# P1 perf: the list the title already found is used when no save file changed since (a fresh discovery reads and
+	# checks every save, about a second each for a 6 MB save, while the title is frozen before the loading card).
+	if latest_valid_save.is_empty() or _saves_stamp() != _discovery_stamp:
+		refresh_save_discovery()
 	if latest_valid_save.is_empty():
 		return {"ok": false, "error": "no valid save available"}
 	var p := String(latest_valid_save.get("path", ""))
@@ -1025,10 +1028,23 @@ func refresh_save_discovery() -> Array[Dictionary]:
 	)
 	if not valid_list.is_empty():
 		latest_valid_save = valid_list[0]
+	_discovery_stamp = _saves_stamp(candidates)
 
 	_refresh_title_continue_state()
 	_rebuild_load_list_ui()
 	return discovered_saves
+
+
+## P1 perf: what the saves folder holds, as the save list saw it: every save's path, time and MD5.
+var _discovery_stamp := ""
+
+
+func _saves_stamp(candidates: Variant = null) -> String:
+	var files: Array = candidates if candidates is Array else _collect_rlmsav_files(_effective_saves_root())
+	var parts: PackedStringArray = []
+	for path: String in files:
+		parts.append("%s|%d|%s" % [path, FileAccess.get_modified_time(path), FileAccess.get_md5(path)])
+	return "\n".join(parts)
 
 static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
 	var found: Array[String] = []
