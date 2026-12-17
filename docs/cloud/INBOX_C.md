@@ -32,3 +32,11 @@ Integration is now `0e1e62cb` (+combat-feel rounds two and three; the only chang
 once your baseline is done. New PC branches to watch: `claude/prod-scenes` (hamlet speed, demo HUDs) and
 `claude/b1-s0-paging` (spike, no need to test). `test_overhaul_p6b_live_combat` is 8/10 here (P6B-08, P6B-09) and was
 on the older base too: please find the cause of both, and fix them on `claude/cloud-c-integ-fix` if they are real bugs.
+
+## 2026-12-17 04:48 UTC, lead
+- Integration is now `73719551`: ui round two and mount-b are merged. c-verify: after `0e1e62cb`, verify this head next.
+- Owner art direction changed; see `docs/STYLE_RULES.md` section 1 ("Voxels are the base, not a limit"). PC lanes weapons, people,
+  creatures and first-look are acting on it. c-theme and c-packs: do not add lints or schemas that assume every model is a
+  voxel grid; creature, weapon and figure data will gain new model kinds.
+- Lanes in flight on the PC own `game/rig/`, `game/mounts/`, `game/actors/critters/`, weapon models and the valley landscape. Keep
+  your edits there function-scoped, or ask here.
