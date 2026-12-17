@@ -7,8 +7,8 @@
 #
 # Pass/fail criteria are the .ps1's: a Godot suite passes when
 #   godot --headless --path game --script <res://...>
-# exits 0 AND its output has no script-error line (SCRIPT ERROR / Parse Error / Failed to load script) that
-# tools/ci/script_error_allowlist.txt does not allow for that suite (a script that fails to compile can leave a
+# exits 0 AND its output has no script-error line (SCRIPT ERROR / Parse Error / Failed to load script /
+# Compile Error) that tools/ci/script_error_allowlist.txt does not allow for that suite (a script that fails to compile can leave a
 # suite running fewer checks and still exiting 0). A Python check passes when `python3 <args>` (run from the repo
 # root) exits 0.
 # The .ps1 has no timeout; this runner adds a hang guard (--timeout, default 900 s per test) that
@@ -25,6 +25,8 @@
 #   --timeout SECONDS    per-test hang guard (default 900)
 #   --logs DIR           keep each test's output in DIR/<name>.log (default: a fresh mktemp dir)
 #   -q|--quiet           do not stream test output; print the tail of the log only on failure
+#   --extra NAME=SCRIPT  run only this ad-hoc Godot suite (repeatable; the tables are skipped), e.g. the script-error
+#                        self-test (tools/script_error_check/selftest_godot.sh)
 #
 # User data (user://): Godot's ~/.local/share/godot/app_userdata/<project> is shared by every checkout on
 # the machine, so concurrent runs collided (saves, prefs, caches). When XDG_DATA_HOME is unset, each run
@@ -46,6 +48,7 @@ QUIET=0
 TIMEOUT=900
 LOGS=""
 ONLY=()
+EXTRA=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -59,7 +62,8 @@ while [ $# -gt 0 ]; do
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --logs) LOGS="$2"; shift 2 ;;
     -q|--quiet) QUIET=1; shift ;;
-    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    --extra) EXTRA+=("$2"); shift 2 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1 (see --help)" >&2; exit 2 ;;
   esac
 done
@@ -105,28 +109,17 @@ for kind, start in blocks:
 PYEOF
 }
 
-# Script errors: a Godot suite that exits 0 but printed one of these lines fails, unless the allow-list
-# (tools/ci/script_error_allowlist.txt: "suite<TAB>ERE<TAB>reason" per line) allows that line for that suite.
-SE_PAT='SCRIPT ERROR|Parse Error|Failed to load script'
-SE_ALLOW="$SCRIPT_DIR/script_error_allowlist.txt"
-AL_SUITE=() AL_RE=()
-if [ -f "$SE_ALLOW" ]; then
-  while IFS=$'\t' read -r a_suite a_re a_reason; do
-    case "$a_suite" in ''|'#'*) continue ;; esac
-    [ -n "$a_re" ] && [ -n "$a_reason" ] || { echo "bad row in $SE_ALLOW (need suite, regex, reason): $a_suite" >&2; exit 2; }
-    AL_SUITE+=("$a_suite"); AL_RE+=("$a_re")
-  done < "$SE_ALLOW"
-fi
-# Prints the script-error lines of log $1 that suite $2 is not allowed to have.
+# Script errors: a Godot suite that exits 0 but printed SCRIPT ERROR / Parse Error / Failed to load script /
+# Compile Error fails, unless tools/ci/script_error_allowlist.txt allows that error for that suite. The rule lives in
+# tools/script_error_check/script_error_check.py (shared with the .ps1); a malformed allow-list stops the run here.
+# REALMGDX_CI_SCRIPT_ERROR_ALLOWLIST points at another allow-list (the self-test uses it).
+SE_CHECK="$REPO/tools/script_error_check/script_error_check.py"
+SE_ARGS=(); [ -n "${REALMGDX_CI_SCRIPT_ERROR_ALLOWLIST:-}" ] && SE_ARGS=(--allowlist "$REALMGDX_CI_SCRIPT_ERROR_ALLOWLIST")
+python3 -I -B "$SE_CHECK" --validate "${SE_ARGS[@]}" || { echo "fix the script-error allow-list" >&2; exit 2; }
+# Prints the script errors of log $1 that suite $2 is not allowed to have.
 script_errors() {
-  local line j ok
-  grep -E -- "$SE_PAT" "$1" 2>/dev/null | while IFS= read -r line; do
-    ok=0
-    for j in "${!AL_SUITE[@]}"; do
-      if [ "${AL_SUITE[$j]}" = "$2" ] && printf '%s\n' "$line" | grep -qE -- "${AL_RE[$j]}"; then ok=1; break; fi
-    done
-    [ $ok = 1 ] || printf '%s\n' "$line"
-  done
+  python3 -I -B "$SE_CHECK" --suite "$2" --log "$1" "${SE_ARGS[@]}"
+  [ $? -le 1 ] || echo "script_error_check failed on $1"
 }
 
 TABLE="$(parse_ps1)" || { echo "failed to parse $PS1" >&2; exit 2; }
@@ -145,9 +138,16 @@ add_rows() {  # $1 = kind filter
   done <<< "$TABLE"
 }
 # Same order as the .ps1: Python checks first, then core suites, then the full-profile suites.
-[ $SKIP_PY = 1 ] || add_rows py
-add_rows core
-[ "$PROFILE" = full ] && add_rows full
+if [ ${#EXTRA[@]} -gt 0 ]; then
+  for e in "${EXTRA[@]}"; do
+    case "$e" in *=res://*) ;; *) echo "--extra needs NAME=res://script.gd: $e" >&2; exit 2 ;; esac
+    KINDS+=(extra); NAMES+=("${e%%=*}"); PAYLOADS+=("${e#*=}")
+  done
+else
+  [ $SKIP_PY = 1 ] || add_rows py
+  add_rows core
+  [ "$PROFILE" = full ] && add_rows full
+fi
 
 if [ $LIST = 1 ]; then
   for i in "${!NAMES[@]}"; do

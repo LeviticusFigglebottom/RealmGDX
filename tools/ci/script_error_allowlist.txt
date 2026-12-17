@@ -1,11 +1,13 @@
-# Script-error allow-list for tools/ci/run_godot_headless_ci.sh and .ps1.
+# Script-error allow-list for tools/ci/run_godot_headless_ci.sh and .ps1 (rule: tools/script_error_check/).
 #
 # A Godot suite that exits 0 but whose output has a line matching
-#   SCRIPT ERROR | Parse Error | Failed to load script
-# FAILS, unless a row here allows that line for that suite. Only for suites that print such a line on purpose
-# (a negative test that loads a broken script, a guard that is expected to trip). Never add a row to hide a real
-# compile error: fix the script instead.
+#   SCRIPT ERROR | Parse Error | Failed to load script | Compile Error
+# FAILS, unless a row here allows that error for that suite. Only for suites that print such a line on purpose
+# (a negative test that loads a broken script, a guard that is expected to trip) or a known, owned exit-time error
+# (mark those TEMPORARY with the finding and the owner). Never add a row to hide a real compile error: fix the script.
 #
 # One row per line, three TAB-separated fields:
-#   suite name (as in the runner's tables) <TAB> extended regex matched against the error line <TAB> reason
-# Rows with a missing reason are rejected by the runner.
+#   suite name (as in the runner's tables) <TAB> Python regex <TAB> reason
+# The regex is searched (case-sensitive) in the error line joined with Godot's following "at: ..." line, e.g.
+#   SCRIPT ERROR: Static variable does not exist anymore. ...  at: LoadTrace.wait_group (res://core/load_trace.gd:28)
+# so pin both the message and the place. One suite per row, no wildcard; a row with a missing field is rejected.

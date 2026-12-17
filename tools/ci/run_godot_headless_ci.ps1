@@ -258,20 +258,12 @@ Write-Host "====================================================================
 $results = New-Object System.Collections.Generic.List[object]
 $failed = 0
 
-# Script errors (same rule as run_godot_headless_ci.sh; untested on Windows when added): a Godot suite that exits 0
-# but logged SCRIPT ERROR / Parse Error / Failed to load script fails, unless tools/ci/script_error_allowlist.txt
-# ("suite<TAB>regex<TAB>reason" per row) allows that line for that suite. Godot writes its log with --log-file.
-$sePattern = 'SCRIPT ERROR|Parse Error|Failed to load script'
-$seAllow = @()
-$seAllowPath = Join-Path $PSScriptRoot "script_error_allowlist.txt"
-if (Test-Path -LiteralPath $seAllowPath) {
-    foreach ($line in @(Get-Content -LiteralPath $seAllowPath)) {
-        if (-not $line -or $line.StartsWith("#")) { continue }
-        $f = @($line -split "`t")
-        if ($f.Count -lt 3 -or -not $f[1] -or -not $f[2]) { throw "bad row in ${seAllowPath}: $line" }
-        $seAllow += ,@($f[0], $f[1])
-    }
-}
+# Script errors (same rule as run_godot_headless_ci.sh; both call tools/script_error_check/script_error_check.py):
+# a Godot suite that exits 0 but logged SCRIPT ERROR / Parse Error / Failed to load script / Compile Error fails,
+# unless tools/ci/script_error_allowlist.txt allows that error for that suite. Godot writes its log with --log-file.
+$seCheck = Join-Path $repoRoot "tools\script_error_check\script_error_check.py"
+& $PythonExe -I -B $seCheck --validate
+if ($LASTEXITCODE -ne 0) { throw "fix tools/ci/script_error_allowlist.txt" }
 $seLogDir = Join-Path ([System.IO.Path]::GetTempPath()) ("realmgdx_ci_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $seLogDir | Out-Null
 $totalSw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -302,14 +294,8 @@ try {
             & $godot --headless --path $gameDir --script $s.Script --log-file $seLog
             $rc = $LASTEXITCODE
             $sw.Stop()
-            $seBad = @()
-            if (Test-Path -LiteralPath $seLog) {
-                foreach ($m in @(Select-String -LiteralPath $seLog -Pattern $sePattern -CaseSensitive)) {
-                    $allowed = $false
-                    foreach ($a in $seAllow) { if ($a[0] -eq $s.Name -and $m.Line -cmatch $a[1]) { $allowed = $true; break } }
-                    if (-not $allowed) { $seBad += $m.Line }
-                }
-            }
+            $seBad = @(& $PythonExe -I -B $seCheck --suite $s.Name --log $seLog)
+            if ($LASTEXITCODE -gt 1) { $seBad += "script_error_check failed on $seLog" }
             if ($seBad.Count -gt 0) {
                 Write-Host "-- script error(s) not in the allow-list:"
                 $seBad | Select-Object -First 5 | ForEach-Object { Write-Host "   ! $_" }

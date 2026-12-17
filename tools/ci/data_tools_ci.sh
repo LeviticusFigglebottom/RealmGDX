@@ -29,6 +29,7 @@
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) script_error_check tests        the headless runners' script-error rule and its allow-list
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -278,6 +279,7 @@ gate "raw_rng_lint check"                                         $PY -I -B tool
 gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
 gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
+gate "script_error_check tests (CI runners' script-error rule)"   pytest_suite tools/script_error_check/tests
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
