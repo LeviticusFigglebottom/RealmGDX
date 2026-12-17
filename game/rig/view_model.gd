@@ -133,6 +133,16 @@ const OFF_POSES := {
 	},
 }
 
+## The reins in first person (anchor space): both fists low and close before the body, the weapon carried low.
+const RIDE_R := {grip = Vector3(0.20, -0.70, -0.80), blade = Vector3(0.45, -0.50, -0.74)}
+const RIDE_L := {grip = Vector3(-0.20, -0.70, -0.80), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
+## The view's share of a swing per direction (degrees: pitch, yaw, roll) for [coil, drive, follow-through].
+const VIEW_SWAY := {
+	&"right": [Vector3(0.8, -2.6, -1.4), Vector3(-1.4, 3.4, 2.0), Vector3(-0.8, 1.2, 0.8)],
+	&"left": [Vector3(0.8, 2.6, 1.4), Vector3(-1.4, -3.4, -2.0), Vector3(-0.8, -1.2, -0.8)],
+	&"overhead": [Vector3(2.8, 0.0, 0.4), Vector3(-4.6, 0.0, -0.4), Vector3(-1.6, 0.0, 0.0)],
+	&"thrust": [Vector3(0.8, -1.0, 0.0), Vector3(-1.8, 0.8, 0.0), Vector3(-0.6, 0.2, 0.0)],
+}
 const SWAY_MAX_POS := Vector3(0.055, 0.045, 0.03)
 const SWAY_MAX_ROT := Vector3(0.06, 0.08, 0.07)
 const RECOIL_MAX_POS := Vector3(0.16, 0.16, 0.24)
@@ -175,6 +185,13 @@ var _recoil_rot_vel := Vector3.ZERO
 var _prev_cam_basis := Basis.IDENTITY
 var _has_prev_cam := false
 var _built := false
+## combat-anim round two: the view itself takes part in the blow (view_sway: the camera turns into the cut,
+## dips with an overhead, a kick on contact, a parry or a hit taken), and the hands react to the body's beats.
+var cam_sway_enabled := true
+var _cam_kick := Vector3.ZERO      # radians, a spring kicked by the beats (contact, block, parry, flinch, loose)
+var _cam_kick_v := Vector3.ZERO
+var _events_bound := false
+var _ride_cur := 0.0               # 0..1 the hands on the reins (smoothed)
 
 
 func _init(p: Node = null, desc: Dictionary = {}, mat: Material = null, glow: Material = null) -> void:
@@ -496,7 +513,7 @@ func _off_kit() -> StringName:
 		return &"bow"
 	if shield != null:
 		return &"shield" if shield.get_parent() == _shield_mount else &"buckler"
-	if fp_kit in [&"two_hand", &"polearm"] and weapon != null and weapon.get_node_or_null("GripL") != null:
+	if fp_kit in [&"two_hand", &"polearm"] and weapon != null and weapon.get_node_or_null("GripL") != null and _ride_cur < 0.5:
 		return &""
 	return &"empty"
 
@@ -569,6 +586,8 @@ func reset_springs() -> void:
 	recoil_rot = Vector3.ZERO
 	_recoil_vel = Vector3.ZERO
 	_recoil_rot_vel = Vector3.ZERO
+	_cam_kick = Vector3.ZERO
+	_cam_kick_v = Vector3.ZERO
 	_has_prev_cam = false
 
 
@@ -609,6 +628,14 @@ func _step_springs(main_cam: Camera3D, dt: float) -> void:
 		recoil_offset = Vector3.ZERO
 		_recoil_vel = Vector3.ZERO
 
+	# The view's kick: a stiff spring that overshoots once (omega 26, zeta 0.5).
+	var cacc := -_cam_kick * 676.0 - _cam_kick_v * 26.0
+	_cam_kick_v += cacc * safe_dt
+	_cam_kick += _cam_kick_v * safe_dt
+	if _cam_kick.length_squared() < 1e-9 and _cam_kick_v.length_squared() < 1e-8:
+		_cam_kick = Vector3.ZERO
+		_cam_kick_v = Vector3.ZERO
+
 	var racc := -recoil_rot * STIFFNESS - _recoil_rot_vel * DAMPING
 	_recoil_rot_vel += racc * safe_dt
 	recoil_rot += _recoil_rot_vel * safe_dt
@@ -635,6 +662,7 @@ func update(main_cam: Camera3D, dt: float) -> void:
 		elif is_inside_tree() and main_cam.is_inside_tree():
 			global_transform = main_cam.global_transform
 		camera.transform = Transform3D.IDENTITY
+	_bind_events()
 	_step_springs(main_cam, dt)
 	update_pose(dt)
 
@@ -677,6 +705,21 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		_cur[key] = b if k >= 1.0 else (a.lerp(b, k) if key == &"grip" else a.slerp(b.normalized(), k).normalized())
 
 	var grip: Vector3 = _cur.grip
+	var riding := player != null and player.has_method(&"is_riding") and bool(player.call(&"is_riding"))
+	_ride_cur = (1.0 if riding else 0.0) if dt <= 0.0 else lerpf(_ride_cur, 1.0 if riding else 0.0, 1.0 - exp(-8.0 * dt))
+	var rein_nod := Vector3.ZERO
+	if _ride_cur > 0.001:
+		# In the saddle: both fists low on the reins, giving with her head; what the right hand holds is carried low.
+		var an: RigAnimator = player.anim
+		var ph: float = an.ride_phase * TAU
+		var g: StringName = an.ride_gait
+		var amp := {&"walk": 0.025, &"canter": 0.05, &"gallop": 0.065}.get(g, 0.0) as float
+		var post := 0.0
+		if g == &"trot":
+			post = smoothstep(0.0, 0.7, maxf(0.0, sin(ph)))
+		rein_nod = Vector3(0.0, -0.05 * post + sin(ph * 2.0) * 0.01 * (1.0 if g == &"trot" else 0.0), -cos(ph) * amp)
+		grip = grip.lerp((RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
+		_cur.blade = (_cur.blade as Vector3).normalized().slerp((RIDE_R.blade as Vector3).normalized(), _ride_cur)
 	# Walking: a small figure-eight bob, like Minecraft's hand.
 	var bob_off := Vector3.ZERO
 	if player != null and player.get("anim") != null:
@@ -703,6 +746,11 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
 		_cur_l = lt.duplicate() if _cur_l.is_empty() else _mix_off(_cur_l, lt, kl)
 		var lgrip: Vector3 = (_cur_l.grip as Vector3) + bob_off * Vector3(-1.0, 1.0, 1.0) + (sway_offset + recoil_offset) * (1.0 if off == &"bow" else 0.6)
+		lgrip += _off_counter(off)
+		if _ride_cur > 0.001:
+			lgrip = lgrip.lerp((RIDE_L.grip as Vector3) + rein_nod, _ride_cur)
+			_cur_l.up = (_cur_l.up as Vector3).normalized().slerp((RIDE_L.up as Vector3).normalized(), _ride_cur)
+			_cur_l.elbow = (_cur_l.elbow as Vector3).normalized().slerp((RIDE_L.elbow as Vector3).normalized(), _ride_cur)
 		var ly := (_cur_l.elbow as Vector3).normalized()
 		var lz := (_cur_l.up as Vector3) - ly * (_cur_l.up as Vector3).dot(ly)
 		lz = lz.normalized() if lz.length_squared() > 0.0001 else Vector3.UP
@@ -727,6 +775,106 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if gl != null:
 			var gl_anchor: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform * gl.position
 			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L, false)
+
+
+## The off hand's share of a one-handed swing: it reaches out as the coil winds (balance), is pulled back hard
+## to the chest as the blade drives (the counter-turn that puts the weight into the cut), then settles; a
+## strapped shield swings out of the cut's way. Anchor space, like the poses.
+func _off_counter(off: StringName) -> Vector3:
+	if player == null or player.get("fsm") == null or off == &"bow":
+		return Vector3.ZERO
+	var fsm: ActionFSM = player.fsm
+	if fp_kit in [&"two_hand", &"polearm"] or not (fsm.is_attack() and fsm.clip != &""):
+		return Vector3.ZERO
+	var c: Dictionary = player.style.clip(fsm.clip)
+	var e := RigCombatMotion.envelopes(c, fsm.clip_t, fsm.heavy)
+	var k := RigCombatMotion.HEAVY_K if fsm.heavy else 1.0
+	var dir := _swing_dir(fsm)
+	var reach := Vector3(0.05, 0.05, -0.10)
+	var pull := Vector3(-0.10, -0.12, 0.16)
+	match dir:
+		&"left":
+			reach = Vector3(-0.04, 0.03, -0.06)
+			pull = Vector3(0.08, -0.08, 0.12)
+		&"overhead":
+			reach = Vector3(0.03, 0.10, -0.06)
+			pull = Vector3(-0.04, -0.16, 0.12)
+		&"thrust":
+			reach = Vector3(-0.02, 0.0, 0.08)
+			pull = Vector3(-0.06, -0.06, 0.20)
+	if off == &"shield":
+		pull *= 0.6
+	return (reach * e.x + pull * e.y + pull * 0.35 * e.z) * k
+
+
+## The view's own share of the blow (radians, added to the camera's rotation by PlayerController in first
+## person): the coil turns the eye toward where the blade is drawn back, the drive throws it through the cut, an
+## overhead dips the head after the blade, a held heavy strains; plus the kick spring the beats feed.
+func view_sway() -> Vector3:
+	if not cam_sway_enabled or player == null or player.get("fsm") == null:
+		return _cam_kick
+	var fsm: ActionFSM = player.fsm
+	var out := _cam_kick
+	if fsm.is_attack() and fsm.clip != &"" and fp_kit != &"bow":
+		var c: Dictionary = player.style.clip(fsm.clip)
+		var e := RigCombatMotion.envelopes(c, fsm.clip_t, fsm.heavy)
+		var k := (RigCombatMotion.HEAVY_K if fsm.heavy else 1.0) * (0.7 if fp_kit == &"staff" else 1.0)
+		var charge := fsm.charge() if fsm.state == ActionFSM.State.WINDUP else 0.0
+		var row: Array = VIEW_SWAY.get(_swing_dir(fsm), VIEW_SWAY[&"right"])
+		var deg: Vector3 = (row[0] as Vector3) * e.x * (1.0 + 0.5 * charge) + (row[1] as Vector3) * e.y + (row[2] as Vector3) * e.z
+		out += deg * (PI / 180.0) * k
+		var strain := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.0025 if fsm.heavy else 0.0012)
+		if strain > 0.0:
+			var t: float = player.anim.t
+			out += Vector3(sin(t * 43.0), sin(t * 37.0 + 0.9), 0.0) * strain
+	return out
+
+
+## A beat kicks the view (radians, a spring that overshoots once and settles).
+func kick_view(rot: Vector3) -> void:
+	_cam_kick_v += rot * 22.0
+
+
+func _bind_events() -> void:
+	if _events_bound or player == null or not player.has_signal(&"anim_event"):
+		return
+	_events_bound = true
+	player.connect(&"anim_event", _on_anim_event)
+
+
+## The body's beats in first person: the blade biting (it checks and bounces back a little), a blow on the guard
+## (driven back; a parry snaps the blade across and the view with it; a broken guard throws both), a hit taken
+## (the view jolts the way the blow came), the bow's loose and the staff's release (a kick up).
+func _on_anim_event(kind: StringName, info: Dictionary) -> void:
+	if not enabled or not visible:
+		return
+	var heavy := bool(info.get("heavy", false))
+	var hk := 1.5 if heavy else 1.0
+	var side := 1.0 if StringName(info.get("dir", &"right")) == &"left" else -1.0
+	match kind:
+		&"contact":
+			if StringName(info.get("result", &"hit")) in [&"hit", &"killed"]:
+				add_recoil(Vector3(0.02 * side, 0.03, 0.08) * hk, Vector3(0.10, 0.06 * side, 0.04 * side) * hk)
+				kick_view(Vector3(-0.012, 0.008 * side, 0.010 * side) * hk)
+		&"block_impact":
+			match StringName(info.get("result", &"blocked")):
+				&"parried":
+					add_recoil(Vector3(-0.10, 0.06, 0.02), Vector3(0.0, 0.25, -0.25))
+					kick_view(Vector3(0.010, 0.018, -0.020))
+				&"guard_break":
+					add_recoil(Vector3(0.06, -0.12, 0.16), Vector3(0.30, 0.0, 0.18))
+					kick_view(Vector3(0.030, 0.0, 0.025))
+				_:
+					kick_view(Vector3(0.012, 0.0, 0.006) * hk)
+		&"flinch":
+			var d: Vector3 = info.get("local_dir", Vector3(0, 0, -1))
+			var s := clampf(float(info.get("strength", 0.6)), 0.2, 1.6)
+			kick_view(Vector3(0.020 * -d.z, 0.014 * d.x, 0.020 * d.x) * s)
+			add_recoil(Vector3(0.0, -0.05, 0.06) * s, Vector3(0.10, 0.0, 0.0) * s)
+		&"release":
+			kick_view(Vector3(0.010, 0.0, 0.0) if fp_kit == &"bow" else Vector3(-0.012, 0.0, 0.0))
+		&"block_raise":
+			add_recoil(Vector3(0.0, 0.03, -0.03), Vector3(-0.06, 0.0, 0.0))
 
 
 ## The bow's beats in first person (combat-anim), read from the body's animator so the two views agree: the
