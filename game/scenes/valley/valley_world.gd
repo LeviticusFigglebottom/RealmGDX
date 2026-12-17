@@ -473,7 +473,7 @@ func _populate_world_anchors_and_structures() -> void:
 		"tavern_door": _vox_anchor_at(-14.5, -14.5),
 		"granary_yard": _vox_anchor_at(15.0, -14.5),
 		"watermill_yard": _vox_anchor_at(-14.0, 4.25),
-		"smithy_yard": _vox_anchor_at(0.0, 4.25),
+		"smithy_yard": _vox_anchor_at(smithy_pos.x, smithy_pos.z),   # at the forge itself (it was a point on the green)
 		"cottage_yard": _vox_anchor_at(14.0, 4.25),
 		"cove_shore": _vox_anchor_at(-6.5, 17.0),
 		"cove_water": Vector3i(176, int(SWIM_WATER_Y_VOX), 664),

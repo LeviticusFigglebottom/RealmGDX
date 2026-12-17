@@ -841,13 +841,15 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	if not (actor_v is Node3D) or not is_instance_valid(actor_v):
 		return
 	var actor := actor_v as Node3D
-	var yaw := actor.rotation.y
+	# The compass reads the way the lens looks (a camera's yaw: 0 looks along -Z, which is north). A body faces +Z at
+	# yaw 0, so without a controller its facing is turned half round. (It read the body's yaw unturned: south for north.)
+	var yaw := actor.rotation.y + PI
 	var face_v: Variant = actor.get("face_yaw")
 	if face_v is float or face_v is int:
-		yaw = float(face_v)
+		yaw = float(face_v) + PI
 	var pctrl_v: Variant = p.get("player_ctrl")
 	if pctrl_v != null and is_instance_valid(pctrl_v):
-		var cyaw_v: Variant = pctrl_v.get("yaw")
+		var cyaw_v: Variant = pctrl_v.get("cam_yaw")
 		if cyaw_v is float or cyaw_v is int:
 			yaw = float(cyaw_v)
 
@@ -1805,7 +1807,7 @@ class _CompassRibbon extends Control:
 			if not (lm_v is Dictionary):
 				continue
 			var lm: Dictionary = lm_v as Dictionary
-			var b_deg := fposmod(rad_to_deg(float(lm.get("bearing", 0.0))), 360.0)
+			var b_deg := fposmod(rad_to_deg(-float(lm.get("bearing", 0.0))), 360.0)   # a yaw, like the heading: it grows to the left
 			var diff := wrapf(b_deg - heading_deg, -180.0, 180.0)
 			var x := mid_x + diff * px_per_deg
 			if x < edge or x > sz.x - edge:

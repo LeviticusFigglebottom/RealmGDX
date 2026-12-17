@@ -1259,16 +1259,17 @@ const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge
 
 
 ## River, millpond and the northern falls as one stepped mesh on the 0.5 m lattice (1 draw call, no shadows).
-## Still water is flat at the water level. The falls are three sheer faces: off the lip onto a ledge, onto a second
-## ledge, into the plunge pool; two rock ribs split them into chutes. A face carries its foot and top heights in UV
-## (UV.x foot, UV.y top) so voxel_water.gdshader whitens it only where it lands; a ledge top carries how far along
-## the ledge it lies in COLOR.b (0 where the water lands, 1 at the next lip).
+## Still water is flat at the water level. The falls themselves are their own curved sheet (`_falls_task`).
 func _build_water() -> void:
+	var falls: Array = [null]
+	var ft := WorkerThreadPool.add_task(_falls_task.bind(falls), true, "falls sheet")
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(tiles)
 	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
+	WorkerThreadPool.wait_for_task_completion(ft)
+	_mount_falls(falls[0] as Array)
 	var batch := Kit.Batch.new()
 	for t in tiles:
 		var a: Array = out[t]
@@ -1286,49 +1287,216 @@ func _build_water() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
+
+
+## The river's whole width at the lip (world x): the sheet pours between these, ragged at both sides.
+const FALLS_X0 := -90.5
+const FALLS_X1 := -79.25
+const FALLS_COL_M := 0.5
+const FALLS_ROW_M := 0.25
+## The drops, upstream to downstream: [lip z, lip y, landing y, how far out it lands (m)]. The water then runs on over the
+## ledge to the next lip. The ledges themselves are ValleyLandscapeBuilder.falls_bed's.
+const FALLS_DROPS: Array = [
+	[ValleyLandscapeBuilder.FALLS_LIP_Z + 0.1, UPPER_WATER_Y + 0.01, 6.6, 1.7],
+	[ValleyLandscapeBuilder.FALLS_LEDGE2_Z + 0.1, 6.4, 2.6, 1.5],
+	[ValleyLandscapeBuilder.FALLS_POOL_Z + 0.1, 2.4, -1.62, 1.4],
+]
+
+
+## The falls as one curved sheet (and a thin veil just before it): water bends over the lip, drops in an arc, boils over a
+## ledge and drops again, three times, into the pool. Where a rock stands in the stream the sheet rides up over it. Only
+## drawn: the rock under it, and everything that asks for heights, is the terrain's.
+func _falls_task(out: Array) -> void:
+	var cols := int((FALLS_X1 - FALLS_X0) / FALLS_COL_M) + 1
+	var z0: float = float(FALLS_DROPS[0][0]) - 0.35
+	var z1: float = float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]) + 0.2
+	var rows := int(ceil((z1 - z0) / FALLS_ROW_M)) + 1
+	var y := PackedFloat32Array()
+	var steep := PackedFloat32Array()
+	var land := PackedFloat32Array()
+	y.resize(cols * rows)
+	steep.resize(cols * rows)
+	land.resize(cols * rows)
+	for i in cols:
+		var x := FALLS_X0 + float(i) * FALLS_COL_M
+		var wob := sin(x * 1.1) * 0.16 + sin(x * 2.7 + 1.0) * 0.09
+		for j in rows:
+			var z := z0 + float(j) * FALLS_ROW_M - wob
+			var h: float = FALLS_DROPS[0][1]
+			var st := 0.0
+			var la := 0.0
+			for k in 3:
+				var d: Array = FALLS_DROPS[k]
+				if z <= float(d[0]):
+					break
+				var t := (z - float(d[0])) / float(d[3])
+				if t < 1.0:
+					h = lerpf(float(d[1]), float(d[2]), t * t)
+					st = clampf(t * 2.2, 0.0, 1.0)
+					la = smoothstep(0.72, 1.0, t)
+				else:
+					var run := (float(FALLS_DROPS[k + 1][0]) - float(d[0]) - float(d[3])) if k < 2 else 1.0
+					var u := clampf((z - float(d[0]) - float(d[3])) / maxf(0.1, run), 0.0, 1.0)
+					h = lerpf(float(d[2]), float(FALLS_DROPS[k + 1][1]) if k < 2 else float(d[2]), u)
+					st = 0.0
+					la = 1.0 - 0.55 * u
+			# Over a rock: up to 2.2 m, so the stream hides the low rib and the ledges' broken edges.
+			var ground := -1000.0
+			for di in [-1, 0, 1]:
+				ground = maxf(ground, float(field.cell_h(int(floor((x + 0.25 * di + 256.0) * 4.0)), int(floor((z0 + float(j) * FALLS_ROW_M + 256.0) * 4.0)))) * 0.25)
+			if ground + 0.18 > h and ground - h < 2.2:
+				h = minf(ground + 0.18, float(FALLS_DROPS[0][1]))
+			y[j * cols + i] = h
+			steep[j * cols + i] = st
+			land[j * cols + i] = la
+	# Water never runs uphill, and a hump spreads into the sheet beside it.
+	for j in range(rows - 2, -1, -1):
+		for i in cols:
+			y[j * cols + i] = maxf(y[j * cols + i], y[(j + 1) * cols + i])
+	for _p in 2:
+		for j in rows:
+			for i in range(1, cols - 1):
+				y[j * cols + i] = maxf(y[j * cols + i], (y[j * cols + i - 1] + y[j * cols + i + 1]) * 0.5)
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for layer in 2:
+		var base := v.size()
+		for i in cols:
+			var along := 0.0
+			for j in rows:
+				var k := j * cols + i
+				var h: float = y[k]
+				var dz: float = y[mini(j + 1, rows - 1) * cols + i] - y[maxi(j - 1, 0) * cols + i]
+				var dx: float = y[j * cols + mini(i + 1, cols - 1)] - y[j * cols + maxi(i - 1, 0)]
+				var nr := Vector3(-dx / (2.0 * FALLS_COL_M), 1.0, -dz / (2.0 * FALLS_ROW_M)).normalized()
+				if j > 0:
+					along += Vector2(FALLS_ROW_M, h - y[k - cols]).length()
+				var p := Vector3(FALLS_X0 + float(i) * FALLS_COL_M, h, z0 + float(j) * FALLS_ROW_M)
+				var side := float(mini(i, cols - 1 - i)) * FALLS_COL_M
+				v.append(p + nr * (0.16 * float(layer)))
+				n.append(nr)
+				c.append(Color(steep[k], land[k], clampf(side / 1.5, 0.0, 1.0), float(layer)))
+				uv.append(Vector2(p.x + 256.0 + 37.0 * float(layer), along))
+		for i in cols - 1:
+			for j in rows - 1:
+				var a := base + i * rows + j
+				ix.append_array(PackedInt32Array([a, a + rows, a + rows + 1, a, a + rows + 1, a + 1]))
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = ix
+	out[0] = arr
+
+
+func _mount_falls(arr: Array) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://world/grammar/falls_sheet.gdshader")
+	m.render_priority = 1
+	mesh.surface_set_material(0, m)
+	var mi := MeshInstance3D.new()
+	mi.name = "FallsSheet"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 	_build_falls_spray()
 
 
-## Spray at the plunge pool: white voxels thrown up where the falls land, one particle system (one draw call),
-## drawn only within 140 m.
+## Where the falls land: drops thrown up, and a slow soft mist that drifts off the pool. Two particle systems (two draw
+## calls), drawn only near enough to see them. Both take the sun's colour.
 func _build_falls_spray() -> void:
-	var cx := ValleyLandscapeBuilder.WATERFALL_CENTER.x
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(7.5, 0.2, 1.0)
-	pm.direction = Vector3(0.0, 1.0, 0.45)
-	pm.spread = 28.0
-	pm.initial_velocity_min = 1.6
-	pm.initial_velocity_max = 3.8
-	pm.gravity = Vector3(0.0, -5.5, 0.0)
-	pm.damping_min = 0.4
-	pm.damping_max = 1.0
-	pm.scale_min = 0.6
-	pm.scale_max = 1.4
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.95, 0.97, 0.97, 0.95))
-	ramp.set_color(1, Color(0.9, 0.94, 0.95, 0.0))
-	var rt := GradientTexture1D.new()
-	rt.gradient = ramp
-	pm.color_ramp = rt
+	var at := Vector3((FALLS_X0 + FALLS_X1) * 0.5, field.water_level + 0.1, float(FALLS_DROPS[2][0]) + float(FALLS_DROPS[2][3]))
+	var half := (FALLS_X1 - FALLS_X0) * 0.5 - 0.6
+	var drops := ParticleProcessMaterial.new()
+	drops.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	drops.emission_box_extents = Vector3(half, 0.1, 0.4)
+	drops.direction = Vector3(0.0, 1.0, 0.5)
+	drops.spread = 24.0
+	drops.initial_velocity_min = 1.4
+	drops.initial_velocity_max = 3.4
+	drops.gravity = Vector3(0.0, -6.5, 0.0)
+	drops.scale_min = 0.5
+	drops.scale_max = 1.2
+	drops.color_ramp = _fade_ramp(Color(0.95, 0.98, 1.0), 0.0, 0.9)
 	var box := BoxMesh.new()
-	box.size = Vector3(0.125, 0.125, 0.125)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.vertex_color_use_as_albedo = true
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	box.material = sm
+	box.size = Vector3.ONE * 0.07
+	box.material = _spray_material(false)
+	_falls_particles("FallsSpray", drops, box, 260, 0.95, at, 90.0)
+	var mist := ParticleProcessMaterial.new()
+	mist.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(half, 0.3, 0.8)
+	mist.direction = Vector3(0.0, 0.7, 1.0)
+	mist.spread = 25.0
+	mist.initial_velocity_min = 0.35
+	mist.initial_velocity_max = 0.9
+	mist.gravity = Vector3(0.0, 0.05, 0.0)
+	mist.scale_min = 0.7
+	mist.scale_max = 1.5
+	mist.angle_min = -180.0
+	mist.angle_max = 180.0
+	mist.color_ramp = _fade_ramp(Color(0.93, 0.97, 1.0), 0.25, 0.17)
+	var puff := QuadMesh.new()
+	puff.size = Vector2(3.6, 3.0)
+	puff.material = _spray_material(true)
+	_falls_particles("FallsMist", mist, puff, 30, 5.0, at + Vector3(0.0, 0.7, 0.3), 160.0)
+
+
+static func _fade_ramp(col: Color, peak_at: float, alpha: float) -> GradientTexture1D:
+	var g := Gradient.new()
+	g.set_color(0, Color(col, 0.0 if peak_at > 0.0 else alpha))
+	g.set_color(1, Color(col, 0.0))
+	if peak_at > 0.0:
+		g.add_point(peak_at, Color(col, alpha))
+	var t := GradientTexture1D.new()
+	t.gradient = g
+	return t
+
+
+static func _spray_material(soft: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	if soft:
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.billboard_keep_scale = true
+		m.proximity_fade_enabled = true
+		m.proximity_fade_distance = 1.2
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(0.5, 0.0)
+		t.width = 64
+		t.height = 64
+		m.albedo_texture = t
+	return m
+
+
+func _falls_particles(nm: String, pm: ParticleProcessMaterial, mesh: Mesh, amount: int, life: float, at: Vector3, far: float) -> void:
 	var gp := GPUParticles3D.new()
-	gp.name = "FallsSpray"
-	gp.amount = 220
-	gp.lifetime = 1.1
-	gp.preprocess = 1.0
+	gp.name = nm
+	gp.amount = amount
+	gp.lifetime = life
+	gp.preprocess = life
 	gp.process_material = pm
-	gp.draw_pass_1 = box
+	gp.draw_pass_1 = mesh
 	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	gp.visibility_aabb = AABB(Vector3(-10.0, -1.0, -3.0), Vector3(20.0, 6.0, 8.0))
-	gp.visibility_range_end = 140.0
-	gp.position = Vector3(cx, field.water_level + 0.15, FALLS_FOOT_Z + 0.9)
+	gp.visibility_aabb = AABB(Vector3(-10.0, -2.0, -4.0), Vector3(20.0, 9.0, 14.0))
+	gp.visibility_range_end = far
+	gp.position = at
 	add_child(gp)
 
 
@@ -1415,35 +1583,33 @@ func _water_task(t: int, out: Array) -> void:
 				continue
 			var x0 := float(ti * L + i) * 0.5 - 256.0
 			var zc := z0 + 0.25
-			var falls := w > wl + 0.01 and w < UPPER_WATER_Y - 0.01 or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
+			if (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01):
+				i += 1          # the falls' ledges: the curved sheet is drawn over them (_falls_task)
+				continue
 			var churn := 0.0
 			var along := 0.0
-			if falls:
-				churn = 1.0
-				var back := FALLS_TOP_Z if zc < ValleyLandscapeBuilder.FALLS_LEDGE2_Z else ValleyLandscapeBuilder.FALLS_LEDGE2_Z
-				var front := ValleyLandscapeBuilder.FALLS_LEDGE2_Z if zc < ValleyLandscapeBuilder.FALLS_LEDGE2_Z else FALLS_FOOT_Z
-				along = clampf((zc - back) / (front - back), 0.0, 1.0)
-			elif zc < FALLS_FOOT_Z + 14.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
-				churn = (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, zc)) * 0.88
+			if zc < FALLS_FOOT_Z + 14.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+				# White where the sheet lands, thinning downstream and to the sides.
+				var aside := maxf(0.0, absf(x0 + 0.25 - (FALLS_X0 + FALLS_X1) * 0.5) - (FALLS_X1 - FALLS_X0) * 0.5)
+				churn = (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, zc)) * 0.88 * (1.0 - smoothstep(0.0, 7.0, aside))
 			elif zc < FALLS_TOP_Z:
 				churn = 0.25
 			var bed := float(field.cell_h((ti * L + i) * 2, (tj * L + j) * 2)) * 0.25
 			var depth := clampf((w - bed) / 1.6, 0.0, 1.0)
 			var col := Color(snappedf(depth, 0.25), snappedf(churn, 0.125), along, 1.0)
-			# Run of equal cells along x (flat water only; cascade cells stay single so each can drop).
+			# Run of equal cells along x.
 			var run := 1
-			if not falls:
-				while i + run < L:
-					var w2: float = tops[(j + 1) * (L + 2) + i + run + 1]
-					if absf(w2 - w) > 0.001:
-						break
-					var bed2 := float(field.cell_h((ti * L + i + run) * 2, (tj * L + j) * 2)) * 0.25
-					if absf(snappedf(clampf((w2 - bed2) / 1.6, 0.0, 1.0), 0.25) - col.r) > 0.01:
-						break
-					run += 1
+			while i + run < L and (churn == 0.0 or zc < FALLS_TOP_Z):
+				var w2: float = tops[(j + 1) * (L + 2) + i + run + 1]
+				if absf(w2 - w) > 0.001:
+					break
+				var bed2 := float(field.cell_h((ti * L + i + run) * 2, (tj * L + j) * 2)) * 0.25
+				if absf(snappedf(clampf((w2 - bed2) / 1.6, 0.0, 1.0), 0.25) - col.r) > 0.01:
+					break
+				run += 1
 			var x1 := x0 + 0.5 * float(run)
 			quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3.UP, col, Vector2.ZERO)
-			if falls or w > wl + 0.01:
+			if w > wl + 0.01:
 				# Risers down to lower neighbours (to their water top, or to the water level when they are dry).
 				var fc := Color(col.r, 1.0, along, 1.0)
 				for d: Array in [[0, 1, Vector3(0, 0, 1)], [0, -1, Vector3(0, 0, -1)], [1, 0, Vector3(1, 0, 0)], [-1, 0, Vector3(-1, 0, 0)]]:

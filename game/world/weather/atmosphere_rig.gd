@@ -40,6 +40,8 @@ const RELIGHT_INTERVAL_S := 0.25
 ## Smallest clock movement (game hours) worth a relight: 0.002 h = 7 game seconds.
 const RELIGHT_HOUR_EPSILON := 0.002
 const MINUTES_PER_DAY := 1440
+const SUN_YAW_DAWN_DEG := 104.0
+const SUN_YAW_DUSK_DEG := -104.0
 
 ## Current time of day, 0..24. Read it with `get_hour()`; write it with `set_hour()`.
 var hour_of_day: float = DEFAULT_START_HOUR
@@ -275,11 +277,37 @@ static func night_factor_for_hour(hour_f: float) -> float:
 	return smoothstep(18.9, 20.1, hour_f)
 
 
-## Golden-hour weight: tents peaking at 06:36 and 17:12, zero at their feet so nothing pops as the clock passes.
+## Golden-hour weight: full 06:12-06:42 and 17:30-18:42, zero at its feet so nothing pops as the clock passes.
 static func golden_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
-		return clampf(1.0 - absf(hour_f - 6.6) / 1.8, 0.0, 1.0)
-	return clampf(1.0 - absf(hour_f - 17.2) / 2.2, 0.0, 1.0)
+		return smoothstep(4.9, 6.2, hour_f) * (1.0 - smoothstep(6.7, 8.8, hour_f))
+	return smoothstep(15.3, 17.5, hour_f) * (1.0 - smoothstep(18.7, 19.8, hour_f))
+
+
+## Blue-hour weight: the half light after sunset (18:48-20:54) and before dawn, when the lit windows carry the village.
+static func blue_factor_for_hour(hour_f: float) -> float:
+	if hour_f < 12.0:
+		return smoothstep(3.9, 4.8, hour_f) * (1.0 - smoothstep(5.1, 6.1, hour_f))
+	return smoothstep(18.8, 19.6, hour_f) * (1.0 - smoothstep(19.8, 20.9, hour_f))
+
+
+## Stars for the sky's cover layer: small square lights, the same sky on every machine (a fixed hash, no RNG).
+static func _star_cover() -> ImageTexture:
+	var w := 2048
+	var h := 1024
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for i in 900:
+		var a := hash(i * 7919 + 17)
+		var b := hash(i * 104729 + 71)
+		var up := float(b % 10000) / 10000.0              # sin of the altitude: even over the dome
+		var y := int((0.5 - asin(up) / PI) * h)
+		var x := a % w
+		var mag := float((b / 10000) % 1000) / 1000.0
+		var lum := 0.18 + 0.82 * mag * mag * mag
+		var tint := Color(1.0, 0.93, 0.82) if (a / w) % 5 == 0 else Color(0.84, 0.91, 1.0)
+		var wide := maxi(1, int(round((2.0 if mag > 0.93 else 1.0) / maxf(0.25, sqrt(1.0 - up * up)))))
+		img.fill_rect(Rect2i(x, y, mini(wide, w - x), 2 if mag > 0.93 else 1), Color(tint.r, tint.g, tint.b, lum))
+	return ImageTexture.create_from_image(img)
 
 
 func ensure_built() -> void:
@@ -291,7 +319,10 @@ func ensure_built() -> void:
 	world_env.name = "AtmosphereWorldEnvironment"
 	var env := Environment.new()
 	var sky := Sky.new()
-	sky.sky_material = ProceduralSkyMaterial.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_cover = _star_cover()
+	sky_mat.sky_cover_modulate = Color(1.0, 1.0, 1.0, 0.0)
+	sky.sky_material = sky_mat
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -428,16 +459,19 @@ func _apply_lighting(hour_f: float) -> void:
 	var day_arc := clampf(sin(clampf((hour_f - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
 	var night_t := night_factor_for_hour(hour_f)
 	var golden_t := golden_factor_for_hour(hour_f)
+	var blue_t := blue_factor_for_hour(hour_f)
+	var star_t := 0.0
 	# 0..1: how far the warm low-sun look is in (full from golden_t 0.3 up).
 	var warm_t := smoothstep(0.0, 0.3, golden_t)
 	# The key light is the sun by day and the moon (12 degrees up) by night.
-	var sun_elev_deg := lerpf(clampf(8.0 + day_arc * (48.0 + season_elev_bias), 7.0, 66.0), 12.0, night_t)
+	var sun_elev_deg := lerpf(clampf(5.0 + day_arc * (51.0 + season_elev_bias), 5.0, 66.0), 12.0, night_t)
 
-	# By day the light swings east to west; by night it eases back, so its yaw never jumps at midnight.
-	var sun_yaw_deg := lerpf(-48.0, 52.0, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))
+	# The compass: yaw 0 puts the sun in the south (+Z), 90 in the east (+X). By day it goes from the east by the south
+	# to the west, so evening light comes down the west road; by night it eases back, so its yaw never jumps at midnight.
+	var sun_yaw_deg := lerpf(SUN_YAW_DAWN_DEG, SUN_YAW_DUSK_DEG, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))
 	if hour_f > 19.0 or hour_f < 6.0:
 		var night_h := (hour_f - 19.0) if hour_f > 19.0 else (hour_f + 5.0)
-		sun_yaw_deg = lerpf(52.0, -48.0, smoothstep(0.0, 11.0, night_h))
+		sun_yaw_deg = lerpf(SUN_YAW_DUSK_DEG, SUN_YAW_DAWN_DEG, smoothstep(0.0, 11.0, night_h))
 	if not is_nan(_yaw_override_deg):
 		sun_yaw_deg = _yaw_override_deg
 	if w_state == "fog" and season == "Autumn":
@@ -710,21 +744,44 @@ func _apply_lighting(hour_f: float) -> void:
 				fog_sky_aff = 0.25
 				fog_scatter = 0.58
 
-		# Apply dawn/dusk golden-hour blending on clear/overcast
-		if golden_t > 0.0 and (w_state == "clear" or w_state == "overcast"):
-			sky_top = sky_top.lerp(Color("#1d2b58"), golden_t * 0.55)
-			sky_hor = sky_hor.lerp(Color("#ef8d48"), golden_t * 0.72)
-			sun_col = sun_col.lerp(Color("#ffab58"), golden_t * 0.75)
-			sun_energy *= lerpf(1.0, 0.78, golden_t)
-			sky_night_val = maxf(sky_night_val, golden_t * 0.16)
+		# Dawn and dusk. Gold: a low amber sun, a warm haze that keeps the far hills, violet in the shadows (never grey).
+		# Then blue: the sun gone, the sky deep and clear with a rose edge. An overcast evening gets half of it.
+		if w_state == "clear" or w_state == "overcast":
+			var share := 1.0 if w_state == "clear" else 0.5
+			var g := golden_t * share
+			if g > 0.0:
+				sky_top = sky_top.lerp(Color("#3d5490"), g * 0.80)
+				sky_hor = sky_hor.lerp(Color("#f6a662"), g * 0.88)
+				gnd_hor = gnd_hor.lerp(Color("#a8744a"), g * 0.75)
+				gnd_bot = gnd_bot.lerp(Color("#4a3a34"), g * 0.60)
+				sun_col = sun_col.lerp(Color("#ff9f4a"), g * 0.88)
+				sun_energy *= lerpf(1.0, 1.18, g)
+				fill_col = fill_col.lerp(Color("#8d86cc"), g * 0.80)
+				fog_col = fog_col.lerp(Color("#eba873"), g * 0.85)
+				fog_dens = lerpf(fog_dens, maxf(fog_dens, 0.0012), g)
+				glow_int = lerpf(glow_int, 0.52, g)
+				sky_night_val = maxf(sky_night_val, g * 0.16)
+			var b := blue_t * share
+			if b > 0.0:
+				sky_top = sky_top.lerp(Color("#1c3068"), b * 0.80)
+				sky_hor = sky_hor.lerp(Color("#8a6f9c"), b * 0.70)
+				fog_col = fog_col.lerp(Color("#5d6496"), b * 0.80)
+				fill_col = fill_col.lerp(Color("#6f86d0"), b)
 
-		# Night darkening, eased in through dusk and out through dawn
+		# Night darkening, eased in through dusk and out through dawn. The haze and the ground's bounce darken with the
+		# sky: left pale, they washed the whole night grey.
 		if night_t > 0.0:
-			sky_top = sky_top.lerp(Color("#080d1e"), 0.82 * night_t)
-			sky_hor = sky_hor.lerp(Color("#162238"), 0.80 * night_t)
+			var dark_t := night_t * (1.0 - 0.45 * blue_t)
+			sky_top = sky_top.lerp(Color("#080d1e"), 0.82 * dark_t)
+			sky_hor = sky_hor.lerp(Color("#162238"), 0.80 * dark_t)
+			gnd_bot = gnd_bot.lerp(Color("#0c1218"), 0.75 * dark_t)
+			gnd_hor = gnd_hor.lerp(Color("#162028"), 0.75 * dark_t)
+			fog_col = fog_col.lerp(Color("#1b2740"), 0.82 * dark_t)
 			sun_col = sun_col.lerp(Color("#88a8d8"), night_t)
 			sun_energy = lerpf(sun_energy, minf(sun_energy, 0.32), night_t)
-			amb_energy = lerpf(amb_energy, minf(amb_energy, 0.26), night_t)
+			amb_energy = lerpf(amb_energy, minf(amb_energy, 0.34), night_t)
+			if w_state == "clear" or w_state == "heatwave":
+				star_t = smoothstep(0.35, 1.0, night_t)
 
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
@@ -733,7 +790,10 @@ func _apply_lighting(hour_f: float) -> void:
 
 		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
 		var sky_curve := 0.24 if (w_state == "clear" or w_state == "heatwave") else 0.32
-		var sun_angle_max := 16.0 if w_state == "fog" else lerpf(8.0, 16.0, warm_t)
+		var sun_angle_max := 16.0 if w_state == "fog" else lerpf(8.0, 50.0, smoothstep(0.0, 1.0, golden_t))
+		var cover := Color(1.0, 1.0, 1.0, snappedf(star_t, 0.02))
+		if sky_mat.sky_cover_modulate != cover:
+			sky_mat.sky_cover_modulate = cover
 		if sky_mat.sky_top_color != sky_top:
 			sky_mat.sky_top_color = sky_top
 		if sky_mat.sky_horizon_color != sky_hor:

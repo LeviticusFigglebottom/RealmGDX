@@ -89,6 +89,7 @@ var _text: RichTextLabel
 var _choices_label: Label
 var _choice_scroll: ScrollContainer
 var _choices: VBoxContainer
+var _more: Label                     # under the choices: how many rows are out of sight, and which way
 var _history: Array = []             # [{kind: "line"|"emote"|"player", text: String}]
 var _menu: Array = []
 var _emote_re: RegEx
@@ -268,6 +269,16 @@ func _build() -> void:
 	_choices.add_theme_constant_override("separation", 2)
 	_choice_scroll.add_child(_choices)
 
+	# When the list is longer than its column it stops on a whole row and says what is out of sight.
+	_more = Label.new()
+	_more.name = "ChoicesMore"
+	_more.theme_type_variation = "SectionLabel"
+	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_more.visible = false
+	_choice_col.add_child(_more)
+	_choice_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _sync_more())
+
 
 ## Resolves the skin_id and dark/rot override for a dialogue response per UI_STYLE.md §2 & PR #25.
 func resolve_skin_context(resp: Dictionary = {}) -> Dictionary:
@@ -370,7 +381,7 @@ func _fit() -> void:
 	var choice_fs: int = Metrics.font(17.0, text_scale, Metrics.FLOOR_BODY)
 	var label_fs: int = Metrics.font(13.0, text_scale, Metrics.FLOOR_LABEL)
 	_name.add_theme_font_size_override("font_size", name_fs)
-	for lbl: Label in [_eyebrow, _hint_label, _choices_label]:
+	for lbl: Label in [_eyebrow, _hint_label, _choices_label, _more]:
 		lbl.add_theme_font_size_override("font_size", label_fs)
 	for fs_name: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
 		_text.add_theme_font_size_override(fs_name, body_fs)
@@ -390,7 +401,13 @@ func _fit() -> void:
 	_choice_col.custom_minimum_size = Vector2(choice_w, 0.0)
 	_text_col.custom_minimum_size = Vector2(text_w, 0.0)
 	# The plaque hugs the name; a name longer than the column takes the column and ends in an ellipsis.
-	_plaque.size_flags_horizontal = Control.SIZE_FILL if _name.get_minimum_size().x > text_w - 40.0 else Control.SIZE_SHRINK_BEGIN
+	# A label that may end in an ellipsis reports no width of its own (the plaque used to shrink to an empty frame), so
+	# the name is measured here.
+	var plaque_sb: StyleBox = _plaque.get_theme_stylebox("panel")
+	var plaque_pad: float = (plaque_sb.content_margin_left + plaque_sb.content_margin_right) if plaque_sb != null else 0.0
+	var name_w: float = ceilf(_name.get_theme_font("font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x) + 2.0
+	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, text_w - plaque_pad))
+	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 	for b in _choices.get_children():
 		if b is Button:
@@ -406,6 +423,7 @@ func _fit() -> void:
 	var min_scroll_h: float = float(body_fs) * 1.3
 	_text_scroll.custom_minimum_size = Vector2(text_w, min_scroll_h)
 	_choice_scroll.custom_minimum_size = Vector2(choice_w, min_scroll_h)
+	_more.visible = false
 	_root.custom_minimum_size = Vector2(w, 0.0)
 	# The text column's chrome (eyebrow, plaque, rule) and the choice heading, with one line in each scroll.
 	var text_chrome: float = _text_col.get_combined_minimum_size().y - min_scroll_h
@@ -422,13 +440,53 @@ func _fit() -> void:
 		row_h = maxf(row_h, choice_chrome + want_list)
 	row_h = minf(row_h, avail)
 	_text_scroll.custom_minimum_size = Vector2(text_w, maxf(min_scroll_h, row_h - text_chrome))
-	_choice_scroll.custom_minimum_size = Vector2(choice_w, maxf(min_scroll_h, row_h - choice_chrome))
+	var list_room: float = maxf(min_scroll_h, row_h - choice_chrome)
+	_choice_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if _choice_col.visible and list_h > list_room + 1.0:
+		_more.visible = true
+		list_room = _whole_rows(list_room - _more.get_combined_minimum_size().y - float(_choice_col.get_theme_constant("separation")))
+		_choice_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_choice_scroll.custom_minimum_size = Vector2(choice_w, list_room)
 
 	_root.reset_size()
 	_root.size.x = w
 	var pos_y: float = maxf(safe.position.y, vs.y - _root.size.y - bottom_gap)
 	_root.position = Vector2(roundf(dreg.position.x + (dreg.size.x - w) * 0.5), roundf(pos_y))
 	Layout.tag(_root, Layout.DIALOGUE)
+	_sync_more()
+
+
+## The tallest list window inside `room` that ends on a whole row (at least one row).
+func _whole_rows(room: float) -> float:
+	var gap := float(_choices.get_theme_constant("separation"))
+	var h := 0.0
+	for b: Button in choice_buttons():
+		var next := h + (gap if h > 0.0 else 0.0) + b.get_combined_minimum_size().y
+		if next > room and h > 0.0:
+			break
+		h = next
+	return h
+
+
+## The line under a list that is longer than its column: "3 more below", "2 more above", or both.
+func _sync_more() -> void:
+	if _more == null or not _more.visible:
+		return
+	var top := float(_choice_scroll.scroll_vertical)
+	var end := top + _choice_scroll.size.y
+	var above := 0
+	var below := 0
+	for b: Button in choice_buttons():
+		if b.position.y + b.size.y * 0.5 < top:
+			above += 1
+		elif b.position.y + b.size.y * 0.5 > end:
+			below += 1
+	var parts := PackedStringArray()
+	if above > 0:
+		parts.append("%d more above" % above)
+	if below > 0:
+		parts.append("%d more below" % below)
+	_more.text = " · ".join(parts)
 
 
 func _render_history() -> void:
