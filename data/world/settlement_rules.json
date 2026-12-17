@@ -83,6 +83,7 @@
     "tavern": [6.5, 5.0], "fishery": [4.6, 4.0], "sawmill": [5.0, 4.0], "charcoal_camp": [4.0, 4.0], "mine_head": [4.0, 4.0],
     "chapel": [4.6, 6.0], "grove_sanctuary": [6.0, 6.0], "watchtower": [3.5, 3.5], "churchyard": [7.0, 7.0]
   },
+  "prices": {"own_goods": 0.8, "other_goods": 1.1, "wealth_adj": [1.12, 1.0, 0.96, 0.92], "min": 0.5, "max": 2.0, "doc": "Fallback price multipliers when the Chronicle has none: a settlement's own goods are cheap, others dear, the poor pay more."},
   "names": {
     "landmark": {"chapel": "the chapel", "grove_sanctuary": "the sacred grove", "watchtower": "the watchtower", "churchyard": "the old churchyard"},
     "trade": {"grain": "grain", "fish": "fish", "timber": "timber", "stone": "stone", "iron": "iron", "cloth": "wool and cloth", "trade": "trade"},
