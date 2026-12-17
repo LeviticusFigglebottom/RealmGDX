@@ -163,6 +163,53 @@ that `0cb14bfc` had made), reached integration in `0e1e62cb`, so every head from
 (older) still shows the failure. The source of truth was the one the test names (combat_enemies.json x 60), and the PC
 lane chose it. The "known, not yours" note on `test_combat_sys` in COMMON.md can be dropped for heads >= `0e1e62cb`.
 
+## Triage of four suites (INBOX 07:13), WIP
+
+All runs below are on the branch after merging integration `7470334e` (commit `0b`-merge on this branch), run alone
+through `godot-slot --headless --fixed-fps 60`. None of the four is in the core/full tables except
+`test_live_play_fixes_b` (full).
+
+### `test_live_play_fixes_b` ARCH (9/10)
+
+`[FAIL][ARCH] ... <= 180 draw calls (dc=570, structures=36, floating=0, beam_verts=0, ashlar_verts=0, pbr_windows=false)`
+
+- What it counts: `ValleyWorld.get_draw_call_estimate()`, every visible MeshInstance3D surface plus every non-empty
+  MultiMesh in the whole valley world (terrain, flora, water, town, dungeon), not the architecture alone. Headless, it
+  counts nodes, not what a camera draws (no frustum, no visibility ranges), so it is not a rendered draw-call figure.
+- Limit set in `f63ff389` (2026-12-13, "half-timber village") together with the beam/ashlar/window checks on the
+  `ValleyArch_dark_beam`, `ValleyArch_dressed_ashlar`, `ValleyEmissive_window_glow` meshes.
+- Those meshes are gone: `6eb8c239` (world track round two, "valley_landscape_builder.gd 1956 lines out") removed the
+  `commit_to(arch_root, "ValleyArch"...)` / `"ValleyEmissive"` batches; the village is voxel craft chunks now. So
+  beam_verts=0, ashlar_verts=0, pbr_windows=false are not regressions, the feature the check measured was replaced.
+- Count history (same test, same seed): 71177b49 (integration just before the world track round two merge `b0a34e48`)
+  dc=466 with the old meshes still present (beam 3704 < 8000, ashlar 2496 < 4000): already failing there. Runs on
+  30aea9c2 / 486ee48e / f63ff389 to pin when dc first passed 180 are in progress.
+- The scene budget this check guarded is now held by `test_overhaul_p4_valley_world` P4-06 (<= 120 mesh surfaces,
+  <= 560 MultiMeshes all behind visibility ranges; 100 + 469 = the 570 here) and by route_perf's 350 draw calls at the
+  worst rendered frame.
+
+### `test_wave7_valley_stations` W7-05, W7-06 (+ script error at line 250)
+
+The test boots with `show_legacy_kiosk_props: true` already (so "kiosks off by default" is not the cause here). At
+W7-05 the hero stands 1 m from the guild waystone kiosk, nothing is open (no modal, no overlay, no card), `interact`
+is dispatched; afterwards a hub modal IS open but it is not the waystone card (`card=false`, receipt empty). The
+modal left open then swallows W7-06's interact (`ast.get_action_button(0)` is null -> the script error). Suspect:
+`ValleyEconomyBinding.try_interact` (WS7/Q5 re-hosts, polish-r4 waystone stones), which runs before the legacy-kiosk
+branch of `action_context_interact`; diagnosis run in progress.
+
+### `test_wave8_valley_encounters` W8-06, W8-36 (34/36)
+
+W8-06 is the same interact regression (sparring ring kiosk and guild waystone with legacy kiosks on); W8-36 is only
+the roll-up "0 failures" gate. Same cause as wave7, fix together.
+
+### `test_m2_fixes` (1 failing check)
+
+`x a player dropped 4 times on seated Brannoc's head slid off onto the world every time (... 4; highest over the
+floor under its centre 16 voxels: a bench, a table)`. Each drop ends `on a body false, on the floor true, over a
+world surface false`, 16 voxels (1 m) over the floor: the hero stands on something that physics treats as floor
+but that is not on collision layer 1 (the test's `_on_world` rays use mask 1). Diagnosis run (what the collider
+is, its layer) in progress.
+
 ## Status
 
-Items 1 to 3 done; gates below.
+Items 1 to 3 done; triage WIP; gates below.
