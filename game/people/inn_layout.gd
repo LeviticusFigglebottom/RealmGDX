@@ -17,10 +17,10 @@ const EXTRA := {
 
 
 ## Seats that differ from the reference, so that the first look from the door goes past them to the fire: the sleeper at the
-## far side of the long table, his face to the door (MOVED_YAW), the bard a step off, and the armchair ten voxels toward the door (InnEvening._shift_armchair
-## moves the chair).
-const CHAIR_SHIFT := -10
-const MOVED := {&"sleeper": Vector2(222.5, 436.5), &"pipe_elder": Vector2(154.5, 443.5 + CHAIR_SHIFT),
+## far side of the long table, his face to the door (MOVED_YAW), the bard a step off, and the armchair twelve voxels nearer the hearth wall, beside the
+## fire (InnEvening._shift_armchair moves the chair).
+const CHAIR_SHIFT := -12            # along x
+const MOVED := {&"sleeper": Vector2(222.5, 436.5), &"pipe_elder": Vector2(154.5 + CHAIR_SHIFT, 443.5),
 	&"bard": Vector2(172.5, 481.5)}
 const MOVED_YAW := {&"sleeper": PI}
 

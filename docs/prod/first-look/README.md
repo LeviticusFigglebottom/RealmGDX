@@ -17,7 +17,7 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 3. **One year.** The Chronicle is right (its first year is 0); `CalendarHud.decompose_tick` added one, and no longer does.
 4. **The Flagon's first picture**: the bar on the left, the fireplace on the right. The hero arrives past the door's posts,
    seen from closer and wider until the first step or look (`scenes/inn/inn_arrival_view.gd`). Tobble sits across the long table facing
-   the door, Wendel's armchair stands ten voxels nearer the door and the bard one step back (`InnLayout.MOVED`; the
+   the door, Wendel's armchair stands beside the hearth and the bard one step back (`InnLayout.MOVED`; the
    reference plan is untouched).
 5. **A light for every speaker** (`dialogue/talk_lens.gd`): a candle's light on the face and a softer one from the other side, the
    same everywhere, less by day and less in the sun.

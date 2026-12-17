@@ -623,17 +623,21 @@ func _stamp_strong_door() -> void:
 	strong_door.cells_hi = hi
 
 
-## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried a little toward the door: where it stood,
-## its back hid the fire from everyone who came in.
+## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
+## its back hid the fire's mouth from everyone who came in.
 func _shift_armchair() -> void:
 	var o := Vector3i(DungeonInn.LO.x + 26, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 34)
 	var vol := builder.volume
+	var cells := {}
 	for x in range(o.x, o.x + 14):
 		for y in range(o.y, o.y + 26):
-			for k in 14:
-				var z := o.z + k                     # the near edge first: it moves toward -z
-				vol.set_voxel(x, y, z + InnLayout.CHAIR_SHIFT, vol.get_voxel(x, y, z))
-				vol.set_voxel(x, y, z, 0)
+			for z in range(o.z, o.z + 14):
+				var v := vol.get_voxel(x, y, z)
+				if v != 0:
+					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z)] = v
+					vol.set_voxel(x, y, z, 0)
+	for c: Vector3i in cells:
+		vol.set_voxel(c.x, c.y, c.z, cells[c])
 
 
 ## A water butt by the bar's south end: a plank tub the region fills with water (the bucket source).
