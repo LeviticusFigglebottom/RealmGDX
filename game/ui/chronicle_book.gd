@@ -714,7 +714,7 @@ func _render_annals(items: Array) -> void:
 		vb.add_child(_ink_label(body_txt, 14, Color("#24150a"), true))
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
-			vb.add_child(_ink_label("   ↳ Cause: " + String(why_arr[wi]), 12, Color("#6b4c2e"), true))
+			vb.add_child(_ink_label("   Because: " + _ChronicleFormat.format_why_prose(String(why_arr[wi])), 12, Color("#6b4c2e"), true))
 		_body_box.add_child(card)
 
 

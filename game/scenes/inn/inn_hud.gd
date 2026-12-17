@@ -616,6 +616,8 @@ func _place_log() -> void:
 
 ## The dialogue panel opened or closed: hide controls help, world prompt, crosshair, and toasts during dialogue.
 func dialogue_open(on: bool) -> void:
+	_vitals_panel.visible = not on       # nobody is hurt by talk: the panel has the bottom of the screen
+	_spell_panel.visible = not on
 	if on:
 		_prompt.visible = false
 		_prompt.text = ""
@@ -634,9 +636,12 @@ func dialogue_open(on: bool) -> void:
 func add_caption(text: String, kind: String) -> void:
 	if text.strip_edges() == "":
 		return
-	# Emotes read as asides, never as *markup*: "Wendel: *whittles*" -> "Wendel: (whittles)".
+	# Emotes read as prose, never as *markup*: "Wendel: *Whittles a spoon*" -> "Wendel whittles a spoon."
 	if text.contains("*"):
-		text = BarkLabel.plain(text)
+		var cut := text.find(": ")
+		text = BarkLabel.told(text.substr(0, cut), text.substr(cut + 2)) if cut > 0 and text.substr(cut + 2).begins_with("*") else BarkLabel.plain(text)
+		if text == "":
+			return
 	_lines.append({t = _time, text = text, kind = kind})
 	if _lines.size() > LOG_LINES:
 		_lines = _lines.slice(_lines.size() - LOG_LINES)

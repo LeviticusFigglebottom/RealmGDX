@@ -72,12 +72,14 @@ var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
 var _skin_dirty := false
+var _skin_last: Array[Transform3D] = []   # P1 perf: what the skeleton holds now (sync_skin sets only what moved)
 var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
 var _fade_asks := {}     # asker key (a player slot) -> amount
 var figure: FigureModel  # the sculpted body (null: the coarse meshes are drawn)
 var _job: FigureModel.Job
 var _full := false       # the 1/64 m meshes are the ones on the skins
 var _look_tick := 0
+var _shown_last := {}    # set -> the skeleton bone last placed for it
 var _shown := {}         # set (FigureSculpt.SETS) -> the bone showing
 var _hide: Array[int] = []              # skeleton bones to fold away at the next sync
 var _mood := &"rest"
@@ -464,18 +466,31 @@ func sync_skin() -> void:
 	var g: Array[Transform3D] = []
 	g.resize(_bone_list.size())
 	var body := _body.transform
+	# P1 perf: every bone set marks the skeleton dirty, and Godot re-skins a dirty skeleton inside the draw call.
+	# Only bones that moved are set, so a rig whose pose did not change this frame costs the renderer nothing.
+	var full := _skin_dirty or _skin_last.size() != _bone_list.size()
+	if full:
+		_skin_last.resize(_bone_list.size())
+	var moved := 0
 	for i in _bone_list.size():
 		var pi := _parent_idx[i]
 		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
 		g[i] = x
-		RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+		if full or x != _skin_last[i]:
+			_skin_last[i] = x
+			moved |= 1 << i
+			RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
 	if figure != null:
 		for i in _hide:
 			RenderingServer.skeleton_bone_set_transform(_skeleton, i, GONE)
 		_hide.clear()
+		# a face or a hand rides on its bone: it is set when that bone moved, or when another one took its place
 		for part: StringName in _shown:
-			var b: StringName = _shown[part]
-			RenderingServer.skeleton_bone_set_transform(_skeleton, FigureOps.bone_index(b), g[FigureOps.bone_index(FigureSculpt.parent_of(b))])
+			var b := FigureOps.bone_index(_shown[part])
+			var on := FigureOps.bone_index(FigureSculpt.parent_of(_shown[part]))
+			if moved & (1 << on) or _shown_last.get(part, -1) != b:
+				_shown_last[part] = b
+				RenderingServer.skeleton_bone_set_transform(_skeleton, b, g[on])
 	_skin_dirty = false
 
 

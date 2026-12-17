@@ -17,7 +17,7 @@
         "bandit_skirmisher": {
           "hp": 85.0,
           "poise": 40.0,
-          "attack_damage": 14.0,
+          "attack_damage": 12.0,
           "attack_poise": 14.0,
           "armor_dr": 0.14,
           "move_speed": 3.25
@@ -25,7 +25,7 @@
         "bandit_cleaver": {
           "hp": 130.0,
           "poise": 70.0,
-          "attack_damage": 22.0,
+          "attack_damage": 20.0,
           "attack_poise": 34.0,
           "armor_dr": 0.25,
           "move_speed": 2.45
@@ -46,7 +46,7 @@
         "duelist_ser_aldric": {
           "hp": 240.0,
           "poise": 90.0,
-          "attack_damage": 20.0,
+          "attack_damage": 25.0,
           "attack_poise": 16.0,
           "armor_dr": 0.3,
           "move_speed": 2.8,
@@ -59,11 +59,11 @@
       "gap_doc": "One occupant winds up at a time; after a blow the next may begin this long after (the road's attack-token beat).",
       "doc": "The Hollowbone Barrow's occupants. windup_s is the read the player gets (hold before the blow, floor 0.40); recover_s the opening after each blow; reel_s how long a parried or poise-broken occupant reels (a riposte opening); poise how much it takes to break.",
       "species": {
-        "skeleton": {"hp": 70.0, "damage": 24.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
-        "giant_spider": {"hp": 90.0, "damage": 24.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
+        "skeleton": {"hp": 64.0, "damage": 19.0, "windup_s": 0.7, "recover_s": 0.8, "reel_s": 1.2, "poise": 48.0},
+        "giant_spider": {"hp": 90.0, "damage": 22.0, "windup_s": 0.65, "recover_s": 0.9, "reel_s": 1.2, "poise": 64.0},
         "goblin_tribe": {"hp": 70.0, "damage": 18.0, "windup_s": 0.6, "recover_s": 0.7, "reel_s": 1.1, "poise": 30.0,
-          "pack_tokens": 3, "pack_stagger_s": 0.35, "pack_gap_s": 0.5, "flank": true, "flank_m": 1.6, "flank_speed_mps": 1.8,
-          "lunge_m": 1.1, "lunge_cool_s": 2.5, "behind_mult": 1.4,
+          "pack_tokens": 3, "pack_stagger_s": 0.35, "pack_gap_s": 0.5, "flank": true, "flank_m": 2.4, "flank_speed_mps": 1.8,
+          "lunge_m": 1.1, "lunge_cool_s": 1.3, "behind_mult": 1.4,
           "pack_doc": "A pack: up to pack_tokens may wind up at once (each at least pack_stagger_s after the first; after a blow lands none starts for pack_gap_s), the rest circle to the hero's flank at flank_m while they wait, and each can lunge in from lunge_m beyond its reach. A blow from behind the hero's shoulders does x behind_mult. A player who stands and swings is struck from two sides; one who reads the tells, guards and turns to face them wins."}
       }
     }
