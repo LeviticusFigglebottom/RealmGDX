@@ -33,6 +33,8 @@ const SHAPES := {
 	&"draw": {},
 	&"cast": {},
 }
+## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
+const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
 const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip"}
 
@@ -197,6 +199,9 @@ func _bends(shape: StringName, i: int, mid: float, handle: Dictionary, slant: fl
 	if shape == &"draw":
 		# three fingers hooked under the string at their first joint, the little one folded
 		return [0.30, 1.50, 0.75] if i < 3 else [0.95, 1.55, 0.9]
+	if shape == &"easy":
+		# half closed: a hand that waits
+		return [[0.50, 0.80, 0.45], [0.60, 0.88, 0.50], [0.70, 0.95, 0.52], [0.80, 1.00, 0.55]][i]
 	if shape == &"cast":
 		return [[0.10, 0.25, 0.15], [0.02, 0.18, 0.12], [0.12, 0.30, 0.20], [0.25, 0.42, 0.25]][i]
 	return [[0.22, 0.34, 0.20], [0.28, 0.40, 0.24], [0.34, 0.46, 0.26], [0.40, 0.52, 0.28]][i]
@@ -486,11 +491,11 @@ func _cuff(coarse: bool) -> void:
 		mouth.append(Vector3(cos(TAU * (s + 0.5) / 8) * 0.0285, 0.009, sin(TAU * (s + 0.5) / 8) * 0.0315))
 	_cap(mouth, Vector3(0.0, 0.04, 0.0), 2.0)
 	if kind == &"plate":
-		_sleeve([[0.094, 0.0440, 0.0460, 0.0], [0.098, 0.0560, 0.0580, 0.0], [0.090, 0.0560, 0.0580, 0.0]], 8, -1.2, coarse)
+		_sleeve([[0.090, 0.0300, 0.0320, 0.0], [0.098, 0.0560, 0.0580, 0.0], [0.090, 0.0560, 0.0580, 0.0]], 8, -1.2, coarse)
 		_sleeve([[0.090, 0.0545, 0.0565, 0.0], [0.040, 0.0335, 0.0360, 0.0]], 8, 0.9, coarse)
 		_sleeve([[0.040, 0.0350, 0.0375, 0.0], [0.005, 0.0290, 0.0320, 0.0], [0.006, 0.0215, 0.0245, 0.0]], 8, 1.2, coarse)
 		return
-	_sleeve([[0.052, 0.0290, 0.0300, 0.0], [0.053, 0.0385, 0.0400, 0.0], [0.046, 0.0385, 0.0400, 0.0]], 8, 2.0, coarse)
+	_sleeve([[0.050, 0.0160, 0.0170, 0.0], [0.053, 0.0385, 0.0400, 0.0], [0.046, 0.0385, 0.0400, 0.0]], 8, 2.0, coarse)
 	_sleeve([[0.046, 0.0378, 0.0392, 0.0], [0.006, 0.0288, 0.0318, 0.0], [0.007, 0.0215, 0.0245, 0.0]], 8, 0.7, coarse)
 
 

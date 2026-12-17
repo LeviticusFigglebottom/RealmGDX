@@ -326,10 +326,9 @@
   {"name": "grip bar", "op": "box", "role": "wood", "x": [-1.29, 1.29], "y": [-8, 8], "z": [-1.5, 1.5], "s": 1},
   {"name": "grip post", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [7, 9], "z": [-1.6, 7.8], "s": 1},
   {"name": "grip post 2", "op": "box", "role": "dark", "x": [-1.6, 1.6], "y": [-9, -7], "z": [-1.6, 7.8], "s": 1},
-  {"name": "dish", "facet": false, "op": "board", "role": "dark", "z": 7.8, "curve": 0.008, "curve_y": 0.008, "thick": 1.6, "s": 0.8,
+  {"name": "dish", "op": "board", "role": "dark", "z": 7.8, "curve": 0.008, "thick": 1.6, "s": 0.8,
    "path": "M 20 0 Q 20 8.3 14.1 14.1 Q 8.3 20 0 20 Q -8.3 20 -14.1 14.1 Q -20 8.3 -20 0 Q -20 -8.3 -14.1 -14.1 Q -8.3 -20 0 -20 Q 8.3 -20 14.1 -14.1 Q 20 -8.3 20 0 Z",
-   "border": {"role": "dark", "from": 1.8, "w": 1.7, "s": 2},
-   "paint": [{"path": ["M 0 8 L 0 17", "M 0 -8 L 0 -17", "M 8 0 L 17 0", "M -8 0 L -17 0", "M 6 6 L 12 12", "M -6 6 L -12 12", "M 6 -6 L 12 -12", "M -6 -6 L -12 -12"], "line": 1.7, "role": "blade", "s": 0.8, "up": 1}],
+   "ribs": [{"n": 8, "r": [8.4, 18.2], "w": 2.0, "up": 0.9, "role": "blade", "s": 0.6}],
    "rim": {"w": 1.8, "role": "fitting", "s": [0, 0.8, 1.6], "up": 1, "lit": 7},
    "boss": {"at": [0, 0], "r": 7.6, "h": 6.4, "role": "blade", "s": [0, 0.8, 1.8], "hollow": true}}
  ]

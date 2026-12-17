@@ -35,6 +35,7 @@ const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same
 const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
 const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const SHOULDER_R := Vector3(0.80, -1.30, -0.10)   # where the right arm comes from (off-screen, low right)
+const DRAW_ARM := Vector3(0.42, -0.35, 1.0)        # the string hand's forearm runs back beside the arrow, so only its fingers are in view
 const SHOULDER_L := Vector3(-0.80, -1.30, -0.10)
 ## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
 const WRIST_MAX := 1.31             # radians (75 degrees): how far the sleeve leaves the hand's line
@@ -145,17 +146,23 @@ const OFF_POSES := {
 		block = {grip = Vector3(-0.16, -0.26, -1.0), up = Vector3(0.0, 0.97, -0.24), elbow = Vector3(-0.55, -0.60, 0.58), aim = Vector3(0.05, 0.05, -1.0)},
 		lowered = {grip = Vector3(-0.50, -0.50, -0.9), up = Vector3(0.0, 0.90, -0.44), elbow = Vector3(-0.50, -0.60, 0.62), aim = Vector3(0.35, 0.10, -0.93)},
 	},
+	# Half closed and low, its knuckles just inside the view; it comes up to ward, to balance a swing (`swing`) and, beside
+	# a staff, to cast (`cast`). Held up open it said "stop" beside every weapon.
 	&"empty": {
-		ready = {grip = Vector3(-0.50, -0.44, -0.9), up = Vector3(0.25, 0.35, -0.90), elbow = Vector3(-0.30, -0.75, 0.60)},
-		block = {grip = Vector3(-0.42, -0.36, -0.95), up = Vector3(0.20, 0.55, -0.80), elbow = Vector3(-0.30, -0.75, 0.60)},
-		lowered = {grip = Vector3(-0.55, -0.52, -0.85), up = Vector3(0.25, 0.25, -0.93), elbow = Vector3(-0.30, -0.75, 0.60)},
+		ready = {grip = Vector3(-0.50, -0.62, -0.98), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
+		block = {grip = Vector3(-0.44, -0.47, -0.98), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.52, 0.78)},
+		swing = {grip = Vector3(-0.48, -0.50, -0.95), up = Vector3(0.40, 0.88, -0.25), elbow = Vector3(-0.38, -0.50, 0.78)},
+		cast = {grip = Vector3(-0.40, -0.36, -0.95), up = Vector3(0.25, 0.45, -0.86), elbow = Vector3(-0.30, -0.75, 0.60)},
+		lowered = {grip = Vector3(-0.55, -0.68, -0.90), up = Vector3(0.45, 0.85, -0.25), elbow = Vector3(-0.35, -0.42, 0.84)},
 	},
 	# The bow is canted across the view at rest, so its curve and the string read; drawn, it comes up beside the
 	# sight line with the arrow on the aim. `aim` is where the bow shoots; the wrist bends between it and the
 	# forearm, so the string runs beside the forearm and not through it (weapons lane).
 	&"bow": {
 		ready = {grip = Vector3(-0.40, -0.36, -0.98), up = Vector3(0.42, 0.84, -0.34), elbow = Vector3(-0.42, -0.62, 0.66), aim = Vector3(0.74, 0.30, -0.60)},
-		drawn = {grip = Vector3(-0.42, -0.27, -1.12), up = Vector3(-0.06, 0.99, -0.05), elbow = Vector3(-0.46, -0.34, 0.82), aim = Vector3(0.08, 0.05, -0.99)},
+		# drawn: the arrow lies under the right eye and runs away to the middle of the view; the string hand is at the
+		# right cheek, so the bow stands right of the middle and leans off the aim
+		drawn = {grip = Vector3(0.13, -0.25, -1.12), up = Vector3(0.30, 0.95, 0.02), elbow = Vector3(-0.62, -0.52, 0.59), aim = Vector3(-0.02, 0.06, -1.0)},
 		lowered = {grip = Vector3(-0.48, -0.50, -0.9), up = Vector3(0.60, 0.65, -0.47), elbow = Vector3(-0.35, -0.66, 0.66), aim = Vector3(0.60, 0.30, -0.74)},
 	},
 }
@@ -363,7 +370,7 @@ func _arms_ready(job: FigureModel.ArmJob) -> void:
 			if c is MeshInstance3D:
 				c.free()
 		var shapes := {}
-		for shape: StringName in HandMesh.SHAPES:
+		for shape: StringName in HandMesh.SHAPES.keys() + HandMesh.VIEW_SHAPES:
 			shapes[shape] = job.meshes.get(StringName("hand%s_%s" % [side, shape]))
 		_hand_meshes[side] = shapes
 		var hand := MeshInstance3D.new()
@@ -844,12 +851,14 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 	# The off hand first (a bow in it decides where the string hand goes).
 	var off := _off_kit()
 	var main_shape := HandMesh.shape_for(weapon)
+	var busy := player != null and player.get("fsm") != null and off == &"empty" and (player.fsm as ActionFSM).is_attack()
+	var casts := busy and fp_kit == &"staff"
 	_set_hand("_l", &"bow" if off == &"bow" else main_shape if off == &"" else HandMesh.shape_for(shield) if shield != null
-		else &"thin" if _ride_cur > 0.5 else &"cast" if fp_kit == &"staff" else &"open")
-	_set_hand("_r", (&"draw" if draw > 0.02 else &"open") if fp_kit == &"bow" else main_shape)
+		else &"thin" if _ride_cur > 0.5 else &"cast" if casts else &"easy")
+	_set_hand("_r", (&"draw" if draw > 0.02 else &"easy") if fp_kit == &"bow" else main_shape)
 	if off != &"" and arm_l.visible:
 		var rows: Dictionary = OFF_POSES[off]
-		var lt: Dictionary = rows.get(state, rows[&"ready"])
+		var lt: Dictionary = rows.get(&"cast" if casts else &"swing" if busy else state, rows[&"ready"])
 		if off == &"bow" and draw > 0.0:
 			lt = _mix_off(rows[&"ready"], rows[&"drawn"], smoothstep(0.0, 0.35, draw))
 		var kl := 1.0 if dt <= 0.0 or _cur_l.is_empty() else (1.0 - exp(-14.0 * dt))
@@ -883,7 +892,7 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 			var bow_at := arm_l.transform * (arm_l.get_node("Socket") as Node3D).transform * weapon.transform
 			var np := bow_at * nock.position
 			var up := bow_at.basis.y.normalized()
-			var y := SHOULDER_R - np
+			var y := DRAW_ARM
 			y = (y - up * y.dot(up)).normalized()
 			var hb := Basis(y.cross(up), y, up)                # the string across the fingers, the thumb up
 			on_string = Transform3D(hb, np - hb * HandMesh.string_at(true, _hand_size()))
@@ -892,11 +901,14 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 
 	_rest_edge = _rest_edge.lerp((target.get("edge", Vector3.ZERO) as Vector3) * (1.0 - _ride_cur), 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0)
 	var lead := _edge_lead(grip, blade_dir, dt)
-	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, lead + _rest_edge * (1.0 - minf(lead.length(), 1.0)))
+	_place(arm_r, grip + shake, blade_dir, SHOULDER_R, lead, _rest_edge * (1.0 - minf(lead.length(), 1.0)))
 	if string_w > 0.0:
 		on_string.origin += shake
 		arm_r.transform = arm_r.transform.interpolate_with(on_string, string_w)
-		_point_sleeve(arm_r, SHOULDER_R)
+		var hand := arm_r.get_node_or_null("Hand") as Node3D
+		if hand != null:
+			hand.transform = Transform3D.IDENTITY
+		_point_sleeve(arm_r, SHOULDER_R.lerp(arm_r.position + DRAW_ARM, string_w))
 	if off == &"" and weapon != null and arm_l.visible:
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
@@ -1219,38 +1231,63 @@ func _pose_for(style_pose: StringName, ready: Dictionary = {}) -> Dictionary:
 
 ## Puts an arm so its fist is at `grip` with the weapon (the hand's +z, item +Y) along `blade` and the forearm reaching back
 ## toward `shoulder`. The weapon lies slanted in the hand (VoxelGear.GRIP_SLANT) and never turns in it; the wrist bends.
-func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead := Vector3.ZERO) -> void:
+func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, lead := Vector3.ZERO, shown := Vector3.ZERO) -> void:
 	var z := blade.normalized()
 	var back := (shoulder - grip).normalized()       # fist -> elbow: the hand's +y
 	var y := back - z * back.dot(z)
-	if y.length_squared() < 0.01:
+	# A blade that continues the forearm leaves the fist's roll open: then the back of the hand faces the eye, not the
+	# hollow between thumb and fingers.
+	var side := -1.0 if arm == arm_r else 1.0
+	var k := Vector3(0.0, 0.5, 0.85)
+	k = (k - z * k.dot(z)).normalized()
+	y += k.cross(z) * -side * 0.22 if k.length_squared() > 0.5 else Vector3.ZERO
+	if y.length_squared() < 0.0004:
 		y = Vector3.UP - z * z.y
 	y = y.normalized()
 	# A live cut rolls the fist so the edge (the hand's -y, the item's +Z) leads the blade's travel; `lead`
 	# carries the travel direction scaled by how much (weapons lane 12-17: the roll came from the shoulder
 	# alone, so single-edged weapons met back first in the left cut).
-	var w := lead.length()
-	if w > 0.001:
-		var e := lead / w
-		e = e - z * e.dot(z)
-		if e.length_squared() > 0.01:
-			y = y.slerp(-e.normalized(), minf(w, 1.0)).normalized()
-			y = (y - z * y.dot(z)).normalized()
+	y = _roll(y, z, lead)
+	# `shown`: the weapon alone is turned so, to show its face; the hand has turned on the haft and keeps its knuckles up
+	var held := y
+	y = _roll(y, z, shown)
 	var x := y.cross(z).normalized()
 	var bas := Basis(x, y, z) * RigPoseKit.UNSLANT    # the weapon lies slanted in the rigid fist
-	arm.transform = Transform3D(bas, grip - bas * (arm.get_node("Socket") as Node3D).position)
-	_point_sleeve(arm, shoulder)
+	var sock := arm.get_node("Socket") as Node3D
+	arm.transform = Transform3D(bas, grip - bas * sock.position)
+	var axis := sock.transform.basis.y.normalized()
+	var turn := Basis(axis, y.signed_angle_to(held, z))
+	var on := Transform3D(turn, sock.position - turn * sock.position)
+	var hand := arm.get_node_or_null("Hand") as Node3D
+	if hand != null:
+		hand.transform = on
+	_point_sleeve(arm, shoulder, on)
+
+
+## Rolls the hand's +y about the blade `z` until the edge (-y) faces `to`, as far as `to` is long.
+static func _roll(y: Vector3, z: Vector3, to: Vector3) -> Vector3:
+	var w := to.length()
+	if w < 0.001:
+		return y
+	var e := to / w
+	e = e - z * e.dot(z)
+	if e.length_squared() < 0.01:
+		return y
+	y = y.slerp(-e.normalized(), minf(w, 1.0)).normalized()
+	return (y - z * y.dot(z)).normalized()
 
 
 ## Turns the sleeve about the wrist toward `to` (anchor space), no further than a wrist bends.
-func _point_sleeve(arm: Node3D, to: Vector3) -> void:
-	var y := arm.transform.basis.y.normalized()
-	var back := (to - arm.position).normalized()
+## `on`: how the hand has turned in the arm's frame (about the haft it holds).
+func _point_sleeve(arm: Node3D, to: Vector3, on := Transform3D.IDENTITY) -> void:
+	var y := (arm.transform.basis * on.basis.y).normalized()
+	var wrist := arm.transform * on.origin
+	var back := (to - wrist).normalized()
 	var a := y.cross(back)
 	var turn := Basis.IDENTITY
 	if a.length_squared() > 1e-6:
 		turn = Basis(a.normalized(), minf(y.angle_to(back), WRIST_MAX))
-	(arm.get_node("Fore") as Node3D).basis = arm.transform.basis.inverse() * turn * arm.transform.basis
+	(arm.get_node("Fore") as Node3D).transform = Transform3D(arm.transform.basis.inverse() * turn * arm.transform.basis * on.basis, on.origin)
 
 
 func _hand_size() -> float:

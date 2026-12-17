@@ -248,7 +248,7 @@ class ArmJob extends Job:
 				if m != null:
 					meshes[b] = m
 			for side: String in ["_r", "_l"]:
-				for shape: StringName in HandMesh.SHAPES.keys() + [&"cuff"]:
+				for shape: StringName in HandMesh.SHAPES.keys() + HandMesh.VIEW_SHAPES:
 					var m := model.hand_mesh(shape, side == "_r")
 					if m != null:
 						meshes[StringName("hand%s_%s" % [side, shape])] = m

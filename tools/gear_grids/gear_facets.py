@@ -455,8 +455,10 @@ def crystal(f, c, p):
 
 
 def board(f, c, p):
-    """A shield's board: flat planks set round the arm, painted in texels, bound by a rim that follows the outline;
-    rivets and boss stay carved."""
+    """A shield's board: flat planks set round the arm, painted in texels, bound by a rim that follows the outline.
+    Without `planks` it is a dished round of metal (dish)."""
+    if "planks" not in p:
+        return dish(f, c, p)
     g = c.g
     out = np.array(f.svg_path(p["path"]))
     a, b = np.meshgrid(c.X, c.Y, indexing="ij")
@@ -512,7 +514,67 @@ def board(f, c, p):
             za, zb = zat(x0) + off, zat(x1) + off
             c.facets.append((np.array([(x0, y0, za), (x1, y0, zb), (x1, y1, zb), (x0, y1, za)][::o]), int(k)))
     rim(f, c, p, out, zat)
-    f.op_board(c, p, carved_only=True)
+    for q in p.get("rivets", []):
+        for sx in ((1, -1) if abs(q["at"][0]) > 0.1 else (1,)):
+            x = sx * q["at"][0]
+            dome(c, x, q["at"][1], zat(x) + p["thick"] - 0.15, [(1.25, 0.0), (0.85, 0.75)], 6, q["role"], [q["s"]] * 3)
+    if p.get("boss"):
+        b = p["boss"]
+        boss(c, b, zat(b["at"][0]) + p["thick"] - 0.2)
+
+
+def dome(c, x, y, z, keys, n, role, s, inner=False):
+    """A round of flat faces: `keys` (radius, height) from the foot to the top; `s` its shades lit, level, turned away."""
+    rings = [[np.array([x + r * np.cos(2 * np.pi * (i + 0.5) / n), y + r * np.sin(2 * np.pi * (i + 0.5) / n), z + h])
+              for i in range(n)] for r, h in keys]
+    for A, B in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            mid = (A[i] + A[j]) / 2
+            out = np.array([mid[0] - x, mid[1] - y, 0.0]) / max(keys[0][0], 1e-6)
+            t = s[1] + (s[0] - s[1]) * max(out[1], 0) + (s[2] - s[1]) * max(-out[1], 0)
+            out[2] = 0.6
+            face(c, [A[i], A[j], B[j], B[i]], role, t, -out if inner else out)
+    cap(c, rings[-1], role, s[0] if not inner else s[2], np.array([0, 0, -1.0 if inner else 1.0]))
+
+
+def boss(c, b, z):
+    r, h = b["r"], b["h"]
+    dome(c, b["at"][0], b["at"][1], z, [(r * 1.18, 0.0), (r * 1.14, 0.7), (r * 0.94, 0.8), (r * 0.84, h * 0.55),
+                                         (r * 0.56, h * 0.88), (r * 0.2, h)], 12, b["role"], b["s"])
+
+
+def dish(f, c, p):
+    """A round hollow shield of sheet metal: facets from rim to boss, raised ribs, room for the fist under the boss."""
+    n, big = 16, float(np.abs(np.array(f.svg_path(p["path"]))).max())
+    b, k = p["boss"], p.get("curve", 0.0)
+    s = float(p.get("s", 1))
+    radii = [big - 0.6, big * 0.72, b["r"] * 0.98]
+
+    def zed(r):
+        return p["z"] - k * r * r
+    for off, sign in ((p["thick"], 1), (0.0, -1)):
+        for r0, r1 in zip(radii, radii[1:]):
+            for i in range(n):
+                t0, t1 = 2 * np.pi * (i + 0.5) / n, 2 * np.pi * (i + 1.5) / n
+                q = [np.array([r * np.cos(t), r * np.sin(t), zed(r) + off]) for r, t in ((r0, t0), (r0, t1), (r1, t1), (r1, t0))]
+                lit = -0.35 * np.sin((t0 + t1) / 2) + (0.25 if r0 == radii[0] else 0.0)
+                face(c, q, p["role"], max(s + lit + (0.6 if sign < 0 else 0.0), 0), np.array([0, 0, float(sign)]))
+    for t in p.get("ribs", []):
+        for i in range(t["n"]):
+            a = 2 * np.pi * i / t["n"]
+            e, w = np.array([np.cos(a), np.sin(a), 0.0]), np.array([-np.sin(a), np.cos(a), 0.0])
+            lo, hi = [np.array([0, 0, zed(x) + p["thick"] - 0.1]) + e * x for x in t["r"]]
+            up = np.array([0, 0, t["up"] + 0.1])
+            A = [lo - w * t["w"] * 0.5, lo + up * 0.8, lo + w * t["w"] * 0.5]
+            B = [hi - w * t["w"] * 0.5, hi + up, hi + w * t["w"] * 0.5]
+            for m, side in ((0, -w), (1, w)):
+                face(c, [A[m], A[m + 1], B[m + 1], B[m]], t["role"], t["s"] + (0.0 if side[1] > -0.1 else 0.8), side + np.array([0, 0, 0.7]))
+            face(c, B, t["role"], t["s"] + 0.6, e)
+    rim(f, c, p, np.array(f.svg_path(p["path"])), lambda x: zed(big))
+    boss(c, b, zed(b["r"]) + p["thick"] - 0.2)
+    if b.get("hollow"):
+        dome(c, 0, 0, zed(b["r"]), [(b["r"] * 0.99, 0.0), (b["r"] * 0.8, b["h"] * 0.6), (b["r"] * 0.45, b["h"] * 0.92)], 12, p["role"], [1.4, 1.7, 2.2], True)
 
 
 def rim(f, c, p, q, zat):
