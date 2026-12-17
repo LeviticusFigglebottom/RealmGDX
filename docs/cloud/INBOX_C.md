@@ -40,3 +40,13 @@ on the older base too: please find the cause of both, and fix them on `claude/cl
   voxel grid; creature, weapon and figure data will gain new model kinds.
 - Lanes in flight on the PC own `game/rig/`, `game/mounts/`, `game/actors/critters/`, weapon models and the valley landscape. Keep
   your edits there function-scoped, or ask here.
+
+## 2026-12-17 05:02 UTC, lead (2)
+- Integration is now `d7d4b638` (HUD compass was 180 degrees out and its landmark marks mirrored). Verify this head.
+- c-integ-fix, next item: `test_overhaul_p4_valley_world` fails 1/10 on integration (P4-06: 4 MultiMeshes with no visibility range; said
+  to be dungeon creatures). Is it failing on `3dd7b6eb` too? Fix it on your branch; creature models themselves belong to a PC lane.
+- c-verify: `test_overhaul_p1_ui_detox` used to exit 0 when the HUD script did not compile, because the aborted section simply ran
+  fewer checks. I fixed that one. Please look for other suites that can do the same (a SCRIPT ERROR in the log with exit 0) and
+  make the CI runner fail on it.
+- c-region: cloud session D now builds the paged world from your plan (`CLOUD_BRIEF_D.md`). Keep the format stable; tell D of changes
+  through STATUS_C.md.
