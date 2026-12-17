@@ -62,6 +62,7 @@ var landing_impact := 0.0     # 0..1 landing impact severity from RigActor
 var weapon_stance := &""      # optional explicit weapon-family stance (WEAPON_STANCES)
 var bow_draw_weight := 0.0    # 0..1 bow draw depth when weapon_stance == &"bow_draw"
 var shield_raised := false    # true when an offhand shield is raised into shield_guard
+var buckler := false          # the off hand's shield is a buckler, held in the fist (RigStances buckler_guard)
 # ---- combat-anim inputs (docs/prod/combat-anim) ----
 var spell_gesture := &""      # &"flame" | &"tide" | &"storm" | &"": the staff's cast gesture (RigStances staff_<g>_*)
 var cast_charge := 0.0        # 0..1 the staff's charge (the host's, as it fills the glow)
@@ -454,6 +455,8 @@ func _base(dt: float) -> Dictionary:
 ## The weapon stance right now as blendable targets (RigPoseKit.canon form): rest and ready by ready_w, the
 ## bow's draw, block on top by block_w. Authored in RigStances.
 func _stance_spec(ws: StringName) -> Dictionary:
+	if ws == &"shield_guard" and buckler:
+		ws = &"buckler_guard"
 	var sp := RigPoseKit.mix(RigStances.stance_spec(ws, &"rest"), RigStances.stance_spec(ws, &"ready"), ready_w)
 	if ws == &"bow_draw":
 		sp = _bow_spec(sp)
@@ -496,7 +499,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
-	var key := "%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else ""]
+	var key := "%s|%s|%s|%s|%s" % [ws, ready_w, block_w, _bow_key() if ws == &"bow_draw" else "", buckler]
 	if key != _stance_key:
 		_stance_key = key
 		_stance_solved = RigPoseKit.pose(spec)
@@ -800,8 +803,10 @@ func _key_spec(name: StringName) -> Dictionary:
 	var own: String = RigStances.STANCE_SWINGS.get(_last_weapon_stance, "")
 	if own != "":
 		var part := String(name).get_slice("_", String(name).get_slice_count("_") - 1)
-		if spell_gesture != &"":
-			var g := RigStances.attack_spec(StringName("%s_%s_%s" % [own, spell_gesture, part]))
+		# A staff's melee thrust is the Flame push (the head driven along its own line), not the overhand bash.
+		var gest := spell_gesture if spell_gesture != &"" else (&"flame" if String(name).contains("_thrust_") else &"")
+		if gest != &"":
+			var g := RigStances.attack_spec(StringName("%s_%s_%s" % [own, gest, part]))
 			if not g.is_empty():
 				return g
 		var alt := RigStances.attack_spec(StringName("%s_%s" % [own, part]))
