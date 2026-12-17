@@ -901,7 +901,19 @@ static func plan_for(session: Object, settlement_id: int, seed_v: int, opts: Dic
 
 # ------------------------------------------------------------------ what the game asks
 
+## The ground's height where no page field is built: the design's own, levelled by the sites' pads as the cell pass
+## levels them (`pads_height`), so a body, an AI or a held arrival over a site reads the yard's level before its page
+## is built (docs/slice/b1/PADS.md section 9).
 func sample_height(x: float, z: float) -> float:
+	var h := design_height(x, z)
+	if _pad_box.has_point(Vector2(x, z)):
+		return pads_height(x, z, h)
+	return h
+
+
+## The design's own height, without the sites' pads: what every page's design grid holds (the cell pass levels the
+## pads itself), what the far ring draws and what the site search reads.
+func design_height(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return bel.sample_height(x, z)
 	if native != null:
@@ -911,9 +923,118 @@ func sample_height(x: float, z: float) -> float:
 	return _height(x, z, o)
 
 
-## The far ring samples the same ground: it climbs from the bounds on, out to the horizon.
+## design_height at many points in one call (the kernel's `heights` when it is there: the same bits).
+func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFloat64Array:
+	var inside := false
+	for k in xs.size():
+		if maxf(absf(xs[k]), absf(zs[k])) <= HALF_B:
+			inside = true
+			break
+	if native != null and not inside:
+		return native.call(&"heights", xs, zs)
+	var out := PackedFloat64Array()
+	out.resize(xs.size())
+	for k in xs.size():
+		out[k] = design_height(xs[k], zs[k])
+	return out
+
+
+## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a
+## farmstead's yard is a few far-ring cells at most and is not drawn there.)
 func sample_vista_height(x: float, z: float) -> float:
-	return sample_height(x, z)
+	return design_height(x, z)
+
+
+# ------------------------------------------------------------------ the sites' pads, off a built page
+
+## Where any site pad can change the ground (the union of their reaches; empty with no sites). RegionSites.plan
+## calls `index_site_pads` once it has filled `site_pads`.
+var _pad_box := Rect2()
+
+
+func index_site_pads() -> void:
+	_pad_box = Rect2()
+	for p in range(0, site_pads.size(), RegionPageField.PAD_N):
+		var r := RegionSites.pad_reach(site_pads, p)
+		var b := Rect2(site_pads[p] - r.x, site_pads[p + 1] - r.y, r.x * 2.0, r.y * 2.0)
+		_pad_box = b if _pad_box.size == Vector2.ZERO else _pad_box.merge(b)
+
+
+## The cell pass's pad rule (RegionPageField._cells_gd) for the cell under (x, z), over the design height `h`: the
+## distance on the 0.5 m lattice from the cell's centre, a pad's own height inside it (in 0.25 m steps), eased back to
+## `h` over its apron, later pads laid over earlier ones, and none on a road's bed. What it cannot copy is the field's
+## road grading under an apron and its bump passes, which move an apron cell by centimetres; on a pad it is exact.
+func pads_height(x: float, z: float, h: float) -> float:
+	var hit := _pads_at(x, z)
+	if hit.is_empty():
+		return h
+	var unit1 := false
+	for k in range(0, hit.size(), 3):
+		h = lerpf(site_pads[int(hit[k]) + 3], h, hit[k + 1])
+		unit1 = unit1 or hit[k + 2] > 0.0
+	return roundf(h * 4.0) * 0.25 if unit1 else h
+
+
+## The material a site's pad gives the cell under (x, z) (VoxelTerrainField.Mat), -1 where no pad sets one: the cell
+## pass's rule (a pad's material inside it, not within 0.4 m of a road's edge).
+func pads_mat(x: float, z: float) -> int:
+	if not _pad_box.has_point(Vector2(x, z)):
+		return -1
+	var hit := _pads_at(x, z)
+	var mat := -1
+	for k in range(0, hit.size(), 3):
+		if hit[k + 2] > 1.0:
+			mat = int(site_pads[int(hit[k]) + 4])         # a later pad's, -1 included, as the cell pass has it
+	if mat < 0:
+		return -1
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_road((floorf(x * 4.0) + 0.5) * 0.25, (floorf(z * 4.0) + 0.5) * 0.25, o)
+	return mat if o[O_ROAD] > 0.4 else -1
+
+
+## The pads that reach the cell under (x, z), in laying order, 3 numbers each: [index in site_pads, the apron's
+## weight of the ground under it (0 on the pad, 1 past the apron), 0 in the apron / 1 on the pad / 2 on the pad where
+## its material shows]. Empty on a road's bed or away from every pad.
+func _pads_at(x: float, z: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	if not _pad_box.has_point(Vector2(x, z)):
+		return out
+	var cx := (floorf(x * 4.0) + 0.5) * 0.25          # the cell's centre (cells are 0.25 m from world 0)
+	var cz := (floorf(z * 4.0) + 0.5) * 0.25
+	var lx := (floorf(cx * 2.0) + 0.5) * 0.5           # ... on the pads' 0.5 m lattice
+	var lz := (floorf(cz * 2.0) + 0.5) * 0.5
+	var road_checked := false
+	for p in range(0, site_pads.size(), RegionPageField.PAD_N):
+		var pdx := lx - site_pads[p]
+		var pdz := lz - site_pads[p + 1]
+		var dd := 0.0
+		var pr := site_pads[p + 2]
+		if site_pads[p + 5] > 0.0:
+			var ox := maxf(absf(pdx) - site_pads[p + 5], 0.0)
+			var oz := maxf(absf(pdz) - site_pads[p + 6], 0.0)
+			dd = sqrt(ox * ox + oz * oz)
+			pr = 0.0
+		else:
+			dd = sqrt(pdx * pdx + pdz * pdz)
+		var ap := site_pads[p + 7]
+		if dd >= pr + ap:
+			continue
+		if not road_checked:
+			# On a road's bed (the field's `on_road`: under 0.9 m from its edge, clear of the river) no pad applies.
+			road_checked = true
+			var o := PackedFloat64Array()
+			o.resize(O_N)
+			_road(cx, cz, o)
+			if o[O_ROAD] < 0.9:
+				_river(cx, cz, o)
+				if o[O_EDGE] > 2.0:
+					return PackedFloat64Array()
+		var on := 0.0
+		if dd <= pr:
+			on = 2.0 if (dd <= pr - 0.5 or pr == 0.0) else 1.0
+		out.append_array(PackedFloat64Array([float(p), _ss(pr, pr + ap, dd), on]))
+	return out
 
 
 ## Water surface (m) of the river at a point, or NO_WATER away from it.
