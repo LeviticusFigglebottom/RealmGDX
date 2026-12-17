@@ -340,10 +340,9 @@ func _chest() -> void:
 			var beads: bool = s.chest == "beads"
 			var cm := wood() if beads else m(&"metal")
 			for sd: int in [-1, 1]:
-				for k in 6:
-					var t := k / 5.0
-					var w := 0.25 if beads else 0.2
-					on.call(cm, sd * (1.75 - t * 1.5), y - 0.75 - t * 2.4, w, w if beads else 0.3, 0.26, -0.5 if k % 2 == 0 else 0.1)
+				for k in 5:
+					# no bead overlaps the next: each would stand on the one before it
+					on.call(cm, sd * (1.75 - k * 0.375), y - 0.75 - k * 0.5, 0.25, 0.25 if beads else 0.125, 0.26, -0.5 if k % 2 == 0 else 0.1)
 			if beads:
 				on.call(m(&"metal"), 0.0, y - 4.0, 0.125, 0.75, 0.3)
 				on.call(m(&"metal"), 0.0, y - 3.8, 0.375, 0.125, 0.3)

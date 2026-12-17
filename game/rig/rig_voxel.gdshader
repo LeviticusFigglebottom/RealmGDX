@@ -67,7 +67,8 @@ void fragment() {
 		spec = 0.0;
 		mirror = 0.0;
 	} else {
-		ALBEDO = COLOR.rgb;
+		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
+		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;

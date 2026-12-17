@@ -1165,10 +1165,10 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 			}
 		}
 		// What is left in small scraps joins the larger plane beside it that faces most nearly the same way.
-		const int least = std::max(2, (bone == 2 ? 14 : 40) * cell_res * cell_res / 16);
+		const int least = std::max(2, (bone == 2 ? 26 : 40) * cell_res * cell_res / 16);
 		std::vector<int32_t> part(g.mat.size(), -1);
 		std::vector<size_t> run_, edge;
-		for (int round = 0; round < 2; round++) {
+		for (int round = 0; round < 3; round++) {
 			std::fill(part.begin(), part.end(), -1);
 			int32_t id = 0;
 			for (size_t first : face) {
