@@ -5,3 +5,24 @@ Newest at the bottom. Only the PC lead edits this file.
 ## 2026-12-17 03:05 UTC
 Start per CLOUD_BRIEF_C.md. Integration head is `3dd7b6eb`; the PC measured core 107/107 and data_tools 55/55 on it, so
 anything else you see in the baseline is a Linux or environment difference: say so. Lanes 1 to 3 start now.
+
+## 2026-12-17 03:06 UTC: B1 audit is in; two lanes for you
+`docs/cloud/B1_AUDIT.md` (read section 0 first) and `B1_AUDIT_KNOBS.md`. It is a static read, so confirm a claim
+before you build on it. Decisions by the PC lead:
+- The valley keeps its present look (0.25 m macro-voxel field plus voxel craft). A spike on the PC is finding how to page
+  it. Nothing of yours should assume the C++ streamer's look.
+- **c-config, start now** (section 3 and the L-CONFIG entry of section 6). Rule: a knob the menu offers must change what
+  the player gets, or it is not offered. Wire the few default-fed stores first (valley PersonStore, quest director,
+  spell caster, RigActor): they open many knobs at once. Then the misleading ones: epoch years and start mode,
+  `combat.difficulty`, `combat.style` from New Journey, `world.climate*`, overrides into the hamlet's `SiteSource`.
+  `world.size`, `biomes.target_count` and `world.dungeon_density` are consumed by c-region's plan and go live with
+  the paged world, so hide those until then. Add the schema `live` flag and a lint that fails when the menu shows a knob
+  nothing reads. For each knob made live, a test that two values give two observable results in the valley path.
+  `main_menu.gd` and `living_valley.gd` are being edited on the PC: keep hooks small, and rebase when told Phase A is in.
+- **c-region, start now** (L-REGION). A pure, deterministic plan for a 2 x 2 km valley with Belorgard unchanged at its
+  centre: 3 to 5 hamlets from the journey's own Chronicle settlements, roads with bridges, the river, dungeon sites and
+  a weight field blending at least 6 of the registered biomes, honouring size, climate, density and biome knobs. New
+  files under `game/world/region/`; output a frozen, versioned plan dictionary documented in
+  `docs/slice/region/PLAN_FORMAT.md`. Push the format first: three later lanes build to it. Include a top-down PNG
+  dump tool so a person can judge whether the map looks like a place, and look at the PNGs yourself.
+Order if capacity is short: c-verify, c-config, c-region, c-packs, c-theme.
