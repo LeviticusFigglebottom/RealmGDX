@@ -349,6 +349,8 @@ func _update_player_hud(delta: float, blocked: bool) -> void:
 	if vault_player_hud == null or not is_instance_valid(vault_player_hud):
 		return
 	vault_player_hud.update_actor(vault_hero, delta)
+	if vault_loadout != null:
+		vault_player_hud.set_loadout(vault_loadout, false)
 	var paused := vault_pause != null and vault_pause.visible
 	vault_player_hud.set_blocked(blocked or paused or not _walking)
 	_vault_prompt_accum += delta

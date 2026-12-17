@@ -251,7 +251,7 @@ func activate(
 		_camera = Camera3D.new()
 		_camera.name = "PhotoModeCamera"
 		_camera.near = 0.05
-		_camera.far = 320.0
+		GraphicsQuality.see_far(_camera)
 		add_child(_camera)
 		_owns_camera = true
 

@@ -151,6 +151,39 @@ func _run() -> void:
 		var off := _box(s, Vector3(0, 0, -20), "no shadow")
 		off.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	_ok(str(r_sh.get("shadow", [])) == "[1, 0, 1, 0]", "shadow draws per cascade %s (want [1, 0, 1, 0])" % str(r_sh.get("shadow", [])))
+	# The pager's nodes by name (region_pager.gd): a page's far ground is far ring and is no stand-in (drawn whatever
+	# live_m says); a quad's far trees are far trees by species; a block's instanced undergrowth is undergrowth.
+	var pager_src := GDScript.new()
+	pager_src.source_code = "extends Node3D\nfunc ground_live(_x: float, _z: float) -> bool:\n\treturn false\nfunc page_field(_x: float, _z: float) -> Object:\n\treturn null\n"
+	pager_src.reload()
+	var sc3 := Node3D.new()
+	root.add_child(sc3)
+	var pager := Node3D.new()
+	pager.set_script(pager_src)
+	sc3.add_child(pager)
+	_box(pager, Vector3(0, 0, -30), "FarGround_1_0")
+	var quad := Node3D.new()
+	quad.name = "FarTrees_1_0_0_0"
+	pager.add_child(quad)
+	_mm(quad, Vector3(0, 0, -20), "oak_a_far", 3, shared)
+	_mm(quad, Vector3(0, 0, -20), "oak_a_far_b2", 2, shared)
+	_mm(quad, Vector3(0, 0, -20), "pine_b_far_b0", 2, shared)
+	var blk := Node3D.new()
+	blk.name = "Block_1_0_0_0"
+	pager.add_child(blk)
+	_mm(blk, Vector3(0, 0, -15), "Under_rocks", 2, shared)
+	_mm(blk, Vector3(0, 0, -15), "Under_thicket", 2, shared)
+	_mm(blk, Vector3(0, 0, -15), "oak_a", 2, shared)
+	var dcp := DC.new()
+	dcp.collect(sc3)
+	var camp := DC.camera(Vector3.ZERO, Basis.IDENTITY, 60.0, 16.0 / 9.0, 0.05, 100.0)
+	var rp := dcp.count(camp)
+	_ok(int(rp["by_cat"]["far_ring"]) == 1 and int(rp["by_cat"]["far_trees"]) == 3 and int(rp["by_cat"]["undergrowth"]) == 2 and int(rp["by_cat"]["flora_near"]) == 1,
+		"the pager's far ground, a quad's far trees, instanced undergrowth and near trees by name: %s" % str(rp["by_cat"]))
+	var rp2 := dcp.count(camp, {"live_m": 1.0})
+	_ok(int(rp2["by_cat"]["far_ring"]) == 1 and int(rp2["by_cat"]["far_trees"]) == 3, "the far ground and the quads' trees are drawn whether or not a block is live (%s)" % str(rp2["by_cat"]))
+	_ok(int(dcp.count(camp, {"hide_region": true})["total"]) == 0, "hiding the pager hides all of it")
+	sc3.free()
 	print("     synthetic checks took %d ms" % (Time.get_ticks_msec() - t0))
 	if OS.get_environment("DRAW_CALL_TEST_SYNTHETIC_ONLY") != "1":
 		await _valley_smoke()

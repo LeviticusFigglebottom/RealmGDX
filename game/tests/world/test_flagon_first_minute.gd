@@ -1,0 +1,128 @@
+extends SceneTree
+## prod-first-look: the Sunken Flagon's first minute, headless, in the inn itself.
+##   FF01  one HUD: the vitals and the weapon sockets are the valley's (HeroPlates), as faint as there while nothing is
+##         spent, without words beside the bars; no spell bar until magic is in use
+##   FF02  a change of school shows the spell bar, and it goes again by itself
+##   FF03  at most two stage directions at a time; none of them over a talk
+##   FF04  everybody in the room, spoken to, turns the face itself to within a three-quarter view of the lens
+##   FF05  the first frame: nothing stands close before the lens, the room lies open ahead, there is light on the hero's back
+##   godot --headless --path game --script res://tests/world/test_flagon_first_minute.gd
+
+const VH := preload("res://scenes/valley/valley_hud.gd")
+const GAZE_MAX := 27.0          # deg between where a face really looks and the lens
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	call_deferred(&"_run")
+
+
+func _gate(gid: String, cond: bool, title: String, detail: Variant = "") -> void:
+	print("  [%s] [%s] %s -- %s" % ["PASS" if cond else "FAIL", gid, title, str(detail)])
+	if cond:
+		_passed += 1
+	else:
+		_failed += 1
+
+
+func _seconds(s: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
+		await process_frame
+
+
+func _run() -> void:
+	var sc: Node = load("res://scenes/inn/inn_evening.tscn").instantiate()
+	root.add_child(sc)
+	await _seconds(1.0)
+	_first_frame(sc)
+	await _hud(sc)
+	await _faces(sc)
+	print("FLAGON_FIRST_MINUTE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
+	sc.queue_free()
+	await process_frame
+	await process_frame
+	quit(1 if _failed > 0 else 0)
+
+
+func _hud(sc: Node) -> void:
+	var hud: CanvasLayer = sc.get("hud")
+	hud.set("_loadout", WeaponLoadoutController.new(0))
+	await _seconds(3.5)
+	var plates: HeroPlates = hud.get("_plates")
+	var spell: Control = hud.get("_spell_panel")
+	var words := plates.vitals.find_children("*", "Label", true, false).size()
+	_gate("FF01", is_equal_approx(plates.vitals.modulate.a, VH.CALM_VITALS_ALPHA) and plates.weapons.visible
+		and is_equal_approx(plates.weapons.modulate.a, VH.CALM_WEAPONS_ALPHA) and words == 0 and spell.modulate.a == 0.0,
+		"the valley's quiet HUD in the inn", "vitals %.2f weapons %.2f words %d spell bar %.2f" % [plates.vitals.modulate.a, plates.weapons.modulate.a, words, spell.modulate.a])
+	sc.set("spell", 1)
+	await _seconds(1.0)
+	var shown := spell.modulate.a
+	await _seconds(4.5)
+	_gate("FF02", shown > 0.95 and spell.modulate.a == 0.0, "the spell bar comes with a change of school and goes", "%.2f then %.2f" % [shown, spell.modulate.a])
+	for i in 5:
+		hud.call(&"add_caption", "Mags watches you, %d." % i, "bark" if i % 2 == 0 else "tell")
+	var log_lines := String((hud.get("_log") as RichTextLabel).text).split("\n", false).size()
+	hud.call(&"dialogue_open", true)
+	var in_talk := (hud.get("_captions") as Control).visible
+	hud.call(&"dialogue_open", false)
+	_gate("FF03", log_lines <= 2 and not in_talk and (hud.get("_captions") as Control).visible, "two stage directions at most, none in a talk", "%d lines" % log_lines)
+
+
+func _faces(sc: Node) -> void:
+	var b: Object = sc.get("bubble")
+	var pc: PlayerController = sc.get("pc")
+	var a := pc.actor
+	var panel: DialoguePanel = sc.get("panel")
+	var told := []
+	var worst := 0.0
+	for id: int in b.get("npcs"):
+		var n: RigActor = b.get("npcs")[id]
+		if not n.is_present() or n.is_down():
+			continue
+		var nm := String(b.get("store").call(&"first_name", id))
+		var side := 1.0 if nm != "Marta" else -1.0             # she stands behind her counter: from the room
+		a.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, side, 1.5)
+		a.velocity = Vector3.ZERO
+		b.call(&"teleported", a)
+		await _seconds(0.3)
+		sc.call(&"send", &"dialogue_choice", {"npc": n.actor_id, "choice": "open"})
+		await _seconds(1.6)
+		var cam := root.get_camera_3d()
+		if not panel.visible or not (cam is TalkLens):
+			told.append("%s: no talk" % nm)
+			worst = 180.0
+			continue
+		var d := cam.global_position - TalkLens.face_of(n.rig)
+		var off := absf(rad_to_deg(angle_difference(TalkLens.gaze_of(n.rig), atan2(d.x, d.z))))
+		worst = maxf(worst, off)
+		told.append("%s %.0f" % [nm, off])
+		panel.close()
+		await _seconds(0.3)
+	_gate("FF04", told.size() >= 7 and worst <= GAZE_MAX, "every face in the room comes round to the lens (deg off)", told)
+
+
+## Rays over the arrival picture: what solid thing stands within 1.6 m of the lens, how the hero stands in the doorway.
+func _first_frame(sc: Node) -> void:
+	var pc: PlayerController = sc.get("pc")
+	var cam := pc.cam
+	var space := root.get_world_3d().direct_space_state
+	var ty := tan(deg_to_rad(cam.fov * 0.5))
+	var near := 0
+	for gx in 32:
+		for gy in 18:
+			var d := Vector3(((gx + 0.5) / 16.0 - 1.0) * ty * 16.0 / 9.0, ((gy + 0.5) / 9.0 - 1.0) * ty, -1.0)
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, cam.global_position + cam.global_basis * d * 1.6, 1)).is_empty():
+				near += 1
+	var share := near / 576.0
+	var eye := pc.actor.global_position + Vector3.UP * 1.5
+	var ahead := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(sin(pc.actor.rotation.y), 0.0, cos(pc.actor.rotation.y)) * 6.0, 1))
+	var lit := 0
+	for s: Dictionary in (sc.get("lights") as LightPool)._sources:
+		if (s.pos as Vector3).distance_to(eye) < 3.5 and (s.pos as Vector3).z < eye.z:
+			lit += 1
+	_gate("FF05", share <= 0.12 and ahead.is_empty() and lit >= 2, "coming in: no post fills the view, the room lies open ahead, light on the hero's back",
+		"near the lens %.0f %%, ahead %s, lights behind %d" % [share * 100.0, "open" if ahead.is_empty() else "%.1f m" % eye.distance_to(ahead.position), lit])

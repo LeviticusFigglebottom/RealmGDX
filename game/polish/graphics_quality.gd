@@ -29,6 +29,12 @@ const ULTRA := Preset.ULTRA
 
 const PRESET_NAMES: Array[String] = ["Low", "Medium", "High", "Ultra"]
 
+## How far a player sees, m: past the far corner of the mountains round the valley (1810 m from the opposite corner of
+## it), so their crest is never cut by the end of the view. The ridges are one draw; what stands in the valley ends by
+## its own range.
+const VIEW_FAR_M := 1900.0
+## Cameras that show the world to a player: a preset sets their reach.
+const VIEW_GROUP := &"world_lens"
 const META_WANTS_SHADOW := &"_gq_wants_shadow"
 const META_NO_BATCH := &"no_batch"
 
@@ -43,6 +49,7 @@ const PRESETS: Dictionary = {
 		"directional_shadow_size": 1024,
 		"directional_shadow_mode": DirectionalLight3D.SHADOW_ORTHOGONAL,
 		"shadow_max_distance": 60.0,
+		"view_distance": VIEW_FAR_M,
 		"ssao_enabled": false,
 		"sdfgi_enabled": false,
 		"glow_enabled": false,
@@ -62,6 +69,7 @@ const PRESETS: Dictionary = {
 		"directional_shadow_size": 2048,
 		"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
 		"shadow_max_distance": 100.0,
+		"view_distance": VIEW_FAR_M,
 		"ssao_enabled": false,
 		"sdfgi_enabled": false,
 		"glow_enabled": true,
@@ -81,6 +89,7 @@ const PRESETS: Dictionary = {
 		"directional_shadow_size": 2048,
 		"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
 		"shadow_max_distance": 150.0,
+		"view_distance": VIEW_FAR_M,
 		"ssao_enabled": true,
 		"sdfgi_enabled": false,
 		"glow_enabled": true,
@@ -100,6 +109,7 @@ const PRESETS: Dictionary = {
 		"directional_shadow_size": 4096,
 		"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
 		"shadow_max_distance": 220.0,
+		"view_distance": VIEW_FAR_M,
 		"ssao_enabled": true,
 		"sdfgi_enabled": true,
 		"glow_enabled": true,
@@ -120,6 +130,12 @@ static func clamp_preset_id(preset_id: int) -> int:
 
 static func preset_count() -> int:
 	return PRESET_NAMES.size()
+
+
+## Gives `cam` the current preset's view distance, and every later one's.
+static func see_far(cam: Camera3D) -> void:
+	cam.far = float((PRESETS[current_preset] as Dictionary)["view_distance"])
+	cam.add_to_group(VIEW_GROUP)
 
 
 static func preset_name(preset_id: int) -> String:
@@ -221,6 +237,8 @@ static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null
 				dl.directional_shadow_max_distance = float(cfg["shadow_max_distance"])
 				dl.directional_shadow_mode = int(cfg["directional_shadow_mode"]) as DirectionalLight3D.ShadowMode
 				dir_lights_updated += 1
+			elif cur is Camera3D and cur.is_in_group(VIEW_GROUP):
+				(cur as Camera3D).far = float(cfg["view_distance"])
 			elif cur is WorldEnvironment:
 				var we := cur as WorldEnvironment
 				if we.environment != null:
