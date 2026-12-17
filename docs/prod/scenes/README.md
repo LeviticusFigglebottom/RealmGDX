@@ -21,7 +21,7 @@ every live viewport (`scenes_lane_frames.gd env_dump`, `direct`, `no_preset`; sa
 No other environment, camera environment, compositor, camera attributes or FogVolume was in force in the game's
 viewport; the title's and the hero preview's WorldEnvironments live in their own worlds. The cause was
 `polish/graphics_quality.gd`: High and Ultra set `volumetric_fog_enabled = true` on every WorldEnvironment, also in
-scenes tuned only for exponential fog (the hamlet, the vault, the inn), which turns on Godot's default volume.
+scenes tuned only for exponential fog (the hamlet; the vault and the inn author their own volume), which turns on Godot's default volume.
 Now a preset never invents volumetric fog: the scene's own setting, seen the first time a preset touches its
 environment, is the ceiling (Low and Medium still turn it off). The valley's AtmosphereRig and
 `rendering/atmosphere.gd` author theirs and keep it. Gate: `test_overhaul_p2_perf_and_viewmodel` 166 / 166 (the

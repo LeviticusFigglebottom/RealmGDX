@@ -24,6 +24,15 @@ var _env_dump := false
 ## backdrop_ab: after the hamlet's turn, the same turn with the title backdrop's viewport forced to update ALWAYS
 ## (as before the fix: it went on drawing behind every scene), for the cost of the title under play.
 var _backdrop_ab := false
+## title_dump: the title as the game boots it (the launcher as the current scene, the menu's own preset call),
+## its environments dumped and a frame saved; then quit.
+var _title_dump := false
+## stall_probe: the hero beside each market stall, third person, at 16 headings: where the lens ends up inside
+## the voxels (or behind them), printed with the hero's position and yaw to reproduce, and a frame of the first.
+var _stall_probe := false
+## sky_ab: after the hamlet's turn under the AtmosphereRig, the same turn under the old static sky (the rig torn
+## down, HamletWorld.build_environment), for the rig's cost in the same run.
+var _sky_ab := false
 var _rows: Array = []
 
 
@@ -47,6 +56,12 @@ func _initialize() -> void:
 			_env_dump = true
 		elif a == "backdrop_ab":
 			_backdrop_ab = true
+		elif a == "title_dump":
+			_title_dump = true
+		elif a == "stall_probe":
+			_stall_probe = true
+		elif a == "sky_ab":
+			_sky_ab = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -110,6 +125,16 @@ func _run() -> void:
 		return
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
+	if _title_dump:
+		current_scene = _launcher
+		await _seconds(6.0)
+		# what main_menu._apply_graphics_settings does at boot: the preset on the current scene
+		load("res://polish/graphics_quality.gd").call("apply_preset", "high")
+		await _seconds(1.0)
+		_dump_env("title")
+		await _save("title_after_preset")
+		quit()
+		return
 	await _seconds(4.0)
 	# A created hero for slot 0 when no journey registered one (a forced travel skips New Journey): the scenes
 	# then show a player's own character, as after the creator.
@@ -148,6 +173,56 @@ func _run() -> void:
 		"preset": "High", "vsync": "off", "rows": _rows}, "  "))
 	f.close()
 	quit()
+
+
+func _solid(world: Node, wp: Vector3) -> bool:
+	var vol: VoxelVolume = world.get("volume")
+	var v: Vector3 = world.call("vox", wp)
+	var c := Vector3i(floori(v.x), floori(v.y), floori(v.z))
+	var sz := vol.get_size()
+	if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
+		return false
+	return vol.get_voxel(c.x, c.y, c.z) != 0
+
+
+func _probe_stalls(w: Node, pc: Object, pa: Node3D) -> void:
+	var world: Node = w.get("world")
+	var hamlet: Dictionary = w.get("hamlet")
+	var stalls: Array = (hamlet.get("anchors", {}) as Dictionary).get("stalls", [])
+	pc.call("set_view", &"tp")
+	var found := 0
+	for si in stalls.size():
+		var sc: Vector3i = stalls[si]
+		var centre: Vector3 = world.call("world_pos", Vector3(sc) + Vector3(0.5, 0.0, 0.5))
+		for k in 16:
+			var ang := TAU * float(k) / 16.0
+			var at := centre + Vector3(sin(ang), 0.0, cos(ang)) * 1.4
+			# the hero stands where the ground is (2 m above, then let him settle)
+			pa.global_position = at + Vector3(0, 0.3, 0)
+			var yaw := ang   # facing away from the stall: the boom swings back over it
+			pa.set("face_yaw", yaw)
+			pa.rotation.y = yaw
+			pc.set("cam_yaw", yaw)
+			pc.set("cam_pitch", -0.25)
+			await _seconds(0.35)
+			var cam: Camera3D = pc.get("cam")
+			var lens := cam.global_position
+			var head := pa.global_position + Vector3(0, 1.6, 0)
+			var inside := _solid(world, lens)
+			var crossed := false
+			for i in 24:
+				if _solid(world, head.lerp(lens, float(i + 1) / 25.0)):
+					crossed = true
+					break
+			if inside or crossed:
+				found += 1
+				print("scenes_lane: STALL_CLIP stall %d at %s heading %d: hero %s face_yaw %.3f cam_yaw %.3f cam_pitch -0.25 lens %s %s boom %.2f m" % [
+					si, str(sc), k, str(pa.global_position.snapped(Vector3.ONE * 0.01)), yaw, yaw, str(lens.snapped(Vector3.ONE * 0.01)),
+					"INSIDE voxels" if inside else "behind voxels", head.distance_to(lens)])
+				if found <= 2:
+					await _save("stall_clip_%d" % found)
+	print("scenes_lane: STALL_PROBE %d stalls x 16 headings, %d lens positions in or behind voxels" % [stalls.size(), found])
+	pc.call("set_view", &"fp")
 
 
 func _env_line(e: Environment) -> String:
@@ -267,6 +342,9 @@ func _hamlet(w: Node) -> void:
 	var pc: Object = w.get("player_ctrl")
 	var pa: Node3D = w.get("player_actor")
 	pc.set("input_enabled", false)
+	if _stall_probe:
+		await _probe_stalls(w, pc, pa)
+		return
 	await _save("hamlet_01_start")
 	var yaw0 := float(pc.get("cam_yaw"))
 	# One unmeasured turn first: the first sight of each material compiles its pipeline (a load hitch, not the
@@ -279,6 +357,21 @@ func _hamlet(w: Node) -> void:
 		pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
 	pc.set("cam_yaw", yaw0)
 	await _frames(4)
+	if _sky_ab:
+		var rig: Node = w.get("atmosphere_rig")
+		if rig != null:
+			rig.call("teardown")
+			rig.get_parent().remove_child(rig)
+			rig.free()
+			w.set("atmosphere_rig", null)
+		(w.get("world") as Node).call("build_environment", 0.0018)
+		load("res://polish/graphics_quality.gd").call("apply_preset", "High", w, root)
+		await _seconds(1.5)
+		await _perf("hamlet: same turn, the old static sky (no AtmosphereRig)", func(u: float) -> void:
+			pc.set("cam_yaw", yaw0 + u * TAU), _perf_s)
+		pc.set("cam_yaw", yaw0)
+		quit()
+		return
 	if _backdrop_ab:
 		for v: Node in root.find_children("TitleBackdropViewport", "SubViewport", true, false):
 			print("scenes_lane: title backdrop viewport %s update=%d (forcing ALWAYS for the A/B)" % [str(root.get_path_to(v)), (v as SubViewport).render_target_update_mode])
