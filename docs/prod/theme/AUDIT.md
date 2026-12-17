@@ -48,7 +48,8 @@ logic. This file lists what stops that today, ranked by how badly a prehistoric 
 Then (`38811281` merged, word list grown at the first spot-check, fixes in): **11,002 in 170 files gated**.
 Now (`11bc98df` merged, word list grown again at the third-session spot-check, this session's fixes in): **12,692 in 175
 files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). At `0df08346` (fifth session, new
-report-only scope `pc_models`): **12,694 in 175 files gated**, 20,666 in 320 files in all scopes. The tables below are
+report-only scope `pc_models`): **12,694 in 175 files gated**, 20,666 in 320 files in all scopes; at `292dada3`:
+**12,714 in 180 files gated**, 20,687 in all scopes. The tables below are
 the audit-time snapshot.
 
 ### Per category
@@ -303,6 +304,19 @@ Phase A:
 | 47 | S3 (PC) | `game/people/creator/inn_discipline.gd:19-27,70` (`WEAPON_WORDS` "an arming sword", "a heater shield"; `tier := "iron"`), `game/scenes/menu/creator/character_creator.gd:44,55-61,380-381` (origin rows `became.sellsword`, "crown"/"purse" words, `arming_sword`), `game/actors/player/rig_actor.gd:912-915` and `game/rig/view_model.gd:863-864` (edge tables by weapon id `flanged_mace`, `halberd`), `game/rig/gear/voxel_gear.gd:186`, `game/mounts/horse_body.gd:52-120,551` (`horse`, `stirrup`), `game/people/villagers/inn_guest.gd:14` (`priest`) | weapon and gear names shown at creation and on the HUD; weapon ids as rule keys; the mount is a horse | noun/rule | Creation offers an arming sword and a heater shield, the HUD names them; a theme's own weapon ids get no edge rule. Weapon words to theme data next to the item names (39); edge rules keyed by a weapon's own data (`data/combat/voxel_gear_forms.json` is the natural place). |
 
 `creature_painter.gd:111` `Color(1, 0, 1)` is a debug magenta (missing-material marker), not a look: no finding.
+
+### Fifth-session check, second head (at `292dada3`)
+
+Integration moved again during this session (`292dada3`: combat-feel round five with the barrow halls and the indoor
+lens, cloud D's 2 km valley with `game/world/region/` and native `gdx/src/region/`, prod-scenes, cloud G ground
+cover). Measured file by file on this branch before (`dfd3702f`) and after the merge (`6c906483`): **gated
+12,694 -> 12,714** (+20 in 7 files), `boot` 3,170 -> 3,171 (+1, `valley_economy_binding.gd`), everything else unchanged
+(`gdx/src/region/` has none). The gate was re-baselined with `init` and every file is listed in `baseline.json`
+"raised"; this lane adds none.
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 48 | S3 | combat-feel (+12): `game/world/dungeons/barrow_halls.gd:176-290` (new: `goblin_tribe` lair, 4 light-pool colours), `dungeon_bestiary.gd` (`barrow` +1), `dungeon_occupants.gd:27` (`goblin_tribe` row), `game/world/interior_view.gd:59-61` (new: indoor rim/fill/key light colours); cloud D (+8): `game/world/region/region_pager.gd:670-679,829` (bridge browns, haze), `region_sites.gd:236` (`longhouse` structure kind for the byre), `region_design.gd:224` (`cart` in a planned-prop filter) | dungeon species and lair ids, light and bridge colours, a structure kind and a prop word | noun/palette/rule | The barrow still houses goblins and the 2 km valley still builds a longhouse byre and timber bridges in these browns; lights are mood, theme-neutral in practice. Owed by their lanes: colours with palettes as data (8), lair and structure kinds with 7 and 39. Weak: `cart` is a prop-op filter, nothing shown. |
 
 ## What a prehistoric run would see today
 

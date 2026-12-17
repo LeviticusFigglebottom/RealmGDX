@@ -1,7 +1,7 @@
 # Lane c-theme: theme audit, theme lint, theme-data callers (B5 / M10)
 
 Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Fifth session (the earlier ones were cut off by usage
-limits or a lost container). Contains `claude/overhaul-integration` @ `0df08346` (merged at `2b444077`).
+limits or a lost container). Contains `claude/overhaul-integration` @ `292dada3` (merged at `6c906483`; `0df08346` before it at `2b444077`).
 
 ## State
 
@@ -67,15 +67,15 @@ no fantasy word.
 |---|---|---|---|---|---|
 | S1 | 11 (1-9, 39, 43) | 4 (1, 2, 3 except the PC HUD file, 5) | 0 (the HUD half of 3 is listed under PC lead) | 7 (4 c-packs, 6, 7, 8, 9, 39, 43 at the c-packs merge) | 0 |
 | S2 | 20 (10-22, 31, 33, 36, 37, 40, 45, 46; 19 = 34) | 5 (19/34 residents and schedule, 20, 31, 33, 45) | 6 (10, 11, 15, 22, 37, 46) | 9 (12, 13, 14, 16, 17, 18, 21, 36, 40) | 0 |
-| S3 | 14 (23-30, 32, 38, 41, 42, 44, 47; 24 = 35) | 4 (24/35 tag labels, 25, 32 director part, 44) | 4 (26, 27, 38, 47) | 5 (23 and the month names of 24, 28, 29, 41, 42) | 1 (30) |
-| **all** | **45** | **13** | **10** | **21** | **1** |
+| S3 | 15 (23-30, 32, 38, 41, 42, 44, 47, 48; 24 = 35) | 4 (24/35 tag labels, 25, 32 director part, 44) | 4 (26, 27, 38, 47) | 6 (23 and the month names of 24, 28, 29, 41, 42, 48) | 1 (30) |
+| **all** | **46** | **13** | **10** | **22** | **1** |
 
 - Lint (gated scopes): 10,587 at the lint's start (`3dd7b6eb`) -> 11,002 at the end of the second session (merges and
   one word-list growth) -> 10,986 after this session's fixes -> **12,692** after the word-list growth (measure, not
   code) -> unchanged by the `11bc98df` merge -> **12,694** at `5b5e526d` (integration: palette +3 in
   `voxel_craft.gd:21` ember coals, -1 in `voxel_overworld.gd` falls mist) -> unchanged by `e5dcbf03` -> **12,695** at
   `aa8059c2` (integration: noun +1, `hamlet_schedule.gd:41` `&"bard"` in `WORK_ORDER`) -> **12,694** with `WORK_ORDER`
-  moved to theme data (45) -> **12,694** unchanged by `0df08346` (fifth session). All scopes: 15,863 findings
+  moved to theme data (45) -> **12,694** unchanged by `0df08346` (fifth session) -> **12,714** at `292dada3` (+20 from combat-feel and cloud D, raised). All scopes: 15,863 findings
   in 240 files here; 16,137 on a clean `aa8059c2` checkout. Per file and category this branch is never above
   integration (checked at all three heads).
 - New hardcoded findings brought by integration merges into this branch: `7470334e` and `38811281` (second session,
@@ -91,6 +91,11 @@ no fantasy word.
   files: character creator, hero preview, valley activity stations, combat encounters). All scopes now **20,666 in 320
   files** (15,863 in 240 without the new scope). Listed in `baseline.json` "raised" and as AUDIT findings 46 (figure
   kits, metals, ramps; S2) and 47 (weapon words and ids, the horse mount; S3), both PC-owned, owed after Phase A.
+- Fifth session, `292dada3` (combat-feel round five, cloud D's 2 km valley, prod-scenes, cloud G): **gated
+  12,694 -> 12,714** (+20 in 7 files: combat-feel +12 in `game/world/dungeons/barrow_halls.gd`, `dungeon_bestiary.gd`,
+  `dungeon_occupants.gd`, `game/world/interior_view.gd`; cloud D +8 in `game/world/region/region_pager.gd`,
+  `region_sites.gd`, `region_design.gd`), `game/scenes` +1. Re-baselined with `init`, listed in `baseline.json`
+  "raised", AUDIT finding 48 (S3, owed by those lanes). All scopes 20,687 in 325 files.
 
 ## Fixes
 

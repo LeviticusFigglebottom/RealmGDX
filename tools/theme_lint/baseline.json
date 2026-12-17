@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -333,11 +333,15 @@
       "noun": 1,
       "rule": 2
     },
+    "game/world/dungeons/barrow_halls.gd": {
+      "noun": 3,
+      "palette": 4
+    },
     "game/world/dungeons/dungeon_barrow_save.gd": {
       "noun": 9
     },
     "game/world/dungeons/dungeon_bestiary.gd": {
-      "noun": 14,
+      "noun": 15,
       "palette": 5,
       "rule": 6
     },
@@ -346,7 +350,7 @@
       "rule": 17
     },
     "game/world/dungeons/dungeon_occupants.gd": {
-      "noun": 3
+      "noun": 4
     },
     "game/world/dungeons/mission_dungeon_builder.gd": {
       "noun": 2,
@@ -453,6 +457,9 @@
       "noun": 1,
       "rule": 3
     },
+    "game/world/interior_view.gd": {
+      "palette": 3
+    },
     "game/world/interiors/furniture_ops.gd": {
       "noun": 17,
       "rule": 95
@@ -558,6 +565,15 @@
     },
     "game/world/prisoner_builder.gd": {
       "rule": 2
+    },
+    "game/world/region/region_design.gd": {
+      "rule": 1
+    },
+    "game/world/region/region_pager.gd": {
+      "palette": 6
+    },
+    "game/world/region/region_sites.gd": {
+      "noun": 1
     },
     "game/world/region_structures.gd": {
       "rule": 7
@@ -711,6 +727,21 @@
   },
   "raised": [
     {
+      "at": "292dada3 (integration: prod-combat-feel 77dae33f barrow halls and indoor lens, cloud D c04c2f93 2 km valley, prod-scenes e0f2a7f8, cloud G 30329ccc; merged into this lane at 6c906483)",
+      "files": {
+        "game/scenes/valley/valley_economy_binding.gd (report only)": "noun +1",
+        "game/world/dungeons/barrow_halls.gd": "new file (combat-feel): noun +3 ('goblin_tribe' lair, lines 176-211), palette +4 (light pools Color(...) lines 243-290)",
+        "game/world/dungeons/dungeon_bestiary.gd": "noun +1 ('barrow', combat-feel)",
+        "game/world/dungeons/dungeon_occupants.gd": "noun +1 ('goblin_tribe' row, line 27, combat-feel)",
+        "game/world/interior_view.gd": "new file (combat-feel indoor lens): palette +3 (rim, fill and key light colours, lines 59-61)",
+        "game/world/region/region_design.gd": "new file (cloud D): rule +1 ('cart' in a planned-prop op filter, line 224)",
+        "game/world/region/region_pager.gd": "new file (cloud D): palette +6 (bridge deck/pier browns lines 670-679, haze #b9cbd8 line 829)",
+        "game/world/region/region_sites.gd": "new file (cloud D): noun +1 ('longhouse' structure kind for the byre, line 236)",
+        "gdx/src/region/ (core scope)": "none"
+      },
+      "why": "merged integration code, gated 12694 -> 12714 (+20 in 7 files: combat-feel +12, cloud D +8); this lane adds none; listed as docs/prod/theme/AUDIT.md finding 48 (owed by their lanes: lights and bridge browns to palette data with 8, lair and structure kinds with 7 and 39)"
+    },
+    {
       "at": "0df08346 (integration: creatures 5c7e1292, bodies/faces/clothes/weapons 38439304, cloud E/I fixes; PC lanes; merged into this lane at 2b444077)",
       "files": {
         "(gated scopes)": "no change: 12694 before and after; the 4 game/world/dungeons files it touched gained or lost none",
@@ -760,7 +791,7 @@
       "why": "merged integration code; owed (finding 38)"
     }
   ],
-  "total": 12694,
+  "total": 12714,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -845,10 +876,11 @@
     "game/world/dungeon_prison.gd": {"noun:bread": 1, "rule:books": 2, "rule:brass": 3, "rule:gold": 2, "rule:iron": 22},
     "game/world/dungeon_shop.gd": {"noun:potion": 1, "rule:books": 3, "rule:brass": 4, "rule:coins": 3, "rule:gold": 4, "rule:iron": 9},
     "game/world/dungeon_undercroft.gd": {"noun:potion": 1, "rule:iron": 2},
+    "game/world/dungeons/barrow_halls.gd": {"noun:goblin": 3, "palette:color(0.30, 0.86, 0.80)": 1, "palette:color(0.56, 0.68, 0.95)": 1, "palette:color(0.58, 0.70, 0.96)": 1, "palette:color(1.0, 0.52, 0.20)": 1},
     "game/world/dungeons/dungeon_barrow_save.gd": {"noun:barrow": 9},
-    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 9, "noun:goblin": 3, "noun:mace": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.78, 0.66, 0.36)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
+    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 10, "noun:goblin": 3, "noun:mace": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.78, 0.66, 0.36)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
     "game/world/dungeons/dungeon_grammar.gd": {"noun:barracks": 4, "noun:bread": 1, "noun:crypt": 8, "rule:books": 1, "rule:brass": 3, "rule:gold": 2, "rule:iron": 11},
-    "game/world/dungeons/dungeon_occupants.gd": {"noun:barrow": 2, "noun:goblin": 1},
+    "game/world/dungeons/dungeon_occupants.gd": {"noun:barrow": 2, "noun:goblin": 2},
     "game/world/dungeons/mission_dungeon_builder.gd": {"noun:crypt": 1, "noun:goblin": 1, "rule:brass": 10, "rule:gold": 21, "rule:iron": 45},
     "game/world/dungeons/mission_graph.gd": {"noun:crypt": 7, "noun:goblin": 8, "rule:brass": 2, "rule:gold": 1, "rule:iron": 4},
     "game/world/dungeons/occupant_body.gd": {"noun:goblin": 4, "palette:color(0.0, 0.0, 0.0, 1.0 - smoothstep(0.)": 1, "palette:color(0.0, 0.0, 0.0, clampf((u - 0.4)": 1},
@@ -877,6 +909,7 @@
     "game/world/heraldry/heraldry_generator.gd": {"noun:goblin": 1, "palette:#101014": 1, "palette:#122e59": 1, "palette:#144224": 1, "palette:#1f4c8f": 1, "palette:#222228": 1, "palette:#23693c": 1, "palette:#241a12": 1, "palette:#26282c": 1, "palette:#30221a": 1, "palette:#356bba": 1, "palette:#358c54": 1, "palette:#383a3e": 1, "palette:#3a3a44": 1, "palette:#3c2c1e": 1, "palette:#3e2c1e": 1, "palette:#3e3a36": 1, "palette:#3f1647": 1, "palette:#4c3826": 1, "palette:#4c4844": 1, "palette:#4c4e54": 1, "palette:#524d46": 1, "palette:#5c5750": 1, "palette:#5e4630": 1, "palette:#5e5a54": 1, "palette:#662872": 1, "palette:#6d1414": 1, "palette:#6e6a62": 1, "palette:#7a7268": 1, "palette:#7e7a70": 1, "palette:#886420": 1, "palette:#8a3e99": 1, "palette:#8a8276": 1, "palette:#987216": 1, "palette:#9a9286": 1, "palette:#a49c8e": 1, "palette:#a67e1a": 1, "palette:#a82422": 1, "palette:#b4ac9a": 1, "palette:#b68a1e": 1, "palette:#b88c34": 1, "palette:#cf3c36": 1, "palette:#cfa22c": 1, "palette:#d8b050": 1, "palette:#e2b638": 1, "palette:#e4b838": 1, "palette:#ebd064": 1, "palette:#ece6d8": 1, "palette:#f8da72": 1, "palette:#fae07c": 1, "palette:#fcfaf2": 1, "palette:#ff8028": 1, "palette:#ffd468": 1, "rule:anvil": 7, "rule:brass": 2, "rule:copper": 1, "rule:crown": 6, "rule:gold": 9, "rule:heraldry": 7, "rule:iron": 11, "rule:silver": 2},
     "game/world/inn_rooms.gd": {"noun:potion": 2, "rule:books": 1, "rule:brass": 3, "rule:gold": 3, "rule:iron": 2},
     "game/world/innkeeper_builder.gd": {"noun:ale": 1, "rule:iron": 3},
+    "game/world/interior_view.gd": {"palette:color(0.66, 0.78, 1.0)": 1, "palette:color(1.0, 0.84, 0.68)": 1, "palette:color(1.0, 0.90, 0.78)": 1},
     "game/world/interiors/furniture_ops.gd": {"noun:alchemist": 4, "noun:ale": 3, "noun:bread": 2, "noun:potion": 4, "noun:tavern": 4, "rule:anvil": 4, "rule:book": 8, "rule:brass": 27, "rule:forge": 4, "rule:gold": 22, "rule:iron": 30},
     "game/world/interiors/interior_kit_assembler.gd": {"noun:alchemist": 1, "noun:barracks": 5, "noun:chapel": 7, "noun:inn": 1, "noun:smithy": 6, "noun:tavern": 7, "rule:anvil": 1, "rule:forge": 5, "rule:ingot": 1, "rule:iron": 1, "rule:noble": 10, "rule:stained_glass": 2},
     "game/world/land_plan/land_plan.gd": {"noun:ale": 1, "noun:bread": 1, "palette:#3e6e22": 1, "palette:#4c8028": 1, "palette:#5c9230": 1, "palette:#686258": 1, "palette:#7a756c": 1, "palette:#8c867a": 1, "palette:#a88a3a": 1, "palette:#b0903e": 1, "palette:#c4382a": 1, "palette:#c4a44a": 1, "palette:#c4a44c": 1, "palette:#cbc2b0": 1, "palette:#d4b65a": 1, "palette:#d85038": 1, "palette:#d8bc5c": 1, "palette:#dcd4c4": 1, "palette:#e0a836": 1, "palette:#ece6d8": 1, "rule:parish": 1},
@@ -901,6 +934,9 @@
     "game/world/pois/backlog_pois_builder.gd": {"noun:ale": 1, "noun:bread": 1, "palette:#1a4a6a": 1, "palette:#2a0a08": 1, "palette:#2a2824": 1, "palette:#2a6a9a": 1, "palette:#3a1410": 1, "palette:#3e100c": 1, "palette:#464036": 1, "palette:#4a2e20": 1, "palette:#4a8a9a": 1, "palette:#4e4a45": 1, "palette:#521812": 1, "palette:#521c14": 1, "palette:#5a3a2a": 1, "palette:#5a5244": 1, "palette:#5aa0b0": 1, "palette:#5e4028": 1, "palette:#5e5a54": 1, "palette:#665c50": 1, "palette:#706b64": 1, "palette:#766a5c": 1, "palette:#7c5838": 1, "palette:#7c7264": 1, "palette:#8ac0f8": 1, "palette:#8c8070": 1, "palette:#94261c": 1, "palette:#b08a5a": 1, "palette:#b83428": 1, "palette:#b89060": 1, "palette:#c09a6a": 1, "palette:#c4b89e": 1, "palette:#c89850": 1, "palette:#c8a040": 1, "palette:#c8a070": 1, "palette:#d4a860": 1, "palette:#d8b084": 1, "palette:#ded4be": 1, "palette:#e0b870": 1, "palette:#e8cc88": 1, "palette:#e8e0c8": 1, "palette:#e8e4d8": 1, "palette:#ecc888": 1, "palette:#f4dfa0": 1, "palette:#fff0d0": 1, "rule:brass": 2, "rule:gold": 1, "rule:guild": 2, "rule:iron": 8, "rule:wagon": 4},
     "game/world/pois/poi_registry.gd": {"rule:brass": 2, "rule:bronze": 2, "rule:coin": 4, "rule:guild": 4, "rule:ingots": 1, "rule:iron": 1, "rule:silver": 3, "rule:wagon": 4},
     "game/world/prisoner_builder.gd": {"rule:iron": 2},
+    "game/world/region/region_design.gd": {"rule:cart": 1},
+    "game/world/region/region_pager.gd": {"palette:#4a3a28": 2, "palette:#5a4630": 2, "palette:#6b5236": 1, "palette:#b9cbd8": 1},
+    "game/world/region/region_sites.gd": {"noun:longhouse": 1},
     "game/world/region_structures.gd": {"rule:iron": 7},
     "game/world/salvage/salvage_voxel_builder.gd": {"noun:parchment": 3, "palette:#072840": 1, "palette:#0a3656": 1, "palette:#0f5682": 1, "palette:#101014": 1, "palette:#10223a": 1, "palette:#104a72": 1, "palette:#122e59": 1, "palette:#143a66": 1, "palette:#144224": 1, "palette:#145832": 1, "palette:#146c9e": 1, "palette:#158c98": 1, "palette:#183254": 1, "palette:#1d528e": 1, "palette:#1e7644": 1, "palette:#1e82b8": 1, "palette:#1ea8b4": 1, "palette:#1f4c8f": 1, "palette:#201a16": 1, "palette:#222228": 1, "palette:#23272e": 1, "palette:#23693c": 1, "palette:#244672": 1, "palette:#28150e": 1, "palette:#2a98cf": 1, "palette:#2b3544": 1, "palette:#2c1a0e": 1, "palette:#2c241e": 1, "palette:#2c9256": 1, "palette:#2d6cb4": 1, "palette:#2ec2cc": 1, "palette:#2f281f": 1, "palette:#323842": 1, "palette:#356bba": 1, "palette:#358c54": 1, "palette:#384347": 1, "palette:#384558": 1, "palette:#386f5e": 1, "palette:#392313": 1, "palette:#3a2016": 1, "palette:#3a3a44": 1, "palette:#3b3028": 1, "palette:#3c3e44": 1, "palette:#3d3428": 1, "palette:#3e4248": 1, "palette:#3ead6a": 1, "palette:#3f1647": 1, "palette:#444a52": 1, "palette:#454c58": 1, "palette:#485458": 1, "palette:#48586e": 1, "palette:#4a2f1b": 1, "palette:#4a8874": 1, "palette:#4cd6dc": 1, "palette:#4e2d1e": 1, "palette:#4e4234": 1, "palette:#4e5058": 1, "palette:#50545a": 1, "palette:#565e68": 1, "palette:#584c30": 1, "palette:#58666a": 1, "palette:#586b84": 1, "palette:#58b8dc": 1, "palette:#596270": 1, "palette:#5c3b22": 1, "palette:#5d3c1e": 1, "palette:#5d5a54": 1, "palette:#605242": 1, "palette:#60656d": 1, "palette:#62666e": 1, "palette:#62a28c": 1, "palette:#640e16": 1, "palette:#662872": 1, "palette:#69727d": 1, "palette:#69787c": 1, "palette:#6a5c3c": 1, "palette:#6b6760": 1, "palette:#6d1414": 1, "palette:#6f747d": 1, "palette:#704926": 1, "palette:#7a6434": 1, "palette:#7c6c48": 1, "palette:#7c7569": 1, "palette:#7c7870": 1, "palette:#7cd4f0": 1, "palette:#7e1a16": 1, "palette:#823922": 1, "palette:#825d33": 1, "palette:#82796c": 1, "palette:#841216": 1, "palette:#845830": 1, "palette:#8a3e99": 1, "palette:#8a661a": 1, "palette:#8d8980": 1, "palette:#8e1622": 1, "palette:#90887b": 1, "palette:#92784a": 1, "palette:#968262": 1, "palette:#968d7e": 1, "palette:#968f82": 1, "palette:#976d3e": 1, "palette:#98683a": 1, "palette:#987216": 1, "palette:#9c462b": 1, "palette:#9e9a8a": 1, "palette:#a4946e": 1, "palette:#a49c8e": 1, "palette:#a62622": 1, "palette:#a67e1a": 1, "palette:#a82422": 1, "palette:#a8b2bc": 1, "palette:#ab9572": 1, "palette:#aba292": 1, "palette:#aba496": 1, "palette:#ac905e": 1, "palette:#ace8fa": 1, "palette:#ad804c": 1, "palette:#ad8644": 1, "palette:#b28612": 1, "palette:#b42230": 1, "palette:#b47c28": 1, "palette:#b4ac9a": 1, "palette:#b6a680": 1, "palette:#b6aea0": 1, "palette:#b6b2a2": 1, "palette:#b84850": 1, "palette:#b85838": 1, "palette:#ba8d2a": 1, "palette:#bcb4a4": 1, "palette:#be1e24": 1, "palette:#bfa986": 1, "palette:#bfb8aa": 1, "palette:#c0925c": 1, "palette:#c49c56": 1, "palette:#c4a872": 1, "palette:#c6b88e": 1, "palette:#c83832": 1, "palette:#c8ba94": 1, "palette:#ccc0a0": 1, "palette:#ccc8b8": 1, "palette:#ce6c4a": 1, "palette:#cf3c36": 1, "palette:#cfa22c": 1, "palette:#d0bc9a": 1, "palette:#d4dce4": 1, "palette:#d6ae68": 1, "palette:#d6bc88": 1, "palette:#d7caa0": 1, "palette:#d86268": 1, "palette:#d89a3c": 1, "palette:#d8cba6": 1, "palette:#d8ecf6": 1, "palette:#d8f2f4": 1, "palette:#dc420e": 1, "palette:#dea93e": 1, "palette:#ded3b8": 1, "palette:#e0d2ac": 1, "palette:#e2b638": 1, "palette:#e6323a": 1, "palette:#e6b622": 1, "palette:#e6dbb6": 1, "palette:#eadcf2": 1, "palette:#ebd064": 1, "palette:#ec7c7e": 1, "palette:#ecb254": 1, "palette:#ece6d8": 1, "palette:#eef4fa": 1, "palette:#eef8fa": 1, "palette:#eef8fc": 1, "palette:#efe6d0": 1, "palette:#f2e6c8": 1, "palette:#f2e8c8": 1, "palette:#f4ce64": 1, "palette:#f6f2fa": 1, "palette:#f8da72": 1, "palette:#f8e8e6": 1, "palette:#f8f2e2": 1, "palette:#faf3de": 1, "palette:#fafdff": 1, "palette:#fcfaf2": 1, "palette:#ff8422": 1, "palette:#ffbc44": 1, "palette:#ffd846": 1, "palette:#ffdc58": 1, "palette:#ffe466": 1, "palette:#ffe68e": 1, "palette:#fff298": 1, "palette:#fff4a4": 1, "palette:#fff6cc": 1, "palette:#fffaf0": 1, "palette:#fffaf2": 1, "rule:brass": 14, "rule:bronze": 4, "rule:cannon": 3, "rule:crown": 4, "rule:gold": 21, "rule:iron": 36, "rule:silver": 1},
     "game/world/salvage/shipwreck_salvage_sim.gd": {"noun:wine": 1, "path:fantasy": 1, "rule:bronze": 7, "rule:cannon": 3, "rule:coin": 31, "rule:crown": 25, "rule:florin": 1, "rule:gold": 8, "rule:guild": 1, "rule:iron": 2, "rule:royal": 9, "rule:silver": 6, "rule:sovereign": 1},
