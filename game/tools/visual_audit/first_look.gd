@@ -114,6 +114,8 @@ func _run() -> void:
 		await _walk(v)
 	if _wants("hours"):
 		await _hours(v)
+	if _wants("far"):
+		await _hours(v, true)
 	if _wants("land"):
 		await _land(v)
 	if _wants("yard"):
@@ -368,8 +370,14 @@ func _talk(v: LivingValley) -> void:
 	await _save("73_marta_last_row")
 
 
-func _hours(v: LivingValley) -> void:
-	var views := [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
+## `only=far`: the mountains round the basin from the square, all four ways, through a long lens as the picture tools use
+## (the player's own ends at 400 m, before them).
+func _hours(v: LivingValley, far := false) -> void:
+	var s := Vector3(2.0, 0.0, 5.0)
+	var own_far := v.player_ctrl.cam.far
+	if far:
+		v.player_ctrl.cam.far = 1600.0
+	var views := [["north", s, s + Vector3(0, 0, -50)], ["east", s, s + Vector3(50, 0, 0)], ["south", s, s + Vector3(0, 0, 50)], ["west", s, s + Vector3(-50, 0, 0)]] if far else [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -377,8 +385,9 @@ func _hours(v: LivingValley) -> void:
 	for hs: String in String(_a.hours).split(","):
 		v.atmosphere_rig.set_hour(float(hs))
 		for vw: Array in views:
-			await _stand(v, vw[1], vw[2])
-			await _save("40_hour_%05.2f_%s" % [float(hs), vw[0]])
+			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
+			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
+	v.player_ctrl.cam.far = own_far
 	v.atmosphere_rig.set_hour(18.0, false)
 	v.hud.visible = true
 	if v.hud_orchestrator != null:

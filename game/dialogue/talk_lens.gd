@@ -21,6 +21,7 @@ const OTHER_LENS_M := 0.95                           # nobody else this near the
 const LISTENER_LENS_M := 1.2
 const TOP_M := 0.62                                  # the picture: from this far over the middle of the face...
 const FOOT_M := 0.62                                 # ...to this far under it (the shoulders)
+const FOV_MAX := 84.0
 const WORLD_MASK := 1
 const FACE_LIGHT := 0.8                              # the lens's own small light on the face
 
@@ -99,25 +100,38 @@ func _init() -> void:
 ## way down the screen. The light stands over the lens, on the side the speaker looks to.
 func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top := TOP_M) -> void:
 	_face = face if _face == Vector3.INF else _face.lerp(face, 1.0 - exp(-2.5 * get_process_delta_time()))
-	fov = fov_for(at.distance_to(_face), panel_top, top)
+	fov = fov_of(at, _face, panel_top, top)
 	global_transform = aim(at, _face, panel_top, top)
 	var look := Vector3(sin(face_yaw), 0.0, cos(face_yaw))
 	_key.position = Vector3(0.7 * signf(global_basis.x.dot(look) + 0.0001), 0.45, -0.35)
 
 
-## The lens angle (deg, vertical) that fits `top` (a tall hat or hair needs more than TOP_M) .. FOOT_M into the screen above
-## the panel.
-static func fov_for(dist: float, panel_top: float, top := TOP_M) -> float:
-	return clampf(rad_to_deg(2.0 * atan((top + FOOT_M) / clampf(panel_top, 0.35, 1.0) * 0.5 / maxf(dist, 0.5))), 22.0, 75.0)
+## The tilt and the lens angle (rad) that put `top` over the face (a tall hat or hair needs more than TOP_M) at the top
+## edge and FOOT_M under it at the panel's. Solved, not approximated: near a face a hat stands much higher in the picture
+## than its height over the distance says.
+static func _solve(at: Vector3, face: Vector3, panel_top: float, top: float) -> Vector2:
+	var flat := maxf(Vector2(face.x - at.x, face.z - at.z).length(), 0.3)
+	var up := atan2(face.y + top - at.y, maxf(flat - 0.15, 0.2))             # the hat's near edge
+	var down := atan2(face.y - FOOT_M - at.y, flat)
+	var floor_y := 1.0 - 2.0 * clampf(panel_top, 0.35, 1.0)
+	var lo := deg_to_rad(11.0)
+	var hi := deg_to_rad(FOV_MAX * 0.5)
+	for i in 18:
+		var h := (lo + hi) * 0.5
+		if tan(clampf(down - up + h, -1.5, 1.5)) / tan(h) < floor_y:
+			lo = h
+		else:
+			hi = h
+	return Vector2(up - hi, hi * 2.0)
+
+
+static func fov_of(at: Vector3, face: Vector3, panel_top: float, top := TOP_M) -> float:
+	return rad_to_deg(_solve(at, face, panel_top, top).y)
 
 
 static func aim(at: Vector3, face: Vector3, panel_top: float, top := TOP_M) -> Transform3D:
-	var flat := Vector2(face.x - at.x, face.z - at.z).length()
 	var yaw := atan2(-(face.x - at.x), -(face.z - at.z))
-	var half := tan(deg_to_rad(fov_for(at.distance_to(face), panel_top, top)) * 0.5)
-	var ndc := 1.0 - 2.0 * clampf(panel_top, 0.35, 1.0) * top / (top + FOOT_M)      # where the face belongs, up the screen
-	var pitch := atan2(face.y - at.y, maxf(flat, 0.01)) - atan(ndc * half)
-	return Transform3D(Basis.from_euler(Vector3(pitch, yaw, 0.0)), at)
+	return Transform3D(Basis.from_euler(Vector3(_solve(at, face, panel_top, top).x, yaw, 0.0)), at)
 
 
 ## The place for the lens. `face`: the middle of the speaker's head. `listener`: the listener's head. `body_yaw`: how the
@@ -177,10 +191,10 @@ static func judge(space: PhysicsDirectSpaceState3D, at: Vector3, face: Vector3, 
 		crossed = crossed or _in_line(at, face, h)
 		var dh := at.distance_to(h)
 		if dh < d and dh > 0.1:
-			crowd = maxf(crowd, HEAD_R * 1.8 * (1.0 / dh + 1.0 / d) - (h - at).angle_to(face - at))
+			crowd = maxf(crowd, HEAD_R * 1.5 * (1.0 / dh + 1.0 / d) - (h - at).angle_to(face - at))
 	var dl := at.distance_to(listener)
 	crossed = crossed or _in_line(at, face, listener)
-	var cost := maxf(0.0, off - 40.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 10.0
+	var cost := maxf(0.0, off - 40.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 4.0
 	var out := {"at": at, "face_yaw": fy, "off_face": off, "hidden": 0, "shoulders": 2, "wall_clear": true,
 		"other_near": near, "crossed": crossed, "d": d, "ok": false, "cost": cost}
 	if crossed or near < OTHER_LENS_M or dl < 0.7 or off > OFF_FACE_MAX:

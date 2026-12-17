@@ -2269,7 +2269,7 @@ static func head_top(who: RigActor) -> float:
 	var y := -INF
 	for c: Vector3 in head_corners(who):
 		y = maxf(y, c.y)
-	return clampf(y - face_point(who).y + 0.24, TalkLens.TOP_M, 1.05) if y > -INF else TalkLens.TOP_M
+	return clampf(y - face_point(who).y + 0.10, TalkLens.TOP_M, 1.05) if y > -INF else TalkLens.TOP_M
 
 
 func compose_shot(a: RigActor, n: RigActor) -> Dictionary:
@@ -2449,7 +2449,7 @@ func shot_quality(c: Vector3, _ph: Vector3, _nh: Vector3, a: RigActor, n: RigAct
 	var dn := c.distance_to(nh)
 	var top := head_top(n)
 	var xf := TalkLens.aim(c, nh, TALK_PANEL_TOP, top)
-	var fov := TalkLens.fov_for(dn, TALK_PANEL_TOP, top)
+	var fov := TalkLens.fov_of(c, nh, TALK_PANEL_TOP, top)
 	var nr := screen_box(xf, head_corners(n), fov)
 	var bystander_frac := 0.0
 	var bystander_occludes := 0.0
