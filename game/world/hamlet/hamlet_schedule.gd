@@ -14,6 +14,7 @@ extends RefCounted
 ##   - Meaningful idle facing (hearths, tables, well, stalls, shrine, benches) + seated bench postures.
 ##   - Pure & deterministic, zero singletons, batched via VoxelNav.find_paths().
 
+const _HamletTheme = preload("res://world/hamlet/hamlet_theme.gd")  # building/role groups: theme data
 const LEG_NAMES := ["home_to_work", "work_to_market", "market_to_home"]
 const DAY_SECONDS := 480.0        # 8-minute canonical cycle so realistic 1.18-1.52 m/s road walks never clamp
 const VOX_PER_M := 16.0
@@ -71,7 +72,7 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 		elif kind in [&"standing", &"rebuilt"] and not is_abn:
 			if btype == "farmstead":
 				active_farms.append(rec)
-			if btype in ["smithy", "smithy_house", "shop_house", "trading_post", "general_store", "cottage", "farmstead", "longhouse"]:
+			if _HamletTheme.building_in("workplace", btype):
 				active_crafts.append(rec)
 
 	var res_list: Array = residents_info.get("residents", [])
@@ -701,7 +702,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 	all_excl.append_array(res_work)
 
 	# Assign elders, priests, or resting residents to available wooden green benches (1 resident per bench).
-	var want_bench: bool = (r.get("age_band", &"adult") == &"elder" or r.role in [&"priest", &"elder", &"scholar", &"weaver"] or (ri % 6 == 2))
+	var want_bench: bool = (r.get("age_band", &"adult") == &"elder" or _HamletTheme.role_in("bench", r.role) or (ri % 6 == 2))
 	if want_bench:
 		for bi in bench_spots.size():
 			if bench_used[bi] == 1:
@@ -753,7 +754,7 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 	var sep := STAND_MIN_SEP if reserve_stands else 0.0
 
 	# 1. Priests tend the wayside shrine (each priest gets a distinct stand facing the shrine).
-	if role == &"priest" and not shrine_rec.is_empty():
+	if _HamletTheme.role_in("shrine_keeper", role) and not shrine_rec.is_empty():
 		var sp := HamletNav.pick_exterior_stand(nav, shrine_rec, hub, idx, agent, excl_w, sep, avoid_rects)
 		if sp != Vector3.INF:
 			return {
@@ -853,9 +854,10 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 	for cr: Dictionary in active_crafts:
 		if int(cr.slot) != home_slot and not craft_pool.has(cr):
 			craft_pool.append(cr)
+	var first_types := _HamletTheme.building_group("workplace_first")
 	craft_pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var a_farm := 0 if String(a.get("type", "")) in ["farmstead", "smithy", "smithy_house", "shop_house"] else 1
-		var b_farm := 0 if String(b.get("type", "")) in ["farmstead", "smithy", "smithy_house", "shop_house"] else 1
+		var a_farm := 0 if String(a.get("type", "")) in first_types else 1
+		var b_farm := 0 if String(b.get("type", "")) in first_types else 1
 		if a_farm != b_farm:
 			return a_farm < b_farm
 		var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))

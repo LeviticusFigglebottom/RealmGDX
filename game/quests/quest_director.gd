@@ -11,6 +11,7 @@ const _QuestData = preload("res://quests/quest_data.gd")
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
+const _ThemeData = preload("res://themes/theme_data.gd")
 const _Rng = preload("res://core/rng.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
 
@@ -41,74 +42,9 @@ const SITUATION_DEFAULT_DEED := {
 	"missing_person": "Rescue",
 }
 
-const COMPLICATION_TITLES := {
-	"shortage:feud": "Accusations of Hoarding",
-	"shortage:heresy": "Doomsday Preacher",
-	"shortage:threat": "Desperate Brigands",
-	"feud:debt": "Hired Muscle on Credit",
-	"feud:threat": "Sellswords Gone Rogue",
-	"feud:missing_person": "Runaway Heirs",
-	"threat:missing_person": "Taken in the Raid",
-	"threat:plot_forming": "Hidden Patron",
-	"threat:shortage": "Raided Stores",
-	"debt:feud": "Bitter Seizure",
-	"debt:missing_person": "Debtor in Flight",
-	"debt:lost_item": "Heirloom Sold On",
-	"missing_person:threat": "Tracks to a Lair",
-	"missing_person:feud": "Elopement & Bad Blood",
-	"missing_person:heresy": "Chalk on the Lintel",
-	"caravan_missing:threat": "Raiders Holding the Road",
-	"caravan_missing:shortage": "Empty Market Stalls",
-	"caravan_missing:debt": "Creditors at the Gate",
-}
-
-const COMPLICATION_PROSE := {
-	"shortage:feud": "Hungry households in #place# accuse the local merchants of hoarding #good#, and tempers are flaring in the market.",
-	"shortage:heresy": "A wandering preacher in #place# declares the empty stores are heaven's judgment, drawing a restless crowd.",
-	"shortage:threat": "Desperate folk driven out by the shortage have set up a brigand camp along the road outside #place#.",
-	"feud:debt": "One of the feuding houses in #place# has fallen deep into debt to hire armed kinsmen.",
-	"feud:threat": "The hired blades brought into #place# for the feud have begun preying on travellers along the road.",
-	"feud:missing_person": "A child of one feuding house has vanished from #place# — folk whisper they slipped away with kin from the rival hearth.",
-	"threat:missing_person": "During the latest raid near #place#, the attackers carried off a local townsfolk into the hills.",
-	"threat:plot_forming": "Captured supplies bear a lordly wax seal — someone of high rank is secretly funding the raiders troubling #place#.",
-	"threat:shortage": "Raiders struck the outlying barns and herds of #place#, leaving the town's stores dangerously thin.",
-	"debt:feud": "Bailiffs moving to seize collateral in #place# have turned a ledger dispute into open hostility between two households.",
-	"debt:missing_person": "Pressed past endurance by creditors, #debtor# has slipped out of #place# under cover of night.",
-	"debt:lost_item": "The pawned heirloom pledged in #place# has already been sold on to a passing pedlar.",
-	"missing_person:threat": "Lantern searchers outside #place# found fresh tracks leading straight toward a hostile camp beyond the ridge.",
-	"missing_person:feud": "Rumour spreads through #place# that #subject# fled willingly with a rival's kin, sparking bitter accusations between both families.",
-	"missing_person:heresy": "Strange chalk marks left near #subject#'s threshold point toward a secretive gathering outside #place#.",
-	"caravan_missing:threat": "The highwaymen who took #giver#'s wagons have entrenched themselves along the #origin# road, threatening all traffic to #goal#.",
-	"caravan_missing:shortage": "With #giver#'s cargo of #good# overdue from #origin#, market stalls in #goal# are beginning to run dry.",
-	"caravan_missing:debt": "With the wagons still unaccounted for, #giver#'s creditors in #goal# are pressing hard for repayment.",
-}
-
-const FALLBACK_BEAT_PROSE := {
-	"sympathetic_target.hook": "Smoke rises above the trees near #place#, and the watch warns that raiders are watching the road.",
-	"cursed_item.choice": "You weigh what to do with the blighted keepsake: hand it over as promised, seek a shrine to lift the hex, keep its strange power, or bury it deep.",
-	"doesnt_want_found.choice": "Now that you have found #subject#, the choice is yours: bring them home against their will, carry back the plain truth, tell a kind lie, or mend the rift.",
-	"double_hire.hire_A": "#subject0# draws you aside in #place# and presses silver into your palm to tip the quarrel their way.",
-	"hidden_culprit.choice": "With the hoarded stores uncovered in #place#, you must decide whether to expose the culprit to the #official#, throw the barn open to the crowd, demand hush money, or put the storehouse to the torch.",
-	"ticking_hostage.exchange": "At the appointed meeting ground outside #place#, you can pay the ransom, draw steel, or gamble on a clever ruse.",
-	"rival_adventurer.outcome": "Either #rival# beats you to the prize and boasts of it in every tavern of #place#, or you finish first and settle the score between you.",
-	"too_late_already.salvage": "The first blow has already fallen near #place#, yet what remains can still be saved if you act before dusk.",
-	"old_debt_old_wound.choice": "Returning the lost keepsake or speaking an honest apology at the old graveside could lay both grievances to rest at once.",
-	"love_across_lines.wedding_or_flight": "Bless their match and both families in #place# may yet share a feast table; force them to flee and both hearths will search the roads in grief.",
-	"the_price_of_mercy.return": "The soul you spared remembers your face on the roads around #place#, whether in gratitude, relapse, or bitter reckoning.",
-	"weather_turns.matter_answer": "The turning weather blocks the easy road to #place# — you must cross the flooded ford, cut through snowdrifts, douse the smouldering peat, or wait out the gale under cover.",
-	"ambition_ladder.return_favour": "Once raised to higher standing in #place#, your patron will either remember your service with favour or conveniently forget who opened the door.",
-	"the_informant.deal": "The informant asks a small favour in return for what they know — though whether their word holds true depends on how much honesty sits behind their smile.",
-	"the_last_heir.choice": "With the hidden claimant found near #place#, you can proclaim their birthright, guard their quiet life in secret, or sell the truth to their rivals.",
-	"siege_supply.ask": "Slip food, medicine, or urgent word past the cordon before the defenders of #place# break.",
-	"siege_supply.inside": "Inside the walls of #place#, lean rations show on every face; every sack brought through buys the town another week.",
-	"relic_chain.second_holder": "The next owner prizes the heirloom too dearly to part with it lightly — unless it was already pawned or laid to rest in the churchyard.",
-	"contest_champion.result": "Win cleanly on the green at #place# and the crowd cheers your name; fall short and the champion buys the next round; get caught cheating and the stocks await.",
-	"contest.result": "When the final bout ends at #place#, the judge awards the prize before the crowd — unless a rigged bout sends the culprit to the pillory.",
-	"dawn_execution.cell_visit": "In the cold lock-up of #place#, #condemned# speaks with bitter defiance, quiet remorse, or a secret worth hearing before dawn.",
-	"the_quiet_cult.choice": "By the standing stones outside #place#, you must decide whether to break up the rite, name the participants in town, steer them toward harmless ways, or step into the circle.",
-	"body_snatcher.choice": "In the cellar at #place#, you can expose the physician, return the dead in silence, or broker a lawful arrangement through the #official#.",
-	"gibbet_debt.choice": "At the crossroads outside #place#, you can settle the balance, cut down the dead under cover of dark, shame the creditor publicly, or petition the lord for mercy.",
-}
+## Stand-in complication titles/prose, fallback beat prose and fixed bindings are theme data:
+## data/themes/<theme>/quests/director_prose.json, read through ThemeData (see _prose()).
+const DIRECTOR_PROSE_REL := "quests/director_prose.json"
 
 var data: _QuestData
 var world_seed: int = 1
@@ -126,6 +62,12 @@ var _slot_pending_seq: Dictionary = {}  # player_slot: int -> last submitted seq
 var _slot_actor_names: Dictionary = {}  # player_slot: int -> last known actor name: String
 var _last_command_results: Dictionary = {} # player_slot: int -> last CommandBus result Dictionary
 var _last_sync_tick: int = 0
+
+
+## One table of the active theme's director prose (shared; do not change it).
+static func _prose(key: String) -> Dictionary:
+	var v: Variant = _ThemeData.table(DIRECTOR_PROSE_REL).get(key, {})
+	return v if v is Dictionary else {}
 
 
 func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
@@ -695,7 +637,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"anatomist": subj1,
 		"accused": subj0,
 		"judge": official_name,
-		"prize": "silver",
+		"prize": String(_prose("bindings").get("prize", "")),
 	}
 
 	# Render localized surface forms
@@ -799,7 +741,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 					is_diegetic = not raw_bline.is_empty()
 		if raw_bline.is_empty():
 			var fb_key := "%s.%s" % [template_id, bid]
-			raw_bline = String(FALLBACK_BEAT_PROSE.get(fb_key, "Word spreads through #place# as events unfold."))
+			raw_bline = String(_prose("fallback_beat_prose").get(fb_key, "Word spreads through #place# as events unfold."))
 			is_diegetic = true
 		var b_res := _QuestData.render_text(raw_bline, bindings)
 		var b_txt := _ChronicleFormat.capitalize_sentences(String(b_res["text"]))
@@ -825,8 +767,8 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 			var comp_kind := String(comp_def.get("kind", ""))
 			var comp_when := String(comp_def.get("when", "boil"))
 			var comp_key := "%s:%s" % [sit_kind, comp_kind]
-			var comp_title := String(COMPLICATION_TITLES.get(comp_key, comp_kind.replace("_", " ").capitalize()))
-			var comp_raw := String(COMPLICATION_PROSE.get(comp_key, "Fresh trouble stirs in #place# as conditions worsen."))
+			var comp_title := String(_prose("complication_titles").get(comp_key, comp_kind.replace("_", " ").capitalize()))
+			var comp_raw := String(_prose("complication_prose").get(comp_key, "Fresh trouble stirs in #place# as conditions worsen."))
 			var comp_rendered := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(comp_raw, bindings)["text"]))
 			var comp_active := midpoint_crossed and (ci == chosen_idx)
 			var comp_entry := {

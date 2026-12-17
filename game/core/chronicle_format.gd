@@ -6,6 +6,8 @@ extends RefCounted
 ## without altering authoritative Chronicle data.
 ## ZERO RNG; ZERO player singletons; ZERO var_to_bytes.
 
+const _ThemeData = preload("res://themes/theme_data.gd")
+
 const TICKS_PER_HOUR := 60
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
@@ -21,62 +23,26 @@ const CLI_TAGS: Array[String] = [
 	"SITUATION", "RECOGNISE", "FIREBREAK", "RECONCILE",
 	"MARRIAGE",
 	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",
-	"MUTINY", "CRISIS", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",
-	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",
+	"MUTINY", "CRISIS", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",  # theme-lint: ok (compiled chronicle tokens, not shown; labels are theme data)
+	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",  # theme-lint: ok (compiled chronicle tokens)
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
 	"WAR", "ORE",
 ]
 
-const TAG_LABELS := {
-	"WAR": "War",
-	"PEACE": "Peace",
-	"MUTINY": "Mutiny",
-	"RECOGNISE": "Treaty",
-	"FALL": "Fall",
-	"ANNEX": "Annexed",
-	"CAPTURE": "Capture",
-	"BATTLE": "Battle",
-	"CROWN": "Crown",
-	"CRISIS": "Crisis",
-	"PLOT": "Plot",
-	"GALLOWS": "Gallows",
-	"EXILE": "Exile",
-	"PLAGUE": "Plague",
-	"DROUGHT": "Drought",
-	"FAMINE": "Famine",
-	"DEATH": "Death",
-	"FALLEN": "Fallen",
-	"COURT": "Court",
-	"NUDGE": "Nudge",
-	"MARRIAGE": "Marriage",
-	"PACT": "Pact",
-	"BIRTH": "Birth",
-	"FIRE": "Fire",
-	"BUCKETS": "Fire Watch",
-	"FIREBREAK": "Firebreak",
-	"FIRE OUT": "Fire Out",
-	"BURNED": "Burned",
-	"REBUILT": "Rebuilt",
-	"CHARTER": "Charter",
-	"FEALTY": "Fealty",
-	"SACK": "Sack",
-	"RAID": "Raid",
-	"RISE": "Rise",
-	"GROWTH": "Growth",
-	"ORE": "Ore",
-	"PRICES": "Prices",
-	"DEED": "Deed",
-	"SITUATION": "Situation",
-	"CLEARED": "Cleared",
-	"THREAT": "Threat",
-	"CARAVAN": "Caravan",
-	"RECONCILE": "Reconciled",
-	"FEUD": "Feud",
-	"DEBT": "Debt",
-	"MISSING": "Missing",
-	"PLAYER": "Traveller",
-	"EVENT": "Event",
+## Player-facing tag labels ("CROWN" -> "Crown") are theme data: data/themes/<theme>/chronicle/tags.json, read
+## through ThemeData (tag_labels()).
+const TAG_LABELS_REL := "chronicle/tags.json"
+## Used only when no theme ships the table (a test's bare data root): the theme-neutral labels that differ
+## from the capitalised tag. Every other tag shows capitalised.
+const NEUTRAL_TAG_LABELS := {
+	"RECOGNISE": "Treaty", "ANNEX": "Annexed", "BUCKETS": "Fire Watch", "RECONCILE": "Reconciled", "PLAYER": "Traveller",
 }
+
+
+## The active theme's tag -> label table (shared; do not change it).
+static func tag_labels() -> Dictionary:
+	var v: Variant = _ThemeData.table(TAG_LABELS_REL).get("labels", {})
+	return v if v is Dictionary and not (v as Dictionary).is_empty() else NEUTRAL_TAG_LABELS
 
 
 static func ordinal(n: int) -> String:
@@ -235,7 +201,7 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 	if tag == "SITUATION":
 		body = _humanize_situation_event_body(body)
 	body = capitalize_first(body)
-	var tag_label := String(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else ""
+	var tag_label := String(tag_labels().get(tag, tag.capitalize())) if not tag.is_empty() else ""
 	var display := body
 	if not tag_label.is_empty() and tag != "SITUATION":
 		display = "[%s] %s" % [tag_label, body]

@@ -1,0 +1,45 @@
+extends RefCounted
+## The active theme's hamlet vocabulary for the hamlet planners: which building type ids are a smith's, a
+## merchant's, a farm, a workplace; the cottage and spouse role draws; roles that rank up, sit on benches or
+## tend the shrine; given-name hints. Read from data/themes/<theme>/structures/hamlet_roles.json through
+## ThemeData (docs/prod/theme/AUDIT.md finding 19), so a theme with a `pit_dwelling` or a `knapper_hut` tells the
+## planners what those buildings are without a code edit. Lists keep the file's order (seeded picks index them).
+## Pure: no RNG, no player state. Preload it (`const _HamletTheme = preload("res://world/hamlet/hamlet_theme.gd")`).
+
+const _ThemeData = preload("res://themes/theme_data.gd")
+const REL := "structures/hamlet_roles.json"
+
+
+static func _section(key: String) -> Dictionary:
+	var v: Variant = _ThemeData.table(REL).get(key, {})
+	return v if v is Dictionary else {}
+
+
+## Building type ids (Strings) in `group` (smith, merchant, farm, workplace, workplace_first, notable_home_fallback).
+static func building_group(group: String) -> Array:
+	var v: Variant = _section("building_groups").get(group, [])
+	return v if v is Array else []
+
+
+static func building_in(group: String, btype: String) -> bool:
+	return building_group(group).has(btype)
+
+
+## Resident roles (StringNames) in `group` (cottage, spouse, rank_up, bench, shrine_keeper).
+static func resident_roles(group: String) -> Array:
+	var out: Array = []
+	var v: Variant = _section("resident_roles").get(group, [])
+	if v is Array:
+		for r: Variant in v:
+			out.append(StringName(String(r)))
+	return out
+
+
+static func role_in(group: String, role: StringName) -> bool:
+	return resident_roles(group).has(role)
+
+
+## Lower-case given-name starts read as female.
+static func female_name_hints() -> Array:
+	var v: Variant = _ThemeData.table(REL).get("female_name_hints", [])
+	return v if v is Array else []

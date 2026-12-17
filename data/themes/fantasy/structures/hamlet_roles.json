@@ -1,0 +1,101 @@
+{
+ "format": "realm-theme-hamlet-roles/1",
+ "theme": "fantasy",
+ "doc": "How the hamlet planners (HamletResidents, HamletSchedule via game/world/hamlet/hamlet_theme.gd) read this theme's building types and resident roles. building_groups: which building type ids count as a smith's, a merchant's or a farm household, a workplace, a notable's fallback home. resident_roles: the cottage and spouse role draws (order matters: seeded picks index them), roles that rank one wealth band up, roles that sit on benches, roles that tend the shrine. female_name_hints: given-name starts read as female. Moved out of the hamlet planners (docs/prod/theme/AUDIT.md finding 19).",
+ "building_groups": {
+  "notable_home_fallback": [
+   "wayside_shrine",
+   "cottage",
+   "farmstead",
+   "longhouse",
+   "townhouse",
+   "well"
+  ],
+  "smith": [
+   "smithy",
+   "smithy_house"
+  ],
+  "merchant": [
+   "shop_house",
+   "trading_post",
+   "general_store"
+  ],
+  "farm": [
+   "farmstead",
+   "longhouse",
+   "croft"
+  ],
+  "workplace": [
+   "smithy",
+   "smithy_house",
+   "shop_house",
+   "trading_post",
+   "general_store",
+   "cottage",
+   "farmstead",
+   "longhouse"
+  ],
+  "workplace_first": [
+   "farmstead",
+   "smithy",
+   "smithy_house",
+   "shop_house"
+  ]
+ },
+ "resident_roles": {
+  "cottage": [
+   "farmer",
+   "baker",
+   "artisan",
+   "woodcutter",
+   "hunter",
+   "healer",
+   "bard",
+   "fisher"
+  ],
+  "spouse": [
+   "baker",
+   "artisan",
+   "farmer",
+   "healer",
+   "merchant"
+  ],
+  "rank_up": [
+   "priest",
+   "noble",
+   "official"
+  ],
+  "bench": [
+   "priest",
+   "elder",
+   "scholar",
+   "weaver"
+  ],
+  "shrine_keeper": [
+   "priest"
+  ]
+ },
+ "female_name_hints": [
+  "thora",
+  "brana",
+  "maud",
+  "aelf",
+  "alda",
+  "astrid",
+  "bryn",
+  "dora",
+  "edda",
+  "elena",
+  "freya",
+  "gwen",
+  "helga",
+  "hilda",
+  "ingrid",
+  "mira",
+  "nora",
+  "olga",
+  "runa",
+  "signe",
+  "vera"
+ ]
+}

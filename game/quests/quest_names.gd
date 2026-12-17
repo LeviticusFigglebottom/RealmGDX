@@ -7,19 +7,8 @@ extends RefCounted
 const _ThemeData = preload("res://themes/theme_data.gd")
 const REL := "quests/names.json"
 
-static var _cache: Dictionary = {}
-static var _cache_theme := ""
-
-
 static func _doc() -> Dictionary:
-	var tid := _ThemeData.active_id()
-	if _cache_theme != tid:
-		var raw: Variant = _ThemeData.load_json(REL)
-		_cache = raw if raw is Dictionary else {}
-		_cache_theme = tid
-		if _cache.is_empty():
-			push_warning("QuestNames: no %s for theme '%s'" % [REL, tid])
-	return _cache
+	return _ThemeData.table(REL)
 
 
 static func _list(key: String) -> Array:
@@ -50,5 +39,4 @@ static func female_given_names() -> Array:
 
 
 static func clear_cache() -> void:
-	_cache = {}
-	_cache_theme = ""
+	_ThemeData.clear_cache()

@@ -14,6 +14,11 @@ extends RefCounted
 const DEFAULT_ID := "fantasy"  # theme-lint: ok (the one home of the default theme id; schema.json "theme")
 
 static var _active := DEFAULT_ID
+## theme id -> folder laid out like `data/themes/<id>/`, read ahead of the data root. The slot the layered
+## resolver fills for a pack's theme folder; headless tests point it at a fixture (themes/tests/fixtures/).
+static var _pack_roots: Dictionary = {}
+static var _tables: Dictionary = {}       # "<theme>|<data root>|<sub>" -> parsed document (cached_json)
+static var _lock := Mutex.new()           # cached_json may be reached from planner worker tasks
 
 
 ## The active theme id ("fantasy" unless a session chose another).
@@ -63,7 +68,13 @@ static func resolve_rel(sub: String, base_dir: String = "") -> String:
 
 ## Loads `<sub>` from the active theme (falling back to the default theme) via `DataRoot.load_json`.
 static func load_json(sub: String) -> Variant:
-	var v: Variant = DataRoot.load_json(rel(sub))
+	var v: Variant = null
+	var root := String(_pack_roots.get(_active, ""))
+	if root != "":
+		v = DataRoot.load_json(root.path_join(sub.trim_prefix("/")))
+		if v != null:
+			return v
+	v = DataRoot.load_json(rel(sub))
 	if v == null and _active != DEFAULT_ID:
 		v = DataRoot.load_json(rel(sub, DEFAULT_ID))
 	return v
@@ -72,3 +83,43 @@ static func load_json(sub: String) -> Variant:
 ## Absolute folder for `<sub>` (e.g. "ui"), with the same fallback as `resolve_rel`.
 static func dir_path(sub: String) -> String:
 	return DataRoot.path(resolve_rel(sub))
+
+
+## `load_json(sub)` parsed once per theme and shared: callers read it, never change it. Planner tables
+## (quest resolution branches, chronicle tag labels...) come through here.
+static func cached_json(sub: String) -> Variant:
+	var key := "%s|%s|%s" % [_active, DataRoot.dir(), sub]
+	_lock.lock()
+	if not _tables.has(key):
+		var v: Variant = load_json(sub)
+		if v == null:
+			push_warning("ThemeData: no %s for theme '%s'" % [sub, _active])
+		_tables[key] = v
+	var res: Variant = _tables[key]
+	_lock.unlock()
+	return res
+
+
+## `cached_json(sub)` when it is a Dictionary, else {}.
+static func table(sub: String) -> Dictionary:
+	var v: Variant = cached_json(sub)
+	return v if v is Dictionary else {}
+
+
+## Serves theme `theme_id`'s documents from `dir` (a folder laid out like data/themes/<id>/) ahead of the
+## data root; "" removes it. Clears the cached tables.
+static func set_pack_root(theme_id: String, dir: String) -> void:
+	var t := normalize(theme_id)
+	_lock.lock()
+	if dir.strip_edges() == "":
+		_pack_roots.erase(t)
+	else:
+		_pack_roots[t] = dir.strip_edges()
+	_tables.clear()
+	_lock.unlock()
+
+
+static func clear_cache() -> void:
+	_lock.lock()
+	_tables.clear()
+	_lock.unlock()

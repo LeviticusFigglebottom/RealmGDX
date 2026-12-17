@@ -14,10 +14,9 @@ extends RefCounted
 ##   - Pure deterministic function of `(hamlet, opts)`: zero singletons, zero unseeded global RNG.
 
 const WEALTH_NAMES := [&"poor", &"common", &"wealthy", &"noble"]
-const COTTAGE_ROLES := [&"farmer", &"baker", &"artisan", &"woodcutter", &"hunter", &"healer", &"bard", &"fisher"]
-const SPOUSE_ROLES := [&"baker", &"artisan", &"farmer", &"healer", &"merchant"]
-const FEMALE_HINTS := ["thora", "brana", "maud", "aelf", "alda", "astrid", "bryn", "dora", "edda", "elena",
-		"freya", "gwen", "helga", "hilda", "ingrid", "mira", "nora", "olga", "runa", "signe", "vera"]
+## Cottage/spouse role draws, role groups, building groups and given-name hints are theme data
+## (data/themes/<theme>/structures/hamlet_roles.json, read through hamlet_theme.gd).
+const _HamletTheme = preload("res://world/hamlet/hamlet_theme.gd")
 const WOUND_BURN_SCARS := 1 << 9
 
 
@@ -260,7 +259,7 @@ static func populate(hamlet: Dictionary, opts := {}) -> Dictionary:
 	for rec: Dictionary in placed:
 		var st_f: Dictionary = rec.get("state", {})
 		if st_f.get("kind", &"standing") != &"cleared" and not rec.get("info", {}).is_empty():
-			if String(rec.get("type", "")) in ["wayside_shrine", "cottage", "farmstead", "longhouse", "townhouse", "well"]:
+			if _HamletTheme.building_in("notable_home_fallback", String(rec.get("type", ""))):
 				fallback_slot = int(rec.slot)
 				if String(rec.get("type", "")) != "well":
 					break
@@ -272,7 +271,7 @@ static func populate(hamlet: Dictionary, opts := {}) -> Dictionary:
 		var page := int(np.get("age", 35))
 		var age_band := _age_band(page)
 		var psex := _guess_sex(pname, pid)
-		var pwealth: StringName = WEALTH_NAMES[clampi(site_wealth + (1 if prole in [&"priest", &"noble", &"official"] else 0), 0, 3)]
+		var pwealth: StringName = WEALTH_NAMES[clampi(site_wealth + (1 if _HamletTheme.role_in("rank_up", prole) else 0), 0, 3)]
 		var home_slot := fallback_slot
 		var home_storeys := 1
 		if not occupied.is_empty():
@@ -402,11 +401,11 @@ static func _building_bed_capacity(rec: Dictionary) -> int:
 static func _household_role(rec: Dictionary, plan: BuildingPlan, rng: _ResDraw, biome := &"temperate_meadow") -> StringName:
 	var allow_fisher := CottageGrammar._is_water_biome(biome)
 	var btype := String(rec.get("type", "cottage"))
-	if btype in ["smithy", "smithy_house"]:
+	if _HamletTheme.building_in("smith", btype):
 		return &"smith"
-	if btype in ["shop_house", "trading_post", "general_store"]:
+	if _HamletTheme.building_in("merchant", btype):
 		return &"merchant"
-	if btype in ["farmstead", "longhouse", "croft"]:
+	if _HamletTheme.building_in("farm", btype):
 		return &"farmer" if rng.chance(&"farm_r", 0.8) else &"herder"
 	if plan != null and plan.interior is Dictionary and plan.interior.has("role"):
 		var ir := StringName(String(plan.interior.role))
@@ -419,7 +418,7 @@ static func _household_role(rec: Dictionary, plan: BuildingPlan, rng: _ResDraw, 
 		if ir in [&"farmer", &"smith", &"baker", &"fisher"]:
 			return ir
 	var roles: Array = []
-	for r_opt: StringName in COTTAGE_ROLES:
+	for r_opt: StringName in _HamletTheme.resident_roles("cottage"):
 		if r_opt == &"fisher" and not allow_fisher:
 			continue
 		roles.append(r_opt)
@@ -431,7 +430,7 @@ static func _spouse_role(head_role: StringName, rng: _ResDraw) -> StringName:
 		return &"farmer" if rng.chance(&"sp_farm", 0.5) else &"baker"
 	if head_role == &"smith":
 		return &"artisan"
-	return rng.pick(&"sp_role", SPOUSE_ROLES)
+	return rng.pick(&"sp_role", _HamletTheme.resident_roles("spouse"))
 
 
 static func _age_band(age_years: int) -> StringName:
@@ -446,7 +445,7 @@ static func _age_band(age_years: int) -> StringName:
 
 static func _guess_sex(pname: String, pid: int) -> StringName:
 	var first := pname.get_slice(" ", 0).to_lower()
-	for hint: String in FEMALE_HINTS:
+	for hint: String in _HamletTheme.female_name_hints():
 		if first == hint or first.begins_with(hint):
 			return &"f"
 	return &"m" if _ResDraw.new(pid).chance(&"notable_sex", 0.5) else &"f"
