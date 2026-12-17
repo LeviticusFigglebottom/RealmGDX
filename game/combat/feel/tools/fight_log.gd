@@ -74,6 +74,9 @@ func _initialize() -> void:
 		match kv[0]:
 			"enc":
 				_encs = kv[1].split(",", false)
+				var sorted := Array(_encs)
+				sorted.sort_custom(func(x: String, y: String) -> bool: return int(x in ["crypt", "goblins", "spider"]) < int(y in ["crypt", "goblins", "spider"]))
+				_encs = PackedStringArray(sorted)      # the barrow's fights last: nobody walks back out
 				_enc = _encs[0]
 			"policy":
 				_policies.assign(["careless", "new", "skilled"] if kv[1] == "all" else [kv[1]])

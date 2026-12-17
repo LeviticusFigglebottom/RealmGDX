@@ -79,6 +79,8 @@ const LOCK_ROOM_EVERY_S := 0.2
 const LOCK_ROOM_ANGLES: Array[float] = [0.50, 0.15, 0.95, 1.40, 1.85]
 const LOCK_ROOM_PITCHES: Array[float] = [-0.30, -0.62, -0.88]
 const LOCK_ROOM_BOOMS: Array[float] = [3.2, 2.3, 1.7]
+const LOCK_ROOM_HOLD_S := 1.6
+const LOCK_ROOM_YAW_RATE := 2.4           # rad/s: in a small room the view walks round, it never whips
 const LOCK_ROOM_FOV_ADD := 9.0
 const LOCK_ROOM_PIVOT_ADD := 0.22          # ... and looks over his head, not through it
 const LOCK_PITCH_MIN := -0.60
@@ -170,6 +172,7 @@ var _lock_angle := LOCK_SIDE_ANGLE        # P3: the locked camera's angle off th
 var _lock_side := 1.0                     # ... and which side of it the chosen angle is on
 var _lock_pitch_add := 0.0
 var _lock_tight_dist := 3.2
+var _lock_held_s := 0.0
 var _lock_room_t := 0.0
 var lock_tight := false                   # the room is too small for the usual angle
 var _tp_head_hidden := false
@@ -988,7 +991,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var look := (flat / dist).rotated(Vector3.UP, _lock_angle * _lock_side)
 	var want_yaw := atan2(-look.x, -look.z)
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
-	var step := LOCK_YAW_RATE * eff_dt
+	var step := (LOCK_ROOM_YAW_RATE if lock_tight else LOCK_YAW_RATE) * eff_dt
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1001,6 +1004,10 @@ func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt:
 	if _lock_room_t > 0.0 and eff_dt > 0.0:
 		return
 	_lock_room_t = LOCK_ROOM_EVERY_S
+	_lock_held_s += LOCK_ROOM_EVERY_S
+	var now := Vector3(_lock_angle * _lock_side, LOCK_PITCH + _lock_pitch_add, _lock_tight_dist)
+	if lock_tight and _lock_held_s < LOCK_ROOM_HOLD_S and minf(_lock_room(body_origin, to_foe, now.x, now.y), now.z) > 1.1:
+		return                                  # a view once taken is kept a while: the fight moves, not the camera
 	var usual := _lock_room(body_origin, to_foe, LOCK_SIDE_ANGLE * lock.side_sign, LOCK_PITCH)
 	if usual >= LOCK_ROOM_M + (0.5 if lock_tight else 0.0):
 		lock_tight = false
@@ -1011,16 +1018,18 @@ func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt:
 	var kept := _lock_angle * _lock_side
 	var kept_pitch := LOCK_PITCH + _lock_pitch_add
 	var best := Vector3(kept, kept_pitch, _lock_tight_dist)
-	var best_score := _lock_view_score(body_origin, to_foe, dist, best, kept) + 0.6 if lock_tight else -INF
+	var best_score := _lock_view_score(body_origin, to_foe, dist, best) + 1.0 if lock_tight else -INF
 	for p: float in LOCK_ROOM_PITCHES:
 		for a: float in LOCK_ROOM_ANGLES:
 			for side: float in [lock.side_sign, -lock.side_sign]:
 				for far: float in LOCK_ROOM_BOOMS:
 					var v := Vector3(a * side, p, far)
-					var score := _lock_view_score(body_origin, to_foe, dist, v, kept)
+					var score := _lock_view_score(body_origin, to_foe, dist, v)
 					if score > best_score:
 						best_score = score
 						best = v
+	if not lock_tight or not best.is_equal_approx(Vector3(kept, kept_pitch, _lock_tight_dist)):
+		_lock_held_s = 0.0
 	lock_tight = true
 	_lock_side = 1.0 if best.x >= 0.0 else -1.0
 	_lock_angle = absf(best.x)
@@ -1030,16 +1039,17 @@ func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt:
 
 ## How good a view of the fight the lens has from `v` = (angle off the hero-foe line, pitch, boom): room behind the
 ## hero first, then the foe clear of the hero's own body, a frame that is not half wall (a lens down a passage),
-## and last the usual angle, a level look and no swing to the other side.
-func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vector3, kept: float) -> float:
+## and last the usual angle, a level look and as little turning of the view as will do.
+func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vector3) -> float:
 	var room := minf(_lock_room(body_origin, to_foe, v.x, v.y), v.z)
-	var score := room - absf(absf(v.x) - LOCK_SIDE_ANGLE) * 0.3 - absf(v.y - LOCK_PITCH) * 0.5 - absf(v.x - kept) * 0.15
 	var look := to_foe.rotated(Vector3.UP, v.x)
+	var turn := absf(angle_difference(cam_yaw, atan2(-look.x, -look.z)))
+	var score := room - maxf(0.0, 1.5 - room) * 3.0 - absf(absf(v.x) - LOCK_SIDE_ANGLE) * 0.3 - absf(v.y - LOCK_PITCH) * 0.8 - turn * 0.5
 	var cb := Basis.from_euler(Vector3(v.y, atan2(-look.x, -look.z), 0.0))
 	var lens := body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0) + cb.z * room
-	var foe := body_origin + to_foe * dist + Vector3(0.0, 1.0, 0.0)
+	var foe := body_origin + to_foe * dist + Vector3(0.0, 0.7, 0.0)
 	var near := Geometry3D.get_closest_points_between_segments(lens, foe, body_origin + Vector3(0.0, 0.3, 0.0), body_origin + Vector3(0.0, 1.5, 0.0))
-	score -= clampf(1.0 - near[0].distance_to(near[1]) / 0.5, 0.0, 1.0) * 1.6
+	score -= clampf(1.0 - near[0].distance_to(near[1]) / 0.6, 0.0, 1.0) * 2.8
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0
@@ -1047,7 +1057,7 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 		var q := PhysicsRayQueryParameters3D.create(lens, lens + (-cb.z).rotated(cb.y, deg_to_rad(deg)) * 3.0, _tp_probe_query.collision_mask, _tp_probe_query.exclude)
 		var hit := space.intersect_ray(q)
 		open += 3.0 if hit.is_empty() else lens.distance_to(hit["position"] as Vector3)
-	return score + open / 12.0 * 3.0
+	return score + open / 12.0 * 2.0
 
 
 ## Metres the lens can stand behind the hero when it looks along the hero-foe line turned by `ang`, at `pitch`.

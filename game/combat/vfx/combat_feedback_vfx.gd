@@ -134,7 +134,7 @@ func _init() -> void:
 	_overlay_mat = StandardMaterial3D.new()
 	_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.62)
+	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.4)
 	_overlay_mat.disable_receive_shadows = true
 
 

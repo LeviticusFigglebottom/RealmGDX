@@ -704,6 +704,33 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 	for rec: Dictionary in occupants:
 		if _step_one(rec, rows, out, not sensed_this_step):
 			sensed_this_step = true
+	_keep_apart()
+
+
+## P3: awake bodies do not stand in one another: each pair is eased apart to their radii and APART_M more (one whose
+## blow is wound up keeps its ground), so a pack reads as that many figures.
+const APART_M := 0.5
+
+func _keep_apart() -> void:
+	for i in occupants.size():
+		var a: Dictionary = occupants[i]
+		if not bool(a.alive) or not bool(a.awake) or bool(a.get("lurk", false)):
+			continue
+		for j in range(i + 1, occupants.size()):
+			var b: Dictionary = occupants[j]
+			if not bool(b.alive) or not bool(b.awake) or bool(b.get("lurk", false)):
+				continue
+			var d := Vector3(float(b.cell.x) - float(a.cell.x), 0.0, float(b.cell.z) - float(a.cell.z))
+			var want := (float(a.radius) + float(b.radius) + APART_M) / S
+			var gap := d.length()
+			if gap >= want or absf(float(b.cell.y) - float(a.cell.y)) > 12.0:
+				continue
+			var dir := d / gap if gap > 0.01 else Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, float(a.uid))
+			var push := minf(want - gap, 2.4 / AI_HZ / S) * 0.5
+			if float(a.hold_t) <= 0.0:
+				a.cell = _move_clamped(a, Vector3(a.cell), Vector3(a.cell) - dir * push)
+			if float(b.hold_t) <= 0.0:
+				b.cell = _move_clamped(b, Vector3(b.cell), Vector3(b.cell) + dir * push)
 
 
 ## One occupant's AI step. Returns true when it sensed its lair's matter (at most one body a step may: `may_sense`).
