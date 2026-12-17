@@ -14,6 +14,8 @@ const Words := preload("res://ui/codex/codex_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 
+const GATES := 7
+
 var _passed := 0
 var _failed := 0
 
@@ -97,6 +99,7 @@ func _places(menu: MainMenu) -> void:
 	print("    origin page: %s" % said.replace("\n", " / "))
 	var alone := menu.find_child("SettlementList", true, false) == null
 	var pic := page.find_child("Picture", true, false) as TextureRect
+	var pictured := pic != null and pic.texture != null     # read now: choosing a place builds the page anew
 	# The region's hamlets, as the plan lists them: the hub, one of the Chronicle's settlements, one it does not know.
 	var other: Dictionary = roster[1]
 	var plan := func() -> Array:
@@ -120,10 +123,9 @@ func _places(menu: MainMenu) -> void:
 	menu.journey_places = JourneyPlaces.new()
 	menu.choose_start_place("hub")
 	await _frames(1)
-	print("    PW2 name=%s alone=%s pic=%s without=%d with=%s" % [one[0]["name"], alone, pic.texture if pic != null else null, without.size(), with_knob.map(func(w: Dictionary) -> String: return String(w["place"]))])
-	_gate("PW2", one.size() == 1 and String(one[0]["name"]) == ValleyMap.HOME_NAME and alone and pic != null and pic.texture != null and not said.contains("souls") and not said.contains("City")
+	_gate("PW2", one.size() == 1 and String(one[0]["name"]) == ValleyMap.HOME_NAME and alone and pictured and not said.contains("souls") and not said.contains("City")
 			and without.size() == 1 and with_knob.size() == 2 and String(with_knob[1]["place"]) == "hamlet_1" and cards == 2 and chosen == "hamlet_1" and refused == "hub",
-		"only places one arrives in are offered", "today %d of %d settlements; with the region %d, cards %d, chosen %s, unknown falls back to %s" % [one.size(), roster.size(), with_knob.size(), cards, chosen, refused])
+		"only places one arrives in are offered", "picture %s; today %d of %d settlements; with the region %d, cards %d, chosen %s, unknown falls back to %s" % [pictured, one.size(), roster.size(), with_knob.size(), cards, chosen, refused])
 
 
 func _settings(under: Node) -> Array:
@@ -253,5 +255,8 @@ func _run() -> void:
 	launcher.queue_free()
 	await _frames(4)
 	DoorTest._rm_tree(tmp)
+	if _passed + _failed != GATES:
+		_failed += 1
+		print("  [FAIL] only %d of %d gates reported" % [_passed + _failed - 1, GATES])
 	print("PLAYER WORDS SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

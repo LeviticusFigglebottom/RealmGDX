@@ -10,52 +10,52 @@
  "chapters": {
   "architecture": {
    "title": "Buildings",
-   "tab": "I. Buildings",
+   "tab": "Buildings",
    "under": "Houses, halls, temples and workshops of the realm"
   },
   "biomes": {
    "title": "The Country",
-   "tab": "II. Country",
+   "tab": "Country",
    "under": "Woods, fens, deserts and high places, and what lives in them"
   },
   "wildlife": {
    "title": "Beasts",
-   "tab": "III. Beasts",
+   "tab": "Beasts",
    "under": "Wild herds, monsters, and the places they lair"
   },
   "heraldry": {
    "title": "Arms",
-   "tab": "IV. Arms",
+   "tab": "Arms",
    "under": "The shields of the realms, and who bears them"
   },
   "arcana": {
    "title": "Magic and Alchemy",
-   "tab": "V. Magic",
+   "tab": "Magic",
    "under": "Seven schools, seven forms, and what feeds them"
   },
   "landmarks": {
    "title": "Landmarks",
-   "tab": "VI. Places",
+   "tab": "Places",
    "under": "Places off the road, and what is said of them"
   },
   "institutions": {
    "title": "Guilds and Laws",
-   "tab": "VII. Guilds",
+   "tab": "Guilds",
    "under": "Guilds, colleges, companies, laws, ores and bloodlines"
   },
   "craftworks": {
    "title": "Crafts",
-   "tab": "VIII. Crafts",
+   "tab": "Crafts",
    "under": "What the workshops make, from clocks to cloaks"
   },
   "livelihoods": {
    "title": "Livelihoods",
-   "tab": "IX. Trades",
+   "tab": "Trades",
    "under": "Abbeys, mills, courts, kitchens and camps"
   },
   "almanac": {
    "title": "Roads and Seasons",
-   "tab": "X. Roads",
+   "tab": "Roads",
    "under": "The year, the roads, the sea, and who travels them"
   }
  },
