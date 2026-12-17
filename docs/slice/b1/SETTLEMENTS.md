@@ -265,6 +265,7 @@ Camera places for the PC lead (region on, seed 1, `REALM_REGION=1`, hour 10):
   z -285.0, y 37.2 (1.7 m over the ground), yaw 180 (looking south, +Z), at the door x 618.5 z -278.0.
 - **Inn**: none on seed 1's plan (no hamlet has two roads), so there is no inn to photograph; with a plan where roads
   meet the inn's door is `points_of(design)` kind `bed`.
+
 ## 14. Reasons to go, wired (`settlement_reasons.gd`, `settlement_entrances.gd`, from the helper branch `claude/cloud-f-reasons`)
 
 **What is built.** Region on only; region off nothing below runs (no bind, no node, the same pins and digests).
@@ -350,31 +351,6 @@ camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12).
   block waits for every site prefab to grow (`RegionPager._warm_task`). Pager behaviour (D's lane), seen by L.
 - The exit toast still says "Returned to <hamlet> Valley Hamlet" (Belorgard's text) at a mouth.
 
-## 17. Plan pictures, draw calls, the lead's reading (seed 1, no journey)
-
-Pictures: `docs/slice/b1/frames/settlements_seed1/` (`dump_settlements.gd`; 0.25 m a pixel, 220 m square; `valley.png` 4 m).
-
-| Settlement | Form | Buildings | First impression from the road |
-|---|---|---|---|
-| hamlet_1 (60, -700) | green ring round a well square, fishery, chapel | 11 | a closed ring of doors round the well; the inn (red) and the fishery (orange) flank the way in |
-| hamlet_2 (-480, -300) | one street up the slope, timber yard, grove sanctuary | 6 | a poor timber camp strung along a track; two longhouses stand past the level disc on the hill |
-| hamlet_3 (-180, 560) | cross round a green, granary, churchyard, three fields | 10 | the road runs straight in to the green; fields hatched at three corners |
-
-Form distances 3.33, 2.88, 3.03 (no pair shares trade, centre or pattern).
-
-What I would change as level designer (not done yet): hamlet_1's ring is too even (equal steps, equal setbacks: a clock face); its
-fishery stands 120 m from the river it lives on; hamlet_2's sanctuary, its thing worth the ride, is not visible from the arrival.
-
-Draw calls, calculated headless with D's counter (`settlement_draw_calls.gd`, seed 1, region on, pager settled at each centre,
-eye views, far 400 m): colour pass 119 to 184 in the 27 views, shadows 10 to 93. With SettlementCrowd's cap (28 skinned rigs, 3
-shadow casters) the worst view is **212 of 350** (hamlet_1, from its arrival looking in). Calculated, not measured; the PC's
-Belorgard measurements ran above D's calculation by the town overhead (DRAW_CALLS.md), which settlements do not have.
-
-Camera places for the PC (seed 1, region on, New Journey without a Chronicle plan: the plan's own hamlets; with a journey
-the positions come from the Chronicle's plan, read `region.design.settlement_recs[i].arrival` and `.pos`): stand at each
-`arrival` at 10:30 and look at `pos`: hamlet_1 (27, -691) toward (60, -700); hamlet_2 (-464, -268) toward (-480, -300);
-hamlet_3 (-190, 527) toward (-180, 560). Then from each centre a full circle at 10:30 and at 19:00 (lamps, people at the inn).
-
 ## 15. Animals (`settlement_animals.gd`, `data/world/settlement_animals.json`, from the helper branch `claude/cloud-f-animals`)
 
 **What is built.** Region on only. Every outlying settlement has the tame animals its trade, centre and buildings call
@@ -457,3 +433,148 @@ journey's plan; camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in sec
   rules in the data is the priority.
 - No voices (Belorgard's tame animals have none either); a mule carries no pack outfit.
 - Not photographed (headless only here); the camera places are from the journey's plan and the live check.
+
+## 16. Interiors: the plan (step 7, helper branch `claude/cloud-f-interiors`)
+
+Checked in code against section 11 (2026-12, on `7e26e35d`):
+- Homes (`cottage`, `croft`, `longhouse`, `townhouse`, `shop_house`) grow through `VoxelCraft.grow_structure` ->
+  `CottageGrammar.plan_for` (unknown types fall back to `cottage`) -> `CottageGrammar.prefab` -> `CottageBuilder`, the
+  v2 path: `cottage_interior.gd` furnishes by household wealth and role, and `_v2_openings` stands the front leaf
+  open 90 degrees into the room, so the doorway is empty voxels (2.0 m high, `_bay - 4` >= 12 voxels = 0.75 m wide).
+  The door is on the plan's front wall (local +Z, `anchors.doors[0]`), but in its own bay, not at the front's centre.
+- Work buildings and the inn (`tavern`) are the M4/M5 builders (`grow_structure` `m: 1`): v2 doorways open too
+  (`M4StructureBuilder` `_v2` cells "door"/"open" are 0); `meta.door` = `door_world_pos`, `finish_structure` gives
+  `pf.door` in prefab space. The facing is not kept.
+- Collision: `finish_structure` gives `col` = `VoxelVolume.build_collision` of the whole volume (walls, floor, stairs,
+  furniture) + `solid_slices`; `RegionSites.build` puts every part's faces into the site's one static body. Nothing
+  closes the doorway. Light and sight: the voxel mesh has its inside faces; a cottage prefab carries one warm omni at
+  (0, 1.4, 0), range 6.5 m, fading at `VoxelOverworld.LIGHT_FADE_M` (46 m); an M4 building its builder's lights.
+- The planner's `building.door` is `pos + turn(rot, (0, half.y))` from the rules' footprint: the front's centre on the
+  footprint edge, not the grown doorway (off by up to a few bays, and the real front wall stands where the prefab's
+  bbox puts it).
+- `RealmLauncher.enter_interior` returns `unknown_interior` for anything but `FlagonDoor.INTERIOR_ID`; the inn scene
+  (`InnEvening`) is the Flagon's room, builder and cast (Marta and her patrons by key); `apply_session_config` keeps
+  only `interior`, `minute` and `local_place` of a door entry.
+- The settlement inn's bed is `SettlementServices` (card at the planner door, `rent_room` + `rest`): it needs no
+  interior. `SettlementCrowd._spot` makes home and inn "indoors" at the planner door: a resident walks to that point
+  on the street side and stops being drawn.
+
+**(a) A door contract per region building.** Exists: the planner door (a point) and the cast (households, keeper,
+workers, schedules). Missing: the real doorway, its facing, what is behind it, and when it is open.
+Smallest path: `SettlementDoors` (F, new, `game/world/settlement/settlement_doors.gd`), pure over the record and the
+cast: per building {id, settlement, role, kind (house | inn | work | landmark), door (world, at the floor), out_dir,
+yaw_out, outside (a step out), inside (a step in), width, height, floor_y, source = "prefab" | "plan"} and
+`open_at(door, hour, who)` by role and hour from the cast and `doors` in `settlement_rules.json` (a home is open
+while one of its household is scheduled home and awake, locked at night to anyone else; an inn while its keeper is
+scheduled at the inn; a work building while one of its workers is at work; always open to the household or keeper).
+The doorway comes from the grown prefab when the region's kit has it (`RegionPager.sites_kit` prefab, read without
+growing), else the planner door. Hook: `VoxelCraft.grow_structure` / `finish_structure` keep the cottage's front door
+anchor (`meta.front_door`, `pf.front_door`: a new key, so Belorgard's `door`, meshes and collision are untouched).
+
+**(b) Walking into a settlement house's own volume.** Exists: the open doorway, the furnished inside, its collision,
+its light. Missing: proof that a body gets in (the plinth, the doorstep and the 0.75 m doorway against the 0.28 m
+capsule), and a way for the world to say "inside" (prompt, residents). Smallest path: no new geometry; a headless
+gate that grows a home and the inn as the region does (same part, style and transform), stands them on a flat
+ground at the plot's level and walks `RigActor` (the player's body and step-up) from the street side through the
+contract's doorway onto the inside floor. Residents: `SettlementCrowd._spot` takes the contract's inside point and
+doorway for home and inn, so a resident walks up to the door, through it and is hidden inside (F's file).
+Not needed for this: the pager or `voxel_overworld.gd` (D); a region house is walked into in the paged world.
+
+**(c) A settlement inn's interior.** Two ways: walk into the tavern's own grown volume (as (b); the bed stays the
+card), or reuse the inn scene. The inn scene is the PC's (`game/scenes/launcher.gd`, `game/scenes/inn/*`) and is the
+Flagon in every line (its builder, Marta's strongroom, the patrons by key, `ARRIVE_FLAGON` back at Belorgard's door).
+What the PC must change to reuse it, written here and not done in F's files:
+1. `RealmLauncher.enter_interior`: accept `interior_id` starting `settlement_inn:` (the door contract's id
+   `settlement_inn:<rec id>:<building id>`) besides `FlagonDoor.INTERIOR_ID`; keep `opts.door` (the contract) in
+   `active_interior`.
+2. `RealmLauncher.leave_interior`: `arrive_at` = the contract's id; `FlagonDoor.after_world_ready` (or a sibling)
+   stands the player at that contract's `outside`, `yaw_out` (`SettlementDoors.find(design, id)`), not the Flagon's.
+3. `InnEvening.apply_session_config`: keep `opts.cast` (`SettlementDoors.inn_cast(rec, seed)`: keeper name, culture,
+   wealth, the residents scheduled at the inn at that hour, the bed's rate) and replace Marta and the patrons by
+   it; skip the Flagon's own story pieces (strongroom, trader, prisoner, goblin priest) when the id is not the Flagon.
+4. A `prompt_for` / `try_interact` line in `LivingValley.action_context_interact` and `ValleyHud` for a settlement
+   inn's door (F would give `SettlementDoors.interact(valley, pos)`).
+Until then a settlement inn is walked into (b) and its bed is the card.
+
+**Owners.** F: `game/world/settlement/*`, `data/world/settlement_rules.json`, this note. Hooks (function-scoped,
+listed when made): `game/world/grammar/voxel_craft.gd` `grow_structure`, `finish_structure` (L-HAMLETS; F has edited
+it before). Not touched: `game/rig`, `game/combat`, `game/ui`, `living_valley.gd`, the inn (PC); the kernel,
+`region_pager.gd`, `voxel_overworld.gd`, `region_sites.gd` (D).
+
+### 16.1 Built: the door contract and walking in ((a) and (b))
+
+- `SettlementDoors` (`game/world/settlement/settlement_doors.gd`, F): `doors_of(design, rec, kit)`, `door_of`,
+  `find(design, id)` (building id or `interior_id`), `open_for(door, cast, hour, who)`, `place_at(resident, hour)`,
+  `learn(part, pf)` / `known(part, kit)`. The doorway comes from the grown prefab (`source: "prefab"`, `walk_in` for
+  house and inn); before its prefab is known, the planner's door (`source: "plan"`, no walk-in). The kit is only
+  read (`RegionSites._prefabs` under its own mutex); nothing grows on the caller's thread.
+- Open or locked (`doors` in `data/world/settlement_rules.json`): the household, the keeper's household and a building's
+  workers always; a stranger finds a home open from `day_from` (6) to `night_from` (21) while one of its household is
+  scheduled home, an inn while a keeper is scheduled at the inn (06:00 to 21:00 with today's schedules), a work building
+  while a worker is at work there, a landmark by day. Nothing in the world asks yet: the PC's interact line would.
+- Walking in needs no new geometry: the v2 leaf stands open and the collision of `finish_structure` leaves the doorway
+  and the floor walkable; the gate below walks the player's body in.
+- Residents (`SettlementCrowd`, F): `_wake` takes the settlement's doors from the region's kit; home and inn spots of a
+  building with a known doorway are its threshold (0.3 m out of the door, on the step), and the walk there goes
+  street -> the step before the door (`outside`) -> threshold; the resident is last drawn there. From indoors they
+  come out the same way. A building whose prefab is not known yet keeps the old planner-door spot.
+- The planner's footprints (rules `footprints`) are larger than the grown buildings: its door is 2.3 to 3.9 m in front
+  of the real doorway, in the yard (seeds 1 and 2). Stalls and the bed card (`SettlementServices.points_of`) still
+  use the planner door; within their 3 m reach of the doorway on most plots, not changed here.
+
+Shared file edited (function-scoped):
+
+| File | Owner | Function | What changed |
+|---|---|---|---|
+| `game/world/grammar/voxel_craft.gd` | L-HAMLETS | `grow_structure` | cottage path: `meta.front_door` (CottageBuilder `anchors.doors` front: at, w, h); M4/M5 path: `meta.door_n` (the builder's `door_facing`) |
+| | | `finish_structure` | `pf.front_door` {at (prefab space, outer face of the front wall, on the sill), w, h} and `pf.door_n` when the meta has them; meshes, collision, lights and `pf.door` unchanged |
+
+**Gates** (`game/world/settlement/tests/test_settlement_doors.gd`, seeds 1 and 2, every settlement part grown as the
+region grows it, 44 and 48 parts in 20 and 24 s on 4 cores):
+- D: 15 homes and inns a seed, 15 with the prefab's doorway; 15 of 15 face their street; 15 of 15 a clear way at knee
+  height from the step to the street (the whole settlement's craft collision); 15 of 15 doorways open in collision.
+- O: 03:00 all locked to a stranger and open to their own; 3 of 3 inns open at 08:00 and 20:00; at 14:00 a home is
+  open exactly when one of its household is in (seed 1 and 2: 11 open, 1 shut); `night_from` 23 opens 12 of 12 homes
+  at 22:00 whose household is in.
+- W: `RigActor` (the player's body, step-up on) walks from the step through 15 of 15 doorways a seed and stands on
+  the floor, 0.71 m (seed 1) / 0.91 m (seed 2) or more past the door plane, 0.01 m off the floor line, within 105 frames.
+- C: 28 (seed 1) / 36 (seed 2) of the first settlement's home and inn spots are thresholds; 12 / 18 of 12 / 18 walks
+  there pass the step last; 03:00 everyone indoors.
+- R: region off, no doors and no settlement crowd.
+- Belorgard (region off): `tools/perf/load_digest_probe.gd`, headless, cold (`REALM_NO_FIELD_CACHE=1`), base
+  `7e26e35d` against this branch: all 11 lines equal (collision, heightmap, dungeon, field, design, grid, records,
+  mesh, tree, world, ALL `72e70338b79e3118`).
+- Rerun: `test_settlement_build` PASS (hamlet_1: 18 parts drawn, a roof over all, 0 doors blocked, 45 draw calls, no
+  error), `test_settlement_services` PASS (106 ok), `test_settlement_actors` PASS (37; the stand-in world has no kit and
+  learns no doorway, so it runs the planner-door path as before).
+
+**Left for later.** (c) the settlement inn through the inn scene: the PC's four changes above. A prompt or interact
+line at a settlement door (`living_valley.gd`, `ValleyHud`: PC) that would ask `open_for`; today every doorway is
+simply open to walk through whatever the hour (no leaf to shut: the v2 leaf is voxels standing open). Residents are
+hidden on the threshold rather than walking about inside (their y is the terrain's, and nothing inside is a place
+in their schedule). Stalls and the bed card stay at the planner's door.
+
+## 17. Plan pictures, draw calls, the lead's reading (seed 1, no journey)
+
+Pictures: `docs/slice/b1/frames/settlements_seed1/` (`dump_settlements.gd`; 0.25 m a pixel, 220 m square; `valley.png` 4 m).
+
+| Settlement | Form | Buildings | First impression from the road |
+|---|---|---|---|
+| hamlet_1 (60, -700) | green ring round a well square, fishery, chapel | 11 | a closed ring of doors round the well; the inn (red) and the fishery (orange) flank the way in |
+| hamlet_2 (-480, -300) | one street up the slope, timber yard, grove sanctuary | 6 | a poor timber camp strung along a track; two longhouses stand past the level disc on the hill |
+| hamlet_3 (-180, 560) | cross round a green, granary, churchyard, three fields | 10 | the road runs straight in to the green; fields hatched at three corners |
+
+Form distances 3.33, 2.88, 3.03 (no pair shares trade, centre or pattern).
+
+What I would change as level designer (not done yet): hamlet_1's ring is too even (equal steps, equal setbacks: a clock face); its
+fishery stands 120 m from the river it lives on; hamlet_2's sanctuary, its thing worth the ride, is not visible from the arrival.
+
+Draw calls, calculated headless with D's counter (`settlement_draw_calls.gd`, seed 1, region on, pager settled at each centre,
+eye views, far 400 m): colour pass 119 to 184 in the 27 views, shadows 10 to 93. With SettlementCrowd's cap (28 skinned rigs, 3
+shadow casters) the worst view is **212 of 350** (hamlet_1, from its arrival looking in). Calculated, not measured; the PC's
+Belorgard measurements ran above D's calculation by the town overhead (DRAW_CALLS.md), which settlements do not have.
+
+Camera places for the PC (seed 1, region on, New Journey without a Chronicle plan: the plan's own hamlets; with a journey
+the positions come from the Chronicle's plan, read `region.design.settlement_recs[i].arrival` and `.pos`): stand at each
+`arrival` at 10:30 and look at `pos`: hamlet_1 (27, -691) toward (60, -700); hamlet_2 (-464, -268) toward (-480, -300);
+hamlet_3 (-190, 527) toward (-180, 560). Then from each centre a full circle at 10:30 and at 19:00 (lamps, people at the inn).
