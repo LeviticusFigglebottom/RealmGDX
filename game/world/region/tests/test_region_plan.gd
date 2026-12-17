@@ -363,7 +363,12 @@ func _run() -> void:
 	for rd: Dictionary in cut_hr["roads"]:
 		if not bool(rd["basin"]) and String(rd["kind"]) == String(inputs["rules"]["kinds"]["road"]["trunk"]):
 			rd["kind"] = String(inputs["rules"]["kinds"]["road"]["link"])
-	_check(_consumer_contract(cut_hr, inputs["rules"]) != "", "[RGN-I2] the check bites: highroads turned to lanes are caught")
+	cut_hr["digest"] = RegionPlan.compute_digest(cut_hr)
+	var hr_errs: Array = _valid(cut_hr, inputs)["errors"]
+	var hr_hit := false
+	for e: Variant in hr_errs:
+		hr_hit = hr_hit or String(e).contains("not on the valley's edge")
+	_check(_consumer_contract(cut_hr, inputs["rules"]) != "" and hr_hit, "[RGN-I2] the check and validator rule 6c bite: highroads turned to lanes are refused", str(hr_errs))
 	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
 
 	# ---------------------------------------------------------------- H. purity of the sources
