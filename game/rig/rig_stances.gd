@@ -26,14 +26,17 @@ static func _v(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
 
 
-# Shared pieces. Right arm, one-handed: carried low beside the thigh; the low guard, hand before the hip,
-# blade down and forward (the point never rises across the helm: from the camera behind, the head stays clear).
-const _R_CARRY := {fist = Vector3(-7.2, 0.6, 1.6), fwd = Vector3(0.05, -0.35, 0.94), up = Vector3(0.0, 1.0, 0.35)}
-const _R_LOW_GUARD := {fist = Vector3(-6.8, 2.6, 4.2), fwd = Vector3(0.16, -0.30, 0.94), up = Vector3(0.0, 0.95, 0.30)}
+# Shared pieces. Right arm, one-handed: carried beside the thigh, point down and a little out, the edge (an axe's
+# bit) leading forward; the low guard, hand before the right hip, point down-forward and out past the leg, edge
+# forward (combat-anim r2, the owner's 12-17 review: the old guard held the blade straight out in front, flat
+# and edge-down, "presented", and an axe's bit hung by the knees).
+const _R_CARRY := {fist = Vector3(-7.2, 0.6, 1.6), fwd = Vector3(-0.25, -0.70, 0.67), up = Vector3(-0.23, -0.63, -0.74)}
+const _R_LOW_GUARD := {fist = Vector3(-7.0, 1.8, 3.0), fwd = Vector3(-0.25, -0.55, 0.80), up = Vector3(-0.33, -0.73, -0.60)}
 # Left arm, empty or strapped: hanging; forearm level and forward (a strapped shield then stands upright
 # beside the body, face out).
-const _L_HANG := {wrist = Vector3(6.2, 2.3, 1.4), out = Vector3(1.0, 0.0, 0.0)}
-const _L_GUARD := {wrist = Vector3(6.4, 3.9, 2.9), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
+const _L_HANG := {wrist = Vector3(6.0, 2.2, 1.2), out = Vector3(1.0, 0.0, 0.0)}
+# The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
+const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 2.2)}
 const _TWO_HAND := Vector3(1.0, 0.0, 0.0)
 const _STAFF_PLANTED := Vector3(0.0, 0.0, 2.5)
@@ -48,9 +51,11 @@ const STANCES := {
 			r = {fist = Vector3(-3.2, 6.0, 6.3), fwd = Vector3(0.80, 0.56, 0.22), up = Vector3(0.0, 0.35, -1.0)}, l = _L_GUARD},
 	},
 	&"shield_guard": {
-		rest = {r = _R_CARRY, l = {wrist = Vector3(6.3, 3.6, 2.6), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.3, -0.3, -1.0)}},
+		# At rest the board hangs by the left side, face turned out and forward over the flank; on guard the
+		# forearm comes in front of the left side of the chest and the face turns to the threat (never edge-on).
+		rest = {r = _R_CARRY, l = {wrist = Vector3(6.1, 2.6, 2.2), out = Vector3(0.72, 0.0, 0.69), pole = Vector3(0.3, -0.3, -1.0)}},
 		ready = {torso = Vector3(0, -12, 0), head = Vector3(0, 12, 0), r = _R_LOW_GUARD,
-			l = {wrist = Vector3(5.3, 4.2, 3.6), out = Vector3(0.82, 0.0, 0.57), pole = Vector3(1.0, -0.3, -0.6)}},
+			l = {wrist = Vector3(4.6, 3.8, 4.0), out = Vector3(0.40, 0.0, 0.92), pole = Vector3(1.0, -0.3, -0.6)}},
 		# Raised: the forearm comes across the chest, the left shoulder turns in and the board covers chest
 		# and chin; the sword waits cocked beside it.
 		block = {torso = Vector3(4, -26, 0), head = Vector3(-3, 24, 0),
@@ -106,9 +111,11 @@ const STANCES := {
 	&"bow_draw": {
 		# Bow low in the left hand, arrow hand easy. Ready, the stave is canted out to the left and forward,
 		# its upper limb below the chin: it never stands in front of the face.
-		rest = {l = {fist = Vector3(8.0, 1.2, 2.4), fwd = Vector3(0.10, 0.60, 0.80), up = Vector3(-0.1, 0.8, -0.6), out = Vector3(1.0, 0.0, 0.0)}, r = _R_CARRY},
+		# The stave stands near upright in the fist, belly and string toward the archer (combat-anim r2: it lay
+		# across the forearm with the limbs curling under it).
+		rest = {l = {fist = Vector3(8.0, 1.2, 2.4), fwd = Vector3(0.10, 0.95, 0.30), up = Vector3(-0.95, 0.05, 0.30), out = Vector3(1.0, 0.0, 0.0)}, r = _R_CARRY},
 		ready = {hips = Vector3(0, -30, 0), torso = Vector3(0, -22, 0), head = Vector3(0, 46, 0),
-			l = {fist = Vector3(8.8, 1.8, 3.6), fwd = Vector3(0.48, 0.50, 0.72), up = Vector3(-0.83, 0.52, 0.19), out = Vector3(1.0, 0.0, 0.0)},
+			l = {fist = Vector3(8.8, 1.8, 3.6), fwd = Vector3(0.25, 0.90, 0.35), up = Vector3(-0.93, 0.15, 0.33), out = Vector3(1.0, 0.0, 0.0)},
 			r = {fist = Vector3(-6.8, 2.2, 3.4), fwd = Vector3(0.2, 0.3, 0.93), up = Vector3(0.0, 1.0, -0.3)}},
 		block = {torso = Vector3(0, 6, 0),
 			l = {fist = Vector3(8.0, 4.6, 3.8), fwd = Vector3(0.0, 1.0, 0.1), up = Vector3(-0.95, 0.0, 0.3), out = Vector3(1.0, 0.0, 0.0)},
