@@ -442,7 +442,8 @@ func apply_to(volume: VoxelVolume) -> void:
 ## Random shade (stable per position).
 func pick(group: StringName, x: int, y: int, z: int) -> int:
 	var g: Array = groups[group]
-	return g[int(VoxelVolume.hash3(x * 7 + 3, y * 13 + 1, z * 5 + 9) * g.size())]
+	# hash3 is a float in [0, 1]: it can round up to exactly 1.0, so clamp the index (as ppick does).
+	return g[mini(g.size() - 1, int(VoxelVolume.hash3(x * 7 + 3, y * 13 + 1, z * 5 + 9) * g.size()))]
 
 
 ## Painterly shade: follows soft patches with a little per-voxel jitter.
