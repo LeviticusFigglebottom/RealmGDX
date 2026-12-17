@@ -33,7 +33,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
 const COLUMN_W := 460.0
 ## The controls help is wider than the right column: it reaches into the centre column's empty middle band
-## (y 312..644, where the centre holds only world), so its two key-cap columns fit without crowding.
+## (y 302..624, where the centre holds only world), so its two key-cap columns fit without crowding.
 const HELP_W := 640.0
 const GAP := 12.0
 
@@ -70,8 +70,9 @@ const _LEFT := {
 const _RIGHT := {
 	CLOCK: [0.0, 104.0],
 	TOASTS: [116.0, 174.0],
-	HELP: [302.0, 346.0],
-	SPELL: [656.0, 64.0],
+	HELP: [302.0, 322.0],
+	# 84 du: the spell bar (two rows: substances, cast key caps) stays whole up to the largest HUD text scale.
+	SPELL: [636.0, 84.0],
 	WEAPONS: [728.0, 108.0],
 }
 const _CENTRE := {

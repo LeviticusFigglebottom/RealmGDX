@@ -152,6 +152,48 @@ static func event_text(ev: InputEvent, pad: bool = false) -> String:
 	return ""
 
 
+## Prompt markers older code writes as a key ("[E] Mount", "Close [Esc]") mean an action, not a key. The HUD reads
+## the action's bound key in their place, so a remap shows at once.
+const LEGACY_MARKERS := {"E": &"interact", "Esc": &"menu_back", "Escape": &"menu_back"}
+## Mouse cap tokens in words, for plain text (a Label3D, a toast) where no cap is drawn.
+const MOUSE_WORDS := {"@mouse_left": "Left Click", "@mouse_right": "Right Click", "@mouse_middle": "Middle Click",
+	"@wheel": "Mouse Wheel"}
+
+
+## The cap text for a prompt marker: "@interact" or a legacy key marker ("E") gives the action's bound key or pad
+## button; anything else is returned as given.
+static func marker_cap(marker: String, pad: bool = false) -> String:
+	var m := marker.strip_edges()
+	var action := StringName()
+	if m.begins_with("@") and InputMap.has_action(StringName(m.substr(1))):
+		action = StringName(m.substr(1))
+	elif LEGACY_MARKERS.has(m):
+		action = LEGACY_MARKERS[m]
+	if action == StringName():
+		return m
+	var caps := action_caps(action, pad)
+	if caps.is_empty() and pad:
+		caps = action_caps(action, false)
+	return caps[0] if not caps.is_empty() else m
+
+
+## The bound key of an action as plain words for text that draws no cap ("E", "Caps Lock", "Left Click", "X" on a
+## pad). Read from the InputMap now; "" when unbound.
+static func action_text(action: StringName, pad: bool = false) -> String:
+	var caps := action_caps(action, pad)
+	if caps.is_empty() and pad:
+		caps = action_caps(action, false)
+	if caps.is_empty():
+		return ""
+	return String(MOUSE_WORDS.get(caps[0], caps[0]))
+
+
+## "[E] words" for an action as the player has it bound: a prompt line for plain-text labels.
+static func prompt_line(action: StringName, words: String) -> String:
+	var k := action_text(action, pad_connected())
+	return ("[%s] %s" % [k, words]) if k != "" else words
+
+
 ## True when a gamepad is connected (the help and prompts then name pad buttons).
 static func pad_connected() -> bool:
 	return not Input.get_connected_joypads().is_empty()

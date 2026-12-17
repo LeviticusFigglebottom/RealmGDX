@@ -28,6 +28,7 @@ const _Metrics = preload("res://ui/kit/ui_metrics.gd")
 const _UiWindow = preload("res://ui/kit/ui_window.gd")
 const _Layout = preload("res://ui/kit/hud_layout.gd")
 const _HelpT = preload("res://ui/hud/controls_help.gd")
+const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
 
 const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
@@ -380,7 +381,9 @@ func _apply_prompt(raw: String) -> void:
 		if words.begins_with("["):
 			var close := words.find("]")
 			if close > 1:
-				key = words.substr(1, close - 1).strip_edges()
+				# The marker names an action ("[E]" is interact, "[@call_horse]" any action): the cap shows the key
+				# the player has bound to it, never the marker's letter.
+				key = _KeyCapKit.marker_cap(words.substr(1, close - 1), _KeyCapKit.pad_connected())
 				words = words.substr(close + 1).strip_edges()
 		_prompt_lbl.text = words
 		_prompt_lbl.tooltip_text = _prompt_text

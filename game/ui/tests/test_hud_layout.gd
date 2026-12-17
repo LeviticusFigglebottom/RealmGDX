@@ -14,6 +14,9 @@ extends SceneTree
 ##       and not once the card hides or the box moves clear (BarkLabel stands back while it crosses one)
 ##   L9  P3 combat feel in the valley HUD: the locked target's bar shows its poise and stays inside the compass
 ##       region; a word-only update keeps the poise, a new target clears it; stamina under 25% breathes, above not
+##   L10 the valley spell bar (ValleySpellHud, ws6b) sits whole in the spell slot at every test canvas and at the
+##       smallest and largest HUD text scale, its words and key caps drawn whole, clear of the weapons, the help and
+##       the vitals; beside the real ValleyHUD the layout audit reports no overlap
 ## Run: godot --headless --path game --script res://ui/tests/test_hud_layout.gd
 ## Exit code = number of failures.
 
@@ -23,6 +26,7 @@ const HelpT := preload("res://ui/hud/controls_help.gd")
 const KeyCapT := preload("res://ui/kit/ui_keycap.gd")
 const OnboardingT := preload("res://ui/screens/onboarding_overlay.gd")
 const ToastT := preload("res://ui/notice_toast_bar.gd")
+const KeyCapScript := preload("res://ui/kit/ui_keycap.gd")
 
 ## Window sizes -> canvas (keep_height: 900 du tall, width follows the aspect).
 const WINDOWS: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(2000, 840), Vector2i(1600, 900),
@@ -257,6 +261,60 @@ func _run() -> void:
 	await _frames(2)
 	ok(low and not bool(vh.call("is_stamina_low")), "L9 stamina at 15% breathes; at 80% it does not", low)
 	vh.queue_free()
+	await _frames(2)
+
+	# L10: the valley spell bar in the spell slot, at every canvas and at both ends of the HUD text scale
+	for win: Vector2i in WINDOWS:
+		var c3 := canvas_for(win)
+		var host3 := SubViewport.new()
+		host3.size = Vector2i(int(c3.x), int(c3.y))
+		host3.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		root.add_child(host3)
+		for ts: float in [Metrics.hud_text_scale(0.0), Metrics.hud_text_scale(9.0)]:
+			var sh := ValleySpellHud.new()
+			host3.add_child(sh)
+			sh.set_text_scale(ts)
+			await _frames(2)
+			sh.relayout()
+			await _frames(1)
+			var sreg := Layout.region(Layout.SPELL, c3)
+			var sr := sh.get_global_rect()
+			var need3 := sh.get_combined_minimum_size()
+			ok(need3.x <= sreg.size.x + 0.5 and need3.y <= sreg.size.y + 0.5 and sreg.grow(0.5).encloses(sr),
+				"L10 %dx%d text x%.2f: spell bar whole in its slot (needs %.0fx%.0f, slot %.0fx%.0f)" % [win.x, win.y, ts,
+					need3.x, need3.y, sreg.size.x, sreg.size.y], sr)
+			var cut: Array = []
+			for l: Label in sh.labels():
+				var lw: float = l.get_theme_font(&"font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size(&"font_size")).x
+				if lw > l.size.x + 1.0 or not sr.grow(0.5).encloses(l.get_global_rect()):
+					cut.append(l.text)
+			for cap: Node in sh.find_children("Cap_*", "", true, false):
+				if not sr.grow(0.5).encloses((cap as Control).get_global_rect()) or String(cap.get("key")) == "":
+					cut.append(cap.name)
+			ok(cut.is_empty(), "L10 %dx%d text x%.2f: every spell name, word and key cap drawn whole" % [win.x, win.y, ts], cut)
+			var clash: Array = []
+			for other: StringName in [Layout.WEAPONS, Layout.HELP, Layout.VITALS, Layout.TOASTS, Layout.PROMPT]:
+				if sr.intersects(Layout.region(other, c3)):
+					clash.append(other)
+			ok(clash.is_empty(), "L10 %dx%d text x%.2f: clear of weapons, help, vitals, toasts, prompt" % [win.x, win.y, ts], clash)
+			sh.queue_free()
+			await _frames(1)
+		host3.queue_free()
+		await _frames(1)
+	var vh2: CanvasLayer = (load("res://scenes/valley/valley_hud.gd") as GDScript).new()
+	root.add_child(vh2)
+	var sh2 := ValleySpellHud.new()
+	var sh_layer := CanvasLayer.new()
+	root.add_child(sh_layer)
+	sh_layer.add_child(sh2)
+	await _frames(3)
+	sh2.relayout()
+	await _frames(2)
+	var au3: Dictionary = Layout.audit_canvas(root, Metrics.canvas_size(root))
+	ok(int(au3.overlaps) == 0 and int(au3.outside) == 0 and (au3.showing as Array).has(Layout.SPELL) and (au3.showing as Array).has(Layout.WEAPONS),
+		"L10 beside the real ValleyHUD the spell bar audits clean (%d tagged pieces)" % int(au3.items), [au3.pairs, au3.strays])
+	vh2.queue_free()
+	sh_layer.queue_free()
 	await _frames(2)
 
 	print("test_hud_layout: %d checks, %d failed" % [checks, fails])

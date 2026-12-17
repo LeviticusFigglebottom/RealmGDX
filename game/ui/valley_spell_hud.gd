@@ -1,49 +1,51 @@
 class_name ValleySpellHud
 extends PanelContainer
-## The valley's spell HUD (ws6b; docs/UI_STYLE.md: `hud_iron`, text on a soft dark wash, upright, contrast >= 4.5:1).
-## One per player_slot, mounted on that slot's WorldHudOrchestrator (`mount_on`): it sits in the orchestrator's HUD
-## root and is registered as a HUD prompt, so it hides with dialogue, pause, the console and the player screens.
+## The valley's spell bar (ws6b; P4 layout and look). One per player_slot, mounted on that slot's
+## WorldHudOrchestrator (`mount_on`): it sits in the orchestrator's HUD root, takes its rect from the one HUD layout
+## (`HudLayout.SPELL`: right column, directly above the weapon strip), and is registered as a HUD prompt, so it hides
+## with dialogue, pause, the console and the player screens.
 ##
-## It shows the three substances with the selected one marked (a gilt name and a diamond, so colour is never the only
-## signal) and the cast keys, read from the input map for this slot (InputBinder.get_effective_binding when a binder is
-## given, else the InputMap): never key text written in code. It follows ValleySpellCaster.spell_selected for its own
-## slot only, and shows itself only while `ready_fn` says the staff is in hand.
+## It is drawn exactly as the inn's spell bar (`inn_hud.gd` SpellPlate): the `hud_iron` wash, the three substances in a
+## row with the chosen one in gilt behind a diamond (so colour is never the only signal), and under them the two cast
+## keys as iron key caps read from this slot's bindings (InputBinder.get_effective_binding when a binder is given, else
+## the InputMap; the pad's buttons when a pad is connected): never key text written in code. It follows
+## ValleySpellCaster.spell_selected for its own slot only, and shows itself only while `ready_fn` says the staff is in
+## hand.
 
 const _Art := preload("res://ui/kit/ui_art.gd")
+const _Metrics := preload("res://ui/kit/ui_metrics.gd")
 const _SkinLib := preload("res://ui/ui_skin.gd")
+const _Layout := preload("res://ui/kit/hud_layout.gd")
+const _KeyCap := preload("res://ui/kit/ui_keycap.gd")
 
-const WASH := Color(0.055, 0.047, 0.04, 0.86)
-const INK := Color(0.80, 0.76, 0.68)           # the substances not chosen, and the key words
-const GILT := Color(0.96, 0.80, 0.44)          # the chosen substance and the key caps
-const EDGE := Color(0.55, 0.45, 0.28, 0.9)
+## A flat stand-in for the `hud_iron/wash` nine-slice at its densest, for the contrast check.
+const WASH := Color(0.039, 0.031, 0.024, 0.86)
 const MARK := "◆"
 const ACTIONS := [&"cast_bolt", &"cast_touch"]
+const ACTION_WORDS := ["Bolt", "Touch"]
 
 var player_slot := 0
 var caster: ValleySpellCaster = null
 var binder: InputBinder = null
 var ready_fn: Callable                 # () -> bool: the staff is in hand
 var selected := 0
+var text_scale := 1.0
 var _box: VBoxContainer
 var _names: Array[Label] = []
-var _keys: Label
+var _caps: Array = []                  # UiKeyCap per ACTIONS entry
+var _words: Array[Label] = []
+var _keys_sig := ""
+var _canvas := Vector2.ZERO
 var _bound_cb := Callable()
+var _orch: WeakRef = null
 
 
 func _init() -> void:
 	name = "ValleySpellHud"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_NONE
 	rotation = 0.0
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = WASH
-	sb.border_color = EDGE
-	sb.border_width_top = 1
-	sb.border_width_bottom = 1
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	add_theme_stylebox_override(&"panel", sb)
+	add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {content = Vector4(24.0, 6.0, 24.0, 8.0)}))
 	_box = VBoxContainer.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override(&"separation", 2)
@@ -54,26 +56,47 @@ func _init() -> void:
 	row.add_theme_constant_override(&"separation", 16)
 	_box.add_child(row)
 	for sp: Dictionary in ValleySpellCaster.SPELLS:
-		var l := _label(_Art.FONT_LABEL, 18)
+		var l := _label(17.0, _Art.FONT_LABEL, _Art.ink("hud_iron"), _Metrics.FLOOR_BODY)
 		l.name = "Spell_%s" % String(sp.name)
 		row.add_child(l)
 		_names.append(l)
-	_keys = _label(_Art.FONT_BODY, 17)
-	_keys.name = "CastKeys"
-	_keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_box.add_child(_keys)
+	var keys := HBoxContainer.new()
+	keys.name = "CastKeys"
+	keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	keys.alignment = BoxContainer.ALIGNMENT_END
+	keys.add_theme_constant_override(&"separation", 6)
+	_box.add_child(keys)
+	for i in ACTIONS.size():
+		if i > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(12.0, 0.0)
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			keys.add_child(gap)
+		var cap = _KeyCap.new("", 1.0, 13.0)
+		cap.name = "Cap_%s" % String(ACTIONS[i])
+		keys.add_child(cap)
+		_caps.append(cap)
+		var w := _label(15.0, _Art.FONT_BODY_ITALIC, _Art.palette("hud_iron")["muted"], _Metrics.FLOOR_LABEL)
+		w.name = "Word_%s" % String(ACTIONS[i])
+		w.text = ACTION_WORDS[i]
+		w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		keys.add_child(w)
+		_words.append(w)
 	_refresh()
 
 
-func _label(font_path: String, size_px: int) -> Label:
+func _label(base_du: float, font_path: String, col: Color, floor_du: int) -> Label:
 	var l := Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.rotation = 0.0
 	var f: Font = _SkinLib.load_font(font_path)
 	if f != null:
 		l.add_theme_font_override(&"font", f)
-	l.add_theme_font_size_override(&"font_size", size_px)
-	l.add_theme_color_override(&"font_color", INK)
+	l.set_meta(&"base_du", base_du)
+	l.set_meta(&"floor_du", floor_du)
+	l.add_theme_font_size_override(&"font_size", _Metrics.font(base_du, _Metrics.hud_text_scale(text_scale), floor_du))
+	l.add_theme_color_override(&"font_color", col)
+	_Art.outline_label(l, 3 if base_du < 16.0 else 4)
 	return l
 
 
@@ -93,8 +116,8 @@ func bind(p_caster: ValleySpellCaster, slot: int, p_binder: InputBinder = null, 
 	return self
 
 
-## Puts this HUD on a slot's WorldHudOrchestrator: in its HUD root, bottom right above the weapon strip, and
-## registered as a HUD prompt (hidden while a modal is open).
+## Puts this HUD on a slot's WorldHudOrchestrator: in its HUD root, in the layout's spell slot, and registered as a
+## HUD prompt (hidden while a modal is open).
 func mount_on(orch: WorldHudOrchestrator) -> ValleySpellHud:
 	if orch == null:
 		return self
@@ -105,16 +128,34 @@ func mount_on(orch: WorldHudOrchestrator) -> ValleySpellHud:
 	if get_parent() != null:
 		get_parent().remove_child(self)
 	orch.hud_root.add_child(self)
-	anchor_left = 1.0
-	anchor_right = 1.0
-	anchor_top = 1.0
-	anchor_bottom = 1.0
-	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_right = -40.0
-	offset_bottom = -178.0
+	_orch = weakref(orch)
+	_layout_tag()
 	orch.register_hud_prompt(self)
+	relayout()
 	return self
+
+
+func _layout_tag() -> void:
+	_Layout.tag(self, _Layout.SPELL)
+
+
+## The text size from the player's HUD text scale (Settings > Accessibility), as the inn bar does.
+func set_text_scale(v: float) -> void:
+	text_scale = v
+	var s := _Metrics.hud_text_scale(text_scale)
+	for l: Label in labels():
+		l.add_theme_font_size_override(&"font_size", _Metrics.font(float(l.get_meta(&"base_du", 17.0)), s, int(l.get_meta(&"floor_du", _Metrics.FLOOR_LABEL))))
+	for c in _caps:
+		c.apply(s, _Art.ink("hud_iron"))
+	relayout()
+
+
+## Places the bar in HudLayout.SPELL (bottom-right of the slot), from the canvas as drawn now.
+func relayout() -> void:
+	var vp := get_viewport() if is_inside_tree() else null
+	_canvas = _Metrics.canvas_size(vp)
+	reset_size()
+	_Layout.place(self, _Layout.SPELL, _canvas, Vector2(1.0, 1.0))
 
 
 func _on_selected(slot: int, index: int, _spell_name: String) -> void:
@@ -130,18 +171,40 @@ func _process(_dt: float) -> void:
 		_box.visible = want
 		self_modulate.a = 1.0 if want else 0.0
 	if want:
-		var kt := keys_text()
-		if _keys.text != kt:
-			_keys.text = kt
+		var o := _orch.get_ref() as WorldHudOrchestrator if _orch != null else null
+		if o != null and not is_equal_approx(o.text_scale, text_scale):
+			set_text_scale(o.text_scale)
+		_refresh_keys()
+		if is_inside_tree() and _Metrics.canvas_size(get_viewport()) != _canvas:
+			relayout()
 
 
 func _refresh() -> void:
+	var gilt := _Art.accent("hud_iron")
+	var ink := _Art.ink("hud_iron")
 	for i in _names.size():
 		var on := i == selected
 		var nm := String(ValleySpellCaster.SPELLS[i].name)
 		_names[i].text = ("%s %s" % [MARK, nm]) if on else nm
-		_names[i].add_theme_color_override(&"font_color", GILT if on else INK)
-	_keys.text = keys_text()
+		_names[i].add_theme_color_override(&"font_color", gilt if on else Color(ink, 0.78))
+	_refresh_keys()
+	if is_inside_tree():
+		relayout()
+
+
+func _refresh_keys() -> void:
+	var pad := _KeyCap.pad_connected()
+	var texts := PackedStringArray()
+	for a: StringName in ACTIONS:
+		texts.append(cap_of(a, pad))
+	var sig := "|".join(texts)
+	if sig == _keys_sig:
+		return
+	_keys_sig = sig
+	for i in _caps.size():
+		_caps[i].set_key(texts[i])
+	if is_inside_tree():
+		relayout()
 
 
 ## The selected substance's name (tests).
@@ -149,35 +212,27 @@ func selected_name() -> String:
 	return String(ValleySpellCaster.SPELLS[selected].name)
 
 
-## "G  Cast a bolt    CapsLock  Touch": the cast keys as this slot has them bound.
+## "G  Bolt    Caps Lock  Touch": the cast keys as this slot has them bound (the caps' words; tests and readers).
 func keys_text() -> String:
-	return "%s  Cast a bolt      %s  Touch" % [key_of(ACTIONS[0]), key_of(ACTIONS[1])]
+	return "%s  %s      %s  %s" % [key_of(ACTIONS[0]), ACTION_WORDS[0], key_of(ACTIONS[1]), ACTION_WORDS[1]]
 
 
-## The first keyboard or mouse key bound to `action` for this slot, as the keyboard names it.
+## The first keyboard or mouse key bound to `action` for this slot, in the key cap's words ("Caps Lock", "Esc").
 func key_of(action: StringName) -> String:
-	var tokens: Array = []
-	if binder != null:
-		tokens = binder.get_effective_binding(player_slot, String(action)).get("keys", [])
-	for t: Variant in tokens:
-		var ev := InputBinder.key_token_to_event(String(t))
-		var txt := _event_text(ev)
-		if txt != "":
-			return txt
-	if InputMap.has_action(action):
-		for ev2: InputEvent in InputMap.action_get_events(action):
-			var txt2 := _event_text(ev2)
-			if txt2 != "":
-				return txt2
-	return "Unbound"
+	return cap_of(action, false)
 
 
-static func _event_text(ev: InputEvent) -> String:
-	if ev is InputEventKey:
-		var k := ev as InputEventKey
-		var code := k.physical_keycode if int(k.physical_keycode) != 0 else k.keycode
-		return OS.get_keycode_string(code)
-	return ""
+## The cap text for `action` on this slot: its keyboard/mouse key, or its pad button when `pad`.
+func cap_of(action: StringName, pad: bool) -> String:
+	if not pad and binder != null:
+		for t: Variant in binder.get_effective_binding(player_slot, String(action)).get("keys", []):
+			var txt := _KeyCap.event_text(InputBinder.key_token_to_event(String(t)), false)
+			if txt != "":
+				return txt
+	var caps := _KeyCap.action_caps(action, pad)
+	if not caps.is_empty():
+		return caps[0]
+	return "Unbound" if not pad else cap_of(action, false)
 
 
 ## Every text colour this HUD draws against its wash, over the darkest and the brightest world behind it (tests:
@@ -187,12 +242,12 @@ func contrast_pairs() -> Array:
 	for behind: Color in [Color.BLACK, Color.WHITE]:
 		var ground := Color(WASH.r * WASH.a + behind.r * (1.0 - WASH.a), WASH.g * WASH.a + behind.g * (1.0 - WASH.a),
 			WASH.b * WASH.a + behind.b * (1.0 - WASH.a))
-		for ink: Color in [INK, GILT]:
-			out.append([ink, ground])
+		for ink: Color in [ground.blend(Color(_Art.ink("hud_iron"), 0.78)), _Art.accent("hud_iron"), _Art.palette("hud_iron")["muted"]]:
+			out.append([Color(ink, 1.0), ground])
 	return out
 
 
 func labels() -> Array[Label]:
 	var out: Array[Label] = _names.duplicate()
-	out.append(_keys)
+	out.append_array(_words)
 	return out
