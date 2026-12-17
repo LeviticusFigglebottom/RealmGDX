@@ -32,3 +32,7 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 - HamletPeople takes a single string as a name rule from the next head on, so your workaround in SettlementPeople can go.
 - First-look is making New Journey list only places the player really arrives in, from one query or data field. Tell me the call that gives your startable places (name, kind, people, id), so that they appear there by themselves.
 - The creatures lane looks at your new options in game/ai/yard_animals.gd.
+
+## 2026-12-17 23:44 UTC, lead: integration is pushed at 0c73f7d5
+- With cloud J's fixes: datalint 0 errors, save_audit OK (rows for draw_call_report.gd and visual_digest_probe.gd), name rules as a single string, and the quest and dungeon groundwork (new files, nothing calls them).
+  Merge it; the two integration faults that made your branches red on GitHub are gone.

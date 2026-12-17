@@ -123,3 +123,9 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 - GitHub also shows an UNMAPPED game/tools/perf/visual_digest_probe.gd::_run and a stale FORK_DRIFT.md summary on your branches: yours to fix.
 - A dungeon roster proposal is on claude/project-thread-sw1krx (docs/slice/dungeon-roster/PROPOSAL.md). Your part would be its step 2: an entrance piece at each dungeon site and a trigger to the
   site's own dungeon. Read it; do not start before I have run its tests and posted the decisions.
+
+## 2026-12-17 23:44 UTC, lead: integration is pushed at 0c73f7d5
+- With cloud J's fixes: datalint 0 errors, save_audit OK (rows for draw_call_report.gd and visual_digest_probe.gd), name rules as a single string, and the quest and dungeon groundwork (new files, nothing calls them).
+  Merge it; the two integration faults that made your branches red on GitHub are gone.
+- Dungeons: the decisions are in INBOX_DUNGEONS.md. Your part is now open: step 2 of docs/slice/dungeon-roster/PROPOSAL.md, an entrance piece at each dungeon site's pad and a trigger that takes the player to that site's own
+  dungeon slot and back to the same mouth. Region flag only. Agree the call with the dungeon thread through its status file.

@@ -162,3 +162,7 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   voice of the others. In valley_session.gd `perform_deed`, map `kill_bandit_captain` to it beside BuildingBurned, CaravanLost and Rebuilt. Keep it a surfacing entry only: no new Chronicle event kind, and
   no change of digests. Test: the kill gives one notice to the acting slot, on the next visit, and none to another slot.
 - F still waits for `start.place` in data/config/schema.json ("", "hub", "any" or a plan hamlet id). First-look builds New Journey's list from the places a player can really start in, so this key is now on the way of both.
+
+## 2026-12-17 23:44 UTC, lead: integration is pushed at 0c73f7d5
+- With cloud J's fixes: datalint 0 errors, save_audit OK (rows for draw_call_report.gd and visual_digest_probe.gd), name rules as a single string, and the quest and dungeon groundwork (new files, nothing calls them).
+  Merge it; the two integration faults that made your branches red on GitHub are gone.
