@@ -45,6 +45,30 @@ func _look(at: Vector3, yaw: float, dist: float, up: float, fov := 45.0) -> void
 	cam.look_at(at)
 
 
+## The yaw nearest `yaw` from which nothing (a tree, a wall, a cart) stands between the camera and `at`.
+func _clear(at: Vector3, yaw: float, dist: float, up: float) -> float:
+	var space := lv.get_world_3d().direct_space_state
+	var trunks: Array[Vector3] = []
+	for cells: Dictionary in (lv.world.overworld.get(&"_tree_hash") as Dictionary).values():
+		for list: Array in cells.values():
+			for xf: Transform3D in list:
+				if xf.origin.distance_to(at) < dist + 6.0:
+					trunks.append(xf.origin)
+	for i in 24:
+		var y := yaw + 0.13 * ((i + 1) >> 1) * (1 if i & 1 else -1)
+		var p := at + Vector3(sin(y), 0.0, cos(y)) * dist
+		p.y = maxf(at.y + up, lv.world.ground_y_at(p.x, p.z) + 0.35)
+		var ok := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, at.lerp(p, 0.4), 1)).is_empty()
+		for t in trunks:
+			var q := Geometry3D.get_closest_point_to_segment(Vector3(t.x, 0, t.z), Vector3(p.x, 0, p.z), Vector3(at.x, 0, at.z))
+			if Vector2(q.x - t.x, q.z - t.z).length() < 1.3:
+				ok = false
+				break
+		if ok:
+			return y
+	return yaw
+
+
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(_out.path_join(name + ".png"))
@@ -141,7 +165,7 @@ func _gaits() -> void:
 		if vm.is_mounted(lv.local_slot):
 			vm.dismount(lv.local_slot, true)
 		hb.stamina = 100.0
-		hb.place(_ground(4.0, 24.0), 0.0)
+		hb.place(_ground(0.0, 14.0) if String(g[0]) == "turn" else _ground(4.0, 24.0), 0.6 if String(g[0]) == "turn" else 0.0)
 		await _mount(hb)
 		_keys(g[1])
 		var want := float(g[2])
@@ -185,7 +209,8 @@ func _herd() -> void:
 		_stand(Vector3(a.home.x + 14.0, 0, a.home.y))
 		await _frames(20)
 		for k in 3:
-			_look(_ground(a.pos.x, a.pos.y) + Vector3(0, 0.7, 0), 1.1 + 2.1 * k, 8.5, 1.3, 45.0)
+			var da := _ground(a.pos.x, a.pos.y) + Vector3(0, 0.7, 0)
+			_look(da, _clear(da, 1.1 + 2.1 * k, 8.5, 1.3), 8.5, 1.3, 45.0)
 			await _frames(2)
 			await _shot("deer_%d_%d" % [seen.size(), k])
 	for sp: String in ["deer", "boar", "fox", "rabbit", "crow", "birds"]:
@@ -204,7 +229,8 @@ func _herd() -> void:
 				n += 1
 		c /= maxf(1.0, n)
 		var big := sp in ["deer", "boar"]
-		_look(_ground(c.x, c.y) + Vector3(0, 0.6 if big else 0.2, 0), 1.2, 10.0 if big else 4.2, 1.6 if big else 0.7, 42.0)
+		var ca := _ground(c.x, c.y) + Vector3(0, 0.6 if big else 0.2, 0)
+		_look(ca, _clear(ca, 1.2, 10.0 if big else 4.2, 1.6), 10.0 if big else 4.2, 1.6 if big else 0.7, 42.0)
 		await _frames(2)
 		await _shot("herd_" + sp)
 		if sp in ["deer", "rabbit", "crow"]:
@@ -234,19 +260,20 @@ func _wolf() -> void:
 			var st := String(w["state"])
 			if st == "howl" and not seen.has("howl") and float(w["state_t"]) > 0.6 and String(w["role"]) == "alpha":
 				seen["howl"] = true
-				_look((w["pos"] as Vector3) + Vector3(0, 0.6, 0), float(w["yaw"]) + 1.0, 5.0, 0.6, 45.0)
+				var ha := (w["pos"] as Vector3) + Vector3(0, 0.8, 0)
+				_look(ha, _clear(ha, float(w["yaw"]) + 1.0, 3.6, 0.6), 3.6, 0.6, 45.0)
 				await process_frame
 				await _shot("wolf_howl")
 			elif st == "circle" and i > 60 and int(seen.get("circle", 0)) < 3 and (i % 20) == 0:
 				seen["circle"] = int(seen.get("circle", 0)) + 1
-				_look(pp + Vector3(0, 0.7, 0), 0.8 * float(seen["circle"]), 8.5, 2.6, 50.0)
+				_look(pp + Vector3(0, 0.7, 0), _clear(pp + Vector3(0, 0.7, 0), 1.6 * float(seen["circle"]), 7.0, 2.2), 7.0, 2.2, 50.0)
 				await process_frame
 				await _shot("wolf_circle_%d" % int(seen["circle"]))
 			elif st == "windup" and shots < 2:
+				var mid := (w["pos"] as Vector3).lerp(pp, 0.45) + Vector3(0, 0.6, 0)
+				var from := _clear(mid, float(w["yaw"]) + PI * (0.5 if shots == 0 else -0.5), 4.4, 0.9)
 				for k in 18:
-					var wp: Vector3 = w["pos"]
-					var mid := wp.lerp(pp, 0.45)
-					_look(mid + Vector3(0, 0.6, 0), float(w["yaw"]) + PI * (0.5 if shots == 0 else -0.5), 5.0, 1.5, 45.0)
+					_look(mid, from, 4.4, 0.9, 45.0)
 					await process_frame
 					await _shot("wolf_attack%d_%02d_%s" % [shots, k, String(w["state"])])
 					await process_frame
@@ -265,7 +292,8 @@ func _yard() -> void:
 			var away := (b.home - Vector2.ZERO).normalized() if b.home.length() > 1.0 else Vector2.RIGHT
 			_stand(Vector3(b.home.x - away.x * 6.0, 0, b.home.y - away.y * 6.0))
 			await _frames(45)
-			_look(_ground(b.pos.x, b.pos.y) + Vector3(0, 0.6 if b.species == "cow" else 0.25, 0), b.yaw + 0.9, float(want[1]), float(want[2]), 45.0)
+			var ba := _ground(b.pos.x, b.pos.y) + Vector3(0, 0.6 if b.species == "cow" else 0.25, 0)
+			_look(ba, _clear(ba, b.yaw + 0.9, float(want[1]) * 0.75, float(want[2])), float(want[1]) * 0.75, float(want[2]), 45.0)
 			await _frames(2)
 			await _shot("yard_" + b.species)
 			if b.species == "dog":

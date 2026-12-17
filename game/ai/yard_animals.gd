@@ -11,6 +11,7 @@ const TURN := 5.0
 const STOP_SHORT_M := 1.25         # a greeting dog sits this far from the player
 const TRUNK_M := 1.1               # nobody stands nearer a tree than this
 const GRASS := [0, 1, 2, 3, 6]     # VoxelTerrainField.Mat: meadow, lush, dry, forest, verge
+const HORSE_M := 1.9                # nor under a horse: this far from the middle of her
 const PLAYER_GAP_M := 1.3          # a solid animal does not walk into a player this near
 
 
@@ -50,6 +51,7 @@ var _night := [0, 0]
 var _draw_m := 110.0
 var _shadow_m := 28.0
 var _trunks := PackedVector2Array()
+var _horses := PackedVector2Array()  # every horse standing in the world (group "horses")
 var _torn_down := false
 
 
@@ -270,6 +272,11 @@ func tick(dt: float, threats: Array) -> void:
 	var asleep := 0
 	var night := _is_night()
 	var near_of: Dictionary = {}
+	_horses.clear()
+	if is_inside_tree():
+		for h: Node in get_tree().get_nodes_in_group(&"horses"):
+			var hp := (h as Node3D).global_position
+			_horses.append(Vector2(hp.x, hp.z))
 	for c: CreatureCrowd in _crowds.values():
 		c.begin()
 	for b in beasts:
@@ -308,6 +315,12 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 	var shy := float(b.habit.get("shy_m", 0.0)) * (0.5 if gait == "sneak" else 1.0)
 	if d < shy and b.mode != Mode.FLEE:
 		_run_from(b, who)
+	var stop := STOP_SHORT_M
+	for h in _horses:
+		if h.distance_to(who) < 0.8:
+			stop = HORSE_M + 0.3                  # he sits up in the saddle: greet him from beside her
+		if b.mode != Mode.FLEE and h.distance_to(b.pos) < HORSE_M * 0.75:
+			_run_from(b, h)                       # she is about to tread on it
 	if b.mode in [Mode.DO, Mode.GO] and b.rest <= 0.0 and d < float(b.habit.get("greets_m", 0.0)) and gait in ["sneak", "walk"] and int(counts["greeting"]) == 0 and not _is_night():
 		b.mode = Mode.GREET                      # one dog at a time: two would sit in one another
 		counts["greeting"] = 1
@@ -338,12 +351,12 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 				b.mode = Mode.GO
 				if not _can_go(b, b.goal):
 					_choose(b)
-			elif d > STOP_SHORT_M + (0.08 if b.clip == String(b.habit.get("run_clip", "run")) else 0.9):
+			elif d > stop + (0.08 if b.clip == String(b.habit.get("run_clip", "run")) else 0.9):
 				var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
 				if nav != null and not nav.is_clear(b.pos, to):
 					_choose(b)
 				else:
-					_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), STOP_SHORT_M)
+					_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), stop)
 			else:
 				_turn(b, who - b.pos, dt)
 				var gc: Array = b.habit.get("greet_clips", ["stand"]) as Array

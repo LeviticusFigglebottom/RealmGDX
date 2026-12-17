@@ -108,6 +108,20 @@ func _run() -> void:
 	_ok("GREET", "a dog runs up to somebody who comes quietly, wags, and stops short of him", y.greetings >= 1 and close > 0.9 and close < 1.6 and wagged, "nearest %.2f m" % close)
 	for _i in 600:
 		y.tick(0.1, _at(Vector2(guest.x + 60.0, guest.y), "walk"))
+	var horse := Node3D.new()
+	horse.add_to_group(&"horses")
+	y.get_parent().add_child(horse)
+	horse.global_position = Vector3(guest.x, 0.0, guest.y)
+	dog.rest = 0.0
+	var before := y.greetings
+	var beside := INF
+	for _i in 100:
+		y.tick(0.1, _at(guest, "walk"))
+		beside = minf(beside, dog.pos.distance_to(guest))
+	horse.free()
+	_ok("GREET", "a rider is greeted from beside his horse, not from under her", y.greetings == before + 1 and beside > 1.8 and beside < 3.2, "nearest %.2f m" % beside)
+	for _i in 600:
+		y.tick(0.1, _at(Vector2(guest.x + 60.0, guest.y), "walk"))
 	_ok("GREET", "and goes home again", dog.pos.distance_to(dog.home) < dog.radius + 1.0, "%.1f m from home" % dog.pos.distance_to(dog.home))
 
 	d.set_hour(23.0, 0)

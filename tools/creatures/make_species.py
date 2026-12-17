@@ -373,7 +373,7 @@ wolf = species({
     "parts": [{"name": "fangs", "mat": "tooth", "bone": "head", "on": "head", "mirror": False, "caps": [True, True], "rings": [ring(5.0, -1.35, .55, .3), ring(5.5, -1.35, .55, .3)]},
               {"name": "hackles", "mat": "fur", "on": "neck", "rings": [ring(-5.6, 1.9, .3, .5, "hackle0"), ring(-2.4, 2.7, .6, 1.0, "hackle0"), ring(.6, 2.8, .75, 1.3, "hackle1"), ring(3.6, 2.3, .5, .9, "hackle1")]}],
     "bones": [{"name": "hackle0", "parent": "chest", "at": [0, 15.6, 5.0]}, {"name": "hackle1", "parent": "neck1", "at": [0, 16.0, 6.6]}],
-    "look": {"rim": .5, "eye_shine": .55},
+    "look": {"rim": .42, "eye_shine": .55},
     "mats": {"fur": {"kind": "hair", "color": "fur"}, "tooth": {"kind": "matte", "color": "tooth"}}, "finish": {"fur": {"grain": .2, "streak": 4, "top": .08, "under": .12}, "tooth": {"grain": .04}},
     "colors": {"coat": "#6f6b66", "deep": "#4b4843", "light": "#a39a8a", "points": "#8a8172", "skin": "#191716", "inner": "#7a6a5c", "eye": "#d9a032", "eye_lit": "#19130a", "fur": "#5b5752", "tooth": "#e6dfcc", "paw": "points", "cream": "#b8ae9b"},
     "belly": .8, "leg_dark": .7,

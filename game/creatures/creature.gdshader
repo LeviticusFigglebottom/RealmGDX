@@ -109,7 +109,7 @@ void fragment() {
 			EMISSION = c.rgb * eye_shine * facing * facing;
 		} else if (rim > 0.0) {
 			float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y * 0.7 + 0.5, 0.0, 1.0);
-			ALBEDO = mix(ALBEDO, vec3(0.60, 0.66, 0.72), rim * up * pow(1.0 - facing, 1.6));
+			ALBEDO = mix(ALBEDO, vec3(0.62, 0.65, 0.67), rim * up * pow(1.0 - facing, 1.6));
 		}
 	}
 	ROUGHNESS = rough;

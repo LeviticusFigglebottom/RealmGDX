@@ -104,6 +104,7 @@ var _detour_clear := 0.0
 
 
 func _init() -> void:
+	add_to_group(&"horses")              # YardAnimals keeps the dogs out from under her
 	process_physics_priority = 20        # after the actors (RigActor ticks at 0): the rider is placed last
 
 
