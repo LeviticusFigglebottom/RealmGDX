@@ -69,7 +69,8 @@ class Ctx:
         self.owners = owners          # (collection path, row id) -> layer that last wrote the row
         self.base_owner = base_owner  # layer that supplied the base document
         self.took_file = False        # set when this layer added or replaced the whole file
-        self.reference = None         # a core file of the same registry, to compare a brand-new file with
+        self.reference = None         # shape_of the core files of the same registry, to hold a new file to
+        self.shapes: dict = {}        # collection place -> shape_of its rows as this layer found them
 
     def event(self, action, where="", row_id="", prev="", reason=""):
         self.report.add(action, self.layer, self.rel, where, row_id, prev, reason)
@@ -212,24 +213,91 @@ def _same_kind(base, over) -> bool:
     return kb == ko or (kb == "null" and ko not in ("object", "list"))
 
 
-def _row_kinds(rows) -> dict:
-    """{key: set of kinds} over the rows a collection already has."""
-    out: dict = {}
-    for row in rows:
-        if isinstance(row, dict):
-            for k, v in row.items():
-                out.setdefault(k, set()).add(_kind(v))
-    return out
+# ---------------------------------------------------------------------------------------------- siblings alike
+# What a loader was written against is the data the game ships. A value a pack adds or changes is therefore held
+# to the shape of its siblings (the other rows of its collection, the other files of its registry, or the value
+# it replaces), at every depth: the same kind of value under the same key, the same kind of item in the same
+# list. Nothing here knows what a key means, so no model kind (voxel grid, mesh, rig) is assumed; a key the
+# siblings do not have is free, unless every entry beside it is a container (a map of rows), which it then must
+# be too.
+ROWS_TAIL = "the rows already there have"
+FILES_TAIL = "the game's own files of this kind have"
+VALUE_TAIL = "the value it replaces has"
 
 
-def _kinds_reason(cand, kinds: dict) -> str:
-    """'' when every key of a new row that the existing rows also have holds a kind they use."""
-    if not isinstance(cand, dict):
+def _new_shape() -> dict:
+    return {"kinds": set(), "keys": {}, "items": None}
+
+
+def _shape_add(shape: dict, v) -> None:
+    shape["kinds"].add(_kind(v))
+    if isinstance(v, dict):
+        for k, x in v.items():
+            _shape_add(shape["keys"].setdefault(k, _new_shape()), x)
+    elif isinstance(v, list):
+        if shape["items"] is None:
+            shape["items"] = _new_shape()
+        for x in v:
+            _shape_add(shape["items"], x)
+
+
+def _shape_merge(into: dict, other: dict) -> None:
+    into["kinds"] |= other["kinds"]
+    for k, sub in other["keys"].items():
+        _shape_merge(into["keys"].setdefault(k, _new_shape()), sub)
+    if other["items"] is not None:
+        if into["items"] is None:
+            into["items"] = _new_shape()
+        _shape_merge(into["items"], other["items"])
+
+
+def shape_of(values) -> dict:
+    """The shape a set of sibling values has between them: {kinds, keys: {key: shape}, items: shape or None}."""
+    shape = _new_shape()
+    for v in values:
+        _shape_add(shape, v)
+    return shape
+
+
+def _shape_each(shape: dict) -> dict:
+    """The shape of "any entry" of an object: every key's shape merged. Worked out on first need."""
+    if "each" not in shape:
+        each = _new_shape()
+        for sub in shape["keys"].values():
+            _shape_merge(each, sub)
+        shape["each"] = each
+    return shape["each"]
+
+
+def siblings_alike(cand, shape, tail: str, path: str = "") -> str:
+    """'' when `cand` has, wherever it and its siblings both have a value, a kind of value the siblings use
+    there. `tail` ends the reason; `path` is the dotted place inside the entry."""
+    if shape is None:
         return ""
-    for k, v in cand.items():
-        have = kinds.get(k)
-        if have and _kind(v) not in have:
-            return "'%s' is %s; the rows already there have %s" % (k, _kind(v), " or ".join(sorted(have)))
+    kinds = shape["kinds"]
+    kind = _kind(cand)
+    if kinds and kind not in kinds:
+        # Siblings that only ever hold null say nothing about a plain value; they do rule out a container.
+        if kinds != {"null"} or kind in ("object", "list"):
+            return "'%s' is %s; %s %s" % (path or "(the entry)", kind, tail, " or ".join(sorted(kinds)))
+    if isinstance(cand, dict):
+        keys = shape["keys"]
+        for k, v in cand.items():
+            child = k if path == "" else path + "." + k
+            reason = ""
+            if k in keys:
+                reason = siblings_alike(v, keys[k], tail, child)
+            elif keys:
+                each = _shape_each(shape)
+                if each["kinds"] in ({"object"}, {"list"}):
+                    reason = siblings_alike(v, each, tail, child)
+            if reason:
+                return reason
+    elif isinstance(cand, list) and shape["items"] is not None:
+        for x in cand:
+            reason = siblings_alike(x, shape["items"], tail, path + "[]")
+            if reason:
+                return reason
     return ""
 
 
@@ -253,16 +321,6 @@ def _shape_reason(base, doc) -> str:
             return "the replacement drops the key '%s'" % k
         if not _same_kind(bv, doc[k]):
             return "'%s' is %s, it was %s" % (k, _kind(doc[k]), _kind(bv))
-    return ""
-
-
-def _reference_reason(reference, doc) -> str:
-    """'' when a brand-new file agrees with a core file of its registry on the kind of every key both have."""
-    if not isinstance(reference, dict) or not isinstance(doc, dict):
-        return ""
-    for k, v in doc.items():
-        if k in reference and _kind(reference[k]) != "null" and _kind(v) != _kind(reference[k]):
-            return "'%s' is %s; the game's own files of this kind have %s" % (k, _kind(v), _kind(reference[k]))
     return ""
 
 
@@ -309,6 +367,10 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
     prev = ctx.owners.get(okey, ctx.base_owner)
     directive = _directive(over_row, spec)
     exists = base_row is not _MISSING
+    # The rows as this layer found them: a pack is held to what was there, not to what it has just written.
+    if where not in ctx.shapes:
+        ctx.shapes[where] = shape_of(rows)
+    shape = ctx.shapes[where]
     if directive == "remove":
         if not exists:
             ctx.event("noop", where, row_id, reason="nothing to remove: no such row")
@@ -327,7 +389,7 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
         if _has_directive(cand, spec):
             ctx.event("reject", where, row_id, reason="a new row cannot hold '%s' directives" % spec.directive_key)
             return "keep", None
-        reason = validate_row(cand, col, row_id, spec) or _kinds_reason(cand, _row_kinds(rows))
+        reason = validate_row(cand, col, row_id, spec) or siblings_alike(cand, shape, ROWS_TAIL)
         if reason:
             ctx.event("reject", where, row_id, reason=reason)
             return "keep", None
@@ -343,16 +405,12 @@ def _apply_row(ctx: Ctx, col, col_path, where, row_id, base_row, over_row, rows)
         if _has_directive(cand, spec):
             ctx.event("reject", where, row_id, reason="a replaced row cannot hold '%s' directives" % spec.directive_key)
             return "keep", None
-        kinds_reason = _kinds_reason(cand, _row_kinds(rows))
-        if kinds_reason:
-            ctx.event("reject", where, row_id, reason=kinds_reason)
-            return "keep", None
     else:
         cand = copy.deepcopy(base_row)
         if not _merge_dict(cand, over_row, None, where + "[" + row_id + "]", ctx, quiet=True):
             ctx.event("reject", where, row_id, reason="a value inside the row was rejected, so the row is unchanged")
             return "keep", None
-    reason = validate_row(cand, col, row_id, spec)
+    reason = validate_row(cand, col, row_id, spec) or siblings_alike(cand, shape, ROWS_TAIL)
     if reason:
         ctx.event("reject", where, row_id, reason=reason)
         return "keep", None
@@ -431,8 +489,11 @@ def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: boo
                 ctx.event("reject", cwhere, reason="type mismatch: %s over %s" % (_kind(cand), _kind(base[k])))
                 ok = False
                 continue
-            if existed and _shape_reason(base[k], cand):
-                ctx.event("reject", cwhere, reason=_shape_reason(base[k], cand))
+            was_reason = ""
+            if existed:
+                was_reason = _shape_reason(base[k], cand) or siblings_alike(cand, shape_of([base[k]]), VALUE_TAIL, k)
+            if was_reason:
+                ctx.event("reject", cwhere, reason=was_reason)
                 ok = False
                 continue
             base[k] = copy.deepcopy(cand)
@@ -456,7 +517,7 @@ def _merge_dict(base: dict, over: dict, dotted, where: str, ctx: Ctx, quiet: boo
                               reason="list has no id key, so it is replaced whole and cannot hold directives")
                     ok = False
                     continue
-                list_reason = _list_kinds_reason(bv, ov)
+                list_reason = _list_kinds_reason(bv, ov) or siblings_alike(ov, shape_of([bv]), VALUE_TAIL, k)
                 if list_reason:
                     ctx.event("reject", cwhere, reason=list_reason)
                     ok = False
@@ -572,7 +633,10 @@ def merge_document(base, overlay, ctx: Ctx):
             ctx.event("reject", reason="a new or replaced file cannot hold '%s' directives" % spec.directive_key)
             return base
         reason = validate_document(doc, ctx.rel, spec)
-        reason = reason or (_reference_reason(ctx.reference, doc) if base is None else _shape_reason(base, doc))
+        if not reason and base is None:
+            reason = siblings_alike(doc, ctx.reference, FILES_TAIL)
+        elif not reason:
+            reason = _shape_reason(base, doc) or siblings_alike(doc, shape_of([base]), VALUE_TAIL)
         if reason:
             ctx.event("reject", reason=reason)
             return base

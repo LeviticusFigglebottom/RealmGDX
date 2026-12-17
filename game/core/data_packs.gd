@@ -18,7 +18,7 @@ extends RefCounted
 
 const CORE := "core"
 const DEFAULT_MODS_DIR := "user://mods"
-const DEFAULT_THEME := "fantasy"
+const DEFAULT_THEME := "fantasy"  # theme-lint: ok (default theme id; equal to registries.json theme.default, tested)
 const THEME_DIR := "themes"
 const OVERRIDES_DIR := "overrides"
 const ENABLED_FILE := "enabled.json"
@@ -37,6 +37,7 @@ static var _spec: DataPackSpec = null
 static var _theme := ""
 static var _layers: Array = []        # [{kind, id, priority, version, files: {rel: path}, remove_files: []}]
 static var _setup: DataPackMerge.Report = null
+static var _content_key := ""         # memo of content_key(); "" = not worked out yet
 
 
 # ------------------------------------------------------------------------------------------------ set-up
@@ -54,13 +55,20 @@ static func configure(opts: Dictionary) -> void:
 
 ## Forgets `configure` and re-reads everything on next use.
 static func reset() -> void:
+	_mutex.lock()
 	_cfg = {}
 	_ready = false
+	_mutex.unlock()
 
 
+## The theme whose documents `theme_rel` answers with and whose overrides/ tree is the theme layer. The caller
+## side (ThemeData.set_active, lane c-theme) calls this so both follow one id. A no-op when the id is unchanged.
 static func set_active_theme(theme_id: String) -> void:
-	_cfg["theme"] = theme_id
-	_ready = false
+	_mutex.lock()
+	if String(_cfg.get("theme", DEFAULT_THEME)) != theme_id:
+		_cfg["theme"] = theme_id
+		_ready = false
+	_mutex.unlock()
 
 
 static func active_theme() -> String:
@@ -70,14 +78,36 @@ static func active_theme() -> String:
 
 ## "themes/<active theme>/<sub>": the address of one of the active theme's own documents.
 ## A file the active theme does not ship is answered with the default theme's copy, so a partial theme boots.
+## "Ships" is asked of every layer, so a theme (or one file of it) that only a pack provides is found, and the
+## fallback is per file: a theme with its own `quests/nouns.json` and nothing else gets every other document
+## from the default theme. Under the default theme the answer is the old literal path, with no file check.
 static func theme_rel(sub: String) -> String:
 	_ensure()
-	var want := "%s/%s/%s" % [THEME_DIR, _theme, sub]
+	var clean := sub.trim_prefix("/")
+	var want := "%s/%s/%s" % [THEME_DIR, _theme, clean]
 	if _theme != DEFAULT_THEME:
 		var full := DataRoot.path(want)
-		if not file_exists(full) and not DirAccess.dir_exists_absolute(full):
-			return "%s/%s/%s" % [THEME_DIR, DEFAULT_THEME, sub]
+		if not file_exists(full) and not _dir_exists_layered(want):
+			return "%s/%s/%s" % [THEME_DIR, DEFAULT_THEME, clean]
 	return want
+
+
+## The active theme's document at `sub` ("quests/nouns.json") after every layer, or null. The one read behind
+## the caller side's `ThemeData.load_json` (docs/prod/packs/README.md "Coordination with c-theme").
+static func theme_json(sub: String) -> Variant:
+	return load_json(theme_rel(sub))
+
+
+## True when data/<rel>/ exists in core data or some layer puts a file below it.
+static func _dir_exists_layered(rel: String) -> bool:
+	if DirAccess.dir_exists_absolute(DataRoot.path(rel)):
+		return true
+	var prefix := rel.trim_suffix("/") + "/"
+	for layer_v: Variant in _layers:
+		for file_rel: Variant in ((layer_v as Dictionary)["files"] as Dictionary):
+			if String(file_rel).begins_with(prefix):
+				return true
+	return false
 
 
 static func mods_dir() -> String:
@@ -132,6 +162,7 @@ static func _may_layer(theme: String, no_mods: bool) -> bool:
 
 
 static func _build() -> void:
+	_content_key = ""
 	_layers = []
 	_spec = null
 	_setup = DataPackMerge.Report.new()
@@ -407,30 +438,38 @@ static func _resolve(rel: String, rep: DataPackMerge.Report) -> Variant:
 			continue
 		var ctx := DataPackMerge.Ctx.new(_spec, rel, lid, rep, owners, owner)
 		if doc == null:
-			ctx.reference = _reference_doc(rel)
+			ctx.reference = _reference_shape(rel)
 		doc = DataPackMerge.merge_document(doc, got["value"], ctx)
 		if ctx.took_file:
 			owner = lid
 	return doc
 
 
-## For a file no lower layer has, in a registry of many files (biomes/<id>.json): the first core file of that
-## registry by name, so the new file can be held to the same kinds of value. Else null.
-static func _reference_doc(rel: String) -> Variant:
+## For a file no lower layer has, in a registry of many files (biomes/<id>.json): the shape of the core files of
+## that registry between them (DataPackMerge.shape_of), so the new file is held to its siblings. Else null.
+static func _reference_shape(rel: String) -> Variant:
 	if not _spec.is_one_file_per_id(rel):
 		return null
 	var reg: Variant = _spec.registry_for(rel)
 	var folder := rel.get_base_dir()
 	var da := DirAccess.open(DataRoot.path(folder))
-	if da == null:
-		return null
-	var names: Array = Array(da.get_files())
+	var names: Array = Array(da.get_files()) if da != null else []
 	names.sort()
+	var docs: Array = []
 	for fn_v: Variant in names:
 		var other := folder + "/" + String(fn_v)
 		if String(fn_v).ends_with(".json") and is_same(_spec.registry_for(other), reg):
-			return DataRoot.load_core_json(other)
-	return null
+			var doc: Variant = DataRoot.load_core_json(other)
+			if doc != null:
+				docs.append(doc)
+	# A theme's own document is also held to the default theme's copy of it: the callers were written against that.
+	var parts := rel.split("/")
+	if parts.size() > 2 and parts[0] == THEME_DIR and parts[1] != DEFAULT_THEME:
+		parts[1] = DEFAULT_THEME
+		var twin: Variant = DataRoot.load_core_json("/".join(parts))
+		if twin != null:
+			docs.append(twin)
+	return DataPackMerge.shape_of(docs) if not docs.is_empty() else null
 
 
 ## Sorted names of the JSON files directly in data/<dir_rel>/ after every layer.
@@ -513,6 +552,48 @@ static func fingerprint() -> String:
 			var path := String((layer["files"] as Dictionary)[rel])
 			h.update(("+%s|%s\n" % [String(rel), FileAccess.get_sha256(path)]).to_utf8_buffer())
 	return h.finish().hex_encode()
+
+
+## What a cache built from design data adds to its key (the craft and terrain-field caches under user://cache).
+## "" for the game as shipped (default theme, nothing layered), so those keys are the ones they were before
+## packs existed; otherwise a SHA-256 over the active theme, its own documents and `fingerprint()`. Two runs get
+## the same value exactly when they read the same theme and the same layers, so a cache written without a pack
+## is never read with one, nor the reverse, nor across two different pack sets.
+static func content_key() -> String:
+	_ensure()
+	if _layers.is_empty() and _theme == DEFAULT_THEME:
+		return ""
+	_mutex.lock()
+	if _content_key == "":
+		var h := HashingContext.new()
+		h.start(HashingContext.HASH_SHA256)
+		h.update(("theme %s\n" % _theme).to_utf8_buffer())
+		if _theme != DEFAULT_THEME:
+			var rels: Array[String] = []
+			_walk_core("%s/%s" % [THEME_DIR, _theme], rels, 0)
+			for rel: String in rels:
+				h.update(("%s|%s\n" % [rel, FileAccess.get_sha256(DataRoot.path(rel))]).to_utf8_buffer())
+		h.update(("layers %s\n" % fingerprint()).to_utf8_buffer())
+		_content_key = h.finish().hex_encode()
+	var out := _content_key
+	_mutex.unlock()
+	return out
+
+
+## Sorted paths (under data/) of the JSON files below data/<dir_rel>/, core files only.
+static func _walk_core(dir_rel: String, out: Array[String], depth: int) -> void:
+	var da := DirAccess.open(DataRoot.path(dir_rel))
+	if da == null or depth > DataPackScan.MAX_DIR_DEPTH:
+		return
+	var files: Array = Array(da.get_files())
+	files.sort()
+	for fn: Variant in files:
+		if String(fn).ends_with(".json"):
+			out.append(dir_rel + "/" + String(fn))
+	var dirs: Array = Array(da.get_directories())
+	dirs.sort()
+	for d: Variant in dirs:
+		_walk_core(dir_rel + "/" + String(d), out, depth + 1)
 
 
 # ------------------------------------------------------------------------------------------------ report

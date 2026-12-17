@@ -18,6 +18,7 @@
   {"name": "hostile_shape", "packs": ["tests/fixtures/hostile_shape"]},
   {"name": "hostile_report", "packs": ["tests/fixtures/hostile_report"]},
   {"name": "hostile_dupkeys", "packs": ["tests/fixtures/hostile_dupkeys"]},
-  {"name": "hostile_manifest", "packs": ["tests/fixtures/hostile_manifest"]}
+  {"name": "hostile_manifest", "packs": ["tests/fixtures/hostile_manifest"]},
+  {"name": "hostile_siblings", "packs": ["tests/fixtures/hostile_siblings"]}
  ]
 }

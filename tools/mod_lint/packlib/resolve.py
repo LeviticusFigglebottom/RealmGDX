@@ -159,28 +159,36 @@ class Resolver:
                 continue
             ctx = merge.Ctx(self.spec, rel, layer.id, rep, owners, owner)
             if doc is None:
-                ctx.reference = self._reference_doc(rel)
+                ctx.reference = self._reference_shape(rel)
             doc = merge.merge_document(doc, overlay, ctx)
             if ctx.took_file:
                 owner = layer.id
         return doc
 
-    def _reference_doc(self, rel: str):
-        """For a file no lower layer has, in a registry of many files (biomes/<id>.json): the first core file
-        of that registry by name, so the new file can be held to the same kinds of value. Else None."""
+    def _reference_shape(self, rel: str):
+        """For a file no lower layer has, in a registry of many files (biomes/<id>.json): the shape of the core
+        files of that registry between them, so the new file is held to its siblings. Else None."""
         if not self.spec.is_one_file_per_id(rel):
             return None
         reg = self.spec.registry_for(rel)
         folder = rel.rsplit("/", 1)[0]
         core = os.path.join(self.data_root, *folder.split("/"))
-        if not os.path.isdir(core):
-            return None
-        for fn in sorted(os.listdir(core)):
+        docs = []
+        for fn in sorted(os.listdir(core)) if os.path.isdir(core) else []:
             other = folder + "/" + fn
             if fn.endswith(".json") and self.spec.registry_for(other) is reg and os.path.isfile(self._core_path(other)):
                 with open(self._core_path(other), encoding="utf-8") as f:
-                    return json.load(f)
-        return None
+                    docs.append(json.load(f))
+        # A theme's own document is also held to the default theme's copy of it: the callers were written
+        # against that.
+        parts = rel.split("/")
+        th = self.spec.theme
+        if len(parts) > 2 and parts[0] == th["dir"] and parts[1] != th["default"]:
+            twin = self._core_path("/".join([parts[0], th["default"]] + parts[2:]))
+            if os.path.isfile(twin):
+                with open(twin, encoding="utf-8") as f:
+                    docs.append(json.load(f))
+        return merge.shape_of(docs) if docs else None
 
     def list_json(self, dir_rel: str) -> list:
         """Sorted names of the JSON files directly in data/<dir_rel>/ after every layer."""

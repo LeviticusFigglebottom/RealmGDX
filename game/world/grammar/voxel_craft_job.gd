@@ -107,6 +107,11 @@ static func _sources_hash() -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
+	# Data packs and a non-default theme change what the grammars read (docs/prod/packs/README.md "Caches"):
+	# their content is part of the key. "" for the game as shipped, so its keys are what they were.
+	var pack_key := DataPacks.content_key()
+	if pack_key != "":
+		ctx.update(("packs %s\n" % pack_key).to_utf8_buffer())
 	for f: String in files:
 		if f.ends_with(".gdc"):
 			var raw := FileAccess.get_file_as_bytes(f)

@@ -717,7 +717,7 @@ def test_cli_datalint_catches_a_dangling_reference(tmp_path):
 @pytest.mark.parametrize("name,code", [("hostile_script", 1), ("hostile_traversal", 1), ("hostile_malformed", 1),
                                        ("hostile_resource", 1), ("broken_rows", 1), ("wrong_manifest", 1),
                                        ("not_a_pack_ID", 1), ("second_pack", 0), ("prehistoric_only", 0),
-                                       ("hostile_strings", 1), ("append_only_breaker", 1)])
+                                       ("hostile_strings", 1), ("append_only_breaker", 1), ("hostile_siblings", 1)])
 def test_cli_exit_codes(name, code):
     res = run_cli(os.path.join(FIX, name), "--no-datalint")
     assert res.returncode == code, res.stdout
@@ -736,3 +736,165 @@ def test_cli_strict_and_usage(tmp_path):
     (mods / "enabled.json").write_text('{"format": "realm-pack-enabled/1", "enabled": ["example_pack"]}')
     res = run_cli("--mods-dir", str(mods), "--no-datalint")
     assert res.returncode == 0 and "pack:example_pack" in res.stdout
+
+
+# ------------------------------------------------------------------ fourth review
+BAD_FIXTURE_LINES = [
+    ("hostile_script", "pack:hostile_script: pack refused: data/ai/payload.gd: packs are data only; .gd files are not allowed"),
+    ("hostile_traversal", "pack:hostile_traversal: pack refused: remove_files entry '/etc/passwd': absolute or non-portable path"),
+    ("hostile_malformed", "pack:hostile_malformed  ai/road_traffic.json: nested deeper than 16 levels"),
+    ("hostile_resource", "pack:hostile_resource  themes/fantasy/combat/wounds.json: resource path 'RES://scenes/launcher.tscn' is not allowed in a pack"),
+    ("hostile_strings", "pack:hostile_strings  ai/ambient_barks.json: absolute file path '/etc/passwd' is not allowed in a pack"),
+    ("hostile_shape", "pack:hostile_shape  biomes/fen.json: a file the game ships cannot be removed"),
+    ("hostile_report", "pack:hostile_report  ai/wildlife.json animals  bad id\\u000a: id is not allowed"),
+    ("hostile_dupkeys", "pack:hostile_dupkeys  ai/mounts.json: is not valid JSON: NaN is not JSON"),
+    ("hostile_manifest", "pack:hostile_manifest: pack refused: name must be plain text of at most 2000 characters"),
+    ("hostile_siblings", "pack:hostile_siblings  ai/wildlife.json animals  hare: 'flee_m.sneak' is text; the rows already there have number"),
+    ("broken_rows", "pack:broken_rows  data/config/schema.json: config is closed to packs"),
+    ("wrong_manifest", "pack:wrong_manifest: pack refused: id 'someone_else' does not match the folder name 'wrong_manifest'"),
+    ("not_a_pack_ID", "pack:not_a_pack_ID: pack refused: folder name 'not_a_pack_ID' is not a valid pack id"),
+    ("append_only_breaker", "pack:append_only_breaker  crafting/materials.json materials  ferrous.bog: rows of this registry cannot be removed or reordered"),
+]
+
+
+@pytest.mark.parametrize("name,line", BAD_FIXTURE_LINES)
+def test_cli_every_bad_fixture_fails_with_a_readable_line(name, line):
+    """Each deliberately bad pack exits 1 and says, on one line, which pack, which file, which row and why."""
+    res = run_cli(os.path.join(FIX, name), "--no-datalint")
+    assert res.returncode == 1, res.stdout
+    hits = [ln for ln in res.stdout.splitlines() if line in ln]
+    assert hits, res.stdout
+    assert "Traceback" not in res.stderr and "Traceback" not in res.stdout
+
+
+def test_every_bad_fixture_is_in_the_readable_line_test():
+    listed = {n for n, _ in BAD_FIXTURE_LINES}
+    clean = {"second_pack", "prehistoric_only"}
+    on_disk = {n for n in os.listdir(FIX) if os.path.isdir(os.path.join(FIX, n))}
+    assert on_disk - clean == listed
+
+
+def test_every_failure_names_its_pack_file_and_row():
+    """Over every scenario of the parity fixture: an error event always names the layer; one about a row or a
+    key also names the file; and the rendered line carries each of them."""
+    with open(os.path.join(FIX, "expected.json"), encoding="utf-8") as f:
+        scenarios = json.load(f)["scenarios"]
+    seen = 0
+    for sc in scenarios:
+        for e in sc["events"]:
+            if e["severity"] != "error":
+                continue
+            seen += 1
+            assert e["layer"].split(":")[0] in ("pack", "theme", "mods"), e
+            assert e["layer"] not in ("pack:", "theme:"), e
+            assert e["reason"], e
+            if e["where"] or e["id"]:
+                assert e["file"], e
+            if not e["file"]:
+                assert e["reason"].startswith("pack refused: ") or e["layer"] == "mods", e
+    assert seen > 60
+
+
+def test_siblings_alike_unit():
+    rows = [{"id": "a", "hp": 3, "tags": ["x"], "drops": [{"item": "hide", "n": 1}], "note": None,
+             "parts": {"head": {"armour": 1}, "tail": {"armour": 0}}},
+            {"id": "b", "hp": 4.5, "tags": [], "drops": [], "note": None, "speed": {"walk": 1}}]
+    shape = merge.shape_of(rows)
+    ok = lambda row: merge.siblings_alike(row, shape, merge.ROWS_TAIL)  # noqa: E731
+    assert ok({"id": "c", "hp": 1, "tags": ["y", "z"], "drops": [{"item": "fur", "n": 2}]}) == ""
+    assert ok({"id": "c", "brand_new": {"anything": [1, "x", None]}}) == ""               # unknown keys are free
+    assert ok({"id": "c", "note": "plain over null is fine"}) == ""
+    assert ok({"id": "c", "note": {"but": "not a container"}}) == "'note' is object; the rows already there have null"
+    assert ok({"id": "c", "hp": "3"}) == "'hp' is text; the rows already there have number"
+    assert ok({"id": "c", "hp": True}) == "'hp' is true/false; the rows already there have number"
+    assert ok({"id": "c", "tags": [1]}) == "'tags[]' is number; the rows already there have text"
+    assert ok({"id": "c", "drops": [{"item": "fur", "n": "two"}]}) == "'drops[].n' is text; the rows already there have number"
+    assert ok({"id": "c", "speed": {"walk": [1]}}) == "'speed.walk' is list; the rows already there have number"
+    # A map of rows inside the row: a new key must be a row like the others, and is checked like them.
+    assert ok({"id": "c", "parts": {"wing": {"armour": 2}}}) == ""
+    assert ok({"id": "c", "parts": {"wing": 2}}) == "'parts.wing' is number; the rows already there have object"
+    assert ok({"id": "c", "parts": {"wing": {"armour": "thick"}}}) == "'parts.wing.armour' is text; the rows already there have number"
+    assert merge.siblings_alike({"x": 1}, None, merge.ROWS_TAIL) == ""
+    assert merge.siblings_alike({"x": "1"}, merge.shape_of([]), merge.ROWS_TAIL) == ""
+
+
+def test_added_and_overridden_rows_look_like_their_siblings(spec):
+    r = resolve.Resolver(DATA, spec, None, [os.path.join(FIX, "hostile_siblings")])
+    rep = r.report()
+    animals = {a["id"]: a for a in r.load("ai/wildlife.json")["animals"]}
+    before = {a["id"]: a for a in core("ai/wildlife.json")["animals"]}
+    assert "hare" not in animals and "vole" in animals
+    assert animals["deer"] == before["deer"] and animals["red_deer"] == before["red_deer"]
+    reasons = {e["id"]: e["reason"] for e in events(rep, "reject")}
+    assert reasons == {
+        "hare": "'flee_m.sneak' is text; the rows already there have number",
+        "deer": "'doc' is number; the rows already there have text",
+        "red_deer": "'flee_m.sneak' is list; the rows already there have number",
+    }
+
+
+def test_a_new_file_looks_like_every_sibling_file_at_every_depth(tmp_path, spec):
+    """Not only like the first file of its registry, and not only at the top level."""
+    fen = core("biomes/fen.json")
+    deep = json.loads(json.dumps(fen))
+    deep["id"] = "pack_bog"
+    deep["terrain"] = dict(deep["terrain"])
+    key = next(k for k, v in deep["terrain"].items() if isinstance(v, (int, float)) and not isinstance(v, bool))
+    deep["terrain"][key] = "steep"
+    good = json.loads(json.dumps(fen))
+    good["id"] = "pack_mire"
+    p = make_pack(tmp_path, files={"biomes/pack_bog.json": deep, "biomes/pack_mire.json": good})
+    r = resolve.Resolver(DATA, spec, None, [p])
+    rep = r.report()
+    assert r.load("biomes/pack_bog.json") is None
+    assert r.load("biomes/pack_mire.json")["id"] == "pack_mire"
+    why = [e["reason"] for e in events(rep, "reject")]
+    assert why == ["'terrain.%s' is text; the game's own files of this kind have number" % key], why
+
+
+def test_a_new_theme_document_is_held_to_the_default_themes_copy(tmp_path, spec):
+    nouns = core("themes/fantasy/quests/nouns.json")
+    ok = json.loads(json.dumps(nouns))
+    bad = json.loads(json.dumps(nouns))
+    key = next(k for k, v in bad.items() if isinstance(v, (list, dict)))
+    bad[key] = "none"
+    p = make_pack(tmp_path, "theme_docs", files={"themes/icebound/quests/nouns.json": ok,
+                                                 "themes/sunken/quests/nouns.json": bad})
+    r = resolve.Resolver(DATA, spec, "icebound", [p])
+    rep = r.report()
+    assert r.load("themes/icebound/quests/nouns.json") == nouns
+    assert r.load("themes/sunken/quests/nouns.json") is None
+    why = [e["reason"] for e in events(rep, "reject")]
+    assert why == ["'%s' is text; the game's own files of this kind have %s" % (key, merge._kind(nouns[key]))], why
+
+
+def test_rule_rows_for_the_theme_documents_of_lane_c_theme(spec):
+    """c-theme moves seven tables into theme data; their rule rows are here before the two lanes meet."""
+    for sub in ["quests/names.json", "quests/resolution_branches.json", "quests/director_prose.json",
+                "quests/emergent_contracts.json", "structures/furnish_archetypes.json",
+                "structures/hamlet_roles.json", "chronicle/tags.json"]:
+        assert spec.registry_for("themes/fantasy/" + sub) is not None, sub
+        assert spec.registry_for("themes/icebound/" + sub) is spec.registry_for("themes/fantasy/" + sub)
+    # Text and list tables are plain objects (merged key by key); only maps of objects are row collections.
+    assert spec.collection("themes/fantasy/chronicle/tags.json", "labels") is None
+    assert spec.collection("themes/fantasy/quests/emergent_contracts.json", "specs")["kind"] == "map"
+
+
+def test_listing_order_never_reaches_the_result(tmp_path, spec, monkeypatch):
+    """The same packs with the directory listing reversed: same layers, fingerprint, events and documents."""
+    packs = [EXAMPLE, os.path.join(FIX, "second_pack"), os.path.join(FIX, "broken_rows")]
+
+    def snapshot():
+        r = resolve.Resolver(DATA, spec, None, packs)
+        return (r.describe_layers(), r.fingerprint(), r.report().events, r.touched(),
+                [r.load(rel) for rel in r.touched()], r.list_json("ai"))
+    first = snapshot()
+    real_listdir, real_walk = os.listdir, os.walk
+    monkeypatch.setattr(os, "listdir", lambda p=".": list(reversed(real_listdir(p))))
+
+    def walk_reversed(top, *a, **k):
+        for dirpath, dirnames, filenames in real_walk(top, *a, **k):
+            dirnames.reverse()
+            yield dirpath, dirnames, list(reversed(filenames))
+    monkeypatch.setattr(os, "walk", walk_reversed)
+    assert snapshot() == first

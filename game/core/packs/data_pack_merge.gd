@@ -79,7 +79,8 @@ class Ctx extends RefCounted:
 	var owners: Dictionary = {}    # "<collection path>\n<row id>" -> layer that last wrote the row
 	var base_owner := ""           # layer that supplied the base document
 	var took_file := false         # set when this layer added or replaced the whole file
-	var reference: Variant = null  # a core file of the same registry, to compare a brand-new file with
+	var reference: Variant = null  # shape_of the core files of the same registry, to hold a brand-new file to
+	var shapes: Dictionary = {}    # collection place -> shape_of its rows as this layer found them
 
 	func _init(p_spec: DataPackSpec, p_rel: String, p_layer: String, p_report: Report, p_owners: Dictionary,
 			p_base_owner: String) -> void:
@@ -244,36 +245,106 @@ static func _same_kind(base: Variant, over: Variant) -> bool:
 	return kb == ko or (kb == "null" and ko != "object" and ko != "list")
 
 
-## {key: {kind: true}} over the rows a collection already has.
-static func _row_kinds(rows: Array) -> Dictionary:
-	var out := {}
-	for row: Variant in rows:
-		if row is Dictionary:
-			for k: Variant in (row as Dictionary):
-				if not out.has(k):
-					out[k] = {}
-				(out[k] as Dictionary)[_kind((row as Dictionary)[k])] = true
-	return out
-
-
 static func _kind_names(have: Dictionary) -> String:
 	var names: Array = have.keys()
 	names.sort()
 	return " or ".join(PackedStringArray(names))
 
 
-## "" when every key of a new row that the existing rows also have holds a kind they use.
-static func _kinds_reason(cand: Variant, kinds: Dictionary) -> String:
-	if not (cand is Dictionary):
+# ---------------------------------------------------------------------------------------------- siblings alike
+# What a loader was written against is the data the game ships. A value a pack adds or changes is therefore held
+# to the shape of its siblings (the other rows of its collection, the other files of its registry, or the value
+# it replaces), at every depth: the same kind of value under the same key, the same kind of item in the same list.
+# Nothing here knows what a key means, so no model kind (voxel grid, mesh, rig) is assumed; a key the siblings
+# do not have is free, unless every entry beside it is a container (a map of rows), which it then must be too.
+
+static func _new_shape() -> Dictionary:
+	return {"kinds": {}, "keys": {}, "items": null}
+
+
+static func _shape_add(shape: Dictionary, v: Variant) -> void:
+	(shape["kinds"] as Dictionary)[_kind(v)] = true
+	if v is Dictionary:
+		var keys := shape["keys"] as Dictionary
+		for k: Variant in (v as Dictionary):
+			if not keys.has(k):
+				keys[k] = _new_shape()
+			_shape_add(keys[k] as Dictionary, (v as Dictionary)[k])
+	elif v is Array:
+		if shape["items"] == null:
+			shape["items"] = _new_shape()
+		for x: Variant in (v as Array):
+			_shape_add(shape["items"] as Dictionary, x)
+
+
+static func _shape_merge(into: Dictionary, other: Dictionary) -> void:
+	(into["kinds"] as Dictionary).merge(other["kinds"] as Dictionary)
+	var keys := into["keys"] as Dictionary
+	for k: Variant in (other["keys"] as Dictionary):
+		if not keys.has(k):
+			keys[k] = _new_shape()
+		_shape_merge(keys[k] as Dictionary, (other["keys"] as Dictionary)[k] as Dictionary)
+	if other["items"] != null:
+		if into["items"] == null:
+			into["items"] = _new_shape()
+		_shape_merge(into["items"] as Dictionary, other["items"] as Dictionary)
+
+
+## The shape that a set of sibling values has between them: {kinds, keys: {key: shape}, items: shape or null}.
+static func shape_of(values: Array) -> Dictionary:
+	var shape := _new_shape()
+	for v: Variant in values:
+		_shape_add(shape, v)
+	return shape
+
+
+## The shape of "any entry" of an object: every key's shape merged. Worked out on first need.
+static func _shape_each(shape: Dictionary) -> Dictionary:
+	if not shape.has("each"):
+		var each := _new_shape()
+		for k: Variant in (shape["keys"] as Dictionary):
+			_shape_merge(each, (shape["keys"] as Dictionary)[k] as Dictionary)
+		shape["each"] = each
+	return shape["each"] as Dictionary
+
+
+## "" when `cand` has, wherever it and its siblings both have a value, a kind of value the siblings use there.
+## `tail` ends the reason ("the rows already there have"). `path` is the dotted place inside the entry.
+static func siblings_alike(cand: Variant, shape: Variant, tail: String, path := "") -> String:
+	if not (shape is Dictionary):
 		return ""
-	for k: Variant in (cand as Dictionary):
-		if not kinds.has(k):
-			continue
-		var have := kinds[k] as Dictionary
-		var kind := _kind((cand as Dictionary)[k])
-		if not have.is_empty() and not have.has(kind):
-			return "'%s' is %s; the rows already there have %s" % [String(k), kind, _kind_names(have)]
+	var kinds := (shape as Dictionary)["kinds"] as Dictionary
+	var kind := _kind(cand)
+	if not kinds.is_empty() and not kinds.has(kind):
+		# Siblings that only ever hold null say nothing about a plain value; they do rule out a container.
+		var only_null := kinds.size() == 1 and kinds.has("null")
+		if not only_null or kind == "object" or kind == "list":
+			return "'%s' is %s; %s %s" % [path if path != "" else "(the entry)", kind, tail, _kind_names(kinds)]
+	if cand is Dictionary:
+		var keys := (shape as Dictionary)["keys"] as Dictionary
+		for k_v: Variant in (cand as Dictionary):
+			var child := String(k_v) if path == "" else path + "." + String(k_v)
+			var reason := ""
+			if keys.has(k_v):
+				reason = siblings_alike((cand as Dictionary)[k_v], keys[k_v], tail, child)
+			elif not keys.is_empty():
+				var each := _shape_each(shape as Dictionary)
+				var ek := each["kinds"] as Dictionary
+				if ek.size() == 1 and (ek.has("object") or ek.has("list")):
+					reason = siblings_alike((cand as Dictionary)[k_v], each, tail, child)
+			if reason != "":
+				return reason
+	elif cand is Array and (shape as Dictionary)["items"] != null:
+		for x: Variant in (cand as Array):
+			var reason := siblings_alike(x, (shape as Dictionary)["items"], tail, path + "[]")
+			if reason != "":
+				return reason
 	return ""
+
+
+const ROWS_TAIL := "the rows already there have"
+const FILES_TAIL := "the game's own files of this kind have"
+const VALUE_TAIL := "the value it replaces has"
 
 
 ## "" when a list replaced whole holds only the kinds of value it held before.
@@ -298,20 +369,6 @@ static func _shape_reason(base: Variant, doc: Variant) -> String:
 			return "the replacement drops the key '%s'" % String(k)
 		if not _same_kind((base as Dictionary)[k], (doc as Dictionary)[k]):
 			return "'%s' is %s, it was %s" % [String(k), _kind((doc as Dictionary)[k]), _kind((base as Dictionary)[k])]
-	return ""
-
-
-## "" when a brand-new file agrees with a core file of its registry on the kind of every key both have.
-static func _reference_reason(reference: Variant, doc: Variant) -> String:
-	if not (reference is Dictionary) or not (doc is Dictionary):
-		return ""
-	for k: Variant in (doc as Dictionary):
-		if not (reference as Dictionary).has(k):
-			continue
-		var want := _kind((reference as Dictionary)[k])
-		var kind := _kind((doc as Dictionary)[k])
-		if want != "null" and kind != want:
-			return "'%s' is %s; the game's own files of this kind have %s" % [String(k), kind, want]
 	return ""
 
 
@@ -376,6 +433,10 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 	var prev := String(ctx.owners.get(okey, ctx.base_owner))
 	var directive := _directive(over_row, spec)
 	var keep := {"verdict": "keep", "row": null}
+	# The rows as this layer found them: a pack is held to what was there, not to what it has just written.
+	if not ctx.shapes.has(where):
+		ctx.shapes[where] = shape_of(rows)
+	var shape: Variant = ctx.shapes[where]
 	if directive == "remove":
 		if not exists:
 			ctx.event("noop", where, row_id, "", "nothing to remove: no such row")
@@ -397,7 +458,7 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 			return keep
 		var new_reason := validate_row(cand, col, row_id, spec)
 		if new_reason == "":
-			new_reason = _kinds_reason(cand, _row_kinds(rows))
+			new_reason = siblings_alike(cand, shape, ROWS_TAIL)
 		if new_reason != "":
 			ctx.event("reject", where, row_id, "", new_reason)
 			return keep
@@ -413,16 +474,14 @@ static func _apply_row(ctx: Ctx, col: Variant, col_path: String, where: String, 
 			ctx.event("reject", where, row_id, "",
 					"a replaced row cannot hold '%s' directives" % spec.directive_key)
 			return keep
-		var kinds_reason := _kinds_reason(cand, _row_kinds(rows))
-		if kinds_reason != "":
-			ctx.event("reject", where, row_id, "", kinds_reason)
-			return keep
 	else:
 		cand = _copy(base_row)
 		if not _merge_dict(cand as Dictionary, over_row as Dictionary, false, "", where + "[" + row_id + "]", ctx, true):
 			ctx.event("reject", where, row_id, "", "a value inside the row was rejected, so the row is unchanged")
 			return keep
 	var reason := validate_row(cand, col, row_id, spec)
+	if reason == "":
+		reason = siblings_alike(cand, shape, ROWS_TAIL)
 	if reason != "":
 		ctx.event("reject", where, row_id, "", reason)
 		return keep
@@ -508,8 +567,13 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 				ctx.event("reject", cwhere, "", "", "type mismatch: %s over %s" % [_kind(cand), _kind(base[k_v])])
 				ok = false
 				continue
-			if existed and _shape_reason(base[k_v], cand) != "":
-				ctx.event("reject", cwhere, "", "", _shape_reason(base[k_v], cand))
+			var was_reason := ""
+			if existed:
+				was_reason = _shape_reason(base[k_v], cand)
+				if was_reason == "":
+					was_reason = siblings_alike(cand, shape_of([base[k_v]]), VALUE_TAIL, k)
+			if was_reason != "":
+				ctx.event("reject", cwhere, "", "", was_reason)
 				ok = false
 				continue
 			base[k_v] = _copy(cand)
@@ -535,6 +599,8 @@ static func _merge_dict(base: Dictionary, over: Dictionary, in_doc: bool, dotted
 					ok = false
 					continue
 				var list_reason := _list_kinds_reason(bv as Array, ov as Array)
+				if list_reason == "":
+					list_reason = siblings_alike(ov, shape_of([bv]), VALUE_TAIL, k)
 				if list_reason != "":
 					ctx.event("reject", cwhere, "", "", list_reason)
 					ok = false
@@ -675,7 +741,12 @@ static func merge_document(base: Variant, overlay: Variant, ctx: Ctx) -> Variant
 			return base
 		var new_reason := validate_document(doc, ctx.rel, spec)
 		if new_reason == "":
-			new_reason = _reference_reason(ctx.reference, doc) if base == null else _shape_reason(base, doc)
+			if base == null:
+				new_reason = siblings_alike(doc, ctx.reference, FILES_TAIL)
+			else:
+				new_reason = _shape_reason(base, doc)
+				if new_reason == "":
+					new_reason = siblings_alike(doc, shape_of([base]), VALUE_TAIL)
 		if new_reason != "":
 			ctx.event("reject", "", "", "", new_reason)
 			return base
