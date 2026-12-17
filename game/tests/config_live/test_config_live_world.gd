@@ -51,6 +51,9 @@ func _initialize() -> void:
 		"world.climate: weather back on auto stays under it", [base.auto, cold.auto])
 	u.check(String(cold.under) == "underdeep" and String(base.under) == "underdeep",
 		"world.climate: underground keeps its own weather", [base.under, cold.under])
+	# The HUD's bind context (LivingValley, "biome_id") names the climate's biome, as the weather it shows does.
+	u.check(String(cold.surface) == "tundra" and String(hot.surface) == "jungle" and String(base.surface) == "temperate_meadow",
+		"world.climate: the HUD's biome is the climate's", [base.surface, cold.surface, hot.surface])
 
 	var needs_off := _boot({"player.needs": "off"})
 	u.check(String(needs_off.needs) != String(base.needs) and String(needs_off.needs) == "off",
@@ -84,7 +87,7 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 	var r := s.boot(opts)
 	if not bool(r.get("ok", false)):
 		return {"biome": "boot failed: " + String(r.get("error", "")), "weather": "", "mean_c": 0.0, "needs": "", "ironman": false, "days_before": -1,
-			"hamlet": "", "synced": "", "auto": "", "under": "", "skill_xp": -1, "perks": []}
+			"hamlet": "", "synced": "", "auto": "", "under": "", "surface": "", "skill_xp": -1, "perks": []}
 	var ws: WeaponSkills = s.progression.weapon_skills
 	for i in 10:
 		ws.record_combat_use(0, "blade", "light_hit", {"target_kind": "live_foe"})
@@ -93,6 +96,7 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 	var perks: Array = (ws.get_skill(0, "blade").get("unlocked_perks", []) as Array).duplicate()
 	var w: WeatherClimateSim = s.weather_sim
 	var hamlet := s.active_hamlet_biome()
+	var surface := s.surface_biome("temperate_meadow")    # LivingValley hands in world.biome_id (the meadow)
 	s.sync_weather_to_world("underdeep")
 	var under := String(s.weather_sim.biome_id)
 	s.sync_weather_to_world("temperate_meadow")    # as LivingValley.apply_live_weather_to_scene does (world.biome_id)
@@ -113,7 +117,7 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 		"biome": w.biome_id, "weather": str(states), "mean_c": temps / 20.0,
 		"needs": String(s.player_needs_mode), "ironman": AutosaveManager.is_ironman_session(s.game_session),
 		"days_before": int(start.get("days_before", -1)),
-		"hamlet": hamlet, "synced": synced, "auto": auto, "under": under, "skill_xp": skill_xp, "perks": perks,
+		"hamlet": hamlet, "synced": synced, "auto": auto, "under": under, "surface": surface, "skill_xp": skill_xp, "perks": perks,
 	}
 
 

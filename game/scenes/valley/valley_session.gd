@@ -239,6 +239,13 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 	}
 
 
+## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
+## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
+func surface_biome(world_biome: String) -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	return climate if climate != "" else world_biome
+
+
 ## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
 ## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
