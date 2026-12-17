@@ -70,7 +70,7 @@ merge of integration and the last camera and far mountain edits; the others afte
 
 Tests whose meaning changed: test_followups F1 and the M2 camera checks ask for the speaker's face and shoulders over the
 panel, where they asked for both heads; the listener is not drawn, so their head no longer counts as in the way.
-test_day_clock expects "Blue Dusk" at 19:30 and 20:00. No stored golden file was changed.
+test_day_clock expects "Blue Dusk" at 19:30 and 20:00. test_inn_captions_prose expects "Truly, truly. Mind, ...". No stored golden file was changed.
 
 Draw calls in the arrival shot: at most 240 (blade; limit 350).
 
