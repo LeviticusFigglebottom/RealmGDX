@@ -4,7 +4,7 @@ extends SceneTree
 ## (VoxelGear header: +Y pommel to tip, +Z the leading edge / a shield's face / where a bow shoots).
 ##   frame   the item has no rotation of its own in its socket, and the sockets have the two written frames
 ##   grip    the grip's axis passes within GRIP_CM of the closed fist's centre (both hands where both hold)
-##   wrist   (a note, never a failure: no brief sets the limit) the hand bends past WRIST_DEG from the forearm's line
+##   wrist   standing, walking and on guard the hand bends no more than WRIST_DEG from the forearm's line (third person)
 ##   edge    at the fastest moment of a cut's live frames the leading edge (either edge of a two-edged blade, either
 ##           face of a hammer; a mace has none) faces the tip's velocity within EDGE_DEG
 ##   meet    the same where the live tip is farthest toward the threat: the moment a cut meets somebody in front
@@ -297,8 +297,7 @@ func _poses_3p(actor: RigActor, label: String, arch: String, item: Node3D, sh: N
 	_grip("3p", label + (", bow hand" if arch == "recurve_bow" else ""), item, _fist(actor, &"hand_l" if arch == "recurve_bow" else &"hand_r"))
 	var side := "l" if arch == "recurve_bow" else "r"
 	var bend := _deg(-(actor.rig.bones[StringName("lower_arm_" + side)] as Node3D).global_basis.y, -(actor.rig.bones[StringName("hand_" + side)] as Node3D).global_basis.y)
-	if bend > WRIST_DEG:
-		print("  note   3p wrist: %s: hand bent %.0f deg from the forearm (over %.0f)" % [label, bend, WRIST_DEG])
+	_check(bend <= WRIST_DEG, "3p", "wrist", "%s: hand bent %.0f deg from the forearm (limit %.0f)" % [label, bend, WRIST_DEG])
 	var gl := item.get_node_or_null("GripL") as Node3D
 	if gl != null and int(item.get_meta(&"hands", 1)) >= 2 and arch != "spell_staff":
 		_grip("3p", label + ", forward hand", item, _fist(actor, &"hand_l"), gl.position.y)
