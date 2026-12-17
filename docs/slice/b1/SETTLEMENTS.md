@@ -405,19 +405,24 @@ Rerun: `test_settlement_actors` PASS (36 gates, unchanged: it turns `ai_yard` of
 `test_valley_life` 17 of 17 (Belorgard, region off), `test_yard_animals` 13 of 13 (Belorgard's 35 animals, the real
 Living Valley). The load digest probe was not rerun: no world, terrain or planner file is touched.
 
-**Where to photograph them** (seed 1, region on, `REALM_REGION=1`; places from the plan without a journey as in
-section 12: check `world.region.design.settlement_recs[i].pos` if a journey moves them; camera eye at
-`world.ground_y_at(x, z) + 1.7`, heading as in section 12; animals sleep 20:30 to 05:30).
+**Live check** (the whole Living Valley, region on, seed 1, a new journey, AI drawn as in `test_valley_life`, the
+player set down at each settlement's centre at 10:30, 6 s later; a throwaway script, not kept): `hamlet_1` (timber)
+18 of 18 planned animals, 8 crowds drawn; `hamlet_2` (grain) 18 of 18, 6 crowds (9 animals within their draw
+distance); `hamlet_3` (fish) 15 of 15, 7 crowds; every one inside its pen and on `ground_y_at`, 0 script errors.
 
-| Settlement (trade) | Hour | Camera x, z | Heading | Looking at x, z | What is there |
+**Where to photograph them** (seed 1, region on, `REALM_REGION=1`, a new journey: the places of section 14, from the
+journey's plan; camera eye at `world.ground_y_at(x, z) + 1.7`, heading as in section 12; animals sleep 20:30 to 05:30).
+
+| Settlement (trade, centre) | Hour | Camera x, z | Heading | Looking at x, z | What is there |
 |---|---|---|---|---|---|
-| `settlement_hamlet_1` (fish) | 10:30 | 100.3, -673.5 | 270 | 91.2, -673.5 | two horses beside the inn |
-| `settlement_hamlet_1` | 10:30 | 50.0, -683.0 | 270 | 40.5, -683.0 | three cats beside the fishery |
-| `settlement_hamlet_2` (timber) | 10:30 | -464.0, -328.0 | 270 | -473.5, -328.0 | the sawmill's two mules |
-| `settlement_hamlet_2` | 10:30 | -513.2, -328.0 | 210 | -517.8, -336.0 | goats behind a longhouse |
-| `settlement_hamlet_3` (grain) | 10:30 | -190.5, 547.5 | 270 | -201.0, 547.5 | the oxen behind the granary |
-| `settlement_hamlet_3` | 10:30 | -196.5, 594.5 | 270 | -206.5, 594.5 | three oxen in a field |
-| `settlement_hamlet_3` | 10:30 | -167.0, 560.0 | 270 | -180.0, 560.0 | the dog about the green |
+| `settlement_hamlet_1` (timber, timber yard; centre -320, -520) | 10:30 | -297.1, -488.0 | 270 | -306.4, -488.0 | two horses beside the inn |
+| `settlement_hamlet_1` | 10:30 | -324.8, -478.8 | 240 | -333.0, -483.5 | the sawmill's two mules |
+| `settlement_hamlet_1` | 10:30 | -338.3, -525.2 | 270 | -347.5, -525.2 | goats behind a home, pigs beyond |
+| `settlement_hamlet_2` (grain, green; centre 620, -240) | 10:30 | 659.0, -240.6 | 270 | 648.5, -240.6 | oxen behind the granary |
+| `settlement_hamlet_2` | 10:30 | 670.5, -234.0 | 270 | 660.5, -234.0 | oxen in a field |
+| `settlement_hamlet_3` (fish, well square; centre 100, -720) | 10:30 | 142.3, -716.5 | 270 | 133.1, -716.5 | two horses beside the inn |
+| `settlement_hamlet_3` | 10:30 | 111.5, -751.0 | 270 | 102.0, -751.0 | three cats beside the fishery |
+| `settlement_hamlet_3` | 10:30 | 110.0, -680.2 | 270 | 101.0, -680.2 | hens behind a cottage |
 
 **Not done, and why.**
 - No fences or hurdles are built round the yards: a pen is an invisible fence (the planner's yard props stand where
@@ -426,4 +431,4 @@ section 12: check `world.region.design.settlement_recs[i].pos` if a journey move
 - A settlement whose cap is reached drops its later rules (seed 2's cloth place has no cockerel); the order of the
   rules in the data is the priority.
 - No voices (Belorgard's tame animals have none either); a mule carries no pack outfit.
-- Not photographed in the live game (headless only here); the camera places are from the plan.
+- Not photographed (headless only here); the camera places are from the journey's plan and the live check.
