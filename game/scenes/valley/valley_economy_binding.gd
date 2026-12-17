@@ -697,6 +697,12 @@ func capture_shared() -> Dictionary:
 	return out
 
 
+## b1 safety: a record made in the barrow knows its place there (schema 1 records are migrated to it), but a load has
+## always woken the player at the hamlet and the barrow's saved faction state is restored untouched by him. True puts
+## him back at the saved place inside instead (proved by test_region_safety R4/O4); a design call, off until made.
+static var restore_into_dungeon := false
+
+
 ## Puts back what the last load restored: roadside state, loadout, then the player's place (only on the surface
 ## of the hamlet the save was made in; otherwise the player keeps the arrival spawn).
 func apply_restored() -> Dictionary:
@@ -736,6 +742,9 @@ func apply_restored() -> Dictionary:
 	var place := w.restore_place(d, int(host.get("_hamlet_idx"))) if w != null else {
 		"ok": int(d.get("hamlet_idx", -1)) == int(host.get("_hamlet_idx")) and not bool(d.get("in_dungeon", false)),
 		"pos": ValleyEconomySave.player_pos(d), "in_dungeon": false, "why": ""}
+	if bool(place["ok"]) and bool(place["in_dungeon"]) and not restore_into_dungeon:
+		place["ok"] = false
+		place["why"] = "it was made in the barrow: the player wakes at the hamlet, as he always has"
 	if bool(place["ok"]) and bool(place["in_dungeon"]) != bool(host.get("_in_dungeon")):
 		if host.has_method(&"action_toggle_dungeon"):
 			host.call(&"action_toggle_dungeon", true)

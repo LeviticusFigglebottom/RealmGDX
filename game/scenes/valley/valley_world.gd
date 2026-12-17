@@ -812,13 +812,6 @@ static func dungeon_slot_at(pos: Vector3) -> int:
 	return roundi(pos.z / DUNGEON_SLOT_M) if in_dungeon(pos) else -1
 
 
-## A position from a player record of schema 1 (dungeon at x = 1400) in today's frame: the same place in the dungeon.
-static func migrate_v1_position(pos: Vector3) -> Vector3:
-	if pos.x >= DUNGEON_WORLD_OFFSET_V1.x - 40.0 and not in_dungeon(pos):
-		return pos + (DUNGEON_WORLD_OFFSET - DUNGEON_WORLD_OFFSET_V1)
-	return pos
-
-
 ## True where a body may be set down now: collision is in under (x, z). Without the region the valley is all there is.
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
