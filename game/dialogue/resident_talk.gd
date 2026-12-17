@@ -45,6 +45,10 @@ var last_response: Dictionary = {}
 var history: Array = []
 ## talk-face: the resident key this slot holds still while the panel is open ("" when none).
 var held_key := ""
+## The conversation's camera (TalkLens), and the place it chose for this speaker.
+var lens: TalkLens = null
+var shot: Dictionary = {}
+var _shot_key := ""
 
 
 ## Builds this slot's panel and mounts it on the slot's HUD orchestrator.
@@ -55,6 +59,7 @@ func mount(slot: int, binder: InputBinder, orch: Node, culture: String = "hearth
 		panel.name = "DialoguePanel"
 		panel.default_culture = culture
 		panel.place_culture = culture
+		panel.sits_low = true
 		add_child(panel)
 		panel.choice_selected.connect(_on_choice)
 		panel.visibility_changed.connect(_on_panel_visibility)
@@ -121,6 +126,27 @@ func _hold_tick(_dt: float) -> void:
 ## Lets the held resident go back to their schedule from where they stand.
 func _hold_end() -> void:
 	pass
+
+
+## The speaker as the camera needs them: {face: Vector3 (the middle of it), yaw: how the body stands or will stand,
+## turn: how far the head goes from it, others: heads of everyone near, skip: Array[RID]}; {} when they are not drawn.
+func _speaker() -> Dictionary:
+	return {}
+
+
+## The speaker looks this way (yaw); NAN lets them look where they like.
+func _speaker_looks(_yaw: float) -> void:
+	pass
+
+
+## This slot's own camera, which comes back when the talk ends.
+func _own_camera() -> Camera3D:
+	var c: Variant = host_node().get(&"player_ctrl") if host_node() != null else null
+	return (c as Object).get(&"cam") as Camera3D if c != null and is_instance_valid(c) else null
+
+
+func host_node() -> Node:
+	return get_parent()
 
 
 ## This slot's player body: the world's player of this slot, else the scene's own player actor.
@@ -211,6 +237,47 @@ func close() -> void:
 	_stop_hold()
 
 
+## The light of the hour, where the talk is under the sky (else null).
+func _sun() -> DirectionalLight3D:
+	return null
+
+
+## The speaker's portrait while the panel is open (TalkLens). Presentation only.
+func _tick_lens() -> void:
+	var me := _player_body() if is_open() and talking != 0 else null
+	var sp := _speaker() if me != null else {}
+	if sp.is_empty():
+		if _shot_key != "":
+			_shot_key = ""
+			shot = {}
+			_speaker_looks(NAN)
+			var own := _own_camera()
+			if lens != null:
+				lens.leave(own)
+		return
+	if lens == null:
+		lens = TalkLens.new()
+		add_child(lens)
+	var face: Vector3 = sp.face
+	var mine := TalkLens.face_of((me as RigActor).rig) if me is RigActor and (me as RigActor).rig != null else me.global_position + Vector3(0.0, 1.5, 0.0)
+	var key := "%s %s %s" % [talking_key, face.snapped(Vector3.ONE * 0.4), me.global_position.snapped(Vector3.ONE * 0.4)]
+	if key != _shot_key:
+		if _shot_key == "" or not _shot_key.begins_with(talking_key + " "):
+			lens.cut()
+		_shot_key = key
+		var skip: Array[RID] = sp.get("skip", [] as Array[RID])
+		if me is CollisionObject3D:
+			skip.append((me as CollisionObject3D).get_rid())
+		shot = TalkLens.compose(lens.get_world_3d().direct_space_state, face, mine, float(sp.yaw), float(sp.turn), sp.others, skip)
+		lens.meet_sun(_sun(), face, shot.at, skip)
+	if not lens.current:
+		lens.enter(_own_camera(), me)
+	_speaker_looks(float(shot.face_yaw))
+	var r := panel.panel_rect()
+	var h := lens.get_viewport().get_visible_rect().size.y
+	lens.frame(shot.at, face, float(shot.face_yaw), clampf(r.position.y / maxf(h, 1.0), 0.4, 0.9) if r.size.y > 1.0 else 0.57)
+
+
 func _start_hold() -> void:
 	if held_key != "" and held_key != talking_key:
 		_stop_hold()
@@ -229,6 +296,7 @@ func _stop_hold() -> void:
 
 
 func _process(dt: float) -> void:
+	_tick_lens()
 	if held_key == "":
 		return
 	if not is_open():
@@ -291,5 +359,7 @@ func _on_panel_visibility() -> void:
 
 
 func _exit_tree() -> void:
+	if lens != null and lens.current:
+		lens.leave(_own_camera())
 	_stop_hold()
 	talking = 0
