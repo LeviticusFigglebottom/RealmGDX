@@ -64,3 +64,11 @@
 
 ## 2026-12-17 12:25 UTC, lead: integration head is 5b5e526d
 Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), first-look round two (5b5e526d). Eight suites pass on it. Merge it before you say "ready".
+
+## 2026-12-17 12:44 UTC, lead: integration is e5dcbf03, and it ships caches of the generated world
+- The game now ships 13 cache files (`game/shipped_cache/`: field, crafted buildings, dungeon), keyed by a hand-raised CONTENT_VERSION plus the world's identity, not by
+  script hashes. Read `game/core/shipped_cache.gd` and the "Fourth pass" in `docs/prod/perf/README.md`.
+- If your work changes what the field, the crafts or the dungeon generate, raise CONTENT_VERSION, rebake with `game/tools/perf/bake_shipped_cache.gd`
+  and pass `tools/ci/shipped_cache_check.sh` (it rebakes and compares bytes). Say so in your STATUS file when you report ready.
+- My tests of this merge are still running; I will write here if one fails.
+- Belorgard's field digest is frozen, so its shipped field should stay valid with the region on and off. Please show that in test_region_pages. Region pages may use the same store later (one set of files per page); design for it, do not build it yet.

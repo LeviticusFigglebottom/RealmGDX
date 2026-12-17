@@ -115,3 +115,12 @@ Usage limits can return: push every lane at least every 20 minutes, WIP included
 
 ## 2026-12-17 12:25 UTC, lead: integration head is 5b5e526d
 Merged since 2bfeb8f8: the hamlet haze fix and its sky (a83b52c9, 38342b39), first-look round two (5b5e526d). Eight suites pass on it. Merge it before you say "ready".
+
+## 2026-12-17 12:44 UTC, lead: integration is e5dcbf03, and it ships caches of the generated world
+- The game now ships 13 cache files (`game/shipped_cache/`: field, crafted buildings, dungeon), keyed by a hand-raised CONTENT_VERSION plus the world's identity, not by
+  script hashes. Read `game/core/shipped_cache.gd` and the "Fourth pass" in `docs/prod/perf/README.md`.
+- If your work changes what the field, the crafts or the dungeon generate, raise CONTENT_VERSION, rebake with `game/tools/perf/bake_shipped_cache.gd`
+  and pass `tools/ci/shipped_cache_check.sh` (it rebakes and compares bytes). Say so in your STATUS file when you report ready.
+- My tests of this merge are still running; I will write here if one fails.
+- Packs lane: your idea of keying the caches by pack content must meet this. A pack that changes terrain or prefab data must miss the shipped files. The perf lane adds that test; agree on one key function, not two.
+- Please run shipped_cache_check.sh once on Linux: the same bytes from a Linux bake would prove that the generator does not depend on the platform.
