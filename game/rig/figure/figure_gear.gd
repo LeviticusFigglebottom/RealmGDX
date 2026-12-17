@@ -148,7 +148,13 @@ func _rivets(y: float, r: float, n: int) -> void:
 		o.ell(HEAD, m(&"metal"), v(sin(a) * r, y, cos(a) * r * 1.07 - 0.35), Vector3(0.17, 0.17, 0.17), {shade = -0.4})
 
 
+## Under a helm the mail or leather ends at the rim, or it would come through the steel.
+func _under_helm(mat: int, rim: float) -> void:
+	o.box(HEAD, mat, v(0, rim + 5.0, 0), Vector3(9, 5.0, 9), 0.0, {mode = FigureOps.CUT, only = mat})
+
+
 func _nasal(iron: int) -> void:
+	_under_helm(m(&"mail"), 5.3)
 	_dome(iron, 5.2, 8.9, 3.15)
 	_ring(iron, 5.1, 5.75, 3.28, {shade = -0.7})
 	for a: float in [0.0, PI * 0.5]:
@@ -163,6 +169,7 @@ func _kettle(g: int) -> void:
 		_coif()
 	else:
 		_wrap_head(m(&"leather"), 0.26, {shade = 0.3}, 5.5, 1.0)
+	_under_helm(m(&"mail") if b.has(&"mail") else m(&"leather"), 5.3)
 	_dome(g, 5.4, 8.6, 3.0)
 	o.loft(HEAD, g, 0, 2, [[h + 5.05, 0, -0.3, 4.35, 4.6], [h + 5.35, 0, -0.3, 4.2, 4.45], [h + 5.95, 0, -0.35, 3.2, 3.45]], {shade = 0.1})
 	o.loft(HEAD, g, 0, 2, [[h + 5.0, 0, -0.3, 4.42, 4.68], [h + 5.25, 0, -0.3, 4.42, 4.68]], {shade = -0.7})
@@ -243,23 +250,25 @@ func _brim(g: int, straw: bool) -> void:
 
 func face_items() -> void:
 	for it: String in s.face_items:
+		if it in ["pipe", "straw"] and s.face.get("beard", "") in ["short", "full", "long", "forked"]:
+			continue                   # lost in a beard it is only a brown scrap
 		match it:
 			"spectacles":
-				var br := _ramp(&"g_brass", ["#e0c070", "#b89040", "#7e5e24"], VoxelPalette.Surface.METAL)
+				var br := _ramp(&"g_rim", ["#6e5238", "#543c28", "#3c2a1c"], VoxelPalette.Surface.METAL)
 				for sd: int in [-1, 1]:
 					if sd > 0 and s.face.get("eyepatch", false):
 						continue
 					var pts: Array = []
 					for k in 9:
 						var a := k * TAU / 8.0
-						pts.append([sd * 1.22 + sin(a) * 0.95, h + 3.72 + cos(a) * 0.9, 3.0, 0.13])
+						pts.append([sd * 1.25 + sin(a) * 0.92, h + 3.78 + cos(a) * 0.82, 3.05, 0.16])
 					o.tube(HEAD, br, pts)
-					o.tube(HEAD, br, [[sd * 2.1, h + 3.9, 2.95, 0.13], [sd * 2.75, h + 3.9, 1.4, 0.13], [sd * 2.8, h + 3.7, 0.0, 0.13]])
-				o.tube(HEAD, br, [[-0.35, h + 3.95, 3.15, 0.14], [0.35, h + 3.95, 3.15, 0.14]])
+					o.tube(HEAD, br, [[sd * 2.15, h + 3.95, 2.95, 0.17], [sd * 2.45, h + 3.95, 2.2, 0.17], [sd * 2.5, h + 3.9, 0.2, 0.17]])
+				o.tube(HEAD, br, [[-0.4, h + 3.95, 3.1, 0.17], [0.4, h + 3.95, 3.1, 0.17]])
 			"pipe":
-				o.tube(HEAD, wood(), [[0.8, h + 1.95, 2.7, 0.15], [1.2, h + 1.7, 3.9, 0.15], [1.45, h + 1.6, 4.8, 0.18]])
-				o.cone(HEAD, wood(), v(1.5, 1.55, 4.95), 0.34, v(1.5, 2.25, 5.0), 0.42)
-				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.5, 2.6, 5.0), Vector3(0.26, 0.14, 0.26))
+				o.tube(HEAD, wood(), [[0.6, h + 1.9, 2.5, 0.15], [1.0, h + 1.65, 3.2, 0.15], [1.35, h + 1.35, 3.9, 0.17]])
+				o.cone(HEAD, wood(), v(1.4, 1.3, 4.05), 0.26, v(1.4, 1.8, 4.1), 0.33)
+				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.4, 2.06, 4.1), Vector3(0.2, 0.12, 0.2))
 			"straw":
 				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.7, h + 1.95, 2.7, 0.12], [1.5, h + 1.7, 4.2, 0.12], [2.0, h + 1.9, 5.0, 0.12]])
 			"flower":

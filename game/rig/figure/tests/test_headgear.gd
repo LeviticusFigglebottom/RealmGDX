@@ -82,12 +82,15 @@ func _look_at(who: String, d: Dictionary, want := "") -> void:
 	f.sculpt()
 	var hair := {}                       # the head's own stuff that a hat hides
 	var flesh := {}
+	var lining := {}                     # the mail or leather worn under a helm
 	for k: StringName in f.ops.mats:
 		var i: int = int(f.ops.mats[k]) + 1
 		if k in [&"hair", &"beard", &"stubble", &"brow", &"brow_soft", &"tie"]:
 			hair[i] = k
 		elif k in [&"skin", &"blush"]:
 			flesh[i] = k
+		elif hat in ["helmet", "nasal_helm"] and k in [&"mail", &"leather"]:
+			lining[i] = k
 	var bone := FigureOps.bone_index(&"head")
 	var k := f.scales[bone] if f.scales.size() > bone else 1.0
 	var bad := 0
@@ -101,12 +104,12 @@ func _look_at(who: String, d: Dictionary, want := "") -> void:
 		looked += 1
 		for i in pic.size():
 			var m := pic[i] & 255
-			if not hair.has(m) and not flesh.has(m):
+			if not hair.has(m) and not flesh.has(m) and not lining.has(m):
 				continue
 			var at := eye.origin / k + (b.x * ((i % COLS) + 0.5 - COLS * 0.5) - b.y * (i / COLS + 0.5 - ROWS * 0.5)) * STEP - b.z * 0.1 * (pic[i] >> 8)
-			if _hidden(hat, at, flesh.has(m)):
+			if (at.y > float(FigureHead.RIMS[hat]) + 0.3) if lining.has(m) else _hidden(hat, at, flesh.has(m)):
 				bad += 1
-				worst = "%s at %s" % [hair.get(m, "skin"), at.snapped(Vector3.ONE * 0.1)]
+				worst = "%s at %s" % [hair.get(m, lining.get(m, "skin")), at.snapped(Vector3.ONE * 0.1)]
 	if bad == 0:
 		passed += 1
 	else:
