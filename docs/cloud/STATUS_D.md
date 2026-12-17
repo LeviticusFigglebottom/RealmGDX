@@ -6,12 +6,12 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base of everything below: part 2 + safety + callers + counter + integration `11bc98df` + C's plan `d50eae6c` | `claude/cloud-d-plan` | a000b81b | merged and pushed 12:25; two lane tests need repair (next row) | `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69. Belorgard with the region off: every `load_digest_probe` line equals integration `11bc98df` but `tree` (the dungeon node at 8192) | none yet |
-| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | running since 12:30. On the base `test_region_safety` is 65/72 and `test_region_callers` stops on a script error: both tests still describe the one-page spike | - | as in the 07:45 entry |
+| base of everything below: part 2 + safety + callers + counter + integration `11bc98df` + C's plan `d50eae6c` | `claude/cloud-d-plan` | a000b81b | merged and pushed 12:02; two lane tests need repair (next row) | `test_region_pages` 33/33, `test_region_sweep` PASS, `test_region_valley_build` PASS, `test_draw_call_count` 29/29, `test_region_plan` 69/69. Belorgard with the region off: every `load_digest_probe` line equals integration `11bc98df` but `tree` (the dungeon node at 8192) | none yet |
+| 1 safety on the plan world; loading card on long holds; wake inside the barrow; prices follow position | `claude/cloud-d-safety2` | - | running since 12:07. On the base `test_region_safety` is 65/72 and `test_region_callers` stops on a script error: both tests still describe the one-page spike | - | as in the 07:45 entry |
 | 2 region plan as the world | `claude/cloud-d-plan` (finishing on `claude/cloud-d-drawcalls2`) | a000b81b | built; its doc `PLAN_WORLD.md`, the far ring's haze and a look at the dumps are being finished | as the base row | to come with the doc |
-| 3 draw calls: far trees per 256 m, far ground, undergrowth as instances | `claude/cloud-d-drawcalls2` | - | running since 12:30 | - | - |
-| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | - | running since 12:30 | - | - |
-| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | - | running since 12:30 | - | - |
+| 3 draw calls: far trees per 256 m, far ground, undergrowth as instances | `claude/cloud-d-drawcalls2` | - | running since 12:07 | - | - |
+| 4 building pads in the kernel, site plan per page, one farmstead | `claude/cloud-d-pads` | - | running since 12:07 | - | - |
+| 5 remaining readers: footstep surface, `living_valley.gd` anchors, district names, herds | `claude/cloud-d-readers` | - | running since 12:07 | - | - |
 
 ## Log
 
@@ -105,7 +105,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   look by whoever has SOAK-07.
 - Part 2 (region plan as the world) is still running; its first WIP is pushed on `claude/cloud-d-plan` (`322c9af9`).
 
-### 2026-12-17 12:32 UTC (new session)
+### 2026-12-17 12:09 UTC (new session)
 - Session started 11:34 after the usage-limit stop. INBOX_D to the 11:34 takeover note read. Linux toolchain built cleanly again.
   `claude/cloud-d-ground` is dropped as told; nothing was pushed to it.
 - **`claude/cloud-d-plan` `a000b81b`** = part 2 `1b01f14f` + `claude/cloud-d-paging` `0bb26f87` + integration `11bc98df` + `claude/cloud-c-region`
