@@ -173,6 +173,7 @@ var _lock_side := 1.0                     # ... and which side of it the chosen 
 var _lock_pitch_add := 0.0
 var _lock_tight_dist := 3.2
 var _lock_held_s := 0.0
+var _lock_room_shift := Vector3.ZERO       # the shoulder offset the last _lock_room was measured with
 var _lock_room_t := 0.0
 var lock_tight := false                   # the room is too small for the usual angle
 var _tp_head_hidden := false
@@ -1046,7 +1047,7 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	var turn := absf(angle_difference(cam_yaw, atan2(-look.x, -look.z)))
 	var score := room - maxf(0.0, 1.5 - room) * 3.0 - absf(absf(v.x) - LOCK_SIDE_ANGLE) * 0.3 - absf(v.y - LOCK_PITCH) * 0.8 - turn * 0.5
 	var cb := Basis.from_euler(Vector3(v.y, atan2(-look.x, -look.z), 0.0))
-	var lens := body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0) + cb.z * room
+	var lens := body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0) + _lock_room_shift + cb.z * room
 	var foe := body_origin + to_foe * dist + Vector3(0.0, 0.7, 0.0)
 	var near := Geometry3D.get_closest_points_between_segments(lens, foe, body_origin + Vector3(0.0, 0.3, 0.0), body_origin + Vector3(0.0, 1.5, 0.0))
 	score -= clampf(1.0 - near[0].distance_to(near[1]) / 0.6, 0.0, 1.0) * 2.8
@@ -1069,6 +1070,12 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	excl.append_array(probe_exclude)
 	_tp_probe_query.exclude = excl
 	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, body_origin + Vector3(0.0, _tp_pivot_h_cur, 0.0))
+	# Out to the shoulder first, as the lens itself goes, then back.
+	var shift := Vector3.UP.cross(back).normalized() * float(TP_PROFILES[&"locked"]["shoulder"]) * (1.0 if ang >= 0.0 else -1.0)
+	_tp_probe_query.motion = shift
+	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
+	_lock_room_shift = shift * (float(sr[0]) if sr.size() == 2 else 1.0)
+	_tp_probe_query.transform.origin += _lock_room_shift
 	_tp_probe_query.motion = back * TP_DISTANCE
 	var r := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
 	return TP_DISTANCE * (float(r[0]) if r.size() == 2 else 1.0)
@@ -1117,7 +1124,7 @@ func update_camera(dt: float = -1.0) -> void:
 	if tp_profile == &"aim":
 		want_shoulder = float(prof["shoulder"]) * (signf(tp_shoulder) if absf(tp_shoulder) > 0.01 else 1.0)
 	elif tp_profile == &"locked":
-		want_shoulder = float(prof["shoulder"]) * lock.side_sign * (0.6 if lock_tight else 1.0)
+		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
 	if tp_profile == &"locked" and lock_tight:
