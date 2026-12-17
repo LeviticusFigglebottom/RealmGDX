@@ -61,6 +61,9 @@ const CONFIRM_ACTIONS: Array[StringName] = [&"dialogue_confirm", &"ui_accept"]
 var player_id := 0
 var player_slot := 0
 var input_binder: InputBinder = null
+## True where the owner takes the bars off the screen for the talk: the panel then sits on the bottom edge and the
+## speakers stand in view above it.
+var sits_low := false
 var bottom_px := 0.0                 # keep the panel's bottom above this many pixels (the HUD's bars)
 var npc := 0
 var default_culture := "hearthfolk"  # inn default when resp/place omit culture
@@ -417,7 +420,7 @@ func _fit() -> void:
 
 	_text.custom_minimum_size = Vector2(text_w - 8.0, 0.0)
 	_text.size.x = text_w - 8.0
-	var bottom_gap: float = maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
+	var bottom_gap: float = float(Metrics.SAFE) if sits_low else maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
 	var max_h: float = minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
 	max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad_y)
 	var min_scroll_h: float = float(body_fs) * 1.3

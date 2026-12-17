@@ -1587,7 +1587,7 @@ func _barrow_arch(sd: int) -> Dictionary:
 		_orthostat(p, side * 73, 74, 7, 7, 44 + int(p.r(side + 5) * 8.0), side + 5)
 		_orthostat(p, side * 81, 88, 6, 6, 24 + int(p.r(side + 7) * 8.0), side + 2)
 	# Trodden earth and a few flags, flush with the ground.
-	for f: Array in [[-24, 58, -3, 74], [0, 56, 22, 70], [-20, 78, 4, 93], [8, 74, 26, 90], [-25, 34, 1, 54], [4, 30, 24, 52]]:
+	for f: Array in [[-24, 58, -3, 74], [0, 56, 22, 70], [-25, 34, 1, 54], [4, 30, 24, 52]]:
 		p.fill(p.one(&"cobble", int(f[0]) & 3), f[0], 0, f[1], f[2], 0, f[3])
 	# Fire bowls on pillars, and the candles people leave along the passage.
 	for side: int in [-1, 1]:

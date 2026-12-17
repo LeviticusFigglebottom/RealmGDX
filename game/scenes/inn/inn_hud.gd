@@ -616,6 +616,8 @@ func _place_log() -> void:
 
 ## The dialogue panel opened or closed: hide controls help, world prompt, crosshair, and toasts during dialogue.
 func dialogue_open(on: bool) -> void:
+	_vitals_panel.visible = not on       # nobody is hurt by talk: the panel has the bottom of the screen
+	_spell_panel.visible = not on
 	if on:
 		_prompt.visible = false
 		_prompt.text = ""

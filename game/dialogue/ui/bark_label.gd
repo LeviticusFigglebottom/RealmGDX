@@ -79,7 +79,8 @@ static func spoken(txt: String) -> String:
 	var t := re.sub(txt, " ", true).replace("*", "").strip_edges()
 	while t.contains("  "):
 		t = t.replace("  ", " ")
-	t = t.trim_suffix(",").strip_edges()
+	if t.ends_with(","):
+		t = t.trim_suffix(",") + "."            # an oath that ran into a stage direction ends there
 	if t.length() > 1 and t.begins_with("\"") and t.ends_with("\"") and t.count("\"") == 2:
 		t = t.substr(1, t.length() - 2)
 	return t

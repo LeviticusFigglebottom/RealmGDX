@@ -1275,7 +1275,7 @@ static func _box_faces(out: PackedVector3Array, lo: Vector3, hi: Vector3) -> voi
 func _build_smoke(root: Node3D) -> void:
 	if chimneys.is_empty():
 		return
-	const PUFFS := 14
+	const PUFFS := 26
 	var box := QuadMesh.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://world/grammar/voxel_smoke.gdshader")
