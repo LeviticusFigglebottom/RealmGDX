@@ -413,6 +413,7 @@ folders) to a chunk.
 | `game/tools/perf/bake_shipped_cache.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (`tools/ci/shipped_cache_check.sh`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
+| `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
