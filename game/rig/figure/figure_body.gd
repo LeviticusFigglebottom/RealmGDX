@@ -73,8 +73,9 @@ func build() -> void:
 
 
 ## A fold of cloth: a soft ridge from a to b. Folds are placed where cloth bunches (elbow, waist), never sprinkled.
+## A fold is a drawn line in the cloth, where cloth does fold: it never breaks the plane it lies on.
 func _fold(bone: StringName, mat: int, a: Vector3, b: Vector3, r := 0.17) -> void:
-	o.cone(bone, mat, a, r, b, r * 0.45, {k = 0.3})
+	o.cone(bone, mat, a, r, b, r * 0.45, {mode = FigureOps.PAINT, shade = 0.3})
 
 
 # ---------- legs ----------
@@ -92,7 +93,7 @@ func _legs() -> void:
 		var x := (s.joints[up] as Vector3).x
 		var tm := m(&"trous")
 		var leg := {shade = 0.1}
-		o.loft(up, tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r, 1.8 * r]], leg)
+		o.loft(up, m(&"skin") if bare_shin else tm, 0, 2, [[knee - 0.55, x, 0.0, 0.95 * r, 1.05 * r], [knee - 0.2, x, 0.0, 1.17 * r, 1.29 * r], [knee + 0.5, x, 0.02, 1.22 * r, 1.34 * r], [ty - 1.2, x * 0.94, 0.0, 1.55 * r, 1.74 * r], [ty + 0.9, x * 0.8, -0.1, 1.6 * r, 1.8 * r]], leg)
 		var sm := m(&"skin") if bare_shin else tm
 		var shin := {shade = 0.1} if bare_shin else leg
 		o.loft(lo, sm, 0, 2, [[1.7, x, 0.0, 0.88 * r, 0.98 * r], [2.6, x, -0.02, 0.92 * r, 1.04 * r], [knee - 1.0, x, -0.16, 1.2 * r, 1.36 * r], [knee + 0.3, x, 0.0, 1.16 * r, 1.28 * r], [knee + 0.75, x, 0.02, 0.9 * r, 1.0 * r]], shin)
@@ -212,9 +213,9 @@ func _skirts() -> void:
 		"kilt", "wrap_skirt":
 			var g := m(&"skirt") if has(&"skirt") else m(&"tunic")
 			if s.garb == "kilt":
-				skirt(g, knee - 0.1, 0.7, 0.0, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, pd = 0.05, mat2 = m(&"trim") if has(&"trim") else -1})
+				skirt(g, knee + 0.8, 0.7, 0.0, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, pd = 0.05, mat2 = m(&"trim") if has(&"trim") else -1})
 			else:
-				skirt(g, knee - 0.4, 0.75)
+				skirt(g, knee + 0.6, 0.75)
 		_:
 			if not over in ["coat", "wrap_coat"] and not piece("plate", false):
 				var hem: float = piece("hem", ty - 2.1)
@@ -226,21 +227,34 @@ func _skirts() -> void:
 ## The trunk's sections from hip to neck: [y, cx, cz, rx, rz]. `grow` adds thickness for what is worn over it.
 func trunk(grow := 0.0) -> Array:
 	var h := tt - ty
+	var nk := neck() + 0.12
 	var rows: Array
 	if child:
-		rows = [[ty + 1.6, 0, 0.05, 2.7, 2.0], [ty + 0.45 * h, 0, 0.12, 2.6, 2.0], [tt - 1.9, 0, 0.0, 2.45, 1.75], [tt - 0.9, 0, -0.1, 2.0, 1.4], [tt + 0.05, 0, -0.25, 1.1, 1.0]]
+		rows = [[ty + 1.6, 0, 0.05, 2.7, 2.0], [ty + 0.45 * h, 0, 0.12, 2.6, 2.0], [tt - 1.9, 0, 0.0, 2.45, 1.75], [tt - 0.9, 0, -0.1, 2.0, 1.4], [tt + 0.05, 0, -0.2, nk, nk * 0.96]]
 	elif fem:
-		rows = [[ty + 1.6, 0, 0, 3.3, 2.1], [ty + 0.42 * h, 0, 0.0, 2.75, 1.8], [tt - 4.0, 0, 0.12, 3.35, 2.2], [tt - 2.0, 0, -0.02, 3.7, 1.9], [tt - 1.1, 0, -0.12, 2.7, 1.5], [tt + 0.05, 0, -0.3, 1.25, 1.15]]
+		rows = [[ty + 1.6, 0, 0, 3.3, 2.1], [ty + 0.42 * h, 0, 0.0, 2.75, 1.8], [tt - 4.0, 0, 0.12, 3.35, 2.2], [tt - 2.0, 0, -0.02, 3.7, 1.9], [tt - 1.1, 0, -0.12, 2.7, 1.5], [tt + 0.05, 0, -0.2, nk, nk * 0.96]]
 	else:
-		rows = [[ty + 1.6, 0, 0, 3.4, 2.15], [ty + 0.4 * h, 0, 0.0, 3.3, 2.08], [tt - 3.8, 0, 0.1, 3.95, 2.42], [tt - 2.0, 0, -0.02, 4.25, 2.2], [tt - 1.1, 0, -0.12, 3.2, 1.75], [tt + 0.05, 0, -0.3, 1.5, 1.35]]
+		rows = [[ty + 1.6, 0, 0, 3.4, 2.15], [ty + 0.4 * h, 0, 0.0, 3.3, 2.08], [tt - 3.8, 0, 0.1, 3.95, 2.42], [tt - 2.0, 0, -0.02, 4.25, 2.2], [tt - 1.1, 0, -0.12, 3.2, 1.75], [tt + 0.05, 0, -0.2, nk, nk * 0.96]]
+	if s.age == "youth" and not fem:
+		# not yet grown: straight from hip to armpit, the shoulders still narrow
+		for e: Array in [[1, 3.15, 1.95], [2, 3.4, 2.05], [3, 3.6, 1.85]]:
+			rows[e[0]][3] = e[1]
+			rows[e[0]][4] = e[2]
 	for i in rows.size():
 		var r: Array = rows[i]
 		var low := 1.0 - float(i) / float(rows.size() - 1)     # weight gathers at the waist
+		if i == rows.size() - 1:
+			break                                            # the neck is the neck, whoever wears it
 		r[3] = float(r[3]) * (kw if not child else 1.0) + grow + st * (0.35 * low + 0.1)
 		r[4] = float(r[4]) + grow + st * (0.5 * low + 0.08)
 		if old and i >= 2:
 			r[2] = float(r[2]) + 0.18 * float(i - 1) * 0.5   # the years bend a back
 	return rows
+
+
+## Half the width of the neck in the trunk's own units.
+func neck() -> float:
+	return FigureHead.neck_r(fem, child, st) * 0.67
 
 
 func _trunk() -> void:
@@ -293,18 +307,27 @@ func _trunk() -> void:
 			o.box(TORSO, m(&"rag"), Vector3(2.0, tt - 4.0, -2.0), Vector3(0.9, 0.7, 1.4), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = 0.3})
 
 
+## A collar that stands up the neck belongs to the head's bone: it leans with the neck it is buttoned round, so no skin
+## can push through it. It lies `thick` off the skin and reaches `up` from the neck joint.
+func neckband(mat: int, up: float, thick: float, op := {}) -> void:
+	var r := FigureHead.neck_r(fem, child, st) + thick
+	o.loft(&"head", mat, 0, 2, [[tt - 0.35, 0, -0.3, r, r * 0.98], [tt + up, 0, -0.36, r, r]], op)
+
+
 func _collar_cut(cm: int) -> void:
 	if piece("mail_collar", false) or piece("plate", false):
 		return
 	if s.collar == "open":
-		# a slit at the throat, laced, with a turned edge
-		o.box(TORSO, cm, Vector3(0, tt - 1.5, 1.9), Vector3(0.95, 1.75, 1.3), 0.4, {mode = FigureOps.SHELL, thick = 0.14, shade = -0.3})
-		o.ell(TORSO, m(&"skin"), Vector3(0, tt - 0.35, 2.15), Vector3(0.72, 2.0, 1.15), {mode = FigureOps.CUT, shade = 0.1})
+		# open at the throat: the skin lies flush between two turned edges, so nothing gapes and nothing stands off
+		var deep := 1.75 if fem else 1.35
+		o.ell(TORSO, cm, Vector3(0, tt - 0.2, 2.2), Vector3(0.98, deep + 0.35, 2.1), {mode = FigureOps.PAINT, shade = 0.75})
+		o.ell(TORSO, m(&"skin"), Vector3(0, tt - 0.2, 2.2), Vector3(0.74, deep, 2.1), {mode = FigureOps.PAINT, shade = 0.1})
 		if s.sex == "m" and not child:
 			for i in 2:
 				o.tube(TORSO, m(&"belt") if has(&"belt") else cm, [[-0.6, tt - 1.45 - i * 0.6, 2.3 + i * 0.1, 0.12], [0.6, tt - 1.65 - i * 0.6, 2.3 + i * 0.1, 0.12]], {shade = 0.3})
 	else:
-		o.loft(TORSO, cm, 0, 2, [[tt - 0.8, 0, -0.2, 1.75, 1.6], [tt + 0.3, 0, -0.27, 1.42, 1.42]], {shade = -0.35})
+		o.loft(TORSO, cm, 0, 2, [[tt - 0.8, 0, -0.2, 1.75, 1.6], [tt + 0.05, 0, -0.2, neck() + 0.18, neck() + 0.16]], {shade = -0.35})
+		neckband(cm, 0.65, 0.16, {shade = -0.35})
 		o.box(TORSO, -1, Vector3(0, tt - 2.0, 2.2), Vector3(0.14, 2.2, 1.4), 0.0, {mode = FigureOps.PAINT, shade = 0.7})
 		for i in 3:
 			o.ell(TORSO, m(&"metal"), Vector3(0.28, tt - 1.1 - i * 0.95, 2.3 + i * 0.13), Vector3(0.17, 0.17, 0.17), {mode = FigureOps.ADD})
@@ -344,7 +367,10 @@ func _arms() -> void:
 		if s.rolled and not bare and kind == "" and int(piece("bracers", -1)) < 0:
 			fore = m(&"skin")
 			fop = {}
-		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.25, 0), (0.52 if fore == m(&"skin") else 0.62) * r, fop)
+		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else 0.95, 0), (0.54 if fore == m(&"skin") else 0.62) * r, fop)
+		if fore != m(&"skin") and not s.wounds.get("lost_hand", false):
+			# the wrist inside the cuff: no gap opens between sleeve and hand
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.5 * limb, wr + Vector3(0, 0.1, 0), 0.5 * limb)
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
@@ -359,7 +385,7 @@ func _arms() -> void:
 			o.cone(lo, sleeve, wr + Vector3(0, 0.9, 0), 0.6 * r, wr, 0.56 * r, {shade = 1.2})
 		elif kind == "":
 			# the cuff
-			o.loft(lo, sleeve, 0, 2, [[wrist + 0.1, x, az, 0.76 * r, 0.8 * r], [wrist + 0.6, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
+			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
 		if not bare and kind == "":
 			# the cloth bunches in the crook of the arm
 			_fold(up, sleeve, Vector3(x - side * 0.85 * r, elbow + 0.05, az + 0.4), Vector3(x + side * 0.2, elbow + 0.55, az + 0.6 * r), 0.2)
@@ -389,11 +415,12 @@ func _hands() -> void:
 			continue
 		var v := func(x: float, y: float, z: float) -> Vector3:
 			return wr + Vector3(side * x, y, z) * r          # x: + = the back of the hand, away from the body
-		o.ell(base, glove, wr + Vector3(0, 0.1, 0), Vector3(0.6, 0.62, 0.66) * r)
+		o.ell(base, glove, wr, Vector3(0.52, 0.5, 0.52) * r)                  # the wrist: a ball, it turns inside the cuff
+		o.cone(base, glove, wr + Vector3(0, -0.1, 0) * r, 0.5 * r, wr + Vector3(0, -0.7, 0) * r, 0.53 * r)
 		# closed: the back of the hand outside, four fingers round the grip, the thumb across them
 		var grip := StringName("hand%s_grip" % b)
-		o.box(grip, glove, v.call(0.5, -1.0, 0.0), Vector3(0.42, 0.95, 1.0) * r, 0.32, {shade = -0.1})
-		o.box(grip, glove, v.call(0.0, -0.5, 0.0), Vector3(0.62, 0.42, 0.85) * r, 0.3, {k = 0.2})
+		o.box(grip, glove, v.call(0.5, -1.22, 0.0), Vector3(0.42, 0.76, 1.0) * r, 0.34, {shade = -0.1})
+		o.box(grip, glove, v.call(0.0, -0.78, 0.0), Vector3(0.6, 0.32, 0.8) * r, 0.3, {k = 0.2})
 		for i in 4:
 			var z := -0.78 + i * 0.52
 			var sh := 0.25 if i % 2 == 0 else -0.15
@@ -403,13 +430,13 @@ func _hands() -> void:
 			if s.wounds.get("lost_fingers", false) and side < 0 and i < 2:
 				pts = pts.slice(0, 2)
 			o.tube(grip, glove, pts, {shade = sh})
-		var t0: Vector3 = v.call(0.15, -0.6, 0.95)
+		var t0: Vector3 = v.call(0.15, -0.8, 0.9)
 		var t1: Vector3 = v.call(-0.4, -0.85, 1.15)
 		var t2: Vector3 = v.call(-0.75, -1.35, 0.85)
 		o.tube(grip, glove, [[t0.x, t0.y, t0.z, 0.36 * r], [t1.x, t1.y, t1.z, 0.33 * r], [t2.x, t2.y, t2.z, 0.28 * r]], {shade = -0.1})
 		# open: fingers a little bent, as a hand hangs
 		var open := StringName("hand%s_open" % b)
-		o.box(open, glove, v.call(0.1, -0.95, 0.0), Vector3(0.4, 0.95, 0.98) * r, 0.34, {shade = -0.05})
+		o.box(open, glove, v.call(0.1, -1.2, 0.0), Vector3(0.4, 0.74, 0.96) * r, 0.36, {shade = -0.05})
 		for i in 4:
 			var z := -0.75 + i * 0.5
 			var ln: float = [0.78, 0.95, 1.0, 0.9][i]
@@ -419,7 +446,7 @@ func _hands() -> void:
 			for p: Vector3 in [v.call(0.12, -1.65, z), v.call(0.0, -1.65 - 0.7 * ln, z * 0.96), v.call(-0.3, -1.65 - 1.35 * ln, z * 0.9)]:
 				pts.append([p.x, p.y, p.z, 0.27 * r])
 			o.tube(open, glove, pts, {shade = 0.2 if i % 2 == 0 else -0.15})
-		var a0: Vector3 = v.call(-0.05, -0.55, 0.85)
+		var a0: Vector3 = v.call(-0.05, -0.8, 0.8)
 		var a1: Vector3 = v.call(-0.25, -1.25, 1.2)
 		var a2: Vector3 = v.call(-0.4, -1.85, 1.2)
 		o.tube(open, glove, [[a0.x, a0.y, a0.z, 0.36 * r], [a1.x, a1.y, a1.z, 0.31 * r], [a2.x, a2.y, a2.z, 0.25 * r]], {shade = -0.1})
@@ -496,14 +523,14 @@ func _overs() -> void:
 			for side: int in [-1, 1]:
 				_panel(g, side * 1.5 - 0.55, side * 1.5 + 0.55, ty - 2.4, tt + 0.3, false, 0.27)
 				_panel(m(&"metal"), side * 1.5 - 0.55, side * 1.5 + 0.55, ty - 2.2, ty - 1.8, false, 0.3)
-			o.loft(TORSO, g, 0, 2, [[tt - 0.9, 0, -0.3, 2.6, 2.2], [tt + 0.2, 0, -0.35, 1.9, 1.75]], {mode = FigureOps.SHELL, thick = 0.26, shade = 0.1})
+			o.loft(TORSO, g, 0, 2, [[tt - 0.9, 0, -0.3, 2.6, 2.2], [tt + 0.0, 0, -0.35, 1.9, 1.75]], {mode = FigureOps.SHELL, thick = 0.26, shade = 0.1})
 		"tabard":
 			tabard(g, m(&"trim") if has(&"trim") else m(&"metal"))
 		"plaid":
 			band(g, 1.35, 1, 0.36, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, mat2 = m(&"trim") if has(&"trim") else -1})
 			o.ell(TORSO, m(&"metal"), Vector3(2.6, tt - 1.9, 2.75), Vector3(0.48, 0.48, 0.35), {shade = -0.2})
 		"collar":
-			o.loft(TORSO, m(&"linen"), 0, 3, [[tt - 1.45, 0, 0.0, half - 1.0, 2.85], [tt - 0.5, 0, -0.15, 3.2, 2.2], [tt + 0.3, 0, -0.25, 1.75, 1.65]], {shade = -0.1})
+			o.loft(TORSO, m(&"linen"), 0, 3, [[tt - 1.45, 0, 0.0, half - 1.0, 2.85], [tt - 0.6, 0, -0.15, 3.0, 2.1], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {shade = -0.1})
 	if has(&"sash"):
 		o.loft(HIPS, m(&"sash"), 0, 3, [[ty + 0.7, 0, 0, 3.75 * kw, 2.5], [ty + 2.5, 0, 0, 3.6 * kw, 2.45]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.ROWS, pf = 1.3, ps = 0.5})
 		o.tube(&"upper_leg_l", m(&"sash"), [[2.4, ty + 1.0, 2.6, 0.45], [2.6, ty - 0.8, 2.75, 0.5], [2.7, knee + 0.2, 2.7, 0.42]], {shade = 0.1, fz = 0.5})
@@ -516,7 +543,7 @@ func apron(g: int, hem: float, leather: bool) -> void:
 	_panel(g, -3.0, 3.0, hem, ty + 2.4, false, 0.26, op)
 	_panel(-1, -3.0, 3.0, hem, hem + 0.35, false, 0.26, {mode = FigureOps.PAINT, shade = 0.5})
 	for side: int in [-1, 1]:
-		o.tube(TORSO, g, [[side * 1.8, tt - 2.1, 2.6, 0.2], [side * 1.7, tt - 0.6, 1.9, 0.2], [side * 1.5, tt + 0.1, 0.0, 0.2], [side * 0.6, tt - 0.2, -1.8, 0.2]], {shade = 0.3})
+		o.tube(TORSO, g, [[side * 1.8, tt - 2.1, 2.6, 0.2], [side * 1.8, tt - 0.85, 1.75, 0.2], [side * 1.75, tt - 0.4, 0.0, 0.2], [side * 0.6, tt - 0.75, -1.7, 0.2]], {shade = 0.3})
 	if leather:
 		for side: int in [-1, 1]:
 			o.box(TORSO, m(&"metal"), Vector3(side * 1.75, tt - 2.35, 2.7), Vector3(0.2, 0.2, 0.3), 0.0)
@@ -530,17 +557,19 @@ func _coat(g: int, wrap: bool) -> void:
 		var x0 := gap if side > 0 else -9.0
 		var x1 := 9.0 if side > 0 else -gap
 		for bone: StringName in [TORSO, HIPS]:
-			o.box(bone, g, Vector3((x0 + x1) * 0.5, (tt + ty) * 0.5, 0), Vector3((x1 - x0) * 0.5, 8.0, 9.0), 0.0, op.merged({mode = FigureOps.SHELL, thick = 0.26}))
+			o.box(bone, g, Vector3((x0 + x1) * 0.5, (tt + ty) * 0.5 - 1.55, 0), Vector3((x1 - x0) * 0.5, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, op.merged({mode = FigureOps.SHELL, thick = 0.26}))
 		if not wrap:
 			# lapels
-			o.box(TORSO, g, Vector3(side * 1.25, tt - 2.5, 2.5), Vector3(0.55, 1.9, 1.2), 0.0, {mode = FigureOps.PAINT, only = g, shade = -0.5, rot = Vector3(0, 0, side * -0.28)})
+			o.box(TORSO, g, Vector3(side * 1.1, tt - 2.4, 2.5), Vector3(0.5, 1.6, 1.4), 0.0, {mode = FigureOps.PAINT, only = g, shade = -0.5})
 		if s.garb != "tunic":
 			# over a robe or a dress the coat's own skirt lies on the cloth below it
 			for up: StringName in [&"upper_leg_r", &"upper_leg_l"]:
 				o.box(up, g, Vector3((x0 + x1) * 0.5, ty + 0.6, 0), Vector3((x1 - x0) * 0.5, 2.6, 9.0), 0.0, op.merged({mode = FigureOps.SHELL, thick = 0.27}))
 				o.box(up, -1, Vector3(0, ty - 1.85, 0), Vector3(9, 0.2, 9), 0.0, {mode = FigureOps.PAINT, only = g, shade = 0.5})
-	o.loft(TORSO, g, 0, 2, [[tt - 0.7, 0, -0.3, 2.1, 1.85], [tt + 0.1, 0, -0.35, 1.62, 1.6], [tt + 0.75, 0, -0.42, 1.55, 1.55]], {shade = -0.2})
-	o.ell(TORSO, g, Vector3(0, tt + 0.3, 1.6), Vector3(1.0, 1.2, 1.5), {mode = FigureOps.CUT, shade = 0.8})
+	o.loft(TORSO, g, 0, 2, [[tt - 0.9, 0, -0.25, 2.2, 1.9], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {shade = -0.2})
+	neckband(g, 1.1, 0.24, {shade = -0.2} if wrap else {shade = -0.2, mode = FigureOps.SHELL, thick = 0.24})
+	if not wrap:
+		o.ell(&"head", -1, Vector3(0, tt + 0.9, 1.9), Vector3(0.75, 1.5, 1.3), {mode = FigureOps.CUT})       # open at the throat
 	if wrap:
 		o.box(TORSO, -1, Vector3(0.2, tt - 3.5, 2.6), Vector3(0.16, 4.2, 1.6), 0.0, {mode = FigureOps.PAINT, shade = 1.2, rot = Vector3(0, 0, -0.45)})
 		o.box(TORSO, m(&"trim") if has(&"trim") else g, Vector3(-0.25, tt - 3.5, 2.6), Vector3(0.3, 4.2, 1.6), 0.0, {mode = FigureOps.PAINT, shade = -0.5, rot = Vector3(0, 0, -0.45)})
@@ -567,12 +596,12 @@ func tabard(g: int, trim: int) -> void:
 func _armour() -> void:
 	var r := limb
 	if piece("mail_collar", false):
-		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.4, 0, -0.2, 3.0, 2.0], [tt + 0.6, 0, -0.3, 1.8, 1.65]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
-		o.loft(TORSO, m(&"mail"), 0, 2, [[tt - 0.6, 0, -0.25, 2.0, 1.8], [tt + 0.55, 0, -0.3, 1.7, 1.6]], {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6, shade = 0.2})
+		o.loft(TORSO, m(&"mail"), 0, 3, [[tt - 1.6, 0, -0.1, half - 1.1, 2.5], [tt - 0.5, 0, -0.2, 2.8, 1.9], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+		neckband(m(&"mail"), 0.9, 0.2, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6, shade = 0.2})
 	if piece("mail_shirt", false):
 		for bone: StringName in [TORSO, HIPS]:
 			for side: int in [-1, 1]:
-				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5, 0), Vector3(3.2, 9.0, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
+				o.box(bone, m(&"mail"), Vector3(side * 6.1, (tt + ty) * 0.5 - 1.55, 0), Vector3(3.2, (tt - ty) * 0.5 + 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 	var jerkin: int = piece("jerkin", -1)
 	if jerkin >= 0:
 		var lacing: bool = piece("laced", true)
@@ -608,12 +637,12 @@ func _armour() -> void:
 		var x := side * half
 		var lo := StringName("lower_arm" + b)
 		if br >= 0:
-			o.loft(lo, br, 0, 2, [[wrist + 0.15, x, az, 0.76 * r, 0.8 * r], [elbow - 0.35, x, az, 0.94 * r, 0.96 * r]], {shade = 0.0})
+			o.loft(lo, br, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [elbow - 0.35, x, az, 0.94 * r, 0.96 * r]], {shade = 0.0})
 			for i in 2:
-				o.loft(lo, br, 0, 2, [[wrist + 0.3 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07], [wrist + 0.55 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07]], {shade = 0.8})
+				o.loft(lo, br, 0, 2, [[wrist + 0.45 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07], [wrist + 0.7 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07]], {shade = 0.8})
 		elif s.mats.has(&"glove") and not piece("plate", false):
 			# the glove's cuff
-			o.cone(lo, m(&"glove"), Vector3(x, wrist + 0.15, az), 0.74 * r, Vector3(x, wrist + 0.95, az), 1.0 * r, {shade = 0.1})
+			o.cone(lo, m(&"glove"), Vector3(x, wrist + 0.72, az), 0.74 * r, Vector3(x, wrist + 1.1, az), 0.98 * r, {shade = 0.1})
 		if piece("mail_sleeve", false):
 			o.cone(StringName("upper_arm" + b), m(&"mail"), Vector3(x - side * 0.8, tt - 2.0, az * 0.4), 1.06 * r, Vector3(x - side * 0.25, elbow + 0.75, az), 0.98 * r, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		var grade: int = piece("spaulder_r" if side < 0 else "spaulder_l", 0)
@@ -710,11 +739,14 @@ func _strap(strap: int, buckle: int) -> void:
 		o.box(bone, strap, Vector3(0, y, 0), Vector3(12, tall if bone == HIPS else tall - 0.1, 12), 0.0, {mode = FigureOps.SHELL, thick = 0.42 if bone == HIPS else 0.2, shade = 0.0, pat = FigureOps.ROWS if cord else 0, pf = 2.0, ps = 0.3})
 	var z := 2.5 + st * 0.45 + (0.75 if s.belly else 0.0) + (0.3 if s.over in ["apron", "leather_apron", "coat", "wrap_coat", "tabard"] else 0.0)
 	if cord:
-		# a knot, and the two ends hanging
-		o.ell(HIPS, strap, Vector3(0.9, y, z), Vector3(0.5, 0.42, 0.4))
-		for k: float in [0.65, 1.15]:
-			o.tube(HIPS, strap, [[0.9, y, z + 0.3, 0.2], [k, y - 0.9, z + 0.75, 0.2], [k + 0.05, y - 1.9 - k * 0.3, z + 0.95, 0.24]], {shade = 0.2})
+		# a square knot, and the two ends hanging
+		o.box(HIPS, strap, Vector3(0.88, y, z + 0.1), Vector3(0.5, 0.38, 0.5), 0.15, {shade = -0.25})
+		for k: float in [0.62, 1.12]:
+			o.box(HIPS, strap, Vector3(k, y - 1.25 - k * 0.25, z + 0.3), Vector3(0.2, 1.0 + k * 0.25, 0.3), 0.06, {shade = 0.35 if k < 1.0 else 0.15})
 	elif s.buckle:
-		o.box(HIPS, buckle, Vector3(0, y, z), Vector3(0.62, 0.6, 0.5), 0.1, {shade = -0.2})
-		o.box(HIPS, strap, Vector3(0.05, y, z + 0.3), Vector3(0.3, 0.28, 0.4), 0.0, {shade = 0.9})
-		o.box(HIPS, strap, Vector3(1.15, y - 0.7, z + 0.2), Vector3(0.3, 0.8, 0.26), 0.1, {shade = 0.3, rot = Vector3(0, 0, 0.12)})      # the strap's end
+		# a frame, the strap through it with its tongue, and the strap's end hanging straight
+		o.box(HIPS, buckle, Vector3(0, y, z), Vector3(0.75, 0.75, 0.5), 0.0, {shade = -0.2})
+		o.box(HIPS, strap, Vector3(0, y, z + 0.1), Vector3(0.5, 0.5, 0.4), 0.0, {shade = 1.2, mode = FigureOps.PAINT})
+		o.box(HIPS, strap, Vector3(0, y, z + 0.62), Vector3(0.5, 0.5, 0.2), 0.0, {mode = FigureOps.CUT, shade = 1.1})
+		o.box(HIPS, buckle, Vector3(0.25, y, z + 0.4), Vector3(0.375, 0.125, 0.15), 0.0, {shade = 0.1})
+		o.box(HIPS, strap, Vector3(1.25, y - 0.9, z + 0.05), Vector3(0.25, 0.9, 0.35), 0.0, {shade = 0.35})

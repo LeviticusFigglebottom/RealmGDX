@@ -261,7 +261,7 @@ func _build_hurtboxes() -> void:
 		var part: Dictionary = rig.desc.parts.get(b, {})
 		if part.is_empty():
 			continue
-		var box := RigPhysique.part_box(part).grow(0.01)
+		var box := RigPhysique.hurt_box(b, part)
 		var hb := Hurtbox.make(self, zones[b], box)
 		hb.set_meta(&"bone", b)
 		(rig.bones[b] as Node3D).add_child(hb)

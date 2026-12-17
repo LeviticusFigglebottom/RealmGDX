@@ -28,7 +28,7 @@ extends RefCounted
 ## 2 + 2 + 1.5 to the fist) and to_body() carries them to the body RigPhysique gives the average man, whose arm is
 ## nine and a half voxels to the fist; the chain is solved there.
 const BOARD_SHOULDER := Vector3(5.5, 6.0, 0.5)
-const TO_BODY := Vector3(0.74, 0.80, 1.22)   # narrower, a little lower, and further out in front
+const TO_BODY := Vector3(0.74, 0.80, 1.22)   # narrower, the face nearer the shoulder, and further out in front
 const SHOULDER := Vector3(3.85, 4.75, 0.3)   # left; the right is mirrored in x
 const UPPER := 4.4
 const LOWER := 3.9
@@ -37,12 +37,20 @@ const MAX_PROTRACT := 2.5                    # how far a shoulder may roll towar
 const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
 
 
+## Near the shoulder a height keeps its place against the face and chest; the further down a hand hangs on the board's
+## short arm, the further it falls on the long one, so a hand at rest is at the thigh and not folded up at the belt.
+const FALL := 0.16
+
+
 static func to_body(p: Vector3) -> Vector3:
-	return Vector3(p.x * TO_BODY.x, SHOULDER.y + (p.y - BOARD_SHOULDER.y) * (TO_BODY.y if p.y < BOARD_SHOULDER.y else 1.35), p.z * TO_BODY.z)
+	var d := BOARD_SHOULDER.y - p.y
+	return Vector3(p.x * TO_BODY.x, SHOULDER.y - d * TO_BODY.y - FALL * maxf(d, 0.0) * maxf(d, 0.0), p.z * TO_BODY.z)
 
 
 static func to_board(p: Vector3) -> Vector3:
-	return Vector3(p.x / TO_BODY.x, BOARD_SHOULDER.y + (p.y - SHOULDER.y) / (TO_BODY.y if p.y < SHOULDER.y else 1.35), p.z / TO_BODY.z)
+	var d := SHOULDER.y - p.y
+	d = d / TO_BODY.y if d <= 0.0 else (sqrt(TO_BODY.y * TO_BODY.y + 4.0 * FALL * d) - TO_BODY.y) / (2.0 * FALL)
+	return Vector3(p.x / TO_BODY.x, BOARD_SHOULDER.y - d, p.z / TO_BODY.z)
 
 
 ## side: -1 right arm, +1 left arm. spec: see the header.

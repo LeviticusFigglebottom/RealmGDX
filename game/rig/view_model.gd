@@ -269,6 +269,7 @@ func _ensure_built() -> void:
 	arm_r = _make_arm(&"_r")
 	arm_l = _make_arm(&"_l")
 	arm_l.visible = false
+	_sculpt_arms()
 	_cur = _kit_pose(&"ready")
 	anchor.visible = enabled
 	visible = enabled
@@ -282,6 +283,41 @@ func _ready() -> void:
 		attached_camera = get_parent() as Camera3D
 		transform = Transform3D.IDENTITY
 		_has_prev_cam = false
+
+
+## The same sculpted fists and sleeves the body has, in place of the coarse arms as soon as they are ready.
+func _sculpt_arms() -> void:
+	if not FigureModel.usable() or not _desc.has("physique"):
+		return
+	var job := FigureModel.ArmJob.new()
+	job.rd = _desc
+	job.ready.connect(_arms_ready.bind(job), CONNECT_ONE_SHOT)
+	if FigureModel.start(job):
+		FigureModel.abandon(job)                       # it ends by itself, also when this view is gone before it
+	else:
+		job.run()                                      # every place is taken: these are the player's own hands
+
+
+func _arms_ready(job: FigureModel.ArmJob) -> void:
+	FigureModel.finished(job)
+	var joints: Dictionary = _desc.joints
+	for side: String in ["_r", "_l"]:
+		var arm := arm_r if side == "_r" else arm_l
+		var hand_j: Vector3 = joints[StringName("hand" + side)]
+		if not job.meshes.has(StringName("hand" + side)):
+			continue
+		for c: Node in arm.get_children():
+			if c is MeshInstance3D:
+				c.free()
+		for b: String in ["hand", "lower_arm", "upper_arm"]:
+			var key := StringName(b + side)
+			if job.meshes.has(key):
+				var mi := MeshInstance3D.new()
+				mi.mesh = job.meshes[key]
+				mi.set_surface_override_material(0, _vm_mat)
+				mi.position = ((joints[key] as Vector3) - hand_j) * S
+				arm.add_child(mi)
+		apply_viewmodel_shader(arm)
 
 
 func _make_arm(side: StringName) -> Node3D:

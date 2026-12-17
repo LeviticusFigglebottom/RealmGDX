@@ -151,7 +151,10 @@ static func part_mesh(part: Dictionary, cell := S) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	for i in m.get_surface_count():
 		var a := m.surface_get_arrays(i)
-		a[Mesh.ARRAY_VERTEX] = Transform3D(Basis.from_scale(sc), Vector3.ZERO) * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for k in vs.size():
+			vs[k] = _scaled(vs[k], sc)
+		a[Mesh.ARRAY_VERTEX] = vs
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		out.surface_set_name(i, m.surface_get_name(i))
 		out.surface_set_material(i, m.surface_get_material(i))
@@ -163,4 +166,21 @@ static func part_box(part: Dictionary, lo := Vector3(0, 1, 0), hi := Vector3.INF
 	var sc: Vector3 = part.get("scale", Vector3.ONE)
 	if hi == Vector3.INF:
 		hi = Vector3((part.volume as VoxelVolume).get_size())
-	return AABB(((part.offset as Vector3) + lo) * sc * S, (hi - lo) * sc * S)
+	var a := _scaled((part.offset as Vector3) + lo, sc)
+	return AABB(a * S, (_scaled((part.offset as Vector3) + hi, sc) - a) * S)
+
+
+## A limb is stretched from its joint down; what sits above the joint (a shoulder plate, the top of a thigh) is not.
+static func _scaled(p: Vector3, sc: Vector3) -> Vector3:
+	return Vector3(p.x * sc.x, p.y * (sc.y if p.y < 0.0 else minf(sc.y, 1.0)), p.z * sc.z)
+
+
+## Where a blow lands on this bone: the body a player sees, not the board's block with its skirts and belt.
+static func hurt_box(bone: StringName, part: Dictionary) -> AABB:
+	var b := part_box(part)
+	if bone in [&"torso", &"hips"]:
+		var body := AABB(Vector3(-3.7, -2.0, -2.1) * S, Vector3(7.4, 12.0, 4.6) * S)
+		return b.intersection(body).grow(0.005)
+	if String(bone).begins_with("upper_arm"):
+		b = b.merge(AABB(Vector3(b.position.x, 0.0, b.position.z), Vector3(b.size.x, 0.8 * S, b.size.z)))     # the round of the shoulder
+	return b.grow(0.01)

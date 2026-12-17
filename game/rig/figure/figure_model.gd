@@ -162,6 +162,25 @@ class Job extends RefCounted:
 		model.release()
 
 
+## The hands and sleeves of one person for the first-person view, sculpted in the background; `ready` comes on the main
+## thread when `meshes` {bone: ArrayMesh} can be used.
+class ArmJob extends Job:
+	signal ready
+	const BONES: Array[StringName] = [&"hand_r", &"lower_arm_r", &"upper_arm_r", &"hand_l", &"lower_arm_l", &"upper_arm_l"]
+	var meshes := {}
+
+	func run() -> void:
+		model = FigureModel.new()
+		if model.sculpt.plan(rd):
+			model.ok = true
+			for b: StringName in BONES:
+				var m := model.bone_mesh(b, true)
+				if m != null:
+					meshes[b] = m
+			model.release()
+		emit_signal.call_deferred(&"ready")
+
+
 const AT_ONCE := 4                 # background jobs in flight for the whole game
 static var _running: Array[Job] = []
 static var _left: Array[Job] = []  # whose rig went away first
@@ -216,7 +235,7 @@ static func eyes(tree: SceneTree) -> Array[Vector3]:
 
 static func _reap() -> void:
 	for i in range(_left.size() - 1, -1, -1):
-		if finished(_left[i]):
+		if _left[i].task < 0 or finished(_left[i]):
 			_left.remove_at(i)
 
 

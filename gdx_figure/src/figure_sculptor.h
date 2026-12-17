@@ -30,6 +30,7 @@ class FigureSculptor : public RefCounted {
 		std::vector<float> d;
 		std::vector<uint8_t> mat; // 0 = air, else material + 1
 		std::vector<int8_t> lvl;  // shade offset, sixteenths of a ramp step
+		std::vector<uint8_t> rim; // cut edges: bit 2*axis = the plane under this cell along the axis, +1 = the one over it
 		inline bool in(int x, int y, int z) const { return x >= 0 && y >= 0 && z >= 0 && x < sx && y < sy && z < sz; }
 		inline size_t at(int x, int y, int z) const { return (size_t)x + (size_t)sx * ((size_t)z + (size_t)sz * (size_t)y); }
 		inline uint8_t get(int x, int y, int z) const { return in(x, y, z) ? mat[at(x, y, z)] : 0; }
@@ -86,6 +87,8 @@ public:
 	// The box of a bone's solid cells, figure units relative to the bone's joint.
 	AABB bone_box(int bone) const;
 	int cell_count(int bone) const;
+	// What is at these points of a bone (same space as bone_box): 0 for air, else the surface kind of the cell + 1.
+	PackedInt32Array surface_at(int bone, const PackedVector3Array &points) const;
 	int64_t digest() const;
 };
 

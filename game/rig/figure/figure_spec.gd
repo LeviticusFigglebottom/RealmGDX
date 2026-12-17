@@ -14,7 +14,7 @@ const HERO_KITS := {
 	&"hedge_mage": {tunic = &"gear_undyed", trous = &"gear_hose", boot = &"gear_leather", belt = &"gear_hide", metal = &"gear_latten",
 		pieces = {boots = 1, mantle = &"gear_ochre", cord = true, hem = 3.4}, wide_sleeve = true},
 	&"spellblade": {tunic = &"gear_leather", trous = &"gear_hose", boot = &"gear_leather", belt = &"gear_hide", glove = &"gear_leather", metal = &"gear_latten",
-		pieces = {boots = 3, arms = "quilt", mail_sleeve = true, sash = true, spaulder_r = 1}},
+		pieces = {boots = 3, arms = "quilt", mail_sleeve = true, sash = true, spaulder_r = 1, spaulder_l = 1}},
 	&"plain": {tunic = &"gear_undyed", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_leather", metal = &"gear_iron", pieces = {boots = 2}},
 	&"traveller": {tunic = &"gear_undyed", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_hide", metal = &"gear_iron",
 		pieces = {boots = 2, jerkin = &"gear_leather", bracers = &"gear_leather", mantle = &"gear_woad", hood_roll = true}},
@@ -26,7 +26,7 @@ const HERO_KITS := {
 const NPC_KITS := {
 	&"watch": {boot = &"gear_leather", glove = &"gear_leather", pieces = {boots = 3, arms = "quilt", mail_collar = true, spaulder_r = 1, spaulder_l = 1}, worn = true},
 	&"sergeant": {boot = &"gear_leather", glove = &"gear_leather", pieces = {boots = 1, arms = "mail", mail_collar = true, mail_shirt = true, greaves = true, bracers = &"gear_iron", spaulder_r = 2, spaulder_l = 2}, worn = true},
-	&"outlaw": {tunic = &"gear_rag", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 2, bracers = &"gear_hide", jerkin = &"gear_hide", laced = false, cord = true, spaulder_l = 1, spaulder_mat = &"gear_rust", half_mask = true}},
+	&"outlaw": {tunic = &"gear_rag", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 2, bracers = &"gear_hide", jerkin = &"gear_hide", laced = false, cord = true, half_mask = true}},
 	&"working": {boot = &"gear_hide", belt = &"gear_leather", pieces = {boots = 2}},
 	&"aproned": {boot = &"gear_leather", belt = &"gear_leather", pieces = {boots = 1}, over = "apron", over_group = &"gear_undyed"},
 	&"smith": {boot = &"gear_leather", belt = &"gear_hide", pieces = {boots = 3, bracers = &"gear_leather"}, over = "leather_apron", over_group = &"gear_leather"},

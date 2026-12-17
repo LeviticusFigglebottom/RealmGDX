@@ -13,7 +13,7 @@ extends SceneTree
 ## Headless: godot --headless --path game --script res://rig/tests/test_windup_pose_face.gd   (exit = failed checks)
 
 const YAWS_DEG: Array[float] = [-75.0, -60.0, -45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0, 60.0, 75.0]
-const EYES: Array[float] = [1.25, 2.1]      # standing eye, third-person boom over a shoulder
+const EYES: Array[float] = [1.45, 2.1]      # standing eye, third-person boom over a shoulder
 const DIST_M := 3.4
 const FOV_DEG := 50.0
 
