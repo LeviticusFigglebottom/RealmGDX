@@ -6,12 +6,13 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| 1 design note `docs/slice/b1/SETTLEMENTS.md` | `claude/cloud-f-settlements` | current | done, kept up to date | - | - |
-| 2-3 planner + three settlements a valley (profile, form, streets, plots, landmark, dungeon entrances, arrival point) | `claude/cloud-f-settlements` | c193021a | gates on the merged head (D plan d8989a1b + integration 0df08346) | `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_region_sites` PASS on 6a1b-fix head; pages, safety, callers, Belorgard digest running | after `test_settlement_build` |
-| 4 people: cast, prices, talk, lod; **drawn actors and talk** | `claude/cloud-f-actors` 1fe9efaf, merged | c193021a | actors live within 300 m of a viewer, talk through ResidentTalk | `test_settlement_actors` 36/36 (seeds 1, 4), `test_settlement_people` 19/19, `test_valley_life` 17/17 (Belorgard unchanged) | people in three settlements, SETTLEMENTS.md section 12 |
-| 5 reasons to go: places, entrances; pins, contracts, caravans, dungeon swap | `claude/cloud-f-reasons` (helper) | - | places + entrances done; wiring running | `test_settlement_places` PASS | - |
-| 6 start at any settlement; shops and inn beds | `claude/cloud-f-services` (helper) | - | `start.place` wired; stalls, beds and tests running | `test_settlement_places` start checks PASS | - |
-| 7 interiors | - | - | listed in SETTLEMENTS.md section 11, not built | - | - |
+| 1 design note `docs/slice/b1/SETTLEMENTS.md` (sections 1 to 14) | `claude/cloud-f-settlements` | 7e26e35d | done, kept up to date | - | - |
+| 2-3 planner + three settlements a valley (form, streets, plots, landmark, inn, entrances, arrival) | `claude/cloud-f-settlements` | 7e26e35d | done; head = D plan d8989a1b + integration 0df08346 + all F lanes | on 7e26e35d: `test_settlement_planner` PASS, `test_settlement_build` PASS, `test_settlement_places` PASS; `test_region_sites` PASS, `test_region_pages` PASS, `test_region_callers` 15/15 (on 97ecec5f); `test_region_safety` and Belorgard digest against the base running | settlement plans: SETTLEMENTS.md 12 to 14 |
+| 4 people: drawn actors, talk, schedules | `claude/cloud-f-actors` 1fe9efaf, merged | 7e26e35d | done headless | `test_settlement_actors` PASS (36, seeds 1 and 4), `test_settlement_people` PASS, `test_valley_life` 17/17 (helper) | SETTLEMENTS.md 12 |
+| 4 stalls at that place's prices, an inn and a bed in every settlement | `claude/cloud-f-services` ca9e7de6, merged | 7e26e35d | done headless | `test_settlement_services` PASS (seeds 1, 2), economy suites m4/ws5b/ws5c/ws7 pass (helper) | SETTLEMENTS.md 13 |
+| 5 reasons to go: pins, contracts, caravans, deeds, news, dungeon entrances | `claude/cloud-f-reasons` 0c81407b, merged | 7e26e35d | done headless; pins stored, not drawn | `test_settlement_reasons` PASS (49), `test_valley_quest_board` 24 (helper) | SETTLEMENTS.md 14 |
+| 6 start at any settlement | `claude/cloud-f-settlements` | 7e26e35d | wired, tested; **cannot be chosen yet**: `start.place` is not in `data/config/schema.json` (C's) | `test_settlement_start` PASS (30, seeds 1, 2) | - |
+| 7 interiors | - | - | listed in SETTLEMENTS.md 11, not built | - | - |
 
 ## Log
 
@@ -73,3 +74,24 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
   distance check. Not yet: walking in through doors, work props, barks; draw calls not measured. Camera places in section 12.
 - Helpers running: services (stalls at that place's prices, inn beds, `start.place` test), reasons (pins, contracts, caravans,
   dungeon entrance swap).
+
+### 2026-12-17 19:55 UTC
+- Three helpers done and merged into `claude/cloud-f-settlements` `7e26e35d`: actors and talk (`1fe9efaf`), stalls, inn beds and the
+  start test (`ca9e7de6`), reasons to go (`0c81407b`). Each a separate worktree; only SETTLEMENTS.md conflicted (sections added side by side).
+- Fixed by me on the head: the arrival point is now **just inside** the plan pad on its road (outside it, the price board and the
+  "hamlet you are at" did not follow on arrival; D's `test_region_safety` W6 and R5 failed on it). `facts_from` took
+  `String(founding_reason)` of an int and stopped, so a journey's settlements never got the Chronicle's culture: fixed.
+  Every settlement now has an inn and a bed (`plots.inn_roads` 1, `inn_wealth` 0); before, no settlement of seeds 1 to 8 had one.
+- **D's file edited:** `game/world/region/tests/test_region_safety.gd` W6 (two checks): a settlement's arrival lies inside its
+  pad, not at its centre.
+- All eight settlement suites pass on `7e26e35d` (planner, build, places, people, services, start, actors, reasons), 0 script errors.
+- `test_region_safety` on 97ecec5f: 80 of 83; W1 "block under it came first" and R1 "the load holds the player" fail. Suspected
+  cause (helper's finding): a block with sites waits until every site prefab has grown, and with three settlements and their
+  inns, about the first 60 s after load. Base comparison running now.
+- **Asks:**
+  - Cloud C: add `start.place` (string: "", "hub", "any", or a plan hamlet id) to `data/config/schema.json`; `GameSession.create_world`
+    rejects it today as unknown, so New Journey cannot set it.
+  - Cloud D: the pager holds a block with sites until all the valley's site prefabs have grown (about 60 s headless with
+    settlements); an arrival in that time falls back to the nearest live ground. Per-site readiness would fix it.
+  - PC: pins and the waypoint (`SettlementReasons.waypoint(session, slot)`) are stored but no map or HUD draws them yet; one call.
+    Every entrance leads into the one barrow (dungeon slot 0). The exit toast at a mouth still names Belorgard.
