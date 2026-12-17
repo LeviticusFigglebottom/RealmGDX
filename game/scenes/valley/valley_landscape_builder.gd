@@ -101,7 +101,7 @@ var tavern_entry: Dictionary = {}
 ## worker tasks first: they run on the job, which goes with this object (lane valley-crash).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and craft_job != null:
-		craft_job.wait()
+		craft_job.wait_quiet()
 		craft_job = null
 
 

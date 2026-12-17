@@ -47,6 +47,7 @@ class Animal extends RefCounted:
 	var stood := false        # a boar that turned to face the threat instead of running
 	var walk_to := Vector2.INF  # ambling there between mouthfuls (INF = standing)
 	var walked := 0.0         # metres ambled (the walk frames' phase)
+	var cell := 0             # the placement cell's entity id (the herd is let go with its cell)
 
 
 var world: Object = null
@@ -70,6 +71,18 @@ var _carts: Array = []           # Vector3 of every cart and wagon on the roads 
 var arrow_scares := 0            # animals sent running by an arrow landing near them (telemetry, tests)
 var cart_wary := 0               # animals that looked up at a passing cart (telemetry, tests)
 var _slice := 0
+## B1 readers (docs/slice/b1/READERS.md section 5): with the region on, herds live by world position anywhere in the
+## open country. Cells are placed as players come within STREAM_R_M of them and let go beyond STREAM_R_M + one cell,
+## a few a tick; placement and grounding read the design by world position (ValleyWorld.ground_y_at), never loaded
+## blocks, and animals are never physics bodies. With the region off every cell is placed once at setup, as before.
+const STREAM_R_M := 200.0
+const STREAM_CELLS_PER_TICK := 3
+var streamed := false
+var _cell_m := 64.0
+var _area := Rect2()
+var _live_cells := {}            # entity id of a placed cell -> true
+var _herd_n := 0
+var _stream_wait := 0.0          # the cells are looked at five times a second (a galloping horse covers 3 m)
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
@@ -81,6 +94,8 @@ func setup(p_world: Object, opts: Dictionary = {}) -> void:
 	for a_v: Variant in (_doc.get("animals", []) as Array):
 		var a := a_v as Dictionary
 		_flee[String(a["id"])] = a["flee_m"]
+	var rg: Variant = world.get(&"region") if world != null else null
+	streamed = rg != null
 	_place_all(opts.get("landmarks", {}) as Dictionary)
 
 
@@ -127,13 +142,18 @@ func _ground(x: float, z: float) -> float:
 
 
 func _place_ok(p: Vector2) -> bool:
-	if absf(p.x) > _bounds or absf(p.y) > _bounds:
+	if streamed:
+		if not _area.has_point(p):
+			return false
+	elif absf(p.x) > _bounds or absf(p.y) > _bounds:
 		return false
 	for k: Dictionary in keep_out:
 		if p.distance_to(k["c"] as Vector2) < float(k["r"]):
 			return false
 	if world != null:
 		var ls: Variant = world.get(&"landscape")
+		if streamed and not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(p):
+			ls = (world.get(&"region") as Object).get(&"design")      # the country's design: by world position, loaded or not
 		if ls != null and (ls as Object).has_method(&"_query_river_info"):
 			if ((ls as Object).call(&"_query_river_info", p.x, p.y) as Vector2).x < 3.0:
 				return false
@@ -168,57 +188,141 @@ func _place_all(landmarks: Dictionary) -> void:
 	for h_v: Variant in (pl.get("fixed_herds", []) as Array):
 		var h := h_v as Dictionary
 		keep_out.append({"c": AiData.v2(h["xz"]), "r": float(h.get("radius_m", 28.0)), "what": "stag herd"})
+	_cell_m = cell
+	if streamed:
+		# The country: the open pages, and no grazing on the outlying hamlets' pads (Belorgard's town is kept out above).
+		_area = world.get(&"world_bounds") as Rect2
+		var hp: Variant = world.get(&"hamlet_places")
+		for h_v: Variant in (hp as Array if hp is Array else []):
+			var h := h_v as Dictionary
+			var c: Vector2 = h["pos"]
+			if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
+				keep_out.append({"c": c, "r": float(h["radius_m"]) + 20.0, "what": "hamlet"})
+		return                    # cells are placed round the players as they go (_stream_cells)
 	var half := int(ceil(_bounds / cell))
-	var herd := 0
 	for cz in range(-half, half):
 		for cx in range(-half, half):
-			var eid := ((cx + 64) << 8) | (cz + 64)
-			var cur := RealmRng.Cursor.new(world_seed, eid, RealmRng.STREAM_MON_SPAWN, 0)
-			var roll := cur.next_f01()
-			var species := ""
-			var n := 0
-			if roll < 0.22:
-				species = "deer"
-				n = cur.next_int_range(3, 5)
-			elif roll < 0.50:
-				species = "rabbit"
-				n = cur.next_int_range(1, 3)
-			elif roll < 0.78:
-				species = "birds"
-				n = cur.next_int_range(3, 6)
-			elif roll < 0.86:
-				species = "crow"          # a few crows walking the open ground
-				n = cur.next_int_range(2, 4)
-			elif roll < 0.90:
-				species = "boar"          # a sounder rooting at a wood edge
-				n = cur.next_int_range(1, 3)
+			_place_cell(cx, cz)
+
+
+## Places one 64 m cell's herd (or none) from the world seed: the same animals whenever it is placed.
+func _place_cell(cx: int, cz: int) -> void:
+	var cell := _cell_m
+	var eid := ((cx + 64) << 8) | (cz + 64)
+	_live_cells[eid] = true
+	var cur := RealmRng.Cursor.new(world_seed, eid, RealmRng.STREAM_MON_SPAWN, 0)
+	var roll := cur.next_f01()
+	var species := ""
+	var n := 0
+	if roll < 0.22:
+		species = "deer"
+		n = cur.next_int_range(3, 5)
+	elif roll < 0.50:
+		species = "rabbit"
+		n = cur.next_int_range(1, 3)
+	elif roll < 0.78:
+		species = "birds"
+		n = cur.next_int_range(3, 6)
+	elif roll < 0.86:
+		species = "crow"          # a few crows walking the open ground
+		n = cur.next_int_range(2, 4)
+	elif roll < 0.90:
+		species = "boar"          # a sounder rooting at a wood edge
+		n = cur.next_int_range(1, 3)
+	else:
+		species = "fox"           # a fox alone or a pair (D-47)
+		n = cur.next_int_range(1, 2)
+	var centre := Vector2((float(cx) + cur.next_range(0.2, 0.8)) * cell, (float(cz) + cur.next_range(0.2, 0.8)) * cell)
+	if not _place_ok(centre):
+		return
+	_herd_n += 1
+	var spread := 5.0 if species == "deer" else (2.5 if species == "rabbit" else (4.0 if species in ["boar", "crow"] else 3.5))
+	for i in n:
+		# Belorgard alone: the drawing cap is also a placement cap. Streamed, a cell's herd never depends on which other
+		# cells are placed (the same animals on every visit); the draw still caps what is drawn (DRAW_RADIUS_M, MM_CAP).
+		if not streamed and int(counts[species]) >= int(MM_CAP[species]):
+			break
+		var ang := cur.next_range(0.0, TAU)
+		var p := centre + Vector2(cos(ang), sin(ang)) * cur.next_range(0.6, spread)
+		if not _place_ok(p):
+			continue
+		var a := Animal.new()
+		a.id = eid * 8 + i
+		a.cell = eid
+		a.species = species
+		a.herd = _herd_n
+		a.home = p
+		a.pos = p
+		a.yaw = cur.next_range(0.0, TAU)
+		a.y = _ground(p.x, p.y)
+		a.beat = cur.next_range(1.0, 8.0)
+		a.head_down = cur.next_f01() < 0.7
+		animals.append(a)
+		counts[species] = int(counts[species]) + 1
+
+
+## Region on: places the cells within STREAM_R_M of a player (nearest first, a few a tick) and lets go of the herds
+## of cells no player is within STREAM_R_M + one cell of. Every player counts the same (`threats`: one per slot).
+func _stream_cells(threats: Array) -> void:
+	var pts: Array[Vector2] = []
+	for th_v: Variant in threats:
+		var tp: Vector3 = (th_v as Dictionary)["pos"]
+		if tp.is_finite():
+			pts.append(Vector2(tp.x, tp.z))
+	var keep_r := STREAM_R_M + _cell_m
+	# Let go.
+	var gone := {}
+	for eid: int in _live_cells.keys():
+		var c := _cell_centre(eid)
+		var near := false
+		for q in pts:
+			if q.distance_to(c) <= keep_r:
+				near = true
+				break
+		if not near:
+			gone[eid] = true
+	if not gone.is_empty():
+		var kept: Array[Animal] = []
+		for a: Animal in animals:
+			if gone.has(a.cell):
+				counts[a.species] = int(counts[a.species]) - 1
 			else:
-				species = "fox"           # a fox alone or a pair (D-47)
-				n = cur.next_int_range(1, 2)
-			var centre := Vector2((float(cx) + cur.next_range(0.2, 0.8)) * cell, (float(cz) + cur.next_range(0.2, 0.8)) * cell)
-			if not _place_ok(centre):
-				continue
-			herd += 1
-			var spread := 5.0 if species == "deer" else (2.5 if species == "rabbit" else (4.0 if species in ["boar", "crow"] else 3.5))
-			for i in n:
-				if int(counts[species]) >= int(MM_CAP[species]):
-					break
-				var ang := cur.next_range(0.0, TAU)
-				var p := centre + Vector2(cos(ang), sin(ang)) * cur.next_range(0.6, spread)
-				if not _place_ok(p):
+				kept.append(a)
+		animals = kept
+		for eid: int in gone.keys():
+			_live_cells.erase(eid)
+	# Place.
+	var want: Array = []              # [distance, cx, cz]
+	var r := int(ceil(STREAM_R_M / _cell_m))
+	for q in pts:
+		var qx := floori(q.x / _cell_m)
+		var qz := floori(q.y / _cell_m)
+		for cz in range(qz - r, qz + r + 1):
+			for cx in range(qx - r, qx + r + 1):
+				if absi(cx) > 60 or absi(cz) > 60:
+					continue          # off any map (the cell id packs -64..191 on each axis)
+				var eid := ((cx + 64) << 8) | (cz + 64)
+				if _live_cells.has(eid):
 					continue
-				var a := Animal.new()
-				a.id = eid * 8 + i
-				a.species = species
-				a.herd = herd
-				a.home = p
-				a.pos = p
-				a.yaw = cur.next_range(0.0, TAU)
-				a.y = _ground(p.x, p.y)
-				a.beat = cur.next_range(1.0, 8.0)
-				a.head_down = cur.next_f01() < 0.7
-				animals.append(a)
-				counts[species] = int(counts[species]) + 1
+				var d := q.distance_to(Vector2((float(cx) + 0.5) * _cell_m, (float(cz) + 0.5) * _cell_m))
+				if d <= STREAM_R_M:
+					want.append([d, cx, cz])
+	if want.is_empty():
+		return
+	want.sort_custom(func(u: Array, v: Array) -> bool: return float(u[0]) < float(v[0]) or (float(u[0]) == float(v[0]) and (int(u[1]) < int(v[1]) or (int(u[1]) == int(v[1]) and int(u[2]) < int(v[2])))))
+	var placed := 0
+	for w: Array in want:
+		var eid := ((int(w[1]) + 64) << 8) | (int(w[2]) + 64)
+		if _live_cells.has(eid):
+			continue                  # two players wanted it
+		_place_cell(int(w[1]), int(w[2]))
+		placed += 1
+		if placed >= STREAM_CELLS_PER_TICK:
+			break
+
+
+func _cell_centre(eid: int) -> Vector2:
+	return Vector2((float((eid >> 8) - 64) + 0.5) * _cell_m, (float((eid & 0xff) - 64) + 0.5) * _cell_m)
 
 
 # ------------------------------------------------------------------ behaviour
@@ -275,6 +379,11 @@ func tick(dt: float, threats: Array) -> void:
 	var wary := 0
 	var ambling := 0
 	var bolted: Dictionary = {}     # herd -> position of the first to bolt this tick
+	if streamed:
+		_stream_wait -= dt
+		if _stream_wait <= 0.0:
+			_stream_wait = 0.2
+			_stream_cells(threats)
 	for a: Animal in animals:
 		a.t += dt
 		var near := INF
@@ -467,7 +576,10 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 		tries += 1
 		away = away.rotated(0.6 if (a.id & 1) == 0 else -0.6)
 		to = a.pos + away * dist
-	a.flee_to = Vector2(clampf(to.x, -_bounds, _bounds), clampf(to.y, -_bounds, _bounds))
+	if streamed:
+		a.flee_to = Vector2(clampf(to.x, _area.position.x, _area.end.x), clampf(to.y, _area.position.y, _area.end.y))
+	else:
+		a.flee_to = Vector2(clampf(to.x, -_bounds, _bounds), clampf(to.y, -_bounds, _bounds))
 	var sp: Array = r.get("speed_mps", [7, 9]) as Array
 	if a.species == "rabbit" or a.species == "boar":
 		sp = [6, 8]
