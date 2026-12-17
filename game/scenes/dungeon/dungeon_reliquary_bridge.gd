@@ -28,6 +28,7 @@ signal mechanism_updated(mechanism_id: String, result: Dictionary)
 signal vault_unsealed(chronicle_record: Dictionary)
 
 const PropBakerT := preload("res://world/prop_baker.gd")
+const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 const SCHEMA_FORMAT := "realm_dungeon_reliquary_bridge/1"
 const SCHEMA_VERSION := 1
 const DEFAULT_SEED := 7731773177317731
@@ -1080,6 +1081,7 @@ func _build_3d_altar() -> void:
 	_beacon_light.shadow_enabled = false
 	_altar_root.add_child(_beacon_light)
 	PropBakerT.bake_owned(_altar_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
+	GlowShadowsT.off(_altar_root)   # scenes lane: glowing parts cast no shadow
 
 
 func _sync_3d_altar_from_engine() -> void:

@@ -159,7 +159,9 @@ func _ready() -> void:
 	_build_audio()
 	_build_lights()
 	_build_dust()
-	_build_figures()
+	vault_player_mode = _player_session()
+	if not vault_player_mode:
+		_build_figures()   # scenes lane: the frozen villagers placed for scale are a developer's yardstick
 	_build_trader()
 	_build_doors()
 	_build_steam()
@@ -173,7 +175,6 @@ func _ready() -> void:
 	_alcove_build_sanctuary()
 	if mount_vault_hud:
 		_mount_vault_hud()
-	vault_player_mode = _player_session()
 	_vault_dev_shortcuts = _DevGate.dev_tools_enabled() and (OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG))
 	if vault_player_mode:
 		_mount_player_hud()

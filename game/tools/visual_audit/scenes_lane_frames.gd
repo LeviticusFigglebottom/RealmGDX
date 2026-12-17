@@ -319,6 +319,11 @@ func _node_costs(w: Node, tag: String) -> void:
 			rows.append([base - c1, sh, str(w.get_path_to(g)), g.get_class(), surf, snappedf(g.global_position.distance_to(cam.global_position), 0.1)])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
 	print("scenes_lane: NODECOST %s base=%d" % [tag, base])
+	for v: Node in root.find_children("*", "SubViewport", true, false):
+		var rid := (v as SubViewport).get_viewport_rid()
+		print("scenes_lane: SUBVIEWPORT %s %s update=%d draws=%d shadow_draws=%d" % [tag, root.get_path_to(v), (v as SubViewport).render_target_update_mode,
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)])
 	for r: Array in rows.slice(0, 60):
 		print("scenes_lane: NODECOST %s %d (shadow %d) %s %s surf=%d d=%.1f" % [tag, r[0], r[1], r[2], r[3], r[4], r[5]])
 	await _frames(4)
@@ -345,5 +350,16 @@ func _breakdown(w: Node, tag: String) -> void:
 func _inn(w: Node) -> void:
 	await _seconds(12.0)
 	await _save("inn_01_captions")
-	await _seconds(10.0)
-	await _save("inn_02_captions_later")
+	# The inn's own ambient tells and barks (what the evening sends on its own, sent now so the frame shows them):
+	# a tell, a gesture alone, spoken words with a stage direction inside.
+	var bubble: Object = w.get("bubble")
+	var ids: Array = (bubble.get("npcs") as Dictionary).keys() if bubble != null else []
+	ids.sort()
+	if ids.size() >= 3:
+		(bubble.get("barks") as Object).emit_signal(&"tell", int(ids[0]), "stare")
+		await _seconds(0.6)
+		bubble.call(&"_on_bark", int(ids[1]), "*fidgets*", 1, "idle", 6.0)
+		await _seconds(0.6)
+		bubble.call(&"_on_bark", int(ids[2]), "Truly, truly, *hums a little tune* a fine night for it.", 1, "idle", 6.0)
+		await _seconds(1.2)
+	await _save("inn_02_captions_ambient")
