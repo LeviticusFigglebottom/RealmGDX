@@ -457,7 +457,7 @@ func _index_architecture(data_dir: String) -> void:
 		var is_dark := bool(row.get("dark", false))
 		var is_tall := bool(row.get("tall", false))
 		var lot := StructureRegistry.lot_size_for(sn)
-		var furnishable := StructureRegistry.TYPE_TO_FURNISH_ARCHETYPE.has(sn)
+		var furnishable := StructureRegistry.furnish_archetypes().has(sn)
 
 		by_rollout[rollout] = int(by_rollout.get(rollout, 0)) + 1
 		by_group[group] = int(by_group.get(group, 0)) + 1
