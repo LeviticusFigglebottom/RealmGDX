@@ -1,8 +1,9 @@
 # Lane c-config: New Journey settings govern the live world
 
 Branch `claude/cloud-c-config` (from `claude/overhaul-integration` @ `3dd7b6eb`; merged integration @ `73719551`,
-`187b7e51`, `7006dbe1`, `a83b52c9`, `5b5e526d`, `e5dcbf03` (shipped world caches) and, last, @ `aa8059c2` (only
-conflict each time `docs/FORK_DRIFT.md`, regenerated; the last three merged clean; the c-config hooks in `main_menu.gd`,
+`187b7e51`, `7006dbe1`, `a83b52c9`, `5b5e526d`, `e5dcbf03` (shipped world caches), `aa8059c2` and, last (fifth
+session), @ `0df08346` (only
+conflict each time `docs/FORK_DRIFT.md`, regenerated or taken from integration when `fork_drift --check` calls it fresh; the c-config hooks in `main_menu.gd`,
 `living_valley.gd`, `rig_actor.gd` and `hamlet_demo.gd` re-checked after each merge, all still in place beside the PC
 edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gdx/` or
 `chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
@@ -17,15 +18,18 @@ differ). *pending* = no row in the menu.
 
 | group | live in the valley path (two values, two results: test) | chronicle only | pending (no row): what it waits for, who owns it |
 |---|---|---|---|
-| **biome mix** | none | none | `biomes.target_count`, `biomes.enabled`, `biomes.weights`, `biomes.patch_scale_km`, `biomes.climate_fidelity`, `biomes.edge_blend_m`: honoured by the region plan (`origin/claude/cloud-c-region`, `RegionPlan`), consumed by cloud D's paged world; region is off by default until the PC lead has seen it. Today each place's ground biome comes from `ValleyMap`'s fixed slot table (hub `temperate_meadow`, then `mixed_forest`, `pine_upland`, `lakeland`, the `deepwood` sanctuary: the same for every journey and seed), so nothing in reach of this lane can vary the mix. `biomes.overlay_rate`, `biomes.quirk_intensity`, `biomes.dynamic_overlays`, `culture.biome_adaptation`, `weather.biome_specials`: no reader on any branch |
+| **biome mix** | none | none | `biomes.target_count`, `biomes.enabled`, `biomes.weights`, `biomes.patch_scale_km`, `biomes.climate_fidelity`, `biomes.edge_blend_m`: honoured by the region plan (`origin/claude/cloud-c-region`, `RegionPlan`), consumed by cloud D's paged world; region is off by default until the PC lead has seen it. Integration `0df08346`
+has no `game/world/region/` and no reader of any `biomes.*` knob (checked by grep, fifth session). Today each place's ground biome comes from `ValleyMap`'s fixed slot table (hub `temperate_meadow`, then `mixed_forest`, `pine_upland`, `lakeland`, the `deepwood` sanctuary: the same for every journey and seed), so nothing in reach of this lane can vary the mix. `biomes.overlay_rate`, `biomes.quirk_intensity`, `biomes.dynamic_overlays`, `culture.biome_adaptation`, `weather.biome_specials`: no reader on any branch |
 | **climate** | `world.climate` (frozen / cold / temperate / warm / hot: the valley's weather sim under tundra ... jungle, 20 days of frozen -10.1 C mean against 12.9 C temperate and 21.9 C hot; kept through weather refresh, auto, the hamlet's biome and the HUD; ground unchanged): `test_config_live_world` | `world.rainfall` (also honoured by region) | `world.climate_spread`, `world.climate_axis`: one valley has one climate; region honours both (c-region, then cloud D) |
-| **density of settlements** | none | `settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.growth_rate`, `people.notable_density`, `economy.caravan_density`, `politics.realm_structure` (writes `realm_count` / `minor_realms` / `max_realm_share`) | The valley shows a fixed set of places (hub + 3 outlying hamlets + the barrow, `ValleyMap` slot table), so density cannot change how many places the player walks to. Region plan: `settlement.density` gives 4 outlying hamlets instead of 3; cloud F's settlements and cloud D's paged world consume it. `world.dungeon_density`, `world.size`, `world.size_km`: region (c-region) then cloud D. `settlement.walls_threshold`, `firebreak_density`, `rural_spread`, `district_contrast`, `seat_grandeur`, `identity_strength`: no reader in the valley (settlement builders, cloud F) |
+| **density of settlements** | none | `settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.growth_rate`, `people.notable_density`, `economy.caravan_density`, `politics.realm_structure` (writes `realm_count` / `minor_realms` / `max_realm_share`) | The valley shows a fixed set of places (hub + 3 outlying hamlets + the barrow, `ValleyMap` slot table), so density cannot change how many places the player walks to. Region plan: `settlement.density` gives 4 outlying hamlets instead of 3; cloud F's settlements and cloud D's paged world consume it. `world.dungeon_density`, `world.size`, `world.size_km`: region (c-region) then cloud D (integration `0df08346` reads none of them in the valley; `world.size` reaches only Chronicle grows of tools, the co-op host and the codex). `start.place` (where the journey starts) exists only on `claude/cloud-f-settlements` as a raw override read when the region is on; it is no schema knob yet, so it has no row and no reach here: when F lands it, it needs a schema entry with `reach` and a proof in the core list. `settlement.walls_threshold`, `firebreak_density`, `rural_spread`, `district_contrast`, `seat_grandeur`, `identity_strength`: no reader in the valley (settlement builders, cloud F) |
 | **chaos** | none | `sim.dynamism` (the menu's "How fast the world changes"), `politics.war_frequency`, `politics.war_curve`, `economy.volatility` | `politics.plot_rate`, `politics.succession_crisis_rate`, `politics.revolt_response`, `politics.diplomacy_rate`, `politics.law_harshness`: the Chronicle reads them but 20-25 years were identical (C++ draws, Chronicle owner); `politics.election_volatility` waits for `NotablesV2Sim` in a live scene |
 | **start** | `history.start_mode` (watch: Next opens the History page; immerse: the origin page) and `history.epoch_years` (5 against 40 / 100 years of history; the row shows what the journey gets): `test_config_menu_offer`; `start.near_holiday_days` (days before a holiday the journey opens): `test_config_live_world` | none | `player.background_mode`: the origin page always passes a preset background (`valley_opening.gd`), never consulted; `world.seed` row: the Realm page's seed field is what grows the realm (row was a duplicate) |
 
 **Seeds**: `test_config_seed_worlds` (new, core list): seeds 4 and 9 with the same settings grow two different
-histories and two different sets of valley hamlets, and raise ground that differs by more than half a metre over
-SEEDS_RESULT of the valley; the same seed twice gives the same realm and the same ground.
+histories (state hashes 0x489fd3addbba364d against 0x62273cf6b8bf6090) and two different sets of valley hamlets
+(Belenwick, Ashebrook, Bramidor, Eliador against Galorwick, Varador, Osildor, Halorias), and raise ground that differs
+by more than half a metre at 1041 of 1681 points of the valley (max 4.8 m); the same seed twice gives the same realm
+and the same ground. 6/6 checks (fifth session, on the `0df08346` merge).
 
 **Made live this session**: none of the five groups beyond what was already live. What blocks the rest is the valley's
 fixed layout (one biome, a fixed set of places), which the region plan replaces (c-region, off by default; cloud D
@@ -33,6 +37,26 @@ pages it, cloud F builds its settlements). For the chronicle-only groups (densit
 only that a different Chronicle names the hamlets differently; the player-visible effect they are meant to have
 (more places, more turmoil on the map) needs the region plan or a valley notice feed that reports Chronicle events,
 which is the PC HUD's.
+
+**Fifth session** (decision): no knob newly made live. The only way to vary the biome mix or the number of places
+inside reach would be a shim in `ValleyMap.HAMLET_SLOTS` (outlying hamlets' biomes from `biomes.enabled` /
+`biomes.weights`); that table is what c-region's plan and cloud D replace, and a hamlet's biome feeds the field identity
+the shipped caches key on, so the shim would be thrown away and would risk the caches. Left to the region plan.
+
+## Hand-over (fifth session)
+
+- Branch tip: see `git log origin/claude/cloud-c-config` (this section is written in the commit that closes the
+  session; integration `0df08346` merged at `5a786fd9`).
+- INBOX 06:12 leftovers, all found done on the branch and rechecked: `politics.law_harshness` is `reach: pending`;
+  `ValleySession.active_hamlet_biome()` returns the journey's climate biome before the hamlet's own;
+  `test_config_live_quests` 11/11 and `test_config_live_people` 27/27.
+- Paged-world knobs (`world.size`, `world.size_km`, `biomes.target_count`, `world.dungeon_density`,
+  `world.climate_spread`): integration `0df08346` reads none of them in the valley (no `game/world/region/`,
+  `ValleyMap` still has its fixed slots), so they stay `pending`; `reach_waits_on` now names c-region's plan, cloud D
+  (paging) and cloud F (settlements).
+- Gates: see "Gates (fifth session)" below. Knob table: "The five groups" above and "Knobs" below
+  (43 live, 47 chronicle, 185 pending, 88 offered). Shared files edited: "Shared files edited" (unchanged this session:
+  the merge left every c-config hook in place). Frames owed: "Frames owed" (unchanged).
 
 ## State
 
@@ -220,7 +244,20 @@ default's shipped field is the right one under any climate (no stale world, noth
 keyed by its own kind and seed. Nothing this branch changes moves the default journey's generated output:
 `tools/ci/shipped_cache_check.sh` rebakes byte-identical (see Gates); `CONTENT_VERSION` untouched.
 
-## Gates
+## Gates (fifth session)
+
+On this branch with integration `0df08346` merged (`5a786fd9`, plus the `reach_waits_on` text in `5f62ad36`); Linux
+cloud box, Godot 4.8-beta5 through the shared slot limiter, 2026-12-17, other lanes running at the same time.
+
+| gate | result |
+|---|---|
+| config suites alone (`--only tests/config_live/`) | **8/8** in 634 s: menu_offer 25/25, live_people 27/27, live_quests 11/11, live_magic 9/9, live_combat 11/11, live_world 22/22, chronicle_reach 50/50, seed_worlds 6/6 |
+| `data_tools_ci.sh` (includes `config_reach` pytest + `check`) | **57/57**; `config_reach check`: 43 live, 47 chronicle, 185 pending, 88 offered, 0 errors, 35 warnings (W1) |
+| `overhaul_checks_ci.sh` | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS; gear_clearance / ground_confetti / perf_budget / ui_layout NEEDS_PC (by design) |
+| `shipped_cache_check.sh` | **PASS**: 13 files, 5,817,699 bytes rebaked byte-identical (default settings still hit the shipped caches); `CONTENT_VERSION` untouched |
+| core list (`run_godot_headless_ci.sh`, profile core) | CORE_RESULT |
+
+## Gates (fourth session)
 
 Measured on commit `5e2639f3` (this branch with integration `a83b52c9` merged, before the `e5dcbf03` / `aa8059c2`
 merges and the seed-worlds test made by a second session working this lane at the same time); Linux cloud box, Godot
