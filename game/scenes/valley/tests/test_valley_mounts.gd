@@ -5,7 +5,8 @@ extends SceneTree
 ##   BUY      with 120 cp the card offers her disabled and buying is refused with nothing moved; with 200 cp buying
 ##            takes 150 from the one purse on all six readings (and the player's Person), and mount_acquired fires
 ##   EARN     the quest's path: grant_horse gives her without coin (mount_acquired "earned"), idempotently
-##   MOUNT    saddled at the rail, interact puts the player in the saddle (hips on the seat); the camera pulls back
+##   MOUNT    saddled at the rail, interact puts the player in the saddle (riding, not `sitting`; after the climb the
+##            hips are on the seat); the camera pulls back; a rider over a bench does not take it from a resident
 ##   RIDE     the real controller's keys: forward trots, sprint gallops, stamina drains; the camera boom and FOV grow
 ##            with the gait; first person rides in the rider's head
 ##   NPC      residents step out of the horse's way and remark on it; a galloping rider sends deer running
@@ -285,12 +286,13 @@ func _gate_mount_ride(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	_ok("MOUNT", "beside her the prompt says Mount", vm.prompt_for(slot).contains(MountData.prompt("mount")), vm.prompt_for(slot))
 	var a := sc.player_actor
 	var cam_d0 := sc.player_ctrl.tp_distance
-	_ok("MOUNT", "interact mounts", vm.try_interact(slot) and vm.is_mounted(slot) and a.carrier == hb and a.sitting != &"" and _count("mounted") == 1)
-	await _frames(20)
+	_ok("MOUNT", "interact mounts", vm.try_interact(slot) and vm.is_mounted(slot) and a.carrier == hb and a.is_riding() and _count("mounted") == 1)
+	_ok("MOUNT", "astride is riding, not sitting (benches are not claimed from the saddle)", a.sitting == &"" and a.is_riding(), "sitting '%s'" % a.sitting)
+	await _frames(70)                               # the climb into the saddle (combat-anim's mount clip, 1 s)
 	var hips: Node3D = a.rig.bones[&"hips"]
 	var seat := hb.seat_world()
 	_ok("MOUNT", "the rider sits in the saddle (hips on the seat)", Vector2(hips.global_position.x - seat.x, hips.global_position.z - seat.z).length() < 0.2
-		and absf(hips.global_position.y - seat.y) < 0.12, "hips %s seat %s" % [hips.global_position, seat])
+		and hips.global_position.y - seat.y > -0.05 and hips.global_position.y - seat.y < 0.22, "hips %s seat %s" % [hips.global_position, seat])
 	_ok("MOUNT", "the rider is out of the collision layers while carried", a.collision_layer == 0)
 	sc.player_ctrl.set_view(&"tp")
 	sc.player_ctrl.cam_yaw = hb.heading + PI
@@ -393,7 +395,21 @@ func _gate_combat(sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	await _frames(2)
 	a.command(&"sit", {"pose": &""})
 	await _frames(2)
-	_ok("COMBAT", "standing up (X) in the saddle keeps the rider seated", a.sitting != &"" and vm.is_mounted(slot))
+	_ok("COMBAT", "standing up (X) in the saddle keeps the rider mounted (and not sitting)", a.sitting == &"" and a.is_riding() and vm.is_mounted(slot))
+	# Ridden over a bench, the rider does not claim it (ValleyResidents.set_player_sitters reads `sitting`).
+	var res := vm._residents()
+	var hb := vm.body(slot)
+	if res != null and not res.places.seats.is_empty():
+		var sid: String = res.places.seats.keys()[0]
+		var sp: Vector2 = (res.places.seats[sid] as Dictionary)["pos"]
+		var back := hb.global_position
+		var back_yaw := hb.heading
+		hb.place(Vector3(sp.x, 0.0, sp.y), hb.heading)
+		await _frames(12)
+		_ok("BENCH", "a rider over a bench does not take the seat", not res.player_seats.has(slot) and not res.player_seats.has(float(slot)),
+			"player_seats %s at seat %s" % [res.player_seats, sid])
+		hb.place(back, back_yaw)
+		await _frames(4)
 	_ok("COMBAT", "a dodge in the saddle is refused", a.fsm.state != ActionFSM.State.DODGE and vm.is_mounted(slot) and vm.combat_refusals >= n0 + 3)
 
 
@@ -831,16 +847,22 @@ func _gate_perf(_sc: LivingValley, vm: ValleyMounts, slot: int) -> void:
 	print("    live average %.1f us/tick over %d ticks (riding, calling, standing); ridden gallop %.1f us; idle %.1f us" % [live, hb.ticks, ridden, idle])
 	var per := ridden
 	_ok("PERF", "a ridden horse tick costs under 100 us in the valley, a standing one under 10 us", per < 100.0 and idle < 10.0, "ridden %.1f us, idle %.1f us, live average %.1f us" % [per, idle, live])
+	var anim := INF
+	for _b in 3:
+		var t_a := Time.get_ticks_usec()
+		for _i in 200:
+			hb.rig.advance(1.0 / 60.0, true)
+		anim = minf(anim, float(Time.get_ticks_usec() - t_a) / 200.0)
+	_ok("PERF", "posing her whole body (37 joints, four legs solved to the ground) costs under 0.4 ms a tick", anim < 400.0, "%.0f us" % anim)
 	var draws := 0
-	for f: String in ["stand", "walk_a", "trot_a", "canter_a", "run_a", "graze"]:
-		var me := AiVoxelModels.mesh("horse_" + f)
-		draws = maxi(draws, me.get_surface_count() if me != null else 99)
+	for outfit: Array in [[], ["riding_tack"]]:
+		draws = maxi(draws, CreatureLibrary.get_model("horse", outfit).skin_mesh().get_surface_count())
 	var probe := HorseBody.new()
 	vm.add_child(probe)
 	probe.setup("bramble", vm.terrain, true)
 	var mis := 0
-	for c in probe.get_children():
+	for c in probe.rig.get_children(true):
 		if c is MeshInstance3D:
 			mis += 1
-	_ok("PERF", "the horse is one MeshInstance3D of one surface in every frame (one draw call, plus its shadow)", draws == 1 and mis == 1 and probe.draw_meshes() == 1)
+	_ok("PERF", "the horse is one MeshInstance3D of one surface, with her tack or without (one draw call, plus its shadow)", draws == 1 and mis == 1 and probe.draw_meshes() == 1)
 	probe.queue_free()

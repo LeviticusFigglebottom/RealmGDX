@@ -76,6 +76,14 @@ def test_smooth_gear_and_craft_overlays_fail():
     assert gc.evaluate(gear_probe(items=voxel), config()).status == oc.PASS
 
 
+def test_crisp_facets_pass_soft_or_heavy_ones_fail():
+    def item(soft, tris):
+        return [{"item": "arming_sword", "item_kind": "weapon", "triangles": tris, "smooth_share": 0.5, "soft_share": soft}]
+    assert gc.evaluate(gear_probe(items=item(0.0, 1200)), config()).status == oc.PASS
+    assert gc.evaluate(gear_probe(items=item(0.1, 1200)), config()).status == oc.FAIL
+    assert gc.evaluate(gear_probe(items=item(0.0, 9000)), config()).status == oc.FAIL
+
+
 def test_gear_cli(tmp_path):
     p = tmp_path / "g.json"
     p.write_text(json.dumps(gear_probe([row(min_clearance_vox=-3.0)])))

@@ -24,13 +24,33 @@ extends RefCounted
 ## line between two keys and the weapon turns the short way, so what is authored clear of the body stays
 ## clear in between. canon() turns either spec form into the full target form mix needs.
 
-## Reference skeleton (voxels, torso-joint frame): RigParts.VILLAGER_JOINTS.
-const SHOULDER := Vector3(5.5, 6.0, 0.5)     # left; the right is mirrored in x
-const UPPER := 2.0
-const LOWER := 2.0
-const FIST := 1.5                            # wrist joint to fist centre (VoxelRig.FIST_DROP)
-const MAX_PROTRACT := 2.5                    # how far a shoulder may roll toward a far target (voxels)
+## Targets are written on the builders' board (voxels, torso-joint frame: the left shoulder at (5.5, 6, 0.5), an arm of
+## 2 + 2 + 1.5 to the fist) and to_body() carries them to the body RigPhysique gives the average man, whose arm is
+## nine and a half voxels to the fist; the chain is solved there.
+const BOARD_SHOULDER := Vector3(5.5, 6.0, 0.5)
+const TO_BODY := Vector3(0.74, 0.80, 1.22)   # narrower, the face nearer the shoulder, and further out in front
+const SHOULDER := Vector3(3.85, 4.75, 0.3)   # left; the right is mirrored in x
+const UPPER := 4.4
+const LOWER := 3.9
+const FIST := RigPhysique.FIST               # wrist joint to fist centre (VoxelRig.FIST_DROP)
+const MAX_PROTRACT := 1.4                    # how far a shoulder may roll toward a far target (voxels; test_shoulder_attach)
 const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
+
+
+## Near the shoulder a height keeps its place against the face and chest; the further down a hand hangs on the board's
+## short arm, the further it falls on the long one, so a hand at rest is at the thigh and not folded up at the belt.
+const FALL := 0.16
+
+
+static func to_body(p: Vector3) -> Vector3:
+	var d := BOARD_SHOULDER.y - p.y
+	return Vector3(p.x * TO_BODY.x, SHOULDER.y - d * TO_BODY.y - FALL * maxf(d, 0.0) * maxf(d, 0.0), p.z * TO_BODY.z)
+
+
+static func to_board(p: Vector3) -> Vector3:
+	var d := SHOULDER.y - p.y
+	d = d / TO_BODY.y if d <= 0.0 else (sqrt(TO_BODY.y * TO_BODY.y + 4.0 * FALL * d) - TO_BODY.y) / (2.0 * FALL)
+	return Vector3(p.x / TO_BODY.x, BOARD_SHOULDER.y - d, p.z / TO_BODY.z)
 
 
 ## side: -1 right arm, +1 left arm. spec: see the header.
@@ -52,9 +72,9 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
 		y = y.normalized()
 		hand = Basis(y.cross(z), y, z)
-		wrist = (spec.fist as Vector3) + y * FIST
+		wrist = to_body(spec.fist) + y * FIST
 	else:
-		wrist = spec.wrist
+		wrist = to_body(spec.wrist)
 	var to := wrist - s0
 	var total := UPPER + LOWER
 	var shift := Vector3.ZERO
@@ -88,7 +108,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	out[StringName("hand" + sfx)] = _deg((fb.inverse() * hand).get_euler())
 	out[StringName("shoulder" + sfx)] = roll + shift
 	out["reach"] = miss
-	out["canon"] = {fist = wrist - hand.y * FIST, fwd = hand.z, up = hand.y, pole = pole, out = fb.x, shoulder = roll}
+	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = hand.z, up = hand.y, pole = pole, out = fb.x, shoulder = roll}
 	return out
 
 

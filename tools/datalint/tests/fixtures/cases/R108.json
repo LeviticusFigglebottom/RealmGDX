@@ -95,6 +95,59 @@
     }
    },
    "expect": []
+  },
+  {
+   "name": "tame animal species is a body of the animal kit (data/creatures)",
+   "patch": {
+    "data/creatures/hen.json": {
+     "id": "hen"
+    },
+    "data/creatures/horse.json": {
+     "id": "horse"
+    },
+    "data/ai/yard_animals.json": {
+     "flocks": [
+      {
+       "id": "well_hens",
+       "species": "hen",
+       "n": 2
+      }
+     ]
+    },
+    "data/ai/mounts.json": {
+     "horses": [
+      {
+       "id": "bramble",
+       "species": "horse"
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "unknown tame animal species",
+   "patch": {
+    "data/creatures/hen.json": {
+     "id": "hen"
+    },
+    "data/ai/yard_animals.json": {
+     "flocks": [
+      {
+       "id": "odd",
+       "species": "griffin",
+       "n": 1
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "griffin"
+    ]
+   ]
   }
  ]
 }

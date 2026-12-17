@@ -81,6 +81,16 @@ def test_reach_follows_the_measured_tip():
     assert "P07" in _codes(_check(doc))
 
 
+def test_thrust_reach_is_compared_with_the_thrusts_and_not_the_cuts():
+    doc = _doc()
+    sword = next(a for a in doc["archetypes"] if a["key"] == "arming_sword")
+    assert sword["thrust_reach_m"] > sword["reach_m"] + 0.1
+    sword["thrust_reach_m"] = sword["reach_m"]
+    assert "P07" in _codes(_check(doc))
+    del sword["thrust_reach_m"]
+    assert "P07" in _codes(_check(doc))
+
+
 def test_unknown_weapon_is_an_error():
     doc = _doc()
     doc["archetypes"][0]["weapon_id"] = "wpn.blade.nonesuch"
@@ -156,5 +166,5 @@ def test_reach_is_checked_against_the_measurement_file():
     rep = P.check(_doc(), P.load_weapons_json(), P.load_fallback_weapons(), P.load_json(P.FEEDBACK), measured)
     assert any(c == "P07" and "great_dane_axe" in t for l, c, t in rep.items if l == "error")
     res = P.resolve_all(_doc())["archetypes"]
-    assert res["arming_sword"]["tp"]["arc_deg"] == 140 and res["arming_sword"]["tp"]["reach_m"] == 1.25
+    assert res["arming_sword"]["tp"]["arc_deg"] == 140 and res["arming_sword"]["tp"]["reach_m"] == 1.4
     assert "arc_deg" not in res["recurve_bow"]["tp"]
