@@ -567,7 +567,7 @@ func _gear_ik(g: Vector3) -> void:
 				y -= 0.5 * S
 			grip.position = Vector3(0, maxf(y, minf(GRIP_MIN * S, y_full)), 0)
 			var target := grip.global_position
-			var pole := torso.global_transform * Vector3(0.35, -0.3, -0.2)
+			var pole := torso.global_transform * Vector3(0.35, -0.3, 0.35)   # elbow out and forward: the arm passes before the chest
 			if g.x < 0.999:
 				# Partly on the haft (combat-anim: a hand letting go or taking it again, a stance blend): the fist
 				# goes part of the way from where the pose put it to the grip, the elbow likewise, so the hand
@@ -584,7 +584,7 @@ func _gear_ik(g: Vector3) -> void:
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.6, 0.05, -0.7), FIST_DROP * S, 1.4 * S)
+			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.9, 0.1, -0.35), FIST_DROP * S, 1.4 * S)
 
 
 func _held_with(method: StringName) -> Node3D:
