@@ -1,0 +1,146 @@
+# Theme audit: fantasy assumptions in core code, planners and UI (B5 / M10)
+
+Lane **c-theme**, branch `claude/cloud-c-theme`, audited at `3dd7b6eb` (`claude/overhaul-integration`).
+Milestone B5 asks for a `prehistoric` pack (barter, no metal, no coin, its own buildings) that boots
+Title -> New Journey -> Live World on unchanged core and planners, with no `if theme == ...` branch in core
+logic. This file lists what stops that today, ranked by how badly a prehistoric run would break.
+
+- Machine-made counts and the per-file table: `docs/prod/theme/FINDINGS.md`
+  (`python3 -I -B tools/theme_lint/theme_lint.py report --out docs/prod/theme/FINDINGS.md`).
+- The word list is data: `tools/theme_lint/terms.json`. The lint (`check`) gates the core, planner and UI
+  scopes against `tools/theme_lint/baseline.json`.
+- Text that lives in `data/themes/fantasy/**` (or other theme data) is fine and is not a finding.
+
+## Severity
+
+| Level | Meaning under `--theme prehistoric` |
+|---|---|
+| **S1 boot/gate-blocking** | A crash, or the prehistoric pack's data/buildings can't be reached at all without a core edit (the M10 gate fails by definition). |
+| **S2 wrong behaviour** | Boots, but fantasy rules, structures or sims run: a coin mint, a tavern in every hamlet, deeds about meat booked as grain. |
+| **S3 wrong text/look** | Fantasy words, names or colours shown to the player. |
+
+## Headline
+
+1. **The active theme never reaches data loading.** `GameSession.theme_id`, `--theme`, the main-menu theme
+   picker and `ThemeRegistry` carry a theme id all the way to the live scenes, but it only switches the UI
+   skin and a HUD label. Every live loader reads `data/themes/fantasy/...` by a literal path (26 call sites in
+   17 files). A `data/themes/prehistoric/` folder would never be read.
+2. **There are two theme systems.** The M10 side-model (`game/themes/`: `ThemeRegistry`, `ThemePlannerCore`,
+   `BarterPriceEngine`, the `prehistoric` manifest in `game/themes/prehistoric/data/prehistoric_theme.json`)
+   passes its own headless gate test, but nothing in the live world (valley, hamlet, inn, chronicle) consults
+   it for data. The live world uses the per-domain files under `data/themes/fantasy/`.
+3. **Palettes are code, not data.** Every voxel material ramp (`iron`, `gold`, `oak`, `ale`, `potion`...) is a
+   `#rrggbb` list in GDScript (`voxel_palette.gd`, the m4-m12 builders, every showcase builder): 4,816 hex or
+   `Color()` literals in the gated scopes. A "distinct voxel palette/reskin" needs a core edit today.
+4. **Structure types are code.** `StructureRegistry` dispatches type ids to builder classes from compiled
+   `ALL_TYPES` lists; a theme can't add `pit_dwelling` or `hide_tent` without editing the registry. The valley
+   site plan places a tavern, a smithy, a watchtower and a barrow by literal id.
+5. **Core C++ is mostly clean.** `chronicle/src` has 11 findings (site-kind and knob names), `gdx/src` none.
+   The fantasy words live in `chronicle/theme/theme.cpp`, a compiled "theme stand-in" (names, realm styles,
+   goods), which is the next C++ change once a data-driven theme grammar exists.
+6. **Only 2 `theme == ...` branches exist,** both in PC-lane files (`launcher.gd`, `main_menu.gd`).
+
+## Counts
+
+13,117 findings in 228 files (all scopes); **10,587 in 169 files in the gated scopes** (the lint baseline).
+
+### Per category
+
+| Scope | Gated | noun | rule | palette | path | branch | Total |
+|---|---|---|---|---|---|---|---|
+| core (`game/core`, `game/economy`, `game/themes/*.gd`, `chronicle/src`, `chronicle/gdx/src`, `gdx/src`) | yes | 13 | 319 | 167 | 3 | 0 | 502 |
+| planners (`game/world`, `game/quests`) | yes | 1,338 | 3,340 | 4,146 | 28 | 0 | 8,852 |
+| ui (`game/ui`) | yes | 224 | 291 | 702 | 16 | 0 | 1,233 |
+| boot (`game/scenes`, PC lanes; audit only) | no | 438 | 757 | 1,300 | 23 | 2 | 2,520 |
+| theme stand-in (`chronicle/theme`; audit only) | no | 1 | 9 | 0 | 0 | 0 | 10 |
+| **all** | | **2,014** | **4,716** | **6,315** | **70** | **2** | **13,117** |
+
+Groups (all scopes): hex palette 5,790, currency 2,430, tech (metal/forge) 1,928, structure 1,391,
+`Color()` palette 525, feudal 358, item 317, role 193, species 113, theme path 70, theme branch 2.
+Most frequent words: `iron` 1,502, `coin` 954, `gold` 907, `crown` 250, `inn` 193, `tavern` 165, `abbey` 160,
+`purse` 154, `steel` 149, `cathedral` 141.
+
+### Per directory (top level)
+
+| Directory | Findings | Note |
+|---|---|---|
+| `game/world` | 8,562 | 72% are palettes and material ids inside voxel builders; 18 showcase sims are fantasy-only content |
+| `game/scenes` | 2,520 | audit only (PC lanes) |
+| `game/ui` | 1,233 | codex model 192, HUD orchestrator 151, chronicle book 84 |
+| `game/economy` | 480 | all in `game/economy/mint/` (the Royal Mint content module) |
+| `game/quests` | 290 | |
+| `chronicle/src` | 11 | |
+| `chronicle/theme` | 10 | audit only: it *is* the (compiled) fantasy theme |
+| `game/core` | 9 | |
+| `chronicle/gdx` | 1 | |
+| `game/themes` (core files) | 1 | |
+| `gdx/src` | 0 | |
+
+The per-subdirectory and per-file tables are in `FINDINGS.md`.
+
+## Ranked findings
+
+`(PC)` marks a file a PC lane is editing: audited, not fixed here.
+
+### S1 boot/gate-blocking
+
+| # | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|
+| 1 | `game/world/heraldry/heraldry_generator.gd:537,540`; `game/world/land_plan/settlement_signage.gd:168`; `game/world/land_plan/monster_architecture.gd:153` | `themes/fantasy/structures/heraldry.json`, `themes/fantasy/monsters/tribes.json` | path | Planners read fantasy heraldry, signage and tribe data whatever the active theme; a prehistoric pack can't supply its own. |
+| 2 | `game/quests/quest_data.gd:62`, `game/quests/m5_quest_catalog.gd:454` | `theme_name := "fantasy"` default; no caller passes the active theme | path | Quest text, nouns and consequences always come from `themes/fantasy/quests/`. |
+| 3 | `game/ui/ui_skin.gd:135`; `game/ui/codex/world_codex_model.gd:437,771,850,1148,1150`; `game/ui/hud/calendar_season_hud.gd:509,528` (PC) | `themes/fantasy/ui`, `.../structures/types.json`, `.../monsters/*.json`, `.../magic/*.json`, `.../cultures/*.json` | path | Culture skins, codex entries and holiday banners stay fantasy. |
+| 4 | Loaders outside the gated scopes (c-packs lane): `game/monsters/monster_data.gd:104-110`, `game/crafting/crafting_data.gd:157`, `game/progression/weapon_skills.gd:176`, `game/magic/m9_spell_composer.gd:465`, `game/people/hamlet_people.gd:101-106`, `game/people/notables/notables_v2_sim.gd:369`, `game/livelihoods/culinary/culinary_brewing_sim.gd:615,644`, `game/dialogue/text_grammar.gd:51,57`, `game/scenes/valley/journey_start.gd:163` | `themes/fantasy/...` literal or `"fantasy"` default | path | Same as 1-3 for monsters, crafting, weapon styles, spell names, person names, documents, dishes and all dialogue. `TextGrammar.shared()` is never given a theme. |
+| 5 | `game/core/game_session.gd:21`; `game/scenes/valley/valley_session.gd:51,448` | `theme_id = "fantasy"` is stored and saved but nothing reads it for data | path | The id round-trips through saves, so a prehistoric save would *say* prehistoric and load fantasy. |
+| 6 | `game/themes/prehistoric/data/prehistoric_theme.json` vs `data/themes/fantasy/**` | two pack formats: one registry manifest under `res://themes/` vs per-domain files under `data/themes/<id>/` | path | `ThemeRegistry` packs are only used by the HUD (`world_hud_orchestrator.gd:658-840`) and menus; the live world never asks them for goods, structures, names or palettes. B5's `data/themes/prehistoric/` needs the per-domain layout (c-packs' resolver). |
+| 7 | `game/world/structures/structure_registry.gd:120-131` | builder dispatch built from compiled `ALL_TYPES` lists of the m3-m12 builders | noun | A theme building type (`pit_dwelling`, `mammoth_bone_lodge`) has no route to a builder; `ThemeOpRegistry` ops are not consulted. Needs a registration hook. |
+| 8 | `game/world/voxel_palette.gd:69-297` (`_add(&"iron", ["#3a3a3c", ...])`, `gold`, `ale`, `potion`, `goblin`...), `game/world/structures/m4_biome_data.gd:532-606` | every material ramp is a hex list in code | palette | No palette or reskin can come from a theme pack. |
+| 9 | `game/world/hamlet/hamlet_realizer.gd:376,542`, `game/world/hamlet/hamlet_stamper.gd:1925,1930`, `game/world/region_structures.gd:112,117,350,369,405,406` (516 `pal.groups[&"..."]` reads in `game/world` + `game/scenes`) | direct index into material groups by fantasy material id (`iron`, `oak`) | rule | A palette without an `iron` group (no-metal theme) crashes the stamper (`null[0]`). Today it can't happen only because palettes are code (8). |
+
+### S2 wrong behaviour
+
+| # | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|
+| 10 | `game/world/grammar/valley_site_plan.gd:68,74,82,109-128,147,154` | the valley hamlet: `tavern`/`tavern_hall`, `smithy`, `watchtower`, `barrow_arch`, signs and tubs keyed by them | noun | Every live world gets a tavern and a smithy; no theme-chosen anchors (GAME_PLAN 4.12 wants roles: `hearth`, `shelter`, `shrine`). |
+| 11 | `game/scenes/launcher.gd:55,73-74` (PC), `game/scenes/inn/*` (PC) | the Inn scene is a fixed realm-travel destination | noun | Realm travel always offers the fantasy inn. |
+| 12 | `chronicle/gdx/src/chronicle_gd.cpp:565-567` with `chronicle/theme/theme.cpp:19` | deed goods resolve through the fantasy ids `grain, meat_fish, timber, stone, iron, tools_weapons, cloth, luxury`; an unknown id silently becomes index 0 | rule | A deed about `smoked_meat` is booked as **grain**. Callers can pass core tokens (`STAPLE`...) instead (both are accepted). |
+| 13 | `game/quests/quest_data.gd:29,37`, `game/quests/m5_quest_catalog.gd:51,59` | the 8 good ids are the fantasy theme ids (`iron`, `tools_weapons`) | rule | Quest goods can't follow a theme's goods list. |
+| 14 | `game/economy/mint/royal_mint_sim.gd` (168), `royal_mint_voxel_builder.gd` (145) | coinage, assay, `gold_coin`/`copper_coin` voxels | rule | A coin mint exists in a barter world. It is a fantasy content module living in core (`game/economy`); it should be a fantasy-pack module. |
+| 15 | `game/ui/world_hud_orchestrator.gd:5903-5955` (`_WAVE5_PILLAR_DEFS`) and the command table near 6119-6391 | a ~50-entry catalog of content sims (Royal Mint, Cathedrals, Monastic Abbeys, Tourneys, Royal Armoury...) | noun | The console and codex offer every fantasy sim under any theme. The catalog should come from the active pack. |
+| 16 | 18 showcase sims under `game/world/*/` (`cathedrals`, `monasteries`, `festivals`, `pageants`, `menagerie`, `universities`, `troupes`, `libraries`, `baths`, `bridges`, `shipyards`, `maritime`, `salvage`, `archaeology`, `astronomy`, `botany`, `fauna`, `weather`), each with `"theme_id": "fantasy"` in its snapshot (e.g. `cathedral_megaproject_sim.gd:1972`) | fantasy-only content in the planner tree | noun/rule | Fine as fantasy-pack modules; wrong if run under another theme. They stamp `theme_id: fantasy` into their saved state. |
+| 17 | `game/quests/density_director.gd:485,596,1538`, `game/world/pois/poi_registry.gd:99,787-811` | `coin`, `coin_cp`, `base_cp` purse and loot fields | rule | The purse is an abstract integer, so barter-on-the-same-formula (GAME_PLAN 4.12) works if the *unit* comes from the theme; field names are save keys, leave them. Loot rows (`"token": "iron"`, "Stamped Trade Ingots") are fantasy. |
+| 18 | `chronicle/src/sites.cpp:622-623`, `chronicle/src/m4_views.cpp:438` | site-kind names `tavern`, `smithy`, `barracks`, `crypt`; hours template `tavern` | noun | Core tokens named after fantasy buildings; harmless as ids if a theme maps them, wrong if shown. C++ (Windows DLL rebuild), left alone. |
+| 19 | `game/world/hamlet/hamlet_residents.gd:16-17,275,405`, `hamlet_schedule.gd:74,704,756,857`, `cottage_grammar.gd:13-19,265,525,1042`, `cottage_adapter.gd:22-26` | building ids `smithy_house`, `longhouse`; roles `priest`, `bard`; wealth `noble` | noun | Residents and schedules key behaviour off fantasy building/role ids. Mostly role-shaped (dwelling, workshop) and fixable by mapping roles in data. |
+| 20 | `game/world/structures/structure_registry.gd:66-90` | `TYPE_TO_FURNISH_ARCHETYPE`: `tavern`, `inn`, `smithy`, `chapel`, `alchemist`, `palace`... -> furnish archetype | noun | A theme building can't pick its furniture set. |
+| 21 | `game/world/plans/dungeon_plan.gd:83,148-157,180` | dungeon set pieces `chapel`, `inn`, `undercroft`; NPC `bard` | noun | The fixed slice dungeon is fantasy. |
+| 22 | `game/scenes/menu/main_menu.gd:543` (PC), `game/scenes/launcher.gd:800` (PC) | `if pid == "fantasy"` / `saved_theme == "fantasy"` | branch | The only two theme branches. The menu one picks the fantasy skin by id instead of reading the pack's `ui_skin`. |
+
+### S3 wrong text/look
+
+| # | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|
+| 23 | `chronicle/theme/theme.cpp:11-40` (compiled stand-in, report only) | place/person name syllables, realm styles `Empire, Kingdom, Principality, Duchy`, goods `iron`, `tools and arms` | noun/rule | Chronicle lines read "the Kingdom of Belmere". Needs the theme grammar in data (C++ change; flag for PC). |
+| 24 | `game/core/chronicle_format.gd:14-16,39,61` | month names `Firstthaw`...`Snowend` (not caught by the word list), tag labels `Crown`, `Fealty` | noun/rule | Calendar and chronicle ticker words. |
+| 25 | `game/quests/quest_director.gd:22-30` | `TAVERN_NAMES` ("The Millwheel Inn"...), `RIVAL_NAMES`, `"reeve"` fallback (652), `"tavern"` key (674) | noun | Quest text names taverns. |
+| 26 | `game/scenes/valley/valley_deeds.gd:39` (`COIN_WORD := "coppers"`), `valley_economy_binding.gd:647` (PC area) | currency word | rule | "You paid 4 coppers" in a barter world. The lexicon already has `currency` (fantasy adapter reads it). |
+| 27 | `game/ui/chronicle_book.gd` (84), `game/ui/worldline_view.gd` (81), `game/ui/kit/ui_art.gd:48` (`forge_iron`, `hud_iron`), `game/ui/hud/*` (PC) | parchment inks and hex colours; art-kit piece names | palette | Parchment/iron look stays under any skin. |
+| 28 | `game/world/weather/atmosphere_rig.gd` (115), `game/world/hamlet/hamlet_world.gd:456-523`, `game/world/foliage/*` (88) | sky, fog, lamp and foliage colours | palette | Look only; theme-neutral enough for prehistoric, but not themeable. |
+| 29 | `chronicle/src/knob_ids.h:411,525,1251,1257,1683` | knob ids `monsters.undead`, `magic.witch_hunts`, `dragon`, `R01_stagnant_empire` | noun | Config keys; ids, not text. Lowest priority. |
+| 30 | `game/core/game_session.gd:22,66`, `game/world/hamlet/site_source.gd:90,125` | default preset `old_empire` | rule | A preset id (data name). Accepted as is. |
+
+## What a prehistoric run would see today
+
+Booting `--theme prehistoric` registers the prehistoric `ThemeRegistry` pack, swaps the UI skin, and then
+builds the fantasy valley (tavern, smithy, iron lamps), fantasy dialogue, quests, heraldry, chronicle names and
+coin prices. Nothing crashes, because nothing prehistoric is ever read. The crash risks (9, and missing files
+once loaders do follow the theme) appear the moment the theme id reaches the loaders, so the path fix comes
+with a fallback to the core/fantasy file until the c-packs resolver owns layering.
+
+## Fix order (this lane: planners, `game/core/`, UI callers)
+
+1. Route theme-folder reads through one accessor that follows `GameSession.theme_id` (findings 1-3, 5).
+   Byte-identical under `fantasy`.
+2. Move planner noun tables to theme data: furnish archetypes (20), quest tavern/rival names (25), chronicle
+   tag labels and month names (24).
+3. Material access by role with a theme-data alias table, so a palette without `iron` doesn't crash (9).
+4. Larger, needs design with c-packs and the PC lead: structure-type registration hook (7), palettes as data
+   (8), valley site plan by role (10), sim catalog per pack (15), chronicle theme grammar in data (23, C++).

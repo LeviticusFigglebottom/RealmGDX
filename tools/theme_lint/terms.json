@@ -1,0 +1,290 @@
+{
+  "doc": "Fantasy theme vocabulary the theme lint looks for in string literals of core code, planners and UI (docs/prod/theme/AUDIT.md). One group per kind of assumption; 'category' is noun or rule. Terms match whole words inside a literal, where '_', '-', '/', '.', digits and spaces separate words, case-insensitive. Add terms here, not in the script. Words that are also plain English or Godot API (keep, mail, plate, press, mint, realm, lord, light, guard, bank, sir, scroll) are left out on purpose: they would drown the signal.",
+  "groups": {
+    "structure": {
+      "category": "noun",
+      "terms": [
+        "tavern",
+        "taverns",
+        "inn",
+        "inns",
+        "alehouse",
+        "castle",
+        "castles",
+        "cathedral",
+        "cathedrals",
+        "chapel",
+        "chapels",
+        "monastery",
+        "abbey",
+        "manor",
+        "manors",
+        "smithy",
+        "guildhall",
+        "guild_hall",
+        "barracks",
+        "palace",
+        "citadel",
+        "gatehouse",
+        "windmill",
+        "bakery",
+        "brewery",
+        "tannery",
+        "watchtower",
+        "undercroft",
+        "barrow",
+        "crypt",
+        "longhouse",
+        "mead_hall",
+        "keep_tower",
+        "curtain_wall",
+        "almshouse",
+        "mint_house"
+      ]
+    },
+    "role": {
+      "category": "noun",
+      "terms": [
+        "knight",
+        "knights",
+        "squire",
+        "king",
+        "queen",
+        "baron",
+        "duke",
+        "duchess",
+        "earl",
+        "reeve",
+        "innkeeper",
+        "blacksmith",
+        "mage",
+        "mages",
+        "wizard",
+        "witch",
+        "priest",
+        "priests",
+        "monk",
+        "monks",
+        "abbot",
+        "bishop",
+        "paladin",
+        "sheriff",
+        "bard",
+        "alchemist",
+        "tavernkeeper",
+        "barkeep",
+        "serf",
+        "serfs",
+        "peasant",
+        "peasants",
+        "nobleman",
+        "noblewoman",
+        "lady",
+        "chancellor",
+        "herald",
+        "jester"
+      ]
+    },
+    "item": {
+      "category": "noun",
+      "terms": [
+        "sword",
+        "swords",
+        "longsword",
+        "greatsword",
+        "shortsword",
+        "crossbow",
+        "halberd",
+        "lance",
+        "mace",
+        "flail",
+        "chainmail",
+        "plate_armour",
+        "plate_armor",
+        "helm",
+        "gauntlet",
+        "gauntlets",
+        "ale",
+        "mead",
+        "wine",
+        "potion",
+        "potions",
+        "tome",
+        "tomes",
+        "wand",
+        "staff_of",
+        "musket",
+        "horseshoe",
+        "parchment"
+      ]
+    },
+    "species": {
+      "category": "noun",
+      "terms": [
+        "goblin",
+        "goblins",
+        "orc",
+        "orcs",
+        "dragon",
+        "dragons",
+        "troll",
+        "trolls",
+        "elf",
+        "elves",
+        "elven",
+        "dwarf",
+        "dwarves",
+        "dwarven",
+        "ogre",
+        "ogres",
+        "kobold",
+        "kobolds",
+        "wraith",
+        "wraiths",
+        "undead",
+        "lich",
+        "vampire",
+        "werewolf",
+        "unicorn",
+        "griffin",
+        "gryphon",
+        "wyvern"
+      ]
+    },
+    "currency": {
+      "category": "rule",
+      "terms": [
+        "gold",
+        "coin",
+        "coins",
+        "coinage",
+        "crown",
+        "crowns",
+        "penny",
+        "pennies",
+        "shilling",
+        "shillings",
+        "florin",
+        "florins",
+        "ducat",
+        "ducats",
+        "denier",
+        "silver_piece",
+        "gold_piece",
+        "copper_piece",
+        "purse",
+        "banker",
+        "loan",
+        "mortgage",
+        "coppers",
+        "bankers",
+        "counting_house"
+      ]
+    },
+    "feudal": {
+      "category": "rule",
+      "terms": [
+        "kingdom",
+        "kingdoms",
+        "empire",
+        "duchy",
+        "principality",
+        "fief",
+        "fiefs",
+        "vassal",
+        "vassals",
+        "feudal",
+        "tithe",
+        "tithes",
+        "liege",
+        "fealty",
+        "nobility",
+        "noble",
+        "nobles",
+        "heraldry",
+        "coat_of_arms",
+        "crusade",
+        "tourney",
+        "tournament",
+        "joust",
+        "chivalry",
+        "chivalric",
+        "papal",
+        "diocese",
+        "parish"
+      ]
+    },
+    "tech": {
+      "category": "rule",
+      "terms": [
+        "iron",
+        "steel",
+        "bronze",
+        "anvil",
+        "gunpowder",
+        "printing",
+        "printing_press",
+        "glassworks",
+        "clockwork",
+        "waterwheel",
+        "watermill",
+        "cannon",
+        "cannons",
+        "stained_glass",
+        "ironwork",
+        "wrought"
+      ]
+    }
+  },
+  "scopes": {
+    "core": [
+      {
+        "include": [
+          "game/core",
+          "game/economy",
+          "chronicle/src",
+          "chronicle/gdx/src",
+          "gdx/src"
+        ]
+      },
+      {
+        "include": [
+          "game/themes"
+        ],
+        "shallow": true
+      }
+    ],
+    "planners": [
+      {
+        "include": [
+          "game/world",
+          "game/quests"
+        ]
+      }
+    ],
+    "ui": [
+      {
+        "include": [
+          "game/ui"
+        ]
+      }
+    ]
+  },
+  "report_only": {
+    "boot": [
+      {
+        "include": [
+          "game/scenes"
+        ]
+      }
+    ],
+    "theme_stand_in": [
+      {
+        "include": [
+          "chronicle/theme"
+        ]
+      }
+    ]
+  },
+  "scopes_doc": "Gated scopes (check/shrink) and report-only scopes (report/json). Folders recurse unless shallow; tests/, tools/ (capture scripts), results/ and test_*.gd are skipped. A file belongs to the first scope that lists it."
+}
