@@ -41,6 +41,9 @@ const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1
 const _TWO_HAND := Vector3(1.0, 0.0, 0.0)
 const _STAFF_PLANTED := Vector3(0.0, 0.0, 2.5)
 const _R_STAFF := {fist = Vector3(-9.0, 1.4, 3.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(0.0, 0.0, -1.0)}
+## A polearm carried under a low lintel or awning (CombatReadiness casts for the room overhead): the haft tipped
+## forward 60 degrees from upright, head before him, low enough to pass a door.
+const _R_POLE_LOW := {fist = Vector3(-8.6, 2.2, 4.6), fwd = Vector3(0.0, 0.5, 0.866), up = Vector3(0.0, 0.866, -0.5)}
 
 const STANCES := {
 	&"blade_1h": {
@@ -88,7 +91,8 @@ const STANCES := {
 		# heavy wind-up began from there (rig/tests/test_windup_pose_face.gd, polish-r4).
 		# Out of a fight (12-17, the lead): carried upright in the right hand like a walking staff, butt by the
 		# foot, head up with the blade's face to the side; the level two-handed hold is for guard and combat.
-		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF},
+		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF, l = _L_HANG},
+		rest_low = {gear_ik = _STAFF_PLANTED, r = _R_POLE_LOW, l = _L_HANG},   # under a low lintel: tipped forward
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0),
 			r = {fist = Vector3(-2.6, 1.2, 6.0), fwd = Vector3(0.95, 0.25, 0.17), up = Vector3(0.0, 0.0, -1.0)}},
 		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),
@@ -96,7 +100,8 @@ const STANCES := {
 	},
 	&"polearm": {
 		# Side-on, the point levelled at the foe across the forward hand.
-		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF},   # upright, as heavy_2h rest
+		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF, l = _L_HANG},   # upright, as heavy_2h rest
+		rest_low = {gear_ik = _STAFF_PLANTED, r = _R_POLE_LOW, l = _L_HANG},   # under a low lintel: tipped forward
 		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -42, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 64, 0),
 			r = {fist = Vector3(-3.5, 2.6, 5.2), fwd = Vector3(0.975, 0.06, 0.21), up = Vector3(0.21, 0.03, -0.98)}},
 		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),

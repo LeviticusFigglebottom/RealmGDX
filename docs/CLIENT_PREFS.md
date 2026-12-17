@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 34 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 36 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 40 preferences across 7 groups (34 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 42 preferences across 7 groups (36 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -98,6 +98,8 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 | Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
 |---|---|---|---|---|---|---|---|
 | `gameplay.combat_style` | `enum` | `simple` \| `directional` | `"simple"` | `per_player` | `true` | legacy `combat.style` | Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10). |
+| `gameplay.always_on_guard` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change. |
+| `gameplay.guard_linger_s` | `float` | `0.0`..`30.0` (s) | `6.0` | `per_player` | `true` | step `1.0` | Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only. |
 | `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"low"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash. |
 | `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 

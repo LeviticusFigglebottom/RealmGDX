@@ -463,6 +463,30 @@
       "doc": "Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10)."
     },
     {
+      "key": "gameplay.always_on_guard",
+      "type": "bool",
+      "default": false,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change."
+    },
+    {
+      "key": "gameplay.guard_linger_s",
+      "type": "float",
+      "default": 6.0,
+      "range": [
+        0.0,
+        30.0
+      ],
+      "step": 1.0,
+      "unit": "s",
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only."
+    },
+    {
       "key": "gameplay.gore",
       "type": "enum",
       "default": "low",
