@@ -4,6 +4,11 @@ extends Node3D
 ## is data (data/ai/yard_animals.json); the bodies are the species of data/creatures, one draw call a species. An animal
 ## keeps to its own ground, walks a little and does something its kind does, gives way to a player who comes too near,
 ## and sleeps at night. A dog that sees somebody come quietly trots up, wags and sits by them for a while.
+##
+## The outlying settlements reuse it (world/settlement/settlement_animals.gd, one per live settlement): `setup` opts
+## `flocks` (placed at `at`, a Vector2, instead of a landmark; `"pen": true` keeps a flock inside its radius, fleeing
+## and greeting included), `habits` (more habits by name), `keep_out` (Callable(Vector2) -> bool: walls of a place with
+## no TownNav) and `trunks` (the trees round it, found once by the caller). Without them nothing changes.
 
 enum Mode { DO, GO, FLEE, GREET }
 
@@ -33,6 +38,7 @@ class Beast extends RefCounted:
 	var goal := Vector2.ZERO
 	var rest := 0.0                # seconds until it greets again
 	var n := 0                     # draws taken from its random stream
+	var pen := false               # a hard fence at `radius` round `home` (settlement yards and folds)
 	var play := CreatureCrowd.Play.new()
 	var body: AnimatableBody3D = null
 
@@ -55,6 +61,8 @@ var _shadow_of: Dictionary = {}     # species -> metres, where its habit says ot
 var _trunks := PackedVector2Array()
 var _horses := PackedVector2Array()  # every horse standing in the world (group "horses")
 var _torn_down := false
+var _keep_out := Callable()          # opts "keep_out": walls where there is no TownNav
+var _trunks_given := false
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictionary = {}) -> void:
@@ -64,17 +72,34 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 	world_seed = int(opts.get("world_seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	_doc = AiData.load_doc("yard_animals")
+	var more: Dictionary = opts.get("habits", {}) as Dictionary
+	if not more.is_empty():
+		_doc = _doc.duplicate()             # the cached doc stays as it is
+		var hb := (_doc.get("habits", {}) as Dictionary).duplicate()
+		hb.merge(more, true)
+		_doc["habits"] = hb
+	var ko: Variant = opts.get("keep_out", null)
+	if ko is Callable and (ko as Callable).is_valid():
+		_keep_out = ko
+	if opts.get("trunks", null) is PackedVector2Array:
+		_trunks = opts["trunks"]
+		_trunks_given = true
+	var flocks: Array = opts["flocks"] if opts.get("flocks", null) is Array else (_doc.get("flocks", []) as Array)
 	_draw_m = float(_doc.get("draw_radius_m", 110.0))
 	_shadow_m = float(_doc.get("shadow_m", 28.0))
 	var nt: Array = _doc.get("night", ["20:30", "05:30"]) as Array
 	_night = [AiData.parse_hm(String(nt[0])), AiData.parse_hm(String(nt[1]))]
 	var lm: Dictionary = world.call(&"get_landmarks") if world != null and world.has_method(&"get_landmarks") else {}
 	var cap: Dictionary = {}
-	for f_v: Variant in (_doc.get("flocks", []) as Array):
+	for f_v: Variant in flocks:
 		cap[String((f_v as Dictionary)["species"])] = int(cap.get(String((f_v as Dictionary)["species"]), 0)) + int((f_v as Dictionary).get("n", 1))
-	for f_v: Variant in (_doc.get("flocks", []) as Array):
+	for f_v: Variant in flocks:
 		var f := f_v as Dictionary
-		var at: Variant = lm.get(String(f["near"]), null)
+		if f.get("at", null) is Vector2:
+			if CreatureLibrary.has(String(f["species"])):
+				_place(f, f["at"] as Vector2)
+			continue
+		var at: Variant = lm.get(String(f.get("near", "")), null)
 		if not (at is Vector3) or not CreatureLibrary.has(String(f["species"])):
 			continue
 		_place(f, Vector2((at as Vector3).x, (at as Vector3).z) + AiData.v2(f.get("offset", [0, 0])))
@@ -92,7 +117,8 @@ func setup(p_world: Object, p_clock: ValleyClock, p_nav: TownNav, opts: Dictiona
 
 
 func _place(f: Dictionary, centre: Vector2) -> void:
-	_find_trunks(centre, float(f.get("radius_m", 5.0)) + 8.0)
+	if not _trunks_given:
+		_find_trunks(centre, float(f.get("radius_m", 5.0)) + 8.0)
 	var habit := ((_doc["habits"] as Dictionary).get(String(f["habit"]), {}) as Dictionary).duplicate()
 	habit["_coats"] = {}
 	var coats: Array = f.get("coats", []) as Array
@@ -105,6 +131,7 @@ func _place(f: Dictionary, centre: Vector2) -> void:
 			_shadow_of[b.species] = float(habit["shadow_m"])
 		b.home = centre
 		b.radius = float(f.get("radius_m", 5.0))
+		b.pen = bool(f.get("pen", false))
 		if not coats.is_empty():
 			(habit["_coats"] as Dictionary)[b.id] = String(coats[i % coats.size()])
 		var ok := false
@@ -197,6 +224,8 @@ func _grass(b: Beast, p: Vector2) -> bool:
 func _open(p: Vector2) -> bool:
 	if nav != null and nav.box_index_at(p) >= 0:
 		return false
+	if _keep_out.is_valid() and bool(_keep_out.call(p)):
+		return false
 	for t in _trunks:
 		if t.distance_squared_to(p) < TRUNK_M * TRUNK_M:
 			return false
@@ -215,7 +244,11 @@ func _apart(b: Beast, p: Vector2) -> bool:
 ## Where near `p` this animal can stand with level feet: [place, heading], or empty.
 func _level(b: Beast, p: Vector2, yaw: float) -> Array:
 	return CreatureGround.settle(b.species, func(x: float, z: float) -> float: return _ground(Vector2(x, z)), p, yaw,
-		func(q: Vector2) -> bool: return _open(q) and _grass(b, q) and _apart(b, q))
+		func(q: Vector2) -> bool: return _open(q) and _grass(b, q) and _apart(b, q) and _in_pen(b, q))
+
+
+func _in_pen(b: Beast, q: Vector2) -> bool:
+	return not b.pen or q.distance_to(b.home) <= b.radius
 
 
 func _is_night() -> bool:
@@ -263,6 +296,8 @@ func _walk_somewhere(b: Beast) -> void:
 
 
 func _can_go(b: Beast, p: Vector2) -> bool:
+	if not _in_pen(b, p):
+		return false
 	if nav != null and not nav.is_clear(b.pos, p):
 		return false
 	var n := maxi(2, ceili(b.pos.distance_to(p) / 0.8))
@@ -365,7 +400,8 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 		Mode.FLEE:
 			if _step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), 0.0):
 				_choose(b)
-				b.home = b.home if b.pos.distance_to(b.home) < b.radius * 2.0 else b.home.lerp(b.pos, 0.2)
+				if not b.pen:
+					b.home = b.home if b.pos.distance_to(b.home) < b.radius * 2.0 else b.home.lerp(b.pos, 0.2)
 		Mode.GREET:
 			b.goal = who
 			if b.left <= 0.0 or d > float(b.habit.get("greets_m", 0.0)) * 1.8:
@@ -375,7 +411,7 @@ func _live(b: Beast, dt: float, d: float, who: Vector2, gait: String) -> void:
 					_choose(b)
 			elif d > stop + (0.08 if b.clip == String(b.habit.get("run_clip", "run")) else 0.9):
 				var to := b.pos + (who - b.pos).normalized() * minf(0.6, d)
-				if nav != null and not nav.is_clear(b.pos, to):
+				if (nav != null and not nav.is_clear(b.pos, to)) or not _in_pen(b, to):
 					_choose(b)
 				else:
 					_step(b, dt, float(b.habit.get("run_mps", 2.0)), String(b.habit.get("run_clip", "run")), stop)
