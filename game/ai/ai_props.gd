@@ -26,11 +26,26 @@ static func mesh_for(kind: StringName) -> ArrayMesh:
 ## A node to hang on a hand socket (origin = the fist, +z out of the fist). Props cast no shadow: at this size
 ## the shadow is noise and each would cost up to four more draw calls.
 static func make_prop(kind: StringName) -> Node3D:
+	if kind == &"spear":
+		return _spear()
 	var mi := AiVoxelModels.make(String(ALIAS.get(kind, kind)))
 	if mi == null:
 		return null
 	mi.name = "Prop_" + String(kind)
 	return mi
+
+
+## The watch carry the armoury's own ash spear: the prop's shaft was a whole voxel thick, more than a fist can close on.
+const SPEAR_BUTT_M := 0.92         # the butt hangs this far below the fist, just clear of the ground
+
+
+static func _spear() -> Node3D:
+	var sp := VoxelGear.build_weapon("ash_spear", "iron")
+	sp.name = "Prop_spear"
+	var mi := sp.get_node("Mesh") as MeshInstance3D
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position.y = -SPEAR_BUTT_M - mi.mesh.get_aabb().position.z
+	return sp
 
 
 ## One merged mesh for every seat, table and standing good the AI places. `seats`: [{pos: Vector3, yaw, kind}],

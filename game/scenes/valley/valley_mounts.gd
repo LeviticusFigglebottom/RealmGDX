@@ -501,7 +501,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	_saved_layers[a.get_instance_id()] = [a.collision_layer, a.collision_mask]
 	a.collision_layer = 0
 	a.collision_mask = 0
-	a.command(&"sit", {"pose": &"sit"})
+	var hips_before := _hips_world(a)
+	a.command(&"sit", {"pose": &""})     # astride is not sitting (combat-anim: RigActor.is_riding, the ride pose)
 	a.carrier = hb
 	hb.rider = a
 	hb.exclude = [a.get_rid()]
@@ -513,6 +514,7 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_exec_cb[a.get_instance_id()] = cb
 		a.executed.connect(cb)
 	hb._place_rider()
+	a.begin_mount_clip(&"mount", hips_before)      # combat-anim: the climb into the saddle, not a cut
 	var ctrl: Variant = host.get("player_ctrl")
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
@@ -579,6 +581,7 @@ func dismount(slot: int, force := false) -> Dictionary:
 			return {"ok": false, "error": "no_room"}
 		at = hb.global_position + Vector3(0.0, 0.1, 0.0)
 	var a := _actor(slot)
+	var hips_before := _hips_world(a) if a != null else Vector3.ZERO
 	_release_rider(slot)
 	riding.erase(slot)
 	hb.mode = &"idle"
@@ -589,9 +592,16 @@ func dismount(slot: int, force := false) -> Dictionary:
 		else:
 			a.global_position = at
 		a.face_yaw = hb.heading
+		a.begin_mount_clip(&"dismount", hips_before)  # combat-anim: down out of the saddle, not a cut
 	_restore_camera(slot)
 	dismounted.emit(slot, hid)
 	return {"ok": true, "error": "", "at": at}
+
+
+static func _hips_world(a: RigActor) -> Vector3:
+	if a.rig != null and a.rig.bones.has(&"hips"):
+		return (a.rig.bones[&"hips"] as Node3D).global_position
+	return a.global_position + Vector3(0.0, 0.55, 0.0)
 
 
 func _release_rider(slot: int) -> void:
@@ -625,9 +635,7 @@ func _on_rider_executed(cmd: GameCommand, slot: int) -> void:
 		return
 	var op := cmd.op
 	if op == &"sit":
-		if a.sitting == &"":
-			a.sitting = &"sit"            # X does not stand you up out of the saddle; interact dismounts
-		return
+		return                            # X does nothing in the saddle (RigActor ignores it); interact dismounts
 	var refused := false
 	match op:
 		&"attack_press", &"shove":
@@ -664,6 +672,7 @@ func call_horse(slot: int, horse_id: String = "bramble") -> Dictionary:
 		_toast(MountData.prompt("call_far"))
 		return {"ok": false, "error": "too_far", "distance_m": d}
 	hb.call_to(a.global_position)
+	a.play_gesture(&"whistle")                     # combat-anim: two fingers to the lips
 	_toast(MountData.prompt("call"))
 	horse_called.emit(slot, horse_id)
 	return {"ok": true, "error": "", "distance_m": d}

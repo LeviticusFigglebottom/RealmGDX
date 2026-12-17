@@ -23,7 +23,8 @@ extends RefCounted
 const EVENTS: Array[StringName] = [&"windup_start", &"windup_full", &"heavy_commit", &"strike", &"release",
 	&"contact", &"follow_through", &"recover_end", &"feint", &"block_raise", &"block_lower", &"block_impact",
 	&"dodge_start", &"dodge_end", &"flinch", &"hitstun", &"stagger", &"knockdown", &"death_start", &"body_fall",
-	&"nock", &"draw_full", &"charge_full"]
+	&"nock", &"draw_full", &"charge_full",
+	&"mount_start", &"mount_seated", &"dismount_start", &"dismount_land", &"whistle"]
 
 const KNOCKDOWN_T := 1.35       # a stagger this long or longer is a knockdown (vitals knockdown 1.4 s); a 1.2 s parry/guard-break reel stays on its feet (the riposte opening, P3)
 const STRIKE_POW := 1.5       # the strike is explosive out of the coil and slows into the end of its arc
@@ -49,12 +50,15 @@ const BODY := {
 	},
 	&"overhead": {
 		coil = {yaw = -6.0, pitch = -9.0, roll = -2.0, x = -0.2, y = 0.3, z = -0.8, lunge = -4.0},
-		drive = {yaw = 4.0, pitch = 15.0, roll = 2.0, x = 0.2, y = -1.4, z = 1.3, lunge = 18.0},
-		follow = {yaw = 2.0, pitch = 7.0, roll = 0.0, x = 0.0, y = -0.5, z = 0.2, lunge = 0.0},
+		drive = {yaw = 4.0, pitch = 15.0, roll = 2.0, x = 0.2, y = -1.0, z = 1.3, lunge = 18.0},
+		heavy_drive_k = 1.0,
+		follow = {yaw = 2.0, pitch = 4.0, roll = 0.0, x = 0.0, y = -0.3, z = 0.2, lunge = 0.0},
 	},
 	&"thrust": {
-		coil = {yaw = -4.0, pitch = -2.0, roll = -2.0, x = 0.0, y = -0.4, z = -1.3, lunge = -6.0},
-		drive = {yaw = 3.0, pitch = 7.0, roll = 1.0, x = 0.0, y = -0.8, z = 2.2, lunge = 24.0},
+		# The thrust drives along the point: little pitch or sink (a trunk bowing over swings a long point down
+		# across its own line; test_weapon_fit "thrust").
+		coil = {yaw = -4.0, pitch = -1.0, roll = -1.0, x = 0.0, y = -0.2, z = -1.3, lunge = -6.0},
+		drive = {yaw = 3.0, pitch = 3.0, roll = 1.0, x = 0.0, y = -0.3, z = 2.4, lunge = 24.0},
 		follow = {yaw = 3.0, pitch = 3.0, roll = 0.0, x = 0.0, y = -0.2, z = 0.4, lunge = 0.0},
 	},
 }
@@ -127,10 +131,13 @@ static func attack_body(c: Dictionary, ct: float, dir: StringName, heavy: bool, 
 		return {}
 	var tab: Dictionary = BODY[dir]
 	var k := (HEAVY_K if heavy else 1.0) * scale
+	# A direction may bow a heavy's blow less than its coil (heavy_drive_k): the overhead's 12 % longer gear
+	# otherwise drives its point into the ground (test_weapon_fit "ground").
+	var kd := (float(tab.get("heavy_drive_k", HEAVY_K)) if heavy else 1.0) * scale
 	var coil_k := 1.0 + 0.45 * charge
 	var v := {}
 	for key: String in ["yaw", "pitch", "roll", "x", "y", "z", "lunge"]:
-		v[key] = (float(tab.coil[key]) * e.x * coil_k + float(tab.drive[key]) * e.y + float(tab.follow[key]) * e.z) * k
+		v[key] = float(tab.coil[key]) * e.x * coil_k * k + (float(tab.drive[key]) * e.y + float(tab.follow[key]) * e.z) * kd
 	# A held coil trembles with the strain (a heavy drawn back and kept there).
 	var tremble := clampf(charge * 2.0 - 1.0, 0.0, 1.0) * e.x * (0.7 if heavy else 0.35)
 	var tr := Vector3(sin(t * 31.0) * 0.9, sin(t * 23.0 + 1.3) * 0.7, sin(t * 37.0 + 0.4) * 0.6) * tremble
