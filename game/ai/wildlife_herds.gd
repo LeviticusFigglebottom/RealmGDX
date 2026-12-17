@@ -5,10 +5,9 @@ extends Node3D
 ## distance that depends on how the nearest player is moving: a sneaking hunter gets to 6 m of a deer, a sprinting
 ## one is seen at 21 m. A boar sometimes stands and faces instead (stand_and_face_chance).
 ##
-## Drawing: every animal is a voxel model in a few pose frames (AiVoxelModels: deer_stand, deer_graze, deer_walk_a,
-## deer_walk_b, deer_run_a, deer_run_b ...). Each frame in use is ONE MultiMesh, so a bolting herd is two draw calls
-## and a grazing one two or three. Between mouthfuls an animal ambles a few steps on its walk frames; a rabbit sits
-## up when wary; birds peck.
+## Drawing: one CreatureCrowd a species (game/creatures), so a herd is one draw call however it moves; each animal has
+## its own clip, phase and coat, and its feet go by the metres it covers. Between mouthfuls an animal ambles a few
+## steps; a rabbit sits up when wary; birds peck and fly.
 ##
 ## The stag herd and the wolf pack stay in valley_combat_encounters.gd (they can be hunted and can fight); this
 ## file gives them the same gait radii through flee_radius().
@@ -22,6 +21,8 @@ const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "crow": 32, "boar": 16, 
 ## The model each species is drawn with, and which of them cast a shadow (one more draw per cascade and frame).
 const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "crow": "crow", "boar": "boar", "fox": "fox"}
 const CASTS := {"deer": true, "boar": true}
+const CREATURE := {"deer": "deer", "rabbit": "rabbit", "birds": "songbird", "crow": "crow", "boar": "boar", "fox": "fox"}
+const SLOPE_M := 45.0          # an animal this near stands along the slope it is on
 ## An amble between mouthfuls: speed, metres per walk-frame pair, and how many of the data's steps one amble is.
 const AMBLE := {"deer": [0.85, 1.0, 4.0], "boar": [0.7, 0.8, 4.0], "fox": [1.1, 0.6, 6.0], "crow": [0.45, 0.3, 2.0], "rabbit": [1.6, 0.55, 2.0]}
 
@@ -48,6 +49,11 @@ class Animal extends RefCounted:
 	var walk_to := Vector2.INF  # ambling there between mouthfuls (INF = standing)
 	var walked := 0.0         # metres ambled (the walk frames' phase)
 	var cell := 0             # the placement cell's entity id (the herd is let go with its cell)
+	var play: CreatureCrowd.Play = null
+	var drawn_at := Vector2.INF
+	var drawn_yaw := 0.0
+	var pitch := 0.0
+	var stand_yaw := INF      # the heading in which all four feet are on one level where it stops (INF = as it comes)
 
 
 var world: Object = null
@@ -62,8 +68,7 @@ var _doc: Dictionary = {}
 var _flee: Dictionary = {}     # species -> {gait: metres}
 var _wary_mult := 1.6
 var _bounds := 225.0
-var _mm: Dictionary = {}       # model frame ("deer_run_a") -> MultiMeshInstance3D
-var _mm_n: Dictionary = {}     # model frame -> instances written this frame
+var _crowds: Dictionary = {}   # species -> CreatureCrowd
 var _torn_down := false
 var _combat_at := Vector3.INF
 var _noises: Array = []          # [[Vector3 where, float radius]] since the last tick: arrow impacts
@@ -104,8 +109,7 @@ func teardown() -> void:
 		return
 	_torn_down = true
 	animals.clear()
-	_mm.clear()
-	_mm_n.clear()
+	_crowds.clear()
 	for c in get_children():
 		remove_child(c)
 		c.free()
@@ -116,21 +120,13 @@ func _exit_tree() -> void:
 	teardown()
 
 
-## The MultiMesh of one pose frame, made the first time an animal needs it.
-func _frame_mm(species: String, frame: String) -> MultiMeshInstance3D:
-	var key := String(MODEL[species]) + "_" + frame
-	if _mm.has(key):
-		return _mm[key] as MultiMeshInstance3D
-	if not AiVoxelModels.has_model(key):
-		key = String(MODEL[species]) + ("_perch" if species in ["birds", "crow"] else ("_sit" if species == "rabbit" else "_stand"))
-		if _mm.has(key):
-			return _mm[key] as MultiMeshInstance3D
-	var mi := AiVoxelModels.make_multimesh("Wild_" + key, key, int(MM_CAP[species]), bool(CASTS.get(species, false)))
-	mi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 140, 600))
-	add_child(mi)
-	_mm[key] = mi
-	_mm_n[key] = 0
-	return mi
+## The crowd one species is drawn by, made the first time one is near enough to see.
+func _crowd(species: String) -> CreatureCrowd:
+	if not _crowds.has(species):
+		var c := CreatureCrowd.make("Wild_" + species, String(CREATURE[species]), [], int(MM_CAP[species]), bool(CASTS.get(species, false)))
+		add_child(c)
+		_crowds[species] = c
+	return _crowds[species] as CreatureCrowd
 
 
 # ------------------------------------------------------------------ placement
@@ -254,7 +250,12 @@ func _place_cell(cx: int, cz: int) -> void:
 		a.home = p
 		a.pos = p
 		a.yaw = cur.next_range(0.0, TAU)
-		a.y = _ground(p.x, p.y)
+		var lv := _level(a, p, a.yaw)
+		if not lv.is_empty():
+			a.pos = lv[0]
+			a.home = a.pos
+			a.yaw = float(lv[1])
+		a.y = _ground(a.pos.x, a.pos.y)
 		a.beat = cur.next_range(1.0, 8.0)
 		a.head_down = cur.next_f01() < 0.7
 		animals.append(a)
@@ -323,6 +324,11 @@ func _stream_cells(threats: Array) -> void:
 
 func _cell_centre(eid: int) -> Vector2:
 	return Vector2((float((eid >> 8) - 64) + 0.5) * _cell_m, (float((eid & 0xff) - 64) + 0.5) * _cell_m)
+
+
+## Where near `p` this animal can stand with level feet: [place, heading], or empty.
+func _level(a: Animal, p: Vector2, yaw: float) -> Array:
+	return CreatureGround.settle(String(CREATURE[a.species]), _ground, p, yaw, _place_ok)
 
 
 # ------------------------------------------------------------------ behaviour
@@ -422,7 +428,7 @@ func tick(dt: float, threats: Array) -> void:
 					break
 		match a.state:
 			GRAZE:
-				if a.walk_to != Vector2.INF and near > radius * _wary_mult:
+				if a.walk_to != Vector2.INF and near > radius * _wary_mult and cart_near == Vector2.INF:
 					ambling += 1
 					_amble(a, dt)
 					continue
@@ -477,6 +483,8 @@ func tick(dt: float, threats: Array) -> void:
 					a.t = 0.0
 					a.calm = 0.0
 					a.home = a.pos
+					if a.state == GRAZE and AMBLE.has(a.species):
+						a.walk_to = a.flee_to          # the last steps to level ground, at a walk
 					a.lift = 0.0
 					a.y = _ground(a.pos.x, a.pos.y)
 					continue
@@ -500,7 +508,7 @@ func tick(dt: float, threats: Array) -> void:
 	counts["wary"] = wary
 	counts["ambling"] = ambling
 	if visuals:
-		_draw(threats)
+		_draw(threats, dt)
 
 
 ## A boar sometimes turns and faces what frightened it (wildlife.json stand_and_face_chance), once per scare.
@@ -515,6 +523,10 @@ func _stands_ground(a: Animal) -> bool:
 
 
 func _graze(a: Animal, dt: float, re: Dictionary) -> void:
+	if a.stand_yaw != INF:
+		a.yaw = lerp_angle(a.yaw, a.stand_yaw, clampf(dt * 2.5, 0.0, 1.0))
+		if absf(wrapf(a.yaw - a.stand_yaw, -PI, PI)) < 0.02:
+			a.stand_yaw = INF
 	a.beat -= dt
 	if a.beat > 0.0:
 		return
@@ -533,7 +545,10 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 		if not amb.is_empty():
 			d *= float(amb[2])
 		var p := a.pos + Vector2(sin(ang), cos(ang)) * d
-		if p.distance_to(a.home) < 8.0 and _place_ok(p):
+		var lv := _level(a, p, ang)
+		if not lv.is_empty() and (lv[0] as Vector2).distance_to(a.home) < 8.0 and _place_ok(lv[0]):
+			p = lv[0]
+			a.stand_yaw = float(lv[1])
 			if amb.is_empty():
 				a.pos = p
 				a.yaw = ang
@@ -586,6 +601,11 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	elif a.species in ["birds", "crow", "fox"]:
 		sp = [8, 11]
 	a.flee_speed = RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_HUNT, a.n, 2, float(sp[0]), float(sp[1]))
+	var lv := _level(a, a.flee_to, atan2(away.x, away.y))
+	a.stand_yaw = INF
+	if not lv.is_empty():
+		a.flee_to = lv[0]
+		a.stand_yaw = float(lv[1])
 	a.state = FLEE
 	a.walk_to = Vector2.INF
 	a.t = 0.0
@@ -635,9 +655,31 @@ static func frame_of(a: Animal) -> String:
 	return "graze" if (a.state == GRAZE and a.head_down) else "stand"
 
 
-func _draw(threats: Array) -> void:
-	for key: String in _mm_n.keys():
-		_mm_n[key] = 0
+## The clip an animal shows now, and how long it takes to settle into it.
+static func clip_of(a: Animal) -> String:
+	var moving := a.state == FLEE and a.delay <= 0.0
+	var ambling := a.state == GRAZE and a.walk_to != Vector2.INF
+	match a.species:
+		"birds", "crow":
+			if moving:
+				return "fly" if a.lift > 0.05 or a.t < 0.4 else "run"
+			return "walk" if ambling else ("peck" if a.state == GRAZE and a.head_down else "perch")
+		"rabbit":
+			return "run" if moving or ambling else ("alert" if a.state != GRAZE else ("graze" if a.head_down else "sit"))
+	if moving:
+		return "run"
+	if ambling:
+		return "walk"
+	if a.state != GRAZE:
+		return "alert"
+	if a.head_down:
+		return "root" if a.species == "boar" else ("stand" if a.species == "fox" else "graze")
+	return "sit" if a.species == "fox" else "stand"
+
+
+func _draw(threats: Array, dt: float) -> void:
+	for c: CreatureCrowd in _crowds.values():
+		c.begin()
 	for a: Animal in animals:
 		var near := INF
 		for th_v: Variant in threats:
@@ -646,29 +688,31 @@ func _draw(threats: Array) -> void:
 		if threats.is_empty():
 			near = 0.0
 		if near > float(DRAW_RADIUS_M[a.species]):
+			a.drawn_at = Vector2.INF
 			continue
-		var pitch := 0.0
-		var bob := 0.0
-		if a.state == FLEE and a.delay <= 0.0:
-			# A bounding gait: the body rocks and leaves the ground between the two run frames.
-			var winged := a.species == "birds" or a.species == "crow"
-			var ph := a.t * (TAU * 3.4 if a.species == "deer" else 12.0) + float(a.id)
-			pitch = sin(ph) * (0.10 if a.species == "deer" else (0.0 if winged else 0.14))
-			bob = absf(sin(ph * 0.5)) * (0.26 if a.species == "deer" else (0.0 if winged else 0.10))
-		var mi := _frame_mm(a.species, frame_of(a))
-		var key := String(mi.name).trim_prefix("Wild_")
-		var i := int(_mm_n[key])
-		if i >= mi.multimesh.instance_count:
-			continue
-		var bas := Basis(Vector3.UP, a.yaw) * Basis(Vector3.RIGHT, pitch)
-		mi.multimesh.set_instance_transform(i, Transform3D(bas, Vector3(a.pos.x, a.y + bob + a.lift, a.pos.y)))
-		_mm_n[key] = i + 1
+		var c := _crowd(a.species)
+		if a.play == null:
+			a.play = CreatureCrowd.Play.new()
+			a.play.phase = fposmod(float(a.id) * 0.618, 1.0)
+			a.drawn_yaw = a.yaw
+		var metres := a.pos.distance_to(a.drawn_at) if a.drawn_at != Vector2.INF else 0.0
+		a.drawn_at = a.pos
+		a.drawn_yaw = lerp_angle(a.drawn_yaw, a.yaw, minf(1.0, dt * 9.0)) if dt > 0.0 else a.yaw
+		var clip := clip_of(a)
+		c.advance(a.play, clip, dt, metres if metres < 2.0 else 0.0, 0.15 if a.state != GRAZE else 0.4)
+		if near < SLOPE_M and a.lift <= 0.0:
+			var f := Vector2(sin(a.drawn_yaw), cos(a.drawn_yaw)) * 0.4
+			var rise := _ground(a.pos.x + f.x, a.pos.y + f.y) - _ground(a.pos.x - f.x, a.pos.y - f.y)
+			a.pitch = lerpf(a.pitch, clampf(-atan2(rise, 0.8), -0.45, 0.45), minf(1.0, dt * 7.0))
+		else:
+			a.pitch = lerpf(a.pitch, 0.0, minf(1.0, dt * 4.0))
+		# A herd is of one coat for the most part; songbirds are mixed.
+		var kinds := maxi(1, c.model.coats.size())
+		var coat := (a.id if a.species == "birds" else (a.herd if (a.id & 7) != 2 else a.herd + 1)) % kinds
+		c.add(Transform3D(Basis(Vector3.UP, a.drawn_yaw) * Basis(Vector3.RIGHT, a.pitch), Vector3(a.pos.x, a.y + a.lift, a.pos.y)), a.play, coat)
 	var total := 0
-	for key: String in _mm.keys():
-		var mi := _mm[key] as MultiMeshInstance3D
-		mi.multimesh.visible_instance_count = int(_mm_n[key])
-		mi.visible = int(_mm_n[key]) > 0
-		total += int(_mm_n[key])
+	for c: CreatureCrowd in _crowds.values():
+		total += c.finish()
 	counts["drawn"] = total
 
 
@@ -686,7 +730,7 @@ func nearest(species: String, to: Vector3) -> Animal:
 
 func drawn_mesh_count() -> int:
 	var n := 0
-	for sp: String in _mm.keys():
-		if (_mm[sp] as MultiMeshInstance3D).visible:
+	for sp: String in _crowds:
+		if (_crowds[sp] as CreatureCrowd).visible:
 			n += 1
 	return n

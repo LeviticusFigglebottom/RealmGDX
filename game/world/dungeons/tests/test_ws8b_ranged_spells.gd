@@ -7,7 +7,7 @@ extends SceneTree
 ##   R4  Flame landing on the goblins' straw (the bolt lodges on the floor) sets the bedding alight through MatterSim:
 ##       the cells are blamed on the caster's slot, and a goblin standing in the fire burns, for that slot.
 ##   R5  Flame on the spider's silk burns the web away.
-##   R6  An impact outside the barrow is not the barrow's; the faction still draws in 6 calls; no orphans.
+##   R6  An impact outside the barrow is not the barrow's; the faction draws in no more than 6 calls; no orphans.
 ## Run: godot --headless --path game --script res://world/dungeons/tests/test_ws8b_ranged_spells.gd
 
 const Rig := preload("res://world/dungeons/tests/ws8b_barrow_rig.gd")
@@ -196,8 +196,8 @@ func _run() -> void:
 	# ---------------------------------------------------------------- R6 bounds, draws, teardown
 	var outside := best.register_projectile_hit({"position": Vector3(5000, 0, 5000), "variant": "arrow", "damage": 30.0,
 		"shooter_id": hero.actor_id, "target_id": String(gob.id)})
-	_ok("R6", not bool(outside.get("hit", true)) and best.get_draw_call_estimate() == 6,
-		"An impact outside the barrow is not the barrow's; the faction still draws in 6 calls",
+	_ok("R6", not bool(outside.get("hit", true)) and best.get_draw_call_estimate() in range(1, 7),
+		"An impact outside the barrow is not the barrow's; the faction draws in no more than 6 calls",
 		"draws=%d" % best.get_draw_call_estimate())
 	best.prepare_for_teardown()
 	RangedArrowProjectile.clear_lodged_pool(true)

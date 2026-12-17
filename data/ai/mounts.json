@@ -4,7 +4,7 @@
   "version": 1,
   "doc": "Lane prod-mount: the rider's horse, its gaits, Harrow's Stable and its stablemaster (docs/slice/prod-mount/README.md). Read by game/mounts/mount_data.gd (MountData) for game/mounts/horse_body.gd and game/scenes/valley/valley_mounts.gd. Speeds in m/s, stamina in points of 100 per second, turn rates in rad/s, lengths in metres, camera FOV offsets in degrees.",
   "horses": [
-    {"id": "bramble", "name": "Bramble", "model": "horse", "price_cp": 150,
+    {"id": "bramble", "name": "Bramble", "species": "horse", "coat": "bramble", "tack": ["riding_tack"], "price_cp": 150,
      "doc": "A bay riding mare with black points and a white blaze, sold or earned at Harrow's Stable (QUEST_HOOKS.md)."}
   ],
   "gaits": {
