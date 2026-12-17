@@ -228,75 +228,246 @@ func _ready() -> void:
 	var test_sweep := "--test-sweep" in args or "test-sweep" in args
 	if test_sweep:
 		auto_local_player = false
-	var t0 := Time.get_ticks_msec()
-	var lt := Time.get_ticks_usec()   # P1 perf: LoadTrace spans (the loading card may draw at each one)
-	_generate()
-	LoadTrace.add("inn.generate", lt)
-	lt = Time.get_ticks_usec()
-	_dress()
-	var t1 := Time.get_ticks_msec()
-	LoadTrace.add("inn.dress", lt)
-	lt = Time.get_ticks_usec()
-	builder.volume.bake_sky()
-	start_visual_tiles()   # P1 perf: the tiles mesh on workers under the materials and the region
-	_make_materials()
-	_make_region()
-	var t2 := Time.get_ticks_msec()
-	LoadTrace.add("inn.region", lt)
-	lt = Time.get_ticks_usec()
-	_build_meshes()
-	var t3 := Time.get_ticks_msec()
-	LoadTrace.add("inn.meshes", lt)
-	lt = Time.get_ticks_usec()
-	_build_environment()
-	_build_audio()
-	_build_lights()
-	_build_dust()
-	_build_trader()
-	_build_doors()
-	_build_steam()
-	_build_camera()
-	LoadTrace.add("inn.env_lights_doors", lt)
-	lt = Time.get_ticks_usec()
-	_build_life()
-	LoadTrace.add("inn.life", lt)
-	lt = Time.get_ticks_usec()
-	_build_patrons()
-	LoadTrace.add("inn.patrons", lt)
-	lt = Time.get_ticks_usec()
-	_build_sound_sources()
-	LoadTrace.add("inn.sound_sources", lt)
-	_build_matter_view()
-	var t4 := Time.get_ticks_msec()
-	LoadTrace.add("inn.sound_matter_view", lt)
-	lt = Time.get_ticks_usec()
-	_build_bubble()
-	LoadTrace.add("inn.p.bubble", lt)
-	bubble.settle_legacy = control_oldsettle
-	_sync_interior_clock()
-	bubble.people_hold = is_interior()
-	mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
-	_build_audio_bridge()
-	_start_collision()
-	LoadTrace.add("inn.p.to_collision", lt)
-	_edge_walls()
-	_build_stair_ramp()
-	_build_hearth_activities()
-	LoadTrace.add("inn.p.to_hearth", lt)
-	_build_patron_tales_gear()
-	LoadTrace.add("inn.p.to_tales_gear", lt)
-	if auto_local_player:
-		_build_local_player()
-	LoadTrace.add("inn.people", lt)
-	if test_sweep:
-		sweep = load("res://scenes/inn/tests/fall_sweep.gd").new()
-		sweep.name = "FallSweep"
-		sweep.set("scene", self)
-		sweep.set("quit_when_done", true)
-		add_child(sweep)
-	load_ms = {generate = t1 - t0, region = t2 - t1, world_mesh = t3 - t2, set = t4 - t3, people = Time.get_ticks_msec() - t4,
-		total = Time.get_ticks_msec() - t0}
-	print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])
+	_test_sweep = test_sweep
+	_bt = {"t0": Time.get_ticks_msec()}
+	_steps = _build_steps()
+	if staged_build:
+		build_done = false     # the launcher runs build_step() a little at a time (and parks the inn meanwhile)
+		return
+	while not build_step():
+		pass
+
+
+# ---------- P1 perf: the build in steps ----------
+## The inn is built by the steps below, in order. Opened normally (a door with its card, a test) they all run in
+## _ready, exactly as before. Built behind play (staged_build, set before the tree: the launcher's Continue and New
+## Journey show the valley first and then build the parked inn a few milliseconds a frame) each step is called on its
+## own frame; a step that waits for worker threads returns false and is asked again next frame, so nothing blocks.
+## build_finished is emitted when the last step is done; the launcher only unparks a finished inn.
+signal build_finished
+var staged_build := false
+var build_done := true
+var build_step_ms := {}      # step -> the longest single call (ms), for the perf lane's measurements
+var _steps: Array = []       # [name, Callable -> Variant (false = call again next frame)]
+var _bt := {}
+var _test_sweep := false
+var _region_task := -1
+
+
+## Runs the next step (or the same one again when it is still waiting). True once every step is done.
+func build_step() -> bool:
+	if _steps.is_empty():
+		return true
+	var s: Array = _steps[0]
+	var lt := Time.get_ticks_usec()
+	var r: Variant = (s[1] as Callable).call()
+	var ms := (Time.get_ticks_usec() - lt) / 1000.0
+	LoadTrace.add(String(s[0]), lt)
+	build_step_ms[s[0]] = maxf(float(build_step_ms.get(s[0], 0.0)), ms)
+	if not (r is bool and not bool(r)):
+		_steps.pop_front()
+	if _steps.is_empty() and not build_done:
+		build_done = true
+		build_finished.emit()
+	return _steps.is_empty()
+
+
+func build_steps_left() -> int:
+	return _steps.size()
+
+
+## P1 perf: the steps left for the door's card. The world HUD's screens (about 1 s in one piece, UI code) are built
+## when the player comes through the door, behind its card, never in a frame of play.
+const DOOR_STEPS := ["inn.life_critters", "inn.people_whud_node", "inn.people_whud_bind", "inn.people_binds",
+	"inn.people_prefs", "inn.ready"]
+
+
+## True when a staged build has done all it does behind play (only the door's steps are left, or none).
+func staged_ready() -> bool:
+	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
+
+
+## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
+func finish_build() -> void:
+	staged_build = false
+	while not build_step():
+		pass
+
+
+func _build_steps() -> Array:
+	var st: Array = []
+	st.append(["inn.generate", func() -> Variant:
+		if staged_build and not _generate_ready():
+			return false
+		_generate()
+		_bt["t_gen"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.dress", func() -> void:
+		if staged_build:
+			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
+		_dress()
+		_bt["t1"] = Time.get_ticks_msec()])
+	st.append(["inn.region", func() -> void:
+		_region_registry()
+		_make_materials()
+		if staged_build:         # pure data on a worker; the main thread goes on drawing the valley
+			_region_task = WorkerThreadPool.add_task(func() -> void:
+				builder.volume.bake_sky()
+				_carve_volume(), false, "inn sky and carve")
+		else:
+			builder.volume.bake_sky()
+			_carve_volume()])    # before the tiles mesh: they draw the volume without the live region
+	st.append(["inn.carve_wait", func() -> Variant:
+		if _region_task >= 0:
+			if staged_build and not WorkerThreadPool.is_task_completed(_region_task):
+				return false
+			LoadTrace.wait_task(_region_task)
+			_region_task = -1
+		start_visual_tiles()     # P1 perf: the tiles and collision faces mesh on workers under the region
+		if staged_build:
+			_region_task = WorkerThreadPool.add_task(_finish_region, false, "inn matter region")
+		else:
+			_finish_region()
+		return true])
+	st.append(["inn.region_wait", func() -> Variant:
+		if _region_task >= 0:
+			if staged_build and not WorkerThreadPool.is_task_completed(_region_task):
+				return false
+			LoadTrace.wait_task(_region_task)
+			_region_task = -1
+		_bt["t2"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.tiles_wait", func() -> Variant:
+		return not staged_build or visual_tiles_ready()])
+	st.append(["inn.meshes", func() -> Variant:
+		mesh_slice_us = 3000 if staged_build else 0     # a share a frame: tiles, soups, caster sets, bodies
+		if not build_meshes_step():
+			return false
+		mesh_slice_us = 0
+		_bt["t3"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.environment", _build_environment])
+	st.append(["inn.audio", _build_audio])
+	st.append(["inn.lights", _build_lights])
+	st.append(["inn.dust", _build_dust])
+	st.append(["inn.trader", _build_trader])
+	st.append(["inn.doors", _build_doors])
+	st.append(["inn.steam_camera", func() -> void:
+		_build_steam()
+		_build_camera()])
+	st.append(["inn.life", func() -> void:
+		# Staged, the valley is on screen: the inn's sky globals are not set now (reenter_interior sets them at the
+		# door), and the water, the drips and the critters come on separate frames.
+		if not staged_build:
+			_build_life()
+			return
+		_life_split = true
+		_life_water()])
+	st.append(["inn.life_drips", func() -> void:
+		if _life_split:
+			_life_drips()])
+	st.append(["inn.life_critters", func() -> void:
+		if _life_split:
+			_life_critters()])
+	st.append(["inn.patrons", _build_patrons])
+	st.append(["inn.sound_sources", _build_sound_sources])
+	st.append(["inn.matter_view", func() -> void:
+		_stream_split = staged_build
+		_build_matter_view()])
+	st.append(["inn.matter_stream", func() -> void:
+		if _stream_split:
+			_build_matter_stream()])
+	st.append(["inn.matter_view_wait", func() -> Variant:
+		if staged_build and not mview.bind_done():
+			return false
+		if not mview.bind_wait:
+			mview.bind_wait = true
+			mview.bind_done()
+			while not mview.bind_done():
+				OS.delay_usec(500)
+		_bt["t4"] = Time.get_ticks_msec()
+		return true])
+	st.append(["inn.p.bubble", _build_bubble])
+	st.append(["inn.p.npcs", func() -> Variant:
+		if not _npcs_staged:
+			return true          # spawned in _build_bubble (not staged)
+		if _npc_queue.is_empty() and bubble.npcs.is_empty():
+			_npc_queue = bubble.npc_ids()
+		while not _npc_queue.is_empty():
+			bubble.spawn_npc(int(_npc_queue.pop_front()), _mat_voxel, _mat_glow)
+			if staged_build:
+				break            # one regular a frame
+		return _npc_queue.is_empty()])
+	st.append(["inn.p.npcs_done", func() -> void:
+		if _npcs_staged:
+			_bubble_npcs_done(true)])
+	st.append(["inn.p.to_collision", func() -> void:
+		bubble.settle_legacy = control_oldsettle
+		_sync_interior_clock()
+		bubble.people_hold = is_interior()
+		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
+		_build_audio_bridge()
+		_start_collision()])
+	st.append(["inn.p.to_hearth", func() -> void:
+		_edge_walls()
+		_build_stair_ramp()
+		_build_hearth_activities()])
+	st.append(["inn.p.to_tales_gear", _build_patron_tales_gear])
+	st.append(["inn.people", func() -> void:
+		if auto_local_player:
+			_blp_join()])
+	st.append(["inn.people_audio", func() -> void:
+		if auto_local_player:
+			_blp_audio()])
+	st.append(["inn.people_hud", func() -> void:
+		if auto_local_player:
+			_blp_talk_hud()])
+	st.append(["inn.people_menu", func() -> void:
+		if auto_local_player:
+			_blp_menu()])
+	st.append(["inn.people_whud_data", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_data()])
+	st.append(["inn.people_whud_node", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_node()])
+	st.append(["inn.people_whud_bind", func() -> void:
+		if auto_local_player:
+			_blp_world_hud_bind()])
+	st.append(["inn.people_binds", func() -> void:
+		if auto_local_player:
+			_blp_binds()])
+	st.append(["inn.people_prefs", func() -> void:
+		if auto_local_player:
+			_blp_finish()])
+	st.append(["inn.ready", func() -> void:
+		if _test_sweep:
+			sweep = load("res://scenes/inn/tests/fall_sweep.gd").new()
+			sweep.name = "FallSweep"
+			sweep.set("scene", self)
+			sweep.set("quit_when_done", true)
+			add_child(sweep)
+		var now := Time.get_ticks_msec()
+		var t0 := int(_bt["t0"])
+		load_ms = {generate = int(_bt["t1"]) - t0, region = int(_bt["t2"]) - int(_bt["t1"]),
+			world_mesh = int(_bt["t3"]) - int(_bt["t2"]), set = int(_bt["t4"]) - int(_bt["t3"]),
+			people = now - int(_bt["t4"]), total = now - t0}
+		print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])])
+	if staged_build:   # the door's steps last (the critters only matter inside; nothing before them needs them)
+		var play: Array = st.filter(func(s: Array) -> bool: return not (String(s[0]) in DOOR_STEPS))
+		var door: Array = st.filter(func(s: Array) -> bool: return String(s[0]) in DOOR_STEPS)
+		st = play + door
+	return st
+
+
+## The generate step's input: the volume prefetched on a worker (Dungeon.prefetch_generate) has finished. Staged
+## with no prefetch running, one is started here, so even a cold cache never blocks a frame.
+func _generate_ready() -> bool:
+	if not use_disk_cache:
+		return true
+	if _gen_pre.is_empty():
+		prefetch_generate(_ensure_scene_config())
+	return WorkerThreadPool.is_task_completed(int(_gen_pre["task"]))
 
 
 func _exit_tree() -> void:
@@ -681,11 +852,32 @@ func _build_gallows_hill_vista() -> void:
 # ------------------------------------------------------------------ the live region
 
 func _make_region() -> void:
-	var t0 := Time.get_ticks_msec()
+	_carve_region()
+	_finish_region()
+
+
+## P1 perf: the region's voxels are copied out of the world volume and carved from it here, on the main thread and
+## BEFORE the visual tiles mesh the volume (they must see it carved, as they always did); the MatterRegion itself is
+## made from the copy by _finish_region, which touches only its own data (a worker may run it).
+var _region_buf := PackedByteArray()
+var _region_t0 := 0
+
+
+func _carve_region() -> void:
+	_region_registry()
+	_carve_volume()
+
+
+func _region_registry() -> void:
+	_region_t0 = Time.get_ticks_msec()
 	registry = MatterRegistry.new().load_all()
 	# magic.fire_spread_rate (owner decision 8): how readily built fuel catches from its neighbours in the Bubble
 	fire_spread_applied = float(resolved_knobs().get("magic.fire_spread_rate", 1.0))
 	registry.scale_fire_spread(fire_spread_applied)
+
+
+## The volume part of the carve: pure data (a worker may run it).
+func _carve_volume() -> void:
 	var lo := REGION_LO
 	var size := REGION_HI - REGION_LO
 	var ws := builder.volume.get_size()
@@ -696,6 +888,15 @@ func _make_region() -> void:
 			var base := ws.x * ((lo.z + z) + ws.z * (lo.y + y)) + lo.x
 			buf.append_array(data.slice(base, base + size.x))
 	data = PackedByteArray()
+	builder.volume.fill_box(lo, REGION_HI - Vector3i.ONE, 0)
+	_region_buf = buf
+
+
+func _finish_region() -> void:
+	var lo := REGION_LO
+	var size := REGION_HI - REGION_LO
+	var buf := _region_buf
+	_region_buf = PackedByteArray()
 	var vol := VoxelVolume.new()
 	vol.create(size)
 	builder.pal.apply_to(vol)
@@ -716,8 +917,7 @@ func _make_region() -> void:
 	var el := Vector3i(180, DungeonBuilder.FY + 50, 397) - lo
 	region.paint_box(0, el, el + Vector3i(39, 3, 5), "thatch", false)
 	region.settle(30)
-	builder.volume.fill_box(lo, REGION_HI - Vector3i.ONE, 0)
-	_region_ms = Time.get_ticks_msec() - t0
+	_region_ms = Time.get_ticks_msec() - _region_t0
 
 
 ## Parses `--knob key=val` or `--knob=key=val` CLI user args into a raw overrides Dictionary.
@@ -907,8 +1107,15 @@ func _build_matter_view() -> void:
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
 	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
 	mview.caster_sets = light_caster_sets
+	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
 	mview.no_rebuild = control_norebuild
+	if not staged_build:
+		_build_matter_stream()
+
+
+## P1 perf: the region's collision stream (a copy of its volume), a step of its own when staged.
+func _build_matter_stream() -> void:
 	mview.make_stream(builder.pal)
 	mview.stream.disabled_fence = control_nofence
 	mview.stream.delay_ms = 1500 if control_slowbuild else 0
@@ -1223,7 +1430,22 @@ func _build_bubble() -> void:
 	bubble.stair_foot = vpos(STAIR_FOOT_V)
 	bubble.stair_top = vpos(STAIR_TOP_V)
 	bubble.deck_y = vpos(Vector3(0, DungeonInn.DECK_Y, 0)).y
+	if staged_build:
+		_npcs_staged = true      # P1 perf: the regulars come one a step (inn.p.npcs), then _bubble_npcs_done
+		return
 	bubble.spawn_npcs(_mat_voxel, _mat_glow)
+	_bubble_npcs_done(false)
+
+
+var _npc_queue: Array = []
+var _npcs_staged := false
+var _life_split := false
+var _stream_split := false
+
+
+func _bubble_npcs_done(refresh: bool) -> void:
+	if refresh:
+		bubble.refresh_schedule(true)
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
 		n.hit_taken.connect(func(info: Dictionary) -> void: _gore(n, info))
@@ -1277,6 +1499,20 @@ static func _ensure_screen_actions() -> void:
 
 
 func _build_local_player() -> void:
+	_blp_join()
+	_blp_audio()
+	_blp_talk_hud()
+	_blp_menu()
+	_blp_world_hud()
+	_blp_binds()
+	_blp_finish()
+
+
+## P1 perf: _build_local_player in four parts, so the staged build can run them on separate frames.
+var _blp_p := {}
+
+
+func _blp_join() -> void:
 	prefs = PrefsT.load_prefs(local_slot)
 	input_binder = InputBinder.new(true)
 	input_binder.load_slot(local_slot)
@@ -1310,6 +1546,11 @@ func _build_local_player() -> void:
 	game_session.register_subsystem("inn_state", _inn_save_adapter)
 	notice_feed = game_session.notice_feed
 	autosave_manager = AutosaveManager.new(prefs.store, saves_root, true)
+	_blp_p = p
+
+
+func _blp_audio() -> void:
+	var a: RigActor = _blp_p.actor
 
 	# Attach local player RigActor + CaptionStrip onto WorldAudioBridge / SoundBank
 	if audio_bridge == null or sound_bank == null:
@@ -1339,6 +1580,9 @@ func _build_local_player() -> void:
 		cs_sb.content_margin_bottom = 8
 		(cs_panel as PanelContainer).add_theme_stylebox_override("panel", cs_sb)
 
+
+func _blp_talk_hud() -> void:
+	var p: Dictionary = _blp_p
 	panel = DialoguePanel.new()
 	panel.player_id = int(p.person)
 	panel.bind_input(input_binder, local_slot)
@@ -1383,15 +1627,39 @@ func _build_local_player() -> void:
 			BarkLabel.set_all_visible(false)
 		elif (menu == null or not menu.visible) and not is_inn_activity_open() and not is_inn_tales_gear_open():
 			BarkLabel.set_all_visible(true))
+
+
+func _blp_menu() -> void:
 	menu = MenuT.new()
 	menu.scene = self
 	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
 	add_child(menu)
 	menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 
-	_mount_world_hud(p)
-	_bind_hearth_activities(p)
-	_bind_patron_tales_gear(p)
+
+func _blp_world_hud() -> void:
+	_mount_world_hud(_blp_p)
+
+
+func _blp_world_hud_data() -> void:
+	_mwh_data(_blp_p)
+
+
+func _blp_world_hud_node() -> void:
+	_mwh_node()
+
+
+func _blp_world_hud_bind() -> void:
+	_mwh_bind(_blp_p)
+
+
+func _blp_binds() -> void:
+	_bind_hearth_activities(_blp_p)
+	_bind_patron_tales_gear(_blp_p)
+
+
+func _blp_finish() -> void:
+	var p: Dictionary = _blp_p
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
@@ -1508,6 +1776,13 @@ func verify_arrival_landmarks(slot: int) -> Dictionary:
 
 
 func _mount_world_hud(p: Dictionary) -> void:
+	_mwh_data(p)
+	_mwh_node()
+	_mwh_bind(p)
+
+
+## P1 perf: _mount_world_hud in three parts (the staged build runs them on separate frames).
+func _mwh_data(p: Dictionary) -> void:
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -1536,12 +1811,19 @@ func _mount_world_hud(p: Dictionary) -> void:
 	if is_interior() and not interior_purse.is_empty():   # inn-purse: the journey's purse and satchel, not the inn's
 		InnJourneyPurse.of(self).seed_from(interior_purse, item_ledger, bubble.store, int(p.person), local_slot)
 
+
+func _mwh_node() -> void:
 	world_hud = WorldHudT.new()
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
 	add_child(world_hud)
 
+
+func _mwh_bind(p: Dictionary) -> void:
+	var setl_id := int(bubble.store.settlement_id)
+	var cur_tick := int(bubble.store.tick)
+	var hook_txt := String(p.opening.get("hook", ""))
 	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
 	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
 	world_hud.bind_world({
@@ -2609,6 +2891,7 @@ func _sync_interior_clock() -> void:
 ## again: the new door config (the valley's minute, the place), the inn's clock run on to that minute, and the player
 ## on the threshold facing in, as a fresh build would put them.
 func reenter_interior(cfg: Dictionary) -> Dictionary:
+	apply_sky_globals()   # P1 perf: a kept inn's water mirrors its own dark, not the valley's last sky
 	apply_session_config(cfg)
 	_sync_interior_clock()
 	# inn-purse: this visit's purse and satchel (the valley's, as they are at the door), as a fresh build takes them.
