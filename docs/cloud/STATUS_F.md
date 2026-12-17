@@ -10,7 +10,7 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 | 2-3 planner + three settlements a valley (profile, form, streets, plots, landmark, dungeon entrances, arrival point) | `claude/cloud-f-settlements` | see log | running: gates on the head | `test_settlement_planner` 18/18 on 9ee08529; Belorgard `load_digest_probe` (region off, cold) all 11 lines equal to base e4f9847e; `test_region_pages` 1 fail (hamlet pads level, 143 cells) fixed in the head, re-running | after `test_settlement_build` |
 | 4 people (cast, households, stalls, prices, talk, lod) | `claude/cloud-f-people` (merged) | ee124f22 | done as data; not mounted as actors | `test_settlement_people` 19/19 (helper's run) | - |
 | 5 reasons to go: `SettlementPlaces`, `ValleyWorld.place_of`, entrances | `claude/cloud-f-settlements` | 1f919b30 | data done; quest board, contracts, caravans and the dungeon swap not wired (PC files) | `test_settlement_places` queued | - |
-| 6 start at any settlement | - | - | not started | - | - |
+| 6 start at any settlement | `claude/cloud-f-settlements` | f067ef51 | `start.place` wired (`ValleyWorld.start_place`, one arrival in `LivingValley._ready`); test owed | - | - |
 | 7 interiors | - | - | listed in SETTLEMENTS.md section 11, not built | - | - |
 
 ## Log
@@ -50,3 +50,12 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
   and `cognomen_*`, wellfolk `family`, hearthfolk `proot_hot`). SettlementPeople works round the top-level ones.
 - Dungeon sites of the plan now get an entrance (the barrow arch, turned to its trail). The swap into a dungeon at its mouth
   is not wired: that is `living_valley.gd`.
+
+### 2026-12-17 17:45 UTC
+- Resumed after the account limit (INBOX_F 17:31 read). The 16:05 entry was the last; commit `f067ef51` (start at any settlement) had
+  been pushed after it but not logged.
+- `claude/cloud-f-settlements` `159cf84b` = my tip + D's `claude/cloud-d-plan` `d8989a1b` (one conflict in `valley_world.gd`:
+  D's `hamlet_containing` and my `start_place` / `place_of` sit side by side, both kept) + integration `0df08346` (clean).
+- Container was new: Linux toolchain rebuilding (now three extensions, `realm_figure` included). Gates on the head follow.
+- Next: gates on the head, `test_settlement_places`, then two helpers: people mounted as actors with talk; a shop and a bed in each
+  place plus a test of `start.place`.
