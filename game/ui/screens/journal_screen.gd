@@ -17,6 +17,8 @@ signal quest_pinned(player_slot: int, quest_id: String)
 signal show_on_map_requested(player_slot: int, settlement_id: int, quest_id: String)
 signal open_chronicle_requested(player_slot: int, settlement_id: int)
 signal hint_level_changed(player_slot: int, hint_level: String)
+## A quest's own action button was pressed (the ids come from `quest_actions_provider`).
+signal quest_action_requested(player_slot: int, quest_id: String, action_id: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
@@ -92,6 +94,9 @@ var _eyebrow_lbl: Label
 var _title_lbl: Label
 var _slot_badge_lbl: Label
 var _hint_buttons: Dictionary = {}       # level: String -> Button
+## Optional: Callable(player_slot: int, entry: Dictionary) -> Array of {id, label}: extra buttons on a quest's page
+## (prod-quest: the orientation's "Set the guided road aside").
+var quest_actions_provider: Callable = Callable()
 var _error_panel: PanelContainer
 var _error_lbl: Label
 var _tab_buttons: Dictionary = {}        # StringName -> Button
@@ -748,7 +753,10 @@ func _format_row_button_text(r: Dictionary) -> String:
 			var pin_tag: String = "★ " if bool(r.get("is_pinned", false)) else "◆ "
 			var days_left: int = int(r.get("days_remaining", 0))
 			var urg: String = String(r.get("urgency_tier", "calm")).to_upper()
-			prefix = "%s%s · %dd (%s)" % [pin_tag, title_s, days_left, urg]
+			if String(r.get("clock_kind", "")) == "none":
+				prefix = "%s%s" % [pin_tag, title_s]   # a quest with no clock (the orientation's steps)
+			else:
+				prefix = "%s%s · %dd (%s)" % [pin_tag, title_s, days_left, urg]
 		elif st == "completed":
 			prefix = "● %s · Settled" % title_s
 		elif st == "moot":
@@ -793,7 +801,9 @@ func _render_quest_detail(q: Dictionary) -> void:
 	var status_badge := Label.new()
 	status_badge.theme_type_variation = "SectionLabel"
 	var pin_txt: String = " · ★ PINNED" if bool(q.get("is_pinned", false)) else ""
-	if st == "active":
+	if st == "active" and String(q.get("clock_kind", "")) == "none":
+		status_badge.text = "◆ ACTIVE%s" % pin_txt
+	elif st == "active":
 		status_badge.text = "◆ ACTIVE · %s · %d DAYS LEFT%s" % [
 			String(q.get("urgency_tier", "calm")).to_upper(),
 			int(q.get("days_remaining", 0)),
@@ -925,6 +935,21 @@ func _render_quest_detail(q: Dictionary) -> void:
 	var q_id: String = String(q.get("quest_id", ""))
 	map_btn.pressed.connect(func() -> void: show_on_map_requested.emit(player_slot, q_sid, q_id))
 	act_row.add_child(map_btn)
+
+	if quest_actions_provider.is_valid():
+		var acts: Variant = quest_actions_provider.call(player_slot, q)
+		if acts is Array:
+			for a_v: Variant in acts:
+				if not (a_v is Dictionary):
+					continue
+				var a_id := String((a_v as Dictionary).get("id", ""))
+				var a_btn := Button.new()
+				a_btn.name = "QuestAction_" + a_id.replace(":", "_")
+				a_btn.text = String((a_v as Dictionary).get("label", a_id))
+				a_btn.pressed.connect(func() -> void:
+					quest_action_requested.emit(player_slot, q_id, a_id)
+					refresh())
+				act_row.add_child(a_btn)
 
 
 func _render_rumour_notice_detail(item: Dictionary) -> void:

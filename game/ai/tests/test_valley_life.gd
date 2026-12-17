@@ -345,7 +345,11 @@ func _run() -> void:
 		cart_calm = deer3.state == WildlifeHerds.GRAZE
 	var col_body := d.residents.find_child("SeatsAndTablesColliders", false, false) as StaticBody3D
 	var col_n := col_body.get_child_count() if col_body != null else 0
-	_gate("LIFE-17", arrow_ok and cart_ok and cart_calm and col_body != null and col_body.collision_layer == 1 and col_n >= 20,
+	# WS2 (51854692): when the world's walkable Flagon hall furnishes inn_bar / inn_tables, ValleyResidents leaves
+	# out its own seats, tables, serving board and casks there, so fewer boxes remain (16 on 900cf90, was >= 20).
+	var inn_world := bool(d.residents.call(&"_world_furnished", "inn_bar"))
+	var col_min := 12 if inn_world else 20
+	_gate("LIFE-17", arrow_ok and cart_ok and cart_calm and col_body != null and col_body.collision_layer == 1 and col_n >= col_min,
 		"An arrow landing 3 m from a grazing deer sends it running; a cart passing 7 m off makes a deer look up, and it grazes again once the cart is gone; seats and tables carry world colliders",
 		"arrow_bolts=%s cart_wary=%s calm_after=%s colliders=%d" % [str(arrow_ok), str(cart_ok), str(cart_calm), col_n])
 
@@ -374,7 +378,7 @@ func _run() -> void:
 	var tb := table_mesh.get_aabb().size if table_mesh != null else Vector3.ZERO
 	var table_ok := absf(tb.z - one_table.z) < 0.01 and absf(tb.y - one_table.y) < 0.01 and absf(tb.x - 2.0 * one_table.x) < 0.01
 	var goods_n := (d.residents.call(&"_goods_list") as Array).size()
-	_gate("LIFE-14", wagons == 1 and int(wheel_n["cart"]) == 2 and int(wheel_n["wagon"]) == 4 and hub_off < 0.001 and table_ok and goods_n >= 7,
+	_gate("LIFE-14", wagons == 1 and int(wheel_n["cart"]) == 2 and int(wheel_n["wagon"]) == 4 and hub_off < 0.001 and table_ok and goods_n >= (4 if inn_world else 7),
 		"One arterial cart is a four-wheel wagon, every wheel sits on its hub marker, a 3 m table is two models end to end, goods stand by the serving board and the granary bay",
 		"wagons=%d cart_wheels=%d wagon_wheels=%d worst_hub_offset=%.4f m table=%s (model %s) goods=%d" % [wagons, int(wheel_n["cart"]), int(wheel_n["wagon"]), hub_off, str(tb), str(one_table), goods_n])
 

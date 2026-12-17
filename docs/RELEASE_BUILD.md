@@ -78,14 +78,14 @@ The first status column is the 2026-12-16 WS11 reading on `528b684`, kept as the
 | # | Gate | Evidence it needs | Status on `528b684` | Status on `f82d09c` (evidence) |
 |---|---|---|---|---|
 | S1 | Exported EXE built with `-Mode release -StrictReleaseDll` from the merged head | `dist/windows` rebuilt; release DLLs in `game/bin` | open (DLLs exist; package from 2026-12-13 is stale) | **met (PC, 2026-12-16).** The PC lead built the Windows release from integration `f82d09c` with the release DLLs (§5, verified record) |
-| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **met (PC, 2026-12-16).** Exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows, release build from `f82d09c` (§5). Headless twin in the editor build: `test_release_flow_probe` 12/12. The smoke's boot check expects `input=124/124` (`f82d09c`) |
+| S2 | Exported-EXE smoke 7/7 and `-FlowProbe` PASS (0 fatal, ERROR lines ≤ threshold) | `test_exported_exe_smoke.ps1 -FlowProbe` output | open (probe added 2026-12-16; not yet run on the PC) | **met (PC, 2026-12-16).** Exported-EXE smoke 8/8 and flow probe 8/8 PASS on Windows, release build from `f82d09c` (§5). Headless twin in the editor build: `test_release_flow_probe` 12/12. The smoke's boot check expects `input=124/124` on `f82d09c`, `input=126/126` after b-pad |
 | S3 | 12/12 shots pass by eye on one commit | `docs/visual-audit/OVERHAUL_REPORT.md` | open (baseline 0/12) | **open, frames owed** (no after-sheet at one commit yet) |
 | S4 | 6/6 overhaul checks PASS (`run_probes.sh --strict --require-probes`) | probe summary | open | **open: 2/6 static PASS, 4 NEEDS_PC.** `bash tools/ci/overhaul_checks_ci.sh` on this head: rig_scale PASS, road_vignettes PASS (0/6 roads fail, longest bare 52 m, 28 vignettes); gear_clearance, ground_confetti, perf_budget, ui_layout runtime need the PC probes |
 | S5 | `verify_release_readiness.py --strict`; headless core list green | CI output | open on the merged head | see `docs/slice/docs-sync/README.md` "Gates" for the core-list run on this lane's head (docs/test-only changes on `f82d09c`) |
 | S6 | New Journey uses the wizard's settlement, background and world; starts at 18:00 | WS1 tests + first frame | open | **headless met; frames owed.** `test_journey_continuity` 18/18 (JC01-JC07 settlement, background, OPENING tie; JC08-JC10 18:00, 2 days before the holiday; JC11-JC16 valley → inn → valley keeps seed and Chronicle hash). Frames: shot 01 and the first frame after New Journey (slice-ws1 README "Frames owed") |
-| S7 | Talk in the valley and the hamlet; the OPENING first 10 minutes from New Journey | WS2/WS3 tests + frames | open | **open.** First 10 minutes: headless met, frames owed (`test_first_ten_minutes` 9/9 from New Journey through the Flagon door, two-run hash equal; `test_flagon_door` 12/12; 5 frames in slice-ws2 README). Talk in the valley and the hamlet: **not merged** (WS3, `claude/slice-ws3`); valley residents have no talk path on this head |
+| S7 | Talk in the valley and the hamlet; the OPENING first 10 minutes from New Journey | WS2/WS3 tests + frames | open | **open.** First 10 minutes: headless met, frames owed (`test_first_ten_minutes` 9/9 from New Journey through the Flagon door, two-run hash equal; `test_flagon_door` 12/12; 5 frames in slice-ws2 README). Talk in the valley and the hamlet: ~~not merged~~ *2026-12-16 (lane talk-face, integration `190c29a`): WS3 merged (`e4388e9`); **headless met, frames owed**.* `test_ws3_talk` 19/19 (quirk tics tell residents apart, Marta's tie line first, Rowan's hook into the journal, a second-hand deed line naming its source, the hamlet's own people, real bark names, 0 orphans), `test_ws3_dialogue_s09` 8/8 (S09 panel at 4 resolutions and 2 text sizes, keys and pad), `test_ws3_valley_talk_live` 11/11 (E in the real valley opens the panel; E with nothing in reach does nothing), `test_ws3_hamlet_talk_live` 5/5; talk-face: the resident stops, turns to face the player, holds, and walks on afterwards, `test_talk_face_valley` 15/15, `test_talk_face_hamlet` 14/14 (per player slot). Frames owed: 7 in `docs/visual-audit/slice-ws3/README.md` and 10 in `docs/slice/talk-face/README.md` (a resident turning to face the player, holding, resuming) |
 | S8 | Living clock: the Chronicle advances with the sky clock | WS4 test | open | **headless met; frames owed.** `test_living_clock` 21/21 (+2880 ticks over 2 walked days, 8/8 prices moved, determinism), `test_living_clock_valley` 11/11. Owed: route_perf day-rollover row (no frame over 33 ms), F11 Chronicle book, F8 Worldline, first frame at 18:00 (ws4 README) |
-| S9 | The M4 proof: one deed's consequence in prices, dialogue, map and voxels | WS5 test + frames | open | **headless met through the live session API; partial for a player; frames owed.** `test_m4_proof` 21/21, `test_m4_proof_live_clock` 6/6, `test_valley_deeds_live` 16/16, `test_valley_crime_chain` 28/28, `test_valley_quest_board` 24/24; the burnt granary is drawn in the live town mesh (ws5b `CraftCellPatch`). The **dialogue** consequence is in `ValleyDeeds.opener` but a player cannot talk to valley residents until WS3 merges. Frames: granary before/after, journal, proclamation, next day (ws5 README) |
+| S9 | The M4 proof: one deed's consequence in prices, dialogue, map and voxels | WS5 test + frames | open | **headless met through the live session API; partial for a player; frames owed.** `test_m4_proof` 21/21, `test_m4_proof_live_clock` 6/6, `test_valley_deeds_live` 16/16, `test_valley_crime_chain` 28/28, `test_valley_quest_board` 24/24; the burnt granary is drawn in the live town mesh (ws5b `CraftCellPatch`). The **dialogue** consequence is in `ValleyDeeds.opener`; *2026-12-16 (talk-face, `190c29a`): with WS3 merged a player reaches it by talking to a resident: `test_ws3_talk` T4, the granary burned, the next evening Marta's second-hand line names Rowan as her source (19/19); headless met, frame owed: slice-ws3 frame 6 (`ws3_6_second_hand.png`).* Frames: granary before/after, journal, proclamation, next day (ws5 README) |
 | S10 | Flame, Tide and Storm on MatterSim in the valley, with attribution | WS6 test + frames | open | **headless met for cottages; partial; frames owed.** `test_valley_spell_matter` 24/24, `test_valley_spell_deed` 10/10 (Chronicle `DEED_BURN_BUILDING` with the player as cause), `test_valley_fire_crew` 5/5. Open on this head: the touch spell is not bound in the valley; the spell → witness sink (`ValleySpellCaster.deed_sink`) is not bound; the cottage is drawn twice while a site is live (all three on `claude/cloud-ws6b`). Frames: fire spread, bucket response, perf during a cast |
 | S11 | Market, inventory, crafting bound; save restores position, loadout, ledger | WS7 tests + frames | open | **headless met; frames owed.** `test_ws7_economy` 54/54 (10/10 hub pages with data, one purse, skills and loot, caravans meet/escort/raid, Q5 12/12, save → Continue byte-exact), `test_grounded_props` 54/54. Frames: hub x10, market, caravan, 4 + 8 props (ws7 and props READMEs) |
 | S12 | A dungeon with monsters (spawn count > 0, reachability) | WS8 test + frame | open | **headless met; frames owed.** `test_ws8_dungeon_occupants` 11/11 (W1 0 reachability violations; 6 occupants of 3 species; 6 draws), `test_ws8_valley_dungeon_combat` 6/6 (8 occupants in the live valley, lock-on, blows through `receive_hit`, loot); ws8b: `test_ws8b_ranged_spells` 8/8 (arrows and bolts hit occupants), `test_ws8b_barrow_save` 11/11 (the faction in the save), `test_ws8b_species_hooks` 10/10 (skeleton rises unless smashed or burnt; spider drop and silk spit), `test_ws8b_valley_barrow` 5/5 (full profile). Frames: shot-11-style barrow combat, each species, barrow draw calls (ws8 and ws8b READMEs) |
@@ -108,13 +108,12 @@ Not claimed: GAME_PLAN M4's 2 × 2 km with 3-5 hamlets (Q11, §0.3 item 5) stays
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 124 actions, 40 prefs, MainMenu).
-  # 2026-12-16 (docs-sync, integration f82d09c): PASS needs exactly 124 InputMap actions and 40 prefs
-  # (game/scenes/launcher.gd:438, :441), and data/input/actions.json has 124 actions (122 before WS4 added
-  # open_chronicle_book and open_worldline) and data/config/client_prefs.json 40 prefs (34 per player, 6 host).
-  # Confirmed on f82d09c (Linux headless): "REALM_LAUNCHER_BOOT_CHECK PASS ... input=124/124 prefs=40 menu=ok ...".
-  # Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4), and re-sync every count
-  # after any branch that adds actions (cloud B's b-pad) merges.
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 126 actions, 40 prefs, MainMenu).
+  # 2026-12-16 (docs-sync f82d09c, then b-pad): PASS needs exactly 126 InputMap actions and 40 prefs
+  # (game/scenes/launcher.gd `_check_boot`), and data/input/actions.json has 126 actions (122 before WS4 added
+  # open_chronicle_book and open_worldline, 124 before b-pad added menu_scroll_up / menu_scroll_down) and
+  # data/config/client_prefs.json 40 prefs (34 per player, 6 host). Expected line: "REALM_LAUNCHER_BOOT_CHECK PASS ...
+  # input=126/126 prefs=40 menu=ok ...". Re-confirm with the exported EXE on the merged head (exe_check_boot in section 4).
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)
@@ -250,7 +249,7 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smo
 What `test_exported_exe_smoke.ps1` verifies directly against the exported `RealmGDX.exe` + `RealmGDX.pck` (prints a structured PASS/FAIL summary table and exits `0` only on full PASS):
 1. **Staged artifacts & PE headers:** `RealmGDX.exe`, `RealmGDX.pck`, `chronicle*.dll`, `realm_voxel*.dll`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `MANIFEST.sha256`, and sibling `data/` (including `data/l10n/ui_en.json`).
 2. **Full SHA-256 manifest audit:** verifies every single entry in `MANIFEST.sha256` on disk (including `HOW_TO_PLAY.txt` and `PLAY_REALMGDX.bat`).
-3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `124/124` InputMap actions, `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
+3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `126/126` InputMap actions (124 before b-pad), `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
 4. **4-Scene headless `.pck` smoke probes:** launches `RealmGDX.exe --headless --quit-after 120 -- --scene <valley|inn|hamlet|dungeon>` with timeout protection and verifies clean exit `0` and **zero fatal GDScript / engine errors**.
 
 #### Flow probe (`-FlowProbe`, added 2026-12-16)
@@ -398,7 +397,8 @@ Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequ
 >   item 8): the 6 stations, the 4 wilderness sites, the road patrol and the minstrel. The salt-merchant caravan is
 >   replaced by live caravan Parties on the road (meet, trade, escort, raid; `test_ws7_economy` CARAV). The 5
 >   waystones stay hidden. With nothing in reach, `E` still buys one grain (`living_valley.gd` `action_context_interact`;
->   WS3 removes it).
+>   WS3 removes it). *2026-12-16 (talk-face, `190c29a`): removed by WS3; with nothing in reach `E` does nothing
+>   (`test_ws3_valley_talk_live` L1).*
 > - **Valley keys:** `F11` Chronicle book and `F8` Your Worldline are player keys (WS4). `F2`–`F4`, `F6`, `F10` and
 >   the developer Worldline need `--dev-shortcuts` **and** a debug build (WS1 `DevGate`, WS4).
 > - **The valley now has** Flame/Tide/Storm bolts on MatterSim with a staff (`G`; `5`/`6`/`7` choose; the touch spell
@@ -406,6 +406,8 @@ Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequ
 >   cards (WS5), bound Market/Inventory/Crafting/Character/Companions/Council/Standing pages, saved position, loadout
 >   and ledger (WS7), the Sunken Flagon entered through its door with the OPENING tie (WS2), and three occupant
 >   species in Hollowbone Barrow with combat ticking there (WS8). **Talk with valley residents is not merged** (WS3).
+>   *2026-12-16 (talk-face, `190c29a`): WS3 merged: `E` in front of a valley or hamlet resident opens the S09 talk
+>   panel, and the resident stops and turns to the player while it is open (talk-face).*
 > - **Shell:** the World Codex, the `EN`/`PSEUDO` toggle and Watch History First are on Realm Tools, which a release
 >   build no longer constructs (WS1, `test_release_dev_gate` 10/10); the developer console is off in release builds.
 >   The counts are `124` actions and `40` prefs (section 1).

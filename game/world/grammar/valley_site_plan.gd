@@ -37,6 +37,10 @@ const TAVERN_POS := Vector2(-23.0, -23.25)
 const TAVERN_FLOOR_Y := 3.0
 ## The square's floor (m): every pad on the paving takes it.
 const SQUARE_Y := 3.25
+## P1 declutter (owner playtest 12-16, "a little crowded"): filler on the walking lines from the Flagon's door to the
+## fountain and across the square's north half. The stalls, their vendors, the fountain and the other bunting stay.
+## They are still planned (so every later seed and clearance is as before) and dropped at the end of compute().
+const CLEARED_FOR_WALKING := ["handcart_n", "crates_square", "crates_stall_e", "bunting_64"]
 
 
 static func quarter(dir: Vector2) -> int:
@@ -180,6 +184,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 			"rot": quarter(Vector2(sin(yaw), cos(yaw))), "seed": int(pl.get("number", 1)) + 100, "radius": float(pad[0]),
 			"pad_mat": int(pad[1]), "vignette": true, "placement": pl, "half": Vector2.ZERO})
 	_boundaries()
+	sites.assign(sites.filter(func(st: Dictionary) -> bool: return not CLEARED_FOR_WALKING.has(String(st["id"]))))
 
 
 ## Life at the square's edges and along the four lanes out of town (round three: the hamlet reference is denser):

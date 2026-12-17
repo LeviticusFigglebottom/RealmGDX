@@ -47,6 +47,9 @@ var will: Dictionary = {}        # actor_id -> {cur, max, last_cast}
 var casts: Array[Dictionary] = []   # in windup
 var bolts: Array[Dictionary] = []   # in flight
 var log: Array[Dictionary] = []     # impacts (tests, debug)
+## Degrade ladder (budgets.json degrade_ladder, rung 1: "radius x0.8 on new casts"): scales the radius of paint and
+## heat ops at impact. The host sets it from its matter cost (ValleyMatterLadder); 1.0 = as written.
+var radius_scale := 1.0
 var _window := {t = 0.0, cells = 0, discharges = 0, ignitions = 0}
 var _bolt_seq := 0
 var _time := 0.0
@@ -90,15 +93,19 @@ func cast(actor_id: int, args: Dictionary) -> String:
 		return why
 	var f := data.form(s.form)
 	var windup := float(f.get("windup_s", 0.4))
-	# Will: spend now; overcast into debt up to 50 %, backlash chance on the overspend
+	# Will: spend now; overcast into debt up to 50 %, backlash chance on the overspend. A host that charges Will itself
+	# (ValleySpellCaster: every cast costs Will, on a matter site or not) passes the overspend as args.will_over.
 	var w := will_of(actor_id)
 	var cost := float(s.will_cost) * float(knobs["magic.cost_scale"])
 	var over := maxf(0.0, cost - float(w.cur))
-	if float(w.cur) - cost < -0.5 * float(w.max):
-		cast_refused.emit(actor_id, id, "not enough will")
-		return "not enough will"
-	w.cur = float(w.cur) - cost
-	w.last_cast = _time
+	if args.has("will_over"):
+		over = float(args.will_over)
+	else:
+		if float(w.cur) - cost < -0.5 * float(w.max):
+			cast_refused.emit(actor_id, id, "not enough will")
+			return "not enough will"
+		w.cur = float(w.cur) - cost
+		w.last_cast = _time
 	var c := {actor = actor_id, spell = id, row = s, form = f, t = windup, args = args,
 		backlash = over > 0.0 and _rng.randf() < over / float(w.max) * 2.0 * float(knobs["magic.backlash"])}
 	# per-second Bubble budget: over budget -> the windup stretches (visible), never a silent fail
@@ -262,7 +269,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 		var count := maxi(1, int(op.get("count", 1)))
 		match op.op:
 			"paint":
-				var r := float(op.radius_cells)
+				var r := float(op.radius_cells) * radius_scale
 				var mat := String(op.material)
 				for k in count:
 					var at := point - dir * (r + 1.0) * region.voxel_m     # in the open, in front of the surface
@@ -273,7 +280,7 @@ func _impact(c: Dictionary, point: Vector3, dir: Vector3, hit_actor: int, trail:
 				if hard_cap:
 					tell.emit(&"fizzle", point, s.substance)
 					continue
-				var r := float(op.radius_cells) * heat_scale
+				var r := float(op.radius_cells) * heat_scale * radius_scale
 				for k in count:
 					cells += region.add_heat(slot, point + dir * region.voxel_m, r, float(op.degrees))
 				_window.ignitions += 1

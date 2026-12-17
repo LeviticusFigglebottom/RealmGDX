@@ -12,6 +12,8 @@ var host: Node = null
 var store: Object = null
 var dialogue: Object = null
 var player_person := 0
+## talk-face: the resident this slot holds (HamletNpcActor.external_hold under "talk:<slot>").
+var _held_npc: HamletNpcActor = null
 
 
 static func of(hamlet: Node) -> HamletTalk:
@@ -95,3 +97,75 @@ func interact_from_player() -> bool:
 	var p: Node3D = pa
 	var yaw := float(p.get(&"face_yaw"))
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
+
+
+# ------------------------------------------------------------------ talk-face: stop, face the player, resume
+
+func _resident_key(npc: int) -> String:
+	var st := _store()
+	if st == null:
+		return ""
+	return String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
+
+
+func _player_body() -> Node3D:
+	if host == null or not is_instance_valid(host):
+		return null
+	var w: Variant = host.get(&"world")
+	if w != null and is_instance_valid(w):
+		var ps: Variant = (w as Object).get(&"players")
+		if ps is Array:
+			for p_v: Variant in (ps as Array):
+				if p_v is RigActor and is_instance_valid(p_v) and (p_v as RigActor).slot == player_slot:
+					return p_v as Node3D
+	var pa: Variant = host.get(&"player_actor")
+	return pa as Node3D if (pa != null and is_instance_valid(pa)) else null
+
+
+func _actor_for(key: String) -> HamletNpcActor:
+	var actors: Variant = host.get(&"npc_actors") if host != null else null
+	if not (actors is Array):
+		return null
+	for a: Variant in actors:
+		if a is HamletNpcActor and is_instance_valid(a) and String((a as HamletNpcActor).resident.get("resident_id", "")) == key:
+			return a as HamletNpcActor
+	return null
+
+
+func _hold_tag() -> String:
+	return "talk:%d" % player_slot
+
+
+func _hold_begin() -> bool:
+	var a := _actor_for(held_key)
+	if a == null:
+		return false
+	a.external_hold[_hold_tag()] = true
+	a.command(&"move", {dir = Vector3.ZERO, sprint = false})
+	_held_npc = a
+	return true
+
+
+func _hold_tick(_dt: float) -> void:
+	var a := _held_npc
+	if a == null or not is_instance_valid(a) or not a.external_hold.has(_hold_tag()):
+		_held_npc = null
+		held_key = ""
+		return
+	a.command(&"move", {dir = Vector3.ZERO, sprint = false})
+	# Two players talking to one resident: the lowest slot is faced.
+	var tags := a.external_hold.keys()
+	tags.sort()
+	if String(tags[0]) != _hold_tag():
+		return
+	var p := _player_body()
+	if p != null:
+		a.command(&"look", {yaw = ResidentTalk.yaw_toward(a.global_position, p.global_position), rate = FACE_TURN_RAD_S})
+
+
+func _hold_end() -> void:
+	var a := _held_npc
+	_held_npc = null
+	if a == null or not is_instance_valid(a):
+		return
+	a.external_hold.erase(_hold_tag())

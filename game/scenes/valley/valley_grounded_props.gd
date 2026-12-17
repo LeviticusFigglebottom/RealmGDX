@@ -63,6 +63,7 @@ var _accum := 0.0
 var _keep: Array = []                # [Vector3(x, z, r)] circles props keep out of
 var _keep_rects: Array = []          # [Rect2] (world) lots and yards
 var _legs: Array = []                # [[Vector2, Vector2]] resident patrol legs
+var _landscape_id := 0               # the landscape the props were placed on
 
 
 ## The node under `p_host` (a LivingValley), created on first use.
@@ -92,10 +93,13 @@ static func use_point_of(p_host: Node, prop_id: String) -> Variant:
 func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "headless") -> void:
 	if p_world == null or p_world.landscape == null or p_world.landscape.voxel_field == null:
 		return
-	if p_world == world and not placed.is_empty():
+	# Travel and a quick load rebuild the same ValleyWorld in place with a new landscape (each hamlet has its own
+	# terrain): the props are placed again on it.
+	if p_world == world and not placed.is_empty() and p_world.landscape.get_instance_id() == _landscape_id:
 		return
 	clear()
 	world = p_world
+	_landscape_id = p_world.landscape.get_instance_id()
 	visuals = p_visuals
 	_gather_keepouts()
 	for spec: Dictionary in SPECS:
@@ -505,6 +509,9 @@ func _process(dt: float) -> void:
 	if _accum < TICK_S or world == null:
 		return
 	_accum = 0.0
+	if is_instance_valid(world) and world.landscape != null and is_instance_valid(world.landscape) \
+			and world.landscape.get_instance_id() != _landscape_id:
+		build(world, visuals)   # the world was rebuilt for another hamlet (travel, quick load)
 	sync_caravans()
 
 

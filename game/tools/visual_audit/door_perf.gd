@@ -1,0 +1,383 @@
+extends SceneTree
+## P1 perf: load and door times through the real launcher, windowed (never headless):
+##   godot --path game --script res://tools/visual_audit/door_perf.gd -- out=<dir> --saves-root=<dir>/saves --prefs-dir=<dir>/prefs [walk=20] [doors=2] [cont=1] [shots=1]
+## Steps: title -> New Journey -> valley; valley -> the Flagon's door -> inn; inn -> its door -> valley (x doors);
+## valley -> title -> Continue. Each step: the wall time from the trigger to the first frame drawn with the new
+## scene, the launcher's swap phases (RealmLauncher.last_swap_timings), the world's own build stages, and every frame
+## over 100 ms in the `walk` seconds after (the hero walks a circle, the camera turns), with the frame's phases.
+## Writes doors.json (and a first-frame PNG per step with shots=1).
+
+var _out := "user://visual_audit/doors"
+var _walk := 20.0
+var _doors := 2
+var _do_continue := true
+var _shots := true
+var _free_probe := false
+var _square := false
+var _launcher: Node
+var _rows: Array = []
+var _res := Vector2i(1920, 1080)
+var _post_us: Array[int] = []
+var _pre_us: Array[int] = []
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			_out = a.substr(4)
+		elif a.begins_with("walk="):
+			_walk = float(a.substr(5))
+		elif a.begins_with("doors="):
+			_doors = int(a.substr(6))
+		elif a == "cont=0":
+			_do_continue = false
+		elif a == "shots=0":
+			_shots = false
+		elif a == "square=1":      # after New Journey: noon frames of Belorgard's square and the waypost; quit
+			_square = true
+		elif a == "freeprobe=1":   # after New Journey: time the valley's teardown, exit from the tree and free; quit
+			_free_probe = true
+	call_deferred("_run")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _seconds(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+
+
+func _find(pred: Callable, n: Node = null) -> Node:
+	if n == null:
+		n = root
+	if pred.call(n):
+		return n
+	for c in n.get_children():
+		var r := _find(pred, c)
+		if r != null:
+			return r
+	return null
+
+
+func _menu() -> Node:
+	return _find(func(n: Node) -> bool: return n.has_method("launch_new_world") and n.has_method("show_screen") and n.is_visible_in_tree())
+
+
+## The active world (parked worlds stay in the tree: ask the launcher).
+func _valley() -> Node:
+	var w: Variant = _launcher.get("active_world") if _launcher != null else null
+	return w as Node if w is Node and is_instance_valid(w) and (w as Node).has_method("action_quick_save") else null
+
+
+func _inn() -> Node:
+	var w: Variant = _launcher.get("active_world") if _launcher != null else null
+	return w as Node if w is Node and is_instance_valid(w) and String((w as Node).scene_file_path).ends_with("inn_evening.tscn") else null
+
+
+func _on_post() -> void:
+	_post_us.append(Time.get_ticks_usec())
+
+
+func _on_pre() -> void:
+	_pre_us.append(Time.get_ticks_usec())
+
+
+func _save(name: String) -> void:
+	if not _shots:
+		return
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png("%s/%s.png" % [_out, name])
+
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("door_perf: needs a real window")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(_out)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(Vector2i(0, 0))
+	DisplayServer.window_set_size(_res)
+	RenderingServer.frame_post_draw.connect(_on_post)
+	RenderingServer.frame_pre_draw.connect(_on_pre)
+	var t_boot := Time.get_ticks_usec()
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	var boot := await _until_drawn(t_boot, func() -> bool: return _menu() != null)
+	_rows.append({"step": "boot -> title", "first_frame_ms": boot["first_frame_ms"]})
+	await _seconds(2.0)
+	var menu := _menu()
+	if menu == null:
+		_finish("no title screen")
+		return
+	# 1. New Journey, as the wizard's last button does it.
+	menu.call("start_new_game_flow", 1)
+	await _seconds(1.0)
+	await _step("New Journey -> first valley frame", func() -> void: menu.call("launch_new_world"), func() -> bool: return _valley() != null, "new_journey")
+	await _after_load("valley")
+	if _square:
+		await _square_frames()
+		_finish("square")
+		return
+	if _free_probe:
+		await _probe_free()
+		_finish("freeprobe")
+		return
+	for i in _doors:
+		var lv := _valley()
+		if lv == null:
+			break
+		var door: Variant = lv.get_node_or_null("FlagonDoor")
+		if door == null:
+			door = FlagonDoor.of(lv)
+		var e: Dictionary = door.call("entry")
+		var actor := lv.get("player_actor") as Node3D
+		if not e.is_empty() and actor != null:
+			(lv.get("world") as Object).call("teleport_player", actor, (e["outside"] as Vector3) + Vector3(0, 0.1, 0))
+			await _seconds(1.0)
+		await _step("Valley -> Flagon door -> first inn frame (%d)" % (i + 1), func() -> void: door.call("enter"), func() -> bool: return _inn() != null and _valley() == null, "door_in_%d" % (i + 1))
+		await _after_load("inn")
+		var inn := _inn()
+		if inn == null:
+			break
+		await _step("Inn -> its door -> first valley frame (%d)" % (i + 1), func() -> void: inn.call("action_leave_interior"), func() -> bool: return _valley() != null and _inn() == null, "door_out_%d" % (i + 1))
+		await _after_load("valley")
+	if _do_continue:
+		var lv2 := _valley()
+		if lv2 != null:
+			lv2.call("action_quick_save", true)
+			await _seconds(0.5)
+			lv2.call("request_return_to_menu")
+			await _seconds(3.0)
+			var m := _menu()
+			if m != null:
+				await _step("Title -> Continue -> first valley frame", func() -> void: m.call("trigger_continue"), func() -> bool: return _valley() != null, "continue")
+				await _after_load("valley")
+	_finish("")
+
+
+## Waits until `ready_pred` holds and a frame has been drawn after it; returns the wall time from `t0`.
+func _until_drawn(t0: int, ready_pred: Callable, timeout_s: float = 180.0) -> Dictionary:
+	var end := Time.get_ticks_msec() + int(timeout_s * 1000.0)
+	while not ready_pred.call() and Time.get_ticks_msec() < end:
+		await process_frame
+	var n0 := _post_us.size()
+	while _post_us.size() <= n0 and Time.get_ticks_msec() < end:
+		await process_frame
+	var t1: int = _post_us[_post_us.size() - 1] if _post_us.size() > n0 else Time.get_ticks_usec()
+	return {"first_frame_ms": (t1 - t0) / 1000, "ok": bool(ready_pred.call())}
+
+
+func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	var n_before := _post_us.size()
+	var t0 := Time.get_ticks_usec()
+	var f0 := Engine.get_process_frames()
+	trigger.call()
+	var veil: Object = _launcher.call(&"loading_veil") if _launcher.has_method(&"loading_veil") else null
+	var raised0 := int(veil.get(&"raised")) if veil != null else 0
+	var seen := false
+	if _shots and veil != null:
+		for i in 30:
+			await process_frame
+			seen = seen or bool(veil.call(&"is_up"))
+			if bool(veil.call(&"is_up")) and float((veil.get_child(0) as Control).modulate.a) > 0.99:
+				break
+		if not ready_pred.call():
+			await _save("veil_" + shot)
+	var r := await _until_drawn(t0, ready_pred)
+	var t_first := Time.get_ticks_usec()
+	# The frozen time: the longest gap between two drawn frames from the trigger to the first new frame.
+	var longest := 0
+	var gaps: Array[int] = []
+	var prev := t0
+	for i in range(n_before, _post_us.size()):
+		var g := _post_us[i] - prev
+		gaps.append(g / 1000)
+		longest = maxi(longest, g)
+		prev = _post_us[i]
+	# The first new frame split: trigger -> its draw start (swap + freeing the old world + deferred work) and the
+	# draw itself (pipelines, shadows: render_first_ms).
+	var pre_first := 0
+	for pu: int in _pre_us:
+		if pu <= _post_us[_post_us.size() - 1]:
+			pre_first = pu
+	var row := {"step": label, "to_draw_start_ms": (pre_first - t0) / 1000, "render_first_ms": (_post_us[_post_us.size() - 1] - pre_first) / 1000, "first_frame_ms": r["first_frame_ms"], "ok": r["ok"], "longest_frozen_ms": longest / 1000,
+		"frames_drawn_until_first": gaps.size(), "process_frames": Engine.get_process_frames() - f0,
+		"loading_screen_seen": seen or (veil != null and int(veil.get(&"raised")) > raised0)}
+	row["prewarm_inn_ms"] = int(_launcher.get("last_prewarm_ms"))
+	if veil != null:
+		var end := Time.get_ticks_msec() + 5000
+		while bool(veil.call(&"is_up")) and Time.get_ticks_msec() < end:
+			await process_frame
+		row["veil_down_ms"] = (Time.get_ticks_usec() - t0) / 1000
+		row["veil_after_first_ms"] = (Time.get_ticks_usec() - t_first) / 1000
+	var sw: Variant = _launcher.get("last_swap_timings")
+	if sw is Dictionary:
+		row["swap"] = (sw as Dictionary).duplicate()
+	var w: Node = _valley()
+	if w != null and w.get("world") != null:
+		row["world_stages"] = (w.get("world") as Object).get("build_timings")
+		row["valley_ready"] = w.get("ready_timings")
+	var inn := _inn()
+	if inn != null and inn.get("load_ms") != null:
+		row["inn_ready"] = inn.get("load_ms")
+	_rows.append(row)
+	print("door_perf: STEP ", JSON.stringify(row))
+	await _save("first_" + shot)
+
+
+## The seconds after a load: the hero walks a 4 m circle where it stands and the camera turns; frames over 100 ms
+## (and over 33 ms) with their phases.
+func _after_load(kind: String) -> void:
+	var lv := _valley() if kind == "valley" else _inn()
+	if lv == null:
+		return
+	var actor: Node3D = lv.get("player_actor") as Node3D
+	var pc: Variant = lv.get("player_ctrl")
+	if pc != null:
+		(pc as Object).set("input_enabled", false)
+	var center := actor.global_position if actor != null else Vector3.ZERO
+	var frames: Array[float] = []
+	var over_100: Array[String] = []
+	var over_33 := 0
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	var last_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	while true:
+		var t := float(Time.get_ticks_usec() - t0) / 1e6
+		if t >= _walk:
+			break
+		if pc != null and is_instance_valid(pc):
+			(pc as Object).set("cam_yaw", t * 0.6)
+		if kind == "valley" and actor != null and is_instance_valid(actor) and lv.get("world") != null:
+			var a := t * 0.5
+			var p := center + Vector3(sin(a) * 4.0, 0.0, cos(a) * 4.0 - 4.0)
+			var gy := float((lv.get("world") as Object).call("ground_y_at", p.x, p.z)) + 0.05
+			actor.global_position = Vector3(p.x, gy, p.z)
+		await process_frame
+		var now := Time.get_ticks_usec()
+		var dt := float(now - last) / 1000.0
+		last = now
+		frames.append(dt)
+		var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		if dt > 33.0:
+			over_33 += 1
+		if dt > 100.0:
+			over_100.append("%.0f ms at %.1f s [proc %.1f phys %.1f nodes %+d pipelines %d/%d/%d]" % [dt, t,
+				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+				nodes - last_nodes, int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS)),
+				int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH)), int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE))])
+		last_nodes = nodes
+	if pc != null and is_instance_valid(pc):
+		(pc as Object).set("input_enabled", true)
+	var s := frames.duplicate()
+	s.sort()
+	var n := s.size()
+	if n == 0:
+		return
+	var worst := s.slice(maxi(0, n - maxi(1, n / 100)))
+	var wa := 0.0
+	for v: float in worst:
+		wa += v
+	wa /= float(worst.size())
+	var tot := 0.0
+	for v: float in s:
+		tot += v
+	var row: Dictionary = _rows[_rows.size() - 1]
+	row["after"] = {"seconds": _walk, "frames": n, "fps_avg": snappedf(1000.0 * n / tot, 0.1), "fps_1pct_low": snappedf(1000.0 / wa, 0.1),
+		"frame_ms_p50": snappedf(s[n / 2], 0.1), "frame_ms_max": snappedf(s[n - 1], 0.1), "frames_over_33ms": over_33,
+		"frames_over_100ms": over_100.size(), "over_100ms": over_100.slice(0, 16),
+		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)}
+	print("door_perf: AFTER ", JSON.stringify(row["after"]))
+
+
+## Third-person noon frames of the square: [name, hero x, z, look dir x, z].
+const SQUARE_VIEWS := [
+	["sq_from_flagon", -14.0, -14.0, 1.0, 0.6],
+	["sq_from_south", 0.0, 6.0, 0.0, -1.0],
+	["sq_east_waypost", 14.0, -5.0, 1.0, -0.2],
+	["sq_waypost_close", 19.5, -3.5, 1.0, -0.8],
+	["sq_from_east", 20.0, -12.0, -1.0, 0.2],
+]
+
+
+func _square_frames() -> void:
+	var lv := _valley()
+	var world: Object = lv.get("world")
+	var actor := lv.get("player_actor") as Node3D
+	var pc: Object = lv.get("player_ctrl")
+	pc.set("input_enabled", false)
+	lv.call("set_live_weather", "clear")
+	var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.get("biome_id")), -1, true) as Dictionary).duplicate(true)
+	snap["hour"] = 12
+	snap["minute"] = 0
+	for v: Array in SQUARE_VIEWS:
+		var x := float(v[1])
+		var z := float(v[2])
+		world.call("teleport_player", actor, Vector3(x, float(world.call("ground_y_at", x, z)) + 0.3, z))
+		var d := Vector2(float(v[3]), float(v[4])).normalized()
+		actor.set("face_yaw", atan2(d.x, d.y))
+		pc.set("cam_yaw", atan2(-d.x, -d.y))
+		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": actor.global_position, "volume_radius": 18.0,
+			"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+		await _seconds(2.5)
+		await _save(String(v[0]))
+		_rows.append({"step": "square frame " + String(v[0]), "draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)})
+
+
+func _probe_free() -> void:
+	var lv := _valley()
+	var t0 := Time.get_ticks_usec()
+	_launcher.call("_teardown_realm_travel_waypost")
+	lv.call("prepare_for_teardown")
+	var t1 := Time.get_ticks_usec()
+	var n_nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+	var per: Array = []
+	_probe_children(lv, 0, String(lv.name), per)
+	var t2 := Time.get_ticks_usec()
+	lv.get_parent().remove_child(lv)
+	lv.free()
+	var t3 := Time.get_ticks_usec()
+	per.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	var row := {"step": "free probe", "prepare_ms": (t1 - t0) / 1000, "children_ms": (t2 - t1) / 1000, "root_ms": (t3 - t2) / 1000,
+		"nodes_before": n_nodes, "top_children [total, exit_tree, free, name, nodes]": per.slice(0, 40)}
+	_rows.append(row)
+	print("door_perf: FREE ", JSON.stringify(row))
+
+
+## Frees `n`'s children one by one (deepest first for big ones), timing each: [ms, ms exit tree, ms free, path, nodes].
+func _probe_children(n: Node, depth: int, path: String, per: Array) -> void:
+	for c: Node in n.get_children():
+		var p := path + "/" + String(c.name) + "(" + c.get_class() + ")"
+		var nn := _count(c)
+		if depth > 0 and nn > 20:
+			_probe_children(c, depth - 1, p, per)
+		var ta := Time.get_ticks_usec()
+		n.remove_child(c)
+		var tb := Time.get_ticks_usec()
+		c.free()
+		var tc := Time.get_ticks_usec()
+		per.append([(tc - ta) / 1000, (tb - ta) / 1000, (tc - tb) / 1000, p, nn])
+
+
+func _count(n: Node) -> int:
+	var k := 1
+	for c in n.get_children():
+		k += _count(c)
+	return k
+
+
+func _finish(err: String) -> void:
+	var f := FileAccess.open("%s/doors.json" % _out, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "error": err, "walk_s": _walk, "rows": _rows}, "  "))
+	f.close()
+	print("door_perf: done ", err)
+	quit()

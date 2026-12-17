@@ -25,13 +25,16 @@ signal action_recorded(slot: int, action_id: String, advanced: bool)
 signal onboarding_completed(slot: int)
 signal onboarding_dismissed(slot: int)
 signal contextual_hint_shown(slot: int, hint_id: String)
+## The card's buttons while it shows a questline step (`set_quest_beat`): the beat's `next_action` / `dismiss_action`.
+signal quest_beat_action(slot: int, action_id: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
-## The hint card never grows past this (du); the vitals sit under it, so it is anchored above them.
-const CARD_MAX_H := 216.0
-const CARD_CLEAR_BOTTOM := 176.0
+const Layout := preload("res://ui/kit/hud_layout.gd")
+## The card lives in the HUD layout's `onboarding` region (left column, above the vitals; HudLayout): it never
+## grows past the region and is anchored to its bottom edge.
+const CARD_MAX_H := 232.0
 
 const SCHEMA_VERSION := 1
 const MAX_SLOT := 254
@@ -141,6 +144,9 @@ var _connected_host: Control = null
 var _slots: Dictionary = {}
 # Suppression reasons active on this overlay instance: reason (StringName) -> true
 var _suppressions: Dictionary = {}
+# prod-quest: a questline that owns the card for a slot (slot -> beat Dictionary; {} = owned, nothing to show). While
+# a slot has an entry the five arrival beats stay off the card; contextual hints still show.
+var _quest_beats: Dictionary = {}
 
 var _ui_built: bool = false
 var _snapping_card: bool = false
@@ -293,7 +299,46 @@ func is_effectively_visible(slot: int = -1) -> bool:
 		return false
 	if String(st["active_contextual_hint"]) != "":
 		return true
+	if _quest_beats.has(sl):
+		return not (_quest_beats[sl] as Dictionary).is_empty()
 	return not bool(st["completed"])
+
+
+## prod-quest: the questline's current step on the card for `slot` (eyebrow, title, body, checklist, hint_resolved,
+## step_index, step_count, next_label/next_action, dismiss_label/dismiss_action). {} keeps the card for the line
+## with nothing on it (the player hid it, or the line has ended). The arrival beats stay off while a line owns it.
+func set_quest_beat(slot: int, beat: Dictionary) -> void:
+	if not is_valid_slot(slot):
+		return
+	_quest_beats[slot] = beat.duplicate(true)
+	if slot == player_slot:
+		_render_slot()
+
+
+func clear_quest_beat(slot: int) -> void:
+	_quest_beats.erase(slot)
+	if slot == player_slot:
+		_render_slot()
+
+
+func has_quest_beat(slot: int) -> bool:
+	return _quest_beats.has(slot) and not (_quest_beats[slot] as Dictionary).is_empty()
+
+
+func _on_next_pressed() -> void:
+	var b := get_current_beat(player_slot)
+	if bool(b.get("is_quest", false)):
+		quest_beat_action.emit(player_slot, String(b.get("next_action", "hide")))
+		return
+	advance_step(player_slot)
+
+
+func _on_dismiss_pressed() -> void:
+	var b := get_current_beat(player_slot)
+	if bool(b.get("is_quest", false)):
+		quest_beat_action.emit(player_slot, String(b.get("dismiss_action", "hide")))
+		return
+	dismiss_all(player_slot)
 
 
 # ------------------------------------------------------------------------------
@@ -442,6 +487,12 @@ func get_current_beat(slot: int) -> Dictionary:
 		hcopy["is_contextual"] = true
 		hcopy["hint_resolved"] = _resolve_key_tokens(slot, String(hcopy.get("hint", "")))
 		return hcopy
+	if _quest_beats.has(slot):
+		var qb: Dictionary = (_quest_beats[slot] as Dictionary).duplicate(true)
+		if not qb.is_empty():
+			qb["is_contextual"] = false
+			qb["is_quest"] = true
+		return qb
 	if bool(st["completed"]):
 		return {}
 	var idx: int = clampi(int(st["step_index"]), 0, ARRIVAL_BEATS.size() - 1)
@@ -771,7 +822,7 @@ func _ensure_ui() -> void:
 	_next_btn.text = "Next"
 	_next_btn.focus_mode = Control.FOCUS_NONE
 	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
-	_next_btn.pressed.connect(func() -> void: advance_step(player_slot))
+	_next_btn.pressed.connect(_on_next_pressed)
 	foot.add_child(_next_btn)
 
 	_dismiss_btn = Button.new()
@@ -779,7 +830,7 @@ func _ensure_ui() -> void:
 	_dismiss_btn.text = "Dismiss"
 	_dismiss_btn.focus_mode = Control.FOCUS_NONE
 	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
-	_dismiss_btn.pressed.connect(func() -> void: dismiss_all(player_slot))
+	_dismiss_btn.pressed.connect(_on_dismiss_pressed)
 	foot.add_child(_dismiss_btn)
 
 
@@ -803,6 +854,7 @@ func _refresh_theme() -> void:
 	if _card != null:
 		_card.theme = active_theme
 		_card.add_theme_stylebox_override(&"panel", card_sb)
+		Layout.deepen(_card)
 		_card.rotation = 0.0
 
 	var hs := Metrics.hud_text_scale(text_scale)
@@ -852,18 +904,17 @@ func _snap_card_height() -> void:
 		return
 	_snapping_card = true
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
+	var r := Layout.region(Layout.ONBOARDING, vs)
+	var card_w: float = r.size.x
 	var content_h: float = _card.get_combined_minimum_size().y
-	var card_h: float = clampf(content_h, 96.0, CARD_MAX_H)
+	var card_h: float = clampf(content_h, 96.0, minf(CARD_MAX_H, r.size.y))
 	_card.anchor_left = 0.0
 	_card.anchor_top = 0.0
 	_card.anchor_right = 0.0
 	_card.anchor_bottom = 0.0
 	_card.size = Vector2(card_w, card_h)
-	# Bottom-left of the 16:9 HUD frame, clear of the vitals cluster below it.
-	var frame := Metrics.hud_frame(vs, false)
-	var card_y: float = clampf(vs.y - CARD_CLEAR_BOTTOM - card_h, Metrics.SAFE + 40.0, maxf(Metrics.SAFE + 40.0, vs.y - card_h - CARD_CLEAR_BOTTOM))
-	_card.position = Vector2(frame.position.x, card_y)
+	_card.position = Vector2(r.position.x, r.end.y - card_h).round()
+	Layout.tag(_card, Layout.ONBOARDING)
 	_snapping_card = false
 
 
@@ -884,9 +935,9 @@ func _layout() -> void:
 		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		return
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
+	var card_w: float = Layout.region(Layout.ONBOARDING, vs).size.x
 	var inner_w: float = maxf(240.0, card_w - 48.0)
-	var hint_w: float = maxf(160.0, inner_w - 150.0)
+	var hint_w: float = maxf(160.0, inner_w - 165.0)
 
 	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
 	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).
@@ -916,6 +967,20 @@ func _render_slot() -> void:
 
 	var is_ctx := bool(beat.get("is_contextual", false))
 	_eyebrow_lbl.text = String(beat.get("eyebrow", "ARRIVAL"))
+	_dismiss_btn.text = "Dismiss"
+	if bool(beat.get("is_quest", false)):
+		var qi: int = int(beat.get("step_index", 0))
+		var qn: int = maxi(1, int(beat.get("step_count", 1)))
+		_progress_lbl.text = "%d of %d" % [qi + 1, qn]
+		_next_btn.text = String(beat.get("next_label", "Journal"))
+		_dismiss_btn.text = String(beat.get("dismiss_label", "Hide"))
+		_title_lbl.text = String(beat.get("title", ""))
+		var cl := String(beat.get("checklist", "")).strip_edges()
+		_body_lbl.text = String(beat.get("body", "")) + ("\n" + cl if cl != "" else "")
+		_hint_lbl.text = String(beat.get("hint_resolved", ""))
+		_layout()
+		_sync_visibility()
+		return
 	if is_ctx:
 		_progress_lbl.text = "✦ Note"
 		_next_btn.text = "Got it"

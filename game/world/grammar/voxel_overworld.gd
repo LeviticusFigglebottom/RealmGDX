@@ -82,14 +82,21 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	world_seed = int(opts.get("seed", 1))
 	visuals = bool(opts.get("visuals", true))
 	var t0 := Time.get_ticks_msec()
+	# b-load: the flora bank's variants grow on workers while the dressing (and, with visuals, the far ring and
+	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
+	bank = Bank.new()
 	if not visuals:
+		bank.start()
 		_build_dressing()
 		_build_flora()
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
 		return stats
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
+	bank.start()
+	var lt := Time.get_ticks_usec()
 	_build_far_ring()
+	LoadTrace.add("overworld.far_ring", lt)
 	t0 = Time.get_ticks_msec()
 	_build_water()
 	stats["water_ms"] = Time.get_ticks_msec() - t0
@@ -114,7 +121,9 @@ func _build_terrain() -> void:
 	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
 		out[t] = M.build_tile(fld, t),
 		n, -1, true, "voxel terrain mesh")
+	var lt := Time.get_ticks_usec()
 	WorkerThreadPool.wait_for_group_task_completion(grp)
+	LoadTrace.add("overworld.terrain_mesh_wait", lt)
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
@@ -171,10 +180,18 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 func _build_far_ring() -> void:
 	var rows: Array = []
 	rows.resize(RING_N)
+	var tops: Array = []                # b-load: each cell's top colour, made on the worker with its row
+	tops.resize(RING_N)
 	var L := landscape
+	var cols := PackedColorArray()
+	var haze := Color("#b9cbd8").srgb_to_linear()
+	for hx in RING_COLS:
+		cols.append(Color(hx).srgb_to_linear())
 	var grp := WorkerThreadPool.add_group_task(func(j: int) -> void:
 		var r := PackedInt32Array()
 		r.resize(RING_N)
+		var tc := PackedColorArray()
+		tc.resize(RING_N)
 		var z := (float(j) + 0.5) * RING_CELL - 1024.0
 		for i in RING_N:
 			var x := (float(i) + 0.5) * RING_CELL - 1024.0
@@ -182,13 +199,11 @@ func _build_far_ring() -> void:
 				r[i] = -9999
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
-		rows[j] = r,
+				tc[i] = _ring_colour(r[i], i, j, cols, haze)
+		rows[j] = r
+		tops[j] = tc,
 		RING_N, -1, true, "voxel far ring")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
-	var cols := PackedColorArray()
-	var haze := Color("#b9cbd8").srgb_to_linear()
-	for hx in RING_COLS:
-		cols.append(Color(hx).srgb_to_linear())
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -201,17 +216,9 @@ func _build_far_ring() -> void:
 		cl.append_array(PackedColorArray([c, c, c, c]))
 		uv.append_array(PackedVector2Array([Vector2(0, 2), Vector2(0, 2), Vector2(0, 2), Vector2(0, 2)]))
 		ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
-	var colour := func(h: int, i: int, j: int, side: bool) -> Color:
-		var y := float(h) * RING_STEP
-		# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).
-		var drift := ValleyLandscapeBuilder._vnoise(float(i) * 0.045 + 3.0, float(j) * 0.045 - 7.0, 905)
-		var band := clampi(int((y + drift * 22.0) / 30.0), 0, RING_COLS.size() - 1)
-		var c: Color = cols[band]
-		var d := maxf(absf((float(i) + 0.5) * RING_CELL - 1024.0), absf((float(j) + 0.5) * RING_CELL - 1024.0))
-		c = c.lerp(haze, clampf((d - 256.0) / 1100.0, 0.0, 0.62))
-		return c * (0.9 if side else 1.0)
 	for j in RING_N:
 		var row: PackedInt32Array = rows[j]
+		var top: PackedColorArray = tops[j]
 		var z0 := float(j) * RING_CELL - 1024.0
 		var z1 := z0 + RING_CELL
 		var i := 0
@@ -220,9 +227,9 @@ func _build_far_ring() -> void:
 			if h == -9999:
 				i += 1
 				continue
-			var c: Color = colour.call(h, i, j, false)
+			var c: Color = top[i] * 1.0
 			var i1 := i + 1
-			while i1 < RING_N and row[i1] == h and (colour.call(h, i1, j, false) as Color) == c:
+			while i1 < RING_N and row[i1] == h and top[i1] * 1.0 == c:
 				i1 += 1
 			var y := float(h) * RING_STEP
 			var x0 := float(i) * RING_CELL - 1024.0
@@ -236,7 +243,7 @@ func _build_far_ring() -> void:
 			var y2 := float(h2) * RING_STEP
 			var xa := float(i2) * RING_CELL - 1024.0
 			var xb := xa + RING_CELL
-			var sc: Color = colour.call(h2, i2, j, true)
+			var sc: Color = top[i2] * 0.9
 			var nbs: Array[int] = [
 				(row[i2 - 1] if i2 > 0 else h2), (row[i2 + 1] if i2 < RING_N - 1 else h2),
 				((rows[j - 1] as PackedInt32Array)[i2] if j > 0 else h2), ((rows[j + 1] as PackedInt32Array)[i2] if j < RING_N - 1 else h2)]
@@ -268,6 +275,18 @@ func _build_far_ring() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["ring_verts"] = v.size()
+
+
+## A far-ring cell's top colour (its sides are this * 0.9). Pure; the ring's worker rows call it.
+static func _ring_colour(h: int, i: int, j: int, cols: PackedColorArray, haze: Color) -> Color:
+	var y := float(h) * RING_STEP
+	# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).
+	var drift := ValleyLandscapeBuilder._vnoise(float(i) * 0.045 + 3.0, float(j) * 0.045 - 7.0, 905)
+	var band := clampi(int((y + drift * 22.0) / 30.0), 0, RING_COLS.size() - 1)
+	var c: Color = cols[band]
+	var d := maxf(absf((float(i) + 0.5) * RING_CELL - 1024.0), absf((float(j) + 0.5) * RING_CELL - 1024.0))
+	c = c.lerp(haze, clampf((d - 256.0) / 1100.0, 0.0, 0.62))
+	return c * 1.0
 
 
 # ------------------------------------------------------------------ flora and ground cover
@@ -311,8 +330,12 @@ func _xf(x: float, z: float, rot: int, sink := 0.0) -> Transform3D:
 
 
 func _build_flora() -> void:
-	bank = Bank.new()
-	bank.build(material())
+	var lt := Time.get_ticks_usec()
+	if bank == null:
+		bank = Bank.new()
+	bank.start()
+	bank.finish(material())
+	LoadTrace.add("overworld.flora_bank", lt)
 	var root := Node3D.new()
 	root.name = "VoxelFlora"
 	add_child(root)
@@ -517,6 +540,25 @@ func _build_flora() -> void:
 			mmi2.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	stats["cover_patches"] = cover_n
 	set_process(true)
+
+
+## P1 perf: a flora body holds thousands of box shapes; the physics server frees a body by removing its shape 0
+## until none is left (each removal shifts the rest), which took 2.4 s on the valley's teardown at every Flagon door.
+## Removing them from the last one first is linear. Only the server's shapes go; the nodes are being freed anyway.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		release_flora_collision()
+
+
+func release_flora_collision() -> void:
+	var croot := get_node_or_null(^"FloraCollision")
+	if croot == null:
+		return
+	for b: Node in croot.get_children():
+		if b is CollisionObject3D:
+			var rid := (b as CollisionObject3D).get_rid()
+			for i in range(PhysicsServer3D.body_get_shape_count(rid) - 1, -1, -1):
+				PhysicsServer3D.body_remove_shape(rid, i)
 
 
 ## Trees, rocks, thickets and deadfall collide: one static body per 128 m region, its boxes (Bank.boxes) shared

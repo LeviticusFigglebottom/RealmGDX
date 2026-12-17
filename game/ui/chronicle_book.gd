@@ -386,6 +386,23 @@ func set_page(page_idx: int, player_slot: int = -1) -> void:
 		_render_ui()
 
 
+## Lane b-pad: the shoulder buttons (menu_tab_prev / menu_tab_next) step the chapter ribbons, wrapping.
+func step_chapter(delta: int, player_slot: int = -1) -> void:
+	set_chapter(posmod(current_chapter + delta, CHAPTER_KEYS.size()), player_slot)
+
+
+## Lane b-pad: the right stick / Page Up and Page Down (menu_scroll_up / menu_scroll_down) turn a folio.
+func step_page(delta: int, player_slot: int = -1) -> void:
+	set_page(current_page + delta, player_slot)
+
+
+## The control that takes keyboard / gamepad focus when the book opens: the open chapter's ribbon.
+func focus_target() -> Control:
+	if current_chapter >= 0 and current_chapter < _tab_buttons.size():
+		return _tab_buttons[current_chapter]
+	return null
+
+
 func next_page(player_slot: int = -1) -> void:
 	set_page(current_page + 1, player_slot)
 

@@ -91,6 +91,10 @@ var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
 var mill_wheel: Node3D = null
 var build_timings: Dictionary = {}   # stage -> ms of the last build_valley (see _stage)
+## b-load: the embedded dungeon's plan, volume and walk lint are pure data; they are computed on a worker while the
+## main thread builds the valley, and _build_embedded_dungeon joins it. [plan, built, walk] once done.
+var _dungeon_task := -1
+var _dungeon_pre: Array = []
 var _stage_t := 0
 var foliage_stats: Dictionary = {}
 
@@ -159,6 +163,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _dungeon_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+		_dungeon_task = -1
 	if terrain_streamer != null:
 		terrain_streamer.clear()
 	if stream_col != null and stream_col.has_method(&"finish"):
@@ -230,6 +237,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	foliage_stats.clear()
 	mill_wheel = null
 
+	if build_dungeon and session != null:
+		_start_dungeon_prefetch()
+
 	# 1. Lightweight stub VoxelVolume & VoxelPalette (4 KB RAM, zero confetti, keeps legacy callers 100% safe!).
 	pal = VoxelPalette.new()
 	volume = VoxelVolume.new()
@@ -244,8 +254,12 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.
+	var lt := Time.get_ticks_usec()
 	_rebuild_ground_table()
+	LoadTrace.add("world.ground_table", lt)
+	lt = Time.get_ticks_usec()
 	_populate_world_anchors_and_structures()
+	LoadTrace.add("world.anchors_structures", lt)
 
 	_stage("ground_table_anchors")
 	# 4. Terrain collision (HeightMapShape3D on the voxel ground) + FallNet (omitted when legacy_no_collision).
@@ -269,8 +283,13 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		mill_wheel = overworld.mill_wheel
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
+		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split
+			if ow_stats.has(k):
+				build_timings["ow_" + k] = int(ow_stats[k])
+	lt = Time.get_ticks_usec()
 	if want_col and _col_root != null:
 		_arch_col_body = landscape.build_nav_footprints(_col_root)
+	LoadTrace.add("world.nav_footprints", lt)
 	granary_mesh = null                       # a new overworld draws the prefab as grown
 	if overworld != null:
 		_granary_mesh().update(self, true)   # WS5b: a load of a valley whose granary burned draws it burnt at once
@@ -308,11 +327,17 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 	_stage("villagers_caravans")
 	# 9. Build golden-hour sky & valley atmosphere, warm culled lighting, and optional embedded dungeon.
+	lt = Time.get_ticks_usec()
 	_build_environment()
+	LoadTrace.add("world.environment", lt)
+	lt = Time.get_ticks_usec()
 	if build_visuals_enabled:
 		_build_lighting()
+	LoadTrace.add("world.lighting", lt)
+	lt = Time.get_ticks_usec()
 	if build_dungeon and session != null:
 		_build_embedded_dungeon()
+	LoadTrace.add("world.embedded_dungeon", lt)
 
 	_stage("environment_lighting_dungeon")
 	# Enforce distance fade & shadowed light cap on 100% of OmniLight3Ds across BOTH Valley AND Dungeon!
@@ -862,9 +887,16 @@ func _build_embedded_dungeon() -> void:
 	var dz := session.valley_map.dungeon_zone()
 	var d_seed := int(dz.get("dungeon_seed", 4001))
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
-	var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
-	dungeon_built = DungeonGrammar.build(plan, null, Vector3i.ZERO)
-	var d_walk := DungeonWalkability.lint(dungeon_built, {keep_reach = true})
+	var lt := Time.get_ticks_usec()
+	if _dungeon_task < 0:
+		_start_dungeon_prefetch()
+	WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+	_dungeon_task = -1
+	LoadTrace.add("dungeon.prefetch_wait", lt)
+	lt = Time.get_ticks_usec()
+	dungeon_built = _dungeon_pre[1]
+	var d_walk: Dictionary = _dungeon_pre[2]
+	_dungeon_pre = []
 	var d_reach: Dictionary = d_walk.get("reach", {})
 	d_walk.erase("reach")
 	dungeon_walk_report = d_walk
@@ -883,6 +915,8 @@ func _build_embedded_dungeon() -> void:
 	_dungeon_root.add_child(dungeon_bestiary)
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
+	LoadTrace.add("dungeon.bestiary", lt)
+	lt = Time.get_ticks_usec()
 
 	var d_col_body := StaticBody3D.new()
 	d_col_body.name = "DungeonCollision"
@@ -936,6 +970,8 @@ func _build_embedded_dungeon() -> void:
 	if want_vis and d_vis_holder != null:
 		_GraphicsQualityT.merge_static_meshes(d_vis_holder)
 
+	LoadTrace.add("dungeon.chunks_merge", lt)
+	lt = Time.get_ticks_usec()
 	# ALWAYS build Reliquary WaterField (headless + visual) so SwimController & NeedsSim query dungeon pools!
 	var wf := DungeonGrammar.build_water_field(dungeon_built, S)
 	if wf != null:
@@ -968,6 +1004,26 @@ func _build_embedded_dungeon() -> void:
 		hl.light_energy = 3.2
 		hl.omni_range = 12.0
 		_dungeon_root.add_child(hl)
+	LoadTrace.add("dungeon.water_lights", lt)
+
+
+## Starts the dungeon's plan, voxel build and walk lint on a worker (they read only the plan, the dungeon palette
+## and the locked M4 data tables, and touch no node). Same seed and theme as _build_embedded_dungeon uses.
+func _start_dungeon_prefetch() -> void:
+	if _dungeon_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
+	var dz := session.valley_map.dungeon_zone()
+	var d_seed := int(dz.get("dungeon_seed", 4001))
+	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
+	var out: Array = [null, {}, {}]
+	_dungeon_pre = out
+	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
+		var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
+		out[0] = plan
+		out[1] = built
+		out[2] = DungeonWalkability.lint(built, {keep_reach = true}),
+		true, "valley dungeon prefetch")
 
 
 func dungeon_world_pos(v: Vector3) -> Vector3:

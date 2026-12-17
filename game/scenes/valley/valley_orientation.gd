@@ -1,0 +1,667 @@
+class_name ValleyOrientation
+extends Node
+## The orientation questline "The Road In" in the living valley (lane prod-quest; docs/slice/prod-quest/README.md).
+## One node under LivingValley (`ValleyOrientation.of(valley)`, built by the one-line hook in `_process`). It feeds the
+## line (OrientationLine, the session's "orientation" subsystem) from real game events only:
+##   arrival  the player at the Sunken Flagon's door (FlagonDoor's entry)
+##   welcome  back out through the Flagon's door after going in (the door's arrival), or a talk with Marta (ValleyTalk)
+##   rest     a night's rest at the Flagon (`after_rest`, the hook in action_rest_tavern, or hours slept inside) and
+##            the clock past first light
+##   errand   a purchase on the one purse (ValleySurfaces journal "Bought") and the notice board read (its card, or
+##            the hub's notice board)
+##   yard     Ser Aldric's yard: combat_hit on a straw man or Aldric (light / heavy melee by the swing, arrows, spell
+##            bolts), parry_triggered and enemy_attack_resolved "blocked" from Aldric's own blows
+##   road     the three Watchtower Crag outlaws down (ValleyCombatEncounters' targets)
+##   stable   prod-mount's `mount_acquired` (bought, or earned through `quest_offer_taken`)
+##   barrow   mounted within BARROW_REACH_M of the Sunken Barrow's archway, or into the barrow by its portal
+## It also keeps the orientation card (OnboardingOverlay.set_quest_beat) on the current step, offers the skip in the
+## journal (JournalScreen.quest_actions_provider), and speaks the step's lines through toasts and the talk panel.
+## Per player slot (the scene's local slot); no singletons; no RNG.
+
+const NODE_NAME := "ValleyOrientation"
+const LineT := preload("res://quests/orientation/orientation_line.gd")
+const AT_FLAGON_M := 4.5
+const BARROW_REACH_M := 12.0
+const CRAG_OUTLAWS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
+const DUELIST_ID := "duelist_ser_aldric"
+const YARD_KINDS: Array[String] = ["dummy", "duelist"]
+const WAKE_HOUR := 7
+## A rest counts as a night when it is slept through to first light; inside the Flagon, this many minutes.
+const NIGHT_INSIDE_MIN := 360
+const FIRST_LIGHT_MIN := 5 * 60
+
+var host: Node = null
+var slot := 0
+var last_events: Array = []            # newest last, capped: [{tick, step, counter}] (tests and the README read it)
+var _booted := false
+var _session_ref: WeakRef = null
+var _encounters_ref: WeakRef = null
+var _talk_ref: WeakRef = null
+var _mounts: Object = null
+var _bought_seen := -1
+var _beat_sig := ""
+var _journal_wired: WeakRef = null
+var _overlay_wired: WeakRef = null
+
+
+static func of(valley: Node) -> ValleyOrientation:
+	var n := valley.get_node_or_null(NODE_NAME)
+	if n is ValleyOrientation:
+		return n as ValleyOrientation
+	var o := ValleyOrientation.new()
+	o.name = NODE_NAME
+	o.host = valley
+	valley.add_child(o)
+	return o
+
+
+# ------------------------------------------------------------------ hooks called from LivingValley
+
+## The door-out hook (FlagonDoor.arrive_from_interior): runs on both a rebuilt valley and a parked valley
+## (RealmLauncher.park_valley_at_door) so walking back out of the Sunken Flagon always counts Marta's welcome and any
+## full night slept inside.
+static func on_flagon_return(valley: Node, elapsed_min: int) -> void:
+	if valley == null or not is_instance_valid(valley):
+		return
+	var s: Object = valley.get(&"session") as Object
+	if s == null:
+		return
+	var o := of(valley)
+	if o._session_ref == null or o._session_ref.get_ref() != s:
+		o._session_ref = weakref(s)
+		o._booted = false
+	if not o._booted:
+		o._boot()
+	o._event("at_flagon")
+	o._event("welcomed")
+	if elapsed_min >= NIGHT_INSIDE_MIN:
+		o._event("rested")
+	o._poll_facts()
+	o._sync_card()
+
+
+## The rest hook (LivingValley.action_rest_tavern): when the rest went through (the surfaces' rest count grew), the
+## living clock runs on to first light (WAKE_HOUR) through LivingClock.advance_minutes, the sky follows, and the
+## orientation counts the night. Returns the clock move.
+static func after_rest(valley: Node, rest_count_before: int) -> Dictionary:
+	var s: Object = valley.get(&"session") as Object
+	if s == null or s.get(&"chronicle") == null:
+		return {}
+	var sl := int(valley.get(&"local_slot"))
+	var ps: Dictionary = (s.get(&"surfaces") as Object).call(&"player_state", sl)
+	if int(ps.get("rest_count", 0)) <= rest_count_before:
+		return {"ok": false, "reason": "no rest"}
+	var res := sleep_until_morning(valley)
+	var o := of(valley)
+	o._event("rested")
+	o._poll_facts()
+	return res
+
+
+## Moves the valley's clock to the next WAKE_HOUR (at most 14 hours; else 8 hours of sleep).
+static func sleep_until_morning(valley: Node) -> Dictionary:
+	var s: Object = valley.get(&"session") as Object
+	var ch: Object = s.get(&"chronicle")
+	var t0 := int(ch.call(&"get_tick"))
+	var minute := posmod(t0, 1440)
+	var rig: Variant = valley.get(&"atmosphere_rig")
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		minute = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
+	var to_wake := posmod(WAKE_HOUR * 60 - minute, 1440)
+	if to_wake == 0 or to_wake > 14 * 60:
+		to_wake = 8 * 60
+	var target := t0 - posmod(t0, 1440) + minute + to_wake
+	if target <= t0:
+		return {"ok": true, "advanced_min": 0}
+	var clock: Variant = valley.get(&"living_clock")
+	if clock is LivingClock and is_instance_valid(clock):
+		(clock as LivingClock).advance_minutes(target - t0)
+		(clock as LivingClock).flush_jobs()
+	else:
+		ch.call(&"run_to_tick", target)
+		s.call(&"sync_all")
+	var t1 := int(ch.call(&"get_tick"))
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		var r := rig as AtmosphereRig
+		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		r.acknowledge_tick(t1)
+	if clock is LivingClock and is_instance_valid(clock):
+		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
+	return {"ok": true, "from_tick": t0, "to_tick": t1, "target_tick": target, "advanced_min": target - t0}
+
+
+## The one-line hook in LivingValley._process.
+func tick(_dt: float) -> void:
+	if host == null or not bool(host.get(&"_ready_done")):
+		return
+	var s := _session()
+	if s == null:
+		return
+	if _session_ref == null or _session_ref.get_ref() != s:
+		_session_ref = weakref(s)
+		_booted = false
+	if not _booted:
+		_boot()
+	_wire_signals()
+	var l := line()
+	if l == null:
+		return
+	_poll_facts()
+	_sync_card()
+
+
+# ------------------------------------------------------------------ the line and its places
+
+func _session() -> Object:
+	return host.get(&"session") as Object if host != null else null
+
+
+func line() -> OrientationLine:
+	return LineT.of(_session()) if _session() != null else null
+
+
+func current_step_id(p_slot: int = -1) -> String:
+	var l := line()
+	return l.current_step_id(slot if p_slot < 0 else p_slot) if l != null else ""
+
+
+## For prod-mount: whether this slot has earned Bramble (the crag cleared on the line) and Maud's reason.
+func stable_terms(p_slot: int = -1) -> Dictionary:
+	var l := line()
+	var sl := slot if p_slot < 0 else p_slot
+	var earned := l != null and ("road" in (l.state(sl).get("done", []) as Array) or "road" in (l.state(sl).get("set_aside", []) as Array))
+	return {"earned": earned, "reason": "The crag-rats had two of my colts off the south paddock. You put them in the dirt." if earned else ""}
+
+
+func _boot() -> void:
+	_booted = true
+	slot = int(host.get(&"local_slot"))
+	var s := _session()
+	var l := LineT.of(s)
+	if l == null:
+		return
+	l.places = _places()
+	l.grant_horse = Callable(self, &"_grant_horse_for_line")
+	if not l.step_started.is_connected(_on_step_started):
+		l.step_started.connect(_on_step_started)
+		l.step_completed.connect(_on_step_completed)
+		l.line_finished.connect(_on_line_finished)
+	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
+	if not l.has_slot(slot) and _should_offer(cfg):
+		l.offer(slot, resolve_flavour(), resolve_drive())
+	_bought_seen = _bought_count()
+	# A horse the line has given is Bramble's (prod-mount saves ownership; this only repairs a save that lacks it).
+	var st := l.state(slot)
+	if "stable" in (st.get("done", []) as Array) or "stable" in (st.get("set_aside", []) as Array):
+		var m := mounts()
+		if m != null and not bool(m.call(&"owns_horse", slot)):
+			m.call(&"grant_horse", slot, "bramble", "earned")
+	if l.current_step_id(slot) == "stable":
+		_offer_stable(true)
+	# Back out through the Flagon's door: the player went in (and Marta saw them), perhaps for the night.
+	if String(cfg.get("arrive_at", "")) == FlagonDoor.ARRIVE_FLAGON:
+		_event("at_flagon")
+		_event("welcomed")
+		if int(cfg.get("interior_elapsed_min", 0)) >= NIGHT_INSIDE_MIN:
+			_event("rested")
+
+
+func _should_offer(cfg: Dictionary) -> bool:
+	var mode := String(cfg.get("orientation", "")).to_lower()
+	if mode == "off":
+		return false
+	if mode == "offer":
+		return true
+	var s := _session()
+	var j: Dictionary = s.get(&"journey") as Dictionary if s.get(&"journey") is Dictionary else {}
+	return String(j.get("mode", "")) == "new_game"
+
+
+## The creator's starter discipline (docs/slice/creator/SCHEMA.md v1.1 section 4, `creator.orientation_flavour`) from
+## the journey's creator chunk (CreatorJourney.creator_from: the session's journey, else the launch config), else
+## the OPENING preset, else blade.
+func resolve_flavour() -> String:
+	var s := _session()
+	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
+	var c := CreatorJourney.creator_from(cfg, s)
+	for key: String in ["orientation_flavour", "discipline"]:
+		var f := String(c.get(key, ""))
+		if f in LineT.FLAVOURS:
+			return f
+	var preset := String(s.call(&"opening_preset_id")) if s != null and s.has_method(&"opening_preset_id") else ""
+	return String({"sellsword": "blade", "smuggler": "bow", "nobody": "bow", "hedge_witch": "staff", "pilgrim": "staff"}.get(preset, "blade"))
+
+
+## The creator's lifepath drive (why the character came), "" without a creator.
+func resolve_drive() -> String:
+	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
+	var c := CreatorJourney.creator_from(cfg, _session())
+	var lp: Dictionary = c.get("lifepath", {}) if c.get("lifepath") is Dictionary else {}
+	return String(lp.get("drive", ""))
+
+
+func _places() -> Dictionary:
+	var out := {}
+	var w: Variant = host.get(&"world")
+	var door := FlagonDoor.of(host).entry()
+	if door.get("outside") is Vector3:
+		out["flagon"] = door["outside"]
+	var board := ValleyDeeds.NOTICE_BOARD_POS
+	out["market"] = Vector3(board.x, 0.0, board.z)
+	var ce := _encounters()
+	if ce != null:
+		var al: Dictionary = ce.call(&"get_target_status", DUELIST_ID)
+		if al.get("pos") is Vector3:
+			out["yard"] = al["pos"]
+	if w != null and is_instance_valid(w):
+		out["crag"] = (w as Object).get(&"watchtower_pos")
+		out["barrow"] = (w as Object).get(&"barrow_pos")
+	var l := line()
+	var m := mounts() if l != null and l.has_slot(slot) else null
+	if m != null:
+		out["stable"] = m.call(&"stable_anchor")
+	return out
+
+
+# ------------------------------------------------------------------ prod-mount
+
+func mounts() -> Object:
+	if _mounts != null and is_instance_valid(_mounts):
+		return _mounts
+	_mounts = null
+	if host == null or host.get(&"world") == null:
+		return null
+	_mounts = ValleyMounts.of(host)   # prod-mount (docs/slice/prod-mount/QUEST_HOOKS.md)
+	if _mounts == null:
+		return null
+	for pair: Array in [[&"mount_acquired", _on_mount_acquired], [&"quest_offer_taken", _on_quest_offer_taken], [&"mounted", _on_mounted]]:
+		if _mounts.has_signal(pair[0]) and not _mounts.is_connected(pair[0], pair[1]):
+			_mounts.connect(pair[0], pair[1])
+	return _mounts
+
+
+func _grant_horse_for_line(p_slot: int) -> bool:
+	var m := mounts()
+	if m == null:
+		return false
+	_offer_stable(false, p_slot)
+	var r: Variant = m.call(&"grant_horse", p_slot, "bramble", "earned")
+	return r is Dictionary and bool((r as Dictionary).get("ok", false))
+
+
+func _offer_stable(on: bool, p_slot: int = -1) -> void:
+	var m := mounts()
+	if m != null and m.has_method(&"set_quest_offer"):
+		m.call(&"set_quest_offer", slot if p_slot < 0 else p_slot, on, "Ask Maud how a stranger might earn her")
+
+
+func _on_mount_acquired(p_slot: int, _horse_id: String, _how: String) -> void:
+	if p_slot == slot:
+		_fact("horse", 1)
+
+
+func _on_quest_offer_taken(p_slot: int, horse_id: String) -> void:
+	# The crag came first in the line: whoever stands at Maud's door on this step has earned her.
+	if p_slot == slot and current_step_id() == "stable" and bool(stable_terms().get("earned", false)):
+		mounts().call(&"grant_horse", p_slot, horse_id, "earned")
+
+
+func _on_mounted(p_slot: int, _horse_id: String) -> void:
+	if p_slot == slot:
+		_poll_facts()
+
+
+# ------------------------------------------------------------------ events
+
+func _event(counter: String, amount: int = 1) -> Array[String]:
+	var l := line()
+	if l == null or not l.is_active(slot):
+		return []
+	var step := l.current_step_id(slot)
+	if not l.wants(slot, counter):
+		return []
+	_log(step, counter)
+	return l.record(slot, counter, amount)
+
+
+func _fact(counter: String, value: int) -> Array[String]:
+	var l := line()
+	if l == null or not l.wants(slot, counter):
+		return []
+	_log(l.current_step_id(slot), counter)
+	return l.set_fact(slot, counter, value)
+
+
+func _log(step: String, counter: String) -> void:
+	var s := _session()
+	last_events.append({"tick": int(s.get(&"chronicle").call(&"get_tick")) if s != null and s.get(&"chronicle") != null else 0,
+		"step": step, "counter": counter})
+	if last_events.size() > 64:
+		last_events.remove_at(0)
+
+
+func _poll_facts() -> void:
+	var l := line()
+	if l == null or not l.is_active(slot):
+		return
+	var step := l.current_step_id(slot)
+	var pa: Variant = host.get(&"player_actor")
+	var pos: Vector3 = (pa as Node3D).global_position if pa != null and is_instance_valid(pa) else Vector3.INF
+	match step:
+		"arrival":
+			var door := FlagonDoor.of(host)
+			var e := door.entry()
+			var near := false
+			for k: String in ["outside", "door"]:
+				if e.get(k) is Vector3 and Vector2(pos.x - (e[k] as Vector3).x, pos.z - (e[k] as Vector3).z).length() <= AT_FLAGON_M:
+					near = true
+			if near or not door.last_enter.is_empty():
+				_event("at_flagon")
+		"rest":
+			var st := l.state(slot)
+			var arrived := int(st.get("arrival_tick", -1))
+			var s := _session()
+			var now := int(s.get(&"chronicle").call(&"get_tick"))
+			var first_light := arrived - posmod(arrived, 1440) + 1440 + FIRST_LIGHT_MIN
+			if arrived >= 0 and now >= first_light:
+				_fact("morning", 1)
+		"errand":
+			var n := _bought_count()
+			if n > _bought_seen:
+				_event("bought")
+			_bought_seen = n
+			var dp: Variant = host.get(&"deeds_presenter")
+			var board_open: bool = dp != null and is_instance_valid(dp) and (dp as Object).call(&"is_card_open") and String((dp as Object).get(&"_card_kind")) == "board"
+			var orch: Variant = host.get(&"hud_orchestrator")
+			if orch != null and is_instance_valid(orch) and (orch as Object).has_method(&"is_notice_board_open") and bool((orch as Object).call(&"is_notice_board_open")):
+				board_open = true
+			if board_open:
+				_event("board_read")
+		"road":
+			var ce := _encounters()
+			if ce != null:
+				var down := 0
+				for id: String in CRAG_OUTLAWS:
+					var t: Dictionary = ce.call(&"get_target_status", id)
+					if not t.is_empty() and not bool(t.get("alive", true)):
+						down += 1
+				if down == CRAG_OUTLAWS.size():
+					_fact("crag_clear", 1)
+		"stable":
+			var m := mounts()
+			if m != null and bool(m.call(&"owns_horse", slot)):
+				_fact("horse", 1)
+		"barrow":
+			var m2 := mounts()
+			var w: Variant = host.get(&"world")
+			var in_barrow := bool(host.get(&"_in_dungeon"))
+			var at_mouth := false
+			if w != null and is_instance_valid(w) and pos != Vector3.INF:
+				var bp: Vector3 = (w as Object).get(&"barrow_pos")
+				at_mouth = Vector2(pos.x - bp.x, pos.z - bp.z).length() <= BARROW_REACH_M
+			if in_barrow or (at_mouth and m2 != null and bool(m2.call(&"is_mounted", slot))):
+				_event("barrow_reached")
+
+
+func _bought_count() -> int:
+	var s := _session()
+	if s == null or s.get(&"surfaces") == null or not bool((s.get(&"surfaces") as Object).call(&"has_player", slot)):
+		return 0
+	var n := 0
+	for e: Variant in ((s.get(&"surfaces") as Object).call(&"player_state", slot) as Dictionary).get("journal", []):
+		if e is Dictionary and String((e as Dictionary).get("title", "")).begins_with("Bought"):
+			n += 1
+	return n
+
+
+# ------------------------------------------------------------------ combat (Ser Aldric's yard)
+
+func _encounters() -> Object:
+	var ce: Variant = host.get(&"combat_encounters")
+	return ce as Object if ce != null and is_instance_valid(ce) else null
+
+
+func _wire_signals() -> void:
+	var ce := _encounters()
+	if ce != null and (_encounters_ref == null or _encounters_ref.get_ref() != ce):
+		_encounters_ref = weakref(ce)
+		for pair: Array in [[&"combat_hit", _on_combat_hit], [&"parry_triggered", _on_parry], [&"enemy_attack_resolved", _on_enemy_attack]]:
+			if not ce.is_connected(pair[0], pair[1]):
+				ce.connect(pair[0], pair[1])
+		var l := line()
+		if l != null:
+			l.places = _places()
+	var talk := host.get_node_or_null("ValleyTalk")
+	var lt := line()
+	if talk == null and lt != null and lt.is_active(slot) and host.get(&"hud_orchestrator") != null:
+		# WS3 mounts its talk on the first interact and talks in the same call: mount it first so the very first
+		# conversation (Marta's welcome) is heard.
+		talk = ValleyTalk.of(host)
+	if talk != null and (_talk_ref == null or _talk_ref.get_ref() != talk) and talk.has_signal(&"responded"):
+		_talk_ref = weakref(talk)
+		talk.connect(&"responded", _on_talk_responded)
+	_wire_ui()
+
+
+func _on_combat_hit(h: Dictionary) -> void:
+	if current_step_id() != "yard" or not (String(h.get("target_kind", "")) in YARD_KINDS) or not bool(h.get("hit", true)):
+		return
+	var src := String(h.get("source", "melee"))
+	if src == "melee":
+		var sw: Variant = host.get(&"last_melee_swing")
+		var heavy := sw is Dictionary and bool((sw as Dictionary).get("heavy", false))
+		_lesson("heavy" if heavy else "light")
+	elif src == "spell_bolt":
+		_lesson("spell")
+	else:
+		_lesson("bow")
+
+
+func _on_parry(p: Dictionary) -> void:
+	if current_step_id() == "yard" and String(p.get("attacker_id", "")) == DUELIST_ID and _for_me(p):
+		_lesson("parry")
+
+
+func _on_enemy_attack(ev: Dictionary) -> void:
+	if current_step_id() == "yard" and String(ev.get("attacker_id", "")) == DUELIST_ID and String(ev.get("result", "")) == "blocked" and _for_me(ev):
+		_lesson("guard")
+
+
+func _for_me(ev: Dictionary) -> bool:
+	var ts := int(ev.get("target_slot", -1))
+	return ts < 0 or ts == slot
+
+
+func _lesson(lesson: String) -> void:
+	var l := line()
+	if l == null or not l.wants(slot, lesson):
+		return
+	var fl := l.flavour(slot)
+	var need := int(LineT.requirements("yard", fl).get(lesson, 1))
+	var had := int((l.state(slot).get("progress", {}) as Dictionary).get(lesson, 0))
+	_event(lesson)
+	if had + 1 >= need:
+		_toast(LineT.lesson_text(lesson, "done", fl))
+
+
+# ------------------------------------------------------------------ talk (WS3's ValleyTalk, when it is there)
+
+## The orientation's lines for a conversation with `speaker_key` (a resident key), as dialogue lines
+## [{who, text, kind: "orientation"}]; the dialogue lane may append them in ValleyTalk._decorate.
+func talk_lines(speaker_key: String, npc: int = 0) -> Array:
+	var l := line()
+	if l == null or not l.is_active(slot):
+		return []
+	var out: Array = []
+	for t: Variant in LineT.talk_lines(speaker_key, l.current_step_id(slot), l.flavour(slot)):
+		out.append({"who": npc, "text": String(t), "kind": "orientation"})
+	return out
+
+
+func _on_talk_responded(resp: Dictionary) -> void:
+	var talk: Object = _talk_ref.get_ref() if _talk_ref != null else null
+	if talk == null:
+		return
+	var key := String(talk.get(&"talking_key"))
+	if key == "":
+		return
+	var extra := talk_lines(key, int(resp.get("npc", 0)))
+	if key == "marta_quillfeather":
+		_event("welcomed")
+	if extra.is_empty() or bool(resp.get("orientation_lines", false)):
+		return
+	var out := resp.duplicate(true)
+	var lines: Array = out.get("lines", [])
+	lines.append_array(extra)
+	out["lines"] = lines
+	out["orientation_lines"] = true
+	var panel: Variant = talk.get(&"panel")
+	if panel != null and is_instance_valid(panel) and (panel as Object).has_method(&"show_response"):
+		(panel as Object).call(&"show_response", out)
+	talk.set(&"last_response", out)
+
+
+# ------------------------------------------------------------------ the card, the journal, toasts
+
+func _resolve_tokens(t: String) -> String:
+	var binder: Variant = host.get(&"input_binder")
+	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
+		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt",
+		"{open_market}": "open_market"}
+	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
+		"heavy_attack": "hold left mouse", "cast_bolt": "Q", "open_market": "the Market page"}
+	var out := t
+	for tok: String in map.keys():
+		if not out.contains(tok):
+			continue
+		var act := String(map[tok])
+		var label := act if tok == "{move}" else String(fallback.get(act, act))
+		if tok != "{move}" and binder is InputBinder and (binder as InputBinder).has_action(act):
+			var disp := (binder as InputBinder).get_binding_display(slot, act)
+			if disp != "" and disp != "Unbound":
+				label = disp
+		out = out.replace(tok, label)
+	return out
+
+
+func card_beat() -> Dictionary:
+	var l := line()
+	if l == null or not l.has_slot(slot):
+		return {}
+	if l.card_hidden(slot):
+		return {"hidden": true}
+	return l.beat(slot, Callable(self, &"_resolve_tokens"))
+
+
+func _overlay() -> Object:
+	var orch: Variant = host.get(&"hud_orchestrator")
+	if orch == null or not is_instance_valid(orch):
+		return null
+	var ov: Variant = (orch as Object).get(&"onboarding_overlay")
+	return ov as Object if ov != null and is_instance_valid(ov) else null
+
+
+func _sync_card() -> void:
+	var ov := _overlay()
+	if ov == null or not ov.has_method(&"set_quest_beat"):
+		return
+	var b := card_beat()
+	var sig := JSON.stringify(b)
+	if sig == _beat_sig:
+		return
+	_beat_sig = sig
+	var l := line()
+	if l != null and l.has_slot(slot):
+		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
+		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
+		# owns the card it is shown, and it goes quiet again when the line ends.
+		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot))
+
+
+func _wire_ui() -> void:
+	var ov := _overlay()
+	if ov != null and (_overlay_wired == null or _overlay_wired.get_ref() != ov) and ov.has_signal(&"quest_beat_action"):
+		_overlay_wired = weakref(ov)
+		ov.connect(&"quest_beat_action", _on_card_action)
+	var orch: Variant = host.get(&"hud_orchestrator")
+	if orch == null or not is_instance_valid(orch):
+		return
+	var sh: Variant = (orch as Object).get(&"screens_host")
+	var js: Variant = (sh as Object).get(&"journal_screen") if sh != null and is_instance_valid(sh) else null
+	if js != null and is_instance_valid(js) and (_journal_wired == null or _journal_wired.get_ref() != js) and (js as Object).has_signal(&"quest_action_requested"):
+		_journal_wired = weakref(js)
+		(js as Object).set(&"quest_actions_provider", Callable(self, &"journal_actions"))
+		(js as Object).connect(&"quest_action_requested", _on_journal_action)
+
+
+## JournalScreen.quest_actions_provider: the orientation's own entries offer the skip while the line runs.
+func journal_actions(p_slot: int, entry: Dictionary) -> Array:
+	var l := line()
+	if l == null or p_slot != slot or String(entry.get("quest_kind", "")) != LineT.QUEST_KIND or not l.is_active(slot):
+		return []
+	return [{"id": "orientation:skip", "label": String(LineT.data().get("journal_skip_action", "Set the guided road aside"))}]
+
+
+func _on_journal_action(p_slot: int, _quest_id: String, action_id: String) -> void:
+	if p_slot == slot and action_id == "orientation:skip":
+		choose("skip")
+
+
+func _on_card_action(p_slot: int, action_id: String) -> void:
+	if p_slot == slot:
+		choose(action_id)
+
+
+## The player's choices on the card and in the journal: "begin" (Show me the valley), "skip" (I know these roads /
+## Set the guided road aside), "hide" (the card steps aside until the next step), "journal" (opens it).
+func choose(action_id: String) -> bool:
+	var l := line()
+	if l == null:
+		return false
+	match action_id:
+		"begin":
+			return l.begin(slot)
+		"skip":
+			return l.skip(slot)
+		"hide":
+			l.set_card_hidden(slot, true)
+			_sync_card()
+			return true
+		"journal":
+			if host.has_method(&"action_open_realm_hub"):
+				return bool(host.call(&"action_open_realm_hub", &"journal"))
+	return false
+
+
+func _toast(msg: String) -> void:
+	var hud: Variant = host.get(&"hud")
+	if msg.strip_edges() != "" and hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", msg, 5.0)
+
+
+func _on_step_completed(p_slot: int, step_id: String) -> void:
+	if p_slot != slot:
+		return
+	var l := line()
+	if step_id == "stable":
+		_offer_stable(false)
+	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
+
+
+func _on_step_started(p_slot: int, step_id: String) -> void:
+	if p_slot != slot:
+		return
+	if step_id == "errand":
+		_bought_seen = _bought_count()
+	if step_id == "stable":
+		_offer_stable(true)
+	_beat_sig = ""
+
+
+func _on_line_finished(p_slot: int, how: String) -> void:
+	if p_slot != slot:
+		return
+	_offer_stable(false)
+	_toast(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, "")))
+	_beat_sig = ""
+	_sync_card()

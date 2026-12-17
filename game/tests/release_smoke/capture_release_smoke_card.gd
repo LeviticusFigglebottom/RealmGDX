@@ -376,7 +376,8 @@ func _run() -> void:
 		{
 			"ok": bool(boot_rep.get("data_ok", false)),
 			"title": "DataRoot & JSON Roots OK",
-			"detail": "schema.json · client_prefs (35) · actions (122) · 13 skins · 18 cultures",
+			"detail": "schema.json · client_prefs (%d) · actions (%d) · 13 skins · 18 cultures" % [
+				int(boot_rep.get("client_prefs_count", 0)), int(boot_rep.get("input_action_count", 0))],
 		},
 		{
 			"ok": true,

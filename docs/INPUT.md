@@ -5,9 +5,9 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (124 actions across 4 contexts and 9 groups; 122 until
-  WS4 added `open_chronicle_book` and `open_worldline`, 2026-12-16. `--check-boot` on integration `f82d09c` prints
-  `input=124/124 prefs=40`).
+- `data/input/actions.json` — single canonical action table (127 actions across 4 contexts and 9 groups; 122 until
+  WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
+  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16. `--check-boot` prints `input=127/127 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -36,10 +36,10 @@
 |---|---|---:|
 | `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 63 |
 | `dialogue` | `DialoguePanel` has focus; supersedes `world` so `1`–`9` pick replies and `Esc`/`Tab` bids farewell | 13 |
-| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 11 |
+| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 13 |
 | `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 39 |
 
-*(124 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
+*(127 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
 
 ### Schema fields (`data/input/actions.json`)
 
@@ -112,7 +112,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell (Bolt / Ranged) | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | Replaces raw `KEY_G` in `inn_evening.gd` |
-| `cast_touch` | Cast Spell (Touch / Close) | `KEY_H` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd` |
+| `cast_touch` | Cast Spell (Touch / Close) | `KEY_CAPSLOCK` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd`; default moved from `KEY_H` to `KEY_CAPSLOCK` (ws6b) so H is `debug_toggle_hints` alone |
 | `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
 | `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
 | `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
@@ -123,6 +123,7 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `interact` | Interact / Talk | `KEY_E` | `JOY_BUTTON_X` | `press` | no | yes | Talk to NPC, open door, use object (`inn_evening.gd`) |
+| `call_horse` | Call Horse | `KEY_BACKSLASH` | `JOY_BUTTON_TOUCHPAD` | `press` | no | yes | Whistle for your horse; she comes over the ground (lane prod-mount, `valley_mounts.gd`). Mount/dismount = `interact`, gallop = `sprint` |
 | `steal` | Pickpocket / Take Owned Item | `KEY_T` | — | `press` | no | yes | Lift purse / strongbox takings (`inn_evening.gd`) |
 | `rest_wait` | Rest / Pass Time | `KEY_N` | — | `press` | no | yes | Request time compression (`inn_evening.gd`) |
 | `companion_order` | Companion Order | `KEY_Z` | — | `press` | no | yes | Hold / Follow / Charge (G-23, `input_modes.json`) |
@@ -165,7 +166,7 @@ Every action entry in `actions[]` declares:
 
 ---
 
-### 2.3 Context: `menu` (10 actions)
+### 2.3 Context: `menu` (12 actions, plus `map_select_site`)
 
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
@@ -179,6 +180,8 @@ Every action entry in `actions[]` declares:
 | `menu_tab_next` | Next Menu Tab | `KEY_E`, `KEY_BRACKETRIGHT` | `JOY_BUTTON_RIGHT_SHOULDER` | `press` | no | yes | Next screen tab (`UI_STYLE.md`) |
 | `menu_secondary` | Menu Secondary Action | `KEY_R` | `JOY_BUTTON_X` | `press` | no | yes | Inspect / drop / sort / reset |
 | `menu_tertiary` | Menu Tertiary Action | `KEY_F` | `JOY_BUTTON_Y` | `press` | no | yes | Equip / filter / pin |
+| `menu_scroll_up` | Menu Scroll Up / Previous Folio | `KEY_PAGEUP` | `JOY_AXIS_RIGHT_Y_NEG` | `press` | no | yes | Scroll a text page up; the Chronicle Book turns back a folio (b-pad, `ui/kit/pad_nav.gd`) |
+| `menu_scroll_down` | Menu Scroll Down / Next Folio | `KEY_PAGEDOWN` | `JOY_AXIS_RIGHT_Y_POS` | `press` | no | yes | Scroll a text page down; the Chronicle Book turns on a folio (b-pad) |
 
 ---
 
@@ -304,7 +307,7 @@ non-input-layer `.gd` files (skipping `tests/`, `.godot/`, `bin/`, `results/`, a
    `camera_zoom_out`, and `pause`.
 2. **M2 Inn vs M3 Hamlet showcase key clashes (resolved via `debug` context):** `spikes/hamlet/scenes/hamlet_demo.gd`
    binds `KEY_T` (cycle time-of-day), `KEY_F5` (toggle Year-20 Fire history), and `KEY_H` (toggle HUD hints), whereas
-   live `world` play uses `KEY_T` (`steal`), `KEY_F5` (`quick_save`), and `KEY_H` (`cast_touch`). Keeping the Hamlet
+   live `world` play uses `KEY_T` (`steal`), `KEY_F5` (`quick_save`), and, until ws6b, `KEY_H` (`cast_touch`, now `KEY_CAPSLOCK`). Keeping the Hamlet
    demo showcase bindings in the `debug` context avoids colliding with live gameplay keys when Hamlet folds into `game/`.
 3. **Legacy `data/combat/input_modes.json` note:** Early combat design prose listed `"E: thrust"` for simple mode,
    which conflicts with `inn_evening.gd`'s `KEY_E` (`interact`). In the live controller, simple mode chains into thrust

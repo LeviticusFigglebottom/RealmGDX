@@ -95,6 +95,10 @@ static func _sources_hash() -> String:
 	var files: Array[String] = []
 	_collect("res://world", ".gd", files)
 	if files.size() < 20:
+		# b-load: an exported build keeps its scripts as compiled tokens (.gdc), whose bytes change exactly when the
+		# scripts do; without this the export never used the cache and every load grew every building.
+		_collect("res://world", ".gdc", files)
+	if files.size() < 20:
 		return ""
 	var data := DataRoot.dir()
 	for sub: String in ["biomes", "cultures", "structures"]:
@@ -102,7 +106,15 @@ static func _sources_hash() -> String:
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
 	for f: String in files:
+		if f.ends_with(".gdc"):
+			var raw := FileAccess.get_file_as_bytes(f)
+			if raw.size() < 16:
+				return ""
+			ctx.update(("%s\n" % f.get_file()).to_utf8_buffer())
+			ctx.update(raw)
+			continue
 		var txt := FileAccess.get_file_as_string(f)
 		if f.ends_with(".gd") and txt.length() < 16:
 			return ""

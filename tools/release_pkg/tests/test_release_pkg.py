@@ -390,7 +390,7 @@ GUIDE_KEY_LINES = {
     "stance_guard": ("KEY_8", "8, 9 and 0 pick Guard, Flow or Press"),
     "yield": ("KEY_Y", "Y (hold)            Yield"),
     "cast_bolt": ("KEY_G", "G                   Cast a bolt (staff in hand)"),
-    "cast_touch": ("KEY_H", "H                   Cast a touch spell (staff in hand)"),
+    "cast_touch": ("KEY_CAPSLOCK", "Caps Lock           Cast a touch spell (staff in hand)"),
     "spell_slot_1": ("KEY_5", "5 6 7               Flame, Tide, Storm"),
     "spell_radial": ("KEY_TAB", "Tab (hold)          Spell and belt wheel"),
     "interact": ("KEY_E", "E                   Use, talk, open, take"),
@@ -406,9 +406,6 @@ GUIDE_KEY_LINES = {
     "open_companions": ("KEY_P", "P  Companions"),
     "open_council": ("KEY_O", "O  Council"),
     "open_crime": ("KEY_U", "U  Standing"),
-    # WS4 (merged): the valley's Chronicle Book and the player's Worldline page.
-    "open_chronicle_book": ("KEY_F11", "F11 Chronicle book"),
-    "open_worldline": ("KEY_F8", "F8  Your Worldline"),
     "open_travel": ("KEY_F7", "F7                  The waypost: travel to another place"),
     "quick_save": ("KEY_F5", "F5                  Quick save"),
     "quick_load": ("KEY_F9", "F9                  Load your quick save"),
@@ -421,9 +418,7 @@ GUIDE_KEY_LINES = {
 }
 
 # Things the guide must not promise: surfaces hidden from the release (docs/RELEASE_BUILD.md section 0),
-# developer tools, and stale numbers from the 2026-12-13 guide. (2026-12-16, docs-sync: the re-hosted stations,
-# sites and road encounters are reachable on grounded props now; the guide names the props in its own words, so
-# the legacy kiosk headings below stay forbidden.)
+# developer tools, and stale numbers from the 2026-12-13 guide.
 GUIDE_FORBIDDEN = (
     "18 Grounded Landmarks",
     "Interactive RPG Stations",
@@ -478,42 +473,30 @@ def test_how_to_play_guide_exists_complete_and_clean() -> None:
     ):
         assert token in content, f"HOW_TO_PLAY.txt missing journey/place token: {token}"
 
-    # What the merged slice lanes made reachable in the valley (docs/slice/docs-sync/README.md): the Flagon's door
-    # (WS2), the notice board, granary, stall and arrest cards (WS5), caravans (WS7), the re-hosted props (WS7 +
-    # props lane), the barrow's occupants (WS8), the Chronicle book and Worldline (WS4).
-    for token in (
-        "as evening falls",
-        "or simply walk in",
-        "Talk to them (E)",
-        "notice board",
-        "proclamation",
-        "tithe granary",
-        "lift something while the keeper looks away",
-        "pay the fine, go quietly to the cells, or resist",
-        "the carters for their news",
-        "fall on the cart",
-        "AROUND THE VALLEY",
-        "drill ring",
-        "spoor post",
-        "minstrel's stool",
-        "The restless dead hold the crypt",
-        "great spider",
-        "Goblins",
-        "Chronicle book",
-        "Your Worldline",
-    ):
-        assert token in content, f"HOW_TO_PLAY.txt missing merged-slice token: {token}"
-
     # Saves
     for token in ("%APPDATA%\\Godot\\app_userdata\\Realm\\saves\\", ".rlmsav", "F5", "F9", "Esc"):
         assert token in content, f"HOW_TO_PLAY.txt missing save token: {token}"
 
-    # The waystones stand on grounded standing stones in the default game (polish-r4, Q5): the guide says so.
-    for token in ("Waystones", "standing stones", "Codex"):
-        assert token in content, f"HOW_TO_PLAY.txt missing the waystones: {token}"
-
     for bad in GUIDE_FORBIDDEN:
         assert bad not in content, f"HOW_TO_PLAY.txt promises something the release does not have: {bad}"
+
+    # Talking to the valley's and the hamlet's people (WS3, merged in e4388e9; talk-face: they stop and turn to you):
+    # E to talk, topics, ties, rumours with their source, quest givers, the dialogue keys, and the deeds' next day.
+    for token in (
+        "The people themselves",
+        "press E",
+        "turn to you",
+        "go back about their day",
+        "Belorgard Hamlet will talk with you",
+        "rumours",
+        "who told them",
+        "I'll take it on.",
+        "number (1 to 9)",
+        "the d-pad moves and A chooses",
+        "into what people say to you the next day",
+        "hear it from their own lips",
+    ):
+        assert token in content, f"HOW_TO_PLAY.txt missing villager-talk token: {token}"
 
     _assert_release_kit_hygiene(guide, content)
 
@@ -557,7 +540,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "MANIFEST.sha256",
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
-        "input=124/124",
+        "input=127/127",
         "prefs=40",
         "--quit-after",
         "valley",

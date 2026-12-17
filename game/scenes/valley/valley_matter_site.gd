@@ -18,6 +18,7 @@ const YARD_FRONT := 48        # voxels of open yard added in front (+Z) of the p
 const MARGIN_X := 4           # voxels added either side (the prefab has its own verge pad)
 const HEADROOM := 10          # voxels kept above the highest prefab voxel (the region is cropped there)
 const BUTT := Vector3i(14, 7, 9)   # the water butt's outer size (x, y, z) in voxels
+const Craft := preload("res://world/grammar/voxel_craft.gd")
 
 var site_id := ""
 var kind := "cottage"
@@ -39,10 +40,13 @@ var build_ms := 0
 var timings := {}                   # build stage -> ms
 var opening_name := &""
 var footprint_name := &""
+var has_butt := false               # the cottage yard's water butt (FireResponse's water source); M4 structures have none
+var door_anchor := Vector3.ZERO     # cell: the M4 builder's door anchor, when there is no watched door leaf
 
 
-## Builds the site. opts: {id, kind ("cottage"), seed, xf (Transform3D local->world), biome, culture,
-## registry (MatterRegistry, shared), owner (Chronicle id of the building, for deeds), focus_radius_m}.
+## Builds the site. opts: {id, kind ("cottage", or an M4 structure such as "granary"), seed, xf (Transform3D
+## local->world), biome, culture, registry (MatterRegistry, shared), owner (Chronicle id of the building, for deeds),
+## focus_radius_m}.
 func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	var t0 := Time.get_ticks_msec()
 	site_id = String(opts.get("id", "cottage_n"))
@@ -50,6 +54,8 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	plan_seed = int(opts.get("seed", 22))
 	xf = opts.get("xf", Transform3D.IDENTITY)
 	var ctx := {culture = String(opts.get("culture", "hearthfolk")), biome = String(opts.get("biome", "temperate_meadow"))}
+	if StringName(kind) in M4StructureBuilder.ALL_TYPES:
+		return _build_m4(opts, ctx, t0)
 	# The same plan the valley's VoxelCraft.grow_structure makes for a cottage site (voxel_craft.gd: plan_for, then a
 	# refused plan falls back to a plain cottage), built by the same prefab path.
 	var plan := CottageGrammar.plan_for({type = kind, plan_seed = plan_seed}, ctx)
@@ -86,16 +92,26 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	var bz := size.z - BUTT.z - 10
 	vol.fill_box(Vector3i(bx, y0, bz), Vector3i(bx + BUTT.x - 1, y0 + BUTT.y - 1, bz + BUTT.z - 1), int(plank[0]))
 	vol.fill_box(Vector3i(bx + 1, y0 + 1, bz + 1), Vector3i(bx + BUTT.x - 2, y0 + BUTT.y - 1, bz + BUTT.z - 2), 0)
-	region = MatterRegion.new()
 	# local metres = (cell + voxel_offset) * S  ==  prefab voxel * S + off2  (VoxelCraft.finish_structure)
 	var off2 := Vector3(-float(lo.x + hi.x + 1) * 0.5, -float(y0), -float(lo.z + hi.z + 1) * 0.5)
-	region.voxel_offset = off2 - Vector3(MARGIN_X, 0, 0)
+	_make_region(opts, off2 - Vector3(MARGIN_X, 0, 0))
+	region.paint_box(0, Vector3i(bx + 1, y0 + 1, bz + 1), Vector3i(bx + BUTT.x - 2, y0 + BUTT.y - 2, bz + BUTT.z - 2), "water", false)
+	butt = region.cell_to_world(Vector3(bx + BUTT.x * 0.5, y0 + 3, bz + BUTT.z * 0.5))
+	has_butt = true
+	return _finish(opts, t0)
+
+
+func _make_region(opts: Dictionary, voxel_offset: Vector3) -> void:
+	region = MatterRegion.new()
+	region.voxel_offset = voxel_offset
 	region.focus_radius_m = float(opts.get("focus_radius_m", 24.0))
 	var tr := Time.get_ticks_msec()
 	region.create_from_local(vol, pal, opts.get("registry", null))
 	timings["region"] = Time.get_ticks_msec() - tr
-	region.paint_box(0, Vector3i(bx + 1, y0 + 1, bz + 1), Vector3i(bx + BUTT.x - 2, y0 + BUTT.y - 2, bz + BUTT.z - 2), "water", false)
-	butt = region.cell_to_world(Vector3(bx + BUTT.x * 0.5, y0 + 3, bz + BUTT.z * 0.5))
+
+
+## The matter stack every site carries, after its region is made (settle, bodies, deeds, watches, fire response).
+func _finish(opts: Dictionary, t0: int) -> ValleyMatterSite:
 	var ts := Time.get_ticks_msec()
 	region.settle(int(opts.get("settle_ticks", 60)))
 	timings["settle"] = Time.get_ticks_msec() - ts
@@ -112,10 +128,48 @@ func build(opts: Dictionary = {}) -> ValleyMatterSite:
 	watch.watch_footprint(footprint_name, footprint.from, footprint.to, owner)
 	fire = FireResponse.new(region, watch, actors, deeds)
 	# the stand point: the yard side of the butt, toward the house
-	fire.add_water_source(butt, butt + Vector3(0, 0, -(BUTT.z * 0.5 + 6.0) * region.voxel_m) - Vector3(0, 3.0 * region.voxel_m, 0))
+	if has_butt:
+		fire.add_water_source(butt, butt + Vector3(0, 0, -(BUTT.z * 0.5 + 6.0) * region.voxel_m) - Vector3(0, 3.0 * region.voxel_m, 0))
 	build_ms = Time.get_ticks_msec() - t0
 	timings["watch_fire"] = build_ms - int(timings.values().reduce(func(acc: int, v: int) -> int: return acc + v, 0))
 	return self
+
+
+## An M4 structure (the tithe granary) as the valley grows it: VoxelCraft.grow_structure(kind, seed) is the same
+## builder and seed VoxelOverworld draws for that site-plan row, so the matter site is the building the town shows.
+## Its local frame is finish_structure's M4 frame: (voxel + (-(lot.x + 4) / 2, -gy, -(lot.z + 4) / 2)) * S.
+## The overworld terrain is its ground, so the rows under the builder's ground line are filled with dirt (grass on
+## top) where the builder left them open. There is no water butt and no watched door leaf: the footprint is the lot.
+func _build_m4(opts: Dictionary, ctx: Dictionary, t0: int) -> ValleyMatterSite:
+	var g: Dictionary = Craft.new().grow_structure(kind, plan_seed, ctx)
+	timings["prefab"] = Time.get_ticks_msec() - t0
+	vol = g.vol
+	pal = vol.get_meta(&"m4_palette")
+	var meta: Dictionary = g.meta
+	var lot := Vector3i(int(meta.lot[0]), int(meta.lot[1]), int(meta.lot[2]))
+	var gy := int(meta.gy)
+	ground_y = gy
+	var tc := Time.get_ticks_msec()
+	var dirt: Array = pal.groups.get(&"dirt", pal.groups.get(&"soil", [1]))
+	var grass: Array = pal.groups.get(&"grass", dirt)
+	var size := vol.get_size()
+	var data := vol.get_data()
+	var layer := size.x * size.z
+	for y in gy:
+		var fill := int(grass[0]) if y == gy - 1 else int(dirt[0])
+		var base := y * layer
+		for i in layer:
+			if data[base + i] == 0:
+				data[base + i] = fill
+	vol.set_data(data)
+	timings["compose"] = Time.get_ticks_msec() - tc
+	if meta.has("door"):
+		door_anchor = Vector3(float(meta.door[0]), float(meta.door[1]), float(meta.door[2]))
+	else:
+		door_anchor = Vector3(size.x * 0.5, gy, size.z - 1)
+	footprint = {from = Vector3i(2, gy - 2, 2), to = Vector3i(lot.x + 1, gy + lot.y, lot.z + 1)}
+	_make_region(opts, Vector3(-float(lot.x + 4) * 0.5, -float(gy), -float(lot.z + 4) * 0.5))
+	return _finish(opts, t0)
 
 
 ## Ground everywhere below the prefab's ground line (dirt, grass on top), the prefab copied in whole rows over it.
@@ -214,6 +268,22 @@ func _find_door(shift_x: int) -> void:
 	door = {} if hi.x < lo.x else {from = lo, to = hi}
 
 
+## Lets go of the closures that tie the site to itself and to its host (the deed sink, the bodies' position getters,
+## the watch's signal connections), so the site and its MatterSim are freed when the host drops it rather than
+## lingering to the end of the process (ws6b: a freed sim at exit corrupted the heap).
+func dispose() -> void:
+	if deeds != null:
+		deeds.sink = Callable()
+	if watch != null:
+		for sig: StringName in [&"route_opened", &"route_closed", &"building_damaged", &"fire_started", &"fire_out"]:
+			for c: Dictionary in watch.get_signal_connection_list(sig):
+				watch.disconnect(sig, c.callable)
+	if actors != null:
+		actors.bodies.clear()
+	if fire != null:
+		fire.responders.clear()
+
+
 # ------------------------------------------------------------------ frames
 
 func to_local(world_p: Vector3) -> Vector3:
@@ -228,8 +298,10 @@ func dir_to_local(world_d: Vector3) -> Vector3:
 	return xf.basis.inverse() * world_d
 
 
-## Local point at the door leaf's centre.
+## Local point at the door leaf's centre (an M4 structure: its builder's door anchor).
 func door_centre() -> Vector3:
+	if door.is_empty():
+		return region.cell_to_world(door_anchor + Vector3(0.5, 0.5, 0.5))
 	return region.cell_to_world(Vector3(door.from + door.to) * 0.5 + Vector3(0.5, 0.5, 0.5))
 
 

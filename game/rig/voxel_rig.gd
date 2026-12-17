@@ -10,7 +10,8 @@ extends Node3D
 ##   &"hips_offset": Vector3 metres (bob, crouch, sit), &"root_rot": Vector3 radians (whole-body lean/topple
 ##   about the feet), &"root_pivot": Vector3 metres (the point root_rot turns about; default the feet),
 ##   &"shoulder_r" / &"shoulder_l": Vector3 metres (the shoulder rolling toward a far grip, torso frame),
-##   &"gear_ik": Vector3 (x > 0.5: the left fist closes on the main weapon's "GripL" marker, if it has one;
+##   &"gear_ik": Vector3 (x: how far the left fist is on the main weapon's "GripL" marker, 1 = closed on it, in
+##                  between = on its way from the pose's own hand to it (combat-anim; was x > 0.5 = on), if it has one;
 ##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match;
 ##   z = voxels the main hand holds its weapon above the weapon's own grip: the item slides down through the
 ##   fist by that much, never more than the item's own meta `grip_slide_vox` (0 for all but a staff), so a
@@ -229,7 +230,7 @@ func _gear_ik(g: Vector3) -> void:
 	var carried := held(&"weapon_r")
 	if carried != null and carried.get_parent() == sockets.get(&"weapon_r", null):
 		carried.position = Vector3(0.0, 0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S)
-	if g.x > 0.5:
+	if g.x > 0.001:
 		var main := held(&"weapon_r")
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
@@ -243,7 +244,18 @@ func _gear_ik(g: Vector3) -> void:
 			while z > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, 0, z)) > limit:
 				z -= 0.5 * S
 			grip.position = Vector3(0, 0, maxf(z, minf(GRIP_MIN * S, z_full)))
-			reach(&"_l", grip.global_position, torso.global_transform * Vector3(0.35, -0.3, -0.2), FIST_DROP * S, 2.5 * S)
+			var target := grip.global_position
+			var pole := torso.global_transform * Vector3(0.35, -0.3, -0.2)
+			if g.x < 0.999:
+				# Partly on the haft (combat-anim: a hand letting go or taking it again, a stance blend): the fist
+				# goes part of the way from where the pose put it to the grip, the elbow likewise, so the hand
+				# travels instead of jumping on and off.
+				var hand_l := bones[&"hand_l"] as Node3D
+				var elbow := (bones[&"lower_arm_l"] as Node3D).global_position
+				var fk_fist := hand_l.global_position + (hand_l.global_position - elbow).normalized() * FIST_DROP * S
+				target = fk_fist.lerp(target, g.x)
+				pole = elbow.lerp(pole, g.x)
+			reach(&"_l", target, pole, FIST_DROP * S, 2.5 * S)
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):

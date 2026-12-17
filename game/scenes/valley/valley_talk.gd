@@ -22,6 +22,10 @@ const ACCEPT_LABEL := "I'll take it on."
 
 var host: Node = null
 var _offer: Dictionary = {}          # Person id -> the notice row they asked about this conversation
+## talk-face: the held resident's pose while they stand facing the player (restored when they go back to work).
+var _held_eid := 0
+var _held_pose: StringName = &""
+var _held_activity := ""
 
 
 static func of(valley: Node) -> ValleyTalk:
@@ -237,3 +241,94 @@ func interact_from_player() -> bool:
 	var p: Node3D = pa
 	var yaw := float(p.get(&"face_yaw"))
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
+
+
+# ------------------------------------------------------------------ talk-face: stop, face the player, resume
+
+## The resident key of Person `npc` (a conversation opened by id: tests, the frames tool).
+func _resident_key(npc: int) -> String:
+	var st := _store()
+	if st == null:
+		return ""
+	return String((st.get(&"extra") as Dictionary).get(npc, {}).get("key", ""))
+
+
+func _player_body() -> Node3D:
+	if host == null or not is_instance_valid(host):
+		return null
+	var w: Variant = host.get(&"world")
+	if w != null and is_instance_valid(w):
+		var ps: Variant = (w as Object).get(&"players")
+		if ps is Array:
+			for p_v: Variant in (ps as Array):
+				if p_v is RigActor and is_instance_valid(p_v) and (p_v as RigActor).slot == player_slot:
+					return p_v as Node3D
+	var pa: Variant = host.get(&"player_actor")
+	return pa as Node3D if (pa != null and is_instance_valid(pa)) else null
+
+
+## The talk's share of ValleyResidents.external_hold for `eid`: {"talk": {slot: true}}, so two players talking to the
+## same resident share one hold. Any other value is another holder's (the bucket crew, the watch's pursuit).
+static func _talk_slots(r: ValleyResidents, eid: int) -> Dictionary:
+	var v: Variant = r.external_hold.get(eid, null)
+	if v is Dictionary and (v as Dictionary).get("talk", null) is Dictionary:
+		return (v as Dictionary)["talk"] as Dictionary
+	return {}
+
+
+func _hold_begin() -> bool:
+	var r := _residents()
+	var a := r.agent(held_key) if r != null else null
+	if a == null:
+		return false
+	if r.external_hold.has(a.eid) and _talk_slots(r, a.eid).is_empty():
+		return false                 # the bucket crew or the watch has them: they are not ours to stop
+	if not r.external_hold.has(a.eid):
+		r.external_hold[a.eid] = {"talk": {}}
+	_talk_slots(r, a.eid)[player_slot] = true
+	_held_eid = a.eid
+	_held_activity = a.activity
+	_held_pose = a.pose_kind
+	a.speed_now = 0.0
+	if not a.seated:
+		a.pose_kind = &""            # they put down the work to talk
+	return true
+
+
+func _hold_tick(dt: float) -> void:
+	var r := _residents()
+	var a := r.agent(held_key) if r != null else null
+	if a == null or not _talk_slots(r, _held_eid).has(player_slot):
+		_held_eid = 0                # another holder took them over (the watch's pursuit): leave them be
+		held_key = ""
+		return
+	a.speed_now = 0.0
+	# Two players talking to one resident: the lowest slot is faced.
+	var slots := _talk_slots(r, _held_eid).keys()
+	slots.sort()
+	if int(slots[0]) != player_slot or a.seated:
+		return
+	var p := _player_body()
+	if p == null:
+		return
+	var want := ResidentTalk.yaw_toward(a.pos, p.global_position)
+	a.yaw = wrapf(ValleyResidents._turn(a.yaw, want, FACE_TURN_RAD_S * dt), -PI, PI)
+
+
+func _hold_end() -> void:
+	var r := _residents()
+	if r == null or not is_instance_valid(r) or _held_eid == 0:
+		_held_eid = 0
+		return
+	var slots := _talk_slots(r, _held_eid)
+	if slots.has(player_slot):
+		slots.erase(player_slot)
+		if slots.is_empty():
+			r.external_hold.erase(_held_eid)
+		var a := r.agent(held_key)
+		if a != null and slots.is_empty():
+			a.speed_now = 0.0
+			# Back to the work they put down, unless the schedule moved them on while they talked.
+			if a.pose_kind == &"" and a.activity == _held_activity and not a.seated:
+				a.pose_kind = _held_pose
+	_held_eid = 0

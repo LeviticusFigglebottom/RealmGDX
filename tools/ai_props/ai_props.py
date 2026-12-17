@@ -29,6 +29,7 @@ if HERE not in sys.path:
 
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
+import aip_mounts  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
@@ -72,6 +73,10 @@ SHEETS = [
     ("cart_raided", "Raided cart by the verge, and the escorted cart's pennant", [
         ("raided cart (cart_body_raided + cart_wheel + cart_wheel_broken)", "cart_raided"),
         ("escorted cart (cart + cart_pennant on the front right stave)", "cart_escorted"), "cart_pennant"]),
+    # The rider's horse and Harrow's Stable (aip_mounts.py, docs/slice/prod-mount/README.md).
+    ("horse", "Bramble, the bay riding mare (horse_*)", ["horse_stand", "horse_walk_a", "horse_walk_b", "horse_trot_a", "horse_trot_b",
+                                                       "horse_canter_a", "horse_canter_b", "horse_run_a", "horse_run_b", "horse_graze"]),
+    ("st_stable", "Harrow's Stable: two stalls, trough, hitching rail (belorgard_stable)", ["stable"]),
     # The valley's waystones as standing stones (aip_waystones.py, docs/slice/polish-r4/README.md).
     ("waystones", "Waystones: guild, cathedral, wayfarers, assize, physick (ValleyWaystoneStones)", sorted(aip_waystones.WAYSTONES)),
 ]
@@ -85,6 +90,7 @@ def build_all():
     models.update(aip_animals.build())
     models.update(aip_things.build())
     models.update(aip_stations.build())
+    models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models
 
@@ -99,6 +105,7 @@ def all_assemblies():
 def all_placed():
     out = dict(aip_stations.PLACED)
     out.update(aip_waystones.PLACED)
+    out.update(aip_mounts.PLACED)
     return out
 
 

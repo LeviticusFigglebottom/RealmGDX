@@ -114,6 +114,8 @@ var _dark_dread_override := false
 var _last_near_hearth := false
 var _last_deed := "burn_granary"
 var _ready_done := false
+var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
+var _load_t := 0
 var _torn_down := false
 var _hud_accum := 0.0
 var _hud_last_sig := ""
@@ -127,6 +129,10 @@ var _equipped_world_shield: Node3D = null
 var _equipped_vm_weapon: Node3D = null
 var _parry_window_t := 0.0
 var _was_blocking := false
+## b-combat-sys: the combat systems logic and its hooks (parry_success, stagger_*, telegraph_*, combo_step, ...)
+## for the feel and animation lanes; fed each frame by CombatSysLiveBridge (docs/slice/b-combat-sys/README.md).
+var combat_sys: CombatSys = null
+var _combat_sys_accum := 0.0
 var _hitstop_t := 0.0
 var _last_swing_id_resolved := -1
 var _bow_draw_t := 0.0
@@ -218,6 +224,11 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 		opts["chronicle_state_hash"] = String(session_config.get("state_hash", ""))
 	if session_config.has("history_years"):
 		opts["history_years"] = maxi(0, int(session_config["history_years"]))
+	# P5 creator: the character rides into the session's journey. Its purse and kit ride the background record
+	# (starting_coin crowns, starting_gear) into JourneyPurse.apply_background_start, the one start-coin path.
+	var creator := CreatorJourney.creator_from(session_config)
+	if not creator.is_empty():
+		opts["creator"] = creator.duplicate(true)
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
@@ -256,6 +267,8 @@ func journey_state() -> Dictionary:
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset
+		if session.journey.get("creator") is Dictionary:
+			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
 	return out
 
 
@@ -422,7 +435,20 @@ func _effective_saves_root() -> String:
 	return AutosaveManager.DEFAULT_SAVES_ROOT
 
 
+## P1 perf: the wall time of each _ready phase (ms), read by tools/visual_audit/door_perf.gd and load_phases.gd.
+var ready_timings: Dictionary = {}
+var _rt_last_us := 0
+
+
+func _rt_mark(phase: StringName) -> void:
+	var now := Time.get_ticks_usec()
+	if phase != &"":
+		ready_timings[phase] = (now - _rt_last_us) / 1000
+	_rt_last_us = now
+
+
 func _ready() -> void:
+	_rt_mark(&"")  # P1 perf: _ready phases
 	var launched_from_menu := return_to_menu_callback.is_valid() or not session_config.is_empty()
 	var args := OS.get_cmdline_user_args()
 	if not launched_from_menu:
@@ -438,6 +464,7 @@ func _ready() -> void:
 		return
 
 	_ProcessPriority.raise(args)
+	_load_t = Time.get_ticks_msec()
 	_init_input_and_prefs()
 
 	var raw_world_ov: Dictionary = session_config.get("overrides", {}) as Dictionary if session_config.get("overrides") is Dictionary else {}
@@ -445,6 +472,7 @@ func _ready() -> void:
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
 
+	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
 	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
@@ -467,13 +495,16 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
+	_load_mark("input_prefs_session_boot")
 
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
+	_load_mark("living_clock")
 	world = ValleyWorld.new()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
@@ -482,7 +513,9 @@ func _ready() -> void:
 		legacy_no_collision = _control_legacy,
 		build_dungeon = true,
 	})
+	_load_mark("world_build")
 
+	_rt_mark(&"world_build")  # P1 perf: _ready phases
 	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 
 	pillar_hub = _ValleyPillarHub.new()
@@ -508,18 +541,34 @@ func _ready() -> void:
 	wilderness_sites.visible = show_legacy_kiosk_props
 	add_child(wilderness_sites)
 	wilderness_sites.build_sites(world, build_legacy_vis)
+	_load_mark("hub_stations_encounters_sites")
 
+	_rt_mark(&"legacy_stations")  # P1 perf: _ready phases
 	_mount_combat_stack()
+	_rt_mark(&"combat_stack")  # P1 perf: _ready phases
+	_load_mark("combat_stack")
 	_mount_atmosphere_rig()
 	_ValleyClockHooks.bind_rig(self, living_clock)  # WS4: Chronicle ticks follow the sky clock
+	_rt_mark(&"atmosphere")  # P1 perf: _ready phases
+	_load_mark("atmosphere_rig")
 	_mount_audio_stack()
+	_rt_mark(&"audio")  # P1 perf: _ready phases
+	_load_mark("audio_stack")
 	_spawn_local_player()
+	_rt_mark(&"player")  # P1 perf: _ready phases
+	_load_mark("player")
 	_mount_autosave()
+	_rt_mark(&"autosave")  # P1 perf: _ready phases
 	_mount_hud_and_pause()
+	_rt_mark(&"hud_and_pause")  # P1 perf: _ready phases
+	_load_mark("autosave_hud_pause")
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	_rt_mark(&"binds")  # P1 perf: _ready phases
 	_mount_ai_stack()
+	_rt_mark(&"ai_stack")  # P1 perf: _ready phases
+	_load_mark("binds_ai_stack")
 	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
 		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
 		if not init_enc_st.is_empty():
@@ -528,22 +577,39 @@ func _ready() -> void:
 		var init_wild_st: Dictionary = session.last_voxel_state_summary["wilderness_sites_state"] as Dictionary
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
+	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
+	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
+	_rt_mark(&"flagon_door_opening")  # P1 perf: _ready phases
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
 	_sync_district_banner(true)
 	_sync_hud_weapon_bar()
+	_load_mark("economy_weather_quality")
 
 	if _sweep_mode:
 		AudioServer.set_bus_mute(0, true)
 
+	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
 		MouseCaptureOwner.gameplay(self, true, local_slot)
 		call_deferred(&"_ensure_live_mouse_captured")
+
+
+## b-load: closes one part of _ready (milliseconds since the last mark).
+func _load_mark(tag: String) -> void:
+	var now := Time.get_ticks_msec()
+	_load_timings[tag] = now - _load_t
+	_load_t = now
+
+
+## Milliseconds per part of _ready (input/session boot, clock, world build, mounts...), for load_phases.gd.
+func get_load_timings() -> Dictionary:
+	return _load_timings.duplicate()
 
 
 func _ensure_live_mouse_captured() -> void:
@@ -659,6 +725,7 @@ func prepare_for_teardown() -> void:
 			combat_encounters.get_parent().remove_child(combat_encounters)
 		combat_encounters.free()
 	combat_encounters = null
+	combat_sys = null
 	weapon_loadout = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
@@ -907,6 +974,7 @@ func _mount_hud_and_pause() -> void:
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
 	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
+	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
@@ -1186,6 +1254,7 @@ func _bind_hud_orchestrator() -> void:
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
 		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
 	hud_orchestrator.bind_world(ctx)
+	_bind_pad_pages()
 	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
 		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
 	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
@@ -1210,6 +1279,28 @@ func _bind_hud_orchestrator() -> void:
 			if hud != null:
 				hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		)
+
+
+## Lane b-pad: the hub's header buttons and its X / Y (R / F) keys open this slot's Chronicle Book and Worldline,
+## the gamepad's way to the pages F11 and F8 open.
+func _bind_pad_pages() -> void:
+	var host: PlayerScreensHost = hud_orchestrator.screens_host if hud_orchestrator != null else null
+	if host == null:
+		return
+	if not host.chronicle_book_requested.is_connected(_on_hub_book_requested):
+		host.chronicle_book_requested.connect(_on_hub_book_requested)
+	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
+		host.worldline_requested.connect(_on_hub_worldline_requested)
+
+
+func _on_hub_book_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_book()
+
+
+func _on_hub_worldline_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_worldline_ledger()
 
 
 func _refresh_orchestrator_context() -> void:
@@ -1315,7 +1406,8 @@ func _spawn_local_player() -> void:
 	glow.vertex_color_use_as_albedo = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
-	var hero_desc: Dictionary = GearLayers.hero_desc(GearLayers.kit_for_slot(local_slot))
+	# P5: the character the player made (journey.creator; today's soldier hero without one).
+	var hero_desc: Dictionary = CreatorJourney.hero_desc(session_config, local_slot, session)
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
@@ -1337,6 +1429,8 @@ func _spawn_local_player() -> void:
 		player_ctrl.cam.make_current()
 	if not player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.connect(_on_player_actor_executed)
+	if not player_actor.noise.is_connected(_on_player_actor_noise):
+		player_actor.noise.connect(_on_player_actor_noise)
 	_apply_active_weapon_loadout_to_player(false)
 	call_deferred(&"_ensure_live_mouse_captured")
 
@@ -1475,6 +1569,7 @@ func _process(dt: float) -> void:
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
 		_deeds_presenter().tick(dt)
+	ValleyOrientation.of(self).tick(dt)  # prod-quest: the orientation questline (card, journal, events)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -1546,6 +1641,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if hud != null:
 		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open)
+		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
@@ -2034,6 +2130,7 @@ func action_cycle_hamlet() -> void:
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
+	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
 	world.build_valley(session, _hamlet_idx, {
@@ -2091,9 +2188,11 @@ func hamlet_index_for(settlement_id: int) -> int:
 func action_rest_tavern() -> Dictionary:
 	if session == null:
 		return {"ok": false}
+	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
+	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")
@@ -2440,6 +2539,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
+	elif _action_pressed(event, &"toggle_help"):
+		if hud != null:
+			hud.toggle_help()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
@@ -2459,6 +2561,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
 		elif player_actor != null and player_actor.anim != null:
 			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+	elif _action_pressed(event, &"cast_touch"):
+		action_cast_spell_touch()        # ws6b: the touch form, on its own key (no longer H, which toggles the hints)
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -2495,6 +2599,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _mount_combat_stack() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
+		# P5 creator: a new journey starts with the discipline's weapons (a loaded save keeps its own loadout).
+		if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
+			var cr := CreatorJourney.creator_from(session_config, session)
+			if not cr.is_empty():
+				CreatorJourney.apply_loadout(weapon_loadout, cr)
+				CreatorRules.apply_to_session(session, local_slot, cr)
 
 	player_projectiles_root = Node3D.new()
 	player_projectiles_root.name = "PlayerProjectiles"
@@ -2506,6 +2616,7 @@ func _mount_combat_stack() -> void:
 	if weapon_trail_vfx.get_sparks_multimesh() != null:
 		weapon_trail_vfx.get_sparks_multimesh().visible = false
 
+	combat_sys = CombatSys.new(valley_seed)
 	combat_encounters = _ValleyCombatEncounters.new()
 	combat_encounters.name = "ValleyCombatEncounters"
 	add_child(combat_encounters)
@@ -2589,6 +2700,12 @@ func _apply_initial_graphics_quality() -> void:
 		else:
 			target_preset = _GraphicsQuality.HIGH
 	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
+
+
+## The hero's own noises the HUD answers: `winded` (an action refused for stamina) flashes the stamina groove.
+func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
+	if kind == &"winded" and hud != null:
+		hud.refuse_stamina()
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:
@@ -2867,6 +2984,7 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 		return {"hit": false}
 	var mv := weapon_loadout.get_active_moveset()
 	var step := weapon_loadout.advance_combo()
+	CombatSysLiveBridge.swing(combat_sys, local_slot, heavy, step)
 	var swing_mv := mv.duplicate(true)
 	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
 	var swing_dir := StringName(String(step.get("direction", "right")))
@@ -2941,6 +3059,7 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
 	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
+		player_actor.notify_contact(&"hit", feet + Vector3(0.0, 1.1, 0.0), String(res.get("target_id", "")))   # combat-anim beat
 		if combat_feel != null:
 			# Hit-stop (both sides hold the frame, spec 4.4 item 4), kick, shake, impact VFX, layered audio, knockback
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
@@ -3014,15 +3133,34 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 ## WS6 (R15): the valley's Flame, Tide and Storm on MatterSim. Built on first use; see valley_spell_caster.gd.
 var _spells: ValleySpellCaster = null
 var _fire_crew: ValleyFireCrew = null
+var _spells_selection: Dictionary = {}   # player_slot -> spell index, kept across a world rebuild
+
+
+## Frees the spell caster (its matter sites, views and fire crew belong to the world being replaced); the next
+## _valley_spells() builds a fresh one for the new world. Each slot keeps its chosen spell.
+func _drop_valley_spells() -> void:
+	if _spells != null and is_instance_valid(_spells):
+		_spells_selection = _spells.selection.duplicate()
+		for v: Variant in _spells.views.values():
+			if v is Node and is_instance_valid(v):
+				(v as Node).queue_free()   # the sites' views hang under the world, not the caster
+		_spells.views.clear()
+		remove_child(_spells)
+		_spells.queue_free()
+	_spells = null
+	_fire_crew = null
 
 
 func _valley_spells() -> ValleySpellCaster:
 	if _spells != null and is_instance_valid(_spells):
 		return _spells
-	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless"})
+	_spells = ValleySpellCaster.new().setup({visuals = DisplayServer.get_name() != "headless", async_step = true})
 	_spells.name = "ValleySpells"
+	for ps_v: Variant in _spells_selection:
+		_spells.selection[ps_v] = _spells_selection[ps_v]
 	add_child(_spells)
 	_spells.bind_session(session)
+	_bind_spells_ws6b(_spells)
 	if world != null and world.landscape != null and world.landscape.site_plan != null:
 		_spells.plan_sites = world.landscape.site_plan.sites
 		_spells.view_parent = world
@@ -3041,8 +3179,61 @@ func _valley_spells() -> ValleySpellCaster:
 			hud.show_toast("Spell: %s" % spell_name))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
-			hud.show_toast("The spell fizzles: %s." % why))
+			hud.show_toast(ValleySpellCaster.refusal_line(why)))
 	return _spells
+
+
+## ws6b: the caster's live wiring (docs/slice/ws6b/README.md). ws5's deed presenter hears every matter deed (a fire at
+## the tithe granary is the granary's arson), the town chunk stops drawing a building while its MatterSim site is live,
+## the matter steps on a worker thread with the budgets.json degrade ladder, and the spell HUD goes on this slot's
+## WorldHudOrchestrator.
+func _bind_spells_ws6b(sp: ValleySpellCaster) -> void:
+	sp.deed_sink = _deeds_presenter().on_matter_deed
+	sp.eye_fn = func() -> Vector3:
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		return cam.global_position if cam != null else (player_actor.global_position if player_actor != null else Vector3.ZERO)
+	if world != null and world.overworld != null:
+		var draw := ValleySiteDraw.new()
+		draw.name = "ValleySiteDraw"
+		sp.add_child(draw)
+		draw.bind(world.overworld, sp)
+	sp.ladder_changed.connect(func(rung_id: String, _info: Dictionary) -> void:
+		if hud != null and rung_id == "overload":
+			hud.show_toast("The air is thick with fire: new flames gutter out."))
+	_mount_spell_hud(sp)
+
+
+## ws6b: the spell HUD for this slot (selected substance, cast keys from the input map), on the HUD orchestrator.
+var spell_hud: ValleySpellHud = null
+
+
+func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
+	if hud_orchestrator == null or not is_instance_valid(hud_orchestrator):
+		return null
+	if spell_hud == null or not is_instance_valid(spell_hud):
+		spell_hud = ValleySpellHud.new()
+	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
+		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
+	spell_hud.mount_on(hud_orchestrator)
+	return spell_hud
+
+
+## Casts the slot's touch spell (kindle, douse, spark) at arm's reach toward the crosshair, staff in hand.
+func action_cast_spell_touch() -> Dictionary:
+	if player_actor == null or weapon_loadout == null:
+		return {"ok": false}
+	if String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+		if player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+		return {"ok": false, "why": "no staff in hand"}
+	var shot := _solve_shot(34.0, 0.0, 0.4)
+	var from: Vector3 = shot["muzzle"]
+	var to: Vector3 = shot["aim_point"]
+	var reach := minf(from.distance_to(to), 1.5)
+	var res := _valley_spells().cast(local_slot, from, from + (to - from).normalized() * reach, true)
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
+	return res
 
 
 ## Selects the slot's spell: 0 Flame, 1 Tide, 2 Storm; -1 cycles to the next.
@@ -3117,10 +3308,18 @@ func _set_bow_rig_draw(amount: float) -> void:
 			w.call(&"set_draw_amount", amount)
 
 
+const SPELL_GESTURES := {"fire": &"flame", "water": &"tide", "charge": &"storm"}
+
+
 func _set_staff_rig_charge(amount: float) -> void:
 	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
 		if w != null and is_instance_valid(w) and w.has_method(&"set_charge_amount"):
 			w.call(&"set_charge_amount", amount)
+	# combat-anim: the body's charge and the selected spell's gesture (Flame thrust, Tide sweep, Storm raise).
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.anim != null:
+		player_actor.anim.cast_charge = amount
+		if amount > 0.0:
+			player_actor.anim.spell_gesture = SPELL_GESTURES.get(_valley_spells().element_of(local_slot), &"flame")
 
 
 func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
@@ -3148,13 +3347,10 @@ func _tick_live_combat(dt: float) -> void:
 		CombatProfiles.bind(fsm, active_arch, view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
-	if is_blocking and not _was_blocking:
-		_parry_window_t = CombatProfiles.parry_window_sec(active_arch, prof, player_actor.stance)
+	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	_was_blocking = is_blocking
-	if _parry_window_t > 0.0:
-		_parry_window_t = maxf(0.0, _parry_window_t - dt)
-	if not is_blocking:
-		_parry_window_t = 0.0
 
 	if player_actor.anim != null:
 		player_actor.anim.shield_raised = is_blocking and has_shield
@@ -3268,6 +3464,7 @@ func _tick_combat_feedback(dt: float) -> void:
 				float(row.get("height", 1.7)), row.get("node", null) as Node3D)
 			# One audio tell at the start of each windup (P3: CombatFeelHooks plays it, by the attack's weight).
 			if not _telegraph_cued.has(id):
+				CombatSysLiveBridge.telegraph(combat_sys, local_slot, row)
 				_telegraph_cued[id] = true
 				if combat_feel == null and audio_bridge != null and is_instance_valid(audio_bridge):
 					audio_bridge.on_weapon_swing(&"blade", feet, bool(row.get("heavy", false)), local_slot, 0)
@@ -3290,6 +3487,10 @@ func _tick_combat_feedback(dt: float) -> void:
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
+	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
+		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
+	if hud != null and player_actor != null and is_instance_valid(player_actor) and player_actor.vitals != null:
+		hud.set_combat_stamina(float(player_actor.vitals.stamina) / maxf(1.0, float(player_actor.vitals.max_stamina)))
 	# Target bar: the locked target's name and health stay up for as long as the lock holds.
 	if locked and hud != null:
 		_target_bar_t -= dt
@@ -3400,6 +3601,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 
 func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	last_enemy_attack_event = event_info.duplicate(true)
+	CombatSysLiveBridge.report(combat_sys, local_slot, event_info)
 	var res := String(event_info.get("result", ""))
 	var at: Vector3 = event_info.get("spark_pos", event_info.get("hit_pos", Vector3.ZERO))
 	if at == Vector3.ZERO and player_actor != null:

@@ -52,11 +52,15 @@ Settings > Controls, and a gamepad works too.
       keep the seed you are offered or roll another. "Advanced" opens the
       world rules and lets you watch the realm's history unfold before you
       enter it. "Begin Journey" on this page starts at once.
-    Step 2, Where you begin: choose your settlement and your background, the
-      life you led before the road brought you here.
+    Step 2, Where you begin: choose your settlement.
+    Step 3, Who you are: your face and figure (turn the figure, or begin
+      from one of the ready faces or Randomise), the road that brought you
+      here in four choices, and how you fight: blade, bow, staff, or blade
+      and spell. Each says what it gives you. Name yourself on the last page.
     Begin Journey: the realm is written, and you are written into it. You
       begin in the settlement you chose, and somebody there already knows
-      your face. At the Sunken Flagon you will learn who, and why.
+      your face. At the Sunken Flagon you will learn who, and why; or meet
+      them in the village and hear it from their own lips.
 
   ARRIVAL
     You arrive in the Living Valley as evening falls, two days before a
@@ -72,6 +76,20 @@ Settings > Controls, and a gamepad works too.
     stalls, the watch on its rounds, folk walking home at dusk. Watch long
     enough and you will learn who goes where, and when.
 
+    - The people themselves: walk up to anyone out and about and press E
+      while you face them. They stop what they are doing, turn to you, and
+      talk; when you take your leave they go back about their day. The
+      folk of Belorgard Hamlet will talk with you the same way. Ask
+      them about the village, its people, prices, rumours, or simply pass
+      the time. Each has a way of their own, and someone who has met you
+      before (or has heard of you) will say so. A rumour comes with its
+      source: you will hear who told them. Some have work to give; when
+      they ask for help, "I'll take it on." writes the task into your
+      Journal (J), with the time it has left.
+    - In conversation, choose what to say by its number (1 to 9), or move
+      through the choices with the arrow keys or W and S and say it with
+      Enter or Space. With a gamepad, the d-pad moves and A chooses; B, Esc
+      or Tab bids farewell.
     - The smithy yard: press E near it to take a day's work at the forge
       for a few coppers. At the anvil itself, E opens the farrier's trade.
     - The training yard: Ser Aldric of Belorgard will spar with you (E).
@@ -150,7 +168,8 @@ Settings > Controls, and a gamepad works too.
       you as a notice.
     - What you do becomes a deed. If someone sees you kill, steal or set a
       fire, they cry out, and word spreads through the village and the
-      market. One of the watch takes up your warrant and comes to find you:
+      market, and into what people say to you the next day. One of the
+      watch takes up your warrant and comes to find you:
       pay the fine, go quietly to the cells, or resist. Kindness travels
       too.
     - The Chronicle (L) shows what the valley remembers. The Chronicle book
@@ -158,14 +177,18 @@ Settings > Controls, and a gamepad works too.
       followed from your deeds, and why.
 
   MAGIC
-    Spells need a staff in hand. With a staff, G casts a bolt and H a touch
-    spell; 5, 6 and 7 choose Flame, Tide or Storm. Fire spreads through dry
-    wood and thatch, water puts it out, and a storm finds whatever is wet.
-    The valley knows who started a fire.
+    Spells need a staff in hand. With a staff, G casts a bolt and Caps Lock a
+    touch spell; 5, 6 and 7 choose Flame, Tide or Storm. While the staff is in
+    hand, the lower right corner shows the three substances, the one you have
+    chosen marked with a diamond, and your keys for casting. Fire spreads
+    through dry wood and thatch, water puts it out, and a storm finds whatever
+    is wet. The valley knows who started a fire, the tithe granary's most of
+    all. A great fire can outrun the realm itself: it burns slower, and new
+    flames gutter out until it dies down.
 
-    The touch spell answers only in the Sunken Flagon for now: there, H
-    casts it, and no staff is needed. In the valley, choose your substance
-    with 5, 6 or 7 and cast it with G.
+    The touch spell reaches only an arm's length: kindle a wick, douse a
+    flame, spark a wet hinge. In the Sunken Flagon, Caps Lock casts it with
+    no staff in hand.
 
   TRADE, GEAR AND CRAFT
     You set out with an arming sword in your satchel. Your Inventory (I),
@@ -218,12 +241,10 @@ Settings > Controls, and a gamepad works too.
 
   MAGIC
     G                   Cast a bolt (staff in hand)
-    H                   Cast a touch spell (staff in hand)
+    Caps Lock           Cast a touch spell (staff in hand)
     5 6 7               Flame, Tide, Storm
-    Tab (hold)          Spell and belt wheel (in the Sunken Flagon)
-
-    In the valley the touch spell does not answer yet; H casts it in the
-    Sunken Flagon.
+    Tab (hold)          Spell and belt wheel (in the Sunken Flagon);
+                        in the valley a tap picks the next substance
 
   THE WORLD
     E                   Use, talk, open, take

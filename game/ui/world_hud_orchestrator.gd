@@ -63,6 +63,7 @@ const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const UiArtT := preload("res://ui/kit/ui_art.gd")
 const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
+const HudLayoutT := preload("res://ui/kit/hud_layout.gd")
 const InteractionCardT := preload("res://ui/interaction_card.gd")
 ## Codex, atlas and notice board share one window size (docs/UI_GODOT_AUDIT_SPEC.md 3.7): the world stays visible round it.
 const SURFACE_WINDOW_MAX := Vector2(1180.0, 780.0)
@@ -2662,11 +2663,14 @@ func _layout_hud() -> void:
 	var cal_visible: bool = calendar_hud != null and calendar_hud.visible
 	if calendar_hud != null:
 		var cal_min: Vector2 = calendar_hud.get_combined_minimum_size()
-		var cal_w: float = minf(maxf(cal_min.x, clampf(vs.x * 0.2, 260.0, 320.0)), frame.size.x)
-		var cal_h: float = maxf(cal_min.y, 96.0)
-		calendar_hud.position = Vector2(frame.end.x - cal_w, frame.position.y)
+		# The clock slot of the one HUD layout (HudLayout `clock`, top of the right column).
+		var clock_r: Rect2 = HudLayoutT.region(HudLayoutT.CLOCK, vs)
+		var cal_w: float = minf(maxf(cal_min.x, clampf(vs.x * 0.2, 260.0, 320.0)), clock_r.size.x)
+		var cal_h: float = minf(maxf(cal_min.y, 96.0), clock_r.size.y)
+		calendar_hud.position = Vector2(clock_r.end.x - cal_w, clock_r.position.y)
 		calendar_hud.size = Vector2(cal_w, cal_h)
 		calendar_hud.rotation = 0.0
+		HudLayoutT.tag(calendar_hud, HudLayoutT.CLOCK)
 		if cal_visible:
 			cal_bottom = calendar_hud.position.y + cal_h
 
@@ -2691,12 +2695,13 @@ func _layout_hud() -> void:
 
 	# 2. NoticeToastBar: its own layout hangs it from the frame's top-right; push it under the calendar / perf
 	#    readout only when one of them is showing.
+	# The toasts have their own region under the clock (HudLayout `toasts`); the bar places its stack there itself.
+	# A developer readout (perf telemetry) may push them down; nothing a player sees does.
 	if notice_toast_bar != null:
-		var toast_stack := notice_toast_bar.get_node_or_null("ToastStack") as Control
-		var default_toast_top: float = toast_stack.position.y if toast_stack != null else frame.position.y
 		var y_offset: float = 0.0
-		if right_col_bottom > frame.position.y:
-			y_offset = maxf(0.0, right_col_bottom + 12.0 - default_toast_top)
+		var toasts_top: float = HudLayoutT.region(HudLayoutT.TOASTS, vs).position.y
+		if right_col_bottom > toasts_top and perf_telemetry_hud != null and perf_telemetry_hud.is_hud_visible():
+			y_offset = right_col_bottom + 12.0 - toasts_top
 		notice_toast_bar.position = Vector2(0.0, y_offset)
 		notice_toast_bar.rotation = 0.0
 
@@ -2732,7 +2737,7 @@ func _layout_hud() -> void:
 		_season_hud_host.rotation = 0.0
 		calendar_season_hud.rotation = 0.0
 
-	# 6. The onboarding hint lays itself out bottom-left of the HUD frame, above the vitals (onboarding_overlay.gd).
+	# 6. The onboarding card lays itself out in its HudLayout region (left column, above the vitals).
 
 
 ## The sky line's ground: the HUD wash, tinted for an omen. Art, not a bordered panel.

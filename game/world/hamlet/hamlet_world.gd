@@ -16,12 +16,21 @@ const S := 1.0 / 16.0
 const CHUNK := 64
 ## Visual mesh tiles (voxels). WS9: 64-vox (4 m) tiles made ~570 meshes, each drawn once per pass and once per
 ## shadow split (~3,650 of the hamlet's ~5,800 draw calls); 256-vox (16 m) tiles are 16x fewer. Collision keeps CHUNK.
-const VIS_CHUNK := 256
+## WS9b: 512-vox (32 m) tiles, which no longer cast (world/shadow_proxy.gd): each one's sway twin is drawn once per
+## sun split, so fewer, larger tiles. The solid voxels cast through SHADOW_AREA soups made from the collision chunks.
+const VIS_CHUNK := 512
+## Solid-voxel shadow casters (voxels a side): the collision chunks' greedy face soup merged per area (~550k
+## position-only triangles for the whole hamlet against 11.7M visual ones), each drawn once per sun split.
+const SHADOW_AREA := 1024
+## Tiles meshed at once (WS9b): a 32 m tile's mesh is ~1/12 of the hamlet's 33M vertices and is held three times
+## while it commits, so at most two are in flight (peak memory; the census runs on shared 16 GB boxes).
+const BUILD_TASKS := 2
 const WALL_T := 1.0
 const KILL_BELOW := 4.0
 const UNDER_GROUND := 1.0
 const CollisionStreamT := preload("res://actors/player/collision_stream.gd")
 const FallNetT := preload("res://actors/player/fall_net.gd")
+const ShadowProxyT := preload("res://world/shadow_proxy.gd")
 
 var hamlet: Dictionary = {}
 var volume: VoxelVolume
@@ -315,7 +324,7 @@ func build_visuals(mat: Material, glow: Material, rect := Rect2i()) -> void:
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
 		var cr := chunks[i]
 		meshes[i] = vol.build_mesh(cr.position, cr.end, S, off_v),
-		chunks.size(), -1, true, "hamlet visuals")
+		chunks.size(), BUILD_TASKS, true, "hamlet visuals")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	for i in meshes.size():
 		var m: ArrayMesh = meshes[i]
@@ -325,7 +334,66 @@ func build_visuals(mat: Material, glow: Material, rect := Rect2i()) -> void:
 		mi.mesh = m
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
+		ShadowProxyT.visual_only(mi)
 		_vis_root.add_child(mi)
+		var twin := ShadowProxyT.sway_twin(m, mat)
+		if twin != null:
+			_vis_root.add_child(twin)
+	_build_shadow_soups(r)
+
+
+## WS9b: the solid voxels' shadow casters, one per SHADOW_AREA, from the collision chunks' face soups (the same
+## greedy faces the bodies collide with; a chunk without collision yet is built here on the workers).
+func _build_shadow_soups(r: Rect2i) -> void:
+	var areas: Array[Rect2i] = []
+	for z in range(r.position.y, r.end.y, SHADOW_AREA):
+		for x in range(r.position.x, r.end.x, SHADOW_AREA):
+			areas.append(Rect2i(x, z, mini(SHADOW_AREA, r.end.x - x), mini(SHADOW_AREA, r.end.y - z)))
+	var faces: Array = []
+	faces.resize(areas.size())
+	var missing: Array = []        # [area index, Rect2i] built on the workers
+	for i in areas.size():
+		var a := areas[i]
+		var soups: Array = []
+		if a.position.x % CHUNK != 0 or a.position.y % CHUNK != 0 or a.size.x % CHUNK != 0 and a.end.x != nx \
+				or a.size.y % CHUNK != 0 and a.end.y != nz:
+			missing.append([i, a])
+			faces[i] = soups
+			continue
+		for cz in range(a.position.y / CHUNK, ceili(float(a.end.y) / CHUNK)):
+			for cx in range(a.position.x / CHUNK, ceili(float(a.end.x) / CHUNK)):
+				var k := Vector2i(cx, cz)
+				if stream != null and stream.chunk_ready(k):
+					soups.append(_chunk_faces(k))
+				else:
+					var lo := k * CHUNK
+					missing.append([i, Rect2i(lo, Vector2i(CHUNK, CHUNK))])
+		faces[i] = soups
+	if not missing.is_empty():
+		var built: Array = []
+		built.resize(missing.size())
+		var vol := volume
+		var off_v := off
+		var g := WorkerThreadPool.add_group_task(func(j: int) -> void:
+			var rr: Rect2i = missing[j][1]
+			built[j] = vol.build_collision(rr.position, rr.end, S, off_v),
+			missing.size(), -1, true, "hamlet shadow soups")
+		WorkerThreadPool.wait_for_group_task_completion(g)
+		for j in missing.size():
+			(faces[int(missing[j][0])] as Array).append(built[j])
+	for i in areas.size():
+		var m := ShadowProxyT.soup_mesh(ShadowProxyT.merge_faces(faces[i]))
+		if m != null:
+			_vis_root.add_child(ShadowProxyT.soup_instance(m, "ShadowSoup_%d" % i))
+
+
+## The collision face soup of a built 64-vox chunk (empty if it has no faces).
+func _chunk_faces(k: Vector2i) -> PackedVector3Array:
+	var body: StaticBody3D = stream._bodies.get(k)
+	if body == null or body.get_child_count() == 0:
+		return PackedVector3Array()
+	var shape := (body.get_child(0) as CollisionShape3D).shape as ConcavePolygonShape3D
+	return shape.get_faces() if shape != null else PackedVector3Array()
 
 
 ## Warm interior hearth / loft lantern lighting + outdoor porch & green lantern pools.
