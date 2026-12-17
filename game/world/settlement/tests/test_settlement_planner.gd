@@ -225,6 +225,32 @@ func _run() -> void:
 				if String((p.get("style", {}) as Dictionary).get("culture", "")) == "fjordfolk":
 					styled += 1
 	_ok(String(told.settlement_recs[0]["culture"]) == "fjordfolk" and styled == structures and structures > 0, "a Chronicle culture is obeyed: %d of %d buildings styled fjordfolk" % [styled, structures])
+	var big := _design(1, {}, SettlementPlanner.knobs_from({"settlement.size_distribution": "few_large"}))
+	var small := _design(1, {}, SettlementPlanner.knobs_from({"settlement.size_distribution": "many_small"}))
+	var nb := 0
+	var ns := 0
+	for k2 in big.settlement_recs.size():
+		nb += (big.settlement_recs[k2]["buildings"] as Array).size()
+		ns += (small.settlement_recs[k2]["buildings"] as Array).size()
+	_ok(nb > ns, "settlement.size_distribution: few_large %d buildings, many_small %d" % [nb, ns])
+	_ok(int(SettlementPlanner.knobs_from({"settlement.max_tier": "hamlet"})["max_wealth"]) == 0 and int(SettlementPlanner.knobs_from({})["max_wealth"]) == 3, "settlement.max_tier maps to the wealth cap")
+	# The biome: every building is styled by its own hamlet's biome, and a colder valley changes it.
+	var cold := _design(1, {"world.climate": "frozen"})
+	var bio_ok := true
+	var changed := 0
+	for dd: RegionDesign in [d1, cold]:
+		for st5: Dictionary in dd.sites:
+			for p2: Dictionary in st5["parts"]:
+				if p2.has("style"):
+					var rec2: Dictionary = {}
+					for rr: Dictionary in dd.settlement_recs:
+						if String(rr["id"]) == String(st5["settlement"]):
+							rec2 = rr
+					bio_ok = bio_ok and String(p2["style"]["biome"]) == String(rec2.get("biome", "?")) and String(rec2.get("biome", "")) == dd.biome_at((rec2["pos"] as Vector2).x, (rec2["pos"] as Vector2).y)
+	for k3 in mini(d1.settlement_recs.size(), cold.settlement_recs.size()):
+		if String(d1.settlement_recs[k3]["biome"]) != String(cold.settlement_recs[k3]["biome"]):
+			changed += 1
+	_ok(bio_ok and changed > 0, "buildings follow their hamlet's biome; world.climate frozen changes %d hamlet biome(s) (%s)" % [changed, str(cold.settlement_recs.map(func(x: Dictionary) -> String: return String(x["biome"])))])
 	# ---- 5 cost
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
 	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)

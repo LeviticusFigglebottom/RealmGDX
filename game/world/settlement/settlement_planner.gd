@@ -101,6 +101,62 @@ static func cultures() -> Array:
 	return out
 
 
+# ------------------------------------------------------------------ a journey's inputs
+
+const MAX_TIER_WEALTH := {"hamlet": 0, "village": 1, "town": 2, "city": 3, "metropolis": 3}
+const SIZE_SCALE := {"many_small": 0.75, "balanced": 1.0, "few_large": 1.3, "one_metropolis": 1.15}
+
+
+## The settlement settings the planner obeys, from New Journey overrides (schema keys) over the schema's defaults:
+## {rural_spread, identity_strength, max_wealth, size}.
+static func knobs_from(overrides: Dictionary) -> Dictionary:
+	var get_k := func(k: String, dflt: Variant) -> Variant: return overrides.get("settlement." + k, dflt)
+	return {
+		"rural_spread": clampf(float(get_k.call("rural_spread", 1.0)), 0.0, 2.0),
+		"identity_strength": clampf(float(get_k.call("identity_strength", 1.0)), 0.0, 2.0),
+		"max_wealth": int(MAX_TIER_WEALTH.get(String(get_k.call("max_tier", "city")), 3)),
+		"size": float(SIZE_SCALE.get(String(get_k.call("size_distribution", "balanced")), 1.0)),
+	}
+
+
+## The Chronicle's facts for the plan's settlements: {settlement id: {culture, prosperity, unrest, founding_reason}}.
+static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
+	var out := {}
+	if chronicle == null or not chronicle.has_method(&"get_settlements"):
+		return out
+	var ids: Array = (plan.get("inputs", {}) as Dictionary).get("settlement_ids", [])
+	var want := {}
+	for i: Variant in ids:
+		want[int(i)] = true
+	for st: Variant in chronicle.call(&"get_settlements"):
+		if not (st is Dictionary) or not want.has(int((st as Dictionary).get("id", 0))):
+			continue
+		var d: Dictionary = st
+		var f := {"prosperity": float(d.get("prosperity", 0.5)), "unrest": float(d.get("unrest", 0.0)),
+			"founding_reason": String(d.get("founding_reason", ""))}
+		if chronicle.has_method(&"get_site_descriptor"):
+			var sd: Variant = chronicle.call(&"get_site_descriptor", int(d["id"]))
+			if sd is Dictionary and (sd as Dictionary).has("culture"):
+				var ci := int((sd as Dictionary)["culture"])
+				if ci >= 0 and ci < HamletPlanAdapter.CULTURE_ORDER.size():
+					f["culture"] = String(HamletPlanAdapter.CULTURE_ORDER[ci])
+		out[int(d["id"])] = f
+	return out
+
+
+## What RegionPager.prepare hands the design for a journey: {facts, knobs}.
+static func journey_inputs(session: Object, plan: Dictionary) -> Dictionary:
+	var over := {}
+	var ch: Object = null
+	if session != null:
+		var c: Variant = session.get("chronicle")
+		ch = c if c is Object else null
+		var gs: Variant = session.get("game_session")
+		if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
+			over = (gs as Object).get("config_overrides")
+	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over)}
+
+
 # ------------------------------------------------------------------ geometry helpers (no trig)
 
 ## Point and unit tangent at arc length `s` along `poly` (clamped to its ends).
@@ -560,13 +616,17 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var gy := float(hm["ground_y"])
 	var wealth := int(pf["wealth"])
 	var pat: Dictionary = r["patterns"][String(pf["pattern"])]
+	var spread := clampf(float(knobs.get("rural_spread", 1.0)), 0.5, 2.0)
 	var cen: Dictionary = r["centres"][String(pf["centre"])]
 	var tr: Dictionary = pf["trade_rec"]
 	var lanes: Dictionary = r["lanes"]
 	var plots: Dictionary = r["plots"]
-	var spread := clampf(float(knobs.get("rural_spread", 1.0)), 0.5, 2.0)
 	var style := {"culture": String(pf["culture"]), "biome": String(hm.get("biome", "")), "wealth": wealth}
 	var sid := "settlement_%s" % String(hm["id"])
+	pat = pat.duplicate()
+	var size_k := clampf(float(knobs.get("size", 1.0)), 0.5, 1.5)
+	pat["arm_m"] = float(pat.get("arm_m", 60.0)) * spread * size_k   # rural_spread and size: a looser or larger place reaches farther
+	pat["ring_m"] = float(pat.get("ring_m", 20.0)) * spread
 	cx.streets = streets(design, hm, pat, float(lanes["half_width"]))
 	var lane_mat := int(F.Mat.get(String((lanes["ground"] as Array)[wealth]), F.Mat.DIRT))
 	# ---- the centre: an open pad of its ground, its pieces turned to face the first road.
@@ -606,6 +666,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var pop := int(hm.get("population", 0))
 	if pop > 0:
 		target = clampi(int(round(float(target) * clampf(float(pop) / 100.0, 0.6, 1.4))), 4, 22)
+	target = clampi(int(round(float(target) * clampf(float(knobs.get("size", 1.0)), 0.5, 1.5))), 4, 24)
 	var spacing := lerpf(float(pat["spacing"][0]), float(pat["spacing"][1]), float(wealth) / 3.0) * spread
 	var setback := lerpf(float(pat["setback"][0]), float(pat["setback"][1]), float(wealth) / 3.0)
 	var sides := int(pat.get("sides", 2))

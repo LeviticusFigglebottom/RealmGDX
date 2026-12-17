@@ -280,7 +280,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
-		region.prepare(landscape, world_seed_val, RegionDesign.plan_for(session, settlement_id, world_seed_val, opts))
+		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
+		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
 

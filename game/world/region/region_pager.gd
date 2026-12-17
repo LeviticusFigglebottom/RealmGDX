@@ -94,11 +94,13 @@ var _warm_task := -1                  # grows the sites' prefabs once the valley
 
 ## Opens the region round a prepared Belorgard: its design, and the strips of neighbour ground along its open borders
 ## (its own cells are untouched; only its edge meshes and edge collision nodes read the strips).
-func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}) -> void:
+func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, p_settle: Dictionary = {}) -> void:
 	var t0 := Time.get_ticks_usec()
 	bel = p_bel
 	seed_val = p_seed
 	design = RegionDesign.new()
+	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
+	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.setup(bel, seed_val, p_plan, use_native)
 	open_pages = design.open_pages()
 	stats["design_ms"] = design.setup_ms
