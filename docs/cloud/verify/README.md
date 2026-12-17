@@ -9,10 +9,10 @@ Integration merged: `0df08346` (merge commit on this branch, clean, no conflicts
 
 | Item | State |
 |---|---|
-| 1. Baseline on 0df08346: data_tools, overhaul_checks, core list | data_tools 56/56, overhaul exit 0; core (120 steps incl. the 4 new rows) running since 17:59 |
+| 1. Baseline on 0df08346: data_tools, overhaul_checks, core list | data_tools 56/56, overhaul exit 0; core (120 steps incl. the 4 new rows) running since 17:59, 40/120 at 18:41, 0 failures (box at load 8-13) |
 | 2. Cloud I's five suites in the CI tables | rows added to `tools/ci/run_godot_headless_ci.ps1` (4 core, grand_full_game_e2e full); timing and a second pass pending |
-| 2b. Which of the other suites outside CI deserve a row | static coverage ranking done (script in the report); timing runs of a shortlist pending |
-| 3. Script-error rule in both runners (F8) | code complete in .sh and .ps1 (one checker, `tools/script_error_check/`); allow-list list pending the baseline logs |
+| 2b. Which of the other suites outside CI deserve a row | static ranking done; 15 shortlisted suites queued twice each after the core run (chain3, logs in the session folder) |
+| 3. Script-error rule in both runners (F8) | code complete in .sh and .ps1 (one checker, `tools/script_error_check/`); Godot self-test running; allow-list list pending the baseline logs |
 | 4. shipped_cache_check on Linux | done on 0df08346: PASS, byte-identical (F13b) |
 | 5. PC tips + trial merge | trial merge done (F14: first-look x integration, inn_hud.gd); people delta 6/6 + data_tools 55/55; chain of creatures, scenes, izc7iu, weapons, combat-feel, perf running (tip.sh: integration + tip merged, data_tools, delta suites) |
 | 6. test_ride_pose on Linux | in the core run and the weapons delta |
