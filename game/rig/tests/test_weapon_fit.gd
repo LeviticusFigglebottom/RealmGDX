@@ -10,7 +10,7 @@ extends SceneTree
 ##   guard   on guard the shield's face looks at the threat within GUARD_DEG
 ##   rest    at rest and walking the shield's face is not edge-on to somebody in front (REST_DEG) and its top is up
 ##   draw    at full draw the arrow lies on the aim line, the string on the archer's side
-##   staff   the staff's head is up at rest, walking and on guard
+##   staff   the staff's head is up at rest, walking and on guard; a Flame cast ends with it at the threat (CAST_DEG)
 ##   ground  nothing held dips below the floor
 ##   cross   the weapon does not pass through the shield
 ## Clipping with the body is gear_clearance_probe's job.
@@ -24,6 +24,7 @@ const EDGE_DEG := 25.0
 const GUARD_DEG := 30.0
 const REST_DEG := 40.0            # beyond this a camera at the front quarter sees the board edge-on
 const AIM_DEG := 6.0
+const CAST_DEG := 45.0
 const TWO_EDGED: Array[String] = ["arming_sword", "bastard_longsword", "lucerne_warhammer", "ash_spear", "rondel_dagger"]
 const NO_EDGE: Array[String] = ["flanged_mace", "spell_staff"]
 const CUTS: Array[StringName] = [&"right", &"left", &"overhead"]
@@ -121,6 +122,7 @@ func _arm(actor: RigActor, arch: String, shield: String) -> Array:
 	actor.rig.hold(&"weapon_l", sh)
 	actor.anim.shield_raised = false
 	actor.anim.ready = true
+	actor.anim.spell_gesture = &"flame" if arch == "spell_staff" else &""
 	actor.vitals.stamina = actor.vitals.max_stamina
 	return [item, sh]
 
@@ -176,6 +178,11 @@ func _judge_swing(view: String, label: String, arch: String, dir: StringName, be
 		return
 	var b: Basis = best.basis
 	var v: Vector3 = best.vel
+	if arch == "spell_staff":
+		if dir == &"thrust":
+			var c := _deg((best.last as Basis).y, best.fwd)
+			_check(c <= CAST_DEG, view, "staff", "%s: head %.0f deg off the threat as the cast leaves (limit %.0f)" % [label, c, CAST_DEG])
+		return
 	if dir == &"thrust":
 		var d := _deg(b.y, v)
 		_check(d <= EDGE_DEG, view, "thrust", "%s: point %.0f deg off its motion (limit %.0f)" % [label, d, EDGE_DEG])
@@ -252,7 +259,9 @@ func _third_person(stage: Node3D) -> void:
 					var v := (now - was) / DT
 					was = now
 					if actor.fsm.state == ActionFSM.State.ACTIVE and (best.is_empty() or v.length() > (best.vel as Vector3).length()):
-						best = {vel = v, basis = item.global_transform.basis.orthonormalized()}
+						best = {vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}
+					if actor.fsm.state == ActionFSM.State.ACTIVE:
+						best.last = item.global_transform.basis.orthonormalized()
 					if i % 4 == 0:
 						low = minf(low, _low(item))
 						cross = cross or (sh != null and _crosses(item, sh))
@@ -348,7 +357,9 @@ func _first_person(stage: Node3D) -> void:
 						var v := (tip.global_position - was) / DT
 						was = tip.global_position
 						if actor.fsm.state == ActionFSM.State.ACTIVE and (best.is_empty() or v.length() > (best.vel as Vector3).length()):
-							best = {vel = v, basis = item.global_transform.basis.orthonormalized()}
+							best = {vel = v, basis = item.global_transform.basis.orthonormalized(), fwd = fwd}
+						if actor.fsm.state == ActionFSM.State.ACTIVE:
+							best.last = item.global_transform.basis.orthonormalized()
 						if actor.fsm.state == ActionFSM.State.IDLE:
 							break
 					_judge_swing("1p", "%s %s %s" % [name, "heavy" if heavy else "light", dir], arch, dir, best)

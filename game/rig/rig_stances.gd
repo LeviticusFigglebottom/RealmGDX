@@ -120,7 +120,7 @@ const STANCES := {
 ## arm here is only what a hand WITHOUT a string does (the rig's gear_ik takes the string when a bow is
 ## held): a salute beside the head that keeps any other item clear of it.
 const BOW_DRAWN := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 66, 0),
-	l = {fist = Vector3(8.6, 7.2, 4.6), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.985, 0.0, 0.17), out = Vector3(1.0, 0.0, 0.0)},
+	l = {fist = Vector3(8.6, 7.2, 4.6), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.961, 0.0, -0.276), out = Vector3(1.0, 0.0, 0.0)},
 	r = {fist = Vector3(-7.2, 7.4, 2.4), fwd = Vector3(-0.25, 0.93, -0.28), up = Vector3(-0.5, 0.0, -0.87)}}
 
 ## The nock (bow wind-up, before the draw): the string hand goes back to the quiver at the right hip, the body
@@ -131,7 +131,7 @@ const BOW_NOCK := {hips = Vector3(0, -30, 0), torso = Vector3(0, -26, 0), head =
 ## The loose: the string hand flies back past the right ear, open; the bow hand punches through and sags; the
 ## body stays side-on (the follow-through).
 const BOW_LOOSED := {hips = Vector3(0, -44, 0), torso = Vector3(0, -30, 0), head = Vector3(0, 66, 0),
-	l = {fist = Vector3(8.4, 6.5, 4.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.985, 0.0, 0.17), out = Vector3(1.0, 0.0, 0.0)},
+	l = {fist = Vector3(8.4, 6.5, 4.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(-0.961, 0.0, -0.276), out = Vector3(1.0, 0.0, 0.0)},
 	r = {wrist = Vector3(-7.8, 7.6, 1.4), out = Vector3(0.0, 0.0, 1.0), pole = Vector3(-0.8, -0.3, -0.5)}}
 
 ## Riding (combat-anim round two; RigAnimator._ride_pose): the rein fists low before the belt over the pommel,
