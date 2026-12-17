@@ -2581,7 +2581,10 @@
         "mind",
         "air"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_magic.gd"
+      ]
     },
     {
       "key": "magic.legality",
@@ -3320,7 +3323,10 @@
         0.25,
         4.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_world.gd"
+      ]
     },
     {
       "key": "player.perk_pace",
@@ -3336,7 +3342,10 @@
         0.5,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_world.gd"
+      ]
     },
     {
       "key": "player.morphology",

@@ -8,6 +8,9 @@ extends SceneTree
 ##   player.needs             the needs the player must mind (ValleySession.player_needs_mode)
 ##   combat.permadeath        the save becomes ironman (no quicksave; AutosaveManager.is_ironman_session)
 ##   start.near_holiday_days  how many days before a holiday the journey opens (the OPENING start)
+##   player.skill_rate        the weapon skill ten blows on a live foe earn (the call ValleyEconomyBinding.record_use
+##                            makes on every hit the player lands)
+##   player.perk_pace         the perks a blade-hand of skill 25 has earned (WeaponSkills milestones)
 ##   time.day_length_min      how long a day lasts under the valley's sky (ValleyClockHooks.bind_rig -> AtmosphereRig;
 ##                            a stand-in valley node carries the validation the Living Valley keeps)
 ##   godot --headless --path game --script res://tests/config_live/test_config_live_world.gd   (exit = failures)
@@ -22,7 +25,8 @@ func _initialize() -> void:
 	var defs := {}
 	for kd: Dictionary in schema.get("knobs", []):
 		defs[String(kd["key"])] = kd
-	for k: String in ["world.climate", "player.needs", "combat.permadeath", "start.near_holiday_days", "time.day_length_min"]:
+	for k: String in ["world.climate", "player.needs", "combat.permadeath", "start.near_holiday_days", "time.day_length_min",
+			"player.skill_rate", "player.perk_pace"]:
 		u.check(String((defs[k] as Dictionary).get("reach", "")) == "live", "%s is offered as live" % k)
 
 	var base := _boot({})
@@ -54,6 +58,13 @@ func _initialize() -> void:
 	var iron := _boot({"combat.permadeath": true})
 	u.check(bool(iron.ironman) and not bool(base.ironman), "combat.permadeath: the journey's saves become ironman (no quicksave)", [base.ironman, iron.ironman])
 
+	var fast := _boot({"player.skill_rate": 3.0})
+	u.check(int(fast.skill_xp) != int(base.skill_xp) and int(fast.skill_xp) > int(base.skill_xp),
+		"player.skill_rate: 3.0 against 1.0 makes ten blows earn more weapon skill", [base.skill_xp, fast.skill_xp])
+	var slow := _boot({"player.perk_pace": 2.0})
+	u.check(str(slow.perks) != str(base.perks) and (slow.perks as Array).size() < (base.perks as Array).size(),
+		"player.perk_pace: 2.0 against 1.0 leaves a skill-25 blade-hand fewer perks", [base.perks, slow.perks])
+
 	var near0 := _boot({}, true)
 	var near6 := _boot({"start.near_holiday_days": 6}, true)
 	u.check(int(near0.days_before) != int(near6.days_before) and int(near6.days_before) == 6,
@@ -73,7 +84,13 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 	var r := s.boot(opts)
 	if not bool(r.get("ok", false)):
 		return {"biome": "boot failed: " + String(r.get("error", "")), "weather": "", "mean_c": 0.0, "needs": "", "ironman": false, "days_before": -1,
-			"hamlet": "", "synced": "", "auto": "", "under": ""}
+			"hamlet": "", "synced": "", "auto": "", "under": "", "skill_xp": -1, "perks": []}
+	var ws: WeaponSkills = s.progression.weapon_skills
+	for i in 10:
+		ws.record_combat_use(0, "blade", "light_hit", {"target_kind": "live_foe"})
+	var skill_xp := int(ws.get_skill(0, "blade").get("xp", -1))
+	ws.seed_level(0, "blade", 25)
+	var perks: Array = (ws.get_skill(0, "blade").get("unlocked_perks", []) as Array).duplicate()
 	var w: WeatherClimateSim = s.weather_sim
 	var hamlet := s.active_hamlet_biome()
 	s.sync_weather_to_world("underdeep")
@@ -96,7 +113,7 @@ func _boot(ov: Dictionary, opening := false) -> Dictionary:
 		"biome": w.biome_id, "weather": str(states), "mean_c": temps / 20.0,
 		"needs": String(s.player_needs_mode), "ironman": AutosaveManager.is_ironman_session(s.game_session),
 		"days_before": int(start.get("days_before", -1)),
-		"hamlet": hamlet, "synced": synced, "auto": auto, "under": under,
+		"hamlet": hamlet, "synced": synced, "auto": auto, "under": under, "skill_xp": skill_xp, "perks": perks,
 	}
 
 

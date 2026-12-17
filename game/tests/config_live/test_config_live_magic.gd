@@ -8,6 +8,7 @@ extends SceneTree
 ##   magic.will_regen            the Will a drained caster gets back in 6 s
 ##   magic.backlash              overcasting from an empty pool: how many casts lash back on the caster
 ##   magic.cast_variance         where the same ten bolts fly (released directions)
+##   magic.schools               whether the Flame bolt answers at all (a journey without heat: it fizzles, no Will spent)
 ##   sim.fire_response           the cottage's fire response (none / basic / organised: who fetches water, if anyone)
 ##   sim.fire_response_delay_s   how long before the response starts
 ## One real ValleySession is also booted with them, to show the session path carries them (overrides_of).
@@ -23,6 +24,7 @@ const CASES := {
 	"magic.will_regen": [3.0, "regen"],
 	"magic.backlash": [0.0, "backlash"],
 	"magic.cast_variance": [2.0, "dirs"],     # the edge of its range (3.0 is refused by the validator)
+	"magic.schools": [["cold", "charge", "water", "earth", "sanctity"], "flame"],
 	"sim.fire_response": ["none", "fire"],
 	"sim.fire_response_delay_s": [90.0, "fire"],
 }
@@ -94,8 +96,9 @@ func _observe(ov: Dictionary) -> Dictionary:
 	# cost: one Flame bolt from a full pool
 	var w := c.will_of(P0)
 	var before := float(w.cur)
-	c.cast(0, hero + Vector3(0, 1.4, 0), target)
+	var first := c.cast(0, hero + Vector3(0, 1.4, 0), target)
 	out["cost"] = snappedf(before - float(w.cur), 0.001)
+	out["flame"] = "%s:%s" % [String(first.get("spell", "")), "answers" if String(first.get("why", "")) == "" else String(first.why)]
 	# regen: from a third of the pool, 6 s after the last cast
 	w.cur = float(w.max) / 3.0
 	w.last_cast = -1e9

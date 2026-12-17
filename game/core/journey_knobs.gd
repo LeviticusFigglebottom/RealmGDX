@@ -8,7 +8,8 @@ extends RefCounted
 ##   - ValleyQuestBoard.ensure_density -> the M5 director and beat engine (quests.*, content.dark_events)
 ##   - ValleySpellCaster.bind_session -> magic.* and sim.fire_response* on every matter site
 ##   - RigActor.setup              -> combat.difficulty / hit_stop / directional_assist / defeat_outcomes
-##   - ValleySession.boot          -> world.climate picks the valley's weather climate
+##   - ValleySession.boot          -> world.climate picks the valley's weather climate; player.skill_rate and
+##                                    player.perk_pace set the valley's weapon skills (apply_progression)
 ##   - LivingValley._ready         -> New Journey's combat style and gore become the slot's prefs
 ##   - HamletDemo / SiteSource     -> the hamlet's Chronicle is created with the journey's rule sets
 ##   - MainMenu                    -> history.epoch_years (years of history) and history.start_mode (watch first)
@@ -46,9 +47,15 @@ const DEFAULT_PROLOGUE_YEARS := 5
 
 ## ValleySpellCaster.knobs keys that are world knobs (the machine-scope budgets stay the machine's).
 const CASTER_KEYS: Array[String] = [
-	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen",
+	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen", "magic.schools",
 	"sim.fire_response", "sim.fire_response_delay_s",
 ]
+
+## WeaponSkills.configure keys (the valley's use-based weapon skills, ProgressionWorld.weapon_skills).
+const SKILL_KEYS := {
+	"player.skill_rate": "skill_rate",
+	"player.perk_pace": "perk_pace",
+}
 
 ## DensityDirector.configure keys (and the two arrival knobs it keeps as fields).
 const DIRECTOR_KEYS := {
@@ -158,6 +165,24 @@ static func apply_caster(knobs: Dictionary, ov: Dictionary) -> void:
 			knobs[k] = ov[k]
 
 
+## Sets the journey's skill knobs on a ProgressionWorld's weapon skills (nothing when the journey leaves them alone).
+## Returns configure()'s result ({"ok": true} when nothing applies).
+static func apply_progression(progression: Object, ov: Dictionary) -> Dictionary:
+	if progression == null or ov.is_empty():
+		return {"ok": true}
+	var cfg := {}
+	for k: String in SKILL_KEYS:
+		if ov.has(k):
+			cfg[SKILL_KEYS[k]] = float(ov[k])
+	var ws: Variant = progression.get(&"weapon_skills")
+	if cfg.is_empty() or not (ws is Object) or ws == null:
+		return {"ok": true}
+	var res: Dictionary = (ws as Object).call(&"configure", cfg)
+	if not bool(res.get("ok", false)):
+		push_warning("JourneyKnobs: the weapon skills refused the journey's knobs: %s" % String(res.get("error", "")))
+	return res
+
+
 ## The biome whose weather the valley lives under for world.climate ("" keeps the caller's own).
 static func weather_biome(ov: Dictionary) -> String:
 	if not ov.has("world.climate"):
@@ -224,18 +249,16 @@ static func _chronicle_text(ktype: String, val: Variant) -> String:
 	return JSON.stringify(val)
 
 
-## Years of history the journey opens on: history.epoch_years when the realm's rules set it (the player, or a preset
-## such as Dark Age), else the established prologue. `schema_config` is the menu's M6SchemaConfig.
+## Years of history the journey opens on: the menu's history.epoch_years, exactly as its row shows it. The menu starts
+## that row at the established prologue (DEFAULT_PROLOGUE_YEARS) unless a preset sets it (Dark Age 150, ...), so an
+## untouched journey keeps its 5 years. `schema_config` is the menu's M6SchemaConfig.
 static func prologue_years(schema_config: Object) -> int:
 	if schema_config == null:
 		return DEFAULT_PROLOGUE_YEARS
-	var key := "history.epoch_years"
-	var v := int(schema_config.call(&"get_value", key))
-	var def := int((schema_config.call(&"get_knob_def", key) as Dictionary).get("default", v))
-	var ov: Dictionary = schema_config.call(&"get_user_overrides")
-	if ov.has(key) or v != def:
-		return clampi(v, 0, 300)
-	return DEFAULT_PROLOGUE_YEARS
+	var v: Variant = schema_config.call(&"get_value", "history.epoch_years")
+	if v == null:
+		return DEFAULT_PROLOGUE_YEARS
+	return clampi(int(v), 0, 300)
 
 
 ## True when the realm's rules ask to watch history first (history.start_mode = watch): New Journey then shows the

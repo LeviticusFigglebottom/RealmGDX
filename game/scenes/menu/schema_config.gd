@@ -2,6 +2,7 @@ class_name M6SchemaConfig
 extends RefCounted
 
 const Art := preload("res://ui/kit/ui_art.gd")
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 ## Integrated M6 Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
 ## Built on canonical Step 0 `DataRoot` + `GameSession.validate_config_overrides` + live `Chronicle` DLL.
 ## Reads `data/config/schema.json` (all 275 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
@@ -142,7 +143,7 @@ func _load_schema(path: String) -> Dictionary:
 			var key := String(kd["key"])
 			knobs_ordered.append(kd)
 			knobs_by_key[key] = kd
-			_values[key] = _deep_copy_typed(kd, kd.get("default"))
+			_values[key] = _deep_copy_typed(kd, _menu_default(kd))
 
 	rules.clear()
 	for r in (raw_rules as Array):
@@ -325,7 +326,7 @@ func apply_preset(preset_id: String) -> Dictionary:
 	var next_vals := {}
 	for kd: Dictionary in knobs_ordered:
 		var key := String(kd["key"])
-		next_vals[key] = _deep_copy_typed(kd, kd.get("default"))
+		next_vals[key] = _deep_copy_typed(kd, _menu_default(kd))
 
 	# Apply root -> leaf overrides.
 	for i in range(chain.size() - 1, -1, -1):
@@ -348,6 +349,16 @@ func apply_preset(preset_id: String) -> Dictionary:
 	_preset_baseline = next_vals.duplicate(true)
 	_user_overrides.clear()
 	return {"ok": true, "error": "", "preset": preset_id}
+
+
+## The value a rule starts at in the menu when no preset sets it: the schema default, except history.epoch_years,
+## which starts at the years a journey really opens on (JourneyKnobs.DEFAULT_PROLOGUE_YEARS) so the row shows what the
+## player gets. The schema default (100) is left alone: the Chronicle's knob hash is built from it, and an untouched
+## journey hands the Chronicle no epoch_years either way (lane c-config).
+static func _menu_default(kd: Dictionary) -> Variant:
+	if String(kd.get("key", "")) == "history.epoch_years":
+		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
+	return kd.get("default")
 
 
 func reset_overrides() -> void:
@@ -1618,7 +1629,7 @@ const RULE_LABELS: Dictionary = {
 	"magic.prevalence": "How common magic is",
 	"combat.style": "Way of fighting",
 	"combat.difficulty": "How hard a fight is",
-	"combat.permadeath": "Death is final",
+	"combat.permadeath": "Ironman saves",
 	"content.gore": "Blood and wounds",
 	"content.dark_places": "Dark places",
 	"quests.density": "Work to be found",
@@ -1652,7 +1663,8 @@ const RULE_DOCS: Dictionary = {
 	"magic.prevalence": "How common those who work magic, and places touched by it, are.",
 	"combat.style": "Simple: light and heavy blows, block, dodge and shove. Directional: the blow follows the way you move the mouse.",
 	"combat.difficulty": "How hard enemies hit and how well they fight.",
-	"combat.permadeath": "Off, defeat leaves you robbed, in debt, captured or rescued. On, death ends the character.",
+	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued.",
+	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
 	"content.gore": "How much blood and how many of the dead are shown.",
 	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",
 	"quests.density": "How much of the realm's trouble is brought to you as work.",

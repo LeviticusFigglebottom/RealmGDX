@@ -5,8 +5,9 @@ extends SceneTree
 ##       chronicle, not hidden) and for no other; world.size, biomes.target_count and world.dungeon_density (waiting
 ##       for the paged world) are not offered; neither is any rule the schema marks pending.
 ##   O2  history.epoch_years: the years of history the journey opens on (the menu's Watch Mode Chronicle) follow it:
-##       left alone, the established five; set to 12 by the player, twelve; a preset that sets it (Frontier Colonies,
-##       40) gives forty.
+##       left alone, the established five, and the row shows 5 (it used to show the schema's 100 while the journey
+##       opened on 5); set to 12 by the player, twelve; set to 100, a hundred; a preset that sets it (Frontier
+##       Colonies, 40) gives forty. Left alone, the Chronicle is handed no epoch_years (default digests do not move).
 ##   O3  The journey's Chronicle is grown again when the player changes a rule after the History page grew it (it used
 ##       to keep the stale world while the session took the new rules).
 ##   O4  history.start_mode: "watch" sends New Journey's Next from the realm page to the History page first;
@@ -47,6 +48,9 @@ func _go() -> void:
 		u.check(not reg.has(k) and not cfg.is_offered(k), "O1: %s is not offered" % k)
 	for k: String in ["world.climate", "combat.difficulty", "history.epoch_years", "history.start_mode", "quests.density", "settlement.density"]:
 		u.check(reg.has(k), "O1: %s is offered" % k)
+	var ep_spin: SpinBox = ((reg["history.epoch_years"] as Dictionary)["controls"] as Dictionary).get("spin") as SpinBox
+	u.check(ep_spin != null and int(ep_spin.value) == JK.DEFAULT_PROLOGUE_YEARS and JK.prologue_years(cfg) == int(ep_spin.value),
+		"O2: the history row shows the years an untouched journey opens on", [ep_spin.value if ep_spin != null else null, JK.prologue_years(cfg)])
 	var count_lbl: Label = ui["count_label"]
 	u.check(count_lbl.text.ends_with("of %d shown" % offered.size()), "O1: the count says how many rules there are to see", count_lbl.text)
 	root.remove_child(host)
@@ -76,6 +80,13 @@ func _go() -> void:
 	menu.prepare_spawn_picker()
 	u.check(String(menu.watch_mode.ch.state_hash()) != h1 and JK.watch_world_stale(menu.watch_mode, menu.schema_config) == false,
 		"O3: a rule changed after the history was grown grows it again", "")
+	menu.schema_config.set_knob("history.epoch_years", 100)
+	menu.prepare_spawn_picker()
+	u.check(int(menu.watch_mode.ch.get_year()) == 100 and JK.prologue_years(menu.schema_config) == 100,
+		"O2: set to 100 (the schema's own default), the journey opens a hundred years on", menu.watch_mode.ch.get_year())
+	menu.schema_config.set_knob("history.epoch_years", JK.DEFAULT_PROLOGUE_YEARS)
+	u.check(not menu.schema_config.build_chronicle_sets().has("history.epoch_years") and JK.prologue_years(menu.schema_config) == 5,
+		"O2: set back to 5, the Chronicle is handed no epoch_years, as for an untouched journey", menu.schema_config.build_chronicle_sets())
 	menu.select_preset("frontier_colonies")
 	u.check(JK.prologue_years(menu.schema_config) == 40, "O2: a preset's history (Frontier Colonies: 40 years) is honoured", JK.prologue_years(menu.schema_config))
 	var launch := menu.launch_new_world()

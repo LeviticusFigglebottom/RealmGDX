@@ -496,6 +496,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	game_session.theme_id = theme_id
 	if not overrides.is_empty() and m9_world != null:
 		m9_world.apply_knobs(overrides)
+	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
 	var replay_years := int(opts.get("history_years", jump_in_year))
