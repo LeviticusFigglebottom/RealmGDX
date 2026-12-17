@@ -401,8 +401,9 @@ func _category_label(entry_key: String, player_caused: bool) -> String:
 	if k.begins_with("situation."):
 		return "◈ SITUATION"
 	if k.begins_with("event."):
-		var suffix := entry_key.substr(6).replace("_", " ").to_upper()
-		return "✦ WORLD · %s" % suffix
+		if k == "event.spelldiscovered":
+			return "✦ DISCOVERY"          # the one kind every find is filed under: maps, digs, presses, spells
+		return "✦ WORLD · %s" % entry_key.substr(6).capitalize().to_upper()
 	return "◆ YOUR DEED" if player_caused else "✦ NOTICE"
 
 

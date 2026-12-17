@@ -137,6 +137,9 @@
       "noun": 3,
       "palette": 31
     },
+    "game/ui/road_choice_panel.gd": {
+      "rule": 1
+    },
     "game/ui/screens/crafting_screen.gd": {
       "noun": 8,
       "rule": 29
@@ -368,7 +371,7 @@
     },
     "game/world/grammar/voxel_craft.gd": {
       "noun": 6,
-      "palette": 18,
+      "palette": 19,
       "rule": 80
     },
     "game/world/grammar/voxel_overworld.gd": {
@@ -674,12 +677,30 @@
       "rule": 8
     },
     "game/world/weather/atmosphere_rig.gd": {
-      "palette": 117
+      "palette": 131
     },
     "game/world/weather/weather_climate_sim.gd": {
       "palette": 4,
       "rule": 1
     }
   },
-  "total": 10967
+  "total": 10983,
+  "raised": [
+    {
+      "at": "7470334e (prod-first-look, PC lane)",
+      "files": {
+        "game/ui/road_choice_panel.gd": "rule +1 ('iron' in the road choice panel's art piece name, line 132)",
+        "game/world/grammar/voxel_craft.gd": "palette +1 (the Flagon's and the stable's lamps)",
+        "game/world/weather/atmosphere_rig.gd": "palette +14 (golden and blue dusk)"
+      },
+      "why": "new player-facing look from a PC lane merge; owed after Phase A (docs/prod/theme/AUDIT.md finding 38)"
+    },
+    {
+      "at": "187b7e51 (prod-perf)",
+      "files": {
+        "game/ui/loading_veil.gd": "palette +3 (the moving loading card)"
+      },
+      "why": "merged integration code; owed (finding 38)"
+    }
+  ]
 }
