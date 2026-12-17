@@ -103,6 +103,28 @@ Materials, quest kinds, situation kinds, clock ladders, predicate fields and bui
 position in saves or in the game's built-in tables. You can add to them and change them, but not remove or
 reorder them. The report says so when you try.
 
+### New data looks like the game's data
+
+A row you add or change must look like the rows beside it: where they have a number you give a number, where
+they have a list of text you give a list of text, at every depth. The same holds for a new file (compared with
+the game's other files of that kind), for a file or a value you replace whole (compared with what it replaces),
+and for a new theme's document (compared with the default theme's copy). A key the game's rows do not have is
+yours to use. The report names the place:
+
+```
+pack:my_pack  ai/wildlife.json animals  hare: 'flee_m.sneak' is text; the rows already there have number
+```
+
+The rule knows nothing about what a key means, so it does not care what kind of model, sound or text a row
+describes; it only stops a value of one kind from standing where the game reads another.
+
+### A theme's documents
+
+A theme's words live in `data/themes/<theme>/<area>/<file>.json`. A pack patches them like any other file, and
+can ship documents for a theme of its own (`"themes": ["my_theme"]` in the manifest keeps the pack off under
+other themes). The game looks for each document in the active theme first and takes the default theme's copy
+when the active theme has none, file by file, so a theme can start with one file.
+
 ## 4. Load order
 
 ```

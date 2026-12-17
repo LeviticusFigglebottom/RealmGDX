@@ -19,7 +19,14 @@ extends SceneTree
 ##  10. Loaders moved in the second pass: DataRoot.load_json itself (every direct call site), BiomeLoader,
 ##      M4BiomeData, CultureDress, UiSkin, StructureRegistry, InteriorKitAssembler, TextGrammar, SimReactor,
 ##      WorldCodexModel, CottageGrammar; each sees pack rows, and core rows again without the pack.
+##  11. Fourth review: the no-pack read against an independent read of the bytes (value, key order and types, as
+##      one digest); the merge is the identity on an empty overlay of every file; a pack leaves every file it
+##      does not touch alone; rows, files and replaced values are held to their siblings at every depth; theme
+##      documents come from disk through every layer with a per-file fallback; the cache key of the craft and
+##      terrain-field caches follows the pack set.
 ## Run: godot --headless --path game --script res://core/tests/test_data_packs.gd
+
+const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 
 var _passed := 0
 var _failed := 0
@@ -53,6 +60,10 @@ func _initialize() -> void:
 	_test_migrated_loaders()
 	_test_hardening()
 	_test_more_loaders()
+	_test_identity()
+	_test_siblings_alike()
+	_test_theme_documents()
+	_test_cache_keys()
 
 	DataPacks.reset()
 	DataRoot.reset()
@@ -1146,5 +1157,276 @@ func _test_more_loaders() -> void:
 	DataPacks.configure({"theme": "stoneage"})
 	_check(DataPacks.theme_rel("ui/dark.json") == "themes/stoneage/ui/dark.json"
 			and DataPacks.theme_rel("ui/neutral.json") == "themes/fantasy/ui/neutral.json", "more.theme_rel_falls_back_to_default")
+	DataRoot.reset()
+	DataPacks.reset()
+
+
+# ------------------------------------------------------------------------------------------------ 11
+## An independent read of a file under the data root: no DataRoot.load_*, no DataPacks.
+func _raw(rel: String) -> Variant:
+	var parser := JSON.new()
+	if parser.parse(FileAccess.get_file_as_string(DataRoot.dir().path_join(rel))) != OK:
+		return null
+	return parser.data
+
+
+## One digest over many documents: the text of each as parsed (key order kept) and its typed canonical hash.
+func _tree_digest(rels: Array[String], read: Callable) -> String:
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	for rel: String in rels:
+		var doc: Variant = read.call(rel)
+		h.update(("%s\n%s\n%s\n" % [rel, _json(doc), RealmRng.hash_variant(doc)]).to_utf8_buffer())
+	return h.finish().hex_encode()
+
+
+func _test_identity() -> void:
+	DataPacks.reset()
+	var files := _all_data_files()
+	var raw := func(rel: String) -> Variant: return _raw(rel)
+	var through_root := func(rel: String) -> Variant: return DataRoot.load_json(rel)
+	var through_packs := func(rel: String) -> Variant: return DataPacks.load_json(rel)
+	var want := _tree_digest(files, raw)
+	_check(RealmRng.hash_variant({"a": 1}) != RealmRng.hash_variant({"a": 1.0}) and RealmRng.hash_variant({"a": 1}) != "",
+			"identity.digest_tells_types_apart")
+	_check(_json({"a": 1, "b": 2}) != _json({"b": 2, "a": 1}), "identity.digest_tells_key_order_apart")
+	_check(_tree_digest(files, through_root) == want, "identity.nopack.dataroot_equals_raw_bytes", want)
+	_check(_tree_digest(files, through_packs) == want, "identity.nopack.datapacks_equals_raw_bytes", want)
+	print("data digest, independent read : %s (%d files)" % [want, files.size()])
+
+	# The merge itself is the identity: a pack that lays {} over every open file changes no value, no key order
+	# and no type, and reports no change.
+	var blank := {}
+	var open_files: Array[String] = []
+	var spec := DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
+	for rel: String in files:
+		if spec.is_closed(rel) or spec.safe_rel(rel) != "" or not (_raw(rel) is Dictionary):
+			continue
+		open_files.append(rel)
+		blank[rel] = {}
+	_check(open_files.size() >= 240 and open_files.size() <= spec.limit("max_files_per_pack"), "identity.blank_pack_covers_open_files",
+			"count=%d" % open_files.size())
+	DataPacks.configure({"pack_dirs": [_make_pack("identity", "blank_pack", blank)]})
+	_check(DataPacks.is_active() and DataPacks.touched().size() == open_files.size(), "identity.blank_pack_is_layered")
+	var overlaid := 0
+	for rel: String in open_files:
+		if DataPacks.has_overlay(rel):
+			overlaid += 1
+	_check(overlaid == open_files.size(), "identity.blank_pack_goes_through_the_merge", "%d of %d" % [overlaid, open_files.size()])
+	_check(_tree_digest(files, through_root) == want, "identity.blank_pack.dataroot_equals_raw_bytes")
+	_check(_tree_digest(files, through_packs) == want, "identity.blank_pack.datapacks_equals_raw_bytes")
+	var rep := DataPacks.report()
+	_check((rep["events"] as Array).is_empty(), "identity.blank_pack_reports_nothing", "events=%d" % (rep["events"] as Array).size())
+
+	# A real pack: every file it does not touch is the raw bytes still; every file it touches differs or is new.
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("examples/example_pack"), _tool_dir.path_join("tests/fixtures/second_pack")]})
+	var touched := DataPacks.touched()
+	var others: Array[String] = []
+	for rel: String in files:
+		if not touched.has(rel):
+			others.append(rel)
+	_check(others.size() == files.size() - 3 and touched.size() == 4, "identity.example_pack_touches_four_files",
+			"touched=%d others=%d" % [touched.size(), others.size()])
+	_check(_tree_digest(others, through_root) == _tree_digest(others, raw), "identity.untouched_files_equal_raw_bytes")
+	var changed := 0
+	for rel: String in touched:
+		if _json(DataRoot.load_json(rel)) != _json(_raw(rel)):
+			changed += 1
+	_check(changed == touched.size(), "identity.touched_files_differ", "%d of %d" % [changed, touched.size()])
+	DataPacks.reset()
+	_check(_tree_digest(files, through_root) == want, "identity.core_again_without_pack")
+
+
+func _test_siblings_alike() -> void:
+	var rows := [
+		{"id": "a", "hp": 3, "tags": ["x"], "drops": [{"item": "hide", "n": 1}], "note": null,
+			"parts": {"head": {"armour": 1}, "tail": {"armour": 0}}},
+		{"id": "b", "hp": 4.5, "tags": [], "drops": [], "note": null, "speed": {"walk": 1}},
+	]
+	var shape := DataPackMerge.shape_of(rows)
+	var cases := [
+		[{"id": "c", "hp": 1, "tags": ["y", "z"], "drops": [{"item": "fur", "n": 2}]}, ""],
+		[{"id": "c", "brand_new": {"anything": [1, "x", null]}}, ""],
+		[{"id": "c", "note": "plain over null is fine"}, ""],
+		[{"id": "c", "note": {"but": "not a container"}}, "'note' is object; the rows already there have null"],
+		[{"id": "c", "hp": "3"}, "'hp' is text; the rows already there have number"],
+		[{"id": "c", "hp": true}, "'hp' is true/false; the rows already there have number"],
+		[{"id": "c", "tags": [1]}, "'tags[]' is number; the rows already there have text"],
+		[{"id": "c", "drops": [{"item": "fur", "n": "two"}]}, "'drops[].n' is text; the rows already there have number"],
+		[{"id": "c", "speed": {"walk": [1]}}, "'speed.walk' is list; the rows already there have number"],
+		[{"id": "c", "parts": {"wing": {"armour": 2}}}, ""],
+		[{"id": "c", "parts": {"wing": 2}}, "'parts.wing' is number; the rows already there have object"],
+		[{"id": "c", "parts": {"wing": {"armour": "thick"}}}, "'parts.wing.armour' is text; the rows already there have number"],
+	]
+	var ok := 0
+	for c: Array in cases:
+		var got := DataPackMerge.siblings_alike(c[0], shape, DataPackMerge.ROWS_TAIL)
+		if got == String(c[1]):
+			ok += 1
+		else:
+			printerr("  siblings_alike(%s) = '%s', want '%s'" % [_json(c[0]), got, String(c[1])])
+	_check(ok == cases.size(), "siblings.unit_cases", "%d of %d" % [ok, cases.size()])
+	_check(DataPackMerge.siblings_alike({"x": 1}, null, DataPackMerge.ROWS_TAIL) == ""
+			and DataPackMerge.siblings_alike({"x": "1"}, DataPackMerge.shape_of([]), DataPackMerge.ROWS_TAIL) == "",
+			"siblings.nothing_to_compare_with_is_free")
+
+	# In the resolver: the fixture's rows (also compared with the Python twin in section 2).
+	DataPacks.configure({"pack_dirs": [_tool_dir.path_join("tests/fixtures/hostile_siblings")]})
+	var animals := (DataPacks.load_json("ai/wildlife.json") as Dictionary)["animals"] as Array
+	var before := (DataRoot.load_core_json("ai/wildlife.json") as Dictionary)["animals"] as Array
+	_check(not _ids(animals).has("hare") and _ids(animals).has("vole"), "siblings.bad_new_row_refused_good_one_loads")
+	_check(_json(_row(animals, "deer")) == _json(_row(before, "deer")) and _json(_row(animals, "red_deer")) == _json(_row(before, "red_deer")),
+			"siblings.bad_override_and_bad_replace_leave_the_row")
+	var named := 0
+	for e: Dictionary in _events(DataPacks.report(), "reject"):
+		if String(e["layer"]) == "pack:hostile_siblings" and String(e["file"]) == "ai/wildlife.json" and String(e["where"]) == "animals" \
+				and ["hare", "deer", "red_deer"].has(String(e["id"])) and String(e["reason"]).contains("the rows already there have"):
+			named += 1
+	_check(named == 3, "siblings.each_reject_names_pack_file_row_and_reason", "named=%d" % named)
+	_check(DataPacks.report_text().contains("pack:hostile_siblings  ai/wildlife.json animals  hare: 'flee_m.sneak' is text; the rows already there have number"),
+			"siblings.report_line_is_readable")
+
+	# A brand-new file is held to all of its sibling files, at every depth; a new theme's document to the default
+	# theme's copy of it.
+	var fen := DataRoot.load_core_json("biomes/fen.json") as Dictionary
+	var deep := fen.duplicate(true)
+	deep["id"] = "pack_bog"
+	(deep["terrain"] as Dictionary)["relief_m"] = "steep"
+	var good := fen.duplicate(true)
+	good["id"] = "pack_mire"
+	var nouns := DataRoot.load_core_json("themes/fantasy/quests/nouns.json") as Dictionary
+	var bad_nouns := nouns.duplicate(true)
+	bad_nouns["cult_doctrines"] = "none"
+	DataPacks.configure({"theme": "icebound", "pack_dirs": [_make_pack("siblings", "sibling_files", {
+		"biomes/pack_bog.json": deep, "biomes/pack_mire.json": good,
+		"themes/icebound/quests/nouns.json": nouns, "themes/sunken/quests/nouns.json": bad_nouns})]})
+	_check(DataPacks.load_json("biomes/pack_bog.json") == null and DataPacks.load_json("biomes/pack_mire.json") != null,
+			"siblings.new_file_deep_mismatch_refused")
+	_check(DataPacks.load_json("themes/icebound/quests/nouns.json") != null and DataPacks.load_json("themes/sunken/quests/nouns.json") == null,
+			"siblings.new_theme_document_held_to_default_theme")
+	var reasons: Array = _events(DataPacks.report(), "reject").map(func(e: Dictionary) -> String: return String(e["reason"]))
+	reasons.sort()
+	_check(reasons == ["'cult_doctrines' is text; the game's own files of this kind have object",
+			"'terrain.relief_m' is text; the game's own files of this kind have number"], "siblings.new_file_reasons", str(reasons))
+	DataPacks.reset()
+
+
+func _test_theme_documents() -> void:
+	# (1) Every document of the default theme, read from disk through the theme address: the old literal path,
+	# and the raw bytes.
+	DataPacks.reset()
+	var subs: Array[String] = []
+	for rel: String in _all_data_files("themes/fantasy"):
+		subs.append(rel.trim_prefix("themes/fantasy/"))
+	_check(subs.size() >= 70, "themedoc.fantasy_files_found", "count=%d" % subs.size())
+	var literal := 0
+	for sub: String in subs:
+		if DataPacks.theme_rel(sub) == "themes/fantasy/" + sub:
+			literal += 1
+	_check(literal == subs.size(), "themedoc.default_theme_paths_are_the_old_literals", "%d of %d" % [literal, subs.size()])
+	var raw := func(sub: String) -> Variant: return _raw("themes/fantasy/" + sub)
+	var themed := func(sub: String) -> Variant: return DataPacks.theme_json(sub)
+	# What lane c-theme's ThemeData.load_json becomes at its swap point.
+	var swap_point := func(sub: String) -> Variant: return DataRoot.load_json(DataPacks.theme_rel(sub))
+	var want := _tree_digest(subs, raw)
+	_check(_tree_digest(subs, themed) == want, "themedoc.default_theme_documents_equal_raw_bytes", want)
+	_check(_tree_digest(subs, swap_point) == want, "themedoc.swap_point_equals_raw_bytes")
+
+	# (2) A second theme on disk that ships two documents: those are its own, every other one is the default
+	# theme's (per file, also inside a folder the theme does ship).
+	var data := _tmp.path_join("data_themedoc")
+	_copy_tree(DataRoot.path("packs"), data.path_join("packs"))
+	_copy_tree(DataRoot.path("themes/fantasy/quests"), data.path_join("themes/fantasy/quests"))
+	_copy_tree(DataRoot.path("themes/fantasy/combat"), data.path_join("themes/fantasy/combat"))
+	var nouns := DataRoot.load_core_json("themes/fantasy/quests/nouns.json") as Dictionary
+	var stone := nouns.duplicate(true)
+	stone["theme"] = "stoneage"
+	_write(data.path_join("themes/stoneage/quests/nouns.json"), JSON.stringify(stone))
+	DataRoot.reset(data)
+	DataPacks.reset()
+	DataPacks.set_active_theme("stoneage")
+	_check(DataPacks.active_theme() == "stoneage" and not DataPacks.is_active(), "themedoc.theme_without_overrides_adds_no_layer")
+	_check(String((DataPacks.theme_json("quests/nouns.json") as Dictionary)["theme"]) == "stoneage", "themedoc.active_theme_file_is_read")
+	_check(DataPacks.theme_rel("quests/text_kinds.json") == "themes/fantasy/quests/text_kinds.json"
+			and String((DataPacks.theme_json("quests/text_kinds.json") as Dictionary)["theme"]) == "fantasy", "themedoc.per_file_fallback_in_a_shipped_folder")
+	_check(DataPacks.theme_rel("quests") == "themes/stoneage/quests" and DataPacks.theme_rel("combat") == "themes/fantasy/combat",
+			"themedoc.folder_fallback")
+	_check(DataPacks.theme_json("quests/no_such.json") == null, "themedoc.missing_everywhere_is_null")
+
+	# (3) Packs over theme documents: one patches the active theme's file by key, one ships a document the theme
+	# does not have on disk (so it is no longer the default theme's), one is for another theme and is skipped.
+	var wounds := DataRoot.load_core_json("themes/fantasy/combat/wounds.json") as Dictionary
+	var stone_wounds := wounds.duplicate(true)
+	stone_wounds["theme"] = "stoneage"
+	var patch := _make_pack("themedoc", "stone_patch", {
+		"themes/stoneage/quests/nouns.json": {"doc": "patched by a pack"},
+		"themes/stoneage/combat/wounds.json": stone_wounds})
+	var foreign := _make_pack("themedoc", "other_theme", {"themes/stoneage/quests/nouns.json": {"doc": "not for this theme"}},
+			{"themes": ["icebound"]})
+	DataPacks.configure({"theme": "stoneage", "pack_dirs": [foreign, patch]})
+	var got := DataPacks.theme_json("quests/nouns.json") as Dictionary
+	_check(String(got["doc"]) == "patched by a pack" and String(got["theme"]) == "stoneage"
+			and _json(got["cult_doctrines"]) == _json(nouns["cult_doctrines"]), "themedoc.pack_patches_theme_document_by_key")
+	_check(DataPacks.theme_rel("combat/wounds.json") == "themes/stoneage/combat/wounds.json"
+			and String((DataPacks.theme_json("combat/wounds.json") as Dictionary)["theme"]) == "stoneage", "themedoc.pack_ships_a_theme_document")
+	_check(DataPacks.theme_rel("combat") == "themes/stoneage/combat", "themedoc.pack_shipped_folder_is_found")
+	_check(DataPacks.theme_rel("combat/weapons.json") == "themes/fantasy/combat/weapons.json", "themedoc.rest_still_falls_back")
+	var ids := DataPacks.layers().map(func(l: Dictionary) -> String: return String(l["id"]))
+	_check(ids == ["core", "pack:stone_patch"], "themedoc.pack_for_another_theme_is_skipped", str(ids))
+
+	# (4) Back to the default theme through the same call the caller side makes: fantasy's own bytes again.
+	DataPacks.configure({"pack_dirs": [foreign, patch]})
+	DataPacks.set_active_theme("fantasy")
+	_check(String((DataPacks.theme_json("quests/nouns.json") as Dictionary)["theme"]) == "fantasy"
+			and _json(DataPacks.theme_json("quests/nouns.json")) == _json(_raw("themes/fantasy/quests/nouns.json")), "themedoc.default_theme_untouched_by_theme_packs")
+	DataRoot.reset()
+	DataPacks.reset()
+
+
+func _test_cache_keys() -> void:
+	var field := VoxelTerrainField.new()
+	field.landscape = ValleyLandscapeBuilder.new()
+	field.seed_val = 7
+	DataPacks.reset()
+	_check(DataPacks.content_key() == "", "cache.no_pack_key_is_empty")
+	var craft0 := CraftJob._sources_hash()
+	var field0 := field._cache_path([])
+	if craft0 == "" or field0 == "":
+		# REALM_NO_FIELD_CACHE, or a build without script sources: there is no cache to key.
+		_check(OS.get_environment("REALM_NO_FIELD_CACHE") != "", "cache.keys_exist", "craft='%s' field='%s'" % [craft0, field0])
+		return
+	var pack_a := _make_pack("cache", "cache_pack", {"structures/_index.json": {"doc": "a"}})
+	var pack_b := _make_pack("cache_b", "cache_pack", {"structures/_index.json": {"doc": "b"}})
+	DataPacks.configure({"pack_dirs": [pack_a]})
+	var key_a := DataPacks.content_key()
+	var craft_a := CraftJob._sources_hash()
+	var field_a := field._cache_path([])
+	_check(key_a.length() == 64 and key_a == DataPacks.content_key(), "cache.pack_key_is_stable")
+	_check(craft_a != "" and craft_a != craft0, "cache.craft_key_changes_with_a_pack")
+	_check(field_a != "" and field_a != field0, "cache.field_key_changes_with_a_pack")
+	# The same pack id and version with one byte of data changed: another key.
+	DataPacks.configure({"pack_dirs": [pack_b]})
+	_check(DataPacks.content_key() != key_a and CraftJob._sources_hash() != craft_a and field._cache_path([]) != field_a,
+			"cache.keys_follow_pack_content_not_pack_name")
+	DataPacks.configure({"pack_dirs": [pack_a]})
+	_check(DataPacks.content_key() == key_a and CraftJob._sources_hash() == craft_a and field._cache_path([]) == field_a,
+			"cache.same_pack_same_keys")
+	# No pack again: exactly the keys the game had before packs existed.
+	DataPacks.reset()
+	_check(CraftJob._sources_hash() == craft0 and field._cache_path([]) == field0, "cache.no_pack_keys_are_the_old_keys")
+
+	# Another theme is other data even with no layer; its key follows the bytes of its documents.
+	var data := _tmp.path_join("data_cache")
+	_copy_tree(DataRoot.path("packs"), data.path_join("packs"))
+	_write(data.path_join("themes/stoneage/quests/nouns.json"), "{\"theme\": \"stoneage\"}")
+	DataRoot.reset(data)
+	DataPacks.reset()
+	_check(DataPacks.content_key() == "", "cache.default_theme_key_is_empty_on_any_data_root")
+	DataPacks.set_active_theme("stoneage")
+	var theme_key := DataPacks.content_key()
+	_check(theme_key.length() == 64 and not DataPacks.is_active(), "cache.other_theme_has_a_key")
+	_write(data.path_join("themes/stoneage/quests/nouns.json"), "{\"theme\": \"stoneage\", \"more\": 1}")
+	DataPacks.configure({"theme": "stoneage"})
+	_check(DataPacks.content_key() != theme_key and DataPacks.content_key() != "", "cache.theme_key_follows_theme_bytes")
 	DataRoot.reset()
 	DataPacks.reset()

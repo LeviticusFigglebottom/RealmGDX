@@ -29,7 +29,11 @@ A later layer wins. The order never depends on directory listing order: packs ar
   file `data/packs/registries.json` is not even opened. `test_data_packs` runs the no-pack path against a data
   folder that has no rule file at all.
 - **A partial theme boots.** `theme_rel(sub)` answers with the default theme's copy when the active theme does
-  not ship that file.
+  not ship that file. "Ships" is asked of every layer (a theme, or one document of it, that only a pack
+  provides is found), and the fallback is per file, also inside a folder the theme does ship. A theme document
+  is never merged onto the default theme's: mixing two themes' words row by row is what themes exist to avoid.
+  Under the default theme the answer is the literal path, with no file check. `theme_json(sub)` is
+  `load_json(theme_rel(sub))`: the one read behind the caller side's `ThemeData.load_json`.
 
 ## 2. A pack
 
@@ -93,6 +97,19 @@ A pack file at `data/<rel>` is merged onto the lower layers' document at the sam
    legal, deterministic, and listed under "Conflicts between packs" in the report. Two *folders* that claim the
    same pack id are a different thing: both are refused, because choosing one would depend on listing order.
 
+12. **Siblings alike.** What a loader was written against is the data the game ships, so every value a pack
+   brings is held to the shape of its siblings, at every depth (`DataPackMerge.siblings_alike`):
+   a row added, overridden or replaced, to the rows its collection had when that pack's turn came; a brand-new
+   file of a one-file-per-id registry, to all the core files of that registry between them; a new theme's
+   document, to the default theme's copy; a file, a value or an id-less list replaced whole, to what it
+   replaces. "Shape" is the kind of value (object, list, text, number, true/false, null) under each key and in
+   each list, taken as the union over the siblings; a key no sibling has is free, except beside entries that
+   are all objects (or all lists), where a new entry must be one too and is checked like them (a map of rows
+   inside a row). Siblings that only hold null accept any plain value. The rule reads no key by name and knows
+   nothing of what a row describes: it is not a schema, and it does not assume a voxel grid or any other model
+   kind. Limits, stated: a kind the game supports but ships no example of is refused (add the key to a core row
+   first); ranges, enums and references are not checked here (datalint does that on the merged tree).
+
 Validation happens per row, after the merge, with the rules in `data/packs/registries.json`:
 a row must be an object, keep its id, and have its collection's `required` keys; a new id must match the id
 pattern; a whole file must have its registry's document keys and, for one-file-per-id registries, an id equal
@@ -150,7 +167,9 @@ Packs are untrusted input and are **data only**.
 | Bounded input | 2 MiB per file, 512 data files and 16 MiB per pack, 4,096 files and folders of any kind per pack, 32 packs, 256 ids in `enabled.json`, nesting depth 16, 200,000 values per file, 64 KiB per string, 128 characters per key, 5,000 report events. Sizes are checked before a file is read; the walk stops at the entry cap instead of listing every stray file. Numbers must be finite (`1e999` is rejected). |
 | Order never depends on listing | Packs sort by (priority, id); files and folders are sorted by name before use; two folders with one id refuse both. The fingerprint, the merged documents and the report text are equal for any order the folders are handed over in (tested both ways). |
 | Safe from several threads | Loaders run on worker threads. The layer set is built under a lock and published whole; merges of layered files take the same lock. The no-pack path takes no lock. |
-| Malformed input cannot crash | Unreadable, non-UTF-8, BOM-prefixed or unparsable JSON rejects that file with a reason. Duplicate keys and `NaN`/`Infinity` are rejected by `mod_lint` (the engine's parser keeps the last key). |
+| Malformed input cannot crash | Unreadable, non-UTF-8, BOM-prefixed or unparsable JSON rejects that file with a reason. A key that appears twice in one object rejects the file in the game and in `mod_lint` alike (read off the text before parsing: the engine's parser would keep the last one silently), and so do `NaN` and `Infinity`. |
+| No type confusion | A value keeps the kind the loaders were written for: a merge never changes the kind under an existing key; whatever is new or replaced is held to its siblings at every depth (§3.12); a pack cannot remove a file the game ships, a top-level key, or a row of an append-only collection. |
+| Report text cannot be forged | Every field of a report event that came from a pack (ids, keys, reasons quoting pack text) is one line, at most 300 characters, with control characters, line and paragraph separators and direction marks written as `\uXXXX`. Manifest text shown to the player obeys the string rules and holds no control characters. |
 | Closed registries | `config/`, `input/`, `l10n/`, `packs/` and a theme's `overrides/` never take overlays. |
 
 ## 7. Runtime API (`game/core/data_packs.gd`)
@@ -159,7 +178,9 @@ Packs are untrusted input and are **data only**.
 DataPacks.load_json(rel) -> Variant        merged document, or null
 DataPacks.has_overlay(rel) -> bool         does any layer above core touch this path?
 DataPacks.list_json(dir_rel) -> Array      sorted JSON file names in a folder, after every layer
-DataPacks.theme_rel(sub) -> String         "themes/<active>/<sub>"
+DataPacks.theme_rel(sub) -> String         "themes/<active>/<sub>", or the default theme's when the active one lacks it
+DataPacks.theme_json(sub) -> Variant       load_json(theme_rel(sub))
+DataPacks.content_key() -> String          "" as shipped; else a hash of theme + layers, for cache keys
 DataPacks.active_theme() / set_active_theme(id)
 DataPacks.configure({theme, mods_dir, pack_dirs, enabled}) / reset()
 DataPacks.layers() / report() / report_text() / fingerprint() / conflicts(events)
@@ -182,6 +203,17 @@ otherwise. The pack set is read once, on first use; loaders cache their document
 restart (the Mod Manager screen of B8 will say so). `fingerprint()` is `""` with nothing layered, otherwise a
 SHA-256 over the ordered layers and their bytes: a save or a network peer can record which data it ran on.
 
+### Caches built from data
+
+A cache on disk whose content depends on design data must not outlive a change of that data. The two the game
+has (`user://cache/craft_*.bin` of `VoxelCraftJob`, `user://cache/voxel_field_*.bin` of `VoxelTerrainField`) key
+their files by a hash of scripts and core data files; both now add `DataPacks.content_key()`. It is `""` for the
+game as shipped (default theme, nothing layered), so those keys, and every cache file already on a player's
+disk, are what they were; with a pack or another theme it is a SHA-256 over the theme id, the theme's own
+documents and `fingerprint()`. A cache written without a pack is therefore never read with one, nor the
+reverse, nor across two pack sets that differ by one byte. In-memory loader caches are a different matter: they
+live for the process, and a pack set changes only at start.
+
 ## 8. Decisions
 
 - Overlay files mirror the core file's shape instead of being lists of patch operations: a pack author
@@ -200,11 +232,17 @@ SHA-256 over the ordered layers and their bytes: a save or a network peer can re
   are lower case; a stray-file flood refuses the pack; duplicate ids refuse both folders; position-bearing
   registries are append-only; pack-against-pack changes get their own report section; the no-pack path does
   not read the rule file; first use is safe from several threads.
+- Fourth review: `siblings_alike` replaces the top-level kind checks of the third review (same wording for
+  the cases those caught) and goes to every depth, on overrides as well as new rows, against all sibling files
+  instead of the first; theme documents are asked of every layer; disk caches carry `content_key()`; the
+  no-pack proof compares with an independent read of the bytes and the merge is shown to be the identity on an
+  empty overlay of every file.
 - Unknown file types stay "ignored and listed" instead of refusing the pack (a pack may carry a README, a
   licence, preview art). They are never opened, and the extension deny-list covers every script, scene,
   resource, shader, archive and executable type as defence in depth.
-- Known difference between the two implementations: `mod_lint` rejects a JSON object that repeats a key; the
-  engine's parser keeps the last one. The lint is the stricter of the two.
+- Third review: the game refuses duplicate keys itself (it used to be the lint only); a pack cannot remove a
+  file the game ships, drop or retype a top-level key, or forge report lines (control and direction characters
+  are escaped, fields capped at 300 characters); manifest text obeys the string rules.
 - Not solved here, owed by B8: saves and network peers should record `DataPacks.fingerprint()` and refuse (or
   warn on) a mismatch. Material numbers are stable for built-in materials under any pack set, but a pack's own
   materials are numbered by pack order, so a world saved with packs needs the same packs.
