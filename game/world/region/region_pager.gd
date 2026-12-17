@@ -233,7 +233,9 @@ func _want_pages(focus: Array[Vector3]) -> void:
 					var nf := RegionPageField.new()
 					nf.setup_page(design, q, seed_val, use_native)
 					pg.field.border[side] = nf.border_strip(-side)
-			pg.task = WorkerThreadPool.add_task(pg.field.build_page, false, "region page")
+			# The page task only hands out work and waits. It runs at high priority so that it never holds a low-priority slot
+			# its own groups need: a 4-thread machine has one such slot, and the page would wait on itself for ever.
+			pg.task = WorkerThreadPool.add_task(pg.field.build_page, true, "region page")
 		elif pg.ready and d > FIELD_DROP_M and pg.blocks.all(func(b: Block) -> bool: return b.state == IDLE):
 			pg.field = null
 			pg.ready = false
