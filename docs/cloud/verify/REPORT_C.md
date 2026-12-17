@@ -17,13 +17,15 @@ results are the union (no test counted twice).
 
 | Commit | Branch | core | data_tools | overhaul_checks | full | Date (UTC) |
 |---|---|---|---|---|---|---|
-| `3dd7b6eb` | claude/overhaul-integration (baseline) | running (74/75 so far, 1 FAIL) | 55/55 | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout FAIL (static), 3 NEEDS_PC | pending | 2026-12-17 |
-| `e9a8e1b` | claude/prod-combat-feel | running (74/75 so far, 1 FAIL) | 55/55 | same as baseline | - | 2026-12-17 |
-| `b946984` | claude/prod-creator | pending | pending | pending | - | |
-| `dd33d78` | claude/prod-ui | pending | pending | pending | - | |
-| `e00fa59` | claude/prod-combat-anim | not run: tip is an ancestor of `3dd7b6eb` (0 commits ahead), covered by the baseline | | | | 2026-12-17 |
-| `82f2e11` | claude/prod-perf | not run: tip is an ancestor of `3dd7b6eb` (0 commits ahead), covered by the baseline | | | | 2026-12-17 |
-| - | claude/prod-mount-b | not on origin yet | | | | |
+| `3dd7b6eb` | claude/overhaul-integration (first baseline) | 111/112 (FAIL test_combat_sys, F1) | 55/55 | exit 0; pytest 67/67; rig_scale PASS, road_vignettes PASS, ui_layout FAIL (static, F2), 3 NEEDS_PC | dropped (superseded by `aed76ba5`, per lead) | 2026-12-17 |
+| `e9a8e1b` | claude/prod-combat-feel (old tip) | stopped at 84/85 (FAIL test_combat_sys); tip was then merged into integration `0e1e62cb` | 55/55 | same as baseline | - | 2026-12-17 |
+| `aed76ba5` | claude/overhaul-integration (new baseline; `0e1e62cb` + docs/STYLE_RULES.md only) | running | 55/55 | same as `3dd7b6eb` | queued | 2026-12-17 |
+| `601c2ad3` | claude/prod-creator | queued | 54/55 (FAIL fork_drift doc check, F3) | pending | - | 2026-12-17 |
+| `e2ccffbd` | claude/prod-ui | queued | pending | pending | - | |
+| `de5462f8` | claude/prod-combat-anim | queued | pending | pending | - | |
+| `1b4ee7f2` | claude/prod-perf | queued | pending | pending | - | |
+| `919f9fc5` | claude/prod-scenes | queued | pending | pending | - | |
+| `5dc9e714` | claude/prod-mount-b | queued | pending | pending | - | |
 
 ## Findings
 
@@ -50,13 +52,24 @@ results are the union (no test counted twice).
   passed alone; the merge does not. One of the two tables needs regenerating from the other (owner's call).
 - The PC's reported 107/107 on this head does not match; the PC may have run before both were in, or not
   re-run after the merge.
-- Also failing identically on `claude/prod-combat-feel` `e9a8e1b` (not fixed there).
+- Also failing identically on `claude/prod-combat-feel` `e9a8e1b`.
+- **Status on the new head `aed76ba5` (= `0e1e62cb` + docs): PASS** (test_combat_sys exit 0); combat-feel rounds
+  two/three retuned the tables. Handed to lane c-integ-fix by the lead; no bisect done here.
 
 ### F2. overhaul_checks ui_layout static FAIL (report-only, genuine)
 
 - `game/ui/loading_veil.gd:70: _ground (ColorRect) anchored full-rect` is outside the full-rect allow list
   (added by `324f9fc7`, P1 perf loading card). Static source scan, so not environmental. The gate is report-only
   (exit 0). Same on `3dd7b6eb` and `e9a8e1b`.
+
+### F3. prod-creator: docs/FORK_DRIFT.md stale (data_tools gate `fork_drift doc check (--no-git)`)
+
+- Message: `fork_drift: docs/FORK_DRIFT.md: summary block is STALE; run --write-doc docs/FORK_DRIFT.md`;
+  `-| 1450 | GDScript files scanned` / `+| 1453 | GDScript files scanned` on tip `601c2ad3` (1452 on the older tip `b946984`).
+- Not environmental (file count of the tree). Passes on the merge-base `3dd7b6eb` and on `05cadf41^`.
+- First bad commit: `05cadf41` "P5 creator round two: save WIP" (adds `game/people/creator/hero_voice.gd`,
+  `inn_discipline.gd`, `tools/dump_creator_text.gd` without regenerating the doc). Fix:
+  `python3 tools/fork_drift/fork_drift.py --root . --no-git --write-doc docs/FORK_DRIFT.md` on the branch.
 
 ### Not run / skipped
 
