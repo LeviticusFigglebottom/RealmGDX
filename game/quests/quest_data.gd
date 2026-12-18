@@ -130,6 +130,15 @@ func load_all(base_data_dir := "", theme_name := "") -> bool:
 
 
 func _load_json(path: String) -> Dictionary:
+	# Layered read (docs/prod/packs/DESIGN.md): a file under the data root that a theme override or a data pack
+	# touches comes from DataPacks; everything else is read below exactly as before.
+	var rel := DataPacks.rel_of(path)
+	if rel != "" and DataPacks.has_overlay(rel):
+		var merged: Variant = DataPacks.load_json(rel)
+		if not (merged is Dictionary):
+			load_errors.append("Missing JSON file: %s" % path)
+			return {}
+		return merged
 	if not FileAccess.file_exists(path):
 		load_errors.append("Missing JSON file: %s" % path)
 		return {}

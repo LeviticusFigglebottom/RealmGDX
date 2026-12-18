@@ -189,6 +189,11 @@ func _cache_path(pad_list: Array) -> String:
 		if bytes.size() < 64:
 			return ""
 		ctx.update(bytes)
+	# A data pack or a non-default theme changes what is read here, so the one key function for design data,
+	# ShippedCache.data_key(), joins the key then (docs/prod/packs/README.md "Caches"). As shipped the key is
+	# what it was.
+	if DataPacks.content_key() != "":
+		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
 	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 

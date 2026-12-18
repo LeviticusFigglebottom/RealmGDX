@@ -1,6 +1,8 @@
 class_name AiData
 extends RefCounted
 ## Loads the AI design data in data/ai/*.json (through DataRoot, so an exported build reads the folder beside the exe).
+## Layered: when a theme override or a data pack touches a file, DataPacks supplies the merged document
+## (docs/prod/packs/DESIGN.md); with nothing layered the file is read exactly as before.
 ## One parse per file per run; every reader gets the same Dictionary and must treat it as read-only.
 
 static var _cache: Dictionary = {}
@@ -11,12 +13,19 @@ static func load_doc(id: String) -> Dictionary:
 		return _cache[id] as Dictionary
 	var path := DataRoot.dir().path_join("ai").path_join(id + ".json")
 	var doc: Dictionary = {}
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f != null:
-		var parsed: Variant = JSON.parse_string(f.get_as_text())
-		f.close()
-		if parsed is Dictionary:
-			doc = parsed as Dictionary
+	var rel := "ai/" + id + ".json"
+	if DataPacks.has_overlay(rel):
+		# A theme override or an enabled data pack touches this file: take the layered document.
+		var merged: Variant = DataPacks.load_json(rel)
+		if merged is Dictionary:
+			doc = merged as Dictionary
+	else:
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			f.close()
+			if parsed is Dictionary:
+				doc = parsed as Dictionary
 	if doc.is_empty():
 		push_error("AiData: cannot read %s" % path)
 	_cache[id] = doc

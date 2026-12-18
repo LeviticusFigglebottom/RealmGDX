@@ -1,0 +1,7 @@
+{
+ "format": "realm-pack/1",
+ "id": "remover_pack",
+ "name": "Remover (takes three animals out and adds a file)",
+ "version": "1.0.0",
+ "priority": 90
+}

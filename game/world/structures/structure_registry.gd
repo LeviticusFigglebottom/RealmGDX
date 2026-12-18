@@ -126,6 +126,11 @@ static func _ensure_dispatch() -> void:
 
 
 static func _read_json_dict(path: String) -> Dictionary:
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	if not FileAccess.file_exists(path):
 		return {}
 	var txt := FileAccess.get_file_as_string(path)
@@ -169,6 +174,13 @@ static func load_catalog(data_dir := "") -> Dictionary:
 				group_files[fname.trim_suffix(".json")] = true
 			fname = da.get_next()
 		da.list_dir_end()
+	if DataPacks.lists_differ(types_dir):
+		# A data pack adds or removes a group file: the folder's list after every layer (DESIGN.md).
+		for gname: Variant in group_files.keys():
+			if not groups_dict.has(gname):
+				group_files.erase(gname)
+		for fname2: String in DataPacks.list_json(DataPacks.rel_of(types_dir)):
+			group_files[fname2.trim_suffix(".json")] = true
 
 	var sorted_groups: Array[String] = []
 	for gk: Variant in group_files.keys():

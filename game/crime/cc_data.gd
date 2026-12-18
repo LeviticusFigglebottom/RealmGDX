@@ -152,10 +152,12 @@ static func round_n(v: float, decimals: int) -> float:
 
 func _read_json(rel_path: String) -> Variant:
 	var full := DataRoot.path(rel_path)
-	if not FileAccess.file_exists(full):
+	# Layered read (docs/prod/packs/DESIGN.md): the same document as DataRoot unless a theme override or a data
+	# pack touches the file (a pack may also supply a file the core lacks).
+	if not FileAccess.file_exists(full) and not DataPacks.has_overlay(rel_path):
 		load_errors.append("missing_file:%s" % rel_path)
 		return null
-	var data_v: Variant = DataRoot.load_json(rel_path)
+	var data_v: Variant = DataPacks.load_json(rel_path)
 	if data_v == null:
 		load_errors.append("json_parse_error:%s" % rel_path)
 		return null
