@@ -6,6 +6,7 @@ render_mode unshaded;
 // Baked by occupant_body.gd, which also computes the pose.
 
 uniform int plan = 1;            // 0 bones (they come apart), 1 flesh on two legs, 2 spider
+const float HEAP_SCALE = 1.35;    // the vault's heaps of old bones, larger than the risen figure's parts
 
 mat3 rx(float a) { float c = cos(a), s = sin(a); return mat3(vec3(1, 0, 0), vec3(0, c, s), vec3(0, -s, c)); }
 mat3 ry(float a) { float c = cos(a), s = sin(a); return mat3(vec3(c, 0, -s), vec3(0, 1, 0), vec3(s, 0, c)); }
@@ -48,7 +49,22 @@ void vertex() {
 	}
 	mat3 m = trunk * r;
 	vec3 at = trunk * j + m * (VERTEX - j);
-	if (plan == 0 && fall > 0.0) {
+	if (plan == 0 && fall > 1.5) {
+		// A heap (bones that have lain a long while: the vault's, INSTANCE_CUSTOM.w = 2): the ribs flat on their back,
+		// the legs and the left arm crossed over them, the skull sitting upright on top, the weapon arm laid beside.
+		int p = clamp(part, 0, 5);
+		mat3 f = mat3(1.0);
+		vec3 home = vec3(0.0, 0.14, 0.0);
+		if (p == 0) { f = rx(-1.40); home = vec3(0.0, 0.12, 0.12); }
+		else if (p == 1) { f = ry(0.45) * rx(-0.12); home = vec3(0.02, 0.30, -0.16); }
+		else if (p == 2) { f = ry(1.05) * rz(-1.50); home = vec3(0.16, 0.24, -0.30); }
+		else if (p == 3) { f = ry(-0.25) * rz(1.52); home = vec3(0.30, 0.05, -0.10); }
+		else if (p == 4) { f = ry(0.55) * rz(-1.48); home = vec3(0.20, 0.17, 0.02); }
+		else if (p == 5) { f = ry(-0.60) * rz(1.50); home = vec3(-0.22, 0.19, -0.06); }
+		m = f;
+		at = (home + f * (VERTEX - j)) * HEAP_SCALE;     // a heap reads at a glance: the skull as big as a head
+		at.y = max(at.y, 0.012);
+	} else if (plan == 0 && fall > 0.0) {
 		// The bones let go of one another: each drops from its joint, turns flat and rests where it rolled.
 		float late[6] = float[](0.16, 0.0, 0.10, 0.04, 0.26, 0.22);
 		vec2 roll[6] = vec2[](vec2(0.02, -0.10), vec2(-0.34, 0.30), vec2(-0.36, 0.10), vec2(0.30, 0.16), vec2(-0.16, -0.06), vec2(0.20, 0.02));

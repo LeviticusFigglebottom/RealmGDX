@@ -16,29 +16,29 @@
         "light": {
           "w": 16,
           "a": 6,
-          "r": 20,
-          "total": 42,
-          "total_ms": 700
+          "r": 22,
+          "total": 44,
+          "total_ms": 733
         },
         "heavy": {
-          "w": 30,
+          "w": 32,
           "a": 7,
-          "r": 28,
-          "total": 65,
-          "total_ms": 1083
+          "r": 32,
+          "total": 71,
+          "total_ms": 1183
         },
         "stamina": {
-          "light": 14,
-          "heavy": 30
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 14,
           "heavy": 32
         },
-        "chain_from_f": 8,
+        "chain_from_f": 12,
         "cancel": {
           "windup": "none",
-          "recovery_from": 12
+          "recovery_from": 14
         },
         "hyper_armour": {},
         "move_mult": 0.2,
@@ -69,28 +69,28 @@
         "thrust_reach_m": 1.65,
         "arc_deg": 140,
         "light": {
-          "w": 11,
+          "w": 12,
           "a": 6,
-          "r": 13,
-          "total": 30,
-          "total_ms": 500
+          "r": 14,
+          "total": 32,
+          "total_ms": 533
         },
         "heavy": {
-          "w": 24,
+          "w": 26,
           "a": 7,
-          "r": 18,
-          "total": 49,
-          "total_ms": 817
+          "r": 21,
+          "total": 54,
+          "total_ms": 900
         },
         "stamina": {
-          "light": 4,
-          "heavy": 24
+          "light": 5,
+          "heavy": 25
         },
         "poise": {
           "light": 6,
           "heavy": 24
         },
-        "chain_from_f": 5,
+        "chain_from_f": 7,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -128,29 +128,29 @@
         "light": {
           "w": 15,
           "a": 5,
-          "r": 18,
-          "total": 38,
-          "total_ms": 633
+          "r": 20,
+          "total": 40,
+          "total_ms": 667
         },
         "heavy": {
-          "w": 27,
+          "w": 29,
           "a": 6,
-          "r": 25,
-          "total": 58,
-          "total_ms": 967
+          "r": 29,
+          "total": 64,
+          "total_ms": 1067
         },
         "stamina": {
-          "light": 14,
-          "heavy": 30
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 13,
           "heavy": 29
         },
-        "chain_from_f": 7,
+        "chain_from_f": 11,
         "cancel": {
           "windup": "none",
-          "recovery_from": 11
+          "recovery_from": 13
         },
         "hyper_armour": {},
         "move_mult": 0.2,
@@ -181,28 +181,28 @@
         "thrust_reach_m": 1.65,
         "arc_deg": 140,
         "light": {
-          "w": 10,
+          "w": 11,
           "a": 5,
-          "r": 12,
-          "total": 27,
-          "total_ms": 450
+          "r": 13,
+          "total": 29,
+          "total_ms": 483
         },
         "heavy": {
-          "w": 22,
+          "w": 24,
           "a": 6,
-          "r": 16,
-          "total": 44,
-          "total_ms": 733
+          "r": 19,
+          "total": 49,
+          "total_ms": 817
         },
         "stamina": {
-          "light": 4,
-          "heavy": 24
+          "light": 5,
+          "heavy": 25
         },
         "poise": {
           "light": 5,
           "heavy": 22
         },
-        "chain_from_f": 5,
+        "chain_from_f": 6,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -240,29 +240,29 @@
         "light": {
           "w": 18,
           "a": 7,
-          "r": 22,
-          "total": 47,
-          "total_ms": 783
+          "r": 25,
+          "total": 50,
+          "total_ms": 833
         },
         "heavy": {
-          "w": 34,
+          "w": 37,
           "a": 8,
-          "r": 31,
-          "total": 73,
-          "total_ms": 1217
+          "r": 37,
+          "total": 82,
+          "total_ms": 1367
         },
         "stamina": {
-          "light": 14,
-          "heavy": 30
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 20,
           "heavy": 45
         },
-        "chain_from_f": 9,
+        "chain_from_f": 14,
         "cancel": {
           "windup": "none",
-          "recovery_from": 13
+          "recovery_from": 16
         },
         "hyper_armour": {},
         "move_mult": 0.2,
@@ -293,28 +293,28 @@
         "thrust_reach_m": 1.6,
         "arc_deg": 140,
         "light": {
-          "w": 12,
+          "w": 14,
           "a": 7,
-          "r": 15,
-          "total": 34,
-          "total_ms": 567
+          "r": 16,
+          "total": 37,
+          "total_ms": 617
         },
         "heavy": {
-          "w": 27,
+          "w": 30,
           "a": 8,
-          "r": 20,
-          "total": 55,
-          "total_ms": 917
+          "r": 24,
+          "total": 62,
+          "total_ms": 1033
         },
         "stamina": {
-          "light": 4,
-          "heavy": 24
+          "light": 5,
+          "heavy": 25
         },
         "poise": {
           "light": 8,
           "heavy": 34
         },
-        "chain_from_f": 6,
+        "chain_from_f": 8,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -350,31 +350,31 @@
         "thrust_reach_m": 1.5,
         "arc_deg": 140,
         "light": {
-          "w": 18,
+          "w": 19,
           "a": 7,
-          "r": 22,
-          "total": 47,
-          "total_ms": 783
+          "r": 26,
+          "total": 52,
+          "total_ms": 867
         },
         "heavy": {
-          "w": 34,
+          "w": 38,
           "a": 8,
-          "r": 31,
-          "total": 73,
-          "total_ms": 1217
+          "r": 38,
+          "total": 84,
+          "total_ms": 1400
         },
         "stamina": {
-          "light": 14,
-          "heavy": 30
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 21,
           "heavy": 48
         },
-        "chain_from_f": 9,
+        "chain_from_f": 14,
         "cancel": {
           "windup": "none",
-          "recovery_from": 13
+          "recovery_from": 17
         },
         "hyper_armour": {},
         "move_mult": 0.2,
@@ -405,28 +405,28 @@
         "thrust_reach_m": 1.5,
         "arc_deg": 140,
         "light": {
-          "w": 12,
+          "w": 14,
           "a": 7,
-          "r": 15,
-          "total": 34,
-          "total_ms": 567
+          "r": 17,
+          "total": 38,
+          "total_ms": 633
         },
         "heavy": {
-          "w": 27,
+          "w": 31,
           "a": 8,
-          "r": 20,
-          "total": 55,
-          "total_ms": 917
+          "r": 25,
+          "total": 64,
+          "total_ms": 1067
         },
         "stamina": {
-          "light": 4,
-          "heavy": 24
+          "light": 5,
+          "heavy": 25
         },
         "poise": {
           "light": 9,
           "heavy": 36
         },
-        "chain_from_f": 6,
+        "chain_from_f": 8,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -462,31 +462,31 @@
         "thrust_reach_m": 1.7,
         "arc_deg": 150,
         "light": {
-          "w": 26,
-          "a": 8,
-          "r": 30,
-          "total": 64,
-          "total_ms": 1067
+          "w": 29,
+          "a": 10,
+          "r": 34,
+          "total": 73,
+          "total_ms": 1217
         },
         "heavy": {
-          "w": 46,
-          "a": 9,
-          "r": 40,
-          "total": 95,
-          "total_ms": 1583
+          "w": 50,
+          "a": 12,
+          "r": 45,
+          "total": 107,
+          "total_ms": 1783
         },
         "stamina": {
-          "light": 24,
-          "heavy": 50
+          "light": 28,
+          "heavy": 53
         },
         "poise": {
           "light": 30,
           "heavy": 64
         },
-        "chain_from_f": 16,
+        "chain_from_f": 22,
         "cancel": {
           "windup": "none",
-          "recovery_from": 20
+          "recovery_from": 25
         },
         "hyper_armour": {
           "active": [
@@ -523,28 +523,28 @@
         "thrust_reach_m": 1.7,
         "arc_deg": 150,
         "light": {
-          "w": 19,
-          "a": 8,
-          "r": 22,
-          "total": 49,
-          "total_ms": 817
+          "w": 22,
+          "a": 10,
+          "r": 24,
+          "total": 56,
+          "total_ms": 933
         },
         "heavy": {
-          "w": 36,
-          "a": 9,
-          "r": 28,
-          "total": 73,
-          "total_ms": 1217
+          "w": 41,
+          "a": 12,
+          "r": 30,
+          "total": 83,
+          "total_ms": 1383
         },
         "stamina": {
-          "light": 8,
-          "heavy": 35
+          "light": 10,
+          "heavy": 37
         },
         "poise": {
           "light": 14,
           "heavy": 46
         },
-        "chain_from_f": 11,
+        "chain_from_f": 15,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -580,31 +580,31 @@
         "thrust_reach_m": 1.85,
         "arc_deg": 150,
         "light": {
-          "w": 28,
-          "a": 9,
-          "r": 32,
-          "total": 69,
-          "total_ms": 1150
+          "w": 31,
+          "a": 11,
+          "r": 37,
+          "total": 79,
+          "total_ms": 1317
         },
         "heavy": {
-          "w": 50,
-          "a": 10,
-          "r": 43,
-          "total": 103,
-          "total_ms": 1717
+          "w": 54,
+          "a": 13,
+          "r": 49,
+          "total": 116,
+          "total_ms": 1933
         },
         "stamina": {
-          "light": 24,
-          "heavy": 50
+          "light": 28,
+          "heavy": 53
         },
         "poise": {
           "light": 29,
           "heavy": 62
         },
-        "chain_from_f": 17,
+        "chain_from_f": 24,
         "cancel": {
           "windup": "none",
-          "recovery_from": 22
+          "recovery_from": 27
         },
         "hyper_armour": {
           "active": [
@@ -641,28 +641,28 @@
         "thrust_reach_m": 1.85,
         "arc_deg": 150,
         "light": {
-          "w": 21,
-          "a": 9,
-          "r": 24,
-          "total": 54,
-          "total_ms": 900
+          "w": 24,
+          "a": 11,
+          "r": 26,
+          "total": 61,
+          "total_ms": 1017
         },
         "heavy": {
-          "w": 39,
-          "a": 10,
-          "r": 30,
-          "total": 79,
-          "total_ms": 1317
+          "w": 44,
+          "a": 13,
+          "r": 32,
+          "total": 89,
+          "total_ms": 1483
         },
         "stamina": {
-          "light": 8,
-          "heavy": 35
+          "light": 10,
+          "heavy": 37
         },
         "poise": {
           "light": 14,
           "heavy": 45
         },
-        "chain_from_f": 12,
+        "chain_from_f": 16,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -698,31 +698,31 @@
         "thrust_reach_m": 1.5,
         "arc_deg": 150,
         "light": {
-          "w": 20,
-          "a": 6,
-          "r": 23,
-          "total": 49,
-          "total_ms": 817
+          "w": 23,
+          "a": 8,
+          "r": 27,
+          "total": 58,
+          "total_ms": 967
         },
         "heavy": {
-          "w": 36,
-          "a": 7,
-          "r": 31,
-          "total": 74,
-          "total_ms": 1233
+          "w": 40,
+          "a": 10,
+          "r": 36,
+          "total": 86,
+          "total_ms": 1433
         },
         "stamina": {
-          "light": 24,
-          "heavy": 50
+          "light": 28,
+          "heavy": 53
         },
         "poise": {
           "light": 20,
           "heavy": 42
         },
-        "chain_from_f": 12,
+        "chain_from_f": 18,
         "cancel": {
           "windup": "none",
-          "recovery_from": 16
+          "recovery_from": 20
         },
         "hyper_armour": {
           "active": [
@@ -759,28 +759,28 @@
         "thrust_reach_m": 1.5,
         "arc_deg": 150,
         "light": {
-          "w": 15,
-          "a": 6,
-          "r": 17,
-          "total": 38,
-          "total_ms": 633
+          "w": 18,
+          "a": 8,
+          "r": 19,
+          "total": 45,
+          "total_ms": 750
         },
         "heavy": {
-          "w": 28,
-          "a": 7,
-          "r": 22,
-          "total": 57,
-          "total_ms": 950
+          "w": 33,
+          "a": 10,
+          "r": 24,
+          "total": 67,
+          "total_ms": 1117
         },
         "stamina": {
-          "light": 8,
-          "heavy": 35
+          "light": 10,
+          "heavy": 37
         },
         "poise": {
           "light": 9,
           "heavy": 30
         },
-        "chain_from_f": 9,
+        "chain_from_f": 12,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -816,31 +816,31 @@
         "thrust_reach_m": 1.95,
         "arc_deg": 150,
         "light": {
-          "w": 20,
+          "w": 21,
           "a": 7,
-          "r": 24,
-          "total": 51,
-          "total_ms": 850
+          "r": 28,
+          "total": 56,
+          "total_ms": 933
         },
         "heavy": {
-          "w": 36,
+          "w": 38,
           "a": 10,
-          "r": 34,
-          "total": 80,
-          "total_ms": 1333
+          "r": 38,
+          "total": 86,
+          "total_ms": 1433
         },
         "stamina": {
-          "light": 16,
-          "heavy": 34
+          "light": 20,
+          "heavy": 37
         },
         "poise": {
           "light": 18,
           "heavy": 40
         },
-        "chain_from_f": 12,
+        "chain_from_f": 16,
         "cancel": {
           "windup": "none",
-          "recovery_from": 14
+          "recovery_from": 18
         },
         "hyper_armour": {},
         "move_mult": 0.15,
@@ -871,28 +871,28 @@
         "thrust_reach_m": 1.95,
         "arc_deg": 150,
         "light": {
-          "w": 14,
+          "w": 15,
           "a": 7,
-          "r": 16,
-          "total": 37,
-          "total_ms": 617
+          "r": 18,
+          "total": 40,
+          "total_ms": 667
         },
         "heavy": {
-          "w": 28,
+          "w": 31,
           "a": 10,
-          "r": 22,
-          "total": 60,
-          "total_ms": 1000
+          "r": 25,
+          "total": 66,
+          "total_ms": 1100
         },
         "stamina": {
-          "light": 5,
-          "heavy": 26
+          "light": 6,
+          "heavy": 28
         },
         "poise": {
           "light": 8,
           "heavy": 30
         },
-        "chain_from_f": 7,
+        "chain_from_f": 10,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -928,31 +928,31 @@
         "thrust_reach_m": 2.1,
         "arc_deg": 150,
         "light": {
-          "w": 23,
+          "w": 25,
           "a": 8,
-          "r": 28,
-          "total": 59,
-          "total_ms": 983
+          "r": 34,
+          "total": 67,
+          "total_ms": 1117
         },
         "heavy": {
-          "w": 41,
+          "w": 46,
           "a": 12,
-          "r": 39,
-          "total": 92,
-          "total_ms": 1533
+          "r": 46,
+          "total": 104,
+          "total_ms": 1733
         },
         "stamina": {
-          "light": 16,
-          "heavy": 34
+          "light": 20,
+          "heavy": 37
         },
         "poise": {
           "light": 31,
           "heavy": 68
         },
-        "chain_from_f": 14,
+        "chain_from_f": 19,
         "cancel": {
           "windup": "none",
-          "recovery_from": 16
+          "recovery_from": 22
         },
         "hyper_armour": {},
         "move_mult": 0.15,
@@ -983,28 +983,28 @@
         "thrust_reach_m": 2.1,
         "arc_deg": 150,
         "light": {
-          "w": 16,
+          "w": 18,
           "a": 8,
-          "r": 18,
-          "total": 42,
-          "total_ms": 700
+          "r": 22,
+          "total": 48,
+          "total_ms": 800
         },
         "heavy": {
-          "w": 32,
+          "w": 37,
           "a": 12,
-          "r": 25,
-          "total": 69,
-          "total_ms": 1150
+          "r": 30,
+          "total": 79,
+          "total_ms": 1317
         },
         "stamina": {
-          "light": 5,
-          "heavy": 26
+          "light": 6,
+          "heavy": 28
         },
         "poise": {
           "light": 14,
           "heavy": 51
         },
-        "chain_from_f": 8,
+        "chain_from_f": 12,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -1042,32 +1042,32 @@
         "light": {
           "w": 9,
           "a": 4,
-          "r": 13,
-          "total": 26,
-          "total_ms": 433
+          "r": 14,
+          "total": 27,
+          "total_ms": 450
         },
         "heavy": {
           "w": 20,
           "a": 5,
-          "r": 22,
-          "total": 47,
-          "total_ms": 783
+          "r": 24,
+          "total": 49,
+          "total_ms": 817
         },
         "stamina": {
-          "light": 9,
-          "heavy": 20
+          "light": 10,
+          "heavy": 22
         },
         "poise": {
           "light": 7,
           "heavy": 16
         },
-        "chain_from_f": 4,
+        "chain_from_f": 6,
         "cancel": {
           "windup": [
             0,
             4
           ],
-          "recovery_from": 5
+          "recovery_from": 7
         },
         "hyper_armour": {},
         "move_mult": 0.4,
@@ -1107,19 +1107,19 @@
         "heavy": {
           "w": 16,
           "a": 5,
-          "r": 14,
-          "total": 35,
-          "total_ms": 583
+          "r": 15,
+          "total": 36,
+          "total_ms": 600
         },
         "stamina": {
-          "light": 2,
-          "heavy": 15
+          "light": 3,
+          "heavy": 16
         },
         "poise": {
           "light": 3,
           "heavy": 12
         },
-        "chain_from_f": 3,
+        "chain_from_f": 4,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
