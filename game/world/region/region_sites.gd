@@ -459,6 +459,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
+	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 	job.built.resize(1)
 	job._grow(0)
 	var out: Dictionary = job.built[0]
