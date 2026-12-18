@@ -225,6 +225,9 @@ func _run() -> void:
 	for k in d1.settlement_recs.size():
 		nn0 += float(d1.settlement_recs[k]["signature"]["mean_nn"])
 		nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
+		print("       %s: mean nearest neighbour %.1f m, %d buildings; rural_spread 2: %.1f m, %d buildings" % [d1.settlement_recs[k]["id"],
+			float(d1.settlement_recs[k]["signature"]["mean_nn"]), (d1.settlement_recs[k]["buildings"] as Array).size(),
+			float(wide.settlement_recs[k]["signature"]["mean_nn"]), (wide.settlement_recs[k]["buildings"] as Array).size()])
 	_ok(nn1 > nn0 * 1.2, "rural_spread 2 spreads the plots (mean nearest neighbour %.1f m, default %.1f m)" % [nn1 / 3.0, nn0 / 3.0])
 	var poor := _design(1, {}, {"max_wealth": 0})
 	var all_poor := true

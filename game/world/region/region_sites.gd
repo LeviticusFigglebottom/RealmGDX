@@ -487,6 +487,33 @@ func warm(sites: Array) -> void:
 ## Builds a site's craft off the tree: its meshes and lights under one node, and one static body with every solid of
 ## it (buildings, props, hedge and posts). Safe on a worker: it reads only the site, its prefabs and a craft of its
 ## own. Returns {node, body, tris, ms}; the caller hangs `node` under the block's root and commits `body` in a step.
+## A settlement building's door ramp (collision only, prefab space): from the sill down to the ground over its steps,
+## about 30 degrees, a little wider than the doorway. The builders' door steps rise up to 0.44 m in risers a walker's
+## step-up may not take on the trimesh (Fenothas' inn, round three: the walker stood at the foot of its steps), so the
+## capsule walks up this instead; the steps stay what is seen. Empty when the door is at the ground.
+static func door_ramp(pf: Dictionary) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var dw := SettlementDoors.doorway_of(pf)
+	if dw.is_empty():
+		return out
+	var at: Vector3 = dw["at"]
+	if at.y < 0.12:
+		return out
+	var n: Vector3 = (dw["n"] as Vector3)
+	n.y = 0.0
+	n = n.normalized()
+	var lat := Vector3(-n.z, 0.0, n.x) * (float(dw["w"]) * 0.5 + 0.15)
+	var run := maxf(at.y * 1.8, 0.95)
+	var top := Vector3(at.x, at.y, at.z) - n * 0.05
+	var foot := Vector3(at.x, -0.02, at.z) + n * run
+	var a := top - lat
+	var b := top + lat
+	var c := foot + lat
+	var d := foot - lat
+	out.append_array(PackedVector3Array([a, b, c, a, c, d, a, c, b, a, d, c]))     # both windings: either side is solid
+	return out
+
+
 func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var node := Node3D.new()
@@ -505,6 +532,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)
+		if dressed and String(p["kind"]) == "structure":
+			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not pf.has("mesh"):
 			continue
 		var msh: ArrayMesh = pf["mesh"]

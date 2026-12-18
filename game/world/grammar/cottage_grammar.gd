@@ -647,6 +647,10 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			hh = mini(hh, cap1)
 		hh = clampi(hh, 1, 6)
 		p.interior = {wealth = [&"poor", &"common", &"wealthy", &"wealthy"][w], role = role, household = hh, seed = hr.u("interior") & 0x7FFFFFFF}
+		if ctx.has("wealth"):
+			# A region settlement's house (only they pass wealth; Belorgard none): the way in from its front door is kept
+			# clear 2 m deep, not 0.9 m (CottageInterior keep-clear; the walk test goes 1.9 m in, settle round four).
+			p.interior["door_clear"] = 32
 		trace.append("household %d, %s %s" % [hh, p.interior.wealth, role])
 	else:
 		trace.append("nobody lives here (%s%s)" % [cond, ", abandoned" if is_abandoned else ""])

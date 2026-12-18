@@ -709,6 +709,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	pat = pat.duplicate()
 	var size_k := clampf(float(knobs.get("size", 1.0)), 0.5, 1.5)
 	pat["arm_m"] = float(pat.get("arm_m", 60.0)) * spread * size_k   # rural_spread and size: a looser or larger place reaches farther
+	if bool(plots.get("arms_by_count", false)):
+		# plots.arms_by_count (settle lane): the pattern's arm_m is the smallest place's (count[0] plots); a richer place
+		# wants more plots and its arms reach farther, by the square root of the ratio (the arms carry the plots).
+		var counts: Array = plots["count"]
+		pat["arm_m"] = float(pat["arm_m"]) * sqrt(float(counts[mini(int(pf["wealth"]), counts.size() - 1)]) / maxf(float(counts[0]), 1.0))
 	pat["ring_m"] = float(pat.get("ring_m", 20.0)) * spread
 	cx.streets = streets(design, hm, pat, float(lanes["half_width"]))
 	var lane_mat := int(F.Mat.get(String((lanes["ground"] as Array)[wealth]), F.Mat.DIRT))
@@ -719,7 +724,13 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		crot = SitePlan.quarter(poly_at(cx.streets[0]["points"], 12.0)[0] - c)
 	var cmat := int(F.Mat.get(String(cen.get("ground", "")), -1)) if String(cen.get("ground", "")) != "" else -1
 	_pad(cx, "c", PackedFloat64Array([c.x, c.y, rc, gy, float(cmat), 0.0, 0.0, 2.0]))
-	cx.occupied.append(Rect2(c - Vector2(rc, rc), Vector2(rc, rc) * 2.0))
+	if bool(plots.get("round_centre", false)):
+		# plots.round_centre (settle lane): the centre's disc held by three rects inside its square, not the square,
+		# so the houses nearest the centre may stand in its corners and frame it (the square's corners took them).
+		for hv: Vector2 in [Vector2(rc, rc * 0.42), Vector2(rc * 0.42, rc), Vector2(rc * 0.72, rc * 0.72)]:
+			cx.occupied.append(Rect2(c - hv, hv * 2.0))
+	else:
+		cx.occupied.append(Rect2(c - Vector2(rc, rc), Vector2(rc, rc) * 2.0))
 	var pieces: Array = []
 	var n := 0
 	for pc: Array in cen["pieces"]:
@@ -756,7 +767,14 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var strand_side := 1.0 if RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 999) < 0.5 else -1.0
 	var cursors: Array = []
 	for st2: Dictionary in cx.streets:
-		cursors.append(0.0 if bool(st2["ring"]) else rc + 3.0)
+		# plots.arm_start_m (settle lane): where the plots along a street begin, from the centre; absent: past the
+		# centre's edge (rc + 3). Nearer, the houses beside the centre frame it (round_centre keeps its disc free).
+		cursors.append(0.0 if bool(st2["ring"]) else (float(plots["arm_start_m"]) * spread if plots.has("arm_start_m") else rc + 3.0))
+	# plots.side_cursors (settle lane): on a two-sided street each side keeps its own cursor and the nearer one goes next,
+	# so the two sides fill house by house facing each other (one shared cursor's parity picked the side, and a retry's
+	# slide flipped it). Absent: as before.
+	var two_cur := bool(plots.get("side_cursors", false)) and sides == 2
+	var cur_b: Array = cursors.duplicate()            # the second side's cursors
 	var work: Array = (tr.get("work", []) as Array).duplicate()
 	if String(pf.get("landmark", "")) != "":
 		work.insert(0, String(pf["landmark"]))            # the thing worth the ride stands first, nearest the centre
@@ -792,19 +810,30 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var st3: Dictionary = cx.streets[si2]
 		var pts2: PackedVector2Array = st3["points"]
 		var L2 := poly_len(pts2)
-		var s_at: float = cursors[si2]
+		var on_b := two_cur and not bool(st3["ring"]) and float(cur_b[si2]) < float(cursors[si2])
+		var s_at: float = cur_b[si2] if on_b else cursors[si2]
 		if s_at > L2 - 2.0:
+			if two_cur and not on_b and float(cur_b[si2]) <= L2 - 2.0:
+				cursors[si2] = INF                        # this side is full; the other still grows
+				continue
 			open.erase(si2)
 			continue
 		# Uneven steps and setbacks (plots.jitter_step, jitter_setback_m): a street grown house by house, not ruled.
 		var jit := RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 2000 + tries) * 2.0 - 1.0
-		cursors[si2] = s_at + spacing * (0.5 if sides == 2 else 1.0) * (1.0 + float(plots.get("jitter_step", 0.0)) * jit)
-		var setback_j := setback + float(plots.get("jitter_setback_m", 0.0)) * spread * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
+		var step := spacing * (0.5 if sides == 2 and not two_cur else 1.0) * (1.0 + float(plots.get("jitter_step", 0.0)) * jit)
+		if on_b:
+			cur_b[si2] = s_at + step
+		else:
+			cursors[si2] = s_at + step
+		# With side cursors the nearest neighbour is across the street, so rural_spread widens the setbacks too.
+		var setback_j := setback * (spread if two_cur else 1.0) + float(plots.get("jitter_setback_m", 0.0)) * spread * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
 		var pa: Array = poly_at(pts2, s_at)
 		var p0: Vector2 = pa[0]
 		var tg: Vector2 = pa[1]
 		var side := 1.0
-		if sides == 2:
+		if two_cur and not bool(st3["ring"]):
+			side = -1.0 if on_b else 1.0
+		elif sides == 2:
 			side = 1.0 if int(round(s_at / maxf(spacing * 0.5, 0.1))) % 2 == 0 else -1.0
 		elif bool(st3["ring"]):
 			side = 1.0 if Vector2(-tg.y, tg.x).dot(p0 - c) > 0.0 else -1.0
@@ -834,9 +863,12 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			cx.miss("taken")
 			# plots.retry_step_m (settle lane): a plot that meets its neighbour slides along by that much and tries again,
 			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before.
-			var rs := float(plots.get("retry_step_m", 0.0))
+			var rs := float(plots.get("retry_step_m", 0.0)) * spread
 			if rs > 0.0:
-				cursors[si2] = minf(float(cursors[si2]), s_at + rs)
+				if on_b:
+					cur_b[si2] = minf(float(cur_b[si2]), s_at + rs)
+				else:
+					cursors[si2] = minf(float(cursors[si2]), s_at + rs)
 			continue
 		if not cx.street_clear(foot.grow(float(plots["road_clear_m"])), 0.0):
 			cx.miss("street")
@@ -918,6 +950,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			# (the 12 m shepherd fold stood across a neighbour's door path once the plots were close).
 			var yh := float((plots.get("yard_half_m", {}) as Dictionary).get(yt, 1.75))
 			var yp := _snap(bc + yside * (absf(yside.x) * wh.x + absf(yside.y) * wh.y + 0.75 + yh))
+			if String(plots.get("yard_at", "side")) == "behind":
+				# plots.yard_at "behind" (settle lane): the yard piece behind the house, so the frontage holds houses
+				# side by side (a piece beside each house took 4-6 m of street front a house).
+				yp = _snap(bc + nrm * (e + 0.75 + yh))
 			var yr := Rect2(yp - Vector2(yh, yh), Vector2(yh, yh) * 2.0)
 			var on_path := false
 			for ob: Dictionary in buildings:

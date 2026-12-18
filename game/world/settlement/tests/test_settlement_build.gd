@@ -132,6 +132,8 @@ func _run() -> void:
 		var mid := _ray(w, Vector3(step.x, y + 0.6, step.y), Vector3(best.x, y + 0.6, best.y))
 		if not mid.is_empty() and step.distance_to(best) > 1.0:
 			blocked += 1
+			print("       the way from %s's door is blocked at %s, %.1f m out of %.1f" % [b["id"], str(mid["position"]),
+				step.distance_to(Vector2((mid["position"] as Vector3).x, (mid["position"] as Vector3).z)), step.distance_to(best)])
 	_ok(roofless == 0, "a roof over every building (%d without)" % roofless)
 	_ok(door_off <= 0.3, "the ground before every front door is the building's level (worst %.2f m off)" % door_off)
 	_ok(blocked <= (rec["buildings"] as Array).size() / 4, "the way from a door to its street is open at knee height for most (%d blocked)" % blocked)

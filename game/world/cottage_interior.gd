@@ -108,7 +108,8 @@ func build() -> void:
 		var n: Vector3i = d.n
 		var at: Vector3i = d.at
 		var half := int(d.w) / 2 + 2
-		for k in range(1, 15):
+		var deep := int(plan.interior.get("door_clear", 15)) if d.kind == &"front" else 15
+		for k in range(1, deep):
 			for u in range(-half, half + 1):
 				var p := Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * k + Vector2i(absi(n.z), absi(n.x)) * u
 				_mark(&"g", p, 2, false)
