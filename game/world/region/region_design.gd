@@ -1193,11 +1193,18 @@ func biome_weights(x: float, z: float) -> PackedFloat32Array:
 	return out
 
 
-## One biome drawn at a point from `biome_weights`, dithered so a border between two biomes interfingers over tens of
-## metres in clumps (a stand of one biome's trees reaching into the other's ground), never along a line. `salt`
-## separates independent draws (ground, trees, cover). Returns an index into `biome_ids`, or -1 with no biomes.
+## One biome drawn at a point from `biome_weights`, dithered so a border between two biomes interfingers in clumps
+## (a stand of one biome's ground reaching into the other's), never along a line. The weights are read after a
+## two-scale wander (30 m and 9 m) and the draw is one uniform number per ~10 m clump (cells whose edges wander too):
+## a uniform draw keeps the transition as wide as the plan's own blend, where a value-noise draw (which bunches round
+## 0.5) would squeeze it into a step. `salt` separates independent draws (ground, trees, cover). Returns an index into
+## `biome_ids`, or -1 with no biomes.
 func biome_pick(x: float, z: float, salt := 0) -> int:
-	var w := biome_weights(x, z)
+	var wx := x + (_vnoise(x / 30.0 + 3.0, z / 30.0 - 1.0, seed_val + 4901) - 0.5) * 36.0 \
+			+ (_vnoise(x / 9.0 - 6.0, z / 9.0 + 2.0, seed_val + 4903) - 0.5) * 8.0
+	var wz := z + (_vnoise(x / 30.0 - 8.0, z / 30.0 + 5.0, seed_val + 4907) - 0.5) * 36.0 \
+			+ (_vnoise(x / 9.0 + 4.0, z / 9.0 - 7.0, seed_val + 4909) - 0.5) * 8.0
+	var w := biome_weights(wx, wz)
 	if w.is_empty():
 		return -1
 	var tot := 0.0
@@ -1205,10 +1212,10 @@ func biome_pick(x: float, z: float, salt := 0) -> int:
 		tot += v
 	if tot <= 0.0:
 		return 0
-	# Clumps some 12 m across, with a finer grain on top: patches, not salt and pepper.
-	var clump := _vnoise(x * 0.083 + 5.0, z * 0.083 - 3.0, seed_val + 4801 + salt * 7)
-	var grain := _vnoise(x * 0.31 - 2.0, z * 0.31 + 7.0, seed_val + 4803 + salt * 7)
-	var u := clampf(clump * 0.78 + grain * 0.22, 0.0, 0.999999) * tot
+	const CLUMP := 10.0
+	var cx := x + (_vnoise(x / 7.0 + 1.0, z / 7.0 + 9.0, seed_val + 4913) - 0.5) * CLUMP
+	var cz := z + (_vnoise(x / 7.0 - 3.0, z / 7.0 - 4.0, seed_val + 4917) - 0.5) * CLUMP
+	var u := _hash2(int(floor(cx / CLUMP)), int(floor(cz / CLUMP)), seed_val + 4919 + salt * 7) * tot
 	var acc := 0.0
 	for b in w.size():
 		acc += w[b]

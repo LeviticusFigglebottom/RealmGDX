@@ -21,9 +21,10 @@ const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
-## Files under those folders that no generator of a shipped cache reads (region-page data only: the region is off in
-## the default New Journey the caches are baked for), so adding or tuning them does not rename every cache.
-const DATA_SKIP := ["themes/fantasy/lands/biome_flora.json"]
+## Folders under those that no generator of a shipped cache reads (region-page data only: the region is off in the
+## default New Journey the caches are baked for), so adding or tuning them does not rename every cache. If the region
+## is ever on in the baked journey, take its folder out of this list and rebake.
+const DATA_SKIP := ["themes/fantasy/lands"]
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -83,8 +84,10 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 	var d := DirAccess.open(abs_dir)
 	if d == null:
 		return
+	if DATA_SKIP.has(rel):
+		return
 	for f: String in d.get_files():
-		if f.ends_with(".json") and not DATA_SKIP.has(rel.path_join(f)):
+		if f.ends_with(".json"):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
 		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
