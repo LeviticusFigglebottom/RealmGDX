@@ -41,8 +41,11 @@ func _run() -> void:
 	_first_frame(sc)
 	await _hud(sc)
 	await _faces(sc)
-	print("FLAGON_FIRST_MINUTE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	sc.queue_free()
+	await process_frame
+	await process_frame
+	await _staged()
+	print("FLAGON_FIRST_MINUTE_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	await process_frame
 	await process_frame
 	quit(1 if _failed > 0 else 0)
@@ -103,6 +106,35 @@ func _faces(sc: Node) -> void:
 		panel.close()
 		await _seconds(0.3)
 	_gate("FF04", told.size() >= 7 and worst <= GAZE_MAX, "every face in the room comes round to the lens (deg off)", told)
+
+
+## FF06: built behind play, as the launcher builds it (staged), the room is dressed the same: Wendel's chair stands
+## beside the hearth and not before it, and the fire basket and its flame are there. (A merge once left the staged
+## build with the door alone; only a picture showed it.)
+func _staged() -> void:
+	var sc: Node = load("res://scenes/inn/inn_evening.tscn").instantiate()
+	sc.set("staged_build", true)
+	root.add_child(sc)
+	var t0 := Time.get_ticks_msec()
+	while not bool(sc.get("build_done")) and Time.get_ticks_msec() - t0 < 180000:
+		await process_frame
+	await _seconds(0.5)
+	var Inn: GDScript = sc.get_script()
+	var vol: VoxelVolume = sc.get("builder").volume
+	var o := Vector3i(DungeonInn.LO.x + 26, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 34)
+	var before_fire := 0
+	for x in range(o.x + 4, o.x + 14):
+		for y in range(o.y + 6, o.y + 26):
+			for z in range(o.z, o.z + 14):
+				before_fire += int(vol.get_voxel(x, y, z) != 0)
+	var at: Vector3 = Inn.get("FIRE_BASKET_V")
+	var grate := vol.get_voxel(int(at.x), DungeonBuilder.FY + 6, int(at.z)) != 0
+	var flames := sc.find_children("*", "VoxelFlame", true, false).filter(func(f: Node) -> bool: return (f as Node3D).global_position.distance_to(sc.call(&"vpos", at)) < 0.05).size()
+	_gate("FF06", bool(sc.get("build_done")) and before_fire == 0 and grate and flames == 1, "built behind play, the room is dressed the same",
+		"built %s in %d ms; chair voxels left before the fire %d, grate %s, flames at the basket %d" % [sc.get("build_done"), Time.get_ticks_msec() - t0, before_fire, grate, flames])
+	sc.queue_free()
+	await process_frame
+	await process_frame
 
 
 ## Rays over the arrival picture: what solid thing stands within 1.6 m of the lens, how the hero stands in the doorway.

@@ -313,7 +313,7 @@ func _build_steps() -> Array:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
 			_dress_split = true
-			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			_dress_first()           # P1 perf: staged, each piece of the dressing is a step of its own
 			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
@@ -485,6 +485,11 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_node", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_node()])
+	st.append(["inn.people_whud_parts", func() -> bool:
+		# P1 perf (first-look, round six): staged, the world HUD's parts one a step (was all in people_whud_node)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		return world_hud.build_step()])
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
@@ -626,10 +631,16 @@ func dark_places_enabled() -> bool:
 	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
 
 
-func _dress() -> void:
+## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the fire basket.
+## (The staged build took only the door from here after a merge, and the chair stood before the fire again.)
+func _dress_first() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
 	_build_fire_basket()
+
+
+func _dress() -> void:
+	_dress_first()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -1948,6 +1959,7 @@ func _mwh_node() -> void:
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
+	world_hud.staged_build = staged_build
 	add_child(world_hud)
 
 

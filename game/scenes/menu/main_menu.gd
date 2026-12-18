@@ -261,6 +261,7 @@ var _codex_chronicle: Object = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preload("res://ui/kit/our_world_names.gd").ensure()   # names of our own world, put right on every page (first-look)
 	ensure_initialized()
 
 

@@ -71,7 +71,8 @@ def test_wrapping_window():
 def test_override_wins_inside_window_only():
     m = _model()
     assert m.at("ser_aldric", S.parse_hm("06:15"))["source"] == "override"
-    assert m.at("ser_aldric", S.parse_hm("08:45"))["source"] == "brain"   # 07:30-08:30 is the shrine walk override
+    assert m.at("ser_aldric", S.parse_hm("08:45"))["source"] == "override"   # on his yard post 06:00-13:00 (12-17)
+    assert m.at("ser_aldric", S.parse_hm("14:30"))["source"] == "brain"
 
 
 def test_role_rule_keeps_children_out_of_the_inn():
