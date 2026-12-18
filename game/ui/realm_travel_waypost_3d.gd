@@ -29,7 +29,7 @@ const WAYPOST_ARMS: Array[Dictionary] = [
 	},
 	{
 		"scene_id": "hamlet",
-		"title": "BELORGARD HAMLET",
+		"title": "",  # filled from RealmTravelSignpost.HAMLET_TITLE by _arm_title()
 		"sub": "3 Leagues · Village Green",
 		"y": 2.14,
 		"yaw_deg": 28.0,
@@ -63,6 +63,8 @@ const INTERACT_RADIUS_M := 3.6
 ## The valley's waypost (world metres): Belorgard square's east edge, on the highroad's north verge.
 const VALLEY_POST_XZ := Vector2(23.5, -7.75)
 const VALLEY_POST_YAW_DEG := 0.0
+const VAULT_POST_VOX := Vector2i(52, 246)     # the Sunken Vault: entrance tunnel, north side, past the stair foot
+const VAULT_POST_YAW_DEG := 90.0
 
 var current_scene_id: String = "valley"
 var dark_register: bool = false
@@ -119,8 +121,9 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 						base_sp = anch["spawn_road"] as Vector3i
 				var hnx := int(hw.get("nx")) if hw.get("nx") != null else 512
 				var hnz := int(hw.get("nz")) if hw.get("nz") != null else 512
-				var hx := clampi(base_sp.x + 22, 16, maxi(16, hnx - 16))
-				var hz := clampi(base_sp.z + 18, 16, maxi(16, hnz - 16))
+				var hcell := hamlet_post_cell(base_sp)
+				var hx := clampi(hcell.x, 16, maxi(16, hnx - 16))
+				var hz := clampi(hcell.y, 16, maxi(16, hnz - 16))
 				var hy := base_sp.y
 				var hground: Variant = hw.get("ground")
 				if hground is PackedInt32Array and not (hground as PackedInt32Array).is_empty():
@@ -146,21 +149,22 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 			return {"ok": false, "position": Vector3.ZERO, "yaw_deg": 0.0, "grounded": false, "scene_id": sid, "reason": "travel_by_door"}
 
 		"dungeon":
-			# Seated near the Sunken Vault hall threshold verge, clear of the Reliquary Altar (283,196)
-			# and Wave 8B traps/braziers.
+			# At the stair head: in the entrance tunnel (DungeonBuilder.TUNNEL_A) a few steps on from where the
+			# stair lets the player down, against its north wall, so it reads as the way-marker of the way in and
+			# not as a prop in the hall (lane scenes, round seven).
 			if world_inst.has_method(&"vpos"):
 				var floor_y := 48.0
 				var scfg: Variant = world_inst.get("scene_config")
 				if scfg != null and scfg.get("floor_y") != null:
 					floor_y = float(scfg.get("floor_y"))
-				var wpos_d: Vector3 = world_inst.call(&"vpos", Vector3(246.5, floor_y, 266.5))
+				var wpos_d: Vector3 = world_inst.call(&"vpos", Vector3(VAULT_POST_VOX.x + 0.5, floor_y, VAULT_POST_VOX.y + 0.5))
 				return {
 					"ok": wpos_d.is_finite(),
 					"position": wpos_d,
-					"yaw_deg": -36.0,
+					"yaw_deg": VAULT_POST_YAW_DEG,
 					"grounded": wpos_d.is_finite(),
 					"scene_id": sid,
-					"voxel": Vector3i(246, int(floor_y), 266),
+					"voxel": Vector3i(VAULT_POST_VOX.x, int(floor_y), VAULT_POST_VOX.y),
 				}
 			return {"ok": true, "position": Vector3(-2.4, 3.0, 0.4), "yaw_deg": -36.0, "grounded": true, "scene_id": sid}
 
@@ -196,6 +200,11 @@ func build_waypost(
 		"arm_count": WAYPOST_ARMS.size(),
 		"visuals_built": build_visuals,
 	}
+
+
+## The hamlet post's cell (x, z) beside the road's spawn point; the hamlet's stations keep clear of it.
+static func hamlet_post_cell(spawn_road: Vector3i) -> Vector2i:
+	return Vector2i(spawn_road.x + 22, spawn_road.z + 18)
 
 
 ## Returns true if `query_pos` is within interaction reach of the grounded Waypost.
@@ -406,7 +415,7 @@ func _build_fingerpost_arm(
 
 	# Crisp double-sided upright Label3D carved into front (+Z) & back (-Z) faces of plank
 	var badge_suffix := " [HERE]" if is_here else ""
-	var label_txt := "%s%s\n%s" % [String(spec["title"]), badge_suffix, _arm_sub(spec)]
+	var label_txt := "%s%s\n%s" % [_arm_title(spec), badge_suffix, _arm_sub(spec)]
 	for side_sign: float in [1.0, -1.0]:
 		var lbl := Label3D.new()
 		lbl.name = "ArmLabel_%s_%s" % [arm_id, "F" if side_sign > 0.0 else "B"]
@@ -429,6 +438,13 @@ func _build_fingerpost_arm(
 
 ## The arm's second line with the distance counted from where this post stands (RealmTravelSignpost's road legs),
 ## not from the valley: in the hamlet the Flagon is 4 leagues off; the arm of the place itself (marked [HERE]) gives no distance.
+## The hamlet's arm takes its name from the one field in RealmTravelSignpost; the others carry their own.
+func _arm_title(spec: Dictionary) -> String:
+	if String(spec["scene_id"]) == "hamlet":
+		return RealmTravelSignpost.HAMLET_TITLE.to_upper()
+	return String(spec["title"])
+
+
 func _arm_sub(spec: Dictionary) -> String:
 	var sub := String(spec["sub"])
 	var parts := sub.split(" · ", true, 1)

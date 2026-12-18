@@ -20,6 +20,8 @@ signal combat_hit(hit_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 signal loot_rolled(drop_info: Dictionary)
 signal notice(text: String)
+## Lane scenes (the Sunken Vault): dormant bones begin to stir, STIR_S before they stand. For the scene's sound.
+signal stirring(id: String, world_pos: Vector3)
 
 const S := 1.0 / 16.0
 const AI_HZ := 10.0
@@ -39,7 +41,7 @@ const HOT_HOLD_S := 6.0              # an arena is stepped this long after a hea
 
 const MATTER_COLORS := {
 	"mon_web": Color(0.93, 0.92, 0.86),
-	"thatch": Color(0.78, 0.66, 0.36),
+	"thatch": Color(0.50, 0.40, 0.20),
 	"fire": Color(1.0, 0.55, 0.16),
 	"ash": Color(0.32, 0.31, 0.30),
 	"char": Color(0.16, 0.13, 0.11),
@@ -58,6 +60,8 @@ const ELEMENT_DTYPE := {"fire": "heat", "water": "water", "charge": "shock", "fr
 const ELEMENT_SPELL := {"fire": "ember_dart", "water": "water_jet", "charge": "lightning"}
 const PLAYER_BLAME_BASE := 1         # a player's matter ops in a lair arena are blamed on 1 + player_slot (monsters 10+)
 const RISE_ANIM_S := 1.2             # a reassembling skeleton takes this long to stand
+const STIR_S := 1.0                  # dormant bones stir this long (and rattle) before they rise: the warning
+const DORMANT_AT := 1.0e12           # rise_at of bones that lie until woken (wake_dormant)
 const RISE_HP_FRAC := 0.5            # and comes back with this share of its health
 const BURN_UNLESS := ["heat"]        # a skeleton whose bones were burned does not rise (besides the data's unless list)
 const BONES_REACH_M := 1.0           # Flame landing this near a fallen skeleton burns its bones
@@ -100,19 +104,24 @@ var _bounds_lo := Vector3.ZERO          # the dungeon volume in world space (pro
 var _bounds_hi := Vector3.ZERO
 var dungeon_seed: int = 0
 var _token_free_at := 0.0               # P3: when the next occupant may begin a wind-up (one blow at a time)
+var _roster: Array = []                 # the place's own roster lines (empty: DungeonOccupants.ROSTER)
 ## P1 perf (round six): plan_data's result, made on a worker before setup (ValleyWorld's dungeon prefetch); {} = setup
-## makes it itself, on the calling thread.
+## makes it itself, on the calling thread. Used only when it was planned for the same roster as setup's.
 var pre_planned: Dictionary = {}
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
 ## place volume-local voxels in the world: world = world_base + (v + off) * S. Returns a summary.
-func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vector3, off: Vector3, build_visuals: bool) -> Dictionary:
+## `roster`: the place's own roster lines (DungeonOccupants.plan); empty = the barrow's.
+func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vector3, off: Vector3, build_visuals: bool, roster: Array = []) -> Dictionary:
+	_roster = roster
 	world_seed = p_seed
 	world_base = p_world_base
 	local_off = off
 	name = "DungeonBestiary"
-	var pre := pre_planned if not pre_planned.is_empty() else plan_data(built, reach, world_seed)
+	var pre := pre_planned
+	if pre.is_empty() or pre.get("roster", []) != roster:
+		pre = plan_data(built, reach, world_seed, roster)
 	pre_planned = {}
 	monster_data = pre["monster_data"]
 	var md_res: Dictionary = pre["md_res"]
@@ -137,7 +146,8 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 
 ## The node-free part of setup: the monster data, the stand cells by column and the occupants' plan. Touches no node
 ## and no state of this class, so a worker thread may make it (P1 perf, round six: 400-1000 ms of the barrow's setup).
-static func plan_data(built: Dictionary, reach: Dictionary, p_seed: int) -> Dictionary:
+## `roster` as setup's (empty = the barrow's).
+static func plan_data(built: Dictionary, reach: Dictionary, p_seed: int, roster: Array = []) -> Dictionary:
 	var md := MonsterData.new()
 	var md_res := md.load_all()
 	var cols := {}
@@ -147,7 +157,8 @@ static func plan_data(built: Dictionary, reach: Dictionary, p_seed: int) -> Dict
 		var ys: PackedInt32Array = cols.get(col, PackedInt32Array())
 		ys.append(p.y)
 		cols[col] = ys
-	return {monster_data = md, md_res = md_res, stand_cols = cols, layout = DungeonOccupants.plan(built, reach, p_seed, md)}
+	return {monster_data = md, md_res = md_res, stand_cols = cols, roster = roster,
+		layout = DungeonOccupants.plan(built, reach, p_seed, md, roster)}
 
 
 func summary() -> Dictionary:
@@ -204,7 +215,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rooms: Dictionary = built.get("rooms", {})
 	var lair_rooms: Dictionary = layout.get("lair_rooms", {})
-	for line: Dictionary in DungeonOccupants.ROSTER:
+	for line: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
 		var matter := String(line.matter)
 		if matter == "" or not lair_rooms.has(String(line.species)):
 			continue
@@ -391,6 +402,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		cube.size = Vector3.ONE * S
 		var cm := StandardMaterial3D.new()
 		cm.vertex_color_use_as_albedo = true
+		cm.vertex_color_is_srgb = true          # MATTER_COLORS are picked by eye; read as linear, straw was near white
 		cm.roughness = 0.95
 		cube.material = cm
 		var mm2 := MultiMesh.new()
@@ -701,8 +713,11 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
 				rec.hurt_t = -1.0
-		if float(rec.corpse_t) >= 0.0:
+		if float(rec.corpse_t) >= 0.0 and not bool(rec.get("dormant", false)):
 			rec.corpse_t += dt
+		if bool(rec.get("waking", false)) and not bool(rec.get("stir_said", false)) and sim_time >= float(rec.rise_at) - STIR_S:
+			rec.stir_said = true
+			stirring.emit(String(rec.id), cell_to_world(rec.cell as Vector3))
 	# P3: the blow falls on the tick its wind-up ends (the drawn strike ends there too), not on the AI's next 10 Hz step.
 	for rec: Dictionary in due:
 		_step_one(rec, rows, out, false)
@@ -1239,8 +1254,62 @@ func _schedule_rise(rec: Dictionary, dtype: String) -> void:
 	rec.rise_at = sim_time + float(rec.rise_s)
 
 
+## Lane scenes (the Sunken Vault): every body that can reassemble lies as bones, fully fallen, until wake_dormant.
+## Bones broken meanwhile (a crushing blow, fire) stay down. Returns how many lie dormant.
+func lie_dormant() -> int:
+	var n := 0
+	for rec: Dictionary in occupants:
+		if not bool(rec.alive) or float(rec.rise_s) <= 0.0:
+			continue
+		rec.alive = false
+		rec.dormant = true
+		rec.waking = false
+		rec.stir_said = false
+		rec.corpse_t = 2.0                       # long enough that the fall has played: they lie as bones
+		rec.rise_at = DORMANT_AT
+		(rec.ai as MonsterAI).state = &"idle"
+		n += 1
+	return n
+
+
+## Wakes the dormant bones: they stir for STIR_S (the `stirring` signal, once each), then stand after `delay_s`, at
+## full health, keeping their one reassembly for later. Returns how many were woken.
+func wake_dormant(delay_s: float = STIR_S) -> int:
+	var n := 0
+	for rec: Dictionary in occupants:
+		if not bool(rec.get("dormant", false)) or bool(rec.get("waking", false)) or bool(rec.bones_broken):
+			continue
+		rec.waking = true
+		rec.rise_at = sim_time + maxf(delay_s, STIR_S)
+		n += 1
+	return n
+
+
+## How many bodies still lie dormant (not yet woken).
+func dormant_count() -> int:
+	var n := 0
+	for rec: Dictionary in occupants:
+		if bool(rec.get("dormant", false)) and not bool(rec.get("waking", false)) and not bool(rec.bones_broken):
+			n += 1
+	return n
+
+
 func _rise(rec: Dictionary) -> void:
 	var ai: MonsterAI = rec.ai
+	if bool(rec.get("dormant", false)):
+		rec.dormant = false
+		rec.waking = false
+		rec.alive = true
+		rec.rise_at = -1.0
+		rec.corpse_t = -1.0
+		rec.rise_anim_t = 0.0
+		rec.awake = true                         # it rose for the one who woke it
+		rec.hold_t = 0.0
+		rec.hurt_t = -1.0
+		ai.hp = ai.max_hp
+		ai.state = &"idle"
+		ai.telegraph_ticks_left = 0
+		return
 	rec.alive = true
 	rec.risen = true
 	rec.rise_at = -1.0
@@ -2159,8 +2228,17 @@ func _refresh_matter_visual() -> void:
 			if m == fire_id:
 				burning = true
 			if _matter_mm != null:
-				xfs.append(Transform3D(Basis.IDENTITY, (a_origin + Vector3(c) + Vector3(0.5, 0.5, 0.5) + local_off) * S))
-				cols.append(MATTER_COLORS[String(ids[m])])
+				var col: Color = MATTER_COLORS[String(ids[m])]
+				var tall := 1.0
+				if String(ids[m]) == "thatch":       # trodden straw: stalks of several browns, lumpy, thin at the hem
+					var h := VoxelVolume.hash3(c.x / 3, c.y, c.z + c.x % 2)
+					col = col.darkened(0.45 * h) if h < 0.8 else col.lightened(0.12)
+					tall = 0.25 + 0.75 * VoxelVolume.hash3(c.x, c.y + 7, c.z)
+					for n: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+						if reactor.sim.get_cell(c + n) != m:
+							tall *= 0.45
+				xfs.append(Transform3D(Basis.from_scale(Vector3(1.0, tall, 1.0)), (a_origin + Vector3(c) + Vector3(0.5, 0.5 * tall, 0.5) + local_off) * S))
+				cols.append(col)
 		a["burning"] = burning
 	if _matter_mm == null or _matter_mm.multimesh == null:
 		return
