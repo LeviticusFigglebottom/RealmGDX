@@ -369,6 +369,9 @@ void generate_map_v2(World& w) {
         if (d.river == BN_PREFER && wet_d[i] <= river_band * 2) s = fx_mul(s, F(13, 10));
         // Exotic families (volcanic, arcane, dark) are places, not the default land: half their score.
         if (d.family == "volcanic" || d.family == "arcane" || d.family == "dark") s = fx_mul(s, F(5, 10));
+        // Rough-land biomes (slope_max 2 or more: karst, canyons, cliffs) belong on rough ground: 0.4 of their score on
+        // flat land, full at a regional slope of 0.5, so gentle land keeps the nearest gentle envelope.
+        if (d.slope_max >= fx_from_int(2)) s = fx_mul(s, fx_add(F(4, 10), fx_mul(F(6, 10), fx_min(FX_ONE, fx_mul(slope[i], fx_from_int(2))))));
         return fx_mul(s, d.weight);
     };
     std::vector<u8> keep(NB, 1);

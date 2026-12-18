@@ -194,6 +194,9 @@ def main(argv):
     for p in dumps:
         d = json.load(open(p, encoding="utf-8"))
         panels.append(panel(d, scale, os.path.splitext(os.path.basename(p))[0]))
+    # One panel size for the sheet (a huge world is drawn at the scale of the others), so no black gaps.
+    tw = min(p.width for p in panels)
+    panels = [p if p.width == tw else p.resize((tw, int(p.height * tw / p.width))) for p in panels]
     cols = min(cols, len(panels))
     rows = (len(panels) + cols - 1) // cols
     pw = max(p.width for p in panels)
