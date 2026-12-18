@@ -38,6 +38,10 @@ const ACTIONS: Array[StringName] = [
 	&"pause",
 ]
 const FP_HIDE_LAYER := 1 << 10   # render layer 11: the player's own head, chest, arms and weapon, hidden in 1st person
+# What the lens leaves out when the view is his own. Indoors InteriorView.light_body also puts his meshes on the two
+# body-light layers, and a part that is on any layer the lens sees is drawn: so those go too (everything else that
+# carries them is on layer 1 as well). Without this his head stayed in the picture in every barrow, in both views.
+const OWN_VIEW_HIDE := FP_HIDE_LAYER | InteriorView.BODY_LAYER | InteriorView.HERO_LAYER
 const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
@@ -418,7 +422,7 @@ func set_view(v: StringName) -> void:
 	cam.near = FP_NEAR if v == &"fp" else TP_NEAR
 	cam.fov = _effective_cam_fov()
 	_tp_head_hidden = false
-	cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
+	cam.cull_mask = (0xFFFFF & ~OWN_VIEW_HIDE if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.is_inside_tree():
 		cam.make_current()
 	update_camera(0.0)
@@ -1042,8 +1046,8 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 ## along its arm at shoulder height, a little to the right of his head, looking past it at eye level with the player's
 ## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
-const INTERIOR_OWN_VIEW_M := 1.0            # boom (m): shorter than this indoors and the view is his own ...
-const INTERIOR_OWN_VIEW_OFF_M := 1.15     # ... until it is longer than this
+const INTERIOR_OWN_VIEW_M := 1.25           # lens to his head (m, level): nearer than this indoors and the view is his own ...
+const INTERIOR_OWN_VIEW_OFF_M := 1.4      # ... until it is longer than this
 const INTERIOR_SIDE_M := 0.55             # pulled in by a wall, the lens stands this far right of his head and looks past it
 const INTERIOR_EYE_M := 1.52
 const INTERIOR_SIDE_FROM_M := 1.1         # boom (m): shorter than this the side step is full ...
@@ -1401,9 +1405,13 @@ func update_camera(dt: float = -1.0) -> void:
 	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
 		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
 	var hide_head := boom < hide_at * body_scale
+	if inside:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
+		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
+		var from_head := pivot + cb.z * boom - head_at
+		hide_head = Vector2(from_head.x, from_head.z).length() < hide_at * body_scale
 	if hide_head != _tp_head_hidden:
 		_tp_head_hidden = hide_head
-		cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
+		cam.cull_mask = (0xFFFFF & ~OWN_VIEW_HIDE if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
 
 	# 8. Paving, plinths and steps are often drawn a little above their collision. Looking up from low down,
 	#    keep the lens a clear height above the ground under it, so it never sinks into what is drawn there.

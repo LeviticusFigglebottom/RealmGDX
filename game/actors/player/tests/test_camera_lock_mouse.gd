@@ -356,7 +356,11 @@ func _camera() -> void:
 	var pitch_in: float = -cam.global_transform.basis.z.y
 	check(up_in < 1.625 + 0.5 and up_in > 1.2, "interior: against the wall the lens is at eye height, not under the ceiling (%.2f m up)" % up_in)
 	check(absf(asin(clampf(pitch_in, -1.0, 1.0)) - pc.cam_pitch) < 0.2, "interior: it looks where the player looks, not down on his helmet (%.2f against %.2f)" % [asin(clampf(pitch_in, -1.0, 1.0)), pc.cam_pitch])
-	check((cam.cull_mask & PlayerController.FP_HIDE_LAYER) == 0, "interior: under a metre of boom his own head is out of the picture")
+	var head_seen := false
+	for mi: Node in p.find_children("*", "MeshInstance3D", true, false):
+		if String(p.get_path_to(mi)).contains("/head/") and ((mi as MeshInstance3D).layers & cam.cull_mask) != 0:
+			head_seen = true
+	check((cam.cull_mask & PlayerController.OWN_VIEW_HIDE) == 0 and not head_seen, "interior: this close his own head is on no layer the lens draws")
 	var q_in := PhysicsRayQueryParameters3D.create(cam.global_position, foe.lock_on_point(), 1, [p.get_rid()])
 	check(p.get_world_3d().direct_space_state.intersect_ray(q_in).is_empty(), "interior: nothing stands between the lens and the foe")
 	pc.press_lock_on()

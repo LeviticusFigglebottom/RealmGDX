@@ -120,7 +120,7 @@ var impacts_spawned := 0                    # P3: spawn_impact calls that drew s
 var _event_times: Dictionary = {}           # source id -> Array[float] of recent event clock times
 var _flashes: Array[Dictionary] = []        # {nodes: Array, t: float}
 var _clock := 0.0
-var _overlay_mat: StandardMaterial3D
+var _overlay_mat: Material
 var _drawn_kind := PackedByteArray()      # what the last step drew (see debug_drawn_cubes)
 var _drawn_pos := PackedVector3Array()
 var _drawn_scale := PackedVector3Array()
@@ -136,18 +136,14 @@ func _init() -> void:
 	_tele_mmi = _make_mmi("TelegraphCubes", MAX_TELEGRAPH_CUBES)
 	add_child(_burst_mmi)
 	add_child(_tele_mmi)
-	_overlay_mat = StandardMaterial3D.new()
-	# Lit, with a little of its own: an unshaded white is a mild flash in daylight and a white cut-out in a barrow,
-	# where everything round it is a tenth as bright (round seven: the hero's shield stood white in the halls).
-	_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	_overlay_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.4)
-	_overlay_mat.roughness = 1.0
-	_overlay_mat.metallic_specular = 0.0
-	_overlay_mat.emission_enabled = true
-	_overlay_mat.emission = Color(1.0, 1.0, 0.94)
-	_overlay_mat.emission_energy_multiplier = 0.10
-	_overlay_mat.disable_receive_shadows = true
+	# The flash multiplies what is drawn under it, so it is the same share brighter in a sunlit yard and in a barrow.
+	# An unshaded white was a mild flash in daylight and a white cut-out underground (round seven: the hero's shield
+	# stood white in the halls); a lit white burned out under the interior's body lights.
+	var fsh := Shader.new()
+	fsh.code = "shader_type spatial;\nrender_mode blend_mul, unshaded, depth_draw_never, shadows_disabled, fog_disabled;\nuniform float gain = 1.7;\nvoid fragment() { ALBEDO = vec3(gain, gain, gain * 0.94); }\n"
+	var fm := ShaderMaterial.new()
+	fm.shader = fsh
+	_overlay_mat = fm
 
 
 static func _make_mmi(node_name: String, count: int) -> MultiMeshInstance3D:
