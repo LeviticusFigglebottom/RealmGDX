@@ -64,6 +64,13 @@ func _run() -> void:
 	print("== test_hamlet_resident_lod ==")
 	var h: Node = load("res://scenes/hamlet/hamlet_demo.tscn").instantiate()
 	root.add_child(h)
+	# The hamlet stamps and peoples itself before the pass runs: wait on that (a cap, not a clock), then settle.
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 90000:
+		var nv: Variant = h.get("npc_actors")
+		if nv is Array and not (nv as Array).is_empty() and h.get("player_actor") != null and _casters(h) != null:
+			break
+		await process_frame
 	for i in 90:
 		await process_frame
 	var npcs: Array = h.get("npc_actors")

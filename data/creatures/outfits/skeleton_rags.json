@@ -1,0 +1,33 @@
+{
+  "id": "skeleton_rags",
+  "doc": "What is left of a burial shift: it hangs from the right shoulder only, torn away at an angle across the chest, so the ribs of the left side are bare; a strip is bound round one forearm. Holes and hems are cut out of the cloth. For skeleton_risen. Written by tools/creatures/make_skeleton.py.",
+  "parts": [
+    {"name": "shift_front", "mat": "rag", "bone": "chest", "two_sided": true, "tube": [[-1.3, 22.0, 2.15, 1.9, 0.07], [-0.9, 19.4, 2.6, 2.6, 0.07], [-0.5, 15.8, 2.4, 2.7, 0.07], [-0.3, 12.4, 2.0, 2.5, 0.06], [-0.2, 8.6, 1.75, 2.2, 0.05]]},
+    {"name": "shift_back", "mat": "rag", "bone": "chest", "two_sided": true, "tube": [[-1.3, 22.1, -2.1, 1.9, 0.07], [-0.9, 19.4, -2.5, 2.6, 0.07], [-0.5, 15.8, -2.15, 2.7, 0.07], [-0.3, 13.0, -2.0, 2.5, 0.06], [-0.2, 10.0, -1.85, 2.2, 0.05]]},
+    {"name": "yoke_r", "mat": "rag", "bone": "chest", "two_sided": true, "up": [0, 1, 0], "tube": [[-1.9, 22.0, 2.15, 0.07, 1.25], [-2.1, 22.55, 0.1, 0.07, 1.35], [-1.9, 22.1, -2.1, 0.07, 1.25]]},
+    {"name": "side_r", "mat": "rag", "bone": "chest", "two_sided": true, "up": [0, 0, 1], "tube": [[-3.35, 20.6, 0.1, 0.07, 2.3], [-3.2, 16.0, 0.1, 0.07, 2.2], [-2.75, 12.6, 0.05, 0.07, 1.95]]},
+    {"name": "binding_l", "mat": "rag", "bone": "lower_arm_l", "caps": [false, false], "two_sided": true, "tube": [[4.1, 16.4, 0.05, 0.7, 0.66], [4.13, 14.3, 0.12, 0.62, 0.58]]}
+  ],
+  "mats": {
+    "rag": {"kind": "matte", "color": "rag"}
+  },
+  "finish": {
+    "rag": {"grain": 0.16, "streak": 3, "top": 0.03, "under": 0.2, "edge": 0.0}
+  },
+  "colors": {"rag": "#43444a", "rag_deep": "#242428", "rag_pale": "#5e5f66", "stain": "#3a2f2a"},
+  "paint": [
+    {"color": "rag_deep", "a": 0.6, "parts": ["shift_*", "yoke_*", "side_*", "binding_*"], "spots": {"scale": 1.4, "min": 0.5, "seed": 11}},
+    {"color": "rag_pale", "a": 0.4, "parts": ["shift_*", "side_*"], "spots": {"scale": 2.2, "min": 0.6, "seed": 2, "stretch": [3, 1, 1]}},
+    {"color": "stain", "a": 0.6, "parts": ["shift_*", "side_*"], "y": [0, 13.5], "spots": {"scale": 1.8, "min": 0.42, "seed": 6}},
+    {"mode": "cut", "parts": ["shift_*"], "x": [0.2, 9], "y": [19.6, 99]},
+    {"mode": "cut", "parts": ["shift_*"], "x": [0.9, 9], "y": [17.4, 99]},
+    {"mode": "cut", "parts": ["shift_*"], "x": [1.6, 9], "y": [14.6, 99]},
+    {"mode": "cut", "parts": ["shift_*"], "x": [-0.4, 9], "y": [18.2, 99], "spots": {"scale": 0.8, "min": 0.4, "seed": 30}},
+    {"mode": "cut", "parts": ["shift_*"], "x": [0.4, 9], "y": [15.4, 99], "spots": {"scale": 0.8, "min": 0.4, "seed": 31}},
+    {"mode": "cut", "parts": ["shift_*", "side_*"], "spots": {"scale": 0.9, "min": 0.64, "seed": 3, "kind": "cells"}},
+    {"mode": "cut", "parts": ["shift_front"], "y": [0, 11.6], "spots": {"scale": 0.7, "min": 0.42, "seed": 8, "stretch": [1, 0.3, 1]}},
+    {"mode": "cut", "parts": ["shift_back"], "y": [0, 12.8], "spots": {"scale": 0.7, "min": 0.42, "seed": 9, "stretch": [1, 0.3, 1]}},
+    {"mode": "cut", "parts": ["side_*"], "y": [0, 15.0], "spots": {"scale": 0.8, "min": 0.4, "seed": 13}},
+    {"mode": "cut", "parts": ["binding_*"], "spots": {"scale": 0.6, "min": 0.6, "seed": 4}}
+  ]
+}
