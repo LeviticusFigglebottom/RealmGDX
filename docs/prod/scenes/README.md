@@ -5,6 +5,26 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round ten (2026-12-18)
+
+- **Keep-out.** `HamletSchedule.keep_clear(schedule_info, zones, nav)` runs after the stations and the fair are placed
+  (`hamlet_demo.gd`, `keep_out_zones()`, `KEEP_OUT_VOX`): forge and wayfarer's hearth 34 vox (2.1 m), market stall
+  24, notice board 16, archery butts 28. A home, work or gathering stand inside one moves to the nearest free stand
+  outside every zone; the legs ending and starting there gain that step; a seat inside one is given up. 16 stands moved
+  at load (the child at the forge among them). Gate `keep_out` + planted `keep_out_planted` (a gathering stand put
+  0.4 m from the forge: caught, moved, legs still join) in `test_hamlet_resident_lod`.
+- **Dusk spread.** The gathering pool gains a doorstep at every standing house and four stands at the tavern or longhouse
+  (`GATHER_HALLS`); no more than `GATHER_CELL_CAP` 4 residents in one 4 m cell (pool, benches, ring fallback,
+  keep_clear). Gate `gather_spread`: 26 cells used, fullest 4, 13 at doorsteps or the hall (before: fullest 6 with
+  the cap off). Frames: `r10_noon_green`, `r10_noon_far`, `r10_dusk_green`, `r10_dusk_green_2`, `r10_dusk_far`.
+- **Vault retakes** (`_see_from` in the frames tool: his own lens, a bearing where no stone lies between lens and
+  target and he is not across it): `r10_vault_01_bones`, `r10_vault_03_rising`, `r10_vault_07_reassembled` (1.8 m),
+  `r10_vault_09_seals` (the altar 2.4 m off).
+- **Combat-feel note:** the 124 pulled-in spots (of 240) in requests/prod-combat-feel.md.
+- Still wrong: the dusk green is still busy near the stalls (the cap is per cell, neighbouring cells fill); the heap in
+  r10_vault_01 is half behind his shield; trap captions are still bracketed text. `test_talk_face_hamlet` H1 fails
+  (0.237 m slide) on 67852e45 as well: not this round's change, people lane's stop.
+
 ## Round nine (2026-12-18)
 
 ### The vault's cut material (the Lead's split: scenes the material, combat-feel the mount)
