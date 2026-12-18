@@ -39,3 +39,17 @@ Open / not mine:
   Belorgard (walk test: "place name now 'Belorgard'"). Test when it lands.
 - The inns' front set (trough, hay block, mounting block) reads as plain boxes: creatures lane's pen kit.
 - Deer graze in Ithenholt's square: wild animals inside a settlement (creatures / AI).
+
+Still looks wrong (judged on the round-two pictures, noon, seed 1):
+- Too much open grass between plots: the places are 46-70 m across for 6-11 buildings. Next lever is mine: tighter
+  `patterns.*.spacing` / plot gaps in `settlement_rules.json`, then rerun F's planner, looks and places suites.
+- Many homes still show no ring round the yard from the street side (the ring needs room the plot hook now keeps free).
+- The name board's plaques read as blank white panels.
+- Fenothas inn: the door now comes from the grown prefab and the walker gets inside (picture), but stops about 1.1 m in,
+  short of the walk test's point 1.9 m in: the coaching inn's first bench and table stand close in line with the door.
+  That interior is Belorgard's tavern grammar (shipped cache), so not changed here; the walk check stays red.
+
+Where I stopped: all of the above committed and pushed; pictures in the worktree's `.userdata/sheet_r1before_h*.jpg`
+(round one) and `.userdata/sheet_r2dress_h*.jpg` (now). Gates run this round: settlement dress, doors, build, looks,
+places PASS; test_region_safety 3/3 PASS plus the planted-race runs; datalint 0; raw_rng_lint 0; shipped caches the same
+14 contents (names moved by the data hash: lead rebake).
