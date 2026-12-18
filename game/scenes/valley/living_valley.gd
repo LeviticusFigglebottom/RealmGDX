@@ -1377,6 +1377,9 @@ func _refresh_orchestrator_context() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		if world != null and world.region != null:      # PLACES.md: the journey's pins and the waypoint, drawn
+			var wpins := _map_world_pins()
+			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
@@ -1388,6 +1391,25 @@ func _refresh_orchestrator_context() -> void:
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
+
+
+## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
+## its pinned quest leads now, on the map's 0..1 chart (the frame `_build_orchestrator_sites` uses).
+func _map_world_pins() -> Array:
+	var out: Array = []
+	if session == null:
+		return out
+	var to_chart := func(x: float, z: float) -> Vector2:
+		return Vector2(clampf((x + 1000.0) / 2000.0, 0.02, 0.98), clampf((z + 1000.0) / 2000.0, 0.02, 0.98))
+	if session.surfaces != null and session.surfaces.has_player(local_slot):
+		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
+			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
+			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+	var wp := SettlementReasons.waypoint(session, local_slot)
+	if not wp.is_empty():
+		var p: Vector3 = wp["pos"]
+		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "kind": "waypoint"})
+	return out
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
@@ -2177,6 +2199,12 @@ func action_toggle_dungeon(restoring := false) -> void:
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
+	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
+	# ground there) is not gone to at all, rather than built as a world of its own.
+	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
+		if hud != null:
+			hud.show_toast("No road leads there.")
+		return
 	_hamlet_idx = clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
 	session.active_settlement_id = int(h["settlement_id"])
