@@ -17,7 +17,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 | c-theme | `claude/cloud-c-theme` | 57294d53 | **READY** (merged `c8ac3ee2`) | theme lint 0 errors (gate 12,810), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 56/56, fantasy digest 4/4, quests digest unchanged; shipped cache STALE by keys only (rebake needed) | none |
 | c-region | `claude/cloud-c-region` | 1768a635 | restarting: merge `4881c47a`, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
 | c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
-| c-packs | `claude/cloud-c-packs` | a5a71f22 | restarting: merge `4881c47a`, gates on a current head | pending | none |
+| c-packs | `claude/cloud-c-packs` | 1ac2e7c0 | **READY** (merged `eaaf71f4`; gates on the `4881c47a` merge) | test_data_packs 569/569, shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS, region_plan 71/71, six settlement suites pass, data_tools 60/60, overhaul 0, mod_lint 159/159 | none |
 
 ## Log
 
@@ -348,3 +348,29 @@ config and theme stay READY on their stated heads; they are not re-merged unless
 The account's 5-hour usage limit stopped c-region, c-verify and c-packs between about 13:15 and 14:00 UTC; all three resumed at
 14:07 from where they stopped (nothing lost: region 40c136d2, verify 6ca83c4e and packs a5a71f22 are pushed; packs' last delta run
 is being redone). Ready so far: integ-fix, determinism, config, theme.
+
+### 2026-12-18 14:45 UTC: READY c-packs
+**Branch `claude/cloud-c-packs`, commit `1ac2e7c0`, merged integration `eaaf71f4`** (abe8c832, 07954815, 2b115976, cd896c90, 4881c47a,
+eaaf71f4; each conflicted only in `docs/FORK_DRIFT.md`, regenerated with fork_drift.py).
+- The work feared lost at 12:23 yesterday is on the branch: theme documents through the resolver, `siblings_alike`, craft and field
+  caches keyed by pack content.
+- **INBOX 12:44, one cache key:** `ShippedCache.data_key()` is the only key function; it asks `DataPacks.content_key()` on every call
+  (the old `_pack_key()` is gone). Proof in `test_data_packs`: the `cache.*` checks (a pack changing `structures/` misses the shipped
+  files) and new `sixth.terrain_*` checks (a pack changing one biome's terrain value moves the shipped field file name and the field
+  cache key; without the pack the keys and hits come back).
+- New: rule rows for 10 data files integration added (animal voices, codex words, settlement people/animals/talk/rules/dress,
+  journey starts, dungeon site kinds, view framing; without them mod_lint failed after the merge). None assumes a voxel grid.
+  One migration: `SettlementPlanner.biome_settlement` reads biome files through `DataRoot.load_json`. Deliberately not migrated:
+  the biome id lists in `GameSession` and `ConfigOverrideValidator` (the world generator reads core data directly, so a biome a
+  pack adds would pass validation and then be unknown to the generator).
+- Gates on `8dc04d55` (= integration `4881c47a` + lane; `acee5c28` adds only eaaf71f4's release-smoke files, which no gate here
+  uses), after a native rebuild and reimport: test_data_packs 569/569 (0 script errors, no pack active, digest checks pass),
+  test_shipped_cache 6/6, test_shipped_cache_fresh 2/2, shipped_cache_check.sh PASS (14 files, 30,772,094 bytes, rebake equal),
+  test_region_plan 71/71, the six test_settlement_* suites pass, data_tools 60/60, overhaul_checks exit 0 (69 pytest), mod_lint
+  tests 159/159, parity fixture current, example pack `--strict` rc 0. Not re-run on the eaaf71f4 merge itself.
+- Shared files edited: `game/world/settlement/settlement_planner.gd` (cloud F's file, 5 lines in one function),
+  `data/packs/registries.json`, `docs/FORK_DRIFT.md`, `game/core/tests/test_data_packs.gd`. Frames owed: none.
+- Next registries to open to packs (README): string tables; config defaults with c-config; the dungeon's own cache key once its
+  builder reads `data/`.
+- Merge note: c-theme changes the shipped-cache keys (it adds `data/themes/` files), c-packs does not; if both merge, rebake once
+  after the second.
