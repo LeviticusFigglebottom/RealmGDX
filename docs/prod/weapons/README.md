@@ -43,16 +43,18 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the owner's two pictures with every item, two-handers also from his left side.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
-## Gates, on this branch with the new body (people fee91415) and poses (combat-anim e5c2ed16)
+## Gates, on this branch (2026-12-17, with integration 3e2e735d and combat-anim 23e54e92 merged)
 
 | Gate | Result |
 |---|---|
-| `test_weapon_fit` | 748/748, third and first person |
-| `test_shoulder_attach` (combat-anim's) | 302/302 |
-| gear clearance (`kit=soldier`) | 1 pair past the limit (22 before): longsword 1.5 voxels into the right upper arm, light swing frame 4 |
-| `test_swing_contact`, `test_rig` | 30/30, 174/174 |
-| `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
-| `profiles.py check`, its pytest, `test_combat_profiles` | 0 errors, 19/19, 41/41 |
+| `test_fp_ribbon` | 191 checks, 0 failed |
+| `test_viewmodel_coverage` (sculpted hands) | 315 checks, 0 failed, worst 19.9 % |
+| `test_weapon_fit` | 786 checks, 1 failed: third person, the bow's string hand 6.0 cm from the nock (limit 4), combat-anim's pose |
+| `test_hand_grip` | 765 checks, 99 failed, all third-person wrists in the blows (combat-anim's poses); first person passes |
+| `test_arm_clear` (combat-anim's) | 604 checks, 4 failed: the longsword's overhead, left forearm 1.95 voxels into the chest (limit 1.6) |
+| `test_release_readiness`, `test_launcher`, `test_l10n_string_table` | 24/24, pass, pass (pref counts read from the data) |
+| `test_combat_rules`, `test_projectile_aim`, `test_overhaul_p6a_weapons` | 55/55, 14/14, pass |
+| `gear_grids.py check`, pytest of `tools/gear_grids` and `tools/client_prefs` | 17 items 0 errors, 42 passed |
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
