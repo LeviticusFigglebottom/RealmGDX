@@ -30,6 +30,7 @@ var _table: FileAccess
 var _label := ""
 var _planting := false        # a fault stands on purpose: _check only notes that it was seen
 var _seen := 0
+var _waiting := 0             # blows whose thrust-grip ticks are past the limit until the hand can hold a thrust grip
 
 
 func _initialize() -> void:
@@ -68,7 +69,7 @@ func _run() -> void:
 	_planted()
 	stage.queue_free()
 	await process_frame
-	print("HAND GRIP: %d checks, %d failed" % [_n, _bad])
+	print("HAND GRIP: %d checks, %d failed, %d blows waiting for the thrust grip" % [_n, _bad, _waiting])
 	quit(1 if _bad > 0 else 0)
 
 
@@ -235,6 +236,14 @@ func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
 			var hand := actor.rig.bones[StringName("hand_" + side)] as Node3D
 			var b := rad_to_deg(lo.angle_to(hand.global_basis.y))
 			both.append(b)
+			if side == "r" and actor.anim.thrust_grip > 0.01:
+				# A thrust key (RigStances `grip = "thrust"`, the lead's ruling 12-17): the hammer grip cannot make it; the
+				# thrust grip is the weapons lane's to build. Until then these ticks are listed as waiting, not failed.
+				if b > float(m.get("wait", -1.0)):
+					m["wait"] = b
+					m["wait_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
+				m[side] = maxf(float(m.get(side, -1.0)), 0.0)
+				continue
 			if b > float(m.get(side, -1.0)):
 				m[side] = b
 				m[side + "_at"] = "%s %.2f" % [ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t]
@@ -255,6 +264,9 @@ func _both(label: String, actor: RigActor, item: Node3D) -> void:
 
 func _report(label: String, m: Dictionary, limit: float) -> void:
 	_label = ""
+	if float(m.get("wait", 0.0)) > limit and not _planting:
+		_waiting += 1
+		print("  WAITING wrist %s r: %.0f deg at %s in the thrust grip (limit %.0f; weapons lane, requests/weapons.md)" % [label, m.wait, m.wait_at, limit])
 	for side: String in ["r", "l"]:
 		_check(float(m[side]) <= limit, "wrist %s %s: %.0f deg at %s (limit %.0f)" % [label, side, m[side], m[side + "_at"], limit])
 

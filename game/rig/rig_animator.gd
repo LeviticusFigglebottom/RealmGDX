@@ -128,6 +128,8 @@ var _last_weapon_stance := &""
 var _ws_xfade := 0.0
 var _ws_xfrom := {}
 var _stance_arms := {}        # the arm targets of the current weapon stance (what a swing starts from and returns to)
+var _stance_body := {}        # the body keys of the current weapon stance (hips, torso, head, hips_offset): a swing's first and last key
+var _soft_attack_w := 0.0     # attack_w for a clip that brings no keys of its own (the bow's sequence, an old style pose)
 var _stance_key := ""
 var _stance_solved := {}
 var _hit_v := Vector3.ZERO    # the hit spring's velocity (an underdamped jolt that overshoots and settles)
@@ -150,6 +152,24 @@ var _mclip := &""             # &"mount" | &"dismount" | &"": the clip getting o
 var _mclip_t := 0.0
 var _mclip_from := Vector3.ZERO   # where the hips stood (mount) or sat (dismount), rig-local metres from rest
 var _mclip_mirror := false    # the clip is authored from her left side; from her right it is mirrored
+## A blow's step (round nine, the owner's direction: "a real step onto the front foot"). The front (left) foot leaves
+## the ground late in the wind-up, lands as the strike starts and stays planted while the edge is live; it comes back
+## in the second half of the recovery, or stays out when the next blow of a chain begins first. `step_w` 0..1 is how
+## far out the foot is; it moves at a set pace, so a chain or a cancelled blow never jumps it. VoxelRig.plant_feet
+## places the foot (pose key `step`: x metres forward, y metres off the ground, z metres the back foot drags up).
+const STEP_LIGHT_M := 0.36
+const STEP_HEAVY_M := 0.52
+const STEP_OUT_S := 0.15         # seconds the foot is in the air going out (a heavy 1.4 times)
+const STEP_BACK_S := 0.24
+const STEP_LIFT_M := 0.07
+const SHIELD_YAW_K := 0.35       # the share of RigCombatMotion's body turn a fighter behind a board takes (the board stays before him)
+var step_w := 0.0
+## How far the weapon hand is in the THRUST GRIP this tick, 0..1 (the lead's ruling, 12-17): the weight of the swing
+## keys flagged `grip = "thrust"` (RigStances) in the pose just made. For those the handle is to lie diagonally across
+## the palm, so that blade and forearm can stand 150 to 170 degrees apart with the wrist inside its limit; the hand
+## itself is the weapons lane's (HandMesh, the socket). 0 outside a thrust.
+var thrust_grip := 0.0
+var _step_m := 0.0
 var _gesture := &""           # &"whistle" | &""
 var _gesture_t := 0.0
 
@@ -523,12 +543,19 @@ func _stance(p: Dictionary, dt: float) -> void:
 		ready_w = 1.0
 	var attacking := fsm != null and fsm.is_attack()
 	attack_w = lerpf(attack_w, 1.0 if attacking else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
+	# A swing sampled on its keys starts and ends on the stance itself, body and all (_key_spec's ready key), so the
+	# stance layer hands the body over at once and takes it back at once. Round nine: the ready key used to hold the arms
+	# only, so every blow began and ended with the body turned square (a spearman side-on at 60 degrees swung his
+	# levelled spear out to the left at the end of each recovery, then snapped side-on again).
+	var keyed := attacking and _keyed_swing()
+	_soft_attack_w = lerpf(_soft_attack_w, 1.0 if (attacking and not keyed) else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
 	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
 	var blocking := (fsm != null and fsm.state == ActionFSM.State.BLOCK) or (shield_raised and ws == &"shield_guard")
 	block_w = _settle(lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt) if dt > 0.0 else 1.0), 1.0 if blocking else 0.0)
 	if ws == &"":
 		_last_weapon_stance = ws
 		_stance_arms = {}
+		_stance_body = {}
 		return
 	if ws != _last_weapon_stance:
 		_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
@@ -539,6 +566,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 	for side: String in ["r", "l"]:
 		if spec.has(side):
 			_stance_arms[side] = spec[side]
+	_stance_body = {}
+	for b: String in ["hips", "torso", "head", "hips_offset"]:
+		if spec.has(b):
+			_stance_body[b] = spec[b]
 	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
 	if ws == &"bow_draw":
 		_bow_update(dt)
@@ -548,7 +579,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 		_stance_solved = RigPoseKit.pose(spec)
 	var wsp := _stance_solved
 	var free_w := 1.0 - sit_w
-	var body_w := free_w * (1.0 - attack_w)          # a swing clip brings its own torso and head turn
+	var body_w := free_w * (0.0 if keyed else 1.0 - _soft_attack_w)   # a swing clip brings its own torso and head turn
 	for b in wsp:
 		var v: Vector3 = wsp[b]
 		if b in ARMS:
@@ -601,6 +632,8 @@ func _stance(p: Dictionary, dt: float) -> void:
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
+	var stepping := 0.0
+	thrust_grip = 0.0
 	var ws := _last_weapon_stance
 	# The bow is never swung: its wind-up is the nock and draw, its active the loose (the stance layer's bow
 	# sequence, _bow_spec). Its clip only keeps the FSM's clock.
@@ -642,12 +675,60 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 					_blend_into(p, cp, w, true)
 				if fsm.is_attack():
 					_attack_body(p, c, dt)
+					stepping = _step_target(c)
 	if _xfade > 0.0:
 		_xfade = maxf(0.0, _xfade - dt / 0.09)
 		var k := _xfade * _xfade
 		for b in _xfrom:
 			if b in UPPER:
 				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _xfrom[b], k)
+	_step(p, stepping, dt)
+
+
+## Is the swing now playing one that is sampled on RigStances' keys (_sample_targets)?
+func _keyed_swing() -> bool:
+	if fsm == null or not fsm.is_attack() or fsm.clip == &"" or weapon_stance == &"bow_draw" or _last_weapon_stance == &"bow_draw":
+		return false
+	var c := style.clip(fsm.clip)
+	var keys: Array = c.get("keys", [])
+	return keys.size() > 1 and not RigStances.attack_spec(keys[1][1]).is_empty()
+
+
+## Should the front foot be out (1) or home (0) at this moment of the swing clip `c`? Sets how far it goes.
+func _step_target(c: Dictionary) -> float:
+	if not RigCombatMotion.is_swing(c) or _last_weapon_stance == &"staff_channel" or _last_weapon_stance == &"bow_draw":
+		return 0.0
+	var w := maxf(float(c.windup), 0.0001)
+	var a1 := float((c.active as Array)[1])
+	var length := float(c.length)
+	var heavy := fsm.heavy or (telegraph and telegraph_heavy)
+	var out_s := STEP_OUT_S * (1.4 if heavy else 1.0)
+	# Out so that it lands as the edge goes live; home from the middle of the recovery.
+	var go := maxf(w - out_s, w * 0.2)
+	var back := a1 + (length - a1) * 0.5
+	if fsm.clip_t < go or fsm.clip_t >= back:
+		return 0.0
+	var m := STEP_HEAVY_M if heavy else STEP_LIGHT_M
+	if _last_weapon_stance == &"dagger":
+		m *= 0.8
+	if fsm.dir == &"thrust":
+		m *= 1.15
+	_step_m = m
+	return 1.0
+
+
+## Moves the stepping foot toward `target` (0 home, 1 out) at the step's pace and writes the pose's `step`.
+func _step(p: Dictionary, target: float, dt: float) -> void:
+	if dt > 0.0 and step_w != target:
+		var heavy := fsm != null and fsm.heavy
+		var secs := STEP_OUT_S * (1.4 if heavy else 1.0) if target > step_w else STEP_BACK_S
+		step_w = move_toward(step_w, target, dt / secs)
+	if step_w <= 0.0:
+		return
+	var s := step_w * step_w * (3.0 - 2.0 * step_w)
+	var air := sin(PI * step_w)
+	# The back foot is drawn up a little behind a heavy blow's long step.
+	p[&"step"] = Vector3(_step_m * s, STEP_LIFT_M * air * (1.0 if _step_m > 0.45 else 0.75), maxf(0.0, _step_m - 0.4) * s)
 
 
 ## The body's share of a swing (RigCombatMotion.attack_body): coil, drive and follow-through on the hips, legs,
@@ -672,6 +753,13 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	if _last_weapon_stance == &"shield_guard" and not buckler:
+		# Behind a board the cut is the arm's and the shoulders': the hips turn a third as far, so the board stays
+		# before the body (the keys carry the rest, RigStances shield_*).
+		for b: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
+			if bp.has(b):
+				var v: Vector3 = bp[b]
+				bp[b] = Vector3(v.x, v.y * SHIELD_YAW_K, v.z)
 	var tc := _tele_carry(c)
 	if tc.z > 0.0:
 		var u := tc.x * tc.z
@@ -810,8 +898,22 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 			seg = [2, (u - r) / (1.0 - r)]
 	if not seg.is_empty():
 		var i := int(seg[0])
-		sp = RigPoseKit.mix(_key_spec(keys[i][1]), _key_spec(keys[i + 1][1]), float(seg[1]))
+		var ka := _key_spec(keys[i][1])
+		var kb := _key_spec(keys[i + 1][1])
+		var f := float(seg[1])
+		if i == 3:
+			# The way home may have a key of its own ("<...>_back", RigStances): end -> back -> stance.
+			var via := _key_back(keys[3][1])
+			if not via.is_empty():
+				if f < BACK_AT:
+					kb = via
+					f = f / BACK_AT
+				else:
+					ka = via
+					f = (f - BACK_AT) / (1.0 - BACK_AT)
+		sp = RigPoseKit.mix(ka, kb, f)
 		free_l = lerpf(_key_free_l(keys[i][1]), _key_free_l(keys[i + 1][1]), float(seg[1]))
+		thrust_grip = lerpf(_key_thrust_grip(keys[i][1]), _key_thrust_grip(keys[i + 1][1]), float(seg[1]))
 	elif ct <= float(keys[0][0]):
 		sp = _key_spec(keys[0][1])
 	elif ct >= float(keys[-1][0]):
@@ -850,6 +952,27 @@ static func _tip_travel(a: Dictionary, b: Dictionary) -> float:
 	return ta.distance_to(tb)
 
 
+## The recovery's own key for the swing whose end key is `end_name` ("<prefix>_<dir>_back"), the class's before the
+## family's; empty when there is none (the recovery then goes straight from the end of the arc to the stance).
+const BACK_AT := 0.5
+func _key_back(end_name: StringName) -> Dictionary:
+	var n := String(end_name)
+	if not n.ends_with("_end"):
+		return {}
+	var b := n.trim_suffix("_end") + "_back"
+	var cls: String = RigStances.CLASS_SWINGS.get(_last_weapon_stance, "")
+	if cls != "" and not (_last_weapon_stance == &"shield_guard" and buckler):
+		var c := RigStances.attack_spec(StringName(cls + b.substr(b.find("_"))))
+		if not c.is_empty():
+			return c
+	return RigStances.attack_spec(StringName(b))
+
+
+## 1 when a swing key is held in the thrust grip (RigStances: `grip = "thrust"`), for the key this fighter really plays.
+func _key_thrust_grip(name: StringName) -> float:
+	return 1.0 if String(_key_spec(name).get("grip", "")) == "thrust" else 0.0
+
+
 ## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
 func _key_free_l(name: StringName) -> float:
 	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
@@ -881,10 +1004,13 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 func _key_spec(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
-		return _stance_arms
+		var rk := _stance_arms.duplicate()
+		rk.merge(_stance_body)
+		return rk
 	var cls: String = RigStances.CLASS_SWINGS.get(_last_weapon_stance, "")
-	if cls != "" and not (_last_weapon_stance == &"shield_guard" and not shield_raised and weapon_stance != &"shield_guard"):
-		# A blow drawn for this weapon class: "<family>_<dir>_<part>" -> "<class>_<dir>_<part>".
+	if cls != "" and not (_last_weapon_stance == &"shield_guard" and (buckler or (not shield_raised and weapon_stance != &"shield_guard"))):
+		# A blow drawn for this weapon class: "<family>_<dir>_<part>" -> "<class>_<dir>_<part>". (A buckler is held in
+		# the fist, not strapped to the forearm: the board's keys are not its own, it cuts as the lone sword does.)
 		var n := String(name)
 		var c := RigStances.attack_spec(StringName(cls + n.substr(n.find("_"))))
 		if not c.is_empty():
@@ -1450,7 +1576,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

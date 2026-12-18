@@ -513,3 +513,49 @@ grip `RigPoseKit.UNSLANT`, `test_hand_grip`, `tools/gate_batch.sh`, `game/rig/te
   So every straight-arm thrust key breaks the wrist limit by construction, and the solver bends the elbow out to make
   up for it. Either thrusts are drawn with the elbow out and the fist before the breastbone (less reach: tell
   combat-feel in metres), or thrusting weapons get a steeper slant in the hand.
+
+## Round nine (2026-12-17 night): stances that read from behind, the shield arm, the step
+
+Films: `films_combat_anim_r9/` beside the worktrees (not in the repo): `tp_<kit>.mp4` and `strip_<kit>.jpg` for twelve kits
+(sword and heater, kite, buckler, lone sword, longsword, spear, halberd, Dane axe, war hammer, dagger, bow, staff), each filmed
+in the training yard 2 m before the timber post with the game camera, then a lunge at a wall, then turned to the camera on guard
+and with the weapon carried. `side_<kit>.png` are side views of one heavy blow (the step shows there).
+
+What changed:
+
+- **Ready stances** (`RigStances`): sword and board bladed 30 degrees with the board before the left side and the sword at the
+  right hip, blade up and out past the shoulder (`_R_SWORD_HIP`, `_L_SHIELD_FORE`); dagger low and bladed, the blade out past the
+  right hip; spear and halberd couched outward (`_R_SPEAR_COUCH`: rear fist low at the right flank, point 20 degrees right of the
+  camera line and 12 up); Dane axe and war hammer at port arms, head out past the left shoulder; bow and staff with bent, hung
+  arms. One-handed weapons out of the fight are carried bent-armed, head up and forward (`_R_CARRY_UP`), not hung.
+- **The shield arm in cuts**: the board's keys (`shield_right_*`, `shield_left_*`) carry a left arm of their own and the hips'
+  turn is scaled by `RigAnimator.SHIELD_YAW_K` (0.35), so the board stays before the body: 5 / 26 / 17 cm from its guard place
+  at wind / mid / end of the right cut (34 / 26 / 49 before). The backhand's wind-up is the one place it yields (40 to 50 cm,
+  down and left): a backhand cannot be wound across a board. A buckler takes the lone sword's keys.
+- **The blow's body no longer snaps square**: a keyed swing's first and last key are now the stance WITH its body turn
+  (`_stance_body`), and the stance layer's body share is off while a keyed swing runs. Before, every blow began and ended with
+  the hips square, which swung a couched spear level to the left in each recovery.
+- **A key for the way home** (`<class or family>_<dir>_back`, `RigAnimator._key_back`, at `BACK_AT` 0.5 of the recovery):
+  `shield_right_back` (the blade drawn back low on the right of the board) and `spear_thrust_back` (back along the thrust line).
+- **The step** (`RigAnimator._step_target`, `_step`; `VoxelRig.plant_feet(..., step)`): the lead foot goes out 0.36 m on a light
+  blow and 0.52 m on a heavy one (dagger 0.8 of that, thrusts 1.15), lifted 7 cm on the way, and comes home in the second half
+  of the recovery. It is applied after the sink is settled, so it never lowers the body, and it is clamped by `step_room`.
+  `test_soles` allows the lifted foot while `0 < step_w < 1`.
+- **The thrust grip flag**: `grip = "thrust"` on 14 keys, read as `RigAnimator.thrust_grip` (0..1). The ask to the weapons lane
+  is in `requests/weapons.md`. `test_hand_grip` prints such blows as WAITING and does not count their ticks.
+- Tools: `tools/combat_anim/stick.py` (stick figures of any stance or key from behind and from the side, offline, in a second)
+  and `strip.py` (close strips from a film's frames).
+
+Gates (only those the change touches; the whole list was not run):
+
+| gate | now | round eight |
+|---|---|---|
+| test_soles | 136, 0 failed | 0 |
+| test_step_room | 6, 0 failed | 0 |
+| test_swing_contact | 30, 0 failed | 0 |
+| windup_pose_face | 98 passed | 98 |
+| test_shoulder_attach | 302, 0 failed | 0 |
+| test_rig | 174, 0 failed | 0 |
+| test_arm_clear | 604, 22 failed | 18. New: the spear's and halberd's LIGHT overhead (surface 2.19, was under the limit) and their heavy overhead is worse (2.09, was 1.75 to 1.88): the couched ready starts them with the left arm nearer the chest. Neither is in a chain. |
+| test_weapon_fit 3p | 523, 11 failed | 10. New: buckler light right "meet" 31 degrees (it now cuts as the lone sword, which fails the same). Kite and heater "cross" on the right cut are still there |
+| test_hand_grip | 765, 42 failed, 0 waiting | 47 |

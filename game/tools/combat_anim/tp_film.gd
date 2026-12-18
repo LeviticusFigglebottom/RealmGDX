@@ -8,7 +8,9 @@ extends SceneTree
 ##   ffmpeg -framerate 30 -pattern_type glob -i '<dir>/<kit>/*.jpg' -c:v libx264 -pix_fmt yuv420p <kit>.mp4
 ## wall=1 adds a lunge at a wall for each kit (parts wall_*): the drawn body must stop short of it (VoxelRig.step_room).
 
-const SPOT := Vector2(13.5, -0.6)
+## Where it is filmed (round nine, the lead: open ground, a foe 2 m ahead): the training yard, before the timber post.
+const DUMMY_OFF := Vector3(-2.625, 0.0, -2.6875)   # valley_combat_encounters._build_training_yard, "dummy_timber"
+const FOE_M := 2.0
 const RES := Vector2i(1920, 1080)
 const KITS := {
 	"sword": ["arming_sword", "heater_shield"], "longsword": ["bastard_longsword", ""], "spear": ["ash_spear", ""],
@@ -50,7 +52,7 @@ func _film(part: String, n: int) -> void:
 		im.convert(Image.FORMAT_RGB8)
 		if im.get_width() != RES.x:
 			im.resize(RES.x, RES.y, Image.INTERPOLATE_LANCZOS)
-		im.save_jpg("%s/%03d_%s.jpg" % [_dir, _n, part], 0.9)
+		im.save_jpg("%s/%03d_%s.jpg" % [_dir, _n, part], 0.85)
 		_n += 1
 
 
@@ -95,19 +97,27 @@ func _main() -> void:
 		DirAccess.make_dir_recursive_absolute(_dir)
 		_n = 0
 		_log.clear()
-		world.call("teleport_player", a, Vector3(SPOT.x, float(world.call("ground_y_at", SPOT.x, SPOT.y)) + 0.4, SPOT.y))
+		var yard: Dictionary = (world.call("get_combat_anchors") as Dictionary).get("village_training_yard", {})
+		var post: Vector3 = (yard.get("center", Vector3(34.0, 0.0, 16.0)) as Vector3) + DUMMY_OFF
+		var from := Vector2(post.x, post.z + FOE_M + 1.6)
+		world.call("teleport_player", a, Vector3(from.x, float(world.call("ground_y_at", from.x, from.y)) + 0.4, from.y))
+		a.face_yaw = PI
+		a.rotation.y = PI
 		_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
 		_lv.call("action_select_weapon_slot", 1)
 		pc.set_view(&"tp")
-		pc.cam_yaw = -PI * 0.5
+		pc.cam_yaw = 0.0
 		pc.cam_pitch = -0.12
 		await _wait(60)
-		# Walk in with the other weapon put away, then draw this one.
-		pc.input_enabled = true
-		Input.action_press(&"move_forward")
-		await _film("walk", 36)
-		Input.action_release(&"move_forward")
-		pc.input_enabled = false
+		# Walk in with the other weapon put away until the post is 2 m ahead, then draw this one.
+		for i in 90:
+			if Vector2(a.global_position.x - post.x, a.global_position.z - post.z).length() <= FOE_M:
+				break
+			a.command(&"move", {"dir": Vector3(0, 0, -1), "sprint": false})
+			await _film("walk", 1)
+		a.command(&"move", {"dir": Vector3.ZERO, "sprint": false})
+		a.face_yaw = PI
+		await _film("walk", 6)
 		_lv.call("action_select_weapon_slot", 2)
 		await _film("draw", 30)
 		if kit == "bow":
@@ -132,6 +142,17 @@ func _main() -> void:
 		a.vitals.stamina = a.vitals.max_stamina
 		a.dodge(a.global_transform.basis.z)
 		await _film("roll", 36)
+		# The stances from the front too (the lead, 12-17): he turns to the camera (a camera turned to his front would
+		# be pushed in by the post behind it), on guard and then with the weapon carried, and turns back.
+		a.face_yaw = 0.0
+		await _film("turn", 14)
+		await _film("front_ready", 10)
+		for i in 22:
+			a.anim.ready = false
+			await _film("front_rest", 1)
+		a.anim.ready = true
+		a.face_yaw = PI
+		await _film("turn", 14)
 		if _wall:
 			await _wall_lunge(pc, a, kit)
 		print("TP_FILM %s: %d frames; %s" % [kit, _n, "; ".join(_log)])

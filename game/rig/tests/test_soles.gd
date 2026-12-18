@@ -2,7 +2,7 @@ extends SceneTree
 ## Soles on the ground (owner's direction 2026-12-17; people measured a halberd soldier's boots 10 cm in the floor on
 ## guard). For every weapon kit: carried, standing ready, on guard, and every light and heavy blow from start to
 ## settled, on every tick, each foot's sole stands on flat ground: its lowest corner within TOL_M of it (a heel may
-## rise, the back foot on its toes in a lunge). Feet meant to be in the
+## rise, the back foot on its toes in a lunge; the front foot of a blow's step may be in the air on its way). Feet meant to be in the
 ## air (walking, rolling, jumping, riding) are not asked here.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_soles.gd [-- only=<archetype> verbose=1]
 
@@ -110,6 +110,10 @@ func _tick(actor: RigActor, n: int, m: Variant) -> void:
 			for c: Vector3 in _sole(actor, sd):
 				lo = minf(lo, c.y)
 			var h := absf(lo)
+			# The front foot of a blow's step is in the air on its way out and back (RigAnimator.step_w): it may be up to
+			# the step's lift off the ground, never under it.
+			if sd == "_l" and actor.anim.step_w > 0.0 and actor.anim.step_w < 1.0 and lo > -TOL_M and lo < RigAnimator.STEP_LIFT_M + TOL_M:
+				h = 0.0
 			if h > float(d.worst):
 				d.worst = h
 				d.at = "%s foot%s %s %.2f y %.3f" % ["", sd, ActionFSM.State.keys()[actor.fsm.state], actor.fsm.clip_t, lo]
