@@ -130,11 +130,44 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 		pose = NpcAssembler.apply_posture(pose, look, false, 7.0)
 		ResidentPoses.apply(pose, e[3], float(e[4]), rig.leg_drop_m)
 		rig.set_pose(pose)
+		var anvil: Node3D = null
+		if e[3] == &"hammer":
+			# the smith's left hand holds the work on the anvil: show the anvil and the work under that hand, or the open
+			# hand reads as hanging in the air
+			await process_frame
+			anvil = _anvil((rig.get(&"bones") as Dictionary)[&"hand_l"] as Node3D)
+			stage.add_child(anvil)
 		rows.append(await _row(cam, rig, String(e[0]) + "  (pose " + String(e[3]) + ")", pose))
+		if anvil != null:
+			anvil.queue_free()
 		rig.queue_free()
 		await process_frame
 	factory.close()
 	await _save(rows, "trades")
+
+
+## An anvil with a bar of hot iron on it, its face just under the palm of `hand` (a stage prop for the sheet only).
+func _anvil(hand: Node3D) -> Node3D:
+	var at := hand.global_position
+	var n := Node3D.new()
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color("#3a3d42")
+	iron.metallic = 0.6
+	iron.roughness = 0.5
+	var hot := StandardMaterial3D.new()
+	hot.albedo_color = Color("#ff8a3a")
+	hot.emission_enabled = true
+	hot.emission = Color("#ff6a1a")
+	var top := at.y - 0.07
+	for part: Array in [[Vector3(0.42, 0.1, 0.16), top - 0.05, iron], [Vector3(0.16, 0.3, 0.12), top - 0.25, iron], [Vector3(0.3, 0.1, 0.22), top - 0.45, iron], [Vector3(0.36, 0.025, 0.035), top + 0.012, hot]]:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = part[0]
+		mi.mesh = bm
+		mi.material_override = part[2]
+		mi.position = Vector3(at.x - 0.06, float(part[1]), at.z)
+		n.add_child(mi)
+	return n
 
 
 ## One subject: six cells. The camera looks at the height of the hands; the cut is the middle of the window.
