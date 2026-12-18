@@ -36,8 +36,9 @@ func bind_people() -> void:
 	var site: Dictionary = host.get(&"site_data") if host.get(&"site_data") is Dictionary else {}
 	var tick := int(host.call(&"_compute_hamlet_tick")) if host.has_method(&"_compute_hamlet_tick") else 0
 	var seed := int(host.get(&"hamlet_seed")) * 7919 + 0x4A31
+	var shown: Variant = host.get(&"place_name")
 	store = HamletPeople.build(seed, tick, info.get("residents", []) as Array, site, String(host.get(&"settlement_name")),
-		String(host.get(&"active_culture_id")))
+		String(host.get(&"active_culture_id")), String(shown) if shown != null else "")
 	dialogue = SvcT.new(store)
 	player_person = int(store.call(&"player_join", player_slot, "the wayfarer", {"location": store.get(&"venue")}))
 	store.call(&"advance_ticks", 0)
@@ -97,6 +98,29 @@ func interact_from_player() -> bool:
 	var p: Node3D = pa
 	var yaw := float(p.get(&"face_yaw"))
 	return try_interact(p.global_position, Vector3(sin(yaw), 0.0, cos(yaw)))
+
+
+## The residents in talking reach of anyone, as InteractPick candidates (HamletDemo.interact_candidates).
+func pick_candidates() -> Array:
+	var out: Array = []
+	for c: Dictionary in _candidates():
+		out.append({"id": "talk:" + String(c.key), "kind": "talk", "key": String(c.key), "name": String(c.name),
+			"pos": c.pos, "reach": TALK_REACH_M, "fixed": false})
+	return out
+
+
+## Talks to the resident `key` (chosen by InteractPick). True when a conversation opened or one is open.
+func talk_to_key(key: String) -> bool:
+	if is_open():
+		return true
+	for c: Dictionary in _candidates():
+		if String(c.key) == key:
+			var id := _person_for(c)
+			if id == 0:
+				return false
+			talking_key = key
+			return not talk_to(id).is_empty()
+	return false
 
 
 # ------------------------------------------------------------------ the portrait (TalkLens)

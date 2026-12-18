@@ -36,6 +36,13 @@ var _sky_ab := false
 ## dp_ab: in the vault's hall, the lamps' shadows as the pool makes them (cube, six passes each) and then as dual
 ## paraboloid (two passes each), the same turn and the same still frame for each, for the gear-shadow cost question.
 var _dp_ab := false
+## headings: the hamlet loaded on its own (as perf_probe.gd loads it), a free camera at the hero turned to the
+## probe's 8 headings and its overhead pass; per heading frame ms, CPU and GPU render ms, process and physics ms,
+## draw calls and primitives, then a draw breakdown and the costliest nodes at the slowest headings.
+var _headings := false
+## waypost: in the hamlet (through the launcher), a frame of the waypost from 4 m, its arms readable.
+var _waypost := false
+var _vault_fight := false
 var _rows: Array = []
 
 
@@ -67,6 +74,12 @@ func _initialize() -> void:
 			_sky_ab = true
 		elif a == "dp_ab":
 			_dp_ab = true
+		elif a == "headings":
+			_headings = true
+		elif a == "waypost":
+			_waypost = true
+		elif a == "vault_fight":
+			_vault_fight = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -124,6 +137,10 @@ func _run() -> void:
 		if not _no_preset:
 			load("res://polish/graphics_quality.gd").call("apply_preset", "High", hd, root)
 			await _seconds(1.5)
+		if _headings:
+			await _heading_profile(hd)
+			quit()
+			return
 		_dump_env("hamlet direct")
 		await _save("hamlet_direct")
 		quit()
@@ -351,6 +368,8 @@ func _hamlet(w: Node) -> void:
 		await _probe_stalls(w, pc, pa)
 		return
 	await _save("hamlet_01_start")
+	if _waypost:
+		await _waypost_frame(w, pc)
 	var yaw0 := float(pc.get("cam_yaw"))
 	# One unmeasured turn first: the first sight of each material compiles its pipeline (a load hitch, not the
 	# steady frame rate this measures).
@@ -476,6 +495,9 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	if _vault_fight:
+		await _vault_fight_frames(w)
+		return
 	var hero: Node3D = w.get("vault_hero")
 	var hpc: Object = w.get("vault_hero_pc")
 	if hpc != null:
@@ -576,6 +598,322 @@ func _dungeon(w: Node) -> void:
 	await _breakdown(w, "hall")
 
 
+## The vault's skeletons (VaultFight): the bones lying, the first seal set at the altar, the stirring, the rise, the
+## opening of the fight, then each skeleton up close. The camera is placed by hand (camera_override).
+## A camera spot with room around it: `r` m from `focus` and `h` m above it, the first of 16 bearings (those nearest
+## `pref` first) where a 0.6 m ball meets no stone and the lines to the focus and to `also` are clear. INF if none.
+func _clear_lens(space: PhysicsDirectSpaceState3D, focus: Vector3, also: Vector3, pref: Vector3, r: float, h: float, ex: Array[RID], avoid: Array = [], vox_hit: Callable = Callable()) -> Vector3:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.exclude = ex
+	var p := Vector3(pref.x, 0.0, pref.z)
+	p = p.normalized() if p.length() > 0.01 else Vector3.FORWARD
+	# Every bearing and three distances are scored: a shut line to the focus or to `also`, or a figure between,
+	# rules a spot out; each shut line to the frame's edges (a metre either side of the focus, and above it) costs
+	# a point, and a lens near stone two. The best spot wins (the first of equals, nearest `pref`); INF if none.
+	var best_c := Vector3.INF
+	var best_cost := 1 << 20
+	for rr: float in [r, r * 0.75, r * 0.55]:
+		for k in 16:
+			var ang := float((k + 1) / 2) * (TAU / 16.0) * (1.0 if k % 2 == 0 else -1.0)
+			var c := focus + p.rotated(Vector3.UP, ang) * rr + Vector3(0, h, 0)
+			var shut := func(tgt: Vector3) -> bool:
+				return not space.intersect_ray(PhysicsRayQueryParameters3D.create(c, tgt, 0xFFFFFFFF, ex)).is_empty() \
+						or (vox_hit.is_valid() and bool(vox_hit.call(c, tgt)))
+			if shut.call(focus) or shut.call(also):
+				continue
+			var blocked := false
+			for a_v: Variant in avoid:
+				var a: Vector3 = a_v
+				var cf := Vector2(focus.x - c.x, focus.z - c.z)
+				var t := clampf(Vector2(a.x - c.x, a.z - c.z).dot(cf) / maxf(cf.length_squared(), 0.0001), 0.0, 1.0)
+				if (Vector2(c.x, c.z) + cf * t).distance_to(Vector2(a.x, a.z)) < 0.7:
+					blocked = true
+					break
+			if blocked:
+				continue
+			var side := (focus - c).cross(Vector3.UP).normalized()
+			var cost := 0
+			for tgt: Vector3 in [focus + side * 1.0, focus - side * 1.0, focus + Vector3(0, 0.9, 0)]:
+				cost += 1 if shut.call(tgt) else 0
+			q.transform = Transform3D(Basis(), c)
+			cost += 2 if not space.intersect_shape(q, 1).is_empty() else 0
+			if cost < best_cost:
+				best_cost = cost
+				best_c = c
+			if cost == 0:
+				return c
+	return best_c
+
+
+func _vault_fight_frames(w: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	var summ: Dictionary = w.call("mount_vault_fight", true)
+	print("scenes_lane: VAULT_FIGHT mount ms=%d %s" % [Time.get_ticks_msec() - t0, str(summ).left(400)])
+	var vf: Node = w.get("vault_fight")
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if vf == null or hero == null or hpc == null:
+		print("scenes_lane: VAULT_FIGHT not mounted")
+		return
+	hpc.set("input_enabled", false)
+	var best: DungeonBestiary = vf.get("bestiary")
+	# The travel post at the stair head, seen from where the player comes down (the hero's spawn).
+	var cam0: Camera3D = hpc.get("cam")
+	for n: Node in w.find_children("*", "", true, false):
+		if n is RealmTravelWaypost3D:
+			var pp := (n as Node3D).global_position
+			hpc.call(&"set_view", &"tp")
+			hpc.set("camera_override", true)
+			hero.visible = false
+			cam0.global_position = hero.global_position + Vector3(0, 1.7, 0)
+			cam0.look_at(pp + Vector3(0, 1.3, 0), Vector3.UP)
+			print("scenes_lane: VAULT_POST at %s, %.1f m from the spawn" % [str(pp), pp.distance_to(hero.global_position)])
+			await _frames(10)
+			await _save("vault_post_stair_head")
+			hero.visible = true
+			hpc.set("camera_override", false)
+			break
+	var ap: Vector3 = w.call("get_reliquary_altar_position")
+	var sp: Dictionary = w.call("dungeon_safe_spawn", ap + Vector3(1.0, 0.4, 0.9))
+	if bool(sp.get("ok", false)):
+		hero.global_position = sp["position"]
+		w.call("notify_body_teleported", hero, hero.global_position)
+	var mid := Vector3.ZERO
+	for rec: Dictionary in best.occupants:
+		mid += best.cell_to_world(rec.cell as Vector3)
+		print("scenes_lane: VAULT_FIGHT bones %s at %s, %.1f m from the hero" % [String(rec.id), str(best.cell_to_world(rec.cell as Vector3)),
+			best.cell_to_world(rec.cell as Vector3).distance_to(hero.global_position)])
+	mid /= maxf(1.0, float(best.occupants.size()))
+	var cam: Camera3D = hpc.get("cam")
+	hpc.call(&"set_view", &"tp")
+	hpc.set("camera_override", true)
+	var space := (hero as Node3D).get_world_3d().direct_space_state
+	var hex: Array[RID] = []
+	if hero is CollisionObject3D:
+		hex.append((hero as CollisionObject3D).get_rid())
+	# The bones before the seal as a player meets them: standing 3 m off one heap, at eye height, nothing between
+	# (the heap nearest the hero that has such a spot; the hero is out of the picture, this is his view).
+	var heap_cam := Vector3.INF
+	var heaps: Array = []
+	for rec: Dictionary in best.occupants:
+		heaps.append(best.cell_to_world(rec.cell as Vector3))
+	heaps.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_to(hero.global_position) < y.distance_to(hero.global_position))
+	for hp: Vector3 in heaps:
+		heap_cam = _clear_lens(space, hp + Vector3(0, 0.3, 0), hp + Vector3(0, 0.05, 0), hero.global_position - hp, 3.0, 1.35, hex)
+		if heap_cam.is_finite():
+			mid = hp
+			break
+	var from_hero := func() -> void:
+		if heap_cam.is_finite():
+			cam.global_position = heap_cam
+		else:
+			cam.global_position = mid + (hero.global_position - mid).normalized() * 3.0 + Vector3(0, 1.6, 0)
+		cam.look_at(mid + Vector3(0, 0.2, 0), Vector3.UP)
+	hero.visible = false
+	print("scenes_lane: VAULT_FIGHT heap view at %s, %.1f m from the heap" % [str(heap_cam), heap_cam.distance_to(mid) if heap_cam.is_finite() else -1.0])
+	from_hero.call()
+	await _frames(12)
+	await _save("vault_fight_01_bones")
+	var rb: Object = w.get("reliquary_bridge")
+	rb.call("action_inspect_rune_obelisk", 0)
+	rb.call("action_turn_rune_ring", 0, 0, 1)
+	rb.call("action_align_rune_obelisk", 0)
+	print("scenes_lane: VAULT_FIGHT seal %s state %s" % [str(rb.call("get_puzzle_progress").get("locks_engaged")), str(vf.call("state"))])
+	await _seconds(0.5)
+	from_hero.call()
+	await _save("vault_fight_02_stirring")
+	await _seconds(0.9)
+	await _save("vault_fight_03_rising")
+	hero.visible = true
+	await _seconds(1.6)
+	from_hero.call()
+	await _save("vault_fight_04_opening")
+	print("scenes_lane: VAULT_FIGHT after %s hero_hp=%s" % [str(vf.call("state")), str(hero.get("vitals").get("hp") if hero.get("vitals") != null else "?")])
+	# The fight, as a player has it: the hero walks up to the nearest skeleton and strikes (ActionFSM.begin_attack:
+	# the real strike path, RigActor.strike_host -> DungeonFight). Frames: the first blow landing, a skeleton falling
+	# apart, its one reassembly, the last one down, then the next seal set.
+	var fight: DungeonFight = vf.get("fight")
+	var sl := int(w.get("local_slot"))
+	var shots := {}
+	# The lens on a blow: side-on to the line from the hero to the foe, 3.2 m off their middle, with room around
+	# it (no post or table between, the lens not against stone), so blade and skeleton both read.
+	# Props with no collider (braziers, stands) stand in the lens's way as the figures do.
+	# The vault's voxels themselves (timber posts and beams carry no collider): a line through any solid voxel is shut.
+	var vb: DungeonBuilder = w.get("builder")
+	var vcfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	var vox_hit := func(a: Vector3, b2: Vector3) -> bool:
+		if vb == null or vcfg == null:
+			return false
+		var va := a / vcfg.voxel_scale - vcfg.voxel_offset
+		var vbb := b2 / vcfg.voxel_scale - vcfg.voxel_offset
+		var n := int(ceil(va.distance_to(vbb) / 2.0))
+		for i in range(1, n):
+			var q := va.lerp(vbb, float(i) / float(n))
+			if vb.solid(floori(q.x), floori(q.y), floori(q.z)):
+				return true
+		return false
+	var props: Array = []
+	for f: Vector2 in vf.call(&"_fire_points", w.call("_ensure_scene_config")):
+		props.append(best.cell_to_world(Vector3(f.x, 0.0, f.y)))
+	var lens := func(foe_at: Vector3) -> void:
+		var d := foe_at - hero.global_position
+		d.y = 0.0
+		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+		var middle := foe_at.lerp(hero.global_position, 0.5) + Vector3(0, 1.0, 0)
+		var others: Array = props.duplicate()
+		for rec: Dictionary in best.occupants:
+			var o_at: Vector3 = rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3))
+			if bool(rec.alive) and o_at.distance_to(foe_at) > 0.5:
+				others.append(o_at)
+		var c: Vector3 = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), d.cross(Vector3.UP), 3.2, 0.7, hex, others, vox_hit)
+		if not c.is_finite():
+			c = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), -d.cross(Vector3.UP), 3.2, 0.7, hex, others, vox_hit)
+		if not c.is_finite():
+			c = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), -d, 2.6, 0.9, hex, others, vox_hit)
+		if not c.is_finite():
+			c = hero.global_position + Vector3(0, 2.4, 0) - d * 2.2
+		cam.global_position = c
+		cam.look_at(middle, Vector3.UP)
+	# The hero meets them on open floor: of the hall's standing cells near the heaps, the one with the most floor
+	# around it (the walkable cells reach furthest in all sixteen directions), off the pressure plates.
+	var reach: Dictionary = vf.get("_reach")
+	var plates: Array[Vector2] = vf.call(&"trap_points", w.call("_ensure_scene_config"))
+	var heap_cells: Array = summ.get("heaps", [])
+	var hc := Vector2.ZERO
+	for c_v: Variant in heap_cells:
+		hc += Vector2((c_v as Vector3i).x, (c_v as Vector3i).z)
+	hc /= maxf(1.0, float(heap_cells.size()))
+	var open_at := Vector3.INF
+	var best_open := -1
+	var best_cell := Vector3i.ZERO
+	for p_v: Variant in reach.keys():
+		var p: Vector3i = p_v
+		if p.x % 4 != 0 or p.z % 4 != 0 or Vector2(p.x, p.z).distance_to(hc) > 200.0:
+			continue
+		var by_plate := false
+		for t: Vector2 in plates:
+			by_plate = by_plate or Vector2(p.x, p.z).distance_to(t) < 32.0
+		if by_plate:
+			continue
+		var open := 0
+		for r in range(4, 72, 4):
+			var all_in := true
+			for k in 16:
+				var ang := TAU * float(k) / 16.0
+				if not reach.has(Vector3i(p.x + roundi(cos(ang) * r), p.y, p.z + roundi(sin(ang) * r))):
+					all_in = false
+					break
+			if not all_in:
+				break
+			open = r
+		if open > best_open:
+			best_open = open
+			best_cell = p
+	if best_open > 0:
+		open_at = best.cell_to_world(Vector3(best_cell))
+	print("scenes_lane: VAULT_FIGHT open floor %s, %.1f m of floor all round" % [str(open_at), float(best_open) / 16.0])
+	if open_at.is_finite():
+		hero.global_position = open_at + Vector3(0, 0.05, 0)
+		w.call("notify_body_teleported", hero, hero.global_position)
+	var waited := 0.0
+	var t_end := Time.get_ticks_msec() + 95000
+	var fell_at: Dictionary = {}
+	while Time.get_ticks_msec() < t_end:
+		var row: Dictionary = {}
+		var bd := INF
+		for r_v: Variant in best.get_lock_on_candidates(sl, false):
+			var r: Dictionary = r_v
+			if bool(r.get("valid", false)):
+				var f: Vector3 = r.get("feet", r["point"])
+				var dd := f.distance_to(hero.global_position)
+				if dd < bd:
+					bd = dd
+					row = r
+		var alive := 0
+		for rec: Dictionary in best.occupants:
+			if bool(rec.alive):
+				alive += 1
+			if bool(rec.alive) and fell_at.has(String(rec.id)) and not shots.has("reassembled"):
+				shots["reassembled"] = true
+				lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
+				await _seconds(0.3)
+				await _save("vault_fight_07_reassembled")
+			elif not fell_at.has(String(rec.id)) and not bool(rec.alive):
+				fell_at[String(rec.id)] = true
+				if not shots.has("falling"):
+					shots["falling"] = true
+					lens.call(best.cell_to_world(rec.cell as Vector3))
+					await _seconds(0.45)
+					await _save("vault_fight_06_falling_apart")
+			if bool(rec.get("risen", false)) and bool(rec.alive) and not shots.has("reassembled"):
+				shots["reassembled"] = true
+				lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
+				await _frames(3)
+				await _save("vault_fight_07_reassembled")
+		var waiting := 0                      # down, but their bones will stand again (the one reassembly)
+		for rec: Dictionary in best.occupants:
+			if not bool(rec.alive) and float(rec.rise_at) >= 0.0 and not bool(rec.bones_broken):
+				waiting += 1
+		if row.is_empty():
+			if alive == 0 and waiting == 0 and fell_at.size() >= best.occupants.size():
+				break
+			await _seconds(0.3)
+			continue
+		var feet: Vector3 = row.get("feet", row["point"])
+		var to := Vector3(feet.x - hero.global_position.x, 0.0, feet.z - hero.global_position.z)
+		if to.length() > 1.3 and waited < 5.0:
+			waited += 0.2                       # (they come to him: the hero holds the open floor)
+			await _seconds(0.2)
+			continue
+		if to.length() > 1.3:
+			hero.global_position = feet - to.normalized() * 1.1 + Vector3(0, 0.05, 0)
+			w.call("notify_body_teleported", hero, hero.global_position)
+		waited = 0.0
+		hero.face_yaw = atan2(to.x, to.z)
+		hero.rotation.y = hero.face_yaw
+		hpc.set("cam_yaw", hero.face_yaw + PI)
+		lens.call(feet)
+		var before_hits := int(shots.get("hits", 0))
+		if hero.fsm != null and not hero.fsm.is_busy():
+			hero.fsm.begin_attack(&"right")
+		var t_sw := Time.get_ticks_msec() + 1400
+		while Time.get_ticks_msec() < t_sw:
+			await _frames(1)
+			var last: Dictionary = fight.last_of(sl)
+			if bool(last.get("hit", false)) and not shots.has("blow"):
+				shots["blow"] = true
+				await _save("vault_fight_05_blow_lands")
+				print("scenes_lane: VAULT_FIGHT blow %s" % str(last).left(300))
+			if hero.fsm == null or not hero.fsm.is_busy():
+				break
+		shots["hits"] = before_hits + 1
+		await _frames(2)
+	var stv: Dictionary = vf.call("state")
+	print("scenes_lane: VAULT_FIGHT end %s swings=%d" % [str(stv), int(shots.get("hits", 0))])
+	var last_at := hero.global_position + Vector3(sin(hero.face_yaw), 0, cos(hero.face_yaw)) * 1.2
+	lens.call(last_at)
+	await _seconds(1.2)
+	await _save("vault_fight_08_last_down")
+	# The seals go on: the second set at the altar, the prompt counts it.
+	hero.global_position = sp.get("position", hero.global_position) if bool(sp.get("ok", false)) else hero.global_position
+	w.call("notify_body_teleported", hero, hero.global_position)
+	rb.call("action_balance_sluice_sequence", 0)
+	if int(rb.call("get_puzzle_progress").get("locks_engaged", 0)) < 2:
+		rb.call("action_ignite_brazier", 0)
+		rb.call("action_align_mirror_relay", 0)
+	print("scenes_lane: VAULT_FIGHT seals %s" % str(rb.call("get_puzzle_progress").get("locks_engaged")))
+	var to_altar := ap - hero.global_position
+	hero.face_yaw = atan2(to_altar.x, to_altar.z)
+	cam.global_position = hero.global_position + Vector3(0, 2.2, 0) - Vector3(to_altar.x, 0, to_altar.z).normalized() * 2.4
+	cam.look_at(ap + Vector3(0, 0.8, 0), Vector3.UP)
+	await _seconds(0.8)
+	await _save("vault_fight_09_seals_continue")
+	hpc.set("camera_override", false)
+
+
 ## Draw calls of each drawn node near the camera (hide it: its whole cost; shadow casting off: its shadow passes).
 func _omni_mode(w: Node, mode: OmniLight3D.ShadowMode) -> int:
 	var n := 0
@@ -658,6 +996,177 @@ func _breakdown(w: Node, tag: String) -> void:
 		li.shadow_enabled = true
 		print("scenes_lane: SHADOW %s %s %s saves %d" % [tag, li.get_class(), w.get_path_to(li), base - c])
 	await _frames(4)
+
+
+## The probe's poses (tests/overhaul_checks/perf_probe.gd): eye 1.6 m above the hero, looking 10 m out at 1.4 m.
+func _heading_profile(w: Node) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var vp_rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var pa: Node3D = w.get("player_actor")
+	var focus := pa.global_position
+	var cam := Camera3D.new()
+	cam.name = "HeadingProfileCamera"
+	cam.fov = 70.0
+	root.add_child(cam)
+	cam.make_current()
+	var poses: Array = []
+	for k in 8:
+		var yaw := TAU * float(k) / 8.0
+		poses.append({name = "heading_%d" % (k * 45), pos = focus + Vector3(0, 1.6, 0), look = focus + Vector3(sin(yaw) * 10.0, 1.4, cos(yaw) * 10.0)})
+	poses.append({name = "overhead", pos = focus + Vector3(0, 40, -40), look = focus})
+	var worst: Array = []
+	for rep in 2:   # the first pass compiles pipelines; the second is the one that counts
+		for p: Dictionary in poses:
+			cam.global_position = p.pos
+			cam.look_at(p.look, Vector3.UP)
+			var ft: Array = []
+			var cpu: Array = []
+			var gpu: Array = []
+			var prc: Array = []
+			var phy: Array = []
+			var dcs: Array = []
+			var prims: Array = []
+			var last := Time.get_ticks_usec()
+			for f in 120:
+				await process_frame
+				var now := Time.get_ticks_usec()
+				ft.append((now - last) / 1000.0)
+				last = now
+				cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp_rid))
+				prc.append(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
+				phy.append(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+				dcs.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+				prims.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+			if rep == 0:
+				continue
+			var row := {"pose": p.name, "frame": _stats(ft), "render_cpu": _stats(cpu), "render_gpu": _stats(gpu),
+				"process": _stats(prc), "physics": _stats(phy), "draw_calls": _stats(dcs), "primitives_m": snappedf(float(_stats(prims)["p50"]) / 1e6, 0.01)}
+			print("scenes_lane: HEADING ", JSON.stringify(row))
+			_rows.append(row)
+			worst.append([float(row["frame"]["p99"]), p])
+	worst.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	for wp: Array in worst.slice(0, 2):
+		var p: Dictionary = wp[1]
+		cam.global_position = p.pos
+		cam.look_at(p.look, Vector3.UP)
+		await _frames(10)
+		await _save("hamlet_heading_" + String(p.name).trim_prefix("heading_"))
+		await _breakdown(w, String(p.name))
+		if _node_costs_on:
+			await _node_costs(w, String(p.name))
+	await _cpu_by_child(w, cam, poses[0])
+	var f := FileAccess.open(_out.path_join("hamlet_headings.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "rows": _rows}, "  "))
+	f.close()
+
+
+## Where the main thread goes: each direct child of the scene (and the residents together) stopped in turn for
+## 90 frames, against the same pose with everything running; the drop in frame, process and physics ms is its cost.
+func _cpu_by_child(w: Node, cam: Camera3D, pose: Dictionary) -> void:
+	cam.global_position = pose.pos
+	cam.look_at(pose.look, Vector3.UP)
+	var groups: Array = [["(all running)", []]]
+	for c: Node in w.get_children():
+		if c is Node and c.process_mode != Node.PROCESS_MODE_DISABLED:
+			groups.append([String(c.name), [c]])
+	var res: Array = []
+	for n: Variant in w.get("npc_actors"):
+		if n is Node:
+			res.append(n)
+	groups.append(["(every resident)", res])
+	var base := {}
+	for g: Array in groups:
+		var nodes: Array = g[1]
+		var keep: Array = []
+		for n: Node in nodes:
+			keep.append(n.process_mode)
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+		await _frames(20)
+		var fr := 0.0
+		var pr := 0.0
+		var ph := 0.0
+		var last := Time.get_ticks_usec()
+		for i in 90:
+			await process_frame
+			var now := Time.get_ticks_usec()
+			fr += (now - last) / 1000.0
+			last = now
+			pr += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+			ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		for i in nodes.size():
+			(nodes[i] as Node).process_mode = keep[i]
+		var row := {"stopped": g[0], "frame_ms": snappedf(fr / 90.0, 0.01), "process_ms": snappedf(pr / 90.0, 0.01), "physics_ms": snappedf(ph / 90.0, 0.01)}
+		if base.is_empty():
+			base = row
+		else:
+			row["saves_frame"] = snappedf(float(base["frame_ms"]) - float(row["frame_ms"]), 0.01)
+			row["saves_process"] = snappedf(float(base["process_ms"]) - float(row["process_ms"]), 0.01)
+			row["saves_physics"] = snappedf(float(base["physics_ms"]) - float(row["physics_ms"]), 0.01)
+		print("scenes_lane: CPU ", JSON.stringify(row))
+	await _frames(20)
+
+
+func _stats(a: Array) -> Dictionary:
+	var s := a.duplicate()
+	s.sort()
+	return {"p50": snappedf(float(s[s.size() / 2]), 0.01), "p99": snappedf(float(s[mini(s.size() - 1, int(s.size() * 0.99))]), 0.01),
+		"max": snappedf(float(s[s.size() - 1]), 0.01)}
+
+
+## The waypost where the hamlet's travel arrives, from 4 m in front of it, a little above eye height.
+func _waypost_frame(w: Node, pc: Object) -> void:
+	var wp: Variant = _launcher.call("get_realm_travel_waypost") if _launcher != null else null
+	if not (wp is Node3D) or not is_instance_valid(wp):
+		print("scenes_lane: WAYPOST none in the hamlet")
+		return
+	var post := wp as Node3D
+	var cam: Camera3D = pc.get("cam")
+	var keep := cam.global_transform
+	pc.set("camera_override", true)
+	for k in 2:
+		var yaw := deg_to_rad(post.rotation_degrees.y) + PI * 0.25 + PI * float(k)
+		cam.global_position = post.global_position + Vector3(sin(yaw) * 4.0, 2.2, cos(yaw) * 4.0)
+		cam.look_at(post.global_position + Vector3(0, 2.0, 0), Vector3.UP)
+		await _frames(8)
+		await _save("hamlet_08_waypost_%d" % k)
+	cam.global_transform = keep
+	pc.set("camera_override", false)
+	# A player at the hearth, first person: where the post's arms are against the eyes (first-look's frame 23).
+	var st: Variant = w.get("hamlet_stations")
+	var hero: Variant = w.get("player_actor")
+	if not (st is Object and hero is Node3D):
+		print("scenes_lane: HEARTH_POST no stations or hero")
+	if st is Object and hero is Node3D:
+		var hearth_at := Vector3.INF
+		for site: Dictionary in (st as Object).call(&"pick_sites"):
+			if String(site.site_id) == "hamlet_wayfarer_hearth":
+				hearth_at = site.pos
+		if not hearth_at.is_finite():
+			print("scenes_lane: HEARTH_POST no hearth site")
+		if hearth_at.is_finite():
+			var me := hearth_at + (post.global_position - hearth_at).normalized() * 1.6
+			(hero as Node3D).global_position = me + Vector3(0, 0.3, 0)
+			pc.call(&"set_view", &"fp")
+			var eye := me + Vector3(0, 1.62, 0)
+			var arms := 99.0
+			for n: Node in post.find_children("*", "MeshInstance3D", true, false):
+				var aabb := (n as MeshInstance3D).get_aabb()
+				var c := (n as MeshInstance3D).global_transform * aabb.get_center()
+				if absf(c.y - eye.y) < 0.6:
+					arms = minf(arms, Vector2(c.x - eye.x, c.z - eye.z).length())
+			print("scenes_lane: HEARTH_POST hearth->post %.2f m, stand->post %.2f m, nearest post part at eye height %.2f m" % [
+				Vector2(hearth_at.x - post.global_position.x, hearth_at.z - post.global_position.z).length(),
+				Vector2(me.x - post.global_position.x, me.z - post.global_position.z).length(), arms])
+			for k in 2:
+				var look := hearth_at if k == 0 else post.global_position + Vector3(0, 1.6, 0)
+				var to := look - eye
+				pc.set("cam_yaw", atan2(-to.x, -to.z))
+				pc.set("cam_pitch", clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.5, 0.5))
+				await _frames(10)
+				await _save("hamlet_08_hearth_fp_%s" % ("hearth" if k == 0 else "post"))
 
 
 # ------------------------------------------------------------------ inn (captions)
