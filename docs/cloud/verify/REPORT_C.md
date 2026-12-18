@@ -1,5 +1,33 @@
 # Cloud C verify lane: full headless gates on Linux
 
+## NOW (session 6, from 02:27 UTC 2026-12-18): read this first
+
+Head under test: integration **`ef298243`** merged into this branch (`374d83f1`, clean merge; this branch adds only the
+script-error rule, its gate and cloud I's five CI rows). The box rebooted at 02:27: the shared toolchain cache is being
+rebuilt (another lane holds the build lock), so no Godot number on ef298243 yet.
+
+**Known failures per head (for the other C lanes: a core failure listed here is not yours):**
+
+| Head | core | data_tools | overhaul_checks | Known failures |
+|---|---|---|---|---|
+| `ef298243` (+ this branch) | pending (toolchain rebuild) | **56/56** | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | none so far |
+| `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | none |
+| `e5dcbf03` | 101/114 run, 0 failures | 56/56 | exit 0 | none |
+
+On integration itself (without this branch) data_tools is N-1 of this branch's count: the script_error_check gate lives here.
+
+**Environment (Linux cloud box) failures seen before, rerun alone before blaming code:** test_valley_matter_perf (F9,
+p95 wall-clock under load), test_ws5b_granary_mesh (F10, slice timing), test_ai_round_three R3-PERF-02 (p95 4.0 ms
+under load). **Real, intermittent:** test_valley_load_stress script error at exit (F11, prod-perf; not seen since
+e5dcbf03).
+
+**Open findings (real unless marked):**
+- F17 (new): trial merge of the unmerged tips onto ef298243: four conflicting places (scenes x integration
+  `living_valley.gd` interact; scenes x combat-feel/weapons the moved melee swing; scenes x combat-feel/perf the dungeon
+  roster; perf x combat-feel `valley_world.gd` prefetch; weapons x people the ride pose). Details below.
+- F8b: script-error rule done in both runners; the .ps1 half untested on Windows (no PowerShell here). Allow-list empty.
+- F2/F11: see history.
+
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
 Integration `0df08346` merged into this branch (clean), then `292dada3` (19:45). Every row is this session's own run.
@@ -509,3 +537,60 @@ izc7iu, creator and the vx9ycs threads are contained. Alone, in sequence and eve
   (`test_valley_load_stress`, a static torn down under a worker at exit) did not recur on e5dcbf03 or 0df08346; it
   was intermittent, so a recurrence will now show as `FAIL (script error, exit 0)`: the owner (prod-perf) should fix
   the exit race rather than allow-list it. The allow-list therefore ships with its header only.
+
+## Session 6 findings
+
+### F17. Trial merge of the unmerged tips onto integration `ef298243` (tips fetched 02:30 UTC 2026-12-18)
+
+`git branch -r --no-merged origin/claude/overhaul-integration`, skipping cloud-c-*, cloud-hub, the old job-*/offload-*
+branches (2026-12-10..13, long superseded) and the DEBUG thread (`vx9ycs-debug`, "never merge"). Tips (commits ahead):
+scenes `74a6c53d` (22), first-look `e248c1ab` (1), perf `7cee2c1a` (1), creatures `1d340b68` (1), weapons `9840c504`
+(49; contains combat-anim `be250d41` and the vx9ycs weapons/combat-anim threads), combat-feel `96de5bd3` (8), people
+(tip `b80cf808` is "Work in progress", so its newest non-WIP `b23aaaef`), cloud-f-settlements `29c6de2a` (contains
+prod-settle `e3081a21`), cloud-d-sitecost (tip `61e934e4` is WIP, so `c49376f4`), cloud-d-shape `1fe7479c`,
+ci-actions-budget `8ec8b98d`, project-thread-4vobnw `594f0362` (STATUS_J doc only). Each alone onto integration
+(`git merge-tree`), every pair (integration+A, then B), and all in sequence in a throwaway worktree (never pushed).
+
+Clean alone: everything except scenes. Clean in every pair: first-look, creatures, f-settlements, d-sitecost, d-shape,
+ci-actions-budget, 4vobnw. Conflicts:
+
+1. **scenes x integration**, `game/scenes/valley/living_valley.gd`, `action_context_interact()`. Scenes (round seven,
+   `87980049` "E / T follow the one rule (InteractPick)") replaced the whole chain of interact tests with
+   `if ValleyTalk.of(self).is_open(): return` / `if use_interact_target(interact_target()): return`. Integration
+   (cloud F, `c8e034cc`, `854a6f29`, `42f3e42a`) added three region-only lines to the old chain:
+   `SettlementServices.interact(self, pos)`, `SettlementTalk.interact(self)`, `SettlementEntrances.interact(self, pos)`.
+   Suggested: scenes' side, then keep cloud F's three lines after `use_interact_target(...)` inside `if not _in_dungeon:`
+   (they do nothing with the region off); later cloud F can make them InteractPick candidates. Rerun after the merge:
+   test_settlement_services, test_settlement_reasons (both call them), scenes' interact suites.
+2. **scenes x combat-feel and scenes x weapons**, `living_valley.gd`, `_on_hero_strike()` and `_begin_melee_swing()`
+   (and the body of `_land_melee_swing`). Scenes `e455f4a4` moved the hero's swing verbatim into
+   `game/combat/dungeon_fight.gd` (DungeonFight: `perform_swing`, `on_strike`, `begin_swing`) and left one-line
+   delegations; combat-feel round six/seven (`0b3f6782`, `96de5bd3`) edited the old bodies: the staff's blow
+   (`_staff_strikes(fsm)` gate in `_on_hero_strike`, staff `damage_mult` from `family_extras("spell_staff")`,
+   `thrust_reach_m` for thrusts); weapons added `weapon_trail_vfx.lens = player_ctrl.cam if in_hand else null`.
+   Suggested: scenes' delegations, and port those four changes into DungeonFight's `on_strike` / `begin_swing`
+   (`_staff_strikes` / `staff_blow_wanted` stay on LivingValley, called through the host). Not a textual choice: a
+   merger who takes "theirs" silently drops combat-feel's staff blow. Rerun test_overhaul_p6b_live_combat,
+   test_combat_sys, combat-feel's staff suites.
+3. **scenes x combat-feel** (and x perf), `game/world/dungeons/dungeon_occupants.gd` `plan()` and
+   `dungeon_bestiary.gd` (`setup()`, the vars, `_build_arenas()`). Both added "a place's own roster": combat-feel
+   reads it from the plan (`roster_of(built.plan)`, the site's pack), scenes passes it in (`roster: Array = []`, the
+   Sunken Vault's skeletons). After a textual merge `plan()` has both a parameter `roster` and a local `var roster`
+   (a parse error). perf (round six) moved the bestiary's planning to a worker (`pre_planned`, `plan_data()`).
+   Suggested: in `plan()`, `var lines: Array = roster if not roster.is_empty() else roster_of(bp)` after `bp` is read,
+   loops over `lines`; in the bestiary keep perf's `pre_planned` and scenes' `_roster`, give `plan_data()` a
+   `roster` argument passed to `DungeonOccupants.plan`, use `pre_planned` only when `_roster` is empty, and in
+   `_build_arenas()` `_roster if not _roster.is_empty() else DungeonOccupants.roster_of(built.get("plan", null))`.
+   Rerun test_dungeon_roster, test_barrow_halls, test_pack_rules, the vault suites, test_zero_raw_rng_determinism.
+4. **perf x combat-feel**, `game/scenes/valley/valley_world.gd`, `_start_dungeon_prefetch()`. combat-feel reads seed,
+   theme, biome and pack from `dungeon_spec` and keeps `out := [null, {}, {}]`; perf adds a fourth slot for the
+   bestiary plan (`out := [null, {}, {}, {}]`, `out[3] = DungeonBestiary.plan_data(...)`). Suggested: combat-feel's four
+   lines with perf's four-slot `out` (the rest auto-merges; the trial did exactly this). Note: perf's `plan_data` then
+   ignores combat-feel's pack roster unless point 3's `roster_of(plan)` is inside `DungeonOccupants.plan`, which it is.
+5. **weapons x people**, `game/rig/rig_style_defaults.gd` `_default()` `p[&"ride"]` and the generated
+   `game/rig/styles/default.tres` / `brute.tres` `ride` rows. Integration has thighs `(-100, -4, -37)`, shins
+   `(116, 0, -24)`; combat-anim (in weapons, `74d62bac`) changed to the lead's long leg `(-58, -4, -30)`,
+   `(84, 0, -18)`, feet `-30`; people (`ecf539bc`) only spread the knees a little more `(-100, -4, -40)`,
+   `(116, 0, -28)`. Suggested: weapons' values (the lead's 12-17 decision), then regenerate the .tres files from
+   the defaults rather than hand-merging them; people checks on the PC whether its wider spread is still needed for the
+   new body's barrel. Frame check (riding, side and front).
