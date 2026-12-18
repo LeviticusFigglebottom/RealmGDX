@@ -39,6 +39,7 @@ var drawn: Array = []                  # [{id, cls, kind, n, d}] drawn this fram
 var counts := {"ground": 0, "flock": 0, "motes": 0, "cells": 0, "planned": 0}
 var plan_ms_max := 0.0                 # the slowest worker batch (ms)
 var tick_ms_max := 0.0                 # the slowest main-thread tick (ms)
+var tick_parts := {}                   # the slowest tick's parts (ms): stream, pick, behave, draw
 
 var _cells := {}                       # cell key -> Array of groups (planned)
 var _herds := {}                       # ground group id -> state
@@ -88,7 +89,12 @@ func setup(p_fauna: RegionFauna, opts: Dictionary = {}) -> void:
 	for cr2: String in ks:
 		if CreatureLibrary.has(cr2):
 			list.append([cr2, []])
-	_warm = CreatureLibrary.warm(list)
+	# Built or loaded on a worker ahead of need, high priority: the pager's page work must not hold the herds back.
+	_warm = WorkerThreadPool.add_task(func() -> void:
+		for e: Array in list:
+			var m := CreatureLibrary.get_model(String(e[0]), e[1])
+			if m != null:
+				m.crowd_mesh(), true, "region fauna creatures")      # its mesh, coats and clip texture too
 	_motes = MultiMeshInstance3D.new()
 	_motes.name = "Motes"
 	var mm := MultiMesh.new()
@@ -161,19 +167,26 @@ func tick(dt: float, viewers: Array) -> void:
 			weather = String((w as Dictionary).get("state", weather))
 			wind = (w as Dictionary).get("wind", wind) as Vector2
 	_stream(pts)
+	var t1 := Time.get_ticks_usec()
 	var picked := _pick(pts)
+	var t2 := Time.get_ticks_usec()
 	drawn = []
 	for e: Array in picked:
 		var g: Dictionary = e[1]
 		drawn.append({"id": int(g["id"]), "cls": String(g["cls"]), "kind": String(g["kind"]), "n": (g["m"] as Array).size(), "d": float(e[0])})
 	_behave(picked, pts, gaits, dt)
+	var t3 := Time.get_ticks_usec()
 	if visuals:
 		if not _models_ready and _warm != -1 and WorkerThreadPool.is_task_completed(_warm):
 			WorkerThreadPool.wait_for_task_completion(_warm)
 			_warm = -1
 			_models_ready = true
 		_draw(picked, dt)
-	tick_ms_max = maxf(tick_ms_max, float(Time.get_ticks_usec() - t0) / 1000.0)
+	var t4 := Time.get_ticks_usec()
+	var ms := float(t4 - t0) / 1000.0
+	if ms > tick_ms_max:
+		tick_ms_max = ms
+		tick_parts = {"stream": (t1 - t0) / 1000.0, "pick": (t2 - t1) / 1000.0, "behave": (t3 - t2) / 1000.0, "draw": (t4 - t3) / 1000.0, "crowds_built": _built_this_tick}
 
 
 ## Plans the cells within reach of a viewer (on a worker, a batch at a time) and lets go of those beyond every
@@ -235,7 +248,7 @@ func _stream(pts: Array[Vector3]) -> void:
 		if _batch.size() >= int(_pool.get("cells_per_tick", 6)):
 			break
 	if threaded:
-		_task = WorkerThreadPool.add_task(_plan_batch, false, "region fauna cells")
+		_task = WorkerThreadPool.add_task(_plan_batch, true, "region fauna cells")      # high: never queued behind page builds
 	else:
 		_plan_batch()
 		for k2: int in _batch_out:
@@ -507,7 +520,6 @@ func _draw_herd(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, 
 
 func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array, coat: int, tint: Color, dt: float) -> void:
 	var c: Vector2 = g["c"]
-	var gy := _ground_at(c.x, c.y)
 	var clip := String(kd.get("clip", "fly"))
 	if not cr.has_clip(clip):
 		clip = "fly"
@@ -516,6 +528,7 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 	var d := Vector2(cos(float(g["dir"])), sin(float(g["dir"])))
 	var side := Vector2(-d.y, d.x)
 	var mem: Array = g["m"]
+	var sky: PackedFloat32Array = g["floor"]
 	for i in mem.size():
 		var m: Dictionary = mem[i]
 		var p := Vector2.ZERO
@@ -531,7 +544,10 @@ func _draw_flock(g: Dictionary, kd: Dictionary, cr: CreatureCrowd, plays: Array,
 			var ang := float(m["ph"]) * TAU + sgn * now_t * sp / r
 			p = c + Vector2(cos(ang), sin(ang)) * r
 			v = Vector2(-sin(ang), cos(ang)) * sgn
-		var y := maxf(gy, _ground_at(p.x, p.y)) + float(m["alt"]) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
+		var gy := sky[0]
+		if cross:
+			gy = sky[clampi(int(((p - c).dot(d) + reach * 0.5) / RegionFauna.FLOOR_STEP_M + 0.5), 0, sky.size() - 1)]
+		var y := gy + float(m["alt"]) + sin(now_t * 0.5 + float(m["ph"]) * TAU) * 1.2
 		var play: CreatureCrowd.Play = plays[i]
 		cr.advance(play, clip, dt, 0.0, 0.3)
 		var s := float(m["s"])

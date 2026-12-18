@@ -22,6 +22,7 @@ const PHASES := ["day", "dusk", "night"]
 const STREAM := RealmRng.STREAM_MON_SPAWN
 const FAUNA_ENT := 0x5FA0 << 32        # cell entity ids: apart from WildlifeHerds' cell ids (< 2^16)
 const CARRION_ENT := 0x5FA1 << 32
+const FLOOR_STEP_M := 12.0
 
 var rules := {}
 var design: RegionDesign = null
@@ -315,6 +316,7 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 				mem.append({"ph": cur.next_f01(), "r": cur.next_range(float(rr[0]), float(rr[1])),
 					"alt": cur.next_range(float(al[0]), float(al[1])), "s": cur.next_range(float(sc[0]), float(sc[1])),
 					"sp": cur.next_range(0.9, 1.1) * float(kd.get("speed", 7.0)), "lat": cur.next_range(-1.0, 1.0)})
+			g["floor"] = sky_floor(centre, mem, String(kd.get("path", "circle")) == "cross", float(g["dir"]))
 		"motes":
 			var al2: Array = kd.get("alt_m", [0.5, 2.0]) as Array
 			var cols: Array = kd.get("colours", [kd.get("colour", "#ffffff")]) as Array
@@ -326,6 +328,30 @@ func _group(cls: String, ci: int, kind: String, rect: Rect2, ent: int, key: int,
 	if mem.is_empty():
 		return {}
 	return g
+
+
+## The ground a flock keeps above (design heights; planned with the cell): a circling flock's highest ground under
+## its widest ring (one value); a crossing flock's highest ground across its lane every FLOOR_STEP_M along its path
+## (the view's path is 2 x the class's draw_m long, centred on the flock's centre).
+func sky_floor(c: Vector2, mem: Array, cross: bool, dir: float) -> PackedFloat32Array:
+	var rmax := 0.0
+	for m: Dictionary in mem:
+		rmax = maxf(rmax, float(m["r"]))
+	var out := PackedFloat32Array()
+	if cross:
+		var d := Vector2(cos(dir), sin(dir))
+		var side := Vector2(-d.y, d.x) * rmax
+		var reach := float((classes.get("flock", {}) as Dictionary).get("draw_m", 200.0)) * 2.0
+		for k in int(reach / FLOOR_STEP_M) + 1:
+			var q := c + d * (float(k) * FLOOR_STEP_M - reach * 0.5)
+			out.append(maxf(design.sample_height(q.x, q.y), maxf(design.sample_height(q.x + side.x, q.y + side.y), design.sample_height(q.x - side.x, q.y - side.y))))
+	else:
+		var top := design.sample_height(c.x, c.y)
+		for k in 8:
+			var a := float(k) * TAU / 8.0
+			top = maxf(top, design.sample_height(c.x + cos(a) * rmax, c.y + sin(a) * rmax))
+		out.append(top)
+	return out
 
 
 ## Carrion birds over the battlefields and nests of the design (data `carrion`), filed under the cell of each place.
@@ -354,6 +380,7 @@ func _plan_carrion() -> void:
 			(g["m"] as Array).append({"ph": cur.next_f01(), "r": cur.next_range(float(rr[0]), float(rr[1])),
 				"alt": cur.next_range(float(al[0]), float(al[1])), "s": cur.next_range(float(sc[0]), float(sc[1])),
 				"sp": cur.next_range(0.9, 1.1) * float(kd.get("speed", 6.0)), "lat": cur.next_range(-1.0, 1.0)})
+		g["floor"] = sky_floor(p, g["m"], false, 0.0)
 		if not _carrion.has(key):
 			_carrion[key] = []
 		(_carrion[key] as Array).append(g)
