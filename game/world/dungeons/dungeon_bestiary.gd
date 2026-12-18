@@ -395,6 +395,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 				var v: Array = vs[vi]
 				var vc := CreatureCrowd.make("Occupants_%s_%s" % [String(sid), String(v[0])], cid, v[1] as Array, int(count_by[sid]), true)
 				vc.layers |= InteriorView.BODY_LAYER
+				vc.visibility_range_end = draw_range   # each look's crowd is a MultiMesh too (P4-06)
 				add_child(vc)
 				var key := "%s#%d" % [String(sid), vi]
 				_crowds[key] = vc
