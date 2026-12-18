@@ -76,7 +76,10 @@ var local_slot := 0
 var prefs_store: ClientPrefsStore
 var input_binder: InputBinder
 var npc_actors: Array[HamletNpcActor] = []
-var settlement_name := "Belorgard"
+var settlement_name := "Belorgard"   # the Chronicle site's name: world id, save keys, the people key
+## What the player reads: the travel network's hamlet name (RealmTravelSignpost.HAMLET_PLACE_NAME), or the stamped
+## site's own name when a settlement was chosen explicitly (settlement=<n>).
+var place_name := RealmTravelSignpost.HAMLET_PLACE_NAME
 var pause_menu: CanvasLayer
 var data_error_modal: CanvasLayer
 var sound_bank: SoundBank
@@ -113,6 +116,8 @@ var hero_loadout: WeaponLoadoutController    # what the hero carries here, shown
 var player_hud: PlayerHudT           # lane scenes: the player's HUD (ui/hud/scene_player_hud.gd)
 var _dev_shortcuts := false
 var _prompt_accum := 0.0
+## What the interact key means (the thing looked at; InteractPick), this slot's own memory of its last choice.
+var _interact_pick := InteractPick.new()
 var _hud_panel: PanelContainer
 var _hud_title: Label
 var _hud_stats: Label
@@ -591,6 +596,7 @@ func load_history(p_ignite_year: int) -> bool:
 	if site.has("settlement_serial"):
 		hamlet_settlement = int(site.get("settlement_serial", hamlet_settlement))
 	settlement_name = String(site.get("name", "Belorgard"))
+	place_name = settlement_name if _settlement_explicit else RealmTravelSignpost.HAMLET_PLACE_NAME
 	active_biome_id = _resolve_hamlet_biome_id(site)
 	active_culture_id = _resolve_hamlet_culture_id(site)
 	hamlet = HamletStamper.new().stamp(site)
@@ -666,7 +672,7 @@ func load_history(p_ignite_year: int) -> bool:
 	_mount_hamlet_events(site)
 	_adopt_station_prompts()
 	if player_hud != null and is_instance_valid(player_hud):
-		player_hud.set_place(String(settlement_name))
+		player_hud.set_place(String(place_name))
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
@@ -791,20 +797,20 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"quest_kind": "rumour",
 		"situation_kind": "settlement_visit",
 		"settlement_id": setl_id,
-		"settlement_name": settlement_name,
-		"giver_name": settlement_name,
+		"settlement_name": place_name,
+		"giver_name": place_name,
 		"state": "active",
 		"state_token": "open",
 		"clock": {"clock_kind": "standard", "days_remaining": 3, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.25},
 		"surfaces": {
-			"title": "Walk the Lanes of %s" % settlement_name,
-			"objective": "Explore %s (%d residents) and compare its history." % [settlement_name, npc_actors.size()],
+			"title": "Walk the Lanes of %s" % place_name,
+			"objective": "Explore %s (%d residents) and compare its history." % [place_name, npc_actors.size()],
 		},
 	}, cur_tick)
 
 	crafting_data = CraftingData.new()
 	item_ledger = ItemLedger.new(crafting_data, hamlet_seed, setl_id, cur_tick)
-	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", settlement_name, active_culture_id, 60)
+	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", place_name, active_culture_id, 60)
 
 	var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
 	world_hud.bind_world({
@@ -820,17 +826,17 @@ func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
 		"origin_culture": active_culture_id,
 		"settlement_culture": active_culture_id,
 		"settlement_id": setl_id,
-		"place_name": settlement_name,
+		"place_name": place_name,
 		"sites": [{
 			"id": setl_id,
-			"name": settlement_name,
+			"name": place_name,
 			"kind": "hamlet",
 			"culture": active_culture_id,
 			"x": 0.0,
 			"y": 0.0,
 			"discovered": true,
 		}],
-		"opening_hook": "%s stirs under the upland sky (%d residents)." % [settlement_name, npc_actors.size()],
+		"opening_hook": "%s stirs under the upland sky (%d residents)." % [place_name, npc_actors.size()],
 		"tick": cur_tick,
 		"weather": mode_tag,
 		"save_dir": saves_root,
@@ -927,7 +933,7 @@ func _rebuild_history_async(next_ignite: int) -> void:
 	if player_ctrl != null:
 		player_ctrl.input_enabled = false
 	var target_s := "Year-20 Fire History (IGN)" if next_ignite >= 0 else "Control History — No Fire (CTL)"
-	_show_loading("Rebuilding %s..." % settlement_name, "Switching to %s — stamping cottages, villagers & routes" % target_s)
+	_show_loading("Rebuilding %s..." % place_name, "Switching to %s — stamping cottages, villagers & routes" % target_s)
 	if DisplayServer.get_name() != "headless":
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -1012,7 +1018,7 @@ func _process(dt: float) -> void:
 			if cur_tick != _last_calendar_tick:
 				_last_calendar_tick = cur_tick
 				var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
-				world_hud.update_calendar_from_tick(cur_tick, settlement_name, {"weather": mode_tag})
+				world_hud.update_calendar_from_tick(cur_tick, place_name, {"weather": mode_tag})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1049,29 +1055,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if world_hud != null and world_hud.is_dialogue_open():
 		return  # WS3: the talk panel has the keys
 	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
-		# WS3: talk to the resident in front -- unless a station or fair event is nearer (lane scenes: the nearer
-		# thing wins, the same rule as the HUD prompt, so the key does what the prompt says)
-		if not _site_nearer_than_talk() and HamletTalk.of(self).interact_from_player():
+		# The thing the player looks at (InteractPick): the same choice the HUD prompt shows, so the key does what
+		# the prompt says; a resident passing in front of the notice board does not take the key from it.
+		if use_interact_target(interact_target()):
 			get_viewport().set_input_as_handled()
 			return
-		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
-		var ev_near := hamlet_events.find_nearest_event(player_actor.global_position) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
-		var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
-		if prefer_event and hamlet_events != null and is_instance_valid(hamlet_events):
-			var eres := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(eres.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
-		if hamlet_stations != null and is_instance_valid(hamlet_stations):
-			var ires := hamlet_stations.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(ires.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
-		if hamlet_events != null and is_instance_valid(hamlet_events):
-			var eres2 := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
-			if bool(eres2.get("ok", false)):
-				get_viewport().set_input_as_handled()
-				return
 	if InputMap.has_action(&"toggle_help") and event.is_action_pressed(&"toggle_help") and player_hud != null:
 		player_hud.toggle_help()
 		get_viewport().set_input_as_handled()
@@ -1098,7 +1086,7 @@ func _setup_hud() -> void:
 		return
 	# Lane scenes: the player's HUD (vitals, crosshair, prompt in player words, F1 help), as in the inn and valley.
 	player_hud = PlayerHudT.new()
-	player_hud.setup(&"hamlet", self, local_slot, {"place": String(settlement_name)})
+	player_hud.setup(&"hamlet", self, local_slot, {"place": String(place_name)})
 	add_child(player_hud)
 	# The developer status line (population, lots, stations...) is kept for `--dev-shortcuts` only.
 	_hud_layer = CanvasLayer.new()
@@ -1220,7 +1208,7 @@ func _update_hud() -> void:
 		return
 	var mode_s := "IGN — Year-20 Fire" if ignite_year >= 0 else "CTL — No Fire"
 	var bldgs := (hamlet.get("placed", []) as Array).size()
-	_hud_title.text = "%s  ·  %s" % [settlement_name, mode_s]
+	_hud_title.text = "%s  ·  %s" % [place_name, mode_s]
 	var station_suffix := ""
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		station_suffix = "  |  %s" % hamlet_stations.hud_status_summary(local_slot)
@@ -1235,8 +1223,8 @@ func _update_hud() -> void:
 		_hud_hints.text = "Developer keys: T time of day · F5 fire history · H this line"
 
 
-## Lane scenes: vitals every frame; the prompt (talk first, then the nearer of a station or a fair event, as the
-## interact key decides in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
+## Lane scenes: vitals every frame; the prompt (what the player looks at, InteractPick, the same choice the
+## interact key makes in _unhandled_input) at 15 Hz; everything steps aside under a modal, pause or dialogue.
 func _update_player_hud(dt: float) -> void:
 	if player_hud == null or not is_instance_valid(player_hud):
 		return
@@ -1263,20 +1251,56 @@ func hamlet_prompt_pairs() -> Array:
 		return []
 	if player_actor.is_down():
 		return [[&"", "You are down."]]
-	var pos := player_actor.global_position
-	var yaw := float(player_actor.face_yaw)
-	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
-	if not who.is_empty() and not _site_nearer_than_talk():
-		var nm := _resident_name(who)
-		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
-	var st_near := hamlet_stations.find_nearest_station(pos) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
-	var ev_near := hamlet_events.find_nearest_event(pos) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
-	var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
-	var near := ev_near if prefer_event else st_near
-	if near.is_empty():
+	var t := interact_target()
+	if t.is_empty():
 		return []
-	var id := String(near.get("id", ""))
-	return [[&"interact", String(PROMPT_WORDS.get(id, String(near.get("short_label", "Use"))))]]
+	if String(t.get("kind", "")) == "talk":
+		var nm := _resident_name(t)
+		return [[&"interact", ("Talk to %s" % nm) if nm != "" else "Talk"]]
+	var id := String(t.get("site_id", ""))
+	return [[&"interact", String(PROMPT_WORDS.get(id, String(t.get("short_label", "Use"))))]]
+
+
+## Where the player looks, flat: the camera in third person (the hero may face elsewhere), the hero's facing in
+## first person (the view turns the hero).
+func interact_forward() -> Vector3:
+	if player_ctrl != null and player_ctrl.view == &"tp" and player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
+		var f := -player_ctrl.cam.global_basis.z
+		if Vector2(f.x, f.z).length() > 0.01:
+			return Vector3(f.x, 0.0, f.z).normalized()
+	var yaw := float(player_actor.face_yaw)
+	return Vector3(sin(yaw), 0.0, cos(yaw))
+
+
+## Everything the interact key can reach here: residents (HamletTalk), the stations and the fair's sites.
+func interact_candidates() -> Array:
+	var out: Array = HamletTalk.of(self).pick_candidates()
+	if hamlet_stations != null and is_instance_valid(hamlet_stations):
+		out.append_array(hamlet_stations.pick_sites())
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		out.append_array(hamlet_events.pick_sites(player_actor.global_position))
+	return out
+
+
+## What the interact key would use now ({} when nothing): kind "talk" (key, name), "station" or "event" (site_id).
+func interact_target() -> Dictionary:
+	if not is_instance_valid(player_actor) or player_actor.is_down():
+		return {}
+	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
+
+
+## Uses `t` (from interact_target); true when something opened.
+func use_interact_target(t: Dictionary) -> bool:
+	match String(t.get("kind", "")):
+		"talk":
+			return HamletTalk.of(self).talk_to_key(String(t.get("key", "")))
+		"station":
+			return hamlet_stations != null and is_instance_valid(hamlet_stations) \
+				and bool(hamlet_stations.open_station(String(t.get("site_id", "")), local_slot).get("ok", false))
+		"event":
+			return hamlet_events != null and is_instance_valid(hamlet_events) \
+				and bool(hamlet_events.open_event(String(t.get("site_id", "")), local_slot).get("ok", false))
+	return false
 
 
 ## The resident's own name, as the talk panel shows it (the stamped resident's "name" is a role, "House 16 Spouse").
@@ -1289,24 +1313,6 @@ func _resident_name(cand: Dictionary) -> String:
 		if nm != "" and nm != "someone":
 			return nm
 	return ""
-
-
-## Lane scenes: true when a station or fair event in reach is nearer the player than the resident the interact key
-## would talk to (then the key, and the prompt, go to the station or event).
-func _site_nearer_than_talk() -> bool:
-	if not is_instance_valid(player_actor):
-		return false
-	var pos := player_actor.global_position
-	var yaw := float(player_actor.face_yaw)
-	var who := HamletTalk.of(self).nearest(pos, Vector3(sin(yaw), 0.0, cos(yaw)))
-	if who.is_empty():
-		return false
-	var site_d := INF
-	if hamlet_stations != null and is_instance_valid(hamlet_stations):
-		site_d = minf(site_d, float(hamlet_stations.find_nearest_station(pos).get("distance_m", INF)))
-	if hamlet_events != null and is_instance_valid(hamlet_events):
-		site_d = minf(site_d, float(hamlet_events.find_nearest_event(pos).get("distance_m", INF)))
-	return site_d < float(who.get("distance_m", INF))
 
 
 ## Lane scenes: the stations' and the fair's own prompt cards and floating "[E] ..." signs give way to the player's

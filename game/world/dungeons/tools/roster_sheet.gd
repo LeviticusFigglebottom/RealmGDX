@@ -1,0 +1,178 @@
+extends SceneTree
+## Combat-feel round six: pictures of roster dungeons (DungeonRoster) as a player meets them. Each run boots the real
+## Living Valley with one spec in place of the Hollowbone Barrow's seed, biome profile and theme
+## (ValleyWorld.dungeon_spec), walks in, and saves one frame at the entrance and one in the largest hall.
+##   godot --path game --script res://world/dungeons/tools/roster_sheet.gd -- out=<dir> pick=3 [list=1]
+##   ... -- out=<dir> rooms=1     the Hollowbone Barrow itself: one frame in every room, his back 1 m from a wall, and
+##                               a check that the lens stands inside the room with nothing between it and him
+## The twelve sites are named here (biome and POI); everything else is the roster's own choice for world seed 42.
+
+const RES := Vector2i(1280, 720)
+const SITES: Array = [
+	["desert_dunes", "buried_city"], ["desert_dunes", "sunken_temple"], ["obsidian_fields", "lava_tube"], ["ashlands", "abandoned_mine"],
+	["alpine", "ice_cave"], ["fen", "sunken_temple"], ["jungle", "overgrown_ziggurat"], ["birch_hills", "haunted_manor"],
+	["chalk_downs", "ruined_tower"], ["karst", "cave_mouth"], ["taiga", "abandoned_mine"], ["steppe", "monster_lair"],
+]
+
+var _out := "user://roster_sheet"
+var _pick: Array[int] = []
+var _list := false
+var _rooms := false
+var _bad := 0
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		match kv[0]:
+			"out": _out = kv[1]
+			"pick":
+				for s: String in kv[1].split(","):
+					_pick.append(int(s))
+			"list": _list = true
+			"rooms": _rooms = true
+	_main.call_deferred()
+
+
+func _process(_d: float) -> bool:
+	if Time.get_ticks_msec() > 400000:
+		printerr("roster_sheet: wall clock limit")
+		quit(3)
+	return false
+
+
+func _specs() -> Array:
+	var sites: Array = []
+	for i in SITES.size():
+		sites.append({id = "site_%d" % (i + 1), seed = 9100 + i * 37, poi = SITES[i][1], biome = SITES[i][0], pos = Vector2.ZERO, ground_y = 0.0})
+	var roster: Dictionary = DungeonRoster.plan(sites, 42, DungeonRoster.resolve_knobs(), DungeonRoster.load_kinds())
+	if not (roster.errors as Array).is_empty():
+		print("roster_sheet: roster errors ", str(roster.errors))
+	return roster.specs
+
+
+func _main() -> void:
+	AudioServer.set_bus_mute(0, true)
+	DirAccess.make_dir_recursive_absolute(_out)
+	var specs := _specs()
+	var rows: Array = []
+	for s: Dictionary in specs:
+		rows.append({id = s.id, biome = s.biome, poi = s.poi, origin = s.origin_story, profile = s.grammar_biome, theme = s.grammar_theme,
+			builder = s.builder_era, occupant = s.occupant_era, seed = s.seed})
+		print("roster_sheet: SPEC %s" % JSON.stringify(rows[-1]))
+	var f := FileAccess.open(_out.path_join("specs.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows, "  "))
+	f.close()
+	if _list or (_pick.is_empty() and not _rooms):
+		quit(0)
+		return
+	var idx := -1 if _rooms else _pick[0]          # one dungeon a boot: the valley holds one
+	var spec: Dictionary = {} if _rooms else specs[idx]
+	ValleyWorld.dungeon_spec = spec
+	var tmp := OS.get_user_data_dir().path_join("roster_sheet_%d" % Time.get_ticks_msec())
+	var lv: Node = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
+	lv.set("valley_seed", 42)
+	lv.set("autosave_root", tmp.path_join("saves"))
+	lv.set("prefs_dir", tmp.path_join("prefs"))
+	lv.set("enable_autosave", false)
+	root.add_child(lv)
+	while lv.get("player_actor") == null or not bool(lv.get("_ready_done")):
+		await process_frame
+	for i in 30:
+		await process_frame
+	var pc: Variant = lv.get("player_ctrl")
+	pc.set("input_enabled", false)
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_size(RES)
+	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
+	lv.call("action_toggle_dungeon")
+	var world: ValleyWorld = lv.get("world")
+	if world.dungeon_bestiary != null:
+		world.dungeon_bestiary.process_mode = Node.PROCESS_MODE_DISABLED     # the dressing is judged; the occupants are not the spec's yet
+		world.dungeon_bestiary.visible = false
+	var plan: DungeonGrammar.Plan = world.dungeon_built["plan"]
+	var a: Node3D = lv.get("player_actor")
+	if _rooms:
+		var ids := plan.rooms.keys()
+		ids.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
+		var lair_of := {}
+		for sp: Variant in plan.lairs:
+			lair_of[plan.lairs[sp]] = String(sp)
+		for rid: StringName in ids:
+			var r: Dictionary = plan.rooms[rid]
+			var rlo := world.dungeon_world_pos(Vector3(r.lo))
+			var rhi := world.dungeon_world_pos(Vector3(r.hi))
+			var x_long := (rhi.x - rlo.x) >= (rhi.z - rlo.z)
+			var ax := Vector3(1.0, 0.0, 0.0) if x_long else Vector3(0.0, 0.0, 1.0)
+			var at := (rlo + rhi) * 0.5 - ax * (maxf(rhi.x - rlo.x, rhi.z - rlo.z) * 0.5 - 1.0)
+			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, rlo.y + 2.0, at.z), Vector3(at.x, rlo.y - 3.0, at.z), 1))
+			at.y = (fl["position"] as Vector3).y + 0.1 if not fl.is_empty() else rlo.y + 0.3
+			var tag := "%s%s" % [String(r.get("kind", rid)), ("_" + String(lair_of[rid])) if lair_of.has(rid) else ""]
+			await _shot(lv, a, pc, at, ax, "room_%s_%s" % [String(rid), tag])
+			var lens: Vector3 = (pc.get("cam") as Camera3D).global_position
+			var chest := a.global_position + Vector3(0.0, 1.2, 0.0)
+			var wall := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(chest, lens, 1, [(a as CollisionObject3D).get_rid()]))
+			var box := AABB(rlo, rhi - rlo).abs().grow(0.05)
+			var inside := box.has_point(Vector3(lens.x, clampf(lens.y, box.position.y, box.end.y), lens.z))
+			if not wall.is_empty() or not inside:
+				_bad += 1
+			print("roster_sheet: ROOM %s (%s) %s x %s m: lens %.2f m from him, inside the room %s, clear line %s" % [String(rid), tag,
+				snappedf(rhi.x - rlo.x, 0.1), snappedf(rhi.z - rlo.z, 0.1), lens.distance_to(chest), str(inside), str(wall.is_empty())])
+		print("roster_sheet: ROOMS %d, lens outside or blocked in %d" % [ids.size(), _bad])
+		lv.queue_free()
+		await process_frame
+		quit(1 if _bad > 0 else 0)
+		return
+	# 1. The entrance: he looks into the room he stands in.
+	var ep: Vector3 = world.dungeon_entrance_world()
+	var er: Dictionary = plan.rooms.get(plan.entrance_room_id, {})
+	var look := Vector3(0.0, 0.0, 1.0)
+	if not er.is_empty():
+		var c := world.dungeon_world_pos((Vector3(er.lo) + Vector3(er.hi)) * 0.5) - ep
+		c.y = 0.0
+		if c.length() > 0.5:
+			look = c.normalized()
+	await _shot(lv, a, pc, ep, look, "%02d_entrance" % idx)
+	# 2. The largest hall: from a third of the way in, along its long side.
+	var best := {}
+	var area := 0
+	for r: Dictionary in plan.rooms.values():
+		var sz: Vector3i = r.hi - r.lo
+		if sz.x * sz.z > area:
+			area = sz.x * sz.z
+			best = r
+	var lo := world.dungeon_world_pos(Vector3(best.lo))
+	var hi := world.dungeon_world_pos(Vector3(best.hi))
+	var mid := (lo + hi) * 0.5
+	var along := Vector3(1.0, 0.0, 0.0) if (hi.x - lo.x) >= (hi.z - lo.z) else Vector3(0.0, 0.0, 1.0)
+	var half := maxf(hi.x - lo.x, hi.z - lo.z) * 0.5
+	var stand := mid - along * (half - 1.6)
+	var hit := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(stand.x, lo.y + 2.0, stand.z), Vector3(stand.x, lo.y - 3.0, stand.z), 1))
+	stand.y = (hit["position"] as Vector3).y + 0.1 if not hit.is_empty() else lo.y + 0.3
+	await _shot(lv, a, pc, stand, along, "%02d_hall" % idx)
+	print("roster_sheet: DONE %d %s hall %s m, rooms %d" % [idx, spec.id, str(Vector2(hi.x - lo.x, hi.z - lo.z).snappedf(0.1)), plan.rooms.size()])
+	ValleyWorld.dungeon_spec = {}
+	lv.queue_free()
+	await process_frame
+	quit(0)
+
+
+func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	world.teleport_player(a, at)
+	a.set("velocity", Vector3.ZERO)
+	a.set("face_yaw", atan2(look.x, look.z))
+	pc.set("cam_yaw", atan2(look.x, look.z) + PI)
+	pc.set("cam_pitch", -0.22)
+	for i in 90:
+		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
+		await process_frame
+	var hud: Variant = lv.get("hud")
+	if hud != null:
+		hud.set("visible", false)
+	await process_frame
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	img.save_png(_out.path_join(name + ".png"))
+	print("roster_sheet: saved %s at %s" % [name, str(at.snappedf(0.1))])
