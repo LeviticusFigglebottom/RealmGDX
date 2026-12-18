@@ -290,7 +290,7 @@ func _landform_params() -> void:
 	_lfk[K_CANYON_FLOOR] = float(shp.get("canyon_floor", 0.05))
 	_lfk[K_TOR] = float(shp.get("tor", 0.8))
 	_lfk[K_LF_ON] = 0.0
-	_lfk[K_POOL_MAX] = pool_max
+	_lfk[K_POOL_MAX] = minf(pool_max * 1.7, 1.0)     # (the densest clump's)
 	landform_data = lf
 
 
@@ -1215,32 +1215,35 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	if cbx * cbx + cbz * cbz < BLEND_MAX_M * BLEND_MAX_M:
 		return h
 	var c := _pool_centre(cx, cz)
-	if c[0] <= gate:
+	# Pools gather in clumps (a density that wanders over some 90 m) and differ in size and outline.
+	if c[0] * (0.3 + 1.4 * _vnoise(cx * 0.011 + 1.7, cz * 0.011 - 4.2, seed_val + 501)) <= gate:
 		return h
 	var rim := _lfk[K_POOL_RIM]
-	var rad2 := c[1] / c[0]
-	if rad2 > lim - rim * 2.0:
-		rad2 = lim - rim * 2.0
+	var rad2 := c[1] / c[0] * (0.55 + 0.7 * _hash2(ii, jj, seed_val + 503))
+	if rad2 * 1.25 > lim - rim * 2.0:
+		rad2 = (lim - rim * 2.0) / 1.25
+	var ro2 := rad2 * 1.25
+	var re2 := rad2 * (0.75 + 0.5 * _vnoise(x * 0.23 + 2.2, z * 0.23 - 6.1, seed_val + 505))
 	var lv2 := floorf(c[2] * 4.0) * 0.25
 	var r2 := sqrt(pd2)
-	if r2 < rad2:
-		var bot2 := lv2 - _lfk[K_POOL_DEPTH] * (1.0 - _ss(0.3, 1.0, r2 / rad2))
+	if r2 < re2:
+		var bot2 := lv2 - _lfk[K_POOL_DEPTH] * (1.0 - _ss(0.3, 1.0, r2 / re2))
 		if h > bot2:
 			h = bot2
-	elif r2 < rad2 + rim:
+	elif r2 < ro2 + rim:
 		if h < lv2 + 0.25:
 			h = lv2 + 0.25
-	elif r2 < rad2 + rim * 2.0:
+	elif r2 < ro2 + rim * 2.0:
 		# Past the rim the ground eases down from it, never under the water beside it.
-		var sk2 := lv2 + 0.25 - (r2 - rad2 - rim) * 0.5
+		var sk2 := lv2 + 0.25 - (r2 - ro2 - rim) * 0.5
 		if h < sk2:
 			h = sk2
 		return h
 	else:
 		return h
 	o[O_WATER] = lv2
-	if r2 - rad2 < o[O_EDGE]:
-		o[O_EDGE] = r2 - rad2
+	if r2 - re2 < o[O_EDGE]:
+		o[O_EDGE] = r2 - re2
 	return h
 
 

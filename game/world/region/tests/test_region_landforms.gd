@@ -147,6 +147,7 @@ func _badlands(d: RegionDesign) -> void:
 	var flat := 0
 	var cliff := 0
 	var open := 0
+	var A := d.bparam[D.NC + D.LF_MESA * 2]          # the one biome's mesa height
 	for j in range(1, n - 1):
 		for i in range(1, n - 1):
 			var v: PackedFloat64Array = hs[j * n + i]
@@ -156,13 +157,13 @@ func _badlands(d: RegionDesign) -> void:
 			var s := _slope(hs, n, i, j, 3.0)
 			if s > 1.0:
 				cliff += 1
-			if v[D.O_LF + 1] > 16.0 * 0.6 and v[D.O_LF + 1] < 16.0 * 0.66:
+			if v[D.O_LF + 1] > A * 0.6 and v[D.O_LF + 1] < A * 0.66:
 				table += 1
 				if s < 0.1:
 					flat += 1
 	var share := float(table) / float(maxi(open, 1))
 	var fl := float(flat) / float(maxi(table, 1))
-	_ok(share > 0.04 and fl > 0.5 and float(cliff) / float(maxi(open, 1)) > 0.005, "badlands: flat-topped tables stand %.0f%% of the open ground at 10 m and more over the plain, %.0f%% of their tops under slope 0.1; cliffs (slope over 1) on %.1f%%" % [share * 100.0, fl * 100.0, float(cliff) * 100.0 / float(maxi(open, 1))])
+	_ok(share > 0.04 and fl > 0.5 and float(cliff) / float(maxi(open, 1)) > 0.005, "badlands: flat-topped tables stand %.0f%% of the open ground, tables %.0f m over the plain, %.0f%% of their tops under slope 0.1; cliffs (slope over 1) on %.1f%%" % [share * 100.0, A * 0.65, fl * 100.0, float(cliff) * 100.0 / float(maxi(open, 1))])
 
 
 func _dunes(d: RegionDesign) -> void:

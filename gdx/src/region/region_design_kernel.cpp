@@ -404,26 +404,28 @@ double RegionDesignKernel::basins(double x, double z, double h, Out &o) const {
 	if (cbx * cbx + cbz * cbz < BLEND_MAX_M * BLEND_MAX_M) return h;
 	double c[3];
 	pool_centre(cx, cz, c);
-	if (c[0] <= gate) return h;
+	if (c[0] * (0.3 + 1.4 * vnoise(cx * 0.011 + 1.7, cz * 0.011 - 4.2, seed + 501)) <= gate) return h;
 	double rim = K[K_POOL_RIM];
-	double rad2 = c[1] / c[0];
-	if (rad2 > lim - rim * 2.0) rad2 = lim - rim * 2.0;
+	double rad2 = c[1] / c[0] * (0.55 + 0.7 * hash2(ii, jj, seed + 503));
+	if (rad2 * 1.25 > lim - rim * 2.0) rad2 = (lim - rim * 2.0) / 1.25;
+	double ro2 = rad2 * 1.25;
+	double re2 = rad2 * (0.75 + 0.5 * vnoise(x * 0.23 + 2.2, z * 0.23 - 6.1, seed + 505));
 	double lv2 = std::floor(c[2] * 4.0) * 0.25;
 	double r2 = std::sqrt(pd2);
-	if (r2 < rad2) {
-		double bot2 = lv2 - K[K_POOL_DEPTH] * (1.0 - ss(0.3, 1.0, r2 / rad2));
+	if (r2 < re2) {
+		double bot2 = lv2 - K[K_POOL_DEPTH] * (1.0 - ss(0.3, 1.0, r2 / re2));
 		if (h > bot2) h = bot2;
-	} else if (r2 < rad2 + rim) {
+	} else if (r2 < ro2 + rim) {
 		if (h < lv2 + 0.25) h = lv2 + 0.25;
-	} else if (r2 < rad2 + rim * 2.0) {
-		double sk2 = lv2 + 0.25 - (r2 - rad2 - rim) * 0.5;
+	} else if (r2 < ro2 + rim * 2.0) {
+		double sk2 = lv2 + 0.25 - (r2 - ro2 - rim) * 0.5;
 		if (h < sk2) h = sk2;
 		return h;
 	} else {
 		return h;
 	}
 	o.water = lv2;
-	if (r2 - rad2 < o.edge) o.edge = r2 - rad2;
+	if (r2 - re2 < o.edge) o.edge = r2 - re2;
 	return h;
 }
 

@@ -13,7 +13,7 @@
   "falls": {"min_drop_m": 1.0, "within_m": 14.0},
   "caves": {"grid_m": 14.0, "min_slope": 1.1, "min_relief_m": 5.0, "max": 24, "min_gap_m": 110.0, "clear_road_m": 24.0, "clear_water_m": 20.0},
   "biomes": {
-    "badlands":        {"rough": 0.3, "mesa": [16.0, 230.0], "canyon": [9.0, 420.0], "terrace": [0.8, 1.5], "lake": 0.0},
+    "badlands":        {"rough": 0.3, "mesa": [18.0, 170.0], "canyon": [9.0, 420.0], "terrace": [0.8, 1.5], "lake": 0.0},
     "redrock_canyon":  {"rough": 0.35, "mesa": [22.0, 260.0], "canyon": [14.0, 320.0], "cliff": [5.0, 300.0], "lake": 0.0},
     "desert_dunes":    {"rough": 0.4, "dune": [5.5, 48.0], "lake": 0.0},
     "oasis":           {"dune": [2.5, 40.0], "pool": [0.12, 7.0], "lake": 0.9},
