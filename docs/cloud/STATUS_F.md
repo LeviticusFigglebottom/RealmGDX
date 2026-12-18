@@ -6,7 +6,7 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **head: all of the below + prod-settle 714cabe0 + integration 07954815** | `claude/cloud-f-settlements` | 9ea44d67 | **READY** | 14 settlement and dress suites PASS, 0 script errors; region sites, callers, safety 83/83 PASS; pages: 1 FAIL, the shipped field cache (fails the same on the base); Belorgard digests equal | see 11:15 entry |
+| **head: all of the below + prod-settle 714cabe0 + integration 07954815** | `claude/cloud-f-settlements` | 9ea44d67 | **READY** | 14 settlement and dress suites PASS, 0 script errors; region sites, callers, safety 83/83 PASS; pages: 1 FAIL, the shipped field cache (fails the same on the base); Belorgard digests equal | see 10:15 entry |
 | dungeon toasts name the site and the settlement near it | same | 4aea55e7 | done; two lines in `living_valley.gd` | test_settlement_reasons 53/53 | a dungeon mouth, in and out |
 | fishery by the river, a landmark everywhere, open views to landmark and inn, level yard ground for homes | same | 6af2c4d1 | done | test_settlement_planner 20/20; landmark_sight 24/24 and 24/24 | arrival of each |
 | inbox 01:42 items 1 to 3: inn variants and looks, plot hook, Fenothas threshold | same | bbaffaa7 | done, in prod-settle | test_settlement_looks 10/10 | inn of each |
