@@ -348,7 +348,10 @@ func refresh() -> void:
 	refresh_prefs()
 	if demo == null:
 		return
-	var sname := String(demo.settlement_name)
+	# The plate shows the place the player knows (place_name: RealmTravelSignpost.HAMLET_PLACE_NAME, the one source);
+	# settlement_name is the Chronicle site's (save keys, the people key).
+	var shown: Variant = demo.get(&"place_name")
+	var sname := String(shown) if shown != null and String(shown) != "" else String(demo.settlement_name)
 	var is_ign := int(demo.ignite_year) >= 0
 	var mode_s := "IGN — Year-20 Fire" if is_ign else "CTL — No Fire"
 	var day_lbl := String(demo.current_day_label())
