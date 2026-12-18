@@ -943,7 +943,9 @@ func _off_counter(off: StringName) -> Vector3:
 			reach = Vector3(-0.02, 0.0, 0.08)
 			pull = Vector3(-0.06, -0.06, 0.20)
 	if off == &"shield":
-		pull *= 0.85
+		# a little only: the board's top rim stays in the lower left corner through the cut (lead, 12-17)
+		pull *= 0.25
+		reach *= 0.5
 	return (reach * e.x + pull * e.y + pull * 0.35 * e.z) * k
 
 

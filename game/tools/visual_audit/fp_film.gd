@@ -20,6 +20,7 @@ var _lv: Node
 var _n := 0
 var _dir := ""
 var _view := &"fp"                  # view=tp films the same from behind the hero
+var _chain := false                 # the blows a simple click gives: the first of the chain, then the held heavy
 var _extras := false                # also: changing weapons both ways, and the weapon distance setting at its far end
 var _shots := true                  # false hides what the player has shot, to tell it from the weapon in his hand
 
@@ -34,6 +35,8 @@ func _initialize() -> void:
 			_shots = false
 		elif a == "view=tp":
 			_view = &"tp"
+		elif a == "chain=1":
+			_chain = true
 		elif a == "extras=1":
 			_extras = true
 	_main.call_deferred()
@@ -100,10 +103,14 @@ func _main() -> void:
 			a.fsm.release_attack()
 			await _film("loose", 40)
 		else:
-			for cut: Array in [[&"right", false], [&"left", false], [&"overhead", false], [&"overhead", true]]:
+			var cuts: Array = [[&"right", false], [&"left", false], [&"overhead", false], [&"overhead", true]]
+			if _chain:
+				var fam: StringName = a.call("_chain_family")
+				cuts = [[CombatData.simple_chain(fam)[0], false], [CombatData.simple_heavy(fam), true]]
+			for cut: Array in cuts:
 				a.vitals.stamina = a.vitals.max_stamina
 				a.fsm.begin_attack(cut[0], false, cut[1])
-				var part := "heavy" if cut[1] else String(cut[0])
+				var part := ("heavy" if cut[1] else String(cut[0])) if not _chain else ("h_" if cut[1] else "c_") + String(cut[0])
 				for i in 90:
 					await _film(part, 1)
 					if not a.fsm.is_attack():

@@ -154,7 +154,12 @@ const SHORT := {
 		&"right_wind": {fist = [0.93, 0.44, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
 		&"left_wind": {fist = [0.09, 0.50, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
 }
-const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT}
+## The longsword is raised beside the head and no higher: hilt and crossguard stay in the frame, where higher hands
+## left nothing to see but two sleeves.
+const HILT_IN_VIEW := {
+		&"overhead_wind": {fist = [0.80, 0.44, 0.46], blade = Vector3(0.22, 0.88, 0.42), fore = Vector3(0.58, -0.64, 0.50)},
+}
+const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
 ## The lowest place of the way back to the hold, along the bottom of the view.
 const HOMEWARD := {
@@ -187,21 +192,21 @@ const SHIELDS := {
 		ready = {centre = [0.16, 1.43, 0.42], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.13, 1.53, 0.42], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.36, 1.47, 0.34], roll = 2.0, pitch = -4.0, yaw = 0.0},
-		swing = {centre = [0.08, 1.58, 0.42], roll = 10.0, pitch = -8.0, yaw = 10.0},
+		swing = {centre = [0.11, 1.52, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.18, 1.68, 0.40], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"kite_shield": {
 		ready = {centre = [0.12, 1.56, 0.45], roll = 4.0, pitch = -8.0, yaw = 6.0},
 		relaxed = {centre = [0.10, 1.68, 0.45], roll = 5.0, pitch = -8.0, yaw = 8.0},
 		block = {centre = [0.36, 1.75, 0.36], roll = 2.0, pitch = -4.0, yaw = 0.0},
-		swing = {centre = [0.04, 1.66, 0.44], roll = 10.0, pitch = -8.0, yaw = 10.0},
+		swing = {centre = [0.07, 1.63, 0.44], roll = 8.0, pitch = -8.0, yaw = 10.0},
 		lowered = {centre = [0.10, 1.70, 0.42], roll = 8.0, pitch = -8.0, yaw = 10.0},
 	},
 	&"buckler": {
 		ready = {centre = [0.16, 0.97, 0.50], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		relaxed = {centre = [0.13, 1.10, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
 		block = {centre = [0.33, 0.84, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
-		swing = {centre = [0.10, 1.10, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
+		swing = {centre = [0.11, 1.06, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		lowered = {centre = [0.14, 1.16, 0.46], roll = 0.0, pitch = -10.0, yaw = 14.0},
 	},
 }
