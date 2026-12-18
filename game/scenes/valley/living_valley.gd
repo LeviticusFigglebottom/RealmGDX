@@ -1377,6 +1377,9 @@ func _refresh_orchestrator_context() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		if world != null and world.region != null:      # PLACES.md: the journey's pins and the waypoint, drawn
+			var wpins := _map_world_pins()
+			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
 		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
 		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
@@ -1388,6 +1391,25 @@ func _refresh_orchestrator_context() -> void:
 		var dk := _in_dungeon
 		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
 			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
+
+
+## Region on (PLACES.md): the local slot's map pins (world x, z in metres, as SettlementReasons lays them) and where
+## its pinned quest leads now, on the map's 0..1 chart (the frame `_build_orchestrator_sites` uses).
+func _map_world_pins() -> Array:
+	var out: Array = []
+	if session == null:
+		return out
+	var to_chart := func(x: float, z: float) -> Vector2:
+		return Vector2(clampf((x + 1000.0) / 2000.0, 0.02, 0.98), clampf((z + 1000.0) / 2000.0, 0.02, 0.98))
+	if session.surfaces != null and session.surfaces.has_player(local_slot):
+		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
+			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
+			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+	var wp := SettlementReasons.waypoint(session, local_slot)
+	if not wp.is_empty():
+		var p: Vector3 = wp["pos"]
+		out.append({"label": String(wp.get("title", wp.get("label", ""))), "pos": to_chart.call(p.x, p.z), "kind": "waypoint"})
+	return out
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
@@ -2155,7 +2177,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
+				hud.show_toast(SettlementEntrances.enter_line(self, "Entered Hollowbone Barrow (Flooded Reliquary Dungeon)"))  # B1: the site gone in by
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
@@ -2173,10 +2195,16 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
+				hud.show_toast(SettlementEntrances.out_line(self, "Returned to %s Valley Hamlet" % session.settlement_name()))  # B1: the mouth come out by
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
+	# PLACES.md: with the region on every hamlet of the roster is a place of this one world; one that is not (no open
+	# ground there) is not gone to at all, rather than built as a world of its own.
+	if world != null and world.region != null and not world.hamlet_in_country(clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)):
+		if hud != null:
+			hud.show_toast("No road leads there.")
+		return
 	_hamlet_idx = clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
 	session.active_settlement_id = int(h["settlement_id"])
@@ -3054,6 +3082,36 @@ func _active_archetype() -> String:
 	return String(weapon_loadout.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
 
 
+## The staff is also a stick (combat-feel round seven). Its attack is a blow, not a cast, when the Will is too short for
+## the readied spell, or when the attack is a light one and a foe stands inside the staff's own thrust (a spell is
+## readied by holding the attack, or by having the room to loose it). The spell HUD's word says which it will be.
+var _staff_blow_id := -1
+var _staff_blow := false
+const STAFF_BLOW_HALF_ARC_COS := 0.7071
+
+
+func staff_blow_wanted(heavy: bool) -> bool:
+	if player_actor == null or _active_archetype() != "spell_staff":
+		return false
+	if _valley_spells().will_short(local_slot):
+		return true
+	if heavy:
+		return false
+	var tuned := CombatProfiles.resolve("spell_staff", _active_combat_profile())
+	var reach := float(tuned.get("thrust_reach_m", tuned.get("reach_m", 1.3)))
+	return not _pick_melee_target(reach, STAFF_BLOW_HALF_ARC_COS).is_empty()
+
+
+## Decided once a swing, when it comes to its strike (a tap may have become a hold by then).
+func _staff_strikes(fsm: ActionFSM) -> bool:
+	if fsm == null or _active_archetype() != "spell_staff":
+		return false
+	if fsm.swing_id != _staff_blow_id:
+		_staff_blow_id = fsm.swing_id
+		_staff_blow = staff_blow_wanted(fsm.heavy)
+	return _staff_blow
+
+
 ## Everything a shot from the player must pass through: his body and his own hurtboxes.
 func _player_shot_exclude() -> Array[RID]:
 	var out: Array[RID] = []
@@ -3185,8 +3243,10 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 
 ## RigActor.strike_host: one physics tick of the hero's strike, to DungeonFight (bows and staves do not strike).
 func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
-	if actor != player_actor or weapon_loadout == null or _active_archetype() in ["recurve_bow", "spell_staff"]:
+	if actor != player_actor or weapon_loadout == null or _active_archetype() == "recurve_bow":
 		return
+	if _active_archetype() == "spell_staff" and not _staff_strikes(actor.fsm):
+		return                          # the staff casts; it strikes only at arm's length or with the Will gone
 	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
 
 
@@ -3340,6 +3400,7 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 		spell_hud = ValleySpellHud.new()
 	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
 		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
+	spell_hud.blow_fn = func() -> bool: return staff_blow_wanted(false)
 	spell_hud.mount_on(hud_orchestrator)
 	return spell_hud
 
@@ -3501,11 +3562,15 @@ func _tick_live_combat(dt: float) -> void:
 
 		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
 			# (a melee strike is the body's own physics ticks': _on_hero_strike)
-			_last_swing_id_resolved = fsm.swing_id
 			if active_arch == "recurve_bow":
+				_last_swing_id_resolved = fsm.swing_id
 				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
-			else:
+			elif not _staff_strikes(fsm):
+				_last_swing_id_resolved = fsm.swing_id
 				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
+			else:                                  # the blow is the body's own physics ticks': _on_hero_strike
+				_set_staff_rig_charge(0.0)
+				_staff_charge_t = 0.0
 		elif fsm.state != ActionFSM.State.ACTIVE and weapon_trail_vfx != null and weapon_trail_vfx.emitting:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
@@ -3637,7 +3702,7 @@ func _tick_combat_feedback(dt: float) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		var arch := _active_archetype()
 		var ranged := arch == "recurve_bow" or arch == "spell_staff"
-		var fp := player_ctrl.view == &"fp"
+		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
@@ -3772,7 +3837,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 					# from a camera behind him (seen in the first capture passes).
 					var k_body := absf(player_actor.rig.scale.y) if player_actor.rig != null else 1.0
 					# In first person the same spot would be at the eye: there it sits at guard height instead.
-					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
+					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.first_person_picture()
 					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
 					# P3 (lead review: block sparks over both heads): a blocked or parried blow sparks where it met,
 					# on the shield or the blade, a hand in front of the guard: under the faces, never over them.
@@ -3804,7 +3869,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 				combat_feedback_vfx.spawn_guard_break(at, src)
 			else:
 				# Up and toward a camera behind the hero; in first person up and away, never into the eye.
-				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp") else 0.6)
+				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.first_person_picture()) else 0.6)
 				combat_feedback_vfx.spawn_block_spark(at, (spark_n + Vector3.UP).normalized(), has_shield, src)
 		if player_ctrl != null and is_instance_valid(player_ctrl):
 			if not feel_on:
