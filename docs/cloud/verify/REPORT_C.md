@@ -831,3 +831,21 @@ Python on PATH even with -SkipPython).
   held (or simulated), clear `_pose_accum` (a held resident stands anyway), or make the catch-up step not move a held
   resident. Not a test change: a player who walks up to a far resident and talks would see the same jump.
 
+### F22. Trial merge of the unmerged PC tips onto integration `c8ac3ee2` (tips fetched 12:35 UTC)
+
+Integration moved twice during this session (2b115976 ~10:45, c8ac3ee2 ~12:30; no INBOX entry yet for either). Tips
+ahead of c8ac3ee2: combat-feel `5d9b6caa` (2), perf `e45133b4` (1), scenes `f1910c0c` (6), weapons `4ff9e862` (5),
+creatures `cc1038e1` (4), settle `24ada39c` (4), people `9cb7deff` (21; its newest commit is a merge of integration,
+not WIP, but 3 of the 21 are "Work in progress"). None ahead: combat-anim, first-look, creator, ui, mount-b.
+
+- Every tip but settle merges alone onto c8ac3ee2, every pair among them merges, and all six in sequence merge with
+  no conflict (throwaway worktree, never pushed). F17/F18's swing, roster, prefetch, ride-pose and shader conflicts are
+  gone: the lanes merged integration themselves (combat-feel 316adc4e, combat-anim ef0951e5, people 28a14763 merge).
+- **settle x integration**, `data/world/settlement_rules.json` `plots`: settle r3 (tighter hamlets) sets
+  `jitter_setback_m` 2.5 -> 1.25, `gap_m` 2.0 -> 1.0, adds `retry_step_m` 1.5 and `yard_half_m`; integration (cloud F
+  `9ea44d67` via 9109186c) added `water_slack_m`, `water_patience`, `sight_m`, `yard_room_m`, `yard_relief_m`.
+  Suggested: the union of keys with settle's values for the four it changed; then rerun test_settlement_planner (its
+  rural_spread, water-work and sight gates over seeds 1-8 were tuned with the old gaps), test_settlement_dress,
+  test_settlement_build, test_region_places, and shipped_cache_check only if the region is on in a cache (it is not).
+- Settle should merge c8ac3ee2 itself; the rest are ready to merge as far as text goes.
+
