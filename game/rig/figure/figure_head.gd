@@ -71,6 +71,18 @@ func build() -> void:
 	_skin_marks()
 
 
+## Grey and white hair a little toward straw: a neutral grey takes the blue of the sky in shade and reads as mail.
+static func _warm(ramp: Array) -> Array:
+	var out: Array = []
+	for c: Color in ramp:
+		# grey is what has little colour, and also the slate that a palette shades it with
+		var grey := clampf(1.0 - c.s / 0.18, 0.0, 1.0)
+		if c.h > 0.45 and c.h < 0.75 and c.s < 0.4:
+			grey = 1.0
+		out.append(c.lerp(Color(c.v * 1.03, c.v * 0.93, c.v * 0.74), 0.85 * grey * clampf((c.v - 0.2) / 0.2, 0.0, 1.0)))
+	return out
+
+
 func _materials() -> void:
 	var sk: Array = f.skin
 	skin = o.mat(&"skin", sk, SKIN)
@@ -78,8 +90,8 @@ func _materials() -> void:
 	var dark := base.get_luminance() < 0.3
 	var warm := Color("#7c2c20") if dark else Color("#b8503c")
 	blush = o.mat(&"blush", [(sk[0] as Color).lerp(warm, 0.16), base.lerp(warm, 0.15 if not dark else 0.1), (sk[2] as Color).lerp(warm, 0.2 if not dark else 0.1), (sk[3] as Color).lerp(warm, 0.15 if not dark else 0.06)], SKIN)
-	var hr := FigureOps.full_ramp(f.hair)
-	var br := FigureOps.full_ramp(f.beard_ramp)
+	var hr := _warm(FigureOps.full_ramp(f.hair))
+	var br := _warm(FigureOps.full_ramp(f.beard_ramp))
 	hair = o.mat(&"hair", hr)
 	beard = o.mat(&"beard", br)
 	stub = o.mat(&"stubble", [base.lerp(br[1], 0.30), base.lerp(br[1], 0.42), (sk[2] as Color).lerp(br[2], 0.45), (sk[3] as Color).lerp(br[2], 0.4)], SKIN)
@@ -309,9 +321,12 @@ func _hair() -> void:
 			# a horseshoe of hair over the ears and round the back
 			o.loft(HEAD, hair, 0, 3, [[h + 1.9, 0, -2.6, 3.2, 1.9], [h + 4.0, 0, -2.0, 3.4, 2.1], [h + 4.4, 0, -2.3, 3.2, 1.9]], {mode = FigureOps.SHELL, thick = 0.16, only = skin, pat = FigureOps.STRANDS, pf = 4.2, ps = 0.25})
 			if not hid:
-				for i in 11:
-					var a := -1.5 + i * 0.3
-					_lock([[sin(a) * 2.5, 4.5 + 0.22 * float(i * 5 % 3), -0.45 - cos(a) * 2.5, 0.4], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.6, 0.44], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
+				# round the back and forward over the ears to the temples, thinning there: a band that stops behind the ear
+				# reads as a patch stuck on
+				for i in 13:
+					var a := -1.8 + i * 0.3
+					var k := clampf((2.1 - absf(a)) / 0.6, 0.6, 1.0)
+					_lock([[sin(a) * 2.5, 4.5 + 0.22 * float(i * 5 % 3), -0.45 - cos(a) * 2.5, 0.4 * k], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.6, 0.44 * k], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2) + 1.3 * (1.0 - k), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
 		"receding":
 			_cap(6.3, 1.9, 0.26)
 			if not covered:
@@ -650,10 +665,12 @@ func _eyes(own: Array) -> void:
 	match f.get("eyes", "level"):
 		"wide":
 			open = [".LLLL.", "cwPPwl", "cWPPW.", "cWIJW.", ".ssss."]
+		# Narrow and heavy eyes are as open as any: a lid drawn half down reads as bored at every distance. Narrow eyes are
+		# shorter from corner to corner; heavy ones sit under the shadow of the brow.
 		"narrow":
-			open = [".kkkk.", ".SSSSS", "LLLLLl", "cWPPW.", ".sSSs."]
+			open = [".sSSs.", ".LLLLl", ".wPPw.", ".WIJW.", ".sSSs."]
 		"heavy":
-			open = [".KKKK.", ".kkkkk", "LLLLLl", "cWPPW.", ".SssS."]
+			open = [".KKKK.", "nLLLLl", "cWPPW.", "cWIJW.", ".SssS."]
 		"deep":
 			open = [".SSSS.", "nLLLLl", "cwPPw.", "cWIJW.", ".SSSS."]
 		"close":

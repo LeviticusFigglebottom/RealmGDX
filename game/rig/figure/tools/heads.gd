@@ -226,6 +226,9 @@ static func people(res: ValleyResidents) -> Dictionary:
 			face = {eyes = pick.call("eyes", i), eye_colour = pick.call("eye_colour", i), brows = pick.call("brows", i + 1), nose = pick.call("nose", i + 2), mouth = pick.call("mouth", i)},
 			hair = {style = pick.call("hair_style", i), colour = pick.call("hair_colour", i)}, beard = {style = "none" if fem else pick.call("beard_style", i / 2 + 1), colour = pick.call("hair_colour", i)}},
 			HeroLook.DRESSES[i % HeroLook.DRESSES.size()])
+	# the creator's own presets, as its first screen shows them
+	for p: Dictionary in ps:
+		out["preset_%s" % p.id] = HeroLook.rig_desc(p.appearance, HeroLook.DRESSES[0])
 	for a: ValleyResidents.Agent in res.agents:
 		out[a.key] = NpcAssembler.build_rig_desc(NpcAssembler.look_for(res._look_person(a), res._look_ctx(a)))
 	return out

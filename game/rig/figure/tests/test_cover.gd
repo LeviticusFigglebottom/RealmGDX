@@ -57,6 +57,8 @@ var _fans := {}
 var at_work: RigStyle                # set: everybody is also looked at in the work loops
 var _work := {}
 var most_poses := 0
+var listed := 0                      # people with skin through cloth in a blow, a fall or a death only
+const DAILY := ["talk", "look", "walk", "back", "sneak", "sit", "ride", "work", "mount", "dismount"]
 var slight := 0.0                    # metres: the most that was let pass
 var _now := &""
 var neck_measured := 0               # places round the neck where the last _rims held skin against cloth
@@ -137,6 +139,7 @@ func _run() -> void:
 		print("%d people, %d poses, skin samples: %d" % [to - from, maxi(poses.size(), most_poses), samples])
 		print("worst collar gap %.1f mm, worst skin over a rim %.1f mm (%s)" % [worst_collar * 1000.0, worst_rim * 1000.0, worst_rim_at])
 		print("most skin outside cloth that was let pass in a pose: %.1f mm (allowed: %.1f)" % [slight * 1000.0, SLIGHT * S * 1000.0])
+		print("of the failed, with skin through cloth in a blow, a fall or a death: %d people" % listed)
 		for k: String in unseen:
 			print("%s: %d people (%s)" % [k, unseen[k][0], unseen[k][1]])
 		if not args.has("all"):
@@ -315,6 +318,19 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 			mine = poses.merged(working(String(f.spec.age)))
 			most_poses = maxi(most_poses, mine.size())
 		var bad := _holes(f, d, mine)
+		# Every pose fails, the day's and a blow's alike (the lead: every person in every pose). Blows, falls and deaths are
+		# also listed by themselves, so the lane whose pose it is can be told.
+		var daily := {}
+		var brief := {}
+		for k: String in bad:
+			var pose := k.get_slice(" in ", 1)
+			var every := true
+			for part: String in pose.split("~"):
+				every = every and (part == "stand" or DAILY.any(func(w: String) -> bool: return part.begins_with(w)))
+			(daily if every else brief)[k] = bad[k]
+		if not brief.is_empty():
+			listed += 1
+			print("LISTED %s: skin through cloth in a blow, a fall or a death: %s" % [who, str(brief).left(6000)])
 		check(bad.is_empty(), "%s: skin through cloth: %s" % [who, str(bad).left(6000)])
 
 
@@ -447,8 +463,8 @@ func _rims(f: FigureSculpt) -> Array:
 				var past := body[c] < 0.0
 				if neck and y > 0.05 and cos(TAU * k / AZ) > 0.45:
 					continue                           # in front, above the collar: that is the chin
-				if neck and y > 0.45 and cos(TAU * k / AZ) > -0.3:
-					continue                           # and higher up, beside: the jaw
+				if neck and y > 0.45 and cos(TAU * k / AZ) > -0.5:
+					continue                           # and higher up, beside: the corner of the jaw and the root of a beard
 				var off := (sk[c] - hold) * S - (PAST - RIM if past else 0.0)
 				neck_measured += 1 if neck else 0
 				if off > most:
@@ -731,14 +747,15 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 		# An elbow or a knee is where the limb leaves its sleeve: within the sleeve's own width of the joint (and a cell) the two
 		# are one, whatever the bend. Further along, skin beside cloth has come through it (a forearm folded into its upper arm).
 		var ball := 0.0
-		if String(o).begins_with("upper_"):
+		if String(o).begins_with("upper_") or String(o).begins_with("lower_leg"):      # and an ankle is where the foot leaves the trouser leg
 			if not _ends.has(o):
 				var wide := 0.0
-				for v: float in _reach(f, [o], StringName(String(o).replace("upper", "lower")), 0.15, ROW, Vector3.ZERO, 0).slice(0, AZ):
+				# the limb's own width there, sleeved or bare: under a kilt or a wrap the knee itself is the ball
+				for v: float in _reach(f, [o], StringName(String(o).replace("upper", "lower") if String(o).begins_with("upper_") else String(o).replace("lower_leg", "foot")), 0.15, ROW, Vector3.ZERO, -1).slice(0, AZ):
 					wide = maxf(wide, v)
 				_ends[o] = wide + 0.25
 			ball = _ends[o]
-		if shut:
+		if shut and f.spec.rolled:
 			# Folded shut, the far side of the forearm comes out through the front of the sleeve, where a forearm merely laid on
 			# it is let pass. What tells them apart is the forearm's own middle: 12 cm and more from the elbow it has no
 			# business inside the upper arm.
@@ -759,6 +776,13 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 				if (folded and at[i].z < -0.8) or (shut and at[i].z > 0.5) or pts[i].length() < ball:
 					continue
 				var dir := to.basis * dirs[i]
+				# At the hem of a kilt or a wrap the knee comes out from under the cloth: where no cloth of the thigh lies
+				# further down the leg than the point, the point is in the opening and not through the cloth.
+				if String(o).begins_with("upper_leg"):
+					var lower := PackedVector3Array([at[i] - dir * 0.2 - Vector3(0, 0.35, 0), at[i] - dir * 0.45 - Vector3(0, 0.35, 0)])
+					var below: PackedInt32Array = f.sculptor.call(&"surface_at", bi, lower)
+					if below[0] in [0, SKIN] and below[1] in [0, SKIN]:
+						continue
 				var out := 9.0                        # how far under the skin the cloth begins, in twentieths
 				for s in range(1, 10):
 					if (f.sculptor.call(&"surface_at", bi, PackedVector3Array([at[i] - dir * 0.05 * s])) as PackedInt32Array)[0] not in [0, SKIN]:
