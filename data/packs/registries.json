@@ -2929,6 +2929,17 @@
    "id": "combat.view_framing",
    "match": "combat/view_framing.json",
    "collections": []
+  },
+  {
+   "id": "world.settlement_dress",
+   "match": "world/settlement_dress.json",
+   "collections": [
+    {
+     "path": "trades",
+     "kind": "map",
+     "required": []
+    }
+   ]
   }
  ]
 }
