@@ -306,6 +306,8 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 
 func _exit_tree() -> void:
+	if look != null:                      # cloud L looks: join the ground map's workers
+		look.wait()
 	if _warm_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_warm_task)
 		_warm_task = -1

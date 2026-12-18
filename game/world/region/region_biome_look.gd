@@ -100,6 +100,12 @@ func wait() -> void:
 	map = Image.create_from_data(map_n, map_n, false, Image.FORMAT_RGBA8, _map_bytes)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _grp >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_grp)   # never leave the map's workers behind
+		_grp = -1
+
+
 func map_bytes() -> PackedByteArray:
 	return _map_bytes
 
