@@ -405,13 +405,16 @@ profiles; `dump_region_plan.gd` draws the plan itself and was not run again here
   Belorgard to meet Belorgard's bed (section 5a). It reads as a river, but the lift is the design's, not the
   plan's: the plan's own heights there (its hamlets' `ground_y`, its river `surface_y`) are no longer the world's.
   The request for the plan lane is in section 8a.
-- **The river is perched in places.** Ground 100 m from the river lies under the river's level along parts of its
-  upper course (2 m under at (24, -328)). The plan's lattice had this before the lift (1.6 m there); nothing
-  floods, because water is drawn only in the channel, but it is not how a valley lies.
+- **The river was perched in places** (2 m under at (24, -328)); the floor beside it (section 5g) leaves 2 of 19,600
+  places checked, 0.12 m under at worst, in Belorgard's blend north of its border.
 - **Belorgard's upper river is shallow and stepped.** The water in its own channel is 0.95 to 1.2 m deep over a bed
   that was never cut for water, in a chute that falls 6.25 m in 28 m as a stair of 0.25 to 1 m steps, and it meets
-  Belorgard's own water at the lip with a 1 m step. Nobody has seen it on a screen. The game's water query
-  (`ValleyWorld.query_water_y`) does not know it: no wading or swimming there, no splash.
+  Belorgard's own water at the lip with a 1 m step. Nobody has seen it on a screen. It is water to the game now
+  (section 5b).
+- **A far plane of 4,231 m** with the region on (section 5f): more of the far ground and ring falls in the view.
+  The draw-call count is per page and ring (each one draw) and was not recounted at that distance; depth precision
+  at 4.2 km was not seen on a GPU.
+- **Tufts as instances along the terrace lips** were not added (section 5e).
 - **Shoulders take ground from the valley.** The foot stands 160 m inside the bounds on average (not measured before; the old line wandered some 50 m either side of them); the plan's roads,
   hamlets, sites and river keep their level ground, but open country between them near the bounds is now
   hillside. Sites placed by `RegionSites` did not move at seed 1 or 2.
@@ -444,7 +447,34 @@ profiles; `dump_region_plan.gd` draws the plan itself and was not run again here
 3. If the planner wants a say in where the mountains' shoulders stand: today the design keeps them 110 m and more
    off every road, hamlet, site and the river, and takes the rest of the outer 300 m as it likes.
 
-## 9. Views for the PC lead to photograph (far ground)
+## 9. Views for the PC lead to photograph
+
+### 9a. The shape lane, second round: the eleven views, renewed
+
+Region on (`REALM_REGION=1`), seed 1, clear weather, kernel built from this branch (ABI 3). The camera's far plane is
+now 4,231 m with the region on by itself (`GraphicsQuality.set_region_far`); check it reads 4231 in each picture's
+notes. Positions are world x, z; stand on the ground there (eye height a rider's unless said). Facing: north = -z,
+east = +x; a bearing is degrees clockwise from north.
+
+| # | Was | Where | Position | Facing | Hour | What to judge |
+|---|---|---|---|---|---|---|
+| 1 | 10 | Belorgard's north border on the river | east bank (-74, -262) | south (+z), down the chute | 12:00 | the region's water at 18.95 m entering Belorgard's square, the stair of water down its chute; no step or seam at the border line z = -256 |
+| 2 | 11 | Above Belorgard's falls | east bank (-74, -200) | north, then south to the lip | 12:00 | the upper channel's water (0.95 m over a bed never cut for it) and the 1 m step where it meets Belorgard's own water at the lip (z = -177) |
+| 3 | 12 | The falls' pool | (-70, -150) | north | 12:00 | the falls with a river behind them |
+| 4 | new | In the reach, on foot | walk from (-74, -230) west into the river to (-82, -230) | west | 12:00 | wading: splash and wet footfalls, the swimmer's state (HUD), the horse's gait if ridden in; the same as in Belorgard's own river below the falls |
+| 5 | d | South over the border | (256, 10) | south | 12:00 | terraces on the slopes outside: the step line wandering, half steps and ramps, grass over the lips (no long dark band); none of it inside Belorgard (x < 256) |
+| 6 | f | Back toward the town, diagonally | (300, 60) | bearing 301 (west-north-west: (-1, -0.6)) | 12:00 | the terraces fading in from 6 m to 56 m outside the border: the border itself should not read |
+| 7 | i | The hill lane | (470, -140) | east, slightly north ((1, -0.2)) | 12:00, 17:00 | a hillside of 0.5 m terraces at low sun: do the hills still read as contour lines |
+| 8 | l | From inside Belorgard | (110, -60) | east ((1, 0.1)) | 12:00 | Belorgard's own terraces against the country's: where the change begins |
+| 9 | y, z | The highest reachable ground | (-635, -893), 98 m | a full circle, slowly | 12:00 | the far ring closing every bearing; no flat bright green plane under the horizon (it was the sky's ground, past a 1.9 km far plane) |
+| 10 | y, z | Where the plane showed most | (785, -619), 90 m | bearing 216 (south-south-west) | 12:00 | the band that was 2.83 degrees of sky's ground under the horizon at 1.9 km: now ground to the ring's rim, 2.5 degrees over the eye at the least |
+| 11 | new | The scarp before the wall, and the river's banks | (-560, -560), then (24, -328) | north-west; then toward the river (east-north-east) | 12:00 | the last scarp: a slope too steep to walk rising before the unseen wall; then ground beside the upper river lying over its water, not under it (it was 2 m under there) |
+
+The free camera of `region_ride` (y_above_seam, z_above_page) now sees as far as a player; the flat green plane
+should be gone from those too, except past the ring's end from a height no player reaches.
+
+### 9b. Far ground (the far-country lane's views, as before)
+
 
 Region on (`REALM_REGION=1`), seed 1, clear weather, the camera's far plane at 3,200 m or as far as it now goes
 (with 400 m none of this is in view). Positions are world x, z; stand on the ground there. Headings: north = -z,
