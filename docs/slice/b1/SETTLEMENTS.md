@@ -377,7 +377,7 @@ for, drawn and living by the same creature kit and the same `YardAnimals` as Bel
   flag read a frame and has no node. Of the live settlements, only the `caps.settlements_with_animals` (2) nearest a
   viewer (every player slot, AiDirector's threat rows; ties by index) have their animals; one settlement's animals
   are built a frame (one `YardAnimals` named `Animals_<id>`, flocks at their pens). Leaving frees every node.
-- **In their pens.** The flocks are fenced (`"pen": true`): YardAnimals' walks, flights and a dog's greeting stop at
+- **In their pens.** The flocks are fenced (`"ring": true`: a hard circle at the flock's radius; `pen` in YardAnimals is the name of a fenced rectangle): YardAnimals' walks, flights and a dog's greeting stop at
   the fence; the record's walls, centre pieces, lamps and the pens' own `avoid` circles are its keep-out; the trees
   round the settlement come from the overworld's 32 m cells over it (not every tree of the world). Animals stand on
   `world.ground_y_at` and settle with level feet (`CreatureGround.settle`), like Belorgard's.
@@ -389,7 +389,7 @@ for, drawn and living by the same creature kit and the same `YardAnimals` as Bel
 
 | File | Owner | What changed |
 |---|---|---|
-| `game/ai/yard_animals.gd` | creatures | `setup` reads opts `flocks` (placed at `at`, no landmark), `habits` (merged over a copy of the doc), `keep_out` (Callable), `trunks`; `Beast.pen`; `_in_pen` checked in `_level`, `_can_go` and the greeting step; `_open` asks `keep_out`; the home does not drift after a flight when penned. Without the opts nothing changes (Belorgard's flocks, draws and digests as before). |
+| `game/ai/yard_animals.gd` | creatures | `setup` reads opts `flocks` (placed at `at`, no landmark), `habits` (merged over a copy of the doc), `keep_out` (Callable), `trunks`; `settlement` (the pens of the doc are built only for the doc's own settlement); `Beast.ring` (flock key `ring`); `_in_pen` checked in `_level`, `_can_go` and the greeting step; `_open` asks `keep_out`; the home does not drift after a flight when penned. Without the opts nothing changes (Belorgard's flocks, draws and digests as before). |
 | `game/ai/ai_director.gd` | AI | `var settlement_animals`; one guarded block in `setup` after the crowd's (region design with settlements, option `ai_settlement_animals`, default `ai_yard`); one tick line after the yard; added to the teardown (before the crowd), `set_characters_visible` and `drawn_mesh_count` |
 
 **Gates** (`game/world/settlement/tests/test_settlement_animals.gd`, AiDirector on a stand-in world, seeds 1 and 2;

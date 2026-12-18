@@ -189,9 +189,15 @@ func _screens_host() -> PlayerScreensHost:
 
 func _wire_market() -> void:
 	var sh := _screens_host()
-	if sh == null or sh.market_screen == null:
+	if sh == null:
 		return
-	var ms := sh.market_screen
+	# P1 perf: the Market page is built on first open; it is wired then (or now, if built).
+	sh.with_screen(&"market", func(s: Control) -> void: _wire_market_page(s as MarketScreen))
+
+
+func _wire_market_page(ms: MarketScreen) -> void:
+	if ms == null:
+		return
 	# The bus executes the trade on ValleySurfaces (the one purse); the page must not also change the ledger.
 	ms.apply_local_trade = false
 	if _wired_market != ms:
@@ -265,7 +271,9 @@ func _on_surface_command(_rec: Dictionary) -> void:
 ## Called once the world, the player and the roadside systems exist (after boot, Continue and quick load):
 ## wires combat and puts back what the last load restored.
 func after_world_ready() -> void:
+	var lt0 := Time.get_ticks_usec()
 	_sync_session()
+	LoadTrace.add("economy.sync_session", lt0)
 	var ce: Variant = host.get("combat_encounters")
 	if ce is ValleyCombatEncounters:
 		var enc := ce as ValleyCombatEncounters
@@ -273,9 +281,15 @@ func after_world_ready() -> void:
 			enc.combat_hit.connect(_on_combat_hit)
 		if not enc.loot_dropped.is_connected(_on_loot_dropped):
 			enc.loot_dropped.connect(_on_loot_dropped)
+	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	apply_restored()
+	LoadTrace.add("economy.apply_restored", lt)
+	lt = Time.get_ticks_usec()
 	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
+	LoadTrace.add("economy.grounded_props", lt)
+	lt = Time.get_ticks_usec()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
+	LoadTrace.add("economy.mounts", lt)
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())

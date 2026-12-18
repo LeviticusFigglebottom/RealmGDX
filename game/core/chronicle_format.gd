@@ -262,6 +262,10 @@ static func format_why_prose(raw: String) -> String:
 	return ("%s — %s" % [String(p["date"]), line]) if String(p["date"]) != "" else line
 
 
+## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words.
+const UNWORDED_EVENTS := {24: "an army is raised", 25: "an army goes home", 26: "the capital is moved"}
+
+
 ## The Chronicle's state words told as prose. Situation states ("threat opens in Draidor", "feud moot in Draidor")
 ## become sentences; counters in brackets ("(strike 1)") go; the body is never prefixed with its tag.
 static func prose(tag: String, body: String) -> String:
@@ -269,6 +273,10 @@ static func prose(tag: String, body: String) -> String:
 	var re_strike := RegEx.new()
 	re_strike.compile("\\s*\\((?:strike|step|stage|round)\\s*\\d+\\)\\s*$")
 	b = re_strike.sub(b, "")
+	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
+	var km := re_kind.search(b)
+	if km != null:
+		b = String(UNWORDED_EVENTS.get(int(km.get_string(1)), "something the annals do not name"))
 	var re_sit := RegEx.new()
 	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired)\\s+in\\s+(.+)$")
 	var m := re_sit.search(b)

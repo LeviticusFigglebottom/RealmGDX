@@ -197,7 +197,7 @@ func _run() -> void:
 			for a: Dictionary in mine:
 				var off := (a["pos"] as Vector2).distance_to(a["home"]) - float(a["radius"])
 				worst = maxf(worst, off)
-				in_pen = in_pen and bool(a["pen"]) and off <= 0.01
+				in_pen = in_pen and bool(a["ring"]) and off <= 0.01
 				var p2: Vector2 = a["pos"]
 				on_ground = on_ground and absf(float(a["y"]) - w.ground_y_at(p2.x, p2.y)) < 0.01
 				walls = walls and not SettlementAnimals.blocked(ctx, p2, [], false)

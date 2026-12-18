@@ -489,6 +489,18 @@ func build_stations(scene_ref: Node3D = null, build_visuals: bool = true) -> Arr
 	return list_stations()
 
 
+## P1 perf (round five): a staged build calls build_stations(scene, false), then this once a frame; it adds the next
+## station's visual, built and baked exactly as build_stations does. True once every station has one.
+func build_next_station_visual() -> bool:
+	var i := _visual_nodes.size()
+	if i < _stations.size():
+		var st_node := _build_station_visual(_stations[i])
+		PropBakerT.bake_owned(st_node, self, true, true, 0.15)
+		add_child(st_node)
+		_visual_nodes.append(st_node)
+	return _visual_nodes.size() >= _stations.size()
+
+
 func _voxel_to_world(v: Vector3) -> Vector3:
 	if _scene != null and _scene.has_method(&"vpos"):
 		return _scene.call(&"vpos", v) as Vector3
