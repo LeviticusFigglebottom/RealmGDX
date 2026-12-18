@@ -81,6 +81,15 @@ hours after an 18:00 arrival (≈ 7.5 real minutes).
 6. **Deliver grain into the famine.** The granary card shows the open shortage ("grain for 2.0 days, 8 days lift
    it", the market price) and the hint says how many measures lift it.
 
+7. **The captain cut down by the war band** (cloud M polish). A member's kill of `bandit_cleaver` (the band's
+   `ally_hit`, never `combat_hit`) was only a Kill deed in Belorgard's store with the member as agent; the M4 deed did
+   not fire. Now `ValleyWarBand._on_ally_hit` (when the captain was alive before the blow) calls
+   `ValleyDeeds.band_slew_captain(slot, member_person, pos, member_id)`: the leader reports it to the watch captain,
+   the Chronicle's `kill_bandit_captain` (quest, cleared road, consequence record) runs for the band leader's slot,
+   and the `deed_history` entry carries `agent_person` (the member) and `by_band_member`. The local player's
+   presenter refreshes the atlas and autosaves (`ValleyDeedsPresenter.on_band_deed`). Tested in
+   `test_m_warband_live` CHARGE.
+
 ## 3. The matrix after (`test_m_deeds_live` 28/28, seed 42, living clock across two midnights)
 
 | Surface | Burn the granary | Deliver grain | Kill the bandit captain |

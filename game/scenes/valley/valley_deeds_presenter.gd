@@ -312,6 +312,20 @@ func _done(rec: Dictionary) -> void:
 	deed_done.emit(rec)
 
 
+## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
+## `_done` (voxels, atlas, autosave), without the "saw you" toast (the witnesses saw the member).
+func on_band_deed(rec: Dictionary) -> void:
+	if not bool(rec.get("ok", false)):
+		return
+	var world: Variant = valley.get(&"world") if valley != null and is_instance_valid(valley) else null
+	var ck := String(rec.get("chronicle", ""))
+	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
+		world.call(&"apply_deed_voxel_update", ck)
+	if ck != "" and bool(rec.get("chronicle_ok", false)):
+		_after_chronicle_deed(ck)
+	deed_done.emit(rec)
+
+
 ## Cloud M part 4 (docs/cloud/m/DEEDS.md): what LivingValley.action_perform_deed (the dev keys) does after a deed, for
 ## the live deeds too: the atlas's sites and the hub pages are rebuilt from the changed world, the notice bar shows
 ## the deed's notice now, the arson is heard, and a major deed is autosaved. Duck-typed calls into the valley.

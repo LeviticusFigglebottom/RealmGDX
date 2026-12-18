@@ -381,22 +381,81 @@ func _requisition_gear(slot: int, g: Dictionary) -> Dictionary:
 # ------------------------------------------------------------------ the daily refresh
 
 ## LivingClock.day_rolled: re-binds the ledger to the live Chronicle and carries the realm's changes to every slot.
-func on_day(_day_start: int = 0, _days: int = 1) -> Dictionary:
+## One-shot form of the resumable refresh (day_begin + day_step until done): the same result. `usec` is the work's
+## time; the live valley slices it across frames instead (ValleySession.pump_p5_day).
+func on_day(day_start: int = 0, days: int = 1) -> Dictionary:
+	var job := day_begin(day_start, days)
+	while not day_step(job):
+		pass
+	return job["result"]
+
+
+## A resumable daily refresh: run day_step(job) until it returns true; job["result"] is then on_day's result.
+## Steps: the slots' homes and the realms' rulers and wars before; the ledger's bind (FactionLedger.bind_chronicle_step,
+## a few realms or settlements a step); the changes (new ruler, war, peace, conquest) and their notices.
+func day_begin(_day_start: int = 0, _days: int = 1) -> Dictionary:
+	return {"phase": "start", "usec": 0, "max_step_usec": 0, "steps": 0, "result": {}}
+
+
+## One slice of a day_begin job. True when done (job["result"] set). Each slice's time is added to job["usec"].
+func day_step(job: Dictionary) -> bool:
 	var t0 := Time.get_ticks_usec()
+	var done := _day_slice(job)
+	var dt := Time.get_ticks_usec() - t0
+	job["usec"] = int(job["usec"]) + dt
+	job["max_step_usec"] = maxi(int(job["max_step_usec"]), dt)
+	job["steps"] = int(job["steps"]) + 1
+	if done and bool((job["result"] as Dictionary).get("ok", false)):
+		last_refresh_usec = int(job["usec"])
+		max_refresh_usec = maxi(max_refresh_usec, last_refresh_usec)
+		refresh_count += 1
+		last_changes = (job["result"] as Dictionary)["changes"]
+		(job["result"] as Dictionary)["usec"] = last_refresh_usec
+		(job["result"] as Dictionary)["max_step_usec"] = int(job["max_step_usec"])
+		(job["result"] as Dictionary)["steps"] = int(job["steps"])
+	return done
+
+
+func _day_slice(job: Dictionary) -> bool:
+	match String(job["phase"]):
+		"done":
+			return true
+		"start":
+			var fl := _ledger()
+			var ch := _chronicle()
+			if fl == null or ch == null:
+				job["result"] = {"ok": false}
+				job["phase"] = "done"
+				return true
+			var prev: Dictionary = {}
+			for fid: Variant in fl.factions.keys():
+				var f: Dictionary = fl.factions[fid]
+				prev[fid] = {"leader": int(f.get("chronicle_leader_id", 0)), "wars": int(f.get("chronicle_wars", 0)),
+					"bound": int(f.get("chronicle_faction_id", 0)) != 0}
+			var prev_home: Dictionary = {}
+			for s: int in fl.active_slots():
+				prev_home[s] = home_faction(s)
+			job["prev"] = prev
+			job["prev_home"] = prev_home
+			job["bind"] = fl.bind_chronicle_begin(ch)
+			job["phase"] = "bind"
+		"bind":
+			var fl2 := _ledger()
+			if fl2 == null or fl2.bind_chronicle_step(job["bind"]):
+				job["phase"] = "changes"
+		"changes":
+			job["result"] = {"ok": true, "changes": _day_changes(job["prev"], job["prev_home"])}
+			job.erase("bind")
+			job["phase"] = "done"
+			return true
+	return false
+
+
+func _day_changes(prev: Dictionary, prev_home: Dictionary) -> Dictionary:
 	var fl := _ledger()
-	var ch := _chronicle()
-	if fl == null or ch == null:
-		return {"ok": false}
-	var prev: Dictionary = {}
-	for fid: Variant in fl.factions.keys():
-		var f: Dictionary = fl.factions[fid]
-		prev[fid] = {"leader": int(f.get("chronicle_leader_id", 0)), "wars": int(f.get("chronicle_wars", 0)),
-			"bound": int(f.get("chronicle_faction_id", 0)) != 0}
-	var prev_home: Dictionary = {}
-	for s: int in fl.active_slots():
-		prev_home[s] = home_faction(s)
-	fl.bind_chronicle(ch)
 	var changes := {"new_ruler": [], "war": [], "peace": [], "conquest": []}
+	if fl == null:
+		return changes
 	var keys := fl.factions.keys()
 	keys.sort()
 	for fid_v: Variant in keys:
@@ -421,11 +480,7 @@ func on_day(_day_start: int = 0, _days: int = 1) -> Dictionary:
 			(changes["conquest"] as Array).append({"slot": s, "from": prev_home[s], "to": now_home})
 			_notice(s, String(RankPrivileges.realm_change("conquest_text")).format({"place": _place_name(place_of(s)),
 				"realm": realm_name(now_home)}))
-	last_refresh_usec = Time.get_ticks_usec() - t0
-	max_refresh_usec = maxi(max_refresh_usec, last_refresh_usec)
-	refresh_count += 1
-	last_changes = changes
-	return {"ok": true, "usec": last_refresh_usec, "changes": changes}
+	return changes
 
 
 func _apply_new_ruler(fid: String) -> void:

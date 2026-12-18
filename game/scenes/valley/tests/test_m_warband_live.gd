@@ -10,7 +10,8 @@ extends SceneTree
 ##            apply_ally_melee_hit -> _apply_damage_to_target (armour, poise, fall, loot), are sent on ally_hit
 ##            (never combat_hit); bandits strike members back through RigActor.receive_hit; a bandit killed by a
 ##            member is a Kill deed whose agent is the member's Person (not the player's), journaled in Belorgard's
-##            store; the victim is dead in the store
+##            store; the victim is dead in the store; the crag captain cut down by a member completes the M4 captain
+##            deed (the Chronicle's DEED_KILL_BANDIT_CAPTAIN) for the leader's slot, the member its agent
 ##   SHARE    the leader's 30 % of the damage makes him an instrument (DamageShare), not the agent
 ##   ROUT     morale broken (CompanionRetinueSim) -> members flee the foe, the caption and the panel say so;
 ##            FALL BACK rallies them
@@ -315,7 +316,7 @@ func _gate_charge(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 	var player_pid := dl.person_of(slot)
 	var kills_by_player := 0
 	for rec: Dictionary in dl.log:
-		if String(rec.get("kind", "")) == "Kill":
+		if String(rec.get("kind", "")) == "Kill" and int(rec.get("agent", 0)) == player_pid:
 			kills_by_player += 1
 	# Stand 16 m off the camp; the band catches up (FOLLOW), then CHARGE.
 	_stand(sc, camp + Vector3(0.0, 0.0, -16.0), 0.0)
@@ -367,13 +368,34 @@ func _gate_charge(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 		and (int(store.persons[victim].flags) & E.P_ALIVE) == 0, "victim %d" % victim)
 	var kills_now := 0
 	for rec: Dictionary in dl.log:
-		if String(rec.get("kind", "")) == "Kill":
-			kills_now += 1
+		if String(rec.get("kind", "")) == "Kill" and int(rec.get("agent", 0)) == player_pid:
+			kills_now += 1   # the captain's deed (band_slew_captain) is logged with the member as agent
 	_ok("CHARGE", "the player has no Kill of his own for it", kills_now == kills_by_player and not killer.is_empty(), "player kills %d -> %d" % [kills_by_player, kills_now])
 	var dropped := 0
 	for l: Dictionary in enc.list_loot_drops():
 		dropped += 1
 	_ok("CHARGE", "a bandit killed by the band drops his loot like any other", dropped >= 1, "%d drops" % dropped)
+	# The crag captain cut down by a member: the M4 captain deed for the leader's slot, the member its agent.
+	var ck: Dictionary = {}
+	for kl: Dictionary in wb.kill_log:
+		if String(kl.get("target_id", "")) == ValleyDeeds.CAPTAIN_KEY:
+			ck = kl
+	_ok("CHARGE", "a member cut down the crag captain", not ck.is_empty(), "kills %s" % str(wb.kill_log.map(func(x: Dictionary) -> String: return String(x["target_id"]))))
+	if not ck.is_empty():
+		var cagent := int((ck["deed"] as Dictionary).get("agent", 0))
+		var crec: Dictionary = {}
+		for rec2: Dictionary in dl.log:
+			if String(rec2.get("chronicle", "")) == "kill_bandit_captain":
+				crec = rec2
+		var hist: Array = sc.session.deed_history.filter(func(dh: Dictionary) -> bool:
+			return String(dh.get("deed", "")) == "kill_bandit_captain" and int(dh.get("player_slot", -1)) == slot)
+		_ok("CHARGE", "the captain deed completes for the leader's slot (Chronicle deed, consequence record), the member its agent",
+			bool(crec.get("chronicle_ok", false)) and int(crec.get("slot", -1)) == slot and int(crec.get("agent", 0)) == cagent and cagent != player_pid
+			and not hist.is_empty() and int((hist[0] as Dictionary).get("agent_person", 0)) == cagent
+			and not ((hist[0] as Dictionary).get("consequences", {}) as Dictionary).is_empty(), str(crec.get("chronicle_result", {}).get("error", "")))
+		_ok("CHARGE", "the road is cleared in the Chronicle's settlement state and the watch captain knows of it",
+			bool(sc.session.get_structure_state(int((hist[0] as Dictionary).get("settlement_id", 0)) if not hist.is_empty() else 0).get("bandits_cleared", false))
+			and int(crec.get("event", 0)) != 0 and not store.info_row(int(store.person_by_key(StringName(ValleyDeeds.WATCH_CAPTAIN_KEY))), int(crec.get("event", 0))).is_empty())
 
 
 # ------------------------------------------------------------------ SHARE
