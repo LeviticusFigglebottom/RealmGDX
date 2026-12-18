@@ -14,6 +14,6 @@ Brief: `docs/cloud/CLOUD_BRIEF_M.md`. Base: `origin/claude/overhaul-integration`
 | 4 Deeds | - | - | not started | - | - |
 
 ## Log
-- 2026-12-18 10:55 UTC: session start (scheduled run). Inbox empty. Toolchain build started; audit of Chronicle -> player reach started.
-- 11:35 UTC: REACH.md pushed (claude/cloud-m-reach 14ab752f). Key finding: most of the world is hidden by the live clock's filter (importance floor 0.3, place must be a settlement, no realm ids in the notice context) and by boot-only snapshots; politics cadence is monthly so a 10-min session sees almost no new politics; policies, ambitions, real levies and player political verbs do not exist in C++. Started lanes 2a (economy) and 2b (realm watch) in parallel worktrees.
-- 11:50 UTC: started lanes 3a (war band) and 3b (directives, C++; goldens must stay unchanged when no directive is issued). Inbox empty.
+- 2026-12-18 10:51 UTC: session start (scheduled run). Inbox empty. Toolchain build started; audit of Chronicle -> player reach started.
+- 10:58 UTC: REACH.md pushed (claude/cloud-m-reach 14ab752f). Key finding: most of the world is hidden by the live clock's filter (importance floor 0.3, place must be a settlement, no realm ids in the notice context) and by boot-only snapshots; politics cadence is monthly so a 10-min session sees almost no new politics; policies, ambitions, real levies and player political verbs do not exist in C++. Started lanes 2a (economy) and 2b (realm watch) in parallel worktrees.
+- 11:01 UTC: started lanes 3a (war band) and 3b (directives, C++; goldens must stay unchanged when no directive is issued). Inbox empty.
