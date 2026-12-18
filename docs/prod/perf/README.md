@@ -23,6 +23,60 @@ structures, world, themes, magic) and of any data pack or non-default theme. A m
 prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
 data makes `test_shipped_cache_fresh` fail until someone rebakes.
 
+## Round eight (December 18): the inn's matter spikes, merged voxel faces
+
+There are no before/after tables, by the lead's ruling. The numbers below name what changed, and the run that shows
+it. All the runs were on a loaded PC.
+
+**The merge.** `claude/prod-perf` merges integration abe8c832. In `dungeon_bestiary.gd` it keeps all three changes:
+- the pre-planned data on the worker (`plan_data` now takes the roster);
+- scenes' `roster` argument (`setup` replans when `pre_planned` was made for a different roster);
+- combat-feel's pack line.
+
+Passing: test_vault_fight 18/18 (with `--player-session`), ws8 occupants 11/11, ws8b barrow save 11/11, barrow_halls
+8/8.
+
+**The inn's physics spikes** (`tools/perf/inn_physics_probe.gd`, headless `--fixed-fps 60`, 10 s, InnBubble's own
+timers):
+- *The census (once every 30 ticks):* `MatterSim.blame_histogram` now counts eight unblamed cells at a time, with the
+  same counts as before. `region.census` fell from 11.9 ms to 2.1 ms at worst.
+- *The footprint check (once a second):* MatterWatch's `_check_footprint` ran `MatterRegion.count_box` as a GDScript
+  loop. It now calls `MatterSim.count_box_phases`, which uses the same lattice and the same phase buckets. The probe
+  checks both paths on every watched box: they are equal, 0.30 ms native against 7.69 ms in GDScript.
+  `watch.footprint` fell from 8.3 ms mean (12.1 worst) to 0.19 ms (0.24 worst).
+- *The worst tick:* the inn's worst physics tick (InnBubble `whole`) fell from 15.9 ms to 6.4 ms. What is left is the
+  actors' bodies (`host_step` worst 5.1 ms), not matter. The engine's own worst tick per second (all scripts)
+still swings from 5 to 24 ms under the loaded PC's scheduling. No one script owns those swings: in the probe's
+per-script split, removing any single script moves them by less than they vary from second to second.
+
+These tests still pass: matter_watch_moves 10/10, attribution 19/19, matter test_perf (both WITHIN), door_burn
+13/13, valley_spell_deed 10/10, valley_fire_crew 5/5, flagon_door 12/12, wave10 inn tales 38/38.
+
+**Merged voxel faces.**
+- *What changed:* `VoxelVolume.build_mesh_merged` (C++, realm_voxel rebuilt for template_debug and template_release)
+  merges solid faces that would look the same, one layer at a time: same palette entry, the same AO at all four
+  corners, and the same baked sky. Every other face (glow, sway, AO gradients) is built as before.
+- *Where it is used:* only the dungeon's visual tiles (the Flagon and the barrows) use it. `REALM_NO_MERGED_MESH=1`
+  brings back the old mesher.
+- *Vertices:* the Flagon's voxel meshes went from 19.06 M to 13.09 M vertices, and the dungeon's from 19.80 M to
+  14.04 M. The four Flagon tiles are now 4.95 M, 1.03 M, 1.12 M and 0.44 M (7.5 M, was 13.5 M).
+- *Upload:* the Continue upload frame now adds 217 MB of buffers (was 346 MB). Under load it ran 105 to 119 ms, and
+  the quiet-PC figure is the ship gate's.
+- *The shipped caches:* untouched, as expected, because meshes are rebuilt from the volumes. `shipped_cache_check`:
+  PASS.
+- *The picture:* `tools/perf/mesh_ab_frames.gd` takes the same camera on four anchors in the Flagon and four in the
+  dungeon with each mesher. `door_perf square=1` gives the square's five views. Every differing pixel is on
+  something that moves: NPC poses, flames, the dungeon's water channel, bats, smoke and swaying leaves. No wall,
+  floor or edge differs, and there are no cracks.
+- *Frames* (in `frames/`, each as new, old and a diff mask of pixels that differ by more than 8):
+  - `r8_mesh_inn_evening_hearth_*`: the Flagon's hearth. Only the flames differ.
+  - `r8_mesh_dungeon_prisoner_*`: the cell row. Only the water channel and the prisoner's cups differ.
+  - `r8_mesh_square_*`: Belorgard's square from the Flagon, under the first-day card. Only people, smoke and the
+    oak's leaves differ.
+
+**For cloud D:** the census numbers for the region pager's share of draw calls are in `requests/perf.md` (round
+eight), for the lead to forward.
+
 ## Round seven (December 17, late): what the long frames and the inn's physics are
 
 No before/after tables this round (the lead's ruling: quiet-PC numbers are taken at the ship gate). The PC was loaded
