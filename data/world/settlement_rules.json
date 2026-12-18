@@ -50,12 +50,12 @@
     "shrine_close":{"radius": 8.0, "ground": "FLAG", "pieces": [["wayside_shrine", 0.0, -1.5], ["flower_tubs", 3.0, 3.0], ["flower_tubs", -3.0, 3.0], ["bench", 0.0, 5.0]]}
   },
   "patterns": {
-    "street":  {"arms": "through", "sides": 2, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 60.0},
-    "cross":   {"arms": "four", "sides": 2, "spacing": [9.0, 8.0], "setback": [1.5, 1.0], "arm_m": 45.0},
-    "green":   {"arms": "ring", "sides": 1, "ring_m": 16.0, "spacing": [9.0, 8.0], "setback": [1.25, 1.0], "arm_m": 36.0},
-    "strand":  {"arms": "through", "sides": 1, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 60.0},
-    "scatter": {"arms": "roads", "sides": 2, "spacing": [10.0, 9.0], "setback": [2.0, 1.5], "arm_m": 70.0},
-    "ring":    {"arms": "ring", "sides": 1, "ring_m": 15.0, "spacing": [8.5, 8.0], "setback": [1.0, 1.0], "arm_m": 28.0}
+    "street":  {"arms": "through", "sides": 2, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 50.0},
+    "cross":   {"arms": "four", "sides": 2, "spacing": [9.0, 8.0], "setback": [1.5, 1.0], "arm_m": 40.0},
+    "green":   {"arms": "ring", "sides": 1, "ring_m": 13.5, "spacing": [9.0, 8.0], "setback": [1.25, 1.0], "arm_m": 36.0},
+    "strand":  {"arms": "through", "sides": 1, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 50.0},
+    "scatter": {"arms": "roads", "sides": 2, "spacing": [10.0, 9.0], "setback": [2.0, 1.5], "arm_m": 55.0},
+    "ring":    {"arms": "ring", "sides": 1, "ring_m": 12.5, "spacing": [8.5, 8.0], "setback": [1.0, 1.0], "arm_m": 28.0}
   },
   "layout_bias": {
     "organic": {"green": 3.0, "cross": 1.0, "street": 1.0},
