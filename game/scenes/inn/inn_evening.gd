@@ -577,6 +577,7 @@ func dark_places_enabled() -> bool:
 func _dress() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
+	_build_fire_basket()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -621,6 +622,45 @@ func _stamp_strong_door() -> void:
 				hi = hi.max(p)
 	strong_door.cells_lo = lo
 	strong_door.cells_hi = hi
+
+
+## An iron fire basket in the mouth of the hearth, with burning logs: the great fire lies a full jamb's depth back, and low, so
+## from the door one saw its glow on the stones and no flame: the jamb and the settles hid it. The basket stands knee high. The flame is lit in `_light_the_way_in`.
+const FIRE_BASKET_V := Vector3(DungeonInn.LO.x + 5.0, DungeonBuilder.FY + 10.0, DungeonInn.HEARTH_Z + 0.5)
+
+func _build_fire_basket() -> void:
+	var vol := builder.volume
+	var iron: Array = builder.pal.groups[&"iron"]
+	var log_v: Array = builder.pal.groups[&"dtimber"]
+	var ember: Array = builder.pal.groups[&"ember"]
+	var x0 := DungeonInn.LO.x + 1
+	var x1 := DungeonInn.LO.x + 9
+	var z0 := DungeonInn.HEARTH_Z - 7
+	var z1 := DungeonInn.HEARTH_Z + 7
+	var fy := DungeonBuilder.FY
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1 + 1):
+			var corner := (x == x0 or x == x1) and (z == z0 or z == z1)
+			var rim := x == x0 or x == x1 or z == z0 or z == z1
+			if corner:
+				for y in range(fy, fy + 11):                # four feet, standing a little above the bars
+					vol.set_voxel(x, y, z, iron[0])
+			elif rim:
+				if (x + z) % 2 == 0:
+					vol.set_voxel(x, fy + 7, z, iron[0])   # upright bars
+					vol.set_voxel(x, fy + 8, z, iron[0])
+				vol.set_voxel(x, fy + 6, z, iron[0])
+				vol.set_voxel(x, fy + 9, z, iron[0])
+			else:
+				vol.set_voxel(x, fy + 6, z, iron[0])       # the grate, knee high
+				vol.set_voxel(x, fy + 7, z, ember[(x * 3 + z) % ember.size()])
+	for i in 3:                                          # three logs across the coals
+		var zl := z0 + 2 + i * 4
+		for x in range(x0 + 1, x1):
+			for dz in 2:
+				vol.set_voxel(x, fy + 8, zl + dz, log_v[(x + i) % log_v.size()])
+				if i == 1:
+					vol.set_voxel(x, fy + 9, zl + dz, log_v[(x + 1) % log_v.size()])
 
 
 ## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
@@ -2964,6 +3004,7 @@ func _light_the_way_in() -> void:
 		var fire := vpos(h)
 		if fire.distance_to(way) < 9.0:
 			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+			_flame(FIRE_BASKET_V, 2.2, 48)               # live fire in the basket, forward of the jambs and over the settles
 
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.

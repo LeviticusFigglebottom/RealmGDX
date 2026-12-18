@@ -2,7 +2,26 @@
 
 Lane `claude/prod-first-look`. Frames are from the real New Journey flow, windowed, through
 `tools/visual_audit/first_look.gd`. Sheets: `before_and_after.png` (round one), `before_and_after_2.jpg` (round two),
-`before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left).
+`before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
+`before_and_after_5.jpg` (round five: the hearth from the door, before and after).
+
+## What changed, round five
+
+- **Fire seen from the Flagon's door.** An iron fire basket stands knee high in the mouth of the great hearth, with coals and
+  three logs, and a tall flame burns in it (`inn_evening.gd` `_build_fire_basket`, lit in `_light_the_way_in`). The old fire
+  lay a jamb's depth back and under the height of the settles, so the door saw only its glow. The flame script is untouched
+  (note in `requests/prod-perf.md`). Gate F6 in `test_followups`.
+- **The country opens by data.** `data/world/journey_starts.json` `country.open` (false). The New Journey page lists the
+  region's other hamlets only when it is true, the rule `start.place` exists and the region is on. PW2 and PW8 test it both
+  ways. The rule itself is not in the schema: it needs the Chronicle's id header and libraries rebuilt (cloud C, the lead).
+- **Datalint clean.** The codex's chapters and filters are keyed `ch_<id>`; the starts file names no knob.
+- **No names of our own world in the codex.** `codex_words.json` `names` lists 43 of them (Murano, Venetian, Baltic,
+  Hanseatic, St. Bernard, Domesday, Tyrian, Bohemian, Carrara, Ceylon, Levant, Provence, Naples, Milanese and more) with what
+  the game's world says instead; every line of every page goes through it. `player_text_scan.gd` `OUR_WORLD` catches some
+  170 such names on every page a player can open (PW1, PW3, PW4).
+- **species.json**: the two field tells no longer carry builders' remarks.
+- **Owed frames**: 24 the Road In, step by step; 25 Ser Aldric's yard; 26 dusk to dawn; 27 the creator's eight presets from
+  the front, three-quarters and the side. `first_look.gd` has the parts `creator`, `quest`, and a `yard` from five sides.
 
 ## What changed, round four
 
@@ -102,6 +121,18 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 
 ## Gates
 
+Round five, on integration `774f6161` (only what the changes touch):
+
+| Check | Result |
+|---|---|
+| datalint (`python -I -B tools/datalint/datalint.py data`) | 0 errors, 0 warnings |
+| pytest tools/datalint, tools/client_prefs, tools/config_fuzz (before round five's edits) | 159 passed, 1 skipped |
+| test_player_words (PW2, PW8 with `country.open` both ways; `OUR_WORLD` names) | 8/8 |
+| test_followups with F6 (new): the basket's flame from the arrival lens and from a head in the doorway | pass |
+| test_flagon_first_minute, test_first_look, test_m2_fixes, test_crime_chain | 5/5, 14/14, pass, 50/50 |
+| test_knobs, test_m2_ux_and_knobs (before the basket) | 7/7, 20/20 |
+| test_wave10_codex_and_guide, test_ws9b_casters | 28/28, 27/27 |
+
 Round four, after merging integration `3e2e735d`:
 
 | Check | Result |
@@ -197,7 +228,7 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 04, 05 | The falls at 09:00 and 20:00 |
 | 06, 07 | The barrow's mouth and the stable at 20:00, "Blue Dusk". The hero's head hides the stable's lantern |
 | 08, 09 | The yard, from round one, and the Flagon's door, round three |
-| 10 | The first view inside, round four: the bar, the stair, the fireplace. The flames themselves are round the jamb; their glow is seen |
+| 10 | The first view inside, round five: the bar, the stair, the fireplace with live fire in its basket |
 | 11 | Marta's first talk, round four |
 | 12 | All 26 speakers with the people lane's new faces. Old Wendel no longer holds a tankard |
 | 13, 14 | Continue from a save made on the lane, and from one made inside the Flagon |
@@ -210,14 +241,18 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 21 | The pause menu, the almanac, the annals, the codex, the photo card, and the arrival |
 | 22 | Mags, Marta and Tobble while they talk |
 | 23 | The HUD in the barrow and in the hamlet |
+| 24 | Round five: The Road In from "Dusk on the Meadow Road" to its end, the card as the player has it at each place |
+| 25 | Ser Aldric's yard at 10:00 from four sides and from within; last, the yard step of the Road In |
+| 26 | The square from 17:00 to 07:00 in twelve pictures |
+| 27 | The creator's eight presets: front, three-quarters, side (the preview's own picture, enlarged) |
 
 The "before" frames on the second sheet were stored with 256 colours, which adds banding of its own. The mountain's
 "before" is the people lane's picture, from another camera.
 
 ## Not done, not verified
 
-- From the doorway one sees the fireplace's lit mouth, not the flames: the fire lies deep behind its jamb.
-- The region's other hamlets cannot be chosen yet: `start.place` is not in the schema. The list is tested with the knob put in by hand.
-- The codex's pages on crafts name places of our own world (Murano, St. Bernard, the Baltic); those are the content's words.
+- The region's other hamlets cannot be chosen yet: `start.place` is not in the schema and `country.open` is false. The list is tested with both put in by hand.
+- Round five's frames show faults that are not this lane's: Ser Aldric is not in his yard at 10:00; the straight way from the square to the yard ends against a hand cart; a bush by the green shows bright at 20:30; from the side the creator's faces are flat, and the elder's white hair reads as a patch behind the ear.
+- Names of our world outside the codex (the craft sims' notices and shop names: "Murano Wharf", "Baltic Strand-Right Crown") are untouched.
 - Split screen: the game has none to play yet. In half-screen shapes the talk is good at 800x900; at 1600x450 a neighbour's
   face can stand large at the edge. A real split needs layers per player: the listener is hidden for every lens.
