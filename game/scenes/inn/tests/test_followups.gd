@@ -95,6 +95,14 @@ func _go() -> void:
 		hearth_seen += int(sees.call(Vector3(133.0, InnT.SPAWN_V.y + 20.0, z)))
 	ok(bar_seen >= 3 and hearth_seen >= 3, "F5 the bar and the hearth's mouth are both seen from the doorway", "bar %d/6, hearth %d/7" % [bar_seen, hearth_seen])
 
+	# F6: live flame is seen from the door: the basket's fire, from the arrival lens and from a head in the doorway
+	var flame_w: Vector3 = sc.vpos(InnT.FIRE_BASKET_V + Vector3(0.0, 8.0, 0.0))
+	var flame_eye: Vector3 = sc.vpos(InnT.DOORWAY_V) + Vector3(0.0, 1.6, 0.0)
+	var from_door := space.intersect_ray(PhysicsRayQueryParameters3D.create(flame_eye, flame_w, 1, [a.get_rid()]))
+	var flames := sc.find_children("*", "VoxelFlame", true, false).filter(func(f: Node) -> bool: return (f as Node3D).global_position.distance_to(sc.vpos(InnT.FIRE_BASKET_V)) < 0.05)
+	ok(flames.size() == 1 and sees.call(InnT.FIRE_BASKET_V + Vector3(0.0, 8.0, 0.0)) and (from_door.is_empty() or (from_door.position as Vector3).distance_to(flame_w) < 0.3),
+		"F6 the fire basket's flame is seen from the doorway", "flames there %d, lens %s, doorway ray %s" % [flames.size(), sees.call(InnT.FIRE_BASKET_V + Vector3(0.0, 8.0, 0.0)), from_door.get("position", "clear")])
+
 	# F2: the gibbet leavings from the inn door (capture 04's camera: at the spawn, looking back down tunnel C)
 	var cam := Camera3D.new()
 	cam.fov = 75.0

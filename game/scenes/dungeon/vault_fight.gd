@@ -41,6 +41,58 @@ var _hitstop_t := 0.0
 var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
 
+# ---- combat-feel (round eight): the vault's blows feel as the barrow's do, and its lens is the indoor one.
+# CombatFeelHooks reads its host by these names (as it reads LivingValley); the vault owns no numbers.
+var feel: CombatFeelHooks = null
+var combat_feedback_vfx: CombatFeedbackVfx = null
+var interior_view: InteriorView = null
+var _view_on: PlayerController = null
+var audio_bridge: WorldAudioBridge = null
+var hud: Node = null
+var aim_hud: Node = null
+var player_ctrl: PlayerController:
+	get: return fight_ctrl(0)
+var player_actor: RigActor:
+	get: return fight_actor(0)
+
+
+func _melee_foes() -> Variant:
+	return bestiary
+
+
+func _toward_camera(from: Vector3) -> Vector3:
+	var c := fight_ctrl(0)
+	if c != null and c.cam != null and is_instance_valid(c.cam) and c.cam.is_inside_tree():
+		var d := c.cam.global_position - from
+		if d.length_squared() > 0.0001:
+			return d.normalized()
+	return Vector3.UP
+
+
+## The hall's InteriorView on the hero's lens (the spring arm that comes in at shoulder height and hands over to his
+## own view against a wall), and the hooks. Called every frame: the hero and his controller are mounted after setup.
+func _mount_feel() -> void:
+	if feel == null:
+		feel = CombatFeelHooks.new().bind(self, int(dungeon.get(&"local_slot")))
+	if combat_feedback_vfx == null and DisplayServer.get_name() != "headless":
+		combat_feedback_vfx = CombatFeedbackVfx.new()
+		add_child(combat_feedback_vfx)
+	var c := fight_ctrl(0)
+	if c == _view_on or c == null:
+		return
+	if interior_view == null:
+		interior_view = InteriorView.new()
+		var cfg: DungeonSceneConfig = dungeon.call(&"_ensure_scene_config")
+		var lo := (Vector3(DungeonBuilder.HALL.lo) + cfg.voxel_offset) * cfg.voxel_scale
+		var hi := (Vector3(DungeonBuilder.HALL.hi) + cfg.voxel_offset) * cfg.voxel_scale
+		var mid := (lo + hi) * 0.5
+		# The view's dark sheet goes under the whole volume, not under the hall's floor: the undercroft (cellar, drains)
+		# lies below FY, and the vault's walls are drawn with its own material, so nothing is cut away to need it.
+		var bottom_y := (cfg.voxel_offset.y - 8.0) * cfg.voxel_scale
+		interior_view.furnish(dungeon, bottom_y, Vector3(mid.x, 0.0, mid.z), maxf(hi.x - lo.x, hi.z - lo.z) * 0.5 + 6.0)
+	c.enter_interior(interior_view)
+	_view_on = c
+
 
 ## Builds the bones on the vault's hall. `dungeon` is the Sunken Vault scene (dungeon.gd).
 func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionary:
@@ -148,7 +200,7 @@ func fight_shot_exclude(slot: int) -> Array[RID]:
 
 
 func fight_feel(_slot: int) -> CombatFeelHooks:
-	return null          # combat-feel's hooks join the vault with its own round (requests/prod-combat-feel.md)
+	return feel
 
 
 func fight_trail(_slot: int) -> WeaponTrailVfx:
@@ -436,8 +488,13 @@ func _process(dt: float) -> void:
 		var hero: Variant = dungeon.get(&"vault_hero")
 		if hero is RigActor and is_instance_valid(hero) and not (hero as RigActor).strike_host.is_valid():
 			_bind_strike()                     # (a host freed under it, or the hero mounted after the fight)
+	_mount_feel()
 	var rs := rows()
 	bestiary.tick_combat(0.0 if frozen else dt, rs, frozen)
+	if feel != null:
+		feel.tick(dt, bestiary.get_lock_on_candidates(int(dungeon.get(&"local_slot"))), frozen)
+	if combat_feedback_vfx != null:
+		combat_feedback_vfx.step(dt)
 	if frozen:
 		return
 	for r: Dictionary in rs:

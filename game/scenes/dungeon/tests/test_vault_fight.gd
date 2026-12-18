@@ -39,6 +39,9 @@ func _seconds(t: float) -> void:
 		await process_frame
 
 
+const DUNGEON_SCRIPT := preload("res://scenes/dungeon/dungeon.gd")
+
+
 func _run() -> void:
 	var launcher: RealmLauncher = LAUNCHER_SCRIPT.new()
 	launcher.prefs_dir = "user://vault_fight_tmp/prefs"
@@ -46,11 +49,25 @@ func _run() -> void:
 	launcher.parse_cli_on_ready = false
 	launcher.auto_quit_on_exit = false
 	launcher.enable_menu_backdrop = false
+	# The vault mounts its hero only in a player's session. The test asks for one itself, on the vault node as it
+	# enters the tree (before its _ready reads it), instead of relying on `-- --player-session` on the command line.
+	root.get_tree().node_added.connect(func(n: Node) -> void:
+		if n.get_script() == DUNGEON_SCRIPT and int(n.get(&"player_session_override")) < 0:
+			n.set(&"player_session_override", 1))
 	root.add_child(launcher)
 	await _frames(3)
 	var d_res := launcher.start_world_from_config({"mode": "new_game", "scene": RealmLauncher.SCENE_DUNGEON,
 		"theme_id": "fantasy", "slot": 0, "use_disk_cache": false})
-	await _seconds(2.0)
+	# The vault generates and meshes before its hero stands in it (6-10 s without the disk cache on a loaded PC):
+	# wait on that, not on a clock, up to a generous cap.
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 90000:
+		var w0: Node = launcher.active_world
+		if w0 != null and is_instance_valid(w0) and w0.get("vault_hero") != null:
+			break
+		await process_frame
+	await _frames(5)
+	print("vault ready after %d ms" % (Time.get_ticks_msec() - t_wait))
 	var dung: Node3D = launcher.active_world as Node3D
 	_ok(bool(d_res.get("ok", false)) and dung != null and dung.get("vault_hero") != null, "the vault opens with its hero (player session)")
 	if dung == null or dung.get("vault_hero") == null:

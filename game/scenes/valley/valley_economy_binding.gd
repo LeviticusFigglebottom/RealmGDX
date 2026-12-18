@@ -336,6 +336,9 @@ func follow_place(pos_by_slot: Dictionary) -> Dictionary:
 	var roster: Array = session.valley_map.hamlets
 	for slot: int in pos_by_slot.keys():
 		var idx := w.hamlet_containing(pos_by_slot[slot] as Vector3)
+		if idx < 0 and session.valley_map.hamlet_by_settlement(int(session.slot_locations.get(slot, session.active_settlement_id))).is_empty() \
+				and not ValleyWorld.in_dungeon(pos_by_slot[slot] as Vector3):
+			idx = w.hamlet_index_at(pos_by_slot[slot] as Vector3)   # PLACES.md: a place no hamlet of this country (an old save's): the nearest
 		if idx < 0 or idx >= roster.size():
 			continue                              # between hamlets, or in the barrow: still at the last one
 		var sid := int((roster[idx] as Dictionary).get("settlement_id", 0))

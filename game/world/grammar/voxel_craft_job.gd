@@ -37,7 +37,11 @@ static func style_tag(site: Dictionary) -> String:
 	if not (st is Dictionary) or (st as Dictionary).is_empty():
 		return ""
 	var d: Dictionary = st
-	return "|%s|%s|%d" % [String(d.get("culture", "")), String(d.get("biome", "")), int(d.get("wealth", 1))]
+	var tag := "|%s|%s|%d" % [String(d.get("culture", "")), String(d.get("biome", "")), int(d.get("wealth", 1))]
+	var lk: Variant = d.get("look")
+	if lk is Dictionary and not (lk as Dictionary).is_empty():
+		tag += "|%s/%s" % [String((lk as Dictionary).get("walls", "")), String((lk as Dictionary).get("roof", ""))]   # a house's look (SETTLEMENTS.md 18)
+	return tag
 
 
 func start(sites: Array) -> void:
@@ -61,7 +65,8 @@ func start(sites: Array) -> void:
 func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
-	var pf: Dictionary = _pf_lookup(String(keys[i]))
+	# RegionSites.prefab grows one part through a job of its own and sets _specs, not keys: the key from the part then.
+	var pf: Dictionary = _pf_lookup(String(keys[i]) if i < keys.size() else key_of(st))
 	if not pf.is_empty():
 		_hits_mutex.lock()
 		pf_hits += 1

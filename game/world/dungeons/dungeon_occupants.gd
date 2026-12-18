@@ -28,12 +28,42 @@ const ROSTER: Array[Dictionary] = [
 ]
 
 
+## The lines a site fields, from a DungeonRoster spec's `pack` (data/dungeons/site_kinds.json `packs`). Empty in,
+## empty out (the caller then uses ROSTER). Two rules of the barrow's halls are kept whatever the data says:
+##   - one line a species (a second line of the same species is dropped: one lair each);
+##   - goblins live in a warren. A goblin line that names the hero room, where there are no burrows to come out of
+##     and nothing to burn, is moved to a side room as a warren with its own count.
+static func fieldable(pack: Array) -> Array:
+	var out: Array = []
+	var seen := {}
+	for line_v: Variant in pack:
+		if not (line_v is Dictionary):
+			continue
+		var line: Dictionary = (line_v as Dictionary).duplicate(true)
+		var sid := String(line.get("species", ""))
+		if sid == "" or seen.has(sid):
+			continue
+		seen[sid] = true
+		if sid == "goblin_tribe" and String(line.get("where", "")) == "hero_room":
+			line["where"] = "side_room"
+			line["matter"] = "warren_bedding"
+		out.append({species = sid, count = line.get("count", [1, 1]), where = String(line.get("where", "side_room")), matter = String(line.get("matter", ""))})
+	return out
+
+
+## The lines `plan` was laid out for: its own (BarrowHalls.plan_for's `roster`), or the Hollowbone Barrow's.
+static func roster_of(plan: Variant) -> Array:
+	if plan is DungeonGrammar.Plan and not (plan as DungeonGrammar.Plan).roster.is_empty():
+		return (plan as DungeonGrammar.Plan).roster
+	return ROSTER
+
+
 ## Plans the occupants of `built` (a DungeonGrammar.build result) on the stand cells in `reach`
 ## (DungeonWalkability.lint(built, {keep_reach = true}).reach, volume-local). `monster_data` (loaded) supplies
 ## display names and lair hoards; without it the plan still places bodies but leaves those fields empty.
 ## `roster`: this place's own lines in ROSTER's shape (the Sunken Vault: skeletons only); empty = ROSTER.
 static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_data: MonsterData = null, roster: Array = []) -> Dictionary:
-	var lines: Array = roster if not roster.is_empty() else ROSTER
+	var lines: Array = roster if not roster.is_empty() else roster_of(built.get("plan", null))   # the default keeps the ids every save holds
 	var out := {ok = false, occupants = [], lair_rooms = {}, errors = [], layout_hash = ""}
 	if built.is_empty() or reach.is_empty():
 		(out.errors as Array).append("empty_build_or_reach")

@@ -9,6 +9,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/settlement/tests/test_settlement_build.gd [-- which=0]
 
 var fails := 0
+var checks := 0
 
 
 class ErrCount extends Logger:
@@ -24,6 +25,7 @@ class ErrCount extends Logger:
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -96,7 +98,8 @@ func _run() -> void:
 						bare += 1
 			elif ch is OmniLight3D:
 				lights += 1
-	_ok(meshes >= parts and bare == 0, "the craft is drawn: %d meshes for %d parts, %d surfaces, %d without a material, %d lights" % [meshes, parts, surfaces, bare, lights])
+	# A dressed site draws its buildings as one mesh and its props with the dressing as another (SettlementDress).
+	_ok(meshes >= 2 and surfaces >= meshes and bare == 0, "the craft is drawn: %d meshes for %d parts, %d surfaces, %d without a material, %d lights" % [meshes, parts, surfaces, bare, lights])
 	# ---- 2 it stands
 	var w := vw.get_world_3d()
 	var roofless := 0
@@ -145,4 +148,5 @@ func _run() -> void:
 	OS.remove_logger(counter)
 	_ok(counter.n == 0, "no error was printed (%d; first: %s)" % [counter.n, counter.first])
 	print("SETTLEMENT BUILD: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

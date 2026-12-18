@@ -23,6 +23,326 @@ structures, world, themes, magic) and of any data pack or non-default theme. A m
 prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
 data makes `test_shipped_cache_fresh` fail until someone rebakes.
 
+## Round eight (December 18): the inn's matter spikes, merged voxel faces
+
+There are no before/after tables, by the lead's ruling. The numbers below name what changed, and the run that shows
+it. All the runs were on a loaded PC.
+
+**The merge.** `claude/prod-perf` merges integration abe8c832. In `dungeon_bestiary.gd` it keeps all three changes:
+- the pre-planned data on the worker (`plan_data` now takes the roster);
+- scenes' `roster` argument (`setup` replans when `pre_planned` was made for a different roster);
+- combat-feel's pack line.
+
+Passing: test_vault_fight 18/18 (with `--player-session`), ws8 occupants 11/11, ws8b barrow save 11/11, barrow_halls
+8/8.
+
+**The inn's physics spikes** (`tools/perf/inn_physics_probe.gd`, headless `--fixed-fps 60`, 10 s, InnBubble's own
+timers):
+- *The census (once every 30 ticks):* `MatterSim.blame_histogram` now counts eight unblamed cells at a time, with the
+  same counts as before. `region.census` fell from 11.9 ms to 2.1 ms at worst.
+- *The footprint check (once a second):* MatterWatch's `_check_footprint` ran `MatterRegion.count_box` as a GDScript
+  loop. It now calls `MatterSim.count_box_phases`, which uses the same lattice and the same phase buckets. The probe
+  checks both paths on every watched box: they are equal, 0.30 ms native against 7.69 ms in GDScript.
+  `watch.footprint` fell from 8.3 ms mean (12.1 worst) to 0.19 ms (0.24 worst).
+- *The worst tick:* the inn's worst physics tick (InnBubble `whole`) fell from 15.9 ms to 6.4 ms. What is left is the
+  actors' bodies (`host_step` worst 5.1 ms), not matter. The engine's own worst tick per second (all scripts)
+still swings from 5 to 24 ms under the loaded PC's scheduling. No one script owns those swings: in the probe's
+per-script split, removing any single script moves them by less than they vary from second to second.
+
+These tests still pass: matter_watch_moves 10/10, attribution 19/19, matter test_perf (both WITHIN), door_burn
+13/13, valley_spell_deed 10/10, valley_fire_crew 5/5, flagon_door 12/12, wave10 inn tales 38/38.
+
+**Merged voxel faces.**
+- *What changed:* `VoxelVolume.build_mesh_merged` (C++, realm_voxel rebuilt for template_debug and template_release)
+  merges solid faces that would look the same, one layer at a time: same palette entry, the same AO at all four
+  corners, and the same baked sky. Every other face (glow, sway, AO gradients) is built as before.
+- *Where it is used:* only the dungeon's visual tiles (the Flagon and the barrows) use it. `REALM_NO_MERGED_MESH=1`
+  brings back the old mesher.
+- *Vertices (first version):* the Flagon's voxel meshes went from 19.06 M to 13.09 M vertices, and the dungeon's
+  from 19.80 M to 14.04 M. The four Flagon tiles were 4.95 M, 1.03 M, 1.12 M and 0.44 M (7.5 M, was 13.5 M).
+  After the T-junction fix below the totals are 15.10 M and 16.03 M.
+- *Upload (first version):* the Continue upload frame added 217 MB of buffers (was 346 MB). Under load it ran 105
+  to 119 ms, and the quiet-PC figure is the ship gate's.
+- *The shipped caches:* untouched, as expected, because meshes are rebuilt from the volumes. `shipped_cache_check`:
+  PASS.
+- *The picture:* `tools/perf/mesh_ab_frames.gd` takes the same camera on four anchors in the Flagon and four in the
+  dungeon with each mesher. `door_perf square=1` gives the square's five views. Every differing pixel is on
+  something that moves: NPC poses, flames, the dungeon's water channel, bats, smoke and swaying leaves. No wall,
+  floor or edge differs at this scale. The frozen check below found single-pixel cracks that these two-process
+  diffs could not tell apart from noise, and fixed them.
+- *Frames* (in `frames/`, each as new, old and a diff mask of pixels that differ by more than 8):
+  - `r8_mesh_inn_evening_hearth_*`: the Flagon's hearth. Only the flames differ.
+  - `r8_mesh_dungeon_prisoner_*`: the cell row. Only the water channel and the prisoner's cups differ.
+  - `r8_mesh_square_*`: Belorgard's square from the Flagon, under the first-day card. Only people, smoke and the
+    oak's leaves differ.
+
+**The frozen check, and the T-junction fix** (the lead's review of `r8_mesh_dungeon_prisoner_diff`):
+- *The method:* `mesh_ab_frames.gd frozen=1` works in one process with time stopped (tree paused,
+  `Engine.time_scale` 0). Per anchor it saves the merged frame twice, 20 frames apart, which shows that nothing moves
+  (0 pixels differ in all eight views). It then swaps each tile's mesh in place for the old mesher's and saves that
+  frame too.
+- *What it found:*
+  - The bars were identical. The dashes on the bars in the two-process diff came from the separate runs, not the
+    mesher.
+  - The merged mesh did have T-junction cracks: 3 to 27 single pixels per 1080p frame, most showing the clear colour
+    through. They came from the long edges of merged faces passing a neighbouring face's corner.
+  - `r8_frozen_dungeon_{prisoner,hearth}_cracks_before.png` mark each crack pixel in red. They are scattered on
+    walls and floors, not on the bars.
+- *The fix (in `mesh_region_merged`):* every lattice point on a merged face's border is now a vertex, and the face is
+  a fan round its centre. Each border segment is then one voxel long, exactly like the old mesher's unit faces, so the
+  mesh is watertight.
+- *Picture after the fix:* in all eight frozen views (four in the Flagon, four in the dungeon), merged against old
+  differs by at most 1/255 in any channel, which is interpolation rounding. Above 1/255, 0 pixels differ.
+  - `r8_frozen_dungeon_prisoner_{merged,old}.png` are the frozen pair.
+  - `..._diff_any.png` marks every pixel that differs at all: only the 1/255 speckle.
+- *Vertices after the fix:* the extra border vertices cost part of the saving. The Flagon's voxel meshes are now
+  15.10 M (19.06 M old, 13.09 M with cracks) and the dungeon's 16.03 M (19.80 M old).
+- *Tests:* ws9 census_dungeon 16/16 and flagon_door 12/12 pass with the rebuilt DLLs.
+
+**How the realm_voxel DLLs were rebuilt** (both `game/bin/realm_voxel.windows.template_{debug,release}.x86_64.dll`,
+from `gdx/src` of the same commit: first 046937c1, then the T-junction fix):
+- *Toolchain:* WSL2 Ubuntu 24.04, SCons 4.5.2, mingw-w64 `x86_64-w64-mingw32-g++` 13 (win32 threads).
+  godot-cpp was checkout 8f5fd84d (the copy that `gdx/build.sh` links as `godot-cpp`), built against the repo's
+  `gdx/extension_api.json`.
+- *The distro:* the WSL distro used is `hymn`. It belongs to another project on this PC, and only its toolchain was
+  borrowed. Any Ubuntu with `scons` and `g++-mingw-w64-x86-64-win32` works.
+- *The command:* this is `gdx/build.sh` with a private work directory, so it does not touch the shared
+  `~/realm/gdx`. From the worktree, per target:
+
+  ```
+  # inside WSL, with godot-cpp cloned at ~/realm/godot-cpp
+  W=~/realm_perf/gdx; mkdir -p $W
+  rsync -a --delete gdx/src/ $W/src/ && cp gdx/SConstruct gdx/extension_api.json $W/
+  ln -sfn ~/realm/godot-cpp $W/godot-cpp
+  cd $W && scons -j8 platform=windows use_mingw=yes target=template_debug custom_api_file=extension_api.json
+  cd $W && scons -j8 platform=windows use_mingw=yes target=template_release custom_api_file=extension_api.json
+  cp ~/realm_perf/game_bin/realm_voxel.windows.template_*.x86_64.dll <worktree>/game/bin/
+  ```
+
+  `gdx/build.sh [target]` does the same into `~/realm/gdx` and `../game_bin`.
+- *Which DLL runs where:* the editor and console executables load `template_debug`, and exports use
+  `template_release`. Commit both.
+
+**For cloud D:** the census numbers for the region pager's share of draw calls are in `requests/perf.md` (round
+eight), for the lead to forward.
+
+## Round seven (December 17, late): what the long frames and the inn's physics are
+
+No before/after tables this round (the lead's ruling: quiet-PC numbers are taken at the ship gate). The PC was loaded
+by other lanes throughout. Everything below names a cause, and the run that names it.
+
+### Physics catch-up
+
+`physics/common/max_physics_steps_per_frame` is 4 (was the default 8). test_combat_blow_order with `--fixed-fps 60`:
+9/9. There is no strike_window test in this tree, so only blow_order was run.
+
+### The long frames after New Journey and Continue: the Flagon's voxel tiles reaching the GPU
+
+- **Tool.** `tools/perf/main_thread_sampler.py` is a small sampling profiler (no admin rights, no symbols). It starts
+  Godot, follows the `_console.exe` wrapper to the real exe, and samples the main thread's instruction pointer, a
+  stack scan and its CPU time every ~2-3 ms. `door_perf` now stamps every long frame with its wall clock, so the
+  sampler's `--report` can cut out that frame. Godot's official exe has no symbols; the functions were named from
+  the error-macro strings their code references (`.pdata` gives each function's bounds; capstone finds the strings).
+- **What the main thread does in the frame.** Continue's 171 ms frame (r7s2): the thread was busy (156 ms of CPU in
+  168 ms), not waiting or descheduled. About half the samples were in a `memcpy` under
+  `RenderingDevice::_buffer_initialize` < `vertex_buffer_create` / `index_buffer_create` <
+  `MeshStorage::mesh_add_surface`. Most of the rest were in the AMD driver (`amdvlk64.dll`) allocating and mapping
+  memory. New Journey's 204 ms frame showed the same stacks.
+- **Whose meshes.** With `noinn=1` (door_perf: the launcher builds no Flagon behind play), New Journey and Continue
+  each had **no frame over 100 ms** (worst 69 and 71 ms, r7s5). With the inn built behind play, the frame comes
+  during the step `inn.tiles_wait` (r7s8; door_perf now prints the staged inn's step before and after a long frame).
+  So it is the GPU upload of the dungeon's visual tiles. `Dungeon.start_visual_tiles` meshes them on workers with
+  `VoxelVolume.build_mesh`, and the renderer copies them to the GPU on the main thread at its next sync. That is why
+  no script span covers the frame.
+- **Why it is so big.** The Flagon's 4 tiles are 13.5 million vertices and 20.3 million indices (7.9 M, 2.6 M,
+  2.1 M and 0.9 M vertices). Buffer memory rises by 346 MB in that frame. The collision is greedy-merged, but the
+  render mesh is not: it has a quad per visible voxel face.
+- **What I tried.** Meshing the tiles one at a time, one a frame, left the frame where it was: one tile is 7.9 M
+  vertices, and that tile alone is the hitch. I reverted it. Smaller tiles would spread the upload but add draw calls
+  inside the inn (the census budget). Merging same-colour faces in `build_mesh` would cut both the upload and the
+  inn's GPU vertex load. That is a realm_voxel change, so it is asked in requests/perf.md.
+
+### The inn's physics: one script, two periodic sim steps
+
+- **The monitor.** `Performance.TIME_PHYSICS_PROCESS` (and `TIME_PROCESS`) is the **longest** tick of the last
+  second; main.cpp keeps the maximum and hands it over once a second. It is not a per-tick mean. The round-six
+  splits that read it as a mean ("other physics 7.2 ms") overstated the steady cost. `inn_physics_probe` now times
+  each tick itself, from the physics_frame signal through the first and last physics nodes to the next
+  process_frame.
+- **Per tick in the inn (headless, fixed 60 fps, after 20 s settling):** mean 2.1-3.0 ms, worst 13-18 ms. The
+  scripts take all of the worst tick. The time from the signal to the first node is 0.01 ms, and from the last
+  node to process_frame (the server's step and sync) 0.1-0.3 ms.
+- **The physics server is not the cost.** With `PhysicsServer3D.set_active(false)` alternated on and off, the tick
+  did not change (14.2 / 14.1 / 14.1 / 14.7 ms, read through the one-second monitor). Taking out the dungeon's
+  Voxels bodies (110 bodies, 730 818 triangles) or the 110 hit-box areas, alternated, changed nothing beyond the
+  noise either. So I did not page the dungeon's collision by the door: it would not buy anything.
+- **It is `InnBubble`.** With inn_bubble's `_physics_process` off, the whole tick's worst fell to 0.34 ms. Its parts
+  over 600 ticks (a stand-in runs the same calls in the same order):
+
+  | part | mean ms | worst ms |
+  |---|---|---|
+  | host_step (the actors) | 1.28 | 2.8 |
+  | matter_tick (30 Hz) | 0.76 | 15.5 |
+  | ... region.step_once | 0.35 | 11.2 |
+  | ... watch.step | 0.38 | 14.1 |
+  | ... actors, fire, magic, settle, intents | 0.75 | 1.6 |
+
+- **What the two spikes are.** `MatterWatch.step` runs `_check_footprint` once a second: a lattice count over a whole
+  building. `MatterWatch.prefetch()` exists to do that count on a worker, but the inn steps the sim on the main
+  thread, so nothing calls it. `region.step_once` has its own periodic spike of the same size. Both are the matter
+  lane's code. The ask is in requests/perf.md.
+
+### The Continue frame's staged steps
+
+- `inn.trader` is now three steps (`inn.trader`, `inn.prisoner`, `inn.priest`).
+- `inn.people` is now two (`inn.people`: the body, then `inn.people_session`: GameSession, the autosave manager and
+  the notice feed).
+- `inn.people_whud_node` is WorldHudOrchestrator `_ensure_built` in one piece. In r7m1 its parts were: season pill
+  12-26 ms, screens host 2-18 ms, acoustics photo 11-13 ms, onboarding 4-11 ms, perf/l10n 7-9 ms. Splitting it
+  means editing the UI lane's file, so it is asked in requests.
+- Tests: flagon_door 12/12, journey_continuity 18/18, wave10 inn tales 38/38, inn purse 10/10. test_fall got through
+  hold, coverage, grid, edges, drops, stairs and the door with 0 falls, then reached the 900 s timeout in its random
+  walk: it was run without `--fixed-fps` on a loaded PC.
+
+### Settlements: Draunbrook's draw calls by source (for the settle lane)
+
+`tools/perf/settlement_census.gd` (`REALM_REGION=1`, seed 1, High, 1920x1080) walks settlement_photos' three views.
+At each it prints the real draw calls, the census estimate by group (main, sun cascades, omni, spot), the region
+pager's main-pass estimate by kind of child, and the measured calls per layer with each group hidden in turn.
+Draunbrook is `hamlet_1`.
+
+| view (hour) | real calls | estimate main / sun | region pager | of it: far trees | terrain blocks | the settlement's sites | valley overworld | people + animals |
+|---|---|---|---|---|---|---|---|---|
+| entrance (12) | 326 | 274 / 113 | 316 (measured 224) | | | | 21 | 32 |
+| square (12) | 265 | 252 / 101 | 289 (measured 176) | | | | 1 | 41 |
+| inn (12) | 406 | 372 / 111 | 263 | | | | 154 | 12 |
+| entrance (21) | 224 | 170 / 104 | | 50 | 66 | 36 | 21 | 16 |
+| square (21) | 334 | 233 / 117 | | 106 | 93 | 17 | 1 | 17 |
+| inn (21) | 390 | 367 / 121 | | 107 | 75 | 6 | 154 | 14 |
+
+The 12 h rows come from run settle2. The 21 h rows come from settle3, which added the region's split by kind; their
+last two columns are settle2's for the same view. The same view's real calls differed by up to 70 between the two
+runs, because of how far the region had streamed in.
+
+- The houses are not the cost. Their site meshes are 6 to 36 calls. Draunbrook's people and animals are 12 to 41.
+- The region pager's far tree tiles (`FarTrees_*`) are 50 to 107 calls, and its terrain blocks 66 to 93.
+- From the inn's door the camera looks back into the valley, so the valley overworld adds 154 calls (134 of them in
+  the main pass).
+- The sun's cascades add 100 to 120 calls everywhere.
+- So the content lever for the settle lane is small. The worst views go over 350 on the far trees, the region's
+  terrain blocks and the valley behind. That is the region pager's LOD and merging (whoever owns `RegionPager`) and
+  the overworld's distance culling.
+- **A bug the census found.** With `REALM_REGION=1`, every settlement prefab failed in integration ef298243 with
+  "Out of bounds get index '0'" at `voxel_craft_job.gd:64` (128 errors per run). `RegionSites.prefab` fills a
+  craft job by hand without `keys`, and my user-cache lookup read `keys[i]`. Fixed (a hand-filled job skips the
+  user cache, as before it). The shipped cache check still passes.
+
+## Round six (December 17, night): the 1% lows at their source, Continue 10.3 s
+
+Same conditions as round five: windowed, 1920x1080, High, through `gdrun.sh -m`. Total CPU load is given as avg /
+p10 / p90 beside every run. Before and after runs were taken back to back, but the PC's load moved between them, so
+the load is part of every comparison. None of these runs was on a quiet PC.
+
+### What changed
+
+- **Flames on the GPU.** `VoxelFlameField` draws every fielded flame with `rendering/voxel_fire.gdshader`, the
+  valley fires' shader, which has the same pose and heat as `VoxelFlame.pose`. Each instance carries its cube's
+  seed, tongue, phase and size. A fielded flame runs no script after `_ready`: the inn's and dungeon's 103 flames
+  were 1 236 cube poses on the CPU every frame. The field rewrites a flame only when it moves, hides or goes, and
+  checks for that 10 times a second. The light flicker was already one pass in `LightPool`.
+  - Pictures: `frames/r6_flames_flagon_hearth_before_after.png` and `frames/r6_flames_dungeon_brazier_before_after.png`
+    (before on the left, after on the right, the same camera; `tools/perf/flame_frames.gd`).
+  - The hearth shows the same three-tongue fire behind the logs: amber at the core, red at the tips.
+  - The brazier shows the same tall flame over the coals.
+  - Only the phase of the motion differs between the two halves, because a flicker is never caught twice.
+- **Critters (Pillar P8, NPC-cheap).**
+  - Every bug and moth keeps one slot in its flipbook frames, and is written only when it moves. There are no
+    per-frame lists.
+  - A bug within 9 m and on screen steps every frame. Out of view, or further off, it steps every 4th frame with
+    the time it missed. Past 22 m it keeps still, as before. Moths do the same at 8 m.
+  - Bat roosts that are quiet and more than 30 m off are posed every 4th frame.
+- **The caption strip** stops processing while no caption shows or waits, and starts again when one is pushed.
+- **Valley clocks.**
+  - The living clock reads the sky at 4 Hz. A Chronicle step, or its refresh jobs, still runs on the frame it is
+    due.
+  - The sky relights once a second instead of four times; at the default day the sun moves 0.2 degrees a second.
+  - The waystone stones' empty `_process` is switched off.
+  - None of these allocate per frame.
+  - Combat ticks from `living_valley.gd`, which is combat-feel's; I did not touch it.
+- **The inn's staged build.** `inn.p.to_hearth` (88 ms in play) is now three steps: `to_hearth` (edge walls),
+  `stair_ramp`, and `hearth_activities`. The hearth stations' visuals are then built one per frame
+  (`hearth_visuals`), the same way the tales-and-gear stations were in round five.
+- **The barrow at Continue.** `DungeonBestiary.plan_data` (the monster data, stand columns and occupant plan; no
+  nodes) runs on the valley's dungeon worker, and `setup` takes it as `pre_planned`.
+  - Headless, single thread, the plan alone is 330–1 094 ms (`tools/perf/barrow_bench.gd`).
+  - At Continue, world.embedded_dungeon went from 637–711 ms to 223 ms, and dungeon.bestiary from 435–476 ms to
+    under 75 ms.
+- **door_perf names a long frame's phases.** It reports when drawing started and ended after the last frame, how
+  many physics ticks ran, the measured render CPU and GPU times, and the new pipelines.
+
+### Before and after (ms, fps)
+
+| Scene / step | Before (run, CPU) | After (run, CPU) |
+|---|---|---|
+| Inn standing: avg / 1% low | 102.0 / 29.7 fps (r7base, 33/24/45) | 113.4 / 34.3 fps (r7a, 53/36/77) |
+| Inn standing: scripts in the worst 1% | 11.4 ms | 5.8 ms |
+| Inn turning: avg / 1% low | 104.0 / 30.3 fps | 114.8 / 31.1 fps |
+| Inn turning: scripts in the worst 1% | 11.3 ms | 7.7 ms |
+| Dungeon standing: avg / 1% low | 119.4 / 70.2 fps | 119.8 / 49.9 fps (render CPU 5.5 to 10.2 ms: load) |
+| Dungeon turning: avg / 1% low | 128.0 / 50.4 fps | 123.9 / 42.9 fps |
+| Valley square, settled: avg / 1% low | 67.8 / 25.4 fps (r6v, 49/41/62) | 84.6 / 65.2 fps (r7v, 28/18/43) |
+| Valley highroad at speed | 75.2 / 29.4 fps | 110.9 / 46.8 fps |
+| Valley Deepwood trail | 76.4 / 26.3 fps | 122.9 / 51.1 fps |
+| Valley combat (bandit camp) | 68.0 / 23.0 fps | 97.6 / 45.9 fps |
+| Valley day rollover | 71.0 / 33.2 fps | 87.8 / 27.7 fps |
+| Continue: first frame / card down | 12 705 / 13 136 ms (r6m3, 54/48/63) | 10 294 / 10 626 ms (r7m1, 49/28/93) |
+| Continue: the frame about 3.5 s in | 228–277 ms | 166 ms |
+| Door-in 1 / door-in 2 (first frame) | 1 778 / 475 ms | 1 171 / 493 ms |
+| New Journey, first frame | 16 966 ms | 14 465 ms |
+
+- The inn's scripts share of its worst frames halved, but the dungeon's after run had a third more CPU load, and its
+  worst frames are render CPU. The dungeon pair needs the quiet-PC window before it says anything.
+- The valley's after run was on a quieter PC (28% against 49%), so part of its gain is the load.
+
+### The inn's 1% low is now physics
+
+The inn's worst frames are physics (13.5–17 ms of physics scripts and 13–16 ms of other physics per frame), and long
+frames run 2 to 7 physics ticks to catch up.
+
+- The Bubble's own parts are small. `tools/perf/inn_physics_probe.gd` (headless, fixed 60 fps) shows host 1.2–1.8
+  ms, matter region 0.3–0.6 ms, matter actors 0.6–0.9 ms, and people 0.1 ms. Yet the engine's physics time is
+  15–16 ms after the first 10 s (25–30 ms before).
+- The inn has 110 static bodies with 730 818 triangles of concave collision (the whole dungeon map under the
+  taproom), 56 more for the matter region with 64 910, and 110 hit-box areas, which only monitor and are cheap.
+  Taking each group out of the space in turn gave no clear single cause (the time falls by itself as the inn
+  settles).
+- `max_physics_steps_per_frame` would bound the catch-up; that is the lead's call, in requests.
+
+### Continue's long frames, named
+
+- **About 3.5 s in, 166 ms** (was 228–277). It is not script time: drawing ended 15 ms into it, and one physics tick
+  ran. About 130 ms then pass inside the engine between the end of the draw and the next frame's process, with no
+  new pipelines and render CPU 2.1 / GPU 9.6 ms. What is left is the engine's own step (present, OS events or a
+  join), so the next tool is a native profile, not more spans.
+- **Later frames** are staged inn steps behind play: inn.trader 87 ms, inn.people 81 ms, inn.people_whud_node
+  80 ms. Each ran with 6 or 7 physics ticks of catch-up.
+
+### Census inn 176 (budget 170)
+
+It came in with integration's merge of prod-first-look, `0f828a3a`.
+
+- Census runs at earlier commits: 166a7737 reads 70, 38439304 67, 77dae33f 66 and 292dada3 66; 0f828a3a and
+  67d1a443 read 176.
+- The cause is the two door torches `InnEvening._light_the_way_in` adds. With them skipped, the estimate is 104.
+  Their cube shadows reach the taproom's casters: omni passes at the in-play eye go from 34 to 144.
+- I asked first-look, in requests, to unshadow or shorten them. The budget is not raised.
+
+### Crashes
+
+The stations suite (`test_wave7_valley_stations`) ran 30 rounds under combat-feel's debugger script, at idle
+priority, in its own slot, beside the other lanes' runs. All 30 passed with no fault recorded, so there is still no
+address for first-look's exit 139. The loop stopped at 30 rounds, as the lead asked.
+
 ## Round five (December 17): Continue under 12 s, door-in, what the spikes are made of, P24
 
 Every number is from the real windowed game at 1920x1080 on the High preset, through `gdrun.sh -m`. Other lanes'
