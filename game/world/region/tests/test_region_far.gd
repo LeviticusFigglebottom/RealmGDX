@@ -163,7 +163,13 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var views := _views(rg, st)
 	var far_views := _count_views(rg.get_parent(), views, ["far 450 m", "far 1.2 km"])
 	print("     counted, block not live (total, sites {live, far, smoke}, shadow passes): %s" % str(far_views))
-	_ok(int(far_views["far 450 m"][1]["far"]) == 1 and int(far_views["far 1.2 km"][1]["far"]) == 1, "from 450 m and 1.2 km the farmstead is its stand-in: 1 draw call for the page")
+	# Cloud F's settlements stand on other pages, each page's stand-ins one call more: the farmstead's page draws one.
+	var other_pages := 0
+	for pp: Vector2i in rg.far_sites:
+		if pp != owner.page.id and (rg.far_sites[pp] as Node3D).visible:
+			other_pages += 1
+	_ok(int(far_views["far 450 m"][1]["far"]) >= 1 and int(far_views["far 1.2 km"][1]["far"]) >= 1 and int(far_views["far 1.2 km"][1]["far"]) <= 1 + other_pages and fs.visible,
+		"from 450 m and 1.2 km the farmstead is its stand-in: 1 draw call for its page (the stand-ins in view: %d and %d calls, one a page; %d other page(s) with settlements)" % [int(far_views["far 450 m"][1]["far"]), int(far_views["far 1.2 km"][1]["far"]), other_pages])
 	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
 	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
 	# Before and after: the same site built with each part its own mesh (as before) and merged per material.

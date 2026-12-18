@@ -533,9 +533,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 ## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), then the
 ## cells.
 func _page_task(pg: Page) -> void:
-	var f := RegionPageField.new()
-	f.setup_page(design, pg.id, seed_val, use_native)
-	pg.field = f
+	var f := pg.field                 # set up already by a caller that builds a page itself (tests)
+	if f == null:
+		f = RegionPageField.new()
+		f.setup_page(design, pg.id, seed_val, use_native)
+		pg.field = f
 	for sz in range(-1, 2):
 		for sx in range(-1, 2):
 			var side := Vector2i(sx, sz)
@@ -756,7 +758,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		_grow.remove_at(k)
 		var key: String = gj[1]
 		_key_state[key] = 2
-		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0[key])])
+		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
 		if visuals:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))

@@ -66,6 +66,7 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
 var _ready := {}                       # key -> true once its surfaces are all read
 
@@ -581,8 +582,12 @@ func _surface_arrays(key: String) -> Array:
 	var changed := false
 	for sf: Array in s:
 		if sf[0] is Dictionary:
+			var t0 := Time.get_ticks_usec()
 			out.append([decode_raw((sf[0] as Dictionary)["raw"]), sf[1]])
 			changed = true
+			_mutex.lock()
+			decode_ms[key] = float(decode_ms.get(key, 0.0)) + (Time.get_ticks_usec() - t0) / 1000.0
+			_mutex.unlock()
 		else:
 			out.append(sf)
 	if changed:

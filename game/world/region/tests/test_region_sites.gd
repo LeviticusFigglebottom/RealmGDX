@@ -462,7 +462,7 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	_ok(n_bodies == 1 and _name(roof3) == body_name, "loaded again: %d site body, the roof is back (%s)" % [n_bodies, _name(roof3)])
 	var sm: Array = rg.stats.get("site_ms", [])
 	var su: Array = rg.stats.get("site_step_us", [])
-	print("     costs: site built on the worker in %s ms (prefabs grown or read: %s); main-thread steps for it: %d, %s us (node, body: %s); its collision in %d steps of %d triangles, %d us at most, %d us in all; worst step of the whole run %d us (%s)" % [str(sm), str(rg.sites_kit.grow_ms), su.size(), str(su), str(rg.stats.get("site_step_parts_us", [])),
+	print("     costs: site built on the worker in %s ms (prefabs grown or read: %s; raw surfaces decoded: %s); main-thread steps for it: %d, %s us (node, body: %s); its collision in %d steps of %d triangles, %d us at most, %d us in all; worst step of the whole run %d us (%s)" % [str(sm), str(rg.sites_kit.grow_ms), str(rg.sites_kit.decode_ms), su.size(), str(su), str(rg.stats.get("site_step_parts_us", [])),
 		(rg.stats.get("site_shape_us", []) as Array).size(), RegionSites.SHAPE_TRIS, (rg.stats.get("site_shape_us", [0]) as Array).max(), (rg.stats.get("site_shape_us", []) as Array).reduce(func(a: int, b: int) -> int: return a + b, 0), int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
 	at[0] = Vector3(1.0e6, 5, 0)
 	t = Time.get_ticks_msec()
