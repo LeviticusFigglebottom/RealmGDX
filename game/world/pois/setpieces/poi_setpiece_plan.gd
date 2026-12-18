@@ -20,6 +20,7 @@ const K_KIND := 1
 const K_SPOT := 2
 const K_STORY := 3
 const SNAP := Vector2(0.5, 0.5)
+const HOOKS_REL := "themes/fantasy/lands/pois/_hooks.json"
 
 
 ## The knobs the places obey, from New Journey overrides (schema keys) over the schema's defaults.
@@ -84,7 +85,11 @@ static func plan(design: RegionDesign, knobs: Dictionary, why := {}) -> Array:
 		weight[k] = w
 	var pools := {}
 	var raw := {}
+	var tp := Time.get_ticks_usec()
 	var segs := _road_segments(design)
+	why["ms_road_field"] = (Time.get_ticks_usec() - tp) / 1000.0
+	var t_cand := 0
+	var t_try := 0
 	var used := {}
 	var deck := {}
 	var failed := {}
@@ -109,12 +114,18 @@ static func plan(design: RegionDesign, knobs: Dictionary, why := {}) -> Array:
 		var place := String(def.get("place", "open"))
 		if not pools.has(kind):
 			var rk := "grid" if place in ["remote", "woods", "open", "rise", "rocky"] else (place if place in ["on_road", "river_span"] else kind)
+			var tc := Time.get_ticks_usec()
 			if not raw.has(rk):
 				raw[rk] = _candidates(design, place, def, s, pr)
+				if rk == "grid":
+					for c0: Dictionary in raw[rk]:
+						c0["rd"] = _road_dist(segs, c0["pos"])
 			pools[kind] = _filter_road(design, raw[rk], def, segs)
+			t_cand += Time.get_ticks_usec() - tc
 		var pool: Array = pools[kind]
 		var st := {}
 		var tries := int(r.get("tries_per_poi", 90))
+		var tt := Time.get_ticks_usec()
 		for n in tries:
 			if pool.is_empty():
 				break
@@ -122,12 +133,15 @@ static func plan(design: RegionDesign, knobs: Dictionary, why := {}) -> Array:
 			st = _try(design, kind, def, c, placed, r, s, attempt * 131 + n, why)
 			if not st.is_empty():
 				break
+		t_try += Time.get_ticks_usec() - tt
 		if st.is_empty():
 			failed[kind] = true
 			why["no_spot_" + kind] = int(why.get("no_spot_" + kind, 0)) + 1
 			continue
 		_story(design, st, def, r, s, placed.size(), knobs, used)
 		placed.append(st)
+	why["ms_candidates"] = t_cand / 1000.0
+	why["ms_tries"] = t_try / 1000.0
 	return placed
 
 
@@ -191,18 +205,22 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 						if q3 % 2 == 1:
 							continue
 						# Walk out to the design's own water's edge (its river wanders off the plan's line).
-						var t := 0.0
-						var edge := INF
+						# (Bisection between the wet middle and a dry point out on the bank.)
 						if design._query_river_info(p.x, p.y).x >= 0.0:
 							continue
-						while t < hw3 + 40.0:
-							var ep := p + nrm2 * t
-							if design._query_river_info(ep.x, ep.y).x >= 0.0:
-								edge = t
-								break
-							t += 1.5
-						if edge == INF:
+						var lo := 0.0
+						var hi := hw3 + 40.0
+						var far := p + nrm2 * hi
+						if design._query_river_info(far.x, far.y).x < 0.0:
 							continue
+						for _b in 6:
+							var mid := (lo + hi) * 0.5
+							var mp := p + nrm2 * mid
+							if design._query_river_info(mp.x, mp.y).x >= 0.0:
+								hi = mid
+							else:
+								lo = mid
+						var edge := hi
 						for back: float in [1.0, 3.0, 5.0]:
 							out.append({"pos": (p + nrm2 * (edge + hz2 + back)).snapped(SNAP), "rot": rot2})
 		_:
@@ -211,11 +229,12 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 			var nz := int(pr.size.y / g)
 			for j in nz:
 				for i in nx:
-					var x := pr.position.x + (float(i) + 0.2 + 0.6 * _d(s, 11, j * nx + i, 0)) * g
-					var z := pr.position.y + (float(j) + 0.2 + 0.6 * _d(s, 11, j * nx + i, 1)) * g
+					# (A pure hash of the cell and the seed: three thousand cells, RealmRng's stream draws cost too much.)
+					var x := pr.position.x + (float(i) + 0.2 + 0.6 * VoxelVolume.hash3(i, j, s + 11)) * g
+					var z := pr.position.y + (float(j) + 0.2 + 0.6 * VoxelVolume.hash3(i, j, s + 12)) * g
 					if maxf(absf(x), absf(z)) < 300.0:
 						continue
-					out.append({"pos": Vector2(x, z).snapped(SNAP), "rot": int(_d(s, 11, j * nx + i, 2) * 4.0) & 3})
+					out.append({"pos": Vector2(x, z).snapped(SNAP), "rot": int(VoxelVolume.hash3(i, j, s + 13) * 4.0) & 3})
 	return out
 
 
@@ -278,12 +297,12 @@ static func _filter_road(design: RegionDesign, cands: Array, def: Dictionary, se
 	var hv: Array = def.get("half", [8, 8])
 	var reach := Vector2(float(hv[0]), float(hv[1])).length()
 	var out: Array = []
+	var lo := float(rm[0]) + reach * 0.5
+	var hi := float(rm[1]) + reach
 	for c: Dictionary in cands:
-		var rd := _road_dist(segs, c["pos"])
-		if rd - reach * 0.5 >= float(rm[0]) and rd <= float(rm[1]) + reach:
-			var c2 := c.duplicate()
-			c2["rd"] = rd
-			out.append(c2)
+		var rd: float = c["rd"] if c.has("rd") else _road_dist(segs, c["pos"])
+		if rd >= lo and rd <= hi:
+			out.append(c)
 	return out
 
 
@@ -570,8 +589,22 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 		"years_ago": years_ago, "cause": cause, "state": state, "hook": hook, "hook_detail": detail, "leads_to": leads_to,
 		"history_source": source, "registry_poi": String(def.get("registry_poi", "")), "dark": bool(def.get("dark", false)),
 		"situations": situations}
+	# Where the hook is: its anchor (data) in the place's own axes, and in the world.
+	var hv: Array = def.get("half", [8, 8])
+	var lh := Vector2(float(hv[0]), float(hv[1]))
+	if lh.x <= 0.0:
+		lh.x = float((st["extras"] as Dictionary).get("span_half", 9.0))
+	var anchors: Dictionary = (PoiStyle._json(HOOKS_REL).get("anchors", {}) as Dictionary).duplicate()
+	anchors.merge(def.get("anchors", {}), true)
+	var fa: Array = anchors.get(hook, [0.0, 0.8])
+	var local := Vector2(float(fa[0]) * lh.x, float(fa[1]) * lh.y).snapped(Vector2(0.125, 0.125))
+	var world: Vector2 = (st["pos"] as Vector2) + RegionSites.SitePlan.turn(int(st["rot"]), local)
+	st["poi"]["hook_pos"] = world
+	st["poi"]["hook_y"] = float(st["y"])
+	st["poi"]["hook_facing"] = int(st["rot"])
 	var spec := {"kind": kind, "layout": layout, "state": state, "culture": culture, "biome": String(st["biome"]),
-		"seed": pseed, "gore": String(knobs.get("gore", "low")), "cause": cause, "era": era, "extras": st["extras"]}
+		"seed": pseed, "gore": String(knobs.get("gore", "low")), "cause": cause, "era": era, "extras": st["extras"],
+		"hook": hook, "hook_detail": detail, "hook_local": local}
 	st["parts"] = [{"id": String(st["id"]) + "_set", "kind": "poi", "type": kind, "pos": st["pos"], "rot": st["rot"],
 		"seed": pseed, "y": st["y"], "spec": spec}]
 	st.erase("extras")

@@ -259,7 +259,87 @@ func _region_checks() -> void:
 	_ok(float(built["ms"]) < 100.0, "RegionSites.build of a place once its prefab is grown: %.1f ms (< 100)" % float(built["ms"]))
 	(built["node"] as Node).free()
 	(built["body"] as Node).free()
+	_hook_checks(vw, rg)
 	_region_done = true
+
+
+## Each hook kind walked end to end on a real plan: found at its anchor, its set piece holds the thing, and using it
+## does what it says (loot into the ledger once per slot, a clue and a person that point to the place's lead).
+func _hook_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var by_hook := {}
+	var designs := {}
+	for sd: int in [1, 2, 3, 4, 5, 6]:
+		var d := RegionDesign.new()
+		d.setup(vw.landscape, sd, RegionDesign.make_plan(sd), rg.use_native)
+		for st: Dictionary in PoiSetpiecePlan.records(d):
+			var hk := String(st["poi"]["hook"])
+			var lead := String(st["poi"]["leads_to"])
+			var key := hk if not (hk != "loot" and lead.begins_with("dungeon:")) else hk + "_dungeon"
+			if not by_hook.has(key):
+				by_hook[key] = st
+				designs[key] = d
+			if not by_hook.has(hk):
+				by_hook[hk] = st
+				designs[hk] = d
+	_ok(by_hook.has("loot") and by_hook.has("clue") and by_hook.has("person"), "every hook kind stands somewhere (%s)" % str(by_hook.keys()))
+	var hooks := PoiHooks.new()
+	var ledger := ItemLedger.new(null, 77, 100, 2880)
+	ledger.join_player(0, 30001, "Wayfarer_Zero")
+	ledger.join_player(1, 30002, "Wayfarer_One")
+	for key: String in by_hook:
+		var st: Dictionary = by_hook[key]
+		var d2: RegionDesign = designs[key]
+		var poi: Dictionary = st["poi"]
+		var hp: Vector2 = poi["hook_pos"]
+		var at := Vector3(hp.x + 0.8, float(poi["hook_y"]) + 0.9, hp.y - 0.6)
+		var found := PoiHooks.find(d2, at)
+		_ok(String(found.get("id", "")) == String(st["id"]), "%s: the hook of %s is found from a step beside it" % [key, st["id"]])
+		_ok(PoiHooks.find(d2, at + Vector3(6.0, 0.0, 0.0)).get("id", "") != String(st["id"]), "%s: and not from 6 m away" % key)
+		var pf := PoiSetpieceGrammar.prefab(st["parts"][0]["spec"])
+		var hk := String(poi["hook"])
+		if hk != "person":
+			var near := false
+			var loc: Vector2 = st["parts"][0]["spec"]["hook_local"]
+			for h: Dictionary in pf["hooks"]:
+				if String(h["kind"]) == hk and Vector2((h["pos"] as Vector3).x, (h["pos"] as Vector3).z).distance_to(loc) < 1.0:
+					near = true
+			_ok(near, "%s: its set piece holds the %s (%s) at the anchor" % [key, hk, poi["hook_detail"]])
+		var r0 := hooks.use(d2, st, 0, ledger, 10)
+		match hk:
+			"loot":
+				var n0 := ledger.list_items(0).size()
+				_ok(bool(r0["ok"]) and (r0["item_ids"] as Array).size() + int(r0["coin_cp"]) > 0 and n0 > 0, "loot: %s's chest (%s) mints into slot 0's ledger: %s" % [poi["kind"], r0.get("hoard", ""), r0.get("text", r0.get("error", ""))])
+				var again := hooks.use(d2, st, 0, ledger, 11)
+				_ok(not bool(again["ok"]) and ledger.list_items(0).size() == n0, "loot: a second search by slot 0 finds nothing (%s)" % again.get("error", ""))
+				var r1 := hooks.use(d2, st, 1, ledger, 12)
+				_ok(bool(r1["ok"]) and ledger.list_items(1).size() > 0 and ledger.list_items(0).size() == n0, "loot: slot 1 searches once for itself; slot 0's pack untouched")
+				var saved := hooks.export_state_dict()
+				var h2 := PoiHooks.new()
+				h2.import_state_dict(saved)
+				_ok(not bool(h2.use(d2, st, 1, ledger, 13)["ok"]), "loot: the claims survive a save round trip")
+				h2.free()
+			_:
+				var lead := String(poi["leads_to"])
+				var txt := String(r0.get("text", ""))
+				var points := true
+				if lead.begins_with("dungeon:"):
+					points = txt.contains("paces")
+				elif lead.begins_with("quest:"):
+					var qt := String((PoiHooks.data()["text"]["quests"] as Dictionary).get(lead.substr(6), "?"))
+					points = txt.contains(qt)
+				_ok(bool(r0["ok"]) and bool(r0["journal"]) and txt.length() > 20 and points, "%s: %s (%s) reads and points to %s: \"%s\"" % [key, poi["kind"], poi["hook_detail"], lead, txt])
+				var r0b := hooks.use(d2, st, 0, ledger, 14)
+				_ok(bool(r0b["ok"]) and not bool(r0b["journal"]) and String(r0b["text"]) == txt, "%s: read again, the same words, journalled once" % key)
+				if hk == "person":
+					var view := PoiPeopleView.new()
+					view.setup(null, d2, {"visuals": false})
+					view.tick(0.1, [Vector3(hp.x + 20.0, 0.0, hp.y)])
+					var near_ids := view.drawn.map(func(e: Array) -> String: return String(e[0]))
+					view.tick(0.1, [Vector3(hp.x + 900.0, 0.0, hp.y + 900.0)])
+					var far_n := view.drawn.filter(func(e: Array) -> bool: return String(e[0]) == String(st["id"])).size()
+					_ok(String(st["id"]) in near_ids and far_n == 0, "person: %s stands at %s for a viewer 20 m off (%d people in the valley), gone for one far away" % [poi["hook_detail"], st["id"], view.person_count()])
+					view.free()
+	hooks.free()
 
 
 func _with_knobs(vw: ValleyWorld, rg: RegionPager, knobs: Dictionary) -> Array:

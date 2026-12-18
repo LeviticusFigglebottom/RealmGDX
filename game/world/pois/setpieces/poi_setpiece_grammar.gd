@@ -138,6 +138,7 @@ static func grow(spec: Dictionary) -> Dictionary:
 			_state_pass(c, spec)
 		for s2: Dictionary in phases[ph2]:
 			_slot(c, syms, s2, mirror)
+	_hook_object(c, syms, spec)
 	_biome_pass(c, spec)
 	c.footing()
 	c.clear_border()
@@ -198,6 +199,26 @@ static func _slot(c: PoiCanvas, syms: PoiSymbols, s: Dictionary, mirror: bool) -
 			if c.is_free(pt.x, pt.y, foot.x, foot.y):
 				syms.draw(sym, c, pt.x, pt.y, c.rint(0, 3) if sym in ["bedroll", "logpile", "cart", "barrels", "crates"] else 0, p3)
 				break
+
+
+## The place's hook made solid where the plan put it (spec.hook_local, the anchor PoiHooks uses): the ground there
+## cleared (whatever stood on the spot goes), then a chest for loot, the clue's own thing (a pinned note, a carved
+## stele, a crate with a page, a trail of tracks), and for a person only the clear spot they stand on.
+static func _hook_object(c: PoiCanvas, syms: PoiSymbols, spec: Dictionary) -> void:
+	var hook := String(spec.get("hook", ""))
+	if hook == "" or not spec.has("hook_local"):
+		return
+	var at: Vector2 = spec["hook_local"]
+	var i := c.vi(at.x)
+	var k := c.vk(at.y)
+	var g := c.ground_at(i, k)
+	c.clear(i - 6, g, k - 6, i + 6, c.sy - 2, k + 6)
+	match hook:
+		"loot":
+			syms.draw("chest", c, at.x, at.y, 0, {})
+		"clue":
+			var prop := String((PoiStyle._json(DIR + "_hooks.json").get("clue_props", {}) as Dictionary).get(String(spec.get("hook_detail", "")), "note"))
+			syms.draw("clue_" + prop, c, at.x, at.y, 0, {})
 
 
 ## Roughly how much ground a scattered symbol needs (m, half extents).

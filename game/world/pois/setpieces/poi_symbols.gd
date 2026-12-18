@@ -2031,3 +2031,70 @@ func sym_signboard(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) ->
 	c.fill("cloth", i - 3, y0 + 10, k - 2, i + 3, y0 + 12, k - 2)
 	c.hook("notice", c.at_m(i, y0, k + 2))
 	c.take(x, z, 0.8, 0.3)
+
+
+# ------------------------------------------------------------------ hooks (PoiHooks uses them where they stand)
+
+## A chest: a plank box with iron bands and a lid, shut while someone keeps the place, its lid up when abandoned.
+func sym_chest(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y0 := c.ground_at(i, k)
+	c.bands("plank", i - 4, y0, k - 3, i + 4, y0 + 4, k + 3, 1)
+	c.fill("iron", i - 4, y0 + 1, k - 3, i - 4, y0 + 4, k + 3)
+	c.fill("iron", i + 4, y0 + 1, k - 3, i + 4, y0 + 4, k + 3)
+	if c.state in ["abandoned", "ruined"]:
+		c.fill("dark", i - 3, y0 + 4, k - 2, i + 3, y0 + 4, k + 2)
+		c.fill("plank", i - 4, y0 + 5, k - 4, i + 4, y0 + 9, k - 4)
+	else:
+		c.fill("plank", i - 4, y0 + 5, k - 3, i + 4, y0 + 5, k + 3)
+		c.fill("iron", i - 1, y0 + 3, k + 4, i + 1, y0 + 4, k + 4)
+	c.hook("loot", c.at_m(i, y0, k))
+
+
+## A note pinned to a post.
+func sym_clue_note(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y0 := c.ground_at(i, k)
+	c.fill("timber", i, y0, k, i, y0 + 11, k)
+	c.fill("canvas", i - 2, y0 + 7, k + 1, i + 2, y0 + 10, k + 1)
+	c.fill("dark", i - 1, y0 + 9, k + 1, i + 1, y0 + 9, k + 1)
+	c.fill("iron", i, y0 + 10, k + 1, i, y0 + 10, k + 1)
+	c.hook("clue", c.at_m(i, y0, k))
+
+
+## A small carved stone (a name, a seal), its cuts dark.
+func sym_clue_stele(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y0 := c.ground_at(i, k)
+	c.courses("stone", i - 3, y0, k - 1, i + 3, y0 + 8, k + 1)
+	c.fill("stone", i - 2, y0 + 9, k - 1, i + 2, y0 + 9, k + 1)
+	for r: int in [3, 5, 7]:
+		c.fill("dark", i - 2, y0 + r, k + 2, i + 1 + (r % 2), y0 + r, k + 2)
+	c.hook("clue", c.at_m(i, y0, k))
+
+
+## A crate with a page left on its lid.
+func sym_clue_crate_note(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y0 := c.ground_at(i, k)
+	c.bands("plank", i - 3, y0, k - 3, i + 3, y0 + 5, k + 3, 2)
+	c.fill("canvas", i - 1, y0 + 6, k - 1, i + 2, y0 + 6, k + 1)
+	c.fill("stone", i - 2, y0 + 6, k - 2, i - 2, y0 + 6, k - 2)
+	c.hook("clue", c.at_m(i, y0, k))
+
+
+## Tracks pressed into the ground, a trail of dark prints toward the way in.
+func sym_clue_tracks(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var i := c.vi(x)
+	var k := c.vk(z)
+	var y0 := c.ground_at(i, k)
+	for s in 6:
+		var si := i + (2 if s % 2 == 0 else -2)
+		var sk := k + s * 5 - 12
+		c.fill("stain", si - 1, y0, sk - 1, si + 1, y0, sk + 1)
+	c.fill("bone" if c.gore != "off" else "cloth", i - 1, y0, k - 15, i + 1, y0, k - 14)
+	c.hook("clue", c.at_m(i, y0, k))
