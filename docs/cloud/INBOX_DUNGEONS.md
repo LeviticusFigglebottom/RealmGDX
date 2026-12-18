@@ -20,3 +20,17 @@
 ## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
 - One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
   Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
+
+## 2026-12-18 01:30 UTC, lead: decision 3 judged on the GPU: the biome map is NOT enough yet
+- The combat lane built twelve roster specs in the real valley and photographed entrance and largest hall (on origin/claude/prod-combat-feel c2ecde72: docs/prod/combat-feel/frames/r6_roster_1_6.png and r6_roster_7_12.png).
+  What the eye sees: **one dungeon in three wall skins.** All twelve entrances are the same vestibule (same door, same torch, same armour stand); the largest hall is always the hero room in three looks by theme;
+  desert_dunes maps to temperate_meadow (orange brick), obsidian_fields and ashlands map to underdeep, so cyan mushrooms grow in a lava tube; nothing says ice in the ice cave.
+- **Your next work, ahead of steps 3 and 5:**
+  1. Dressing profiles of their own for desert (sandstone blocks, sand drifts on the floor, dry: no moss, no mushrooms, no dripping-water caption), volcanic (basalt, ember cracks with a warm glow, ash, no fungi), ice (ice-rimed stone,
+     icicles, cold light) and fen (wet, reeds, standing water). Each: wall and floor materials, the props allowed and forbidden, light colour, ambient caption and sound ids. Forbidden props are a rule the lint checks.
+  2. The vestibule by site kind: a buried city is entered through a broken street or stair, a mine by a timbered adit with a cart rail, a lava tube by a raw cave mouth, a sunken temple by a flooded stair, a crypt by a lych door.
+     At least five entrance pieces, chosen by site kind and seed.
+  3. The largest hall must not always be the hero room: let the spec choose among hall shapes (pillared, vaulted, natural cavern, flooded, collapsed) so that two specs of one theme differ in plan, not only in skin.
+  4. A test that fails when two specs of different biome groups share both entrance piece and dressing profile, and when a forbidden prop is placed.
+  You cannot see the result; write down for each profile what a picture should show, and the combat lane photographs the same twelve again for me to judge.
+- Decision 4 follow-up: the combat lane does "occupants from the spec" now (DungeonOccupants.plan and BarrowHalls._choose_lairs take a roster). Human foes in dungeons are sized at two to three rounds and wait for a plan.
