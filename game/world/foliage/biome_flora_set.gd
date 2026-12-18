@@ -43,6 +43,12 @@ func _init() -> void:
 		variants = data.get("variants", {})
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _helpers >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_helpers)
+		_helpers = -1
+
+
 static func is_tree_spec(spec: Dictionary) -> bool:
 	return bool(spec.get("tree", false))
 

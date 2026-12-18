@@ -189,7 +189,7 @@ func _project(v: String, d: PackedByteArray, size: Vector3i, entries: Array, tre
 
 
 ## Where biome `bi` rules most, near the middle of the plan: (x, z, weight).
-func _spot(design: RegionDesign, bi: int) -> Vector3:
+static func _spot(design: RegionDesign, bi: int) -> Vector3:
 	var best := Vector3(0, 0, -1)
 	var lim := design.half - 80.0
 	var step := 40.0
@@ -220,7 +220,7 @@ func _spot(design: RegionDesign, bi: int) -> Vector3:
 
 
 ## The middle of the longest stretch where two biomes meet, along a few rays from the centre.
-func _border(design: RegionDesign) -> Vector2:
+static func _border(design: RegionDesign) -> Vector2:
 	for k in 32:
 		var a := k * TAU / 32.0
 		var prev := -1
@@ -239,7 +239,7 @@ func _border(design: RegionDesign) -> Vector2:
 	return Vector2(-1e9, -1e9)
 
 
-func _ground_hex(id: String) -> Color:
+static func _ground_hex(id: String) -> Color:
 	var raw: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(id + ".json"))
 	var top_g := "grass"
 	var groups := {}

@@ -116,20 +116,20 @@ func _birch() -> void:
 		var p1 := at + Vector3(cos(a), 0, sin(a)) * (rad - 0.2)
 		var p2 := at + Vector3(cos(a + span), 0, sin(a + span)) * (rad - 0.2)
 		vol.fill_taper(p1, p2, 0.85, 0.85, one("mark", i), sd + 400 + i)
-	var n := 6 + int(r(5) * 3.0)
+	var n := 8 + int(r(5) * 3.0)
 	var lo := minf(0.95, (CLEAR + 6.0) / h)
 	for i in n:
 		var t := lerpf(maxf(0.45, lo), 0.95, float(i) / n)
 		var a := i * 2.4 + r(10 + i)
 		var at := base.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(top, (t - 0.5) * 2.0)
-		var reach := 8.0 * (1.15 - t) + 4.0
+		var reach := 11.0 * (1.15 - t) + 5.0
 		var end := at + Vector3(cos(a) * reach, 7.0 + r(20 + i) * 4.0, sin(a) * reach)
 		vol.fill_taper(at, end, 1.2, 0.7, g["bark"], sd + i)
 		# An airy crown: a few small rough clusters per branch, never one ball.
 		for k in 3:
 			var cc := at.lerp(end, 0.55 + 0.25 * k) + Vector3((r(30 + i * 5 + k) - 0.5) * 6.0, 2.0 + k * 2.0, (r(40 + i * 5 + k) - 0.5) * 6.0)
-			var rr := 4.5 + r(50 + i * 5 + k) * 2.5
-			vol.fill_blob(cc, Vector3(rr, rr * 0.8, rr), g["leaf"], 0.5, sd + i * 7 + k, true)
+			var rr := 3.6 + r(50 + i * 5 + k) * 2.2
+			vol.fill_blob(cc, Vector3(rr, rr * 0.75, rr), g["leaf"], 0.58, sd + i * 7 + k, true)
 		# Weeping twigs from the branch end.
 		if has("twig") and i % 2 == 0:
 			_strand(end + Vector3(0, -1, 0), 8.0 + r(60 + i) * 8.0, g["twig"], gy + 1 + CLEAR + 2.0, sd + 500 + i)
@@ -290,13 +290,21 @@ func _knees() -> void:
 		vol.fill_taper(base + Vector3(0, 2.5, 0), kb + Vector3(0, 2.5, 0), 1.8, 1.4, g["bark"], sd + 50 + i)
 	# A narrow crown: clusters stacked up the upper bole, wider low, a point at the top.
 	var lo := maxf(h * 0.4, CLEAR + 8.0)
-	var layers := 6
+	var layers := 7
 	for k in layers:
 		var t := float(k) / (layers - 1)
 		var y := base.y + lerpf(lo, h, t)
 		var rad := lerpf(13.0, 4.0, t) * (0.9 + r(60 + k) * 0.25)
-		var off := Vector3((r(70 + k) - 0.5) * 5.0, 0, (r(80 + k) - 0.5) * 5.0)
-		vol.fill_blob(Vector3(base.x, y, base.z) + off, Vector3(rad, rad * 0.6, rad), g["leaf"], 0.35, sd + 90 + k, true)
+		var off := Vector3.ZERO
+		var nb := 3 if t < 0.8 else 1
+		for q in nb:
+			var aq := r(70 + k * 3 + q) * TAU + k * 2.1
+			var reach := rad * (0.75 if nb > 1 else 0.0)
+			var bough := Vector3(base.x, y - 3.0, base.z) + Vector3(cos(aq), 0, sin(aq)) * reach + Vector3(0, 2.0, 0)
+			if nb > 1:
+				vol.fill_taper(Vector3(base.x, y - 6.0, base.z), bough, 1.3, 0.8, g["bark"], sd + 80 + k * 3 + q)
+			var cr := rad * (0.55 if nb > 1 else 0.8) * (0.85 + r(85 + k * 3 + q) * 0.3)
+			vol.fill_blob(bough + Vector3(0, cr * 0.3, 0), Vector3(cr, cr * 0.62, cr), g["leaf"], 0.48, sd + 90 + k * 3 + q, true)
 		if k < 3 and has("moss"):
 			for m in 3:
 				var a2 := r(100 + k * 3 + m) * TAU
@@ -460,11 +468,12 @@ func _buttress() -> void:
 		var mid := from2.lerp(end, 0.5) + Vector3(0, 3.0, 0)
 		_chain([from2, mid, end], 3.2, 1.6, g["bark"], sd + 100 + i * 3)
 		ends.append(end)
-		vol.fill_blob(end + Vector3(0, 4.0, 0), Vector3(22.0, 7.0, 22.0) * (0.8 + r(110 + i) * 0.35), g["leaf"], 0.3, sd + 120 + i, true)
+		vol.fill_blob(end + Vector3(0, 5.0, 0), Vector3(20.0, 10.0, 20.0) * (0.8 + r(110 + i) * 0.35), g["leaf"], 0.38, sd + 120 + i, true)
+		vol.fill_blob(from2.lerp(end, 0.6) + Vector3(0, 8.0, 0), Vector3(12.0, 7.0, 12.0), g["leaf"], 0.4, sd + 125 + i, true)
 		if has("accent"):
 			vol.fill_blob(from2.lerp(end, 0.3) + Vector3(0, 3.0, 0), Vector3(2.4, 2.0, 2.4), g["accent"], 0.2, sd + 130 + i, true)
 	vol.fill_taper(top, top + Vector3(0, 24.0, 0), 4.0, 2.4, g["bark"], sd + 139)
-	vol.fill_blob(top + Vector3(0, 26.0, 0), Vector3(26.0, 9.0, 26.0), g["leaf"], 0.28, sd + 140, true)
+	vol.fill_blob(top + Vector3(0, 27.0, 0), Vector3(24.0, 12.0, 24.0), g["leaf"], 0.36, sd + 140, true)
 	# Lianas: from the limbs straight down, ending over head height.
 	if has("liana"):
 		var n := int(num("lianas", 12))
@@ -535,6 +544,9 @@ func _twisted() -> void:
 		var lc: Vector3 = bp[int(num("leaf_at", 2))]
 		var lr := num("leaf_r", 5.0)
 		vol.fill_blob(lc + Vector3(0, lr * 0.6, 0), Vector3(lr, lr * 0.72, lr) * (0.8 + r(110 + i) * 0.4), g["leaf"], num("leaf_rough", 0.55), sd + 120 + i, true)
+		for q in int(num("leaf_more", 0)):
+			var lq: Vector3 = (bp[1 + q % 3] as Vector3).lerp(bp[2 + q % 3], 0.5)
+			vol.fill_blob(lq + Vector3(0, lr * 0.5, 0), Vector3(lr, lr * 0.7, lr) * (0.7 + r(130 + i * 3 + q) * 0.4), g["leaf"], num("leaf_rough", 0.55), sd + 160 + i * 3 + q, true)
 	if has("strand"):
 		var charms := int(num("charms", 5))
 		for k in charms:
@@ -671,23 +683,45 @@ func _bigleaf() -> void:
 
 # ------------------------------------------------------------------ rocks
 
-## Tor: blocky slabs stacked on each other, each a little off the last, jointed by a vertical crack; lichen, turf or
-## flint on top.
+## Tor: square-jointed blocks piled in a few courses, each block a little off the one below, the courses narrowing;
+## edges chipped, lichen, turf or flint on top.
 func _tor() -> void:
 	var layers := int(num("layers", 3))
 	var w := num("w", 18)
-	var y := float(gy - 3)
-	var off := Vector3.ZERO
+	var y := gy - 3
+	var stone: PackedInt32Array = g["stone"]
 	for k in layers:
-		var ww := w * (1.0 - 0.17 * k) * (0.9 + r(10 + k) * 0.2)
-		var dd := ww * (0.65 + r(20 + k) * 0.25)
-		var hh := 6.0 + r(30 + k) * 4.0
-		off += Vector3((r(40 + k) - 0.5) * 6.0, 0, (r(50 + k) - 0.5) * 6.0) * (0.0 if k == 0 else 1.0)
-		vol.fill_blob(Vector3(c + off.x, y + hh, c + off.z), Vector3(ww, hh, dd), g["stone"], 0.12, sd + k)
-		y += hh * 1.75
-	# A vertical joint through the lower slabs.
-	var jx := c + int((r(60) - 0.5) * w * 0.6)
-	vol.fill_box(Vector3i(jx, gy + 4, 0), Vector3i(jx, int(y * 0.6), size.z - 1), 0)
+		var ww := w * (1.0 - 0.2 * k)
+		var hh := int(7.0 + r(30 + k) * 5.0) + (3 if k == 0 else 0)
+		var blocks := 2 if k < layers - 1 else 1
+		for b in blocks:
+			var bw := int(ww * (0.55 + r(40 + k * 3 + b) * 0.3))
+			var bd := int(ww * (0.5 + r(50 + k * 3 + b) * 0.35))
+			var ox := int((r(60 + k * 3 + b) - 0.5) * ww * 0.7) + (int(ww * 0.35) * (1 if b == 1 else -1) if blocks > 1 else 0) / 2
+			var oz := int((r(70 + k * 3 + b) - 0.5) * ww * 0.5)
+			var lo := Vector3i(c + ox - bw / 2, y, c + oz - bd / 2)
+			var hi := Vector3i(c + ox + bw / 2, y + hh, c + oz + bd / 2)
+			vol.fill_box(lo, hi, stone[(k + b) % stone.size()])
+			# Chip the vertical edges and the top rim: rounded by weather, still square.
+			for cx in [lo.x, hi.x]:
+				for cz in [lo.z, hi.z]:
+					vol.fill_box(Vector3i(cx, y + 1, cz), Vector3i(cx, y + hh, cz), 0)
+			for xx in range(lo.x, hi.x + 1):
+				for zz in [lo.z, hi.z]:
+					if VoxelVolume.hash3(xx, k + sd, zz) < 0.5:
+						vol.set_voxel(xx, y + hh, zz, 0)
+			for zz2 in range(lo.z, hi.z + 1):
+				for xx2 in [lo.x, hi.x]:
+					if VoxelVolume.hash3(xx2, k + sd + 9, zz2) < 0.5:
+						vol.set_voxel(xx2, y + hh, zz2, 0)
+		y += hh + 1
+	# A few fallen blocks (clitter) at the foot.
+	for q in 3:
+		var a := r(90 + q) * TAU
+		var d := w * (0.55 + r(95 + q) * 0.3)
+		var cb := Vector3i(int(c + cos(a) * d), gy - 1, int(c + sin(a) * d))
+		var sz := 2 + int(r(99 + q) * 3.0)
+		vol.fill_box(cb - Vector3i(sz, 0, sz - 1), cb + Vector3i(sz, sz + 1, sz - 1), stone[q % stone.size()])
 	if has("cap"):
 		_cap(g["cap"], 0.6)
 	if has("fleck"):
@@ -770,11 +804,11 @@ func _hoodoo() -> void:
 		var k := 0
 		while y < gy + hh:
 			var seg := 7.0 + r(10 + k + which * 20) * 5.0
-			var w := rr * (0.75 + 0.35 * sin(float(k) * 1.7 + r(30 + which))) * (1.0 - 0.2 * (y - gy) / hh)
-			vol.fill_blob(Vector3(cx, y + seg * 0.5, cz), Vector3(w, seg * 0.75, w), g["stone"], 0.2, sd + k + which * 50)
-			y += seg * 0.8
+			var w := rr * (0.85 + 0.16 * sin(float(k) * 1.7 + r(30 + which))) * (1.0 - 0.15 * (y - gy) / hh)
+			vol.fill_blob(Vector3(cx, y + seg * 0.5, cz), Vector3(w, seg * 0.85, w), g["stone"], 0.2, sd + k + which * 50)
+			y += seg * 0.7
 			k += 1
-		vol.fill_blob(Vector3(cx + (r(40 + which) - 0.5) * 2.0, gy + hh + 2.0, cz), Vector3(rr * 1.55, 3.2, rr * 1.35), g["cap"], 0.15, sd + 90 + which)
+		vol.fill_blob(Vector3(cx + (r(40 + which) - 0.5) * 2.0, y + 1.0, cz), Vector3(rr * 1.45, 4.6, rr * 1.3), g["cap"], 0.15, sd + 90 + which)
 	vol.fill_blob(Vector3(c - rad * 0.8, gy + 1.0, c + rad * 1.1), Vector3(rad * 1.3, 3.0, rad), g["stone"], 0.45, sd + 99)
 	_bands(g["stone"])
 

@@ -764,7 +764,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
 	_page = true
-	if bank != null and p_design is RegionDesign:
+	if bank != null and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 
 

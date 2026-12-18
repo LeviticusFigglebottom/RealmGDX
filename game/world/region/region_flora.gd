@@ -156,7 +156,7 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		var pk := _h2(gi, gj, s + 6)
 		var rocks: Array = e["rocks"]
 		var v2 := ""
-		if pk < float(e.get("rock_share", 0.15)) + rw * 0.5 and not (rocks[0] as Array).is_empty():
+		if pk < float(e.get("rock_share", 0.15)) + rw * float(e.get("rock_rw", 0.5)) and not (rocks[0] as Array).is_empty():
 			v2 = _draw(rocks, _h2(gi, gj, s + 8))
 		else:
 			v2 = _draw(e["under"], _h2(gi, gj, s + 9))

@@ -263,6 +263,7 @@ func _transitions(vw: ValleyWorld) -> void:
 	var med: float = widths[widths.size() / 2] if not widths.is_empty() else 0.0
 	_ok(found >= 10 and narrow * 20 <= found and widths[0] >= 14.0 and med >= 30.0, "D across %d biome borders the share of biome A's flora falls from 80%% to 20%% over 20 m or more at %d, over 14 m at all, median %.0f m (widths %s)" % [found, found - narrow, med, str(widths)])
 	_ok(found >= 10 and lines == 0, "D every border interfingers: along the border's middle the draws switch biome at least 4 times in 160 m (fewest %d)" % switches_min)
+	_pages(vw, design)
 
 
 static func _argmax(w: PackedFloat32Array) -> int:
@@ -356,3 +357,79 @@ func _measure(design: RegionDesign, ch: RefCounted, p: Vector2, a: int, b: int) 
 			prof.append("%.2f/%.2f/%.2f" % [float(share[s4]), wa / 61.0, pk / 61.0])
 		print("     narrow border at %s n %s (%s|%s): %s sw %d" % [c, n, design.biome_ids[a], design.biome_ids[b], str(prof), sw])
 	return Vector2(float(first_lo - last_hi + 2), sw)
+
+
+# ---------------------------------------------------------------- D2/E a real page
+## A page that holds several biomes, scattered block by block with the very call the pager makes, twice; its blocks'
+## tree species (one near MultiMesh, one far MultiMesh, one shadow set each) against Belorgard's rule on the same page.
+func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
+	var ch: RefCounted = RegionFloraT.new(design, FloraSet.new().data)
+	var best := Vector2i.ZERO
+	var best_n := 0
+	for p: Vector2i in design.open_pages():
+		var r := RegionGrid.page_rect(p)
+		if r.end.x > design.half or r.end.y > design.half or r.position.x < -design.half or r.position.y < -design.half:
+			continue
+		var seen := {}
+		for k in 64:
+			seen[int(ch.call(&"biome_at", r.position.x + 32.0 + (k % 8) * 64.0, r.position.y + 32.0 + (k / 8) * 64.0))] = true
+		if seen.size() > best_n:
+			best_n = seen.size()
+			best = p
+	var t0 := Time.get_ticks_msec()
+	var f := RegionPageField.new()
+	f.setup_page(design, best, 1, true)
+	f.build_page()
+	var page_ms := Time.get_ticks_msec() - t0
+	t0 = Time.get_ticks_msec()
+	var runs: Array = []
+	for mode in 3:                               # 0, 1: biome flora twice; 2: Belorgard's rule
+		var per_block: Array = []
+		var all := {}
+		for bz in RegionGrid.BLOCKS:
+			for bx in RegionGrid.BLOCKS:
+				var br := RegionGrid.block_rect(best, Vector2i(bx, bz))
+				var gen := VoxelOverworld.new()
+				gen.setup_page(design, f, vw.overworld, 1 + best.x * 7919 + best.y * 104729)
+				if mode == 2:
+					gen.page_flora = null
+				var ko := RegionSites.keep_outs(design.sites, br)
+				gen.keep_rects = ko[0]
+				gen.keep_clear = ko[1]
+				var buckets := {}
+				gen.scatter_flora(buckets, br)
+				gen.free()
+				var species := {}
+				var unders := {}
+				for key: String in buckets:
+					var v := key.get_slice("|", 2)
+					all[v] = int(all.get(v, 0)) + (buckets[key] as Array).size()
+					if vw.overworld.bank.is_tree(v):
+						species[v] = true
+					else:
+						unders[v] = true
+				per_block.append([species.size(), unders.size(), buckets])
+		runs.append([per_block, all])
+		if mode == 0:
+			print("     page %s (%d biomes by the flora draw), field %d ms, first scatter with the variants built %d ms" % [best, best_n, page_ms, Time.get_ticks_msec() - t0])
+	var same := true
+	for k in (runs[0][0] as Array).size():
+		var a0: Dictionary = runs[0][0][k][2]
+		var a1: Dictionary = runs[1][0][k][2]
+		same = same and a0.keys() == a1.keys()
+		for key2: String in a0:
+			same = same and a1.has(key2) and str(a0[key2]) == str(a1[key2])
+	_ok(same, "D the same page scattered twice gives the same flora, block for block")
+	var new_max := 0
+	var old_max := 0
+	var new_sum := 0
+	var old_sum := 0
+	for k in (runs[0][0] as Array).size():
+		new_max = maxi(new_max, int(runs[0][0][k][0]))
+		old_max = maxi(old_max, int(runs[2][0][k][0]))
+		new_sum += int(runs[0][0][k][0])
+		old_sum += int(runs[2][0][k][0])
+	var nb := (runs[0][0] as Array).size()
+	print("     page flora: %s" % str(runs[0][1]))
+	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
+	_ok(new_max <= 8, "E tree species a block (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])

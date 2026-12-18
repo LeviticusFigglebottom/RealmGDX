@@ -1135,6 +1135,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 			var vname := key.get_slice("|", 2)
 			if not overworld.bank.is_tree(vname):
 				continue
+			vname = overworld.bank.far_key(vname)      # look-alikes share one far mesh (FLORA.md: draw calls)
 			if not per.has(vname):
 				per[vname] = [[], [], [], []]
 			(per[vname][bi] as Array).append_array(buckets[key] as Array)

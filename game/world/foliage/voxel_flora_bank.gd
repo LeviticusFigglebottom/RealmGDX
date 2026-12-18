@@ -110,6 +110,8 @@ var _rmutex := Mutex.new()
 
 ## Starts growing the biome flora `design`'s biomes name (pool helpers; any thread). RegionPager.start calls it.
 func start_region(design: RegionDesign, mat: Material) -> void:
+	if OS.get_environment("REALM_BIOME_FLORA") == "0":
+		return
 	var ch: RegionFloraT = _chooser(design)
 	(region as Object).call(&"start", ch.names, mat, 4)
 
@@ -136,6 +138,14 @@ func _chooser(design: RegionDesign) -> RegionFloraT:
 
 func is_tree(v: String) -> bool:
 	return v in TREES or (region != null and bool(region.call(&"is_tree", v)))
+
+
+## The species whose far mesh draws `v` beyond the near range on the pages: the data's `far_as` lets look-alikes
+## share one far MultiMesh a quad (fewer draw calls), else `v` itself.
+func far_key(v: String) -> String:
+	if region == null:
+		return v
+	return String((region.get(&"data") as Dictionary).get("far_as", {}).get(v, v))
 
 
 func mesh_of(v: String) -> Mesh:
