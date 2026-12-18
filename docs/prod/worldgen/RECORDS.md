@@ -1,163 +1,103 @@
-# World atlas records (worldgen lane)
+# World records: how partner lanes read Chronicle's world (worldgen lane)
 
-The atlas is the world layer above the region planner, SettlementPlanner, the dungeon grammar and the biome
-builders. From the journey seed and the New Journey knobs it decides **what exists where** on the whole world:
-terrain and climate at coarse scale, biomes, kingdoms, a settlement hierarchy, roads, POIs and dungeon sites.
-Partner lanes build what it places. This file is the contract: read the record you need, ask the worldgen lane
-(`realm_claude/requests/worldgen.md`) before relying on anything not written here.
+**This replaces the v1 draft of 2026-12-18 morning, which described a separate GDScript "atlas".** There is no
+atlas. The lead ruled that Chronicle (C++, `chronicle/`) owns the map, the sites and the factions, every
+sim-affecting draw, and history. GDScript planners consume frozen records and their own content seeds, and never
+read the world seed. The worldgen lane extends Chronicle and documents here what dungeon (K), biome/POI (L) and
+settlement (F) lanes read. Gaps and the plan: AUDIT.md.
 
-Code: `game/world/atlas/` (`WorldAtlas.generate(inputs) -> Dictionary`, pure, every draw a `RealmRng` draw,
-no trig, so Windows and Linux agree). Core rules (numbers, abstract ids): `data/world/atlas_rules.json`.
-Theme text (names of kinds, history lines, map tints): `data/themes/fantasy/atlas/`. Core code holds no culture,
-biome or fantasy noun: those come from the registries (`data/cultures`, `data/biomes`, `data/structures`).
+Rule for readers: read only the fields named here; ignore unknown keys; a field marked **v2** is being added by
+the worldgen lane (Chronicle `world.generator = v2`, see AUDIT.md "Blast radius") and is absent from classic
+worlds, so read it with a default. Ask in `realm_claude/requests/worldgen.md`.
 
-Status: **v1 draft**. Field names below are fixed; new fields may be added (readers must ignore unknown keys).
-A field is only removed or renamed with a version bump and a note here.
+## Frames
 
-## Frames and units
+- Chronicle positions are **voxels** (`1 voxel = 1/16 m`), world origin at the north-west corner, `x` east, `z`
+  south. Map cells are `cell_vox()` voxels (256 = 16 m below 32 km worlds); `map_size()` cells per side.
+- Ids are `u64` entity ids (`id >> 56` is the table: 3 settlement, ...). Ticks: `get_date()`; years in
+  descriptors are already computed (`year`, negative before year 0).
+- The region planner's frame (metres, origin at the region centre) is reached through the cut (below).
 
-- World frame: metres, origin at the world's **north-west corner**, `x` east, `z` south, `0..size_m` on both axes.
-  `vox` fields are the same point in Chronicle voxels (`metres * 16`, integers).
-- Positions are `[x, z]` arrays of floats (JSON-safe); heights are metres above sea level (`ground_y_m`).
-- Ids are strings with a kind prefix: `k3` kingdom, `s17` settlement, `r42` road, `c5` crossing, `p88` POI,
-  `d12` dungeon site, `v4` river. They are stable for a seed and knob set, and ordered by creation.
-- Regions cut from the atlas (`WorldAtlas.cut_region(atlas, centre, size_m)`) use the region planner's frame:
-  metres, origin at the region centre, `x` east, `z` south (docs/slice/region/PLAN_FORMAT.md).
+## 1. Map (biome cell)
 
-## Top level
+Today: `render_map(mode)` (Image, 0 political / 1 terrain / 2 provinces), `biome_raster()` (PackedByteArray of
+`BiomeClass`: 0 water, 1 meadow, 2 forest, 3 upland, 4 mountain, 5 wetland), `province_raster()`.
 
-```
-{
-  "format": "realm-world-atlas", "version": 1,
-  "seed": int, "knobs": {...resolved knobs the atlas read...},
-  "size_m": float, "cell_m": float, "grid_n": int,          # grid_n * grid_n cells, cell (i, j) centre = ((i+0.5)*cell_m, (j+0.5)*cell_m)
-  "grid": {...per-cell arrays, see Biome cell...},
-  "biomes": [{"id", "cells", "share"}],                     # biome index -> registry id; only biomes present
-  "kingdoms": [Kingdom], "settlements": [Settlement], "roads": [Road], "crossings": [Crossing],
-  "rivers": [River], "lakes": [Lake], "pois": [PoiSite], "dungeons": [DungeonSite],
-  "start": {"settlement": "s..", "pos": [x, z]},
-  "stats": {...counts per tier, per kind, timings...}
-}
-```
+**v2** `map_layers() -> Dictionary` (one call, all PackedArrays row-major `z * size + x`):
 
-## Biome cell
-
-`WorldAtlas.cell_at(atlas, x, z) -> Dictionary` (nearest cell; bilinear for height):
-
-| field | type | meaning |
+| key | type | meaning |
 |---|---|---|
-| `biome` | String | registry id (`data/biomes/<id>.json`) |
-| `height_m` | float | ground height above sea level (negative under the sea) |
-| `water` | String | `""` land, `"sea"`, `"lake"`, `"river"` |
-| `river_flow` | float | upstream catchment in cells (0 off rivers); rivers are cells with flow >= the river threshold |
-| `temperature_c` | float | mean annual, after altitude lapse |
-| `rainfall` | float | 0..1 |
-| `kingdom` | String | `k..` or `""` (wild or unclaimed land) |
-| `coast_m` | float | distance to the nearest sea cell |
-| `slope` | float | rise over run, 0..~1.5 |
+| `size`, `cell_m` | int, float | cells per side, metres per cell |
+| `height_m` | PackedFloat32Array | ground height above sea (negative under water) |
+| `water` | PackedByteArray | 0 land, 1 sea, 2 lake, 3 river |
+| `river_flow` | PackedFloat32Array | catchment in cells (0 off rivers) |
+| `temperature_c`, `rainfall` | PackedFloat32Array | mean annual, after altitude lapse; rainfall 0..1 |
+| `biome` | PackedByteArray | index into `biome_ids` |
+| `biome_ids` | PackedStringArray | registry ids (`data/biomes/<id>.json`) present in this world |
+| `province`, `realm` | PackedInt32Array | province index; realm serial (0 = none) at the current tick |
+| `road` | PackedByteArray | 0 none, 1 track, 2 lane, 3 highroad, 4 royal (from caravan use) |
 
-The raw arrays live in `grid`: `height` (PackedFloat32Array), `biome` (PackedByteArray, index into `biomes`),
-`water` (PackedByteArray: 0 land, 1 sea, 2 lake, 3 river), `flow` (PackedFloat32Array), `temp`, `rain`
-(PackedFloat32Array), `kingdom` (PackedByteArray: 0 none, k index + 1).
+`cell_at(x_vox, z_vox) -> Dictionary` returns the same fields for one cell (biome as an id string).
 
-## Kingdom
+## 2. Settlements and their Site (SiteDescriptor)
 
-| field | type | meaning |
-|---|---|---|
-| `id`, `name` | String | `name` from the ruling culture's name grammar |
-| `culture` | String | ruling culture id (`data/cultures/<id>.json`), chosen by how well its `seeding.homeland_biomes` fit the territory |
-| `major` | bool | from `politics.realm_count` (majors) and `politics.minor_realms` (minors) |
-| `capital` | String | settlement id; tier `capital` |
-| `colour` | `[r, g, b]` 0..1 | map colour |
-| `heraldry` | Dictionary | `{"division", "field", "charge_tincture", "charge_family", "charge"}`: palette tincture ids and a charge from the theme's `heraldry.json`, drawn from the culture's `heraldry` block |
-| `government` | String | abstract: `monarchy`, `council`, `theocracy`, `clan_moot`, `horde` (culture-weighted) |
-| `relations` | `{kid: String}` | `allied`, `friendly`, `neutral`, `rival`, `war` (symmetric) |
-| `founded_year` | int | years before the journey's year 0 (negative) |
-| `history` | Array[String] | 3-6 short founding-history lines (theme text templates) |
-| `territory_cells`, `biomes` | int, `{id: cells}` | land held |
-| `settlements` | Array[String] | ids, capital first |
+`get_settlements()` gives `id, name, x, z, population, tier, owner, province, fire, ruined, famine, besieged,
+food_security, prosperity, unrest, founding_reason, caravans`. The full place is the SiteDescriptor:
+`get_site_descriptor_json(settlement_id)` (schema `realm-site-descriptor/1`, byte-identical to
+`chronicle_cli --site sN --json`).
 
-## Settlement
+Today's fields: `settlement, site, tick, year, name, kind ("settlement"), settlement_kind (hamlet .. metropolis),
+tier, founding_reason (found.*), founded, culture (index), faith, owner, biome_class, biome (registry id),
+wealth_tier 0..3, prosperity, population, households, centre [x, z], footprint [x0, z0, x1, z1], plan_seed,
+plan_rev, condition, ruined, fire_active, roads [{to, from, end}], buildings [...], history [...]`.
 
-| field | type | meaning |
-|---|---|---|
-| `id`, `name` | String | name from the settlement culture's grammar |
-| `tier` | String | `farmstead` (1-3 buildings), `hamlet` (6-15), `village` (20-40), `town` (60-120), `city` (150-400), `capital` (seat of a kingdom: city-sized, larger when `settlement.max_tier` = metropolis) |
-| `tier_rank` | int | 0 farmstead .. 5 capital |
-| `kind` | String | key of `data/structures/settlements.json` `kinds`: `hamlet`, `village`, `market_town`, `city`, `capital`, `port`, `mining_camp`, `fortress_town`, `monastery_town` (farmsteads use `hamlet`) |
-| `buildings` | int | target building count for the planner (inside the tier range) |
-| `population` | int | people |
-| `pos`, `vox` | `[x, z]` | centre (metres / voxels) |
-| `radius_m` | float | footprint radius the planner may use (grows with `buildings`) |
-| `ground_y_m` | float | mean ground height over the footprint |
-| `biome`, `culture`, `kingdom` | String | `kingdom` `""` for free holds |
-| `wealth` | float | 0..1 (resources, trade, tier, kingdom) |
-| `walls` | String | `none`, `hedge`, `palisade`, `curtain`, `double` (curtain plus inner ring) |
-| `gates` | int | gatehouses when walled (one per arriving road of rank `lane` or better, min 1) |
-| `districts` | Array[String] | district ids from `settlements.json` `districts` (towns and up) |
-| `layout` | String | layout id (`organic`, `grid`, `radial`, `linear`, `scattered`, ...) from the culture and kind |
-| `square` | bool | has a market square (towns and up, and some villages) |
-| `castle` | String | `""`, `motte`, `keep`, `castle`, `citadel` |
-| `founding` | String | `found.ford`, `found.crossroads`, `found.harbour`, `found.resource`, `found.shrine`, `found.mine`, `found.pass`, `found.border`, `realm seat` |
-| `needs` | `{"required": [..], "typical": [..], "optional": [..]}` | structure type ids (`data/structures/types/*.json`) the place must / should / may have; counts are repeated ids (`["temple", "temple"]`). Alternatives (`a|b`) and culture variants are resolved already. |
-| `river`, `coast` | bool | on a river / on the coast |
-| `roads` | Array[String] | road ids that end here |
-| `chronicle_tier` | int | 0..4, the Chronicle's `tier_for_pop` of `population` |
+Each building: `id, slot, type (cottage, farmstead, barn, wayside_shrine, well), role, lot [x0, z0, x1, z1],
+storeys, condition, burn, flags [ruined, burning, under_construction, abandoned, firebreak, well, cleared],
+owner, built, plan_rev, plan_seed, style_culture, district, history [{tick, year, change, event, event_kind,
+detail}]`. `change` is one of founded, built, expanded, burned, rebuilt, abandoned, converted, reoccupied,
+demolished, cleared. **Content replays this history in order** (GAME_PLAN 4.11): the first buildings are the
+old core, a run of `built` in good years is the boom quarter, `burned` + `rebuilt` rows are the burned
+district. Settlement-level `history` lists tier changes, fires, sacks and captures.
 
-## Road
+**v2** additions to the descriptor (schema stays `/1`, new keys only):
 
-| field | type | meaning |
-|---|---|---|
-| `id` | String | |
-| `rank` | String | `royal` (capital to capital and to its cities), `highroad` (towns and cities), `lane` (villages, hamlets), `track` (farmsteads, POIs), `sea_lane` (ferry or ship link between land masses) |
-| `from`, `to` | String | settlement ids (or a POI / dungeon id for tracks) |
-| `points` | `[[x, z], ...]` | polyline in metres, simplified, along the routed ground |
-| `length_m` | float | |
-| `crossings` | Array[String] | crossing ids on this road |
+| key | meaning |
+|---|---|
+| `tier_name` | `farmstead`, `hamlet`, `village`, `town`, `city`, `capital` (capital = seat of a realm) |
+| `kind_id` | key of `data/structures/settlements.json` `kinds`: hamlet, village, market_town, city, capital, port, mining_camp, fortress_town, monastery_town, nomad_camp, warren |
+| `culture_id` | registry culture id (`data/cultures/<id>.json`) |
+| `realm` | owning realm id (0 = free hold) |
+| `structures` | `{required: [type ids], typical: [..], optional: [..]}` from settlements.json for the kind and tier, alternatives resolved; repeated ids are counts |
+| `walls` | `none`, `hedge`, `palisade`, `curtain`, `double`, with `gates` (int) |
+| `districts`, `layout`, `square`, `castle` | district ids, layout id, bool, `""`/`motte`/`keep`/`castle`/`citadel` |
+| `river`, `coast` | bool |
+| `buildings[].type` | also the new structure types (temple, inn, market_hall, smithy, ...), placed by tier as the town grows, with their own history rows |
 
-## Crossing
+## 3. Realms (kingdoms)
 
-`{"id", "kind": "bridge" | "ford" | "ferry", "pos": [x, z], "road", "river_flow", "span_m"}`. Bridges where a
-road of rank `lane` or better crosses a river above the ford limit; fords on small rivers and tracks; ferries on
-wide rivers when no bridge is allowed, and at each end of a `sea_lane`.
+`get_realms()` gives `id, serial, name, color, alive, settlements, population, cohesion, legitimacy,
+admin_capacity, admin_load, treasury, leader, leader_name, heir, capital, wars, origin`.
+**v2**: `culture_id`, `government` (`monarchy`, `council`, `theocracy`, `free_city`, `chiefdom`), `heraldry_seed`
+(feed `HeraldryGenerator.generate_arms(seed, id, culture_id)`), `relations {realm_id: allied|friendly|neutral|
+rival|war}`, `founded_year`.
 
-## River, Lake
+## 4. POI sites and dungeon sites (v2)
 
-River `{"id", "points": [[x, z]...], "flow": [..per point], "mouth": "sea" | "lake" | "edge"}` (source to mouth).
-Lake `{"id", "cells", "centre": [x, z], "level_m"}`.
+`get_sites(kind := "")` returns non-settlement Site rows (SIM_CONTRACT 6.9 site roles), each:
 
-## POI site
+| key | meaning |
+|---|---|
+| `id`, `kind` | site role: `dungeon`, `lair`, `ruin`, `shrine`, `battlefield`, `burial`, `mass_grave`, `plague_pit`, `landmark`, `resource`, `waystation` |
+| `poi` | registry POI id (`data/biomes/_pois.json`: standing_stones, ruined_tower, cave_mouth, bandit_camp, ...) |
+| `x`, `z`, `biome`, `realm`, `near` | position (voxels), registry biome, owning realm, nearest settlement |
+| `origin` | dungeons: `data/dungeons/site_kinds.json` origin (`ruin_keep`, `mine`, `cave`, `crypt`) |
+| `depth_tier` | dungeons and lairs: 1..6 within `dungeon.depth` |
+| `threat`, `dark`, `occupant`, `hoard_value`, `sanctity` | contract fields |
+| `history` | events that made or changed it: the battle of year 40, the sack that ruined the town, the plague |
+| `plan_seed` | content seed for the dungeon grammar or POI set piece |
 
-| field | type | meaning |
-|---|---|---|
-| `id` | String | |
-| `kind` | String | category: `ruin`, `shrine`, `watchtower`, `bandit_camp`, `mine`, `standing_stones`, `battlefield`, `lair`, `landmark`, `camp`, `grave` |
-| `poi` | String | registry id from `data/biomes/_pois.json` (or a structure type id for `watchtower`) |
-| `pos`, `ground_y_m`, `biome`, `kingdom` | | never in water |
-| `near` | String | nearest settlement id |
-| `road` | String | track id to it, or `""` |
-| `story` | String | one line (theme template), e.g. why the battlefield is there |
-| `tags` | Array[String] | the registry tags |
+## 5. The region cut (v2, worldgen lane)
 
-## Dungeon site
-
-| field | type | meaning |
-|---|---|---|
-| `id` | String | |
-| `origin` | String | `data/dungeons/site_kinds.json` origin: `ruin_keep`, `mine`, `cave`, `crypt` |
-| `poi` | String | entrance POI id (`ruined_tower`, `cave_mouth`, `sunken_temple`, ...) |
-| `depth_tier` | int | 1..6 inside `dungeon.depth`; deeper further from capitals and roads, and in harsh biomes |
-| `danger` | float | 0..1 |
-| `pos`, `ground_y_m`, `biome`, `kingdom`, `near`, `road` | | as POI |
-| `seed` | int | per-site seed for the dungeon grammar |
-
-## Knobs the atlas obeys
-
-`world.seed`, `world.size` / `world.size_km`, `world.aspect` (square only in v1), `world.landmass`, `world.sea_level`,
-`world.mountainousness`, `world.river_density`, `world.lake_density`, `world.climate`, `world.climate_spread`,
-`world.climate_axis`, `world.rainfall`, `world.wilderness_share`, `world.dungeon_density`, `world.poi_density`,
-`biomes.enabled`, `biomes.weights`, `biomes.target_count`, `biomes.patch_scale_km`, `biomes.climate_fidelity`,
-`settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.walls_threshold`,
-`politics.realm_count`, `politics.minor_realms`, `politics.war_frequency`, `politics.independents`,
-`culture.count`, `culture.enabled`, `culture.weights`, `culture.border_blend`, `factions.bandits`,
-`monsters.pressure`, `content.ruin_frequency`, `dungeon.depth`. The atlas test suite plants a fault per knob.
+`RegionPlanInputs.build_from_chronicle(chronicle, focus_settlement_id, overrides)` cuts the start region at the
+current tick: Map cells, settlements with their descriptors, roads and sites inside the region, in the region
+planner's frame. RegionPlanner then places those places instead of inventing them. Region off is unchanged.
