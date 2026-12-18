@@ -408,6 +408,7 @@ func _register_session_subsystems() -> void:
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
+	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 
 
 func _current_chronicle_tick() -> int:
@@ -1451,6 +1452,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	ValleyMountSave.begin_load(self)  # prod-mount
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
+	WarBandSave.begin_load(self)  # P5 war band
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.

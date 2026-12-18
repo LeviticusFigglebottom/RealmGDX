@@ -1,0 +1,155 @@
+{
+  "schema": "realm-combat/1",
+  "id": "warband",
+  "version": 1,
+  "doc": "P5 war band (GAME_PLAN 1 pillar P5: lead a band of up to about 20 with orders you could shout). Read by game/combat/warband/war_band_data.gd. Every word the band says is here (P6: theme is data); the numbers that make a member fight are here (P3). max_size is the band's cap (read live on every hire; at most 20); a host may override it with player.warband_cap in its config overrides.",
+  "max_size": 20,
+  "order_ids": ["follow", "hold", "charge", "fall_back"],
+  "orders": {
+    "follow": {
+      "label": "Follow",
+      "hud": "FOLLOW",
+      "formation": "skirmish_loose",
+      "shout": ["On me! Form up!", "With me, all of you!", "Follow my lead!"],
+      "ack": ["On your heel.", "Right behind you.", "With you, captain.", "Aye, on you."],
+      "doc": "Members keep their places in a loose column behind the leader and close on any hostile that comes within engage_m of them, never more than leash_m from the leader."
+    },
+    "hold": {
+      "label": "Hold",
+      "hud": "HOLD",
+      "formation": "shield_wall",
+      "shout": ["Hold here! Stand fast!", "Hold this ground!", "Nobody moves. Hold!"],
+      "ack": ["Holding.", "We hold here.", "Not a step back.", "Shields up, holding."],
+      "doc": "Members form a line where the leader stood when he shouted, facing his way, and only strike what comes within hold_engage_m of their place."
+    },
+    "charge": {
+      "label": "Charge",
+      "hud": "CHARGE",
+      "formation": "wedge_charge",
+      "shout": ["Charge! At them!", "Forward! Take them!", "Charge!"],
+      "ack": ["For the captain!", "Forward!", "At them!", "Blood and iron!"],
+      "doc": "Each member runs at the nearest living hostile within charge_m of the leader and fights freely."
+    },
+    "fall_back": {
+      "label": "Fall back",
+      "hud": "FALL BACK",
+      "formation": "circle_protect_healer",
+      "shout": ["Fall back! To me!", "Back! Regroup on me!", "Disengage, back to me!"],
+      "ack": ["Falling back!", "Back to the captain!", "Coming!", "Breaking off!"],
+      "doc": "Members break off and run to a tight ring around the leader; they strike only what is within fall_back_engage_m. A routed band that hears it rallies (CompanionRetinueSim rally_horn), once per rally_cooldown_s."
+    }
+  },
+  "barks": {
+    "joined": ["At your service.", "Point me at them.", "You pay, I fight.", "Lead on."],
+    "fallen": ["Ah! I'm done...", "Captain...", "Go on without me!"],
+    "downed": ["I'm down!", "Can't stand!", "Help me!"],
+    "rout": ["Run! Run for it!", "It's lost, it's lost!", "I'm not dying here!"],
+    "rally": ["Back in it!", "With you again, captain!", "All right, all right, we stand!"],
+    "kill": ["Got one!", "That's one less.", "Down he goes!"],
+    "stand_up": ["Still breathing.", "On my feet."]
+  },
+  "captions": {
+    "rout": "The band breaks and runs!",
+    "rally": "The band rallies to you.",
+    "fallen": "%s has fallen.",
+    "joined": "%s joins your war band.",
+    "full": "Your war band is full (%d).",
+    "short": "You cannot pay %s: %d copper, you hold %d.",
+    "empty": "You have nobody to shout at.",
+    "dismissed": "%s leaves your war band."
+  },
+  "speaker": "You",
+  "muster": {
+    "title": "The Training Yard Muster",
+    "subtitle": "Swords for hire under Ser Aldric's eye",
+    "body": "Yard recruits and old soldiers wait by the rail. Some would follow anyone who pays.",
+    "reach_m": 2.2,
+    "hire_text": "Hire %s, %s (%d copper)",
+    "companions_text": "Call your companions into the band",
+    "dismiss_text": "Send %s home",
+    "leave_text": "Leave",
+    "prompt": "Hire swords"
+  },
+  "retainer_kinds": [
+    {
+      "id": "yard_sword",
+      "title": "sword and shield",
+      "cost_cp": 40,
+      "archetype": "arming_sword",
+      "tier": "iron",
+      "shield": "heater_shield",
+      "gear_kit": "watch",
+      "role": "guard",
+      "hp": 70.0,
+      "attack_damage": 11.0,
+      "armor_pierce": 0.10,
+      "poise_damage": 14.0,
+      "move_speed": 3.4,
+      "doc": "A trained yard recruit: a shield, an honest cut."
+    },
+    {
+      "id": "yard_axe",
+      "title": "two-handed axe",
+      "cost_cp": 55,
+      "archetype": "great_dane_axe",
+      "tier": "iron",
+      "shield": "",
+      "gear_kit": "watch",
+      "role": "guard",
+      "hp": 80.0,
+      "attack_damage": 16.0,
+      "armor_pierce": 0.25,
+      "poise_damage": 26.0,
+      "move_speed": 3.1,
+      "doc": "An old soldier with a long axe: slow and heavy."
+    }
+  ],
+  "companion_kits": {
+    "blade": {"archetype": "arming_sword", "tier": "steel", "shield": "heater_shield", "hp": 110.0, "attack_damage": 14.0, "armor_pierce": 0.12, "poise_damage": 18.0, "move_speed": 3.5},
+    "short": {"archetype": "falchion", "tier": "steel", "shield": "buckler", "hp": 85.0, "attack_damage": 13.0, "armor_pierce": 0.15, "poise_damage": 12.0, "move_speed": 3.8},
+    "polearm": {"archetype": "great_dane_axe", "tier": "steel", "shield": "", "hp": 120.0, "attack_damage": 18.0, "armor_pierce": 0.30, "poise_damage": 28.0, "move_speed": 3.2},
+    "default": {"archetype": "arming_sword", "tier": "steel", "shield": "", "hp": 95.0, "attack_damage": 13.0, "armor_pierce": 0.12, "poise_damage": 16.0, "move_speed": 3.4}
+  },
+  "names": {
+    "first": ["Aldo", "Brenna", "Cobb", "Derwen", "Edric", "Falla", "Garret", "Hild", "Ivo", "Jory", "Kester", "Linnet", "Madoc", "Nell", "Osric", "Perrin", "Quenna", "Rafe", "Sabe", "Tamsin", "Ulric", "Wenna"],
+    "by": ["of the Yard", "Longstride", "Ashford", "the Younger", "Brook", "Thatch", "Millward", "Redhand", "Crane", "Oakes"]
+  },
+  "fight": {
+    "engage_m": 9.0,
+    "leash_m": 16.0,
+    "hold_engage_m": 4.5,
+    "fall_back_engage_m": 2.2,
+    "charge_m": 45.0,
+    "reach_slack_m": 0.35,
+    "arc_deg": 110.0,
+    "windup_s": 0.55,
+    "active_s": 0.16,
+    "recover_s": 0.5,
+    "cooldown_s": [1.0, 1.7],
+    "run_speed_mult": 1.45,
+    "catch_up_m": 6.0,
+    "teleport_m": 60.0,
+    "apart_m": 1.1,
+    "downed_get_up_s": 12.0,
+    "get_up_hp_frac": 0.35,
+    "damage_share_frac": 0.3,
+    "damage_share_window_s": 60.0
+  },
+  "formation": {
+    "follow": {"first_rank_m": 2.6, "rank_m": 1.9, "file_m": 1.7, "per_rank": 4},
+    "hold": {"first_rank_m": 0.0, "rank_m": 1.4, "file_m": 1.25, "per_rank": 6},
+    "charge": {"first_rank_m": 2.0, "rank_m": 1.6, "file_m": 1.5, "per_rank": 5},
+    "fall_back": {"ring_m": 2.2, "ring_step_m": 1.3, "per_ring": 6}
+  },
+  "morale": {
+    "on_fall": "ally_downed",
+    "rally": "rally_horn",
+    "rest": "campfire_rest",
+    "on_kill": "war_banner_proximity",
+    "rally_cooldown_s": 10.0,
+    "calm_rest_s": 8.0,
+    "calm_radius_m": 25.0,
+    "wavering_cooldown_mult": 1.5,
+    "doc": "Battle morale is CompanionRetinueSim's per-slot gauge (0..100000 milli, steady/shaken/wavering/routed). A member falling is its ally_downed shock; a hostile killed by the band lifts it (war_banner_proximity); a FALL BACK shout to a routed band is the rally horn; calm_rest_s with no hostile within calm_radius_m is a campfire rest. Routed members drop their order and run from the nearest hostile until morale is back to wavering or better."
+  }
+}

@@ -5,9 +5,10 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (127 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
-  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16. `--check-boot` prints `input=127/127 prefs=40`).
+  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
+  `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6). `--check-boot` prints `input=131/131 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
