@@ -56,6 +56,10 @@ func _run() -> void:
 	c.setup(d2, lk2, s2)
 	var dc := c.digest(whole)
 	_ok(dc != da, "another seed gives other fauna (%s)" % dc)
+	c = null
+	lk2.wait()                             # join the second look's map workers now, not at exit
+	lk2 = null
+	d2 = null
 	# ---- 2, 3 over every cell of the valley
 	var per_biome := {}
 	var ground_n := 0
@@ -226,6 +230,8 @@ func _run() -> void:
 	ai_off.teardown()
 	ai_off.free()
 	off_w.queue_free()
+	for f6 in 10:
+		await process_frame
 	print("BIOME FAUNA: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
