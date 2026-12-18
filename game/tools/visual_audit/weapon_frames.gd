@@ -56,15 +56,20 @@ func _valley_shots() -> void:
 func _all_kits(tag: String) -> void:
 	for tier: String in _tiers.split(",", false):
 		for kit: String in _kits.split(",", false):
-			var p := kit.split("+")
+			# bow/kite_shield: the bow with a kite shield in the other slot (carried slung on the back)
+			var carry := kit.get_slice("/", 1) if kit.contains("/") else ""
+			var p := kit.get_slice("/", 0).split("+")
 			var shield := p[1] if p.size() > 1 else ""
 			var slot := 1 if shield != "" else 2
-			_lv.call("action_equip_weapon_in_slot", 3 - slot, "flanged_mace", "steel", "")
+			if carry != "":
+				_lv.call("action_equip_weapon_in_slot", 3 - slot, "arming_sword", "steel", carry)
+			else:
+				_lv.call("action_equip_weapon_in_slot", 3 - slot, "flanged_mace", "steel", "")
 			_lv.call("action_select_weapon_slot", 3 - slot)
 			_lv.call("action_equip_weapon_in_slot", slot, p[0], tier, shield)
 			_lv.call("action_select_weapon_slot", slot)
 			await _seconds(0.7)
-			await _one(kit.replace("+", "_") + ("" if tier == "steel" else "_" + tier) + tag, p[0], shield)
+			await _one(kit.replace("+", "_").replace("/", "_carry_") + ("" if tier == "steel" else "_" + tier) + tag, p[0], shield)
 
 
 func _one(name: String, arch: String, shield: String) -> void:

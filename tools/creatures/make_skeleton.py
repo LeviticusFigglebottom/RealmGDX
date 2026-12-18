@@ -483,7 +483,10 @@ def clips(bones):
     heap = {"body": ([0, 24, 90], [2.2, 3.0, 0.6]), "chest": ([-74, 34, 0], [-1.6, 2.7, 1.2]), "head": ([-10, 22, 5], [-3.6, 6.3, -1.2]),
             "upper_arm_l": ([0, 25, 90], [-0.6, 0.85, -5.6]), "lower_arm_l": ([0, 14, -90], [1.2, 0.95, 6.6]),
             "upper_arm_r": ([-90, 28, 0], [-7.2, 0.85, 0.4]), "lower_arm_r": ([0, -24, -90], [-2.4, 0.95, 4.4])}
-    heap_feet = {"leg_l": [-3.4, 6.2, 3.6], "leg_r": [0.3, 8.2, 2.2]}
+    # The legs folded at the knee in the pelvis' own frame (the feet drawn up toward the hips, forward of them), so they
+    # lie in the pile and not out long beside it: the upper leg folded about a right angle across the lower, which is
+    # drawn up tight. On its side the pelvis turns that fold flat on the floor.
+    heap_feet = {"leg_l": [-3.4, 9.6, 3.0], "leg_r": [0.3, 10.2, 1.4]}
     # Fallen apart: the same pieces thrown wider, the rib cage over on its side, the skull rolled off onto the floor.
     fallen = {"body": ([0, -22, 90], [1.2, 3.0, 1.6]), "chest": ([-86, 58, 0], [-3.2, 2.5, -4.4]), "head": ([8, 75, 82], [-6.6, 2.3, 2.6]),
               "upper_arm_l": ([0, 60, 90], [4.6, 0.85, -6.4]), "lower_arm_l": ([-90, -70, 0], [7.4, 0.95, 5.2]),

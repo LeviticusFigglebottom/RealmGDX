@@ -5,6 +5,76 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round nine (2026-12-18)
+
+### The vault's cut material (the Lead's split: scenes the material, combat-feel the mount)
+- `dungeon.gd` reads the view in force every frame: `use_interior_view(v)` if one was given, else the hero controller's
+  `interior` (the view combat-feel's `vault_fight._mount_feel` sets). Its `cut`, `hero` and `foe` drive the vault voxel
+  shader's own CanopyFade test (`shaders/canopy_cut.gdshaderinc`, the interior's 0.45-0.75 m radius, nothing at or below
+  his feet + 0.15 m). The vault keeps `voxel.gdshader`; its lit parts (flames, lamp glass) move to
+  `scenes/dungeon/vault_glow_cut.gdshader` (voxel_glow's look plus the same test). No view, or the view's cut at 0
+  (first person, aiming, a hand-held camera): `canopy_cut` stays 0. Shadows are cast whole. `vault_fight.gd` untouched.
+- Combat-feel's fd177ba2 (the vault's hooks and indoor lens, skeleton_risen mapped) is merged into this branch.
+- **What his own lens does with posts:** `scenes_lane_frames.gd cut_ab` found 364 hall spots where a post stands between
+  a lens 3.2 m back and his chest, and tried 240 of them through the controller. In 125 the lens drew into his own view
+  (a post or wall close behind him); in the rest it stood clear of the post. So with combat-feel's lens the post never
+  stood across him; the cut is shown on a hand-placed lens behind a post (where round eight's lens stood), with a view
+  whose cut is forced to 1: `r9_vault_cut_01_post_hides_hero_cut_held_off` (the post fills the middle, only his shield
+  rim shows) and `r9_vault_cut_02_post_cut_on` (a hero-shaped column of the post dithered away, the hero whole).
+- **View off, before against after:** the same hand-held lens with no view on the controller (`enter_interior(null)`,
+  `canopy_cut` 0), three frames in a row: as now, as before (the glow surfaces back on `voxel_glow.gdshader`; the voxel
+  shader itself is unchanged), as now again. Pixels differing by more than 8 of 255: before against either "now"
+  0.26% and 0.23%; the two "now" frames against each other 8.96% (dust motes, flames and the idle hero move between
+  frames). So before and after match within the frame-to-frame noise. (Not committed as frames: they show the same
+  picture as `r9_vault_cut_01`.)
+- Gates: `test_vault_interior_cut` 8/8 (new: the vault's own shader, cut 0 with no view, the view's cut/hero/foe/radius
+  in, the floor kept, 0 again out).
+
+### The vault fight, retaken with skeleton_risen on his own lens
+`scenes_lane_frames.gd vault_fight` now uses the hero's own third-person lens (snapped, turned 0.45 rad round him so
+he does not stand in front of his foe); `hand_lens` keeps round eight's.
+- `r9_vault_01_bones_before_seal`: he stands 2 m off a heap; the heap lies behind the hall's stone pillar and shows
+  through the pillar's cut (dithered). The heap reads poorly: the turn put the pillar on the lens side.
+- `r9_vault_04_risen`: the mailed skeleton with its axe raised over his shoulder.
+- `r9_vault_05_blow_lands`: the blade in a skeleton at his right; a second standing beyond.
+- `r9_vault_06_falling_apart`: the bones across the floor at his feet, a third skeleton standing by the pillar.
+- `r9_vault_07_reassembled`: weak: the reassembled skeleton is small and far, behind the reliquary.
+- `r9_vault_08_last_down`: the last heap at his feet by the font.
+- `r9_vault_09_seals_continue`: the altar at 2 of 5 seals (the altar hidden behind him).
+- The strip named him "Delver Slot 0" (traps, the alcove); in a player's session it is now the created hero's name
+  (`_delver_name`; the hazards and alcove take a name given on a second registration; checked headless: both read
+  "Edda Thornwood"). The reliquary's puzzle engine is not changed. Not seen on the GPU after the fix.
+  The trap lines are still in brackets ("[... suffers trap impact (-22 HP)]"): not changed.
+
+### The hamlet at noon and dusk (GPU)
+`scenes_lane_frames.gd hamlet_hours`: the green from four sides near and far at 12:00 and 19:24, and all 50 residents
+checked against the voxels: 0 at either hour with no floor under them or chest or hips in a wall. Frames
+`r9_hamlet_noon_green`, `r9_hamlet_noon_far`, `r9_hamlet_dusk_green`, `r9_hamlet_dusk_far`. Nothing floating and no
+z-fighting seen. Seen and not fixed: at dusk a child stands in the forge's fire by the green (`r9_hamlet_dusk_green`,
+centre right); the whole village gathers on the green at dusk (dense, but its schedule).
+
+### Far residents pose fewer nodes (people's answer)
+People built `VoxelRig.set_pose_at(pose, dist_m)` (claude/prod-people 62048ebb, not in integration yet). The LOD pass
+now gives each resident its distance (`lod_dist`), and a resident off the full tick past 25 m poses through
+`set_pose_at` when the rig has it (trunk and legs only; no gear or edge follow-ups); without it (this branch today)
+nothing changes. Not measured: it needs the people branch merged; `physics_probe.gd` is the tool for it.
+
+### Gates, round nine (run by name)
+| gate | result |
+|---|---|
+| test_vault_fight | 18/18 |
+| test_vault_interior_cut (new) | 8/8 |
+| test_vault_hero | 11/11 |
+| ws8 vault hud | 3/3 |
+| ws8 dungeon occupants | 11/11 |
+| test_hamlet_resident_lod | 16/16 |
+| valley_interact_pick | 10/10 |
+| inn_interact_pick | 7/7 |
+| wave10 dungeon alcove | 38/38 |
+| wave8 dungeon hazards | 38/38 |
+
+Skipped: the whole suites; the combat-feel gates (their merged branch is unchanged here).
+
 ## Round seven (2026-12-17)
 
 ### One interact rule for the whole game
