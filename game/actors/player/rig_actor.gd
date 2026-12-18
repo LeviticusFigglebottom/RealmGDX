@@ -1037,9 +1037,7 @@ func _edge_roll() -> void:
 		var mine := ang if _edge_side > 0 else other
 		var theirs := other if _edge_side > 0 else ang
 		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
-		# Round nine (the lead: the sword changed edge one tick before the peak, ticks 66-67): the edge may change only while
-		# the roll is still coming on (w < 0.5); once the cut is live it keeps the edge it leads with to the end.
-		if w < 0.5 and left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
+		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
 			_edge_side = -_edge_side
 			mine = theirs
 		ang = mine
