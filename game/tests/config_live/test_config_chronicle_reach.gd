@@ -12,6 +12,20 @@ const JK := preload("res://core/journey_knobs.gd")
 const YEARS := 20
 const SEED := 7
 
+## Context-gated Chronicle knobs whose C++ branches require a specific world generator, preset, or scale
+## to exercise (still compared against the exact same context with the knob left at default).
+const CONTEXT_OVERRIDES := {
+	"world.river_density": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"world.lake_density": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"world.wilderness_share": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"politics.diplomacy_rate": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"politics.government_mix": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"politics.revolt_response": {"preset": "old_empire", "base": {"world.generator": "v2"}},
+	"politics.colony_founding": {"preset": "frontier_colonies", "base": {}},
+	"combat.autoresolve_variance": {"preset": "shattered_provinces", "base": {"politics.war_frequency": "constant"}},
+	"perf.notable_budget": {"preset": "old_empire", "base": {"people.notable_density": 3.0}},
+}
+
 
 func _initialize() -> void:
 	var u = U.new("config_chronicle_reach")
@@ -19,7 +33,8 @@ func _initialize() -> void:
 	var defs := {}
 	for kd: Dictionary in schema.get("knobs", []):
 		defs[String(kd["key"])] = kd
-	var base := _grow({})
+	var base_cache := {}
+	var base := _grow_ctx("old_empire", {}, base_cache)
 	u.check(not base.is_empty(), "the default Chronicle grows", "")
 	if base.is_empty():
 		quit(u.finish())
@@ -37,10 +52,16 @@ func _initialize() -> void:
 			u.check(false, "%s has a far value to try" % key, kd.get("default"))
 			continue
 		tried += 1
+		var ctx: Dictionary = CONTEXT_OVERRIDES.get(key, {"preset": "old_empire", "base": {}})
+		var preset := String(ctx["preset"])
+		var base_ov: Dictionary = ctx["base"]
+		var ctx_base := _grow_ctx(preset, base_ov, base_cache)
 		var hit: Variant = null
 		for alt: Variant in alts:
-			var fp := _grow(JK.chronicle_sets({key: alt}))
-			if not fp.is_empty() and fp != base:
+			var merged := base_ov.duplicate()
+			merged[key] = alt
+			var fp := _grow(JK.chronicle_sets(merged), preset)
+			if not fp.is_empty() and fp != ctx_base:
 				hit = alt
 				break
 		if hit == null:
@@ -61,21 +82,37 @@ func _initialize() -> void:
 	quit(u.finish())
 
 
+func _grow_ctx(preset: String, base_ov: Dictionary, cache: Dictionary) -> String:
+	var ckey := preset + "|" + JSON.stringify(base_ov)
+	if cache.has(ckey):
+		return String(cache[ckey])
+	var fp := _grow(JK.chronicle_sets(base_ov), preset)
+	cache[ckey] = fp
+	return fp
+
+
 ## A Chronicle grown with `sets` (key -> JSON text) for YEARS years, as the text of what a player can read of it.
-func _grow(sets: Dictionary) -> String:
+func _grow(sets: Dictionary, preset: String = "old_empire") -> String:
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	ch.set_threads(2)
-	if not bool(ch.create_with(DataRoot.preset_path("old_empire"), SEED, DataRoot.schema_path(), sets)):
+	if not bool(ch.create_with(DataRoot.preset_path(preset), SEED, DataRoot.schema_path(), sets)):
 		print("create_with failed: ", ch.get_error(), " ", str(sets))
 		return ""
 	ch.run_years(YEARS)
+	var provs: Array = ch.get_provinces()
+	var anim_summary: Array = []
+	for pv: Dictionary in provs:
+		var ids: PackedInt64Array = ch.animals_at(int(pv["id"]))
+		for aid: int in ids:
+			var a: Dictionary = ch.animal(aid)
+			anim_summary.append([int(aid), int(a.get("count", 0))])
 	var parts: Array = [ch.event_count(), ch.get_date(), ch.get_summary(), ch.get_settlements(), ch.get_realms(),
-		ch.get_notables(0), ch.get_active_caravans(), ch.get_provinces(), ch.events_since(0, 0.0, false)]
+		ch.get_notables(0), ch.get_active_caravans(), provs, ch.events_since(0, 0.0, false), anim_summary]
 	return str(parts).sha256_text()
 
 
 ## Values to try against the default: both edges of the tried range, every other allowed option, a smaller or
-## different set, a far integer range, another seed.
+## different set, a far integer range, a skewed weight map, another seed.
 static func far_values(kd: Dictionary) -> Array:
 	var t := String(kd.get("type", ""))
 	var def: Variant = kd.get("default")
@@ -107,6 +144,13 @@ static func far_values(kd: Dictionary) -> Array:
 			if rng.size() == 2:
 				out.append([int(rng[1]), int(rng[1])])
 				out.append([int(rng[0]), int(rng[0])])
+		"weights":
+			var dom: Array = kd.get("domain", [])
+			if dom.size() >= 2:
+				var d := {}
+				for i in dom.size():
+					d[dom[i]] = 10 if i == dom.size() - 1 else 0
+				out.append(d)
 		"seed":
 			out.append("12345")
 	return out

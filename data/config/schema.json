@@ -365,7 +365,7 @@
         0.3,
         2.0
       ],
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "world.lake_density",
@@ -385,7 +385,7 @@
         0.2,
         2.0
       ],
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "world.climate",
@@ -534,8 +534,7 @@
         0.1,
         0.7
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "world.dungeon_density",
@@ -1638,8 +1637,7 @@
         0.3,
         2.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "politics.revolt_response",
@@ -1659,8 +1657,7 @@
         0.3,
         2.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "politics.policy_churn",
@@ -1777,7 +1774,7 @@
         0.0,
         10.0
       ],
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.independents",
@@ -1814,8 +1811,7 @@
         0.0,
         3.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "factions.guilds",
@@ -2353,8 +2349,7 @@
       ],
       "unit": "days",
       "divides": 360,
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "time.start_season",
@@ -2928,8 +2923,7 @@
         0.3,
         2.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "content.gore",
@@ -3805,8 +3799,7 @@
         500,
         20000
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "perf.max_settlements",
@@ -5341,8 +5334,7 @@
         0.0,
         3.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "player.farm_variance",
