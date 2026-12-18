@@ -291,9 +291,11 @@ def mail():
         "finish": {"mail": {"grain": 0.1, "streak": 0, "top": 0.08, "under": 0.3, "edge": 0.0}},
         "colors": {"mail": "#3b3e44", "ring": "#6c7078", "mail_deep": "#1d1e21", "rust": "#6a4a34", "rust_deep": "#43301f"},
         "paint": [
-            # rings: a fine dark weave with a pale glint on each
-            {"color": "mail_deep", "a": 0.75, "parts": every, "spots": {"scale": 0.3, "min": 0.5, "seed": 1, "kind": "cells"}},
-            {"color": "ring", "a": 0.55, "parts": every, "spots": {"scale": 0.3, "min": 0.72, "seed": 2, "kind": "cells"}},
+            # rings: rows of dark iron rings two texels across, each row set over by half a ring; a dark gap under
+            # each ring and a pale glint on its crown, so it reads as a weave and not as noise
+            {"color": "mail_deep", "a": 0.85, "parts": every, "spots": {"scale": 2, "max": 0.25, "kind": "weave"}},
+            {"color": "ring", "a": 0.6, "parts": every, "spots": {"scale": 2, "min": 0.75, "kind": "weave"}},
+            {"color": "mail_deep", "a": 0.35, "parts": every, "spots": {"scale": 0.6, "min": 0.62, "seed": 1}},
             # rust where water sat: the hems, and round the tears
             {"color": "rust", "a": 0.8, "parts": ["hauberk"], "y": [0, 14.4], "soft": 1.2, "spots": {"scale": 1.0, "min": 0.42, "seed": 17}},
             {"color": "rust_deep", "a": 0.8, "parts": ["hauberk"], "y": [0, 13.0], "soft": 0.8, "spots": {"scale": 0.7, "min": 0.52, "seed": 18}},
