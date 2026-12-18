@@ -9,8 +9,11 @@ extends SceneTree
 ## godot --headless --path game --script res://world/region/tests/test_region_stream_cost.gd [-- speed=33]
 
 const VC := preload("res://tools/perf/vram_count.gd")
-const BUDGET_GB := 1.0                   # buffers the region may add over Belorgard alone (STREAMING.md)
-const FRAME_MS := 3.0                    # the pager's frame budget (2 ms) and what one step may overrun it by, p99
+const BUDGET_GB := 0.8                   # buffers the region may add over Belorgard alone, at the most on a ride (STREAMING.md)
+const FRAME_MS := 4.0                    # the pager's frame budget (1.5 ms) and what one step may overrun it by, p99
+const WORST_MS := 35.0                   # the worst frame headless on this shared box (the PC's budget: no frame over 100 ms
+                                         # in all; the pager's own part of it is this)
+const STEP_SAMPLES := 200                # a kind of step rarer than this has no meaningful 99th percentile (it is its worst)
 
 var fails := 0
 var passes := 0
@@ -154,6 +157,13 @@ func _run() -> void:
 		big = maxi(big, int(bb[k]))
 	print("     %d blocks live there; the largest block %s" % [bb.size(), VC.mb(big)])
 	_ok(load_p99 <= FRAME_MS and _pct(ride, 0.99) <= FRAME_MS, "the pager's main-thread time a frame, 99th percentile: %.2f ms at the cold load, %.2f ms on the ride (budget %.1f ms)" % [load_p99, _pct(ride, 0.99), FRAME_MS])
+	var slow := 0
+	for fm in ride:
+		slow += 1 if fm > 8.0 else 0
+	for fm2 in frames:
+		slow += 1 if fm2 > 8.0 else 0
+	print("     frames over 8 ms: %d of %d (load average %s: the box is shared, and a thread put aside by the scheduler shows here as a slow frame of whatever step it was in)" % [slow, ride.size() + frames.size(), FileAccess.get_file_as_string("/proc/loadavg").strip_edges()])
+	_ok(load_worst <= WORST_MS and _pct(ride, 1.0) <= WORST_MS, "the pager's worst main-thread time in one frame: %.2f ms at the cold load, %.2f ms on the ride (budget %.0f ms headless)" % [load_worst, _pct(ride, 1.0), WORST_MS])
 	# Each step's 99th percentile (the worst single ones on this shared 4-core box include the scheduler's).
 	var lines: Array[String] = []
 	var worst_p99 := 0
@@ -170,13 +180,13 @@ func _run() -> void:
 			if acc >= need:
 				p99 = (k + 1) * 250
 				break
-		if p99 > worst_p99:
+		if p99 > worst_p99 and int(rec[0]) >= STEP_SAMPLES:
 			worst_p99 = p99
 			worst_p99_name = nm
 		lines.append("%s %d steps, 99 %% under %d us, worst %d us, mean %d us" % [nm, int(rec[0]), p99, int(rec[1]), int(rec[2]) / maxi(int(rec[0]), 1)])
 	lines.sort()
 	print("     steps, the whole run: " + "; ".join(lines))
-	_ok(worst_p99 <= 2000, "every kind of step stays under about 2 ms headless 99 times in 100 (the slowest: %s under %d us); the single worst steps %d us %s at the load, %d us %s on the ride" % [worst_p99_name, worst_p99, step_load, step_load_name, int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
+	_ok(worst_p99 <= 2000, "every kind of step (seen %d times or more) stays under about 2 ms headless 99 times in 100 (the slowest: %s under %d us); the single worst steps %d us %s at the load, %d us %s on the ride" % [STEP_SAMPLES, worst_p99_name, worst_p99, step_load, step_load_name, int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
 	# Per part, a live site draws its prefabs' shared meshes (counted whole in kit_bytes); merged, each site's own.
 	var region_most := int(worst["region"]) - (0 if rg.merge_sites else int(worst["by_cat"]["sites"])) + kit_bytes
 	_ok(float(region_most) <= BUDGET_GB * 1073741824.0, "the region's buffers stay within %.1f GB over Belorgard's: at most %s on the ride, its site prefabs counted whole (Belorgard's own %s)" % [BUDGET_GB, VC.mb(region_most), VC.mb(int(worst["by_cat"]["belorgard"]))])

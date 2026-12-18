@@ -21,7 +21,7 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
-var frame_budget_us := 2000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+var frame_budget_us := 1500         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
@@ -133,9 +133,13 @@ var _up_batch: Array = []             # this frame's uploads
 var _up_task := -1                    # the last frame's uploads, at work on a worker
 const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
+# Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
+# (a stall on a real card, a copy headless), so one a frame and nothing after it.
+const _LAST: Array[StringName] = [&"_step_site_read"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
 var _free_task := -1
+var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
@@ -360,6 +364,9 @@ func _exit_tree() -> void:
 	if _free_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_free_task)
 		_free_task = -1
+	for dt in _drop_tasks:
+		WorkerThreadPool.wait_for_task_completion(dt)
+	_drop_tasks.clear()
 	for nd: Node in _unhung:
 		if is_instance_valid(nd):
 			nd.free()
@@ -475,6 +482,10 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 
 func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
+	for k in range(_drop_tasks.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
+			WorkerThreadPool.wait_for_task_completion(_drop_tasks[k])
+			_drop_tasks.remove_at(k)
 	var building := 0
 	var next: Page = null
 	var next_d := FIELD_M
@@ -496,8 +507,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			next = pg
 			next_d = d
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
+			# Its last reference let go on a worker: a page field's arrays are tens of megabytes to give back.
+			var hold := [pg.field]
 			pg.field = null
 			pg.ready = false
+			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
 	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
 	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
@@ -505,15 +519,19 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	# own groups need.
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
-		next.field = RegionPageField.new()
-		next.field.setup_page(design, next.id, seed_val, use_native)
 		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
+
+
+## A page's field, made and set up on its task: the main thread sees it only once the task is done (page_field
+## answers for a ready page only, and the wants skip a page whose task runs).
 
 
 ## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), then the
 ## cells.
 func _page_task(pg: Page) -> void:
-	var f := pg.field
+	var f := RegionPageField.new()
+	f.setup_page(design, pg.id, seed_val, use_native)
+	pg.field = f
 	for sz in range(-1, 2):
 		for sx in range(-1, 2):
 			var side := Vector2i(sx, sz)
@@ -623,12 +641,14 @@ func _run_steps(t0: int) -> void:
 	while true:
 		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
 			return
-		if not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]):
+		if not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
 			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
 			ran += 1
+			if mstep.get_method() in _LAST:
+				return
 			continue
 		if _commit.is_empty():
 			return
