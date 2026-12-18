@@ -100,10 +100,10 @@ const DRAWS := {
 ## is the moment of contact. Two-handed: the fists rise into view, the head falls through it.
 const SWINGS := {
 	&"one": {
-		&"right_wind": {fist = [1.08, 0.46, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
+		&"right_wind": {fist = [0.98, 0.46, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
 		&"right_mid": {fist = [0.74, 0.78, 0.50], blade = Vector3(-0.64, 0.38, -0.67), fore = Vector3(0.45, -0.70, 0.55)},
 		&"right_end": {fist = [0.05, 0.90, 0.50], blade = Vector3(-0.90, -0.10, -0.42), fore = Vector3(0.50, -0.70, 0.50)},
-		&"left_wind": {fist = [-0.06, 0.52, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		&"left_wind": {fist = [0.03, 0.52, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
 		&"left_mid": {fist = [0.34, 0.80, 0.50], blade = Vector3(0.62, 0.38, -0.69), fore = Vector3(0.35, -0.75, 0.56)},
 		&"left_end": {fist = [0.95, 0.90, 0.50], blade = Vector3(0.90, -0.10, -0.42), fore = Vector3(0.35, -0.75, 0.56)},
 		&"overhead_wind": {fist = [0.70, 0.04, 0.50], blade = Vector3(0.05, 0.86, 0.45), fore = Vector3(0.40, -0.70, 0.60)},
@@ -141,6 +141,20 @@ const SWINGS := {
 		&"overhead_wind": {fist = [0.66, 0.46, 0.70], blade = Vector3(-0.05, 0.85, -0.50), fore = FORE},
 	},
 }
+
+## Swing keys of single weapons. The overhead of the war hammer and of the halberd comes down from the right and not
+## straight at the eye: their heads are narrow from in front, and only across the view can hammer, beak and blade be told apart.
+const FROM_THE_RIGHT := {
+		&"overhead_wind": {fist = [0.88, 0.18, 0.46], blade = Vector3(0.52, 0.66, 0.54), fore = Vector3(0.26, -0.86, 0.44)},
+		&"overhead_mid": {fist = [0.74, 0.62, 0.46], blade = Vector3(-0.46, 0.50, -0.73), fore = Vector3(0.32, -0.82, 0.47)},
+		&"overhead_end": {fist = [0.36, 0.90, 0.50], blade = Vector3(-0.48, -0.26, -0.84), fore = Vector3(0.40, -0.62, 0.68)},
+}
+## A dagger is too short to reach into the view from a fist beyond its edge, as a sword does: its fist stays in view.
+const SHORT := {
+		&"right_wind": {fist = [0.93, 0.44, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
+		&"left_wind": {fist = [0.09, 0.50, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+}
+const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT}
 
 ## The lowest place of the way back to the hold, along the bottom of the view.
 const HOMEWARD := {
@@ -253,6 +267,7 @@ static func key(kit: StringName, tail: StringName, length: float, item := &"", f
 		row = (SWINGS.two if two else SWINGS.one).get(tail, {})
 	if row.is_empty():
 		return {}
+	row = (ITEM_SWINGS.get(item, {}) as Dictionary).get(tail, row)
 	var out := lay(row, length)
 	if AWAY.has(item) and not row.has("edge"):
 		# one working side: it goes first, from the coil to the end of the arc

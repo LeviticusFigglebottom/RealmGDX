@@ -19,6 +19,8 @@ var _only: PackedStringArray = ["sword", "axe", "bow"]
 var _lv: Node
 var _n := 0
 var _dir := ""
+var _view := &"fp"                  # view=tp films the same from behind the hero
+var _extras := false                # also: changing weapons both ways, and the weapon distance setting at its far end
 var _shots := true                  # false hides what the player has shot, to tell it from the weapon in his hand
 
 
@@ -30,6 +32,10 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a == "shots=0":
 			_shots = false
+		elif a == "view=tp":
+			_view = &"tp"
+		elif a == "extras=1":
+			_extras = true
 	_main.call_deferred()
 
 
@@ -71,7 +77,7 @@ func _main() -> void:
 		world.call("teleport_player", a, Vector3(SPOT.x, float(world.call("ground_y_at", SPOT.x, SPOT.y)) + 0.4, SPOT.y))
 		_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
 		_lv.call("action_select_weapon_slot", 2)
-		pc.set_view(&"fp")
+		pc.set_view(_view)
 		pc.cam_yaw = -PI * 0.5
 		pc.cam_pitch = -0.04
 		await _wait(60)
@@ -109,5 +115,49 @@ func _main() -> void:
 			await _film("blocked", 20)
 			a.fsm.set_block(false)
 			await _film("rest", 15)
+		if _extras:
+			await _film_extras(pc, a, kit)
 		print("film %s: %d frames" % [kit, _n])
 	quit()
+
+
+## Changing weapons (the one in hand is put away, the next is drawn), then the setting camera.fp_weapon_distance: the
+## settings window with its row, and the same hold and cut with the hands set back as far as the setting goes.
+func _film_extras(pc: PlayerController, a: RigActor, kit: String) -> void:
+	var other := "great_dane_axe" if KITS[kit][0] != "great_dane_axe" else "arming_sword"
+	_lv.call("action_equip_weapon_in_slot", 1, other, "steel", "")
+	await _wait(5)
+	_lv.call("action_select_weapon_slot", 1)
+	await _film("change", 30)
+	_lv.call("action_select_weapon_slot", 2)
+	await _film("change", 30)
+	var key := "camera.fp_weapon_distance"
+	var sw: Control = (load("res://ui/settings_window.gd") as GDScript).new()
+	root.add_child(sw)
+	sw.call("setup", _lv.get("prefs_store"), int(_lv.get("local_slot")), {"scene": _lv, "persist": false})
+	sw.call("open", "display")
+	await _wait(3)
+	var row: Dictionary = (sw.get("_rows") as Dictionary).get(key, {})
+	for v: Variant in row.values():
+		if v is Control and (v as Control).focus_mode != Control.FOCUS_NONE:
+			(v as Control).grab_focus()
+	await _film("setting", 2)
+	sw.call("_write", key, 1.0)
+	sw.call("_refresh_row", key)
+	sw.call("_after_change", key, 1.0)
+	await _film("setting", 2)
+	sw.call("close")
+	sw.queue_free()
+	await _film("far", 12)
+	a.vitals.stamina = a.vitals.max_stamina
+	a.fsm.begin_attack(&"right", false, false)
+	for i in 90:
+		await _film("far", 1)
+		if not a.fsm.is_attack():
+			break
+	a.fsm.set_block(true)
+	await _film("far", 20)
+	a.fsm.set_block(false)
+	pc.vm.set_distance(0.0)
+	(_lv.get("prefs_store") as ClientPrefsStore).set_pref(int(_lv.get("local_slot")), key, 0.0)
+	await _wait(10)

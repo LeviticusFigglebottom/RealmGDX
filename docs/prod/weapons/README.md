@@ -67,4 +67,27 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 - **Two-handers, wind-up of the right cut: the left upper arm runs through the chest** and the forearm comes out at the breastbone, all five weapons. `test_shoulder_attach` does not see it (it measures the shoulder joint only). The upright carry at rest has the same fault. Combat-anim has both; the owner's pictures wait for them. The two-handers' sheets here show the wind-up fault.
 - The hero stands with a polearm level, ready, whenever he is armed; the upright carry shows on people who are not alert and on him only while he sprints (combat-anim's README, round four). In first person the level hold shows a small head, edge on.
-- In first person the two-handers leave the view at the follow-through.
+
+## First person (owner's direction of 2026-12-17: handled as in Skyrim)
+
+The weapons lane owns first person: where things are held, how they are swung, the hands. Third person is combat-anim's.
+
+- **Holds and swings are written as they are seen**, in `game/rig/rig_view_stances.gd` (`ViewStances`): the fist and the weapon's end as fractions of the view, per kit (one hand, shield, dagger, two hands, polearm, staff, bow). `GUARDS` and `ITEM_SWINGS` hold what one weapon does differently (short hafts on guard; the war hammer's overhead comes down from the right). `ViewModel` (`game/rig/view_model.gd`) samples them on the body's own clock, so the moment of contact and the reach are the body's.
+- **Rules the rows follow.** Nothing covers the middle at rest. A weapon with one working side turns it away from the player (`AWAY`) and leads with it in a cut. A cut can be followed at 30 frames a second: the end of the wind-up brings the blade into the corner of the view, the follow-through stays in view, the return runs along the bottom with the hand first. An empty off hand is not shown in a blow. The war hammer lands light blows with the hammer (the item's +Z) and heavy ones with the beak.
+- **Hands** are `HandMesh` (`game/rig/figure/hand_mesh.gd`), the same sculpted hands the body has; headless runs switch sculpted figures off, so a test that judges first person must set `FigureModel.enabled = true` (the three below do). The forearm leaves the hand's line by no more than `ViewModel.WRIST_MAX`.
+- **The swing ribbon** (`weapon_trail_vfx.gd`) is laid out through `ViewModel.seen_at` while its `lens` is set: the hands are drawn with a field of view of their own, so a world effect on the blade has to be moved to where the blade is seen.
+- **The arrow** is drawn leaving the bow (`RangedArrowProjectile.show_from`) and joins its true path within 6 m; the shot itself is still solved from the chest.
+- **Changing weapons:** the one in hand goes back to the hip or the back (`SHEATHE_T`), then the next is drawn (`DRAW_T`).
+- **The setting** `camera.fp_weapon_distance` (0 to 1) sets the hands back from the eye; its far end is `data/combat/view_framing.json`, which a pack may change.
+- **The spear** leads its simple chain with the thrust in both views (`RigActor._chain_family`).
+
+Checks, each of which has been shown a planted fault and caught it:
+
+| Test | What it judges |
+|---|---|
+| `game/rig/tests/test_viewmodel_coverage.gd` | share of the screen at rest, relaxed and on guard; the clear circle; the aim point; that the sculpted hands are in |
+| `game/rig/tests/test_hand_grip.gd` | handle in the fist; wrists every tick, first person (75 degrees at rest, 80 in a blow) and third |
+| `game/rig/tests/test_weapon_fit.gd` | grip, edge to motion, guard, bow, in both views |
+| `game/rig/tests/test_fp_ribbon.gd` | the ribbon on the drawn blade (2 cm); the war hammer's faces; the spear's first simple blow |
+
+Films and sheets: `game/tools/visual_audit/fp_film.gd` (`only=`, `view=tp`, `extras=1` for the weapon change and the setting, `shots=0` hides what was shot) and `weapon_sheet.gd` with `eyes=1`.
