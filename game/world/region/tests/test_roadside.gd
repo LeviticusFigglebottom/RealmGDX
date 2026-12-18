@@ -222,6 +222,16 @@ func _gates(rs: RegionRoadside) -> void:
 		var arm_roads := {}
 		for a: Dictionary in it["arms"]:
 			arm_roads[String(a["road"])] = true
+			if String(a["ref"]).begins_with("poi_"):
+				# A place of interest on or beside the arm's road (docs/cloud/l/POIS.md, roadside.json poi_names).
+				var site := {}
+				for st: Dictionary in rs.design.sites:
+					if String(st["id"]) == String(a["ref"]):
+						site = st
+				var on_road := not site.is_empty() and (String(site.get("road", "")) == String(a["road"]) or SettlementPlanner.poly_dist(site["pos"], rs.road_poly[String(a["road"])]) <= 30.5)
+				if not on_road or float(a["dist_m"]) <= 0.0 or float(a["dist_m"]) > SettlementPlanner.poly_len(rs.road_poly[String(a["road"])]) + 0.5:
+					bad.append("%s arm to %s off its road" % [n, a["ref"]])
+				continue
 			if bool(a["far"]) or not rs.places.has(String(a["ref"])):
 				if not String(a["ref"]).begins_with("edge_") and not String(a["ref"]).begins_with("site_"):
 					bad.append("%s arm to %s" % [n, a["ref"]])

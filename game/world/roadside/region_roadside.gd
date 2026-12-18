@@ -408,7 +408,9 @@ func say_distance(m: float, cul: String) -> String:
 		txt += "½"
 	elif frac >= 0.24:
 		txt += "¼"
-	return "%s %s" % [txt, String(culture_style(cul).get("unit", ""))]
+	var st := culture_style(cul)
+	var word := String(st.get("unit_one", st.get("unit", ""))) if r <= 1.0 else String(st.get("unit", ""))    # "1 furlong", "½ league"
+	return "%s %s" % [txt, word]
 
 
 ## A count in a culture's numerals (arabic | roman | tally).
@@ -534,8 +536,49 @@ func arms_at(n: String) -> Array:
 				var far := bestn.begins_with("edge_")
 				var at := ep + ep.normalized() * 40.0 if far else ep
 				ents = [{"place": names.name_at(at.x, at.y), "ref": bestn, "dist_m": bd, "far": far}]
+		ents.append_array(_poi_entries(rid, from_start))
 		out.append({"road": rid, "dir": dir, "entries": ents})
 	return out
+
+
+## Places of interest along road `rid` that an arm may name too (roadside.json signposts.poi_names, by kind and
+## state; docs/cloud/l/POIS.md): a road post on the road itself, or a place within signposts.poi_road_m of it; the
+## nearest signposts.pois_per_arm, with their distance along the road from the post's end.
+func _poi_entries(rid: String, from_start: bool) -> Array:
+	var names_by: Dictionary = _v("signposts.poi_names", {})
+	if names_by.is_empty() or not road_poly.has(rid):
+		return []
+	var poly: PackedVector2Array = road_poly[rid]
+	var cum: PackedFloat64Array = road_cum[rid]
+	var l := cum[cum.size() - 1]
+	var reach := float(_v("signposts.poi_road_m", 30.0))
+	var out: Array = []
+	for st: Dictionary in design.sites:
+		var k := String(st["kind"])
+		if not k.begins_with("poi_") or not names_by.has(k.substr(4)) or not st.has("poi"):
+			continue
+		var p: Vector2 = st["pos"]
+		var best := INF
+		var bs := 0.0
+		for q in range(1, poly.size()):
+			var a := poly[q - 1]
+			var ab := poly[q] - a
+			var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			var d := p.distance_to(a + ab * t)
+			if d < best:
+				best = d
+				bs = float(cum[q - 1]) + ab.length() * t
+		if String(st.get("road", "")) != rid and best > reach:
+			continue
+		var dm := bs if from_start else l - bs
+		if dm < float(_v("signposts.poi_min_m", 25.0)):
+			continue
+		var nm: Dictionary = names_by[k.substr(4)]
+		var txt := String(nm.get(String((st["poi"] as Dictionary).get("state", "")), nm.get("_", "")))
+		if txt != "":
+			out.append({"place": txt, "ref": String(st["id"]), "dist_m": dm, "far": false, "poi": true})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist_m"]) < float(b["dist_m"]))
+	return out.slice(0, int(_v("signposts.pois_per_arm", 1)))
 
 
 func _is_end(nid: String) -> bool:

@@ -144,4 +144,4 @@ for a minute and a pedlar or patrol passes.
   digest with the region on is f37e314f55ec0a2d, as before.
 - No interact prompt for graves (the epitaph is on the item, `epitaph`), nor barks from travellers yet.
 - Travellers walk through each other and through a player (no avoidance), and do not stop at milestones or posts.
-- Cultures' unit words are short nouns in data; plurals are not inflected ("1 rast").
+- Cultures' unit words are short nouns in data; `unit_one` (optional) is the word for one or less ("1 furlong", "½ league"); styles with an invariant word ("mi", "rast") leave it out.

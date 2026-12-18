@@ -2033,6 +2033,231 @@ func sym_signboard(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) ->
 	c.take(x, z, 0.8, 0.3)
 
 
+# ------------------------------------------------------------------ the dead and the remembered (round two)
+
+## Scorched ground: overlapping blots of char and ash one voxel deep, where a fire or a fight burned (no take: things
+## may lie on it).
+func sym_scorch(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var r := _f(p, "r", 2.0) * Canvas.INV
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	for b in c.rint(2, 4):
+		var a := c.rrange(0.0, TAU)
+		var off := c.rrange(0.0, r * 0.45)
+		var bi := ci + int(cos(a) * off)
+		var bk := ck + int(sin(a) * off)
+		var br := r * c.rrange(0.45, 0.8)
+		c.disc("char" if b % 2 == 0 else "ash", bi, bk, br, c.ground_at(bi, bk), c.ground_at(bi, bk), 1)
+	# A few charred stubs (stakes, a cart's bones) standing out of it.
+	for s2 in c.rint(0, 2):
+		var a2 := c.rrange(0.0, TAU)
+		var si := ci + int(cos(a2) * r * 0.5)
+		var sk := ck + int(sin(a2) * r * 0.5)
+		c.fill("char", si, c.ground_at(si, sk), sk, si, c.ground_at(si, sk) + c.rint(2, 5), sk)
+
+
+## A field of broken arms over radius r: swords standing in the ground, spears leaning or snapped, shields flat or
+## propped, a helm; rusted when the battle is old.
+func sym_weapon_field(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var r := _f(p, "r", 3.0)
+	var n := int(_f(p, "n", 8.0))
+	var role := "rust" if c.state in ["ruined", "abandoned"] else "iron"
+	for q in n:
+		var a := c.rrange(0.0, TAU)
+		var d := r * sqrt(c.r01())
+		var px := x + cos(a) * d
+		var pz := z + sin(a) * d
+		if absf(px) > c.half.x - 0.6 or absf(pz) > c.half.y - 0.6:
+			continue
+		var i := c.vi(px)
+		var k := c.vk(pz)
+		var y0 := c.ground_at(i, k)
+		match int(c.r01() * 6.0):
+			0:      # a sword standing where it fell, cross-guard and grip
+				var lean := 1 if c.r01() < 0.5 else 0
+				c.beam(role, Vector3(i, y0, k), Vector3(i + lean, y0 + 6, k))
+				c.fill(role, i + lean - 2, y0 + 6, k, i + lean + 2, y0 + 6, k)
+				c.fill("timber", i + lean, y0 + 7, k, i + lean, y0 + 8, k)
+			1:      # a spear leaning, its head up
+				var dir := Vector2.from_angle(c.rrange(0.0, TAU))
+				var ln := c.rrange(10.0, 15.0)
+				var top := Vector3(i + dir.x * ln * 0.6, y0 + ln * 0.75, k + dir.y * ln * 0.6)
+				c.beam("timber", Vector3(i, y0, k), top)
+				c.fill(role, int(top.x), int(top.y) + 1, int(top.z), int(top.x), int(top.y) + 2, int(top.z))
+			2:      # a snapped shaft on the ground
+				var dir2 := Vector2.from_angle(c.rrange(0.0, TAU))
+				var ln2 := c.rrange(5.0, 9.0)
+				c.beam("timber", Vector3(i, y0, k), Vector3(i + dir2.x * ln2, y0, k + dir2.y * ln2))
+			3:      # a shield, flat on its face
+				c.disc("plank" if c.r01() < 0.6 else "cloth", i, k, 2.6, y0, y0, 1)
+				c.fill(role, i, y0 + 1, k, i, y0 + 1, k)
+			4:      # a shield propped on its rim
+				c.fill("plank", i - 2, y0, k, i + 2, y0 + 4, k)
+				c.fill(role, i, y0 + 2, k - 1, i, y0 + 2, k - 1)
+			_:      # a helm
+				c.fill(role, i - 1, y0, k - 1, i + 1, y0 + 2, k + 1)
+				c.fill("dark", i - 1, y0 + 1, k + 1, i + 1, y0 + 1, k + 1)
+
+
+## Carrion birds: dark birds on the highest things near (x, z) (a dead tree's crown, a stake, a banner pole) and on the
+## ground by the dead; each a hook point "carrion" for the creatures lane. Not gore: the same at every content.gore.
+func sym_carrion(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var n := int(_f(p, "n", 4.0))
+	var r := _f(p, "r", 4.0) * Canvas.INV
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	for b in n:
+		# The tallest column of a few looked at round the spot.
+		var bi := ci
+		var bk := ck
+		var by := -1
+		for t in 10:
+			var a := c.rrange(0.0, TAU)
+			var d := c.rrange(0.0, r)
+			var ti := clampi(ci + int(cos(a) * d), PoiCanvas.BORDER + 2, c.sx - PoiCanvas.BORDER - 3)
+			var tk := clampi(ck + int(sin(a) * d), PoiCanvas.BORDER + 2, c.sz - PoiCanvas.BORDER - 3)
+			var top := c.vol.get_column_top(ti, tk)
+			if top > by:
+				by = top
+				bi = ti
+				bk = tk
+		var y := maxi(by + 1, c.ground_at(bi, bk))
+		if y + 3 >= c.sy - 1:
+			continue
+		var fx := 1 if c.r01() < 0.5 else -1
+		c.fill("dark", bi, y, bk, bi + fx, y + 1, bk)       # body
+		c.fill("dark", bi + fx * 2, y + 2, bk, bi + fx * 2, y + 2, bk)   # head
+		c.fill("bone", bi + fx * 3, y + 2, bk, bi + fx * 3, y + 2, bk)   # beak
+		c.fill("dark", bi - fx, y + 1, bk, bi - fx, y + 1, bk)           # tail
+		c.hook("carrion", c.at_m(bi, y, bk))
+
+
+## A plague pit or lime pit: a low rim of spoil round a filled hollow, lime white over it, bones showing through
+## (content.gore off: the lime alone), a stain where it seeps.
+func sym_pit(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var r := _f(p, "r", 3.0) * Canvas.INV
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	var y0 := c.ground_at(ci, ck)
+	var n := 14
+	for s2 in n:
+		var a := float(s2) * TAU / float(n) + c.rrange(-0.1, 0.1)
+		c.blob("soil" if s2 % 3 != 0 else "rubble", Vector3(ci + cos(a) * r, y0 - 1, ck + sin(a) * r), Vector3(r * 0.32, c.rrange(2.5, 4.5), r * 0.32), 0.35)
+	c.disc("ash", ci, ck, r * 0.82, y0, y0, 1)
+	if c.state in ["intact", "occupied"]:
+		c.disc("snow", ci, ck, r * 0.55, y0, y0, 1)       # fresh lime
+	if c.gore != "off":
+		for b in c.rint(3, 6):
+			var a2 := c.rrange(0.0, TAU)
+			var d2 := c.rrange(0.0, r * 0.6)
+			var bi := ci + int(cos(a2) * d2)
+			var bk := ck + int(sin(a2) * d2)
+			c.fill("bone", bi - 2, y0 + 1, bk, bi + 2, y0 + 1, bk)
+			if c.r01() < 0.4:
+				c.fill("bone", bi + 2, y0 + 1, bk - 1, bi + 3, y0 + 2, bk + 1)
+		if c.gore == "full":
+			c.disc("stain", ci + int(r * 0.3), ck - int(r * 0.2), r * 0.3, y0 + 1, y0 + 1, 1)
+	c.restand(ci - int(r) - 4, ck - int(r) - 4, ci + int(r) + 4, ck + int(r) + 4)
+	c.take(x, z, r / Canvas.INV + 0.6, r / Canvas.INV + 0.6)
+
+
+## A burial trench: a long low mound of turned earth (fresh soil when the place is kept, grassed over when not),
+## a marker post or stone at each end.
+func sym_trench(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var ln := _f(p, "len", 8.0) * Canvas.INV
+	var w := _f(p, "w", 1.6) * Canvas.INV
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	var along_x := (rot & 1) == 1
+	var y0 := c.ground_at(ci, ck)
+	var fresh := c.state in ["occupied", "intact"]
+	var steps := maxi(int(ln / maxf(w, 1.0)), 2)
+	for t in steps + 1:
+		var o := -ln * 0.5 + ln * float(t) / float(steps)
+		var bc := Vector3(ci + (o if along_x else 0.0), y0 - 1, ck + (0.0 if along_x else o))
+		c.blob("soil" if fresh else "ground", bc, Vector3(w * 0.8 if not along_x else w * 1.1, c.rrange(2.0, 3.5), w * 1.1 if not along_x else w * 0.8), 0.2)
+	for e: float in [-1.0, 1.0]:
+		var mi := ci + int(e * ln * 0.5 + e * 3.0) if along_x else ci
+		var mk := ck if along_x else ck + int(e * ln * 0.5 + e * 3.0)
+		if c.r01() < 0.5:
+			c.fill("timber", mi, c.ground_at(mi, mk), mk, mi, c.ground_at(mi, mk) + 9, mk)
+		else:
+			c.fill("stone", mi - 1, c.ground_at(mi, mk), mk - 1, mi + 1, c.ground_at(mi, mk) + 5, mk + 1)
+	var hx := (ln / Canvas.INV * 0.5 + 0.6) if along_x else w / Canvas.INV
+	var hz := w / Canvas.INV if along_x else (ln / Canvas.INV * 0.5 + 0.6)
+	c.restand(ci - int(hx * Canvas.INV) - 2, ck - int(hz * Canvas.INV) - 2, ci + int(hx * Canvas.INV) + 2, ck + int(hz * Canvas.INV) + 2)
+	c.take(x, z, hx, hz)
+
+
+## A great cairn: a cone of piled stones, rough at its skirt, a standing stone or a post on top; pilgrims' small
+## stones round its foot. Ruined: slumped to one side and lower.
+func sym_great_cairn(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var r := _f(p, "r", 2.4) * Canvas.INV
+	var hv := c.vn(_f(p, "h", 3.0))
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	var y0 := c.ground_at(ci, ck)
+	if c.state == "ruined":
+		hv = int(float(hv) * 0.6)
+	c.cone("rubble", ci, ck, y0, hv, r, r * 0.22)
+	for b in 9:
+		var a := float(b) * TAU / 9.0 + c.rrange(-0.2, 0.2)
+		c.blob("rubble", Vector3(ci + cos(a) * r * 0.85, y0, ck + sin(a) * r * 0.85), Vector3(3.0, 3.0, 3.0), 0.5)
+	if c.state == "ruined":
+		var a3 := c.rrange(0.0, TAU)
+		c.blob("rubble", Vector3(ci + cos(a3) * r * 1.2, y0, ck + sin(a3) * r * 1.2), Vector3(r * 0.5, 4.0, r * 0.5), 0.5)
+	else:
+		var top := y0 + hv
+		if c.r01() < 0.5:
+			c.fill("stone", ci - 1, top - 1, ck - 1, ci + 1, top + 8, ck + 1)
+		else:
+			c.fill("timber", ci, top - 1, ck, ci, top + 12, ck)
+			c.fill("timber", ci - 3, top + 9, ck, ci + 3, top + 9, ck)
+			if c.state != "abandoned":
+				c.fill("cloth", ci + 1, top + 5, ck, ci + 1, top + 8, ck)
+	# Votive stones round the foot.
+	for v in c.rint(5, 10):
+		var a4 := c.rrange(0.0, TAU)
+		var d4 := r + c.rrange(4.0, 12.0)
+		var vi := ci + int(cos(a4) * d4)
+		var vk := ck + int(sin(a4) * d4)
+		var vy := c.ground_at(vi, vk)
+		c.fill("stone", vi, vy, vk, vi + 1, vy + c.rint(1, 3), vk)
+	c.restand(ci - int(r) - 2, ck - int(r) - 2, ci + int(r) + 2, ck + int(r) + 2)
+	c.take(x, z, r / Canvas.INV + 0.4, r / Canvas.INV + 0.4)
+	c.hook("offering", c.at_m(ci, y0, ck + int(r) + 4))
+
+
+## Prayer flags: two poles and a sagging line of small cloths between them (tattered or gone when abandoned).
+func sym_prayer_flags(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
+	var ln := _f(p, "len", 5.0) * Canvas.INV
+	var hv := c.vn(_f(p, "h", 2.6))
+	var ci := c.vi(x)
+	var ck := c.vk(z)
+	var along_x := (rot & 1) == 0
+	var a := Vector2i(ci - int(ln * 0.5), ck) if along_x else Vector2i(ci, ck - int(ln * 0.5))
+	var b := Vector2i(ci + int(ln * 0.5), ck) if along_x else Vector2i(ci, ck + int(ln * 0.5))
+	var ya := c.ground_at(a.x, a.y)
+	var yb := c.ground_at(b.x, b.y)
+	c.fill("timber", a.x, ya, a.y, a.x, ya + hv, a.y)
+	if c.state == "ruined":
+		c.fill("timber", b.x, yb, b.y, b.x, yb + 2, b.y)
+		return
+	c.fill("timber", b.x, yb, b.y, b.x, yb + hv, b.y)
+	var n := int(ln)
+	var cols := ["cloth", "accent", "canvas"]
+	for t in n + 1:
+		var f := float(t) / float(maxi(n, 1))
+		var sag := int(4.0 * f * (1.0 - f) * 3.0)
+		var li := int(lerpf(a.x, b.x, f))
+		var lk := int(lerpf(a.y, b.y, f))
+		var ly := int(lerpf(ya + hv, yb + hv, f)) - sag
+		c.fill("rope", li, ly, lk, li, ly, lk)
+		if t % 3 == 1 and not (c.state == "abandoned" and c.r01() < 0.6):
+			c.fill(cols[(t / 3) % cols.size()], li, ly - 2, lk, li + (1 if along_x else 0), ly - 1, lk + (0 if along_x else 1))
+	c.take(x, z, (ln / Canvas.INV * 0.5) if along_x else 0.3, 0.3 if along_x else (ln / Canvas.INV * 0.5))
+
+
 # ------------------------------------------------------------------ hooks (PoiHooks uses them where they stand)
 
 ## A chest: a plank box with iron bands and a lid, shut while someone keeps the place, its lid up when abandoned.

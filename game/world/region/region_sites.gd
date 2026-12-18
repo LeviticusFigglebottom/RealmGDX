@@ -510,7 +510,9 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		if pf.is_empty():
 			continue
 		var pos: Vector2 = p["pos"]
-		var xf := Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+		# (A place of interest may turn freely: its part's yaw, docs/cloud/l/POIS.md.)
+		var ang := float(p["yaw"]) if p.has("yaw") else float(int(p["rot"])) * PI * 0.5
+		var xf := Transform3D(Basis(Vector3.UP, ang), Vector3(pos.x, float(p["y"]), pos.y))
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)

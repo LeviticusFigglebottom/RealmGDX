@@ -45,7 +45,11 @@
     "radius_m": 0.6,
     "arm_format": "{place} {dist} {unit}",
     "arm_format_far": "{place}",
-    "label_range_m": 30.0
+    "label_range_m": 30.0,
+    "poi_names": {"border_post": {"_": "Border Post", "ruined": "Old Border Post"}, "waystation": {"_": "Waystation", "ruined": "Ruined Waystation", "abandoned": "Old Waystation"}, "watchtower": {"_": "Watchtower", "ruined": "Ruined Tower"}, "roadside_shrine": {"_": "Wayshrine"}, "old_bridge": {"_": "Old Bridge"}},
+    "poi_road_m": 30.0,
+    "poi_min_m": 25.0,
+    "pois_per_arm": 1
   },
   "graves": {
     "doc": "Wayside graves. With a Chronicle, a grave for each death-like event (`event_kinds`: EK numbers of chronicle/src/core_tokens.h: death, battle, execution, caravan lost, fell in battle, missing presumed dead, duel, monster raid, massacre) at a plan settlement, on a road out of it within `reach_m`, at most `chronicle_max` (newest first); the event's text is its epitaph. Then seeded graves at `per_km` by road kind. The grave's form is the culture's burial custom (data/cultures/<id>.json death_customs.burial, weighted) through `burial_forms`.",
@@ -155,6 +159,7 @@
       "arm": "goak",
       "cap": "none",
       "unit": "miles",
+      "unit_one": "mile",
       "numerals": "tally"
     },
     "hedgefolk": {
@@ -166,6 +171,7 @@
       "arm": "plank",
       "cap": "point",
       "unit": "furlongs",
+      "unit_one": "furlong",
       "numerals": "arabic"
     },
     "forgefolk": {
@@ -177,6 +183,7 @@
       "arm": "dstone",
       "cap": "point",
       "unit": "fathom-miles",
+      "unit_one": "fathom-mile",
       "numerals": "arabic"
     },
     "fenfolk": {
@@ -188,6 +195,7 @@
       "arm": "reedthatch",
       "cap": "none",
       "unit": "poles",
+      "unit_one": "pole",
       "numerals": "tally"
     },
     "steppe_riders": {
@@ -199,6 +207,7 @@
       "arm": "leather",
       "cap": "horn",
       "unit": "gallops",
+      "unit_one": "gallop",
       "numerals": "arabic"
     },
     "wellfolk": {
@@ -210,6 +219,7 @@
       "arm": "bluewash",
       "cap": "ball",
       "unit": "leagues",
+      "unit_one": "league",
       "numerals": "arabic"
     },
     "canopy_kin": {
@@ -221,6 +231,7 @@
       "arm": "bark",
       "cap": "point",
       "unit": "walks",
+      "unit_one": "walk",
       "numerals": "tally"
     },
     "goblin_warren": {
@@ -232,6 +243,7 @@
       "arm": "dplank",
       "cap": "horn",
       "unit": "stomps",
+      "unit_one": "stomp",
       "numerals": "tally"
     }
   },

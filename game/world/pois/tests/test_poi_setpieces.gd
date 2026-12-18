@@ -6,6 +6,9 @@ extends SceneTree
 ## REALM_POI_QUICK=1 checks the grammar only (no region).
 
 const G := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
+const Check := preload("res://world/pois/tests/poi_place_check.gd")
+const Probe := preload("res://world/region/tools/landform_probe.gd")
+const PlanInputs := preload("res://world/region/region_plan_inputs.gd")
 
 var _fails := 0
 var _passes := 0
@@ -49,7 +52,7 @@ func _spec(kind: String, layout: String, state: String, sd: int, bi := 0, gore :
 func _grammar_checks() -> void:
 	print("-- grammar")
 	var kinds: Array = G.index()
-	_ok(kinds.size() >= 15, "%d kinds in the data (15 asked)" % kinds.size())
+	_ok(kinds.size() >= 18, "%d kinds in the data (15 asked, 3 more in round two)" % kinds.size())
 	var budget := int(PoiStyle.rules().get("palette_budget", 96))
 	var worst_ms := 0.0
 	var worst_what := ""
@@ -200,8 +203,10 @@ func _region_checks() -> void:
 			for st2: Dictionary in recs:
 				var c: Vector2 = st2["pos"]
 				var poi2: Dictionary = st2["poi"]
-				print("    CAMERA seed %d %-16s %-15s %-9s at (%.1f, %.2f, %.1f) facing %s; %s %s, era %s (%d y), cause %s, hook %s/%s, leads %s" % [sd, poi2["kind"], poi2["layout"], poi2["state"], c.x, float(st2["y"]), c.y, ["+z", "+x", "-z", "-x"][int(st2["rot"])], poi2["culture"], poi2["biome"], poi2["era"], int(poi2["years_ago"]), poi2["cause"], poi2["hook"], poi2["hook_detail"], poi2["leads_to"]])
-	_ok(all_kinds.size() >= 15, "all kinds stand somewhere over %d seeds: %d kinds, %s" % [seeds.size(), all_kinds.size(), JSON.stringify(all_kinds)])
+				var fwd := PoiSetpiecePlan.turn_yaw(PoiSetpiecePlan.yaw_of(st2), Vector2(0.0, 22.0))
+				var y2 := float(st2["y"])
+				print("CAMERA seed %d  %-16s %-16s %-9s place (%.1f, %.2f, %.1f) yaw %.0f deg  camera (%.1f, %.1f, %.1f) look_at (%.1f, %.1f, %.1f)  | %s %s, era %s (%d y), cause %s, hook %s/%s, leads %s, history %s" % [sd, poi2["kind"], poi2["layout"], poi2["state"], c.x, y2, c.y, rad_to_deg(PoiSetpiecePlan.yaw_of(st2)), c.x + fwd.x, y2 + 11.0, c.y + fwd.y, c.x, y2 + 2.0, c.y, poi2["culture"], poi2["biome"], poi2["era"], int(poi2["years_ago"]), poi2["cause"], poi2["hook"], poi2["hook_detail"], poi2["leads_to"], poi2["history_source"]])
+	_ok(all_kinds.size() >= 17, "all kinds stand somewhere over %d seeds: %d kinds, %s" % [seeds.size(), all_kinds.size(), JSON.stringify(all_kinds)])
 	_ok(total >= seeds.size() * 12, "%d places over %d seeds (>= 12 a valley)" % [total, seeds.size()])
 	_ok(bad_place.is_empty(), "placement: none in water, on a road or a cliff unless meant, pads allowed (%d faults) %s" % [bad_place.size(), str(bad_place.slice(0, 6))])
 	_ok(bad_story == 0, "every place carries a story record {kind, culture, biome, era, cause, state, hook, leads_to} (%d missing)" % bad_story)
@@ -260,6 +265,10 @@ func _region_checks() -> void:
 	(built["node"] as Node).free()
 	(built["body"] as Node).free()
 	_hook_checks(vw, rg)
+	_layout_checks(lists, seeds)
+	_signpost_checks(vw, rg)
+	_landform_checks(vw, rg)
+	_chronicle_checks(vw, rg)
 	_region_done = true
 
 
@@ -349,33 +358,185 @@ func _with_knobs(vw: ValleyWorld, rg: RegionPager, knobs: Dictionary) -> Array:
 	return PoiSetpiecePlan.records(d)
 
 
-## Why a placed place breaks the rules, or "": a point of its footprint in the water (not a bridge), on a road (not a
-## road post), or the ground under it rising more than its kind allows.
+## Why a placed place breaks the rules, or "" (tests/poi_place_check.gd: water of any kind, roads, cliffs, edges,
+## bounds, road posts off their road).
 func _placement_fault(d: RegionDesign, st: Dictionary) -> String:
-	var poi: Dictionary = st["poi"]
-	var def := PoiSetpieceGrammar.kind_def(String(poi["kind"]))
-	var place := String(def.get("place", ""))
-	var c: Vector2 = st["pos"]
-	var h: Vector2 = st["half"]
-	var lo := INF
-	var hi := -INF
-	for i in 9:
-		for j in 9:
-			var p := c + Vector2(lerpf(-h.x, h.x, float(i) / 8.0), lerpf(-h.y, h.y, float(j) / 8.0))
-			var rv := d._query_river_info(p.x, p.y)
-			var wet := rv.x < 0.0 or (rv.x < 12.0 and d.design_height(p.x, p.y) <= d.water_at(p.x, p.y))
-			if wet and place != "river_span":
-				return "in the water at (%.1f, %.1f)" % [p.x, p.y]
-			if not wet:
-				var gh := d.design_height(p.x, p.y)
-				lo = minf(lo, gh)
-				hi = maxf(hi, gh)
-			if place != "on_road" and RegionSites._road_at(d, p.x, p.y).x < 0.0:
-				return "on a road at (%.1f, %.1f)" % [p.x, p.y]
-	if hi - lo > float(def.get("relief_max", 2.5)) + 0.01:
-		return "on a cliff: relief %.1f m" % (hi - lo)
-	if not d.playable().has_point(c):
-		return "outside the playable bounds"
-	if place == "on_road" and RegionSites._road_at(d, c.x, c.y).x > 0.0:
-		return "a road post off its road"
-	return ""
+	return Check.fault(d, st)
+
+
+## Two seeds in a row never give a kind the same layout (its first place in each valley).
+func _layout_checks(lists: Dictionary, seeds: Array) -> void:
+	var repeats: Array = []
+	var compared := 0
+	for i in range(seeds.size() - 1):
+		var a := _first_layouts(lists[seeds[i]])
+		var b := _first_layouts(lists[seeds[i + 1]])
+		for k: String in a:
+			if b.has(k):
+				compared += 1
+				if a[k] == b[k]:
+					repeats.append("%s %s seeds %d/%d" % [k, a[k], seeds[i], seeds[i + 1]])
+	_ok(repeats.is_empty() and compared >= 40, "no kind shows the same layout in two seeds in a row (%d pairs compared): %d repeats %s" % [compared, repeats.size(), str(repeats.slice(0, 4))])
+
+
+func _first_layouts(seq: Array) -> Dictionary:
+	var out := {}
+	for e: String in seq:
+		var kls := e.split("@")[0].split("/")
+		if not out.has(kls[0]):
+			out[kls[0]] = kls[1]
+	return out
+
+
+## The landforms in the ground (docs/cloud/l/LANDFORMS.md): forced biome mixes over six seeds. No place in water (a
+## lake, a pool, a mire, the river), on a road, a cliff or an edge; the grown set pieces neither float nor sink into
+## the page ground (two seeds a mix); wrecks on a lake's shore where there is a lake; bridges and road posts turned
+## freely.
+func _landform_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	print("-- landforms")
+	var mixes := ["badlands", "desert_dunes", "alpine", "fen", "lakeland", "coastal_cliffs", "redrock_canyon"]
+	var faults: Array = []
+	var places := 0
+	var fit := {"columns": 0, "floating": 0, "buried": 0}
+	var fit_bad: Array = []
+	var lake_wrecks := 0
+	var lake_designs := 0
+	var wrecks_lake_world := 0
+	var free_turns := 0
+	var kinds_ms := {}
+	for mix: String in mixes:
+		for sd: int in [1, 2, 3, 4, 5, 6]:
+			var d := Probe.design_for(vw.landscape, sd, Probe.forced_plan(RegionDesign.make_plan(sd), [mix]), rg.use_native)
+			var recs := PoiSetpiecePlan.records(d)
+			places += recs.size()
+			if not d.lakes.is_empty():
+				lake_designs += 1
+			for st: Dictionary in recs:
+				var kind := String(st["poi"]["kind"])
+				var why := Check.fault(d, st)
+				if why != "":
+					faults.append("%s %d %s: %s" % [mix, sd, st["id"], why])
+				if kind == "shipwreck" and not d.lakes.is_empty():
+					wrecks_lake_world += 1
+					if String(st.get("shore_of", "")) == "lake":
+						lake_wrecks += 1
+				if st.has("yaw") and absf(fmod(absf(float(st["yaw"])), PI * 0.5) - PI * 0.25) < PI * 0.25 - deg_to_rad(20.0):
+					free_turns += 1
+				if sd <= 2:
+					var t0 := Time.get_ticks_usec()
+					var f := Check.fit(d, st)
+					kinds_ms[kind] = maxf(float(kinds_ms.get(kind, 0.0)), (Time.get_ticks_usec() - t0) / 1000.0)
+					for k: String in fit:
+						fit[k] = int(fit[k]) + int(f[k])
+					if int(f["floating"]) > 0 or int(f["buried"]) > 0:
+						fit_bad.append("%s %d %s: %d floating (gap %.2f m), %d buried (%.2f m)" % [mix, sd, st["id"], f["floating"], f["worst_gap"], f["buried"], f["worst_bury"]])
+	_ok(faults.is_empty(), "landforms (%s, seeds 1-6): %d places, none in water, on a road, a cliff or an edge: %d faults %s" % [",".join(mixes), places, faults.size(), str(faults.slice(0, 5))])
+	_ok(fit_bad.is_empty(), "landforms: grown set pieces on the page ground (seeds 1-2): %d columns at 0.5 m, %d floating, %d buried %s" % [fit["columns"], fit["floating"], fit["buried"], str(fit_bad.slice(0, 5))])
+	_ok(lake_designs == 0 or (lake_wrecks > 0 and lake_wrecks * 2 >= wrecks_lake_world), "wrecks on lake shores where there are lakes: %d of %d wrecks in %d valleys with a lake" % [lake_wrecks, wrecks_lake_world, lake_designs])
+	_ok(free_turns > 0, "free turns: %d places stand more than 20 degrees off every axis (bridges, road posts, roadside places, wrecks)" % free_turns)
+	print("  check+grow ms per kind (worst): ", JSON.stringify(kinds_ms))
+
+
+## A fake Chronicle in the RECORDS.md section 4 format: its sites become places (history_source chronicle, its plan
+## seed, its history's cause), the seed fills the rest; rows of no kind or outside the region are left out; a
+## Chronicle without get_sites gives none.
+class FakeChronicle extends RefCounted:
+	var settlements: Array = []
+	var sites: Array = []
+	func get_settlements() -> Array:
+		return settlements
+	func get_sites(_kind := "") -> Array:
+		return sites
+	func get_date() -> Dictionary:
+		return {"year": 1200, "day": 1}
+
+
+class OldChronicle extends RefCounted:
+	func get_settlements() -> Array:
+		return []
+
+
+func _chronicle_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	print("-- chronicle sites")
+	var demo: Array = PlanInputs.demo_settlements()
+	var focus := int(demo[0]["id"])
+	var plan := RegionDesign.make_plan(1, demo, focus)
+	var ch := FakeChronicle.new()
+	ch.settlements = demo
+	var fx := int(demo[0]["x"])
+	var fz := int(demo[0]["z"])
+	var near_id := 0
+	for hm: Dictionary in plan["hamlets"]:
+		if not bool(hm.get("hub", false)) and int(hm.get("settlement_id", 0)) != 0:
+			near_id = int(hm["settlement_id"])
+			break
+	var near_v := Vector2.ZERO
+	for st: Dictionary in demo:
+		if int(st["id"]) == near_id:
+			near_v = Vector2(float(st["x"]), float(st["z"]))
+	ch.sites = [
+		{"id": 9001, "kind": "battlefield", "poi": "battlefield", "x": fx + 16 * 520, "z": fz - 16 * 430, "biome": "", "realm": 1, "near": focus,
+			"history": [{"kind_token": "battle", "years_ago": 95}], "plan_seed": 123457, "dark": true},
+		{"id": 9002, "kind": "plague_pit", "poi": "plague_pit", "x": int(near_v.x) + 16 * 170, "z": int(near_v.y) + 16 * 140, "biome": "", "realm": 1,
+			"near": near_id, "history": [{"kind_token": "plague", "year": 1180}], "plan_seed": 765433},
+		{"id": 9003, "kind": "landmark", "poi": "", "x": fx - 16 * 540, "z": fz + 16 * 470, "near": focus, "history": [], "plan_seed": 42},
+		{"id": 9004, "kind": "dungeon", "poi": "cave_mouth", "x": fx + 16 * 300, "z": fz + 16 * 300, "near": focus, "history": [], "plan_seed": 7},
+		{"id": 9005, "kind": "ruin", "poi": "ruined_tower", "x": fx + 16 * 9000, "z": fz, "near": 0, "history": [], "plan_seed": 8},
+	]
+	var rows := PoiSetpiecePlan.sites_from(ch, plan)
+	var ids := rows.map(func(r: Dictionary) -> int: return int(r["id"]))
+	_ok(ids == [9001, 9002, 9003], "get_sites rows for this region: %s (a dungeon row and one outside the cut left out)" % str(ids))
+	var kinds_of := rows.map(func(r: Dictionary) -> String: return String(r["kind"]))
+	_ok(kinds_of == ["battlefield", "mass_grave", "pilgrim_cairn"], "registry POI / site role -> kind (data): %s" % str(kinds_of))
+	_ok(PoiSetpiecePlan.sites_from(OldChronicle.new(), plan).is_empty() and PoiSetpiecePlan.sites_from(null, plan).is_empty(), "a Chronicle without get_sites (today's) gives no rows")
+	var d := RegionDesign.new()
+	d.set_meta(&"poi_sites", rows)
+	d.setup(vw.landscape, 1, plan, rg.use_native)
+	var recs := PoiSetpiecePlan.records(d)
+	var chron := {}
+	var seed_made := 0
+	for st: Dictionary in recs:
+		if String(st["poi"]["history_source"]) == "chronicle" and st["poi"].has("chronicle_id"):
+			chron[int(st["poi"]["chronicle_id"])] = st
+		else:
+			seed_made += 1
+	_ok(chron.size() == 3, "every row stands as a place of its kind (%d of 3); the seed fills the rest (%d more, %d in all)" % [chron.size(), seed_made, recs.size()])
+	_ok(seed_made >= 10, "seed-made places fill what the Chronicle leaves (%d)" % seed_made)
+	for row: Dictionary in rows:
+		var st2: Dictionary = chron.get(int(row["id"]), {})
+		if st2.is_empty():
+			continue
+		var poi: Dictionary = st2["poi"]
+		var at := PoiSetpiecePlan._row_pos(d, row)
+		var dist := (st2["pos"] as Vector2).distance_to(at)
+		var spec: Dictionary = st2["parts"][0]["spec"]
+		_ok(String(poi["kind"]) == String(row["kind"]) and int(spec["seed"]) == int(row["plan_seed"]) and dist <= 160.0,
+			"row %d: a %s %.0f m from its recorded spot, grown from its plan seed %d (%s, %s, cause %s, era %s %d years)" % [row["id"], poi["kind"], dist, spec["seed"], poi["layout"], poi["state"], poi["cause"], poi["era"], poi["years_ago"]])
+		match int(row["id"]):
+			9001:
+				_ok(String(poi["cause"]) == "battle" and String(poi["state"]) == "ruined" and int(poi["years_ago"]) == 95 and String(poi["era"]) == "the_long_war", "row 9001: the battle of 95 years ago (chronicle_causes, chronicle_states, eras)")
+			9002:
+				_ok(String(poi["cause"]) == "plague" and String(poi["state"]) == "abandoned" and int(poi["years_ago"]) == 20 and String(poi["layout"]) == "lime_pit" and String(poi["registry_poi"]) == "plague_pit", "row 9002: the plague of year 1180, twenty years before the Chronicle's date, a lime pit beside its settlement's hamlet")
+	var d2 := RegionDesign.new()
+	d2.set_meta(&"poi_sites", rows)
+	d2.setup(vw.landscape, 1, plan, rg.use_native)
+	_ok(RegionSites.digest(d2) == RegionSites.digest(d), "Chronicle-made places are deterministic (%s)" % RegionSites.digest(d))
+
+
+## Fingerposts may name a place of interest on or beside the arm's road (roadside.json signposts.poi_names).
+func _signpost_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var named: Array = []
+	var posts := 0
+	for sd: int in [1, 2, 3, 4, 5, 6]:
+		var d := RegionDesign.new()
+		d.setup(vw.landscape, sd, RegionDesign.make_plan(sd), rg.use_native)
+		var rr := RegionRoadside.new()
+		rr.setup(d, sd)
+		for it: Dictionary in rr.items:
+			if String(it["kind"]) != "signpost":
+				continue
+			posts += 1
+			for a: Dictionary in it["arms"]:
+				if String(a["ref"]).begins_with("poi_"):
+					named.append("seed %d: %s" % [sd, a["text"]])
+	_ok(not named.is_empty(), "fingerposts name places of interest on their roads: %d arms of %d posts %s" % [named.size(), posts, str(named.slice(0, 6))])
