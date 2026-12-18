@@ -22,7 +22,7 @@
      "work": ["granary"], "homes": ["longhouse", "cottage", "croft"], "yard": ["hay_rick_and_wain", "field_corner_scarecrow", "beehive_garden"], "fields": true,
      "centres": ["green", "fold", "well_square"], "goods": ["grain", "ale"]},
     {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
-     "work": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
+     "work": ["fishery"], "work_by_water": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
      "centres": ["well_square", "green", "shrine_close"], "goods": ["meat_fish"]},
     {"id": "timber", "landmarks": ["grove_sanctuary", "watchtower"], "economy": "timber", "fit": {"woods": 1.0},
      "work": ["sawmill", "charcoal_camp"], "homes": ["longhouse", "cottage"], "yard": ["woodpile", "handcart"], "fields": false,
@@ -71,7 +71,7 @@
   "plots": {
     "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 2.5, "lamp_every_m": 18.0, "lamp_from": 1,
     "gap_m": 2.0, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
-    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0
+    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0, "water_slack_m": 18.0, "water_patience": 60
   },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},

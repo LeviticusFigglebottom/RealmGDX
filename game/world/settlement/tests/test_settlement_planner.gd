@@ -189,6 +189,10 @@ func _run() -> void:
 	var total_b := 0
 	var n_set := 0
 	var plan_ms := 0.0
+	var water_n := 0
+	var water_far := 0
+	var water_worst := 0.0
+	var water_lines: Array[String] = []
 	for sv in SEEDS:
 		var d := d1 if sv == 1 else d2 if sv == 2 else _design(sv)
 		faults += _check_plan(d, "seed %d" % sv)
@@ -205,6 +209,20 @@ func _run() -> void:
 				hub_form += 1
 			total_b += int(sg["buildings"])
 			n_set += 1
+			for b: Dictionary in recs[i]["buildings"]:      # water work by the water (trades[].work_by_water)
+				var tr_w: Array = []
+				for t: Dictionary in SettlementPlanner.rules()["trades"]:
+					if String(t["id"]) == String(recs[i].get("trade", "")):
+						tr_w = t.get("work_by_water", [])
+				if tr_w.has(String(b["type"])):
+					var bp: Vector2 = b["pos"]
+					var dw := float(SettlementPlanner.RegionPlan.river_at(d.plan, bp.x, bp.y)["edge_m"])
+					var dc := float(SettlementPlanner.RegionPlan.river_at(d.plan, (recs[i]["pos"] as Vector2).x, (recs[i]["pos"] as Vector2).y)["edge_m"])
+					water_n += 1
+					water_worst = maxf(water_worst, dw)
+					water_lines.append("seed %d %s %s %.0f m from the river (centre %.0f m)" % [sv, String(recs[i]["id"]), String(b["type"]), dw, dc])
+					if dw > dc:
+						water_far += 1
 			for j in range(i + 1, recs.size()):
 				min_d = minf(min_d, SettlementPlanner.form_distance(sg, recs[j]["signature"]))
 		var t1 := Time.get_ticks_usec()
@@ -215,6 +233,9 @@ func _run() -> void:
 	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
 	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
 	_ok(min_d >= MIN_FORM_DISTANCE, "every pair of a valley is unlike by measurement: least form distance %.2f (gate %.1f)" % [min_d, MIN_FORM_DISTANCE])
+	for wl in water_lines:
+		print("  ", wl)
+	_ok(water_far == 0, "%d water works (fishery): %d stand farther from the river than their settlement's centre; worst %.0f m" % [water_n, water_far, water_worst])
 	_ok(total_b >= n_set * 5, "on average %.1f buildings a settlement" % (float(total_b) / maxf(float(n_set), 1.0)))
 	# ---- 4 settings
 	var dense := _design(1, {"settlement.density": 3.0})

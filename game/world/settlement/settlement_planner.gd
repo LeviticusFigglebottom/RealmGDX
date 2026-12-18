@@ -782,9 +782,24 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var tries := 0
 	var head_since := 0
 	var open := range(cx.streets.size())
+	# A trade's water work (trades[].work_by_water: the fishery) waits for a frontage near the river: within
+	# plots.water_slack_m of the street point nearest it, at most plots.water_patience tries, never past the room left.
+	var by_water: Array = tr.get("work_by_water", [])
+	var water_best := INF
+	if not by_water.is_empty():
+		for st_w: Dictionary in cx.streets:
+			var pts_w: PackedVector2Array = st_w["points"]
+			var kw := 0.0 if bool(st_w["ring"]) else rc + 3.0
+			while kw <= poly_len(pts_w):
+				var pw: Vector2 = poly_at(pts_w, kw)[0]
+				water_best = minf(water_best, float(RegionPlan.river_at(cx.design.plan, pw.x, pw.y)["edge_m"]))
+				kw += 4.0
+	var water_slack := float(plots.get("water_slack_m", 18.0))
+	var water_patience := int(plots.get("water_patience", 60))
 	while buildings.size() < target and not open.is_empty() and tries < 400:
 		tries += 1
-		if not work.is_empty() and tries - head_since > 24:
+		var waits := not work.is_empty() and by_water.has(String(work[0])) and tries - head_since <= water_patience
+		if not work.is_empty() and tries - head_since > (water_patience + 24 if by_water.has(String(work[0])) else 24):
 			cx.miss("dropped_" + String(work[0]))       # no room for it here: the next one tries
 			work.remove_at(0)
 			head_since = tries
@@ -813,7 +828,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var nrm := Vector2(-tg.y, tg.x) * side
 		var role := "home"
 		var type2 := ""
-		if not work.is_empty():
+		var far_water := waits and float(RegionPlan.river_at(cx.design.plan, p0.x, p0.y)["edge_m"]) > water_best + water_slack
+		if far_water and buildings.size() + work.size() >= target:
+			cx.miss("water_wait")                         # the last room is the water work's: this frontage stays open
+			continue
+		if not work.is_empty() and not far_water:
 			type2 = String(work[0])
 			role = "inn" if type2 == "tavern" else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
@@ -896,7 +915,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		_pad(cx, g, pads)
 		_part(cx, g, bid, "structure", model, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), bstyle)
 		cx.occupied.append(grown)
-		if not work.is_empty():
+		if not work.is_empty() and not far_water:
 			work.remove_at(0)
 			head_since = tries
 		var across := absf(tg.x) * wh.x + absf(tg.y) * wh.y
