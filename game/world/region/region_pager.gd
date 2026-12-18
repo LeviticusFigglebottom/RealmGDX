@@ -108,6 +108,8 @@ var _commit: Array[Block] = []
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
+var look: RegionBiomeLook = null      # each biome's ground, water and air (cloud L looks, docs/cloud/l/LOOKS.md)
+var _page_mat: ShaderMaterial = null  # the overworld's terrain material with the look path on (pages only)
 var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
@@ -131,6 +133,8 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.setup(bel, seed_val, p_plan, use_native)
+	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
+	look.start(design)
 	open_pages = design.open_pages()
 	stats["design_ms"] = design.setup_ms
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
@@ -172,6 +176,9 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
+		_page_mat = look.page_material(overworld.terrain_material())
+		_water_mat = look.water_material(_water_mat)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	for p in open_pages:
@@ -628,7 +635,7 @@ func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3
 
 
 func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
-	var mat := overworld.terrain_material()
+	var mat: Material = _page_mat if _page_mat != null else overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
 	for t in tiles:
@@ -890,7 +897,7 @@ func _start_far_ground() -> void:
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	var t0 := Time.get_ticks_usec()
-	var arrays := far_ground_arrays(design, p, _ring_cols)
+	var arrays := far_ground_arrays(design, p, _ring_cols, look)
 	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -909,7 +916,7 @@ func far_ready() -> bool:
 ## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
 ## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
 ## which is measured from each camera.
-static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray) -> Array:
+static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray, look: RegionBiomeLook = null) -> Array:
 	var K := int(RegionGrid.PAGE_M / FAR_CELL)
 	var r := RegionGrid.page_rect(p)
 	var ext := d.extent()
@@ -986,6 +993,8 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
 			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
+			if look != null:                  # cloud L looks: the biomes' hue at distance
+				c = look.far_tint(c, cx, cz, mid, mid > 140.0)
 			if road_d < half_c:
 				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
 			var edge := nv[RegionDesign.O_EDGE]

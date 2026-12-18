@@ -45,6 +45,7 @@ var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
 var ring_design: ValleyLandscapeBuilder = null
+var ring_look: Object = null         # RegionBiomeLook (region on): tints the ring's tops to the biomes' hue; null keeps the bands
 var ring_holes: Array = []
 var far_trees_256 := false          # Belorgard's far trees also per species per 256 m (REALM_FAR_TREES_256=1); off:
                                     # it adds MultiMeshes, so Belorgard's MultiMesh digest changes with it
@@ -426,6 +427,7 @@ func _start_far_rows() -> void:
 	tops.resize(RING_N)
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
+	var lk := ring_look
 	# Belorgard alone: 8 m cells out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
 	# 16 m cells from the open pages' edge to 768 m past it, hazed by distance from that edge: the pages' own ground
 	# (live blocks and RegionPager's far ground) carries no baked haze, since a player can stand on it and the engine's
@@ -462,7 +464,12 @@ func _start_far_rows() -> void:
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
 				var d := maxf(absf(x), absf(z))
-				tc[i] = _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
+				if lk != null:
+					var c0 := _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0)
+					var yy := float(r[i]) * RING_STEP
+					tc[i] = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
+				else:
+					tc[i] = _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
 		rows[j] = r
 		tops[j] = tc,
 		n, -1, true, "voxel far ring")

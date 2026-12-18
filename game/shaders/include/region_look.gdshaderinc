@@ -1,0 +1,140 @@
+// The region's biome look (RegionBiomeLook, docs/cloud/l/LOOKS.md). Off unless a region page's material turns
+// `region_look` on: Belorgard's materials never set it, so its ground and water draw exactly as before.
+// look_map: one RGBA8 texel per few metres over the open pages: R = biome slot a, G = slot b, B = toward b, A = Belorgard.
+// look_pal: one row per slot (+ Belorgard's default row last), linear colours: 0..87 material*4+shade, 88.. patch shades,
+// 132.. strata, 140.. earth, 143 water shallow, 144 deep, 145 snow, 146/147 parameters, 148.. riser references.
+
+uniform bool region_look = false;
+uniform sampler2D look_map : filter_nearest, repeat_disable;
+uniform sampler2D look_pal : filter_nearest, repeat_disable;
+uniform vec4 look_rect = vec4(0.0, 0.0, 4.0, 1.0);   // origin x, origin z, metres per texel, texels a side
+uniform int look_def_row = 0;
+uniform float look_dither = 0.55;
+uniform float look_grain = 1.5;
+
+float lk_h(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float lk_n(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(lk_h(i), lk_h(i + vec2(1.0, 0.0)), f.x), mix(lk_h(i + vec2(0.0, 1.0)), lk_h(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+vec4 lk_pal(int row, int col) {
+	return texelFetch(look_pal, ivec2(col, row), 0);
+}
+
+vec4 lk_texel(ivec2 i) {
+	int n = int(look_rect.w);
+	return texelFetch(look_map, clamp(i, ivec2(0), ivec2(n - 1)), 0);
+}
+
+// Slot s's target for a surface: face 0 = top of material ms, 1 = rock riser, 2 = earth riser, 3 = turf lip.
+vec3 lk_slot(int s, int ms, int face, vec3 wp) {
+	vec4 pb = lk_pal(s, 147);
+	if (face == 1) {
+		vec4 pa = lk_pal(s, 146);
+		int cnt = max(int(pb.z + 0.5), 1);
+		float band = floor(wp.y / max(pa.z, 0.25));
+		int k = pa.w > 0.5 ? int(mod(band, float(cnt))) : int(lk_h(vec2(band, 3.7)) * float(cnt));
+		return lk_pal(s, 132 + k).rgb;
+	}
+	if (face == 2) {
+		return lk_pal(s, 140 + int(mod(floor(wp.y * 2.0), 3.0))).rgb;
+	}
+	if (face == 3) {
+		return lk_pal(s, 0).rgb * 0.74;          // MEADOW shade 0, as the mesher's lip
+	}
+	vec4 c = lk_pal(s, ms);
+	float sc = max(pb.x, 0.5);
+	float m2 = lk_n(wp.xz / sc + vec2(0.3, -0.7));
+	int mat = ms / 4;
+	if (m2 > 0.7) {
+		vec4 p = lk_pal(s, 88 + mat * 2);
+		if (p.a > 0.5) {
+			c.rgb = p.rgb;
+		}
+	} else if (m2 < 0.3) {
+		vec4 p = lk_pal(s, 89 + mat * 2);
+		if (p.a > 0.5) {
+			c.rgb = p.rgb;
+		}
+	}
+	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
+	if (c.a > 1.5 && pb.w > 0.5) {
+		vec4 pa = lk_pal(s, 146);
+		float sn = lk_n(wp.xz / 7.0);
+		float f = smoothstep(pa.x - pa.y, pa.x + pa.y, wp.y + (sn - 0.5) * pa.y);
+		col = mix(col, lk_pal(s, 145).rgb * (0.94 + 0.02 * float(3 - (ms - mat * 4))), f);
+	}
+	return col;
+}
+
+// The cell colour `base` (mesher colour with baked AO) recoloured for the biomes at wp. kind = UV.y (surface kind).
+vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
+	int face = 0;
+	vec3 ref;
+	if (nrm.y > 0.5) {
+		int mat = ms / 4;
+		// Setts, flags, kerb and yards are built work: Belorgard's own colours everywhere.
+		if (mat == 7 || mat == 8 || mat == 17 || mat == 19 || mat == 20) {
+			return base;
+		}
+		ref = lk_pal(look_def_row, ms).rgb;
+	} else if (abs(nrm.y) < 0.5 && kind > 1.5 && kind < 2.5) {
+		face = 1;
+		ref = lk_pal(look_def_row, 148).rgb;
+	} else if (abs(nrm.y) < 0.5 && kind > 5.5 && kind < 6.5) {
+		face = 2;
+		ref = lk_pal(look_def_row, 149).rgb;
+	} else if (abs(nrm.y) < 0.5 && kind > 9.5 && kind < 10.5) {
+		face = 3;
+		ref = lk_pal(look_def_row, 150).rgb;
+	} else {
+		return base;
+	}
+	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
+	ivec2 i0 = ivec2(floor(g));
+	vec2 f = fract(g);
+	float gn = lk_n(wp.xz / look_grain) * 0.7 + lk_h(floor(wp.xz * 2.0)) * 0.3;
+	vec3 acc = vec3(0.0);
+	for (int c4 = 0; c4 < 4; c4++) {
+		ivec2 o = ivec2(c4 & 1, c4 >> 1);
+		vec4 tx = lk_texel(i0 + o);
+		float wgt = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		int a = int(tx.r * 255.0 + 0.5);
+		int b = int(tx.g * 255.0 + 0.5);
+		float t = tx.b;
+		float td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
+		td = smoothstep(0.25, 0.75, td);
+		vec3 tgt = mix(lk_slot(a, ms, face, wp), lk_slot(b, ms, face, wp), td);
+		vec3 col = base * tgt / max(ref, vec3(0.0001));
+		acc += mix(col, base, tx.a) * wgt;
+	}
+	return acc;
+}
+
+// Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds.
+void look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
+	vec2 g = (xz - look_rect.xy) / look_rect.z - 0.5;
+	ivec2 i0 = ivec2(floor(g));
+	vec2 f = fract(g);
+	vec3 s_acc = vec3(0.0);
+	vec3 d_acc = vec3(0.0);
+	for (int c4 = 0; c4 < 4; c4++) {
+		ivec2 o = ivec2(c4 & 1, c4 >> 1);
+		vec4 tx = lk_texel(i0 + o);
+		float wgt = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+		int a = int(tx.r * 255.0 + 0.5);
+		int b = int(tx.g * 255.0 + 0.5);
+		vec3 sh = mix(lk_pal(a, 143).rgb, lk_pal(b, 143).rgb, tx.b);
+		vec3 dp = mix(lk_pal(a, 144).rgb, lk_pal(b, 144).rgb, tx.b);
+		s_acc += mix(sh, shallow, tx.a) * wgt;
+		d_acc += mix(dp, deep, tx.a) * wgt;
+	}
+	shallow = s_acc;
+	deep = d_acc;
+}

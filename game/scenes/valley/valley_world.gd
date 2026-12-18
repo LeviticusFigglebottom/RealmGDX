@@ -317,6 +317,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		_terrain_root.add_child(overworld)
 		if region != null:
 			overworld.ring_design = region.design
+			overworld.ring_look = region.look          # cloud L looks: the far ring in the biomes' hue
 			overworld.ring_holes.append(region.design.extent())
 		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
 		mill_wheel = overworld.mill_wheel

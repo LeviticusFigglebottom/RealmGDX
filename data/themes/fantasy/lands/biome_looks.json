@@ -1,0 +1,2493 @@
+{
+ "format": "realm-biome-looks",
+ "schema_version": 1,
+ "doc": "Per biome look of the paged region (docs/cloud/l/LOOKS.md): ground colours per VoxelTerrainField material class (sRGB, light to dark; the first four are the mesher's four shade slots, a 5th and 6th are the light and dark mottle patch shades), rock-face strata (hash = scattered 0.5 m courses, layers = bands by height), mottling, optional snowline, water tint, atmosphere. Sound, fauna and weather odds come from the biome registry (data/biomes/<id>.json: ambience, fauna, weather.fronts/specials) by reference.",
+ "classes": {
+  "meadow": "MEADOW",
+  "lush": "LUSH",
+  "dry": "DRY",
+  "verge": "VERGE",
+  "forest": "FOREST",
+  "moss": "MOSS",
+  "dirt": "DIRT",
+  "rut": "RUT",
+  "soil": "SOIL",
+  "mud": "MUD",
+  "stubble": "STUBBLE",
+  "sand": "SAND",
+  "gravel": "GRAVEL",
+  "silt": "SILT",
+  "rock": "ROCK",
+  "scree": "SCREE",
+  "wet": "WET"
+ },
+ "blend": {
+  "map_cell_m": 4.0,
+  "warp_m": 22.0,
+  "warp_wavelength_m": 70.0,
+  "clump_wavelength_m": 26.0,
+  "clump_gain": 0.85,
+  "sharpen": 0.9,
+  "belorgard_hold_m": 6.0,
+  "belorgard_fade_m": 120.0,
+  "belorgard_ragged_m": 40.0,
+  "shader_dither": 0.55,
+  "shader_grain_m": 1.5,
+  "far_ring_mix": 0.85,
+  "blur_m": 18.0
+ },
+ "life_from_registry": {
+  "ambience": "ambience",
+  "fauna": "fauna",
+  "weather": "weather"
+ },
+ "fallback": "default",
+ "biomes": {
+  "temperate_meadow": {
+   "doc": "Meadow and farmland: warm yellow-green turf with buttercup drifts, brown loam lanes, golden stubble.",
+   "ground": {
+    "meadow": [
+     "#6a8634",
+     "#63802f",
+     "#5c782c",
+     "#557029",
+     "#7f8a34",
+     "#4c6c2c"
+    ],
+    "lush": [
+     "#56823a",
+     "#4f7a35",
+     "#497232",
+     "#436a2e"
+    ],
+    "dry": [
+     "#8c9242",
+     "#848a3c",
+     "#7c8238",
+     "#747a34"
+    ],
+    "verge": [
+     "#76863a",
+     "#707f36",
+     "#6a7832",
+     "#64722e",
+     "#8c8a40"
+    ],
+    "forest": [
+     "#566230",
+     "#505a2c",
+     "#4a5328",
+     "#444c24"
+    ],
+    "moss": [
+     "#5a7e32",
+     "#52742e",
+     "#4a6a2a",
+     "#426026"
+    ],
+    "dirt": [
+     "#8e6c44",
+     "#876640",
+     "#80603c",
+     "#795a38"
+    ],
+    "rut": [
+     "#6e4c2c",
+     "#674628",
+     "#604024",
+     "#593b21"
+    ],
+    "soil": [
+     "#5a422a",
+     "#543c26",
+     "#4e3622",
+     "#44301e"
+    ],
+    "mud": [
+     "#5a4c38",
+     "#4e4232",
+     "#463c2e",
+     "#40372a"
+    ],
+    "stubble": [
+     "#b8963e",
+     "#b0903a",
+     "#a88a36",
+     "#a08432"
+    ],
+    "sand": [
+     "#c4aa70",
+     "#bca268",
+     "#b49a62",
+     "#ac925a"
+    ],
+    "gravel": [
+     "#9a948a",
+     "#918b82",
+     "#7e7a72",
+     "#6c6862"
+    ],
+    "silt": [
+     "#5c5642",
+     "#544e3c",
+     "#4c4636",
+     "#443e30"
+    ],
+    "rock": [
+     "#988670",
+     "#907e68",
+     "#847c72",
+     "#7e6c56"
+    ],
+    "scree": [
+     "#a6a094",
+     "#98866c",
+     "#8e7c66",
+     "#827a72"
+    ],
+    "wet": [
+     "#48463f",
+     "#3c3b36",
+     "#34412b",
+     "#242825"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#988670",
+     "#8e7c66",
+     "#7e6c56",
+     "#887662",
+     "#827a72",
+     "#766654"
+    ],
+    "earth": [
+     "#7c5634",
+     "#6c4a2c",
+     "#5e4026"
+    ]
+   },
+   "mottle": {
+    "scale_m": 9.0,
+    "contrast": 0.07
+   },
+   "water": {
+    "shallow": "#3e6a5e",
+    "deep": "#16343a"
+   },
+   "atmosphere": {
+    "fog_color": "#c8d8e4",
+    "fog_density": 0.0006,
+    "sky_tint": "#9cc8ee",
+    "light_tint": "#fff2d8"
+   }
+  },
+  "mixed_forest": {
+   "doc": "Temperate forest: shaded cool green under the crowns, a golden-brown leaf litter floor, bluebell glades.",
+   "ground": {
+    "meadow": [
+     "#5a7c32",
+     "#54742e",
+     "#4e6c2b",
+     "#486428",
+     "#6a6a8a",
+     "#44602a"
+    ],
+    "lush": [
+     "#4a7430",
+     "#446c2c",
+     "#3e6428",
+     "#385c25"
+    ],
+    "dry": [
+     "#76823c",
+     "#6e7a38",
+     "#667234",
+     "#5e6a30"
+    ],
+    "verge": [
+     "#66783a",
+     "#607236",
+     "#5a6c32",
+     "#54662e"
+    ],
+    "forest": [
+     "#6c5c2e",
+     "#62522a",
+     "#584a28",
+     "#4c4024",
+     "#7c6c32",
+     "#3e5826"
+    ],
+    "moss": [
+     "#4a7030",
+     "#42662c",
+     "#3c5c28",
+     "#345222"
+    ],
+    "dirt": [
+     "#7e6040",
+     "#775a3c",
+     "#705438",
+     "#694e34"
+    ],
+    "rut": [
+     "#604428",
+     "#5a3f25",
+     "#533a22",
+     "#4c351f"
+    ],
+    "soil": [
+     "#4a3624",
+     "#443020",
+     "#3e2b1d",
+     "#36251a"
+    ],
+    "mud": [
+     "#4e4232",
+     "#463a2c",
+     "#3e3428",
+     "#382e24"
+    ],
+    "stubble": [
+     "#a8883a",
+     "#a08236",
+     "#987c32",
+     "#90762e"
+    ],
+    "sand": [
+     "#b8a06a",
+     "#b09864",
+     "#a8905e",
+     "#a08858"
+    ],
+    "gravel": [
+     "#8e8a80",
+     "#868278",
+     "#76726a",
+     "#66625c"
+    ],
+    "silt": [
+     "#545040",
+     "#4c483a",
+     "#444034",
+     "#3c382e"
+    ],
+    "rock": [
+     "#8a8478",
+     "#827c70",
+     "#7a746a",
+     "#6e685e"
+    ],
+    "scree": [
+     "#9a9488",
+     "#8a8478",
+     "#7e786e",
+     "#726c62"
+    ],
+    "wet": [
+     "#40423a",
+     "#363832",
+     "#2e3a28",
+     "#202622"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#8a8478",
+     "#7a746a",
+     "#6e685e",
+     "#827c70",
+     "#747068"
+    ],
+    "earth": [
+     "#6a4e32",
+     "#5c422a",
+     "#4e3824"
+    ]
+   },
+   "mottle": {
+    "scale_m": 6.0,
+    "contrast": 0.1
+   },
+   "water": {
+    "shallow": "#2e4a3e",
+    "deep": "#102420"
+   },
+   "atmosphere": {
+    "fog_color": "#a8bca8",
+    "fog_density": 0.0012,
+    "sky_tint": "#98c0e0",
+    "light_tint": "#fff0d0"
+   }
+  },
+  "birch_hills": {
+   "doc": "Birch hills: pale silver-green hill grass with gold leaf fall, grey podzol earth, rounded grey granite.",
+   "ground": {
+    "meadow": [
+     "#9aa868",
+     "#92a060",
+     "#8a985a",
+     "#829054",
+     "#b4a84c",
+     "#7a8850"
+    ],
+    "lush": [
+     "#7e9a58",
+     "#769252",
+     "#6e8a4c",
+     "#668246"
+    ],
+    "dry": [
+     "#b0aa74",
+     "#a8a26c",
+     "#a09a64",
+     "#98925c"
+    ],
+    "verge": [
+     "#a2a870",
+     "#9aa068",
+     "#929860",
+     "#8a9058"
+    ],
+    "forest": [
+     "#8e8048",
+     "#867842",
+     "#7c703c",
+     "#726836",
+     "#b89a3a",
+     "#6a6a40"
+    ],
+    "moss": [
+     "#7a8a52",
+     "#72824c",
+     "#6a7a46",
+     "#627240"
+    ],
+    "dirt": [
+     "#a29e92",
+     "#9a968a",
+     "#928e82",
+     "#8a8678"
+    ],
+    "rut": [
+     "#86827a",
+     "#7e7a72",
+     "#76726a",
+     "#6e6a62"
+    ],
+    "soil": [
+     "#6a6458",
+     "#625c50",
+     "#5a5448",
+     "#524c40"
+    ],
+    "mud": [
+     "#5e5a4e",
+     "#565246",
+     "#4e4a3e",
+     "#464236"
+    ],
+    "stubble": [
+     "#c0a656",
+     "#b89e50",
+     "#b0964a",
+     "#a88e44"
+    ],
+    "sand": [
+     "#c0b694",
+     "#b8ae8c",
+     "#b0a684",
+     "#a89e7c"
+    ],
+    "gravel": [
+     "#a4a29c",
+     "#9a9892",
+     "#8a8882",
+     "#7a7872"
+    ],
+    "silt": [
+     "#6a685a",
+     "#626052",
+     "#5a584a",
+     "#525042"
+    ],
+    "rock": [
+     "#a09e98",
+     "#96948e",
+     "#8a8882",
+     "#7e7c76"
+    ],
+    "scree": [
+     "#b0aea6",
+     "#a4a29a",
+     "#96948c",
+     "#8a8880"
+    ],
+    "wet": [
+     "#4c4e4a",
+     "#424440",
+     "#384236",
+     "#282c2a"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.75,
+    "hex": [
+     "#a09e98",
+     "#96948e",
+     "#8a8882",
+     "#7e7c76",
+     "#b0aea6"
+    ],
+    "earth": [
+     "#8a867a",
+     "#7a766a",
+     "#6a665a"
+    ]
+   },
+   "mottle": {
+    "scale_m": 12.0,
+    "contrast": 0.08
+   },
+   "water": {
+    "shallow": "#3a5a6a",
+    "deep": "#142a34"
+   },
+   "atmosphere": {
+    "fog_color": "#c4d0dc",
+    "fog_density": 0.001,
+    "sky_tint": "#a4c4e4",
+    "light_tint": "#fff0d8"
+   }
+  },
+  "taiga": {
+   "doc": "Taiga: cold olive grass under old snow, a near-black spruce needle floor with lichen and snow patches, blue-grey stone.",
+   "ground": {
+    "meadow": [
+     "#6e7a4c",
+     "#667248",
+     "#5e6a42",
+     "#56623e",
+     "#d8dce4",
+     "#7a8a6c"
+    ],
+    "lush": [
+     "#5a6e48",
+     "#546844",
+     "#4e6240",
+     "#485c3c"
+    ],
+    "dry": [
+     "#848650",
+     "#7c7e4a",
+     "#747644",
+     "#6c6e3e"
+    ],
+    "verge": [
+     "#727c56",
+     "#6c7650",
+     "#66704a",
+     "#606a44"
+    ],
+    "forest": [
+     "#3c3c28",
+     "#363624",
+     "#303020",
+     "#2a2a1c",
+     "#dfe3ea",
+     "#6a7e6a"
+    ],
+    "moss": [
+     "#6e7e60",
+     "#66765a",
+     "#5e6e54",
+     "#56664e"
+    ],
+    "dirt": [
+     "#6a5a46",
+     "#625442",
+     "#5a4e3e",
+     "#524838"
+    ],
+    "rut": [
+     "#504236",
+     "#4a3e32",
+     "#44382e",
+     "#3e342a"
+    ],
+    "soil": [
+     "#3e3428",
+     "#382e24",
+     "#322920",
+     "#2c241c"
+    ],
+    "mud": [
+     "#443c32",
+     "#3c352c",
+     "#362f28",
+     "#302a24"
+    ],
+    "stubble": [
+     "#9a8a52",
+     "#92824c",
+     "#8a7a46",
+     "#827240"
+    ],
+    "sand": [
+     "#a8a088",
+     "#a09880",
+     "#989078",
+     "#908870"
+    ],
+    "gravel": [
+     "#8a8c8c",
+     "#828484",
+     "#727474",
+     "#626464"
+    ],
+    "silt": [
+     "#4e4e44",
+     "#46463e",
+     "#3e3e38",
+     "#363632"
+    ],
+    "rock": [
+     "#7e848a",
+     "#767c82",
+     "#6c7278",
+     "#62686e"
+    ],
+    "scree": [
+     "#8e949a",
+     "#82888e",
+     "#767c82",
+     "#6a7076"
+    ],
+    "wet": [
+     "#3c4044",
+     "#33373a",
+     "#2c3430",
+     "#202426"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#7e848a",
+     "#6c7278",
+     "#62686e",
+     "#767c82",
+     "#5a6066"
+    ],
+    "earth": [
+     "#5a4c3c",
+     "#4c4034",
+     "#3e342a"
+    ]
+   },
+   "mottle": {
+    "scale_m": 7.0,
+    "contrast": 0.09
+   },
+   "water": {
+    "shallow": "#2a4a58",
+    "deep": "#0e2030"
+   },
+   "atmosphere": {
+    "fog_color": "#c0ccd8",
+    "fog_density": 0.0014,
+    "sky_tint": "#8aa8c8",
+    "light_tint": "#f0f4ff"
+   },
+   "snow": {
+    "line_y": 14.0,
+    "soft_m": 14.0,
+    "hex": [
+     "#eef0f4",
+     "#e2e6ee",
+     "#d4dae6"
+    ],
+    "on": [
+     "meadow",
+     "lush",
+     "dry",
+     "verge",
+     "forest",
+     "moss",
+     "rock",
+     "scree",
+     "gravel"
+    ]
+   }
+  },
+  "pine_upland": {
+   "doc": "Pine upland: rust needle beds under pines, thin olive grass on the open ridges, pale pinkish granite outcrops.",
+   "ground": {
+    "meadow": [
+     "#728038",
+     "#6a7834",
+     "#627030",
+     "#5a682c",
+     "#86803a",
+     "#566030"
+    ],
+    "lush": [
+     "#5e7a36",
+     "#587232",
+     "#526a2e",
+     "#4c622a"
+    ],
+    "dry": [
+     "#8c8a44",
+     "#84823e",
+     "#7c7a38",
+     "#747232"
+    ],
+    "verge": [
+     "#7a8040",
+     "#747a3a",
+     "#6e7436",
+     "#686e32"
+    ],
+    "forest": [
+     "#6e4c2c",
+     "#634428",
+     "#583c24",
+     "#4c3420",
+     "#7c5634",
+     "#5a5a2e"
+    ],
+    "moss": [
+     "#5a7030",
+     "#52682c",
+     "#4a6028",
+     "#425824"
+    ],
+    "dirt": [
+     "#86663e",
+     "#7e603a",
+     "#765a36",
+     "#6e5432"
+    ],
+    "rut": [
+     "#644a2c",
+     "#5e4528",
+     "#584024",
+     "#523b20"
+    ],
+    "soil": [
+     "#4e3824",
+     "#483220",
+     "#422d1c",
+     "#3a2818"
+    ],
+    "mud": [
+     "#504434",
+     "#483c2e",
+     "#403628",
+     "#3a3024"
+    ],
+    "stubble": [
+     "#ac8e3c",
+     "#a48838",
+     "#9c8234",
+     "#947c30"
+    ],
+    "sand": [
+     "#c0a676",
+     "#b89e6e",
+     "#b09666",
+     "#a88e5e"
+    ],
+    "gravel": [
+     "#a29a92",
+     "#98908a",
+     "#868078",
+     "#747068"
+    ],
+    "silt": [
+     "#5a5444",
+     "#524c3e",
+     "#4a4438",
+     "#423c32"
+    ],
+    "rock": [
+     "#a89a90",
+     "#9e9088",
+     "#90847c",
+     "#827870"
+    ],
+    "scree": [
+     "#b4a89e",
+     "#a89a90",
+     "#988c84",
+     "#8a8078"
+    ],
+    "wet": [
+     "#4a4642",
+     "#3e3b38",
+     "#363e2e",
+     "#262826"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 1.0,
+    "hex": [
+     "#a89a90",
+     "#9e9088",
+     "#90847c",
+     "#827870",
+     "#b4a89e",
+     "#8a7e76"
+    ],
+    "earth": [
+     "#7a5a36",
+     "#684c2e",
+     "#584028"
+    ]
+   },
+   "mottle": {
+    "scale_m": 8.0,
+    "contrast": 0.09
+   },
+   "water": {
+    "shallow": "#2a5a6a",
+    "deep": "#0e2a36"
+   },
+   "atmosphere": {
+    "fog_color": "#b8c8d8",
+    "fog_density": 0.0009,
+    "sky_tint": "#8cb8e0",
+    "light_tint": "#f4f0e4"
+   }
+  },
+  "highland_moor": {
+   "doc": "Moor and heath: heather turf purple-brown, rust bracken, black peat, grey granite tors.",
+   "ground": {
+    "meadow": [
+     "#7a5e64",
+     "#6e545a",
+     "#624a50",
+     "#584248",
+     "#8a4a7a",
+     "#9a5a2a"
+    ],
+    "lush": [
+     "#5e6a3a",
+     "#566236",
+     "#4e5a32",
+     "#46522e"
+    ],
+    "dry": [
+     "#8e6a3e",
+     "#846238",
+     "#7a5a32",
+     "#70522e",
+     "#a8703a"
+    ],
+    "verge": [
+     "#6e6a48",
+     "#686444",
+     "#625e40",
+     "#5c583c"
+    ],
+    "forest": [
+     "#5e5040",
+     "#56483a",
+     "#4e4234",
+     "#463a2e"
+    ],
+    "moss": [
+     "#6a7a3a",
+     "#627236",
+     "#5a6a32",
+     "#52622e"
+    ],
+    "dirt": [
+     "#5a4634",
+     "#544130",
+     "#4e3c2c",
+     "#483728"
+    ],
+    "rut": [
+     "#463428",
+     "#403024",
+     "#3a2c20",
+     "#34281c"
+    ],
+    "soil": [
+     "#3a2a1e",
+     "#34261b",
+     "#2e2218",
+     "#281e15"
+    ],
+    "mud": [
+     "#3c3024",
+     "#342a20",
+     "#2e251c",
+     "#282018"
+    ],
+    "stubble": [
+     "#9a8448",
+     "#927e42",
+     "#8a783c",
+     "#827236"
+    ],
+    "sand": [
+     "#a89a7c",
+     "#a09274",
+     "#988a6c",
+     "#908264"
+    ],
+    "gravel": [
+     "#888680",
+     "#7e7c76",
+     "#6e6c66",
+     "#5e5c56"
+    ],
+    "silt": [
+     "#4a4234",
+     "#423a2e",
+     "#3a3428",
+     "#342e24"
+    ],
+    "rock": [
+     "#8a857a",
+     "#7a766c",
+     "#6a665e",
+     "#5a564e"
+    ],
+    "scree": [
+     "#96928a",
+     "#8a857a",
+     "#7a766c",
+     "#6e6a62"
+    ],
+    "wet": [
+     "#3e3c38",
+     "#343330",
+     "#2e3628",
+     "#202220"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.75,
+    "hex": [
+     "#8a857a",
+     "#7a766c",
+     "#6a665e",
+     "#5a564e",
+     "#6e6a62"
+    ],
+    "earth": [
+     "#4a3a2a",
+     "#3e3024",
+     "#32281e"
+    ]
+   },
+   "mottle": {
+    "scale_m": 14.0,
+    "contrast": 0.12
+   },
+   "water": {
+    "shallow": "#4a3a24",
+    "deep": "#1e140c"
+   },
+   "atmosphere": {
+    "fog_color": "#a8b0b8",
+    "fog_density": 0.003,
+    "sky_tint": "#8a9cb0",
+    "light_tint": "#f0eae0"
+   }
+  },
+  "fen": {
+   "doc": "Marsh and fen: sphagnum yellow-green with rust hummocks, cotton-grass flecks, black peat and grey-brown silt.",
+   "ground": {
+    "meadow": [
+     "#7c8a3c",
+     "#748238",
+     "#6c7a34",
+     "#647230",
+     "#a07a2a",
+     "#7a4a2a"
+    ],
+    "lush": [
+     "#628034",
+     "#5a7830",
+     "#52702c",
+     "#4a6828"
+    ],
+    "dry": [
+     "#94904a",
+     "#8c8844",
+     "#84803e",
+     "#7c7838"
+    ],
+    "verge": [
+     "#7e8442",
+     "#787e3e",
+     "#72783a",
+     "#6c7236",
+     "#d8d4c4"
+    ],
+    "forest": [
+     "#5a5a32",
+     "#52522e",
+     "#4a4a2a",
+     "#424226"
+    ],
+    "moss": [
+     "#6e8c2c",
+     "#8a9a34",
+     "#7a8a30",
+     "#6a7a2a",
+     "#a07a2a",
+     "#7a4a2a"
+    ],
+    "dirt": [
+     "#5a4a36",
+     "#524432",
+     "#4a3e2e",
+     "#42382a"
+    ],
+    "rut": [
+     "#443828",
+     "#3e3224",
+     "#382e20",
+     "#322a1c"
+    ],
+    "soil": [
+     "#34281c",
+     "#2e2419",
+     "#282016",
+     "#221c13"
+    ],
+    "mud": [
+     "#3e3628",
+     "#363022",
+     "#302a1e",
+     "#2a251a"
+    ],
+    "stubble": [
+     "#968a4c",
+     "#8e8446",
+     "#867e40",
+     "#7e783a"
+    ],
+    "sand": [
+     "#8a826a",
+     "#827a62",
+     "#7a725a",
+     "#726a52"
+    ],
+    "gravel": [
+     "#7a7870",
+     "#706e66",
+     "#62605a",
+     "#54524e"
+    ],
+    "silt": [
+     "#545040",
+     "#4c483a",
+     "#444034",
+     "#3c382e"
+    ],
+    "rock": [
+     "#7a766c",
+     "#706c62",
+     "#646058",
+     "#58544c"
+    ],
+    "scree": [
+     "#86827a",
+     "#7a766c",
+     "#6e6a62",
+     "#625e56"
+    ],
+    "wet": [
+     "#36382e",
+     "#2e3028",
+     "#283222",
+     "#1a1e18"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#5a4a36",
+     "#4a3e2e",
+     "#3e3428",
+     "#544432",
+     "#46392a"
+    ],
+    "earth": [
+     "#3e3024",
+     "#34281e",
+     "#2a2018"
+    ]
+   },
+   "mottle": {
+    "scale_m": 5.0,
+    "contrast": 0.13
+   },
+   "water": {
+    "shallow": "#2e2c1a",
+    "deep": "#100e08"
+   },
+   "atmosphere": {
+    "fog_color": "#a4aca0",
+    "fog_density": 0.004,
+    "sky_tint": "#8a9a98",
+    "light_tint": "#e8ecd8"
+   }
+  },
+  "coastal_cliffs": {
+   "doc": "Cliffs and dunes: salt-grey sea grass with thrift pinks, pale dune sand, shingle, dark grey cliff rock.",
+   "ground": {
+    "meadow": [
+     "#86966a",
+     "#7e8e62",
+     "#76865c",
+     "#6e7e56",
+     "#b89aa4",
+     "#9aa878"
+    ],
+    "lush": [
+     "#6e8a5a",
+     "#668254",
+     "#5e7a4e",
+     "#567248"
+    ],
+    "dry": [
+     "#a4a47a",
+     "#9c9c72",
+     "#94946a",
+     "#8c8c62"
+    ],
+    "verge": [
+     "#929c74",
+     "#8a946c",
+     "#828c64",
+     "#7a845c"
+    ],
+    "forest": [
+     "#6a6e4a",
+     "#626644",
+     "#5a5e3e",
+     "#525638"
+    ],
+    "moss": [
+     "#6a7e50",
+     "#62764a",
+     "#5a6e44",
+     "#52663e"
+    ],
+    "dirt": [
+     "#8a7a5e",
+     "#827258",
+     "#7a6a52",
+     "#72624c"
+    ],
+    "rut": [
+     "#6a5c46",
+     "#625440",
+     "#5a4e3a",
+     "#524634"
+    ],
+    "soil": [
+     "#544a3a",
+     "#4c4234",
+     "#443c2e",
+     "#3c3428"
+    ],
+    "mud": [
+     "#58544a",
+     "#4e4a42",
+     "#46423a",
+     "#3e3a34"
+    ],
+    "stubble": [
+     "#b4a060",
+     "#ac985a",
+     "#a49054",
+     "#9c884e"
+    ],
+    "sand": [
+     "#d4c49c",
+     "#ccbc94",
+     "#c4b48c",
+     "#bcac84",
+     "#e0d4b4"
+    ],
+    "gravel": [
+     "#9a968e",
+     "#8e8a82",
+     "#7e7a72",
+     "#6a6660",
+     "#b0aca2"
+    ],
+    "silt": [
+     "#6a685e",
+     "#625e56",
+     "#5a564e",
+     "#524e46"
+    ],
+    "rock": [
+     "#7a746a",
+     "#6a6660",
+     "#5a5650",
+     "#4a4844"
+    ],
+    "scree": [
+     "#8a8478",
+     "#7a746a",
+     "#6a6660",
+     "#5a5650"
+    ],
+    "wet": [
+     "#3e3e3c",
+     "#343432",
+     "#2c342c",
+     "#1e2222"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#6a6660",
+     "#7a746a",
+     "#5a5650",
+     "#8a8478",
+     "#4a4844"
+    ],
+    "earth": [
+     "#7a6a50",
+     "#6a5c46",
+     "#5a4e3c"
+    ]
+   },
+   "mottle": {
+    "scale_m": 10.0,
+    "contrast": 0.08
+   },
+   "water": {
+    "shallow": "#3a7a8a",
+    "deep": "#123a50"
+   },
+   "atmosphere": {
+    "fog_color": "#c8d4dc",
+    "fog_density": 0.0016,
+    "sky_tint": "#8ab0d0",
+    "light_tint": "#f4f6f8"
+   }
+  },
+  "alpine": {
+   "doc": "Alpine and snow: bright short alpine green with gentian flecks, grey scree fans, hard grey rock, snow above the snowline.",
+   "ground": {
+    "meadow": [
+     "#6c9a3c",
+     "#649238",
+     "#5c8a34",
+     "#548230",
+     "#8ab84e",
+     "#5a6aa8"
+    ],
+    "lush": [
+     "#5a9040",
+     "#52883c",
+     "#4a8038",
+     "#427834"
+    ],
+    "dry": [
+     "#8ca050",
+     "#84984a",
+     "#7c9044",
+     "#74883e"
+    ],
+    "verge": [
+     "#7c9a4c",
+     "#749246",
+     "#6c8a40",
+     "#64823a"
+    ],
+    "forest": [
+     "#4e5e34",
+     "#485630",
+     "#424e2c",
+     "#3c4628"
+    ],
+    "moss": [
+     "#6a8a44",
+     "#62823e",
+     "#5a7a38",
+     "#527232"
+    ],
+    "dirt": [
+     "#7e7466",
+     "#766c5e",
+     "#6e6456",
+     "#665c4e"
+    ],
+    "rut": [
+     "#625a50",
+     "#5a524a",
+     "#524a44",
+     "#4a423e"
+    ],
+    "soil": [
+     "#4e463c",
+     "#464036",
+     "#3e3a30",
+     "#36322a"
+    ],
+    "mud": [
+     "#4e4a42",
+     "#46423a",
+     "#3e3a34",
+     "#36322e"
+    ],
+    "stubble": [
+     "#a09654",
+     "#988e4e",
+     "#908648",
+     "#887e42"
+    ],
+    "sand": [
+     "#b4aea0",
+     "#aca698",
+     "#a49e90",
+     "#9c9688"
+    ],
+    "gravel": [
+     "#9e9a92",
+     "#94908a",
+     "#84807a",
+     "#74706a"
+    ],
+    "silt": [
+     "#6e6c66",
+     "#66645e",
+     "#5e5c56",
+     "#56544e"
+    ],
+    "rock": [
+     "#8e8e8c",
+     "#828280",
+     "#767674",
+     "#6a6a66"
+    ],
+    "scree": [
+     "#a8a49a",
+     "#9a968e",
+     "#8a8680",
+     "#7a7670",
+     "#6a6660"
+    ],
+    "wet": [
+     "#464848",
+     "#3c3e3e",
+     "#343c34",
+     "#24282a"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 1.0,
+    "hex": [
+     "#8e8e8c",
+     "#828280",
+     "#767674",
+     "#6a6a66",
+     "#9a9a96"
+    ],
+    "earth": [
+     "#6e6456",
+     "#5e564a",
+     "#4e483e"
+    ]
+   },
+   "mottle": {
+    "scale_m": 8.0,
+    "contrast": 0.08
+   },
+   "water": {
+    "shallow": "#5aa0b8",
+    "deep": "#1a5068"
+   },
+   "atmosphere": {
+    "fog_color": "#dce6f0",
+    "fog_density": 0.0008,
+    "sky_tint": "#6aa8f0",
+    "light_tint": "#f8f8ff"
+   },
+   "snow": {
+    "line_y": 42.0,
+    "soft_m": 12.0,
+    "hex": [
+     "#f2f4f8",
+     "#e6eaf0",
+     "#d8dee8"
+    ],
+    "on": [
+     "meadow",
+     "lush",
+     "dry",
+     "verge",
+     "forest",
+     "moss",
+     "rock",
+     "scree",
+     "gravel",
+     "dirt"
+    ]
+   }
+  },
+  "steppe": {
+   "doc": "Dry steppe: straw-tan feather grass in long swells, black chernozem where it is broken, pale dust tracks.",
+   "ground": {
+    "meadow": [
+     "#b2a26a",
+     "#aa9a62",
+     "#a2925a",
+     "#9a8a54",
+     "#c8b47c",
+     "#8a8650"
+    ],
+    "lush": [
+     "#94924e",
+     "#8c8a48",
+     "#848242",
+     "#7c7a3c"
+    ],
+    "dry": [
+     "#c6b67e",
+     "#beae76",
+     "#b6a66e",
+     "#ae9e66",
+     "#dcd4b4"
+    ],
+    "verge": [
+     "#b4a870",
+     "#aca068",
+     "#a49860",
+     "#9c9058"
+    ],
+    "forest": [
+     "#6a6a3c",
+     "#626236",
+     "#5a5a30",
+     "#52522a"
+    ],
+    "moss": [
+     "#7a7c44",
+     "#72743e",
+     "#6a6c38",
+     "#626432"
+    ],
+    "dirt": [
+     "#9a8662",
+     "#927e5a",
+     "#8a7652",
+     "#826e4a"
+    ],
+    "rut": [
+     "#7a6a4c",
+     "#726246",
+     "#6a5a40",
+     "#62523a"
+    ],
+    "soil": [
+     "#3e3630",
+     "#38302a",
+     "#322a24",
+     "#2c241e"
+    ],
+    "mud": [
+     "#4a4034",
+     "#42382e",
+     "#3a3228",
+     "#342c22"
+    ],
+    "stubble": [
+     "#c8aa5a",
+     "#c0a254",
+     "#b89a4e",
+     "#b09248"
+    ],
+    "sand": [
+     "#cab890",
+     "#c2b088",
+     "#baa880",
+     "#b2a078"
+    ],
+    "gravel": [
+     "#a29a8a",
+     "#989080",
+     "#888070",
+     "#787060"
+    ],
+    "silt": [
+     "#6a6250",
+     "#625a48",
+     "#5a5240",
+     "#524a38"
+    ],
+    "rock": [
+     "#9a9284",
+     "#90887a",
+     "#827a6c",
+     "#746c5e"
+    ],
+    "scree": [
+     "#aaa292",
+     "#9a9284",
+     "#8a8274",
+     "#7c7466"
+    ],
+    "wet": [
+     "#4a4640",
+     "#3e3b36",
+     "#36382c",
+     "#262624"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.75,
+    "hex": [
+     "#9a9284",
+     "#90887a",
+     "#827a6c",
+     "#746c5e",
+     "#a0927a"
+    ],
+    "earth": [
+     "#3e3630",
+     "#4a3e32",
+     "#2e2822"
+    ]
+   },
+   "mottle": {
+    "scale_m": 18.0,
+    "contrast": 0.09
+   },
+   "water": {
+    "shallow": "#5a6a5a",
+    "deep": "#26302a"
+   },
+   "atmosphere": {
+    "fog_color": "#e0dcd0",
+    "fog_density": 0.0003,
+    "sky_tint": "#90c0f0",
+    "light_tint": "#fff6e0"
+   }
+  },
+  "desert_dunes": {
+   "doc": "Desert: warm dune sand in long ripples, a few tough grey-gold tufts, sandstone rock with dark varnish.",
+   "ground": {
+    "meadow": [
+     "#b8a672",
+     "#b09e6a",
+     "#a89662",
+     "#a08e5a",
+     "#c8b47c",
+     "#8a7a52"
+    ],
+    "lush": [
+     "#9a9a5c",
+     "#929256",
+     "#8a8a50",
+     "#82824a"
+    ],
+    "dry": [
+     "#d2bc88",
+     "#cab480",
+     "#c2ac78",
+     "#baa470"
+    ],
+    "verge": [
+     "#c4b07c",
+     "#bca874",
+     "#b4a06c",
+     "#ac9864"
+    ],
+    "forest": [
+     "#9a8a5e",
+     "#928258",
+     "#8a7a52",
+     "#82724c"
+    ],
+    "moss": [
+     "#8a8a58",
+     "#828252",
+     "#7a7a4c",
+     "#727246"
+    ],
+    "dirt": [
+     "#c8a472",
+     "#c09c6a",
+     "#b89462",
+     "#b08c5a"
+    ],
+    "rut": [
+     "#a8885c",
+     "#a08056",
+     "#987850",
+     "#90704a"
+    ],
+    "soil": [
+     "#8a6a48",
+     "#826244",
+     "#7a5a40",
+     "#72523c"
+    ],
+    "mud": [
+     "#7a6448",
+     "#705c42",
+     "#68543c",
+     "#604c36"
+    ],
+    "stubble": [
+     "#d4b466",
+     "#ccac60",
+     "#c4a45a",
+     "#bc9c54"
+    ],
+    "sand": [
+     "#e2c68c",
+     "#dabe84",
+     "#d2b67c",
+     "#caae74",
+     "#ecd6a2",
+     "#c4a06a"
+    ],
+    "gravel": [
+     "#b4a080",
+     "#aa9676",
+     "#98866a",
+     "#86765e"
+    ],
+    "silt": [
+     "#9a8a68",
+     "#928260",
+     "#8a7a58",
+     "#827250"
+    ],
+    "rock": [
+     "#c08a5a",
+     "#b48054",
+     "#a8764e",
+     "#9c6c48",
+     "#5a3a2a"
+    ],
+    "scree": [
+     "#c89a6a",
+     "#bc9062",
+     "#b0865a",
+     "#a47c52"
+    ],
+    "wet": [
+     "#5a4a3a",
+     "#4c3e32",
+     "#40382a",
+     "#2e2820"
+    ]
+   },
+   "strata": {
+    "mode": "layers",
+    "band_m": 1.5,
+    "hex": [
+     "#c8925e",
+     "#b88452",
+     "#d4a470",
+     "#a8764a",
+     "#c08a5a",
+     "#9c6c48"
+    ],
+    "earth": [
+     "#c09a68",
+     "#b08a5a",
+     "#a07a4e"
+    ]
+   },
+   "mottle": {
+    "scale_m": 20.0,
+    "contrast": 0.07
+   },
+   "water": {
+    "shallow": "#4a8a9a",
+    "deep": "#1a4a5a"
+   },
+   "atmosphere": {
+    "fog_color": "#ecdcc0",
+    "fog_density": 0.0002,
+    "sky_tint": "#8ac0f8",
+    "light_tint": "#fff0d0"
+   }
+  },
+  "badlands": {
+   "doc": "Badlands: banded clay in red, ochre, cream and purple layers by height, white alkali flats, sparse grey saltbush.",
+   "ground": {
+    "meadow": [
+     "#9a8a6a",
+     "#928264",
+     "#8a7a5e",
+     "#827258",
+     "#8a9a8a",
+     "#b85848"
+    ],
+    "lush": [
+     "#7e8a6a",
+     "#768264",
+     "#6e7a5e",
+     "#667258"
+    ],
+    "dry": [
+     "#b49a6e",
+     "#ac9266",
+     "#a48a5e",
+     "#9c8256"
+    ],
+    "verge": [
+     "#a8906c",
+     "#a08864",
+     "#98805c",
+     "#907854"
+    ],
+    "forest": [
+     "#7a6a52",
+     "#72624c",
+     "#6a5a46",
+     "#625240"
+    ],
+    "moss": [
+     "#7a8270",
+     "#727a68",
+     "#6a7260",
+     "#626a58"
+    ],
+    "dirt": [
+     "#b46454",
+     "#ac5c4c",
+     "#a45444",
+     "#9c4c3c",
+     "#c08a40"
+    ],
+    "rut": [
+     "#944a3c",
+     "#8c4436",
+     "#843e30",
+     "#7c382a"
+    ],
+    "soil": [
+     "#7a4a3a",
+     "#724434",
+     "#6a3e2e",
+     "#623828"
+    ],
+    "mud": [
+     "#7a5446",
+     "#704c3e",
+     "#684438",
+     "#603e32"
+    ],
+    "stubble": [
+     "#c8a060",
+     "#c0985a",
+     "#b89054",
+     "#b0884e"
+    ],
+    "sand": [
+     "#e4dccc",
+     "#dcd4c0",
+     "#d4ccb8",
+     "#ccc4b0",
+     "#f0ece4"
+    ],
+    "gravel": [
+     "#a89488",
+     "#9e8a7e",
+     "#8e7c70",
+     "#7e6e62"
+    ],
+    "silt": [
+     "#c8bca8",
+     "#c0b4a0",
+     "#b8ac98",
+     "#b0a490"
+    ],
+    "rock": [
+     "#b85848",
+     "#a8483a",
+     "#c08a40",
+     "#7a5a70",
+     "#e0d0b0",
+     "#5a5048"
+    ],
+    "scree": [
+     "#c06c58",
+     "#b46050",
+     "#a85648",
+     "#9c4c40"
+    ],
+    "wet": [
+     "#5a3e36",
+     "#4c342e",
+     "#3e3428",
+     "#2c2420"
+    ]
+   },
+   "strata": {
+    "mode": "layers",
+    "band_m": 2.0,
+    "hex": [
+     "#e0d0b0",
+     "#b85848",
+     "#a8483a",
+     "#c08a40",
+     "#d09a50",
+     "#7a5a70",
+     "#6a4c62",
+     "#984034"
+    ],
+    "earth": [
+     "#b85848",
+     "#a8483a",
+     "#984034"
+    ]
+   },
+   "mottle": {
+    "scale_m": 6.0,
+    "contrast": 0.1
+   },
+   "water": {
+    "shallow": "#8a8a6a",
+    "deep": "#4a4a36"
+   },
+   "atmosphere": {
+    "fog_color": "#e8d8c4",
+    "fog_density": 0.0003,
+    "sky_tint": "#8ab8e8",
+    "light_tint": "#fff0d8"
+   }
+  },
+  "ashlands": {
+   "doc": "Volcanic ashlands: grey ash ground, char-black fire scars, sulphur-yellow flecks, black basalt, a few ash-green pioneer tufts.",
+   "ground": {
+    "meadow": [
+     "#6a7240",
+     "#626a3a",
+     "#5a6234",
+     "#525a2e",
+     "#7a8a3a",
+     "#4a4642"
+    ],
+    "lush": [
+     "#5a7a2a",
+     "#527228",
+     "#4a6a24",
+     "#426220"
+    ],
+    "dry": [
+     "#7a7a5a",
+     "#727254",
+     "#6a6a4e",
+     "#626248"
+    ],
+    "verge": [
+     "#706e5a",
+     "#6a6854",
+     "#64624e",
+     "#5e5c48"
+    ],
+    "forest": [
+     "#4a4440",
+     "#423c38",
+     "#3a3532",
+     "#322e2c",
+     "#5a7a2a",
+     "#222020"
+    ],
+    "moss": [
+     "#5a6e30",
+     "#52662c",
+     "#4a5e28",
+     "#425624"
+    ],
+    "dirt": [
+     "#706c66",
+     "#68645e",
+     "#605c56",
+     "#58544e"
+    ],
+    "rut": [
+     "#54504c",
+     "#4c4844",
+     "#44403c",
+     "#3c3834"
+    ],
+    "soil": [
+     "#3a3634",
+     "#34302e",
+     "#2e2a28",
+     "#282422"
+    ],
+    "mud": [
+     "#44403a",
+     "#3c3834",
+     "#34302e",
+     "#2e2a28"
+    ],
+    "stubble": [
+     "#8a8456",
+     "#827c50",
+     "#7a744a",
+     "#726c44"
+    ],
+    "sand": [
+     "#8a8680",
+     "#827e78",
+     "#7a7670",
+     "#726e68",
+     "#9a9690"
+    ],
+    "gravel": [
+     "#5a5654",
+     "#504c4a",
+     "#444240",
+     "#3a3836"
+    ],
+    "silt": [
+     "#5a5650",
+     "#524e48",
+     "#4a4640",
+     "#423e38"
+    ],
+    "rock": [
+     "#3e3c3a",
+     "#363432",
+     "#2e2c2b",
+     "#262524"
+    ],
+    "scree": [
+     "#4e4a46",
+     "#44403c",
+     "#3a3734",
+     "#30302c",
+     "#c8b040",
+     "#6a3a22"
+    ],
+    "wet": [
+     "#2e2c2a",
+     "#262422",
+     "#242a1e",
+     "#181816"
+    ]
+   },
+   "strata": {
+    "mode": "layers",
+    "band_m": 1.0,
+    "hex": [
+     "#7a6a5a",
+     "#8a7a68",
+     "#6a5a4a",
+     "#3e3c3a",
+     "#2e2c2b",
+     "#363432"
+    ],
+    "earth": [
+     "#6a6660",
+     "#5a5650",
+     "#4a4640"
+    ]
+   },
+   "mottle": {
+    "scale_m": 7.0,
+    "contrast": 0.12
+   },
+   "water": {
+    "shallow": "#6a7a50",
+    "deep": "#2a3220"
+   },
+   "atmosphere": {
+    "fog_color": "#9a8e86",
+    "fog_density": 0.0022,
+    "sky_tint": "#8a8080",
+    "light_tint": "#ffd8b8"
+   }
+  },
+  "jungle": {
+   "doc": "Rainforest: saturated deep green, a red-brown leaf floor with fern greens, red laterite soil, mossy green-grey stone.",
+   "ground": {
+    "meadow": [
+     "#3e7c2c",
+     "#387428",
+     "#326c24",
+     "#2c6420",
+     "#4a8a2a",
+     "#22581c"
+    ],
+    "lush": [
+     "#2e7c30",
+     "#28742c",
+     "#226c28",
+     "#1c6424"
+    ],
+    "dry": [
+     "#5e7a30",
+     "#56722c",
+     "#4e6a28",
+     "#466224"
+    ],
+    "verge": [
+     "#4a7e32",
+     "#44762e",
+     "#3e6e2a",
+     "#386626"
+    ],
+    "forest": [
+     "#5e3a1e",
+     "#54341a",
+     "#4a2e18",
+     "#402814",
+     "#3a6a1e",
+     "#2a4a18"
+    ],
+    "moss": [
+     "#3a7a2a",
+     "#327024",
+     "#2a6620",
+     "#225c1c"
+    ],
+    "dirt": [
+     "#8a4a28",
+     "#824424",
+     "#7a3e20",
+     "#72381c"
+    ],
+    "rut": [
+     "#6e3418",
+     "#663016",
+     "#5e2c14",
+     "#562812"
+    ],
+    "soil": [
+     "#5a2a16",
+     "#522614",
+     "#4a2212",
+     "#421e10"
+    ],
+    "mud": [
+     "#5a3a24",
+     "#503420",
+     "#482e1c",
+     "#402818"
+    ],
+    "stubble": [
+     "#a08a3a",
+     "#988236",
+     "#907a32",
+     "#88722e"
+    ],
+    "sand": [
+     "#b8946a",
+     "#b08c62",
+     "#a8845a",
+     "#a07c52"
+    ],
+    "gravel": [
+     "#7a7a6a",
+     "#727262",
+     "#646456",
+     "#56564a"
+    ],
+    "silt": [
+     "#5a4a36",
+     "#524432",
+     "#4a3e2e",
+     "#42382a"
+    ],
+    "rock": [
+     "#6a7a5a",
+     "#5e6e50",
+     "#526246",
+     "#46563c"
+    ],
+    "scree": [
+     "#7a8a66",
+     "#6e7e5c",
+     "#627252",
+     "#566648"
+    ],
+    "wet": [
+     "#2e3a2a",
+     "#263224",
+     "#1e3a1e",
+     "#142014"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#6a7a5a",
+     "#5e6e50",
+     "#526246",
+     "#46563c",
+     "#8a4a28"
+    ],
+    "earth": [
+     "#8a3a1e",
+     "#7a2e16",
+     "#9a4a2a"
+    ]
+   },
+   "mottle": {
+    "scale_m": 5.0,
+    "contrast": 0.11
+   },
+   "water": {
+    "shallow": "#3a6a4a",
+    "deep": "#14301e"
+   },
+   "atmosphere": {
+    "fog_color": "#a8c0b0",
+    "fog_density": 0.0026,
+    "sky_tint": "#7ab0a0",
+    "light_tint": "#f0ffe0"
+   }
+  },
+  "witchwood": {
+   "doc": "Dark wood: sickly olive grass, a deep rust and ember leaf drift, black soil, wet dark stone; warm accents, not grey.",
+   "ground": {
+    "meadow": [
+     "#5c5a30",
+     "#54522c",
+     "#4c4a28",
+     "#444224",
+     "#7a4a1e",
+     "#383a20"
+    ],
+    "lush": [
+     "#485a2c",
+     "#425228",
+     "#3c4a24",
+     "#364220"
+    ],
+    "dry": [
+     "#6e6236",
+     "#665a32",
+     "#5e522e",
+     "#564a2a"
+    ],
+    "verge": [
+     "#62602e",
+     "#5a582a",
+     "#525026",
+     "#4a4822"
+    ],
+    "forest": [
+     "#7a4220",
+     "#6c3a1c",
+     "#5e3218",
+     "#502a14",
+     "#b8602a",
+     "#2c1c10"
+    ],
+    "moss": [
+     "#3e4a24",
+     "#384220",
+     "#323a1c",
+     "#2c3218"
+    ],
+    "dirt": [
+     "#5a4430",
+     "#523e2c",
+     "#4a3828",
+     "#423224"
+    ],
+    "rut": [
+     "#44322a",
+     "#3e2e26",
+     "#382a22",
+     "#32261e"
+    ],
+    "soil": [
+     "#2c221a",
+     "#261e16",
+     "#201a13",
+     "#1a1610"
+    ],
+    "mud": [
+     "#342a20",
+     "#2e251c",
+     "#282018",
+     "#221c14"
+    ],
+    "stubble": [
+     "#8a6a34",
+     "#826230",
+     "#7a5a2c",
+     "#725228"
+    ],
+    "sand": [
+     "#7a6a52",
+     "#72624a",
+     "#6a5a42",
+     "#62523a"
+    ],
+    "gravel": [
+     "#646058",
+     "#5a5650",
+     "#4e4a44",
+     "#42403a"
+    ],
+    "silt": [
+     "#3e382c",
+     "#363026",
+     "#2e2a22",
+     "#28241e"
+    ],
+    "rock": [
+     "#5e5850",
+     "#545048",
+     "#4a4640",
+     "#403c38"
+    ],
+    "scree": [
+     "#6a645a",
+     "#5e5850",
+     "#524e46",
+     "#46423c"
+    ],
+    "wet": [
+     "#2c2a26",
+     "#242220",
+     "#22281c",
+     "#161614"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#5e5850",
+     "#4a4640",
+     "#403c38",
+     "#545048",
+     "#36322e"
+    ],
+    "earth": [
+     "#3a2c20",
+     "#2c221a",
+     "#4a3828"
+    ]
+   },
+   "mottle": {
+    "scale_m": 6.0,
+    "contrast": 0.14
+   },
+   "water": {
+    "shallow": "#2a2418",
+    "deep": "#0e0c08"
+   },
+   "atmosphere": {
+    "fog_color": "#7e7280",
+    "fog_density": 0.003,
+    "sky_tint": "#8a7a88",
+    "light_tint": "#ffd8b0"
+   }
+  },
+  "deepwood": {
+   "doc": "Deepwood: blue-green moss carpets in green twilight, dark soil, mossy dark stone.",
+   "ground": {
+    "meadow": [
+     "#3e6c44",
+     "#38643e",
+     "#325c38",
+     "#2c5432",
+     "#4a7a4e",
+     "#244a2c"
+    ],
+    "lush": [
+     "#2e6a48",
+     "#286242",
+     "#225a3c",
+     "#1c5236"
+    ],
+    "dry": [
+     "#5a6a3e",
+     "#526238",
+     "#4a5a32",
+     "#42522c"
+    ],
+    "verge": [
+     "#4a6a46",
+     "#446240",
+     "#3e5a3a",
+     "#385234"
+    ],
+    "forest": [
+     "#26684a",
+     "#1e5a3e",
+     "#184c34",
+     "#12402c",
+     "#307a56",
+     "#2a3a24"
+    ],
+    "moss": [
+     "#307a56",
+     "#287050",
+     "#20664a",
+     "#1a5c42"
+    ],
+    "dirt": [
+     "#5a4a34",
+     "#524430",
+     "#4a3e2c",
+     "#423828"
+    ],
+    "rut": [
+     "#463828",
+     "#403224",
+     "#3a2e20",
+     "#342a1c"
+    ],
+    "soil": [
+     "#2e2418",
+     "#282015",
+     "#221c12",
+     "#1c1810"
+    ],
+    "mud": [
+     "#363026",
+     "#2e2a22",
+     "#28241e",
+     "#22201a"
+    ],
+    "stubble": [
+     "#8a7a3a",
+     "#827236",
+     "#7a6a32",
+     "#72622e"
+    ],
+    "sand": [
+     "#8a8064",
+     "#82785c",
+     "#7a7054",
+     "#72684c"
+    ],
+    "gravel": [
+     "#5e625c",
+     "#565a54",
+     "#4a4e48",
+     "#3e423c"
+    ],
+    "silt": [
+     "#3a3a2e",
+     "#343428",
+     "#2e2e24",
+     "#282820"
+    ],
+    "rock": [
+     "#4e5a4e",
+     "#465246",
+     "#3e4a3e",
+     "#364236"
+    ],
+    "scree": [
+     "#5a665a",
+     "#4e5a4e",
+     "#465246",
+     "#3e4a3e"
+    ],
+    "wet": [
+     "#283028",
+     "#202820",
+     "#1a2a1c",
+     "#101810"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#4e5a4e",
+     "#465246",
+     "#3e4a3e",
+     "#364236",
+     "#2e3a2e"
+    ],
+    "earth": [
+     "#3a2e20",
+     "#2e2418",
+     "#4a3a28"
+    ]
+   },
+   "mottle": {
+    "scale_m": 5.0,
+    "contrast": 0.1
+   },
+   "water": {
+    "shallow": "#16343a",
+    "deep": "#06141a"
+   },
+   "atmosphere": {
+    "fog_color": "#7a9a8a",
+    "fog_density": 0.0028,
+    "sky_tint": "#7aa0b8",
+    "light_tint": "#d8f0c8"
+   }
+  },
+  "lakeland": {
+   "doc": "Lakeland: blue-green lake meadow grass, silver willow verges, pale sand and shingle shores, grey-brown mud.",
+   "ground": {
+    "meadow": [
+     "#408058",
+     "#3a7852",
+     "#34704c",
+     "#2e6846",
+     "#4a8a68",
+     "#285e46"
+    ],
+    "lush": [
+     "#347a52",
+     "#2e724c",
+     "#286a46",
+     "#226240"
+    ],
+    "dry": [
+     "#6a8a5a",
+     "#628254",
+     "#5a7a4e",
+     "#527248"
+    ],
+    "verge": [
+     "#7a9a6a",
+     "#729264",
+     "#6a8a5e",
+     "#628258"
+    ],
+    "forest": [
+     "#4c5e3a",
+     "#465634",
+     "#404e2e",
+     "#3a4628"
+    ],
+    "moss": [
+     "#3e7046",
+     "#386840",
+     "#32603a",
+     "#2c5834"
+    ],
+    "dirt": [
+     "#7a6a52",
+     "#72624c",
+     "#6a5a46",
+     "#625240"
+    ],
+    "rut": [
+     "#5e5040",
+     "#56483a",
+     "#4e4234",
+     "#463c2e"
+    ],
+    "soil": [
+     "#4a3e30",
+     "#42382a",
+     "#3c3226",
+     "#342c22"
+    ],
+    "mud": [
+     "#545040",
+     "#4a463a",
+     "#423e34",
+     "#3a362e"
+    ],
+    "stubble": [
+     "#aa9a54",
+     "#a2924e",
+     "#9a8a48",
+     "#928242"
+    ],
+    "sand": [
+     "#cabe98",
+     "#c2b690",
+     "#baae88",
+     "#b2a680"
+    ],
+    "gravel": [
+     "#9a9a94",
+     "#8e8e88",
+     "#7c7c76",
+     "#6a6a64"
+    ],
+    "silt": [
+     "#5e5c4c",
+     "#565444",
+     "#4e4c3e",
+     "#464438"
+    ],
+    "rock": [
+     "#888680",
+     "#7e7c76",
+     "#72706a",
+     "#66645e"
+    ],
+    "scree": [
+     "#98968e",
+     "#8a8880",
+     "#7e7c74",
+     "#727068"
+    ],
+    "wet": [
+     "#40443e",
+     "#363a34",
+     "#2e3a2e",
+     "#202624"
+    ]
+   },
+   "strata": {
+    "mode": "hash",
+    "band_m": 0.5,
+    "hex": [
+     "#888680",
+     "#7e7c76",
+     "#72706a",
+     "#66645e",
+     "#7a786e"
+    ],
+    "earth": [
+     "#6a5a42",
+     "#5a4c38",
+     "#4a3e2e"
+    ]
+   },
+   "mottle": {
+    "scale_m": 9.0,
+    "contrast": 0.08
+   },
+   "water": {
+    "shallow": "#2a6a7a",
+    "deep": "#0e2e3a"
+   },
+   "atmosphere": {
+    "fog_color": "#c4d4e0",
+    "fog_density": 0.002,
+    "sky_tint": "#a0c8e8",
+    "light_tint": "#fff2dc"
+   }
+  }
+ }
+}
