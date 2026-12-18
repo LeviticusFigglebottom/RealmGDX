@@ -17,7 +17,7 @@ extends VoxelTerrainField
 const DESIGN_APRON := 6
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 4                     # RegionKernel::abi() of the kernel these scripts match
+const KERNEL_ABI := 3                     # RegionKernel::abi() of the kernel these scripts match
 
 var page := Vector2i.ZERO
 var native: Object = null
