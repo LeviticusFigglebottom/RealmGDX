@@ -88,6 +88,7 @@ class Plan extends DungeonPlan:
 
 	# BarrowHalls (the valley's barrow): empty in a plain plan.
 	var lairs: Dictionary = {}           # species -> room id
+	var roster: Array = []               # occupant lines of this site (DungeonOccupants.ROSTER when empty)
 	var burrows: Array = []              # {lo, hi, n, home}
 	var lair_lights: Array = []          # {pos, color, energy, range}, voxel coordinates
 

@@ -94,6 +94,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
+	# P1 perf (round six): no caption on show and none waiting, nothing to do until one is pushed.
+	if _active_captions.is_empty() and _pending.is_empty():
+		set_process(false)
 
 
 func _ensure_built() -> void:
@@ -477,6 +480,7 @@ func push_caption(
 		"wait": 0.0,
 	}
 	rec["display_text"] = _format_caption_text(clean, String(rec["speaker"]), speaker_names_allowed(), bus, is_dialogue)
+	set_process(true)
 	if _active_captions.is_empty():
 		_activate(rec)
 		return true
