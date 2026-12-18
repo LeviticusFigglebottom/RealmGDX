@@ -225,3 +225,14 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
 - Still open, not mine: every entrance leads into the one barrow (the roster waits on the lead's decisions); `start.place`
   is not in the schema (cloud C), so New Journey cannot start at a settlement yet; inside a settlement the game still says
   Belorgard (cloud D's places fix); settlement inn interiors need the inn lane's door contract (SETTLEMENTS.md 16 c).
+
+### 2026-12-18 14:30 UTC
+- Run started 14:02 (scheduled). INBOX_F read to 11:43. `claude/cloud-f-settlements` `648c8256` = READY `9ea44d67` (+ tool fix `99208a02`)
+  + integration `4881c47a` (holds 28a14763; clean) + `claude/prod-worldgen` `67feea3b` (the Chronicle site-plan bridge, which edits
+  my planner). Conflicts in `settlement_planner.gd`, settled: the water-work loop keeps my patience and takes the plan's larger try
+  budget (`maxi(400, target * 30)`); `since`/`fate` follow my building record; `rec.plan` is written in `plan_one` before the arrival
+  (I had moved the arrival into `_arrival`, which their change still wrote into). `test_m6_integrated.gd` header: 43 prefs, 276 knobs.
+- Working now, the 10:38 ask on Chronicle's plan (10:44): tiers above the hamlet. Street networks by layout (organic, grid, radial,
+  linear), districts from `data/structures/settlements.json` (place rules), walls and gatehouses from `plan.walls`, density rising
+  to the centre. Hamlets keep their path. New container: Linux toolchain building; gates on the merge follow.
+
