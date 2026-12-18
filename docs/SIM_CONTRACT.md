@@ -1876,3 +1876,32 @@ the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building 
 `subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,
 importance 0.35). `DirectiveKind` values are the first policy tags of `PolicyEnacted.subkind` (§6.12); the M7
 `POLI` Policy instances may later absorb `DIRV`. State: `DIRV` (§15.2); knobs: staged (§13.1).
+
+### 20.9 Live politics cadence (staged, 2026-12-18)
+
+At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real
+hours, so a play session never sees a new war. Five **staged** world knobs (§13.1: off the `KNOB` line and the hash at
+their defaults, so no golden moves) give a live cadence that acts **only while a player slot is active**
+(`World::live_player`: some `PlayerSlot` has `PSF_ACTIVE`). History before the first join, and any world without a
+player, is the same at every value (only the `KNOB` chunk differs; `tests/cadence.sh`).
+
+- `time.live_politics_days` N (int 1..30, default 30). With N < 30 and a player joined, on every day of the month with
+  `day_of_month % N == 0` other than the 1st, the faction pass runs **decisions only** (`intent_faction_live`: peace,
+  war, levy, annexation, fealty of free holds, plot uncovered; cohesion, legitimacy, treasury and weariness stay
+  monthly) and the injector pass runs whole, both in the P7 position. Every per-pass chance of these passes, and of the
+  monthly pass itself, is multiplied by `1 / ceil(30 / N)` (the passes per month), so the rate per month is kept.
+  Hourly notable batching is skipped on such a day as on the 1st. N = 30: no extra pass, no scaled chance.
+- `politics.live_war_boost` / `politics.live_peace_boost` (default 1.0): with a player joined, further multipliers on
+  the war-declaration and peace chances (on top of the scale above).
+- `politics.army_speed` (default 1.0): with a player joined, a host's hourly march `speed x 60` is multiplied.
+- `politics.siege_rate` (default 1.0): with a player joined, the hourly siege progress (after its 1/240 cap) is
+  multiplied.
+
+No new stream, draw kind or state row: an extra pass draws on its own tick's keys. The knobs are read at every use, so
+they are ready for `SetKnob`. Making a non-default value the default re-blesses only worlds with a joined player
+(the six goldens have none); any save or test hash taken after a join moves.
+
+Godot side: `game/world/realm/live_cadence.gd` (`LiveCadence`) is the one switch. `ENABLED_BY_DEFAULT` (false) decides
+whether `ValleySession.boot` and the New Journey wizard's watch-mode world add `LiveCadence.LIVE_KNOBS`
+(`time.live_politics_days` 1, `politics.live_war_boost` 300, `politics.live_peace_boost` 60, `politics.siege_rate` 8);
+session config / boot opts `live_cadence` and the environment variable `REALM_LIVE_CADENCE` override it per run.

@@ -612,6 +612,17 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.dir_min_fame = k.fixed(KnobId::politics_directive_min_fame, FX_ONE);
 }
 
+// Live cadence (§20.9): staged world knobs read only while a player slot is active (World::live_politics,
+// sys_politics.cpp, chronicle.cpp P7). Clamped to the schema ranges.
+void resolve_live_params(World& w, const Knobs& k) {
+    Params& P = w.P;
+    P.live_pol_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::time_live_politics_days, fx_from_int(30))), 1, 30);
+    P.live_war_boost = fx_clamp(k.fixed(KnobId::politics_live_war_boost, FX_ONE), 0, fx_from_int(1000));
+    P.live_peace_boost = fx_clamp(k.fixed(KnobId::politics_live_peace_boost, FX_ONE), 0, fx_from_int(1000));
+    P.army_speed = fx_clamp(k.fixed(KnobId::politics_army_speed, FX_ONE), F(1, 4), fx_from_int(20));
+    P.siege_rate = fx_clamp(k.fixed(KnobId::politics_siege_rate, FX_ONE), F(1, 4), fx_from_int(20));
+}
+
 const char* directive_kind_token(u8 kind) {
     static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall"};
     return kind < DIR_COUNT ? n[kind] : "unknown";

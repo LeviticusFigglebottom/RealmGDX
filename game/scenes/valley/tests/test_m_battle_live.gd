@@ -109,8 +109,10 @@ func _armies(lv: LivingValley) -> Dictionary:
 func _run() -> void:
 	print("== Lane M: the instanced battle, live in the valley (seed %d) ==" % SEED)
 	var sc: LivingValley = (ResourceLoader.load(VALLEY_SCENE) as PackedScene).instantiate() as LivingValley
+	# live_cadence false: the scenario (seed 24's hosts marching to meet) is the monthly-politics world, whatever
+	# LiveCadence.ENABLED_BY_DEFAULT says (REALM_LIVE_CADENCE=1 still turns it on for a measurement run).
 	sc.call(&"apply_session_config", {"seed": SEED, "jump_in_year": 2, "enable_autosave": false,
-		"saves_root": _temp_dir("saves"), "prefs_dir": _temp_dir("prefs")})
+		"saves_root": _temp_dir("saves"), "prefs_dir": _temp_dir("prefs"), "live_cadence": false})
 	root.add_child(sc)
 	await _frames(4)
 	if sc.combat_encounters == null or int(sc.combat_encounters.get_encounter_summary().get("bandits", 0)) == 0:

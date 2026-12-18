@@ -5649,6 +5649,91 @@
         3000
       ],
       "unit": "bp"
+    },
+    {
+      "key": "time.live_politics_days",
+      "type": "int",
+      "default": 30,
+      "tier": "advanced",
+      "group": "time",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Live politics cadence: while a player slot is joined, the realm (faction) and injector decision pass runs every this many days instead of only on the first of the month; each pass's war, peace, annexation, fealty, plot, injector and colony chances are divided by the passes per month (ceil(30 / this)) so the rate per month is kept. 30 = monthly only (the pre-knob scheduler). History before the first join and worlds without a player are the same at any value. Staged: enters KNOB only when set.",
+      "range": [
+        1,
+        30
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.live_war_boost",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Multiplier on a realm's chance to declare war on a neighbour while a player slot is joined (1 = no change; with time.live_politics_days 1, 30 gives each game day the odds of a whole month). Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        1000.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.live_peace_boost",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Multiplier on a realm's chance to make peace in each of its wars while a player slot is joined (1 = no change). Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        1000.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.army_speed",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Multiplier on how far a realm's host marches per hour while a player slot is joined (1 = no change: 600 m per game hour, 160 voxels a tick). Above ~1.6 two hosts marching head-on can pass each other between the hourly 1 km meeting checks. Staged: enters KNOB only when set.",
+      "range": [
+        0.25,
+        20.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.siege_rate",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Multiplier on hourly siege progress (and its cap: at least 10 days at 1) while a player slot is joined. Staged: enters KNOB only when set.",
+      "range": [
+        0.25,
+        20.0
+      ],
+      "live": true,
+      "staged": true
     }
   ],
   "rng_streams": [
