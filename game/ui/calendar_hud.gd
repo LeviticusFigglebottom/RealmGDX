@@ -427,6 +427,7 @@ static func phase_for_hour(hour: int) -> String:
 
 ## Decomposes a Chronicle tick (1 tick = 1 game minute) into canonical Realm calendar fields.
 ## Standard calendar: 1440 ticks/day, 30 days/month, 12 months = 360 days/year, days_per_season=90.
+## Years are the Chronicle's own (`Chronicle.get_year()`): tick 0 is in Year 0.
 ## When leap_interval_years > 0 (e.g. 4), every Nth year adds a 361st intercalary day ("Yearstide")
 ## at the end of Snowend (day 31, Winter) before wrapping cleanly into Year N+1 Spring Firstthaw Day 1.
 static func decompose_tick(
@@ -442,7 +443,7 @@ static func decompose_tick(
 	var hour: int = _floor_div(min_of_day, TICKS_PER_HOUR)
 	var minute: int = posmod(min_of_day, TICKS_PER_HOUR)
 
-	var year_index: int = 0       # 0-based year index (Year 1 == 0)
+	var year_index: int = 0       # the Chronicle's year: the first is Year 0
 	var day_of_year: int = 0      # 0..359 (or 360 on intercalary leap day)
 	var is_leap_year: bool = false
 	var is_leap_day: bool = false
@@ -469,7 +470,9 @@ static func decompose_tick(
 			days_in_year = STANDARD_DAYS_PER_YEAR + 1
 			is_leap_day = (day_of_year == STANDARD_DAYS_PER_YEAR)
 
-	var year_num: int = year_index + 1
+	# The Chronicle counts its years from 0 (sim_time.h year_of): its date, annals, deeds and due days all do, so the
+	# calendar says the same year they say.
+	var year_num: int = year_index
 	var month_index: int = 0
 	var day_of_month: int = 1
 	if is_leap_day:

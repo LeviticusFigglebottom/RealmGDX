@@ -53,8 +53,12 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## 12-17, round three: in from the cold. The hero stands at the doorway, 2.8 m nearer than the threshold (SPAWN_V, from
 ## where the way back out is offered), the lens behind him past the first posts, and the torches of the passage are on
 ## his back and the floor (_light_the_way_in).
-const ARRIVE_V := Vector3(190.0, DungeonBuilder.FY, 390.0)
-const SPAWN_YAW := -0.17
+## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
+## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
+const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
+const SPAWN_YAW := 0.0
+const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it
+const ArrivalViewT := preload("res://scenes/inn/inn_arrival_view.gd")
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
 const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
@@ -629,6 +633,7 @@ func dark_places_enabled() -> bool:
 
 func _dress() -> void:
 	_stamp_strong_door()
+	_shift_armchair()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -673,6 +678,23 @@ func _stamp_strong_door() -> void:
 				hi = hi.max(p)
 	strong_door.cells_lo = lo
 	strong_door.cells_hi = hi
+
+
+## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
+## its back hid the fire's mouth from everyone who came in.
+func _shift_armchair() -> void:
+	var o := Vector3i(DungeonInn.LO.x + 26, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 34)
+	var vol := builder.volume
+	var cells := {}
+	for x in range(o.x, o.x + 14):
+		for y in range(o.y, o.y + 26):
+			for z in range(o.z, o.z + 14):
+				var v := vol.get_voxel(x, y, z)
+				if v != 0:
+					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z)] = v
+					vol.set_voxel(x, y, z, 0)
+	for c: Vector3i in cells:
+		vol.set_voxel(c.x, c.y, c.z, cells[c])
 
 
 ## A water butt by the bar's south end: a plank tub the region fills with water (the bucket source).
@@ -1604,6 +1626,8 @@ func _blp_join() -> void:
 	pc.cam.make_current()
 	if prefs.camera == "third_person":
 		pc.set_view(&"tp")
+	if not control_oldspawn:
+		ArrivalViewT.start(pc, self)
 	a.hit_taken.connect(func(info: Dictionary) -> void: _gore(a, info))
 	a.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
 
@@ -2980,6 +3004,8 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 		a.face_yaw = a.rotation.y
 		pc.cam_yaw = a.rotation.y + PI
 		a.reset_physics_interpolation()
+		if not control_oldspawn:
+			ArrivalViewT.start(pc, self)
 		if pc.cam != null:
 			pc.cam.make_current()
 	return {"ok": true, "minute": int(interior_entry.get("minute", -1)), "start_tick": _interior_start_tick}
@@ -2995,7 +3021,7 @@ func interior_elapsed_minutes() -> int:
 ## The two torches by the door light whoever comes in: their own flames, a little off the wall, so that the light falls on
 ## a back and on the floor and not only on the stones behind them.
 func _light_the_way_in() -> void:
-	var way := vpos(ARRIVE_V)
+	var way := vpos(DOORWAY_V)
 	for p: Vector3 in builder.anchors.get("torches", []):
 		var at := vpos(p)
 		var off := way - at
@@ -3010,7 +3036,7 @@ func _light_the_way_in() -> void:
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.
 func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
-	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(ARRIVE_V))
+	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(DOORWAY_V))
 	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
 		return false
 	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3

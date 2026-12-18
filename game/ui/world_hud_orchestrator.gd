@@ -2004,8 +2004,7 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 func _refresh_codex_window_title() -> void:
 	if _codex_overlay == null or not is_instance_valid(_codex_overlay) or codex_model == null:
 		return
-	var seen := codex_model.get_slot_discovered_ids(player_slot).size()
-	_codex_overlay.call(&"set_title", "Codex", "%d of %d entries recorded" % [seen, codex_model.total_entry_count()])
+	_codex_overlay.call(&"set_title", "Codex", codex_screen.pages_line() if codex_screen != null else "")
 
 
 func _set_codex_visible_internal(open_now: bool) -> void:
@@ -2154,6 +2153,7 @@ func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, r
 			rumour_engine.cover_up(sl, cid, _chronicle_ref)
 		&"emergent_claim_bounty":
 			rumour_engine.claim_bounty(sl, cid, ledger)
+	SettlementReasons.on_contract(_valley_session_ref, sl, rumour_engine, op_name, cid)  # B1: region on, pinned where it is
 	if notice_board_view != null and is_instance_valid(notice_board_view):
 		notice_board_view.refresh()
 	_queue_text_floor_pass()
