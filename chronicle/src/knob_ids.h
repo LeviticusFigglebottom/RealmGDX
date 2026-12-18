@@ -332,7 +332,7 @@ enum class KnobId : u16 {
 };
 constexpr u32 kKnobCount = 309;
 constexpr u32 kKnobSchemaVersion = 2;
-constexpr u64 kKnobSchemaFingerprint = 0x35fe10463b2527a9ull;   // FNV-1a over schema key/type/scope/validation lines
+constexpr u64 kKnobSchemaFingerprint = 0x1a25fbf21aa27974ull;   // FNV-1a over schema key/type/scope/validation lines
 constexpr const char* kKnobKey[kKnobCount] = {
     "world.seed",
     "world.size",
@@ -1247,13 +1247,13 @@ constexpr KnobScope kKnobScope[kKnobCount] = {
     KnobScope::World,
     KnobScope::World,
     KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
-    KnobScope::World,
+    KnobScope::Player,
+    KnobScope::Player,
+    KnobScope::Player,
+    KnobScope::Player,
+    KnobScope::Player,
+    KnobScope::Player,
+    KnobScope::Player,
     KnobScope::Player,
     KnobScope::Player,
     KnobScope::Player,

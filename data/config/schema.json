@@ -5331,6 +5331,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Copper the road watch pays a ranked member (Initiate and up) for one guard shift; doubled while the realm is at war (P5 rank verbs, data/progression/rank_privileges.json).",
       "range": [
         0,
@@ -5347,6 +5348,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Days between two requisitions of gear from the realm's stores at the drill ring (Sworn rank verb).",
       "range": [
         1,
@@ -5363,6 +5365,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Days the realm's levy garrisons the player's estate when a Warden calls on it.",
       "range": [
         1,
@@ -5379,6 +5382,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Multiplier on the war band a rank may lead (max_band_size: 0/2/4/8/12/20 fighters from Outsider to Councillor).",
       "range": [
         0.25,
@@ -5395,6 +5399,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege).",
       "range": [
         0.0,
@@ -5411,6 +5416,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price).",
       "range": [
         0.0,
@@ -5427,6 +5433,7 @@
       "read_by": [
         "player"
       ],
+      "scope": "player",
       "doc": "Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate).",
       "range": [
         0,
