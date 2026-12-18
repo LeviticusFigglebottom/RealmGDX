@@ -810,6 +810,14 @@ String Chronicle::get_site_descriptor_json(int64_t settlement_id) const {
     chr::SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
     return S(chr::site_descriptor_json(w, d, tx));
 }
+// Worldgen lane v2: the settlement's site plan alone (realm-site-plan/1, RECORDS.md section 2), "null" on classic worlds.
+String Chronicle::get_site_plan_json(int64_t settlement_id) const {
+    if (!ok()) return String("null");
+    const chr::World& w = ch_->world();
+    chr::SiteDescriptor d;
+    if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return String("null");
+    return S(chr::site_plan_json(w, d));
+}
 Dictionary Chronicle::get_site_descriptor(int64_t settlement_id) const {
     Dictionary out;
     if (!ok()) return out;
@@ -988,6 +996,7 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
+    ClassDB::bind_method(D_METHOD("get_site_plan_json", "settlement_id"), &Chronicle::get_site_plan_json);
     ClassDB::bind_method(D_METHOD("player_join", "slot", "settlement_id", "adopt_person"), &Chronicle::player_join);
     ClassDB::bind_method(D_METHOD("player_leave", "slot", "client_seq"), &Chronicle::player_leave);
     ClassDB::bind_method(D_METHOD("submit", "actor_id", "slot", "op", "args", "client_seq"), &Chronicle::submit_command);

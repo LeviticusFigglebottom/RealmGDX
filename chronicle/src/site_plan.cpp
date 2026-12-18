@@ -202,6 +202,8 @@ std::string site_plan_json(const World& w, const SiteDescriptor& d) {
     std::string o = "{";
     o += "\"schema\":\"realm-site-plan/1\",\"kind_id\":"; jstr(o, kd->id);
     o += ",\"tier_name\":"; jstr(o, tier_name);
+    o += ",\"households\":" + std::to_string(s.households.size()) + ",\"realm\":" + std::to_string((unsigned long long)(alive_owner ? s.owner : 0));
+    o += ",\"year\":" + std::to_string((long long)year_of(w.tick));
     o += ",\"capital\":"; o += is_capital ? "true" : "false";
     o += ",\"coast\":"; o += coast ? "true" : "false";
     o += ",\"river\":"; o += river ? "true" : "false";

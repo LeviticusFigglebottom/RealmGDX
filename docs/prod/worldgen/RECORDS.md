@@ -43,7 +43,7 @@ world has `water` 0/1 from the biome class, `biome` all 255, and a nominal `heig
 `cell_at(x_vox, z_vox) -> Dictionary` returns the same fields for one cell (`biome` as an id string, empty on
 water or classic). A check: `game/world/worldgen/tools/map_layers_check.gd`. Offline pictures from the CLI:
 `chronicle_cli ... --set world.generator=v2 --map-dump f.json`, then `python -I tools/worldgen/map_sheet.py out.png f.json ...`
-(tints in `data/themes/fantasy/maps/biome_tints.json`).
+(tints in `tools/worldgen/biome_tints.json`).
 
 How v2 decides (`chronicle/src/map_v2.cpp`, all draws `rng(seed, 0, WG_*, key)`): the landmass by
 `world.landmass` (coastline: sea on a seeded side of 16; continent and island: a seeded ellipse; archipelago:
@@ -135,9 +135,26 @@ cohesion, `politics.max_realm_share` holds in play, and towns rise (`OP_UPRISING
 
 ## 5. The region cut (v2, worldgen lane)
 
-The cut carries the owning realm's `story` paragraph, `government`, `founded_year` and `heraldry_seed` (and those of
-realms with claims or pacts on it), so the codex and the notice boards can show them in game.
+**Live (2026-12-18).** A New Journey made with `world.generator=v2` and the region on (`REALM_REGION=1`) cuts its
+region from the Chronicle at the jump-in tick: the region planner takes the Chronicle settlements nearest the chosen
+one (as before), and `SettlementPlanner.facts_from` now also reads each one's plan
+(`Chronicle.get_site_plan_json(settlement_id)`, the descriptor's `plan` alone, "null" on classic worlds). With a plan
+the settlement planner:
 
-`RegionPlanInputs.build_from_chronicle(chronicle, focus_settlement_id, overrides)` cuts the start region at the
-current tick: Map cells, settlements with their descriptors, roads and sites inside the region, in the region
-planner's frame. RegionPlanner then places those places instead of inventing them. Region off is unchanged.
+- sizes the place by the plan: homes from its households inside its tier's range (`PLAN_HOMES`: hamlet 6-15,
+  village 12-24, town 22-36, city 32-48, capital 40-56), its streets longer and crossing from 24 plots up;
+- raises the plan's structures as plot work, required first (`plan_work`; walls, gates and houses are not plots),
+  with the trade's own work after them; types the M7 / M8 builders make (halls, temples, market halls, inns, keeps,
+  guildhalls ...) now build through `VoxelCraft.grow_structure` (`civic_builder`) with footprints from their lots;
+- keeps a market square where the plan has a market (market towns, cities, capitals, ports, or a market cross/hall);
+- writes `since` and `fate` on each building raised from a plan structure, and `rec.plan` (kind, tier name, realm,
+  year, walls, districts, quarters, captured years, layout, castle) on the settlement record.
+
+Classic worlds and the region off are unchanged (no plan, the old path). The codex's realm entries add the realm's
+government, founding year and story (`get_realms`), with `heraldry_seed` in their meta.
+
+Tools: `game/world/worldgen/tools/bridge_plans.gd` (headless plan pictures of the region at two years of one seed),
+`game/world/worldgen/tools/bridge_frames.gd` (GPU frames from the road into each settlement of a v2 journey).
+
+Still to come: the wall ring and gates from `walls`, district placement, burned-district houses in a rebuilt style,
+and the hub. The hub stays Belorgard, built by hand, whatever the chosen settlement.

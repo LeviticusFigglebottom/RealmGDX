@@ -3,7 +3,7 @@
 
     python -I tools/worldgen/map_sheet.py OUT.png DUMP.json [DUMP.json ...] [--scale 3] [--cols 3] [--title-from-name]
 
-Each dump becomes one panel: biome tints (data/themes/fantasy/maps/biome_tints.json) with hill shading, sea,
+Each dump becomes one panel: biome tints (tools/worldgen/biome_tints.json) with hill shading, sea,
 lakes and rivers (width by flow), realm borders (territory = nearest settlement's owner over land), routes,
 settlements by tier (hamlet dot .. metropolis ring) and a legend of the biomes present with their share.
 Needs Pillow. Read-only on the repo; writes only OUT.png.
@@ -16,7 +16,7 @@ from collections import deque
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-TINTS = json.load(open(os.path.join(ROOT, "data", "themes", "fantasy", "maps", "biome_tints.json"), encoding="utf-8"))
+TINTS = json.load(open(os.path.join(ROOT, "tools", "worldgen", "biome_tints.json"), encoding="utf-8"))
 CLASS_TINT = ["#35628f", "#93b75c", "#4f7b40", "#8f7d6b", "#a19d8e", "#607b5d"]   # classic worlds: biome class
 REALM_COLOURS = [(200, 40, 40), (40, 70, 200), (230, 190, 30), (150, 40, 170), (20, 150, 140), (230, 110, 20),
                  (90, 160, 40), (210, 60, 140), (60, 60, 60), (140, 100, 50), (0, 120, 220), (180, 180, 180)]
