@@ -11,6 +11,10 @@ extends SceneTree
 ##       bounds, no hamlet places. That is why these rules stay `reach: pending` (no row) until the region is on.
 ##   R3  seeds: two seeds with the same settings build two different countries; one seed twice builds the same one
 ##   R4  the menu offers the region-live rules when the region is on (M6SchemaConfig.region_view 1), and not when off
+## Speed: a full ValleyWorld build with the region on takes 15-45 s on a shared box, so the full build is done for the
+## default country, the region-off valley (R2) and seeds (R3); the R1 pairs build the country the way ValleyWorld.build_valley
+## does it (RegionDesign.plan_for + SettlementPlanner.journey_inputs + RegionDesign.setup on the valley's prepared
+## landscape) and R0 checks that this gives exactly the full build's country.
 ##   godot --headless --path game --script res://tests/config_live/test_config_region_reach.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -36,12 +40,13 @@ var cases: Array = [
 	["biomes.climate_fidelity", {}, {"biomes.climate_fidelity": 0.1}, "biome_grid"],
 	["biomes.edge_blend_m", {}, {"biomes.edge_blend_m": 160.0}, "blend"],
 	["settlement.rural_spread", {}, {"settlement.rural_spread": 2.0}, "settlements"],
-	["settlement.identity_strength", {}, {"settlement.identity_strength": 0.0}, "settlements"],
+	["settlement.identity_strength", {"settlement.identity_strength": 0.0}, {"settlement.identity_strength": 2.0}, "settlements", [1, 2, 3, 4, 5, 6]],
 	["settlement.max_tier", {}, {"settlement.max_tier": "hamlet"}, "settlements"],
 	["settlement.size_distribution", {}, {"settlement.size_distribution": "few_large"}, "settlements"],
 ]
 
 var _cache := {}
+var _landscapes := {}
 
 
 func _initialize() -> void:
@@ -75,24 +80,42 @@ func _run() -> void:
 		(base["biome_ids"] as Array).size(), str(base["biome_ids"]), (base["hamlets"] as Array).size(), int(base["places"]), int(base["entrances"]),
 		(base["settlements"] as Array).size(), int(base["ms"])])
 
-	# R1: two values, two countries.
+	# R0: the R1 builder gives the full build's country.
+	var fast_base := _fast({})
+	u.check(str(_strip(fast_base)) == str(_strip(base)), "R0 the R1 builder makes the country ValleyWorld.build_valley makes",
+		[_short(_strip(fast_base)), _short(_strip(base))])
+
+	# R1: two values, two countries. A rule that tunes a draw (identity_strength: how far each hamlet strays from the
+	# trade its land suits) may leave one seed's hamlets as they were, so its case names seeds to try: some must differ.
 	for c: Array in cases:
 		var key := String(c[0])
 		if not region_live.has(key):
 			u.check(false, "R1 %s is marked reach_region live in the schema" % key)
 			continue
-		var a := _country(_fix(c[1], first_biome))
-		var b := _country(_fix(c[2], first_biome))
 		var facet := String(c[3])
-		var ok := bool(a.get("ok", false)) and bool(b.get("ok", false)) and str(a.get(facet)) != str(b.get(facet))
-		u.check(ok, "R1 %s: the country's %s differs" % [key, facet], [_short(a.get(facet)), _short(b.get(facet))])
+		var a := {}
+		var b := {}
+		var ok := false
+		var tried: Array = []
+		for sd: Variant in (c[4] if c.size() > 4 else [1]):
+			a = _fast(_fix(c[1], first_biome), int(sd))
+			b = _fast(_fix(c[2], first_biome), int(sd))
+			tried.append(int(sd))
+			ok = bool(a.get("ok", false)) and bool(b.get("ok", false)) and str(a.get(facet)) != str(b.get(facet))
+			if ok:
+				break
+		u.check(ok, "R1 %s: the country's %s differs" % [key, facet], [_short(a.get(facet)), _short(b.get(facet)), "seeds tried %s" % str(tried)])
 		match key:
 			"world.size":
 				u.check(float((b["extent"] as Array)[0]) < float((a["extent"] as Array)[0]), "R1 world.size: a tiny valley is smaller")
 			"world.mountainousness":
 				u.check(float(b["relief"][1]) > float(a["relief"][1]) + 5.0, "R1 world.mountainousness: the hills stand higher", [a["relief"], b["relief"]])
 			"world.dungeon_density":
-				u.check(int(a["entrances"]) == 0 and int(b["entrances"]) >= 5, "R1 world.dungeon_density: none at 0, five or more at 2", [a["entrances"], b["entrances"]])
+				# The plan lays the sites; cloud F's SettlementPlanner.plan_entrances keeps an entrance only where the ground
+				# is level enough (relief_m), so fewer entrances than sites stand in the country.
+				u.check(int(a["sites"]) == 0 and int(b["sites"]) >= 5 and int(a["entrances"]) == 0 and int(b["entrances"]) >= 1,
+					"R1 world.dungeon_density: no dungeon at 0; at 2 five or more sites and an entrance to walk into",
+					["sites", a["sites"], b["sites"], "entrances", a["entrances"], b["entrances"]])
 			"settlement.density":
 				u.check((a["hamlets"] as Array).size() == 3 and (b["hamlets"] as Array).size() == 4, "R1 settlement.density: 3 hamlets, then 4",
 					[(a["hamlets"] as Array).size(), (b["hamlets"] as Array).size()])
@@ -120,8 +143,8 @@ func _run() -> void:
 
 	# R3: two seeds, two countries; one seed twice, one country.
 	var s4 := _country({}, true, 4)
-	var s9 := _country({}, true, 9)
-	var s4b := _country({}, true, 4, false)
+	var s9 := _fast({}, 9)
+	var s4b := _fast({}, 4)
 	u.check(str(s4["biome_grid"]) != str(s9["biome_grid"]) and str(s4["relief"]) != str(s9["relief"]),
 		"R3 seeds 4 and 9: the biomes lie differently and the ground stands differently", [s4["biome_ids"], s9["biome_ids"]])
 	u.check(str(s4["hamlets"]) != str(s9["hamlets"]) and str(s4["settlements"]) != str(s9["settlements"]),
@@ -189,6 +212,17 @@ func _country(ov: Dictionary, region := true, seed_v := 1, cached := true) -> Di
 	var wb: Rect2 = vw.world_bounds
 	out["extent"] = [snappedf(wb.size.x, 0.1), snappedf(wb.size.y, 0.1), snappedf(wb.position.x, 0.1)]
 	out["places"] = vw.hamlet_places.size()      # the hamlets a player can arrive in (those ValleyMap's roster knows)
+	_facets(out, vw.region.design if vw.region != null else null)
+	out["ms"] = Time.get_ticks_msec() - t
+	vw.get_parent().remove_child(vw)
+	vw.free()
+	if cached:
+		_cache[ck] = out
+	return out
+
+
+## What a player meets in the country `d` (null: the region is off), into `out`.
+func _facets(out: Dictionary, d: RegionDesign) -> void:
 	out["hamlets"] = []
 	out["biome_ids"] = []
 	out["basin_biome"] = ""
@@ -196,9 +230,9 @@ func _country(ov: Dictionary, region := true, seed_v := 1, cached := true) -> Di
 	out["blend"] = 0
 	out["relief"] = []
 	out["entrances"] = 0
+	out["sites"] = 0
 	out["settlements"] = []
-	if vw.region != null:
-		var d: RegionDesign = vw.region.design
+	if d != null:
 		out["biome_ids"] = (d.plan.get("biomes", {}) as Dictionary).get("ids", []).duplicate()
 		out["basin_biome"] = String((d.plan.get("basin", {}) as Dictionary).get("biome", ""))
 		var pr := d.playable()
@@ -224,6 +258,7 @@ func _country(ov: Dictionary, region := true, seed_v := 1, cached := true) -> Di
 		out["blend"] = mixed
 		out["relief"] = [snappedf(lo, 0.01), snappedf(hi, 0.01)]
 		out["entrances"] = d.entrances.size()
+		out["sites"] = (d.plan.get("sites", []) as Array).size()
 		var hp: Array = []
 		for h: Variant in d.hamlets:                 # the plan's outlying hamlets, standing in the country
 			if h is Dictionary and not bool((h as Dictionary).get("hub", false)):
@@ -238,9 +273,41 @@ func _country(ov: Dictionary, region := true, seed_v := 1, cached := true) -> Di
 			recs.append([String(rec.get("name", "")), String(rec.get("pattern", "")), String(rec.get("trade", "")),
 				String(rec.get("culture", "")), (rec.get("buildings", []) as Array).size(), str(sum.snapped(Vector2(0.1, 0.1)))])
 		out["settlements"] = recs
+
+
+## The country as ValleyWorld.build_valley makes it with the region on (valley_world.gd, the "B1 S0" block: the valley's
+## landscape prepared for the seed, RegionDesign.plan_for, SettlementPlanner.journey_inputs, the design set up on it),
+## without the overworld, collision and pages the player's world adds around it. R0 holds it to the full build.
+func _fast(ov: Dictionary, seed_v := 1) -> Dictionary:
+	var ck := "fast|%s|%d" % [JSON.stringify(ov, "", true), seed_v]
+	if _cache.has(ck):
+		return _cache[ck]
+	var t := Time.get_ticks_msec()
+	var s := ValleySession.new()
+	var r := s.boot({"seed": seed_v, "player_slots": [0], "jump_in_year": 1, "config_overrides": ov})
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "error": String(r.get("error", ""))}
+	var h: Dictionary = s.valley_map.hamlets[0]
+	var sid := int(h["settlement_id"])
+	var wseed := int(s.world_seed)
+	if not _landscapes.has(wseed):
+		var ls: ValleyLandscapeBuilder = load("res://scenes/valley/valley_landscape_builder.gd").new()
+		ls.prepare(wseed, StringName(String(h["biome"])), false)
+		_landscapes[wseed] = ls
+	var land: ValleyLandscapeBuilder = _landscapes[wseed]
+	var plan := RegionDesign.plan_for(s, sid, wseed, {})
+	var settle := SettlementPlanner.journey_inputs(s, plan)
+	var d := RegionDesign.new()
+	d.settlement_facts = settle.get("facts", {})
+	d.settlement_knobs = settle.get("knobs", {})
+	d.setup(land, wseed, plan, OS.get_environment("REALM_REGION_NATIVE") != "0")
+	var out := {"ok": true, "region": true, "ground": String(h["biome"])}
+	var wb := d.playable()
+	out["extent"] = [snappedf(wb.size.x, 0.1), snappedf(wb.size.y, 0.1), snappedf(wb.position.x, 0.1)]
+	var roster: Array = s.valley_map.hamlets
+	out["places"] = (RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, roster) if d.plan.get("hamlets") is Array
+		else RegionPlaces.hamlet_places(roster, roster)).size()
+	_facets(out, d)
 	out["ms"] = Time.get_ticks_msec() - t
-	vw.get_parent().remove_child(vw)
-	vw.free()
-	if cached:
-		_cache[ck] = out
+	_cache[ck] = out
 	return out
