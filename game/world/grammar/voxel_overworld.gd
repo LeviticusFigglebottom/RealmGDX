@@ -11,6 +11,7 @@ const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
+const _Shipped := preload("res://core/shipped_cache.gd")
 const CELL_M := 64.0
 const ALBEDO_GAIN := 0.5
 
@@ -23,6 +24,7 @@ var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of 
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
 var _terrain_mat: ShaderMaterial
+var _tree_mat: ShaderMaterial
 var _terrain_root: Node3D
 var _lod_timer := 0.0
 var bank: Bank
@@ -44,6 +46,8 @@ var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
 var ring_design: ValleyLandscapeBuilder = null
 var ring_holes: Array = []
+var far_trees_256 := false          # Belorgard's far trees also per species per 256 m (REALM_FAR_TREES_256=1); off:
+                                    # it adds MultiMeshes, so Belorgard's MultiMesh digest changes with it
 var _page := false                  # scatters a region page instead of Belorgard (setup_page)
 var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
@@ -62,6 +66,14 @@ func material() -> ShaderMaterial:
 		_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
 		_mat.set_shader_parameter(&"sky_occlusion", 1.0)
 	return _mat
+
+
+## The near trees' own copy of the voxel material: CanopyFade (world/canopy/canopy_fade.gd) cuts their crowns out of
+## the way of a fight through it, and buildings, hedges and far trees, which keep `material()`, are never cut.
+func tree_material() -> ShaderMaterial:
+	if _tree_mat == null:
+		_tree_mat = material().duplicate() as ShaderMaterial
+	return _tree_mat
 
 
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
@@ -91,26 +103,45 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	# water) is built on the main thread; started after the terrain's own worker batch so that one is not delayed.
 	bank = Bank.new()
 	if not visuals:
+		if _Shipped.baking():
+			_bake_terrain()           # P1 perf: a headless bake still makes the terrain mesh cache it ships
 		bank.start()
 		_build_dressing()
 		_build_flora()
 		stats["dressing_ms"] = Time.get_ticks_msec() - t0
+		_finish_pf_writes()
 		return stats
+	# P1 perf: the far ring's rows start on workers now (they read only the landscape), and the craft prefabs' meshes
+	# are read back while the main thread waits on the terrain's workers (LoadTrace.idle).
+	_start_far_rows()
+	_start_terrain_read()
+	_reads_job = landscape.craft_job
+	if _reads_job != null:
+		LoadTrace.idle.append(_read_ready_prefab)
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
 	bank.start()
-	var lt := Time.get_ticks_usec()
-	_build_far_ring()
-	LoadTrace.add("overworld.far_ring", lt)
 	t0 = Time.get_ticks_msec()
-	_build_water()
-	stats["water_ms"] = Time.get_ticks_msec() - t0
-	t0 = Time.get_ticks_msec()
-	_build_dressing()
-	stats["dressing_ms"] = Time.get_ticks_msec() - t0
+	# The far ring and the water are built on the main thread while the dressing's chunks merge on workers.
+	var between_ms := [0]
+	_build_dressing(func() -> void:
+		var tb := Time.get_ticks_msec()
+		var lt := Time.get_ticks_usec()
+		_start_far_quads()                    # P1 perf: the ring's quads on a worker while the water is built
+		LoadTrace.add("overworld.far_ring", lt)
+		var tw := Time.get_ticks_msec()
+		_build_water()
+		stats["water_ms"] = Time.get_ticks_msec() - tw
+		lt = Time.get_ticks_usec()
+		_finish_far_ring()
+		LoadTrace.add("overworld.far_ring_finish", lt)
+		between_ms[0] = Time.get_ticks_msec() - tb)
+	stats["dressing_ms"] = Time.get_ticks_msec() - t0 - int(between_ms[0])
 	t0 = Time.get_ticks_msec()
 	_build_flora()
 	stats["flora_ms"] = Time.get_ticks_msec() - t0
+	_finish_terrain_write()       # a cold build's cache write ran on a worker meanwhile
+	_finish_pf_writes()
 	return stats
 
 
@@ -121,19 +152,25 @@ func _build_terrain() -> void:
 	add_child(_terrain_root)
 	var n := F.TILES * F.TILES
 	var out: Array = []
-	out.resize(n)
-	var fld := field
-	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
-		out[t] = M.build_tile(fld, t),
-		n, -1, true, "voxel terrain mesh")
+	var relief := PackedFloat32Array()
 	var lt := Time.get_ticks_usec()
-	LoadTrace.wait_group(grp)
-	LoadTrace.add("overworld.terrain_mesh_wait", lt)
+	var hit := _take_terrain_read()     # P1 perf: the meshes from the shipped or user cache, read on a worker
+	LoadTrace.add("overworld.terrain_cache_read", lt)
+	if not hit.is_empty():
+		out = hit["out"]
+		relief = hit["relief"]
+		stats["terrain_cache"] = String(hit["from"])
+	else:
+		out.resize(n)
+		relief.resize(n)
+		_mesh_terrain(out, relief)
+		stats["terrain_cache"] = "built"
+		_start_terrain_write(out, relief)
 	lt = Time.get_ticks_usec()
 	var verts := 0
 	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
 	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
-	var blocks := {}                    # Vector2i (128 m block) -> Kit.Batch
+	var blocks := {}                    # Vector2i (128 m block) -> tile indices, in tile order
 	var block_n := 0
 	for t in n:
 		var arrays: Array = out[t]
@@ -141,12 +178,7 @@ func _build_terrain() -> void:
 		if v.is_empty():
 			continue
 		verts += v.size()
-		var lo := INF
-		var hi := -INF
-		for k in range(0, v.size(), 7):
-			lo = minf(lo, v[k].y)
-			hi = maxf(hi, v[k].y)
-		if hi - lo > 10.0:
+		if relief[t] > 10.0:
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 			mesh.surface_set_material(0, terrain_material())
@@ -161,12 +193,25 @@ func _build_terrain() -> void:
 		else:
 			var bk := Vector2i((t % F.TILES) / 2, (t / F.TILES) / 2)
 			if not blocks.has(bk):
-				blocks[bk] = Kit.Batch.new()
-			(blocks[bk] as Kit.Batch).add_arrays(arrays, Transform3D.IDENTITY)
-	for bk2: Vector2i in blocks:
+				blocks[bk] = []
+			(blocks[bk] as Array).append(t)
+	# P1 perf: each block is merged and committed on a worker (was 0.4 s on the main thread).
+	var bkeys: Array = blocks.keys()
+	var bmesh: Array = []
+	bmesh.resize(bkeys.size())
+	var tmat := terrain_material()
+	var bgrp := WorkerThreadPool.add_group_task(func(b: int) -> void:
+		var bt := Kit.Batch.new()
+		for t2: int in blocks[bkeys[b]]:
+			bt.add_arrays(out[t2], Transform3D.IDENTITY)
+		bmesh[b] = bt.commit(tmat, tmat),
+		bkeys.size(), -1, true, "voxel terrain blocks")
+	LoadTrace.wait_group(bgrp)
+	for b2 in bkeys.size():
+		var bk2: Vector2i = bkeys[b2]
 		var mi2 := MeshInstance3D.new()
 		mi2.name = "Block_%d_%d" % [bk2.x, bk2.y]
-		mi2.mesh = (blocks[bk2] as Kit.Batch).commit(terrain_material(), terrain_material())
+		mi2.mesh = bmesh[b2]
 		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_terrain_root.add_child(mi2)
 		block_n += 1
@@ -174,6 +219,188 @@ func _build_terrain() -> void:
 	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
+
+
+## Meshes every tile on the workers (out[t]: mesh arrays, relief[t]: its height span).
+func _mesh_terrain(out: Array, relief: PackedFloat32Array) -> void:
+	var fld := field
+	var grp := WorkerThreadPool.add_group_task(func(t: int) -> void:
+		var a: Array = M.build_tile(fld, t)
+		# P1 perf: each tile's height span on its worker (was a loop over every 7th vertex on the main thread)
+		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var lo := INF
+		var hi := -INF
+		for k in range(0, vv.size(), 7):
+			lo = minf(lo, vv[k].y)
+			hi = maxf(hi, vv[k].y)
+		relief[t] = hi - lo if not vv.is_empty() else 0.0
+		out[t] = a,
+		out.size(), -1, true, "voxel terrain mesh")
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_group(grp)
+	LoadTrace.add("overworld.terrain_mesh_wait", lt)
+
+
+# ------------------------------------------------------------------ terrain mesh cache
+# P1 perf: the terrain's mesh arrays (64 tiles, about 1.8 s of worker time) are kept on disk beside the field they
+# were made from. The key is the field's own cache file (its name already carries the field's inputs: scripts, or the
+# shipped content version, identity and data hash), the mesher's source and TERRAIN_CACHE_VERSION. A field read from
+# the shipped files uses the terrain shipped with it (kind "terrain", the field's identity); any other field only the
+# user cache. A field built without a cache (REALM_NO_FIELD_CACHE) is meshed every time.
+
+const TERRAIN_CACHE_VERSION := 1
+const TERRAIN_MAGIC := 0x56544D31       # "VTM1"
+const TERRAIN_CACHE_PREFIX := "voxel_terrain_"
+const TERRAIN_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
+	Mesh.ARRAY_INDEX]
+const MESHER_SCRIPT := "res://world/grammar/voxel_terrain_mesher.gd"
+
+var _terrain_read := {}
+var _terrain_write := -1
+
+
+## The user cache file for this field's terrain, or "" (no field cache).
+func terrain_cache_path() -> String:
+	var src := String(field.get("source_key")) if field != null else ""
+	if src == "" or OS.get_environment("REALM_NO_FIELD_CACHE") != "":
+		return ""
+	var mb := F.script_key_bytes(MESHER_SCRIPT)
+	if mb.size() < 64:
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("terrain v%d|%s|%s\n" % [TERRAIN_CACHE_VERSION, Engine.get_version_info().get("string", ""), src]).to_utf8_buffer())
+	ctx.update(mb)
+	return "%s/%s%s.bin" % [F.CACHE_DIR, TERRAIN_CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+func _start_terrain_read() -> void:
+	_terrain_read = {}
+	var path := terrain_cache_path()
+	if path == "" or _Shipped.baking():
+		return
+	var paths: Array[String] = [path]
+	var from: Array[String] = ["user"]
+	if String(field.get("source_key")).begins_with("ship:"):
+		var sp := _Shipped.find("terrain", String(field.get("ship_identity")))
+		if sp != "":
+			paths.push_front(sp)
+			from.push_front("shipped")
+	var out: Array = [{}]
+	var n := F.TILES * F.TILES
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for k in paths.size():
+			var got := _terrain_file_read(paths[k], n)
+			if not got.is_empty():
+				got["from"] = from[k]
+				out[0] = got
+				return, true, "voxel terrain cache read")
+	_terrain_read = {"task": task, "out": out}
+
+
+func _take_terrain_read() -> Dictionary:
+	if _terrain_read.is_empty():
+		return {}
+	LoadTrace.wait_task(int(_terrain_read["task"]))
+	var got: Dictionary = (_terrain_read["out"] as Array)[0]
+	_terrain_read = {}
+	return got
+
+
+## {out, relief} from one cache file, or {} (missing, short or not this format). Pure (a worker runs it).
+static func _terrain_file_read(path: String, n: int) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
+		return {}
+	var out: Array = []
+	out.resize(n)
+	var relief := PackedFloat32Array()
+	relief.resize(n)
+	for t in n:
+		relief[t] = f.get_float()
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		for slot: int in TERRAIN_SLOTS:
+			var sz := f.get_32()
+			var b := f.get_buffer(sz)
+			if b.size() != sz:
+				return {}
+			match slot:
+				Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL: a[slot] = b.to_vector3_array()
+				Mesh.ARRAY_COLOR: a[slot] = b.to_color_array()
+				Mesh.ARRAY_TEX_UV: a[slot] = b.to_vector2_array()
+				Mesh.ARRAY_INDEX: a[slot] = b.to_int32_array()
+		out[t] = a
+	if f.get_32() != TERRAIN_MAGIC:
+		return {}
+	return {"out": out, "relief": relief}
+
+
+## Written on a worker beside its final name and renamed (two processes cannot tear it); copied in while baking.
+func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
+	var path := terrain_cache_path()
+	if path == "":
+		return
+	var ship_id := String(field.get("ship_identity"))
+	var n := out.size()
+	_terrain_write = WorkerThreadPool.add_task(func() -> void:
+		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
+		var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
+		var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+		if f == null:
+			return
+		f.store_32(TERRAIN_MAGIC)
+		f.store_32(TERRAIN_CACHE_VERSION)
+		f.store_32(n)
+		for t in n:
+			f.store_float(relief[t])
+			var a: Array = out[t]
+			for slot: int in TERRAIN_SLOTS:
+				var b: PackedByteArray = a[slot].to_byte_array() if a[slot] != null else PackedByteArray()
+				f.store_32(b.size())
+				f.store_buffer(b)
+		f.store_32(TERRAIN_MAGIC)
+		f.close()
+		var dir := DirAccess.open(F.CACHE_DIR)
+		if dir == null:
+			return
+		if dir.rename(tmp.get_file(), path.get_file()) != OK:
+			dir.remove(tmp.get_file())
+			return
+		_Shipped.bake_copy("terrain", ship_id, path)
+		var olds: Array = []
+		for fname in dir.get_files():
+			if fname.begins_with(TERRAIN_CACHE_PREFIX) and fname.ends_with(".bin"):
+				olds.append([FileAccess.get_modified_time(F.CACHE_DIR + "/" + fname), fname])
+		olds.sort()
+		for k in maxi(olds.size() - F.CACHE_KEEP, 0):
+			dir.remove(String(olds[k][1])), true, "voxel terrain cache write")
+
+
+func _finish_pf_writes() -> void:
+	if _pf_job != null:
+		_pf_job.wait_pf_writes()
+		_pf_job = null
+
+
+func _finish_terrain_write() -> void:
+	if _terrain_write >= 0:
+		WorkerThreadPool.wait_for_task_completion(_terrain_write)
+		_terrain_write = -1
+
+
+## A headless bake (no visuals) meshes the terrain only to write its cache.
+func _bake_terrain() -> void:
+	M.ensure_tables()
+	var out: Array = []
+	out.resize(F.TILES * F.TILES)
+	var relief := PackedFloat32Array()
+	relief.resize(out.size())
+	_mesh_terrain(out, relief)
+	_start_terrain_write(out, relief)
+	_finish_terrain_write()
 
 
 # ------------------------------------------------------------------ far ring (256 m .. 1024 m): 8 m cells, 4 m steps
@@ -186,7 +413,13 @@ const RING_LEAN := 0.05      # a step's side is lit as the slope it belongs to: 
 const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#3a4a30", "#56584c", "#6e6a62", "#86827a", "#a8a49c", "#d0d0cc"]
 
 
-func _build_far_ring() -> void:
+## P1 perf: the far ring's rows (heights and top colours) are computed on workers from the start of build().
+var _far := {}
+var _far_q := {}
+var _pf_job: CraftJob = null
+
+
+func _start_far_rows() -> void:
 	var rows: Array = []
 	rows.resize(RING_N)
 	var tops: Array = []                # b-load: each cell's top colour, made on the worker with its row
@@ -194,8 +427,9 @@ func _build_far_ring() -> void:
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
 	# Belorgard alone: 8 m cells out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
-	# 16 m cells from the open pages' edge to 768 m past it, hazed by distance from the valley's bounds, so the ring
-	# stands as far off as it looks from wherever in the valley it is seen.
+	# 16 m cells from the open pages' edge to 768 m past it, hazed by distance from that edge: the pages' own ground
+	# (live blocks and RegionPager's far ground) carries no baked haze, since a player can stand on it and the engine's
+	# fog hazes it from each camera, so the ring starts clear where it meets them and pales outward.
 	var cell := RING_CELL
 	var n := RING_N
 	var half0 := 1024.0
@@ -205,7 +439,7 @@ func _build_far_ring() -> void:
 		cell = 16.0
 		half0 = ext.end.x + 768.0
 		n = int(half0 * 2.0 / cell)
-		haze_from = float(ring_design.get("half"))
+		haze_from = ext.end.x
 	rows.resize(n)
 	tops.resize(n)
 	var cols := PackedColorArray()
@@ -232,10 +466,54 @@ func _build_far_ring() -> void:
 		rows[j] = r
 		tops[j] = tc,
 		n, -1, true, "voxel far ring")
+	_far = {"grp": grp, "rows": rows, "tops": tops, "n": n, "cell": cell, "half0": half0}
+
+
+func _build_far_ring() -> void:
+	_start_far_quads()
+	_finish_far_ring()
+
+
+## P1 perf: waits for the ring's rows, then makes its quads on a worker (_far_quads); _finish_far_ring adds the mesh.
+func _start_far_quads() -> void:
+	if _far.is_empty():
+		_start_far_rows()
+	var grp: int = _far["grp"]
+	var rows: Array = _far["rows"]
+	var tops: Array = _far["tops"]
+	var n: int = _far["n"]
+	var cell: float = _far["cell"]
+	var half0: float = _far["half0"]
+	_far = {}
 	var lt := Time.get_ticks_usec()
 	LoadTrace.wait_group(grp)
 	LoadTrace.add("far_ring.rows_wait", lt)
+	var out: Array = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: out[0] = _far_quads(rows, tops, n, cell, half0), true, "voxel far ring quads")
+	_far_q = {"task": task, "out": out}
+
+
+func _finish_far_ring() -> void:
+	var lt := Time.get_ticks_usec()
+	LoadTrace.wait_task(int(_far_q["task"]))
+	var arrays: Array = (_far_q["out"] as Array)[0]
+	_far_q = {}
+	LoadTrace.add("far_ring.quads_wait", lt)
 	lt = Time.get_ticks_usec()
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, material())
+	var mi := MeshInstance3D.new()
+	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	stats["ring_verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	LoadTrace.add("far_ring.quads_mesh", lt)
+
+
+## The ring's top and side quads as mesh arrays, from its rows. Pure (a worker runs it).
+static func _far_quads(rows: Array, tops: Array, n: int, cell: float, half0: float) -> Array:
 	var v := PackedVector3Array()
 	var nr := PackedVector3Array()
 	var cl := PackedColorArray()
@@ -298,16 +576,7 @@ func _build_far_ring() -> void:
 	arrays[Mesh.ARRAY_COLOR] = cl
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material())
-	var mi := MeshInstance3D.new()
-	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	stats["ring_verts"] = v.size()
-	LoadTrace.add("far_ring.quads_mesh", lt)
+	return arrays
 
 
 ## A far-ring cell's top colour (its sides are this * 0.985). Pure; the ring's worker rows call it.
@@ -554,6 +823,8 @@ func _build_flora() -> void:
 		return
 	var under := {}                     # "rx|rz" -> Kit.Batch: a region's thickets, rocks and deadfall as one mesh
 	var tri_near := 0
+	far_trees_256 = far_trees_256 or OS.get_environment("REALM_FAR_TREES_256") == "1"
+	var far_groups := {}                # "species|qx|qz" -> [[far MultiMeshInstance3D, region centre, transforms], ..]
 	for key: String in buckets:
 		var parts := key.split("|")
 		var vname2 := parts[2]
@@ -585,9 +856,17 @@ func _build_flora() -> void:
 		var mmi := _mmi(root, "%s_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2] as Mesh, list2)
 		mmi.position = centre
 		mmi.visibility_range_end = TREE_NEAR_M
+		mmi.material_override = tree_material()      # the same look; its own uniforms (canopy_cut)
 		var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
 		far.position = centre
 		far.visibility_range_begin = TREE_NEAR_M
+		if far_trees_256:
+			var gk := "%s|%d|%d" % [vname2, int(parts[0]) / 2, int(parts[1]) / 2]
+			if not far_groups.has(gk):
+				far_groups[gk] = []
+			(far_groups[gk] as Array).append([far, centre, list2])
+	if far_trees_256:
+		_group_far_trees(root, far_groups)
 	for rk2: String in under:
 		var rp := rk2.split("|")
 		var ucentre := Vector3((float(int(rp[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(rp[1])) + 0.5) * REGION_M - 256.0)
@@ -660,6 +939,50 @@ func _build_flora() -> void:
 	stats["cover_patches"] = cover_n
 	LoadTrace.add("flora.cover_nodes", lt)
 	set_process(true)
+
+
+## Far trees per species per 256 m (far_trees_256): the four 128 m regions' far MultiMeshes of a species are joined
+## by one for their 2 x 2 group, which draws beyond the middle distance in their place. A region's near trees stop
+## TREE_NEAR_M from their box's centre; the group's MultiMesh must not start while any of them still draws (one tree
+## as two meshes), and a region's own far trees must not stop before it has (no tree). With `reach` the furthest a
+## region's box centre lies from the group's: the group begins at TREE_NEAR_M + reach + 2 and a region's far trees
+## end at TREE_NEAR_M + 2 * reach + 4. Between the two both draw the same mesh in the same place.
+func _group_far_trees(root: Node3D, groups: Dictionary) -> void:
+	var keys := groups.keys()
+	keys.sort()
+	for gk: String in keys:
+		var members: Array = groups[gk]
+		if members.size() < 2:
+			continue
+		var gp := gk.split("|")
+		var vname := gp[0]
+		var mesh: Mesh = bank.meshes[vname + Bank.FAR_SUFFIX]
+		var mb := mesh.get_aabb()
+		var gcentre := Vector3((float(int(gp[1])) + 0.5) * REGION_M * 2.0 - 256.0, 0.0, (float(int(gp[2])) + 0.5) * REGION_M * 2.0 - 256.0)
+		var all: Array = []
+		var boxes: Array[AABB] = []
+		var whole := AABB()
+		for m: Array in members:
+			var c: Vector3 = m[1]
+			var box := AABB()
+			var list: Array = m[2]
+			for k in list.size():
+				var tx: Transform3D = list[k]
+				var w := Transform3D(tx.basis, tx.origin + c) * mb
+				box = w if k == 0 else box.merge(w)
+				all.append(Transform3D(tx.basis, tx.origin + c - gcentre))
+			boxes.append(box)
+			whole = box if boxes.size() == 1 else whole.merge(box)
+		var reach := 0.0
+		for box2 in boxes:
+			reach = maxf(reach, box2.get_center().distance_to(whole.get_center()))
+		for m2: Array in members:
+			(m2[0] as MultiMeshInstance3D).visibility_range_end = TREE_NEAR_M + 2.0 * reach + 4.0
+		# One buffer write (RegionPager._mmi), so a headless server keeps the instances and the box can be read back.
+		var far := RegionPager._mmi(root, "%s_far256_%s_%s" % [vname, gp[1], gp[2]], mesh, all)
+		far.position = gcentre
+		far.visibility_range_begin = TREE_NEAR_M + reach + 2.0
+	stats["far_tree_groups"] = keys.size()
 
 
 ## P1 perf: a flora body holds thousands of box shapes; the physics server frees a body by removing its shape 0
@@ -1045,9 +1368,47 @@ func _cell_centre(key: int) -> Vector3:
 	return Vector3((float(key % 8) + 0.5) * CELL_M - 256.0, 0.0, (float(key / 8) + 0.5) * CELL_M - 256.0)
 
 
-func _build_dressing() -> void:
+## P1 perf: the craft job whose finished prefabs are read back during the terrain's worker waits, and the read queue.
+var _reads_job: RefCounted = null
+var _reads_queue: Array[int] = []
+var _reads_n := 0
+
+
+## LoadTrace.idle: reads back one finished prefab's mesh surfaces (a GPU read each; this keeps them off the
+## dressing's critical path). false when none is waiting.
+func _read_ready_prefab() -> bool:
+	if _reads_job == null or not visuals:
+		return false
+	if _reads_queue.is_empty():
+		_reads_queue = _reads_job.call(&"take_ready")
+		if _reads_queue.is_empty():
+			return false
+	var i: int = _reads_queue.pop_front()
+	var pm: Dictionary = (_reads_job.get(&"built") as Array)[i]
+	if pm.is_empty() or pm.has("surfaces"):
+		return true
+	var msh: ArrayMesh = pm["mesh"]
+	var surfs: Array = []
+	for si in msh.get_surface_count():
+		surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
+	pm["surfaces"] = surfs
+	_reads_n += 1
+	return true
+
+
+func _stop_prefab_reads() -> void:
+	LoadTrace.idle.erase(_read_ready_prefab)
+	_reads_job = null
+	_reads_queue = []
+
+
+## `between`: main-thread work done while the chunks merge on the workers (build() passes the far ring and water).
+func _build_dressing(between := Callable()) -> void:
 	var plan: RefCounted = landscape.site_plan
 	if plan == null:
+		_stop_prefab_reads()
+		if between.is_valid():
+			between.call()
 		return
 	var _t_dress := Time.get_ticks_msec()
 	var root := Node3D.new()
@@ -1074,6 +1435,8 @@ func _build_dressing() -> void:
 		job = CraftJob.new()
 		job.start(plan.get("sites"))
 	job.wait()
+	_stop_prefab_reads()
+	stats["t_read_early"] = _reads_n
 	landscape.craft_job = null
 	craft = job.craft
 	var ukeys: Array = job.keys
@@ -1083,6 +1446,8 @@ func _build_dressing() -> void:
 	stats["t_grow"] = tt - _t_dress
 	var slow := {}
 	var t_first_read := -1
+	var pf_new: Array = []          # P1 perf: prefabs read back this run, for the finished prefab cache
+	var read_all := visuals
 	for i in ukeys.size():
 		if int((built[i] as Dictionary).get("grow_ms", 0)) > 1500:
 			slow[ukeys[i]] = int((built[i] as Dictionary)["grow_ms"])
@@ -1091,16 +1456,21 @@ func _build_dressing() -> void:
 		var pm: Dictionary = built[i]
 		if pm.is_empty():
 			continue
-		var surfs: Array = []
-		if visuals:
+		var surfs: Array = pm.get("surfaces", [])
+		if read_all and not pm.has("surfaces"):
 			var msh: ArrayMesh = pm["mesh"]
 			for si in msh.get_surface_count():
 				surfs.append([msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"])
 				if t_first_read < 0:
 					t_first_read = Time.get_ticks_msec() - tt   # P1 perf: the first read also runs the queued uploads
-		pm["surfaces"] = surfs
+		if read_all and not bool(pm.get("pf_cached", false)) and not surfs.is_empty():
+			pf_new.append([i, surfs])
+		pm["surfaces"] = surfs if visuals else []
 	stats["t_read"] = Time.get_ticks_msec() - tt
 	stats["t_read_first"] = t_first_read
+	stats["craft_pf_hits"] = job.pf_hits
+	job.write_pf_caches(pf_new)
+	_pf_job = job
 	stats["slow_prefabs"] = slow
 	tt = Time.get_ticks_msec()
 	# 2. Sites are grouped per chunk; each chunk's meshes are merged on a worker thread.
@@ -1151,6 +1521,10 @@ func _build_dressing() -> void:
 		cell_batches[ci] = bt
 		cell_cols[ci] = faces,
 		cell_keys.size(), -1, true, "voxel craft merge")
+	if between.is_valid():
+		var tb := Time.get_ticks_msec()
+		between.call()
+		tt += Time.get_ticks_msec() - tb      # t_merge counts only the wait left after it
 	LoadTrace.wait_group(grp2)
 	stats["t_merge"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
@@ -1440,11 +1814,6 @@ func _build_smoke(root: Node3D) -> void:
 	stats["chimneys"] = chimneys.size()
 
 
-## The fires' set is measured from the middle of its valley-wide box (the origin), so this keeps every flame drawn from
-## anywhere in the 512 m basin (its far corner is ~362 m out) and drops the set only from beyond it (the barrow).
-const FIRES_RANGE_M := 400.0
-
-
 ## The valley's open fires, every cube of every flame in one MultiMesh (rendering/voxel_fire.gdshader): fire rings, the
 ## trailhead's baskets, the barrow's bowls and candles, the forge, the braziers, the hall's hearth.
 func _build_fires(root: Node3D) -> void:
@@ -1471,10 +1840,10 @@ func _build_fires(root: Node3D) -> void:
 			i += 1
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "ValleyFires"
+	mmi.visibility_range_end = 800.0        # one set, one draw, for every fire of the valley: in range all over it, not from outside
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
-	mmi.visibility_range_end = FIRES_RANGE_M  # integ-fix-c (P4-06): every drawn set has a range; this one spans the valley
 	root.add_child(mmi)
 	stats["fires"] = fires.size()
 
@@ -1725,7 +2094,7 @@ func _build_falls_rocks() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "FallsRocks"
 	mmi.multimesh = mm
-	mmi.visibility_range_end = 170.0  # integ-fix-c (P4-06): as the falls mist
+	mmi.visibility_range_end = 400.0
 	add_child(mmi)
 
 

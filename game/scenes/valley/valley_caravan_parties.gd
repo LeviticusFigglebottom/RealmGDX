@@ -219,6 +219,7 @@ func begin_escort(slot: int, traffic_id: int) -> Dictionary:
 		return _done({"ok": false, "error": "already escorting a caravan"})
 	_escorts[slot] = {"traffic_id": traffic_id, "progress_m": 0.0, "last_s": float(p["s"])}
 	_st(traffic_id)["status"] = "escorted"
+	SettlementReasons.pin(session, slot, "Escort bound for %s" % _place_name(int(p["destination"])), int(p["destination"]))  # B1: region on, where it is going
 	return _done({"ok": true, "action": "escort", "outcome": "escort_started", "traffic_id": traffic_id,
 		"caravan_id": int(p["caravan_id"]), "distance_m": ESCORT_DISTANCE_M})
 
@@ -271,7 +272,10 @@ func _finish_escort(slot: int, p: Dictionary) -> Dictionary:
 	st["escorted_by"] = slot
 	var deed: Dictionary = {}
 	if session != null and cid != 0:
-		deed = session.perform_deed(slot, "escort_caravan", {"caravan_id": cid, "advance_days": 0})
+		var dopts := {"caravan_id": cid, "advance_days": 0}
+		if SettlementReasons.region_settlement(session, int(p["destination"])) != 0:   # B1: region on, it is heard of where it went
+			dopts["settlement_id"] = int(p["destination"])
+		deed = session.perform_deed(slot, "escort_caravan", dopts)
 	var paid := 0
 	if session != null and session.surfaces != null and session.surfaces.has_player(slot):
 		session.surfaces.credit_coin(slot, ESCORT_FEE_CP)
@@ -323,7 +327,10 @@ func raid(slot: int, traffic_id: int, opts: Dictionary = {}) -> Dictionary:
 	st["raided_by"] = slot
 	var deed: Dictionary = {}
 	if session != null and cid != 0:
-		deed = session.perform_deed(slot, "raid_caravan", {"caravan_id": cid, "advance_days": 0})
+		var ropts := {"caravan_id": cid, "advance_days": 0}
+		if SettlementReasons.region_settlement(session, int(p["destination"])) != 0:   # B1: region on, the market it was bound for hears
+			ropts["settlement_id"] = int(p["destination"])
+		deed = session.perform_deed(slot, "raid_caravan", ropts)
 	out["chronicle_deed_ok"] = bool(deed.get("ok", false))
 	var loot: Dictionary = {}
 	var led: ItemLedger = session.m9_world.item_ledger if (session != null and session.m9_world != null) else null

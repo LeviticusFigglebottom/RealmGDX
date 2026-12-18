@@ -290,15 +290,29 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		if res.has("door_world_pos"):
 			var dw := Vector3i(res["door_world_pos"])
 			meta["door"] = [dw.x, dw.y, dw.z]
+			if res.has("door_facing"):
+				var dn := Vector3i(res["door_facing"])
+				meta["door_n"] = [dn.x, dn.y, dn.z]       # the door's outward facing (SettlementDoors); read by nothing else
 		return {"vol": vol, "meta": meta}
-	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+	var cctx := {culture = String(culture), biome = String(biome)}
+	if ctx.has("wealth"):
+		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
+	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
-		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
 	var hi: Vector3i = pf.hi
-	return {"vol": pf.vol, "meta": {"m": 2, "size": [sz.x, sz.y, sz.z], "lo": [lo.x, lo.y, lo.z], "hi": [hi.x, hi.y, hi.z], "y0": int(pf.y0)}}
+	var meta2 := {"m": 2, "size": [sz.x, sz.y, sz.z], "lo": [lo.x, lo.y, lo.z], "hi": [hi.x, hi.y, hi.z], "y0": int(pf.y0)}
+	# The front door (CottageBuilder anchors.doors, sill centre on the front wall plane, local +Z out) for the region's
+	# door contract (SettlementDoors, SETTLEMENTS.md 16). Its own key: Belorgard reads none of it.
+	for d: Dictionary in (pf.c as CottageBuilder).anchors.get(&"doors", []):
+		if d.get("kind", &"") == &"front":
+			var at: Vector3i = d["at"]
+			meta2["front_door"] = [at.x, at.y, at.z, int(d.get("w", 12)), int(d.get("h", 32))]
+			break
+	return {"vol": pf.vol, "meta": meta2}
 
 
 static func _v3i(a: Variant) -> Vector3i:
@@ -332,6 +346,8 @@ func finish_structure(g: Dictionary) -> Dictionary:
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
 		if meta.has("door"):
 			out["door"] = Vector3(_v3i(meta["door"])) * S + off
+			if meta.has("door_n"):
+				out["door_n"] = Vector3(_v3i(meta["door_n"]))
 		return out
 	var sz := _v3i(meta["size"])
 	var lo2 := _v3i(meta["lo"])
@@ -340,10 +356,16 @@ func finish_structure(g: Dictionary) -> Dictionary:
 	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
 	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
 	solid_slices(vol, off2, ccol)
-	return {"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
+	var out2 := {"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
 		"col": ccol,
 		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
 		"hooks": [], "top": _chimney_top(vol, off2)}
+	if meta.has("front_door"):
+		var fd: Array = meta["front_door"]
+		# Prefab space: the doorway's centre line on the sill, at the outer face of the front wall plane.
+		out2["front_door"] = {"at": Vector3(float(fd[0]), float(fd[1]), float(fd[2]) + 1.0) * S + off2,
+			"w": float(fd[3]) * S, "h": float(fd[4]) * S}
+	return out2
 
 
 ## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab

@@ -276,7 +276,7 @@ func _seed_fallback_mining_settlements() -> void:
 		{
 			"settlement_index": 0,
 			"chronicle_settlement_id": 1001,
-			"name": "Draidor Quarry",
+			"name": "Belorgard Quarry",
 			"population": 240,
 			"immigrant_miners": 0,
 			"chronicle_realm_id": 1,
@@ -1122,7 +1122,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	# 5. Bound or local ItemLedger: ensure slot is active without disturbing existing state
 	var ledger := _active_ledger()
 	if ledger != null and not ledger.is_slot_active(sid):
-		var sname := _session.settlement_name() if _session != null else "Draidor"
+		var sname := _session.settlement_name() if _session != null else "Belorgard"
 		ledger.join_player(sid, person_id, display_name, sname, cult, 360)
 
 	var slot_rec := {

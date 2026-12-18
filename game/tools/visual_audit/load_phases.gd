@@ -44,7 +44,7 @@ func _run() -> void:
 			var st: Dictionary = (ow as Object).get("stats")
 			var keep := {}
 			for k: String in st:
-				if k.ends_with("_ms") or k.begins_with("t_") or k == "slow_prefabs" or k == "craft_cache":
+				if k.ends_with("_ms") or k.begins_with("t_") or k.begins_with("terrain_") or k == "ring_verts" or k == "slow_prefabs" or k == "craft_cache":
 					keep[k] = st[k]
 			print("load_phases: overworld ", JSON.stringify(keep))
 		var lb: Variant = w.get("landscape")

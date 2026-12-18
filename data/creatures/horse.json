@@ -20,6 +20,7 @@
     {"name": "mane4_l", "parent": "neck2", "on": "neck", "at": [0, 2.8, 9.2], "mirror": true},
     {"name": "mane5_l", "parent": "neck2", "on": "neck", "at": [0, 2.5, 11.2], "mirror": true},
     {"name": "stirrup_l", "parent": "body", "at": [5.4, 15.0, 1.3], "mirror": true},
+    {"name": "leather_l", "parent": "body", "at": [4.8, 21.1, 1.25], "mirror": true},
     {"name": "rein_l", "parent": "body", "at": [1.0, 28.5, 4.4], "mirror": true},
     {"name": "tail0", "parent": "hind", "at": [0, 24.6, -13.0]},
     {"name": "tail1", "parent": "tail0", "at": [0, 22.0, -14.6]},
@@ -179,6 +180,7 @@
     "points": {
       "seat": {"bone": "body", "at": [0, 28, -0.5]},
       "stirrup_l": {"bone": "stirrup_l", "at": [5.4, 13.6, 1.3]}, "stirrup_r": {"bone": "stirrup_r", "at": [-5.4, 13.6, 1.3]},
+      "leather_l": {"bone": "leather_l", "at": [4.8, 21.1, 1.25]}, "leather_r": {"bone": "leather_r", "at": [-4.8, 21.1, 1.25]},
       "rein_l": {"bone": "rein_l", "at": [1.0, 28.5, 4.4]}, "rein_r": {"bone": "rein_r", "at": [-1.0, 28.5, 4.4]},
       "muzzle": {"bone": "head", "at": [0, 24.2, 22]}
     }
