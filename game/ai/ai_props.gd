@@ -32,7 +32,59 @@ static func make_prop(kind: StringName) -> Node3D:
 	if mi == null:
 		return null
 	mi.name = "Prop_" + String(kind)
-	return mi
+	if not FIT.has(kind):
+		return mi
+	# A worked tool: its head out of the little-finger side of the fist (toward the ground before a bent arm), a haft a
+	# fist can close on, and a place for the other hand (VoxelRig's "GripL", used when the pose carries gear_ik).
+	var fit: Dictionary = FIT[kind]
+	if fit.has("size"):
+		mi.scale = Vector3.ONE * float(fit["size"])
+	if bool(fit.get("hang", false)):
+		var plumb := Node3D.new()
+		plumb.name = mi.name
+		plumb.set_script(HANGING)
+		mi.name = "Mesh"
+		plumb.add_child(mi)
+		return plumb
+	if fit.has("size"):
+		return mi
+	var holder := Node3D.new()
+	holder.name = mi.name
+	mi.name = "Mesh"
+	var down := bool(fit.get("down", false))
+	holder.basis = Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)) if down else Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+	var thin := float(fit.get("thin", 1.0))
+	var in_hand := Basis(Vector3.RIGHT, PI) if down else Basis.IDENTITY
+	in_hand = in_hand * Basis(Vector3(0, 0, 1), deg_to_rad(float(fit.get("roll", 0.0))))
+	mi.basis = holder.basis.inverse() * in_hand * Basis.from_scale(Vector3(thin, thin, float(fit.get("long", 1.0))))
+	mi.position = Vector3(0.0, -float(fit.get("up", 0.0)), 0.0)
+	holder.add_child(mi)
+	if fit.has("grip_l"):
+		var g := Node3D.new()
+		g.name = "GripL"
+		g.position = Vector3(0.0, float(fit["grip_l"]), 0.0)
+		holder.add_child(g)
+		holder.set_meta(&"grip_l_y", float(fit["grip_l"]))
+	return holder
+
+
+## How a worked tool sits in the hands. `down`: the head leaves the fist on the little-finger side. `thin`: the haft's
+## thickness against the model's whole voxel (6 cm, more than a fist closes on). `grip_l`: where the other hand takes
+## the haft, metres from the fist toward the head. `roll`: turned about the haft (degrees). `up`: the fist takes the haft this much nearer the head than the
+## model's origin (metres), so the head is at the ground and not in it. `size`: the whole model against
+## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp).
+const HANGING := preload("res://ai/hanging_prop.gd")
+const FIT := {
+	&"tankard": {size = 0.6},
+	&"lantern": {size = 0.55, hang = true},
+	&"pail": {size = 0.8, hang = true},
+	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
+	&"hoe": {down = true, thin = 0.6, grip_l = 0.44},
+	&"scythe": {down = true, thin = 0.6, grip_l = 0.46, up = 0.35, roll = 90.0},
+	&"hammer": {thin = 0.62, long = 0.62},
+	&"poker": {thin = 0.6},
+	&"staff": {thin = 0.6},
+}
 
 
 ## The watch carry the armoury's own ash spear: the prop's shaft was a whole voxel thick, more than a fist can close on.
