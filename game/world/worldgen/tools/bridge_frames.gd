@@ -78,6 +78,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var rider := lv.get("player_actor") as RigActor
+	print("bridge_frames: loaded, player at %s" % str(rider.global_position))
 	var pc := lv.get("player_ctrl") as PlayerController
 	pc.set("input_enabled", false)
 	var orient := ValleyOrientation.of(lv)
@@ -160,6 +161,9 @@ func _until(done: Callable, seconds: float) -> void:
 ## morning after the night's bed.
 func _start_frames(lv: Node, world: ValleyWorld, rg: RegionPager, rider: RigActor, tag: String) -> void:
 	var rec := SettlementPlanner.start_record(rg.design, _start)
+	# The arrival holds the traveller on the loading card until the pages under the start are live.
+	await _until(func() -> bool: return world.call("_hold_of", rider) == null, 300.0)
+	await _seconds(2.0)
 	var p0 := rider.global_position
 	print("bridge_frames: start %s -> %s at (%.1f, %.1f, %.1f), arrival %s, %s" % [_start, String(rec.get("name", "?")), p0.x, p0.y, p0.z, str(rec.get("arrival", "?")), "IN PLACE" if not rec.is_empty() and Vector2(p0.x, p0.z).distance_to(rec["arrival"]) < 6.0 else "NOT AT THE ARRIVAL"])
 	if rec.is_empty():
@@ -185,6 +189,7 @@ func _start_frames(lv: Node, world: ValleyWorld, rg: RegionPager, rider: RigActo
 	var face := ((ib["pos"] as Vector2) - door).normalized() if not ib.is_empty() else d
 	var stand := door - face * 1.2
 	world.teleport_player(rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
+	await _until(func() -> bool: return world.call("_hold_of", rider) == null, 300.0)
 	rider.set("face_yaw", atan2(face.x, face.y))
 	pc.set("cam_yaw", atan2(-face.x, -face.y))
 	await _seconds(4.0)

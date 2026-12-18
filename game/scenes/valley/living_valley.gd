@@ -590,6 +590,9 @@ func _ready() -> void:
 		var start_at := world.start_place()
 		if start_at.is_finite():
 			world.arrive(player_actor, start_at)
+		var sp_ov: Variant = session.game_session.config_overrides.get("start.place", "") if session != null and session.game_session != null else ""
+		if String(sp_ov) != "":
+			print("journey start.place %s -> %s, player at %s" % [String(sp_ov), str(start_at), str(player_actor.global_position)])
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
