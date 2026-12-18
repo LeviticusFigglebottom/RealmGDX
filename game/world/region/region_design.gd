@@ -1160,6 +1160,63 @@ func sample_biome(x: float, z: float) -> Dictionary:
 		"copse": lerpf(1.0, clampf(w * 6.0, 0.04, 1.0), t), "building_clear": o[O_PAD] < 0.5, "grass_weight": grass, "flower_weight": flower, "reed_weight": reed}
 
 
+## Every biome's weight at a point, 0..1 each (the plan's lattice read through `_country`'s own wander, so the
+## weights change exactly where the ground's woods, rock and dryness do). Index = `biome_ids`. Sums to about 1.
+## Inside Belorgard's square: the basin biome alone. Pure: any thread, any page.
+func biome_weights(x: float, z: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(_bk)
+	if _bk == 0:
+		return out
+	if maxf(absf(x), absf(z)) <= HALF_B:
+		var bid := String(plan["basin"]["biome"])
+		var bi := biome_ids.find(bid)
+		out[maxi(bi, 0)] = 1.0
+		return out
+	var amp := 36.0 + maxf(maxf(absf(x), absf(z)) - half, 0.0) * 0.9
+	var wx := x + (_vnoise(x * 0.017 + 13.0, z * 0.017 - 31.0, seed_val + 641) - 0.5) * amp
+	var wz := z + (_vnoise(x * 0.017 - 57.0, z * 0.017 + 19.0, seed_val + 643) - 0.5) * amp
+	var n := _bn
+	var gx := clampf((wx - _borg) / _bcell, 0.0, float(n - 1))
+	var gz := clampf((wz - _borg) / _bcell, 0.0, float(n - 1))
+	var i0 := mini(int(floor(gx)), n - 2)
+	var j0 := mini(int(floor(gz)), n - 2)
+	var fx := gx - float(i0)
+	var fz := gz - float(j0)
+	var o00 := (j0 * n + i0) * _bk
+	var o10 := o00 + _bk
+	var o01 := ((j0 + 1) * n + i0) * _bk
+	var o11 := o01 + _bk
+	for b in _bk:
+		out[b] = (float(_bio[o00 + b]) * (1.0 - fx) * (1.0 - fz) + float(_bio[o10 + b]) * fx * (1.0 - fz)
+			+ float(_bio[o01 + b]) * (1.0 - fx) * fz + float(_bio[o11 + b]) * fx * fz) / 255.0
+	return out
+
+
+## One biome drawn at a point from `biome_weights`, dithered so a border between two biomes interfingers over tens of
+## metres in clumps (a stand of one biome's trees reaching into the other's ground), never along a line. `salt`
+## separates independent draws (ground, trees, cover). Returns an index into `biome_ids`, or -1 with no biomes.
+func biome_pick(x: float, z: float, salt := 0) -> int:
+	var w := biome_weights(x, z)
+	if w.is_empty():
+		return -1
+	var tot := 0.0
+	for v in w:
+		tot += v
+	if tot <= 0.0:
+		return 0
+	# Clumps some 12 m across, with a finer grain on top: patches, not salt and pepper.
+	var clump := _vnoise(x * 0.083 + 5.0, z * 0.083 - 3.0, seed_val + 4801 + salt * 7)
+	var grain := _vnoise(x * 0.31 - 2.0, z * 0.31 + 7.0, seed_val + 4803 + salt * 7)
+	var u := clampf(clump * 0.78 + grain * 0.22, 0.0, 0.999999) * tot
+	var acc := 0.0
+	for b in w.size():
+		acc += w[b]
+		if u < acc:
+			return b
+	return w.size() - 1
+
+
 ## The dominant biome's id at a point (the plan's own sampling; the HUD and later lanes ask).
 func biome_at(x: float, z: float) -> String:
 	if maxf(absf(x), absf(z)) <= HALF_B:
