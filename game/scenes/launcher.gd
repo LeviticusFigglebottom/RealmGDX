@@ -370,7 +370,7 @@ func ensure_core_initialized() -> Dictionary:
 			if theme_registry != null and theme_registry.has_pack(active_theme_id):
 				theme_registry.switch_theme(active_theme_id)
 	return {
-		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 40 and input_binder.action_count() > 0
+		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == int(prefs_in_data()["all"]) and input_binder.action_count() > 0
 			and input_binder.action_count() == registry_action_count(),
 		"slot": slot,
 		"action_count": input_binder.action_count() if input_binder != null else 0,
@@ -479,7 +479,9 @@ func run_boot_check() -> Dictionary:
 	var input_ok := actions_n == 127 and mapped_n == 127
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
-	var prefs_ok := prefs_store != null and prefs_n == 40 and prefs_store.per_player_count() == 34 and prefs_store.host_count() == 6
+	var prefs_want := prefs_in_data()
+	var prefs_ok := prefs_store != null and prefs_n > 0 and prefs_n == int(prefs_want["all"]) \
+		and prefs_store.per_player_count() == int(prefs_want["per_player"]) and prefs_store.host_count() == int(prefs_want["host"])
 
 	var menu_ok := menu_node != null and is_instance_valid(menu_node) and menu_node.is_inside_tree() and menu_node.current_screen == MainMenu.SCREEN_TITLE
 
@@ -519,6 +521,19 @@ func run_boot_check() -> Dictionary:
 	])
 	boot_checked.emit(report)
 	return report
+
+
+## How many client prefs data/config/client_prefs.json holds, in all and by scope. The store is checked against the
+## file and not against a number written here, so a new setting does not fail the boot check.
+static func prefs_in_data() -> Dictionary:
+	var out := {"all": 0, "per_player": 0, "host": 0}
+	var doc: Variant = DataRoot.load_json("config/client_prefs.json")
+	if doc is Dictionary:
+		for p: Variant in ((doc as Dictionary).get("prefs", []) as Array):
+			var scope := String((p as Dictionary).get("scope", "")) if p is Dictionary else ""
+			out["all"] = int(out["all"]) + 1
+			out[scope] = int(out.get(scope, 0)) + 1
+	return out
 
 
 func _finish_and_quit(exit_code: int) -> void:

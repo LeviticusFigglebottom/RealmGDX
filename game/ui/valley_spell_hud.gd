@@ -28,6 +28,8 @@ var player_slot := 0
 var caster: ValleySpellCaster = null
 var binder: InputBinder = null
 var ready_fn: Callable                 # () -> bool: the staff is in hand
+var blow_fn: Callable                  # () -> bool: the attack would be a blow with the staff now, not a bolt
+const BLOW_WORD := "Strike"
 var selected := 0
 var text_scale := 1.0
 var _box: VBoxContainer
@@ -175,6 +177,11 @@ func _process(_dt: float) -> void:
 		if o != null and not is_equal_approx(o.text_scale, text_scale):
 			set_text_scale(o.text_scale)
 		_refresh_keys()
+		var word := BLOW_WORD if (blow_fn.is_valid() and bool(blow_fn.call())) else String(ACTION_WORDS[0])
+		if not _words.is_empty() and _words[0].text != word:
+			_words[0].text = word
+			if is_inside_tree():
+				relayout()
 		if is_inside_tree() and _Metrics.canvas_size(get_viewport()) != _canvas:
 			relayout()
 

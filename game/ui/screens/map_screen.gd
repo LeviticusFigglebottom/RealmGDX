@@ -72,6 +72,7 @@ var _sites: Array[Dictionary] = []
 var _markers_by_site: Dictionary = {}        # site_id: int -> Array[Dictionary]
 var _all_map_markers: Array[Dictionary] = []
 var _manual_pins_by_slot: Dictionary = {}    # player_slot: int -> Array[Dictionary]
+var _world_pins: Array[Dictionary] = []       # pins the journey laid (quests, contracts, the waypoint): {label, pos (0..1), kind}
 var _zoom_mode: StringName = ZOOM_WORLD
 var _selected_site_id: int = 0
 var _current_site_id: int = 0
@@ -145,6 +146,20 @@ func set_player_slot(p_slot: int) -> void:
 func set_sites(p_sites: Array) -> void:
 	_raw_sites = p_sites.duplicate(true)
 	refresh()
+
+
+## The pins the journey laid for this slot (docs/slice/b1/PLACES.md): `pos` on the chart (0..1 like a site's), `label`,
+## `kind` ("pin", or "waypoint" for where the pinned quest leads now). Drawn with the slot's own pins.
+func set_world_pins(p_pins: Array) -> void:
+	_world_pins.clear()
+	for p_v: Variant in p_pins:
+		if p_v is Dictionary and (p_v as Dictionary).get("pos") is Vector2:
+			_world_pins.append((p_v as Dictionary).duplicate(true))
+	_render_all()
+
+
+func get_world_pins() -> Array[Dictionary]:
+	return _world_pins.duplicate(true)
 
 
 func set_travel_callback(cb: Callable) -> void:
@@ -807,9 +822,11 @@ func _render_all() -> void:
 	if _map_canvas != null:
 		var lbl_font: Font = page_theme().get_font("font", "SectionLabel") if page_theme() != null else null
 		var body_font: Font = page_theme().get_font("font", "Label") if page_theme() != null else null
+		var drawn_pins: Array[Dictionary] = get_manual_pins()
+		drawn_pins.append_array(_world_pins)
 		_map_canvas.configure(
 			_sites,
-			get_manual_pins(),
+			drawn_pins,
 			_selected_site_id,
 			_current_site_id,
 			_zoom_mode,
@@ -1157,6 +1174,8 @@ class _MapCanvas:
 		for p: Dictionary in _pins:
 			var pp: Vector2 = _to_screen(p.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
 			draw_arc(pp, 6.0, 0.0, TAU, 16, accent, 1.5)
+			if String(p.get("kind", "")) == "waypoint":
+				draw_circle(pp, 3.0, accent)
 			if _label_font != null:
 				draw_string(_label_font, pp + Vector2(8.0, 4.0), "? " + String(p.get("label", "Pin")), HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, ink)
 

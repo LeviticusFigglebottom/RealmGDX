@@ -22,7 +22,13 @@ float between(vec3 p, vec3 lens, vec3 c) {
 	d /= len;
 	float t = dot(p - lens, d);
 	float off = length(p - lens - d * t);
-	return (1.0 - smoothstep(0.45, 0.75, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t));
+	// Near the lens the tube widens (round eight): a post, a torch or a pillar a stride from the lens and a little off the
+	// line still fills a third of the frame. Most of these have no collider, so the arm never pulls in for them.
+	float near = 1.0 - smoothstep(0.3, 1.6, t);
+	float r0 = mix(0.45, 0.80, near);
+	float r1 = mix(0.75, 1.10, near);
+	// (and nothing at all while the lens is at his eye, his own view: there the stone a stride off is simply in front of him)
+	return (1.0 - smoothstep(r0, r1, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t)) * smoothstep(0.7, 1.1, len);
 }
 
 float grain(vec2 p) {
