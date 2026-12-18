@@ -355,6 +355,38 @@ func _orbit(scene_id: String) -> void:
 
 # ---------------------------------------------------------------- performance
 
+## P1 perf (round five): what the worst 1% of frames (the 1% low) are made of. Each frame's largest part names it:
+## scripts (process), physics (draw end -> next process: the physics ticks, audio, OS), render CPU (draw),
+## GPU (measured GPU time over the frame's draw), or sync (process end -> draw start). Means of each part too.
+func _worst_made_of(recs: Array) -> Dictionary:
+	if recs.is_empty():
+		return {}
+	var s := recs.duplicate()
+	s.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	var w := s.slice(0, maxi(1, s.size() / 100))
+	var names := ["scripts", "sync", "render_cpu", "physics_etc", "gpu"]
+	var dom := {}
+	var mean := {"frame": 0.0, "scripts": 0.0, "sync": 0.0, "render_cpu": 0.0, "physics_etc": 0.0, "gpu": 0.0,
+		"physics_scripts": 0.0, "ai": 0.0, "nodes_added": 0.0, "pipeline_compiles": 0.0}
+	for r: Array in w:
+		var parts := [float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])]
+		var best := 0
+		for k in parts.size():
+			if parts[k] > parts[best]:
+				best = k
+		dom[names[best]] = int(dom.get(names[best], 0)) + 1
+		mean["frame"] += float(r[0])
+		for k in parts.size():
+			mean[names[k]] += maxf(parts[k], 0.0)
+		mean["physics_scripts"] += float(r[6])
+		mean["ai"] += float(r[7])
+		mean["nodes_added"] += float(r[8])
+		mean["pipeline_compiles"] += float(r[9])
+	for k: String in mean:
+		mean[k] = snappedf(float(mean[k]) / float(w.size()), 0.1)
+	return {"frames": w.size(), "dominant": dom, "mean_ms": mean,
+		"worst5": w.slice(0, 5).map(func(r: Array) -> String: return "%.1f ms: scripts %.1f sync %.1f render %.1f after %.1f gpu %.1f phys_scr %.1f ai %.1f nodes %+d pipes %d" % r)}
+
 func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	var frames: Array[float] = []
 	var calls: Array[int] = []
@@ -369,6 +401,10 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	# scene update, culling, shadows, the viewports, canvas, present), draw end -> the next frame's process start
 	# (audio, OS events, physics sync and the physics ticks).
 	var ph := {"proc": [], "to_draw": [], "draw": [], "after_draw": []}
+	# P1 perf (round five): every frame's parts, to say what the worst 1% are made of: [ms, proc, to_draw, draw,
+	# after_draw, gpu, physics scripts, ai, nodes added, draw-time pipeline compiles].
+	var recs: Array = []
+	var pipes_prev := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
 	RenderingServer.viewport_set_measure_render_time(get_root().get_viewport_rid(), true)
 	if not physics_frame.is_connected(_stamp):
 		physics_frame.connect(_stamp.bind(&"phys"))
@@ -450,18 +486,34 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 					ai_us += int(lp[k])
 				why += "; ai %.1f ms" % (ai_us / 1000.0)
 			over_33.append("%.1f ms at u=%.3f%s [%s]" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else "", why])
+		var rec := [frames[frames.size() - 1], -1.0, -1.0, -1.0, -1.0,
+			RenderingServer.viewport_get_measured_render_time_gpu(get_root().get_viewport_rid()),
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.0,
+			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - _last_nodes,
+			int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) - pipes_prev]
+		pipes_prev = int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+		if ai != null and is_instance_valid(ai):
+			var lp2: Dictionary = ai.get(&"last_parts")
+			for k2: String in lp2.keys():
+				rec[7] += int(lp2[k2]) / 1000.0
 		_last_nodes = int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		if _prev_proc_us > 0 and _st[&"post"] > _st[&"pre"] and _st[&"pre"] >= _st[&"pend"] and _st[&"pend"] > _prev_proc_us:
+			rec[1] = (_st[&"pend"] - _prev_proc_us) / 1000.0
+			rec[2] = (_st[&"pre"] - _st[&"pend"]) / 1000.0
+			rec[3] = (_st[&"post"] - _st[&"pre"]) / 1000.0
+			rec[4] = (_st[&"proc"] - _st[&"post"]) / 1000.0
 			(ph["proc"] as Array).append((_st[&"pend"] - _prev_proc_us) / 1000.0)
 			(ph["to_draw"] as Array).append((_st[&"pre"] - _st[&"pend"]) / 1000.0)
 			(ph["draw"] as Array).append((_st[&"post"] - _st[&"pre"]) / 1000.0)
 			(ph["after_draw"] as Array).append((_st[&"proc"] - _st[&"post"]) / 1000.0)
+		recs.append(rec)
 		_prev_proc_us = _st[&"proc"]
 		_phys_n = 0
 		prims = maxi(prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if frames.size() > 10:
 		frames = frames.slice(5)   # drop the first frames after the teleport
 		calls = calls.slice(5)
+		recs = recs.slice(5)
 	var s := frames.duplicate()
 	s.sort()
 	var n := s.size()
@@ -490,6 +542,7 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 			phs[k] = [snappedf(float(a[a.size() / 2]), 0.1), snappedf(float(a[int(a.size() * 0.95)]), 0.1), snappedf(float(a[int(a.size() * 0.99)]), 0.1), snappedf(float(a[a.size() - 1]), 0.1)]
 	row["phases_ms_p50_p95_p99_max"] = phs
 	row["frames_over_33ms_where"] = over_33.slice(0, 12)
+	row["worst_1pct_made_of"] = _worst_made_of(recs)
 	if ai != null and is_instance_valid(ai):
 		# The AI director's own share (AiDirector.tick by part): its worst tick and the ticks over 6 ms.
 		row["ai_director"] = ai.call(&"perf_summary")

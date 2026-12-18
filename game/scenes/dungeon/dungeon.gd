@@ -348,6 +348,8 @@ func _update_player_hud(delta: float, blocked: bool) -> void:
 	if vault_player_hud == null or not is_instance_valid(vault_player_hud):
 		return
 	vault_player_hud.update_actor(vault_hero, delta)
+	if vault_loadout != null:
+		vault_player_hud.set_loadout(vault_loadout, false)
 	var paused := vault_pause != null and vault_pause.visible
 	vault_player_hud.set_blocked(blocked or paused or not _walking)
 	_vault_prompt_accum += delta
@@ -784,7 +786,7 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()
 	var ship_id := _ship_identity(cfg)
 	if use_cache:
-		var hit := _read_volume(CACHE, key, builder, plan)
+		var hit := not _Shipped.baking() and _read_volume(CACHE, key, builder, plan)
 		if not hit:
 			# P1 perf: the copy shipped in the package for the default inn (keyed by content, not scripts).
 			var shipped := _Shipped.find("dungeon", ship_id)

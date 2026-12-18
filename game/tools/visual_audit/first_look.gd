@@ -12,7 +12,7 @@ const PATHS := {
 }
 
 var _a := {"out": "user://first_look", "res": "1920x1080", "disc": "blade", "seed": "", "preset": "wayfarer",
-	"only": "arrival,choice,walk,hours,land,yard,talk", "hours": "5.6,6.6,9,12,16,17.5,18,18.5,19,19.5,20.2,0", "weather": "", "tag": ""}
+	"only": "arrival,choice,walk,hours,land,yard,talk", "hours": "5.6,6.6,9,12,16,17.5,18,18.5,19,19.5,20.2,0", "weather": "", "tag": "", "quality": "High"}
 var _res := Vector2i(1920, 1080)
 var _launcher: Node = null
 var _t_valley := 0
@@ -78,6 +78,8 @@ func _run() -> void:
 	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
 		menu.set_wizard_step(st)
 		await _seconds(0.4 if st != MainMenu.STEP_HISTORY else 2.0)
+	if _wants("pause"):
+		await _save("origin_page")
 	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
 	await _seconds(0.8)
 	var cc: CharacterCreator = menu._creator_view
@@ -110,12 +112,16 @@ func _run() -> void:
 		v.set_live_weather(String(_a.weather))
 	if _wants("choice"):
 		await _choice(v)
+	if _wants("pause"):
+		await _pause_ways(v)
 	if _wants("walk"):
 		await _walk(v)
 	if _wants("hours"):
 		await _hours(v)
 	if _wants("far"):
 		await _hours(v, true)
+	if _wants("place"):
+		await _place(v)
 	if _wants("land"):
 		await _land(v)
 	if _wants("yard"):
@@ -123,8 +129,12 @@ func _run() -> void:
 	if _wants("faces"):
 		await _faces_valley(v)
 		await _faces_inn(v)
+	if _wants("cost"):
+		await _cost(v)
 	if _wants("resume"):
 		await _resume(v)
+	if _wants("huds"):
+		await _huds(v)
 	if _wants("talk"):
 		await _talk(v)
 	DoorTest._rm_tree(tmp)
@@ -160,6 +170,23 @@ func _choice(v: LivingValley) -> void:
 	await _key(&"dialogue_choice_1")
 	await _seconds(1.0)
 	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
+
+
+## `only=choice,pause`: the pause menu and what it opens (the annals, the codex, the almanac, photo mode).
+func _pause_ways(v: LivingValley) -> void:
+	v.pause_menu.open()
+	await _seconds(0.6)
+	await _save("pause_menu")
+	v.pause_menu.close()
+	for part: Array in [["annals", func() -> void: v.action_open_realm_hub(&"chronicle"), func() -> void: v.hud_orchestrator.close_screens()],
+			["codex", func() -> void: v.action_open_codex(), func() -> void: v.action_close_codex()],
+			["almanac", func() -> void: v.action_toggle_season_almanac(true), func() -> void: v.action_toggle_season_almanac(false)],
+			["photo", func() -> void: v.action_toggle_photo_mode(true), func() -> void: v.action_toggle_photo_mode(false)]]:
+		(part[1] as Callable).call()
+		await _seconds(0.8)
+		await _save("pause_%s" % part[0])
+		(part[2] as Callable).call()
+		await _seconds(0.3)
 
 
 func _key(action: StringName) -> void:
@@ -226,6 +253,8 @@ func _walk(v: LivingValley) -> void:
 func _faces_valley(v: LivingValley) -> void:
 	var t := ValleyTalk.of(v)
 	for c: Dictionary in t._candidates():
+		if _a.has("who"):
+			break
 		var key := String(c.key)
 		var a: ValleyResidents.Agent = t._residents().agent(key)
 		var at: Vector3 = a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5
@@ -253,15 +282,31 @@ func _faces_inn(v: LivingValley) -> void:
 		if not n.is_present() or n.is_down():
 			continue
 		var nm := String(b.get("store").call(&"first_name", id))
+		if _a.has("who") and not nm in String(_a.who).split(","):
+			continue
 		a.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, 1.0, 1.5)
 		a.velocity = Vector3.ZERO
 		b.call(&"teleported", a)
 		await _seconds(0.3)
 		sc.call(&"send", &"dialogue_choice", {"npc": n.actor_id, "choice": "open"})
 		await _seconds(1.4)
-		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s" % n.sitting)
+		var shot: Dictionary = sc.get("_shot")
+		if int(shot.get("hidden", 0)) + 2 - int(shot.get("shoulders", 2)) > 0:          # what stands before the face
+			var f: Vector3 = TalkLens.face_of(n.rig)
+			var side := (f - (shot.at as Vector3)).cross(Vector3.UP).normalized()
+			for off: Vector3 in [Vector3.ZERO, side * 0.22 - Vector3(0, 0.22, 0), side * -0.22 - Vector3(0, 0.22, 0), side * 0.2 - Vector3(0, 0.4, 0), side * -0.2 - Vector3(0, 0.4, 0)]:
+				var h: Dictionary = n.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(shot.at, f + off, 1, [a.get_rid(), n.get_rid()]))
+				if not h.is_empty():
+					print("first_look: before %s at %.2f m of %.2f: %s %s" % [nm, (shot.at as Vector3).distance_to(h.position), (shot.at as Vector3).distance_to(f), (h.collider as Node).get_path(), h.position])
+		await _save("81_inn_%s" % nm, _shot_line(sc.get("_shot")) + " sit=%s gaze=%.0f" % [n.sitting, _gaze_off(n.rig)])
 		panel.close()
 		await _seconds(0.5)
+
+
+## How far a speaker really looks past the lens, deg.
+func _gaze_off(rig: VoxelRig) -> float:
+	var d := root.get_camera_3d().global_position - TalkLens.face_of(rig)
+	return rad_to_deg(angle_difference(TalkLens.gaze_of(rig), atan2(d.x, d.z)))
 
 
 func _shot_line(r: Dictionary) -> String:
@@ -275,6 +320,10 @@ func _enter_inn(v: LivingValley) -> Node:
 	var e := FlagonDoor.of(v).entry()
 	await _stand(v, e["outside"], e["door"], -0.1, 0.8)
 	await _save("70_at_door")
+	if _wants("save"):
+		v.action_quick_save()
+		await _seconds(0.6)
+		await _save("69_quick_save")
 	await _key(&"interact")
 	var t0 := Time.get_ticks_msec()
 	while String(_launcher.get("active_scene_id")) != "inn" and Time.get_ticks_msec() - t0 < 60000:
@@ -288,6 +337,21 @@ func _enter_inn(v: LivingValley) -> Node:
 		return null
 	await _seconds(2.0)
 	return sc
+
+
+## The HUD of the places past the valley: the barrow's dark, the Sunken Vault, and the hamlet down the road.
+func _huds(v: LivingValley) -> void:
+	v.action_toggle_dungeon()
+	await _seconds(3.5)
+	await _save("hud_barrow")
+	for place: String in ["dungeon", "hamlet"]:
+		var r: Dictionary = _launcher.call(&"travel_to_realm", place)
+		print("first_look: travel %s %s" % [place, r.get("reason", "ok")])
+		var t0 := Time.get_ticks_msec()
+		while (String(_launcher.get("active_scene_id")) != place or (_launcher.call(&"loading_veil") as CanvasLayer).visible) and Time.get_ticks_msec() - t0 < 60000:
+			await process_frame
+		await _seconds(4.0)
+		await _save("hud_%s" % place)
 
 
 ## Save, go back to the title and Continue, as the menus do it: once on the lane outdoors, once in the Flagon.
@@ -343,12 +407,14 @@ func _talk(v: LivingValley) -> void:
 	await _save("71_inn_first")
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
-		for va: Array in [[344.5, 0.0, 0.0], [344.5, 0.18, 0.0], [356.5, 0.0, 0.0], [372.5, 0.0, 0.0], [372.5, 0.3, 0.0], [388.5, 0.2, 0.0], [404.5, 0.35, 0.0], [420.5, 0.35, 0.0]]:
-			pc0.actor.global_position = sc.call(&"vpos", Vector3(200.5, 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
+		for va: Array in [[384.0, -0.17, 190.0, 0.0], [390.0, -0.08, 188.0, 0.0]]:
+			pc0.tp_fov_offset = float(va[3])
+			pc0.actor.global_position = sc.call(&"vpos", Vector3(va[2], 0.0, va[0])) * Vector3(1, 0, 1) + Vector3(0, pc0.actor.global_position.y, 0)
 			pc0.cam_yaw = float(va[1]) + PI
 			pc0.actor.face_yaw = float(va[1])
 			await _seconds(1.0)
-			await _save("75_inncam_%03d_%02d" % [int(va[0]), int(float(va[1]) * 100.0)])
+			print("first_look: hero at %s, lens %s, %s" % [pc0.actor.global_position / 0.0625, pc0.cam.global_position / 0.0625, (sc.get("bubble").get("npcs") as Dictionary).values().map(func(n: RigActor) -> String: return "%s %s" % [n.name, (n.global_position / 0.0625).round()]) if float(va[1]) == 0.0 else ""])
+			await _save("75_inncam_%03d_%03d_%02d_%02d" % [int(va[0]), int(va[2]), int(float(va[1]) * 100.0), int(va[3])])
 	var b: Object = sc.get("bubble")
 	var marta: RigActor = b.get("npcs")[b.get("store").call(&"person_by_key", &"marta")]
 	var pc: PlayerController = sc.get("pc")
@@ -369,16 +435,23 @@ func _talk(v: LivingValley) -> void:
 		panel.move_selection(1)
 	await _seconds(0.5)
 	await _save("73_marta_last_row")
+	for ch: int in [1, 3]:                              # answers: the panel grows with them
+		await _key(StringName("dialogue_choice_%d" % ch))
+		await _seconds(1.5)
+		await _save("74_answer_%d" % ch)
 
 
-## `only=far`: the mountains round the basin from the square, all four ways, through a long lens as the picture tools use
-## (the player's own ends at 400 m, before them).
+## `only=far`: the mountains round the basin from the square, all four ways, as the player sees them (`dist=400`: as far
+## as they saw before).
 func _hours(v: LivingValley, far := false) -> void:
 	var s := Vector3(2.0, 0.0, 5.0)
 	var own_far := v.player_ctrl.cam.far
 	if far:
-		v.player_ctrl.cam.far = 1600.0
+		v.player_ctrl.cam.far = float(_a.get("dist", GraphicsQuality.VIEW_FAR_M))
 	var views := [["north", s, s + Vector3(0, 0, -50)], ["east", s, s + Vector3(50, 0, 0)], ["south", s, s + Vector3(0, 0, 50)], ["west", s, s + Vector3(-50, 0, 0)]] if far else [["west", Vector3(-44, 0, 2.5), Vector3(-23, 0, -15)], ["square", Vector3(6, 0, 12), Vector3(-16, 0, -20)], ["east", Vector3(40, 0, -4), Vector3(-10, 0, -6)]]
+	if String(_a.get("views", "")) == "rim":            # close under the mountains, and across the whole valley to the far side
+		views = [["east_out", Vector3(225, 0, 60), Vector3(300, 0, 60)], ["corner_across", Vector3(-225, 0, 225), Vector3(0, 0, 0)],
+			["north_out", Vector3(90, 0, -225), Vector3(90, 0, -300)], ["west_along", Vector3(-225, 0, -60), Vector3(-225, 0, -300)]]
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -396,6 +469,104 @@ func _hours(v: LivingValley, far := false) -> void:
 	v.player_ctrl.input_enabled = true
 
 
+## `only=cost` (run it alone on the PC: `gdrun.sh -m`): what the view distance, the fires, the mist and a talk's camera
+## cost, on High, vsync off. Each is switched off and on again four times from the same spot, so a busy PC weighs on both.
+func _cost(v: LivingValley) -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	GraphicsQuality.apply_preset(String(_a.quality), v, root)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	v.player_ctrl.input_enabled = false
+	var cam := v.player_ctrl.cam
+	var ow: Node = v.find_child("MountainHorizonVista2km", true, false).get_parent()
+	var far := func(on: bool) -> void: cam.far = GraphicsQuality.VIEW_FAR_M if on else 400.0
+	var show := func(nm: String) -> Callable:
+		var n := ow.find_child(nm, true, false) as Node3D
+		return func(on: bool) -> void: n.visible = on
+	var s := Vector3(2.0, 0.0, 5.0)
+	v.atmosphere_rig.set_hour(10.0)
+	for vw: Array in [["road", Vector3(40, 0, -4), Vector3(-10, 0, -6)], ["north", s, s + Vector3(0, 0, -50)], ["south", s, s + Vector3(0, 0, 50)], ["hill", Vector3(-190, 0, 190), Vector3(190, 0, -190)]]:
+		await _stand(v, vw[1], vw[2], 0.0, 2.0)
+		await _ab("view 400 m -> %d m, %s" % [int(GraphicsQuality.VIEW_FAR_M), vw[0]], far)
+	v.atmosphere_rig.set_hour(20.2)
+	await _stand(v, Vector3(6, 0, 12), Vector3(-16, 0, -20), -0.1, 2.0)
+	await _ab("fires, the square after dark", show.call("ValleyFires"))
+	v.atmosphere_rig.set_hour(10.0)
+	await _stand(v, Vector3(-71.0, 0, -156.5), v.world.waterfall_pos, 0.2, 2.0)
+	await _ab("mist, close to the falls", show.call("FallsMist"))
+	var t := ValleyTalk.of(v)
+	var ms := []
+	for c: Dictionary in t._candidates():
+		var a: ValleyResidents.Agent = t._residents().agent(String(c.key))
+		await _stand(v, a.pos + Vector3(sin(a.yaw), 0.0, cos(a.yaw)) * 1.5, a.pos, -0.2, 0.2)
+		t.talking_key = String(c.key)
+		var id := t._person_for(c)
+		if id == 0 or t.talk_to(id).is_empty():
+			continue
+		t._shot_key = ""
+		var t0 := Time.get_ticks_usec()
+		t._tick_lens()
+		ms.append(float(Time.get_ticks_usec() - t0) / 1000.0)
+		await _frames(3)
+		t.close()
+		await _frames(3)
+	_row("camera search, %d valley speakers, ms" % ms.size(), ms)
+	v.atmosphere_rig.set_hour(19.0)                     # the Flagon full
+	await _seconds(1.0)
+	var sc := await _enter_inn(v)
+	if sc == null:
+		return
+	var b: Object = sc.get("bubble")
+	var pa: RigActor = (sc.get("pc") as PlayerController).actor
+	ms = []
+	for nid: int in b.get("npcs"):
+		var n: RigActor = b.get("npcs")[nid]
+		if not n.is_present() or n.is_down():
+			continue
+		pa.global_position = n.global_position + Vector3(sin(n.rotation.y), 0.1, cos(n.rotation.y)) * Vector3(1.5, 1.0, 1.5)
+		await _frames(3)
+		var t1 := Time.get_ticks_usec()
+		sc.call(&"compose_shot", pa, n)
+		ms.append(float(Time.get_ticks_usec() - t1) / 1000.0)
+	_row("camera search, %d people in the Flagon, ms" % ms.size(), ms)
+
+
+func _row(what: String, a: Array) -> void:
+	a.sort()
+	print("COST %s: median %.2f, worst %.2f" % [what, a[a.size() / 2], a[a.size() - 1]])
+
+
+func _ab(what: String, set_on: Callable) -> void:
+	var rid := root.get_viewport_rid()
+	var got := {}
+	for on: bool in [false, true]:
+		got[on] = {"ms": [], "gpu": [], "cpu": [], "draws": 0, "prims": 0}
+	for _round in 4:
+		for on: bool in [false, true]:
+			set_on.call(on)
+			await _seconds(0.5)
+			var g: Dictionary = got[on]
+			var last := Time.get_ticks_usec()
+			var end := last + 2000000
+			while last < end:
+				await process_frame
+				var now := Time.get_ticks_usec()
+				g.ms.append((now - last) / 1000.0)
+				g.gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+				g.cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
+				last = now
+			g.draws = maxi(g.draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+			g.prims = maxi(g.prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	for on: bool in [false, true]:
+		var g2: Dictionary = got[on]
+		for k: String in ["ms", "gpu", "cpu"]:
+			(g2[k] as Array).sort()
+		var n: int = g2.ms.size()
+		print("COST %s [%s]: frame p50 %.2f p95 %.2f ms, gpu %.2f ms, render cpu %.2f ms, draws %d, prims %dk" % [what, "with" if on else "without",
+			g2.ms[n / 2], g2.ms[int(n * 0.95)], g2.gpu[n / 2], g2.cpu[n / 2], g2.draws, g2.prims / 1000])
+
+
 func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle := 0.5) -> void:
 	v.world.teleport_player(v.player_actor, Vector3(p.x, v.world.ground_y_at(p.x, p.z) + 0.1, p.z))
 	v.player_actor.velocity = Vector3.ZERO
@@ -406,6 +577,28 @@ func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle :
 	v.player_ctrl.cam_yaw = yaw
 	v.player_ctrl.cam_pitch = pitch
 	await _seconds(settle)
+
+
+## `only=place`: the picture the New Journey page shows of Belorgard (scenes/menu/places/belorgard.jpg is cut from it):
+## the arrival's own view at the arrival's hour, with nobody's back and no HUD in it.
+func _place(v: LivingValley) -> void:
+	var p := v.player_actor.global_position
+	var fwd := Vector3(-sin(v.player_ctrl.cam_yaw), 0, -cos(v.player_ctrl.cam_yaw))
+	v.hud_orchestrator.visible = false
+	v.player_actor.visible = false
+	var cam := Camera3D.new()
+	v.add_child(cam)
+	cam.far = GraphicsQuality.VIEW_FAR_M
+	cam.fov = 50.0
+	for s: Array in [["near", 2.0, 2.4, -0.02], ["back", -2.0, 3.2, -0.04], ["high", -5.0, 5.0, -0.10]]:
+		cam.global_position = p + fwd * float(s[1]) + Vector3.UP * float(s[2])
+		cam.rotation = Vector3(float(s[3]), v.player_ctrl.cam_yaw, 0)
+		cam.make_current()
+		await _seconds(1.5)
+		await _save("place_%s" % s[0])
+	cam.queue_free()
+	v.player_actor.visible = true
+	v.hud_orchestrator.visible = true
 
 
 func _land(v: LivingValley) -> void:

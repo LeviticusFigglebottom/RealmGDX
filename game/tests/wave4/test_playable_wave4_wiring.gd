@@ -111,14 +111,20 @@ func _run() -> void:
 	# --------------------------------------------------------------------------
 	# G02: Subtle Live Astronomy Moon/Weather & Cartography Coords HUD Pill
 	# --------------------------------------------------------------------------
+	# The quiet HUD: the sky line is off while walking and comes when it is asked for (`force_ambient_atlas_pill`).
 	var pill := orch.atlas_status_pill
+	var pill_quiet := pill != null and not pill.visible and not orch.show_atlas_pill
+	orch.show_atlas_pill = true
+	orch.refresh_atlas_pill()
+	orch._sync_suppression()
+	await _render_frames(1)
 	var pill_rect := Rect2(pill.position, pill.size) if pill != null else Rect2()
 	var cal_rect := Rect2(orch.calendar_hud.position, orch.calendar_hud.size) if orch.calendar_hud != null else Rect2()
 	var pill_no_overlap := (not pill_rect.intersects(cal_rect)) and pill_rect.position.x > 505.0
 	_ok(
-		pill != null and pill.visible and orch.show_atlas_pill and orch.route_open_map_to_atlas
+		pill_quiet and pill != null and pill.visible and orch.show_atlas_pill and orch.route_open_map_to_atlas
 		and is_zero_approx(pill.rotation) and pill_no_overlap and orch.is_all_upright(),
-		"G02 Live Astronomy/Cartography HUD Pill visible, upright & zero-overlap with CalendarHud/StatusCard",
+		"G02 Live Astronomy/Cartography HUD Pill quiet until asked for, then visible, upright & zero-overlap with CalendarHud/StatusCard",
 		"pill_rect=%s cal_rect=%s" % [str(pill_rect), str(cal_rect)]
 	)
 

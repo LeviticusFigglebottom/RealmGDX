@@ -20,6 +20,8 @@ signal quest_offer_taken(slot: int, horse_id: String)
 signal combat_refused(slot: int, op: StringName)
 
 const NODE_NAME := "ValleyMounts"
+const Field := preload("res://world/grammar/voxel_terrain_field.gd")
+const PAVED: Array[int] = [Field.Mat.COBBLE, Field.Mat.COBBLE_Z, Field.Mat.FLAG, Field.Mat.KERB]
 const STABLE_ANCHOR := "belorgard_stable"
 const S := 1.0 / 16.0
 const HungLanternT := preload("res://rendering/hung_lantern.gd")
@@ -332,12 +334,23 @@ func _world_seed() -> int:
 
 # ------------------------------------------------------------------ mount-b: what HorseVoice asks of the valley
 
+## Whether the ground drawn at `p` is laid stone (the overworld's terrain field), and `p` is on it, not on a bridge.
+func _paved(p: Vector3) -> bool:
+	var ls: Variant = world.get(&"landscape") if world != null and is_instance_valid(world) else null
+	var f: Variant = (ls as Object).get(&"voxel_field") if ls is Object else null
+	if f == null or absf(terrain.ground_y(p.x, p.z) - p.y) > 0.4:
+		return false
+	return int((f as Object).call(&"mat_at", p.x, p.z)) in PAVED
+
+
 ## The ground under a hoof at `p` as HorseVoice hears it (LivingValley's own surface lookup, the one the player's
 ## footsteps use): turf, dirt, stone, wood or water. A road bed is never turf.
 func ground_kind(p: Vector3, on_road := false) -> StringName:
 	var s := int(VoxelPalette.Surface.SOIL)
 	if host != null and host.has_method(&"_resolve_valley_surface"):
 		s = int(host.call(&"_resolve_valley_surface", null, p + Vector3(0.0, 0.05, 0.0)))
+	if s in [int(VoxelPalette.Surface.SOIL), int(VoxelPalette.Surface.GRASS)] and _paved(p):
+		s = int(VoxelPalette.Surface.STONE)      # the lookup above knows no setts: the valley's roads came out as earth
 	_last_surface = s
 	match s:
 		VoxelPalette.Surface.GRASS, VoxelPalette.Surface.LEAF:

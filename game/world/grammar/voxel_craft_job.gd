@@ -18,14 +18,26 @@ var craft: Craft
 var keys: Array = []            # "kind|type|seed"
 var built: Array = []           # prefab per key (with grow_ms)
 var cache_hits := 0
+var pf_hits := 0                # P1 perf: prefabs read finished (mesh arrays and all) from the prefab cache
 var _specs: Array = []
 var _grp := -1
 var _src_hash := ""
 var _hits_mutex := Mutex.new()
+var _ready: Array[int] = []     # P1 perf: indices of built[] finished since the last take_ready() (under _hits_mutex)
 
 
 static func key_of(site: Dictionary) -> String:
-	return "%s|%s|%d" % [site["kind"], site["type"], int(site["seed"])]
+	return "%s|%s|%d%s" % [site["kind"], site["type"], int(site["seed"]), style_tag(site)]
+
+
+## A part may carry `style` {culture, biome, wealth} (region settlements, SETTLEMENTS.md): it goes into the grammar's
+## ctx and into the keys. A part without one (all of Belorgard's) keys and grows exactly as before.
+static func style_tag(site: Dictionary) -> String:
+	var st: Variant = site.get("style")
+	if not (st is Dictionary) or (st as Dictionary).is_empty():
+		return ""
+	var d: Dictionary = st
+	return "|%s|%s|%d" % [String(d.get("culture", "")), String(d.get("biome", "")), int(d.get("wealth", 1))]
 
 
 func start(sites: Array) -> void:
@@ -49,23 +61,30 @@ func start(sites: Array) -> void:
 func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
-	var pf: Dictionary
-	if String(st["kind"]) == "structure" and String(st["type"]) not in Craft.PEN_STRUCTURES:
+	var pf: Dictionary = _pf_lookup(String(keys[i]))
+	if not pf.is_empty():
+		_hits_mutex.lock()
+		pf_hits += 1
+		_hits_mutex.unlock()
+	elif String(st["kind"]) == "structure" and String(st["type"]) not in Craft.PEN_STRUCTURES:
 		var kind := String(st["type"])
 		var sd := int(st["seed"])
-		var path := _cache_path(kind, sd)
-		var g := _cache_read(path, kind) if path != "" else {}
+		var tag := style_tag(st)
+		var ctx: Dictionary = st.get("style", {}) if tag != "" else {}
+		var path := _cache_path(kind, sd, tag)
+		var g := _cache_read(path, kind, ctx) if path != "" and not _Shipped.baking() else {}
 		var ship_id := "%s|%d" % [kind, sd]
-		if g.is_empty() and path != "":
+		if g.is_empty() and path != "" and tag == "":
 			# P1 perf: the copy shipped in the package for the default world (keyed by content, not scripts).
 			var shipped := _Shipped.find("craft", ship_id)
 			if shipped != "":
 				g = _cache_read(shipped, kind)
 		if g.is_empty():
-			g = craft.grow_structure(kind, sd)
+			g = craft.grow_structure(kind, sd, ctx)
 			if path != "":
 				_cache_write(path, g)
-				_Shipped.bake_copy("craft", ship_id, path)
+				if tag == "":
+					_Shipped.bake_copy("craft", ship_id, path)
 		else:
 			_hits_mutex.lock()
 			cache_hits += 1
@@ -75,6 +94,19 @@ func _grow(i: int) -> void:
 		pf = craft.build_prop(String(st["type"]), int(st["seed"]))
 	pf["grow_ms"] = Time.get_ticks_msec() - t0
 	built[i] = pf
+	_hits_mutex.lock()
+	_ready.append(i)
+	_hits_mutex.unlock()
+
+
+## P1 perf: the indices of built[] that finished since the last call (the overworld reads their meshes back while
+## the main thread would otherwise wait on the terrain's workers). A worker never touches a prefab after this.
+func take_ready() -> Array[int]:
+	_hits_mutex.lock()
+	var out := _ready
+	_ready = []
+	_hits_mutex.unlock()
+	return out
 
 
 func wait() -> void:
@@ -95,11 +127,245 @@ func wait_quiet() -> void:
 ## PREDELETE). Here the tasks not yet started find no instance and do nothing, but those already inside _grow are
 ## running on this object: wait for them before its memory goes, and reclaim the pool's group.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _pf_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		_pf_task = -1
 	if what == NOTIFICATION_PREDELETE and _grp >= 0:
 		push_warning("VoxelCraftJob freed before wait(): waiting for its worker tasks")
 		# Not LoadTrace.wait_group: this may run at shutdown, after LoadTrace's static vars are gone.
 		WorkerThreadPool.wait_for_group_task_completion(_grp)
 		_grp = -1
+
+
+# ------------------------------------------------------------------ finished prefab cache
+# P1 perf (round five): a prefab as the overworld uses it, its mesh surfaces already read back (VoxelOverworld reads
+# each built prefab's ArrayMesh from the GPU, about 1 s on the main thread), its collision faces, size, lights, hooks,
+# flames, chimney top and wheel. user://cache/craftpf_<key>.bin, the key a hash of the same sources as the volume
+# cache (_src_hash), the native voxel library's size and date, PF_VERSION and the prefab's kind, type and seed.
+# Props are kept too (their builders run up to 2 s). A hit skips the grammar, the mesh and the read-back. Written
+# after the overworld has read a miss back. Not shipped: the default world's 130 prefabs come to 74 MB.
+
+const PF_MAGIC := 0x43504631             # "CPF1"
+const PF_VERSION := 1
+const PF_PREFIX := "craftpf_"
+const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
+	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
+const PF_META_SKIP: Array[String] = ["mesh", "vol", "surfaces", "col", "grow_ms", "pf_cached"]
+const NATIVE_LIBS: Array[String] = ["realm_voxel.windows.template_debug.x86_64.dll",
+	"realm_voxel.windows.template_release.x86_64.dll", "librealm_voxel.linux.template_debug.x86_64.so",
+	"librealm_voxel.linux.template_release.x86_64.so"]
+static var _native := ""
+
+
+## The native voxel library's files (size and date), where they are found: a change to the mesher's C++ misses.
+static func _native_stamp() -> String:
+	if _native != "":
+		return _native
+	var parts: Array[String] = []
+	for d: String in ["res://bin", OS.get_executable_path().get_base_dir()]:
+		for n: String in NATIVE_LIBS:
+			var p := d.path_join(n)
+			if FileAccess.file_exists(p):
+				var f := FileAccess.open(p, FileAccess.READ)
+				parts.append("%s:%d:%d" % [n, f.get_length() if f != null else -1, FileAccess.get_modified_time(p)])
+	_native = "|".join(parts) if not parts.is_empty() else "none"
+	return _native
+
+
+func _pf_path(key: String) -> String:
+	if _src_hash == "":
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(("%s|pf v%d|%s|%s" % [_src_hash, PF_VERSION, _native_stamp(), key]).to_utf8_buffer())
+	return "%s/%s%s.bin" % [CACHE_DIR, PF_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+## The finished prefab from the user cache, else {} (worker).
+func _pf_lookup(key: String) -> Dictionary:
+	var path := _pf_path(key)
+	if path == "" or _Shipped.baking():
+		return {}
+	var pf := pf_read(path)
+	if not pf.is_empty():
+		pf["pf_cached"] = true
+	return pf
+
+
+## Writes, on a worker, the prefabs the overworld has just read back: [[index, surfaces], ...]. wait_pf_writes()
+## before the job is dropped.
+func write_pf_caches(items: Array) -> void:
+	if _src_hash == "" or items.is_empty():
+		return
+	var jobs: Array = []
+	for it: Array in items:
+		var i: int = it[0]
+		var pf: Dictionary = built[i]
+		if pf.is_empty() or bool(pf.get("pf_cached", false)):
+			continue
+		jobs.append([_pf_path(String(keys[i])), String(keys[i]), pf, it[1]])
+	if jobs.is_empty():
+		return
+	_pf_task = WorkerThreadPool.add_task(func() -> void:
+		for jb: Array in jobs:
+			_pf_write(String(jb[0]), String(jb[1]), jb[2] as Dictionary, jb[3] as Array), true, "craft prefab cache write")
+
+
+func wait_pf_writes() -> void:
+	if _pf_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_pf_task)
+		_pf_task = -1
+
+
+var _pf_task := -1
+
+
+## {} on a miss or a file that does not read back whole.
+static func pf_read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != PF_MAGIC or f.get_32() != PF_VERSION:
+		return {}
+	var meta_v: Variant = JSON.parse_string(f.get_pascal_string())
+	if not (meta_v is Dictionary):
+		return {}
+	var pf: Dictionary = _pf_decode(meta_v)
+	var nc := f.get_32()
+	var cb := f.get_buffer(nc)
+	if cb.size() != nc:
+		return {}
+	pf["col"] = cb.to_vector3_array()
+	var ns := f.get_32()
+	var surfs: Array = []
+	for s in ns:
+		var glow := f.get_8() == 1
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		for slot: int in PF_SLOTS:
+			var tag := f.get_8()
+			if tag == 0:
+				continue
+			var nb := f.get_32()
+			var b := f.get_buffer(nb)
+			if b.size() != nb:
+				return {}
+			match tag:
+				3: a[slot] = b.to_vector3_array()
+				2: a[slot] = b.to_vector2_array()
+				4: a[slot] = b.to_color_array()
+				5: a[slot] = b.to_int32_array()
+				_: return {}
+		surfs.append([a, glow])
+	if f.get_32() != PF_MAGIC:
+		return {}
+	pf["surfaces"] = surfs
+	return pf
+
+
+## Beside the final name and renamed (two processes cannot tear it).
+static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) -> void:
+	var meta := {}
+	for k: String in pf:
+		if k not in PF_META_SKIP:
+			meta[k] = pf[k]
+	if not _pf_supported(meta):
+		return                        # a type this format does not keep: the prefab stays uncached
+	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_32(PF_MAGIC)
+	f.store_32(PF_VERSION)
+	f.store_pascal_string(JSON.stringify(_pf_encode(meta), "", true, true))
+	var cb: PackedByteArray = (pf.get("col", PackedVector3Array()) as PackedVector3Array).to_byte_array()
+	f.store_32(cb.size())
+	f.store_buffer(cb)
+	f.store_32(surfs.size())
+	for sf: Array in surfs:
+		f.store_8(1 if bool(sf[1]) else 0)
+		var a: Array = sf[0]
+		for slot: int in PF_SLOTS:
+			var v: Variant = a[slot] if slot < a.size() else null
+			var tag := 0
+			match typeof(v):
+				TYPE_PACKED_VECTOR3_ARRAY: tag = 3
+				TYPE_PACKED_VECTOR2_ARRAY: tag = 2
+				TYPE_PACKED_COLOR_ARRAY: tag = 4
+				TYPE_PACKED_INT32_ARRAY: tag = 5
+			f.store_8(tag)
+			if tag != 0:
+				var b: PackedByteArray = v.to_byte_array()
+				f.store_32(b.size())
+				f.store_buffer(b)
+	f.store_32(PF_MAGIC)
+	f.close()
+	var dir := DirAccess.open(CACHE_DIR)
+	if dir == null:
+		return
+	if dir.rename(tmp.get_file(), path.get_file()) != OK:
+		dir.remove(tmp.get_file())
+
+
+static func _pf_supported(v: Variant) -> bool:
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME, TYPE_VECTOR3, TYPE_VECTOR3I, TYPE_VECTOR2, TYPE_COLOR:
+			return true
+		TYPE_ARRAY:
+			for x: Variant in v:
+				if not _pf_supported(x):
+					return false
+			return true
+		TYPE_DICTIONARY:
+			for k: Variant in v:
+				if not (k is String) or not _pf_supported(v[k]):
+					return false
+			return true
+	return false
+
+
+## JSON with tags for the types a prefab's metadata holds (ints, non-finite floats, vectors, colours).
+static func _pf_encode(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_INT: return {"_i": v}
+		TYPE_FLOAT: return v if is_finite(v) else {"_f": "inf" if v > 0.0 else ("-inf" if v < 0.0 else "nan")}
+		TYPE_VECTOR3: return {"_v3": [_pf_encode(v.x), _pf_encode(v.y), _pf_encode(v.z)]}
+		TYPE_VECTOR3I: return {"_v3i": [v.x, v.y, v.z]}
+		TYPE_VECTOR2: return {"_v2": [_pf_encode(v.x), _pf_encode(v.y)]}
+		TYPE_COLOR: return {"_c": [v.r, v.g, v.b, v.a]}
+		TYPE_ARRAY:
+			return (v as Array).map(func(x: Variant) -> Variant: return _pf_encode(x))
+		TYPE_DICTIONARY:
+			var o := {}
+			for k: Variant in v:
+				o[String(k)] = _pf_encode(v[k])
+			return o
+	return v
+
+
+static func _pf_decode(v: Variant) -> Variant:
+	if v is Array:
+		return (v as Array).map(func(x: Variant) -> Variant: return _pf_decode(x))
+	if not (v is Dictionary):
+		return v
+	var d: Dictionary = v
+	if d.size() == 1:
+		if d.has("_i"):
+			return int(d["_i"])
+		if d.has("_f"):
+			return INF if d["_f"] == "inf" else (-INF if d["_f"] == "-inf" else NAN)
+		if d.has("_v3"):
+			return Vector3(float(_pf_decode(d["_v3"][0])), float(_pf_decode(d["_v3"][1])), float(_pf_decode(d["_v3"][2])))
+		if d.has("_v3i"):
+			return Vector3i(int(d["_v3i"][0]), int(d["_v3i"][1]), int(d["_v3i"][2]))
+		if d.has("_v2"):
+			return Vector2(float(_pf_decode(d["_v2"][0])), float(_pf_decode(d["_v2"][1])))
+		if d.has("_c"):
+			return Color(float(d["_c"][0]), float(d["_c"][1]), float(d["_c"][2]), float(d["_c"][3]))
+	var o := {}
+	for k: Variant in d:
+		o[k] = _pf_decode(d[k])
+	return o
 
 
 # ------------------------------------------------------------------ cache
@@ -151,18 +417,18 @@ static func _collect(dir_path: String, ext: String, out: Array[String]) -> void:
 			_collect(dir_path.path_join(sub), ext, out)
 
 
-func _cache_path(kind: String, sd: int) -> String:
+func _cache_path(kind: String, sd: int, tag := "") -> String:
 	if _src_hash == "":
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|%s|%d" % [_src_hash, kind, sd]).to_utf8_buffer())
+	ctx.update(("%s|%s|%d%s" % [_src_hash, kind, sd, tag]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
 ## {} on a miss or a file that does not read back whole. The palette is not stored: it is put back from the same
 ## source the grammar used (the cottage kit, or the M4 biome profile bound to a fresh volume).
-func _cache_read(path: String, kind: String) -> Dictionary:
+func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
@@ -178,7 +444,8 @@ func _cache_read(path: String, kind: String) -> Dictionary:
 	var vol := VoxelVolume.new()
 	vol.create(size)
 	if int(meta.get("m", 0)) == 1:
-		var prof := M4BiomeData.profile(&"temperate_meadow", &"hearthfolk", "")
+		var prof := M4BiomeData.profile(StringName(String(style.get("biome", "temperate_meadow"))),
+				StringName(String(style.get("culture", "hearthfolk"))), "")
 		M4BiomeData.bind_palette_to_volume(vol, prof)
 	else:
 		VoxelPalette.new(&"cottage").apply_to(vol)
@@ -218,10 +485,11 @@ func _prune() -> void:
 	var dir := DirAccess.open(CACHE_DIR)
 	if dir == null:
 		return
-	var olds: Array = []
-	for fname in dir.get_files():
-		if fname.begins_with(CACHE_PREFIX) and fname.ends_with(".bin"):
-			olds.append([FileAccess.get_modified_time(CACHE_DIR + "/" + fname), fname])
-	olds.sort()
-	for k in maxi(olds.size() - CACHE_KEEP, 0):
-		dir.remove(String(olds[k][1]))
+	for pre: String in [CACHE_PREFIX, PF_PREFIX]:       # P1 perf: the finished prefabs are kept as many
+		var olds: Array = []
+		for fname in dir.get_files():
+			if fname.begins_with(pre) and fname.ends_with(".bin"):
+				olds.append([FileAccess.get_modified_time(CACHE_DIR + "/" + fname), fname])
+		olds.sort()
+		for k in maxi(olds.size() - CACHE_KEEP, 0):
+			dir.remove(String(olds[k][1]))
