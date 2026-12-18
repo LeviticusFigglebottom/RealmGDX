@@ -236,3 +236,39 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
   linear), districts from `data/structures/settlements.json` (place rules), walls and gatehouses from `plan.walls`, density rising
   to the centre. Hamlets keep their path. New container: Linux toolchain building; gates on the merge follow.
 
+### 2026-12-18 15:45 UTC
+- **Towns above the hamlet, first version pushed** on `claude/cloud-f-settlements` `1e730585` (= my work + integration `6453f306`,
+  one conflict in the planner's plot loop, mine kept; integration's planner side is the worldgen bridge I had merged).
+  Design: SETTLEMENTS.md section 20. New `game/world/settlement/settlement_town.gd`; rules in `settlement_rules.json` "tiers".
+  - Layout from the Chronicle plan's own `layout`, else the kind's weights (`data/structures/settlements.json`) times the
+    culture's (`cultures/<id>.json` settlement.layout). Four networks: organic (irregular spokes, broken rings, branch lanes),
+    grid (world axes, the craft turns in quarter turns), radial (spokes and rings), linear (spine, back lanes).
+  - Districts anchored by settlements.json's place words (market centre, temple and noble on high ground, slum low at the
+    edge, docks at the river, garrison by the first gate, palace at the axis head ...); work waits for its district.
+  - Walls from `plan.walls` (classic: palisade from town, curtain from city): an axis-aligned ring round the core 85 percent
+    of the buildings, gatehouses (or the palisade's gate) where a road goes out, towers at the corners and every 4th run.
+    **Builders edited (small):** `m8_city_structure_builder.gd _build_curtain_wall` and `m5_structure_builder.gd _build_palisade`
+    take a `plain` variant (the run end to end, no sally port, stair, hoarding or ditch); `voxel_craft.gd` passes
+    `ctx.variant` to the builder's plan; `voxel_craft_job.gd style_tag` adds `|v:<variant>` only when a part has one.
+    Belorgard's parts carry no style: its keys and prefabs do not move.
+  - Classic worlds take the layer only from town up; **hamlets and villages are planned exactly as before**: planner digest
+    seed 1 `fd5726a60d99eb41` on the base (`648c8256`) and on this head; `test_settlement_planner` 20/20 on both.
+  - **Settle lane file edited (2 lines):** `settlement_dress.gd plan_one`: a town's wall pieces are solid to the dressing.
+- **New gate `test_settlement_tiers`: 15/17.** Passing: hamlets unchanged, villages of a classic plan unchanged, determinism,
+  12 of 12 raised places take the layer, all sound (footprints, roads, lanes, doors, pads, reach, walls off houses), every
+  road leaves by a gate or gap, work in its district (12 of 17, gate 60 percent), a Chronicle plan's tier, layout, walls and
+  districts obeyed, imperial builds a grid and hearthfolk organic, size_distribution and rural_spread change towns live.
+  **Failing, said plainly:** (1) 3 of 12 places hold under three quarters of their tier's least homes (cities on rough
+  deepwood ground: 21 to 23 of 32); (2) "denser at the heart" by buildings per area (square excluded): only 8 of 12 are
+  not; the inner half's frontage is crowded by converging lanes ("taken"/"street" refusals). Working on both next.
+- **Cost:** the planner takes about 0.3 s for a seed's town, city and metropolis; **the dressing pass takes 4 to 5 s** of a
+  5 to 7 s design setup on the same seed (`_settle`: sample_height for every prop and chain cell, about 2.6 s; rings 0.4 s).
+  It grows with the number of buildings. For the settle lane: that is where a town's load time goes.
+- **Triangles, measured headless:** a grown cottage is about 258,000 triangles, a tavern 350,000 (VoxelVolume.build_mesh, one
+  quad per voxel face); a plain curtain run 59,000, a palisade run 37,000, a gatehouse 146,000, a tower 134,000. A town of
+  50 buildings and 60 wall pieces is some 15 million triangles before culling. `build_mesh_merged` did not reduce a
+  prefab (its faces differ in shade per voxel). For the PC: frames and frame time in a town are the open question.
+- Tool: `game/world/settlement/tools/town_plans.gd` (a classic plan's hamlets raised to tiers: `tiers=2,3,4`), plan pictures
+  with walls, district frames and anchors. Frames owed by the PC: none yet (the region flag only; classic worlds have no
+  towns unless a plan's hamlet has tier 2+).
+
