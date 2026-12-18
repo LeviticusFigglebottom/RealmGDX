@@ -66,6 +66,7 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
 var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
 var _ready := {}                       # key -> true once its surfaces are all read
@@ -102,6 +103,7 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	design.index_site_pads()
 
 
@@ -455,6 +457,9 @@ static func keep_outs(sites: Array, r: Rect2) -> Array:
 ## caller for the same prefab waits on its key's lock while the first grows it (the grower is already running, so
 ## the wait cannot hold up the pool).
 func prefab(part: Dictionary) -> Dictionary:
+	if part.has("look"):                 # the dressing's materials for this building (SettlementDress._styles)
+		part = part.duplicate()
+		part["style"] = part["look"]
 	var key := CraftJob.key_of(part)
 	_mutex.lock()
 	var pf: Variant = _prefabs.get(key)
@@ -541,9 +546,33 @@ func read_surface(key: String, si: int) -> void:
 func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
-	if _prefabs.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
+	if _prefabs.has(key) and not _keep.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
+
+
+## A prefab that will be drawn by its own mesh (SettlementDress's props): its mesh made again from its surfaces if
+## it was let go, and kept from then on.
+func prefab_drawable(part: Dictionary) -> Dictionary:
+	var pf := prefab(part)
+	var key := CraftJob.key_of(part)
+	_mutex.lock()
+	_keep[key] = true                         # from here on mark_key_ready leaves its mesh alone
+	var has_mesh: bool = pf.is_empty() or pf.get("mesh") != null
+	_mutex.unlock()
+	if has_mesh:
+		return pf
+	if _surfaces(key).is_empty():
+		var bare := pf.duplicate()
+		bare.erase("mesh")                    # nothing to draw it from yet
+		return bare
+	var m := _mesh_of(key, pf)
+	_mutex.lock()
+	_keep[key] = true
+	if pf.get("mesh") == null:
+		pf["mesh"] = m
+	_mutex.unlock()
+	return pf
 
 
 ## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
@@ -695,6 +724,12 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var faces := PackedVector3Array()
 	var merged := visuals and merge and drop_meshes and site_ready(st)
 	var batch := Kit.Batch.new()
+	# A dressed settlement site (cloud F, settlement/dress): its buildings one mesh that casts shadows ("Structures"),
+	# its small props join the dress mesh (one draw), and the dress brings its own smoke.
+	var dressed := st.has("dress")
+	var dbatch := Kit.Batch.new()
+	var sbatch := Kit.Batch.new()
+	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -705,9 +740,17 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			faces.append_array(xf * cf)
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
-		if merged:
-			for sf: Array in _surface_arrays(CraftJob.key_of(p)):
-				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
+			chimneys.append(xf * (pf["top"] as Vector3))
+		if merged or dressed:
+			var into := batch
+			if dressed:
+				into = sbatch if String(p["kind"]) == "structure" else dbatch
+			if merged:
+				for sf: Array in _surface_arrays(CraftJob.key_of(p)):
+					into.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+			else:
+				into.add_mesh(_mesh_of(CraftJob.key_of(p), pf), xf)
 		else:
 			var msh := _mesh_of(CraftJob.key_of(p), pf)
 			var mi := MeshInstance3D.new()
@@ -731,9 +774,18 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			node.add_child(ol)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
+	var draws := 0
+	if dressed and visuals and not sbatch.is_empty():
+		var stmi := MeshInstance3D.new()
+		stmi.name = "Structures"
+		var ssurf := RegionPager.batch_surfaces(sbatch, mat, glow_mat)
+		RegionPager.pend_mesh(stmi, ssurf, ups)
+		draws += ssurf.size()
+		node.add_child(stmi)
+	if dressed:
+		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
-	var draws := 0
 	if merged and not batch.is_empty():
 		# Its buffers are made now, or (`ups`, RegionPager) in upload steps on the main thread.
 		var surfs := RegionPager.batch_surfaces(batch, mat, glow_mat)

@@ -8,9 +8,11 @@ const D := preload("res://world/region/region_design.gd")
 const Inputs := preload("res://world/region/region_plan_inputs.gd")
 
 var fails := 0
+var checks := 0
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -60,4 +62,5 @@ func _run() -> void:
 	var arr: Vector2 = rec["arrival"]
 	_ok(arr.distance_to(rec["pos"]) < float(rec["radius"]) and arr.distance_to(rec["pos"]) > float(rec["radius"]) * 0.55, "the start is on the road just inside the settlement's edge, %.0f m from its centre (radius %.0f m)" % [arr.distance_to(rec["pos"]), float(rec["radius"])])
 	print("SETTLEMENT PLACES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

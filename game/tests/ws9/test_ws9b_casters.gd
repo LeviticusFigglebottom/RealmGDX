@@ -246,11 +246,15 @@ func _flame_field() -> void:
 	await process_frame
 	_ok("field_count", field.multimesh.instance_count == a.cubes + b.cubes and a.multimesh.visible_instance_count == 0,
 		"the field draws both flames' %d cubes; a fielded flame draws none itself" % field.multimesh.instance_count)
-	var same := is_equal_approx(a.get("_t"), solo.get("_t")) and a.last_xform.is_equal_approx(solo.last_xform) \
-			and a.last_color.is_equal_approx(solo.last_color)
+	# P1 perf (round six): the field's shader poses a fielded flame's cubes; its instance data (seed, tongue, phase,
+	# size) put through the same pose give the lone flame's last cube, place and glow.
 	var k := a.cubes - 1
-	var want := solo.global_transform * solo.last_xform
-	same = same and FlameFieldT.cube_transform(a, k).is_equal_approx(want) and a.colors[k].is_equal_approx(solo.last_color)
+	var el := float(solo.get("_t")) - solo.phase() * 10.0
+	var at: Array = FlameFieldT.cube_at(a, k, el)
+	var same := a.seeds() == solo.seeds() and is_equal_approx(a.phase(), solo.phase()) \
+			and (at[0] as Transform3D).is_equal_approx(solo.last_xform) and (at[1] as Color).is_equal_approx(solo.last_color)
+	same = same and FlameFieldT.cube_transform(a, k).origin.is_equal_approx(solo.global_transform.origin) \
+			and not a.is_processing()
 	_ok("field_same", same, "a fielded flame's cubes sit and glow exactly where the same flame draws them alone")
 	b.visible = false
 	_ok("field_hidden", FlameFieldT.cube_transform(b, 0).basis.get_scale().length() < 1e-4,

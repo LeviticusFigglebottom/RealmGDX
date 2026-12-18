@@ -32,6 +32,8 @@ static func _ease_out(x: float) -> float:
 
 ## True for loops that replace the arms entirely (so the walk swing must not be added under them).
 static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5) -> Dictionary:
+	if kind in [&"sweep", &"hoe", &"mow"]:
+		p[&"gear_ik"] = Vector3(1.0, 0.0, 0.0)      # both hands on the haft (VoxelRig: the left one goes to the tool's "GripL")
 	match kind:
 		&"hammer":
 			# 1.1 s: raise 0.5 s, strike, rest (spec 2.5).
