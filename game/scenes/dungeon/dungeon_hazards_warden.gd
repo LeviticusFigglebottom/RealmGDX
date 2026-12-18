@@ -520,8 +520,12 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"warden_victories": 0,
 			"last_receipt_text": "Ready in the Sunken Vault nave.",
 		}
-	else:
+	elif opts.has("actor_name"):
 		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
+	# (a bare re-registration, register_slot(sid), keeps the name it has; it used to put "Delver Slot N" back)
+	actor_name = String((_slot_profiles[sid] as Dictionary)["actor_name"])
+	if stealth_sim != null and opts.has("actor_name"):
+		stealth_sim.set_display_name(sid, actor_name)
 
 	if stealth_sim != null and stealth_sim.get_slot_state(sid).is_empty():
 		var wpos := _warden_position

@@ -791,6 +791,7 @@ std::string site_descriptor_json(const World& w, const SiteDescriptor& d, const 
         j.close('}');
     }
     j.close(']');
+    if (!w.wd.kinds.empty()) { j.key("plan"); j.s += site_plan_json(w, d); }   // worldgen lane v2 (site_plan.cpp)
     j.close('}');
     return j.s;
 }

@@ -5,6 +5,45 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round eleven (2026-12-18)
+
+- Merged integration 4881c47a (e0bc45b3; one `--import`, strays cleaned).
+- **Trap captions, at the source.** `LockpickTrapStealthSim` built "%s suffers trap impact (-%d HP)"; it now says what
+  happened per trap (`TRAP_HURT_LINES`: "A bolt springs from the wall and catches Edda.") with `caption_name()` (the
+  first name; a slot label is never shown, "the delver" instead) and `set_display_name()`. The warden's bare
+  `register_slot(sid)` (called on every step) put "Delver Slot N" back over the hero's name; now only a given name
+  renames, and the sim is told. `CaptionStrip._format_caption_text` brackets sound tags ("[Rain on the roof]") but no
+  longer a told sentence (`is_narration`: capital to full stop). Gates `trap_words` + planted `trap_words_planted` in
+  `test_vault_hero` (13/13).
+- **talk_face H1** passes after the merge (12 frames, 0.071 m): the trace shows the held resident (full tick) braking
+  smoothly from 1.20 m/s to still in 17 frames; the 0.237 m slide on 67852e45 was the rig's brake before the people
+  lane's rig_actor changes in 4881c47a, not the schedule.
+- **Dusk cap per 8 m area** (`GATHER_AREA` 128 vox, `GATHER_AREA_CAP` 8) as well as per 4 m cell (`gather_full`);
+  `gather_spread` checks both with a planted area fill: 28 cells, fullest 4, fullest 8 m area 8, 14 at doorsteps.
+- **r11_vault_01_bones**: lens on his sword side (`_see_from(..., off_shield)`, the heap must show right of him).
+- Still wrong: at 19:24 the green still looks busy because many residents are walking home through it (the caps
+  govern where they stand, not the lanes they walk); trap captions not yet seen in a GPU frame (headless proof only).
+
+## Round ten (2026-12-18)
+
+- **Keep-out.** `HamletSchedule.keep_clear(schedule_info, zones, nav)` runs after the stations and the fair are placed
+  (`hamlet_demo.gd`, `keep_out_zones()`, `KEEP_OUT_VOX`): forge and wayfarer's hearth 34 vox (2.1 m), market stall
+  24, notice board 16, archery butts 28. A home, work or gathering stand inside one moves to the nearest free stand
+  outside every zone; the legs ending and starting there gain that step; a seat inside one is given up. 16 stands moved
+  at load (the child at the forge among them). Gate `keep_out` + planted `keep_out_planted` (a gathering stand put
+  0.4 m from the forge: caught, moved, legs still join) in `test_hamlet_resident_lod`.
+- **Dusk spread.** The gathering pool gains a doorstep at every standing house and four stands at the tavern or longhouse
+  (`GATHER_HALLS`); no more than `GATHER_CELL_CAP` 4 residents in one 4 m cell (pool, benches, ring fallback,
+  keep_clear). Gate `gather_spread`: 26 cells used, fullest 4, 13 at doorsteps or the hall (before: fullest 6 with
+  the cap off). Frames: `r10_noon_green`, `r10_noon_far`, `r10_dusk_green`, `r10_dusk_green_2`, `r10_dusk_far`.
+- **Vault retakes** (`_see_from` in the frames tool: his own lens, a bearing where no stone lies between lens and
+  target and he is not across it): `r10_vault_01_bones`, `r10_vault_03_rising`, `r10_vault_07_reassembled` (1.8 m),
+  `r10_vault_09_seals` (the altar 2.4 m off).
+- **Combat-feel note:** the 124 pulled-in spots (of 240) in requests/prod-combat-feel.md.
+- Still wrong: the dusk green is still busy near the stalls (the cap is per cell, neighbouring cells fill); the heap in
+  r10_vault_01 is half behind his shield; trap captions are still bracketed text. `test_talk_face_hamlet` H1 fails
+  (0.237 m slide) on 67852e45 as well: not this round's change, people lane's stop.
+
 ## Round nine (2026-12-18)
 
 ### The vault's cut material (the Lead's split: scenes the material, combat-feel the mount)
