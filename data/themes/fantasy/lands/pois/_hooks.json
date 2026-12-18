@@ -61,7 +61,10 @@
    "shipwreck": "the wreck",
    "monster_nest": "the nest",
    "old_bridge": "the old bridge",
-   "border_post": "the border post"
+   "border_post": "the border post",
+   "waystation": "the old waystation",
+   "mass_grave": "the burial ground",
+   "pilgrim_cairn": "the pilgrims' cairn"
   },
   "eras": {
    "first_years": "the first years",
@@ -249,7 +252,23 @@
    "waiting_for_the_band": "the band yet to come back",
    "warded_and_waiting": "its wards",
    "wolves": "the wolves",
-   "wreckers": "the wreckers"
+   "wreckers": "the wreckers",
+   "sacked": "the sack",
+   "settlement_captured": "the town's capture",
+   "battle": "the battle",
+   "building_burned": "the burning",
+   "caravan_lost": "the lost caravan",
+   "pilgrimage": "the pilgrims",
+   "miracle": "the miracle",
+   "missing_presumed_dead": "the ones who never came back",
+   "keeper_died": "its keeper's death",
+   "outlaws_hold_it": "the outlaws",
+   "keeper_returned": "its keeper",
+   "gravediggers_at_work": "the gravediggers",
+   "kept_by_the_parish": "the parish",
+   "pilgrims_stopped_coming": "the pilgrims staying away",
+   "pilgrims_resting": "the pilgrims",
+   "pilgrims_add_a_stone": "the pilgrims' stones"
   },
   "loot_found": "You search {place} and find: {items}.",
   "loot_coin": "{coin} copper",

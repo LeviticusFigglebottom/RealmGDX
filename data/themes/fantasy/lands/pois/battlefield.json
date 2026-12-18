@@ -115,6 +115,38 @@
      }
     },
     {
+     "sym": "scorch",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       1.4,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "weapon_field",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "r": [
+       2.2,
+       3.6
+      ],
+      "n": [
+       6,
+       10
+      ]
+     }
+    },
+    {
      "sym": "weapons",
      "scatter": "edge",
      "n": [
@@ -126,7 +158,10 @@
     {
      "sym": "banner",
      "scatter": "edge",
-     "n": 1,
+     "n": [
+      2,
+      3
+     ],
      "params": {
       "h": [
        2.6,
@@ -195,6 +230,36 @@
      "states": [
       "occupied"
      ]
+    },
+    {
+     "sym": "grave",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "style": {
+       "cairn": 3,
+       "slab": 1
+      }
+     }
+    },
+    {
+     "sym": "carrion",
+     "scatter": "any",
+     "n": 1,
+     "p": 0.85,
+     "params": {
+      "n": [
+       3,
+       6
+      ],
+      "r": [
+       5.0,
+       7.0
+      ]
+     }
     }
    ]
   },
@@ -239,6 +304,38 @@
        "post": 2,
        "slab": 1
       }
+     }
+    },
+    {
+     "sym": "scorch",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       1.4,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "weapon_field",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "r": [
+       2.2,
+       3.6
+      ],
+      "n": [
+       6,
+       10
+      ]
      }
     },
     {
@@ -315,6 +412,36 @@
      "states": [
       "occupied"
      ]
+    },
+    {
+     "sym": "grave",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "style": {
+       "cairn": 3,
+       "slab": 1
+      }
+     }
+    },
+    {
+     "sym": "carrion",
+     "scatter": "any",
+     "n": 1,
+     "p": 0.85,
+     "params": {
+      "n": [
+       3,
+       6
+      ],
+      "r": [
+       5.0,
+       7.0
+      ]
+     }
     }
    ]
   },
@@ -322,6 +449,38 @@
    "id": "scattered_fallen",
    "weight": 1.0,
    "slots": [
+    {
+     "sym": "scorch",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       1.4,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "weapon_field",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "r": [
+       2.2,
+       3.6
+      ],
+      "n": [
+       6,
+       10
+      ]
+     }
+    },
     {
      "sym": "grave",
      "scatter": "any",
@@ -387,8 +546,8 @@
      "sym": "banner",
      "scatter": "any",
      "n": [
-      1,
-      2
+      2,
+      3
      ],
      "params": {
       "h": [
@@ -423,6 +582,285 @@
      "states": [
       "occupied"
      ]
+    },
+    {
+     "sym": "grave",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "style": {
+       "cairn": 3,
+       "slab": 1
+      }
+     }
+    },
+    {
+     "sym": "carrion",
+     "scatter": "any",
+     "n": 1,
+     "p": 0.85,
+     "params": {
+      "n": [
+       3,
+       6
+      ],
+      "r": [
+       5.0,
+       7.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "siege_line",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "trench",
+     "at": [
+      0,
+      -0.5
+     ],
+     "rot": 1,
+     "params": {
+      "len": [
+       16.0,
+       20.0
+      ],
+      "w": [
+       1.4,
+       1.9
+      ]
+     }
+    },
+    {
+     "sym": "stakes",
+     "at": [
+      -0.5,
+      0.55
+     ],
+     "params": {
+      "len": [
+       3.5,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "stakes",
+     "at": [
+      0.05,
+      0.6
+     ],
+     "params": {
+      "len": [
+       3.0,
+       4.5
+      ]
+     }
+    },
+    {
+     "sym": "stakes",
+     "at": [
+      0.55,
+      0.5
+     ],
+     "params": {
+      "len": [
+       3.5,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "scorch",
+     "scatter": "any",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "r": [
+       1.4,
+       2.8
+      ]
+     }
+    },
+    {
+     "sym": "weapon_field",
+     "scatter": "front",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "r": [
+       2.4,
+       3.8
+      ],
+      "n": [
+       7,
+       11
+      ]
+     }
+    },
+    {
+     "sym": "weapon_field",
+     "scatter": "back",
+     "n": 1,
+     "params": {
+      "r": [
+       2.0,
+       3.0
+      ],
+      "n": [
+       5,
+       8
+      ]
+     }
+    },
+    {
+     "sym": "barricade",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "len": [
+       3.0,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "cart",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "broken": true
+     }
+    },
+    {
+     "sym": "banner",
+     "scatter": "edge",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "h": [
+       2.4,
+       3.4
+      ],
+      "torn": true
+     }
+    },
+    {
+     "sym": "grave",
+     "scatter": "edge",
+     "n": [
+      2,
+      4
+     ],
+     "params": {
+      "style": {
+       "cairn": 3,
+       "slab": 1
+      }
+     }
+    },
+    {
+     "sym": "deadtree",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "h": [
+       3.5,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "bones",
+     "scatter": "any",
+     "n": [
+      3,
+      5
+     ],
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "tent",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "spoil",
+     "scatter": "any",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       0.6,
+       1.0
+      ]
+     },
+     "states": [
+      "occupied"
+     ]
+    },
+    {
+     "sym": "carrion",
+     "scatter": "any",
+     "n": 1,
+     "p": 0.85,
+     "params": {
+      "n": [
+       3,
+       6
+      ],
+      "r": [
+       5.0,
+       7.0
+      ]
+     }
     }
    ]
   }
@@ -443,5 +881,6 @@
    "old_seal",
    "letter"
   ]
- }
+ },
+ "doc": "Round two (docs/cloud/l/POIS.md): scorched ground, fields of broken arms, more banners, cairns, carrion birds (hook points `carrion`), and a fourth layout, the siege line."
 }

@@ -155,7 +155,9 @@ static func journey_inputs(session: Object, plan: Dictionary) -> Dictionary:
 		var gs: Variant = session.get("game_session")
 		if gs is Object and (gs as Object).get("config_overrides") is Dictionary:
 			over = (gs as Object).get("config_overrides")
-	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over), "poi_knobs": preload("res://world/pois/setpieces/poi_setpiece_plan.gd").knobs_from(over)}
+	var poi_plan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over), "poi_knobs": poi_plan.knobs_from(over),
+		"poi_sites": poi_plan.sites_from(ch, plan)}
 
 
 # ------------------------------------------------------------------ geometry helpers (no trig)

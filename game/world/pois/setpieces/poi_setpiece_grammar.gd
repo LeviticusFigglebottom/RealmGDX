@@ -15,7 +15,7 @@ const GROUND_SYMS: Array[String] = ["mound", "outcrop"]
 const STRUCT_SYMS: Array[String] = ["tower", "hut", "stilt_tower", "stilt_hut", "blockhouse", "wall_ring", "palisade",
 	"lean_to", "shrine", "well", "kennel", "sawpit", "headframe", "rotunda", "bridge", "fence_wing", "wall_wing",
 	"palisade_wing", "dolmen", "ring_stones", "stone_row", "menhir", "adit", "hull", "hull_shelter", "altar", "spires",
-	"nest", "burrow", "stair_down", "obelisk"]
+	"nest", "burrow", "stair_down", "obelisk", "pit", "trench", "great_cairn"]
 const COUNT_KEYS: Array[String] = ["n", "storeys", "rows", "cols", "pairs"]
 
 static var _syms: PoiSymbols = null
@@ -239,7 +239,18 @@ static func _foot(sym: String, p: Dictionary) -> Vector2:
 			return Vector2(r2, r2)
 		"grave":
 			return Vector2(0.8, 1.2)
-		"weapons", "bones", "flowers", "stumps", "eggs", "banner", "crystals":
+		"scorch", "pit", "great_cairn":
+			var r3 := float(p.get("r", 2.0)) * (0.6 if sym == "scorch" else 1.1)
+			return Vector2(r3, r3)
+		"weapon_field":
+			var r4 := float(p.get("r", 3.0)) * 0.5
+			return Vector2(r4, r4)
+		"trench":
+			var l5 := float(p.get("len", 8.0)) * 0.5 + 0.6
+			return Vector2(float(p.get("w", 1.6)), l5)
+		"prayer_flags":
+			return Vector2(float(p.get("len", 5.0)) * 0.5, 0.4)
+		"weapons", "bones", "flowers", "stumps", "eggs", "banner", "crystals", "carrion":
 			return Vector2(0.6, 0.6)
 		"well":
 			return Vector2(1.2, 1.2)
