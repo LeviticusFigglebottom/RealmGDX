@@ -112,7 +112,13 @@ enum Op : u16 {
     OP_SITUATION_CLOSE,
     // Player directives (P5 leader verbs; SIM_CONTRACT §20.2): target faction, a0 DirectiveKind, a1 target settlement.
     OP_P_DIRECTIVE,
+    // Instanced battle (GAME_PLAN §4.5; SIM_CONTRACT §20.9): target = the player's side's army, a0 = the enemy army,
+    // a1 = BattlePhase | outcome << 4, a2 = the slice's counts (ours_n | ours_lost << 16 | theirs_n << 32 | theirs_lost << 48).
+    OP_P_BATTLE,
 };
+// OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
+enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
+enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
     DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5, DIR_COUNT

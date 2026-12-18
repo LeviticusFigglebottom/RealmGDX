@@ -276,7 +276,9 @@ struct Party {
     Tick depart = 0, arrive = 0;         // caravans: current leg (position is interpolated)
     u32 leader_row = 0xFFFFFFFFu;        // [derived] cached row_ref for leader (validated against leader id)
 };
-enum PartyFlag : u32 { PTF_ALIVE = 1 };
+// PTF_IN_BUBBLE (OP_P_BATTLE open..close): the army is fighting an instanced battle around a player; the hourly army
+// intent holds it (no move, no siege, no auto-battle) until the slice's result comes back.
+enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2 };
 
 // §6.11 Situation goal predicate (M4, SITU v3).
 struct SituationPredicate {

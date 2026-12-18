@@ -205,6 +205,7 @@ void intent_army(Ctx& c) {
     const World& w = c.w;
     const Party& a = w.party(c.issuer);
     if (!(a.flags & PTF_ALIVE)) return;
+    if (a.flags & PTF_IN_BUBBLE) return;                          // fighting an instanced battle: held until it closes
     if (!faction_alive(w, a.owner)) { c.emit(OP_DISBAND, a.id); return; }
     const Faction& f = w.faction(a.owner);
     auto move_to = [&](i32 tx, i32 tz) {
@@ -223,6 +224,7 @@ void intent_army(Ctx& c) {
     for (EntityId oid : w.live_armies) {                          // meet an enemy host within 1 km
         const Party& o = w.party(oid);
         if (o.id == a.id || !w.at_war(a.owner, o.owner)) continue;
+        if (o.flags & PTF_IN_BUBBLE) continue;                    // in an instanced battle: not met here
         { i64 dx = (i64)o.x - a.x, dz = (i64)o.z - a.z; if (dx * dx + dz * dz >= 16001ll * 16001ll) continue; }   // isqrt > 16000
         if (a.id < o.id) {
             RngCursor rb = c.rng(Stream::POL_Battle);

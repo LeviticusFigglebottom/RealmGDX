@@ -86,7 +86,12 @@ std::string describe(const World& w, const Event& e) {
     case EK_ANNEXED: std::snprintf(b, sizeof b, "ANNEX     %s absorbs %s peacefully", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_SETTLEMENT_CAPTURED: std::snprintf(b, sizeof b, "CAPTURE   %s takes %s (pop %lld) from %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(),
                                                (long long)e.payload[1], realm_name(w, A(1)).c_str()); break;
-    case EK_BATTLE: std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]); break;
+    case EK_BATTLE:
+        if (e.place && (e.flags & EF_PLAYER))   // an instanced battle (OP_P_BATTLE): fought near a player, decided or not
+            std::snprintf(b, sizeof b, e.payload[1] ? "BATTLE    %s defeats %s near %s (%lld fall)" : "BATTLE    %s and %s clash near %s; neither breaks (%lld fall)",
+                          realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]);
+        else std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        break;
     case EK_SUCCESSION: std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                                       realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : ""); break;
     case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
