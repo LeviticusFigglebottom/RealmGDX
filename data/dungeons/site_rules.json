@@ -1,0 +1,315 @@
+{
+ "tiers": {
+  "1": {
+   "rooms": [
+    5,
+    7
+   ],
+   "levels": 1,
+   "secrets": [
+    1,
+    1
+   ],
+   "locks": [
+    1,
+    1
+   ],
+   "trap_per_room": 0.1,
+   "mechanics": [
+    0,
+    1
+   ],
+   "rewards": [
+    1,
+    2
+   ],
+   "danger_floor": 0.0
+  },
+  "2": {
+   "rooms": [
+    9,
+    13
+   ],
+   "levels": 2,
+   "secrets": [
+    1,
+    2
+   ],
+   "locks": [
+    1,
+    2
+   ],
+   "trap_per_room": 0.14,
+   "mechanics": [
+    1,
+    2
+   ],
+   "rewards": [
+    2,
+    3
+   ],
+   "danger_floor": 0.2
+  },
+  "3": {
+   "rooms": [
+    16,
+    24
+   ],
+   "levels": 3,
+   "secrets": [
+    2,
+    2
+   ],
+   "locks": [
+    2,
+    3
+   ],
+   "trap_per_room": 0.18,
+   "mechanics": [
+    2,
+    3
+   ],
+   "rewards": [
+    3,
+    4
+   ],
+   "danger_floor": 0.4
+  },
+  "4": {
+   "rooms": [
+    28,
+    40
+   ],
+   "levels": 4,
+   "secrets": [
+    2,
+    3
+   ],
+   "locks": [
+    3,
+    4
+   ],
+   "trap_per_room": 0.22,
+   "mechanics": [
+    3,
+    5
+   ],
+   "rewards": [
+    4,
+    6
+   ],
+   "danger_floor": 0.6
+  },
+  "5": {
+   "rooms": [
+    45,
+    64
+   ],
+   "levels": 5,
+   "secrets": [
+    3,
+    4
+   ],
+   "locks": [
+    4,
+    5
+   ],
+   "trap_per_room": 0.26,
+   "mechanics": [
+    4,
+    6
+   ],
+   "rewards": [
+    6,
+    8
+   ],
+   "danger_floor": 0.75
+  },
+  "6": {
+   "rooms": [
+    60,
+    80
+   ],
+   "levels": 6,
+   "secrets": [
+    4,
+    5
+   ],
+   "locks": [
+    5,
+    6
+   ],
+   "trap_per_room": 0.3,
+   "mechanics": [
+    5,
+    8
+   ],
+   "rewards": [
+    8,
+    10
+   ],
+   "danger_floor": 0.85
+  }
+ },
+ "ambience_by_family": {
+  "temperate": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.45,
+   "light": 0.35,
+   "fluid": "water",
+   "growth": "moss"
+  },
+  "wetland": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.85,
+   "light": 0.25,
+   "fluid": "water",
+   "growth": "moss"
+  },
+  "coastal": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.7,
+   "light": 0.35,
+   "fluid": "water",
+   "growth": "seep"
+  },
+  "highland": {
+   "stone": "cobble",
+   "accent": "ashlar",
+   "moisture": 0.3,
+   "light": 0.3,
+   "fluid": "water",
+   "growth": "lichen"
+  },
+  "cold": {
+   "stone": "rock_cave",
+   "accent": "ashlar",
+   "moisture": 0.2,
+   "light": 0.45,
+   "fluid": "ice",
+   "growth": "frost"
+  },
+  "arid": {
+   "stone": "ashlar",
+   "accent": "rock_cave",
+   "moisture": 0.05,
+   "light": 0.5,
+   "fluid": "",
+   "growth": "dust"
+  },
+  "hot": {
+   "stone": "ashlar",
+   "accent": "rock_cave",
+   "moisture": 0.1,
+   "light": 0.55,
+   "fluid": "water",
+   "growth": "dust"
+  },
+  "tropical": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.9,
+   "light": 0.3,
+   "fluid": "water",
+   "growth": "root"
+  },
+  "volcanic": {
+   "stone": "rock_cave",
+   "accent": "basalt",
+   "moisture": 0.05,
+   "light": 0.6,
+   "fluid": "lava",
+   "growth": "ash"
+  },
+  "arcane": {
+   "stone": "rock_cave",
+   "accent": "ashlar",
+   "moisture": 0.35,
+   "light": 0.7,
+   "fluid": "water",
+   "growth": "crystal"
+  },
+  "dark": {
+   "stone": "ashlar",
+   "accent": "cobble",
+   "moisture": 0.5,
+   "light": 0.15,
+   "fluid": "bog",
+   "growth": "rot"
+  },
+  "subterranean": {
+   "stone": "rock_cave",
+   "accent": "cobble",
+   "moisture": 0.55,
+   "light": 0.2,
+   "fluid": "water",
+   "growth": "fungus"
+  }
+ },
+ "styles": {
+  "axial": {
+   "doc": "Processional: a straight spine from the way in to the end chamber, chambers paired off both flanks, few loops, a deeper spine per level."
+  },
+  "lattice": {
+   "doc": "Catacomb lattice: a dense orthogonal grid of narrow galleries and niche crossings, many loops, chapels on merged cells."
+  },
+  "organic": {
+   "doc": "Natural caverns: jittered blob chambers of mixed size, wandering tunnels, empty rock between, drops between tiers."
+  },
+  "drift": {
+   "doc": "Mine: one long main drift, cross-cuts off it at intervals with stopes at their ends, a return airway loop, a shaft at the far end."
+  },
+  "compound": {
+   "doc": "Ruined compound: rooms wall-to-wall around a central yard with short doors, collapsed wings blocking, a cellar stair."
+  },
+  "concentric": {
+   "doc": "Temple: a central sanctum ringed by a cloister of rooms (a loop), approached along one axis from the outer ring."
+  },
+  "great_halls": {
+   "doc": "Hold: a pillared great hall on the main axis with halls off both flanks, a chasm with a winch bridge, grand and symmetric."
+  },
+  "stack": {
+   "doc": "Tower: each storey a round stair-well hall with up to four rooms around it, spiral links stacked up the tower."
+  },
+  "channel_grid": {
+   "doc": "Sewer: a street-grid of long channels between junction chambers, most cells linked (many loops), cisterns at the corners."
+  },
+  "burrow": {
+   "doc": "Warren: many small burrows packed tight, twisting tunnels, many loops and dead ends, crawls, tiers mixed."
+  },
+  "terraced": {
+   "doc": "Depth: a great lake or magma hall at the heart, ledges around it on falling tiers, causeways and winch bridges across."
+  },
+  "den": {
+   "doc": "Lair: a few huge chambers joined by wide trampled tunnels, the great den at the far end, whelp dens off the side."
+  }
+ },
+ "tier_rules": {
+  "hard_floor": 1,
+  "hard_ceiling": 6,
+  "danger_from_tier": [
+   0.1,
+   0.25,
+   0.45,
+   0.65,
+   0.8,
+   0.95
+  ]
+ },
+ "geometry": {
+  "margin": 12,
+  "min_rock": 10,
+  "door_w": 20,
+  "door_h": 40,
+  "stair_rise": 4,
+  "stair_going": 6,
+  "level_height": 128,
+  "max_level_xz": 640
+ },
+ "format": "realm-site-dungeon-rules",
+ "schema_version": 1,
+ "doc": "Core structure rules of site dungeons (docs/slice/site-dungeons/PLAN_FORMAT.md): tier sizes, layout styles, ambience by biome family, geometry. Abstract ids only; the kinds, factions and their names are theme data (data/themes/<theme>/dungeons/kinds.json, site_text.json). Read by game/world/dungeons/site/site_dungeon_planner.gd."
+}
