@@ -714,8 +714,10 @@ func road_text(e: Dictionary) -> String:
 	var hz := int(e.get("hazard", 0))
 	if String(e.get("kind_name", "")) == "CaravanDelayed":
 		var days := int(e.get("days", 1))
-		var to_txt := (" to %s" % session.settlement_name(goal)) if goal != 0 else ""
-		return "The %s from %s%s is held up near %s by %s: %d day%s late." % [what, session.settlement_name(home), to_txt,
+		# A return leg's goal is its home: "returning to Harrow"; an outward leg "from Harrow to Belorgard".
+		var leg := ("returning to %s" % session.settlement_name(home)) if goal == home or goal == 0 \
+			else ("from %s to %s" % [session.settlement_name(home), session.settlement_name(goal)])
+		return "The %s %s is held up near %s by %s: %d day%s late." % [what, leg,
 			session.settlement_name(int(e.get("near", 0))), hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))), days,
 			"" if days == 1 else "s"]
 	var near := int(e.get("near", 0))

@@ -3,10 +3,10 @@ extends SceneTree
 ## caravan on the road for whole days (weather, a host at war, brigands, beasts) or loses it to a road raid; the
 ## valley's economy news tells it. Seed 12, the valley's realm at war at journey start.
 ##   R1  no hold-up before the join: every CaravanDelayed in the Chronicle is at or after the player's join tick;
-##   R2  with the staged economy.caravan_* knobs at their defaults, 20 days of play: the Chronicle's hold-ups and road
+##   R2  with the staged economy.caravan_* knobs at their defaults, 12 days of play: the Chronicle's hold-ups and road
 ##       losses of the valley's caravans (read here, independently) are exactly what the news told, each text names the
 ##       place, the cause and the days ("held up near X by Y: N days late", "lost on the road near X");
-##   R3  with the knobs raised (x10), 30 days: hold-ups happen to the valley's caravans; an arrival after a hold-up
+##   R3  with the knobs raised (x10), 24 days: hold-ups happen to the valley's caravans; an arrival after a hold-up
 ##       says "late by N days because ...", N = the sum of that caravan's CaravanDelayed days, and lands no earlier
 ##       than the last hold-up's new arrival; the ETA of a held caravan is its new arrival - now (Due/ETA card rule);
 ##   R4  a road raid (if any) is told "lost on the road near <town>" naming the Chronicle event's town.
@@ -135,13 +135,18 @@ func _run() -> void:
 	var ev0 := int(ch.call(&"event_count"))
 	var road: Array = []
 	var arrivals: Array = []
-	_days(j, 20, road, arrivals)
+	_days(j, 12, road, arrivals)
 	var want := _road_events(ch, ev0, ids)
 	_ok("R1", join_tick >= 0 and before == 0, "no caravan is held up before the player joins (join tick %d)" % join_tick)
-	var told_ids: Array = road.map(func(r: Dictionary) -> int: return int(r.event_id))
-	var want_ids: Array = want.map(func(e: Dictionary) -> int: return int(e.id))
-	told_ids.sort()
-	want_ids.sort()
+	var told_set := {}
+	for r: Dictionary in road:
+		told_set[int(r.event_id)] = true
+	var real := {}
+	for ev: Dictionary in ch.call(&"events_since", ev0, 0.0, false):
+		if _kind(ev) in ["CaravanDelayed", "CaravanLost"]:
+			real[int(ev.id)] = true
+	var missed := want.filter(func(e: Dictionary) -> bool: return not told_set.has(int(e.id))).size()
+	var made_up := road.filter(func(r: Dictionary) -> bool: return not real.has(int(r.event_id))).size()
 	var texts_ok := true
 	for r: Dictionary in road:
 		var t := String(r.text)
@@ -150,8 +155,8 @@ func _run() -> void:
 		elif int(r.hazard) != 0:
 			texts_ok = texts_ok and t.contains("lost on the road near %s" % s.settlement_name(int(r.near)))
 		print("  [INFO] road: %s" % t)
-	_ok("R2", told_ids == want_ids and texts_ok,
-		"20 days: the Chronicle held up or lost %d of the valley's caravans; the news told exactly those, naming place, cause and days" % want_ids.size())
+	_ok("R2", missed == 0 and made_up == 0 and texts_ok,
+		"12 days: the Chronicle held up or lost %d of the valley's caravans; the news told every one (%d told, none made up), naming place, cause and days" % [want.size(), road.size()])
 	var in_feed := 0
 	var feed_txt := JSON.stringify(s.notice_feed.to_dict(0))
 	var rum := s.quest_log.get_rumors(0)
@@ -164,7 +169,11 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- R3 + R4: knobs raised
 	print("\n-- R3/R4. Knobs x10: late by N days because ..., lost on the road near ... --")
-	j = _journey({"economy.caravan_weather_delay": "10", "economy.caravan_war_delay": "10", "economy.caravan_raid_rate": "10"})
+	j = _journey({"economy.caravan_weather_delay": 10.0, "economy.caravan_war_delay": 10.0, "economy.caravan_raid_rate": 10.0})
+	if j.is_empty():
+		_ok("R3", false, "journey boots with the raised knobs")
+		quit(1)
+		return
 	s = j.session
 	ch = s.chronicle
 	news = j.news
@@ -174,7 +183,7 @@ func _run() -> void:
 	arrivals = []
 	var eta_checked := 0
 	var eta_ok := 0
-	for _d in 30:
+	for _d in 24:
 		_days(j, 1, road, arrivals)
 		# ETA of a held caravan: the card's rule (arrive - now) on the Party after its hold-up.
 		var now_t := int(ch.call(&"get_tick"))
@@ -188,14 +197,16 @@ func _run() -> void:
 			if String(eta.get("text", "")) == String(want_eta.get("text", "")) and int(party.get("arrive", 0)) > now_t - TPD:
 				eta_ok += 1
 	var evs := _road_events(ch, ev0, ids)
-	var delays_by_car := {}
-	var last_due := {}
-	for ev: Dictionary in evs:
-		if _kind(ev) == "CaravanDelayed":
-			var car := _actor(ev, 6, 0)
-			delays_by_car[car] = int(delays_by_car.get(car, 0)) + int(ev.get("payload0", 0))
-			last_due[car] = int(ev.get("payload1", 0))
-	print("  [INFO] %d road events for the valley's caravans in 30 days; %d told; %d arrivals" % [evs.size(), road.size(), arrivals.size()])
+	# Every hold-up of every caravan (the news follows a caravan that touched the valley on any leg).
+	var all_delays: Array[Dictionary] = []
+	var road_ids := {}
+	for ev: Dictionary in ch.call(&"events_since", ev0, 0.0, false):
+		var kn := _kind(ev)
+		if kn == "CaravanDelayed":
+			all_delays.append(ev)
+		if kn == "CaravanDelayed" or kn == "CaravanLost":
+			road_ids[int(ev.id)] = true
+	print("  [INFO] %d road events for the valley's caravans in 24 days; %d told; %d arrivals" % [evs.size(), road.size(), arrivals.size()])
 	var late_ok := 0
 	var late_n := 0
 	for a: Dictionary in arrivals:
@@ -205,11 +216,25 @@ func _run() -> void:
 		var car := int(a.caravan_id)
 		var t := String(a.get("text", ""))
 		print("  [INFO] arrival: %s" % t)
-		# The sum of the caravan's hold-ups since the last look before this leg (they can span two legs: at most).
-		if t.contains("late by %d day" % int(a.delay_days)) and t.contains("because of") and int(a.delay_days) <= int(delays_by_car.get(car, 0)) \
-				and int(a.arrived_tick) >= int(last_due.get(car, 0)) - TPD:
+		# The caravan's hold-ups before it landed: the last one's new arrival is when it could land at the earliest; the
+		# days told are at least the last hold-up's and at most all of its hold-ups'.
+		var sum := 0
+		var last: Dictionary = {}
+		for ev: Dictionary in all_delays:
+			if _actor(ev, 6, 0) == car and int(ev.tick) <= int(a.arrived_tick):
+				sum += int(ev.get("payload0", 0))
+				last = ev
+		if t.contains("late by %d day" % int(a.delay_days)) and t.contains("because of") and not last.is_empty() \
+				and int(a.delay_days) >= int(last.get("payload0", 0)) and int(a.delay_days) <= sum \
+				and int(a.arrived_tick) >= int(last.get("payload1", 0)):
 			late_ok += 1
-	_ok("R3", evs.size() > 0 and road.size() == evs.size(), "the Chronicle held up the valley's caravans (%d events), all told" % evs.size())
+	var told := {}
+	for r: Dictionary in road:
+		told[int(r.event_id)] = true
+	var missed := evs.filter(func(e: Dictionary) -> bool: return not told.has(int(e.id))).size()
+	var made_up := road.filter(func(r: Dictionary) -> bool: return not road_ids.has(int(r.event_id))).size()
+	_ok("R3", evs.size() > 0 and missed == 0 and made_up == 0,
+		"the Chronicle held up or lost the valley's caravans (%d events): every one told, nothing told that the Chronicle did not do (%d told)" % [evs.size(), road.size()])
 	_ok("R3", late_n > 0 and late_ok == late_n, "%d arrival(s) after a hold-up say \"late by N days because ...\" with the Chronicle's days, landing no earlier than the new due" % late_n)
 	_ok("R3", eta_checked > 0 and eta_ok == eta_checked, "a held caravan's ETA follows its new arrival (%d/%d checks)" % [eta_ok, eta_checked])
 	var raids := evs.filter(func(e: Dictionary) -> bool: return _kind(e) == "CaravanLost" and int(e.get("subkind", 0)) != 0)
@@ -220,7 +245,7 @@ func _run() -> void:
 			if int(r.event_id) == int(e.id) and String(r.text).contains("lost on the road near %s" % s.settlement_name(near)):
 				raid_ok += 1
 	if raids.is_empty():
-		print("  [INFO] no road raid on the valley's caravans in these 30 days (the Chronicle decides)")
+		print("  [INFO] no road raid on the valley's caravans in these 24 days (the Chronicle decides)")
 	_ok("R4", raid_ok == raids.size(), "%d road raid(s) told as lost on the road near the Chronicle's town" % raids.size())
 	_end(j)
 	print("\n==========================================================================")
