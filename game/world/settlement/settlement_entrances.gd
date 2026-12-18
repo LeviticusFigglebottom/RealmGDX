@@ -16,7 +16,7 @@ extends Node
 const NODE_NAME := "SettlementEntrances"
 const REACH_M := 3.5
 const RISE_M := 4.0
-const STEP_OUT_M := 1.5
+const STEP_OUT_M := 0.75          # the way out stands this far past the mouth (within 1 m of it: ENTRANCES.md)
 
 var host: Node = null
 var back: Dictionary = {}     # player slot -> {id, pos: Vector3, yaw, place, slot (the dungeon's)}
