@@ -1,6 +1,7 @@
 #pragma once
 // RegionDesignKernel: RegionDesign's pure pieces (game/world/region/region_design.gd) in C++, bit for bit:
-// the plan's lattices, the seeded detail, the river and its levels, roads, hamlet pads, the climb past the bounds.
+// the plan's lattices, the seeded detail, the river and its levels, roads, hamlet pads, the climb past the bounds,
+// the biomes' landforms, lakes and pools.
 // Every number is a double and every operation is + - * /, sqrt, floor or a comparison, in the order the GDScript
 // writes them; nothing here may be reordered, fused (no FMA: see gdx/SConstruct) or replaced by a library call.
 // Immutable after setup(), so any number of worker threads may read it.
@@ -25,6 +26,9 @@ class RegionDesignKernel : public RefCounted {
 	int bn = 0, bk = 0;
 	double bcell = 20, borg = -1000;
 	PackedFloat64Array bparam, rx, rz, rw, rs, sax, saz, sbx, sbz, shw, sha, shb, pads, gaps;
+	// Landforms (RegionDesign._lfk, _lf_has, _lakes).
+	PackedFloat64Array lfk, lakes, falls_s;
+	PackedByteArray lf_has;
 	double s_mid = 0, s_in = 0, s_out = 0, up_base = 0, dn_base = 0;
 	PackedInt32Array rb_start, rb_items, sb_start, sb_items;
 	double bk0 = 0;
@@ -37,6 +41,7 @@ public:
 	// RegionDesign's O_* scratch, by name.
 	struct Out {
 		double edge, hw, s, water, forest, dry, rock, moss, rough, rise, pad, t, road, bed, kind, rhw, dir, oak, birch, pine, spruce;
+		double lf, pa, ps, ta, ts, ba, bs, ma, ms;
 	};
 
 	void setup(const Dictionary &p);
@@ -49,6 +54,10 @@ public:
 	void road(double x, double z, Out &o) const;
 	void country(double x, double z, Out &o) const;
 	double rise(double x, double z) const;
+	double lf_shape(int q, double x, double z, double a, double sc) const;
+	double basins(double x, double z, double h, Out &o) const;
+	void pool_centre(double cx, double cz, double out[5]) const;
+	double level_f(double s) const;
 	double height(double x, double z, Out &o) const;
 	double node(double x, double z, Out &o) const;
 
