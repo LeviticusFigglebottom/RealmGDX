@@ -9,47 +9,64 @@ edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gd
 `chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
 gets, or it is not offered.**
 
-## Sixth session (2026-12-18, in progress)
+## Sixth session (2026-12-18)
 
-- Merged integration `abe8c832` (36ddb8bd) and `07954815` (c8b00820): no conflicts; the c-config hooks in `main_menu.gd`
-  and `living_valley.gd` are still in place. Toolchain rebuilt for this worktree.
-- WIP `e904a04a` (schema `reach_region` + `proof_region` for the 19 rules the region reads; lint R6/W2; the menu offers
-  them when the region is on; `test_config_region_reach`): `config_reach check` 0 errors (43 live, 47 chronicle,
-  185 pending; 88 offered, 101 with the region on, 19 region-live); config_reach pytest 15/15. Godot gates running.
+- Merged integration `abe8c832`, `07954815` and `2b115976` (no conflicts; the c-config hooks in `main_menu.gd` and
+  `living_valley.gd` are still in place; toolchain rebuilt after `2b115976`, which changed `gdx/`).
+- Finished the WIP `e904a04a`: the schema gives each of the 19 rules the country round Belorgard reads (the region:
+  `game/world/region/`, cloud F's `game/world/settlement/`) a second reach, `reach_region: "live"` with `proof_region`.
+  `reach` stays what the rule does in the shipped default (region off); `reach_region` is what it does when
+  `ValleyWorld` builds the region (`opts.region` / `REALM_REGION=1`; New Journey does not set it yet). The menu offers a
+  rule whose `reach` is pending only when the region is on (`M6SchemaConfig.is_offered` -> `region_offered()` ->
+  `JourneyPlaces.region_on()`), so with the region off nothing it shows is unread, and with it on the 13 region rules
+  get rows. A separate field rather than a fourth `reach` value because `world.climate` is live in both, and
+  `settlement.density` / `world.rainfall` / `world.mountainousness` / `settlement.max_tier` /
+  `settlement.size_distribution` are chronicle with the region off and region-live with it on.
+- Lint (`tools/config_reach/config_reach.py check`, in `data_tools_ci.sh`): R6 fails a `reach_region` other than live,
+  a region-live rule without a `proof_region` in the core list that names it, or one nothing under `game/world/` reads;
+  W2 warns (does not fail) for a hidden-tier knob without `reach`, so integ-fix's `start.place` (hidden, appended as
+  one commit on that lane) passes the lint as pending and is never offered. Counts: 43 live, 47 chronicle, 185 pending;
+  88 offered (101 with the region on; 19 region-live); 0 errors, 39 warnings (W1 candidates).
+- `test_config_region_reach` (core list) fixed: (a) R1 pairs are built the way `ValleyWorld.build_valley` builds the
+  country (`RegionDesign.plan_for` + `SettlementPlanner.journey_inputs` + `RegionDesign.setup` on the valley's prepared
+  landscape) and the new R0 holds that builder to the full `build_valley` country (equal, key for key); the default,
+  region-off and seed countries are full builds. Before, every case was a full build: 1789 s under load. (b)
+  `world.dungeon_density` at 2 lays 6 plan sites, but cloud F's `SettlementPlanner.plan_entrances` keeps an entrance
+  only on level ground (`relief_m`), so seed 1 has 1 entrance, not "five or more": the check now reads plan sites
+  (0 against 6) and entrances (0 against 1). **For cloud F**: 1 of 6 dungeon sites keeps a way in on seed 1.
+  (c) `settlement.identity_strength` only widens a draw (trade score jitter, `profiles`), so seed 1's hamlets were the
+  same at 0 and 1; the case now compares 0.0 against 2.0 over seeds 1-6 and needs one seed where they differ (seed 2 does).
+- Two suites failed on the integration head itself, not on this lane: `client_prefs.json` grew 40 -> 43 prefs
+  (37 per player) in integration `2b115976`, and `test_config_validator_and_calendar_hud` G01 and `test_m6_integrated`
+  (`prefs_40_total`, `prefs_34_per_player`, `menu_settings_all_40_widgets`) still counted 40 / 34. Counts updated here.
+- Earlier asks rechecked on the merged head: `politics.law_harshness` is `reach: pending` (no row);
+  `ValleySession.active_hamlet_biome()` returns the journey's climate biome before the hamlet's own;
+  `history.epoch_years` default left as it is (Decisions; the PC lead's call). `start.place` not touched here.
 
 ## The five groups a player sees at once (PC lead, 13:31)
 
-"Valley path" = what a New Journey's player meets in the Living Valley. *chronicle* = the knob changes the Chronicle
-the journey grows and the valley adopts (`ValleySession._adopt_wizard_chronicle`: the book, map, people, prices, caravans,
-the valley's hamlet names); proved by `test_config_chronicle_reach` (two Chronicles grown 20 years, one per value,
-differ). *pending* = no row in the menu.
+"Valley path" = what a New Journey's player meets. *live* = two values give two results in the valley with the shipped
+default (region off), proof in the core list. *chronicle* = the rule changes the Chronicle the journey grows and the
+valley adopts (book, map, people, prices, caravans, the hamlets' names): `test_config_chronicle_reach`. *region-live*
+= with the region on, two values give two different countries round Belorgard: `test_config_region_reach` (R1; R2
+shows the same rules leave the region-off valley as shipped). *pending* = no row while the region is off.
 
-| group | live in the valley path (two values, two results: test) | chronicle only | pending (no row): what it waits for, who owns it |
-|---|---|---|---|
-| **biome mix** | none | none | `biomes.target_count`, `biomes.enabled`, `biomes.weights`, `biomes.patch_scale_km`, `biomes.climate_fidelity`, `biomes.edge_blend_m`: honoured by the region plan (`origin/claude/cloud-c-region`, `RegionPlan`), consumed by cloud D's paged world; region is off by default until the PC lead has seen it. Integration `0df08346`
-has no `game/world/region/` and no reader of any `biomes.*` knob (checked by grep, fifth session). Today each place's ground biome comes from `ValleyMap`'s fixed slot table (hub `temperate_meadow`, then `mixed_forest`, `pine_upland`, `lakeland`, the `deepwood` sanctuary: the same for every journey and seed), so nothing in reach of this lane can vary the mix. `biomes.overlay_rate`, `biomes.quirk_intensity`, `biomes.dynamic_overlays`, `culture.biome_adaptation`, `weather.biome_specials`: no reader on any branch |
-| **climate** | `world.climate` (frozen / cold / temperate / warm / hot: the valley's weather sim under tundra ... jungle, 20 days of frozen -10.1 C mean against 12.9 C temperate and 21.9 C hot; kept through weather refresh, auto, the hamlet's biome and the HUD; ground unchanged): `test_config_live_world` | `world.rainfall` (also honoured by region) | `world.climate_spread`, `world.climate_axis`: one valley has one climate; region honours both (c-region, then cloud D) |
-| **density of settlements** | none | `settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.growth_rate`, `people.notable_density`, `economy.caravan_density`, `politics.realm_structure` (writes `realm_count` / `minor_realms` / `max_realm_share`) | The valley shows a fixed set of places (hub + 3 outlying hamlets + the barrow, `ValleyMap` slot table), so density cannot change how many places the player walks to. Region plan: `settlement.density` gives 4 outlying hamlets instead of 3; cloud F's settlements and cloud D's paged world consume it. `world.dungeon_density`, `world.size`, `world.size_km`: region (c-region) then cloud D (integration `0df08346` reads none of them in the valley; `world.size` reaches only Chronicle grows of tools, the co-op host and the codex). `start.place` (where the journey starts) exists only on `claude/cloud-f-settlements` as a raw override read when the region is on; it is no schema knob yet, so it has no row and no reach here: when F lands it, it needs a schema entry with `reach` and a proof in the core list. `settlement.walls_threshold`, `firebreak_density`, `rural_spread`, `district_contrast`, `seat_grandeur`, `identity_strength`: no reader in the valley (settlement builders, cloud F) |
-| **chaos** | none | `sim.dynamism` (the menu's "How fast the world changes"), `politics.war_frequency`, `politics.war_curve`, `economy.volatility` | `politics.plot_rate`, `politics.succession_crisis_rate`, `politics.revolt_response`, `politics.diplomacy_rate`, `politics.law_harshness`: the Chronicle reads them but 20-25 years were identical (C++ draws, Chronicle owner); `politics.election_volatility` waits for `NotablesV2Sim` in a live scene |
-| **start** | `history.start_mode` (watch: Next opens the History page; immerse: the origin page) and `history.epoch_years` (5 against 40 / 100 years of history; the row shows what the journey gets): `test_config_menu_offer`; `start.near_holiday_days` (days before a holiday the journey opens): `test_config_live_world` | none | `player.background_mode`: the origin page always passes a preset background (`valley_opening.gd`), never consulted; `world.seed` row: the Realm page's seed field is what grows the realm (row was a duplicate) |
+| group | live (region off; proof) | chronicle only (region off) | region-live (offered when the region is on; `test_config_region_reach` R1 facet) | pending, and on whom |
+|---|---|---|---|---|
+| **biome mix** | none: the shipped valley is one meadow basin with `ValleyMap`'s fixed hamlet biomes | none | `biomes.target_count` (3 biomes against 8), `biomes.enabled` (only the chosen ones and the basin's), `biomes.weights` (a biome weighted 0 leaves), `biomes.patch_scale_km`, `biomes.climate_fidelity` (where each lies on a 33 x 33 grid), `biomes.edge_blend_m` (blended cells) | the region itself: PC lead turns it on (then these get rows for every journey). `biomes.overlay_rate`, `biomes.quirk_intensity`, `biomes.dynamic_overlays`, `culture.biome_adaptation`, `weather.biome_specials`: nothing reads them anywhere |
+| **climate** | `world.climate` (the valley's weather under tundra ... jungle: 20 days frozen -10.1 C mean, temperate 12.9 C, hot 21.9 C; kept through refresh, auto, kit, market and HUD): `test_config_live_world` | `world.rainfall` | `world.climate` (cold: other biomes), `world.rainfall`, `world.climate_spread`, `world.climate_axis` (biome grid); `world.mountainousness` (relief: the hills stand > 5 m higher at 2.0) | `world.climate_spread`, `world.climate_axis`: one region-off valley has one climate (region) |
+| **density of settlements** | none: the region-off valley has a fixed hub + 3 hamlets + barrow | `settlement.density`, `settlement.size_distribution`, `settlement.max_tier`, `settlement.growth_rate`, `people.notable_density`, `economy.caravan_density`, `politics.realm_structure` | `settlement.density` (3 outlying hamlets, then 4, and a settlement built for the 4th), `settlement.size_distribution`, `settlement.max_tier`, `settlement.rural_spread`, `settlement.identity_strength` (the settlements' buildings, trades, layout), `world.dungeon_density` (0 sites / 0 entrances against 6 sites / 1 entrance on seed 1), `world.size`, `world.size_km` (the extent a player can walk) | `world.size`, `world.size_km`, `world.dungeon_density`, `settlement.rural_spread`, `settlement.identity_strength`: region. `settlement.walls_threshold`, `firebreak_density`, `district_contrast`, `seat_grandeur`: no reader (cloud F). `start.place`: integ-fix lane (hidden; W2) |
+| **chaos** | none | `sim.dynamism`, `politics.war_frequency`, `politics.war_curve`, `economy.volatility` | none | `politics.plot_rate`, `succession_crisis_rate`, `revolt_response`, `diplomacy_rate`, `law_harshness`: the Chronicle reads them but 20-25 years came out identical (Chronicle C++ owner); `politics.election_volatility`: `NotablesV2Sim` in a live scene (PC) |
+| **start** | `history.start_mode`, `history.epoch_years`: `test_config_menu_offer`; `start.near_holiday_days`: `test_config_live_world` | none | none | `player.background_mode` (origin page always passes a preset); `world.seed` row (the Realm page's seed field grows the realm); `start.place` (integ-fix, then F's start work) |
 
-**Seeds**: `test_config_seed_worlds` (new, core list): seeds 4 and 9 with the same settings grow two different
-histories (state hashes 0x489fd3addbba364d against 0x62273cf6b8bf6090) and two different sets of valley hamlets
-(Belenwick, Ashebrook, Bramidor, Eliador against Galorwick, Varador, Osildor, Halorias), and raise ground that differs
-by more than half a metre at 1041 of 1681 points of the valley (max 4.8 m); the same seed twice gives the same realm
-and the same ground. 6/6 checks (fifth session, on the `0df08346` merge).
+**Seeds**: `test_config_seed_worlds` (region off): seeds 4 and 9 with the same settings grow two different histories,
+two different sets of valley hamlets, and ground that differs by more than half a metre at 1041 of 1681 points; the
+same seed twice gives the same realm and ground. `test_config_region_reach` R3 (region on): seeds 4 and 9 lay the
+biomes and the ground differently and build other hamlets and settlements; seed 4 twice builds the same country.
 
-**Made live this session**: none of the five groups beyond what was already live. What blocks the rest is the valley's
-fixed layout (one biome, a fixed set of places), which the region plan replaces (c-region, off by default; cloud D
-pages it, cloud F builds its settlements). For the chronicle-only groups (density, chaos) a valley-path proof would show
-only that a different Chronicle names the hamlets differently; the player-visible effect they are meant to have
-(more places, more turmoil on the map) needs the region plan or a valley notice feed that reports Chronicle events,
-which is the PC HUD's.
-
-**Fifth session** (decision): no knob newly made live. The only way to vary the biome mix or the number of places
-inside reach would be a shim in `ValleyMap.HAMLET_SLOTS` (outlying hamlets' biomes from `biomes.enabled` /
-`biomes.weights`); that table is what c-region's plan and cloud D replace, and a hamlet's biome feeds the field identity
-the shipped caches key on, so the shim would be thrown away and would risk the caches. Left to the region plan.
+**What stands between region-live and live**: one switch, the PC lead's: when New Journey builds the region by
+default, move each region-live rule's `reach` to `live` with `proof` = `test_config_region_reach` (the lint then
+offers it for every journey) and drop R2 from that test.
 
 ## Hand-over (fifth session)
 
