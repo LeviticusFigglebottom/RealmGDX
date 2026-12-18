@@ -504,6 +504,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if actor_name == "":
 		actor_name = "Delver Slot %d" % sid
 
+	# A slot registered again with a name given (the vault, once its hero is known) takes that name.
+	if _slot_profiles.has(sid) and opts.has("actor_name") and actor_name != "":
+		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
 	if not _slot_profiles.has(sid):
 		_slot_profiles[sid] = {
 			"slot_id": sid,
