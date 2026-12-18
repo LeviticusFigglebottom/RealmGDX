@@ -135,8 +135,20 @@ the plan content:
 
 So default plans keep their content; no rollout tag or exclusion was needed. The three goldens in
 `test_region_plan.gd` were re-measured (comment in the test says what moved). With the region off (the default)
-nothing reads these fields: Belorgard and the Hollowbone Barrow do not depend on the registry envelopes
-(`shipped_cache_check.sh`, `test_region_pages.gd`, see the report for results).
+nothing reads these fields, and Belorgard's field digest is unchanged (f37e314f55ec0a2d). One catch: the
+shipped caches are named by a hash of all JSON under `data/biomes`, `data/world` and four other folders
+(`game/core/shipped_cache.gd` `data_key`), so any registry edit makes `shipped_cache_check.sh` report STALE and
+`test_region_pages` see the cache unused. The caches were rebaked with `--write`: all 14 files have the same
+sha256 as before, only the names moved (git records renames). Every lane that edits those folders hits this;
+rebake once after merging.
+
+Gates on this branch: config_lint 0 errors, 0 biome warnings (the 2 warnings are the known
+`custom_massive.json` example); doccounts 0 stale; data_tools_ci 55/55; biome_sheets audit 0 flagged pairs,
+0 contradicted claims, 0 unused groups, 0 ramp duplicates; test_region_plan 71/71; test_region_pages PASS;
+test_region_readers PASS; shipped_cache_check PASS; test_dungeon_roster 48/48; test_world_codex_integrated 22/22.
+test_terrain_streamer_integrated: the registry-count checks pass, 5-6 walk/settle checks fail on this 4-core
+runner with the base registry too (time-budget settling, 108/113 on base data, 107/113 here; the extra one,
+`walk.settled_at_end`, flips between runs).
 
 Tests that pinned the registry size were updated: `test_terrain_streamer_integrated.gd` (37/36/32 -> 40/39/35)
 and `test_world_codex_integrated.gd` (37 -> 40).
