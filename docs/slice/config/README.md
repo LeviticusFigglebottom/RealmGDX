@@ -291,6 +291,15 @@ default's shipped field is the right one under any climate (no stale world, noth
 keyed by its own kind and seed. Nothing this branch changes moves the default journey's generated output:
 `tools/ci/shipped_cache_check.sh` rebakes byte-identical (see Gates); `CONTENT_VERSION` untouched.
 
+## Gates on the `6453f306` merge (`56ebff07`; `2fc5bef0` adds README text only)
+
+Toolchain rebuilt (Chronicle sources changed). `data_tools_ci.sh` **57/57** (`config_reach check`: 43 live, 48
+chronicle, 185 pending; 89 offered, 102 with the region on; 0 errors). Godot, 11/11 PASS:
+`test_config_validator_and_calendar_hud`, `test_config_menu_offer`, `_live_people`, `_live_quests`, `_live_magic`,
+`_live_combat`, `_live_world`, `test_config_chronicle_reach` (51/51; `world.generator` v2 against classic grows a
+different Chronicle), `test_config_seed_worlds`, `test_config_region_reach` (38/38, 357 s), `test_m6_integrated`.
+`overhaul_checks_ci.sh` not rerun on this merge (last run: `6362897c`, exit 0).
+
 ## Gates (sixth session)
 
 Linux cloud box, Godot 4.8-beta5 through the shared slot limiter, 2026-12-18, other lanes running. Head: this branch
