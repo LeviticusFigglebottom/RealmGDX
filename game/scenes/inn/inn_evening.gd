@@ -2785,89 +2785,78 @@ func dialogue_camera_metrics(a: RigActor, n: RigActor) -> Dictionary:
 	return shot_quality(xf.origin, ph, nh, a, n)
 
 
-## What E / T would do right now (the HUD prompt shows it).
+## The interact rule (InteractPick, one rule for the whole game), held for this scene's player: the prompt and the
+## key both ask interaction(), so they always agree.
+var _interact_pick := InteractPick.new()
+const PROP_BIAS_DEG := -30.0         # the hearth, the well and the thatch, and the way out: only when nothing else is looked at
+
+
+## Everything E / T can reach from where the hero stands, as InteractPick candidates; each carries the result
+## interaction() returns for it ("out"). The strongbox keeps its hard priority (bias_deg).
+func interaction_candidates() -> Array:
+	var out: Array = []
+	var a := pc.actor
+	var feet := a.global_position
+	for id: int in bubble.npcs:
+		var n: RigActor = bubble.npcs[id]
+		if not n.is_present() or n.is_down():
+			continue
+		out.append({"id": "npc:%d" % id, "pos": n.global_position, "reach": 3.0, "fixed": false,
+			"out": {kind = "npc", id = id, name = bubble.store.first_name(id)}})
+	for i in _doors.size():
+		var door: DungeonDoor = _doors[i]
+		out.append({"id": "door:%d" % i, "pos": door.handle_position(), "reach": 2.6, "fixed": true,
+			"out": {kind = "door", index = i, locked = door.locked, open = door.is_open}})
+	var box: Dictionary = bubble.props["takings"]
+	if not box.taken:
+		out.append({"id": "strongbox", "pos": box.pos, "reach": 2.0, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG,
+			"out": {kind = "strongbox", name = "Marta's strongbox"}})
+	for prop_id: String in ["hearth", "well", "thatch"]:
+		if bubble.props.has(prop_id):
+			var pr: Dictionary = bubble.props[prop_id]
+			out.append({"id": "prop:" + prop_id, "pos": pr.pos, "reach": 3.2, "fixed": true, "bias_deg": PROP_BIAS_DEG,
+				"out": {kind = prop_id, name = String(pr.get("label", prop_id))}})
+	for pair: Array in [["inn_activity", hearth_activities], ["inn_tales_gear", patron_tales_gear]]:
+		var host: Variant = pair[1]
+		if host == null or not is_instance_valid(host):
+			continue
+		var at: Dictionary = host.call(&"get_station_positions")
+		for sid: String in at:
+			out.append({"id": "%s:%s" % [pair[0], sid], "pos": at[sid], "reach": 2.9, "fixed": true, "station": sid, "host": host, "out_kind": pair[0]})
+	if is_interior():
+		var fwd := -pc.cam.global_basis.z
+		if at_interior_exit(feet, fwd):
+			out.append({"id": "flagon_exit", "pos": feet, "reach": 1.0, "fixed": true, "bias_deg": PROP_BIAS_DEG,
+				"out": {kind = "flagon_exit", name = String(interior_entry.get("place", "")), dist = 0.0}})
+	return out
+
+
+## What E / T would do right now (the HUD prompt shows it): the thing the hero looks at (InteractPick), looked for
+## along the lens's look from the hero's own feet (in third person the lens rides a boom up to 4 m back).
 func interaction() -> Dictionary:
 	if pc == null:
 		return {}
 	var a := pc.actor
 	if a.is_down():
 		return {}
-	# Reach is measured from the hero's head along the lens's look (P4 ui): in third person the lens rides a
-	# boom up to 4 m back, so measured from the lens nothing within arm's reach of the hero was ever in reach.
 	var fwd := -pc.cam.global_basis.z
-	var eye := pc.cam.global_position
-	var head := a.global_position + Vector3(0.0, 1.55, 0.0)
-	if eye.distance_to(head) > 0.6:
-		eye = head
-	var out := {}
-	var best := 0.0
-	for id: int in bubble.npcs:
-		var n: RigActor = bubble.npcs[id]
-		if not n.is_present() or n.is_down():
-			continue
-		var to: Vector3 = n.global_position + Vector3(0, 1.0, 0) - eye
-		var dist := to.length()
-		if dist > 3.0:
-			continue
-		var facing := fwd.dot(to / maxf(dist, 0.01))
-		var score := facing - dist * 0.15
-		if facing > 0.55 and score > best:
-			best = score
-			out = {kind = "npc", id = id, name = bubble.store.first_name(id), dist = dist}
-	for i in _doors.size():
-		var door: DungeonDoor = _doors[i]
-		var to := door.handle_position() - eye
-		var dist := to.length()
-		if dist > 2.6:
-			continue
-		var facing := fwd.dot(to / maxf(dist, 0.01))
-		var score := facing - dist * 0.15
-		if facing > 0.5 and score > best:
-			best = score
-			out = {kind = "door", index = i, locked = door.locked, open = door.is_open}
-	var box: Dictionary = bubble.props["takings"]
-	var tb: Vector3 = box.pos - eye
-	if tb.length() < 2.0 and fwd.dot(tb.normalized()) > 0.4 and not box.taken:
-		out = {kind = "strongbox", name = "Marta's strongbox"}
-	if out.is_empty():
-		for prop_id: String in ["hearth", "well", "thatch"]:
-			if not bubble.props.has(prop_id):
-				continue
-			var pr: Dictionary = bubble.props[prop_id]
-			var to_p: Vector3 = (pr.pos as Vector3) - eye
-			var dist_p := to_p.length()
-			if dist_p > 3.2:
-				continue
-			var facing_p := fwd.dot(to_p / maxf(dist_p, 0.01))
-			var sc_p := facing_p - dist_p * 0.18
-			if facing_p > 0.45 and sc_p > best:
-				best = sc_p
-				out = {kind = prop_id, name = String(pr.get("label", prop_id)), dist = dist_p}
-	if out.is_empty() and hearth_activities != null and is_instance_valid(hearth_activities):
-		var st_hit := hearth_activities.find_targeted_station(eye, fwd)
-		if not st_hit.is_empty():
-			out = {
-				kind = "inn_activity",
-				station_id = String(st_hit.get("id", "")),
-				name = String(st_hit.get("short_label", "")),
-				prompt_label = String(st_hit.get("prompt_label", "")),
-				verb = String(st_hit.get("verb", st_hit.get("prompt_label", ""))),
-				dist = float(st_hit.get("distance_m", 0.0)),
-			}
-	if out.is_empty() and patron_tales_gear != null and is_instance_valid(patron_tales_gear):
-		var tg_hit := patron_tales_gear.find_targeted_station(eye, fwd)
-		if not tg_hit.is_empty():
-			out = {
-				kind = "inn_tales_gear",
-				station_id = String(tg_hit.get("id", "")),
-				name = String(tg_hit.get("short_label", "")),
-				prompt_label = String(tg_hit.get("prompt_label", "")),
-				verb = String(tg_hit.get("verb", tg_hit.get("prompt_label", ""))),
-				dist = float(tg_hit.get("distance_m", 0.0)),
-			}
-	if out.is_empty() and is_interior() and at_interior_exit(a.global_position, fwd):
-		out = {kind = "flagon_exit", name = String(interior_entry.get("place", "")), dist = 0.0}
-	return out
+	var t := _interact_pick.pick(interaction_candidates(), a.global_position, fwd)
+	if t.is_empty():
+		return {}
+	if t.has("station"):
+		var rec: Dictionary = (t.host as Object).call(&"find_nearest_station", t.pos, 0.05)
+		return {
+			kind = String(t.out_kind),
+			station_id = String(t.station),
+			name = String(rec.get("short_label", "")),
+			prompt_label = String(rec.get("prompt_label", "")),
+			verb = String(rec.get("verb", rec.get("prompt_label", ""))),
+			dist = float(t.distance_m),
+		}
+	var res: Dictionary = (t.out as Dictionary).duplicate()
+	if not res.has("dist") and res.kind != "door" and res.kind != "strongbox":
+		res["dist"] = float(t.distance_m)
+	return res
 
 
 # ------------------------------------------------------------------ WS2: the door back to the valley
