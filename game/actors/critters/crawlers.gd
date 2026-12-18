@@ -5,6 +5,9 @@ extends Node3D
 ## goes over onto the next face, so they wander up walls and across ceilings like the real things.
 ## They stop and start, keep to their haunt, and scatter from a foot that comes near.
 ## Drawn with MultiMesh, two flipbook frames of legs per kind (CritterModels).
+## P1 perf (round six, Pillar P8 NPC-cheap): each bug keeps one slot in its kind's two frames and is written only
+## when it moves. A bug within NEAR metres and on screen steps every frame; one further off or out of view steps on
+## every SLOW-th frame with the time it missed; one beyond ACTIVE keeps still.
 
 const KINDS := {
 	&"beetle": {speed = 0.9, dash = 1.6, pause = 0.5},     # voxels per second; dash = speed when fleeing x
@@ -12,6 +15,9 @@ const KINDS := {
 }
 const SCARE := 14.0                 # voxels
 const ACTIVE := 22.0                # metres: beyond this, bugs keep still
+const NEAR := 9.0                   # metres: nearer than this and on screen, a bug steps every frame
+const SLOW := 4                     # frames between steps of a bug out of view or beyond NEAR
+const HIDDEN := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 ## A sound-worthy moment (kind names a sound in audio/sounds.json), at a scene position.
 signal noise(kind: StringName, at: Vector3)
@@ -20,6 +26,7 @@ var _world: CritterWorld
 var _bugs: Array[Dictionary] = []
 var _mm: Dictionary = {}            # kind -> [MultiMeshInstance3D frame 0, frame 1]
 var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("crawlers"))
+var _frame := 0
 
 
 func setup(world: CritterWorld, zones: Array) -> void:
@@ -37,6 +44,7 @@ func setup(world: CritterWorld, zones: Array) -> void:
 			add_child(mmi)
 			pair.append(mmi)
 		_mm[kind] = pair
+	var used := {}
 	var seed := 0
 	for z: Dictionary in zones:
 		var n: int = z.count
@@ -49,7 +57,19 @@ func setup(world: CritterWorld, zones: Array) -> void:
 			b.kind = kind
 			b.centre = z.centre
 			b.radius = z.radius
+			b.slot = int(used.get(kind, 0))
+			if b.slot >= int(counts[kind]):
+				continue
+			used[kind] = b.slot + 1
 			_bugs.append(b)
+	for kind: StringName in _mm:
+		for f in 2:
+			var mm: MultiMesh = (_mm[kind][f] as MultiMeshInstance3D).multimesh
+			for i in mm.instance_count:
+				mm.set_instance_transform(i, HIDDEN)
+			mm.visible_instance_count = int(used.get(kind, 0))
+	for b: Dictionary in _bugs:
+		_place(b)
 
 
 ## A bug on a random face near the centre: dropped onto the floor, or walked to a wall.
@@ -82,7 +102,8 @@ func _spawn(centre: Vector3, radius: float, seed: int) -> Dictionary:
 				else:
 					p.z = q.z + (1.0 if dv.z > 0 else 0.0)
 		var tang := _any_tangent(n, VoxelVolume.hash3(seed, t, 6) * TAU)
-		return {p = p, n = n, dir = tang, speed = 0.0, timer = _rng.next_range(0.0, 2.0), moving = false, phase = _rng.next_f01() * 2.0, flee = 0.0}
+		return {p = p, n = n, dir = tang, speed = 0.0, timer = _rng.next_range(0.0, 2.0), moving = false, phase = _rng.next_f01() * 2.0, flee = 0.0,
+				acc = 0.0, shown = -1, slot = 0}
 	return {}
 
 
@@ -94,25 +115,37 @@ func _any_tangent(n: Vector3i, ang: float) -> Vector3:
 
 
 func _process(delta: float) -> void:
+	_frame += 1
 	var eye: Vector3 = _world.player.call()
 	var pv := _world.to_voxel(eye)
-	var lists := {}
-	for kind: StringName in _mm:
-		lists[kind] = [[], []]
-	for b: Dictionary in _bugs:
+	var cam := get_viewport().get_camera_3d()
+	for i in _bugs.size():
+		var b: Dictionary = _bugs[i]
 		var wp := _world.to_scene(b.p)
-		if wp.distance_to(eye) < ACTIVE:
-			_step(b, pv, delta)
-			wp = _world.to_scene(b.p)
-		var frame := int(b.phase) % 2
-		(lists[b.kind][frame] as Array).append(_transform(b, wp))
-	for kind: StringName in _mm:
-		for f in 2:
-			var mm: MultiMesh = (_mm[kind][f] as MultiMeshInstance3D).multimesh
-			var l: Array = lists[kind][f]
-			mm.visible_instance_count = l.size()
-			for i in l.size():
-				mm.set_instance_transform(i, l[i])
+		var d := wp.distance_to(eye)
+		if d >= ACTIVE:
+			continue
+		b.acc += delta
+		if (d >= NEAR or (cam != null and not cam.is_position_in_frustum(wp))) and (i + _frame) % SLOW != 0:
+			continue
+		var p0: Vector3 = b.p
+		var d0: Vector3 = b.dir
+		var f0 := int(b.phase) % 2
+		_step(b, pv, minf(b.acc, 0.25))
+		b.acc = 0.0
+		if b.p != p0 or b.dir != d0 or int(b.phase) % 2 != f0:
+			_place(b)
+
+
+## Writes the bug into its slot of the frame its legs are in, and hides it in the other frame.
+func _place(b: Dictionary) -> void:
+	var pair: Array = _mm[b.kind]
+	var frame := int(b.phase) % 2
+	(pair[frame] as MultiMeshInstance3D).multimesh.set_instance_transform(b.slot, _transform(b, _world.to_scene(b.p)))
+	if b.shown != frame:
+		if b.shown >= 0:
+			(pair[b.shown] as MultiMeshInstance3D).multimesh.set_instance_transform(b.slot, HIDDEN)
+		b.shown = frame
 
 
 func _transform(b: Dictionary, wp: Vector3) -> Transform3D:

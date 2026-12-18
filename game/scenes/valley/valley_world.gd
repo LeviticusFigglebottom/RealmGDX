@@ -1410,6 +1410,7 @@ func _build_embedded_dungeon() -> void:
 	lt = Time.get_ticks_usec()
 	dungeon_built = _dungeon_pre[1]
 	var d_walk: Dictionary = _dungeon_pre[2]
+	var d_pre_best: Dictionary = _dungeon_pre[3] if _dungeon_pre.size() > 3 else {}
 	_dungeon_pre = []
 	var d_reach: Dictionary = d_walk.get("reach", {})
 	d_walk.erase("reach")
@@ -1427,6 +1428,7 @@ func _build_embedded_dungeon() -> void:
 	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
+	dungeon_bestiary.pre_planned = d_pre_best
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 	LoadTrace.add("dungeon.bestiary", lt)
@@ -1540,7 +1542,7 @@ func _start_dungeon_prefetch() -> void:
 	var dz := session.valley_map.dungeon_zone()
 	var d_seed := int(dz.get("dungeon_seed", 4001))
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
-	var out: Array = [null, {}, {}]
+	var out: Array = [null, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
@@ -1565,6 +1567,9 @@ func _start_dungeon_prefetch() -> void:
 				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
+		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
+		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
+		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed)
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 

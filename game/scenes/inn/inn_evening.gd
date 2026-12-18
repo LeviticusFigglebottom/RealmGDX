@@ -452,10 +452,15 @@ func _build_steps() -> Array:
 	st.append(["inn.p.start_collision", func() -> void:
 		if _col_split:
 			_start_collision()])
-	st.append(["inn.p.to_hearth", func() -> void:
-		_edge_walls()
-		_build_stair_ramp()
-		_build_hearth_activities()])
+	# P1 perf (round six): was one step, inn.p.to_hearth, 88 ms in play; now three, each timed on its own
+	st.append(["inn.p.to_hearth", _edge_walls])
+	st.append(["inn.p.stair_ramp", _build_stair_ramp])
+	st.append(["inn.p.hearth_activities", func() -> void:
+		_build_hearth_activities(not staged_build)])
+	st.append(["inn.p.hearth_visuals", func() -> Variant:
+		if not staged_build or hearth_activities == null or not is_instance_valid(hearth_activities):
+			return true
+		return hearth_activities.build_next_station_visual()])
 	st.append(["inn.p.to_tales_gear", func() -> void:
 		_build_patron_tales_gear(not staged_build)])
 	st.append(["inn.p.tales_gear_visuals", func() -> Variant:
@@ -2004,13 +2009,14 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 		_help_before_world_modal = false
 
 
-func _build_hearth_activities() -> void:
+## `visuals` false (a staged build): the stations without their visuals; the step after adds those one a frame.
+func _build_hearth_activities(visuals := true) -> void:
 	if hearth_activities != null and is_instance_valid(hearth_activities):
 		return
 	hearth_activities = HearthActivitiesT.new(0x5EED)
 	hearth_activities.name = "InnHearthActivities"
 	add_child(hearth_activities)
-	hearth_activities.build_stations(self, true)
+	hearth_activities.build_stations(self, visuals)
 
 
 func _bind_hearth_activities(p: Dictionary) -> void:

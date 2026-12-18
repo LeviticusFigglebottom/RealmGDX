@@ -323,6 +323,21 @@ func _after_load(kind: String) -> void:
 			return 0
 		return ((wh as Object).get("screens_host").get("page_build_ms") as Dictionary).size()
 	var pages_prev: int = pages_of.call()
+	# P1 perf (round six): a long frame's phases, to name what is not script time: when drawing started and ended and
+	# how many physics ticks ran since the frame before, the renderer's measured CPU and GPU times, new pipelines.
+	var stp := {"pre": 0, "post": 0, "ph": 0}
+	var on_pre := func() -> void:
+		stp["pre"] = Time.get_ticks_usec()
+	var on_post := func() -> void:
+		stp["post"] = Time.get_ticks_usec()
+	var on_ph := func() -> void:
+		stp["ph"] = int(stp["ph"]) + 1
+	RenderingServer.frame_pre_draw.connect(on_pre)
+	RenderingServer.frame_post_draw.connect(on_post)
+	physics_frame.connect(on_ph)
+	var vp_rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var pipes_prev := _pipes()
 	while true:
 		var t := float(Time.get_ticks_usec() - t0) / 1e6
 		if t >= _walk:
@@ -342,6 +357,7 @@ func _after_load(kind: String) -> void:
 		var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
 		var spans_now := LoadTrace.snapshot()
 		var pages_now: int = pages_of.call()
+		var pipes_now := _pipes()
 		if dt > 33.0:
 			over_33 += 1
 		if dt > 100.0:
@@ -354,9 +370,19 @@ func _after_load(kind: String) -> void:
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 				nodes - last_nodes, "/".join(_pipes().map(func(x: int) -> String: return str(x))), inn_diag.call(),
 				pages_now - pages_prev, ", ".join(ran)])
+			over_100[over_100.size() - 1] += " phases [draw from %.1f to %.1f ms after the last frame, physics ticks %d, render cpu %.1f gpu %.1f ms, new pipelines %s]" % [
+				float(int(stp["pre"]) - (now - int(dt * 1000.0))) / 1000.0, float(int(stp["post"]) - (now - int(dt * 1000.0))) / 1000.0, int(stp["ph"]),
+				RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu(),
+				RenderingServer.viewport_get_measured_render_time_gpu(vp_rid),
+				"/".join(range(5).map(func(i: int) -> String: return str(pipes_now[i] - pipes_prev[i])))]
+		stp["ph"] = 0
+		pipes_prev = pipes_now
 		last_nodes = nodes
 		spans_prev = spans_now
 		pages_prev = pages_now
+	RenderingServer.frame_pre_draw.disconnect(on_pre)
+	RenderingServer.frame_post_draw.disconnect(on_post)
+	physics_frame.disconnect(on_ph)
 	if pc != null and is_instance_valid(pc):
 		(pc as Object).set("input_enabled", true)
 	var s := frames.duplicate()
