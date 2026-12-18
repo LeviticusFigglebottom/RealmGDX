@@ -50,6 +50,12 @@ const ACTION_OPEN_TRAVEL := &"open_travel"
 const DEFAULT_TRAVEL_HOTKEY_NAME := "F7"
 
 const REALM_ORDER: Array[String] = ["valley", "hamlet", "inn", "dungeon"]
+
+## The hamlet's own name, the one field every player-visible label of the hamlet reads (travel post, waypost arms,
+## place label, stations, notices, codex). The valley's town is Belorgard; the hamlet is a different place 3 leagues
+## off. Save ids, the world id and the people key still use the Chronicle site's name (`hamlet_demo.settlement_name`).
+const HAMLET_PLACE_NAME := "Halungard"
+const HAMLET_TITLE := HAMLET_PLACE_NAME + " Hamlet"
 const REALM_BIT_INDEX := {
 	"valley": 0,
 	"hamlet": 1,
@@ -74,10 +80,10 @@ const REALM_CATALOG: Array[Dictionary] = [
 	},
 	{
 		"id": "hamlet",
-		"title": "Belorgard Hamlet",
-		"short_title": "Belorgard",
-		"depart_label": "DEPART FOR BELORGARD",
-		"location_line": "Belorgard Uplands · Valley Road & Timber Green",
+		"title": HAMLET_TITLE,
+		"short_title": HAMLET_PLACE_NAME,
+		"depart_label": "DEPART FOR HAMLET",
+		"location_line": HAMLET_PLACE_NAME + " Uplands · Valley Road & Timber Green",
 		"register_badge": "VILLAGE",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#2d593b",
@@ -1103,7 +1109,7 @@ func _refresh_ui() -> void:
 	# Itinerary Log rows
 	var short_tags := {
 		"valley": "Valley",
-		"hamlet": "Belorgard",
+		"hamlet": HAMLET_PLACE_NAME,
 		"inn": "Flagon",
 		"dungeon": "Vault",
 	}

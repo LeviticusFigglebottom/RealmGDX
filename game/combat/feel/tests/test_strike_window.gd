@@ -5,6 +5,7 @@ extends SceneTree
 ##   SW-02  nothing lands from outside the weapon's own cone: never on a foe behind him
 ##   SW-03  third person: whenever it lands, the steel passed within MeleeContact.MISS_M of the body
 ##   SW-04  straight ahead it always lands
+##   SW-05  a thrust lands from farther off than a cut of the same sword (thrust_reach_m beside reach_m)
 ##   godot --headless --fixed-fps 60 --path game --script res://combat/feel/tests/test_strike_window.gd
 
 const ARCHS: Array[String] = ["great_dane_axe", "lucerne_warhammer", "bastard_longsword"]
@@ -55,21 +56,25 @@ func _process(_d: float) -> bool:
 	return false
 
 
-func _swing(bearing_deg: float, post: Vector3, heavy: bool) -> void:
+func _swing(bearing_deg: float, post: Vector3, heavy: bool, dir: StringName = &"auto") -> void:
 	var a := _lv.player_actor
 	_hits.clear()
 	_lv.last_melee_swing = {}
 	var yaw := atan2(post.x - a.global_position.x, post.z - a.global_position.z) + deg_to_rad(bearing_deg)
 	a.face_yaw = yaw
-	if _lv.player_ctrl.view == &"fp":
-		_lv.player_ctrl.cam_yaw = yaw + PI
-	await _physics(10)
-	a.command(&"attack_press", {"dir": &"auto"})
+	_lv.player_ctrl.cam_yaw = yaw + PI      # unlocked, he strikes the way the player looks, in both views
+	for i in 90:                       # the body is slower than the aim: press once he stands that way
+		a.command(&"look", {"yaw": yaw})
+		await physics_frame
+		if i > 10 and absf(angle_difference(a.rotation.y, yaw)) < 0.03:
+			break
+	a.command(&"attack_press", {"dir": dir})
 	if not heavy:
 		a.command(&"attack_release", {})
 	for i in 170:
 		if heavy and i == 20:
 			a.command(&"attack_release", {})
+		a.command(&"look", {"yaw": yaw})
 		await physics_frame
 		a.vitals.reset()
 		if i > 24 and a.fsm.state == ActionFSM.State.IDLE:
@@ -91,6 +96,13 @@ func _run() -> void:
 	_lv.player_ctrl.input_enabled = false
 	_lv.combat_encounters.combat_hit.connect(func(h: Dictionary) -> void: _hits.append(String(h.target_id)))
 	var post: Vector3 = _lv.combat_encounters.get_target_status("dummy_timber")["pos"]
+	for arg: String in OS.get_cmdline_user_args():      # active=8,9: the same table with other active frames, to compare
+		if arg.begins_with("active="):
+			var fam: Dictionary = (CombatProfiles.doc()["families"] as Dictionary)["two_hand_heavy"]
+			for v: String in ["tp", "fp"]:
+				fam[v]["light"]["a"] = int(arg.substr(7).get_slice(",", 0))
+				fam[v]["heavy"]["a"] = int(arg.substr(7).get_slice(",", 1))
+			CombatProfiles._cache.clear()
 	var twice: Array = []
 	var wide: Array = []
 	var far: Array = []
@@ -120,11 +132,31 @@ func _run() -> void:
 						if view == &"tp" and gap > MeleeContact.MISS_M:
 							far.append("%s at %d: %.2f m" % [key, deg, gap])
 					elif deg == 0:
-						missed_ahead.append(key)
+						var a := _lv.player_actor
+						missed_ahead.append({"swing": key, "last": _lv.last_melee_swing, "state": a.fsm.state, "swing_id": a.fsm.swing_id,
+							"face_off": snappedf(angle_difference(a.rotation.y, atan2(post.x - a.global_position.x, post.z - a.global_position.z)), 0.01),
+							"dist": snappedf(Vector2(post.x - a.global_position.x, post.z - a.global_position.z).length(), 0.01),
+							"blade": a.weapon_segment(), "hero": a.global_position})
 	_gate("SW-01", twice.is_empty(), "one swing lands at most once on one foe", twice)
 	_gate("SW-02", wide.is_empty(), "nothing lands from outside the weapon's cone; widest bearing that landed (degrees)", wide if not wide.is_empty() else widest)
 	_gate("SW-03", far.is_empty(), "third person: the steel passed the body whenever it landed", far)
 	_gate("SW-04", missed_ahead.is_empty(), "straight ahead it always lands", missed_ahead)
+	_lv.player_ctrl.set_view(&"tp")
+	_lv.action_equip_weapon_in_slot(1, "arming_sword", "steel", "")
+	_lv.action_select_weapon_slot(1)
+	await _physics(30)
+	var farthest := {&"right": 0.0, &"thrust": 0.0}
+	var used := {}
+	for dir: StringName in farthest:
+		for i in 14:
+			var d := 1.5 + 0.1 * i
+			_stand(post + Vector3(0.0, 0.0, d), post)
+			await _swing(0.0, post, false, dir)
+			used[dir] = _lv.last_melee_swing.get("reach_m", 0.0)
+			if _hits.has("dummy_timber"):
+				farthest[dir] = d
+	_gate("SW-05", float(farthest[&"thrust"]) > float(farthest[&"right"]) + 0.05 and float(farthest[&"right"]) > 1.5,
+		"a thrust lands from farther off than a cut", {"farthest_m": farthest, "reach_m": used})
 	print("STRIKE WINDOW: %d passed, %d failed" % [_passed, _failed])
 	_lv.queue_free()
 	await process_frame

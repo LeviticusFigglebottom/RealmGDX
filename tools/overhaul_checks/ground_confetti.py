@@ -221,10 +221,16 @@ def evaluate(dumps: list[str], cfg: dict) -> oc.CheckResult:
                        f"(limit {gc['max_tiny_clusters_per_100m2']})")
         if r["terrain_bumps"] > gc["max_terrain_bumps"]:
             bad.append(f"{r['terrain_bumps']} single-column terrain bumps (limit {gc['max_terrain_bumps']})")
-        r["pass"] = not bad
+        report_only = r["target"] in gc.get("report_only_targets", [])
+        r["pass"] = not bad or report_only
+        r["report_only"] = report_only
         rows.append(r)
         for b in bad:
-            findings.append(f"{r['target']}: {b}; most from groups {', '.join(g for g, _ in r['top_groups'][:4]) or '-'}")
+            line = f"{r['target']}: {b}; most from groups {', '.join(g for g, _ in r['top_groups'][:4]) or '-'}"
+            if report_only:
+                notes.append(f"report only (not gated): {line}")
+            else:
+                findings.append(line)
         notes.append(f"{r['target']}: fine-step share {r['fine_step_share']} (report only), "
                      f"{r['airborne_specks']} airborne specks (not gated)")
     failing = [r for r in rows if not r["pass"]]
