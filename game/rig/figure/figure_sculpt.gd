@@ -11,7 +11,7 @@ const SETS := {
 	&"eyes": [&"eyes_open", &"eyes_half", &"eyes_shut"],
 	&"brow": [&"brow_rest", &"brow_angry", &"brow_up", &"brow_sad"],
 	&"mouth": [&"mouth_rest", &"mouth_smile", &"mouth_grim", &"mouth_talk", &"mouth_shout"],
-	&"hand_r": [&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast"],
+	&"hand_r": [&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast", &"hand_r_grip_thrust", &"hand_r_haft_thrust"],
 	&"hand_l": [&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast"],
 }
 

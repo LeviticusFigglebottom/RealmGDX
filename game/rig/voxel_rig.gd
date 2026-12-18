@@ -437,11 +437,30 @@ func _hands_step() -> void:
 			left = right
 		elif main != null and float(main.get(&"charge_amount") if main.get(&"charge_amount") != null else 0.0) > 0.05:
 			left = &"cast"
+	if thrust_grip > 0.5 and (right == &"grip" or right == &"haft"):
+		right = StringName(String(right) + "_thrust")
 	if not _full:
 		right = HandMesh.FAR[right]
 		left = HandMesh.FAR[left]
 	_show(&"hand_r", StringName("hand_r_" + right))
 	_show(&"hand_l", StringName("hand_l_" + left))
+
+
+## The thrust grip (VoxelGear.THRUST_SLANT): 0..1, the weight of the thrust keys in the pose (RigAnimator.thrust_grip).
+## The weapon hand's socket lays the handle further across the palm by it, and past one half the hand shows the shape
+## that closes round a handle lying so. Whoever poses the arm turns the hand by VoxelGear.unslant() with the same
+## weight, so the weapon's line and the fist's place stay where the pose put them.
+var thrust_grip := 0.0
+
+
+func set_thrust_grip(w: float) -> void:
+	w = clampf(w, 0.0, 1.0)
+	if is_equal_approx(w, thrust_grip):
+		return
+	thrust_grip = w
+	var sn := sockets.get(&"weapon_r", null) as Node3D
+	if sn != null:
+		sn.basis = VoxelGear.grip_frame(w)
 
 
 func _show(part: StringName, bone: StringName) -> void:

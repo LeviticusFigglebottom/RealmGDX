@@ -75,12 +75,13 @@ static func make_prop(kind: StringName) -> Node3D:
 ## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp).
 const HANGING := preload("res://ai/hanging_prop.gd")
 const FIT := {
-	&"tankard": {size = 0.6},
+	&"tankard": {size = 0.42},
+	&"ledger": {size = 0.5},
 	&"lantern": {size = 0.55, hang = true},
-	&"pail": {size = 0.8, hang = true},
+	&"pail": {size = 0.45, hang = true},
 	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
 	&"hoe": {down = true, thin = 0.6, grip_l = 0.44},
-	&"scythe": {down = true, thin = 0.6, grip_l = 0.46, up = 0.35, roll = 90.0},
+	&"scythe": {down = true, thin = 0.6, grip_l = 0.44, up = 0.375, roll = 90.0},
 	&"hammer": {thin = 0.62, long = 0.62},
 	&"poker": {thin = 0.6},
 	&"staff": {thin = 0.6},

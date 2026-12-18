@@ -43,7 +43,16 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the owner's two pictures with every item, two-handers also from his left side.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
-## Gates, on this branch (2026-12-17, with combat-anim be250d41 merged; the six the lead named, run with `tools/gate_batch.sh`)
+## 2026-12-18 (takeover session): props, thrust grip, rest roll
+
+- **Props in the hand** (`tools/ai_props/aip_things.py`, `AiProps.FIT`): tankard a staved mug held by its handle (0.42), ledger with boards, brass corners, spine bands and a thick page block, pail staved with two hoops and an iron bail whose bar runs through the fist (0.45, hangs plumb), scythe without nibs. Sheet: `frames/hands_2_6_15_m.jpg`.
+- **Thrust grip, the hand's side** (lead's ruling): `VoxelGear.THRUST_SLANT` (0.47 rad more than `GRIP_SLANT`), `VoxelGear.grip_frame(w)` / `unslant(w)`, hand shapes `grip_thrust` and `haft_thrust` (right hand only; two figure bones appended to `FigureOps.EXTRA`), `VoxelRig.set_thrust_grip(w)`. Inert until combat-anim wires `RigAnimator.thrust_grip` (asked in `requests/weapons.md`). Picture: `frames/hands_thrust_grip.jpg` (rows: sword, sword in the thrust grip, haft, haft in the thrust grip).
+- **Great Dane axe at rest:** meta `rest_roll` {relaxed -90, ready 90} (`VoxelGear.REST_ROLL`, measured by `rig/tests/tools/probe_rest_roll.gd`) for combat-anim's carry. First person: its head looks 30 degrees off the line of sight at rest, so the face shows (audit 13b, `frames/audit_13b_13f_06d_13a.jpg`).
+- Gates run on 9e24b655: `test_hand_grip` 777 checks, 56 failed (the same third-person wrists as below; the 12 new mirror checks pass); `test_viewmodel_coverage` 315/0; `test_fp_ribbon` 197/0; `test_rig` 174/0; `test_figures` 95/0; `test_weapon_fit view=1p only=great_dane_axe` 28/0; `test_body_rules` exit 0. `test_figure_sculpt` 2 failed and `test_cover` 2 failed (three heroes' sculpted grip boxes, a flaky talking mouth; head through torso in `death_a`): the same without my figure changes, not mine. Not run: full `test_weapon_fit`, `test_arm_clear`, `gear_clearance --strict`, data CI.
+- `weapon_sheet only=halberd` (and with `overview=1`) runs clean on this tree: no error to fix.
+- **Stopped here / still open:** first-person films' left, overhead and heavy cuts (seen from the 12-17 films, `.userdata/r4/films/*.jpg`): in the two-handed blows the long sleeves show as large flat slabs filling a side of the view, and at contact the head of the hammer and axe is small and far at the bottom middle instead of filling the view; the dagger's fist and the pommel float alone at the bottom in the return. Wood sheen: kept at 0.10 (hafts and gloves read as wood and leather in the sheets). Audit shot 06d (bow at rest) now reads as a bow; 13f (dagger) shows its blade but small (2.6 % of the screen).
+
+## Gates, on this branch (2026-12-17, with combat-anim be250d41 and integration ef298243 merged; run with `tools/gate_batch.sh`)
 
 | Gate | Result |
 |---|---|
@@ -54,13 +63,14 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 | `test_hand_grip` | 765 checks, 56 failed, all third-person wrists (81 to 107 degrees, limit 80); first person passes |
 | `test_arm_clear` (combat-anim's) | 604 checks, 20 failed: left forearm's surface 1.69 to 1.88 voxels into the chest (limit 1.6) in the longsword's, axes', spear's and halberd's overhead and the spear's thrust |
 
-Not run again on this tree (last run on 83c9a94a, before the merge): `test_release_readiness`, `test_launcher`, `test_l10n_string_table`, `test_combat_rules`, `test_projectile_aim`, the overhaul tests, `test_grand_full_game_e2e`, `gear_grids.py check`, `tools/ci/data_tools_ci.sh`.
+Also on the merged tree: `test_combat_rules` 55/55, `test_l10n_string_table`, `test_release_readiness`, `test_launcher`, `test_valley_life` exit 0. On the 5b375a0e merge before it: `test_projectile_aim` 14/14, `test_overhaul_p6a_weapons`, `test_grand_full_game_e2e`, `test_ai_round_three`, `test_combat_brains` exit 0, `gear_grids.py check` 17 items 0 errors, `tools/ci/data_tools_ci.sh` 55/55. `gear_clearance.py --strict` fails on two pairs: kite shield 1.0 and heater shield 0.5 voxels into the torso in `bow_draw` (a shield on the arm that draws a bow).
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
 ## Frames (`frames/`, all of 2026-12-17 on the tree with combat-anim 19f79c35 merged)
 
 - `sheets/<item>.jpg`: one per weapon and shield. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
+- `hands_2_6_15_m.jpg`: townspeople at their trade and fighters, each at 2 m, 6 m and 15 m with the third-person camera, front and three-quarter (`game/tools/visual_audit/hands_sheet.gd`). The tools' fit in the hand is `AiProps.FIT`.
 - `fp_one_handed.jpg`, `fp_two_handed.jpg`, `fp_shields.jpg`: first person only, eight moments each (relaxed, at rest, walk, guard, wind-up, contact, follow-through, sprint).
 - `fp_hammer_overhead.jpg`: the war hammer's light and heavy overhead, every second frame of a 30 fps film.
 - `fp_draw.jpg`, `fp_change_weapon.jpg`: drawing a sword and a haft; one weapon put away and the next drawn.

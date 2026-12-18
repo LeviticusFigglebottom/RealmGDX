@@ -42,6 +42,29 @@ const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0
 ## the forearm. RigPoseKit and ViewModel turn the hand back by it, so a pose still says where the weapon points.
 const GRIP_SLANT := 0.26
 const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, -0.25708055, 0.96638998), Vector3(0, -0.96638998, -0.25708055))
+## The thrust grip (lead's ruling 12-17): for a thrust the handle lies this much further across the palm (radians, the
+## same way as GRIP_SLANT), so a straight-arm thrust can bring blade and forearm 150 to 170 degrees apart with the wrist
+## inside its limits. The fist's place and the weapon's line do not change: the hand turns, the weapon does not.
+## `thrust` 0..1 is RigAnimator.thrust_grip; the socket takes grip_frame(), the pose takes unslant() in place of
+## RigPoseKit.UNSLANT, and the hand shows HandMesh's *_thrust shape past one half.
+const THRUST_SLANT := 0.47
+## How far to roll a weapon about its haft (degrees, about item +Y) when it is carried and not striking, so the head
+## shows its face to a camera in front or behind and reads as what it is (lead, 12-17: the great Dane axe at rest was
+## edge on and read as a spear). Measured on the current carry (rig/tests/tools/probe_rest_roll.gd): `relaxed`, the
+## upright carry, turns the edge out to his right, away from the body; `ready`, the level hold, turns it down. The
+## carry pose (combat-anim) applies it and lets it go before a cut's live frames, where the edge leads as before.
+## On every built weapon as meta `rest_roll` {relaxed, ready}.
+const REST_ROLL := {"great_dane_axe": {relaxed = -90.0, ready = 90.0}}
+
+
+static func grip_frame(thrust := 0.0) -> Basis:
+	return GRIP_FRAME if thrust <= 0.0 else Basis(Vector3.RIGHT, THRUST_SLANT * clampf(thrust, 0.0, 1.0)) * GRIP_FRAME
+
+
+static func unslant(thrust := 0.0) -> Basis:
+	return RigPoseKit.UNSLANT if thrust <= 0.0 else RigPoseKit.UNSLANT * Basis(Vector3.RIGHT, -THRUST_SLANT * clampf(thrust, 0.0, 1.0))
+
+
 const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 ## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
 ## 0.5 / 0.68 / 0.84: at a centimetre a voxel the world's values draw a black line round every ring and rivet.
@@ -198,6 +221,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		root.set_meta(&"butt_m", -mi.mesh.get_aabb().position.z if mi.mesh != null else 0.0)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "weapon_r"))))
 	root.set_meta(&"archetype", arch)
+	if REST_ROLL.has(arch):
+		root.set_meta(&"rest_roll", (REST_ROLL[arch] as Dictionary).duplicate())
 	root.set_meta(&"material_tier", tier)
 	root.set_meta(&"family", WeaponMeshFactory.ARCHETYPE_FAMILY.get(arch, &"blade"))
 	root.set_meta(&"hands", int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)))

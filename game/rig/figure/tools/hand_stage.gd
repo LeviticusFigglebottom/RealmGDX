@@ -5,7 +5,8 @@ extends SceneTree
 
 const ROWS := {"sword": ["grip", "arming_sword", true], "haft": ["haft", "halberd", true], "bow": ["bow", "recurve_bow", false],
 	"draw": ["draw", "", true], "open": ["open", "", true], "cast": ["cast", "", false], "thin": ["thin", "", false],
-	"axe": ["grip", "battle_axe", true], "staff": ["haft", "spell_staff", true], "dagger": ["grip", "rondel_dagger", true], "fist": ["grip", "", true]}
+	"axe": ["grip", "battle_axe", true], "staff": ["haft", "spell_staff", true], "dagger": ["grip", "rondel_dagger", true], "fist": ["grip", "", true],
+	"sword_thrust": ["grip_thrust", "arming_sword", true], "haft_thrust": ["haft_thrust", "ash_spear", true]}
 ## Where the camera stands, in the hand's frame: from the back of the hand, from the thumb's side, from the palm.
 const SIDES := [Vector3(1.0, 0.15, 0.35), Vector3(0.15, 0.25, 1.0), Vector3(-1.0, -0.1, 0.45)]
 
@@ -73,7 +74,8 @@ func _run() -> void:
 		pivot.add_child(fore)
 		if row[1] != "":
 			var item: Node3D = VoxelGear.build_weapon(row[1])
-			item.transform = Transform3D(VoxelGear.GRIP_FRAME, Vector3(0, -HandMesh.FIST, 0))
+			var thrust := 1.0 if String(row[0]).ends_with("_thrust") else 0.0
+			item.transform = Transform3D(VoxelGear.grip_frame(thrust), Vector3(0, -HandMesh.FIST, 0))
 			pivot.add_child(item)
 		for s in SIDES.size():
 			var dir: Vector3 = SIDES[s]
