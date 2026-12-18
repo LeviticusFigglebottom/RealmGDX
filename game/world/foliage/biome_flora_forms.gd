@@ -62,6 +62,10 @@ func build(form: String) -> void:
 		"rounded": _rounded()
 		"hoodoo": _hoodoo()
 		"columns": _columns()
+		"bearded": _bearded()
+		"paddles": _paddles()
+		"rosette": _rosette()
+		"whips": _whips()
 		_: push_warning("biome flora: unknown form %s" % form)
 
 
@@ -252,7 +256,7 @@ func _round() -> void:
 
 
 ## Swaps a share of the outward-facing voxels of `on` for `accent`.
-func _freckle(on: PackedInt32Array, accent: PackedInt32Array, frac: float) -> void:
+func _freckle(on: PackedInt32Array, accent: PackedInt32Array, frac: float, grain := 2, whole_cell := false) -> void:
 	var set_on := {}
 	for id in on:
 		set_on[id] = true
@@ -267,9 +271,22 @@ func _freckle(on: PackedInt32Array, accent: PackedInt32Array, frac: float) -> vo
 					continue
 				if d[i + 1] != 0 and d[i - 1] != 0 and d[i + sx] != 0 and d[i - sx] != 0 and d[i + sxz] != 0:
 					continue
-				var hsh := VoxelVolume.hash3(x / 2 + sd, y / 2, z / 2)
+				var hsh := VoxelVolume.hash3(x / grain + sd, y / grain, z / grain)
 				if hsh < frac:
-					d[i] = accent[int(hsh * 31.0) % accent.size()]
+					var aid: int = accent[int(hsh * 31.0) % accent.size()]
+					if whole_cell:
+						# Every solid voxel of the 1/8 m cell takes the accent, so the mesh grid keeps it (glow).
+						var x0 := (x / 2) * 2
+						var y0 := (y / 2) * 2
+						var z0 := (z / 2) * 2
+						for cy in 2:
+							for cz in 2:
+								for cx in 2:
+									var j := (x0 + cx) + sx * (z0 + cz) + sxz * (y0 + cy)
+									if j < d.size() and d[j] != 0:
+										d[j] = aid
+					else:
+						d[i] = aid
 	vol.set_data(d)
 
 
@@ -288,28 +305,26 @@ func _knees() -> void:
 		vol.fill_cone(kb, 6.0 + r(30 + i) * 6.0, 2.4, 0.8, g["bark"], 0.1, sd + 40 + i)
 		# A root runs from the foot to each knee, just under the surface.
 		vol.fill_taper(base + Vector3(0, 2.5, 0), kb + Vector3(0, 2.5, 0), 1.8, 1.4, g["bark"], sd + 50 + i)
-	# A narrow crown: clusters stacked up the upper bole, wider low, a point at the top.
+	# An open, uneven crown: clusters on boughs at hashed heights round the upper bole, wider and longer low down,
+	# a few leaning one way, some gaps; moss hangs from the lowest boughs.
 	var lo := maxf(h * 0.4, CLEAR + 8.0)
-	var layers := 7
-	for k in layers:
-		var t := float(k) / (layers - 1)
+	var lean := Vector3(r(5) - 0.5, 0, r(6) - 0.5) * 6.0
+	var n := 13
+	for k in n:
+		var t := clampf(float(k) / (n - 1) + (r(60 + k) - 0.5) * 0.12, 0.0, 1.0)
 		var y := base.y + lerpf(lo, h, t)
-		var rad := lerpf(13.0, 4.0, t) * (0.9 + r(60 + k) * 0.25)
-		var off := Vector3.ZERO
-		var nb := 3 if t < 0.8 else 1
-		for q in nb:
-			var aq := r(70 + k * 3 + q) * TAU + k * 2.1
-			var reach := rad * (0.75 if nb > 1 else 0.0)
-			var bough := Vector3(base.x, y - 3.0, base.z) + Vector3(cos(aq), 0, sin(aq)) * reach + Vector3(0, 2.0, 0)
-			if nb > 1:
-				vol.fill_taper(Vector3(base.x, y - 6.0, base.z), bough, 1.3, 0.8, g["bark"], sd + 80 + k * 3 + q)
-			var cr := rad * (0.55 if nb > 1 else 0.8) * (0.85 + r(85 + k * 3 + q) * 0.3)
-			vol.fill_blob(bough + Vector3(0, cr * 0.3, 0), Vector3(cr, cr * 0.62, cr), g["leaf"], 0.48, sd + 90 + k * 3 + q, true)
-		if k < 3 and has("moss"):
-			for m in 3:
-				var a2 := r(100 + k * 3 + m) * TAU
-				var at := Vector3(base.x, y - rad * 0.4, base.z) + off + Vector3(cos(a2), 0, sin(a2)) * rad * 0.55
+		var aq := r(70 + k) * TAU
+		var reach := lerpf(14.0, 3.0, t) * (0.6 + r(75 + k) * 0.7)
+		var from := Vector3(base.x, y - 5.0, base.z) + lean * t
+		var bough := from + Vector3(cos(aq) * reach, 3.0 + r(78 + k) * 4.0, sin(aq) * reach)
+		vol.fill_taper(from, bough, 1.4, 0.8, g["bark"], sd + 80 + k)
+		var cr := lerpf(8.5, 4.0, t) * (0.7 + r(85 + k) * 0.6)
+		vol.fill_blob(bough + Vector3(0, cr * 0.25, 0), Vector3(cr * (0.9 + r(87 + k) * 0.4), cr * 0.6, cr * (0.9 + r(89 + k) * 0.4)), g["leaf"], 0.52, sd + 90 + k, true)
+		if t < 0.35 and has("moss"):
+			for m in 2:
+				var at := bough.lerp(from, 0.3 + 0.4 * m) - Vector3(0, 1.5, 0)
 				_strand(at, 8.0 + r(110 + k * 3 + m) * 10.0, g["moss"], gy + 1 + CLEAR, sd + 120 + k * 3 + m)
+	vol.fill_blob(base + Vector3(0, h + 1.0, 0) + lean, Vector3(3.5, 3.0, 3.5), g["leaf"], 0.4, sd + 140, true)
 
 
 ## Flat crown: a short bole forking into angled limbs that hold one wide, thin, flat-topped canopy.
@@ -435,7 +450,7 @@ func _snag() -> void:
 			var e: Vector3 = ends[i]
 			vol.fill_blob(e + Vector3(0, 1.5, 0), Vector3(5.0, 3.6, 5.0), g["leaf"], 0.3, sd + 120 + i, true)
 	if has("ember"):
-		_freckle(g["bark"], g["ember"], num("embers", 0.04))
+		_freckle(g["bark"], g["ember"], num("embers", 0.04), 2, true)
 
 
 ## Emergent jungle giant: a pale bole on tall plank buttresses, a high spreading crown in flat layers, lianas hanging
@@ -468,12 +483,11 @@ func _buttress() -> void:
 		var mid := from2.lerp(end, 0.5) + Vector3(0, 3.0, 0)
 		_chain([from2, mid, end], 3.2, 1.6, g["bark"], sd + 100 + i * 3)
 		ends.append(end)
-		vol.fill_blob(end + Vector3(0, 5.0, 0), Vector3(20.0, 10.0, 20.0) * (0.8 + r(110 + i) * 0.35), g["leaf"], 0.38, sd + 120 + i, true)
-		vol.fill_blob(from2.lerp(end, 0.6) + Vector3(0, 8.0, 0), Vector3(12.0, 7.0, 12.0), g["leaf"], 0.4, sd + 125 + i, true)
+		_lumps(end + Vector3(0, 4.0, 0), 15.0 * (0.85 + r(110 + i) * 0.3), sd + 1000 + i * 40)
 		if has("accent"):
 			vol.fill_blob(from2.lerp(end, 0.3) + Vector3(0, 3.0, 0), Vector3(2.4, 2.0, 2.4), g["accent"], 0.2, sd + 130 + i, true)
 	vol.fill_taper(top, top + Vector3(0, 24.0, 0), 4.0, 2.4, g["bark"], sd + 139)
-	vol.fill_blob(top + Vector3(0, 27.0, 0), Vector3(24.0, 12.0, 24.0), g["leaf"], 0.36, sd + 140, true)
+	_lumps(top + Vector3(0, 27.0, 0), 18.0, sd + 1400)
 	# Lianas: from the limbs straight down, ending over head height.
 	if has("liana"):
 		var n := int(num("lianas", 12))
@@ -482,6 +496,18 @@ func _buttress() -> void:
 			var from3: Vector3 = (top as Vector3).lerp(e, 0.35 + 0.6 * r(150 + k))
 			from3.y -= 2.0
 			_strand(from3, 50.0 + r(160 + k) * 90.0, g["liana"], gy + 1 + CLEAR + 4.0, sd + 170 + k * 2)
+
+
+## An emergent crown: a heap of overlapping lumpy clusters of mixed size round `c`, the higher ones narrower, so
+## it reads as layered and deep from the side and ragged from below, never one disc.
+func _lumps(cc: Vector3, rad: float, s: int) -> void:
+	vol.fill_blob(cc, Vector3(rad * 0.75, rad * 0.5, rad * 0.75), g["leaf"], 0.45, s, true)
+	for k in 9:
+		var a := k * 2.4 + rnd(s, k) * 0.8
+		var ring := rad * (0.45 + rnd(s, 20 + k) * 0.55)
+		var up := (rnd(s, 40 + k) - 0.35) * rad * 0.55
+		var lr := rad * (0.32 + rnd(s, 60 + k) * 0.3) * (1.0 - 0.3 * clampf(up / rad, 0.0, 1.0))
+		vol.fill_blob(cc + Vector3(cos(a) * ring, up, sin(a) * ring), Vector3(lr, lr * (0.55 + rnd(s, 80 + k) * 0.25), lr), g["leaf"], 0.5, s + 1 + k, true)
 
 
 ## Tree fern: a slim fibrous trunk and a crown of long fronds arching out and down, leaflets along each.
@@ -556,7 +582,8 @@ func _twisted() -> void:
 			var bottom := _strand(st, 10.0 + r(140 + k) * 12.0, g["strand"], gy + 1 + CLEAR + 2.0, sd + 150 + k * 2)
 			if has("bead") and bottom != st:
 				var b := Vector3i(bottom)
-				vol.fill_box(b - Vector3i(1, 2, 1), b + Vector3i(0, 0, 0), (g["bead"] as PackedInt32Array)[k % (g["bead"] as PackedInt32Array).size()])
+				var b0 := Vector3i((b.x / 2) * 2, (b.y / 2) * 2 - 2, (b.z / 2) * 2)
+				vol.fill_box(b0, b0 + Vector3i(1, 3, 1), (g["bead"] as PackedInt32Array)[k % (g["bead"] as PackedInt32Array).size()])
 
 
 ## Weeping tree: a thick leaning bole, limbs arching up and out, a crown from which a curtain of long strands falls
@@ -596,14 +623,14 @@ func _mound() -> void:
 	var rough := num("rough", 0.4)
 	for i in n:
 		var rr := rad * (0.7 + r(10 + i) * 0.5)
-		var spread := float(size.x) * 0.5 - rr - 3.0
-		var cx := c + (r(20 + i) - 0.5) * minf(spread, rad * 1.6) * (0.0 if i == 0 else 1.0)
-		var cz := c + (r(30 + i) - 0.5) * minf(spread, rad * 1.6) * (0.0 if i == 0 else 1.0)
+		var spread := minf(float(size.x) * 0.5 - rr - 3.0, num("spread", rad * 1.6))
+		var cx := c + (r(20 + i) - 0.5) * 2.0 * spread * (0.0 if i == 0 else 1.0)
+		var cz := c + (r(30 + i) - 0.5) * 2.0 * spread * (0.0 if i == 0 else 1.0)
 		vol.fill_blob(Vector3(cx, gy + 1 + rr * flat * 0.55, cz), Vector3(rr, rr * flat, rr), g["leaf"], rough, sd + i, true)
 	if has("flower"):
 		var shade := int(num("bloom_shade", -1))
 		var fl: PackedInt32Array = g["flower"] if shade < 0 else one("flower", shade)
-		_freckle(g["leaf"], fl, num("bloom", 0.3))
+		_freckle(g["leaf"], fl, num("bloom", 0.3), int(num("grain", 2)))
 
 
 ## Tall grass, reed or fern clumps: tufts of blades (leaning when `lean`), with seed heads or bulrush heads on some.
@@ -773,7 +800,7 @@ func _rounded() -> void:
 
 
 ## Recolours the voxels of `grp` in horizontal bands (strata), wobbling a little round the rock.
-func _bands(grp: PackedInt32Array) -> void:
+func _bands(grp: PackedInt32Array, thick := 3.0, wobble := 3.0) -> void:
 	var set_on := {}
 	for id in grp:
 		set_on[id] = true
@@ -785,32 +812,49 @@ func _bands(grp: PackedInt32Array) -> void:
 			for x in sx:
 				var i := x + sx * z + sxz * y
 				if set_on.has(d[i]):
-					var yy := float(y) + VoxelVolume.value_noise(x / 9.0, z / 9.0, sd + 3) * 3.0
-					d[i] = grp[int(floor(yy / 3.0)) % grp.size()]
+					var yy := float(y) + VoxelVolume.value_noise(x / 9.0, z / 9.0, sd + 3) * wobble
+					d[i] = grp[int(floor(yy / thick)) % grp.size()]
 	vol.set_data(d)
 
 
-## Hoodoo: a banded column of soft stone pinched in places, crowned by a wider hard cap; a smaller one beside it and
-## talus at the foot.
+## Hoodoo: an irregular wind-cut column of soft stone, its axis wandering, waisted where the softer beds wore back
+## and bulging at the harder ones, under a wide, flat, uneven capstone; a shorter eroded stump beside it and talus at
+## the foot. Strata are subtle: close earthy shades in thick wavy beds.
 func _hoodoo() -> void:
 	var h := num("height", 90) * (0.9 + r(1) * 0.15)
 	var rad := num("r", 7)
 	for which in 2:
-		var hh := h if which == 0 else h * (0.45 + r(2) * 0.15)
-		var rr := rad if which == 0 else rad * 0.75
-		var cx := float(c) if which == 0 else c + rad * 2.1
-		var cz := float(c) if which == 0 else c - rad * 0.9
+		var hh := h if which == 0 else h * (0.38 + r(2) * 0.12)
+		var rr := rad if which == 0 else rad * 0.8
+		var cx := float(c) if which == 0 else c + rad * 2.0
+		var cz := float(c) if which == 0 else c - rad * 1.0
 		var y := float(gy - 3)
 		var k := 0
+		var drift := Vector2.ZERO
 		while y < gy + hh:
-			var seg := 7.0 + r(10 + k + which * 20) * 5.0
-			var w := rr * (0.85 + 0.16 * sin(float(k) * 1.7 + r(30 + which))) * (1.0 - 0.15 * (y - gy) / hh)
-			vol.fill_blob(Vector3(cx, y + seg * 0.5, cz), Vector3(w, seg * 0.85, w), g["stone"], 0.2, sd + k + which * 50)
-			y += seg * 0.7
+			var seg := 6.0 + r(10 + k + which * 30) * 4.0
+			var tt := (y - gy) / hh
+			# Hard beds bulge, soft ones are cut back; the column thins a little upward, the waist sits under the cap.
+			var hard := VoxelVolume.value_noise(y / 16.0, float(which) * 7.0, sd + 5)
+			var w := rr * (0.8 + 0.28 * hard) * (1.0 - 0.18 * tt) * (0.8 if tt > 0.78 and tt < 0.95 else 1.0)
+			drift += Vector2(r(40 + k + which * 30) - 0.5, r(60 + k + which * 30) - 0.5) * 1.2
+			var wx := w * (0.9 + r(80 + k) * 0.2)
+			var wz := w * (0.9 + r(90 + k) * 0.2)
+			vol.fill_blob(Vector3(cx + drift.x, y + seg * 0.5, cz + drift.y), Vector3(wx, seg * 1.1, wz), g["stone"], 0.22, sd + k + which * 50)
+			y += seg * 0.6
 			k += 1
-		vol.fill_blob(Vector3(cx + (r(40 + which) - 0.5) * 2.0, y + 1.0, cz), Vector3(rr * 1.45, 4.6, rr * 1.3), g["cap"], 0.15, sd + 90 + which)
-	vol.fill_blob(Vector3(c - rad * 0.8, gy + 1.0, c + rad * 1.1), Vector3(rad * 1.3, 3.0, rad), g["stone"], 0.45, sd + 99)
-	_bands(g["stone"])
+		if which == 0:
+			# The capstone: wide, flat, tilted a little, with a bite out of one edge.
+			var top := Vector3(cx + drift.x, y + 1.5, cz + drift.y)
+			vol.fill_blob(top, Vector3(rr * 1.5, 3.8, rr * 1.25), g["cap"], 0.3, sd + 90)
+			vol.fill_blob(top + Vector3(rr * 0.6, 1.8, -rr * 0.3), Vector3(rr * 0.9, 2.6, rr * 0.8), g["cap"], 0.35, sd + 91)
+			vol.fill_blob(top + Vector3(-rr * 1.3, 0.5, rr * 0.4), Vector3(rr * 0.6, 4.0, rr * 0.6), PackedInt32Array([0]), 0.3, sd + 92)    # a bite out of the edge
+		else:
+			vol.fill_blob(Vector3(cx + drift.x, y, cz + drift.y), Vector3(rr * 0.9, 2.5, rr * 0.8), g["cap"], 0.5, sd + 93)
+	for t in 3:
+		var a := r(95 + t) * TAU
+		vol.fill_blob(Vector3(c + cos(a) * rad * 1.5, gy + 1.0, c + sin(a) * rad * 1.5), Vector3(rad * (0.5 + r(97 + t) * 0.6), 2.2, rad * 0.5), g["stone"], 0.5, sd + 99 + t)
+	_bands(g["stone"], 7.0, 5.0)
 
 
 ## Basalt columns: a cluster of near-hexagonal prisms on a hex lattice, stepped heights, flat tops, sulphur crust.
@@ -835,3 +879,115 @@ func _columns() -> void:
 		vol.fill_cone(Vector3(c + cc.x, gy - 3, c + cc.y), hh + 3.0, rad, rad * 0.97, id, 0.0, sd + i)
 	if has("cap"):
 		_cap(g["cap"], 0.12)
+
+
+# ------------------------------------------------------------------ laurel cloudwood and cactus scrub
+
+## Bearded evergreen: a few leaning stems from one foot, a dense, uneven, dark dome of overlapping clusters, and
+## pale beards of lichen hanging from the boughs under it (cloud forest).
+func _bearded() -> void:
+	var h := num("height", 70) * (0.9 + r(1) * 0.2)
+	var base := _base()
+	var stems := int(num("stems", 3))
+	var tops: Array = []
+	for i in stems:
+		var a := i * TAU / stems + r(10 + i) * 0.9
+		var lean := Vector3(cos(a), 0, sin(a)) * (5.0 + r(20 + i) * 7.0)
+		var top := base + Vector3(0, h * (0.7 + r(30 + i) * 0.25), 0) + lean
+		_chain([base, base.lerp(top, 0.5) + lean * 0.2, top], 3.4 - i * 0.4, 1.4, g["bark"], sd + i * 3)
+		tops.append(top)
+	var crown := num("crown", 16)
+	var low := gy + 1 + CLEAR + 4.0
+	for i in tops.size():
+		var t0: Vector3 = tops[i]
+		t0.y = maxf(t0.y, low + crown * 0.4)
+		_lumps(t0 + Vector3(0, 2.0, 0), crown * (0.85 + r(40 + i) * 0.3), sd + 200 + i * 40)
+	if has("beard"):
+		var n := int(num("beards", 30))
+		for k in n:
+			var t1: Vector3 = tops[k % tops.size()]
+			var a2 := r(300 + k) * TAU
+			var rr := crown * (0.2 + r(320 + k) * 0.6)
+			var at := Vector3(t1.x + cos(a2) * rr, maxf(t1.y - crown * 0.25, low + 6.0), t1.z + sin(a2) * rr)
+			# Hang from the crown's underside: start inside it, so the strand is joined.
+			_strand(at + Vector3(0, 2.0, 0), 6.0 + r(340 + k) * 10.0, g["beard"], low, sd + 400 + k * 2)
+	if has("flower"):
+		_freckle(g["leaf"], g["flower"], num("bloom", 0.03))
+
+
+## Paddle cactus: flat oval pads, each standing on the edge of the one below and turned a little, a few fruit on
+## the rims.
+func _paddles() -> void:
+	var n := int(num("pads", 9))
+	var pads: Array = [Vector4(c, gy + 4.0, c, r(1) * PI)]      # x, y, z, facing angle
+	for i in n:
+		var parent: Vector4 = pads[int(r(10 + i) * pads.size()) % pads.size()]
+		var a := parent.w + (r(20 + i) - 0.5) * 1.6
+		var side := -1.0 if r(25 + i) < 0.5 else 1.0
+		var along := Vector3(cos(parent.w), 0, sin(parent.w)) * side * 3.0
+		var tilt := (r(30 + i) - 0.5) * 6.0
+		var p := Vector3(parent.x, parent.y, parent.z) + along + Vector3(0, 6.5, 0) + Vector3(cos(a), 0, sin(a)) * tilt * 0.3
+		if p.y > gy + 34.0:
+			continue
+		pads.append(Vector4(p.x, p.y, p.z, a))
+	for k in pads.size():
+		var pd: Vector4 = pads[k]
+		var d := Vector3(cos(pd.w), 0, sin(pd.w))
+		# A pad: an oval plate, thin across, built as a squashed blob turned by stepping along its facing.
+		for q in 5:
+			var u := (float(q) - 2.0) / 2.0
+			var cc := Vector3(pd.x, pd.y, pd.z) + d * u * 2.6
+			var w := 4.2 * sqrt(maxf(0.0, 1.0 - u * u * 0.7))
+			vol.fill_blob(cc, Vector3(maxf(absf(d.x) * w, 1.3), 4.6 * (1.0 - absf(u) * 0.35), maxf(absf(d.z) * w, 1.3)), g["pad"], 0.08, sd + k * 7 + q)
+	if has("fruit"):
+		for k2 in range(1, pads.size(), 2):
+			var pd2: Vector4 = pads[k2]
+			var top := Vector3i(int(pd2.x), int(pd2.y + 4.6), int(pd2.z))
+			vol.fill_box(top, top + Vector3i(1, 1, 1), (g["fruit"] as PackedInt32Array)[k2 % (g["fruit"] as PackedInt32Array).size()])
+
+
+## Rosette (agave): thick pointed leaves from one heart, the inner ones upright, the outer ones arching out and down
+## at the tips; an old one sends up a flower stalk.
+func _rosette() -> void:
+	var n := int(num("leaves", 16))
+	var reach := num("reach", 16)
+	var root := Vector3(c + 0.5, gy + 1.0, c + 0.5)
+	for i in n:
+		var ring := float(i) / n
+		var a := i * 2.4 + r(10 + i) * 0.3
+		var d := Vector3(cos(a), 0, sin(a))
+		var ln := reach * (0.55 + ring * 0.6)
+		var up := lerpf(1.6, 0.55, ring)
+		var mid := root + d * ln * 0.45 + Vector3(0, ln * 0.45 * up, 0)
+		var tip := root + d * ln + Vector3(0, ln * (0.55 * up - 0.12 * ring), 0)
+		vol.fill_taper(root, mid, 2.4, 1.9, g["leaf"], sd + i * 3)
+		vol.fill_taper(mid, tip, 1.9, 0.7, g["leaf"], sd + i * 3 + 1)
+	if num("stalk", 0) > 0.5:
+		var top := root + Vector3(1.0, num("stalk_h", 60), 0.5)
+		vol.fill_taper(root, top, 1.6, 1.0, g["stalk"] if has("stalk") else g["leaf"], sd + 90)
+		for k in 4:
+			var at := root.lerp(top, 0.65 + 0.1 * k)
+			var a2 := k * 1.7
+			vol.fill_blob(at + Vector3(cos(a2) * 3.0, 1.0, sin(a2) * 3.0), Vector3(2.2, 1.6, 2.2), g["flower"] if has("flower") else g["leaf"], 0.2, sd + 95 + k)
+
+
+## Whip-stems (ocotillo): a crown of long thin straight canes from one root, leaning out in a vase, a scatter of
+## small leaves along them and red flower tips.
+func _whips() -> void:
+	var n := int(num("canes", 14))
+	var h := num("height", 56)
+	var root := Vector3(c + 0.5, gy - 1.0, c + 0.5)
+	for i in n:
+		var a := i * 2.4 + r(10 + i) * 0.5
+		var lean := 0.12 + r(20 + i) * 0.22
+		var hh := h * (0.65 + r(30 + i) * 0.4)
+		var tip := root + Vector3(cos(a) * hh * lean, hh, sin(a) * hh * lean)
+		var bend := root.lerp(tip, 0.5) + Vector3(cos(a), 0, sin(a)) * (r(40 + i) - 0.3) * 2.0
+		_chain([root, bend, tip], 1.25, 0.95, g["cane"], sd + i * 3)
+		if has("leaf"):
+			for k in 4:
+				var at := root.lerp(tip, 0.3 + 0.15 * k)
+				vol.fill_box(Vector3i(at) + Vector3i(1, 0, 0), Vector3i(at) + Vector3i(2, 1, 0), (g["leaf"] as PackedInt32Array)[(i + k) % (g["leaf"] as PackedInt32Array).size()])
+		if has("flower"):
+			var t := Vector3i(tip)
+			vol.fill_box(t, t + Vector3i(1, 3, 1), (g["flower"] as PackedInt32Array)[i % (g["flower"] as PackedInt32Array).size()])

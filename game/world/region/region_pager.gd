@@ -205,7 +205,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				pg.quads.append(q)
 				_quads.append(q)
 	_build_outer_walls()
-	overworld.bank.start_region(design, overworld.material() if visuals else null)    # biome flora (FLORA.md)
+	overworld.bank.start_region(design, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)    # biome flora (FLORA.md)
 	if visuals:
 		_start_far_ground()
 	_assign_sites()
@@ -799,8 +799,11 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 				for xf2: Transform3D in list:
 					(under_n[vname] as Array).append(Transform3D(xf2.basis, xf2.origin - centre))
 				continue
+			var garr := overworld.bank.glow_arrays_of(vname)
 			for xf2: Transform3D in list:
 				under.add_arrays(overworld.bank.arrays_of(vname), xf2)
+				if not garr.is_empty():
+					under.add_arrays(garr, xf2, true)
 			continue
 		if not hash.has(vname):
 			hash[vname] = {}

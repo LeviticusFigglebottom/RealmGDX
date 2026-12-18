@@ -112,6 +112,7 @@ func _variants() -> void:
 	var bad_missing: Array = []
 	var empty: Array = []
 	var sil := {}
+	var glow_of := {}
 	var t0 := Time.get_ticks_msec()
 	var names: Array = fs.variants.keys()
 	names.sort()
@@ -121,6 +122,8 @@ func _variants() -> void:
 		var ha := arrays_hash(a["arrays"])
 		if ha != arrays_hash(b["arrays"]) or (a.has("far") and arrays_hash(a["far"]) != arrays_hash(b["far"])):
 			bad_det.append(v)
+		if a.has("glow"):
+			glow_of[v] = ((a["glow"] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var fl := FloraSet.floating(a["data"], a["size"], a["entries"], int(a["down"]))
 		var inf: Dictionary = a["info"]
 		if fl != Vector2i.ZERO:
@@ -140,6 +143,19 @@ func _variants() -> void:
 	_ok(bad_float.is_empty(), "B no floating voxel (1/16 m) and no floating mesh cell in any variant: %s" % [bad_float])
 	_ok(bad_ids.is_empty() and bad_missing.is_empty(), "B every variant's palette is under 255 ids and every group it names exists: %s %s" % [bad_ids, bad_missing])
 	_ok(empty.is_empty(), "B no variant is empty: %s" % [empty])
+	# Glow (embers, charm beads): every variant that names a glowing group gets a glow surface of its own.
+	var want_glow: Array = []
+	var pal_g: Dictionary = fs.data.get("palette", {})
+	for v2: String in names:
+		for role: String in (fs.variants[v2].get("groups", {}) as Dictionary):
+			var gname := String(fs.variants[v2]["groups"][role])
+			if pal_g.has(gname) and bool((pal_g[gname] as Dictionary).get("glow", false)) and not want_glow.has(v2):
+				want_glow.append(v2)
+	var no_glow: Array = []
+	for v3: String in want_glow:
+		if not glow_of.has(v3):
+			no_glow.append(v3)
+	_ok(not want_glow.is_empty() and no_glow.is_empty(), "B the variants with glowing groups (%s) carry a glow surface (%s): missing %s" % [str(want_glow), str(glow_of), str(no_glow)])
 	var bad_sway: Array = []
 	var pal: Dictionary = fs.data.get("palette", {})
 	for gname: String in pal:
@@ -432,4 +448,4 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 8, "E tree species a block (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	_ok(new_max <= 10, "E tree species a block (at most 10 where three biomes meet) (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])

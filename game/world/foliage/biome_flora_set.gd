@@ -15,6 +15,8 @@ const Forms := preload("res://world/foliage/biome_flora_forms.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const REL := "themes/fantasy/lands/biome_flora.json"
 const FAR_SUFFIX := "@far"
+const GLOW_SUFFIX := "@glow"         # the glowing voxels' mesh arrays of a variant that has any
+const SHADOW_SUFFIX := "@shadow"     # the variant's mesh without its glow surface (shadow sets)
 const TREE_VOL := Vector3i(128, 176, 128)
 const SMALL_VOL := Vector3i(48, 40, 48)
 const GY := 2
@@ -32,6 +34,7 @@ var _mutex := Mutex.new()
 var _todo: Array = []                # ids not yet taken
 var _busy := 0                       # ids taken and not yet stored
 var _mat: Material = null
+var _glow_mat: Material = null
 var _helpers := -1
 var _t0 := 0
 
@@ -66,11 +69,12 @@ func is_solid(v: String) -> bool:
 
 
 ## Queues `names` (those not queued or built) and, from any thread, starts `helpers` pool tasks that build them.
-func start(names: Array, mat: Material, helpers := 0) -> void:
+func start(names: Array, mat: Material, helpers := 0, glow_mat: Material = null) -> void:
 	_mutex.lock()
 	if _t0 == 0:
 		_t0 = Time.get_ticks_msec()
 	_mat = mat if mat != null else _mat
+	_glow_mat = glow_mat if glow_mat != null else _glow_mat
 	for v: Variant in names:
 		var vs := String(v)
 		if variants.has(vs) and not arrays.has(vs) and not _todo.has(vs):
@@ -109,14 +113,27 @@ func _work() -> void:
 		var v: String = _todo.pop_front()
 		_busy += 1
 		var mat := _mat
+		var gmat := _glow_mat
 		_mutex.unlock()
 		var res := build_variant(v)
 		var m: ArrayMesh = Kit.to_mesh(res["arrays"], mat)
+		var sm: ArrayMesh = null
+		if res.has("glow"):
+			# Glowing voxels (embers, charm beads) as a second surface with the glow material: one more draw call for
+			# a block's MultiMesh of this species. The shadow set draws the plain surface only.
+			sm = m
+			m = Kit.to_mesh(res["arrays"], mat)
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, res["glow"])
+			m.surface_set_material(m.get_surface_count() - 1, gmat)
+			m.surface_set_name(m.get_surface_count() - 1, "glow")
 		var fm: ArrayMesh = Kit.to_mesh(res["far"], mat) if res.has("far") else null
 		var bx: Array = Bank.boxes_of(res["arrays"], 5) if is_solid(v) and not (res["arrays"] as Array).is_empty() else []
 		_mutex.lock()
 		arrays[v] = res["arrays"]
 		meshes[v] = m
+		if sm != null:
+			meshes[v + SHADOW_SUFFIX] = sm
+			arrays[v + GLOW_SUFFIX] = res["glow"]
 		if fm != null:
 			arrays[v + FAR_SUFFIX] = res["far"]
 			meshes[v + FAR_SUFFIX] = fm
@@ -202,7 +219,31 @@ func build_variant(v: String, keep := false) -> Dictionary:
 	info_d["floating_cells"] = near_cells
 	var pivot := Vector3(float(size.x / 2) + 0.5, float(GY + 1), float(size.z / 2) + 0.5)
 	var out := {}
-	var arr: Array = Kit.greedy(d, size, entries, down, pivot, false)
+	var glow := PackedByteArray()
+	glow.resize(256)
+	var any_glow := false
+	for id2 in range(1, entries.size()):
+		if bool(entries[id2][2]):
+			glow[id2] = 1
+	for i2 in d.size():
+		if d[i2] != 0 and glow[d[i2]] != 0:
+			any_glow = true
+			break
+	var dm := d
+	if any_glow:
+		# Plain and glowing voxels meshed apart (the glow material needs its own surface).
+		dm = d.duplicate()
+		var dg := d.duplicate()
+		for i3 in d.size():
+			if d[i3] != 0:
+				if glow[d[i3]] != 0:
+					dm[i3] = 0
+				else:
+					dg[i3] = 0
+		var garr: Array = Kit.greedy(dg, size, entries, down, pivot, false)
+		if not garr.is_empty():
+			out["glow"] = garr
+	var arr: Array = Kit.greedy(dm, size, entries, down, pivot, false)
 	if not tree and not arr.is_empty():
 		Bank._strip_bottoms(arr)
 	out["arrays"] = arr

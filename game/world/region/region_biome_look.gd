@@ -341,7 +341,7 @@ func _texel(i: int, j: int) -> Array:
 func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) -> Color:
 	var c := _pc(s, ms)
 	var pb := _pc(s, C_PARAM_B)
-	var m2 := VLB._vnoise(x / maxf(pb.r, 0.5) + 0.3, z / maxf(pb.r, 0.5) - 0.7, 917) if mottle else 0.5
+	var m2 := mottle_at(x, z, pb.r) if mottle else 0.5
 	var mat := ms / 4
 	var pa0 := _pc(s, C_PARAM_A)
 	if pa0.a > 0.5 and (mat == F.Mat.ROCK or mat == F.Mat.SCREE):
@@ -352,10 +352,10 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 		c = Color(st.r * tone / 0.8 * M.TONE, st.g * tone / 0.8 * M.TONE, st.b * tone / 0.8 * M.TONE, c.a)
 	var p := _pc(s, C_PATCH + mat * 2)
 	if p.a > 0.5:
-		c = c.lerp(Color(p.r, p.g, p.b, c.a), smoothstep(0.66, 0.8, m2) * 0.7)
+		c = c.lerp(Color(p.r, p.g, p.b, c.a), smoothstep(0.62, 0.86, m2) * 0.45)
 	var p2 := _pc(s, C_PATCH + mat * 2 + 1)
 	if p2.a > 0.5:
-		c = c.lerp(Color(p2.r, p2.g, p2.b, c.a), smoothstep(0.34, 0.2, m2) * 0.7)
+		c = c.lerp(Color(p2.r, p2.g, p2.b, c.a), smoothstep(0.38, 0.14, m2) * 0.45)
 	var k := 1.0 + (m2 - 0.5) * pb.g
 	var snow_able := c.a > 1.5
 	c = Color(c.r * k, c.g * k, c.b * k, 1.0)
@@ -366,6 +366,15 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 		c = c.lerp(_pc(s, C_SNOW) * (0.94 + 0.06 * float(3 - ms % 4) / 3.0), f)
 		c.a = 1.0
 	return c
+
+
+## The mottle at a point, 0..1: a warped swell `scale` across with a finer octave, so patches have ragged, organic
+## edges rather than round blobs. Mirrors lk_mottle in region_look.gdshaderinc (not bit-equal: different hash).
+static func mottle_at(x: float, z: float, scale: float) -> float:
+	var sc := maxf(scale, 0.5)
+	var wx := (VLB._vnoise(x / (sc * 1.7) + 5.1, z / (sc * 1.7) - 2.3, 925) - 0.5) * 1.2
+	var wz := (VLB._vnoise(x / (sc * 1.7) - 7.7, z / (sc * 1.7) + 4.4, 927) - 0.5) * 1.2
+	return VLB._vnoise(x / sc + 0.3 + wx, z / sc - 0.7 + wz, 917) * 0.65 + VLB._vnoise(x / (sc * 0.37), z / (sc * 0.37), 929) * 0.35
 
 
 ## The colour the region path draws for a top cell (no AO): material `ms`, world point. Not GPU-bit-equal (the

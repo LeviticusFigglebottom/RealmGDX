@@ -109,11 +109,11 @@ var _rmutex := Mutex.new()
 
 
 ## Starts growing the biome flora `design`'s biomes name (pool helpers; any thread). RegionPager.start calls it.
-func start_region(design: RegionDesign, mat: Material) -> void:
+func start_region(design: RegionDesign, mat: Material, glow_mat: Material = null) -> void:
 	if OS.get_environment("REALM_BIOME_FLORA") == "0":
 		return
 	var ch: RegionFloraT = _chooser(design)
-	(region as Object).call(&"start", ch.names, mat, 4)
+	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
 
 
 ## The page scatter's chooser for `design`, its variants built (waits for them; helps build them). Any thread.
@@ -151,6 +151,20 @@ func far_key(v: String) -> String:
 
 func mesh_of(v: String) -> Mesh:
 	return meshes[v] if meshes.has(v) else (region.get(&"meshes") as Dictionary).get(v) as Mesh
+
+
+## The mesh a shadow set draws: the variant without its glow surface, when it has one.
+func shadow_mesh_of(v: String) -> Mesh:
+	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@shadow"):
+		return (region.get(&"meshes") as Dictionary)[v + "@shadow"]
+	return mesh_of(v)
+
+
+## The glowing voxels' arrays of a biome flora variant ([] for none): merged undergrowth adds them to its glow bucket.
+func glow_arrays_of(v: String) -> Array:
+	if region == null:
+		return []
+	return (region.get(&"arrays") as Dictionary).get(v + "@glow", []) as Array
 
 
 func far_mesh_of(v: String) -> Mesh:

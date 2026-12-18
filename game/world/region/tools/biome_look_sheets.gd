@@ -9,7 +9,7 @@ extends SceneTree
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const LISTED: Array[String] = ["temperate_meadow", "mixed_forest", "birch_hills", "taiga", "pine_upland", "highland_moor",
-	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces"]
+	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces", "laurel_forest", "cactus_scrub"]
 ## Two neighbours each, for the border tiles.
 const NEXT := {"temperate_meadow": ["mixed_forest", "fen"], "mixed_forest": ["temperate_meadow", "deepwood"],
 	"birch_hills": ["taiga", "highland_moor"], "taiga": ["pine_upland", "alpine"], "pine_upland": ["birch_hills", "alpine"],
@@ -17,10 +17,11 @@ const NEXT := {"temperate_meadow": ["mixed_forest", "fen"], "mixed_forest": ["te
 	"alpine": ["taiga", "pine_upland"], "steppe": ["desert_dunes", "temperate_meadow"], "desert_dunes": ["badlands", "steppe"],
 	"badlands": ["desert_dunes", "ashlands"], "ashlands": ["badlands", "witchwood"], "jungle": ["fen", "deepwood"],
 	"witchwood": ["deepwood", "ashlands"], "deepwood": ["mixed_forest", "witchwood"], "lakeland": ["temperate_meadow", "fen"],
-	"olive_terraces": ["pine_upland", "desert_dunes"]}
+	"olive_terraces": ["pine_upland", "desert_dunes"],
+	"laurel_forest": ["mixed_forest", "deepwood"], "cactus_scrub": ["desert_dunes", "steppe"]}
 ## Biomes the inland planner never places here (coast required, or no registry file in this branch yet): drawn on a
 ## stand-in biome's ground.
-const STAND_IN := {"coastal_cliffs": "highland_moor", "olive_terraces": "steppe"}   # olive_terraces: registry file on another lane
+const STAND_IN := {"coastal_cliffs": "highland_moor"}
 const TILE_M := 64.0
 const OUT := "user://looks"
 
