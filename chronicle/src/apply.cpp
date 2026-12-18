@@ -256,7 +256,6 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
         nf.culture = w.settlement(sid).culture;
         nf.parent_seed = w.faction(old).name_seed;
-        nf.government = GOV_FREE_CITY; nf.succession_law = SUCC_ELECTIVE;   // a risen town rules itself
         nf.legitimacy = F(40, 100); nf.cohesion = F(80, 100);
         nf.capital = sid; nf.origin = old;
         // The town's leader: its most famous free notable of the old allegiance, else a new one.
@@ -269,6 +268,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         ++w.faction_gen;
         if (!lid) lid = w.spawn_person(sid, nf.id, ROLE_NOBLE, 0, w.tick - 35 * TICKS_PER_YEAR);
         w.faction(nf.id).leader = lid;
+        {   // Who led the rising decides what it founds: a governor or noble claimant founds a house of their own
+            // (a principality or duchy by name), a priest a holy see, the burghers a free city.
+            const Person& pl = w.person(lid);
+            Faction& n0 = w.faction(nf.id);
+            if (pl.office || pl.role == ROLE_NOBLE || pl.role == ROLE_HEIR) { n0.government = GOV_MONARCHY; n0.succession_law = SUCC_PRIMOGENITURE; n0.culture = pl.culture; }
+            else if (pl.role == ROLE_PRIEST) { n0.government = GOV_THEOCRACY; n0.succession_law = SUCC_ELECTIVE; }
+            else { n0.government = GOV_FREE_CITY; n0.succession_law = SUCC_ELECTIVE; }
+        }
         w.faction(nf.id).lineage_seed = w.person(lid).lineage_seed;
         EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, 0, 0,
                             FXR(w.settlement(sid).population, std::max<u32>(1, w.realm_population(old))), FX_ONE, 1, 0);

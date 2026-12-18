@@ -47,6 +47,12 @@ void intent_faction(Ctx& c) {
     u32 cp = (u32)id_index(cap.province);
     const Person* ruler = f.leader ? &w.person(f.leader) : nullptr;
     // Taxes: Greedy rulers levy more (and pay for it in unrest, sys_economy.cpp).
+    // v2: imperial strength. On about a third of worlds (one WG_Factions draw on entity 0, key 0x9000, the same
+    // every month) the first and greatest realm of the opening map has a court that can hold it: 2.5x admin
+    // capacity, no extra load for foreign holdings, no overstretch fraying and a fifth of the uprisings. It holds,
+    // weakened; elsewhere it must hold by its own means and mostly breaks.
+    const bool strong = w.P.gen_v2 && id_serial(f.id) == 1 && !f.origin &&
+                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
     fx tax = F(2, 100);
     if (ruler) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_GREEDY))));
     fxl load = 0, income = 0;
@@ -56,13 +62,14 @@ void intent_faction(Ctx& c) {
         if (hops > 10) hops = 10;
         fx l1 = FXR((2 + s.tier) * (10 + 3 * hops), 40);
         // v2 politics (world.generator=v2): a holding of another culture is twice the work to rule.
-        if (w.P.gen_v2 && s.culture != f.culture) l1 = fx_mul(l1, fx_from_int(2));
+        if (w.P.gen_v2 && !strong && s.culture != f.culture) l1 = fx_mul(l1, fx_from_int(2));
         load += l1;
         income += fxl_mul(fxl_from_int(s.population), fx_mul(s.prosperity, tax));
     }
     i32 wits_pres = ruler ? ruler->attributes[2] + ruler->attributes[3] : 60;
     fx capacity = fx_mul(w.P.admin_mult, fx_add(fx_add(fx_from_int(6), fx_mul(F(3, 2), fx_from_int(cap.tier))),
                                                 fx_add(FXR(wits_pres, 40), fx_mul(fx_from_int(4), f.legitimacy))));
+    if (strong) capacity = fx_mul(capacity, F(25, 10));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
     i64 op_sum = 0, op_n = 0;
     w.each_faction_living(f.id, [&](const Person& p) {
@@ -74,7 +81,7 @@ void intent_faction(Ctx& c) {
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), mean_op));
     dcoh = fx_sub(dcoh, fx_mul(F(3, 1000), f.war_weariness));
     // v2: an overstretched crown frays twice as fast (the realm is bigger than its court can hold).
-    if (w.P.gen_v2 && ratio < FX_ONE) dcoh = fx_sub(dcoh, fx_mul(F(24, 10000), fx_sub(FX_ONE, ratio)));
+    if (w.P.gen_v2 && !strong && ratio < FX_ONE) dcoh = fx_sub(dcoh, fx_mul(F(24, 10000), fx_sub(FX_ONE, ratio)));
     fx coh = fx_clamp(fx_add(f.cohesion, dcoh), F(2, 100), FX_ONE);
     fx lt = fx_add(F(1, 2), fx_mul(F(2, 10), fx_sub(f.cohesion, F(1, 2))));
     if (ruler) {
@@ -168,6 +175,7 @@ void intent_faction(Ctx& c) {
             if (s.besieger || s.population < 150) continue;
             u32 hops = w.province_hops[cp][id_index(s.province)];
             fx p = fx_mul(F(25, 100000), fx_sub(FX_ONE, fx_mul(F(8, 10), coh)));
+            if (strong) p = fx_mul(p, F(20, 100));
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));

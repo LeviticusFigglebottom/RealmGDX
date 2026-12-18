@@ -43,6 +43,7 @@ std::string realm_name(const World& w, EntityId id) {
         if (g.government == 13) return 7;
         if (g.government == 14) return 8;
         if (g.government == 15) return 9;
+        if (g.government == 11 && g.origin) return (mix64(g.name_seed) & 1) ? 2 : 4;   // a new house: principality or duchy
         return id_serial(g.id) == 1 ? 0 : (g.origin ? 2 + (u32)(mix64(g.name_seed) % 3) : 1);
     };
     u32 k = kind_of(f);

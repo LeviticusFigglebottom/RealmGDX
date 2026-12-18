@@ -46,6 +46,8 @@ def panel(d, scale, title):
     bclass = d["biome"]
     ids = d.get("biome_ids", [])
     rmin = max(1, d.get("river_min_flow", 1))
+    realm_ids = sorted({r["id"] for r in d["realms"]})
+    rcol = {rid: REALM_COLOURS[i % len(REALM_COLOURS)] for i, rid in enumerate(realm_ids)}
     # Territory: multi-source BFS over land from the settlements, carrying the owner.
     owner = [0] * N
     seen = [False] * N
@@ -67,8 +69,6 @@ def panel(d, scale, title):
                     seen[n] = True
                     owner[n] = owner[c]
                     q.append(n)
-    realm_ids = sorted({r["id"] for r in d["realms"]} | {o for o in owner if o})
-    rcol = {rid: REALM_COLOURS[i % len(REALM_COLOURS)] for i, rid in enumerate(realm_ids)}
     img = Image.new("RGB", (W, H))
     px = img.load()
     for z in range(H):
@@ -96,6 +96,10 @@ def panel(d, scale, title):
                     e2 = height[min(H - 1, z + 1) * W + min(W - 1, x + 1)]
                     sh = max(0.6, min(1.3, 1.0 + (e1 - e2) / 20.0))
                     col = tuple(max(0, min(255, int(c * sh))) for c in col)
+            o = owner[i]
+            if o in rcol and (not v2 or water[i] in (0, 3)) and bclass[i] != 0:   # realm land tinted faintly in its colour
+                rc = rcol.get(o, (0, 0, 0))
+                col = tuple(int(c * 0.72 + r * 0.28) for c, r in zip(col, rc))
             px[x, z] = col
     img = img.resize((W * scale, H * scale), Image.NEAREST)
     dr = ImageDraw.Draw(img)

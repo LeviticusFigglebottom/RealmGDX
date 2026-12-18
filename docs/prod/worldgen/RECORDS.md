@@ -101,7 +101,9 @@ world seed; planners never read the seed), `claims`, `pacts`, `at_war_with` (Pac
 `story` (one paragraph: founding or rising, seat, claims, marriage ties). Under v2 the governments come from
 `politics.government_mix`, every realm has a founding year 20-380 years back, and neighbours start with claims
 (30 percent of road-sharing pairs) or marriage pacts (20 percent). A town that rises (`EK_REVOLT` with a
-one-settlement agent) becomes a `free_city`. `culture_id` as a registry id comes with cultures from homeland
+one-settlement agent) founds what its leader stands for: a governor or noble a house of their own (styled
+principality or duchy), a priest a holy see, the burghers a free city. On about a third of worlds the first and
+greatest realm has a strong court and holds, weakened (old_empire seeds 1-12: holds on 1, 3, 8, 12). `culture_id` as a registry id comes with cultures from homeland
 biomes (v2 step 4).
 
 v2 politics in short (`sys_politics.cpp`, all behind `world.generator=v2`): townsfolk muster and man the walls,
@@ -125,6 +127,9 @@ cohesion, `politics.max_realm_share` holds in play, and towns rise (`OP_UPRISING
 | `plan_seed` | content seed for the dungeon grammar or POI set piece |
 
 ## 5. The region cut (v2, worldgen lane)
+
+The cut carries the owning realm's `story` paragraph, `government`, `founded_year` and `heraldry_seed` (and those of
+realms with claims or pacts on it), so the codex and the notice boards can show them in game.
 
 `RegionPlanInputs.build_from_chronicle(chronicle, focus_settlement_id, overrides)` cuts the start region at the
 current tick: Map cells, settlements with their descriptors, roads and sites inside the region, in the region
