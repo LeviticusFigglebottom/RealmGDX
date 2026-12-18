@@ -283,7 +283,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
-		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
+		var settle_in := SettlementPlanner.journey_inputs(session, rplan)
+		settle_in["roadside"] = RegionRoadside.journey_facts(session, rplan, String(culture_id))   # cloud L roadside
+		region.prepare(landscape, world_seed_val, rplan, settle_in)
 		world_bounds = region.bounds()
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
