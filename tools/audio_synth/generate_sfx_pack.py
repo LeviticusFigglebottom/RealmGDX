@@ -790,27 +790,6 @@ def _horse_cue(name: str, buf: np.ndarray, rng: np.random.Generator) -> tuple[fl
         sniff = _nostril_flutter(0.14, 600.0, 3600.0, 12.0, 0.2, rng, attack=0.35, release=0.4)
         add_mono(buf, sniff, 0.78, gain=0.35)
         return -2.6, 0.2, 0.08
-    if name.startswith("horse_neigh"):
-        # A mare's whinny: a high, shaking call that falls (strong vibrato, nasal formants), then the low
-        # rumbling "huh-huh-huh" of the nicker under it. _1 the long answer to a whistle, _2 a shorter greeting.
-        long_call = var == 1
-        d1 = 0.95 if long_call else 0.62
-        call = vocal_formant(
-            d1, 760.0 * k, 430.0 * k,
-            [(1050.0, 520.0, 1.0), (2300.0, 700.0, 0.62), (3500.0, 900.0, 0.22)],
-            breathiness=0.22, growl_hz=0.0, rng=rng, vibrato_hz=9.5, vibrato_depth=0.07,
-        )
-        add_mono(buf, call, 0.02, pan=0.04, gain=0.95)
-        lead = vocal_formant(0.16, 540.0, 820.0, [(1000.0, 500.0, 1.0), (2200.0, 600.0, 0.5)],
-                             breathiness=0.3, growl_hz=0.0, rng=rng, vibrato_hz=6.0, vibrato_depth=0.02)
-        add_mono(buf, lead, 0.0, gain=0.45)
-        pulses = 4 if long_call else 3
-        for i in range(pulses):
-            nick = vocal_formant(0.13, 118.0 - 6.0 * i, 96.0 - 5.0 * i, [(380.0, 260.0, 1.0), (900.0, 340.0, 0.45)],
-                                 breathiness=0.45, growl_hz=24.0, rng=rng, vibrato_hz=4.0, vibrato_depth=0.01)
-            add_mono(buf, nick, d1 - 0.05 + i * 0.12, gain=0.55 - 0.08 * i)
-        add_mono(buf, _nostril_flutter(0.3, 220.0, 2000.0, 28.0, 0.6, rng), d1 + pulses * 0.12, gain=0.3)
-        return -1.5, 0.42, 0.2
     raise ValueError(f"No synthesis recipe defined for mount cue '{name}'")
 
 
@@ -1858,11 +1837,16 @@ def synthesize_sound(name: str, kind: str, seconds: float) -> tuple[np.ndarray, 
     # ==================================================================
     # MOUNTS (lane prod-mount-b): Bramble's hooves by ground, her breath, snort and neigh
     # ==================================================================
-    elif name.startswith("hoof_") or name.startswith("horse_"):
+    elif name.startswith(("hoof_", "horse_breath", "horse_snort")):
         target_dbfs, reverb_room, reverb_wet = _horse_cue(name, buf, rng)
 
+    # ==================================================================
+    # ANIMALS (lane creatures, animal_voices.py): the calls and feet of every beast, Bramble's neigh and nicker among them
+    # ==================================================================
     else:
-        raise ValueError(f"No synthesis recipe defined for cue '{name}'")
+        from animal_voices import animal_cue
+
+        target_dbfs, reverb_room, reverb_wet = animal_cue(name, buf, rng)
 
     # Apply subtle stereo room/outdoor acoustic space before loop wrap & mastering
     if reverb_wet > 0.0:

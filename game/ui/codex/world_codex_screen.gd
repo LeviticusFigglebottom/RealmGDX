@@ -17,7 +17,8 @@ extends Control
 ##     ZERO raw keys (`KEY_*`/`MOUSE_BUTTON_*`), ZERO raw RNG, ZERO `to_dict`/`from_dict`,
 ##     ZERO orphan nodes on teardown.
 
-const _KeyCapKit := preload("res://ui/kit/ui_keycap.gd")
+const Words := preload("res://ui/codex/codex_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
 const MAX_INDEX_ROWS := 64
 
@@ -299,13 +300,13 @@ func _ensure_ui() -> void:
 	_slot_tag_lbl.theme_type_variation = "SectionLabel"
 	_slot_tag_lbl.clip_text = true
 	_slot_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_slot_tag_lbl.text = "REALM: LIVING WORLD · SLOT 0"
+	_slot_tag_lbl.text = "The Codex"
 	hdr_left.add_child(_slot_tag_lbl)
 
 	_title_lbl = Label.new()
 	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.clip_text = true
-	_title_lbl.text = "World Codex & Living Compendium"
+	_title_lbl.text = "What is known of the realm"
 	_title_lbl.add_theme_font_size_override("font_size", 18 if compact_inset_mode else 24)
 	hdr_left.add_child(_title_lbl)
 
@@ -313,7 +314,7 @@ func _ensure_ui() -> void:
 	_subtitle_lbl.theme_type_variation = "SubtitleLabel"
 	_subtitle_lbl.clip_text = true
 	_subtitle_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
-	_subtitle_lbl.text = "Six-Chapter Field Compendium aggregated live from canonical world systems."
+	_subtitle_lbl.text = ""
 	hdr_left.add_child(_subtitle_lbl)
 
 	var hdr_right := VBoxContainer.new()
@@ -331,7 +332,7 @@ func _ensure_ui() -> void:
 		var skin_lbl := Label.new()
 		skin_lbl.theme_type_variation = "SectionLabel"
 		skin_lbl.add_theme_font_size_override("font_size", 12)
-		skin_lbl.text = "SKIN:"
+		skin_lbl.text = "Page"
 		skin_row.add_child(skin_lbl)
 
 		for sid: String in SUPPORTED_QUICK_SKINS:
@@ -348,14 +349,14 @@ func _ensure_ui() -> void:
 	_overall_tag_lbl = Label.new()
 	_overall_tag_lbl.theme_type_variation = "SectionLabel"
 	_overall_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_overall_tag_lbl.text = "CHAPTER MASTERY" if compact_inset_mode else "COMPENDIUM"
+	_overall_tag_lbl.text = "WRITTEN DOWN"
 	_overall_tag_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prog_top.add_child(_overall_tag_lbl)
 
 	_overall_pct_lbl = Label.new()
 	_overall_pct_lbl.theme_type_variation = "SectionLabel"
 	_overall_pct_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_overall_pct_lbl.text = "0 / 0 (0.0%)"
+	_overall_pct_lbl.text = ""
 	prog_top.add_child(_overall_pct_lbl)
 
 	_overall_bar = ProgressBar.new()
@@ -395,7 +396,7 @@ func _ensure_ui() -> void:
 	_chapter_pct_lbl = Label.new()
 	_chapter_pct_lbl.theme_type_variation = "SectionLabel"
 	_chapter_pct_lbl.add_theme_font_size_override("font_size", 12)
-	_chapter_pct_lbl.text = "0 / 0 (0.0%)"
+	_chapter_pct_lbl.text = ""
 	_chapter_prog_row.add_child(_chapter_pct_lbl)
 
 	_chapter_bar = ProgressBar.new()
@@ -424,7 +425,7 @@ func _ensure_ui() -> void:
 
 	_search_edit = LineEdit.new()
 	_search_edit.name = "CodexSearchBar"
-	_search_edit.placeholder_text = "Search structures, biomes, blazons, schools, POIs..."
+	_search_edit.placeholder_text = "Search the codex"
 	_search_edit.custom_minimum_size = Vector2(180, 28)
 	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_edit.add_theme_font_size_override("font_size", 13)
@@ -436,7 +437,7 @@ func _ensure_ui() -> void:
 	_toolbar_row.add_child(_search_edit)
 
 	_clear_search_btn = Button.new()
-	_clear_search_btn.text = "CLEAR"
+	_clear_search_btn.text = "Clear"
 	_clear_search_btn.pressed.connect(func() -> void: set_search_query(""))
 	_toolbar_row.add_child(_clear_search_btn)
 
@@ -479,7 +480,7 @@ func _ensure_ui() -> void:
 	_index_count_lbl.theme_type_variation = "SectionLabel"
 	_index_count_lbl.clip_text = true
 	_index_count_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_index_count_lbl.text = "INDEX · 0 ENTRIES"
+	_index_count_lbl.text = ""
 	idx_outer_v.add_child(_index_count_lbl)
 
 	_index_scroll = ScrollContainer.new()
@@ -563,7 +564,7 @@ func _ensure_ui() -> void:
 	hero_meta.add_child(act_row)
 
 	_discover_btn = Button.new()
-	_discover_btn.text = "RECORD DISCOVERY"
+	_discover_btn.text = "Write it down"
 	_discover_btn.theme_type_variation = "PrimaryButton"
 	_discover_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
@@ -573,7 +574,7 @@ func _ensure_ui() -> void:
 	act_row.add_child(_discover_btn)
 
 	_bookmark_btn = Button.new()
-	_bookmark_btn.text = "BOOKMARK"
+	_bookmark_btn.text = "Mark this page"
 	_bookmark_btn.pressed.connect(func() -> void:
 		if model != null and selected_entry_id != "":
 			model.toggle_bookmark(viewer_slot, selected_entry_id)
@@ -612,7 +613,7 @@ func _ensure_ui() -> void:
 	_notes_header_lbl = Label.new()
 	_notes_header_lbl.theme_type_variation = "SectionLabel"
 	_notes_header_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
-	_notes_header_lbl.text = "ILLUMINATED FIELD NOTES"
+	_notes_header_lbl.text = "Notes"
 	_detail_vbox.add_child(_notes_header_lbl)
 
 	_notes_rtl = RichTextLabel.new()
@@ -723,56 +724,70 @@ func _refresh_header_and_tabs() -> void:
 	var active_order: Array[String] = model.get_chapter_order()
 	if not (active_chapter in active_order) and not active_order.is_empty():
 		active_chapter = active_order[0]
-	var comp := model.get_completion_summary(viewer_slot)
-	var by_ch: Dictionary = comp["by_chapter"]
-	var cur_meta: Dictionary = WorldCodexModel.CHAPTER_META[active_chapter]
-	var cur_comp: Dictionary = by_ch.get(active_chapter, {"discovered": 0, "total": 0, "completion_pct": 0.0})
 	var cmeta := model.get_chronicle_meta()
-	var skin_label := active_skin_id.to_upper() if compact_inset_mode else String(_active_spec.get("display_name", active_skin_id.capitalize())).to_upper()
-	var cdate := String(cmeta.get("date", "Unbound Archive"))
-	var reg := String(_active_spec.get("register", "whimsical")).to_upper()
-
-	_slot_tag_lbl.text = ("REALM CODEX · SLOT %d · %s SKIN" % [viewer_slot, skin_label]) if compact_inset_mode else ("REALM: LIVING WORLD · SLOT %d · %s (%s)" % [viewer_slot, skin_label, reg])
+	var cdate := PlayerWords.date_words(String(cmeta.get("date", "")))
+	var cw := Words.chapter(active_chapter)
+	var pages := _page_counts()
+	var here: Array = pages["by"].get(active_chapter, [0, 0])
+	_slot_tag_lbl.text = "The Codex"
 	if compact_inset_mode:
-		_title_lbl.text = "%s. %s" % [String(cur_meta["roman"]), String(cur_meta["title"])]
-		_subtitle_lbl.text = String(cur_meta["subtitle"])
-		_overall_tag_lbl.text = "DISCOVERED"
-		_overall_pct_lbl.text = "%d / %d (%.1f%%)" % [
-			int(cur_comp["discovered"]), int(cur_comp["total"]), float(cur_comp["completion_pct"]),
-		]
-		_overall_bar.value = float(cur_comp["completion_pct"])
+		_title_lbl.text = String(cw["title"])
+		_subtitle_lbl.text = String(cw["under"])
+		_overall_tag_lbl.text = "WRITTEN DOWN"
+		_overall_pct_lbl.text = "%d of %d" % here
+		_overall_bar.value = 100.0 * float(here[0]) / float(maxi(1, int(here[1])))
 		_refresh_inset_summary_strip()
 	else:
-		_title_lbl.text = "Illustrated World Codex & Living Compendium"
-		_subtitle_lbl.text = "Live Chronicle: %s · %d Indexed Entries Across %d Canonical Chapters" % [
-			cdate, int(comp["total_entries"]), active_order.size(),
-		]
-		_overall_tag_lbl.text = "COMPENDIUM"
-		_overall_pct_lbl.text = "%d / %d (%.1f%%)" % [
-			int(comp["discovered_total"]), int(comp["total_entries"]), float(comp["completion_pct"]),
-		]
-		_overall_bar.value = float(comp["completion_pct"])
+		_title_lbl.text = "What is known of the realm"
+		_subtitle_lbl.text = "%s%d pages in %d chapters" % ["%s  ·  " % cdate if cdate != "" else "", int(pages["total"]), active_order.size()]
+		_overall_tag_lbl.text = "WRITTEN DOWN"
+		_overall_pct_lbl.text = "%d of %d" % [int(pages["known"]), int(pages["total"])]
+		_overall_bar.value = 100.0 * float(pages["known"]) / float(maxi(1, int(pages["total"])))
 
 	var use_compact_tabs := active_order.size() >= 8
 	for cid: String in active_order:
 		if not _tab_buttons.has(cid):
 			continue
 		var tb: Button = _tab_buttons[cid]
-		var cm: Dictionary = WorldCodexModel.CHAPTER_META[cid]
-		var cc: Dictionary = by_ch.get(cid, {"discovered": 0, "total": 0})
-		var lbl_title := String(cm.get("compact_title", cm["short_title"])) if use_compact_tabs else String(cm["short_title"])
+		var cc: Array = pages["by"].get(cid, [0, 0])
+		var tab := String(Words.chapter(cid)["tab"])
 		# Ten tabs share one row: the count would be cut off ("III. Beasts (20"), so it moves to the tooltip
 		# and the open chapter's count stays in the progress line under the tabs.
-		tb.text = lbl_title if use_compact_tabs else "%s (%d)" % [lbl_title, int(cc["total"])]
-		tb.tooltip_text = "%s: %d entries" % [String(cm["short_title"]), int(cc["total"])]
+		tb.text = tab if use_compact_tabs else "%s (%d)" % [tab, int(cc[1])]
+		tb.tooltip_text = "%s: %d pages" % [String(Words.chapter(cid)["title"]), int(cc[1])]
 		tb.clip_text = use_compact_tabs
 		_style_chrome_button(tb, cid == active_chapter, 9, 3 if use_compact_tabs else 4, 4)
 
-	_chapter_sub_lbl.text = "%s — %s" % [String(cur_meta["title"]), String(cur_meta["subtitle"])]
-	_chapter_pct_lbl.text = "%d / %d (%.1f%%)" % [
-		int(cur_comp["discovered"]), int(cur_comp["total"]), float(cur_comp["completion_pct"]),
-	]
-	_chapter_bar.value = float(cur_comp["completion_pct"])
+	_chapter_sub_lbl.text = String(cw["under"])
+	_chapter_pct_lbl.text = "%d of %d" % here
+	_chapter_bar.value = 100.0 * float(here[0]) / float(maxi(1, int(here[1])))
+
+
+## "13 of 914 pages written down", for the window that holds this page.
+func pages_line() -> String:
+	if model == null:
+		return ""
+	var p := _page_counts()
+	return "%d of %d pages written down" % [int(p["known"]), int(p["total"])]
+
+
+## How many pages are written down, and how many there are, without those about the program itself (Words.hidden).
+func _page_counts() -> Dictionary:
+	var by := {}
+	var known := 0
+	var total := 0
+	for cid: String in model.get_chapter_order():
+		var n := 0
+		var k := 0
+		for e: Dictionary in model.filter_chapter(cid, "", false, viewer_slot):
+			if Words.hidden(e):
+				continue
+			n += 1
+			k += 1 if bool(e.get("discovered", false)) else 0
+		by[cid] = [k, n]
+		known += k
+		total += n
+	return {"by": by, "known": known, "total": total}
 
 
 func _sync_chapter_tabs() -> void:
@@ -790,10 +805,9 @@ func _sync_chapter_tabs() -> void:
 	_tab_buttons.clear()
 	_clear_children_immediate(_tab_row)
 	for cid: String in desired:
-		var cmeta: Dictionary = WorldCodexModel.CHAPTER_META[cid]
 		var tb := Button.new()
 		tb.name = "Tab_%s" % cid
-		tb.text = String(cmeta["short_title"])
+		tb.text = String(Words.chapter(cid)["tab"])
 		tb.clip_text = true
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cid_cap := cid
@@ -805,28 +819,16 @@ func _sync_chapter_tabs() -> void:
 func _refresh_inset_summary_strip() -> void:
 	if _inset_summary_lbl == null or not compact_inset_mode:
 		return
-	var stats := model.get_stats()
-	if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE:
-		var by_r: Dictionary = stats.get("structures_by_rollout", {})
-		var parts: Array[String] = []
-		for r: String in StructureRegistry.ROLLOUT_ORDER:
-			parts.append("%s:%d" % [r, int(by_r.get(r, 0))])
-		_inset_summary_lbl.text = "By age: " + " · ".join(parts)
-	elif active_chapter == WorldCodexModel.CHAPTER_BIOMES:
-		var by_b: Dictionary = stats.get("biomes_by_climate_band", {})
-		var by_a: Dictionary = stats.get("biomes_by_acoustic_family", {})
-		_inset_summary_lbl.text = "37 BIOMES · %d CLIMATE BANDS · %d ACOUSTIC SOUNDSCAPE BEDS" % [by_b.size(), by_a.size()]
-	else:
-		_inset_summary_lbl.text = String((WorldCodexModel.CHAPTER_META[active_chapter] as Dictionary)["subtitle"]).to_upper()
+	_inset_summary_lbl.text = String(Words.chapter(active_chapter)["under"])
 
 
 func _refresh_filter_pills() -> void:
 	_clear_children_immediate(_filter_pills_box)
 	var pills := [
-		["all", "ALL"],
-		["discovered", "DISCOVERED"],
-		["bookmarked", "BOOKMARKS"],
-		["dark", "DARK"],
+		["all", "All"],
+		["discovered", "Written down"],
+		["bookmarked", "Marked"],
+		["dark", "Dark"],
 	]
 	for pair: Array in pills:
 		var mode_id := String(pair[0])
@@ -848,151 +850,20 @@ func _refresh_sub_pills() -> void:
 	lbl.add_theme_font_size_override("font_size", 12)
 	_sub_pills_box.add_child(lbl)
 
-	if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE:
-		lbl.text = "AGE:"
-		var all_b := Button.new()
-		all_b.text = "ALL (132)"
-		_style_chrome_button(all_b, rollout_filter == "", 9, 6, 3)
-		all_b.pressed.connect(func() -> void: set_rollout_filter(""))
-		_sub_pills_box.add_child(all_b)
-
-		var stats: Dictionary = model.get_stats()
-		var by_r: Dictionary = stats.get("structures_by_rollout", {})
-		for r: String in StructureRegistry.ROLLOUT_ORDER:
-			var cnt := int(by_r.get(r, 0))
-			var rb := Button.new()
-			rb.text = "%s (%d)" % [r, cnt]
-			_style_chrome_button(rb, rollout_filter == r, 9, 6, 3)
-			rb.pressed.connect(func() -> void: set_rollout_filter(r))
-			_sub_pills_box.add_child(rb)
-	elif active_chapter == WorldCodexModel.CHAPTER_BIOMES:
-		lbl.text = "CLIMATE BAND:"
-		var bands := [
-			["", "ALL (37)"],
-			["temperate", "TEMPERATE"],
-			["boreal_alpine", "BOREAL/ALPINE"],
-			["arid_desert", "ARID/DESERT"],
-			["wetland_coastal", "WETLAND/COAST"],
-			["subterranean", "UNDERDEEP"],
-		]
-		for pair: Array in bands:
-			var bk := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == bk, 9, 6, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(bk))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_WILDLIFE:
-		lbl.text = "CLASS:"
-		for pair: Array in [["", "ALL"], ["fauna", "FAUNA"], ["bestiary", "BESTIARY"], ["lair", "LAIRS"]]:
-			var fk := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == fk, 9, 6, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(fk))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_ARCANA:
-		lbl.text = "DISCIPLINE:"
-		for pair: Array in [["", "ALL"], ["school", "7 SCHOOLS"], ["form", "7 FORMS"], ["reagent", "REAGENTS"], ["alchemy_formula", "ALCHEMY"], ["exotic_forge", "FORGES"]]:
-			var ak := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == ak, 9, 6, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(ak))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_LANDMARKS:
-		lbl.text = "SITE KIND:"
-		for pair: Array in [["", "ALL (88)"], ["backlog_poi", "5 VOXEL BACKLOG"], ["poi", "CATALOG LANDMARKS"]]:
-			var pk := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == pk, 9, 6, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(pk))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_INSTITUTIONS:
-		lbl.text = "ORDER:"
-		for pair: Array in [
-			["", "ALL (50)"],
-			["guild", "GUILDS (6)"],
-			["college", "COLLEGES (4)"],
-			["syndicate", "SYNDICATES (3)"],
-			["ore", "ORES (7)"],
-			["law", "LAWS (4)"],
-			["road", "ROADS (8)"],
-			["breed", "BREEDS (6)"],
-			["estate", "ESTATES (3)"],
-			["press", "PRESS (5)"],
-			["merc", "MERCS (4)"],
-		]:
-			var ik := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == ik, 9, 6, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(ik))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_CRAFTWORKS:
-		lbl.text = "CRAFT GUILD:"
-		for pair: Array in [
-			["", "ALL"],
-			["horology", "HOROLOGY"],
-			["armoury", "ARMOURY"],
-			["ceramics", "MAJOLICA"],
-			["scriptorium", "VELLUM"],
-			["music_craft", "LUTHIERS"],
-			["optics", "OPTICS"],
-			["leathercraft", "TANNERY"],
-			["coachcraft", "COACHES"],
-			["perfumery", "CHANDLERS"],
-			["goldsmith", "GOLDSMITHS"],
-			["fine_arts", "ARTS/FRESCO"],
-			["textiles", "TEXTILES"],
-		]:
-			var ck := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == ck, 9, 5, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(ck))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_LIVELIHOODS:
-		lbl.text = "CIVIC ORDER:"
-		for pair: Array in [
-			["", "ALL"],
-			["civic_faith", "ABBEY/UNIV/CATHEDRAL"],
-			["medicine", "PHYSICK/BATHS"],
-			["governance", "ASSIZE/MINT/DOMESDAY"],
-			["martial", "CHIVALRY/SIEGE/TOURNEY"],
-			["agrarian", "MILLS/VINE/POLDER"],
-			["provisions", "APIARY/ICE/BANQUET"],
-		]:
-			var lk := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == lk, 9, 5, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(lk))
-			_sub_pills_box.add_child(b)
-	elif active_chapter == WorldCodexModel.CHAPTER_ALMANAC:
-		lbl.text = "ALMANAC:"
-		for pair: Array in [
-			["", "ALL"],
-			["maritime", "ARMADA/SALVAGE/CANALS"],
-			["wayfaring", "ROADS/BEACONS/PASSES"],
-			["spectacle", "TROUPES/MENAGERIE/PAGEANTS"],
-			["calendar", "CALENDAR G-48"],
-			["audio", "SOUNDBANK 146/146"],
-		]:
-			var alk := String(pair[0])
-			var b := Button.new()
-			b.text = String(pair[1])
-			_style_chrome_button(b, sub_filter == alk, 9, 5, 3)
-			b.pressed.connect(func() -> void: set_sub_filter(alk))
-			_sub_pills_box.add_child(b)
-	else:
-		lbl.text = "CHRONICLE ARMORIAL:"
-		var info := Label.new()
-		info.theme_type_variation = "SubtitleLabel"
-		info.add_theme_font_size_override("font_size", 12)
-		info.text = "Live 100% Rule-of-Tincture coats of arms bound directly to sovereign Chronicle realms."
-		_sub_pills_box.add_child(info)
+	var row: Array = Words.pills(active_chapter)
+	if row.is_empty():
+		lbl.text = String(Words.chapter(active_chapter)["under"])
+		return
+	lbl.text = String(row[0])
+	for pair: Array in row[1]:
+		var key := String(pair[0])
+		var b := Button.new()
+		b.text = String(pair[1])
+		_style_chrome_button(b, sub_filter == key and (key != "" or rollout_filter == ""), 9, 5, 3)
+		b.pressed.connect(func() -> void:
+			rollout_filter = ""
+			set_sub_filter(key))
+		_sub_pills_box.add_child(b)
 
 
 func _refresh_entries_and_detail() -> void:
@@ -1022,8 +893,10 @@ func _refresh_entries_and_detail() -> void:
 		extra
 	)
 
-	var total_in_chap := model.get_chapter_entry_ids(active_chapter).size()
-	_index_count_lbl.text = "INDEX · %d OF %d" % [_visible_entries.size(), total_in_chap]
+	var of_group := sub_filter if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE else ""
+	_visible_entries = _visible_entries.filter(func(e: Dictionary) -> bool:
+		return not Words.hidden(e) and (of_group == "" or String((e.get("meta", {}) as Dictionary).get("group", "")) == of_group))
+	_index_count_lbl.text = "1 page" if _visible_entries.size() == 1 else "%d pages" % _visible_entries.size()
 
 	var sel_visible := false
 	for e: Dictionary in _visible_entries:
@@ -1044,7 +917,7 @@ func _rebuild_index_list() -> void:
 	if _visible_entries.is_empty():
 		var empty_lbl := Label.new()
 		empty_lbl.theme_type_variation = "SubtitleLabel"
-		empty_lbl.text = "No codex entries match the current search and filters."
+		empty_lbl.text = "No page speaks of that."
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_index_vbox.add_child(empty_lbl)
 		return
@@ -1078,19 +951,12 @@ func _rebuild_index_list() -> void:
 		var is_sel := (eid == selected_entry_id)
 
 		var prefix := "★ " if bmark else ("● " if disc else "○ ")
-		var badge := String(entry.get("badge_primary", ""))
-		var title := String(entry.get("title", eid))
+		var title := String(Words.page(entry, disc)["title"])
 		var btn := Button.new()
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if compact_inset_mode:
-			btn.text = "%s%s" % [prefix, title]
-		elif String(entry["chapter"]) == WorldCodexModel.CHAPTER_HERALDRY:
-			var tcnt := int((entry.get("meta", {}) as Dictionary).get("town_count", 0))
-			btn.text = "%s%s (%d)" % [prefix, title, tcnt]
-		else:
-			btn.text = "%s%s [%s]" % [prefix, title, badge] if badge != "" else (prefix + title)
+		btn.text = prefix + title
 		btn.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 
 		var sb := StyleBoxFlat.new()
@@ -1133,7 +999,7 @@ func _rebuild_index_list() -> void:
 	if _visible_entries.size() > shown.size() and not compact_inset_mode:
 		var more_lbl := Label.new()
 		more_lbl.theme_type_variation = "SubtitleLabel"
-		more_lbl.text = "+ %d more matching entries (refine search or filter pills)" % (_visible_entries.size() - shown.size())
+		more_lbl.text = "And %d more. Search, or choose a kind above." % (_visible_entries.size() - shown.size())
 		more_lbl.add_theme_font_size_override("font_size", 12)
 		_index_vbox.add_child(more_lbl)
 
@@ -1155,8 +1021,8 @@ func _refresh_detail_folio() -> void:
 
 	if selected_entry_id == "" or not model.has_entry(selected_entry_id):
 		_emblem_tex.texture = null
-		_detail_title_lbl.text = "No Entry Selected"
-		_detail_sub_lbl.text = "Choose an entry from the chapter index or broaden your search."
+		_detail_title_lbl.text = "No page chosen"
+		_detail_sub_lbl.text = "Choose one from the list."
 		_blazon_banner.visible = false
 		_notes_rtl.text = ""
 		_discover_btn.disabled = true
@@ -1167,7 +1033,7 @@ func _refresh_detail_folio() -> void:
 	var chap := String(entry["chapter"])
 	var disc := bool(entry.get("discovered", false))
 	var bmark := bool(entry.get("bookmarked", false))
-	var meta: Dictionary = entry.get("meta", {})
+	var page := Words.page(entry, disc)
 
 	var ground: Color = _active_spec.get("ground_color", Color.html("#f0e7d4"))
 	var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
@@ -1191,28 +1057,22 @@ func _refresh_detail_folio() -> void:
 
 	# Status & Tag Badges (wrapping HFlowContainer guarantees zero horizontal overflow!)
 	_add_badge(
-		"DISCOVERED" if disc else "FOG OF LORE",
+		"Written down" if disc else "Only heard of",
 		Color.html("#275d38") if disc else Color.html("#5c5044")
 	)
 	if bmark:
-		_add_badge("★ BOOKMARKED", Color.html("#8a641b"))
-	var b1 := String(entry.get("badge_primary", ""))
-	if b1 != "":
-		_add_badge(b1.to_upper(), accent)
-	var b2 := String(entry.get("badge_secondary", ""))
-	if b2 != "" and not compact_inset_mode:
-		_add_badge(b2.to_upper(), metal.darkened(0.25))
-	if bool(entry.get("dark", false)) and not compact_inset_mode:
-		_add_badge("DARK", Color.html("#521b22"))
+		_add_badge("★ Marked", Color.html("#8a641b"))
+	if String(page["kind"]) != "":
+		_add_badge(String(page["kind"]), accent)
 
-	_detail_title_lbl.text = String(entry["title"])
-	_detail_sub_lbl.text = String(entry["subtitle"])
+	_detail_title_lbl.text = String(page["title"])
+	_detail_sub_lbl.text = String(page["under"])
 
 	_discover_btn.disabled = disc
-	_discover_btn.text = "RECORDED ✓" if disc else "RECORD DISCOVERY"
+	_discover_btn.text = "Written down ✓" if disc else "Write it down"
 	_style_chrome_button(_discover_btn, not disc, 10, 10, 4)
 	_bookmark_btn.disabled = false
-	_bookmark_btn.text = "BOOKMARKED ★" if bmark else "BOOKMARK"
+	_bookmark_btn.text = "Marked ★" if bmark else "Mark this page"
 	_style_chrome_button(_bookmark_btn, false, 10, 10, 4)
 
 	# Blazon / Tagline Highlight Banner
@@ -1231,189 +1091,21 @@ func _refresh_detail_folio() -> void:
 	_blazon_lbl.add_theme_color_override("font_color", banner_fg)
 	_record_contrast("blazon_banner", banner_fg, banner_sb.bg_color)
 
-	if chap == WorldCodexModel.CHAPTER_HERALDRY and String(meta.get("blazon", "")) != "":
-		_blazon_lbl.text = "Blazon: \"%s\"" % String(meta["blazon"])
-	else:
-		_blazon_lbl.text = String(entry.get("visible_summary", ""))
+	_blazon_lbl.text = String(page["line"]) if disc else String(page["hint"])
 
 	# Structured Chapter-Specific Facts Grid
-	var fact_pairs := _build_fact_pairs(entry, disc)
+	var fact_pairs: Array = page["facts"]
 	var max_facts := 4 if compact_inset_mode else 6
 	for i in mini(fact_pairs.size(), max_facts):
 		var fp: Array = fact_pairs[i]
 		_add_fact_cell(String(fp[0]), String(fp[1]), ground, ink, metal, is_dark)
 
 	# Field Notes Body
-	_notes_header_lbl.visible = not compact_inset_mode
+	var notes := String(page["notes"])
+	_notes_header_lbl.visible = not compact_inset_mode and notes != ""
 	_notes_rtl.visible = not compact_inset_mode
-	_notes_header_lbl.text = "ILLUMINATED FIELD NOTES (UNLOCKED)" if disc else "FOG OF LORE — RUMOURS & FIELD HINTS"
-	# The notes were written with "[E]"; the reader sees the key bound to interact now (prod-ui).
-	_notes_rtl.text = String(entry.get("visible_field_notes", "")).replace("[E]", "[%s]" % _KeyCapKit.action_text(&"interact")).replace("Press E ", "Press %s " % _KeyCapKit.action_text(&"interact"))
-
-
-func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:
-	var chap := String(entry["chapter"])
-	var meta: Dictionary = entry.get("meta", {})
-	if chap == WorldCodexModel.CHAPTER_HERALDRY:
-		var rot_str := "100% Rule-of-Tincture Verified" if bool(meta.get("rule_of_tincture_ok", false)) else "Unverified"
-		var tincts := "%s / %s · Charge: %s" % [
-			WorldCodexModel._titleize_slug(String(meta.get("field_primary", ""))),
-			WorldCodexModel._titleize_slug(String(meta.get("field_secondary", ""))),
-			WorldCodexModel._titleize_slug(String(meta.get("charge_tincture", ""))),
-		]
-		return [
-			["DIVISION & CHARGE", "%s · %s" % [WorldCodexModel._titleize_slug(String(meta.get("division", ""))), WorldCodexModel._titleize_slug(String(meta.get("charge", "")))]],
-			["HERALDIC TINCTURES", tincts],
-			["CAPITAL & SOVEREIGN", "%s · %s" % [String(meta.get("capital_name", "—")), String(meta.get("leader_name", "Council"))]],
-			["TOWNS & POPULATION", "%d Towns · %d Souls" % [int(meta.get("town_count", 0)), int(meta.get("population", 0))]],
-			["TERRITORY & BORDERS", "%d Cells · %d Frontier Cells" % [int(meta.get("territory_cells", 0)), int(meta.get("border_cells", 0))]],
-			["ARMORIAL AUDIT", "%s · Wars: %d" % [rot_str, int(meta.get("wars", 0))]],
-		]
-	if chap == WorldCodexModel.CHAPTER_ARCHITECTURE:
-		var rooms_arr: Array = entry.get("rooms", [])
-		var room_s := ", ".join(rooms_arr.slice(0, 3)) if (disc and not rooms_arr.is_empty()) else ("Explore to map interior" if not disc else "Open shell")
-		return [
-			["AGE AND KIND", "%s · %s (%s)" % [String(meta.get("rollout", "")), WorldCodexModel._titleize_slug(String(meta.get("group", ""))), WorldCodexModel._titleize_slug(String(meta.get("role", "")))]],
-			["NATIVE BUILDER", "%s · %s" % [String(meta.get("builder_key", "")), WorldCodexModel._titleize_slug(String(meta.get("setting", "")))]],
-			["VOXEL FOOTPRINT", "%s vox" % String(meta.get("lot_vox", "—"))],
-			["NOTABLE ROOMS", room_s],
-			["INTERIOR & FLAGS", "%s · %s" % [("Furnishable Kit" if bool(meta.get("furnishable", false)) else "Shell"), ("Dark Edifice" if bool(meta.get("dark", false)) else "Civic / Standard")]],
-			["STRUCTURAL CLASS", "Tall Silhouette" if bool(meta.get("tall", false)) else "Standard Elevation"],
-		]
-	if chap == WorldCodexModel.CHAPTER_BIOMES:
-		var day_c := float(int(meta.get("day_temp_dc", 160))) / 10.0
-		var night_c := float(int(meta.get("night_temp_dc", 80))) / 10.0
-		var hum := int(meta.get("humidity_bps", 5500)) / 100
-		var fauna_arr: Array = meta.get("fauna", [])
-		var fauna_s := ", ".join(fauna_arr.slice(0, 2 if compact_inset_mode else 3)) if (disc and not fauna_arr.is_empty()) else ("Field survey required" if not disc else "Sparse")
-		if compact_inset_mode:
-			fauna_s = fauna_s.replace("Cavern Fruit & Insect Bat", "Cave Bat")
-		return [
-			["CLIMATE BAND", "%s · %s" % [WorldCodexModel._titleize_slug(String(meta.get("climate_band", ""))), WorldCodexModel._titleize_slug(String(meta.get("layer", "")))]],
-			["ACOUSTIC BED", "%s (%s)" % [String(meta.get("acoustic_label", "")), WorldCodexModel._titleize_slug(String(meta.get("reverb", "")))]],
-			["THERMAL PROFILE", "Day %.1f°C · Night %.1f°C · %d%%" % [day_c, night_c, hum]],
-			["PRECIP & FAUNA", ("%s · %s" % [("Subterranean" if bool(meta.get("surface_precipitation_blocked", false)) else "Open-Sky"), fauna_s])],
-			["WIND & FOG", "Wind %d%% · Fog %d%%" % [int(meta.get("wind_mult_pct", 100)), int(meta.get("fog_bps", 2000)) / 100]],
-			["SEASONAL RULE", "Freezes in Winter" if bool(meta.get("freezes_in_winter", false)) else "Temperate / Dry Cycle"],
-		]
-	if chap == WorldCodexModel.CHAPTER_WILDLIFE:
-		var kind := String(entry.get("kind", "fauna"))
-		if kind == "fauna":
-			return [
-				["ECOLOGICAL ROLE", "%s · %s" % [WorldCodexModel._titleize_slug(String(meta.get("role", ""))), WorldCodexModel._titleize_slug(String(meta.get("activity", "")))]],
-				["HARVEST YIELDS", String(meta.get("harvest_yields", "—")) if disc else "Track herd to learn yields"],
-				["HABITAT BIOMES", "%d Biomes" % (meta.get("habitats", []) as Array).size()],
-				["SHELTER ZONES", "%s / %s" % [WorldCodexModel._titleize_slug(String(meta.get("open_zone", ""))), WorldCodexModel._titleize_slug(String(meta.get("sheltered_zone", "")))]],
-			]
-		if kind == "bestiary":
-			return [
-				["BESTIARY FAMILY", "%s · %s" % [WorldCodexModel._titleize_slug(String(meta.get("family", ""))), WorldCodexModel._titleize_slug(String(meta.get("archetype", "")))]],
-				["ACTIVE HOURS", "Nocturnal Only" if bool(meta.get("night_only", false)) else "Diurnal & Dusk"],
-				["HABITATS & LAIRS", "%d Biomes · %d Lairs" % [(meta.get("habitats", []) as Array).size(), (meta.get("lairs", []) as Array).size()]],
-				["KNOWN SPOILS", ", ".join((meta.get("loot", []) as Array).slice(0, 3)) if disc else "Study specimen to log spoils"],
-			]
-		return [
-			["LAIR CLASS", WorldCodexModel._titleize_slug(String(meta.get("lair_class", "")))],
-			["CAPACITY & RADIUS", "Cap %d · Raid %.1f km" % [int(meta.get("capacity", 0)), float(int(meta.get("raid_radius_km_tenths", 60))) / 10.0]],
-			["ON CLEARED", WorldCodexModel._titleize_slug(String(meta.get("on_cleared", "")))],
-			["BUILDER CONTRACT", String(meta.get("builder", "—"))],
-		]
-	if chap == WorldCodexModel.CHAPTER_ARCANA:
-		var ak := String(entry.get("kind", "school"))
-		if ak == "school":
-			return [
-				["SCHOOL & SUBSTANCE", "%s (%s)" % [String(meta.get("school_name", "")), String(meta.get("substance", ""))]],
-				["LEGALITY & COST", "%s · Base %d Will" % [WorldCodexModel._titleize_slug(String(meta.get("legality_base", ""))), int(meta.get("base_cost", 6))]],
-				["PAIRED REAGENTS", ", ".join((meta.get("paired_reagents", []) as Array).slice(0, 3))],
-				["SAMPLE SPELLS", ", ".join((meta.get("sample_spells", []) as Array).slice(0, 3)) if disc else "Study school to unlock spells"],
-			]
-		if ak == "form":
-			return [
-				["FORM & GEOMETRY", "%s · Radius %d cells" % [String(meta.get("form_name", "")), int(meta.get("radius_cells", 0))]],
-				["RANGE & COST", "%.1f m · %.1fx Will" % [float(int(meta.get("range_m_tenths", 0))) / 10.0, float(int(meta.get("cost_mult_tenths", 10))) / 10.0]],
-				["WITNESS RADIUS", "%d meters" % int(meta.get("witness_radius_m", 15))],
-				["SHAPE CONTRACT", String(meta.get("shape", ""))],
-			]
-		return [
-			["ARCANE KIND", WorldCodexModel._titleize_slug(ak)],
-			["AGE", String(entry.get("rollout", "M9"))],
-			["CLASSIFICATION", String(entry.get("badge_primary", ""))],
-			["SPECIFICATION", String(entry.get("subtitle", ""))],
-		]
-	if chap == WorldCodexModel.CHAPTER_INSTITUTIONS:
-		var ik := String(entry.get("kind", "guild"))
-		if ik == "guild":
-			return [
-				["HALLMARK & CULTURE", "%s · %s" % [String(meta.get("hallmark_prefix", "")), WorldCodexModel._titleize_slug(String(meta.get("preferred_culture", "")))]],
-				["STAPLE WARES", String(meta.get("staple_good", "Guild Goods"))],
-				["TUITION & DUES", "Tuition %d cp · Weekly %d cp" % [int(meta.get("tuition_cp", 60)), int(meta.get("weekly_dues_cp", 20))]],
-				["UNLICENSED TARIFF", "%d cp Guild Fine" % int(meta.get("tariff_fine_cp", 120))],
-			]
-		if ik == "college":
-			return [
-				["COLLEGIUM SPECIALTY", String(meta.get("specialty", ""))],
-				["STANDING", "Orthodox Sanctioned" if bool(meta.get("orthodox_sanctioned", true)) else "Restricted / Forbidden Lore"],
-				["MOTTO", "\"%s\"" % String(meta.get("motto", ""))],
-				["SEAT ARCHETYPE", WorldCodexModel._titleize_slug(String(meta.get("diorama_id", "")))],
-			]
-		if ik == "syndicate":
-			return [
-				["UNDERWORLD CRAFT", String(meta.get("specialty", ""))],
-				["THIEVES' CANT SIGN", String(meta.get("cant_mark", ""))],
-				["FENCE CUT & TITHE", "%d%% Fence Cut · %.1f%% Tithe" % [int(meta.get("fence_cut_pct", 20)), float(int(meta.get("tithe_pct_tenths", 80))) / 10.0]],
-				["LEGAL STANDING", "Clandestine · Watch Heat Tracked"],
-			]
-		if ik == "ore":
-			return [
-				["PREFERRED STRATUM", String(meta.get("stratum_label", ""))],
-				["HOST TERRAIN", String(meta.get("terrain", ""))],
-				["ASSAY PURITY", "%d%% Base Purity · %d tons" % [int(meta.get("purity_pct", 70)), int(meta.get("reserve_tons", 40))]],
-				["VALUATION", "%d cp / ton" % int(meta.get("value_per_ton_cp", 40))],
-			]
-		if ik == "law":
-			return [
-				["JURISPRUDENCE", String(meta.get("law_label", ""))],
-				["CONSECRATION BONUS", "+%d%% Legitimacy" % int(meta.get("consecration_bonus_pct", 20))],
-				["CONTESTED CEILING", "%d%% Legitimacy Floor" % int(meta.get("contested_ceiling_pct", 72))],
-				["ARMS MARSHALLING", "Quarterly & Impaled Shields"],
-			]
-		if ik == "road":
-			var apps: Array = meta.get("approaches", []) as Array
-			return [
-				["THREAT RATING", "%d%% Corridor Danger" % int(meta.get("threat_pct", 20))],
-				["BOUNTY & TOLL", "Clear %d cp · Toll %d cp" % [int(meta.get("clear_bounty_cp", 0)), int(meta.get("base_toll_cp", 0))]],
-				["ATLAS PIN TYPE", WorldCodexModel._titleize_slug(String(meta.get("carto_pin_type", "quest")))],
-				["APPROACHES", ", ".join(apps.slice(0, 3))],
-			]
-		return [
-			["BREED CLASS", "%s · Base %d cp" % [String(meta.get("breed_class", "")), int(meta.get("base_value_cp", 600))]],
-			["SPEED & STAMINA", "Speed %d%% · Stamina %d%%" % [int(meta.get("speed_pct", 70)), int(meta.get("stamina_pct", 70))]],
-			["COURAGE & TEMPER", "Courage %d%% · Temper %d%%" % [int(meta.get("courage_pct", 70)), int(meta.get("temperament_pct", 70))]],
-			["REGISTRY", "Noble Stud & Falconry Pedigree"],
-		]
-	if chap in [WorldCodexModel.CHAPTER_CRAFTWORKS, WorldCodexModel.CHAPTER_LIVELIHOODS, WorldCodexModel.CHAPTER_ALMANAC]:
-		var extra_facts: Array = [
-			["LIVING PILLAR", String(meta.get("pillar_title", entry.get("badge_secondary", "")))],
-			["CANONICAL SYSTEM", String(meta.get("sim_class", "WorldSim"))],
-			["CLASSIFICATION", "%s · %s" % [String(entry.get("badge_primary", "")), String(entry.get("rollout", "W5"))]],
-		]
-		var extra_keys := meta.keys()
-		extra_keys.sort()
-		for mk in extra_keys:
-			var mks := String(mk)
-			if mks in ["pillar_id", "pillar_title", "sim_class", "entry_key"]:
-				continue
-			if extra_facts.size() >= 6:
-				break
-			extra_facts.append([WorldCodexModel._titleize_slug(mks).to_upper(), str(meta[mk])])
-		return extra_facts
-	var b_arr: Array = meta.get("biomes", [])
-	return [
-		["SITE CLASSIFICATION", "Backlog Voxel POI" if bool(meta.get("is_backlog_poi", false)) else "World Catalog Landmark"],
-		["PLACEMENT & SPACING", "%s · %.1f km" % [WorldCodexModel._titleize_slug(String(meta.get("placement", ""))), float(int(meta.get("min_spacing_km_tenths", 10))) / 10.0]],
-		["BUILDER CONTRACT", String(meta.get("builder", "—"))],
-		["BIOME HABITATS", ", ".join(b_arr.slice(0, 4)) if not b_arr.is_empty() else "Regional"],
-	]
+	_notes_header_lbl.text = "Notes"
+	_notes_rtl.text = notes
 
 
 func _add_badge(text_val: String, bg_col: Color) -> void:

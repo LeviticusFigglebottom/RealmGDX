@@ -63,7 +63,7 @@ const REALM_CATALOG: Array[Dictionary] = [
 		"title": "The Living Valley",
 		"short_title": "Living Valley",
 		"depart_label": "DEPART FOR VALLEY",
-		"location_line": "Draidor Crossroads · Caravan Road & Village Green",
+		"location_line": "Belorgard Crossroads · Caravan Road & Village Green",
 		"register_badge": "OPEN WORLD",
 		"skin_id": "hearthfolk",
 		"badge_bg_light": "#6b4a1a",
@@ -792,7 +792,7 @@ func _ensure_ui_built() -> void:
 
 	_banner_loc_lbl = Label.new()
 	_banner_loc_lbl.name = "CurrentLocationLabel"
-	_banner_loc_lbl.text = "Currently at: The Living Valley · Draidor Crossroads"
+	_banner_loc_lbl.text = "Currently at: The Living Valley · Belorgard Crossroads"
 	if body_semi != null:
 		_banner_loc_lbl.add_theme_font_override(&"font", body_semi)
 	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 15)

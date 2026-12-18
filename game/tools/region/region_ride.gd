@@ -54,6 +54,17 @@ func _run() -> void:
 	_rider = lv.get("player_actor") as RigActor
 	var pc := lv.get("player_ctrl") as PlayerController
 	pc.set("input_enabled", false)
+	# The start choice of "The Road In" and its card stood over the lower half of every picture: answer it as a
+	# player who knows these roads would (skip), close the panel if it is up, and step the card aside.
+	var orient := ValleyOrientation.of(lv)
+	if orient != null:
+		if ValleyOrientation.is_asking(lv):
+			orient.call("_on_road_choice", "skip")
+		else:
+			orient.choose("skip")
+		orient.choose("hide")
+		await _seconds(0.5)
+		print("region_ride: orientation answered (asking now: %s, card: %s)" % [ValleyOrientation.is_asking(lv), orient.card_beat()])
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
 	lv.call("set_live_weather", "clear")
 	var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
