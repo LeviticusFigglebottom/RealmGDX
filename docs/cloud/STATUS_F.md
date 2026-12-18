@@ -6,13 +6,10 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: prod-settle 7c800e95 (= my bbaffaa7 + dressing f67ff218 + integration abe8c832) | `claude/cloud-f-settlements` | 7c800e95 | fast-forward, pushed; gates to run (new container) | - | - |
-| inbox 01:42 item 1: inn variants, two of a look at most, looks by trade and biome | same | bbaffaa7 | done, merged by the PC into prod-settle | test_settlement_looks (re-run owed on 7c800e95) | inn of each |
-| inbox 01:42 item 2: plot hook `SettlementPlanner.plots_of` | same | bbaffaa7 | done (signature below) | test_settlement_looks | - |
-| inbox 01:42 item 3: Fenothas inn threshold | same | 1f684d94 | probed: no step fault; the walker aimed into the first table; aim moved (SETTLEMENTS.md 18) | not run in play | walk in at Fenothas |
-| dungeon toasts name the site and the settlement near it (19:55 open item) | `claude/cloud-f-settlements` | 4aea55e7 | done; one line each in `living_valley.gd` `action_toggle_dungeon` | test_settlement_reasons (owed on head) | - |
-| level design: fishery by the river, landmark for every settlement, views from the arrival to landmark and inn | same | 0cabc81a | done | test_settlement_planner 20/20; landmark_sight 24/24 and 24/24 | arrival of each |
-| inbox 22:51: the call for startable places | - | - | answered in the 09:20 log entry | - | - |
+| **head: all of the below + prod-settle 714cabe0 + integration 07954815** | `claude/cloud-f-settlements` | 9ea44d67 | **READY** | 14 settlement and dress suites PASS, 0 script errors; region sites, callers, safety 83/83 PASS; pages: 1 FAIL, the shipped field cache (fails the same on the base); Belorgard digests equal | see 11:15 entry |
+| dungeon toasts name the site and the settlement near it | same | 4aea55e7 | done; two lines in `living_valley.gd` | test_settlement_reasons 53/53 | a dungeon mouth, in and out |
+| fishery by the river, a landmark everywhere, open views to landmark and inn, level yard ground for homes | same | 6af2c4d1 | done | test_settlement_planner 20/20; landmark_sight 24/24 and 24/24 | arrival of each |
+| inbox 01:42 items 1 to 3: inn variants and looks, plot hook, Fenothas threshold | same | bbaffaa7 | done, in prod-settle | test_settlement_looks 10/10 | inn of each |
 | earlier parts 1 to 7 | same | c0f6835b | done; seen on the GPU 01:42 | - | - |
 
 ### The plot hook for the dressing pass (signature first, as asked 01:42)
@@ -175,7 +172,7 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
 - New container: Linux toolchain building. Next: gates on `7c800e95`; then the open items of 19:55 (each entrance its own
   dungeon, the exit toast naming the place) and step 7's list of missing interiors.
 
-### 2026-12-18 10:35 UTC
+### 2026-12-18 09:50 UTC (headed 10:35 by mistake when pushed)
 - Toolchain built here (three extensions, Godot 4.8-beta5), import clean.
 - `4aea55e7`: the dungeon toasts. Going in by a plan entrance says "Entered the <site> near <settlement>" (the POI's own name
   from data/biomes/_pois.json, the nearest region settlement); coming out "Came out at the <site> near <settlement>".
@@ -198,3 +195,21 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
   mean distance from the centre to grow x1.2 (it grows x1.35) and the nearest neighbour x1.05 (x1.11).
 - Layouts of every seed move with `0cabc81a` (Belorgard untouched: the planner never plans the hub). The settle lane's dressing
   reads `plots_of`, so it follows; `test_settlement_dress` re-run owed on the head.
+
+### 2026-12-18 10:15 UTC
+- `6af2c4d1`: a home needs level ground round it for a yard (`plots.yard_room_m` 2.5, `yard_relief_m` 1.5). With the view
+  corridors, seed 1 hamlet_2 put a longhouse on the slope past its level disc and `test_settlement_dress` failed ("the plot of
+  settlement_hamlet_2_b5 is bare"); now PASS. Hamlet_2 of seed 1 has 5 buildings (was 6): a thin timber camp, as before.
+- `cf413767`, **D's test edited** (`test_region_pages`, one line): the kernel's `heights` are compared with `design_height`,
+  not `sample_height`; a random point of the 3923 fell on a settlement pad and differed by the pad (printed: native -2.072,
+  design -2.072, sampled -2.0 on 3 pads).
+- Merged integration `07954815` and prod-settle `714cabe0` (clean): head `0c5e94fd`, then the plan pictures `9ea44d67`
+  (`docs/slice/b1/frames/settlements_seed1/`).
+- Gates on `0c5e94fd`, one after the other, each its own data dir: settlement dress, actors 36/36, animals 41/41, build 8/8,
+  doors, looks 10/10, people 19/19, places 8/8, planner 20/20, reasons 53/53, services 106/106, start 30/30: all PASS, 0 script
+  errors. `test_region_sites`, `_callers`, `_safety` PASS. `test_region_pages` 1 FAIL: "Belorgard's shipped field cache is
+  used ... (false)"; it fails the same on the base (prod-settle + integration without this run's work), so the shipped keys
+  moved with the integration's data; the lead's rebake. Not run: `shipped_cache_check.sh` (a full rebake; the PC does it).
+- Belorgard `load_digest_probe`, region off, cold: head and base, **11 of 11 lines equal**, ALL `3e95bf4336ff5bad`.
+- **READY: `claude/cloud-f-settlements` `9ea44d67`.** Photos: the settle lane's command (docs/prod/settle/README.md) at each
+  arrival, looking in; the landmark and the inn should both be in view from every arrival now.
