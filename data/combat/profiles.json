@@ -94,8 +94,8 @@
           "r": 32
         },
         "stamina": {
-          "light": 20,
-          "heavy": 36
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 14,
@@ -137,7 +137,7 @@
         },
         "stamina": {
           "light": 5,
-          "heavy": 26
+          "heavy": 25
         },
         "poise": {
           "light": 6,
@@ -190,8 +190,8 @@
           "r": 45
         },
         "stamina": {
-          "light": 32,
-          "heavy": 56
+          "light": 28,
+          "heavy": 53
         },
         "poise": {
           "light": 30,
@@ -238,8 +238,8 @@
           "r": 30
         },
         "stamina": {
-          "light": 11,
-          "heavy": 38
+          "light": 10,
+          "heavy": 37
         },
         "poise": {
           "light": 14,
@@ -291,8 +291,8 @@
           "r": 38
         },
         "stamina": {
-          "light": 23,
-          "heavy": 40
+          "light": 20,
+          "heavy": 37
         },
         "poise": {
           "light": 18,
@@ -338,8 +338,8 @@
           "r": 25
         },
         "stamina": {
-          "light": 7,
-          "heavy": 29
+          "light": 6,
+          "heavy": 28
         },
         "poise": {
           "light": 8,
@@ -396,8 +396,8 @@
           "r": 24
         },
         "stamina": {
-          "light": 12,
-          "heavy": 24
+          "light": 10,
+          "heavy": 22
         },
         "poise": {
           "light": 7,
