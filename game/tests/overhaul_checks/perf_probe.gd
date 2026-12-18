@@ -48,6 +48,11 @@ func _run() -> void:
 		return
 	var s := packed.instantiate()
 	root.add_child(s)
+	# quality= names the preset to measure; apply it (a new journey starts on Medium, so a label alone measured Medium).
+	if _quality != "unset":
+		var q: Variant = load("res://polish/graphics_quality.gd")
+		q.call("apply_preset", _quality, s, root)
+		_quality = str(q.call("get_current_preset_name"))
 	for i in SETTLE_FRAMES:
 		await process_frame
 	var focus := _focus_point()
@@ -77,7 +82,8 @@ func _run() -> void:
 				pose = p.name,
 			})
 			last = now
-	var size := root.get_visible_rect().size
+	# The window's pixels, which 3D renders at; get_visible_rect() is the 1600x900 canvas_items base size.
+	var size := Vector2(DisplayServer.window_get_size())
 	var doc := {
 		probe = "perf_probe.gd", scene = _scene, resolution = [int(size.x), int(size.y)],
 		gpu = RenderingServer.get_video_adapter_name(), driver = RenderingServer.get_video_adapter_vendor(),

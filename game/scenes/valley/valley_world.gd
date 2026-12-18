@@ -134,6 +134,7 @@ var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
 var dungeon_walk_report: Dictionary = {}
+var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
 var dungeon_bestiary: DungeonBestiary = null   # WS8: the Hollowbone Barrow's occupants (built with the dungeon)
 
 var granary_voxel_hash: String = ""
@@ -256,6 +257,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	dungeon_built.clear()
 	dungeon_walk_report.clear()
 	dungeon_bestiary = null
+	dungeon_view = null
 	dungeon_water_field = null
 	foliage_stats.clear()
 	mill_wheel = null
@@ -280,9 +282,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
-		region.prepare(landscape, world_seed_val, RegionDesign.plan_for(session, settlement_id, world_seed_val, opts))
+		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
+		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.
@@ -1157,7 +1161,42 @@ func hamlet_arrival(idx: int) -> Vector3:
 	if idx == built_hamlet_idx:
 		return Vector3(player_spawn.x, ground_y_at(player_spawn.x, player_spawn.z) + 0.35, player_spawn.z)
 	var q: Vector2 = RegionPlaces.by_idx(hamlet_places, idx)["pos"]
+	if region != null and region.design != null:      # cloud F: a settlement stands there; arrive on its road, outside
+		var rec := SettlementPlanner.record_at(region.design.settlement_recs, q)
+		if not rec.is_empty():
+			q = rec["arrival"]
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
+## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the
+## region's settlements: "" or "hub" is Belorgard (Vector3.INF: the usual spawn), "hamlet_N" a plan hamlet's id,
+## "any" a settlement chosen by the seed. The traveller arrives on the settlement's road, looking in.
+func start_place() -> Vector3:
+	if region == null or region.design == null or session == null:
+		return Vector3.INF
+	var gs: Variant = session.get("game_session")
+	var over: Dictionary = (gs as Object).get("config_overrides") if gs is Object and (gs as Object).get("config_overrides") is Dictionary else {}
+	var rec := SettlementPlanner.start_record(region.design, String(over.get("start.place", "")))
+	if rec.is_empty():
+		return Vector3.INF
+	var q: Vector2 = rec["arrival"]
+	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
+## cloud F (SETTLEMENTS.md step 5): where a quest, contract or caravan pointing at a Chronicle settlement (and maybe a
+## person in it, at an hour) leads in this world. Vector3.INF when the region is off or the settlement is not one of
+## its outlying settlements (Belorgard's own people keep their authored places).
+func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
+	if region == null or region.design == null:
+		return Vector3.INF
+	var notables: Array = []
+	if session != null and session.get("chronicle") is Object and (session.get("chronicle") as Object).has_method(&"get_notables"):
+		notables = (session.get("chronicle") as Object).call(&"get_notables", 0)
+	var w := SettlementPlaces.where(region.design, settlement_id, person_id, notables, hour)
+	if w.is_empty():
+		return Vector3.INF
+	var p: Vector2 = w["pos"]
+	return Vector3(p.x, float(w["y"]), p.y)
 
 
 ## The hamlet (roster index) whose ground holds a world position: Belorgard (the hub) anywhere on its own page, another
@@ -1463,10 +1502,14 @@ func _build_embedded_dungeon() -> void:
 		var bmi := MeshInstance3D.new()
 		bmi.name = "BatchedStaticMesh"
 		bmi.mesh = vis_mesh
+		dungeon_view = InteriorView.new()
 		for si in vis_mesh.get_surface_count():
-			bmi.set_surface_override_material(si, _glow if vis_mesh.surface_get_name(si) == "glow" else _mat)
+			bmi.set_surface_override_material(si, dungeon_view.glow_material() if vis_mesh.surface_get_name(si) == "glow" else dungeon_view.material())
 		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
 		d_vis_holder.add_child(bmi)
+		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
+		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
+			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
 
 	LoadTrace.add("dungeon.chunks_merge", lt)
 	lt = Time.get_ticks_usec()
@@ -1476,7 +1519,16 @@ func _build_embedded_dungeon() -> void:
 		wf.set(&"offset", d_off)
 		dungeon_water_field = wf
 		if want_vis:
+			# Dry columns hold 0.0, which the mesher draws as a sheet of water under the whole barrow: seen now that the
+			# walls are cut away. Sink it below the dark while meshing.
+			var wet: PackedFloat32Array = wf.get("levels")
+			var sunk := wet.duplicate()
+			for wi in sunk.size():
+				if sunk[wi] <= 0.0:
+					sunk[wi] = -64.0
+			wf.set("levels", sunk)
 			var wm: ArrayMesh = wf.call(&"build_liquid_mesh", 8)
+			wf.set("levels", wet)
 			if wm != null and wm.get_surface_count() > 0:
 				var wmi := MeshInstance3D.new()
 				wmi.name = "ReliquaryWaterMesh"
@@ -1498,6 +1550,14 @@ func _build_embedded_dungeon() -> void:
 				l.omni_range = 6.0
 				l.omni_attenuation = 1.7
 				_dungeon_root.add_child(l)
+		for ll: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
+			var p := OmniLight3D.new()
+			p.position = ((ll.pos as Vector3) + d_off) * S
+			p.light_color = ll.color
+			p.light_energy = float(ll.energy)
+			p.omni_range = float(ll.range)
+			p.omni_attenuation = 1.4
+			_dungeon_root.add_child(p)
 		var hero_v: Vector3i = dungeon_built["hero_room_pos"]
 		var hl := OmniLight3D.new()
 		hl.position = (Vector3(float(hero_v.x), float(hero_v.y + 34), float(hero_v.z)) + d_off) * S
@@ -1523,22 +1583,26 @@ func _start_dungeon_prefetch() -> void:
 	_dungeon_pre_mesh = mesh_out
 	var want_vis := build_visuals_enabled
 	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
-		var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+		var plan := BarrowHalls.plan_for(d_seed, &"lakeland", d_theme)
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built
-		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
-		# P1 perf: the collision chunks (the same chunks, in the same order, as before) and the visual mesh too.
+		# P1 perf: the collision chunks (the same chunks, in the same order, as before) and the visual mesh too, on a
+		# second worker while this one lints (round five: the barrow's lint is the longest part).
 		var dvol: VoxelVolume = built["volume"]
 		var dsz := dvol.get_size()
 		var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
-		var faces: Array = []
-		for cz in range(0, dsz.z, CHUNK):
-			for cx in range(0, dsz.x, CHUNK):
-				faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
-		mesh_out[0] = faces
-		if want_vis:
-			mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+		var geo := WorkerThreadPool.add_task(func() -> void:
+			var faces: Array = []
+			for cz in range(0, dsz.z, CHUNK):
+				for cx in range(0, dsz.x, CHUNK):
+					faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
+			mesh_out[0] = faces
+			if want_vis:
+				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+			true, "valley dungeon geometry")
+		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
+		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 
 

@@ -71,7 +71,7 @@ const ROAD_TALES: Array[Dictionary] = [
 	{
 		"id": "tale_harvest_caravan_bell",
 		"title": "Silver Bells of the Autumn Salt-Train",
-		"note": "When the salt-wagons chime past Draidor's granary, the tavern hearth stays lit past midnight for every drover.",
+		"note": "When the salt-wagons chime past Belorgard's granary, the tavern hearth stays lit past midnight for every drover.",
 		"morale_gain": 10,
 	},
 ]
@@ -277,7 +277,7 @@ func _seed_fallback_caravan_graph() -> void:
 	if caravan_sim == null or caravan_sim.settlements.size() >= 2:
 		return
 	var s_specs := [
-		{"id": 1001, "name": "Draidor", "x_m": 0, "z_m": 0, "tier": 2, "pop": 240, "owner": 1},
+		{"id": 1001, "name": "Belorgard", "x_m": 0, "z_m": 0, "tier": 2, "pop": 240, "owner": 1},
 		{"id": 1002, "name": "Redmere Ford", "x_m": 420, "z_m": 160, "tier": 2, "pop": 195, "owner": 1},
 		{"id": 1003, "name": "Belongard Keep", "x_m": -380, "z_m": 210, "tier": 3, "pop": 310, "owner": 2},
 	]
@@ -338,7 +338,7 @@ func _seed_fallback_mercenary_board() -> void:
 	if mercenary_sim.settlements.is_empty():
 		mercenary_sim.settlements[1001] = {
 			"id": 1001,
-			"name": "Draidor",
+			"name": "Belorgard",
 			"owner_realm": 1,
 			"tier": 2,
 			"population": 240,
@@ -419,7 +419,7 @@ func _sync_simulators_from_chronicle(chronicle: Object) -> void:
 	if chronicle.has_method(&"get_tick"):
 		var cur_tick := maxi(1440, int(chronicle.call(&"get_tick")))
 		var active_sid := _session.active_settlement_id if _session != null else 1001
-		var active_name := _session.settlement_name() if _session != null else "Draidor"
+		var active_name := _session.settlement_name() if _session != null else "Belorgard"
 		festival_sim.sync_season_from_tick(cur_tick, active_sid, active_name, chronicle)
 
 
@@ -1159,7 +1159,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 
 	# 6. Optional bound ItemLedger: ensure slot active without altering existing slot state
 	if _item_ledger != null and not _item_ledger.is_slot_active(sid):
-		var sname := _session.settlement_name() if _session != null else "Draidor"
+		var sname := _session.settlement_name() if _session != null else "Belorgard"
 		_item_ledger.join_player(sid, person_id, display_name, sname, cult, 360)
 
 	var slot_rec := {
@@ -1408,7 +1408,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 				var fallback_leads := [
 					"Redmere Salt-Tariff Surge — East Road barrels fetching +18% beyond Belongard Ford.",
 					"Timber Convoy Delayed — Wheelwrights paying premium silver for seasoned oak axles.",
-					"Grain Speculators Watching Draidor — Tithe Granary prices tightening before harvest.",
+					"Grain Speculators Watching Belorgard — Tithe Granary prices tightening before harvest.",
 				]
 				rumour_headline = fallback_leads[cursor % fallback_leads.size()]
 				clue_snippet = "Caravan Factor Whisper"
@@ -1450,7 +1450,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 			var route_m := int(car.get("total_distance_m", 420))
 			var val_cp := int(car.get("cargo_value_cp", 0))
 			var detail := "%s · %s -> %s (%dm, Escort %d, Value %d cp) · %s" % [
-				house, String(car.get("origin_name", "Draidor")), String(car.get("destination_name", "Redmere")),
+				house, String(car.get("origin_name", "Belorgard")), String(car.get("destination_name", "Redmere")),
 				route_m, escort, val_cp, ", ".join(parts),
 			]
 			return {
@@ -1614,7 +1614,7 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 
 func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
 	var active_sid := _session.active_settlement_id if _session != null else 1001
-	var active_name := _session.settlement_name() if _session != null else "Draidor"
+	var active_name := _session.settlement_name() if _session != null else "Belorgard"
 	var cur_tick := 1440
 	if _session != null and _session.chronicle != null and _session.chronicle.has_method(&"get_tick"):
 		cur_tick = maxi(1440, int(_session.chronicle.call(&"get_tick")))

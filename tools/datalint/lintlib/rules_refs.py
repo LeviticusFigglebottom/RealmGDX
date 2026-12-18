@@ -37,6 +37,10 @@ BIOME_DICT_KEYS = {"homeland_biomes", "biome_variants", "habitat", "suggest_biom
 BIOME_LIST_KEYS = {"top_biomes", "biome_present", "biome", "biomes.enabled", "prefers", "avoids"}
 FAMILY_DICT_KEYS = {"tolerated_families"}
 FAMILY_LIST_KEYS = {"biome_families", "biome_family", "avoid_families", "biome.family"}
+# Blocks named "biomes" that hold tunables, not biome ids: (file, path). The region planner's biome settings
+# (auto_count, min_share, river_prefer_m, ...) live under region_rules.json $.biomes; the ids it places come from
+# data/biomes and data/world/region_country.json, which this rule still checks.
+TUNABLE_BIOME_BLOCKS = {("world/region_rules.json", "$.biomes")}
 
 
 def rule_biome_refs(repo, reg):
@@ -49,7 +53,7 @@ def rule_biome_refs(repo, reg):
             if key in ("prefers", "avoids") and not path.endswith(f"adjacency.{key}"):
                 continue
             toks = _idents(val)
-        elif key == "biomes" and not rel.startswith("biomes/"):
+        elif key == "biomes" and not rel.startswith("biomes/") and (rel, path) not in TUNABLE_BIOME_BLOCKS:
             toks = _idents(val, dict_keys=True)
         for t in toks:
             if t not in reg.biomes and t not in SENTINELS:

@@ -239,10 +239,17 @@ func _run() -> void:
 	)
 
 	var init_mood := orch.current_music_mood()
+	# The green is a settlement (its own mood within 55 m); the rest of this suite stands out in the country.
+	var past_dwell := orch.music_director.min_state_dwell_s + 0.5
+	var out := valley.world.world_pos(Vector3(valley.world.anchors.green_centre)) + Vector3(0.0, 0.0, 120.0)
+	out.y = valley.world.landscape.ground_y_at(out.x, out.z) + 0.5
+	valley.player_actor.global_position = out
+	orch.update_music_context(valley._build_valley_music_context(), past_dwell)
+	var wild_mood := orch.current_music_mood()
 	_ok(
-		init_mood == AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL,
-		"LivingValley exterior boots AdaptiveMusicDirector in wilderness_travel",
-		"mood=%s" % String(init_mood)
+		init_mood == AdaptiveMusicDirector.STATE_PEACEFUL_SETTLEMENT and wild_mood == AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL,
+		"LivingValley boots AdaptiveMusicDirector in peaceful_settlement on the village green and goes to wilderness_travel outside it",
+		"mood=%s outside=%s" % [String(init_mood), String(wild_mood)]
 	)
 
 	# Open ValleyPauseMenu and trigger PhotoModeButton -> pause closes, Photo Mode activates!
@@ -352,6 +359,9 @@ func _run() -> void:
 		"active=%s" % valley.active_theme_id
 	)
 
+	# The way out of the barrow leads back to the green: out to the country again, where auto must mean wilderness.
+	valley.player_actor.global_position = out
+	orch.update_music_context(valley._build_valley_music_context(), past_dwell)
 	var r_mus_stat := orch.dev_console.run_command("music status")
 	var r_mus_tav := orch.dev_console.run_command("music tavern_hearth")
 	var mus_was_tav := orch.current_music_mood() == AdaptiveMusicDirector.STATE_TAVERN_HEARTH

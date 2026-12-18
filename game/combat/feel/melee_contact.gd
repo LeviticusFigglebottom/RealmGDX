@@ -18,7 +18,7 @@ extends RefCounted
 const BITE_M := 0.06            # how deep the edge is in the body when the blow lands (the pose the hit-stop holds)
 const SAMPLES := 6              # poses tested per physics tick of the strike
 const PASSED_M := 0.04          # the edge has drawn this much away from its closest pass: it has gone by
-const MISS_M := 0.45            # a strike whose edge never came nearer than this is a miss, whatever the reach rule says
+const MISS_M := 0.30            # a strike whose edge never came nearer than this is a miss, whatever the reach rule says
 const FP_MID := 0.5             # share of the strike's arc (RigCombatMotion.key_at) at the middle key
 const FP_THRUST := 0.8          # ... a thrust lands near full extension
 

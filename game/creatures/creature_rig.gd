@@ -309,6 +309,19 @@ func pull(n: String, p: Vector3, reach := 14.0) -> void:
 	pulled[b] = (to - rest).limit_length(reach)
 
 
+## Puts the pulled bones where this frame's `pull`s want them, after the body has been posed: no frame behind.
+## `w` 0 to 1: how far of the way they have come.
+func meet(w := 1.0) -> void:
+	for b: Variant in pulled:
+		pulled[b] = (pulled[b] as Vector3) * w
+		var i := _bone(b)
+		if i < 0 or motion.parent[i] < 0:
+			continue
+		motion.xf[i].origin = motion.xf[motion.parent[i]] * ((motion.local[i] + (pulled[b] as Vector3)) * S)
+		if _skeleton.is_valid():
+			RenderingServer.skeleton_bone_set_transform(_skeleton, i, motion.xf[i])
+
+
 func let_go() -> void:
 	pulled.clear()
 

@@ -164,14 +164,20 @@ var _site_far_started := {}           # pages whose stand-ins were asked for
 
 ## Opens the region round a prepared Belorgard: its design, and the strips of neighbour ground along its open borders
 ## (its own cells are untouched; only its edge meshes and edge collision nodes read the strips).
-func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}) -> void:
+func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, p_settle: Dictionary = {}) -> void:
 	var t0 := Time.get_ticks_usec()
 	bel = p_bel
 	seed_val = p_seed
 	design = RegionDesign.new()
+	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
+	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
 	design.setup(bel, seed_val, p_plan, use_native)
 	open_pages = design.open_pages()
 	stats["design_ms"] = design.setup_ms
+	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
+		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
+			rec["name"], (rec["pos"] as Vector2).x, (rec["pos"] as Vector2).y, rec["trade"], rec["pattern"], rec["centre"],
+			(rec["buildings"] as Array).size(), rec["culture"], rec["biome"]])
 	# Belorgard's eight neighbours are all open: a strip along each side, a corner at each corner.
 	var strips: Array = []
 	for sz in range(-1, 2):
