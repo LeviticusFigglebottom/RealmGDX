@@ -27,9 +27,10 @@ mouth led into the one barrow (slot 0), the mouth gone in by was not saved, and 
   "[E] Go down into the <place>"); the old fallback line in `action_context_interact` stays. `SettlementEntrances.enter`
   records, per player slot, the way out (0.75 m past the mouth, facing out), the place's name and the dungeon slot;
   `action_toggle_dungeon` sets the player down at `ValleyWorld.dungeon_entry(slot)` (after `ensure_dungeon`), and the
-  way out at that mouth, facing out, toast "Returned to the <place>".
-- **The place's name**: the site's POI name and the nearest plan settlement other than the hub
-  ("Haunted Manor near Evilmund"); the POI name alone when there is none.
+  way out at that mouth, facing out. Toasts (cloud F's `enter_line` / `out_line`, kept through the merge of
+  integration 28a14763): "Entered the <place>", "Came out at the <place>".
+- **The place's name** (`SettlementEntrances.place_name`): the site's POI name and the nearest outlying settlement
+  (cloud F's `site_name` / `near_name`, never Belorgard): "Haunted Manor near Evilmund"; the POI name alone when there is none.
 - **Saves.** The schema 2 player record gets an optional `mouth` `{id, pos_mm, yaw_mrad, place, slot}` when the player
   is in a dungeon entered by a mouth (region on). A load inside slot N: `restore_place` makes slot N stand
   (`ensure_dungeon`), the player is set down there, and the way out is still that mouth. Records without it load as
@@ -52,13 +53,14 @@ N's origin (its collision, meshes, water and lights shared, not rebuilt; no occu
 barrow's entrance moved to slot N (identity basis). Their step 3 replaces the two bodies, keeps the signatures.
 Also theirs, read by this lane: `query_water_y` now asks `dungeon_origin(dungeon_slot_at(pos))` (one field today);
 `entrance_piece(spec)` is the place for their five entrance pieces by site kind. Helper on this branch:
-`ValleyWorld.dungeon_spec(slot) -> Dictionary` (the roster's spec; {} for slot 0 and region off).
+`ValleyWorld.roster_spec(slot) -> Dictionary` (the roster's spec; {} for slot 0 and region off). Integration's
+`static var ValleyWorld.dungeon_spec` (roster_sheet.gd builds a spec in slot 0 for pictures) is untouched.
 
 ## 4. Shared files and functions edited
 
 | File | Owner | Functions |
 |---|---|---|
-| `game/scenes/valley/valley_world.gd` | PC | `dungeon_spec`, `ensure_dungeon`, `dungeon_entry` (new), `restore_place` (2 lines), `query_water_y` (1 line) |
+| `game/scenes/valley/valley_world.gd` | PC | `roster_spec`, `ensure_dungeon`, `dungeon_entry` (new), `restore_place` (2 lines), `query_water_y` (1 line) |
 | `game/scenes/valley/living_valley.gd` | PC | `interact_candidates` (mouth candidate), `interact_prompt`, `use_interact_target` (one case each), `action_toggle_dungeon` (way in, way out, facing, toasts) |
 | `game/scenes/valley/valley_economy_binding.gd` | PC | `capture_player_slot`, `apply_restored` (the mouth in and out of the record) |
 | `game/scenes/valley/valley_economy_save.gd` | PC | `validate_player_slot` (optional `mouth`) |
@@ -76,7 +78,7 @@ Not touched: `region_pager.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, 
 | 2 | -880, 298.7 | south (+z) | the arch of the Abandoned Mine (slot 2), mouth -880, 310.7 (y 46.0) |
 | 3 | -819, -160 | west (-x) | the arch of the Ruined Tower (slot 3), mouth -831, -160 (y 56.0) |
 | 4 | after E at 1 | - | inside, at 8201.2, 2.5, 521.3 (slot 1: the barrow again, no occupants yet) |
-| 5 | after E again inside | - | standing 0.75 m out of mouth 1, facing west, away from the arch; toast "Returned to the Haunted Manor near Evilmund" |
+| 5 | after E again inside | - | standing 0.75 m out of mouth 1, facing west, away from the arch; toast "Came out at the Haunted Manor near Evilmund" |
 
 ## 6. Gates (Linux headless)
 

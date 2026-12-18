@@ -118,7 +118,7 @@ static func way_in(valley: Node, fallback: Vector3) -> Vector3:
 	if rec.is_empty() or int(rec.get("slot", 0)) <= 0 or not (w is Object) or not (w as Object).has_method(&"ensure_dungeon"):
 		return fallback
 	var ds := int(rec["slot"])
-	if (w as Object).call(&"ensure_dungeon", ds, (w as Object).call(&"dungeon_spec", ds)) == null:
+	if (w as Object).call(&"ensure_dungeon", ds, (w as Object).call(&"roster_spec", ds)) == null:
 		return fallback
 	return ((w as Object).call(&"dungeon_entry", ds) as Transform3D).origin
 

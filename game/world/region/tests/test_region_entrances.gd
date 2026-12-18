@@ -253,7 +253,7 @@ func _region_off() -> void:
 	if vw == null:
 		return
 	var portal := vw.world_pos(Vector3(vw.anchors.dungeon_portal))
-	_ok(SettlementEntrances.entrances_of(lv).is_empty() and vw.dungeon_spec(1).is_empty() and vw.ensure_dungeon(1) == null,
+	_ok(SettlementEntrances.entrances_of(lv).is_empty() and vw.roster_spec(1).is_empty() and vw.ensure_dungeon(1) == null,
 		"N3 no mouths, no roster, no dungeon but the barrow")
 	vw.teleport_player(lv.player_actor, portal + Vector3(-1.5, 0.3, 0.0))
 	await _frames(10)

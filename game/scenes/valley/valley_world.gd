@@ -917,7 +917,7 @@ static func dungeon_slot_at(pos: Vector3) -> int:
 
 ## The roster's spec of dungeon slot `slot` (region on): {} for slot 0 (the Hollowbone Barrow), for a slot the roster
 ## does not have, and with the region off.
-func dungeon_spec(slot: int) -> Dictionary:
+func roster_spec(slot: int) -> Dictionary:
 	if slot <= 0 or region == null or region.design == null:
 		return {}
 	return DungeonRoster.spec_for_slot(region.design.dungeon_roster, slot)
@@ -933,7 +933,7 @@ func ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D:
 		return null
 	if slot == 0:
 		return _dungeon_root
-	if spec.is_empty() and dungeon_spec(slot).is_empty():
+	if spec.is_empty() and roster_spec(slot).is_empty():
 		return null
 	var nm := "DungeonSlot_%d" % slot
 	var have := _dungeon_root.get_node_or_null(NodePath(nm))
