@@ -59,7 +59,7 @@ bool Chronicle::create_with(const String& preset_path, int64_t seed, const Strin
     rule_report_ = S(chr::format_rule_report(rr));
     if (rr.errors) { err_ = S("config rejected by validation rules:\n" + chr::format_rule_report(rr)); return false; }
     ch_ = std::make_unique<chr::Chronicle>(pool_.get(), 64);
-    ch_->create(k, (chr::u64)seed);
+    if (!ch_->create(k, (chr::u64)seed)) { err_ = S("world data: " + ch_->world().wd_error); ch_.reset(); return false; }
     err_ = "";
     return true;
 }
@@ -107,6 +107,37 @@ Array Chronicle::get_realms() const {
         d["leader"] = (int64_t)f.leader; d["leader_name"] = S(theme::person_name(w, f.leader));
         d["heir"] = (int64_t)f.heir; d["capital"] = (int64_t)f.capital;
         d["wars"] = (int64_t)f.wars.size(); d["origin"] = (int64_t)f.origin;
+        // Worldgen lane (RECORDS.md section 3): government, founding, relations, heraldry seed, founding story.
+        static const char* kGov[] = {"monarchy", "council", "theocracy", "free_city", "chiefdom"};
+        String gov = f.government == 3 ? String("colony") : (f.government >= 11 && f.government <= 15 ? String(kGov[f.government - 11])
+                                                            : String("monarchy"));
+        d["government"] = gov;
+        const int64_t founded = (int64_t)chr::year_of(f.created) - (f.created < 0 && f.created % chr::TICKS_PER_YEAR ? 1 : 0);
+        d["founded_year"] = founded;
+        d["culture_index"] = (int64_t)f.culture;
+        d["heraldry_seed"] = (int64_t)f.name_seed;     // feed HeraldryGenerator with this, not the world seed
+        PackedInt64Array claims, pacts, at_war;
+        for (chr::EntityId x : f.claims) claims.push_back((int64_t)x);
+        for (auto& t : f.treaties) pacts.push_back((int64_t)t.other);
+        for (auto& x : f.wars) at_war.push_back((int64_t)x.other);
+        d["claims"] = claims; d["pacts"] = pacts; d["at_war_with"] = at_war;
+        std::string story = theme::realm_name(w, f.id);
+        if (f.origin) story += " rose against " + theme::realm_name(w, f.origin) + " in year " + std::to_string((long long)chr::year_of(f.created));
+        else if (f.created < 0) story += " was founded " + std::to_string((long long)-founded) + " years before the chronicle opens";
+        else story += " stood at the opening of the chronicle";
+        if (f.capital) story += ", its seat at " + theme::town(w, f.capital);
+        story += ".";
+        if (!f.claims.empty()) {
+            story += " It claims the lands of";
+            for (size_t i = 0; i < f.claims.size(); ++i) story += (i ? (i + 1 == f.claims.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.claims[i]);
+            story += ".";
+        }
+        if (!f.treaties.empty()) {
+            story += " Its house is bound by marriage to";
+            for (size_t i = 0; i < f.treaties.size(); ++i) story += (i ? (i + 1 == f.treaties.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.treaties[i].other);
+            story += ".";
+        }
+        d["story"] = S(story);
         out.push_back(d);
     }
     return out;
@@ -624,6 +655,80 @@ PackedInt32Array Chronicle::province_raster() const {
     return b;
 }
 
+// Worldgen lane: the Map for partners (region cut, world map, biomes, dungeons). v2 layers are empty on a classic world
+// ("generator" says which); height_m then comes from the classic height byte. Floats here are presentation only.
+static int64_t realm_serial_of_cell(const chr::World& w, size_t i) {
+    const chr::Map& m = w.map;
+    if (i >= m.province.size()) return 0;
+    const size_t p = m.province[i];
+    if (p >= w.provinces.size()) return 0;
+    const chr::EntityId o = w.provinces[p].owner;
+    return o ? (int64_t)chr::id_serial(o) : 0;
+}
+Dictionary Chronicle::map_layers() const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::Map& m = w.map;
+    const size_t N = (size_t)m.w * m.h;
+    const bool v2 = !m.water.empty();
+    d["size"] = (int64_t)m.w;
+    d["cell_m"] = (double)m.cell_vox / 16.0;
+    d["generator"] = String(v2 ? "v2" : "classic");
+    PackedFloat32Array hm, tc, rf, fl;
+    PackedByteArray wa, bi, cls;
+    PackedInt32Array pr, re;
+    hm.resize((int64_t)N); wa.resize((int64_t)N); bi.resize((int64_t)N); cls.resize((int64_t)N); pr.resize((int64_t)N); re.resize((int64_t)N);
+    if (v2) { tc.resize((int64_t)N); rf.resize((int64_t)N); fl.resize((int64_t)N); }
+    for (size_t i = 0; i < N; ++i) {
+        cls.set((int64_t)i, m.biome[i]);
+        pr.set((int64_t)i, (int32_t)m.province[i]);
+        re.set((int64_t)i, (int32_t)realm_serial_of_cell(w, i));
+        if (v2) {
+            hm.set((int64_t)i, (float)m.elev[i] / 65536.0f);
+            tc.set((int64_t)i, (float)m.temp[i] / 65536.0f);
+            rf.set((int64_t)i, (float)m.rain[i] / 65536.0f);
+            fl.set((int64_t)i, m.water[i] == 3 ? (float)m.flow[i] : 0.0f);
+            wa.set((int64_t)i, m.water[i]);
+            bi.set((int64_t)i, m.rbiome[i]);
+        } else {
+            hm.set((int64_t)i, ((float)m.height[i] / 255.0f - (float)w.P.sea_level / 65536.0f) * 1000.0f);   // nominal: classic has no metres
+            wa.set((int64_t)i, m.biome[i] == chr::BC_WATER ? 1 : 0);
+            bi.set((int64_t)i, 255);
+        }
+    }
+    PackedStringArray ids;
+    for (auto& b : w.wd.biomes) ids.push_back(String(b.id.c_str()));
+    d["height_m"] = hm; d["water"] = wa; d["biome"] = bi; d["biome_ids"] = ids; d["biome_class"] = cls;
+    d["province"] = pr; d["realm"] = re;
+    if (v2) { d["temperature_c"] = tc; d["rainfall"] = rf; d["river_flow"] = fl; }
+    return d;
+}
+Dictionary Chronicle::cell_at(int64_t x_vox, int64_t z_vox) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::Map& m = w.map;
+    if (x_vox < 0 || z_vox < 0 || x_vox >= w.P.world_edge_vox || z_vox >= w.P.world_edge_vox) return d;
+    const size_t i = (size_t)m.cell_of((chr::i32)x_vox, (chr::i32)z_vox);
+    d["biome_class"] = (int64_t)m.biome[i];
+    d["province"] = (int64_t)m.province[i];
+    d["realm"] = realm_serial_of_cell(w, i);
+    if (!m.water.empty()) {
+        d["height_m"] = (double)m.elev[i] / 65536.0;
+        d["temperature_c"] = (double)m.temp[i] / 65536.0;
+        d["rainfall"] = (double)m.rain[i] / 65536.0;
+        d["water"] = (int64_t)m.water[i];
+        d["river_flow"] = m.water[i] == 3 ? (int64_t)m.flow[i] : (int64_t)0;
+        d["biome"] = m.rbiome[i] < w.wd.biomes.size() ? String(w.wd.biomes[m.rbiome[i]].id.c_str()) : String();
+    } else {
+        d["height_m"] = ((double)m.height[i] / 255.0 - (double)w.P.sea_level / 65536.0) * 1000.0;
+        d["water"] = (int64_t)(m.biome[i] == chr::BC_WATER ? 1 : 0);
+        d["biome"] = String();
+    }
+    return d;
+}
+
 Ref<Image> Chronicle::render_map(int64_t mode) const {
     if (!ok()) return Ref<Image>();
     const chr::World& w = ch_->world();
@@ -704,6 +809,14 @@ String Chronicle::get_site_descriptor_json(int64_t settlement_id) const {
     if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return String();
     chr::SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
     return S(chr::site_descriptor_json(w, d, tx));
+}
+// Worldgen lane v2: the settlement's site plan alone (realm-site-plan/1, RECORDS.md section 2), "null" on classic worlds.
+String Chronicle::get_site_plan_json(int64_t settlement_id) const {
+    if (!ok()) return String("null");
+    const chr::World& w = ch_->world();
+    chr::SiteDescriptor d;
+    if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return String("null");
+    return S(chr::site_plan_json(w, d));
 }
 Dictionary Chronicle::get_site_descriptor(int64_t settlement_id) const {
     Dictionary out;
@@ -877,10 +990,13 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("render_map", "mode"), &Chronicle::render_map);
     ClassDB::bind_method(D_METHOD("biome_raster"), &Chronicle::biome_raster);
     ClassDB::bind_method(D_METHOD("province_raster"), &Chronicle::province_raster);
+    ClassDB::bind_method(D_METHOD("map_layers"), &Chronicle::map_layers);
+    ClassDB::bind_method(D_METHOD("cell_at", "x_vox", "z_vox"), &Chronicle::cell_at);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
     ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
+    ClassDB::bind_method(D_METHOD("get_site_plan_json", "settlement_id"), &Chronicle::get_site_plan_json);
     ClassDB::bind_method(D_METHOD("player_join", "slot", "settlement_id", "adopt_person"), &Chronicle::player_join);
     ClassDB::bind_method(D_METHOD("player_leave", "slot", "client_seq"), &Chronicle::player_leave);
     ClassDB::bind_method(D_METHOD("submit", "actor_id", "slot", "op", "args", "client_seq"), &Chronicle::submit_command);

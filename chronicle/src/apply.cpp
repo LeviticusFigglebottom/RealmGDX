@@ -62,9 +62,11 @@ fx importance_of_death(const World& w, const Person& p) {
 } // namespace
 
 void apply_command(World& w, const Command& c, const i64* ext) {
-    if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
-    if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
-    if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
+    if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
+        if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
+        if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
+        if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
+    }
     switch (c.op) {
     case OP_NUDGE_TRAIT: {                            // journaled debug input (§16.3 divergence gate)
         EntityId pid = c.target;
@@ -239,6 +241,51 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); w.set_person_liege(k, nf.id); w.set_person_residence(k, capital); if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
             else w.faction(nf.id).heir = w.spawn_person(capital, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
         }
+        for (size_t i = 0; i < w.provinces.size(); ++i) if (w.provinces[i].owner == nf.id) w.appoint_governor(w.provinces[i].id, ev);
+        w.witness(ev);
+        w.queue_reaction(old, ev, RK_RESPOND_REVOLT);
+        return;
+    }
+    case OP_UPRISING: {                                           // v2: a town throws off its lord and stands free
+        const EntityId old = c.issuer, sid = c.target;
+        if (!faction_alive(w, old) || w.settlement(sid).owner != old || w.faction(old).capital == sid) return;
+        if (w.faction(old).settlements.size() < 2) return;
+        Faction nf;
+        nf.id = make_id(T_FACTION, w.factions.size() + 1);
+        nf.flags = FF_ALIVE; nf.created = w.tick; nf.kind = FK_REALM;
+        nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
+        nf.culture = w.settlement(sid).culture;
+        nf.parent_seed = w.faction(old).name_seed;
+        nf.legitimacy = F(40, 100); nf.cohesion = F(80, 100);
+        nf.capital = sid; nf.origin = old;
+        // The town's leader: its most famous free notable of the old allegiance, else a new one.
+        EntityId lid = 0; fx best = FX_MIN; const EntityId oldr = w.faction(old).leader, oldh = w.faction(old).heir;
+        w.each_settlement_living(sid, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.residence != sid || p.liege != old || p.id == oldr || p.id == oldh || p.role == ROLE_CHILD) return;
+            if (p.fame > best || (p.fame == best && p.id < lid)) { best = p.fame; lid = p.id; }
+        });
+        w.factions.push_back(nf);                                    // invalidates Faction refs
+        ++w.faction_gen;
+        if (!lid) lid = w.spawn_person(sid, nf.id, ROLE_NOBLE, 0, w.tick - 35 * TICKS_PER_YEAR);
+        w.faction(nf.id).leader = lid;
+        {   // Who led the rising decides what it founds: a governor or noble claimant founds a house of their own
+            // (a principality or duchy by name), a priest a holy see, the burghers a free city.
+            const Person& pl = w.person(lid);
+            Faction& n0 = w.faction(nf.id);
+            if (pl.office || pl.role == ROLE_NOBLE || pl.role == ROLE_HEIR) { n0.government = GOV_MONARCHY; n0.succession_law = SUCC_PRIMOGENITURE; n0.culture = pl.culture; }
+            else if (pl.role == ROLE_PRIEST) { n0.government = GOV_THEOCRACY; n0.succession_law = SUCC_ELECTIVE; }
+            else { n0.government = GOV_FREE_CITY; n0.succession_law = SUCC_ELECTIVE; }
+        }
+        w.faction(nf.id).lineage_seed = w.person(lid).lineage_seed;
+        EventId ev = w.emit(EK_REVOLT, sid, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, 0, 0,
+                            FXR(w.settlement(sid).population, std::max<u32>(1, w.realm_population(old))), FX_ONE, 1, 0);
+        w.set_settlement_owner(sid, nf.id, ev);
+        Person& lead = w.person(lid);
+        w.set_person_liege(lead, nf.id); lead.role = ROLE_RULER; lead.plot = 0;
+        w.faction(nf.id).heir = w.spawn_person(sid, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, lead.spouse);
+        Faction& o = w.faction(old);
+        o.claims.insert(std::lower_bound(o.claims.begin(), o.claims.end(), nf.id), nf.id);
+        o.legitimacy = fx_max(0, fx_sub(o.legitimacy, F(5, 100)));
         for (size_t i = 0; i < w.provinces.size(); ++i) if (w.provinces[i].owner == nf.id) w.appoint_governor(w.provinces[i].id, ev);
         w.witness(ev);
         w.queue_reaction(old, ev, RK_RESPOND_REVOLT);
@@ -519,6 +566,11 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
                             FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
         w.witness(ev);
+        if (w.P.gen_v2)                                       // v2: War.kind counts the towns taken in this war
+            for (EntityId x : {owner, loser})
+                if (faction_alive(w, x))
+                    for (auto& war : w.faction(x).wars)
+                        if (war.other == (x == owner ? loser : owner) && war.kind < 255) ++war.kind;
         w.set_settlement_owner(sid, owner, ev);
         Settlement& t = w.settlement(sid);
         Party& b = w.party(aid);
