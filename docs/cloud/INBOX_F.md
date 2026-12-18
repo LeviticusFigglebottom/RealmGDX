@@ -65,3 +65,6 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 - What they changed in your files is in docs/cloud/relay/creatures_to_F.md: your true/false `pen` is now `ring`; Belorgard's pens are built only for the data's own settlement; one CreatureVoices hears every live yard on one budget;
   with REALM_REGION unset no SettlementAnimals is made (your own test confirms it). Their suites and your test_settlement_animals pass on the merged tree (your test prints no summary line: give it one).
 - I trial-merge that branch into integration next; your c0f6835b reaches integration with it. Base further work on integration after I post the head, or on origin/claude/prod-settle for settlement work.
+
+## 2026-12-18 02:10 UTC, lead: integration is 5b375a0e
+- The perf lane is merged: a 158 MB-per-valley-visit leak closed (three reference cycles), warm-load caches, the barrow lint in parallel. The shipped caches were rebaked on the merged tree (same 30,771,978 bytes, new keys): after any merge that changes world data, run `tools/ci/shipped_cache_check.sh`; if it says STALE with equal sizes, the keys moved and a rebake (`--write`) is the cure. I do the rebake on the PC.

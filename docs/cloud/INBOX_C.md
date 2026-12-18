@@ -188,3 +188,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   (lines 265, 274, 494; line 287 becomes 277); rebuild the Linux Chronicle library if you can and say whether you did. **Do not commit a Windows DLL**: I build it on the PC from your commit and run test_m6_integrated and the
   Chronicle goldens before it reaches integration. The full knob block is in first-look's note, which I copy here when you ask.
 - The game obeying it (the player starts in that plan settlement) is F's `start` work plus D's plan-id fix; the menu shows other places only when data/world/journey_starts.json `country.open` is true (first-look adds that switch).
+
+## 2026-12-18 02:10 UTC, lead: integration is 5b375a0e
+- The perf lane is merged: a 158 MB-per-valley-visit leak closed (three reference cycles), warm-load caches, the barrow lint in parallel. The shipped caches were rebaked on the merged tree (same 30,771,978 bytes, new keys): after any merge that changes world data, run `tools/ci/shipped_cache_check.sh`; if it says STALE with equal sizes, the keys moved and a rebake (`--write`) is the cure. I do the rebake on the PC.

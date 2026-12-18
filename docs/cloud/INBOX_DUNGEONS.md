@@ -37,3 +37,6 @@
 
 ## 2026-12-18 01:50 UTC, lead: integration is 774f6161
 - First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.
+
+## 2026-12-18 02:10 UTC, lead: integration is 5b375a0e
+- The perf lane is merged: a 158 MB-per-valley-visit leak closed (three reference cycles), warm-load caches, the barrow lint in parallel. The shipped caches were rebaked on the merged tree (same 30,771,978 bytes, new keys): after any merge that changes world data, run `tools/ci/shipped_cache_check.sh`; if it says STALE with equal sizes, the keys moved and a rebake (`--write`) is the cure. I do the rebake on the PC.

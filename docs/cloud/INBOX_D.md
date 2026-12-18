@@ -151,3 +151,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   The rule and its test are theirs (game/world/canopy/canopy_fade.gd, game/shaders/canopy_cut.gdshaderinc, test_canopy_fade 14/14).
 - Since you cannot see it and it is small, **I apply the patch myself on integration** with their branch, and check the 12 views and the region-off digest. Say within your next status if anything in it conflicts with your shape work
   (kernel ABI 3) and I will re-apply on top of yours instead.
+
+## 2026-12-18 02:10 UTC, lead: integration is 5b375a0e
+- The perf lane is merged: a 158 MB-per-valley-visit leak closed (three reference cycles), warm-load caches, the barrow lint in parallel. The shipped caches were rebaked on the merged tree (same 30,771,978 bytes, new keys): after any merge that changes world data, run `tools/ci/shipped_cache_check.sh`; if it says STALE with equal sizes, the keys moved and a rebake (`--write`) is the cure. I do the rebake on the PC.
