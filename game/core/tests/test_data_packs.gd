@@ -1797,6 +1797,7 @@ func _test_sixth_session() -> void:
 	var data0 := Shipped.data_key()
 	var name0 := Shipped.file_name("field", "some|identity|7")
 	var terrain: Variant = core_biome.get("terrain")
+	_check(terrain is Dictionary and not (terrain as Dictionary).is_empty(), "sixth.terrain_block_exists", biome_rel)
 	if terrain is Dictionary and not (terrain as Dictionary).is_empty():
 		var tkey := String((terrain as Dictionary).keys()[0])
 		var tval: Variant = (terrain as Dictionary)[tkey]
@@ -1805,6 +1806,7 @@ func _test_sixth_session() -> void:
 			changed = float(tval) + 1.0
 		elif tval is String:
 			changed = String(tval) + "_pack"
+		_check(changed != tval, "sixth.terrain_value_changed", "%s = %s" % [tkey, str(tval)])
 		if changed != tval:
 			var tpack := _make_pack("sixth_terrain", "terrain_pack", {biome_rel: {"terrain": {tkey: changed}}})
 			DataPacks.configure({"pack_dirs": [tpack]})
