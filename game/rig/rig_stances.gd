@@ -126,13 +126,15 @@ const STANCES := {
 		# foot, head up with the blade's face to the side; the level two-handed hold is for guard and combat.
 		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF, l = _L_HANG},
 		rest_low = {gear_ik = _STAFF_PLANTED, r = _R_POLE_LOW, l = _L_HANG},   # under a low lintel: tipped forward
-		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0),
+		ready = {gear_ik = _TWO_HAND, hips = Vector3(0, -16, 0), torso = Vector3(2, -10, 0), head = Vector3(-2, 24, 0), feet = _FEET_GREAT,
 			# Port arms (the lead, 12-17: level across the hips it read as a stick): the rear fist before the right hip, the
 			# haft rising across the body at 45 degrees, the head out past the left shoulder where it shows from both sides
 			# (drawn to the turned body: aimed across a square chest, the head stood before the face and hid from behind).
 			r = {fist = Vector3(-1.50, 2.00, 5.50), fwd = Vector3(0.71, 0.69, -0.10), up = Vector3(-0.55, 0.47, -0.69), pole = Vector3(-1.00, -0.50, 0.00)}},
-		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0),
-			r = {fist = Vector3(-3.4, 5.8, 6.2), fwd = Vector3(0.98, 0.18, 0.08), up = Vector3(0.16, -0.52, -0.84), pole = Vector3(-0.30, -0.90, -0.30)}},
+		# Round nine (the lead: the haft lay level to the left in guard and read as a spear): port arms raised and pushed out,
+		# the haft rising 40 degrees across the chest so the head stands above the left shoulder.
+		block = {gear_ik = _TWO_HAND, torso = Vector3(0, 6, 0), feet = _FEET_GREAT,
+			r = {fist = Vector3(-1.60, 3.80, 6.40), fwd = Vector3(0.77, 0.63, 0.10), up = Vector3(-0.29, 0.49, -0.82), pole = Vector3(-1.00, -0.50, 0.00)}},
 	},
 	&"polearm": {
 		# Side-on, the point levelled at the foe across the forward hand.
@@ -430,7 +432,10 @@ const CLASS_ATTACKS := {
 	&"great_left_end": {hips = Vector3(0, -20, 0), torso = Vector3(10, -34, 0), head = Vector3(-6, 40, 0), hips_offset = Vector3(0, -0.35, 1.0), feet = Vector3(0.4, 3.8, 0),
 		r = {fist = Vector3(-3.4, 3.8, 5.6), fwd = Vector3(-0.81, -0.3, 0.51), up = Vector3(-0.58, 0.3, -0.75)}},
 	&"great_overhead_wind": {hips = Vector3(0, -12, 0), torso = Vector3(-10, -10, 0), head = Vector3(8, 14, 0), hips_offset = Vector3(0, -0.2, -0.5), feet = Vector3(0, -1.0, 0),
-		r = {fist = Vector3(-0.80, 7.80, 6.60), fwd = Vector3(-0.10, 0.55, -0.83), up = Vector3(-0.60, -0.70, -0.39)}},
+		# Round nine (the lead: the blade lay flat across the helmet through the held heavy): hoisted above the right brow,
+		# the point high and back over the right shoulder (55 degrees up), so the body's coil turns it behind the shoulder,
+		# not across the crown.
+		r = {fist = Vector3(-2.40, 7.80, 6.40), fwd = Vector3(-0.40, 0.82, -0.42), up = Vector3(-0.49, -0.57, -0.66)}},
 	&"great_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-4, 8, 0), hips_offset = Vector3(0, -0.25, 0.8), feet = Vector3(0.2, 3.0, 0),
 		r = {fist = Vector3(-1.8, 6.8, 6.4), fwd = Vector3(0, 0.6, 0.8), up = Vector3(-0.79, 0.49, -0.37)}},
 	&"great_overhead_end": {hips = Vector3(0, -6, 0), torso = Vector3(6, -6, 0), head = Vector3(-10, 8, 0), hips_offset = Vector3(0, -0.35, 1.0), feet = Vector3(0.4, 3.8, 0),
