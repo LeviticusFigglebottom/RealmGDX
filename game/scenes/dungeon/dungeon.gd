@@ -193,6 +193,16 @@ func _ready() -> void:
 
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
 ## or `--player-session` after `--`.
+## The name the vault's puzzles and traps write on the strip: in a player's session the created hero's own name
+## ("Delver Slot 0" read as a developer's label there); elsewhere (tests, tools) the old label, as their checks expect.
+func _delver_name() -> String:
+	if _player_session():
+		var cr: Variant = HeroLook.creator_for_slot(local_slot).get("name", "")
+		if cr is String and String(cr).strip_edges() != "":
+			return String(cr).strip_edges()
+	return "Delver Slot %d" % local_slot
+
+
 func _player_session() -> bool:
 	if player_session_override >= 0:
 		return player_session_override == 1   # set before the vault enters the tree (tests)
@@ -465,7 +475,7 @@ func _build_reliquary_bridge() -> void:
 	add_child(reliquary_bridge)
 	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, DungeonReliquaryBridge.DEFAULT_VAULT_NAME, null, _audio)
 	reliquary_bridge.register_slot(local_slot, 5001 + local_slot, {
-		"actor_name": "Delver Slot %d" % local_slot,
+		"actor_name": _delver_name(),
 		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
 	})
 	reliquary_bridge.panel_closed.connect(_on_reliquary_panel_closed)
@@ -570,7 +580,7 @@ func _hazards_build_warden() -> void:
 		"warden": w_pos,
 		"warden_voxel": w_xz,
 	}, DungeonHazardsWarden.DEFAULT_SEED, null, _audio, cfg.collision_enabled)
-	hazards_warden.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	hazards_warden.register_slot(local_slot, {"actor_name": _delver_name()})
 	hazards_warden.panel_closed.connect(_hazards_on_panel_closed)
 
 
@@ -674,7 +684,7 @@ func _alcove_build_sanctuary() -> void:
 		"stations": stations_w,
 		"station_voxels": stations_v,
 	}, DungeonAlchemyAlcove.DEFAULT_SEED, null, _audio, hazards_warden, cfg.collision_enabled)
-	alcove_sanctuary.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	alcove_sanctuary.register_slot(local_slot, {"actor_name": _delver_name()})
 	alcove_sanctuary.panel_closed.connect(_alcove_on_panel_closed)
 
 

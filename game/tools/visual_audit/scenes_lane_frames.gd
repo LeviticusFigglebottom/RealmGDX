@@ -869,6 +869,8 @@ func _vault_cut_ab(w: Node) -> void:
 	var cam2: Camera3D = hpc.get("cam")
 	var keep := cam2.global_transform
 	hpc.set("camera_override", true)
+	w.call("use_interior_view", null)
+	hpc.call(&"enter_interior", null)              # no view at all (the controller's own word, as on the way out)
 	await _frames(3)
 	cam2.global_transform = keep
 	await _frames(3)
@@ -883,6 +885,7 @@ func _vault_cut_ab(w: Node) -> void:
 	mg.shader = now_sh
 	await _frames(1)
 	await _save("vault_cut_05_off_now_b")
+	hpc.call(&"enter_interior", view)
 	hpc.set("camera_override", false)
 
 
