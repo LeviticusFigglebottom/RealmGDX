@@ -90,6 +90,9 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 		r.lo = lo
 		r.hi = lo + deep
 		r.exits = [Vector3i(lo.x + deep.x / 2, r.floor_y, lo.z + deep.z / 2)]
+		# Round nine: the barrow's stone, its host's walls (the grammar's ashlar is big flat blocks of one shade: a hand
+		# off the lens, in his own view, it read as grey placeholder panels with black lines).
+		r.wall_style = host.get("wall_style", &"cobble") if host.get("wall_style", &"ashlar") != &"ashlar" else &"cobble"
 
 	# Passages run between the same two walls; their width and their offset from the cell's centre line stay.
 	var mid_shift := {}

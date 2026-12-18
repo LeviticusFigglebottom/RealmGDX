@@ -58,7 +58,7 @@
         }
       ],
       "tells": [
-        "paw prints with claw marks in mud/snow (taiga tracks_persist keeps them for days)",
+        "paw prints with claw marks in mud or snow; in the cold woods they keep for days",
         "dusk howls answered from two directions"
       ],
       "marks": [
@@ -2747,7 +2747,7 @@
         }
       ],
       "tells": [
-        "a slumped skeleton whose head turns to follow you (SkeletonBuilder 'bones' action)",
+        "a slumped skeleton whose head turns to follow you",
         "rattling in the crypt"
       ],
       "marks": [
