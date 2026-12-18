@@ -331,6 +331,9 @@ and after each merge (`baseline.json` "raised" has every file and line):
   `barrow_halls.gd:241,271`), `boot` +2 (`game/scenes/dungeon/vault_fight.gd` bone-dust ramp), `pc_models` +1
   (`game/combat/dungeon_fight.gd` `steel`).
 - This lane's fixes since: 12,792 -> **12,773** (49, 50, 53, 54, two compiled-token lines marked).
+- `07954815` (merged at `79d3e4c5`): none. `502242af` (merged at `3f7bc90f`): **gated 12,773 -> 12,776** (+3, combat-feel
+  round eight: `dungeon_bestiary.gd:107` `skeleton_sword` gear id, `dungeon_occupants.gd:47` `goblin_tribe` rule, `interior_view.gd:58`
+  near-light colour; with 48), `boot` +7 (`inn_evening.gd`), `pc_models` +9 (`rig_view_stances.gd` stance rows by weapon id, with 47).
 
 | # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
 |---|---|---|---|---|---|

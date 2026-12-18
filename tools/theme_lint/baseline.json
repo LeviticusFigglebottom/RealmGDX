@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'); this lane's fixes 12773; 502242af brought +3 (12776, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -340,7 +340,7 @@
       "noun": 9
     },
     "game/world/dungeons/dungeon_bestiary.gd": {
-      "noun": 15,
+      "noun": 16,
       "palette": 5,
       "rule": 6
     },
@@ -349,7 +349,7 @@
       "rule": 17
     },
     "game/world/dungeons/dungeon_occupants.gd": {
-      "noun": 4
+      "noun": 5
     },
     "game/world/dungeons/mission_dungeon_builder.gd": {
       "noun": 2,
@@ -457,7 +457,7 @@
       "rule": 3
     },
     "game/world/interior_view.gd": {
-      "palette": 3
+      "palette": 4
     },
     "game/world/interiors/furniture_ops.gd": {
       "noun": 17,
@@ -741,6 +741,17 @@
   },
   "raised": [
     {
+      "at": "502242af (integration: prod-combat-feel 8d195e68 round eight, prod-combat-anim 07c5cf28 with prod-weapons 4aa299b4, prod-scenes 43995f26; merged into this lane at 3f7bc90f); 07954815 before it brought none",
+      "files": {
+        "game/scenes/inn/inn_evening.gd (report only)": "noun +7",
+        "game/world/dungeons/dungeon_bestiary.gd": "noun +1 (combat-feel: 'skeleton_sword' gear id in the skeleton_risen look row, line 107)",
+        "game/world/dungeons/dungeon_occupants.gd": "noun +1 ('goblin_tribe' site id in the hero-room rule, line 47)",
+        "game/world/interior_view.gd": "palette +1 (InteriorOwnView near light Color(1.0, 0.86, 0.70), line 58)",
+        "pc_models (report only)": "+9: rig/rig_view_stances.gd noun +7 (new, stance rows by weapon id), rig/figure/hand_mesh.gd noun +1 palette +1 (new), combat/combat_readiness.gd noun +1 (new), actors/player/rig_actor.gd noun +1, combat_feedback_vfx.gd palette -1, figure_body.gd rule -1 (4798 -> 4807)"
+      },
+      "why": "merged integration code, gated 12773 -> 12776 (+3, combat-feel, with findings 48 and 47); this lane adds none"
+    },
+    {
       "at": "abe8c832 (integration: prod-scenes 15ed0387 with combat-feel round six df3e5bfe/0b3f6782, vault fight dc4ecc62/3f477ccf, DungeonFight e455f4a4; merged into this lane at 93f8249d)",
       "files": {
         "game/combat/dungeon_fight.gd (pc_models, report only)": "new file (DungeonFight moved out of LivingValley): rule +1 ('steel')",
@@ -832,7 +843,7 @@
       "why": "merged integration code; owed (finding 38)"
     }
   ],
-  "total": 12773,
+  "total": 12776,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -919,9 +930,9 @@
     "game/world/dungeon_undercroft.gd": {"noun:potion": 1, "rule:iron": 2},
     "game/world/dungeons/barrow_halls.gd": {"noun:goblin": 3, "palette:color(0.30, 0.86, 0.80)": 1, "palette:color(0.56, 0.68, 0.95)": 1, "palette:color(0.58, 0.70, 0.96)": 1, "palette:color(1.0, 0.52, 0.20)": 2, "palette:color(1.0, 0.55, 0.22)": 1},
     "game/world/dungeons/dungeon_barrow_save.gd": {"noun:barrow": 9},
-    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 10, "noun:goblin": 3, "noun:mace": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.50, 0.40, 0.20)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
+    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 10, "noun:goblin": 3, "noun:mace": 1, "noun:sword": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.50, 0.40, 0.20)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
     "game/world/dungeons/dungeon_grammar.gd": {"noun:barracks": 4, "noun:bread": 1, "noun:crypt": 8, "rule:books": 1, "rule:brass": 3, "rule:gold": 2, "rule:iron": 11},
-    "game/world/dungeons/dungeon_occupants.gd": {"noun:barrow": 2, "noun:goblin": 2},
+    "game/world/dungeons/dungeon_occupants.gd": {"noun:barrow": 2, "noun:goblin": 3},
     "game/world/dungeons/mission_dungeon_builder.gd": {"noun:crypt": 1, "noun:goblin": 1, "rule:brass": 10, "rule:gold": 21, "rule:iron": 45},
     "game/world/dungeons/mission_graph.gd": {"noun:crypt": 7, "noun:goblin": 8, "rule:brass": 2, "rule:gold": 1, "rule:iron": 4},
     "game/world/dungeons/occupant_body.gd": {"noun:goblin": 4, "palette:color(0.0, 0.0, 0.0, 1.0 - smoothstep(0.)": 1, "palette:color(0.0, 0.0, 0.0, clampf((u - 0.4)": 1},
@@ -950,7 +961,7 @@
     "game/world/heraldry/heraldry_generator.gd": {"noun:goblin": 1, "palette:#101014": 1, "palette:#122e59": 1, "palette:#144224": 1, "palette:#1f4c8f": 1, "palette:#222228": 1, "palette:#23693c": 1, "palette:#241a12": 1, "palette:#26282c": 1, "palette:#30221a": 1, "palette:#356bba": 1, "palette:#358c54": 1, "palette:#383a3e": 1, "palette:#3a3a44": 1, "palette:#3c2c1e": 1, "palette:#3e2c1e": 1, "palette:#3e3a36": 1, "palette:#3f1647": 1, "palette:#4c3826": 1, "palette:#4c4844": 1, "palette:#4c4e54": 1, "palette:#524d46": 1, "palette:#5c5750": 1, "palette:#5e4630": 1, "palette:#5e5a54": 1, "palette:#662872": 1, "palette:#6d1414": 1, "palette:#6e6a62": 1, "palette:#7a7268": 1, "palette:#7e7a70": 1, "palette:#886420": 1, "palette:#8a3e99": 1, "palette:#8a8276": 1, "palette:#987216": 1, "palette:#9a9286": 1, "palette:#a49c8e": 1, "palette:#a67e1a": 1, "palette:#a82422": 1, "palette:#b4ac9a": 1, "palette:#b68a1e": 1, "palette:#b88c34": 1, "palette:#cf3c36": 1, "palette:#cfa22c": 1, "palette:#d8b050": 1, "palette:#e2b638": 1, "palette:#e4b838": 1, "palette:#ebd064": 1, "palette:#ece6d8": 1, "palette:#f8da72": 1, "palette:#fae07c": 1, "palette:#fcfaf2": 1, "palette:#ff8028": 1, "palette:#ffd468": 1, "rule:anvil": 7, "rule:brass": 2, "rule:copper": 1, "rule:crown": 6, "rule:gold": 9, "rule:heraldry": 7, "rule:iron": 11, "rule:silver": 2},
     "game/world/inn_rooms.gd": {"noun:potion": 2, "rule:books": 1, "rule:brass": 3, "rule:gold": 3, "rule:iron": 2},
     "game/world/innkeeper_builder.gd": {"noun:ale": 1, "rule:iron": 3},
-    "game/world/interior_view.gd": {"palette:color(0.66, 0.78, 1.0)": 1, "palette:color(1.0, 0.84, 0.68)": 1, "palette:color(1.0, 0.90, 0.78)": 1},
+    "game/world/interior_view.gd": {"palette:color(0.66, 0.78, 1.0)": 1, "palette:color(1.0, 0.84, 0.68)": 1, "palette:color(1.0, 0.86, 0.70)": 1, "palette:color(1.0, 0.90, 0.78)": 1},
     "game/world/interiors/furniture_ops.gd": {"noun:alchemist": 4, "noun:ale": 3, "noun:bread": 2, "noun:potion": 4, "noun:tavern": 4, "rule:anvil": 4, "rule:book": 8, "rule:brass": 27, "rule:forge": 4, "rule:gold": 22, "rule:iron": 30},
     "game/world/interiors/interior_kit_assembler.gd": {"noun:alchemist": 1, "noun:barracks": 5, "noun:chapel": 7, "noun:inn": 1, "noun:smithy": 6, "noun:tavern": 7, "rule:anvil": 1, "rule:forge": 5, "rule:ingot": 1, "rule:iron": 1, "rule:noble": 10, "rule:stained_glass": 2},
     "game/world/land_plan/land_plan.gd": {"noun:ale": 1, "noun:bread": 1, "palette:#3e6e22": 1, "palette:#4c8028": 1, "palette:#5c9230": 1, "palette:#686258": 1, "palette:#7a756c": 1, "palette:#8c867a": 1, "palette:#a88a3a": 1, "palette:#b0903e": 1, "palette:#c4382a": 1, "palette:#c4a44a": 1, "palette:#c4a44c": 1, "palette:#cbc2b0": 1, "palette:#d4b65a": 1, "palette:#d85038": 1, "palette:#d8bc5c": 1, "palette:#dcd4c4": 1, "palette:#e0a836": 1, "palette:#ece6d8": 1, "rule:parish": 1},
