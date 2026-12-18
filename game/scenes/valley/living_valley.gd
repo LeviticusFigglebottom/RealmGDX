@@ -2494,6 +2494,9 @@ func interact_candidates() -> Array:
 	if door.at_door(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
+	if arrivals != null:
+		out.append_array(arrivals.interact_candidates(pos))
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2556,6 +2559,8 @@ func interact_prompt() -> String:
 			return "[E] The tithe granary"
 		"deeds_stall":
 			return "[E] Trade at the stall"
+		"realm_arrival":
+			return RealmArrivalsView.prompt_for(t)
 	return ""
 
 
@@ -2608,6 +2613,9 @@ func use_interact_target(t: Dictionary) -> bool:
 		"deeds_stall":
 			_deeds_presenter().open_stall(int(t.ref))
 			return true
+		"realm_arrival":
+			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+			return arr != null and arr.interact(String(t.ref))
 	return false
 
 

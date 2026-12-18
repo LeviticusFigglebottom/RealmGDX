@@ -14,7 +14,8 @@ extends RefCounted
 ##                some hurt, some not at all (people_rng from the army id and raise tick; `politics.levy_*` rates),
 ##                with names, and a grief rumour for the fallen.
 ##   c. REFUGEES  a settlement within reach captured, sacked, besieged or starving: a notice and a rumour that its
-##                people are on the road to the valley. NOTICE ONLY: no extra bodies are drawn in the square.
+##                people are on the road to the valley; RealmCollectors.refugees_arrive puts named refugees on the
+##                road (RealmArrivalsView draws them walking to the green).
 ##   d. REFRESH   the boot-time snapshots of realm state are brought up to date in place (FactionLedger rulers,
 ##                capitals and owners; the M5 density director's famine/siege stress; the mercenary board's wars,
 ##                owners and sieges), never rebuilt (rebuilding would drop motions, contracts and quests).
@@ -390,6 +391,10 @@ func _refugees(hid: String, tpl: String, vars: Dictionary, from_sid: int, now: i
 		_notify(slot, "event.Refugees", text, valley_sid, now, 0.55)
 		_rumour(slot, "realm_" + hid, text, valley_sid, now)
 	_log(hid, "refugees", title, text, now, 0, {"from": from_sid})
+	# Part 3: the refugees walk in, named (RealmCollectors; the bodies are RealmArrivalsView's).
+	var rc := RealmCollectors.of(session)
+	if rc != null:
+		rc.refugees_arrive(hid, tpl, from_sid, vars, now)
 	return 1
 
 

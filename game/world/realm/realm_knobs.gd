@@ -16,6 +16,12 @@ const BATTLE_SLICE_MIN := "politics.battle_slice_min"
 const BATTLE_SLICE_MAX := "politics.battle_slice_max"
 const BATTLE_MEET_KM := "politics.battle_meet_km"
 const BATTLE_LEAVE_M := "politics.battle_leave_m"
+const TITHE_EVERY_DAYS := "politics.tithe_every_days"
+const TITHE_WAR_BP := "politics.tithe_war_bp"
+const TOLL_BASE_CP := "politics.toll_base_cp"
+const TOLL_MAX_CP := "politics.toll_max_cp"
+const REFUGEE_WALKERS_MAX := "politics.refugee_walkers_max"
+const REFUGEE_FOOD_BP := "politics.refugee_food_bp"
 
 const FALLBACK := {
 	NEWS_FLOOR_REALM: 0.15,
@@ -29,6 +35,12 @@ const FALLBACK := {
 	BATTLE_SLICE_MAX: 30,
 	BATTLE_MEET_KM: 2.5,
 	BATTLE_LEAVE_M: 70.0,
+	TITHE_EVERY_DAYS: 7,
+	TITHE_WAR_BP: 150,
+	TOLL_BASE_CP: 3,
+	TOLL_MAX_CP: 30,
+	REFUGEE_WALKERS_MAX: 3,
+	REFUGEE_FOOD_BP: 400,
 }
 
 static var _defaults: Dictionary = {}
