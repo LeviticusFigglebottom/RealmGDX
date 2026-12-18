@@ -101,3 +101,43 @@ the walker got 1.1 m in. So the moved table is not proven by the walk. The doors
 Gates this round: settlement planner 18/18, looks 10/10, places 8/8, doors 28/28, build 8/8, dress PASS; datalint 0;
 raw_rng_lint 0; shipped caches the same 14 contents. Not rerun: region safety, pages and sites, because nothing in the
 pager or block code changed.
+
+## Round four (December 18)
+
+Orders: wattle as a woven hurdle, a name board everywhere, compact hamlets (mean radius 30 m, worst 38 m over seeds
+1-8), steps at region inn doors so the Fenothas walk passes, keys compatible with the worldgen `plan` input.
+
+Done (commits e74f6460, the merge of integration 4881c47a as 19ed0fe7, 679274ce):
+- Wattle (`DressProps.wattle`, cache key `wattle2`): eight horizontal courses woven round two oak stakes, in the
+  planks' browns, 1.13 m, the same height as a rail fence post (the dress test checks it). Collision 1.1 m.
+- Name board: if no spot by the arrival is clear, it goes on the verge of the arrival street, 2-4 m off its edge
+  (`_entrance`, with a `_level` check). The audit wants exactly one board per settlement reading its name; planted
+  faults: no board standing, a board with another name.
+- Planner knobs in `plots` (settle lane, marked in F's file; absent = as before): `yard_at` "behind", `round_centre`,
+  `arm_start_m`, `side_cursors` (each side of a street its own cursor), `arms_by_count` (arms grow with the place's
+  plot count). After the merge: a landmark or work that meets a neighbour slides twice the retry step, the head's
+  patience grows with the sides past four, and the fishery is never farther from the water than the centre.
+- Region doors: `RegionSites.door_ramp` puts a collision-only ramp from each dressed structure's sill to the ground.
+  The cottage grammar keeps 2 m clear inside the front door (`door_clear`, region only), and the M4 tavern's front
+  table and stools move off the door lane (region only). The doors test checks every inn's way 0.8 m past the inside
+  step at knee and hip height.
+- Front fences leave the straight way from the step to the street open; small plots get small things by the walls.
+
+Numbers (`settlement_extent.gd`, seeds 1-8, merged tree): mean built radius 38.0 m, worst 50.1 m (round three 40.8
+and 52.1). By kind: green 32.7 m mean (worst 34.6), street 39.6 m, cross 42.8 m. The street and cross places with 8
+or more buildings reach 44-50 m, because the arms lengthen with the plot count. The target is not met for those.
+
+Gates on the merged tree: planner 20/20, looks 10/10, places 8/8, build 8/8, dress PASS, region_sites PASS;
+datalint 0, raw_rng_lint 0, input_lint --strict-raw 0. Doors 29/30: seed 1 hamlet_1_b4's straight way to the
+street is blocked 1.7 m out by its own cottage (a forward wing or porch beside the door); diagnosis in progress.
+
+### Where I stopped (keep current)
+
+- Branch tip 679274ce, pushed. Uncommitted: nothing that matters (.userdata only).
+- Running or owed: the doors diagnostic (straight out 2.5 m, then to the street); photos `.userdata/r4c`
+  (`bash .userdata/shots_all.sh r4c`); then the walk (`bash .userdata/walk.sh`, out walk_r4b → set a new out dir)
+  and sheets: aerials before (`.userdata/r4/*f_above*`, round-three tree) and after (r4c), wattle (`w_wattle`), boards
+  (`n_board`). Then the shipped-cache check (region off byte-equal) and the hand-back.
+- Walk status before the merge: the player climbs the ramp and gets inside (y 10.4) but stops 0.8 m short of the goal
+  point. The M4 tavern's front table and stools moved this round (voxel probe: the lane straight in is clear for 14
+  voxels); not yet proven with the walk.
