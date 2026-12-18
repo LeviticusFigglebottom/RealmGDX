@@ -43,7 +43,10 @@ public:
     std::string canonical_text() const;               // sorted key=value lines, scope world only (save header, KNOB)
     const std::vector<std::string>& missing() const { return missing_; }
     std::string preset_id;
+    // <schema dir>/.. : where the registries live (data/biomes, data/cultures, data/structures). Not a knob.
+    const std::string& data_dir() const { return data_dir_; }
 private:
+    std::string data_dir_;
     bool load_schema(const std::string& schema_path, std::string& err);
     bool assign(const std::string& key, const json::Value& v, std::string& err, bool from_preset = false, bool from_save = false);
     std::vector<json::Value> values_;                 // [kKnobCount]

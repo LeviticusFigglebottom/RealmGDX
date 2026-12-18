@@ -110,6 +110,8 @@ enum Op : u16 {
     OP_SITUATION_OPEN,
     OP_SITUATION_TICK,
     OP_SITUATION_CLOSE,
+    // Worldgen lane v2 politics (append-only; only world.generator=v2 emits it).
+    OP_UPRISING,
     // Player directives (P5 leader verbs; SIM_CONTRACT §20.2): target faction, a0 DirectiveKind, a1 target settlement.
     OP_P_DIRECTIVE,
     // Instanced battle (GAME_PLAN §4.5; SIM_CONTRACT §20.9): target = the player's side's army, a0 = the enemy army,

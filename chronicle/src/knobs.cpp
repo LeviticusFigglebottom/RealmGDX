@@ -478,6 +478,7 @@ bool Knobs::load_resolved(const std::string& schema_path, const std::string& tex
 bool Knobs::load_schema(const std::string& schema_path, std::string& err) {
     json::Value schema;
     if (!load_json(schema_path, schema, err)) return false;
+    data_dir_ = dir_of(schema_path) + "/..";
     const json::Value* knobs = schema.get("knobs");
     if (!knobs || knobs->type != json::Value::Arr) { err = "schema has no knobs[]"; return false; }
     values_.assign(kKnobCount, json::Value());

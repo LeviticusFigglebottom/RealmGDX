@@ -93,6 +93,30 @@ func _run() -> void:
 	else:
 		_ok("interact", false, "no safe spot by the altar")
 	_ok("no_mannequins", d.get_node_or_null(^"ScaleFigure_0") == null, "no scale figures in a player's session")
+
+	# trap_words (round eleven): a trap that catches him says so in plain words with his name, no slot label, no HP,
+	# no brackets; a bare re-registration of the slot (the warden does one on every step) keeps his name.
+	var hw: Node = d.get("hazards_warden")
+	var line := ""
+	if hw != null:
+		hw.call("register_slot", 0)
+		var sim: LockpickTrapStealthSim = hw.get("stealth_sim")
+		var tid := String(DungeonHazardsWarden.TRAP_ORDER[0])
+		var res: Dictionary = sim.trigger_trap(0, tid)
+		for rec: Dictionary in sim.get_caption_log(0):
+			if String(rec.caption_text).contains("catches") or String(rec.caption_text).contains(" Slot "):
+				line = String(rec.caption_text)
+		var shown := CaptionStrip._format_caption_text(line, "", true, SoundBank.BUS_SFX, false)
+		_ok("trap_words", bool(res.get("ok", false)) and line.contains("Test") and not line.contains("Slot")
+			and not line.contains("HP") and shown == line,
+			"the trap's caption reads '%s' (shown as '%s')" % [line, shown])
+	else:
+		_ok("trap_words", false, "no hazards warden in the vault")
+	# planted: a slot label is never shown; a sound caption is still a bracketed tag.
+	_ok("trap_words_planted", LockpickTrapStealthSim.caption_name("Delver Slot 0") == "the delver"
+		and CaptionStrip._format_caption_text("Rain on the roof", "", true, SoundBank.BUS_SFX, false) == "[Rain on the roof]"
+		and CaptionStrip._format_caption_text("Delver Slot 0 suffers trap impact (-22 HP)", "", true, SoundBank.BUS_SFX, false).begins_with("["),
+		"'Delver Slot 0' is called '%s'; a sound tag and the old line are still bracketed" % LockpickTrapStealthSim.caption_name("Delver Slot 0"))
 	_finish()
 
 

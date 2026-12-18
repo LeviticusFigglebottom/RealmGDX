@@ -2,7 +2,7 @@ extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
 ##   - InputBinder (131 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
 ##   - ClientPrefsStore (43 prefs: 37 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
-##   - M6SchemaConfig (275 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
+##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
 ##   - MainMenu scene (UiSkin neutral + hearthfolk, Continue/Load .rlmsav, New Game wizard -> start_world,
 ##     Settings data-driven UI, live CREDITS.md, Quit)
@@ -255,7 +255,7 @@ func _test_client_prefs_store() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T3: M6SchemaConfig (275 knobs, 6 presets, dynamic knob, GameSession parity, Forecast)
+# T3: M6SchemaConfig (276 knobs, 6 presets, dynamic knob, GameSession parity, Forecast)
 # ------------------------------------------------------------------------------
 
 func _schema_file_knob_count() -> int:
@@ -276,7 +276,7 @@ func _test_schema_config() -> void:
 	_check(int(lr["group_count"]) == 25, "schema_25_groups", "got %d" % int(lr["group_count"]))
 	_check(int(lr["preset_count"]) == 6, "schema_6_presets", "got %d" % int(lr["preset_count"]))
 
-	# Dynamic UI widget coverage: 275/275 + 276th dynamic knob
+	# Dynamic UI widget coverage: 276/276 + 277th dynamic knob
 	var host := Control.new()
 	root.add_child(host)
 	var ui := cfg.build_ui(host, {"default_tier": "basic"})

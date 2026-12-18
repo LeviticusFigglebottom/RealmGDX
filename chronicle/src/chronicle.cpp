@@ -36,6 +36,7 @@ bool Chronicle::create(const Knobs& knobs, u64 seed) {
     cached_sett_n_ = 0;
     notable_cache_.fac_gen = 0;
     resolve_params(w_, knobs, seed);
+    if (!w_.wd_error.empty()) return false;          // v2 host data missing: refuse rather than fall back
     resolve_directive_params(w_, knobs);              // players.cpp (staged politics.directive_* knobs)
     generate_world(w_);
     w_.next_tick = 0;

@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 309 knobs: 29 basic, 249 advanced and 31 hidden (29 flagged *live*, changeable during play). By scope: 264 world, 35 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 310 knobs: 29 basic, 250 advanced and 31 hidden (29 flagged *live*, changeable during play). By scope: 265 world, 35 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -274,6 +274,7 @@ Map size, shape, terrain and climate.
 | `world.dungeon_density` | float | 0.0..4.0 (tested 0.3..2.5) | `1.0` | basic | worldgen, content.dungeon | worldgen.poi | Dungeons and lairs per km^2 relative to default (~3.75/km^2). |
 | `world.poi_density` | float | 0.0..4.0 (tested 0.3..2.5) | `1.0` | advanced | worldgen, content.poi | worldgen.poi | Biome POI table draw rate (all POIs). |
 | `world.province_scale` | float | 0.25..4.0 (tested 0.5..2.0) | `1.0` | advanced | worldgen, chronicle.politics | worldgen.provinces | Average province size multiplier (more = fewer, larger provinces). |
+| `world.generator` | enum | classic \| v2 | `"classic"` | advanced | worldgen, terrain_fn | - | Which world generator Chronicle runs. classic = the M1 map (6 biome classes, fbm height, sea on one fixed side). v2 = the worldgen-lane map: landmass shaped from the seed, ridges and valleys, temperature and rainfall, rivers by flow and lakes, registry biomes chosen by climate envelopes (data/biomes), and everything built on it. The default flips to v2 once its pictures are approved (docs/prod/worldgen/AUDIT.md). |
 
 ### Biomes (`biomes`)
 
