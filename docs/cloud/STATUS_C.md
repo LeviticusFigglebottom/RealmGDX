@@ -11,7 +11,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | eba1fef7 | **READY** (merged `07954815`) | p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, m6_integrated 17996/0, Chronicle goldens 6/6 (Linux), data_tools 55/55, overhaul 0 | none |
+| c-integ-fix | `claude/cloud-c-integ-fix` | 500868b6 | **READY** (merged `6453f306`) | m6_integrated 18034/0, validator 28/28, p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, Chronicle goldens 6/6, data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
 | c-theme | `claude/cloud-c-theme` | 57294d53 | **READY** (merged `c8ac3ee2`) | theme lint 0 errors (gate 12,810), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 56/56, fantasy digest 4/4, quests digest unchanged; shipped cache STALE by keys only (rebake needed) | none |
@@ -403,3 +403,21 @@ INBOX_C "~10:30 ET" read (integration `6453f306`; the PC lead role passes to a n
 worldgen bridge); **packs** in `docs/FORK_DRIFT.md` only. Those three lanes are merging `6453f306` and rerunning their gates now;
 their READY entries above stand for the heads named in them until each posts a new commit here. Merge note: integ-fix and config
 both edit `schema.json` and `test_m6_integrated.gd`; config will trial-merge integ-fix on top and report.
+
+### 2026-12-18 15:25 UTC: READY c-integ-fix, again, on 6453f306 (supersedes the 10:35 commit)
+**Branch `claude/cloud-c-integ-fix`, commit `500868b6`, merged integration `eaaf71f4` (7094e32e) and `6453f306` (42091d2e).**
+- **`start.place` is now knob id 276** (277 knobs): the worldgen lane's `world.generator` took 275 and ids are append-only.
+  `knob_ids.h` and `CONFIG_SCHEMA.md` regenerated; test_m6_integrated expects 277 (the dynamic knob is the 278th); `schema_config.gd`
+  and `test_live_play_fixes_b` (a count in a banned-text list) updated. **Build the Windows DLL from `42091d2e` or later, not
+  `c730698a`** (that one still has id 275).
+- `79fb4214` fixes two failures the `eaaf71f4` merge brought in: P4-06 9/10 (`unranged=2`: the new `Occupants_skeleton_mailed` and
+  `Occupants_skeleton_ragged` crowds now get the barrow's draw range in `DungeonBestiary._build_visuals`, one line), and
+  `test_config_validator_and_calendar_hud` G01 still expecting 40 prefs (now 43/37, the same line as c-config, so they merge clean).
+- Trial merge of c-config `56ebff07` on top (not pushed): two conflicts with a known fix: in `schema.json` keep config's lines
+  (including `"reach": "chronicle"` on `world.generator`) and append `start.place` with `"reach": "pending"` and a `reach_waits_on`
+  line; in `test_m6_integrated.gd` take config's `offered_keys()` form for two widget counts. Then `knob_ids.h` regenerates
+  unchanged and data_tools passes 57/57. Steps in the lane README.
+- Gates on `42091d2e` (Linux Chronicle rebuilt from the branch): test_m6_integrated 18034 passed 0 failed, validator 28/28,
+  p6b 11/11, p4 10/10, ws7 57/57, captain notice 8/8, step0 509/509, test_valley_region_on and test_settlement_start pass,
+  Chronicle goldens 6/6 (on integration's new values), m4_regressions pass (no unworded event), data_tools 55/55, overhaul exit 0.
+- Added shared files: `dungeon_bestiary.gd` (one line), the validator suite, `test_live_play_fixes_b.gd`. No DLL committed.
