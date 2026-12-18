@@ -149,6 +149,7 @@ func _snapshot() -> Dictionary:
 	out["settlement_homes"] = str([HamletThemeT.settlement_types("homes"), HamletThemeT.settlement_types("rich_homes"),
 		HamletThemeT.settlement_types("poor_drop")])
 	out["settlement_lodging_kinds"] = str(HamletThemeT.settlement_types("lodging_kinds"))
+	out["gather_halls"] = str(HamletThemeT.building_group("gather_hall"))
 	return out
 
 
@@ -178,6 +179,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy words for the chronicle's unworded event kinds unchanged (%s)" % fan["prose_kind_25"])
 	_check(fan["settlement_inn"] == "tavern" and fan["settlement_homes"] == str([["cottage"], ["townhouse"], ["townhouse", "shop_house"]]),
 		"fantasy settlement types unchanged (lodging tavern, homes cottage, rich townhouse, poor drops townhouse and shop_house)")
+	_check(fan["gather_halls"] == str(["tavern", "tavern_hall", "longhouse"]), "fantasy dusk gathering halls unchanged")
 	_check(fan["settlement_lodging_kinds"] == str(["tavern", "inn", "wayside_inn"]), "fantasy plan lodging kinds unchanged (tavern, inn, wayside_inn)")
 	_check(fan["due_day"] == "12th of Snowend, Year 0" and fan["calendar_tick"] == "Day 2 of Firstthaw, Year 1",
 		"fantasy month names in chronicle dates unchanged (%s; %s)" % [fan["due_day"], fan["calendar_tick"]])
@@ -211,6 +213,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: ChronicleFormat words for unworded event kinds come from the theme (%s)" % pre["prose_kind_25"])
 	_check(pre["settlement_inn"] == "guest_hut" and pre["settlement_homes"] == str([["pit_dwelling"], ["hide_lodge"], ["hide_lodge"]]),
 		"stub theme: SettlementPlanner's rule-added building types come from the theme")
+	_check(pre["gather_halls"] == str(["fire_lodge"]), "stub theme: HamletSchedule's gathering halls come from the theme")
 	_check(pre["settlement_lodging_kinds"] == str(["guest_hut"]), "stub theme: SettlementPlanner's lodging kinds come from the theme")
 	_check(pre["due_day"] == "12th of Crust Moon, Year 0" and pre["calendar_tick"] == "Day 2 of Melt Moon, Year 1",
 		"stub theme: ChronicleFormat month names come from the theme")
@@ -375,7 +378,7 @@ func _moved_table_output() -> Array[String]:
 	for g: String in ["cottage", "spouse", "rank_up", "bench", "shrine_keeper"]:
 		for r: Variant in HamletThemeT.resident_roles(g):
 			out.append(String(r))
-	for g: String in ["smith", "merchant", "farm", "workplace", "workplace_first", "notable_home_fallback"]:
+	for g: String in ["smith", "merchant", "farm", "workplace", "workplace_first", "notable_home_fallback", "gather_hall"]:
 		for t: Variant in HamletThemeT.building_group(g):
 			out.append(String(t))
 	var fa := StructureRegistry.furnish_archetypes()

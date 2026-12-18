@@ -30,7 +30,8 @@ const GATHER_CELL_CAP := 4
 ## stalls cannot all fill (round eleven).
 const GATHER_AREA := 128
 const GATHER_AREA_CAP := 8
-const GATHER_HALLS := ["tavern", "tavern_hall", "longhouse"]
+## The halls a dusk gathering fills (several steps in, not a doorstep): building_groups "gather_hall" in the theme's
+## structures/hamlet_roles.json (HamletTheme.building_in; docs/prod/theme/AUDIT.md finding 57).
 ## Where each trade works, in order of preference ("yard" = any farmstead or craft yard).
 ## Which trades work where (role -> site kinds in order) is theme data: hamlet_roles.json "work_order"
 ## (HamletTheme.work_order); a role it does not list uses WORK_ORDER_DEFAULT.
@@ -686,13 +687,13 @@ static func _build_market_pool(hamlet: Dictionary, nav: VoxelNav, well_rec: Dict
 		var info: Dictionary = rec.get("info", {})
 		var door_v: Vector3i = info.get("street", Vector3i.ZERO)
 		var face := Vector3(float(door_v.x) + 0.5, float(door_v.y), float(door_v.z) + 0.5)
-		var n_steps := 4 if btype in GATHER_HALLS else 1
+		var n_steps := 4 if _HamletTheme.building_in("gather_hall", btype) else 1
 		for v in n_steps:
 			var dp := HamletNav.pick_exterior_stand(nav, rec, hub, v + 1, agent, used_pts, min_sep, avoid_rects)
 			if dp == Vector3.INF:
 				continue
 			used_pts.append(dp)
-			pool.append({label = "hall" if btype in GATHER_HALLS else "doorstep", slot = int(rec.get("slot", 0)), pos = dp,
+			pool.append({label = "hall" if _HamletTheme.building_in("gather_hall", btype) else "doorstep", slot = int(rec.get("slot", 0)), pos = dp,
 					face_target = face, sitting = false, seat_h = 0.0})
 
 	# 2. Active market stalls: customer stands cleanly outside stall_rects.grow(6), facing the counter!
