@@ -257,7 +257,9 @@ $godotSuites = @(
     @{ Name = "test_hardship_imprint"; Script = "res://people/tests/test_hardship_imprint.gd" },
     @{ Name = "test_balance_telemetry"; Script = "res://core/tests/test_balance_telemetry.gd" },
     @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
-    @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" }
+    @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" },
+    # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
+    @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" }
 )
 
 if ($Profile -eq "full") {
