@@ -103,6 +103,18 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 						v.append("EDGE_CUTS_ROOM:%s:%s" % [e.id, rid])
 			if int(e.w) < 20 or int(e.h) < 32:
 				v.append("EDGE_TOO_SMALL:%s:%dx%d" % [e.id, int(e.w), int(e.h)])
+		# corridors of different edges keep (w_a + w_b) / 2 + min_rock apart but where both end at one room's wall
+		var rects := {}
+		for rid: String in ids:
+			var r: Dictionary = L.rooms[rid]
+			rects[rid] = Rect2i((r.lo as Vector3i).x, (r.lo as Vector3i).z, (r.hi as Vector3i).x - (r.lo as Vector3i).x, (r.hi as Vector3i).z - (r.lo as Vector3i).z)
+		var es: Array = L.edges
+		for i in es.size():
+			var e1: Dictionary = es[i]
+			for j in range(i + 1, es.size()):
+				var e2: Dictionary = es[j]
+				if SiteLayouts.corridors_clash(e1.path, int(e1.w), String(e1.a), String(e1.b), e2.path, int(e2.w), String(e2.a), String(e2.b), rects, int(geo.get("min_rock", 10))):
+					v.append("CORRIDORS_TOO_CLOSE:%s:%s" % [e1.id, e2.id])
 	# 6. counts by tier
 	var tiers: Dictionary = RU.get("tiers", {})
 	var tr: Dictionary = tiers.get(str(int(plan.tier)), {})

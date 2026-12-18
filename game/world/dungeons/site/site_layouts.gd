@@ -65,6 +65,9 @@ class Lay extends RefCounted:
 	var max_cells := 8                    # grid cells per axis that fit geometry.max_level_xz at this pitch
 	var blocked := {}                     # Vector2i -> true: cells kept as solid rock (a lattice's cut-away footprint)
 	var next_id := 0
+	var laid: Array = []                  # corridors laid so far in finish(): [{path, w, a, b}]
+	var room_rects := {}                  # id -> Rect2i (xz of the room box)
+	var min_rock := 10
 
 	func _init(c: Dictionary) -> void:
 		ctx = c
@@ -74,6 +77,7 @@ class Lay extends RefCounted:
 		pitch = int(K.get("pitch", 80))
 		var geo: Dictionary = c.get("geo", {})
 		margin = int(geo.get("margin", 12))
+		min_rock = int(geo.get("min_rock", 10))
 		size_y = int(geo.get("level_height", 128))
 		floors = (K.get("floors", [24]) as Array).duplicate()
 		ceil_rng = K.get("ceil", [44, 56])
@@ -528,6 +532,8 @@ class Lay extends RefCounted:
 				# the tomb, the throne, the great den: the room fills its cells
 				hx = maxi(hx, hx_max - R.i(0, 6))
 				hz = maxi(hz, hz_max - R.i(0, 6))
+			if String(r.shape) in ["round", "octagon", "tower"] and b.size.x != b.size.y:
+				r.shape = "rect"          # a long block keeps its length: a round room in it would be a closet
 			if String(r.shape) in ["round", "octagon", "tower"]:
 				hx = mini(hx, hz)
 				hz = hx
@@ -553,10 +559,55 @@ class Lay extends RefCounted:
 		# 3. corridors
 		var out_edges: Array = []
 		var k := 0
-		for e: Dictionary in edges:
-			var p := _path(by_id[e.a], by_id[e.b], e)
+		laid = []
+		room_rects = {}
+		for r: Dictionary in rooms:
+			var lo: Vector3i = r.lo
+			var hi: Vector3i = r.hi
+			room_rects[r.id] = Rect2i(lo.x, lo.z, hi.x - lo.x, hi.z - lo.z)
+		# tree edges are laid first (they must have a corridor), loops fit round them; then corridors that still
+		# run too close to another are laid again round everything else, a loop with no clear line is left out,
+		# and a tree edge with none is replaced by another way into the rooms it served
+		var paths := {}
+		for pass_loop: bool in [false, true]:
+			for ei in edges.size():
+				var e: Dictionary = edges[ei]
+				if bool(e.loop) != pass_loop:
+					continue
+				var p := _path(by_id[e.a], by_id[e.b], e)
+				paths[ei] = p
+				if not p.is_empty():
+					laid.append({ei = ei, path = p.path, w = int(e.get("w", p.w)), a = String(e.a), b = String(e.b)})
+		for rnd in 3:
+			var any := false
+			for ei in edges.size():
+				if not _clashes(ei):
+					continue
+				any = true
+				var e: Dictionary = edges[ei]
+				var keep: Dictionary = paths[ei]
+				_unlay(ei)
+				var e2 := e.duplicate()
+				e2["w"] = int(e.get("w", keep.w))
+				var c := _path(by_id[e.a], by_id[e.b], e2, true)
+				if not c.is_empty():
+					paths[ei] = c
+				elif bool(e.loop) or rnd == 2:
+					paths[ei] = {} if bool(e.loop) else keep
+				else:
+					paths[ei] = keep
+				if not (paths[ei] as Dictionary).is_empty():
+					laid.append({ei = ei, path = paths[ei].path, w = int(e2.w), a = String(e.a), b = String(e.b)})
+			if not any:
+				break
+		for ei in edges.size():
+			if not bool(edges[ei].loop) and not (paths[ei] as Dictionary).is_empty() and _clashes(ei):
+				_reconnect(ei, paths)
+		for ei in edges.size():
+			var e: Dictionary = edges[ei]
+			var p: Dictionary = paths.get(ei, {})
 			if p.is_empty():
-				if bool(e.loop):
+				if bool(e.loop) or bool(e.get("drop", false)):
 					continue
 				push_error("SiteLayouts: no corridor for tree edge %s-%s" % [e.a, e.b])
 				continue
@@ -652,12 +703,138 @@ class Lay extends RefCounted:
 		r.hi = hi
 
 	## Corridor centreline from a's wall to b's wall: straight when the door spans overlap, else a Z jog in the gap.
-	## A floor change rides on the straight run as a stair (rise 4 per going 6, 6-voxel landings).
-	func _path(a: Dictionary, b: Dictionary, e: Dictionary) -> Dictionary:
+	## A floor change rides on the straight run as a stair (rise 4 per going 6, 6-voxel landings). Corridors of
+	## different edges keep apart (SiteLayouts.corridors_clash): when the first choice would run within
+	## (w_a + w_b) / 2 + min_rock of a corridor already laid, other door points and jog lines are tried; a loop with
+	## no clear line is left out, a tree edge keeps its first choice (the lint reports it).
+	func _clashes(ei: int) -> bool:
+		var me: Dictionary = {}
+		for o: Dictionary in laid:
+			if int(o.ei) == ei:
+				me = o
+		if me.is_empty():
+			return false
+		for o: Dictionary in laid:
+			if int(o.ei) == ei:
+				continue
+			if SiteLayouts.corridors_clash(me.path, int(me.w), String(me.a), String(me.b), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
+				return true
+		return false
+
+	func _unlay(ei: int) -> void:
+		laid = laid.filter(func(o: Dictionary) -> bool: return int(o.ei) != ei)
+
+	## A tree edge whose corridor cannot keep clear: a loop already laid across the cut becomes the way through, else
+	## a new clear corridor between two touching rooms either side of it; failing both the edge stays as it is.
+	func _reconnect(ei: int, paths: Dictionary) -> void:
+		var reached := {entry: true}
+		var q: Array = [entry]
+		while not q.is_empty():
+			var cur: String = q.pop_front()
+			for ej in edges.size():
+				if ej == ei or (paths.get(ej, {}) as Dictionary).is_empty() or bool(edges[ej].get("drop", false)):
+					continue
+				var e: Dictionary = edges[ej]
+				var o := ""
+				if e.a == cur:
+					o = e.b
+				elif e.b == cur:
+					o = e.a
+				if o != "" and not reached.has(o):
+					reached[o] = true
+					q.append(o)
+		for ej in edges.size():
+			var e: Dictionary = edges[ej]
+			if ej == ei or not bool(e.loop) or (paths.get(ej, {}) as Dictionary).is_empty():
+				continue
+			if reached.has(e.a) != reached.has(e.b) and not _clashes(ej):
+				e.loop = false
+				if String(e.kind) == "crawl":
+					e.kind = "open"
+					e.erase("w")
+					e.erase("h")
+				edges[ei]["drop"] = true
+				_unlay(ei)
+				return
+		var ids: Array = reached.keys()
+		ids.sort()
+		for id: String in ids:
+			for nb: String in neighbours(id):
+				if reached.has(nb) or has_edge(id, nb):
+					continue
+				var ne := {a = id, b = nb, loop = false, kind = "open"}
+				var c := _path(by_id[id], by_id[nb], ne, true)
+				if c.is_empty():
+					continue
+				edges[ei]["drop"] = true
+				_unlay(ei)
+				edges.append(ne)
+				paths[edges.size() - 1] = c
+				laid.append({ei = edges.size() - 1, path = c.path, w = int(c.w), a = id, b = nb})
+				return
+
+	func _path(a: Dictionary, b: Dictionary, e: Dictionary, strict := false) -> Dictionary:
 		var w := R.ir(w_rng) if not e.has("w") else int(e.w)
 		if int(a.floor_y) != int(b.floor_y):
 			w = int(w_rng[0])           # a stair rides the narrowest corridor (the floor fix-up tested that width)
 		w = maxi(w, MIN_W)
+		var first := _path_try(a, b, w, -1.0, -1.0, -1.0, false, false)
+		if not first.is_empty() and _clear(first, a, b):
+			return first
+		var fw := _path_try(a, b, w, -1.0, -1.0, -1.0, true, false)
+		if not fw.is_empty() and _clear(fw, a, b):
+			return fw
+		var ts: Array = [0.5, 0.0, 1.0, 0.25, 0.75]
+		var ms: Array = [0.0, 1.0, 0.5, 0.25, 0.75]
+		for wide: bool in [false, true]:
+			for ta: float in ts:
+				var c := _path_try(a, b, w, ta, ta, -1.0, wide, false)
+				if not c.is_empty() and _clear(c, a, b):
+					return c
+			for ta: float in ts:
+				for tb: float in ts:
+					for tm: float in ms:
+						var c2 := _path_try(a, b, w, ta, tb, tm, wide, true)
+						if not c2.is_empty() and _clear(c2, a, b):
+							return c2
+		if bool(e.loop) or strict:
+			return {}
+		return first
+
+	## True when `c` (a candidate path of width c.w between rooms a and b) cuts no other room and keeps clear of the
+	## corridors laid so far.
+	func _clear(c: Dictionary, a: Dictionary, b: Dictionary) -> bool:
+		var pts: Array = c.path
+		var half := int(c.w) / 2
+		for k in range(1, pts.size()):
+			var p0: Vector3i = pts[k - 1]
+			var p1: Vector3i = pts[k]
+			var blo := Vector2i(mini(p0.x, p1.x), mini(p0.z, p1.z))
+			var bhi := Vector2i(maxi(p0.x, p1.x), maxi(p0.z, p1.z))
+			if p0.x == p1.x:
+				blo.x -= half
+				bhi.x += half
+			else:
+				blo.y -= half
+				bhi.y += half
+			for r: Dictionary in rooms:
+				if r.id == a.id or r.id == b.id:
+					continue
+				var lo: Vector3i = r.lo
+				var hi: Vector3i = r.hi
+				if blo.x < hi.x + 2 and lo.x - 2 < bhi.x and blo.y < hi.z + 2 and lo.z - 2 < bhi.y:
+					return false
+		for o: Dictionary in laid:
+			if (String(o.a) == String(a.id) and String(o.b) == String(b.id)) or (String(o.a) == String(b.id) and String(o.b) == String(a.id)):
+				continue
+			if SiteLayouts.corridors_clash(pts, int(c.w), String(a.id), String(b.id), o.path, int(o.w), String(o.a), String(o.b), room_rects, min_rock):
+				return false
+		return true
+
+	## One candidate line. ta / tb: the door point along a's / b's door span (0..1; < 0 the default choice), tm the
+	## jog line across the gap (0 next to a, 1 next to b; < 0 the default), wide: door spans of the whole wall (the
+	## throat carves through to the room centre), jog: a Z jog even where the spans overlap.
+	func _path_try(a: Dictionary, b: Dictionary, w: int, ta: float, tb: float, tm: float, wide: bool, jog: bool) -> Dictionary:
 		var ax := _axis_between(a, b)
 		var ca: Vector2i = a.c
 		var cb: Vector2i = b.c
@@ -670,20 +847,22 @@ class Lay extends RefCounted:
 		var sb := 0
 		var wa := 0
 		var wb := 0
+		var sha := "rect" if wide else String(a.shape)
+		var shb := "rect" if wide else String(b.shape)
 		if ax == 0:
 			dir = 1 if cb.x > ca.x else -1
 			pa = ca.y
 			pb = cb.y
-			sa = door_span(String(a.shape), ha.y, w)
-			sb = door_span(String(b.shape), hb.y, w)
+			sa = door_span(sha, ha.y, w)
+			sb = door_span(shb, hb.y, w)
 			wa = ca.x + dir * ha.x
 			wb = cb.x - dir * hb.x
 		else:
 			dir = 1 if cb.y > ca.y else -1
 			pa = ca.x
 			pb = cb.x
-			sa = door_span(String(a.shape), ha.x, w)
-			sb = door_span(String(b.shape), hb.x, w)
+			sa = door_span(sha, ha.x, w)
+			sb = door_span(shb, hb.x, w)
 			wa = ca.y + dir * ha.y
 			wb = cb.y - dir * hb.y
 		var gap := (wb - wa) * dir
@@ -694,8 +873,10 @@ class Lay extends RefCounted:
 		var ya := int(a.floor_y)
 		var yb := int(b.floor_y)
 		var pts: Array = []
-		if lo <= hi:
+		if lo <= hi and not jog:
 			var p := clampi((pa + pb) / 2, lo, hi)
+			if ta >= 0.0:
+				p = lo + int(round((hi - lo) * ta))
 			if ya == yb:
 				pts = [_pt(ax, wa, p, ya), _pt(ax, wb, p, yb)]
 			else:
@@ -710,13 +891,21 @@ class Lay extends RefCounted:
 				return {}
 			var qa := clampi(pb, pa - sa, pa + sa)
 			var qb := clampi(qa, pb - sb, pb + sb)
+			if ta >= 0.0:
+				qa = pa - sa + int(round(2 * sa * ta))
+			if tb >= 0.0:
+				qb = pb - sb + int(round(2 * sb * tb))
+			if qa == qb:
+				return {} if jog else {path = [_pt(ax, wa, qa, ya), _pt(ax, wb, qb, yb)], w = w}
 			# the jog hugs the room whose block spans the jog (the larger across), where only rock can lie
 			var ba: Rect2i = a.block
 			var bb: Rect2i = b.block
 			var span_a := ba.size.y if ax == 0 else ba.size.x
 			var span_b := bb.size.y if ax == 0 else bb.size.x
 			var mid := wa + dir * (gap / 2)
-			if span_a > span_b:
+			if tm >= 0.0:
+				mid = wa + dir * (w / 2 + 4 + int(round((gap - w - 8) * tm)))
+			elif span_a > span_b:
 				mid = wa + dir * (w / 2 + 4)
 			elif span_b > span_a:
 				mid = wb - dir * (w / 2 + 4)
@@ -725,6 +914,89 @@ class Lay extends RefCounted:
 
 	static func _pt(ax: int, along: int, across: int, y: int) -> Vector3i:
 		return Vector3i(along, y, across) if ax == 0 else Vector3i(across, y, along)
+
+
+# ------------------------------------------------------------------------------------------------ corridor clearance
+
+## True when two corridors (centreline paths and clear widths, the rooms they join) come within (wa + wb) / 2 +
+## `clear` of each other. At a room both end at: the parts inside its box (grown by 2) are not counted, and two
+## corridors leaving it through different walls may meet at its corner; through the same wall they keep the full
+## distance apart. Seen from above (xz), so corridors on two floors are kept apart too. `rects`: room id -> Rect2i
+## (xz of the room box).
+static func corridors_clash(pa: Array, wa: int, a0: String, a1: String, pb: Array, wb: int, b0: String, b1: String, rects: Dictionary, clear: int) -> bool:
+	var cut: Array = []
+	var free_pairs := {}
+	for rid: String in [a0, a1]:
+		if not (rid == b0 or rid == b1) or not rects.has(rid):
+			continue
+		cut.append((rects[rid] as Rect2i).grow(2))
+		var ia := 0 if rid == a0 else pa.size() - 2
+		var ib := 0 if rid == b0 else pb.size() - 2
+		var da := _out_dir(pa, rid == a0)
+		var db := _out_dir(pb, rid == b0)
+		if da != db:
+			free_pairs[Vector2i(ia, ib)] = true
+	var sa := _segs(pa, cut)
+	var sb := _segs(pb, cut)
+	var s := (wa + wb) / 2 + clear
+	for x: Array in sa:
+		var xa: Vector2i = x[0]
+		var xb: Vector2i = x[1]
+		for y: Array in sb:
+			if free_pairs.has(Vector2i(int(x[2]), int(y[2]))):
+				continue
+			var ya: Vector2i = y[0]
+			var yb: Vector2i = y[1]
+			var dx := maxi(0, maxi(xa.x - yb.x, ya.x - xb.x))
+			var dz := maxi(0, maxi(xa.y - yb.y, ya.y - xb.y))
+			if dx < s and dz < s:
+				return true
+	return false
+
+
+## The xz direction a path leaves its room by (from its first point when `at_start`, else from its last).
+static func _out_dir(path: Array, at_start: bool) -> Vector2i:
+	var p: Vector3i = path[0] if at_start else path[path.size() - 1]
+	var q: Vector3i = path[1] if at_start else path[path.size() - 2]
+	return Vector2i(signi(q.x - p.x), signi(q.z - p.z))
+
+
+## The xz segments of a corridor centreline ([lo, hi] corners, axis-aligned, segment index), less the parts inside
+## `cut` rects.
+static func _segs(path: Array, cut: Array) -> Array:
+	var out: Array = []
+	for i in range(path.size() - 1):
+		var p: Vector3i = path[i]
+		var q: Vector3i = path[i + 1]
+		var pieces: Array = [[Vector2i(mini(p.x, q.x), mini(p.z, q.z)), Vector2i(maxi(p.x, q.x), maxi(p.z, q.z))]]
+		for r: Rect2i in cut:
+			var nxt: Array = []
+			for pc: Array in pieces:
+				nxt.append_array(_clip(pc[0], pc[1], r))
+			pieces = nxt
+		for pc: Array in pieces:
+			out.append([pc[0], pc[1], i])
+	return out
+
+
+static func _clip(a: Vector2i, b: Vector2i, r: Rect2i) -> Array:
+	if a.y == b.y:
+		if a.y < r.position.y or a.y >= r.end.y or b.x < r.position.x or a.x >= r.end.x:
+			return [[a, b]]
+		var out: Array = []
+		if a.x < r.position.x:
+			out.append([a, Vector2i(r.position.x - 1, a.y)])
+		if b.x >= r.end.x:
+			out.append([Vector2i(r.end.x, a.y), b])
+		return out
+	if a.x < r.position.x or a.x >= r.end.x or b.y < r.position.y or a.y >= r.end.y:
+		return [[a, b]]
+	var out2: Array = []
+	if a.y < r.position.y:
+		out2.append([a, Vector2i(a.x, r.position.y - 1)])
+	if b.y >= r.end.y:
+		out2.append([Vector2i(a.x, r.end.y), b])
+	return out2
 
 
 # ------------------------------------------------------------------------------------------------ styles
