@@ -110,6 +110,8 @@ enum Op : u16 {
     OP_SITUATION_OPEN,
     OP_SITUATION_TICK,
     OP_SITUATION_CLOSE,
+    // Worldgen lane v2 politics (append-only; only world.generator=v2 emits it).
+    OP_UPRISING,
 };
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };

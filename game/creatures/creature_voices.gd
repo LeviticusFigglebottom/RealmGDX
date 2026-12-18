@@ -39,6 +39,7 @@ var _wait := 0.0
 var _n := 0
 var _ear := Vector3.INF
 var _night := false
+var told := {}                    # species whose wind-up voice combat-feel's tell already gives
 
 
 func _init(p_seed: int = 1) -> void:
@@ -46,6 +47,13 @@ func _init(p_seed: int = 1) -> void:
 	_doc = AiData.load_doc("animal_voices")
 	_rules = _doc.get("rules", {}) as Dictionary
 	_species = _doc.get("species", {}) as Dictionary
+	# combat-feel's sound tell (impact_feel.json audio.telegraph_tell.by_kind) is the wind-up's voice when it names this
+	# species' own wind-up cue: then it is not said here as well (one growl, one hiss).
+	var tells: Variant = ((CombatData.combat("impact_feel").get("audio", {}) as Dictionary).get("telegraph_tell", {}) as Dictionary).get("by_kind", {})
+	for kind: String in _species:
+		var wu: Variant = ((_species[kind] as Dictionary).get("windup", {}) as Dictionary).get("cue")
+		if wu is String and tells is Dictionary and String((tells as Dictionary).get(kind, "")).begins_with(String(wu)):
+			told[kind] = true
 
 
 func _f(id: int, lo: float, hi: float) -> float:
@@ -113,7 +121,7 @@ func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: S
 	elif alive and hp < was_hp - 0.01 and now - float(r.get("hurt_t", -1000.0)) >= HURT_GAP_S:
 		r["hurt_t"] = now
 		_say(id, species, sp, "hurt", p, d, "fight")
-	elif alive and st == "windup" and was_st != "windup":
+	elif alive and st == "windup" and was_st != "windup" and not told.has(species):
 		_say(id, species, sp, "windup", p, d, "fight")
 
 

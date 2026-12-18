@@ -13,6 +13,7 @@ extends SceneTree
 ##   FD10  the valley's OPENING tie is the same after the round trip
 ##   FD11  "Rest at the Tavern" is offered by the Flagon's door (World's hand-off); the doorway itself enters
 ##   FD12  walking in through the open doorway (no key) enters the Flagon too
+##   FD13  inside, the date is the valley's day in the calendar's words ("the 17th of Ciderfall"), never "day 120"
 ##
 ##   godot --headless --path game --script res://tests/slice_ws2/test_flagon_door.gd
 
@@ -227,6 +228,12 @@ func _run() -> void:
 		"preset=%s seed=%d inn %02d:%02d valley %02d:%02d tie=%s/%s name=%s" % [String(inn.get("local_preset")),
 			int(launcher.active_session_config.get("seed", 0)), inn_minute / 60, inn_minute % 60, minute0 / 60, minute0 % 60,
 			String((inn_op.get("tie", {}) as Dictionary).get("kind", "")), String(tie.get("kind", "")), String(inn.get("local_name"))])
+
+	var cal0 := CalendarHud.decompose_tick(tick0)
+	var want_date := "the %s of %s" % [ChronicleFormat.ordinal(int(cal0["day"])), String(cal0["month_name"])]
+	var inn_date := String(inn.call(&"realm_date")) if inn.has_method(&"realm_date") else ""
+	_gate("FD13", inn_date == want_date and not inn_date.to_lower().contains("day "),
+		"inside, the date is the valley's day in the calendar's words", "inn \"%s\" valley \"%s\"" % [inn_date, want_date])
 
 	# ---- FD05: turn round at the threshold and use the door.
 	var pc: PlayerController = inn.get("pc")

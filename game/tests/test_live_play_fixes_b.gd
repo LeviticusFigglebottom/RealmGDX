@@ -195,7 +195,7 @@ func _test_main_menu_borderless() -> void:
 	_collect_visible_texts(menu, nj_texts)
 	var bad_nj: Array[String] = []
 	for s: String in nj_texts:
-		for tok: String in ["Check Forecast", "LIVE THEME PREVIEW", "HASH ", "Schema v2", "275 knobs"]:
+		for tok: String in ["Check Forecast", "LIVE THEME PREVIEW", "HASH ", "Schema v2", "276 knobs"]:
 			if s.find(tok) >= 0:
 				bad_nj.append(tok)
 	_ok("MENU", bad_nj.is_empty(),

@@ -38,6 +38,7 @@ bool site_descriptor(const World& w, EntityId settlement, SiteDescriptor& out);
 // One-line canonical JSON (schema "realm-site-descriptor/1"): integers only, keys in a fixed order, so the
 // CLI and the GDExtension print byte-identical text for the same world.
 std::string site_descriptor_json(const World& w, const SiteDescriptor& d, const SiteText& text);
+std::string site_plan_json(const World& w, const SiteDescriptor& d);   // site_plan.cpp (v2 worlds; "null" otherwise)
 u32 building_plan_seed(const World& w, const Building& b);
 // Invariants of the Building table (tests): every living household has exactly one standing-or-ruined dwelling
 // it owns in its own settlement, no building is owned by a household that is gone or elsewhere, slots are
