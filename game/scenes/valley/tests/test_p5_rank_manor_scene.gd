@@ -145,6 +145,11 @@ func _run() -> void:
 	clock.advance_minutes(7 * 1440)
 	clock.flush_jobs()
 	await _settle(2)
+	var p5_frames := 0
+	while lv.session.p5_day_pending() and p5_frames < 120:   # the P5 day is sliced across frames (pump_p5_day)
+		await process_frame
+		p5_frames += 1
+	print("MEASURE p5 day sliced: max %d usec in a frame over %d frames" % [lv.session.p5_frame_max_usec, lv.session.p5_frames])
 	u.check(rv.refresh_count > n0, "day_rolled refreshed the ledger from the Chronicle", "%d -> %d (%d usec)" % [n0, rv.refresh_count, rv.last_refresh_usec])
 	var last: Dictionary = (mn.meta[eid] as Dictionary).get("last", {})
 	u.check(not last.is_empty() and String(last.get("sheet", "")).contains("Steward"), "a week on the living clock: the steward's sheet", String(last.get("sheet", "")).left(120))

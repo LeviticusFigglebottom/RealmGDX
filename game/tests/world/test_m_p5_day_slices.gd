@@ -3,7 +3,7 @@ extends SceneTree
 ## ValleyManor) is time-sliced across frames (ValleySession.pump_p5_day) with the one-shot result.
 ## Two twin sessions (same seed, same acts: an estate with a steward and a watchman, an Elder's motion):
 ##   A runs each day one-shot in one frame (as before: ValleySession._on_p5_day with no clock in the tree);
-##   B runs it from a clock in the scene tree: the day is queued and pumped on process_frame, 6 ms of work a frame.
+##   B runs it from a clock in the scene tree: the day is queued and pumped on process_frame, 4 ms of work a frame.
 ##   D1 both boot; D2 B's day takes more than one frame and its frames stay under 8 ms (the per-job aim);
 ##   D3 after 8 days (a week's reckoning, a new ruler) the ledger (factions, councils, motions, slots), the realm
 ##      changes, the manor (state hash, meta) and the notice feeds of both slots are the same in A and B;

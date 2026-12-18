@@ -846,7 +846,7 @@ func bind_p5_clock(clock: Object) -> void:
 
 ## Work a frame for the sliced P5 day (the per-job aim is 8 ms a frame; a step is started only while the frame's
 ## work so far plus the longest step seen in this job stays under it).
-const P5_DAY_FRAME_BUDGET_USEC := 6000
+const P5_DAY_FRAME_BUDGET_USEC := 4000
 
 var _p5_clock: WeakRef = null
 var _p5_jobs: Array = []                 # [{obj: ValleyRankVerbs | ValleyManor, job: Dictionary}], in order

@@ -316,7 +316,7 @@ func _gate_charge(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 	var player_pid := dl.person_of(slot)
 	var kills_by_player := 0
 	for rec: Dictionary in dl.log:
-		if String(rec.get("kind", "")) == "Kill":
+		if String(rec.get("kind", "")) == "Kill" and int(rec.get("agent", 0)) == player_pid:
 			kills_by_player += 1
 	# Stand 16 m off the camp; the band catches up (FOLLOW), then CHARGE.
 	_stand(sc, camp + Vector3(0.0, 0.0, -16.0), 0.0)
@@ -368,8 +368,8 @@ func _gate_charge(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 		and (int(store.persons[victim].flags) & E.P_ALIVE) == 0, "victim %d" % victim)
 	var kills_now := 0
 	for rec: Dictionary in dl.log:
-		if String(rec.get("kind", "")) == "Kill":
-			kills_now += 1
+		if String(rec.get("kind", "")) == "Kill" and int(rec.get("agent", 0)) == player_pid:
+			kills_now += 1   # the captain's deed (band_slew_captain) is logged with the member as agent
 	_ok("CHARGE", "the player has no Kill of his own for it", kills_now == kills_by_player and not killer.is_empty(), "player kills %d -> %d" % [kills_by_player, kills_now])
 	var dropped := 0
 	for l: Dictionary in enc.list_loot_drops():

@@ -35,6 +35,15 @@ func _slot_hashes(pol: PoliticalActions) -> Dictionary:
 	return out
 
 
+## The slot's backed ambitions by identity (PoliticalActions' save rounds the float progress to its own precision;
+## its slot_hash, compared in C9, is the module's measure of equality).
+func _backed(led: Dictionary) -> Array:
+	var out: Array = []
+	for b: Dictionary in led.get("backed_ambitions", []):
+		out.append([int(b.get("notable_id", 0)), String(b.get("ambition_id", "")), int(b.get("coin_gift", 0)), int(b.get("day", 0))])
+	return out
+
+
 func _run() -> void:
 	var u = U.new("m_council_save")
 	var s := ValleySession.new()
@@ -103,7 +112,7 @@ func _run() -> void:
 	u.check(pol2 != null and pol2.state_hash() == hash0, "C8 built after load: notables, lobby tallies and slot ledgers are the saved ones (state hash)",
 		[hash0, pol2.state_hash() if pol2 != null else ""])
 	u.check(pol2 != null and _slot_hashes(pol2) == slots0 and pol2.lobby_tallies == tallies0
-		and (pol2.slot_ledgers[0] as Dictionary)["backed_ambitions"] == backed0 and not (backed0 as Array).is_empty()
+		and _backed(pol2.slot_ledgers[0]) == _backed(pol.slot_ledgers[0]) and not (backed0 as Array).is_empty()
 		and (pol2.slot_ledgers[1] as Dictionary) == led1 and ((pol2.slot_ledgers[1] as Dictionary)["policy_lobbies"] as Array).is_empty(),
 		"C9 per slot: slot 0's backing and lobby come back, slot 1 keeps its own (empty) ledger", _slot_hashes(pol2) if pol2 != null else {})
 	var fl2 := s2.progression.faction_ledger
