@@ -138,8 +138,10 @@ for a minute and a pedlar or patrol passes.
 - The new data file changes `ShippedCache.data_key()` (it hashes every JSON under `data/themes`), so the shipped
   field cache no longer matches: `test_region_pages` fails its "shipped field cache is used" line and
   `shipped_cache_check.sh` reports the shipped caches as stale until they are rebaked (`--write`). Every cloud-L lane
-  that adds `data/themes/fantasy/lands/*.json` does the same; the lead should rebake once after merging the lanes (no
-  generated content changes: the field digest is identical, f37e314f55ec0a2d).
+  that adds `data/themes/fantasy/lands/*.json` does the same; the lead should rebake once after merging the lanes.
+  Checked: with `roadside.json` moved aside (all the code of this lane in place) `shipped_cache_check.sh` PASSes
+  (rebaked bytes equal the shipped ones), so the region-off game is unchanged but for the data key; the fresh field's
+  digest with the region on is f37e314f55ec0a2d, as before.
 - No interact prompt for graves (the epitaph is on the item, `epitaph`), nor barks from travellers yet.
 - Travellers walk through each other and through a player (no avoidance), and do not stop at milestones or posts.
 - Cultures' unit words are short nouns in data; plurals are not inflected ("1 rast").
