@@ -749,6 +749,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			if cx.pads_ok(pad):
 				_pad(cx, _group(cx, at, si, k), pad)
 			k += float(lanes["step_m"])
+	# The arrival, known before any plot: the lines from it to the landmark and the inn are kept clear (plots.sight_m wide).
+	var arrival := _arrival(design, hm, c, cx.streets)
+	var sight_half := float(plots.get("sight_m", 0.0)) * 0.5 * spread
+	var sight_to: Array[Vector2] = []                # the landmark and the inn, once they stand
 	# ---- plots along the frontages, round-robin over the streets so every street grows.
 	var target := int((plots["count"] as Array)[wealth])
 	var pop := int(hm.get("population", 0))
@@ -863,6 +867,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if not cx.dry(foot):
 			cx.miss("wet")
 			continue
+		if sight_half > 0.0 and sight_to.any(func(tgt: Vector2) -> bool: return _crosses(foot.grow(sight_half), arrival, tgt)) \
+				and (role == "home" or tries - head_since <= 12):
+			cx.miss("sight")                              # the views from the arrival to the landmark and the inn stay open
+			continue
 		var y: Variant = cx.level(foot.grow(1.0))
 		if y == null:
 			cx.miss("relief")
@@ -920,6 +928,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		_pad(cx, g, pads)
 		_part(cx, g, bid, "structure", model, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), bstyle)
 		cx.occupied.append(grown)
+		if role == "landmark" or role == "inn":
+			sight_to.append(bc)
 		if not work.is_empty() and not far_water:
 			work.remove_at(0)
 			head_since = tries
@@ -1068,7 +1078,24 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
-	# Where a traveller arrives: on the first real road just inside the settlement's edge, looking in (first impression).
+	var arr := arrival
+	rec["arrival"] = _snap(arr)
+	rec["arrival_look"] = c
+	rec["signature"] = signature(rec)
+	return {"record": rec, "sites": sites}
+
+
+## True when the segment a-b passes through `rc` (sampled every 0.5 m).
+static func _crosses(rc: Rect2, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 0.5)))
+	for i in n + 1:
+		if rc.has_point(a.lerp(b, float(i) / float(n))):
+			return true
+	return false
+
+
+## Where a traveller arrives at a settlement: on the first real road just inside its edge, looking in (first impression).
+static func _arrival(design: RegionDesign, hm: Dictionary, c: Vector2, streets_of: Array) -> Vector2:
 	# Inside, so the hamlet the traveller is at (ValleyWorld.hamlet_containing: the plan pad) is this one on arrival.
 	# The plan's own road is walked out from the hamlet's node to the first point past the edge (a street inside may
 	# stop short of it); without one, the first real street, else due east.
@@ -1102,14 +1129,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				arr_found = true
 				break
 	if not arr_found:
-		for st6: Dictionary in cx.streets:
+		for st6: Dictionary in streets_of:
 			if bool(st6["real"]):
 				arr = poly_at(st6["points"], minf(arr_m, poly_len(st6["points"])))[0]
 				break
-	rec["arrival"] = _snap(arr)
-	rec["arrival_look"] = c
-	rec["signature"] = signature(rec)
-	return {"record": rec, "sites": sites}
+	return arr
 
 
 # ------------------------------------------------------------------ the whole valley

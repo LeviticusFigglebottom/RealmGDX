@@ -68,6 +68,14 @@ static func _plain(v: Variant) -> Variant:
 	return v
 
 
+## Mean distance of a settlement's buildings from its centre.
+static func _extent(rec: Dictionary) -> float:
+	var t := 0.0
+	for b: Dictionary in rec["buildings"]:
+		t += (b["pos"] as Vector2).distance_to(rec["pos"])
+	return t / maxf(float((rec["buildings"] as Array).size()), 1.0)
+
+
 func _road_edge(d: RegionDesign, p: Vector2) -> float:
 	var o := PackedFloat64Array()
 	o.resize(RegionDesign.O_N)
@@ -247,13 +255,25 @@ func _run() -> void:
 	# ---- 4 settings
 	var dense := _design(1, {"settlement.density": 3.0})
 	_ok(dense.settlement_recs.size() == 4 and d1.settlement_recs.size() == 3, "settlement.density 3: %d settlements (default %d)" % [dense.settlement_recs.size(), d1.settlement_recs.size()])
-	var wide := _design(1, {}, {"rural_spread": 2.0})
+	# Over seeds 1 to 4 (one seed's three settlements were too few: a short street that runs out of frontage, or a
+	# longer one that takes more houses, moved the mean of one seed by more than the knob's effect).
 	var nn0 := 0.0
 	var nn1 := 0.0
-	for k in d1.settlement_recs.size():
-		nn0 += float(d1.settlement_recs[k]["signature"]["mean_nn"])
-		nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
-	_ok(nn1 > nn0 * 1.2, "rural_spread 2 spreads the plots (mean nearest neighbour %.1f m, default %.1f m)" % [nn1 / 3.0, nn0 / 3.0])
+	var nn_n := 0
+	var ex0 := 0.0
+	var ex1 := 0.0
+	for sv_n in [1, 2, 3, 4]:
+		var base_n := d1 if sv_n == 1 else d2 if sv_n == 2 else _design(sv_n)
+		var wide := _design(sv_n, {}, {"rural_spread": 2.0})
+		for k in mini(base_n.settlement_recs.size(), wide.settlement_recs.size()):
+			nn0 += float(base_n.settlement_recs[k]["signature"]["mean_nn"])
+			nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
+			nn_n += 1
+			ex0 += _extent(base_n.settlement_recs[k])
+			ex1 += _extent(wide.settlement_recs[k])
+	# Two measures: how far the houses stand from the centre (the settlement's reach), and from their nearest neighbour
+	# (on a two-sided street that is the house across it, which the spacing hardly moves, so its bar is lower).
+	_ok(ex1 > ex0 * 1.2 and nn1 > nn0 * 1.05, "rural_spread 2 spreads the plots over %d settlements of seeds 1 to 4: mean distance from the centre %.1f m (default %.1f m), mean nearest neighbour %.1f m (default %.1f m)" % [nn_n, ex1 / maxf(nn_n, 1), ex0 / maxf(nn_n, 1), nn1 / maxf(nn_n, 1), nn0 / maxf(nn_n, 1)])
 	var poor := _design(1, {}, {"max_wealth": 0})
 	var all_poor := true
 	for rec: Dictionary in poor.settlement_recs:
