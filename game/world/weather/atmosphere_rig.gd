@@ -36,7 +36,8 @@ extends Node3D
 const DEFAULT_START_HOUR := 8.5
 ## Real minutes per game day: `time.day_length_min`, default 30 (GAME_PLAN 4, SIM_CONTRACT 1).
 const DEFAULT_DAY_LENGTH_MIN := 30.0
-const RELIGHT_INTERVAL_S := 0.25
+const RELIGHT_INTERVAL_S := 1.0     # P1 perf (round six): was 0.25. The sun moves 0.2 deg a second at the default day;
+                                     # each relight resets the sky's radiance, so four a second cost frames for nothing
 ## Smallest clock movement (game hours) worth a relight: 0.002 h = 7 game seconds.
 const RELIGHT_HOUR_EPSILON := 0.002
 const MINUTES_PER_DAY := 1440
