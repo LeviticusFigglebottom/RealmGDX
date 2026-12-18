@@ -434,6 +434,136 @@ Ref<ArrayMesh> VoxelVolume::build_mesh(const Vector2i &from, const Vector2i &to,
 	return mesh;
 }
 
+// ---- merged mesher (P1 perf, round eight) ----
+// The same faces as mesh_region_y, but runs of faces that look the same are one quad: same palette entry on the
+// "solid" surface (no sway, no glow), the same ambient occlusion at all four corners and the same baked sky. Such a
+// face's colour is constant over it, the shader reads no per-voxel attribute for solid faces (UV2 only drives sway),
+// and the corners land on the same lattice points, so the picture is the same with far fewer vertices. Faces up and
+// down merge over x and z, faces east/west along z, north/south along x, always within one layer (y-major order is
+// kept). Every other face is emitted exactly as mesh_region_y emits it.
+struct MergeKey { uint8_t id; uint8_t ao; float sky; bool used; };
+
+void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, SurfBuf *sb) const {
+	const int W = x1 - x0, D = z1 - z0;
+	if (W <= 0 || D <= 0) return;
+	std::vector<MergeKey> mask[6];
+	for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
+	static const int QB[6] = { 1, 3, 2, 1, 0, 3 };
+	for (int y = 0; y < size.y; y++) {
+		// (the masks are empty here: the merge pass below clears every entry it uses)
+		for (int z = z0; z < z1; z++)
+			for (int x = x0; x < x1; x++) {
+				uint8_t id = vox[idx(x, y, z)];
+				if (!id) continue;
+				const PaletteEntry &P = palette[id];
+				int target = P.glow ? 2 : (P.sway > 0.0f ? 1 : 0);
+				if (target != 0) {
+					mesh_region_y(x, x + 1, z, z + 1, y, y + 1, scale, off, sb);   // as before, voxel by voxel
+					continue;
+				}
+				SurfBuf &B = sb[0];
+				for (int f = 0; f < 6; f++) {
+					const FaceDef &F = FACES[f];
+					int nx = x + F.n[0], ny = y + F.n[1], nz = z + F.n[2];
+					if (ny < 0) continue;
+					if (inside(nx, ny, nz)) {
+						uint8_t nb = vox[idx(nx, ny, nz)];
+						if (nb != 0 && !(P.sway <= 0.0f && palette[nb].sway > 0.0f)) continue;
+					}
+					int ua = -1, va = -1;
+					if (F.n[0] == 0) ua = 0;
+					if (F.n[1] == 0) { if (ua >= 0) va = 1; else ua = 1; }
+					if (F.n[2] == 0) { if (ua >= 0) va = 2; else ua = 2; }
+					int ao[4];
+					for (int k = 0; k < 4; k++) {
+						int s1[3] = { 0, 0, 0 }, s2[3] = { 0, 0, 0 };
+						s1[ua] = F.c[k][ua] ? 1 : -1;
+						s2[va] = F.c[k][va] ? 1 : -1;
+						int a1 = solid_ao(nx + s1[0], ny + s1[1], nz + s1[2]);
+						int a2 = solid_ao(nx + s2[0], ny + s2[1], nz + s2[2]);
+						int ac = solid_ao(nx + s1[0] + s2[0], ny + s1[1] + s2[1], nz + s1[2] + s2[2]);
+						ao[k] = (a1 && a2) ? 0 : 3 - a2 - a1 - ac;
+					}
+					float h = 8.0f * 0.5f + 0.5f;
+					float skyv = sample_sky(Vector3((float)F.n[0] * h + (float)x + 0.5f, (float)F.n[1] * h + (float)y + 0.5f, (float)F.n[2] * h + (float)z + 0.5f));
+					if (ao[0] == ao[1] && ao[1] == ao[2] && ao[2] == ao[3]) {
+						mask[f][(size_t)(z - z0) * W + (x - x0)] = MergeKey{ id, (uint8_t)ao[0], skyv, true };
+						continue;
+					}
+					// not uniform: the single face, exactly as mesh_region_y makes it
+					int base = (int)B.v.size();
+					float u2x = ((float)x + 0.5f + off.x) * scale, u2z = ((float)z + 0.5f + off.z) * scale;
+					for (int k = 0; k < 4; k++) {
+						float m = AO_LEVEL[ao[k]];
+						B.v.push_back(Vector3(((float)(F.c[k][0] + x) + off.x) * scale, ((float)(F.c[k][1] + y) + off.y) * scale, ((float)(F.c[k][2] + z) + off.z) * scale));
+						B.n.push_back(Vector3((float)F.n[0], (float)F.n[1], (float)F.n[2]));
+						B.col.push_back(Color(m * P.color.r, m * P.color.g, m * P.color.b, skyv));
+						B.uv.push_back(Vector2(P.sway, P.surface));
+						B.uv2.push_back(Vector2(u2x, u2z));
+					}
+					static const int QA[6] = { 0, 2, 1, 0, 3, 2 };
+					const int *q = (ao[1] + ao[3] < ao[2] + ao[0]) ? QA : QB;
+					for (int k = 0; k < 6; k++) B.idx.push_back(base + q[k]);
+				}
+			}
+		// the uniform faces, greedily merged within this layer
+		for (int f = 0; f < 6; f++) {
+			const FaceDef &F = FACES[f];
+			const bool along_x = F.n[0] == 0;            // may grow along x (up/down, north/south faces)
+			const bool along_z = F.n[2] == 0;            // may grow along z (up/down, east/west faces)
+			std::vector<MergeKey> &M = mask[f];
+			for (int z = 0; z < D; z++)
+				for (int x = 0; x < W; x++) {
+					MergeKey k = M[(size_t)z * W + x];
+					if (!k.used) continue;
+					auto same = [&](int xx, int zz) {
+						const MergeKey &o = M[(size_t)zz * W + xx];
+						return o.used && o.id == k.id && o.ao == k.ao && o.sky == k.sky;
+					};
+					int w = 1;
+					if (along_x)
+						while (x + w < W && same(x + w, z)) w++;
+					int d = 1;
+					if (along_z) {
+						for (; z + d < D; d++) {
+							bool row = true;
+							for (int i = 0; i < w && row; i++) row = same(x + i, z + d);
+							if (!row) break;
+						}
+					}
+					for (int j = 0; j < d; j++)
+						for (int i = 0; i < w; i++) M[(size_t)(z + j) * W + (x + i)].used = false;
+					const PaletteEntry &P = palette[k.id];
+					SurfBuf &B = sb[0];
+					int cx = x + x0, cz = z + z0;
+					int base = (int)B.v.size();
+					float m = AO_LEVEL[k.ao];
+					for (int c = 0; c < 4; c++) {
+						int ex = F.c[c][0] ? (along_x ? w : 1) : 0;
+						int ez = F.c[c][2] ? (along_z ? d : 1) : 0;
+						B.v.push_back(Vector3(((float)(cx + ex) + off.x) * scale, ((float)(F.c[c][1] + y) + off.y) * scale, ((float)(cz + ez) + off.z) * scale));
+						B.n.push_back(Vector3((float)F.n[0], (float)F.n[1], (float)F.n[2]));
+						B.col.push_back(Color(m * P.color.r, m * P.color.g, m * P.color.b, k.sky));
+						B.uv.push_back(Vector2(P.sway, P.surface));
+						int ux = cx + (F.c[c][0] && along_x ? w - 1 : 0), uz = cz + (F.c[c][2] && along_z ? d - 1 : 0);
+						B.uv2.push_back(Vector2(((float)ux + 0.5f + off.x) * scale, ((float)uz + 0.5f + off.z) * scale));
+					}
+					for (int i = 0; i < 6; i++) B.idx.push_back(base + QB[i]);
+				}
+		}
+	}
+}
+
+Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const {
+	Ref<ArrayMesh> mesh;
+	if (vox.empty()) return mesh;
+	SurfBuf sb[3];
+	mesh_region_merged(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
+	mesh.instantiate();
+	commit_surfaces(mesh, sb);
+	return mesh;
+}
+
 // ---- collision: greedy-merged triangle soup (ported from the reference) ----
 // M2 perf: solidity is precomputed once into a padded byte grid (one cell of margin, so neighbours outside the
 // region read the real volume and outside-the-volume reads are "not solid"), and faces go to a native vector.
@@ -618,6 +748,7 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("fill_taper", "a", "b", "radius_a", "radius_b", "ids", "seed", "only_air"), &VoxelVolume::fill_taper, DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("fill_cone", "base", "height", "radius_base", "radius_top", "ids", "roughness", "seed", "only_air"), &VoxelVolume::fill_cone, DEFVAL(0.2), DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("build_mesh", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh);
+	ClassDB::bind_method(D_METHOD("build_mesh_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh_merged);
 	ClassDB::bind_method(D_METHOD("bake_sky", "from", "to"), &VoxelVolume::bake_sky, DEFVAL(Vector3i()), DEFVAL(Vector3i()));
 	ClassDB::bind_method(D_METHOD("build_collision", "from", "to", "scale", "offset"), &VoxelVolume::build_collision);
 	ClassDB::bind_method(D_METHOD("build_height_image", "from", "size", "water", "water_size"), &VoxelVolume::build_height_image);

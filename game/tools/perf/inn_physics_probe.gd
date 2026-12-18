@@ -42,6 +42,32 @@ func _run() -> void:
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(groups[a][0]) > int(groups[b][0]))
 	for k: String in keys.slice(0, 40):
 		print("INN_BODIES %4d bodies %5d shapes %7d tris  %s" % [groups[k][0], groups[k][1], groups[k][2], k])
+	# Round eight: MatterRegion.count_box in native code against the GDScript loop, on every watched box.
+	var bb: Object = w.get("bubble")
+	if bb != null and bb.get("region") != null and bool(bb.get("region").get("native_count")):
+		var rg: Object = bb.get("region")
+		var wt: Object = bb.get("watch")
+		var same := 0
+		var diff := 0
+		var tn := 0
+		var tg := 0
+		for d: Dictionary in (wt.get("footprints") as Dictionary).values() + (wt.get("openings") as Dictionary).values():
+			var st := int(d.get("stride", 1))
+			var t0 := Time.get_ticks_usec()
+			var a: Dictionary = rg.call("count_box", d.from, d.to, st)
+			var t1 := Time.get_ticks_usec()
+			rg.set("native_count", false)
+			var g: Dictionary = rg.call("count_box", d.from, d.to, st)
+			var t2 := Time.get_ticks_usec()
+			rg.set("native_count", true)
+			tn += t1 - t0
+			tg += t2 - t1
+			if a == g:
+				same += 1
+			else:
+				diff += 1
+				print("INN_COUNT differs %s native %s gdscript %s" % [str(d.get("name", "")), str(a), str(g)])
+		print("INN_COUNT native = gdscript on %d boxes, %d differ; native %.2f ms, gdscript %.2f ms" % [same, diff, tn / 1000.0, tg / 1000.0])
 	# Round seven: the voxel tiles' render meshes (their GPU upload is the long frame behind play).
 	var vox := w.find_child("Voxels", true, false)
 	if vox != null:
@@ -213,10 +239,16 @@ func _matter() -> void:
 	var t1 := Time.get_ticks_usec(); _add("  m.magic", t1 - t0)
 	b.region.step_once()
 	var t2 := Time.get_ticks_usec(); _add("  m.region", t2 - t1)
+	var rec: Dictionary = b.region.timings[b.region.timings.size() - 1]
+	_add("    region.sim", int(float(rec.sim) * 1000.0))
+	_add("    region.census", int(float(rec.census) * 1000.0))
 	b.mactors.step(b.MATTER_DT)
 	var t3 := Time.get_ticks_usec(); _add("  m.actors", t3 - t2)
+	var wk: String = b.watch.next_work()
+	var t3b := Time.get_ticks_usec()
 	b.watch.step()
 	var t4 := Time.get_ticks_usec(); _add("  m.watch", t4 - t3)
+	_add("    watch." + wk, t4 - t3b)
 	b.fire.step(b.MATTER_DT)
 	var t5 := Time.get_ticks_usec(); _add("  m.fire", t5 - t4)
 	b.mdeeds.tick = b.region.tick
