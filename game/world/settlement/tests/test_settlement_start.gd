@@ -11,9 +11,11 @@ const D := preload("res://world/region/region_design.gd")
 const Inputs := preload("res://world/region/region_plan_inputs.gd")
 
 var fails := 0
+var checks := 0
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -37,6 +39,7 @@ func _run() -> void:
 	for seed: int in [1, 2]:
 		_seed(seed, session)
 	print("SETTLEMENT START: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
 
 

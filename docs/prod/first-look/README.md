@@ -2,7 +2,104 @@
 
 Lane `claude/prod-first-look`. Frames are from the real New Journey flow, windowed, through
 `tools/visual_audit/first_look.gd`. Sheets: `before_and_after.png` (round one), `before_and_after_2.jpg` (round two),
-`before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left).
+`before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
+`before_and_after_5.jpg` (round five: the hearth from the door, before and after).
+
+## What changed, round seven
+
+Sheets: `frames/30_first_ten_minutes.jpg` (the walk: title to Marta and out into the square, a frame every 25 s and
+at each step), `frames/31_lamp_behind_grass.jpg` (20:30 with a watchman's lantern 3.5 and 6.5 m behind the square's
+grass, and noon; before on the left).
+
+- **The yellow bush, fixed** (`shaders/voxel.gdshader`, `light()`). The leaves' translucency used
+  `mix(0.35, 1, ATTENUATION)` for every light, so a lamp kept at least 35 % of its strength at any distance. A
+  watchman's lantern 7 m behind a tuft lit it flat yellow. Now only the sun keeps that term. A lamp or torch falls
+  off with ATTENUATION, at half strength, and is capped at a tint (peak 0.06). At 6.5 m the tuft was solid yellow and
+  is now dark green. At 3.5 m it is green with a warm cast. Noon is the same: the frames differ only where people and
+  the dog moved. The lantern in the shot is an OmniLight set like the residents' lanterns (warm, 1.7, 7.5 m), placed
+  by the capture.
+- **The walk, as a player** (`first_look.gd` `tour`, `leave`). What looked wrong, and where it went:
+  - *Mine, fixed.* The bounty post's card showed engine words: "PlayerQuestLog · RumourContractEngine", "SLOT 0",
+    "Per-Slot Isolated Purse & Ledger". The other inn cards had the same kind of subtitle ("CampcraftHearthSim",
+    "Lossless $i64 Registry Ledger", "FestivalSim Live"). All are now plain words.
+  - *Mine, fixed.* "Belongard" was a misspelling of Belorgard in about 40 notices, codex lines and encounters. It is
+    put right at the display layer.
+  - *Mine, fixed.* The title page was silent for the whole New Journey, about 75 s: no music and no clicks, because
+    no SoundBank was given to the menu. It now plays the town's tune and stops when a journey hides the menu.
+  - *Mine, fixed.* In the Flagon, `inn_theme` played twice and out of step, once from the area beds and once from the
+    world HUD's director.
+  - *Mine, fixed.* Walking out of the Flagon, the camera hung inside the hollow shell of the building (flat orange
+    walls) until the hero moved. She now steps 4.4 m onto the forecourt.
+  - *Mine, fixed in the capture only.* The capture's straight line from the bar to the door ran into the bounty post.
+    A player goes round it, and now so does the capture.
+  - *Others, in requests:* Marta calls herself a trader who wants a guild seat; a rumour line with an empty subject;
+    a bare "Fidgets"; and a merchant's bark at the bar (ai.md). A flame hanging in the air by the armchair regular's
+    head, a coal heap on the open floor, and a planter that reads as toy blocks (prod-scenes.md). The summary
+    portrait has short hair while the text says a braid (prod-creator.md). Day birds indoors at dusk (polish.md).
+  - *Others, for perf:* while the inn builds behind the door (at 125 s), about 150 of its placed loops (goblin
+    prayer, prisoner, rats, drains) are playing and not paused (prod-perf.md). This comes from the log, not from
+    listening.
+  - The walk took about 215 s, not ten minutes. The capture reads no page and wastes no step. A player who reads the
+    pages, the cards and Marta's lines would take about ten minutes over the same ground.
+  - *Left as they are:* "[T] Lift Marta's purse" appears beside "Talk to Marta" on the first approach. It is a
+    design question, not a bug. "Dusk, day 120" on entering reads oddly for a first evening (this is the calendar's
+    count).
+
+## What changed, round six
+
+Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `frames/25_aldrics_yard.jpg` (10:00, him
+on his post with the spar prompt, and the yard from five sides), `frames/28_inn_basket_perf_flames.jpg`.
+
+- **The inn's draw calls** (census inn 176 against 170): the two door fills in `InnEvening._light_the_way_in` are the
+  inn's own `OmniLight3D`s, range 5 m, no shadows (they were pooled torches whose shadows reached the taproom).
+  test_ws9_census_inn: estimate_in_play 156 (budget 170). The fire basket's flame was checked with perf's flame field
+  (`voxel_flame.gd` and `voxel_flame_field.gd` from claude/prod-perf swapped in for one picture and two tests).
+- **Dusk and dawn are graded** (`world/weather/atmosphere_rig.gd`). The sun's own light sinks through the gold
+  (`sun_sink_for_hour`: 18:12-19:24, to 38 %; at dawn 05:12-06:36), then a rose hour (`rose_factor_for_hour`: full
+  19:12-19:30, gone by 20:06; dawn 05:12-05:24), then the blue hour (full 19:42-20:00) and night (18:54-20:36). From
+  full day to night is about two hours, and 19:00 is no longer full day.
+- **The bright yellow bush at 20:30: not fixed.** It shows only when the night watch's torches stand in the square
+  (sheet two, 20:30); in a later run at 20:30, with the watch elsewhere, the same tuft is dark green. No unshaded or
+  emissive material is within 4 m of the hero there (probe `probe=4` in first_look.gd: only the voxel shaders, the
+  hero's rig, the dog, a dressing lamp at 11.6 m). Most likely the torches' light behind ground foliage that uses
+  `shaders/foliage_blade.gdshader`, whose BACKLIGHT term is tinted yellow (`backlight_tint` 1.05, 1.12, 0.55,
+  strength 0.58-0.72 from `world/foliage/organic_prop_materials.gd`). Asked of its owner in `requests/first-look.md`.
+- **Ser Aldric keeps his yard 08:00-13:00** (lead's ruling): `data/ai/belorgard_residents.json` has him at the shrine
+  04:00-05:30 (a vigil before dawn), drilling alone in the yard from 05:30 and with the recruits 08:00-13:00 (the spec's
+  06:00 sample stays "yard, drilling alone"). DAY.md and golden.json regenerated. The yard step's hint says
+  "He keeps his yard for the recruits {hours:ser_aldric:drilling_recruits}": `OrientationLine.step_text` reads his
+  schedule (ResidentScheduleTable) and says it in the calendar's words (`CalendarHud.phase_for_hour`): "from Morning
+  into Noon, 08:00 to 13:00". If the schedule changes, the card follows.
+- **Names of our own world at the display layer.** `ui/kit/our_world_names.gd` is a Translation, installed once by the
+  title menu and the world HUD: every Control that draws a line naming "Murano Wharf", "Baltic Strand-Right Crown",
+  "Aosta Foothill Gate" or "Como Silk Staple" draws the game's names instead (the table `names` in
+  `data/ui/codex_words.json`, `PlayerWords.our_names`). The sims' records are unchanged. `town_name.gd` and this one
+  each also apply the other's change, since the server takes the first translation that answers. PW10 tests it.
+- **valley_hud's prompt** reads `parent_scene.interact_prompt()` when the scene has one (scenes' InteractPick).
+- **The world HUD builds in steps** (`WorldHudOrchestrator.build_step()`, parts `_eb_*`): with `staged_build` set
+  before it enters the tree, the inn runs one part per frame (new step `inn.people_whud_parts`). `_ensure_built()` still
+  builds whatever is left at once for any caller. Worst part headless: the season ribbon, 22-38 ms (was 72-107 ms
+  in one step).
+- **The staged inn is dressed like the plain one** (`_dress_first`: door, chair, basket). FF06 builds it as the
+  launcher does and reads the room from the live MatterRegion (the taproom is carved out of the world volume).
+
+## What changed, round five
+
+- **Fire seen from the Flagon's door.** An iron fire basket stands knee high in the mouth of the great hearth, with coals and
+  three logs, and a tall flame burns in it (`inn_evening.gd` `_build_fire_basket`, lit in `_light_the_way_in`). The old fire
+  lay a jamb's depth back and under the height of the settles, so the door saw only its glow. The flame script is untouched
+  (note in `requests/prod-perf.md`). Gate F6 in `test_followups`.
+- **The country opens by data.** `data/world/journey_starts.json` `country.open` (false). The New Journey page lists the
+  region's other hamlets only when it is true, the rule `start.place` exists and the region is on. PW2 and PW8 test it both
+  ways. The rule itself is not in the schema: it needs the Chronicle's id header and libraries rebuilt (cloud C, the lead).
+- **Datalint clean.** The codex's chapters and filters are keyed `ch_<id>`; the starts file names no knob.
+- **No names of our own world in the codex.** `codex_words.json` `names` lists 43 of them (Murano, Venetian, Baltic,
+  Hanseatic, St. Bernard, Domesday, Tyrian, Bohemian, Carrara, Ceylon, Levant, Provence, Naples, Milanese and more) with what
+  the game's world says instead; every line of every page goes through it. `player_text_scan.gd` `OUR_WORLD` catches some
+  170 such names on every page a player can open (PW1, PW3, PW4).
+- **species.json**: the two field tells no longer carry builders' remarks.
+- **Owed frames**: 24 the Road In, step by step; 25 Ser Aldric's yard; 26 dusk to dawn; 27 the creator's eight presets from
+  the front, three-quarters and the side. `first_look.gd` has the parts `creator`, `quest`, and a `yard` from five sides.
 
 ## What changed, round four
 
@@ -102,6 +199,18 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 
 ## Gates
 
+Round five, on integration `774f6161` (only what the changes touch):
+
+| Check | Result |
+|---|---|
+| datalint (`python -I -B tools/datalint/datalint.py data`) | 0 errors, 0 warnings |
+| pytest tools/datalint, tools/client_prefs, tools/config_fuzz (before round five's edits) | 159 passed, 1 skipped |
+| test_player_words (PW2, PW8 with `country.open` both ways; `OUR_WORLD` names) | 8/8 |
+| test_followups with F6 (new): the basket's flame from the arrival lens and from a head in the doorway | pass |
+| test_flagon_first_minute, test_first_look, test_m2_fixes, test_crime_chain | 5/5, 14/14, pass, 50/50 |
+| test_knobs, test_m2_ux_and_knobs (before the basket) | 7/7, 20/20 |
+| test_wave10_codex_and_guide, test_ws9b_casters | 28/28, 27/27 |
+
 Round four, after merging integration `3e2e735d`:
 
 | Check | Result |
@@ -197,27 +306,33 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 04, 05 | The falls at 09:00 and 20:00 |
 | 06, 07 | The barrow's mouth and the stable at 20:00, "Blue Dusk". The hero's head hides the stable's lantern |
 | 08, 09 | The yard, from round one, and the Flagon's door, round three |
-| 10 | The first view inside, round four: the bar, the stair, the fireplace. The flames themselves are round the jamb; their glow is seen |
+| 10 | The first view inside, round five: the bar, the stair, the fireplace with live fire in its basket |
 | 11 | Marta's first talk, round four |
 | 12 | All 26 speakers with the people lane's new faces. Old Wendel no longer holds a tankard |
 | 13, 14 | Continue from a save made on the lane, and from one made inside the Flagon |
 | 15 | The far mountain at 10:00 through a 1600 m lens (round two) |
 | 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
 | 17 | A long answer: the panel grows, every choice stays in sight |
+| 30 | Round seven: the first minutes walked as a player, title to Marta and out into the square at dusk (24 frames, in order) |
+| 31 | Round seven: a lantern behind the square's grass at 20:30 (3.5 and 6.5 m) and noon, before and after; a close-up of the tuft at the bottom |
 | 18 | The vault with the valley's HUD |
 | 19 | Round three: the New Journey page, the pause menu, the annals, the almanac |
 | 20 | Where you begin, round four |
 | 21 | The pause menu, the almanac, the annals, the codex, the photo card, and the arrival |
 | 22 | Mags, Marta and Tobble while they talk |
 | 23 | The HUD in the barrow and in the hamlet |
+| 24 | Round five: The Road In from "Dusk on the Meadow Road" to its end, the card as the player has it at each place |
+| 25 | Ser Aldric's yard at 10:00 from four sides and from within; last, the yard step of the Road In |
+| 26 | The square from 17:00 to 07:00 in twelve pictures |
+| 27 | The creator's eight presets: front, three-quarters, side (the preview's own picture, enlarged) |
 
 The "before" frames on the second sheet were stored with 256 colours, which adds banding of its own. The mountain's
 "before" is the people lane's picture, from another camera.
 
 ## Not done, not verified
 
-- From the doorway one sees the fireplace's lit mouth, not the flames: the fire lies deep behind its jamb.
-- The region's other hamlets cannot be chosen yet: `start.place` is not in the schema. The list is tested with the knob put in by hand.
-- The codex's pages on crafts name places of our own world (Murano, St. Bernard, the Baltic); those are the content's words.
+- The region's other hamlets cannot be chosen yet: `start.place` is not in the schema and `country.open` is false. The list is tested with both put in by hand.
+- Round five's frames show faults that are not this lane's: Ser Aldric is not in his yard at 10:00; the straight way from the square to the yard ends against a hand cart; a bush by the green shows bright at 20:30; from the side the creator's faces are flat, and the elder's white hair reads as a patch behind the ear.
+- Names of our world outside the codex (the craft sims' notices and shop names: "Murano Wharf", "Baltic Strand-Right Crown") are untouched.
 - Split screen: the game has none to play yet. In half-screen shapes the talk is good at 800x900; at 1600x450 a neighbour's
   face can stand large at the edge. A real split needs layers per player: the listener is hidden for every lens.

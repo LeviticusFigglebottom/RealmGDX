@@ -297,6 +297,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
 		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
+	if ctx.get("look") is Dictionary:
+		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
 	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
 		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
