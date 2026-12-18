@@ -832,6 +832,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var grown := foot.grow(float(plots["gap_m"]))
 		if not cx.free_rect(grown):
 			cx.miss("taken")
+			# plots.retry_step_m (settle lane): a plot that meets its neighbour slides along by that much and tries again,
+			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before.
+			var rs := float(plots.get("retry_step_m", 0.0))
+			if rs > 0.0:
+				cursors[si2] = minf(float(cursors[si2]), s_at + rs)
 			continue
 		if not cx.street_clear(foot.grow(float(plots["road_clear_m"])), 0.0):
 			cx.miss("street")
@@ -909,12 +914,20 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if not yard.is_empty():
 			var yt := String(yard[buildings.size() % yard.size()])
 			var yside := Vector2(-nrm.y, nrm.x) * (1.0 if buildings.size() % 2 == 0 else -1.0)
-			var yp := _snap(bc + yside * (absf(yside.x) * wh.x + absf(yside.y) * wh.y + 2.5))
-			var yr := Rect2(yp - Vector2(1.75, 1.75), Vector2(3.5, 3.5))
-			if cx.free_rect(yr) and cx.street_clear(yr, 0.75) and cx.dry(yr):
+			# plots.yard_half_m (settle lane): a yard piece's own half size where it is larger than the 1.75 m default
+			# (the 12 m shepherd fold stood across a neighbour's door path once the plots were close).
+			var yh := float((plots.get("yard_half_m", {}) as Dictionary).get(yt, 1.75))
+			var yp := _snap(bc + yside * (absf(yside.x) * wh.x + absf(yside.y) * wh.y + 0.75 + yh))
+			var yr := Rect2(yp - Vector2(yh, yh), Vector2(yh, yh) * 2.0)
+			var on_path := false
+			for ob: Dictionary in buildings:
+				for pp: Vector2 in ob["path"]:
+					if yr.grow(float(ob["path_half_m"]) + 0.5).has_point(pp):
+						on_path = true
+			if not on_path and cx.free_rect(yr) and cx.street_clear(yr, 0.75) and cx.dry(yr):
 				var yy: Variant = cx.level(yr)
 				if yy != null:
-					var ypad := PackedFloat64Array([yp.x, yp.y, 1.75, float(yy), -1.0, 0.0, 0.0, 1.0])
+					var ypad := PackedFloat64Array([yp.x, yp.y, yh, float(yy), -1.0, 0.0, 0.0, 1.0])
 					if cx.pads_ok(ypad):
 						_pad(cx, g, ypad)
 						_part(cx, g, bid + "_yard", "prop", yt, yp, rot, 7 + buildings.size(), float(yy), {})
