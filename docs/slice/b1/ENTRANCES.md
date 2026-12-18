@@ -82,7 +82,19 @@ Not touched: `region_pager.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, 
 
 ## 6. Gates (Linux headless)
 
-See the lane's report and STATUS; `test_region_entrances` N0 (seeds 1, 2, 5), N1/N2 (seed 1 Living Valley), N3 (region off).
+After merging integration 28a14763:
+
+| Gate | Result |
+|---|---|
+| `test_region_entrances` (new) | PASS 35 of 35, 0 SCRIPT ERROR |
+| `test_region_places` / `sites` / `pages` / `callers` | PASS 31 / PASS / PASS / 15 of 15, 0 SCRIPT ERROR |
+| `test_settlement_planner` / `places` / `reasons` | PASS / PASS / PASS 53 of 53 |
+| `test_player_words` | PASS |
+| `test_region_safety` | 81 of 83: W1 (a cold arrival at 600, 100 not live in 60 s). The same 2 fail with the mouths taken out (plan_entrances returning []), so not this lane's; before the merge it was 83 of 83 |
+| region off `load_digest_probe` | before the merge ALL 3e95bf4336ff5bad (every part equal); after it ALL d1045a9eba39e530, equal to bare integration 28a14763 (its mesh and tree moved) |
+| `data_tools_ci.sh` (datalint, save_audit, fork_drift ...) | 55 of 55 |
+
+No shipped cache changes (Belorgard untouched; the mouths' arch is one region prefab).
 
 ## 7. Not done
 
