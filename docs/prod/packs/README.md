@@ -1,6 +1,6 @@
 # Lane c-packs: layered data packs
 
-Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `eaaf71f4`. Sixth session (2026-12-18); what
+Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `6453f306`. Sixth session (2026-12-18); what
 it did is the next section, the hand-over is the last.
 
 ## State
@@ -341,6 +341,13 @@ required. Knobs registered at run time through `register_dynamic_knob` are outsi
 
 ## Gates
 
+**Last merge, integration `6453f306`** (`8c5cf242`; parity fixture regenerated in `b9212cb9` because
+`ai/wildlife.json` gained a `settlements` block; no new data file, so no new rule row). On `b9212cb9`, toolchain
+rebuilt (gdx and chronicle sources changed) and reimported: `test_data_packs` **569/569**, `test_shipped_cache`
+**6/6**, `test_shipped_cache_fresh` **2/2** (0 script errors), `shipped_cache_check.sh` **PASS** (14 files,
+30,772,094 bytes, byte-identical), `data_tools_ci.sh` **60/60**, mod_lint 159/159. The settlement, region and
+overhaul gates below were not rerun on this head.
+
 **Sixth session, final, on `8dc04d55`** (= integration `4881c47a` + this lane; `acee5c28` adds only integration's
 release-smoke files from `eaaf71f4`, no input of these gates). Linux, Godot through the shared limiter, toolchain
 rebuilt and project reimported after the merge:
@@ -459,6 +466,6 @@ byte is what it was.
 
 ## Ready to merge
 
-**READY** at the head named in the lane's last commit message (integration `eaaf71f4` merged). Gates above.
+**READY** at the head named in the lane's last commit message (integration `6453f306` merged). Gates above.
 Shared files edited this session: `game/world/settlement/settlement_planner.gd` (`biome_settlement`, 5 lines; cloud
 F's file), `data/packs/registries.json` (10 rows), `docs/FORK_DRIFT.md` (regenerated). Frames owed: none.
