@@ -108,6 +108,43 @@ y.setup(world, clock, null, {
   eight species cost the same draws as eight animals.
 - **To place them:** `game/tools/creatures/pen_map.gd` draws the ground round a landmark from above, headless.
 
+## Wild animals and the settlements
+
+With the region on, every outlying settlement keeps the wilds out (`WildlifeHerds.towns`, `data/ai/wildlife.json`
+`placement.settlements`). Its ring reaches `margin_m` past its farthest house, street and centre piece (from the settlement's
+plan, never less than the hamlet's radius); no deer, boar, fox or rabbit is placed, grazes, ambles or bolts inside it, and a
+bolt does not run through it. Songbirds and crows may come in. The next `edge_m` is the edge: the shy ones may stand there only
+between the `twilight_h` hours (dawn and dusk by the AI clock, which `AiDirector` hands it every tick); when day or night comes,
+one standing there walks out past it and grazes there. `ai/tests/test_wild_keep_out.gd` checks the rings, the hours and the
+walk out (with dawn as the control). Belorgard keeps its own `keep_out` rows as before.
+
+## Lying down
+
+A lying farm animal lies on its belly with its legs folded under it (cow, sheep, goat, pig, dog): the pig used to lie on her
+side, which read as dead. On its side is only the `dead` clip.
+
+## The inn's pen kit
+
+The hitching rail every inn has (`VoxelCraft._hitching_rail`), with its trough, bucket, hay and mounting block, and the lone
+`water_trough`, in three styles, all on the 1/16 m craft grid:
+
+| Style | Trough | Mounting block |
+| --- | --- | --- |
+| 0 rustic | a hollowed log on two chocks, bark without | a sawn round before squared timbers |
+| 1 planked | two boards a side with dark seams, upright end boards, iron bands, a pale worn rim | rough fieldstone, two steps, knocked corners, moss |
+| 2 stone | ashlar on a plinth, chamfered rim, coursed joints, a lead spout, moss at the foot | dressed ashlar, three steps with pale nosings, an iron ring |
+
+Water stands a voxel under the rim, with the sky caught on it and a straw afloat (palette groups `kitwater`, `kitglint`; the
+boards' `kitpale`, `kitdark`). The hay is one strapped bale, two stacked crosswise, or a bale opened into a heap with the fork in
+it (a rustic yard keeps a haycock), with straw spilled before it; the seed's low bits pick it.
+- **Who picks the style:** `SettlementDress._kit` from the settlement's wealth and culture (`data/world/settlement_dress.json`
+  `pen_kit`), recorded as `kit` on the dress prop; the build hands VoxelCraft `kit_seed(style, seed)` (a seed from 1000 up).
+  Placement, sizes and the `put` call are as they were. Belorgard's rail and trough and the farmsteads' troughs keep their own
+  seeds; with a seed under 1000 the style is the seed's (Belorgard's rail is planked, its trough stone).
+- **Pictures:** `game/tools/creatures/pen_kit_sheet.gd` (every style and hay from 3 m and 10 m under a noon sun) and
+  `game/tools/creatures/settlement_kit_photos.gd` (REALM_REGION=1, the real game: each settlement's rail from 3 m and 10 m,
+  its square and a yard, and the wild animals counted in its ring and edge).
+
 ## The risen skeleton
 
 `skeleton_risen` is the first undead made with the creature kit: a jointed bone figure 1.72 m high with a villager's shoulder
