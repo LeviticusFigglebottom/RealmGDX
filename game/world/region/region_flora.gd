@@ -40,6 +40,11 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 					seen[v] = true
 		else:
 			entries.append(null)
+	# A far look-alike (far_as) is built with the species that draws with it.
+	var far_as: Dictionary = data.get("far_as", {})
+	for v: String in seen.keys():
+		if far_as.has(v):
+			seen[String(far_as[v])] = true
 	names = seen.keys()
 	names.sort()
 

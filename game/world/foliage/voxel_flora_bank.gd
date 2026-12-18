@@ -145,7 +145,8 @@ func is_tree(v: String) -> bool:
 func far_key(v: String) -> String:
 	if region == null:
 		return v
-	return String((region.get(&"data") as Dictionary).get("far_as", {}).get(v, v))
+	var k := String((region.get(&"data") as Dictionary).get("far_as", {}).get(v, v))
+	return k if meshes.has(k + FAR_SUFFIX) or (region.get(&"meshes") as Dictionary).has(k + FAR_SUFFIX) else v
 
 
 func mesh_of(v: String) -> Mesh:
