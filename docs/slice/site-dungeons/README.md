@@ -79,5 +79,7 @@ with the tier (guards 1+t/3 .. 2+t/2, a boss escort from tier 2, a second boss b
   and clear of each other, stairs at rise 4 per going 6, corridors >= 20 x 32); rooms grow with tier; same record ->
   same digest; next seed differs; every layout style has its own topology signature; each of the six `dungeon.*`
   knobs changed in a test changes the plan; a lava tube in the ashlands is mostly a lava depth. 48/48, ~32 s.
-- Voxel gates (walkability per kind, occupants reachable, determinism) and frames: `test_site_dungeon_build.gd`,
-  frames/ and CAMERAS.md (realizer lane).
+- Voxels, occupants, lights, budgets, play rules and the voxel playthrough: [REALIZER.md](REALIZER.md)
+  (`test_site_dungeon_build.gd`, `test_site_dungeon_play.gd`, `site_dungeon_viewer.gd --budget`); frames/ and
+  [CAMERAS.md](CAMERAS.md); live wiring for the lead: [WIRING.md](WIRING.md); entrances: [ENTRANCES.md](ENTRANCES.md);
+  story, roster and saves: [STORY.md](STORY.md). Biome colour of rock, earth and timber: `data/dungeons/site_tints.json`.
