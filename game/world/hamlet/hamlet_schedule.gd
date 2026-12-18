@@ -25,6 +25,10 @@ const WORK_SITE_CAP := 4
 ## voxel cell (4 m), and the gathering includes doorsteps and the tavern or longhouse, not the green alone.
 const GATHER_CELL := 64
 const GATHER_CELL_CAP := 4
+## ... and at most GATHER_AREA_CAP in one GATHER_AREA x GATHER_AREA voxel area (8 m), so neighbouring cells round the
+## stalls cannot all fill (round eleven).
+const GATHER_AREA := 128
+const GATHER_AREA_CAP := 8
 const GATHER_HALLS := ["tavern", "tavern_hall", "longhouse"]
 ## Where each trade works, in order of preference ("yard" = any farmstead or craft yard).
 const WORK_ORDER := {
@@ -757,7 +761,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 			var bs: Dictionary = bench_spots[bi]
 			if HamletNav._stand_allowed(bs.pos as Vector3, res_market, STAND_MIN_SEP, []) \
 					and HamletNav._stand_allowed(bs.seat_pos as Vector3, all_excl, CROSS_PHASE_SEP, []) \
-					and gather_cell_count(bs.pos as Vector3, res_market) < GATHER_CELL_CAP:
+					and not gather_full(bs.pos as Vector3, res_market):
 				bench_used[bi] = 1
 				return bs
 
@@ -770,7 +774,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 		if HamletNav._stand_allowed(cp, res_market, STAND_MIN_SEP, avoid_rects) \
 				and HamletNav._stand_allowed(cp, res_home, CROSS_PHASE_SEP, []) \
 				and HamletNav._stand_allowed(cp, res_work, CROSS_PHASE_SEP, []) \
-				and gather_cell_count(cp, res_market) < GATHER_CELL_CAP:
+				and not gather_full(cp, res_market):
 			return cand
 
 	# Pass 2: clear of market phase (>= STAND_MIN_SEP) and cross-phase (>= 6.0, zero exact stacks!).
@@ -781,7 +785,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 		if HamletNav._stand_allowed(cp, res_market, STAND_MIN_SEP, avoid_rects) \
 				and HamletNav._stand_allowed(cp, res_home, 6.0, []) \
 				and HamletNav._stand_allowed(cp, res_work, 6.0, []) \
-				and gather_cell_count(cp, res_market) < GATHER_CELL_CAP:
+				and not gather_full(cp, res_market):
 			return cand
 
 	# Pass 3: expand search around green_centre for an unreserved stand clear of all phases.
@@ -789,7 +793,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 	var extra := Vector3.INF
 	for vi in 8:                                     # (a variant whose 4 m cell is not already full)
 		extra = HamletNav.pick_near_point(nav, hub_v, hub, [20, 34, 48, 64, 80, 96, 116, 136, 160], agent, all_excl, CROSS_PHASE_SEP, avoid_rects, ri + vi * 5)
-		if extra != Vector3.INF and gather_cell_count(extra, res_market) < GATHER_CELL_CAP:
+		if extra != Vector3.INF and not gather_full(extra, res_market):
 			break
 		extra = Vector3.INF
 	if extra == Vector3.INF:
@@ -799,15 +803,20 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 	return market_pool[ri % n]
 
 
-## How many of `pts` stand in the GATHER_CELL cell of `p` (same storey).
-static func gather_cell_count(p: Vector3, pts: Array) -> int:
-	var cx := floori(p.x / float(GATHER_CELL))
-	var cz := floori(p.z / float(GATHER_CELL))
+## True when the GATHER_CELL cell or the GATHER_AREA area of `p` already holds its cap of `pts`.
+static func gather_full(p: Vector3, pts: Array) -> bool:
+	return gather_cell_count(p, pts) >= GATHER_CELL_CAP or gather_cell_count(p, pts, GATHER_AREA) >= GATHER_AREA_CAP
+
+
+## How many of `pts` stand in the `cell`-voxel square of `p` (same storey).
+static func gather_cell_count(p: Vector3, pts: Array, cell: int = GATHER_CELL) -> int:
+	var cx := floori(p.x / float(cell))
+	var cz := floori(p.z / float(cell))
 	var n := 0
 	for q_v: Variant in pts:
 		if q_v is Vector3:
 			var q: Vector3 = q_v
-			if floori(q.x / float(GATHER_CELL)) == cx and floori(q.z / float(GATHER_CELL)) == cz and absf(q.y - p.y) <= 8.0:
+			if floori(q.x / float(cell)) == cx and floori(q.z / float(cell)) == cz and absf(q.y - p.y) <= 8.0:
 				n += 1
 	return n
 
@@ -892,7 +901,7 @@ static func _clear_of_zones(p: Vector3, z: Dictionary, zones: Array, nav: VoxelN
 				continue
 			if not HamletNav._stand_allowed(q, taken, CROSS_PHASE_SEP, []):
 				continue
-			if not gathered.is_empty() and gather_cell_count(q, gathered) >= GATHER_CELL_CAP:
+			if not gathered.is_empty() and gather_full(q, gathered):
 				continue
 			return q
 	return Vector3.INF

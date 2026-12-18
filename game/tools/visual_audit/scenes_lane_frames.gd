@@ -740,7 +740,8 @@ func _own_lens(hero: Node3D, hpc: Object, yaw: float, pitch := -0.2, look_off :=
 ## His own lens, standing `dist` m off `target` and facing it, on the first of 16 bearings where his feet are clear
 ## floor (not stone, not a pressure plate) and the lens sees `target` past him (no voxel on the line, the hero not on
 ## it). True when such a bearing was found; he stays there.
-func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float, pitch := -0.25, look_off := 0.4, pref := Vector3.ZERO) -> bool:
+## `off_shield`: the target must show on his sword side of the picture (his right, clear of the shield on his left arm).
+func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float, pitch := -0.25, look_off := 0.4, pref := Vector3.ZERO, off_shield := false) -> bool:
 	var vb: DungeonBuilder = w.get("builder")
 	var cfg: DungeonSceneConfig = w.call("_ensure_scene_config")
 	var vf: Node = w.get("vault_fight")
@@ -773,7 +774,7 @@ func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float,
 			continue
 		hero.global_position = feet + Vector3(0, 0.05, 0)
 		w.call("notify_body_teleported", hero, hero.global_position)
-		for off: float in [look_off, -look_off]:
+		for off: float in [look_off, -look_off, look_off * 1.5, -look_off * 1.5]:
 			await _own_lens(hero, hpc, atan2(-dir.x, -dir.z), pitch, off)
 			await _frames(2)
 			var cam: Camera3D = hpc.get("cam")
@@ -789,6 +790,12 @@ func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float,
 			var close := lens + d * t
 			if Vector2(close.x - feet.x, close.z - feet.z).length() < 0.45 and close.y < feet.y + 1.9:
 				continue
+			if off_shield:
+				var vw := float(cam.get_viewport().get_visible_rect().size.x)
+				var tx := cam.unproject_position(aim).x
+				var hx := cam.unproject_position(feet + Vector3(0, 1.1, 0)).x
+				if tx < hx + 0.12 * vw:
+					continue                   # (behind him or on his shield side)
 			print("scenes_lane: SEE_FROM %s from %s (%.1f m), lens %s" % [str(target.snapped(Vector3.ONE * 0.01)), str(feet.snapped(Vector3.ONE * 0.01)), dist, str(lens.snapped(Vector3.ONE * 0.01))])
 			return true
 	print("scenes_lane: SEE_FROM no bearing sees %s from %.1f m" % [str(target.snapped(Vector3.ONE * 0.01)), dist])
@@ -1016,7 +1023,7 @@ func _vault_fight_frames(w: Node) -> void:
 		if not _hand_lens:
 			# Round ten: from where a heap is seen (no stone on the line from his lens, he not across it).
 			for hp2: Vector3 in heaps:
-				if await _see_from(w, hero, hpc, hp2, 2.2, -0.3, 0.4, hero.global_position):
+				if await _see_from(w, hero, hpc, hp2, 2.2, -0.3, 0.4, hero.global_position, true):
 					mid = hp2
 					heap_seen = {"ok": true, "feet": hero.global_position, "yaw": float(hero.get("face_yaw")),
 						"off": wrapf(float(hpc.get("cam_yaw")) - float(hero.get("face_yaw")) - PI, -PI, PI)}
