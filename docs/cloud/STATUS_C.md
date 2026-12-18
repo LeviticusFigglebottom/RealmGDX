@@ -13,7 +13,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 |---|---|---|---|---|---|
 | c-integ-fix | `claude/cloud-c-integ-fix` | 500868b6 | **READY** (merged `6453f306`) | m6_integrated 18034/0, validator 28/28, p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, Chronicle goldens 6/6, data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
-| c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
+| c-config | `claude/cloud-c-config` | 2d0001ea | **READY** (merged `6453f306`) | data_tools 57/57, 11/11 Godot suites (validator, menu_offer, 5 live suites, seed_worlds, chronicle_reach 51/51, region_reach 38/38, m6_integrated); overhaul_checks last on 6362897c | as in its README |
 | c-theme | `claude/cloud-c-theme` | 67c5b2f9 | **READY** (merged `6453f306`) | theme lint 0 errors (gate 12,862), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 60/60, fantasy digest 4/4, 11 settlement suites pass, hamlet_resident_lod 19/19; shipped cache STALE by keys only (rebake at merge) | none |
 | c-region | `claude/cloud-c-region` | 1dbf1d52 | **READY** (merged `6453f306`), planner_rev 3 | region_plan 76/76, pages, callers 15/15, places 31/31, sites, far, safety 83/83, settlement planner 20/20 + build 8/8, data_tools 55/55, overhaul 0, shipped_cache PASS; readers 34/35 and valley_build fail on integration too | none |
 | c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
@@ -468,3 +468,20 @@ CONTENT_VERSION unchanged.
   pinned region-off herd digest; integration changed `wildlife_herds.gd` and `wildlife.json`, so D retakes it); test_region_valley_build
   ("farmstead's craft is drawn: 3 meshes", probably the perf lane's mesher drawing a site's craft in fewer meshes).
 - On Linux `shipped_cache_check.sh` needs `GODOT=` set; without it the bake exits 127. Shared files: none. Frames owed: none.
+
+### 2026-12-18 16:15 UTC: READY c-config, again, on 6453f306 (supersedes 12:50)
+**Branch `claude/cloud-c-config`, commit `2d0001ea` (README only after the merge `56ebff07`), merged integration `6453f306`.**
+- `schema.json`: integration's knob order kept (`world.generator` last); with this lane's fields removed it equals integration's key
+  for key. `world.generator` gets `reach: chronicle` (the Chronicle reads it in `worldgen.cpp`; `test_config_chronicle_reach` shows v2
+  and classic grow different Chronicles), **so it is now offered in the advanced menu.** `gen_knob_ids --check` up to date;
+  `CONFIG_SCHEMA.md` regenerates unchanged. `test_m6_integrated`: offered-widget checks kept with integration's 276-knob count.
+- **Merging with integ-fix:** a trial merge of `42091d2e` on top conflicts in the same two files, mechanically: in the schema keep the
+  `reach` on `world.generator`, then append `start.place`; in the test keep the offered-widget checks (integ-fix's 276 -> 277 merges
+  clean elsewhere). After that config_reach has 0 errors (`start.place` warns only: hidden, no reach, pending, never offered) and the
+  ids are up to date. integ-fix's own trial (15:25 entry) found the same fix.
+- Gates on `56ebff07` after a toolchain rebuild: data_tools 57/57 (config_reach 43 live, 48 chronicle, 185 pending; 89 offered, 102
+  with the region on; 0 errors); test_config_validator_and_calendar_hud, test_config_menu_offer, the five config_live suites
+  (people, quests, magic, combat, world), test_config_seed_worlds pass; test_config_chronicle_reach 51/51; test_config_region_reach
+  38/38; test_m6_integrated pass. **Not rerun:** overhaul_checks (last pass on `6362897c`).
+- **Decisions for you:** (1) should `world.generator` be offered before its v2 pictures are approved? If not, tier hidden or reach
+  pending. (2) region on by default. (3) the `history.epoch_years` default.
