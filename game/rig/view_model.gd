@@ -35,6 +35,7 @@ const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const DRAW_ARM := Vector3(0.42, -0.35, 1.0)        # the string hand's forearm runs back beside the arrow, so only its fingers are in view
 ## The fist is rigid round what it holds; the sleeve turns about the wrist toward the shoulder, this far at most.
 const WRIST_MAX := 1.30             # radians (75 degrees): how far the sleeve leaves the hand's line
+const OFF_NEAR := 0.40              # m: the nearest the butt hand on a haft may come to the eye before it slides up the haft
 const FP_KITS: Array[StringName] = [&"one_hand", &"shield", &"two_hand", &"polearm", &"bow", &"staff", &"dagger"]
 
 const SWAY_MAX_POS := Vector3(0.055, 0.045, 0.03)
@@ -875,6 +876,12 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		var gl := weapon.get_node_or_null("GripL") as Node3D
 		if gl != null:
 			var below: Vector3 = arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.position
+			# The butt hand is far down the haft; where the head points away it would come into the lens (a whole fist
+			# filling the view in the returns and follow-throughs). It slides up the haft instead, as on a long axe.
+			var bd := blade_dir.normalized()
+			if -below.z < OFF_NEAR and bd.z < -0.05:
+				var slide := minf((OFF_NEAR + below.z) / -bd.z, _upper() * 0.8)
+				below += bd * slide
 			_place(arm_l, below, blade_dir, below + ViewStances.FORE_L)
 
 
@@ -1154,7 +1161,7 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 	if home:
 		# The way back runs along the bottom of the view, the fist first and the point hanging, and the blade rises only at the
 		# right: the weapon crosses the middle of the screen once (at the hit) and not again on its way home.
-		var low := ViewStances.lay(ViewStances.HOMEWARD.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.HOMEWARD.one, 1.0)
+		var low := ViewStances.lay(ViewStances.HOMEWARD.two if fp_kit in [&"two_hand", &"polearm", &"staff"] else ViewStances.HOMEWARD.dagger if fp_kit == &"dagger" else ViewStances.HOMEWARD.one, 1.0)
 		out = _between(_between(a, low, minf(f * 1.6, 1.0)), _between(low, b, f), f)
 	var grip: Vector3 = out.grip
 	if fsm.state == ActionFSM.State.WINDUP and fsm.charge() > 0.0:

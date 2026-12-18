@@ -184,25 +184,48 @@ func _make(shape: StringName, given: Dictionary, coarse: bool, lost: int) -> voi
 		var l: Array = f.l
 		if lost > 0 and i >= 4 - lost:
 			l = [float(l[0]) * 0.45]
-		var root_p := Vector3(mid - 0.001, -float(f.y) - _drop, f.z)
+		var root_p := _root(i, mid, sh)
 		var bends := _bends(shape, i, mid, handle, slant, sh)
-		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else 0.0)
+		var fan: float = [0.16, 0.04, -0.07, -0.20][i] if shape == &"cast" else ([0.02, 0.0, -0.015, -0.04][i] if not holds else _fan(sh))
 		_finger(root_p, l, bends, fan, f.w, i, coarse)
 	# where the first two fingers lie, for the thumb to lie on
 	var rest: Array[Vector3] = []
 	if holds and shape != &"thin" and shape != &"bow":
 		for i in 2:
 			var f: Dictionary = FINGERS[i]
-			rest.append(_outside(Vector3(mid - 0.001, -float(f.y) - _drop, f.z), f.l, _bends(shape, i, mid, handle, slant, sh), 0.55 - 0.45 * i))
+			rest.append(_outside(_root(i, mid, sh), f.l, _bends(shape, i, mid, handle, slant, sh), 0.55 - 0.45 * i, _fan(sh)))
 	_thumb(shape, handle, mid, coarse, rest)
 	_wrist(mid, coarse)
+
+
+## Where finger i leaves the palm. In the thrust grip the handle crosses the palm so steeply that with the knuckles in
+## their usual line the first finger would lie past it (and run down it) and the little one could not reach back to it:
+## the knuckle line turns with the handle (THRUST_KNUCKLE of the extra slant), as a hand cups round a diagonal grip.
+const THRUST_KNUCKLE := 0.85
+
+
+func _root(i: int, mid: float, sh: Dictionary) -> Vector3:
+	var f: Dictionary = FINGERS[i]
+	var dy := 0.0
+	if bool(sh.get("thrust", false)):
+		dy = -float(f.z) * (tan(SLANT + VoxelGear.THRUST_SLANT) - tan(SLANT)) * THRUST_KNUCKLE
+	return Vector3(mid - 0.001, -float(f.y) - _drop + dy, f.z)
 
 
 ## How far each segment of finger i bends (radians, toward the palm).
 func _bends(shape: StringName, i: int, mid: float, handle: Dictionary, slant: float, sh: Dictionary) -> Array:
 	var f: Dictionary = FINGERS[i]
 	if not handle.is_empty():
-		return _wrap(Vector3(mid - 0.001, -float(f.y) - _drop, f.z), f.l, float(f.z), handle, slant, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
+		if bool(sh.get("thrust", false)):
+			# The fingers curl square to the diagonal handle (turned by _fan), so each meets it as in the plain grip: find
+			# where along the turned finger the handle crosses, and wrap round it there with the plain grip's slant.
+			var r := _root(i, mid, sh)
+			var fan := _fan(sh)
+			var drop := FIST + _drop
+			var t := (r.y + r.z * tan(slant) + drop) / (cos(fan) - sin(fan) * tan(slant))
+			var zv := -(r.y - t + drop) / tan(SLANT)
+			return _wrap(r, f.l, zv, handle, SLANT, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
+		return _wrap(_root(i, mid, sh), f.l, float(f.z), handle, slant, float(sh.get("loose", 0.0)) * (1.0 - 0.15 * i))
 	if shape == &"draw":
 		# three fingers hooked under the string at their first joint, the little one folded
 		return [0.78, 1.58, 1.10] if i < 3 else [1.20, 1.60, 1.0]
@@ -253,15 +276,22 @@ static func _clear(p: Vector2, d: Vector2, l: float, t: float, c: Vector2, hx: f
 
 
 ## The middle of a finger's outer face, `part` of the way along its last segment.
-func _outside(at: Vector3, l: Array, bends: Array, part: float) -> Vector3:
+func _outside(at: Vector3, l: Array, bends: Array, part: float, fan := 0.0) -> Vector3:
 	var turn := 0.0
 	var p := at
 	var d := Vector3.DOWN
+	var out := Vector3(1.0, 0.0, 0.0)
 	for s in l.size():
 		turn += float(bends[s])
-		d = Vector3(-sin(turn), -cos(turn), 0.0)
+		d = Vector3(-sin(turn), -cos(turn) * cos(fan), cos(turn) * sin(fan))
+		out = Vector3(cos(turn), -sin(turn) * cos(fan), sin(turn) * sin(fan))
 		p += d * float(l[s]) * (part if s == l.size() - 1 else 1.0)
-	return p + Vector3(d.y, -d.x, 0.0) * -THICK * 0.46
+	return p + out * THICK * 0.46
+
+
+## The thrust grip turns the fingers toward the little finger by the extra slant, so they still curl square to the handle.
+static func _fan(sh: Dictionary) -> float:
+	return -VoxelGear.THRUST_SLANT if bool(sh.get("thrust", false)) else 0.0
 
 
 func _finger(at: Vector3, l: Array, bends: Array, fan: float, w: float, i: int, coarse: bool) -> void:
@@ -515,14 +545,48 @@ func _long_sleeve() -> void:
 			var y := 0.030 + 0.048 * i
 			var w := 0.0330 + 0.0030 * i
 			_sleeve([[y, w - 0.004, w - 0.002, 0.0], [y, w, w + 0.002, 0.0], [y + 0.052, w + 0.0015, w + 0.0035, 0.0]], 8, 0.8 if i % 2 == 0 else 1.15, false)
-		_sleeve([[0.31, 0.047, 0.050, 0.0], [1.30, 0.064, 0.066, 0.0]], 8, 1.6, false)
+		# beyond the vambrace, mail or lames in short overlapping rows to the shoulder: one long tube here was a grey slab
+		# across a side of the view in the two-handed wind-ups
+		var ym := 0.31
+		var k := 0
+		while ym < 1.30:
+			var ym1 := minf(ym + 0.05 + 0.08 * clampf((ym - 0.31) / 0.5, 0.0, 1.0), 1.30)
+			var w0 := lerpf(0.047, 0.064, (ym - 0.31) / 0.99)
+			var w1 := lerpf(0.047, 0.064, (ym1 - 0.31) / 0.99)
+			_sleeve([[ym, w0, w0 + 0.002, 0.0], [ym1 - 0.008, w1 * 1.05, w1 * 1.05 + 0.002, 0.0], [ym1, w1 * 0.98, w1 * 0.98 + 0.002, 0.0]], 12, 1.45 if k % 2 == 0 else 1.15, false)
+			ym = ym1
+			k += 1
 		return
 	var slim := 0.88 if kind == &"skin" else 1.0
 	if kind == &"cloth":                                # over a bare wrist; in a glove's cuff the sleeve just goes in
 		_sleeve([[0.028, 0.026, 0.028, 0.0], [0.028, 0.0345, 0.0365, 0.0], [0.050, 0.0360, 0.0380, 0.0], [0.050, 0.0330, 0.0350, 0.0]], 8, 0.45, false)
-	_sleeve([[0.005 if kind == &"skin" else 0.045, 0.0325 * slim, 0.0345 * slim, 0.0], [0.17, 0.0430 * slim, 0.0455 * slim, 0.0]], 8, 1.0, false)
-	_sleeve([[0.17, 0.0430 * slim, 0.0455 * slim, 0.0], [0.29, 0.0480 * slim, 0.0500 * slim, 0.0]], 8, 1.25, false)
-	_sleeve([[0.29, 0.0480 * slim, 0.0500 * slim, 0.0], [1.30, 0.0640 * slim, 0.0660 * slim, 0.0]], 8, 1.0, false)
+	_sleeve([[0.005 if kind == &"skin" else 0.045, 0.0325 * slim, 0.0345 * slim, 0.0], [0.17, 0.0430 * slim, 0.0455 * slim, 0.0]], 8 if kind == &"skin" else 12, 1.0, false)
+	if kind == &"skin":
+		_sleeve([[0.17, 0.0430 * slim, 0.0455 * slim, 0.0], [0.29, 0.0480 * slim, 0.0500 * slim, 0.0]], 8, 1.25, false)
+		_sleeve([[0.29, 0.0480 * slim, 0.0500 * slim, 0.0], [0.62, 0.0560 * slim, 0.0580 * slim, 0.0], [1.30, 0.0600 * slim, 0.0620 * slim, 0.0]], 10, 1.0, false)
+		return
+	# Cloth from the forearm up: in a two-handed blow the arm passes close to the eye, where one long plane of one tone
+	# read as a flat slab. Short bands of cloth instead, each a little fuller in its middle (a fold) and of its own tone,
+	# round in twelve sides; past the elbow the bands grow longer, for there it is seen only in passing.
+	var yb := 0.17
+	var i := 0
+	while yb < 1.30:
+		var len_b := 0.045 + 0.10 * clampf((yb - 0.17) / 0.6, 0.0, 1.0)
+		var y1 := minf(yb + len_b, 1.30)
+		var r0 := _sleeve_r(yb)
+		var r1 := _sleeve_r(y1)
+		var full := 1.06 if i % 2 == 0 else 1.035
+		var rm := (r0 + r1) * 0.5 * full
+		_sleeve([[yb, r0, r0 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [1.0, 1.16, 0.9, 1.08][i % 4], false)
+		yb = y1
+		i += 1
+
+
+## The cloth sleeve's half width at a distance from the wrist (m): the forearm swells to the elbow, the upper arm beyond.
+static func _sleeve_r(y: float) -> float:
+	if y <= 0.29:
+		return lerpf(0.0430, 0.0480, clampf((y - 0.17) / 0.12, 0.0, 1.0))
+	return lerpf(0.0480, 0.0640, clampf((y - 0.29) / 1.01, 0.0, 1.0))
 
 
 ## What the sculpted forearm wears, read from its own mesh: the tone and surface that cover most of it.
