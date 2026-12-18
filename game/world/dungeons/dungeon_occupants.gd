@@ -61,7 +61,9 @@ static func roster_of(plan: Variant) -> Array:
 ## Plans the occupants of `built` (a DungeonGrammar.build result) on the stand cells in `reach`
 ## (DungeonWalkability.lint(built, {keep_reach = true}).reach, volume-local). `monster_data` (loaded) supplies
 ## display names and lair hoards; without it the plan still places bodies but leaves those fields empty.
-static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_data: MonsterData = null) -> Dictionary:
+## `roster`: this place's own lines in ROSTER's shape (the Sunken Vault: skeletons only); empty = ROSTER.
+static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_data: MonsterData = null, roster: Array = []) -> Dictionary:
+	var lines: Array = roster if not roster.is_empty() else roster_of(built.get("plan", null))   # the default keeps the ids every save holds
 	var out := {ok = false, occupants = [], lair_rooms = {}, errors = [], layout_hash = ""}
 	if built.is_empty() or reach.is_empty():
 		(out.errors as Array).append("empty_build_or_reach")
@@ -103,7 +105,6 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 	if bp is DungeonGrammar.Plan:
 		chosen = (bp as DungeonGrammar.Plan).lairs
 		burrows = (bp as DungeonGrammar.Plan).burrows
-	var roster: Array = roster_of(bp)          # the default roster keeps the ids every save already holds
 
 	# Which room each roster line takes.
 	var hero_rid: Variant = null
@@ -120,8 +121,8 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 	var lair_rooms: Dictionary = {}
 	var taken: Dictionary = {}
 	var side_i := 0
-	for li in roster.size():
-		var line: Dictionary = roster[li]
+	for li in lines.size():
+		var line: Dictionary = lines[li]
 		var rid: Variant = null
 		if String(line.where) == "hero_room":
 			rid = hero_rid
@@ -145,8 +146,8 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 	var placed: Array[Vector3i] = []
 	var occupants: Array = []
 	var next_id := 1
-	for li in roster.size():
-		var line: Dictionary = roster[li]
+	for li in lines.size():
+		var line: Dictionary = lines[li]
 		var sid := String(line.species)
 		if not lair_rooms.has(sid):
 			continue

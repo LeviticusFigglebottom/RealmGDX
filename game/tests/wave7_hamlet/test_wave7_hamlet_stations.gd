@@ -301,27 +301,25 @@ func _run() -> void:
 
 	# Move player beside Notice Board and press canonical `interact` InputMap action!
 	var nb_pos: Vector3 = stations.get_station("hamlet_notice_board")["world_pos"] as Vector3
-	# The interact key goes to whatever is nearer, a resident or a station (hamlet_demo `_site_nearer_than_talk`, the
-	# same rule as the HUD prompt). Residents now walk to work sites past the board, so one can stand nearer to the
-	# spot 1.4 m out than the board is. Stand where a player would: the first spot around the board, nearest first,
-	# where the board is the nearer thing.
-	var nb_spot := nb_pos + Vector3(0.0, 0.1, 1.4)
-	for r: float in [1.4, 1.0, 0.7]:
-		var found := false
-		for k in 8:
-			var a := TAU * float(k) / 8.0
-			var cand := nb_pos + Vector3(sin(a) * r, 0.1, cos(a) * r)
-			hamlet_node.player_actor.global_position = cand
-			hamlet_node.player_actor.face_yaw = atan2(nb_pos.x - cand.x, nb_pos.z - cand.z)
-			if hamlet_node.call(&"_site_nearer_than_talk") or HamletTalk.of(hamlet_node).nearest(cand,
-					Vector3(sin(hamlet_node.player_actor.face_yaw), 0.0, cos(hamlet_node.player_actor.face_yaw))).is_empty():
-				nb_spot = cand
-				found = true
-				break
-		if found:
+	hamlet_node.player_actor.global_position = nb_pos + Vector3(0.0, 0.1, 1.4)
+	hamlet_node.player_actor.face_yaw = PI  # looking at the board (it stands 1.4 m to -z)
+	# A resident who stops right in front of the board, between it and the player, must not take the key from it
+	# (lane scenes: the key goes to what the player looks at, and a fixed board beats a passer-by at the centre).
+	var by_board: HamletNpcActor = null
+	for n_v: Variant in hamlet_node.npc_actors:
+		if n_v is HamletNpcActor and is_instance_valid(n_v) and (n_v as HamletNpcActor).is_visible_in_tree():
+			by_board = n_v
 			break
-	hamlet_node.player_actor.global_position = nb_spot
-	hamlet_node.player_actor.face_yaw = atan2(nb_pos.x - nb_spot.x, nb_pos.z - nb_spot.z)
+	if by_board != null:
+		by_board.global_position = nb_pos + Vector3(0.3, 0.0, 0.6)
+	var aim := hamlet_node.interact_target()
+	_gate(
+		"W7H-08b",
+		by_board != null and String(aim.get("site_id", "")) == "hamlet_notice_board"
+		and String(hamlet_node.hamlet_prompt_pairs()[0][1]).find("notice board") >= 0,
+		"A resident standing in front of the Notice Board does not take the interact key or the prompt from it",
+		"resident=%s target=%s" % [by_board != null, String(aim.get("id", ""))]
+	)
 	var prox := stations.update_proximity(hamlet_node.player_actor.global_position, false)
 	var prompt_vis := stations.get_prompt_panel() != null and stations.get_prompt_panel().visible
 	_gate(
@@ -358,7 +356,7 @@ func _run() -> void:
 		"W7H-10",
 		bool(nb_b0.get("ok", false)) and String(nb_b0.get("cue_id", "")) == "page_turn"
 		and int(st_after_nb.get("gossip_checked_count", 0)) == 1
-		and String(st_after_nb.get("last_gossip_line", "")).find("Belorgard") >= 0,
+		and String(st_after_nb.get("last_gossip_line", "")).find(RealmTravelSignpost.HAMLET_PLACE_NAME) >= 0,
 		"Notice Board [0] Inspect Chronicle Gossip mutates state & emits verified `page_turn` SFX",
 		"gossip_n=%d" % int(st_after_nb.get("gossip_checked_count", 0))
 	)
