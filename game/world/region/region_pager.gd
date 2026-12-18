@@ -1104,7 +1104,7 @@ func _assign_sites() -> void:
 				rr = rr.merge(kr)
 			run.rect = rr.grow(1.0)
 			for part: Dictionary in st["parts"]:
-				var key := RegionSites.CraftJob.key_of(part)
+				var key := RegionSites.part_key(part)
 				if not key in run.keys:
 					run.keys.append(key)
 				if not _key_part.has(key):

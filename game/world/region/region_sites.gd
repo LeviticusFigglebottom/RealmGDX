@@ -456,11 +456,21 @@ static func keep_outs(sites: Array, r: Rect2) -> Array:
 ## The prefab of a part: grown once a world (from the craft job's disk cache when it has it) and shared. A second
 ## caller for the same prefab waits on its key's lock while the first grows it (the grower is already running, so
 ## the wait cannot hold up the pool).
+## A part's prefab key: its `look` (the dressing's materials for a building, SettlementDress._styles) is its style.
+## Every key of a part here and in RegionPager is this one.
+static func part_key(part: Dictionary) -> String:
+	if part.has("look"):
+		var q := part.duplicate()
+		q["style"] = q["look"]
+		return CraftJob.key_of(q)
+	return CraftJob.key_of(part)
+
+
 func prefab(part: Dictionary) -> Dictionary:
+	var key := part_key(part)
 	if part.has("look"):                 # the dressing's materials for this building (SettlementDress._styles)
 		part = part.duplicate()
 		part["style"] = part["look"]
-	var key := CraftJob.key_of(part)
 	_mutex.lock()
 	var pf: Variant = _prefabs.get(key)
 	if not _key_locks.has(key):
@@ -555,7 +565,7 @@ func mark_key_ready(key: String, no_visuals := false) -> void:
 ## it was let go, and kept from then on.
 func prefab_drawable(part: Dictionary) -> Dictionary:
 	var pf := prefab(part)
-	var key := CraftJob.key_of(part)
+	var key := part_key(part)
 	_mutex.lock()
 	_keep[key] = true                         # from here on mark_key_ready leaves its mesh alone
 	var has_mesh: bool = pf.is_empty() or pf.get("mesh") != null
@@ -591,7 +601,7 @@ func site_ready(st: Dictionary) -> bool:
 	_mutex.lock()
 	var r := true
 	for p: Dictionary in st["parts"]:
-		r = r and _ready.has(CraftJob.key_of(p))
+		r = r and _ready.has(part_key(p))
 	_mutex.unlock()
 	return r
 
@@ -747,12 +757,12 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			if dressed:
 				into = sbatch if String(p["kind"]) == "structure" else dbatch
 			if merged:
-				for sf: Array in _surface_arrays(CraftJob.key_of(p)):
+				for sf: Array in _surface_arrays(part_key(p)):
 					into.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 			else:
-				into.add_mesh(_mesh_of(CraftJob.key_of(p), pf), xf)
+				into.add_mesh(_mesh_of(part_key(p), pf), xf)
 		else:
-			var msh := _mesh_of(CraftJob.key_of(p), pf)
+			var msh := _mesh_of(part_key(p), pf)
 			var mi := MeshInstance3D.new()
 			mi.name = String(p["id"])
 			mi.mesh = msh
@@ -890,7 +900,7 @@ func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
 		var sc := PackedColorArray()       # sum of the side faces' colours (a = count)
 		for p: Dictionary in st["parts"]:
 			var xf := part_xf(p)
-			for sf: Array in _surfaces(CraftJob.key_of(p)):
+			for sf: Array in _surfaces(part_key(p)):
 				if bool(sf[1]):
 					continue
 				if sf[0] is Dictionary:
