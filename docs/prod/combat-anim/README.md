@@ -769,3 +769,45 @@ fp_ribbon 197/197. On a8810c40 rerun: arm, grip and fit for spear and halberd (0
 (all green). Not rerun there: face (no polearm case), relaxed and fp_ribbon (rest and first-person keys untouched).
 Note: in single-kit runs (`only=great_dane_axe`) the Dane axe's light thrust reads 25.0 (limit 25) on this merged tree with or
 without this round's free-hand change; in the full list it passes. Borderline, not from these keys.
+
+## Round fourteen (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r14/` — `look_front_ready.jpg` first (spear, halberd, lone sword, dagger; top
+front_ready, bottom front_far), `sheet_one_handed.jpg`, `sheet_two_handed.jpg`, `strip_<kit>.jpg`, `tp_<kit>.mp4`,
+`facing.txt`. Raw frames deleted. Keys on 0207813d; integration 4881c47a merged first, then 6453f306 (merge 65b299aa).
+
+1. **Lone sword** (`_R_POINT_FWD`): hilt just right of his centre at the belt (probe: fist 0.21 m right, 0.97 m high,
+   0.34 m ahead), elbow down by the side (pole (-0.4, -1, -0.3)), point on the line to 1.50 m at 2 m (was 1.15 m, and
+   0.81 m right before round thirteen). The hilt cannot sit ON the navel with the elbow under it: the forearm would have to
+   run on in the blade's line and the wrist reads 120 (tried fist (-1.6, 2.4, 5.0): idle/walk/every wind-up wrist 120-131).
+   `lone_overhead_wind` redrawn for the new start: fist (-10.4, 10.8, -0.6), head turned 27 (was 18). Tried: head 30 (the left
+   forearm met the face at +45), head 24 (hand_r at -75 in the blend), fist (-11.0, 9.6, -1.0) (fist only 0.08 m over the
+   shoulder; wrist 85). Face 98/98.
+   **Still wrong on the picture:** from the front camera, which stands above his eye, a point coming at the lens below eye
+   level still reads as hanging down-left, though its line rises to 1.5 m. Only a point above the camera's eye would read "up".
+2. **Spear and halberd guard** aimed at 1.52 m at 2 m (probe; was 1.36). Thrusts unchanged: they still strike at the chest.
+   **Hands 0.39 m (spear) and 0.45 m (halberd) apart, not 0.55:** the rig slides the lead hand only back from the weapon's
+   `GripL` marker (0.375 / 0.4375 m up the haft; weapons lane data). Measured what-if with GripL at 0.60 m
+   (`probe_aim.gd grip_l=0.6`): 0.61 m apart, lead hand 0.08 m right of centre, 0.57 m ahead. Asked in `requests/weapons.md`.
+3. **Halberd blade plane**: measured, the head's flat already stands vertical along the haft, i.e. along the line to the foe
+   (item axes in the probe). From the front camera the haft is seen at a slant, so the head still reads as a cross over his
+   belly. Rolling it 90 degrees from the hand bends the rear wrist 110 (aim.py). Not solved; turning the head on the haft
+   would be the weapons lane's.
+4. **Ward hand** (`_L_WARD_LOW`): wrist (4.2, 2.8, 5.0), back of the hand to him (out (-0.2, 0.3, -0.93)), elbow low.
+   **Still wrong:** on the picture the open hand lies flat across the belly, fingers to his right, not up. Fingers up needs the
+   forearm upright (wrist-only specs continue the forearm), which needs the wrist higher; higher crossed the face in r13.
+5. **Heavy spear thrust held wind-up**: the polearm thrust no longer turns the trunk about the spine, neither in the held
+   coil's deeper wind (`_scaled(..., keep_yaw)`) nor in the body share (`RigAnimator._on_line()`); it still sinks, leans and
+   steps. Probe: the held point stays 0.10-0.20 m right of centre through t18-t60 (was 0.4-0.66 m).
+6. Disk: frames_r13 was already gone; frames_r14 deleted after the films (films 194 MB).
+
+Gates on 0207813d (full lists): windup face 98/98; weapon_fit 3p 523, 10 failed (the round-ten list); hand_grip 777, 28
+failed (same list as r13); arm_clear 604, 0 failed; test_rig 174/174; relaxed 176/176; swing_contact 30/30; soles 136/136;
+shoulder 302/302; fp_ribbon 197/197. After merging 6453f306 (65b299aa): face 98/98, arm 0, grip 28, fit 10, test_rig 174/174;
+relaxed, swing, soles, shoulder, fp_ribbon not rerun. (The first post-merge make_styles wrote an empty default.tres while
+C: was full, 1.6 GB free, other lanes' files; restored from git and regenerated identical, then the gates were rerun.)
+
+### Where I stopped (round fourteen)
+Hand-back written to `realm_claude/requests/lead_combat-anim_r14.md`. Open: GripL at 0.60 m (weapons), halberd head turned on
+the haft (weapons), ward fingers-up (needs a face-safe upright forearm: try an elbow key lower and further forward with the
+wrist at (4.2, 3.4, 4.6) and rerun face), the front camera's height for "point up" reads.
