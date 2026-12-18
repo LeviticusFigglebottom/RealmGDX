@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""config_reach: the New Journey menu must not offer a rule nothing reads (lane c-config, docs/slice/config/README.md).
+
+Every knob in data/config/schema.json carries `reach`:
+  live       something the player meets reads it: the valley, the inn, the hamlet, combat, or the menu's own
+             history page. It must name `proof`: headless tests (res:// paths) that show two values giving two
+             observable results; each must exist, mention the knob, and be registered in the core headless list
+             (tools/ci/run_godot_headless_ci.ps1, which the Linux runner parses too).
+  chronicle  the Chronicle (the realm's history, map and people) draws on it. Its C++ must reference the knob
+             (`KnobId::<id>` in chronicle/src outside the kBind table, whose constants "none ... is drawn yet").
+             tests/config_live/test_config_chronicle_reach.gd grows two worlds per knob and checks they differ.
+  pending    nothing the player meets reads it yet. The menu does not offer it (M6SchemaConfig.is_offered).
+             `reach_waits_on` (optional) says what it waits for.
+
+The menu offers a knob when its tier is not "hidden" and its reach is live or chronicle.
+
+The country round Belorgard (the region: game/world/region/ and cloud F's settlements) is built only when the region
+flag is on (ValleyWorld `opts.region` / REALM_REGION=1; New Journey does not set it yet). A knob the region reads
+carries, beside its `reach` (what it does with the region off, the shipped default):
+  reach_region  "live": with the region on, two values give two different countries on the valley path.
+  proof_region  headless tests that show it (same rules as `proof`). With the region on the menu also offers these
+                knobs (M6SchemaConfig.is_offered asks JourneyPlaces.region_on()).
+
+A hidden-tier knob without `reach` (one appended by another lane, e.g. `start.place`) is counted pending, with a
+warning: it is never offered, so nothing misleads the player.
+
+  python -I -B tools/config_reach/config_reach.py check  [--root DIR] [--json OUT]   exit 1 on any error
+  python -I -B tools/config_reach/config_reach.py report [--root DIR]                the table, by reach
+
+Errors (fail the check):
+  R1 a knob without a valid `reach`
+  R2 a live knob without `proof`, or a proof that does not exist, does not mention the knob, or is not in the core list
+  R3 a live knob nothing in game/ reads (no literal outside tests, the menu, tools and the knob registries)
+  R4 a chronicle knob the Chronicle does not reference (macros: a target of `writes` that is not offered)
+  R5 a pending knob that carries `proof` (claims of a test for a knob that is not live)
+  R6 a `reach_region` other than "live", or a region-live knob whose `proof_region` is missing, absent, silent
+     about the knob or not in the core list, or that nothing under game/world/ reads
+Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live).
+          W2 a hidden-tier knob without `reach` (counted pending).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+
+REACHES = ("live", "chronicle", "pending")
+SCHEMA = "data/config/schema.json"
+CI_TABLE = "tools/ci/run_godot_headless_ci.ps1"
+WORLDGEN = "chronicle/src/worldgen.cpp"
+# Files that list knob keys without acting on them (registries, validators, menus, defaults), and test folders.
+NOT_READERS = (
+    "game/scenes/menu/",
+    "game/core/config_override_validator.gd",
+    "game/core/game_session.gd",
+    "game/combat/combat_data.gd",
+    "game/people/people_data.gd",
+    "game/core/l10n_string_table.gd",
+)
+
+
+def ident(key: str) -> str:
+    s = re.sub(r"[^A-Za-z0-9]", "_", key)
+    return "k_" + s if s[0].isdigit() else s
+
+
+def load_schema(root: str) -> dict:
+    with open(os.path.join(root, SCHEMA), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def offered(kd: dict, region: bool = False) -> bool:
+    if kd.get("tier") == "hidden":
+        return False
+    return kd.get("reach") in ("live", "chronicle") or (region and kd.get("reach_region") == "live")
+
+
+def _proof_errors(root: str, key: str, proof, core: set, field: str, code: str) -> list:
+    out = []
+    if not isinstance(proof, list) or not proof:
+        return [f"{code} {key}: needs `{field}` (headless tests that show its effect)"]
+    for res in proof:
+        p = res_to_path(root, str(res))
+        if not p or not os.path.exists(p):
+            out.append(f"{code} {key}: {field} {res} does not exist")
+            continue
+        if key not in open(p, encoding="utf-8", errors="replace").read():
+            out.append(f"{code} {key}: {field} {res} never mentions the knob")
+        if res not in core:
+            out.append(f"{code} {key}: {field} {res} is not in the core list ({CI_TABLE})")
+    return out
+
+
+def core_scripts(root: str) -> set:
+    """res:// scripts named in the .ps1's core $godotSuites table (the block before the full-profile additions)."""
+    path = os.path.join(root, CI_TABLE)
+    if not os.path.exists(path):
+        return set()
+    text = open(path, encoding="utf-8").read()
+    start = text.find("$godotSuites = @(")
+    end = text.find("$godotSuites += @(", start)
+    block = text[start:end if end > start else len(text)] if start >= 0 else ""
+    return set(re.findall(r'Script\s*=\s*"(res://[^"]+)"', block))
+
+
+def chronicle_refs(root: str) -> set:
+    """KnobId identifiers the Chronicle's C++ uses, minus the kBind table (bound, never drawn)."""
+    out = set()
+    src_dir = os.path.join(root, "chronicle/src")
+    if not os.path.isdir(src_dir):
+        return out
+    for fn in sorted(os.listdir(src_dir)):
+        if not fn.endswith(".cpp") or fn in ("rules.cpp", "knobs.cpp"):
+            continue                       # validation and the table itself are not effects
+        text = open(os.path.join(src_dir, fn), encoding="utf-8").read()
+        a = text.find("kBind[]")
+        if a >= 0:
+            b = text.find("};", a)
+            text = text[:a] + text[b:]
+        out.update(re.findall(r"KnobId::([A-Za-z0-9_]+)", text))
+    return out
+
+
+def gd_texts(root: str) -> dict:
+    """{repo-relative path: text} of game/**/*.gd that may read knobs (no tests, menus, registries)."""
+    out = {}
+    base = os.path.join(root, "game")
+    for dp, dns, fns in os.walk(base):
+        dns[:] = [d for d in dns if d not in (".godot", "tests", "tools", "bin")]
+        for fn in fns:
+            if not fn.endswith(".gd") or fn.startswith("test_"):
+                continue
+            rel = os.path.relpath(os.path.join(dp, fn), root).replace(os.sep, "/")
+            if rel.startswith(NOT_READERS):
+                continue
+            out[rel] = open(os.path.join(dp, fn), encoding="utf-8", errors="replace").read()
+    return out
+
+
+_LIT = re.compile(r'["\']([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)["\']')
+
+
+_PREFIX = re.compile(r'["\']([A-Za-z0-9_]+\.)["\']\s*\+')
+_WORD = re.compile(r'["\']([A-Za-z0-9_]+)["\']')
+
+
+def literal_index(texts: dict) -> dict:
+    """{quoted dotted literal: [files]} over `texts`. A file that builds keys from a group prefix
+    (`"settlement." + k`) counts as naming `prefix + word` for every quoted bare word in it."""
+    idx = {}
+    for p in sorted(texts):
+        lits = set(_LIT.findall(texts[p]))
+        for pre in set(_PREFIX.findall(texts[p])):
+            lits.update(pre + w for w in _WORD.findall(texts[p]))
+        for lit in lits:
+            idx.setdefault(lit, []).append(p)
+    return idx
+
+
+def readers(key: str, index: dict) -> list:
+    return list(index.get(key, []))
+
+
+def res_to_path(root: str, res: str) -> str:
+    return os.path.join(root, "game", res[len("res://"):]) if res.startswith("res://") else ""
+
+
+def check(root: str) -> dict:
+    schema = load_schema(root)
+    knobs = schema.get("knobs", [])
+    by_key = {k["key"]: k for k in knobs}
+    core = core_scripts(root)
+    crefs = chronicle_refs(root)
+    index = literal_index(gd_texts(root))
+    errors, warnings, rows = [], [], []
+    for kd in knobs:
+        key = kd["key"]
+        reach = kd.get("reach")
+        rd = readers(key, index)
+        row = {"key": key, "tier": kd.get("tier"), "reach": reach, "offered": offered(kd), "readers": rd,
+               "proof": kd.get("proof", []), "waits_on": kd.get("reach_waits_on", ""),
+               "reach_region": kd.get("reach_region", ""), "offered_region": offered(kd, True)}
+        rows.append(row)
+        if reach is None and kd.get("tier") == "hidden":
+            warnings.append(f"W2 {key}: hidden and without `reach` (counted pending; give it one when it is shown)")
+            row["reach"] = "pending"
+            continue
+        if reach not in REACHES:
+            errors.append(f"R1 {key}: reach must be one of {', '.join(REACHES)} (got {reach!r})")
+            continue
+        proof = kd.get("proof", [])
+        if "reach_region" in kd:
+            if kd["reach_region"] != "live":
+                errors.append(f"R6 {key}: reach_region must be \"live\" when given (got {kd['reach_region']!r})")
+            else:
+                errors.extend(_proof_errors(root, key, kd.get("proof_region"), core, "proof_region", "R6"))
+                if not any(r.startswith("game/world/") for r in rd):
+                    errors.append(f"R6 {key}: reach_region live, but nothing under game/world/ reads it")
+        elif "proof_region" in kd:
+            errors.append(f"R6 {key}: names proof_region without reach_region")
+        if reach == "live":
+            if not isinstance(proof, list) or not proof:
+                errors.append(f"R2 {key}: a live knob needs `proof` (headless tests that show its effect)")
+            else:
+                errors.extend(_proof_errors(root, key, proof, core, "proof", "R2"))
+            if not rd:
+                errors.append(f"R3 {key}: marked live, but nothing in game/ reads it")
+        elif reach == "chronicle":
+            if kd.get("type") == "macro":
+                for stop in kd.get("writes", []):
+                    for tk in (stop.get("set", {}) if isinstance(stop, dict) else {}):
+                        if tk not in by_key or by_key[tk].get("reach") not in ("live", "chronicle"):
+                            errors.append(f"R4 {key}: the slider writes {tk}, which nothing reads")
+            elif ident(key) not in crefs:
+                errors.append(f"R4 {key}: marked chronicle, but the Chronicle never references KnobId::{ident(key)}")
+        else:
+            if proof:
+                errors.append(f"R5 {key}: pending, yet it names proof {proof}")
+            if (rd or ident(key) in crefs) and kd.get("reach_region") != "live":
+                warnings.append(f"W1 {key}: pending, but read by {', '.join(rd) or 'chronicle/src'} (a candidate to make live)")
+    counts = {r: sum(1 for x in rows if x["reach"] == r) for r in REACHES}
+    counts["offered"] = sum(1 for x in rows if x["offered"])
+    counts["region_live"] = sum(1 for x in rows if x["reach_region"] == "live")
+    counts["offered_region"] = sum(1 for x in rows if x["offered_region"])
+    return {"errors": errors, "warnings": warnings, "counts": counts, "rows": rows}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=("check", "report"))
+    ap.add_argument("--root", default=os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
+    ap.add_argument("--json", default="")
+    a = ap.parse_args(argv)
+    res = check(a.root)
+    if a.json:
+        with open(a.json, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(res, f, indent=2)
+    c = res["counts"]
+    if a.cmd == "report":
+        for reach in REACHES:
+            print(f"== {reach} ({c[reach]})")
+            for r in res["rows"]:
+                if r["reach"] == reach:
+                    extra = ", ".join(r["proof"]) if reach == "live" else r["waits_on"]
+                    if r["reach_region"]:
+                        extra = ("[region on: live] " + extra).strip()
+                    print(f"  {r['key']:<36} {r['tier']:<9} {'offered' if r['offered'] else 'not offered':<12} {extra}")
+    for w in res["warnings"]:
+        print("warning:", w)
+    for e in res["errors"]:
+        print("error:", e)
+    print(f"config_reach: {c['live']} live, {c['chronicle']} chronicle, {c['pending']} pending; "
+          f"{c['offered']} offered by the menu ({c['offered_region']} with the region on, {c['region_live']} region-live); "
+          f"{len(res['errors'])} errors, {len(res['warnings'])} warnings")
+    return 1 if res["errors"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

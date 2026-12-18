@@ -497,6 +497,7 @@ func _ready() -> void:
 	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
+	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style and gore
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
@@ -1269,7 +1270,7 @@ func _bind_hud_orchestrator() -> void:
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
-		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
+		"biome_id": "underdeep" if _in_dungeon else (session.surface_biome(String(world.biome_id)) if world != null else session.active_hamlet_biome()),   # c-config: the journey's climate
 		"has_hearth": _last_near_hearth,
 		"theme_id": active_theme_id,
 		"theme_registry": theme_registry,

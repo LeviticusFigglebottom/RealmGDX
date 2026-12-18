@@ -17,6 +17,7 @@ const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
+const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -247,7 +248,19 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 	}
 
 
+## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
+## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
+func surface_biome(world_biome: String) -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	return climate if climate != "" else world_biome
+
+
+## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
+## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if climate != "":
+		return climate
 	if valley_map != null:
 		var h := valley_map.hamlet_by_settlement(active_settlement_id)
 		if not h.is_empty():
@@ -263,6 +276,11 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
+	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
+		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+		if climate != "":
+			target_biome = climate
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
@@ -481,6 +499,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
 	_rebuild_subsystems(world_seed)
+	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
@@ -493,6 +512,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	game_session.theme_id = theme_id
 	if not overrides.is_empty() and m9_world != null:
 		m9_world.apply_knobs(overrides)
+	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
 	var replay_years := int(opts.get("history_years", jump_in_year))

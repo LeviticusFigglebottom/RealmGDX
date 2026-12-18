@@ -15,6 +15,7 @@ signal deed_recorded(rec: Dictionary)
 signal caption(text: String, kind: String)
 
 const People := preload("res://people/valley_people.gd")
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const Judge := preload("res://people/deed_judge.gd")
 const E := preload("res://people/people_enums.gd")
@@ -71,7 +72,7 @@ func ensure() -> Object:
 	if store != null:
 		return store
 	store_seed = int(session.get(&"world_seed")) if session != null else 1
-	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick())
+	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
 	dialogue.coin_word = COIN_WORD
 	barks = Barks.new(store)
