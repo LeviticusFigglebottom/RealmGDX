@@ -704,14 +704,17 @@ func update_from(a: RigActor, delta: float) -> void:
 	_spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
 	var st = b.store
 	var t: int = st.tick
-	_clock.text = "Day %d  %02d:%02d\nthe Sunken Flagon" % [st.day_of(t), st.hour_of(t), t % 60]
+	_clock.text = "%s  %02d:%02d\nthe Sunken Flagon" % [_upper_first(String(scene.call(&"realm_date"))) if scene.has_method(&"realm_date") else "Day %d" % st.day_of(t), st.hour_of(t), t % 60]
 
 	var it: Dictionary = scene.interaction()
 	var pairs: Array = []
 	var nm := String(it.get("name", ""))
 	match String(it.get("kind", "")):
 		"npc":
-			pairs = [[&"interact", "Talk to %s" % nm], [&"steal", "Lift %s's purse" % nm]]
+			# Lead's ruling (round seven): the pickpocket's prompt shows only to someone sneaking (crouched).
+			pairs = [[&"interact", "Talk to %s" % nm]]
+			if a.crouched:
+				pairs.append([&"steal", "Lift %s's purse" % nm])
 		"door":
 			if bool(it.get("locked", false)) and not bool(it.get("open", false)):
 				pairs = [[&"interact", "Try the door (locked)"]]
@@ -805,3 +808,7 @@ func _socket_in_hand(a: RigActor) -> int:
 		if (int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)) >= 2) == two:
 			return n
 	return on
+
+
+static func _upper_first(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1)
