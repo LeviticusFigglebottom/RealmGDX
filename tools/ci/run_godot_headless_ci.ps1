@@ -50,6 +50,7 @@ $godotSuites = @(
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
     @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
+    @{ Name = "test_mod_pack_multi_layer_stress"; Script = "res://core/tests/test_mod_pack_multi_layer_stress.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
     # c-theme (B5): theme data paths follow GameSession.theme_id, byte-identical under fantasy, fallback for partial packs.
     @{ Name = "test_theme_data"; Script = "res://themes/tests/test_theme_data.gd" },
@@ -207,6 +208,7 @@ $godotSuites = @(
     # pins, rewards, flavour, skip, save byte-exact and determinism; then played through from New Journey to the barrow
     # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
+    @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
     # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
     # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
