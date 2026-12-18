@@ -424,3 +424,14 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   its last pushes are `claude/cloud-d-shape` 5de678ba and `claude/cloud-d-sitecost` 4f0ed797; `claude/cloud-d-places` was never pushed.
 - Linux toolchain building from nothing in this container. Three Opus helpers started, one worktree each: places (first), sitecost
   round two, shape round two (kernel ABI 3). Each pushes WIP every 20 minutes and merges `abe8c832` before any gate.
+
+### 2026-12-18 09:55 UTC
+- INBOX_D 09:26 read (integration `07954815`); all three helpers told to merge it before their final gates.
+- Linux toolchain built cleanly in this container (Godot 4.8-beta5, realm_voxel, chronicle, realm_figure; native smoke OK).
+- Region-off reference on integration `abe8c832`, `load_digest_probe` headless and cold: field 6bdb5b12793e285d, field_design 18302aea9d02aba6,
+  landscape_grid 53c4393daf145953, landscape_records 49bd90abb8e1a178, collision d8dc87876f41bf11, collision_heightmap 34f76818992ed5f4,
+  dungeon bc57b38d9f2f9f54, mesh 219126af2f25306f, tree 510a1e9f26b4d3ba, world a79d64e406f139e3, ALL 3e95bf4336ff5bad.
+- The container's shared memory limit killed one process while three helpers and this probe ran; each helper now runs one Godot at a time.
+- WIP pushed: places bc998362, shape 6c278a25, sitecost 3f5a5953. None ready yet.
+- Already done in earlier sessions and checked today: the arrival card on long holds (`game/ui/arrival_card.gd`), waking in the barrow
+  (`restore_into_dungeon` on by default), the footstep surface (`_resolve_valley_surface` reads ValleyGround). Dungeon entrances (step 2) start after places.
