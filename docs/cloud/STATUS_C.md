@@ -4,11 +4,10 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Seventh C session (started 2026-12-18 09:05 UTC; the sixth went quiet near 02:50 UTC). The table is the sixth session's last state until the lanes report.
+Eighth C session (started 2026-12-18 14:02 UTC; the seventh went quiet after 13:05 UTC). Lanes still open: region, verify, packs.
 
-**Ready to merge: nothing yet.** Every tip below is the fifth session's last push (19:26 to 19:29 UTC, WIP) and is 134 or more
-commits behind integration `ef298243`. Each lane merges the newest head and reruns its gates before a "READY" log entry.
-Order of proof: integ-fix, config, theme; then region, verify, packs.
+**Ready to merge: integ-fix, determinism, config, theme** (see their READY log entries). Integration is now `4881c47a`; region, verify
+and packs merge it and rerun their gates before a "READY" entry.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
@@ -16,9 +15,9 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
 | c-theme | `claude/cloud-c-theme` | 57294d53 | **READY** (merged `c8ac3ee2`) | theme lint 0 errors (gate 12,810), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 56/56, fantasy digest 4/4, quests digest unchanged; shipped cache STALE by keys only (rebake needed) | none |
-| c-region | `claude/cloud-c-region` | 019f0920 | restarting: merge, reconcile with D's and F's copies, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
-| c-verify | `claude/cloud-c-verify` | c304efff | restarting: baseline on `ef298243`, Linux shipped-cache bake, runner rule, tips, trial merge | pending | none |
-| c-packs | `claude/cloud-c-packs` | 4a4e8ea4 | restarting: merge, one cache key with shipped_cache.gd, gates never run on a current head | pending | none |
+| c-region | `claude/cloud-c-region` | 1768a635 | restarting: merge `4881c47a`, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
+| c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
+| c-packs | `claude/cloud-c-packs` | a5a71f22 | restarting: merge `4881c47a`, gates on a current head | pending | none |
 
 ## Log
 
@@ -338,3 +337,9 @@ c-config lines (preload, `merge_combat` call) put back).
 - For the PC lead after Phase A: the month-name copies in `calendar_hud.gd` and `menu_format.gd` should call
   `ChronicleFormat.month_names()` (finding 54); first-look's codex words and hero plates belong in theme data (52); cloud F's dress
   code reads the `iron` material directly (56), which waits on the material-by-role fix (9).
+
+### 2026-12-18 14:10 UTC: eighth C session
+Scheduled run; INBOX_C read to 09:26 (no newer entry). Integration seen here: `4881c47a` (weapons, combat-feel round nine, scenes, perf
+round eight, creatures, settle merged since `c8ac3ee2`). Fresh container: Linux toolchain rebuilding from scratch. Integ-fix, determinism,
+config and theme stay READY on their stated heads; they are not re-merged unless you ask. Three lane agents restart from their tips
+(region 1768a635, verify 6ca83c4e, packs a5a71f22), one worktree each, a 3-slot Godot limiter, pushes at least every 20 minutes.
