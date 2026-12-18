@@ -224,6 +224,15 @@ static func audio(ev: Dictionary) -> Array:
 		out.append_array(_layers(a.get("riposte_layer", [])))
 	if bool(ev.get("kill", false)):
 		out.append_array(_layers(a.get("bone_kill_layer" if cls == "shards" else "kill_layer", [])))
+	# An animal's own cry under the blow (audio.creature_voice: kind -> {hurt, kill}); a kill takes the groan's place.
+	var voices: Dictionary = a.get("creature_voice", {})
+	for k: String in voices:
+		if k == "doc" or not String(ev.get("foe", "")).contains(k) or not (kind in ["hit_dealt", "guard_break_dealt"]):
+			continue
+		var dead := bool(ev.get("kill", false))
+		if dead:
+			out = out.filter(func(l: Dictionary) -> bool: return String(l.get("cue", "")) != "groan")
+		out.append({"cue": String((voices[k] as Dictionary).get("kill" if dead else "hurt", "")), "pitch": 1.0, "vol_db": -2.0})
 	return out
 
 

@@ -259,10 +259,17 @@ static func _warren(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan,
 				k.crate(Vector3i(c.x + 2, fy, c.y - 6), Vector3i(7, 7, 7))
 				k.sack(Vector3i(c.x - 3, fy, c.y + 6), 3)
 			2:
-				# The second fire, across the room from the first: wherever they fight, one of the two is behind them.
-				b.brazier_at(c.x + 4, c.y, fy)
-				_pool(plan, Vector3(c.x + sx * 3, fy + 22, c.y + sz * 3), Color(1.0, 0.52, 0.20), 3.6, 6.0)
-				k.barrel(Vector3i(c.x + 7, fy, c.y - 13), 4, 11)
+				k.barrel(Vector3i(c.x - 4, fy, c.y - 3), 4, 11)
+				k.barrel(Vector3i(c.x + 5, fy, c.y - 4), 4, 10)
+				k.sack(Vector3i(c.x, fy, c.y + 6), 3)
+				# The second fire, across the room from the first: wherever they fight, one of the two is behind them. A
+				# torch on the wall, not a brazier: a brazier here stood in the way of the goblins' own burrow.
+				for step in range(0, 40):
+					var t := Vector3i(c.x + sx * step, fy + 30, c.y)
+					if b.solid(t.x + sx, t.y, t.z) and not b.solid(t.x, t.y, t.z):
+						b.torch(t, Vector3i(-sx, 0, 0))
+						_pool(plan, Vector3(t) - Vector3(sx, 0.0, 0.0) * 10.0 - Vector3(0.0, 8.0, 0.0), Color(1.0, 0.52, 0.20), 3.6, 6.0)
+						break
 			3:
 				k.crate(Vector3i(c.x - 6, fy, c.y - 4), Vector3i(10, 8, 8))
 				k.barrel(Vector3i(c.x - 2, fy, c.y + 8), 4, 11)

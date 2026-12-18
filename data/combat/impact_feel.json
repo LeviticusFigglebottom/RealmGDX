@@ -146,6 +146,7 @@
     "bone_kill_layer": [{"cue": "bone_rattle", "pitch": 1.0, "vol_db": 0.0}],
     "parry_layer": [{"cue": "combat_parry", "pitch": 1.0, "vol_db": 2.0}, {"cue": "clang_metal", "pitch": 1.25, "vol_db": -3.0}],
     "stagger_voice": {"humanoid": "actor_humanoid_hurt", "bone": "bone_snap", "beast": "actor_beast_hurt", "insect": "actor_insect_hurt"},
+    "creature_voice": {"doc": "kind -> {hurt, kill}: an animal's own cry under a blow that lands on it. Cues must exist in sounds.json. The cues wait for claude/prod-creatures: wolf wolf_yelp_1 / wolf_whimper_1, giant_spider spider_shriek_1 for both."},
     "telegraph_tell": {
       "doc": "Played once when an enemy's wind-up starts: the sound half of the telegraph. A heavy (guard-breaking) blow has a deeper grunt and a scrape of iron, so it can be learned by ear. by_kind replaces the voice for creatures that do not grunt.",
       "light": [{"cue": "groan", "pitch": 1.2, "vol_db": -9.0}],

@@ -14,13 +14,9 @@ const SHADER := preload("res://world/interior_cut.gdshader")
 const RATE := 8.0
 
 var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
-var raised_boom := 5.6           # the last resort in a narrow passage: above him, looking down
-var raised_pitch := -0.88        # radians
-var side_angle := 0.85           # the raised view in a locked fight: radians off the hero-foe line
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
-var high := 0.0                  # 0 the usual view .. 1 raised: how much of the near walls is cut away
 
 ## Bodies on this render layer (the hero's rig, the foes' meshes) are lit by two small lights that go with the view:
 ## a cold one behind the fight for the rim, a faint warm one from the lens. The room itself stays dark.
@@ -34,7 +30,6 @@ var _glow: ShaderMaterial
 var _rim: OmniLight3D
 var _fill: OmniLight3D
 var _key: OmniLight3D
-var _room := AABB()
 var _under: MeshInstance3D
 
 
@@ -133,7 +128,7 @@ func frame_group(hero: Vector3, rows: Array, locked_id: String, face_yaw := INF)
 
 
 ## `on`: the lens is in this view now. The walls fade out and in over about 0.2 s (dt <= 0: at once).
-func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe: Vector3 = Vector3.INF, raised := false) -> void:
+func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe: Vector3 = Vector3.INF) -> void:
 	for n: Node3D in [_rim, _fill, _key, _under]:
 		if is_instance_valid(n):
 			n.visible = on
@@ -142,18 +137,11 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
 		_key.global_position = _fill.global_position
-	_track_room(hero_feet, dt)
 	var want := 1.0 if on else 0.0
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
-	var up := 1.0 if raised else 0.0
-	high = move_toward(high, up, 4.0 * dt) if dt > 0.0 else up
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:
 			m.set_shader_parameter(&"cut", cut)
-			m.set_shader_parameter(&"high", high)
-			if not rooms.is_empty():
-				m.set_shader_parameter(&"room_lo", Vector2(_room.position.x, _room.position.z))
-				m.set_shader_parameter(&"room_hi", Vector2(_room.end.x, _room.end.z))
 			m.set_shader_parameter(&"hero", hero_feet)
 			m.set_shader_parameter(&"foe", foe if foe.is_finite() else hero_feet + Vector3(0.0, 1.0, 0.0))
 
@@ -172,17 +160,3 @@ func same_room(feet: Vector3, p: Vector3) -> bool:
 		if r.grow(0.1).has_point(feet + Vector3(0.0, 0.5, 0.0)):
 			return r.grow(-0.15).has_point(p)
 	return false
-
-
-## The lit box glides from room to room as he walks; in a passage it is the passage about him and the rooms it joins
-## stay half seen.
-func _track_room(p: Vector3, dt: float) -> void:
-	if rooms.is_empty():
-		return
-	var want := AABB(p - Vector3(3.5, 1.0, 3.5), Vector3(7.0, 4.0, 7.0))
-	for r: AABB in rooms:
-		if r.grow(0.1).has_point(p + Vector3(0.0, 0.5, 0.0)):
-			want = r
-			break
-	var k := 1.0 - exp(-6.0 * dt) if dt > 0.0 and _room.size != Vector3.ZERO else 1.0
-	_room = AABB(_room.position.lerp(want.position, k), _room.size.lerp(want.size, k))
