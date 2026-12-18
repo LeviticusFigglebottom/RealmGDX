@@ -43,22 +43,18 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the owner's two pictures with every item, two-handers also from his left side.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
-## Gates, on this branch (2026-12-17, with integration 3e2e735d and combat-anim 23e54e92 merged)
+## Gates, on this branch (2026-12-17, with combat-anim be250d41 merged; the six the lead named, run with `tools/gate_batch.sh`)
 
 | Gate | Result |
 |---|---|
-| `test_fp_ribbon` | 191 checks, 0 failed |
-| `test_viewmodel_coverage` (sculpted hands) | 315 checks, 0 failed, worst 19.9 % |
-| `test_weapon_fit` | 786 checks, 1 failed: third person, the bow's string hand 6.0 cm from the nock (limit 4), combat-anim's pose |
-| `test_hand_grip` | 765 checks, 99 failed, all third-person wrists in the blows (combat-anim's poses); first person passes |
-| `test_arm_clear` (combat-anim's) | 604 checks, 4 failed: the longsword's overhead, left forearm 1.95 voxels into the chest (limit 1.6) |
-| `test_release_readiness`, `test_launcher`, `test_l10n_string_table` | 24/24, pass, pass (pref counts read from the data) |
-| `test_combat_rules`, `test_projectile_aim`, `test_overhaul_p6a_weapons` | 55/55, 14/14, pass |
-| `gear_grids.py check`, pytest of `tools/gear_grids` and `tools/client_prefs` | 17 items 0 errors, 42 passed |
+| `test_fp_ribbon` | 197 checks, 0 failed, worst 0.00 cm (six new: the war hammer's face in third person) |
+| `test_viewmodel_coverage` | 315 checks, 0 failed, worst 19.9 % |
 | `test_rig` | 174 checks, 0 failed |
-| `test_grand_full_game_e2e` | 44/44 |
-| `test_overhaul_p5_locomotion`, `p2_perf_and_viewmodel`, `p6b_live_combat` | pass; 165/166 (the DLL mirror of this worktree); 8/10 (P6B-08 and P6B-09, the same two as on integration) |
-| `tools/ci/data_tools_ci.sh` | 53 steps pass, 2 fail: save_audit, two entry points of `game/tools/perf` not in `docs/SAVES.md` (perf's) |
+| `test_weapon_fit` | 786 checks, 8 failed, all third person; first person passes. Longsword heavy thrust 29 degrees (limit 25); great Dane axe edge, light left 25 and heavy overhead 31; the bow's string hand 6.0 cm; sword against kite and heater shield, light and heavy from the right |
+| `test_hand_grip` | 765 checks, 56 failed, all third-person wrists (81 to 107 degrees, limit 80); first person passes |
+| `test_arm_clear` (combat-anim's) | 604 checks, 20 failed: left forearm's surface 1.69 to 1.88 voxels into the chest (limit 1.6) in the longsword's, axes', spear's and halberd's overhead and the spear's thrust |
+
+Not run again on this tree (last run on 83c9a94a, before the merge): `test_release_readiness`, `test_launcher`, `test_l10n_string_table`, `test_combat_rules`, `test_projectile_aim`, the overhaul tests, `test_grand_full_game_e2e`, `gear_grids.py check`, `tools/ci/data_tools_ci.sh`.
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 

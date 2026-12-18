@@ -119,6 +119,7 @@ var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed 
 var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
+var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -989,6 +990,8 @@ func _edge_roll() -> void:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
+	if _edge_clip != fsm.clip or ct < _edge_ct - 1e-5:
+		_edge_side = 0                             # a new cut chooses anew
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -1010,12 +1013,24 @@ func _edge_roll() -> void:
 	if arch in FACE_TURNS and fsm.heavy:
 		want = -want                               # the beak leads
 	var ang := b.z.signed_angle_to(want, axis)
-	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
-		ang -= signf(ang) * PI                     # two edges: lead with the nearer
+	var hand := rig.bones[&"hand_r"] as Node3D
+	if not (arch in EDGE_SINGLE):
+		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
+		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
+		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
+		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
+		if _edge_side == 0:
+			_edge_side = -1 if absf(ang) > PI * 0.5 else 1
+		var mine := ang if _edge_side > 0 else other
+		var theirs := other if _edge_side > 0 else ang
+		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
+		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
+			_edge_side = -_edge_side
+			mine = theirs
+		ang = mine
 	if arch in HAFT_ROLLS:
 		weapon.basis = weapon.basis * Basis(Vector3.UP, ang * w)      # (set anew from its base each pose, _face_turn)
 		return
-	var hand := rig.bones[&"hand_r"] as Node3D
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:
 		return
