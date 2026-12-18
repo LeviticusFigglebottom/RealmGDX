@@ -30,10 +30,10 @@ e5dcbf03).
   test_combat_sys.gd:342 that the new rule catches). The test pins the old arming-sword numbers; combat-feel's accepted
   timing table changed them. Owner: combat-feel. Details below.
 - **F20 (new, real): test_ws9_census_hamlet 15/16 on 07954815**, `min_baked_parts` baked_parts **428** (at least 450),
-  twice (core and alone); **455 on ef298243** (passes). Same census otherwise. First bad: inside abe8c832 (the scenes
-  merge) or 07954815; run at abe8c832 queued. Details below.
+  twice (core and alone); **455 on ef298243** (passes). Same census otherwise. **abe8c832 also 428** (fails): first bad is the scenes merge `360a1f03` (abe8c832). Still 428 on c8ac3ee2. Details below.
 - **F21 (new, real): test_talk_face_hamlet 13/14 on 07954815**, H1 slide 0.237 / 0.248 m (limit 0.15) twice; passes on
-  ef298243. Likely cause the hamlet LOD's once-a-second step (`e87de210`, scenes). Details below.
+  ef298243, fails on abe8c832 (first bad: the scenes merge `360a1f03`) and on c8ac3ee2 (slid 0.269 m). Likely cause the
+  hamlet LOD's once-a-second step (`e87de210`, scenes). Details below.
 - Environment only (rerun alone): test_ws5b_granary_mesh PASS alone (F10). test_ai_round_three R3-PERF-02 p95 4.38 /
   4.45 ms vs 4 ms twice at load ~7-9 (known, F9 family: wall-clock budget on a shared 4-core box; passes on a quiet box).
 - F8b: script-error rule done in both runners; the .ps1 half untested on Windows (no PowerShell here; installing one
@@ -814,8 +814,8 @@ Python on PATH even with -SkipPython).
   hamlet_demo, living events), `bfed5e86` (hamlet stations keep clear of the post), `301c58d2` (residents past 12 m leave
   physics), `664adde0`, `e87de210`, `487f31f0` (tests wait on the scene: the census may now be taken before the last
   bake). All came into integration with the scenes merge `360a1f03` (abe8c832) except `487f31f0` (07954815).
-- Next step: the abe8c832 run (queued) splits 360a1f03 from 487f31f0. If 487f31f0: the wait condition ends before the
-  prop bake (a test fault: wait for the baker too). If 360a1f03: either fewer props by design (scenes lowers
+- abe8c832 (= ef298243 + the scenes merge `360a1f03`, before `487f31f0`) gives 428 too, so the scenes round seven/eight
+  commits did it, not the test's new wait. Either fewer props by design (scenes lowers
   `min_baked_parts` with the measured number) or props now escape the baker (a draw-call regression). Owner: scenes.
 
 ### F21. test_talk_face_hamlet H1: a walking resident slides 0.24 m after the talk opens (real)
@@ -873,4 +873,22 @@ inn, hamlet, combat, rig, people), is it deterministic, and is it short. 28 of t
 Not yet timed here (queued): test_inn_captions_prose, test_launcher, test_valley_grounding, test_ui_strings,
 test_l10n_runtime_bridge, test_coverage, test_grammar_fixes, test_ripples_headless, test_interact_pick, test_pack_rules,
 test_canopy_fade, test_settlement_planner, test_region_pages. The rows are not added: the lead picks from this table.
+
+### Delta on integration `c8ac3ee2` (this branch at `21460b0b`, suites run alone through the slot wrapper)
+
+data_tools **56/56**; shipped_cache_check **PASS** (14 files, 30,772,094 bytes, Linux bake byte-identical). Godot delta:
+63 suites (every suite whose test file changed since 07954815, the rig / combat / matter / census / settlement / region
+suites the merges touched, and F19-F21): **54/63 pass**. Failures:
+
+| Suite | Result | Verdict |
+|---|---|---|
+| test_combat_sys | 108/120 + script error | F19, unchanged |
+| test_ws9_census_hamlet | baked_parts 428 < 450 | F20, unchanged |
+| test_talk_face_hamlet | H1 slid 0.269 m | F21, unchanged |
+| **test_ws9_census_valley** | `WS9BarrowFactionTwin.mesh_surfaces` 7 (budget 6), `.shadow_surfaces` 7 (6), `geometry` 29 (27), `mesh_surfaces` 31 (29) | **F23 new, real**: passed on 07954815 (core). The barrow faction twin gained a surface; c8ac3ee2 brought combat-feel's skeleton_risen mapping (`fd177ba2`, "skeleton_risen mapped behind CreatureLibrary.has") and creatures' skeleton. Owner combat-feel / creatures: raise the census budget with the measured number if the new skeleton is wanted in the valley twin, else keep the twin on one surface. Rerun on the newest head below |
+| **test_strike_window** | crash, signal 11, after `ERROR: /root: The caller thread can't call the function propagate_notification() on this node` | **F24 new**: passed on 07954815 + combat-feel tip (10:23). A thread touching the scene tree (perf's threaded work or a worker in the valley load). Rerun alone below; real if it repeats |
+| test_overhaul_p6b_live_combat | 8/10 (P6B-08, P6B-09) | known open (INBOX 18:58, integ-fix) |
+| test_hand_grip | 777 checks, 35 failed | known open count (combat-anim README: 35) |
+| test_arm_clear | 604 checks, 12 failed | known open count (combat-anim README: 12) |
+| test_weapon_fit | 786 checks, 10 failed (known count), then killed by the 900 s guard after its last line | known count; the timeout is the loaded box (no row in CI) |
 
