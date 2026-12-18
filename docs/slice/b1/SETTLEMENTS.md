@@ -615,3 +615,30 @@ begins (2.4 to 2.7 m, 0.8 m high), the table follows (2.9 to 3.8 m). The walker 
 3.05 m in: inside that table. So the sill and steps were not the fault. `settlement_walk.gd` now aims 0.8 m past the inside step
 (about 1.9 m in) and passes only within 0.6 m of it. The longhouse inn is clear 4.5 m in; the townhouse and shop-house inns
 have a rug (one voxel) from 2.2 m and a wall 3.9 m in. Not run in play here (no GPU).
+
+## 19. First impressions: water work by the water, a landmark everywhere, open views from the arrival
+
+**Water work.** A trade's `work_by_water` (data: `fish` -> `fishery`) waits for a frontage near the river: the planner
+first finds the street point nearest the river (`RegionPlan.river_at`, every 4 m of every street), and while the work
+waits a plot farther than that plus `plots.water_slack_m` (18 m) takes a home instead; when only the work's room is left,
+such a frontage stays empty. After `plots.water_patience` (60) tries it takes the next plot. Seeds 1 to 8, the three
+fisheries: 90 m (unchanged), 157 -> 126 m, 134 -> 94 m from the river; each nearer it than its settlement's centre.
+
+**A landmark for every settlement.** When a trade's own landmarks are all taken in the valley, the settlement takes the
+first landmark of any trade not yet there (seed 8: the cloth hamlet had none, now a chapel).
+
+**Open views.** The arrival (where the road brings a traveller in, `rec.arrival`) depends only on the plan's roads and the
+streets, so it is computed before the plots (`_arrival`, the same code as before). Once the landmark and the inn stand, no
+later plot may cross the line from the arrival to either, `plots.sight_m` (4 m) wide times `rural_spread`; a home simply
+skips that frontage, a work building after 12 tries no longer waits. `tools/landmark_sight.gd` measures it (eye 1.7 m over
+the arrival, a point 4 m over the building's floor, the ground with its pads and every other building as a 5 m box):
+
+| seeds 1 to 8, 24 settlements | before | after |
+|---|---|---|
+| landmark seen from the arrival | 19 | 24 |
+| inn seen from the arrival | 20 | 24 |
+
+**Dungeon toasts.** `SettlementEntrances.enter_line` / `out_line`: "Entered the Barrow Mound near Draunbrook", "Came out at
+the ... near ..." (the POI's name from `data/biomes/_pois.json`, the nearest settlement of the region). Belorgard's portal
+keeps its own lines. Every entrance still leads into the one barrow (slot 0) until the dungeon roster is wired
+(`docs/slice/dungeon-roster/PROPOSAL.md`, the lead's decisions).
