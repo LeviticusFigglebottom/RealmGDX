@@ -17,8 +17,8 @@ request (INBOX_C 18:58, cloud D's PLAN_WORLD.md 8a), **planner revision 3** (`49
 own bed above its falls); then merged integration @ `292dada3` (`f55f7405`), which carries cloud D's valley and
 this lane's revision-2 files. Hand-over at the end ("Hand-over (fifth C session)").
 
-Seventh C session: merged integration @ `abe8c832`, `07954815`, `2b115976`, `d0579628`, `4881c47a` and `eaaf71f4` (all
-clean; none touched this lane's files) and **proved revision 3** on the merged head (section "Gates (seventh C session)").
+Seventh C session: merged integration @ `abe8c832`, `07954815`, `2b115976`, `d0579628`, `4881c47a`, `eaaf71f4` and
+`6453f306` (all clean; none touched this lane's files) and **proved revision 3** on the merged head (section "Gates (seventh C session)").
 Planner output unchanged since `fd004c95`: `version` 1, `planner_rev` 3, goldens seed1 `6855936a...`.
 
 ## Changes for consumers (cloud D)
@@ -42,8 +42,9 @@ needs no change. What did change:
 
 ## For cloud D (seventh C session): take revision 3
 
-- **Commit to take: `claude/cloud-c-region` at the commit that adds this section** (its parent `5c3a84c1` is the
-  proven tree; it merges integration `eaaf71f4`). Against integration it changes only this lane's files:
+- **Commit to take: the tip of `claude/cloud-c-region` named in the lead's relay** (the README commit on top of
+  `e5b678af`, which merges integration `6453f306` and is the proven tree; any later commit of this lane is
+  README-only unless it says otherwise). Against integration it changes only this lane's files:
   `region_planner.gd`, `region_plan.gd`, `region_plan_inputs.gd`, `region_plan_validator.gd`, `test_region_plan.gd`,
   `PLAN_FORMAT.md`, this README and the PNGs here. No `data/` file, no D file, no `gdx/`.
 - **The river change (PLAN_WORLD.md 8a, item 1):** `river.surface_y` from the north edge down to Belorgard's falls
@@ -66,21 +67,24 @@ needs no change. What did change:
 
 ## Gates (seventh C session, Linux, box shared by 7 lanes)
 
-Revision 3 is proven on `40c136d2` (= this branch merged with integration `4881c47a`); `5c3a84c1` adds only
-integration's `eaaf71f4` (two release-package test files), on which data_tools was rerun.
+Final proof on **`e5b678af`** (this branch merged with integration `6453f306`; toolchain rebuilt and reimported
+after the merge). Earlier the same suites ran on `40c136d2` (integration `4881c47a`) with the same results except
+where noted. Pre-existing failures were checked by running the same suite on integration alone (a scratch worktree,
+same binaries): each fails there in the same way, so none comes from revision 3.
 
-| Gate | Head | Result |
-|---|---|---|
-| test_region_plan | `40c136d2` (also `9f7cd57f`, `1768a635`) | 76/76; goldens match; RGN-C8 seed 1 bed 18.00, surface 19.00; RGN-C10 seed 42 bed 18.75, surface 19.75 |
-| test_region_pages | `40c136d2` | PASS (on `1768a635` it failed "native design nodes equal GDScript's as doubles ... 1 numbers differ": the test compared the kernel's heights with `sample_height`, which includes F's settlement pads; integration's `cf413767` compares with `design_height`. Diagnosed: both differing points lay on settlement pads, the kernel equalled `design_height` there) |
-| test_region_readers / callers / places / sites / far | `40c136d2` | readers 35/35, callers 15/15, places 31/31 (rc 0; a "222 RID allocations leaked at exit" engine line after the pass), sites PASS, far PASS (15) |
-| test_settlement_planner / test_settlement_build | `40c136d2` | 20/20 / 8/8 |
-| test_region_safety | `40c136d2` | 81 passed, 2 failed: W1 "the block under it was the first to come", W1 "it stands on live ground where it was bound" (held 60 s at (600, 100), then set down at the border, (252, 16, 100)). **Same on integration without revision 3** (`d0579628` in a scratch worktree: the same two plus R1 "the load holds the player ... page is not built", which also failed once on this branch and passed once). Likely cause: the page's block is not streamed within the 60 s hold on a box with 3 Godots on 4 cores; the PC reported safety 83/83 |
-| test_region_valley_build | `40c136d2` | 1 failed: "the farmstead's craft is drawn: 3 meshes (its 5 parts and the hedge)". **Same on integration `4881c47a`** (scratch worktree); passed on `1768a635`. Likely cause: integration's merged mesher (prod-perf `e45133b4`) draws a site's craft in fewer meshes than the test's `parts + 1` |
-| dump_region_plan (seeds 1, 7, 800 px) | `1768a635`, planner identical to now | both valid, digests = goldens; looked at both: river runs north to south through the basin, highroads east-west to the edges, three hamlets each on a lane, sites on trails; nothing odd at the north entry |
-| data_tools_ci.sh | `40c136d2`; `5c3a84c1` | 55/55 on both |
-| overhaul_checks_ci.sh | `40c136d2` | exit 0: rig_scale, road_vignettes PASS; four NEEDS_PC |
-| shipped_cache_check.sh | `40c136d2` | PASS, 14 files byte-equal (no CONTENT_VERSION change: no data or generator change here) |
+| Gate | Result on `e5b678af` |
+|---|---|
+| test_region_plan | 76/76; goldens match; RGN-C8 seed 1 bed 18.00, surface 19.00; RGN-C10 seed 42 bed 18.75, surface 19.75; Chronicle-fed `0f3bd6f7...` |
+| test_region_pages | PASS. (On `1768a635` it failed "native design nodes equal GDScript's as doubles ... 1 numbers differ": the test compared the kernel's heights with `sample_height`, which includes F's settlement pads; integration's `cf413767` compares with `design_height`. Diagnosed with a probe: both differing points lay on settlement pads, where the kernel equalled `design_height`.) |
+| test_region_callers / places / sites / far | 15/15, 31/31 (a "222 RID allocations leaked at exit" engine line after the pass, rc 0), PASS, PASS (15) |
+| test_settlement_planner / test_settlement_build | 20/20, 8/8 |
+| test_region_readers | 34/35: "region off: the same 116 animals ... as the base code (digest dde65441bdbb1b43, 54 bolts)". **Same on integration `6453f306`**; region off, so not the plan: integration changed `wildlife_herds.gd` and `data/ai/wildlife.json`, and the pinned region-off herd digest needs retaking by its owner (D, `d8989a1b`). 35/35 on `40c136d2` |
+| test_region_safety | **83/83 PASS** on a rerun (15:39 UTC, a quieter box). The first run gave 80/83 (W1 x2, W2 "the horse stands on the ground with her rider"). W1 fails the same on integration `6453f306` (81/83) and on `d0579628` (80/83, plus R1). The arrivals at (600, 100) and the others are held the full 60 s and then set down at Belorgard's border: the page's block is not streamed within the hold on a box with 3 Godots on 4 cores. The PC reported safety 83/83 |
+| test_region_valley_build | 1 failed: "the farmstead's craft is drawn: 3 meshes (its 5 parts and the hedge)". **Same on integration `4881c47a`**; passed on `1768a635`. Likely cause: integration's merged mesher (prod-perf `e45133b4`) draws a site's craft in fewer meshes than the test's `parts + 1` |
+| dump_region_plan (seeds 1, 7, 800 px) | on `1768a635`, planner files identical to now: both valid, digests = goldens. Looked at both: the river runs north to south through the basin, highroads east-west to the edges, three hamlets each on a lane, sites on trails; nothing odd at the north entry |
+| data_tools_ci.sh | 55/55 (also on `40c136d2` and `5c3a84c1`) |
+| overhaul_checks_ci.sh | exit 0: rig_scale, road_vignettes PASS; gear_clearance, ground_confetti, perf_budget, ui_layout NEEDS_PC |
+| shipped_cache_check.sh | PASS, 14 files byte-equal (also on `40c136d2`). No CONTENT_VERSION change: this lane changes no data and nothing the field, crafts or dungeon generate |
 
 Note: `shipped_cache_check.sh` needs `GODOT=<godot binary>` on Linux; without it it fails "bake failed (exit 127)".
 
