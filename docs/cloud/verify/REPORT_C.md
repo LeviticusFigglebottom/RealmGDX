@@ -849,3 +849,28 @@ not WIP, but 3 of the 21 are "Work in progress"). None ahead: combat-anim, first
   test_settlement_build, test_region_places, and shipped_cache_check only if the region is on in a cache (it is not).
 - Settle should merge c8ac3ee2 itself; the rest are ready to merge as far as text goes.
 
+### CI rows: cloud I's five suites and which of the 168 others deserve a row (INBOX 17:31)
+
+**The five repaired suites are in the tables** (`tools/ci/run_godot_headless_ci.ps1`, which the .sh parses; on this
+branch since session 5): core `test_wave7_hamlet_stations`, `test_swim_and_needs`, `test_input_and_prefs_wiring`,
+`test_living_valley_integrated`; full `test_grand_full_game_e2e`. On 07954815 all four core rows pass, no script error
+(seconds on this loaded box: 152, 27, 27, 299 incl. slot wait; living_valley_integrated is the slow one, ~4-5 min here).
+
+**The other suites outside CI.** At c8ac3ee2 there are 229 `test_*.gd` suites in no table: 188 that existed when
+cloud I swept (5c7e1292; 168 clean + its 20 listed failures) and 41 new since (region, settlement, interact pick,
+dungeon roster, rig/figure gates). Ranked on: does it cover code that is changing now and a player reaches (valley,
+inn, hamlet, combat, rig, people), is it deterministic, and is it short. 28 of the shortlist ran alone here on
+07954815, **28/28 PASS**, seconds measured by the runner (Godot time only):
+
+| Recommend | Suites (seconds) | Why |
+|---|---|---|
+| **core** (fast, live code, ~6 min together) | test_combat_rules (2), test_combat_profiles (2), test_projectile_aim (3), test_overhaul_p6a_weapons (3), test_combat_impact_feel (2), test_combat_feel_integrated (1), test_creatures (9), test_hero_look (4), test_rng (0.2), test_presenter (1), test_soak_shock (9), test_attribution (7), test_r104_materials (1), test_camera_lock_mouse (2), test_actor_fade_and_stick (2), test_two_players (11), test_overhaul_p5_locomotion (23), test_house_back (42), test_followups (53), test_mouse_capture_modals (52) | combat tuning (F19 shows numbers move without a test noticing), player controller and camera, creatures kit, matter attribution; each under a minute |
+| **core, slower** (1-2 min each) | test_combat_blow_order (114), test_combat_live_rules (111), test_yard_animals (69), test_traits (68), test_character_creator (102), test_door_burn (86) | live valley combat order and rules, the creator, fire through doors |
+| **full** | test_village_fixes (258), test_knobs (332), test_first_look (116 incl. wait), test_strike_window (~380 incl. wait), test_dungeon_roster (~270 incl. wait) | valuable but 4-6 min each here |
+| **lane-owned, add when the lane says it is stable** | test_interact_pick, test_valley_interact_pick, test_inn_interact_pick (scenes), test_barrow_halls, test_pack_rules (combat-feel / scenes), test_settlement_* (12, settle / cloud F: 13/13 PASS here on the settle tip), test_region_* (8, the lead runs them on Windows), test_canopy_fade, test_creature_voices (F16 13/14 earlier) | they move every round; a row now would turn other lanes red for work in progress |
+| **no row** | test_hand_grip (35/777 open by design, combat-anim README), test_weapon_fit, test_arm_clear (open counts tracked by combat-anim), the ~110 `*_integrated` milestone suites (livelihoods, crafting guilds, travel, politics, world/*: systems the valley does not reach), cloud I's 20 failing ones until their owners decide | red by design or not reached by the game |
+
+Not yet timed here (queued): test_inn_captions_prose, test_launcher, test_valley_grounding, test_ui_strings,
+test_l10n_runtime_bridge, test_coverage, test_grammar_fixes, test_ripples_headless, test_interact_pick, test_pack_rules,
+test_canopy_fade, test_settlement_planner, test_region_pages. The rows are not added: the lead picks from this table.
+
