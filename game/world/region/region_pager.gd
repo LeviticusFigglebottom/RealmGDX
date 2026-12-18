@@ -1,0 +1,1336 @@
+class_name RegionPager
+extends Node3D
+## Streams the country round Belorgard (B1 S0, docs/slice/b1/PAGING.md): page fields are built on workers when a
+## player comes within reach, and 128 m blocks of ground, water, flora and collision come and go round every player.
+##
+## Who does what:
+##   worker tasks   the page field, then one task per block: ground and water meshes, flora and cover MultiMeshes, the
+##                  collision heights, all as an off-tree branch (no physics, no scene tree);
+##   main thread    `_process` hands finished branches to the tree and builds collision in steps, COMMIT_US a frame.
+## The fence: a block whose collision is not live is a solid box (`_fences`), so no body can ever reach ground that
+## is not there. At a gallop the load radius keeps it some 400 m ahead of the rider.
+## Per player slot: every local player's position is a focus point; nothing here knows "the" player.
+
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
+const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
+const Water := preload("res://world/region/region_water.gd")
+
+var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
+var unload_m := 480.0               # ... and let go beyond this
+const FIELD_M := 560.0              # a page's field is started inside this distance
+const FIELD_DROP_M := 700.0
+const COMMIT_US := 1500             # main-thread budget a frame (one step may overrun it)
+const JOBS := 2                     # block tasks in flight
+const SHAPES_PER_STEP := 48
+const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
+const RELIEF_M := 10.0              # a tile with more relief than this is its own mesh and casts a shadow
+const FENCE_H := 90.0
+# The far country (docs/slice/b1/PLAN_WORLD.md section 6): one mesh a page from the design, always drawn, under the
+# live ground; and a page's far trees by 256 m quad instead of by block.
+const FAR_CELL := 8.0               # far-ground cells
+const FAR_STEP := 2.0               # ... and their terraces
+const FAR_SINK := 1.5               # a far cell's top stays this far under the lowest design ground it covers
+const FAR_WOOD := "#2c4420"         # a wood from far off
+const FAR_WATER := "#3c5f78"
+const FAR_ROAD := "#7c6c50"
+const QUAD_M := 256.0
+var far_tree_m := 416.0             # a quad's far trees are wanted inside this distance (of its rectangle) ...
+const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
+var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
+var under_instanced := false        # true: a block's undergrowth is a MultiMesh per variant instead of one merged mesh
+
+enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
+
+
+class Page:
+	var id := Vector2i.ZERO
+	var field: RegionPageField = null
+	var task := -1
+	var ready := false
+	var t0 := 0
+	var blocks: Array[Block] = []
+	var busy := 0                    # blocks that are not IDLE, and quads at work
+	var quads: Array[Quad] = []      # 2 x 2: the page's far trees
+
+
+class Block:
+	var page: Page
+	var at := Vector2i.ZERO
+	var rect := Rect2()
+	var state := 0
+	var task := -1
+	var out := {}
+	var root: Node3D = null
+	var bodies: Array[StaticBody3D] = []
+	var steps: Array[Callable] = []
+	var fence: StaticBody3D = null
+	var ground_live := false
+	var relief: Array = []
+	var trees := {}                  # species -> Array of hash keys this block added
+	var sites: Array = []            # the design's sites whose `pos` lies in this block: it builds and frees them
+	var t0 := 0
+
+
+## A 256 m quarter of a page: its trees' far meshes, per species (one MultiMesh for the quad far off, one per block
+## at the middle distance). Built from the page's field alone, so it does not wait for the blocks.
+class Quad:
+	var page: Page
+	var rect := Rect2()
+	var state := 0                   # IDLE, WORKING or LIVE
+	var task := -1
+	var root: Node3D = null
+	var out := {}
+
+
+var world: Node = null
+var overworld: VoxelOverworld = null
+var bel: ValleyLandscapeBuilder = null
+var design: RegionDesign = null
+var seed_val := 1
+var use_native := true
+var visuals := true
+var open_pages: Array[Vector2i] = []     # every page of the plan's valley but Belorgard's (RegionDesign.open_pages)
+var pages := {}                       # Vector2i -> Page
+var focus_fn := Callable()            # () -> Array[Vector3]
+var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the block under each goes first
+var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
+var frame_us := 0                     # main-thread time of the last _process
+var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
+var _last_us := 0
+var _did := 0
+var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
+var _all_blocks: Array[Block] = []
+var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
+var _commit: Array[Block] = []
+var _shapes := {}                     # "variant|k" -> BoxShape3D
+var _tables := {}
+var _water_mat: ShaderMaterial = null
+var _ring_cols := PackedColorArray()
+var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
+var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
+var far_stats := {"verts": 0, "ms": 0.0, "pages": 0}
+var _far_boxes := {}                  # tree variant -> AABB of its far mesh (read on workers)
+var _quads: Array[Quad] = []
+var _quad_busy: Quad = null
+var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the block tasks (PADS.md)
+var _warm_task := -1                  # grows the sites' prefabs once the valley is built
+
+
+# ------------------------------------------------------------------ before the overworld is built
+
+## Opens the region round a prepared Belorgard: its design, and the strips of neighbour ground along its open borders
+## (its own cells are untouched; only its edge meshes and edge collision nodes read the strips).
+func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, p_settle: Dictionary = {}) -> void:
+	var t0 := Time.get_ticks_usec()
+	bel = p_bel
+	seed_val = p_seed
+	design = RegionDesign.new()
+	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
+	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
+	design.setup(bel, seed_val, p_plan, use_native)
+	open_pages = design.open_pages()
+	stats["design_ms"] = design.setup_ms
+	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
+		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
+			rec["name"], (rec["pos"] as Vector2).x, (rec["pos"] as Vector2).y, rec["trade"], rec["pattern"], rec["centre"],
+			(rec["buildings"] as Array).size(), rec["culture"], rec["biome"]])
+	# Belorgard's eight neighbours are all open: a strip along each side, a corner at each corner.
+	var strips: Array = []
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			if sx != 0 or sz != 0:
+				strips.append(Vector2i(sx, sz))
+	var out: Array = []
+	out.resize(strips.size())
+	var grp := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		var p: Vector2i = strips[k]
+		var f := RegionPageField.new()
+		f.setup_page(design, p, seed_val, use_native)
+		f.serial = true
+		out[k] = f.border_strip(-p),
+		strips.size(), -1, true, "region border strips")
+	LoadTrace.wait_group(grp)
+	for k in strips.size():
+		bel.voxel_field.border[strips[k]] = out[k]
+	stats["prepare_ms"] = (Time.get_ticks_usec() - t0) / 1000
+
+
+## The ground a player may be on: the plan's bounds and the first rise behind them (RegionDesign.playable).
+func bounds() -> Rect2:
+	return design.playable()
+
+
+# ------------------------------------------------------------------ in the world
+
+func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
+	world = p_world
+	overworld = p_overworld
+	visuals = p_visuals
+	M.ensure_tables()
+	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
+	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	for hx in VoxelOverworld.RING_COLS:
+		_ring_cols.append(Color(hx).srgb_to_linear())
+	for p in open_pages:
+		var pg := Page.new()
+		pg.id = p
+		pages[p] = pg
+		for bz in RegionGrid.BLOCKS:
+			for bx in RegionGrid.BLOCKS:
+				var b := Block.new()
+				b.page = pg
+				b.at = Vector2i(bx, bz)
+				b.rect = RegionGrid.block_rect(p, b.at)
+				_set_fence(b, true)
+				pg.blocks.append(b)
+				_all_blocks.append(b)
+		for qz in 2:
+			for qx in 2:
+				var q := Quad.new()
+				q.page = pg
+				q.rect = Rect2(RegionGrid.page_rect(p).position + Vector2(qx, qz) * QUAD_M, Vector2(QUAD_M, QUAD_M))
+				pg.quads.append(q)
+				_quads.append(q)
+	_build_outer_walls()
+	if visuals:
+		_start_far_ground()
+	_assign_sites()
+	if not design.sites.is_empty():
+		_warm_task = WorkerThreadPool.add_task(sites_kit.warm.bind(design.sites), false, "region site prefabs")
+
+
+func page_field(x: float, z: float) -> RegionPageField:
+	var pg: Page = pages.get(RegionGrid.page_at(x, z))
+	return pg.field if pg != null and pg.ready else null
+
+
+## Ground height at a world point outside Belorgard; the design's height while the page is not built. A bridge's
+## deck counts as ground.
+func ground_y(x: float, z: float) -> float:
+	var f := page_field(x, z)
+	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
+	return maxf(y, design.deck_y_at(x, z))
+
+
+## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
+## down in steps), never one number for a page.
+func water_y(x: float, z: float) -> float:
+	var f := page_field(x, z)
+	var w := f.water_at(x, z) if f != null else design.water_at(x, z)
+	if w < -999.0:
+		return -INF
+	return w if (f.height_at(x, z) if f != null else design.sample_height(x, z)) < w - 0.08 else -INF
+
+
+func is_walkable(x: float, z: float) -> bool:
+	var f := page_field(x, z)
+	if f == null:
+		return false
+	if design.deck_y_at(x, z) > -INF:
+		return true
+	if f.height_at(x, z) < f.water_at(x, z) - 0.85:
+		return false
+	var hr := f.height_range(x, z, 0.5, 0.5)
+	return hr.y - hr.x <= 1.0
+
+
+func ground_live(x: float, z: float) -> bool:
+	var pid := RegionGrid.page_at(x, z)
+	var pg: Page = pages.get(pid)
+	if pg == null:
+		return false
+	var o := RegionGrid.page_rect(pid).position
+	var bx := clampi(int((x - o.x) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	var bz := clampi(int((z - o.y) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	return pg.blocks[bz * RegionGrid.BLOCKS + bx].ground_live
+
+
+# ---- arrivals (docs/slice/b1/SAFETY.md): what ValleyWorld.arrive asks while it holds a body over ground to come
+
+## True inside an open page (Belorgard's own page is not the pager's).
+func is_open(x: float, z: float) -> bool:
+	return pages.has(RegionGrid.page_at(x, z))
+
+
+func block_at(x: float, z: float) -> Block:
+	var pg: Page = pages.get(RegionGrid.page_at(x, z))
+	if pg == null:
+		return null
+	var o := RegionGrid.page_rect(pg.id).position
+	var bx := clampi(int((x - o.x) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	var bz := clampi(int((z - o.y) / RegionGrid.BLOCK_M), 0, RegionGrid.BLOCKS - 1)
+	return pg.blocks[bz * RegionGrid.BLOCKS + bx]
+
+
+## The block under (x, z) is wholly in: its floor and every tree's collision. A body may be set down on it.
+func collision_live(x: float, z: float) -> bool:
+	var b := block_at(x, z)
+	return b != null and b.state == LIVE
+
+
+## The nearest point to (x, z) inside an open page, `inset` metres in from its edge; Vector2.INF with no page open.
+func nearest_open(x: float, z: float, inset := 2.0) -> Vector2:
+	return _nearest_in(pages.keys().map(func(p: Vector2i) -> Rect2: return RegionGrid.page_rect(p)), x, z, inset)
+
+
+## The nearest point to (x, z) on a block that is wholly in; Vector2.INF when none is.
+func nearest_live(x: float, z: float, inset := 2.0) -> Vector2:
+	var rects: Array = []
+	for b in _all_blocks:
+		if b.state == LIVE:
+			rects.append(b.rect)
+	return _nearest_in(rects, x, z, inset)
+
+
+static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vector2:
+	var best := Vector2.INF
+	var best_d := INF
+	for r: Rect2 in rects:
+		var g := r.grow(-inset)
+		var q := Vector2(clampf(x, g.position.x, g.end.x), clampf(z, g.position.y, g.end.y))
+		var d := q.distance_squared_to(Vector2(x, z))
+		if d < best_d:
+			best_d = d
+			best = q
+	return best
+
+
+func _exit_tree() -> void:
+	if _warm_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
+	for p: Vector2i in pages:
+		var pg: Page = pages[p]
+		if pg.task >= 0:
+			WorkerThreadPool.wait_for_task_completion(pg.task)
+			pg.task = -1
+	for job: Array in _far_jobs:
+		WorkerThreadPool.wait_for_task_completion(job[0])
+		if (job[1] as Dictionary).has("node"):
+			(job[1]["node"] as Node).free()
+	_far_jobs.clear()
+	for q in _quads:
+		if q.task >= 0:
+			WorkerThreadPool.wait_for_task_completion(q.task)
+			q.task = -1
+		if q.out.has("root"):
+			(q.out["root"] as Node).free()
+			q.out = {}
+	for b in _all_blocks:
+		if b.task >= 0:
+			WorkerThreadPool.wait_for_task_completion(b.task)
+			b.task = -1
+		if b.out.has("root") and b.root == null:
+			(b.out["root"] as Node).free()
+		for sb: StaticBody3D in b.out.get("site_bodies", []):
+			if is_instance_valid(sb) and sb.get_parent() == null:
+				sb.free()
+		for body in b.bodies:
+			if is_instance_valid(body) and body.get_parent() == null:
+				body.free()
+
+
+func _process(_dt: float) -> void:
+	var focus: Array[Vector3] = focus_fn.call() if focus_fn.is_valid() else ([] as Array[Vector3])
+	if focus.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	if _did > 0:                          # the frame that just ended: it carried steps, or their uploads
+		commit_frames.append((t0 - _last_us) / 1000.0)
+		_did -= 1
+	_last_us = t0
+	if not _commit.is_empty():
+		_did = 2
+	_reap_warm()
+	_want_pages(focus)
+	_want_blocks(focus)
+	_want_far(focus)
+	_run_steps(t0)
+	frame_us = Time.get_ticks_usec() - t0
+
+
+func _distance(r: Rect2, focus: Array[Vector3]) -> float:
+	var d := INF
+	for f in focus:
+		d = minf(d, RegionGrid.rect_distance(r, f.x, f.z))
+	return d
+
+
+func _want_pages(focus: Array[Vector3]) -> void:
+	_near_blocks.clear()
+	var building := 0
+	var next: Page = null
+	var next_d := FIELD_M
+	for p: Vector2i in pages:
+		var pg: Page = pages[p]
+		var d := _distance(RegionGrid.page_rect(p), focus)
+		if d < unload_m + 1.0 or pg.busy > 0:
+			_near_blocks.append_array(pg.blocks)
+		if pg.task >= 0:
+			if WorkerThreadPool.is_task_completed(pg.task):
+				WorkerThreadPool.wait_for_task_completion(pg.task)
+				pg.task = -1
+				pg.ready = true
+				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
+			else:
+				building += 1
+			continue
+		if pg.field == null and d < next_d:
+			next = pg
+			next_d = d
+		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
+			pg.field = null
+			pg.ready = false
+			_log("page %s field dropped" % p)
+	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
+	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
+	# at a corner where four pages meet). It runs at high priority so that it never holds the low-priority slot its
+	# own groups need.
+	if next != null and building == 0:
+		next.t0 = Time.get_ticks_msec()
+		next.field = RegionPageField.new()
+		next.field.setup_page(design, next.id, seed_val, use_native)
+		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
+
+
+## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), then the
+## cells.
+func _page_task(pg: Page) -> void:
+	var f := pg.field
+	for sz in range(-1, 2):
+		for sx in range(-1, 2):
+			var side := Vector2i(sx, sz)
+			var q := pg.id + side
+			if side == Vector2i.ZERO:
+				continue
+			if q == Vector2i.ZERO:
+				f.border[side] = _strip_of(bel.voxel_field, -side)
+			elif q in open_pages:
+				var nf := RegionPageField.new()
+				nf.setup_page(design, q, seed_val, use_native)
+				nf.serial = true                      # a strip's few rows: not worth a group
+				f.border[side] = nf.border_strip(-side)
+	close_corners(f.border)
+	f.serial = f.native != null
+	f.build_page()
+	f.trim()
+
+
+## On the outermost pages a corner can have no page beyond it while a side has: the corner then repeats the side
+## strip's end cells, which is what the page on that side sees when it clamps at its own closed border. Without it the
+## two pages would disagree about cells that belong to neither, and their collision nodes at the valley's outer edge
+## would differ.
+static func close_corners(border: Dictionary) -> void:
+	for cz: int in [-1, 1]:
+		for cx: int in [-1, 1]:
+			var corner := Vector2i(cx, cz)
+			if border.has(corner):
+				continue
+			var h := PackedInt32Array()
+			var r := PackedByteArray()
+			h.resize(F.APRON * F.APRON)
+			r.resize(F.APRON * F.APRON)
+			if border.has(Vector2i(0, cz)):
+				var st: Array = border[Vector2i(0, cz)]                # N wide, APRON deep
+				var col := F.N - 1 if cx > 0 else 0
+				for j in F.APRON:
+					for i in F.APRON:
+						h[j * F.APRON + i] = (st[0] as PackedInt32Array)[j * F.N + col]
+						r[j * F.APRON + i] = (st[1] as PackedByteArray)[j * F.N + col]
+			elif border.has(Vector2i(cx, 0)):
+				var st2: Array = border[Vector2i(cx, 0)]               # APRON wide, N deep
+				var row := F.N - 1 if cz > 0 else 0
+				for j in F.APRON:
+					for i in F.APRON:
+						h[j * F.APRON + i] = (st2[0] as PackedInt32Array)[row * F.APRON + i]
+						r[j * F.APRON + i] = (st2[1] as PackedByteArray)[row * F.APRON + i]
+			else:
+				continue
+			border[corner] = [h, r]
+
+
+## A frozen page's own edge cells as the neighbour's border strip.
+static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
+	var o := Vector2i(F.N - F.APRON if side.x > 0 else 0, F.N - F.APRON if side.y > 0 else 0)
+	var size := Vector2i(F.N if side.x == 0 else F.APRON, F.N if side.y == 0 else F.APRON)
+	var h := PackedInt32Array()
+	var r := PackedByteArray()
+	h.resize(size.x * size.y)
+	r.resize(size.x * size.y)
+	for j in size.y:
+		for i in size.x:
+			h[j * size.x + i] = f.cell_h(o.x + i, o.y + j)
+			r[j * size.x + i] = f.cell_r(o.x + i, o.y + j)
+	return [h, r]
+
+
+func _want_blocks(focus: Array[Vector3]) -> void:
+	var busy := 0
+	var best: Block = null
+	var best_d := load_m
+	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
+		if b.state == WORKING:
+			if WorkerThreadPool.is_task_completed(b.task):
+				WorkerThreadPool.wait_for_task_completion(b.task)
+				b.task = -1
+				b.state = COMMITTING
+				(stats["block_job_ms"] as Array).append(b.out["ms"])
+				_plan_commit(b)
+				_commit.append(b)
+			else:
+				busy += 1
+			continue
+		var d := _distance(b.rect, focus)
+		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
+			d = -1.0                         # someone is held over this block: before every other
+		if b.state == IDLE and b.page.ready and d < best_d:
+			best = b
+			best_d = d
+		elif b.state == LIVE and d > unload_m:
+			_plan_free(b)
+			_commit.append(b)
+	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):   # a held arrival does not queue behind scenery
+		best.state = WORKING
+		best.page.busy += 1
+		best.t0 = Time.get_ticks_msec()
+		best.out = {}
+		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
+
+
+func _run_steps(t0: int) -> void:
+	while not _misc_steps.is_empty():
+		(_misc_steps.pop_front() as Callable).call()
+		if Time.get_ticks_usec() - t0 > COMMIT_US:
+			return
+	while not _commit.is_empty():
+		var b := _commit[0]
+		if b.steps.is_empty():
+			_commit.pop_front()
+			if b.state == COMMITTING:
+				b.state = LIVE
+				stats["loaded"] += 1
+				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts, %d instances" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0)), int(b.out.get("under_instances", 0))])
+				b.out = {}
+			else:
+				b.state = IDLE
+				b.page.busy -= 1
+				stats["unloaded"] += 1
+				_log("block %s %s let go" % [b.page.id, b.at])
+			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
+			continue
+		var s := Time.get_ticks_usec()
+		var step: Callable = b.steps.pop_front()
+		step.call()
+		var us := Time.get_ticks_usec() - s
+		if us > int(stats["commit_us_max"]):
+			stats["commit_us_max"] = us
+			stats["step_max"] = str(step.get_method())
+		if Time.get_ticks_usec() - t0 > COMMIT_US:
+			return
+
+
+# ------------------------------------------------------------------ a block, on a worker
+
+func _block_task(b: Block) -> void:
+	var t0 := Time.get_ticks_usec()
+	var pg := b.page
+	var f := pg.field
+	var root := Node3D.new()
+	root.name = "Block_%d_%d_%d_%d" % [pg.id.x, pg.id.y, b.at.x, b.at.y]
+	var tiles: Array[int] = []
+	for j in 2:
+		for i in 2:
+			tiles.append((b.at.y * 2 + j) * F.TILES + b.at.x * 2 + i)
+	b.relief = []
+	# Belorgard's own scatter, cover and water code over this page's field; one per task, so tasks share nothing.
+	var gen := VoxelOverworld.new()
+	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
+	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
+	gen.keep_rects = ko[0]
+	gen.keep_clear = ko[1]
+	var mark := {}
+	var t := Time.get_ticks_usec()
+	if visuals:
+		_ground_meshes(b, f, tiles, root)
+		mark["ground"] = (Time.get_ticks_usec() - t) / 1000.0
+		t = Time.get_ticks_usec()
+		_water_mesh(f, tiles, root)
+		_bridge_decks(b, root)
+		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	b.out["col"] = _collision_heights(f, b.at)
+	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	_flora(b, gen, root)
+	mark["flora"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	if visuals:
+		_cover(gen, tiles, root, b)
+		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
+	gen.free()
+	if not b.sites.is_empty():
+		t = Time.get_ticks_usec()
+		_sites(b, root)
+		mark["sites"] = (Time.get_ticks_usec() - t) / 1000.0
+	b.out["root"] = root
+	b.out["parts"] = mark
+	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## The block's own sites, whole (a site belongs to the block that holds its centre, whichever blocks and pages it
+## reaches): their craft under the block's root, their bodies for the commit's steps.
+func _sites(b: Block, root: Node3D) -> void:
+	var bodies: Array = []
+	var ms: Array = []
+	for st: Dictionary in b.sites:
+		var res := sites_kit.build(st, visuals, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
+		root.add_child(res["node"] as Node3D)
+		bodies.append(res["body"])
+		ms.append(res["ms"])
+	b.out["site_bodies"] = bodies
+	b.out["site_ms"] = ms
+
+
+func _reap_warm() -> void:
+	if _warm_task >= 0 and WorkerThreadPool.is_task_completed(_warm_task):
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
+		_log("site prefabs ready: %s" % JSON.stringify(sites_kit.grow_ms))
+
+
+## Each site to the block that holds its centre.
+func _assign_sites() -> void:
+	for st: Dictionary in design.sites:
+		var p: Vector2 = st["pos"]
+		var b := block_at(p.x, p.y)
+		if b != null:
+			b.sites.append(st)
+
+
+func _field_dict(f: RegionPageField) -> Dictionary:
+	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+
+
+func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, mat)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.position = origin
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+	var mat := overworld.terrain_material()
+	var flat := PackedInt32Array()
+	var batch := Kit.Batch.new()
+	for t in tiles:
+		var arrays: Array
+		var lo := INF
+		var hi := -INF
+		if f.native != null:
+			var res: Array = f.native.call(&"mesh_tiles", _field_dict(f), _tables, PackedInt32Array([t]))
+			arrays = res[0]
+			lo = res[1]
+			hi = res[2]
+		else:
+			arrays = M.build_tile(f, t)
+			var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for k in range(0, v.size(), 7):
+				lo = minf(lo, v[k].y)
+				hi = maxf(hi, v[k].y)
+		if hi - lo > RELIEF_M:
+			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO)
+			root.add_child(mi)
+			b.relief.append({"mi": mi, "half": F.TILE_M * 0.5, "centre": Vector3(f.x0 + (float(t % F.TILES) + 0.5) * F.TILE_M, 0.0, f.z0 + (float(t / F.TILES) + 0.5) * F.TILE_M)})
+		elif f.native != null:
+			flat.append(t)
+		else:
+			batch.add_arrays(arrays, Transform3D.IDENTITY)
+	if not flat.is_empty():
+		root.add_child(_mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO))
+	elif not batch.is_empty():
+		var gm := MeshInstance3D.new()
+		gm.name = "Ground"
+		gm.mesh = batch.commit(mat, mat)
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(gm)
+
+
+func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+	var batch := Kit.Batch.new()
+	for t in tiles:
+		var a := Water.tile(f, t)
+		if not a.is_empty():
+			batch.add_arrays(a, Transform3D.IDENTITY)
+	if batch.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "Water"
+	var wm := _water_mat
+	mi.mesh = batch.commit(wm, wm)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+
+
+## The plan's bridges whose middle lies in this block: a plank deck on trestles with a kerb each side. The road's bed
+## meets the deck at both abutments and the river runs under it (the terrain is never raised across the channel).
+## Plain work until the hamlet lane brings craft to the pages; the deck's collision is a box (_step_deck_body).
+func _bridge_decks(b: Block, root: Node3D) -> void:
+	for bg: Dictionary in _decks_of(b):
+		var p: Vector2 = bg["pos"]
+		var d: Vector2 = bg["dir"]
+		var hl := float(bg["half_len"])
+		var hw := float(bg["half_width"])
+		var top := float(bg["deck_y"])
+		var node := Node3D.new()
+		node.name = "Bridge_%s" % String(bg["id"])
+		node.transform = Transform3D(Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x)), Vector3(p.x, top, p.y))
+		var parts: Array = [[Vector3(0.0, -0.1875, 0.0), Vector3(hl * 2.0, 0.375, hw * 2.0), Color("#6b5236")],
+			[Vector3(0.0, 0.1875, hw - 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")],
+			[Vector3(0.0, 0.1875, -hw + 0.125), Vector3(hl * 2.0, 0.375, 0.25), Color("#5a4630")]]
+		var drop := top - float(bg["water_y"]) + 2.5
+		var n_piers := maxi(int(hl * 2.0 / 6.0), 1)
+		for k in range(1, n_piers):
+			var px := -hl + float(k) * hl * 2.0 / float(n_piers)
+			for side: float in [-1.0, 1.0]:
+				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
+			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
+		for part: Array in parts:
+			var bm := BoxMesh.new()
+			bm.size = part[1]
+			var mi := MeshInstance3D.new()
+			mi.mesh = bm
+			mi.position = part[0]
+			var sm := StandardMaterial3D.new()
+			sm.albedo_color = part[2]
+			sm.roughness = 0.9
+			mi.material_override = sm
+			node.add_child(mi)
+		root.add_child(node)
+
+
+func _decks_of(b: Block) -> Array:
+	var out: Array = []
+	for bg: Dictionary in design.bridges:
+		if b.rect.has_point(bg["pos"] as Vector2):
+			out.append(bg)
+	return out
+
+
+const NODES := 257                    # collision nodes per block side (0.5 m)
+
+func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
+	if f.native != null:
+		return f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+	var out := PackedFloat32Array()
+	out.resize(NODES * NODES)
+	for j in NODES:
+		for i in NODES:
+			out[j * NODES + i] = f.node_height(at.x * 256 + i, at.y * 256 + j) * 2.0
+	return out
+
+
+## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
+func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
+	var buckets := {}
+	gen.scatter_flora(buckets, b.rect)
+	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+	var under := Kit.Batch.new()
+	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
+	var boxes := {}                      # 32 m cell index -> Array of [shape key, size, transform]
+	var hash := {}
+	for key: String in buckets:
+		var vname := key.get_slice("|", 2)
+		var list: Array = buckets[key]
+		var is_tree := vname in Bank.TREES
+		var sc := Bank.TREE_SCALE if is_tree else 1.0
+		for xf: Transform3D in list:
+			var tk := int((xf.origin.z - b.rect.position.y) / FLORA_BODY_M) * 4 + int((xf.origin.x - b.rect.position.x) / FLORA_BODY_M)
+			if not boxes.has(tk):
+				boxes[tk] = []
+			var rot := xf.basis.orthonormalized()
+			var bl: Array = overworld.bank.boxes.get(vname, [])
+			for k in bl.size():
+				(boxes[tk] as Array).append(["%s|%d" % [vname, k], (bl[k][1] as Vector3) * sc, Transform3D(rot, xf * (bl[k][0] as Vector3))])
+		if not visuals:
+			continue
+		if not is_tree:
+			if under_instanced:
+				if not under_n.has(vname):
+					under_n[vname] = []
+				for xf2: Transform3D in list:
+					(under_n[vname] as Array).append(Transform3D(xf2.basis, xf2.origin - centre))
+				continue
+			for xf2: Transform3D in list:
+				under.add_arrays(overworld.bank.arrays[vname] as Array, xf2)
+			continue
+		if not hash.has(vname):
+			hash[vname] = {}
+		var rel: Array = []
+		for xf3: Transform3D in list:
+			var hk := Vector2i(int(floor(xf3.origin.x / VoxelOverworld.SHADOW_CELL_M)), int(floor(xf3.origin.z / VoxelOverworld.SHADOW_CELL_M)))
+			if not (hash[vname] as Dictionary).has(hk):
+				hash[vname][hk] = []
+			(hash[vname][hk] as Array).append(xf3)
+			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
+		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel)
+		near.position = centre
+		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
+		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
+			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel)
+			far.position = centre
+			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
+	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
+	# more draws a block than the merged mesh, for about half a page's video memory).
+	var inst := 0
+	for vname2: String in under_n:
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array)
+		um.position = centre
+		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
+		um.visibility_range_end_margin = 12.0
+		um.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		inst += (under_n[vname2] as Array).size()
+	if inst > 0:
+		b.out["under_instances"] = inst
+	if not under.is_empty():
+		under.shift(-centre)
+		b.out["under_verts"] = under.v.size()
+		var umi := MeshInstance3D.new()
+		umi.name = "Under"
+		umi.mesh = under.commit(overworld.material(), overworld.glow_material())
+		umi.position = centre
+		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		umi.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
+		umi.visibility_range_end_margin = 12.0
+		umi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		root.add_child(umi)
+	b.out["boxes"] = boxes
+	b.out["hash"] = hash
+
+
+func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> void:
+	var out: Array = []
+	out.resize(F.TILES * F.TILES)
+	var n := 0
+	for t in tiles:
+		gen._cover_task(t, out)
+		var fam: Dictionary = (out[t] as Array)[0]
+		var tints: Dictionary = (out[t] as Array)[1]
+		for vname: String in fam:
+			var list: Array = fam[vname]
+			if list.is_empty():
+				continue
+			n += list.size()
+			var mmi := _mmi(root, "%s_c%d" % [vname, t], overworld.bank.meshes[vname] as Mesh, list, tints.get(vname, []) as Array)
+			mmi.visibility_range_end = VoxelOverworld.COVER_RANGE_M
+			mmi.visibility_range_end_margin = 10.0
+			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	b.out["cover_n"] = n
+
+
+## A MultiMesh node filled by one buffer write (a call per instance would queue thousands of commands for the main
+## thread).
+static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = []) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not colours.is_empty()
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	var w := 16 if mm.use_colors else 12
+	var buf := PackedFloat32Array()
+	buf.resize(xforms.size() * w)
+	for i in xforms.size():
+		var tx: Transform3D = xforms[i]
+		var b := tx.basis
+		var o := i * w
+		buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = tx.origin.x
+		buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = tx.origin.y
+		buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = tx.origin.z
+		if mm.use_colors:
+			var c: Color = colours[i]
+			buf[o + 12] = c.r; buf[o + 13] = c.g; buf[o + 14] = c.b; buf[o + 15] = c.a
+	mm.buffer = buf
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
+	return mmi
+
+
+# ------------------------------------------------------------------ the far country
+
+## The far ground of every open page, from the design alone (no page field): asked for once, built on workers at low
+## priority, each handed to the tree in one step when it is done. It is drawn always and lies UNDER the live ground
+## (far_ground_arrays), so nothing has to be shown or hidden as blocks come and go, for any number of cameras.
+func _start_far_ground() -> void:
+	for tn: String in Bank.TREES:
+		var fm: Mesh = overworld.bank.meshes.get(tn + Bank.FAR_SUFFIX)
+		if fm != null:
+			_far_boxes[tn] = fm.get_aabb()
+	# Nearest pages first: they are the first a player sees.
+	var order := open_pages.duplicate()
+	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da := a.length_squared()
+		var db := b.length_squared()
+		return da < db if da != db else (a.y < b.y if a.y != b.y else a.x < b.x))
+	var mat := overworld.material()
+	for p: Vector2i in order:
+		var slot := {}
+		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+
+
+func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
+	var t0 := Time.get_ticks_usec()
+	var arrays := far_ground_arrays(design, p, _ring_cols)
+	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
+	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+	slot["node"] = mi
+
+
+## True when every open page's far ground is in the tree.
+func far_ready() -> bool:
+	return _far_jobs.is_empty()
+
+
+## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
+## by height band (the far ring's own bands), woods, the river and roads. Pure: the design and the page, nothing else.
+##
+## Every cell's top is FAR_SINK under the lowest design ground it covers (nine samples, and the road's bed where a
+## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
+## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
+## which is measured from each camera.
+static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray) -> Array:
+	var K := int(RegionGrid.PAGE_M / FAR_CELL)
+	var r := RegionGrid.page_rect(p)
+	var ext := d.extent()
+	var S := 2 * (K + 2) + 1                                   # lattice nodes a side, half a cell apart, one cell of margin
+	var hs := PackedFloat64Array()
+	hs.resize(S * S)
+	var x00 := r.position.x - FAR_CELL
+	var z00 := r.position.y - FAR_CELL
+	var half_c := FAR_CELL * 0.5
+	if d.native != null:
+		var xs := PackedFloat64Array()
+		var zs := PackedFloat64Array()
+		xs.resize(S * S)
+		zs.resize(S * S)
+		for j in S:
+			for i in S:
+				xs[j * S + i] = x00 + float(i) * half_c
+				zs[j * S + i] = z00 + float(j) * half_c
+		hs = d.native.call(&"heights", xs, zs)
+	else:
+		var o := PackedFloat64Array()
+		o.resize(RegionDesign.O_N)
+		for j in S:
+			for i in S:
+				hs[j * S + i] = d._height(x00 + float(i) * half_c, z00 + float(j) * half_c, o)
+	# Cells (K + 2 a side: the neighbours' first cells too, for the sides at the page's edge). -9999: not far ground
+	# (Belorgard's square, which is always live, and beyond the open pages, where the far ring stands).
+	var W := K + 2
+	var top := PackedInt32Array()
+	top.resize(W * W)
+	var col := PackedColorArray()
+	col.resize(W * W)
+	var wood := Color(FAR_WOOD).srgb_to_linear()
+	var water := Color(FAR_WATER).srgb_to_linear()
+	var road := Color(FAR_ROAD).srgb_to_linear()
+	var haze := Color(0, 0, 0)
+	var nv := PackedFloat64Array()
+	nv.resize(RegionDesign.O_N)
+	for j in W:
+		for i in W:
+			var cx := x00 + (float(i) + 0.5) * FAR_CELL
+			var cz := z00 + (float(j) + 0.5) * FAR_CELL
+			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B or cx < ext.position.x or cz < ext.position.y or cx > ext.end.x or cz > ext.end.y:
+				top[j * W + i] = -9999
+				continue
+			var lo := INF
+			for b in 3:
+				for a in 3:
+					lo = minf(lo, hs[(j * 2 + b) * S + i * 2 + a])
+			var mid := hs[(j * 2 + 1) * S + i * 2 + 1]
+			var inside := i >= 1 and i <= K and j >= 1 and j <= K
+			# Colour only for the page's own cells; a neighbour's cell is here for its height alone.
+			var road_d := 99.0
+			var bed := 0.0
+			if d.native != null:
+				var q: PackedFloat64Array = d.native.call(&"node_values", cx, cz)
+				for k in RegionDesign.O_N:
+					nv[k] = q[k + 1]
+			else:
+				d.node(cx, cz, nv)
+			road_d = nv[RegionDesign.O_ROAD]
+			bed = nv[RegionDesign.O_BED]
+			# A road is cut into a slope: the field eases the ground down to the bed over 6 m from the road's edge
+			# (RegionPageField), and the bed itself runs on down across the cell.
+			if road_d < FAR_CELL * 0.75 + 6.0:
+				lo = minf(lo, bed - 2.0)
+			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
+			for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+				var reach := RegionSites.pad_reach(d.site_pads, pd)
+				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
+					lo = minf(lo, d.site_pads[pd + 3] - 0.5)
+			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
+			if not inside:
+				continue
+			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
+			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
+			if road_d < half_c:
+				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
+			var edge := nv[RegionDesign.O_EDGE]
+			if edge < half_c:
+				c = c.lerp(water, clampf((half_c - edge) / FAR_CELL, 0.0, 1.0))
+			col[j * W + i] = c
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var kind := Vector2(0, 2)
+	var lean := VoxelOverworld.RING_LEAN
+	var side_n: Array[Vector3] = [(Vector3.UP + Vector3.LEFT * lean).normalized(), (Vector3.UP + Vector3.RIGHT * lean).normalized(),
+		(Vector3.UP + Vector3.FORWARD * lean).normalized(), (Vector3.UP + Vector3.BACK * lean).normalized()]
+	for j in range(1, K + 1):
+		for i in range(1, K + 1):
+			var h := top[j * W + i]
+			if h == -9999:
+				continue
+			var c2 := col[j * W + i]
+			var x0 := x00 + float(i) * FAR_CELL
+			var z0 := z00 + float(j) * FAR_CELL
+			var x1 := x0 + FAR_CELL
+			var z1 := z0 + FAR_CELL
+			var y := float(h) * FAR_STEP
+			var b0 := v.size()
+			v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]))
+			nr.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+			cl.append_array(PackedColorArray([c2, c2, c2, c2]))
+			uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
+			ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
+			var sc := c2 * 0.985
+			for s4 in 4:
+				var nh := top[(j + (-1 if s4 == 2 else (1 if s4 == 3 else 0))) * W + i + (-1 if s4 == 0 else (1 if s4 == 1 else 0))]
+				if nh == -9999 or nh >= h:
+					continue
+				var yb := float(nh) * FAR_STEP
+				var b1 := v.size()
+				match s4:
+					0: v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)]))
+					1: v.append_array(PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)]))
+					2: v.append_array(PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)]))
+					3: v.append_array(PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]))
+				var sn := side_n[s4]
+				nr.append_array(PackedVector3Array([sn, sn, sn, sn]))
+				cl.append_array(PackedColorArray([sc, sc, sc, sc]))
+				uv.append_array(PackedVector2Array([kind, kind, kind, kind]))
+				ix.append_array(PackedInt32Array([b1, b1 + 1, b1 + 2, b1, b1 + 2, b1 + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = cl
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = ix
+	return arrays
+
+
+## Far ground that is done goes into the tree (one page a frame), and the quads of far trees follow the players as
+## the blocks do: the nearest wanted quad is built on a worker, one at a time; one beyond reach is let go.
+func _want_far(focus: Array[Vector3]) -> void:
+	for k in _far_jobs.size():
+		var job: Array = _far_jobs[k]
+		if WorkerThreadPool.is_task_completed(job[0]):
+			WorkerThreadPool.wait_for_task_completion(job[0])
+			_far_jobs.remove_at(k)
+			var slot: Dictionary = job[1]
+			var mi: MeshInstance3D = slot["node"]
+			add_child(mi)
+			far_ground[job[2]] = mi
+			far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
+			far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
+			far_stats["pages"] = int(far_stats["pages"]) + 1
+			break
+	if not visuals or not far_trees_256:
+		return
+	if _quad_busy != null:
+		var q := _quad_busy
+		if not WorkerThreadPool.is_task_completed(q.task):
+			return
+		WorkerThreadPool.wait_for_task_completion(q.task)
+		q.task = -1
+		q.page.busy -= 1
+		_quad_busy = null
+		q.root = q.out["root"]
+		far_stats["quad_ms_max"] = maxf(float(far_stats.get("quad_ms_max", 0.0)), float(q.out["ms"]))
+		far_stats["quads"] = int(far_stats.get("quads", 0)) + 1
+		q.out = {}
+		q.state = LIVE
+		add_child(q.root)
+	var best: Quad = null
+	var best_d := far_tree_m
+	for q2 in _quads:
+		if q2.state == IDLE and not q2.page.ready:
+			continue
+		var dq := _distance(q2.rect, focus)
+		if q2.state == IDLE and dq < best_d:
+			best = q2
+			best_d = dq
+		elif q2.state == LIVE and (dq > far_tree_m + FAR_TREE_KEEP_M or not q2.page.ready):
+			q2.root.queue_free()
+			q2.root = null
+			q2.state = IDLE
+	if best != null:
+		best.state = WORKING
+		best.page.busy += 1
+		_quad_busy = best
+		best.task = WorkerThreadPool.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
+
+
+## True when every quad within reach of `focus` has its far trees in the tree (tests and the draw-call report wait).
+func far_trees_settled(focus: Array[Vector3]) -> bool:
+	if not visuals or not far_trees_256:
+		return true
+	for q in _quads:
+		var dq := _distance(q.rect, focus)
+		if dq < far_tree_m and q.state != LIVE:
+			return false
+	return _quad_busy == null
+
+
+## A quad's far trees, on a worker: the page's own scatter over the quad (the same trees its blocks stand up, tree for
+## tree), then per species one far MultiMesh for each of its four blocks, drawn at the middle distance, and one for
+## the whole quad, drawn beyond it. A block's near trees stop TREE_NEAR_M from their box's centre; the quad's
+## MultiMesh must not start while any of them still draws (two meshes of one tree), and the blocks' far ones must not
+## stop before it has started (no tree). With `reach` the furthest a block's centre lies from the quad's:
+##   the quad's far trees begin at   TREE_NEAR_M + reach + 2
+##   a block's far trees end at      TREE_NEAR_M + 2 * reach + 4
+## Between the two both draw the same mesh in the same place, which shows as nothing.
+func _quad_task(q: Quad, f: RegionPageField) -> void:
+	var t0 := Time.get_ticks_usec()
+	var pg := q.page
+	var gen := VoxelOverworld.new()
+	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
+	# Block by block, with the very call a block makes: a tree on a block's edge is then the same block's here.
+	var per := {}                        # species -> [4 lists of world transforms, by block]
+	for bi in 4:
+		var buckets := {}
+		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
+		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
+		gen.keep_rects = ko[0]
+		gen.keep_clear = ko[1]
+		gen.scatter_flora(buckets, br)
+		for key: String in buckets:
+			var vname := key.get_slice("|", 2)
+			if not (vname in Bank.TREES):
+				continue
+			if not per.has(vname):
+				per[vname] = [[], [], [], []]
+			(per[vname][bi] as Array).append_array(buckets[key] as Array)
+	gen.free()
+	var root := Node3D.new()
+	root.name = "FarTrees_%d_%d_%d_%d" % [pg.id.x, pg.id.y, int((q.rect.position.x - RegionGrid.page_rect(pg.id).position.x) / QUAD_M), int((q.rect.position.y - RegionGrid.page_rect(pg.id).position.y) / QUAD_M)]
+	var qc := Vector3(q.rect.get_center().x, 0.0, q.rect.get_center().y)
+	var names := per.keys()
+	names.sort()
+	for vname2: String in names:
+		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
+		var mb: AABB = _far_boxes[vname2]
+		var boxes: Array = []
+		var all: Array = []
+		var whole := AABB()
+		var used := 0
+		for bi2 in 4:
+			var list: Array = per[vname2][bi2]
+			var box := AABB()
+			for k in list.size():
+				var w: AABB = (list[k] as Transform3D) * mb
+				box = w if k == 0 else box.merge(w)
+				all.append(Transform3D((list[k] as Transform3D).basis, (list[k] as Transform3D).origin - qc))
+			boxes.append(box)
+			if not list.is_empty():
+				whole = box if used == 0 else whole.merge(box)
+				used += 1
+		var reach := 0.0
+		for bi3 in 4:
+			if not (per[vname2][bi3] as Array).is_empty():
+				reach = maxf(reach, (boxes[bi3] as AABB).get_center().distance_to(whole.get_center()))
+		for bi4 in 4:
+			var list2: Array = per[vname2][bi4]
+			if list2.is_empty():
+				continue
+			var bc := Vector3(q.rect.position.x + (float(bi4 % 2) + 0.5) * RegionGrid.BLOCK_M, 0.0, q.rect.position.y + (float(bi4 / 2) + 0.5) * RegionGrid.BLOCK_M)
+			var rel: Array = []
+			for xf2: Transform3D in list2:
+				rel.append(Transform3D(xf2.basis, xf2.origin - bc))
+			var mid := _mmi(root, "%s_far_b%d" % [vname2, bi4], mesh, rel)
+			mid.position = bc
+			mid.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
+			if used > 1:
+				mid.visibility_range_end = VoxelOverworld.TREE_NEAR_M + 2.0 * reach + 4.0
+		if used > 1:
+			var far := _mmi(root, "%s_far" % vname2, mesh, all)
+			far.position = qc
+			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
+	q.out["root"] = root
+	q.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+# ------------------------------------------------------------------ commit and release, in main-thread steps
+
+func _plan_commit(b: Block) -> void:
+	b.steps = [_step_ground_shape.bind(b)]
+	var boxes: Dictionary = b.out["boxes"]
+	for tk: int in boxes:
+		var list: Array = boxes[tk]
+		var body := StaticBody3D.new()
+		body.name = "Flora_%d" % tk
+		body.collision_mask = 0
+		for k in range(0, list.size(), SHAPES_PER_STEP):
+			b.steps.append(_step_flora_shapes.bind(body, list, k))
+		b.steps.append(_step_add_body.bind(b, body))
+	for bg: Dictionary in _decks_of(b):
+		b.steps.append(_step_deck_body.bind(b, bg))
+	for sb: StaticBody3D in b.out.get("site_bodies", []):
+		b.steps.append(_step_site_body.bind(b, sb))    # a site's shape was made on the worker: a step adds its body
+	if b.out.has("site_ms"):
+		(stats.get_or_add("site_ms", []) as Array).append_array(b.out["site_ms"])
+	b.steps.append(_step_show.bind(b))
+
+
+func _step_ground_shape(b: Block) -> void:
+	var shape := HeightMapShape3D.new()
+	shape.map_width = NODES
+	shape.map_depth = NODES
+	shape.map_data = b.out["col"]
+	var body := StaticBody3D.new()
+	body.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.scale = Vector3(0.5, 0.5, 0.5)
+	body.add_child(cs)
+	body.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+	add_child(body)
+	b.bodies.append(body)
+	b.ground_live = true
+	_set_fence(b, false)
+
+
+func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
+	for k in range(from, mini(from + SHAPES_PER_STEP, list.size())):
+		var rec: Array = list[k]
+		if not _shapes.has(rec[0]):
+			var bs := BoxShape3D.new()
+			bs.size = rec[1]
+			_shapes[rec[0]] = bs
+		var o := body.create_shape_owner(body)
+		body.shape_owner_add_shape(o, _shapes[rec[0]] as BoxShape3D)
+		body.shape_owner_set_transform(o, rec[2])
+
+
+func _step_add_body(b: Block, body: StaticBody3D) -> void:
+	add_child(body)
+	b.bodies.append(body)
+
+
+func _step_site_body(b: Block, body: StaticBody3D) -> void:
+	var t := Time.get_ticks_usec()
+	_step_add_body(b, body)
+	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+func _step_deck_body(b: Block, bg: Dictionary) -> void:
+	var p: Vector2 = bg["pos"]
+	var d: Vector2 = bg["dir"]
+	var body := _box(Vector3(p.x, float(bg["deck_y"]) - 0.25, p.y), Vector3(float(bg["half_len"]) * 2.0, 0.5, float(bg["half_width"]) * 2.0), "Deck_%s" % String(bg["id"]))
+	body.basis = Basis(Vector3(d.x, 0.0, d.y), Vector3.UP, Vector3(-d.y, 0.0, d.x))
+	b.bodies.append(body)
+
+
+func _step_show(b: Block) -> void:
+	b.root = b.out["root"]
+	add_child(b.root)
+	var hash: Dictionary = b.out["hash"]
+	for vname: String in hash:
+		overworld.add_shadow_trees(vname, hash[vname])
+	b.trees = hash
+	overworld._relief_tiles.append_array(b.relief)
+
+
+func _plan_free(b: Block) -> void:
+	b.state = FREEING
+	b.ground_live = false
+	_set_fence(b, true)
+	b.steps = [_step_hide.bind(b)]
+	for body in b.bodies:
+		b.steps.append(_step_free_body.bind(body))
+	b.bodies = []
+
+
+func _step_hide(b: Block) -> void:
+	for vname: String in b.trees:
+		overworld.remove_shadow_trees(vname, b.trees[vname])
+	b.trees = {}
+	for rec: Dictionary in b.relief:
+		overworld._relief_tiles.erase(rec)
+	b.relief = []
+	b.root.queue_free()
+	b.root = null
+
+
+func _step_free_body(body: StaticBody3D) -> void:
+	if body.get_child_count() == 0:          # a flora body: thousands of shapes hung on it directly
+		VoxelOverworld.release_shapes(body)
+	body.free()
+
+
+# ------------------------------------------------------------------ fences
+
+func _set_fence(b: Block, on: bool) -> void:
+	if on and b.fence == null:
+		b.fence = _box(Vector3(b.rect.get_center().x, 10.0, b.rect.get_center().y), Vector3(b.rect.size.x, FENCE_H, b.rect.size.y), "Fence")
+	elif not on and b.fence != null:
+		b.fence.queue_free()
+		b.fence = null
+
+
+func _box(c: Vector3, size: Vector3, node_name: String) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.add_child(cs)
+	body.position = c
+	add_child(body)
+	return body
+
+
+## The unseen wall round the valley: four boxes just outside the playable square, in the first rise past the plan's
+## bounds, where the ground is already too steep to climb (a pass or the river's gorge is closed by the wall alone).
+func _build_outer_walls() -> void:
+	var r := design.playable()
+	var c := r.get_center()
+	var far := r.size.x * 0.5 + 1.0
+	for side: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		var at := Vector3(c.x + float(side.x) * far, 60.0, c.y + float(side.y) * far)
+		_box(at, Vector3(2.0 if side.x != 0 else r.size.x + 4.0, 260.0, 2.0 if side.y != 0 else r.size.y + 4.0), "Wall")
+
+
+func _log(s: String) -> void:
+	log_lines.append("%d %s" % [Time.get_ticks_msec(), s])

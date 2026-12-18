@@ -1,0 +1,41 @@
+{
+  "format": "realm-region-basin",
+  "schema_version": 1,
+  "doc": "The Belorgard basin as the region planner sees it: a copy of the control points in game/scenes/valley/valley_landscape_builder.gd (_build_splines_and_buckets). game/world/region/tests/test_region_plan.gd compares the sampled splines with the live builder, so a change there fails the test until this file follows.",
+  "id": "belorgard",
+  "half_m": 256.0,
+  "skirt_m": 64.0,
+  "biome": "temperate_meadow",
+  "segs_per_span": 8,
+  "hub_radius_m": 54.0,
+  "hub_ground_y": 3.25,
+  "river": {
+    "id": "river_main",
+    "ctrl": [[-82, -258], [-82, -214], [-82, -176], [-82, -156], [-76, -110], [-70, -54], [-66, 6], [-80, 28], [-98, 66], [-118, 120], [-134, 186], [-144, 258]],
+    "half_width_steps": [{"z_below": -174.0, "half_width": 5.4}, {"z_below": 100000.0, "half_width": 9.2}],
+    "surface_steps": [{"z_below": -176.0, "surface_y": 10.95}, {"z_below": 100000.0, "surface_y": -1.6}]
+  },
+  "roads": [
+    {"id": "west_bridge_mill", "kind": "highroad", "half_width": 3.3, "from": "hub", "to": "gate_west",
+     "ctrl": [[0, 0], [-24, 2], [-46, 5], [-66, 6], [-88, 9], [-104, 24], [-148, 38], [-204, 48], [-254, 56]]},
+    {"id": "east_caravan_highroad", "kind": "highroad", "half_width": 3.5, "from": "hub", "to": "gate_east",
+     "ctrl": [[0, 0], [28, -2], [64, -6], [96, -6], [142, -11], [198, -16], [254, -18]]},
+    {"id": "north_quarry_road", "kind": "highroad", "half_width": 3.0, "from": "hub", "to": "",
+     "ctrl": [[0, 0], [0, -26], [5, -66], [-2, -108], [12, -148], [18, -206]]},
+    {"id": "south_watchtower_switchback", "kind": "lane", "half_width": 2.6, "from": "hub", "to": "",
+     "ctrl": [[0, 0], [6, 24], [4, 60], [-6, 96], [-14, 126], [-46, 138], [-66, 156], [-56, 174], [-42, 172]]},
+    {"id": "east_farmland_lane", "kind": "lane", "half_width": 2.3, "from": "", "to": "",
+     "ctrl": [[88, -6], [104, 12], [124, 34], [142, 64], [146, 92]]},
+    {"id": "deepwood_glade_trail", "kind": "lane", "half_width": 2.2, "from": "", "to": "",
+     "ctrl": [[4, 62], [44, 88], [92, 120], [128, 146]]}
+  ],
+  "bridges": [
+    {"id": "basin_bridge", "road": "west_bridge_mill", "pos": [-66, 6], "dir": [1, 0], "length_m": 29.0, "half_width": 3.125, "water_y": -1.6, "deck_y": 2.375}
+  ],
+  "exits": [
+    {"id": "gate_west", "kind": "road", "ref": "west_bridge_mill"},
+    {"id": "gate_east", "kind": "road", "ref": "east_caravan_highroad"},
+    {"id": "river_in", "kind": "river_in", "ref": "river_main"},
+    {"id": "river_out", "kind": "river_out", "ref": "river_main"}
+  ]
+}

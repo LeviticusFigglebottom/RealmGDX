@@ -42,6 +42,9 @@ var tiled := true                    # WS9b: false = the per-chunk path (also th
 var caster_sets: Node3D = null       # world/light_caster_sets.gd of the scene (set before bind), or null
 var tile_batches := 0                # tile rebuild batches swapped in (tests)
 var pal_for_clone: VoxelPalette = null
+## P1 perf: the snapshot already made (InnEvening's staged build copies and sky-bakes it on a worker), or null.
+var pre_clone: VoxelVolume = null
+var pre_clone_ok := -1          # P1 perf: clone_matches(pre_clone) when the worker checked it (1 / 0), else -1
 var _clone: VoxelVolume
 var _tiles: Array[Rect2i] = []       # cell rects
 var _tile_vis: Array = []            # MeshInstance3D or null
@@ -111,22 +114,48 @@ func _wants_chunk_meshes() -> bool:
 func _make_clone() -> bool:
 	if pal_for_clone == null:
 		return false
-	_clone = CollisionStreamT.copy_of(region.volume, pal_for_clone)
-	_clone.bake_sky()
-	var off := Vector3(region.origin) + region.voxel_offset
-	var g: Vector2i = region.sim.get_chunk_grid()
+	var checked := pre_clone != null and pre_clone_ok >= 0
+	var ok := pre_clone_ok == 1
+	if pre_clone != null:
+		_clone = pre_clone
+		pre_clone = null
+	else:
+		_clone = CollisionStreamT.copy_of(region.volume, pal_for_clone)
+		_clone.bake_sky()
+	pre_clone_ok = -1
+	if not checked:
+		ok = clone_matches(region, _clone)
+	if not ok:
+		push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
+	return ok
+
+
+## Whether the snapshot meshes like the region at three chunks (first, middle, last). Pure: a worker may run it
+## (P1 perf, round five: the staged build checks on the clone's worker; six meshes were about 90 ms of a frame).
+static func clone_matches(r: MatterRegion, clone: VoxelVolume) -> bool:
+	var off := Vector3(r.origin) + r.voxel_offset
+	var g: Vector2i = r.sim.get_chunk_grid()
 	for c: int in [0, (g.x * g.y) / 2, g.x * g.y - 1]:
-		var rc := region.chunk_rect(c)
-		var a := region.volume.build_mesh(rc.position, rc.end, region.voxel_m, off)
-		var b := _clone.build_mesh(rc.position, rc.end, region.voxel_m, off)
+		var rc := r.chunk_rect(c)
+		var a := r.volume.build_mesh(rc.position, rc.end, r.voxel_m, off)
+		var b := clone.build_mesh(rc.position, rc.end, r.voxel_m, off)
 		if a.get_surface_count() != b.get_surface_count():
-			push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
+			return false
+		if a.get_aabb() != b.get_aabb():
 			return false
 		for i in a.get_surface_count():
-			if a.surface_get_arrays(i) != b.surface_get_arrays(i):
-				push_warning("InnMatterView: the snapshot meshes differently from the region; per-chunk meshes kept")
+			# P1 perf: lengths and bounds are kept on the CPU; the arrays are a GPU read-back each (six of them were
+			# 130-190 ms of the inn's build), so the full comparison runs only when REALM_VERIFY_CLONE is set.
+			var same := a.surface_get_array_len(i) == b.surface_get_array_len(i) \
+				and a.surface_get_array_index_len(i) == b.surface_get_array_index_len(i)
+			if same and VERIFY_CLONE:
+				same = a.surface_get_arrays(i) == b.surface_get_arrays(i)
+			if not same:
 				return false
 	return true
+
+
+static var VERIFY_CLONE := OS.get_environment("REALM_VERIFY_CLONE") != ""
 
 
 func _make_tiles() -> void:

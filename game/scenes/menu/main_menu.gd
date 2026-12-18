@@ -30,6 +30,7 @@ const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const TitleBackdropT := preload("res://scenes/menu/title_backdrop.gd")
+const TownNameT := preload("res://scenes/valley/town_name.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
@@ -204,6 +205,9 @@ var _new_game_view: Control = null
 ## P5 creator: the character creator (its window) and the chunk it last made (kept while the menu lives, so Back
 ## and forth through New Journey keeps the character). `creator_enabled` false restores the old two-step wizard.
 var creator_enabled: bool = true
+## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
+var journey_places := JourneyPlaces.new()
+var _start_place: Dictionary = {}
 var _creator_view: CharacterCreator = null
 var journey_creator: Dictionary = {}
 var _advanced_view: Control = null
@@ -262,6 +266,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_town_name = TownNameT.swap(_town_name, "")
 	_teardown_3d_backdrop()
 	teardown_coop_lobby_session()
 	teardown_codex_view()
@@ -357,9 +362,14 @@ func ensure_initialized() -> void:
 	_refresh_credits_view()
 	show_screen(SCREEN_TITLE)
 
+var _town_name: Translation = null   # the first town on offer under the name players know (town_name.gd)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and _initialized:
 		_apply_responsive_title_sizing()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not visible:
+		_town_name = TownNameT.swap(_town_name, "")   # the valley tells its own
 
 
 ## Text size helper: `base` du at the player's text scale, never under `floor_du`.
@@ -925,6 +935,9 @@ func launch_new_world() -> Dictionary:
 		"rule_report": String(watch_mode.ch.get_rule_report()),
 		"join_receipt": join_res,
 	}
+	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
+	if start_place() != JourneyPlaces.HUB and open_start_places(spawn_picker.inspect_settlements(watch_mode.ch)).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
+		(session_config["overrides"] as Dictionary)["start.place"] = start_place()
 	HeroLook.set_creator_for_slot(player_slot, creator)
 	start_world.emit(session_config)
 	return session_config
@@ -1006,6 +1019,8 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"ironman": int(hdr.get("ironman", 0)) != 0 if (hdr.get("ironman", false) is int) else bool(hdr.get("ironman", false)),
 			"player_slot_count": player_count,
 		}
+		if ok:
+			entry["label"] = home_named(String(entry["label"]), vr.get("envelope", {}))
 		discovered_saves.append(entry)
 		if ok:
 			valid_list.append(entry)
@@ -1833,6 +1848,32 @@ func _refresh_title_continue_state() -> void:
 			l10n_bridge.bind_control(player_slot, _load_btn, "menu.load_game")
 
 
+## A journey saved before the village had its own name was labelled with the Chronicle's. The save says which name that
+## was (the valley map's first hamlet), so the title can show the village's; the file is not touched.
+static func home_named(label: String, envelope: Dictionary) -> String:
+	for c: Variant in (envelope.get("chunks_by_tag", {}) as Dictionary).values():
+		var map := _valley_map_in({"json": (c as Dictionary).get("json"), "parts": (c as Dictionary).get("decoded_sections")}, 4)
+		if map.is_empty():
+			continue
+		var hs: Array = map.get("hamlets", [])
+		var was := String((hs[0] as Dictionary).get("name", "")).strip_edges() if not hs.is_empty() and hs[0] is Dictionary else ""
+		return ValleyMap.HOME_NAME + label.substr(was.length()) if was != "" and (label == was or label.begins_with(was + " (")) else label
+	return label
+
+
+static func _valley_map_in(v: Variant, depth: int) -> Dictionary:
+	if not (v is Dictionary) or depth < 0:
+		return {}
+	var d: Dictionary = v
+	if d.get("valley_map") is Dictionary:
+		return d["valley_map"]
+	for k: Variant in d:
+		var m := _valley_map_in(d[k], depth - 1)
+		if not m.is_empty():
+			return m
+	return {}
+
+
 ## A save's label as a player reads it: the place, without the preset or trigger id an autosave files it under
 ## ("Galormar (old_empire)" is Galormar).
 static func place_line(label: String) -> String:
@@ -2179,13 +2220,107 @@ static func _thousands(n: int) -> String:
 	return ("-" if n < 0 else "") + s + out
 
 
-## Step 2, "Where you begin": settlements on the left, the chosen one and who you are there on the right.
+## The places this journey may begin in (JourneyPlaces), the hub first.
+func open_start_places(roster: Array) -> Array[Dictionary]:
+	var ch: Object = watch_mode.ch
+	return journey_places.open(roster, ch.call(&"get_settlements") if ch != null else [], schema_config.active_seed, schema_config.get_user_overrides(), schema_config.knobs_by_key)
+
+
+func start_place() -> String:
+	return String(_start_place.get(player_slot, JourneyPlaces.HUB))
+
+
+func choose_start_place(place: String) -> void:
+	_start_place[player_slot] = place
+	if _on_origin_page():
+		_rebuild_wizard_step_body()
+
+
+func _build_place_list(row: Control, places: Array[Dictionary], chosen: String) -> void:
+	var list := VBoxContainer.new()
+	list.name = "SettlementList"
+	list.custom_minimum_size = Vector2(300, 0)
+	list.add_theme_constant_override(&"separation", 6)
+	row.add_child(list)
+	for p: Dictionary in places:
+		var id := String(p["place"])
+		var card := PanelContainer.new()
+		card.name = "Place_%s" % id
+		card.theme_type_variation = &"InnerRecessPanel"
+		list.add_child(card)
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override(&"separation", 0)
+		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(cvb)
+		var nm := _label(String(p["name"]), &"", false, _fs(18, Metrics.FLOOR_BODY))
+		nm.clip_text = true
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		cvb.add_child(nm)
+		cvb.add_child(_label(String(p["kind"]), &"SubtitleLabel"))
+		var pick := _card_toggle(id == chosen, String(p["name"]))
+		pick.name = "Choose"
+		pick.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			choose_start_place(id))
+		card.add_child(pick)
+		_mark_card(card, id == chosen)
+
+
+## What the player will see there: a picture of the place, what it is, and what stands in it.
+func _build_place_page(detail: Control, at: Dictionary, dossier: Dictionary, alone: bool) -> void:
+	var pic := TextureRect.new()
+	pic.name = "Picture"
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.custom_minimum_size = Vector2(0, 250 if alone else 190)
+	pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var path := String(at.get("picture", ""))
+	if path != "" and ResourceLoader.exists(path):
+		pic.texture = load(path)
+	else:
+		var img := M6WatchMode.render_voxel_postcard(String(at.get("biome", "plain")).replace("_", " "), Color.html("#c9a24a"), "PEACE", 1, false, "origin_%s" % String(at["place"]))
+		pic.texture = ImageTexture.create_from_image(img) if img != null else null
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var frame := PanelContainer.new()
+	frame.name = "PictureFrame"
+	frame.theme_type_variation = &"InnerRecessPanel"
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.add_child(pic)
+	detail.add_child(frame)
+	detail.add_child(_label(String(at["name"]), &"HeadingLabel"))
+	detail.add_child(_label(("%s %s" % [String(at.get("line", "")), String(at.get("arrive", ""))]).strip_edges(), &"", true, _fs(18, Metrics.FLOOR_BODY)))
+	var realm_name := String(dossier.get("realm_name", "")).strip_edges()
+	var ruler := String(dossier.get("ruler_name", "")).strip_edges()
+	if realm_name != "":
+		detail.add_child(_label(("It answers to %s, under %s." % [realm_name, ruler]) if ruler != "" else "It answers to %s." % realm_name, &"SubtitleLabel", true))
+	var sights: Array = at.get("sights", [])
+	if sights.is_empty():
+		return
+	var cols := HBoxContainer.new()
+	cols.name = "Sights"
+	cols.add_theme_constant_override(&"separation", 12)
+	detail.add_child(cols)
+	for s: Dictionary in sights:
+		var card := PanelContainer.new()
+		card.theme_type_variation = &"CardPanel"
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cols.add_child(card)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override(&"separation", 2)
+		card.add_child(vb)
+		vb.add_child(_label(String(s["title"]), &"SectionLabel"))
+		vb.add_child(_label(String(s["text"]), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+
+
+## Step 2, "Where you begin": the place the journey starts in (a choice only when there is more than one).
 func _build_origin_page() -> void:
 	var prep := prepare_spawn_picker()
 	if not bool(prep.get("ok", false)):
 		_wizard_body.add_child(_label("This realm could not be prepared: %s" % String(prep.get("error", "")), &"", true))
 		return
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	_town_name = TownNameT.swap(_town_name, String(roster[0].get("name", "")) if not roster.is_empty() else "")
 	var st := spawn_picker.get_slot_state(player_slot)
 	var sel_sid := int(st.get("settlement_id", 0))
 	var sel_bg := String(st.get("selected_bg_id", ""))
@@ -2196,96 +2331,36 @@ func _build_origin_page() -> void:
 			break
 	spawn_ui_handle = {"roster": roster, "settlement_id": sel_sid, "selected_bg_id": sel_bg}
 
+	# Only places the player really arrives in (JourneyPlaces). One is a page about that place; more are a choice.
+	var places := open_start_places(roster)
+	var at: Dictionary = places[0] if not places.is_empty() else {}
+	for p: Dictionary in places:
+		if String(p["place"]) == start_place():
+			at = p
+	_start_place[player_slot] = String(at.get("place", JourneyPlaces.HUB))
+	spawn_ui_handle["places"] = places
+
 	var row := HBoxContainer.new()
 	row.name = "OriginColumns"
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override(&"separation", 16)
 	_wizard_body.add_child(row)
-
-	var list := VBoxContainer.new()
-	list.name = "SettlementList"
-	list.custom_minimum_size = Vector2(320, 0)
-	list.add_theme_constant_override(&"separation", 6)
-	row.add_child(list)
-	list.add_child(_label("Settlements", &"SectionLabel"))
-	var shown := 0
-	for r: Dictionary in roster:
-		if shown >= 8 and int(r.get("id", 0)) != sel_sid:
-			continue
-		shown += 1
-		var sid := int(r.get("id", 0))
-		var card := PanelContainer.new()
-		card.name = "Settlement_%d" % sid
-		card.theme_type_variation = &"InnerRecessPanel"
-		list.add_child(card)
-		var cvb := VBoxContainer.new()
-		cvb.add_theme_constant_override(&"separation", 0)
-		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_child(cvb)
-		var nm := _label(String(r.get("name", "Settlement")), &"", false, _fs(18, Metrics.FLOOR_BODY))
-		nm.clip_text = true
-		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		cvb.add_child(nm)
-		var meta := _label("%s · %s souls" % [String(r.get("tier_label", "Village")), _thousands(int(r.get("population", 0)))], &"SubtitleLabel")
-		meta.clip_text = true
-		cvb.add_child(meta)
-		var pick := _card_toggle(sid == sel_sid, String(r.get("name", "")))
-		pick.name = "Choose"
-		pick.pressed.connect(func() -> void:
-			_play_menu_foley(&"button_click")
-			spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
-			_rebuild_wizard_step_body())
-		card.add_child(pick)
-		_mark_card(card, sid == sel_sid)
+	if places.size() > 1:
+		_build_place_list(row, places, String(at["place"]))
 
 	var detail := VBoxContainer.new()
 	detail.name = "OriginDetail"
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override(&"separation", 8)
 	row.add_child(detail)
-
-	if not dossier.is_empty():
-		var head := HBoxContainer.new()
-		head.add_theme_constant_override(&"separation", 14)
-		detail.add_child(head)
-		var realm_col: Variant = dossier.get("realm_color", Color.html("#c9a24a"))
-		var col := (realm_col as Color) if realm_col is Color else Color.html(String(realm_col)) if (realm_col is String and Color.html_is_valid(String(realm_col))) else Color.html("#c9a24a")
-		var img := M6WatchMode.render_voxel_postcard(String(dossier.get("biome_label", "plain")).to_lower(), col, "PEACE", int(dossier.get("tier", 1)), bool(dossier.get("fire", false)), "origin_%d" % sel_sid)
-		var pic := TextureRect.new()
-		pic.name = "Picture"
-		pic.texture = ImageTexture.create_from_image(img) if img != null else null
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		pic.custom_minimum_size = Vector2(192, 128)
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		head.add_child(pic)
-		var hv := VBoxContainer.new()
-		hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		hv.add_theme_constant_override(&"separation", 2)
-		head.add_child(hv)
-		hv.add_child(_label(String(dossier.get("name", "")), &"HeadingLabel"))
-		hv.add_child(_label("%s in the %s of %s" % [
-			String(dossier.get("tier_label", "Village")),
-			String(dossier.get("biome_label", "country")).to_lower(),
-			String(dossier.get("province_name", "the realm")),
-		], &"", true))
-		var ruler := String(dossier.get("ruler_name", "")).strip_edges()
-		var realm_name := String(dossier.get("realm_name", "")).strip_edges()
-		var lines: Array[String] = []
-		if realm_name != "":
-			lines.append(("%s, under %s" % [realm_name, ruler]) if ruler != "" else realm_name)
-		var culture := String(dossier.get("culture_name", "")).strip_edges()
-		if culture != "":
-			lines.append("%s folk" % culture)
-		if not lines.is_empty():
-			hv.add_child(_label(" · ".join(lines), &"SubtitleLabel", true))
+	if not at.is_empty():
+		_build_place_page(detail, at, dossier, places.size() == 1)
 
 	if creator_enabled:
 		detail.add_child(_label("Who you are", &"SectionLabel"))
-		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(dossier.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(at.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
 		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
-			_wizard_status_lbl.text = "Beginning in %s" % String(dossier.get("name", "Belorgard"))
+			_wizard_status_lbl.text = "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
 		return
 	detail.add_child(_label("Who you are", &"SectionLabel"))
 	var bgs: Array = st.get("backgrounds", [])
@@ -2961,15 +3036,7 @@ func ensure_codex_mounted() -> Dictionary:
 	var counts := codex_model.chapter_counts()
 	var tot := codex_model.total_entry_count()
 	if _codex_status_lbl != null:
-		_codex_status_lbl.text = "%d Live Entries · 6 Chapters (%d Arch · %d Biomes · %d Bestiary · %d Realms · %d Arcana · %d POIs)" % [
-			tot,
-			int(counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)),
-			int(counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)),
-			int(counts.get(WorldCodexModel.CHAPTER_WILDLIFE, 0)),
-			int(counts.get(WorldCodexModel.CHAPTER_HERALDRY, 0)),
-			int(counts.get(WorldCodexModel.CHAPTER_ARCANA, 0)),
-			int(counts.get(WorldCodexModel.CHAPTER_LANDMARKS, 0)),
-		]
+		_codex_status_lbl.text = codex_screen.pages_line()
 	return {
 		"ok": true,
 		"total_entries": tot,

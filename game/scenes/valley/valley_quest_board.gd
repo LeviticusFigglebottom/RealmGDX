@@ -200,7 +200,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 		var res: Dictionary = session.accept_quest_via_bus(slot, quest_id)
 		if bool(res.get("ok", false)):
 			var q: Dictionary = session.quest_director.get_quest(quest_id)
-			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)))
+			_pin(slot, "%s (%s)" % [String((q.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q)], int(q.get("settlement_id", 0)), int(q.get("giver_id", 0)))
 		res["source"] = "chronicle"
 		return res
 	_ensure_density_slot(slot)
@@ -210,7 +210,7 @@ func accept(slot: int, quest_id: String) -> Dictionary:
 			var q2: Dictionary = density.beat_engine.get_quest(quest_id)
 			# The journal is the player's quest log: an M5 quest is written there as well, with its clock.
 			session.quest_log.accept_quest(slot, q2, int(session.chronicle.call(&"get_tick")))
-			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)))
+			_pin(slot, "%s (%s)" % [String((q2.get("surfaces", {}) as Dictionary).get("title", quest_id)), clock_text(q2)], int(q2.get("settlement_id", 0)), int(q2.get("giver_id", 0)))
 		r2["source"] = "m5"
 		return r2
 	return {"ok": false, "error": "no such notice", "quest_id": quest_id}
@@ -262,8 +262,10 @@ func journal(slot: int, status := "") -> Array:
 	return session.quest_log.get_entries(slot, status)
 
 
-func _pin(slot: int, label: String, settlement_id: int) -> void:
+func _pin(slot: int, label: String, settlement_id: int, person_id := 0) -> void:
 	if session == null or not session.surfaces.has_player(slot):
+		return
+	if SettlementReasons.pin(session, slot, label, settlement_id, person_id):   # B1: an outlying settlement's real place (region on)
 		return
 	var h: Dictionary = session.valley_map.hamlet_by_settlement(settlement_id if settlement_id != 0 else int(session.active_settlement_id))
 	session.surfaces.submit(slot, &"add_map_pin", {pos = Vector2i(int(h.get("index", 0)), 100 + proclamations.size()),

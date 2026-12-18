@@ -1,0 +1,62 @@
+#pragma once
+// RegionDesignKernel: RegionDesign's pure pieces (game/world/region/region_design.gd) in C++, bit for bit:
+// the plan's lattices, the seeded detail, the river and its levels, roads, hamlet pads, the climb past the bounds.
+// Every number is a double and every operation is + - * /, sqrt, floor or a comparison, in the order the GDScript
+// writes them; nothing here may be reordered, fused (no FMA: see gdx/SConstruct) or replaced by a library call.
+// Immutable after setup(), so any number of worker threads may read it.
+#include <godot_cpp/classes/ref_counted.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/packed_float32_array.hpp>
+#include <godot_cpp/variant/packed_float64_array.hpp>
+#include <godot_cpp/variant/packed_int32_array.hpp>
+
+namespace godot {
+
+class RegionDesignKernel : public RefCounted {
+	GDCLASS(RegionDesignKernel, RefCounted)
+
+	int64_t seed = 1;
+	double half = 1000, skirt = 64, depth = 2.25;
+	PackedFloat32Array el, bel_h;
+	int en = 0;
+	double ecell = 20, eorg = -1000;
+	PackedByteArray bio, skind;
+	int bn = 0, bk = 0;
+	double bcell = 20, borg = -1000;
+	PackedFloat64Array bparam, rx, rz, rw, rs, sax, saz, sbx, sbz, shw, sha, shb, pads, gaps;
+	double s_mid = 0, s_in = 0, s_out = 0, up_base = 0, dn_base = 0;
+	PackedInt32Array rb_start, rb_items, sb_start, sb_items;
+	double bk0 = 0;
+	int bkn = 1;
+
+protected:
+	static void _bind_methods();
+
+public:
+	// RegionDesign's O_* scratch, by name.
+	struct Out {
+		double edge, hw, s, water, forest, dry, rock, moss, rough, rise, pad, t, road, bed, kind, rhw, dir, oak, birch, pine, spruce;
+	};
+
+	void setup(const Dictionary &p);
+	double fb(double x, double z, int octaves, int64_t s_off) const;
+	double elev(double x, double z) const;
+	double bel_height(double x, double z) const;
+	double level(double s) const;
+	int bucket(double v) const;
+	void river(double x, double z, Out &o) const;
+	void road(double x, double z, Out &o) const;
+	void country(double x, double z, Out &o) const;
+	double rise(double x, double z) const;
+	double height(double x, double z, Out &o) const;
+	double node(double x, double z, Out &o) const;
+
+	// For scripts: the design height at each (xs[k], zs[k]) outside Belorgard's square, and one node's numbers
+	// (the height, then RegionDesign's O_* in order).
+	PackedFloat64Array heights(const PackedFloat64Array &xs, const PackedFloat64Array &zs) const;
+	PackedFloat64Array node_values(double x, double z) const;
+	double height_at(double x, double z) const;
+};
+
+} // namespace godot

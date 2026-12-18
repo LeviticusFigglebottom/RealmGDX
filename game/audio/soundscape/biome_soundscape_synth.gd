@@ -173,6 +173,14 @@ func cache_size() -> int:
 	return _stream_cache.size()
 
 
+## P1 perf: takes a loop made by synthesize_layer on a worker, so resolve_layer_stream finds it (same key, same bytes).
+func adopt_procedural(layer_id: StringName, p_seed: int, wav: AudioStreamWAV) -> void:
+	var norm := StringName(String(layer_id).strip_edges().to_lower())
+	var key := "proc:%s:%d" % [String(norm), p_seed]
+	if wav != null and is_valid_layer(norm) and not _stream_cache.has(key):
+		_stream_cache[key] = {"stream": wav, "source": "procedural", "path": "", "layer": norm}
+
+
 static func all_layers() -> Array[StringName]:
 	return ALL_LAYERS.duplicate()
 

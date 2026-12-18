@@ -1,0 +1,301 @@
+extends SceneTree
+## The far country of the paged valley (docs/slice/b1/PLAN_WORLD.md section 6): the far ground of every open page and
+## the far trees per 256 m quad.
+##   the far ground is a pure function of the design and the page: twice the same, and the same from GDScript as from
+##     the native design kernel;
+##   it lies under the ground the pages draw, cell for cell (so it may be drawn with live blocks), by how much;
+##   pages meet: a page's edge cells are what its neighbour takes them for;
+##   every open page gets its far ground in the tree, each in one step, with no error;
+##   a quad's far trees are its blocks' trees, tree for tree, and the visibility ranges leave no tree undrawn and
+##     none drawn as two different meshes at any distance.
+## godot --headless --path game --script res://world/region/tests/test_region_far.gd
+
+const D := preload("res://world/region/region_design.gd")
+const F := preload("res://world/grammar/voxel_terrain_field.gd")
+
+var fails := 0
+var passes := 0
+
+
+class ErrCount extends Logger:
+	var n := 0
+	var first := ""
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		n += 1
+		if first == "":
+			first = "%s:%d %s %s %s" % [file, line, function, code, rationale]
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if c:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+static func _sha(arrays: Array) -> String:
+	var c := HashingContext.new()
+	c.start(HashingContext.HASH_SHA256)
+	for k: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+		c.update(var_to_bytes(arrays[k]))
+	return c.finish().hex_encode().substr(0, 16)
+
+
+## Far cell tops of a page from its arrays: Vector2i (cell) -> y, read from the quads whose normal is straight up.
+static func _tops(arrays: Array, p: Vector2i) -> Dictionary:
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var r := RegionGrid.page_rect(p)
+	var out := {}
+	for k in range(0, v.size(), 4):
+		if n[k] != Vector3.UP:
+			continue
+		out[Vector2i(int(round((v[k].x - r.position.x) / RegionPager.FAR_CELL)), int(round((v[k].z - r.position.y) / RegionPager.FAR_CELL)))] = v[k].y
+	return out
+
+
+## World box of a MultiMesh written as one buffer (what the renderer culls and measures visibility ranges by).
+static func _mm_box(mmi: MultiMeshInstance3D) -> AABB:
+	var mm := mmi.multimesh
+	var mb := mm.mesh.get_aabb()
+	var buf := mm.buffer
+	var box := AABB()
+	for i in mm.instance_count:
+		var o := i * 12
+		var xf := Transform3D(Basis(Vector3(buf[o], buf[o + 4], buf[o + 8]), Vector3(buf[o + 1], buf[o + 5], buf[o + 9]), Vector3(buf[o + 2], buf[o + 6], buf[o + 10])), Vector3(buf[o + 3], buf[o + 7], buf[o + 11]))
+		var w := mmi.global_transform * (xf * mb)
+		box = w if i == 0 else box.merge(w)
+	return box
+
+
+func _run() -> void:
+	var counter := ErrCount.new()
+	OS.add_logger(counter)
+	var t0 := Time.get_ticks_msec()
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": true, "build_visuals": true, "build_dungeon": false, "build_nav": false})
+	var rg: RegionPager = vw.region
+	_ok(rg != null and vw.overworld != null, "valley built with the region and visuals on in %d ms" % (Time.get_ticks_msec() - t0))
+	if rg == null:
+		quit(1)
+		return
+	var design := rg.design
+	var at := [Vector3(1.0e6, 5, 0)]
+	rg.focus_fn = func() -> Array[Vector3]: return [at[0]]
+
+	# ---- every page's far ground arrives, a page a frame
+	t0 = Time.get_ticks_msec()
+	var most := 0
+	while not rg.far_ready() and Time.get_ticks_msec() - t0 < 300000:
+		var before := rg.far_ground.size()
+		await process_frame
+		most = maxi(most, rg.far_ground.size() - before)
+	var verts := int(rg.far_stats["verts"])
+	_ok(rg.far_ready() and rg.far_ground.size() == rg.open_pages.size(), "the far ground of all %d open pages is in the tree %d ms after the build: %d vertices in all (%.1f MB of vertex and index data), %.0f ms of worker time a page; at most %d page(s) entered in one frame" % [
+		rg.open_pages.size(), Time.get_ticks_msec() - t0, verts, float(verts) * (48.0 + 6.0) / 1048576.0, float(rg.far_stats["ms"]) / maxf(float(rg.far_stats["pages"]), 1.0), most])
+	_ok(most <= 1, "no frame takes in more than one page of far ground")
+	var ring := vw.overworld.get_node_or_null(^"MountainHorizonVista2km") as MeshInstance3D
+	var ext := design.extent()
+	var rb := ring.get_aabb() if ring != null else AABB()
+	_ok(ring != null and absf(rb.position.x + ext.end.x + 768.0) < 0.01 and absf(rb.end.x - ext.end.x - 768.0) < 0.01, "the far ring runs from the open pages' edge (%.0f m) to %.0f m and stands up to %.0f m high" % [ext.end.x, rb.end.x, rb.end.y])
+
+	# ---- pure, and the same from both paths
+	var pages: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(2, 2), Vector2i(-1, 1)]
+	var arrays := {}
+	var same := true
+	var t_native := 0.0
+	for p in pages:
+		var t := Time.get_ticks_usec()
+		arrays[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols)
+		t_native += (Time.get_ticks_usec() - t) / 1000.0
+		same = same and _sha(arrays[p]) == _sha(RegionPager.far_ground_arrays(design, p, rg._ring_cols))
+	_ok(same, "a page's far ground is the same made twice (%d pages, %.0f ms each)" % [pages.size(), t_native / float(pages.size())])
+	if design.native != null:
+		var keep := design.native
+		design.native = null
+		var t2 := Time.get_ticks_usec()
+		var gd := RegionPager.far_ground_arrays(design, pages[0], rg._ring_cols)
+		var gd_ms := (Time.get_ticks_usec() - t2) / 1000.0
+		design.native = keep
+		_ok(_sha(gd) == _sha(arrays[pages[0]]), "page %s from the GDScript design equals the native kernel's, byte for byte (GDScript %.0f ms)" % [pages[0], gd_ms])
+	else:
+		print("     (no native design kernel here: the GDScript path is the only one, nothing to compare)")
+
+	# ---- pages meet
+	var K := int(RegionGrid.PAGE_M / RegionPager.FAR_CELL)
+	var cells_ok := true
+	var seam := 0
+	var seam_bad := 0
+	for pair: Array in [[Vector2i(1, 0), Vector2i(2, 0)], [Vector2i(0, -1), Vector2i(0, -2)], [Vector2i(-1, 1), Vector2i(-2, 1)], [Vector2i(2, 2), Vector2i(2, 1)]]:
+		for way in 2:
+			var pa: Vector2i = pair[way]
+			var pb: Vector2i = pair[1 - way]
+			if not arrays.has(pa):
+				arrays[pa] = RegionPager.far_ground_arrays(design, pa, rg._ring_cols)
+			if not arrays.has(pb):
+				arrays[pb] = RegionPager.far_ground_arrays(design, pb, rg._ring_cols)
+			var ta := _tops(arrays[pa], pa)
+			var tb := _tops(arrays[pb], pb)
+			cells_ok = cells_ok and ta.size() == K * K
+			# A side that page `pa` drops toward `pb` must end at `pb`'s own top there.
+			var side := pb - pa
+			var ra := RegionGrid.page_rect(pa)
+			var v: PackedVector3Array = arrays[pa][Mesh.ARRAY_VERTEX]
+			var n: PackedVector3Array = arrays[pa][Mesh.ARRAY_NORMAL]
+			for k in range(0, v.size(), 4):
+				if n[k] == Vector3.UP or Vector2(n[k].x, n[k].z).dot(Vector2(side)) < 0.01:
+					continue
+				var on_edge := (side.x != 0 and absf(v[k].x - (ra.end.x if side.x > 0 else ra.position.x)) < 0.01) or (side.y != 0 and absf(v[k].z - (ra.end.y if side.y > 0 else ra.position.y)) < 0.01)
+				if not on_edge:
+					continue
+				seam += 1
+				var along := minf(v[k].z, v[k + 1].z) - ra.position.y if side.x != 0 else minf(v[k].x, v[k + 1].x) - ra.position.x
+				var c := int(round(along / RegionPager.FAR_CELL))
+				var cell := Vector2i((0 if side.x > 0 else K - 1) if side.x != 0 else c, (0 if side.y > 0 else K - 1) if side.y != 0 else c)
+				if absf(float(tb.get(cell, INF)) - v[k + 2].y) > 0.001:
+					seam_bad += 1
+	_ok(cells_ok and seam_bad == 0 and seam > 0, "pages have all %d cells, and the %d sides that drop across four page borders end on the neighbour's own cells (%d do not)" % [K * K, seam, seam_bad])
+
+	# ---- under the live ground, cell for cell (four pages; `-- all=1` checks every open page, some three minutes more)
+	var under_pages := pages.duplicate()
+	if "all=1" in OS.get_cmdline_user_args():
+		under_pages = rg.open_pages.duplicate()
+	var worst_all := INF
+	for p in under_pages:
+		if not arrays.has(p):
+			arrays[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols)
+		var pg: RegionPager.Page = rg.pages[p]
+		var f := RegionPageField.new()
+		f.setup_page(design, p, rg.seed_val, rg.use_native)
+		pg.field = f
+		rg._page_task(pg)
+		var tops := _tops(arrays[p], p)
+		var worst := INF
+		var worst_at := Vector2.ZERO
+		var sum := 0.0
+		var per := int(RegionPager.FAR_CELL * F.INV_CELL)
+		for cell: Vector2i in tops:
+			var lo := 1 << 30
+			for j in per:
+				for i in per:
+					lo = mini(lo, f.cell_h(cell.x * per + i, cell.y * per + j))
+			var gap := float(lo) * F.CELL - float(tops[cell])
+			if gap < worst:
+				worst_at = Vector2(RegionGrid.page_rect(p).position) + (Vector2(cell) + Vector2(0.5, 0.5)) * RegionPager.FAR_CELL
+			worst = minf(worst, gap)
+			sum += gap
+		pg.field = null
+		worst_all = minf(worst_all, worst)
+		var info := Vector2(design._query_road_info(worst_at.x, worst_at.y).x, design._query_river_info(worst_at.x, worst_at.y).x)
+		_ok(worst >= 0.0, "page %s: every far cell lies under the lowest of the %d field cells it covers (the nearest comes within %.2f m, at (%.0f, %.0f), %.0f m from a road and %.0f m from the river; %.2f m under on average)" % [p, per * per, worst, worst_at.x, worst_at.y, info.x, info.y, sum / float(tops.size())])
+
+	print("     over %d pages the nearest a far cell comes to the live ground above it is %.2f m" % [under_pages.size(), worst_all])
+
+	# ---- far trees per quad
+	at[0] = Vector3(300.0, 5.0, 0.0)
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 420000:
+		await process_frame
+		var done := rg.far_trees_settled([at[0]] as Array[Vector3])
+		for b: RegionPager.Block in rg._all_blocks:
+			if RegionGrid.rect_distance(b.rect, at[0].x, at[0].z) < rg.load_m and b.state != RegionPager.LIVE:
+				done = false
+		if done:
+			break
+	var quads := 0
+	var trees_q := 0
+	var trees_b := 0
+	var range_bad := 0
+	var checked := 0
+	var block_far := 0
+	for q: RegionPager.Quad in rg._quads:
+		if q.state != RegionPager.LIVE:
+			continue
+		quads += 1
+		var whole := {}                  # species -> the quad's MultiMesh
+		var mids := {}                   # species -> [block MultiMeshes]
+		for c in q.root.get_children():
+			var mmi := c as MultiMeshInstance3D
+			var nm := String(mmi.name)
+			var sp := nm.substr(0, nm.find("_far"))
+			if nm.ends_with("_far"):
+				whole[sp] = mmi
+			else:
+				if not mids.has(sp):
+					mids[sp] = []
+				(mids[sp] as Array).append(mmi)
+		for sp2: String in mids:
+			var sum_mid := 0
+			for m: MultiMeshInstance3D in mids[sp2]:
+				sum_mid += m.multimesh.instance_count
+			trees_q += sum_mid
+			if whole.has(sp2):
+				var w: MultiMeshInstance3D = whole[sp2]
+				checked += 1
+				if w.multimesh.instance_count != sum_mid:
+					range_bad += 1
+				var wc := _mm_box(w).get_center()
+				for m2: MultiMeshInstance3D in mids[sp2]:
+					var d := _mm_box(m2).get_center().distance_to(wc)
+					# No tree undrawn: the block's far trees end no nearer than the quad's begin, seen from anywhere.
+					# None as two meshes: the quad's begin no nearer than a block's near trees end.
+					if m2.visibility_range_end < w.visibility_range_begin + d or w.visibility_range_begin < VoxelOverworld.TREE_NEAR_M + d or m2.visibility_range_begin != VoxelOverworld.TREE_NEAR_M:
+						range_bad += 1
+			else:
+				for m3: MultiMeshInstance3D in mids[sp2]:
+					if (mids[sp2] as Array).size() != 1 or m3.visibility_range_end != 0.0:
+						range_bad += 1
+	for b2: RegionPager.Block in rg._all_blocks:
+		if b2.state != RegionPager.LIVE or b2.root == null:
+			continue
+		var in_live_quad := false
+		for q2: RegionPager.Quad in rg._quads:
+			if q2.state == RegionPager.LIVE and q2.rect.encloses(b2.rect):
+				in_live_quad = true
+		for c2 in b2.root.get_children():
+			if c2 is MultiMeshInstance3D and String(c2.name) in VoxelOverworld.Bank.TREES and in_live_quad:
+				trees_b += (c2 as MultiMeshInstance3D).multimesh.instance_count
+			if c2 is MultiMeshInstance3D and String(c2.name).ends_with("_far"):
+				block_far += 1
+	# Quads reach as far as blocks or further, so the quads' trees are at least the live blocks' trees; the blocks of
+	# live quads that are themselves live must be among them tree for tree. Count the quads' trees over live blocks.
+	var trees_q_live := 0
+	for q3: RegionPager.Quad in rg._quads:
+		if q3.state != RegionPager.LIVE:
+			continue
+		for c3 in q3.root.get_children():
+			var nm3 := String(c3.name)
+			if nm3.ends_with("_far"):
+				continue
+			var bc := (c3 as Node3D).position
+			var blk := rg.block_at(bc.x, bc.z)
+			if blk != null and blk.state == RegionPager.LIVE:
+				trees_q_live += (c3 as MultiMeshInstance3D).multimesh.instance_count
+	_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
+		quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
+	_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end; no block keeps a far MultiMesh of its own (%d)" % [checked, block_far])
+
+	at[0] = Vector3(1.0e6, 5, 0)
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000:
+		await process_frame
+		var left := rg._quads.filter(func(q4: RegionPager.Quad) -> bool: return q4.state != RegionPager.IDLE).size()
+		if left == 0 and int(rg.stats["blocks_live"]) == 0 and rg._commit.is_empty():
+			break
+	_ok(rg._quads.filter(func(q5: RegionPager.Quad) -> bool: return q5.state != RegionPager.IDLE).is_empty(), "with nobody near, every quad is let go")
+	vw.queue_free()
+	await process_frame
+	await process_frame
+	OS.remove_logger(counter)
+	_ok(counter.n == 0, "no error was printed (%d; first: %s)" % [counter.n, counter.first])
+	print("REGION FAR: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
+	quit(0 if fails == 0 else 1)

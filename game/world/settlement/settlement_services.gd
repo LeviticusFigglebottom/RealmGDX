@@ -1,0 +1,418 @@
+class_name SettlementServices
+extends Node
+## Shops and beds of the outlying settlements (docs/slice/b1/SETTLEMENTS.md section 13), region on only.
+##
+## Every stall of a settlement's cast (SettlementPeople.cast: a market piece, or a selling work building's door) and
+## every inn bed (service kind "bed", at the inn's door) is an interactable at its world spot. The interact key there
+## (one line in LivingValley.action_context_interact: `SettlementServices.interact(self, pos)`) opens the shared
+## interaction card, as Belorgard's stall does (ValleyDeedsPresenter.open_stall), with that settlement's goods at its
+## own prices (SettlementPeople.prices_for: the Chronicle's get_settlement_prices when the journey has them).
+## Buying and selling go through ValleySurfaces like Belorgard's market (the canonical &"buy"/&"sell" with
+## args.market = the settlement's market id, opened in ValleySurfaces.markets); a bed is &"rent_room" at the inn's
+## rate plus &"rest", then the living clock runs to morning (ValleyOrientation.after_rest), as the Flagon's rest does.
+##
+## The pure parts (points_of, open_market, buy, sell, rest) take a design / surfaces / slot and touch no node, so the
+## tests run them headless. Per player slot (the host's local_slot); no singletons. Tunables: "services" in
+## data/world/settlement_rules.json. Region off (no design): interact() returns false before anything is made.
+
+const NODE_NAME := "SettlementServices"
+
+var host: Node = null
+var _points: Array = []
+var _points_design: Object = null
+var _points_ms := 0
+var _card: InteractionCardPresenter = null
+var _card_ctx: Dictionary = {}
+
+
+# ------------------------------------------------------------------ the hook
+
+## The interact key's hook. False (and nothing made) when the region is off or nothing is within reach.
+static func interact(p_host: Node, pos: Vector3) -> bool:
+	if design_of(p_host) == null:
+		return false
+	return of(p_host).try_interact(pos)
+
+
+static func of(p_host: Node) -> SettlementServices:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is SettlementServices:
+		return n as SettlementServices
+	var nb := SettlementServices.new()
+	nb.name = NODE_NAME
+	nb.host = p_host
+	p_host.add_child(nb)
+	return nb
+
+
+## The region's design under a host (host.world.region.design), or null with the region off.
+## The region's grown prefabs (RegionPager.sites_kit), or null.
+static func kit_of(p_host: Object) -> Object:
+	var w: Variant = p_host.get(&"world") if p_host != null else null
+	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
+	var k: Variant = (r as Object).get(&"sites_kit") if r is Object and is_instance_valid(r) else null
+	return k as Object if k is Object else null
+
+
+static func design_of(p_host: Object) -> RegionDesign:
+	if p_host == null:
+		return null
+	var w: Variant = p_host.get(&"world")
+	if not (w is Object) or not is_instance_valid(w):
+		return null
+	var r: Variant = (w as Object).get(&"region")
+	if not (r is Object) or not is_instance_valid(r):
+		return null
+	var d: Variant = (r as Object).get(&"design")
+	return d as RegionDesign if d is RegionDesign else null
+
+
+static func cfg() -> Dictionary:
+	return SettlementPlanner.rules().get("services", {})
+
+
+func _session() -> Object:
+	return host.get(&"session") if host != null else null
+
+
+func _slot() -> int:
+	return int(host.get(&"local_slot")) if host != null and host.get(&"local_slot") != null else 0
+
+
+func _chronicle() -> Object:
+	var s := _session()
+	var c: Variant = s.get(&"chronicle") if s != null else null
+	return c as Object if c is Object else null
+
+
+func try_interact(pos: Vector3) -> bool:
+	var d := design_of(host)
+	var s := _session()
+	if d == null or s == null or s.get(&"surfaces") == null:
+		return false
+	# Again every few seconds: a building's door moves from the plan's to its grown prefab's doorway once it has grown.
+	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000:
+		_points = points_of(d, kit_of(host))
+		_points_design = d
+		_points_ms = Time.get_ticks_msec()
+	var pt := nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
+	if pt.is_empty():
+		return false
+	if String(pt["kind"]) == "bed":
+		open_inn_card(pt)
+	else:
+		open_stall_card(pt)
+	return true
+
+
+# ------------------------------------------------------------------ where (pure)
+
+## Every stall and bed of the design's settlements: [{kind: "stall"|"bed", settlement (rec id), pos: Vector3, rec,
+## stall | service, seller (name), id}]. Stalls at a market piece stand at the piece, others a step outside their
+## building's door (SettlementDoors: the grown prefab's doorway when `kit` has grown it, else the planner's door).
+static func points_of(design: RegionDesign, kit: Object = null) -> Array:
+	var out: Array = []
+	if design == null:
+		return out
+	for rec: Dictionary in design.settlement_recs:
+		var c := cast_of(rec, design.seed_val)
+		var names := {}
+		for r: Dictionary in c["residents"]:
+			names[String(r["id"])] = String(r["name"])
+		var gy := float(rec["ground_y"])
+		for st: Dictionary in c["stalls"]:
+			var at := Vector3.INF
+			if st.has("piece_index"):
+				var pc: Dictionary = rec["centre_pieces"][int(st["piece_index"])]
+				at = Vector3((pc["pos"] as Vector2).x, gy, (pc["pos"] as Vector2).y)
+			else:
+				var b := _building(rec, String(st.get("building", "")))
+				if not b.is_empty():
+					at = SettlementDoors.door_of(rec, b, SettlementDoors.part_of(design, b), kit)["outside"]
+			if at.is_finite() and not tradable(st.get("goods", []), rec).is_empty():
+				out.append({"kind": "stall", "id": String(st["id"]), "settlement": String(rec["id"]), "pos": at, "rec": rec,
+					"stall": st, "seller": String(names.get(String(st.get("seller", "")), ""))})
+		for sv: Dictionary in c["services"]:
+			if String(sv.get("kind", "")) != "bed":
+				continue
+			var ib := _building(rec, String(sv["building"]))
+			if ib.is_empty():
+				continue
+			out.append({"kind": "bed", "id": String(sv["building"]), "settlement": String(rec["id"]),
+				"pos": SettlementDoors.door_of(rec, ib, SettlementDoors.part_of(design, ib), kit)["outside"], "rec": rec,
+				"service": sv, "seller": String(names.get(String(sv.get("keeper", "")), ""))})
+	return out
+
+
+static var _cast_cache := {}
+
+
+static func cast_of(rec: Dictionary, seed: int) -> Dictionary:
+	var key := "%d|%s|%d" % [seed, String(rec["id"]), rec.hash()]
+	if not _cast_cache.has(key):
+		_cast_cache[key] = SettlementPeople.cast(rec, seed)
+	return _cast_cache[key]
+
+
+static func _building(rec: Dictionary, id: String) -> Dictionary:
+	for b: Dictionary in rec["buildings"]:
+		if String(b["id"]) == id:
+			return b
+	return {}
+
+
+static func nearest(points: Array, pos: Vector3, reach_m: float) -> Dictionary:
+	var best: Dictionary = {}
+	var bd := reach_m
+	for p: Dictionary in points:
+		var at: Vector3 = p["pos"]
+		var d := Vector2(at.x - pos.x, at.z - pos.z).length()
+		if d <= bd and absf(at.y - pos.y) < 4.0:
+			bd = d
+			best = p
+	return best
+
+
+## The goods of a stall the valley's economy trades (ValleySurfaces.BASE_PRICES); the settlement's when the stall's
+## own are none of them.
+static func tradable(goods: Array, rec: Dictionary) -> Array:
+	var out: Array = []
+	for g: Variant in goods:
+		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
+			out.append(String(g))
+	if out.is_empty():
+		for g2: Variant in rec.get("goods", []):
+			if ValleySurfaces.BASE_PRICES.has(StringName(str(g2))) and not (String(g2) in out):
+				out.append(String(g2))
+	return out
+
+
+# ------------------------------------------------------------------ trade and rest (pure)
+
+static func market_id(rec: Dictionary) -> StringName:
+	return StringName(String(rec["id"]))
+
+
+static func place_name(rec: Dictionary) -> String:
+	return String(rec.get("name", "")) if String(rec.get("name", "")) != "" else String(rec["id"])
+
+
+## Opens (or re-prices) the settlement's market in ValleySurfaces from its prices. Returns the market id.
+static func open_market(surfaces: ValleySurfaces, rec: Dictionary, chronicle: Object = null) -> StringName:
+	var cf := cfg()
+	var pr := SettlementPeople.prices_for(rec, chronicle)
+	var own: Array = rec.get("goods", [])
+	var mult := {}
+	var stock := {}
+	for g: StringName in ValleySurfaces.BASE_PRICES:
+		mult[g] = int(round(float(pr.get(String(g), 1.0)) * float(ValleySurfaces.BP)))
+		stock[g] = int(cf.get("stock_own", 30)) if String(g) in own else int(cf.get("stock_other", 4))
+	var coins: Array = cf.get("merchant_coin_by_wealth", [300, 600, 1200, 2400])
+	var mid := market_id(rec)
+	surfaces.open_market(mid, place_name(rec), mult, stock, int(coins[clampi(int(rec.get("wealth", 1)), 0, coins.size() - 1)]))
+	return mid
+
+
+## A bed's rate at the place's prices: the cast's price for a night by wealth, times the mean of its price multipliers.
+static func bed_rate(rec: Dictionary, service: Dictionary, chronicle: Object = null) -> int:
+	var pr := SettlementPeople.prices_for(rec, chronicle)
+	var m := 1.0
+	if not pr.is_empty():
+		var sum := 0.0
+		for k: Variant in pr:
+			sum += float(pr[k])
+		m = sum / float(pr.size())
+	return maxi(1, int(round(float(service.get("price_hint", ValleySurfaces.INN_ROOM_RATE)) * m)))
+
+
+static func buy(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null) -> Dictionary:
+	return _trade(surfaces, slot, rec, &"buy", good, qty, chronicle)
+
+
+static func sell(surfaces: ValleySurfaces, slot: int, rec: Dictionary, good: String, qty := 1, chronicle: Object = null) -> Dictionary:
+	return _trade(surfaces, slot, rec, &"sell", good, qty, chronicle)
+
+
+static func _trade(surfaces: ValleySurfaces, slot: int, rec: Dictionary, op: StringName, good: String, qty: int, chronicle: Object) -> Dictionary:
+	var mid := open_market(surfaces, rec, chronicle)
+	var c0 := surfaces.coin_of(slot)
+	var g0 := surfaces.goods_of(slot, StringName(good))
+	var err := surfaces.submit(slot, op, {source = &"market", good = StringName(good), qty = qty, market = mid})
+	surfaces.flush()
+	var c1 := surfaces.coin_of(slot)
+	return {"ok": err == "" and surfaces.goods_of(slot, StringName(good)) != g0, "op": String(op), "good": good, "qty": qty,
+		"coin_before": c0, "coin_after": c1, "paid": c0 - c1, "error": err}
+
+
+## A night at the settlement's inn: the room at its rate, then sleep (time passes, rest applies).
+static func rest(surfaces: ValleySurfaces, slot: int, rec: Dictionary, service: Dictionary, chronicle: Object = null) -> Dictionary:
+	var inn := StringName(String(service["building"]))
+	var rate := bed_rate(rec, service, chronicle)
+	surfaces.open_inn(inn, place_name(rec), rate)
+	var c0 := surfaces.coin_of(slot)
+	var h0 := surfaces.world_hour
+	var r0 := int(surfaces.player_state(slot).get("rest_count", 0)) if surfaces.has_player(slot) else 0
+	surfaces.submit(slot, &"rent_room", {inn_id = inn, nights = 1})
+	surfaces.submit(slot, &"rest", {kind = &"sleep", hours = int(cfg().get("rest_hours", 8)), inn_id = inn})
+	surfaces.flush()
+	var r1 := int(surfaces.player_state(slot).get("rest_count", 0)) if surfaces.has_player(slot) else 0
+	return {"ok": r1 > r0, "rate": rate, "paid": c0 - surfaces.coin_of(slot), "hours": surfaces.world_hour - h0,
+		"rest_count_before": r0}
+
+
+# ------------------------------------------------------------------ the card
+
+func _ensure_card() -> void:
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "SettlementCard"
+		add_child(_card)
+		_card.choice_selected.connect(_on_choice)
+		_card.dismissed.connect(_on_dismissed)
+	_card.bind(host.get(&"hud_orchestrator"), _slot())
+
+
+func close_card() -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.dismiss()
+
+
+func is_card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
+	var s := _session()
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var slot := _slot()
+	var rec: Dictionary = pt["rec"]
+	var mid := open_market(sf, rec, _chronicle())
+	var m := sf.market_of(mid)
+	var goods := tradable((pt["stall"] as Dictionary).get("goods", []), rec)
+	var choices: Array = []
+	for g: String in goods:
+		var gn := StringName(g)
+		var price := sf.buy_price(gn, mid)
+		var left := int(m.stock.get(gn, 0))
+		choices.append({"id": "buy:" + g, "text": "Buy %s for %d cp" % [ValleySurfaces.display_name(gn), price],
+			"enabled": left > 0 and sf.coin_of(slot) >= price,
+			"hint": "%d left on the stall. Your purse holds %d cp." % [left, sf.coin_of(slot)]})
+	var sells := 0
+	var keys := ValleySurfaces.BASE_PRICES.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for gk: StringName in keys:
+		if sf.goods_of(slot, gk) <= 0 or sells >= int(cfg().get("card_sells_max", 5)):
+			continue
+		sells += 1
+		var sp := sf.sell_price(gk, mid)
+		choices.append({"id": "sell:" + String(gk), "text": "Sell %s for %d cp" % [ValleySurfaces.display_name(gk), sp],
+			"enabled": int(m.merchant_coin) >= sp, "hint": "You carry %d." % sf.goods_of(slot, gk)})
+	choices.append({"id": "leave", "text": "Leave the stall", "enabled": true, "hint": ""})
+	var seller := String(pt.get("seller", ""))
+	_card_ctx = {"kind": "stall", "pt": pt}
+	_ensure_card()
+	var res := _card.present({"title": ("%s's Stall" % seller.get_slice(" ", 0)) if seller != "" else "A Stall",
+		"subtitle": place_name(rec), "body": "Wares laid out at %s's own prices." % place_name(rec),
+		"facts": [{"k": "Your purse", "v": "%d cp" % sf.coin_of(slot)}, {"k": "Stall purse", "v": "%d cp" % int(m.merchant_coin)}],
+		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+	_sync_modal()
+	return res
+
+
+func open_inn_card(pt: Dictionary) -> Dictionary:
+	var s := _session()
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var rec: Dictionary = pt["rec"]
+	var rate := bed_rate(rec, pt["service"], _chronicle())
+	var keeper := String(pt.get("seller", ""))
+	_card_ctx = {"kind": "bed", "pt": pt}
+	_ensure_card()
+	var res := _card.present({"title": "The Inn", "subtitle": place_name(rec),
+		"body": ("%s keeps a bed for travellers." % keeper) if keeper != "" else "A bed for travellers.",
+		"facts": [{"k": "A night", "v": "%d cp" % rate}, {"k": "Your purse", "v": "%d cp" % sf.coin_of(_slot())}],
+		"choices": [
+			{"id": "sleep", "text": "Take a bed for the night", "enabled": sf.coin_of(_slot()) >= rate,
+				"hint": "Sleep until morning, warm and dry."},
+			{"id": "leave", "text": "Not tonight", "enabled": true, "hint": ""},
+		], "show_hints": true, "realm_material": "forge_iron"})
+	_sync_modal()
+	return res
+
+
+func _on_choice(id: String) -> void:
+	var s := _session()
+	if s == null or _card_ctx.is_empty():
+		return
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var slot := _slot()
+	var pt: Dictionary = _card_ctx["pt"]
+	if id == "leave":
+		close_card()
+		return
+	if id == "sleep":
+		close_card()
+		rest_here(pt)
+		return
+	var op := id.get_slice(":", 0)
+	var good := id.get_slice(":", 1)
+	var r := buy(sf, slot, pt["rec"], good, 1, _chronicle()) if op == "buy" else sell(sf, slot, pt["rec"], good, 1, _chronicle())
+	_reconcile(slot)
+	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
+	var line := ""
+	if bool(r["ok"]):
+		line = ("You buy %s for %d cp." if op == "buy" else "You sell %s for %d cp.") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
+	else:
+		line = "No trade: %s." % String(r["error"]) if String(r["error"]) != "" else "No trade."
+	open_stall_card(pt, {"title": "Trade", "text": line})
+
+
+## The inn's rest for the host's slot, the way LivingValley.action_rest_tavern does the Flagon's.
+func rest_here(pt: Dictionary) -> Dictionary:
+	var s := _session()
+	var sf: ValleySurfaces = s.get(&"surfaces")
+	var slot := _slot()
+	var r := rest(sf, slot, pt["rec"], pt["service"], _chronicle())
+	_reconcile(slot)
+	if bool(r["ok"]):
+		ValleyOrientation.after_rest(host, int(r["rest_count_before"]))
+		_toast("Slept the night at the inn of %s for %d cp." % [place_name(pt["rec"]), int(r["paid"])])
+		if host.has_method(&"request_valley_autosave"):
+			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, "%s — Inn Rest" % place_name(pt["rec"]), true)
+	else:
+		_toast("The inn of %s has no bed for you tonight (%d cp a night)." % [place_name(pt["rec"]), int(r["rate"])])
+	return r
+
+
+func _reconcile(slot: int) -> void:
+	var s := _session()
+	var pu: Variant = s.get(&"purse")
+	if pu is Object and (pu as Object).has_method(&"reconcile"):
+		(pu as Object).call(&"reconcile", slot)
+	var dl: Variant = s.get(&"deeds")
+	if dl is Object and (dl as Object).has_method(&"reconcile_purse"):
+		(dl as Object).call(&"reconcile_purse", slot)
+	var hud: Variant = host.get(&"hud")
+	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"refresh") and host.get(&"world") != null:
+		(hud as Object).call(&"refresh", s, host.get(&"world"), host.call(&"current_camera_label") if host.has_method(&"current_camera_label") else "", false)
+
+
+func _toast(line: String) -> void:
+	var hud: Variant = host.get(&"hud") if host != null else null
+	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", line)
+
+
+func _foley(id: StringName) -> void:
+	var o: Variant = host.get(&"hud_orchestrator") if host != null else null
+	if o is Object and is_instance_valid(o) and (o as Object).has_method(&"play_ui_foley"):
+		(o as Object).call(&"play_ui_foley", id)
+
+
+func _sync_modal() -> void:
+	if host != null and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+func _on_dismissed() -> void:
+	_card_ctx = {}
+	_sync_modal()
