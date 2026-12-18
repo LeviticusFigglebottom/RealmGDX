@@ -6,7 +6,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | **dff6cef5** (has integration `07954815`) | **READY to look at** (11:40 UTC 12-18); my own re-run of the region gates on the merged tip is going | places 31/31, safety 83/83, pages 39/39, callers 15/15, readers 35/35, sites 21/21, player_words 8/8, 0 SCRIPT ERROR; region off ALL 3e95bf4336ff5bad (= integration) | six views, 11:40 entry |
+| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | **dff6cef5** (has integration `07954815`) | **READY to look at** (11:40 UTC 12-18); my own run on the merged tip at 12:45: places 31/31, pages, callers, readers and sites pass; safety 81/83, the W1 coin toss of INBOX 10:09 | places 31/31, safety 83/83, pages 39/39, callers 15/15, readers 35/35, sites 21/21, player_words 8/8, 0 SCRIPT ERROR; region off ALL 3e95bf4336ff5bad (= integration) | six views, 11:40 entry |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
 | Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 4f0ed797 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 09:10 UTC 12-18** (Opus helper) from 4f0ed797: finish, merge integration `abe8c832`, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
@@ -486,3 +486,18 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
     places, 0.12 m under the river's level at worst, in the blend north of Belorgard's border. Draw calls and depth precision at 4.2 km are not
     checked here; the PC measures them.
   - Merge note: places and shape both change `region_sites.gd` `prefab` with the same fix. Merge places first, then shape.
+
+### 2026-12-18 12:45 UTC
+- **My gate run on places dff6cef5 (merged tip, Linux):** places 31/31, pages PASS, callers, readers and sites rc 0, 0 SCRIPT ERROR.
+  test_region_safety 81/83: W1 "the block under it was the first to come" and "stands on live ground where it was bound". That is
+  the 1-in-3 coin toss of INBOX 10:09; the held-block-alone fix is in the sitecost lane, not in places. The helper's own safety run was 83/83.
+- **Core CI on places (helper's run, now finished): 112/115.** The three failures are `test_combat_sys` (rc 12), `test_talk_face_hamlet` (rc 1,
+  H1: a resident slid 0.161 m on frame 16 against a 0.1 m/s limit) and `test_ws9_census_hamlet` (rc 1). **All three also fail on bare
+  integration `07954815` here** (rc 12, 1, 1), so places did not cause them. They may be Linux-only or load-dependent; that is for their owners.
+- **Bare integration `07954815` times out in test_region_safety** (rc 124 after 1,500 s, 162 SCRIPT ERRORs: "Out of bounds get index '0'" and
+  "Nil to Dictionary"). This is `RegionSites.prefab`'s missing craft key, and places, shape and F's prod-settle each fix it with the same line.
+  Merging places cures it.
+- Dungeon entrances (step 2) started at 12:00 on `claude/cloud-d-entrances` from places dff6cef5 (Opus helper). It defines the call it needs for
+  building per slot and writes it into docs/slice/b1/ENTRANCES.md for the dungeon thread to agree to. Until that thread's step 3 lands, slot 0's
+  barrow serves every slot, but the exit returns to the mouth the player came in by and names that place.
+- Sitecost round two is still running, now with the held-block-alone pager fix and the settlement draw-call asks of INBOX 10:09.
