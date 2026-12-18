@@ -43,7 +43,7 @@ bool cell_is_coast(const World& w, i32 cx, i32 cz) {
     return false;
 }
 
-void clamp_and_find_land(const World& w, i32& x, i32& z, u64 seed_k) {
+void clamp_and_find_land(const World& w, i32& x, i32& z, i32 anchor_x, i32 anchor_z, u64 seed_k) {
     const i32 margin = std::max<i32>(w.map.cell_vox, 256);
     const i32 edge = std::max<i32>(w.P.world_edge_vox, w.map.w * w.map.cell_vox);
     const i32 lo = margin;
@@ -54,22 +54,55 @@ void clamp_and_find_land(const World& w, i32& x, i32& z, u64 seed_k) {
     const i32 cell = w.map.cell_of(x, z);
     i32 cx = cell % w.map.w, cz = cell / w.map.w;
     if (cell_is_land(w, cx, cz)) return;
-    // Spiral search up to radius 10 cells to snap onto dry land deterministically.
-    for (i32 r = 1; r <= 10; ++r) {
-        const i32 start = (i32)(seed_k % 8);
-        static const i32 kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1};
-        static const i32 kDz[8] = {0, 1, 1, 1, 0, -1, -1, -1};
-        for (i32 d = 0; d < 8; ++d) {
-            i32 idx = (start + d) & 7;
-            i32 nx = cx + kDx[idx] * r;
-            i32 nz = cz + kDz[idx] * r;
-            if (cell_is_land(w, nx, nz)) {
-                x = nx * w.map.cell_vox + w.map.cell_vox / 2;
-                z = nz * w.map.cell_vox + w.map.cell_vox / 2;
-                return;
+    // Full-perimeter deterministic ring search up to radius 16 cells to snap onto nearby dry land.
+    const i32 start_side = (i32)(seed_k & 3u);
+    for (i32 r = 1; r <= 16; ++r) {
+        for (i32 s = 0; s < 4; ++s) {
+            const i32 side = (start_side + s) & 3;
+            for (i32 k = -r; k <= r; ++k) {
+                i32 nx = cx, nz = cz;
+                if (side == 0) { nx = cx + r; nz = cz + k; }
+                else if (side == 1) { nx = cx - k; nz = cz + r; }
+                else if (side == 2) { nx = cx - r; nz = cz - k; }
+                else { nx = cx + k; nz = cz - r; }
+                if (cell_is_land(w, nx, nz)) {
+                    x = nx * w.map.cell_vox + w.map.cell_vox / 2;
+                    z = nz * w.map.cell_vox + w.map.cell_vox / 2;
+                    return;
+                }
             }
         }
     }
+    // Fallback 1: walk back toward the dry-land anchor settlement so wide bays never trap a site in sea.
+    for (i32 step = 1; step <= 16; ++step) {
+        i32 tx = x + (i32)(((i64)anchor_x - (i64)x) * step / 16);
+        i32 tz = z + (i32)(((i64)anchor_z - (i64)z) * step / 16);
+        const i32 tc = w.map.cell_of(tx, tz);
+        i32 tcx = tc % w.map.w, tcz = tc / w.map.w;
+        if (cell_is_land(w, tcx, tcz)) {
+            x = tcx * w.map.cell_vox + w.map.cell_vox / 2;
+            z = tcz * w.map.cell_vox + w.map.cell_vox / 2;
+            return;
+        }
+    }
+    // Fallback 2: anchor settlement coordinates if dry land, else nearest dry settlement.
+    const i32 ac = w.map.cell_of(anchor_x, anchor_z);
+    if (cell_is_land(w, ac % w.map.w, ac / w.map.w)) {
+        x = anchor_x;
+        z = anchor_z;
+        return;
+    }
+    u64 best_d2 = ~0ull;
+    i32 best_x = anchor_x, best_z = anchor_z;
+    for (const Settlement& st : w.settlements) {
+        const i32 sc = w.map.cell_of(st.x, st.z);
+        if (!cell_is_land(w, sc % w.map.w, sc / w.map.w)) continue;
+        i64 dx = (i64)x - st.x, dz = (i64)z - st.z;
+        u64 d2 = (u64)(dx * dx + dz * dz);
+        if (d2 < best_d2) { best_d2 = d2; best_x = st.x; best_z = st.z; }
+    }
+    x = best_x;
+    z = best_z;
 }
 
 void offset_vox(const World& w, i32 bx, i32 bz, i32 min_m, i32 max_m, u64 h, i32& ox, i32& oz) {
@@ -81,7 +114,34 @@ void offset_vox(const World& w, i32 bx, i32 bz, i32 min_m, i32 max_m, u64 h, i32
     const i32 dist_vox = (min_m + (i32)((h >> 8) % (u64)span)) * 16;
     ox = bx + (i32)((i64)dist_vox * kCos[dir] / 1000);
     oz = bz + (i32)((i64)dist_vox * kSin[dir] / 1000);
-    clamp_and_find_land(w, ox, oz, h >> 16);
+    clamp_and_find_land(w, ox, oz, bx, bz, h >> 16);
+}
+
+void offset_vox_coast(const World& w, i32 bx, i32 bz, i32 min_m, i32 max_m, u64 h, i32& ox, i32& oz) {
+    // Place coastal landmarks (e.g. shipwrecks) on dry shoreline cells adjacent to sea.
+    offset_vox(w, bx, bz, min_m, max_m, h, ox, oz);
+    if (w.map.empty()) return;
+    const i32 cell = w.map.cell_of(ox, oz);
+    i32 cx = cell % w.map.w, cz = cell / w.map.w;
+    if (cell_is_land(w, cx, cz) && cell_is_coast(w, cx, cz)) return;
+    const i32 start_side = (i32)((h >> 24) & 3u);
+    for (i32 r = 1; r <= 12; ++r) {
+        for (i32 s = 0; s < 4; ++s) {
+            const i32 side = (start_side + s) & 3;
+            for (i32 k = -r; k <= r; ++k) {
+                i32 nx = cx, nz = cz;
+                if (side == 0) { nx = cx + r; nz = cz + k; }
+                else if (side == 1) { nx = cx - k; nz = cz + r; }
+                else if (side == 2) { nx = cx - r; nz = cz - k; }
+                else { nx = cx + k; nz = cz - r; }
+                if (cell_is_land(w, nx, nz) && cell_is_coast(w, nx, nz)) {
+                    ox = nx * w.map.cell_vox + w.map.cell_vox / 2;
+                    oz = nz * w.map.cell_vox + w.map.cell_vox / 2;
+                    return;
+                }
+            }
+        }
+    }
 }
 
 void fill_spatial(const World& w, PoiSiteRow& row) {
@@ -196,6 +256,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
         r.kind = s.kind;
         r.x = s.cell_x;
         r.z = s.cell_z;
+        clamp_and_find_land(w, r.x, r.z, w.settlements[0].x, w.settlements[0].z, sh(wseed, s.id, 9));
         r.biome_class = s.biome;
         r.since = s.created >= 0 ? year_of(s.created) : -((-s.created + TICKS_PER_YEAR - 1) / TICKS_PER_YEAR);
         r.threat = s.threat;
@@ -279,7 +340,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
             dung.depth_tier = clamp_depth(h >> 28, (u8)std::min<u32>(3, 1 + s.tier), (u8)std::min<u32>(5, 2 + s.tier));
             dung.x = rx + 24;
             dung.z = rz - 24;
-            clamp_and_find_land(w, dung.x, dung.z, h >> 32);
+            clamp_and_find_land(w, dung.x, dung.z, s.x, s.z, h >> 32);
             dung.since = since_y;
             dung.threat = is_sanctum ? FXR(6, 10) : FXR(5, 10);
             dung.dark = is_sanctum ? 1 : 0;
@@ -512,7 +573,7 @@ std::vector<PoiSiteRow> build_world_sites(const World& w, const std::string& kin
                 wr.id = next_id();
                 wr.kind = SR_LANDMARK;
                 wr.poi_code = POI_SHIPWRECK;
-                offset_vox(w, s.x, s.z, 180, 480, h >> 40, wr.x, wr.z);
+                offset_vox_coast(w, s.x, s.z, 180, 480, h >> 40, wr.x, wr.z);
                 wr.since = std::max<i64>(1, now_year - (i64)((h >> 44) % 50u));
                 wr.hoard_value = 1;
                 wr.plan_seed = (u32)(sh(wseed, s.id, 505) & 0xFFFFFFFFu);

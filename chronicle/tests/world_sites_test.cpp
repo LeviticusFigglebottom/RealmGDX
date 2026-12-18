@@ -66,6 +66,26 @@ void verify_mode(const char* label, const char* gen_mode) {
     }
     check(filt_ok, label, "dungeon/lair origin, depth_tier, poi_id valid");
     check(!evs_a.empty(), label, "positioned poi_events non-empty (" + std::to_string(evs_a.size()) + ")");
+
+    // Coastal bay land-snapping invariant: ZERO non-shipwreck sites may sit on water cells across seeds 1, 2, 7.
+    int wet_sites = 0;
+    const u64 seeds[3] = {1, 2, 7};
+    for (u64 sv : seeds) {
+        Chronicle cw(nullptr, 64);
+        if (!make_world(cw, sv, s)) { ++wet_sites; continue; }
+        cw.run_until(TICKS_PER_YEAR * 25, nullptr);
+        const World& ww = cw.world();
+        auto rows = build_world_sites(ww, "");
+        for (const auto& r : rows) {
+            if (r.poi_code == POI_SHIPWRECK) continue;
+            if (!ww.map.empty()) {
+                const size_t c = (size_t)ww.map.cell_of(r.x, r.z);
+                const bool is_water = !ww.map.water.empty() ? (ww.map.water[c] != 0) : (c < ww.map.biome.size() && ww.map.biome[c] == BC_WATER);
+                if (is_water || r.biome_class == BC_WATER) ++wet_sites;
+            }
+        }
+    }
+    check(wet_sites == 0, label, "zero non-shipwreck sites on water cells across seeds 1,2,7 (wet=" + std::to_string(wet_sites) + ")");
 }
 } // namespace
 

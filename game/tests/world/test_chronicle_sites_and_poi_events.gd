@@ -55,6 +55,7 @@ func _verify_sites(ch: Chronicle, label: String) -> String:
 	var sorted_ok := true
 	var schema_ok := true
 	var dungeon_fields_ok := true
+	var wet_non_wreck := 0
 	var valid_origins := ["ruin_keep", "mine", "cave", "crypt"]
 	var kinds_seen := {}
 	for row_v: Variant in all_sites:
@@ -70,6 +71,8 @@ func _verify_sites(ch: Chronicle, label: String) -> String:
 		kinds_seen[kind] = int(kinds_seen.get(kind, 0)) + 1
 		if String(row.get("schema", "")) != "realm-poi-site/1":
 			schema_ok = false
+		if String(row.get("poi", "")) != "shipwreck" and int(row.get("biome_class", 0)) == 0:
+			wet_non_wreck += 1
 		for req: String in ["id", "kind", "poi", "x", "z", "biome", "biome_class", "realm", "near", "near_m",
 				"year", "since", "threat", "dark", "occupant", "hoard_value", "sanctity", "story", "history", "source", "plan_seed"]:
 			if not row.has(req):
@@ -91,6 +94,7 @@ func _verify_sites(ch: Chronicle, label: String) -> String:
 
 	_ok(sorted_ok, "%s: get_sites() rows strictly sorted ascending by id" % label)
 	_ok(schema_ok, "%s: every site conforms to realm-poi-site/1 schema (%s)" % [label, str(kinds_seen)])
+	_ok(wet_non_wreck == 0, "%s: zero non-shipwreck sites sit on water cells (wet=%d)" % [label, wet_non_wreck])
 	_ok(dungeon_fields_ok, "%s: dungeon origin & depth_tier 1..6 valid (dungeons=%d lairs=%d)" % [label, dungeons.size(), lairs.size()])
 
 	var filter_ok := true
