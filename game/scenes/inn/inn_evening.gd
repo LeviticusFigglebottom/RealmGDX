@@ -294,6 +294,15 @@ func staged_ready() -> bool:
 	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
 
 
+## P1 perf (round eight): true once a staged build is past the named step (it is no longer waiting to run).
+## The launcher keeps the Continue card up until "inn.meshes" is past, so the tiles' GPU upload is behind it.
+func staged_past(step: String) -> bool:
+	for s: Array in _steps:
+		if String(s[0]) == step:
+			return false
+	return true
+
+
 ## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
 func finish_build() -> void:
 	staged_build = false
