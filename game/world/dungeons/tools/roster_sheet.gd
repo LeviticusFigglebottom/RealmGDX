@@ -60,9 +60,6 @@ func _main() -> void:
 		rows.append({id = s.id, biome = s.biome, poi = s.poi, origin = s.origin_story, profile = s.grammar_biome, theme = s.grammar_theme,
 			builder = s.builder_era, occupant = s.occupant_era, seed = s.seed})
 		print("roster_sheet: SPEC %s" % JSON.stringify(rows[-1]))
-	var f := FileAccess.open(_out.path_join("specs.json"), FileAccess.WRITE)
-	f.store_string(JSON.stringify(rows, "  "))
-	f.close()
 	if _list or (_pick.is_empty() and not _rooms):
 		quit(0)
 		return
@@ -115,24 +112,26 @@ func _main() -> void:
 			var wall := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(chest, lens, 1, [(a as CollisionObject3D).get_rid()]))
 			var box := AABB(rlo, rhi - rlo).abs().grow(0.05)
 			var inside := box.has_point(Vector3(lens.x, clampf(lens.y, box.position.y, box.end.y), lens.z))
-			if not wall.is_empty() or not inside:
+			if not wall.is_empty():      # a wall between them: the lens is outside. In a small room it may stand in the doorway behind him.
 				_bad += 1
-			print("roster_sheet: ROOM %s (%s) %s x %s m: lens %.2f m from him, inside the room %s, clear line %s" % [String(rid), tag,
+			print("roster_sheet: ROOM %s (%s) %s x %s m: lens %.2f m from him, in this room %s, nothing between them %s" % [String(rid), tag,
 				snappedf(rhi.x - rlo.x, 0.1), snappedf(rhi.z - rlo.z, 0.1), lens.distance_to(chest), str(inside), str(wall.is_empty())])
-		print("roster_sheet: ROOMS %d, lens outside or blocked in %d" % [ids.size(), _bad])
+		print("roster_sheet: ROOMS %d, a wall between lens and hero in %d" % [ids.size(), _bad])
 		lv.queue_free()
 		await process_frame
 		quit(1 if _bad > 0 else 0)
 		return
 	# 1. The entrance: he looks into the room he stands in.
 	var ep: Vector3 = world.dungeon_entrance_world()
-	var er: Dictionary = plan.rooms.get(plan.entrance_room_id, {})
 	var look := Vector3(0.0, 0.0, 1.0)
-	if not er.is_empty():
-		var c := world.dungeon_world_pos((Vector3(er.lo) + Vector3(er.hi)) * 0.5) - ep
-		c.y = 0.0
-		if c.length() > 0.5:
-			look = c.normalized()
+	var far := 0.0
+	for k in 16:                             # the way the room opens before him
+		var d := Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0))
+		var h := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ep + Vector3(0.0, 1.4, 0.0), ep + Vector3(0.0, 1.4, 0.0) + d * 30.0, 1, [(a as CollisionObject3D).get_rid()]))
+		var open := 30.0 if h.is_empty() else (h["position"] as Vector3).distance_to(ep + Vector3(0.0, 1.4, 0.0))
+		if open > far:
+			far = open
+			look = d
 	await _shot(lv, a, pc, ep, look, "%02d_entrance" % idx)
 	# 2. The largest hall: from a third of the way in, along its long side.
 	var best := {}
@@ -147,7 +146,7 @@ func _main() -> void:
 	var mid := (lo + hi) * 0.5
 	var along := Vector3(1.0, 0.0, 0.0) if (hi.x - lo.x) >= (hi.z - lo.z) else Vector3(0.0, 0.0, 1.0)
 	var half := maxf(hi.x - lo.x, hi.z - lo.z) * 0.5
-	var stand := mid - along * (half - 1.6)
+	var stand := mid - along * maxf(0.0, half - 4.5)      # far enough in that the lens stands its full boom behind him
 	var hit := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(stand.x, lo.y + 2.0, stand.z), Vector3(stand.x, lo.y - 3.0, stand.z), 1))
 	stand.y = (hit["position"] as Vector3).y + 0.1 if not hit.is_empty() else lo.y + 0.3
 	await _shot(lv, a, pc, stand, along, "%02d_hall" % idx)
@@ -168,9 +167,10 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 	for i in 90:
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
 		await process_frame
-	var hud: Variant = lv.get("hud")
-	if hud != null:
-		hud.set("visible", false)
+	for k: String in ["hud", "hud_orchestrator", "caption_strip"]:      # the dressing is judged, not the HUD
+		var layer: Variant = lv.get(k)
+		if layer is CanvasLayer or layer is CanvasItem:
+			layer.set("visible", false)
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()

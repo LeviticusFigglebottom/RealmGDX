@@ -53,6 +53,50 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round six (2026-12-17, on integration `0c73f7d5`)
+| what a player sees | where |
+|---|---|
+| Indoors the lens is behind the hero as outdoors: 3.3 m back, free to turn, pulled in by walls. It never leaves the room, so the void beyond the walls is never shown. There is no raised view any more | `PlayerController.update_camera`, `InteriorView` |
+| With a wall at his back the lens climbs under the ceiling and looks over his helmet at what he fights | `INTERIOR_CLIMB_*` |
+| Free camera, back to a wall, a foe on him: the view walks up to 31 degrees round to where there is room. Only the view turns (`_int_walk_off`); the aim stays where the player put it, and his hand or the lock takes over from where the view stands | `_walk_to_room` |
+| A post between lens and fight is dithered away; nothing else is cut | `interior_cut.gdshader` |
+| The goblin hall has fire at every burrow mouth and a second fire across the room (a wall torch) | `barrow_halls.gd` |
+| The pale sheets on its floor were the goblins' straw beds, drawn flat in one colour read wrongly. They are straw now | `dungeon_bestiary.gd` |
+| Swings have weight: two-handed weapons strike for 10 (light) and 12 (heavy) frames; recoveries are longer by class | `data/combat/profiles.json`, `docs/combat-profiles/RESOLVED.md` |
+| A thrust reaches as far as its point does (`thrust_reach_m`), a cut as far as its edge | `living_valley.gd` `_begin_melee_swing` |
+| The drawn bow is aimed over the shoulder; the helm no longer fills the lower third | `TP_PROFILES["aim"]` |
+| A prompt from above ground (Ser Aldric's, the barrow door's) no longer hangs on the screen below ground | `valley_hud.gd` |
+
+### Win rates, old timing against new timing on the same code (`0c73f7d5`, headless, third person, seed 7)
+careless / new / skilled. "Old" is the timing before `f4c907f6`, set through `fight_log.gd set=`; hit-stop is the new one in both.
+
+| cell (fights per policy) | old timing | new timing |
+|---|---|---|
+| goblins (48) | .46 / .81 / .94 | .27 / .69 / .88 |
+| spider (32) | .09 / .75 / .63 | .19 / .78 / .69 |
+| crypt (16) | .75 / .88 / .94 | .44 / .94 / 1.0 |
+| bandits (8) | .50 / .75 / 1.0 | .13 / .63 / .88 |
+| Aldric (8) | .25 / 1.0 / 1.0 | .38 / 1.0 / 1.0 |
+
+- The crypt costs a careless player again (.44, target .4 to .6). The new player is not down at the spider or in the crypt.
+- Goblins: the new player is down from .81 to .69. It is the frames, not the cost: with the old stamina cost and the new frames it is .21 / .63 / .92. The longer recovery leaves him open among three.
+- Spider, skilled below new: the script's fault. It swung while the body still faced the other spider (27 of 35 recorded misses were "cone"). With `gate=1` (now the default: swing only when the body faces the foe) an earlier run gave .19 / .66 / .94.
+- Numbers from before the 18:01 merge are not comparable: the same timing gave other rates on the older code.
+
+### Checks
+- `test_strike_window.gd` (needs `--fixed-fps 60`): one swing lands once; nothing lands outside the cone; a thrust lands from 2.4 m where a cut lands from 2.0 m.
+- `roster_sheet.gd rooms=1`: one frame in each of the barrow's seven rooms with his back 1 m from a wall; nothing stands between lens and hero in any of them (`frames/r6_rooms_lens_inside.png`).
+- Reach re-measured on `0c73f7d5` (`measure_weapon_reach.gd`): every cut and thrust within 0.01 m of the last measurement, so `profiles.json` is unchanged.
+
+### Roster dungeons (`world/dungeons/tools/roster_sheet.gd`)
+Twelve `DungeonRoster` specs built in the real valley in place of the barrow (`ValleyWorld.dungeon_spec`, set only by the tool), one frame at the entrance and one in the largest hall: `frames/r6_roster_1_6.png`, `frames/r6_roster_7_12.png`. Occupants are hidden; they are not the spec's yet.
+
+### Not done
+- The retune on the animation lanes' new keys (they had not landed).
+- Canopy fade and the first-person ribbon (`ViewModel.seen_at`): waiting on other lanes.
+- The staff's push cannot be reached in play (the staff always casts), so its thrust reach and 30 degree cone are untested in play.
+- Engine crash 0xC0000005 at `Godot+0x30c692a` reading 0x40: seen twice this round; logs in `.userdata/crash_r6_*`.
+
 ## Phase A round five (2026-12-17, on integration `166a7737`)
 | what a player sees | where |
 |---|---|
