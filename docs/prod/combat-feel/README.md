@@ -53,6 +53,44 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round seven (2026-12-17, on integration `ef298243`)
+
+**The indoor lens.** The climb is gone. `frames/r7_rooms_lens_at_eye_height.png` is the same seven rooms, the hero put a metre from a wall in each.
+
+| Room | Before (round six) | Now |
+|---|---|---|
+| alcove (1.8 x 1.4 m) | under the ceiling, down on his helmet | his own view |
+| hero room | under the ceiling | his own view from the bridge end, the hoard ahead |
+| cistern (spider) | under the ceiling | over his right shoulder at eye height |
+| guardroom (goblins) | under the ceiling | over his right shoulder at eye height |
+| larder | behind him in the doorway | his own view |
+| barracks, vestibule | behind him | unchanged, the full 3.3 m arm |
+
+- Rule as built: with a wall behind, the lens comes in along its arm, steps 0.55 m to his right (full under 1.1 m of arm, none over 2.4 m) and stands at 1.52 m. Pitch is the player's. Locked in a small room it no longer tilts down or lifts its foot.
+- His own view begins when the lens is within 1.25 m of his head, measured level, and ends at 1.4 m. The lead's figure was about 0.9 m; at 1.0 m the helmet still filled a fifth of the frame and stood in front of the foe when locked, so the number went up on the evidence of the frames.
+- **A bug found on the way:** indoors his head was never hidden, in third or first person. `InteriorView.light_body` puts his meshes on the two body-light layers as well, and the lens only left out the first-person layer. `PlayerController.OWN_VIEW_HIDE` leaves out all three.
+- Not done: in his own view no hands or weapon are drawn (the first-person view model is not switched on by the third-person lens), and his tabard shows at the bottom edge in some frames. `frames/r7_spider_fight_lens.png` and `frames/r7_crypt_fight_lens.png` are the two fights; the helmet-only frames are gone, and in the close ones the foe is seen from his eyes.
+
+**The white shield** was the hit flash, not a light. It was an unshaded white laid over every mesh that is not an internal child, so on the hero it covered only shield and blade (his merged skin is internal), and underground an unshaded white is ten times brighter than the room. It is now a multiply overlay (1.7) over the whole body. Why it showed with no foe in the roster's hall shots I did not establish; it did not repeat in a re-shot of site 7.
+
+**Occupants from the spec.** `BarrowHalls.plan_for(..., roster)` and `DungeonOccupants.plan` field the site's pack; `DungeonRoster.grammar_plan` passes it. With no pack the barrow keeps its three lines, draws and ids. A goblin line that names the hero room becomes a side-room warren. `ValleyWorld.dungeon_spec.pack` is read by tools only.
+
+**The staff strikes.** A light attack with a foe inside 1.8 m and 45 degrees, or any attack with Will too short for the bolt, is a blow with the wood at 0.6 of the listed damage. The spell HUD's word reads "Strike" then. Decision of mine: "no spell readied" means a tap at arm's length; a held attack still casts.
+
+**Win rates.** Foes untouched; no retune, because the animation lanes have not said their keys are on the new frames. The honest script once, spider with the facing gate on, 32 fights a policy: careless .19, new .63, skilled .94 (targets .25 to .50, .75 to .90, skilled at or above new). It ran to the end without the crash.
+
+**Human foes:** the half page is in the requests file; nothing built.
+
+| Check | Result |
+|---|---|
+| camera, lock-on, cursor | 60 of 60 |
+| barrow halls (P1 ids, P2 packs) | 10 of 10 |
+| strike window (SW-06 staff) | 6 of 6 |
+| valley barrow (L0, L0b stale prompt) | 9 of 9 |
+| dungeon roster | 48 of 48 |
+| ws8 occupants, ws8b save | 11 of 11 each |
+| combat feedback vfx | 29 of 29 |
+
 ## Phase A round six (2026-12-17, on integration `0c73f7d5`)
 | what a player sees | where |
 |---|---|
