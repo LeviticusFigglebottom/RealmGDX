@@ -1900,3 +1900,8 @@ player, is the same at every value (only the `KNOB` chunk differs; `tests/cadenc
 No new stream, draw kind or state row: an extra pass draws on its own tick's keys. The knobs are read at every use, so
 they are ready for `SetKnob`. Making a non-default value the default re-blesses only worlds with a joined player
 (the six goldens have none); any save or test hash taken after a join moves.
+
+Godot side: `game/world/realm/live_cadence.gd` (`LiveCadence`) is the one switch. `ENABLED_BY_DEFAULT` (false) decides
+whether `ValleySession.boot` and the New Journey wizard's watch-mode world add `LiveCadence.LIVE_KNOBS`
+(`time.live_politics_days` 1, `politics.live_war_boost` 300, `politics.live_peace_boost` 60, `politics.siege_rate` 8);
+session config / boot opts `live_cadence` and the environment variable `REALM_LIVE_CADENCE` override it per run.

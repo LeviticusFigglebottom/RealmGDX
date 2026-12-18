@@ -17,7 +17,9 @@ extends SceneTree
 
 const _LivingClockT := preload("res://world/clock/living_clock.gd")
 const SEED := 12
-const BOOT := {"preset": "old_empire", "seed": SEED, "jump_in_year": 2, "player_slots": [0]}
+# live_cadence false: the W1-W7 scenario (seed 12's war, siege and levy) is the monthly-politics world, whatever
+# LiveCadence.ENABLED_BY_DEFAULT says (REALM_LIVE_CADENCE=1 still turns it on for a measurement run).
+const BOOT := {"preset": "old_empire", "seed": SEED, "jump_in_year": 2, "player_slots": [0], "live_cadence": false}
 const T_SETTLEMENT := 3
 const T_FACTION := 5
 
