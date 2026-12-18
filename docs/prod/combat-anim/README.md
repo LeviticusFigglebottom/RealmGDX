@@ -423,3 +423,93 @@ The owner's direction (third person like Dark Souls, one stance per weapon class
   - dagger heavy right edge 65 deg;
   - kite shield heavy right cross.
 - windup face 92/98: the one-handed backhand wind-up (`blade left`) and one frame of the staff's storm gesture. Both came from the elbow rule above. Not yet fixed.
+
+## Round seven (12-17, evening; commit be250d41, written up in round eight)
+
+Longsword hands further forward at guard and in the wind-ups, its left blow's edge and the overhead's ground rule; the
+spear couched along the right flank (the lead's ruling); the wrist's elbow swing may not lift the forearm further before
+the face (`RigPoseKit._before_face`).
+
+## Round eight (12-17, night): hand frames that follow the forearm, the merge with weapons, the first films
+
+Tip: see `git log`; merged `claude/prod-weapons` 9840c504 (their `_edge_roll`, `HAFT_ROLLS`, `_face_turn`, the slanted
+grip `RigPoseKit.UNSLANT`, `test_hand_grip`, `tools/gate_batch.sh`, `game/rig/tests/tools/probe_edge.gd`).
+`game/actors/player/rig_actor.gd` is this lane's again.
+
+### What was wrong and what changed
+
+- **Elbows before the chin.** Many keys asked for a weapon roll (`up`) that no wrist allows with the elbow where an arm
+  hangs. `RigPoseKit._wrist_pole` then swung the elbow 90 to 175 degrees round the shoulder-wrist line, often up before
+  the chest and chin, and the elbow jumped 3 voxels in one tick when a blend crossed from a swung key to a natural one
+  (the one-handed guard into the backhand wind-up; the longsword's ready into its right wind-up).
+- **The cure in the keys:** in the stances (rest, ready, block), the wind-ups and the follow-throughs, `up` now points
+  along the forearm of the elbow the pole asks for, so the solver has nothing to swing. Fist places and weapon lines
+  (`fist`, `fwd`) are unchanged, so reach and contact are unchanged; only the weapon's roll about its own length and the
+  elbow's place moved. 38 right-hand specs changed. The mid keys (the live frames) were NOT changed: their roll is the
+  edge, and four keys were put back because the edge or a hit zone suffered (heavy thrust wind and end, heavy right end,
+  blade right end).
+- **Backhand wind-up (`blade_left_wind`):** the blade is cocked up and back over the left shoulder with the forearm
+  straight behind the fist. Face gate 98/98 without an opt-out in the elbow rule.
+- **Opened elbows (people lane's rolled sleeves):** `blade_right_wind` 29 -> 51 degrees between upper arm and forearm,
+  `blade_thrust_wind` 14 -> 52 (the fist is chambered at the hip, not at the shoulder), `shield_right_wind` 32 -> 58.
+  Not done: `staff_wind` (33) and the live frames.
+- **Storm gesture:** the raised fist is 1.2 voxels further back and the elbow out to the side; the one face frame is gone.
+- **Longsword:** ready fist 0.8 voxel nearer the midline, the overhead's wind-up 0.6.
+
+### Tools
+
+- `game/tools/combat_anim/tp_film.gd`: third-person films through the game's own camera (walk in, draw, the kit's
+  three simple-chain blows, the held heavy, guard, roll; `wall=1` adds a lunge at a wall, not yet run). 1920x1080, one
+  jpg per game frame at `--fixed-fps 30`. The spear uses the `polearm` chain (thrust, thrust, right; heavy thrust).
+- Offline pose maths (not committed; a Python port of `RigPoseKit.arm` with the slant, in the session's scratch folder
+  `ca8/kit.py`, `sug.py`, `gen2.py`): prints per key the elbow's place, the solver's swing, the wrist's fold and side
+  angles and the elbow angle, and proposes the `up` that needs no swing. Worth porting into `game/rig/tools` as a
+  GDScript probe if the next session keeps redrawing keys: it turns a 15 minute queue wait into a second.
+- After a merge that adds `class_name`s, run `"$GODOT" --headless --path game --import` once in a gdrun slot before any
+  gate or film: without it every test prints "0 checks" (HandMesh, ViewStances not declared). Delete the stray `*.uid`
+  and `*.import` files it leaves (`git clean -f -- '*.uid' '*.import'`).
+
+### Gates (merged tree, after the last change; one batch through `tools/gate_batch.sh`)
+
+| gate | result | before (weapons' reading of the merged tree, or be250d41) |
+|---|---|---|
+| test_windup_pose_face | 98/98 | 92/98 |
+| test_arm_clear | 604 checks, 18 failed | 20. Left: longsword heavy overhead (surface 1.68, limit 1.6; the line is now 0.91), Dane axe and war hammer heavy overhead 1.71, spear and halberd overhead 1.75 / 1.88, spear thrust 1.70; soldier and knight alike. All are the forearm's SURFACE; no line fails any more |
+| test_weapon_fit 3p | 523 checks, 10 failed | 8. Mine and new: arming sword light right "meet" 31 degrees (from the new right wind-up). Dane axe heavy right 33, heavy overhead 36, light left 25; longsword heavy thrust point 29; bow string hand 6.0 cm; kite and heater "cross" light and heavy right |
+| test_hand_grip | 765 checks, 47 failed | 56. Gone: the Dane axe / hammer / spear / halberd right 107. Left: one-handers 84 at RECOVER 0.34 (right) and 83 to 91 at ACTIVE 0.28 (left); longsword 87, 88, 101 at WINDUP 0.14 to 0.17; two-handers 85 (right) and 95 to 98 (overhead) in the wind-up; left hands 82 to 86 |
+| test_swing_contact | 30/30 | 30/30 |
+| test_rig | 174/174 | 174/174 |
+| shoulder 302/302, soles 136/136 (26.7 us), telegraph 17/17, relaxed 176/176, step_room 6/6, ride 37/37, events 11/11, bow 8/8, npc 8/8, figures 95/95, fp_ribbon 197/197 | green | green |
+
+### What the films show (my own reading of the strips; none of this is good enough for `main` yet)
+
+- **Spear: still wrong from behind.** At the ready only the top third shows, beside the right arm, and it is
+  foreshortened because it points along the camera. In the thrust itself it is hidden by the body. In every recovery
+  it swings out level to the LEFT at shoulder height, which reads as a sideways swipe. The thrust does not read as
+  going out along the right side. Next: move the couch outward (rear fist further right and lower, point 15 to 20
+  degrees out to the right of the camera's line), and give the recovery a key of its own so it comes back along the
+  thrust's line.
+- **Sword and shield:** at the ready the sword cannot be seen from behind at all (it is before the body); the wind-up
+  reads; in the cut the shield swings far out with the body's turn; in recovery the sword is a stub level at the hip.
+- **Longsword:** the ready reads (blade down and back at the right). In the heavy overhead the blade lies flat across
+  the top of the helmet for several frames.
+- **Dane axe:** reads best; the heavy overhead is big and clear. The haft lies level to the left in guard and recovery.
+- **Dagger:** he stands square with both arms held out from the sides, the dagger upright: not the low, forward,
+  deep-kneed stance of the direction.
+- **Bow and staff:** drawing or casting switches the game camera to the aim view, and the shoulder and arm fill the
+  frame (camera lane). Outside it the arms are held stiffly out.
+- The films stand by a market stall with a barrel before the hero; he should stand in the open with a dummy.
+
+### Not done (in the lead's order)
+
+- Item 2: longsword surface 1.68 (heavy overhead), Dane axe follow-through edge, kite / heater "cross".
+- Item 3: the spear's look (above); the same carry for the halberd.
+- Item 4: elbows in the live frames. Item 5: the mid keys' wrists; the bow at full draw (6.0 cm).
+- Item 6: the wall lunge frame (`tp_film.gd wall=1` is written, not run).
+- The edge change one tick before the peak (sword, ticks 66 to 67) and the war hammer's snap at commit on a held
+  heavy: not looked at.
+- **A finding for the lead:** a thrust with the arm straight behind the point needs the blade 150 to 170 degrees from
+  the forearm; the fist holds the handle at 90 plus the 15 degree slant, and the wrist may give 31 more: 136 at most.
+  So every straight-arm thrust key breaks the wrist limit by construction, and the solver bends the elbow out to make
+  up for it. Either thrusts are drawn with the elbow out and the fist before the breastbone (less reach: tell
+  combat-feel in metres), or thrusting weapons get a steeper slant in the hand.
