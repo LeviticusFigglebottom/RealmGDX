@@ -35,6 +35,7 @@ EventId war_cause(const World& w, EntityId a, EntityId b) {
     for (auto& x : w.faction(a).wars) if (x.other == b) return x.cause;
     return 0;
 }
+void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost);
 } // namespace
 
 fx realm_tax_rate(const World& w, const Faction& f) {
@@ -47,18 +48,34 @@ fx realm_tax_rate(const World& w, const Faction& f) {
     return tax;
 }
 
+// Live cadence (§20.9): while a player is joined and time.live_politics_days < 30, the decision part of the
+// faction and injector passes also runs every N days (decide_only), and every per-pass chance of both the monthly
+// and the extra passes is divided by the passes per month, so the rate per month is kept. Otherwise FX_ONE and
+// the monthly pass takes exactly the pre-knob path (no extra draw, no changed chance).
+namespace {
+fx live_chance_scale(const World& w) { return w.live_politics() ? FXR(1, w.live_passes_per_month()) : FX_ONE; }
+
 // ---------------------------------------------------------------- P7 monthly: factions
-void intent_faction(Ctx& c) {
+void faction_pass(Ctx& c, bool decide_only) {
     const World& w = c.w;
     const Faction& f = w.faction(c.issuer);
     if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) return;
+    const fx ls = live_chance_scale(w);
+    // A player in the world: the war-declaration chance is also multiplied by politics.live_war_boost.
+    const fx war_boost = w.live_player() ? fx_mul(ls, w.P.live_war_boost) : FX_ONE;
+    const fx peace_boost = w.live_player() ? fx_mul(ls, w.P.live_peace_boost) : FX_ONE;
+    if (decide_only) {
+        // Extra live pass: no stats (cohesion, legitimacy, treasury and weariness stay monthly), only the draws.
+        if (!f.leader) return;
+        faction_decide(c, f, w.realm_population(f.id), f.cohesion, f.war_weariness, ls, war_boost, peace_boost);
+        return;
+    }
     u32 pop = w.realm_population(f.id);
     const Settlement& cap = w.settlement(f.capital);
     u32 cp = (u32)id_index(cap.province);
     const Person* ruler = f.leader ? &w.person(f.leader) : nullptr;
     // Taxes: Greedy rulers levy more (and pay for it in unrest, sys_economy.cpp); a tax directive scales it.
     const fx tax = realm_tax_rate(w, f);
-    const Directive* dir = w.directive_of(f.id);         // DIRV: null in every world without directives
     fxl load = 0, income = 0;
     for (EntityId sid : f.settlements) {
         const Settlement& s = w.settlement(sid);
@@ -94,7 +111,21 @@ void intent_faction(Ctx& c) {
     c.emit(OP_FACTION_STATS, f.id, coh, legit, (i64)((u64)(u32)capacity | ((u64)(u32)fx_narrow(load) << 32)), wear);
     c.emit(OP_FACTION_STATS, f.id, f.treasury + income - upkeep, 0, 0, 0, 0, 1);
     if (!ruler) return;
+    faction_decide(c, f, pop, coh, wear, ls, war_boost, peace_boost);
+}
+} // namespace
 
+void intent_faction(Ctx& c) { faction_pass(c, false); }
+void intent_faction_live(Ctx& c) { faction_pass(c, true); }
+
+namespace {
+// The realm's draws (peace, war, levy, annexation, fealty, plot). ls scales every chance (FX_ONE: unchanged);
+// war_boost / peace_boost (ls times politics.live_war_boost / live_peace_boost with a player joined, else FX_ONE)
+// scale war declaration and peace instead.
+void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, fx war_boost, fx peace_boost) {
+    const World& w = c.w;
+    const Person* ruler = &w.person(f.leader);
+    const Directive* dir = w.directive_of(f.id);         // DIRV: null in every world without directives
     RngCursor rw = c.rng(Stream::POL_War), rdp = c.rng(Stream::POL_Diplomacy), rj = c.rng(Stream::POL_Justice);
     std::vector<EntityId> nbs = neighbour_realms(w, f);
     for (auto& war : f.wars) {                                   // peace
@@ -105,7 +136,9 @@ void intent_faction(Ctx& c) {
         // A make-peace directive raises the chance of the SAME draw (no extra draw) and becomes a cause of the treaty.
         const EventId by = dir && dir->kind == DIR_MAKE_PEACE ? dir->event : 0;
         if (by) p = fx_add(p, w.P.dir_peace_bonus);
-        if (rdp.chance(fx_max(F(5, 1000), p))) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
+        p = fx_max(F(5, 1000), p);
+        if (peace_boost != FX_ONE) p = fx_mul(p, peace_boost);
+        if (rdp.chance(p)) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
     }
     if (f.wars.size() < 2) {                                     // war
         fx temper = fx_add(FX_ONE, fx_mul(F(1, 2), fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_AMBITIOUS))));
@@ -121,6 +154,7 @@ void intent_faction(Ctx& c) {
             // Grudges: the ruler's own opinion of the rival ruler.
             const Faction& of = w.faction(o);
             if (of.leader) p = fx_mul(p, fx_clamp(fx_sub(FX_ONE, FXR(w.opinion(*ruler, of.leader), 1000)), F(3, 10), fx_from_int(2)));
+            if (war_boost != FX_ONE) p = fx_mul(p, war_boost);
             if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o); break; }
         }
     }
@@ -136,7 +170,9 @@ void intent_faction(Ctx& c) {
         for (EntityId o : nbs) {
             const Faction& t = w.faction(o);
             if (w.realm_population(o) * 4 >= pop || t.cohesion >= F(1, 2) || w.pacted(f.id, o)) continue;
-            if (rdp.chance(fx_mul(F(2, 100), fx_add(FX_ONE, tr(*ruler, T_AMBITIOUS))))) { c.emit(OP_ANNEX, o); break; }
+            fx pa = fx_mul(F(2, 100), fx_add(FX_ONE, tr(*ruler, T_AMBITIOUS)));
+            if (ls != FX_ONE) pa = fx_mul(pa, ls);
+            if (rdp.chance(pa)) { c.emit(OP_ANNEX, o); break; }
         }
     {                                                            // free holds along the roads swear fealty (S10)
         EntityId cand = 0;
@@ -149,6 +185,7 @@ void intent_faction(Ctx& c) {
             RngCursor rc = c.rng(Stream::POL_Colony);
             fx p = fx_mul(F(15, 1000), fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_AMBITIOUS))));
             p = fx_mul(p, fx_max(F(2, 10), fx_add(F(1, 2), f.legitimacy)));
+            if (ls != FX_ONE) p = fx_mul(p, ls);
             if (rc.chance(p)) c.emit(OP_JOIN_COLONY, cand);
         }
     }
@@ -159,6 +196,7 @@ void intent_faction(Ctx& c) {
         const Person& lead = w.person(s.wanting[0]);
         fx p = fx_add(F(15, 1000), FXR(members, 160));          // monthly: bigger plots leak
         p = fx_max(F(1, 100), fx_sub(p, fx_mul(F(2, 100), tr(lead, T_HONEST) < 0 ? -tr(lead, T_HONEST) : 0)));
+        if (ls != FX_ONE) p = fx_mul(p, ls);
         if (rj.chance(p)) {
             bool execute = ruler->traits[T_KIND] < -20 || rj.unit() < F(3, 10);
             c.emit(OP_REVEAL_PLOT, s.id, execute ? 1 : 0);
@@ -166,13 +204,17 @@ void intent_faction(Ctx& c) {
     }
 }
 
-// ---------------------------------------------------------------- P7 monthly: injectors
+} // namespace
+
+// ---------------------------------------------------------------- P7 monthly: injectors (and live passes, §20.9)
 void intent_injector(Ctx& c) {
     const World& w = c.w;
     const Province& pv = w.province(c.issuer);
     if (pv.settlements.empty()) return;
+    const fx ls = live_chance_scale(w);
+    auto sc = [&](fx p) { return ls == FX_ONE ? p : fx_mul(p, ls); };
     RngCursor r = c.rng(Stream::INJ_Roll);
-    bool plague = r.chance(F(1, 1000)), drought = r.chance(F(2, 1000)), strike = r.chance(F(1, 1000));
+    bool plague = r.chance(sc(F(1, 1000))), drought = r.chance(sc(F(2, 1000))), strike = r.chance(sc(F(1, 1000)));
     u32 pick = r.below((u32)pv.settlements.size());
     if (w.P.inj_plague && plague && pv.plague_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 0, 12 * TICKS_PER_MONTH);
     if (w.P.inj_drought && drought && pv.drought_until <= c.tick) c.emit(OP_INJECTOR, pv.id, 1, 6 * TICKS_PER_MONTH);
@@ -196,6 +238,7 @@ void intent_injector(Ctx& c) {
         if (!best) continue;
         fx p = fx_mul(F(2, 1000), fx_add(FX_ONE, tr(*best, T_AMBITIOUS)));
         p = fx_mul(p, fx_clamp(FXR(s.population, 300), F(1, 2), fx_from_int(2)));
+        p = sc(p);
         if (rc.chance(p)) { c.emit(OP_FOUND_COLONY, sid, (i64)best->id); return; }
     }
 }
@@ -210,6 +253,7 @@ void intent_army(Ctx& c) {
     const Faction& f = w.faction(a.owner);
     auto move_to = [&](i32 tx, i32 tz) {
         i64 d = dist(a.x, a.z, tx, tz), step = (i64)a.speed * TICKS_PER_HOUR;
+        if (w.P.army_speed != FX_ONE && w.live_player()) step = std::max<i64>(1, step * (i64)w.P.army_speed / (i64)FX_ONE);
         if (d <= step) c.emit(OP_ARMY_MOVE, a.id, tx, tz);
         else c.emit(OP_ARMY_MOVE, a.id, a.x + (tx - a.x) * step / d, a.z + (tz - a.z) * step / d);
     };
@@ -252,7 +296,9 @@ void intent_army(Ctx& c) {
         // Siege: weeks for a hamlet, months for a walled town (at least 10 days).
         fx prog = fx_div(FXR(a.troops, (i64)g.garrison * (1 + 2 * g.walls) + 20), fx_from_int(4000));
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
-        c.emit(OP_SIEGE, goal, fx_min(prog, F(1, 240)), rs.unit(), 0, 0, war_cause(w, a.owner, g.owner));
+        fx hour = fx_min(prog, F(1, 240));
+        if (w.P.siege_rate != FX_ONE && w.live_player()) hour = fx_mul(hour, w.P.siege_rate);
+        c.emit(OP_SIEGE, goal, hour, rs.unit(), 0, 0, war_cause(w, a.owner, g.owner));
     } else move_to(g.x, g.z);
 }
 

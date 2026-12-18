@@ -138,7 +138,8 @@ void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t 
 void refresh_notable_rumour_only(const World& w, const World::NotableSlotEntry& e, u32 other_row, Tick tick, u32 pass,
                                  std::vector<Command>& out_cmds, u32& out_noop);
 void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, war, peace, annexation
-void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike
+void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike (also the live passes, §20.9)
+void intent_faction_live(Ctx&); // live pass (§20.9): the faction's draws only, every time.live_politics_days
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
@@ -157,6 +158,7 @@ bool apply_player(World& w, const Command& c, const i64* ext);   // player ops a
 // Player directives (players.cpp, P5 leader verbs). directive_check is the whole validation rule, shared by the
 // applier and the bindings (DirectiveReject). The applier pushes {tick, slot, seq, 100 + reason} to diagnostics.
 void resolve_directive_params(World& w, const Knobs& k);
+void resolve_live_params(World& w, const Knobs& k);   // time.live_politics_days, politics.live_war_boost/army_speed/siege_rate
 DirectiveReject directive_check(const World& w, EntityId issuer, EntityId faction, u8 kind, EntityId target);
 // count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
 bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);

@@ -400,6 +400,12 @@ struct Params {
     fx dir_tax_raise = FX_ONE, dir_tax_lower = FX_ONE, dir_unrest_raise = 0, dir_unrest_lower = 0,
        dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
     fxl dir_wall_cost = 0;
+    // Live cadence knobs (time.live_politics_days, politics.live_war_boost/live_peace_boost, politics.army_speed,
+    // politics.siege_rate: staged world knobs, players.cpp resolve_live_params). They act only while a player
+    // slot is active (World::live_player), so history before the first join and worlds without a player are the
+    // same at any value. live_pol_days 30 = the monthly pass only (the pre-knob scheduler).
+    i32 live_pol_days = 30;
+    fx live_war_boost = FX_ONE, live_peace_boost = FX_ONE, army_speed = FX_ONE, siege_rate = FX_ONE;
 };
 
 class Knobs;
@@ -723,6 +729,15 @@ struct World {
         for (const Directive& d : directives) if (d.faction == faction) return &d;
         return nullptr;
     }
+    // A player slot is active (joined and not left): the live cadence knobs apply (§20.9).
+    bool live_player() const {
+        for (auto& s : slots) if (s.flags & PSF_ACTIVE) return true;
+        return false;
+    }
+    // Live politics (§20.9): extra faction/injector decision passes every P.live_pol_days days while a player is
+    // joined; every per-pass chance is then scaled by 1 / passes per month so the rate per month is kept.
+    bool live_politics() const { return P.live_pol_days < 30 && live_player(); }
+    i32 live_passes_per_month() const { return (30 + P.live_pol_days - 1) / P.live_pol_days; }
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;

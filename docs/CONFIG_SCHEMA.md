@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 303 knobs: 29 basic, 249 advanced and 25 hidden (29 flagged *live*, changeable during play). By scope: 264 world, 29 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 308 knobs: 29 basic, 254 advanced and 25 hidden (34 flagged *live*, changeable during play). By scope: 269 world, 29 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -405,6 +405,10 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.battle_slice_max` | int | 2..40 | `30` | hidden | ui, content.text | - | Most real soldiers (both sides together) in an instanced battle; the war band comes on top. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
 | `politics.battle_meet_km` | float | 0.1..20.0 | `2.5` | hidden | ui, content.text | - | Two hostile armies within reach of the player and this close to each other (or bound for the same place) are about to fight: the battle is instanced around the player. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
 | `politics.battle_leave_m` | float | 10.0..500.0 | `70.0` | hidden | ui, content.text | - | A player farther than this from the battle's field (with his war band) has left it: the slice is closed undecided with what it has done so far. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.live_war_boost` | float | 0.0..1000.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on a realm's chance to declare war on a neighbour while a player slot is joined (1 = no change; with time.live_politics_days 1, 30 gives each game day the odds of a whole month). Staged: enters KNOB only when set. *(live)* |
+| `politics.live_peace_boost` | float | 0.0..1000.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on a realm's chance to make peace in each of its wars while a player slot is joined (1 = no change). Staged: enters KNOB only when set. *(live)* |
+| `politics.army_speed` | float | 0.25..20.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on how far a realm's host marches per hour while a player slot is joined (1 = no change, about 10 m per game hour on the road). Staged: enters KNOB only when set. *(live)* |
+| `politics.siege_rate` | float | 0.25..20.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on hourly siege progress (and its cap: at least 10 days at 1) while a player slot is joined. Staged: enters KNOB only when set. *(live)* |
 
 ### Factions (`factions`)
 
@@ -463,6 +467,7 @@ Day length, compression, seasons.
 | `time.days_per_season` | int | 30..180 (days) | `90` | advanced | weather, chronicle.economy | - | Season length. Must divide the 360-day year (30, 36, 40, 45, 60, 72, 90, 120, 180); default 4 seasons of 3 months. |
 | `time.start_season` | enum | spring \| summer \| autumn \| winter \| random | `"random"` | basic | weather, chronicle.history, director | player.backgrounds | Season at jump-in (random draws on GEN_Background key 1). This is the knob CULTURES/DESIGN_DATA_INDEX requested as start.season; the existing key is kept. |
 | `start.near_holiday_days` | int | 0..10 | `2` | basic | chronicle.history, director | player.backgrounds | The game opens this many days before a core holiday of the start culture (0 = calendar start). Draws on GEN_Background key 1. |
+| `time.live_politics_days` | int | 1..30 | `30` | advanced | chronicle.politics | - | Live politics cadence: while a player slot is joined, the realm (faction) and injector decision pass runs every this many days instead of only on the first of the month; each pass's war, peace, annexation, fealty, plot, injector and colony chances are divided by the passes per month (ceil(30 / this)) so the rate per month is kept. 30 = monthly only (the pre-knob scheduler). History before the first join and worlds without a player are the same at any value. Staged: enters KNOB only when set. *(live)* |
 
 ### Weather (`weather`)
 

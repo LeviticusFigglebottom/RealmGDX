@@ -63,3 +63,10 @@ build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/battle_test.cpp $(LIB_LOBJ) -o $@ -pthread
 battle_test: build/linux/battle_test
 .PHONY: battle_test
+
+# Live politics cadence (time.live_politics_days etc., staged): neutrality, history, reach, save/load (tests/cadence.sh)
+build/linux/cadence_test: tests/cadence_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/cadence_test.cpp $(LIB_LOBJ) -o $@ -pthread
+cadence_test: build/linux/cadence_test
+.PHONY: cadence_test
