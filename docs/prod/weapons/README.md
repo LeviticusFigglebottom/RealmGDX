@@ -89,6 +89,10 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   - The first try canted the wrong way: the socket faces backward, so the sign is flipped.
 - **Hammer heavy end:** `HOMEWARD.two` keeps the head near and below the edge on its way home. There is no small head low in the middle.
 - **People lane:** the two thrust-grip hand bones are asked about in `requests/people.md` (with a pointer in `prod-people.md`).
+- **Where I stopped** (the full report is in `realm_claude/requests/lead_weapons_r7.md`):
+  - The kite sling picture after the sign flip is not yet shot or checked.
+  - Small brown diamonds still show on the first-person sleeve; I suspect the glove cuff.
+  - Gates: full weapon_fit 523 checks, 10 failed; arm_clear 604 checks, 12 failed. All are third-person poses (combat-anim's) and are listed in that report.
 
 ## Gates, on this branch (2026-12-17, with combat-anim be250d41 and integration ef298243 merged; run with `tools/gate_batch.sh`)
 
