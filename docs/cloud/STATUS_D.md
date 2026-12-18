@@ -10,9 +10,10 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | **test_region_pages: the shipped field check** (INBOX 11:43) | `claude/cloud-d-pagescheck` | **f45d3dcc** (from integration `28a14763`, test file only) | **READY** (14:15 UTC 12-18) | pages PASS three ways: clean user dir, a user cache left by an earlier run, and no shipped files | none |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
-| Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 4f0ed797 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 09:10 UTC 12-18** (Opus helper) from 4f0ed797: finish, merge integration `abe8c832`, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
+| Sites cheap, seen from afar, never hold a block; frames over 100 ms and video memory (ride faults 2 and 3); held block alone (INBOX 10:09) | `claude/cloud-d-sitecost` | eef96e2f (integration `28a14763` merged) | round two done; **not ready**: W2 fails in my two safety runs, and the helper is finding why | helper: pages 39/39, far 24/24, sites 25/25, callers 15/15, readers 35/35, sweep 10/10, valley_build 8/8, draw_call_count 34/34, stream_cost 5/5, safety 83/83 on its rerun; mine: safety 82/83 twice (W2) | five views, STREAMING.md |
 | The shape of the land, **kernel ABI 3** | `claude/cloud-d-shape` | 90360b66 (integration `28a14763` merged) | **NOT ready any more** (14:15): after the merge, pages fails 'hamlet pads are level (10 of 241356 cells off)'. The helper is fixing it | places 31/31, sites PASS, pages 1 FAILED; others not re-run | eleven views, PLAN_WORLD.md section 9a |
-| Dungeon entrances, step 2 of the roster proposal (a trigger at each dungeon site's mouth to that site's own dungeon and back) | not started | - | queued behind the settlements lane, as INBOX 01:42 orders | - | - |
+| Dungeon entrances, step 2 of the roster proposal | `claude/cloud-d-entrances` | 86f5b4b2 (integration `28a14763` merged) | done; **not ready** until W1 at block (600, 100) is understood (same cause as sitecost's W2, most likely) | entrances 35/35 (new), places 31/31, sites, pages PASS, callers 15/15, settlement planner, places and reasons 53/53, player_words, data_tools 55/55; safety 81/83 (W1) | five views, 15:05 entry |
+| Settlement views under 350 draw calls (INBOX 10:09: far-tree tiles, one far mesh per page, no far shadows past the cascade) | `claude/cloud-d-drawcalls3` | (from sitecost eef96e2f) | started 14:55 UTC (Opus helper) | none yet | none yet |
 
 ## Log
 
@@ -521,3 +522,45 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   line kept. On that tip, places 31/31 and sites PASS, but pages fails "hamlet pads are level (10 of 241356 cells off their pad's height)".
   The terrace breakup most likely now reaches cells of F's new pads. The shape helper is fixing it in both the GDScript reference and the
   kernel. **Do not take 51243532 alone either**: it predates F's merge.
+
+### 2026-12-18 15:05 UTC
+- **Integration `28a14763` region-off digest:** ALL d1045a9eba39e530 on bare integration. Integration's own changes moved the mesh and tree
+  parts away from `abe8c832`. Both helpers' branches give the same value, so neither changes Belorgard.
+- **Sitecost round two, `claude/cloud-d-sitecost` eef96e2f** (doc `docs/slice/b1/STREAMING.md`):
+  - Worst pager main-thread time in a frame, headless on a loaded 4-core box: 12.5 ms at load and 14.8 ms on the ride, against 24 ms and an
+    87 ms prefab read before. p99 is 4.8 and 3.9 ms, the median 0.3 ms.
+  - How: the frame budget is 1 ms; far work and frees run as budgeted steps; nodes and data are freed on workers; ground collision goes in
+    eight pieces a block; site collision goes in 128-triangle steps, and the body enters the space empty; prefab surfaces are copied raw
+    and decoded on a worker.
+  - Video memory, calculated: the region adds 710 MB over Belorgard, against 1,154 MB before (ground 536, sites 122, far ground 24). A part
+    with a `look` had two prefab keys, so 427 MB were never freed; that is fixed. **Budget: the region may add 0.8 GB**, and the test
+    asserts it. The cost moved: prefab surfaces now take 612 MB of system memory.
+  - The held-block-alone patch is applied; with a planted 400 ms delay on the held block, W1 still passes. No worker on this branch
+    touches the tree, and no log shows the `propagate_notification` error.
+  - **Open:** test_region_safety W2 "the two on foot stand on live ground ((600, 27.3, 100), (640.5, 29.7, 30))" failed in both of my runs.
+    The helper is looking for the cause.
+  - Not done: the region's ground memory (536 MB), and freeing prefab surfaces from system memory when no site near needs them. Nothing is
+    measured on a GPU.
+- **Dungeon entrances, `claude/cloud-d-entrances` 86f5b4b2** (doc `docs/slice/b1/ENTRANCES.md`):
+  - Every dungeon site has one mouth on its pad. Going in takes the player to that site's own slot; coming out sets them down 0.75 m from
+    the same mouth, facing out, and the toast names that place ("Came out at the Haunted Manor near Evilmund"). Saves keep the slot and the
+    mouth, in an optional `mouth` field of the schema 2 player record (row in docs/SAVES.md). Region off: no mouths, digest equal.
+  - Shared functions edited: `valley_world.gd` (new `roster_spec`, `ensure_dungeon`, `dungeon_entry`; `restore_place` 2 lines,
+    `query_water_y` 1 line); `living_valley.gd` (`interact_candidates`, `interact_prompt`, `use_interact_target`, `action_toggle_dungeon`);
+    `valley_economy_binding.gd` (`capture_player_slot`, `apply_restored`); `valley_economy_save.gd` (`validate_player_slot`). In F's files,
+    `settlement_planner.plan_entrances` now calls `RegionSites.plan_mouths`, and `settlement_entrances.gd` is extended (F's toasts kept).
+  - **For the dungeon thread (PC lead, please relay; I touch only this file on the hub).** Two calls are proposed, to be agreed:
+    `ValleyWorld.ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D` returns the node at `dungeon_origin(slot)`, built from the spec
+    once (slot 0 is the barrow; null if nothing can stand there). `ValleyWorld.dungeon_entry(slot: int) -> Transform3D` says where an
+    arriving body is set down, facing in along -Z. `RegionSites.entrance_piece(spec)` is the one place for their entrance pieces by site
+    kind. Today the first two are a thin stand-in: slot N is the barrow again, with no occupants, and every mouth is the barrow arch.
+  - Not done: inside any slot the HUD place name, music and captions still say Hollowbone Barrow. The first cold-start arrival at a site was
+    held 148 s headless (the pager's).
+  - Views (seed 1, region on, new journey, 10:00, eye 1.7 m): (1) camera (779, 120) facing east: the Haunted Manor arch, mouth at
+    (791, 43.5, 120); (2) (-880, 298.7) facing south: the Abandoned Mine arch, mouth at (-880, 46, 310.7); (3) (-819, -160) facing west: the
+    Ruined Tower arch; (4) after E at view 1: inside slot 1 at (8201.2, 2.5, 521.3); (5) after E again: 0.75 m out of mouth 1 facing west,
+    with the toast.
+  - **Gate:** test_region_safety 81/83 twice. W1: the block at (600, 100) never went live within 60 s on a cold start. This branch does not
+    have the sitecost pager. Its W1 and sitecost's W2 fail at the same block, which points at something new there since `28a14763` (F's
+    settlements). The sitecost helper is on it.
+- **Draw calls in settlement views** (INBOX 10:09) started on `claude/cloud-d-drawcalls3` from sitecost eef96e2f, since sitecost had no time for it.
