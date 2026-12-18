@@ -69,6 +69,7 @@ Worst collar gap 6.3 mm; worst skin showing over a rim 3.1 mm; no skin through c
 | `work.png` | baker at work, smith, hoe, ledger and shoulder carry, four headings |
 | `ride_death.png` | the baker's bent elbow in a thrust, a rider from behind at halt and gallop, death_a |
 | `cloaks_front.png`, `cloaks_back.png` | six cloaks and mantles and a knight's plate, front and back (taken before the belt went under the cloak: the belt drawn on the cloaks' backs is gone since 694e3e8f) |
+| `cloaks_belt_under.png` | two of them again after that fix: the belt in front, the cloak's back clear |
 | `heads_noon.png`, `heads_dusk.png`, `heads_inn.png` | 33 heads, 8 headings and 3 pitches |
 | `01_`, `02_`, `03_`, `leather.png` | turnarounds, the square at talking distance, leather under a low sun |
 
