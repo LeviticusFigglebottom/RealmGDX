@@ -176,6 +176,47 @@ class Lay extends RefCounted:
 		ks.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
 		return ks
 
+	## Turns or mirrors the whole cell layout (one of the 8 symmetries of the grid; 0 leaves it): the same plan seen
+	## from another side. Edges keep their rooms; call before finish().
+	func reorient(k: int) -> void:
+		if k <= 0:
+			return
+		var tr := (k & 4) != 0
+		var fx := (k & 1) != 0
+		var fz := (k & 2) != 0
+		var nc := rows if tr else cols
+		var nr := cols if tr else rows
+		cell = {}
+		for r: Dictionary in rooms:
+			var b: Rect2i = r.block
+			var p0 := b.position
+			var p1 := b.end - Vector2i.ONE
+			var q0 := Vector2i(p0.y, p0.x) if tr else p0
+			var q1 := Vector2i(p1.y, p1.x) if tr else p1
+			if fx:
+				q0.x = nc - 1 - q0.x
+				q1.x = nc - 1 - q1.x
+			if fz:
+				q0.y = nr - 1 - q0.y
+				q1.y = nr - 1 - q1.y
+			var lo := Vector2i(mini(q0.x, q1.x), mini(q0.y, q1.y))
+			var hi := Vector2i(maxi(q0.x, q1.x), maxi(q0.y, q1.y))
+			r.block = Rect2i(lo, hi - lo + Vector2i.ONE)
+			for y in range(lo.y, hi.y + 1):
+				for x in range(lo.x, hi.x + 1):
+					cell[Vector2i(x, y)] = r.id
+		var nb := {}
+		for c: Vector2i in blocked.keys():
+			var q := Vector2i(c.y, c.x) if tr else c
+			if fx:
+				q.x = nc - 1 - q.x
+			if fz:
+				q.y = nr - 1 - q.y
+			nb[q] = true
+		blocked = nb
+		cols = nc
+		rows = nr
+
 	## A chain of single cells from `from_id` (its block must touch `start`), stepping `dir` up to `length` cells (it
 	## stops at rock, a room or the grid edge), each linked to the one before; floor from `fy` or the previous room.
 	func chain(from_id: String, start: Vector2i, dir: Vector2i, length: int, role: String, fy := -1) -> Array:
@@ -918,12 +959,26 @@ class Lay extends RefCounted:
 
 # ------------------------------------------------------------------------------------------------ corridor clearance
 
-## True when two corridors (centreline paths and clear widths, the rooms they join) come within (wa + wb) / 2 +
-## `clear` of each other. At a room both end at: the parts inside its box (grown by 2) are not counted, and two
+## True when two corridors (centreline paths and clear widths, the rooms they join) leave less than `clear` of rock
+## between their bodies (straight across, or corner to corner). At a room both end at: the parts inside its box (grown by 2) are not counted, and two
 ## corridors leaving it through different walls may meet at its corner; through the same wall they keep the full
 ## distance apart. Seen from above (xz), so corridors on two floors are kept apart too. `rects`: room id -> Rect2i
 ## (xz of the room box).
 static func corridors_clash(pa: Array, wa: int, a0: String, a1: String, pb: Array, wb: int, b0: String, b1: String, rects: Dictionary, clear: int) -> bool:
+	# far apart as wholes: nothing to look at
+	var reach := (wa + wb) / 2 + clear
+	var amin := Vector2i(1 << 20, 1 << 20)
+	var amax := -amin
+	for q: Vector3i in pa:
+		amin = Vector2i(mini(amin.x, q.x), mini(amin.y, q.z))
+		amax = Vector2i(maxi(amax.x, q.x), maxi(amax.y, q.z))
+	var bmin := Vector2i(1 << 20, 1 << 20)
+	var bmax := -bmin
+	for q: Vector3i in pb:
+		bmin = Vector2i(mini(bmin.x, q.x), mini(bmin.y, q.z))
+		bmax = Vector2i(maxi(bmax.x, q.x), maxi(bmax.y, q.z))
+	if amin.x - bmax.x >= reach or bmin.x - amax.x >= reach or amin.y - bmax.y >= reach or bmin.y - amax.y >= reach:
+		return false
 	var cut: Array = []
 	var free_pairs := {}
 	for rid: String in [a0, a1]:
@@ -938,7 +993,7 @@ static func corridors_clash(pa: Array, wa: int, a0: String, a1: String, pb: Arra
 			free_pairs[Vector2i(ia, ib)] = true
 	var sa := _segs(pa, cut)
 	var sb := _segs(pb, cut)
-	var s := (wa + wb) / 2 + clear
+	var hw := (wa + wb) / 2
 	for x: Array in sa:
 		var xa: Vector2i = x[0]
 		var xb: Vector2i = x[1]
@@ -947,10 +1002,14 @@ static func corridors_clash(pa: Array, wa: int, a0: String, a1: String, pb: Arra
 				continue
 			var ya: Vector2i = y[0]
 			var yb: Vector2i = y[1]
-			var dx := maxi(0, maxi(xa.x - yb.x, ya.x - xb.x))
-			var dz := maxi(0, maxi(xa.y - yb.y, ya.y - xb.y))
-			if dx < s and dz < s:
-				return true
+			# the rock between the two corridor bodies: straight across, or corner to corner
+			var gx := maxi(xa.x - yb.x, ya.x - xb.x) - hw
+			var gz := maxi(xa.y - yb.y, ya.y - xb.y) - hw
+			if gx >= clear or gz >= clear:
+				continue
+			if gx > 0 and gz > 0 and gx * gx + gz * gz >= clear * clear:
+				continue
+			return true
 	return false
 
 
@@ -1651,6 +1710,7 @@ static func _drift(L: Lay) -> void:
 			e.h = 34
 	for id: String in drift:
 		(L.room(id).features as Array).append({id = "rails"})
+	L.reorient(L.R.i(0, 3))
 	if not bool(L.ctx.last):
 		L.exit_down = drift[drift.size() - 1]
 		L.room(L.exit_down).role = "stair_down"
@@ -2139,6 +2199,7 @@ static func _stack(L: Lay) -> void:
 					r.floor_y = _fl(L, 1)
 	if not last:
 		L.exit_down = well
+	L.reorient(L.R.i(0, 7))
 
 
 ## Sewer: channels between junction chambers, cisterns at the corners, the grate where you come in and the deep
@@ -2281,6 +2342,7 @@ static func _burrow(L: Lay) -> void:
 			e.w = 20
 			e.h = 34
 	_tiers_by_region(L, 0.35)
+	L.reorient(L.R.i(0, 7))
 	for id: String in L.by_id.keys():
 		if L.degree(id) == 1 and id != L.entry and L.R.chance(0.5):
 			L.room(id).role = "side"

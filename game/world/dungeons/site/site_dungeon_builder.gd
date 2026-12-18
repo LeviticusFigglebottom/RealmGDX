@@ -458,7 +458,7 @@ class _B extends RefCounted:
 			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
 				var base := x + sx * z
 				var below := sol[d[base + lay * (fy - 2)]] == 1
-				for y in range(fy - 1, fy + 14):
+				for y in range(fy - 1, fy + 20):
 					var s := sol[d[base + lay * y]] == 1
 					if below and not s:
 						for k in range(26, MIN_HEAD):
@@ -2751,7 +2751,28 @@ class _B extends RefCounted:
 		return p
 
 	func _reward(rm: Dictionary, kind: String) -> Vector3i:
-		var p := spot(rm, 10, 7, 12, true, 30)
+		# a chest spot whose access point in front is clear of pillars and props (larger rooms carry pillar rows)
+		var p := NONE
+		var pt := Vector3i.ZERO
+		for attempt in 6:
+			var c := spot(rm, 10, 7, 12, true, 30)
+			if c == NONE:
+				break
+			var o := _wall_dir(rm, Rect2i(c.x, c.z, 10, 7))
+			var q := Vector3i(c.x + 5 - o.x * 9, c.y, c.z + 3 - o.y * 9)
+			if p == NONE:
+				p = c
+				pt = q
+			var ok := true
+			for dz in range(-4, 5, 4):
+				for dx in range(-4, 5, 4):
+					for y in range(q.y, q.y + HEAD, 6):
+						if not air(q.x + dx, y, q.z + dz):
+							ok = false
+			if ok:
+				p = c
+				pt = q
+				break
 		if p == NONE:
 			return Vector3i(rm.c.x, rm.fy, rm.c.y)
 		match kind:
@@ -2772,8 +2793,6 @@ class _B extends RefCounted:
 						put(x, y, p.z + 5, &"iron")
 				box(Vector3i(p.x + 1, p.y + 6, p.z + 1), Vector3i(p.x + 9, p.y + 7, p.z + 6), &"dplank")
 				put(p.x + 5, p.y + 3, p.z + 1, &"gold", 2)
-		var out := _wall_dir(rm, Rect2i(p.x, p.z, 10, 7))
-		var pt := Vector3i(p.x + 5 - out.x * 9, p.y, p.z + 3 - out.y * 9)
 		_lane_to_centre(rm, pt, 10)
 		return pt
 

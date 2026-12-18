@@ -94,7 +94,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var nlev := levels * storeys
 	var min_per := 2 if storeys > 1 else 4
 	total = maxi(total, nlev * min_per)
-	var per := _split_rooms(total, nlev, min_per, RS)
+	var per := _split_rooms(total, nlev, min_per, RS, storeys > 1)
 	var loop_ratio := float(knobs.get("loop_ratio", 0.3))
 	# history in the rock: a breach era (a later delving, a collapse, a flood, a squatters' rebuild) turns one middle
 	# level into the breaching hand's own structure: miners' drifts under a barrow, natural cave where a hold fell in.
@@ -149,13 +149,15 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	return p
 
 
-## The rooms of the dungeon split over its levels, unevenly (each level weighted 0.75..1.3) so no two levels, and no
-## two seeds, cut the same; every level keeps at least `min_per`.
-static func _split_rooms(total: int, nlev: int, min_per: int, R: SiteRng) -> Array:
+## The rooms of the dungeon split over its levels, unevenly (each level weighted 0.75..1.3; a tower's ground storey
+## more) so no two levels, and no two seeds, cut the same; every level keeps at least `min_per`.
+static func _split_rooms(total: int, nlev: int, min_per: int, R: SiteRng, wide_base := false) -> Array:
 	var w: Array = []
 	var sw := 0.0
 	for i in nlev:
 		var x := 0.75 + R.f() * 0.55
+		if wide_base and i == 0:
+			x *= 1.7             # a tower's ground storey is its widest: gate, guard rooms, stores
 		w.append(x)
 		sw += x
 	var per: Array = []

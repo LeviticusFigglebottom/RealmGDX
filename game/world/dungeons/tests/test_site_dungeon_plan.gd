@@ -1,9 +1,10 @@
 extends SceneTree
 ## Site dungeon plans (docs/slice/site-dungeons/PLAN_FORMAT.md): every kind of data/themes/fantasy/dungeons/kinds.json
 ## plans for SEEDS seeds at every depth tier without a lint violation (solvable, no softlock, every room reached, the
-## boss behind every spine lock, secrets hidden, a shortcut out, geometry inside the level and clear), the same
-## record gives the same digest, a different seed a different plan, tiers grow the dungeon, and the dungeon.* knobs
-## change what is planned. Plan level only (no voxels): see test_site_dungeon_build.gd for the voxel gates.
+## boss behind every spine lock, secrets hidden, a shortcut out, geometry inside the level and clear, corridors of
+## different edges apart), the same record gives the same digest, a different seed a different plan, neighbouring
+## seeds never give the same first level and each kind takes many shapes, tiers grow the dungeon, and the dungeon.*
+## knobs change what is planned. Plan level only (no voxels): see test_site_dungeon_build.gd for the voxel gates.
 ## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_plan.gd [-- --seeds N]
 
 var _pass := 0
@@ -76,6 +77,32 @@ func _run() -> void:
 		_ok("S:%s" % kind, a1.digest == a2.digest and a1.digest != b1.digest, "same record same digest, next seed differs")
 		if not sig_by_kind.has(String(a1.style)):
 			sig_by_kind[String(a1.style)] = _signature(a1)
+	# no two seeds give the same place: for each kind at tiers 2..5, 24 consecutive seeds, the first level's layout
+	# (rooms, degrees, grid cells and links, room boxes to the metre) differs between every pair of neighbouring
+	# seeds, and its pure topology (rooms, degrees, grid cells and links) takes at least 8 shapes
+	for kind: String in kinds:
+		var worst := ""
+		var ok := true
+		var line := []
+		for tier in range(2, 6):
+			var topo := {}
+			var same := 0
+			var prev := ""
+			for s in 24:
+				var p := SiteDungeonPlanner.plan(_rec(kind, 7000 + s, tier), knobs, RU, TH)
+				var L0: Dictionary = p.levels[0]
+				var t := level_topology(L0)
+				var full := t + "|" + level_boxes(L0)
+				topo[t] = true
+				if full == prev:
+					same += 1
+					if worst == "":
+						worst = "tier %d seeds %d/%d alike" % [tier, 7000 + s - 1, 7000 + s]
+				prev = full
+			line.append("t%d %d shapes %d alike" % [tier, topo.size(), same])
+			if same > 0 or topo.size() < 8:
+				ok = false
+		_ok("V:%s" % kind, ok, "24 consecutive seeds x tiers 2-5: neighbours never alike, >= 8 level-0 topologies", worst if worst != "" else ", ".join(line))
 	# structure differs between kinds (not only skin): the topology signature of each kind at tier 3
 	var sigs := {}
 	for k: String in sig_by_kind.keys():
@@ -114,6 +141,42 @@ func _run() -> void:
 	print("time %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	print("SUMMARY: %d/%d PASS, %d FAIL" % [_pass, _pass + _fail, _fail])
 	quit(1 if _fail > 0 else 0)
+
+
+## A level's topology: room count, sorted degree sequence, the rooms' grid blocks and the links between them.
+static func level_topology(L: Dictionary) -> String:
+	var deg := {}
+	for e: Dictionary in L.edges:
+		deg[e.a] = int(deg.get(e.a, 0)) + 1
+		deg[e.b] = int(deg.get(e.b, 0)) + 1
+	var ds: Array = []
+	var cells: Array = []
+	for id: String in (L.rooms as Dictionary).keys():
+		ds.append(int(deg.get(id, 0)))
+		var b: Rect2i = L.rooms[id].cell
+		cells.append("%d,%d,%d,%d" % [b.position.x, b.position.y, b.size.x, b.size.y])
+	ds.sort()
+	cells.sort()
+	var es: Array = []
+	for e: Dictionary in L.edges:
+		var a: Vector2i = (L.rooms[e.a].cell as Rect2i).position
+		var b: Vector2i = (L.rooms[e.b].cell as Rect2i).position
+		var x := "%d,%d" % [a.x, a.y]
+		var y := "%d,%d" % [b.x, b.y]
+		es.append(x + "-" + y if x < y else y + "-" + x)
+	es.sort()
+	return "%d|%s|%s|%s" % [(L.rooms as Dictionary).size(), str(ds), ";".join(cells), ";".join(es)]
+
+
+## The level's room boxes, quantized to the metre (16 voxels), sorted.
+static func level_boxes(L: Dictionary) -> String:
+	var out: Array = []
+	for r: Dictionary in (L.rooms as Dictionary).values():
+		var lo: Vector3i = r.lo
+		var hi: Vector3i = r.hi
+		out.append("%d,%d,%d,%d,%d" % [lo.x / 16, lo.z / 16, hi.x / 16, hi.z / 16, int(r.floor_y) / 16])
+	out.sort()
+	return ";".join(out)
 
 
 ## A coarse topology signature: mean degree, loop share, dead-end share, rooms per level, level count, mean room
