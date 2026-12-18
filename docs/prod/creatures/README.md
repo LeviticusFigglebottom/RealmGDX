@@ -258,22 +258,12 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
 
 ## Where I stopped (round six, 2026-12-18)
 
-Committed on claude/prod-creatures (49eee40a): pen kit seeded per inn (settlement id / inn / type), hay arrangement
-and spill follow the seed, two bales stacked square, the rustic mounting block a pale two-step plank box; horse tail
-side and centre locks (mule drops them); lying pig head up with a lighter belly; ride frames gain an irons close-up
-and `ride_measure` lines. Gates rerun after: test_creatures 182/182, settlement_dress PASS, settlement_animals 41/41,
-yard_animals 19/19, ride_pose 37/37, datalint 0. Pen kit lineup seen (.userdata/kit6/sheet_3m.jpg).
-
-Still to do in this round, in order:
-1. Rider frames under the crash catcher (`.logs/ride3.log`, `.logs/crash_ride3.txt`; command in the lead report
-   `requests/lead_creatures_6.md`): read the `ride_measure` lines, judge the irons close-up, and if the iron's tread
-   is not under the boot's sole move it in `HorseBody._ball_of` / `_meet_rider` (game/mounts/horse_body.gd); then
-   write combat-anim (`requests/prod-combat-anim.md`) the seat measurements (sole height, knee, iron).
-2. `settlement_kit_photos.gd` in the game (REALM_REGION=1): it now prints each settlement's record. In the round five
-   run both inns came out style 2 (seed 3); the headless design (seeds 1, 2, 3, 7) gives mixed cultures and wealth,
-   so the game's records differ from the bare plan (Chronicle facts or journey knobs). Write the values seen to
-   `requests/cloud-f.md`.
-3. Merge the integration head the lead posts, one --import, git clean uid/import, push, README gates, lead report.
+Pushed at 138a7b93 (integration 6453f306 merged): pen kit seeded per inn, neat bale stack, pale plank mounting
+block, tail locks, lying pig head up with a lighter belly, irons under the boot along the horse's down
+(`HorseBody._ball_of`), ride frames with irons close-ups and `ride_measure`. Combat-anim has the seat measurements.
+Full state and the next steps: `realm_claude/requests/lead_creatures_6.md`. Still to look at: the rider frames
+(`.userdata/ride4`, run under `tools/perf/crash_catch.py`) and the in-game kit photos (`.userdata/kitrun6`), whose
+`record:` lines decide the note to cloud F about every settlement sharing one wealth and culture.
 
 ## Still open
 
