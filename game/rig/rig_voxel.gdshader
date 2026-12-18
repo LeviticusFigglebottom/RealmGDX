@@ -88,7 +88,8 @@ void fragment() {
 			v_warm = mix(0.18, 0.32, grey);
 			// The back of a head is in its own shadow, where no sun wraps: there grey and white hair gets a faint warm
 			// light of its own (the bounce off skin, collar and ground), so its shade stays grey-brown and not slate.
-			EMISSION = ALBEDO * vec3(0.16, 0.11, 0.06) * mix(0.45, 1.0, grey);
+			// (kept faint: at dusk a stronger one lit a white beard like a lamp against dark skin)
+			EMISSION = ALBEDO * vec3(0.06, 0.042, 0.024) * mix(0.45, 1.0, grey);
 		}
 	}
 	METALLIC = mirror;

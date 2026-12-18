@@ -590,13 +590,14 @@ func _beard() -> void:
 		return
 	# the beard's skin: jaw and chin, up in front of the ears, below the cheekbone
 	var thick := 0.26 if b == "short" else 0.34
-	o.loft(HEAD, beard, 0, 3, [[h + 0.1, 0, 1.4, 2.5, 1.9], [h + 1.6, 0, 1.55, 3.0, 1.9], [h + 2.0, 0, 1.2, 3.0, 2.0]],
+	# (its top stays a hand below the eye: higher, a white beard on dark skin leaves only a band round the eyes, a mask)
+	o.loft(HEAD, beard, 0, 3, [[h + 0.1, 0, 1.4, 2.5, 1.9], [h + 1.45, 0, 1.55, 3.0, 1.9], [h + 1.75, 0, 1.2, 3.0, 2.0]],
 		{mode = FigureOps.SHELL, thick = thick, only = skin, pat = FigureOps.STRANDS, pf = 4.6, ps = 0.25})
 	for s: int in [-1, 1]:
 		_lock([[s * 2.45, 4.0, 0.9, 0.3], [s * 2.5, 3.2, 1.05, 0.32], [s * 2.3, 2.1, 1.4, 0.34]], 0.15, beard)
 	# the beard's edge climbs the cheek to the ear
 	for s: int in [-1, 1]:
-		o.box(HEAD, beard, v(s * 2.15, 2.1, 1.1), Vector3(1.0, 0.5, 1.5), 0.05, {mode = FigureOps.SHELL, thick = thick * 0.8, only = skin, rot = Vector3(0, 0, s * 0.6)})
+		o.box(HEAD, beard, v(s * 2.15, 1.85, 1.1), Vector3(1.0, 0.5, 1.5), 0.05, {mode = FigureOps.SHELL, thick = thick * 0.8, only = skin, rot = Vector3(0, 0, s * 0.6)})
 	# clear the lips and the cheek above them
 	o.ell(HEAD, skin, v(0, 2.0, 3.05), Vector3(0.85, 0.27, 0.7), {mode = FigureOps.CUT})
 	o.box(HEAD, skin, v(0, 2.02, 2.5), Vector3(0.7, 0.27, 0.4), 0.1)       # the lips stand forward, or the moustache throws its shadow over them like an open mouth
