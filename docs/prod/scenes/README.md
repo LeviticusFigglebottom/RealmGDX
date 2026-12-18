@@ -16,10 +16,18 @@ gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
     without the spread.
   - Merged integration 6453f306.
   - The p1_ui_detox SETTINGS failure (the test wants 40 prefs; there are 43) is passed to first-look in requests.
+- Play-through tool:
+  - `scenes_lane_frames.gd playthrough` drives the hero by the move and attack actions for 600 s, with a frame every
+    25 s and key stops.
+  - First run: walking works; the trap, loot, seals and way-out stops were reached.
+  - Between stops the straight-line steering pins him in a corner facing stone. It needs path steering (BFS over the
+    vault's floor) before the frames count as a player's walk.
+  - Findings and next steps are in `realm_claude/requests/lead_scenes_r12.md`.
 - Not done yet:
-  - Dusk GPU frames of the spread (`hamlet_hours`).
-  - The ten-minute play-through of the barrow and the vault (a frame every 25 s plus the key stops). Plan and
-    commands are in `realm_claude/requests/lead_scenes_r12.md`.
+  - Path steering, then the rerun.
+  - The barrow half (the valley's own dungeon).
+  - Routing the camera and waypost findings to their owners.
+  - Dusk GPU frames of the spread (`hamlet_hours`; the run was queued and has not landed).
 
 ## Round eleven (2026-12-18)
 
