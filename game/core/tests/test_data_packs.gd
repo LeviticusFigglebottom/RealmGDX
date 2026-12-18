@@ -73,6 +73,7 @@ func _initialize() -> void:
 	_test_theme_documents()
 	_test_cache_keys()
 	_test_fifth_review()
+	_test_sixth_session()
 
 	DataPacks.reset()
 	DataRoot.reset()
@@ -1744,3 +1745,74 @@ func _test_fifth_review() -> void:
 	VoxelGear.clear_cache()
 	_check(_json(VoxelGear.data()) == gear0, "gear.core_again_without_the_pack")
 	VoxelGear.clear_cache()
+
+
+# ------------------------------------------------------------------------------------------------ 13
+## Sixth session: the data files integration abe8c832 added have rule rows, the settlement planner's biome read is
+## on the resolver, and a pack that changes terrain data (a biome) misses the shipped field files like one that
+## changes prefab data (structures) does in `cache.*`.
+func _test_sixth_session() -> void:
+	DataPacks.reset()
+	var spec := DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
+	for rel: String in ["ai/animal_voices.json", "ui/codex_words.json", "world/settlement_people.json",
+			"world/settlement_animals.json", "world/settlement_talk.json", "world/settlement_rules.json",
+			"world/journey_starts.json", "dungeons/site_kinds.json"]:
+		_check(DataRoot.load_core_json(rel) is Dictionary and spec.registry_for(rel) != null and not spec.is_closed(rel),
+				"sixth.rule_row." + rel.get_file().get_basename())
+
+	# SettlementPlanner.biome_settlement: as shipped, exactly the core file's block.
+	var biome_id := String(BiomeLoader.canonical_biome_ids()[0])
+	var biome_rel := "biomes/%s.json" % biome_id
+	var core_biome := DataRoot.load_core_json(biome_rel) as Dictionary
+	SettlementPlanner.clear_cache()
+	var core_block: Dictionary = core_biome.get("settlement", {})
+	_check(_json(SettlementPlanner.biome_settlement(biome_id)) == _json(core_block) and not core_block.is_empty(),
+			"sixth.planner.no_pack_is_the_core_block")
+	_check(SettlementPlanner.biome_settlement("no_such_biome").is_empty(), "sixth.planner.missing_biome_is_empty")
+	var new_biome := core_biome.duplicate(true)
+	new_biome["id"] = "pack_marsh"
+	(new_biome["settlement"] as Dictionary)["layout_bias"] = "pack_marsh_bias"
+	var pack := _make_pack("sixth", "planner_pack", {
+		biome_rel: {"settlement": {"layout_bias": "pack_bias"}},
+		"biomes/pack_marsh.json": new_biome,
+	})
+	DataPacks.configure({"pack_dirs": [pack]})
+	SettlementPlanner.clear_cache()
+	_check(int(DataPacks.report()["errors"]) == 0, "sixth.planner.pack_is_clean", DataPacks.report_text())
+	var seen := SettlementPlanner.biome_settlement(biome_id)
+	_check(String(seen.get("layout_bias", "")) == "pack_bias" and _json(seen.get("materials")) == _json(core_block.get("materials")),
+			"sixth.planner.override_is_seen_and_the_rest_kept")
+	_check(String(SettlementPlanner.biome_settlement("pack_marsh").get("layout_bias", "")) == "pack_marsh_bias",
+			"sixth.planner.new_biome_is_seen")
+	DataPacks.reset()
+	SettlementPlanner.clear_cache()
+	_check(_json(SettlementPlanner.biome_settlement(biome_id)) == _json(core_block)
+			and SettlementPlanner.biome_settlement("pack_marsh").is_empty(), "sixth.planner.core_again_without_the_pack")
+
+	# Terrain data: a pack that only changes one biome's terrain block moves every shipped name and the field key.
+	var field := VoxelTerrainField.new()
+	field.landscape = ValleyLandscapeBuilder.new()
+	field.seed_val = 7
+	var field0 := field._cache_path([])
+	var data0 := Shipped.data_key()
+	var name0 := Shipped.file_name("field", "some|identity|7")
+	var terrain: Variant = core_biome.get("terrain")
+	if terrain is Dictionary and not (terrain as Dictionary).is_empty():
+		var tkey := String((terrain as Dictionary).keys()[0])
+		var tval: Variant = (terrain as Dictionary)[tkey]
+		var changed: Variant = tval
+		if tval is float or tval is int:
+			changed = float(tval) + 1.0
+		elif tval is String:
+			changed = String(tval) + "_pack"
+		if changed != tval:
+			var tpack := _make_pack("sixth_terrain", "terrain_pack", {biome_rel: {"terrain": {tkey: changed}}})
+			DataPacks.configure({"pack_dirs": [tpack]})
+			var name_t := Shipped.file_name("field", "some|identity|7")
+			_check(int(DataPacks.report()["errors"]) == 0 and Shipped.data_key() != data0 and name_t != name0
+					and not FileAccess.file_exists(Shipped.DIR.path_join(name_t))
+					and (field0 == "" or field._cache_path([]) != field0),
+					"sixth.terrain_pack_misses_the_shipped_field", DataPacks.report_text())
+			DataPacks.reset()
+	_check(Shipped.data_key() == data0 and Shipped.file_name("field", "some|identity|7") == name0
+			and field._cache_path([]) == field0, "sixth.terrain_keys_back_without_the_pack")

@@ -62,11 +62,11 @@ static func biome_settlement(biome_id: String) -> Dictionary:
 	if hit is Dictionary:
 		return hit
 	var out := {}
-	var p := DataRoot.biomes_dir().path_join(biome_id + ".json")
-	if FileAccess.file_exists(p):
-		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
-		if v is Dictionary and (v as Dictionary).get("settlement") is Dictionary:
-			out = (v as Dictionary)["settlement"]
+	# Through DataRoot.load_json so a theme or pack layer is seen (docs/prod/packs/README.md); as shipped it is the
+	# same FileAccess + JSON read of the core file, null when the file is missing or not JSON.
+	var v: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(biome_id + ".json"))
+	if v is Dictionary and (v as Dictionary).get("settlement") is Dictionary:
+		out = (v as Dictionary)["settlement"]
 	_cache_mutex.lock()
 	_biome_cache[biome_id] = out
 	_cache_mutex.unlock()
