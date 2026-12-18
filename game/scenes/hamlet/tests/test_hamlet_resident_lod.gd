@@ -180,6 +180,59 @@ func _run() -> void:
 	(far_n.get(&"external_hold") as Dictionary).erase("talk:0")
 	lod.call(&"refresh")
 	_ok("talk_release", not bool(far_n.get(&"full_sim")), "and goes back to the kinematic tier when released")
+
+	# hurtboxes: past 15 m one body capsule (zone torso) instead of the bones' eleven; inside, the full set.
+	lod.call(&"refresh")
+	await physics_frame
+	await physics_frame
+	var far_r: Node3D = null
+	var near_r: Node3D = null
+	for n: Node3D in npcs:
+		var d := n.global_position.distance_to(player.global_position)
+		if d > 18.0 and far_r == null and not bool(n.get(&"full_sim")):
+			far_r = n
+		if d < 13.0 and near_r == null:
+			near_r = n
+	var live := func(r: Node3D) -> Array:          # [bone boxes enabled, capsule enabled]
+		var bones := 0
+		var capsule := 0
+		for hb: Node in r.find_children("Hurt_*", "", true, false):
+			if hb is Hurtbox and hb.get_child_count() > 0 and not (hb.get_child(0) as CollisionShape3D).disabled:
+				if hb.name == &"Hurt_body_far":
+					capsule += 1
+				else:
+					bones += 1
+		return [bones, capsule]
+	var lf: Array = live.call(far_r) if far_r != null else [-1, -1]
+	var ln: Array = live.call(near_r) if near_r != null else [-1, -1]
+	_ok("hurt_far", far_r != null and int(lf[0]) == 0 and int(lf[1]) == 1, "a resident past 15 m: %d bone boxes, %d body capsule" % [int(lf[0]), int(lf[1])])
+	_ok("hurt_near", near_r != null and int(ln[0]) >= 5 and int(ln[1]) == 0, "a resident inside 15 m: %d bone boxes, %d body capsule" % [int(ln[0]), int(ln[1])])
+	var hit_zone := ""
+	if far_r != null:
+		var chest := far_r.global_position + Vector3(0, 1.1, 0)
+		var from := chest + (player.global_position - far_r.global_position).normalized() * 2.0
+		var q := PhysicsRayQueryParameters3D.create(from, chest - (from - chest), HitSweeper.HURT_LAYER)
+		q.collide_with_areas = true
+		q.collide_with_bodies = false
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.has("collider") and hit.collider is Hurtbox and (hit.collider as Hurtbox).actor == far_r:
+			hit_zone = String((hit.collider as Hurtbox).zone)
+	_ok("hurt_far_hit", hit_zone == "torso", "a shot at the far resident's chest hits its capsule (zone %s)" % hit_zone)
+	# unseen: past 25 m, one no player looks toward is stepped once a second; one in view keeps its band's rate.
+	var unseen_every := float(lod.get_script().get_script_constant_map().get("UNSEEN_EVERY_S", 1.0))
+	var look: Vector3 = lod.call(&"_look_of", player)
+	var n_unseen := 0
+	var n_wrong := 0
+	for n: Node3D in npcs:
+		if bool(n.get(&"full_sim")) or n.global_position.distance_to(player.global_position) <= 26.0:
+			continue
+		var seen: bool = lod.get_script().call(&"_seen", n.global_position, [player.global_position] as Array[Vector3], [look] as Array[Vector3])
+		var slow := is_equal_approx(float(n.get(&"pose_every")), unseen_every)
+		if not seen:
+			n_unseen += 1
+		if slow == seen:
+			n_wrong += 1
+	_ok("unseen_slow", n_wrong == 0, "past 25 m: %d unseen residents stepped once a second, %d on the wrong rate" % [n_unseen, n_wrong])
 	_finish(h)
 
 
