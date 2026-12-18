@@ -2479,7 +2479,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g33_ok := (
 		bool(en_rep.get("ok", false)) and bool(ps_rep.get("ok", false))
-		and en_keys == 380 and ps_keys == 380 and plural_count == 19
+		and en_keys >= 380 and ps_keys == en_keys and plural_count == 19  # a new setting adds its key: both tables must hold the same
 		and bool(parity.get("ok", false)) and float(parity.get("parity_pct", 0.0)) == 100.0
 		and (parity.get("placeholder_mismatches", []) as Array).is_empty()
 		and bool(exp_stats.get("all_ge_135", false)) and float(exp_stats.get("min_ratio", 0.0)) >= 1.35
