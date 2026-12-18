@@ -1,7 +1,7 @@
 # Lane c-packs: layered data packs
 
-Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `0df08346`. Fifth session; the hand-over is
-the last section.
+Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `07954815`. Sixth session (2026-12-18); what
+it did is the next section, the hand-over is the last.
 
 ## State
 
@@ -20,6 +20,24 @@ Done for this round; see "Hand-over".
   Python one on 20 pack sets (`tests/fixtures/expected.json`).
 - **Docs**: `docs/MODDING.md` (for modders), `DESIGN.md` (rules and reasons), `REGISTRY_MAP.md` (the before-state,
   not kept current: the table below is).
+
+## Sixth session (2026-12-18)
+
+Checked on the branch first: the work an earlier session was said to have lost (theme documents through the
+resolver, `siblings_alike`, craft and field caches keyed by pack content) is all committed (`themedoc.*`,
+`siblings.*`, `cache.*`; `DataPackMerge.siblings_alike` and its Python twin).
+
+| Item | What | Proof |
+|---|---|---|
+| Merges | integration `abe8c832` (`5b07ab07`) and `07954815` (`22492204`); the only conflict both times was `docs/FORK_DRIFT.md`, regenerated with `fork_drift.py --write-doc` | `fork_drift --check` fresh |
+| Rule rows | integration had added 8 data files with no rule row, so `mod_lint` failed `test_spec_covers_every_open_data_file` and the parity fixture went stale (data_tools 58/60 on the first merge). Rows added for `ai/animal_voices.json` (`species` map), `ui/codex_words.json` (`chapters`, `entries` maps), `world/settlement_people.json`, `world/settlement_talk.json` (plain objects), `world/settlement_animals.json` (`habits` map, `rules` list by `id`), `world/settlement_rules.json` (`trades` by `id`, `centres`, `patterns` maps; `layout_bias` has a `""` key and is left a plain object), `world/journey_starts.json` (`places` by `place`), `dungeons/site_kinds.json` (`origins`, `packs` maps). No model kind or grid assumed. Their readers already read through `DataRoot.load_json`. | mod_lint 159/159, `sixth.rule_row.*` (8) |
+| Migration: `SettlementPlanner.biome_settlement` | cloud F's planner read `biomes/<id>.json` with its own `FileAccess` + `JSON.parse_string`; now `DataRoot.load_json` (the same read when nothing is layered; null when missing or not JSON). 5 lines, function-scoped | `sixth.planner.*` (6): no pack = core block, missing biome = `{}`, a pack's override and new biome are seen, core again without the pack; settlement suites (Gates) |
+| INBOX 12:44 proof | one key function: `ShippedCache.data_key()` (core data hash, memoised per data folder; `DataPacks.content_key()` asked on every call and folded in when not `""`). `VoxelTerrainField._cache_path` and `VoxelCraftJob._sources_hash` add it when a layer is active. `cache.*` proves it for prefab data (`structures/`); new `sixth.terrain_*` proves it for terrain data: a pack changing one number in a biome's `terrain` block moves `data_key`, the shipped field name (no such file shipped) and the field's `user://` key, and all come back without the pack | `cache.*`, `sixth.terrain_*` (4); `test_shipped_cache` 6/6 (its SC05 is the perf lane's copied-data miss); `shipped_cache_check.sh` (Gates) |
+
+Left as they are, on purpose: the biome id lists in `GameSession` (`schema` cache) and
+`ConfigOverrideValidator._discover_biome_ids` list `biomes/` with `DirAccess`. They decide which biome ids a world
+config may name, and the Chronicle C++ reads core `data/` itself, so a pack biome offered there would be accepted
+by the validator and unknown to the generator. Open them with `config/` (order 3 below).
 
 ## Merge order (total, and where it is written)
 
@@ -125,7 +143,9 @@ identity.
   `VoxelTerrainField._cache_path` and `VoxelCraftJob._sources_hash` add it to their `user://` keys (5 lines each,
   this lane's edits, unchanged by the perf lane's branch).
 
-**Both lanes wrote that function.** State of the two branches:
+**Resolved at `dd7ff24b`** (merge of integration `ef298243`, which holds the perf lane): the perf lane's function with the one change below is the only `data_key()`; `_pack_key()` is gone. The rest of this section is the history of how the two versions met.
+
+**Both lanes wrote that function.** State of the two branches then:
 
 | | this branch | perf (`origin/claude/project-thread-vx9ycs-perf` `d8167dab`; `origin/claude/prod-perf` holds the same) |
 |---|---|---|
@@ -190,6 +210,7 @@ sites in 50 scripts at once, PC-owned callers included, without touching their f
 | `audio/sound_requests.json` (1) | `game/audio/sound_bank.gd` | yes | through DataRoot. `res://audio/sounds.json` is not under `data/` and is not layered |
 | `biomes/` (40) | `game/world/streaming/biome_loader.gd`; `game/world/structures/m4_biome_data.gd` | yes | own readers ask `overlaid_rel`; `has_biome` and the culture fallback ask `DataPacks.file_exists` |
 | `biomes/` second readers | `spawn_picker.gd`, `poi_registry.gd`, `weather_climate_sim.gd`, `fauna_ecology_sim.gd`, `herbalism_sim.gd`, `world_silhouettes.gd`, `biome_soundscape_synth.gd`, `backlog_pois_builder.gd` | yes | through DataRoot |
+| `biomes/` in the settlement planner | `game/world/settlement/settlement_planner.gd` (`biome_settlement`) | yes (sixth session) | `DataRoot.load_json`; 5 lines |
 | `biomes/` in the valley | `game/scenes/valley/valley_world.gd` (`_StreamBiomeLoader._json`) | yes (fifth session) | `overlaid_rel`, then `DataPacks.load_json`; 5 lines in a PC-owned file, the old read when nothing is layered |
 | `combat/` (26) | `game/combat/combat_data.gd` (`CombatData.file`) | yes | function-scoped edit in a PC-owned folder (9 lines; see "Shared files") |
 | `combat/` second readers | `WeaponSkills`, `M9ArmourMaterials`, `M9DirectionalCombat`, `WeaponLoadoutController`, `CombatProfiles`, `CombatSysData`, `EncounterTuning` | yes | through DataRoot or `CombatData`; no edit in `game/combat/` |
