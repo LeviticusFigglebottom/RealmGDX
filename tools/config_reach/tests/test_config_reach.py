@@ -69,7 +69,7 @@ def test_clean_repo_passes(tmp_path):
         tests={"test_live.gd": 'const K := "world.live_one"\n'})
     res = cr.check(root)
     assert res["errors"] == []
-    assert res["counts"] == {"live": 1, "chronicle": 1, "pending": 1, "offered": 2}
+    assert res["counts"] == {"live": 1, "chronicle": 1, "pending": 1, "offered": 2, "region_live": 0, "offered_region": 2}
 
 
 def test_missing_or_bad_reach_is_r1(tmp_path):
@@ -150,3 +150,52 @@ def test_real_schema_is_clean():
     for k in ("world.size", "biomes.target_count", "world.dungeon_density"):
         row = next(r for r in res["rows"] if r["key"] == k)
         assert row["reach"] == "pending" and not row["offered"]
+
+
+def test_hidden_knob_without_reach_is_pending_with_a_warning(tmp_path):
+    # Another lane may append a hidden enum knob (e.g. start.place) without `reach`: the check stays green.
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle"),
+                                {"key": "start.place", "type": "enum", "default": "hub", "tier": "hidden", "group": "start",
+                                 "values": {"hub": 0, "hamlet_1": 1}}])
+    res = cr.check(root)
+    assert res["errors"] == []
+    assert res["counts"]["pending"] == 1 and res["counts"]["offered"] == 1
+    assert any(w.startswith("W2 start.place") for w in res["warnings"])
+
+
+def test_shown_knob_without_reach_is_still_r1(tmp_path):
+    root = make_repo(tmp_path, [{"key": "start.place", "type": "enum", "default": "hub", "tier": "basic", "group": "start"}])
+    assert codes(cr.check(root)) == ["R1"]
+
+
+def test_region_reach_needs_a_core_proof_and_a_world_reader(tmp_path):
+    root = make_repo(tmp_path, [
+        knob("world.size", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"]),
+        knob("world.no_reader", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"]),
+        knob("world.no_proof", "pending", reach_region="live"),
+        knob("world.bad", "pending", reach_region="maybe"),
+        knob("world.stray", "pending", proof_region=["res://tests/test_live.gd"]),
+    ], gd={"world/region/inputs.gd": '"world.size" "world.no_proof"\n', "ai/x.gd": '"world.no_reader"\n'},
+        tests={"test_live.gd": '"world.size" "world.no_reader"\n'})
+    res = cr.check(root)
+    errs = res["errors"]
+    assert sorted(e.split(" ")[1].rstrip(":") for e in errs) == ["world.bad", "world.no_proof", "world.no_reader", "world.stray"]
+    assert all(e.startswith("R6") for e in errs)
+    row = next(r for r in res["rows"] if r["key"] == "world.size")
+    assert not row["offered"] and row["offered_region"]
+    assert not any(w.startswith("W1 world.size") for w in res["warnings"])
+    assert res["counts"]["region_live"] == 3
+
+
+def test_a_prefix_built_key_counts_as_read(tmp_path):
+    root = make_repo(tmp_path, [knob("settlement.rural_spread", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"])],
+                     gd={"world/settlement/planner.gd": 'var get_k := func(k): return o.get("settlement." + k)\nvar v = get_k.call("rural_spread")\n'},
+                     tests={"test_live.gd": '"settlement.rural_spread"\n'})
+    assert cr.check(root)["errors"] == []
+
+
+def test_real_schema_region_knobs():
+    root = os.path.abspath(os.path.join(TOOL, "..", ".."))
+    rows = {r["key"]: r for r in cr.check(root)["rows"]}
+    for k in ("world.size", "biomes.target_count", "world.dungeon_density", "settlement.density", "world.climate"):
+        assert rows[k]["reach_region"] == "live" and rows[k]["offered_region"]

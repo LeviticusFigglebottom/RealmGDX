@@ -14,6 +14,16 @@ Every knob in data/config/schema.json carries `reach`:
 
 The menu offers a knob when its tier is not "hidden" and its reach is live or chronicle.
 
+The country round Belorgard (the region: game/world/region/ and cloud F's settlements) is built only when the region
+flag is on (ValleyWorld `opts.region` / REALM_REGION=1; New Journey does not set it yet). A knob the region reads
+carries, beside its `reach` (what it does with the region off, the shipped default):
+  reach_region  "live": with the region on, two values give two different countries on the valley path.
+  proof_region  headless tests that show it (same rules as `proof`). With the region on the menu also offers these
+                knobs (M6SchemaConfig.is_offered asks JourneyPlaces.region_on()).
+
+A hidden-tier knob without `reach` (one appended by another lane, e.g. `start.place`) is counted pending, with a
+warning: it is never offered, so nothing misleads the player.
+
   python -I -B tools/config_reach/config_reach.py check  [--root DIR] [--json OUT]   exit 1 on any error
   python -I -B tools/config_reach/config_reach.py report [--root DIR]                the table, by reach
 
@@ -23,7 +33,10 @@ Errors (fail the check):
   R3 a live knob nothing in game/ reads (no literal outside tests, the menu, tools and the knob registries)
   R4 a chronicle knob the Chronicle does not reference (macros: a target of `writes` that is not offered)
   R5 a pending knob that carries `proof` (claims of a test for a knob that is not live)
+  R6 a `reach_region` other than "live", or a region-live knob whose `proof_region` is missing, absent, silent
+     about the knob or not in the core list, or that nothing under game/world/ reads
 Warnings: W1 a pending knob that has a reader in game/ or chronicle/src (a candidate to make live).
+          W2 a hidden-tier knob without `reach` (counted pending).
 """
 from __future__ import annotations
 
@@ -58,8 +71,26 @@ def load_schema(root: str) -> dict:
         return json.load(f)
 
 
-def offered(kd: dict) -> bool:
-    return kd.get("tier") != "hidden" and kd.get("reach") in ("live", "chronicle")
+def offered(kd: dict, region: bool = False) -> bool:
+    if kd.get("tier") == "hidden":
+        return False
+    return kd.get("reach") in ("live", "chronicle") or (region and kd.get("reach_region") == "live")
+
+
+def _proof_errors(root: str, key: str, proof, core: set, field: str, code: str) -> list:
+    out = []
+    if not isinstance(proof, list) or not proof:
+        return [f"{code} {key}: needs `{field}` (headless tests that show its effect)"]
+    for res in proof:
+        p = res_to_path(root, str(res))
+        if not p or not os.path.exists(p):
+            out.append(f"{code} {key}: {field} {res} does not exist")
+            continue
+        if key not in open(p, encoding="utf-8", errors="replace").read():
+            out.append(f"{code} {key}: {field} {res} never mentions the knob")
+        if res not in core:
+            out.append(f"{code} {key}: {field} {res} is not in the core list ({CI_TABLE})")
+    return out
 
 
 def core_scripts(root: str) -> set:
@@ -111,11 +142,19 @@ def gd_texts(root: str) -> dict:
 _LIT = re.compile(r'["\']([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)["\']')
 
 
+_PREFIX = re.compile(r'["\']([A-Za-z0-9_]+\.)["\']\s*\+')
+_WORD = re.compile(r'["\']([A-Za-z0-9_]+)["\']')
+
+
 def literal_index(texts: dict) -> dict:
-    """{quoted dotted literal: [files]} over `texts`."""
+    """{quoted dotted literal: [files]} over `texts`. A file that builds keys from a group prefix
+    (`"settlement." + k`) counts as naming `prefix + word` for every quoted bare word in it."""
     idx = {}
     for p in sorted(texts):
-        for lit in set(_LIT.findall(texts[p])):
+        lits = set(_LIT.findall(texts[p]))
+        for pre in set(_PREFIX.findall(texts[p])):
+            lits.update(pre + w for w in _WORD.findall(texts[p]))
+        for lit in lits:
             idx.setdefault(lit, []).append(p)
     return idx
 
@@ -141,24 +180,31 @@ def check(root: str) -> dict:
         reach = kd.get("reach")
         rd = readers(key, index)
         row = {"key": key, "tier": kd.get("tier"), "reach": reach, "offered": offered(kd), "readers": rd,
-               "proof": kd.get("proof", []), "waits_on": kd.get("reach_waits_on", "")}
+               "proof": kd.get("proof", []), "waits_on": kd.get("reach_waits_on", ""),
+               "reach_region": kd.get("reach_region", ""), "offered_region": offered(kd, True)}
         rows.append(row)
+        if reach is None and kd.get("tier") == "hidden":
+            warnings.append(f"W2 {key}: hidden and without `reach` (counted pending; give it one when it is shown)")
+            row["reach"] = "pending"
+            continue
         if reach not in REACHES:
             errors.append(f"R1 {key}: reach must be one of {', '.join(REACHES)} (got {reach!r})")
             continue
         proof = kd.get("proof", [])
+        if "reach_region" in kd:
+            if kd["reach_region"] != "live":
+                errors.append(f"R6 {key}: reach_region must be \"live\" when given (got {kd['reach_region']!r})")
+            else:
+                errors.extend(_proof_errors(root, key, kd.get("proof_region"), core, "proof_region", "R6"))
+                if not any(r.startswith("game/world/") for r in rd):
+                    errors.append(f"R6 {key}: reach_region live, but nothing under game/world/ reads it")
+        elif "proof_region" in kd:
+            errors.append(f"R6 {key}: names proof_region without reach_region")
         if reach == "live":
             if not isinstance(proof, list) or not proof:
                 errors.append(f"R2 {key}: a live knob needs `proof` (headless tests that show its effect)")
-            for res in proof if isinstance(proof, list) else []:
-                p = res_to_path(root, str(res))
-                if not p or not os.path.exists(p):
-                    errors.append(f"R2 {key}: proof {res} does not exist")
-                    continue
-                if key not in open(p, encoding="utf-8", errors="replace").read():
-                    errors.append(f"R2 {key}: proof {res} never mentions the knob")
-                if res not in core:
-                    errors.append(f"R2 {key}: proof {res} is not in the core list ({CI_TABLE})")
+            else:
+                errors.extend(_proof_errors(root, key, proof, core, "proof", "R2"))
             if not rd:
                 errors.append(f"R3 {key}: marked live, but nothing in game/ reads it")
         elif reach == "chronicle":
@@ -172,10 +218,12 @@ def check(root: str) -> dict:
         else:
             if proof:
                 errors.append(f"R5 {key}: pending, yet it names proof {proof}")
-            if rd or ident(key) in crefs:
+            if (rd or ident(key) in crefs) and kd.get("reach_region") != "live":
                 warnings.append(f"W1 {key}: pending, but read by {', '.join(rd) or 'chronicle/src'} (a candidate to make live)")
     counts = {r: sum(1 for x in rows if x["reach"] == r) for r in REACHES}
     counts["offered"] = sum(1 for x in rows if x["offered"])
+    counts["region_live"] = sum(1 for x in rows if x["reach_region"] == "live")
+    counts["offered_region"] = sum(1 for x in rows if x["offered_region"])
     return {"errors": errors, "warnings": warnings, "counts": counts, "rows": rows}
 
 
@@ -196,13 +244,16 @@ def main(argv=None) -> int:
             for r in res["rows"]:
                 if r["reach"] == reach:
                     extra = ", ".join(r["proof"]) if reach == "live" else r["waits_on"]
+                    if r["reach_region"]:
+                        extra = ("[region on: live] " + extra).strip()
                     print(f"  {r['key']:<36} {r['tier']:<9} {'offered' if r['offered'] else 'not offered':<12} {extra}")
     for w in res["warnings"]:
         print("warning:", w)
     for e in res["errors"]:
         print("error:", e)
     print(f"config_reach: {c['live']} live, {c['chronicle']} chronicle, {c['pending']} pending; "
-          f"{c['offered']} offered by the menu; {len(res['errors'])} errors, {len(res['warnings'])} warnings")
+          f"{c['offered']} offered by the menu ({c['offered_region']} with the region on, {c['region_live']} region-live); "
+          f"{len(res['errors'])} errors, {len(res['warnings'])} warnings")
     return 1 if res["errors"] else 0
 
 

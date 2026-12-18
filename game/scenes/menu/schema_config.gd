@@ -51,6 +51,9 @@ var _preset_baseline: Dictionary = {}
 var _user_overrides: Dictionary = {}
 var _last_forecast: Dictionary = {}
 var _dynamic_keys: Dictionary = {}
+## c-config: whether the menu offers the rules the country round Belorgard reads (schema `reach_region`): -1 asks
+## the game (JourneyPlaces.region_on(), the switch ValleyWorld builds the region by), 0 no, 1 yes (tests).
+var region_view: int = -1
 var _validator_session: GameSession = null
 
 
@@ -243,13 +246,23 @@ func register_dynamic_knob(raw_def: Dictionary) -> Dictionary:
 ## player reads in the Chronicle, the map and the people), "pending" (nothing yet). Hidden (dev/perf) rules are never
 ## offered. A rule that is not offered keeps its value and still travels with a journey (presets, imported configs).
 ## Rules registered at run time (register_dynamic_knob) come from the system that reads them, so they are offered.
+## With the region on, a rule whose `reach_region` is "live" is offered too (it shapes the country: test_config_region_reach).
 func is_offered(key: String) -> bool:
 	var kd: Dictionary = knobs_by_key.get(key, {})
 	if kd.is_empty():
 		return false
 	if _dynamic_keys.has(key):
 		return true
-	return String(kd.get("tier", "advanced")) != "hidden" and String(kd.get("reach", "")) in ["live", "chronicle"]
+	if String(kd.get("tier", "advanced")) == "hidden":
+		return false
+	if String(kd.get("reach", "")) in ["live", "chronicle"]:
+		return true
+	return String(kd.get("reach_region", "")) == "live" and region_offered()
+
+
+## Whether this journey's world has the region (the country round Belorgard), whose rules are then offered too.
+func region_offered() -> bool:
+	return region_view == 1 if region_view >= 0 else JourneyPlaces.region_on()
 
 
 ## Keys of every rule the menu offers, in schema order.
@@ -267,6 +280,7 @@ func clone_model() -> M6SchemaConfig:
 	copy.theme_id = theme_id
 	copy.schema_path = schema_path
 	copy.presets_dir = presets_dir
+	copy.region_view = region_view
 	copy.groups_ordered = groups_ordered.duplicate(true)
 	copy.groups_by_id = groups_by_id.duplicate(true)
 	copy.tiers_meta = tiers_meta.duplicate(true)

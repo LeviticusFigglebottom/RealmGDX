@@ -224,7 +224,11 @@
       "unit": "km",
       "owner_decision": 7,
       "reach": "pending",
-      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.size_km",
@@ -250,7 +254,11 @@
       "step": 0.5,
       "owner_decision": 7,
       "reach": "pending",
-      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.aspect",
@@ -333,7 +341,11 @@
         0.3,
         2.0
       ],
-      "reach": "chronicle"
+      "reach": "chronicle",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.river_density",
@@ -405,6 +417,10 @@
       "reach": "live",
       "proof": [
         "res://tests/config_live/test_config_live_world.gd"
+      ],
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
       ]
     },
     {
@@ -426,7 +442,11 @@
         2.0
       ],
       "reach": "pending",
-      "reach_waits_on": "more than one valley climate: lane c-region's plan, paged by cloud D (integration 0df08346 reads none of it)"
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.climate_axis",
@@ -443,7 +463,12 @@
         "radial",
         "noise"
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.rainfall",
@@ -464,7 +489,11 @@
         0.3,
         2.0
       ],
-      "reach": "chronicle"
+      "reach": "chronicle",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.resource_richness",
@@ -528,7 +557,11 @@
         2.5
       ],
       "reach": "pending",
-      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "world.poi_density",
@@ -583,7 +616,12 @@
       ],
       "doc": "Biome ids allowed in this world ('all' or a list from data/biomes/). Overlay biomes need at least one host.",
       "owner_decision": 7,
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.weights",
@@ -601,7 +639,12 @@
         10.0
       ],
       "owner_decision": 7,
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.target_count",
@@ -622,7 +665,11 @@
         24
       ],
       "reach": "pending",
-      "reach_waits_on": "the paged world: lane c-region's plan, paged by cloud D and settled by cloud F (integration 0df08346 reads none of it)"
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.patch_scale_km",
@@ -643,7 +690,12 @@
         3.0
       ],
       "unit": "km",
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.climate_fidelity",
@@ -659,7 +711,12 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.edge_blend_m",
@@ -677,7 +734,12 @@
         256.0
       ],
       "unit": "m",
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "biomes.overlay_rate",
@@ -752,7 +814,11 @@
         0.4,
         2.0
       ],
-      "reach": "chronicle"
+      "reach": "chronicle",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "settlement.size_distribution",
@@ -771,7 +837,11 @@
         "few_large",
         "one_metropolis"
       ],
-      "reach": "chronicle"
+      "reach": "chronicle",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "settlement.max_tier",
@@ -791,7 +861,11 @@
         "city",
         "metropolis"
       ],
-      "reach": "chronicle"
+      "reach": "chronicle",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "settlement.growth_rate",
@@ -4378,7 +4452,12 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "start.near_holiday_days",
@@ -4912,7 +4991,12 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the region (the country round Belorgard: c-region's plan, cloud D's pages, cloud F's settlements) reads it and test_config_region_reach proves it there, but New Journey builds the region only with REALM_REGION=1; offered when the region is on, a row for every journey when the PC lead turns the region on by default",
+      "reach_region": "live",
+      "proof_region": [
+        "res://tests/config_live/test_config_region_reach.gd"
+      ]
     },
     {
       "key": "content.history_marks",
