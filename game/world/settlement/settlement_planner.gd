@@ -101,6 +101,21 @@ static func cultures() -> Array:
 	return out
 
 
+## One culture's registry record (data/cultures/<id>.json), {} when there is none.
+static func culture_rec(id: String) -> Dictionary:
+	_cache_mutex.lock()
+	var hit: Variant = _culture_cache.get("rec/" + id)
+	_cache_mutex.unlock()
+	if hit is Dictionary:
+		return hit
+	var d: Variant = DataRoot.load_json("cultures/%s.json" % id) if id != "" else null
+	var out: Dictionary = d if d is Dictionary else {}
+	_cache_mutex.lock()
+	_culture_cache["rec/" + id] = out
+	_cache_mutex.unlock()
+	return out
+
+
 # ------------------------------------------------------------------ a journey's inputs
 
 const MAX_TIER_WEALTH := {"hamlet": 0, "village": 1, "town": 2, "city": 3, "metropolis": 3}
@@ -676,6 +691,7 @@ class _Ctx:
 	var streets: Array = []
 	var items: Array = []          # {group, kind: part|pad, ...}
 	var level_r := 0.0
+	var cell_m := 0.0              # a town's parts group by square cells of this size (SettlementTown), 0: by street
 	var why := {}
 
 	func miss(k: String) -> void:
@@ -767,6 +783,9 @@ static func _group(cx: _Ctx, p: Vector2, street_i: int, s_along: float) -> Strin
 	var c: Vector2 = cx.hm["pos"]
 	if p.distance_to(c) <= float(cx.r["sites"]["centre_m"]):
 		return "c"
+	if cx.cell_m > 0.0:
+		# a town's many lanes would make a site of every short lane: one site a cell keeps the draws few
+		return "g%d_%d" % [int(floor((p.x - c.x) / cx.cell_m)), int(floor((p.y - c.y) / cx.cell_m))]
 	return "s%d_%d" % [street_i, int(floor(s_along / 44.0))]
 
 
@@ -826,9 +845,26 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if plan_target >= 16:
 			pat["arms"] = "four"                           # a ring or a single street cannot hold a town's frontage
 	cx.streets = streets(design, hm, pat, float(lanes["half_width"]))
+	# ---- above the hamlet (SettlementTown, SETTLEMENTS.md 20): the layout's lanes, districts, later the walls.
+	var tier := SettlementTown.tier_of(hm, plan)
+	var tw := SettlementTown.tier_rules(r, tier, plan)
+	var town := {}
+	var town_reach := float(pat["arm_m"])
+	var first := Vector2(1, 0)
+	var arms0 := road_arms(design, hm)
+	if not arms0.is_empty():
+		first = (poly_at(arms0[0]["points"], 12.0)[0] - c).normalized()
+	if not tw.is_empty():
+		var cl: Dictionary = (culture_rec(String(pf["culture"])).get("settlement", {}) as Dictionary).get("layout", {})
+		town = SettlementTown.layout_of(r, plan, cl, tier, cx.s, cx.ent)
+		cx.cell_m = float(tw.get("group_cell_m", 40.0))
+		cx.streets = SettlementTown.network(design, c, cx.streets, String(town["net"]), tw, town_reach, first, cx.s, cx.ent)
+		town["districts"] = SettlementTown.districts(design, c, plan, tier, tw, town_reach, arms0, first, cx.s, cx.ent)
 	var lane_mat := int(F.Mat.get(String((lanes["ground"] as Array)[wealth]), F.Mat.DIRT))
 	# ---- the centre: an open pad of its ground, its pieces turned to face the first road.
 	var rc := float(cen["radius"])
+	if not tw.is_empty():
+		rc = maxf(rc, float(tw["square_m"]))                # a town's square is wider than a hamlet's centre
 	var crot := 0
 	if not cx.streets.is_empty() and not bool(cx.streets[0]["ring"]):
 		crot = SitePlan.quarter(poly_at(cx.streets[0]["points"], 12.0)[0] - c)
@@ -877,7 +913,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var strand_side := 1.0 if RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 999) < 0.5 else -1.0
 	var cursors: Array = []
 	for st2: Dictionary in cx.streets:
-		cursors.append(0.0 if bool(st2["ring"]) else rc + 3.0)
+		cursors.append(0.0 if bool(st2["ring"]) or bool(st2.get("ring_arc", false)) else float(st2["from_m"]) + 2.0 if st2.has("from_m") else rc + 3.0)
 	var work: Array = (tr.get("work", []) as Array).duplicate()
 	if not pwork.is_empty():
 		var pw: Array = pwork.map(func(x: Dictionary) -> String: return String(x["type"]))
@@ -940,14 +976,15 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			continue
 		# Uneven steps and setbacks (plots.jitter_step, jitter_setback_m): a street grown house by house, not ruled.
 		var jit := RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 2000 + tries) * 2.0 - 1.0
-		cursors[si2] = s_at + spacing * (0.5 if sides == 2 else 1.0) * (1.0 + float(plots.get("jitter_step", 0.0)) * jit)
-		var setback_j := setback + float(plots.get("jitter_setback_m", 0.0)) * spread * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
 		var pa: Array = poly_at(pts2, s_at)
 		var p0: Vector2 = pa[0]
+		var dens := Vector2.ONE if tw.is_empty() else SettlementTown.density(tw, c, p0, town_reach)   # denser towards the square
+		cursors[si2] = s_at + spacing * dens.x * (0.5 if sides == 2 else 1.0) * (1.0 + float(plots.get("jitter_step", 0.0)) * jit)
+		var setback_j := setback * dens.y + float(plots.get("jitter_setback_m", 0.0)) * spread * dens.y * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
 		var tg: Vector2 = pa[1]
 		var side := 1.0
-		if sides == 2:
-			side = 1.0 if int(round(s_at / maxf(spacing * 0.5, 0.1))) % 2 == 0 else -1.0
+		if sides == 2 or not tw.is_empty():
+			side = 1.0 if int(round(s_at / maxf(spacing * dens.x * 0.5, 0.1))) % 2 == 0 else -1.0
 		elif bool(st3["ring"]):
 			side = 1.0 if Vector2(-tg.y, tg.x).dot(p0 - c) > 0.0 else -1.0
 		else:
@@ -956,6 +993,15 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var role := "home"
 		var type2 := ""
 		var far_water := waits and float(RegionPlan.river_at(cx.design.plan, p0.x, p0.y)["edge_m"]) > water_best + water_slack
+		# A town's work waits for a frontage in its own district (tiers.district_patience tries), as the fishery waits for water.
+		var dist_here := "" if town.is_empty() else SettlementTown.district_at(town["districts"], p0, float(tw.get("market_pull", 1.0)))
+		if not town.is_empty() and not work.is_empty() and not far_water and tries - head_since <= int(tw.get("district_patience", 40)):
+			var want_d := SettlementTown.district_of_type(String(work[0]), town["districts"])
+			if want_d != "" and want_d != dist_here:
+				far_water = true                              # this frontage takes a home; the work waits for its district
+				if buildings.size() + work.size() >= target:
+					cx.miss("district_wait")
+					continue
 		if far_water and buildings.size() + work.size() >= target:
 			cx.miss("water_wait")                         # the last room is the water work's: this frontage stays open
 			continue
@@ -963,8 +1009,14 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			type2 = String(work[0])
 			role = "inn" if (type2 == "tavern" or type2 == "inn" or type2 == "wayside_inn") else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
-			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes.size()), homes.size() - 1)
-			type2 = String(homes[hi])
+			var homes_here := homes
+			if dist_here != "":
+				var dh: Array = (tw.get("district_homes", {}) as Dictionary).get(dist_here, [])
+				var dh2 := dh.filter(func(x: Variant) -> bool: return (r["footprints"] as Dictionary).has(String(x)))
+				if not dh2.is_empty() and RealmRng.draw_f01(cx.s, cx.ent, S_MIX, 5000 + buildings.size()) < 0.6:
+					homes_here = dh2
+			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes_here.size()), homes_here.size() - 1)
+			type2 = String(homes_here[hi])
 		var model := type2
 		if role == "inn" and String(inn_v.get("model", "")) != "":
 			model = String(inn_v["model"])
@@ -1036,6 +1088,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var bid := "%s_b%d" % [sid, buildings.size()]
 		var look := {}
 		var bstyle := style
+		var dw := int((tw.get("district_wealth", {}) as Dictionary).get(dist_here, 0)) if dist_here != "" else 0
+		if dw != 0:
+			bstyle = style.duplicate()
+			bstyle["wealth"] = clampi(wealth + dw, 0, 3)          # the rich quarter's houses, the poor one's
 		if look_models.has(model) and not looks.is_empty():
 			# the first look under its cap, from where the last one left off; past every cap the round begins again
 			for _k in looks.size():
@@ -1050,7 +1106,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				cx.miss("look_repeat")
 			var lkey := "%s/%s" % [look["walls"], look["roof"]]
 			look_used[lkey] = int(look_used.get(lkey, 0)) + 1
-			bstyle = style.duplicate()
+			bstyle = bstyle.duplicate()
 			bstyle["look"] = look.duplicate()
 		_pad(cx, g, pads)
 		_part(cx, g, bid, "structure", model, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), bstyle)
@@ -1065,6 +1121,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			"door": door, "street": si2, "group": g, "edge": edge, "front": -nrm, "tangent": tg,
 			"plot_depth": setback_j + 2.0 * e + float(plots["yard_depth_m"]), "plot_half": across + float(plots["gap_m"]),
 			"path": path_pts, "path_half_m": path_r, "yard": Rect2(), "field": Rect2()})
+		if dist_here != "":
+			buildings[buildings.size() - 1]["district"] = dist_here
 		for q2 in pwork.size():                          # the plan's year it stood from and what befell it
 			if role != "home" and String(pwork[q2]["type"]) == type2:
 				buildings[buildings.size() - 1]["since"] = int(pwork[q2]["since"])
@@ -1113,6 +1171,28 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 						_pad(cx, g, fpad)
 						_part(cx, g, bid + "_field", "prop", ft, fc, rot, 3 + fields.size(), float(fy), {})
 					buildings[-1]["field"] = fr
+	# ---- the wall ring of the plan's walls (a classic town's by tiers.classic_walls), gatehouses where streets go out.
+	var wall_recs: Array = []
+	if not tw.is_empty():
+		var wspec: Dictionary = plan.get("walls", {}) if not plan.is_empty() else ((r["tiers"] as Dictionary).get("classic_walls", {}) as Dictionary).get(tier, {})
+		var brs: Array = []
+		for b0: Dictionary in buildings:
+			var bm := maxf((b0["half"] as Vector2).x, (b0["half"] as Vector2).y)
+			brs.append(Rect2((b0["pos"] as Vector2) - Vector2(bm, bm), Vector2(bm, bm) * 2.0))
+		var wn := 0
+		for wp: Dictionary in SettlementTown.wall_ring(design, cx, wspec, brs, cx.streets, tw):
+			var wfp: Array = r["footprints"].get(String(wp["type"]), [4.0, 3.0])
+			var wwh := _world_half(Vector2(float(wfp[0]), float(wfp[1])), int(wp["rot"]))
+			var wpad := PackedFloat64Array([wp["pos"].x, wp["pos"].y, 0.0, float(wp["y"]), -1.0, wwh.x + 0.5, wwh.y + 0.5, 2.0])
+			if not cx.pads_ok(wpad):
+				cx.miss("wall_pad")
+				continue
+			var wg := _group(cx, wp["pos"], 0, 0.0)
+			_pad(cx, wg, wpad)
+			_part(cx, wg, "%s_w%d" % [sid, wn], "structure", String(wp["type"]), wp["pos"], int(wp["rot"]), 211 + (cx.s % 53), float(wp["y"]), style)
+			cx.occupied.append(Rect2((wp["pos"] as Vector2) - wwh, wwh * 2.0))
+			wall_recs.append({"type": String(wp["type"]), "pos": wp["pos"], "rot": int(wp["rot"]), "y": float(wp["y"]), "gate": bool(wp["gate"]), "side": String(wp["side"])})
+			wn += 1
 	# ---- lamps on the streets (not in a poor place), every so many metres, kept off the plots.
 	if wealth >= int(plots["lamp_from"]):
 		for si3 in cx.streets.size():
@@ -1219,6 +1299,12 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
+	if not tw.is_empty():
+		rec["tier"] = tier
+		rec["layout"] = String(town["layout"])
+		rec["net"] = String(town["net"])
+		rec["districts"] = town["districts"]
+		rec["walls"] = wall_recs
 	var arr := arrival
 	if not plan.is_empty():
 		rec["plan"] = {"kind_id": String(plan.get("kind_id", "")), "tier_name": String(plan.get("tier_name", "")),

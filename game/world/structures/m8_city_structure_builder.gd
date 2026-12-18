@@ -2859,37 +2859,49 @@ static func _build_curtain_wall(st: _BuildState) -> void:
 	var roof_g: StringName = st.mats.roof if not st.prof.is_underground else &"slate"
 	var mid_x := 64
 	var u_y := 40
+	# variant "plain": a run of town wall between towers (SettlementTown's rings): no sally port, stair or hoarding.
+	var plain: bool = StringName(str(st.plan.get("variant", ""))) == &"plain"
 
 	# Cobbled roadway passing straight through central sally-port archway!
-	st.paint_path(mid_x - 12, 6, mid_x + 12, st.lot.z - 2, st.mats.cobble)
+	if not plain:
+		st.paint_path(mid_x - 12, 6, mid_x + 12, st.lot.z - 2, st.mats.cobble)
 
 	# Massive Stone Curtain Wall Shaft (lx = 6..122, lz = 46..66, wall-walk deck top at y = u_y - 1 = 39!)
-	st.fill_stone_box(Vector3i(6, -6, 46), Vector3i(122, u_y - 1, 66), st_g)
-	st.fill_box_g(Vector3i(6, u_y - 1, 46), Vector3i(122, u_y - 1, 64), st.mats.cobble, -1)
+	var x0 := 0 if plain else 6                     # a plain run fills its lot end to end: runs 8 m apart meet
+	var x1 := st.lot.x - 1 if plain else 122
+	st.fill_stone_box(Vector3i(x0, -6, 46), Vector3i(x1, u_y - 1, 66), st_g)
+	st.fill_box_g(Vector3i(x0, u_y - 1, 46), Vector3i(x1, u_y - 1, 64), st.mats.cobble, -1)
 	# Wide Vaulted Sally-Port Archway through center (clear 21 x 36 opening -> D1/H1!)
-	st.clear_box(Vector3i(mid_x - 10, 0, 45), Vector3i(mid_x + 10, 35, 67))
-	carve_stone_arch_door(st, mid_x, 0, 62, 66, 10, 35, st_g, true)
+	if not plain:
+		st.clear_box(Vector3i(mid_x - 10, 0, 45), Vector3i(mid_x + 10, 35, 67))
+		carve_stone_arch_door(st, mid_x, 0, 62, 66, 10, 35, st_g, true)
 	# Arrow slit embrasures flanking south outer curtain face
 	for sx: int in [24, 42, 86, 104]:
 		st.clear_box(Vector3i(sx, 18, 63), Vector3i(sx, 30, 66))
 		st.clear_box(Vector3i(sx - 2, 24, 65), Vector3i(sx + 2, 24, 66))
 
 	# Projecting Machicolation Parapet Battlements across entire south crest (lz = 66..70, clear 17-vox deck lz = 48..63!)
-	st.place_m8(&"machicolation_parapet", Vector3i(mid_x, u_y, 66), {facing = Vector3i(0, 0, 1), half_w = 56, height = 8, merlon_h = 10})
+	st.place_m8(&"machicolation_parapet", Vector3i(mid_x, u_y, 66), {facing = Vector3i(0, 0, 1), half_w = 64 if plain else 56, height = 8, merlon_h = 10})
 
 	# Overhanging Timber Siege Hoarding War-Gallery on East Wall Wing (lx = 98..120, clear of stair landing lx=76..96!)
-	for hx in range(98, 121, 11):
+	for hx in (range(98, 121, 11) if not plain else []):
 		st.fill_timber_box(Vector3i(hx, u_y, 46), Vector3i(hx + 2, u_y + 34, 48), true, tim_g)
 		st.fill_timber_box(Vector3i(hx, u_y, 64), Vector3i(hx + 2, u_y + 34, 66), true, tim_g)
-	st.fill_timber_box(Vector3i(98, u_y + 34, 46), Vector3i(120, u_y + 36, 66), false, tim_g)
-	for step in 11:
-		st.fill_box_g(Vector3i(97, u_y + 37 + step, 45 + step), Vector3i(121, u_y + 37 + step, 67 - step), roof_g, step % 2)
+	if not plain:
+		st.fill_timber_box(Vector3i(98, u_y + 34, 46), Vector3i(120, u_y + 36, 66), false, tim_g)
+		for step in 11:
+			st.fill_box_g(Vector3i(97, u_y + 37 + step, 45 + step), Vector3i(121, u_y + 37 + step, 67 - step), roof_g, step % 2)
 	# Rear low guard parapet on north edge of wall-walk (leaving wide landing opening lx = 74..98 clear!)
-	for lx in range(6, 123):
-		if lx >= 74 and lx <= 98:
+	for lx in range(x0, x1 + 1):
+		if lx >= 74 and lx <= 98 and not plain:
 			continue
 		st.fill_stone_box(Vector3i(lx, u_y, 46), Vector3i(lx, u_y + 9, 47), st_g)
 
+	if plain:
+		st.door_world_pos = st.wp(mid_x, 0, 64)
+		st.floors = [{id = &"wall_walk", name = &"wall_walk", y = st.origin.y + u_y, rect = Rect2i(st.origin.x + 10, st.origin.z + 50, 108, 12), rooms = [&"wall_walk"]}]
+		st.cutaway_y = 48
+		return
 	# Rear North Stone Stair Landing (lx = 76..98, lz = 14..47, top at u_y - 1) + 17-wide Stone Stair (lx = 31..75, lz = 14..30)!
 	st.fill_stone_box(Vector3i(76, -4, 14), Vector3i(98, u_y - 1, 47), st_g)
 	st.fill_box_g(Vector3i(76, u_y - 1, 14), Vector3i(97, u_y - 1, 47), st.mats.cobble, -1)
