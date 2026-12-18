@@ -1061,10 +1061,10 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 ## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
 const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
-const INTERIOR_OWN_HEAD_BACK := 0.5       # his head is hidden past this much of the blend (drawn again under it) ...
-const INTERIOR_OWN_HANDS_AT := 0.15       # ... and his hands are up from this much, rising from below the frame until
-const INTERIOR_OWN_HANDS_UP := 0.75       # this much: the two overlap, so no frame of the blend shows an empty room ...
-const INTERIOR_OWN_HANDS_DROP_M := 0.45   # ... by this much, in the lens's own space
+const INTERIOR_OWN_HEAD_BACK := 0.3       # his head is hidden past this much of the blend (drawn again under it) ...
+const INTERIOR_OWN_HANDS_AT := 0.1        # ... and his hands are up from this much, rising from below the frame until
+const INTERIOR_OWN_HANDS_UP := 0.45       # this much: the two overlap, so no frame of the blend shows an empty room ...
+const INTERIOR_OWN_HANDS_DROP_M := 0.3    # ... by this much, in the lens's own space
 const INTERIOR_OWN_VIEW_M := 1.25           # lens to his head (m, level): nearer than this indoors and the view is his own ...
 const INTERIOR_OWN_VIEW_OFF_M := 1.4      # ... until it is longer than this
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
@@ -1467,7 +1467,8 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
 		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
 	if interior != null:
-		interior.own_view(cam.global_position, own_view_t)
+		# (the light stands a little behind his eye: at the lens itself a pillar a hand off burned white)
+		interior.own_view(cam.global_position + cam.global_transform.basis.z.normalized() * 0.9 + Vector3(0.0, 0.25, 0.0), own_view_t)
 	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
 	if not is_equal_approx(cam.near, near_now):
 		cam.near = near_now

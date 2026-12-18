@@ -27,7 +27,8 @@ float between(vec3 p, vec3 lens, vec3 c) {
 	float near = 1.0 - smoothstep(0.3, 1.6, t);
 	float r0 = mix(0.45, 0.80, near);
 	float r1 = mix(0.75, 1.10, near);
-	return (1.0 - smoothstep(r0, r1, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t));
+	// (and nothing at all while the lens is at his eye, his own view: there the stone a stride off is simply in front of him)
+	return (1.0 - smoothstep(r0, r1, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t)) * smoothstep(0.7, 1.1, len);
 }
 
 float grain(vec2 p) {

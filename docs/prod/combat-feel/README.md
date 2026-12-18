@@ -53,6 +53,48 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round eight (2026-12-18, on integration `abe8c832`)
+
+**His own view is the game's first person.** `frames/r8_handover_*.png`: the hero backs from 3.6 m to 0.45 m off a wall and
+out again, one frame every 0.1 s (`roster_sheet.gd handover=1`). When the indoor lens comes inside 1.25 m of his head
+(level) it blends to his eye over 0.22 s and the weapons lane's view model comes up: hands, weapon, the shield's rim. Out
+again at 1.4 m the same way. Built on my side only (`PlayerController.own_view_t`, `first_person_picture()`); no hook was
+needed in the first-person code (note in `requests/weapons.md`).
+- No empty frame: the hands show from 0.1 of the blend and rise from below the frame until 0.45 (the view model is
+  lowered up to 0.3 m in lens space before that); his head is hidden from 0.3. Indoors the head now goes with the blend,
+  not on the frame the arm crosses the mark. Two strips had an empty frame (room, no body, no hands) before these
+  numbers: the head went on the first frame, then the hands rose too late.
+- In his own view the body squares to the lens as in first person (facing, look pitch), the look sway, swing impulse
+  and block impact play, the trail rides the view model's blade, the crosshair shows, block sparks sit at guard height.
+  **Timing stays third person** (`view` is still `tp`): a wall at his back does not change his weapon's speed.
+- The near plane goes to first person's while the picture is his own (no wall clipping at 0.03 m).
+
+**The alcove** (item 2): a small light goes with his eye while the view is his own (`InteriorView.own_view`, 0.9 m behind
+and 0.25 m above the lens, energy 0.7, reach 4 m, falloff 1.0). The first try (at the lens, 0.9, falloff 1.4) turned a
+wall 0.8 m off into a white sheet, and in the crypt a pillar a hand off the lens burned white. The alcove's wall is now
+grey stone with its courses; it is mine (InteriorView), no other lane's.
+
+**Over the shoulder** (item 3): the lens stands 0.70 m right and 1.62 m up (was 0.55 / 1.52). Tried 0.85: the arm hit the
+side walls, the guardroom and the hero room went to his own view and in the cistern the lens left the room; back to 0.70.
+`frames/r8_rooms_foes.png` is the seven rooms with the occupants drawn, `frames/r8_spider_fight.png` and
+`frames/r8_goblin_fight.png` the two fights (fight_log, policy new). The helmet and shield are about 29% of the width and
+half the height in an unlocked room frame at 1.6 m; locked, the fight framing puts him in the middle at a tenth of the frame.
+
+**Props in front of the lens** (item 5): the interior cut's tube widens near the lens (0.45-0.75 m at the hero, 0.80-1.10 m
+within 0.3-1.6 m of the lens), so a post, torch or door jamb a stride off the line is dithered away. Nothing is cut while
+the lens is at his eye (a dithered haze hung over the alcove wall before). Applies to the barrow (InteriorView's
+material); the vault draws with its own voxel shader, so nothing is cut there.
+
+**The vault** (item 4): integration abe8c832 merged (316adc4e). `vault_fight.gd` has CombatFeelHooks, CombatFeedbackVfx and
+an InteriorView on the hero's controller; its dark sheet is laid under the whole volume (the undercroft is below the hall).
+Scenes told in `requests/prod-scenes.md`.
+
+**skeleton_risen** (item 7): creatures wrote that the poses exist; mapped in DungeonBestiary (`CREATURE_OF`, three crowds by
+`uid % 3`: bare; ragged with sword; mailed with axe, two-handed `rear_2h`/`strike_2h`; `heap` while dormant, `rise` when
+woken, `dead` held while waiting to knit, `reassemble`). It switches on only when `CreatureLibrary.has("skeleton_risen")`,
+i.e. once `claude/prod-creatures` reaches an integration. Win rates untouched: combat-anim has not written that its keys
+are on new frames. No crash this round (`+0x30c692a`).
+
 ## Phase A round seven (2026-12-17, on integration `ef298243`)
 
 **The indoor lens.** The climb is gone. `frames/r7_rooms_lens_at_eye_height.png` is the same seven rooms, the hero put a metre from a wall in each.
