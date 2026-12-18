@@ -322,7 +322,8 @@ func _world_gates() -> void:
 		var hp: Vector2 = (ph[i] as Dictionary)["pos"]
 		idx_ok = idx_ok and vw.hamlet_index_at(Vector3(hp.x + 3.0, 9.0, hp.y - 2.0)) == i
 		var arr := vw.hamlet_arrival(i)           # the hub's arrival is Belorgard's spawn; another hamlet's, its centre
-		places_ok = places_ok and vw.hamlet_in_country(i) and (arr.is_finite() if i == 0 else Vector2(arr.x - hp.x, arr.z - hp.y).length() < 0.01)
+		# cloud F: where a settlement stands, the arrival is on its road just inside the plan pad (SETTLEMENTS.md 3).
+		places_ok = places_ok and vw.hamlet_in_country(i) and (arr.is_finite() if i == 0 else Vector2(arr.x - hp.x, arr.z - hp.y).length() < float((ph[i] as Dictionary)["radius_m"]))
 		if hp.length() > ((ph[far] as Dictionary)["pos"] as Vector2).length():
 			far = i
 	_ok(idx_ok, "W6 the hamlet is read off the world position (%d plan hamlets)" % ph.size())
@@ -338,7 +339,7 @@ func _world_gates() -> void:
 	var pl2 := vw.restore_place(ValleyEconomySave.migrate_player_slot({"schema_version": 1, "pos_mm": [12000, 9000, 3000], "yaw_mrad": 0, "hamlet_idx": ph.size() + 3, "in_dungeon": false, "loadout": {}}), ph.size() + 3)
 	var pl0 := vw.restore_place(ValleyEconomySave.migrate_player_slot({"schema_version": 1, "pos_mm": [12000, 9000, 3000], "yaw_mrad": 0, "hamlet_idx": 0, "in_dungeon": false, "loadout": {}}), 0)
 	_ok(bool(pl0["ok"]) and (pl0["pos"] as Vector3).distance_to(Vector3(12, 9, 3)) < 0.002, "W6 an old record from Belorgard restores where it was")
-	_ok(bool(pl1["ok"]) and Vector2((pl1["pos"] as Vector3).x - fpos.x, (pl1["pos"] as Vector3).z - fpos.y).length() < 0.01 and not bool(pl2["ok"]),
+	_ok(bool(pl1["ok"]) and Vector2((pl1["pos"] as Vector3).x - fpos.x, (pl1["pos"] as Vector3).z - fpos.y).length() < float((ph[far] as Dictionary)["radius_m"]) and not bool(pl2["ok"]),
 		"W6 an old record from another hamlet's own valley goes to that hamlet's place in the country, or keeps the spawn when it is no hamlet of the country")
 
 	vw.queue_free()

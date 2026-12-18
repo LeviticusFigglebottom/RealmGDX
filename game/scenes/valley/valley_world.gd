@@ -282,9 +282,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		region = _RegionPagerT.new()
 		region.name = "RegionPager"
 		region.use_native = OS.get_environment("REALM_REGION_NATIVE") != "0"
-		region.prepare(landscape, world_seed_val, RegionDesign.plan_for(session, settlement_id, world_seed_val, opts))
+		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
+		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
+	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
 	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.
@@ -1159,7 +1161,42 @@ func hamlet_arrival(idx: int) -> Vector3:
 	if idx == built_hamlet_idx:
 		return Vector3(player_spawn.x, ground_y_at(player_spawn.x, player_spawn.z) + 0.35, player_spawn.z)
 	var q: Vector2 = RegionPlaces.by_idx(hamlet_places, idx)["pos"]
+	if region != null and region.design != null:      # cloud F: a settlement stands there; arrive on its road, outside
+		var rec := SettlementPlanner.record_at(region.design.settlement_recs, q)
+		if not rec.is_empty():
+			q = rec["arrival"]
 	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
+## cloud F (SETTLEMENTS.md step 6): where a new journey starts when New Journey's `start.place` asks for one of the
+## region's settlements: "" or "hub" is Belorgard (Vector3.INF: the usual spawn), "hamlet_N" a plan hamlet's id,
+## "any" a settlement chosen by the seed. The traveller arrives on the settlement's road, looking in.
+func start_place() -> Vector3:
+	if region == null or region.design == null or session == null:
+		return Vector3.INF
+	var gs: Variant = session.get("game_session")
+	var over: Dictionary = (gs as Object).get("config_overrides") if gs is Object and (gs as Object).get("config_overrides") is Dictionary else {}
+	var rec := SettlementPlanner.start_record(region.design, String(over.get("start.place", "")))
+	if rec.is_empty():
+		return Vector3.INF
+	var q: Vector2 = rec["arrival"]
+	return Vector3(q.x, ground_y_at(q.x, q.y) + 0.3, q.y)
+
+
+## cloud F (SETTLEMENTS.md step 5): where a quest, contract or caravan pointing at a Chronicle settlement (and maybe a
+## person in it, at an hour) leads in this world. Vector3.INF when the region is off or the settlement is not one of
+## its outlying settlements (Belorgard's own people keep their authored places).
+func place_of(settlement_id: int, person_id := 0, hour := -1.0) -> Vector3:
+	if region == null or region.design == null:
+		return Vector3.INF
+	var notables: Array = []
+	if session != null and session.get("chronicle") is Object and (session.get("chronicle") as Object).has_method(&"get_notables"):
+		notables = (session.get("chronicle") as Object).call(&"get_notables", 0)
+	var w := SettlementPlaces.where(region.design, settlement_id, person_id, notables, hour)
+	if w.is_empty():
+		return Vector3.INF
+	var p: Vector2 = w["pos"]
+	return Vector3(p.x, float(w["y"]), p.y)
 
 
 ## The hamlet (roster index) whose ground holds a world position: Belorgard (the hub) anywhere on its own page, another
