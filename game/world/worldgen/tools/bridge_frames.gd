@@ -5,7 +5,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 ## along its road: 70 m out, 35 m out, the arrival point, and the square looking at its first civic building.
 ##
 ##   REALM_REGION=1 godot --path game --script res://world/worldgen/tools/bridge_frames.gd -- out=<dir> \
-##       --saves-root=<dir> --prefs-dir=<dir> [seed=1] [preset=old_empire] [years=40] [hour=11] [only=hamlet_1]
+##       --saves-root=<dir> --prefs-dir=<dir> [seed=1] [preset=old_empire] [years=40] [hour=11] [only=hamlet_1] [focus=N]
 ## Writes <tag>_<hamlet>_<n>_<view>.png and bridge_frames.json (each settlement's plan kind, tier and buildings).
 
 const EYE_M := 1.7
@@ -15,6 +15,7 @@ var _preset := "old_empire"
 var _years := 40
 var _hour := 11
 var _only := ""
+var _focus := -1
 
 
 func _run() -> void:
@@ -27,6 +28,7 @@ func _run() -> void:
 			"years": _years = v.to_int()
 			"hour": _hour = v.to_int()
 			"only": _only = v
+			"focus": _focus = v.to_int()
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -46,6 +48,13 @@ func _run() -> void:
 	menu.call("set_world_seed", _seed)
 	var wr: Dictionary = menu.call("start_watch_world", _years)
 	print("bridge_frames: watch world %s" % str(wr))
+	if _focus >= 0:
+		# Jump in at the settlement of this index (Chronicle order), as bridge_plans.gd's focus.
+		var wm: Object = menu.get("watch_mode")
+		var sts: Array = (wm.get("ch") as Object).call("get_settlements")
+		var sid := int((sts[clampi(_focus, 0, sts.size() - 1)] as Dictionary)["id"])
+		var gb: Variant = (menu.get("spawn_picker") as Object).call("generate_backgrounds", wm.get("ch"), sid, int(menu.get("player_slot")))
+		print("bridge_frames: focus %d -> settlement %d (%s)" % [_focus, sid, str((gb as Dictionary).get("ok", false)) if gb is Dictionary else "?"])
 	var t0 := Time.get_ticks_msec()
 	var lr: Dictionary = menu.call("launch_new_world")
 	print("bridge_frames: launch ok=%s settlement=%s" % [str(lr.get("ok", false)), str(lr.get("settlement_name", ""))])

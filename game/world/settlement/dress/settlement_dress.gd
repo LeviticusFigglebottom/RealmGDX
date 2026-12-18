@@ -684,6 +684,19 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 	return true
 
 
+## The inn's pen kit (rail, trough, hay, mounting block) in the settlement's style: its wealth, moved a step by its culture
+## (settlement_dress.json `pen_kit`): 0 rustic timber, 1 planked, 2 dressed stone. Recorded on the prop just put as
+## `kit`; the build hands VoxelCraft the seed that carries it (VoxelCraft.kit_seed). Placement is not touched.
+static func _kit(cx: _Cx, at: Vector2) -> void:
+	var pk: Dictionary = cx.doc.get("pen_kit", {})
+	if pk.is_empty():
+		return
+	var by: Array = pk.get("wealth", [0, 1, 1, 2])
+	var st := int(by[clampi(int(cx.rec.get("wealth", 1)), 0, by.size() - 1)])
+	st += int((pk.get("culture", {}) as Dictionary).get(String(cx.rec.get("culture", "")), 0))
+	((cx.dress_of(at)["props"] as Array).back() as Dictionary)["kit"] = clampi(st, 0, 2)
+
+
 ## The boundary kinds' weights for this place: the trade's, then the biome's (`boundary_biome`, added at full weight
 ## over half the trade's) and the culture's (`boundary_culture`, multiplied), so one trade fences differently in a fen
 ## and on a fell.
@@ -725,11 +738,13 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 				var hh := cx.half_of("hitching_rail", int(b["rot"]))
 				if cx.clear(Rect2(hp - hh, hh * 2.0).grow(0.3), 0.3):
 					cx.put("hitching_rail", hp, int(b["rot"]), id)
+					_kit(cx, hp)
 					summary["rails"] = int(summary["rails"]) + 1
 					var tp := hp + lat * sgn * 4.0
 					var th := cx.half_of("water_trough", int(b["rot"]))
 					if cx.clear(Rect2(tp - th, th * 2.0).grow(0.3), 0.3):
 						cx.put("water_trough", tp, int(b["rot"]), id)
+						_kit(cx, tp)
 					break
 			if int(summary["rails"]) > 0:
 				break
@@ -746,6 +761,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 						sp = Vector2(snappedf(sp.x, 0.25), snappedf(sp.y, 0.25))
 						if int(summary["rails"]) == 0 and cx.clear(Rect2(sp - sh, sh * 2.0).grow(0.3), 0.3):
 							cx.put("hitching_rail", sp, rr, id)
+							_kit(cx, sp)
 							summary["rails"] = 1
 		var bh := cx.half_of("bench", int(b["rot"]))
 		for blat: float in [-3.2, 3.2, -4.2, 4.2]:          # against the front wall, beside the door's apron
@@ -1244,7 +1260,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array) -> PackedVector3Array:
 	var d: Dictionary = st["dress"]
 	for p: Dictionary in d["props"]:
-		var pf := _prefab(sites, craft, String(p["type"]), int(p["seed"]))
+		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]))
 		if pf.is_empty():
 			continue
 		var pos: Vector2 = p["pos"]
