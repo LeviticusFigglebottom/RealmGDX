@@ -904,3 +904,19 @@ worktree, never pushed). F22's settlement_rules.json conflict is gone (settle me
 all-eight tree (with this branch's gate): **56/56**. Text merges cleanly; the Godot gates of the combined tree are the
 tips' own (not run here as one tree).
 
+### F23. test_ws9_census_valley: the barrow faction twin draws more multimeshes (real; draw calls)
+
+Census diff against 07954815 (passes): c8ac3ee2 `WS9BarrowFactionTwin` multimesh 4 -> 6 (instances 218 -> 224),
+mesh_surfaces 5 -> 7, shadow_surfaces 5 -> 7, so valley mesh_surfaces 29 -> 31 (budget 29), geometry 27 -> 29 (27).
+On 4881c47a: twin multimesh 5 (221 instances), valley mesh_surfaces 30, geometry 28: still over by one. Each new
+multimesh holds 3 instances: a new body kind in the barrow's twin (the risen skeleton mapped behind
+`CreatureLibrary.has` in combat-feel `fd177ba2`, creatures' skeleton variants). Not load: geometry counts. Owner
+combat-feel with creatures: fold the new kind into an existing multimesh (or one per kind, not per variant), or raise the
+budget by the lead's word. First bad: c8ac3ee2's merges of combat-feel `53e70a16` / creatures (not bisected further).
+
+### F24. test_strike_window: one crash (signal 11) on c8ac3ee2, passes on 4881c47a
+
+c8ac3ee2: crash after `ERROR: /root: The caller thread can't call the function propagate_notification() on this node`
+(a worker thread touching the tree). 4881c47a: PASS (481 s incl. slot wait). Intermittent; the error line means a real
+thread-safety slip somewhere in the valley load (perf's threaded mesher or a prefetch). Watch; owner perf if it repeats.
+
