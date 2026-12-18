@@ -57,6 +57,15 @@ public:
     Array get_players() const;
     PackedInt64Array region_provinces() const;
     int64_t compression_factor() const;
+    // Player directives (P5 leader verbs; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_directive(int64_t actor_id, int64_t slot, int64_t kind, int64_t settlement_id, int64_t client_seq);
+    Dictionary directive_check(int64_t actor_id, int64_t kind, int64_t settlement_id) const;
+    Array get_directives() const;
+    Dictionary get_realm_policy(int64_t faction_id) const;
+    Array directive_rejections(int64_t since_index) const;
+    bool submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome, int64_t counts, int64_t client_seq);
+    Array battle_rejections(int64_t since_index) const;
+    PackedStringArray directive_kinds() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;
     Array why(int64_t event_id) const;              // cause chain as text, newest first

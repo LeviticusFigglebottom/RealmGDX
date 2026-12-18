@@ -61,7 +61,102 @@ fx importance_of_death(const World& w, const Person& p) {
 }
 } // namespace
 
+// ---------------------------------------------------------------- the instanced battle (OP_P_BATTLE)
+// GAME_PLAN §4.5: inside the Bubble a battle is instantiated around the player with real soldiers and only that
+// slice is simulated physically; both paths feed results back the same way. OPEN marks both armies PTF_IN_BUBBLE
+// (intent_army holds them: no march, no siege, no auto-battle) so the World tier does not settle the same battle
+// while the slice is fought. CLOSE clears the marks and applies the slice: each army loses the share of its troops
+// that its slice lost (dead or fled), scaled by OP_BATTLE's loser share (45 %), so a slice wiped out costs the
+// army what an auto-resolved defeat costs it. A decided slice moves morale and sends the loser home exactly as
+// OP_BATTLE does, and disbands a host under 40; the event is OP_BATTLE's EK_BATTLE, placed where the player stood
+// and marked PLAYER. No draw anywhere (the commanders stay off the slice's field: no fate roll).
+// Rejections push {tick, slot, seq, 200 + reason} to diagnostics (1 not a player, 2 bad army, 3 not at war,
+// 4 already in a battle, 5 no battle open).
+static u32 slice_loss(u32 troops, u32 n, u32 lost) {
+    if (!n || !lost) return 0;
+    if (lost > n) lost = n;
+    return (u32)((u64)troops * lost * 45 / ((u64)n * 100));
+}
+void apply_player_battle(World& w, const Command& c) {
+    auto reject = [&](i64 why) {
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+        w.diagnostics.push_back(c.seq); w.diagnostics.push_back(200 + why);
+    };
+    if (!w.is_player(c.issuer) || !(w.person(c.issuer).flags & PF_ALIVE)) { reject(1); return; }
+    const EntityId aid = c.target, bid = (EntityId)c.a[0];
+    auto army_ok = [&](EntityId id) {
+        return id && id_type(id) == T_PARTY && id_serial(id) > 0 && id_index(id) < w.parties.size() &&
+               w.party(id).kind == PK_ARMY && (w.party(id).flags & PTF_ALIVE);
+    };
+    if (!army_ok(aid) || !army_ok(bid) || aid == bid) { reject(2); return; }
+    const u8 phase = (u8)(c.a[1] & 15), outcome = (u8)((c.a[1] >> 4) & 15);
+    Party& a = w.party(aid);
+    Party& b = w.party(bid);
+    if (phase == BP_OPEN) {
+        if (!w.at_war(a.owner, b.owner)) { reject(3); return; }
+        if ((a.flags & PTF_IN_BUBBLE) || (b.flags & PTF_IN_BUBBLE)) { reject(4); return; }
+        a.flags |= PTF_IN_BUBBLE; b.flags |= PTF_IN_BUBBLE;
+        return;
+    }
+    if (!(a.flags & PTF_IN_BUBBLE) || !(b.flags & PTF_IN_BUBBLE)) { reject(5); return; }
+    a.flags &= ~(u32)PTF_IN_BUBBLE; b.flags &= ~(u32)PTF_IN_BUBBLE;
+    if (outcome == BO_ABANDONED) return;                       // the slice was never fought out (a load): released as it was
+    const u64 cnt = (u64)c.a[2];
+    const u32 an = (u32)(cnt & 0xFFFF), al = (u32)((cnt >> 16) & 0xFFFF), bn = (u32)((cnt >> 32) & 0xFFFF), bl = (u32)((cnt >> 48) & 0xFFFF);
+    const u32 la = slice_loss(a.troops, an, al), lb = slice_loss(b.troops, bn, bl);
+    a.troops -= la; b.troops -= lb;
+    const bool decided = outcome == BO_OURS || outcome == BO_THEIRS;
+    // Undecided (the player left the field): the side that lost the smaller share of its slice is named the victor
+    // in the record; nobody retreats and morale is left as it was.
+    const bool a_wins = decided ? outcome == BO_OURS : (u64)al * (bn ? bn : 1) <= (u64)bl * (an ? an : 1);
+    Party& win = a_wins ? a : b;
+    Party& lose = a_wins ? b : a;
+    if (decided) {
+        win.morale = fx_min(F(12, 10), fx_add(win.morale, F(5, 100)));
+        lose.morale = fx_max(F(2, 10), fx_sub(lose.morale, F(3, 10)));
+        const Settlement& home = w.settlement(lose.home);
+        i64 dx = home.x - lose.x, dz = home.z - lose.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));
+        if (d > 0) { i64 st = d < 32000 ? d : 32000; lose.x += (i32)(dx * st / d); lose.z += (i32)(dz * st / d); }
+        lose.goal = 0;
+    }
+    win.strength = fx_mul(fx_from_int((i32)win.troops), win.morale);
+    lose.strength = fx_mul(fx_from_int((i32)lose.troops), lose.morale);
+    const u32 losses = la + lb;
+    const EntityId place = w.person(c.issuer).location;
+    EventId ev = w.emit(EK_BATTLE, place, {{win.owner, AR_AGENT}, {lose.owner, AR_VICTIM}, {win.id, AR_INSTRUMENT}, {lose.id, AR_INSTRUMENT},
+                        {c.issuer, AR_WITNESS}}, 0, 0, fx_from_int((i32)(losses > 30000 ? 30000 : losses)),
+                        fx_min(FX_ONE, fx_add(F(3, 10), FXR(losses, 3000))), losses, decided ? 1 : 0, EF_GORE | EF_PLAYER, EO_PLAYER);
+    w.witness(ev);
+    for (EntityId pid : {aid, bid}) {
+        Party& p = w.party(pid);
+        if (p.troops < 40 && (p.flags & PTF_ALIVE)) {
+            w.party_died(p);
+            if (w.faction(p.owner).army == p.id) w.faction(p.owner).army = 0;
+            w.emit(EK_ARMY_DISBANDED, 0, {{p.owner, AR_VICTIM}, {p.id, AR_INSTRUMENT}}, ev, 0, FX_ONE, F(2, 10));
+        }
+    }
+}
+
+EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
+    if (troops < 40) return 0;
+    Party a;
+    a.id = make_id(T_PARTY, w.parties.size() + 1);
+    a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = fid;
+    Faction& f = w.faction(fid);
+    const Settlement& cap = w.settlement(f.capital);
+    a.leader = commander(w, fid); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
+    a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = cause;
+    f.army = a.id;
+    f.treasury -= fxl_from_int(troops * 2);
+    w.parties.push_back(a);
+    w.party_added(w.parties.back());
+    w.emit(EK_ARMY_RAISED, a.home, {{fid, AR_AGENT}, {a.id, AR_INSTRUMENT}}, cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
+    return a.id;
+}
+
 void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
+    if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
         if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
         if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
@@ -319,26 +414,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
         w.end_war(a, b);
-        EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, 0, FX_ONE, F(7, 10));
+        // a0: a make-peace directive behind the treaty (its PolicyEnacted event, the second cause), else 0.
+        EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, (EventId)c.a[0], FX_ONE, F(7, 10));
         w.witness(ev);
         return;
     }
     case OP_RAISE_ARMY: {
         if (!faction_alive(w, c.issuer) || party_alive(w, w.faction(c.issuer).army) || w.faction(c.issuer).wars.empty()) return;
-        u32 troops = (u32)c.a[0];
-        if (troops < 40) return;
-        Party a;
-        a.id = make_id(T_PARTY, w.parties.size() + 1);
-        a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = c.issuer;
-        Faction& f = w.faction(c.issuer);
-        const Settlement& cap = w.settlement(f.capital);
-        a.leader = commander(w, c.issuer); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
-        a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = c.cause;
-        f.army = a.id;
-        f.treasury -= fxl_from_int(troops * 2);
-        w.parties.push_back(a);
-        w.party_added(w.parties.back());
-        w.emit(EK_ARMY_RAISED, a.home, {{c.issuer, AR_AGENT}, {a.id, AR_INSTRUMENT}}, c.cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
+        raise_realm_army(w, c.issuer, (u32)c.a[0], c.cause);
         return;
     }
     case OP_ANNEX: {
@@ -504,6 +587,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Party& a = w.party(c.issuer);
         Party& b = w.party(c.target);
         if (!(a.flags & PTF_ALIVE) || !(b.flags & PTF_ALIVE) || !w.at_war(a.owner, b.owner)) return;
+        if ((a.flags | b.flags) & PTF_IN_BUBBLE) return;             // fought as an instanced battle (OP_P_BATTLE)
         // Strength = troops x morale x luck x the commander (Bold presses, Wits manoeuvres; §7.1).
         fxl pa = fxl_mul(fxl_mul(fxl_mul(fxl_from_int(a.troops), a.morale), fx_add(FX_ONE, (fx)c.a[0])), command_mult(w, a));
         fxl pb = fxl_mul(fxl_mul(fxl_mul(fxl_from_int(b.troops), b.morale), fx_add(FX_ONE, (fx)c.a[1])), command_mult(w, b));

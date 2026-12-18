@@ -68,6 +68,8 @@ var journey: Dictionary = {}
 ## and the notice board's quest loop (QuestDirector + SituationDensityDirector/M5BeatEngine). Both follow sync_all.
 var deeds: ValleyDeeds = null
 var quest_board: ValleyQuestBoard = null
+## Lane M: the realm watch (heralds, levy, refugees, refresh of realm snapshots), daily on the living clock.
+var realm_watch: RealmWatch = null
 
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
@@ -82,6 +84,11 @@ var _progression_chronicle_bound := false
 ## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
 var hub_m8: M8Session = null
 var hub_cc: CcSession = null
+## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
+var _directive_desk: DirectiveDesk = null
+## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
+var hub_notables: NotablesV2Sim = null
+var hub_political: PoliticalActions = null
 
 
 func _init() -> void:
@@ -94,6 +101,8 @@ func _init() -> void:
 ## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
 ## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
 func release() -> void:
+	_p5_jobs.clear()
+	_p5_stop_pump()
 	for pr: Dictionary in get_property_list():
 		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
 			set(pr["name"], null)
@@ -177,6 +186,8 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	_progression_chronicle_bound = false
 	hub_m8 = null
 	hub_cc = null
+	hub_notables = null
+	hub_political = null
 	if purse == null:
 		purse = ValleyPurse.new()
 	purse.bind(surfaces, m9_world.item_ledger, progression)
@@ -421,6 +432,11 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
+	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
+	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
+	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
+	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
+	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 
 
 func _current_chronicle_tick() -> int:
@@ -477,6 +493,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var req_setl := int(opts.get("settlement_id", 0))
 	var join_slots: Array = opts.get("player_slots", [0])
 	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
+	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
+	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
+	overrides = LiveCadence.with_live_knobs(overrides, opts)
 	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
 	if String(req_needs_v).strip_edges() != "":
 		set_player_needs_mode(StringName(String(req_needs_v).strip_edges().to_lower()))
@@ -533,6 +552,11 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	active_settlement_id = req_setl
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
+	if realm_watch != null:
+		realm_watch.reset()  # lane M: a fresh world
+	var rcol := RealmCollectors.of(self)
+	if rcol != null:
+		rcol.reset()  # lane M: a fresh world
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -800,6 +824,139 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
+	_ensure_hub_politics(player_slot, display_name, home)
+
+
+## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
+## gated by the slot's ledger rank, rank verb council_seat). Built on first use; saved through ValleyPeopleSave's
+## valley_politics (NOTB: the shared notables and lobby tallies, each slot's political ledger), applied when built.
+func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
+	if hub_notables == null:
+		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
+		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
+		if not bool(sr.get("ok", false)):
+			hub_notables = null
+			return
+		var rv := ValleyRankVerbs.of(self)
+		hub_political = RankGatedPoliticalActions.new(hub_notables, notice_feed, Callable(rv, &"gate") if rv != null else Callable())
+		var perr := ValleyPeopleSave.apply_politics(self)  # a loaded journey's Council politics
+		if perr != "":
+			push_warning("ValleySession: %s" % perr)
+	if hub_political != null and not hub_political.slot_ledgers.has(player_slot):
+		var realm := 0
+		for s_v: Variant in chronicle.call(&"get_settlements"):
+			if int((s_v as Dictionary).get("id", 0)) == home:
+				realm = int((s_v as Dictionary).get("owner", 0))
+		if not hub_notables.realms.has(realm):
+			var rk := hub_notables.realms.keys()
+			rk.sort()
+			realm = int(rk[0]) if not rk.is_empty() else 0
+		var sid := home if hub_notables.settlements.has(home) else 0
+		if sid == 0:
+			var sk := hub_notables.settlements.keys()
+			sk.sort()
+			sid = int(sk[0]) if not sk.is_empty() else 0
+		if realm != 0 and sid != 0:
+			hub_political.join_slot(player_slot, display_name, realm, sid, maxi(0, purse.coin(player_slot)) if purse != null else 150)
+
+
+## P5: LivingClock.day_rolled -> the ledger's daily refresh from the Chronicle (ValleyRankVerbs) and the estates'
+## days (ValleyManor). Resolves the subsystems at call time, so a rebuilt session is followed.
+## Time-sliced: with a clock in the scene tree the day's work is a queue of resumable steps (ValleyRankVerbs.day_step,
+## then ValleyManor.day_step) run on the following frames, P5_DAY_FRAME_BUDGET_USEC of work a frame (pump_p5_day);
+## the results are those of the one-shot on_day calls. Without a tree (headless tools) it runs at once.
+func bind_p5_clock(clock: Object) -> void:
+	if clock != null and clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_p5_day):
+		clock.connect(&"day_rolled", _on_p5_day)
+	_p5_clock = weakref(clock) if clock != null else null
+
+
+## Work a frame for the sliced P5 day (the per-job aim is 8 ms a frame; a step is started only while the frame's
+## work so far plus the longest step seen in this job stays under it).
+const P5_DAY_FRAME_BUDGET_USEC := 4000
+
+var _p5_clock: WeakRef = null
+var _p5_jobs: Array = []                 # [{obj: ValleyRankVerbs | ValleyManor, job: Dictionary}], in order
+var _p5_tree: SceneTree = null           # the tree whose process_frame pumps the queue (connected while it runs)
+var p5_frame_last_usec := 0              # the P5 day's work in the last frame it ran
+var p5_frame_max_usec := 0               # the most P5 day work any one frame did
+var p5_frames := 0                       # frames the P5 day queue has run on
+
+
+func _on_p5_day(day_start: int, days: int) -> void:
+	flush_p5_day()                       # a day still in its slices finishes first: days land in order
+	var rv := ValleyRankVerbs.of(self)
+	if rv != null:
+		_p5_jobs.append({"obj": rv, "job": rv.day_begin(day_start, days)})
+	var mn := ValleyManor.of(self)
+	if mn != null:
+		_p5_jobs.append({"obj": mn, "job": mn.day_begin(day_start, days)})
+	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
+	var tree: SceneTree = (clock as Node).get_tree() if clock is Node and (clock as Node).is_inside_tree() else null
+	if tree == null:
+		flush_p5_day()
+		return
+	_p5_tree = tree
+	if not tree.process_frame.is_connected(_p5_frame):
+		tree.process_frame.connect(_p5_frame)
+
+
+func _p5_frame() -> void:
+	pump_p5_day(P5_DAY_FRAME_BUDGET_USEC)
+
+
+## Runs queued P5 day steps for up to `budget_usec` of work (at least one step). True when the queue is empty.
+func pump_p5_day(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
+	var t0 := Time.get_ticks_usec()
+	var longest := 0
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		var obj: Object = e["obj"]
+		var job: Dictionary = e["job"]
+		var ts := Time.get_ticks_usec()
+		var done: bool = obj.call(&"day_step", job)
+		longest = maxi(longest, Time.get_ticks_usec() - ts)
+		if done:
+			_p5_jobs.pop_front()
+		var spent := Time.get_ticks_usec() - t0
+		if spent + maxi(longest, int(job.get("max_step_usec", 0))) > budget_usec:
+			break
+	var used := Time.get_ticks_usec() - t0
+	p5_frame_last_usec = used
+	p5_frame_max_usec = maxi(p5_frame_max_usec, used)
+	p5_frames += 1
+	if _p5_jobs.is_empty():
+		_p5_stop_pump()
+		return true
+	return false
+
+
+## Runs the queued P5 day to the end now (a save, a new day, a test). True when anything ran.
+func flush_p5_day() -> bool:
+	var ran := not _p5_jobs.is_empty()
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		if (e["obj"] as Object).call(&"day_step", e["job"]):
+			_p5_jobs.pop_front()
+	_p5_stop_pump()
+	return ran
+
+
+func p5_day_pending() -> bool:
+	return not _p5_jobs.is_empty()
+
+
+func _p5_stop_pump() -> void:
+	if _p5_tree != null and is_instance_valid(_p5_tree) and _p5_tree.process_frame.is_connected(_p5_frame):
+		_p5_tree.process_frame.disconnect(_p5_frame)
+	_p5_tree = null
+
+
+## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
+func directive_desk() -> DirectiveDesk:
+	if _directive_desk == null:
+		_directive_desk = DirectiveDesk.new(self)
+	return _directive_desk
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
@@ -1367,6 +1524,7 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "save path must not be empty"}
@@ -1446,6 +1604,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
 	if not quest_data.loaded:
 		quest_data.load_all()
+	flush_p5_day()  # the day in progress belongs to the journey being left
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "load path must not be empty"}
@@ -1455,6 +1614,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
+	if realm_watch != null and realm_watch._adapter != null:
+		realm_watch._adapter.begin_staged_load()  # lane M
+	WarBandSave.begin_load(self)  # P5 war band
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1631,6 +1793,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			purse.adopt(sl_j)
 	hub_m8 = null
 	hub_cc = null
+	hub_notables = null
+	hub_political = null
 
 	_wire_live_hooks()
 

@@ -1,0 +1,673 @@
+class_name ValleyEconomyNews
+extends RefCounted
+## Lane M (economy felt in live play; docs/cloud/m/REACH.md §1): the Chronicle's economy as the player meets it in
+## the Living Valley, on the LivingClock's own signals (living_clock.gd is not edited):
+##   - prices with reasons: each good's change since yesterday (the Chronicle's price at the last midnight against
+##     today's), its smoothed price and a cause line from the price board's `last_shock_event` (the Chronicle's own
+##     event text, through `why`), for the Market page and the dialogue's Prices topic;
+##   - caravans late or never: ETA = Party.arrive - now on the meet card and in the book; arrivals found by diffing
+##     the valley's caravan Parties at each midnight (OP_CARAVAN_ARRIVE emits no event) and told through the
+##     NoticeFeed of every player slot;
+##   - small economy news: PriceShock and Famine events BELOW the clock's notice floor (the clock surfaces those at
+##     or above it) at the valley's settlements, with the price numbers, to the NoticeFeed and as rumours.
+## Presentation only: reads the Chronicle (prices, get_active_caravans, events_since, why_events, get_settlements),
+## never changes it, draws nothing. Per player slot (NoticeFeed / quest log slots); no singletons.
+
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _PeopleEnums = preload("res://people/people_enums.gd")
+
+const TICKS_PER_DAY := 1440
+## The LivingClock's default notice floor (living_clock.gd DEFAULT_MIN_NOTICE_IMPORTANCE); the bound clock's own
+## `min_notice_importance` is read live when there is one.
+const DEFAULT_NOTICE_FLOOR := 0.3
+## The lowest importance the Chronicle gives an economy event (sys_economy.cpp PriceShock 0.15): the floor of the
+## events_since read, so the per-step read stays small.
+const NEWS_MIN_IMPORTANCE := 0.15
+const NEWS_KINDS: Array[String] = ["PriceShock", "Famine"]
+## A trend under this (percent) shows as steady ("–").
+const STEADY_PCT := 1.0
+## Caravan arrivals are told under this entry (no channels.json EventKind: the Chronicle emits no arrival event).
+const ARRIVAL_ENTRY_KEY := "event.CaravanArrived"
+const ARRIVAL_ENTRY := {
+	"channels": ["rumour", "price_board", "news_on_arrival", "on_screen_notice"],
+	"urgency": "now",
+	"toast_when": "you are in, near or travelling to the town",
+}
+
+signal day_news(summary: Dictionary)
+
+var session: ValleySession = null
+var clock: Object = null
+
+var _event_cursor := 0
+var _ch_iid := 0
+var _pending_news: Array[Dictionary] = []
+## Price snapshots: [{day, tick, prices: {sid: {theme_id: {price, cp}}}}], newest last, at most two distinct days.
+var _snaps: Array[Dictionary] = []
+## Caravan Parties touching the valley at the last look: id -> party Dictionary.
+var _caravans: Dictionary = {}
+var _caravan_tick := -1
+var last_arrivals: Array[Dictionary] = []
+var last_news: Array[Dictionary] = []
+var arrivals_told := 0
+var news_told := 0
+var rumours_recorded := 0
+var last_pass_usec := 0
+
+
+func _init(p_session: ValleySession = null) -> void:
+	session = p_session
+
+
+## Follows the LivingClock (duck-typed: `chronicle_advanced` and `day_rolled`). Idempotent.
+func bind_clock(p_clock: Object) -> void:
+	if p_clock == null:
+		return
+	if clock != null and clock != p_clock:
+		unbind_clock()
+	clock = p_clock
+	if clock.has_signal(&"chronicle_advanced") and not clock.is_connected(&"chronicle_advanced", _on_advanced):
+		clock.connect(&"chronicle_advanced", _on_advanced)
+	if clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_day):
+		clock.connect(&"day_rolled", _on_day)
+	reset()
+
+
+func unbind_clock() -> void:
+	if clock != null and is_instance_valid(clock):
+		if clock.is_connected(&"chronicle_advanced", _on_advanced):
+			clock.disconnect(&"chronicle_advanced", _on_advanced)
+		if clock.is_connected(&"day_rolled", _on_day):
+			clock.disconnect(&"day_rolled", _on_day)
+	clock = null
+
+
+## Starts over from the Chronicle as it stands (boot, a loaded save): today's prices, the caravans on the roads.
+func reset() -> void:
+	_snaps.clear()
+	_caravans.clear()
+	_pending_news.clear()
+	_event_cursor = _event_count()
+	_ch_iid = _ch().get_instance_id() if _ch() != null else 0
+	if _ch() == null:
+		return
+	_snapshot_prices()
+	_caravans = _valley_caravans()
+	_caravan_tick = _tick()
+
+
+# ------------------------------------------------------------------ the valley
+
+## The valley's Chronicle settlements: the active one, then the hamlets of the valley map.
+func valley_ids() -> Array[int]:
+	var out: Array[int] = []
+	if session == null:
+		return out
+	if session.active_settlement_id != 0:
+		out.append(session.active_settlement_id)
+	if session.valley_map != null:
+		for h: Dictionary in session.valley_map.hamlets:
+			var sid := int(h.get("settlement_id", 0))
+			if sid != 0 and not (sid in out):
+				out.append(sid)
+	return out
+
+
+func _ch() -> Object:
+	return session.chronicle if session != null else null
+
+
+func _tick() -> int:
+	var ch := _ch()
+	return int(ch.call(&"get_tick")) if ch != null else 0
+
+
+func _event_count() -> int:
+	var ch := _ch()
+	return int(ch.call(&"event_count")) if ch != null else 0
+
+
+func _floor() -> float:
+	if clock != null and is_instance_valid(clock):
+		var f: Variant = clock.get(&"min_notice_importance")
+		if f is float or f is int:
+			return float(f)
+	return DEFAULT_NOTICE_FLOOR
+
+
+# ------------------------------------------------------------------ prices with reasons
+
+func _snapshot_prices() -> void:
+	var ch := _ch()
+	if ch == null:
+		return
+	var t := _tick()
+	@warning_ignore("integer_division")
+	var day := t / TICKS_PER_DAY
+	if not _snaps.is_empty():
+		var last: Dictionary = _snaps.back()
+		if t < int(last["tick"]):
+			_snaps.clear()        # the Chronicle went back (a load): yesterday is not ours any more
+		elif int(last["day"]) == day:
+			_snaps.pop_back()     # same day: keep the freshest read of it
+	var prices: Dictionary = {}
+	for sid in valley_ids():
+		var per: Dictionary = {}
+		for r: Dictionary in session.price_board(sid).get("goods", []):
+			per[String(r["theme_id"])] = {"price": float(r["price"]), "cp": int(r["shop_buy_cp"])}
+		prices[sid] = per
+	_snaps.append({"day": day, "tick": t, "prices": prices})
+	while _snaps.size() > 2:
+		_snaps.pop_front()
+
+
+## The snapshot to compare today with: the newest one from an earlier day ({} if none).
+func _ref_snap() -> Dictionary:
+	@warning_ignore("integer_division")
+	var today := _tick() / TICKS_PER_DAY
+	if not _snaps.is_empty() and int((_snaps.back() as Dictionary)["day"]) != today:
+		_snapshot_prices()
+	for i in range(_snaps.size() - 1, -1, -1):
+		var s: Dictionary = _snaps[i]
+		if int(s["day"]) < today:
+			return s
+	return {}
+
+
+## Per good at `settlement_id`, from the Chronicle's board: {theme_id: {trend_pct, trend_arrow, trend_text,
+## trend_basis ("yesterday" | "days" | "usual"), price, price_smoothed, prev_cp, cp, band, cause, shock_event}}.
+## The change is since the last midnight this valley saw; without one (a loaded save) it is the Chronicle's own
+## `trend` (price against its smoothed price).
+func price_reasons(settlement_id: int) -> Dictionary:
+	var out: Dictionary = {}
+	var ch := _ch()
+	if ch == null or settlement_id == 0:
+		return out
+	var raw: Dictionary = ch.call(&"view").call(&"prices", settlement_id)
+	var board := session.price_board(settlement_id)
+	var cp_of: Dictionary = {}
+	for r: Dictionary in board.get("goods", []):
+		cp_of[String(r["theme_id"])] = int(r["shop_buy_cp"])
+	var ref := _ref_snap()
+	var ref_prices: Dictionary = (ref.get("prices", {}) as Dictionary).get(settlement_id, {})
+	@warning_ignore("integer_division")
+	var gap_days := (_tick() / TICKS_PER_DAY) - int(ref.get("day", 0)) if not ref.is_empty() else 0
+	var cause_cache: Dictionary = {}
+	for g_v: Variant in raw.get("goods", []):
+		if not (g_v is Dictionary):
+			continue
+		var g: Dictionary = g_v
+		var tid := String(g.get("theme_id", g.get("core_token", "")))
+		var price := float(g.get("price", 1.0))
+		var pct := 0.0
+		var basis := "usual"
+		var prev_cp := -1
+		if ref_prices.has(tid) and float((ref_prices[tid] as Dictionary)["price"]) > 0.0:
+			var prev := float((ref_prices[tid] as Dictionary)["price"])
+			pct = (price - prev) / prev * 100.0
+			basis = "yesterday" if gap_days <= 1 else "days"
+			prev_cp = int((ref_prices[tid] as Dictionary)["cp"])
+		else:
+			pct = float(g.get("trend", 0.0)) * 100.0
+		var shock := int(g.get("last_shock_event", 0))
+		var band := String(g.get("band", "fair"))
+		var cause := ""
+		if shock != 0:
+			if not cause_cache.has(shock):
+				cause_cache[shock] = event_body(shock)
+			cause = cause_line(band, String(cause_cache[shock]))
+		out[tid] = {
+			"trend_pct": pct,
+			"trend_arrow": trend_arrow(pct),
+			"trend_text": trend_text(pct, basis, gap_days),
+			"trend_basis": basis,
+			"price": price,
+			"price_smoothed": float(g.get("price_smoothed", price)),
+			"cp": int(cp_of.get(tid, 0)),
+			"prev_cp": prev_cp,
+			"band": band,
+			"cause": cause,
+			"shock_event": shock,
+		}
+	return out
+
+
+static func trend_arrow(pct: float) -> String:
+	if pct >= STEADY_PCT:
+		return "▲"
+	if pct <= -STEADY_PCT:
+		return "▼"
+	return "–"
+
+
+## "▲ +38% since yesterday", "▼ -12% in 3 days", "– steady", "▲ +9% over the usual".
+static func trend_text(pct: float, basis: String, gap_days: int = 1) -> String:
+	var arrow := trend_arrow(pct)
+	if arrow == "–":
+		return "– steady" if basis != "usual" else "– as usual"
+	var since := "since yesterday"
+	if basis == "days":
+		since = "in %d days" % gap_days
+	elif basis == "usual":
+		since = "over the usual" if pct > 0.0 else "under the usual"
+	return "%s %+d%% %s" % [arrow, int(round(pct)), since]
+
+
+## The Chronicle's own words for an event ("Hunger in Mossby"), without the date and the CLI tag.
+func event_body(event_id: int) -> String:
+	var ch := _ch()
+	if ch == null or event_id == 0:
+		return ""
+	var arr: Array = ch.call(&"view").call(&"why_events", event_id)
+	if arr.is_empty():
+		return ""
+	var ev: Dictionary = arr[0]
+	return local_names(String(_ChronicleFormat.parse_event_line(String(ev.get("text", ""))).get("body", "")))
+
+
+## The Chronicle's text names the valley's hamlets by their recorded names; players read the valley's names
+## (ValleySession.settlement_name: the hub is Belorgard whatever the Chronicle calls it).
+func local_names(text: String) -> String:
+	var out := text
+	if session == null or session.valley_map == null:
+		return out
+	for h: Dictionary in session.valley_map.hamlets:
+		var rn := String(h.get("recorded_name", ""))
+		var dn := String(h.get("name", ""))
+		if rn != "" and dn != "" and rn != dn:
+			out = out.replace(rn, dn)
+	return out
+
+
+static func cause_line(band: String, body: String) -> String:
+	if body == "":
+		return ""
+	var b := body.substr(0, 1).to_lower() + body.substr(1)
+	match band:
+		"dear", "scarce":
+			return "dear since %s" % b
+		"cheap", "glut":
+			return "cheap since %s" % b
+	return "settling after %s" % b
+
+
+## The Prices topic's numbers for the dialogue (DialogueService.price_board_fn): the board of `settlement_id`
+## (needs no clock: the change is the Chronicle's own `trend`, price against smoothed price)
+## (default: the active settlement) and its neighbours by name. {} without a Chronicle.
+## {settlement, goods: [{good, label, now_cp, base_cp, delta_pct, band, cause, cause_kind}], mover (index of the
+##  biggest |change|), cheap_good, dear_place, dear_place_cp, cheap_place, cheap_place_cp}
+func dialogue_prices(settlement_id: int = 0) -> Dictionary:
+	var ch := _ch()
+	if ch == null or session == null:
+		return {}
+	var sid := settlement_id if settlement_id != 0 else session.active_settlement_id
+	var raw: Dictionary = ch.call(&"view").call(&"prices", sid)
+	if raw.is_empty():
+		return {}
+	var board := session.price_board(sid)
+	var goods: Array[Dictionary] = []
+	var mover := -1
+	var cheapest := -1
+	var raw_goods: Array = raw.get("goods", [])
+	for i in mini(raw_goods.size(), (board.get("goods", []) as Array).size()):
+		var g: Dictionary = raw_goods[i]
+		var r: Dictionary = board["goods"][i]
+		var tid := String(r["theme_id"])
+		var shock := int(g.get("last_shock_event", 0))
+		var kind := ""
+		var place_name := ""
+		if shock != 0:
+			var we: Array = ch.call(&"view").call(&"why_events", shock)
+			if not we.is_empty():
+				var ki := int((we[0] as Dictionary).get("kind", 0))
+				if ki > 0 and ki < _PeopleEnums.EVENT_KINDS.size():
+					# The theme's cause words key on these (haggle.json prices.cause_phrase): the only Deed that
+					# moves a price is arson (m4_views.cpp shock_affects_good).
+					kind = "deed.Arson" if _PeopleEnums.EVENT_KINDS[ki] == &"Deed" else "event." + String(_PeopleEnums.EVENT_KINDS[ki])
+				place_name = session.settlement_name(int((we[0] as Dictionary).get("place", 0)))
+		goods.append({
+			"good": String(r["label"]).to_lower(),
+			"theme_id": tid,
+			"label": String(r["label"]),
+			"now_cp": int(r["shop_buy_cp"]),
+			"base_cp": int(ValleySurfaces.BASE_PRICES.get(StringName(tid), 12)),
+			# The Chronicle's `trend` (price against its smoothed price): the topic's "since last week".
+			"delta_pct": int(round(float(g.get("trend", 0.0)) * 100.0)),
+			"index_ratio": float(r["index_ratio"]),
+			"band": String(r["band"]),
+			"cause_kind": kind,
+			"cause_place": place_name,
+		})
+		var k := goods.size() - 1
+		if mover < 0 or absi(int(goods[k]["delta_pct"])) > absi(int(goods[mover]["delta_pct"])):
+			mover = k
+		if cheapest < 0 or float(goods[k]["index_ratio"]) < float(goods[cheapest]["index_ratio"]):
+			cheapest = k
+	var out := {"settlement": session.settlement_name(sid), "goods": goods, "mover": mover}
+	if cheapest >= 0:
+		# Neighbours by route: who pays most / least (smoothed price) for the good cheapest here.
+		var gi := int((raw_goods[cheapest] as Dictionary).get("index", cheapest))
+		var here := float((raw_goods[cheapest] as Dictionary).get("price_smoothed", 1.0))
+		var base_cp := int(goods[cheapest]["base_cp"])
+		var base_p := maxf(0.0001, float((raw_goods[cheapest] as Dictionary).get("base", 1.0)))
+		var best := -1.0
+		var worst := INF
+		for nb_v: Variant in raw.get("neighbours", []):
+			var nb: Dictionary = nb_v
+			var ps: PackedFloat32Array = nb.get("prices_smoothed", PackedFloat32Array())
+			if gi >= ps.size():
+				continue
+			var p := float(ps[gi])
+			var nm := session.settlement_name(int(nb.get("settlement", 0)))
+			if p > best:
+				best = p
+				out["dear_place"] = nm
+				out["dear_place_cp"] = maxi(1, int(round(float(base_cp) * p / base_p)))
+			if p < worst:
+				worst = p
+				out["cheap_place"] = nm
+				out["cheap_place_cp"] = maxi(1, int(round(float(base_cp) * p / base_p)))
+		out["cheap_good"] = String(goods[cheapest]["good"])
+		out["cheap_good_here_smoothed"] = here
+		out["dear_place_pays_more"] = best > here
+	return out
+
+
+# ------------------------------------------------------------------ the clock's signals
+
+## A new Chronicle object under the session (a loaded save): start over from it.
+func _check_chronicle() -> void:
+	var ch := _ch()
+	if ch != null and ch.get_instance_id() != _ch_iid:
+		reset()
+
+
+func _on_advanced(from_tick: int, to_tick: int, days: int) -> void:
+	var ch := _ch()
+	if ch == null:
+		return
+	_check_chronicle()
+	if days == 0:
+		_snapshot_prices()   # today's latest board: what "yesterday" will mean after the next midnight
+	var total := _event_count()
+	if total < _event_cursor:
+		_event_cursor = total
+	if total <= _event_cursor:
+		return
+	var evs: Array = ch.call(&"events_since", _event_cursor, NEWS_MIN_IMPORTANCE, false)
+	_event_cursor = total
+	var floor_imp := _floor()
+	var ids := valley_ids()
+	for ev_v: Variant in evs:
+		var ev: Dictionary = ev_v
+		var imp := float(ev.get("importance", 0.0))
+		if imp >= floor_imp:
+			continue                      # the clock surfaces these itself
+		var tick := int(ev.get("tick", 0))
+		if tick <= from_tick or tick > to_tick:
+			continue                      # moved by someone else (a deed's days): their news is theirs
+		var place := int(ev.get("place", 0))
+		if not (place in ids):
+			continue
+		var k := int(ev.get("kind", 0))
+		if k <= 0 or k >= _PeopleEnums.EVENT_KINDS.size():
+			continue
+		var kind := String(_PeopleEnums.EVENT_KINDS[k])
+		if not (kind in NEWS_KINDS):
+			continue
+		var e2 := ev.duplicate()
+		e2["kind_name"] = kind
+		_pending_news.append(e2)
+
+
+func _on_day(_day_start: int, _days: int) -> void:
+	run_daily_pass()
+
+
+## The midnight pass (the clock's `day_rolled`): yesterday's prices kept, caravans diffed, the day's small economy
+## news told. Returns {arrivals, news, usec}. Emits `day_news`.
+func run_daily_pass() -> Dictionary:
+	var us0 := Time.get_ticks_usec()
+	if _ch() == null or session == null:
+		return {}
+	_check_chronicle()
+	if _tick() < _caravan_tick:
+		reset()
+	_snapshot_prices()
+	last_arrivals = _diff_caravans()
+	last_news = _tell_news()
+	for a: Dictionary in last_arrivals:
+		_tell_arrival(a)
+	if (not last_arrivals.is_empty() or not last_news.is_empty()) and clock != null and is_instance_valid(clock):
+		var poll: Variant = clock.get(&"notice_poll")
+		if poll is Callable and (poll as Callable).is_valid():
+			(poll as Callable).call(_tick() * 1000)
+	last_pass_usec = Time.get_ticks_usec() - us0
+	var summary := {"arrivals": last_arrivals.duplicate(true), "news": last_news.duplicate(true), "usec": last_pass_usec,
+		"tick": _tick()}
+	day_news.emit(summary)
+	return summary
+
+
+# ------------------------------------------------------------------ caravans
+
+func _valley_caravans() -> Dictionary:
+	var out: Dictionary = {}
+	var ch := _ch()
+	if ch == null:
+		return out
+	var ids := valley_ids()
+	for c_v: Variant in ch.call(&"view").call(&"get_active_caravans"):
+		var c: Dictionary = c_v
+		if int(c.get("goal", 0)) in ids or int(c.get("home", 0)) in ids or int(c.get("origin", 0)) in ids:
+			out[int(c["id"])] = c
+	return out
+
+
+## Arrivals since the last look: a Party that was on the road (trade / return) to G and now has turned for home
+## (trade -> return) or come home to rest (return -> idle, resting 2 days). A trade run that went idle, or an idle
+## that rests 30 days, was lost (the Chronicle's CaravanLost event tells that one).
+func _diff_caravans() -> Array[Dictionary]:
+	var now_c := _valley_caravans()
+	var out: Array[Dictionary] = []
+	var ch := _ch()
+	var ids := _caravans.keys()
+	ids.sort()
+	for id_v: Variant in ids:
+		var p: Dictionary = _caravans[id_v]
+		var ord := String(p.get("status", "idle"))
+		if not (ord in ["trade", "return"]):
+			continue
+		var n: Dictionary = now_c.get(id_v, {})
+		if n.is_empty():
+			n = ch.call(&"view").call(&"party", int(id_v))
+		if n.is_empty():
+			continue
+		var nord := String(n.get("status", "idle"))
+		var arrived := false
+		if ord == "trade" and nord == "return" and int(n.get("goal", 0)) != int(p.get("goal", 0)):
+			arrived = true
+		elif ord == "return" and nord == "idle" and int(n.get("arrive", 0)) - int(n.get("depart", 0)) <= 2 * TICKS_PER_DAY:
+			arrived = true
+		if not arrived:
+			continue
+		var at_tick := int(n.get("depart", _tick()))      # the Chronicle stamps depart = the arrival tick
+		var due := _ChronicleFormat.caravan_due_tick(int(p.get("arrive", 0)))
+		var dest := int(p.get("goal", 0))
+		var good := _main_good(p.get("cargo_manifest", {}))
+		out.append({
+			"caravan_id": int(id_v),
+			"origin": int(p.get("origin", p.get("home", 0))),
+			"destination": dest,
+			"due_tick": due,
+			"arrived_tick": at_tick,
+			"late_ticks": at_tick - due,
+			"good": good,
+			"home_run": ord == "return",
+		})
+	_caravans = now_c
+	_caravan_tick = _tick()
+	return out
+
+
+static func _main_good(man: Variant) -> String:
+	var best := ""
+	var best_q := 0.0
+	if man is Dictionary:
+		var keys := (man as Dictionary).keys()
+		keys.sort()
+		for k: Variant in keys:
+			var q := float((man as Dictionary)[k])
+			if q > best_q:
+				best_q = q
+				best = String(k)
+	return best
+
+
+## "The grain caravan from Harrow reached Belorgard, 9 hours late; grain eases to 11 cp (was 13 cp)."
+func arrival_text(a: Dictionary) -> String:
+	var good := String(a.get("good", ""))
+	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
+	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var dest := int(a["destination"])
+	var late := int(a["late_ticks"])
+	var when := "on time" if late < 60 else "%s late" % _ChronicleFormat.span_text(late)
+	var txt := "The %s from %s reached %s, %s" % [what, session.settlement_name(int(a["origin"])), session.settlement_name(dest), when]
+	if good != "" and dest != 0:
+		var rs: Dictionary = price_reasons(dest).get(good, {})
+		if not rs.is_empty():
+			var cp := int(rs["cp"])
+			var prev := int(rs["prev_cp"])
+			if prev > 0 and cp < prev:
+				txt += "; %s eases to %d cp (was %d cp)" % [label, cp, prev]
+			elif prev > 0 and cp > prev:
+				txt += "; %s still climbs, %d cp (was %d cp)" % [label, cp, prev]
+			else:
+				txt += "; %s holds at %d cp" % [label, cp]
+	return txt + "."
+
+
+func _tell_arrival(a: Dictionary) -> void:
+	var feed := session.notice_feed
+	if feed == null:
+		return
+	var txt := arrival_text(a)
+	a["text"] = txt
+	var dest := int(a["destination"])
+	var tick := int(a["arrived_tick"])
+	for slot: int in feed.slot_ids():
+		var here := int(session.slot_locations.get(slot, session.active_settlement_id))
+		feed.push_presented(slot, ARRIVAL_ENTRY_KEY, ARRIVAL_ENTRY, {
+			"settlement_id": dest,
+			"player_settlement_id": here,
+			"in_settlement": here == dest,
+			"near_settlement": dest in valley_ids(),   # toast for the valley's own hamlets; elsewhere, news on arrival
+			"tick": tick,
+			"now_ms": _tick() * 1000,
+			"importance": 0.25,
+			"text": txt,
+		})
+		_rumour(slot, "caravan_%d_%d" % [int(a["caravan_id"]), tick], dest, tick, txt)
+	arrivals_told += 1
+
+
+# ------------------------------------------------------------------ small economy news
+
+func _tell_news() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var feed := session.notice_feed
+	var pend := _pending_news.duplicate()
+	_pending_news.clear()
+	pend.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.get("tick", 0)) != int(b.get("tick", 0)):
+			return int(a.get("tick", 0)) < int(b.get("tick", 0))
+		return int(a.get("id", 0)) < int(b.get("id", 0)))
+	for ev: Dictionary in pend:
+		var txt := news_text(ev)
+		var place := int(ev.get("place", 0))
+		var tick := int(ev.get("tick", 0))
+		var kind := String(ev["kind_name"])
+		var item := {"event_id": int(ev.get("id", 0)), "kind": kind, "settlement_id": place, "tick": tick,
+			"importance": float(ev.get("importance", 0.0)), "text": txt}
+		if feed != null:
+			for slot: int in feed.slot_ids():
+				var here := int(session.slot_locations.get(slot, session.active_settlement_id))
+				feed.push_event(slot, kind, {
+					"event_id": int(ev.get("id", 0)),
+					"settlement_id": place,
+					"player_settlement_id": here,
+					"in_settlement": here == place,
+					"tick": tick,
+					"now_ms": tick * 1000,
+					"importance": float(ev.get("importance", 0.2)),
+					"player_caused": false,
+					"text": txt,
+				})
+				_rumour(slot, "econ_%d" % int(ev.get("id", 0)), place, tick, txt)
+		out.append(item)
+		news_told += 1
+	return out
+
+
+## The Chronicle's line for the event and the numbers behind it, e.g.
+## "The price of grain jumps in Belorgard: grain 47 cp, 3.9× a fair 12 cp (▲ +52% since yesterday)."
+## "Hunger in Belorgard: grain 47 cp, 3.9× a fair 12 cp, food stores at 8%."
+func news_text(ev: Dictionary) -> String:
+	var place := int(ev.get("place", 0))
+	var body := local_names(String(_ChronicleFormat.parse_event_line(String(ev.get("text", ""))).get("body", "")))
+	var reasons := price_reasons(place)
+	var kind := String(ev.get("kind_name", ""))
+	var good := ""
+	if kind == "PriceShock":
+		for tid: Variant in reasons:
+			if int((reasons[tid] as Dictionary)["shock_event"]) == int(ev.get("id", 0)):
+				good = String(tid)
+				break
+	if good == "":
+		good = "grain" if reasons.has("grain") else (String(reasons.keys()[0]) if not reasons.is_empty() else "")
+	var nums := ""
+	if good != "" and reasons.has(good):
+		# The board as it stands after the event: the shop price, how far that is from a fair price (the Chronicle's
+		# index_ratio), and the change since yesterday when the valley saw yesterday.
+		var rs: Dictionary = reasons[good]
+		var label := ValleySurfaces.display_name(StringName(good)).to_lower()
+		var fair := int(ValleySurfaces.BASE_PRICES.get(StringName(good), 12))
+		var ratio := 1.0
+		var raw: Dictionary = _ch().call(&"view").call(&"prices", place)
+		for g: Dictionary in raw.get("goods", []):
+			if String(g.get("theme_id", "")) == good:
+				ratio = float(g.get("index_ratio", 1.0))
+				break
+		nums = "%s %d cp, %.1f× a fair %d cp" % [label, int(rs["cp"]), ratio, fair]
+		# (A jump the valley saw before its last look, a deed's, is not "since yesterday": only a rise is quoted then.)
+		var arrow := String(rs["trend_arrow"])
+		if String(rs["trend_basis"]) != "usual" and int(rs["prev_cp"]) > 0 and arrow != "–" \
+				and (kind != "PriceShock" or arrow == "▲"):
+			nums += " (%s)" % String(rs["trend_text"])
+	if kind == "Famine":
+		for s: Variant in _ch().call(&"get_settlements"):
+			if s is Dictionary and int((s as Dictionary).get("id", 0)) == place:
+				nums += ("" if nums == "" else ", ") + "food stores at %d%%" % int(round(float((s as Dictionary).get("food_security", 0.0)) * 100.0))
+				break
+	if body == "":
+		body = "%s at %s" % [kind, session.settlement_name(place)]
+	return "%s: %s." % [body, nums] if nums != "" else body + "."
+
+
+func _rumour(slot: int, rid: String, place: int, tick: int, txt: String) -> void:
+	if session.quest_log == null:
+		return
+	if session.quest_log.record_rumor(slot, {"rumor_id": rid, "settlement_id": place, "tick": tick, "text": txt}):
+		rumours_recorded += 1
+
+
+# ------------------------------------------------------------------ caravans for the card and the book
+
+## The caravan Party's ETA against the Chronicle clock ({moving, eta_ticks, overdue, text}).
+func caravan_eta(party: Dictionary) -> Dictionary:
+	return _ChronicleFormat.caravan_eta(int(party.get("arrive", 0)), _tick(), String(party.get("status", "idle")))
+
+
+func perf_report() -> Dictionary:
+	return {"last_pass_usec": last_pass_usec, "arrivals_told": arrivals_told, "news_told": news_told,
+		"rumours_recorded": rumours_recorded, "valley_caravans": _caravans.size(), "snapshots": _snaps.size()}

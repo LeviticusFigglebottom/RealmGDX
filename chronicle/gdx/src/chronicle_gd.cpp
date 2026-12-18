@@ -10,6 +10,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "pipeline.h"
 
 using namespace godot;
 
@@ -24,6 +25,16 @@ String S(const std::string& s) { return String::utf8(s.c_str()); }
 double fxd(chr::fx v) { return v / 65536.0; }
 String hex64(chr::u64 v) { char b[24]; std::snprintf(b, sizeof b, "0x%016llx", (unsigned long long)v); return String(b); }
 Color rgb(chr::u32 c) { return Color(((c >> 16) & 255) / 255.0, ((c >> 8) & 255) / 255.0, (c & 255) / 255.0); }
+// Realm-aware routing (lane M, REACH §3.1): bounds-checked lookups for the event actors a binding exposes.
+bool has_faction(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_FACTION && chr::id_serial(id) >= 1 && chr::id_index(id) < w.factions.size();
+}
+bool has_party(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_PARTY && chr::id_serial(id) >= 1 && chr::id_index(id) < w.parties.size();
+}
+bool has_settlement(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_SETTLEMENT && chr::id_serial(id) >= 1 && chr::id_index(id) < w.settlements.size();
+}
 const chr::Event* find_event(const chr::World& w, chr::EventId id) {
     chr::u64 s = chr::id_serial(id);
     if (s >= 1 && s <= w.events.size() && w.events[s - 1].id == id) return &w.events[s - 1];
@@ -107,6 +118,23 @@ Array Chronicle::get_realms() const {
         d["leader"] = (int64_t)f.leader; d["leader_name"] = S(theme::person_name(w, f.leader));
         d["heir"] = (int64_t)f.heir; d["capital"] = (int64_t)f.capital;
         d["wars"] = (int64_t)f.wars.size(); d["origin"] = (int64_t)f.origin;
+        // Lane M (REACH §2), read-only: whom the realm fights and since when, its army, its last succession.
+        PackedInt64Array enemies, since;
+        for (const chr::War& wr : f.wars) { enemies.push_back((int64_t)wr.other); since.push_back((int64_t)wr.since); }
+        d["enemies"] = enemies; d["war_since"] = since;
+        d["army"] = (int64_t)f.army;
+        const chr::Event* ls = f.last_succession ? find_event(w, f.last_succession) : nullptr;
+        d["last_succession_tick"] = (int64_t)(ls ? ls->tick : -1);
+        // A succession crisis is public (a rival claimant's plot opened by EK_SUCCESSION_CRISIS); an ordinary plot is
+        // secret and is never exposed here.
+        chr::EntityId claimant = 0; int64_t crisis_since = -1;
+        if (f.plot && chr::id_type(f.plot) == chr::T_SITUATION && chr::id_index(f.plot) < w.situations.size()) {
+            const chr::Situation& ps = w.situation(f.plot);
+            const chr::Event* pe = ps.event ? find_event(w, ps.event) : nullptr;
+            if (pe && pe->kind == chr::EK_SUCCESSION_CRISIS && !(pe->flags & chr::EF_SECRET)) { claimant = ps.wanting[0]; crisis_since = (int64_t)pe->tick; }
+        }
+        d["crisis_claimant"] = (int64_t)claimant; d["crisis_since"] = crisis_since;
+        d["crisis_claimant_name"] = claimant ? S(theme::person_name(w, claimant)) : String();
         // Worldgen lane (RECORDS.md section 3): government, founding, relations, heraldry seed, founding story.
         static const char* kGov[] = {"monarchy", "council", "theocracy", "free_city", "chiefdom"};
         String gov = f.government == 3 ? String("colony") : (f.government >= 11 && f.government <= 15 ? String(kGov[f.government - 11])
@@ -157,6 +185,7 @@ Array Chronicle::get_settlements() const {
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
+        d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         out.push_back(d);
     }
     return out;
@@ -204,6 +233,9 @@ Array Chronicle::get_parties() const {
         d["id"] = (int64_t)p.id; d["kind"] = String(p.kind == chr::PK_ARMY ? "army" : (p.kind == chr::PK_CARAVAN ? "caravan" : "warband"));
         d["owner"] = (int64_t)p.owner; d["x"] = (int64_t)p.x; d["z"] = (int64_t)p.z; d["troops"] = (int64_t)p.troops;
         d["leader"] = (int64_t)p.leader; d["moving"] = p.kind != chr::PK_CARAVAN || p.order != chr::PO_IDLE;
+        d["goal"] = (int64_t)p.goal; d["home"] = (int64_t)p.home; d["created"] = (int64_t)p.created;
+        d["leader_name"] = p.leader && w.person_exists(p.leader) ? S(theme::person_name(w, p.leader)) : String();
+        d["morale"] = fxd(p.morale); d["strength"] = fxd(p.strength); d["in_bubble"] = (p.flags & chr::PTF_IN_BUBBLE) != 0;
         out.push_back(d);
     }
     return out;
@@ -224,6 +256,51 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["kind"] = (int64_t)e.kind; d["text"] = S(theme::describe(w, e)); d["importance"] = fxd(e.base_importance);
         d["place"] = (int64_t)e.place;
         if (e.place && chr::id_type(e.place) == chr::T_SETTLEMENT) { d["x"] = (int64_t)w.settlement(e.place).x; d["z"] = (int64_t)w.settlement(e.place).z; }
+        // Lane M (REACH §3.1), read-only: who acted, the realms involved and, for an event with no place (a battle,
+        // a fall in battle, a disbanding), the settlement it belongs to (the first party's home, else the first realm's
+        // capital, else a person's residence). `secret` (EF_SECRET: a plot formed or joined) is for the caller to hide.
+        d["secret"] = (e.flags & chr::EF_SECRET) != 0;
+        Array actors;
+        PackedInt64Array realms;
+        auto add_realm = [&](chr::EntityId f) {
+            if (!has_faction(w, f)) return;
+            for (int64_t k = 0; k < realms.size(); ++k) if (realms[k] == (int64_t)f) return;
+            realms.push_back((int64_t)f);
+        };
+        chr::EntityId home = 0;
+        for (const chr::Actor& a : e.actors) {
+            if (!a.id) continue;
+            Dictionary ad;
+            ad["id"] = (int64_t)a.id; ad["role"] = (int64_t)a.role; ad["type"] = (int64_t)chr::id_type(a.id);
+            actors.push_back(ad);
+            switch (chr::id_type(a.id)) {
+            case chr::T_FACTION:
+                add_realm(a.id);
+                break;
+            case chr::T_PARTY:
+                if (has_party(w, a.id)) {
+                    add_realm(w.party(a.id).owner);
+                    if (!home && has_settlement(w, w.party(a.id).home)) home = w.party(a.id).home;
+                }
+                break;
+            case chr::T_PERSON:
+                if (w.person_exists(a.id)) add_realm(w.person(a.id).liege);
+                break;
+            default: break;
+            }
+        }
+        if (!home) for (int64_t k = 0; k < realms.size() && !home; ++k) {
+            chr::EntityId cap = w.faction((chr::EntityId)realms[k]).capital;
+            if (has_settlement(w, cap)) home = cap;
+        }
+        if (!home) for (const chr::Actor& a : e.actors)
+            if (a.id && chr::id_type(a.id) == chr::T_PERSON && w.person_exists(a.id) && has_settlement(w, w.person(a.id).residence)) {
+                home = w.person(a.id).residence; break;
+            }
+        d["actors"] = actors;
+        d["realms"] = realms;
+        d["home"] = (int64_t)home;
+        d["payload0"] = (int64_t)e.payload[0];
         out.push_back(d);
     }
     return out;
@@ -941,6 +1018,121 @@ PackedInt64Array Chronicle::region_provinces() const {
 }
 int64_t Chronicle::compression_factor() const { return ok() ? (int64_t)ch_->world().compression_factor() : 1; }
 
+// ---- player directives (P5): submit journals an OP_P_DIRECTIVE PlayerCommand; the reads are views ----
+bool Chronicle::submit_directive(int64_t actor_id, int64_t slot, int64_t kind, int64_t settlement_id, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || kind <= chr::DIR_NONE || kind >= chr::DIR_COUNT) return false;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_DIRECTIVE;
+    pc.args[0] = p ? (int64_t)p->liege : 0;                // the realm the actor is sworn to
+    pc.args[1] = kind; pc.args[2] = settlement_id;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t settlement_id) const {
+    Dictionary d;
+    if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    const chr::u8 k = kind > 0 && kind < chr::DIR_COUNT ? (chr::u8)kind : (chr::u8)chr::DIR_NONE;
+    chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, k, (chr::EntityId)settlement_id);
+    d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r)); d["reason_code"] = (int64_t)r;
+    d["faction"] = (int64_t)fid; d["kind"] = (int64_t)k; d["kind_token"] = String(chr::directive_kind_token(k));
+    d["officer"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid);
+    d["station"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid, false);   // officer without fame
+    d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
+    if (const chr::Directive* a = fid ? w.directive_of(fid) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
+    return d;
+}
+Array Chronicle::get_directives() const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::Directive& x : w.directives) {
+        Dictionary d;
+        d["faction"] = (int64_t)x.faction; d["realm_name"] = S(theme::realm_name(w, x.faction));
+        d["kind"] = (int64_t)x.kind; d["kind_token"] = String(chr::directive_kind_token(x.kind));
+        d["issuer"] = (int64_t)x.issuer; d["issuer_name"] = S(theme::person_name(w, x.issuer));
+        d["since"] = (int64_t)x.since; d["until"] = (int64_t)x.until; d["event"] = (int64_t)x.event;
+        d["days_left"] = (int64_t)std::max<chr::Tick>(0, (x.until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
+        d["target"] = (int64_t)x.target; d["target_name"] = x.target ? S(theme::town(w, x.target)) : String();
+        out.push_back(d);
+    }
+    return out;
+}
+Dictionary Chronicle::get_realm_policy(int64_t faction_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::EntityId fid = (chr::EntityId)faction_id;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size()) return d;
+    const chr::Faction& f = w.faction(fid);
+    d["faction"] = (int64_t)fid; d["name"] = S(theme::realm_name(w, fid)); d["alive"] = (f.flags & chr::FF_ALIVE) != 0;
+    d["treasury"] = (double)f.treasury / 65536.0;
+    d["tax_rate"] = fxd(chr::realm_tax_rate(w, f));
+    const bool army = f.army && chr::id_index(f.army) < w.parties.size() && (w.party(f.army).flags & chr::PTF_ALIVE);
+    d["army"] = army ? (int64_t)f.army : (int64_t)0; d["army_troops"] = army ? (int64_t)w.party(f.army).troops : (int64_t)0;
+    d["wars"] = (int64_t)f.wars.size(); d["cohesion"] = fxd(f.cohesion); d["legitimacy"] = fxd(f.legitimacy);
+    d["capital"] = (int64_t)f.capital;
+    if (f.capital && chr::id_index(f.capital) < w.settlements.size()) d["capital_walls"] = (int64_t)w.settlement(f.capital).walls;
+    if (const chr::Directive* x = w.directive_of(fid)) {
+        Dictionary a;
+        a["kind"] = (int64_t)x->kind; a["kind_token"] = String(chr::directive_kind_token(x->kind));
+        a["issuer"] = (int64_t)x->issuer; a["issuer_name"] = S(theme::person_name(w, x->issuer));
+        a["since"] = (int64_t)x->since; a["until"] = (int64_t)x->until; a["target"] = (int64_t)x->target;
+        a["days_left"] = (int64_t)std::max<chr::Tick>(0, (x->until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
+        d["directive"] = a;
+    }
+    return d;
+}
+Array Chronicle::directive_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] < 100 || g[i + 3] >= 200) continue;   // directive rejections carry 100 + DirectiveReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 100); d["reason"] = String(chr::directive_reject_token((chr::u8)(g[i + 3] - 100)));
+        out.push_back(d);
+    }
+    return out;
+}
+PackedStringArray Chronicle::directive_kinds() const {
+    PackedStringArray out;
+    for (int k = 0; k < chr::DIR_COUNT; ++k) out.push_back(String(chr::directive_kind_token((chr::u8)k)));
+    return out;
+}
+
+// ---- the instanced battle (GAME_PLAN §4.5): submit journals an OP_P_BATTLE PlayerCommand (open / close) ----
+bool Chronicle::submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome,
+                              int64_t counts, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_BATTLE;
+    pc.args[0] = our_army; pc.args[1] = enemy_army; pc.args[2] = phase_outcome; pc.args[3] = counts;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Array Chronicle::battle_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open"};
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] < 200 || g[i + 3] > 205) continue;     // battle rejections carry 200 + code
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 200); d["reason"] = String(why[g[i + 3] - 200]);
+        out.push_back(d);
+    }
+    return out;
+}
+
 void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create", "preset_path", "seed", "schema_path"), &Chronicle::create);
     ClassDB::bind_method(D_METHOD("create_with", "preset_path", "seed", "schema_path", "sets"), &Chronicle::create_with);
@@ -1005,6 +1197,16 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("players"), &Chronicle::get_players);
     ClassDB::bind_method(D_METHOD("region_provinces"), &Chronicle::region_provinces);
     ClassDB::bind_method(D_METHOD("compression_factor"), &Chronicle::compression_factor);
+    // Player directives (P5) — appended at the end of the bind list.
+    ClassDB::bind_method(D_METHOD("submit_directive", "actor_id", "slot", "kind", "settlement_id", "client_seq"), &Chronicle::submit_directive);
+    ClassDB::bind_method(D_METHOD("directive_check", "actor_id", "kind", "settlement_id"), &Chronicle::directive_check);
+    ClassDB::bind_method(D_METHOD("get_directives"), &Chronicle::get_directives);
+    ClassDB::bind_method(D_METHOD("get_realm_policy", "faction_id"), &Chronicle::get_realm_policy);
+    ClassDB::bind_method(D_METHOD("directive_rejections", "since_index"), &Chronicle::directive_rejections);
+    ClassDB::bind_method(D_METHOD("directive_kinds"), &Chronicle::directive_kinds);
+    // The instanced battle (GAME_PLAN §4.5) — appended at the end of the bind list.
+    ClassDB::bind_method(D_METHOD("submit_battle", "actor_id", "slot", "our_army", "enemy_army", "phase_outcome", "counts", "client_seq"), &Chronicle::submit_battle);
+    ClassDB::bind_method(D_METHOD("battle_rejections", "since_index"), &Chronicle::battle_rejections);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

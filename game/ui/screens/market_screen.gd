@@ -490,6 +490,8 @@ func _rebuild_goods_rows() -> void:
 			# The stall's own payout when the host gives it (the valley: ValleySurfaces.sell_price), so the price
 			# shown is the price paid; otherwise the page's 75% of the slate price.
 			"sell_cp": int(rg.get("sell_cp", 0)),
+			# Lane M: the change since yesterday ("▲ +38% since yesterday") when the host gives it.
+			"trend_text": String(rg.get("trend_text", "")),
 		})
 
 	var sel_ok := false
@@ -943,9 +945,11 @@ func _render_slate() -> void:
 		var cause_s: String = String(g.get("cause", "")).strip_edges()
 		var cause_tag: String = (" — " + cause_s) if cause_s != "" else ""
 		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else ("%d in stock" % int(g["stock"]))
-		row_btn.text = "%s  ·  %d cp  ·  %s  ·  %s%s" % [
+		var trend_s: String = String(g.get("trend_text", ""))
+		row_btn.text = "%s  ·  %d cp%s  ·  %s  ·  %s%s" % [
 			String(g["label"]),
 			int(g["price_cp"]),
+			("  " + trend_s) if trend_s != "" else "",
 			String(g["band_label"]),
 			stock_s,
 			cause_tag,
@@ -1015,6 +1019,8 @@ func _render_office() -> void:
 		ginfo.text = "Today %d cp (a fair price is %d cp; %s)\nIn the storehouse: %d" % [
 			int(g["price_cp"]), int(g["base_cp"]), String(g["band_label"]), int(g["stock"])
 		]
+		if String(g.get("trend_text", "")) != "":
+			ginfo.text += "\n" + String(g["trend_text"])
 		ginfo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ginfo.custom_minimum_size = Vector2(80, 0)
 		_office_box.add_child(ginfo)

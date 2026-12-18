@@ -154,16 +154,24 @@ func open_granary() -> Dictionary:
 	var body := "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key."
 	if burned:
 		body = "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard."
+	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
+	# Cloud M part 4: an open shortage, in the Chronicle's numbers, and what giving grain would do.
+	var sh := ValleyDeedConsequences.shortage(s, s.active_settlement_id)
+	var need_txt := ""
+	if bool(sh.get("open", false)):
+		facts.append({"k": "Shortage", "v": "grain for %s days, %d days lift it" % [ValleyDeedConsequences._days(float(sh.days_of_grain)), int(sh.lift_days)]})
+		facts.append({"k": "Grain at market", "v": "%d coppers a measure" % int(sh.grain_cp)})
+		need_txt = " %d measure%s would lift the shortage." % [int(sh.measures), "" if int(sh.measures) == 1 else "s"]
 	var choices: Array = [
 		{"id": "deliver", "text": "Give your grain to the granary", "enabled": grain > 0,
-			"hint": "You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure."},
+			"hint": ("You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
 		{"id": "burn", "text": "Set the thatch alight", "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
 	_card_kind = "granary"
 	_ensure_card()
 	return _card.present({"title": "The Tithe Granary", "subtitle": s.settlement_name(),
-		"body": body, "facts": [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}],
+		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
@@ -299,7 +307,44 @@ func _done(rec: Dictionary) -> void:
 	var ck := String(rec.get("chronicle", ""))
 	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
 		world.call(&"apply_deed_voxel_update", ck)
+	if ck != "" and bool(rec.get("chronicle_ok", false)):
+		_after_chronicle_deed(ck)
 	deed_done.emit(rec)
+
+
+## A deed of the local player's war band (ValleyWarBand: the captain cut down by a member): the world's side of
+## `_done` (voxels, atlas, autosave), without the "saw you" toast (the witnesses saw the member).
+func on_band_deed(rec: Dictionary) -> void:
+	if not bool(rec.get("ok", false)):
+		return
+	var world: Variant = valley.get(&"world") if valley != null and is_instance_valid(valley) else null
+	var ck := String(rec.get("chronicle", ""))
+	if ck != "" and world != null and is_instance_valid(world) and world.has_method(&"apply_deed_voxel_update"):
+		world.call(&"apply_deed_voxel_update", ck)
+	if ck != "" and bool(rec.get("chronicle_ok", false)):
+		_after_chronicle_deed(ck)
+	deed_done.emit(rec)
+
+
+## Cloud M part 4 (docs/cloud/m/DEEDS.md): what LivingValley.action_perform_deed (the dev keys) does after a deed, for
+## the live deeds too: the atlas's sites and the hub pages are rebuilt from the changed world, the notice bar shows
+## the deed's notice now, the arson is heard, and a major deed is autosaved. Duck-typed calls into the valley.
+func _after_chronicle_deed(ck: String) -> void:
+	if valley == null or not is_instance_valid(valley):
+		return
+	var s := _session()
+	if ck == "burn_granary":
+		var ab: Variant = valley.get(&"audio_bridge")
+		var world: Variant = valley.get(&"world")
+		if ab != null and is_instance_valid(ab) and world != null and is_instance_valid(world) and ab.has_method(&"on_fire_event"):
+			var g := Vector3(ValleyDeeds.GRANARY_POS.x, (_player_pos().y if _player_pos() != Vector3.INF else 0.0), ValleyDeeds.GRANARY_POS.z)
+			ab.call(&"on_fire_event", &"ignite", g, player_slot)
+	if s != null and valley.has_method(&"_poll_active_notice_bar"):
+		valley.call(&"_poll_active_notice_bar", int(s.chronicle.call(&"get_tick")) * 1000)
+	if valley.has_method(&"_refresh_orchestrator_context"):
+		valley.call(&"_refresh_orchestrator_context")
+	if s != null and valley.has_method(&"request_valley_autosave"):
+		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "Deed: %s @ %s" % [ck, s.settlement_name()], false)
 
 
 # ------------------------------------------------------------------ combat
@@ -371,8 +416,12 @@ func tick(dt: float) -> void:
 		dl.sync()
 	var bd := _board()
 	if bd != null and now / 1440 != _board_day:
+		var first := _board_day < 0
 		_board_day = now / 1440
 		bd.on_sync({})
+		# Cloud M part 4: a new day's famine, badges and prices reach the atlas sites and hub pages.
+		if not first and valley.has_method(&"_refresh_orchestrator_context"):
+			valley.call(&"_refresh_orchestrator_context")
 	if bd != null and not bd.proclamations.is_empty():
 		var head := String((bd.proclamations[0] as Dictionary).get("quest_id", ""))
 		if head != _last_proclaim_head:
