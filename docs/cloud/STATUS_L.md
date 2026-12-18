@@ -8,7 +8,7 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 | Part | Branch | Commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | base: `RegionDesign.biome_weights` / `biome_pick` (dithered, clumped biome draw at any point) | `claude/cloud-l-lands` | 1a6af0b9 | pushed | test_region_plan 71/71 PASS, test_region_pages PASS | - |
-| 1. biome looks: ground palette by material class, water, fog/sky/light, weather odds, ambience, fauna, 13 biomes | `claude/cloud-l-looks` | - | starting | - | - |
+| 1. biome looks: 18 biomes (the 15 asked + deepwood, lakeland, olive_terraces), 17 material classes each, strata, snowline, water, fog/sky/light; per-viewer atmosphere, weather and ambience by biome; far ground tinted | `claude/cloud-l-looks` | 819f3144 | done | test_biome_looks 30/30 (borders blend over 26-61 m), test_region_plan 71/71, test_region_valley_build, test_region_far 15/15, raw_rng_lint 0, config_lint 0; test_region_pages 1 FAIL + shipped_cache_check FAIL: the cache-key rename only (contents sha256-equal) | 5 places below; per-biome tiles in docs/cloud/l/looks/index.json |
 | 1b. biome flora: distinct tree/shrub/rock silhouettes per biome, scatter by biome | `claude/cloud-l-flora` | - | starting | - | - |
 | 2. macro landforms by biome (GDScript + RegionDesignKernel, bit-equal) | `claude/cloud-l-landforms` | - | starting | - | - |
 | 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
@@ -52,3 +52,19 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 - Camera places (seed 1, region on): signpost (-458.0, 13.9, -259.2) looking at (-452.5, 13.3, -256.9); hearthfolk milestone
   (395.5, 12.6, 3.8) at (392.5, 12.0, 9.1); broken cart (-904.8, 60.2, 203.9) at (-905.8, 59.6, 197.9). Seed 42: clanfolk signpost
   (-679.9, 26.1, 60.5) at (-681.1, 25.5, 54.6).
+
+### 2026-12-18 14:05 UTC
+- Looks lane done (`claude/cloud-l-looks` 819f3144, docs/cloud/l/LOOKS.md, sheets docs/cloud/l/looks/<biome>.png, llvmpipe frames
+  look on/off in docs/cloud/l/looks/frames/). The ground is recoloured in `voxel_terrain.gdshader` / `voxel_water.gdshader` behind a
+  `region_look` uniform that only the page material copies turn on; cells, meshes and Belorgard materials are untouched.
+- **Edits in PC-owned files, small, asking now:** `living_valley.gd` (`apply_live_weather_to_scene` takes weather and sound biome
+  from the region at the player and passes the snapshot through `tint_snapshot`; `_process` rechecks every 2 s; two new vars) and
+  `atmosphere_rig.gd` (optional `biome_fog_density` / `biome_fog_color` snapshot keys, used only when present). Also
+  `region_pager.gd` (look var, page/water materials, far ground tint), `valley_world.gd` (`ring_look`), `voxel_overworld.gd`
+  (`ring_look` in `_start_far_rows`). PC lead: say in INBOX_L if these must move.
+- Lead's own judgement of the sheets: moor, birch, alpine snow and desert read as different lands; the badlands strata palette
+  (purple/red/cream bands) may read too saturated, close to cartoony: please judge on the GPU, I will tone it if you agree.
+- Open: fauna has no spatial consumer (exposed as `fauna_at` only); a biome change re-rolls weather abruptly; split screen would
+  need an environment per camera (`atmosphere_at` is per viewer already); no GPU cost numbers yet (no extra draw calls).
+- Camera places (seed 1, default plan, region on, midday): birch hills / moor border from (541.9, 80, 466.6) to (472.4, 51.5,
+  516.6); birch / meadow from (390, 41.5, -85) to (380, 10, 0); deepwood / meadow from (-398.9, 26, 14.4) to (-374, 2.3, -67.4).
