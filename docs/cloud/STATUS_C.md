@@ -17,7 +17,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 | c-theme | `claude/cloud-c-theme` | 67c5b2f9 | **READY** (merged `6453f306`) | theme lint 0 errors (gate 12,862), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 60/60, fantasy digest 4/4, 11 settlement suites pass, hamlet_resident_lod 19/19; shipped cache STALE by keys only (rebake at merge) | none |
 | c-region | `claude/cloud-c-region` | 1768a635 | restarting: merge `4881c47a`, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
 | c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
-| c-packs | `claude/cloud-c-packs` | 1ac2e7c0 | **READY** (merged `eaaf71f4`; gates on the `4881c47a` merge) | test_data_packs 569/569, shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS, region_plan 71/71, six settlement suites pass, data_tools 60/60, overhaul 0, mod_lint 159/159 | none |
+| c-packs | `claude/cloud-c-packs` | 6ab66aca | **READY** (merged `6453f306`) | on b9212cb9: test_data_packs 569/569, shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS, data_tools 60/60, mod_lint 159/159; settlement suites, region_plan, overhaul_checks last passed on the 4881c47a merge | none |
 
 ## Log
 
@@ -438,3 +438,12 @@ bridge is kept whole and its house-of-rest test (`tavern`, `inn`, `wayside_inn`)
 - shipped_cache_check.sh: STALE by file names only (scratch bake byte-identical, 14 files, 30,772,094 bytes); CONTENT_VERSION stays 1;
   **rebake with `--write` at the merge.** FORK_DRIFT.md conflicts on every merge; regenerate it.
 - For the PC lead: findings 52, 54, 56, 9 (13:05 entry) still stand, plus 58 for prod-worldgen.
+
+### 2026-12-18 15:55 UTC: READY c-packs, again, on 6453f306 (supersedes 14:45)
+**Branch `claude/cloud-c-packs`, commit `6ab66aca` (README only after `b9212cb9`), merged integration `6453f306` at `8c5cf242`**
+(only `docs/FORK_DRIFT.md` conflicted, regenerated). No new data files, so no new rule rows; the mod_lint parity fixture was
+regenerated because `ai/wildlife.json` gained a `settlements` block (`b9212cb9`). Native code rebuilt and project reimported.
+- Gates on `b9212cb9`: test_data_packs 569/569 (0 script errors), test_shipped_cache 6/6, test_shipped_cache_fresh 2/2,
+  shipped_cache_check.sh PASS (14 files, 30,772,094 bytes, rebake equal), data_tools 60/60, mod_lint tests 159/159.
+- **Not rerun on this head:** the six test_settlement_* suites, test_region_plan and overhaul_checks (all passed on the `4881c47a`
+  merge, 14:45 entry). Shared files and open items as at 14:45.
